@@ -14,6 +14,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # The app targets .NET 10 (LTS) and check-sdk-current.ps1 follows the 10.0.4xx band; a new major SDK is a
+      # deliberate move to another runtime, not a monthly fix.
+      - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
   - package-ecosystem: github-actions
     directory: /
     schedule:
