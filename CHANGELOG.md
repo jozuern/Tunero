@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Runtime:** .NET 10.0.15, the newest patch of .NET 10.
+
 ## 1.6.0
 
 Clearer, more consistent pages, ratings that follow the measurements, and a closer look at what starts with Windows.
