@@ -41,9 +41,10 @@ public static class CleanupEngine
         {
             new("cleanup.windowsTemp", [Path.Combine(win, "Temp")], MinAge: TempMinAge, WarningKey: "cleanup.warn.temp"),
             new("cleanup.updateDownloads", [Path.Combine(win, @"SoftwareDistribution\Download")], MinAge: TimeSpan.FromDays(3), WarningKey: "cleanup.warn.updateDownloads"),
-            new("cleanup.errorReports", [Path.Combine(programData, @"Microsoft\Windows\WER\ReportArchive"), Path.Combine(programData, @"Microsoft\Windows\WER\ReportQueue")]),
-            new("cleanup.memoryDumps", [Path.Combine(win, "Minidump")], DefaultSelected: false),
-            new("cleanup.memoryDumpFile", [win], Pattern: "MEMORY.DMP", Recursive: false, DefaultSelected: false),
+            new("cleanup.errorReports", [Path.Combine(programData, @"Microsoft\Windows\WER\ReportArchive"), Path.Combine(programData, @"Microsoft\Windows\WER\ReportQueue")],
+                WarningKey: "cleanup.warn.errorReports"),
+            new("cleanup.memoryDumps", [Path.Combine(win, "Minidump")], DefaultSelected: false, WarningKey: "cleanup.warn.memoryDumps"),
+            new("cleanup.memoryDumpFile", [win], Pattern: "MEMORY.DMP", Recursive: false, DefaultSelected: false, WarningKey: "cleanup.warn.memoryDumpFile"),
             // The folders Windows Update repair renamed instead of deleting (Tools); Windows built new ones. Removed whole.
             new("cleanup.updateRepairLeftovers", UpdateRepairLeftovers(win, (now ?? DateTime.Now).AddDays(-RepairLeftoverDays)),
                 DefaultSelected: false, WarningKey: "cleanup.warn.updateRepairLeftovers", RemoveRoots: true),
@@ -51,7 +52,8 @@ public static class CleanupEngine
         if (local is not null)
         {
             list.Add(new("cleanup.userTemp", [Path.Combine(local, "Temp")], MinAge: TempMinAge, WarningKey: "cleanup.warn.temp"));
-            list.Add(new("cleanup.thumbnails", [Path.Combine(local, @"Microsoft\Windows\Explorer")], Pattern: "thumbcache_*.db", Recursive: false));
+            list.Add(new("cleanup.thumbnails", [Path.Combine(local, @"Microsoft\Windows\Explorer")], Pattern: "thumbcache_*.db", Recursive: false,
+                WarningKey: "cleanup.warn.thumbnails"));
             // A dump of a crash a moment ago may still be needed to report it.
             list.Add(new("cleanup.crashDumps", [Path.Combine(local, "CrashDumps")], MinAge: TimeSpan.FromDays(7), WarningKey: "cleanup.warn.crashDumps"));
             list.Add(new("cleanup.browserCache",

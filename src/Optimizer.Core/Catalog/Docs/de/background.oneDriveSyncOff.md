@@ -1,7 +1,7 @@
 # OneDrive-Synchronisierung aus
 
 ## Zusammenfassung
-Beendet die Synchronisierung von OneDrive und blendet es im Explorer aus, ohne es zu deinstallieren. Nur online gespeicherte Dateien sind nicht verfügbar. Pro, Enterprise und Education.
+Stoppt den OneDrive-Sync, ohne OneDrive zu entfernen. Reine Onlinedateien öffnen sich nicht mehr, und ein über OneDrive gesicherter Desktop wird nicht mehr gesichert. Pro, Enterprise und Education.
 
 ## So funktioniert es
 Die Richtlinie „Verwendung von OneDrive für die Dateispeicherung verhindern“ (DisableFileSyncNGSC = 1) bewirkt: kein Zugriff auf OneDrive aus der OneDrive-App und der Dateiauswahl, Store-Apps erreichen es nicht, OneDrive fehlt im Navigationsbereich des Explorers, Dateien werden nicht mehr synchronisiert, und Kamera-Uploads enden [1].

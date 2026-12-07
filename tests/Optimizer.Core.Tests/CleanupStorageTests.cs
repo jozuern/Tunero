@@ -198,6 +198,18 @@ public class CleanupStorageTests : IDisposable
         Assert.True(Labels.Current.Has("en", category.Id) && Labels.Current.Has("de", category.WarningKey!));
     }
 
+    /// <summary>Every category says in a sentence what it deletes or what to know first, in both languages.</summary>
+    [Fact]
+    public void EveryCategoryHasANoteInBothLanguages()
+    {
+        var categories = CleanupEngine.Categories(@"C:\Users\Example", "S-1-5-21-0-0-0-1001", @"C:\Windows", new DateTime(2026, 10, 11));
+        Assert.All(categories, c =>
+        {
+            Assert.NotNull(c.WarningKey);
+            Assert.True(Labels.Current.Has("en", c.WarningKey!) && Labels.Current.Has("de", c.WarningKey!), c.WarningKey);
+        });
+    }
+
     /// <summary>A selection that covers every copy of a duplicate group (the first copy picked under the largest files) is caught.</summary>
     [Fact]
     public void ASelectionMustKeepOneCopyOfEachDuplicateGroup()

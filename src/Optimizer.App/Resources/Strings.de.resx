@@ -1347,7 +1347,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Prio_Title" xml:space="preserve"><value>Startprioritäten für Programme</value></data>
   <data name="Prio_Hint" xml:space="preserve"><value>Windows startet das gewählte Programm jedes Mal mit dieser CPU-Priorität; Tunero muss dafür nicht laufen. Sinnvoll für ein Spiel, das mit beschäftigten Hintergrundprogrammen konkurriert, oder damit ein Backup- oder Download-Tool sich zurückhält.</value></data>
   <data name="Prio_Program" xml:space="preserve"><value>Programmdatei</value></data>
-  <data name="Prio_Warning" xml:space="preserve"><value>Microsoft dokumentiert diese Werte nicht, deshalb tragen die Regeln das Etikett „Undokumentierter Wert“; ein Test in einer virtuellen Maschine mit Windows 11 hat gezeigt, dass Windows sie anwendet. Manche Anti-Cheat-Systeme prüfen diesen Teil der Registry.</value></data>
+  <data name="Prio_Warning" xml:space="preserve"><value>Microsoft dokumentiert diese Werte nicht, deshalb tragen die Regeln das Etikett „Von Microsoft nicht dokumentiert“; ein Test in einer virtuellen Maschine mit Windows 11 hat gezeigt, dass Windows sie anwendet. Manche Anti-Cheat-Systeme prüfen diesen Teil der Registry.</value></data>
   <data name="Prio_ExePlaceholder" xml:space="preserve"><value>Zum Beispiel game.exe</value></data>
   <data name="Prio_LowIoOption" xml:space="preserve"><value>Niedrige Datenträgerpriorität</value></data>
   <data name="Prio_LowMemoryOption" xml:space="preserve"><value>Niedrige Speicherpriorität</value></data>

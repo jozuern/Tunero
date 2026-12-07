@@ -41,15 +41,16 @@ public static class HardwareReport
             sections.Add(new HwSection(l["Hw_Cpu"],
             [
                 f.I("name", c.Name), f.I("vendor", VendorName(c.Vendor)), f.I("coresThreads", f.F("coresThreadsValue", c.Cores, c.Threads)),
-                f.I("socket", c.Socket),
-                f.I("l3", c.L3Domains.Count == 0 ? null : string.Join(" + ", c.L3Domains.Select(d => $"{d.SizeBytes >> 20} MB"))),
                 // Performance cores are the ones in the highest efficiency class, every other class counts as efficiency cores.
                 .. c.IsHybrid ? (SummaryItem[])[f.I("coreTypes", f.F("coreTypesValue", c.PerformanceCores, c.CoresByEfficiencyClass.Values.Sum() - c.PerformanceCores))] : [],
             ])
             {
                 Icon = SymbolRegular.DeveloperBoard24,
+                // Socket, cache and the rows below only mean something to people who tune or compare processors.
                 Technical =
                 [
+                    f.I("socket", c.Socket),
+                    f.I("l3", c.L3Domains.Count == 0 ? null : string.Join(" + ", c.L3Domains.Select(d => $"{d.SizeBytes >> 20} MB"))),
                     f.I("maxClock", c.MaxClockMhz > 0 ? $"{c.MaxClockMhz} MHz" : null),
                     f.I("familyModel", $"{c.Family} / {c.Model} (0x{c.Model:X}) / {c.Stepping}"),
                     f.I("microcodeRunning", c.MicrocodeCurrent is { } m1 ? $"0x{m1:X}" : null),
@@ -70,12 +71,13 @@ public static class HardwareReport
                 })),
                 f.I("vendor", VendorName(g.Vendor)),
                 f.I("driver", $"{g.DriverProvider} {g.NvidiaDriverVersion ?? g.DriverVersion}".Trim()) with { Detail = g.DriverDate?.ToString("yyyy-MM-dd") },
-                f.I("videoMemory", f.Gb(g.VramBytes)), f.I("largestBar", f.Gb(g.LargestBarBytes)),
-                f.I("pcieCard", g.CardLink is { } cl ? $"Gen {cl.CurrentGen} x{cl.CurrentWidth} / Gen {cl.MaxGen} x{cl.MaxWidth}" : null),
+                f.I("videoMemory", f.Gb(g.VramBytes)),
                 f.I("hags", g.HagsEnabled),
             };
             var technical = new List<SummaryItem>
             {
+                f.I("largestBar", f.Gb(g.LargestBarBytes)),
+                f.I("pcieCard", g.CardLink is { } cl ? $"Gen {cl.CurrentGen} x{cl.CurrentWidth} / Gen {cl.MaxGen} x{cl.MaxWidth}" : null),
                 f.I("pcieSlot", g.PlatformPortLink is { } pl ? $"Gen {pl.MaxGen} x{pl.MaxWidth}" : null), f.I("switchHops", g.SwitchHopsSkipped),
             };
             // Interrupt mode of the card (the MSI tweak): what the device supports and what the registry sets.
@@ -156,9 +158,6 @@ public static class HardwareReport
             sections.Add(new HwSection(l["Hw_Power"],
             [
                 f.I("plan", pw.ActiveSchemeName) with { Detail = personality },
-                f.I("processorState", $"{pw.MaxProcessorStateAc} % / {pw.MinProcessorStateAc} %"),
-                f.I("boostMode", pw.BoostModeAc switch { null => null, 0 => f.V("value.off"), <= 6 and var boost => f.V($"value.boost{boost}"), var boost => boost.ToString() }),
-                f.I("coreParking", pw.CoreParkingMinCoresAc is { } cp ? $"{cp} %" : null),
                 f.I("onAc", pw.OnAc), f.I("energySaver", pw.EnergySaverOn), f.I("modernStandby", pw.ModernStandby),
                 // A desktop has no battery: those rows would only say "Unknown".
                 .. p.Battery is null && pw.BatteryPercent is null ? (SummaryItem[])[] :
@@ -169,7 +168,14 @@ public static class HardwareReport
             ])
             {
                 Icon = SymbolRegular.Flash24,
-                Technical = [f.I("schemeGuid", pw.ActiveScheme)],
+                // The plan's processor settings are tuning values: next to the plan GUID, not in the everyday list.
+                Technical =
+                [
+                    f.I("processorState", $"{pw.MaxProcessorStateAc} % / {pw.MinProcessorStateAc} %"),
+                    f.I("boostMode", pw.BoostModeAc switch { null => null, 0 => f.V("value.off"), <= 6 and var boost => f.V($"value.boost{boost}"), var boost => boost.ToString() }),
+                    f.I("coreParking", pw.CoreParkingMinCoresAc is { } cp ? $"{cp} %" : null),
+                    f.I("schemeGuid", pw.ActiveScheme),
+                ],
             });
         }
 

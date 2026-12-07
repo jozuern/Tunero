@@ -701,7 +701,8 @@
         }
       ],
       "sources": [
-        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-dnsclient"
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-dnsclient",
+        "https://attack.mitre.org/techniques/T1557/001/"
       ]
     },
     {

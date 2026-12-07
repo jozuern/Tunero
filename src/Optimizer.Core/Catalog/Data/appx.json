@@ -364,8 +364,8 @@
       "guard": "xboxOrX3d",
       "reinstall": "store",
       "storeId": "9NZKPSTSNW4P",
-      "en": "Xbox Game Bar (Windows + G). Needed for Game Mode detection on dual-CCD X3D processors and for Xbox features.",
-      "de": "Xbox Game Bar (Windows + G). Für die Spielerkennung bei X3D-Prozessoren mit zwei CCDs und für Xbox-Funktionen nötig.",
+      "en": "Xbox Game Bar (Windows + G). Ryzen X3D processors with two chiplets need it to detect games, and Xbox features need it.",
+      "de": "Xbox Game Bar (Windows + G). Ryzen-X3D-Prozessoren mit zwei Chiplets brauchen sie, um Spiele zu erkennen, und Xbox-Funktionen ebenso.",
       "title": "Xbox Game Bar",
       "titleDe": "Xbox Game Bar"
     },

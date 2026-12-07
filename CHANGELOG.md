@@ -8,6 +8,8 @@
 - **Docs:** the README says how to remove a PawnIO driver that stays behind, and the third-party notices list every shipped package with its version.
 - **Startup:** tags such as "Not signed" explain themselves, apps show their own names, switches say On and Off, and the snapshot, export and VirusTotal commands sit in a More menu.
 - **Services & tasks:** the intro and a new line explain services, tasks and start types; tasks show publisher and signature and have the More options menu.
+- **Tweaks:** the badge for undocumented values says "Not documented by Microsoft", and the summaries of network adapter wake, OneDrive sync, LLMNR and Windows Search say plainly what changes.
+- **Clearer texts:** .NET Desktop Runtime 8 is out of support, Cleanup explains its cache and dump categories, IP Helper names Xbox party chat, and System info spells out HAGS and moves tuning rows under Technical details.
 
 ### Fixed
 

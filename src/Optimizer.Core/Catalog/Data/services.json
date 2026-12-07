@@ -520,8 +520,8 @@
     {
       "name": "iphlpsvc",
       "mode": "warn",
-      "en": "IP Helper: IPv6 transition technologies such as Teredo. On Manual it does not start by itself, and online features that use Teredo stop working.",
-      "de": "IP-Hilfsdienst: IPv6-Übergangstechniken wie Teredo. Auf Manuell startet er nicht von selbst, und Onlinefunktionen, die Teredo nutzen, funktionieren nicht mehr."
+      "en": "IP Helper: provides IPv6 transition technologies such as Teredo, which the Xbox app uses for party chat and multiplayer. On Manual it does not start by itself, and those features stop working.",
+      "de": "IP-Hilfsdienst: stellt IPv6-Übergangstechniken wie Teredo bereit, die die Xbox-App für Party-Chat und Mehrspieler nutzt. Auf Manuell startet er nicht von selbst, und diese Funktionen funktionieren nicht mehr."
     },
     {
       "name": "WbioSrvc",

@@ -1,7 +1,7 @@
 # Do not let Windows turn off the network adapter
 
 ## Summary
-Clears "Allow the computer to turn off this device to save power" for wired adapters. Only changes what happens when the PC goes to sleep; also stops wake from sleep.
+Clears "Allow the computer to turn off this device to save power" for wired adapters. Only changes what happens when the PC goes to sleep; the network can then no longer wake the PC.
 
 ## How it works
 The Power Management tab of the adapter in Device Manager is stored as the PnPCapabilities value. According to Microsoft, the option only controls how the adapter is handled when the PC goes to sleep: when it is on, Windows puts the adapter into a low power state and back; when it is off, Windows halts the adapter and starts it fresh on resume. Windows never turns the adapter off because it is idle [1]. A value of 24 clears the option and also stops the adapter from waking the PC [1]. The app writes it for physical Ethernet adapters and restarts them. Undo restores the previous state.

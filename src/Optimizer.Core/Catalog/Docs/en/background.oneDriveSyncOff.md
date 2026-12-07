@@ -1,7 +1,7 @@
 # OneDrive file sync off
 
 ## Summary
-Stops OneDrive from syncing files and hides it in File Explorer, without uninstalling it. Files only in the cloud are not available on the PC. Pro, Enterprise and Education.
+Stops OneDrive sync without uninstalling it. Online-only files no longer open, and a Desktop or Documents folder backed up to OneDrive is no longer backed up. Pro, Enterprise and Education.
 
 ## How it works
 The policy "Prevent the usage of OneDrive for file storage" (DisableFileSyncNGSC = 1) means users cannot access OneDrive from the OneDrive app and file picker, Store apps cannot reach it, OneDrive is gone from the File Explorer navigation pane, files are no longer kept in sync and camera roll uploads stop [1].

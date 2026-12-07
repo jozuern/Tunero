@@ -78,6 +78,21 @@ public class HardwareReportTests
         Assert.DoesNotContain(" / ", item.Value);
     }
 
+    /// <summary>The plan's processor tuning values sit with the technical rows, so the everyday list stays readable.</summary>
+    [Fact]
+    public void PowerTuningRowsAreTechnical()
+    {
+        var power = new PowerInfo(Guid.Empty, "Balanced", PowerPersonality.Balanced, 100, 5, null, null, false, false, false, 11);
+        var section = Assert.Single(HardwareReport.Build(new HardwareProfile { Os = Os, Power = power }, Loc.Instance), s => s.Title == Loc.Instance["Hw_Power"]);
+        string Label(string key) => Optimizer.Core.Docs.Labels.Current.Get(Loc.Instance.Language, $"hw.{key}");
+        foreach (var key in new[] { "processorState", "boostMode", "coreParking" })
+        {
+            Assert.DoesNotContain(section.Items, i => i.Label == Label(key));
+            Assert.Contains(section.Technical, i => i.Label == Label(key));
+        }
+        Assert.Contains(section.Items, i => i.Label == Label("onAc"));
+    }
+
     [Fact]
     public void SectionTitleNamesTheDisplay()
     {

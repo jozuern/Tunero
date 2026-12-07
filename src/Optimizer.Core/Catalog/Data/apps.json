@@ -778,8 +778,8 @@
       "category": "runtimes",
       "scope": "machine",
       "detect": "^Microsoft Windows Desktop Runtime - 8\\.",
-      "en": "Older long-term support runtime that some programs still need. Microsoft supports it until November 10, 2026.",
-      "de": "Ältere Laufzeit mit Langzeitsupport, die manche Programme noch brauchen. Microsoft unterstützt sie bis zum 10. November 2026."
+      "en": "Older runtime that some programs still need. Microsoft's support for it ended on November 10, 2026, so it gets no more security updates: install it only for a program that asks for it.",
+      "de": "Ältere Laufzeit, die manche Programme noch brauchen. Der Support von Microsoft endete am 10. November 2026, sie bekommt also keine Sicherheitsupdates mehr: Installiere sie nur für ein Programm, das sie verlangt."
     },
     {
       "id": "Microsoft.EdgeWebView2Runtime",

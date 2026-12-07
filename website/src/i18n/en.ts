@@ -136,10 +136,10 @@ const en = {
       'impact.turboCapped': 'Higher where processor boost is blocked: the processor stays at its base clock under load.',
       'impact.fromPowerSaver': 'Higher on a PC that uses a power saver plan.',
       'impact.hagsFrameGen': 'Higher on graphics cards with DLSS Frame Generation, which needs this setting.',
-      'impact.x3dGameMode': "Higher on a Ryzen X3D with two CCDs: AMD's driver needs Game Mode to keep games on the cores with the extra cache.",
+      'impact.x3dGameMode': "Higher on a Ryzen X3D with two chiplets: AMD's driver needs Game Mode to keep games on the chiplet with the extra cache.",
       'impact.backgroundRecording': 'Higher while background recording is on.',
       'impact.integratedGraphics': 'Higher on a PC without a dedicated graphics card.',
-      'impact.noMbec': 'Higher on CPUs without MBEC/GMET, where memory integrity is emulated.',
+      'impact.noMbec': 'Higher on processors without hardware support for memory integrity (MBEC/GMET), where Windows emulates it.',
     } as Record<string, string>,
     /** A check that also gives lower ratings, such as 0 for a laptop on battery. */
     also: (levels: string) => `also ${levels}, depending on what it finds`,
