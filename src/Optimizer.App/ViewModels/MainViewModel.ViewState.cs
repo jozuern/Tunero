@@ -203,11 +203,15 @@ public sealed partial class MainViewModel
 
     private const string RecommendedGroup = "recommended";
     private const string AgainstGroup = "against";
+    private const string AvoidGroup = "avoid";
     private const string IgnoredGroup = "ignored";
 
     private readonly List<TweakGroupRow> _tweakGroups = [];
 
-    /// <summary>Groups open on the Tweaks page this session: recommended and against the profile start open, the sections closed (all open in a short list).</summary>
+    /// <summary>
+    /// Groups open on the Tweaks page this session: recommended and against the profile start open, the sections closed
+    /// (all open in a short list). "Not for this profile" starts closed even then.
+    /// </summary>
     private readonly HashSet<string> _openGroups = [RecommendedGroup, AgainstGroup];
 
     /// <summary>Groups the user closed this session: a short list opens every group, except these.</summary>
@@ -237,9 +241,25 @@ public sealed partial class MainViewModel
     private Dictionary<string, int>? _categoryOrder;
 
     /// <summary>
+    /// The Tweaks page group of a tweak: ignored recommendations, recommended, applied changes that work against the
+    /// profile, then tweaks that are off and would work against it ("Not for this profile": a risky change the profile
+    /// advises against looked as inviting as a recommended one), and the rest in its section.
+    /// </summary>
+    internal static string GroupKey(ProfiledTweak p) =>
+        p.Ignored ? IgnoredGroup
+        : p.Recommended ? RecommendedGroup
+        : p.Flagged ? AgainstGroup
+        : p.WorksAgainst && !p.Status.IsOn ? AvoidGroup
+        : TweakSections[SectionIndex(p.Tweak.Category)].Key;
+
+    /// <summary>Whether a group starts open: a search opens every group with a match, a short list every group but "Not for this profile".</summary>
+    internal static bool StartsOpen(string key, bool searching, bool openedBefore, bool closedBefore, bool fewTweaks) =>
+        searching || openedBefore || (fewTweaks && !closedBefore && key != AvoidGroup);
+
+    /// <summary>
     /// Fills the Tweaks page: recommended first, then applied changes that work against the profile, then the sections,
-    /// then the ignored recommendations (closed). In a group the larger impact first, then by category in catalog order,
-    /// so related tweaks stay together. A search opens every group with a match.
+    /// then what the profile advises against and the ignored recommendations (both closed). In a group the larger impact
+    /// first, then by category in catalog order, so related tweaks stay together. A search opens every group with a match.
     /// </summary>
     private void FillTweaks()
     {
@@ -254,6 +274,7 @@ public sealed partial class MainViewModel
         {
             RecommendedGroup => -2,
             AgainstGroup => -1,
+            AvoidGroup => int.MaxValue - 1,
             IgnoredGroup => int.MaxValue,
             _ => Array.FindIndex(TweakSections, s => s.Key == key),
         };
@@ -271,7 +292,7 @@ public sealed partial class MainViewModel
         _tweakGroups.Clear();
         var groups = VisibleTweaks()
             .Where(Filtered)
-            .GroupBy(p => p.Ignored ? IgnoredGroup : p.Recommended ? RecommendedGroup : p.Flagged ? AgainstGroup : TweakSections[SectionIndex(p.Tweak.Category)].Key)
+            .GroupBy(GroupKey)
             .OrderBy(g => Order(g.Key))
             .ToList();
         var fewTweaks = groups.Sum(g => g.Count()) <= OpenAllUpTo;
@@ -287,13 +308,15 @@ public sealed partial class MainViewModel
                 ShowPick(item);
                 Tweaks.Add(item);
             }
-            // "12 of 34 on, 3 by this app": the same split as the page summary; "0 by this app" is left out.
+            // "12 of 34 set, 3 by this app": the same split as the page summary; "0 by this app" is left out.
             var byApp = items.Count(i => i.IsOn && i.HasBackup);
             var summary = Loc.Instance.Format("Tweaks_GroupCount", items.Count, items.Count(i => i.IsOn))
                 + (byApp > 0 ? ", " + Loc.Instance.Format("Tweaks_CountByApp", byApp) : "");
             _tweakGroups.Add(new TweakGroupRow(g.Key, GroupTitle(g.Key), GroupIcon(g.Key), summary, items)
             {
-                IsExpanded = q.Length > 0 || _openGroups.Contains(g.Key) || (fewTweaks && !_closedGroups.Contains(g.Key)),
+                IsExpanded = StartsOpen(g.Key, q.Length > 0, _openGroups.Contains(g.Key), _closedGroups.Contains(g.Key), fewTweaks),
+                // Turning on at once what the profile advises against is no offer to make.
+                OffersApplyAll = g.Key != AvoidGroup,
             });
         }
         ShowTweakRows();
@@ -326,6 +349,7 @@ public sealed partial class MainViewModel
     {
         RecommendedGroup => Loc.Instance["Tweaks_GroupRecommended"],
         AgainstGroup => Loc.Instance["Tweaks_GroupAgainstOn"],
+        AvoidGroup => Loc.Instance["Tweaks_GroupAvoid"],
         IgnoredGroup => Loc.Instance["Tweaks_GroupIgnored"],
         "performance" => Loc.Instance["Tweaks_SectionPerformance"],
         "network" => Loc.Instance["Tweaks_SectionNetwork"],
@@ -340,6 +364,7 @@ public sealed partial class MainViewModel
     {
         RecommendedGroup => SymbolRegular.ThumbLike24,
         AgainstGroup => SymbolRegular.Warning24,
+        AvoidGroup => SymbolRegular.Warning24,
         IgnoredGroup => SymbolRegular.EyeOff24,
         _ => TweakSections.First(s => s.Key == key).Icon,
     };
@@ -353,6 +378,21 @@ public sealed partial class MainViewModel
             if (g.IsExpanded)
                 foreach (var t in g.Items) TweakRows.Add(t);
         }
+        NotifyTweakGroupsOpen();
+    }
+
+    /// <summary>One button opens or closes every group: Collapse all while any is open, Expand all when all are closed.</summary>
+    public bool AnyTweakGroupOpen => _tweakGroups.Any(g => g.IsExpanded);
+
+    public string TweakGroupsToggleText => Loc.Instance[AnyTweakGroupOpen ? "Tweaks_CloseAll" : "Tweaks_OpenAll"];
+
+    public SymbolRegular TweakGroupsToggleSymbol => AnyTweakGroupOpen ? SymbolRegular.ChevronUp20 : SymbolRegular.ChevronDown20;
+
+    private void NotifyTweakGroupsOpen()
+    {
+        OnPropertyChanged(nameof(AnyTweakGroupOpen));
+        OnPropertyChanged(nameof(TweakGroupsToggleText));
+        OnPropertyChanged(nameof(TweakGroupsToggleSymbol));
     }
 
     /// <summary>
@@ -371,6 +411,7 @@ public sealed partial class MainViewModel
             for (var i = 0; i < group.Items.Count; i++) TweakRows.Insert(at + i, group.Items[i]);
         else
             for (var i = 0; i < group.Items.Count; i++) TweakRows.RemoveAt(at);
+        NotifyTweakGroupsOpen();
     }
 
     /// <summary>
@@ -410,6 +451,10 @@ public sealed partial class MainViewModel
 
     [RelayCommand]
     private void CloseAllTweakGroups() => SetAllTweakGroups(false);
+
+    /// <summary>The page's one button: of Expand all and Collapse all one always did nothing.</summary>
+    [RelayCommand]
+    private void ToggleAllTweakGroups() => SetAllTweakGroups(!AnyTweakGroupOpen);
 
     private void SetAllTweakGroups(bool open)
     {

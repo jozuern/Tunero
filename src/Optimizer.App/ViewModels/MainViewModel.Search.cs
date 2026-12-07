@@ -125,10 +125,6 @@ public sealed partial class MainViewModel
         if (!Enum.TryParse<Page>(r.Page, out var page)) return;
         switch (r.Kind)
         {
-            case SearchKind.Tweak when r.ItemId?.StartsWith("network.dns.", StringComparison.Ordinal) == true:
-                // DNS servers are chosen on Graphics & DNS.
-                CurrentPage = Page.Network;
-                return;
             case SearchKind.Tweak when page == Page.Tweaks && _state.Profiled.Any(p => p.Tweak.Id == r.ItemId):
                 // The search filter opens the groups and shows the tweak even outside the profile.
                 RevealTweak(r.ItemId);
@@ -246,6 +242,10 @@ public sealed partial class MainViewModel
     /// <summary>Graphics & DNS: the other network settings are tweaks, in the Network group of the Tweaks page.</summary>
     [RelayCommand]
     private void OpenTweaksNetwork() => RevealTweakGroup("network");
+
+    /// <summary>The "Related settings" links between pages with overlapping purpose (Cleanup and Storage, Health and System info).</summary>
+    [RelayCommand]
+    private void OpenPage(Page page) => CurrentPage = page;
 
     /// <summary>F5: reads the current page again (pages that load their own lists), else scans the PC again.</summary>
     [RelayCommand]

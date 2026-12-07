@@ -58,8 +58,12 @@
                                     <TextBlock Text="{l:Tr Tweaks_Select}" />
                                 </StackPanel>
                             </ToggleButton>
-                            <ui:Button Appearance="Transparent" Content="{l:Tr Tweaks_OpenAll}" Icon="{ui:SymbolIcon ChevronDown20}" Command="{Binding OpenAllTweakGroupsCommand}" Margin="0,0,4,0" />
-                            <ui:Button Appearance="Transparent" Content="{l:Tr Tweaks_CloseAll}" Icon="{ui:SymbolIcon ChevronUp20}" Command="{Binding CloseAllTweakGroupsCommand}" />
+                            <!-- One button: Collapse all while a group is open, Expand all when all are closed (of two, one always did nothing) -->
+                            <ui:Button Appearance="Transparent" Content="{Binding TweakGroupsToggleText}" Command="{Binding ToggleAllTweakGroupsCommand}">
+                                <ui:Button.Icon>
+                                    <ui:SymbolIcon Symbol="{Binding DataContext.TweakGroupsToggleSymbol, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </ui:Button.Icon>
+                            </ui:Button>
                         </StackPanel>
                         <ui:TextBlock x:Name="ListSummary" FontTypography="Body" Text="{Binding TweaksSummary}" TextWrapping="Wrap" VerticalAlignment="Center"
                                       SizeChanged="ListRow_SizeChanged" />
@@ -75,6 +79,8 @@
                             <TextBlock Text="{Binding TweaksExpertLink}" TextWrapping="Wrap" />
                         </ui:HyperlinkButton>
                     </WrapPanel>
+                    <!-- What the rows' rating marks mean, once in words: the tooltips alone explained them to nobody -->
+                    <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Tweaks_ImpactLegend}" Margin="0,8,0,0" />
                     <!-- What the picked rows get: one confirmation each for turning on and for undoing -->
                     <StackPanel Visibility="{Binding TweakSelectMode, Converter={StaticResource BoolToVisibility}}">
                         <Border Style="{StaticResource Divider}" />

@@ -75,7 +75,8 @@
   <data name="Nav_Tweaks" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Nav_Changes" xml:space="preserve"><value>Änderungen</value></data>
   <data name="Tweaks_Title" xml:space="preserve"><value>Tweaks</value></data>
-  <data name="Tweaks_Hint" xml:space="preserve"><value>Jede Änderung zeigt genau, was sie tut, und lässt sich rückgängig machen. Empfohlene Punkte passen zu diesem PC.</value></data>
+  <data name="Tweaks_Hint" xml:space="preserve"><value>Windows-Einstellungen, die Tunero für dich ändern kann. Klicke auf eine Zeile, um zu sehen, was sie ändert und ob sich das rückgängig machen lässt, und nutze dann ihren Schalter.</value></data>
+  <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>Zahl und Balken zeigen, wie viel ein Tweak deinem Profil bringt, von 0 (nichts) bis 5 (groß), soweit die Belege reichen.</value></data>
   <data name="Tweaks_Summary" xml:space="preserve"><value>{0} Tweaks</value></data>
   <data name="Tweaks_SummaryOne" xml:space="preserve"><value>1 Tweak</value></data>
   <data name="Tweak_TurnOn" xml:space="preserve"><value>Einschalten</value></data>
@@ -230,7 +231,7 @@
     <value>Grafik &amp; DNS</value>
   </data>
   <data name="Net_Hint" xml:space="preserve">
-    <value>DNS-Server für jeden PC, mit NVIDIA-Karte auch Treibereinstellungen und Profile pro Spiel. Im Expertenmodus zusätzlich Geräte-Interrupts.</value>
+    <value>Wähle die DNS-Server, die für diesen PC Webadressen nachschlagen. Auf einem PC mit NVIDIA-Karte findest du hier auch die Treibereinstellungen und Profile pro Spiel. Du musst auf dieser Seite nichts ändern.</value>
   </data>
   <data name="Net_NvidiaGlobal" xml:space="preserve">
     <value>NVIDIA-Treibereinstellungen</value>
@@ -396,6 +397,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Cleanup_More" xml:space="preserve">
     <value>Weitere Bereinigung</value>
   </data>
+  <data name="Cleanup_StorageLink" xml:space="preserve"><value>Große und doppelte Dateien unter Speicher finden</value></data>
   <data name="Cleanup_ComponentTitle" xml:space="preserve">
     <value>Ersetzte Windows-Komponenten</value>
   </data>
@@ -528,6 +530,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Apps_Hint" xml:space="preserve">
     <value>Gängige Gaming-Apps und Tools, dazu das Alter deiner Treiber und wo es Updates gibt.</value>
   </data>
+  <data name="Apps_DebloatLink" xml:space="preserve"><value>Apps unter Apps entfernen deinstallieren</value></data>
   <data name="Apps_NoWinget" xml:space="preserve">
     <value>winget (App-Installer) wurde nicht gefunden. Installiere „App-Installer“ aus dem Microsoft Store.</value>
   </data>
@@ -613,6 +616,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Nav_Storage" xml:space="preserve"><value>Speicher</value></data>
   <data name="Storage_PageTitle" xml:space="preserve"><value>Speicher</value></data>
   <data name="Storage_PageHint" xml:space="preserve"><value>Zeigt, was auf einem Laufwerk Platz belegt: Ordner, Dateitypen, die größten Dateien und doppelte Dateien. Windows-, Programm- und Spieleordner werden nie zum Löschen angeboten, und gelöschte Dateien kommen in den Papierkorb.</value></data>
+  <data name="Storage_CleanupLink" xml:space="preserve"><value>Temporäre Dateien unter Bereinigen löschen</value></data>
   <data name="Storage_Analyze" xml:space="preserve"><value>Analysieren</value></data>
   <data name="Storage_CloseResult" xml:space="preserve"><value>Ergebnis schließen</value></data>
   <data name="Storage_Result" xml:space="preserve"><value>{0} in {1:N0} Dateien, in {3:0.0} s {2} gelesen</value></data>
@@ -756,6 +760,8 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Health_Hint" xml:space="preserve">
     <value>Tests unter Last und Live-Werte: Throttling, FPS-Benchmark, Laufwerke und Sensoren.</value>
   </data>
+  <data name="Health_HardwareLink" xml:space="preserve"><value>Hardwaredetails unter Systeminfo</value></data>
+  <data name="Health_AdvisorLink" xml:space="preserve"><value>Hinweise zu BIOS und Hardware unter Manuelle Prüfungen</value></data>
   <data name="Throttle_Title" xml:space="preserve">
     <value>Throttling-Test</value>
   </data>
@@ -1404,7 +1410,8 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Nav_GroupMaintain" xml:space="preserve"><value>Pflegen und prüfen</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Für diesen PC empfohlen</value></data>
   <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>An, wirkt aber gegen dieses Profil</value></data>
-  <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} von {0} an</value></data>
+  <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Nicht für dieses Profil</value></data>
+  <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} von {0} gesetzt</value></data>
   <data name="Tweaks_OpenAll" xml:space="preserve"><value>Alle aufklappen</value></data>
   <data name="Tweaks_CloseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
   <data name="Tweaks_SectionPerformance" xml:space="preserve"><value>Leistung und Energie</value></data>
@@ -1423,8 +1430,8 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Badge_TipPreview" xml:space="preserve"><value>Bisher nur in einer Sandbox getestet, noch nicht auf einer echten Windows-Installation. Einzeln anwenden und das Ergebnis prüfen.</value></data>
   <data name="Badge_TipUndocumented" xml:space="preserve"><value>Nutzt einen Wert, den Microsoft nicht dokumentiert. Die Details sagen, wie er geprüft wurde.</value></data>
   <data name="Badge_TipDisputed" xml:space="preserve"><value>Messungen widersprechen sich, ob das hilft. Die Details zeigen die Quellen.</value></data>
-  <data name="Badge_TipRestart" xml:space="preserve"><value>Wirkt nach einem Neustart.</value></data>
-  <data name="Badge_TipSignOut" xml:space="preserve"><value>Wirkt nach Ab- und wieder Anmelden.</value></data>
+  <data name="Badge_TipRestart" xml:space="preserve"><value>Gilt nach einem Neustart.</value></data>
+  <data name="Badge_TipSignOut" xml:space="preserve"><value>Gilt nach Ab- und wieder Anmelden.</value></data>
   <data name="Net_DnsServers" xml:space="preserve"><value>DNS-Server</value></data>
   <data name="Net_DnsDetailsName" xml:space="preserve"><value>Details zu den DNS-Servern</value></data>
   <data name="Net_DnsInUse" xml:space="preserve"><value>In Verwendung:</value></data>
@@ -1495,8 +1502,11 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Drv_GroupFrom" xml:space="preserve"><value>Update-Quelle: {0}</value></data>
   <data name="Drv_GroupOther" xml:space="preserve"><value>Keine bekannte Update-Quelle</value></data>
   <data name="Drv_GroupBoard" xml:space="preserve"><value>Update-Quelle: der Hersteller deines Mainboards</value></data>
-  <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Schon an</value></data>
-  <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>Windows, eine Richtlinie oder ein anderes Tool hat das gesetzt, bevor Tunero etwas geändert hat. Ohne Originalwert zum Wiederherstellen schaltet Tunero es nicht aus.</value></data>
+  <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Schon gesetzt</value></data>
+  <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>Windows, eine Richtlinie oder ein anderes Tool hat das gesetzt, bevor Tunero etwas geändert hat. Tunero hat keinen Originalwert zum Wiederherstellen und lässt es deshalb so.</value></data>
+  <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero konnte diese Einstellung auf diesem PC nicht lesen und kann sie deshalb nicht ändern.</value></data>
+  <data name="Tweak_PolicyTip" xml:space="preserve"><value>Eine Richtlinie deiner Organisation oder ein anderes Tool legt das fest. Tunero ändert es nicht.</value></data>
+  <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>Diese Einstellung gilt nicht für diesen PC, deshalb ändert Tunero sie nicht.</value></data>
   <data name="Confirm_Blocked" xml:space="preserve"><value>Noch nicht möglich: siehe den roten Hinweis oben. Es wurde nichts geändert.</value></data>
   <data name="Confirm_NothingToChange" xml:space="preserve"><value>Jeder Wert ist schon so gesetzt, wie diese Änderung ihn setzen würde. Es gibt nichts anzuwenden.</value></data>
   <data name="Svc_LockTipReadOnly" xml:space="preserve"><value>Für diesen Windows-Dienst hat Tunero keine Erklärung und ändert ihn deshalb nicht.</value></data>
@@ -1505,6 +1515,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Rec_SafetyNote" xml:space="preserve"><value>Vor der ersten Änderung erstellt Tunero einen Wiederherstellungspunkt oder fragt dich, wenn der Computerschutz aus ist. Jede Änderung steht danach auf der Seite Änderungen und lässt sich dort rückgängig machen.</value></data>
   <data name="Rec_NoneSelected" xml:space="preserve"><value>Nichts ist angehakt. Hake die Änderungen an, die du anwenden willst.</value></data>
   <data name="Debloat_PageHint" xml:space="preserve"><value>Apps, die mit Windows kamen, und Desktopprogramme, die du installiert hast.</value></data>
+  <data name="Debloat_AppsLink" xml:space="preserve"><value>Apps unter Installieren &amp; aktualisieren holen</value></data>
   <data name="Debloat_TabStore" xml:space="preserve"><value>Vorinstallierte Apps</value></data>
   <data name="Apps_TabApps" xml:space="preserve"><value>Apps holen</value></data>
   <data name="Apps_TabAppsHint" xml:space="preserve"><value>Die Apps unten installiert winget aus ihren offiziellen Quellen.</value></data>
@@ -1520,7 +1531,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Apps_FoundConfirmTitle" xml:space="preserve"><value>{0} installieren?</value></data>
   <data name="Apps_FoundConfirmText" xml:space="preserve"><value>{0} ({1}) steht nicht auf Tuneros geprüfter Liste. winget lädt und installiert es so, wie sein Eintrag im Community-Verzeichnis es angibt, für den ganzen PC, wo das Paket das anbietet, sonst für dein Konto. Installiere es nur, wenn du dem Hersteller vertraust.</value></data>
   <data name="Quick_TabFixes" xml:space="preserve"><value>Reparaturen</value></data>
-  <data name="Tag_Restart" xml:space="preserve"><value>Wirkt nach einem Neustart</value></data>
+  <data name="Tag_Restart" xml:space="preserve"><value>Gilt nach einem Neustart</value></data>
   <data name="Tag_RestartsNow" xml:space="preserve"><value>Startet den PC sofort neu</value></data>
   <data name="Scroll_Up" xml:space="preserve"><value>Nach oben scrollen</value></data>
   <data name="Scroll_Down" xml:space="preserve"><value>Nach unten scrollen</value></data>
@@ -1563,7 +1574,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Prio_Browse" xml:space="preserve"><value>Durchsuchen</value></data>
   <data name="Prio_ProgramFiles" xml:space="preserve"><value>Programme</value></data>
   <data name="Tweaks_GroupApply" xml:space="preserve"><value>{0} einschalten</value></data>
-  <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Schaltet die Tweaks dieser Gruppe ein, die aus sind und sich gefahrlos zusammen anwenden lassen: Risiko Sicher, vollständig umkehrbar, keine Vorschau. Alternativen, die sich ausschließen, etwa die Energiepläne, bleiben draußen, damit du wählst. Du siehst vorher jede Änderung.</value></data>
+  <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Schaltet die Tweaks dieser Gruppe ein, die aus sind und sich gefahrlos zusammen anwenden lassen: Risiko Sicher, vollständig umkehrbar, keine Vorschau. Alternativen, die sich ausschließen, etwa die Energiesparpläne, bleiben draußen, damit du wählst. Du siehst vorher jede Änderung.</value></data>
   <data name="Tweaks_GroupApplyTitle" xml:space="preserve"><value>Einschalten: {0}</value></data>
   <data name="Tweaks_GroupApplyIntro" xml:space="preserve"><value>Die Tweaks dieser Gruppe, die aus sind und sich gefahrlos zusammen anwenden lassen. Jeder lässt sich auf der Seite Änderungen rückgängig machen.</value></data>
   <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Ausgeblendete Expertenänderungen: {0}. Expertenmodus in den Einstellungen einschalten</value></data>
@@ -1607,15 +1618,18 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>Die ausgewählten Tweaks, die aus sind. Jeder lässt sich auf der Seite Änderungen rückgängig machen.</value></data>
   <data name="Tweaks_PickedUndoTitle" xml:space="preserve"><value>Ausgewählte Änderungen rückgängig machen</value></data>
   <data name="Tweaks_PickAll" xml:space="preserve"><value>Alle angezeigten auswählen</value></data>
-  <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Wählt jeden aufgeführten Tweak, der sich auswählen lässt, auch in zugeklappten Gruppen. Von Alternativen wie den Energiesparplänen nur den ersten.</value></data>
+  <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Wählt jeden aufgeführten Tweak, der sich auswählen lässt, auch in zugeklappten Gruppen, außer denen, die nicht für dieses Profil sind. Von Alternativen wie den Energiesparplänen nur den ersten.</value></data>
   <data name="Tweaks_PickNone" xml:space="preserve"><value>Auswahl aufheben</value></data>
-  <data name="Tweaks_PickAlone" xml:space="preserve"><value>Diesen Tweak mit seinem Schalter einschalten: er braucht eine eigene Bestätigung.</value></data>
+  <data name="Tweaks_PickAlone" xml:space="preserve"><value>Schalte diesen Tweak mit seinem Schalter ein: Er braucht eine eigene Bestätigung.</value></data>
+  <data name="Tweaks_PickAlreadySet" xml:space="preserve"><value>Schon außerhalb von Tunero gesetzt: nichts einzuschalten oder rückgängig zu machen.</value></data>
+  <data name="Tweaks_PickPartly" xml:space="preserve"><value>Teilweise außerhalb von Tunero gesetzt: Schalte es in den Details ein.</value></data>
+  <data name="Tweaks_PickLocked" xml:space="preserve"><value>Lässt sich auf diesem PC nicht ändern.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Die ausgewählten Änderungen werden rückgängig gemacht</value></data>
   <data name="Advisor_SummaryGood" xml:space="preserve"><value>Nichts von Hand zu prüfen oder zu ändern</value></data>
   <data name="Advisor_SummaryProblems" xml:space="preserve"><value>Von Hand zu prüfen oder zu ändern: {0}</value></data>
   <data name="Advisor_SummaryCounts" xml:space="preserve"><value>{0} geprüft</value></data>
   <data name="Advisor_SummaryShowPassed" xml:space="preserve"><value>Mit „Bestandene Prüfungen zeigen“ siehst du sie.</value></data>
-  <data name="Meta_Affects" xml:space="preserve"><value>Wirkt auf: {0}</value></data>
+  <data name="Meta_Affects" xml:space="preserve"><value>Betrifft: {0}</value></data>
   <data name="Result_ViewChanges" xml:space="preserve"><value>Änderungen ansehen</value></data>
   <data name="Tweak_SwitchOn" xml:space="preserve"><value>Angewendet</value></data>
   <data name="Tweak_SwitchOff" xml:space="preserve"><value>Nicht angewendet</value></data>
@@ -1668,6 +1682,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Svc_StartTypeName" xml:space="preserve"><value>Starttyp von {0}</value></data>
   <data name="Net_DnsRouter" xml:space="preserve"><value>Dein Router ({0})</value></data>
   <data name="Net_FixesLink" xml:space="preserve"><value>„Netzwerk reparieren“ unter Tools</value></data>
+  <data name="Net_ExpertLink" xml:space="preserve"><value>Geräte-Interrupts erscheinen im Expertenmodus (Einstellungen)</value></data>
   <data name="Bench_Step1" xml:space="preserve"><value>Starte das Spiel und wähle es unten in der Liste aus.</value></data>
   <data name="Bench_Step2" xml:space="preserve"><value>Nimm A (vorher) dreimal in derselben Szene auf. Fertig: {0} von 3.</value></data>
   <data name="Bench_Step3" xml:space="preserve"><value>Nimm die Änderung vor, die du testen willst, und geh zurück in dieselbe Szene.</value></data>
@@ -1709,7 +1724,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Cli_NotAppliedNamed" xml:space="preserve"><value>Nicht angewendet: {0}. {1}</value></data>
   <data name="Cli_FailedNamed" xml:space="preserve"><value>Nicht angewendet: {0}. Es bleibt nichts halb geändert zurück. Grund: {1}</value></data>
   <data name="Cli_NeedsApp" xml:space="preserve"><value>Nicht angewendet, braucht eine eigene Bestätigung in der App: {0}</value></data>
-  <data name="Cli_Summary" xml:space="preserve"><value>Angewendet: {0}. Fehlgeschlagen: {1}. Nicht angewendet: {2}. Schon an: {3}. Nicht für diesen PC: {4}. Dieser Version unbekannt: {5}.</value></data>
+  <data name="Cli_Summary" xml:space="preserve"><value>Angewendet: {0}. Fehlgeschlagen: {1}. Nicht angewendet: {2}. Schon gesetzt: {3}. Nicht für diesen PC: {4}. Dieser Version unbekannt: {5}.</value></data>
   <data name="Cli_UnknownProfile" xml:space="preserve"><value>Unbekanntes Profil "{0}", oder eines, das dieser PC nicht anbietet. Profile hier: {1}</value></data>
   <data name="Cli_Profile" xml:space="preserve"><value>Profil: {0}</value></data>
   <data name="Cli_RecommendedSummary" xml:space="preserve"><value>Angewendet: {0}. Fehlgeschlagen: {1}. Für die App übrig: {2}.</value></data>

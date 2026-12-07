@@ -251,14 +251,14 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// Tweaks that change findings need a rescan; page-level changes (startup, services, features) refresh their page.
-    /// Null: several changes at once (Undo all).
+    /// Catalog tweaks need a rescan (their rows, states and the findings they change); the run-time changes of other pages
+    /// (a startup entry, a service, a feature, a priority) refresh only their page. Null: several changes at once (Undo all).
     /// </summary>
     private async Task OnChangedAsync(TweakDefinition? t)
     {
         try
         {
-            if (t?.Category is "Startup" or "Services" or "Features" or "Priorities")
+            if (RefreshesPageOnly(t, _services.Catalog.Get))
             {
                 await RefreshChangesStateAsync();
                 return;
@@ -270,6 +270,14 @@ public sealed partial class MainViewModel
             Log.Error("ui", "refresh after a change failed", ex);
         }
     }
+
+    /// <summary>
+    /// A run-time change of another page, built by that page (startup entry, service, feature, priority): its page refreshes
+    /// itself. Decided by origin, not by category alone: a catalog tweak of the same category (the services preset on the
+    /// Tweaks page) needs the rescan, or its row keeps the old state and its switch then does nothing.
+    /// </summary>
+    internal static bool RefreshesPageOnly(TweakDefinition? t, Func<string, TweakDefinition?> catalogGet) =>
+        t is { Category: "Startup" or "Services" or "Features" or "Priorities" } && catalogGet(t.Id) is null;
 
     private async Task AfterChangeAsync()
     {

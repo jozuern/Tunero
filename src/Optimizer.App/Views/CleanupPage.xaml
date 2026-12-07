@@ -4,6 +4,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:Optimizer.App.Services"
              xmlns:v="clr-namespace:Optimizer.App.Views"
+             xmlns:vm="clr-namespace:Optimizer.App.ViewModels"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <!-- Title, total and the Clean button stay in place; the categories scroll below them -->
     <Grid Style="{StaticResource PageRoot}">
@@ -96,6 +97,11 @@
                 <ui:Button Content="{l:Tr Cleanup_RunClean}" AutomationProperties.Name="{l:Tr Cleanup_DoRunName}" MinWidth="96" Command="{Binding Cleanup.DeliveryOptimizationCleanupCommand}" IsEnabled="{Binding Cleanup.IsWorking, Converter={StaticResource InverseBool}}" />
             </ui:CardControl>
             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Cleanup.ToolOutput}" Margin="0,8,0,0" Visibility="{Binding Cleanup.ToolOutput, Converter={StaticResource NullToVisibility}}" />
+
+            <!-- Storage frees space too, by large and duplicate files: the way there, at the end as in Windows Settings -->
+            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Related}" />
+            <ui:HyperlinkButton Content="{l:Tr Cleanup_StorageLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Storage}"
+                                Padding="0" HorizontalAlignment="Left" />
         </StackPanel>
         </ScrollViewer>
     </Grid>

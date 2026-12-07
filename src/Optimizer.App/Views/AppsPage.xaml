@@ -4,6 +4,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:Optimizer.App.Services"
              xmlns:v="clr-namespace:Optimizer.App.Views"
+             xmlns:vm="clr-namespace:Optimizer.App.ViewModels"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <Grid Style="{StaticResource PageRoot}">
         <Grid.RowDefinitions>
@@ -241,6 +242,11 @@
                             </v:ItemList.ItemTemplate>
                         </v:ItemList>
                         <TextBox Style="{StaticResource OutputBox}" AutomationProperties.Name="{l:Tr Apps_Title}" Text="{Binding Apps.Output, Mode=OneWay}" Visibility="{Binding Apps.Output, Converter={StaticResource NullToVisibility}}" />
+
+                        <!-- Uninstalling has its own page in another group of the navigation: the way there -->
+                        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Related}" />
+                        <ui:HyperlinkButton Content="{l:Tr Apps_DebloatLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Debloat}"
+                                            Padding="0" HorizontalAlignment="Left" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

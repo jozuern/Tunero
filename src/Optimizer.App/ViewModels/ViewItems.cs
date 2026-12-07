@@ -91,7 +91,10 @@ public sealed partial class TweakGroupRow(string key, string title, SymbolRegula
         return candidates.Where(i => !candidates.Any(o => o != i && TargetOverlap.Conflict(i.Tweak, o.Tweak))).ToList();
     }
 
-    public bool CanApplyAll => Applicable.Count > 0;
+    /// <summary>False for the group of what the profile advises against: its heading offers no Turn on.</summary>
+    public bool OffersApplyAll { get; init; } = true;
+
+    public bool CanApplyAll => OffersApplyAll && Applicable.Count > 0;
 
     public string ApplyAllText => Loc.Instance.Format("Tweaks_GroupApply", Applicable.Count);
 

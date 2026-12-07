@@ -153,6 +153,9 @@
             <StackPanel HorizontalAlignment="Left">
                 <ui:HyperlinkButton Content="{l:Tr Net_TweaksLink}" Command="{Binding OpenTweaksNetworkCommand}" Padding="0" />
                 <ui:HyperlinkButton Content="{l:Tr Net_FixesLink}" Command="{Binding OpenToolsFixesCommand}" Padding="0" Margin="0,8,0,0" />
+                <!-- The device interrupts are an Expert section: named here, at the end, instead of in every user's intro -->
+                <ui:HyperlinkButton Content="{l:Tr Net_ExpertLink}" Command="{Binding OpenSettingsCommand}" Padding="0" Margin="0,8,0,0"
+                                    Visibility="{Binding Network.ShowDeviceExpertLink, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

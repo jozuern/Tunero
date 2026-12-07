@@ -82,11 +82,15 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(UndoPickedText));
     }
 
-    /// <summary>Picks every listed row that can be picked (closed groups too), skipping alternatives to one already picked.</summary>
+    /// <summary>
+    /// Picks every listed row that can be picked (closed groups too), skipping alternatives to one already picked and what
+    /// the profile advises against (its own group): Select all then Turn on would have turned those on too.
+    /// </summary>
     [RelayCommand]
     private void PickAllTweaks()
     {
-        foreach (var row in Tweaks.Where(r => r.CanPick && !r.IsPicked).ToList())
+        var avoid = _tweakGroups.FirstOrDefault(g => g.Key == AvoidGroup)?.Items ?? [];
+        foreach (var row in Tweaks.Where(r => r.CanPick && !r.IsPicked && !avoid.Contains(r)).ToList())
             if (!_picks.Values.Any(p => Conflict(p.Tweak, row.Tweak))) row.IsPicked = true;
     }
 

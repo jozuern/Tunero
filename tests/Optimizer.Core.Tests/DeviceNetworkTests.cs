@@ -75,6 +75,29 @@ public class DeviceNetworkTests
         Assert.Equal(2.5, DnsBenchmark.Median([1, 2, 3, 4]));
     }
 
+    /// <summary>
+    /// The benchmark's public servers are the DNS presets of the catalog: each measured address is the first server of the
+    /// preset that "Use the fastest" offers, and every preset with servers is measured. A preset added or changed in the
+    /// catalog without the benchmark would measure an old address or offer nothing.
+    /// </summary>
+    [Fact]
+    public void TheBenchmarkMeasuresTheDnsPresetsOfTheCatalog()
+    {
+        var presets = TweakCatalog.Current.Tweaks.Where(t => t.Id.StartsWith("network.dns.", StringComparison.Ordinal))
+            .Select(t => (t.Id, Servers: t.Actions.OfType<DnsAction>().Single().Servers))
+            .Where(p => p.Servers != "dhcp")
+            .ToList();
+        Assert.NotEmpty(presets);
+        foreach (var (name, address) in DnsBenchmark.PublicServers)
+        {
+            var id = DnsBenchmark.PresetFor(address);
+            Assert.True(id is not null, $"{name}: no preset");
+            var servers = presets.Single(p => p.Id == id).Servers;
+            Assert.Equal(address.ToString(), servers.Split(',')[0].Trim());
+        }
+        Assert.Equal(presets.Select(p => p.Id).Order(), DnsBenchmark.PublicServers.Select(s => DnsBenchmark.PresetFor(s.Address)).Order());
+    }
+
     /// <summary>IPv6 resolvers count as current servers (IPv4 first); Windows' fec0:: placeholders do not.</summary>
     [Fact]
     public void CurrentServersIncludeIpv6ButNotSiteLocalPlaceholders()

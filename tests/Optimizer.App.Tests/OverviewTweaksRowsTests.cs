@@ -53,7 +53,7 @@ public sealed class OverviewTweaksRowsTests
         Assert.Null(row.Rating);
     }
 
-    /// <summary>A setting that was on before this app: the details pane says "Already on" as the row does, not "On".</summary>
+    /// <summary>A setting that was on before this app: the details pane says "Already set" as the row does, not "On".</summary>
     [Fact]
     public void ASettingMadeOutsideTheAppIsAlreadyOnInThePaneToo()
     {

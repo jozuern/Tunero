@@ -102,8 +102,9 @@ public sealed partial class MainViewModel
     private int _tweakImpactMin;
 
     /// <summary>
-    /// The view as the switches it replaces: Recommended and Profile keep their own properties (the overview, the search
-    /// and the developer switches use them), so the choice is read from and written to them.
+    /// The view as the filters behind it: Recommended and Profile stay properties only as those filters (the Overview and
+    /// the search set this view, and only the --perf run sets <see cref="OnlyRecommended"/> directly), so the choice is
+    /// read from and written to them.
     /// </summary>
     public TweakView TweakViewMode
     {

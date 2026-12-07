@@ -144,10 +144,16 @@ public sealed partial class SearchEngine
             var keywords = new List<string> { t.Id, t.Category };
             if (t.Subject is { Length: > 0 }) keywords.Add(t.Subject);
             keywords.AddRange(t.Actions.SelectMany(ActionWords));
-            yield return new SearchItem(SearchKind.Tweak, t.Id.StartsWith("nvidia.", StringComparison.Ordinal) ? "Network" : "Tweaks", t.Id, title,
-                Summary(page), keywords);
+            yield return new SearchItem(SearchKind.Tweak, PageOf(t.Id), t.Id, title, Summary(page), keywords);
         }
     }
+
+    /// <summary>
+    /// The page a search result for this tweak names and opens: Graphics &amp; DNS for the NVIDIA settings and the DNS presets
+    /// (the DNS presets are one choice there, not rows of the Tweaks page), the Tweaks page for every other tweak.
+    /// </summary>
+    public static string PageOf(string tweakId) =>
+        tweakId.StartsWith("nvidia.", StringComparison.Ordinal) || tweakId.StartsWith("network.dns.", StringComparison.Ordinal) ? "Network" : "Tweaks";
 
     /// <summary>Findings have pages named after their check: A.* are BIOS and hardware advice, F* and G.* show on the Overview.</summary>
     public static IEnumerable<SearchItem> FindingItems(string lang)

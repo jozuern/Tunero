@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:v="clr-namespace:Optimizer.App.Views"
+             xmlns:vm="clr-namespace:Optimizer.App.ViewModels"
              xmlns:l="clr-namespace:Optimizer.App.Services"
              xmlns:act="clr-namespace:Optimizer.Core.Activity;assembly=Optimizer.Core"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
@@ -501,6 +502,13 @@
                     </DataTemplate>
                 </v:ItemList.ItemTemplate>
             </v:ItemList>
+
+            <!-- The other places that look at this PC: its hardware, and the advice to act on by hand -->
+            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Related}" />
+            <StackPanel HorizontalAlignment="Left">
+                <ui:HyperlinkButton Content="{l:Tr Health_HardwareLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Hardware}" Padding="0" />
+                <ui:HyperlinkButton Content="{l:Tr Health_AdvisorLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Advisor}" Padding="0" Margin="0,8,0,0" />
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

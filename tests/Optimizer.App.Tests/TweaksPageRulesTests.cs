@@ -1,0 +1,128 @@
+using Optimizer.App.Services;
+using Optimizer.App.ViewModels;
+using Optimizer.Core.Docs;
+using Optimizer.Core.Profiles;
+using Optimizer.Core.Search;
+using Optimizer.Core.Tweaks;
+using Wpf.Ui.Controls;
+
+namespace Optimizer.App.Tests;
+
+/// <summary>
+/// Rules of the Tweaks page and its neighbours: which group a tweak goes to, which groups start open, the words a row
+/// shows where it cannot be switched, which change rescans, and which page a search result opens. Catalog tweaks only;
+/// nothing reads or changes the system.
+/// </summary>
+public sealed class TweaksPageRulesTests
+{
+    private static readonly TweakDefinition Tweak = TweakCatalog.Current.Tweaks.First(t => !t.Hidden);
+
+    private static TweakStatus Status(TweakState state, bool backup = false) => new(Tweak, state, 2, [], null, false, [], backup);
+
+    /// <summary>
+    /// A tweak that is off and works against the profile goes to "Not for this profile" (a risky change the profile
+    /// advises against sat among the recommended ones); one that is on and works against it keeps its own group.
+    /// </summary>
+    [Fact]
+    public void WhatTheProfileAdvisesAgainstHasItsOwnGroup()
+    {
+        var section = Optimizer.Core.Tweaks.TweakSections.All[Optimizer.Core.Tweaks.TweakSections.IndexOf(Tweak.Category)].Key;
+        Assert.Equal("avoid", MainViewModel.GroupKey(new ProfiledTweak(Status(TweakState.NotApplied), -1, true, false, null)));
+        Assert.Equal("against", MainViewModel.GroupKey(new ProfiledTweak(Status(TweakState.Applied), -1, true, false, null, Flagged: true)));
+        Assert.Equal("recommended", MainViewModel.GroupKey(new ProfiledTweak(Status(TweakState.NotApplied), 2, true, true, null)));
+        Assert.Equal("ignored", MainViewModel.GroupKey(new ProfiledTweak(Status(TweakState.NotApplied), -1, true, false, null, Ignored: true)));
+        Assert.Equal(section, MainViewModel.GroupKey(new ProfiledTweak(Status(TweakState.NotApplied), 1, true, false, null)));
+        // On, against the profile, but no change on this PC (not flagged): its section, as before.
+        Assert.Equal(section, MainViewModel.GroupKey(new ProfiledTweak(Status(TweakState.Applied), -1, true, false, null)));
+    }
+
+    /// <summary>A short list opens every group but "Not for this profile"; a search or an earlier click opens it too.</summary>
+    [Fact]
+    public void NotForThisProfileStartsClosed()
+    {
+        Assert.False(MainViewModel.StartsOpen("avoid", searching: false, openedBefore: false, closedBefore: false, fewTweaks: true));
+        Assert.True(MainViewModel.StartsOpen("avoid", searching: true, openedBefore: false, closedBefore: false, fewTweaks: true));
+        Assert.True(MainViewModel.StartsOpen("avoid", searching: false, openedBefore: true, closedBefore: false, fewTweaks: false));
+        Assert.True(MainViewModel.StartsOpen("privacy", searching: false, openedBefore: false, closedBefore: false, fewTweaks: true));
+        Assert.False(MainViewModel.StartsOpen("privacy", searching: false, openedBefore: false, closedBefore: true, fewTweaks: true));
+        Assert.False(MainViewModel.StartsOpen("privacy", searching: false, openedBefore: false, closedBefore: false, fewTweaks: false));
+    }
+
+    /// <summary>The group of what the profile advises against offers no Turn on in its heading.</summary>
+    [Fact]
+    public void NotForThisProfileOffersNoTurnOn()
+    {
+        var batchSafe = TweakCatalog.Current.Tweaks.First(t => t.IsBatchSafe && !t.Hidden && t.EffectiveRisk == Risk.Safe);
+        var row = new TweakItemViewModel(new TweakStatus(batchSafe, TweakState.NotApplied, 2, [], null, false, [], false), "en", null!, null);
+        Assert.True(new TweakGroupRow("privacy", "Privacy", SymbolRegular.EyeOff24, "", [row]).CanApplyAll);
+        Assert.False(new TweakGroupRow("avoid", "Not for this profile", SymbolRegular.Warning24, "", [row]) { OffersApplyAll = false }.CanApplyAll);
+    }
+
+    /// <summary>
+    /// A setting this app cannot change here shows its state in place of the switch, with the reason as its tooltip and
+    /// in the details, and names the state only once. Off, it does not warn that it works against the profile.
+    /// </summary>
+    [Theory]
+    [InlineData(TweakState.Unsupported, "Tweak_CannotReadTip")]
+    [InlineData(TweakState.EnforcedByPolicy, "Tweak_PolicyTip")]
+    [InlineData(TweakState.NotApplicable, "Tweak_NotApplicableTip")]
+    public void ALockedRowSaysWhyInsteadOfAGreyedSwitch(TweakState state, string tip)
+    {
+        var status = Status(state);
+        var row = new TweakItemViewModel(status, Loc.Instance.Language, null!, null, profiled: new ProfiledTweak(status, -1, true, false, null));
+        var label = Labels.Current.Get(Loc.Instance.Language, $"state.{state}");
+        Assert.True(row.IsLocked);
+        Assert.False(row.ShowSwitch);
+        Assert.Equal(label, row.SwitchText);
+        Assert.Equal(Loc.Instance[tip], row.SwitchTip);
+        Assert.Equal(Loc.Instance[tip], row.Note);
+        Assert.DoesNotContain(label, row.MetaText);
+        Assert.Equal("", row.CompactMeta);
+        Assert.Null(row.AgainstNote);
+    }
+
+    [Fact]
+    public void ASwitchShowsWhereTheRowCanBeChanged()
+    {
+        var off = new TweakItemViewModel(Status(TweakState.NotApplied), Loc.Instance.Language, null!, null);
+        Assert.True(off.ShowSwitch);
+        Assert.Null(off.SwitchText);
+        Assert.Null(off.Note);
+        var outside = new TweakItemViewModel(Status(TweakState.Applied), Loc.Instance.Language, null!, null);
+        Assert.False(outside.ShowSwitch);
+        Assert.Equal(Loc.Instance["Tweak_AlreadyOnShort"], outside.SwitchText);
+        Assert.Equal(Loc.Instance["Tweak_AlreadyOnTip"], outside.SwitchTip);
+    }
+
+    /// <summary>
+    /// Only the run-time changes of other pages skip the rescan: the catalog's services preset is in the Services
+    /// category too, and without the rescan its row kept the old state and its switch then did nothing.
+    /// </summary>
+    [Fact]
+    public void OnlyRunTimeChangesOfOtherPagesSkipTheRescan()
+    {
+        var catalog = TweakCatalog.Current;
+        var preset = catalog.Get("services.gamingPreset")!;
+        Assert.Equal("Services", preset.Category);
+        Assert.False(MainViewModel.RefreshesPageOnly(preset, catalog.Get));
+        Assert.False(MainViewModel.RefreshesPageOnly(null, catalog.Get));
+        Assert.False(MainViewModel.RefreshesPageOnly(Tweak, catalog.Get));
+        foreach (var category in new[] { "Startup", "Services", "Features", "Priorities" })
+        {
+            var runtime = new TweakDefinition { Id = "runtime.test." + category, Category = category, Impact = new ImpactInfo(), Actions = [] };
+            Assert.True(MainViewModel.RefreshesPageOnly(runtime, catalog.Get), category);
+        }
+    }
+
+    /// <summary>Every search result of the catalog names a page the window has: a renamed page made a click do nothing.</summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    public void EverySearchResultOpensAPage(string lang)
+    {
+        var items = SearchEngine.CatalogItems(TweakCatalog.Current, Optimizer.Core.Catalog.CatalogData.Current.NotIncluded, lang).ToList();
+        Assert.NotEmpty(items);
+        Assert.All(items.Where(i => i.Kind != SearchKind.NotIncluded), i => Assert.True(Enum.TryParse<Page>(i.Page, out _), $"{i.ItemId}: {i.Page}"));
+        Assert.All(items.Where(i => i.ItemId?.StartsWith("network.dns.", StringComparison.Ordinal) == true), i => Assert.Equal(nameof(Page.Network), i.Page));
+    }
+}

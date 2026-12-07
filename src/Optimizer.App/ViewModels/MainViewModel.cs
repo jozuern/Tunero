@@ -365,7 +365,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     partial void OnOnlyRecommendedChanged(bool value)
     {
-        // Set from elsewhere (the overview, the search): the Changed and Everything views no longer hold.
+        // Set directly only by the --perf run (the view sets the field): the Changed and Everything views no longer hold.
         if (value) (_onlyChanged, _tweaksShowAll) = (false, false);
         OnPropertyChanged(nameof(TweakViewMode));
         RefillTweaks();
@@ -375,7 +375,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     partial void OnOnlyProfileChanged(bool value)
     {
-        // Set from elsewhere (the overview, the search): the Changed and Everything views no longer hold.
+        // Nothing sets it directly today (the view sets the field); kept so a direct set keeps the views consistent.
         if (value) (_onlyChanged, _tweaksShowAll) = (false, false);
         OnPropertyChanged(nameof(TweakViewMode));
         RefillTweaks();

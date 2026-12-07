@@ -44,14 +44,16 @@ public sealed class TweakItemViewModel : InspectorItem
         var goal = profile?.Goal ?? "gaming";
         var catalogView = profile is null || profile.UsesCatalog;
         Impact = Math.Max(impact, 0);
+        var canChange = status.State is not (TweakState.NotApplicable or TweakState.Unsupported or TweakState.EnforcedByPolicy);
         if (profiled is { WorksAgainst: true })
         {
             // Lowers the profile's goal: say so with the reason as a warning under the title, on or off. In the faint detail
-            // line, with the reason only in a tooltip, the row read as one more candidate for the profile.
+            // line, with the reason only in a tooltip, the row read as one more candidate for the profile. A row that is off
+            // and cannot be turned on stays quiet: a warning about something nobody can do read as the loudest row.
             var why = profiled.ReasonKey is { } k ? labels.Get(lang, k) : "";
             ImpactText = Loc.Instance["Impact_Against"];
             ImpactTooltip = string.IsNullOrEmpty(why) ? ImpactText : $"{ImpactText}: {why}";
-            AgainstNote = ImpactTooltip;
+            AgainstNote = status.IsOn || canChange ? ImpactTooltip : null;
             EffectsText = "";
         }
         else
@@ -59,9 +61,11 @@ public sealed class TweakItemViewModel : InspectorItem
             ImpactText = Loc.Instance.Format("Impact_Short", impact);
             var reason = catalogView && status.ImpactReasonKey is { } r ? ". " + labels.Get(lang, r) : "";
             ImpactTooltip = Loc.Instance.Format("Impact_TooltipGoal", labels.Get(lang, $"effect.{goal}"), impact) + reason;
+            // A usage profile rates every tweak for its one goal: "Affects: everyday use" on every row said nothing per row.
+            // The goal stays in the mark's tooltip and in the details.
             EffectsText = catalogView
                 ? string.Join(", ", status.Effects.Select(e => labels.Get(lang, $"effect.{e}")))
-                : impact > 0 ? labels.Get(lang, $"effect.{goal}") : "";
+                : "";
         }
 
         // Tags under the title; risks (caution color) first, then facts about the change.
@@ -95,7 +99,6 @@ public sealed class TweakItemViewModel : InspectorItem
         // "Needs administrator rights" applies to every row; the page shows it once as a banner instead.
         var first = status.Blocks.FirstOrDefault(b => b.ReasonKey != "block.notElevated");
         BlockText = first is null ? null : ChangeRunner.BlockText(first, lang);
-        var canChange = status.State is not (TweakState.NotApplicable or TweakState.Unsupported or TweakState.EnforcedByPolicy);
         IsOn = status.IsOn;
         HasBackup = status.HasBackup;
         _switch = IsOn;
@@ -105,12 +108,17 @@ public sealed class TweakItemViewModel : InspectorItem
         // Already on before this app: there is no original value to restore, so a switch could never be turned off.
         // Say that in words instead of showing a switch that looks broken.
         IsSetOutside = outside is not null;
-        // The details pane names the state in the row's words ("Already on", not "On"): the note under it says why. A
+        // A setting this app cannot change here (not readable, set by a policy, not for this PC) gets words instead of a
+        // switch that is greyed out without a reason, as a setting made outside this app does.
+        IsLocked = !canChange;
+        // The details pane names the state in the row's words ("Already set", not "On"): the note under it says why. A
         // setting that is only partly on keeps "Partly on" there: it can still be turned on (the row offers Turn on).
         if (IsSetOutside && status.State != TweakState.Partial) StatusText = Loc.Instance["Tweak_AlreadyOnShort"];
-        // On and off are what the switch shows, and "Already on" next to it says the rest (its tooltip explains it): the
-        // row's line names a state only when it is something else (partly applied, reset by Windows, set by a policy).
-        var stateShown = IsSetOutside || status.State is TweakState.NotApplied or TweakState.Applied;
+        SwitchText = IsSetOutside ? Loc.Instance["Tweak_AlreadyOnShort"] : IsLocked ? StatusText : null;
+        SwitchTip = IsSetOutside ? Loc.Instance["Tweak_AlreadyOnTip"] : LockedTip(status.State);
+        // On and off are what the switch shows, and the words in its place say the rest (their tooltip explains them): the
+        // row's line names a state only when it is something else (partly applied, reset by Windows).
+        var stateShown = IsSetOutside || IsLocked || status.State is TweakState.NotApplied or TweakState.Applied;
         CompactMeta = stateShown ? "" : StatusText;
         // The badges are drawn as tags next to the title, and the impact as the rating mark beside the switch: neither is
         // repeated in this line, which keeps what the tweak affects. "Works against the profile" has no mark: the warning
@@ -121,7 +129,7 @@ public sealed class TweakItemViewModel : InspectorItem
         IsDisputed = t.Impact.Basis == "disputed";
         Rating = against ? null : Impact;
         MetaText = Meta(stateShown ? "" : StatusText, null, noEffect ? "" : EffectsText);
-        Note = IsSetOutside ? Loc.Instance["Tweak_AlreadyOnTip"] : null;
+        Note = SwitchTip;
         // Only real blocks are shown as a warning; "set outside this app" is part of the detail line.
         ToggleNote = canChange && !IsOn && hard.Count > 0 ? BlockText : null;
         Action = ActionFor(status.State, canChange, HasBackup);
@@ -140,7 +148,12 @@ public sealed class TweakItemViewModel : InspectorItem
         Pick = canChange && HasBackup ? PickKind.Undo
             : canTurnOn && t.IsBatchSafe ? PickKind.TurnOn
             : PickKind.None;
-        PickNote = Pick == PickKind.None && canTurnOn ? Loc.Instance["Tweaks_PickAlone"] : null;
+        // Select mode gives every row a box: one that cannot be picked is off and says why in its tooltip (an empty gap
+        // where the box should be looked as if it failed to draw).
+        PickNote = Pick != PickKind.None ? null
+            : canTurnOn ? Loc.Instance["Tweaks_PickAlone"]
+            : IsSetOutside ? Loc.Instance[status.State == TweakState.Partial ? "Tweaks_PickPartly" : "Tweaks_PickAlreadySet"]
+            : BlockText ?? SwitchTip ?? Loc.Instance["Tweaks_PickLocked"];
         // In the details pane there is no page banner: missing admin rights are named here too.
         var adminNote = status.Blocks.Any(b => b.ReasonKey == "block.notElevated") ? ChangeRunner.BlockText(status.Blocks.First(b => b.ReasonKey == "block.notElevated"), lang) : null;
         ActionNote = Action is RowAction.Undo or RowAction.None ? null : BlockText ?? adminNote;
@@ -165,6 +178,15 @@ public sealed class TweakItemViewModel : InspectorItem
         };
     }
 
+    /// <summary>Why this app does not change a setting in this state (shown in place of the switch and in the details).</summary>
+    private static string? LockedTip(TweakState state) => state switch
+    {
+        TweakState.Unsupported => Loc.Instance["Tweak_CannotReadTip"],
+        TweakState.EnforcedByPolicy => Loc.Instance["Tweak_PolicyTip"],
+        TweakState.NotApplicable => Loc.Instance["Tweak_NotApplicableTip"],
+        _ => null,
+    };
+
     /// <summary>
     /// What the row's button does. Reset by Windows comes first: such a tweak has a backup, but the button applies it
     /// again (as its label says); Undo stays available on the Changes page.
@@ -180,16 +202,10 @@ public sealed class TweakItemViewModel : InspectorItem
 
     public PickKind Pick { get; }
 
-    /// <summary>Why the row cannot be picked although it can be turned on (it needs its own confirmation).</summary>
+    /// <summary>Why the row cannot be picked: it needs its own confirmation, is set outside this app or cannot be changed.</summary>
     public string? PickNote { get; }
 
     public bool CanPick => Pick != PickKind.None;
-
-    /// <summary>
-    /// Select mode shows a check box only where it does something or says why it cannot (<see cref="PickNote"/>): a row
-    /// that is on outside this app or does not apply here keeps an empty space instead, so the titles stay in one column.
-    /// </summary>
-    public bool HasPickBox => CanPick || PickNote is not null;
 
     /// <summary>Tweaks page in Select mode: the row shows its check box (the switch stays).</summary>
     public bool ShowPick
@@ -238,7 +254,16 @@ public sealed class TweakItemViewModel : InspectorItem
     /// <summary>On, but not changed by this app (Windows default, policy or another tool): shown as text, not as a switch.</summary>
     public bool IsSetOutside { get; }
 
-    public bool ShowSwitch => !IsSetOutside;
+    /// <summary>This app cannot change it here (not readable, set by a policy, not for this PC): shown as text, not as a switch.</summary>
+    public bool IsLocked { get; }
+
+    public bool ShowSwitch => !IsSetOutside && !IsLocked;
+
+    /// <summary>The words in place of the switch ("Already set", "Not supported"); null while the switch shows.</summary>
+    public string? SwitchText { get; }
+
+    /// <summary>Why <see cref="SwitchText"/> stands there; the details pane shows it as its note.</summary>
+    public string? SwitchTip { get; }
 
     /// <summary>Rows in lists of one kind (games, devices): only a state worth reading; the section names impact and tags.</summary>
     public string CompactMeta { get; }

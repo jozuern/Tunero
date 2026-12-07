@@ -14,6 +14,8 @@
 - **Changes:** the Move to another PC card is shorter, and the empty list says where to start.
 - **Overview:** the verdict counts problems on Manual checks too, settings that work against the profile come right under it, the readiness line says what 100 means, and the profile card says why it was suggested and that switching changes nothing on the PC.
 - **Overview and Manual checks:** a line explains the rating bars, result cards end with a chevron, Manual checks is described as what Tunero cannot change itself, and "Could not be checked" replaces "Unknown".
+- **Tweaks:** rows say "Already set" instead of "Already on", the page says what a tweak is and what the bars mean, Select mode shows a check box on every row, and tweaks your profile advises against sit in a closed "Not for this profile" group.
+- **Graphics & DNS:** the intro says what DNS servers do; Cleanup, Storage, Remove apps, Install & update and Health link to the pages they overlap with.
 
 ### Fixed
 
@@ -23,6 +25,7 @@
 - **Programs started as you** (uninstallers, per-user updates) run at normal priority and no longer end on battery; error reports replace your account and computer names only as whole words.
 - **VirusTotal:** a lookup that times out marks only that file. WSH options and scripts under Program Files (x86) no longer let an admin-only uninstaller run without administrator rights.
 - **Uninstall** names the PawnIO driver only when it is installed; both restore point questions call the backup "Tunero's own backup", and the System Protection one names its disk space.
+- **Services preset:** the row shows its new state right after the switch; before, switching it off again did nothing until the next scan. Search results for DNS presets name Graphics & DNS, and a link-local DNS server shows its address instead of "Your router ()".
 
 ## 1.6.0
 

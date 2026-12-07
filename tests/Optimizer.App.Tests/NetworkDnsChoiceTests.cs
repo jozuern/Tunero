@@ -79,6 +79,16 @@ public sealed class NetworkDnsChoiceTests : IDisposable
         await SingleThread.Until(() => Volatile.Read(ref reads) == 2, "the read after the scan");
     }
 
+    /// <summary>A network whose only DNS server is the router's link-local IPv6 address shows that address, not "Your router ()".</summary>
+    [Fact]
+    public async Task ALinkLocalRouterAloneIsNamed()
+    {
+        var page = new NetworkViewModel(_fx.Host, _fx.Services) { CurrentServers = () => [System.Net.IPAddress.Parse("fe80::1")] };
+        await page.EnsureLoadedAsync();
+        var expected = Loc.Instance.Format("Net_DnsRouter", "fe80::1");
+        await SingleThread.Until(() => page.CurrentDns == expected, "the router line");
+    }
+
     [Fact]
     public async Task ChoosingAnotherPresetUndoesTheOldOneFirst()
     {

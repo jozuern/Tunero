@@ -301,6 +301,9 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
     [ObservableProperty] private string _benchmarkStatus = "";
 
     public bool ShowDeviceTweaks => Owner.ExpertMode && DeviceTweaks.Count > 0;
+
+    /// <summary>Without Expert mode the device interrupts are hidden: a link at the end of the page names them and the way there.</summary>
+    public bool ShowDeviceExpertLink => !Owner.ExpertMode && DeviceTweaks.Count > 0;
     public bool GameProfilesEmpty => GameProfiles.Count == 0;
 
     /// <summary>
@@ -464,6 +467,7 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
         DeviceFacts = SharedFacts(DeviceTweaks);
         ShowGames();
         OnPropertyChanged(nameof(ShowDeviceTweaks));
+        OnPropertyChanged(nameof(ShowDeviceExpertLink));
         OnPropertyChanged(nameof(GameProfilesEmpty));
     }
 
@@ -515,8 +519,11 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
     {
         // The router's own address (or a link-local one) means nothing to most people: "Your router", the addresses in the tooltip.
         var detail = string.Join(", ", servers);
+        // Link-local addresses are left out of the short line, unless they are all there is ("Your router ()" said nothing).
+        var shown = servers.Where(s => !s.IsIPv6LinkLocal).ToList();
+        if (shown.Count == 0) shown = [.. servers];
         CurrentDns = servers.Count == 0 ? Loc.Instance["Net_NoDns"]
-            : servers.All(IsLocal) ? Loc.Instance.Format("Net_DnsRouter", string.Join(", ", servers.Where(s => !s.IsIPv6LinkLocal)))
+            : servers.All(IsLocal) ? Loc.Instance.Format("Net_DnsRouter", string.Join(", ", shown))
             : detail;
         CurrentDnsDetail = detail;
     }

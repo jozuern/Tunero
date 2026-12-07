@@ -494,7 +494,7 @@
                  tool) has no original value to restore, so it could never be switched off: say so in words instead. -->
             <DataTemplate x:Key="TweakSwitch">
                 <!-- One width for the column, left-aligned inside it: the switches of a list stay in one line whatever their
-                     label ("Applied", "Nicht angewendet"), and "Already on" starts where they start. On a narrow page (the
+                     label ("Applied", "Nicht angewendet"), and "Already set" starts where they start. On a narrow page (the
                      details pane open in a small window) the switch goes without its label, as in Windows Settings: the
                      row's text keeps its room, and the details pane and screen readers still name the state. -->
                 <Grid>
@@ -531,9 +531,11 @@
                             </MultiBinding>
                         </ui:ToggleSwitch.IsEnabled>
                     </ui:ToggleSwitch>
-                    <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{s:Tr Tweak_AlreadyOnShort}"
-                                  ToolTip="{s:Tr Tweak_AlreadyOnTip}" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                  Visibility="{Binding IsSetOutside, Converter={StaticResource BoolToVisibility}}" />
+                    <!-- In place of the switch: "Already set", or the state of a setting this app cannot change here ("Not
+                         supported"), with the reason as its tooltip. It wraps: next to the details pane the column is 72 px. -->
+                    <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding SwitchText}" TextWrapping="Wrap"
+                                  ToolTip="{Binding SwitchTip}" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                  Visibility="{Binding SwitchText, Converter={StaticResource NullToVisibility}}" />
                 </Grid>
             </DataTemplate>
 
@@ -542,13 +544,12 @@
                                 AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding MetaText}"
                                 Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                     <ui:CardControl.Header>
-                        <!-- Select mode of the Tweaks page: a check box in front (off with its reason where the batch cannot take
-                             the row; an empty space of the same width where nothing can be picked, so the titles stay in line) -->
+                        <!-- Select mode of the Tweaks page: a check box in front of every row, off with its reason as the tooltip
+                             where the row cannot be picked -->
                         <DockPanel>
                             <Border DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Top" Visibility="{Binding ShowPick, Converter={StaticResource BoolToVisibility}}">
                                 <CheckBox Style="{StaticResource RowCheckBox}" Margin="0" IsChecked="{Binding IsPicked}" IsEnabled="{Binding CanPick}"
-                                          AutomationProperties.Name="{Binding PickLabel}" ToolTip="{Binding PickNote}" ToolTipService.ShowOnDisabled="True"
-                                          Visibility="{Binding HasPickBox, Converter={StaticResource BoolToHidden}}" />
+                                          AutomationProperties.Name="{Binding PickLabel}" ToolTip="{Binding PickNote}" ToolTipService.ShowOnDisabled="True" />
                             </Border>
                             <StackPanel>
                                 <!-- The switch shows on and off; an icon in front of the title marks only rows that need attention

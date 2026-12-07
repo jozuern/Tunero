@@ -1,3 +1,4 @@
+using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.Core.Tweaks;
 
@@ -30,8 +31,7 @@ public sealed class TweakPickTests
     {
         var row = Row(NotBatchSafe, TweakState.NotApplied);
         Assert.Equal(PickKind.None, row.Pick);
-        Assert.NotNull(row.PickNote);
-        Assert.True(row.HasPickBox); // off, with the reason as its tooltip
+        Assert.Equal(Loc.Instance["Tweaks_PickAlone"], row.PickNote); // off, with the reason as its tooltip
         row.IsPicked = true;
         Assert.False(row.IsPicked);
     }
@@ -41,19 +41,25 @@ public sealed class TweakPickTests
     {
         Assert.Equal(PickKind.Undo, Row(NotBatchSafe, TweakState.Applied, backup: true).Pick);
         Assert.Equal(PickKind.Undo, Row(BatchSafe, TweakState.RevertedByWindows, backup: true).Pick);
-        Assert.True(Row(NotBatchSafe, TweakState.Applied, backup: true).HasPickBox);
+        Assert.Null(Row(NotBatchSafe, TweakState.Applied, backup: true).PickNote);
     }
 
+    /// <summary>
+    /// Every row has a check box in Select mode: one that cannot be picked is off and says why (an empty gap where the box
+    /// should be looked as if it failed to draw).
+    /// </summary>
     [Fact]
     public void OnOutsideThisAppIsNotPicked()
     {
         var row = Row(BatchSafe, TweakState.Applied);
         Assert.Equal(PickKind.None, row.Pick);
-        Assert.Null(row.PickNote);
-        Assert.Equal(PickKind.None, Row(BatchSafe, TweakState.NotApplicable).Pick);
-        // No check box that does nothing and says nothing.
-        Assert.False(row.HasPickBox);
-        Assert.False(Row(BatchSafe, TweakState.NotApplicable).HasPickBox);
+        Assert.Equal(Loc.Instance["Tweaks_PickAlreadySet"], row.PickNote);
+        Assert.Equal(Loc.Instance["Tweaks_PickPartly"], Row(BatchSafe, TweakState.Partial).PickNote);
+        var locked = Row(BatchSafe, TweakState.NotApplicable);
+        Assert.Equal(PickKind.None, locked.Pick);
+        Assert.Equal(Loc.Instance["Tweak_NotApplicableTip"], locked.PickNote);
+        // Blocked: the block's own reason.
+        Assert.False(string.IsNullOrEmpty(Row(BatchSafe, TweakState.NotApplied, false, new Block("block.notDesktop")).PickNote));
     }
 
     [Fact]
