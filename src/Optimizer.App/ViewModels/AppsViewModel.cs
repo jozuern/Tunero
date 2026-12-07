@@ -24,7 +24,7 @@ public sealed partial class AppRow(AppEntry app, string lang, bool installed) : 
     public string Name => App.Name;
     public string Text { get; } = app.Text(lang);
     public string Category { get; } = Labels.Current.Get(lang, $"appCategory.{app.Category}");
-    public bool PerUser => App.Scope == "user";
+    public bool PerUser => App.Scope == AppScope.User;
 
     /// <summary>Category heading above the first app of each category (the catalog lists them grouped).</summary>
     public string? GroupHeader { get; init; }
@@ -1261,7 +1261,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                     if (code == Winget.NoApplicableInstaller && _wingetForUser is { } forUser)
                     {
                         // Only a per-user installer: it runs as the signed-in user, in winget's own window.
-                        var path = Winget.InstallForUser(forUser, new AppEntry { Id = app.Id, Name = app.Name, Scope = "user", WingetScope = "user" }, services.Elevation);
+                        var path = Winget.InstallForUser(forUser, new AppEntry { Id = app.Id, Name = app.Name, Scope = AppScope.User, WingetScope = "user" }, services.Elevation);
                         row.StateText = path == DeElevatedLauncher.Path.Failed ? Loc.Instance.Format("Result_Error", "winget") : Loc.Instance["Apps_StartedForUser"];
                     }
                     else

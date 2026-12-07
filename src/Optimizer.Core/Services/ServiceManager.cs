@@ -16,13 +16,18 @@ public sealed class ServiceNote : IBilingual
 {
     public string Name { get; init; } = "";
 
-    /// <summary>protected | manualOk | warn.</summary>
-    public string Mode { get; init; } = "protected";
+    public ServiceMode Mode { get; init; } = ServiceMode.Protected;
 
     public string En { get; init; } = "";
     public string De { get; init; } = "";
 
 }
+
+/// <summary>
+/// What services.json allows for a service: never changed here, Manual is fine, or Manual with a warning (the service
+/// does something some people need).
+/// </summary>
+public enum ServiceMode { Protected, ManualOk, Warn }
 
 public enum ServiceEdit { ReadOnly, ManualOnly, Full }
 
@@ -61,8 +66,8 @@ public sealed record ServiceRow(
     /// <summary>The rule for every page that changes a service's start type (also the Startup page's switches).</summary>
     public static ServiceEdit EditFor(ServiceNote? note, bool isMicrosoft) => note?.Mode switch
     {
-        "protected" => ServiceEdit.ReadOnly,
-        "manualOk" or "warn" => ServiceEdit.ManualOnly,
+        ServiceMode.Protected => ServiceEdit.ReadOnly,
+        ServiceMode.ManualOk or ServiceMode.Warn => ServiceEdit.ManualOnly,
         _ => isMicrosoft ? ServiceEdit.ReadOnly : ServiceEdit.Full,
     };
 }
@@ -130,7 +135,7 @@ public static class ServiceManager
             Subject = row.DisplayName,
             Category = "Services",
             Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
-            Risk = row.Note?.Mode == "warn" || start == ServiceStart.Disabled ? Risk.Moderate : Risk.Safe,
+            Risk = row.Note?.Mode == ServiceMode.Warn || start == ServiceStart.Disabled ? Risk.Moderate : Risk.Safe,
             // Disabling a service nobody reviewed can break the program it belongs to.
             Preview = start == ServiceStart.Disabled,
             Hidden = true,

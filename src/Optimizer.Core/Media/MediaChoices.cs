@@ -103,7 +103,7 @@ public sealed record MediaChoices(
     /// The apps the first sign-in can install: the whole app catalog. Machine-wide ones are installed by the elevated copy,
     /// per-user ones as the account that signs in first (<see cref="Winget.InstallForUserAndWaitAsync"/>).
     /// </summary>
-    public static IEnumerable<AppEntry> InstallableApps(AppCatalog apps) => apps.Apps.Where(a => a.Scope is "machine" or "user" && Winget.IsSafeId(a.Id));
+    public static IEnumerable<AppEntry> InstallableApps(AppCatalog apps) => apps.Apps.Where(a => Winget.IsSafeId(a.Id));
 
     /// <summary>Ticked when the page opens (and what a request file's "consumer" means): the consumer group.</summary>
     public static bool ChosenByDefault(AppxEntry app) => app.Group == "consumer";

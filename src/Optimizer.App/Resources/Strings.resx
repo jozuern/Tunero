@@ -419,7 +419,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Startup_Title" xml:space="preserve">
     <value>Startup</value>
   </data>
-  <data name="Startup_Hint" xml:space="preserve"><value>What starts with Windows. Turning an app off works like Task Manager, and every change here can be undone on the Changes page.</value></data>
+  <data name="Startup_Hint" xml:space="preserve"><value>Everything that starts by itself with Windows. Turn off apps you do not need right after sign-in: they stay installed and still open when you start them yourself. The switch works like the one in Task Manager, and every change can be undone on the Changes page.</value></data>
   <data name="Startup_AllKinds" xml:space="preserve">
     <value>All locations</value>
   </data>
@@ -471,7 +471,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Services &amp; tasks</value>
   </data>
   <data name="Svc_Hint" xml:space="preserve">
-    <value>Start types of services and the scheduled tasks on this PC. Every change shows its exact effect and can be undone.</value>
+    <value>Background programs without a window: services, and tasks that run at set times or events. Most people never need to change anything here. Every change shows its exact effect first and can be undone.</value>
   </data>
   <data name="Svc_TabServices" xml:space="preserve">
     <value>Services</value>
@@ -487,7 +487,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Show all Windows services</value>
   </data>
   <data name="Svc_Rules" xml:space="preserve">
-    <value>Windows services are read-only unless Tunero explains them, and then only Manual is offered. Services from other vendors can be set to any start type.</value>
+    <value>Automatic starts with Windows, Automatic (delayed) shortly after, Manual only when a program needs the service, Disabled never. Windows' own services are locked, except those Tunero explains: they can be set to Manual. Services of other vendors can be set to any start type.</value>
   </data>
   <data name="Svc_ReadOnly" xml:space="preserve">
     <value>Not changed here</value>
@@ -495,6 +495,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Svc_Warn" xml:space="preserve">
     <value>Read the note on the left first.</value>
   </data>
+  <data name="Svc_AlreadyManual" xml:space="preserve"><value>Already on Manual, nothing to change</value></data>
   <data name="Svc_Running" xml:space="preserve">
     <value>running</value>
   </data>
@@ -506,7 +507,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   </data>
   <data name="Task_ReadOnlyTip" xml:space="preserve"><value>Tunero does not switch Windows' own tasks or its own.</value></data>
   <data name="Task_Hint" xml:space="preserve">
-    <value>Tasks from other vendors are often updaters and telemetry. Switching one off keeps it, so it can be switched on again.</value>
+    <value>Tasks from other vendors are often updaters and telemetry. Leave the updaters of browsers and security software on: without them these apps may no longer update by themselves. A task you switch off is kept and can be switched on again.</value>
   </data>
   <data name="Task_AtLogon" xml:space="preserve">
     <value>At sign-in</value>
@@ -1092,7 +1093,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Windows was updated from {0} to {1}. Every change made by Tunero is still in place. Changes: {2}.</value>
   </data>
   <data name="Startup_ScriptHost" xml:space="preserve">
-    <value>Starts a script host (PowerShell, cmd, mshta or similar). The program itself is signed by Microsoft, but the command line decides what runs: malware often starts this way, some legitimate tools do too. Check the command.</value>
+    <value>Starts a script host (PowerShell, cmd, mshta or similar). The program itself is signed by Microsoft, but the command line decides what runs: malware often starts this way, some legitimate tools do too. Check the command: if you do not know what it starts, search for the command online before you keep the entry.</value>
   </data>
   <data name="Result_NoRestorePoint" xml:space="preserve">
     <value>No restore point could be created, so nothing was changed. Try again in a moment, or choose “Continue without it” (the backup of the original values is made either way).</value>
@@ -1541,8 +1542,8 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Tweaks_GroupApplyIntro" xml:space="preserve"><value>The tweaks of this group that are off and safe to apply together. Each one can be undone on the Changes page.</value></data>
   <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Hidden Expert changes: {0}. Turn on Expert mode in Settings</value></data>
   <data name="Vt_AddKey" xml:space="preserve"><value>Check with VirusTotal: add a key in Settings</value></data>
-  <data name="Startup_Enabled" xml:space="preserve"><value>Enabled</value></data>
-  <data name="Startup_Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Startup_Enabled" xml:space="preserve"><value>On</value></data>
+  <data name="Startup_Disabled" xml:space="preserve"><value>Off</value></data>
   <data name="Startup_ServiceSwitchTip" xml:space="preserve"><value>Manual: the service no longer starts with Windows, but programs that need it can still start it.</value></data>
   <data name="Cleanup_RunClean" xml:space="preserve"><value>Clean up</value></data>
   <data name="Settings_ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
@@ -1652,9 +1653,13 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Settings_ReportShort" xml:space="preserve"><value>Report a problem opens a bug report on GitHub with the app version and Windows build in its link, so GitHub receives both when the page opens; the report itself is sent only when you submit it there.</value></data>
   <data name="About_Shortcuts" xml:space="preserve"><value>Keyboard: Ctrl+F searches the app, F5 reads the page or the PC again, Esc closes the details.</value></data>
   <data name="Startup_TagUnsigned" xml:space="preserve"><value>Not signed</value></data>
+  <data name="Startup_TagUnsignedTip" xml:space="preserve"><value>The publisher did not sign this file, so Windows cannot confirm who made it. Many small or old tools are not signed: by itself that is no sign of malware.</value></data>
   <data name="Startup_TagBadSignature" xml:space="preserve"><value>Invalid signature</value></data>
+  <data name="Startup_TagBadSignatureTip" xml:space="preserve"><value>The signature does not match the file or is not trusted. Turn the entry off unless you know the reason.</value></data>
   <data name="Startup_TagScript" xml:space="preserve"><value>Runs a script</value></data>
+  <data name="Startup_TagScriptTip" xml:space="preserve"><value>Starts a script host such as PowerShell, cmd or mshta: what runs depends on the command line, not on who signed the host.</value></data>
   <data name="Startup_TagUnusual" xml:space="preserve"><value>Unusual place</value></data>
+  <data name="Startup_TagUnusualTip" xml:space="preserve"><value>Registered in a place or a way that apps rarely use, or set differently than Windows sets it. Malware likes such places, some tools use them too.</value></data>
   <data name="Apps_Update" xml:space="preserve"><value>Update</value></data>
   <data name="Apps_UpdateName" xml:space="preserve"><value>Update {0}</value></data>
   <data name="Apps_Updating" xml:space="preserve"><value>Updating</value></data>
@@ -1720,10 +1725,11 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Startup_TabServices" xml:space="preserve"><value>Services</value></data>
   <data name="Startup_TabDrivers" xml:space="preserve"><value>Drivers</value></data>
   <data name="Startup_TabAdvanced" xml:space="preserve"><value>Advanced</value></data>
-  <data name="Startup_AdvancedHint" xml:space="preserve"><value>Other places Windows and programs load code from, as Autoruns lists them. Most are listed only: change them in the program they belong to.</value></data>
+  <data name="Startup_AdvancedHint" xml:space="preserve"><value>Other places Windows and programs load code from, such as Explorer add-ons and setup steps at sign-in. Most are listed only: change them in the program they belong to.</value></data>
   <data name="Startup_DriversHint" xml:space="preserve"><value>Drivers are listed only: if one does not load, a device can stop working or Windows can fail to start. Update or remove drivers in Device Manager or with the device's own installer.</value></data>
   <data name="Startup_MoreOptions" xml:space="preserve"><value>More options</value></data>
   <data name="Startup_MoreOptionsName" xml:space="preserve"><value>More options for {0}</value></data>
+  <data name="Startup_More" xml:space="preserve"><value>More</value></data>
   <data name="Startup_PlainRegistry" xml:space="preserve"><value>Registry</value></data>
   <data name="Startup_PlainFolder" xml:space="preserve"><value>Startup folder</value></data>
   <data name="Startup_PlainTask" xml:space="preserve"><value>Scheduled task at sign-in</value></data>
@@ -1741,12 +1747,13 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Startup_CountAdvancedOne" xml:space="preserve"><value>1 entry in another place code is loaded from</value></data>
   <data name="Startup_CountAdvanced" xml:space="preserve"><value>{0} entries in other places code is loaded from</value></data>
   <data name="Startup_SummaryCount" xml:space="preserve"><value>{0}.</value></data>
-  <data name="Startup_SummaryCountOff" xml:space="preserve"><value>{0} (turned off).</value></data>
-  <data name="Startup_SummaryCountSomeOff" xml:space="preserve"><value>{0}, {1} of them turned off.</value></data>
-  <data name="Startup_OffOne" xml:space="preserve"><value>Of all {0}, 1 is turned off.</value></data>
-  <data name="Startup_Off" xml:space="preserve"><value>Of all {1}, {0} are turned off.</value></data>
+  <data name="Startup_SummaryCountOff" xml:space="preserve"><value>{0} (off).</value></data>
+  <data name="Startup_SummaryCountSomeOff" xml:space="preserve"><value>{0}, {1} of them off.</value></data>
+  <data name="Startup_OffOne" xml:space="preserve"><value>Of all {0}, 1 is off.</value></data>
+  <data name="Startup_Off" xml:space="preserve"><value>Of all {1}, {0} are off.</value></data>
   <data name="Startup_AttentionOne" xml:space="preserve"><value>1 needs attention.</value></data>
   <data name="Startup_Attention" xml:space="preserve"><value>{0} need attention.</value></data>
+  <data name="Startup_AttentionHelp" xml:space="preserve"><value>Needs attention means not signed, started through a script or registered in an unusual place. That is a reason to look, not a sign of malware by itself: many small or old tools are not signed. An entry you do not know can be turned off and on again.</value></data>
   <data name="Startup_Showing" xml:space="preserve"><value>Showing {0} of {1}.</value></data>
   <data name="Bench_StepOf" xml:space="preserve"><value>Step {0} of 4</value></data>
   <data name="Bench_StepLabelDone" xml:space="preserve"><value>Done</value></data>

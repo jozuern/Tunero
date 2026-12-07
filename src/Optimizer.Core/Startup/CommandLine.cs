@@ -38,6 +38,12 @@ public static class CommandLine
         "regedit.exe", "reg.exe", "msdt.exe", "presentationhost.exe", "sc.exe", "at.exe", "runonce.exe",
     };
 
+    /// <summary>
+    /// The PowerShell hosts: their arguments are a command unless -File comes first, so they get the rules for inline
+    /// code. Named one by one: Python, Perl and PHP also start with "p", but read their arguments differently.
+    /// </summary>
+    private static readonly HashSet<string> PowerShellHosts = new(StringComparer.OrdinalIgnoreCase) { "powershell.exe", "pwsh.exe", "powershell_ise.exe" };
+
     /// <summary>True when the image is a script host (PowerShell, cmd, mshta and similar), with or without ".exe".</summary>
     public static bool IsScriptHost(string? imagePath) => FileName(imagePath) is { } name && ScriptHosts.Contains(name);
 
@@ -95,7 +101,7 @@ public static class CommandLine
         // Another script host, or a launcher (cmd /c msiexec /i x.msi), as an argument runs whatever it is given.
         if (tokens.Any(t => IsScriptHost(t) || IsLauncher(t))) return true;
         // PowerShell inline code: -Command / -EncodedCommand / -ec and their accepted prefixes ("-c", "-enc", "/e").
-        if (Path.GetFileName(host).StartsWith("p", StringComparison.OrdinalIgnoreCase))
+        if (FileName(host) is { } hostName && PowerShellHosts.Contains(hostName))
         {
             if (tokens.Any(t => t.Length >= 2 && t[0] is '-' or '/' && IsPrefixOf(t[1..], "command", "encodedcommand", "ec"))) return true;
             // Without -File the arguments are a command (-Command is the default): a subexpression, script block, splat or
@@ -164,10 +170,12 @@ public static class CommandLine
 
     /// <summary>
     /// A token that names a file by path: with a backslash, and also with forward slashes, which Windows accepts in paths
-    /// as well (C:/Users/Public/x.vbs). Switches such as /c or /i have their only slash first.
+    /// as well (C:/Users/Public/x.vbs). Switches such as /c or /i have their only slash first, and the options of the
+    /// Windows Script Host (//B, //Nologo, //E:jscript) their only two.
     /// </summary>
     private static bool IsPathToken(string token) =>
-        token.Contains('\\') || (token.Length > 2 && token[1] == ':' && token[2] == '/') || token.IndexOf('/', 1) > 0;
+        token.Contains('\\') || (token.Length > 2 && token[1] == ':' && token[2] == '/')
+        || (token.IndexOf('/', 1) > 0 && !(token.StartsWith("//", StringComparison.Ordinal) && token.IndexOf('/', 2) < 0));
 
     /// <summary>
     /// The path as Windows reads it: forward slashes as backslashes, "." and doubled separators removed. A path with ".."

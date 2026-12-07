@@ -79,6 +79,11 @@ public sealed class VirusTotalClient(string apiKey, HttpMessageHandler? handler 
         {
             return new VirusTotalResult(sha256, VirusTotalVerdict.Error, 0, 0, 0);
         }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // The client's timeout, not the caller's Stop: this file gets an error and the run goes on with the next.
+            return new VirusTotalResult(sha256, VirusTotalVerdict.Error, 0, 0, 0);
+        }
         using (response)
         {
             switch (response.StatusCode)

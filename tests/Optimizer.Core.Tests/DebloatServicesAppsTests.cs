@@ -93,9 +93,35 @@ public class DebloatServicesAppsTests
         Assert.Null(new RemovedApp("Microsoft.WindowsMaps", "Microsoft.WindowsMaps_8wekyb3d8bbwe", "1", DateTimeOffset.Now, null, Reinstallable: false).StoreLink);
     }
 
+    /// <summary>A service's mode, an app's guard, reinstall and scope are read by their names in the catalog files.</summary>
     [Fact]
-    public void EveryDebloatEntrySaysWhetherTheStoreStillOffersIt() =>
-        Assert.All(CatalogData.Current.Appx.Apps, a => Assert.Contains(a.Reinstall, new[] { "store", "none" }));
+    public void FixedCatalogChoicesAreReadByTheirNames()
+    {
+        Assert.Equal(ServiceMode.ManualOk, CatalogData.Parse<ServiceCatalog>("""{"services":[{"name":"x","mode":"manualOk"}]}""")!.Services[0].Mode);
+        var appx = CatalogData.Parse<AppxCatalog>("""{"apps":[{"name":"x","guard":"xboxOrX3d","reinstall":"none"},{"name":"y","guard":null}]}""")!.Apps;
+        Assert.Equal((AppxGuard.XboxOrX3d, AppxReinstall.None), (appx[0].Guard, appx[0].Reinstall));
+        Assert.Equal((null, AppxReinstall.Store), (appx[1].Guard, appx[1].Reinstall));
+        Assert.Equal(AppScope.User, CatalogData.Parse<AppCatalog>("""{"apps":[{"id":"a.b","scope":"user"}]}""")!.Apps[0].Scope);
+    }
+
+    /// <summary>
+    /// A typo or a number in a fixed choice fails when the catalog loads, which every test run does, instead of falling
+    /// into a default branch (a warned service losing its warning, the Xbox guard skipped).
+    /// </summary>
+    [Theory]
+    [InlineData("services", """{"services":[{"name":"x","mode":"warning"}]}""")]
+    [InlineData("services", """{"services":[{"name":"x","mode":"2"}]}""")]
+    [InlineData("services", """{"services":[{"name":"x","mode":2}]}""")]
+    [InlineData("appx", """{"apps":[{"name":"x","guard":"xbx"}]}""")]
+    [InlineData("appx", """{"apps":[{"name":"x","reinstall":"never"}]}""")]
+    [InlineData("apps", """{"apps":[{"id":"a.b","scope":"users"}]}""")]
+    public void AnUnknownCatalogChoiceFailsToLoad(string file, string json) =>
+        Assert.Throws<System.Text.Json.JsonException>(() => file switch
+        {
+            "services" => (object?)CatalogData.Parse<ServiceCatalog>(json),
+            "appx" => CatalogData.Parse<AppxCatalog>(json),
+            _ => CatalogData.Parse<AppCatalog>(json),
+        });
 
     [Fact]
     public void WingetScopeIsPassedOnlyWhenItIsAKnownValue()
@@ -128,7 +154,6 @@ public class DebloatServicesAppsTests
         foreach (var a in apps)
         {
             Assert.True(Winget.IsSafeId(a.Id), a.Id);
-            Assert.Contains(a.Scope, new[] { "machine", "user" });
             Assert.True(a.WingetScope is null or "machine" or "user", a.Id);
             Assert.True(a.InstallerType is null or "exe" or "msi" or "msix" or "inno" or "nullsoft" or "wix" or "burn", a.Id);
             if (a.Detect.Length > 0) _ = new System.Text.RegularExpressions.Regex(a.Detect);

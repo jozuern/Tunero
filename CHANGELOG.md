@@ -6,6 +6,8 @@
 
 - **Runtime:** .NET 10.0.15, the newest patch of .NET 10.
 - **Docs:** the README says how to remove a PawnIO driver that stays behind, and the third-party notices list every shipped package with its version.
+- **Startup:** tags such as "Not signed" explain themselves, apps show their own names, switches say On and Off, and the snapshot, export and VirusTotal commands sit in a More menu.
+- **Services & tasks:** the intro and a new line explain services, tasks and start types; tasks show publisher and signature and have the More options menu.
 
 ### Fixed
 
@@ -13,6 +15,7 @@
 - **Checks:** a failed drive health or NVIDIA settings read shows as unknown instead of disappearing or passing; German result pages show German fact values.
 - **Undo** restores both sides of a power setting that a later version also writes for battery, and keeps registry values of unusual types.
 - **Programs started as you** (uninstallers, per-user updates) run at normal priority and no longer end on battery; error reports replace your account and computer names only as whole words.
+- **VirusTotal:** a lookup that times out marks only that file. WSH options and scripts under Program Files (x86) no longer let an admin-only uninstaller run without administrator rights.
 
 ## 1.6.0
 

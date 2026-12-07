@@ -40,7 +40,12 @@ public sealed class ServicesTaskListTests : IDisposable
         Assert.Equal((Planted, $"\"{Planted}\""), (row.Entry.ImagePath, row.Command));
         Assert.False(row.IsPlainMicrosoft);
         Assert.True(row.NeedsAttention);
-        Assert.Equal([Loc.Instance["Startup_TagUnsigned"]], row.AttentionTags);
+        Assert.Equal([Loc.Instance["Startup_TagUnsigned"]], row.AttentionTags.Select(t => t.Text));
+        Assert.Equal(Loc.Instance["Startup_TagUnsignedTip"], row.AttentionTags[0].Tip);
+        // The line under the name: trigger, publisher and signature (the tag says Not signed, the line not again). The
+        // location is the task's path, as on the Startup page, so More options copies it.
+        Assert.Equal($"{Loc.Instance["Task_Other"]}, {Loc.Instance["Startup_NoPublisher"]}", row.TriggerMetaText);
+        Assert.Equal(@"\Updater", row.Location);
 
         page.ShowMicrosoftTasks = true;
         Assert.Equal(["Cleanup", "Updater"], page.Tasks.Select(t => t.Name));
@@ -91,6 +96,7 @@ public sealed class ServicesTaskListTests : IDisposable
         var row = Assert.Single(page.Tasks);
         Assert.Equal((@"Microsoft\Windows\Wininet\CacheTask", Planted), (row.Name, row.Entry.ImagePath));
         Assert.True(row.NeedsAttention);
-        Assert.Contains(Loc.Instance["Startup_TagUnusual"], row.AttentionTags);
+        Assert.Contains(Loc.Instance["Startup_TagUnusual"], row.AttentionTags.Select(t => t.Text));
+        Assert.Equal(Loc.Instance["Task_AtLogon"], row.TriggerText);
     }
 }

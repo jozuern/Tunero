@@ -714,7 +714,7 @@ public static class StartupTweaks
         var risk = e.Kind switch
         {
             StartupKind.ImageHijack => Risk.Expert,
-            StartupKind.Service when Catalog.CatalogData.Current.Services.Find(Services.ServiceManager.BaseName(e.Target!))?.Mode == "warn" => Risk.Moderate,
+            StartupKind.Service when Catalog.CatalogData.Current.Services.Find(Services.ServiceManager.BaseName(e.Target!))?.Mode == Services.ServiceMode.Warn => Risk.Moderate,
             _ => Risk.Safe,
         };
         return new TweakDefinition

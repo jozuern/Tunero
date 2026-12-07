@@ -65,7 +65,7 @@ public class ChangeTransferSectionTests
         var targets = new TransferTargets(
             Services:
             [
-                Row("Dhcp", ServiceStart.Automatic, "protected", @"C:\Windows\System32\dhcpcore.dll"),
+                Row("Dhcp", ServiceStart.Automatic, ServiceMode.Protected, @"C:\Windows\System32\dhcpcore.dll"),
                 Row("VendorUpdater", ServiceStart.Automatic, null, @"C:\Program Files\Vendor\updater.exe"),
             ],
             Startup: [Entry("DHCP Client", "Dhcp"), Entry("Vendor Updater", "VendorUpdater")],
@@ -76,8 +76,8 @@ public class ChangeTransferSectionTests
         Assert.Equal(1, plan.NotForThisPc);
     }
 
-    private static ServiceRow Row(string name, ServiceStart start, string? mode, string file) =>
-        new(name, name, null, start, false, file, file, mode is null ? null : new ServiceNote { Mode = mode });
+    private static ServiceRow Row(string name, ServiceStart start, ServiceMode? mode, string file) =>
+        new(name, name, null, start, false, file, file, mode is null ? null : new ServiceNote { Mode = mode.Value });
 
     [Fact]
     public void TheTargetsRulesDecide()

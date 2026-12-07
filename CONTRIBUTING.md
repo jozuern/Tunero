@@ -29,7 +29,7 @@ is ignored: whoever starts the exe names the paths, and the app writes with admi
 | `--pane closed` | collapses the navigation rail before the screenshot |
 | `--page-tab <n>` | the tab of a page with tabs for the screenshot, counted from 0 (Startup: 0 Apps at sign-in, 1 Other scheduled tasks, 2 Services, 3 Drivers, 4 Advanced; Services & tasks, Remove apps, Install & update, Tools) |
 | `--technical on\|off` | the technical or the simple view of the lists for this run (paths, commands and registry locations shown or hidden); the saved setting stays as it is |
-| `--more-options` | with `--screenshot --page Startup`: opens the More options menu of the first row and saves it to `<file>-menu.png` |
+| `--more-options` | with `--screenshot --page Startup` (or `--page Services --page-tab 1`): opens the More options menu of the first row and saves it to `<file>-menu.png`; `--more-options header` opens the menu of the page header's More button instead |
 | `--width <pixels>` | window width for the screenshot (for example 1040, the minimum, with `--select`) |
 | `--height <pixels>` | window height for the screenshot (where the group headings do not fit above the footer the pane shows thin lines between the groups instead, below 830 it folds to the rail and its pages get the compact height; the window is at least 720 high) |
 | `--search <text>` | types into the search box (Ctrl+F) before the screenshot; the results popup is saved to `<file>-search.png` |

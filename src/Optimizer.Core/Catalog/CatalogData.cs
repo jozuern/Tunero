@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace Optimizer.Core.Catalog;
@@ -12,6 +13,9 @@ public sealed class CatalogData
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
+        // Fixed choices (a service's mode, an app's scope) are enums: a typo in a catalog file fails when it loads,
+        // which every test run does, instead of falling into a default branch.
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
     };
 
     private static readonly Lazy<CatalogData> Lazy = new(Load);
@@ -64,8 +68,10 @@ public sealed class CatalogData
     }
 
     private static T Read<T>(string file) =>
-        JsonSerializer.Deserialize<T>(ReadResourceText("Catalog.Data." + file), Options)
-        ?? throw new InvalidDataException($"Catalog file {file} is empty");
+        Parse<T>(ReadResourceText("Catalog.Data." + file)) ?? throw new InvalidDataException($"Catalog file {file} is empty");
+
+    /// <summary>A catalog file's text read as the app reads it (tests).</summary>
+    internal static T? Parse<T>(string json) => JsonSerializer.Deserialize<T>(json, Options);
 }
 
 public sealed class GpuCatalog

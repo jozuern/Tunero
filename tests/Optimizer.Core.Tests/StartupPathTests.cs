@@ -97,6 +97,39 @@ public sealed class StartupPathTests
         Assert.Equal(flagged, CommandLine.RunsUnverifiedScript(command.Replace(@"C:\Windows", windows, StringComparison.OrdinalIgnoreCase)));
     }
 
+    /// <summary>
+    /// The Windows Script Host's own options (//B, //Nologo, //E:jscript) are switches, not paths: a trusted script
+    /// started with them is trusted. A path with forward slashes still counts as a path.
+    /// </summary>
+    [Theory]
+    [InlineData(@"C:\Windows\System32\wscript.exe //B //Nologo ""C:\Program Files\App\uninstall.vbs""", false)]
+    [InlineData(@"cscript.exe //E:jscript //Nologo ""C:\Program Files\App\run.js""", false)]
+    [InlineData(@"wscript.exe //B ""C:\Users\Public\x.vbs""", true)]
+    [InlineData(@"wscript.exe //B //server/share/x.vbs", true)]
+    [InlineData(@"wscript.exe //B //Nologo", true)]
+    public void ScriptHostOptionsAreNotPaths(string command, bool flagged)
+    {
+        static bool AdminOnly(string f) => f.StartsWith(@"C:\Program Files", StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(flagged, CommandLine.RunsUntrustedCode(command, AdminOnly, s => s, _ => false));
+    }
+
+    /// <summary>
+    /// Only PowerShell gets the rules for inline PowerShell code: Python, Perl and PHP also start with "p", but a "(" in
+    /// their script's path or a -E switch is no PowerShell command.
+    /// </summary>
+    [Theory]
+    [InlineData(@"""C:\Program Files (x86)\Python\python.exe"" ""C:\Program Files (x86)\Tool\uninstall.py""", false)]
+    [InlineData(@"python.exe -E ""C:\Program Files\Tool\uninstall.py""", false)]
+    [InlineData(@"perl.exe -I ""C:\Program Files\Tool\lib"" ""C:\Program Files\Tool\uninstall.pl""", false)]
+    [InlineData(@"powershell.exe -E SQBFAFgA", true)]
+    [InlineData(@"pwsh ""C:\Program Files (x86)\Tool\u.ps1""", true)]
+    [InlineData(@"powershell.exe -File ""C:\Program Files (x86)\Tool\u.ps1""", false)]
+    public void OnlyPowerShellGetsThePowerShellRules(string command, bool flagged)
+    {
+        static bool AdminOnly(string f) => f.StartsWith(@"C:\Program Files", StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(flagged, CommandLine.RunsUntrustedCode(command, AdminOnly, s => s, _ => false, interpreters: true));
+    }
+
     [Theory]
     [InlineData("@oem19.inf,%ServiceDisplayName%;Intel(R) Innovation Platform Framework Service", "Intel(R) Innovation Platform Framework Service")]
     [InlineData("@oem79.inf,%SvcDesc.IBMPMSVC%;Lenovo PM Service", "Lenovo PM Service")]
@@ -134,8 +167,8 @@ public sealed class StartupPathTests
             foreach (var action in tweak.Actions.OfType<ServiceAction>())
             {
                 var note = catalog.Find(action.Name) ?? throw new Xunit.Sdk.XunitException($"{tweak.Id} changes {action.Name}, which services.json does not explain");
-                var shared = note.Mode is "manualOk" or "warn" && action.StartType == ServiceStart.Manual;
-                Assert.True(note.Mode == "protected" || shared, $"{tweak.Id} sets {action.Name} to {action.StartType}; mark it protected in services.json");
+                var shared = note.Mode is ServiceMode.ManualOk or ServiceMode.Warn && action.StartType == ServiceStart.Manual;
+                Assert.True(note.Mode == ServiceMode.Protected || shared, $"{tweak.Id} sets {action.Name} to {action.StartType}; mark it protected in services.json");
             }
     }
 }

@@ -109,8 +109,16 @@ public partial class App
             }
         }
         await Task.Delay(1500); // pages that load their own data (startup, services, apps)
-        // Install & update reads its drivers last, which can take longer than that on a busy PC.
-        for (var waited = 0; vm.CurrentPage == Page.Apps && vm.Apps.IsLoading && waited < 20_000; waited += 250) await Task.Delay(250);
+        // Install & update reads its drivers last, Startup and Services & tasks check signatures last: on a busy PC that
+        // can take longer than that.
+        for (var waited = 0; waited < 20_000 && vm.CurrentPage switch
+             {
+                 Page.Apps => vm.Apps.IsLoading,
+                 Page.Startup => vm.Startup.IsLoading,
+                 Page.Services => vm.ServicesPage.IsLoading,
+                 _ => false,
+             }; waited += 250)
+            await Task.Delay(250);
         if (args.Value("--preview-uninstall") is "on")
         {
             vm.CurrentPage = Page.Debloat;
@@ -173,11 +181,21 @@ public partial class App
         await Task.Delay(400);
         SaveScreenshot(window, shot);
         if (args.Value("--tab-order") is { } tabFile) WriteTabOrder(window, tabFile);
-        // Developer aid: the More options menu of the first row that has one (Startup), saved next to the picture (a popup).
-        if (args.Has("--more-options")
-            && Descendants<System.Windows.Controls.Button>(window).FirstOrDefault(b => b.ContextMenu is not null && b.IsVisible) is { ContextMenu: { } menu } more)
+        // Developer aid: the More options menu of the first row that has one (Startup, Services & tasks), or with "header"
+        // the menu of the page header's drop-down button (Startup's More), saved next to the picture (a popup).
+        (System.Windows.Controls.Button Button, System.Windows.Controls.ContextMenu Menu)? options = !args.Has("--more-options") ? null
+            : args.Value("--more-options") == "header"
+                ? Descendants<Wpf.Ui.Controls.DropDownButton>(window).FirstOrDefault(b => b.IsVisible && b.Flyout is System.Windows.Controls.ContextMenu) is { Flyout: System.Windows.Controls.ContextMenu flyout } dropDown
+                    ? (dropDown, flyout)
+                    : null
+                : Descendants<System.Windows.Controls.Button>(window).FirstOrDefault(b => b.ContextMenu is not null && b.IsVisible) is { ContextMenu: { } rowMenu } rowButton
+                    ? (rowButton, rowMenu)
+                    : null;
+        if (options is var (more, menu))
         {
-            StartupPage.OpenMenu(more);
+            menu.PlacementTarget = more;
+            menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            menu.IsOpen = true;
             await Task.Delay(600); // the menu's opening animation
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             // The popup's root: the menu with its border and shadow, as large as it opened.

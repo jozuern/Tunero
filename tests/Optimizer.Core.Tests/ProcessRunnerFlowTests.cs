@@ -163,7 +163,7 @@ public class ProcessRunnerFlowTests
         Assert.Equal(["Found 7-Zip [7zip.7zip]", "Successfully installed"], lines.All);
 
         await Assert.ThrowsAsync<ArgumentException>(() => Apps.Winget.InstallAsync(processes, Winget, new AppEntry { Id = "x & calc", Name = "x" }, null, CancellationToken.None));
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Apps.Winget.InstallAsync(processes, Winget, new AppEntry { Id = "7zip.7zip", Name = "7-Zip", Scope = "user" }, null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Apps.Winget.InstallAsync(processes, Winget, new AppEntry { Id = "7zip.7zip", Name = "7-Zip", Scope = Apps.AppScope.User }, null, CancellationToken.None));
         Assert.Equal(2, processes.Streams.Count);
     }
 

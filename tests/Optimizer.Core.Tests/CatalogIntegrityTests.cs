@@ -109,6 +109,7 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
         {
             PropertyNameCaseInsensitive = true, ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true,
             UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+            Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter(System.Text.Json.JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
         };
         static void StripComments(System.Text.Json.Nodes.JsonNode? node)
         {

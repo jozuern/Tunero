@@ -820,7 +820,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
         var media = await WithCatalog();
         Assert.Equal(MediaChoices.InstallableApps(CatalogData.Current.Apps).Count(), media.InstallRows.Count);
         // Per-user apps too: the first sign-in installs them as the account that signed in.
-        Assert.Contains(media.InstallRows, r => r.App.Scope == "user");
+        Assert.Contains(media.InstallRows, r => r.App.Scope == Optimizer.Core.Apps.AppScope.User);
         Assert.All(media.InstallRows, r => Assert.False(r.IsChecked));
         Assert.Null(media.InstallSummary);
 

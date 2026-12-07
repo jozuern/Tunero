@@ -668,6 +668,26 @@ public class StartupTests
         Assert.Equal(VirusTotalVerdict.Error, VirusTotalClient.Parse("x", "[]").Verdict);
     }
 
+    /// <summary>
+    /// A request that times out is an error for that file, as a connection error is, so the run goes on with the next
+    /// file; only the caller's own cancellation (the Stop button) ends it.
+    /// </summary>
+    [Fact]
+    public async Task AVirusTotalTimeoutIsAnErrorForThatFileOnly()
+    {
+        using var client = new VirusTotalClient("key", new ThrowingHandler()) { Spacing = TimeSpan.Zero };
+        Assert.Equal(VirusTotalVerdict.Error, (await client.LookupAsync("abc")).Verdict);
+        using var stop = new CancellationTokenSource();
+        await stop.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.LookupAsync("abc", stop.Token));
+    }
+
+    private sealed class ThrowingHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            throw new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout of 30 seconds elapsing.", new TimeoutException());
+    }
+
     [Fact]
     public void DpapiRoundTrip()
     {

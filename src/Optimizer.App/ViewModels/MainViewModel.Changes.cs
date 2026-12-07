@@ -179,14 +179,14 @@ public sealed partial class MainViewModel
         // Machine-wide apps first (this elevated copy), then the per-user ones as the account that signed in.
         var offered = Optimizer.Core.Media.MediaChoices.InstallableApps(_catalog.Apps).ToList();
         var ordered = apps.Select(id => offered.FirstOrDefault(a => a.Id == id)).OfType<Optimizer.Core.Apps.AppEntry>()
-            .OrderBy(a => a.Scope == "user").ToList();
+            .OrderBy(a => a.Scope == Optimizer.Core.Apps.AppScope.User).ToList();
         for (var i = 0; i < ordered.Count; i++)
         {
             var app = ordered[i];
             work.Step(i, ordered.Count, Loc.Instance.Format("Media_FirstSignInInstalling", app.Name));
             try
             {
-                int? code = app.Scope == "user"
+                int? code = app.Scope == Optimizer.Core.Apps.AppScope.User
                     ? await Optimizer.Core.Apps.Winget.InstallForUserAndWaitAsync(_services.Context.Processes, wingetForUser ?? winget, app, _services.Elevation, TimeSpan.FromMinutes(20), CancellationToken.None)
                     : await Optimizer.Core.Apps.Winget.InstallAsync(_services.Context.Processes, winget, app, null, CancellationToken.None);
                 if (code is { } c && Optimizer.Core.Apps.Winget.IsSuccess(c)) done.Add(app.Id);

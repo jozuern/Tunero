@@ -461,4 +461,91 @@ public sealed class StartupViewModelTests
     [InlineData(null, "x", null)]
     public void AServiceNoteDoesNotRepeatTheTitle(string? note, string displayName, string? expected) =>
         Assert.Equal(expected, ServiceRowVm.WithoutName(note, displayName));
+
+    /// <summary>
+    /// A task's title on the card leaves out the account's SID and the install id at the end of its path; a SID inside the
+    /// name, or one followed by more words, stays. The number of a second action stays too.
+    /// </summary>
+    [Theory]
+    [InlineData(@"Mozilla\Firefox Background Update S-1-5-21-2505255757-907330762-3875128203-1000 308046B0AF4A39CB", @"Mozilla\Firefox Background Update")]
+    [InlineData(@"Mozilla\Firefox Default Browser Agent 308046B0AF4A39CB", @"Mozilla\Firefox Default Browser Agent")]
+    [InlineData(@"OneDrive Reporting Task-S-1-5-21-1-2-3-1001", @"OneDrive Reporting Task-S-1-5-21-1-2-3-1001")]
+    [InlineData(@"Vendor\Updater S-1-5-21-1-2-3-1001 (2)", @"Vendor\Updater (2)")]
+    [InlineData(@"Vendor\Updater S-1-5-21-1-2-3-1001 copy", @"Vendor\Updater S-1-5-21-1-2-3-1001 copy")]
+    [InlineData(@"S-1-5-21-1-2-3-1001", @"S-1-5-21-1-2-3-1001")]
+    [InlineData(@"TrafficMonitor\Autorun for Joshua", @"TrafficMonitor\Autorun for Joshua")]
+    public void ATaskTitleLeavesOutTheAccountAndInstallId(string name, string expected)
+    {
+        Assert.Equal(expected, StartupRow.TaskTitle(name));
+        var row = Row(new StartupEntry(StartupKind.LogonTask, name, @"C:\Programs\x.exe", @"C:\Programs\x.exe", @"\" + name, Hive.Machine, true, $"task:{name}") { Target = @"\" + name }, Vendor);
+        Assert.Equal((expected, name), (row.DisplayName, row.Name));
+        // With Technical details the whole path, but no second line that only repeats the title.
+        Assert.Equal(expected == name ? null : row.Location, row.LocationShown);
+    }
+
+    /// <summary>
+    /// A Run value or Startup folder entry takes the program's own name from its file only where it is the entry's name
+    /// written another way: a file cannot give itself another program's name, a shared launcher does not rename the entry
+    /// and a part of the name does not shorten it.
+    /// </summary>
+    [Theory]
+    [InlineData("electron.app.Twinkle Tray", "Twinkle Tray", "Twinkle Tray")]
+    [InlineData("SimplySignDesktop", "SimplySign Desktop", "SimplySign Desktop")]
+    [InlineData("Discord", "Update", null)]
+    [InlineData("Logitech Download Assistant", "Download", null)]
+    [InlineData("com.squirrel.Teams.Teams", "Microsoft Teams", null)]
+    [InlineData("Updater", "Windows Security", null)]
+    [InlineData("Steam", "Steam", null)]
+    [InlineData("Steam", "  ", null)]
+    [InlineData("Steam", null, null)]
+    public void AnAppTakesItsOwnNameOnlyWhereTheEntryHoldsIt(string name, string? description, string? expected)
+    {
+        Assert.Equal(expected, StartupRow.FriendlierName(name, description));
+        var row = new StartupRow(Entry(StartupKind.RunKey, name), Loc.Instance.Language, null!, null!);
+        row.SetSignature(Vendor, runsScriptHost: false, Loc.Instance.Language, description);
+        Assert.Equal((expected ?? name, name), (row.DisplayName, row.Name));
+        // With Technical details the registry key, and the value's own name where the title is another one.
+        Assert.Equal(expected is null ? row.Location : row.Location + "\\" + name, row.LocationShown);
+        // A Startup folder entry names its file.
+        var folder = new StartupRow(Entry(StartupKind.StartupFolder, name), Loc.Instance.Language, null!, null!);
+        folder.SetSignature(Vendor, runsScriptHost: false, Loc.Instance.Language, description);
+        Assert.Equal(expected is null ? folder.Location : System.IO.Path.Combine(folder.Location, name + ".lnk"), folder.LocationShown);
+    }
+
+    /// <summary>
+    /// Every tag says what it means in its tooltip, and the line under the summary explains what needs attention means,
+    /// only while the open tab has such entries and the signatures are read.
+    /// </summary>
+    [Fact]
+    public void TheAttentionTagsSayWhatTheyMean()
+    {
+        var row = new StartupRow(Entry(StartupKind.RunKey, "Tool") with { Suspicious = true }, Loc.Instance.Language, null!, null!);
+        row.SetSignature(Unsigned, runsScriptHost: true, Loc.Instance.Language);
+        Assert.Equal(
+            [("Startup_TagUnsigned", "Startup_TagUnsignedTip"), ("Startup_TagScript", "Startup_TagScriptTip"), ("Startup_TagUnusual", "Startup_TagUnusualTip")],
+            row.AttentionTags.Select(t => (Key(t.Text), Key(t.Tip))));
+        Assert.All(row.AttentionTags, t => Assert.NotEqual(t.Text, t.Tip));
+        Assert.Equal(Loc.Instance["Startup_TagBadSignatureTip"], AttentionTag.Of("Startup_TagBadSignature").Tip);
+
+        var vm = Page();
+        Assert.True(vm.ShowAttentionHelp); // Steam is not signed
+        vm.SelectedTab = (int)StartupTab.Services;
+        Assert.False(vm.ShowAttentionHelp);
+
+        static string Key(string text) => new[] { "Startup_TagUnsigned", "Startup_TagUnsignedTip", "Startup_TagScript", "Startup_TagScriptTip", "Startup_TagUnusual", "Startup_TagUnusualTip" }
+            .Single(k => Loc.Instance[k] == text);
+    }
+
+    /// <summary>A task's trigger in words: at sign-in, at startup only, or on a schedule or event.</summary>
+    [Fact]
+    public void ATaskNamesItsTrigger()
+    {
+        StartupRow Task(bool startsWithWindows, bool atBootOnly) =>
+            Row(Entry(StartupKind.LogonTask, "T", startsWithWindows: startsWithWindows) with { AtBootOnly = atBootOnly }, Vendor);
+        Assert.Equal(Loc.Instance["Task_AtLogon"], Task(true, false).TriggerText);
+        Assert.Equal(Loc.Instance["Task_AtBoot"], Task(true, true).TriggerText);
+        Assert.Equal(Loc.Instance["Task_Other"], Task(false, false).TriggerText);
+        Assert.Equal($"{Loc.Instance["Task_Other"]}, Valve Corp., {Labels.Current.Get(Loc.Instance.Language, "signature.Signed")}", Task(false, false).TriggerMetaText);
+        Assert.Equal("", Row(Entry(StartupKind.RunKey, "R"), Vendor).TriggerText);
+    }
 }

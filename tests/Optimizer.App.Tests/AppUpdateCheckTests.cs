@@ -7,7 +7,7 @@ namespace Optimizer.App.Tests;
 /// <summary>Install &amp; update after "Check for updates": Update only where winget offers a newer version, back after Update all.</summary>
 public sealed class AppUpdateCheckTests
 {
-    private static AppRow Row(bool installed = true, string scope = "machine") =>
+    private static AppRow Row(bool installed = true, AppScope scope = AppScope.Machine) =>
         new(new AppEntry { Id = "7zip.7zip", Name = "7-Zip", Scope = scope }, "en", installed);
 
     [Fact]
@@ -38,7 +38,7 @@ public sealed class AppUpdateCheckTests
         Assert.Equal("", missing.StateText);
         Assert.False(missing.CanUpdate);
 
-        var perUser = Row(scope: "user");
+        var perUser = Row(scope: AppScope.User);
         perUser.ShowUpdate(new WingetUpgrade("7-Zip", "7zip.7zip", "1", "2"));
         Assert.Equal(Loc.Instance["Apps_Installed"], perUser.StateText);
         Assert.False(perUser.CanUpdate);

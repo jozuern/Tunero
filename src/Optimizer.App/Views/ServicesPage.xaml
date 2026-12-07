@@ -24,10 +24,11 @@
                     </Grid.RowDefinitions>
                     <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,8">
                         <StackPanel>
-                            <WrapPanel>
-                                <ui:TextBox PlaceholderText="{l:Tr Svc_Search}" AutomationProperties.Name="{l:Tr Svc_Search}" Text="{Binding ServicesPage.Search, UpdateSourceTrigger=PropertyChanged, Delay=200}" MinWidth="280" Margin="0,0,16,0"
-                                            Icon="{ui:SymbolIcon Search20}" />
-                                <ui:ToggleSwitch Content="{l:Tr Svc_ShowWindows}" IsChecked="{Binding ServicesPage.ShowWindowsServices}" />
+                            <!-- As on the Startup page: the search across the card, the filter under it -->
+                            <ui:TextBox PlaceholderText="{l:Tr Svc_Search}" AutomationProperties.Name="{l:Tr Svc_Search}" Text="{Binding ServicesPage.Search, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                                        Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <ui:ToggleSwitch Content="{l:Tr Svc_ShowWindows}" IsChecked="{Binding ServicesPage.ShowWindowsServices}" Margin="0,4,24,4" />
                             </WrapPanel>
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Svc_Rules}" Margin="0,8,0,0" />
                             <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Margin="0,8,0,0"
@@ -96,10 +97,10 @@
                     </Grid.RowDefinitions>
                     <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,8">
                         <StackPanel>
-                            <WrapPanel>
-                                <ui:TextBox PlaceholderText="{l:Tr Task_Search}" AutomationProperties.Name="{l:Tr Task_Search}" Text="{Binding ServicesPage.TaskSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}"
-                                            MinWidth="280" Margin="0,0,16,0" Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True" />
-                                <ui:ToggleSwitch Content="{l:Tr Task_ShowMicrosoft}" IsChecked="{Binding ServicesPage.ShowMicrosoftTasks}" />
+                            <ui:TextBox PlaceholderText="{l:Tr Task_Search}" AutomationProperties.Name="{l:Tr Task_Search}" Text="{Binding ServicesPage.TaskSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                                        Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <ui:ToggleSwitch Content="{l:Tr Task_ShowMicrosoft}" IsChecked="{Binding ServicesPage.ShowMicrosoftTasks}" Margin="0,4,24,4" />
                             </WrapPanel>
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Task_Hint}" Margin="0,8,0,0" />
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding ServicesPage.IsLoading, Converter={StaticResource BoolToVisibility}}">
@@ -116,29 +117,51 @@
                                 <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
                                     <DockPanel>
                                         <!-- As on the Startup page: a fixed column with the switch on its left, and where Windows'
-                                             own task cannot be switched, the note why in its place instead of a grey switch -->
-                                        <StackPanel DockPanel.Dock="Right" Width="148" Margin="16,0,0,0" VerticalAlignment="Center">
-                                            <ui:ToggleSwitch AutomationProperties.Name="{Binding Name}" IsChecked="{Binding SwitchState, Mode=TwoWay}" HorizontalAlignment="Left"
-                                                             OnContent="{Binding OnText}" OffContent="{Binding OffText}"
-                                                             Visibility="{Binding CanToggle, Converter={StaticResource BoolToVisibility}}">
-                                                <ui:ToggleSwitch.IsEnabled>
-                                                    <MultiBinding Converter="{StaticResource AllTrue}">
-                                                        <Binding Path="CanToggle" />
-                                                        <Binding Path="CanChange" Source="{x:Static s:ChangeGate.Instance}" />
-                                                    </MultiBinding>
-                                                </ui:ToggleSwitch.IsEnabled>
-                                            </ui:ToggleSwitch>
-                                            <!-- Without a switch: whether it runs, in the switch's words, and below why there is no switch -->
-                                            <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ReadOnlyState}" TextWrapping="Wrap"
-                                                          Visibility="{Binding ReadOnlyState, Converter={StaticResource NullToVisibility}}" />
-                                            <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ReadOnlyNote}" TextWrapping="Wrap"
-                                                          ToolTip="{l:Tr Task_ReadOnlyTip}" Background="Transparent"
-                                                          Visibility="{Binding ReadOnlyNote, Converter={StaticResource NullToVisibility}}" />
-                                            <!-- Tunero's own task is turned on and off in Settings -->
-                                            <ui:HyperlinkButton Content="{l:Tr Startup_OwnTaskLink}" Padding="0" HorizontalAlignment="Left" ToolTip="{l:Tr Startup_OwnTaskTip}"
-                                                                AutomationProperties.HelpText="{l:Tr Startup_OwnTaskTip}"
-                                                                Command="{Binding DataContext.OpenSettingsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                Visibility="{Binding IsOwnTask, Converter={StaticResource BoolToVisibility}}" />
+                                             own task cannot be switched, the note why in its place instead of a grey switch; then
+                                             More options with the rarer actions, the destructive one last -->
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                            <StackPanel Width="148" VerticalAlignment="Center">
+                                                <ui:ToggleSwitch AutomationProperties.Name="{Binding Name}" IsChecked="{Binding SwitchState, Mode=TwoWay}" HorizontalAlignment="Left"
+                                                                 OnContent="{Binding OnText}" OffContent="{Binding OffText}"
+                                                                 Visibility="{Binding CanToggle, Converter={StaticResource BoolToVisibility}}">
+                                                    <ui:ToggleSwitch.IsEnabled>
+                                                        <MultiBinding Converter="{StaticResource AllTrue}">
+                                                            <Binding Path="CanToggle" />
+                                                            <Binding Path="CanChange" Source="{x:Static s:ChangeGate.Instance}" />
+                                                        </MultiBinding>
+                                                    </ui:ToggleSwitch.IsEnabled>
+                                                </ui:ToggleSwitch>
+                                                <!-- Without a switch: whether it runs, in the switch's words, and below why there is no switch -->
+                                                <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ReadOnlyState}" TextWrapping="Wrap"
+                                                              Visibility="{Binding ReadOnlyState, Converter={StaticResource NullToVisibility}}" />
+                                                <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ReadOnlyNote}" TextWrapping="Wrap"
+                                                              ToolTip="{l:Tr Task_ReadOnlyTip}" Background="Transparent"
+                                                              Visibility="{Binding ReadOnlyNote, Converter={StaticResource NullToVisibility}}" />
+                                                <!-- Tunero's own task is turned on and off in Settings -->
+                                                <ui:HyperlinkButton Content="{l:Tr Startup_OwnTaskLink}" Padding="0" HorizontalAlignment="Left" ToolTip="{l:Tr Startup_OwnTaskTip}"
+                                                                    AutomationProperties.HelpText="{l:Tr Startup_OwnTaskTip}"
+                                                                    Command="{Binding DataContext.OpenSettingsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    Visibility="{Binding IsOwnTask, Converter={StaticResource BoolToVisibility}}" />
+                                            </StackPanel>
+                                            <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon MoreHorizontal20}" Width="32" Height="32" Padding="0" BorderThickness="0" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                       ToolTip="{l:Tr Startup_MoreOptions}" AutomationProperties.Name="{Binding MoreOptionsLabel}" Click="OnMoreOptions"
+                                                       Tag="{Binding DataContext.ServicesPage.EntryActions, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                <ui:Button.ContextMenu>
+                                                    <!-- Outside the page's tree: the commands come from the button's Tag (the page's row actions) -->
+                                                    <ContextMenu>
+                                                        <MenuItem Header="{l:Tr Startup_ShowFile}" Icon="{ui:SymbolIcon FolderOpen20}" CommandParameter="{Binding}"
+                                                                  Command="{Binding PlacementTarget.Tag.ShowFileCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                  Visibility="{Binding Entry.ImagePath, Converter={StaticResource NullToVisibility}}" />
+                                                        <MenuItem Header="{l:Tr Startup_CopyLocation}" Icon="{ui:SymbolIcon Copy20}" CommandParameter="{Binding}"
+                                                                  Command="{Binding PlacementTarget.Tag.CopyLocationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                        <Separator Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisibility}}" />
+                                                        <MenuItem Header="{l:Tr Startup_Delete}" Icon="{ui:SymbolIcon Delete20}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding DeleteLabel}"
+                                                                  ToolTip="{l:Tr Startup_DeleteHint}" Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisibility}}"
+                                                                  IsEnabled="{Binding CanChange, Source={x:Static s:ChangeGate.Instance}}"
+                                                                  Command="{Binding PlacementTarget.Tag.DeleteEntryCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                                    </ContextMenu>
+                                                </ui:Button.ContextMenu>
+                                            </ui:Button>
                                         </StackPanel>
                                         <StackPanel>
                                             <!-- As on the Startup page: the warning in front of the name, and why under it -->
@@ -156,19 +179,23 @@
                                                 </v:ItemList.ItemsPanel>
                                                 <v:ItemList.ItemTemplate>
                                                     <DataTemplate>
-                                                        <Border Style="{StaticResource TagBorder}" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
-                                                            <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                        <Border Style="{StaticResource TagBorder}" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}" ToolTip="{Binding Tip}">
+                                                            <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" AutomationProperties.HelpText="{Binding Tip}" />
                                                         </Border>
                                                     </DataTemplate>
                                                 </v:ItemList.ItemTemplate>
                                             </v:ItemList>
-                                            <!-- The trigger (at sign-in, at startup, on a schedule), not the path again -->
-                                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Location}" Margin="0,4,0,0" />
-                                            <!-- The command with Technical details only, on one line with all of it in the tooltip -->
-                                            <Border Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
+                                            <!-- The trigger (at sign-in, at startup, on a schedule), not the path again; publisher and
+                                                 signature as on the Startup page -->
+                                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding TriggerMetaText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            <!-- With Technical details: the command on one line with all of it in the tooltip, and the whole
+                                                 path where the title leaves out the account's SID or an install id -->
+                                            <StackPanel Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
                                                 <TextBlock Style="{StaticResource Mono}" Text="{Binding Command}" Margin="0,4,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                                            ToolTip="{Binding Command}" Visibility="{Binding Command, Converter={StaticResource NullToVisibility}}" />
-                                            </Border>
+                                                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding LocationShown}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                              Visibility="{Binding LocationShown, Converter={StaticResource NullToVisibility}}" />
+                                            </StackPanel>
                                         </StackPanel>
                                     </DockPanel>
                                 </ui:Card>

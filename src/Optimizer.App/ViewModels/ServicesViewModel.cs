@@ -53,8 +53,9 @@ public sealed partial class ServiceRowVm : ObservableObject
         EditText = row.Edit switch
         {
             ServiceEdit.ReadOnly => Loc.Instance["Svc_ReadOnly"],
-            // Only when there is something to choose: a service already on Manual has no change to warn about.
-            ServiceEdit.ManualOnly => row.Note?.Mode == "warn" && CanSetManual ? Loc.Instance["Svc_Warn"] : null,
+            // A warning only when there is something to choose. A service already on Manual says so: its disabled box with
+            // the lock would otherwise look broken.
+            ServiceEdit.ManualOnly => !CanSetManual ? Loc.Instance["Svc_AlreadyManual"] : row.Note?.Mode == ServiceMode.Warn ? Loc.Instance["Svc_Warn"] : null,
             _ => null,
         };
     }
@@ -164,6 +165,11 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
 
     /// <summary>Scheduled tasks tab: words in the task's path or command.</summary>
     [ObservableProperty] private string _taskSearch = "";
+
+    /// <summary>The More options menu of the task rows, as on the Startup page: show the file, copy the path, delete the task.</summary>
+    public StartupEntryActions EntryActions => _entryActions ??= new StartupEntryActions(Owner, services, runner, ReloadAsync);
+
+    private StartupEntryActions? _entryActions;
 
     /// <summary>The services or tasks were read but the search and filters leave none: the page says so.</summary>
     public bool RowsNoMatch => _all.Count > 0 && Rows.Count == 0;
@@ -289,9 +295,12 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
             // checked, the action that needs a look (CheckTask), which is the first one when none does.
             var command = check is null ? StartupScanner.TaskCommand(t.Command, t.Arguments) : check.Command;
             var entry = new StartupEntry(StartupKind.LogonTask, t.Path.TrimStart('\\'), command, check is null ? CommandLine.ImagePath(command, userPaths.Expand) : check.Image,
-                t.AtLogon ? Loc.Instance["Task_AtLogon"] : t.AtBoot ? Loc.Instance["Task_AtBoot"] : Loc.Instance["Task_Other"], Hive.Machine, t.Enabled, $"task:{t.Path}")
+                t.Path, Hive.Machine, t.Enabled, $"task:{t.Path}")
             {
                 Target = t.Path,
+                // As the Startup page reads a task: the path is its location, the trigger the row's line (StartupRow.TriggerText).
+                StartsWithWindows = t.AtLogon || t.AtBoot,
+                AtBootOnly = t.AtBoot && !t.AtLogon,
                 Suspicious = check?.UserOwnClass == true,
             };
             var path = t.Path;

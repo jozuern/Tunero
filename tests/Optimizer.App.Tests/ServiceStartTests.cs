@@ -58,6 +58,25 @@ public sealed class ServiceStartTests : IDisposable
         await SingleThread.Until(() => Volatile.Read(ref notices) >= 2, "the combo box to show the start type in effect");
     }
 
+    /// <summary>
+    /// A Windows service Tunero explains: Manual offered with the catalog's warning, and once it is on Manual a caption
+    /// that says there is nothing to change (the locked box alone would look broken). Unexplained ones say they are not
+    /// changed here.
+    /// </summary>
+    [Theory]
+    [InlineData(ServiceMode.Warn, ServiceStart.Automatic, "Svc_Warn", false)]
+    [InlineData(ServiceMode.ManualOk, ServiceStart.Automatic, null, false)]
+    [InlineData(ServiceMode.Warn, ServiceStart.Manual, "Svc_AlreadyManual", true)]
+    [InlineData(ServiceMode.ManualOk, ServiceStart.Manual, "Svc_AlreadyManual", true)]
+    [InlineData(ServiceMode.Protected, ServiceStart.Manual, "Svc_ReadOnly", true)]
+    public void AWindowsServiceSaysWhyItsBoxIsLocked(ServiceMode mode, ServiceStart start, string? key, bool locked)
+    {
+        var windows = new SignatureInfo(SignatureStatus.Signed, "Microsoft Windows", Catalog: true, MicrosoftRoot: true);
+        var row = new ServiceRowVm(new ServiceRow("bthserv", "Bluetooth Support Service", null, start, false, null, @"C:\Windows\System32\bthserv.dll",
+            new ServiceNote { Name = "bthserv", Mode = mode }) { Signature = windows }, "en", null!);
+        Assert.Equal((key is null ? null : Loc.Instance[key], locked), (row.EditText, row.IsLocked));
+    }
+
     [Fact]
     public async Task BackToTheOriginalStartTypeUndoesTheChange()
     {

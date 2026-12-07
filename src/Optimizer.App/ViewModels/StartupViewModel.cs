@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
@@ -35,7 +36,7 @@ public sealed partial class StartupRow : SwitchRow
         Entry = entry;
         Tab = StartupViewModel.TabOf(entry);
         IsOwnTask = entry.Kind == StartupKind.LogonTask && ReapplyTask.IsOwnTask(entry.Target ?? "");
-        DisplayName = IsOwnTask ? Loc.Instance["Startup_OwnTaskName"] : entry.Name;
+        _displayName = IsOwnTask ? Loc.Instance["Startup_OwnTaskName"] : entry.Kind == StartupKind.LogonTask ? TaskTitle(entry.Name) : entry.Name;
         // A task on Apps at sign-in names its trigger: next to the tab of the other tasks it would look misfiled.
         KindText = Tab == StartupTab.SignIn && entry.Kind == StartupKind.LogonTask ? SignInTaskText(entry)
             : Labels.Current.Get(lang, $"startupKind.{entry.Kind}");
@@ -76,8 +77,65 @@ public sealed partial class StartupRow : SwitchRow
     /// </summary>
     public bool IsOwnTask { get; }
 
-    /// <summary>The name on the card; <see cref="Name"/> stays the entry's real name for the search, the export and the snapshot.</summary>
-    public string DisplayName { get; }
+    /// <summary>
+    /// The name on the card: a task's path without the account's SID and install id, an app's own name once its file is
+    /// read (<see cref="SetSignature"/>). <see cref="Name"/> stays the entry's real name for the search, the export and
+    /// the snapshot, and Technical details show it in the location line (<see cref="LocationShown"/>).
+    /// </summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(DeleteLabel), nameof(MoreOptionsLabel), nameof(LocationShown))] private string _displayName;
+
+    /// <summary>
+    /// A task path's last words that only tell installs apart: the signed-in account's SID and a 16 digit install id
+    /// (Mozilla\Firefox Background Update S-1-5-21-...-1000 308046B0AF4A39CB), before the number of a second action.
+    /// Only at the end, so a task that merely has a SID inside its name keeps it.
+    /// </summary>
+    [GeneratedRegex(@"^(?<name>.+?)(?:\s+S-1-5-21(?:-\d+){4})?(?:\s+[0-9A-Fa-f]{16})?(?<action>\s\(\d+\))?$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 200)]
+    private static partial Regex TaskSuffix();
+
+    /// <summary>A task's title on the card: its path without the account's SID and install id at the end.</summary>
+    internal static string TaskTitle(string name)
+    {
+        try
+        {
+            return TaskSuffix().Match(name) is { Success: true } m ? m.Groups["name"].Value + m.Groups["action"].Value : name;
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return name;
+        }
+    }
+
+    /// <summary>
+    /// The program's own name from its file (the description Task Manager shows) in place of a registry value's or a
+    /// shortcut's name, but only where it is that name written another way: with spaces ("SimplySignDesktop" becomes
+    /// "SimplySign Desktop") or without an app id in front ("electron.app.Twinkle Tray" becomes "Twinkle Tray"). A file
+    /// cannot give itself another program's name this way, a launcher shared by many apps (Update.exe of Discord) does
+    /// not rename the entry, and a description that is only part of the name ("Download" for "Logitech Download
+    /// Assistant") does not shorten it. Null to keep the name.
+    /// </summary>
+    internal static string? FriendlierName(string name, string? description)
+    {
+        var shown = description?.Trim();
+        if (shown is not { Length: > 1 } || shown == name) return null;
+        var plainShown = Plain(shown);
+        return plainShown.Length > 1 && (plainShown == Plain(name) || plainShown == Plain(name[(name.LastIndexOf('.') + 1)..])) ? shown : null;
+
+        static string Plain(string s) => new(s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+    }
+
+    /// <summary>The file's description for <see cref="FriendlierName"/>, for a Run key value or a Startup folder entry only (read in the background).</summary>
+    internal static string? FileDescription(StartupEntry e)
+    {
+        if (e.Kind is not (StartupKind.RunKey or StartupKind.StartupFolder) || e.ImagePath is not { } path) return null;
+        try
+        {
+            return File.Exists(path) ? System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
+    }
 
     private static string SignInTaskText(StartupEntry e) => Loc.Instance[e.AtBootOnly ? "Startup_PlainTaskAtBoot" : "Startup_PlainTask"];
 
@@ -144,6 +202,25 @@ public sealed partial class StartupRow : SwitchRow
         _ => "",
     };
     public string Location => Entry.Location;
+
+    /// <summary>
+    /// Where the entry is registered, with Technical details: null where it only repeats the title (a task's path is its
+    /// name), so the row has no line that says nothing new. Where the title is not the entry's own name, the line names
+    /// it: the Run key with its value, the Startup folder's file, a task's whole path.
+    /// </summary>
+    public string? LocationShown =>
+        string.Equals(Location.TrimStart('\\'), DisplayName, StringComparison.OrdinalIgnoreCase) ? null
+        : DisplayName == Name ? Location
+        : Entry.Kind switch
+        {
+            StartupKind.RunKey => $@"{Location}\{Name}",
+            StartupKind.StartupFolder when Entry.Target?.Split('|') is [_, var file] => Path.Combine(Location, file),
+            _ => Location,
+        };
+
+    /// <summary>A task's trigger in words (Services &amp; tasks shows it instead of the path); empty for other entries.</summary>
+    public string TriggerText => Entry.Kind != StartupKind.LogonTask ? ""
+        : Loc.Instance[!Entry.StartsWithWindows ? "Task_Other" : Entry.AtBootOnly ? "Task_AtBoot" : "Task_AtLogon"];
     public string? Command => Entry.Command;
     [ObservableProperty] private string? _readOnlyNote;
 
@@ -201,8 +278,8 @@ public sealed partial class StartupRow : SwitchRow
     /// <summary>The signature in words for every result, also Not signed and Invalid (the export has no tags column).</summary>
     public string ExportSignatureText { get; private set; } = "";
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText))] private string _publisherText = "";
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText))] private string _signatureText = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText), nameof(TriggerMetaText))] private string _publisherText = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText), nameof(TriggerMetaText))] private string _signatureText = "";
     [ObservableProperty] private bool _isMicrosoft;
 
     /// <summary>Kind, publisher and signature (technical view); parts not known yet (signatures load after the list) are left out.</summary>
@@ -210,18 +287,26 @@ public sealed partial class StartupRow : SwitchRow
 
     /// <summary>The same line in the simple view, with the kind in plain words or left out.</summary>
     public string SimpleMetaText => string.Join(", ", new[] { SimpleKindText, PublisherText, SignatureText }.Where(x => x.Length > 0));
+
+    /// <summary>A task's trigger, publisher and signature (Services &amp; tasks): what the Startup page's line says, with the trigger for the kind.</summary>
+    public string TriggerMetaText => string.Join(", ", new[] { TriggerText, PublisherText, SignatureText }.Where(x => x.Length > 0));
     [ObservableProperty] private bool _needsAttention;
 
-    /// <summary>Why the row needs attention, as short tags ("Not signed", "Runs a script"): the warning icon alone says only that.</summary>
-    [ObservableProperty] private IReadOnlyList<string> _attentionTags = [];
+    /// <summary>
+    /// Why the row needs attention, as short tags ("Not signed", "Runs a script") with a tooltip that says what each means:
+    /// the warning icon alone says only that.
+    /// </summary>
+    [ObservableProperty] private IReadOnlyList<AttentionTag> _attentionTags = [];
     [ObservableProperty] private string? _virusTotalText;
     [ObservableProperty] private string? _virusTotalUrl;
 
     /// <summary>Added or changed since the saved snapshot (set after a comparison).</summary>
     [ObservableProperty] private bool _isNew;
 
-    public void SetSignature(SignatureInfo s, bool runsScriptHost, string lang)
+    /// <param name="fileDescription">The file's description (<see cref="FileDescription"/>), read with the signature; null leaves the name.</param>
+    public void SetSignature(SignatureInfo s, bool runsScriptHost, string lang, string? fileDescription = null)
     {
+        if (!IsOwnTask && FriendlierName(Name, fileDescription) is { } friendlier) DisplayName = friendlier;
         _runsScriptHost = runsScriptHost;
         _signatureStatus = s.Status;
         IsMicrosoft = s.IsMicrosoft;
@@ -233,11 +318,11 @@ public sealed partial class StartupRow : SwitchRow
         ExportSignatureText = Labels.Current.Get(lang, $"signature.{s.Status}");
         SignatureText = s.Status is SignatureStatus.Unsigned or SignatureStatus.Invalid ? "" : ExportSignatureText;
         NeedsAttention = Entry.Suspicious || runsScriptHost || s.Status is SignatureStatus.Unsigned or SignatureStatus.Invalid;
-        var tags = new List<string>();
-        if (s.Status == SignatureStatus.Invalid) tags.Add(Loc.Instance["Startup_TagBadSignature"]);
-        else if (s.Status == SignatureStatus.Unsigned) tags.Add(Loc.Instance["Startup_TagUnsigned"]);
-        if (runsScriptHost) tags.Add(Loc.Instance["Startup_TagScript"]);
-        if (Entry.Suspicious) tags.Add(Loc.Instance["Startup_TagUnusual"]);
+        var tags = new List<AttentionTag>();
+        if (s.Status == SignatureStatus.Invalid) tags.Add(AttentionTag.Of("Startup_TagBadSignature"));
+        else if (s.Status == SignatureStatus.Unsigned) tags.Add(AttentionTag.Of("Startup_TagUnsigned"));
+        if (runsScriptHost) tags.Add(AttentionTag.Of("Startup_TagScript"));
+        if (Entry.Suspicious) tags.Add(AttentionTag.Of("Startup_TagUnusual"));
         AttentionTags = tags;
     }
 
@@ -249,6 +334,16 @@ public sealed partial class StartupRow : SwitchRow
         _switched?.Invoke(on);
         return true;
     }
+}
+
+/// <summary>A reason a row needs attention: the tag's words and what they mean (its tooltip, and a screen reader's help text).</summary>
+public sealed record AttentionTag(string Text, string Tip)
+{
+    /// <summary>The tag of a string key, its tip under the key with "Tip" added.</summary>
+    public static AttentionTag Of(string key) => new(Loc.Instance[key], Loc.Instance[key + "Tip"]);
+
+    // What screen readers announce for the tag.
+    public override string ToString() => Text;
 }
 
 public sealed record FilterOption(string Key, string Text)
@@ -296,6 +391,9 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
     /// <summary>Windows' own entries are hidden until this is on, as on Services &amp; tasks.</summary>
     [ObservableProperty] private bool _showMicrosoft;
     [ObservableProperty] private string _summaryText = "";
+
+    /// <summary>The open tab has entries that need attention: the line under the summary says what that means and what to do.</summary>
+    [ObservableProperty] private bool _showAttentionHelp;
     [ObservableProperty] private string _virusTotalStatus = "";
     [ObservableProperty] private bool _isCheckingVirusTotal;
 
@@ -374,8 +472,9 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         try
         {
             var signatures = await Task.Run(() => rows.AsParallel().AsOrdered().WithDegreeOfParallelism(4)
-                .Select(row => (Signature: SignatureVerifier.Verify(row.Entry.ImagePath), ScriptHost: row.Entry.RunsScriptHost)).ToList());
-            for (var i = 0; i < rows.Count; i++) rows[i].SetSignature(signatures[i].Signature, signatures[i].ScriptHost, lang);
+                .Select(row => (Signature: SignatureVerifier.Verify(row.Entry.ImagePath), ScriptHost: row.Entry.RunsScriptHost, Description: StartupRow.FileDescription(row.Entry)))
+                .ToList());
+            for (var i = 0; i < rows.Count; i++) rows[i].SetSignature(signatures[i].Signature, signatures[i].ScriptHost, lang, signatures[i].Description);
         }
         finally
         {
@@ -463,7 +562,7 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         && (q.Length == 0 || r.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.DisplayName.Contains(q, StringComparison.CurrentCultureIgnoreCase)
             || r.Command?.Contains(q, StringComparison.OrdinalIgnoreCase) == true || r.Location.Contains(q, StringComparison.OrdinalIgnoreCase)
             || r.MetaText.Contains(q, StringComparison.CurrentCultureIgnoreCase)
-            || r.AttentionTags.Any(t => t.Contains(q, StringComparison.CurrentCultureIgnoreCase)));
+            || r.AttentionTags.Any(t => t.Text.Contains(q, StringComparison.CurrentCultureIgnoreCase)));
 
     private StartupKind? AdvancedKind => CurrentTab == StartupTab.Advanced && Enum.TryParse<StartupKind>(SelectedAdvancedKind?.Key, out var k) ? k : null;
 
@@ -513,6 +612,7 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
             if (r.NeedsAttention) attention++;
         }
         _tabTotal = total;
+        ShowAttentionHelp = _all.Count > 0 && !_checkingSignatures && attention > 0;
         OnPropertyChanged(nameof(NoMatch));
         SummaryText = _all.Count == 0 ? "" : Summary(tab, total, off, attention, total - Rows.Count, _checkingSignatures);
     }
@@ -654,11 +754,6 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         {
             VirusTotalStatus = Loc.Instance["Vt_Stopped"];
         }
-        catch (OperationCanceledException ex)
-        {
-            // An HTTP timeout, not the Stop button.
-            VirusTotalStatus = Loc.Instance.Format("Result_Error", ex.Message);
-        }
         finally
         {
             IsCheckingVirusTotal = false;
@@ -670,6 +765,11 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
 
     [RelayCommand]
     private void StopVirusTotal() => _vtCancel?.Cancel();
+
+    /// <summary>The More options menu of the rows: show the file, copy the location, delete the entry.</summary>
+    public StartupEntryActions EntryActions => _entryActions ??= new StartupEntryActions(Owner, services, runner, ReloadAsync);
+
+    private StartupEntryActions? _entryActions;
 
     /// <summary>Saves the current list, so a later comparison shows what an installer or update added.</summary>
     [RelayCommand]
@@ -754,40 +854,6 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
             text += "\n" + Loc.Instance.Format("Startup_SnapshotRemoved", string.Join(", ", diff.Removed.Take(10).Select(e => e.Name)) + (diff.Removed.Count > 10 ? $" (+{diff.Removed.Count - 10})" : ""));
         SnapshotText = text;
         HasComparison = true;
-    }
-
-    /// <summary>Selects the entry's file in File Explorer (started as the signed-in user, never elevated).</summary>
-    [RelayCommand]
-    private void ShowFile(StartupRow? row)
-    {
-        if (row?.Entry.ImagePath is not { } path || !File.Exists(path))
-        {
-            Owner.ShowResult(Loc.Instance["Startup_FileMissing"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
-            return;
-        }
-        Owner.ShowInExplorer(path, services.Elevation, missingText: Loc.Instance["Startup_FileMissing"]);
-    }
-
-    /// <summary>Deletes the registry value through the engine: it is backed up first, and the Changes page puts it back.</summary>
-    [RelayCommand]
-    private async Task DeleteEntryAsync(StartupRow? row)
-    {
-        if (row is null || StartupTweaks.Delete(row.Entry) is not { } t) return;
-        if (await runner.ApplyAsync(t)) await ReloadAsync();
-    }
-
-    [RelayCommand]
-    private void CopyLocation(StartupRow? row)
-    {
-        if (row is null) return;
-        try
-        {
-            System.Windows.Clipboard.SetText(row.Entry.Location);
-        }
-        catch (System.Runtime.InteropServices.COMException)
-        {
-            // The clipboard is held by another program; nothing to do.
-        }
     }
 
     [RelayCommand]

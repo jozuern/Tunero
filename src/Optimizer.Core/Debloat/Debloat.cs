@@ -45,24 +45,33 @@ public sealed class AppxEntry : IBilingual
         string.Equals(packageName, Name, StringComparison.OrdinalIgnoreCase)
         || Suffix && packageName.EndsWith("." + Name, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>null | xbox | xboxOrX3d.</summary>
-    public string? Guard { get; init; }
+    /// <summary>Kept on a PC where removing it would break something; null for most apps.</summary>
+    public AppxGuard? Guard { get; init; }
 
     public string Title { get; init; } = "";
     public string TitleDe { get; init; } = "";
     public string En { get; init; } = "";
     public string De { get; init; } = "";
 
-    /// <summary>"store": the Microsoft Store still offers the app; "none": it cannot be installed again.</summary>
-    public string Reinstall { get; init; } = "store";
+    /// <summary>Whether the Microsoft Store still offers the app, or it cannot be installed again.</summary>
+    public AppxReinstall Reinstall { get; init; } = AppxReinstall.Store;
 
     /// <summary>Microsoft Store product ID, for the documented ms-windows-store ProductId link.</summary>
     public string? StoreId { get; init; }
 
-    public bool CanReinstall => Reinstall != "none";
+    public bool CanReinstall => Reinstall != AppxReinstall.None;
 
     public string Label(string lang) => Bilingual.Pick(lang, Title.Length > 0 ? Title : Name, TitleDe);
 }
+
+/// <summary>
+/// Why an app stays on some PCs: Xbox, a Game Bar part that games from the Xbox app need; XboxOrX3d, also on a
+/// processor with two kinds of cores (X3D), where Game Bar tells Windows which cores a game should use.
+/// </summary>
+public enum AppxGuard { Xbox, XboxOrX3d }
+
+/// <summary>Store: the Microsoft Store still offers the app; None: it cannot be installed again.</summary>
+public enum AppxReinstall { Store, None }
 
 public sealed record InstalledAppx(string Name, string FamilyName, string Version, bool NonRemovable);
 
@@ -131,8 +140,8 @@ public sealed class DebloatService(IProcessRunner processes, string dataFolder)
             if (catalog.IsProtected(e.Name) || catalog.IsProtected(app.Name)) continue;
             string? block = null;
             if (app.NonRemovable) block = "block.appNonRemovable";
-            else if (e.Guard is "xbox" or "xboxOrX3d" && xboxGames) block = "block.appXboxGames";
-            else if (e.Guard == "xboxOrX3d" && x3dDual) block = "block.appX3dGameBar";
+            else if (e.Guard is AppxGuard.Xbox or AppxGuard.XboxOrX3d && xboxGames) block = "block.appXboxGames";
+            else if (e.Guard == AppxGuard.XboxOrX3d && x3dDual) block = "block.appX3dGameBar";
             list.Add(new DebloatItem(e, app, block));
         }
         return list;

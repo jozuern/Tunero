@@ -10,14 +10,17 @@ public sealed class AppCatalog
     public List<AppEntry> Apps { get; init; } = [];
 }
 
+/// <summary>How an app of the catalog is installed: elevated for the whole PC, or as the signed-in user into their profile.</summary>
+public enum AppScope { Machine, User }
+
 public sealed class AppEntry : IBilingual
 {
     public string Id { get; init; } = "";
     public string Name { get; init; } = "";
     public string Category { get; init; } = "tools";
 
-    /// <summary>machine = installed elevated; user = per-user installer, started as the signed-in user.</summary>
-    public string Scope { get; init; } = "machine";
+    /// <summary>Machine = installed elevated; User = per-user installer, started as the signed-in user.</summary>
+    public AppScope Scope { get; init; } = AppScope.Machine;
 
     /// <summary>
     /// winget --scope ("machine" or "user") for packages that offer both installers: winget prefers the per-user one by
@@ -150,7 +153,7 @@ public static class Winget
     public static Task<int> InstallAsync(IProcessRunner processes, string winget, AppEntry app, IProgress<string>? lines, CancellationToken ct)
     {
         if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id {app.Id}");
-        if (app.Scope == "user") throw new InvalidOperationException("per-user apps are started with InstallForUser");
+        if (app.Scope == AppScope.User) throw new InvalidOperationException("per-user apps are started with InstallForUser");
         return processes.RunAsync(winget, InstallArguments(app.Id, app.WingetScope, app.InstallerType), null, ct, lines);
     }
 
