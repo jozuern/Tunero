@@ -161,7 +161,6 @@ public class EngineTests
         var balanced = T("power.balancedPlan");
         var gaming = T("power.gamingPlan");
         Assert.Equal(TweakState.Applied, fx.Engine.DetectState(balanced, Facts()));
-        var applied = new HashSet<string> { balanced.Id };
         Assert.DoesNotContain(fx.Engine.Preflight(gaming, Facts(), Expert), b => b.ReasonKey == "block.conflict");
 
         Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(gaming, Facts(), Expert)).Outcome);
@@ -208,7 +207,6 @@ public class EngineTests
     public async Task ConflictBlocksWhileTheOtherChangeIsBackedUp()
     {
         using var fx = new EngineFixture();
-        var none = new HashSet<string>();
         Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(T("power.ultimatePlan"), Facts(), Expert)).Outcome);
         var r = await fx.Engine.ApplyAsync(T("power.gamingPlan"), Facts(), Expert);
         Assert.Equal(ApplyOutcome.Blocked, r.Outcome);
@@ -380,7 +378,7 @@ public class EngineTests
         Assert.Equal(TweakState.Applied, fx.Engine.DetectState(t, Facts()));
 
         // With only the fixed adapter connected there is nothing to set.
-        var fixedOnly = new TweakEngine(WithInterfaces(fx.Context, "{AAAA}"), fx.Store, fx.RestorePoints, "test", 26300);
+        var fixedOnly = new TweakEngine(fx.ContextWith(nics: ["{AAAA}"]), fx.Store, fx.RestorePoints, "test", 26300);
         Assert.Empty(fixedOnly.Expand(t));
     }
 
@@ -395,7 +393,7 @@ public class EngineTests
         await fx.Engine.ApplyAsync(t, Facts(), Expert);
         Assert.Equal("1", Reg(fx, Hive.Machine, eth, "TcpAckFrequency").Data);
 
-        var wifiOnly = new TweakEngine(WithInterfaces(fx.Context, "{BBBB}"), fx.Store, fx.RestorePoints, "test", 26300);
+        var wifiOnly = new TweakEngine(fx.ContextWith(nics: ["{BBBB}"]), fx.Store, fx.RestorePoints, "test", 26300);
         Assert.Equal(TweakState.Applied, wifiOnly.DetectState(t, Facts())); // not "reset by Windows"
         var r = wifiOnly.Revert(t);
         Assert.True(r.Success);
@@ -443,7 +441,7 @@ public class EngineTests
         };
         // SvcA is written, SvcB fails, and rolling back SvcA fails too (the fake throws on every later SvcA write).
         var services = new ThrowAfterFirstWrite(fx.Services, "SvcA", "SvcB");
-        var engine = new TweakEngine(WithServices(fx.Context, services), fx.Store, fx.RestorePoints, "test", 26300);
+        var engine = new TweakEngine(fx.ContextWith(services: services), fx.Store, fx.RestorePoints, "test", 26300);
         var r = await engine.ApplyAsync(t, Facts(), Expert);
         Assert.Equal(ApplyOutcome.Failed, r.Outcome);
         Assert.Equal(ServiceStart.Manual, fx.Services.Start["SvcA"]);
@@ -468,16 +466,6 @@ public class EngineTests
             inner.SetStartType(name, start);
         }
     }
-
-    private static ActionContext WithInterfaces(ActionContext c, params string[] nics) => Copy(c, c.Services, nics);
-    private static ActionContext WithServices(ActionContext c, IServiceManager services) => Copy(c, services, c.NetworkInterfaceIds);
-
-    private static ActionContext Copy(ActionContext c, IServiceManager services, IReadOnlyList<string> nics) => new()
-    {
-        Registry = c.Registry, Services = services, Power = c.Power, Bcd = c.Bcd, Tasks = c.Tasks, Displays = c.Displays, Processes = c.Processes,
-        PowerMode = c.PowerMode, Devices = c.Devices, Network = c.Network, MemoryAgent = c.MemoryAgent, Nvidia = c.Nvidia, Accessibility = c.Accessibility, Notify = c.Notify, ExportFolder = c.ExportFolder,
-        NetworkInterfaceIds = nics,
-    };
 
     [Fact]
     public async Task ClassicContextMenuKeyIsRemovedOnUndo()

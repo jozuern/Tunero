@@ -31,9 +31,7 @@ public sealed class ChangeRunnerGateTests : IDisposable
 
     public void Dispose()
     {
-        ChangeGate.Instance.Busy = false;
-        ChangeGate.Instance.Scanning = false;
-        ChangeGate.Instance.Updating = false;
+        TestGate.Reset();
     }
 
     [Fact]

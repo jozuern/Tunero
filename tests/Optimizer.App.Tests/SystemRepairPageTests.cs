@@ -16,13 +16,6 @@ public sealed class SystemRepairPageTests
 
     private HealthViewModel Page() => new(new FakePageHost(), new FakeDialogs(), null, _tools);
 
-    /// <summary>The page's output is written from the progress callbacks, which may run a moment after the run.</summary>
-    private static async Task WaitFor(Func<bool> condition)
-    {
-        for (var i = 0; i < 800 && !condition(); i++) await Task.Delay(25);
-        Assert.True(condition());
-    }
-
     [Fact]
     public async Task SfcShowsItsOutputAndExitCode()
     {
@@ -34,7 +27,7 @@ public sealed class SystemRepairPageTests
         Assert.Equal("/scannow", run.Arguments);
         Assert.Same(ToolEncoding.Utf16, run.Options?.Encoding);
         Assert.Null(run.Timeout);
-        await WaitFor(() => page.ToolOutput.Contains("integrity violations", StringComparison.Ordinal));
+        await SingleThread.Until(() => page.ToolOutput.Contains("integrity violations", StringComparison.Ordinal), "the sfc output");
         Assert.Contains(Loc.Instance.Format("Health_ExitCode", 0), page.ToolOutput);
         Assert.False(page.IsToolRunning);
     }
@@ -49,7 +42,7 @@ public sealed class SystemRepairPageTests
         var running = page.DismRestoreCommand.ExecuteAsync(null);
         await _tools.Hanging.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.True(page.IsToolRunning);
-        await WaitFor(() => page.ToolOutput.Contains("10.0%", StringComparison.Ordinal));
+        await SingleThread.Until(() => page.ToolOutput.Contains("10.0%", StringComparison.Ordinal), "the DISM progress line");
 
         page.StopToolCommand.Execute(null);
         await running.WaitAsync(TimeSpan.FromSeconds(10));
@@ -78,7 +71,7 @@ public sealed class SystemRepairPageTests
         var page = Page();
         var running = page.DismRestoreCommand.ExecuteAsync(null);
         await _tools.Hanging.WaitAsync(TimeSpan.FromSeconds(10));
-        await WaitFor(() => page.ToolOutput.Contains("10.0%", StringComparison.Ordinal));
+        await SingleThread.Until(() => page.ToolOutput.Contains("10.0%", StringComparison.Ordinal), "the DISM progress line");
 
         page.StopToolCommand.Execute(null);
         await running.WaitAsync(TimeSpan.FromSeconds(10));

@@ -413,32 +413,44 @@ internal sealed class EngineFixture : IDisposable
     public BackupStore Store { get; }
     public Tweaks.TweakEngine Engine { get; }
 
+    private readonly IReadOnlyList<string> _nics;
+    private readonly FakeMemoryAgent _memoryAgent;
+
     public EngineFixture(params string[] nics)
     {
         Network = new FakeNetwork(Registry);
-        Context = new ActionContext
-        {
-            Registry = Registry,
-            Services = Services,
-            Power = Power,
-            Bcd = Bcd,
-            Tasks = Tasks,
-            Displays = Displays,
-            Processes = Processes,
-            PowerMode = PowerMode,
-            Devices = Devices,
-            Network = Network,
-            MemoryAgent = new FakeMemoryAgent(Processes),
-            Nvidia = Nvidia,
-            Accessibility = Accessibility,
-            SystemParameters = SystemParameters,
-            ExportFolder = BackupRoot,
-            NetworkInterfaceIds = nics,
-            MayStartElevated = program => !UntrustedPrograms.Contains(program),
-        };
+        _nics = nics;
+        _memoryAgent = new FakeMemoryAgent(Processes);
+        Context = ContextWith();
         Store = new BackupStore(BackupRoot, secure: false);
         Engine = new Tweaks.TweakEngine(Context, Store, RestorePoints, "test", 26300);
     }
+
+    /// <summary>
+    /// A context on this fixture's fakes, as <see cref="Context"/> is, with another service manager, power manager or list
+    /// of connected adapters where one is given: every other member (system parameters, the elevated-start check, the
+    /// export folder) stays the fixture's, so an engine on it differs from <see cref="Engine"/> only in what the test swaps.
+    /// </summary>
+    public ActionContext ContextWith(IServiceManager? services = null, IPowerManager? power = null, IReadOnlyList<string>? nics = null) => new()
+    {
+        Registry = Registry,
+        Services = services ?? Services,
+        Power = power ?? Power,
+        Bcd = Bcd,
+        Tasks = Tasks,
+        Displays = Displays,
+        Processes = Processes,
+        PowerMode = PowerMode,
+        Devices = Devices,
+        Network = Network,
+        MemoryAgent = _memoryAgent,
+        Nvidia = Nvidia,
+        Accessibility = Accessibility,
+        SystemParameters = SystemParameters,
+        ExportFolder = BackupRoot,
+        NetworkInterfaceIds = nics ?? _nics,
+        MayStartElevated = program => !UntrustedPrograms.Contains(program),
+    };
 
     public void Dispose()
     {

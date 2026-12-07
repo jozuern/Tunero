@@ -35,10 +35,6 @@ public partial class DocLintTests(ITestOutputHelper output)
         Assert.Empty(problems);
     }
 
-    [Fact]
-    public void LabelsExistInBothLanguages() =>
-        Assert.DoesNotContain(DocLint.Run(), i => i.DocId == "labels.json");
-
     /// <summary>Style rule: no middle dots, bullets, en or em dashes, ellipsis characters or "(s)" plurals in anything the user reads.</summary>
     [Fact]
     public void UserVisibleTextHasNoBannedTypography()

@@ -17,21 +17,15 @@ public class CatalogSystemRoundTripTests(ITestOutputHelper output)
     private const string NicGuid = "{44444444-4444-4444-4444-444444444444}";
     private static readonly string NicKey = $@"{NicAdapters.ClassPath}\0009";
 
-    private static bool InRegistrySandboxTest(TweakAction a) =>
-        a is RegistryAction r && !r.Path.Contains("{nic}", StringComparison.Ordinal) || a is RegistryBitsAction || a is AccessibilityShortcutAction;
-
     /// <summary>A desktop gaming PC on which every tweak here is offered: discrete NVIDIA graphics, 32 GB, SSDs only, no X3D.</summary>
-    private static Facts FactsFor(TweakDefinition t) => new Facts()
-        .Set("os.build", 26300).Set("elevated", true).Set("os.edition", "Enterprise").Set("os.insider", false)
-        .Set("system.laptop", t.AppliesTo.FormFactor == "laptop").Set("power.modernStandby", false).Set("power.personality", "balanced")
-        .Set("cpu.x3dMultiCcd", false).Set("gpu.hasDiscrete", true).Set("gpu.hasNvidia", true).Set("memory.totalGb", 32).Set("storage.ssdOnly", true)
-        .Set("browser.chrome", true).Set("browser.brave", true).Set("ucpd.running", false)
-        .Set("anticheat.strict", false).Set("anticheat.any", false).Set("device.managed", false);
+    private static Facts FactsFor(TweakDefinition t) => CatalogRoundTripTests.FactsFor(t)
+        .Set("power.modernStandby", false).Set("power.personality", "balanced")
+        .Set("cpu.x3dMultiCcd", false).Set("gpu.hasDiscrete", true).Set("gpu.hasNvidia", true).Set("memory.totalGb", 32).Set("storage.ssdOnly", true);
 
     public static TheoryData<string> SystemTweaks()
     {
         var data = new TheoryData<string>();
-        foreach (var t in TweakCatalog.Current.Tweaks.Where(t => !t.Hidden && t.Actions.Count > 0 && !t.Actions.All(InRegistrySandboxTest)))
+        foreach (var t in TweakCatalog.Current.Tweaks.Where(t => !t.Hidden && t.Actions.Count > 0 && !t.Actions.All(CatalogRoundTripTests.IsSandboxable)))
             data.Add(t.Id);
         return data;
     }

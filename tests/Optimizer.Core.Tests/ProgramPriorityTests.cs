@@ -44,10 +44,16 @@ public class ProgramPriorityTests
         Assert.Equal([ProgramPriority.Proof, ProgramPriority.MemoryProof], low.Proof);
         Assert.DoesNotContain(Enum.GetValues<CpuPriority>(), p => (int)p == 4); // never realtime
 
-        // The same program again without low disk priority: the earlier value goes, undo brings it back.
+        // The same program again without low disk priority: the earlier value goes; undo returns to the state before the
+        // first rule (a re-applied id keeps its first undo action), so neither rule leaves a value behind.
         var again = ProgramPriority.Tweak("backup.exe", CpuPriority.BelowNormal, lowIo: false);
         await fx.Engine.ApplyAsync(again, Facts, Options);
         Assert.Equal(new PriorityRule("backup.exe", CpuPriority.BelowNormal, false), Assert.Single(ProgramPriority.Read(fx.Registry)));
+        Assert.False(RegistryValue.Read(fx.Registry, Hive.Machine, $@"{StartupScanner.Ifeo}\backup.exe\PerfOptions", "IoPriority").Existed);
+        Assert.True(fx.Engine.Revert(again).Success);
+        Assert.DoesNotContain(ProgramPriority.Read(fx.Registry), r => r.Exe == "backup.exe");
+        Assert.False(RegistryValue.Read(fx.Registry, Hive.Machine, $@"{StartupScanner.Ifeo}\backup.exe\PerfOptions", "IoPriority").Existed);
+        Assert.False(RegistryValue.Read(fx.Registry, Hive.Machine, $@"{StartupScanner.Ifeo}\backup.exe\PerfOptions", "CpuPriorityClass").Existed);
 
         // Low memory priority: PagePriority 2 (MEMORY_PRIORITY_LOW), read back, and gone with the rule.
         var memory = ProgramPriority.Tweak("launcher.exe", CpuPriority.BelowNormal, lowIo: false, lowMemory: true);

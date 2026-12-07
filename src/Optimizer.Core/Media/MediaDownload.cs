@@ -20,8 +20,11 @@ public sealed class MediaDownloadException(string step, string message, Exceptio
 /// </summary>
 public sealed class MediaDownload(HttpMessageHandler? handler = null) : IDisposable
 {
-    /// <summary>A transfer that receives nothing for this long has stalled and counts as a dropped connection.</summary>
-    public static TimeSpan StallTimeout { get; set; } = TimeSpan.FromSeconds(60);
+    /// <summary>
+    /// A transfer that receives nothing for this long has stalled and counts as a dropped connection; the catalog search
+    /// gets this long in all. Per instance, so a test that shortens it never changes another download running beside it.
+    /// </summary>
+    internal TimeSpan StallTimeout { get; init; } = TimeSpan.FromSeconds(60);
 
     /// <summary>How often a dropped connection is resumed before the download fails.</summary>
     public const int MaxResumes = 3;

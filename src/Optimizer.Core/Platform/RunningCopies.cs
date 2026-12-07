@@ -16,7 +16,13 @@ public static class RunningCopies
     /// the file could not be opened). <paramref name="othersRun"/> says whether another process held it at this moment; when
     /// the file cannot be read it is true, so nothing is emptied on a guess.
     /// </summary>
-    public static FileStream? Join(out bool othersRun, string? file = null)
+    public static FileStream? Join(out bool othersRun, string? file = null) => Join(out othersRun, file, beforeRetry: null);
+
+    /// <summary>
+    /// <see cref="Join(out bool, string?)"/>; <paramref name="beforeRetry"/> runs each time the shared open fails and is
+    /// tried again, so a test can let the other copy end its check at that moment instead of after a guessed delay.
+    /// </summary>
+    internal static FileStream? Join(out bool othersRun, string? file, Action? beforeRetry)
     {
         file ??= DefaultFile;
         try
@@ -37,6 +43,7 @@ public static class RunningCopies
             }
             catch (IOException) when (attempt < 25)
             {
+                beforeRetry?.Invoke();
                 Thread.Sleep(20);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

@@ -12,6 +12,7 @@ using Optimizer.Core.Services;
 using Optimizer.Core.Startup;
 using Optimizer.Core.Tools;
 using Optimizer.Core.Tweaks;
+using static Optimizer.Core.Tests.FindingAssert;
 
 namespace Optimizer.Core.Tests;
 
@@ -99,18 +100,6 @@ public class BenchmarkHealthTests
         Extras = extras,
         System = laptop ? new SystemInfo("x", "y", [10], true, true, false) : null,
     };
-
-    private static void AssertRenders(Finding f)
-    {
-        foreach (var lang in DocStore.Languages)
-        {
-            var md = DocStore.RenderFinding(DocStore.Get(f.Id, lang)!, f, Labels.Current);
-            Assert.DoesNotContain("{{", md);
-            Assert.DoesNotContain(":::", md);
-            foreach (var key in f.Facts.SelectMany(x => Labels.ValueKeys(x.Value)))
-                Assert.True(Labels.Current.Has(lang, key), key);
-        }
-    }
 
     /// <summary>The last throttle check survives a restart of the app; a damaged file reads as none.</summary>
     [Fact]

@@ -39,16 +39,26 @@ public sealed class RunningCopiesTests : IDisposable
     {
         Directory.CreateDirectory(_folder);
         var checking = new FileStream(LockFile, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        // Its own thread, not the pool: with the whole suite running, a pool task can start later than Join retries.
-        var release = new Thread(() =>
+        var retries = 0;
+        // The other copy ends its check while this start waits to join: at the first retry, not after a guessed delay.
+        using var joined = RunningCopies.Join(out var others, LockFile, beforeRetry: () =>
         {
-            Thread.Sleep(100);
+            retries++;
             checking.Dispose();
         });
-        release.Start();
-        using var joined = RunningCopies.Join(out var others, LockFile);
-        release.Join();
         Assert.True(others);
         Assert.NotNull(joined);
+        Assert.Equal(1, retries);
+    }
+
+    /// <summary>A file that stays held without sharing for the whole start: it counts as running, and the start gives up joining.</summary>
+    [Fact]
+    public void AFileHeldThroughoutIsNotJoined()
+    {
+        Directory.CreateDirectory(_folder);
+        using var held = new FileStream(LockFile, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        var joined = RunningCopies.Join(out var others, LockFile);
+        Assert.True(others);
+        Assert.Null(joined);
     }
 }

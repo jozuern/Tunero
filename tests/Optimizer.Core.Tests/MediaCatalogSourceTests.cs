@@ -26,7 +26,7 @@ public sealed class MediaCatalogSourceTests : IDisposable
         {
             if (file != "expand.exe") return null;
             var target = args.Split('"')[3];
-            File.Copy(Path.Combine(RepoPaths.Root, "tests", "Optimizer.Core.Tests", "Fixtures", "media", "products-sample.xml"), Path.Combine(target, "products.cab"));
+            File.Copy(Path.Combine(RepoPaths.Root, "tests", "Optimizer.Core.Tests", "Fixtures", "media", "products-sample.xml"), Path.Combine(target, "products.xml"));
             return (0, "");
         };
     }

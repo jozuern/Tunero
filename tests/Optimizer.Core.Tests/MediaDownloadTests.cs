@@ -68,11 +68,11 @@ public class MediaDownloadTests
     private static HttpResponseMessage Dropping(byte[] data, int failAfter) =>
         new(HttpStatusCode.OK) { Content = new StreamContent(new BrokenStream(data, failAfter, _ => throw new IOException("connection dropped"))) };
 
-    private static async Task<(string Folder, string Target)> Run(FakeHandler handler, byte[] data)
+    private static async Task<(string Folder, string Target)> Run(FakeHandler handler, byte[] data, TimeSpan? stallTimeout = null)
     {
         var folder = TestFolders.Create("mediadl");
         var target = Path.Combine(folder, "test.esd");
-        using var download = new MediaDownload(handler);
+        using var download = stallTimeout is { } stall ? new MediaDownload(handler) { StallTimeout = stall } : new MediaDownload(handler);
         await download.DownloadAsync("esd", new Uri(EsdUrl), target, data.Length, SHA256.HashData(data), null, CancellationToken.None);
         return (folder, target);
     }
@@ -317,27 +317,21 @@ public class MediaDownloadTests
     public async Task StalledConnectionCountsAsDropped()
     {
         var data = Body(1 << 20);
-        var old = MediaDownload.StallTimeout;
+        var handler = new FakeHandler((_, n) => n == 1
+            ? new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StreamContent(new BrokenStream(data, 300 * 1024, async ct => { await Task.Delay(Timeout.Infinite, ct); return 0; })),
+            }
+            : Ok(data, HttpStatusCode.PartialContent, 300 * 1024));
         // The broken connection stalls for good, so any limit ends it; one the healthy second connection cannot reach on a
         // busy CI runner (200 ms did, and a third request followed).
-        MediaDownload.StallTimeout = TimeSpan.FromSeconds(1);
+        var (folder, target) = await Run(handler, data, stallTimeout: TimeSpan.FromSeconds(1));
         try
         {
-            var handler = new FakeHandler((_, n) => n == 1
-                ? new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new StreamContent(new BrokenStream(data, 300 * 1024, async ct => { await Task.Delay(Timeout.Infinite, ct); return 0; })),
-                }
-                : Ok(data, HttpStatusCode.PartialContent, 300 * 1024));
-            var (folder, target) = await Run(handler, data);
-            try
-            {
-                Assert.Equal(2, handler.Requests.Count);
-                Assert.Equal(data, File.ReadAllBytes(target));
-            }
-            finally { TestFolders.Delete(folder); }
+            Assert.Equal(2, handler.Requests.Count);
+            Assert.Equal(data, File.ReadAllBytes(target));
         }
-        finally { MediaDownload.StallTimeout = old; }
+        finally { TestFolders.Delete(folder); }
     }
 
     [Fact]

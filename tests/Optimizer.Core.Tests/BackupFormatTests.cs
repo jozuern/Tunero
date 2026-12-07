@@ -14,7 +14,7 @@ namespace Optimizer.Core.Tests;
 /// value fails here. To add files for a new format or action type, set TUNERO_WRITE_BACKUP_FIXTURES=1 and run
 /// <see cref="WriteFixtures"/> once; add files, never replace them.
 /// </summary>
-public class BackupFormatTests
+public class BackupFormatTests : IDisposable
 {
     private static readonly Facts Facts = new Facts().Set("os.build", 26300).Set("elevated", true).Set("system.laptop", false);
     private static readonly ApplyOptions Options = new() { ExpertMode = true, ContinueWithoutRestorePoint = true };
@@ -111,7 +111,8 @@ public class BackupFormatTests
     /// </summary>
     private static string FixtureStartupFile => Path.Combine(FixtureRoot, @"Microsoft\Windows\Start Menu\Programs\Startup\Fixture.lnk");
 
-    private static string FixtureRoot => Path.Combine(Path.GetTempPath(), "tunero-backup-fixture");
+    /// <summary>Per test process, so two test runs at once (Debug and Release, two sessions) never share the Startup file.</summary>
+    private static string FixtureRoot => Path.Combine(Path.GetTempPath(), $"tunero-backup-fixture-{Environment.ProcessId}");
     private const string FixturePlaceholder = @"C:\TuneroBackupFixture";
 
     /// <summary>Where the fixture says the BCD and power plan exports went (the test's backup folder in a temp folder). Undo deletes only exports in its own folder.</summary>
@@ -132,6 +133,9 @@ public class BackupFormatTests
         }
         return text;
     }
+
+    /// <summary>Removes the Startup folder a scenario set up, which nothing else in %TEMP% cleans.</summary>
+    public void Dispose() => TestFolders.Delete(FixtureRoot);
 
     private static void SetUpStartupFile()
     {

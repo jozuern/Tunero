@@ -14,11 +14,15 @@ public class CatalogRoundTripTests(ITestOutputHelper output)
 {
     private static readonly ApplyOptions Options = new() { ExpertMode = true, ContinueWithoutRestorePoint = true };
 
-    private static bool IsSandboxable(TweakAction a) =>
+    /// <summary>
+    /// The actions this suite runs in the registry sandbox alone. <see cref="CatalogSystemRoundTripTests"/> takes every
+    /// tweak with another action, so the two suites split the catalog by this one predicate.
+    /// </summary>
+    internal static bool IsSandboxable(TweakAction a) =>
         a is RegistryAction r && !r.Path.Contains("{nic}", StringComparison.Ordinal) || a is RegistryBitsAction || a is AccessibilityShortcutAction;
 
     /// <summary>Facts under which the tweak is offered: Enterprise edition covers both the Pro and the Enterprise-only policies.</summary>
-    private static Facts FactsFor(TweakDefinition t) => new Facts()
+    internal static Facts FactsFor(TweakDefinition t) => new Facts()
         .Set("os.build", 26300).Set("elevated", true).Set("os.edition", "Enterprise").Set("os.insider", false)
         .Set("system.laptop", t.AppliesTo.FormFactor == "laptop")
         .Set("browser.chrome", true).Set("browser.brave", true).Set("ucpd.running", false)

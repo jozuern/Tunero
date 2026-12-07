@@ -84,7 +84,7 @@ public sealed class StorageViewModelTests : IDisposable
         Assert.NotNull(storage.ResultText);
         // Only the open tab builds its rows.
         Assert.Empty(storage.LargestFiles);
-        storage.Tab = 2;
+        storage.Tab = StorageViewModel.TabLargest;
         await storage.RowsBuilt;
         Assert.Equal(3, storage.LargestFiles.Count);
         Assert.Equal(big, storage.LargestFiles[0].Path);
@@ -211,7 +211,7 @@ public sealed class StorageViewModelTests : IDisposable
         var storage = Storage();
         await storage.EnsureLoadedAsync();
         await storage.AnalyzeFolderAsync(_root);
-        storage.Tab = 2;
+        storage.Tab = StorageViewModel.TabLargest;
         await storage.RowsBuilt;
         var tree = storage.Tree;
         // F5 reads the drive list again: the same drive stays picked, the result and its rows stay as they are.
@@ -269,7 +269,9 @@ public sealed class StorageViewModelTests : IDisposable
         File("a.bin", 1000);
         var storage = Storage();
         await storage.AnalyzeFolderAsync(_root);
-        storage.Tab = 2;
+        storage.Tab = StorageViewModel.TabLargest;
+        await storage.RowsBuilt;
+        Assert.Single(storage.LargestFiles);
         var changes = 0;
         storage.TreeChanged += (_, _) => changes++;
         storage.CloseResultCommand.Execute(null);

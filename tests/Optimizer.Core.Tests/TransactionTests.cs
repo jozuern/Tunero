@@ -32,12 +32,7 @@ public class TransactionTests
     private static (Guid, Guid, Guid) BoostKey(EngineFixture fx) =>
         (fx.Power.Active, PowerAliases.Resolve("SUB_PROCESSOR"), PowerAliases.Resolve("PERFBOOSTMODE"));
 
-    private static TweakEngine Engine(EngineFixture fx, IPowerManager power) => new(new ActionContext
-    {
-        Registry = fx.Context.Registry, Services = fx.Context.Services, Power = power, Bcd = fx.Context.Bcd, Tasks = fx.Context.Tasks,
-        Displays = fx.Context.Displays, Processes = fx.Context.Processes, PowerMode = fx.Context.PowerMode, Devices = fx.Context.Devices,
-        Network = fx.Context.Network, MemoryAgent = fx.Context.MemoryAgent, Nvidia = fx.Context.Nvidia, Accessibility = fx.Context.Accessibility, ExportFolder = fx.Context.ExportFolder, NetworkInterfaceIds = fx.Context.NetworkInterfaceIds,
-    }, fx.Store, fx.RestorePoints, "test", 26300);
+    private static TweakEngine Engine(EngineFixture fx, IPowerManager power) => new(fx.ContextWith(power: power), fx.Store, fx.RestorePoints, "test", 26300);
 
     /// <summary>Writes the mains value, then fails on the battery value: the action itself is half-done.</summary>
     private sealed class FailingBatteryWrite(FakePower inner) : IPowerManager

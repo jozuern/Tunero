@@ -8,6 +8,7 @@ using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.Interop;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Tweaks;
+using static Optimizer.Core.Tests.FindingAssert;
 
 namespace Optimizer.Core.Tests;
 
@@ -20,26 +21,6 @@ public class AdvisorCheckTests
     {
         var p = new HardwareProfile { Os = TestData.Os(), Firmware = TestData.Firmware() };
         return edit is null ? p : edit(p);
-    }
-
-    private static Finding One(IFindingCheck check, HardwareProfile p) => check.Evaluate(p, C).Single();
-
-    /// <summary>Every finding must render in both languages without unresolved placeholders or block markers.</summary>
-    private static void AssertRenders(Finding f)
-    {
-        foreach (var lang in DocStore.Languages)
-        {
-            var page = DocStore.Get(f.Id, lang);
-            Assert.NotNull(page);
-            var md = DocStore.RenderFinding(page!, f, Labels.Current);
-            Assert.DoesNotContain("{{", md);
-            Assert.DoesNotContain(":::", md);
-            foreach (var fact in f.Facts)
-            {
-                Assert.True(Labels.Current.Has(lang, fact.LabelKey), $"label {fact.LabelKey} missing ({lang})");
-                foreach (var key in Labels.ValueKeys(fact.Value)) Assert.True(Labels.Current.Has(lang, key), $"value {key} missing ({lang})");
-            }
-        }
     }
 
     private static DisplayInfo Display(uint output = 10, int maxOffered = 144, EdidInfo? edid = null, Vendor vendor = Vendor.Nvidia, bool internalPanel = false, string adapter = "NVIDIA GeForce RTX 2070") =>

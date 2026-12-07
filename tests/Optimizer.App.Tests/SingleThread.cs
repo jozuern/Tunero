@@ -58,9 +58,11 @@ internal sealed class SingleThread : SynchronizationContext
     }
 
     /// <summary>
-    /// Waits on this thread (posted continuations keep running) until <paramref name="condition"/> holds, at most 10 seconds
-    /// of real time: a 5 ms delay lasts a whole timer tick (about 15.6 ms), so counting delays would wait three times as long
-    /// and let <see cref="Run"/>'s deadline end the test first, without naming what it waited for.
+    /// Waits until <paramref name="condition"/> holds, at most 10 seconds of real time, and otherwise fails with a
+    /// <see cref="TimeoutException"/> that names <paramref name="what"/>. Inside <see cref="Run"/> it waits on that thread
+    /// (posted continuations keep running); outside it, it polls like any awaited delay. A 5 ms delay lasts a whole timer
+    /// tick (about 15.6 ms), so counting delays would wait three times as long and let <see cref="Run"/>'s deadline end the
+    /// test first, without naming what it waited for.
     /// </summary>
     public static async Task Until(Func<bool> condition, string what)
     {

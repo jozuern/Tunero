@@ -54,7 +54,7 @@ public sealed class LiveOutputTests
         }
         // Progress posts its callbacks: they may run a moment after the report, and a line reaches the box just before
         // the line callback sees it, so wait for both.
-        for (var i = 0; i < 800 && (Volatile.Read(ref shown).Split('\n').Length < 2 || SeenCount() < 2); i++) await Task.Delay(25);
+        await SingleThread.Until(() => Volatile.Read(ref shown).Split('\n').Length >= 2 && SeenCount() >= 2, "both lines in the box and the line callback");
         Assert.Equal(["(1/2) Found Git", "(2/2) Found 7-Zip"], Volatile.Read(ref shown).Split('\n').Order());
         Assert.Equal(2, SeenCount());
     }

@@ -1,0 +1,95 @@
+using Optimizer.App.Services;
+using Optimizer.Core.Tweaks;
+using Wpf.Ui.Controls;
+
+namespace Optimizer.App.Tests;
+
+/// <summary>The window's result bar and links without a window: records what was shown, opened and whether the app shut down.</summary>
+internal sealed class FakeShell : IShell
+{
+    private readonly List<(string Text, InfoBarSeverity Severity)> _results = [];
+
+    /// <summary>What was shown so far (a copy: the update's download progress arrives from other threads).</summary>
+    public List<(string Text, InfoBarSeverity Severity)> Results
+    {
+        get
+        {
+            lock (_results) return [.. _results];
+        }
+    }
+
+    public List<string> Links { get; } = [];
+    public bool ShutDown { get; private set; }
+
+    public void ShowResult(string text, InfoBarSeverity severity = InfoBarSeverity.Informational)
+    {
+        lock (_results) _results.Add((text, severity));
+    }
+    public void OpenLink(string url) => Links.Add(url);
+    public void Shutdown() => ShutDown = true;
+}
+
+/// <summary>The dialogs of the app without a window: each answer is set by the test, each question is recorded.</summary>
+internal sealed class FakeDialogs : IDialogs
+{
+    public bool Answer { get; set; } = true;
+    public UninstallChoice Uninstall { get; set; } = UninstallChoice.Cancel;
+    public List<string> Asked { get; } = [];
+    public List<int> Uninstalls { get; } = [];
+
+    /// <summary>What the confirmation returns (null: cancelled), and what it was asked.</summary>
+    public ConfirmResult? ConfirmApplyResult { get; set; }
+    public List<ConfirmRequest> ConfirmApplyRequests { get; } = [];
+    public int ConfirmApplyCalls => ConfirmApplyRequests.Count;
+
+    public ConfirmResult? ConfirmApply(ConfirmRequest request)
+    {
+        ConfirmApplyRequests.Add(request);
+        return ConfirmApplyResult;
+    }
+    /// <summary>What each restore point question was told: was System Protection on?</summary>
+    public List<bool> RestorePointQuestions { get; } = [];
+
+    public RestorePointChoice AskRestorePoint(bool protectionOn)
+    {
+        RestorePointQuestions.Add(protectionOn);
+        return RestorePointChoice.Cancel;
+    }
+    public bool ConfirmExpertMode() => false;
+    public bool ConfirmUndoAll(int count) => false;
+
+    public UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder)
+    {
+        Uninstalls.Add(activeChanges);
+        return Uninstall;
+    }
+
+    /// <summary>Runs when a question is asked, before it is answered (another change that starts meanwhile).</summary>
+    public Action? Asking { get; set; }
+
+    /// <summary>The texts of the questions asked, in the order of <see cref="Asked"/>.</summary>
+    public List<string> AskedTexts { get; } = [];
+
+    public bool Ask(string title, string text, string primary)
+    {
+        Asked.Add(title);
+        AskedTexts.Add(text);
+        Asking?.Invoke();
+        return Answer;
+    }
+
+    /// <summary>What the save dialog returns (null: cancelled), and how it was asked: name, file type, extension, caption.</summary>
+    public string? SaveFile { get; set; }
+    public List<(string Name, string Filter, string Extension, string? Title)> SaveRequests { get; } = [];
+
+    public string? PickSaveFile(string defaultName, string filterName, string extension, string? folder = null, string? title = null)
+    {
+        SaveRequests.Add((defaultName, filterName, extension, title));
+        return SaveFile;
+    }
+
+    /// <summary>What the open dialog returns (null: cancelled).</summary>
+    public string? OpenFile { get; set; }
+
+    public string? PickOpenFile(string filterName, string extension) => OpenFile;
+}

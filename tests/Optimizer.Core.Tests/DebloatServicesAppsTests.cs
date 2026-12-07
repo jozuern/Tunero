@@ -314,7 +314,8 @@ public class DebloatServicesAppsTests
         Assert.Equal(new Version(1, 29, 380, 0), Winget.PackageVersion("Microsoft.DesktopAppInstaller_1.29.380.0_x64__8wekyb3d8bbwe"));
         Assert.Null(Winget.PackageVersion("Microsoft.DesktopAppInstaller_1.29.380.0_neutral_split.language-de_8wekyb3d8bbwe"));
         // A folder outside Program Files\WindowsApps (for example in the user's profile) is never used.
-        var userFolder = Path.Combine(Path.GetTempPath(), "Microsoft.DesktopAppInstaller_9.0.0.0_x64__8wekyb3d8bbwe");
+        var root = TestFolders.Create("winget");
+        var userFolder = Path.Combine(root, "Microsoft.DesktopAppInstaller_9.0.0.0_x64__8wekyb3d8bbwe");
         Directory.CreateDirectory(userFolder);
         System.IO.File.WriteAllText(Path.Combine(userFolder, "winget.exe"), "");
         try
@@ -323,7 +324,7 @@ public class DebloatServicesAppsTests
         }
         finally
         {
-            TestFolders.Delete(userFolder);
+            TestFolders.Delete(root);
         }
     }
 

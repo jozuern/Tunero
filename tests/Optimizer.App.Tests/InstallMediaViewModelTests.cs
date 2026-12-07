@@ -907,11 +907,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
     /// In the window, progress reaches the rows through the dispatcher; without one (these tests) WindowProgress applies it
     /// before Report returns, so this only guards against a later change to that.
     /// </summary>
-    private static async Task WaitFor(Func<bool> condition)
-    {
-        for (var i = 0; i < 2000 && !condition(); i++) await Task.Delay(10);
-        Assert.True(condition());
-    }
+    private static Task WaitFor(Func<bool> condition) => SingleThread.Until(condition, "the progress to reach the stage rows");
 
     private static void Begin(IProgress<MediaProgress> progress, params MediaStage[] stages)
     {

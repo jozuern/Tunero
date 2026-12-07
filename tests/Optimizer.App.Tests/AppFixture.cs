@@ -45,9 +45,7 @@ internal sealed class AppFixture : IDisposable
 
     public void Dispose()
     {
-        ChangeGate.Instance.Busy = false;
-        ChangeGate.Instance.Scanning = false;
-        ChangeGate.Instance.Updating = false;
+        TestGate.Reset();
         Pc.Dispose();
         TestFolders.Delete(ProfileFolder);
     }
