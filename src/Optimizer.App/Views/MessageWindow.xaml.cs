@@ -74,6 +74,9 @@ public partial class MessageWindow : FluentWindow
             // so it ran from Cancel on the right to the left.
             Buttons.Children.Insert(0, b);
         }
+        // A button has the focus from the start, so Enter and Space answer and a screen reader lands on a choice. Not
+        // IsDefault: a question that removes something (WithSafeFocus) must not take Enter from elsewhere either.
+        Loaded += (_, _) => FocusedButton?.Focus();
         // Escape closes the dialog like the window's close button: no choice made (-1).
         PreviewKeyDown += (_, e) =>
         {
@@ -84,6 +87,22 @@ public partial class MessageWindow : FluentWindow
     }
 
     public int Result { get; private set; } = -1;
+
+    private bool _safeFocus;
+
+    /// <summary>
+    /// The button that has the focus when the dialog opens: the primary one (first on screen), or with
+    /// <see cref="WithSafeFocus"/> Cancel (last on screen), so Enter does not take what removes or risks something.
+    /// </summary>
+    internal Wpf.Ui.Controls.Button? FocusedButton =>
+        (_safeFocus ? Buttons.Children.Cast<UIElement>().LastOrDefault() : Buttons.Children.Cast<UIElement>().FirstOrDefault()) as Wpf.Ui.Controls.Button;
+
+    /// <summary>For a question whose primary choice removes or risks something: Cancel has the focus, not the primary button.</summary>
+    public MessageWindow WithSafeFocus()
+    {
+        _safeFocus = true;
+        return this;
+    }
 
     /// <summary>A warning bar under the text, for what cannot be taken back.</summary>
     public MessageWindow WithWarning(string title, string message)
@@ -150,13 +169,17 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
 
     public bool ConfirmExpertMode() => MessageWindow.Show(Owner, ExpertDialog()) == 1;
 
-    /// <summary>The Expert mode question (also rendered by the --message-shot developer switch).</summary>
+    /// <summary>The Expert mode question (also rendered by the --message-shot developer switch). Cancel has the focus.</summary>
     public static MessageWindow ExpertDialog() =>
         new MessageWindow(Loc.Instance["Expert_ConfirmTitle"], Loc.Instance["Expert_ConfirmText"], Loc.Instance["Confirm_Cancel"], Loc.Instance["Expert_ConfirmButton"])
-            .WithWarning(Loc.Instance["Expert_ConfirmWarningTitle"], Loc.Instance["Expert_ConfirmWarning"]);
+            .WithWarning(Loc.Instance["Expert_ConfirmWarningTitle"], Loc.Instance["Expert_ConfirmWarning"])
+            .WithSafeFocus();
 
-    public bool Ask(string title, string text, string primary) =>
-        MessageWindow.Show(Owner, title, text, Loc.Instance["Confirm_Cancel"], primary) == 1;
+    public bool Ask(string title, string text, string primary, bool focusPrimary = false)
+    {
+        var dialog = new MessageWindow(title, text, Loc.Instance["Confirm_Cancel"], primary);
+        return MessageWindow.Show(Owner, focusPrimary ? dialog : dialog.WithSafeFocus()) == 1;
+    }
 
     public string? PickSaveFile(string defaultName, string filterName, string extension, string? folder = null, string? title = null)
     {
@@ -188,9 +211,9 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
         MessageWindow.Show(Owner, Loc.Instance["UndoAll_Title"], Loc.Instance.Format("UndoAll_Text", count),
             Loc.Instance["Confirm_Cancel"], Loc.Instance["Changes_UndoAll"]) == 1;
 
-    public UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder)
+    public UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder, bool pawnIoInstalled)
     {
-        var dialog = UninstallDialog(activeChanges, dataFolder);
+        var dialog = UninstallDialog(activeChanges, dataFolder, pawnIoInstalled);
         if (activeChanges == 0)
             return MessageWindow.Show(Owner, dialog) == 1 ? UninstallChoice.Keep : UninstallChoice.Cancel;
         return MessageWindow.Show(Owner, dialog) switch
@@ -203,19 +226,25 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
 
     /// <summary>
     /// The uninstall question: what goes in one sentence, active changes as a warning (their backups go with the data
-    /// folder), what stays as details. Buttons: Cancel, Uninstall, and with active changes Undo and uninstall (primary).
-    /// Also rendered by the --message-shot developer switch.
+    /// folder), what stays as details (the PawnIO driver only when it is on the PC). Buttons: Cancel, Uninstall, and with
+    /// active changes Undo and uninstall (primary); Cancel has the focus, since the data folder goes. Also rendered by the
+    /// --message-shot developer switch.
     /// </summary>
-    public static MessageWindow UninstallDialog(int activeChanges, string dataFolder)
+    public static MessageWindow UninstallDialog(int activeChanges, string dataFolder, bool pawnIoInstalled)
     {
-        // The folder on a line of its own, so its path does not break in the middle of the sentence.
-        var details = Loc.Instance["Uninstall_Details"] + "\n" + Loc.Instance.Format("Uninstall_DataFolder", dataFolder);
-        if (activeChanges == 0)
-            return new MessageWindow(Loc.Instance["Uninstall_Title"], Loc.Instance["Uninstall_Text"], Loc.Instance["Confirm_Cancel"], Loc.Instance["Uninstall_Button"])
-                .WithDetails(details);
-        return new MessageWindow(Loc.Instance["Uninstall_Title"], Loc.Instance["Uninstall_Text"],
-                Loc.Instance["Confirm_Cancel"], Loc.Instance["Uninstall_Keep"], Loc.Instance["Uninstall_UndoFirst"])
-            .WithWarning(Loc.Instance.Format("Uninstall_WarningTitle", activeChanges), Loc.Instance["Uninstall_Warning"])
-            .WithDetails(details);
+        var dialog = activeChanges == 0
+            ? new MessageWindow(Loc.Instance["Uninstall_Title"], Loc.Instance["Uninstall_Text"], Loc.Instance["Confirm_Cancel"], Loc.Instance["Uninstall_Button"])
+            : new MessageWindow(Loc.Instance["Uninstall_Title"], Loc.Instance["Uninstall_Text"],
+                    Loc.Instance["Confirm_Cancel"], Loc.Instance["Uninstall_Keep"], Loc.Instance["Uninstall_UndoFirst"])
+                .WithWarning(Loc.Instance.Format("Uninstall_WarningTitle", activeChanges), Loc.Instance["Uninstall_Warning"]);
+        return dialog.WithDetails(UninstallDetails(dataFolder, pawnIoInstalled)).WithSafeFocus();
     }
+
+    /// <summary>
+    /// What stays on the PC, with the PawnIO driver only when it is installed (an option of the Health page), then the
+    /// data folder on a line of its own, so its path does not break in the middle of the sentence.
+    /// </summary>
+    internal static string UninstallDetails(string dataFolder, bool pawnIoInstalled) =>
+        Loc.Instance["Uninstall_Details"] + (pawnIoInstalled ? " " + Loc.Instance["Uninstall_DetailsPawnIo"] : "")
+        + "\n" + Loc.Instance.Format("Uninstall_DataFolder", dataFolder);
 }

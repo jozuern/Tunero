@@ -101,6 +101,17 @@ public sealed class UpdateAndUninstallTests : IDisposable
         Assert.False(_shell.ShutDown);
     }
 
+    /// <summary>The update question only goes on with what the user started: its primary button has the focus, so Enter takes it.</summary>
+    [Fact]
+    public async Task TheUpdateQuestionFocusesItsPrimaryButton()
+    {
+        _dialogs.Answer = false;
+        var update = new UpdateService(Facts(package: Winget), _dialogs, _shell, Recorded, Newer);
+        await update.CheckAsync();
+        await update.UpdateNowAsync();
+        Assert.Equal([true], _dialogs.AskedFocusPrimary);
+    }
+
     [Fact]
     public async Task AnUpdateWaitsForARunningChange()
     {
@@ -172,6 +183,19 @@ public sealed class UpdateAndUninstallTests : IDisposable
         Assert.Equal(0, removed);
         Assert.False(_shell.ShutDown);
         Assert.Equal(InfoBarSeverity.Error, Assert.Single(_shell.Results).Severity);
+    }
+
+    /// <summary>The question names the PawnIO driver only when it is on the PC; without the check it is not.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task TheUninstallQuestionIsToldWhetherPawnIoIsInstalled(bool installed)
+    {
+        var facts = Facts();
+        await new UninstallService(facts, _dialogs, _shell, new UpdateService(facts, _dialogs, _shell, Recorded, Newer), () => 3,
+            _ => Task.FromResult(true), () => null, DataRoot, Recorded, pawnIoInstalled: () => installed).UninstallAsync();
+        await Uninstall(facts).UninstallAsync();
+        Assert.Equal([installed, false], _dialogs.UninstallPawnIo);
     }
 
     [Fact]

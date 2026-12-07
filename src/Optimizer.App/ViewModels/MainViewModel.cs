@@ -47,7 +47,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Updates.StateChanged += (_, _) => OnUpdateStateChanged();
         Uninstalls = new UninstallService(Install, dialogs, this, Updates, () => services.Store.All().Count,
             note => Runner.UndoAllAsync(confirm: false, incompleteNote: note), () => StartMenuFolder, DataPaths.Root,
-            installed: InstalledCopyOf(Install.ExePath));
+            installed: InstalledCopyOf(Install.ExePath), pawnIoInstalled: () => Optimizer.Core.Tools.Sensors.PawnIoInstalled);
         Runner.Status += (_, result) => ShowResult(result.Text, result.Severity);
         Runner.Changed += async (_, t) => await OnChangedAsync(t);
         Runner.Changed += (_, _) => RefreshReapply();

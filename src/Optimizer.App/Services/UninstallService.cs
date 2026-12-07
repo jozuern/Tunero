@@ -14,8 +14,10 @@ namespace Optimizer.App.Services;
 /// <param name="undoAll">Undoes every change without a second question; false when not everything could be undone.</param>
 /// <param name="startMenuFolder">The signed-in user's Start menu folder, or null when it is not known.</param>
 /// <param name="installed">This copy is the one the setup installed (<see cref="AppInstall"/>): its entry and folder go with it.</param>
+/// <param name="pawnIoInstalled">Whether the PawnIO driver is on the PC (null: not), so the question names it only then.</param>
 public sealed class UninstallService(InstallFacts install, IDialogs dialogs, IShell shell, UpdateService update, Func<int> activeChanges,
-    Func<string, Task<bool>> undoAll, Func<string?> startMenuFolder, string dataRoot, Launch? launch = null, UninstallService.InstalledCopy? installed = null)
+    Func<string, Task<bool>> undoAll, Func<string?> startMenuFolder, string dataRoot, Launch? launch = null, UninstallService.InstalledCopy? installed = null,
+    Func<bool>? pawnIoInstalled = null)
 {
     /// <summary>The install folder in Program Files and how to remove the Installed apps entry.</summary>
     public sealed record InstalledCopy(string Folder, Action RemoveEntry);
@@ -42,7 +44,8 @@ public sealed class UninstallService(InstallFacts install, IDialogs dialogs, ISh
             shell.ShowResult(Loc.Instance.Format("Uninstall_PackageManual", package.DisplayName, package.UninstallCommand), InfoBarSeverity.Warning);
             return;
         }
-        var choice = dialogs.ConfirmUninstall(await Task.Run(activeChanges), dataRoot);
+        var (changes, pawnIo) = await Task.Run(() => (activeChanges(), pawnIoInstalled?.Invoke() ?? false));
+        var choice = dialogs.ConfirmUninstall(changes, dataRoot, pawnIo);
         if (choice == UninstallChoice.Cancel) return;
         if (choice == UninstallChoice.UndoFirst && !await undoAll(Loc.Instance["Uninstall_UndoFailed"])) return;
 

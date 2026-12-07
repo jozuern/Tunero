@@ -108,7 +108,7 @@ public sealed class UpdateService(InstallFacts install, IDialogs dialogs, IShell
             return;
         }
         var version = latest.ToString(3);
-        if (!dialogs.Ask(Loc.Instance.Format("Update_ConfirmTitle", version), Loc.Instance.Format("Update_ConfirmText", version), Loc.Instance["Update_Restart"])) return;
+        if (!dialogs.Ask(Loc.Instance.Format("Update_ConfirmTitle", version), Loc.Instance.Format("Update_ConfirmText", version), Loc.Instance["Update_Restart"], focusPrimary: true)) return;
         Updating = true;
         try
         {
@@ -197,7 +197,7 @@ public sealed class UpdateService(InstallFacts install, IDialogs dialogs, IShell
         }
         // Chocolatey's window is elevated and starts Tunero elevated: Windows does not ask again.
         var text = package.RunsAsUser ? "Update_PackageText" : "Update_PackageTextElevated";
-        if (!dialogs.Ask(Loc.Instance.Format("Update_ConfirmTitle", version), Loc.Instance.Format(text, package.DisplayName, version), Loc.Instance["Update_Restart"])) return;
+        if (!dialogs.Ask(Loc.Instance.Format("Update_ConfirmTitle", version), Loc.Instance.Format(text, package.DisplayName, version), Loc.Instance["Update_Restart"], focusPrimary: true)) return;
         var arguments = package.UpdateArguments(Environment.ProcessId, exe, Loc.Instance.Format("Update_PackageRunning", package.DisplayName),
             Loc.Instance.Format("Update_PackageFailed", package.DisplayName), choco, version);
         if (!StartPackageManager(package, arguments, out _))

@@ -10,6 +10,8 @@
 - **Services & tasks:** the intro and a new line explain services, tasks and start types; tasks show publisher and signature and have the More options menu.
 - **Tweaks:** the badge for undocumented values says "Not documented by Microsoft", and the summaries of network adapter wake, OneDrive sync, LLMNR and Windows Search say plainly what changes.
 - **Clearer texts:** .NET Desktop Runtime 8 is out of support, Cleanup explains its cache and dump categories, IP Helper names Xbox party chat, and System info spells out HAGS and moves tuning rows under Technical details.
+- **Dialogs:** each question opens with a focused button, Cancel for questions that remove or risk something; the confirmation says that changes are undone on the Changes page.
+- **Changes:** the Move to another PC card is shorter, and the empty list says where to start.
 
 ### Fixed
 
@@ -18,6 +20,7 @@
 - **Undo** restores both sides of a power setting that a later version also writes for battery, and keeps registry values of unusual types.
 - **Programs started as you** (uninstallers, per-user updates) run at normal priority and no longer end on battery; error reports replace your account and computer names only as whole words.
 - **VirusTotal:** a lookup that times out marks only that file. WSH options and scripts under Program Files (x86) no longer let an admin-only uninstaller run without administrator rights.
+- **Uninstall** names the PawnIO driver only when it is installed; both restore point questions call the backup "Tunero's own backup", and the System Protection one names its disk space.
 
 ## 1.6.0
 

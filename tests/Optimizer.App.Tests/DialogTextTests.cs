@@ -92,6 +92,60 @@ public sealed class DialogTextTests
         Assert.Equal([0, 1, 2], columns);
     }
 
+    /// <summary>
+    /// A button has the focus when the question opens: the primary one where the answer only goes on, Cancel where the
+    /// primary removes or risks something (Expert mode, uninstall, the generic question unless told otherwise), so Enter
+    /// never takes that by accident. The windows are built, not shown.
+    /// </summary>
+    [Fact]
+    public void TheQuestionFocusesTheSafeChoiceWhereSomethingGoes()
+    {
+        var cancel = Loc.Instance["Confirm_Cancel"];
+        var focused = new List<string>();
+        Exception? error = null;
+        var sta = new Thread(() =>
+        {
+            try
+            {
+                foreach (var window in new[]
+                         {
+                             new MessageWindow("Title", "Text", "Cancel", "Continue", "Turn on"),
+                             new MessageWindow("Title", "Text", "Cancel", "Remove").WithSafeFocus(),
+                             Dialogs.ExpertDialog(),
+                             Dialogs.UninstallDialog(0, @"C:\Data", pawnIoInstalled: false),
+                             Dialogs.UninstallDialog(3, @"C:\Data", pawnIoInstalled: true),
+                             Dialogs.RestorePointDialog(protectionOn: false),
+                         })
+                {
+                    focused.Add(window.FocusedButton?.Content as string ?? "");
+                    window.Close();
+                }
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+        });
+        sta.SetApartmentState(ApartmentState.STA);
+        sta.Start();
+        sta.Join();
+        Assert.Null(error);
+        Assert.Equal(["Turn on", "Cancel", cancel, cancel, cancel, Loc.Instance["Rp_Enable"]], focused);
+    }
+
+    /// <summary>The uninstall details name the PawnIO driver only when it is on the PC; the data folder stays on its own line.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheUninstallDetailsNamePawnIoOnlyWhenItIsInstalled(bool installed)
+    {
+        var details = Dialogs.UninstallDetails(@"C:\Data", installed);
+        Assert.Equal(installed, details.Contains(Loc.Instance["Uninstall_DetailsPawnIo"], StringComparison.Ordinal));
+        Assert.Equal(installed, details.Contains("PawnIO", StringComparison.Ordinal));
+        Assert.StartsWith(Loc.Instance["Uninstall_Details"], details, StringComparison.Ordinal);
+        Assert.EndsWith("\n" + Loc.Instance.Format("Uninstall_DataFolder", @"C:\Data"), details, StringComparison.Ordinal);
+    }
+
     /// <summary>Through the runner, one change and a batch: the question gets what was read as the restore point started.</summary>
     [Theory]
     [InlineData(true, false)]

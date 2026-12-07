@@ -58,9 +58,13 @@ internal sealed class FakeDialogs : IDialogs
     public bool ConfirmExpertMode() => false;
     public bool ConfirmUndoAll(int count) => false;
 
-    public UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder)
+    /// <summary>What each uninstall question was told about the PawnIO driver.</summary>
+    public List<bool> UninstallPawnIo { get; } = [];
+
+    public UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder, bool pawnIoInstalled)
     {
         Uninstalls.Add(activeChanges);
+        UninstallPawnIo.Add(pawnIoInstalled);
         return Uninstall;
     }
 
@@ -70,8 +74,12 @@ internal sealed class FakeDialogs : IDialogs
     /// <summary>The texts of the questions asked, in the order of <see cref="Asked"/>.</summary>
     public List<string> AskedTexts { get; } = [];
 
-    public bool Ask(string title, string text, string primary)
+    /// <summary>Whether each question gave the primary button the focus, in the order of <see cref="Asked"/>.</summary>
+    public List<bool> AskedFocusPrimary { get; } = [];
+
+    public bool Ask(string title, string text, string primary, bool focusPrimary = false)
     {
+        AskedFocusPrimary.Add(focusPrimary);
         Asked.Add(title);
         AskedTexts.Add(text);
         Asking?.Invoke();

@@ -234,8 +234,8 @@ public partial class App
         }
 
         // Developer aid: render the question dialog with two buttons (update), with three (restore point, System Protection
-        // off), the restore point question with System Protection on, the uninstall question with and without active
-        // changes, and the Expert mode question.
+        // off), the restore point question with System Protection on, the uninstall question with active changes
+        // and the PawnIO driver and without either, and the Expert mode question.
         if (args.Value("--message-shot") is { } messageShot)
         {
             var version = AppInfo.Version.ToString(3);
@@ -245,8 +245,8 @@ public partial class App
                     Loc.Instance["Confirm_Cancel"], Loc.Instance["Update_Restart"])),
                 (System.IO.Path.ChangeExtension(messageShot, null) + "-3.png", Dialogs.RestorePointDialog(protectionOn: false)),
                 (System.IO.Path.ChangeExtension(messageShot, null) + "-restorepoint.png", Dialogs.RestorePointDialog(protectionOn: true)),
-                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall.png", Dialogs.UninstallDialog(3, DataPaths.Root)),
-                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall-0.png", Dialogs.UninstallDialog(0, DataPaths.Root)),
+                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall.png", Dialogs.UninstallDialog(3, DataPaths.Root, pawnIoInstalled: true)),
+                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall-0.png", Dialogs.UninstallDialog(0, DataPaths.Root, pawnIoInstalled: false)),
                 (System.IO.Path.ChangeExtension(messageShot, null) + "-expert.png", Dialogs.ExpertDialog()),
             };
             foreach (var (file, dlg) in dialogs)

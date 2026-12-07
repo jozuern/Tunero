@@ -38,22 +38,25 @@
                 </v:ItemList>
                 <!-- A Windows feature: the same clock line as on the Tools page, so a long wait is expected -->
                 <ContentControl x:Name="DurationNote" Style="{StaticResource DurationHint}" Margin="0,8,0,0" Visibility="Collapsed" />
-                <!-- What stops the change first (error), then the notes about it (caution) -->
-                <v:ItemList x:Name="BlockList" Margin="0,8,0,0">
-                    <v:ItemList.ItemTemplate>
-                        <DataTemplate>
-                            <ui:InfoBar Title="" Message="{Binding}" Severity="Error" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
-                        </DataTemplate>
-                    </v:ItemList.ItemTemplate>
-                </v:ItemList>
-                <ui:InfoBar x:Name="NothingToDo" Title="" Message="{l:Tr Confirm_NothingToChange}" Severity="Informational" IsOpen="False" IsClosable="False" Margin="0,0,0,4" />
-                <v:ItemList x:Name="WarningList">
-                    <v:ItemList.ItemTemplate>
-                        <DataTemplate>
-                            <ui:InfoBar Title="" Message="{Binding}" Severity="Warning" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
-                        </DataTemplate>
-                    </v:ItemList.ItemTemplate>
-                </v:ItemList>
+                <!-- What stops the change first (error), then the notes about it (caution). One margin for the group, so the
+                     first bar shown, whichever it is, sits 8 px under the tags -->
+                <StackPanel x:Name="NoteBars" Margin="0,8,0,0">
+                    <v:ItemList x:Name="BlockList">
+                        <v:ItemList.ItemTemplate>
+                            <DataTemplate>
+                                <ui:InfoBar Title="" Message="{Binding}" Severity="Error" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
+                            </DataTemplate>
+                        </v:ItemList.ItemTemplate>
+                    </v:ItemList>
+                    <ui:InfoBar x:Name="NothingToDo" Title="" Message="{l:Tr Confirm_NothingToChange}" Severity="Informational" IsOpen="False" IsClosable="False" Margin="0,0,0,4" />
+                    <v:ItemList x:Name="WarningList">
+                        <v:ItemList.ItemTemplate>
+                            <DataTemplate>
+                                <ui:InfoBar Title="" Message="{Binding}" Severity="Warning" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
+                            </DataTemplate>
+                        </v:ItemList.ItemTemplate>
+                    </v:ItemList>
+                </StackPanel>
                 <CheckBox x:Name="AntiCheatAck" Content="{l:Tr Confirm_AntiCheatAck}" Margin="0,8,0,0" Visibility="Collapsed"
                           Checked="AntiCheat_Changed" Unchecked="AntiCheat_Changed" />
 

@@ -96,7 +96,7 @@
   <data name="Result_UndoAll" xml:space="preserve"><value>Changes undone: {0}.</value></data>
   <data name="Changes_Title" xml:space="preserve"><value>Changes</value></data>
   <data name="Changes_Hint" xml:space="preserve"><value>Everything Tunero changed, with the original values it keeps. Undo restores them.</value></data>
-  <data name="Changes_Empty" xml:space="preserve"><value>No changes yet. What you change with Tunero shows up here, with the original values and an Undo button.</value></data>
+  <data name="Changes_Empty" xml:space="preserve"><value>No changes yet. Turn something on under Overview or Tweaks and it shows up here.</value></data>
   <data name="Changes_UndoAll" xml:space="preserve"><value>Undo all</value></data>
   <data name="Changes_Entries" xml:space="preserve"><value>Values: {0}</value></data>
   <data name="Changes_Safety" xml:space="preserve"><value>Safety net</value></data>
@@ -133,14 +133,14 @@
   <data name="Confirm_Restore" xml:space="preserve"><value>Restored</value></data>
   <data name="Confirm_AlreadySet" xml:space="preserve"><value>Already set</value></data>
   <data name="Confirm_AntiCheatAck" xml:space="preserve"><value>I understand that games using this anti-cheat may not start.</value></data>
-  <data name="Confirm_Backup" xml:space="preserve"><value>The original values are saved before anything changes.</value></data>
+  <data name="Confirm_Backup" xml:space="preserve"><value>The original values are saved first; undo any change on the Changes page.</value></data>
   <data name="Confirm_UndoKeeps" xml:space="preserve"><value>Values that cannot be restored stay on the Changes page.</value></data>
   <data name="Rp_AskTitle" xml:space="preserve"><value>System Protection is off</value></data>
-  <data name="Rp_AskText" xml:space="preserve"><value>Windows cannot create a restore point because System Protection is off for the system drive. Tunero's own backup still restores every value it changes. Turn System Protection on now?</value></data>
+  <data name="Rp_AskText" xml:space="preserve"><value>Windows cannot create a restore point because System Protection is off for the system drive. Tunero's own backup still restores every value it changes. Turn System Protection on now? Windows then uses up to 5 % of the system drive for restore points.</value></data>
   <data name="Rp_Enable" xml:space="preserve"><value>Turn on</value></data>
   <data name="Rp_Continue" xml:space="preserve"><value>Continue without it</value></data>
   <data name="Rp_FailedTitle" xml:space="preserve"><value>No restore point</value></data>
-  <data name="Rp_FailedText" xml:space="preserve"><value>Windows did not create a restore point, although System Protection is on. The app's own backup still restores every value it changes. Continue without it?</value></data>
+  <data name="Rp_FailedText" xml:space="preserve"><value>Windows did not create a restore point, although System Protection is on. Tunero's own backup still restores every value it changes. Continue without it?</value></data>
   <data name="UndoAll_Title" xml:space="preserve"><value>Undo all changes?</value></data>
   <data name="UndoAll_Text" xml:space="preserve"><value>Changes to undo: {0}. Values Windows has changed since are left as they are.</value></data>
   <data name="Busy" xml:space="preserve"><value>Working</value></data>
@@ -200,7 +200,7 @@
     <value>Apply recommended ({0})</value>
   </data>
   <data name="Rec_Intro" xml:space="preserve">
-    <value>Fixes for detected problems and the tweaks whose conditions match this PC. Only safe and fully reversible changes; everything is shown before it is applied.</value>
+    <value>Fixes for detected problems and the tweaks whose conditions match this PC. Only safe and fully reversible changes.</value>
   </data>
   <data name="Rec_Empty" xml:space="preserve">
     <value>Nothing to recommend right now. Safe, reversible changes that fit this PC and profile show up here.</value>
@@ -1415,7 +1415,8 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Cleanup_Nothing" xml:space="preserve"><value>Empty</value></data>
   <data name="Settings_Hint" xml:space="preserve"><value>Language, theme, Expert mode, optional online features and diagnostics.</value></data>
   <data name="Changes_Transfer" xml:space="preserve"><value>Move to another PC</value></data>
-  <data name="Changes_TransferText" xml:space="preserve"><value>Export saves the tweaks you turned on and your program start priorities to a file. Import applies such a file here, for example after reinstalling Windows. Device settings stay with this PC; removed apps, service start types and startup entries go along only when you choose them below.</value></data>
+  <data name="Changes_TransferText" xml:space="preserve"><value>Save your tweaks to a file and apply them on another PC or after reinstalling Windows.</value></data>
+  <data name="Changes_TransferMore" xml:space="preserve"><value>The export also saves your program start priorities. Device settings stay with this PC; removed apps, service start types and startup entries go along only when you choose them here.</value></data>
   <data name="NewUsers_Title" xml:space="preserve"><value>New accounts on this PC</value></data>
   <data name="NewUsers_Text" xml:space="preserve"><value>Copies the tweaks you turned on for your account to accounts created later on this PC, if those tweaks only change registry values (Explorer, taskbar, privacy and others). Existing accounts keep their settings. You can undo this on this page.</value></data>
   <data name="NewUsers_Copy" xml:space="preserve"><value>Copy to new accounts</value></data>
@@ -1450,7 +1451,8 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Uninstall_Text" xml:space="preserve"><value>Tunero closes and deletes its exe, its backups, logs and settings, and its Start menu entry.</value></data>
   <data name="Uninstall_WarningTitle" xml:space="preserve"><value>Changes still active: {0}</value></data>
   <data name="Uninstall_Warning" xml:space="preserve"><value>Their backups are deleted with Tunero, so changes you keep can no longer be undone.</value></data>
-  <data name="Uninstall_Details" xml:space="preserve"><value>Stays on the PC: restore points, apps you installed through Tunero and the PawnIO driver. Remove those apps and PawnIO under Settings &gt; Apps &gt; Installed apps; if the PawnIO driver stays in Windows after that, pnputil /delete-driver with its oem file removes it.</value></data>
+  <data name="Uninstall_Details" xml:space="preserve"><value>Stays on the PC: restore points and apps you installed through Tunero. Remove those apps under Settings &gt; Apps &gt; Installed apps.</value></data>
+  <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>The PawnIO driver for the sensors also stays. Remove PawnIO under Settings &gt; Apps &gt; Installed apps; if its driver stays in Windows after that, pnputil /delete-driver with its oem file removes it.</value></data>
   <data name="Uninstall_DataFolder" xml:space="preserve"><value>Data folder: {0}</value></data>
   <data name="Uninstall_UndoFirst" xml:space="preserve"><value>Undo and uninstall</value></data>
   <data name="Uninstall_Keep" xml:space="preserve"><value>Uninstall</value></data>

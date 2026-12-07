@@ -96,7 +96,7 @@
   <data name="Result_UndoAll" xml:space="preserve"><value>Rückgängig gemachte Änderungen: {0}.</value></data>
   <data name="Changes_Title" xml:space="preserve"><value>Änderungen</value></data>
   <data name="Changes_Hint" xml:space="preserve"><value>Alles, was Tunero geändert hat, mit den gespeicherten Originalwerten. Rückgängig stellt sie wieder her.</value></data>
-  <data name="Changes_Empty" xml:space="preserve"><value>Noch keine Änderungen. Was du mit Tunero änderst, erscheint hier, mit den ursprünglichen Werten und einer Schaltfläche zum Rückgängigmachen.</value></data>
+  <data name="Changes_Empty" xml:space="preserve"><value>Noch keine Änderungen. Schalte etwas unter Übersicht oder Tweaks ein, dann erscheint es hier.</value></data>
   <data name="Changes_UndoAll" xml:space="preserve"><value>Alles rückgängig</value></data>
   <data name="Changes_Entries" xml:space="preserve"><value>Werte: {0}</value></data>
   <data name="Changes_Safety" xml:space="preserve"><value>Sicherheitsnetz</value></data>
@@ -133,14 +133,14 @@
   <data name="Confirm_Restore" xml:space="preserve"><value>Wiederhergestellt</value></data>
   <data name="Confirm_AlreadySet" xml:space="preserve"><value>Schon so gesetzt</value></data>
   <data name="Confirm_AntiCheatAck" xml:space="preserve"><value>Mir ist klar, dass Spiele mit diesem Anti-Cheat womöglich nicht starten.</value></data>
-  <data name="Confirm_Backup" xml:space="preserve"><value>Die Originalwerte werden gespeichert, bevor sich etwas ändert.</value></data>
+  <data name="Confirm_Backup" xml:space="preserve"><value>Die Originalwerte werden vorher gespeichert; rückgängig machen kannst du jede Änderung auf der Seite Änderungen.</value></data>
   <data name="Confirm_UndoKeeps" xml:space="preserve"><value>Werte, die sich nicht wiederherstellen lassen, bleiben auf der Seite Änderungen.</value></data>
   <data name="Rp_AskTitle" xml:space="preserve"><value>Computerschutz ist aus</value></data>
-  <data name="Rp_AskText" xml:space="preserve"><value>Windows kann keinen Wiederherstellungspunkt erstellen, weil der Computerschutz für das Systemlaufwerk aus ist. Die eigene Sicherung von Tunero stellt trotzdem jeden geänderten Wert wieder her. Computerschutz jetzt einschalten?</value></data>
+  <data name="Rp_AskText" xml:space="preserve"><value>Windows kann keinen Wiederherstellungspunkt erstellen, weil der Computerschutz für das Systemlaufwerk aus ist. Die eigene Sicherung von Tunero stellt trotzdem jeden geänderten Wert wieder her. Computerschutz jetzt einschalten? Windows nutzt dann bis zu 5 % des Systemlaufwerks für Wiederherstellungspunkte.</value></data>
   <data name="Rp_Enable" xml:space="preserve"><value>Einschalten</value></data>
   <data name="Rp_Continue" xml:space="preserve"><value>Ohne ihn fortfahren</value></data>
   <data name="Rp_FailedTitle" xml:space="preserve"><value>Kein Wiederherstellungspunkt</value></data>
-  <data name="Rp_FailedText" xml:space="preserve"><value>Windows hat keinen Wiederherstellungspunkt erstellt, obwohl der Computerschutz an ist. Die eigene Sicherung der App stellt trotzdem jeden geänderten Wert wieder her. Ohne ihn fortfahren?</value></data>
+  <data name="Rp_FailedText" xml:space="preserve"><value>Windows hat keinen Wiederherstellungspunkt erstellt, obwohl der Computerschutz an ist. Die eigene Sicherung von Tunero stellt trotzdem jeden geänderten Wert wieder her. Ohne ihn fortfahren?</value></data>
   <data name="UndoAll_Title" xml:space="preserve"><value>Alle Änderungen rückgängig machen?</value></data>
   <data name="UndoAll_Text" xml:space="preserve"><value>Änderungen, die rückgängig gemacht werden: {0}. Werte, die Windows seitdem geändert hat, bleiben wie sie sind.</value></data>
   <data name="Busy" xml:space="preserve"><value>Wird ausgeführt</value></data>
@@ -173,7 +173,7 @@
     <value>Neu laden</value>
   </data>
   <data name="Common_Stop" xml:space="preserve">
-    <value>Anhalten</value>
+    <value>Stoppen</value>
   </data>
   <data name="Common_Save" xml:space="preserve">
     <value>Speichern</value>
@@ -200,7 +200,7 @@
     <value>Empfohlene anwenden ({0})</value>
   </data>
   <data name="Rec_Intro" xml:space="preserve">
-    <value>Behebungen erkannter Probleme und Tweaks, deren Bedingungen zu diesem PC passen. Nur sichere, vollständig umkehrbare Änderungen; alles wird vorher angezeigt.</value>
+    <value>Behebungen erkannter Probleme und Tweaks, deren Bedingungen zu diesem PC passen. Nur sichere, vollständig umkehrbare Änderungen.</value>
   </data>
   <data name="Rec_Empty" xml:space="preserve">
     <value>Gerade gibt es nichts zu empfehlen. Sichere, umkehrbare Änderungen, die zu diesem PC und Profil passen, erscheinen hier.</value>
@@ -1415,7 +1415,8 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Cleanup_Nothing" xml:space="preserve"><value>Leer</value></data>
   <data name="Settings_Hint" xml:space="preserve"><value>Sprache, Design, Expertenmodus, optionale Online-Funktionen und Diagnose.</value></data>
   <data name="Changes_Transfer" xml:space="preserve"><value>Auf einen anderen PC übertragen</value></data>
-  <data name="Changes_TransferText" xml:space="preserve"><value>Exportieren speichert die Tweaks, die du eingeschaltet hast, und deine Startprioritäten für Programme in eine Datei. Importieren wendet so eine Datei hier an, etwa nach einer Neuinstallation von Windows. Geräteeinstellungen bleiben bei diesem PC; entfernte Apps, Dienst-Starttypen und Autostart-Einträge kommen nur mit, wenn du sie unten wählst.</value></data>
+  <data name="Changes_TransferText" xml:space="preserve"><value>Speichert deine Tweaks in eine Datei, die du auf einem anderen PC oder nach einer Neuinstallation von Windows anwendest.</value></data>
+  <data name="Changes_TransferMore" xml:space="preserve"><value>Der Export speichert auch deine Startprioritäten für Programme. Geräteeinstellungen bleiben bei diesem PC; entfernte Apps, Dienst-Starttypen und Autostart-Einträge kommen nur mit, wenn du sie hier wählst.</value></data>
   <data name="NewUsers_Title" xml:space="preserve"><value>Neue Konten auf diesem PC</value></data>
   <data name="NewUsers_Text" xml:space="preserve"><value>Übernimmt die Tweaks, die du für dein Konto eingeschaltet hast, für Konten, die später auf diesem PC angelegt werden, sofern diese Tweaks nur Registrierungswerte ändern (Explorer, Taskleiste, Datenschutz und andere). Bestehende Konten behalten ihre Einstellungen. Rückgängig machen kannst du das auf dieser Seite.</value></data>
   <data name="NewUsers_Copy" xml:space="preserve"><value>Für neue Konten übernehmen</value></data>
@@ -1450,7 +1451,8 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Uninstall_Text" xml:space="preserve"><value>Tunero schließt sich und löscht seine exe, seine Sicherungen, Protokolle und Einstellungen und seinen Eintrag im Startmenü.</value></data>
   <data name="Uninstall_WarningTitle" xml:space="preserve"><value>Noch aktive Änderungen: {0}</value></data>
   <data name="Uninstall_Warning" xml:space="preserve"><value>Die Sicherungen dieser Änderungen werden mit Tunero gelöscht. Behaltene Änderungen lassen sich danach nicht mehr rückgängig machen.</value></data>
-  <data name="Uninstall_Details" xml:space="preserve"><value>Bleibt auf dem PC: Wiederherstellungspunkte, Apps, die du über Tunero installiert hast, und der PawnIO-Treiber. Diese Apps und PawnIO entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps; bleibt der PawnIO-Treiber danach in Windows, entfernt ihn pnputil /delete-driver mit seiner oem-Datei.</value></data>
+  <data name="Uninstall_Details" xml:space="preserve"><value>Bleibt auf dem PC: Wiederherstellungspunkte und Apps, die du über Tunero installiert hast. Diese Apps entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps.</value></data>
+  <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>Auch der PawnIO-Treiber für die Sensoren bleibt. PawnIO entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps; bleibt sein Treiber danach in Windows, entfernt ihn pnputil /delete-driver mit seiner oem-Datei.</value></data>
   <data name="Uninstall_DataFolder" xml:space="preserve"><value>Datenordner: {0}</value></data>
   <data name="Uninstall_UndoFirst" xml:space="preserve"><value>Rückgängig machen und deinstallieren</value></data>
   <data name="Uninstall_Keep" xml:space="preserve"><value>Deinstallieren</value></data>

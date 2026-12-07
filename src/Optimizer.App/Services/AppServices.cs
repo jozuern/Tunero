@@ -207,11 +207,18 @@ public interface IDialogs
 
     bool ConfirmUndoAll(int count);
 
-    /// <summary>Uninstall: Undo and uninstall / Keep changes and uninstall / Cancel (only the last two without active changes).</summary>
-    UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder);
+    /// <summary>
+    /// Uninstall: Undo and uninstall / Keep changes and uninstall / Cancel (only the last two without active changes).
+    /// <paramref name="pawnIoInstalled"/>: the PawnIO driver is on the PC, so the details say that it stays.
+    /// </summary>
+    UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder, bool pawnIoInstalled);
 
-    /// <summary>Generic question; returns true when the primary button was chosen.</summary>
-    bool Ask(string title, string text, string primary);
+    /// <summary>
+    /// Generic question; returns true when the primary button was chosen. Cancel has the focus when it opens, since many
+    /// of these questions remove something; <paramref name="focusPrimary"/> gives it to the primary button instead, for a
+    /// question that only goes on with what the user started (an update), so Enter takes it.
+    /// </summary>
+    bool Ask(string title, string text, string primary, bool focusPrimary = false);
 
     /// <summary>
     /// Save dialog for a file; returns the chosen path or null. <paramref name="folder"/>: where it opens (null: Documents).

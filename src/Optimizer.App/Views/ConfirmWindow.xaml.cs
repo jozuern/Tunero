@@ -73,6 +73,8 @@ public partial class ConfirmWindow : FluentWindow
         BlockList.Visibility = blocks.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         WarningList.ItemsSource = warnings;
         WarningList.Visibility = warnings.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        // Without a bar the group and its margin go too, so the space under the tags stays the same.
+        NoteBars.Visibility = blocks.Count == 0 && warnings.Count == 0 && !nothingToDo ? Visibility.Collapsed : Visibility.Visible;
         // A value that already is what the change writes says so instead of repeating the number, and goes below the real
         // changes: "0" under Now and New read like a change.
         var rows = request.Changes
