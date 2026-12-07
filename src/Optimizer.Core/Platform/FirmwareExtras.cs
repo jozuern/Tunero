@@ -21,7 +21,7 @@ public static partial class FirmwareExtras
     {
         var servicing = Reg.HklmValue(@"SYSTEM\CurrentControlSet\Control\SecureBoot\Servicing", "UEFICA2023Status")?.ToString();
         // Enabled only for these two reads: an elevated process should not keep a privilege it no longer needs.
-        using var privilege = EnablePrivilege("SeSystemEnvironmentPrivilege");
+        using var privilege = TokenPrivileges.Enable("SeSystemEnvironmentPrivilege");
         if (privilege is null) return new SecureBootCerts(null, null, null, null, servicing);
         var kek = ReadVariable("KEK", GlobalVariableGuid);
         var db = ReadVariable("db", ImageSecurityDatabaseGuid);
@@ -140,50 +140,6 @@ public static partial class FirmwareExtras
         }
     }
 
-    // ---------------- privilege helper ----------------
-
-    /// <summary>
-    /// Enables the privilege for the current process until the result is disposed, which puts back the state before
-    /// (a privilege that was already on stays on). Null when the account does not hold it.
-    /// </summary>
-    internal static IDisposable? EnablePrivilege(string name)
-    {
-        if (!OpenProcessToken(GetCurrentProcess(), 0x0020 | 0x0008 /* ADJUST_PRIVILEGES | QUERY */, out var token)) return null;
-        try
-        {
-            if (!LookupPrivilegeValue(null, name, out var luid)) return null;
-            var tp = new TOKEN_PRIVILEGES { PrivilegeCount = 1, Luid = luid, Attributes = 0x2 /* SE_PRIVILEGE_ENABLED */ };
-            var previous = new TOKEN_PRIVILEGES();
-            if (!AdjustTokenPrivileges(token, false, ref tp, (uint)Marshal.SizeOf<TOKEN_PRIVILEGES>(), ref previous, out _)) return null;
-            if (Marshal.GetLastWin32Error() != 0) return null; // ERROR_NOT_ALL_ASSIGNED (1300) when the account lacks the privilege
-            // "previous" lists the privilege only when this call changed it.
-            return new PrivilegeScope(previous.PrivilegeCount == 1 ? previous : null);
-        }
-        finally
-        {
-            CloseHandle(token);
-        }
-    }
-
-    private sealed class PrivilegeScope(TOKEN_PRIVILEGES? before) : IDisposable
-    {
-        public void Dispose()
-        {
-            if (before is not { } state || !OpenProcessToken(GetCurrentProcess(), 0x0020 | 0x0008, out var token)) return;
-            try
-            {
-                AdjustTokenPrivileges(token, false, ref state, 0, IntPtr.Zero, IntPtr.Zero);
-            }
-            finally
-            {
-                CloseHandle(token);
-            }
-        }
-    }
-
-    [StructLayout(LayoutKind.Sequential, Pack = 4)]
-    private struct TOKEN_PRIVILEGES { public uint PrivilegeCount; public long Luid; public uint Attributes; }
-
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     private static extern uint GetFirmwareEnvironmentVariableExW(string name, string guid, byte[] buffer, uint size, out uint attributes);
 
@@ -192,11 +148,4 @@ public static partial class FirmwareExtras
 
     [DllImport("powrprof.dll")] private static extern uint PowerGetEffectiveOverlayScheme(out Guid overlay);
     [DllImport("powrprof.dll")] private static extern uint PowerSetActiveOverlayScheme(Guid overlay);
-
-    [DllImport("kernel32.dll")] private static extern IntPtr GetCurrentProcess();
-    [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
-    [DllImport("advapi32.dll", SetLastError = true)] private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
-    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)] private static extern bool LookupPrivilegeValue(string? system, string name, out long luid);
-    [DllImport("advapi32.dll", SetLastError = true)] private static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, ref TOKEN_PRIVILEGES state, uint length, IntPtr previous, IntPtr returnLength);
-    [DllImport("advapi32.dll", SetLastError = true, EntryPoint = "AdjustTokenPrivileges")] private static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, ref TOKEN_PRIVILEGES state, uint length, ref TOKEN_PRIVILEGES previous, out uint returnLength);
 }

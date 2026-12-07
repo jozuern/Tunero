@@ -236,6 +236,31 @@ public class UndoTests
         Assert.Equal(0u, fx.Power.Dc[(FakePower.Balanced, sub, key)]);
     }
 
+    /// <summary>
+    /// A later catalog version writes more under the same target (battery too): applying it again records the battery
+    /// original and the wider action, so undo restores both sides, the mains side to the first original.
+    /// </summary>
+    [Fact]
+    public async Task ReapplyWithANewerDefinitionThatWritesMoreRestoresEverySide()
+    {
+        using var fx = new EngineFixture();
+        var sub = PowerAliases.Resolve("SUB_PROCESSOR");
+        var key = PowerAliases.Resolve("PERFBOOSTMODE");
+        fx.Power.Ac[(FakePower.Balanced, sub, key)] = 0;
+        fx.Power.Dc[(FakePower.Balanced, sub, key)] = 1;
+        var v1 = Tweak("test.boost", new PowerSettingAction { Subgroup = "SUB_PROCESSOR", Setting = "PERFBOOSTMODE", Ac = 2 });
+        var v2 = Tweak("test.boost", new PowerSettingAction { Subgroup = "SUB_PROCESSOR", Setting = "PERFBOOSTMODE", Ac = 2, Dc = 2 });
+
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(v1, Facts, Options)).Outcome);
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(v2, Facts, Options)).Outcome);
+        Assert.Equal(2u, fx.Power.Dc[(FakePower.Balanced, sub, key)]);
+
+        Assert.True(fx.Engine.Revert(v2).Success);
+        Assert.Equal(0u, fx.Power.Ac[(FakePower.Balanced, sub, key)]);
+        Assert.Equal(1u, fx.Power.Dc[(FakePower.Balanced, sub, key)]);
+        Assert.Null(fx.Store.Get(v2.Id));
+    }
+
     /// <summary>A token tweak changes only its token: parts it cannot read and other tokens come back exactly.</summary>
     [Fact]
     public async Task TokenTweaksKeepTheRestOfTheValue()
@@ -269,32 +294,56 @@ public class UndoTests
         Assert.DoesNotContain("Tunero Test", fx.Power.SchemeNames.Values);
     }
 
-    /// <summary>A value of a type .NET does not name (REG_DWORD_BIG_ENDIAN) comes back with its own type, not as REG_NONE.</summary>
-    [Fact]
-    public async Task UndoKeepsARawRegistryType()
+    /// <summary>
+    /// A value of a type .NET does not name comes back with its own type and bytes, not as REG_NONE and not deleted:
+    /// REG_DWORD_BIG_ENDIAN (5), which .NET reads as bytes, and REG_RESOURCE_LIST (8), which it reads as null.
+    /// </summary>
+    [Theory]
+    [InlineData(5u)]
+    [InlineData(8u)]
+    public async Task UndoKeepsARawRegistryType(uint rawType)
     {
         using var fx = new EngineFixture();
         const string path = @"SOFTWARE\PCOTest\Raw";
         byte[] original = [0, 0, 0, 7];
         using (var key = fx.Registry.Open(Hive.Machine, path, writable: true, create: true)!)
-            Assert.Equal(0, RegSetValueExW(key.Handle, "Value", 0, 5 /* REG_DWORD_BIG_ENDIAN */, original, original.Length));
+            Assert.Equal(0, RegSetValueExW(key.Handle, "Value", 0, rawType, original, original.Length));
         var t = Tweak("test.raw", Reg(path, "Value", 1));
         Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, Facts, Options)).Outcome);
-        Assert.Equal("raw:5", fx.Store.Get(t.Id)!.Entries.Single().Original.Kind);
+        var stored = fx.Store.Get(t.Id)!.Entries.Single().Original;
+        Assert.True(stored.Existed);
+        Assert.Equal($"raw:{rawType}", stored.Kind);
+        Assert.Equal("00000007", stored.Data);
         Assert.True(fx.Engine.Revert(t).Success);
         using (var key = fx.Registry.Open(Hive.Machine, path, writable: false)!)
         {
-            Assert.Equal(0, RegQueryValueExW(key.Handle, "Value", IntPtr.Zero, out var type, IntPtr.Zero, IntPtr.Zero));
-            Assert.Equal(5u, type);
-            Assert.Equal(original, (byte[])key.GetValue("Value")!);
+            var data = new byte[16];
+            var size = data.Length;
+            Assert.Equal(0, RegQueryValueExW(key.Handle, "Value", IntPtr.Zero, out var type, data, ref size));
+            Assert.Equal(rawType, type);
+            Assert.Equal(original, data[..size]);
         }
+    }
+
+    /// <summary>A value .NET reads as null (REG_RESOURCE_LIST) still counts as existing and can be deleted.</summary>
+    [Fact]
+    public void ARegistryValueDotNetReadsAsNullIsReadAndDeleted()
+    {
+        using var fx = new EngineFixture();
+        const string path = @"SOFTWARE\PCOTest\RawNull";
+        byte[] bytes = [1, 2, 3];
+        using (var key = fx.Registry.Open(Hive.Machine, path, writable: true, create: true)!)
+            Assert.Equal(0, RegSetValueExW(key.Handle, "List", 0, 8 /* REG_RESOURCE_LIST */, bytes, bytes.Length));
+        Assert.Equal(new StoredValue(true, "raw:8", "010203"), RegistryValue.Read(fx.Registry, Hive.Machine, path, "List"));
+        RegistryValue.Delete(fx.Registry, Hive.Machine, path, "List");
+        Assert.False(RegistryValue.Read(fx.Registry, Hive.Machine, path, "List").Existed);
     }
 
     [System.Runtime.InteropServices.DllImport("advapi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
     private static extern int RegSetValueExW(Microsoft.Win32.SafeHandles.SafeRegistryHandle key, string name, int reserved, uint type, byte[] data, int size);
 
     [System.Runtime.InteropServices.DllImport("advapi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-    private static extern int RegQueryValueExW(Microsoft.Win32.SafeHandles.SafeRegistryHandle key, string name, IntPtr reserved, out uint type, IntPtr data, IntPtr size);
+    private static extern int RegQueryValueExW(Microsoft.Win32.SafeHandles.SafeRegistryHandle key, string name, IntPtr reserved, out uint type, byte[] data, ref int size);
 
     /// <summary>A plan with the app's name that existed before the apply (an earlier run's, or the user's own) is only activated: undo switches back and keeps it.</summary>
     [Fact]

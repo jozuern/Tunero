@@ -133,7 +133,7 @@ public static class HardwareReport
         {
             sections.Add(new HwSection(l["Hw_Firmware"],
             [
-                f.I("board", $"{fw.BoardManufacturer} {fw.BoardProduct}".Trim()),
+                f.I("board", fw.Board),
                 f.I("bios", $"{fw.BiosVendor} {fw.BiosVersion}".Trim()) with { Detail = fw.BiosDate?.ToString("yyyy-MM-dd") },
                 f.I("uefi", fw.IsUefi), f.I("secureBoot", fw.SecureBoot), f.I("tpm", fw.TpmPresent == TriState.Yes ? fw.TpmSpecVersion : f.Value(fw.TpmPresent)),
                 f.I("tpmReady", fw.TpmReady),
@@ -175,9 +175,9 @@ public static class HardwareReport
 
         if (p.Storage is { } st)
         {
-            var items = st.Disks.OrderBy(d => d.Number).Select(d => new SummaryItem(d.FriendlyName, $"{d.MediaType}, {d.BusType}, {f.Gb(d.SizeBytes)}")
+            var items = st.Disks.OrderBy(d => d.Number).Select(d => new SummaryItem(d.FriendlyName, $"{f.V($"value.media{d.MediaType}")}, {f.V($"value.bus{d.BusType}")}, {f.Gb(d.SizeBytes)}")
             {
-                Detail = string.Join(", ", new[] { f.F("disk", d.Number), f.V($"value.health{d.Health}", d.Health), d.IsSmrSuspect ? f.T("smr") : "" }.Where(s => s.Length > 0)),
+                Detail = string.Join(", ", new[] { f.F("disk", d.Number), f.V($"value.health{d.Health}"), d.IsSmrSuspect ? f.T("smr") : "" }.Where(s => s.Length > 0)),
             }).ToList();
             items.AddRange(st.Volumes.OrderBy(v => v.Root, StringComparer.OrdinalIgnoreCase).Select(v => new SummaryItem(
                 string.IsNullOrWhiteSpace(v.Label) ? v.Root : $"{v.Root} ({v.Label.Trim()})",
@@ -271,7 +271,7 @@ public static class HardwareReport
                     string.Join("\n", d.OrderByDescending(x => x.IsPrimary).Select(x => $"{DisplayName(x, d, l)}: {Mode(x)}")), SymbolRegular.Desktop24));
         }
         if (p.Firmware is { } fw)
-            tiles.Add(new HwTile(l["Hw_Board"], $"{fw.BoardManufacturer} {fw.BoardProduct}".Trim(), $"BIOS {fw.BiosVersion}".Trim(), SymbolRegular.DeveloperBoardLightning20));
+            tiles.Add(new HwTile(l["Hw_Board"], fw.Board, $"BIOS {fw.BiosVersion}".Trim(), SymbolRegular.DeveloperBoardLightning20));
         tiles.Add(new HwTile(l["Hw_Os"], $"Windows 11 {p.Os.DisplayVersion}", $"{p.Os.Edition}, Build {p.Os.BuildString}", SymbolRegular.Window24));
         return tiles;
     }
@@ -294,11 +294,7 @@ public static class HardwareReport
         return sb.ToString();
     }
 
-    private static string VendorName(Vendor v) => v switch
-    {
-        Vendor.Nvidia => "NVIDIA", Vendor.Amd => "AMD", Vendor.Intel => "Intel", Vendor.Microsoft => "Microsoft", Vendor.Qualcomm => "Qualcomm",
-        _ => v.ToString(),
-    };
+    private static string VendorName(Vendor v) => v.Name() ?? v.ToString();
 
     /// <summary>Label and value formatting in one language.</summary>
     private sealed class Fmt(string lang)

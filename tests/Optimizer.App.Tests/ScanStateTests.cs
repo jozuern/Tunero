@@ -277,6 +277,28 @@ public sealed class ScanStateTests
         Assert.Single(state.LastBackgroundSample!);
     });
 
+    /// <summary>
+    /// After a language switch the checks run again (their facts hold numbers in the old format); the profile object
+    /// stays, so the background sample still on its way completes it afterwards.
+    /// </summary>
+    [Fact]
+    public void ALanguageSwitchEvaluatesTheChecksAgainAndKeepsTheProfile() => SingleThread.Run(async () =>
+    {
+        var sample = SampleOfRun(1);
+        var state = State();
+        await state.ScanAsync();
+        var scanned = state.Profile;
+        await state.ReevaluateForLanguageAsync();
+        Assert.Equal(1, _source.WithSampleCalls);
+        Assert.Same(scanned, state.Profile);
+        Assert.Equal([ScanUpdate.SampleAdded, ScanUpdate.FindingsChanged], _updates.TakeLast(2));
+
+        _source.WithSampleFindings = f => [.. f, BackgroundCpu];
+        sample.SetResult([new ProcessCpu("game.exe", 42, 0.3, 1 << 20)]);
+        await SingleThread.Until(() => _source.WithSampleCalls == 2 && state.Findings.Contains(BackgroundCpu), "the sample");
+        Assert.NotSame(scanned, state.Profile);
+    });
+
     [Fact]
     public void ASampleForAReplacedScanIsDropped() => SingleThread.Run(async () =>
     {

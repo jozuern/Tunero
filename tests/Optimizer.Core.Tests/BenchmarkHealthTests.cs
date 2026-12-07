@@ -107,8 +107,8 @@ public class BenchmarkHealthTests
             var md = DocStore.RenderFinding(DocStore.Get(f.Id, lang)!, f, Labels.Current);
             Assert.DoesNotContain("{{", md);
             Assert.DoesNotContain(":::", md);
-            foreach (var fact in f.Facts.Where(x => x.Value.StartsWith('@')))
-                Assert.True(Labels.Current.Has(lang, "value." + fact.Value[1..]), fact.Value);
+            foreach (var key in f.Facts.SelectMany(x => Labels.ValueKeys(x.Value)))
+                Assert.True(Labels.Current.Has(lang, key), key);
         }
     }
 
@@ -156,12 +156,16 @@ public class BenchmarkHealthTests
         Assert.Equal((FindingStatus.Problem, "gpuSlowdown"), (slowdown.Status, slowdown.Variant));
         AssertRenders(slowdown);
 
-        var disks = new[] { new DiskHealth("Samsung SSD 970 EVO Plus", "SSD", "NVMe", "Healthy", 40, 70, 93, 0, 0, 12000), new DiskHealth("ST2000", "HDD", "SATA", "Unhealthy", 35, 50, null, 10, 2, 40000) };
+        var disks = new[] { new DiskHealth("Samsung SSD 970 EVO Plus", DiskMedia.Ssd, DiskBus.Nvme, DiskHealthStatus.Healthy, 40, 70, 93, 0, 0, 12000), new DiskHealth("ST2000", DiskMedia.Hdd, DiskBus.Sata, DiskHealthStatus.Unhealthy, 35, 50, null, 10, 2, 40000) };
         var f28 = new DiskHealthCheck().Evaluate(P(new HardwareExtras { DiskHealth = disks }), CatalogData.Current).ToList();
         Assert.All(f28, f => Assert.Equal(FindingStatus.Problem, f.Status));
         Assert.False(f28[0].Critical);
         Assert.True(f28[1].Critical);
         f28.ForEach(AssertRenders);
+        Assert.Equal("ST2000 (HDD, SATA)", Labels.Current.Value("en", f28[1].Facts[0].Value));
+        // A drive health read that failed or timed out is one unknown result, not a missing check.
+        var unread = new DiskHealthCheck().Evaluate(P(new HardwareExtras { DiskHealth = [], DiskHealthUnread = true }), CatalogData.Current).ToList();
+        Assert.Equal(FindingStatus.Unknown, Assert.Single(unread).Status);
 
         var f16 = new StartupCountCheck().Evaluate(P(new HardwareExtras { StartupPrograms = Enumerable.Range(1, 9).Select(i => $"App {i}").ToList() }), CatalogData.Current).Single();
         Assert.Equal(FindingStatus.Info, f16.Status);

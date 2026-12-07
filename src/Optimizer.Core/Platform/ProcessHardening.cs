@@ -59,7 +59,7 @@ public static class ProcessHardening
         env["PATH"] = SystemPath(windows);
         // Program and profile folders from the shell's known folders, not from variables the user can set: tools and
         // installer scripts build paths from them (an uninstall string with %ProgramFiles% in it, for example).
-        foreach (var (name, value) in KnownFolders(windows).Concat(ProfileFolders()))
+        foreach (var (name, value) in PathExpander.KnownFolders.Concat(ProfileFolders()))
             if (value.Length > 0) env[name] = value;
         if (TempFolder is { } temp)
         {
@@ -134,10 +134,9 @@ public static class ProcessHardening
             if (key?.GetValue("Path", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames) is string machine)
                 foreach (var part in machine.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                 {
-                    // Expanded from the known folders, not from this process's variables (the user can override those).
-                    var expanded = part;
-                    foreach (var (name, value) in KnownFolders(windows))
-                        expanded = expanded.Replace($"%{name}%", value, StringComparison.OrdinalIgnoreCase);
+                    // Expanded from the known folders and the machine's variables (%JAVA_HOME%\bin), not from this process's
+                    // variables (the user can override those); a name left over keeps its "%" and the entry is left out.
+                    var expanded = PathExpander.Machine.Expand(part);
                     // A machine PATH entry can still point to a folder users can write (C:\Python, a user's AppData).
                     if (!expanded.Contains('%') && Path.IsPathFullyQualified(expanded) && !parts.Contains(expanded, StringComparer.OrdinalIgnoreCase) &&
                         TrustedPath.IsAdminOnlyWritableFolder(expanded))
@@ -149,21 +148,6 @@ public static class ProcessHardening
             Logging.Log.Warn("command", $"machine PATH not readable: {ex.Message}");
         }
         return string.Join(';', parts);
-    }
-
-    private static IEnumerable<(string, string)> KnownFolders(string windows)
-    {
-        yield return ("SystemRoot", windows);
-        yield return ("windir", windows);
-        yield return ("SystemDrive", Path.GetPathRoot(windows)!.TrimEnd('\\'));
-        yield return ("ProgramFiles", Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
-        yield return ("ProgramW6432", Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles));
-        yield return ("ProgramFiles(x86)", Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86));
-        yield return ("CommonProgramFiles", Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles));
-        yield return ("CommonProgramW6432", Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles));
-        yield return ("CommonProgramFiles(x86)", Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFilesX86));
-        yield return ("ProgramData", Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData));
-        yield return ("ALLUSERSPROFILE", Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData));
     }
 
     /// <summary>This process's own profile folders, read through the shell (an override in HKCU\Environment does not count).</summary>

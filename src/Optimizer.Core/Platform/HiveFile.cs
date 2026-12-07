@@ -18,8 +18,8 @@ internal static class HiveFile
     /// <summary>Loads <paramref name="file"/> as <paramref name="root"/>\<paramref name="name"/>: the Win32 result (0 when loaded), or null without the privileges.</summary>
     internal static int? Load(IntPtr root, string name, string file)
     {
-        using var restore = FirmwareExtras.EnablePrivilege("SeRestorePrivilege");
-        using var backup = FirmwareExtras.EnablePrivilege("SeBackupPrivilege");
+        using var restore = TokenPrivileges.Enable("SeRestorePrivilege");
+        using var backup = TokenPrivileges.Enable("SeBackupPrivilege");
         if (restore is null || backup is null) return null;
         return RegLoadKey(root, name, file);
     }
@@ -27,8 +27,8 @@ internal static class HiveFile
     /// <summary>One unload attempt: 0 unloaded, 2 (ERROR_FILE_NOT_FOUND) not loaded, otherwise the Win32 error.</summary>
     internal static int TryUnload(IntPtr root, string name)
     {
-        using var restore = FirmwareExtras.EnablePrivilege("SeRestorePrivilege");
-        using var backup = FirmwareExtras.EnablePrivilege("SeBackupPrivilege");
+        using var restore = TokenPrivileges.Enable("SeRestorePrivilege");
+        using var backup = TokenPrivileges.Enable("SeBackupPrivilege");
         return RegUnLoadKey(root, name);
     }
 

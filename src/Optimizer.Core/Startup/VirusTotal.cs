@@ -190,7 +190,7 @@ public static class Dpapi
         {
             var b = new byte[cbData];
             Marshal.Copy(pbData, b, 0, cbData);
-            LocalFree(pbData);
+            Interop.Native.LocalFree(pbData);
             return b;
         }
     }
@@ -200,6 +200,4 @@ public static class Dpapi
 
     [DllImport("crypt32.dll", SetLastError = true)]
     private static extern bool CryptUnprotectData(ref DataBlob input, IntPtr description, IntPtr entropy, IntPtr reserved, IntPtr prompt, int flags, out DataBlob output);
-
-    [DllImport("kernel32.dll")] private static extern IntPtr LocalFree(IntPtr mem);
 }

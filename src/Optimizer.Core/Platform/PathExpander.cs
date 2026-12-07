@@ -21,6 +21,7 @@ namespace Optimizer.Core.Platform;
 /// </summary>
 public sealed partial class PathExpander
 {
+    private static readonly Lazy<IReadOnlyList<(string Name, string Value)>> Known = new(ReadKnownFolders);
     private static readonly Lazy<IReadOnlyDictionary<string, string>> MachineVariables = new(Read);
     private static readonly Lazy<PathExpander> MachineOnly = new(() => new PathExpander(MachineVariables.Value, null));
     private static readonly Lazy<PathExpander> NoUser = new(() => ForUser(null, new Dictionary<string, string>(), MachineVariables.Value));
@@ -124,25 +125,36 @@ public sealed partial class PathExpander
     internal static string Expand(string text, IReadOnlyDictionary<string, string> variables) =>
         VariableRegex().Replace(text, m => variables.TryGetValue(m.Groups[1].Value, out var v) ? v : m.Value);
 
-    private static IReadOnlyDictionary<string, string> Read()
+    /// <summary>
+    /// Windows' own folders by their variable names, read through the shell, never from variables a user can set. The
+    /// start of <see cref="Machine"/>'s variables, and what <see cref="ProcessHardening.Apply"/> gives the tools it starts.
+    /// </summary>
+    internal static IReadOnlyList<(string Name, string Value)> KnownFolders => Known.Value;
+
+    private static IReadOnlyList<(string Name, string Value)> ReadKnownFolders()
     {
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         string Folder(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
-        var vars = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["SystemRoot"] = windows,
-            ["windir"] = windows,
-            ["SystemDrive"] = Path.GetPathRoot(windows)!.TrimEnd('\\'),
-            ["ProgramFiles"] = Folder(Environment.SpecialFolder.ProgramFiles),
-            ["ProgramW6432"] = Folder(Environment.SpecialFolder.ProgramFiles),
-            ["ProgramFiles(x86)"] = Folder(Environment.SpecialFolder.ProgramFilesX86),
-            ["CommonProgramFiles"] = Folder(Environment.SpecialFolder.CommonProgramFiles),
-            ["CommonProgramW6432"] = Folder(Environment.SpecialFolder.CommonProgramFiles),
-            ["CommonProgramFiles(x86)"] = Folder(Environment.SpecialFolder.CommonProgramFilesX86),
-            ["ProgramData"] = Folder(Environment.SpecialFolder.CommonApplicationData),
-            ["ALLUSERSPROFILE"] = Folder(Environment.SpecialFolder.CommonApplicationData),
-            ["COMPUTERNAME"] = Environment.MachineName,
-        };
+        return
+        [
+            ("SystemRoot", windows),
+            ("windir", windows),
+            ("SystemDrive", Path.GetPathRoot(windows)!.TrimEnd('\\')),
+            ("ProgramFiles", Folder(Environment.SpecialFolder.ProgramFiles)),
+            ("ProgramW6432", Folder(Environment.SpecialFolder.ProgramFiles)),
+            ("ProgramFiles(x86)", Folder(Environment.SpecialFolder.ProgramFilesX86)),
+            ("CommonProgramFiles", Folder(Environment.SpecialFolder.CommonProgramFiles)),
+            ("CommonProgramW6432", Folder(Environment.SpecialFolder.CommonProgramFiles)),
+            ("CommonProgramFiles(x86)", Folder(Environment.SpecialFolder.CommonProgramFilesX86)),
+            ("ProgramData", Folder(Environment.SpecialFolder.CommonApplicationData)),
+            ("ALLUSERSPROFILE", Folder(Environment.SpecialFolder.CommonApplicationData)),
+        ];
+    }
+
+    private static IReadOnlyDictionary<string, string> Read()
+    {
+        var vars = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["COMPUTERNAME"] = Environment.MachineName };
+        foreach (var (name, value) in KnownFolders) vars[name] = value;
         try
         {
             // Windows sets PUBLIC for every account from the profile list (%SystemDrive%\Users\Public).

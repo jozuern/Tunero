@@ -33,17 +33,17 @@ public static class SelfUninstall
     {
         var ownTasks = (tasksFolder ?? Actions.OwnTaskAction.Folder).TrimEnd('\\');
         var files = removedByPackageManager ? "@()"
-            : installFolder is null ? $"@({WingetPackage.Quote(exe)}, {WingetPackage.Quote(exe + ".old")})"
+            : installFolder is null ? $"@({PowerShellScript.Quote(exe)}, {PowerShellScript.Quote(exe + ".old")})"
             // The install folder goes only when empty: what an interrupted install left (.new) goes with the exe.
-            : $"@({WingetPackage.Quote(exe)}, {WingetPackage.Quote(exe + ".old")}, {WingetPackage.Quote(exe + ".new")})";
-        var cmd = WingetPackage.Quote(Path.Combine(Environment.SystemDirectory, "cmd.exe"));
+            : $"@({PowerShellScript.Quote(exe)}, {PowerShellScript.Quote(exe + ".old")}, {PowerShellScript.Quote(exe + ".new")})";
+        var cmd = PowerShellScript.Quote(Path.Combine(Environment.SystemDirectory, "cmd.exe"));
         var script = new StringBuilder()
             .AppendLine("$ErrorActionPreference = 'SilentlyContinue'")
-            .AppendLine($"$name = {WingetPackage.Quote(processName)}")
+            .AppendLine($"$name = {PowerShellScript.Quote(processName)}")
             .AppendLine("Wait-Process -Name $name -Timeout 60")
             .AppendLine("if (Get-Process -Name $name) { exit 1 }")
-            .AppendLine($"$root = {WingetPackage.Quote(dataRoot)}")
-            .AppendLine($"$exe = {WingetPackage.Quote(exe)}");
+            .AppendLine($"$root = {PowerShellScript.Quote(dataRoot)}")
+            .AppendLine($"$exe = {PowerShellScript.Quote(exe)}");
         if (removedByPackageManager)
         {
             script
@@ -57,9 +57,9 @@ public static class SelfUninstall
         // The app's own tasks (the re-apply task) go with it: left behind, a task would start a missing exe with
         // administrator rights at every sign-in, and a file put at that path later would run elevated.
         script
-            .AppendLine($"try {{ $ts = New-Object -ComObject Schedule.Service; $ts.Connect(); $folder = $ts.GetFolder({WingetPackage.Quote(ownTasks)})")
+            .AppendLine($"try {{ $ts = New-Object -ComObject Schedule.Service; $ts.Connect(); $folder = $ts.GetFolder({PowerShellScript.Quote(ownTasks)})")
             .AppendLine("    foreach ($t in @($folder.GetTasks(1))) { $folder.DeleteTask($t.Name, 0) }")
-            .AppendLine($"    $ts.GetFolder('\\').DeleteFolder({WingetPackage.Quote(ownTasks.Trim('\\'))}, 0) }} catch {{ }}")
+            .AppendLine($"    $ts.GetFolder('\\').DeleteFolder({PowerShellScript.Quote(ownTasks.Trim('\\'))}, 0) }} catch {{ }}")
             .AppendLine($"$files = {files}")
             .AppendLine("for ($i = 0; $i -lt 30; $i++) {")
             .AppendLine("    if (Get-Process -Name $name) { exit 1 }")
@@ -72,7 +72,7 @@ public static class SelfUninstall
         if (installFolder is not null)
         {
             script
-                .AppendLine($"$installFolder = {WingetPackage.Quote(installFolder)}")
+                .AppendLine($"$installFolder = {PowerShellScript.Quote(installFolder)}")
                 .AppendLine($"if (Test-Path -LiteralPath $installFolder) {{ & {cmd} /d /c rd /q $installFolder }}");
         }
         return script.ToString();

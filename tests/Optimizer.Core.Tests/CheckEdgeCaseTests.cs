@@ -38,7 +38,7 @@ public class CheckEdgeCaseTests
             foreach (var fact in f.Facts)
             {
                 Assert.True(Labels.Current.Has(lang, fact.LabelKey), $"label {fact.LabelKey} missing ({lang})");
-                if (fact.Value.StartsWith('@')) Assert.True(Labels.Current.Has(lang, "value." + fact.Value[1..]), $"value {fact.Value} missing ({lang})");
+                foreach (var key in Labels.ValueKeys(fact.Value)) Assert.True(Labels.Current.Has(lang, key), $"value {key} missing ({lang})");
             }
         }
     }
@@ -318,9 +318,9 @@ public class CheckEdgeCaseTests
 
     // ---------------- F12 / F17 / F18 ----------------
 
-    private static StorageInfo Storage(string media, bool smr = false, double systemFree = 0.5, double dataFree = 0.5) => new(
-        [new PhysicalDisk(0, "Samsung SSD 990 PRO", "SSD", "NVMe", 2_000_000_000_000, "Healthy", false),
-         new PhysicalDisk(1, "ST2000DM008", media, "SATA", 2_000_000_000_000, "Healthy", smr)],
+    private static StorageInfo Storage(DiskMedia media, bool smr = false, double systemFree = 0.5, double dataFree = 0.5) => new(
+        [new PhysicalDisk(0, "Samsung SSD 990 PRO", DiskMedia.Ssd, DiskBus.Nvme, 2_000_000_000_000, DiskHealthStatus.Healthy, false),
+         new PhysicalDisk(1, "ST2000DM008", media, DiskBus.Sata, 2_000_000_000_000, DiskHealthStatus.Healthy, smr)],
         [new Volume(@"C:\", "", 1_000_000_000_000, (long)(1_000_000_000_000 * systemFree), 0, true),
          new Volume(@"D:\", "Games", 2_000_000_000_000, (long)(2_000_000_000_000 * dataFree), 1, false),
          new Volume(@"E:\", "Backup", 2_000_000_000_000, 100_000_000_000, 1, false)]);
@@ -329,7 +329,7 @@ public class CheckEdgeCaseTests
     public void SmrLibraryHasTheSameImpactAsOtherHardDisks()
     {
         var software = new SoftwareInfo([], ["Steam"], [@"D:\SteamLibrary"]);
-        var smr = One(new GamesOnHddCheck(), P(p => p with { Storage = Storage("HDD", smr: true), Software = software }));
+        var smr = One(new GamesOnHddCheck(), P(p => p with { Storage = Storage(DiskMedia.Hdd, smr: true), Software = software }));
         Assert.Equal((FindingStatus.Problem, "smr", 3), (smr.Status, smr.Variant, smr.Impact));
         AssertRenders(smr);
     }
@@ -338,7 +338,7 @@ public class CheckEdgeCaseTests
     public void SsdLibrarySummaryDoesNotSayHardDisk()
     {
         var software = new SoftwareInfo([], ["Steam"], [@"D:\SteamLibrary"]);
-        var ssd = One(new GamesOnHddCheck(), P(p => p with { Storage = Storage("SSD"), Software = software }));
+        var ssd = One(new GamesOnHddCheck(), P(p => p with { Storage = Storage(DiskMedia.Ssd), Software = software }));
         Assert.Equal(FindingStatus.Ok, ssd.Status);
         AssertRenders(ssd);
         Assert.DoesNotContain("hard disk", DocStore.Summary(DocStore.Get(ssd.Id, "en")!, ssd), StringComparison.OrdinalIgnoreCase);
@@ -350,7 +350,7 @@ public class CheckEdgeCaseTests
     public void LowSpaceOnADataDriveIsInfoOnSystemAndGameDrivesProblem()
     {
         var software = new SoftwareInfo([], ["Steam"], [@"D:\SteamLibrary"]);
-        var results = new LowDiskSpaceCheck().Evaluate(P(p => p with { Storage = Storage("HDD", systemFree: 0.05, dataFree: 0.05), Software = software }), C).ToList();
+        var results = new LowDiskSpaceCheck().Evaluate(P(p => p with { Storage = Storage(DiskMedia.Hdd, systemFree: 0.05, dataFree: 0.05), Software = software }), C).ToList();
         Assert.Equal(FindingStatus.Problem, results.Single(f => f.Subject == @"C:\").Status);
         Assert.Equal(FindingStatus.Problem, results.Single(f => f.Subject == @"D:\").Status);
         var backup = results.Single(f => f.Subject == @"E:\"); // 5 % free, no game library
@@ -361,7 +361,7 @@ public class CheckEdgeCaseTests
     [Fact]
     public void MissingTrimValueMeansTrimOn()
     {
-        HardwareProfile T(TrimSetting? trim) => P(p => p with { Storage = Storage("SSD"), Extras = new HardwareExtras { Trim = trim } });
+        HardwareProfile T(TrimSetting? trim) => P(p => p with { Storage = Storage(DiskMedia.Ssd), Extras = new HardwareExtras { Trim = trim } });
         var ok = One(new TrimCheck(), T(new TrimSetting(null)));
         Assert.Equal(FindingStatus.Ok, ok.Status); // NTFS default: TRIM on unless an administrator disables it
         AssertRenders(ok);
@@ -888,5 +888,40 @@ public class CheckEdgeCaseTests
         Assert.Equal(FindingStatus.Problem, One(new LowDiskSpaceCheck(), p).Status);
         Assert.Equal(FindingStatus.Unknown, One(new SystemOnHddCheck(), p).Status);
         Assert.Equal(FindingStatus.Unknown, One(new TrimCheck(), p).Status);
+    }
+
+    // ---------------- fact values ----------------
+
+    /// <summary>Words in fact values follow the UI language: disk type and bus, GPU kind, memory channel, unread values.</summary>
+    [Fact]
+    public void FactWordsFollowTheLanguage()
+    {
+        Assert.Equal("ST2000 (Typ nicht gemeldet, anderer Anschluss)", Labels.Current.Value("de", FactValues.Disk("ST2000", DiskMedia.Unspecified, DiskBus.Other)));
+        Assert.Equal("Samsung SSD 990 PRO (SSD, NVMe)", Labels.Current.Value("en", FactValues.Disk("Samsung SSD 990 PRO", DiskMedia.Ssd, DiskBus.Nvme)));
+        var gpus = Labels.List([Labels.Compose("gpuWithKind", "Intel UHD", "@gpuKindIntegrated"), Labels.Compose("gpuWithKind", "RTX 4070", "@gpuKindDiscrete")]);
+        Assert.Equal("Intel UHD (integriert), RTX 4070 (dediziert)", Labels.Current.Value("de", gpus));
+        Assert.Equal("DIMM_A1 / BANK 0: Kanal A", Labels.Current.Value("de", Labels.Compose("ramSlotChannel", "DIMM_A1", "BANK 0", "A")));
+        // A part that only looks like a label key stays as it is.
+        Assert.Equal("@home (SSD, USB)", Labels.Current.Value("en", FactValues.Disk("@home", DiskMedia.Ssd, DiskBus.Usb)));
+        Assert.Equal(["value.diskType", "value.mediaSsd", "value.busUsb"], Labels.ValueKeys(FactValues.Disk("Stick", DiskMedia.Ssd, DiskBus.Usb)));
+
+        Assert.Equal("@unknown", FactValues.PartitionStyle(PartitionStyle.Unknown));
+        Assert.Equal("@unknown", FactValues.PartitionStyle(null));
+        Assert.Equal("GPT", FactValues.PartitionStyle(PartitionStyle.Gpt));
+        Assert.Equal("NVIDIA", FactValues.Adapter(null, Vendor.Nvidia));
+        Assert.Equal("@unknown", FactValues.Adapter(null, Vendor.Unknown));
+        Assert.Equal("Gen ? x4", PcieLink.Format(null, 4));
+        Assert.Equal("@unknown", PcieLink.Format(null, null));
+    }
+
+    /// <summary>The BIOS fact shows the date only when Windows reports one, never "F12 ()".</summary>
+    [Fact]
+    public void BiosFactWithoutDateHasNoEmptyBrackets()
+    {
+        var firmware = TestData.Firmware();
+        Assert.Equal("1802 (2023-03-01)", FactValues.Bios(firmware));
+        Assert.Equal("1802", FactValues.Bios(firmware with { BiosDate = null }));
+        Assert.Equal("@unknown", FactValues.Bios(null));
+        Assert.Equal("ASUSTeK COMPUTER INC. ROG STRIX Z390-F GAMING", firmware.Board);
     }
 }

@@ -83,6 +83,8 @@ public static class ProcessLauncher
         var what = $"{Path.GetFileName(psi.FileName)} {(psi.ArgumentList.Count > 0 ? string.Join(' ', psi.ArgumentList) : psi.Arguments)}".TrimEnd();
         ct.ThrowIfCancellationRequested();
         using var p = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        // Only a tail is kept for the log: callers take the lines through the progress, and a DISM app list has about
+        // 190,000 of them.
         var all = new List<string>();
         void OnLine(string? line)
         {
@@ -90,7 +92,7 @@ public static class ProcessLauncher
             // sfc and dism print progress with carriage returns; keep the last segment of each line.
             var text = line.Split('\r').LastOrDefault(s => s.Trim().Length > 0)?.Trim() ?? "";
             if (text.Length == 0) return;
-            lock (all) OutputLines.Add(all, text, int.MaxValue);
+            lock (all) OutputLines.Add(all, text, LoggedLines);
             lines?.Report(text);
         }
         p.OutputDataReceived += (_, e) => OnLine(e.Data);
@@ -141,6 +143,9 @@ public static class ProcessLauncher
         Log.Info("command", what, new { exitCode = p.ExitCode, output = output.Length > 4000 ? output[^4000..] : output });
         return p.ExitCode;
     }
+
+    /// <summary>The last lines <see cref="RunStreamingAsync"/> keeps for its log entry, whose output ends after 4000 characters.</summary>
+    private const int LoggedLines = 400;
 
     /// <summary>How long a stopped tool may take to end before the stop returns anyway.</summary>
     internal static readonly TimeSpan KillWait = TimeSpan.FromSeconds(30);

@@ -11,6 +11,9 @@ public static class Nvapi
 {
     public const int Ok = 0;
 
+    /// <summary>NVAPI_SETTING_NOT_FOUND: neither the profile nor its parents set the setting (the driver default applies).</summary>
+    public const int SettingNotFound = -160;
+
     // nvapi_interface.h
     private const uint IdInitialize = 0x0150e828;
     private const uint IdDrsCreateSession = 0x0694d52e;
@@ -297,7 +300,7 @@ public static class Nvapi
         {
             var status = Fn<DeleteSettingFn>(IdDrsDeleteProfileSetting)(_session, profile, settingId);
             // NVAPI_SETTING_NOT_FOUND (-160) means there was nothing to delete.
-            if (status != Ok && status != -160) Check(status, "DRS_DeleteProfileSetting");
+            if (status != Ok && status != SettingNotFound) Check(status, "DRS_DeleteProfileSetting");
         }
 
         public void Save() => Check(Fn<Handle1>(IdDrsSaveSettings)(_session), "DRS_SaveSettings");

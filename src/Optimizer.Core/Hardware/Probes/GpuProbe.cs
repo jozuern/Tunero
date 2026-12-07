@@ -63,7 +63,7 @@ public static class GpuProbe
         if (catalog.Gpu.VirtualPatterns.Any(p => name.Contains(p, StringComparison.OrdinalIgnoreCase)) ||
             !pnp.StartsWith("PCI\\", StringComparison.OrdinalIgnoreCase))
             return GpuKind.Virtual;
-        var key = vendor switch { Vendor.Nvidia => "nvidia", Vendor.Amd => "amd", Vendor.Intel => "intel", _ => null };
+        var key = vendor.CatalogKey();
         if (key is null || !catalog.Gpu.DiscretePatterns.TryGetValue(key, out var pattern)) return GpuKind.Unknown;
         return RegexCache.Get(pattern).IsMatch(name) ? GpuKind.Discrete : GpuKind.Integrated;
     }
@@ -71,7 +71,7 @@ public static class GpuProbe
     /// <summary>ReBAR support from the catalog table; null = GPU family not in the table (-> Unknown, no advice).</summary>
     public static RebarRule? RebarSupport(GpuInfo gpu, CatalogData catalog)
     {
-        var key = gpu.Vendor switch { Vendor.Nvidia => "nvidia", Vendor.Amd => "amd", Vendor.Intel => "intel", _ => "" };
+        if (gpu.Vendor.CatalogKey() is not { } key) return null;
         return catalog.Gpu.Rebar.FirstOrDefault(r => r.Vendor == key && RegexCache.Get(r.Regex).IsMatch(gpu.Name));
     }
 

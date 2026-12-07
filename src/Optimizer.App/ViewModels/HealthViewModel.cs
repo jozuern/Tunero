@@ -196,8 +196,8 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
             if (d.TemperatureC is { } t) details.Add($"{Labels.Current.Get(lang, "fact.diskTemperature")}: {t} °C");
             if (d.WearPercent is { } w) details.Add($"{Labels.Current.Get(lang, "fact.diskWear")}: {w} %");
             if (d.PowerOnHours is { } h) details.Add($"{Labels.Current.Get(lang, "fact.diskPowerOnHours")}: {h}");
-            Disks.Add(new DiskRow($"{d.Name} ({d.MediaType}, {d.BusType})", Labels.Current.Get(lang, $"value.health{d.Health}"),
-                d.IsCritical ? "Critical" : d.IsProblem ? "Problem" : d.Health == "Unknown" ? "Unknown" : "Ok",
+            Disks.Add(new DiskRow(Labels.Current.Value(lang, Optimizer.Core.Findings.FactValues.Disk(d.Name, d.MediaType, d.BusType)), Labels.Current.Get(lang, $"value.health{d.Health}"),
+                d.IsCritical ? "Critical" : d.IsProblem ? "Problem" : d.Health == Optimizer.Core.Hardware.DiskHealthStatus.Unknown ? "Unknown" : "Ok",
                 details.Count > 0 ? string.Join(", ", details) : Loc.Instance["Health_CountersNeedAdmin"]));
         }
     }

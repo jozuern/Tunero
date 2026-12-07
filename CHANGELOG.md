@@ -7,6 +7,13 @@
 - **Runtime:** .NET 10.0.15, the newest patch of .NET 10.
 - **Docs:** the README says how to remove a PawnIO driver that stays behind, and the third-party notices list every shipped package with its version.
 
+### Fixed
+
+- **FAT32 and exFAT drives:** exports to a USB stick work again, and a copy run from a stick can update itself.
+- **Checks:** a failed drive health or NVIDIA settings read shows as unknown instead of disappearing or passing; German result pages show German fact values.
+- **Undo** restores both sides of a power setting that a later version also writes for battery, and keeps registry values of unusual types.
+- **Programs started as you** (uninstallers, per-user updates) run at normal priority and no longer end on battery; error reports replace your account and computer names only as whole words.
+
 ## 1.6.0
 
 Clearer, more consistent pages, ratings that follow the measurements, and a closer look at what starts with Windows.

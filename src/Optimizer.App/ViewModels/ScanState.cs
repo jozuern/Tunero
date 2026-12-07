@@ -24,7 +24,10 @@ internal enum ScanUpdate
     /// <summary>The scan is over, after its result or with an error (<see cref="ScanState.ScanFailed"/>).</summary>
     Ended,
 
-    /// <summary>The background CPU sample completed the hardware profile and the findings; lists follow with one of the next two.</summary>
+    /// <summary>
+    /// The checks ran again (the background CPU sample completed the hardware profile, or the language changed); lists
+    /// follow with one of the next two.
+    /// </summary>
     SampleAdded,
 
     /// <summary>The tweak states were read again after the sample: every list is built again.</summary>
@@ -253,9 +256,24 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             return;
         }
         LastBackgroundSample = sample;
+        await ReevaluateAsync(scanned, sample, keepProfile: false);
+    }
+
+    /// <summary>
+    /// The language changed: the checks format numbers in their facts ("59,94 Hz") when they run, so they run again on
+    /// the kept profile and the result pages show the new language's format. The profile object stays, so a background
+    /// sample that is still on its way completes it as before.
+    /// </summary>
+    public Task ReevaluateForLanguageAsync() =>
+        Profile is { } profile && !IsScanning ? ReevaluateAsync(profile, profile.Extras?.BackgroundCpu, keepProfile: true) : Task.CompletedTask;
+
+    /// <summary>The checks evaluated again on <paramref name="scanned"/>; skipped when a newer scan replaced it meanwhile.</summary>
+    private async Task ReevaluateAsync(HardwareProfile scanned, IReadOnlyList<ProcessCpu>? sample, bool keepProfile)
+    {
         if (!ReferenceEquals(Profile, scanned) || IsScanning) return;
         var ignored = IgnoredKeys();
-        var (completed, findings) = await Task.Run(() => source.WithSample(scanned, sample));
+        var (evaluated, findings) = await Task.Run(() => source.WithSample(scanned, sample));
+        var completed = keepProfile ? scanned : evaluated;
         var facts = await Task.Run(() => source.BuildFacts(completed, findings, ignored));
         if (!ReferenceEquals(Profile, scanned) || IsScanning) return;
         Findings = findings;

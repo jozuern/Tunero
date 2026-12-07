@@ -65,7 +65,20 @@ public sealed class PowerSettingAction : TweakAction
         SchemeOf(c) is var scheme && c.Power.Schemes().FirstOrDefault(s => s.Id == scheme).Name is { Length: > 0 } name ? name : scheme.ToString(),
         Setting.ToString(), Subgroup.ToString());
 
-    public PowerSettingAction For(Guid scheme) => new() { Subgroup = Subgroup, Setting = Setting, Ac = Ac, Dc = Dc, Scheme = scheme };
+    /// <summary>
+    /// The target key leaves out the sides, so a stored mains-only action can meet a later version that also writes the
+    /// battery value: the battery side gets the value read now as its original, the mains side keeps the first one.
+    /// </summary>
+    public override StoredValue? WidenOriginal(TweakAction stored, StoredValue original, StoredValue current)
+    {
+        if (stored is not PowerSettingAction s) return null;
+        bool addsAc = Ac is not null && s.Ac is null, addsDc = Dc is not null && s.Dc is null;
+        if (!addsAc && !addsDc) return null;
+        if (!original.Existed || original.Data?.Split(';') is not { Length: >= 3 } o || current.Data?.Split(';') is not { Length: >= 3 } n) return null;
+        return new StoredValue(true, "power", $"{o[0]};{(addsAc ? n[1] : o[1])};{(addsDc ? n[2] : o[2])}");
+    }
+
+    public PowerSettingAction For(Guid scheme) =>new() { Subgroup = Subgroup, Setting = Setting, Ac = Ac, Dc = Dc, Scheme = scheme };
 
     private Guid SchemeOf(ActionContext c) => Scheme ?? c.Power.ActiveScheme();
 

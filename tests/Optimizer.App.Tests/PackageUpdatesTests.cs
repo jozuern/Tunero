@@ -85,7 +85,7 @@ public sealed class PackageUpdatesTests
             Loc.Instance["Apps_ScoopStarted"], Loc.Instance["Apps_StoreOpened"]], results);
     }
 
-    private static string WingetPackageExe => Optimizer.Core.Updates.WingetPackage.PowerShell;
+    private static string WingetPackageExe => Optimizer.Core.Platform.PowerShellScript.ExePath;
 
     [Fact]
     public async Task FailuresAreReportedPerManager()

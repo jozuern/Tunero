@@ -191,6 +191,15 @@ public abstract class TweakAction
     /// </summary>
     public virtual StoredValue? MergeApplied(StoredValue? earlier, StoredValue? now) => now;
 
+    /// <summary>
+    /// When the backup's entry for this target was written by <paramref name="stored"/>, an earlier version of this action
+    /// that changes less of the target (a later catalog version adds the battery side of a power setting): the original
+    /// to keep, with the first original for what <paramref name="stored"/> changed and <paramref name="current"/> for the
+    /// rest. Undo then goes through this action and restores everything it writes. Null (the default) when
+    /// <paramref name="stored"/> already restores everything this action writes.
+    /// </summary>
+    public virtual StoredValue? WidenOriginal(TweakAction stored, StoredValue original, StoredValue current) => null;
+
     public virtual ActionState State(ActionContext c)
     {
         var current = Read(c);

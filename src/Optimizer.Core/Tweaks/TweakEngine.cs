@@ -128,10 +128,15 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         var list = tweaks.ToList();
         // One read of every backup file for the whole detection instead of several per tweak. It is passed along, not kept
         // in a field, so two detections at once (a scan and a page) never see each other's read.
-        var read = store.ReadAll();
-        var view = new BackupView(read.Own.ToDictionary(b => b.TweakId, StringComparer.Ordinal), read.OtherAccounts);
+        var view = ReadBackups();
         var first = list.Select(t => (t, state: DetectState(t, facts, view))).ToList();
         return first.Select(x => BuildStatus(x.t, x.state, facts, view)).ToList();
+    }
+
+    private BackupView ReadBackups()
+    {
+        var read = store.ReadAll();
+        return new BackupView(read.Own.ToDictionary(b => b.TweakId, StringComparer.Ordinal), read.OtherAccounts);
     }
 
     /// <summary>The backups as one detection read them; null outside a detection (each lookup reads the file).</summary>
@@ -397,8 +402,7 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
     /// </summary>
     internal IReadOnlySet<string> ConflictingWithAnotherChange(IEnumerable<TweakDefinition> tweaks, Facts facts)
     {
-        var read = store.ReadAll();
-        var view = new BackupView(read.Own.ToDictionary(b => b.TweakId, StringComparer.Ordinal), read.OtherAccounts);
+        var view = ReadBackups();
         return tweaks.Where(t => Conflicts(t, facts, view).Count > 0).Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
     }
 
@@ -480,25 +484,8 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         if (blocks.Count > 0) return new ApplyResult(ApplyOutcome.Blocked, [], Blocks: blocks);
 
         var actions = Expand(t);
-        IReadOnlyList<ChangeLine> changes;
-        PendingUndo? pendingUndo;
-        using (HoldHives(t, out var holdError))
-        {
-            // Without the hive every value reads as unsupported, which is not "already in place".
-            if (holdError is not null) return Fail(t, [], holdError);
-            changes = Preview(t);
-            // After an undo that waits for a restart the running value still matches, but the setting is already reverted.
-            pendingUndo = ActivePendingUndo(t, actions);
-            if (pendingUndo is null)
-            {
-                var states = actions.Select(SafeState).ToList();
-                // Nothing to change only when something reads as applied: a tweak whose targets are all missing or unreadable
-                // here (no network adapter, a tool that failed) is not "already in place".
-                if (!states.Contains(ActionState.NotApplied))
-                    return states.Contains(ActionState.Applied) ? new ApplyResult(ApplyOutcome.NothingToDo, changes)
-                        : new ApplyResult(ApplyOutcome.Blocked, changes, Blocks: [new Block("block.unsupported")]);
-            }
-        }
+        var (stop, changes, pendingUndo) = CheckBeforeApply(t, actions);
+        if (stop is not null) return stop;
 
         // Safety net: one restore point per session before the first change (secondary to the JSON backup).
         if (!_restorePointDone && !options.WithoutRestorePoint && t.Id != RestorePointFrequencyTweak)
@@ -511,6 +498,103 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         // Only now: the restore point can take a minute, and the Default profile should not stay loaded meanwhile.
         using var hold = HoldHives(t);
 
+        var opened = OpenBackup(t, changes, out var backup);
+        if (opened is not null) return opened;
+
+        // Exports before boot-critical or power-plan changes.
+        List<string> runExports;
+        try
+        {
+            runExports = ExportBefore(actions, backup);
+        }
+        catch (Exception ex)
+        {
+            return Fail(t, changes, $"Export before change failed: {ex.Message}");
+        }
+
+        // Every way out before the change is in place (and the rollback that leaves nothing changed) ends here: the
+        // exports made for this run are not needed, and each failed attempt would otherwise leave a .bcd or .pow file.
+        void DropRunExports()
+        {
+            DeleteExports(runExports);
+            backup.Exports.RemoveAll(runExports.Contains);
+        }
+        ApplyResult Abort(string error)
+        {
+            DropRunExports();
+            return Fail(t, changes, error);
+        }
+
+        var before = new Dictionary<string, StoredValue>();
+        var added = new HashSet<string>(StringComparer.Ordinal);
+        try
+        {
+            if (RecordOriginals(t, actions, backup, pendingUndo, before, added) is { } error) return Abort(error);
+            // Runtime tweaks keep one id while their content can change (a service's start type, a game list): the latest
+            // definition is what detection compares against; each entry restores itself through its own action.
+            if (_catalog.Get(t.Id) is null) backup.Definition = JsonSerializer.Serialize(t, TweakCatalog.JsonOptions);
+            store.Save(backup); // persisted before the first write, so a crash mid-way still has the originals
+        }
+        catch (Exception ex)
+        {
+            // Describe or the first save failed: nothing was written.
+            return Abort(ex.Message);
+        }
+
+        // Apply in order; on failure roll back what this run changed (per-tweak transaction).
+        var done = new List<TweakAction>();
+        foreach (var a in actions.Where(a => before.ContainsKey(a.TargetKey)))
+        {
+            try
+            {
+                a.Apply(ctx);
+                done.Add(a);
+            }
+            catch (Exception ex)
+            {
+                return RollBack(t, changes, backup, done, a, ex, before, added, DropRunExports);
+            }
+        }
+
+        var saved = RecordApplied(t, backup, done, pendingUndo);
+
+        // The data lets the Changes page show the line in the UI language; the message stays English for the log file.
+        foreach (var line in changes)
+            Log.Info("change", $"{t.Id}: {line.Target}", new { tweak = t.Id, kind = "apply", target = line.Target, label = line.Label, before = line.Before, after = line.After });
+
+        // Verify: re-read every action. "afterRestart" tweaks are confirmed on the next scan after a reboot.
+        var ineffective = t.Verify != "afterRestart" && done.Any(a => !a.TakesEffectAfterRestart && SafeState(a) != ActionState.Applied);
+        return new ApplyResult(ineffective ? ApplyOutcome.AppliedIneffective : ApplyOutcome.Applied, changes, BackupNotUpdated: !saved);
+    }
+
+    /// <summary>
+    /// The state check before an apply: the change lines, the undo still waiting for a restart, and a result when there is
+    /// nothing to write (already in place, or nothing readable on this PC).
+    /// </summary>
+    private (ApplyResult? Stop, IReadOnlyList<ChangeLine> Changes, PendingUndo? PendingUndo) CheckBeforeApply(TweakDefinition t, IReadOnlyList<TweakAction> actions)
+    {
+        using var hold = HoldHives(t, out var holdError);
+        // Without the hive every value reads as unsupported, which is not "already in place".
+        if (holdError is not null) return (Fail(t, [], holdError), [], null);
+        var changes = Preview(t);
+        // After an undo that waits for a restart the running value still matches, but the setting is already reverted.
+        var pendingUndo = ActivePendingUndo(t, actions);
+        if (pendingUndo is null)
+        {
+            var states = actions.Select(SafeState).ToList();
+            // Nothing to change only when something reads as applied: a tweak whose targets are all missing or unreadable
+            // here (no network adapter, a tool that failed) is not "already in place".
+            if (!states.Contains(ActionState.NotApplied))
+                return (states.Contains(ActionState.Applied) ? new ApplyResult(ApplyOutcome.NothingToDo, changes)
+                    : new ApplyResult(ApplyOutcome.Blocked, changes, Blocks: [new Block("block.unsupported")]), changes, null);
+        }
+        return (null, changes, pendingUndo);
+    }
+
+    /// <summary>The tweak's backup, or a new one; a result when it cannot be used (damaged, unreadable, another account's).</summary>
+    private ApplyResult? OpenBackup(TweakDefinition t, IReadOnlyList<ChangeLine> changes, out TweakBackup backup)
+    {
+        backup = null!;
         TweakBackup? existing;
         try
         {
@@ -526,160 +610,168 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         // Another account's backup holds the originals: a new one would record that account's changed values instead.
         if (existing is null && store.HeldByAnotherAccount(t.Id))
             return new ApplyResult(ApplyOutcome.Blocked, changes, Blocks: [new Block("block.otherAccount")]);
-        var backup = existing ?? new TweakBackup
+        backup = existing ?? new TweakBackup
         {
             TweakId = t.Id,
             WindowsBuild = windowsBuild,
             AppVersion = appVersion,
             CatalogVersion = TweakCatalog.Version,
         };
+        return null;
+    }
 
-        // Exports before boot-critical or power-plan changes.
-        var exportsBefore = backup.Exports.Count;
+    /// <summary>
+    /// Exports the BCD store before a boot-critical change and the active power plan before a power change, adds them
+    /// to the backup and returns the files. When one fails, the files made so far are removed and the error is thrown.
+    /// </summary>
+    private List<string> ExportBefore(IReadOnlyList<TweakAction> actions, TweakBackup backup)
+    {
+        var made = new List<string>();
         try
         {
             if (actions.Any(a => a.IsBootCritical))
             {
                 var file = Path.Combine(ctx.ExportFolder, $"bcd-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.bcd");
                 ctx.Bcd.Export(file);
-                backup.Exports.Add(file);
+                made.Add(file);
             }
             if (actions.Any(a => a is PowerSettingAction or PowerSchemeAction))
             {
                 var scheme = ctx.Power.ActiveScheme();
                 var file = Path.Combine(ctx.ExportFolder, $"power-{scheme}-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.pow");
                 ctx.Power.Export(scheme, file);
-                backup.Exports.Add(file);
+                made.Add(file);
             }
         }
-        catch (Exception ex)
+        catch
         {
-            DeleteExports(backup.Exports.Skip(exportsBefore).ToList());
-            return Fail(t, changes, $"Export before change failed: {ex.Message}");
+            DeleteExports(made);
+            throw;
         }
+        backup.Exports.AddRange(made);
+        return made;
+    }
 
-        // First-original rule: an entry is written once and never overwritten by a later apply.
-        var before = new Dictionary<string, StoredValue>();
-        var added = new HashSet<string>(StringComparer.Ordinal);
-        try
+    /// <summary>
+    /// Reads every target before the change and records its original in the backup (first-original rule: an entry is
+    /// written once and never overwritten by a later apply). Fills <paramref name="before"/> with the values read and
+    /// <paramref name="added"/> with the entries this run made. Returns an error when nothing may be written.
+    /// </summary>
+    private string? RecordOriginals(TweakDefinition t, IReadOnlyList<TweakAction> actions, TweakBackup backup, PendingUndo? pendingUndo,
+        Dictionary<string, StoredValue> before, HashSet<string> added)
+    {
+        foreach (var a in actions)
         {
-            foreach (var a in actions)
-            {
-                StoredValue? current;
-                try
-                {
-                    current = a.Read(ctx);
-                }
-                catch (Exception ex)
-                {
-                    // A read that fails is not a target that is absent: skipping it would leave part of the confirmed change
-                    // unwritten and still report it as applied. Nothing is written yet.
-                    DeleteExports(backup.Exports.Skip(exportsBefore).ToList());
-                    return Fail(t, changes, $"{a.TargetKey} could not be read ({ex.Message}); nothing was changed.");
-                }
-                if (current is null) continue; // the target does not exist on this PC
-                // Undone and not restarted yet: the setting is the restored original, not the running value.
-                if (a.TakesEffectAfterRestart && pendingUndo?.Entries.FirstOrDefault(e => e.TargetKey == a.TargetKey) is { } restored) current = restored.Original;
-                before[a.TargetKey] = current;
-                if (backup.Entry(a.TargetKey) is not { } entry)
-                {
-                    var label = a.TargetLabel(ctx);
-                    backup.Entries.Add(entry = new BackupEntry { TargetKey = a.TargetKey, Description = Docs.Labels.Current.Render("en", label), Label = label, Original = current });
-                    added.Add(a.TargetKey);
-                }
-                // A startup entry its program put back is deleted again: undo restores this content (the program's
-                // current command), not the first one, which may point to a file the program has removed since.
-                else if (Startup.StartupTweaks.IsDelete(t) && current.Existed && !current.SameAs(entry.Original))
-                {
-                    var renewed = new BackupEntry { TargetKey = entry.TargetKey, Description = entry.Description, Label = entry.Label, Original = current, Action = entry.Action };
-                    backup.Entries[backup.Entries.IndexOf(entry)] = renewed;
-                    entry = renewed;
-                }
-                // The action that wrote the change first restores it (Revert): a later catalog version can write less under
-                // the same target (one side of a power setting), and its action would leave the rest changed for good.
-                entry.Action ??= JsonSerializer.Serialize(a, TweakCatalog.JsonOptions);
-            }
-            // Nothing could be read (a tool timed out after the state check): no originals, so nothing may be written.
-            if (before.Count == 0)
-            {
-                // Nothing is changed, so the exports made for this run are not needed.
-                DeleteExports(backup.Exports.Skip(exportsBefore).ToList());
-                return Fail(t, changes, "The current values could not be read; nothing was changed.");
-            }
-            // Runtime tweaks keep one id while their content can change (a service's start type, a game list): the latest
-            // definition is what detection compares against; each entry restores itself through its own action.
-            if (_catalog.Get(t.Id) is null) backup.Definition = JsonSerializer.Serialize(t, TweakCatalog.JsonOptions);
-            store.Save(backup); // persisted before the first write, so a crash mid-way still has the originals
-        }
-        catch (Exception ex)
-        {
-            // Describe or the first save failed: nothing was written, and the exports made for this run are not needed.
-            DeleteExports(backup.Exports.Skip(exportsBefore).ToList());
-            return Fail(t, changes, ex.Message);
-        }
-
-        // Apply in order; on failure roll back what this run changed (per-tweak transaction).
-        var done = new List<TweakAction>();
-        foreach (var a in actions.Where(a => before.ContainsKey(a.TargetKey)))
-        {
+            StoredValue? current;
             try
             {
-                a.Apply(ctx);
-                done.Add(a);
+                current = a.Read(ctx);
             }
             catch (Exception ex)
             {
-                Log.Error("engine", $"{t.Id}: {a.TargetKey} failed, rolling back {done.Count} action(s) and the failed one", ex);
-                // The failing action may have written part of its change before it threw (one adapter keyword, the
-                // mains side of a power setting): it is rolled back too. A target counts as stuck only when it no
-                // longer reads as before, so a write that Windows refused outright is not reported as half-changed.
-                var stuck = new List<TweakAction>();
-                foreach (var undo in Enumerable.Reverse(done).Prepend(a))
-                {
-                    var restored = true;
-                    try
-                    {
-                        undo.Restore(ctx, before[undo.TargetKey]);
-                    }
-                    catch (Exception rex)
-                    {
-                        restored = false;
-                        Log.Error("engine", $"rollback of {undo.TargetKey} failed", rex);
-                    }
-                    var now = SafeRead(undo);
-                    // A change that takes effect after a restart still reads as before: only the restore itself tells.
-                    if (undo.TakesEffectAfterRestart ? !restored : now is not null ? !now.SameAs(before[undo.TargetKey]) : !restored) stuck.Add(undo);
-                }
-                if (stuck.Count > 0)
-                {
-                    // Part of the change is still on the system: keep the backup so Undo can restore it later. Entries this
-                    // run added for targets that were rolled back cleanly are dropped; they would later read as "reset
-                    // by Windows" and raise a drift notice.
-                    backup.Entries.RemoveAll(e => added.Contains(e.TargetKey) && !stuck.Any(s => s.TargetKey == e.TargetKey));
-                    foreach (var s in stuck)
-                        if (backup.Entry(s.TargetKey) is { } e) e.Applied = SafeApplied(s);
-                    backup.LastApplied = DateTimeOffset.Now;
-                    backup.AppliedOnVersion = WindowsVersion;
-                    backup.KeptOnVersion = null;
-                    var kept = SaveAfterChange(() => store.Save(backup), t.Id);
-                    return Fail(t, changes, $"{ex.Message} (rollback failed for {string.Join(", ", stuck.Select(s => s.TargetKey))}; " +
-                        (kept ? "the backup is kept, use Undo)" : "the backup could not be updated; it still holds the original values, use Undo)")) with { LeftChanged = true };
-                }
-                // Everything was rolled back: the entries this run added go (with an earlier backup still applied they would
-                // read as "reset by Windows"), and the backup goes to history when nothing of this tweak remains applied.
-                backup.Entries.RemoveAll(e => added.Contains(e.TargetKey));
-                // Nothing of this run is left, so neither are its exports (each failed attempt would leave a .pow file).
-                var runExports = backup.Exports.Skip(exportsBefore).ToList();
-                DeleteExports(runExports);
-                backup.Exports.RemoveRange(exportsBefore, runExports.Count);
-                if (backup.Entries.All(e => before.TryGetValue(e.TargetKey, out var b) && b.SameAs(e.Original)))
-                    SaveAfterChange(() => store.Archive(t.Id), t.Id);
-                else
-                    SaveAfterChange(() => store.Save(backup), t.Id);
-                return Fail(t, changes, ex.Message);
+                // A read that fails is not a target that is absent: skipping it would leave part of the confirmed change
+                // unwritten and still report it as applied. Nothing is written yet.
+                return $"{a.TargetKey} could not be read ({ex.Message}); nothing was changed.";
             }
+            if (current is null) continue; // the target does not exist on this PC
+            // Undone and not restarted yet: the setting is the restored original, not the running value.
+            if (a.TakesEffectAfterRestart && pendingUndo?.Entries.FirstOrDefault(e => e.TargetKey == a.TargetKey) is { } restored) current = restored.Original;
+            before[a.TargetKey] = current;
+            if (backup.Entry(a.TargetKey) is not { } entry)
+            {
+                var label = a.TargetLabel(ctx);
+                backup.Entries.Add(entry = new BackupEntry { TargetKey = a.TargetKey, Description = Docs.Labels.Current.Render("en", label), Label = label, Original = current });
+                added.Add(a.TargetKey);
+            }
+            // A startup entry its program put back is deleted again: undo restores this content (the program's
+            // current command), not the first one, which may point to a file the program has removed since.
+            else if (Startup.StartupTweaks.IsDelete(t) && current.Existed && !current.SameAs(entry.Original))
+            {
+                entry = Renew(backup, entry, current, null, entry.Action);
+            }
+            // A later catalog version writes more under the same target than the action that wrote the change first (the
+            // battery side of a power setting): undo goes through this action, with the first original for what was
+            // changed before and the value read now for the rest.
+            else if (StoredAction(entry) is { } stored && a.WidenOriginal(stored, entry.Original, current) is { } widened)
+            {
+                entry = Renew(backup, entry, widened, entry.Applied, JsonSerializer.Serialize(a, TweakCatalog.JsonOptions));
+            }
+            // The action that wrote the change first restores it (Revert): a later catalog version can write less under
+            // the same target (one side of a power setting), and its action would leave the rest changed for good.
+            entry.Action ??= JsonSerializer.Serialize(a, TweakCatalog.JsonOptions);
         }
+        // Nothing could be read (a tool timed out after the state check): no originals, so nothing may be written.
+        return before.Count == 0 ? "The current values could not be read; nothing was changed." : null;
 
+        static BackupEntry Renew(TweakBackup backup, BackupEntry entry, StoredValue original, StoredValue? applied, string? action)
+        {
+            var renewed = new BackupEntry { TargetKey = entry.TargetKey, Description = entry.Description, Label = entry.Label, Original = original, Applied = applied, Action = action };
+            backup.Entries[backup.Entries.IndexOf(entry)] = renewed;
+            return renewed;
+        }
+    }
+
+    /// <summary>
+    /// After <paramref name="failed"/> threw: rolls back what this run changed, the failed action too (it may have
+    /// written part of its change, one adapter keyword or the mains side of a power setting), and keeps the backup only
+    /// for targets that stay changed.
+    /// </summary>
+    private ApplyResult RollBack(TweakDefinition t, IReadOnlyList<ChangeLine> changes, TweakBackup backup, List<TweakAction> done, TweakAction failed,
+        Exception ex, Dictionary<string, StoredValue> before, HashSet<string> added, Action dropRunExports)
+    {
+        Log.Error("engine", $"{t.Id}: {failed.TargetKey} failed, rolling back {done.Count} action(s) and the failed one", ex);
+        // A target counts as stuck only when it no longer reads as before, so a write that Windows refused outright is
+        // not reported as half-changed.
+        var stuck = new List<TweakAction>();
+        foreach (var undo in Enumerable.Reverse(done).Prepend(failed))
+        {
+            var restored = true;
+            try
+            {
+                undo.Restore(ctx, before[undo.TargetKey]);
+            }
+            catch (Exception rex)
+            {
+                restored = false;
+                Log.Error("engine", $"rollback of {undo.TargetKey} failed", rex);
+            }
+            var now = SafeRead(undo);
+            // A change that takes effect after a restart still reads as before: only the restore itself tells.
+            if (undo.TakesEffectAfterRestart ? !restored : now is not null ? !now.SameAs(before[undo.TargetKey]) : !restored) stuck.Add(undo);
+        }
+        if (stuck.Count > 0)
+        {
+            // Part of the change is still on the system: keep the backup so Undo can restore it later. Entries this
+            // run added for targets that were rolled back cleanly are dropped; they would later read as "reset
+            // by Windows" and raise a drift notice.
+            backup.Entries.RemoveAll(e => added.Contains(e.TargetKey) && !stuck.Any(s => s.TargetKey == e.TargetKey));
+            foreach (var s in stuck)
+                if (backup.Entry(s.TargetKey) is { } e) e.Applied = SafeApplied(s);
+            backup.LastApplied = DateTimeOffset.Now;
+            backup.AppliedOnVersion = WindowsVersion;
+            backup.KeptOnVersion = null;
+            var kept = SaveAfterChange(() => store.Save(backup), t.Id);
+            return Fail(t, changes, $"{ex.Message} (rollback failed for {string.Join(", ", stuck.Select(s => s.TargetKey))}; " +
+                (kept ? "the backup is kept, use Undo)" : "the backup could not be updated; it still holds the original values, use Undo)")) with { LeftChanged = true };
+        }
+        // Everything was rolled back: the entries this run added go (with an earlier backup still applied they would
+        // read as "reset by Windows"), and the backup goes to history when nothing of this tweak remains applied.
+        backup.Entries.RemoveAll(e => added.Contains(e.TargetKey));
+        // Nothing of this run is left, so neither are its exports.
+        dropRunExports();
+        if (backup.Entries.All(e => before.TryGetValue(e.TargetKey, out var b) && b.SameAs(e.Original)))
+            SaveAfterChange(() => store.Archive(t.Id), t.Id);
+        else
+            SaveAfterChange(() => store.Save(backup), t.Id);
+        return Fail(t, changes, ex.Message);
+    }
+
+    /// <summary>
+    /// Records what the run wrote and when, after every action succeeded. False when the backup could not be saved: the
+    /// change is in place and Undo still has the originals, but the result says so.
+    /// </summary>
+    private bool RecordApplied(TweakDefinition t, TweakBackup backup, List<TweakAction> done, PendingUndo? pendingUndo)
+    {
         // A change that takes effect after a restart still reads the old value: record what was written instead, or undo
         // would later take the new running value for a change by Windows and skip it.
         foreach (var a in done)
@@ -688,21 +780,13 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         backup.AppliedOnVersion = WindowsVersion;
         backup.KeptOnVersion = null;
         if (t.Restart || t.Verify == "afterRestart" || done.Any(a => a.TakesEffectAfterRestart)) backup.PendingRestartSince = DateTimeOffset.Now;
-        // The originals were saved before the first write; this save adds what was written and when. When it fails, the
-        // change is in place and Undo still has the originals, but the result says so.
+        // The originals were saved before the first write; this save adds what was written and when.
         var saved = SaveAfterChange(() => store.Save(backup), t.Id);
         // The change is in place: an undo record that cannot be removed now (a scanner holding the file) must not turn it
         // into a failure. Until the next restart drops it (ActivePendingUndo) the change may read as off after restart,
         // so the result says that the bookkeeping is behind, as for the backup.
         if (pendingUndo is not null && !SaveAfterChange(() => store.ClearPendingUndo(t.Id), t.Id)) saved = false;
-
-        // The data lets the Changes page show the line in the UI language; the message stays English for the log file.
-        foreach (var line in changes)
-            Log.Info("change", $"{t.Id}: {line.Target}", new { tweak = t.Id, kind = "apply", target = line.Target, label = line.Label, before = line.Before, after = line.After });
-
-        // Verify: re-read every action. "afterRestart" tweaks are confirmed on the next scan after a reboot.
-        var ineffective = t.Verify != "afterRestart" && done.Any(a => !a.TakesEffectAfterRestart && SafeState(a) != ActionState.Applied);
-        return new ApplyResult(ineffective ? ApplyOutcome.AppliedIneffective : ApplyOutcome.Applied, changes, BackupNotUpdated: !saved);
+        return saved;
     }
 
     private ApplyResult Fail(TweakDefinition t, IReadOnlyList<ChangeLine> changes, string error)
@@ -924,6 +1008,7 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         return results;
     }
 
+    /// <summary>A hidden definition without actions for a change this version does not describe.</summary>
     private static TweakDefinition Placeholder(string id) => new()
     {
         Id = id, Category = "Retired", Docs = "retired", Subject = id, Hidden = true,
@@ -1022,18 +1107,7 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
     /// undoable. Undo restores every entry through the action stored with it, so the definition needs no actions.
     /// </summary>
     private static TweakDefinition? Retired(TweakBackup backup) =>
-        backup.Entries.Any(e => e.Action is not null)
-            ? new TweakDefinition
-            {
-                Id = backup.TweakId,
-                Category = "Retired",
-                Docs = "retired",
-                Subject = backup.TweakId,
-                Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
-                Hidden = true,
-                Actions = [],
-            }
-            : null;
+        backup.Entries.Any(e => e.Action is not null) ? Placeholder(backup.TweakId) : null;
 
     // ---------------- helpers ----------------
 

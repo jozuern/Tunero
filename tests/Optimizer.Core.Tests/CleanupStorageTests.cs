@@ -38,6 +38,32 @@ public class CleanupStorageTests : IDisposable
         Assert.Equal([Path.Combine(_root, "XboxGames")], Hardware.Probes.SoftwareProbe.XboxLibraries(_root));
     }
 
+    /// <summary>
+    /// Steam's library list and app manifests are user-writable: a network share or a device path is never probed, and an
+    /// installdir that leads out of steamapps\common is skipped.
+    /// </summary>
+    [Fact]
+    public void SteamPathsStayOnLocalFolders()
+    {
+        var steamapps = Path.Combine(_root, "steamapps");
+        Directory.CreateDirectory(Path.Combine(steamapps, "common", "Game"));
+        string Escaped(string path) => path.Replace(@"\", @"\\");
+        System.IO.File.WriteAllText(Path.Combine(steamapps, "libraryfolders.vdf"),
+            $"\"libraryfolders\"\n{{\n\"0\" {{ \"path\" \"{Escaped(_root)}\" }}\n\"1\" {{ \"path\" \"{Escaped(@"\\unreachable.invalid\share")}\" }}\n" +
+            $"\"2\" {{ \"path\" \"{Escaped(@"\\?\C:\Windows")}\" }}\n\"3\" {{ \"path\" \"{Escaped(@"relative\folder")}\" }}\n}}\n");
+        Assert.Equal([_root], Hardware.Probes.SoftwareProbe.SteamLibraries(_root));
+
+        System.IO.File.WriteAllText(Path.Combine(steamapps, "appmanifest_1.acf"), "\"AppState\"\n{\n\"name\" \"Game\"\n\"installdir\" \"Game\"\n}\n");
+        System.IO.File.WriteAllText(Path.Combine(steamapps, "appmanifest_2.acf"), "\"AppState\"\n{\n\"name\" \"Escape\"\n\"installdir\" \"..\\..\\..\"\n}\n");
+        System.IO.File.WriteAllText(Path.Combine(steamapps, "appmanifest_3.acf"), "\"AppState\"\n{\n\"name\" \"Rooted\"\n\"installdir\" \"C:\\Windows\"\n}\n");
+        Assert.Equal(["Game"], Hardware.Probes.SoftwareProbe.SteamGames([_root]).Select(g => g.Name));
+
+        Assert.True(Hardware.Probes.SoftwareProbe.IsSingleFolderName("Counter-Strike Global Offensive"));
+        Assert.False(Hardware.Probes.SoftwareProbe.IsSingleFolderName(".."));
+        Assert.False(Hardware.Probes.SoftwareProbe.IsLocalPath(@"\\host\share"));
+        Assert.True(Hardware.Probes.SoftwareProbe.IsLocalPath(@"D:\SteamLibrary"));
+    }
+
     private string File(string relative, int bytes, DateTime? written = null)
     {
         var path = Path.Combine(_root, relative);
@@ -240,6 +266,44 @@ public class CleanupStorageTests : IDisposable
         Junction(Path.Combine(_root, "swapped"), protectedDir);
         Assert.ThrowsAny<IOException>(() => Optimizer.Core.Platform.SafeDelete.WriteReplacing(Path.Combine(_root, @"swapped\changes.json"), "x"));
         Assert.Empty(Directory.GetFiles(protectedDir));
+    }
+
+    /// <summary>
+    /// Something other than a file at the export's name: a junction goes as a link (its target keeps its files), an empty
+    /// folder goes, and a folder with content stays and the export fails.
+    /// </summary>
+    [Fact]
+    public void AnExportReplacesALinkOrEmptyFolderAtItsName()
+    {
+        var target = Path.Combine(_root, "target");
+        var kept = File(@"target\keep.txt", 10);
+        var export = Path.Combine(_root, @"exports\changes.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(export)!);
+        Junction(export, target);
+        Optimizer.Core.Platform.SafeDelete.WriteReplacing(export, "new");
+        Assert.Equal("new"u8.ToArray(), System.IO.File.ReadAllBytes(export));
+        Assert.True(System.IO.File.Exists(kept));
+
+        var empty = Path.Combine(_root, @"exports\empty.json");
+        Directory.CreateDirectory(empty);
+        Optimizer.Core.Platform.SafeDelete.WriteReplacing(empty, "x");
+        Assert.True(System.IO.File.Exists(empty));
+
+        var full = Path.Combine(_root, @"exports\full.json");
+        File(@"exports\full.json\inside.txt", 10);
+        Assert.ThrowsAny<IOException>(() => Optimizer.Core.Platform.SafeDelete.WriteReplacing(full, "x"));
+        Assert.True(System.IO.File.Exists(Path.Combine(full, "inside.txt")));
+
+        // The same for a single entry: a read-only file goes too.
+        var link = Path.Combine(_root, "link");
+        Junction(link, target);
+        Optimizer.Core.Platform.SafeDelete.DeleteEntry(link);
+        Assert.False(Directory.Exists(link));
+        Assert.True(System.IO.File.Exists(kept));
+        var ro = File(@"exports\readonly.txt", 10);
+        System.IO.File.SetAttributes(ro, FileAttributes.ReadOnly);
+        Optimizer.Core.Platform.SafeDelete.DeleteEntry(ro);
+        Assert.False(System.IO.File.Exists(ro));
     }
 
     [Fact]

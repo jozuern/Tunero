@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
+using Optimizer.Core.Interop;
 using Optimizer.Core.Logging;
 
 namespace Optimizer.Core.Platform;
@@ -16,7 +17,7 @@ public static class DefaultOwner
 {
     public static bool SetAdministrators()
     {
-        if (!OpenProcessToken(GetCurrentProcess(), TokenAdjustDefault | TokenQuery, out var token))
+        if (!Native.OpenProcessToken(Native.GetCurrentProcess(), TokenAdjustDefault | TokenQuery, out var token))
         {
             Log.Warn("app", $"default owner not set: {new Win32Exception(Marshal.GetLastWin32Error()).Message}");
             return false;
@@ -36,7 +37,7 @@ public static class DefaultOwner
         finally
         {
             sidHandle.Free();
-            CloseHandle(token);
+            Native.CloseHandle(token);
         }
     }
 
@@ -49,18 +50,7 @@ public static class DefaultOwner
         public IntPtr Owner;
     }
 
-    [DllImport("kernel32.dll")]
-    private static extern IntPtr GetCurrentProcess();
-
-    [DllImport("advapi32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
-
     [DllImport("advapi32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetTokenInformation(IntPtr token, int infoClass, ref TokenOwner info, int length);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CloseHandle(IntPtr handle);
 }

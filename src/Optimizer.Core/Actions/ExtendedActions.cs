@@ -465,9 +465,25 @@ public sealed class SystemPowerModeManager : IPowerModeManager
 
 public sealed class SystemDeviceManager : IDeviceManager
 {
+    /// <summary>
+    /// Disables and re-enables a device so its driver re-reads the registry (what Device Manager does for advanced
+    /// properties). The enable is tried several times: a device left disabled (a network adapter, the graphics card)
+    /// would stay off until the next restart of Windows.
+    /// </summary>
     public void Restart(string deviceInstanceId)
     {
-        if (Hardware.Probes.PciDevice.Restart(deviceInstanceId) is { } error) throw new InvalidOperationException(error);
+        if (Hardware.Probes.PciDevice.Locate(deviceInstanceId) is not { } dev) throw new InvalidOperationException($"device {deviceInstanceId} not found");
+        var cr = Interop.NativeWrite.CM_Disable_DevNode(dev, Interop.NativeWrite.CmDisableUiNotOk);
+        if (cr != Interop.Native.CrSuccess) throw new InvalidOperationException($"CM_Disable_DevNode returned {cr}");
+        for (var attempt = 1; ; attempt++)
+        {
+            cr = Interop.NativeWrite.CM_Enable_DevNode(dev, 0);
+            if (cr == Interop.Native.CrSuccess) return;
+            if (attempt == 5) break;
+            Thread.Sleep(500);
+        }
+        Log.Error("device", $"{deviceInstanceId} stays disabled: CM_Enable_DevNode returned {cr}; a restart of Windows enables it again");
+        throw new InvalidOperationException($"CM_Enable_DevNode returned {cr}; the device stays disabled until Windows restarts");
     }
 }
 
@@ -584,20 +600,25 @@ public sealed class SystemNvidiaSettings : INvidiaSettings
 
     public void Write(string profile, uint settingId, uint? value)
     {
-        lock (_gate) DropReadSession();
-        using var s = new Nvapi.Session();
-        var p = profile == "global" ? s.BaseProfile() : s.ProfileForExe(profile, create: value is not null);
-        if (p == IntPtr.Zero) return; // resetting a setting on a profile that does not exist: nothing to do
-        if (value is { } v)
+        // The whole write holds the gate: a read that arrives meanwhile waits and then opens a session that sees the
+        // saved values, instead of loading the old ones and keeping them for ReadSessionLifetime.
+        lock (_gate)
         {
-            s.Set(p, settingId, v);
+            DropReadSession();
+            using var s = new Nvapi.Session();
+            var p = profile == "global" ? s.BaseProfile() : s.ProfileForExe(profile, create: value is not null);
+            if (p == IntPtr.Zero) return; // resetting a setting on a profile that does not exist: nothing to do
+            if (value is { } v)
+            {
+                s.Set(p, settingId, v);
+            }
+            else
+            {
+                s.Delete(p, settingId);
+                if (profile != "global") s.DeleteOwnProfileIfEmpty(profile);
+            }
+            s.Save();
         }
-        else
-        {
-            s.Delete(p, settingId);
-            if (profile != "global") s.DeleteOwnProfileIfEmpty(profile);
-        }
-        s.Save();
     }
 }
 

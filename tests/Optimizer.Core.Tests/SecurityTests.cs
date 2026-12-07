@@ -380,4 +380,15 @@ public class SecurityTests
             @"C:\ProgramData\Tunero\runtime");
         Assert.Equal([@"C:\ProgramData\Tunero\runtime\Tunero\abc123"], list);
     }
+
+    /// <summary>
+    /// The privilege helper on this test process's own token: a privilege every account holds and has on (change notify,
+    /// so nothing changes) gives a scope; a name Windows does not know gives null.
+    /// </summary>
+    [Fact]
+    public void PrivilegesAreEnabledOnlyWhenTheAccountHoldsThem()
+    {
+        using (var scope = TokenPrivileges.Enable("SeChangeNotifyPrivilege")) Assert.NotNull(scope);
+        Assert.Null(TokenPrivileges.Enable("SeNoSuchPrivilege"));
+    }
 }

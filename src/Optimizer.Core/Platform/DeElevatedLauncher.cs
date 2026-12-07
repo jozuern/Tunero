@@ -112,19 +112,8 @@ public static class DeElevatedLauncher
         {
             var service = TaskSchedulerCom.Connect();
             var folder = service.GetFolder("\\");
-            var def = service.NewTask(0);
-            var principal = def.Principal;
-            principal.UserId = user;
-            principal.LogonType = TaskSchedulerCom.LogonInteractiveToken;
-            principal.RunLevel = TaskSchedulerCom.RunLevelLua;
-            var settings = def.Settings;
-            settings.DisallowStartIfOnBatteries = false;
-            settings.StopIfGoingOnBatteries = false;
             // Task Scheduler ends the program itself when the watch below has given up.
-            settings.ExecutionTimeLimit = $"PT{(int)Math.Ceiling(limit.TotalMinutes) + 1}M";
-            var action = (TaskSchedulerCom.IExecAction)def.Actions.Create(TaskSchedulerCom.ActionExec);
-            action.Path = exe;
-            action.Arguments = arguments;
+            var def = OneTimeTask(service, user, $"PT{(int)Math.Ceiling(limit.TotalMinutes) + 1}M", exe, arguments);
             var task = folder.RegisterTaskDefinition(name, def, TaskSchedulerCom.CreateOrUpdate, null, null, TaskSchedulerCom.LogonInteractiveToken, null);
             var runAt = DateTime.Now;
             task.Run(null);
@@ -205,21 +194,13 @@ public static class DeElevatedLauncher
             var service = TaskSchedulerCom.Connect();
             folder = service.GetFolder("\\");
             DeleteLeftovers(folder);
-            var def = service.NewTask(0);
-            var principal = def.Principal;
-            principal.UserId = user;
-            principal.LogonType = TaskSchedulerCom.LogonInteractiveToken; // runs in the user's session with the user's token
-            principal.RunLevel = TaskSchedulerCom.RunLevelLua;             // not elevated
-            var settings = def.Settings;
-            settings.DisallowStartIfOnBatteries = false;
             var isUrl = target.Contains("://", StringComparison.Ordinal);
             // Task Scheduler ends a task's program when the time limit is reached: a link only starts the browser, but
             // an uninstaller or installer can run as long as the user needs (PT0S = no limit).
-            settings.ExecutionTimeLimit = isUrl ? "PT1M" : "PT0S";
-            var action = (TaskSchedulerCom.IExecAction)def.Actions.Create(TaskSchedulerCom.ActionExec);
-            action.Path = isUrl ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe") : target;
-            // The link in its escaped form: a quote inside the raw text could otherwise end the argument early.
-            action.Arguments = isUrl ? $"\"{(Uri.TryCreate(target, UriKind.Absolute, out var uri) ? uri.AbsoluteUri : target)}\"" : arguments ?? "";
+            var def = OneTimeTask(service, user, isUrl ? "PT1M" : "PT0S",
+                isUrl ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe") : target,
+                // The link in its escaped form: a quote inside the raw text could otherwise end the argument early.
+                isUrl ? $"\"{(Uri.TryCreate(target, UriKind.Absolute, out var uri) ? uri.AbsoluteUri : target)}\"" : arguments ?? "");
             var task = folder.RegisterTaskDefinition(name, def, TaskSchedulerCom.CreateOrUpdate, null, null, TaskSchedulerCom.LogonInteractiveToken, null);
             task.Run(null);
             // The task is deleted once it has started; waiting for that happens off the UI thread.
@@ -245,6 +226,33 @@ public static class DeElevatedLauncher
             }
         }
     }
+
+    /// <summary>
+    /// The definition of a one-time task (<see cref="TryTask"/>, <see cref="RunAsUserAndWaitAsync"/>): the program runs in
+    /// the user's session with the user's own token, not elevated, also on battery (and is not ended when the PC goes on
+    /// battery), at normal priority (a new task has 7, below normal, which every program it starts would inherit), until
+    /// <paramref name="timeLimit"/> (PT0S: none).
+    /// </summary>
+    private static TaskSchedulerCom.ITaskDefinition OneTimeTask(TaskSchedulerCom.ITaskService service, string user, string timeLimit, string exe, string arguments)
+    {
+        var def = service.NewTask(0);
+        var principal = def.Principal;
+        principal.UserId = user;
+        principal.LogonType = TaskSchedulerCom.LogonInteractiveToken;
+        principal.RunLevel = TaskSchedulerCom.RunLevelLua;
+        var settings = def.Settings;
+        settings.DisallowStartIfOnBatteries = false;
+        settings.StopIfGoingOnBatteries = false;
+        settings.Priority = NormalPriority;
+        settings.ExecutionTimeLimit = timeLimit;
+        var action = (TaskSchedulerCom.IExecAction)def.Actions.Create(TaskSchedulerCom.ActionExec);
+        action.Path = exe;
+        action.Arguments = arguments;
+        return def;
+    }
+
+    /// <summary>Task Scheduler priority 4: normal priority class (4 to 6 are normal, 7 and 8 below normal).</summary>
+    private const int NormalPriority = 4;
 
     /// <summary>One-time tasks of this process that are still waiting for <see cref="DeleteLater"/>.</summary>
     private static readonly HashSet<string> Pending = new(StringComparer.OrdinalIgnoreCase);

@@ -36,8 +36,6 @@ public static class WingetPackage
     public static bool IsPackageFolder(string? folder) =>
         folder is not null && new[] { Id, LegacyId }.Any(id => folder.Equals(id, StringComparison.OrdinalIgnoreCase) || folder.StartsWith(id + "_", StringComparison.OrdinalIgnoreCase));
 
-    public static string PowerShell => Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
-
     /// <summary>
     /// PowerShell arguments for the update, started as the signed-in user (never elevated): wait until this process has
     /// ended (winget cannot replace a running exe), run winget, keep the window open with <paramref name="failedText"/>
@@ -45,11 +43,11 @@ public static class WingetPackage
     /// </summary>
     public static string UpdateArguments(int processId, string exePath, string runningText, string failedText) =>
         Platform.PowerShellScript.Command(
-            $"Write-Host {Quote(runningText)}; " +
+            $"Write-Host {Platform.PowerShellScript.Quote(runningText)}; " +
             $"Wait-Process -Id {processId} -Timeout 60 -ErrorAction SilentlyContinue; " +
             $"winget upgrade --id {Id} --exact --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity; " +
-            $"if ($LASTEXITCODE -ne 0) {{ Read-Host {Quote(failedText)} }}; " +
-            $"Start-Process -FilePath {Quote(exePath)}", interactive: true);
+            $"if ($LASTEXITCODE -ne 0) {{ Read-Host {Platform.PowerShellScript.Quote(failedText)} }}; " +
+            $"Start-Process -FilePath {Platform.PowerShellScript.Quote(exePath)}", interactive: true);
 
     /// <summary>
     /// PowerShell arguments for the uninstall, started as the signed-in user (never elevated, winget refuses to remove a
@@ -60,24 +58,8 @@ public static class WingetPackage
     /// </summary>
     public static string UninstallArguments(string productCode, string processName, string runningText, string failedText) =>
         Platform.PowerShellScript.Command(
-            $"Write-Host {Quote(runningText)}; " +
-            $"Wait-Process -Name {Quote(processName)} -Timeout 60 -ErrorAction SilentlyContinue; " +
-            $"winget uninstall --product-code {Quote(productCode)} --accept-source-agreements --disable-interactivity; " +
-            $"if ($LASTEXITCODE -ne 0) {{ Read-Host {Quote(failedText)} }}", interactive: true);
-
-    /// <summary>
-    /// A PowerShell string in single quotes. PowerShell also ends such a string at the typographic single quotes, so every
-    /// one of them is doubled; double quotes would end the -Command argument and are left out.
-    /// </summary>
-    public static string Quote(string text)
-    {
-        var sb = new System.Text.StringBuilder("'");
-        foreach (var c in text)
-        {
-            if (c == '"') continue;
-            if (c is '\'' or '‘' or '’' or '‚' or '‛') sb.Append(c);
-            sb.Append(c);
-        }
-        return sb.Append('\'').ToString();
-    }
+            $"Write-Host {Platform.PowerShellScript.Quote(runningText)}; " +
+            $"Wait-Process -Name {Platform.PowerShellScript.Quote(processName)} -Timeout 60 -ErrorAction SilentlyContinue; " +
+            $"winget uninstall --product-code {Platform.PowerShellScript.Quote(productCode)} --accept-source-agreements --disable-interactivity; " +
+            $"if ($LASTEXITCODE -ne 0) {{ Read-Host {Platform.PowerShellScript.Quote(failedText)} }}", interactive: true);
 }

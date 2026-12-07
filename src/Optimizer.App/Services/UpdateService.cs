@@ -216,7 +216,7 @@ public sealed class UpdateService(InstallFacts install, IDialogs dialogs, IShell
     public bool StartPackageManager(PackageInstall package, string arguments, out int? elevatedProcessId)
     {
         elevatedProcessId = null;
-        if (package.RunsAsUser) return _launch.OpenAsUser(WingetPackage.PowerShell, arguments, install.Elevation);
+        if (package.RunsAsUser) return _launch.OpenAsUser(PowerShellScript.ExePath, arguments, install.Elevation);
         try
         {
             var psi = ProcessLauncher.Info(PowerShellScript.Exe, arguments, hidden: false);

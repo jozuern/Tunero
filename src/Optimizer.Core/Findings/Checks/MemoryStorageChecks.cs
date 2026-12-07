@@ -151,7 +151,7 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
                 ["profileName"] = menu?.ProfileName ?? (first.Type == "DDR5" && p.Cpu?.Vendor == Vendor.Amd ? "EXPO" : "XMP"),
                 ["menuPath"] = menu?.Path ?? "",
                 ["menuUnverified"] = menu is { Verified: false } ? "yes" : "",
-                ["board"] = $"{p.Firmware?.BoardManufacturer} {p.Firmware?.BoardProduct}".Trim(),
+                ["board"] = p.Firmware?.Board ?? "",
                 ["fourDimmMts"] = fourDimmLimit?.ToString() ?? "",
             },
         };
@@ -222,9 +222,10 @@ public sealed class DualChannelCheck : IPhysicalHardwareCheck
             Facts =
             [
                 new("fact.ramModuleCount", modules.Count.ToString()),
-                .. modules.Select((m, i) => new Fact("fact.ramSlot", $"{m.DeviceLocator} / {m.BankLabel}: {(channels[i] is { } ch ? $"Channel {ch}" : "?")}")),
+                .. modules.Select((m, i) => new Fact("fact.ramSlot",
+                    channels[i] is { } ch ? Docs.Labels.Compose("ramSlotChannel", m.DeviceLocator, m.BankLabel, ch.ToString()) : $"{m.DeviceLocator} / {m.BankLabel}: ?")),
             ],
-            Params = new Dictionary<string, string> { ["board"] = $"{p.Firmware?.BoardManufacturer} {p.Firmware?.BoardProduct}".Trim() },
+            Params = new Dictionary<string, string> { ["board"] = p.Firmware?.Board ?? "" },
         };
     }
 }
@@ -327,7 +328,7 @@ public sealed class GamesOnHddCheck : IFindingCheck
                 InstanceKey = group.First().Library,
                 Subject = library,
                 Kind = FindingKind.Finding,
-                Status = disk.MediaType == "HDD" ? FindingStatus.Problem : disk.MediaType == "Unspecified" ? FindingStatus.Unknown : FindingStatus.Ok,
+                Status = disk.MediaType == DiskMedia.Hdd ? FindingStatus.Problem : disk.MediaType == DiskMedia.Unspecified ? FindingStatus.Unknown : FindingStatus.Ok,
                 Variant = disk.IsSmrSuspect ? "smr" : null,
                 // SMR mainly slows sustained writes (installs, updates), not the reads during play: same impact.
                 Impact = 3,
@@ -335,7 +336,7 @@ public sealed class GamesOnHddCheck : IFindingCheck
                 Facts =
                 [
                 .. group.Select(x => new Fact("fact.library", x.Library)),
-                    new("fact.disk", $"{disk.FriendlyName} ({disk.MediaType}, {disk.BusType})"),
+                    new("fact.disk", FactValues.Disk(disk.FriendlyName, disk.MediaType, disk.BusType)),
                     new("fact.smr", disk.IsSmrSuspect ? "@yes" : "@no"),
                 ],
                 Params = new Dictionary<string, string> { ["library"] = library, ["disk"] = disk.FriendlyName },
@@ -360,7 +361,7 @@ public sealed class TrimCheck : IFindingCheck
             if (p.ProbeFailed("Storage") || p.Storage?.DisksUnread == true) yield return Finding.NotRead(Id);
             yield break;
         }
-        if (!p.Storage.Disks.Any(d => d.MediaType == "SSD")) yield break;
+        if (!p.Storage.Disks.Any(d => d.MediaType == DiskMedia.Ssd)) yield break;
         var trim = p.Extras?.Trim;
         yield return new Finding
         {

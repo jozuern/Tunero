@@ -158,7 +158,7 @@ public sealed partial class Updater(HttpMessageHandler? handler = null, string? 
 
     private static void DeleteIfThere(string path)
     {
-        if (File.Exists(path) || Directory.Exists(path)) SafeDelete.DeleteFile(path);
+        if (File.Exists(path) || Directory.Exists(path)) SafeDelete.DeleteEntry(path);
     }
 
     /// <summary>

@@ -398,8 +398,8 @@ public static partial class PackageManagers
     /// </summary>
     public static string ScoopUpdateArguments(string scoopPs1, string doneText)
     {
-        var scoop = WingetPackage.Quote(scoopPs1);
-        return PowerShellScript.Command($"& {scoop} update; & {scoop} update *; Read-Host {WingetPackage.Quote(doneText)}", interactive: true, bypassPolicy: true);
+        var scoop = PowerShellScript.Quote(scoopPs1);
+        return PowerShellScript.Command($"& {scoop} update; & {scoop} update *; Read-Host {PowerShellScript.Quote(doneText)}", interactive: true, bypassPolicy: true);
     }
 
     /// <summary>"Microsoft.WindowsStore_22608.1401.7.0_x64__8wekyb3d8bbwe" -> 22608.1401.7.0; bundles and other packages -> null.</summary>

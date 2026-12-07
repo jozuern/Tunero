@@ -27,7 +27,7 @@ public static class TrustedPath
         {
             var full = Path.GetFullPath(path);
             if (!IsOnLocalFixedDrive(full) || !File.Exists(full) || !SafeDelete.HasNoLinks(full)) return false;
-            if (!Check(new FileInfo(full).GetAccessControl())) return false;
+            if (!Check(new FileInfo(full).GetAccessControl(), Changing, GenericWriting)) return false;
             return FolderChainIsAdminOnly(new DirectoryInfo(Path.GetDirectoryName(full)!));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or System.Security.SecurityException)
@@ -49,7 +49,7 @@ public static class TrustedPath
         {
             var full = Path.GetFullPath(path);
             if (!IsOnLocalFixedDrive(full) || !File.Exists(full) || !SafeDelete.HasNoLinks(full)) return false;
-            if (!Check(new FileInfo(full).GetAccessControl())) return false;
+            if (!Check(new FileInfo(full).GetAccessControl(), Changing, GenericWriting)) return false;
             return FolderIsAdminOnlyBelowSharedFolders(new DirectoryInfo(Path.GetDirectoryName(full)!));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or System.Security.SecurityException)
@@ -79,10 +79,10 @@ public static class TrustedPath
 
     private static bool FolderIsAdminOnlyBelowSharedFolders(DirectoryInfo folder)
     {
-        if ((folder.Attributes & FileAttributes.ReparsePoint) != 0 || !Check(folder.GetAccessControl())) return false;
+        if ((folder.Attributes & FileAttributes.ReparsePoint) != 0 || !Check(folder.GetAccessControl(), Changing, GenericWriting)) return false;
         for (var dir = folder.Parent; dir?.Parent is not null; dir = dir.Parent)
         {
-            if ((dir.Attributes & FileAttributes.ReparsePoint) != 0 || !Check(dir.GetAccessControl(), Replacing)) return false;
+            if ((dir.Attributes & FileAttributes.ReparsePoint) != 0 || !Check(dir.GetAccessControl(), Replacing, GenericAll)) return false;
         }
         return true;
     }
@@ -118,7 +118,7 @@ public static class TrustedPath
         {
             // The drive root lets users create folders by default; what matters is that they cannot change the folders below.
             if (dir.Parent is null) break;
-            if ((dir.Attributes & FileAttributes.ReparsePoint) != 0 || !Check(dir.GetAccessControl())) return false;
+            if ((dir.Attributes & FileAttributes.ReparsePoint) != 0 || !Check(dir.GetAccessControl(), Changing, GenericWriting)) return false;
         }
         return true;
     }
@@ -136,20 +136,12 @@ public static class TrustedPath
     /// <summary>GENERIC_ALL alone: it includes delete and permission rights, GENERIC_WRITE does not.</summary>
     private const int GenericAll = 0x10000000;
 
-    private static bool Check(FileSystemSecurity security, FileSystemRights forbidden)
-    {
-        if (!IsTrusted(security.GetOwner(typeof(SecurityIdentifier)))) return false;
-        foreach (FileSystemAccessRule rule in security.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier)))
-        {
-            if (rule.AccessControlType != AccessControlType.Allow || IsTrusted(rule.IdentityReference)) continue;
-            if ((rule.PropagationFlags & PropagationFlags.InheritOnly) != 0) continue;
-            if (rule.IdentityReference == CreatorOwner) continue;
-            if ((rule.FileSystemRights & forbidden) != 0 || ((int)rule.FileSystemRights & GenericAll) != 0) return false;
-        }
-        return true;
-    }
-
-    private static bool Check(FileSystemSecurity security)
+    /// <summary>
+    /// True when the owner is trusted and no other account is allowed any of <paramref name="forbidden"/> or the generic
+    /// bits <paramref name="genericForbidden"/>: <see cref="Changing"/> and <see cref="GenericWriting"/> for a file and its
+    /// own folder, <see cref="Replacing"/> and <see cref="GenericAll"/> for the folders above.
+    /// </summary>
+    private static bool Check(FileSystemSecurity security, FileSystemRights forbidden, int genericForbidden)
     {
         if (!IsTrusted(security.GetOwner(typeof(SecurityIdentifier)))) return false;
         foreach (FileSystemAccessRule rule in security.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier)))
@@ -159,7 +151,7 @@ public static class TrustedPath
             if ((rule.PropagationFlags & PropagationFlags.InheritOnly) != 0) continue;
             // CREATOR OWNER rights only reach files someone creates, which the other rules decide.
             if (rule.IdentityReference == CreatorOwner) continue;
-            if ((rule.FileSystemRights & Changing) != 0 || ((int)rule.FileSystemRights & GenericWriting) != 0) return false;
+            if ((rule.FileSystemRights & forbidden) != 0 || ((int)rule.FileSystemRights & genericForbidden) != 0) return false;
         }
         return true;
     }

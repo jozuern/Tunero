@@ -139,10 +139,6 @@ public static class Winget
         ? $"upgrade --all --scope {scope} --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity"
         : throw new ArgumentException($"unknown scope {scope}");
 
-    /// <summary>Starts the upgrade of the per-user packages as the signed-in user, in its own window.</summary>
-    public static DeElevatedLauncher.Path UpgradeAllForUser(string winget, ElevationInfo? elevation) =>
-        DeElevatedLauncher.Open(winget, UpgradeAllArguments("user"), elevation);
-
     /// <summary>Only the two values winget documents; anything else is left out.</summary>
     private static string ScopeArgument(string? scope) => scope is "machine" or "user" ? $" --scope {scope}" : "";
 
@@ -307,30 +303,28 @@ public static class Winget
     /// could not be opened) throws with winget's own last line, instead of reading as "nothing found". A winget that has
     /// not answered within <see cref="ToolTimeouts.PackageList"/> is ended (<see cref="TimeoutException"/>).
     /// </summary>
-    public static async Task<IReadOnlyList<WingetSearchResult>> SearchAsync(IProcessRunner processes, string winget, string query, CancellationToken ct)
-    {
-        var output = new System.Text.StringBuilder();
-        var code = await processes.RunAsync(winget, SearchArguments(query), ToolTimeouts.PackageList, ct, new SynchronousProgress(l => { lock (output) output.AppendLine(l); }));
-        string text;
-        lock (output) text = output.ToString();
-        var found = ParseSearch(text);
-        if (found.Count == 0 && code is not (0 or NoPackagesFound))
-            throw new InvalidOperationException(text.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0) ?? $"winget 0x{code:X8}");
-        return found;
-    }
+    public static Task<IReadOnlyList<WingetSearchResult>> SearchAsync(IProcessRunner processes, string winget, string query, CancellationToken ct) =>
+        RunTableAsync(processes, winget, SearchArguments(query), ParseSearch, ct);
 
     /// <summary>
     /// Runs winget upgrade (the list only) with the trusted winget: the packages with a newer version in its repository.
     /// A failed run (the source could not be opened) throws with winget's own last line, and a winget that does not answer
     /// is ended, as <see cref="SearchAsync"/> does.
     /// </summary>
-    public static async Task<IReadOnlyList<WingetUpgrade>> ListUpgradesAsync(IProcessRunner processes, string winget, CancellationToken ct)
+    public static Task<IReadOnlyList<WingetUpgrade>> ListUpgradesAsync(IProcessRunner processes, string winget, CancellationToken ct) =>
+        RunTableAsync(processes, winget, UpgradesArguments, ParseUpgrades, ct);
+
+    /// <summary>
+    /// Runs a winget command that prints a table and parses it. Nothing found with an exit code other than success or
+    /// "no packages found" is a failure, reported with winget's last line.
+    /// </summary>
+    private static async Task<IReadOnlyList<T>> RunTableAsync<T>(IProcessRunner processes, string winget, string arguments, Func<string, IReadOnlyList<T>> parse, CancellationToken ct)
     {
         var output = new System.Text.StringBuilder();
-        var code = await processes.RunAsync(winget, UpgradesArguments, ToolTimeouts.PackageList, ct, new SynchronousProgress(l => { lock (output) output.AppendLine(l); }));
+        var code = await processes.RunAsync(winget, arguments, ToolTimeouts.PackageList, ct, new SynchronousProgress(l => { lock (output) output.AppendLine(l); }));
         string text;
         lock (output) text = output.ToString();
-        var found = ParseUpgrades(text);
+        var found = parse(text);
         if (found.Count == 0 && code is not (0 or NoPackagesFound))
             throw new InvalidOperationException(text.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0) ?? $"winget 0x{code:X8}");
         return found;

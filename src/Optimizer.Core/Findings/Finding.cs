@@ -8,6 +8,32 @@ public enum FindingStatus { Ok, Problem, Unsupported, Unknown, Info }
 
 public enum FindingKind { Finding, Advisor, GameAccess }
 
+public static class FindingKinds
+{
+    /// <summary>The kind of a result from its explanation page id: "A." advisor, "G." game access, everything else a finding.</summary>
+    public static FindingKind FromId(string? id) =>
+        id?.StartsWith("A.", StringComparison.Ordinal) == true ? FindingKind.Advisor
+        : id?.StartsWith("G.", StringComparison.Ordinal) == true ? FindingKind.GameAccess
+        : FindingKind.Finding;
+}
+
+/// <summary>Fact values several checks share, as label keys or composed values so their words follow the UI language.</summary>
+public static class FactValues
+{
+    /// <summary>"Samsung SSD 990 PRO (SSD, NVMe)".</summary>
+    public static string Disk(string name, DiskMedia media, DiskBus bus) => Docs.Labels.Compose("diskType", name, $"@media{media}", $"@bus{bus}");
+
+    /// <summary>The graphics card a display is connected to: its name, else its maker, else unknown.</summary>
+    public static string Adapter(string? name, Vendor vendor) => name ?? vendor.Name() ?? "@unknown";
+
+    /// <summary>"GPT" or "MBR"; unknown when it was not read.</summary>
+    public static string PartitionStyle(PartitionStyle? style) =>
+        style is null or Hardware.PartitionStyle.Unknown ? "@unknown" : style.Value.ToString().ToUpperInvariant();
+
+    /// <summary>The BIOS version with its date; unknown without firmware data.</summary>
+    public static string Bios(FirmwareInfo? firmware) => firmware?.BiosLabel is { Length: > 0 } label ? label : "@unknown";
+}
+
 /// <summary>Effect tags.</summary>
 public static class Effect
 {
@@ -62,8 +88,7 @@ public sealed record Finding
     public static Finding NotRead(string id) => new()
     {
         Id = id,
-        Kind = id.StartsWith("A.", StringComparison.Ordinal) ? FindingKind.Advisor
-            : id.StartsWith("G.", StringComparison.Ordinal) ? FindingKind.GameAccess : FindingKind.Finding,
+        Kind = FindingKinds.FromId(id),
         Status = FindingStatus.Unknown,
     };
 }
@@ -74,12 +99,7 @@ public interface IFindingCheck
     IReadOnlyList<string> DocIds { get; }
 
     /// <summary>Kind of the results (used for the Unknown result when the check fails). Default: from the doc id prefix.</summary>
-    FindingKind Kind => DocIds.FirstOrDefault() switch
-    {
-        { } id when id.StartsWith("A.", StringComparison.Ordinal) => FindingKind.Advisor,
-        { } id when id.StartsWith("G.", StringComparison.Ordinal) => FindingKind.GameAccess,
-        _ => FindingKind.Finding,
-    };
+    FindingKind Kind => FindingKinds.FromId(DocIds.FirstOrDefault());
 
     IEnumerable<Finding> Evaluate(HardwareProfile profile, CatalogData catalog);
 }

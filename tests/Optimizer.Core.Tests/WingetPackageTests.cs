@@ -18,14 +18,6 @@ public class WingetPackageTests
     public void RecognizesTheWingetPackageFolder(string exe, bool expected) =>
         Assert.Equal(expected, WingetPackage.PackageFolder(exe) is not null);
 
-    [Theory]
-    [InlineData("plain", "'plain'")]
-    [InlineData("it's", "'it''s'")]
-    [InlineData("it\u2019s", "'it\u2019\u2019s'")]
-    [InlineData("say \"hi\"", "'say hi'")]
-    [InlineData(@"C:\Users\O'Brien\Tunero (1).exe", @"'C:\Users\O''Brien\Tunero (1).exe'")]
-    public void QuotesForPowerShell(string text, string expected) => Assert.Equal(expected, WingetPackage.Quote(text));
-
     [Fact]
     public void UpdateWaitsForTheAppThenRunsWingetForThisPackageAndStartsTheAppAgain()
     {

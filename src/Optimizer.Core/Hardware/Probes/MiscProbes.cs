@@ -82,10 +82,10 @@ public static class StorageProbe
                 return new PhysicalDisk(
                     r.Int("DeviceId") ?? -1,
                     name,
-                    r.Int("MediaType") switch { 3 => "HDD", 4 => "SSD", 5 => "SCM", _ => "Unspecified" },
-                    r.Int("BusType") switch { 17 => "NVMe", 11 => "SATA", 7 => "USB", 10 => "SAS", 8 => "RAID", 1 => "SCSI", 3 => "ATA", _ => "Other" },
+                    DiskCodes.Media(r.Int("MediaType")),
+                    DiskCodes.Bus(r.Int("BusType")),
                     r.Long("Size") ?? 0,
-                    r.Int("HealthStatus") switch { 0 => "Healthy", 1 => "Warning", 2 => "Unhealthy", _ => "Unknown" },
+                    DiskCodes.Health(r.Int("HealthStatus")),
                     catalog.Storage.IsSmr(model) || catalog.Storage.IsSmr(name));
             })
             .ToList();
@@ -210,25 +210,53 @@ public static partial class SoftwareProbe
             if (Reg.HklmString($@"SOFTWARE\WOW6432Node\GOG.com\Games\{id}", "path") is { Length: > 0 } path) folders.Add(path);
         foreach (var id in Reg.HklmSubKeys(@"SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs"))
             if (Reg.HklmString($@"SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs\{id}", "InstallDir") is { Length: > 0 } path) folders.Add(path.Replace('/', '\\'));
-        return folders.Where(f => Path.IsPathFullyQualified(f) && Directory.Exists(f)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return folders.Where(f => IsLocalFolder(f) && Directory.Exists(f)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    private static IEnumerable<string> SteamLibraries(string steamPath)
+    /// <summary>
+    /// A path on a local drive letter ("D:\SteamLibrary"). The library and install paths come from files standard users
+    /// can write: a network share ("\\host\share") would make this elevated scan sign in to that host and wait for it,
+    /// and a device or relative path is never a game folder.
+    /// </summary>
+    internal static bool IsLocalPath(string path) =>
+        path.Length >= 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '\\' or '/' && Path.IsPathFullyQualified(path);
+
+    /// <summary><see cref="IsLocalPath"/> on a drive Windows reports as a local disk (not a network drive or an optical drive).</summary>
+    private static bool IsLocalFolder(string path)
     {
-        var vdf = Path.Combine(steamPath, "steamapps", "libraryfolders.vdf");
-        if (!File.Exists(vdf)) return [steamPath];
+        if (!IsLocalPath(path)) return false;
         try
         {
-            return VdfPathRegex().Matches(File.ReadAllText(vdf)).Select(m => m.Groups[1].Value.Replace(@"\\", @"\")).ToList();
+            return new DriveInfo(path[..1]).DriveType is DriveType.Fixed or DriveType.Removable;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>The Steam library folders from libraryfolders.vdf (the Steam folder itself without it); local folders only.</summary>
+    internal static IReadOnlyList<string> SteamLibraries(string steamPath)
+    {
+        var vdf = Path.Combine(steamPath, "steamapps", "libraryfolders.vdf");
+        List<string> paths;
+        try
+        {
+            paths = File.Exists(vdf) ? VdfPathRegex().Matches(File.ReadAllText(vdf)).Select(m => m.Groups[1].Value.Replace(@"\\", @"\")).ToList() : [steamPath];
         }
         catch (Exception)
         {
-            return [steamPath];
+            paths = [steamPath];
         }
+        return paths.Where(IsLocalFolder).ToList();
     }
 
+    /// <summary>An appmanifest's installdir: one folder name under steamapps\common, never a path that leads elsewhere.</summary>
+    internal static bool IsSingleFolderName(string dir) =>
+        dir.Length > 0 && dir.Trim() is not ("." or "..") && dir.IndexOfAny(['\\', '/', ':']) < 0 && dir.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+
     /// <summary>Installed Steam games from appmanifest_*.acf (name, installdir) and a best guess for the game's main exe.</summary>
-    private static List<InstalledGame> SteamGames(IEnumerable<string> libraries)
+    internal static List<InstalledGame> SteamGames(IEnumerable<string> libraries)
     {
         var games = new List<InstalledGame>();
         foreach (var lib in libraries)
@@ -242,7 +270,7 @@ public static partial class SoftwareProbe
                     var text = File.ReadAllText(manifest);
                     var name = AcfValue(text, "name");
                     var dir = AcfValue(text, "installdir");
-                    if (name is null || dir is null) continue;
+                    if (name is null || dir is null || !IsSingleFolderName(dir)) continue;
                     var installDir = Path.Combine(apps, "common", dir);
                     if (!Directory.Exists(installDir)) continue;
                     games.Add(new InstalledGame(name, "Steam", installDir, GuessExecutable(installDir)));

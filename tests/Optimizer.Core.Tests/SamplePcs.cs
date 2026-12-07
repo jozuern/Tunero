@@ -79,7 +79,7 @@ internal static class SamplePcs
             personality == PowerPersonality.PowerSaver ? "Power saver" : "Balanced", personality, 100, 5, boost, null, true, false, laptop, laptop ? 80 : null);
 
     private static StorageInfo Ssd(long size = 2_000_000_000_000) =>
-        new([new PhysicalDisk(0, "Samsung SSD 990 PRO 2TB", "SSD", "NVMe", size, "Healthy", false)],
+        new([new PhysicalDisk(0, "Samsung SSD 990 PRO 2TB", DiskMedia.Ssd, DiskBus.Nvme, size, DiskHealthStatus.Healthy, false)],
             [new Volume(@"C:\", "", size, size / 2, 0, true)]);
 
     private static NetworkAdapterInfo Ethernet(long bps = 1_000_000_000) => new("Ethernet", "Realtek PCIe 2.5GbE Family Controller", "Ethernet", bps, true);
@@ -156,7 +156,7 @@ internal static class SamplePcs
         Displays = [Display("DELL P2219H", false, 1920, 1080, 60, 60, Vendor.Intel, "Intel(R) UHD Graphics 630")],
         Firmware = Firmware(new DateTime(2018, 9, 20), "0P03DX", memoryIntegrity: false),
         Power = Power(PowerPersonality.PowerSaver, laptop: false),
-        Storage = new StorageInfo([new PhysicalDisk(0, "ST1000DM010-2EP102", "HDD", "SATA", 1_000_000_000_000, "Healthy", false)],
+        Storage = new StorageInfo([new PhysicalDisk(0, "ST1000DM010-2EP102", DiskMedia.Hdd, DiskBus.Sata, 1_000_000_000_000, DiskHealthStatus.Healthy, false)],
             [new Volume(@"C:\", "", 1_000_000_000_000, 300_000_000_000, 0, true)]),
         Network = [Ethernet()],
         Software = new SoftwareInfo([], [], []),

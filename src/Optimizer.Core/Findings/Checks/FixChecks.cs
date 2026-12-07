@@ -188,7 +188,8 @@ public sealed class GpuPreferenceCheck(IRegistryRoots? registry) : IFindingCheck
             Effects = [Effect.Fps],
             Facts =
             [
-                new("fact.gpusDetected", string.Join(", ", p.Gpus.Where(g => g.Kind is GpuKind.Integrated or GpuKind.Discrete).Select(g => $"{g.Name} ({g.Kind})"))),
+                new("fact.gpusDetected", Docs.Labels.List(p.Gpus.Where(g => g.Kind is GpuKind.Integrated or GpuKind.Discrete)
+                    .Select(g => Docs.Labels.Compose("gpuWithKind", g.Name, g.Kind == GpuKind.Integrated ? "@gpuKindIntegrated" : "@gpuKindDiscrete")))),
                 .. missing.Take(12).Select(g => new Fact("fact.gameWithoutPreference", g.Name)),
             ],
             Fix = missing.Count > 0 ? RuntimeFixes.GpuPreference(missing) : null,

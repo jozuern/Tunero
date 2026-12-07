@@ -27,9 +27,9 @@ public static class SystemRepair
 
 public sealed record DiskHealth(
     string Name,
-    string MediaType,
-    string BusType,
-    string Health,
+    DiskMedia MediaType,
+    DiskBus BusType,
+    DiskHealthStatus Health,
     int? TemperatureC,
     int? TemperatureMaxC,
     int? WearPercent,
@@ -38,9 +38,9 @@ public sealed record DiskHealth(
     long? PowerOnHours)
 {
     /// <summary>Windows' own verdict (HealthStatus) or an SSD that used 90 % or more of its rated write endurance.</summary>
-    public bool IsProblem => Health is "Warning" or "Unhealthy" || WearPercent >= 90 || ReadErrorsUncorrected > 0 || WriteErrorsUncorrected > 0;
+    public bool IsProblem => Health is DiskHealthStatus.Warning or DiskHealthStatus.Unhealthy || WearPercent >= 90 || ReadErrorsUncorrected > 0 || WriteErrorsUncorrected > 0;
 
-    public bool IsCritical => Health == "Unhealthy" || WriteErrorsUncorrected > 0;
+    public bool IsCritical => Health == DiskHealthStatus.Unhealthy || WriteErrorsUncorrected > 0;
 
     /// <summary>The disk number Windows uses (MSFT_PhysicalDisk.DeviceId): two drives of the same model differ here.</summary>
     public string DeviceId { get; init; } = "";
@@ -73,9 +73,9 @@ public static class DiskHealthReader
             counters.TryGetValue(d.Str("DeviceId"), out var c);
             list.Add(new DiskHealth(
                 d.Str("FriendlyName"),
-                d.Int("MediaType") switch { 3 => "HDD", 4 => "SSD", 5 => "SCM", _ => "Unspecified" },
-                d.Int("BusType") switch { 17 => "NVMe", 11 => "SATA", 7 => "USB", 8 => "RAID", 10 => "SAS", _ => "Other" },
-                d.Int("HealthStatus") switch { 0 => "Healthy", 1 => "Warning", 2 => "Unhealthy", _ => "Unknown" },
+                DiskCodes.Media(d.Int("MediaType")),
+                DiskCodes.Bus(d.Int("BusType")),
+                DiskCodes.Health(d.Int("HealthStatus")),
                 Positive(c, "Temperature"),
                 Positive(c, "TemperatureMax"),
                 c is null ? null : (int?)Number(c, "Wear"),

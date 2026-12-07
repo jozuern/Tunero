@@ -84,6 +84,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Loc.Instance.LanguageChanged += (_, _) =>
         {
             Rebuild();
+            // Facts hold numbers in the format of the language the checks ran in: they run again in the new one.
+            _state.ReevaluateForLanguageAsync().Forget("findings in the new language");
             OnPropertyChanged(nameof(ReapplyHint));
             OnPropertyChanged(nameof(StartMenuHint));
             foreach (var page in new PageViewModel[] { Debloat, Cleanup, Storage, Startup, ServicesPage, Apps, Tools, InstallMedia, Health }) page.OnLanguageChanged();

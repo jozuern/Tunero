@@ -30,15 +30,25 @@ public static partial class CrashReport
         return Sanitize(sb.ToString(), Environment.UserName, Environment.MachineName);
     }
 
-    /// <summary>Removes what identifies the user: profile paths, account SIDs, the account name and the computer name.</summary>
+    /// <summary>
+    /// Removes what identifies the user: profile paths, account SIDs, the account name and the computer name. The names
+    /// are replaced only as whole words, so an account called "Tim" leaves "TimeoutException" readable.
+    /// </summary>
     public static string Sanitize(string text, string? userName, string? machineName)
     {
         text = ProfilePath().Replace(text, "%USERPROFILE%");
-        text = Regex.Replace(text, @"S-1-5-21(-\d+){3,4}", "<sid>");
-        if (userName is { Length: >= 3 }) text = Regex.Replace(text, Regex.Escape(userName), "<user>", RegexOptions.IgnoreCase);
-        if (machineName is { Length: >= 3 }) text = Regex.Replace(text, Regex.Escape(machineName), "<pc>", RegexOptions.IgnoreCase);
+        text = AccountSid().Replace(text, "<sid>");
+        if (userName is { Length: >= 3 }) text = WholeWord(userName).Replace(text, "<user>");
+        if (machineName is { Length: >= 3 }) text = WholeWord(machineName).Replace(text, "<pc>");
         return text;
     }
+
+    /// <summary>The name, ignoring case, with no letter, digit or underscore right before or after it.</summary>
+    private static Regex WholeWord(string name) =>
+        new(@"(?<![\p{L}\p{N}_])" + Regex.Escape(name) + @"(?![\p{L}\p{N}_])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    [GeneratedRegex(@"S-1-5-21(-\d+){3,4}")]
+    private static partial Regex AccountSid();
 
     /// <summary>Writes the report for the next start; never throws (it runs while the app fails).</summary>
     public static void Save(string report)

@@ -144,14 +144,14 @@ public sealed record PackageInstall(PackageManager Manager, string Name, string 
     {
         if (Manager == PackageManager.Winget) return WingetPackage.UpdateArguments(processId, exePath, runningText, failedText);
         var command = Manager == PackageManager.Chocolatey
-            ? $"& {WingetPackage.Quote(choco ?? throw new ArgumentNullException(nameof(choco)))} upgrade {ChocolateyId} --yes --no-progress {Apps.Chocolatey.IgnoreHttpCache}"
+            ? $"& {PowerShellScript.Quote(choco ?? throw new ArgumentNullException(nameof(choco)))} upgrade {ChocolateyId} --yes --no-progress {Apps.Chocolatey.IgnoreHttpCache}"
             : $"scoop update {ScoopName}";
-        var exe = WingetPackage.Quote(ExeAfterUpdate(exePath));
+        var exe = PowerShellScript.Quote(ExeAfterUpdate(exePath));
         var versionCheck = expectedVersion is null ? null
             : $"$v = (Get-Item -LiteralPath {exe} -ErrorAction SilentlyContinue).VersionInfo.FileVersion; " +
-              $"$ok = $ok -and $v -and ([version]$v -ge [version]{WingetPackage.Quote(System.Version.Parse(expectedVersion).ToString())})";
+              $"$ok = $ok -and $v -and ([version]$v -ge [version]{PowerShellScript.Quote(System.Version.Parse(expectedVersion).ToString())})";
         return Window(
-            $"Write-Host {WingetPackage.Quote(runningText)}; " +
+            $"Write-Host {PowerShellScript.Quote(runningText)}; " +
             $"Wait-Process -Id {processId} -Timeout 60 -ErrorAction SilentlyContinue; " +
             Run(command, failedText, versionCheck) +
             $"; Start-Process -FilePath {exe}");
@@ -172,7 +172,7 @@ public sealed record PackageInstall(PackageManager Manager, string Name, string 
     private static string Run(string command, string failedText, string? check = null) =>
         $"$global:LASTEXITCODE = 0; {command}; $ok = $? -and $LASTEXITCODE -eq 0; " +
         (check is null ? "" : check + "; ") +
-        $"if (-not $ok) {{ Read-Host {WingetPackage.Quote(failedText)} }}";
+        $"if (-not $ok) {{ Read-Host {PowerShellScript.Quote(failedText)} }}";
 
     /// <summary>
     /// PowerShell arguments for the uninstall: wait until every process named <paramref name="processName"/> has ended,
@@ -183,11 +183,11 @@ public sealed record PackageInstall(PackageManager Manager, string Name, string 
     {
         if (Manager == PackageManager.Winget) return WingetPackage.UninstallArguments(Name, processName, runningText, failedText);
         var command = Manager == PackageManager.Chocolatey
-            ? $"& {WingetPackage.Quote(choco ?? throw new ArgumentNullException(nameof(choco)))} uninstall {ChocolateyId} --yes --no-progress"
+            ? $"& {PowerShellScript.Quote(choco ?? throw new ArgumentNullException(nameof(choco)))} uninstall {ChocolateyId} --yes --no-progress"
             : $"scoop uninstall {ScoopName}";
         return Window(
-            $"Write-Host {WingetPackage.Quote(runningText)}; " +
-            $"Wait-Process -Name {WingetPackage.Quote(processName)} -Timeout 60 -ErrorAction SilentlyContinue; " +
+            $"Write-Host {PowerShellScript.Quote(runningText)}; " +
+            $"Wait-Process -Name {PowerShellScript.Quote(processName)} -Timeout 60 -ErrorAction SilentlyContinue; " +
             Run(command, failedText));
     }
 }

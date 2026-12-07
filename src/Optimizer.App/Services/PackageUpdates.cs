@@ -68,7 +68,7 @@ public sealed class PackageUpdates(Launch launch, ElevationInfo? elevation)
                     results.Add(Chocolatey.IsSuccess(choco) ? l["Apps_ChocoDone"] : l.Format("Apps_ChocoUpdateFailed", choco));
                     break;
                 case ManagerKind.Scoop when m.Run == ManagerRun.AsUser:
-                    var scoop = launch.OpenAsUser(WingetPackage.PowerShell, PackageManagers.ScoopUpdateArguments(m.Path, l["Apps_ScoopWindowDone"]), elevation);
+                    var scoop = launch.OpenAsUser(PowerShellScript.ExePath, PackageManagers.ScoopUpdateArguments(m.Path, l["Apps_ScoopWindowDone"]), elevation);
                     results.Add(scoop ? l["Apps_ScoopStarted"] : l["Apps_ScoopNotStarted"]);
                     break;
                 case ManagerKind.Store:

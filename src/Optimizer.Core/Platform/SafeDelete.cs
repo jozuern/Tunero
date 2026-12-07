@@ -148,8 +148,8 @@ public static class SafeDelete
         {
             using var handle = CreateFileW(@"\\?\" + LongPath(Path.GetFullPath(path)).TrimEnd('\\'), FileReadAttributes,
                 FileShareRead | FileShareWrite | FileShareDelete, IntPtr.Zero, OpenExisting, FileFlagOpenReparsePoint | FileFlagBackupSemantics, IntPtr.Zero);
-            if (handle.IsInvalid || !GetFileInformationByHandleEx(handle, FileAttributeTagInfoClass, out var info, Marshal.SizeOf<FileAttributeTagInfo>())) return null;
-            return (info.FileAttributes, (info.FileAttributes & (uint)FileAttributes.ReparsePoint) != 0 ? info.ReparseTag : 0);
+            if (handle.IsInvalid || ReadAttributes(handle) is not { } read) return null;
+            return (read.Attributes, (read.Attributes & (uint)FileAttributes.ReparsePoint) != 0 ? read.Tag : 0);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -158,9 +158,27 @@ public static class SafeDelete
     }
 
     private static bool IsRealFolder(SafeFileHandle handle) =>
-        GetFileInformationByHandleEx(handle, FileAttributeTagInfoClass, out var info, Marshal.SizeOf<FileAttributeTagInfo>())
-        && (info.FileAttributes & (uint)FileAttributes.Directory) != 0
-        && (info.FileAttributes & (uint)FileAttributes.ReparsePoint) == 0;
+        ReadAttributes(handle) is { } read
+        && (read.Attributes & (uint)FileAttributes.Directory) != 0
+        && (read.Attributes & (uint)FileAttributes.ReparsePoint) == 0;
+
+    /// <summary>
+    /// The attributes and reparse tag through the handle. FAT32 and exFAT do not answer the attribute and tag class: there
+    /// the attributes come from the basic information of the same handle, and the tag is 0 (a file system that cannot
+    /// report a reparse tag has no reparse points). Null when neither can be read.
+    /// </summary>
+    private static (uint Attributes, uint Tag)? ReadAttributes(SafeFileHandle handle)
+    {
+        if (GetFileInformationByHandleEx(handle, FileAttributeTagInfoClass, out FileAttributeTagInfo info, Marshal.SizeOf<FileAttributeTagInfo>()))
+            return (info.FileAttributes, info.ReparseTag);
+        if (!ClassUnsupported(Marshal.GetLastWin32Error())) return null;
+        return GetFileInformationByHandleEx(handle, FileBasicInfoClass, out FileBasicInfo basic, Marshal.SizeOf<FileBasicInfo>())
+            ? (basic.FileAttributes, 0u)
+            : null;
+    }
+
+    /// <summary>The errors a file system gives for an information class it does not have (FAT32, exFAT).</summary>
+    private static bool ClassUnsupported(int error) => error is ErrorInvalidFunction or ErrorNotSupported or ErrorInvalidParameter;
 
     /// <summary>
     /// Creates a new file in a folder a standard user can write to and returns it open for writing. A name that already
@@ -179,8 +197,7 @@ public static class SafeDelete
             var final = FinalPath(handle);
             if (!string.Equals(final, expected, StringComparison.OrdinalIgnoreCase))
             {
-                var info = new FileDispositionInfoEx { Flags = DispositionDelete | DispositionPosixSemantics };
-                SetFileInformationByHandle(handle, FileDispositionInfoExClass, ref info, Marshal.SizeOf<FileDispositionInfoEx>());
+                MarkForDeletion(handle, clearReadOnly: false);
                 throw new IOException($"{expected} was created as {final}: removed again");
             }
             return new FileStream(handle, FileAccess.Write);
@@ -209,7 +226,7 @@ public static class SafeDelete
         }
         var folder = Path.GetDirectoryName(full)!;
         using var pin = Pin(folder, allowRoot: true) ?? throw new LinkedFolderException(folder);
-        if (File.Exists(full) || Directory.Exists(full)) DeleteFile(full);
+        if (File.Exists(full) || Directory.Exists(full)) DeleteEntry(full);
         using var stream = CreateNew(full);
         stream.Write(encoding.GetPreamble());
         stream.Write(encoding.GetBytes(text));
@@ -251,22 +268,66 @@ public static class SafeDelete
     /// <summary>Deletes the folder if it is empty (the call fails for a non-empty folder).</summary>
     public static void DeleteEmptyDirectory(string path) => Delete(path, directory: true);
 
+    /// <summary>
+    /// Deletes whatever has this name, for a path that should hold a file but may hold anything else (an export, a
+    /// shortcut, an update's leftovers): a file, a link itself (a junction or symbolic link, never its target) or an
+    /// empty folder goes; a folder with content is not deleted and IOException is thrown.
+    /// </summary>
+    public static void DeleteEntry(string path) => Delete(path, directory: true);
+
+    /// <param name="directory">
+    /// Opens with backup semantics, which a folder needs and a file accepts: then any entry goes (a non-empty folder fails).
+    /// Without it, a folder at the path cannot be opened and the call fails.
+    /// </param>
     private static void Delete(string path, bool directory)
     {
         // Long names: the final path never contains 8.3 short names (C:\Users\EXAMPL~1), the input may.
         var expected = LongPath(Path.GetFullPath(path)).TrimEnd('\\');
         var flags = FileFlagOpenReparsePoint | (directory ? FileFlagBackupSemantics : 0);
-        using var handle = CreateFileW(@"\\?\" + expected, Delete_ | FileReadAttributes, FileShareRead | FileShareWrite | FileShareDelete, IntPtr.Zero, OpenExisting, flags, IntPtr.Zero);
-        if (handle.IsInvalid) throw new IOException($"cannot open {expected}", new Win32Exception(Marshal.GetLastWin32Error()));
+        const uint share = FileShareRead | FileShareWrite | FileShareDelete;
+        // Write attributes too, to clear read-only where the delete has no flag to ignore it (FAT32, exFAT); where that
+        // right is missing (delete granted through the parent folder only) the entry is opened without it.
+        var handle = CreateFileW(@"\\?\" + expected, Delete_ | FileReadAttributes | FileWriteAttributes, share, IntPtr.Zero, OpenExisting, flags, IntPtr.Zero);
+        if (handle.IsInvalid && Marshal.GetLastWin32Error() == ErrorAccessDenied)
+        {
+            handle.Dispose();
+            handle = CreateFileW(@"\\?\" + expected, Delete_ | FileReadAttributes, share, IntPtr.Zero, OpenExisting, flags, IntPtr.Zero);
+        }
+        using (handle)
+        {
+            if (handle.IsInvalid) throw new IOException($"cannot open {expected}", new Win32Exception(Marshal.GetLastWin32Error()));
 
-        var final = FinalPath(handle);
-        if (!string.Equals(final, expected, StringComparison.OrdinalIgnoreCase))
-            throw new IOException($"{expected} resolves to {final}: not deleted");
+            var final = FinalPath(handle);
+            if (!string.Equals(final, expected, StringComparison.OrdinalIgnoreCase))
+                throw new IOException($"{expected} resolves to {final}: not deleted");
 
-        // POSIX semantics (the name goes away at once) and ignore the read-only attribute (Windows 10 1809 and newer).
+            if (!MarkForDeletion(handle, clearReadOnly: true))
+                throw new IOException($"cannot delete {expected}", new Win32Exception(Marshal.GetLastWin32Error()));
+        }
+    }
+
+    /// <summary>
+    /// Deletes through the handle: POSIX semantics (the name goes away at once) and ignore the read-only attribute
+    /// (Windows 10 1809 and newer). FAT32 and exFAT refuse that class: there the plain delete disposition is set on the same
+    /// handle, after clearing a read-only attribute through it when <paramref name="clearReadOnly"/> (the plain class has
+    /// no flag for it). False with the last error set when it failed.
+    /// </summary>
+    private static bool MarkForDeletion(SafeFileHandle handle, bool clearReadOnly)
+    {
         var info = new FileDispositionInfoEx { Flags = DispositionDelete | DispositionPosixSemantics | DispositionIgnoreReadOnly };
-        if (!SetFileInformationByHandle(handle, FileDispositionInfoExClass, ref info, Marshal.SizeOf<FileDispositionInfoEx>()))
-            throw new IOException($"cannot delete {expected}", new Win32Exception(Marshal.GetLastWin32Error()));
+        if (SetFileInformationByHandle(handle, FileDispositionInfoExClass, ref info, Marshal.SizeOf<FileDispositionInfoEx>())) return true;
+        if (!ClassUnsupported(Marshal.GetLastWin32Error())) return false;
+        if (clearReadOnly
+            && GetFileInformationByHandleEx(handle, FileBasicInfoClass, out FileBasicInfo basic, Marshal.SizeOf<FileBasicInfo>())
+            && (basic.FileAttributes & (uint)FileAttributes.ReadOnly) != 0)
+        {
+            // Zero times leave them unchanged; attributes 0 would also mean unchanged, so a plain file gets Normal.
+            var attributes = basic.FileAttributes & ~(uint)FileAttributes.ReadOnly;
+            var change = new FileBasicInfo { FileAttributes = attributes == 0 ? (uint)FileAttributes.Normal : attributes };
+            if (!SetFileInformationByHandle(handle, FileBasicInfoClass, ref change, Marshal.SizeOf<FileBasicInfo>())) return false;
+        }
+        var plain = new FileDispositionInfo { DeleteFile = 1 };
+        return SetFileInformationByHandle(handle, FileDispositionInfoClass, ref plain, Marshal.SizeOf<FileDispositionInfo>());
     }
 
     // Both APIs return the needed size (with the terminating null) when the buffer is too small; paths can be up to
@@ -301,10 +362,11 @@ public static class SafeDelete
     }
 
     private const uint ReadControl = 0x00020000;
-    private const uint Delete_ = 0x00010000, FileReadAttributes = 0x80, FileListDirectory = 0x1, GenericWrite = 0x40000000, GenericRead = 0x80000000;
+    private const uint Delete_ = 0x00010000, FileReadAttributes = 0x80, FileWriteAttributes = 0x100, FileListDirectory = 0x1, GenericWrite = 0x40000000, GenericRead = 0x80000000;
     private const uint FileShareRead = 1, FileShareWrite = 2, FileShareDelete = 4, OpenExisting = 3, CreateNew_ = 1;
     private const uint FileFlagOpenReparsePoint = 0x00200000, FileFlagBackupSemantics = 0x02000000;
-    private const int FileDispositionInfoExClass = 21, FileAttributeTagInfoClass = 9;
+    private const int FileDispositionInfoExClass = 21, FileAttributeTagInfoClass = 9, FileBasicInfoClass = 0, FileDispositionInfoClass = 4;
+    private const int ErrorInvalidFunction = 1, ErrorAccessDenied = 5, ErrorNotSupported = 50, ErrorInvalidParameter = 87;
     private const uint DispositionDelete = 0x1, DispositionPosixSemantics = 0x2, DispositionIgnoreReadOnly = 0x10;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -314,15 +376,33 @@ public static class SafeDelete
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    private struct FileDispositionInfo
+    {
+        public byte DeleteFile;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     private struct FileAttributeTagInfo
     {
         public uint FileAttributes;
         public uint ReparseTag;
     }
 
+    /// <summary>FILE_BASIC_INFO: four times (0 leaves one unchanged when set), then the attributes; 40 bytes with padding.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FileBasicInfo
+    {
+        public long CreationTime, LastAccessTime, LastWriteTime, ChangeTime;
+        public uint FileAttributes;
+    }
+
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetFileInformationByHandleEx(SafeFileHandle handle, int infoClass, out FileAttributeTagInfo info, int size);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandleEx(SafeFileHandle handle, int infoClass, out FileBasicInfo info, int size);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern SafeFileHandle CreateFileW(string name, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
@@ -336,6 +416,14 @@ public static class SafeDelete
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetFileInformationByHandle(SafeFileHandle handle, int infoClass, ref FileDispositionInfoEx info, int size);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetFileInformationByHandle(SafeFileHandle handle, int infoClass, ref FileDispositionInfo info, int size);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetFileInformationByHandle(SafeFileHandle handle, int infoClass, ref FileBasicInfo info, int size);
 }
 
 /// <summary>

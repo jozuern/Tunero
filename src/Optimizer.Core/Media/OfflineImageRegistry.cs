@@ -156,7 +156,7 @@ public sealed class OfflineImageRegistry : IWritableHive
     private string SubKey(string key) => _name + @"\" + key;
 
     private static IDisposable Privilege(string name) =>
-        FirmwareExtras.EnablePrivilege(name) ?? throw new UnauthorizedAccessException($"{name} is needed to write the image's registry and could not be enabled.");
+        TokenPrivileges.Enable(name) ?? throw new UnauthorizedAccessException($"{name} is needed to write the image's registry and could not be enabled.");
 
     private static Exception Failure(string what, int rc) =>
         rc == 5 ? new UnauthorizedAccessException($"{what}: {new Win32Exception(rc).Message}") : new IOException($"{what}: {new Win32Exception(rc).Message}");

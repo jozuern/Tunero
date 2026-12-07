@@ -108,11 +108,14 @@ public static class ExtrasProbe
             Wifi = wifi.Result ?? [],
             NvmeLinks = nvme.Result ?? [],
             RunningOverlays = overlays.Result ?? [],
+            OverlaysUnread = overlays.Result is null,
             ServicesPresent = services.Result ?? new HashSet<string>(),
             Nvidia = nvidia.Result,
             Programs = programs.Result ?? [],
             StartupPrograms = startup.Result,
             DiskHealth = disks.Result ?? [],
+            // A quick rescan keeps the last read, and with it whether that read failed.
+            DiskHealthUnread = reuse is not null ? reuse.DiskHealthUnread : disks.Result is null,
             Virtualization = virtualization.Result,
             UnexpectedShutdowns = shutdowns.Result,
             // The 3 second sample runs after the scan (HardwareScanner); a rescan after a change keeps the last one.
@@ -245,7 +248,7 @@ public static class ExtrasProbe
     private static List<NvmeLink> ReadNvmeLinks()
     {
         var list = new List<NvmeLink>();
-        var nvme = Wmi.PhysicalDisks().Where(r => r.Int("BusType") == 17)
+        var nvme = Wmi.PhysicalDisks().Where(r => DiskCodes.Bus(r.Int("BusType")) == DiskBus.Nvme)
             // Pooled disks (Storage Spaces) can repeat or leave out the id: one name per id, never an exception.
             .Where(r => r.Str("DeviceId").Length > 0).GroupBy(r => r.Str("DeviceId")).ToDictionary(g => g.Key, g => g.First().Str("FriendlyName"));
         foreach (var d in Wmi.Query("SELECT Index, PNPDeviceID, Model FROM Win32_DiskDrive"))
@@ -285,24 +288,39 @@ public static class ExtrasProbe
     {
         if (!Nvapi.Available) return null;
         uint? frl = null, vsync = null, pstate = null, battery = null, vrr = null;
+        // False when the global settings could not be read: their nulls then mean "unknown", not the driver default.
+        var settingsRead = true;
         try
         {
             using var s = new Nvapi.Session();
             var baseProfile = s.BaseProfile();
-            frl = s.GetEffective(baseProfile, Nvapi.SettingFrameRateLimiter);
-            vsync = s.GetEffective(baseProfile, Nvapi.SettingVSyncMode);
-            pstate = s.GetEffective(baseProfile, Nvapi.SettingPreferredPState);
+            // Not set anywhere is the driver default (null); any other failed status is a read that did not work.
+            uint? Global(uint id)
+            {
+                var status = s.GetStatus(baseProfile, id, out var value, out _);
+                if (status == Nvapi.Ok) return value;
+                if (status != Nvapi.SettingNotFound)
+                {
+                    settingsRead = false;
+                    Log.Warn("scan", $"NVAPI DRS setting 0x{id:X8}: status {status}");
+                }
+                return null;
+            }
+            frl = Global(Nvapi.SettingFrameRateLimiter);
+            vsync = Global(Nvapi.SettingVSyncMode);
+            pstate = Global(Nvapi.SettingPreferredPState);
             battery = s.GetEffective(baseProfile, Nvapi.SettingBatteryBoostFps);
             vrr = s.GetEffective(baseProfile, Nvapi.SettingVrrMode);
         }
         catch (Exception ex)
         {
+            settingsRead = false;
             Log.Warn("scan", $"NVAPI DRS: {ex.Message}");
         }
         var perDisplay = new Dictionary<string, NvidiaVrr>(StringComparer.OrdinalIgnoreCase);
         foreach (var d in displays ?? [])
             if (d.AdapterVendor == Vendor.Nvidia && Nvapi.VrrInfo(d.GdiName) is { } v)
                 perDisplay[d.GdiName] = new NvidiaVrr(v.Enabled, v.Possible, v.Requested, v.InVrrMode);
-        return new NvidiaInfo(Nvapi.DriverVersion(), frl, vsync, pstate, battery, vrr, perDisplay);
+        return new NvidiaInfo(Nvapi.DriverVersion(), frl, vsync, pstate, battery, vrr, perDisplay) { SettingsRead = settingsRead };
     }
 }

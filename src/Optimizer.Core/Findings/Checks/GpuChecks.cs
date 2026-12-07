@@ -110,7 +110,7 @@ public sealed class GpuDriverAgeCheck : IFindingCheck
 
     public static bool IsLegacy(GpuInfo g, CatalogData c)
     {
-        var key = g.Vendor switch { Vendor.Nvidia => "nvidia", Vendor.Amd => "amd", Vendor.Intel => "intel", _ => null };
+        var key = g.Vendor.CatalogKey();
         return key is not null && c.Gpu.LegacyPatterns.TryGetValue(key, out var pattern) && RegexCache.Get(pattern).IsMatch(g.Name.Trim());
     }
 }
@@ -187,12 +187,12 @@ public sealed class RebarCheck : IPhysicalHardwareCheck
                     new("fact.largestBar", g.LargestBarBytes is { } b ? FormatBytes(b) : "@unknown"),
                     new("fact.vram", g.VramBytes is { } v ? FormatBytes(v) : "@unknown"),
                     new("fact.uefi", p.Firmware?.IsUefi == true ? "@yes" : p.Firmware is null ? "@unknown" : "@no"),
-                    new("fact.systemDiskStyle", p.Firmware?.SystemDiskPartitionStyle.ToString().ToUpperInvariant() ?? "@unknown"),
+                    new("fact.systemDiskStyle", FactValues.PartitionStyle(p.Firmware?.SystemDiskPartitionStyle)),
                 ],
                 Params = new Dictionary<string, string>
                 {
                     ["gpu"] = g.Name,
-                    ["board"] = $"{p.Firmware?.BoardManufacturer} {p.Firmware?.BoardProduct}".Trim(),
+                    ["board"] = p.Firmware?.Board ?? "",
                     ["menuPath"] = menu?.Path ?? "",
                     ["menuUnverified"] = menu is { Verified: false } ? "yes" : "",
                     ["mbr"] = p.Firmware?.SystemDiskPartitionStyle == PartitionStyle.Mbr ? "yes" : "",
@@ -258,16 +258,13 @@ public sealed class PcieLinkCheck : IPhysicalHardwareCheck
                 Facts =
                 [
                     new("fact.gpu", g.Name),
-                    new("fact.cardMaxLink", Format(g.CardLink?.MaxGen, g.CardLink?.MaxWidth)),
-                    new("fact.currentLink", Format(g.CardLink?.CurrentGen, g.CardLink?.CurrentWidth)),
-                    new("fact.slotMaxLink", Format(g.PlatformPortLink?.MaxGen, g.PlatformPortLink?.MaxWidth)),
+                    new("fact.cardMaxLink", PcieLink.Format(g.CardLink?.MaxGen, g.CardLink?.MaxWidth)),
+                    new("fact.currentLink", PcieLink.Format(g.CardLink?.CurrentGen, g.CardLink?.CurrentWidth)),
+                    new("fact.slotMaxLink", PcieLink.Format(g.PlatformPortLink?.MaxGen, g.PlatformPortLink?.MaxWidth)),
                     new("fact.onCardSwitchHops", g.SwitchHopsSkipped.ToString()),
                 ],
                 Params = new Dictionary<string, string> { ["gpu"] = g.Name },
             };
         }
     }
-
-    private static string Format(int? gen, int? width) =>
-        gen is null && width is null ? "@unknown" : $"{(gen is null ? "Gen ?" : $"Gen {gen}")} x{width?.ToString() ?? "?"}";
 }

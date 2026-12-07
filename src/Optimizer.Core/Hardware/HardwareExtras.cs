@@ -20,6 +20,9 @@ public sealed record HardwareExtras
     public IReadOnlyList<Wlan.Connection> Wifi { get; init; } = [];
     public IReadOnlyList<NvmeLink> NvmeLinks { get; init; } = [];
     public IReadOnlyList<string> RunningOverlays { get; init; } = [];
+
+    /// <summary>The running processes could not be listed (F14 is then unknown, not "none").</summary>
+    public bool OverlaysUnread { get; init; }
     public IReadOnlySet<string> ServicesPresent { get; init; } = new HashSet<string>();
     public NvidiaInfo? Nvidia { get; init; }
 
@@ -38,8 +41,11 @@ public sealed record HardwareExtras
     /// <summary>Unexpected shutdowns of the last 30 days (Kernel-Power event 41), newest first; null when the System log could not be read.</summary>
     public IReadOnlyList<Probes.UnexpectedShutdown>? UnexpectedShutdowns { get; init; }
 
-    /// <summary>Drive health (F28); empty when Storage Management could not be read.</summary>
+    /// <summary>Drive health (F28); empty when Storage Management could not be read (<see cref="DiskHealthUnread"/>).</summary>
     public IReadOnlyList<Tools.DiskHealth> DiskHealth { get; init; } = [];
+
+    /// <summary>Storage Management failed or did not answer in time: F28 is unknown, not missing.</summary>
+    public bool DiskHealthUnread { get; init; }
 
     /// <summary>CPU use per process over a 3 second window during the scan (F11). Null = not sampled.</summary>
     public IReadOnlyList<Tools.ProcessCpu>? BackgroundCpu { get; init; }
@@ -103,7 +109,14 @@ public sealed record NvidiaInfo(
     uint? PowerMode,
     uint? BatteryBoostFps,
     uint? GsyncGlobalMode,
-    IReadOnlyDictionary<string, NvidiaVrr> Vrr);
+    IReadOnlyDictionary<string, NvidiaVrr> Vrr)
+{
+    /// <summary>
+    /// False when the global profile could not be read (the driver settings would not open, or a setting returned an
+    /// error): the frame rate limit, V-Sync and power mode are then unknown, not the driver defaults.
+    /// </summary>
+    public bool SettingsRead { get; init; } = true;
+}
 
 /// <summary>Enabled = G-SYNC turned on for this display; Possible = display and connection support it.</summary>
 public sealed record NvidiaVrr(bool Enabled, bool Possible, bool Requested, bool InVrrMode);

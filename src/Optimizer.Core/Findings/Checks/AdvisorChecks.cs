@@ -75,7 +75,7 @@ public sealed class EdidRefreshCheck : IFindingCheck
                     new("fact.edidMaxRefresh", edidMax is { } m ? $"{m} Hz" : "@unknown"),
                     new("fact.maxOfferedAnyResolution", maxOffered > 0 ? $"{maxOffered} Hz" : "@unknown"),
                     new("fact.connection", DisplayLink.ConnectionLabel(d.OutputTechnology)),
-                    new("fact.connectedTo", d.AdapterName ?? d.AdapterVendor.ToString()),
+                    new("fact.connectedTo", FactValues.Adapter(d.AdapterName, d.AdapterVendor)),
                 ],
                 Params = new Dictionary<string, string>
                 {
@@ -101,7 +101,8 @@ public sealed class NvidiaGlobalCheck : IFindingCheck
     {
         if (p.Gpus?.Any(g => g.Vendor == Vendor.Nvidia && g.Kind == GpuKind.Discrete) != true) yield break;
         var nv = p.Extras?.Nvidia;
-        if (nv is null)
+        // Settings that could not be read are unknown, never the defaults that would pass.
+        if (nv is null || !nv.SettingsRead)
         {
             yield return new Finding { Id = Id, Kind = FindingKind.Finding, Status = FindingStatus.Unknown, Impact = 4, Effects = [Effect.Fps, Effect.Latency] };
             yield break;
@@ -232,6 +233,11 @@ public sealed class OverlaysCheck : IFindingCheck
             if (p.ProbeFailed("Extras")) yield return Finding.NotRead(Id);
             yield break;
         }
+        if (p.Extras.OverlaysUnread)
+        {
+            yield return Finding.NotRead(Id);
+            yield break;
+        }
         var running = p.Extras.RunningOverlays;
         yield return new Finding
         {
@@ -288,7 +294,7 @@ public sealed class AmdChipsetCheck : IPhysicalHardwareCheck
             [
                 new("fact.cpu", p.Cpu.Name),
                 new("fact.chipsetPackage", package is null ? "@notFound" : $"{package.Name} {package.Version}".Trim()),
-                new("fact.board", $"{p.Firmware?.BoardManufacturer} {p.Firmware?.BoardProduct}".Trim()),
+                new("fact.board", p.Firmware?.Board ?? ""),
             ],
             Params = new Dictionary<string, string> { ["cpu"] = p.Cpu.Name },
         };
@@ -349,7 +355,7 @@ public sealed class VrrCheck : IFindingCheck
                     new("fact.edidMinRefresh", d.Edid?.MinVHz is { } lo ? $"{lo} Hz" : "@unknown"),
                     new("fact.edidMaxRefresh", d.Edid?.MaxVHz is { } hi ? $"{hi} Hz" : "@unknown"),
                     new("fact.connection", DisplayLink.ConnectionLabel(d.OutputTechnology)),
-                    new("fact.connectedTo", d.AdapterName ?? d.AdapterVendor.ToString()),
+                    new("fact.connectedTo", FactValues.Adapter(d.AdapterName, d.AdapterVendor)),
                     .. NvidiaFacts(nv),
                 ],
                 Params = new Dictionary<string, string>
@@ -401,11 +407,11 @@ public sealed class SecureBootCertsCheck : IFindingCheck
                 new("fact.microsoftUefiCa2023", B(certs?.MicrosoftUefiCa2023)),
                 new("fact.optionRomCa2023", B(certs?.OptionRomCa2023)),
                 new("fact.servicingStatus", certs?.ServicingStatus ?? "@unknown"),
-                new("fact.bios", $"{p.Firmware.BiosVersion} ({p.Firmware.BiosDate:yyyy-MM-dd})"),
+                new("fact.bios", FactValues.Bios(p.Firmware)),
             ],
             Params = new Dictionary<string, string>
             {
-                ["board"] = $"{p.Firmware.BoardManufacturer} {p.Firmware.BoardProduct}".Trim(),
+                ["board"] = p.Firmware.Board,
             },
         };
     }
@@ -574,17 +580,14 @@ public sealed class NvmeLinkCheck : IPhysicalHardwareCheck
                 Facts =
                 [
                     new("fact.disk", n.Disk),
-                    new("fact.ssdMaxLink", Link(l?.MaxGen, l?.MaxWidth)),
-                    new("fact.currentLink", Link(l?.CurrentGen, l?.CurrentWidth)),
-                    new("fact.slotMaxLink", Link(n.Port?.MaxGen, n.Port?.MaxWidth)),
+                    new("fact.ssdMaxLink", PcieLink.Format(l?.MaxGen, l?.MaxWidth)),
+                    new("fact.currentLink", PcieLink.Format(l?.CurrentGen, l?.CurrentWidth)),
+                    new("fact.slotMaxLink", PcieLink.Format(n.Port?.MaxGen, n.Port?.MaxWidth)),
                 ],
                 Params = new Dictionary<string, string> { ["disk"] = n.Disk },
             };
         }
     }
-
-    private static string Link(int? gen, int? width) =>
-        gen is null && width is null ? "@unknown" : $"{(gen is null ? "Gen ?" : $"Gen {gen}")} x{width?.ToString(CultureInfo.InvariantCulture) ?? "?"}";
 }
 
 /// <summary>
@@ -650,12 +653,12 @@ public sealed class ApoCheck : IFindingCheck
             [
                 new("fact.cpu", p.Cpu.Name),
                 new("fact.dttDriver", dtt ? "@found" : "@notFound"),
-                new("fact.board", $"{p.Firmware?.BoardManufacturer} {p.Firmware?.BoardProduct}".Trim()),
+                new("fact.board", p.Firmware?.Board ?? ""),
             ],
             Params = new Dictionary<string, string>
             {
                 ["cpu"] = p.Cpu.Name,
-                ["board"] = $"{p.Firmware?.BoardManufacturer} {p.Firmware?.BoardProduct}".Trim(),
+                ["board"] = p.Firmware?.Board ?? "",
                 ["laptop"] = p.IsLaptop ? "yes" : "", // the DTT driver comes from the laptop maker there
             },
         };
@@ -723,11 +726,11 @@ public sealed class AmdFtpmCheck : IFindingCheck
                 new("fact.cpu", p.Cpu.Name),
                 new("fact.tpmManufacturer", "AMD fTPM"),
                 new("fact.agesa", agesa?.ToString() ?? "@unknown"),
-                new("fact.bios", $"{p.Firmware?.BiosVersion} ({date:yyyy-MM-dd})"),
+                new("fact.bios", FactValues.Bios(p.Firmware)),
             ],
             Params = new Dictionary<string, string>
             {
-                ["board"] = $"{p.Firmware?.BoardManufacturer} {p.Firmware?.BoardProduct}".Trim(),
+                ["board"] = p.Firmware?.Board ?? "",
                 ["supportUrl"] = BiosAgeCheck.SupportUrl(c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer)),
             },
         };
@@ -848,14 +851,14 @@ public sealed class BiosAgeCheck : IPhysicalHardwareCheck
             Effects = [Effect.Stability],
             Facts =
             [
-                new("fact.board", $"{p.Firmware.BoardManufacturer} {p.Firmware.BoardProduct}".Trim()),
+                new("fact.board", p.Firmware.Board),
                 new("fact.bios", p.Firmware.BiosVersion),
                 new("fact.biosDate", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
                 new("fact.biosAgeDays", age.ToString(CultureInfo.InvariantCulture)),
             ],
             Params = new Dictionary<string, string>
             {
-                ["board"] = $"{p.Firmware.BoardManufacturer} {p.Firmware.BoardProduct}".Trim(),
+                ["board"] = p.Firmware.Board,
                 ["supportUrl"] = SupportUrl(vendor),
                 ["laptop"] = p.IsLaptop ? "yes" : "",
             },
@@ -1024,10 +1027,15 @@ public sealed class DiskHealthCheck : IPhysicalHardwareCheck
 
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
-        if (p.Extras is null && p.ProbeFailed("Extras")) yield return Finding.NotRead(Id);
+        // A failed or timed-out read is unknown: without a result the check would be missing as if every drive had passed.
+        if (p.Extras is null ? p.ProbeFailed("Extras") : p.Extras.DiskHealthUnread)
+        {
+            yield return Finding.NotRead(Id);
+            yield break;
+        }
         foreach (var d in p.Extras?.DiskHealth ?? [])
         {
-            var status = d.IsProblem ? FindingStatus.Problem : d.Health == "Unknown" ? FindingStatus.Unknown : FindingStatus.Ok;
+            var status = d.IsProblem ? FindingStatus.Problem : d.Health == DiskHealthStatus.Unknown ? FindingStatus.Unknown : FindingStatus.Ok;
             yield return new Finding
             {
                 Id = Id,
@@ -1036,12 +1044,12 @@ public sealed class DiskHealthCheck : IPhysicalHardwareCheck
                 Kind = FindingKind.Finding,
                 Status = status,
                 Critical = status == FindingStatus.Problem && d.IsCritical,
-                Variant = d.MediaType == "HDD" ? "hdd" : "ssd",
+                Variant = d.MediaType == DiskMedia.Hdd ? "hdd" : "ssd",
                 Impact = 2,
                 Effects = [Effect.Stability],
                 Facts =
                 [
-                    new("fact.disk", $"{d.Name} ({d.MediaType}, {d.BusType})"),
+                    new("fact.disk", FactValues.Disk(d.Name, d.MediaType, d.BusType)),
                     new("fact.diskHealth", $"@health{d.Health}"),
                     new("fact.diskTemperature", d.TemperatureC is { } t ? $"{t} °C" : "@unknown"),
                     new("fact.diskWear", d.WearPercent is { } w ? $"{w} %" : "@unknown"),
@@ -1116,13 +1124,13 @@ public sealed class SystemOnHddCheck : IPhysicalHardwareCheck
         {
             Id = Id,
             Kind = FindingKind.Advisor,
-            Status = disk.MediaType == "HDD" ? FindingStatus.Problem : disk.MediaType == "Unspecified" ? FindingStatus.Unknown : FindingStatus.Ok,
+            Status = disk.MediaType == DiskMedia.Hdd ? FindingStatus.Problem : disk.MediaType == DiskMedia.Unspecified ? FindingStatus.Unknown : FindingStatus.Ok,
             Impact = 3,
             Effects = [Effect.Stutter],
             Facts =
             [
                 new("fact.volume", system.Root),
-                new("fact.disk", $"{disk.FriendlyName} ({disk.MediaType}, {disk.BusType})"),
+                new("fact.disk", FactValues.Disk(disk.FriendlyName, disk.MediaType, disk.BusType)),
             ],
             Params = new Dictionary<string, string> { ["disk"] = disk.FriendlyName },
         };

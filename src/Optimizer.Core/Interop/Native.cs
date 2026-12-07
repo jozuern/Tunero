@@ -322,6 +322,15 @@ internal static partial class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool CloseHandle(IntPtr handle);
 
+    /// <summary>A pseudo handle for this process; it needs no <see cref="CloseHandle"/>.</summary>
+    [LibraryImport("kernel32.dll")]
+    internal static partial IntPtr GetCurrentProcess();
+
+    /// <summary>Opens a process's token (close it with <see cref="CloseHandle"/>); changing it is up to the caller.</summary>
+    [LibraryImport("advapi32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+
     [LibraryImport("kernel32.dll", EntryPoint = "QueryFullProcessImageNameW", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static unsafe partial bool QueryFullProcessImageName(IntPtr process, int flags, char* name, ref int size);

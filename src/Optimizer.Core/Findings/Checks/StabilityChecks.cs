@@ -47,7 +47,7 @@ public sealed class VirtualizationCheck : IFindingCheck
             Params = new Dictionary<string, string>
             {
                 ["antiCheats"] = string.Join(", ", needing),
-                ["board"] = $"{p.Firmware?.BoardManufacturer} {p.Firmware?.BoardProduct}".Trim(),
+                ["board"] = p.Firmware?.Board ?? "",
                 ["intel"] = p.Cpu?.Vendor == Vendor.Intel ? "yes" : "",
             },
         };

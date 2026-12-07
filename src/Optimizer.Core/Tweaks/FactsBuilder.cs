@@ -68,9 +68,9 @@ public static class FactsBuilder
         }
         if (p.Storage is { } st)
         {
-            f.Set("storage.hasSsd", st.Disks.Any(d => d.MediaType == "SSD"));
-            f.Set("storage.hasHdd", st.Disks.Any(d => d.MediaType == "HDD"));
-            f.Set("storage.ssdOnly", st.Disks.Count > 0 && st.Disks.All(d => d.MediaType == "SSD" || d.BusType == "USB"));
+            f.Set("storage.hasSsd", st.Disks.Any(d => d.MediaType == DiskMedia.Ssd));
+            f.Set("storage.hasHdd", st.Disks.Any(d => d.MediaType == DiskMedia.Hdd));
+            f.Set("storage.ssdOnly", st.Disks.Count > 0 && st.Disks.All(d => d.MediaType == DiskMedia.Ssd || d.BusType == DiskBus.Usb));
         }
         if (p.Software is { } sw)
         {

@@ -37,7 +37,7 @@ public class AdvisorCheckTests
             foreach (var fact in f.Facts)
             {
                 Assert.True(Labels.Current.Has(lang, fact.LabelKey), $"label {fact.LabelKey} missing ({lang})");
-                if (fact.Value.StartsWith('@')) Assert.True(Labels.Current.Has(lang, "value." + fact.Value[1..]), $"value {fact.Value} missing ({lang})");
+                foreach (var key in Labels.ValueKeys(fact.Value)) Assert.True(Labels.Current.Has(lang, key), $"value {key} missing ({lang})");
             }
         }
     }
@@ -89,6 +89,17 @@ public class AdvisorCheckTests
                 new Dictionary<string, NvidiaVrr> { [@"\\.\DISPLAY1"] = new(vrrEnabled, true, false, false) }),
         },
     });
+
+    /// <summary>Global settings that could not be read are unknown, not the defaults that would pass.</summary>
+    [Fact]
+    public void UnreadNvidiaSettingsAreUnknown()
+    {
+        var profile = Nv();
+        profile = profile with { Extras = profile.Extras! with { Nvidia = profile.Extras.Nvidia! with { SettingsRead = false } } };
+        var f = One(new NvidiaGlobalCheck(), profile);
+        Assert.Equal(FindingStatus.Unknown, f.Status);
+        Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), Nv()).Status);
+    }
 
     [Fact]
     public void LowGlobalFrameCapIsProblemAndFixResetsOnlyIt()
@@ -241,6 +252,11 @@ public class AdvisorCheckTests
         Assert.Equal(FindingStatus.Info, f.Status);
         AssertRenders(f);
     }
+
+    /// <summary>A process list that could not be read is unknown, not "none running".</summary>
+    [Fact]
+    public void UnreadOverlaysAreUnknown() =>
+        Assert.Equal(FindingStatus.Unknown, One(new OverlaysCheck(), P(p => p with { Extras = new HardwareExtras { OverlaysUnread = true } })).Status);
 
     private static CpuInfo Amd(string name, int family, int model, string socket, params long[] l3Mb) => new(name, Vendor.Amd, family, model, 0, 8, 16, 4000, socket,
         null, null, "test", l3Mb.Select((s, i) => new CacheDomain(3, s << 20, 0, i)).ToList(), new Dictionary<int, int> { [0] = 8 });
@@ -475,7 +491,7 @@ public class AdvisorCheckTests
         Assert.Equal("https://www.asus.com/support/download-center/", old.Params["supportUrl"]);
         AssertRenders(old);
 
-        var storage = new StorageInfo([new PhysicalDisk(0, "ST2000DM008", "HDD", "SATA", 2_000_000_000_000, "Healthy", false)],
+        var storage = new StorageInfo([new PhysicalDisk(0, "ST2000DM008", DiskMedia.Hdd, DiskBus.Sata, 2_000_000_000_000, DiskHealthStatus.Healthy, false)],
             [new Volume(@"C:\", "", 2_000_000_000_000, 1_000_000_000_000, 0, true)]);
         var hdd = One(new SystemOnHddCheck(), P(p => p with { Storage = storage }));
         Assert.Equal(FindingStatus.Problem, hdd.Status);
@@ -483,10 +499,10 @@ public class AdvisorCheckTests
 
         // Storage Spaces: the volume's disk number belongs to the virtual disk. A pooled disk with the same number, two
         // disks with it, or a volume larger than the matching disk give no verdict instead of one about the wrong disk.
-        var pooled = new StorageInfo([new PhysicalDisk(0, "ST2000DM008", "HDD", "SATA", 2_000_000_000_000, "Healthy", false)],
+        var pooled = new StorageInfo([new PhysicalDisk(0, "ST2000DM008", DiskMedia.Hdd, DiskBus.Sata, 2_000_000_000_000, DiskHealthStatus.Healthy, false)],
             [new Volume(@"C:\", "", 3_900_000_000_000, 1_000_000_000_000, 0, true)]);
         Assert.Empty(new SystemOnHddCheck().Evaluate(P(p => p with { Storage = pooled }), CatalogData.Current));
-        var twice = storage with { Disks = [.. storage.Disks, new PhysicalDisk(0, "Samsung SSD 990 PRO", "SSD", "NVMe", 2_000_000_000_000, "Healthy", false)] };
+        var twice = storage with { Disks = [.. storage.Disks, new PhysicalDisk(0, "Samsung SSD 990 PRO", DiskMedia.Ssd, DiskBus.Nvme, 2_000_000_000_000, DiskHealthStatus.Healthy, false)] };
         Assert.Null(twice.DiskOf(twice.Volumes[0]));
         Assert.NotNull(storage.DiskOf(storage.Volumes[0]));
     }

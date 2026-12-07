@@ -51,6 +51,8 @@ public sealed partial class MainViewModel
                 Rebuild();
                 break;
             case ScanUpdate.FindingsChanged:
+                // A finding's document built before holds its old facts.
+                InspectorItem.ClearMarkdownCache();
                 RebuildFindings();
                 break;
         }

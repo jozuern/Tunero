@@ -289,6 +289,43 @@ public sealed partial class Labels
         _ => value,
     };
 
-    /// <summary>Values starting with '@' are label keys ("@yes" -> "Yes"/"Ja").</summary>
-    public string Value(string lang, string value) => value.StartsWith('@') ? Get(lang, "value." + value[1..]) : value;
+    /// <summary>
+    /// Values starting with '@' are label keys ("@yes" -> "Yes"/"Ja"); a value from <see cref="Compose"/> fills its
+    /// template in the language, and one from <see cref="List"/> resolves each item.
+    /// </summary>
+    public string Value(string lang, string value)
+    {
+        if (value.Contains(ItemSeparator)) return string.Join(", ", value.Split(ItemSeparator).Select(item => Value(lang, item)));
+        if (!value.StartsWith('@')) return value;
+        var cut = value.IndexOf(PartSeparator);
+        if (cut < 0) return Get(lang, "value." + value[1..]);
+        // A part is a label key only when there is one (a device name could start with '@' too).
+        var parts = value[(cut + 1)..].Split(PartSeparator).Select(p => p.StartsWith('@') && Has("en", "value." + p[1..]) ? Value(lang, p) : p).ToList();
+        return Placeholder().Replace(Get(lang, "value." + value[1..cut]),
+            m => int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) is var i && i < parts.Count ? parts[i] : m.Value);
+    }
+
+    private const char PartSeparator = '\u001F', ItemSeparator = '\u001E';
+
+    /// <summary>
+    /// A fact value from a "value.*" template and its parts, so its words follow the UI language ("ramSlotChannel" with
+    /// "DIMM_A1", "BANK 0", "A"). A part that is a label key ("@mediaSsd") is resolved too.
+    /// </summary>
+    public static string Compose(string key, params string[] parts) => "@" + key + PartSeparator + string.Join(PartSeparator, parts);
+
+    /// <summary>Several values in one fact, each resolved on its own and joined with ", ".</summary>
+    public static string List(IEnumerable<string> items) => string.Join(ItemSeparator, items);
+
+    /// <summary>The "value.*" labels a fact value needs (label checks).</summary>
+    public static IEnumerable<string> ValueKeys(string value)
+    {
+        foreach (var item in value.Split(ItemSeparator))
+        {
+            if (!item.StartsWith('@')) continue;
+            var parts = item[1..].Split(PartSeparator);
+            yield return "value." + parts[0];
+            foreach (var part in parts.Skip(1).Where(p => p.StartsWith('@')))
+                yield return "value." + part[1..];
+        }
+    }
 }

@@ -9,17 +9,31 @@ namespace Optimizer.Core.Actions;
 /// <summary>Sets or deletes one registry value. Hive "user" writes to the session user's hive, never the elevated account's.</summary>
 public sealed class RegistryAction : TweakAction
 {
+    public RegistryAction()
+    {
+    }
+
+    /// <summary>A copy with every property; the copies below change only what differs.</summary>
+    private RegistryAction(RegistryAction other)
+    {
+        Hive = other.Hive;
+        Path = other.Path;
+        Name = other.Name;
+        Kind = other.Kind;
+        Value = other.Value;
+        Delete = other.Delete;
+        Notify = other.Notify;
+        MissingMeans = other.MissingMeans;
+        RemoveKeyOnUndo = other.RemoveKeyOnUndo;
+    }
+
     public Hive Hive { get; init; } = Hive.Machine;
     public string Path { get; init; } = "";
 
     /// <summary>A path with "{nic}" stands for the same value under every active network interface.</summary>
     public override IEnumerable<TweakAction> Expand(ExpansionContext x) =>
         !Path.Contains("{nic}", StringComparison.Ordinal) ? [this]
-        : x.NetworkInterfaces.Select(id => new RegistryAction
-        {
-            Hive = Hive, Path = Path.Replace("{nic}", id), Name = Name, Kind = Kind, Value = Value, Delete = Delete,
-            Notify = Notify, MissingMeans = MissingMeans, RemoveKeyOnUndo = RemoveKeyOnUndo?.Replace("{nic}", id),
-        });
+        : x.NetworkInterfaces.Select(id => new RegistryAction(this) { Path = Path.Replace("{nic}", id), RemoveKeyOnUndo = RemoveKeyOnUndo?.Replace("{nic}", id) });
 
     /// <summary>Value name; empty = the key's default value.</summary>
     public string Name { get; init; } = "";
@@ -51,17 +65,17 @@ public sealed class RegistryAction : TweakAction
     public string? RemoveKeyOnUndo { get; init; }
 
     /// <summary>The same value in another hive (the Default profile for accounts created later); no live refresh there.</summary>
-    public RegistryAction ForHive(Hive hive) => new()
-    {
-        Hive = hive, Path = Path, Name = Name, Kind = Kind, Value = Value, Delete = Delete, MissingMeans = MissingMeans, RemoveKeyOnUndo = RemoveKeyOnUndo,
-    };
+    public RegistryAction ForHive(Hive hive) => new(this) { Hive = hive, Notify = null };
+
+    /// <summary>The value is written (not deleted) and Windows assumes exactly it when the value is absent.</summary>
+    private bool MissingCountsAsWritten => !Delete && MissingMeans is { } m && Serialize(Kind, m) == Serialize(Kind, Value);
 
     public override ActionState State(ActionContext c)
     {
         using var hold = c.Registry.Hold(Hive);
         var current = Read(c);
         if (current is null) return ActionState.Unsupported;
-        if (!current.Existed && MissingMeans is { } m && !Delete && Serialize(Kind, m) == Serialize(Kind, Value)) return ActionState.Applied;
+        if (!current.Existed && MissingCountsAsWritten) return ActionState.Applied;
         return current.SameAs(Desired(c)) ? ActionState.Applied : ActionState.NotApplied;
     }
 
@@ -78,7 +92,7 @@ public sealed class RegistryAction : TweakAction
     {
         using var hold = c.Registry.Hold(Hive);
         if (Read(c) is not { } current || current.SameAs(applied)) return true;
-        return !current.Existed && !Delete && MissingMeans is { } m && Serialize(Kind, m) == Serialize(Kind, Value) && applied.SameAs(Desired(c));
+        return !current.Existed && MissingCountsAsWritten && applied.SameAs(Desired(c));
     }
 
     public override StoredValue Desired(ActionContext c) => Delete ? StoredValue.Missing : new StoredValue(true, Kind, Serialize(Kind, Value));
@@ -359,7 +373,12 @@ public static class RegistryValue
         using var key = roots.Open(hive, path, writable: false);
         if (key is null) return new StoredValue(false, $"{MissingKeysPrefix}{MissingKeyCount(roots, hive, path).ToString(CultureInfo.InvariantCulture)}");
         var value = key.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-        if (value is null) return new StoredValue(false, $"{MissingKeysPrefix}0");
+        if (value is null)
+        {
+            // .NET returns null for some types it does not name (REG_LINK, REG_RESOURCE_LIST and the other resource
+            // lists): such a value exists, so it is kept with its type and bytes instead of read as missing.
+            return RawValue(key, name) is { } stored ? stored : new StoredValue(false, $"{MissingKeysPrefix}0");
+        }
         var kind = key.GetValueKind(name);
         return kind switch
         {
@@ -370,8 +389,8 @@ public static class RegistryValue
             RegistryValueKind.Binary => new StoredValue(true, "binary", Convert.ToHexString((byte[])value)),
             // REG_NONE: keep the bytes, not the text "System.Byte[]".
             RegistryValueKind.None when value is byte[] none => new StoredValue(true, "none", Convert.ToHexString(none)),
-            // Types .NET does not name (REG_DWORD_BIG_ENDIAN, REG_LINK, REG_RESOURCE_LIST and others): the type number with
-            // the bytes, so undo writes back the same type, not REG_NONE.
+            // Types .NET does not name but returns as bytes (REG_DWORD_BIG_ENDIAN): the type number with the bytes, so undo
+            // writes back the same type, not REG_NONE. The ones it returns as null are read by RawValue above.
             _ when value is byte[] raw && RawType(key, name) is { } type => new StoredValue(true, $"{RawPrefix}{type.ToString(CultureInfo.InvariantCulture)}", Convert.ToHexString(raw)),
             _ when value is byte[] raw => new StoredValue(true, "none", Convert.ToHexString(raw)),
             _ => new StoredValue(true, "string", value.ToString()),
@@ -384,10 +403,31 @@ public static class RegistryValue
     private const string RawPrefix = "raw:";
 
     private static uint? RawType(RegistryKey key, string name) =>
-        RegQueryValueExW(key.Handle, name, IntPtr.Zero, out var type, IntPtr.Zero, IntPtr.Zero) == 0 ? type : null;
+        RegQueryValueExW(key.Handle, name, IntPtr.Zero, out var type, null, IntPtr.Zero) == 0 ? type : null;
+
+    private const int ErrorMoreData = 234;
+
+    /// <summary>A value .NET reads as null although it exists: its type number and bytes; null when there is no such value.</summary>
+    private static StoredValue? RawValue(RegistryKey key, string name)
+    {
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            var size = 0;
+            if (RegQueryValueExW(key.Handle, name, IntPtr.Zero, out _, null, ref size) != 0) return null;
+            var data = new byte[size];
+            var result = RegQueryValueExW(key.Handle, name, IntPtr.Zero, out var type, data, ref size);
+            if (result == ErrorMoreData) continue; // the value grew between the two reads
+            if (result != 0) return null;
+            return new StoredValue(true, $"{RawPrefix}{type.ToString(CultureInfo.InvariantCulture)}", Convert.ToHexString(data, 0, size));
+        }
+        return null;
+    }
 
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
-    private static extern int RegQueryValueExW(SafeRegistryHandle key, string name, IntPtr reserved, out uint type, IntPtr data, IntPtr size);
+    private static extern int RegQueryValueExW(SafeRegistryHandle key, string name, IntPtr reserved, out uint type, byte[]? data, IntPtr size);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
+    private static extern int RegQueryValueExW(SafeRegistryHandle key, string name, IntPtr reserved, out uint type, byte[]? data, ref int size);
 
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
     private static extern int RegSetValueExW(SafeRegistryHandle key, string name, int reserved, uint type, byte[] data, int size);
@@ -505,6 +545,6 @@ public static class RegistryValue
     public static void Delete(IRegistryRoots roots, Hive hive, string path, string name)
     {
         using var key = roots.Open(hive, path, writable: true);
-        if (key?.GetValue(name) is not null) key.DeleteValue(name, throwOnMissingValue: false);
+        key?.DeleteValue(name, throwOnMissingValue: false);
     }
 }

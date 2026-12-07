@@ -88,7 +88,7 @@ public static class StartMenuShortcut
         foreach (var name in AllFileNames)
         {
             var path = Path.Combine(folder, name);
-            if (File.Exists(path) || Directory.Exists(path)) SafeDelete.DeleteFile(path);
+            if (File.Exists(path) || Directory.Exists(path)) SafeDelete.DeleteEntry(path);
         }
     }
 }

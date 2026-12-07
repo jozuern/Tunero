@@ -188,5 +188,9 @@ internal static class TaskSchedulerCom
         string? XmlText { [return: MarshalAs(UnmanagedType.BStr)] get; [param: MarshalAs(UnmanagedType.BStr)] set; }
         bool RunOnlyIfNetworkAvailable { [return: MarshalAs(UnmanagedType.VariantBool)] get; [param: MarshalAs(UnmanagedType.VariantBool)] set; }
         string? ExecutionTimeLimit { [return: MarshalAs(UnmanagedType.BStr)] get; [param: MarshalAs(UnmanagedType.BStr)] set; }
+        bool Enabled { [return: MarshalAs(UnmanagedType.VariantBool)] get; [param: MarshalAs(UnmanagedType.VariantBool)] set; }
+        string? DeleteExpiredTaskAfter { [return: MarshalAs(UnmanagedType.BStr)] get; [param: MarshalAs(UnmanagedType.BStr)] set; }
+        /// <summary>0 (realtime) to 10 (idle); a new task has 7 (below normal), 4 to 6 is normal.</summary>
+        int Priority { get; set; }
     }
 }

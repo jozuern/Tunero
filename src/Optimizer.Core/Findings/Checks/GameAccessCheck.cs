@@ -119,7 +119,7 @@ public sealed class GameAccessCheck : IFindingCheck
                 new("fact.vbs", fw is null ? "@unknown" : fw.VbsStatus switch { 2 => "@running", 1 => "@configured", 0 => "@off", _ => "@unknown" }),
                 new("fact.hvci", fw is null || fw.VbsStatus < 0 ? "@unknown" : fw.HvciRunning ? "@running" : "@off"),
                 new("fact.iommu", fw is null ? "@unknown" : fw.DmaProtectionAvailable ? "@available" : "@unknown"),
-                new("fact.systemDiskStyle", fw?.SystemDiskPartitionStyle.ToString().ToUpperInvariant() ?? "@unknown"),
+                new("fact.systemDiskStyle", FactValues.PartitionStyle(fw?.SystemDiskPartitionStyle)),
                 new("fact.antiCheats", installed.Count == 0 ? "@none" : string.Join(", ", installed.Select(a => a.DisplayName))),
                 .. missingRequired.Select(kv => new Fact($"fact.required.{kv.Key}", string.Join(", ", kv.Value))),
                 .. missingSometimes.Select(kv => new Fact($"fact.sometimes.{kv.Key}", string.Join(", ", kv.Value))),

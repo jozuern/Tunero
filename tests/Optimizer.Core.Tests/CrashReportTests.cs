@@ -26,6 +26,16 @@ public class CrashReportTests
     }
 
     [Fact]
+    public void NamesAreReplacedOnlyAsWholeWords()
+    {
+        // An account called "Tim" or "User" leaves type names and the placeholder readable.
+        Assert.Equal("System.TimeoutException in Runtime", CrashReport.Sanitize("System.TimeoutException in Runtime", "Tim", null));
+        Assert.Equal(@"D:\Data\<user>\x", CrashReport.Sanitize(@"D:\Data\Tim\x", "Tim", null));
+        Assert.Equal(@"%USERPROFILE%\AppData, UserControl, <user>", CrashReport.Sanitize(@"C:\Users\User\AppData, UserControl, user", "User", null));
+        Assert.Equal("int.MaxValue at <pc>.local", CrashReport.Sanitize("int.MaxValue at MAX.local", null, "Max"));
+    }
+
+    [Fact]
     public void DescribeIncludesInnerErrors()
     {
         Exception error;

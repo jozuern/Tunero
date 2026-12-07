@@ -112,8 +112,10 @@ public sealed class RegistryKeyAction : TweakAction
         var snapshot = new KeySnapshot();
         foreach (var name in names)
         {
+            // A listed value that does not read (gone meanwhile, or unreadable): not saved as half a key.
             var value = RegistryValue.Read(roots, Hive, path, name);
-            if (value.Existed) snapshot.Values[name] = new SavedValue(value.Kind ?? "string", value.Data ?? "");
+            if (!value.Existed) return null;
+            snapshot.Values[name] = new SavedValue(value.Kind ?? "string", value.Data ?? "");
         }
         foreach (var sub in subkeys)
         {

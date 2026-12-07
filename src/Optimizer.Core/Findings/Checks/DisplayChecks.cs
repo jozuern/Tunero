@@ -30,7 +30,7 @@ public sealed class RefreshRateCheck : IFindingCheck
                 new("fact.resolution", $"{d.Width} × {d.Height}"),
                 new("fact.currentRefresh", $"{d.CurrentRefresh.Hz:0.##} Hz"),
                 new("fact.maxOfferedRefresh", d.MaxOfferedRefreshAtCurrentResolution > 0 ? $"{d.MaxOfferedRefreshAtCurrentResolution} Hz" : "@unknown"),
-                new("fact.connectedTo", d.AdapterName ?? d.AdapterVendor.ToString()),
+                new("fact.connectedTo", FactValues.Adapter(d.AdapterName, d.AdapterVendor)),
             };
             if (d.Edid?.MaxVHz is { } edidMax) facts.Add(new Fact("fact.edidMaxRefresh", $"{edidMax} Hz"));
 

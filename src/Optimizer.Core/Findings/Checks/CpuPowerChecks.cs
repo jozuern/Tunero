@@ -39,12 +39,12 @@ public sealed class MicrocodeCheck : IPhysicalHardwareCheck
                 new("fact.microcodeBios", bios is null ? "@unknown" : $"0x{bios:X}"),
                 new("fact.microcodeCurrent", p.Cpu.MicrocodeCurrent is { } cur ? $"0x{cur:X}" : "@unknown"),
                 new("fact.microcodeRequired", $"≥ {rule.MinRevision}"),
-                new("fact.bios", $"{p.Firmware?.BiosVersion} ({p.Firmware?.BiosDate:yyyy-MM-dd})"),
+                new("fact.bios", FactValues.Bios(p.Firmware)),
             ],
             Params = new Dictionary<string, string>
             {
                 ["min"] = rule.MinRevision,
-                ["board"] = $"{p.Firmware?.BoardManufacturer} {p.Firmware?.BoardProduct}".Trim(),
+                ["board"] = p.Firmware?.Board ?? "",
             },
         };
     }

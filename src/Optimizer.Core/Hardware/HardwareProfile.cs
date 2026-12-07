@@ -4,6 +4,19 @@ namespace Optimizer.Core.Hardware;
 
 public enum Vendor { Unknown, Intel, Amd, Nvidia, Microsoft, Qualcomm, Other }
 
+public static class VendorNames
+{
+    /// <summary>The maker's own spelling ("NVIDIA", "AMD"); null for Unknown and Other.</summary>
+    public static string? Name(this Vendor v) => v switch
+    {
+        Vendor.Nvidia => "NVIDIA", Vendor.Amd => "AMD", Vendor.Intel => "Intel", Vendor.Microsoft => "Microsoft", Vendor.Qualcomm => "Qualcomm",
+        _ => null,
+    };
+
+    /// <summary>The key of a graphics vendor in the catalog tables (gpu.json, bios.json): "nvidia", "amd", "intel"; null for others.</summary>
+    public static string? CatalogKey(this Vendor v) => v switch { Vendor.Nvidia => "nvidia", Vendor.Amd => "amd", Vendor.Intel => "intel", _ => null };
+}
+
 /// <summary>Everything the scanner collected. Each section is null when its probe failed (-> findings report Unknown).</summary>
 public sealed record HardwareProfile
 {
@@ -119,6 +132,11 @@ public enum TriState { Unknown, No, Yes }
 public sealed record PcieLink(int? CurrentGen, int? CurrentWidth, int? MaxGen, int? MaxWidth)
 {
     public static int? SpeedCodeToGen(uint? code) => code is >= 1 and <= 7 ? (int)code : null;
+
+    /// <summary>A link as a fact shows it ("Gen 4 x16", "Gen ? x4"); "@unknown" when neither part is known.</summary>
+    public static string Format(int? gen, int? width) =>
+        gen is null && width is null ? "@unknown"
+        : $"Gen {gen?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?"} x{width?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?"}";
 }
 
 public sealed record GpuInfo(
@@ -249,6 +267,12 @@ public sealed record FirmwareInfo(
 {
     public bool VbsRunning => VbsStatus == 2;
 
+    /// <summary>The board as one name ("ASUS ROG STRIX B650E-F"); empty when neither part was read.</summary>
+    public string Board => $"{BoardManufacturer} {BoardProduct}".Trim();
+
+    /// <summary>The BIOS version with its date when Windows reports one ("F12 (2024-03-18)"), else the version alone.</summary>
+    public string BiosLabel => BiosDate is { } d ? $"{BiosVersion} ({d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)})".Trim() : BiosVersion;
+
     /// <summary>TPM maker id (Win32_Tpm.ManufacturerIdTxt, "AMD" for fTPM); null when not elevated or unknown.</summary>
     public string? TpmManufacturer { get; init; }
 }
@@ -270,7 +294,32 @@ public sealed record PowerInfo(
     int? BatteryPercent);
 
 // ---------------- Storage ----------------
-public sealed record PhysicalDisk(int Number, string FriendlyName, string MediaType, string BusType, long SizeBytes, string Health, bool IsSmrSuspect);
+public sealed record PhysicalDisk(int Number, string FriendlyName, DiskMedia MediaType, DiskBus BusType, long SizeBytes, DiskHealthStatus Health, bool IsSmrSuspect);
+
+/// <summary>MSFT_PhysicalDisk.MediaType.</summary>
+public enum DiskMedia { Unspecified, Hdd, Ssd, Scm }
+
+/// <summary>MSFT_PhysicalDisk.BusType: the buses PCs use, everything else is Other.</summary>
+public enum DiskBus { Other, Nvme, Sata, Usb, Sas, Raid, Scsi, Ata }
+
+/// <summary>MSFT_PhysicalDisk.HealthStatus.</summary>
+public enum DiskHealthStatus { Unknown, Healthy, Warning, Unhealthy }
+
+/// <summary>The MSFT_PhysicalDisk numbers as the storage probe and the drive health read both use them.</summary>
+public static class DiskCodes
+{
+    public static DiskMedia Media(int? code) => code switch { 3 => DiskMedia.Hdd, 4 => DiskMedia.Ssd, 5 => DiskMedia.Scm, _ => DiskMedia.Unspecified };
+
+    public static DiskBus Bus(int? code) => code switch
+    {
+        17 => DiskBus.Nvme, 11 => DiskBus.Sata, 7 => DiskBus.Usb, 10 => DiskBus.Sas, 8 => DiskBus.Raid, 1 => DiskBus.Scsi, 3 => DiskBus.Ata, _ => DiskBus.Other,
+    };
+
+    public static DiskHealthStatus Health(int? code) => code switch
+    {
+        0 => DiskHealthStatus.Healthy, 1 => DiskHealthStatus.Warning, 2 => DiskHealthStatus.Unhealthy, _ => DiskHealthStatus.Unknown,
+    };
+}
 
 public sealed record Volume(string Root, string Label, long SizeBytes, long FreeBytes, int? DiskNumber, bool IsSystem)
 {
