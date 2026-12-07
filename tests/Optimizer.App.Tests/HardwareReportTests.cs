@@ -93,6 +93,36 @@ public class HardwareReportTests
         Assert.Contains(section.Items, i => i.Label == Label("onAc"));
     }
 
+    private static MemoryModule Module(int? configured, int? rated) =>
+        new(16L << 30, rated, configured, "F4-3200C16-16GVK", "G.Skill", "DIMM_A2", "BANK 0", 26, 8);
+
+    /// <summary>
+    /// Firmware that reports the configured speed in MHz (DDR4-3200 as 1600): the module rows say 3200 MT/s as the
+    /// Memory tile and the XMP finding do, not 1600 under a tile that says 3200.
+    /// </summary>
+    [Fact]
+    public void ModuleRowsShowTheSpeedTheTileShows()
+    {
+        var profile = new HardwareProfile { Os = Os, Memory = new MemoryInfo(32L << 30, [Module(1600, 2133), Module(1600, 2133)]) };
+        var tile = HardwareReport.Tiles(profile, Loc.Instance).Single(t => t.Icon == Wpf.Ui.Controls.SymbolRegular.Ram20);
+        Assert.Contains("3200", tile.Detail);
+        var rows = HardwareReport.Build(profile, Loc.Instance).SelectMany(s => s.Items).Where(i => i.Label == "DIMM_A2").ToList();
+        Assert.Equal(2, rows.Count);
+        Assert.All(rows, r => Assert.Contains("3200 MT/s", r.Value));
+        Assert.All(rows, r => Assert.DoesNotContain("1600", r.Value));
+    }
+
+    /// <summary>Without a reported speed (virtual machines) the module row leaves it out instead of showing "? MT/s".</summary>
+    [Fact]
+    public void ModuleRowWithoutASpeedLeavesItOut()
+    {
+        var profile = new HardwareProfile { Os = Os, Memory = new MemoryInfo(16L << 30, [Module(null, null)]) };
+        var row = Assert.Single(HardwareReport.Build(profile, Loc.Instance).SelectMany(s => s.Items), i => i.Label == "DIMM_A2");
+        Assert.DoesNotContain("?", row.Value);
+        Assert.DoesNotContain("MT/s", row.Value);
+        Assert.Contains("DDR4", row.Value);
+    }
+
     [Fact]
     public void SectionTitleNamesTheDisplay()
     {

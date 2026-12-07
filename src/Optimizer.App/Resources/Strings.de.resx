@@ -655,7 +655,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Storage_ToggleFolder" xml:space="preserve"><value>Ordner auf- oder zuklappen</value></data>
   <data name="Storage_ShownFolder" xml:space="preserve"><value>Angezeigter Ordner</value></data>
   <data name="Storage_TreemapName" xml:space="preserve"><value>Treemap von {0}, {1}</value></data>
-  <data name="Storage_TreemapHint" xml:space="preserve"><value>Wähle eine Kachel, um sie in der Liste zu finden. Ein Doppelklick zeigt den Ordner, in dem sie liegt.</value></data>
+  <data name="Storage_TreemapHint" xml:space="preserve"><value>Jede Kachel ist eine Datei: je größer die Kachel, desto mehr Platz belegt sie. Wähle eine Kachel, um sie in der Liste zu finden, ein Doppelklick zeigt den Ordner, in dem sie liegt.</value></data>
   <data name="Storage_TreemapTipFile" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="Storage_TreemapTipFolder" xml:space="preserve"><value>{0} in {1:N0} Dateien</value></data>
   <data name="Storage_TreemapTipFolderOne" xml:space="preserve"><value>{0} in 1 Datei</value></data>
@@ -761,7 +761,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Zustand</value>
   </data>
   <data name="Health_Hint" xml:space="preserve">
-    <value>Tests unter Last und Live-Werte: Throttling, FPS-Benchmark, Laufwerke und Sensoren.</value>
+    <value>Zeigt, wie es dem PC geht: Zustand der Laufwerke und Live-Temperaturen. Dazu zwei Tests für Spiele: ob sich der PC unter Last selbst ausbremst und ob eine Änderung ein Spiel schneller gemacht hat.</value>
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardwaredetails unter Systeminfo</value></data>
   <data name="Health_AdvisorLink" xml:space="preserve"><value>Hinweise zu BIOS und Hardware unter Manuelle Prüfungen</value></data>
@@ -769,7 +769,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Throttling-Test</value>
   </data>
   <data name="Throttle_Hint" xml:space="preserve">
-    <value>Starte den Test und spiele dann ein anspruchsvolles Spiel. Tunero misst einmal pro Sekunde die Limits von CPU und GPU. Es wird nichts geändert.</value>
+    <value>Throttling heißt: CPU oder GPU bremsen sich selbst, etwa weil sie zu heiß werden oder ein Power-Limit erreichen. Starte den Test und spiele dann für die gewählte Dauer ein anspruchsvolles Spiel: Tunero liest die Limits einmal pro Sekunde. Es wird nichts geändert.</value>
   </data>
   <data name="Throttle_Start" xml:space="preserve">
     <value>Test starten</value>
@@ -781,7 +781,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Zu wenige Messwerte. Miss mindestens 10 Sekunden beim Spielen.</value>
   </data>
   <data name="Throttle_Result" xml:space="preserve">
-    <value>Letzter Test {0}. Messwerte: {1}. CPU ausgelastet: {2} % der Zeit, davon begrenzt: {3} %. {4} {5}</value>
+    <value>{5} Letzter Test {0}: {1} Messwerte, CPU ausgelastet {2} % der Zeit, davon begrenzt {3} %. {4}</value>
   </data>
   <data name="Throttle_Gpu" xml:space="preserve">
     <value>GPU am Temperaturlimit {0} %, am Power-Limit {1} %.</value>
@@ -805,7 +805,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>FPS-Benchmark</value>
   </data>
   <data name="Bench_Hint" xml:space="preserve">
-    <value>Misst Frametimes mit Intel PresentMon. Nimm mindestens drei Durchläufe vor (A) und drei nach (B) einer Änderung auf, in derselben Szene. Eine Änderung zählt nur, wenn sich die Bereiche der Durchläufe nicht überschneiden.</value>
+    <value>Zeigt, ob eine Änderung ein Spiel schneller gemacht hat: Tunero misst die Bildrate (FPS) mit Intel PresentMon vor (A) und nach (B) der Änderung. Nimm je mindestens drei Durchläufe in derselben Szene auf. Ein Unterschied zählt nur, wenn sich die Bereiche der Durchläufe nicht überschneiden.</value>
   </data>
   <data name="Bench_Before" xml:space="preserve">
     <value>A aufnehmen (vorher)</value>
@@ -862,7 +862,10 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Laufwerke</value>
   </data>
   <data name="Health_CountersNeedAdmin" xml:space="preserve">
-    <value>Details brauchen Administratorrechte.</value>
+    <value>Temperatur, Abnutzung und Betriebsstunden erscheinen, wenn Tunero als Administrator läuft.</value>
+  </data>
+  <data name="Health_NoCounters" xml:space="preserve">
+    <value>Dieses Laufwerk meldet weder Temperatur noch Abnutzung noch Betriebsstunden.</value>
   </data>
   <data name="Sensors_Title" xml:space="preserve">
     <value>Sensoren</value>

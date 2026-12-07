@@ -87,12 +87,25 @@ public partial class StoragePage : UserControl
         FocusSelectedRow();
     }
 
+    /// <summary>
+    /// The double-clicked row opens on the map. Not the selected row: a double-click on another row's chevron does not
+    /// select that row (the button takes the click), and the list still reports the double-click. A click on a button
+    /// (the chevron) opens nothing.
+    /// </summary>
     private void FolderList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (_storage is not null && FolderList.SelectedItem is TreeRow row && e.OriginalSource is DependencyObject source
-            && ItemsControl.ContainerFromElement(FolderList, source) is not null)
+        if (_storage is null || e.OriginalSource is not DependencyObject source) return;
+        for (var node = source; node is not null and not System.Windows.Controls.ListViewItem; node = ParentOf(node))
+            if (node is System.Windows.Controls.Primitives.ButtonBase) return;
+        if (ItemsControl.ContainerFromElement(FolderList, source) is FrameworkElement { DataContext: TreeRow row })
             _storage.OpenFolder(row.Entry);
     }
+
+    /// <summary>The visual parent, or the logical one for text parts (a Run is no Visual).</summary>
+    private static DependencyObject? ParentOf(DependencyObject node) =>
+        node is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
+            ? System.Windows.Media.VisualTreeHelper.GetParent(node)
+            : LogicalTreeHelper.GetParent(node);
 
     /// <summary>Keyboard focus follows the selected row (after a collapse or a move to the parent).</summary>
     private void FocusSelectedRow()

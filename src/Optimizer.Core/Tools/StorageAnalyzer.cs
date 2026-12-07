@@ -362,6 +362,7 @@ public static class StorageAnalyzer
         public string? lpszProgressTitle;
     }
 
+    // DllImport on purpose: SHFILEOPSTRUCT holds strings, so it is not blittable and the source generator cannot take it.
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern int SHFileOperation(ref SHFILEOPSTRUCT op);
 }

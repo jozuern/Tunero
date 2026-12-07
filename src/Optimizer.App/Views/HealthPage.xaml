@@ -12,8 +12,29 @@
             <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Health_Title}" />
             <ui:TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Health_Hint}" />
 
+            <!-- Drives -->
+            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Health_Disks}" Margin="0,0,0,8" />
+            <v:ItemList ItemsSource="{Binding Health.Disks}">
+                <v:ItemList.ItemTemplate>
+                    <DataTemplate>
+                        <ui:CardControl Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}">
+                            <ui:CardControl.Icon>
+                                <ui:SymbolIcon Symbol="{Binding Status, Converter={StaticResource StatusToSymbol}}" Filled="True" v:ThemeBrush.Status="{Binding Status}" />
+                            </ui:CardControl.Icon>
+                            <ui:CardControl.Header>
+                                <StackPanel>
+                                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Name}" TextWrapping="Wrap" />
+                                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Details}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </ui:CardControl.Header>
+                            <ui:TextBlock FontTypography="Body" Text="{Binding Health}" />
+                        </ui:CardControl>
+                    </DataTemplate>
+                </v:ItemList.ItemTemplate>
+            </v:ItemList>
+
             <!-- Throttle check -->
-            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Throttle_Title}" Margin="0,0,0,8" />
+            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Throttle_Title}" />
             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Throttle_Hint}" Margin="0,0,0,8" />
             <ui:Card Padding="{StaticResource CardPadding}">
                 <StackPanel>
@@ -97,14 +118,23 @@
                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Health.BenchmarkStep}" TextWrapping="Wrap" Margin="0,2,0,12" />
                     <!-- The bottom margin cancels the last row's 8 px, so the card's padding is even -->
                     <WrapPanel Margin="0,0,0,-8">
-                        <!-- A combo box has no placeholder: the hint lies over it until a game is picked -->
-                        <Grid Margin="0,0,8,8">
-                            <ComboBox ItemsSource="{Binding Health.Processes}" SelectedItem="{Binding Health.SelectedProcess}" MinWidth="220" AutomationProperties.Name="{l:Tr Bench_Game}" />
+                        <!-- A combo box has no placeholder: the hint lies over it until a game is picked. Opening the list reads the
+                             running programs again, so a game started after the page opened is there. One game per capture. -->
+                        <Grid Margin="0,0,8,8" IsEnabled="{Binding Health.IsCapturing, Converter={StaticResource InverseBool}}">
+                            <ComboBox ItemsSource="{Binding Health.Processes}" SelectedValuePath="Exe" SelectedValue="{Binding Health.SelectedProcess}" MinWidth="220" MaxWidth="400"
+                                      DropDownOpened="Games_DropDownOpened" AutomationProperties.Name="{l:Tr Bench_Game}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <ui:TextBlock FontTypography="Body" Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                             <ui:TextBlock FontTypography="Body" Text="{l:Tr Bench_PickGame}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="12,0,32,0"
                                           VerticalAlignment="Center" IsHitTestVisible="False"
                                           Visibility="{Binding Health.SelectedProcess, Converter={StaticResource VisibleWhenNull}}" />
                         </Grid>
-                        <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding Health.RefreshProcessesCommand}" ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" Margin="0,0,8,8" />
+                        <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding Health.RefreshProcessesCommand}" ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" Margin="0,0,8,8"
+                                   IsEnabled="{Binding Health.IsCapturing, Converter={StaticResource InverseBool}}" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
                             <ui:TextBlock FontTypography="Body" Text="{l:Tr Bench_PerRun}" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <ComboBox ItemsSource="{Binding Health.CaptureOptions}" SelectedItem="{Binding Health.CaptureSeconds}" ItemStringFormat="{}{0} s" MinWidth="100" AutomationProperties.Name="{l:Tr Bench_PerRun}" />
@@ -141,27 +171,6 @@
                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Health.ComparisonText}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding Health.ComparisonText, Converter={StaticResource NullToVisibility}}" />
                 </StackPanel>
             </ui:Card>
-
-            <!-- Drives -->
-            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Health_Disks}" />
-            <v:ItemList ItemsSource="{Binding Health.Disks}">
-                <v:ItemList.ItemTemplate>
-                    <DataTemplate>
-                        <ui:CardControl Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}">
-                            <ui:CardControl.Icon>
-                                <ui:SymbolIcon Symbol="{Binding Status, Converter={StaticResource StatusToSymbol}}" Filled="True" v:ThemeBrush.Status="{Binding Status}" />
-                            </ui:CardControl.Icon>
-                            <ui:CardControl.Header>
-                                <StackPanel>
-                                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Name}" TextWrapping="Wrap" />
-                                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Details}" Margin="0,4,0,0" />
-                                </StackPanel>
-                            </ui:CardControl.Header>
-                            <ui:TextBlock FontTypography="Body" Text="{Binding Health}" />
-                        </ui:CardControl>
-                    </DataTemplate>
-                </v:ItemList.ItemTemplate>
-            </v:ItemList>
 
             <!-- Sensors (opt-in) -->
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Sensors_Title}" />

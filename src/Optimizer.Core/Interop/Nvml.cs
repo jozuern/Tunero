@@ -115,10 +115,10 @@ public static class Nvml
     public static IReadOnlyList<string> LimitingReasons(ulong reasons)
     {
         var list = new List<string>();
-        if ((reasons & ReasonSwPowerCap) != 0) list.Add("powerLimit");
-        if ((reasons & (ReasonSwThermal | ReasonHwThermal)) != 0) list.Add("thermal");
-        if ((reasons & ReasonHwPowerBrake) != 0) list.Add("powerBrake");
-        if ((reasons & ReasonHwSlowdown) != 0 && (reasons & (ReasonHwThermal | ReasonHwPowerBrake)) == 0) list.Add("hardwareSlowdown");
+        if ((reasons & ReasonSwPowerCap) != 0) list.Add(Tools.ThrottleReason.PowerLimit);
+        if ((reasons & (ReasonSwThermal | ReasonHwThermal)) != 0) list.Add(Tools.ThrottleReason.Thermal);
+        if ((reasons & ReasonHwPowerBrake) != 0) list.Add(Tools.ThrottleReason.PowerBrake);
+        if ((reasons & ReasonHwSlowdown) != 0 && (reasons & (ReasonHwThermal | ReasonHwPowerBrake)) == 0) list.Add(Tools.ThrottleReason.HardwareSlowdown);
         return list;
     }
 }

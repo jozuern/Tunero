@@ -1,3 +1,4 @@
+using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.Core.Activity;
 using Optimizer.Core.Startup;
@@ -54,6 +55,46 @@ public class ActivityRowsTests
         await list.EndTaskCommand.ExecuteAsync(null);
         Assert.Empty(dialogs.Asked);
         Assert.Equal(0, calls);
+    }
+
+    /// <summary>The details wait until their load ends: they are built on a worker thread.</summary>
+    private static async Task WaitFor(Func<bool> condition)
+    {
+        for (var i = 0; i < 400 && !condition(); i++) await Task.Delay(25);
+        Assert.True(condition());
+    }
+
+    /// <summary>
+    /// The open details follow the program while it runs: more processes, then ended (no End task any more), then
+    /// started again. End task asks with the process count of the reading at the click and ends exactly those.
+    /// </summary>
+    [Fact]
+    public async Task DetailsFollowTheProgram()
+    {
+        var dialogs = new FakeDialogs { Answer = true };
+        var ended = new List<int>();
+        var actions = new ActivityActions(dialogs, new FakeShell(), (pid, _) => { ended.Add(pid); return (true, 0); }, p => Details(p), _ => { }, _ => { });
+        var list = new ActivityList(DeviceKind.Processor, actions);
+        var key = new DeviceKey(DeviceKind.Processor, 0);
+        var two = Program("steam.exe", "Steam", 10, 11);
+        list.Update(new DeviceActivity(key, [two], 0, 0), null);
+        list.Selected = list.Rows[0];
+        await WaitFor(() => list.Details?.ProcessCount == 2);
+
+        var three = Program("steam.exe", "Steam", 10, 11, 12);
+        list.Update(new DeviceActivity(key, [three], 0, 0), null);
+        await WaitFor(() => list.Details?.ProcessCount == 3);
+        await list.EndTaskCommand.ExecuteAsync(null);
+        Assert.Equal(Loc.Instance.Format("Activity_EndText", Loc.Instance.Format("Activity_Processes", 3)), Assert.Single(dialogs.AskedTexts));
+        Assert.Equal([10, 11, 12], ended);
+
+        list.Update(new DeviceActivity(key, [three with { Ended = true }], 0, 0), null);
+        await WaitFor(() => list.Details?.Ended == true);
+        Assert.False(list.Details!.CanEnd);
+
+        list.Update(new DeviceActivity(key, [two], 0, 0), null);
+        await WaitFor(() => list.Details is { Ended: false, ProcessCount: 2 });
+        Assert.True(list.Details!.CanEnd);
     }
 
     /// <summary>The row keeps its place but takes the program's new name (a svchost whose services changed).</summary>

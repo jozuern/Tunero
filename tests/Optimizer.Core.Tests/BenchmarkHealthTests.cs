@@ -94,6 +94,23 @@ public class BenchmarkHealthTests
         Assert.False(r.GpuThermal); // exactly 10 % is not above the threshold
     }
 
+    /// <summary>
+    /// The reason names are the keys of a saved throttle.json: they keep their values, NVML reports only these, and a
+    /// summary with NVIDIA samples has a share for each of them.
+    /// </summary>
+    [Fact]
+    public void ThrottleReasonsKeepTheKeysOfSavedResults()
+    {
+        Assert.Equal(["powerLimit", "thermal", "powerBrake", "hardwareSlowdown"], ThrottleReason.All);
+        Assert.Equal([ThrottleReason.PowerLimit, ThrottleReason.Thermal, ThrottleReason.PowerBrake],
+            Interop.Nvml.LimitingReasons(Interop.Nvml.ReasonSwPowerCap | Interop.Nvml.ReasonHwThermal | Interop.Nvml.ReasonHwPowerBrake | Interop.Nvml.ReasonHwSlowdown));
+        Assert.Equal([ThrottleReason.HardwareSlowdown], Interop.Nvml.LimitingReasons(Interop.Nvml.ReasonHwSlowdown | Interop.Nvml.ReasonGpuIdle));
+        var sample = new ThrottleSample(DateTime.UtcNow, 100, 100, 90, [new Interop.Nvml.Sample("RTX", 70, 1800, 99, 200, 4, 16, 4, Interop.Nvml.ReasonHwSlowdown)]);
+        var r = ThrottleMonitor.Summarize([sample]);
+        Assert.Equal(ThrottleReason.All.Order(), r.GpuReasonShare.Keys.Order());
+        Assert.True(r.GpuSlowdown);
+    }
+
     private static HardwareProfile P(HardwareExtras extras, bool laptop = false) => new()
     {
         Os = TestData.Os(),

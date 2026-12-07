@@ -362,6 +362,17 @@ internal static partial class Native
     [LibraryImport("pdh.dll")]
     internal static partial uint PdhCloseQuery(IntPtr query);
 
+    /// <summary>PDH_FMT_COUNTERVALUE read as a double (PDH_FMT_DOUBLE): the union starts at offset 8.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct PdhFmtCounterValue
+    {
+        public uint CStatus;
+        public double Value;
+    }
+
+    [LibraryImport("pdh.dll")]
+    internal static partial uint PdhGetFormattedCounterValue(IntPtr counter, uint format, out uint type, out PdhFmtCounterValue value);
+
     // ---------- dxgi (graphics adapters and their LUIDs) ----------
     // ---------- advapi32: which services run in which process ----------
     internal const uint ScManagerEnumerateService = 0x0004, ScEnumProcessInfo = 0, ServiceWin32 = 0x30, ServiceActive = 1;

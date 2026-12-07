@@ -1,8 +1,24 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using Optimizer.Core.Interop;
 
 namespace Optimizer.Core.Tools;
+
+/// <summary>
+/// The NVML clock limit reasons a throttle check counts (<see cref="Nvml.LimitingReasons"/>). The values are the keys of
+/// <see cref="ThrottleResult.GpuReasonShare"/> and of the saved throttle.json: they never change.
+/// </summary>
+public static class ThrottleReason
+{
+    public const string PowerLimit = "powerLimit";
+    public const string Thermal = "thermal";
+    public const string PowerBrake = "powerBrake";
+    public const string HardwareSlowdown = "hardwareSlowdown";
+
+    public static readonly IReadOnlyList<string> All = [PowerLimit, Thermal, PowerBrake, HardwareSlowdown];
+
+    /// <summary>The hardware cut the clocks for a reason other than heat (power brake, HW slowdown).</summary>
+    public static bool IsSlowdown(string reason) => reason is PowerBrake or HardwareSlowdown;
+}
 
 public sealed record ThrottleSample(DateTime Time, double? CpuPerformanceLimit, double? CpuPerformance, double? CpuUtility, IReadOnlyList<Nvml.Sample> Gpus);
 
@@ -30,14 +46,14 @@ public sealed record ThrottleResult(
 
     public bool CpuJudged => CpuBusyShare > MinBusyShare;
     public bool CpuThrottled => CpuJudged && CpuLimitedShare > Significant;
-    public bool GpuThermal => GpuReasonShare.TryGetValue("thermal", out var t) && t > Significant;
-    public bool GpuPower => GpuReasonShare.TryGetValue("powerLimit", out var p) && p > Significant;
+    public bool GpuThermal => GpuReasonShare.TryGetValue(ThrottleReason.Thermal, out var t) && t > Significant;
+    public bool GpuPower => GpuReasonShare.TryGetValue(ThrottleReason.PowerLimit, out var p) && p > Significant;
 
     /// <summary>
     /// The card's hardware cut its clocks to half or less for a reason other than heat: an external power brake (for
     /// example from the power supply) or power draw spikes (NVML HW slowdown). That is a fault, not normal behavior.
     /// </summary>
-    public bool GpuSlowdown => GpuReasonShare.Where(r => r.Key is "powerBrake" or "hardwareSlowdown").Sum(r => r.Value) > Significant;
+    public bool GpuSlowdown => GpuReasonShare.Where(r => ThrottleReason.IsSlowdown(r.Key)).Sum(r => r.Value) > Significant;
 }
 
 /// <summary>
@@ -56,18 +72,18 @@ public sealed class ThrottleMonitor : IDisposable
 
     public ThrottleMonitor()
     {
-        if (PdhOpenQuery(null, IntPtr.Zero, out _query) != 0) throw new InvalidOperationException("PdhOpenQuery failed");
-        PdhAddEnglishCounter(_query, Limit, IntPtr.Zero, out _limit);
-        PdhAddEnglishCounter(_query, Performance, IntPtr.Zero, out _performance);
-        PdhAddEnglishCounter(_query, Utility, IntPtr.Zero, out _utility);
-        PdhCollectQueryData(_query); // rate counters need a first sample
+        if (Native.PdhOpenQuery(null, IntPtr.Zero, out _query) != 0) throw new InvalidOperationException("PdhOpenQuery failed");
+        Native.PdhAddEnglishCounter(_query, Limit, IntPtr.Zero, out _limit);
+        Native.PdhAddEnglishCounter(_query, Performance, IntPtr.Zero, out _performance);
+        Native.PdhAddEnglishCounter(_query, Utility, IntPtr.Zero, out _utility);
+        Native.PdhCollectQueryData(_query); // rate counters need a first sample
     }
 
     public IReadOnlyList<ThrottleSample> Samples => _samples;
 
     public ThrottleSample Sample()
     {
-        PdhCollectQueryData(_query);
+        Native.PdhCollectQueryData(_query);
         var s = new ThrottleSample(DateTime.UtcNow, Value(_limit), Value(_performance), Value(_utility), Nvml.Available ? Nvml.Read() : []);
         _samples.Add(s);
         return s;
@@ -98,7 +114,7 @@ public sealed class ThrottleMonitor : IDisposable
         var limited = busy.Count(s => s.CpuPerformanceLimit is < 99.5);
         var reasons = new Dictionary<string, double>();
         var gpuSamples = samples.Where(s => s.Gpus.Count > 0).ToList();
-        foreach (var reason in new[] { "powerLimit", "thermal", "powerBrake", "hardwareSlowdown" })
+        foreach (var reason in ThrottleReason.All)
         {
             var hits = gpuSamples.Count(s => s.Gpus.Any(g => Nvml.LimitingReasons(g.Reasons ?? 0).Contains(reason)));
             if (gpuSamples.Count > 0) reasons[reason] = (double)hits / gpuSamples.Count;
@@ -116,25 +132,11 @@ public sealed class ThrottleMonitor : IDisposable
     private static double? Value(IntPtr counter)
     {
         if (counter == IntPtr.Zero) return null;
-        return PdhGetFormattedCounterValue(counter, PdhFmtDouble | PdhFmtNoCap100, out _, out var v) == 0 && v.CStatus is 0 or 1 ? v.doubleValue : null;
+        return Native.PdhGetFormattedCounterValue(counter, Native.PdhFmtDouble | Native.PdhFmtNoCap100, out _, out var v) == 0
+            && v.CStatus is Native.PdhCstatusValidData or Native.PdhCstatusNewData ? v.Value : null;
     }
 
-    public void Dispose() => PdhCloseQuery(_query);
-
-    private const uint PdhFmtDouble = 0x00000200, PdhFmtNoCap100 = 0x00008000;
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct PDH_FMT_COUNTERVALUE
-    {
-        public uint CStatus;
-        public double doubleValue;
-    }
-
-    [DllImport("pdh.dll", CharSet = CharSet.Unicode, EntryPoint = "PdhOpenQueryW")] private static extern uint PdhOpenQuery(string? dataSource, IntPtr userData, out IntPtr query);
-    [DllImport("pdh.dll", CharSet = CharSet.Unicode, EntryPoint = "PdhAddEnglishCounterW")] private static extern uint PdhAddEnglishCounter(IntPtr query, string path, IntPtr userData, out IntPtr counter);
-    [DllImport("pdh.dll")] private static extern uint PdhCollectQueryData(IntPtr query);
-    [DllImport("pdh.dll")] private static extern uint PdhGetFormattedCounterValue(IntPtr counter, uint format, out uint type, out PDH_FMT_COUNTERVALUE value);
-    [DllImport("pdh.dll")] private static extern uint PdhCloseQuery(IntPtr query);
+    public void Dispose() => Native.PdhCloseQuery(_query);
 }
 
 public sealed record ProcessCpu(string Name, int Pid, double CpuShare, long WorkingSetBytes);

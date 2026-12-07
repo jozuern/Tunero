@@ -22,7 +22,7 @@ public enum RecycleBlock { Protected, ContainsProtected, KeptFolder, SystemFile,
 /// a system or program location (protected roots, AppData) or a folder a user expects to stay (drive roots, profiles,
 /// Desktop, Documents, Downloads and the like): the user can empty those, but not delete them as a whole.
 /// </summary>
-public static class RecycleRules
+public static partial class RecycleRules
 {
     private static readonly string[] ProfileSubfolders = ["Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos", "Saved Games"];
 
@@ -254,7 +254,7 @@ public static class RecycleRules
     {
         try
         {
-            if (SHGetKnownFolderPath(ref id, 0, IntPtr.Zero, out var pointer) != 0) return null;
+            if (SHGetKnownFolderPath(in id, 0, IntPtr.Zero, out var pointer) != 0) return null;
             try
             {
                 return Marshal.PtrToStringUni(pointer);
@@ -270,6 +270,6 @@ public static class RecycleRules
         }
     }
 
-    [DllImport("shell32.dll")]
-    private static extern int SHGetKnownFolderPath(ref Guid rfid, uint flags, IntPtr token, out IntPtr path);
+    [LibraryImport("shell32.dll")]
+    private static partial int SHGetKnownFolderPath(in Guid rfid, uint flags, IntPtr token, out IntPtr path);
 }

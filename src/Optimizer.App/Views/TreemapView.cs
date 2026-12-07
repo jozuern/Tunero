@@ -17,8 +17,8 @@ namespace Optimizer.App.Views;
 /// The treemap of one folder of a <see cref="DiskTree"/>: every file a rectangle in proportion to its size, colored by its
 /// file group, folders laid out inside their own rectangle (squarified, <see cref="SquarifiedLayout"/>). A drive has
 /// millions of files, so it is one element that draws one geometry per group; the layout is cached and built again only
-/// when the size, the tree or the folder changes. The shown folder's own files carry their name and size where the tile
-/// has room, in black or white by the tile's luminance (a translucent plate only where the label lies on tiles of
+/// when the size, the tree or the folder changes. The files of the shown folder and of its folders carry their name and
+/// size where the tile has room (on a drive nearly every large file lies in a folder), in black or white by the tile's luminance (a translucent plate only where the label lies on tiles of
 /// several colors), readable on every group color in both themes. Its folders with room for it are framed: name and
 /// size in a header strip above their tiles and a gutter round them, so a folder's extent shows. Screen readers get one
 /// name; the folder list is the accessible way to the same data.
@@ -28,7 +28,10 @@ public sealed class TreemapView : FrameworkElement
     /// <summary>Smallest side a rectangle is drawn (and a folder laid out) with, in device independent pixels.</summary>
     private const double MinSide = 2;
 
-    /// <summary>A tile of the shown folder gets its name from this size on, its size too from <see cref="TwoLineHeight"/>.</summary>
+    /// <summary>
+    /// A file tile of the shown folder or one level down gets its name from this size on, its size too from
+    /// <see cref="TwoLineHeight"/>. The size limit keeps the labels few: at most the map's area over 80 x 32.
+    /// </summary>
     private const double LabelMinWidth = 80, LabelMinHeight = 32, TwoLineHeight = 52;
 
     /// <summary>
@@ -407,7 +410,7 @@ public sealed class TreemapView : FrameworkElement
                 }
                 else
                 {
-                    if (depth == 1 && r.Width >= LabelMinWidth && r.Height >= LabelMinHeight) _labels.Add((r, c, false));
+                    if (depth <= 2 && r.Width >= LabelMinWidth && r.Height >= LabelMinHeight) _labels.Add((r, c, false));
                     Add(c, r);
                 }
             }

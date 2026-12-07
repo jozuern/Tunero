@@ -474,8 +474,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     {
         var system = (tree.Flags(i) & EntryFlags.System) != 0;
         return new StorageFileRow(path, tree.Size(i),
-            tree.LastWriteUtc(i).ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture),
-            BlockText(path, folder: false, system, tree, i), i, UpdateSelection);
+            StorageTreeRows.DateText(tree.LastWriteUtc(i)), BlockText(path, folder: false, system, tree, i), i, UpdateSelection);
     }
 
     /// <summary>

@@ -95,7 +95,10 @@ public static class HardwareReport
         if (p.Memory is { } mem)
         {
             var items = new List<SummaryItem> { f.I("total", f.Gb(mem.TotalBytes)) };
-            items.AddRange(mem.Modules.Select(m => new SummaryItem(m.DeviceLocator, f.F("moduleValue", f.Gb(m.CapacityBytes), m.Type, m.ConfiguredMts?.ToString() ?? "?"))
+            // The speed as the Memory tile and the XMP finding read it (an MHz value doubled); without one the row leaves it out.
+            items.AddRange(mem.Modules.Select(m => new SummaryItem(m.DeviceLocator, RamSpeed.NormalizeConfigured(m) is { } speed
+                ? f.F("moduleValue", f.Gb(m.CapacityBytes), m.Type, speed)
+                : f.F("moduleNoSpeedValue", f.Gb(m.CapacityBytes), m.Type))
             {
                 Detail = string.Join(", ", new[] { $"{m.Manufacturer} {m.PartNumber.Trim()}".Trim(), m.SpeedMts is { } spd ? f.F("moduleRated", spd) : "", m.BankLabel }
                     .Where(s => s.Length > 0)),

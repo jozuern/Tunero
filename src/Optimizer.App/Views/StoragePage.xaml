@@ -7,14 +7,20 @@
              xmlns:vm="clr-namespace:Optimizer.App.ViewModels"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <UserControl.Resources>
-        <!-- This page is up to 1600 px wide, not 1000 like the others: list and treemap side by side need the room. The
-             page's parts use these instead of the App.xaml styles of the same name, so header and tabs keep one width. -->
+        <!-- With a result this page is up to 1600 px wide, not 1000 like the others: list and treemap side by side need the
+             room. The page's parts use these instead of the App.xaml styles of the same name, so header and tabs keep one
+             width. Before an analysis there is only the drive picker: the page keeps the others' width. -->
         <v:PageWidthConverter x:Key="StorageWidth" Limit="1600" />
         <v:EdgeMarginConverter x:Key="StorageEdgeMargin" Limit="1600" />
         <Style x:Key="PageRoot" TargetType="FrameworkElement">
             <Setter Property="Margin" Value="{StaticResource PagePadding}" />
             <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource StorageWidth}}" />
             <Setter Property="HorizontalAlignment" Value="Left" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Storage.NoResult}" Value="True">
+                    <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageWidth}}" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="EdgeContent" TargetType="StackPanel">
             <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource StorageWidth}}" />

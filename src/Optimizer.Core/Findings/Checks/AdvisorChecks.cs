@@ -1003,10 +1003,10 @@ public sealed class ThrottleCheck : IFindingCheck
                 new("fact.cpuBusyShare", $"{t.CpuBusyShare * 100:0} %"),
                 new("fact.cpuLimitedShare", $"{t.CpuLimitedShare * 100:0} %"),
                 new("fact.cpuLowestLimit", t.CpuLowestLimit is { } l ? $"{l:0} %" : "@unknown"),
-                new("fact.gpuThermalShare", Share("thermal")),
-                new("fact.gpuPowerShare", Share("powerLimit")),
+                new("fact.gpuThermalShare", Share(Tools.ThrottleReason.Thermal)),
+                new("fact.gpuPowerShare", Share(Tools.ThrottleReason.PowerLimit)),
                 new("fact.gpuSlowdownShare", t.GpuReasonShare.Count == 0 ? "@unknown"
-                    : $"{t.GpuReasonShare.Where(r => r.Key is "powerBrake" or "hardwareSlowdown").Sum(r => r.Value) * 100:0} %"),
+                    : $"{t.GpuReasonShare.Where(r => Tools.ThrottleReason.IsSlowdown(r.Key)).Sum(r => r.Value) * 100:0} %"),
                 new("fact.gpuMaxTemp", t.GpuMaxTempC is { } temp ? $"{temp} °C" : "@unknown"),
             ],
             Params = new Dictionary<string, string>

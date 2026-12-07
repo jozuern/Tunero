@@ -89,13 +89,22 @@ public sealed partial class ActivityList(DeviceKind kind, ActivityActions? actio
         if (oldValue is not null) oldValue.IsSelected = false;
         if (newValue is not null) newValue.IsSelected = true;
         Details = null;
+        _detailsOf = null;
         if (newValue?.Activity is { } activity && actions is not null) LoadDetailsAsync(newValue, activity, actions).Forget("program details");
     }
 
+    /// <summary>The reading the details were last asked for: they are built again when its process count or Ended changes.</summary>
+    private ProgramActivity? _detailsOf;
+
+    /// <summary>Counts the loads: only the last one asked for shows, whichever finishes first.</summary>
+    private int _detailsLoad;
+
     private async Task LoadDetailsAsync(ActivityRow row, ProgramActivity activity, ActivityActions actions)
     {
+        _detailsOf = activity;
+        var load = ++_detailsLoad;
         var details = await Task.Run(() => actions.Details(activity));
-        if (ReferenceEquals(Selected, row)) Details = details;
+        if (load == _detailsLoad && ReferenceEquals(Selected, row)) Details = details;
     }
 
     /// <summary>A click on a row selects it; a second click closes its details.</summary>
@@ -119,7 +128,8 @@ public sealed partial class ActivityList(DeviceKind kind, ActivityActions? actio
     private async Task EndTaskAsync()
     {
         if (actions is null || Selected?.Activity is not { Ended: false } activity) return;
-        var details = Details ?? await Task.Run(() => actions.Details(activity));
+        // From the reading at the click, not the details on screen: the question counts the processes that are ended.
+        var details = await Task.Run(() => actions.Details(activity));
         if (!details.CanEnd) return;
         var name = activity.Program.Name;
         if (!actions.Dialogs.Ask(Loc.Instance.Format("Activity_EndTitle", name), Loc.Instance.Format("Activity_EndText", details.ProcessesText),
@@ -209,6 +219,10 @@ public sealed partial class ActivityList(DeviceKind kind, ActivityActions? actio
         var shown = _programs.Select(p => p.Program.Key).ToHashSet();
         foreach (var key in _rows.Keys.Where(k => !shown.Contains(k)).ToList()) _rows.Remove(key);
         if (Selected is { } selected && !shown.Contains(selected.Key)) Selected = null;
+        // The open details follow the program: another process count, or it ended or started again (the signature is cached).
+        if (Selected is { Activity: { } now } open && actions is not null && _detailsOf is { } asked
+            && (asked.Processes.Count != now.Processes.Count || asked.Ended != now.Ended))
+            LoadDetailsAsync(open, now, actions).Forget("program details");
         var busy = device is not null && (device.Programs.Any(p => p.Now >= Visible) || device.OtherNow >= Visible);
         EmptyText = unavailable is null && !busy ? Loc.Instance["Activity_Nothing"] : null;
         OtherText = unavailable is null && device is { OtherSinceOn: >= 1024 * 1024 } ? Loc.Instance.Format("Activity_OtherLine", ByteSize.Format((long)device.OtherSinceOn)) : null;
@@ -234,7 +248,7 @@ public sealed partial class ActivityList(DeviceKind kind, ActivityActions? actio
     };
 
     /// <summary>Makes the collection hold these rows in this order with as few changes as possible (no row is rebuilt).</summary>
-    private static void Sync(ObservableCollection<ActivityRow> target, IReadOnlyList<ActivityRow> wanted)
+    internal static void Sync<T>(ObservableCollection<T> target, IReadOnlyList<T> wanted)
     {
         var keep = wanted.ToHashSet();
         for (var i = target.Count - 1; i >= 0; i--)

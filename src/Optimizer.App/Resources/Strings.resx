@@ -34,7 +34,7 @@
   <data name="Hw_Storage" xml:space="preserve"><value>Storage</value></data>
   <data name="Hw_Network" xml:space="preserve"><value>Network</value></data>
   <data name="Hw_Software" xml:space="preserve"><value>Games &amp; anti-cheat</value></data>
-  <data name="Hw_Errors" xml:space="preserve"><value>Probe errors</value></data>
+  <data name="Hw_Errors" xml:space="preserve"><value>Values that could not be read</value></data>
   <data name="Hw_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Hw_Copied" xml:space="preserve"><value>System info copied. It contains your Windows user name and device IDs: check it before you post it.</value></data>
   <data name="Hw_ShowDetails" xml:space="preserve"><value>Technical details</value></data>
@@ -655,7 +655,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Storage_ToggleFolder" xml:space="preserve"><value>Open or close folder</value></data>
   <data name="Storage_ShownFolder" xml:space="preserve"><value>Shown folder</value></data>
   <data name="Storage_TreemapName" xml:space="preserve"><value>Treemap of {0}, {1}</value></data>
-  <data name="Storage_TreemapHint" xml:space="preserve"><value>Select a tile to find it in the list. Double-click to show the folder it is in.</value></data>
+  <data name="Storage_TreemapHint" xml:space="preserve"><value>Every tile is a file: the larger the tile, the more space it takes. Select a tile to find it in the list, double-click to show the folder it is in.</value></data>
   <data name="Storage_TreemapTipFile" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="Storage_TreemapTipFolder" xml:space="preserve"><value>{0} in {1:N0} files</value></data>
   <data name="Storage_TreemapTipFolderOne" xml:space="preserve"><value>{0} in 1 file</value></data>
@@ -761,7 +761,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Health</value>
   </data>
   <data name="Health_Hint" xml:space="preserve">
-    <value>Checks under load and live readings: throttling, frame rate benchmark, drives and sensors.</value>
+    <value>Shows how this PC is doing: drive health and live temperatures. Plus two tests for games: whether the PC slows itself down under load, and whether a change made a game faster.</value>
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardware details in System info</value></data>
   <data name="Health_AdvisorLink" xml:space="preserve"><value>Advice on BIOS and hardware in Manual checks</value></data>
@@ -769,7 +769,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Throttle check</value>
   </data>
   <data name="Throttle_Hint" xml:space="preserve">
-    <value>Start the check, then play a demanding game. Tunero samples the processor and graphics card limits once per second. Nothing is changed.</value>
+    <value>Throttling means the processor or graphics card slows itself down, for example because it gets too hot or reaches a power limit. Start the check, then play a demanding game for the chosen time: Tunero reads the limits once per second. Nothing is changed.</value>
   </data>
   <data name="Throttle_Start" xml:space="preserve">
     <value>Start check</value>
@@ -781,7 +781,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Too few samples. Measure at least 10 seconds while playing.</value>
   </data>
   <data name="Throttle_Result" xml:space="preserve">
-    <value>Last check {0}. Samples: {1}. Processor busy {2} %, limited {3} % of busy time. {4} {5}</value>
+    <value>{5} Last check {0}: {1} samples, processor busy {2} % of the time, limited {3} % of that. {4}</value>
   </data>
   <data name="Throttle_Gpu" xml:space="preserve">
     <value>Graphics card at temperature limit {0} %, at power limit {1} %.</value>
@@ -805,7 +805,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Frame rate benchmark</value>
   </data>
   <data name="Bench_Hint" xml:space="preserve">
-    <value>Measures frame times with Intel PresentMon. Capture at least three runs before (A) and three after (B) a change, in the same scene. A change only counts when the ranges of the runs do not overlap.</value>
+    <value>Shows whether a change made a game faster: Tunero measures the frame rate (FPS) with Intel PresentMon before (A) and after (B) the change. Capture at least three runs each in the same scene. A difference only counts when the ranges of the runs do not overlap.</value>
   </data>
   <data name="Bench_Before" xml:space="preserve">
     <value>Capture A (before)</value>
@@ -862,7 +862,10 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Drives</value>
   </data>
   <data name="Health_CountersNeedAdmin" xml:space="preserve">
-    <value>Details need administrator rights.</value>
+    <value>Temperature, wear and power-on hours show when Tunero runs as administrator.</value>
+  </data>
+  <data name="Health_NoCounters" xml:space="preserve">
+    <value>This drive reports no temperature, wear or power-on hours.</value>
   </data>
   <data name="Sensors_Title" xml:space="preserve">
     <value>Sensors</value>

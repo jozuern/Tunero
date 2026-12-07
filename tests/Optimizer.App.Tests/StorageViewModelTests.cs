@@ -523,6 +523,27 @@ public sealed class StorageViewModelTests : IDisposable
         Assert.Empty(_dialogs.Asked);
     }
 
+    /// <summary>
+    /// A file the reader got no time for shows no date in Largest files, as in the folder list, instead of 01.01.0001.
+    /// The tree comes from the scanner seam; none of its paths exist.
+    /// </summary>
+    [Fact]
+    public async Task AFileWithoutATimeShowsNoDate()
+    {
+        var written = new DateTime(2026, 5, 4, 12, 0, 0, DateTimeKind.Utc);
+        var b = new DiskTree.Builder(_root);
+        b.AddFile(b.Root, "dated.bin", 200, -1, written, EntryFlags.None);
+        b.AddFile(b.Root, "no-time.bin", 100, -1, default, EntryFlags.None);
+        var built = b.Build(ScanReader.Folders, TimeSpan.Zero);
+        var storage = Storage((_, _, _) => Task.FromResult(built));
+        await storage.AnalyzeFolderAsync(_root);
+        storage.Tab = StorageViewModel.TabLargest;
+        await storage.RowsBuilt;
+        Assert.Equal(written.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture),
+            storage.LargestFiles.Single(f => f.Path.EndsWith("dated.bin", StringComparison.Ordinal)).Meta);
+        Assert.Equal("", storage.LargestFiles.Single(f => f.Path.EndsWith("no-time.bin", StringComparison.Ordinal)).Meta);
+    }
+
     /// <summary>Entries the reader could not see are counted in the result line, one in the singular.</summary>
     [Theory]
     [InlineData(0)]
