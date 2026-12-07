@@ -37,6 +37,10 @@ updates:
     groups:
       nuget:
         patterns: [ "*" ]
+    ignore:
+      # Microsoft's runtime packages follow the .NET 10 runtime the exe carries (10.0.x), not the next major.
+      - dependency-name: "System.*"
+        update-types: [ "version-update:semver-major" ]
   - package-ecosystem: npm
     directory: /website
     schedule:
