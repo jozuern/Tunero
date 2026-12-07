@@ -46,6 +46,18 @@ public sealed class FindingItemViewModel : InspectorItem
 
     public bool IsProblem => Finding.Status == FindingStatus.Problem;
 
+    /// <summary>
+    /// The row keeps the Fix button's place even without a button of its own: another row of its list has one, and the
+    /// rating marks of a list stand in one column. Set before the row is added to its list.
+    /// </summary>
+    public bool ReservesActionColumn
+    {
+        get => _reservesActionColumn || HasAction;
+        set => _reservesActionColumn = value;
+    }
+
+    private bool _reservesActionColumn;
+
     /// <summary>A result the user can ignore: a problem, a note or an unknown on the Overview or Manual checks (not a passed check).</summary>
     public bool CanIgnore => IgnoredResults.CanIgnore(Finding);
 

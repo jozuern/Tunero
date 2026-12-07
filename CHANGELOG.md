@@ -12,6 +12,8 @@
 - **Clearer texts:** .NET Desktop Runtime 8 is out of support, Cleanup explains its cache and dump categories, IP Helper names Xbox party chat, and System info spells out HAGS and moves tuning rows under Technical details.
 - **Dialogs:** each question opens with a focused button, Cancel for questions that remove or risk something; the confirmation says that changes are undone on the Changes page.
 - **Changes:** the Move to another PC card is shorter, and the empty list says where to start.
+- **Overview:** the verdict counts problems on Manual checks too, settings that work against the profile come right under it, the readiness line says what 100 means, and the profile card says why it was suggested and that switching changes nothing on the PC.
+- **Overview and Manual checks:** a line explains the rating bars, result cards end with a chevron, Manual checks is described as what Tunero cannot change itself, and "Could not be checked" replaces "Unknown".
 
 ### Fixed
 

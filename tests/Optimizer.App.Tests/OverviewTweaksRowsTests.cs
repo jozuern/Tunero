@@ -169,7 +169,65 @@ public sealed class OverviewTweaksRowsTests
             Assert.False(string.IsNullOrWhiteSpace(value), $"{key} ({culture.Name})");
             Assert.Contains("{2}", value);
             Assert.Equal(unknown, value.Contains("{3}"));
+            // One name for a check that could not run: the readiness line says it as Manual checks and the row status do.
+            if (unknown)
+            {
+                var counted = strings.GetResourceSet(culture, createIfNotExists: true, tryParents: false)!.GetString("Advisor_CountUnknown")!.Replace("{0}", "").Trim();
+                Assert.Contains(counted, value);
+                var status = Labels.Current.Get(culture.Name == "de" ? "de" : "en", "status.Unknown");
+                Assert.Equal(counted, status, ignoreCase: true);
+            }
         }
+    }
+
+    private static string Text(string key, params object?[] args) => args.Length == 0 ? Loc.Instance[key] : Loc.Instance.Format(key, args);
+
+    /// <summary>
+    /// The verdict never says "no problems" while the score counts one: without problems on the Overview, problems on
+    /// Manual checks come first, then settings against the profile, then recommended changes.
+    /// </summary>
+    [Fact]
+    public void TheVerdictNamesProblemsOnManualChecks()
+    {
+        Assert.Equal(Text("Dash_VerdictManualOne"), MainViewModel.VerdictText(0, 1, 1, 2, "Office"));
+        Assert.Equal(Text("Dash_VerdictManualMany", 3), MainViewModel.VerdictText(0, 3, 0, 0, "Office"));
+        Assert.Equal(Text("Dash_VerdictNoneOneAgainst", "Office"), MainViewModel.VerdictText(0, 0, 1, 2, "Office"));
+        Assert.Equal(Text("Dash_VerdictNoneAgainst", "Office", 2), MainViewModel.VerdictText(0, 0, 2, 0, "Office"));
+        Assert.Equal(Text("Dash_VerdictNoneChanges", 2), MainViewModel.VerdictText(0, 0, 0, 2, "Office"));
+        Assert.Equal(Text("Dash_VerdictNone"), MainViewModel.VerdictText(0, 0, 0, 0, "Office"));
+        // Problems listed on the Overview itself come first.
+        Assert.Equal(Text("Dash_VerdictOne"), MainViewModel.VerdictText(1, 2, 1, 0, "Office"));
+        Assert.Equal(Text("Dash_VerdictMany", 2), MainViewModel.VerdictText(2, 0, 0, 0, "Office"));
+    }
+
+    /// <summary>The empty Recommended card says "set up well" only when no problem and no setting against the profile is listed.</summary>
+    [Theory]
+    [InlineData(0, 0, 0, "Rec_AllSet")]
+    [InlineData(0, 1, 0, "Rec_Empty")]
+    [InlineData(0, 0, 1, "Rec_Empty")]
+    [InlineData(1, 0, 0, "Rec_EmptyButExcluded")]
+    [InlineData(1, 1, 1, "Rec_EmptyButExcluded")]
+    public void SetUpWellOnlyWhenNothingElseSaysOtherwise(int excluded, int against, int problems, string expected) =>
+        Assert.Equal(expected, MainViewModel.RecommendationsEmptyKey(excluded, against, problems));
+
+    /// <summary>
+    /// Every profile the scan can suggest says why in both languages (a profile with a new suggestWhen needs its sentence),
+    /// and a profile the user picked says only that switching changes nothing on the PC.
+    /// </summary>
+    [Fact]
+    public void EverySuggestedProfileSaysWhy()
+    {
+        var profiles = Optimizer.Core.Catalog.CatalogData.Current.Profiles;
+        var suggestable = profiles.Profiles.Where(p => p.SuggestWhen is not null).Append(profiles.Default).Select(p => p.Id).Distinct().ToList();
+        var strings = new System.Resources.ResourceManager("Optimizer.App.Resources.Strings", typeof(Loc).Assembly);
+        foreach (var culture in new[] { System.Globalization.CultureInfo.InvariantCulture, System.Globalization.CultureInfo.GetCultureInfo("de") })
+            foreach (var id in suggestable)
+                Assert.False(string.IsNullOrWhiteSpace(strings.GetResourceSet(culture, createIfNotExists: true, tryParents: false)?.GetString($"ProfileWhy_{id}")),
+                    $"ProfileWhy_{id} ({culture.Name})");
+        var harmless = Loc.Instance["Profile_Harmless"];
+        Assert.Equal($"{Loc.Instance["ProfileWhy_office"]} {harmless}", MainViewModel.ProfileWhy("office", "office"));
+        Assert.Equal(harmless, MainViewModel.ProfileWhy("gaming", "office"));
+        Assert.Equal(harmless, MainViewModel.ProfileWhy("gaming", null));
     }
 
     [Fact]

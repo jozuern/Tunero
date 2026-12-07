@@ -77,6 +77,7 @@ public sealed partial class MainViewModel
 #pragma warning restore MVVMTK0034
         OnPropertyChanged(nameof(SelectedProfile));
         ProfileDescription = Loc.Instance[$"ProfileDesc_{_state.Usage.Id}"];
+        ProfileWhyText = ProfileWhy(_state.Usage.Id, _state.Suggested?.Id);
         SuggestedProfileText = _state.Suggested is { } s && s.Id != _state.Usage.Id && Profile is not null ? Loc.Instance.Format("Profile_Suggested", ProfileName(s)) : null;
     }
 

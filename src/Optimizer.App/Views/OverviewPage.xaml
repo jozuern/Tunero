@@ -5,6 +5,49 @@
              xmlns:v="clr-namespace:Optimizer.App.Views"
              xmlns:l="clr-namespace:Optimizer.App.Services"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <UserControl.Resources>
+        <!-- Settings that work against the profile: a section of their own, so they do not read as part of the
+             recommendations (or contradict "nothing to recommend"), each with what can be done about it -->
+        <DataTemplate x:Key="AgainstSection">
+            <StackPanel Visibility="{Binding HasAgainst, Converter={StaticResource BoolToVisibility}}">
+                <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{Binding AgainstTitle}" />
+                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding AgainstHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <ui:Card Padding="{StaticResource CardPadding}">
+                    <v:ItemList ItemsSource="{Binding AgainstProfile}">
+                        <v:ItemList.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <!-- 24 + 14 px, as on the finding cards: the titles start at the same edge -->
+                                    <ui:SymbolIcon Symbol="Warning24" Filled="True" FontSize="24" Width="24" Foreground="{DynamicResource SystemFillColorCautionBrush}" VerticalAlignment="Top" Margin="0,0,14,0" />
+                                    <StackPanel Grid.Column="1">
+                                        <ui:TextBlock FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" />
+                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Reason}" TextWrapping="Wrap" />
+                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Rec_AgainstOutside}"
+                                                      Visibility="{Binding SetOutside, Converter={StaticResource BoolToVisibility}}" />
+                                    </StackPanel>
+                                    <ui:Button Grid.Column="2" Content="{l:Tr Tweak_Undo}" Icon="{ui:SymbolIcon ArrowUndo20}" Margin="16,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding UndoLabel}"
+                                               Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}"
+                                               Command="{Binding DataContext.UndoRecordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding TweakId}" />
+                                    <ui:Button Grid.Column="2" Content="{l:Tr Common_Details}" Margin="16,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding DetailsLabel}"
+                                               Visibility="{Binding SetOutside, Converter={StaticResource BoolToVisibility}}"
+                                               Command="{Binding DataContext.ShowTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding TweakId}" />
+                                    <ui:Button Grid.Column="3" Appearance="Transparent" Icon="{ui:SymbolIcon EyeOff20}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                               ToolTip="{l:Tr Rec_AgainstIgnore}" AutomationProperties.Name="{Binding IgnoreLabel}"
+                                               Command="{Binding DataContext.IgnoreTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding TweakId}" />
+                                </Grid>
+                            </DataTemplate>
+                        </v:ItemList.ItemTemplate>
+                    </v:ItemList>
+                </ui:Card>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageRoot}">
             <v:PageHeader Title="{l:Tr Dash_Title}" Intro="{Binding Headline}">
@@ -42,21 +85,44 @@
             <TextBlock Text="{Binding VerdictShown}" FontFamily="Segoe UI Variable Display, Segoe UI" FontWeight="Light" FontSize="32"
                        TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,8,0,8"
                        AutomationProperties.HeadingLevel="Level2" />
-            <!-- The score as one quiet line (how it is counted in its tooltip), the way to Manual checks when the BIOS or the
-                 hardware has something to change, and on the right the switch for the passed checks of the list below -->
+            <!-- The score as one quiet line (how it is counted in its tooltip, and behind the info button for the keyboard and
+                 touch: text takes no focus), the way to Manual checks when something there needs the user, and on the right
+                 the switch for the passed checks of the list below -->
             <DockPanel Margin="0,0,0,12">
                 <ui:ToggleSwitch DockPanel.Dock="Right" Content="{l:Tr Dash_ShowAll}" IsChecked="{Binding ShowPassed}" VerticalAlignment="Top" Margin="16,0,0,0" />
                 <StackPanel VerticalAlignment="Center">
-                    <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ReadinessShown}" TextWrapping="Wrap"
-                                  ToolTip="{Binding ScoreHint}" />
+                    <!-- Left-aligned: the button follows a short line right after its end and stands at the end of a wrapped one -->
+                    <Grid HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ReadinessShown}" TextWrapping="Wrap"
+                                      ToolTip="{Binding ScoreHint}" VerticalAlignment="Center" />
+                        <ui:Button Grid.Column="1" Appearance="Transparent" Padding="4" Margin="4,0,0,0" VerticalAlignment="Center" Icon="{ui:SymbolIcon Info16}"
+                                   AutomationProperties.Name="{l:Tr Dash_ScoreHelp}" AutomationProperties.HelpText="{Binding ScoreHint}" Click="ScoreHelp_Click"
+                                   Visibility="{Binding ReadinessShown, Converter={StaticResource NullToVisibility}}">
+                            <ui:Button.ToolTip>
+                                <ToolTip Content="{Binding PlacementTarget.DataContext.ScoreHint, RelativeSource={RelativeSource Self}}" />
+                            </ui:Button.ToolTip>
+                        </ui:Button>
+                    </Grid>
                     <ui:HyperlinkButton Content="{Binding AdvisorLinkShown}" Padding="0" Margin="0,4,0,0" HorizontalAlignment="Left" Click="Advisor_Click"
                                         ToolTip="{l:Tr Dash_CountsHint}" Visibility="{Binding AdvisorLinkShown, Converter={StaticResource NullToVisibility}}" />
                 </StackPanel>
             </DockPanel>
+            <!-- The verdict names settings against the profile: they come right under it, the other results under a heading -->
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AgainstSection}" Focusable="False" Margin="0,-12,0,0"
+                            Visibility="{Binding AgainstFirst, Converter={StaticResource BoolToVisibility}}" />
+            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Dash_OtherResults}"
+                          Visibility="{Binding AgainstFirst, Converter={StaticResource BoolToVisibility}}" />
             <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr Empty_List}" Visibility="{Binding FindingsEmpty, Converter={StaticResource BoolToVisibility}}" />
             <v:ItemList ItemsSource="{Binding Findings}" ItemTemplate="{StaticResource FindingRow}" />
             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding HiddenFindingsText}" Margin="0,4,0,0"
                           Visibility="{Binding HiddenFindingsText, Converter={StaticResource NullToVisibility}}" />
+            <!-- What the rating marks mean, in words (the tooltips say it per row); under the recommendations when no result is rated -->
+            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding FindingsLegend}" Margin="0,4,0,0"
+                          Visibility="{Binding FindingsLegend, Converter={StaticResource NullToVisibility}}" />
             <!-- Results the user ignores: out of the list and the score, one click away -->
             <StackPanel Visibility="{Binding IgnoredText, Converter={StaticResource NullToVisibility}}" Margin="0,4,0,0">
                 <ui:HyperlinkButton Content="{Binding IgnoredText}" Command="{Binding ToggleIgnoredCommand}" Padding="0" />
@@ -74,6 +140,8 @@
                     <StackPanel>
                         <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Profile_Label}" />
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding ProfileDescription}" Margin="0,4,0,0" />
+                        <!-- Why this profile was suggested, and that trying another one changes nothing on the PC -->
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding ProfileWhyText}" Margin="0,4,0,0" />
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,0" Visibility="{Binding SuggestedProfileText, Converter={StaticResource NullToVisibility}}">
                             <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Text="{Binding SuggestedProfileText}" VerticalAlignment="Center" />
                             <ui:HyperlinkButton Content="{l:Tr Profile_UseSuggested}" Command="{Binding UseSuggestedProfileCommand}" Padding="8,0" Margin="4,0,0,0" />
@@ -85,7 +153,7 @@
             </ui:CardControl>
 
             <!-- Game access (gaming profiles only): its own section after the findings and the profile, outside the verdict (it is
-                 not part of the impact rating) -->
+                 not counted in the readiness score) -->
             <StackPanel Visibility="{Binding GameAccess, Converter={StaticResource NullToVisibility}}">
                 <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Dash_GameAccess}" />
                 <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Dash_GameAccessHint}" Margin="0,0,0,8" />
@@ -137,6 +205,8 @@
                             </DataTemplate>
                         </v:ItemList.ItemTemplate>
                     </v:ItemList>
+                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding RecommendationsLegend}" Margin="0,8,0,0"
+                                  Visibility="{Binding RecommendationsLegend, Converter={StaticResource NullToVisibility}}" />
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Rec_SafetyNote}" Margin="0,8,0,0" TextWrapping="Wrap"
                                   Visibility="{Binding HasRecommendations, Converter={StaticResource BoolToVisibility}}" />
                     <!-- What the one-click list leaves out, with what each needs first: under a line in the same card (a card
@@ -168,45 +238,9 @@
                 </StackPanel>
             </ui:Card>
 
-            <!-- Settings that work against the profile: a section of their own, so they do not read as part of the
-                 recommendations (or contradict "nothing to recommend"), each with what can be done about it -->
-            <StackPanel Visibility="{Binding HasAgainst, Converter={StaticResource BoolToVisibility}}">
-                <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{Binding AgainstTitle}" />
-                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding AgainstHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-                <ui:Card Padding="{StaticResource CardPadding}">
-                    <v:ItemList ItemsSource="{Binding AgainstProfile}">
-                        <v:ItemList.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <!-- 24 + 14 px, as on the finding cards: the titles start at the same edge -->
-                                    <ui:SymbolIcon Symbol="Warning24" Filled="True" FontSize="24" Width="24" Foreground="{DynamicResource SystemFillColorCautionBrush}" VerticalAlignment="Top" Margin="0,0,14,0" />
-                                    <StackPanel Grid.Column="1">
-                                        <ui:TextBlock FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" />
-                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Reason}" TextWrapping="Wrap" />
-                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Rec_AgainstOutside}"
-                                                      Visibility="{Binding SetOutside, Converter={StaticResource BoolToVisibility}}" />
-                                    </StackPanel>
-                                    <ui:Button Grid.Column="2" Content="{l:Tr Tweak_Undo}" Icon="{ui:SymbolIcon ArrowUndo20}" Margin="16,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding UndoLabel}"
-                                               Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}"
-                                               Command="{Binding DataContext.UndoRecordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding TweakId}" />
-                                    <ui:Button Grid.Column="2" Content="{l:Tr Common_Details}" Margin="16,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding DetailsLabel}"
-                                               Visibility="{Binding SetOutside, Converter={StaticResource BoolToVisibility}}"
-                                               Command="{Binding DataContext.ShowTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding TweakId}" />
-                                    <ui:Button Grid.Column="3" Appearance="Transparent" Icon="{ui:SymbolIcon EyeOff20}" Margin="8,0,0,0" VerticalAlignment="Center"
-                                               ToolTip="{l:Tr Rec_AgainstIgnore}" AutomationProperties.Name="{Binding IgnoreLabel}"
-                                               Command="{Binding DataContext.IgnoreTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding TweakId}" />
-                                </Grid>
-                            </DataTemplate>
-                        </v:ItemList.ItemTemplate>
-                    </v:ItemList>
-                </ui:Card>
-            </StackPanel>
+            <!-- Settings that work against the profile, at the page end when the verdict is about something else -->
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AgainstSection}" Focusable="False"
+                            Visibility="{Binding AgainstFirst, Converter={StaticResource InverseBoolToVisibility}}" />
 
 
         </StackPanel>

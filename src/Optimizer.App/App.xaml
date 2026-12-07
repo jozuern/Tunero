@@ -425,7 +425,8 @@
                 </Style.Triggers>
             </Style>
 
-            <!-- Finding / advisor row: status icon, title, summary, impact line; Fix button when there is one -->
+            <!-- Finding / advisor row: status icon, title, summary, impact line; Fix button when there is one; a chevron at the
+                 end, as on the cards in Windows Settings that open something: the card opens its details -->
             <DataTemplate x:Key="FindingRow">
                 <!-- The card opens the details: screen readers announce it by its title and state -->
                 <v:ClickCard Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}" Style="{StaticResource SelectableCard}"
@@ -442,21 +443,22 @@
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding MetaText}" Margin="0,4,0,0" />
                         </StackPanel>
                     </ui:CardControl.Header>
-                    <!-- The button has a place of its own on every row, so the rating marks of a list stand in one column -->
+                    <!-- In a list with a Fix button, the button has a place of its own on every row, so the rating marks stand in one column -->
                     <StackPanel Orientation="Horizontal">
                         <v:RatingMark Style="{StaticResource RowRating}" Value="{Binding Rating}" Disputed="{Binding IsDisputed}"
                                       ToolTip="{Binding ImpactTooltip}" AutomationProperties.Name="{Binding ImpactText}" />
-                        <Grid Width="112">
+                        <Grid Width="112" Visibility="{Binding ReservesActionColumn, Converter={StaticResource BoolToVisibility}}">
                             <ui:Button Content="{Binding ActionText}" Appearance="Primary" MinWidth="88" HorizontalAlignment="Right"
                                        Visibility="{Binding HasAction, Converter={StaticResource BoolToVisibility}}"
                                        Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                         </Grid>
+                        <ui:SymbolIcon Symbol="ChevronRight20" FontSize="16" Margin="12,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </v:ClickCard>
             </DataTemplate>
 
-            <!-- Tweak row: switch on the right (on = confirm and apply, off = undo) -->
-            <!-- Profile picker entry (Overview and Tweaks) -->
+            <!-- Profile picker entry (Overview) -->
             <DataTemplate x:Key="ProfileItem">
                 <StackPanel Orientation="Horizontal">
                     <ui:SymbolIcon Symbol="{Binding Icon}" Margin="0,0,8,0" />

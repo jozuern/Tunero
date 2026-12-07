@@ -141,27 +141,69 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     private int _findingProblems;
 
+    /// <summary>Problems on Manual checks: they lower the score too, so the verdict names them when the Overview lists none.</summary>
+    private int _advisorProblems;
+
+    /// <summary>
+    /// The verdict names the settings against the profile and they come right under it: the section moves up from the
+    /// page end, and the other results follow under a heading of their own.
+    /// </summary>
+    [ObservableProperty] private bool _againstFirst;
+
+    /// <summary>The profile card: why this profile was suggested (when it is the active one) and that switching is harmless.</summary>
+    [ObservableProperty] private string _profileWhyText = "";
+
+    /// <summary>The legend of the rating marks, shown under a list when one of its rows has a mark (null: none has).</summary>
+    [ObservableProperty] private string? _findingsLegend;
+    [ObservableProperty] private string? _advisorLegend;
+
+    /// <summary>The legend inside the Recommended card, when no result above is rated (then <see cref="FindingsLegend"/> says it).</summary>
+    [ObservableProperty] private string? _recommendationsLegend;
+
+    private void UpdateVerdict() =>
+        Verdict = VerdictText(_findingProblems, _advisorProblems, AgainstProfile.Count, _state.Plan.Items.Count, ProfileName(_state.Usage));
+
     /// <summary>
     /// The verdict: the problems listed under it, or without any, whether recommended changes can still help. The score
     /// counts only problems, so "100 of 100" and two recommended changes are both true; a sentence that said only "nothing
-    /// holds this PC back" next to the recommendations read as a contradiction. A setting that works against the profile
-    /// (listed on the same page with a warning) comes first: it costs what the profile is for.
+    /// holds this PC back" next to the recommendations read as a contradiction. Problems on Manual checks lower the score
+    /// too: without any on the Overview, the verdict points there instead of saying "no problems" next to "93 of 100". A
+    /// setting that works against the profile (listed right under the verdict with a warning) comes next: it costs what
+    /// the profile is for, so the sentence does not open with "no problems" either.
     /// </summary>
-    private void UpdateVerdict() => Verdict = _findingProblems switch
+    internal static string VerdictText(int findingProblems, int advisorProblems, int against, int planItems, string profile) => findingProblems switch
     {
-        0 when AgainstProfile.Count == 1 => Loc.Instance.Format("Dash_VerdictNoneOneAgainst", ProfileName(_state.Usage)),
-        0 when AgainstProfile.Count > 1 => Loc.Instance.Format("Dash_VerdictNoneAgainst", ProfileName(_state.Usage), AgainstProfile.Count),
-        0 when _state.Plan.Items.Count == 1 => Loc.Instance["Dash_VerdictNoneOneChange"],
-        0 when _state.Plan.Items.Count > 1 => Loc.Instance.Format("Dash_VerdictNoneChanges", _state.Plan.Items.Count),
+        0 when advisorProblems == 1 => Loc.Instance["Dash_VerdictManualOne"],
+        0 when advisorProblems > 1 => Loc.Instance.Format("Dash_VerdictManualMany", advisorProblems),
+        0 when against == 1 => Loc.Instance.Format("Dash_VerdictNoneOneAgainst", profile),
+        0 when against > 1 => Loc.Instance.Format("Dash_VerdictNoneAgainst", profile, against),
+        0 when planItems == 1 => Loc.Instance["Dash_VerdictNoneOneChange"],
+        0 when planItems > 1 => Loc.Instance.Format("Dash_VerdictNoneChanges", planItems),
         0 => Loc.Instance["Dash_VerdictNone"],
         1 => Loc.Instance["Dash_VerdictOne"],
-        _ => Loc.Instance.Format("Dash_VerdictMany", _findingProblems),
+        _ => Loc.Instance.Format("Dash_VerdictMany", findingProblems),
     };
+
+    /// <summary>
+    /// The empty Recommended card: "set up well" only when nothing else on the Overview or Manual checks says otherwise
+    /// (no problem, nothing against the profile, nothing that needs something first); else the neutral line.
+    /// </summary>
+    internal static string RecommendationsEmptyKey(int excluded, int against, int problems) =>
+        excluded > 0 ? "Rec_EmptyButExcluded" : against > 0 || problems > 0 ? "Rec_Empty" : "Rec_AllSet";
+
+    /// <summary>
+    /// The profile card's second line: why the suggested profile fits this PC (ProfileWhy_&lt;id&gt;, only while it is
+    /// the active one) and that switching changes nothing on the PC.
+    /// </summary>
+    internal static string ProfileWhy(string activeId, string? suggestedId) =>
+        activeId == suggestedId
+            ? $"{Loc.Instance[$"ProfileWhy_{activeId}"]} {Loc.Instance["Profile_Harmless"]}"
+            : Loc.Instance["Profile_Harmless"];
 
     /// <summary>The readiness score and the passed checks, one quiet line under the verdict.</summary>
     [ObservableProperty] private string _readinessLine = "";
 
-    /// <summary>"To change by hand: 1": the way to Manual checks when the BIOS or the hardware has something to change.</summary>
+    /// <summary>"To check or change by hand: 1": the way to Manual checks when something there needs the user.</summary>
     [ObservableProperty] private string? _advisorLinkText;
     [ObservableProperty] private bool _showPassed;
     [ObservableProperty] private InspectorItem? _selectedItem;
@@ -264,6 +306,12 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private string? _advisorSummaryText;
     [ObservableProperty] private bool _advisorAllGood;
 
+    /// <summary>
+    /// With problems, the summary is one quiet line over the list (what was checked): a card with a warning in the size of
+    /// the rows read as one more problem. The problems are the list itself and the badge in the navigation.
+    /// </summary>
+    [ObservableProperty] private string? _advisorSummaryCaption;
+
     partial void OnAdvisorSummaryTitleChanged(string? value) => OnPropertyChanged(nameof(AdvisorEmpty));
 
     private void BuildAdvisorSummary()
@@ -273,6 +321,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         if (Profile is null || all.Count == 0)
         {
             AdvisorSummaryTitle = null;
+            AdvisorSummaryCaption = null;
+            AdvisorAllGood = false;
             return;
         }
         var problems = all.Count(f => f.IsProblem);
@@ -281,9 +331,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         var notes = all.Count(f => f.Status == FindingStatus.Info);
         AdvisorAllGood = problems == 0;
         AdvisorSummaryTitle = problems == 0 ? Loc.Instance["Advisor_SummaryGood"] : Loc.Instance.Format("Advisor_SummaryProblems", problems);
-        // "9 checked: 8 passed, 1 could not be checked", parts of zero left out (like the counts on the Tweaks page)
+        // "9 checked: 1 with a problem, 7 passed, 1 could not be checked", parts of zero left out (like the counts on the
+        // Tweaks page)
         var parts = new[]
         {
+            (Count: problems, Key: "Advisor_CountProblems"),
             (Count: passed, Key: "Advisor_CountPassed"),
             (Count: unknown, Key: "Advisor_CountUnknown"),
             (Count: notes, Key: "Advisor_CountNotes"),
@@ -292,6 +344,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         AdvisorSummaryText = parts.Count == 0 ? checkedText : $"{checkedText}: {string.Join(", ", parts)}";
         // Every check passed and the list hides them: the card says how to see them (a second line under it said the same).
         if (AdvisorItems.Count == 0 && !ShowPassed) AdvisorSummaryText += ". " + Loc.Instance["Advisor_SummaryShowPassed"];
+        AdvisorSummaryCaption = problems == 0 ? null : AdvisorSummaryText;
     }
 
     public bool ChangesEmpty => ChangeRecords.Count == 0;

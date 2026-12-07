@@ -121,9 +121,15 @@ public sealed partial class MainViewModel
         ScoreHint = Loc.Instance.Format("Dash_ScoreHintGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"));
         var findingProblems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind == FindingKind.Finding);
         var advisorProblems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind == FindingKind.Advisor);
-        // The verdict counts the problems listed right under it (BIOS and hardware have their own page and the link); it
-        // is set once the recommendations are known (UpdateVerdict). The line under it says what the score counts.
+        // The verdict counts the problems listed right under it, and points to Manual checks (its own page and the link)
+        // when only that page has some; it is set once the recommendations are known (UpdateVerdict). The line under it
+        // says what the score counts.
         _findingProblems = findingProblems;
+        _advisorProblems = advisorProblems;
+        // The rating marks explained in words under each list, for the goal the marks rate (the tooltips say it per row).
+        var legend = Loc.Instance.Format("Impact_LegendGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"));
+        FindingsLegend = Findings.Any(f => f.Rating is not null) ? legend : null;
+        AdvisorLegend = AdvisorItems.Any(f => f.Rating is not null) ? legend : null;
         // Checks that could not be answered are named: "100 of 100" next to a "?" card needs the count to make sense.
         var passedChecks = _state.ProfiledFindings.Count(f => f.Status == FindingStatus.Ok);
         var unknownChecks = _state.ProfiledFindings.Count(f => f.Status == FindingStatus.Unknown);
@@ -132,7 +138,7 @@ public sealed partial class MainViewModel
         var against = _state.Profiled.Any(p => p.Flagged);
         ReadinessLine = Loc.Instance.Format(ReadinessKey(against, unknownChecks > 0), ProfileName(_state.Usage), Score, passedChecks, unknownChecks);
         AdvisorLinkText = advisorProblems > 0 ? Loc.Instance.Format("Dash_AdvisorLink", advisorProblems) : null;
-        // The navigation shows where something waits: problems on the overview, things to change by hand.
+        // The navigation shows where something waits: problems on the overview, things to check or change by hand.
         OverviewBadge = findingProblems > 0 ? findingProblems.ToString() : null;
         AdvisorBadge = advisorProblems > 0 ? advisorProblems.ToString() : null;
         LastScanText = _state.LastScanTime is { } t ? Loc.Instance.Format("LastScan", t.ToString("HH:mm")) : "";
@@ -162,8 +168,16 @@ public sealed partial class MainViewModel
             FindingStatus.Ok => 3,
             _ => 4,
         };
-        foreach (var f in source.Where(f => ShowPassed || !ScanState.IsPassed(f)).OrderBy(f => Rank(f.Status)))
-            target.Add(new FindingItemViewModel(f, lang, FixFor(f), _state.Usage.Goal));
+        var rows = source.Where(f => ShowPassed || !ScanState.IsPassed(f)).OrderBy(f => Rank(f.Status))
+            .Select(f => new FindingItemViewModel(f, lang, FixFor(f), _state.Usage.Goal)).ToList();
+        // The Fix button's place is kept on every row of a list that has one, so the rating marks stand in one column;
+        // in a list without any, the marks move to the chevron at the card's end.
+        var reserve = rows.Any(r => r.HasAction);
+        foreach (var row in rows)
+        {
+            row.ReservesActionColumn = reserve;
+            target.Add(row);
+        }
     }
 
     /// <summary>Runtime fix of the finding, or the first catalog tweak that fixes it and is not on yet.</summary>
@@ -468,9 +482,10 @@ public sealed partial class MainViewModel
             RecommendationsExcluded.Add(WithIgnore(new RecommendationLine(Runner.Title(i.Tweak), Excluded(i), i.Impact, i.Tweak), i));
         UpdateIgnoredTweaksText();
         HasRecommendations = _state.Plan.Items.Count > 0;
-        // Nothing to apply in one click, but fixes that need something first: say so instead of "nothing to recommend".
-        RecommendationsEmptyText = _state.Plan.Excluded.Count > 0 ? Loc.Instance["Rec_EmptyButExcluded"] : Loc.Instance["Rec_Empty"];
         UpdateRecommendedButton();
+        RecommendationsLegend = FindingsLegend is null && HasRecommendations
+            ? Loc.Instance.Format("Impact_LegendGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"))
+            : null;
         RecommendationsIntro = Loc.Instance.Format("Rec_IntroProfile", ProfileName(_state.Usage));
 
         // Changes on this PC that lower the profile's goal (for example a battery drain in the Battery profile).
@@ -478,6 +493,13 @@ public sealed partial class MainViewModel
         foreach (var p in _state.Profiled.Where(p => p.Flagged).OrderBy(p => p.Impact))
             AgainstProfile.Add(new AgainstLine(p.Tweak.Id, Runner.Title(p.Tweak), p.ReasonKey is { } k ? Labels.Current.Get(lang, k) : "", p.Status.HasBackup));
         HasAgainst = AgainstProfile.Count > 0;
+        AgainstFirst = HasAgainst && _findingProblems == 0;
+        // Nothing to apply in one click, but fixes that need something first: say so instead of "nothing to recommend".
+        // Nothing at all to do: say the PC is set up well, unless a problem, a missing part for anti-cheats (Game access)
+        // or a setting against the profile is listed.
+        var accessGap = GameAccess?.Finding.Status is FindingStatus.Problem or FindingStatus.Info ? 1 : 0;
+        var emptyKey = RecommendationsEmptyKey(_state.Plan.Excluded.Count, AgainstProfile.Count, _findingProblems + _advisorProblems + accessGap);
+        RecommendationsEmptyText = emptyKey == "Rec_AllSet" ? Loc.Instance.Format(emptyKey, ProfileName(_state.Usage)) : Loc.Instance[emptyKey];
         AgainstTitle = Loc.Instance.Format("Rec_AgainstTitle", ProfileName(_state.Usage));
         AgainstHint = AgainstHintText(AgainstProfile);
         // After the lines against the profile: the verdict names them when no problem is found.

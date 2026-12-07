@@ -11,12 +11,12 @@
   <data name="Scan_Running" xml:space="preserve"><value>Dein PC wird gescannt</value></data>
   <data name="Scan_Probe" xml:space="preserve"><value>Wird gelesen: {0}</value></data>
   <data name="Scan_Again" xml:space="preserve"><value>Erneut scannen</value></data>
-  <data name="Dash_CountsHint" xml:space="preserve"><value>Von Hand zu ändern: Einstellungen im BIOS oder an der Hardware, die nur du ändern kannst. Die Seite Manuelle Prüfungen listet sie auf.</value></data>
+  <data name="Dash_CountsHint" xml:space="preserve"><value>Dinge, die Tunero nicht selbst ändern kann, in Windows, im BIOS oder an der Hardware: Du prüfst oder änderst sie von Hand. Die Seite Manuelle Prüfungen listet sie auf.</value></data>
   <data name="Dash_ShowAll" xml:space="preserve"><value>Bestandene Prüfungen zeigen</value></data>
   <data name="Dash_GameAccess" xml:space="preserve"><value>Spielzugang</value></data>
-  <data name="Dash_GameAccessHint" xml:space="preserve"><value>Was Kernel-Anti-Cheats vor dem Spielstart prüfen. Nicht Teil der Wirkungsbewertung.</value></data>
+  <data name="Dash_GameAccessHint" xml:space="preserve"><value>Sicherheitsfunktionen, die strenge Anti-Cheats von Spielen wie Valorant, FACEIT oder Call of Duty vor dem Spielstart prüfen. Fehlt eine, können diese Spiele den Start verweigern. Zählt nicht zur Eignung.</value></data>
   <data name="Advisor_Title" xml:space="preserve"><value>Manuelle Prüfungen</value></data>
-  <data name="Advisor_Hint" xml:space="preserve"><value>Dinge, die nur du ändern kannst: BIOS-Einstellungen, Steckplätze, Firmware-Updates. Jeder Punkt erklärt, wie es geht.</value></data>
+  <data name="Advisor_Hint" xml:space="preserve"><value>Dinge, die Tunero nicht selbst ändern kann, in Windows, im BIOS oder an der Hardware, etwa BIOS-Einstellungen, Speichersteckplätze, Firmware-Updates und unerwartete Abschaltungen. Wähle einen Punkt aus, um zu lesen, was zu tun ist.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>Systeminfo</value></data>
   <data name="Hw_Hint" xml:space="preserve"><value>Alles, was der Scan ausgelesen hat. Es wurde nichts geändert.</value></data>
   <data name="Hw_Os" xml:space="preserve"><value>Windows</value></data>
@@ -46,7 +46,7 @@
   <data name="Banner_Managed" xml:space="preserve"><value>Dieser PC wird von einer Organisation verwaltet (Domäne, Entra ID oder MDM). Richtlinien können Einstellungen überschreiben.</value></data>
   <data name="Banner_SeparateAdmin" xml:space="preserve"><value>Tunero läuft als {0}, angemeldet ist aber {1}. Benutzereinstellungen gehören zu {1}.</value></data>
   <data name="Banner_UnresolvedUser" xml:space="preserve"><value>Tunero läuft als {0}, angemeldet ist aber {1}, und Windows kann das Konto {1} nicht auflösen (zum Beispiel ein Domänenkonto, solange die Domäne nicht erreichbar ist). Benutzereinstellungen werden für {0} geändert, nicht für {1}.</value></data>
-  <data name="Banner_NotElevated" xml:space="preserve"><value>Läuft ohne Administratorrechte. Einige Werte (zum Beispiel TPM) erscheinen als unbekannt.</value></data>
+  <data name="Banner_NotElevated" xml:space="preserve"><value>Läuft ohne Administratorrechte. Einige Prüfungen, zum Beispiel TPM, laufen ohne sie nicht.</value></data>
   <data name="Banner_Unsupported" xml:space="preserve"><value>Windows 11 24H2 wird nicht mehr unterstützt: Home und Pro erhalten seit dem 13. Oktober 2026 keine Updates. Rückgängig machen funktioniert wie bisher. Aktualisiere Windows auf 25H2 oder neuer, bevor du neue Änderungen machst.</value></data>
   <data name="Startup_RuntimeFolderUnsafe" xml:space="preserve"><value>Das Programm konnte seine Laufzeitbibliotheken nicht in seinen geschützten Ordner verschieben und startet deshalb nicht mit Administratorrechten. Falls die Umgebungsvariablen {0} oder {1} für dein Konto gesetzt sind, entferne sie und starte Tunero erneut. Es wurde nichts geändert.</value></data>
   <data name="Startup_DataFolderUnsafe" xml:space="preserve"><value>Der Datenordner {0} wurde von einem anderen Konto angelegt und lässt sich nicht entfernen. Schließe alle Programme, lösche den Ordner und starte Tunero erneut. Es wurde nichts geändert.</value></data>
@@ -204,6 +204,9 @@
   </data>
   <data name="Rec_Empty" xml:space="preserve">
     <value>Gerade gibt es nichts zu empfehlen. Sichere, umkehrbare Änderungen, die zu diesem PC und Profil passen, erscheinen hier.</value>
+  </data>
+  <data name="Rec_AllSet" xml:space="preserve">
+    <value>Dieser PC ist schon gut für {0} eingerichtet: Es gibt nichts anzuwenden. Neue Vorschläge zeigt ein späterer Scan hier.</value>
   </data>
   <data name="Rec_None" xml:space="preserve">
     <value>Es gibt nichts Empfohlenes anzuwenden.</value>
@@ -1107,6 +1110,9 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Profile_Hint" xml:space="preserve">
     <value>Ein Profil ändert selbst nichts. Es bestimmt, was empfohlen wird, was als Problem zählt und was gegen dein Ziel wirkt.</value>
   </data>
+  <data name="Profile_Harmless" xml:space="preserve">
+    <value>Ein Wechsel des Profils ändert nichts an diesem PC, nur was Tunero empfiehlt und zählt.</value>
+  </data>
   <data name="Profile_gaming" xml:space="preserve">
     <value>Gaming</value>
   </data>
@@ -1143,6 +1149,18 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="ProfileDesc_lowEnd" xml:space="preserve">
     <value>Hält einen PC mit wenig RAM oder einer Festplatte (HDD) reaktionsschnell.</value>
   </data>
+  <data name="ProfileWhy_gaming" xml:space="preserve">
+    <value>Vorgeschlagen, weil kein anderes Profil besser zu diesem PC passt.</value>
+  </data>
+  <data name="ProfileWhy_laptopGaming" xml:space="preserve">
+    <value>Vorgeschlagen, weil dieser PC ein Laptop mit eigener Grafikkarte ist.</value>
+  </data>
+  <data name="ProfileWhy_office" xml:space="preserve">
+    <value>Vorgeschlagen, weil dieser PC ein Laptop ohne eigene Grafikkarte ist.</value>
+  </data>
+  <data name="ProfileWhy_lowEnd" xml:space="preserve">
+    <value>Vorgeschlagen, weil dieser PC ohne eigene Grafikkarte auskommt und wenig Arbeitsspeicher (höchstens 6 GB) oder eine Festplatte als Systemlaufwerk hat.</value>
+  </data>
   <data name="Profile_Suggested" xml:space="preserve">
     <value>Für diesen PC vorgeschlagen: {0}</value>
   </data>
@@ -1168,6 +1186,9 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Impact_TooltipGoal" xml:space="preserve">
     <value>Wirkung auf {0}: {1} von 5</value>
   </data>
+  <data name="Impact_LegendGoal" xml:space="preserve">
+    <value>Zahl und Balken bewerten die Wirkung auf {0}, von 0 (keine) bis 5 (groß).</value>
+  </data>
   <data name="Impact_Against" xml:space="preserve">
     <value>Wirkt gegen dieses Profil</value>
   </data>
@@ -1187,6 +1208,9 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Rec_AgainstIgnoreName" xml:space="preserve"><value>{0} ignorieren</value></data>
   <data name="Dash_ScoreHintGoal" xml:space="preserve">
     <value>Zählt die gefundenen Probleme, gewichtet nach ihrer Wirkung auf {0}. Der Wert steigt, wenn du sie behebst; eingeschaltete Tweaks bringen für sich keine Punkte, und Einstellungen, die gegen das Profil wirken, ziehen keine ab.</value>
+  </data>
+  <data name="Dash_ScoreHelp" xml:space="preserve">
+    <value>So wird die Eignung gezählt</value>
   </data>
   <data name="About_License" xml:space="preserve"><value>Freie Software unter der GNU General Public License, nur Version 3 (GPL-3.0-only). Du darfst sie nach ihren Bedingungen nutzen, ändern und weitergeben. Ohne Gewährleistung.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Lizenzen</value></data>
@@ -1393,7 +1417,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Badge_TipModerate" xml:space="preserve"><value>Kann auf manchen PCs Nebenwirkungen haben. Die Details nennen sie.</value></data>
   <data name="Badge_TipExpert" xml:space="preserve"><value>Tauscht Sicherheit oder Stabilität gegen Leistung. Nur im Expertenmodus sichtbar und nie automatisch empfohlen.</value></data>
   <data name="Badge_TipBoot" xml:space="preserve"><value>Ändert die Startkonfiguration. Vorher wird ein Wiederherstellungspunkt erstellt.</value></data>
-  <data name="Badge_TipAntiCheat" xml:space="preserve"><value>Manche Kernel-Anti-Cheat-Systeme prüfen diese Einstellung und können Spiele nicht starten lassen.</value></data>
+  <data name="Badge_TipAntiCheat" xml:space="preserve"><value>Der Anti-Cheat mancher Spiele prüft diese Einstellung und kann den Start des Spiels verweigern.</value></data>
   <data name="Badge_TipReinstall" xml:space="preserve"><value>Rückgängig machen braucht eine Neuinstallation, zum Beispiel aus dem Microsoft Store.</value></data>
   <data name="Badge_TipPermanent" xml:space="preserve"><value>Kann von Tunero nicht rückgängig gemacht werden.</value></data>
   <data name="Badge_TipPreview" xml:space="preserve"><value>Bisher nur in einer Sandbox getestet, noch nicht auf einer echten Windows-Installation. Einzeln anwenden und das Ergebnis prüfen.</value></data>
@@ -1587,8 +1611,8 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Tweaks_PickNone" xml:space="preserve"><value>Auswahl aufheben</value></data>
   <data name="Tweaks_PickAlone" xml:space="preserve"><value>Diesen Tweak mit seinem Schalter einschalten: er braucht eine eigene Bestätigung.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Die ausgewählten Änderungen werden rückgängig gemacht</value></data>
-  <data name="Advisor_SummaryGood" xml:space="preserve"><value>Im BIOS und an der Hardware ist nichts zu ändern</value></data>
-  <data name="Advisor_SummaryProblems" xml:space="preserve"><value>Im BIOS oder an der Hardware zu ändern: {0}</value></data>
+  <data name="Advisor_SummaryGood" xml:space="preserve"><value>Nichts von Hand zu prüfen oder zu ändern</value></data>
+  <data name="Advisor_SummaryProblems" xml:space="preserve"><value>Von Hand zu prüfen oder zu ändern: {0}</value></data>
   <data name="Advisor_SummaryCounts" xml:space="preserve"><value>{0} geprüft</value></data>
   <data name="Advisor_SummaryShowPassed" xml:space="preserve"><value>Mit „Bestandene Prüfungen zeigen“ siehst du sie.</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Wirkt auf: {0}</value></data>
@@ -1762,24 +1786,28 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Bench_PickGame" xml:space="preserve"><value>Spiel auswählen</value></data>
   <data name="Bench_RefreshGames" xml:space="preserve"><value>Liste der Spiele aktualisieren</value></data>
   <data name="Advisor_CountPassed" xml:space="preserve"><value>{0} bestanden</value></data>
+  <data name="Advisor_CountProblems" xml:space="preserve"><value>{0} mit Problem</value></data>
   <data name="Advisor_CountUnknown" xml:space="preserve"><value>{0} nicht prüfbar</value></data>
   <data name="Advisor_CountNotes" xml:space="preserve"><value>{0} mit Hinweis</value></data>
   <data name="Debloat_OtherApps" xml:space="preserve"><value>Weitere Apps auf diesem PC</value></data>
   <data name="Dash_VerdictNone" xml:space="preserve"><value>Nichts gefunden, was diesen PC bremst.</value></data>
   <data name="Dash_VerdictOne" xml:space="preserve"><value>Ein Problem bremst diesen PC.</value></data>
   <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} Probleme bremsen diesen PC.</value></data>
+  <data name="Dash_VerdictManualOne" xml:space="preserve"><value>Ein Problem gefunden, unter Manuelle Prüfungen.</value></data>
+  <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} Probleme gefunden, unter Manuelle Prüfungen.</value></data>
   <data name="Dash_VerdictPending" xml:space="preserve"><value>Der Scan liest diesen PC.</value></data>
   <data name="Dash_VerdictFailed" xml:space="preserve"><value>Der Scan konnte nicht abgeschlossen werden.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>Zu dieser Prüfung gibt es in dieser Version keine Erklärungsseite.</value></data>
-  <data name="Dash_Readiness" xml:space="preserve"><value>Eignung für {0}: {1} von 100. Bestandene Prüfungen: {2}.</value></data>
-  <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Eignung für {0}: {1} von 100. Bestandene Prüfungen: {2}, unbekannt: {3}.</value></data>
-  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Eignung für {0}: {1} von 100, ohne die Einstellungen, die dagegen wirken. Bestandene Prüfungen: {2}.</value></data>
-  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Eignung für {0}: {1} von 100, ohne die Einstellungen, die dagegen wirken. Bestandene Prüfungen: {2}, unbekannt: {3}.</value></data>
-  <data name="Dash_AdvisorLink" xml:space="preserve"><value>Von Hand im BIOS oder an der Hardware zu ändern: {0}</value></data>
+  <data name="Dash_Readiness" xml:space="preserve"><value>Eignung für {0}: {1} von 100, wobei 100 heißt: keine Probleme gefunden, die für dieses Profil zählen. Bestandene Prüfungen: {2}.</value></data>
+  <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Eignung für {0}: {1} von 100, wobei 100 heißt: keine Probleme gefunden, die für dieses Profil zählen. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
+  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Eignung für {0}: {1} von 100, wobei 100 heißt: keine Probleme gefunden, die für dieses Profil zählen; Einstellungen, die dagegen wirken, zählen nicht. Bestandene Prüfungen: {2}.</value></data>
+  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Eignung für {0}: {1} von 100, wobei 100 heißt: keine Probleme gefunden, die für dieses Profil zählen; Einstellungen, die dagegen wirken, zählen nicht. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
+  <data name="Dash_AdvisorLink" xml:space="preserve"><value>Von Hand zu prüfen oder zu ändern: {0}</value></data>
   <data name="Dash_VerdictNoneOneChange" xml:space="preserve"><value>Keine Probleme gefunden. Eine empfohlene Änderung kann noch helfen.</value></data>
   <data name="Dash_VerdictNoneChanges" xml:space="preserve"><value>Keine Probleme gefunden. {0} empfohlene Änderungen können noch helfen.</value></data>
-  <data name="Dash_VerdictNoneOneAgainst" xml:space="preserve"><value>Keine Probleme gefunden. Eine Einstellung wirkt gegen das Profil {0}.</value></data>
-  <data name="Dash_VerdictNoneAgainst" xml:space="preserve"><value>Keine Probleme gefunden. {1} Einstellungen wirken gegen das Profil {0}.</value></data>
+  <data name="Dash_VerdictNoneOneAgainst" xml:space="preserve"><value>Eine Einstellung wirkt gegen das Profil {0}. Sonst ist nichts zu beheben.</value></data>
+  <data name="Dash_VerdictNoneAgainst" xml:space="preserve"><value>{1} Einstellungen wirken gegen das Profil {0}. Sonst ist nichts zu beheben.</value></data>
+  <data name="Dash_OtherResults" xml:space="preserve"><value>Weitere Ergebnisse</value></data>
   <data name="Work_Count" xml:space="preserve"><value>{0} von {1}</value></data>
   <data name="Work_Stopping" xml:space="preserve"><value>Stoppt nach dem laufenden Schritt</value></data>
   <data name="Work_RestorePoint" xml:space="preserve"><value>Wiederherstellungspunkt wird erstellt</value></data>

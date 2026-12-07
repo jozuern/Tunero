@@ -11,12 +11,12 @@
   <data name="Scan_Running" xml:space="preserve"><value>Scanning your PC</value></data>
   <data name="Scan_Probe" xml:space="preserve"><value>Reading: {0}</value></data>
   <data name="Scan_Again" xml:space="preserve"><value>Scan again</value></data>
-  <data name="Dash_CountsHint" xml:space="preserve"><value>To change by hand: settings in the BIOS or on the hardware that only you can change. The page Manual checks lists them.</value></data>
+  <data name="Dash_CountsHint" xml:space="preserve"><value>Things Tunero cannot change itself, in Windows, in the BIOS or on the hardware: you check or change them by hand. The page Manual checks lists them.</value></data>
   <data name="Dash_ShowAll" xml:space="preserve"><value>Show passed checks</value></data>
   <data name="Dash_GameAccess" xml:space="preserve"><value>Game access</value></data>
-  <data name="Dash_GameAccessHint" xml:space="preserve"><value>What kernel anti-cheats check before a game starts. Not part of the impact rating.</value></data>
+  <data name="Dash_GameAccessHint" xml:space="preserve"><value>Security features that strict anti-cheats of games such as Valorant, FACEIT or Call of Duty check before the game starts. If one is missing, those games can refuse to start. Not counted in the readiness score.</value></data>
   <data name="Advisor_Title" xml:space="preserve"><value>Manual checks</value></data>
-  <data name="Advisor_Hint" xml:space="preserve"><value>Things only you can change: BIOS settings, slots, firmware updates. Each item explains how.</value></data>
+  <data name="Advisor_Hint" xml:space="preserve"><value>Things Tunero cannot change itself, in Windows, in the BIOS or on the hardware, such as BIOS settings, memory slots, firmware updates and unexpected shutdowns. Select an item to read what to do.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>System info</value></data>
   <data name="Hw_Hint" xml:space="preserve"><value>Everything the scanner read. Nothing was changed.</value></data>
   <data name="Hw_Os" xml:space="preserve"><value>Windows</value></data>
@@ -46,7 +46,7 @@
   <data name="Banner_Managed" xml:space="preserve"><value>This PC is managed by an organization (domain, Entra ID or MDM). Policies may override settings.</value></data>
   <data name="Banner_SeparateAdmin" xml:space="preserve"><value>Tunero runs as {0}, but {1} is signed in. User settings belong to {1}.</value></data>
   <data name="Banner_UnresolvedUser" xml:space="preserve"><value>Tunero runs as {0}, but {1} is signed in, and Windows cannot look up the account {1} (a domain account while the domain cannot be reached, for example). User settings are changed for {0}, not for {1}.</value></data>
-  <data name="Banner_NotElevated" xml:space="preserve"><value>Running without administrator rights. Some values (for example TPM) show as unknown.</value></data>
+  <data name="Banner_NotElevated" xml:space="preserve"><value>Running without administrator rights. Some checks, for example TPM, cannot run without them.</value></data>
   <data name="Banner_Unsupported" xml:space="preserve"><value>Windows 11 24H2 is no longer supported: Home and Pro get no updates since 13 October 2026. Undo works as before. Update Windows to 25H2 or newer before you make new changes.</value></data>
   <data name="Startup_RuntimeFolderUnsafe" xml:space="preserve"><value>The program could not move its runtime libraries into its protected folder, so it does not start with administrator rights. If the environment variables {0} or {1} are set for your account, remove them and start Tunero again. Nothing was changed.</value></data>
   <data name="Startup_DataFolderUnsafe" xml:space="preserve"><value>The data folder {0} was created by another account and cannot be removed. Close all programs, delete the folder and start Tunero again. Nothing was changed.</value></data>
@@ -204,6 +204,9 @@
   </data>
   <data name="Rec_Empty" xml:space="preserve">
     <value>Nothing to recommend right now. Safe, reversible changes that fit this PC and profile show up here.</value>
+  </data>
+  <data name="Rec_AllSet" xml:space="preserve">
+    <value>This PC is already set up well for {0}: there is nothing to apply. A later scan shows new suggestions here.</value>
   </data>
   <data name="Rec_None" xml:space="preserve">
     <value>There is nothing recommended to apply.</value>
@@ -1107,6 +1110,9 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Profile_Hint" xml:space="preserve">
     <value>A profile changes nothing by itself. It decides what is recommended, what counts as a problem and what works against your goal.</value>
   </data>
+  <data name="Profile_Harmless" xml:space="preserve">
+    <value>Switching profiles changes nothing on this PC, only what Tunero recommends and counts.</value>
+  </data>
   <data name="Profile_gaming" xml:space="preserve">
     <value>Gaming</value>
   </data>
@@ -1143,6 +1149,18 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="ProfileDesc_lowEnd" xml:space="preserve">
     <value>Keeps a PC with little memory or a hard disk responsive.</value>
   </data>
+  <data name="ProfileWhy_gaming" xml:space="preserve">
+    <value>Suggested because no other profile fits this PC better.</value>
+  </data>
+  <data name="ProfileWhy_laptopGaming" xml:space="preserve">
+    <value>Suggested because this PC is a laptop with a dedicated graphics card.</value>
+  </data>
+  <data name="ProfileWhy_office" xml:space="preserve">
+    <value>Suggested because this PC is a laptop without a dedicated graphics card.</value>
+  </data>
+  <data name="ProfileWhy_lowEnd" xml:space="preserve">
+    <value>Suggested because this PC has no dedicated graphics card and either little memory (6 GB or less) or a hard disk drive as its system drive.</value>
+  </data>
   <data name="Profile_Suggested" xml:space="preserve">
     <value>Suggested for this PC: {0}</value>
   </data>
@@ -1168,6 +1186,9 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Impact_TooltipGoal" xml:space="preserve">
     <value>Impact on {0}: {1} of 5</value>
   </data>
+  <data name="Impact_LegendGoal" xml:space="preserve">
+    <value>The number and the bars rate the impact on {0}, from 0 (none) to 5 (large).</value>
+  </data>
   <data name="Impact_Against" xml:space="preserve">
     <value>Works against this profile</value>
   </data>
@@ -1187,6 +1208,9 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Rec_AgainstIgnoreName" xml:space="preserve"><value>Ignore {0}</value></data>
   <data name="Dash_ScoreHintGoal" xml:space="preserve">
     <value>Counts the problems the scan found, weighted by their impact on {0}. It rises when you fix them; turning on tweaks adds no points by itself, and settings that work against the profile take none away.</value>
+  </data>
+  <data name="Dash_ScoreHelp" xml:space="preserve">
+    <value>How the readiness is counted</value>
   </data>
   <data name="About_License" xml:space="preserve"><value>Free software under the GNU General Public License version 3 only (GPL-3.0-only). You may use, change and share it under its terms. It comes without warranty.</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Licenses</value></data>
@@ -1393,7 +1417,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Badge_TipModerate" xml:space="preserve"><value>Can have side effects on some PCs. The details list them.</value></data>
   <data name="Badge_TipExpert" xml:space="preserve"><value>Trades security or stability for performance. Shown only in Expert mode and never recommended automatically.</value></data>
   <data name="Badge_TipBoot" xml:space="preserve"><value>Changes the boot configuration. A restore point is created first.</value></data>
-  <data name="Badge_TipAntiCheat" xml:space="preserve"><value>Some kernel anti-cheat systems check this setting and can refuse to start games.</value></data>
+  <data name="Badge_TipAntiCheat" xml:space="preserve"><value>The anti-cheat of some games checks this setting and can refuse to start the game.</value></data>
   <data name="Badge_TipReinstall" xml:space="preserve"><value>Undo needs a reinstall, for example from the Microsoft Store.</value></data>
   <data name="Badge_TipPermanent" xml:space="preserve"><value>Cannot be undone by Tunero.</value></data>
   <data name="Badge_TipPreview" xml:space="preserve"><value>Tested only in a sandbox so far, not yet on a real Windows installation. Apply it on its own and check the result.</value></data>
@@ -1587,8 +1611,8 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Tweaks_PickNone" xml:space="preserve"><value>Clear selection</value></data>
   <data name="Tweaks_PickAlone" xml:space="preserve"><value>Turn this one on with its switch: it needs its own confirmation.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Undoing the selected changes</value></data>
-  <data name="Advisor_SummaryGood" xml:space="preserve"><value>Nothing to change in the BIOS or on the hardware</value></data>
-  <data name="Advisor_SummaryProblems" xml:space="preserve"><value>Things to change in the BIOS or on the hardware: {0}</value></data>
+  <data name="Advisor_SummaryGood" xml:space="preserve"><value>Nothing to check or change by hand</value></data>
+  <data name="Advisor_SummaryProblems" xml:space="preserve"><value>To check or change by hand: {0}</value></data>
   <data name="Advisor_SummaryCounts" xml:space="preserve"><value>{0} checked</value></data>
   <data name="Advisor_SummaryShowPassed" xml:space="preserve"><value>Turn on “Show passed checks” to see them.</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Affects: {0}</value></data>
@@ -1762,24 +1786,28 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Bench_PickGame" xml:space="preserve"><value>Pick the game</value></data>
   <data name="Bench_RefreshGames" xml:space="preserve"><value>Refresh the list of games</value></data>
   <data name="Advisor_CountPassed" xml:space="preserve"><value>{0} passed</value></data>
+  <data name="Advisor_CountProblems" xml:space="preserve"><value>{0} with a problem</value></data>
   <data name="Advisor_CountUnknown" xml:space="preserve"><value>{0} could not be checked</value></data>
   <data name="Advisor_CountNotes" xml:space="preserve"><value>{0} with a note</value></data>
   <data name="Debloat_OtherApps" xml:space="preserve"><value>Other apps on this PC</value></data>
   <data name="Dash_VerdictNone" xml:space="preserve"><value>Nothing found that holds this PC back.</value></data>
   <data name="Dash_VerdictOne" xml:space="preserve"><value>One problem holds this PC back.</value></data>
   <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} problems hold this PC back.</value></data>
+  <data name="Dash_VerdictManualOne" xml:space="preserve"><value>One problem found, under Manual checks.</value></data>
+  <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} problems found, under Manual checks.</value></data>
   <data name="Dash_VerdictPending" xml:space="preserve"><value>The scan is reading this PC.</value></data>
   <data name="Dash_VerdictFailed" xml:space="preserve"><value>The scan could not finish.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>This check has no explanation page in this version.</value></data>
-  <data name="Dash_Readiness" xml:space="preserve"><value>Readiness for {0}: {1} of 100. Checks passed: {2}.</value></data>
-  <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Readiness for {0}: {1} of 100. Checks passed: {2}, unknown: {3}.</value></data>
-  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Readiness for {0}: {1} of 100, not counting the settings that work against it. Checks passed: {2}.</value></data>
-  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Readiness for {0}: {1} of 100, not counting the settings that work against it. Checks passed: {2}, unknown: {3}.</value></data>
-  <data name="Dash_AdvisorLink" xml:space="preserve"><value>To change by hand in the BIOS or on the hardware: {0}</value></data>
+  <data name="Dash_Readiness" xml:space="preserve"><value>Readiness for {0}: {1} of 100, where 100 means no problems found that count for this profile. Checks passed: {2}.</value></data>
+  <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Readiness for {0}: {1} of 100, where 100 means no problems found that count for this profile. Checks passed: {2}, could not be checked: {3}.</value></data>
+  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Readiness for {0}: {1} of 100, where 100 means no problems found that count for this profile; settings that work against it do not count. Checks passed: {2}.</value></data>
+  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Readiness for {0}: {1} of 100, where 100 means no problems found that count for this profile; settings that work against it do not count. Checks passed: {2}, could not be checked: {3}.</value></data>
+  <data name="Dash_AdvisorLink" xml:space="preserve"><value>To check or change by hand: {0}</value></data>
   <data name="Dash_VerdictNoneOneChange" xml:space="preserve"><value>No problems found. One recommended change can still help.</value></data>
   <data name="Dash_VerdictNoneChanges" xml:space="preserve"><value>No problems found. {0} recommended changes can still help.</value></data>
-  <data name="Dash_VerdictNoneOneAgainst" xml:space="preserve"><value>No problems found. One setting works against the {0} profile.</value></data>
-  <data name="Dash_VerdictNoneAgainst" xml:space="preserve"><value>No problems found. {1} settings work against the {0} profile.</value></data>
+  <data name="Dash_VerdictNoneOneAgainst" xml:space="preserve"><value>One setting works against the {0} profile. Nothing else needs a fix.</value></data>
+  <data name="Dash_VerdictNoneAgainst" xml:space="preserve"><value>{1} settings work against the {0} profile. Nothing else needs a fix.</value></data>
+  <data name="Dash_OtherResults" xml:space="preserve"><value>Other results</value></data>
   <data name="Work_Count" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Work_Stopping" xml:space="preserve"><value>Stopping after the current step</value></data>
   <data name="Work_RestorePoint" xml:space="preserve"><value>Creating a restore point</value></data>
