@@ -135,4 +135,18 @@ public sealed class ToolsViewModelTests : IDisposable
         Assert.True(Flushed(_fx.Pc.Processes.Calls));
         Assert.Contains((Loc.Instance["Quick_DnsDone"], InfoBarSeverity.Success), _fx.Host.Results);
     }
+
+    /// <summary>
+    /// The network fixes in the order to try them: the flush and the address renewal first, the resets that need a
+    /// restart last (the caption above them says to go from top to bottom).
+    /// </summary>
+    [Fact]
+    public async Task NetworkFixesGoFromTheGentlestToTheResets()
+    {
+        var page = await Page();
+        var rows = page.QuickNetworkRows.ToList();
+        Assert.Equal(["Dns", "IpRenew", "Winsock", "TcpIpReset"], rows.Select(r => r.Fix.Id));
+        var firstRestart = rows.FindIndex(r => r.NeedsRestart);
+        Assert.All(rows.Skip(firstRestart), r => Assert.True(r.NeedsRestart, r.Fix.Id));
+    }
 }

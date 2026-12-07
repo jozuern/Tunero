@@ -7,14 +7,18 @@ namespace Optimizer.App.Tests;
 
 /// <summary>
 /// The system file repair on the Tools page (sfc, DISM) through the page's tool runner, with a fake: the output shows
-/// while the tool runs, the exit code follows, and Stop ends a long DISM run. Nothing starts.
+/// while the tool runs, the exit code follows, Stop ends a long DISM run, and the run is the page's work like every
+/// other card's. Nothing starts.
 /// </summary>
 [Collection(nameof(ChangeGateCollection))]
-public sealed class SystemRepairPageTests
+public sealed class SystemRepairPageTests : IDisposable
 {
     private readonly FakeToolRunner _tools = new();
+    private readonly AppFixture _fx = new();
 
-    private HealthViewModel Page() => new(new FakePageHost(), new FakeDialogs(), null, _tools);
+    public void Dispose() => _fx.Dispose();
+
+    private ToolsViewModel Page() => new(_fx.Host, _fx.Services, _fx.Runner, _fx.Dialogs, _tools);
 
     [Fact]
     public async Task SfcShowsItsOutputAndExitCode()
@@ -42,12 +46,15 @@ public sealed class SystemRepairPageTests
         var running = page.DismRestoreCommand.ExecuteAsync(null);
         await _tools.Hanging.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.True(page.IsToolRunning);
+        // The page's work: the quick fixes and the other System files buttons wait (they bind IsWorking).
+        Assert.True(page.IsWorking);
         await SingleThread.Until(() => page.ToolOutput.Contains("10.0%", StringComparison.Ordinal), "the DISM progress line");
 
         page.StopToolCommand.Execute(null);
         await running.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Equal(1, _tools.Ended);
         Assert.False(page.IsToolRunning);
+        Assert.False(page.IsWorking);
         Assert.EndsWith(Loc.Instance["Health_Stopped"], page.ToolOutput);
         Assert.DoesNotContain(Loc.Instance.Format("Health_ExitCode", 0), page.ToolOutput);
 

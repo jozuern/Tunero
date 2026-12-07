@@ -31,17 +31,19 @@ public static class QuickFixes
 {
     private static QuickFixStep Ps(string command) => new(PowerShellScript.Exe, PowerShellScript.Command(command));
 
+    // The network fixes come in the order to try them, which the Tools page keeps: the cache flush and the address
+    // renewal change the least, the resets that need a restart come last.
     public static IReadOnlyList<QuickFix> All { get; } =
     [
         // ipconfig: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig
         new("Dns", Confirm: false, NeedsRestart: false, [new("ipconfig.exe", "/flushdns")],
             "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig"),
-        // Resets the Winsock catalog to a clean state (removes added layered service providers); needs a restart.
-        new("Winsock", Confirm: true, NeedsRestart: true, [new("netsh.exe", "winsock reset")],
-            "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-winsock"),
         new("IpRenew", Confirm: true, NeedsRestart: false,
             [new("ipconfig.exe", "/release"), new("ipconfig.exe", "/renew", TimeSpan.FromMinutes(2), AlwaysRun: true)],
             "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig"),
+        // Resets the Winsock catalog to a clean state (removes added layered service providers); needs a restart.
+        new("Winsock", Confirm: true, NeedsRestart: true, [new("netsh.exe", "winsock reset")],
+            "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-winsock"),
         // Overwrites the TCP/IP registry keys, same effect as removing and reinstalling TCP/IP; needs a restart.
         new("TcpIpReset", Confirm: true, NeedsRestart: true,
             [new("netsh.exe", "int ip reset \"" + DataPaths.TcpIpResetLog + "\"")],
@@ -88,20 +90,22 @@ public static class QuickFixes
 
     /// <summary>
     /// Runs the steps in order. After a failed step (an exit code that is not a success, or a timeout) only the steps
-    /// marked <see cref="QuickFixStep.AlwaysRun"/> still run. Output is the text of all steps run.
+    /// marked <see cref="QuickFixStep.AlwaysRun"/> still run. Output is the text of all steps run. NoWinget: a winget step
+    /// could not run because App Installer is missing; the caller says so in the user's language.
     /// </summary>
     /// <param name="winget">Finds the trusted winget.exe; null when App Installer is missing. Default: <see cref="Apps.Winget.FindTrusted()"/>.</param>
-    public static (bool Ok, string Output) Run(IProcessRunner runner, QuickFix fix, Func<string?>? winget = null)
+    public static (bool Ok, string Output, bool NoWinget) Run(IProcessRunner runner, QuickFix fix, Func<string?>? winget = null)
     {
         var output = new List<string>();
         var ok = true;
+        var noWinget = false;
         foreach (var step in fix.Steps)
         {
             if (!ok && !step.AlwaysRun) continue;
             var file = step.File == WingetTool ? (winget ?? Apps.Winget.FindTrusted)() : step.File;
             if (file is null)
             {
-                output.Add("winget (App Installer) was not found.");
+                noWinget = true;
                 ok = false;
                 continue;
             }
@@ -118,6 +122,6 @@ public static class QuickFixes
                 ok = false;
             }
         }
-        return (ok, string.Join("\n", output));
+        return (ok, string.Join("\n", output), noWinget);
     }
 }

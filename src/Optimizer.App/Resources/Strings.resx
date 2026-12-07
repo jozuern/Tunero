@@ -586,7 +586,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Tools</value>
   </data>
   <data name="Tools_Hint" xml:space="preserve">
-    <value>Network fixes and Windows repair, Windows features and program start priorities.</value>
+    <value>Fixes for when something stops working, optional Windows features and program start priorities. A PC that works fine needs none of the fixes: pick the card that matches your problem.</value>
   </data>
   <data name="Storage_Progress" xml:space="preserve">
     <value>Files: {0}, {1}</value>
@@ -749,7 +749,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Reset network sockets (Winsock)</value>
   </data>
   <data name="Quick_WinsockHint" xml:space="preserve">
-    <value>Repairs broken network connections caused by faulty network add-ons.</value>
+    <value>Repairs broken network connections caused by faulty network add-ons. Some VPN or security programs may need to be installed again afterwards.</value>
   </data>
   <data name="Quick_WinsockConfirm" xml:space="preserve">
     <value>Resets the Windows network socket catalog. Some VPN or security programs may need to be reinstalled afterwards. A restart is required.</value>
@@ -841,19 +841,19 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>System files</value>
   </data>
   <data name="Health_SystemFilesHint" xml:space="preserve">
-    <value>Check and repair Windows system files. Run DISM RestoreHealth first if SFC cannot repair everything, then SFC again.</value>
+    <value>Checks Windows' own files and replaces damaged ones. Start with Check and repair files. If it says it could not repair everything, run Repair the Windows image, which can download clean files from Windows Update, then Check and repair files again. Check the Windows image only looks for damage.</value>
   </data>
   <data name="Health_Sfc" xml:space="preserve">
-    <value>Run SFC</value>
+    <value>Check and repair files (SFC)</value>
   </data>
   <data name="Health_DismScan" xml:space="preserve">
-    <value>DISM ScanHealth</value>
+    <value>Check the Windows image (DISM)</value>
   </data>
   <data name="Health_DismRestore" xml:space="preserve">
-    <value>DISM RestoreHealth</value>
+    <value>Repair the Windows image (DISM)</value>
   </data>
   <data name="Health_ExitCode" xml:space="preserve">
-    <value>Finished with exit code {0}.</value>
+    <value>Finished (exit code {0}). The last lines above show the result.</value>
   </data>
   <data name="Health_Stopped" xml:space="preserve">
     <value>Stopped.</value>
@@ -1296,7 +1296,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Quick_IpRenewConfirm" xml:space="preserve"><value>The network connection drops for a few seconds while the address is renewed. Downloads and online games lose their connection.</value></data>
   <data name="Quick_IpRenewDone" xml:space="preserve"><value>IP address renewed.</value></data>
   <data name="Quick_TcpIpReset" xml:space="preserve"><value>Reset TCP/IP</value></data>
-  <data name="Quick_TcpIpResetHint" xml:space="preserve"><value>Sets the TCP/IP settings back to how Windows installs them (netsh int ip reset). For connection problems that renewing the address does not fix.</value></data>
+  <data name="Quick_TcpIpResetHint" xml:space="preserve"><value>Sets the TCP/IP settings back to how Windows installs them (netsh int ip reset). For connection problems that renewing the address does not fix. A fixed IP address may be lost and then has to be set again.</value></data>
   <data name="Quick_TcpIpResetConfirm" xml:space="preserve"><value>Microsoft describes this as having the same effect as removing and reinstalling TCP/IP: it overwrites the TCP/IP and DHCP settings in the registry. Settings stored there, such as a fixed IP address, may be lost and have to be set again. A restart is needed.</value></data>
   <data name="Quick_TcpIpResetDone" xml:space="preserve"><value>TCP/IP reset. Restart the PC.</value></data>
   <data name="Quick_AudioRestart" xml:space="preserve"><value>Restart Windows Audio</value></data>
@@ -1383,9 +1383,10 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Prio_Title" xml:space="preserve"><value>Program start priorities</value></data>
   <data name="Prio_Hint" xml:space="preserve"><value>Windows starts the chosen program with this CPU priority every time; Tunero does not need to run for that. Useful for a game that competes with busy background programs, or to keep a backup or download tool out of the way.</value></data>
   <data name="Prio_Program" xml:space="preserve"><value>Program file</value></data>
-  <data name="Prio_Warning" xml:space="preserve"><value>Microsoft does not document these values, so the rules carry the tag "Not documented by Microsoft"; a test in a Windows 11 virtual machine showed that Windows applies them. Some anti-cheat systems check this part of the registry.</value></data>
+  <data name="Prio_Warning" xml:space="preserve"><value>Microsoft does not document these settings, so the rules carry the tag "Not documented by Microsoft"; a test in a Windows 11 virtual machine showed that Windows applies them. Some anti-cheat systems check them: if a game with anti-cheat no longer starts after you add a rule for it, remove its rule here.</value></data>
   <data name="Prio_ExePlaceholder" xml:space="preserve"><value>For example game.exe</value></data>
   <data name="Prio_LowIoOption" xml:space="preserve"><value>Low disk priority</value></data>
+  <data name="Prio_LowIoHint" xml:space="preserve"><value>Windows handles this program's disk reads and writes after those of other programs. For backup or download tools, not for games.</value></data>
   <data name="Prio_LowMemoryOption" xml:space="preserve"><value>Low memory priority</value></data>
   <data name="Prio_LowMemoryHint" xml:space="preserve"><value>Windows takes memory from this program first when memory runs short, so other programs keep theirs. For background programs, not for games.</value></data>
   <data name="Prio_LowMemory" xml:space="preserve"><value>low memory priority</value></data>
@@ -1445,6 +1446,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Net_DnsAutomatic" xml:space="preserve"><value>Automatic (from the router)</value></data>
   <data name="Common_Details" xml:space="preserve"><value>Details</value></data>
   <data name="Quick_GroupNetwork" xml:space="preserve"><value>Network fixes</value></data>
+  <data name="Quick_GroupNetworkHint" xml:space="preserve"><value>Try them from top to bottom: the first ones are the quickest and change the least.</value></data>
   <data name="Quick_GroupRestart" xml:space="preserve"><value>Restart a part of Windows</value></data>
   <data name="Quick_GroupRepair" xml:space="preserve"><value>Repair Windows</value></data>
   <data name="Apps_Loading" xml:space="preserve"><value>Checking installed apps and drivers</value></data>
@@ -1576,7 +1578,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Quick_WingetSourceResetConfirm" xml:space="preserve"><value>Removes every source except winget's defaults (msstore, winget, winget-font) and sets those up again. Sources you or your company added have to be added again. winget asks to accept the source agreements again the next time.</value></data>
   <data name="Quick_WingetSourceResetDone" xml:space="preserve"><value>winget sources reset. winget reports:</value></data>
   <data name="Quick_AdvancedStartup" xml:space="preserve"><value>Restart to Advanced startup</value></data>
-  <data name="Quick_AdvancedStartupHint" xml:space="preserve"><value>For Safe Mode, for example to run DDU: restarts into the blue Advanced startup menu. There choose Troubleshoot &gt; Advanced options &gt; Startup Settings &gt; Restart, then 4 for Safe Mode. Nothing in the boot settings changes, so the start after that is normal again.</value></data>
+  <data name="Quick_AdvancedStartupHint" xml:space="preserve"><value>For Safe Mode, for example to remove a graphics driver completely with DDU: restarts into the blue Advanced startup menu. There choose Troubleshoot &gt; Advanced options &gt; Startup Settings &gt; Restart, then 4 for Safe Mode. Nothing in the boot settings changes, so the start after that is normal again.</value></data>
   <data name="Quick_AdvancedStartupAction" xml:space="preserve"><value>Restart now</value></data>
   <data name="Quick_AdvancedStartupConfirm" xml:space="preserve"><value>The PC restarts right away. Save your work and close your programs first. With BitLocker or device encryption on, have the recovery key ready in case the menu asks for it.</value></data>
   <data name="Quick_AdvancedStartupDone" xml:space="preserve"><value>Restarting to Advanced startup.</value></data>
@@ -1684,6 +1686,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Apps_InstallName" xml:space="preserve"><value>Install {0}</value></data>
   <data name="Storage_Drive" xml:space="preserve"><value>Drive</value></data>
   <data name="Prio_Priority" xml:space="preserve"><value>CPU priority</value></data>
+  <data name="Prio_PriorityHint" xml:space="preserve"><value>Above normal for a game, Below normal for a backup or download tool.</value></data>
   <data name="Feature_On" xml:space="preserve"><value>On</value></data>
   <data name="Feature_Off" xml:space="preserve"><value>Off</value></data>
   <data name="Cleanup_EmptyList" xml:space="preserve"><value>Nothing to clean in: {0}</value></data>

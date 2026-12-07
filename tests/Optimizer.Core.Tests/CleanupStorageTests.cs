@@ -456,6 +456,56 @@ public class CleanupStorageTests : IDisposable
         Assert.Contains("System error 5", failed.Detail);
     }
 
+    /// <summary>
+    /// A net.exe that runs past its limit (a service stuck in "stop pending") is a failed step like any other: the repair
+    /// goes on and starts the services again instead of leaving them stopped.
+    /// </summary>
+    [Fact]
+    public void UpdateRepairGoesOnWhenNetTimesOut()
+    {
+        var win = Path.Combine(_root, "Windows3");
+        Directory.CreateDirectory(Path.Combine(win, "SoftwareDistribution"));
+        var (services, follow) = ServicesFollowingNet();
+        foreach (var name in UpdateRepair.Services) services.Running[name] = true;
+        var processes = new FakeProcesses
+        {
+            Handler = (f, a) =>
+            {
+                if (a == "stop bits /y") throw new TimeoutException("net.exe stop bits /y timed out");
+                follow(a);
+                return (0, "");
+            },
+        };
+        var steps = UpdateRepair.Run(processes, services, windowsDir: win, now: new DateTime(2026, 10, 9, 12, 0, 0), settle: TimeSpan.Zero);
+        var failed = Assert.Single(steps, s => !s.Ok);
+        Assert.Equal("repair.stop.bits", failed.Key);
+        Assert.Contains("timed out", failed.Detail);
+        Assert.True(Directory.Exists(Path.Combine(win, "SoftwareDistribution.old-20261009-120000")));
+        Assert.Equal(["repair.start.cryptsvc", "repair.start.bits", "repair.start.wuauserv"],
+            steps.Where(s => s.Key.StartsWith("repair.start.", StringComparison.Ordinal)).Select(s => s.Key));
+    }
+
+    /// <summary>Whatever ends the stop and rename phase early, the services are started again before the error goes on.</summary>
+    [Fact]
+    public void UpdateRepairStartsTheServicesAgainAfterAnError()
+    {
+        var win = Path.Combine(_root, "Windows4");
+        Directory.CreateDirectory(win);
+        var (services, follow) = ServicesFollowingNet();
+        var processes = new FakeProcesses
+        {
+            Handler = (f, a) =>
+            {
+                if (a == "stop cryptsvc /y") throw new InvalidOperationException("broken runner");
+                follow(a);
+                return (0, "");
+            },
+        };
+        Assert.Throws<InvalidOperationException>(() => UpdateRepair.Run(processes, services, windowsDir: win, settle: TimeSpan.Zero));
+        Assert.Equal(3, processes.Calls.Count(c => c.Contains(" start ")));
+        Assert.All(UpdateRepair.Services.Where(s => s != "msiserver"), s => Assert.True(services.IsRunning(s), s));
+    }
+
     [Fact]
     public void UpdateRepairRetriesCatrootWhenCryptographicServicesHoldsIt()
     {

@@ -99,7 +99,7 @@ public sealed record GameProcess(string Exe, string Title)
 }
 
 /// <param name="addPriorityRule">Opens the start priority rules with this exe name (Live readings' program details).</param>
-/// <param name="processes">Runs sfc, dism, PresentMon and winget; null: the app's own runner (tests pass a fake).</param>
+/// <param name="processes">Runs PresentMon and winget; null: the app's own runner (tests pass a fake).</param>
 public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, Action<string>? addPriorityRule = null,
     Optimizer.Core.Actions.IProcessRunner? processes = null) : PageViewModel(owner)
 {
@@ -111,7 +111,6 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     protected override bool UsesProfile => true;
 
     protected override void ProfileUpdated() => BuildDisks();
-    private CancellationTokenSource? _toolCancel;
     private CancellationTokenSource? _throttleCancel;
     private Sensors? _sensors;
     private System.Windows.Threading.DispatcherTimer? _timer;
@@ -134,8 +133,6 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     public ObservableCollection<int> DurationOptions { get; } = [60, 120, 300];
     public ObservableCollection<int> CaptureOptions { get; } = [30, 60, 90];
 
-    [ObservableProperty] private string _toolOutput = "";
-    [ObservableProperty] private bool _isToolRunning;
     [ObservableProperty] private int _throttleSeconds = 120;
     [ObservableProperty] private bool _isThrottleRunning;
     [ObservableProperty] private string _throttleStatus = "";
@@ -232,49 +229,6 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
                 details.Count > 0 ? string.Join(", ", details) : Loc.Instance[elevated ? "Health_NoCounters" : "Health_CountersNeedAdmin"]));
         }
     }
-
-    // SFC / DISM
-
-    private async Task RunToolAsync(Func<Optimizer.Core.Actions.IProcessRunner, IProgress<string>, CancellationToken, Task<int>> run, string title)
-    {
-        _toolCancel = new CancellationTokenSource();
-        var token = _toolCancel.Token;
-        IsToolRunning = true;
-        Services.WorkProgress.Scope? banner = null;
-        // sfc and dism print how far they are; other lines (the phase) keep the last percentage.
-        var output = new LiveOutput(text => ToolOutput = text, onLine: l =>
-        {
-            if (ToolProgress.Percent(l) is { } percent) banner?.Report(percent, l);
-        });
-        try
-        {
-            // SFC and DISM repair system files: no tweak, scan or update at the same time.
-            await RunWorkAsync("system file repair", title, async work =>
-            {
-                banner = work;
-                try
-                {
-                    var code = await run(ToolRunner, output.Progress, token);
-                    output.Add(Loc.Instance.Format("Health_ExitCode", code));
-                }
-                catch (OperationCanceledException) when (token.IsCancellationRequested)
-                {
-                    output.End(Loc.Instance["Health_Stopped"]);
-                }
-            }, _toolCancel, duration: Durations.Servicing);
-        }
-        finally
-        {
-            IsToolRunning = false;
-            _toolCancel.Dispose();
-            _toolCancel = null;
-        }
-    }
-
-    [RelayCommand] private Task SfcAsync() => RunToolAsync(SystemRepair.ScanNowAsync, Loc.Instance["Work_Sfc"]);
-    [RelayCommand] private Task DismScanAsync() => RunToolAsync(SystemRepair.ScanHealthAsync, Loc.Instance["Work_DismScan"]);
-    [RelayCommand] private Task DismRestoreAsync() => RunToolAsync(SystemRepair.RestoreHealthAsync, Loc.Instance["Work_DismRestore"]);
-    [RelayCommand] private void StopTool() => _toolCancel?.Cancel();
 
     // Throttle check
 

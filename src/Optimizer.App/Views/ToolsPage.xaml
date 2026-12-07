@@ -50,7 +50,9 @@
                 <ScrollViewer Style="{StaticResource EdgeTabScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
                         <!-- Quick fixes in three groups; the last one repairs Windows (system files, updates, drive) -->
-                        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Quick_GroupNetwork}" Margin="0,0,0,8" />
+                        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Quick_GroupNetwork}" Margin="0,0,0,4" />
+                        <!-- The network fixes go from the gentlest (a cache flush) to the reset that needs a restart -->
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Quick_GroupNetworkHint}" Margin="0,0,0,8" />
                         <v:ItemList ItemsSource="{Binding Tools.QuickNetworkRows}" ItemTemplate="{StaticResource QuickFixRow}" />
 
                         <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Quick_GroupRestart}" />
@@ -75,7 +77,9 @@
                         <v:ItemList ItemsSource="{Binding Tools.QuickRestartRows}" ItemTemplate="{StaticResource QuickFixRow}" />
 
                         <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Quick_GroupRepair}" />
-                        <!-- System files (sfc, DISM): commands of the Health view model -->
+                        <!-- System files (sfc, DISM). The buttons in the order to try them: SFC first (the primary one), the image
+                             repair when SFC cannot fix everything, the check that changes nothing last. Like every other card they
+                             wait while the page's other work runs. -->
                         <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
                             <StackPanel>
                                 <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Health_SystemFiles}" />
@@ -85,13 +89,14 @@
                                      learn.microsoft.com/windows-hardware/manufacture/desktop/repair-a-windows-image), and both wait
                                      while Windows installs updates (in PCO-Test ScanHealth waited over 25 minutes for TiWorker) -->
                                 <ContentControl Style="{StaticResource DurationHint}" Content="{l:Tr Hint_TakesMinutesServicing}" Margin="0,8,0,0" />
-                                <WrapPanel Margin="0,8,0,0">
-                                    <ui:Button Content="{l:Tr Health_Sfc}" Command="{Binding Health.SfcCommand}" IsEnabled="{Binding Health.IsToolRunning, Converter={StaticResource InverseBool}}" Margin="0,0,8,0" />
-                                    <ui:Button Content="{l:Tr Health_DismScan}" Command="{Binding Health.DismScanCommand}" IsEnabled="{Binding Health.IsToolRunning, Converter={StaticResource InverseBool}}" Margin="0,0,8,0" />
-                                    <ui:Button Content="{l:Tr Health_DismRestore}" Command="{Binding Health.DismRestoreCommand}" IsEnabled="{Binding Health.IsToolRunning, Converter={StaticResource InverseBool}}" Margin="0,0,8,0" />
-                                    <ui:Button Content="{l:Tr Common_Stop}" Command="{Binding Health.StopToolCommand}" Visibility="{Binding Health.IsToolRunning, Converter={StaticResource BoolToVisibility}}" />
+                                <!-- The bottom margin cancels the last row's 8 px, so wrapped buttons keep a gap and the card's padding stays even -->
+                                <WrapPanel Margin="0,8,0,-8">
+                                    <ui:Button Content="{l:Tr Health_Sfc}" Appearance="Primary" Command="{Binding Tools.SfcCommand}" IsEnabled="{Binding Tools.IsWorking, Converter={StaticResource InverseBool}}" Margin="0,0,8,8" />
+                                    <ui:Button Content="{l:Tr Health_DismRestore}" Command="{Binding Tools.DismRestoreCommand}" IsEnabled="{Binding Tools.IsWorking, Converter={StaticResource InverseBool}}" Margin="0,0,8,8" />
+                                    <ui:Button Content="{l:Tr Health_DismScan}" Command="{Binding Tools.DismScanCommand}" IsEnabled="{Binding Tools.IsWorking, Converter={StaticResource InverseBool}}" Margin="0,0,8,8" />
+                                    <ui:Button Content="{l:Tr Common_Stop}" Command="{Binding Tools.StopToolCommand}" Visibility="{Binding Tools.IsToolRunning, Converter={StaticResource BoolToVisibility}}" Margin="0,0,0,8" />
                                 </WrapPanel>
-                                <TextBox Style="{StaticResource OutputBox}" AutomationProperties.Name="{l:Tr Health_SystemFiles}" Text="{Binding Health.ToolOutput, Mode=OneWay}" Visibility="{Binding Health.ToolOutput, Converter={StaticResource NullToVisibility}}" />
+                                <TextBox Style="{StaticResource OutputBox}" AutomationProperties.Name="{l:Tr Health_SystemFiles}" Text="{Binding Tools.ToolOutput, Mode=OneWay}" Visibility="{Binding Tools.ToolOutput, Converter={StaticResource NullToVisibility}}" />
                             </StackPanel>
                         </ui:Card>
                         <ui:CardControl Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
@@ -184,9 +189,11 @@
                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Prio_Priority}" Margin="0,12,0,4" />
                                 <ComboBox ItemsSource="{Binding Tools.PriorityChoices}" SelectedItem="{Binding Tools.NewPriority}" DisplayMemberPath="Text" MinWidth="200" HorizontalAlignment="Left"
                                           AutomationProperties.Name="{l:Tr Prio_Priority}" />
+                                <!-- Which way to go: up for a game, down for a tool that should stay out of the way -->
+                                <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Prio_PriorityHint}" Margin="0,4,0,0" />
                                 <!-- The check box template insets its box: the negative margin lines the boxes up with the fields above -->
                                 <WrapPanel Margin="-10,12,0,0">
-                                    <CheckBox Content="{l:Tr Prio_LowIoOption}" IsChecked="{Binding Tools.NewPriorityLowIo}" Margin="0,0,24,0" />
+                                    <CheckBox Content="{l:Tr Prio_LowIoOption}" IsChecked="{Binding Tools.NewPriorityLowIo}" ToolTip="{l:Tr Prio_LowIoHint}" Margin="0,0,24,0" />
                                     <CheckBox Content="{l:Tr Prio_LowMemoryOption}" IsChecked="{Binding Tools.NewPriorityLowMemory}" ToolTip="{l:Tr Prio_LowMemoryHint}" />
                                 </WrapPanel>
                                 <ui:TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{Binding Tools.PriorityNote}" Margin="0,12,0,0"

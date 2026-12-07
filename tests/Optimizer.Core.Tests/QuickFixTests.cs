@@ -24,10 +24,13 @@ public class QuickFixTests
         Assert.Equal([$"{trusted} source reset --force --disable-interactivity"], runner.Calls);
 
         var none = new FakeProcesses();
-        var (ok, output) = QuickFixes.Run(none, QuickFixes.Get("WingetSourceReset"), () => null);
+        // Reported as data, so the page says it in the user's language (no English sentence from here).
+        var (ok, output, noWinget) = QuickFixes.Run(none, QuickFixes.Get("WingetSourceReset"), () => null);
         Assert.False(ok);
-        Assert.Contains("not found", output);
+        Assert.True(noWinget);
+        Assert.Equal("", output);
         Assert.Empty(none.Calls);
+        Assert.False(QuickFixes.Run(runner, QuickFixes.Get("WingetSourceReset"), () => trusted).NoWinget);
     }
 
     [Fact]
@@ -85,13 +88,13 @@ public class QuickFixTests
     public void StepsRunInOrderAndStopAtTheFirstFailure()
     {
         var runner = new FakeProcesses();
-        var (ok, _) = QuickFixes.Run(runner, QuickFixes.Get("IpRenew"));
+        var (ok, _, _) = QuickFixes.Run(runner, QuickFixes.Get("IpRenew"));
         Assert.True(ok);
         Assert.Equal(["ipconfig.exe /release", "ipconfig.exe /renew"], runner.Calls);
 
         // A failed /release must not leave the PC without an address: /renew still runs.
         var failing = new FakeProcesses { Handler = (_, args) => args == "/release" ? (1, "one adapter failed") : null };
-        var (ok2, output) = QuickFixes.Run(failing, QuickFixes.Get("IpRenew"));
+        var (ok2, output, _) = QuickFixes.Run(failing, QuickFixes.Get("IpRenew"));
         Assert.False(ok2);
         Assert.Equal("one adapter failed", output);
         Assert.Equal(["ipconfig.exe /release", "ipconfig.exe /renew"], failing.Calls);

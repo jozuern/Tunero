@@ -586,7 +586,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Tools</value>
   </data>
   <data name="Tools_Hint" xml:space="preserve">
-    <value>Reparaturen für Netzwerk und Windows, Windows-Features und Startprioritäten für Programme.</value>
+    <value>Reparaturen für den Fall, dass etwas nicht mehr funktioniert, optionale Windows-Features und Startprioritäten für Programme. Ein PC, der gut läuft, braucht keine der Reparaturen: Such dir die Karte, die zu deinem Problem passt.</value>
   </data>
   <data name="Storage_Progress" xml:space="preserve">
     <value>Dateien: {0}, {1}</value>
@@ -749,7 +749,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Netzwerk-Sockets zurücksetzen (Winsock)</value>
   </data>
   <data name="Quick_WinsockHint" xml:space="preserve">
-    <value>Repariert Netzwerkverbindungen, die durch fehlerhafte Netzwerk-Erweiterungen gestört sind.</value>
+    <value>Repariert Netzwerkverbindungen, die durch fehlerhafte Netzwerk-Erweiterungen gestört sind. Manche VPN- oder Sicherheitsprogramme musst du danach eventuell neu installieren.</value>
   </data>
   <data name="Quick_WinsockConfirm" xml:space="preserve">
     <value>Setzt den Netzwerk-Socket-Katalog von Windows zurück. Manche VPN- oder Sicherheitsprogramme müssen danach eventuell neu installiert werden. Ein Neustart ist nötig.</value>
@@ -841,19 +841,19 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Systemdateien</value>
   </data>
   <data name="Health_SystemFilesHint" xml:space="preserve">
-    <value>Windows-Systemdateien prüfen und reparieren. Kann SFC nicht alles reparieren, zuerst DISM RestoreHealth ausführen, dann erneut SFC.</value>
+    <value>Prüft die Systemdateien von Windows und ersetzt beschädigte. Beginne mit Dateien prüfen und reparieren. Meldet es, dass es nicht alles reparieren konnte, führe Windows-Abbild reparieren aus, das saubere Dateien von Windows Update laden kann, und danach noch einmal Dateien prüfen und reparieren. Windows-Abbild prüfen sucht nur nach Schäden.</value>
   </data>
   <data name="Health_Sfc" xml:space="preserve">
-    <value>SFC ausführen</value>
+    <value>Dateien prüfen und reparieren (SFC)</value>
   </data>
   <data name="Health_DismScan" xml:space="preserve">
-    <value>DISM ScanHealth</value>
+    <value>Windows-Abbild prüfen (DISM)</value>
   </data>
   <data name="Health_DismRestore" xml:space="preserve">
-    <value>DISM RestoreHealth</value>
+    <value>Windows-Abbild reparieren (DISM)</value>
   </data>
   <data name="Health_ExitCode" xml:space="preserve">
-    <value>Beendet mit Code {0}.</value>
+    <value>Fertig (Code {0}). Die letzten Zeilen darüber zeigen das Ergebnis.</value>
   </data>
   <data name="Health_Stopped" xml:space="preserve">
     <value>Angehalten.</value>
@@ -1296,7 +1296,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Quick_IpRenewConfirm" xml:space="preserve"><value>Die Netzwerkverbindung bricht für einige Sekunden ab, während die Adresse erneuert wird. Downloads und Onlinespiele verlieren die Verbindung.</value></data>
   <data name="Quick_IpRenewDone" xml:space="preserve"><value>IP-Adresse erneuert.</value></data>
   <data name="Quick_TcpIpReset" xml:space="preserve"><value>TCP/IP zurücksetzen</value></data>
-  <data name="Quick_TcpIpResetHint" xml:space="preserve"><value>Setzt die TCP/IP-Einstellungen auf den Stand nach der Installation zurück (netsh int ip reset). Für Verbindungsprobleme, die das Erneuern der Adresse nicht löst.</value></data>
+  <data name="Quick_TcpIpResetHint" xml:space="preserve"><value>Setzt die TCP/IP-Einstellungen auf den Stand nach der Installation zurück (netsh int ip reset). Für Verbindungsprobleme, die das Erneuern der Adresse nicht löst. Eine feste IP-Adresse kann dabei verloren gehen; dann musst du sie neu eintragen.</value></data>
   <data name="Quick_TcpIpResetConfirm" xml:space="preserve"><value>Laut Microsoft wirkt das wie Entfernen und Neuinstallieren von TCP/IP: Die TCP/IP- und DHCP-Einstellungen in der Registry werden überschrieben. Dort gespeicherte Einstellungen wie eine feste IP-Adresse können verloren gehen und müssen neu gesetzt werden. Ein Neustart ist nötig.</value></data>
   <data name="Quick_TcpIpResetDone" xml:space="preserve"><value>TCP/IP zurückgesetzt. Starte den PC neu.</value></data>
   <data name="Quick_AudioRestart" xml:space="preserve"><value>Windows-Audio neu starten</value></data>
@@ -1383,9 +1383,10 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Prio_Title" xml:space="preserve"><value>Startprioritäten für Programme</value></data>
   <data name="Prio_Hint" xml:space="preserve"><value>Windows startet das gewählte Programm jedes Mal mit dieser CPU-Priorität; Tunero muss dafür nicht laufen. Sinnvoll für ein Spiel, das mit beschäftigten Hintergrundprogrammen konkurriert, oder damit ein Backup- oder Download-Tool sich zurückhält.</value></data>
   <data name="Prio_Program" xml:space="preserve"><value>Programmdatei</value></data>
-  <data name="Prio_Warning" xml:space="preserve"><value>Microsoft dokumentiert diese Werte nicht, deshalb tragen die Regeln das Etikett „Von Microsoft nicht dokumentiert“; ein Test in einer virtuellen Maschine mit Windows 11 hat gezeigt, dass Windows sie anwendet. Manche Anti-Cheat-Systeme prüfen diesen Teil der Registry.</value></data>
+  <data name="Prio_Warning" xml:space="preserve"><value>Microsoft dokumentiert diese Einstellungen nicht, deshalb tragen die Regeln das Etikett „Von Microsoft nicht dokumentiert“; ein Test in einer virtuellen Maschine mit Windows 11 hat gezeigt, dass Windows sie anwendet. Manche Anti-Cheat-Systeme prüfen sie: Startet ein Spiel mit Anti-Cheat nicht mehr, nachdem du eine Regel dafür angelegt hast, entferne seine Regel hier.</value></data>
   <data name="Prio_ExePlaceholder" xml:space="preserve"><value>Zum Beispiel game.exe</value></data>
   <data name="Prio_LowIoOption" xml:space="preserve"><value>Niedrige Datenträgerpriorität</value></data>
+  <data name="Prio_LowIoHint" xml:space="preserve"><value>Windows bearbeitet die Lese- und Schreibzugriffe dieses Programms auf den Datenträger nach denen anderer Programme. Für Backup- oder Download-Tools, nicht für Spiele.</value></data>
   <data name="Prio_LowMemoryOption" xml:space="preserve"><value>Niedrige Speicherpriorität</value></data>
   <data name="Prio_LowMemoryHint" xml:space="preserve"><value>Wird der Arbeitsspeicher knapp, nimmt Windows ihn zuerst diesem Programm weg, damit andere ihren behalten. Für Hintergrundprogramme, nicht für Spiele.</value></data>
   <data name="Prio_LowMemory" xml:space="preserve"><value>niedrige Speicherpriorität</value></data>
@@ -1445,6 +1446,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Net_DnsAutomatic" xml:space="preserve"><value>Automatisch (vom Router)</value></data>
   <data name="Common_Details" xml:space="preserve"><value>Details</value></data>
   <data name="Quick_GroupNetwork" xml:space="preserve"><value>Netzwerk reparieren</value></data>
+  <data name="Quick_GroupNetworkHint" xml:space="preserve"><value>Probier sie von oben nach unten: Die ersten gehen am schnellsten und ändern am wenigsten.</value></data>
   <data name="Quick_GroupRestart" xml:space="preserve"><value>Teile von Windows neu starten</value></data>
   <data name="Quick_GroupRepair" xml:space="preserve"><value>Windows reparieren</value></data>
   <data name="Apps_Loading" xml:space="preserve"><value>Installierte Apps und Treiber werden geprüft</value></data>
@@ -1576,7 +1578,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Quick_WingetSourceResetConfirm" xml:space="preserve"><value>Entfernt alle Quellen außer den Standardquellen von winget (msstore, winget, winget-font) und richtet diese neu ein. Quellen, die du oder deine Firma hinzugefügt hat, musst du neu hinzufügen. Beim nächsten Mal fragt winget wieder nach der Zustimmung zu den Quellenvereinbarungen.</value></data>
   <data name="Quick_WingetSourceResetDone" xml:space="preserve"><value>winget-Quellen zurückgesetzt. winget meldet:</value></data>
   <data name="Quick_AdvancedStartup" xml:space="preserve"><value>In die erweiterten Startoptionen neu starten</value></data>
-  <data name="Quick_AdvancedStartupHint" xml:space="preserve"><value>Für den abgesicherten Modus, zum Beispiel für DDU: startet in das blaue Menü der erweiterten Startoptionen neu. Wähle dort Problembehandlung &gt; Erweiterte Optionen &gt; Starteinstellungen &gt; Neu starten und dann 4 für den abgesicherten Modus. An der Startkonfiguration ändert sich nichts, der Start danach ist wieder normal.</value></data>
+  <data name="Quick_AdvancedStartupHint" xml:space="preserve"><value>Für den abgesicherten Modus, zum Beispiel um einen Grafiktreiber mit DDU ganz zu entfernen: startet in das blaue Menü der erweiterten Startoptionen neu. Wähle dort Problembehandlung &gt; Erweiterte Optionen &gt; Starteinstellungen &gt; Neu starten und dann 4 für den abgesicherten Modus. An der Startkonfiguration ändert sich nichts, der Start danach ist wieder normal.</value></data>
   <data name="Quick_AdvancedStartupAction" xml:space="preserve"><value>Jetzt neu starten</value></data>
   <data name="Quick_AdvancedStartupConfirm" xml:space="preserve"><value>Der PC startet sofort neu. Speichere vorher deine Arbeit und schließe deine Programme. Ist BitLocker oder die Geräteverschlüsselung an, halte den Wiederherstellungsschlüssel bereit, falls das Menü danach fragt.</value></data>
   <data name="Quick_AdvancedStartupDone" xml:space="preserve"><value>Neustart in die erweiterten Startoptionen.</value></data>
@@ -1684,6 +1686,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Apps_InstallName" xml:space="preserve"><value>{0} installieren</value></data>
   <data name="Storage_Drive" xml:space="preserve"><value>Laufwerk</value></data>
   <data name="Prio_Priority" xml:space="preserve"><value>CPU-Priorität</value></data>
+  <data name="Prio_PriorityHint" xml:space="preserve"><value>Höher als normal für ein Spiel, Niedriger als normal für ein Backup- oder Download-Tool.</value></data>
   <data name="Feature_On" xml:space="preserve"><value>Ein</value></data>
   <data name="Feature_Off" xml:space="preserve"><value>Aus</value></data>
   <data name="Cleanup_EmptyList" xml:space="preserve"><value>Nichts zu bereinigen in: {0}</value></data>

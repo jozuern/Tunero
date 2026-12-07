@@ -49,9 +49,13 @@ public sealed record StepRow(string Text, bool Ok, string? Detail)
     public override string ToString() => Text;
 }
 
-public sealed partial class ToolsViewModel(IPageHost owner, AppServices services, ChangeRunner runner, IDialogs dialogs) : PageViewModel(owner)
+/// <param name="processes">Runs sfc and DISM for the System files card; null: the app's own runner (tests pass a fake).</param>
+public sealed partial class ToolsViewModel(IPageHost owner, AppServices services, ChangeRunner runner, IDialogs dialogs,
+    Optimizer.Core.Actions.IProcessRunner? processes = null) : PageViewModel(owner)
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Tools];
+
+    private Optimizer.Core.Actions.IProcessRunner ToolRunner => processes ?? services.Context.Processes;
 
     public ObservableCollection<FeatureRow> Features { get; } = [];
     public ObservableCollection<StepRow> RepairSteps { get; } = [];
@@ -154,8 +158,9 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     /// <summary>Repairs that run documented Windows commands (restart a service or device, renew network state, rebuild a cache).</summary>
     [ObservableProperty] private IReadOnlyList<QuickFixRow> _quickFixRows = QuickFixes.All.Select(f => new QuickFixRow(f)).ToList();
 
-    // The page shows the quick fixes in three groups: network, restart a part of Windows, repair Windows.
-    private static readonly string[] NetworkFixes = ["Dns", "Winsock", "IpRenew", "TcpIpReset"];
+    // The page shows the quick fixes in three groups: network, restart a part of Windows, repair Windows. Each group keeps
+    // the order of QuickFixes.All, which lists the network fixes in the order to try them.
+    private static readonly string[] NetworkFixes = ["Dns", "IpRenew", "Winsock", "TcpIpReset"];
     private static readonly string[] RestartFixes = ["AudioRestart", "BluetoothRestart", "SearchRestart", "GraphicsRestart"];
 
     public IEnumerable<QuickFixRow> QuickNetworkRows => QuickFixRows.Where(r => NetworkFixes.Contains(r.Fix.Id));
@@ -202,6 +207,61 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         // DISM needs administrator rights to list features.
         FeaturesNote = Features.Count > 0 ? null : services.Elevation.IsElevated ? Loc.Instance["Feat_None"] : Loc.Instance["Feat_NeedsAdmin"];
     }
+
+    // System files (SFC, DISM)
+
+    private CancellationTokenSource? _toolCancel;
+
+    /// <summary>The live output of sfc or DISM, with the exit code or "Stopped." at the end.</summary>
+    [ObservableProperty] private string _toolOutput = "";
+
+    /// <summary>sfc or DISM runs: the card shows Stop.</summary>
+    [ObservableProperty] private bool _isToolRunning;
+
+    /// <summary>
+    /// Runs sfc or DISM as the page's work (<see cref="PageViewModel.IsWorking"/>), so the quick fixes wait while it runs
+    /// and the System files buttons wait while a quick fix runs, as every card on the page does.
+    /// </summary>
+    private async Task RunToolAsync(Func<Optimizer.Core.Actions.IProcessRunner, IProgress<string>, CancellationToken, Task<int>> run, string title)
+    {
+        _toolCancel = new CancellationTokenSource();
+        var token = _toolCancel.Token;
+        IsToolRunning = true;
+        Services.WorkProgress.Scope? banner = null;
+        // sfc and dism print how far they are; other lines (the phase) keep the last percentage.
+        var output = new LiveOutput(text => ToolOutput = text, onLine: l =>
+        {
+            if (ToolProgress.Percent(l) is { } percent) banner?.Report(percent, l);
+        });
+        try
+        {
+            // SFC and DISM repair system files: no tweak, scan or update at the same time.
+            await RunWorkAsync("system file repair", title, async work =>
+            {
+                banner = work;
+                try
+                {
+                    var code = await run(ToolRunner, output.Progress, token);
+                    output.Add(Loc.Instance.Format("Health_ExitCode", code));
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    output.End(Loc.Instance["Health_Stopped"]);
+                }
+            }, _toolCancel, duration: Durations.Servicing);
+        }
+        finally
+        {
+            IsToolRunning = false;
+            _toolCancel.Dispose();
+            _toolCancel = null;
+        }
+    }
+
+    [RelayCommand] private Task SfcAsync() => RunToolAsync(SystemRepair.ScanNowAsync, Loc.Instance["Work_Sfc"]);
+    [RelayCommand] private Task DismScanAsync() => RunToolAsync(SystemRepair.ScanHealthAsync, Loc.Instance["Work_DismScan"]);
+    [RelayCommand] private Task DismRestoreAsync() => RunToolAsync(SystemRepair.RestoreHealthAsync, Loc.Instance["Work_DismRestore"]);
+    [RelayCommand] private void StopTool() => _toolCancel?.Cancel();
 
     [RelayCommand]
     private async Task RepairUpdateAsync()
@@ -289,7 +349,13 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         row.Output = null;
         await RunWorkAsync($"quick fix {fix.Id}", async () =>
         {
-            var (ok, output) = await Task.Run(() => QuickFixes.Run(services.Context.Processes, fix));
+            var (ok, output, noWinget) = await Task.Run(() => QuickFixes.Run(services.Context.Processes, fix));
+            // App Installer missing: the same sentence as on Install and update, in the user's language.
+            if (noWinget)
+            {
+                Owner.ShowResult(Loc.Instance["Apps_NoWinget"], Wpf.Ui.Controls.InfoBarSeverity.Error);
+                return;
+            }
             ShowQuickResult(ok, Loc.Instance[$"Quick_{fix.Id}Done"], output);
             // A report worth reading (chkdsk, reagentc) stays in the card that ran it; the result bar closes by itself.
             if (ok && fix.ShowOutput) row.Output = string.Join("\n", output.Trim().Split('\n').Select(l => l.TrimEnd()).TakeLast(8));

@@ -19,7 +19,9 @@ public static class UpdateRepair
 
     /// <summary>
     /// Each service step is judged by the service's state afterwards: net.exe returns 2 for "not started" and "already
-    /// running", but also for "access denied" and "could not be started", so its exit code says little.
+    /// running", but also for "access denied" and "could not be started", so its exit code says little. A net.exe that
+    /// runs past its time limit (a service stuck in "stop pending") is judged the same way, and the services are started
+    /// again whatever fails before that.
     /// </summary>
     public static IReadOnlyList<RepairStep> Run(IProcessRunner processes, IServiceManager services, IProgress<RepairStep>? progress = null,
         string? windowsDir = null, DateTime? now = null, TimeSpan? settle = null, Action<TimeSpan>? wait = null)
@@ -33,57 +35,77 @@ public static class UpdateRepair
             Log.Info("updaterepair", s.Key, new { s.Ok, s.Detail });
         }
 
-        var win = windowsDir ?? Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        var suffix = $".old-{now ?? DateTime.Now:yyyyMMdd-HHmmss}";
-
-        foreach (var s in Services)
+        // net.exe can sit past its limit when a service hangs in "stop pending": the runner then throws, which here is a
+        // step like any other, judged by the service's state.
+        (int Code, string Output) Net(string args)
         {
-            var (code, output) = processes.Run("net.exe", $"stop {s} /y", TimeSpan.FromMinutes(2));
-            var stopped = WaitFor(services, s, running: false, settle ?? TimeSpan.FromSeconds(15));
-            Add(new RepairStep($"repair.stop.{s}", stopped, stopped ? null : Detail(code, output)));
-        }
-
-        foreach (var folder in new[] { Path.Combine(win, "SoftwareDistribution"), Path.Combine(win, @"System32\catroot2") })
-        {
-            var key = $"repair.rename.{Path.GetFileName(folder).ToLowerInvariant()}";
-            var catroot = key == "repair.rename.catroot2";
-            for (var attempt = 1; ; attempt++)
+            try
             {
-                try
-                {
-                    if (Directory.Exists(folder))
-                    {
-                        Directory.Move(folder, folder + suffix);
-                        Add(new RepairStep(key, true, folder + suffix));
-                    }
-                    else
-                    {
-                        Add(new RepairStep(key, true, null));
-                    }
-                    break;
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    // Cryptographic Services is trigger-started: any signature check starts it again, and it holds catroot2
-                    // (seen in the VM test: "Access denied" three seconds after the stop).
-                    if (catroot && attempt < CatrootAttempts)
-                    {
-                        processes.Run("net.exe", "stop cryptsvc /y", TimeSpan.FromMinutes(2));
-                        wait(TimeSpan.FromSeconds(2));
-                        continue;
-                    }
-                    Add(new RepairStep(key, false, ex.Message));
-                    break;
-                }
+                return processes.Run("net.exe", args, TimeSpan.FromMinutes(2));
+            }
+            catch (TimeoutException ex)
+            {
+                return (-1, ex.Message);
             }
         }
 
-        foreach (var s in Services.Reverse())
+        var win = windowsDir ?? Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        var suffix = $".old-{now ?? DateTime.Now:yyyyMMdd-HHmmss}";
+
+        try
         {
-            if (s == "msiserver") continue; // Windows Installer starts on demand
-            var (code, output) = processes.Run("net.exe", $"start {s}", TimeSpan.FromMinutes(2));
-            var running = WaitFor(services, s, running: true, settle ?? TimeSpan.FromSeconds(15));
-            Add(new RepairStep($"repair.start.{s}", running, running ? null : Detail(code, output)));
+            // Whatever fails in here, the services are started again below.
+            foreach (var s in Services)
+            {
+                var (code, output) = Net($"stop {s} /y");
+                var stopped = WaitFor(services, s, running: false, settle ?? TimeSpan.FromSeconds(15));
+                Add(new RepairStep($"repair.stop.{s}", stopped, stopped ? null : Detail(code, output)));
+            }
+
+            foreach (var folder in new[] { Path.Combine(win, "SoftwareDistribution"), Path.Combine(win, @"System32\catroot2") })
+            {
+                var key = $"repair.rename.{Path.GetFileName(folder).ToLowerInvariant()}";
+                var catroot = key == "repair.rename.catroot2";
+                for (var attempt = 1; ; attempt++)
+                {
+                    try
+                    {
+                        if (Directory.Exists(folder))
+                        {
+                            Directory.Move(folder, folder + suffix);
+                            Add(new RepairStep(key, true, folder + suffix));
+                        }
+                        else
+                        {
+                            Add(new RepairStep(key, true, null));
+                        }
+                        break;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        // Cryptographic Services is trigger-started: any signature check starts it again, and it holds catroot2
+                        // (seen in the VM test: "Access denied" three seconds after the stop).
+                        if (catroot && attempt < CatrootAttempts)
+                        {
+                            Net("stop cryptsvc /y");
+                            wait(TimeSpan.FromSeconds(2));
+                            continue;
+                        }
+                        Add(new RepairStep(key, false, ex.Message));
+                        break;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            foreach (var s in Services.Reverse())
+            {
+                if (s == "msiserver") continue; // Windows Installer starts on demand
+                var (code, output) = Net($"start {s}");
+                var running = WaitFor(services, s, running: true, settle ?? TimeSpan.FromSeconds(15));
+                Add(new RepairStep($"repair.start.{s}", running, running ? null : Detail(code, output)));
+            }
         }
         return steps;
     }
