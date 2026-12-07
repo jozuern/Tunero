@@ -99,7 +99,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
         ReadIso = (_, _) => Task.FromResult(_iso),
         // The real look at the file, without the thread hop: each test goes on only once the read ended.
         IsoLength = path => Task.FromResult(InstallMediaSystem.LengthOf(path)),
-        CopyText = text => _clipboard = text,
+        CopyText = text => (_clipboard = text) is not null,
         ShowInExplorer = path => _shown.Add(path),
     };
 

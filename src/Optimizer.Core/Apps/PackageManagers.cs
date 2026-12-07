@@ -143,6 +143,9 @@ public sealed class ManagerSystem
 /// </summary>
 public static partial class PackageManagers
 {
+    /// <summary>cargo-update's one command for every crate; the page explains it by this exact command.</summary>
+    public const string CargoUpdateAll = "cargo install-update -a";
+
     /// <summary>
     /// The Store's Downloads and updates page (https://learn.microsoft.com/windows/apps/develop/launch/launch-store-app).
     /// The documented way to start Store app updates without the Store, the MDM bridge's
@@ -329,7 +332,7 @@ public static partial class PackageManagers
         var cargo = Path.Combine(home, @"bin\cargo.exe");
         if (!File.Exists(cargo)) return null;
         IReadOnlyList<string> commands = File.Exists(Path.Combine(home, @"bin\cargo-install-update.exe"))
-            ? ["cargo install-update -a"]
+            ? [CargoUpdateAll]
             : RegistryCrates(Path.Combine(home, ".crates2.json")).Select(c => $"cargo install {c}").ToList();
         return commands.Count == 0 ? null : new(ManagerKind.Cargo, "cargo", cargo, ManagerRun.Copy) { Commands = commands };
     }

@@ -171,4 +171,60 @@ public sealed partial class DebloatViewModelTests : IDisposable
         await page.ReloadAsync();
         Assert.Null(page.CameBackText);
     }
+
+    /// <summary>
+    /// The confirmations name the package as well as the app, also with technical details off (Settings promises that
+    /// every confirmation shows them).
+    /// </summary>
+    [Fact]
+    public async Task TheConfirmationsNameThePackage()
+    {
+        var page = await Page(elevated: true, StoreA, StoreB);
+        Fx.Dialogs.Answer = false;
+
+        await page.RemoveCommand.ExecuteAsync(Item(page, StoreA));
+        Item(page, StoreA).IsSelected = true;
+        Item(page, StoreB).IsSelected = true;
+        await page.RemoveSelectedCommand.ExecuteAsync(null);
+
+        Assert.Contains($"{Label(StoreA)} ({StoreA.Name})", Fx.Dialogs.AskedTexts[0]);
+        Assert.Contains($"{Label(StoreA)} ({StoreA.Name})", Fx.Dialogs.AskedTexts[1]);
+        Assert.Contains($"{Label(StoreB)} ({StoreB.Name})", Fx.Dialogs.AskedTexts[1]);
+        Assert.Empty(_removals);
+    }
+
+    /// <summary>While another change runs, Remove says so at once instead of after its question was read and confirmed.</summary>
+    [Fact]
+    public async Task WhileAnotherChangeRunsNothingIsAsked()
+    {
+        var page = await Page(elevated: true, StoreA);
+        ChangeGate.Instance.Busy = true;
+        try
+        {
+            await page.RemoveCommand.ExecuteAsync(Item(page, StoreA));
+        }
+        finally
+        {
+            ChangeGate.Instance.Busy = false;
+        }
+        Assert.Empty(Fx.Dialogs.Asked);
+        Assert.Empty(_removals);
+        Assert.Contains((Loc.Instance["Change_Busy"], InfoBarSeverity.Warning), Fx.Host.Results);
+    }
+
+    /// <summary>"No apps removed yet" only once the list is read: while the page loads it would be untrue for someone who removed apps.</summary>
+    [Fact]
+    public async Task NoRemovedAppsIsSaidOnlyAfterTheLoad()
+    {
+        var page = await Page(elevated: true, StoreA);
+        Assert.True(page.RemovedEmpty);
+        var changed = new List<string?>();
+        page.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        page.IsLoading = true;
+        Assert.False(page.RemovedEmpty);
+        Assert.Contains(nameof(DebloatViewModel.RemovedEmpty), changed);
+        page.IsLoading = false;
+        Assert.True(page.RemovedEmpty);
+    }
 }

@@ -1,0 +1,111 @@
+using System.Runtime.InteropServices;
+using Optimizer.App.Services;
+using Optimizer.App.ViewModels;
+using Optimizer.Core.Apps;
+using Optimizer.Core.Catalog;
+
+namespace Optimizer.App.Tests;
+
+/// <summary>
+/// Install &amp; update without winget or WMI: the reviewed list filtered by the search field and the category box, in the
+/// order of the usage profile, and the drivers tab's verdict (or why the drivers could not be read). Nothing is read
+/// from this PC: the drivers come from the test, the installed programs from the fake scan result (none).
+/// </summary>
+public sealed class AppListFilterTests
+{
+    private static AppsViewModel ListPage(Func<string?> goal)
+    {
+        var page = new AppsViewModel(new FakePageHost(), null!, new FakeDialogs()) { UsageGoal = goal };
+        page.ShowApps();
+        return page;
+    }
+
+    private static string Category(AppRow row) => row.App.Category;
+
+    [Fact]
+    public void AGamingProfileKeepsTheCatalogOrderOthersStartWithBrowsers()
+    {
+        var goal = "gaming";
+        var page = ListPage(() => goal);
+        Assert.Equal(CatalogData.Current.Apps.Apps.Count, page.ShownApps.Count);
+        Assert.Equal(CatalogData.Current.Apps.Apps[0].Category, Category(page.ShownApps[0]));
+        Assert.Equal(page.AppCategories.Skip(1).Select(c => c.Key), page.ShownApps.Select(Category).Distinct());
+
+        // Another profile: browsers, communication, media and tools first, the game launchers and streaming last.
+        goal = "everyday";
+        page.FollowUsage();
+        var order = page.ShownApps.Select(Category).Distinct().ToList();
+        Assert.Equal(["browsers", "communication", "media", "tools"], order.Take(4));
+        Assert.Equal(["launchers", "streaming"], order.TakeLast(2));
+        Assert.Equal(order, page.AppCategories.Skip(1).Select(c => c.Key));
+        Assert.Equal(Loc.Instance["Apps_AllCategories"], page.AppCategories[0].Text);
+        // One heading per category, above its first row.
+        Assert.Equal(order.Count, page.ShownApps.Count(r => r.GroupHeader is not null));
+        Assert.NotNull(page.ShownApps[0].GroupHeader);
+    }
+
+    [Fact]
+    public void TheSearchAndTheCategoryFilterTheList()
+    {
+        var page = ListPage(() => "gaming");
+        var steam = CatalogData.Current.Apps.Apps.First(a => a.Id == "Valve.Steam");
+
+        page.WingetQuery = "steam";
+        Assert.Contains(page.ShownApps, r => r.App.Id == steam.Id);
+        Assert.All(page.ShownApps, r => Assert.True(r.Name.Contains("steam", StringComparison.OrdinalIgnoreCase) || r.App.Id.Contains("steam", StringComparison.OrdinalIgnoreCase)));
+        // The first row shown carries its category's heading, whatever row was first before.
+        Assert.NotNull(page.ShownApps[0].GroupHeader);
+        Assert.False(page.AppsNoMatch);
+
+        page.WingetQuery = "";
+        page.AppCategory = "browsers";
+        Assert.NotEmpty(page.ShownApps);
+        Assert.All(page.ShownApps, r => Assert.Equal("browsers", Category(r)));
+
+        page.WingetQuery = "nothing is called like this";
+        Assert.Empty(page.ShownApps);
+        Assert.True(page.AppsNoMatch);
+
+        page.WingetQuery = "";
+        page.AppCategory = "";
+        Assert.Equal(page.Apps.Count, page.ShownApps.Count);
+    }
+
+    [Fact]
+    public async Task TheDriversTabSaysWhichDriversAreOld()
+    {
+        var today = DateTime.Today;
+        var page = new AppsViewModel(new FakePageHost(), null!, new FakeDialogs())
+        {
+            ReadDrivers = () =>
+            [
+                new DriverRow("Old Graphics", "DISPLAY", "Contoso", "Contoso", "1.0", today.AddYears(-3), "oem1.inf", "PCI\\1"),
+                new DriverRow("New Network", "NET", "Contoso", "Contoso", "2.0", today.AddDays(-10), "oem2.inf", "PCI\\2"),
+                new DriverRow("Old Chipset", "SYSTEM", "Contoso", "Contoso", "3.0", today.AddYears(-4), "oem3.inf", "PCI\\3"),
+            ],
+        };
+        await page.LoadDriversAsync();
+        Assert.Equal(3, page.Drivers.Count);
+        Assert.Null(page.DriversError);
+        // Only graphics, network and audio count as old, as the rows' own caution says.
+        Assert.Equal(Loc.Instance.Format("Drv_SummaryOld", "Old Graphics"), page.DriversSummary);
+
+        Assert.Equal(Loc.Instance["Drv_SummaryOk"], AppsViewModel.Summary([], read: true));
+        Assert.Null(AppsViewModel.Summary([], read: false));
+    }
+
+    /// <summary>A broken WMI fails the drivers alone: the tab says why, and nothing claims that no driver is old.</summary>
+    [Fact]
+    public async Task AFailedDriverReadIsSaidInTheDriversTabOnly()
+    {
+        var host = new FakePageHost { CurrentPage = Page.Debloat };
+        var page = new AppsViewModel(host, null!, new FakeDialogs()) { ReadDrivers = () => throw new COMException("RPC server unavailable") };
+
+        await page.LoadDriversAsync();
+
+        Assert.Empty(page.Drivers);
+        Assert.Null(page.DriversSummary);
+        Assert.Equal(Loc.Instance.Format("Drv_ReadFailed", "RPC server unavailable"), page.DriversError);
+        Assert.Empty(host.Results);
+    }
+}

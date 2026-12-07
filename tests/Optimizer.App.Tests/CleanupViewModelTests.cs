@@ -54,4 +54,20 @@ public sealed class CleanupViewModelTests
         cleanup.SelectionChangedCommand.Execute(null);
         Assert.True(cleanup.CleanCommand.CanExecute(null));
     }
+
+    /// <summary>
+    /// The confirmation names every folder a category empties, whatever the technical details switch shows on the page:
+    /// Settings promises them in every confirmation, and this is the page that deletes for good.
+    /// </summary>
+    [Fact]
+    public void TheConfirmationNamesTheFolders()
+    {
+        var temp = Row("cleanup.windowsTemp", 4096);
+        var reports = Row("cleanup.errorReports", 2048);
+
+        var list = CleanupViewModel.ConfirmList([temp, reports]);
+
+        Assert.Equal($"{temp.Title}: {CleanupViewModel.Size(4096)}\n{temp.FoldersText}\n\n{reports.Title}: {CleanupViewModel.Size(2048)}\n{reports.FoldersText}", list);
+        Assert.Contains(@"C:\nowhere\cleanup.windowsTemp", list);
+    }
 }

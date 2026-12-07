@@ -23,11 +23,10 @@ public sealed partial class AppRow(AppEntry app, string lang, bool installed) : 
     public AppEntry App { get; } = app;
     public string Name => App.Name;
     public string Text { get; } = app.Text(lang);
-    public string Category { get; } = Labels.Current.Get(lang, $"appCategory.{app.Category}");
     public bool PerUser => App.Scope == AppScope.User;
 
-    /// <summary>Category heading above the first app of each category (the catalog lists them grouped).</summary>
-    public string? GroupHeader { get; init; }
+    /// <summary>Category heading above the first app of each category the search and the category filter leave in view.</summary>
+    [ObservableProperty] private string? _groupHeader;
 
     [ObservableProperty] private bool _installed = installed;
 
@@ -37,10 +36,10 @@ public sealed partial class AppRow(AppEntry app, string lang, bool installed) : 
     public string UpdateLabel => Loc.Instance.Format("Apps_UpdateName", Name);
 
     /// <summary>
-    /// Installed for the whole PC: winget can update it from here (per-user apps update in their own installer). After
-    /// "Check for updates" only where winget offers a newer version.
+    /// Installed for the whole PC (per-user apps update in their own installer) and "Check for updates" found a newer
+    /// version in winget. Before a check nothing is known, so the row shows no Update button.
     /// </summary>
-    public bool CanUpdate => Installed && !PerUser && (!_updatesChecked || AvailableVersion is not null);
+    public bool CanUpdate => Installed && !PerUser && AvailableVersion is not null;
 
     private bool _updatesChecked;
 
@@ -59,7 +58,7 @@ public sealed partial class AppRow(AppEntry app, string lang, bool installed) : 
         OnPropertyChanged(nameof(CanUpdate));
     }
 
-    /// <summary>Back to the state before a check (after Update all): Update shows again.</summary>
+    /// <summary>Back to the state before a check (after Update all): the row says "Installed" until the next check.</summary>
     public void ForgetUpdateCheck()
     {
         if (!_updatesChecked) return;
@@ -123,7 +122,7 @@ public sealed partial class ManagerRow(PackageManagerInfo info) : ObservableObje
         (ManagerKind.Pip, _) when info.CommandPrompt => Loc.Instance["Apps_DevPip"] + " " + Loc.Instance["Apps_DevInCommandPrompt"],
         (ManagerKind.Pip, _) => Loc.Instance["Apps_DevPip"],
         (ManagerKind.DotnetTools, _) => Loc.Instance["Apps_DevDotnet"],
-        _ => info.Commands is ["cargo install-update -a"] ? Loc.Instance["Apps_DevCargoUpdate"] : Loc.Instance["Apps_DevCargo"],
+        _ => info.Commands is [PackageManagers.CargoUpdateAll] ? Loc.Instance["Apps_DevCargoUpdate"] : Loc.Instance["Apps_DevCargo"],
     };
 
     /// <summary>The developer tool's commands, one per line, as they are copied.</summary>
@@ -169,7 +168,7 @@ public sealed partial class ChocolateyUpdateRow(ChocolateyOutdated package) : Ob
     }
 }
 
-public sealed record DriverItem(string Device, string ClassText, string Provider, string Version, string DateText, string AgeText, string? UpdateUrl, bool Old)
+public sealed record DriverItem(string Device, string ClassText, string Provider, string Version, string DateText, string AgeText, bool Old)
 {
     // What screen readers announce for this item in a list or combo box: the age is part of what the row says.
     public override string ToString() => AgeText.Length == 0 ? Device : $"{Device}, {AgeText}";
@@ -213,12 +212,21 @@ public sealed partial class ProgramRow(DesktopProgram program) : ObservableObjec
     public DesktopProgram Program { get; } = program;
     public string Name => Program.Name;
 
-    public string Meta { get; } = string.Join(", ", new[]
+    /// <summary>Publisher, version, size and install date, in the format of the language of the moment (see <see cref="Relabel"/>).</summary>
+    public string Meta => string.Join(", ", new[]
     {
-        program.Publisher, program.Version,
-        program.SizeKb is { } kb ? CleanupViewModel.Size(kb * 1024) : null,
-        program.InstallDate?.ToString("d"),
+        Program.Publisher, Program.Version,
+        Program.SizeKb is { } kb ? CleanupViewModel.Size(kb * 1024) : null,
+        Program.InstallDate?.ToString("d", System.Globalization.CultureInfo.CurrentCulture),
     }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+    /// <summary>After a language switch: the row stays (an uninstall may write to it), its texts follow the new language.</summary>
+    public void Relabel()
+    {
+        OnPropertyChanged(nameof(Meta));
+        OnPropertyChanged(nameof(UninstallLabel));
+        OnPropertyChanged(nameof(SelectLabel));
+    }
 
     [ObservableProperty] private string? _stateText;
     [ObservableProperty] private bool _isRemoving;
@@ -265,6 +273,18 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     protected override bool UsesProfile => true;
     private List<ProgramRow> _allPrograms = [];
     private bool _restorePointReady;
+
+    /// <summary>Starts a program's uninstaller (elevated: its exit code; as the user: null) and stops waiting for it at the token; tests give their own.</summary>
+    internal Func<UninstallCommand, CancellationToken, Task<int?>> RunUninstaller { get; init; } = (command, ct) => ProgramUninstaller.RunAsync(command, services.Elevation, ct);
+
+    /// <summary>Reads the drivers (a WMI query); tests give their own.</summary>
+    internal Func<IReadOnlyList<DriverRow>> ReadDrivers { get; init; } = DriverInventory.Read;
+
+    /// <summary>Looks for what removed programs left behind; null: <see cref="FindLeftoversAsync"/>. Tests give their own.</summary>
+    internal Func<IReadOnlyList<DesktopProgram>, Task>? LeftoverSearch { get; init; }
+
+    /// <summary>The goal of the usage profile ("gaming", "everyday", ...), which orders the app categories; null: the catalog's order.</summary>
+    internal Func<string?> UsageGoal { get; init; } = () => null;
 
     public ObservableCollection<ProgramRow> ProgramRows { get; } = [];
 
@@ -355,19 +375,46 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         var all = await Task.Run(() => Programs.Read(services.Context.Registry, systemComponents: true));
         _installed = Optimizer.Core.Hardware.Probes.InstalledPrograms.From(all);
         var list = all.Where(p => !p.SystemComponent);
-        // The selection and the state lines survive a reload for the programs that are still listed.
+        // A program still listed keeps its row when nothing about it changed, or while its uninstall runs (the uninstall
+        // writes its result to that row). Otherwise a new row keeps the selection and the state line.
         var old = _allPrograms.GroupBy(r => r.Program.RegistryKey, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-        _allPrograms = list.Select(p => new ProgramRow(p)
+        _allPrograms = list.Select(p =>
         {
-            IsSelected = old.TryGetValue(p.RegistryKey, out var o) && o.IsSelected,
-            StateText = o?.StateText,
-            SelectionChanged = UpdateSelection,
+            if (!old.TryGetValue(p.RegistryKey, out var o)) return new ProgramRow(p) { SelectionChanged = UpdateSelection };
+            if (o.IsRemoving || o.Program == p) return o;
+            return new ProgramRow(p) { IsSelected = o.IsSelected, StateText = o.StateText, SelectionChanged = UpdateSelection };
         }).ToList();
         UpdateSelection();
-        services.Search.UpdateRuntime(Optimizer.Core.Search.SearchKind.InstalledProgram, _allPrograms.Select(r => ("Debloat", r.Program.RegistryKey, r.Name, r.Meta)));
+        UpdateProgramSearch();
         FilterPrograms();
         RefreshInstalled();
+        LookForLeftoversOfGone(all);
     }
+
+    /// <summary>The global search finds the programs with the meta line in the language of the moment.</summary>
+    private void UpdateProgramSearch() =>
+        services.Search.UpdateRuntime(Optimizer.Core.Search.SearchKind.InstalledProgram, _allPrograms.Select(r => ("Debloat", r.Program.RegistryKey, r.Name, r.Meta)));
+
+    /// <summary>
+    /// Programs whose uninstaller was started but which were still listed when it ended: one started as the signed-in
+    /// user, or one that starts a copy of itself and ends at once. A later read that no longer finds them looks for what
+    /// they left behind, as the queue does for the programs it saw go.
+    /// </summary>
+    private readonly Dictionary<string, DesktopProgram> _awaitingRemoval = new(StringComparer.OrdinalIgnoreCase);
+
+    private void LookForLeftoversOfGone(IReadOnlyList<DesktopProgram> all)
+    {
+        if (_awaitingRemoval.Count == 0) return;
+        var listed = all.Select(p => p.RegistryKey).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var gone = _awaitingRemoval.Values.Where(p => !listed.Contains(p.RegistryKey)).ToList();
+        if (gone.Count == 0) return;
+        foreach (var p in gone) _awaitingRemoval.Remove(p.RegistryKey);
+        if (gone.Count == 1) ProgramsText = Loc.Instance.Format("Programs_RemovedName", gone[0].Name);
+        // Not awaited: the folders can take up to a minute to settle, and this read also runs inside the page load.
+        SearchLeftoversAsync(gone).Forget("leftovers after uninstall");
+    }
+
+    private Task SearchLeftoversAsync(IReadOnlyList<DesktopProgram> removed) => (LeftoverSearch ?? FindLeftoversAsync)(removed);
 
     /// <summary>
     /// After a read of the programs: rows of the app list whose installed state changed (installed here, removed in
@@ -398,6 +445,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             row.StateText = Loc.Instance["Programs_NoUninstaller"];
             return;
         }
+        if (RefusedAsBusy()) return;
         var text = Loc.Instance.Format("Programs_ConfirmText", row.Name) + RestorePointNote() + (command.Mode == UninstallMode.AsUser ? "\n\n" + Loc.Instance["Programs_AsUser"] : "");
         if (!dialogs.Ask(Loc.Instance["Programs_ConfirmTitle"], text, Loc.Instance["Programs_Uninstall"])) return;
         row.IsRemoving = true;
@@ -413,24 +461,27 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                     return;
                 }
                 var msi = await MsiFoldersAsync([row.Program]);
-                var code = await ProgramUninstaller.RunAsync(command, services.Elevation);
+                var code = await RunUninstaller(command, CancellationToken.None);
                 if (code is null)
                 {
                     state = Loc.Instance["Programs_StartedAsUser"];
+                    // Refresh after the user finished it finds it gone and looks for its leftovers.
+                    _awaitingRemoval[row.Program.RegistryKey] = WithMsiFolder(row.Program, msi);
                     return;
                 }
                 await LoadProgramsAsync();
-                // The list was read again: the row of the program (if it is still listed) is a new object.
+                // The list was read again: the row of the program (if it is still listed) may be a new object.
                 var still = _allPrograms.FirstOrDefault(r => r.Program.RegistryKey == row.Program.RegistryKey);
                 if (still is not null)
                 {
                     // Many uninstallers start a copy of themselves and end at once (exit code 0): it may still be running.
                     still.StateText = code == 0 ? Loc.Instance["Programs_MaybeStillRunning"] : Loc.Instance.Format("Programs_StillThere", code);
+                    if (code == 0) _awaitingRemoval[row.Program.RegistryKey] = WithMsiFolder(row.Program, msi);
                 }
                 else
                 {
                     ProgramsText = Loc.Instance.Format("Programs_RemovedName", row.Name);
-                    await FindLeftoversAsync([WithMsiFolder(row.Program, msi)]);
+                    await SearchLeftoversAsync([WithMsiFolder(row.Program, msi)]);
                 }
             });
         }
@@ -478,7 +529,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         }).ToList();
         foreach (var p in plan.Where(p => p.Command is null)) p.Row.StateText = Loc.Instance["Programs_NoUninstaller"];
         var queue = plan.Where(p => p.Command is not null).ToList();
-        if (queue.Count == 0) return;
+        if (queue.Count == 0 || RefusedAsBusy()) return;
         var text = Loc.Instance.Format("Programs_BulkConfirmText", queue.Count) + RestorePointNote();
         if (queue.Where(p => p.Quiet).Select(p => p.Row.Name).ToList() is { Count: > 0 } quietNames)
             text += "\n\n" + Loc.Instance.Format("Programs_BulkQuiet", string.Join(", ", quietNames));
@@ -509,7 +560,9 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                     row.StateText = Loc.Instance["Programs_Running"];
                     try
                     {
-                        var code = await ProgramUninstaller.RunAsync(command!, services.Elevation);
+                        // Stop ends the wait for a running uninstaller too (one that hangs without a window kept the queue,
+                        // the change gate and the window's Close); the uninstaller itself goes on.
+                        var code = await RunUninstaller(command!, stop.Token);
                         // Started as the user, or ended at once after starting a copy of itself: wait for the entry to go.
                         if (code is null || Programs.Succeeded(code.Value)) await WaitUntilGoneAsync(row.Program, stop.Token);
                         if (!await Task.Run(() => Programs.StillListed(services.Context.Registry, row.Program)))
@@ -517,10 +570,21 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                             removed.Add(WithMsiFolder(row.Program, msi));
                             row.StateText = Loc.Instance.Format("Programs_RemovedName", row.Name);
                         }
+                        else if (code is { } c && !Programs.Succeeded(c))
+                        {
+                            row.StateText = Loc.Instance.Format("Programs_StillThere", c);
+                        }
                         else
                         {
-                            row.StateText = code is { } c && !Programs.Succeeded(c) ? Loc.Instance.Format("Programs_StillThere", c) : Loc.Instance["Programs_MaybeStillRunning"];
+                            row.StateText = Loc.Instance["Programs_MaybeStillRunning"];
+                            _awaitingRemoval[row.Program.RegistryKey] = WithMsiFolder(row.Program, msi);
                         }
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        row.StateText = Loc.Instance["Programs_MaybeStillRunning"];
+                        _awaitingRemoval[row.Program.RegistryKey] = WithMsiFolder(row.Program, msi);
+                        break;
                     }
                     catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
                     {
@@ -544,7 +608,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         await LoadProgramsAsync();
         Owner.ShowResult(Loc.Instance.Format("Programs_BulkDone", removed.Count, queue.Count),
             removed.Count == queue.Count ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Warning);
-        if (removed.Count > 0) await FindLeftoversAsync(removed);
+        if (removed.Count > 0) await SearchLeftoversAsync(removed);
     }
 
     private async Task WaitUntilGoneAsync(DesktopProgram program, CancellationToken stop)
@@ -768,6 +832,13 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         if (_upgrades is not { } upgrades) return;
         foreach (var row in Apps)
             row.ShowUpdate(upgrades.FirstOrDefault(u => string.Equals(u.Id, row.App.Id, StringComparison.OrdinalIgnoreCase)));
+        UpdateUpgradesText();
+    }
+
+    /// <summary>The count line from what is still to update (also after one app was updated from its row).</summary>
+    private void UpdateUpgradesText()
+    {
+        if (_upgrades is not { } upgrades) return;
         var listed = Apps.Count(r => r.AvailableVersion is not null);
         // Update all also updates what winget installed outside this list: the count names both.
         UpdatesText = upgrades.Count == 0 ? Loc.Instance["Apps_NoUpdates"]
@@ -788,6 +859,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             Owner.ShowResult(Loc.Instance["Apps_NoWinget"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
             return;
         }
+        if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Apps_UpdateAllTitle"], PackageUpdates.ConfirmText(plan), Loc.Instance["Apps_UpdateAll"])) return;
         // The screenshot demo's managers are not this PC's: nothing runs.
         if (_managerDemo) return;
@@ -822,6 +894,8 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                 foreach (var row in Apps) row.ForgetUpdateCheck();
             }
         }
+        // The new versions in Installed programs and the search.
+        if (ran) ReadProgramsAfterInstall();
     }
 
     /// <summary>The lines an output box of this page keeps (install, update, Update all, Chocolatey); older ones go.</summary>
@@ -972,15 +1046,20 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         {
             if (!await RunWorkAsync($"choco upgrade {row.Name}", async () =>
                 {
-                    var code = await PackageRuns.ChocolateyUpgradeAsync(choco, row.Package.Id, progress);
-                    row.Updated = Chocolatey.IsSuccess(code);
-                    row.ShowState(row.Updated ? () => Loc.Instance["Apps_Updated"] : () => Loc.Instance.Format("Apps_ChocoUpdateFailed", code));
+                    // Inside the work, as for Check Chocolatey updates: the runner would catch a failed start itself and the
+                    // row would say nothing.
+                    try
+                    {
+                        var code = await PackageRuns.ChocolateyUpgradeAsync(choco, row.Package.Id, progress);
+                        row.Updated = Chocolatey.IsSuccess(code);
+                        row.ShowState(row.Updated ? () => Loc.Instance["Apps_Updated"] : () => Loc.Instance.Format("Apps_ChocoUpdateFailed", code));
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or IOException or ArgumentException)
+                    {
+                        row.ShowState(() => Loc.Instance.Format("Result_Error", ex.Message));
+                    }
                 }))
                 row.ShowState(null);
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or IOException or ArgumentException)
-        {
-            row.ShowState(() => Loc.Instance.Format("Result_Error", ex.Message));
         }
         finally
         {
@@ -993,28 +1072,35 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     private void CopyManagerCommand(ManagerRow? row)
     {
         if (row is null || row.CommandText.Length == 0) return;
-        try
-        {
-            System.Windows.Clipboard.SetText(row.CommandText);
-            row.CopyState = Loc.Instance["Apps_Copied"];
-        }
-        catch (System.Runtime.InteropServices.COMException)
-        {
-            // The clipboard is held by another program; nothing to do.
-        }
+        if (ClipboardText.TryCopy(row.CommandText)) row.CopyState = Loc.Instance["Apps_Copied"];
+        else Owner.ShowResult(Loc.Instance["Log_CopyFailed"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
     }
 
     // Elevated installs only use winget from the protected package folder; per-user installs run as the user and may use the alias.
     private string? _winget;
     private string? _wingetForUser;
 
+    /// <summary>Every app of the reviewed list, in the catalog's order.</summary>
     public ObservableCollection<AppRow> Apps { get; } = [];
+
+    /// <summary>The apps the search and the category filter leave, categories in the order of the usage profile.</summary>
+    public ObservableCollection<AppRow> ShownApps { get; } = [];
+
     public ObservableCollection<DriverItem> Drivers { get; } = [];
 
     [ObservableProperty] private string _output = "";
     [ObservableProperty] private bool _wingetMissing;
 
     private IReadOnlyList<DriverRow>? _drivers;
+
+    /// <summary>Why the drivers could not be read (the rest of the page loaded), or null.</summary>
+    private string? _driversFailure;
+
+    /// <summary>The verdict above the driver list: none of the drivers that matter is old, or which ones are.</summary>
+    [ObservableProperty] private string? _driversSummary;
+
+    /// <summary>The driver read failed: said in the drivers section only, Remove apps and the app list work as usual.</summary>
+    [ObservableProperty] private string? _driversError;
 
     protected override async Task LoadAsync()
     {
@@ -1031,8 +1117,32 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         ShowManagers();
         ShowApps();
         await LoadProgramsAsync();
-        _drivers = await Task.Run(DriverInventory.Read);
+        await LoadDriversAsync();
+    }
+
+    /// <summary>Reads the drivers and builds their rows, the verdict above them or the reason they could not be read.</summary>
+    internal async Task LoadDriversAsync()
+    {
+        (_drivers, _driversFailure) = await ReadDriversAsync();
         ShowDrivers(_drivers);
+    }
+
+    /// <summary>
+    /// The drivers, or none and why: a broken or slow WMI fails only this part. The programs this view model also lists on
+    /// Remove apps stay, and a language switch does not read everything again for a list that failed.
+    /// </summary>
+    private async Task<(IReadOnlyList<DriverRow> Drivers, string? Failure)> ReadDriversAsync()
+    {
+        try
+        {
+            return (await Task.Run(ReadDrivers), null);
+        }
+        catch (Exception ex) when (ex is System.Management.ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException
+                                       or TimeoutException)
+        {
+            Optimizer.Core.Logging.Log.Warn("apps", $"drivers not read: {ex.Message}");
+            return ([], ex.Message);
+        }
     }
 
     // A language switch builds the rows from the programs and drivers already read.
@@ -1043,6 +1153,11 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         ShowApps();
         OnPropertyChanged(nameof(ProgramSorts));
         OnPropertyChanged(nameof(ProgramSort));
+        OnPropertyChanged(nameof(AppCategories));
+        OnPropertyChanged(nameof(AppCategory));
+        // The rows stay (an uninstall may write to one); sizes and dates follow the new language, in the search too.
+        foreach (var row in _allPrograms) row.Relabel();
+        UpdateProgramSearch();
         FilterPrograms();
         ShowDrivers(_drivers);
         for (var i = 0; i < Leftovers.Count; i++)
@@ -1055,7 +1170,8 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         return Task.CompletedTask;
     }
 
-    private void ShowApps()
+    /// <summary>The rows of the reviewed list (internal for tests, which read no programs: the scan result's list is empty there).</summary>
+    internal void ShowApps()
     {
         var lang = Lang;
         var programs = _installed ?? Owner.Profile?.Extras?.Programs ?? [];
@@ -1064,20 +1180,91 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         foreach (var r in Apps)
             if (r.IsInstalling) running[r.App.Id] = r;
         Apps.Clear();
-        string? last = null;
         foreach (var a in CatalogData.Current.Apps.Apps)
-        {
-            Apps.Add(running.TryGetValue(a.Id, out var busy) ? busy
-                : new AppRow(a, lang, a.IsInstalled(programs)) { GroupHeader = a.Category == last ? null : Labels.Current.Get(lang, $"appCategory.{a.Category}") });
-            last = a.Category;
-        }
+            Apps.Add(running.TryGetValue(a.Id, out var busy) ? busy : new AppRow(a, lang, a.IsInstalled(programs)));
         ShowUpgrades();
+        FilterApps();
+    }
+
+    // ---------------- finding an app in the reviewed list ----------------
+
+    /// <summary>The one search field of the tab: it filters the reviewed list as the user types, and Search winget looks it up in all of winget.</summary>
+    [ObservableProperty] private string _wingetQuery = "";
+
+    partial void OnWingetQueryChanged(string value) => FilterApps();
+
+    /// <summary>The category the list shows; "" for all of them.</summary>
+    [ObservableProperty] private string _appCategory = "";
+
+    partial void OnAppCategoryChanged(string value) => FilterApps();
+
+    /// <summary>"All categories", then the categories in the order the list shows them.</summary>
+    public IReadOnlyList<FilterOption> AppCategories =>
+        [new("", Loc.Instance["Apps_AllCategories"]), .. CategoryOrder().Select(c => new FilterOption(c, Labels.Current.Get(Lang, $"appCategory.{c}")))];
+
+    /// <summary>The search or the category leaves no app of the list: the page says so and points to Search winget.</summary>
+    public bool AppsNoMatch => Apps.Count > 0 && ShownApps.Count == 0;
+
+    /// <summary>
+    /// Game launchers and streaming come first for a gaming profile, as in the catalog. Any other profile sees browsers,
+    /// communication, media and tools first, and the gaming categories last.
+    /// </summary>
+    private IReadOnlyList<string> CategoryOrder()
+    {
+        var catalog = CatalogData.Current.Apps.Apps.Select(a => a.Category).Distinct().ToList();
+        if (UsageGoal() is null or "gaming") return catalog;
+        string[] first = ["browsers", "communication", "media", "tools"];
+        string[] last = ["launchers", "streaming"];
+        return first.Where(catalog.Contains).Concat(catalog.Where(c => !first.Contains(c) && !last.Contains(c))).Concat(last.Where(catalog.Contains)).ToList();
+    }
+
+    /// <summary>The goal the shown order was built for: a profile switch orders the list again (<see cref="FollowUsage"/>).</summary>
+    private string? _shownForGoal;
+
+    /// <summary>After the window rebuilt its rows (a scan, a switch, another profile): the category order follows a new profile.</summary>
+    public void FollowUsage()
+    {
+        if (Apps.Count == 0 || UsageGoal() == _shownForGoal) return;
+        FilterApps();
+        OnPropertyChanged(nameof(AppCategories));
+        OnPropertyChanged(nameof(AppCategory));
+    }
+
+    private void FilterApps()
+    {
+        _shownForGoal = UsageGoal();
+        var q = (WingetQuery ?? "").Trim();
+        var category = AppCategory ?? "";
+        var rank = CategoryOrder().Select((c, i) => (c, i)).ToDictionary(x => x.c, x => x.i, StringComparer.Ordinal);
+        // OrderBy is stable: within a category the catalog's order stays.
+        var shown = Apps.Where(r => (category.Length == 0 || r.App.Category == category)
+                                    && (q.Length == 0 || r.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.App.Id.Contains(q, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(r => rank.GetValueOrDefault(r.App.Category, int.MaxValue)).ToList();
+        string? last = null;
+        foreach (var r in shown)
+        {
+            r.GroupHeader = r.App.Category == last ? null : Labels.Current.Get(Lang, $"appCategory.{r.App.Category}");
+            last = r.App.Category;
+        }
+        // Moved, not rebuilt: the list filters as the user types, and a row that stays keeps its card.
+        var keep = shown.ToHashSet();
+        for (var i = ShownApps.Count - 1; i >= 0; i--)
+            if (!keep.Contains(ShownApps[i])) ShownApps.RemoveAt(i);
+        for (var i = 0; i < shown.Count; i++)
+        {
+            if (i < ShownApps.Count && ReferenceEquals(ShownApps[i], shown[i])) continue;
+            var at = ShownApps.IndexOf(shown[i]);
+            if (at >= 0) ShownApps.Move(at, i);
+            else ShownApps.Insert(i, shown[i]);
+        }
+        OnPropertyChanged(nameof(AppsNoMatch));
     }
 
     private void ShowDrivers(IReadOnlyList<DriverRow> drivers)
     {
         var vendor = CatalogData.Current.Bios.NormalizeVendor(Owner.Profile?.Firmware?.BoardManufacturer);
         var board = BiosAgeCheck.SupportUrl(vendor);
+        DriversError = _driversFailure is { } failure ? Loc.Instance.Format("Drv_ReadFailed", failure) : null;
         Drivers.Clear();
         var today = DateTime.Today;
         // One link per update source instead of one per driver: most chipset rows lead to the same Intel page. Sources
@@ -1093,7 +1280,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                 var old = DriverItem.IsOld(days, d.Class);
                 var (date, age) = DriverItem.Describe(d.Date, days, old);
                 Drivers.Add(new DriverItem(d.Device, Loc.Instance[$"DrvClass_{d.Class}"] is var c && c != $"DrvClass_{d.Class}" ? c : d.Class,
-                    d.Provider ?? "", d.Version ?? "", date, age, url, old)
+                    d.Provider ?? "", d.Version ?? "", date, age, old)
                 {
                     GroupHeader = first ? GroupTitle(url) : null,
                     GroupUrl = first ? url : null,
@@ -1101,6 +1288,18 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                 first = false;
             }
         }
+        DriversSummary = Summary(Drivers, _driversFailure is null);
+    }
+
+    /// <summary>
+    /// One verdict for the tab (the rule that marks a row old): no graphics, network or audio driver is older than two
+    /// years, or which ones are. Nothing when the drivers could not be read.
+    /// </summary>
+    internal static string? Summary(IReadOnlyCollection<DriverItem> drivers, bool read)
+    {
+        if (!read) return null;
+        var old = drivers.Where(d => d.Old).Select(d => d.Device).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return old.Count == 0 ? Loc.Instance["Drv_SummaryOk"] : Loc.Instance.Format("Drv_SummaryOld", string.Join(", ", old));
     }
 
     /// <summary>Who the update link leads to, for the group heading.</summary>
@@ -1145,6 +1344,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         {
             row.IsInstalling = false;
         }
+        if (row.Installed) ReadProgramsAfterInstall();
     }
 
     /// <summary>winget upgrade for one app: the newest version from the winget source, or "already up to date".</summary>
@@ -1159,6 +1359,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         }
         row.IsInstalling = true;
         var before = row.StateText;
+        var changed = false;
         row.StateText = Loc.Instance["Apps_Updating"];
         var progress = new LiveOutput(text => Output = text, OutputMax).Progress;
         try
@@ -1177,6 +1378,9 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                         var text = row.StateText;
                         row.ShowUpdate(null);
                         row.StateText = text;
+                        // The count line no longer counts this app (the other rows keep their lines).
+                        UpdateUpgradesText();
+                        changed = Winget.IsSuccess(code);
                     }
                 }))
                 // Refused (another change was running) or failed before winget answered: the line shows what it showed.
@@ -1186,12 +1390,22 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         {
             row.IsInstalling = false;
         }
+        if (changed) ReadProgramsAfterInstall();
+    }
+
+    /// <summary>
+    /// After an install or update: Installed programs, the installed state of the list and the global search show it at
+    /// once, not only after Refresh. Not awaited and outside the page load, so a failed read is logged here. Only when the
+    /// page has read the programs before; its load reads them anyway.
+    /// </summary>
+    private void ReadProgramsAfterInstall()
+    {
+        if (_installed is not null) LoadProgramsAsync().Forget("programs after install");
     }
 
     // ---------------- any package from winget ----------------
 
     public ObservableCollection<WingetResultRow> SearchResults { get; } = [];
-    [ObservableProperty] private string _wingetQuery = "";
     [ObservableProperty] private bool _isSearching;
     [ObservableProperty] private string? _searchNote;
 
@@ -1246,9 +1460,11 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             row.StateText = Loc.Instance["Apps_NoWinget"];
             return;
         }
+        if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance.Format("Apps_FoundConfirmTitle", row.Name), Loc.Instance.Format("Apps_FoundConfirmText", row.Name, row.Package.Id),
                 Loc.Instance["Apps_Install"])) return;
         var app = new AppEntry { Id = row.Package.Id, Name = row.Name, WingetScope = "machine" };
+        var installed = false;
         row.IsInstalling = true;
         row.StateText = Loc.Instance["Apps_Installing"];
         var progress = new LiveOutput(text => SearchOutput = text, OutputMax).Progress;
@@ -1266,7 +1482,8 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                     }
                     else
                     {
-                        row.StateText = Winget.IsSuccess(code) ? Loc.Instance["Apps_Installed"] : Loc.Instance.Format("Apps_Failed", $"0x{code:X8}");
+                        installed = Winget.IsSuccess(code);
+                        row.StateText = installed ? Loc.Instance["Apps_Installed"] : Loc.Instance.Format("Apps_Failed", $"0x{code:X8}");
                     }
                 }))
                 row.StateText = "";
@@ -1275,6 +1492,8 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         {
             row.IsInstalling = false;
         }
+        // A package of the reviewed list installed from the search shows as installed there too.
+        if (installed) ReadProgramsAfterInstall();
     }
 
     [RelayCommand]

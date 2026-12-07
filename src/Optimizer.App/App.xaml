@@ -115,11 +115,12 @@
 
             <!-- A check box in front of a row's title, with no text of its own: the box where Cleanup's boxes are and the title
                  8 px after it, as on Cleanup where the title is the box's content. WPF-UI's padding (11,5,11,6) without its
-                 right part, which added to the margin; WPF-UI's template gives a box without content a minimum width of 30,
+                 left part, which moved the box 11 px in from the card's content edge, and without its right part, which
+                 added to the margin; WPF-UI's template gives a box without content a minimum width of 30,
                  which only a trigger (or a local value) overrides. -->
             <Style x:Key="RowCheckBox" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
                 <Setter Property="MinWidth" Value="0" />
-                <Setter Property="Padding" Value="11,5,0,6" />
+                <Setter Property="Padding" Value="0,5,0,6" />
                 <Setter Property="Margin" Value="0,0,8,0" />
                 <Style.Triggers>
                     <Trigger Property="Content" Value="{x:Null}">

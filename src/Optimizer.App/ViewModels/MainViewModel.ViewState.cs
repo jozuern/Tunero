@@ -35,6 +35,7 @@ public sealed partial class MainViewModel
         // Graphics & DNS shows tweak rows too: built before the selection is looked up again, so a row selected there is
         // found among the new rows (with the new state) and not kept as the old one.
         Network.Rebuild();
+        Apps.FollowUsage();
 
         RestoreSelection(selectedKey);
         OnPropertyChanged(nameof(AboutText));

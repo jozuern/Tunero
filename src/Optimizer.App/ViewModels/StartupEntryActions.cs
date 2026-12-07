@@ -36,14 +36,6 @@ public sealed partial class StartupEntryActions(IPageHost owner, AppServices ser
     [RelayCommand]
     private void CopyLocation(StartupRow? row)
     {
-        if (row is null) return;
-        try
-        {
-            System.Windows.Clipboard.SetText(row.Entry.Location);
-        }
-        catch (System.Runtime.InteropServices.COMException)
-        {
-            // The clipboard is held by another program; nothing to do.
-        }
+        if (row is not null && !ClipboardText.TryCopy(row.Entry.Location)) owner.ShowResult(Loc.Instance["Log_CopyFailed"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
     }
 }

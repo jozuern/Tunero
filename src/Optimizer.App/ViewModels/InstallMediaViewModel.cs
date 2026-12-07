@@ -90,21 +90,8 @@ public sealed record InstallMediaSystem
     /// <summary>Shows a file selected in Explorer (as the signed-in user).</summary>
     public Action<string> ShowInExplorer { get; init; } = _ => { };
 
-    /// <summary>Puts text on the clipboard (the hash of the finished ISO); a locked clipboard is ignored.</summary>
-    public Action<string> CopyText { get; init; } = _ => { };
-
-    /// <summary>Copies to the clipboard of the window's user; another program holding it is not an error worth a message.</summary>
-    public static void CopyToClipboard(string text)
-    {
-        try
-        {
-            System.Windows.Clipboard.SetText(text);
-        }
-        catch (System.Runtime.InteropServices.ExternalException)
-        {
-            Log.Info("media", "the clipboard was busy; the hash was not copied");
-        }
-    }
+    /// <summary>Puts text on the clipboard (the hash of the finished ISO); false when another program held it.</summary>
+    public Func<string, bool> CopyText { get; init; } = _ => true;
 
     /// <summary>The real system. Reads nothing now: this runs while the window is built.</summary>
     public static InstallMediaSystem ForThisPc(AppServices services, Func<string> profileId, Func<string> theme, Action<string> showInExplorer, bool isPublishedExe) => new()
@@ -112,7 +99,7 @@ public sealed record InstallMediaSystem
         Elevated = DataPaths.ProcessIsElevated,
         ExePath = Environment.ProcessPath,
         IsPublishedExe = isPublishedExe,
-        CopyText = CopyToClipboard,
+        CopyText = ClipboardText.TryCopy,
         ProfileId = profileId,
         Theme = theme,
         ReadPc = () =>
@@ -1545,7 +1532,7 @@ public sealed partial class InstallMediaViewModel : PageViewModel
     [RelayCommand(CanExecute = nameof(HasHash))]
     private void CopyHash()
     {
-        if (ResultSha256 is { } hash) _system.CopyText(hash);
+        if (ResultSha256 is { } hash && !_system.CopyText(hash)) Owner.ShowResult(Loc.Instance["Log_CopyFailed"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
     }
 
     private bool HasHash => ResultSha256 is not null;

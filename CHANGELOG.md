@@ -16,6 +16,8 @@
 - **Overview and Manual checks:** a line explains the rating bars, result cards end with a chevron, Manual checks is described as what Tunero cannot change itself, and "Could not be checked" replaces "Unknown".
 - **Tweaks:** rows say "Already set" instead of "Already on", the page says what a tweak is and what the bars mean, Select mode shows a check box on every row, and tweaks your profile advises against sit in a closed "Not for this profile" group.
 - **Graphics & DNS:** the intro says what DNS servers do; Cleanup, Storage, Remove apps, Install & update and Health link to the pages they overlap with.
+- **Install & update:** a Find an app box filters the reviewed list, Update shows only after Check for updates found a newer version, and the Drivers tab says whether a driver is older than two years.
+- **Remove apps:** a warning near the top says that removing cannot be undone, and the confirmations name the package as well as the app.
 
 ### Fixed
 
@@ -26,6 +28,7 @@
 - **VirusTotal:** a lookup that times out marks only that file. WSH options and scripts under Program Files (x86) no longer let an admin-only uninstaller run without administrator rights.
 - **Uninstall** names the PawnIO driver only when it is installed; both restore point questions call the backup "Tunero's own backup", and the System Protection one names its disk space.
 - **Services preset:** the row shows its new state right after the switch; before, switching it off again did nothing until the next scan. Search results for DNS presets name Graphics & DNS, and a link-local DNS server shows its address instead of "Your router ()".
+- **Remove apps:** Stop ends a queue whose quiet uninstaller hangs, programs whose uninstaller hands off are checked for leftovers, and Find unused program folders skips folders the PATH points to. A failed driver read no longer breaks Remove apps, and a busy clipboard shows a warning.
 
 ## 1.6.0
 

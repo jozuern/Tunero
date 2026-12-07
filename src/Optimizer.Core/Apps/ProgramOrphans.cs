@@ -9,9 +9,9 @@ public sealed record OrphanEvidence(IReadOnlyCollection<string> Paths, IReadOnly
 /// <summary>
 /// Folders in Program Files that belong to no installed program any more, as Bulk Crap Uninstaller's "leftover" scan
 /// finds them, but only where nothing at all points into them. A folder is offered only when no uninstall entry (also the
-/// hidden components), Windows Installer record, service, autostart entry, App Paths entry, COM server, running program or
-/// Start menu or desktop shortcut uses a path inside it, its name does not match an installed program or its publisher,
-/// and nothing in it changed for a month. The user reviews the list; ticked folders go to the Recycle Bin.
+/// hidden components), Windows Installer record, service, autostart entry, App Paths entry, COM server, environment
+/// variable (PATH, JAVA_HOME), running program or Start menu or desktop shortcut uses a path inside it, its name does not
+/// match an installed program or its publisher, and nothing in it changed for a month. The user reviews the list; ticked folders go to the Recycle Bin.
 /// </summary>
 public static class ProgramOrphans
 {
@@ -50,6 +50,9 @@ public static class ProgramOrphans
             AddPath(paths, app?.GetValue(null, null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames) as string);
             AddPath(paths, app?.GetValue("Path", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames) as string);
         });
+        // Tools unpacked by hand and found only through an environment variable: a folder on the PATH, a JDK behind JAVA_HOME.
+        ReadEnvironment(registry, Hive.Machine, MachineEnvironment, Platform.PathExpander.Machine, paths);
+        ReadEnvironment(registry, Hive.User, "Environment", user ?? Platform.PathExpander.UnknownUser, paths);
         foreach (var clsid in new[] { @"SOFTWARE\Classes\CLSID", @"SOFTWARE\WOW6432Node\Classes\CLSID" })
         {
             ReadEach(registry, Hive.Machine, clsid, (key, sub) =>
@@ -78,13 +81,39 @@ public static class ProgramOrphans
         return Directory.Exists(pins) ? ProgramLeftovers.Shortcuts(pins).Select(l => ProgramLeftovers.ShortcutTarget(l, paths)).OfType<string>().ToList() : [];
     }
 
+    private const string MachineEnvironment = @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment";
+
+    /// <summary>
+    /// Every string value of an Environment key, split at ';' (PATH and its like), each part that is a full path once
+    /// expanded by <paramref name="expander"/>. A key that cannot be read leaves out its values, as <see cref="ReadEach"/> does.
+    /// </summary>
+    private static void ReadEnvironment(IRegistryRoots registry, Hive hive, string path, Platform.PathExpander expander, List<string> paths)
+    {
+        try
+        {
+            using var key = registry.Open(hive, path, writable: false);
+            if (key is null) return;
+            foreach (var name in key.GetValueNames())
+            {
+                if (key.GetValue(name, null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames) is not string value) continue;
+                foreach (var part in value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    AddPath(paths, part, expander);
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            // no user hive, or a key only the system can read
+        }
+    }
+
     /// <summary>
     /// A path that points into a folder; an 8.3 short name ("C:\PROGRA~2\Vendor") as its long form, so it matches the
-    /// folder. Values here are the machine's or already expanded (autostart entries, running programs).
+    /// folder. Values here are the machine's or already expanded (autostart entries, running programs), unless
+    /// <paramref name="expander"/> says whose they are.
     /// </summary>
-    private static void AddPath(List<string> paths, string? value)
+    private static void AddPath(List<string> paths, string? value, Platform.PathExpander? expander = null)
     {
-        if (ProgramLeftovers.CleanPath(value, Platform.PathExpander.Machine, _ => false) is not { } p) return;
+        if (ProgramLeftovers.CleanPath(value, expander ?? Platform.PathExpander.Machine, _ => false) is not { } p) return;
         paths.Add(p.Contains('~') ? Platform.SafeDelete.LongPath(p) : p);
     }
 

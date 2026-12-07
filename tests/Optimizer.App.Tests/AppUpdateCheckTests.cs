@@ -4,7 +4,10 @@ using Optimizer.Core.Apps;
 
 namespace Optimizer.App.Tests;
 
-/// <summary>Install &amp; update after "Check for updates": Update only where winget offers a newer version, back after Update all.</summary>
+/// <summary>
+/// Install &amp; update: Update only where "Check for updates" found a newer version in winget. Before a check nothing is
+/// known, so no row offers it; after Update all the rows are back to that state.
+/// </summary>
 public sealed class AppUpdateCheckTests
 {
     private static AppRow Row(bool installed = true, AppScope scope = AppScope.Machine) =>
@@ -14,7 +17,8 @@ public sealed class AppUpdateCheckTests
     public void UpdateShowsOnlyWithANewerVersion()
     {
         var row = Row();
-        Assert.True(row.CanUpdate);
+        Assert.False(row.CanUpdate);
+        Assert.Equal(Loc.Instance["Apps_Installed"], row.StateText);
 
         row.ShowUpdate(new WingetUpgrade("7-Zip 23.01 (x64 edition)", "7zip.7zip", "23.01.00.0", "26.04"));
         Assert.True(row.CanUpdate);
@@ -25,7 +29,7 @@ public sealed class AppUpdateCheckTests
         Assert.Equal(Loc.Instance["Apps_UpToDate"], row.StateText);
 
         row.ForgetUpdateCheck();
-        Assert.True(row.CanUpdate);
+        Assert.False(row.CanUpdate);
         Assert.Equal(Loc.Instance["Apps_Installed"], row.StateText);
     }
 

@@ -344,7 +344,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
     <value>not signed in</value>
   </data>
   <data name="Debloat_OneDriveConfirm" xml:space="preserve">
-    <value>OneDrive is uninstalled for your account. Files in your OneDrive folder stay on this PC; sync stops. You can install it again with winget (Microsoft.OneDrive).</value>
+    <value>OneDrive is uninstalled for your account. Files in your OneDrive folder stay on this PC; sync stops. You can install it again on the Install &amp; update page: search winget for OneDrive (Microsoft.OneDrive).</value>
   </data>
   <data name="Debloat_OneDriveStarted" xml:space="preserve">
     <value>OneDrive uninstall started.</value>
@@ -402,7 +402,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Superseded Windows components</value>
   </data>
   <data name="Cleanup_ComponentHint" xml:space="preserve">
-    <value>Removes old versions of updated Windows components (DISM StartComponentCleanup). Afterwards, installed updates can no longer be uninstalled.</value>
+    <value>Old versions of Windows parts that updates have replaced. After this, updates installed so far can no longer be uninstalled (DISM StartComponentCleanup).</value>
   </data>
   <data name="Cleanup_ComponentText" xml:space="preserve">
     <value>Windows removes old component versions. Updates installed so far can no longer be uninstalled afterwards.</value>
@@ -528,7 +528,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   </data>
   <data name="Apps_Reload" xml:space="preserve"><value>Refresh</value></data>
   <data name="Apps_Hint" xml:space="preserve">
-    <value>Common gaming apps and tools, plus how old your drivers are and where to get their updates.</value>
+    <value>Install common apps and tools, update the ones you have, and see how old your drivers are and where to get newer ones.</value>
   </data>
   <data name="Apps_DebloatLink" xml:space="preserve"><value>Uninstall apps in Remove apps</value></data>
   <data name="Apps_NoWinget" xml:space="preserve">
@@ -553,8 +553,11 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>Drivers</value>
   </data>
   <data name="Drv_Hint" xml:space="preserve">
-    <value>Graphics, network, audio, storage and chipset drivers. Tunero never installs drivers; it links to the manufacturer.</value>
+    <value>How old your graphics, network, audio, storage and chipset drivers are. Tunero never installs drivers; Open driver page takes you to the maker's downloads.</value>
   </data>
+  <data name="Drv_SummaryOk" xml:space="preserve"><value>No graphics, network or audio driver is older than two years. Update one only if something misbehaves or a game asks for a newer driver.</value></data>
+  <data name="Drv_SummaryOld" xml:space="preserve"><value>Older than two years: {0}. Select Open driver page above it and look for a newer version.</value></data>
+  <data name="Drv_ReadFailed" xml:space="preserve"><value>The drivers could not be read. Select Refresh to try again. Reason: {0}</value></data>
   <data name="Drv_Update" xml:space="preserve">
     <value>Open driver page</value>
   </data>
@@ -1517,12 +1520,15 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Debloat_PageHint" xml:space="preserve"><value>Apps that came with Windows, and desktop programs you installed.</value></data>
   <data name="Debloat_AppsLink" xml:space="preserve"><value>Install apps in Install &amp; update</value></data>
   <data name="Debloat_TabStore" xml:space="preserve"><value>Preinstalled apps</value></data>
-  <data name="Apps_TabApps" xml:space="preserve"><value>Get apps</value></data>
-  <data name="Apps_TabAppsHint" xml:space="preserve"><value>The apps below install with winget from their official sources.</value></data>
-  <data name="Apps_SearchTitle" xml:space="preserve"><value>Search winget for other apps</value></data>
-  <data name="Apps_SearchHint" xml:space="preserve"><value>Any package of the winget community repository, beyond the list below. Tunero has not reviewed these: winget installs the package as its listing there says, from the vendor's download.</value></data>
-  <data name="Apps_SearchPlaceholder" xml:space="preserve"><value>Name or id, for example Blender</value></data>
-  <data name="Apps_SearchButton" xml:space="preserve"><value>Search</value></data>
+  <data name="Apps_TabApps" xml:space="preserve"><value>Apps</value></data>
+  <data name="Apps_TabAppsHint" xml:space="preserve"><value>The apps below are reviewed and install with winget, the package manager that comes with Windows 11, from their official sources.</value></data>
+  <data name="Apps_SearchTitle" xml:space="preserve"><value>Find an app</value></data>
+  <data name="Apps_SearchHint" xml:space="preserve"><value>Type to filter the reviewed list below. Not in it? Search winget looks through the whole winget catalog. Tunero has not reviewed those apps: install one only if you trust its maker.</value></data>
+  <data name="Apps_SearchPlaceholder" xml:space="preserve"><value>Name, for example Blender</value></data>
+  <data name="Apps_SearchButton" xml:space="preserve"><value>Search winget</value></data>
+  <data name="Apps_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Apps_AllCategories" xml:space="preserve"><value>All categories</value></data>
+  <data name="Apps_NoMatch" xml:space="preserve"><value>No app of the reviewed list matches. Search winget looks through the whole winget catalog.</value></data>
   <data name="Apps_Searching" xml:space="preserve"><value>Searching winget</value></data>
   <data name="Apps_SearchInvalid" xml:space="preserve"><value>Enter 2 to 60 letters or digits; spaces and . - _ + are allowed too.</value></data>
   <data name="Apps_SearchNone" xml:space="preserve"><value>Nothing found for "{0}".</value></data>
@@ -1635,7 +1641,8 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Tweak_SwitchOff" xml:space="preserve"><value>Not applied</value></data>
   <data name="Tweaks_ProfileLink" xml:space="preserve"><value>Profile: {0} (change it on the Overview)</value></data>
   <data name="Rec_EmptyButExcluded" xml:space="preserve"><value>Nothing can be applied in one click right now. The changes that would help are listed below, with what they need first.</value></data>
-  <data name="Debloat_TabNote" xml:space="preserve"><value>Only apps from a reviewed list are offered, never parts of Windows. Apps that installed games need stay locked. Removing cannot be undone here; for apps still in the Microsoft Store, the Removed apps section at the end of the list keeps a link to install them again.</value></data>
+  <data name="Debloat_TabNote" xml:space="preserve"><value>Only apps from a reviewed list are offered, never parts of Windows.</value></data>
+  <data name="Debloat_CannotUndo" xml:space="preserve"><value>Removing an app cannot be undone here. Apps that are still in the Microsoft Store can be installed again from the Removed apps section at the end of the list.</value></data>
   <data name="Debloat_AdminToRemove" xml:space="preserve"><value>Removing apps needs administrator rights. Start Tunero as administrator.</value></data>
   <data name="Debloat_RemoveName" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="Programs_UninstallName" xml:space="preserve"><value>Uninstall {0}</value></data>
@@ -1667,7 +1674,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Leftovers_ConfirmText" xml:space="preserve"><value>Ticked items to move to the Recycle Bin, where you can restore them: {0}. Each folder is checked again first: one that an installed program, service, autostart entry or running program uses now stays.</value></data>
   <data name="Leftovers_NowInUse" xml:space="preserve"><value>Not moved: an installed program, service, autostart entry or running program uses it now.</value></data>
   <data name="Orphans_Find" xml:space="preserve"><value>Find unused program folders</value></data>
-  <data name="Orphans_FindHint" xml:space="preserve"><value>Looks in Program Files for folders of programs that are no longer installed: Tunero finds no installed program, service, autostart entry, running program, shortcut or taskbar pin that uses them, and nothing in them changed for 30 days. Something Tunero cannot see may still need a folder (another program's settings), so they are listed under Left behind without a tick: check each one.</value></data>
+  <data name="Orphans_FindHint" xml:space="preserve"><value>Looks in Program Files for folders of programs that are no longer installed: Tunero finds no installed program, service, autostart entry, running program, shortcut, taskbar pin or environment variable such as PATH that uses them, and nothing in them changed for 30 days. Something Tunero cannot see may still need a folder (another program's settings), so they are listed under Left behind without a tick: check each one.</value></data>
   <data name="Orphans_None" xml:space="preserve"><value>No unused program folders found.</value></data>
   <data name="Orphans_Found" xml:space="preserve"><value>Unused program folders: {0}. They are listed under Left behind without a tick; check each one before you move it.</value></data>
   <data name="Leftovers_OrphanMeta" xml:space="preserve"><value>Folder, {0}, no installed program uses it, last changed {1}</value></data>

@@ -229,7 +229,6 @@ public sealed partial class StartupRow : SwitchRow
     /// does not switch it at all.
     /// </summary>
     [ObservableProperty] private string _readOnlyTip = "";
-    public bool Suspicious => Entry.Suspicious;
 
     /// <summary>
     /// <see cref="StartupEntry.RunsScriptHost"/> parses the command line and checks its paths: read once per row, in the

@@ -69,7 +69,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Storage = new StorageViewModel(this, services, dialogs);
         Startup = new StartupViewModel(this, services, Runner);
         ServicesPage = new ServicesViewModel(this, services, Runner);
-        Apps = new AppsViewModel(this, services, dialogs);
+        Apps = new AppsViewModel(this, services, dialogs) { UsageGoal = () => _state.Usage.Goal };
         Tools = new ToolsViewModel(this, services, Runner, dialogs);
         InstallMedia = new InstallMediaViewModel(this, dialogs, InstallMediaSystem.CatalogSource(services), InstallMediaSystem.BuildAsync,
             InstallMediaSystem.ForThisPc(services, () => _state.Usage.Id, () => _settings.Theme, path => ShowInExplorerCommand.Execute(path), Install.IsPublishedExe),
@@ -633,30 +633,16 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         var entries = Log.Snapshot(400);
         var text = string.Join(Environment.NewLine, entries.Select(e =>
             $"{e.Time:HH:mm:ss} {e.Level} {e.Source}: {e.Message}{(e.Data is null ? "" : " " + e.Data)}"));
-        try
-        {
-            System.Windows.Clipboard.SetText(text);
-            ShowResult(Loc.Instance.Format("Log_Copied", entries.Count));
-        }
-        catch (System.Runtime.InteropServices.ExternalException)
-        {
-            ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
-        }
+        if (ClipboardText.TryCopy(text)) ShowResult(Loc.Instance.Format("Log_Copied", entries.Count));
+        else ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
     }
 
     /// <summary>Copies the System info page as text (technical rows included), for a forum post or a bug report.</summary>
     [RelayCommand]
     private void CopyHardware()
     {
-        try
-        {
-            System.Windows.Clipboard.SetText(HardwareReport.ToText(HardwareSections));
-            ShowResult(Loc.Instance["Hw_Copied"]);
-        }
-        catch (System.Runtime.InteropServices.ExternalException)
-        {
-            ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
-        }
+        if (ClipboardText.TryCopy(HardwareReport.ToText(HardwareSections))) ShowResult(Loc.Instance["Hw_Copied"]);
+        else ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
     }
 
     [RelayCommand(CanExecute = nameof(CanChange))]

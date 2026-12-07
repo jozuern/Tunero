@@ -344,7 +344,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Was der Microsoft
     <value>nicht angemeldet</value>
   </data>
   <data name="Debloat_OneDriveConfirm" xml:space="preserve">
-    <value>OneDrive wird für dein Konto deinstalliert. Dateien im OneDrive-Ordner bleiben auf diesem PC; die Synchronisierung endet. Du kannst es mit winget (Microsoft.OneDrive) neu installieren.</value>
+    <value>OneDrive wird für dein Konto deinstalliert. Dateien im OneDrive-Ordner bleiben auf diesem PC; die Synchronisierung endet. Du kannst es auf der Seite Installieren &amp; aktualisieren neu installieren: Suche über winget nach OneDrive (Microsoft.OneDrive).</value>
   </data>
   <data name="Debloat_OneDriveStarted" xml:space="preserve">
     <value>Deinstallation von OneDrive gestartet.</value>
@@ -402,7 +402,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Ersetzte Windows-Komponenten</value>
   </data>
   <data name="Cleanup_ComponentHint" xml:space="preserve">
-    <value>Entfernt alte Versionen aktualisierter Windows-Komponenten (DISM StartComponentCleanup). Danach lassen sich installierte Updates nicht mehr deinstallieren.</value>
+    <value>Alte Versionen von Windows-Teilen, die Updates ersetzt haben. Danach lassen sich bisher installierte Updates nicht mehr deinstallieren (DISM StartComponentCleanup).</value>
   </data>
   <data name="Cleanup_ComponentText" xml:space="preserve">
     <value>Windows entfernt alte Komponentenversionen. Bisher installierte Updates lassen sich danach nicht mehr deinstallieren.</value>
@@ -528,7 +528,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   </data>
   <data name="Apps_Reload" xml:space="preserve"><value>Neu laden</value></data>
   <data name="Apps_Hint" xml:space="preserve">
-    <value>Gängige Gaming-Apps und Tools, dazu das Alter deiner Treiber und wo es Updates gibt.</value>
+    <value>Installiere gängige Apps und Tools, aktualisiere die vorhandenen und sieh, wie alt deine Treiber sind und wo es neuere gibt.</value>
   </data>
   <data name="Apps_DebloatLink" xml:space="preserve"><value>Apps unter Apps entfernen deinstallieren</value></data>
   <data name="Apps_NoWinget" xml:space="preserve">
@@ -553,8 +553,11 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Treiber</value>
   </data>
   <data name="Drv_Hint" xml:space="preserve">
-    <value>Grafik-, Netzwerk-, Audio-, Speicher- und Chipsatztreiber. Tunero installiert nie Treiber, es verlinkt zum Hersteller.</value>
+    <value>So alt sind deine Grafik-, Netzwerk-, Audio-, Speicher- und Chipsatztreiber. Tunero installiert nie Treiber; „Treiberseite öffnen“ führt zu den Downloads des Herstellers.</value>
   </data>
+  <data name="Drv_SummaryOk" xml:space="preserve"><value>Kein Grafik-, Netzwerk- oder Audiotreiber ist älter als zwei Jahre. Aktualisiere einen nur, wenn etwas nicht richtig läuft oder ein Spiel einen neueren verlangt.</value></data>
+  <data name="Drv_SummaryOld" xml:space="preserve"><value>Älter als zwei Jahre: {0}. Wähle darüber „Treiberseite öffnen“ und such nach einer neueren Version.</value></data>
+  <data name="Drv_ReadFailed" xml:space="preserve"><value>Die Treiber konnten nicht gelesen werden. Wähle „Neu laden“, um es erneut zu versuchen. Grund: {0}</value></data>
   <data name="Drv_Update" xml:space="preserve">
     <value>Treiberseite öffnen</value>
   </data>
@@ -1517,12 +1520,15 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Debloat_PageHint" xml:space="preserve"><value>Apps, die mit Windows kamen, und Desktopprogramme, die du installiert hast.</value></data>
   <data name="Debloat_AppsLink" xml:space="preserve"><value>Apps unter Installieren &amp; aktualisieren holen</value></data>
   <data name="Debloat_TabStore" xml:space="preserve"><value>Vorinstallierte Apps</value></data>
-  <data name="Apps_TabApps" xml:space="preserve"><value>Apps holen</value></data>
-  <data name="Apps_TabAppsHint" xml:space="preserve"><value>Die Apps unten installiert winget aus ihren offiziellen Quellen.</value></data>
-  <data name="Apps_SearchTitle" xml:space="preserve"><value>Weitere Apps über winget suchen</value></data>
-  <data name="Apps_SearchHint" xml:space="preserve"><value>Jedes Paket aus dem winget-Community-Verzeichnis, über die Liste unten hinaus. Tunero hat diese nicht geprüft: winget installiert das Paket so, wie sein Eintrag dort es angibt, aus dem Download des Herstellers.</value></data>
-  <data name="Apps_SearchPlaceholder" xml:space="preserve"><value>Name oder ID, zum Beispiel Blender</value></data>
-  <data name="Apps_SearchButton" xml:space="preserve"><value>Suchen</value></data>
+  <data name="Apps_TabApps" xml:space="preserve"><value>Apps</value></data>
+  <data name="Apps_TabAppsHint" xml:space="preserve"><value>Die Apps unten sind geprüft. Installiert werden sie mit winget, dem Paketmanager von Windows 11, aus ihren offiziellen Quellen.</value></data>
+  <data name="Apps_SearchTitle" xml:space="preserve"><value>App finden</value></data>
+  <data name="Apps_SearchHint" xml:space="preserve"><value>Tippe, um die geprüfte Liste unten zu filtern. Nicht dabei? „In winget suchen“ durchsucht den ganzen winget-Katalog. Diese Apps hat Tunero nicht geprüft: Installiere eine nur, wenn du ihrem Hersteller vertraust.</value></data>
+  <data name="Apps_SearchPlaceholder" xml:space="preserve"><value>Name, zum Beispiel Blender</value></data>
+  <data name="Apps_SearchButton" xml:space="preserve"><value>In winget suchen</value></data>
+  <data name="Apps_Category" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="Apps_AllCategories" xml:space="preserve"><value>Alle Kategorien</value></data>
+  <data name="Apps_NoMatch" xml:space="preserve"><value>Keine App der geprüften Liste passt. „In winget suchen“ durchsucht den ganzen winget-Katalog.</value></data>
   <data name="Apps_Searching" xml:space="preserve"><value>winget wird durchsucht</value></data>
   <data name="Apps_SearchInvalid" xml:space="preserve"><value>Gib 2 bis 60 Buchstaben oder Ziffern ein; Leerzeichen und . - _ + sind auch erlaubt.</value></data>
   <data name="Apps_SearchNone" xml:space="preserve"><value>Nichts gefunden für "{0}".</value></data>
@@ -1635,7 +1641,8 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Tweak_SwitchOff" xml:space="preserve"><value>Nicht angewendet</value></data>
   <data name="Tweaks_ProfileLink" xml:space="preserve"><value>Profil: {0} (auf der Übersicht ändern)</value></data>
   <data name="Rec_EmptyButExcluded" xml:space="preserve"><value>Gerade lässt sich nichts mit einem Klick anwenden. Die Änderungen, die helfen würden, stehen unten, mit dem, was sie vorher brauchen.</value></data>
-  <data name="Debloat_TabNote" xml:space="preserve"><value>Angeboten werden nur Apps aus einer geprüften Liste, nie Teile von Windows. Apps, die installierte Spiele brauchen, bleiben gesperrt. Das Entfernen lässt sich hier nicht rückgängig machen; für Apps, die es noch im Microsoft Store gibt, steht am Ende der Liste unter „Entfernte Apps“ ein Link zum Neuinstallieren.</value></data>
+  <data name="Debloat_TabNote" xml:space="preserve"><value>Angeboten werden nur Apps aus einer geprüften Liste, nie Teile von Windows.</value></data>
+  <data name="Debloat_CannotUndo" xml:space="preserve"><value>Das Entfernen einer App lässt sich hier nicht rückgängig machen. Apps, die es noch im Microsoft Store gibt, installierst du über den Abschnitt „Entfernte Apps“ am Ende der Liste wieder.</value></data>
   <data name="Debloat_AdminToRemove" xml:space="preserve"><value>Apps zu entfernen braucht Administratorrechte. Starte Tunero als Administrator.</value></data>
   <data name="Debloat_RemoveName" xml:space="preserve"><value>{0} entfernen</value></data>
   <data name="Programs_UninstallName" xml:space="preserve"><value>{0} deinstallieren</value></data>
@@ -1667,7 +1674,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Leftovers_ConfirmText" xml:space="preserve"><value>Angehakte Einträge, die in den Papierkorb kommen, aus dem du sie wiederherstellen kannst: {0}. Jeder Ordner wird vorher noch einmal geprüft: einer, den jetzt ein installiertes Programm, ein Dienst, ein Autostart-Eintrag oder ein laufendes Programm nutzt, bleibt.</value></data>
   <data name="Leftovers_NowInUse" xml:space="preserve"><value>Nicht verschoben: ein installiertes Programm, ein Dienst, ein Autostart-Eintrag oder ein laufendes Programm nutzt ihn jetzt.</value></data>
   <data name="Orphans_Find" xml:space="preserve"><value>Ungenutzte Programmordner suchen</value></data>
-  <data name="Orphans_FindHint" xml:space="preserve"><value>Sucht in Programme (Program Files) nach Ordnern von Programmen, die nicht mehr installiert sind: Tunero findet kein installiertes Programm, keinen Dienst, keinen Autostart-Eintrag, kein laufendes Programm, keine Verknüpfung und kein an die Taskleiste angeheftetes Programm, das sie nutzt, und seit 30 Tagen hat sich darin nichts geändert. Etwas, das Tunero nicht sieht, kann einen Ordner trotzdem brauchen (die Einstellungen eines anderen Programms), deshalb erscheinen sie unter Zurückgeblieben ohne Haken: Prüfe jeden einzeln.</value></data>
+  <data name="Orphans_FindHint" xml:space="preserve"><value>Sucht in Programme (Program Files) nach Ordnern von Programmen, die nicht mehr installiert sind: Tunero findet kein installiertes Programm, keinen Dienst, keinen Autostart-Eintrag, kein laufendes Programm, keine Verknüpfung, kein an die Taskleiste angeheftetes Programm und keine Umgebungsvariable wie PATH, die sie nutzen, und seit 30 Tagen hat sich darin nichts geändert. Etwas, das Tunero nicht sieht, kann einen Ordner trotzdem brauchen (die Einstellungen eines anderen Programms), deshalb erscheinen sie unter Zurückgeblieben ohne Haken: Prüfe jeden einzeln.</value></data>
   <data name="Orphans_None" xml:space="preserve"><value>Keine ungenutzten Programmordner gefunden.</value></data>
   <data name="Orphans_Found" xml:space="preserve"><value>Ungenutzte Programmordner: {0}. Sie stehen unter Zurückgeblieben ohne Haken; prüfe jeden, bevor du ihn verschiebst.</value></data>
   <data name="Leftovers_OrphanMeta" xml:space="preserve"><value>Ordner, {0}, kein installiertes Programm nutzt ihn, zuletzt geändert am {1}</value></data>

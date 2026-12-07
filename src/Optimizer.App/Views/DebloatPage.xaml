@@ -34,12 +34,14 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <!-- As on Installed programs: the note, the states, then the action right above the list it acts on -->
+                    <!-- The info bars right under the header (as on Tweaks), the note, then the action right above the list it acts on -->
                     <StackPanel Margin="0,8,0,0">
-                        <!-- What is offered and that removing cannot be undone here: a plain note, the info bars below are for states -->
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Debloat_TabNote}" TextWrapping="Wrap" />
                         <ui:InfoBar Title="" Message="{l:Tr Debloat_AdminToRemove}" Severity="Warning" IsClosable="False"
-                                    IsOpen="{Binding IsElevated, Converter={StaticResource InverseBool}}" Margin="0,8,0,0" />
+                                    IsOpen="{Binding IsElevated, Converter={StaticResource InverseBool}}" Margin="0,0,0,8" />
+                        <!-- The one page whose action cannot be undone on Changes: said plainly, not inside a grey note -->
+                        <ui:InfoBar Title="" Message="{l:Tr Debloat_CannotUndo}" Severity="Warning" IsClosable="False" IsOpen="True" />
+                        <!-- What is offered: a plain note -->
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Debloat_TabNote}" TextWrapping="Wrap" Margin="0,8,0,0" />
                         <ui:InfoBar Title="" Message="{Binding Debloat.CameBackText}" Severity="Warning" IsClosable="False" Margin="0,8,0,0"
                                     IsOpen="{Binding Debloat.CameBackText, Converter={StaticResource NullToBool}}" />
                         <ui:Button Content="{l:Tr Debloat_CameBackDismiss}" Command="{Binding Debloat.DismissCameBackCommand}" Margin="0,4,0,0"
@@ -105,7 +107,7 @@
                                                 </StackPanel>
                                             </DockPanel>
                                         </ui:CardControl.Header>
-                                        <ui:Button Content="{l:Tr Debloat_Remove}" Appearance="Secondary" IsEnabled="{Binding CanRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
+                                        <ui:Button Content="{l:Tr Debloat_Remove}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding CanRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
                                                    Command="{Binding DataContext.Debloat.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     </ui:CardControl>
                                 </DataTemplate>
@@ -142,7 +144,7 @@
                                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Meta}" Margin="0,4,0,0" />
                                             </StackPanel>
                                         </ui:CardControl.Header>
-                                        <ui:Button Content="{l:Tr Debloat_Remove}" Appearance="Secondary" IsEnabled="{Binding CanRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
+                                        <ui:Button Content="{l:Tr Debloat_Remove}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding CanRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
                                                    Command="{Binding DataContext.Debloat.RemoveUnreviewedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     </ui:CardControl>
                                 </DataTemplate>
@@ -164,7 +166,7 @@
                                                   Margin="0,4,0,0" Visibility="{Binding Debloat.OneDriveBlock, Converter={StaticResource NullToVisibility}}" />
                                 </StackPanel>
                             </ui:CardControl.Header>
-                            <ui:Button Content="{l:Tr Debloat_Uninstall}" Appearance="Secondary" IsEnabled="{Binding Debloat.CanUninstallOneDrive}" Command="{Binding Debloat.UninstallOneDriveCommand}"
+                            <ui:Button Content="{l:Tr Debloat_Uninstall}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding Debloat.CanUninstallOneDrive}" Command="{Binding Debloat.UninstallOneDriveCommand}"
                                        AutomationProperties.Name="{l:Tr Debloat_OneDriveTitle}"
                                        Visibility="{Binding Debloat.OneDriveInstalled, Converter={StaticResource BoolToVisibility}}" />
                         </ui:CardControl>

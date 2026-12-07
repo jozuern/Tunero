@@ -103,6 +103,17 @@ public abstract partial class PageViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Before a confirmation: another change or an app update runs, so the user is told now instead of after reading and
+    /// confirming the question. A scan alone is no reason, the change waits for it; the runner checks again after the dialog.
+    /// </summary>
+    protected bool RefusedAsBusy()
+    {
+        if (!ChangeGate.Instance.Busy && !ChangeGate.Instance.Updating) return false;
+        Owner.ShowResult(Loc.Instance["Change_Busy"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
+        return true;
+    }
+
     partial void OnIsLoadingChanged(bool value) => LoadingChanged();
 
     partial void OnIsWorkingChanged(bool value) => WorkingChanged();
@@ -202,8 +213,9 @@ public abstract partial class PageViewModel : ObservableObject
             Log.Error("ui", $"{GetType().Name} load failed", ex);
             // Opening the page (EnsureLoadedAsync) reads again; WMI, for one, cancels a query now and then.
             if (fullLoad) _loadFailed = true;
+            // The page the user is on, which may be the second of ShownOn (Remove apps lists the programs of Install & update).
             if (ShownOn.Contains(Owner.CurrentPage))
-                Owner.ShowResult(Loc.Instance.Format("Page_LoadFailed", Loc.Instance[$"Nav_{ShownOn[0]}"], ex.Message), Wpf.Ui.Controls.InfoBarSeverity.Error);
+                Owner.ShowResult(Loc.Instance.Format("Page_LoadFailed", Loc.Instance[$"Nav_{Owner.CurrentPage}"], ex.Message), Wpf.Ui.Controls.InfoBarSeverity.Error);
         }
         finally
         {
@@ -605,6 +617,9 @@ public sealed partial class DebloatItem(Optimizer.Core.Debloat.DebloatItem item,
     public string Name { get; } = item.Entry.Label(lang);
     public string PackageName => Item.Installed.Name;
 
+    /// <summary>"Camera (Microsoft.WindowsCamera)", for the confirmations.</summary>
+    public string NameWithPackage => $"{Name} ({PackageName})";
+
     /// <summary>"Remove Camera": what a screen reader says for the button (each row has one).</summary>
     public string RemoveLabel => Optimizer.App.Services.Loc.Instance.Format("Debloat_RemoveName", Name);
     public string Text { get; } = item.Entry.Text(lang);
@@ -717,8 +732,11 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
     {
         OnPropertyChanged(nameof(ItemsEmpty));
         OnPropertyChanged(nameof(UnreviewedEmpty));
+        OnPropertyChanged(nameof(RemovedEmpty));
     }
-    public bool RemovedEmpty => Removed.Count == 0;
+
+    /// <summary>"No apps removed yet", only once the list was read: while it loads the section would say something untrue.</summary>
+    public bool RemovedEmpty => !IsLoading && Removed.Count == 0;
 
     private sealed record DebloatData(
         IReadOnlyList<Optimizer.Core.Debloat.DebloatItem> Offered,
@@ -814,7 +832,7 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
     [RelayCommand]
     private async Task RemoveUnreviewedAsync(UnreviewedRow? row)
     {
-        if (row is null || !row.CanRemove) return;
+        if (row is null || !row.CanRemove || RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance.Format("Debloat_ConfirmTitle", row.Name), Loc.Instance.Format("Debloat_UnreviewedConfirm", row.Name), Loc.Instance["Debloat_Remove"])) return;
         await RunWorkAsync($"remove unreviewed {row.Name}", async () =>
         {
@@ -828,9 +846,11 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
     [RelayCommand]
     private async Task RemoveAsync(DebloatItem? item)
     {
-        if (item is null || !item.CanRemove) return;
+        if (item is null || !item.CanRemove || RefusedAsBusy()) return;
         var confirm = item.Item.Entry.CanReinstall ? "Debloat_ConfirmText" : "Debloat_ConfirmTextNoStore";
-        if (!dialogs.Ask(Loc.Instance.Format("Debloat_ConfirmTitle", item.Name), Loc.Instance.Format(confirm, item.Text), Loc.Instance["Debloat_Remove"])) return;
+        // The package name whatever the technical details switch says, as Settings promises for every confirmation.
+        if (!dialogs.Ask(Loc.Instance.Format("Debloat_ConfirmTitle", item.Name), Loc.Instance.Format(confirm, $"{item.NameWithPackage}\n{item.Text}"),
+                Loc.Instance["Debloat_Remove"])) return;
         await RunWorkAsync($"remove {item.Item.Entry.Name}", async () =>
         {
             var error = await Task.Run(() => Service.Remove(item.Item.Installed, item.Item.Entry));
@@ -848,8 +868,8 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
     private async Task RemoveSelectedAsync()
     {
         var picked = Items.Where(i => i.IsSelected && i.CanRemove).ToList();
-        if (picked.Count == 0) return;
-        var text = Loc.Instance.Format("Debloat_ConfirmSelected", string.Join(", ", picked.Select(i => i.Name)));
+        if (picked.Count == 0 || RefusedAsBusy()) return;
+        var text = Loc.Instance.Format("Debloat_ConfirmSelected", string.Join(", ", picked.Select(i => i.NameWithPackage)));
         if (picked.Where(i => !i.Item.Entry.CanReinstall).Select(i => i.Name).ToList() is { Count: > 0 } noStore)
             text += "\n\n" + Loc.Instance.Format("Debloat_ConfirmSelectedNoStore", string.Join(", ", noStore));
         if (!dialogs.Ask(Loc.Instance["Debloat_ConfirmSelectedTitle"], text, Loc.Instance["Debloat_Remove"])) return;
@@ -894,6 +914,7 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
     [RelayCommand]
     private async Task UninstallOneDriveAsync()
     {
+        if (RefusedAsBusy()) return;
         var state = await Task.Run(ReadOneDrive);
         if (state.BlockKey is { } block)
         {
@@ -1089,12 +1110,19 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
     /// <summary>Something with a size is ticked: otherwise the button is off beside "Selected: 0 KB", which says why.</summary>
     private bool CanClean() => Rows.Any(r => r.Selected && r.Bytes > 0);
 
+    /// <summary>
+    /// What the confirmation lists: each category with its size, then the folders it empties, whatever the technical
+    /// details switch shows on the page (Settings promises them in every confirmation). An empty line between categories.
+    /// </summary>
+    internal static string ConfirmList(IEnumerable<CleanupRow> rows) =>
+        string.Join("\n\n", rows.Select(r => $"{r.Title}: {Size(r.Bytes)}\n{r.FoldersText}"));
+
     [RelayCommand(CanExecute = nameof(CanClean))]
     private async Task CleanAsync()
     {
         var selected = Rows.Where(r => r.Selected && r.Bytes > 0).ToList();
-        if (selected.Count == 0) return;
-        var list = string.Join("\n", selected.Select(r => $"{r.Title}: {Size(r.Bytes)}"));
+        if (selected.Count == 0 || RefusedAsBusy()) return;
+        var list = ConfirmList(selected);
         if (!dialogs.Ask(Loc.Instance["Cleanup_ConfirmTitle"], Loc.Instance.Format("Cleanup_ConfirmText", list), Loc.Instance["Cleanup_Clean"])) return;
         long freed = 0;
         var skipped = 0;
@@ -1118,6 +1146,7 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
     [RelayCommand]
     private async Task ComponentCleanupAsync()
     {
+        if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Labels.Current.Get(Lang, "cleanup.componentStore"), Durations.WithServicingSentence(Loc.Instance["Cleanup_ComponentText"]), Loc.Instance["Cleanup_Clean"])) return;
         ToolOutput = Loc.Instance["Tools_Running"];
         if (!await RunWorkAsync("component store cleanup", async () =>
@@ -1132,6 +1161,7 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
     private async Task DeliveryOptimizationCleanupAsync()
     {
         // Like every other cleanup: what is deleted is said once before it happens.
+        if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Cleanup_DoTitle"], Loc.Instance["Cleanup_DoHint"], Loc.Instance["Cleanup_Clean"])) return;
         await RunWorkAsync("delivery optimization cleanup", async () =>
         {

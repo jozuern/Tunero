@@ -9,12 +9,12 @@ namespace Optimizer.App.Tests;
 /// </summary>
 public sealed class PageLoadErrorTests
 {
-    private sealed class FailingPage(IPageHost owner) : PageViewModel(owner)
+    private sealed class FailingPage(IPageHost owner, params Page[] shownOn) : PageViewModel(owner)
     {
         public int Loads { get; private set; }
         public bool Fail { get; set; } = true;
 
-        protected override IReadOnlyList<Page> ShownOn => [Page.Services];
+        protected override IReadOnlyList<Page> ShownOn => shownOn.Length > 0 ? shownOn : [Page.Services];
 
         protected override Task LoadAsync()
         {
@@ -54,5 +54,21 @@ public sealed class PageLoadErrorTests
         var (text, severity) = Assert.Single(host.Results);
         Assert.Equal(Wpf.Ui.Controls.InfoBarSeverity.Error, severity);
         Assert.Equal(Loc.Instance.Format("Page_LoadFailed", Loc.Instance["Nav_Services"], "Call cancelled"), text);
+    }
+
+    /// <summary>
+    /// A view model shown on two pages (Install &amp; update also lists the programs of Remove apps): the error names the page
+    /// the user has open, not the first of the two.
+    /// </summary>
+    [Fact]
+    public async Task AFailureNamesTheOpenPageOfTwo()
+    {
+        var host = new FakePageHost { CurrentPage = Page.Debloat };
+        var page = new FailingPage(host, Page.Apps, Page.Debloat);
+
+        await page.EnsureLoadedAsync();
+
+        var (text, _) = Assert.Single(host.Results);
+        Assert.Equal(Loc.Instance.Format("Page_LoadFailed", Loc.Instance["Nav_Debloat"], "Call cancelled"), text);
     }
 }

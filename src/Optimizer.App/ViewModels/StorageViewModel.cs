@@ -750,15 +750,8 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     [RelayCommand(CanExecute = nameof(CanCopyPath))]
     private void CopyPath()
     {
-        if (_picks.Count == 0) return;
-        try
-        {
-            System.Windows.Clipboard.SetText(string.Join(Environment.NewLine, _picks.Select(p => p.Path)));
-        }
-        catch (System.Runtime.InteropServices.ExternalException)
-        {
-            // The clipboard is held by another program; nothing to do.
-        }
+        if (_picks.Count > 0 && !ClipboardText.TryCopy(string.Join(Environment.NewLine, _picks.Select(p => p.Path))))
+            Owner.ShowResult(Loc.Instance["Log_CopyFailed"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
     }
 
     /// <summary>

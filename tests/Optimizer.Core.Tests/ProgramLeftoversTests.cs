@@ -64,6 +64,27 @@ public class ProgramLeftoversTests : IDisposable
     }
 
     /// <summary>
+    /// A tool unpacked by hand has no uninstall entry, service or shortcut: a folder on the machine's PATH or behind the
+    /// user's JAVA_HOME is still in use, and a folder no variable names is still offered.
+    /// </summary>
+    [Fact]
+    public void AFolderAnEnvironmentVariableNamesIsNotOffered()
+    {
+        using var registry = new SandboxRegistry();
+        const string environment = @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment";
+        RegistryValue.Write(registry, Hive.Machine, environment, "Path", "expandString", @"%SystemRoot%\system32;%ProgramFiles%\ffmpeg\bin;;relative\bin");
+        RegistryValue.Write(registry, Hive.User, "Environment", "JAVA_HOME", "string", @"C:\Program Files\Java\jdk-21");
+        var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        var roots = new LeftoverRoots([programFiles, @"C:\Program Files"], [], []);
+
+        var used = ProgramOrphans.ReadEvidence(registry, []).Paths;
+
+        Assert.False(ProgramLeftovers.MayOffer(Path.Combine(programFiles, "ffmpeg"), roots, used));
+        Assert.False(ProgramLeftovers.MayOffer(@"C:\Program Files\Java", roots, used));
+        Assert.True(ProgramLeftovers.MayOffer(Path.Combine(programFiles, "Old Tool"), roots, used));
+    }
+
+    /// <summary>
     /// Installers write uninstall strings with 8.3 short names (C:\PROGRA~2\...): such a reference still keeps its long
     /// named folder from being offered. Skipped on a volume without short names.
     /// </summary>

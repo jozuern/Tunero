@@ -244,7 +244,7 @@ public sealed class PackageManagersTests : IDisposable
         File(@"Users\a\.cargo\bin\cargo.exe");
         File(@"Users\a\.cargo\bin\cargo-install-update.exe");
         File(@"Users\a\.cargo\.crates2.json", "{\"installs\":{\"ripgrep 14.1.1 (registry+https://github.com/rust-lang/crates.io-index)\":{}}}");
-        Assert.Equal(["cargo install-update -a"], Get(PackageManagers.Detect(Pc()), ManagerKind.Cargo).Commands);
+        Assert.Equal([PackageManagers.CargoUpdateAll], Get(PackageManagers.Detect(Pc()), ManagerKind.Cargo).Commands);
     }
 
     /// <summary>Python without the py launcher: the command names the python.exe it found, in quotes.</summary>
