@@ -5,6 +5,7 @@
 ### Changed
 
 - **Runtime:** .NET 10.0.15, the newest patch of .NET 10.
+- **Docs:** the README says how to remove a PawnIO driver that stays behind, and the third-party notices list every shipped package with its version.
 
 ## 1.6.0
 

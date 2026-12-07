@@ -1,7 +1,7 @@
 # Chocolatey: when a release is published (the draft from release.yml turned into a release), build the package "tunero"
 # with scripts/chocolatey-package.ps1 and push it to the Chocolatey community repository. A new package version is
-# checked automatically (validator, verifier, VirusTotal); the first version of the package is also reviewed by a
-# volunteer moderator, later ones usually not. choco offers the version once it is approved.
+# checked automatically (validator, verifier, VirusTotal) and then reviewed by a volunteer moderator, until Chocolatey
+# marks the package as trusted. choco offers the version once it is approved.
 #
 # The API key (chocolatey.org > Account > API Keys) is stored as secret CHOCOLATEY_API_KEY of the environment
 # "chocolatey", which only v*.*.* tags may use. Of the project only scripts/verify-release.ps1 and

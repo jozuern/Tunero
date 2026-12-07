@@ -2,8 +2,13 @@
   <PropertyGroup>
     <!-- Pinned: "latest" changes with the SDK feature band. -->
     <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
     <!-- A package with a known moderate, high or critical vulnerability fails the build (NuGet audit). -->
     <WarningsAsErrors>$(WarningsAsErrors);NU1902;NU1903;NU1904</WarningsAsErrors>
+    <!-- CI and release builds fail on any compiler, nullable or analyzer warning; local builds only show them. Not on
+         Linux, where the restore of the dependency submission workflow may warn about the graph it cannot prune. -->
+    <TreatWarningsAsErrors Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(OS)' == 'Windows_NT'">true</TreatWarningsAsErrors>
     <!-- Embed symbols so the single-file publish produces exactly one file. -->
     <DebugType Condition="'$(Configuration)' == 'Release'">embedded</DebugType>
     <!-- packages.lock.json pins every package and its hash; CI restores with locked mode. -->

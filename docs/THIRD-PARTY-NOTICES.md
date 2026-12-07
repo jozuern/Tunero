@@ -1,15 +1,15 @@
 # Third-party notices
 
-Components shipped in Tunero.exe. Their full license texts are embedded in the exe and shown under Settings > About > Licenses (source: `src/Optimizer.App/Licenses/`, checked against the committed `packages.lock.json` by the test `EveryShippedPackageHasItsLicense`).
+Components shipped in Tunero.exe. Their full license texts are embedded in the exe and shown under Settings > About > Licenses (source: `src/Optimizer.App/Licenses/`, checked against the committed `packages.lock.json`, package versions included, by the test `EveryShippedPackageHasItsLicense`).
 
 | Component | License | Use |
 |---|---|---|
-| WPF-UI 4.3 and WPF-UI.Abstractions 4.3 (lepoco) | MIT | Window chrome, Fluent controls (NavigationView, cards, toggle switches, info bars), theme |
-| CommunityToolkit.Mvvm | MIT | MVVM source generators |
-| Markdig | BSD-2-Clause | Markdown parsing for explanation pages |
-| System.Management | MIT (.NET) | WMI access |
+| WPF-UI 4.3.0 and WPF-UI.Abstractions 4.3.0 (lepoco) | MIT | Window chrome, Fluent controls (NavigationView, cards, toggle switches, info bars), theme |
+| CommunityToolkit.Mvvm 8.4.2 | MIT | MVVM source generators |
+| Markdig 1.6.0 | BSD-2-Clause | Markdown parsing for explanation pages |
+| System.Management 10.0.15 | MIT (.NET) | WMI access |
 | LibreHardwareMonitorLib 0.9.6 | MPL-2.0 | Opt-in sensor readings on the Health page. Unmodified; source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor |
-| PawnIO Modules release 0.1.6 (12 compiled modules embedded as resources in LibreHardwareMonitorLib 0.9.6: AMDFamily0F, AMDFamily10, AMDFamily17, IntelMSR, IsaBridgeEC, LpcACPIEC, LpcCrOSEC, LpcIO, RyzenSMU, SmbusI801, SmbusNCT6793, SmbusPIIX4) | LGPL-2.1-or-later | Loaded into the PawnIO driver for processor and mainboard sensors, only after you install PawnIO on the Health page. Unmodified; copyright namazso; source: https://github.com/namazso/PawnIO.Modules/releases/tag/0.1.6 |
+| PawnIO Modules release 0.1.6 (12 compiled modules embedded as resources in LibreHardwareMonitorLib 0.9.6: AMDFamily0F, AMDFamily10, AMDFamily17, IntelMSR, IsaBridgeEC, LpcACPIEC, LpcCrOSEC, LpcIO, RyzenSMU, SmbusI801, SmbusNCT6793, SmbusPIIX4) | LGPL-2.1-or-later | Loaded into the PawnIO driver for processor and mainboard sensors, only after you install PawnIO on the Health page or on Install & update. Unmodified; copyright namazso; source: https://github.com/namazso/PawnIO.Modules/releases/tag/0.1.6 |
 | DiskInfoToolkit 1.1.2 | MPL-2.0 | Dependency of LibreHardwareMonitorLib (drive sensors). Unmodified; source: https://github.com/Blacktempel/DiskInfoToolkit |
 | PCI ID database 2025.11.16 and USB ID database 2025.09.15 (pci.ids, usb.ids, embedded compressed in DiskInfoToolkit 1.1.2) | BSD-3-Clause (offered as GPL-2.0-or-later or BSD-3-Clause) | Device names for drives. Copyright Martin Mares and Albert Pool (pci.ids); maintained by Stephen J. Gowdy (usb.ids). Sources: https://pci-ids.ucw.cz/, http://www.linux-usb.org/usb-ids.html |
 | RAMSPDToolkit-NDD 1.4.2 | MPL-2.0 | Dependency of LibreHardwareMonitorLib (memory sensors). Unmodified; source: https://github.com/Blacktempel/RAMSPDToolkit |
@@ -25,8 +25,8 @@ Used through Windows or installed only on request, not shipped:
 | Component | License | Use |
 |---|---|---|
 | NVIDIA NVAPI and NVML (nvapi64.dll, nvml.dll from the NVIDIA driver) | NVIDIA driver license; headers MIT (NVAPI SDK) | Read and write documented driver settings (DRS), VRR state, GPU clock limit reasons. Function IDs and struct layouts from the public SDK headers. |
-| PawnIO driver (winget namazso.PawnIO) | GPL-2.0-or-later, with an exception for LGPL modules and for programs that use only its IOCTL interface | Installed only when you choose it on the Health page, for processor and mainboard sensors. Its modules ship inside LibreHardwareMonitorLib (see above). |
-| winget (Microsoft App Installer) | MIT (client) | App installs on the Apps page |
+| PawnIO driver (winget namazso.PawnIO) | GPL-2.0-or-later, with an exception for LGPL modules and for programs that use only its IOCTL interface | Installed only when you choose it on the Health page or on Install & update, for processor and mainboard sensors. Its modules ship inside LibreHardwareMonitorLib (see above). |
+| winget (Microsoft App Installer) | MIT (client) | App installs on the Install & update page |
 | VirusTotal API v3 | VirusTotal terms of service | Opt-in hash lookups with the user's own API key |
 
 Sources of tweak and detection facts (registry paths, values and commands are facts and may be reused; no text or
@@ -41,4 +41,4 @@ scripts are copied from GPL projects):
 | Atlas OS playbook | GPLv3 | Reference only. Nothing copied verbatim. |
 | hellzerg Optimizer / OptimizerNXT | GPL-3.0 | Reference only. Nothing copied. |
 
-AMD ADLX is not used: it is a C++ SDK and would need a native helper inside the exe, so AMD Software settings are explained (advisor item "AMD Software settings") instead of changed.
+AMD ADLX is not used: it is a C++ SDK and would need a native helper inside the exe, so AMD Software settings are explained (the Manual checks item "AMD Software settings for gaming") instead of changed.

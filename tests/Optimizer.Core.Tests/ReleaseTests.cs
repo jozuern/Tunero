@@ -455,17 +455,21 @@ public class ReleaseTests
             if (System.Text.RegularExpressions.Regex.IsMatch(id, @"^runtime\.([a-z0-9-]+\.)?runtime\.native\.|^runtime\.native\.",
                     System.Text.RegularExpressions.RegexOptions.IgnoreCase)) continue;
             if (!listed.TryGetValue(id, out var v) || v != version) missing.Add($"{id} {version} (licenses.json)");
-            // The id as a whole name: "WPF-UI" inside "WPF-UI.Abstractions" does not count for WPF-UI.
-            if (!System.Text.RegularExpressions.Regex.IsMatch(notices, $@"(?<![\w.-]){System.Text.RegularExpressions.Regex.Escape(id)}(?![\w-]|\.[A-Za-z])",
-                    System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-                missing.Add($"{id} (THIRD-PARTY-NOTICES.md)");
+            // The id as a whole name with its version ("WPF-UI" inside "WPF-UI.Abstractions" does not count for WPF-UI),
+            // and every other version named after the id is stale.
+            var named = System.Text.RegularExpressions.Regex.Matches(notices,
+                $@"(?<![\w.-]){System.Text.RegularExpressions.Regex.Escape(id)} ([0-9]+(?:\.[0-9]+)+)(?![\w-]|\.[0-9A-Za-z])",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (named.Count == 0 || named.Any(m => m.Groups[1].Value != version))
+                missing.Add($"{id} {version} (THIRD-PARTY-NOTICES.md)");
         }
         // The self-contained runtime comes from the SDK that global.json pins, not from a package reference.
         var runtime = ShippedRuntime();
         foreach (var pack in new[] { "Microsoft.NETCore.App", "Microsoft.WindowsDesktop.App" })
             if (listed.GetValueOrDefault(pack) != runtime) missing.Add($"{pack} {runtime} (licenses.json)");
         if (!notices.Contains($"runtime {runtime}", StringComparison.Ordinal)) missing.Add($".NET runtime {runtime} (THIRD-PARTY-NOTICES.md)");
-        Assert.Empty(missing);
+        // A package of both lock file targets (with and without the runtime identifier) is named once.
+        Assert.Empty(missing.Distinct());
     }
 
     /// <summary>

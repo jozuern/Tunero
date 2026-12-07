@@ -4,7 +4,7 @@
 
 **Built to be the only PC optimizer you need on Windows 11.**
 
-**Website: [tunero.dev](https://tunero.dev)**, in English and German: how every tweak rates for games, every check the scan runs, a full explanation page as the app shows it, and the popular tweaks it leaves out and why.
+**Website: [tunero.dev](https://tunero.dev)**, in English and German: a demo PC to try the scan and the fixes on, how every tweak rates for games, every check the scan runs, the download and why you can trust it.
 
 Tunero finds what really costs your games frame rate, fixes what it can and tells you how to fix the rest. It brings the useful settings of the popular tweak tools, debloat scripts and system utilities into one app (privacy, debloat, cleanup, startup, services, Windows Update) and leaves out the placebo. Every finding and every change comes with an explanation and sources, and every setting it changes is backed up first and can be undone. Gaming first, with profiles for laptops, battery, office, quiet and older PCs. One exe for Windows 11 25H2 or newer (x64), in English and German.
 
@@ -116,7 +116,7 @@ No telemetry, no accounts. The app goes online only for features you start or tu
 
 Settings > Uninstall removes Tunero from this PC. When changes of the app are still active, it offers to undo them first; if one cannot be undone, it removes nothing. Then the app closes, and a moment later its exe, its data folder `%ProgramData%\Tunero` (backups, logs, settings) and its Start menu entry are gone, and for a copy installed in Program Files also that folder and its entry under Installed apps (Windows' Uninstall button there does the same). A copy installed with winget, Chocolatey or Scoop is removed by that package manager (`winget uninstall jozuern.Tunero`, `choco uninstall tunero`, `scoop uninstall tunero`), so its list stays right; uninstalling with the package manager alone keeps the data folder and its backups. `choco uninstall` also removes the task of "Apply my changes again" in Settings; before `winget uninstall`, turn that off in Settings.
 
-What stays: restore points, apps you installed through Tunero and the PawnIO sensor driver. Remove them in Windows under Settings > Apps > Installed apps if you no longer need them. To remove Tunero by hand: undo your changes on the Changes page, then delete the exe, the folder `%ProgramData%\Tunero` and `Tunero PC Optimizer` in the Start menu folder (`%AppData%\Microsoft\Windows\Start Menu\Programs`); for an installed copy also `C:\Program Files\Tunero` and the registry key `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Tunero`.
+What stays: restore points, apps you installed through Tunero and the PawnIO sensor driver. Remove those apps and PawnIO in Windows under Settings > Apps > Installed apps if you no longer need them; if the PawnIO driver stays in Windows after that, find the oem file with the original name pawnio.inf in `pnputil /enum-drivers` and run `pnputil /delete-driver <file> /uninstall`. To remove Tunero by hand: undo your changes on the Changes page, then delete the exe, the folder `%ProgramData%\Tunero` and `Tunero PC Optimizer` in the Start menu folder (`%AppData%\Microsoft\Windows\Start Menu\Programs`); for an installed copy also `C:\Program Files\Tunero` and the registry key `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Tunero`.
 
 ## FAQ
 

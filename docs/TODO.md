@@ -4,7 +4,7 @@ What is still open for the project. What needs real hardware or another Windows 
 
 ## Release channels and the VM plan
 
-- **winget:** the first version (pull request #450585, `jozuern.Tunero` 0.8.0) is still in review. Once it is merged, run the winget workflow by hand from the newest tag (CONTRIBUTING, Releases step 4), or winget stays on 0.8.0 until the next release. Chocolatey offers the current version and Scoop's bucket follows every release.
+- **winget:** the first version (pull request #450585, `jozuern.Tunero` 0.8.0) is still in review. Once it is merged, run the winget workflow by hand from the newest tag right away (CONTRIBUTING, Releases step 4): until that follow-up pull request passes its own review, `winget install jozuern.Tunero` installs the unsigned 0.8.0. Chocolatey offers the current version and Scoop's bucket follows every release.
 - **New VM plan rows** (section 1 and 6 of [vm-test-plan.md](vm-test-plan.md)): a failed start after a self-update (needs a signed release newer than the installed one), and the code signing rows with a signed release.
 
 ## From the audit of 2026-10-30
@@ -13,7 +13,7 @@ What is still open for the project. What needs real hardware or another Windows 
 
 ## From the audit of 2026-10-31
 
-All 186 findings of [audit-2026-10-31.md](audit-2026-10-31.md) and the follow-ups from the review of the merged fixes are done. What stays open:
+All 186 findings of the audit of 2026-10-31 and the follow-ups from the review of the merged fixes are done. What stays open:
 
 - **Own ISO with two images of one edition:** the remembered choices name the edition, not the image index, so the page picks the first such image after a restart, and Resume then refuses the saved build (`Media_ResumeInvalid`) instead of building another image. Microsoft's ISOs give every image its own EditionID; only custom ISOs can hit this.
 - **Website build:** `deepmerge` 4.3.1 (prototype poisoning, low) comes only through `@sveltejs/vite-plugin-svelte`, which merges its defaults with our own config files at build time; nothing reaches the site, and no fixed version exists. The Dependabot alert is dismissed as a tolerable risk (2026-10-31); take the fixed version once one is out.
