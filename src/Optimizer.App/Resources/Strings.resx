@@ -41,7 +41,8 @@
   <data name="Tweaks_Search" xml:space="preserve"><value>Search tweaks</value></data>
   <data name="Startup_Search" xml:space="preserve"><value>Search by name, file or publisher</value></data>
   <data name="Banner_NotValidated" xml:space="preserve"><value>Windows build {0} is newer than the builds this version was validated on. Checks run normally but some may be inaccurate.</value></data>
-  <data name="Banner_Insider" xml:space="preserve"><value>Windows Insider build detected ({0}).</value></data>
+  <data name="Banner_InsiderNotValidated" xml:space="preserve"><value>Windows Insider build {0} is newer than the builds this version was validated on. Checks run normally but some may be inaccurate.</value></data>
+  <data name="Banner_Insider" xml:space="preserve"><value>This PC gets Windows Insider preview builds, where some settings can behave differently than the checks expect.</value></data>
   <data name="Banner_Managed" xml:space="preserve"><value>This PC is managed by an organization (domain, Entra ID or MDM). Policies may override settings.</value></data>
   <data name="Banner_SeparateAdmin" xml:space="preserve"><value>Tunero runs as {0}, but {1} is signed in. Settings that belong to one account, such as the taskbar or privacy, are changed for {1}.</value></data>
   <data name="Banner_UnresolvedUser" xml:space="preserve"><value>Tunero runs as {0}, but {1} is signed in, and Windows cannot look up the account {1} (a domain account while the domain cannot be reached, for example). User settings are changed for {0}, not for {1}.</value></data>
@@ -555,7 +556,7 @@ The files are deleted permanently. Files in use are skipped.</value>
     <value>How old your graphics, network, audio, storage and chipset drivers are. Tunero never installs drivers; Open driver page takes you to the maker's downloads.</value>
   </data>
   <data name="Drv_SummaryOk" xml:space="preserve"><value>No graphics, network or audio driver is older than two years. Update one only if something misbehaves or a game asks for a newer driver.</value></data>
-  <data name="Drv_SummaryOld" xml:space="preserve"><value>Older than two years: {0}. Select Open driver page above it and look for a newer version.</value></data>
+  <data name="Drv_SummaryOld" xml:space="preserve"><value>Older than two years: {0}. Look for a newer version at the device's maker; where Tunero knows the page, Open driver page above the group opens it.</value></data>
   <data name="Drv_ReadFailed" xml:space="preserve"><value>The drivers could not be read. Select Refresh to try again. Reason: {0}</value></data>
   <data name="Drv_Update" xml:space="preserve">
     <value>Open driver page</value>
@@ -1474,7 +1475,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Transfer_Exported" xml:space="preserve"><value>Changes saved: {0}, in {1}. Changes for this PC only, not included: {2}.</value></data>
   <data name="Transfer_Invalid" xml:space="preserve"><value>This file is not a Tunero changes file, it is damaged, or it comes from a newer version.</value></data>
   <data name="Transfer_Nothing" xml:space="preserve"><value>Nothing to apply from this file.</value></data>
-  <data name="Transfer_Skipped" xml:space="preserve"><value>Skipped: {0} already on, {1} not for this PC, {2} unknown to this version.</value></data>
+  <data name="Transfer_Skipped" xml:space="preserve"><value>Skipped: {0} already set, {1} not for this PC, {2} unknown to this version.</value></data>
   <data name="Transfer_Title" xml:space="preserve"><value>Import changes</value></data>
   <data name="Transfer_Intro" xml:space="preserve"><value>Applies the changes from the file that fit this PC and are not on yet. Each one is backed up first and can be undone on this page.</value></data>
   <data name="Transfer_LaterOneByOne" xml:space="preserve"><value>Changes that need their own confirmation come after this: {0}.</value></data>
@@ -1637,7 +1638,6 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Tweaks_PickLocked" xml:space="preserve"><value>Cannot be changed on this PC.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Undoing the selected changes</value></data>
   <data name="Advisor_SummaryGood" xml:space="preserve"><value>Nothing to check or change by hand</value></data>
-  <data name="Advisor_SummaryProblems" xml:space="preserve"><value>To check or change by hand: {0}</value></data>
   <data name="Advisor_SummaryCounts" xml:space="preserve"><value>{0} checked</value></data>
   <data name="Advisor_SummaryShowPassed" xml:space="preserve"><value>Turn on “Show passed checks” to see them.</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Affects: {0}</value></data>

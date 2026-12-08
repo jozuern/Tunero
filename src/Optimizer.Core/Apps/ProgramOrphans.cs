@@ -4,7 +4,18 @@ using Optimizer.Core.Startup;
 namespace Optimizer.Core.Apps;
 
 /// <summary>What still points into program folders: paths in use and the names of installed programs and their publishers.</summary>
-public sealed record OrphanEvidence(IReadOnlyCollection<string> Paths, IReadOnlyCollection<string> Names);
+public sealed record OrphanEvidence(IReadOnlyCollection<string> Paths, IReadOnlyCollection<string> Names)
+{
+    /// <summary>
+    /// Folders that environment variables name (PATH, JAVA_HOME). They count as use for a folder no program ever
+    /// registered (a tool unpacked by hand), not for the folder of a program that was just uninstalled: its PATH entry
+    /// often outlives it, and the folder it names is exactly what the uninstall left behind.
+    /// </summary>
+    public IReadOnlyCollection<string> EnvironmentPaths { get; init; } = [];
+
+    /// <summary>Everything that counts as use for a folder nobody uninstalled: <see cref="Paths"/> and <see cref="EnvironmentPaths"/>.</summary>
+    public IReadOnlyCollection<string> AllPaths => [.. Paths, .. EnvironmentPaths];
+}
 
 /// <summary>
 /// Folders in Program Files that belong to no installed program any more, as Bulk Crap Uninstaller's "leftover" scan
@@ -51,8 +62,9 @@ public static class ProgramOrphans
             AddPath(paths, app?.GetValue("Path", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames) as string);
         });
         // Tools unpacked by hand and found only through an environment variable: a folder on the PATH, a JDK behind JAVA_HOME.
-        ReadEnvironment(registry, Hive.Machine, MachineEnvironment, Platform.PathExpander.Machine, paths);
-        ReadEnvironment(registry, Hive.User, "Environment", user ?? Platform.PathExpander.UnknownUser, paths);
+        var environment = new List<string>();
+        ReadEnvironment(registry, Hive.Machine, MachineEnvironment, Platform.PathExpander.Machine, environment);
+        ReadEnvironment(registry, Hive.User, "Environment", user ?? Platform.PathExpander.UnknownUser, environment);
         foreach (var clsid in new[] { @"SOFTWARE\Classes\CLSID", @"SOFTWARE\WOW6432Node\Classes\CLSID" })
         {
             ReadEach(registry, Hive.Machine, clsid, (key, sub) =>
@@ -66,7 +78,7 @@ public static class ProgramOrphans
             });
         }
         foreach (var p in extraPaths) AddPath(paths, p);
-        return new OrphanEvidence(paths, names);
+        return new OrphanEvidence(paths, names) { EnvironmentPaths = environment };
     }
 
     /// <summary>
@@ -162,7 +174,7 @@ public static class ProgramOrphans
         // A Start menu or desktop shortcut into a folder counts as use; "%ProgramFiles%\..." with the machine's variables.
         var shortcuts = roots.ShortcutFolders.Where(Directory.Exists).SelectMany(ProgramLeftovers.Shortcuts)
             .Select(shortcutTarget ?? (l => ProgramLeftovers.ShortcutTarget(l, Platform.PathExpander.Machine))).OfType<string>();
-        var used = evidence.Paths.Concat(shortcuts).ToList();
+        var used = evidence.AllPaths.Concat(shortcuts).ToList();
         var names = evidence.Names.Select(Normalize).Where(n => n.Length >= 3).Distinct().ToList();
         var found = new List<Leftover>();
         foreach (var root in programFolders.Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists))

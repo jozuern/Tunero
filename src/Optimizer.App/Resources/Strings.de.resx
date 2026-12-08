@@ -41,7 +41,8 @@
   <data name="Tweaks_Search" xml:space="preserve"><value>Tweaks suchen</value></data>
   <data name="Startup_Search" xml:space="preserve"><value>Nach Name, Datei oder Herausgeber suchen</value></data>
   <data name="Banner_NotValidated" xml:space="preserve"><value>Windows-Build {0} ist neuer als die Builds, auf denen diese Version geprüft wurde. Die Prüfungen laufen normal, einzelne können aber ungenau sein.</value></data>
-  <data name="Banner_Insider" xml:space="preserve"><value>Windows-Insider-Build erkannt ({0}).</value></data>
+  <data name="Banner_InsiderNotValidated" xml:space="preserve"><value>Der Windows-Insider-Build {0} ist neuer als die Builds, auf denen diese Version geprüft wurde. Die Prüfungen laufen normal, einzelne können aber ungenau sein.</value></data>
+  <data name="Banner_Insider" xml:space="preserve"><value>Dieser PC erhält Insider-Vorabversionen von Windows. Dort können sich einzelne Einstellungen anders verhalten, als die Prüfungen erwarten.</value></data>
   <data name="Banner_Managed" xml:space="preserve"><value>Dieser PC wird von einer Organisation verwaltet (Domäne, Entra ID oder MDM). Richtlinien können Einstellungen überschreiben.</value></data>
   <data name="Banner_SeparateAdmin" xml:space="preserve"><value>Tunero läuft als {0}, angemeldet ist aber {1}. Einstellungen, die zu einem Konto gehören, etwa Taskleiste oder Datenschutz, ändert Tunero für {1}.</value></data>
   <data name="Banner_UnresolvedUser" xml:space="preserve"><value>Tunero läuft als {0}, angemeldet ist aber {1}, und Windows kann das Konto {1} nicht auflösen (zum Beispiel ein Domänenkonto, solange die Domäne nicht erreichbar ist). Benutzereinstellungen werden für {0} geändert, nicht für {1}.</value></data>
@@ -460,7 +461,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>VirusTotal-Prüfung abgeschlossen.</value>
   </data>
   <data name="Vt_Stopped" xml:space="preserve">
-    <value>VirusTotal-Prüfung angehalten.</value>
+    <value>VirusTotal-Prüfung gestoppt.</value>
   </data>
   <data name="Vt_SettingsHint" xml:space="preserve">
     <value>Optional. Mit deinem eigenen kostenlosen API-Schlüssel von virustotal.com kann die Seite Autostart Datei-Hashes nachschlagen. Der Schlüssel wird für dein Windows-Konto verschlüsselt gespeichert.</value>
@@ -529,7 +530,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Apps_Hint" xml:space="preserve">
     <value>Installiere gängige Apps und Tools, aktualisiere die vorhandenen und sieh, wie alt deine Treiber sind und wo es neuere gibt.</value>
   </data>
-  <data name="Apps_DebloatLink" xml:space="preserve"><value>Apps unter Apps entfernen deinstallieren</value></data>
+  <data name="Apps_DebloatLink" xml:space="preserve"><value>Apps unter „Apps entfernen“ deinstallieren</value></data>
   <data name="Apps_NoWinget" xml:space="preserve">
     <value>winget (App-Installer) wurde nicht gefunden. Installiere „App-Installer“ aus dem Microsoft Store.</value>
   </data>
@@ -555,7 +556,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>So alt sind deine Grafik-, Netzwerk-, Audio-, Speicher- und Chipsatztreiber. Tunero installiert nie Treiber; „Treiberseite öffnen“ führt zu den Downloads des Herstellers.</value>
   </data>
   <data name="Drv_SummaryOk" xml:space="preserve"><value>Kein Grafik-, Netzwerk- oder Audiotreiber ist älter als zwei Jahre. Aktualisiere einen nur, wenn etwas nicht richtig läuft oder ein Spiel einen neueren verlangt.</value></data>
-  <data name="Drv_SummaryOld" xml:space="preserve"><value>Älter als zwei Jahre: {0}. Wähle darüber „Treiberseite öffnen“ und such nach einer neueren Version.</value></data>
+  <data name="Drv_SummaryOld" xml:space="preserve"><value>Älter als zwei Jahre: {0}. Such beim Hersteller des Geräts nach einer neueren Version; wo Tunero dessen Seite kennt, führt „Treiberseite öffnen“ über der Gruppe dorthin.</value></data>
   <data name="Drv_ReadFailed" xml:space="preserve"><value>Die Treiber konnten nicht gelesen werden. Wähle „Neu laden“, um es erneut zu versuchen. Grund: {0}</value></data>
   <data name="Drv_Update" xml:space="preserve">
     <value>Treiberseite öffnen</value>
@@ -591,7 +592,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Dateien: {0}, {1}</value>
   </data>
   <data name="Storage_Stopped" xml:space="preserve">
-    <value>Analyse angehalten.</value>
+    <value>Analyse gestoppt.</value>
   </data>
   <data name="Storage_WaitForScan" xml:space="preserve">
     <value>Warte, bis der Scan fertig ist: Er findet die Spieleordner, die die Analyse nie zum Löschen anbietet.</value>
@@ -839,7 +840,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Systemdateien</value>
   </data>
   <data name="Health_SystemFilesHint" xml:space="preserve">
-    <value>Prüft die Systemdateien von Windows und ersetzt beschädigte. Beginne mit Dateien prüfen und reparieren. Meldet es, dass es nicht alles reparieren konnte, führe Windows-Abbild reparieren aus, das saubere Dateien von Windows Update laden kann, und danach noch einmal Dateien prüfen und reparieren. Windows-Abbild prüfen sucht nur nach Schäden.</value>
+    <value>Prüft die Systemdateien von Windows und ersetzt beschädigte. Beginne mit „Dateien prüfen und reparieren“. Meldet es, dass es nicht alles reparieren konnte, führe „Windows-Abbild reparieren“ aus, das saubere Dateien von Windows Update laden kann, und danach noch einmal „Dateien prüfen und reparieren“. „Windows-Abbild prüfen“ sucht nur nach Schäden.</value>
   </data>
   <data name="Health_Sfc" xml:space="preserve">
     <value>Dateien prüfen und reparieren (SFC)</value>
@@ -854,7 +855,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
     <value>Fertig (Code {0}). Die letzten Zeilen darüber zeigen das Ergebnis.</value>
   </data>
   <data name="Health_Stopped" xml:space="preserve">
-    <value>Angehalten.</value>
+    <value>Gestoppt.</value>
   </data>
   <data name="Health_Disks" xml:space="preserve">
     <value>Laufwerke</value>
@@ -1474,7 +1475,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Transfer_Exported" xml:space="preserve"><value>Gespeicherte Änderungen: {0}, in {1}. Nicht enthalten, weil nur für diesen PC: {2}.</value></data>
   <data name="Transfer_Invalid" xml:space="preserve"><value>Diese Datei ist keine Tunero-Änderungsdatei, sie ist beschädigt oder stammt aus einer neueren Version.</value></data>
   <data name="Transfer_Nothing" xml:space="preserve"><value>Aus dieser Datei gibt es nichts anzuwenden.</value></data>
-  <data name="Transfer_Skipped" xml:space="preserve"><value>Übersprungen: {0} schon an, {1} nicht für diesen PC, {2} dieser Version unbekannt.</value></data>
+  <data name="Transfer_Skipped" xml:space="preserve"><value>Übersprungen: {0} schon gesetzt, {1} nicht für diesen PC, {2} dieser Version unbekannt.</value></data>
   <data name="Transfer_Title" xml:space="preserve"><value>Änderungen importieren</value></data>
   <data name="Transfer_Intro" xml:space="preserve"><value>Wendet die Änderungen aus der Datei an, die zu diesem PC passen und noch nicht an sind. Jede wird vorher gesichert und lässt sich auf dieser Seite rückgängig machen.</value></data>
   <data name="Transfer_LaterOneByOne" xml:space="preserve"><value>Danach folgen Änderungen, die eine eigene Bestätigung brauchen: {0}.</value></data>
@@ -1637,7 +1638,6 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Tweaks_PickLocked" xml:space="preserve"><value>Lässt sich auf diesem PC nicht ändern.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Die ausgewählten Änderungen werden rückgängig gemacht</value></data>
   <data name="Advisor_SummaryGood" xml:space="preserve"><value>Nichts von Hand zu prüfen oder zu ändern</value></data>
-  <data name="Advisor_SummaryProblems" xml:space="preserve"><value>Von Hand zu prüfen oder zu ändern: {0}</value></data>
   <data name="Advisor_SummaryCounts" xml:space="preserve"><value>{0} geprüft</value></data>
   <data name="Advisor_SummaryShowPassed" xml:space="preserve"><value>Mit „Bestandene Prüfungen zeigen“ siehst du sie.</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Betrifft: {0}</value></data>
@@ -1664,7 +1664,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Programs_QueueWaiting" xml:space="preserve"><value>Wartet, bis das Programm aus der Liste verschwindet. Ist sein Fenster fertig oder geschlossen, wähle Weiter.</value></data>
   <data name="Programs_QueueContinue" xml:space="preserve"><value>Weiter</value></data>
   <data name="Programs_QueueContinueHint" xml:space="preserve"><value>Startet das nächste Deinstallationsprogramm, ohne auf dieses zu warten.</value></data>
-  <data name="Programs_QueueStop" xml:space="preserve"><value>Anhalten</value></data>
+  <data name="Programs_QueueStop" xml:space="preserve"><value>Stoppen</value></data>
   <data name="Programs_QueueStopHint" xml:space="preserve"><value>Startet kein weiteres Deinstallationsprogramm. Ein laufendes wird in seinem eigenen Fenster fertig.</value></data>
   <data name="Programs_BulkDone" xml:space="preserve"><value>Deinstallierte Programme: {0} von {1}.</value></data>
   <data name="Leftovers_Title" xml:space="preserve"><value>Zurückgeblieben</value></data>
@@ -1856,7 +1856,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Hint_TakesMinutesSentence" xml:space="preserve"><value>Das kann mehrere Minuten dauern.</value></data>
   <data name="Hint_TakesHalfHour" xml:space="preserve"><value>Kann eine halbe Stunde oder länger dauern</value></data>
   <data name="Badge_TipMinutes" xml:space="preserve"><value>Das Ein- oder Ausschalten kann mehrere Minuten dauern, bei laufenden Windows-Updates auch länger. Das Banner oben zeigt, dass es noch läuft.</value></data>
-  <data name="Result_BatchStopped" xml:space="preserve"><value>Angehalten. {0} angewendet, {1} fehlgeschlagen, {2} übersprungen, {3} nicht begonnen.</value></data>
+  <data name="Result_BatchStopped" xml:space="preserve"><value>Gestoppt. {0} angewendet, {1} fehlgeschlagen, {2} übersprungen, {3} nicht begonnen.</value></data>
   <data name="Setup_Title" xml:space="preserve"><value>Tunero einrichten</value></data>
   <data name="Setup_Location" xml:space="preserve"><value>Tunero läuft gerade aus {0}.</value></data>
   <data name="Setup_ProgramFiles" xml:space="preserve"><value>Tunero in den Ordner Programme legen</value></data>

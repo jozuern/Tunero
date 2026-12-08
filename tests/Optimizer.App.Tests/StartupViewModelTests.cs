@@ -438,14 +438,19 @@ public sealed class StartupViewModelTests
         Assert.Null(vm.TabHintText);
     }
 
-    /// <summary>The simple view's line of a service: its state and publisher, without the internal service name.</summary>
+    /// <summary>
+    /// The simple view's line of a service: its state and publisher, without the internal service name. The state then
+    /// starts the line and takes a capital letter.
+    /// </summary>
     [Fact]
     public void AServiceLineLeavesItsInternalNameToTheTechnicalView()
     {
         var service = new Optimizer.Core.Services.ServiceRow("TuneroTestVendorUpdater", "Vendor Updater", "Keeps Vendor apps up to date.", ServiceStart.Automatic,
             true, null, @"C:\Program Files\Vendor\updater.exe", null) { Signature = Vendor };
         var row = new ServiceRowVm(service, Loc.Instance.Language, null!);
-        Assert.Equal($"{Loc.Instance["Svc_Running"]}, Valve Corp.", row.SimpleMetaText);
+        var running = Loc.Instance["Svc_Running"];
+        Assert.Equal($"{char.ToUpper(running[0], System.Globalization.CultureInfo.CurrentCulture)}{running[1..]}, Valve Corp.", row.SimpleMetaText);
+        Assert.True(char.IsUpper(row.SimpleMetaText[0]));
         Assert.Equal($"TuneroTestVendorUpdater, {Loc.Instance["Svc_Running"]}, Valve Corp.", row.MetaText);
     }
 
@@ -511,6 +516,17 @@ public sealed class StartupViewModelTests
         var folder = new StartupRow(Entry(StartupKind.StartupFolder, name), Loc.Instance.Language, null!, null!);
         folder.SetSignature(Vendor, runsScriptHost: false, Loc.Instance.Language, description);
         Assert.Equal(expected is null ? folder.Location : System.IO.Path.Combine(folder.Location, name + ".lnk"), folder.LocationShown);
+    }
+
+    /// <summary>The list is in the order of the titles it shows: "Twinkle Tray" stands under T, not under its value's name "electron.app".</summary>
+    [Fact]
+    public void TheListIsSortedByTheShownName()
+    {
+        var twinkle = new StartupRow(Entry(StartupKind.RunKey, "electron.app.Twinkle Tray"), Loc.Instance.Language, null!, null!);
+        twinkle.SetSignature(Vendor, runsScriptHost: false, Loc.Instance.Language, "Twinkle Tray");
+        var vm = new StartupViewModel(new FakePageHost(), null!, null!);
+        vm.ShowRows([Row(Entry(StartupKind.RunKey, "Epic"), Vendor), twinkle, Row(Entry(StartupKind.RunKey, "Discord"), Vendor)]);
+        Assert.Equal(["Discord", "Epic", "Twinkle Tray"], vm.Rows.Select(r => r.DisplayName));
     }
 
     /// <summary>

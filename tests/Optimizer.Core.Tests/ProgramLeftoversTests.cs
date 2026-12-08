@@ -65,7 +65,9 @@ public class ProgramLeftoversTests : IDisposable
 
     /// <summary>
     /// A tool unpacked by hand has no uninstall entry, service or shortcut: a folder on the machine's PATH or behind the
-    /// user's JAVA_HOME is still in use, and a folder no variable names is still offered.
+    /// user's JAVA_HOME is still in use, and a folder no variable names is still offered. The search after an uninstall
+    /// reads the evidence without the variables: a PATH entry often outlives its program, and the folder it names is the
+    /// leftover.
     /// </summary>
     [Fact]
     public void AFolderAnEnvironmentVariableNamesIsNotOffered()
@@ -77,11 +79,15 @@ public class ProgramLeftoversTests : IDisposable
         var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         var roots = new LeftoverRoots([programFiles, @"C:\Program Files"], [], []);
 
-        var used = ProgramOrphans.ReadEvidence(registry, []).Paths;
+        var evidence = ProgramOrphans.ReadEvidence(registry, []);
+        var used = evidence.AllPaths;
 
         Assert.False(ProgramLeftovers.MayOffer(Path.Combine(programFiles, "ffmpeg"), roots, used));
         Assert.False(ProgramLeftovers.MayOffer(@"C:\Program Files\Java", roots, used));
         Assert.True(ProgramLeftovers.MayOffer(Path.Combine(programFiles, "Old Tool"), roots, used));
+
+        Assert.True(ProgramLeftovers.MayOffer(Path.Combine(programFiles, "ffmpeg"), roots, evidence.Paths));
+        Assert.True(ProgramLeftovers.MayOffer(@"C:\Program Files\Java", roots, evidence.Paths));
     }
 
     /// <summary>
@@ -244,6 +250,16 @@ public class ProgramLeftoversTests : IDisposable
         Assert.Equal([LeftoverKind.Shortcut], ProgramLeftovers.Find(removed with { InstallLocation = Path.Combine(programs, "Gone"), UninstallString = null },
             roots, [], l => l == appLink ? Path.Combine(programs, "Gone", "app.exe") : null).Select(l => l.Kind));
         Assert.Empty(ProgramLeftovers.Find(removed, roots, [Path.Combine(app, "bin", "helper.exe")], l => targets.GetValueOrDefault(l)));
+
+        // The machine's Path still names the bin folder (few uninstallers take their entry out): the folder is offered
+        // all the same, as the search after an uninstall reads the evidence.
+        using var registry = new SandboxRegistry();
+        RegistryValue.Write(registry, Hive.Machine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment", "Path", "expandString",
+            $@"%SystemRoot%\system32;{app}\bin");
+        var evidence = ProgramOrphans.ReadEvidence(registry, []);
+        Assert.Contains(Path.Combine(app, "bin"), evidence.EnvironmentPaths);
+        Assert.Contains(app, ProgramLeftovers.Find(removed, roots, evidence.Paths, l => targets.GetValueOrDefault(l)).Select(l => l.Path));
+        Assert.Empty(ProgramLeftovers.Find(removed, roots, evidence.AllPaths, l => targets.GetValueOrDefault(l)));
     }
 
     /// <summary>A leftover folder swapped for a junction after the scan: refused, nothing reaches the Recycle Bin.</summary>

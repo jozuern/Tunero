@@ -266,6 +266,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     [RelayCommand]
     private async Task RepairUpdateAsync()
     {
+        if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Repair_Title"], Loc.Instance["Repair_Text"], Loc.Instance["Repair_Run"])) return;
         RepairSteps.Clear();
         var lang = Lang;
@@ -281,6 +282,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     [RelayCommand]
     private async Task RestartExplorerAsync()
     {
+        if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Quick_ExplorerTitle"], Loc.Instance["Quick_ExplorerText"], Loc.Instance["Quick_Explorer"])) return;
         await RunWorkAsync("restart explorer", () => RestartExplorerCoreAsync(null, Loc.Instance["Quick_ExplorerRestarted"]));
     }
@@ -297,6 +299,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
             Owner.ShowResult(Loc.Instance["Quick_IconCacheNoProfile"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
             return;
         }
+        if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Quick_IconCache"], Loc.Instance["Quick_IconCacheConfirm"], Loc.Instance["Quick_IconCacheAction"])) return;
         var local = Path.Combine(profile, "AppData", "Local");
         await RunWorkAsync("reset icon cache", () => RestartExplorerCoreAsync(() =>
@@ -345,7 +348,8 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     private async Task RunQuickFixAsync(QuickFixRow row)
     {
         var fix = row.Fix;
-        if (fix.Confirm && !dialogs.Ask(row.Title, Loc.Instance[$"Quick_{fix.Id}Confirm"], row.ActionText)) return;
+        // A fix that asks first says "another change is running" before its question, not after the answer.
+        if (fix.Confirm && (RefusedAsBusy() || !dialogs.Ask(row.Title, Loc.Instance[$"Quick_{fix.Id}Confirm"], row.ActionText))) return;
         row.Output = null;
         await RunWorkAsync($"quick fix {fix.Id}", async () =>
         {

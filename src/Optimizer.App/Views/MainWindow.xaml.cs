@@ -275,28 +275,38 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     }
 
     /// <summary>
-    /// Until the pane has been laid out once: below this height the open pane cannot show the group headings and every
-    /// page. After that the room is measured (<see cref="ShowGroupHeaders"/>).
+    /// Below this height the open pane cannot show the group headings and every page at the normal item height: the pages
+    /// take the compact height, which leaves the headings their room. A fixed limit, so a window does not switch between
+    /// the two heights while a scan changes the footer.
     /// </summary>
     private const double HeadingsHeight = 940;
 
     /// <summary>
-    /// Below this height even the pane without headings would cut off pages: it folds to the rail, as in WinUI. 830 since
-    /// the sixteenth page (Windows install media): at 790 the last page slid under the footer. The fourth group (Advanced)
-    /// added no page: its line gives way first where it does not fit (<see cref="ShowGroupHeaders"/>).
+    /// Below this height even the open pane with compact items would cut off pages: it folds to the rail, as in WinUI.
+    /// The limit was 830 while the open pane kept the normal item height: a 1920 x 1080 laptop at 125 % (816 px above
+    /// the taskbar) then started with sixteen icons and no page name.
     /// </summary>
-    private const double RailHeight = 830;
+    private const double RailHeight = 700;
 
     private bool _paneCollapsedForHeight;
 
     /// <summary>
-    /// The pane does not scroll: on a short window (a 768 px screen) its last pages would slide under the footer. First the
-    /// group headings give way to lines, then the pane folds to the rail; both come back when the window is tall enough
-    /// again.
+    /// The pane does not scroll: on a short window its last pages would slide under the footer. First the pages take the
+    /// compact height, so the page names and the group headings stay; then the headings give way to lines
+    /// (<see cref="ShowGroupHeaders"/>); last the pane folds to the rail. All of it comes back when the window is tall
+    /// enough again.
     /// </summary>
     private void FitHeight()
     {
         if (ActualHeight <= 0) return;
+        // Before the pane opens or folds: the room it is measured with is the one of the item height it will have.
+        var compact = ActualHeight < CompactHeight;
+        if (compact != _compactNav)
+        {
+            _compactNav = compact;
+            foreach (var item in Nav.MenuItems.OfType<NavigationViewItem>().Concat(Nav.FooterMenuItems.OfType<NavigationViewItem>()))
+                item.Height = compact ? CompactItemHeight : double.NaN;
+        }
         var tooShort = ActualHeight < RailHeight;
         if (tooShort && Nav.IsPaneOpen)
         {
@@ -309,25 +319,19 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             // Details in a narrow window still need the room: FitPanes opens the pane when they close.
             if (!_paneCollapsedForDetails) Nav.IsPaneOpen = true;
         }
-        // Below this even the rail cut off its last page under the footer (1920 x 1080 at 150 %, VM): the items take a
-        // compact height. 32 rather than the 36 of Windows Settings: with sixteen pages, 34 left the last one 37 px above
-        // the footer at 720 px, and a maximized window at 150 % (672 px) moves the footer up 48 px more.
-        var compact = ActualHeight < CompactHeight;
-        if (compact != _compactNav)
-        {
-            _compactNav = compact;
-            foreach (var item in Nav.MenuItems.OfType<NavigationViewItem>().Concat(Nav.FooterMenuItems.OfType<NavigationViewItem>()))
-                item.Height = compact ? CompactItemHeight : double.NaN;
-        }
         ShowGroupHeaders();
     }
 
     /// <summary>
-    /// Window height below which the pages in the rail get the compact item height: wherever the pane folds to the rail
-    /// for lack of height. At 750 a 760 px window still put the last page (then Manual checks) under the footer.
+    /// Window height below which the pages get the compact item height, in the open pane and in the rail: wherever the
+    /// normal height would cost the group headings or cut off pages.
     /// </summary>
-    private const double CompactHeight = RailHeight;
+    private const double CompactHeight = HeadingsHeight;
 
+    /// <summary>
+    /// 32 rather than the 36 of Windows Settings: with sixteen pages, 34 left the last one 37 px above the footer of the
+    /// rail at 720 px, and a maximized window at 1920 x 1080 and 150 % (672 px) moves the footer up 48 px more.
+    /// </summary>
     private const double CompactItemHeight = 32;
 
     private bool _compactNav;

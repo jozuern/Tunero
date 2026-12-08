@@ -39,7 +39,9 @@ public sealed partial class ServiceRowVm : ObservableObject
         StateText = Loc.Instance[row.Running ? "Svc_Running" : "Svc_Stopped"];
         Publisher = row.Signature?.Publisher ?? "";
         MetaText = string.Join(", ", new[] { row.Name, StateText, Publisher }.Where(x => x.Length > 0));
-        SimpleMetaText = string.Join(", ", new[] { StateText, Publisher }.Where(x => x.Length > 0));
+        // The state starts this line (the service's name is left out), so it takes the capital letter: "Running, Valve Corp.".
+        var state = char.ToUpper(StateText[0], System.Globalization.CultureInfo.CurrentCulture) + StateText[1..];
+        SimpleMetaText = string.Join(", ", new[] { state, Publisher }.Where(x => x.Length > 0));
         CanSetManual = row.Edit == ServiceEdit.ManualOnly && row.Start != ServiceStart.Manual;
         // Every row shows its start type in the same combo box, so the column reads the same all the way down: all four
         // start types, the current one and Manual for a Windows service the app explains, or only the current one

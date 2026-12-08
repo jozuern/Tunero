@@ -674,6 +674,18 @@ public sealed partial class MainViewModel
         BuildBanners();
     }
 
+    /// <summary>
+    /// What the Windows build means for the checks. An Insider build newer than the validated ones is one thing to the
+    /// reader, so it is one banner, not two; the raw flighting values are in System info (Technical details), not here.
+    /// </summary>
+    internal static IEnumerable<Banner> WindowsBanners(OsGateResult gate, bool insider, string build)
+    {
+        if (gate == OsGateResult.SupportedNotValidated)
+            yield return new Banner(Loc.Instance.Format(insider ? "Banner_InsiderNotValidated" : "Banner_NotValidated", build), true);
+        if (gate == OsGateResult.Unsupported) yield return new Banner(Loc.Instance["Banner_Unsupported"], true);
+        if (insider && gate != OsGateResult.SupportedNotValidated) yield return new Banner(Loc.Instance["Banner_Insider"], false);
+    }
+
     private void BuildBanners()
     {
         Banners.Clear();
@@ -703,11 +715,7 @@ public sealed partial class MainViewModel
         if (pending > 0) Banners.Add(new Banner(Loc.Instance.Format("Banner_Restart", pending), true));
         var os = Profile.Os;
         var gate = OsGate.Evaluate(os.Build, os.NativeArchitecture);
-        if (gate == OsGateResult.SupportedNotValidated)
-            Banners.Add(new Banner(Loc.Instance.Format("Banner_NotValidated", os.BuildString), true));
-        if (gate == OsGateResult.Unsupported)
-            Banners.Add(new Banner(Loc.Instance["Banner_Unsupported"], true));
-        if (os.FlightingActive) Banners.Add(new Banner(Loc.Instance.Format("Banner_Insider", os.FlightingDetail), false));
+        foreach (var banner in WindowsBanners(gate, os.FlightingActive, os.BuildString)) Banners.Add(banner);
         if (Profile.Managed?.IsManaged == true) Banners.Add(new Banner(Loc.Instance["Banner_Managed"], true));
         if (Profile.Elevation is { } e)
         {

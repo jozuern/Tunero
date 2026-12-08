@@ -583,7 +583,7 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
             if (passes && InOpenTab(r, tab, kind)) shown.Add(r);
         }
         Rows.Clear();
-        foreach (var r in shown.OrderByDescending(r => r.IsNew).ThenByDescending(r => r.NeedsAttention).ThenBy(r => r.Entry.Kind).ThenBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase))
+        foreach (var r in shown.OrderByDescending(r => r.IsNew).ThenByDescending(r => r.NeedsAttention).ThenBy(r => r.Entry.Kind).ThenBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase))
             Rows.Add(r);
         // The counts wait for the signatures, as the summary does: until then Windows' own entries are not hidden yet.
         foreach (var t in Tabs)

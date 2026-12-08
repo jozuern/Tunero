@@ -5,7 +5,8 @@ What is still open for the project. What needs real hardware or another Windows 
 ## Release channels and the VM plan
 
 - **winget:** the first version (pull request #450585, `jozuern.Tunero`, updated to 1.6.0 on 2026-12-08) is still in review. A release that comes out before it is merged needs the winget workflow run by hand from the newest tag once it is (CONTRIBUTING, Releases step 4). Chocolatey offers the current version and Scoop's bucket follows every release.
-- **New VM plan rows** (section 1 and 6 of [vm-test-plan.md](vm-test-plan.md)): a failed start after a self-update (needs a signed release newer than the installed one), and the code signing rows with a signed release.
+- **New VM plan rows** (section 1 of [vm-test-plan.md](vm-test-plan.md)): a failed start after a self-update (needs a signed release newer than the installed one), and the code signing rows with a signed release.
+- **Published screenshots:** the four pictures and `flow.gif` in the README (`docs/screenshots`) are from 1.4.35 and show the navigation and the Tweaks page as they were before the pages were regrouped. Render them again in the VM, dark mode, before the next release.
 
 ## From the audit of 2026-10-30
 
@@ -27,6 +28,8 @@ All 229 findings are fixed in code. What only the VM can prove: the sign-out hol
 All 261 findings are fixed in code, one by keeping what it named (below); the large files of earlier audits are split into smaller ones by pure moves. What stays open:
 
 - **VM rows without a result yet** ([vm-test-plan.md](vm-test-plan.md)): FAT32 and exFAT drives (export, export over an existing file, self-update), Unused program folders on PATH, Uninstall that ends early or hangs, the new steps of the Health, Tools, Scheduled tasks and Startup snapshot rows, and in VM 4c a 20 s network drop during the download and the emptied boot mount after a hard restart.
+- **VM rows added after the audit:** Laptop screen (the navigation pane at 1920 x 1080 with 125 %) and Technical details (off on a first start).
+- **Overview, from the verdict to Apply recommended:** the card with the button stands at the end of the page, below the results and the profile. A link under the readiness line, like the one to Manual checks, would save the scroll; it needs a PC with recommendations to look at, so it waits for the VM.
 - **`RegistryKeyAction`** has no producer yet. It stays for a whole-key Delete of the Autoruns-style startup locations, which Startup can only delete value by value today; a backup now refuses a key it cannot read in full.
 - **Structure, in a session that works in the file anyway:** Remove apps gets a `ProgramsViewModel` of its own instead of sharing `AppsViewModel` with Install & update; the real adapters are built only in `AppServices` (eight places build them elsewhere), so the Cleanup, Startup and Apps view models can be tested without `null!` services; `InstallMediaSystem` moves to Services; P/Invokes move to `LibraryImport` only in files that change anyway.
 

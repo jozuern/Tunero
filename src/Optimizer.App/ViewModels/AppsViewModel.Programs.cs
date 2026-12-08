@@ -144,11 +144,29 @@ public sealed partial class AppsViewModel
         {
             if (row.IsInstalling) continue;
             var now = row.App.IsInstalled(programs);
+            // Found by its pattern: from here on the read alone says whether the app is there.
+            if (now) _installedHere.Remove(row.App.Id);
+            else if (_installedHere.Contains(row.App.Id)) continue;
             if (now == row.Installed) continue;
             row.Installed = now;
             row.StateText = now ? Loc.Instance["Apps_Installed"] : "";
             if (now && _upgrades is { } upgrades) row.ShowUpdate(upgrades.FirstOrDefault(u => string.Equals(u.Id, row.App.Id, StringComparison.OrdinalIgnoreCase)));
         }
+    }
+
+    /// <summary>
+    /// Apps winget installed from this page that no read of the programs has found yet. The catalog cannot detect every
+    /// app (DirectX registers no program, and a pattern can miss the name an installer registers): the read that follows
+    /// an install would turn such a row back to "not installed" a moment after winget reported success.
+    /// </summary>
+    private readonly HashSet<string> _installedHere = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>winget reported success for this row's app.</summary>
+    internal void ShowInstalled(AppRow row)
+    {
+        _installedHere.Add(row.App.Id);
+        row.Installed = true;
+        row.StateText = Loc.Instance["Apps_Installed"];
     }
 
     /// <summary>Runs the program's own uninstaller (see <see cref="Programs.Command"/> for when it runs elevated).</summary>
@@ -177,6 +195,9 @@ public sealed partial class AppsViewModel
                     return;
                 }
                 var msi = await MsiFoldersAsync([row.Program]);
+                // An earlier try may still wait for this program to go: this run looks for its leftovers itself, and
+                // the read of the list below must not start a second search for it.
+                _awaitingRemoval.Remove(row.Program.RegistryKey);
                 var code = await RunUninstaller(command, CancellationToken.None);
                 if (code is null)
                 {
@@ -278,6 +299,8 @@ public sealed partial class AppsViewModel
                     {
                         // Stop ends the wait for a running uninstaller too (one that hangs without a window kept the queue,
                         // the change gate and the window's Close); the uninstaller itself goes on.
+                        // The queue searches the leftovers of what it saw go: not a second time through an earlier try.
+                        _awaitingRemoval.Remove(row.Program.RegistryKey);
                         var code = await RunUninstaller(command!, stop.Token);
                         // Started as the user, or ended at once after starting a copy of itself: wait for the entry to go.
                         if (code is null || Programs.Succeeded(code.Value)) await WaitUntilGoneAsync(row.Program, stop.Token);
@@ -385,6 +408,8 @@ public sealed partial class AppsViewModel
                 if (now == last) break;
                 last = now;
             }
+            // Without the environment variables: the PATH entry of a program often outlives its uninstall, and the
+            // folder it names is what was left behind.
             return ProgramLeftovers.FindAll(removed, roots, InUseEvidence().Paths, user);
         });
         foreach (var (program, l) in found)
@@ -435,8 +460,11 @@ public sealed partial class AppsViewModel
             var roots = LeftoverRoots.ForPc(services.ProfilePath);
             var (inUse, failed) = await Task.Run(() =>
             {
-                var used = InUseEvidence().Paths;
-                var nowUsed = picked.Where(r => r.Leftover.Kind == LeftoverKind.Folder && Path.Exists(r.Path) && !ProgramLeftovers.MayOffer(r.Path, roots, used)).ToList();
+                // Each row by the evidence that offered it: an unused folder (no program named) also by the environment variables.
+                var evidence = InUseEvidence();
+                var (used, usedAll) = (evidence.Paths, evidence.AllPaths);
+                var nowUsed = picked.Where(r => r.Leftover.Kind == LeftoverKind.Folder && Path.Exists(r.Path)
+                                                && !ProgramLeftovers.MayOffer(r.Path, roots, r.ProgramName.Length == 0 ? usedAll : used)).ToList();
                 // Gone already (the uninstaller finished after the check): nothing left to move.
                 var notMoved = picked.Except(nowUsed).Where(r => Path.Exists(r.Path) && !StorageAnalyzer.RecycleLeftover(r.Path)).ToList();
                 return (nowUsed, notMoved);

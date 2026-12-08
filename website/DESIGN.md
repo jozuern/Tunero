@@ -30,7 +30,7 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
    or whose effect it has not confirmed, is not in the demo. The Tunero icon on the desktop pulses until it is
    opened.
 2. **Tunero.** A recreation of the real app in its Fluent look (navigation rail, cards, toggle switches): Overview,
-   Scan, Tweaks, Changes. Check titles, ratings, summaries and the scan's check count come from the catalog. The scan
+   Tweaks, Startup, Remove apps, Changes. Check titles, ratings, summaries and the scan's check count come from the catalog. The scan
    walks through every check and finds the fixed demo set of problems: the display at 60 Hz of 144 and the processor
    turbo blocked by the power plan (both rated 5), plus many startup programs. Turbo is fixed by the tweak the catalog
    names for it, which on this PC carries the rating the catalog gives it when turbo is blocked (4, with the app's
@@ -144,7 +144,7 @@ sheets.
   for the island's scripts, so they load with the page instead of after it, and the page asks for the wallpaper's still
   with the page.
 - Checks: `npm run build` runs `astro check` (the .astro and .ts files), `svelte-check` with warnings as errors (the
-  .svelte files) and the build; `npm test` the node tests in `src/lib`; `npm run test:e2e` the browser tests in `e2e/`
+  .svelte files) and the build; `npm test` the node tests in `src`; `npm run test:e2e` the browser tests in `e2e/`
   against the built site (Playwright with Chromium: `npx playwright install chromium` once, or `CHROMIUM_PATH` for a
   Chromium already there). The browser tests hold what broke once and was fixed by hand: windows in reach on a small
   screen, the focus on open, minimize and Esc, the session after a reload and a language switch, the boot once per

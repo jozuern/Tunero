@@ -828,6 +828,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
             PawnIoText = Loc.Instance["Apps_NoWinget"];
             return;
         }
+        if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Sensors_PawnIoTitle"], Loc.Instance["Sensors_PawnIoText"], Loc.Instance["Apps_Install"])) return;
         await RunWorkAsync("install PawnIO", async () =>
         {

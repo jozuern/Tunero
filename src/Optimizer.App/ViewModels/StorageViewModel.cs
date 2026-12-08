@@ -777,6 +777,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
         // The Recycle Bin belongs to the account this process runs as. With a separate admin account (or Administrator
         // protection) that is not the signed-in user's bin: say so before deleting.
         if (Elevation is { UserMismatch: true } e) text += "\n\n" + Loc.Instance.Format("Storage_RecycleOtherAccount", e.ProcessUser);
+        if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Storage_RecycleTitle"], text, Loc.Instance["Storage_Recycle"])) return;
 
         var move = recycle ?? (items => StorageAnalyzer.RecycleItems(items, rules.Protected, rules.Kept));

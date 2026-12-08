@@ -6,8 +6,8 @@ Easier for newcomers: plainer page intros, a calmer default view and a navigatio
 
 ### Changed
 
-- **Navigation:** Services & tasks, Tools and Windows install media move to a new last group, Advanced; Technical details is off on a first start.
-- **Overview:** the verdict counts Manual checks too, the readiness line says what 100 means, and the profile card says why the profile was suggested.
+- **Navigation:** Services & tasks, Tools and Windows install media move to a new last group, Advanced; laptop screens keep the page names instead of icons only; Technical details is off on a first start.
+- **Overview:** the verdict counts Manual checks too, the readiness line says what 100 means, the profile card says why it was suggested, and an Insider PC gets one banner, not two.
 - **Tweaks:** "Already set" instead of "Already on", a legend for the impact bars, and tweaks your profile advises against in a closed group.
 - **Clearer pages:** each page intro says who needs it; Startup tags, start types, SFC and DISM, throttling and DNS are explained in plain words.
 - **Remove apps** says up front that removing cannot be undone; **Install & update** has a Find an app box.
@@ -16,13 +16,14 @@ Easier for newcomers: plainer page intros, a calmer default view and a navigatio
 
 ### Fixed
 
+- **Undo** restores both sides of a power setting.
+- **Windows Update repair** no longer leaves the update services stopped.
 - **Services preset:** switching it off again works without a new scan.
 - **FAT32 and exFAT drives:** exports to a USB stick and the self-update from one work again.
 - **Remove apps:** Stop ends a hung quiet uninstall, and folders on the PATH are never offered as unused.
 - **Checks:** a failed read shows as unknown instead of passing or disappearing.
 - **Windows install media:** a short network outage no longer throws away the download.
 - **Screen readers** hear every info bar's message and each build stage's state.
-- **Website:** no longer claims that Tunero undoes everything.
 
 ## 1.6.0
 

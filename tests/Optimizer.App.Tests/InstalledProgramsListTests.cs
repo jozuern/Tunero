@@ -60,6 +60,45 @@ public sealed class InstalledProgramsListTests : IDisposable
         Assert.Equal(Loc.Instance["Programs_SelectHint"], page.ProgramSelectionText);
     }
 
+    /// <summary>
+    /// The read of the programs that follows an install leaves "Installed" on an app it cannot find: the catalog has no
+    /// pattern for some apps, and an installer may register late. Once a read finds the app, the reads say again whether
+    /// it is there, so its uninstall shows.
+    /// </summary>
+    [Fact]
+    public async Task AnAppInstalledHereStaysInstalledUntilAReadFindsIt()
+    {
+        var page = await Page(_fx, "Contoso Tool");
+        page.ShowApps();
+        var undetectable = page.Apps.First(r => r.App.Detect.Length <= 1);
+        var discord = page.Apps.Single(r => r.App.Id == "Discord.Discord");
+        Assert.False(undetectable.Installed);
+        Assert.False(discord.Installed);
+        page.ShowInstalled(undetectable);
+        page.ShowInstalled(discord);
+
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        Assert.True(undetectable.Installed);
+        Assert.Equal(Loc.Instance["Apps_Installed"], undetectable.StateText);
+        Assert.True(discord.Installed);
+
+        // A language switch builds the rows again: they keep it too.
+        page.ShowApps();
+        Assert.True(page.Apps.Single(r => r.App.Id == undetectable.App.Id).Installed);
+        discord = page.Apps.Single(r => r.App.Id == "Discord.Discord");
+        Assert.True(discord.Installed);
+
+        // The installer has registered Discord, then the user uninstalls it: the row follows the reads again.
+        RegistryValue.Write(_fx.Pc.Registry, Hive.Machine, $@"{Uninstall}\Discord", "DisplayName", "string", "Discord");
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        Assert.True(discord.Installed);
+        using (var key = _fx.Pc.Registry.Open(Hive.Machine, Uninstall, writable: true))
+            key!.DeleteSubKeyTree("Discord");
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        Assert.False(discord.Installed);
+        Assert.Equal("", discord.StateText);
+    }
+
     [Fact]
     public async Task TheCountReadsAsOnStartup()
     {

@@ -31,7 +31,9 @@ public static class HardwareReport
             Technical =
             [
                 f.I("elevated", p.Elevation?.IsElevated), f.I("managed", p.Managed?.IsManaged),
-                f.I("insider", p.Os.FlightingActive), f.I("processUser", p.Elevation?.ProcessUser), f.I("sessionUser", p.Elevation?.SessionUser),
+                // With the values Windows stores for it (branch, ring), which the Overview's banner leaves out.
+                f.I("insider", p.Os is { FlightingActive: true, FlightingDetail: { Length: > 0 } flighting } ? $"{f.Value(true)} ({flighting})" : p.Os.FlightingActive),
+                f.I("processUser", p.Elevation?.ProcessUser), f.I("sessionUser", p.Elevation?.SessionUser),
                 f.I("adminProtection", p.Elevation?.AdministratorProtection), f.I("hypervisor", p.System?.HypervisorPresent),
             ],
         });

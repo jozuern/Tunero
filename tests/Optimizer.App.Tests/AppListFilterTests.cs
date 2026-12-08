@@ -9,8 +9,10 @@ namespace Optimizer.App.Tests;
 /// <summary>
 /// Install &amp; update without winget or WMI: the reviewed list filtered by the search field and the category box, in the
 /// order of the usage profile, and the drivers tab's verdict (or why the drivers could not be read). Nothing is read
-/// from this PC: the drivers come from the test, the installed programs from the fake scan result (none).
+/// from this PC: the drivers come from the test, the installed programs from the fake scan result (none). One test
+/// switches the language, so the class runs in the collection that keeps such tests apart.
 /// </summary>
+[Collection(nameof(ChangeGateCollection))]
 public sealed class AppListFilterTests
 {
     private static AppsViewModel ListPage(Func<string?> goal)
@@ -92,6 +94,65 @@ public sealed class AppListFilterTests
 
         Assert.Equal(Loc.Instance["Drv_SummaryOk"], AppsViewModel.Summary([], read: true));
         Assert.Null(AppsViewModel.Summary([], read: false));
+    }
+
+    /// <summary>
+    /// A language switch hands the category and sort boxes their options with new texts. A real ComboBox drops its
+    /// selection with the old options and writes null into the bound property: the page puts the choice back, so the box
+    /// does not stand empty and the list keeps its filter.
+    /// </summary>
+    [Fact]
+    public void ALanguageSwitchKeepsTheChosenCategoryAndSort()
+    {
+        var language = Loc.Instance.Language;
+        var page = ListPage(() => "gaming");
+        string? category = null, sort = null;
+        object? shownCategory = null, shownSort = null;
+        Exception? error = null;
+        var sta = new Thread(() =>
+        {
+            try
+            {
+                var categories = Box(page, nameof(AppsViewModel.AppCategories), nameof(AppsViewModel.AppCategory));
+                var sorts = Box(page, nameof(AppsViewModel.ProgramSorts), nameof(AppsViewModel.ProgramSort));
+                categories.SelectedValue = "browsers";
+                sorts.SelectedValue = "size";
+
+                Loc.Instance.SetLanguage(language == "de" ? "en" : "de");
+                page.RelabelFilters();
+
+                (category, sort) = (page.AppCategory, page.ProgramSort);
+                (shownCategory, shownSort) = (categories.SelectedValue, sorts.SelectedValue);
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+            finally
+            {
+                Loc.Instance.SetLanguage(language);
+            }
+        });
+        sta.SetApartmentState(ApartmentState.STA);
+        sta.Start();
+        sta.Join();
+
+        Assert.Null(error);
+        Assert.Equal("browsers", category);
+        Assert.Equal("size", sort);
+        Assert.Equal("browsers", shownCategory);
+        Assert.Equal("size", shownSort);
+        Assert.All(page.ShownApps, r => Assert.Equal("browsers", Category(r)));
+    }
+
+    /// <summary>A box bound like the ones on the pages: the options as its list, the chosen key both ways.</summary>
+    private static System.Windows.Controls.ComboBox Box(AppsViewModel page, string options, string chosen)
+    {
+        var box = new System.Windows.Controls.ComboBox { SelectedValuePath = nameof(FilterOption.Key), DataContext = page };
+        box.SetBinding(System.Windows.Controls.ItemsControl.ItemsSourceProperty, new System.Windows.Data.Binding(options));
+        box.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedValueProperty,
+            new System.Windows.Data.Binding(chosen) { Mode = System.Windows.Data.BindingMode.TwoWay });
+        return box;
     }
 
     /// <summary>A broken WMI fails the drivers alone: the tab says why, and nothing claims that no driver is old.</summary>

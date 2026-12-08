@@ -301,10 +301,16 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// <summary>Tweaks page: the search, the view or the impact filter leave nothing (not while the first scan runs).</summary>
     public bool TweaksNoMatch => Profile is not null && Tweaks.Count == 0;
 
-    /// <summary>The list is empty and no summary card says why (the card names the passed checks and the switch).</summary>
-    public bool AdvisorEmpty => Profile is not null && AdvisorItems.Count == 0 && AdvisorSummaryTitle is null;
+    /// <summary>
+    /// The list is empty and neither the summary card nor the line over the list says why (the card names the passed
+    /// checks and the switch).
+    /// </summary>
+    public bool AdvisorEmpty => Profile is not null && AdvisorItems.Count == 0 && AdvisorSummaryTitle is null && AdvisorSummaryCaption is null;
 
-    /// <summary>Manual checks page: what was checked and how it came out, above the list (which hides the passed ones).</summary>
+    /// <summary>
+    /// Manual checks page, when nothing needs the user: the title of the card that says so, above the list (which hides
+    /// the passed checks). Null with problems: they are the list itself.
+    /// </summary>
     [ObservableProperty] private string? _advisorSummaryTitle;
     [ObservableProperty] private string? _advisorSummaryText;
     [ObservableProperty] private bool _advisorAllGood;
@@ -316,6 +322,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private string? _advisorSummaryCaption;
 
     partial void OnAdvisorSummaryTitleChanged(string? value) => OnPropertyChanged(nameof(AdvisorEmpty));
+
+    partial void OnAdvisorSummaryCaptionChanged(string? value) => OnPropertyChanged(nameof(AdvisorEmpty));
 
     private void BuildAdvisorSummary()
     {
@@ -333,7 +341,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         var unknown = all.Count(f => f.Status == FindingStatus.Unknown);
         var notes = all.Count(f => f.Status == FindingStatus.Info);
         AdvisorAllGood = problems == 0;
-        AdvisorSummaryTitle = problems == 0 ? Loc.Instance["Advisor_SummaryGood"] : Loc.Instance.Format("Advisor_SummaryProblems", problems);
+        AdvisorSummaryTitle = problems == 0 ? Loc.Instance["Advisor_SummaryGood"] : null;
         // "9 checked: 1 with a problem, 7 passed, 1 could not be checked", parts of zero left out (like the counts on the
         // Tweaks page)
         var parts = new[]

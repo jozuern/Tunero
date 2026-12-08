@@ -65,7 +65,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
 
     /// <summary>
     /// Asks winget which installed packages have a newer version in its repository (it reads its catalog from Microsoft;
-    /// started by the user, nothing is installed) and marks the list's apps: Update stays only where there is one.
+    /// started by the user, nothing is installed) and marks the list's apps: Update shows only on rows it found one for.
     /// </summary>
     [RelayCommand]
     private async Task CheckUpdatesAsync()
@@ -147,8 +147,8 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         finally
         {
             IsUpdatingAll = false;
-            // What the last check found is out of date now: the rows show their buttons again until the next check. A run
-            // that was refused (another change was running) changed nothing, so the check stays.
+            // A run may have updated some apps, so what the last check found no longer holds: no row offers Update until
+            // the next check. A run that was refused (another change was running) changed nothing, so the check stays.
             if (ran && _upgrades is not null)
             {
                 _upgrades = null;
@@ -238,10 +238,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         if (_drivers is null) return LoadAsync();
         ShowManagers();
         ShowApps();
-        OnPropertyChanged(nameof(ProgramSorts));
-        OnPropertyChanged(nameof(ProgramSort));
-        OnPropertyChanged(nameof(AppCategories));
-        OnPropertyChanged(nameof(AppCategory));
+        RelabelFilters();
         // The rows stay (an uninstall may write to one); sizes and dates follow the new language, in the search too.
         foreach (var row in _allPrograms) row.Relabel();
         UpdateProgramSearch();
@@ -268,7 +265,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             if (r.IsInstalling) running[r.App.Id] = r;
         Apps.Clear();
         foreach (var a in CatalogData.Current.Apps.Apps)
-            Apps.Add(running.TryGetValue(a.Id, out var busy) ? busy : new AppRow(a, lang, a.IsInstalled(programs)));
+            Apps.Add(running.TryGetValue(a.Id, out var busy) ? busy : new AppRow(a, lang, a.IsInstalled(programs) || _installedHere.Contains(a.Id)));
         ShowUpgrades();
         FilterApps();
     }
@@ -279,6 +276,21 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     [ObservableProperty] private string _wingetQuery = "";
 
     partial void OnWingetQueryChanged(string value) => FilterApps();
+
+    /// <summary>
+    /// The sort and category options in the new language. A box that gets options with other texts drops its selection
+    /// with the old ones and writes null into the property it is bound to (the box stood empty and the list showed
+    /// everything again): the choice is put back after each list.
+    /// </summary>
+    internal void RelabelFilters()
+    {
+        var sort = ProgramSort ?? "name";
+        OnPropertyChanged(nameof(ProgramSorts));
+        ProgramSort = sort;
+        var category = AppCategory ?? "";
+        OnPropertyChanged(nameof(AppCategories));
+        AppCategory = category;
+    }
 
     /// <summary>The category the list shows; "" for all of them.</summary>
     [ObservableProperty] private string _appCategory = "";
@@ -422,8 +434,8 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             if (!await RunWorkAsync($"install {row.App.Id}", async () =>
                 {
                     var code = await Winget.InstallAsync(services.Context.Processes, winget, row.App, progress, CancellationToken.None);
-                    row.Installed = Winget.IsSuccess(code);
-                    row.StateText = row.Installed ? Loc.Instance["Apps_Installed"] : Loc.Instance.Format("Apps_Failed", $"0x{code:X8}");
+                    if (Winget.IsSuccess(code)) ShowInstalled(row);
+                    else (row.Installed, row.StateText) = (false, Loc.Instance.Format("Apps_Failed", $"0x{code:X8}"));
                 }))
                 row.StateText = "";
         }

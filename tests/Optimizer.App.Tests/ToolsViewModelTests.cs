@@ -137,6 +137,34 @@ public sealed class ToolsViewModelTests : IDisposable
     }
 
     /// <summary>
+    /// While another change runs, the tools that ask first say so at once: nobody reads and confirms a question only to
+    /// be refused afterwards (as on Remove apps and Cleanup).
+    /// </summary>
+    [Fact]
+    public async Task WhileAnotherChangeRunsNoToolAsks()
+    {
+        var page = await Page();
+        var winsock = page.QuickFixRows.Single(r => r.Fix.Id == "Winsock");
+        Assert.True(winsock.Fix.Confirm);
+        // The page's own read of the Windows features has run by now: only what the three commands start counts.
+        var started = _fx.Pc.Processes.Calls.Count;
+        ChangeGate.Instance.Busy = true;
+        try
+        {
+            await page.RepairUpdateCommand.ExecuteAsync(null);
+            await page.RestartExplorerCommand.ExecuteAsync(null);
+            await page.RunQuickFixCommand.ExecuteAsync(winsock);
+        }
+        finally
+        {
+            ChangeGate.Instance.Busy = false;
+        }
+        Assert.Empty(_fx.Dialogs.Asked);
+        Assert.Equal(started, _fx.Pc.Processes.Calls.Count);
+        Assert.Equal(3, _fx.Host.Results.Count(r => r == (Loc.Instance["Change_Busy"], InfoBarSeverity.Warning)));
+    }
+
+    /// <summary>
     /// The network fixes in the order to try them: the flush and the address renewal first, the resets that need a
     /// restart last (the caption above them says to go from top to bottom).
     /// </summary>

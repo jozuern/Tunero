@@ -118,6 +118,30 @@ public sealed class ProgramUninstallTests : IDisposable
     }
 
     /// <summary>
+    /// The first try left the program listed (its uninstaller may still run); a second try removes it. Its leftovers are
+    /// searched once, not once by the uninstall and once more by the read of the list that still waited for it to go.
+    /// </summary>
+    [Fact]
+    public async Task ASecondTryThatRemovesAWaitingProgramSearchesItsLeftoversOnce()
+    {
+        Install("Contoso Tool");
+        var tries = 0;
+        var page = await Page((_, _) =>
+        {
+            if (++tries == 2) Remove("Contoso Tool");
+            return Task.FromResult<int?>(0);
+        });
+
+        await page.UninstallProgramCommand.ExecuteAsync(Assert.Single(page.ProgramRows));
+        Assert.Equal(Loc.Instance["Programs_MaybeStillRunning"], Assert.Single(page.ProgramRows).StateText);
+        Assert.Empty(_leftoverSearches);
+
+        await page.UninstallProgramCommand.ExecuteAsync(Assert.Single(page.ProgramRows));
+        Assert.Empty(page.ProgramRows);
+        Assert.Equal("Contoso Tool", Assert.Single(Assert.Single(_leftoverSearches)).Name);
+    }
+
+    /// <summary>
     /// A read keeps the row of a program that did not change (an uninstall may be writing to it); a program that changed
     /// gets a new row that keeps its tick.
     /// </summary>
