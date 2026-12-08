@@ -15,8 +15,11 @@ public sealed partial class MediaStageRow(MediaStage stage) : ObservableObject
 
     public string Title => Loc.Instance[$"Media_Stage_{Stage}"];
 
+    /// <summary>Done by the saved build a resume goes on from (no time: this run did not take any); its note says so.</summary>
+    public bool FromSavedBuild { get; init; }
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsWaiting), nameof(IsRunning), nameof(IsDone), nameof(IsFailed), nameof(IsStopped), nameof(StateText), nameof(Note))]
+    [NotifyPropertyChangedFor(nameof(IsWaiting), nameof(IsRunning), nameof(IsDone), nameof(IsFailed), nameof(IsStopped), nameof(StateText), nameof(AccessibleName), nameof(Note))]
     private MediaStageState _state = MediaStageState.Waiting;
 
     /// <summary>What the stage is doing (the package being removed, the file being copied), or why it failed.</summary>
@@ -46,8 +49,9 @@ public sealed partial class MediaStageRow(MediaStage stage) : ObservableObject
         ? t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture) : t.ToString(@"m\:ss", CultureInfo.InvariantCulture)
         : "";
 
-    /// <summary>The line under the title: the detail, else "Stopped" or "Not run"; null when there is nothing to say.</summary>
+    /// <summary>The line under the title: the detail, else "From the saved build", "Stopped" or "Not run"; null when there is nothing to say.</summary>
     public string? Note => Detail is { Length: > 0 } detail ? detail
+        : FromSavedBuild ? Loc.Instance["Media_StageSaved"]
         : State == MediaStageState.Stopped ? Loc.Instance["Media_StageStopped"]
         : State == MediaStageState.NotRun ? Loc.Instance["Media_StageNotRun"]
         : null;
@@ -63,6 +67,15 @@ public sealed partial class MediaStageRow(MediaStage stage) : ObservableObject
         _ => "Media_StageWaiting",
     }];
 
-    // What screen readers announce for this item in a list.
-    public override string ToString() => $"{Title}, {StateText}";
+    /// <summary>"Unpacking the image, Done": the title's name for screen readers, so they hear the state with the stage.</summary>
+    public string AccessibleName => $"{Title}, {StateText}";
+
+    /// <summary>The texts that come from the language (title, state and the notes that are no detail) in the new one.</summary>
+    public void Relabel()
+    {
+        OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(StateText));
+        OnPropertyChanged(nameof(AccessibleName));
+        OnPropertyChanged(nameof(Note));
+    }
 }

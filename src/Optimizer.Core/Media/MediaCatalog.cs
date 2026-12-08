@@ -60,7 +60,7 @@ public static class MediaCatalog
                     if (location.ValueKind != JsonValueKind.Object) continue;
                     if (!string.Equals(Text(location, "FileName"), "products.cab", StringComparison.OrdinalIgnoreCase)) continue;
                     if (!Uri.TryCreate(Text(location, "Url"), UriKind.Absolute, out var url)) return null;
-                    if (!location.TryGetProperty("Size", out var size) || !size.TryGetInt64(out var bytes)) return null;
+                    if (!location.TryGetProperty("Size", out var size) || size.ValueKind != JsonValueKind.Number || !size.TryGetInt64(out var bytes)) return null;
                     var digest = new byte[32];
                     if (Text(location, "Digest") is not { } text || !Convert.TryFromBase64String(text, digest, out var written) || written != 32) return null;
                     return new CabLocation(url, bytes, digest);

@@ -300,7 +300,7 @@
                                     <ui:TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Caption}" Text="{l:Tr Storage_TreemapHint}" Margin="0,4,0,0" />
                                     <!-- The legend: every group color with its name (the colors are the data, never decoration). Only
                                          the groups the map shows (code-behind, by Tag), so no color has to be matched in vain. -->
-                                    <WrapPanel x:Name="Legend" DockPanel.Dock="Bottom" Margin="0,8,0,0" AutomationProperties.Name="{l:Tr Storage_Legend}">
+                                    <WrapPanel x:Name="Legend" DockPanel.Dock="Bottom" Margin="0,8,0,0">
                                         <StackPanel Orientation="Horizontal" Margin="0,0,16,4" Tag="Video">
                                             <Border Width="12" Height="12" CornerRadius="2" Background="{DynamicResource TreemapVideoBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                             <ui:TextBlock FontTypography="Caption" Text="{l:Tr Storage_GroupVideo}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />

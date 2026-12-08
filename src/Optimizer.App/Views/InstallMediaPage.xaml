@@ -373,7 +373,7 @@
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
                         <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.AllowUnsupported}" AutomationProperties.Name="{l:Tr Media_UnsupportedTitle}" Margin="16,0,12,0" />
-                        <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="ShieldError24" />
+                        <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="ShieldError24" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
                         <StackPanel>
                             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_UnsupportedTitle}" />
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_UnsupportedText}" Margin="0,4,0,0" />
@@ -396,7 +396,7 @@
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
                         <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.PreventDeviceEncryption}" AutomationProperties.Name="{l:Tr Media_EncryptionTitle}" Margin="16,0,12,0" />
-                        <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="LockOpen24" />
+                        <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="LockOpen24" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
                         <StackPanel>
                             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_EncryptionTitle}" />
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_EncryptionText}" Margin="0,4,0,0" />
@@ -416,7 +416,7 @@
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
                         <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.NoReservedStorage}" AutomationProperties.Name="{l:Tr Media_ReservedTitle}" Margin="16,0,12,0" />
-                        <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="Storage24" />
+                        <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="Storage24" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
                         <StackPanel>
                             <WrapPanel>
                                 <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_ReservedTitle}" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -437,7 +437,7 @@
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
                         <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.AllowUnsupportedUpgrades}" AutomationProperties.Name="{l:Tr Media_UpgradesTitle}" Margin="16,0,12,0" />
-                        <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="ArrowUpload24" />
+                        <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="ArrowUpload24" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
                         <StackPanel>
                             <WrapPanel>
                                 <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_UpgradesTitle}" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -478,8 +478,9 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
-                                    <!-- The state glyph: one of these five shows; the words are in AutomationProperties.Name and the note -->
-                                    <Grid Width="20" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,1,0,0" AutomationProperties.Name="{Binding StateText}">
+                                    <!-- The state glyph: one of these five shows; the words are in the title's AutomationProperties.Name
+                                         (a Grid has no automation peer, so a name on it reaches nobody) -->
+                                    <Grid Width="20" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,1,0,0">
                                         <ui:SymbolIcon Symbol="Circle20" FontSize="16" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
                                                        Visibility="{Binding IsWaiting, Converter={StaticResource BoolToVisibility}}" />
                                         <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16"
@@ -491,7 +492,7 @@
                                         <ui:SymbolIcon Symbol="Stop20" Filled="True" FontSize="16" Foreground="{DynamicResource SystemFillColorCautionBrush}"
                                                        Visibility="{Binding IsStopped, Converter={StaticResource BoolToVisibility}}" />
                                     </Grid>
-                                    <ui:TextBlock Grid.Column="1" FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" />
+                                    <ui:TextBlock Grid.Column="1" FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" AutomationProperties.Name="{Binding AccessibleName}" />
                                     <ui:TextBlock Grid.Column="2" Style="{StaticResource Caption}" Text="{Binding DurationText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16,0,0,0" />
                                     <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2">
                                     <ui:TextBlock TextWrapping="Wrap" Text="{Binding Note}"
@@ -637,9 +638,8 @@
                 <StackPanel VerticalAlignment="Center">
                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding InstallMedia.SummaryText}" TextWrapping="Wrap" />
                     <!-- Each part on its own, side by side: a line breaks between two parts, never inside one ("zu installierende /
-                         Apps: 2"). Read as one text by screen readers (the name of the list). -->
+                         Apps: 2"). Screen readers read the parts as texts one after the other (the list itself has no peer). -->
                     <ItemsControl ItemsSource="{Binding InstallMedia.SummaryChangeParts}" Margin="0,2,0,0" Focusable="False"
-                                  AutomationProperties.Name="{Binding InstallMedia.SummaryChangesText}"
                                   Visibility="{Binding InstallMedia.SummaryChangesText, Converter={StaticResource NullToVisibility}}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

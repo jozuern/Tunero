@@ -25,6 +25,14 @@ internal static class InstallMediaDemo
         }
     }
 
+    /// <summary>Sample minutes per stage for the stage list of a finished sample build.</summary>
+    public static readonly IReadOnlyDictionary<MediaStage, int> Minutes = new Dictionary<MediaStage, int>
+    {
+        [MediaStage.Download] = 21, [MediaStage.Check] = 1, [MediaStage.Unpack] = 12, [MediaStage.Apps] = 3, [MediaStage.Parts] = 1,
+        [MediaStage.Settings] = 1, [MediaStage.Shrink] = 2, [MediaStage.Compress] = 9, [MediaStage.Files] = 1, [MediaStage.Iso] = 4,
+        [MediaStage.Verify] = 1,
+    };
+
     /// <summary>
     /// The first run fails in Unpack with a sample DISM error, every later one succeeds. With <see cref="Freeze"/> the run
     /// stops in the middle of Apps (at half, on a sample package) and waits for Stop.
@@ -45,11 +53,9 @@ internal static class InstallMediaDemo
         private async Task<MediaBuildResult> RunAsync(MediaRequest request, IProgress<MediaProgress> progress, MediaStage from, CancellationToken ct)
         {
             var fail = _runs++ == 0 && !Freeze;
-            foreach (var stage in new[] { MediaStage.Download, MediaStage.Check, MediaStage.Unpack, MediaStage.Apps, MediaStage.Parts, MediaStage.Files, MediaStage.Iso, MediaStage.Verify })
+            // The stages a real build of this request begins, so the page's list turns every row (an own ISO has no download).
+            foreach (var stage in MediaBuild.PlannedStages(request).Where(s => s >= from))
             {
-                if (stage < from) continue;
-                if (stage == MediaStage.Apps && request.RemoveApps.Count == 0 && request.RemoveUnreviewed.Count == 0) continue;
-                if (stage == MediaStage.Parts && request.RemoveParts.Count == 0) continue;
                 progress.Report(new MediaProgress(stage, null, null));
                 if (Freeze && stage == MediaStage.Apps)
                 {

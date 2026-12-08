@@ -659,7 +659,6 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Storage_TreemapTipFile" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="Storage_TreemapTipFolder" xml:space="preserve"><value>{0} in {1:N0} Dateien</value></data>
   <data name="Storage_TreemapTipFolderOne" xml:space="preserve"><value>{0} in 1 Datei</value></data>
-  <data name="Storage_Legend" xml:space="preserve"><value>Dateitypen</value></data>
   <data name="Storage_GroupVideo" xml:space="preserve"><value>Video</value></data>
   <data name="Storage_GroupAudio" xml:space="preserve"><value>Audio</value></data>
   <data name="Storage_GroupImages" xml:space="preserve"><value>Bilder</value></data>
@@ -1883,10 +1882,10 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Reapply_UserFolderManual" xml:space="preserve"><value>Verfügbar, wenn Tunero in einem Ordner liegt, den nur Administratoren ändern können (Programme oder winget bzw. Chocolatey für alle Benutzer): Die Aufgabe startet es ohne Nachfrage mit Administratorrechten.</value></data>
   <data name="Nav_InstallMedia" xml:space="preserve"><value>Installationsmedium</value></data>
   <data name="Media_Title" xml:space="preserve"><value>Windows-Installationsmedium</value></data>
-  <data name="Media_Intro" xml:space="preserve"><value>Erstellt eine Windows-11-ISO für eine Neuinstallation: weniger vorinstallierte Apps, keine Fragen zum Konto und Tuneros Profil bei der ersten Anmeldung.</value></data>
+  <data name="Media_Intro" xml:space="preserve"><value>Zum Neuinstallieren von Windows oder Einrichten eines anderen PCs: Erstelle eine Windows-11-ISO für einen USB-Stick, mit weniger vorinstallierten Apps, ohne Fragen zum Konto und mit Tuneros Profil bei der ersten Anmeldung. Für die Nutzung dieses PCs brauchst du sie nicht.</value></data>
   <data name="Media_SourceTitle" xml:space="preserve"><value>Quelle</value></data>
   <data name="Media_UseDownload" xml:space="preserve"><value>Neuestes Windows 11 von Microsoft herunterladen</value></data>
-  <data name="Media_UseDownloadHint" xml:space="preserve"><value>Tunero fragt Microsofts Medienkatalog nach der neuesten Version und lädt beim Erstellen das Windows-Abbild (etwa 6 GB) von Microsofts Servern. Jede Datei wird mit der SHA-256-Prüfsumme aus dem Katalog geprüft.</value></data>
+  <data name="Media_UseDownloadHint" xml:space="preserve"><value>Tunero fragt Microsofts Medienkatalog nach der neuesten Version und lädt beim Erstellen das Windows-Abbild (etwa 6 GB) von Microsofts Servern. Tunero prüft jede Datei mit Microsofts Prüfsumme (SHA-256), damit ein beschädigter Download auffällt.</value></data>
   <data name="Media_CheckCatalog" xml:space="preserve"><value>Nach neuester Version suchen</value></data>
   <data name="Media_CatalogStep_search" xml:space="preserve"><value>Katalogsuche</value></data>
   <data name="Media_CatalogStep_cab" xml:space="preserve"><value>Katalog-Download</value></data>
@@ -1953,9 +1952,9 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Media_UnsupportedDetail" xml:space="preserve"><value>Tunero schreibt die Werte, die das Setup dafür liest, in die Antwortdatei. Laut Microsoft erhält ein solcher PC außerdem keinen Support von Microsoft. Microsoft dokumentiert diese Werte nicht.</value></data>
   <data name="Media_CompressionTitle" xml:space="preserve"><value>Installationsabbild</value></data>
   <data name="Media_CompressionFaster" xml:space="preserve"><value>Schneller erstellen</value></data>
-  <data name="Media_CompressionFasterText" xml:space="preserve"><value>Windows bleibt in install.wim. Das Erstellen geht schneller, die ISO-Datei wird größer.</value></data>
+  <data name="Media_CompressionFasterText" xml:space="preserve"><value>Das Erstellen geht schneller, die ISO-Datei wird größer (install.wim).</value></data>
   <data name="Media_CompressionSmaller" xml:space="preserve"><value>Kleinere ISO-Datei</value></data>
-  <data name="Media_CompressionSmallerText" xml:space="preserve"><value>Windows wird in install.esd stärker komprimiert gespeichert. Die ISO-Datei wird kleiner; das Erstellen dauert länger und braucht währenddessen Platz für beide Abbilder.</value></data>
+  <data name="Media_CompressionSmallerText" xml:space="preserve"><value>Die ISO-Datei wird kleiner; das Erstellen dauert länger und braucht währenddessen Platz für beide Abbilder (install.esd).</value></data>
   <data name="Media_UnsupportedSourceSupport" xml:space="preserve"><value>Microsoft: Windows 11 auf Geräten, die die Mindestsystemanforderungen nicht erfüllen</value></data>
   <data name="Media_UnsupportedSourceSpecs" xml:space="preserve"><value>Microsoft: Spezifikationen und Systemanforderungen für Windows 11</value></data>
   <data name="Media_EncryptionTitle" xml:space="preserve"><value>Geräteverschlüsselung ausgeschaltet lassen</value></data>

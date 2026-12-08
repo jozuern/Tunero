@@ -65,6 +65,11 @@ public class MediaDownloadTests
         return response;
     }
 
+    /// <summary>No wait before a resume: the tests drop connections on purpose and would wait seconds each time.</summary>
+    private static TimeSpan NoWait(int attempt) => TimeSpan.Zero;
+
+    private static MediaDownload Fast(HttpMessageHandler handler) => new(handler) { ResumeDelay = NoWait };
+
     private static HttpResponseMessage Dropping(byte[] data, int failAfter) =>
         new(HttpStatusCode.OK) { Content = new StreamContent(new BrokenStream(data, failAfter, _ => throw new IOException("connection dropped"))) };
 
@@ -72,7 +77,7 @@ public class MediaDownloadTests
     {
         var folder = TestFolders.Create("mediadl");
         var target = Path.Combine(folder, "test.esd");
-        using var download = stallTimeout is { } stall ? new MediaDownload(handler) { StallTimeout = stall } : new MediaDownload(handler);
+        using var download = stallTimeout is { } stall ? new MediaDownload(handler) { StallTimeout = stall, ResumeDelay = NoWait } : Fast(handler);
         await download.DownloadAsync("esd", new Uri(EsdUrl), target, data.Length, SHA256.HashData(data), null, CancellationToken.None);
         return (folder, target);
     }
@@ -82,7 +87,7 @@ public class MediaDownloadTests
     {
         var folder = TestFolders.Create("mediadl");
         var target = Path.Combine(folder, "test.esd");
-        using var download = new MediaDownload(handler);
+        using var download = Fast(handler);
         var error = await Record.ExceptionAsync(() =>
             download.DownloadAsync("esd", new Uri(url), target, data.Length, hash ?? SHA256.HashData(data), null, CancellationToken.None));
         Assert.NotNull(error);
@@ -125,7 +130,7 @@ public class MediaDownloadTests
         try
         {
             var target = Path.Combine(folder, "test.esd");
-            using var download = new MediaDownload(new FakeHandler((_, _) => Ok(data)));
+            using var download = Fast(new FakeHandler((_, _) => Ok(data)));
             var error = await Assert.ThrowsAsync<MediaDownloadException>(() =>
                 download.DownloadAsync("esd", new Uri(EsdUrl), target, data.Length + 1, SHA256.HashData(data), null, CancellationToken.None));
             Assert.Equal("esd", error.Step);
@@ -165,11 +170,12 @@ public class MediaDownloadTests
         finally { TestFolders.Delete(folder); }
     }
 
+    /// <summary>The first round brings 1000 bytes; the three resumes after it bring none (the network is gone), so the fourth drop ends it.</summary>
     [Fact]
-    public async Task GivesUpAfterThreeResumes()
+    public async Task GivesUpAfterThreeResumesWithoutProgress()
     {
         var data = Body(1 << 20);
-        var handler = new FakeHandler((_, _) => Dropping(data, 1000));
+        var handler = new FakeHandler((_, n) => n == 1 ? Dropping(data, 1000) : throw new HttpRequestException("No such host is known."));
         var (folder, target, error) = await RunFailing(handler, data);
         try
         {
@@ -179,6 +185,45 @@ public class MediaDownloadTests
             Assert.False(File.Exists(target + ".part"));
         }
         finally { TestFolders.Delete(folder); }
+    }
+
+    /// <summary>A line that drops again and again but brings bytes every time finishes: only drops in a row without progress count.</summary>
+    [Fact]
+    public async Task DropsWithProgressBetweenThemDoNotUseUpTheResumes()
+    {
+        var data = Body(1 << 20);
+        const int Chunk = 128 * 1024;
+        var handler = new FakeHandler((request, _) =>
+        {
+            var from = (int)(request.Headers.Range?.Ranges.Single().From ?? 0);
+            var slice = data[from..];
+            var response = new HttpResponseMessage(from == 0 ? HttpStatusCode.OK : HttpStatusCode.PartialContent)
+            {
+                Content = new StreamContent(new BrokenStream(slice, Math.Min(Chunk, slice.Length), _ => from + Chunk >= data.Length
+                    ? ValueTask.FromResult(0)
+                    : throw new IOException("connection dropped"))),
+            };
+            if (from > 0) response.Content.Headers.ContentRange = new ContentRangeHeaderValue(from, data.Length - 1, data.Length);
+            return response;
+        });
+        var (folder, target) = await Run(handler, data);
+        try
+        {
+            Assert.Equal(8, handler.Requests.Count);
+            Assert.Equal(data, File.ReadAllBytes(target));
+        }
+        finally { TestFolders.Delete(folder); }
+    }
+
+    /// <summary>The wait grows with the drops in a row, so a short outage (Wi-Fi reconnecting) is waited out.</summary>
+    [Fact]
+    public void ResumesWaitLongerEachTime()
+    {
+        using var download = new MediaDownload(new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK)));
+        var waits = Enumerable.Range(1, MediaDownload.MaxResumes).Select(download.ResumeDelay).ToList();
+        Assert.All(waits, w => Assert.True(w >= TimeSpan.FromSeconds(1)));
+        Assert.Equal(waits.OrderBy(w => w), waits);
+        Assert.True(waits.Sum(w => w.TotalSeconds) >= 30);
     }
 
     [Fact]
@@ -259,7 +304,7 @@ public class MediaDownloadTests
             var target = Path.Combine(folder, "test.esd");
             File.WriteAllText(target, "old");
             var handler = new FakeHandler((_, _) => Ok(data));
-            using var download = new MediaDownload(handler);
+            using var download = Fast(handler);
             await Assert.ThrowsAsync<MediaDownloadException>(() =>
                 download.DownloadAsync("cab", new Uri(EsdUrl), target, data.Length, SHA256.HashData(data), null, CancellationToken.None));
             Assert.Equal("old", File.ReadAllText(target));
@@ -276,7 +321,7 @@ public class MediaDownloadTests
         try
         {
             var target = Path.Combine(folder, "test.cab");
-            using var download = new MediaDownload(new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.NotFound)));
+            using var download = Fast(new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.NotFound)));
             var error = await Assert.ThrowsAsync<MediaDownloadException>(() =>
                 download.DownloadAsync("cab", new Uri(EsdUrl), target, data.Length, SHA256.HashData(data), null, CancellationToken.None));
             Assert.Equal("cab", error.Step);
@@ -304,7 +349,7 @@ public class MediaDownloadTests
         try
         {
             var target = Path.Combine(folder, "test.esd");
-            using var download = new MediaDownload(handler);
+            using var download = Fast(handler);
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
                 download.DownloadAsync("esd", new Uri(EsdUrl), target, data.Length, SHA256.HashData(data), null, cts.Token));
             Assert.False(File.Exists(target));
@@ -342,7 +387,7 @@ public class MediaDownloadTests
         try
         {
             var last = (Done: 0L, Total: 0L);
-            using var download = new MediaDownload(new FakeHandler((_, _) => Ok(data)));
+            using var download = Fast(new FakeHandler((_, _) => Ok(data)));
             await download.DownloadAsync("esd", new Uri(EsdUrl), Path.Combine(folder, "a.esd"), data.Length, SHA256.HashData(data),
                 new SynchronousProgress(p => last = p), CancellationToken.None);
             Assert.Equal((data.Length, data.Length), last);
@@ -359,7 +404,7 @@ public class MediaDownloadTests
     public async Task SearchPostsTheBody()
     {
         var handler = new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("[]", Encoding.UTF8, "application/json") });
-        using var download = new MediaDownload(handler);
+        using var download = Fast(handler);
         var json = await download.SearchAsync("amd64", CancellationToken.None);
         Assert.Equal("[]", json);
         var request = Assert.Single(handler.Requests);
@@ -372,7 +417,7 @@ public class MediaDownloadTests
     [Fact]
     public async Task SearchErrorStatusFailsWithTheStep()
     {
-        using var download = new MediaDownload(new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.InternalServerError)));
+        using var download = Fast(new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.InternalServerError)));
         var error = await Assert.ThrowsAsync<MediaDownloadException>(() => download.SearchAsync("amd64", CancellationToken.None));
         Assert.Equal("search", error.Step);
     }
@@ -381,7 +426,7 @@ public class MediaDownloadTests
     public async Task SearchAnswerOverOneMegabyteIsRefused()
     {
         var big = new string('x', (1 << 20) + 10);
-        using var download = new MediaDownload(new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(big) }));
+        using var download = Fast(new FakeHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(big) }));
         var error = await Assert.ThrowsAsync<MediaDownloadException>(() => download.SearchAsync("amd64", CancellationToken.None));
         Assert.Equal("search", error.Step);
     }
@@ -443,7 +488,7 @@ public class MediaDownloadTests
     public async Task SearchDoesNotFollowARedirectToAForeignHost()
     {
         var handler = new FakeHandler((_, _) => Redirect("https://evil.example/x"));
-        using var download = new MediaDownload(handler);
+        using var download = Fast(handler);
         var error = await Assert.ThrowsAsync<MediaDownloadException>(() => download.SearchAsync("amd64", CancellationToken.None));
         Assert.Equal("search", error.Step);
         Assert.Single(handler.Requests);
@@ -475,7 +520,7 @@ public class MediaDownloadTests
         try
         {
             var target = Path.Combine(folder, "test.esd");
-            using var download = new MediaDownload(handler) { OpenPart = p => new FaultyFile(p, fail: true) };
+            using var download = new MediaDownload(handler) { OpenPart = p => new FaultyFile(p, fail: true), ResumeDelay = NoWait };
             var error = await Assert.ThrowsAsync<MediaDownloadException>(() =>
                 download.DownloadAsync("esd", new Uri(EsdUrl), target, data.Length, SHA256.HashData(data), null, CancellationToken.None));
             Assert.Equal("esd", error.Step);
@@ -495,7 +540,7 @@ public class MediaDownloadTests
         try
         {
             var target = Path.Combine(folder, "test.esd");
-            using var download = new MediaDownload(new FakeHandler((_, _) => Ok(data))) { OpenPart = p => new FaultyFile(p, fail: false) };
+            using var download = new MediaDownload(new FakeHandler((_, _) => Ok(data))) { OpenPart = p => new FaultyFile(p, fail: false), ResumeDelay = NoWait };
             var error = await Assert.ThrowsAsync<MediaDownloadException>(() =>
                 download.DownloadAsync("esd", new Uri(EsdUrl), target, data.Length, SHA256.HashData(data), null, CancellationToken.None));
             Assert.Equal("esd", error.Step);
@@ -529,7 +574,7 @@ public class MediaDownloadTests
     {
         var data = Body(1024);
         var target = Path.Combine(Path.GetTempPath(), "pco-nonexistent-" + Guid.NewGuid().ToString("N"), "x.esd");
-        using var download = new MediaDownload(new FakeHandler((_, _) => Ok(data)));
+        using var download = Fast(new FakeHandler((_, _) => Ok(data)));
         var error = await Assert.ThrowsAsync<MediaDownloadException>(() =>
             download.DownloadAsync("cab", new Uri(EsdUrl), target, data.Length, SHA256.HashData(data), null, CancellationToken.None));
         Assert.Equal("cab", error.Step);
@@ -559,7 +604,7 @@ public class MediaDownloadTests
         {
             var target = Path.Combine(folder, "a.esd");
             var existedAtFinal = false;
-            using var download = new MediaDownload(new FakeHandler((_, _) => Ok(data)));
+            using var download = Fast(new FakeHandler((_, _) => Ok(data)));
             await download.DownloadAsync("esd", new Uri(EsdUrl), target, data.Length, SHA256.HashData(data),
                 new SynchronousProgress(p => { if (p.Done == p.Total) existedAtFinal = File.Exists(target); }), CancellationToken.None);
             Assert.True(existedAtFinal);
@@ -575,7 +620,7 @@ public class MediaDownloadTests
         try
         {
             var handler = new FakeHandler((_, _) => Ok(data));
-            using var download = new MediaDownload(handler);
+            using var download = Fast(handler);
             await Assert.ThrowsAsync<MediaDownloadException>(() =>
                 download.DownloadAsync("esd", new Uri(EsdUrl), Path.Combine(folder, "a.esd"), data.Length + 5, SHA256.HashData(data), null, CancellationToken.None));
             Assert.Single(handler.Requests);

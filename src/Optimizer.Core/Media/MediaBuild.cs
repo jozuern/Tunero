@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -115,15 +116,39 @@ public sealed class MediaBuildException(MediaStage stage, string message, int? c
     /// <summary>The ISO is open in another program (mounted in Explorer, for example): the page can say so.</summary>
     public bool InUse => InnerException is IsoAttachException { InUse: true };
 
-    /// <summary>Every <see cref="Key"/> the build uses; the page needs a text for each.</summary>
-    public static IReadOnlyList<string> Keys { get; } =
-    [
-        "Media_OutputInvalid", "Media_OutputLink", "Media_OutputReadOnly", "Media_OutputInUse", "Media_OutputNotLocal",
-        "Media_OutputMoveFailed", "Media_SourceMissing", "Media_WorkFolderFailed",
-        "Media_NotEnoughSpace", "Media_NotWindows11", "Media_NotX64", "Media_NoUefiBoot", "Media_EditionMissing",
-        "Media_ImageCheckFailed", "Media_Unhealthy", "Media_FilesCheckFailed", "Media_BootImageAnswerFile", "Media_IsoInUse",
-        "Media_VerifyFailed", "Media_SettingsFailed", "Media_ResumeInvalid",
-    ];
+    /// <summary>Every <see cref="Key"/> the build uses (the constants of <see cref="MediaFailureKeys"/>); the page needs a text for each.</summary>
+    public static IReadOnlyList<string> Keys { get; } = typeof(MediaFailureKeys).GetFields(BindingFlags.Public | BindingFlags.Static)
+        .Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!).ToList();
+}
+
+/// <summary>
+/// The Strings keys of the reasons a build can fail with (<see cref="MediaBuildException.Key"/>). The build raises them only
+/// through these constants, so a key it raises or a rule matches (<see cref="MediaBuild.KeepsSavedBuild"/>) is in
+/// <see cref="MediaBuildException.Keys"/> by construction, and a typo does not compile.
+/// </summary>
+public static class MediaFailureKeys
+{
+    public const string OutputInvalid = "Media_OutputInvalid";
+    public const string OutputLink = "Media_OutputLink";
+    public const string OutputReadOnly = "Media_OutputReadOnly";
+    public const string OutputInUse = "Media_OutputInUse";
+    public const string OutputNotLocal = "Media_OutputNotLocal";
+    public const string OutputMoveFailed = "Media_OutputMoveFailed";
+    public const string SourceMissing = "Media_SourceMissing";
+    public const string WorkFolderFailed = "Media_WorkFolderFailed";
+    public const string NotEnoughSpace = "Media_NotEnoughSpace";
+    public const string NotWindows11 = "Media_NotWindows11";
+    public const string NotX64 = "Media_NotX64";
+    public const string NoUefiBoot = "Media_NoUefiBoot";
+    public const string EditionMissing = "Media_EditionMissing";
+    public const string ImageCheckFailed = "Media_ImageCheckFailed";
+    public const string Unhealthy = "Media_Unhealthy";
+    public const string FilesCheckFailed = "Media_FilesCheckFailed";
+    public const string BootImageAnswerFile = "Media_BootImageAnswerFile";
+    public const string IsoInUse = "Media_IsoInUse";
+    public const string VerifyFailed = "Media_VerifyFailed";
+    public const string SettingsFailed = "Media_SettingsFailed";
+    public const string ResumeInvalid = "Media_ResumeInvalid";
 }
 
 /// <summary>
@@ -353,13 +378,11 @@ public sealed class MediaBuild(IMediaSteps steps)
         var found = new List<ResumableBuild>();
         try
         {
-            foreach (var drive in steps.LocalDrives())
-                foreach (var listed in steps.LeftoverWorkFolders(drive))
-                {
-                    var folder = listed.TrimEnd('\\');
-                    if (!IsWorkFolderName(Path.GetFileName(folder)) || IsHeldByABuild(folder) || HasMountContent(folder)) continue;
-                    if (SavedBuild(folder) is { } checkpoint) found.Add(new ResumableBuild(folder, checkpoint) { Bytes = SizeOf(folder) });
-                }
+            foreach (var folder in LeftoverFolders())
+            {
+                if (IsHeldByABuild(folder) || HasMountContent(folder)) continue;
+                if (SavedBuild(folder) is { } checkpoint) found.Add(new ResumableBuild(folder, checkpoint) { Bytes = SizeOf(folder) });
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
@@ -391,12 +414,19 @@ public sealed class MediaBuild(IMediaSteps steps)
     /// </summary>
     public bool HasLeftovers(bool keepSaved = true)
     {
-        var folders = steps.LocalDrives().SelectMany(steps.LeftoverWorkFolders).Select(f => f.TrimEnd('\\'))
-            .Where(f => IsWorkFolderName(Path.GetFileName(f))).ToList();
+        var folders = LeftoverFolders();
         if (folders.Count == 0) return false;
         if (!keepSaved || folders.Any(f => HasMountContent(f) || SavedBuild(f) is null)) return true;
         return steps.DismCommandLines() is not { Count: 0 };
     }
+
+    /// <summary>
+    /// The work folders at the roots of the local fixed drives, without a trailing backslash and each once: the one list that
+    /// <see cref="FindResumable"/>, <see cref="HasLeftovers"/>, the cleanup and its wait for DISM agree on.
+    /// </summary>
+    private List<string> LeftoverFolders() =>
+        steps.LocalDrives().SelectMany(steps.LeftoverWorkFolders).Select(f => f.TrimEnd('\\'))
+            .Where(f => IsWorkFolderName(Path.GetFileName(f))).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     /// <summary>The checkpoint of a leftover folder that is kept for a resume: trusted, readable and not expired; else null.</summary>
     private MediaCheckpoint? SavedBuild(string folder) =>
@@ -474,8 +504,8 @@ public sealed class MediaBuild(IMediaSteps steps)
     /// </summary>
     internal static bool KeepsSavedBuild(Exception failure, MediaStage stage) => failure switch
     {
-        MediaBuildException { Key: "Media_NotWindows11" or "Media_NotX64" or "Media_NoUefiBoot" or "Media_EditionMissing" or "Media_Unhealthy" or "Media_BootImageAnswerFile" } => false,
-        MediaBuildException { Key: "Media_ImageCheckFailed" } => stage is not (MediaStage.Check or MediaStage.Unpack),
+        MediaBuildException { Key: MediaFailureKeys.NotWindows11 or MediaFailureKeys.NotX64 or MediaFailureKeys.NoUefiBoot or MediaFailureKeys.EditionMissing or MediaFailureKeys.Unhealthy or MediaFailureKeys.BootImageAnswerFile } => false,
+        MediaBuildException { Key: MediaFailureKeys.ImageCheckFailed } => stage is not (MediaStage.Check or MediaStage.Unpack),
         _ => true,
     };
 
@@ -533,9 +563,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             if (folder is not null && !folders.Contains(folder, StringComparer.OrdinalIgnoreCase)) folders.Add(folder);
         }
         foreach (var image in mounted) Add(WorkFolderOf(image.Dir));
-        foreach (var drive in steps.LocalDrives())
-            foreach (var folder in steps.LeftoverWorkFolders(drive))
-                if (IsWorkFolderName(Path.GetFileName(folder.TrimEnd('\\')))) Add(folder.TrimEnd('\\'));
+        foreach (var folder in LeftoverFolders()) Add(folder);
         if (folders.Count == 0) return;
 
         steps.Log("Cleaning up after an earlier build: " + string.Join(", ", folders));
@@ -588,6 +616,23 @@ public sealed class MediaBuild(IMediaSteps steps)
             if (StillMounted(folder)) continue;
             if (saved.Contains(folder, StringComparer.OrdinalIgnoreCase))
             {
+                // Resume and Discard need empty mount folders: what /Cleanup-Mountpoints left there, with no image listed in
+                // the folder any more, goes (a leftover in the same state is deleted as a whole).
+                if (HasMountContent(folder))
+                {
+                    if (!cleanedUp)
+                    {
+                        steps.Log($"No mount listed for {folder}, but its mount folder is not empty: cleaning up DISM mount points");
+                        still = await CleanUpMountPointsAsync(steps, ct);
+                        cleanedUp = true;
+                        if (StillMounted(folder)) continue;
+                    }
+                    if (EmptyMountFolders(folder) is { } error)
+                    {
+                        Warn(steps, $"{folder} kept, but it cannot be resumed: its mount folder could not be emptied ({error.Message})");
+                        continue;
+                    }
+                }
                 steps.Log($"{folder} kept: a saved build can resume from it");
                 continue;
             }
@@ -609,6 +654,25 @@ public sealed class MediaBuild(IMediaSteps steps)
             if (!still.Any(m => IsInside(m.Dir, folder))) return false;
             Warn(steps, $"{folder} kept: an image is still mounted in it");
             return true;
+        }
+
+        Exception? EmptyMountFolders(string folder)
+        {
+            try
+            {
+                foreach (var name in new[] { MountFolder, BootMountFolder })
+                {
+                    var dir = Path.Combine(folder, name);
+                    if (!Directory.Exists(dir) || !SafeDelete.HasNoLinks(dir)) continue;
+                    SecureFolder.DeleteTree(dir);
+                    steps.Log($"Emptied {dir}: DISM lists no image in it");
+                }
+                return null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return ex;
+            }
         }
 
         Exception? TryDelete(string folder)
@@ -663,11 +727,7 @@ public sealed class MediaBuild(IMediaSteps steps)
     /// </summary>
     private async Task<IReadOnlyList<string>?> WaitForDismAsync(CancellationToken ct)
     {
-        var leftovers = steps.LocalDrives()
-            .SelectMany(steps.LeftoverWorkFolders)
-            .Select(f => f.TrimEnd('\\'))
-            .Where(f => IsWorkFolderName(Path.GetFileName(f)))
-            .ToList();
+        var leftovers = LeftoverFolders();
         var clock = Stopwatch.StartNew();
         var busy = DismBusyFolders(leftovers);
         if (busy is null) return Unreadable();
@@ -866,7 +926,20 @@ public sealed class MediaBuild(IMediaSteps steps)
     {
         private readonly Stopwatch _clock = new();
         private MediaStage _stage;
-        private string? _work, _media, _mount, _bootMount, _workIso, _sha256;
+        private string? _workIso, _sha256;
+
+        /// <summary>The work folder and the folders in it, from <see cref="UseWorkFolder"/> on; null before.</summary>
+        private WorkPaths? _paths;
+
+        /// <summary>The work folder's paths; a stage that runs before <see cref="UseWorkFolder"/> fails with a clear message.</summary>
+        private WorkPaths Paths => _paths ?? throw new InvalidOperationException("The work folder is not set yet.");
+
+        private sealed record WorkPaths(string Work)
+        {
+            public string Media => Path.Combine(Work, "media");
+            public string Mount => Path.Combine(Work, MountFolder);
+            public string BootMount => Path.Combine(Work, BootMountFolder);
+        }
         private long _isoBytes;
         private WorkFolder? _workFolder;
 
@@ -879,14 +952,14 @@ public sealed class MediaBuild(IMediaSteps steps)
         /// <summary>The page's choices with Setup's language set to one the chosen image has (<see cref="AnswersFor"/>).</summary>
         private AnswerChoices _answers = r.Answers;
 
-        private string Sources => Path.Combine(_media!, "sources");
+        private string Sources => Path.Combine(Paths.Media, "sources");
         private string InstallWim => Path.Combine(Sources, "install.wim");
         private string InstallEsd => Path.Combine(Sources, "install.esd");
 
         /// <summary>The install image the media ends with: install.esd after the Compress stage, else install.wim.</summary>
         private string InstallImageName => r.Compression == MediaCompression.Recovery ? "install.esd" : "install.wim";
         private string BootWim => Path.Combine(Sources, "boot.wim");
-        private string TuneroFolder => Path.Combine(_media!, TuneroOnMedia);
+        private string TuneroFolder => Path.Combine(Paths.Media, TuneroOnMedia);
 
         /// <summary>
         /// Runs the build, or with <paramref name="resumeFolder"/> goes on with the build saved there (<see cref="ResumeAsync"/>).
@@ -934,7 +1007,7 @@ public sealed class MediaBuild(IMediaSteps steps)
                     else
                     {
                         // The files an earlier Unpack left are unpacked again from the checked ESD.
-                        if (Path.Exists(_media)) SecureFolder.DeleteTree(_media!);
+                        if (Path.Exists(Paths.Media)) SecureFolder.DeleteTree(Paths.Media);
                     }
                     CheckResumeSpace(saved);
                 }
@@ -984,7 +1057,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             // A folder that cannot be deleted now must never be offered for Resume at the next start.
             ForgetCheckpoint();
             ReleaseLock();
-            if (!await DeleteWorkFolderAsync()) Warn(steps, $"work folder {_work} stays until the next start of Tunero removes it");
+            if (!await DeleteWorkFolderAsync()) Warn(steps, $"work folder {Paths.Work} stays until the next start of Tunero removes it");
             steps.Log($"Cleanup done in {_clock.Elapsed:hh\\:mm\\:ss}");
             steps.Log("Build finished: " + r.OutputIso);
             return new MediaBuildResult(r.OutputIso, _isoBytes, _sha256!) { LogPath = steps.LogPath };
@@ -1028,7 +1101,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             var key = ex switch
             {
                 MediaBuildException m => m.Key,
-                IsoAttachException { InUse: true } => "Media_IsoInUse",
+                IsoAttachException { InUse: true } => MediaFailureKeys.IsoInUse,
                 _ => null,
             };
             // An exception of a step keeps its cause inside, so InUse still sees an IsoAttachException.
@@ -1052,17 +1125,14 @@ public sealed class MediaBuild(IMediaSteps steps)
 
         private Task Dism(string arguments, Func<Task> call) => LoggedAsync(steps, arguments, call);
 
-        private string Esd => Path.Combine(_work!, "image.esd");
+        private string Esd => Path.Combine(Paths.Work, "image.esd");
 
         /// <summary>Sets the work folder and the paths in it; it must be absolute.</summary>
         private void UseWorkFolder(string work)
         {
-            if (!Path.IsPathFullyQualified(work)) throw Fail($"The work folder {work} is not an absolute path.", "Media_WorkFolderFailed");
-            _work = work;
-            steps.Log("Work folder " + _work);
-            _media = Path.Combine(_work, "media");
-            _mount = Path.Combine(_work, MountFolder);
-            _bootMount = Path.Combine(_work, BootMountFolder);
+            if (!Path.IsPathFullyQualified(work)) throw Fail($"The work folder {work} is not an absolute path.", MediaFailureKeys.WorkFolderFailed);
+            _paths = new WorkPaths(work);
+            steps.Log("Work folder " + work);
         }
 
         // ---- checkpoints ----
@@ -1077,8 +1147,8 @@ public sealed class MediaBuild(IMediaSteps steps)
         {
             try
             {
-                DurableFile.WriteAllText(Path.Combine(_work!, MediaCheckpoint.ChoicesFileName), MediaRequestFile.FromRequest(r).ToJson());
-                checkpoint.Save(_work!);
+                DurableFile.WriteAllText(Path.Combine(Paths.Work, MediaCheckpoint.ChoicesFileName), MediaRequestFile.FromRequest(r).ToJson());
+                checkpoint.Save(Paths.Work);
                 _checkpoint = checkpoint;
                 steps.Log($"Checkpoint {checkpoint.Kind} saved: a failure or Stop from here on keeps the work folder for Resume");
             }
@@ -1094,7 +1164,7 @@ public sealed class MediaBuild(IMediaSteps steps)
         /// </summary>
         private async Task SaveImageReadyAsync(string build)
         {
-            var copy = Path.Combine(_work!, MediaCheckpoint.BootWimCopy);
+            var copy = Path.Combine(Paths.Work, MediaCheckpoint.BootWimCopy);
             try
             {
                 File.Copy(BootWim, copy, overwrite: true);
@@ -1112,7 +1182,7 @@ public sealed class MediaBuild(IMediaSteps steps)
         private void DropDownloadCheckpoint()
         {
             if (_checkpoint is null) return;
-            MediaCheckpoint.Delete(_work!);
+            MediaCheckpoint.Delete(Paths.Work);
             _checkpoint = null;
             steps.Log("Checkpoint Downloaded removed with the ESD: a failure from here on deletes the work folder");
         }
@@ -1122,7 +1192,7 @@ public sealed class MediaBuild(IMediaSteps steps)
         {
             try
             {
-                MediaCheckpoint.Delete(_work!);
+                MediaCheckpoint.Delete(Paths.Work);
                 _checkpoint = null;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -1135,7 +1205,7 @@ public sealed class MediaBuild(IMediaSteps steps)
         private bool OnFolderDrive(string folder) =>
             !Path.IsPathFullyQualified(r.OutputIso) || Same(Path.GetPathRoot(Path.GetFullPath(folder)), Path.GetPathRoot(Path.GetFullPath(r.OutputIso)));
 
-        private MediaBuildException Refuse(string reason) => Fail("The saved build cannot be resumed: " + reason, "Media_ResumeInvalid");
+        private MediaBuildException Refuse(string reason) => Fail("The saved build cannot be resumed: " + reason, MediaFailureKeys.ResumeInvalid);
 
         /// <summary>
         /// Checks the saved build before anything in it is used: a trusted work folder whose lock this run takes, no image
@@ -1193,10 +1263,10 @@ public sealed class MediaBuild(IMediaSteps steps)
         private void RestoreReadyMedia(MediaCheckpoint saved)
         {
             if (File.Exists(BootWim)) File.SetAttributes(BootWim, FileAttributes.Normal);
-            File.Copy(Path.Combine(_work!, MediaCheckpoint.BootWimCopy), BootWim, overwrite: true);
+            File.Copy(Path.Combine(Paths.Work, MediaCheckpoint.BootWimCopy), BootWim, overwrite: true);
             using (var stream = File.OpenRead(BootWim))
                 if (!Same(Convert.ToHexString(SHA256.HashData(stream)), saved.BootSha256))
-                    throw Fail("boot.wim does not match the saved copy after it was put back.", "Media_ResumeInvalid");
+                    throw Fail("boot.wim does not match the saved copy after it was put back.", MediaFailureKeys.ResumeInvalid);
             steps.Log("boot.wim put back from the saved copy");
             if (Path.Exists(TuneroFolder))
             {
@@ -1211,7 +1281,7 @@ public sealed class MediaBuild(IMediaSteps steps)
         /// <summary>The ISO an earlier run or this one wrote into the work folder (and its partial file): a resume writes it again.</summary>
         private void DeleteRunIso()
         {
-            foreach (var file in new[] { "output.iso", "output.iso.part" }.Select(f => Path.Combine(_work!, f)))
+            foreach (var file in new[] { "output.iso", "output.iso.part" }.Select(f => Path.Combine(Paths.Work, f)))
             {
                 if (!File.Exists(file)) continue;
                 File.SetAttributes(file, FileAttributes.Normal);
@@ -1225,15 +1295,14 @@ public sealed class MediaBuild(IMediaSteps steps)
             var output = r.OutputIso;
             if (!Path.IsPathFullyQualified(output) || !Same(Path.GetExtension(output), ".iso") || Directory.Exists(output) ||
                 Path.GetDirectoryName(output) is not { } folder || !Directory.Exists(folder))
-                throw Fail($"{output} is not a usable .iso file path in an existing folder.", "Media_OutputInvalid");
-            if (r.Source.IsoPath is { } source && Same(Path.GetFullPath(source), Path.GetFullPath(output))) throw Fail("The output file is the source ISO.", "Media_OutputInvalid");
+                throw Fail($"{output} is not a usable .iso file path in an existing folder.", MediaFailureKeys.OutputInvalid);
+            if (r.Source.IsoPath is { } source && Same(Path.GetFullPath(source), Path.GetFullPath(output))) throw Fail("The output file is the source ISO.", MediaFailureKeys.OutputInvalid);
             CheckOutputCanBeReplaced(output, folder);
         }
 
         private void CheckOutputAndSpace()
         {
             CheckOutput();
-            var output = r.OutputIso;
             long size;
             if (r.Source.Download is { } download)
             {
@@ -1243,7 +1312,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             {
                 var iso = Path.GetFullPath(r.Source.IsoPath!);
                 var info = new FileInfo(iso);
-                if (!info.Exists) throw Fail($"{iso} does not exist.", "Media_SourceMissing");
+                if (!info.Exists) throw Fail($"{iso} does not exist.", MediaFailureKeys.SourceMissing);
                 size = info.Length;
             }
             CheckSpace(NeededBytes(r.Source, size, r.Compression));
@@ -1264,7 +1333,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             }
             else
             {
-                CheckSpace(SizeOf(_media!) + Gigabyte);
+                CheckSpace(SizeOf(Paths.Media) + Gigabyte);
             }
         }
 
@@ -1272,7 +1341,7 @@ public sealed class MediaBuild(IMediaSteps steps)
         {
             var free = steps.FreeBytes(r.OutputIso);
             steps.Log($"Space: {needed} bytes needed, {free} free");
-            if (free < needed) throw Fail($"The output drive has {free} bytes free; the build needs {needed}.", "Media_NotEnoughSpace");
+            if (free < needed) throw Fail($"The output drive has {free} bytes free; the build needs {needed}.", MediaFailureKeys.NotEnoughSpace);
         }
 
         /// <summary>
@@ -1282,18 +1351,18 @@ public sealed class MediaBuild(IMediaSteps steps)
         /// </summary>
         private void CheckOutputCanBeReplaced(string output, string folder)
         {
-            if (!SafeDelete.HasNoLinks(folder)) throw Fail($"The output folder {folder} is or lies in a link.", "Media_OutputLink");
+            if (!SafeDelete.HasNoLinks(folder)) throw Fail($"The output folder {folder} is or lies in a link.", MediaFailureKeys.OutputLink);
             if (SafeDelete.AttributesAndTag(output) is not { } existing) return;   // no file of that name (or it cannot be read)
-            if ((existing.Attributes & (uint)FileAttributes.ReparsePoint) != 0) throw Fail($"{output} is a link.", "Media_OutputLink");
-            if ((existing.Attributes & (uint)FileAttributes.ReadOnly) != 0) throw Fail($"{output} is read-only.", "Media_OutputReadOnly");
+            if ((existing.Attributes & (uint)FileAttributes.ReparsePoint) != 0) throw Fail($"{output} is a link.", MediaFailureKeys.OutputLink);
+            if ((existing.Attributes & (uint)FileAttributes.ReadOnly) != 0) throw Fail($"{output} is read-only.", MediaFailureKeys.OutputReadOnly);
             // The final rename needs to delete the old file: open it for that, without following a link, and close it again.
             using var probe = Interop.Native.CreateFile(@"\\?\" + Path.GetFullPath(output), 0x00010000 /* DELETE */, 0x7 /* share all */, IntPtr.Zero,
                 Interop.Native.OpenExisting, 0x00200000 /* FILE_FLAG_OPEN_REPARSE_POINT */, IntPtr.Zero);
             if (probe.IsInvalid)
             {
                 var error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
-                if (error is 32 or 33) throw Fail($"{output} is open in another program (error {error}).", "Media_OutputInUse", error);
-                throw Fail($"{output} cannot be replaced (error {error}).", "Media_OutputInvalid", error);
+                if (error is 32 or 33) throw Fail($"{output} is open in another program (error {error}).", MediaFailureKeys.OutputInUse, error);
+                throw Fail($"{output} cannot be replaced (error {error}).", MediaFailureKeys.OutputInvalid, error);
             }
         }
 
@@ -1306,15 +1375,15 @@ public sealed class MediaBuild(IMediaSteps steps)
             var images = DismOutput.ParseWimInfo(await Dism(DismArgs.WimInfo(esd, null), () => steps.Dism.GetWimInfoAsync(esd, null, ct)));
             steps.Log($"{images.Count} images: " + string.Join("; ", images.Select(i => $"{i.Index} {i.Name}")));
             if (images.Count < 4 || !new[] { 1, 2, 3 }.All(n => images.Any(i => i.Index == n)))
-                throw Fail($"The downloaded file is not Windows setup media ({images.Count} images).", "Media_NotWindows11");
+                throw Fail($"The downloaded file is not Windows setup media ({images.Count} images).", MediaFailureKeys.NotWindows11);
             var (setup, _) = await DetailAsync(esd, 1);
             if (setup.Edition is not (null or "<undefined>"))
-                throw Fail($"Image 1 of the download is {setup.Name} (edition {setup.Edition}), not the setup files.", "Media_NotWindows11");
+                throw Fail($"Image 1 of the download is {setup.Name} (edition {setup.Edition}), not the setup files.", MediaFailureKeys.NotWindows11);
             foreach (var index in new[] { 2, 3 })
             {
                 var (boot, _) = await DetailAsync(esd, index);
                 if (!Same(boot.Edition, "WindowsPE") || !Same(boot.Architecture, "x64"))
-                    throw Fail($"Image {index} of the download is {boot.Name} ({boot.Edition}, {boot.Architecture}), not an x64 boot image.", "Media_NotWindows11");
+                    throw Fail($"Image {index} of the download is {boot.Name} ({boot.Edition}, {boot.Architecture}), not an x64 boot image.", MediaFailureKeys.NotWindows11);
             }
             return images;
         }
@@ -1322,13 +1391,13 @@ public sealed class MediaBuild(IMediaSteps steps)
         /// <summary>Index 1 is the setup files, 2 and 3 the boot images (3 is Setup and boots), the editions follow.</summary>
         private async Task<string> UnpackDownloadAsync(string esd, IReadOnlyList<WimImage> images)
         {
-            Directory.CreateDirectory(_media!);
-            await Dism(DismArgs.Apply(esd, 1, _media!), () => steps.Dism.ApplyAsync(esd, 1, _media!, Percent("setup"), ct));
+            Directory.CreateDirectory(Paths.Media);
+            await Dism(DismArgs.Apply(esd, 1, Paths.Media), () => steps.Dism.ApplyAsync(esd, 1, Paths.Media, Percent("setup"), ct));
             RequireUefiBoot();
             Directory.CreateDirectory(Sources);
             // DISM adds to an existing destination file: the images must start from nothing.
-            if (File.Exists(BootWim) || File.Exists(InstallWim) || File.Exists(Path.Combine(Sources, "install.esd")))
-                throw Fail("The setup files already hold a Windows image.", "Media_ImageCheckFailed");
+            if (File.Exists(BootWim) || File.Exists(InstallWim) || File.Exists(InstallEsd))
+                throw Fail("The setup files already hold a Windows image.", MediaFailureKeys.ImageCheckFailed);
             await Dism(DismArgs.Export(esd, 2, BootWim, false), () => steps.Dism.ExportAsync(esd, 2, BootWim, false, Percent("boot.wim"), ct));
             await Dism(DismArgs.Export(esd, 3, BootWim, true), () => steps.Dism.ExportAsync(esd, 3, BootWim, true, Percent("boot.wim"), ct));
             var chosen = await FindEditionAsync(esd, images.Where(i => i.Index > 3), byName: false);
@@ -1341,19 +1410,19 @@ public sealed class MediaBuild(IMediaSteps steps)
         /// <summary>Copies the ISO and replaces its install.wim or install.esd with the chosen image alone.</summary>
         private async Task<string> UnpackIsoAsync()
         {
-            await steps.IsoReader.CopyMediaAsync(r.Source.IsoPath!, _media!, Fraction(null), ct);
+            await steps.IsoReader.CopyMediaAsync(r.Source.IsoPath!, Paths.Media, Fraction(null), ct);
             RemoveOldSetupFiles();
             RequireUefiBoot();
             var wim = InstallWim;
-            var esd = Path.Combine(Sources, "install.esd");
+            var esd = InstallEsd;
             var source = (File.Exists(wim), File.Exists(esd)) switch
             {
                 (true, false) => wim,
                 (false, true) => esd,
-                (true, true) => throw Fail("The ISO has both sources\\install.wim and sources\\install.esd.", "Media_NotWindows11"),
-                _ => throw Fail("The ISO has no sources\\install.wim or sources\\install.esd.", "Media_NotWindows11"),
+                (true, true) => throw Fail("The ISO has both sources\\install.wim and sources\\install.esd.", MediaFailureKeys.NotWindows11),
+                _ => throw Fail("The ISO has no sources\\install.wim or sources\\install.esd.", MediaFailureKeys.NotWindows11),
             };
-            if (!File.Exists(BootWim)) throw Fail("The ISO has no sources\\boot.wim.", "Media_NotWindows11");
+            if (!File.Exists(BootWim)) throw Fail("The ISO has no sources\\boot.wim.", MediaFailureKeys.NotWindows11);
             var images = DismOutput.ParseWimInfo(await Dism(DismArgs.WimInfo(source, null), () => steps.Dism.GetWimInfoAsync(source, null, ct)));
             steps.Log($"{images.Count} images: " + string.Join("; ", images.Select(i => $"{i.Index} {i.Name}")));
 
@@ -1362,14 +1431,14 @@ public sealed class MediaBuild(IMediaSteps steps)
             {
                 (chosen, _) = await DetailAsync(source, index);
                 if (!Same(chosen.Edition, r.Edition) && !Same(chosen.Name, r.Edition))
-                    throw Fail($"Image {index} is {chosen.Name} ({chosen.Edition}), not {r.Edition}.", "Media_EditionMissing");
+                    throw Fail($"Image {index} is {chosen.Name} ({chosen.Edition}), not {r.Edition}.", MediaFailureKeys.EditionMissing);
                 CheckWindows11(chosen);
             }
             else
             {
                 chosen = await FindEditionAsync(source, images, byName: true);
             }
-            var exported = Path.Combine(_work!, "install.wim");
+            var exported = Path.Combine(Paths.Work, "install.wim");
             await Dism(DismArgs.Export(source, chosen.Index, exported, false), () => steps.Dism.ExportAsync(source, chosen.Index, exported, false, Percent("install.wim"), ct));
             File.SetAttributes(source, FileAttributes.Normal);
             File.Delete(source);
@@ -1387,19 +1456,19 @@ public sealed class MediaBuild(IMediaSteps steps)
             if (Directory.Exists(oem))
             {
                 var carried = Directory.EnumerateFiles(oem, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 })
-                    .Select(f => Path.GetRelativePath(_media!, f));
+                    .Select(f => Path.GetRelativePath(Paths.Media, f));
                 steps.Log(@"The ISO carries under sources\$OEM$: " + string.Join(", ", carried));
             }
             foreach (var file in OldAnswerFiles())
             {
-                steps.Log($"Removing {Path.GetRelativePath(_media!, file)} of the ISO");
+                steps.Log($"Removing {Path.GetRelativePath(Paths.Media, file)} of the ISO");
                 try
                 {
                     SafeDelete.DeleteFile(file);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
-                    throw Fail($"{Path.GetRelativePath(_media!, file)} on the ISO could not be removed: {ex.Message}", "Media_FilesCheckFailed");
+                    throw Fail($"{Path.GetRelativePath(Paths.Media, file)} on the ISO could not be removed: {ex.Message}", MediaFailureKeys.FilesCheckFailed);
                 }
             }
             if (Path.Exists(TuneroFolder))
@@ -1408,7 +1477,7 @@ public sealed class MediaBuild(IMediaSteps steps)
                 SecureFolder.DeleteTree(TuneroFolder);
             }
             if (OldAnswerFiles().Count > 0 || Path.Exists(TuneroFolder))
-                throw Fail("An answer file or Tunero copy on the ISO could not be removed.", "Media_FilesCheckFailed");
+                throw Fail("An answer file or Tunero copy on the ISO could not be removed.", MediaFailureKeys.FilesCheckFailed);
         }
 
         /// <summary>
@@ -1421,7 +1490,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             var windows = Path.Combine(Sources, "$OEM$", "$$");
             return
             [
-                .. Named(_media!, IsAnswerFileName),
+                .. Named(Paths.Media, IsAnswerFileName),
                 .. Named(Sources, IsAnswerFileName),
                 .. Named(Path.Combine(windows, "Panther"), IsAnswerFileName),
                 .. Named(Path.Combine(windows, @"Panther\Unattend"), IsAnswerFileName),
@@ -1432,8 +1501,8 @@ public sealed class MediaBuild(IMediaSteps steps)
 
         private void RequireUefiBoot()
         {
-            if (!IsoBoot.HasUefiBoot(_media!))
-                throw Fail($"The media has no UEFI boot files ({IsoBoot.UefiImage}, {IsoBoot.UefiLoader}).", "Media_NoUefiBoot");
+            if (!IsoBoot.HasUefiBoot(Paths.Media))
+                throw Fail($"The media has no UEFI boot files ({IsoBoot.UefiImage}, {IsoBoot.UefiLoader}).", MediaFailureKeys.NoUefiBoot);
         }
 
         /// <summary>
@@ -1449,9 +1518,9 @@ public sealed class MediaBuild(IMediaSteps steps)
                 steps.Log($"Image {detail.Index}: {detail.Name}, edition {detail.Edition}, {detail.Architecture}, {detail.Version}");
                 if (Same(detail.Edition, r.Edition) || (byName && Same(detail.Name, r.Edition))) found.Add(detail);
             }
-            if (found.Count == 0) throw Fail($"{Path.GetFileName(image)} has no image of edition {r.Edition}.", "Media_EditionMissing");
+            if (found.Count == 0) throw Fail($"{Path.GetFileName(image)} has no image of edition {r.Edition}.", MediaFailureKeys.EditionMissing);
             if (found.Count > 1)
-                throw Fail($"{Path.GetFileName(image)} has {found.Count} images of edition {r.Edition} ({string.Join(", ", found.Select(f => f.Index))}).", "Media_ImageCheckFailed");
+                throw Fail($"{Path.GetFileName(image)} has {found.Count} images of edition {r.Edition} ({string.Join(", ", found.Select(f => f.Index))}).", MediaFailureKeys.ImageCheckFailed);
             CheckWindows11(found[0]);
             return found[0];
         }
@@ -1460,17 +1529,17 @@ public sealed class MediaBuild(IMediaSteps steps)
         {
             var output = await Dism(DismArgs.WimInfo(image, index), () => steps.Dism.GetWimInfoAsync(image, index, ct));
             var detail = DismOutput.ParseWimInfo(output).Where(i => i.Index == index).ToList();
-            if (detail.Count != 1) throw Fail($"DISM gave no readable details for image {index} of {Path.GetFileName(image)}.", "Media_ImageCheckFailed");
+            if (detail.Count != 1) throw Fail($"DISM gave no readable details for image {index} of {Path.GetFileName(image)}.", MediaFailureKeys.ImageCheckFailed);
             return (detail[0], output);
         }
 
         private void CheckWindows11(WimImage image)
         {
             if (!Same(image.Architecture, "x64"))
-                throw Fail($"Image {image.Index} ({image.Name}) is for {image.Architecture ?? "an unknown architecture"}; only x64 media can be built.", "Media_NotX64");
+                throw Fail($"Image {image.Index} ({image.Name}) is for {image.Architecture ?? "an unknown architecture"}; only x64 media can be built.", MediaFailureKeys.NotX64);
             if (!Version.TryParse(image.Version, out var version) || version < MinimumVersion)
-                throw Fail($"Image {image.Index} ({image.Name}) has version {image.Version ?? "unknown"}; Windows 11 starts at {MinimumVersion}.", "Media_NotWindows11");
-            if (string.IsNullOrEmpty(image.Edition)) throw Fail($"Image {image.Index} ({image.Name}) names no edition.", "Media_ImageCheckFailed");
+                throw Fail($"Image {image.Index} ({image.Name}) has version {image.Version ?? "unknown"}; Windows 11 starts at {MinimumVersion}.", MediaFailureKeys.NotWindows11);
+            if (string.IsNullOrEmpty(image.Edition)) throw Fail($"Image {image.Index} ({image.Name}) names no edition.", MediaFailureKeys.ImageCheckFailed);
         }
 
         /// <summary>
@@ -1480,17 +1549,17 @@ public sealed class MediaBuild(IMediaSteps steps)
         private async Task<string> CheckImagesAsync(string edition)
         {
             var installed = DismOutput.ParseWimInfo(await Dism(DismArgs.WimInfo(InstallWim, null), () => steps.Dism.GetWimInfoAsync(InstallWim, null, ct)));
-            if (installed.Count != 1) throw Fail($"install.wim holds {installed.Count} images, not 1.", "Media_ImageCheckFailed");
+            if (installed.Count != 1) throw Fail($"install.wim holds {installed.Count} images, not 1.", MediaFailureKeys.ImageCheckFailed);
             var (image, _) = await DetailAsync(InstallWim, 1);
-            if (!Same(image.Edition, edition)) throw Fail($"install.wim holds edition {image.Edition}, not {edition}.", "Media_ImageCheckFailed");
+            if (!Same(image.Edition, edition)) throw Fail($"install.wim holds edition {image.Edition}, not {edition}.", MediaFailureKeys.ImageCheckFailed);
             CheckWindows11(image);
             _answers = AnswersFor(image);
 
             var boot = DismOutput.ParseWimInfo(await Dism(DismArgs.WimInfo(BootWim, null), () => steps.Dism.GetWimInfoAsync(BootWim, null, ct)));
-            if (boot.Count != 2) throw Fail($"boot.wim holds {boot.Count} images, not 2.", "Media_ImageCheckFailed");
+            if (boot.Count != 2) throw Fail($"boot.wim holds {boot.Count} images, not 2.", MediaFailureKeys.ImageCheckFailed);
             CheckBootHeader();
             var (setup, _) = await DetailAsync(BootWim, 2);
-            if (!Same(setup.Architecture, "x64")) throw Fail($"boot.wim is for {setup.Architecture}; only x64 media can be built.", "Media_NotX64");
+            if (!Same(setup.Architecture, "x64")) throw Fail($"boot.wim is for {setup.Architecture}; only x64 media can be built.", MediaFailureKeys.NotX64);
             steps.Log($"Images checked: {image.Name} ({image.Edition}, {image.Architecture}, {image.Version}), boot.wim boots image 2");
             return Version.Parse(image.Version!).Build.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
@@ -1501,7 +1570,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             // DISM's "WIM Bootable" line does not show this (see WimHeader); the header does.
             var header = WimHeader.Read(BootWim);
             if (header is not { ImageCount: 2, BootIndex: 2 })
-                throw Fail($"boot.wim does not name image 2 as the one that boots (header: {header?.ImageCount} images, boot index {header?.BootIndex}).", "Media_ImageCheckFailed");
+                throw Fail($"boot.wim does not name image 2 as the one that boots (header: {header?.ImageCount} images, boot index {header?.BootIndex}).", MediaFailureKeys.ImageCheckFailed);
         }
 
         /// <summary>
@@ -1518,7 +1587,7 @@ public sealed class MediaBuild(IMediaSteps steps)
         }
 
         /// <summary>
-        /// Every change to install.wim happens in this one mount, in this order: apps, then (later steps) parts and
+        /// Every change to install.wim happens in this one mount, in this order: apps, then parts, then
         /// settings, then the component cleanup, then the health check and a single commit. One mount for all of them
         /// saves a mount, an unmount and a commit of several GB per extra change.
         /// </summary>
@@ -1529,7 +1598,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             var settings = r.Settings.Any;
             // The mount belongs to the first stage that changes the image.
             Begin(apps ? MediaStage.Apps : parts ? MediaStage.Parts : MediaStage.Settings);
-            await MountAsync(InstallWim, 1, _mount!, readOnly: false, "install.wim");
+            await MountAsync(InstallWim, 1, Paths.Mount, readOnly: false, "install.wim");
             var removed = apps ? await RemoveAppsInMountAsync() : 0;
             if (parts)
             {
@@ -1543,10 +1612,10 @@ public sealed class MediaBuild(IMediaSteps steps)
             }
             Begin(MediaStage.Shrink);
             var cleaned = await ComponentCleanupAsync();
-            var health = await Dism(DismArgs.CheckHealth(_mount!), () => steps.Dism.CheckHealthAsync(_mount!, ct));
-            if (!DismOutput.Healthy(health)) throw Fail("The image reports component store corruption; the changes were not saved.", "Media_Unhealthy");
+            var health = await Dism(DismArgs.CheckHealth(Paths.Mount), () => steps.Dism.CheckHealthAsync(Paths.Mount, ct));
+            if (!DismOutput.Healthy(health)) throw Fail("The image reports component store corruption; the changes were not saved.", MediaFailureKeys.Unhealthy);
             // Nothing removed and nothing cleaned: the image stays exactly as it was.
-            await UnmountAsync(_mount!, commit: removed > 0 || cleaned || settings, "install.wim");
+            await UnmountAsync(Paths.Mount, commit: removed > 0 || cleaned || settings, "install.wim");
         }
 
         /// <summary>
@@ -1565,7 +1634,7 @@ public sealed class MediaBuild(IMediaSteps steps)
                     // Which hives are needed does not depend on the control set.
                     if (!MediaImageSettings.Values(r.Settings, "").Any(v => v.Hive == hiveName)) continue;
                     ct.ThrowIfCancellationRequested();
-                    using var hive = steps.LoadWritableHive(Path.Combine(_mount!, @"Windows\System32\config", hiveName));
+                    using var hive = steps.LoadWritableHive(Path.Combine(Paths.Mount, @"Windows\System32\config", hiveName));
                     ct.ThrowIfCancellationRequested();
                     if (hiveName == "SYSTEM") controlSet = hive.ControlSet;
                     foreach (var (_, key, name, value) in MediaImageSettings.Values(r.Settings, controlSet).Where(v => v.Hive == hiveName))
@@ -1580,7 +1649,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
-                throw Fail($"The settings could not be written into the image: {ex.Message}", "Media_SettingsFailed");
+                throw Fail($"The settings could not be written into the image: {ex.Message}", MediaFailureKeys.SettingsFailed);
             }
         }
 
@@ -1592,12 +1661,12 @@ public sealed class MediaBuild(IMediaSteps steps)
         {
             Begin(MediaStage.Compress);
             // DISM adds to an existing destination file: the export must start from nothing.
-            if (File.Exists(InstallEsd)) throw Fail("sources\\install.esd exists before the export.", "Media_ImageCheckFailed");
+            if (File.Exists(InstallEsd)) throw Fail("sources\\install.esd exists before the export.", MediaFailureKeys.ImageCheckFailed);
             await Dism(DismArgs.ExportRecovery(InstallWim, 1, InstallEsd), () => steps.Dism.ExportRecoveryAsync(InstallWim, 1, InstallEsd, Percent("install.esd"), ct));
             var images = DismOutput.ParseWimInfo(await Dism(DismArgs.WimInfo(InstallEsd, null), () => steps.Dism.GetWimInfoAsync(InstallEsd, null, ct)));
-            if (images.Count != 1) throw Fail($"install.esd holds {images.Count} images, not 1.", "Media_ImageCheckFailed");
+            if (images.Count != 1) throw Fail($"install.esd holds {images.Count} images, not 1.", MediaFailureKeys.ImageCheckFailed);
             var (image, _) = await DetailAsync(InstallEsd, 1);
-            if (!Same(image.Edition, edition)) throw Fail($"install.esd holds edition {image.Edition}, not {edition}.", "Media_ImageCheckFailed");
+            if (!Same(image.Edition, edition)) throw Fail($"install.esd holds edition {image.Edition}, not {edition}.", MediaFailureKeys.ImageCheckFailed);
             File.SetAttributes(InstallWim, FileAttributes.Normal);
             File.Delete(InstallWim);
             steps.Log($"install.esd written ({new FileInfo(InstallEsd).Length} bytes), install.wim removed");
@@ -1609,7 +1678,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             var catalog = CatalogData.Current.Appx;
             // Validate checked that every name is an allowlist entry.
             var entries = catalog.Apps.Where(a => r.RemoveApps.Contains(a.Name, StringComparer.OrdinalIgnoreCase)).ToList();
-            var provisioned = await Dism(DismArgs.Provisioned(_mount!), () => steps.Dism.ProvisionedAsync(_mount!, ct));
+            var provisioned = await Dism(DismArgs.Provisioned(Paths.Mount), () => steps.Dism.ProvisionedAsync(Paths.Mount, ct));
             // Provisioned names are full package names (Name_Version_Arch_ResourceId_PublisherId); the allowlist has the Name.
             var remove = provisioned.Where(p => PackageName(p) is var name && !catalog.IsProtected(name)
                 && (entries.Any(e => e.Matches(name)) || r.RemoveUnreviewed.Contains(name, StringComparer.OrdinalIgnoreCase))).ToList();
@@ -1618,7 +1687,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             {
                 var package = remove[i];
                 Report(_stage, i * 100.0 / remove.Count, PackageName(package));
-                await Dism(DismArgs.RemoveProvisioned(_mount!, package), () => steps.Dism.RemoveProvisionedAsync(_mount!, package, ct));
+                await Dism(DismArgs.RemoveProvisioned(Paths.Mount, package), () => steps.Dism.RemoveProvisionedAsync(Paths.Mount, package, ct));
             }
             return remove.Count;
         }
@@ -1635,9 +1704,9 @@ public sealed class MediaBuild(IMediaSteps steps)
             IReadOnlyDictionary<string, string> capabilities = new Dictionary<string, string>();
             IReadOnlyDictionary<string, string> features = new Dictionary<string, string>();
             if (chosen.Any(p => p.Kind == MediaPart.Capability))
-                capabilities = await Dism(DismArgs.Capabilities(_mount!), () => steps.Dism.CapabilitiesAsync(_mount!, ct));
+                capabilities = await Dism(DismArgs.Capabilities(Paths.Mount), () => steps.Dism.CapabilitiesAsync(Paths.Mount, ct));
             if (chosen.Any(p => p.Kind == MediaPart.Feature))
-                features = await Dism(DismArgs.Features(_mount!), () => steps.Dism.FeaturesAsync(_mount!, ct));
+                features = await Dism(DismArgs.Features(Paths.Mount), () => steps.Dism.FeaturesAsync(Paths.Mount, ct));
             var done = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var removed = 0;
             for (var i = 0; i < chosen.Count; i++)
@@ -1655,8 +1724,8 @@ public sealed class MediaBuild(IMediaSteps steps)
                 foreach (var name in present)
                 {
                     ct.ThrowIfCancellationRequested();
-                    if (isCapability) await Dism(DismArgs.RemoveCapability(_mount!, name), () => steps.Dism.RemoveCapabilityAsync(_mount!, name, ct));
-                    else await Dism(DismArgs.DisableFeature(_mount!, name), () => steps.Dism.DisableFeatureAsync(_mount!, name, ct));
+                    if (isCapability) await Dism(DismArgs.RemoveCapability(Paths.Mount, name), () => steps.Dism.RemoveCapabilityAsync(Paths.Mount, name, ct));
+                    else await Dism(DismArgs.DisableFeature(Paths.Mount, name), () => steps.Dism.DisableFeatureAsync(Paths.Mount, name, ct));
                     done.Add(name);
                     removed++;
                 }
@@ -1674,7 +1743,7 @@ public sealed class MediaBuild(IMediaSteps steps)
         {
             try
             {
-                await Dism(DismArgs.ComponentCleanup(_mount!), () => steps.Dism.ComponentCleanupAsync(_mount!, Percent("install.wim"), ct));
+                await Dism(DismArgs.ComponentCleanup(Paths.Mount), () => steps.Dism.ComponentCleanupAsync(Paths.Mount, Percent("install.wim"), ct));
                 return true;
             }
             catch (DismException ex) when (DismOutput.ErrorCode(ex.Output) == PendingOperations)
@@ -1715,11 +1784,11 @@ public sealed class MediaBuild(IMediaSteps steps)
                 Directory.CreateDirectory(TuneroFolder);
                 var copy = Path.Combine(TuneroFolder, "Tunero.exe");
                 File.Copy(exe, copy, overwrite: true);
-                if (!SameContent(exe, copy)) throw Fail("The copied Tunero.exe differs from the running one.", "Media_FilesCheckFailed");
+                if (!SameContent(exe, copy)) throw Fail("The copied Tunero.exe differs from the running one.", MediaFailureKeys.FilesCheckFailed);
                 File.WriteAllText(Path.Combine(TuneroFolder, FirstSignIn.FileName), FirstSignIn.Serialize(r.FirstSignIn!));
                 // Read with the rules the new PC uses, so a file it would ignore never reaches the ISO.
                 if (FirstSignIn.Read(copy, _ => true, TuneroFolder) != r.FirstSignIn)
-                    throw Fail($"{FirstSignIn.FileName} does not read back as written.", "Media_FilesCheckFailed");
+                    throw Fail($"{FirstSignIn.FileName} does not read back as written.", MediaFailureKeys.FilesCheckFailed);
                 steps.Log($"Copied Tunero from {exe}");
             }
             CheckMediaHasNoAnswerFile();
@@ -1746,7 +1815,7 @@ public sealed class MediaBuild(IMediaSteps steps)
         {
             var a = _answers;
             var xml = a.SkipSetup || a.AllowUnsupported || a.FirstSignInTunero ? AnswerFile.Build(a) : null;
-            var root = _bootMount!;
+            var root = Paths.BootMount;
             await MountAsync(BootWim, 2, root, readOnly: false, "boot.wim");
             CheckSetupRegistry(root);
             var removed = RemoveBootAnswerFiles(root);
@@ -1771,12 +1840,12 @@ public sealed class MediaBuild(IMediaSteps steps)
             if (xml is not null)
             {
                 var ours = found.FirstOrDefault(f => Same(f, Path.Combine(root, BootAnswerFile)));
-                if (ours is null) throw Fail($"The committed boot.wim has no {BootAnswerFile}.", "Media_FilesCheckFailed");
+                if (ours is null) throw Fail($"The committed boot.wim has no {BootAnswerFile}.", MediaFailureKeys.FilesCheckFailed);
                 CheckAnswerFile(ours, xml);
                 found.Remove(ours);
             }
             if (found.Count > 0)
-                throw Fail("The committed boot.wim still holds " + string.Join(", ", found.Select(f => Path.GetRelativePath(root, f))) + ".", "Media_FilesCheckFailed");
+                throw Fail("The committed boot.wim still holds " + string.Join(", ", found.Select(f => Path.GetRelativePath(root, f))) + ".", MediaFailureKeys.FilesCheckFailed);
             await UnmountAsync(root, commit: false, "boot.wim");
             steps.Log("boot.wim checked after the commit: boots image 2" + (xml is not null ? $", {BootAnswerFile} as written" : ", no answer file"));
         }
@@ -1793,7 +1862,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
                 steps.Log($@"Registry of image 2 of boot.wim: Setup\UnattendFile could not be read, refused: {ex.Message}");
-                throw Fail($"The registry of image 2 of boot.wim could not be read: {ex.Message}", "Media_ImageCheckFailed");
+                throw Fail($"The registry of image 2 of boot.wim could not be read: {ex.Message}", MediaFailureKeys.ImageCheckFailed);
             }
             if (string.IsNullOrWhiteSpace(pointer))
             {
@@ -1801,7 +1870,7 @@ public sealed class MediaBuild(IMediaSteps steps)
                 return;
             }
             steps.Log($@"Registry of image 2 of boot.wim: Setup\UnattendFile points to {pointer}, refused");
-            throw Fail($@"The registry of image 2 of boot.wim points Setup to the answer file {pointer} (Setup\UnattendFile).", "Media_BootImageAnswerFile");
+            throw Fail($@"The registry of image 2 of boot.wim points Setup to the answer file {pointer} (Setup\UnattendFile).", MediaFailureKeys.BootImageAnswerFile);
         }
 
         /// <summary>Removes every answer file of <see cref="BootAnswerFilesIn"/>, checked gone, fail closed. True when there were any.</summary>
@@ -1820,10 +1889,10 @@ public sealed class MediaBuild(IMediaSteps steps)
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
-                    throw Fail($"{Path.GetRelativePath(root, file)} in boot.wim could not be removed: {ex.Message}", "Media_FilesCheckFailed");
+                    throw Fail($"{Path.GetRelativePath(root, file)} in boot.wim could not be removed: {ex.Message}", MediaFailureKeys.FilesCheckFailed);
                 }
             }
-            if (BootAnswerFilesIn(root).Count > 0) throw Fail("An answer file in boot.wim could not be removed.", "Media_FilesCheckFailed");
+            if (BootAnswerFilesIn(root).Count > 0) throw Fail("An answer file in boot.wim could not be removed.", MediaFailureKeys.FilesCheckFailed);
             return found.Count > 0;
         }
 
@@ -1855,14 +1924,14 @@ public sealed class MediaBuild(IMediaSteps steps)
         /// <summary>A setup.exe started inside Windows finds an answer file at the media's root or in sources (<see cref="WriteBootWimAsync"/>): none may be there.</summary>
         private void CheckMediaHasNoAnswerFile()
         {
-            var found = Named(_media!, IsAnswerFileName).Concat(Named(Sources, IsAnswerFileName)).ToList();
+            var found = Named(Paths.Media, IsAnswerFileName).Concat(Named(Sources, IsAnswerFileName)).ToList();
             if (found.Count > 0)
-                throw Fail("The media holds an answer file outside boot.wim: " + string.Join(", ", found.Select(f => Path.GetRelativePath(_media!, f))) + ".", "Media_FilesCheckFailed");
+                throw Fail("The media holds an answer file outside boot.wim: " + string.Join(", ", found.Select(f => Path.GetRelativePath(Paths.Media, f))) + ".", MediaFailureKeys.FilesCheckFailed);
         }
 
         private void CheckAnswerFile(string path, string expected)
         {
-            if (File.ReadAllText(path) != expected) throw Fail($"{Path.GetFileName(path)} does not read back as written.", "Media_FilesCheckFailed");
+            if (File.ReadAllText(path) != expected) throw Fail($"{Path.GetFileName(path)} does not read back as written.", MediaFailureKeys.FilesCheckFailed);
             try
             {
                 // Read from the bytes on disk as Setup does (the declaration names the encoding); both sides without layout whitespace.
@@ -1871,11 +1940,11 @@ public sealed class MediaBuild(IMediaSteps steps)
                 using (var reader = XmlReader.Create(path, settings)) written = XDocument.Load(reader);
                 using (var reader = XmlReader.Create(new StringReader(AnswerFile.Build(_answers)), settings)) wanted = XDocument.Load(reader);
                 if (written.Root?.Name != XName.Get("unattend", "urn:schemas-microsoft-com:unattend") || !XNode.DeepEquals(written, wanted))
-                    throw Fail($"{Path.GetFileName(path)} does not match the choices.", "Media_FilesCheckFailed");
+                    throw Fail($"{Path.GetFileName(path)} does not match the choices.", MediaFailureKeys.FilesCheckFailed);
             }
             catch (XmlException ex)
             {
-                throw Fail($"{Path.GetFileName(path)} is not valid XML: " + ex.Message, "Media_FilesCheckFailed");
+                throw Fail($"{Path.GetFileName(path)} is not valid XML: " + ex.Message, MediaFailureKeys.FilesCheckFailed);
             }
         }
 
@@ -1889,10 +1958,10 @@ public sealed class MediaBuild(IMediaSteps steps)
         /// <summary>The ISO is written inside the locked work folder; the output path gets it only after Verify (<see cref="Publish"/>).</summary>
         private async Task WriteIsoAsync(string build)
         {
-            _workIso = Path.Combine(_work!, "output.iso");
+            _workIso = Path.Combine(Paths.Work, "output.iso");
             var volume = IsoBoot.VolumeName($"WIN11_{build}_X64");
             steps.Log($"Writing {_workIso} (volume {volume})");
-            await steps.IsoWriter.WriteAsync(_media!, _workIso, volume, Fraction(null), ct);
+            await steps.IsoWriter.WriteAsync(Paths.Media, _workIso, volume, Fraction(null), ct);
         }
 
         /// <summary>Reads the ISO back: its boot catalog and the files that decide whether Windows installs as chosen.</summary>
@@ -1901,7 +1970,7 @@ public sealed class MediaBuild(IMediaSteps steps)
             // boot.wim carries the answer file (WriteBootWimAsync): compared byte for byte like install.wim.
             var files = new List<string> { @"sources\" + InstallImageName, @"sources\boot.wim" };
             // Without etfsboot.com the media has no BIOS entry at all; the UEFI files are required (RequireUefiBoot).
-            if (File.Exists(Path.Combine(_media!, IsoBoot.BiosImage))) files.Add(IsoBoot.BiosImage);
+            if (File.Exists(Path.Combine(Paths.Media, IsoBoot.BiosImage))) files.Add(IsoBoot.BiosImage);
             files.Add(IsoBoot.UefiImage);
             files.Add(IsoBoot.UefiLoader);
             if (r.TuneroExe is not null)
@@ -1911,11 +1980,11 @@ public sealed class MediaBuild(IMediaSteps steps)
             }
             // The read-back is the first half of the stage's bar, the hash of the ISO the second.
             var stage = _stage;
-            var check = await steps.IsoReader.VerifyAsync(_workIso!, _media!, files, new Relay<double>(v => Report(stage, v * 50, null)), ct);
+            var check = await steps.IsoReader.VerifyAsync(_workIso!, Paths.Media, files, new Relay<double>(v => Report(stage, v * 50, null)), ct);
             if (!check.BootCatalogOk || check.Mismatched.Count > 0)
             {
                 var what = (check.BootCatalogOk ? Array.Empty<string>() : ["boot catalog"]).Concat(check.Mismatched);
-                throw Fail("The written ISO differs from the media: " + string.Join(", ", what) + ".", "Media_VerifyFailed");
+                throw Fail("The written ISO differs from the media: " + string.Join(", ", what) + ".", MediaFailureKeys.VerifyFailed);
             }
             steps.Log($"ISO verified: boot catalog and {files.Count} files");
             (_isoBytes, _sha256) = await HashIsoAsync();
@@ -1973,11 +2042,11 @@ public sealed class MediaBuild(IMediaSteps steps)
             }
             catch (FolderNotHeldException ex)
             {
-                throw Fail($"The ISO was not moved: {ex.Message}", "Media_OutputInvalid");
+                throw Fail($"The ISO was not moved: {ex.Message}", MediaFailureKeys.OutputInvalid);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                throw Fail($"The verified ISO could not be moved to {r.OutputIso}: {ex.Message}", "Media_OutputMoveFailed",
+                throw Fail($"The verified ISO could not be moved to {r.OutputIso}: {ex.Message}", MediaFailureKeys.OutputMoveFailed,
                     (ex.InnerException as System.ComponentModel.Win32Exception)?.NativeErrorCode);
             }
             steps.Log("Verified ISO moved to " + r.OutputIso);
@@ -2005,7 +2074,7 @@ public sealed class MediaBuild(IMediaSteps steps)
                     var still = await DiscardMountsAsync(steps, [new MountedImage(mount, null)], _ => RetryAsync("Discarding the mounted image",
                             () => Dism(DismArgs.Unmount(mount, commit: false), () => steps.Dism.UnmountAsync(mount, false, null, none)),
                             ex => ex is DismException or IOException), cleanUpAlways: false, none);
-                    if (still is not null) LogMounts(steps, still.Where(m => IsInside(m.Dir, _work!)));
+                    if (still is not null) LogMounts(steps, still.Where(m => IsInside(m.Dir, Paths.Work)));
                     if (still is null || !still.Any(m => IsInside(m.Dir, mount))) _mounted = null;
                 }
                 catch (Exception ex)
@@ -2013,12 +2082,12 @@ public sealed class MediaBuild(IMediaSteps steps)
                     steps.Log("DISM cleanup failed: " + ex.Message);
                 }
             }
-            if (_work is not null && _checkpoint is { } lost && !KeepsSavedBuild(failure, failed))
+            if (_paths is not null && _checkpoint is { } lost && !KeepsSavedBuild(failure, failed))
             {
                 steps.Log($"{failed} failed with {(failure as MediaBuildException)?.Key}: a retry cannot fix that, so the saved build goes too");
                 try
                 {
-                    MediaCheckpoint.Delete(_work);
+                    MediaCheckpoint.Delete(_paths.Work);
                     _checkpoint = null;
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -2026,7 +2095,7 @@ public sealed class MediaBuild(IMediaSteps steps)
                     Warn(steps, $"The checkpoint {lost.Kind} could not be deleted, so the folder stays for Resume: {ex.Message}");
                 }
             }
-            if (_work is not null && _mounted is null && _checkpoint is not null)
+            if (_paths is not null && _mounted is null && _checkpoint is not null)
             {
                 try
                 {
@@ -2039,21 +2108,21 @@ public sealed class MediaBuild(IMediaSteps steps)
                 }
             }
             ReleaseLock();
-            if (_work is null) return;
+            if (_paths is not { Work: var work }) return;
             if (_mounted is not null)
             {
                 Warn(steps, _checkpoint is not null
-                    ? $"The image is still mounted at {_mounted}; the next start of Tunero discards it and keeps {_work} for Resume."
-                    : $"The image is still mounted at {_mounted}; {_work} stays until the next start of Tunero removes it.");
+                    ? $"The image is still mounted at {_mounted}; the next start of Tunero discards it and keeps {work} for Resume."
+                    : $"The image is still mounted at {_mounted}; {work} stays until the next start of Tunero removes it.");
                 return;
             }
             if (_checkpoint is { } saved)
             {
-                steps.Log($"The work folder {_work} stays for Resume from {saved.ResumesAt} (checkpoint {saved.Kind})");
+                steps.Log($"The work folder {work} stays for Resume from {saved.ResumesAt} (checkpoint {saved.Kind})");
                 return;
             }
-            if (await DeleteWorkFolderAsync()) steps.Log("Deleted " + _work);
-            else Warn(steps, $"work folder {_work} stays until the next start of Tunero removes it");
+            if (await DeleteWorkFolderAsync()) steps.Log("Deleted " + work);
+            else Warn(steps, $"work folder {work} stays until the next start of Tunero removes it");
         }
 
         private void ReleaseLock()
@@ -2071,7 +2140,7 @@ public sealed class MediaBuild(IMediaSteps steps)
         private Task<bool> DeleteWorkFolderAsync() =>
             RetryAsync("Deleting the work folder", () =>
             {
-                steps.DeleteWorkFolder(_work!);
+                steps.DeleteWorkFolder(Paths.Work);
                 return Task.CompletedTask;
             }, ex => ex is IOException or UnauthorizedAccessException);
 
@@ -2148,18 +2217,18 @@ public sealed class MediaSteps : IMediaSteps
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            throw new MediaBuildException(MediaStage.Download, $"{outputIso} is not a usable path.", key: "Media_OutputInvalid", inner: ex);
+            throw new MediaBuildException(MediaStage.Download, $"{outputIso} is not a usable path.", key: MediaFailureKeys.OutputInvalid, inner: ex);
         }
         if (!TrustedPath.IsOnLocalFixedDrive(full))
-            throw new MediaBuildException(MediaStage.Download, $"{full} is not on a local fixed drive.", key: "Media_OutputNotLocal");
+            throw new MediaBuildException(MediaStage.Download, $"{full} is not on a local fixed drive.", key: MediaFailureKeys.OutputNotLocal);
         var folder = Path.Combine(root ?? Path.GetPathRoot(full)!, MediaBuild.WorkFolderPrefix + RandomNumberGenerator.GetHexString(8, lowercase: true));
-        if (Path.Exists(folder)) throw new MediaBuildException(MediaStage.Download, $"{folder} already exists.", key: "Media_WorkFolderFailed");
+        if (Path.Exists(folder)) throw new MediaBuildException(MediaStage.Download, $"{folder} already exists.", key: MediaFailureKeys.WorkFolderFailed);
         // Lock creates the missing folder with only Administrators and SYSTEM allowed in one step, so no other account can
         // add anything to it, and refuses a folder that someone else created at that name in the meantime.
         if (!_lockFolder(folder) || !SafeDelete.HasNoLinks(folder) || !_trusted(new DirectoryInfo(folder)))
         {
             RemoveEmpty(folder);
-            throw new MediaBuildException(MediaStage.Download, $"{folder} could not be created and locked.", key: "Media_WorkFolderFailed");
+            throw new MediaBuildException(MediaStage.Download, $"{folder} could not be created and locked.", key: MediaFailureKeys.WorkFolderFailed);
         }
         try
         {
@@ -2169,7 +2238,7 @@ public sealed class MediaSteps : IMediaSteps
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             RemoveEmpty(folder);
-            throw new MediaBuildException(MediaStage.Download, $"The lock file in {folder} could not be created: {ex.Message}", key: "Media_WorkFolderFailed", inner: ex);
+            throw new MediaBuildException(MediaStage.Download, $"The lock file in {folder} could not be created: {ex.Message}", key: MediaFailureKeys.WorkFolderFailed, inner: ex);
         }
     }
 

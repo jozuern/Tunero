@@ -40,6 +40,14 @@ public class MediaCatalogTests
         Assert.Null(MediaCatalog.ParseSearchAnswer("not json"));
     }
 
+    /// <summary>The search answer is undocumented: a Size that is a string (or no number at all) makes the answer unusable, not an exception.</summary>
+    [Fact]
+    public void SearchAnswerWithASizeThatIsNoNumberIsNull()
+    {
+        Assert.Null(MediaCatalog.ParseSearchAnswer("""[{"FileLocations":[{"FileName":"products.cab","Size":"43203","Digest":"ND/Kj32kr+r+ksEme3iHd4z9SythvQrNYeZOqBBMbgA=","Url":"http://x.example/a"}]}]"""));
+        Assert.Null(MediaCatalog.ParseSearchAnswer("""[{"FileLocations":[{"FileName":"products.cab","Size":null,"Digest":"ND/Kj32kr+r+ksEme3iHd4z9SythvQrNYeZOqBBMbgA=","Url":"http://x.example/a"}]}]"""));
+    }
+
     [Fact]
     public void SearchAnswerWithNonObjectEntriesIsNull()
     {

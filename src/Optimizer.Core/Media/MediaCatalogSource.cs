@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Startup;
 using AppLog = Optimizer.Core.Logging.Log;
@@ -28,9 +29,13 @@ public sealed class MediaCatalogSource(IMediaSteps steps, IProcessRunner process
 
     private readonly Func<string, bool> _signed = signedByMicrosoft ?? (path => SignatureVerifier.Verify(path).IsMicrosoft);
 
+    /// <summary>The wait before a resume of the cab download (<see cref="MediaDownload"/>'s own when null); tests set it to zero.</summary>
+    internal Func<int, TimeSpan>? ResumeDelay { get; init; }
+
     public async Task<IReadOnlyList<EsdFile>> LoadAsync(string arch, IProgress<string>? p, CancellationToken ct)
     {
         using var download = new MediaDownload(handler);
+        if (ResumeDelay is { } delay) download.ResumeDelay = delay;
         p?.Report("search");
         var answer = await download.SearchAsync(arch, ct);
         var cab = MediaCatalog.ParseSearchAnswer(answer) ?? throw new MediaDownloadException("search", "The catalog search named no products.cab.");
@@ -74,6 +79,11 @@ public sealed class MediaCatalogSource(IMediaSteps steps, IProcessRunner process
             {
                 throw new MediaDownloadException("unpack", "products.xml cannot be read: " + ex.Message, ex);
             }
+        }
+        catch (Exception ex) when (ex is TimeoutException or Win32Exception && step == "unpack")
+        {
+            // expand.exe hung past its limit or could not start.
+            throw new MediaDownloadException(step, $"expand.exe {(ex is TimeoutException ? "did not finish in time" : "could not start")}: {ex.Message}", ex);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

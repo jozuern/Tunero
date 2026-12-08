@@ -1508,6 +1508,35 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.True(media.CanBuild);
     }
 
+    /// <summary>
+    /// The same file picked again in another letter case (replaced by a newer download): its apps are read again, not taken
+    /// from the cache of the old file.
+    /// </summary>
+    [Fact]
+    public async Task PickingTheSameIsoInAnotherCaseReadsItsAppsAgain()
+    {
+        var reads = 0;
+        var system = System() with
+        {
+            ReadIsoApps = (_, _, _) =>
+            {
+                reads++;
+                return Task.FromResult<IReadOnlyList<string>>(["Microsoft.BingNews_4.1.0.0_x64__8wekyb3d8bbwe"]);
+            },
+        };
+        var media = await WithOwnIso(Media(system: system));
+        await media.AppsLoading;
+        Assert.Equal(1, reads);
+        var picked = media.IsoPath!;
+        _dialogs.OpenFile = Path.Combine(Path.GetDirectoryName(picked)!, Path.GetFileName(picked).ToLowerInvariant());
+        Assert.NotEqual(picked, _dialogs.OpenFile);
+        media.PickIsoCommand.Execute(null);
+        await media.IsoLoading;
+        await media.AppsLoading;
+        Assert.Equal(2, reads);
+        Assert.Equal(picked, media.IsoPath);
+    }
+
     /// <summary>A second ISO starts from this PC's edition, not from the image index chosen in the first one.</summary>
     [Fact]
     public async Task AnotherIsoPreselectsByEditionNotByIndex()
@@ -2282,6 +2311,15 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Equal(Loc.Instance.Format("Media_ResumeImageReady", ByteSize.Format(saved.Bytes), Path.GetPathRoot(saved.WorkFolder)!.TrimEnd('\\', ':')), media.ResumeText);
         Assert.True(media.ResumeCommand.CanExecute(null));
 
+        // A language switch tells the info bar its text changed (it is read again in the new language).
+        var changed = new List<string?>();
+        media.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Loc.Instance.SetLanguage("de");
+        media.OnLanguageChanged();
+        await media.Loading;
+        Assert.Contains(nameof(media.ResumeText), changed);
+        Assert.Equal(Loc.Instance.Format("Media_ResumeImageReady", ByteSize.Format(saved.Bytes), Path.GetPathRoot(saved.WorkFolder)!.TrimEnd('\\', ':')), media.ResumeText);
+
         _dialogs.Answer = false;
         await media.DiscardCommand.ExecuteAsync(null);
         Assert.Empty(discarded);
@@ -2325,6 +2363,21 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Null(Row(media, MediaStage.Files).Note);
         Assert.True(media.HasFinished);
         Assert.False(media.ShowResumeBar);
+
+        // After a language switch the rows tell the page their titles, states and notes changed; the saved note is German.
+        var first = media.Stages[0];
+        var raised = new List<string?>();
+        first.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        var english = first.Note;
+        Loc.Instance.SetLanguage("de");
+        media.OnLanguageChanged();
+        await media.Loading;
+        Assert.Contains(nameof(MediaStageRow.Title), raised);
+        Assert.Contains(nameof(MediaStageRow.StateText), raised);
+        Assert.Contains(nameof(MediaStageRow.AccessibleName), raised);
+        Assert.Contains(nameof(MediaStageRow.Note), raised);
+        Assert.Equal(Loc.Instance["Media_StageSaved"], first.Note);
+        Assert.NotEqual(english, first.Note);
     }
 
     [Fact]

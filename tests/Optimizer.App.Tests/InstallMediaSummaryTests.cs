@@ -97,11 +97,11 @@ public sealed class InstallMediaSummaryTests
     public void PartsAppearInTheBarAndTheReviewOnlyWhenChosen()
     {
         Assert.DoesNotContain(Loc.Instance.Format("Media_Summary_Parts", 0), Changes(Choices()), StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(InstallMediaSummary.Review(Choices(), "Windows 11 Pro", null, 1).Changes, l => l.Target == Loc.Instance["Media_PartsTitle"]);
+        Assert.DoesNotContain(InstallMediaSummary.Review(Choices(), "Windows 11 Pro", null).Changes, l => l.Target == Loc.Instance["Media_PartsTitle"]);
 
         var on = Choices() with { RemoveParts = ["wordpad", "recall"] };
         Assert.Contains(Loc.Instance.Format("Media_Summary_Parts", 2), Changes(on), StringComparison.OrdinalIgnoreCase);
-        var review = InstallMediaSummary.Review(on, "Windows 11 Pro", null, 1);
+        var review = InstallMediaSummary.Review(on, "Windows 11 Pro", null);
         var line = Assert.Single(review.Changes, l => l.Target == Loc.Instance["Media_PartsTitle"]);
         Assert.Contains("WordPad", line.After);
         Assert.Contains("Recall", line.After);
@@ -111,14 +111,14 @@ public sealed class InstallMediaSummaryTests
     [Fact]
     public void ReviewNamesSpeechRecognitionWhenTextToSpeechTakesItAlong()
     {
-        var only = InstallMediaSummary.Review(Choices() with { RemoveParts = ["textToSpeech"] }, "Windows 11 Pro", null, 1);
+        var only = InstallMediaSummary.Review(Choices() with { RemoveParts = ["textToSpeech"] }, "Windows 11 Pro", null);
         // The bar counts what the review names.
         Assert.Contains(Loc.Instance.Format("Media_Summary_Parts", 2), Changes(Choices() with { RemoveParts = ["textToSpeech"] }), StringComparison.OrdinalIgnoreCase);
         var line = Assert.Single(only.Changes, l => l.Target == Loc.Instance["Media_PartsTitle"]).After;
         Assert.Contains(CatalogData.Current.MediaParts.Single(p => p.Id == "textToSpeech").Label("en"), line);
         Assert.Contains(CatalogData.Current.MediaParts.Single(p => p.Id == "speech").Label("en"), line);
         // Ticked as well: named once.
-        var both = InstallMediaSummary.Review(Choices() with { RemoveParts = ["textToSpeech", "speech"] }, "Windows 11 Pro", null, 1);
+        var both = InstallMediaSummary.Review(Choices() with { RemoveParts = ["textToSpeech", "speech"] }, "Windows 11 Pro", null);
         var text = Assert.Single(both.Changes, l => l.Target == Loc.Instance["Media_PartsTitle"]).After;
         Assert.Equal(2, text.Split(", ").Length);
     }
@@ -133,10 +133,10 @@ public sealed class InstallMediaSummaryTests
     [Fact]
     public void ReviewHasALineForSmallerIsoAndNoneForTheDefault()
     {
-        var smaller = InstallMediaSummary.Review(Choices(smaller: true), "Windows 11 Pro", null, 1);
+        var smaller = InstallMediaSummary.Review(Choices(smaller: true), "Windows 11 Pro", null);
         Assert.Contains(smaller.Changes, l => l.Target == Loc.Instance["Media_CompressionTitle"] && l.After == Loc.Instance["Media_CompressionSmaller"]);
         Assert.Empty(smaller.Warnings);
-        Assert.DoesNotContain(InstallMediaSummary.Review(Choices(), "Windows 11 Pro", null, 1).Changes, l => l.Target == Loc.Instance["Media_CompressionTitle"]);
+        Assert.DoesNotContain(InstallMediaSummary.Review(Choices(), "Windows 11 Pro", null).Changes, l => l.Target == Loc.Instance["Media_CompressionTitle"]);
     }
 
     [Fact]
@@ -144,13 +144,13 @@ public sealed class InstallMediaSummaryTests
     {
         var off = Choices();
         Assert.DoesNotContain(Loc.Instance["Media_Summary_Encryption"], Changes(off), StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(InstallMediaSummary.Review(off, "Windows 11 Pro", null, 1).Changes, l => l.Target == Loc.Instance["Media_ReservedTitle"]);
+        Assert.DoesNotContain(InstallMediaSummary.Review(off, "Windows 11 Pro", null).Changes, l => l.Target == Loc.Instance["Media_ReservedTitle"]);
 
         var on = off with { Settings = new(true, true, false) };
         var bar = Changes(on);
         Assert.Contains(Loc.Instance["Media_Summary_Encryption"], bar, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(Loc.Instance["Media_Summary_Reserved"], bar, StringComparison.OrdinalIgnoreCase);
-        var review = InstallMediaSummary.Review(on, "Windows 11 Pro", null, 1);
+        var review = InstallMediaSummary.Review(on, "Windows 11 Pro", null);
         Assert.Contains(review.Changes, l => l.Target == Loc.Instance["Media_EncryptionTitle"] && l.After == Loc.Instance["Feature_On"]);
         Assert.Contains(review.Changes, l => l.Target == Loc.Instance["Media_ReservedTitle"] && l.After == Loc.Instance["Feature_On"]);
         Assert.Contains(review.Warnings, w => w.Contains(Loc.Instance["Media_EncryptionText"], StringComparison.Ordinal));
@@ -164,10 +164,10 @@ public sealed class InstallMediaSummaryTests
     {
         var off = Choices(allowUnsupported: true);
         Assert.DoesNotContain(Loc.Instance["Media_Summary_Upgrades"], Changes(off), StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(InstallMediaSummary.Review(off, "Windows 11 Pro", null, 1).Changes, l => l.Target == Loc.Instance["Media_UpgradesTitle"]);
+        Assert.DoesNotContain(InstallMediaSummary.Review(off, "Windows 11 Pro", null).Changes, l => l.Target == Loc.Instance["Media_UpgradesTitle"]);
         var on = off with { Settings = new(false, false, true) };
         Assert.Contains(Loc.Instance["Media_Summary_Upgrades"], Changes(on), StringComparison.OrdinalIgnoreCase);
-        var review = InstallMediaSummary.Review(on, "Windows 11 Pro", null, 1);
+        var review = InstallMediaSummary.Review(on, "Windows 11 Pro", null);
         Assert.Contains(review.Changes, l => l.Target == Loc.Instance["Media_UpgradesTitle"] && l.After == Loc.Instance["Feature_On"]);
         Assert.Contains(review.Warnings, w => w.Contains(Loc.Instance["Media_UpgradesText"], StringComparison.Ordinal));
         Assert.Contains(review.Warnings, w => w.Contains(Loc.Instance["Media_UpgradesDetail"], StringComparison.Ordinal));
@@ -176,7 +176,7 @@ public sealed class InstallMediaSummaryTests
     [Fact]
     public void ReviewListsEveryActiveChoiceAndWarnsForExpertOptions()
     {
-        var r = InstallMediaSummary.Review(Choices(apps: 18, account: "joshu", allowUnsupported: true, profile: "office", unreviewed: 2, install: 3), "Windows 11 Pro", "26300", 1);
+        var r = InstallMediaSummary.Review(Choices(apps: 18, account: "joshu", allowUnsupported: true, profile: "office", unreviewed: 2, install: 3), "Windows 11 Pro", "26300");
         Assert.Equal(Loc.Instance["Media_BuildButton"], r.Primary);
         Assert.Equal(Loc.Instance["Media_Review_Title"], r.Title);
         Assert.Contains(@"C:\Users\Anna\Downloads\Windows11_Tunero.iso", r.Summary);
@@ -247,7 +247,7 @@ public sealed class InstallMediaSummaryTests
 
     private static string ReviewText(MediaChoices c)
     {
-        var r = InstallMediaSummary.Review(c, "Windows 11 Pro", "26300", 1);
+        var r = InstallMediaSummary.Review(c, "Windows 11 Pro", "26300");
         return string.Join("\n", new[] { r.Title, r.Summary }.Concat(r.Changes.Select(l => $"{l.Target}={l.After}")).Concat(r.Warnings));
     }
 
@@ -301,12 +301,12 @@ public sealed class InstallMediaSummaryTests
     public void ReviewNamesTheKeyboardByTheNameThePagePassesWithSkipSetup()
     {
         var skip = Choices(account: "Anna") with { Keyboard = "0C07:00000407" };
-        var named = InstallMediaSummary.Review(skip, "Windows 11 Pro", null, 1, "German (de-AT)");
+        var named = InstallMediaSummary.Review(skip, "Windows 11 Pro", null, "German (de-AT)");
         Assert.Contains(named.Changes, l => l.Target == Loc.Instance["Media_Keyboard"] && l.After == "German (de-AT)");
         // Without a name from the page the review still says which keyboard: its code.
-        Assert.Contains(InstallMediaSummary.Review(skip, "Windows 11 Pro", null, 1).Changes, l => l.Target == Loc.Instance["Media_Keyboard"] && l.After == "0C07:00000407");
+        Assert.Contains(InstallMediaSummary.Review(skip, "Windows 11 Pro", null).Changes, l => l.Target == Loc.Instance["Media_Keyboard"] && l.After == "0C07:00000407");
         // Without Skip setup the keyboard is no choice of the page (its box is off): no line.
-        Assert.DoesNotContain(InstallMediaSummary.Review(Choices() with { Keyboard = "0C07:00000407" }, "Windows 11 Pro", null, 1, "German (de-AT)").Changes,
+        Assert.DoesNotContain(InstallMediaSummary.Review(Choices() with { Keyboard = "0C07:00000407" }, "Windows 11 Pro", null, "German (de-AT)").Changes,
             l => l.Target == Loc.Instance["Media_Keyboard"]);
     }
 
@@ -324,7 +324,7 @@ public sealed class InstallMediaSummaryTests
     [Fact]
     public void ReviewWithoutExpertOptionsHasNoWarnings()
     {
-        var r = InstallMediaSummary.Review(Choices(apps: 2), "Windows 11 Pro", null, 1);
+        var r = InstallMediaSummary.Review(Choices(apps: 2), "Windows 11 Pro", null);
         Assert.Empty(r.Warnings);
         Assert.DoesNotContain(r.Changes, l => l.Target == Loc.Instance["Media_UnsupportedTitle"]);
         Assert.DoesNotContain(r.Changes, l => l.Target == Loc.Instance["Media_ProfileTitle"]);

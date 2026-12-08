@@ -659,7 +659,6 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Storage_TreemapTipFile" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="Storage_TreemapTipFolder" xml:space="preserve"><value>{0} in {1:N0} files</value></data>
   <data name="Storage_TreemapTipFolderOne" xml:space="preserve"><value>{0} in 1 file</value></data>
-  <data name="Storage_Legend" xml:space="preserve"><value>File types</value></data>
   <data name="Storage_GroupVideo" xml:space="preserve"><value>Video</value></data>
   <data name="Storage_GroupAudio" xml:space="preserve"><value>Audio</value></data>
   <data name="Storage_GroupImages" xml:space="preserve"><value>Images</value></data>
@@ -1883,10 +1882,10 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Reapply_UserFolderManual" xml:space="preserve"><value>Available when Tunero is in a folder only administrators can change (Program Files, or winget or Chocolatey for all users): the task starts it with administrator rights without asking.</value></data>
   <data name="Nav_InstallMedia" xml:space="preserve"><value>Windows install media</value></data>
   <data name="Media_Title" xml:space="preserve"><value>Windows install media</value></data>
-  <data name="Media_Intro" xml:space="preserve"><value>Build a Windows 11 ISO for a new installation: fewer preinstalled apps, no account questions, and Tunero's profile on the first sign-in.</value></data>
+  <data name="Media_Intro" xml:space="preserve"><value>For reinstalling Windows or setting up another PC: build a Windows 11 ISO for a USB stick, with fewer preinstalled apps, no account questions and Tunero's profile on the first sign-in. You do not need it to use this PC.</value></data>
   <data name="Media_SourceTitle" xml:space="preserve"><value>Source</value></data>
   <data name="Media_UseDownload" xml:space="preserve"><value>Download the newest Windows 11 from Microsoft</value></data>
-  <data name="Media_UseDownloadHint" xml:space="preserve"><value>Tunero asks Microsoft's media catalog for the newest version and, when you build, downloads the Windows image (about 6 GB) from Microsoft's servers. Every file is checked against the SHA-256 the catalog names.</value></data>
+  <data name="Media_UseDownloadHint" xml:space="preserve"><value>Tunero asks Microsoft's media catalog for the newest version and, when you build, downloads the Windows image (about 6 GB) from Microsoft's servers. Tunero checks every file against Microsoft's checksum (SHA-256), so a damaged download is caught.</value></data>
   <data name="Media_CheckCatalog" xml:space="preserve"><value>Check for the newest version</value></data>
   <data name="Media_CatalogStep_search" xml:space="preserve"><value>Catalog search</value></data>
   <data name="Media_CatalogStep_cab" xml:space="preserve"><value>Catalog download</value></data>
@@ -1953,9 +1952,9 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Media_UnsupportedDetail" xml:space="preserve"><value>Tunero adds the values Setup reads for that to the answer file. Microsoft also says such a PC will not receive support from Microsoft. Microsoft does not document these values.</value></data>
   <data name="Media_CompressionTitle" xml:space="preserve"><value>Install image</value></data>
   <data name="Media_CompressionFaster" xml:space="preserve"><value>Faster build</value></data>
-  <data name="Media_CompressionFasterText" xml:space="preserve"><value>Windows stays in install.wim. The build is faster and the ISO is larger.</value></data>
+  <data name="Media_CompressionFasterText" xml:space="preserve"><value>The build is faster and the ISO is larger (install.wim).</value></data>
   <data name="Media_CompressionSmaller" xml:space="preserve"><value>Smaller ISO</value></data>
-  <data name="Media_CompressionSmallerText" xml:space="preserve"><value>Windows is stored with stronger compression in install.esd. The ISO is smaller; the build takes longer and needs room for both images while it runs.</value></data>
+  <data name="Media_CompressionSmallerText" xml:space="preserve"><value>The ISO is smaller; the build takes longer and needs room for both images while it runs (install.esd).</value></data>
   <data name="Media_UnsupportedSourceSupport" xml:space="preserve"><value>Microsoft: Windows 11 on devices that don't meet minimum system requirements</value></data>
   <data name="Media_UnsupportedSourceSpecs" xml:space="preserve"><value>Microsoft: Windows 11 specifications and system requirements</value></data>
   <data name="Media_EncryptionTitle" xml:space="preserve"><value>Keep device encryption off</value></data>

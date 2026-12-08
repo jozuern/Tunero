@@ -236,14 +236,27 @@ public sealed class MediaBuildTests : IDisposable
         Assert.Contains("Export image.esd 6 install.wim", _steps.Calls);
     }
 
+    /// <summary>Apps, parts and settings in one build: one mount, in this order, and a single commit after the health check.</summary>
     [Fact]
     public async Task ImageChangesShareOneMountAndOneCommit()
     {
-        await Run(Download(apps: ["Microsoft.BingNews"]));
+        _steps.Dism.Provisioned = ["Microsoft.BingNews_4.55.62231.0_neutral_~_8wekyb3d8bbwe"];
+        _steps.Dism.Capabilities = new() { ["Microsoft.Windows.WordPad~~~~0.0.1.0"] = "Installed" };
+        await Run(Download(apps: ["Microsoft.BingNews"]) with { RemoveParts = ["wordpad"], Settings = Both });
         Assert.Equal(1, Count("Mount install.wim 1"));
         Assert.Equal(1, Count("Unmount commit")); // Plain answers: boot.wim is not committed
-        var i = _steps.Calls.IndexOf("ComponentCleanup");
-        Assert.True(i > _steps.Calls.FindLastIndex(c => c.StartsWith("Remove", StringComparison.Ordinal)) && i < _steps.Calls.IndexOf("CheckHealth"));
+        int[] order =
+        [
+            _steps.Calls.IndexOf("Mount install.wim 1"),
+            _steps.Calls.IndexOf("Remove Microsoft.BingNews_4.55.62231.0_neutral_~_8wekyb3d8bbwe"),
+            _steps.Calls.IndexOf("RemoveCapability Microsoft.Windows.WordPad~~~~0.0.1.0"),
+            _steps.Calls.IndexOf("UnloadWritableHive SOFTWARE"),
+            _steps.Calls.IndexOf("ComponentCleanup"),
+            _steps.Calls.IndexOf("CheckHealth"),
+            _steps.Calls.IndexOf("Unmount commit"),
+        ];
+        Assert.All(order, i => Assert.True(i >= 0));
+        Assert.Equal(order.Order(), order);
     }
 
     [Fact]
@@ -1673,6 +1686,18 @@ public sealed class MediaBuildTests : IDisposable
         Assert.Null(MediaCheckpoint.Read(_steps.WorkFolder!));
     }
 
+    /// <summary>
+    /// The stand-in for a drive root under the test's temp folder. Never a real drive letter: the cleanup opens the lock
+    /// file and lists the mount folders of every leftover, and an empty card reader or optical drive answers "not ready",
+    /// which the cleanup takes for a folder a build holds.
+    /// </summary>
+    private string Drive => Path.Combine(_root, "drive");
+
+    /// <summary>Two leftover work folders on <see cref="Drive"/>.</summary>
+    private string Ffff => Path.Combine(Drive, "TuneroMedia.0000ffff");
+
+    private string Eeee => Path.Combine(Drive, "TuneroMedia.0000eeee");
+
     /// <summary>A leftover folder named like a work folder under the test's stand-in drive, with a checkpoint saved <paramref name="age"/> ago.</summary>
     private string SavedLeftover(string id, TimeSpan age, bool checkpoint = true)
     {
@@ -1704,6 +1729,47 @@ public sealed class MediaBuildTests : IDisposable
         Assert.True(Directory.Exists(mounted));
         Assert.Equal([old, none, untrusted], _steps.DeletedFolders.Order(StringComparer.OrdinalIgnoreCase));
         Assert.Contains($"{saved} kept: a saved build can resume from it", _steps.LogLines);
+    }
+
+    /// <summary>
+    /// A saved build whose boot.wim mount folder keeps files that /Cleanup-Mountpoints left behind, with no image listed in
+    /// it: the files go, so the build can be offered for Resume (and Discarded) instead of staying hidden for 14 days.
+    /// </summary>
+    [Fact]
+    public async Task ASavedBuildWithFilesLeftInItsMountFolderCanResumeAfterTheCleanup()
+    {
+        var saved = SavedLeftover("0000000a", TimeSpan.FromHours(1));
+        FakeMediaSteps.Put(saved, @"bootmount\Windows\x.dll", "left behind");
+        Assert.Empty(Build().FindResumable());
+        Assert.True(Build().HasLeftovers());
+
+        await Build().CleanLeftoversAsync(CancellationToken.None);
+        Assert.Equal(1, Count("CleanupMountpoints"));
+        Assert.Empty(_steps.DeletedFolders);
+        Assert.False(Directory.Exists(Path.Combine(saved, "bootmount")));
+        Assert.True(File.Exists(Path.Combine(saved, "media", "sources", "install.wim")));
+        Assert.Contains($"{saved} kept: a saved build can resume from it", _steps.LogLines);
+        Assert.Equal([saved], Build().FindResumable().Select(b => b.WorkFolder));
+        Assert.False(Build().HasLeftovers());
+    }
+
+    /// <summary>A saved build whose image DISM still lists after the cleanup keeps its mount folder untouched.</summary>
+    [Fact]
+    public async Task ASavedBuildWhoseImageStaysListedKeepsItsMountFolder()
+    {
+        var saved = SavedLeftover("0000000a", TimeSpan.FromHours(1));
+        var mount = Path.Combine(saved, "mount");
+        FakeMediaSteps.Put(saved, @"mount\Windows\x.dll", "mounted");
+        _steps.Dism.CleanupDoes = () =>
+        {
+            if (!_steps.Dism.Mounted.Contains(mount)) _steps.Dism.Mounted.Add(mount);
+        };
+        _steps.Dism.UnmountFailures = int.MaxValue;
+        _steps.Dism.RemountFails = true;
+        await Build().CleanLeftoversAsync(CancellationToken.None);
+        Assert.True(File.Exists(Path.Combine(mount, "Windows", "x.dll")));
+        Assert.Contains($"{saved} kept: an image is still mounted in it", _steps.LogLines);
+        Assert.DoesNotContain($"{saved} kept: a saved build can resume from it", _steps.LogLines);
     }
 
     [Fact]
@@ -1769,6 +1835,21 @@ public sealed class MediaBuildTests : IDisposable
 
         SavedLeftover("0000000b", TimeSpan.FromDays(15));
         Assert.True(Build().HasLeftovers());
+    }
+
+    /// <summary>
+    /// Every failure key the build raises comes from <see cref="MediaFailureKeys"/>, so it is in
+    /// <see cref="MediaBuildException.Keys"/> (which the page and the explanation lint check for texts): no literal key in the engine.
+    /// </summary>
+    [Fact]
+    public void TheBuildRaisesFailureKeysOnlyThroughTheirConstants()
+    {
+        var lines = File.ReadAllLines(Path.Combine(RepoPaths.Root, "src", "Optimizer.Core", "Media", "MediaBuild.cs"));
+        Assert.DoesNotContain(lines, l => l.Contains("\"Media_", StringComparison.Ordinal) && !l.TrimStart().StartsWith("public const string ", StringComparison.Ordinal));
+        Assert.Equal(lines.Count(l => l.TrimStart().StartsWith("public const string ", StringComparison.Ordinal) && l.Contains("\"Media_", StringComparison.Ordinal)),
+            MediaBuildException.Keys.Count);
+        Assert.Contains(MediaFailureKeys.OutputNotLocal, MediaBuildException.Keys);
+        Assert.Equal(MediaBuildException.Keys.Count, MediaBuildException.Keys.Distinct().Count());
     }
 
     /// <summary>Only a failure a retry can fix keeps the saved build; what the saved files themselves fail deletes it.</summary>
@@ -2016,12 +2097,12 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task DeleteRefusedWithEmptyMountFoldersOrAfterACleanupIsLeftInPlace()
     {
-        _steps.Drives.Add(@"D:\");
-        _steps.Leftovers[@"D:\"] = [@"D:\TuneroMedia.0000ffff"];
+        _steps.Drives.Add(Drive);
+        _steps.Leftovers[Drive] = [Ffff];
         _steps.DeleteFailures = 1;
         await Build().CleanLeftoversAsync(CancellationToken.None);
         Assert.Equal(["MountedImages", "UnloadLeftoverHives", "DeleteWorkFolder"], _steps.Calls);
-        Assert.Contains(@"D:\TuneroMedia.0000ffff left in place: in use", _steps.LogLines);
+        Assert.Contains($"{Ffff} left in place: in use", _steps.LogLines);
 
         // The mount points were cleaned up already for the lost mount: the refusal is not retried.
         _steps.Reset();
@@ -2084,10 +2165,10 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task LeftoverFoldersWithoutMountsAreDeleted()
     {
-        _steps.Drives.Add(@"D:\");
-        _steps.Leftovers[@"D:\"] = [@"D:\TuneroMedia.0000ffff", @"D:\TuneroMediaOther"];
+        _steps.Drives.Add(Drive);
+        _steps.Leftovers[Drive] = [Ffff, Path.Combine(Drive, "TuneroMediaOther")];
         await Build().CleanLeftoversAsync(CancellationToken.None);
-        Assert.Equal([@"D:\TuneroMedia.0000ffff"], _steps.DeletedFolders);
+        Assert.Equal([Ffff], _steps.DeletedFolders);
         Assert.DoesNotContain(_steps.Calls, c => c.StartsWith("Unmount", StringComparison.Ordinal));
     }
 
@@ -2157,8 +2238,8 @@ public sealed class MediaBuildTests : IDisposable
     }
 
     /// <summary>The mount a killed build started: DISM goes on without Tunero (VM 4, 2026-10-19).</summary>
-    private const string MountingDism =
-        @"dism.exe /English /Mount-Image /ImageFile:""D:\TuneroMedia.0000ffff\media\sources\install.wim"" /Index:6 /MountDir:""D:\TuneroMedia.0000ffff\mount""";
+    private string MountingDism =>
+        $@"dism.exe /English /Mount-Image /ImageFile:""{Ffff}\media\sources\install.wim"" /Index:6 /MountDir:""{Ffff}\mount""";
 
     /// <summary>
     /// A build killed while DISM mounts: DISM is not ended with it and finishes the mount minutes later. The cleanup waits
@@ -2167,16 +2248,16 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task LeftoverCleanupWaitsForARunningDism()
     {
-        _steps.Drives.Add(@"D:\");
-        _steps.Leftovers[@"D:\"] = [@"D:\TuneroMedia.0000ffff"];
+        _steps.Drives.Add(Drive);
+        _steps.Leftovers[Drive] = [Ffff];
         _steps.DismRunning.Add(MountingDism);
         _steps.DismEndsAfterLooks = 3;
-        _steps.DismEnded = () => _steps.Dism.Mounted.Add(@"D:\TuneroMedia.0000ffff\mount");
+        _steps.DismEnded = () => _steps.Dism.Mounted.Add(Path.Combine(Ffff, "mount"));
         await Build().CleanLeftoversAsync(CancellationToken.None);
         Assert.Equal(["DISM ended", "MountedImages", "UnloadLeftoverHives", "Unmount discard", "CleanupMountpoints", "MountedImages", "DeleteWorkFolder"], _steps.Calls);
-        Assert.Equal([@"D:\TuneroMedia.0000ffff\mount"], _steps.Dism.Unmounted);
-        Assert.Equal([@"D:\TuneroMedia.0000ffff"], _steps.DeletedFolders);
-        Assert.Equal(@"Waiting for DISM to finish with D:\TuneroMedia.0000ffff", Assert.Single(_steps.LogLines, l => l.StartsWith("Waiting", StringComparison.Ordinal)));
+        Assert.Equal([Path.Combine(Ffff, "mount")], _steps.Dism.Unmounted);
+        Assert.Equal([Ffff], _steps.DeletedFolders);
+        Assert.Equal("Waiting for DISM to finish with " + Ffff, Assert.Single(_steps.LogLines, l => l.StartsWith("Waiting", StringComparison.Ordinal)));
     }
 
     /// <summary>DISM for other folders, and DISM of a build that still runs (its lock is held), is not waited for.</summary>
@@ -2188,19 +2269,17 @@ public sealed class MediaBuildTests : IDisposable
         Directory.CreateDirectory(live);
         using var held = new FileStream(Path.Combine(live, MediaBuild.LockFileName), FileMode.CreateNew, FileAccess.Write, FileShare.None);
         _steps.Drives.Add(drive);
-        _steps.Drives.Add(@"D:\");
-        _steps.Leftovers[drive] = [live];
-        _steps.Leftovers[@"D:\"] = [@"D:\TuneroMedia.0000ffff"];
+        _steps.Leftovers[drive] = [live, Ffff];
         _steps.DismRunning.AddRange(
         [
             @"dism.exe /Mount-Image /ImageFile:C:\images\install.wim /Index:1 /MountDir:C:\Other\mount",
-            @"dism.exe /Mount-Image /ImageFile:D:\TuneroMedia.0000ffff2\install.wim /Index:1 /MountDir:D:\XTuneroMedia.0000ffff\mount",
+            $@"dism.exe /Mount-Image /ImageFile:{Ffff}2\install.wim /Index:1 /MountDir:{Drive}\XTuneroMedia.0000ffff\mount",
             $@"dism.exe /English /Mount-Image /ImageFile:""{live}\media\sources\boot.wim"" /Index:2 /MountDir:""{live}\boot""",
         ]);
         await Build(dismWait: TimeSpan.FromSeconds(30)).CleanLeftoversAsync(CancellationToken.None);
         Assert.Equal(1, _steps.DismLooks);
         Assert.DoesNotContain(_steps.LogLines, l => l.StartsWith("Waiting", StringComparison.Ordinal));
-        Assert.Equal([@"D:\TuneroMedia.0000ffff"], _steps.DeletedFolders);
+        Assert.Equal([Ffff], _steps.DeletedFolders);
         Assert.True(Directory.Exists(live));
     }
 
@@ -2208,15 +2287,15 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task ADismThatDoesNotEndKeepsItsFolder()
     {
-        _steps.Drives.Add(@"D:\");
-        _steps.Leftovers[@"D:\"] = [@"D:\TuneroMedia.0000ffff", @"D:\TuneroMedia.0000eeee"];
-        _steps.Dism.Mounted.Add(@"D:\TuneroMedia.0000ffff\mount");
+        _steps.Drives.Add(Drive);
+        _steps.Leftovers[Drive] = [Ffff, Eeee];
+        _steps.Dism.Mounted.Add(Path.Combine(Ffff, "mount"));
         _steps.DismRunning.Add(MountingDism);
         await Build(dismWait: TimeSpan.Zero).CleanLeftoversAsync(CancellationToken.None);
         Assert.Empty(_steps.Dism.Unmounted);
-        Assert.Equal([@"D:\TuneroMedia.0000eeee"], _steps.DeletedFolders);
-        Assert.Contains(_steps.LogLines, l => l.StartsWith(@"D:\TuneroMedia.0000ffff left alone: DISM still works in it", StringComparison.Ordinal));
-        Assert.Equal([@"D:\TuneroMedia.0000ffff\mount"], _steps.Dism.Mounted);
+        Assert.Equal([Eeee], _steps.DeletedFolders);
+        Assert.Contains(_steps.LogLines, l => l.StartsWith(Ffff + " left alone: DISM still works in it", StringComparison.Ordinal));
+        Assert.Equal([Path.Combine(Ffff, "mount")], _steps.Dism.Mounted);
     }
 
     /// <summary>
@@ -2226,15 +2305,15 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task UnreadableDismLeavesEveryLeftoverAlone()
     {
-        _steps.Drives.Add(@"D:\");
-        _steps.Leftovers[@"D:\"] = [@"D:\TuneroMedia.0000ffff", @"D:\TuneroMedia.0000eeee"];
-        _steps.Dism.Mounted.Add(@"D:\TuneroMedia.0000ffff\mount");
+        _steps.Drives.Add(Drive);
+        _steps.Leftovers[Drive] = [Ffff, Eeee];
+        _steps.Dism.Mounted.Add(Path.Combine(Ffff, "mount"));
         _steps.DismUnreadable = true;
         await Build().CleanLeftoversAsync(CancellationToken.None);
         Assert.Empty(_steps.Calls);
         Assert.Empty(_steps.DeletedFolders);
         Assert.Empty(_steps.Dism.Unmounted);
-        Assert.Equal(@"Left alone: D:\TuneroMedia.0000ffff, D:\TuneroMedia.0000eeee (DISM runs, but its command line cannot be read; the next start tries again)",
+        Assert.Equal($"Left alone: {Ffff}, {Eeee} (DISM runs, but its command line cannot be read; the next start tries again)",
             Assert.Single(_steps.LogLines));
     }
 
@@ -2243,8 +2322,8 @@ public sealed class MediaBuildTests : IDisposable
     public async Task StopWhileWaitingForDismDeletesNothing()
     {
         using var stop = new CancellationTokenSource();
-        _steps.Drives.Add(@"D:\");
-        _steps.Leftovers[@"D:\"] = [@"D:\TuneroMedia.0000ffff"];
+        _steps.Drives.Add(Drive);
+        _steps.Leftovers[Drive] = [Ffff];
         _steps.DismRunning.Add(MountingDism);
         _steps.DismLooked = () =>
         {
@@ -2260,8 +2339,8 @@ public sealed class MediaBuildTests : IDisposable
     public async Task LeftoverCleanupNeverThrows()
     {
         _steps.Dism.MountedImagesThrows = true;
-        _steps.Drives.Add(@"D:\");
-        _steps.Leftovers[@"D:\"] = [@"D:\TuneroMedia.0000ffff"];
+        _steps.Drives.Add(Drive);
+        _steps.Leftovers[Drive] = [Ffff];
         await Build().CleanLeftoversAsync(CancellationToken.None);
         // Without the list of mounted images no folder may be deleted: one could hold a mounted image.
         Assert.Empty(_steps.DeletedFolders);

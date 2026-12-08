@@ -43,9 +43,6 @@ public partial class ConfirmWindow : FluentWindow
     {
         public int AfterColumn => ListOnly ? 1 : 2;
         public int AfterSpan => ListOnly ? 2 : 1;
-
-        // What screen readers announce for this item in a list.
-        public override string ToString() => $"{Target}: {Before}, {After}";
     }
 
     public ConfirmWindow(ConfirmRequest request)

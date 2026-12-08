@@ -319,6 +319,9 @@ public sealed partial class InstallMediaViewModel : PageViewModel
     private bool _rememberedApplied;
     private const long MaxChoicesBytes = 64 * 1024;
     private bool _demo, _demoProgress;
+
+    /// <summary>The sample stage list --media-demo shows (failure, resume point), built again once the page's choices are there.</summary>
+    private (MediaBuildException? Failure, MediaStage? ResumesAt)? _demoStages;
     private CancellationTokenSource? _stop;
     private Task? _running;
     private Task? _cleanup;
@@ -907,6 +910,7 @@ public sealed partial class InstallMediaViewModel : PageViewModel
 
     private void RefreshResume()
     {
+        OnPropertyChanged(nameof(ResumeText));
         OnPropertyChanged(nameof(ShowResumeBar));
         OnPropertyChanged(nameof(ResumeNoteOnFailureCard));
         OnPropertyChanged(nameof(CanResumeAfterFailure));
@@ -1044,7 +1048,9 @@ public sealed partial class InstallMediaViewModel : PageViewModel
         if (_files is not null) ShowCatalog();
         OnPropertyChanged(nameof(ArchitectureNote));
         OnPropertyChanged(nameof(ProfileNote));
+        RelabelStages();
         if (_demo && _files is null) await CheckCatalogAsync();
+        if (_demoStages is { } shown && !IsBuilding) DemoStages(shown.Failure, shown.ResumesAt);
         // --media-demo progress: the build starts by itself and stops in the middle of Apps.
         if (_demoProgress && !IsBuilding && Request() is { } request) _running = RunBuildAsync(request);
     }
@@ -1056,7 +1062,18 @@ public sealed partial class InstallMediaViewModel : PageViewModel
         if (_files is not null) ShowCatalog();
         OnPropertyChanged(nameof(ArchitectureNote));
         OnPropertyChanged(nameof(ProfileNote));
+        RelabelStages();
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// The stage list and the Resume texts come from the language too: a reload after a language switch (a full one when
+    /// something changed meanwhile) shows them in the new one. A failure's detail keeps its words, as the failure card does.
+    /// </summary>
+    private void RelabelStages()
+    {
+        foreach (var row in Stages) row.Relabel();
+        RefreshResume();
     }
 
     /// <summary>The lists in the current language; every choice keeps its key.</summary>
@@ -1339,7 +1356,7 @@ public sealed partial class InstallMediaViewModel : PageViewModel
         _isoBytes = null;
         _isoGeneration++;
         // Picked again (perhaps changed since): its images are read again, their apps too.
-        foreach (var key in _imageApps.Keys.Where(k => k.Iso == path).ToList()) _imageApps.Remove(key);
+        foreach (var key in _imageApps.Keys.Where(k => string.Equals(k.Iso, path, StringComparison.OrdinalIgnoreCase)).ToList()) _imageApps.Remove(key);
         // A new ISO starts from this PC's edition: an image index means nothing in another ISO.
         Edition = null;
         ShowEditions();
@@ -1494,7 +1511,8 @@ public sealed partial class InstallMediaViewModel : PageViewModel
         UseDownload = false;
         if (string.Equals(path, IsoPath, StringComparison.OrdinalIgnoreCase))
         {
-            IsoLoading = ReadIsoAsync(path);
+            // The spelling the page has (another letter case names the same file): its cached apps are found under it.
+            IsoLoading = ReadIsoAsync(IsoPath);
             Changed();
         }
         else
@@ -1507,7 +1525,9 @@ public sealed partial class InstallMediaViewModel : PageViewModel
     private void PickOutput()
     {
         var current = OutputPath;
-        var folder = current is not null && Path.GetDirectoryName(current) is { } f && Directory.Exists(f) ? f : _pc.DownloadsFolder;
+        // Only a local folder is looked at: a share that dropped would hold the window until the network gives up, and Build refuses it anyway.
+        var folder = current is not null && MediaChoices.IsLocalOutput(current) && Path.GetDirectoryName(current) is { } f && Directory.Exists(f)
+            ? f : _pc.DownloadsFolder;
         if (_dialogs.PickSaveFile(Path.GetFileName(current) ?? "Windows11_Tunero.iso", Loc.Instance["Media_IsoFiles"], ".iso", folder) is not { } path) return;
         _outputPicked = true;
         OutputPath = path;
@@ -1579,7 +1599,7 @@ public sealed partial class InstallMediaViewModel : PageViewModel
 
     /// <summary>The question before the build (what goes into the ISO); null when the choices do not make a request. Also rendered by --media-demo review.</summary>
     internal ConfirmRequest? ReviewRequest() =>
-        Problem() is null && Choices() is { } choices ? InstallMediaSummary.Review(choices, Edition!.Text, BuildLabel(), Needed() ?? 0, Keyboard?.Text) : null;
+        Problem() is null && Choices() is { } choices ? InstallMediaSummary.Review(choices, Edition!.Text, BuildLabel(), Keyboard?.Text) : null;
 
     /// <summary>
     /// Builds from the beginning. A saved build is discarded first, after the review and one more question: a new build
@@ -1746,10 +1766,11 @@ public sealed partial class InstallMediaViewModel : PageViewModel
     /// <summary>The list for a new run; with <paramref name="resumesAt"/> the stages before it are done, from the saved build (no time: this run did not take any).</summary>
     private void StartStages(IReadOnlyList<MediaStage> stages, MediaStage? resumesAt = null)
     {
+        _demoStages = null;
         Stages.Clear();
         foreach (var stage in stages)
             Stages.Add(stage < resumesAt
-                ? new MediaStageRow(stage) { State = MediaStageState.Done, Detail = Loc.Instance["Media_StageSaved"] }
+                ? new MediaStageRow(stage) { State = MediaStageState.Done, FromSavedBuild = true }
                 : new MediaStageRow(stage));
         HasStages = true;
         StagesText = null;
@@ -2485,33 +2506,38 @@ public sealed partial class InstallMediaViewModel : PageViewModel
 
     /// <summary>
     /// The stage list of a finished sample build: all done, or stopped by <paramref name="failure"/> (the stages after it did
-    /// not run). With <paramref name="resumesAt"/> a resume: the stages before it are done, from the saved build.
+    /// not run). With <paramref name="resumesAt"/> a resume: the stages before it are done, from the saved build. The stages
+    /// are the ones the page's choices plan (<see cref="MediaBuild.PlannedStages"/>); before the page has loaded there are no
+    /// choices yet, so <see cref="LoadAsync"/> builds the list again.
     /// </summary>
     private void DemoStages(MediaBuildException? failure, MediaStage? resumesAt = null)
     {
-        var minutes = new[] { 21, 1, 12, 3, 2, 1, 4, 1 };
+        _demoStages = (failure, resumesAt);
+        IReadOnlyList<MediaStage> stages = Choices()?.ToRequest() is { } request
+            ? MediaBuild.PlannedStages(request)
+            : [MediaStage.Download, MediaStage.Check, MediaStage.Unpack, MediaStage.Apps, MediaStage.Shrink, MediaStage.Files, MediaStage.Iso, MediaStage.Verify];
         Stages.Clear();
         var failed = false;
-        foreach (var (stage, i) in new[] { MediaStage.Download, MediaStage.Check, MediaStage.Unpack, MediaStage.Apps, MediaStage.Shrink, MediaStage.Files, MediaStage.Iso, MediaStage.Verify }.Select((s, i) => (s, i)))
+        foreach (var (stage, i) in stages.Select((s, i) => (s, i)))
         {
-            var row = new MediaStageRow(stage);
+            var minutes = InstallMediaDemo.Minutes.GetValueOrDefault(stage, 1);
+            var row = new MediaStageRow(stage) { FromSavedBuild = stage < resumesAt };
             if (stage < resumesAt)
             {
                 row.State = MediaStageState.Done;
-                row.Detail = Loc.Instance["Media_StageSaved"];
             }
             else if (failed) row.State = MediaStageState.NotRun;
             else if (failure is not null && failure.Stage == stage)
             {
                 row.State = MediaStageState.Failed;
                 row.Detail = FailureDetail(failure);
-                row.Duration = TimeSpan.FromMinutes(minutes[i]) + TimeSpan.FromSeconds(7);
+                row.Duration = TimeSpan.FromMinutes(minutes) + TimeSpan.FromSeconds(7);
                 failed = true;
             }
             else
             {
                 row.State = MediaStageState.Done;
-                row.Duration = TimeSpan.FromMinutes(minutes[i]) + TimeSpan.FromSeconds(7 * (i + 1));
+                row.Duration = TimeSpan.FromMinutes(minutes) + TimeSpan.FromSeconds(7 * (i + 1));
             }
             Stages.Add(row);
         }

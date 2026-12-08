@@ -26,8 +26,17 @@ public sealed class MediaDownload(HttpMessageHandler? handler = null) : IDisposa
     /// </summary>
     internal TimeSpan StallTimeout { get; init; } = TimeSpan.FromSeconds(60);
 
-    /// <summary>How often a dropped connection is resumed before the download fails.</summary>
+    /// <summary>
+    /// How often a dropped connection is resumed in a row, without a byte coming in between, before the download fails: a
+    /// round that brings bytes starts the count again, so a line that drops now and then still finishes.
+    /// </summary>
     public const int MaxResumes = 3;
+
+    /// <summary>
+    /// The wait before the n-th resume in a row (1 to <see cref="MaxResumes"/>): long enough for Wi-Fi to reconnect or a
+    /// laptop to find its network after sleep, which three requests at once would never see. Tests set it to zero.
+    /// </summary>
+    internal Func<int, TimeSpan> ResumeDelay { get; set; } = attempt => TimeSpan.FromSeconds(attempt switch { 1 => 2, 2 => 10, _ => 30 });
 
     /// <summary>How many redirects are followed (each one only to a Microsoft media host).</summary>
     public const int MaxRedirects = 5;
@@ -74,8 +83,9 @@ public sealed class MediaDownload(HttpMessageHandler? handler = null) : IDisposa
 
     /// <summary>
     /// Downloads <paramref name="url"/> to <paramref name="target"/> (which must not exist) and checks size and hash. A dropped
-    /// connection is resumed with a Range request up to <see cref="MaxResumes"/> times; a server that answers 200 instead
-    /// of 206 restarts the file from zero. On any failure or cancel nothing is left behind.
+    /// connection is resumed with a Range request after a short wait, up to <see cref="MaxResumes"/> times in a row without
+    /// progress; a server that answers 200 instead of 206 restarts the file from zero. On any failure or cancel nothing is
+    /// left behind.
     /// </summary>
     /// <param name="step">"cab" or "esd": named in the <see cref="MediaDownloadException"/>.</param>
     public async Task DownloadAsync(string step, Uri url, string target, long size, byte[] sha256, IProgress<(long Done, long Total)>? progress, CancellationToken ct)
@@ -90,22 +100,23 @@ public sealed class MediaDownload(HttpMessageHandler? handler = null) : IDisposa
             await using (var file = OpenPart(part))
             using (state.Hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
             {
-                for (var resumes = 0; ; resumes++)
+                for (var resumes = 0; ;)
                 {
+                    var before = state.Done;
                     try
                     {
                         await TransferAsync(step, url, file, state, size, progress, ct);
                         break;
                     }
-                    catch (Exception ex) when (resumes < MaxResumes && (ex is HttpRequestException or IOException ||
-                                                                       (ex is OperationCanceledException && !ct.IsCancellationRequested)))
-                    {
-                        // A drop or a stall (disk errors are MediaDownloadExceptions and not retried): the next round asks for the rest.
-                    }
                     catch (Exception ex) when (ex is HttpRequestException or IOException ||
                                                (ex is OperationCanceledException && !ct.IsCancellationRequested))
                     {
-                        throw new MediaDownloadException(step, "The download failed: " + ex.Message, ex);
+                        // A drop or a stall (disk errors are MediaDownloadExceptions and not retried): the next round asks for
+                        // the rest. Only rounds that brought nothing count against the limit.
+                        if (state.Done > before) resumes = 0;
+                        if (resumes == MaxResumes) throw new MediaDownloadException(step, "The download failed: " + ex.Message, ex);
+                        resumes++;
+                        await Task.Delay(ResumeDelay(resumes), ct);
                     }
                 }
                 if (state.Done != size) throw new MediaDownloadException(step, $"The file has {state.Done} bytes, not {size}.");

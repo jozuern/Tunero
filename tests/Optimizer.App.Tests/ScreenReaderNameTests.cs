@@ -77,6 +77,22 @@ public sealed class ScreenReaderNameTests
         Assert.NotEqual(title, name);
     }
 
+    /// <summary>
+    /// A build stage's title is named with its state ("Unpacking the image, Done"): the glyph shows the state only to the
+    /// eye, and the name follows the state while the build runs.
+    /// </summary>
+    [Fact]
+    public void AStageTitleIsNamedWithItsState()
+    {
+        var row = new MediaStageRow(Optimizer.Core.Media.MediaStage.Unpack);
+        var raised = new List<string?>();
+        row.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        Assert.Equal($"{Loc.Instance["Media_Stage_Unpack"]}, {Loc.Instance["Media_StageWaiting"]}", row.AccessibleName);
+        row.State = MediaStageState.Done;
+        Assert.Contains(nameof(MediaStageRow.AccessibleName), raised);
+        Assert.Equal($"{Loc.Instance["Media_Stage_Unpack"]}, {Loc.Instance["Media_StageDone"]}", row.AccessibleName);
+    }
+
     /// <summary>Every row's ignore button says which setting it ignores, as Undo and Details in the same row do.</summary>
     [Fact]
     public void TheIgnoreButtonOfARowNamesTheRow()

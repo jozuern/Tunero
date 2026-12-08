@@ -68,7 +68,7 @@ internal static class InstallMediaSummary
     /// <paramref name="keyboardTitle"/> is the chosen keyboard's name as the page lists it (the summary reads nothing from
     /// this PC, and the names come from its registry).
     /// </summary>
-    public static ConfirmRequest Review(MediaChoices c, string editionTitle, string? build, long neededBytes, string? keyboardTitle = null)
+    public static ConfirmRequest Review(MediaChoices c, string editionTitle, string? build, string? keyboardTitle = null)
     {
         var source = c.Source.IsoPath ?? T["Media_Review_SourceDownload"];
         var changes = new List<ChangeLine> { Line(T["Media_Edition"], EditionText(editionTitle, build)) };

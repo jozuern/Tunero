@@ -53,7 +53,7 @@ public sealed class MediaCatalogSourceTests : IDisposable
         }
         : cabTimesOut ? throw new TaskCanceledException("timeout") : new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(_cab) });
 
-    private MediaCatalogSource Source(Handler handler, bool signed = true) => new(_steps, _processes, _root, handler, _ => signed);
+    private MediaCatalogSource Source(Handler handler, bool signed = true) => new(_steps, _processes, _root, handler, _ => signed) { ResumeDelay = _ => TimeSpan.Zero };
 
     [Fact]
     public async Task LoadsTheCatalogAndDeletesTheWorkFolder()
@@ -85,11 +85,41 @@ public sealed class MediaCatalogSourceTests : IDisposable
         Assert.False(Directory.Exists(_steps.WorkFolder));
     }
 
+    /// <summary>expand.exe that hangs past its limit or cannot start is a failed unpack step, and the work folder goes.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AnExpandThatHangsOrCannotStartNamesTheUnpackStep(bool hangs)
+    {
+        _processes.Handler = (_, _) =>
+        {
+            if (hangs) throw new TimeoutException("expand.exe timed out");
+            throw new System.ComponentModel.Win32Exception(2);
+        };
+        var ex = await Assert.ThrowsAsync<MediaDownloadException>(() => Source(Microsoft()).LoadAsync("amd64", null, CancellationToken.None));
+        Assert.Equal("unpack", ex.Step);
+        Assert.Contains("expand.exe", ex.Message);
+        Assert.False(Directory.Exists(_steps.WorkFolder));
+    }
+
+    /// <summary>A search answer whose Size is a string names no usable cab: the search step fails.</summary>
+    [Fact]
+    public async Task ASearchAnswerWithAStringSizeIsAFailedSearch()
+    {
+        var handler = new Handler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent($$"""[{"FileLocations":[{"FileName":"products.cab","Size":"{{_cab.Length}}","Digest":"{{Convert.ToBase64String(SHA256.HashData(_cab))}}","Url":"{{CabUrl}}"}]}]"""),
+        });
+        var ex = await Assert.ThrowsAsync<MediaDownloadException>(() => Source(handler).LoadAsync("amd64", null, CancellationToken.None));
+        Assert.Equal("search", ex.Step);
+        Assert.Null(_steps.WorkFolder);
+    }
+
     /// <summary>A disk error while the cab is checked is a failure of the cab step, not of unpacking.</summary>
     [Fact]
     public async Task AnIoErrorInTheCabStepNamesTheCabStep()
     {
-        var source = new MediaCatalogSource(_steps, _processes, _root, Microsoft(), _ => throw new IOException("disk"));
+        var source = new MediaCatalogSource(_steps, _processes, _root, Microsoft(), _ => throw new IOException("disk")) { ResumeDelay = _ => TimeSpan.Zero };
         var ex = await Assert.ThrowsAsync<MediaDownloadException>(() => source.LoadAsync("amd64", null, CancellationToken.None));
         Assert.Equal("cab", ex.Step);
         Assert.False(Directory.Exists(_steps.WorkFolder));
