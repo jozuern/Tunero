@@ -138,6 +138,30 @@ public sealed class SingleInstanceTests
         held.Release();
     }
 
+    /// <summary>
+    /// A start right after the window was closed: the closing copy still holds the lock and its record, without its window,
+    /// then lets go. The start goes on at once instead of looking for copies by name (which in the published exe found its
+    /// own waiting parent and ended after ten seconds without a window).
+    /// </summary>
+    [Fact]
+    public async Task AHolderThatClosesMeanwhileLetsTheStartGoOn()
+    {
+        var (_, record) = TestNames();
+        // A running holder (this test process) whose window is gone: "no window yet" while the record is there.
+        var block = System.IO.MemoryMappedFiles.MemoryMappedFile.CreateNew(record, InstanceRecord.Size);
+        using (var view = block.CreateViewAccessor(0, InstanceRecord.Size))
+            InstanceRecord.Write(view, Environment.ProcessId, opensWindow: true);
+        var closing = Task.Run(async () =>
+        {
+            await Task.Delay(400);
+            block.Dispose();
+        });
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Assert.False(SingleInstance.ShowOther(record, Environment.ProcessId + 1));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"waited {watch.Elapsed}");
+        await closing;
+    }
+
     /// <summary>A block under the name that Tunero did not write (or not yet) reads as no record.</summary>
     [Fact]
     public void ABlockWithoutTheMarkIsNoRecord()

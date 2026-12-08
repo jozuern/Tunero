@@ -38,13 +38,12 @@
   <data name="Hw_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Hw_Copied" xml:space="preserve"><value>System info copied. It contains your Windows user name and device IDs: check it before you post it.</value></data>
   <data name="Hw_ShowDetails" xml:space="preserve"><value>Technical details</value></data>
-  <data name="Advisor_PassedHidden" xml:space="preserve"><value>Passed checks not shown: {0}</value></data>
   <data name="Tweaks_Search" xml:space="preserve"><value>Search tweaks</value></data>
   <data name="Startup_Search" xml:space="preserve"><value>Search by name, file or publisher</value></data>
   <data name="Banner_NotValidated" xml:space="preserve"><value>Windows build {0} is newer than the builds this version was validated on. Checks run normally but some may be inaccurate.</value></data>
   <data name="Banner_Insider" xml:space="preserve"><value>Windows Insider build detected ({0}).</value></data>
   <data name="Banner_Managed" xml:space="preserve"><value>This PC is managed by an organization (domain, Entra ID or MDM). Policies may override settings.</value></data>
-  <data name="Banner_SeparateAdmin" xml:space="preserve"><value>Tunero runs as {0}, but {1} is signed in. User settings belong to {1}.</value></data>
+  <data name="Banner_SeparateAdmin" xml:space="preserve"><value>Tunero runs as {0}, but {1} is signed in. Settings that belong to one account, such as the taskbar or privacy, are changed for {1}.</value></data>
   <data name="Banner_UnresolvedUser" xml:space="preserve"><value>Tunero runs as {0}, but {1} is signed in, and Windows cannot look up the account {1} (a domain account while the domain cannot be reached, for example). User settings are changed for {0}, not for {1}.</value></data>
   <data name="Banner_NotElevated" xml:space="preserve"><value>Running without administrator rights. Some checks, for example TPM, cannot run without them.</value></data>
   <data name="Banner_Unsupported" xml:space="preserve"><value>Windows 11 24H2 is no longer supported: Home and Pro get no updates since 13 October 2026. Undo works as before. Update Windows to 25H2 or newer before you make new changes.</value></data>
@@ -112,7 +111,7 @@
   <data name="Settings_Expert" xml:space="preserve"><value>Expert mode</value></data>
   <data name="Settings_SectionTweaks" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Settings_SectionInstall" xml:space="preserve"><value>Installation</value></data>
-  <data name="Settings_ExpertHint" xml:space="preserve"><value>Shows changes that trade security for performance or edit the boot configuration. They are never recommended automatically.</value></data>
+  <data name="Settings_ExpertHint" xml:space="preserve"><value>Shows changes that weaken security for more performance or edit the boot configuration. They are never recommended automatically. Leave it off unless you know you need one of them.</value></data>
   <data name="Settings_Reapply" xml:space="preserve"><value>Apply my changes again when Windows resets them</value></data>
   <data name="Reapply_Hint" xml:space="preserve"><value>Two minutes after you sign in, Tunero applies again what an update reset (a scheduled task with administrator rights; nothing keeps running). Expert changes are left for you.</value></data>
   <data name="Reapply_NotHere" xml:space="preserve"><value>Available in the installed Tunero running as administrator.</value></data>
@@ -1253,7 +1252,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Update_BadSignature" xml:space="preserve"><value>The downloaded update is not signed with the Tunero release key and was deleted. Nothing was changed. Use the download page and report this.</value></data>
   <data name="Update_CannotReplace" xml:space="preserve"><value>The update was downloaded, but this exe could not be replaced ({0}). Use the download page instead.</value></data>
   <data name="Update_RestartFailed" xml:space="preserve"><value>Version {0} is installed, but it could not be started. Close Tunero and start it again.</value></data>
-  <data name="Update_RestartFailedRolledBack" xml:space="preserve"><value>Version {0} could not be started, perhaps because antivirus blocked it. The version you are using was put back. Try the update again later, or download it from the releases page.</value></data>
+  <data name="Update_RestartFailedRolledBack" xml:space="preserve"><value>Version {0} could not be started, perhaps because antivirus blocked it. The version you are using was put back. Try the update again later, or use the download page.</value></data>
   <data name="Update_Busy" xml:space="preserve"><value>Wait until the current change has finished, then update.</value></data>
   <data name="Update_PackageText" xml:space="preserve"><value>Tunero was installed with {0}, so {0} installs version {1}. Tunero closes, {0} updates it in its own window and Tunero starts again; Windows asks for administrator rights as on every start. Your changes, backups and settings stay.</value></data>
   <data name="Update_PackageTextElevated" xml:space="preserve"><value>Tunero was installed with {0}, so {0} installs version {1}. Tunero closes, {0} updates it in its own window with administrator rights and then starts Tunero again with them, so Windows does not ask again. Your changes, backups and settings stay.</value></data>
@@ -1414,6 +1413,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Nav_GroupOptimize" xml:space="preserve"><value>Optimize</value></data>
   <data name="Nav_GroupCleanUp" xml:space="preserve"><value>Clean up</value></data>
   <data name="Nav_GroupMaintain" xml:space="preserve"><value>Maintain and check</value></data>
+  <data name="Nav_GroupAdvanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Recommended for this PC</value></data>
   <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>On, but works against this profile</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Not for this profile</value></data>
@@ -1587,7 +1587,8 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Turns on the tweaks of this group that are off and safe to apply together: Safe risk, fully reversible, not a preview. Alternatives that exclude each other, such as the power plans, are left out for you to choose. You see every change first.</value></data>
   <data name="Tweaks_GroupApplyTitle" xml:space="preserve"><value>Turn on: {0}</value></data>
   <data name="Tweaks_GroupApplyIntro" xml:space="preserve"><value>The tweaks of this group that are off and safe to apply together. Each one can be undone on the Changes page.</value></data>
-  <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Hidden Expert changes: {0}. Turn on Expert mode in Settings</value></data>
+  <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Risky changes hidden: {0}.</value></data>
+  <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Expert mode in Settings</value></data>
   <data name="Vt_AddKey" xml:space="preserve"><value>Check with VirusTotal: add a key in Settings</value></data>
   <data name="Startup_Enabled" xml:space="preserve"><value>On</value></data>
   <data name="Startup_Disabled" xml:space="preserve"><value>Off</value></data>
@@ -1783,7 +1784,6 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Startup_MoreOptions" xml:space="preserve"><value>More options</value></data>
   <data name="Startup_MoreOptionsName" xml:space="preserve"><value>More options for {0}</value></data>
   <data name="Startup_More" xml:space="preserve"><value>More</value></data>
-  <data name="Startup_PlainRegistry" xml:space="preserve"><value>Registry</value></data>
   <data name="Startup_PlainFolder" xml:space="preserve"><value>Startup folder</value></data>
   <data name="Startup_PlainTask" xml:space="preserve"><value>Scheduled task at sign-in</value></data>
   <data name="Startup_PlainTaskAtBoot" xml:space="preserve"><value>Scheduled task at startup</value></data>
@@ -1860,7 +1860,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Setup_Title" xml:space="preserve"><value>Set up Tunero</value></data>
   <data name="Setup_Location" xml:space="preserve"><value>Tunero runs from {0} right now.</value></data>
   <data name="Setup_ProgramFiles" xml:space="preserve"><value>Put Tunero in Program Files</value></data>
-  <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Only administrators can change it there, so the reapply task can start it, and Windows lists Tunero under Installed apps. The copy in {0} is removed.</value></data>
+  <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Recommended. Only administrators can change Tunero there, Windows lists it under Installed apps, and the setting that applies your changes again after a Windows update needs it. The copy in {0} is removed.</value></data>
   <data name="Setup_StartMenu" xml:space="preserve"><value>Add Tunero to the Start menu</value></data>
   <data name="Setup_StartMenuHint" xml:space="preserve"><value>Windows Search then finds Tunero. You can remove the entry any time in Settings.</value></data>
   <data name="Setup_Install" xml:space="preserve"><value>Install</value></data>

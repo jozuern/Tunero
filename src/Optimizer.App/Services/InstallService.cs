@@ -147,7 +147,8 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
 
     /// <summary>
     /// True when the installed copy was started and this app is closing. The copy and its checks (about 70 MB, the
-    /// signature) run off the UI thread; a running change, scan or update is waited for, since the app closes afterwards.
+    /// signature) run off the UI thread. While a change, scan or update runs the install is refused with Setup_Busy (the
+    /// setup screen stays for a second try), since the app closes afterwards.
     /// While the install runs it holds the change gate: closing the window or signing out then would stop it between
     /// moving the earlier exe aside and putting the new one in place.
     /// </summary>

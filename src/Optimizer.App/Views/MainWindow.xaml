@@ -44,7 +44,7 @@
             <ui:TitleBar.CenterContent>
                 <ui:TextBox x:Name="SearchBox" Width="400" Margin="24,6,0,6" SizeChanged="SearchBox_SizeChanged" PlaceholderText="{l:Tr Search_Placeholder}" Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True"
                             Text="{Binding GlobalSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}" PreviewKeyDown="SearchBox_PreviewKeyDown"
-                            AutomationProperties.Name="{l:Tr Search_Placeholder}" ToolTip="Ctrl+F"
+                            AutomationProperties.Name="{l:Tr Search_Placeholder}"
                             IsEnabled="{Binding SetupShown, Converter={StaticResource InverseBool}}" />
             </ui:TitleBar.CenterContent>
             <ui:TitleBar.Icon>
@@ -61,8 +61,10 @@
             <ui:NavigationView x:Name="Nav" Grid.Column="0" PaneDisplayMode="Left" OpenPaneLength="248"
                                IsEnabled="{Binding SetupShown, Converter={StaticResource InverseBool}}"
                                IsBackButtonVisible="Collapsed" IsPaneToggleVisible="True" FrameMargin="0">
-                <!-- Grouped like Windows Settings: what to change, what to remove, what to keep in shape and check. The headings show
-                     only in the open pane and where they fit above the footer, else a line (ShowGroupHeaders). Navigation goes by page type. -->
+                <!-- Grouped like Windows Settings: what to change, what to remove, what to keep in shape and check, and last the
+                     pages for people who know what they look for (Advanced), so the list runs from everyday to expert. The
+                     headings show only in the open pane and where they fit above the footer, else a line (ShowGroupHeaders).
+                     Navigation goes by page type. -->
                 <ui:NavigationView.MenuItems>
                     <!-- Badges say where something waits: problems on the overview, things to change by hand, the changes made -->
                     <v:NavItem Content="{l:Tr Nav_Dashboard}" TargetPageType="{x:Type v:OverviewPage}" Icon="{ui:SymbolIcon Home24}">
@@ -75,7 +77,6 @@
                     <v:NavItem Content="{l:Tr Nav_Tweaks}" TargetPageType="{x:Type v:TweaksPage}" Icon="{ui:SymbolIcon Wrench24}" />
                     <v:NavItem Content="{l:Tr Nav_Network}" TargetPageType="{x:Type v:NetworkPage}" Icon="{ui:SymbolIcon DesktopPulse24}" />
                     <v:NavItem Content="{l:Tr Nav_Startup}" TargetPageType="{x:Type v:StartupPage}" Icon="{ui:SymbolIcon Rocket24}" />
-                    <v:NavItem Content="{l:Tr Nav_Services}" TargetPageType="{x:Type v:ServicesPage}" Icon="{ui:SymbolIcon AppsListDetail24}" />
                     <ui:NavigationViewItemSeparator x:Name="LineCleanUp" Style="{StaticResource NavGroupLine}" />
                     <v:NavHeader x:Name="HeaderCleanUp" Text="{l:Tr Nav_GroupCleanUp}" Style="{StaticResource NavGroupHeader}" />
                     <v:NavItem Content="{l:Tr Nav_Debloat}" TargetPageType="{x:Type v:DebloatPage}" Icon="{ui:SymbolIcon Delete24}" />
@@ -84,14 +85,17 @@
                     <ui:NavigationViewItemSeparator x:Name="LineMaintain" Style="{StaticResource NavGroupLine}" />
                     <v:NavHeader x:Name="HeaderMaintain" Text="{l:Tr Nav_GroupMaintain}" Style="{StaticResource NavGroupHeader}" />
                     <v:NavItem Content="{l:Tr Nav_Apps}" TargetPageType="{x:Type v:AppsPage}" Icon="{ui:SymbolIcon Apps24}" />
-                    <v:NavItem Content="{l:Tr Nav_Tools}" TargetPageType="{x:Type v:ToolsPage}" Icon="{ui:SymbolIcon Toolbox24}" />
-                    <v:NavItem Content="{l:Tr Nav_InstallMedia}" TargetPageType="{x:Type v:InstallMediaPage}" Icon="{ui:SymbolIcon UsbStick24}" />
                     <v:NavItem Content="{l:Tr Nav_Health}" TargetPageType="{x:Type v:HealthPage}" Icon="{ui:SymbolIcon HeartPulse24}" />
                     <v:NavItem Content="{l:Tr Nav_Advisor}" TargetPageType="{x:Type v:AdvisorPage}" Icon="{ui:SymbolIcon ClipboardTaskListLtr24}">
                         <v:NavItem.InfoBadge>
                             <ui:InfoBadge Severity="Caution" Value="{Binding AdvisorBadge}" Visibility="{Binding AdvisorBadge, Converter={StaticResource NullToVisibility}}" />
                         </v:NavItem.InfoBadge>
                     </v:NavItem>
+                    <ui:NavigationViewItemSeparator x:Name="LineAdvanced" Style="{StaticResource NavGroupLine}" />
+                    <v:NavHeader x:Name="HeaderAdvanced" Text="{l:Tr Nav_GroupAdvanced}" Style="{StaticResource NavGroupHeader}" />
+                    <v:NavItem Content="{l:Tr Nav_Services}" TargetPageType="{x:Type v:ServicesPage}" Icon="{ui:SymbolIcon AppsListDetail24}" />
+                    <v:NavItem Content="{l:Tr Nav_Tools}" TargetPageType="{x:Type v:ToolsPage}" Icon="{ui:SymbolIcon Toolbox24}" />
+                    <v:NavItem Content="{l:Tr Nav_InstallMedia}" TargetPageType="{x:Type v:InstallMediaPage}" Icon="{ui:SymbolIcon UsbStick24}" />
                 </ui:NavigationView.MenuItems>
                 <ui:NavigationView.FooterMenuItems>
                     <!-- The way back from every change, always in view (never scrolled off the list). No count: a number that
@@ -203,7 +207,8 @@
                 <!-- The InfoBar's fill is see-through and the bar lies over the page: a solid layer under it keeps the page's text
                      from showing through the message. -->
                 <Border Grid.ColumnSpan="3" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" />
-                <ui:InfoBar Grid.ColumnSpan="3" Title="" Message="" IsOpen="{Binding ResultOpen, Mode=TwoWay}" IsClosable="True" Severity="{Binding ResultSeverity}" />
+                <ui:InfoBar x:Name="ResultBar" Grid.ColumnSpan="3" Title="" Message="" IsOpen="{Binding ResultOpen, Mode=TwoWay}" IsClosable="True" Severity="{Binding ResultSeverity}"
+                            IsVisibleChanged="ResultBar_IsVisibleChanged" />
                 <TextBlock x:Name="ResultMessage" Text="{Binding ResultText}" TextWrapping="Wrap" FontSize="14" VerticalAlignment="Center" Margin="46,12,16,12"
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" AutomationProperties.LiveSetting="Assertive" />
                 <ui:HyperlinkButton Grid.Column="1" Content="{l:Tr Result_ViewChanges}" Command="{Binding OpenChangesCommand}" VerticalAlignment="Center" Margin="0,0,8,0"

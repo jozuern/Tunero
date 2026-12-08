@@ -45,11 +45,10 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
 
     /// <summary>
     /// Tools and settings, named with the page's own texts. Keywords hold words people search for that the title does
-    /// not contain, in both languages. A text the resources no longer have is left out instead of showing its key.
+    /// not contain, in both languages. The page is a <see cref="ViewModels.Page"/> name. A test checks every key and page
+    /// (a renamed key would otherwise drop its entry from the search without a sign).
     /// </summary>
-    private static IEnumerable<SearchItem> PageItems()
-    {
-        (SearchKind Kind, string Page, string TitleKey, string? HintKey, string[] Keywords)[] items =
+    internal static readonly (SearchKind Kind, string Page, string TitleKey, string? HintKey, string[] Keywords)[] PageEntries =
         [
             (SearchKind.Tool, "Storage", "Storage_PageTitle", "Storage_PageHint", ["disk space", "large files", "duplicates", "treemap", "windirstat", "wiztree", "speicherplatz", "grosse dateien", "duplikate"]),
             (SearchKind.Tool, "Tools", "Feat_Title", "Feat_Hint", ["optional features", "hyper-v", "wsl", "sandbox", ".net 3.5", "optionale features"]),
@@ -96,7 +95,11 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Setting, "Settings", "Uninstall_Setting", "Uninstall_Hint", ["uninstall", "remove", "deinstallieren", "entfernen"]),
             (SearchKind.Setting, "Settings", "About_Support", null, ["donate", "ko-fi", "support", "spenden", "unterstuetzen"]),
         ];
-        foreach (var (kind, page, titleKey, hintKey, keywords) in items)
+
+    /// <summary>The entries of <see cref="PageEntries"/> in the UI language; a text the resources lack is left out instead of showing its key.</summary>
+    private static IEnumerable<SearchItem> PageItems()
+    {
+        foreach (var (kind, page, titleKey, hintKey, keywords) in PageEntries)
         {
             var title = Loc.Instance[titleKey];
             if (title == titleKey) continue;

@@ -5,6 +5,12 @@ namespace Optimizer.App.Services;
 public static class TaskExtensions
 {
     /// <summary>
+    /// Shows an error line in the window (the main view model's result bar, set by the app once the window exists); null
+    /// without a window (a command line run), where the log line is all there is.
+    /// </summary>
+    public static Action<string>? ReportError { get; set; }
+
+    /// <summary>
     /// Starts work from a property setter or event handler that cannot await it. A failure is logged and reported
     /// instead of being lost as an unobserved task exception.
     /// </summary>
@@ -30,8 +36,7 @@ public static class TaskExtensions
         try
         {
             if (System.Windows.Application.Current?.Dispatcher is not { } dispatcher) return;
-            dispatcher.BeginInvoke(() =>
-                (System.Windows.Application.Current?.MainWindow?.DataContext as ViewModels.MainViewModel)?.ShowResult(Loc.Instance["Error_Unexpected"], Wpf.Ui.Controls.InfoBarSeverity.Error));
+            dispatcher.BeginInvoke(() => ReportError?.Invoke(Loc.Instance["Error_Unexpected"]));
         }
         catch (Exception ex)
         {

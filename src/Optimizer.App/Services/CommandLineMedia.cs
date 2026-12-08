@@ -43,7 +43,7 @@ public sealed record MediaCommandLineSystem
     public static MediaCommandLineSystem ForThisPc(AppServices services, string theme) => new()
     {
         Elevated = DataPaths.ProcessIsElevated,
-        TuneroExe = MainViewModel.IsPublishedExe ? Environment.ProcessPath : null,
+        TuneroExe = InstallFacts.PublishedExe(Environment.ProcessPath) ? Environment.ProcessPath : null,
         Theme = theme,
         Catalog = InstallMediaSystem.CatalogSource(services),
         Build = InstallMediaSystem.BuildAsync,

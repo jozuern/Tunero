@@ -23,6 +23,13 @@ public static class SingleFileRuntime
     /// </summary>
     public const string LaunchedVariable = "TUNERO_LAUNCHED_AT";
 
+    /// <summary>
+    /// The first process's id, handed to the second: it waits for the second to end under the same name, and the second
+    /// must not take it for another open copy (<see cref="System.Diagnostics.Process"/> by name, for versions before the
+    /// single-instance record).
+    /// </summary>
+    public const string ParentVariable = "TUNERO_RESTART_PARENT";
+
     public static string ExtractBase(string dataRoot) => Path.Combine(dataRoot, Path.GetFileName(DataPaths.Runtime));
 
     /// <summary>

@@ -97,18 +97,26 @@ public static class SingleInstance
     /// <summary>
     /// Brings the open Tunero window of this session to the front, restored if it was minimized. Waits a few seconds for
     /// a copy that is still starting. False when the lock's holder is no Tunero window of this session (a run without a
-    /// window, or another program that took the name): then this start goes on.
+    /// window, another program that took the name, or a holder that closed meanwhile): then this start goes on.
     /// </summary>
-    public static bool ShowOther() => ShowOther(RecordName, Environment.ProcessId);
+    /// <param name="restartParent">The process that started this one for the protected runtime folder
+    /// (<see cref="Optimizer.Core.Platform.SingleFileRuntime.ParentVariable"/>): it waits for this one and is no other copy.</param>
+    public static bool ShowOther(int? restartParent) => ShowOther(RecordName, Environment.ProcessId, restartParent);
 
     /// <param name="recordName">The record's name (tests: one of their own).</param>
     /// <param name="self">This process's id: a record of its own is not another copy.</param>
-    internal static bool ShowOther(string recordName, int self)
+    /// <param name="restartParent">This process's restart parent, which the look by process name skips.</param>
+    internal static bool ShowOther(string recordName, int self, int? restartParent = null)
     {
         var deadline = Stopwatch.StartNew();
+        var seen = false;
         while (true)
         {
             var record = InstanceRecord.Read(recordName);
+            // A record that was there and is gone: its holder let go of the lock and closed (Release comes before Dispose),
+            // so this start goes on (and takes the lock itself) instead of looking for a copy from before the record.
+            if (record is null && seen) return false;
+            seen |= record is not null;
             var other = Decide(record, self, ProcessRuns, WindowOwner);
             switch (other)
             {
@@ -118,7 +126,7 @@ public static class SingleInstance
                 case OtherCopy.StartHere:
                     return false;
                 case OtherCopy.FromBefore:
-                    return ShowByProcessName();
+                    return ShowByProcessName(restartParent);
             }
             // Still starting (no window yet: it opens one shortly), or the record is the previous holder's for a moment
             // (an update hands over the lock, and the new holder writes its own right after taking it).
@@ -160,9 +168,11 @@ public static class SingleInstance
 
     /// <summary>
     /// Versions before the record: another process of this exe's name in this session, with its main window. Kept for a
-    /// new copy started while an older one is open (the update itself closes the older one first).
+    /// new copy started while an older one is open (the update itself closes the older one first). The published exe runs
+    /// as two processes of one name (the first waits for its restart, <see cref="Program"/>): that parent has no window and
+    /// is no other copy, or this start would wait for it and end without a window.
     /// </summary>
-    private static bool ShowByProcessName()
+    private static bool ShowByProcessName(int? restartParent)
     {
         using var self = Process.GetCurrentProcess();
         var deadline = Stopwatch.StartNew();
@@ -173,7 +183,7 @@ public static class SingleInstance
             {
                 using (process)
                 {
-                    if (process.Id == self.Id || process.SessionId != self.SessionId) continue;
+                    if (process.Id == self.Id || process.Id == restartParent || process.SessionId != self.SessionId) continue;
                     others++;
                     var window = process.MainWindowHandle;
                     if (window == IntPtr.Zero) continue;

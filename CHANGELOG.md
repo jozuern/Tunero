@@ -22,6 +22,8 @@
 - **Storage:** large files on the treemap show their name and size, and the page keeps the usual width before an analysis.
 - **Tools:** the intro says who needs the page, network fixes come in the order to try them with their side effects named, the System files buttons say what they do, and the priority warning says what to do when a game with anti-cheat no longer starts.
 - **Windows install media:** the intro says who needs the page, the image and download hints start with what each choice means, and every Expert option uses the caution color.
+- **Navigation:** pages are grouped from everyday to advanced; Services & tasks, Tools and Windows install media move to a new last group, Advanced.
+- **Technical details:** off on a first start, so lists show no paths, registry keys or service names; an existing settings file keeps its choice, and Startup and Services & tasks have the switch on the page. The Expert mode card says it is best left off.
 
 ### Fixed
 
@@ -36,6 +38,7 @@
 - **Health:** a drive without counters no longer blames missing administrator rights, the game list includes games started later, and picking another game clears the benchmark runs. **System info:** memory module rows show the same speed as the Memory tile.
 - **Windows Update repair** no longer leaves the update services stopped when one hangs while stopping; SFC, DISM and the quick fixes wait for each other instead of asking first.
 - **Windows install media:** a dropped download waits before it tries again and counts only tries that bring no data, a saved build left after a hard restart can be resumed, screen readers hear each stage's state, and the stage list follows a language switch.
+- **Start:** starting Tunero right after closing it no longer ends without a window. First sign-in installs the apps chosen on the install media even when the chosen profile is not offered on this PC. Escape in a drop-down closes only the drop-down, and Escape closes the Licenses window.
 
 ## 1.6.0
 

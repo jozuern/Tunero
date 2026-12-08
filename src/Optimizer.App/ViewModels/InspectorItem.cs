@@ -28,8 +28,6 @@ public abstract class InspectorItem : ObservableObject
         return _markdownTask ??= BuildMarkdownAsync();
     }
 
-    protected string MarkdownText { init => _markdown = value; }
-
     private Task<string>? _markdownTask;
     private static readonly Dictionary<(string Key, string Lang), string> Cache = [];
 
@@ -62,7 +60,7 @@ public abstract class InspectorItem : ObservableObject
 
     public string EffectsText { get; protected init; } = "";
 
-    /// <summary>Secondary line of a row: status, impact, effects and badges, separated by commas.</summary>
+    /// <summary>Secondary line of a row: the state, the impact and what it affects, each in its own words (<see cref="Meta"/>).</summary>
     public string MetaText { get; protected init; } = "";
 
     /// <summary>Gaming impact 0-5 (null = not rated, e.g. game access and critical items).</summary>

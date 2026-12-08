@@ -65,6 +65,41 @@ public sealed class ScreenReaderNameTests
         Assert.Equal("Tick all", boxName);
     }
 
+    /// <summary>
+    /// A page's badge count is drawn by the badge's template, which UI Automation leaves out: the page item reports it as
+    /// its item status while the badge shows, and nothing without one.
+    /// </summary>
+    [Fact]
+    public void ANavigationBadgeIsTheItemsStatus()
+    {
+        string? withCount = null, hidden = null, without = null;
+        Exception? error = null;
+        var sta = new Thread(() =>
+        {
+            try
+            {
+                var badge = new Wpf.Ui.Controls.InfoBadge { Value = "3" };
+                var item = new NavItem { Content = "Overview", InfoBadge = badge };
+                var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(item);
+                withCount = peer.GetItemStatus();
+                badge.Visibility = Visibility.Collapsed;
+                hidden = peer.GetItemStatus();
+                without = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(new NavItem { Content = "Tweaks" }).GetItemStatus();
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+        });
+        sta.SetApartmentState(ApartmentState.STA);
+        sta.Start();
+        sta.Join();
+        Assert.Null(error);
+        Assert.Equal("3", withCount);
+        Assert.Equal("", hidden);
+        Assert.Equal("", without);
+    }
+
     /// <summary>{l:Tr Key, Format=Other}: the key's text goes into the other text, in the language in use.</summary>
     [Fact]
     public void ATextCanGoIntoAnotherText()

@@ -113,8 +113,6 @@ public sealed partial class MainViewModel
         BuildIgnored(lang);
         var hidden = ProfileView.HiddenProblems(_state.Usage, IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()));
         HiddenFindingsText = hidden > 0 ? Loc.Instance.Format("Findings_HiddenByProfile", hidden) : null;
-        var passed = ShowPassed ? 0 : _state.ProfiledFindings.Count(f => f.Kind == FindingKind.Advisor && ScanState.IsPassed(f));
-        AdvisorPassedText = passed > 0 ? Loc.Instance.Format("Advisor_PassedHidden", passed) : null;
         BuildAdvisorSummary();
 
         // The score counts what matters for the profile, weighted by the profile's impact.
@@ -325,7 +323,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(TweaksNoMatch));
         // The link to Expert mode says what it would add to this list: none, no link (it read like a general shortcut).
         var hiddenExpert = HiddenExpertCount(InView(profileFilter: true), ExpertMode, Filtered);
-        TweaksExpertLink = hiddenExpert > 0 ? Loc.Instance.Format("Tweaks_ExpertLink", hiddenExpert) : null;
+        TweaksExpertLink = hiddenExpert > 0 ? Loc.Instance.Format("Tweaks_ExpertHidden", hiddenExpert) : null;
         var visible = VisibleTweaks().ToList();
         // "On" alone would count settings that were already that way as changes of this app. Counts of zero are left out:
         // "202 tweaks: 91 already set" reads, "0 changed by this app, 0 recommended" was noise.

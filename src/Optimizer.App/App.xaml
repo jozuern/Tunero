@@ -237,8 +237,15 @@
                             <DockPanel>
                                 <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Clock16" FontSize="14" Margin="0,0,4,0" VerticalAlignment="Center"
                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center"
-                                              Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <!-- Through a ContentPresenter, as in PageHeader: a TextBlock straight in a template is left out
+                                     by UI Automation, and screen readers skipped "takes several minutes" -->
+                                <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center">
+                                    <ContentPresenter.ContentTemplate>
+                                        <DataTemplate>
+                                            <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{Binding}" />
+                                        </DataTemplate>
+                                    </ContentPresenter.ContentTemplate>
+                                </ContentPresenter>
                             </DockPanel>
                         </ControlTemplate>
                     </Setter.Value>

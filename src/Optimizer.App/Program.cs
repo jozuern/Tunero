@@ -70,8 +70,11 @@ public static class Program
         var restarted = Environment.GetEnvironmentVariable(SingleFileRuntime.RestartedVariable) == "1";
         LaunchedAt = long.TryParse(Environment.GetEnvironmentVariable(SingleFileRuntime.LaunchedVariable), System.Globalization.NumberStyles.None,
             System.Globalization.CultureInfo.InvariantCulture, out var ticks) && ticks > 0 ? new DateTime(ticks, DateTimeKind.Utc) : null;
+        int? restartParent = int.TryParse(Environment.GetEnvironmentVariable(SingleFileRuntime.ParentVariable), System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture, out var parentId) && parentId > 0 ? parentId : null;
         Environment.SetEnvironmentVariable(SingleFileRuntime.RestartedVariable, null);
         Environment.SetEnvironmentVariable(SingleFileRuntime.LaunchedVariable, null);
+        Environment.SetEnvironmentVariable(SingleFileRuntime.ParentVariable, null);
         var start = SingleFileRuntime.Decide(bundle, Environment.GetEnvironmentVariable(SingleFileRuntime.ExtractVariable), runtimeBase,
             restarted, DataPaths.ProcessIsElevated);
         if (start == RuntimeStart.Restart)
@@ -95,12 +98,17 @@ public static class Program
             {
                 // Windows' Uninstall button while Tunero is open: that window's Settings > Uninstall does it.
                 if (SingleInstance.IsUninstall(args)) MessageBoxW(IntPtr.Zero, Text("Uninstall_CloseFirst"), "Tunero", 0x40 /* MB_ICONINFORMATION */);
-                if (SingleInstance.ShowOther())
+                if (SingleInstance.ShowOther(restartParent))
                 {
                     Log.Info("app", "already open in this session: showed that window");
                     return 0;
                 }
-                Log.Info("app", "the single-instance lock is taken but no other copy runs in this session; starting without it");
+                // The holder may have closed meanwhile (a start right after closing the window): then this window is the
+                // session's one, and a later start finds it.
+                instance = SingleInstance.TryAcquire(TimeSpan.Zero, out _);
+                Log.Info("app", instance is null
+                    ? "the single-instance lock is taken but no other copy runs in this session; starting without it"
+                    : "the earlier copy closed meanwhile: this start holds the single-instance lock");
             }
         }
         Instance = instance;
@@ -171,7 +179,10 @@ public static class Program
             start.Environment[SingleFileRuntime.ExtractVariable] = runtimeBase;
             start.Environment[SingleFileRuntime.RestartedVariable] = "1";
             using (var self = Process.GetCurrentProcess())
+            {
                 start.Environment[SingleFileRuntime.LaunchedVariable] = self.StartTime.ToUniversalTime().Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                start.Environment[SingleFileRuntime.ParentVariable] = self.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
             using var child = Process.Start(start);
             if (child is null) return null;
             hold.Dispose();

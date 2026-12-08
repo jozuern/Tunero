@@ -16,6 +16,13 @@ public partial class LicensesWindow : FluentWindow
         _openLink = openLink;
         InitializeComponent();
         Loaded += (_, _) => IconButtonNames.Apply(this);
+        // Escape closes it, as the other dialogs: bubbling, so a control that uses the key itself has it first.
+        KeyDown += (_, e) =>
+        {
+            if (e.Key != System.Windows.Input.Key.Escape || e.Handled) return;
+            e.Handled = true;
+            Close();
+        };
         Title = Loc.Instance["Licenses_Title"];
         ComponentList.ItemsSource = Licenses.Components;
         ComponentList.SelectedIndex = 0;

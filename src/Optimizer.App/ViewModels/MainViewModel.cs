@@ -88,7 +88,12 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             _state.ReevaluateForLanguageAsync().Forget("findings in the new language");
             OnPropertyChanged(nameof(ReapplyHint));
             OnPropertyChanged(nameof(StartMenuHint));
-            foreach (var page in new PageViewModel[] { Debloat, Cleanup, Storage, Startup, ServicesPage, Apps, Tools, InstallMedia, Health }) page.OnLanguageChanged();
+            // The setup screen is built once, with the window: its two computed texts follow the language here.
+            OnPropertyChanged(nameof(SetupLocationText));
+            OnPropertyChanged(nameof(SetupProgramFilesHint));
+            // Rebuild relabels Network; every other page relabels its own rows.
+            foreach (var page in Pages)
+                if (page != Network) page.OnLanguageChanged();
         };
     }
 
@@ -220,7 +225,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private SymbolRegular _restorePointIcon = SymbolRegular.Shield24;
     [ObservableProperty] private string _tweaksSummary = "";
 
-    /// <summary>"Hidden Expert changes: 3", the Tweaks page's link to Expert mode; null when the filters hide none.</summary>
+    /// <summary>"Risky changes hidden: 3", next to the Tweaks page's link to Expert mode; null when the filters hide none.</summary>
     [ObservableProperty] private string? _tweaksExpertLink;
     [ObservableProperty] private string? _resultText;
 
@@ -255,8 +260,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private string? _suggestedProfileText;
     [ObservableProperty] private string _scoreHint = "";
     [ObservableProperty] private string? _hiddenFindingsText;
-    /// <summary>BIOS and hardware page: how many passed checks "Show passed checks" would add (null when shown or none).</summary>
-    [ObservableProperty] private string? _advisorPassedText;
     [ObservableProperty] private string _recommendationsIntro = "";
     [ObservableProperty] private bool _hasAgainst;
     [ObservableProperty] private string _againstTitle = "";
@@ -415,7 +418,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         if (_state.Suggested is not null && ProfileOptions.FirstOrDefault(o => o.Id == _state.Suggested.Id) is { } option) SelectedProfile = option;
     }
 
-    public static string ProfileName(UsageProfile p) => Loc.Instance[$"Profile_{p.Id}"];
+    private static string ProfileName(UsageProfile p) => ProfileNames.Of(p);
 
     partial void OnCurrentPageChanged(Page value)
     {
@@ -554,9 +557,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     public bool Updating => Updates.Updating;
     public PackageInstall? Package => Install.Package;
     public bool CanUninstall => Uninstalls.CanUninstall;
-
-    /// <summary>The published single-file exe (a Debug or Release build has Tunero.dll next to its exe).</summary>
-    public static bool IsPublishedExe { get; } = InstallFacts.PublishedExe(Environment.ProcessPath);
 
     private void OnUpdateStateChanged()
     {

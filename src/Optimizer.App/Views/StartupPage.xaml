@@ -75,6 +75,8 @@
                     <ui:ToggleSwitch Content="{l:Tr Startup_OnlyAttention}" IsChecked="{Binding Startup.OnlyAttention}" Margin="0,4,24,4" />
                     <ui:ToggleSwitch Content="{l:Tr Startup_OnlyNew}" IsChecked="{Binding Startup.OnlyNew}" Margin="0,4,24,4"
                                      Visibility="{Binding Startup.HasComparison, Converter={StaticResource BoolToVisibility}}" />
+                    <!-- The same switch as in Settings and on System info: where the paths are missing, the way to them is here -->
+                    <ui:ToggleSwitch Content="{l:Tr Hw_ShowDetails}" IsChecked="{Binding ShowTechnical}" Margin="0,4,24,4" />
                 </WrapPanel>
                 <Border Style="{StaticResource Divider}" />
                 <!-- The counts; under them what needs attention means, and the results of the tools in More (snapshot,

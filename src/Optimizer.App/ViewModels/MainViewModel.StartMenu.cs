@@ -31,7 +31,7 @@ public sealed partial class MainViewModel
     /// Only the published exe gets an entry (a build folder is not where the app lives). Scoop creates its own entry (Scoop
     /// Apps) from the manifest and removes it with the app, so a Scoop copy does not add a second one.
     /// </summary>
-    public bool CanAddToStartMenu => IsPublishedExe && Package?.Manager != PackageManager.Scoop;
+    public bool CanAddToStartMenu => Install.IsPublishedExe && Package?.Manager != PackageManager.Scoop;
 
     /// <summary>What the entry does, or why the switch is off here (a Scoop copy, a build that is not the published exe).</summary>
     public string StartMenuHint => Loc.Instance[

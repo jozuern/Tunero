@@ -215,6 +215,7 @@ public partial class App : Application
 
         // Developer aid for screenshots: start with this profile for the session (never saved).
         var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder)) { ProfileOverride = args.Value("--profile") };
+        Services.TaskExtensions.ReportError = text => vm.ShowResult(text, Wpf.Ui.Controls.InfoBarSeverity.Error);
         // Without the confirmation: only for runs without admin rights (Debug), not for whoever starts the elevated exe.
         if (args.Value("--expert") is "on" && !DataPaths.ProcessIsElevated) vm.EnableExpertForSession();
         // Developer aid for screenshots: the simple or the technical view of the lists for this run (never saved).

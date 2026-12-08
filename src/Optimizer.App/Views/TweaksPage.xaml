@@ -72,12 +72,14 @@
                     <WrapPanel Margin="0,4,0,0">
                         <ui:HyperlinkButton Content="{Binding TweaksProfileLink}" Padding="0" Margin="0,0,16,0" ToolTip="{l:Tr Profile_Hint}"
                                             Command="{Binding OpenOverviewCommand}" />
-                        <!-- Expert changes are hidden until Expert mode is on: how many this list hides, and the way there. Its
-                             text wraps: next to the details pane the German one is wider than the card. -->
-                        <ui:HyperlinkButton Padding="0" Command="{Binding OpenSettingsCommand}" AutomationProperties.Name="{Binding TweaksExpertLink}"
-                                            Visibility="{Binding TweaksExpertLink, Converter={StaticResource NullToVisibility}}">
-                            <TextBlock Text="{Binding TweaksExpertLink}" TextWrapping="Wrap" />
-                        </ui:HyperlinkButton>
+                        <!-- Expert changes are hidden until Expert mode is on: how many this list hides, in quiet text, and the
+                             way there as a short link, so the risky path does not weigh as much as the profile link -->
+                        <WrapPanel Visibility="{Binding TweaksExpertLink, Converter={StaticResource NullToVisibility}}">
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding TweaksExpertLink}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ui:HyperlinkButton Padding="0" Command="{Binding OpenSettingsCommand}" VerticalAlignment="Center">
+                                <TextBlock Text="{l:Tr Tweaks_ExpertLink}" TextWrapping="Wrap" />
+                            </ui:HyperlinkButton>
+                        </WrapPanel>
                     </WrapPanel>
                     <!-- What the rows' rating marks mean, once in words: the tooltips alone explained them to nobody -->
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Tweaks_ImpactLegend}" Margin="0,8,0,0" />

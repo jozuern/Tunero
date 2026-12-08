@@ -200,6 +200,7 @@ public sealed class DialogTextTests
     [InlineData("TitleBarMaximizeButton", "", "Window_Maximize")]
     [InlineData("TitleBarMinimizeButton", "", "Window_Minimize")]
     [InlineData("", "PART_ToggleButton", "Nav_Toggle")]
+    [InlineData("CloseButton", "", "Common_Close")]
     [InlineData("OkButton", "", null)]
     public void TitleBarButtonsGetANameInBothLanguages(string name, string automationId, string? key)
     {

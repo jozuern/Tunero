@@ -9,7 +9,8 @@ namespace Optimizer.App.Services;
 /// The navigation pane button and the title bar buttons come from WPF-UI's templates with an icon only, so a screen
 /// reader said "button" and Voice Access had no name to click: they get names in the app language, bound, so a language
 /// switch renames them. Every window with a WPF-UI title bar calls <see cref="Apply"/> once it is loaded (the main
-/// window, the confirmation, the question dialog and the Licenses window).
+/// window, the confirmation, the question dialog and the Licenses window). The main window's result bar names its close
+/// button each time it shows (its template is applied only then).
 /// </summary>
 internal static class IconButtonNames
 {
@@ -20,6 +21,8 @@ internal static class IconButtonNames
         ["TitleBarMinimizeButton"] = "Window_Minimize",
         ["TitleBarMaximizeButton"] = "Window_Maximize",
         ["TitleBarCloseButton"] = "Common_Close",
+        // The close button of the result bar (WPF-UI's InfoBar template)
+        ["CloseButton"] = "Common_Close",
     };
 
     /// <summary>The string key for a part of these templates; null for every other element.</summary>

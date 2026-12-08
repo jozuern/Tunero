@@ -213,7 +213,7 @@ public static class CommandLineApply
             lines.Add(Loc.Instance.Format("Cli_UnknownProfile", profileId ?? "", string.Join(", ", profiles.Profiles.Where(p => p.IsAvailable(pc.Facts)).Select(p => p.Id))));
             return UnknownProfile;
         }
-        lines.Add(Loc.Instance.Format("Cli_Profile", ViewModels.MainViewModel.ProfileName(plan.Profile)));
+        lines.Add(Loc.Instance.Format("Cli_Profile", ProfileNames.Of(plan.Profile)));
         return await ApplyTogetherAsync(apply, plan.Together, plan.InApp, lines,
             (ok, failed, skipped) => Loc.Instance.Format("Cli_RecommendedSummary", ok, failed, skipped));
     }

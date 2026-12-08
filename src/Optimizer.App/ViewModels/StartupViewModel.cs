@@ -183,7 +183,8 @@ public sealed partial class StartupRow : SwitchRow
 
     /// <summary>
     /// The kind in plain words for the simple view: where an app at sign-in is registered, the location's name on the
-    /// Advanced tab, and nothing on the tabs that hold one kind only (services, drivers, other tasks).
+    /// Advanced tab, and nothing on the tabs that hold one kind only (services, drivers, other tasks). Nothing for the Run
+    /// key either: "Registry" told a newcomer nothing, and the technical view names the key.
     /// </summary>
     public string SimpleKindText { get; }
 
@@ -191,7 +192,7 @@ public sealed partial class StartupRow : SwitchRow
     {
         StartupTab.SignIn => Entry.Kind switch
         {
-            StartupKind.RunKey => Loc.Instance["Startup_PlainRegistry"],
+            StartupKind.RunKey => "",
             StartupKind.StartupFolder => Loc.Instance["Startup_PlainFolder"],
             StartupKind.LogonTask => SignInTaskText(Entry),
             StartupKind.PolicyRun => Loc.Instance["Startup_PlainPolicy"],

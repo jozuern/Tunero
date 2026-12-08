@@ -29,6 +29,8 @@
                                         Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True" />
                             <WrapPanel Margin="0,8,0,0">
                                 <ui:ToggleSwitch Content="{l:Tr Svc_ShowWindows}" IsChecked="{Binding ServicesPage.ShowWindowsServices}" Margin="0,4,24,4" />
+                                <!-- The same switch as in Settings: the internal names and command lines in the rows -->
+                                <ui:ToggleSwitch Content="{l:Tr Hw_ShowDetails}" IsChecked="{Binding ShowTechnical}" Margin="0,4,24,4" />
                             </WrapPanel>
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Svc_Rules}" Margin="0,8,0,0" />
                             <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Margin="0,8,0,0"
@@ -101,6 +103,7 @@
                                         Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True" />
                             <WrapPanel Margin="0,8,0,0">
                                 <ui:ToggleSwitch Content="{l:Tr Task_ShowMicrosoft}" IsChecked="{Binding ServicesPage.ShowMicrosoftTasks}" Margin="0,4,24,4" />
+                                <ui:ToggleSwitch Content="{l:Tr Hw_ShowDetails}" IsChecked="{Binding ShowTechnical}" Margin="0,4,24,4" />
                             </WrapPanel>
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Task_Hint}" Margin="0,8,0,0" />
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding ServicesPage.IsLoading, Converter={StaticResource BoolToVisibility}}">

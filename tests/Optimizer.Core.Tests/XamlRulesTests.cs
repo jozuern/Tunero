@@ -260,7 +260,9 @@ public partial class XamlRulesTests
     /// <summary>
     /// UI Automation leaves out a TextBlock that sits straight in a control's template (TextBlockAutomationPeer counts only
     /// one without a templated parent or one a ContentPresenter made), so screen readers skipped the title and the intro of
-    /// every page with a PageHeader. The app's own controls show their texts through a ContentPresenter and a DataTemplate.
+    /// every page with a PageHeader, and the clock line "takes several minutes" (DurationHint). Every template of the app
+    /// shows its texts through a ContentPresenter and a DataTemplate. The navigation badge is the one exception: its item
+    /// names the count instead (NavItem's peer reads the badge's value as its item status).
     /// </summary>
     [Fact]
     public void OwnControlsShowTheirTextsToScreenReaders()
@@ -269,7 +271,7 @@ public partial class XamlRulesTests
         var templates = 0;
         foreach (var (relative, doc) in AppXaml())
             foreach (var template in doc.Descendants(Presentation + "ControlTemplate")
-                         .Where(t => ((string?)t.Attribute("TargetType"))?.StartsWith("v:", StringComparison.Ordinal) == true))
+                         .Where(t => (string?)t.Attribute("TargetType") != "{x:Type ui:InfoBadge}"))
             {
                 templates++;
                 foreach (var text in template.Descendants().Where(e => e.Name.LocalName == "TextBlock"
@@ -277,7 +279,7 @@ public partial class XamlRulesTests
                     offenders.Add($"{relative}:{((IXmlLineInfo)text).LineNumber}: a TextBlock straight in the template of {(string?)template.Attribute("TargetType")} (show it through a ContentPresenter)");
             }
         Assert.Empty(offenders);
-        Assert.True(templates >= 1, "the PageHeader template was not found");
+        Assert.True(templates >= 2, "the PageHeader and DurationHint templates were not found");
     }
 
     /// <summary>

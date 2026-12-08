@@ -33,7 +33,11 @@ public sealed class AppSettings
     /// <summary>Windows version seen at the last scan ("26300.9550"), to notice updates.</summary>
     public string? LastSeenWindowsVersion { get; set; }
 
-    /// <summary>Paths, registry locations and package names in the lists (Startup, Cleanup, Services, Remove apps). On by default.</summary>
+    /// <summary>
+    /// Paths, registry locations and package names in the lists (Startup, Cleanup, Services, Remove apps). Off for a new
+    /// settings file (<see cref="ForNewFile"/>): a newcomer starts with the simpler view. The initializer stays true so that a
+    /// file saved before this setting existed keeps the view it had (the key missing there means the old default, on).
+    /// </summary>
     public bool TechnicalDetails { get; set; } = true;
 
     /// <summary>The overview's note on how the app works (reads only, asks first, can undo) was dismissed.</summary>
@@ -56,18 +60,21 @@ public sealed class AppSettings
     private static string FilePath =>
         Optimizer.Core.Platform.DataPaths.Settings;
 
-    public static AppSettings Load()
+    public static AppSettings Load() => Load(FilePath);
+
+    /// <summary>The settings in <paramref name="path"/>; without the file, the defaults of a new settings file (<see cref="ForNewFile"/>).</summary>
+    internal static AppSettings Load(string path)
     {
         try
         {
-            return File.Exists(FilePath) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new() : new();
+            return File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new() : ForNewFile();
         }
         catch (Exception ex)
         {
             Optimizer.Core.Logging.Log.Warn("settings", $"settings not readable, defaults used (the file is kept as settings.json.bad): {ex.Message}");
             try
             {
-                if (File.Exists(FilePath)) File.Copy(FilePath, FilePath + ".bad", overwrite: true);
+                if (File.Exists(path)) File.Copy(path, path + ".bad", overwrite: true);
             }
             catch (Exception copy) when (copy is IOException or UnauthorizedAccessException)
             {
@@ -76,6 +83,9 @@ public sealed class AppSettings
             return new();
         }
     }
+
+    /// <summary>The settings of a first start: as the initializers say, but with the simpler view of the lists.</summary>
+    internal static AppSettings ForNewFile() => new() { TechnicalDetails = false };
 
     public void Save()
     {

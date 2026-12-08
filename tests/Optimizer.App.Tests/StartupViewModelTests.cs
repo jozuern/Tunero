@@ -214,7 +214,8 @@ public sealed class StartupViewModelTests
     [Fact]
     public void TheSimpleViewNamesTheKindInPlainWords()
     {
-        Assert.Equal(Loc.Instance["Startup_PlainRegistry"], Row(Entry(StartupKind.RunKey, "Steam"), Unsigned).SimpleKindText);
+        // The Run key is the usual place: "Registry" said nothing in the simple view.
+        Assert.Equal("", Row(Entry(StartupKind.RunKey, "Steam"), Unsigned).SimpleKindText);
         Assert.Equal(Loc.Instance["Startup_PlainTask"], Row(Entry(StartupKind.LogonTask, "Updater"), Vendor).SimpleKindText);
         // A tab of one kind does not repeat it on every card.
         Assert.Equal("", Row(Entry(StartupKind.LogonTask, "Updater", startsWithWindows: false), Vendor).SimpleKindText);

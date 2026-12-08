@@ -29,7 +29,6 @@ public sealed class TweakItemViewModel : InspectorItem
         var title = page?.Title ?? t.Id;
         Title = t.Subject is { Length: > 0 } s ? subjectAsTitle ? s : $"{title}: {s}" : title;
         Summary = subjectAsTitle && t.Subject is { Length: > 0 } ? "" : page?.Section(DocHeadings.Summary(page.Language))?.Body ?? "";
-        Category = t.Category;
 
         StatusText = labels.Get(lang, $"state.{status.State}");
         Status = status.State switch
@@ -234,7 +233,6 @@ public sealed class TweakItemViewModel : InspectorItem
 
     public TweakStatus Status_ { get; }
     public TweakDefinition Tweak => Status_.Tweak;
-    public string Category { get; }
     public string BadgesText { get; }
     public bool IsRecommended { get; }
     public string? RecommendedText { get; }

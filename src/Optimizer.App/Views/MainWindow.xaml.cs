@@ -92,9 +92,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         {
             // The setup screen covers the pages: no search and no scan under it (Install would then wait for the scan).
             if (vm.SetupShown && e.Key is System.Windows.Input.Key.F5 or System.Windows.Input.Key.F) return;
-            if (e.Key == System.Windows.Input.Key.Escape && !vm.SearchResultsOpen) vm.SelectedItem = null;
             // Ctrl+F searches the whole app; F5 reads the page or the PC again.
-            else if (e.Key == System.Windows.Input.Key.F && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
+            if (e.Key == System.Windows.Input.Key.F && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control)
             {
                 SearchBox.Focus();
                 SearchBox.SelectAll();
@@ -106,6 +105,22 @@ public partial class MainWindow : FluentWindow, IServiceProvider
                 e.Handled = true;
             }
         };
+        // Escape closes the details pane, but only once no control used the key: bubbling, so an open drop-down (a filter
+        // of the page) closes its list first and the explanation being read stays. The search box clears itself.
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.Escape && !e.Handled && !vm.SearchResultsOpen) vm.SelectedItem = null;
+        };
+    }
+
+    /// <summary>
+    /// The result bar's close button comes from WPF-UI's template with an icon only. The bar is collapsed when the window
+    /// loads, so its template is not there yet: the button is named each time the bar shows.
+    /// </summary>
+    private void ResultBar_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is true)
+            Dispatcher.BeginInvoke(() => IconButtonNames.Apply(ResultBar), System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void SearchBox_SizeChanged(object sender, SizeChangedEventArgs e) => CenterSearchBox();
@@ -267,7 +282,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
 
     /// <summary>
     /// Below this height even the pane without headings would cut off pages: it folds to the rail, as in WinUI. 830 since
-    /// the sixteenth page (Windows install media): at 790 the last page slid under the footer.
+    /// the sixteenth page (Windows install media): at 790 the last page slid under the footer. The fourth group (Advanced)
+    /// added no page: its line gives way first where it does not fit (<see cref="ShowGroupHeaders"/>).
     /// </summary>
     private const double RailHeight = 830;
 
@@ -308,7 +324,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
 
     /// <summary>
     /// Window height below which the pages in the rail get the compact item height: wherever the pane folds to the rail
-    /// for lack of height. At 750 a 760 px window still put the last page (Manual checks) under the footer.
+    /// for lack of height. At 750 a 760 px window still put the last page (then Manual checks) under the footer.
     /// </summary>
     private const double CompactHeight = RailHeight;
 
@@ -317,7 +333,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     private bool _compactNav;
 
     /// <summary>
-    /// Room the three headings (in the open pane) and the three lines take, read from the layout while they are shown:
+    /// Room the four headings (in the open pane) and the four lines take, read from the layout while they are shown:
     /// all are in the first layout, before <see cref="ShowGroupHeaders"/> first decides.
     /// </summary>
     private double _headingsRoom, _linesRoom;
@@ -337,8 +353,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     /// </summary>
     private void ShowGroupHeaders()
     {
-        FrameworkElement[] headings = [HeaderOptimize, HeaderCleanUp, HeaderMaintain];
-        FrameworkElement[] lines = [LineOptimize, LineCleanUp, LineMaintain];
+        FrameworkElement[] headings = [HeaderOptimize, HeaderCleanUp, HeaderMaintain, HeaderAdvanced];
+        FrameworkElement[] lines = [LineOptimize, LineCleanUp, LineMaintain, LineAdvanced];
         if (Nav.IsPaneOpen) Learn(headings, ref _headingsRoom);
         Learn(lines, ref _linesRoom);
         if (!_paneLaidOut) return;
