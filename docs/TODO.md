@@ -4,7 +4,7 @@ What is still open for the project. What needs real hardware or another Windows 
 
 ## Release channels and the VM plan
 
-- **winget:** the first version (pull request #450585, `jozuern.Tunero` 0.8.0) is still in review. Once it is merged, run the winget workflow by hand from the newest tag right away (CONTRIBUTING, Releases step 4): until that follow-up pull request passes its own review, `winget install jozuern.Tunero` installs the unsigned 0.8.0. Chocolatey offers the current version and Scoop's bucket follows every release.
+- **winget:** the first version (pull request #450585, `jozuern.Tunero`, updated to 1.6.0 on 2026-12-08) is still in review. A release that comes out before it is merged needs the winget workflow run by hand from the newest tag once it is (CONTRIBUTING, Releases step 4). Chocolatey offers the current version and Scoop's bucket follows every release.
 - **New VM plan rows** (section 1 and 6 of [vm-test-plan.md](vm-test-plan.md)): a failed start after a self-update (needs a signed release newer than the installed one), and the code signing rows with a signed release.
 
 ## From the audit of 2026-10-30
