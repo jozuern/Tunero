@@ -35,7 +35,9 @@ public sealed partial class MainViewModel
         // Graphics & DNS shows tweak rows too: built before the selection is looked up again, so a row selected there is
         // found among the new rows (with the new state) and not kept as the old one.
         Network.Rebuild();
-        Apps.FollowUsage();
+        // Install & update orders its list by the profile: moving 90 rows costs about 100 ms, so only on the page itself;
+        // a hidden page catches up when it is shown (OnCurrentPageChanged).
+        if (CurrentPage == Page.Apps) Apps.FollowUsage();
 
         RestoreSelection(selectedKey);
         OnPropertyChanged(nameof(AboutText));

@@ -425,6 +425,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         SelectedItem = null;
         if (value == Page.Changes) BuildChanges();
         Health.PageShown(value == Page.Health);
+        if (value == Page.Apps) Apps.FollowUsage();
         (Views.PageRegistry.Of(value).Load?.Invoke(this) ?? Task.CompletedTask).Forget($"loading page {value}");
     }
 
