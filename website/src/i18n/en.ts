@@ -19,7 +19,7 @@ const en = {
   meta: {
     title: 'Tunero, the PC optimizer for Windows 11',
     description:
-      'Tunero scans your Windows 11 PC for what slows games down, explains every change with sources and undoes all of it. Free, open source, signed.',
+      'Tunero scans your Windows 11 PC for what slows games down, explains every change with sources and can undo every setting it changes. Free, open source, signed.',
     classicTitle: 'Tunero, the PC optimizer for Windows 11 (classic page)',
   },
   skip: 'Skip to classic page',
@@ -146,7 +146,7 @@ const en = {
     zeroNamed: 'Popular gaming tweaks with disputed evidence. Offered, rated 0, and their pages explain the dispute.',
     zeroRest: (count: number) => `And ${count} more, most of them for privacy, the browser and Windows. They do not promise frame rate.`,
     unrated: 'Not on the scale',
-    access: 'What kernel anti-cheats check before a game starts. Not part of the impact rating.',
+    access: 'Security features that strict anti-cheats check before a game starts. If one is missing, those games can refuse to start.',
     critical: 'Marked Critical instead of rated, because it is about the stability of the processor.',
   },
   faq: {

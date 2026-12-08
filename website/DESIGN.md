@@ -39,7 +39,8 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
    from the catalog, or the service and its start type) and the desktop reacts at the same moment: the toast stops,
    the tray icon goes, the Start ad goes, the startup list shrinks, removed apps fly out of Start. Every desktop effect
    is something that tweak really does. No frame rates, no speed numbers.
-4. **Undo.** Changes page, Undo all: the desktop rewinds change by change, back to the cluttered state.
+4. **Undo.** Changes page, Undo all: the desktop rewinds change by change, back to the cluttered state, except the removed
+   apps, which stay removed as in the app (only the Microsoft Store brings them back).
 5. **The desktop is the navigation.**
    - Taskbar: an Install Tunero button that is always there, and an "Exit to classic page" link.
    - Start button: the Tunero mark (not the Windows logo). Start holds search, which finds Install, FAQ and Privacy.
@@ -69,9 +70,9 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
   up from 60 to 144 Hz, turbo goes from blocked to allowed) and the startup count.
 - **Shatter:** what a change removes from the desktop (marked `data-effect` or `data-change`) bursts into specks of its
   own colours that stream into Tunero's Changes entry, with a ripple in the wallpaper where it was
-  (`particles.ts`, ripples in the shader). Calm, not fireworks: a few hundred soft round specks at most, each on a fixed
-  eased path (drift out, wait, arc into the target), leaving in a stream; the ripple bends the picture like glass with a
-  thin rim, slows as it grows, is sized by what burst and is gone in 1.8 s.
+  (`particles.ts`, ripples in the shader). Calm, not fireworks: at most 240 soft round specks per burst and 900 in
+  flight, each on a fixed eased path (drift out, wait, arc into the target), leaving in a stream; the ripple bends
+  the picture like glass with a thin rim, slows as it grows, is sized by what burst and is gone in 1.8 s.
 - **Watch Tunero fix it** (`guide.ts`, plan in `lib/autoplay.ts`): a cursor clicks the real buttons page by page, the
   clicks a visitor would make (Fix, Turn on per group, each startup switch, Remove per app). The app has no fix-all
   button and the demo does not pretend it has one. Any key or click takes over. About 30 seconds. The cursor moves like

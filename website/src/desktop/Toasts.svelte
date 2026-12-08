@@ -8,23 +8,13 @@
   import type { DesktopStrings } from '../i18n/desktop-en.ts';
   import { useStore } from './store.svelte.ts';
   import { animated } from './motion.ts';
-  import { toastingStartup } from './startup.ts';
+  import { toastSources, type ToastKey as Key } from './toasts.ts';
   import Icon from './Icon.svelte';
-  import type { IconName } from './icons.ts';
-
-  type Key = keyof DesktopStrings['toasts'];
 
   let { copy, running, still = false }: { copy: DesktopStrings; running: boolean; /** The comparison: the first three that are live, standing still. */ still?: boolean } = $props();
   const store = useStore();
 
-  // mark: what the shatter looks for when the change behind a toast is applied (store.svelte.ts).
-  const sources: { key: Key; icon: IconName; live: () => boolean; mark: Record<string, string> }[] = [
-    { key: 'tips', icon: 'lightbulbBig', live: () => store.active('tips-toasts'), mark: { 'data-effect': 'tips-toasts' } },
-    { key: 'cloud', icon: 'cloud', live: () => !store.applied({ kind: 'startup', id: toastingStartup.cloud }), mark: { 'data-change': `startup:${toastingStartup.cloud}` } },
-    { key: 'feedback', icon: 'star', live: () => store.active('feedback-toast'), mark: { 'data-effect': 'feedback-toast' } },
-    { key: 'launcher', icon: 'games', live: () => !store.applied({ kind: 'startup', id: toastingStartup.launcher }), mark: { 'data-change': `startup:${toastingStartup.launcher}` } },
-    { key: 'updater', icon: 'sync', live: () => !store.applied({ kind: 'startup', id: toastingStartup.updater }), mark: { 'data-change': `startup:${toastingStartup.updater}` } },
-  ];
+  const sources = toastSources(store);
 
   let shown = $state<Key[]>([]);
   const visible = $derived(still ? sources.filter((s) => s.live()).slice(0, 3).map((s) => s.key) : shown.filter((key) => sources.find((s) => s.key === key)!.live()));

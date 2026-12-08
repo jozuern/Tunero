@@ -36,6 +36,11 @@ test('no tweak rates 5, and Restore processor turbo rates 4 on some PCs and 0 el
   const turbo = tweakImpacts('en').find((tweak) => tweak.id === 'power.turboRestore');
   assert.equal(turbo?.impact, 0);
   assert.equal(turbo?.higher?.impact, 4);
+  // The text names the tweak as the board right below it does.
+  for (const [lang, copy] of [['en', en], ['de', de]] as const) {
+    const entry = ratingBoard(lang).rows.flatMap((row) => row.tweaks).find((tweak) => tweak.id === 'power.turboRestore');
+    assert.ok(entry && copy.board.body(0, 0)[1].includes(entry.title), `${lang} board text does not name ${entry?.title}`);
+  }
 });
 
 // The app's reasons speak of the PC it runs on ("on this PC", "is currently on"); the board states conditions instead.

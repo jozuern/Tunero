@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDemo, scenario } from './demo.ts';
-import { checkImpacts, inboxAppReinstall, tweak, tweakFixes } from './repo.ts';
+import { checkConstant, checkImpacts, inboxAppReinstall, tweak, tweakFixes } from './repo.ts';
 
 for (const lang of ['en', 'de'] as const) {
   test(`the scenario resolves in ${lang}`, () => {
@@ -10,6 +10,8 @@ for (const lang of ['en', 'de'] as const) {
     assert.equal(demo.tweaks.length, 7);
     assert.equal(demo.apps.length, 6);
     assert.equal(demo.startup.length, 9);
+    assert.equal(demo.startupThreshold, checkConstant('F16.startupPrograms', 'Threshold'));
+    assert.ok(demo.startup.length > demo.startupThreshold);
     for (const item of [...demo.findings, ...demo.tweaks, ...demo.apps, ...demo.startup]) assert.ok(item.title, item.id);
   });
 }

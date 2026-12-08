@@ -158,6 +158,15 @@ export function checkImpacts(id: string): number[] {
   return [...new Set(values)].sort();
 }
 
+/** An integer constant of a check class (`const int Name = 8;`), such as the count F16.startupPrograms reports from. */
+export function checkConstant(id: string, name: string): number {
+  const source = checkSources.get(id);
+  if (!source) throw new Error(`Check ${id} not found in Findings`);
+  const m = source.match(new RegExp(`const int ${name} = (\\d+);`));
+  if (!m) throw new Error(`Check ${id} has no const int ${name}`);
+  return Number(m[1]);
+}
+
 export type TweakAction = Action;
 
 /** The findings a catalog tweak fixes (its `fixes` list). */

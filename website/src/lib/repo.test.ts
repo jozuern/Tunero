@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { counts, checkTitles, checkImpacts, tweak, doc, inboxApp, changelog, appString, tweakCategory } from './repo.ts';
+import { counts, checkTitles, checkImpacts, checkConstant, tweak, doc, inboxApp, changelog, appString, tweakCategory } from './repo.ts';
 
 test('the check pages match the README count', () => {
   assert.equal(checkTitles('en').length, counts.checks);
@@ -12,6 +12,12 @@ test('checkImpacts reads every rating a check can give', () => {
   assert.deepEqual(checkImpacts('F16.startupPrograms'), [1]);
   assert.deepEqual(checkImpacts('A.xmp'), [1, 3]);
   assert.throws(() => checkImpacts('F99.nothing'));
+});
+
+test('checkConstant reads an integer constant of a check', () => {
+  assert.equal(checkConstant('F16.startupPrograms', 'Threshold'), 8);
+  assert.throws(() => checkConstant('F16.startupPrograms', 'Nothing'));
+  assert.throws(() => checkConstant('F99.nothing', 'Threshold'));
 });
 
 test('tweak reads rating and actions from the catalog', () => {

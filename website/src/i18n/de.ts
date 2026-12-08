@@ -7,7 +7,7 @@ const de: Strings = {
   meta: {
     title: 'Tunero, der PC-Optimierer für Windows 11',
     description:
-      'Tunero prüft deinen Windows-11-PC auf das, was Spiele bremst, erklärt jede Änderung mit Quellen und macht alles rückgängig. Kostenlos, quelloffen, signiert.',
+      'Tunero prüft deinen Windows-11-PC auf das, was Spiele bremst, erklärt jede Änderung mit Quellen und kann jede Einstellung, die es ändert, rückgängig machen. Kostenlos, quelloffen, signiert.',
     classicTitle: 'Tunero, der PC-Optimierer für Windows 11 (klassische Seite)',
   },
   skip: 'Zur klassischen Seite',
@@ -125,7 +125,7 @@ const de: Strings = {
     zeroNamed: 'Beliebte Gaming-Tweaks mit umstrittenen Belegen. Angeboten, mit 0 bewertet, und ihre Seiten erklären den Streit.',
     zeroRest: (count) => `Dazu ${count} weitere, die meisten für Datenschutz, den Browser und Windows. Sie versprechen keine FPS.`,
     unrated: 'Nicht auf der Skala',
-    access: 'Was Kernel-Anti-Cheats vor dem Spielstart prüfen. Nicht Teil der Wirkungsbewertung.',
+    access: 'Sicherheitsfunktionen, die strenge Anti-Cheats vor dem Spielstart prüfen. Fehlt eine, können diese Spiele den Start verweigern.',
     critical: 'Als „Kritisch“ markiert statt bewertet, weil es um die Stabilität des Prozessors geht.',
   },
   faq: {

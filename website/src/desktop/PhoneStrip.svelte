@@ -3,7 +3,7 @@
   // each counted from the same state the desktop shows, so every fix and undo changes a number here.
   import type { DesktopStrings } from '../i18n/desktop-en.ts';
   import { useStore } from './store.svelte.ts';
-  import { toastingStartup } from './startup.ts';
+  import { toastSources } from './toasts.ts';
   import Icon from './Icon.svelte';
   import Watermark from './Watermark.svelte';
   import type { IconName } from './icons.ts';
@@ -11,13 +11,8 @@
   let { copy, classic, watermark }: { copy: DesktopStrings['phone']; classic: { href: string; label: string }; watermark: string[] } = $props();
   const store = useStore();
 
-  const notifications = $derived(
-    [
-      store.active('tips-toasts'),
-      store.active('feedback-toast'),
-      ...Object.values(toastingStartup).map((id) => !store.applied({ kind: 'startup', id })),
-    ].filter(Boolean).length,
-  );
+  const sources = toastSources(store);
+  const notifications = $derived(sources.filter((s) => s.live()).length);
   const startup = $derived(store.demo.startup.filter((s) => !store.applied({ kind: 'startup', id: s.id })).length);
   const apps = $derived(store.demo.apps.filter((a) => !store.applied({ kind: 'app', id: a.id })).length);
 

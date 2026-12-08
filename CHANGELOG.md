@@ -39,6 +39,7 @@
 - **Windows Update repair** no longer leaves the update services stopped when one hangs while stopping; SFC, DISM and the quick fixes wait for each other instead of asking first.
 - **Windows install media:** a dropped download waits before it tries again and counts only tries that bring no data, a saved build left after a hard restart can be resumed, screen readers hear each stage's state, and the stage list follows a language switch.
 - **Start:** starting Tunero right after closing it no longer ends without a window. First sign-in installs the apps chosen on the install media even when the chosen profile is not offered on this PC. Escape in a drop-down closes only the drop-down, and Escape closes the Licenses window.
+- **Website:** the description in search results and link previews says Tunero can undo every setting it changes instead of "all of it", and the demo's Game access line matches the app.
 
 ## 1.6.0
 

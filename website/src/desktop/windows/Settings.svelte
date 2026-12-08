@@ -11,7 +11,7 @@
 
   type Section = 'system' | 'personalization' | 'language' | 'accessibility';
 
-  let { copy, lang, otherHref }: { copy: DesktopStrings['settings']; lang: 'en' | 'de'; otherHref: string } = $props();
+  let { copy, label, lang, otherHref }: { copy: DesktopStrings['settings']; /** The window's name, which also names its navigation. */ label: string; lang: 'en' | 'de'; otherHref: string } = $props();
   const store = useStore();
 
   let section = $state<Section>('personalization');
@@ -44,7 +44,7 @@
 </script>
 
 <div class="settings">
-  <nav aria-label={copy.nav.system}>
+  <nav aria-label={label}>
     {#each sections as item (item.id)}
       <button type="button" class:current={section === item.id} aria-current={section === item.id ? 'page' : undefined} onclick={() => (section = item.id)}>
         <Icon name={item.icon} size={16} />{copy.nav[item.id]}

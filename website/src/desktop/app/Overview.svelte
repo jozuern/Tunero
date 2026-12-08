@@ -19,9 +19,6 @@
   const store = useStore();
   const demo = store.demo;
 
-  /** The startup check reports from more than 8 programs on (F16.startupPrograms). */
-  const startupThreshold = 8;
-
   let scanning = $state(false);
   let probe = $state(0);
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -142,7 +139,7 @@
         </button>
       </li>
     {/each}
-    {#if enabledStartup > startupThreshold}
+    {#if enabledStartup > demo.startupThreshold}
       <li class="card finding">
         <span class="status info"><Icon name="info" size={20} /></span>
         <div class="text">

@@ -138,7 +138,7 @@
   {/if}
   {#if store.windows.settings.open}
     <Window id="settings" title={copy.icons.settings} icon="settings" labels={copy.window}>
-      <Settings copy={copy.settings} {lang} otherHref={facts.otherHref} />
+      <Settings copy={copy.settings} label={copy.icons.settings} {lang} otherHref={facts.otherHref} />
     </Window>
   {/if}
 

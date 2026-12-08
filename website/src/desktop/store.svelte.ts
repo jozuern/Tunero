@@ -8,6 +8,7 @@ import type { Page } from './app/appKeys.ts';
 import { revive, shatterGone, trails } from './effects.ts';
 import { bloom } from './wallpaper/wallpaper.ts';
 import { chord } from './sound.ts';
+import { reducedMotion } from './motion.ts';
 import {
   initial,
   apply,
@@ -37,8 +38,6 @@ function readSaved(demo: Demo): DemoState {
   }
 }
 
-export { reducedMotion } from './motion.ts';
-import { reducedMotion } from './motion.ts';
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const screen = () => ({ width: innerWidth, height: innerHeight });
 
