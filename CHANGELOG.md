@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.0
 
 Easier for newcomers: plainer page intros, a calmer default view and a navigation rail ordered from everyday to advanced.
 
