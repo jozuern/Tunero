@@ -2,45 +2,27 @@
 
 ## Unreleased
 
+Easier for newcomers: plainer page intros, a calmer default view and a navigation rail ordered from everyday to advanced.
+
 ### Changed
 
-- **Runtime:** .NET 10.0.15, the newest patch of .NET 10.
-- **Docs:** the README says how to remove a PawnIO driver that stays behind, and the third-party notices list every shipped package with its version.
-- **Startup:** tags such as "Not signed" explain themselves, apps show their own names, switches say On and Off, and the snapshot, export and VirusTotal commands sit in a More menu.
-- **Services & tasks:** the intro and a new line explain services, tasks and start types; tasks show publisher and signature and have the More options menu.
-- **Tweaks:** the badge for undocumented values says "Not documented by Microsoft", and the summaries of network adapter wake, OneDrive sync, LLMNR and Windows Search say plainly what changes.
-- **Clearer texts:** .NET Desktop Runtime 8 is out of support, Cleanup explains its cache and dump categories, IP Helper names Xbox party chat, and System info spells out HAGS and moves tuning rows under Technical details.
-- **Dialogs:** each question opens with a focused button, Cancel for questions that remove or risk something; the confirmation says that changes are undone on the Changes page.
-- **Changes:** the Move to another PC card is shorter, and the empty list says where to start.
-- **Overview:** the verdict counts problems on Manual checks too, settings that work against the profile come right under it, the readiness line says what 100 means, and the profile card says why it was suggested and that switching changes nothing on the PC.
-- **Overview and Manual checks:** a line explains the rating bars, result cards end with a chevron, Manual checks is described as what Tunero cannot change itself, and "Could not be checked" replaces "Unknown".
-- **Tweaks:** rows say "Already set" instead of "Already on", the page says what a tweak is and what the bars mean, Select mode shows a check box on every row, and tweaks your profile advises against sit in a closed "Not for this profile" group.
-- **Graphics & DNS:** the intro says what DNS servers do; Cleanup, Storage, Remove apps, Install & update and Health link to the pages they overlap with.
-- **Install & update:** a Find an app box filters the reviewed list, Update shows only after Check for updates found a newer version, and the Drivers tab says whether a driver is older than two years.
-- **Remove apps:** a warning near the top says that removing cannot be undone, and the confirmations name the package as well as the app.
-- **Health:** drive health comes first, and the throttle check and the frame rate benchmark each say in one sentence what they test.
-- **Storage:** large files on the treemap show their name and size, and the page keeps the usual width before an analysis.
-- **Tools:** the intro says who needs the page, network fixes come in the order to try them with their side effects named, the System files buttons say what they do, and the priority warning says what to do when a game with anti-cheat no longer starts.
-- **Windows install media:** the intro says who needs the page, the image and download hints start with what each choice means, and every Expert option uses the caution color.
-- **Navigation:** pages are grouped from everyday to advanced; Services & tasks, Tools and Windows install media move to a new last group, Advanced.
-- **Technical details:** off on a first start, so lists show no paths, registry keys or service names; an existing settings file keeps its choice, and Startup and Services & tasks have the switch on the page. The Expert mode card says it is best left off.
+- **Navigation:** Services & tasks, Tools and Windows install media move to a new last group, Advanced; Technical details is off on a first start.
+- **Overview:** the verdict counts Manual checks too, the readiness line says what 100 means, and the profile card says why the profile was suggested.
+- **Tweaks:** "Already set" instead of "Already on", a legend for the impact bars, and tweaks your profile advises against in a closed group.
+- **Clearer pages:** each page intro says who needs it; Startup tags, start types, SFC and DISM, throttling and DNS are explained in plain words.
+- **Remove apps** says up front that removing cannot be undone; **Install & update** has a Find an app box.
+- **Dialogs** focus Cancel when they remove or risk something.
+- **Runtime:** .NET 10.0.15.
 
 ### Fixed
 
-- **FAT32 and exFAT drives:** exports to a USB stick work again, and a copy run from a stick can update itself.
-- **Checks:** a failed drive health or NVIDIA settings read shows as unknown instead of disappearing or passing; German result pages show German fact values.
-- **Undo** restores both sides of a power setting that a later version also writes for battery, and keeps registry values of unusual types.
-- **Programs started as you** (uninstallers, per-user updates) run at normal priority and no longer end on battery; error reports replace your account and computer names only as whole words.
-- **VirusTotal:** a lookup that times out marks only that file. WSH options and scripts under Program Files (x86) no longer let an admin-only uninstaller run without administrator rights.
-- **Uninstall** names the PawnIO driver only when it is installed; both restore point questions call the backup "Tunero's own backup", and the System Protection one names its disk space.
-- **Services preset:** the row shows its new state right after the switch; before, switching it off again did nothing until the next scan. Search results for DNS presets name Graphics & DNS, and a link-local DNS server shows its address instead of "Your router ()".
-- **Remove apps:** Stop ends a queue whose quiet uninstaller hangs, programs whose uninstaller hands off are checked for leftovers, and Find unused program folders skips folders the PATH points to. A failed driver read no longer breaks Remove apps, and a busy clipboard shows a warning.
-- **Health:** a drive without counters no longer blames missing administrator rights, the game list includes games started later, and picking another game clears the benchmark runs. **System info:** memory module rows show the same speed as the Memory tile.
-- **Windows Update repair** no longer leaves the update services stopped when one hangs while stopping; SFC, DISM and the quick fixes wait for each other instead of asking first.
-- **Windows install media:** a dropped download waits before it tries again and counts only tries that bring no data, a saved build left after a hard restart can be resumed, screen readers hear each stage's state, and the stage list follows a language switch.
-- **Start:** starting Tunero right after closing it no longer ends without a window. First sign-in installs the apps chosen on the install media even when the chosen profile is not offered on this PC. Escape in a drop-down closes only the drop-down, and Escape closes the Licenses window.
-- **Website:** the description in search results and link previews says Tunero can undo every setting it changes instead of "all of it", and the demo's Game access line matches the app.
-- **Screen readers:** every info bar is announced with its message, among them why a change is blocked and the warnings in the confirmation.
+- **Services preset:** switching it off again works without a new scan.
+- **FAT32 and exFAT drives:** exports to a USB stick and the self-update from one work again.
+- **Remove apps:** Stop ends a hung quiet uninstall, and folders on the PATH are never offered as unused.
+- **Checks:** a failed read shows as unknown instead of passing or disappearing.
+- **Windows install media:** a short network outage no longer throws away the download.
+- **Screen readers** hear every info bar's message and each build stage's state.
+- **Website:** no longer claims that Tunero undoes everything.
 
 ## 1.6.0
 
