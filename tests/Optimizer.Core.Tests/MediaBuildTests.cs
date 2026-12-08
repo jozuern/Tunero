@@ -1844,7 +1844,10 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public void TheBuildRaisesFailureKeysOnlyThroughTheirConstants()
     {
-        var lines = File.ReadAllLines(Path.Combine(RepoPaths.Root, "src", "Optimizer.Core", "Media", "MediaBuild.cs"));
+        // The engine's files: MediaBuild and its parts, its steps and its request types.
+        var media = Path.Combine(RepoPaths.Root, "src", "Optimizer.Core", "Media");
+        var lines = new[] { "MediaBuild.cs", "MediaBuild.Run.cs", "MediaBuild.Leftovers.cs", "MediaSteps.cs", "MediaRequest.cs", "WorkFolder.cs" }
+            .SelectMany(f => File.ReadAllLines(Path.Combine(media, f))).ToArray();
         Assert.DoesNotContain(lines, l => l.Contains("\"Media_", StringComparison.Ordinal) && !l.TrimStart().StartsWith("public const string ", StringComparison.Ordinal));
         Assert.Equal(lines.Count(l => l.TrimStart().StartsWith("public const string ", StringComparison.Ordinal) && l.Contains("\"Media_", StringComparison.Ordinal)),
             MediaBuildException.Keys.Count);
