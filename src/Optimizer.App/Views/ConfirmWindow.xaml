@@ -44,15 +44,15 @@
                     <v:ItemList x:Name="BlockList">
                         <v:ItemList.ItemTemplate>
                             <DataTemplate>
-                                <ui:InfoBar Title="" Message="{Binding}" Severity="Error" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
+                                <v:NoteBar Title="" Message="{Binding}" Severity="Error" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
                             </DataTemplate>
                         </v:ItemList.ItemTemplate>
                     </v:ItemList>
-                    <ui:InfoBar x:Name="NothingToDo" Title="" Message="{l:Tr Confirm_NothingToChange}" Severity="Informational" IsOpen="False" IsClosable="False" Margin="0,0,0,4" />
+                    <v:NoteBar x:Name="NothingToDo" Title="" Message="{l:Tr Confirm_NothingToChange}" Severity="Informational" IsOpen="False" IsClosable="False" Margin="0,0,0,4" />
                     <v:ItemList x:Name="WarningList">
                         <v:ItemList.ItemTemplate>
                             <DataTemplate>
-                                <ui:InfoBar Title="" Message="{Binding}" Severity="Warning" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
+                                <v:NoteBar Title="" Message="{Binding}" Severity="Warning" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
                             </DataTemplate>
                         </v:ItemList.ItemTemplate>
                     </v:ItemList>

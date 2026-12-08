@@ -28,6 +28,10 @@
             <v:EdgeMarginConverter x:Key="EdgeMargin" />
             <v:SameItemConverter x:Key="SameItem" />
 
+            <!-- Info bars whose message screen readers hear (NoteBar.cs). Implicit styles are found by the element's own
+                 type, so the subclass needs this to look like WPF-UI's InfoBar. -->
+            <Style TargetType="{x:Type v:NoteBar}" BasedOn="{StaticResource {x:Type ui:InfoBar}}" />
+
             <!-- Navigation badges as in Windows 11: a 16 px circle for one digit, a pill for more. WPF-UI's template lets the
                  line height of the number stretch it to an upright oval. -->
             <Style TargetType="{x:Type ui:InfoBadge}" BasedOn="{StaticResource {x:Type ui:InfoBadge}}">

@@ -283,6 +283,28 @@ public partial class XamlRulesTests
     }
 
     /// <summary>
+    /// WPF-UI's InfoBar hides its title and message from screen readers (no automation peer, texts straight in its
+    /// template): a bar with a message is a v:NoteBar. Only bars that lay their own text over an empty InfoBar
+    /// (Message="") stay plain InfoBars.
+    /// </summary>
+    [Fact]
+    public void InfoBarMessagesReachScreenReaders()
+    {
+        XNamespace ui = "http://schemas.lepo.co/wpfui/2022/xaml";
+        var offenders = new List<string>();
+        var bars = 0;
+        foreach (var (relative, doc) in AppXaml())
+            foreach (var bar in doc.Descendants(ui + "InfoBar"))
+            {
+                bars++;
+                if ((string?)bar.Attribute("Message") is { Length: > 0 } || bar.Attribute("Message") is null)
+                    offenders.Add($"{relative}:{((IXmlLineInfo)bar).LineNumber}: an InfoBar with a message (use v:NoteBar)");
+            }
+        Assert.Empty(offenders);
+        Assert.True(bars >= 1, "no InfoBar found; the rule looks at the wrong namespace");
+    }
+
+    /// <summary>
     /// A screen reader name contains the visible text it stands in for (WCAG 2.5.3, Label in Name), in both languages: voice
     /// control users say what they see. Settings' "Show in folder" link was named "Show the log file in its folder".
     /// </summary>

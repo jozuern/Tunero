@@ -2,6 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:v="clr-namespace:Optimizer.App.Views"
              xmlns:l="clr-namespace:Optimizer.App.Services"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <!-- The first start's setup (MainViewModel.Setup): over the whole window until it is answered -->
@@ -34,7 +35,7 @@
                                  Visibility="{Binding SetupBusy, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
             <!-- Install refused while a change, scan or update runs: the window's result bar is under this screen -->
-            <ui:InfoBar Title="" Message="{Binding SetupNote}" Severity="Warning" IsClosable="False" Margin="0,16,0,0"
+            <v:NoteBar Title="" Message="{Binding SetupNote}" Severity="Warning" IsClosable="False" Margin="0,16,0,0"
                         IsOpen="{Binding SetupNote, Converter={StaticResource NullToBool}}" />
         </StackPanel>
     </ScrollViewer>

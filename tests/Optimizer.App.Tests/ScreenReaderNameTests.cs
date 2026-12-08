@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Optimizer.App.Services;
@@ -98,6 +99,48 @@ public sealed class ScreenReaderNameTests
         Assert.Equal("3", withCount);
         Assert.Equal("", hidden);
         Assert.Equal("", without);
+    }
+
+    /// <summary>
+    /// An info bar's message reaches screen readers: a NoteBar is a text element named after its title and message, so
+    /// Narrator reads why a change is blocked. A closed bar is off screen.
+    /// </summary>
+    [Fact]
+    public void AnInfoBarsMessageIsItsName()
+    {
+        string? name = null, titled = null, explicitName = null;
+        AutomationControlType? type = null;
+        bool closedOffscreen = false;
+        Exception? error = null;
+        var sta = new Thread(() =>
+        {
+            try
+            {
+                var bar = new NoteBar { Title = "", Message = "Changes need administrator rights.", IsOpen = true };
+                var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(bar);
+                name = peer.GetName();
+                type = peer.GetAutomationControlType();
+                bar.Title = "Warning";
+                titled = peer.GetName();
+                AutomationProperties.SetName(bar, "Own name");
+                explicitName = peer.GetName();
+                bar.IsOpen = false;
+                closedOffscreen = peer.IsOffscreen();
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+        });
+        sta.SetApartmentState(ApartmentState.STA);
+        sta.Start();
+        sta.Join();
+        Assert.Null(error);
+        Assert.Equal("Changes need administrator rights.", name);
+        Assert.Equal(AutomationControlType.Text, type);
+        Assert.Equal("Warning Changes need administrator rights.", titled);
+        Assert.Equal("Own name", explicitName);
+        Assert.True(closedOffscreen);
     }
 
     /// <summary>{l:Tr Key, Format=Other}: the key's text goes into the other text, in the language in use.</summary>

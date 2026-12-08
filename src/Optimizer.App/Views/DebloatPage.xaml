@@ -36,13 +36,13 @@
                     </Grid.RowDefinitions>
                     <!-- The info bars right under the header (as on Tweaks), the note, then the action right above the list it acts on -->
                     <StackPanel Margin="0,8,0,0">
-                        <ui:InfoBar Title="" Message="{l:Tr Debloat_AdminToRemove}" Severity="Warning" IsClosable="False"
+                        <v:NoteBar Title="" Message="{l:Tr Debloat_AdminToRemove}" Severity="Warning" IsClosable="False"
                                     IsOpen="{Binding IsElevated, Converter={StaticResource InverseBool}}" Margin="0,0,0,8" />
                         <!-- The one page whose action cannot be undone on Changes: said plainly, not inside a grey note -->
-                        <ui:InfoBar Title="" Message="{l:Tr Debloat_CannotUndo}" Severity="Warning" IsClosable="False" IsOpen="True" />
+                        <v:NoteBar Title="" Message="{l:Tr Debloat_CannotUndo}" Severity="Warning" IsClosable="False" IsOpen="True" />
                         <!-- What is offered: a plain note -->
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Debloat_TabNote}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                        <ui:InfoBar Title="" Message="{Binding Debloat.CameBackText}" Severity="Warning" IsClosable="False" Margin="0,8,0,0"
+                        <v:NoteBar Title="" Message="{Binding Debloat.CameBackText}" Severity="Warning" IsClosable="False" Margin="0,8,0,0"
                                     IsOpen="{Binding Debloat.CameBackText, Converter={StaticResource NullToBool}}" />
                         <ui:Button Content="{l:Tr Debloat_CameBackDismiss}" Command="{Binding Debloat.DismissCameBackCommand}" Margin="0,4,0,0"
                                    Visibility="{Binding Debloat.CameBackText, Converter={StaticResource NullToVisibility}}" />

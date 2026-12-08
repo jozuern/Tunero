@@ -44,7 +44,7 @@
                                 </StackPanel>
                             </StackPanel>
                         </DockPanel>
-                        <ui:InfoBar Title="" Message="{l:Tr Apps_NoWinget}" Severity="Warning" IsClosable="False" IsOpen="{Binding Apps.WingetMissing}" Margin="0,0,0,8" />
+                        <v:NoteBar Title="" Message="{l:Tr Apps_NoWinget}" Severity="Warning" IsClosable="False" IsOpen="{Binding Apps.WingetMissing}" Margin="0,0,0,8" />
                         <ui:Button Content="{l:Tr Apps_GetAppInstaller}" Icon="{ui:SymbolIcon Open20}" Margin="0,0,0,8"
                                    Command="{Binding OpenLinkCommand}" CommandParameter="https://apps.microsoft.com/detail/9nblggh4nns1"
                                    Visibility="{Binding Apps.WingetMissing, Converter={StaticResource BoolToVisibility}}" />
@@ -262,7 +262,7 @@
                     <StackPanel Style="{StaticResource EdgeContent}">
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Drv_Hint}" Margin="0,0,0,8" TextWrapping="Wrap" />
                         <!-- The driver read failed on its own: said here only, the rest of the page and Remove apps work as usual -->
-                        <ui:InfoBar Title="" Message="{Binding Apps.DriversError}" Severity="Warning" IsClosable="False" Margin="0,0,0,8"
+                        <v:NoteBar Title="" Message="{Binding Apps.DriversError}" Severity="Warning" IsClosable="False" Margin="0,0,0,8"
                                     IsOpen="{Binding Apps.DriversError, Converter={StaticResource NullToBool}}" />
                         <!-- The verdict first: whether any driver that matters is old, before the list of ages -->
                         <ui:TextBlock FontTypography="Body" Text="{Binding Apps.DriversSummary}" TextWrapping="Wrap" Margin="0,0,0,4"

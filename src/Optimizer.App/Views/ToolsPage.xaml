@@ -137,7 +137,7 @@
                         <!-- DISM installs or removes the feature; a capability is downloaded from Windows Update first -->
                         <ContentControl Style="{StaticResource DurationHint}" Content="{l:Tr Hint_TakesMinutesServicing}" Margin="0,8,0,8" />
                         <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" HorizontalAlignment="Left" Margin="0,0,0,8" Visibility="{Binding Tools.IsLoading, Converter={StaticResource BoolToVisibility}}" />
-                        <ui:InfoBar Title="" Message="{Binding Tools.FeaturesNote}" Severity="Informational" IsClosable="False" Margin="0,0,0,8"
+                        <v:NoteBar Title="" Message="{Binding Tools.FeaturesNote}" Severity="Informational" IsClosable="False" Margin="0,0,0,8"
                                     IsOpen="{Binding Tools.FeaturesNote, Converter={StaticResource NullToBool}}" />
                         <v:ItemList ItemsSource="{Binding Tools.Features}">
                             <v:ItemList.ItemTemplate>
@@ -172,7 +172,7 @@
                         <!-- Start priorities (Image File Execution Options) -->
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Prio_Hint}" Margin="0,0,0,8" TextWrapping="Wrap" />
                         <!-- The risk in its own bar, not as the last clause of the caption: the values are undocumented and anti-cheat checks them -->
-                        <ui:InfoBar Title="" Message="{l:Tr Prio_Warning}" Severity="Warning" IsClosable="False" IsOpen="True" Margin="0,0,0,8" />
+                        <v:NoteBar Title="" Message="{l:Tr Prio_Warning}" Severity="Warning" IsClosable="False" IsOpen="True" Margin="0,0,0,8" />
                         <!-- One field per line in a fixed order, so the layout is the same in every language -->
                         <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
                             <StackPanel>
