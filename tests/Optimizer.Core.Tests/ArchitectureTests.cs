@@ -133,7 +133,7 @@ public partial class ArchitectureTests
     {
         ["AppSettings.cs"] = "settings.json in the app's data folder",
         ["FirstSignInStart.cs"] = "the first sign-in marker in the app's data folder",
-        ["InstallMediaViewModel.cs"] = "the remembered media choices in the app's admin-only data folder",
+        ["InstallMediaViewModel.Choices.cs"] = "the remembered media choices in the app's admin-only data folder",
     };
 
     /// <summary>
