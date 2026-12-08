@@ -167,8 +167,8 @@ public sealed class CommandLineMediaTests : IDisposable
         var lines = _output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
         var download = lines.Where(l => l.Contains("Download ") && l.EndsWith('%')).ToList();
         Assert.Equal(21, download.Count);
-        Assert.Contains(lines, l => l.EndsWith("Download 5%"));
-        Assert.DoesNotContain(lines, l => l.EndsWith("Download 6%"));
+        Assert.Contains(lines, l => l.EndsWith("Download 5%", StringComparison.Ordinal));
+        Assert.DoesNotContain(lines, l => l.EndsWith("Download 6%", StringComparison.Ordinal));
         Assert.Contains(lines, l => l.Contains("Iso started"));
         Assert.Contains(lines, l => l.Contains("Done: " + Output));
         // The hash follows the path, so a VM script can compare it with the file it copies out.

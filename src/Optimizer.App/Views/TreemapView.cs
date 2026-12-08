@@ -29,6 +29,17 @@ public sealed class TreemapView : FrameworkElement
     private const double MinSide = 2;
 
     /// <summary>
+    /// A folder this many levels below the shown one is drawn as one tile and not laid out further. The layout calls
+    /// itself once per level, and from the third level on a folder's rectangle no longer shrinks: a chain of thousands
+    /// of nested folders (a tool that copied a folder into itself; paths go up to about 32,000 characters) would
+    /// overflow the stack of the window's thread, which ends the app without a crash report.
+    /// </summary>
+    internal const int MaxDepth = 200;
+
+    /// <summary>The number of rectangles of the last layout (folders and tiles), for tests.</summary>
+    internal int CellCount => _cells.Count;
+
+    /// <summary>
     /// A file tile of the shown folder or one level down gets its name from this size on, its size too from
     /// <see cref="TwoLineHeight"/>. The size limit keeps the labels few: at most the map's area over 80 x 32.
     /// </summary>
@@ -401,7 +412,7 @@ public sealed class TreemapView : FrameworkElement
                 var r = rects[k];
                 if (r.Width < MinSide || r.Height < MinSide) continue;
                 var c = tree.Child(parent, k);
-                if (tree.IsFolder(c))
+                if (tree.IsFolder(c) && depth < MaxDepth)
                 {
                     // The folder's cell keeps its whole rectangle, so a click on its header strip or gutter selects it.
                     var cell = _cells.BeginFolder(r, c);

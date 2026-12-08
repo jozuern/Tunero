@@ -1,0 +1,11 @@
+# Analyzer rules for every project in this folder, on top of the SDK's defaults.
+is_global = true
+
+# String searches and casing that follow the current culture by accident. The code names a StringComparison or a
+# culture everywhere; these rules keep it that way (on CI a warning fails the build).
+# CA1310: StartsWith, EndsWith, IndexOf and Compare on strings without a StringComparison.
+dotnet_diagnostic.CA1310.severity = warning
+# CA1311: ToUpper and ToLower without a culture or Invariant.
+dotnet_diagnostic.CA1311.severity = warning
+# CA1304: other calls that have an overload with a CultureInfo and leave it out.
+dotnet_diagnostic.CA1304.severity = warning

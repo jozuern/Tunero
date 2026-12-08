@@ -242,7 +242,7 @@ public class DisplayGpuTests
     [InlineData("Intel(R) Arc(TM) B580 Graphics", true)]
     public void RebarTable(string name, bool supported)
     {
-        var vendor = name.StartsWith("NVIDIA") ? Vendor.Nvidia : name.StartsWith("AMD") ? Vendor.Amd : Vendor.Intel;
+        var vendor = name.StartsWith("NVIDIA", StringComparison.Ordinal) ? Vendor.Nvidia : name.StartsWith("AMD", StringComparison.Ordinal) ? Vendor.Amd : Vendor.Intel;
         var rule = GpuProbe.RebarSupport(TestData.Gpu(name, vendor, null), CatalogData.Current);
         Assert.NotNull(rule);
         Assert.Equal(supported, rule.Supported);

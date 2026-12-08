@@ -146,7 +146,7 @@ public class AnswerFileTests
         var d = Parse(Choices(skip: true, name: name));
         Assert.Equal(name, (string?)d.Descendants(Ns + "LocalAccount").Single().Element(Ns + "Name"));
         Assert.Equal("net user \"" + name + "\" /logonpasswordchg:yes",
-            d.Descendants(Ns + "CommandLine").Select(x => (string)x).Single(x => x.StartsWith("net user")));
+            d.Descendants(Ns + "CommandLine").Select(x => (string)x).Single(x => x.StartsWith("net user", StringComparison.Ordinal)));
 
         // Other fields go through the same escaping.
         var c = Choices(skip: true) with { UserLocale = "a&b<c" };

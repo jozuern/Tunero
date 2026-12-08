@@ -22,6 +22,7 @@ Easier for newcomers: plainer page intros, a calmer default view and a navigatio
 - **FAT32 and exFAT drives:** exports to a USB stick and the self-update from one work again.
 - **Remove apps:** Stop ends a hung quiet uninstall, and folders on the PATH are never offered as unused.
 - **Checks:** a failed read shows as unknown instead of passing or disappearing.
+- **Storage:** a chain of thousands of nested folders no longer ends the app when the treemap draws it.
 - **Windows install media:** a short network outage no longer throws away the download.
 - **Screen readers** hear every info bar's message and each build stage's state.
 
