@@ -207,18 +207,21 @@ public sealed class AppInstallTests : IDisposable
 
     /// <summary>The downloaded copy's own process may still hold its exe for a moment: the delete is tried again.</summary>
     [Fact]
-    public async Task TheOldCopyIsDeletedOnceItIsNoLongerInUse()
+    public void TheOldCopyIsDeletedOnceItIsNoLongerInUse()
     {
         var running = Running();
         var installed = AppInstall.Install(Request(running), _registry).InstalledExe!;
         var held = new FileStream(running, FileMode.Open, FileAccess.Read, FileShare.Read);
-        var release = Task.Run(async () =>
+        // On a thread of its own, not the thread pool: this test's thread blocks in DeleteOldCopy, and a pool that other
+        // tests keep busy starts a queued task seconds late, after the delete has given up.
+        var release = new Thread(() =>
         {
-            await Task.Delay(600);
+            Thread.Sleep(600);
             held.Dispose();
         });
+        release.Start();
         Assert.True(AppInstall.DeleteOldCopy(running, installed));
-        await release;
+        release.Join();
         Assert.False(File.Exists(running));
     }
 

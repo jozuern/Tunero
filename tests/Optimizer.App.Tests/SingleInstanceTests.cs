@@ -144,22 +144,25 @@ public sealed class SingleInstanceTests
     /// own waiting parent and ended after ten seconds without a window).
     /// </summary>
     [Fact]
-    public async Task AHolderThatClosesMeanwhileLetsTheStartGoOn()
+    public void AHolderThatClosesMeanwhileLetsTheStartGoOn()
     {
         var (_, record) = TestNames();
         // A running holder (this test process) whose window is gone: "no window yet" while the record is there.
         var block = System.IO.MemoryMappedFiles.MemoryMappedFile.CreateNew(record, InstanceRecord.Size);
         using (var view = block.CreateViewAccessor(0, InstanceRecord.Size))
             InstanceRecord.Write(view, Environment.ProcessId, opensWindow: true);
-        var closing = Task.Run(async () =>
+        // On a thread of its own, not the thread pool: this test's thread blocks in ShowOther, and a pool that other tests
+        // keep busy starts a queued task seconds late (on CI the record then went 5 s late, past the limit below).
+        var closing = new Thread(() =>
         {
-            await Task.Delay(400);
+            Thread.Sleep(400);
             block.Dispose();
         });
+        closing.Start();
         var watch = System.Diagnostics.Stopwatch.StartNew();
         Assert.False(SingleInstance.ShowOther(record, Environment.ProcessId + 1));
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"waited {watch.Elapsed}");
-        await closing;
+        closing.Join();
     }
 
     /// <summary>A block under the name that Tunero did not write (or not yet) reads as no record.</summary>
