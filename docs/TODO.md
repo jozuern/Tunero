@@ -4,9 +4,9 @@ What is still open for the project. What needs real hardware or another Windows 
 
 ## Release channels and the VM plan
 
-- **winget:** the first version (pull request #450585, `jozuern.Tunero`, updated to 1.6.0 on 2026-12-08) is still in review. A release that comes out before it is merged needs the winget workflow run by hand from the newest tag once it is (CONTRIBUTING, Releases step 4). Chocolatey offers the current version and Scoop's bucket follows every release.
-- **New VM plan rows** (section 1 of [vm-test-plan.md](vm-test-plan.md)): a failed start after a self-update (needs a signed release newer than the installed one), and the code signing rows with a signed release.
-- **Published screenshots:** the four pictures and `flow.gif` in the README (`docs/screenshots`) are from 1.4.35 and show the navigation and the Tweaks page as they were before the pages were regrouped. Render them again in the VM, dark mode, before the next release.
+- **winget:** the first version (pull request #450585, `jozuern.Tunero`, updated to 1.6.0 on 2026-12-08) is still in review. 1.7.0 came out on 2026-12-09 while it waits: once it is merged, run the winget workflow by hand from the newest tag (CONTRIBUTING, Releases step 4). Chocolatey's moderators approve every version by hand (1.7.0 was pushed on 2026-12-09), and Scoop's bucket offers 1.7.0.
+- **New VM plan rows** (section 1 of [vm-test-plan.md](vm-test-plan.md)): a failed start after a self-update and the code signing rows, which need a signed release newer than the installed one. 1.7.0 is one: run them with 1.6.0 in the VM, together with "Self-update of a downloaded copy".
+- **Published screenshots:** the four pictures and `flow.gif` in the README (`docs/screenshots`) are from 1.4.35 and show the navigation and the Tweaks page as they were before the pages were regrouped; 1.7.0 came out with them. Render them again in the VM, dark mode.
 
 ## From the audit of 2026-10-30
 
