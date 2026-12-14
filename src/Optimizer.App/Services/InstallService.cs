@@ -34,12 +34,12 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
 
         /// <summary>
         /// The real steps for <paramref name="runningExe"/>: into <see cref="AppInstall.DefaultFolder"/>, checked there
-        /// (Tunero's signature, the version, folders only administrators can change), with the entry under HKLM, and the
-        /// Start menu entry in <paramref name="startMenuFolder"/>.
+        /// (Tunero's signature, the version, folders only administrators can change), with the entry under HKLM of
+        /// <paramref name="machine"/> (the app's registry: <see cref="AppServices.Context"/>), and the Start menu entry in
+        /// <paramref name="startMenuFolder"/>.
         /// </summary>
-        public static Steps ForThisPc(string runningExe, Func<string?> startMenuFolder)
+        public static Steps ForThisPc(string runningExe, Func<string?> startMenuFolder, Optimizer.Core.Actions.IRegistryRoots machine)
         {
-            var machine = new SystemRegistryRoots(null);
             return new Steps(
                 () => AppInstall.Install(new InstallRequest(runningExe, AppInstall.DefaultFolder, AppInfo.Text, AppInstall.IsTrustedFile,
                     path => System.Diagnostics.FileVersionInfo.GetVersionInfo(path).ProductVersion, TrustedPath.IsAdminOnlyWritableFolder,

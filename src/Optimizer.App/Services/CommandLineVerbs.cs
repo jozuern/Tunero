@@ -68,7 +68,8 @@ internal static class CommandLineVerbs
         {
             var running = Environment.ProcessPath;
             FirstSignInStart.Run(running, r.Settings, r.Settings.Save,
-                InstallService.Steps.ForThisPc(running ?? "", () => StartMenuShortcut.ProgramsFolder(r.Services.Elevation, r.Services.ProfilePath)), new Launch());
+                InstallService.Steps.ForThisPc(running ?? "", () => StartMenuShortcut.ProgramsFolder(r.Services.Elevation, r.Services.ProfilePath), r.Services.Context.Registry),
+                new Launch());
             return Task.FromResult(0);
         }
         catch (Exception ex)

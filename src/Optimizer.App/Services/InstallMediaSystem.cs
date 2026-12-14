@@ -1,21 +1,9 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Globalization;
 using System.IO;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using Optimizer.App.Services;
-using Optimizer.Core;
 using Optimizer.Core.Catalog;
-using Optimizer.Core.Debloat;
-using Optimizer.Core.Docs;
-using Optimizer.Core.Logging;
 using Optimizer.Core.Media;
 using Optimizer.Core.Platform;
-using Wpf.Ui.Controls;
 
-namespace Optimizer.App.ViewModels;
+namespace Optimizer.App.Services;
 
 /// <summary>Runs one build (<see cref="MediaBuild.RunAsync"/> in the app; a fake in tests and the demo).</summary>
 public delegate Task<MediaBuildResult> MediaBuilder(MediaRequest request, IProgress<MediaProgress> progress, CancellationToken ct);

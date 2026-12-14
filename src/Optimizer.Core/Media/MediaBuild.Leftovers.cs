@@ -87,17 +87,21 @@ public sealed partial class MediaBuild
         var saved = keepSaved ? folders.Where(f => SavedBuild(f) is not null).ToList() : [];
         // A SYSTEM hive a killed build left loaded holds a file of its mounted boot.wim open: unloaded first, or the discard fails.
         steps.UnloadLeftoverHives();
+        // What DISM lists as mounted, read again after each cleanup of its mount points, which a pass runs at most once.
+        var still = mounted;
         var cleanedUp = false;
-        var lost = folders.Where(f => !mounted.Any(m => IsInside(m.Dir, f)) && HasMountContent(f)).ToList();
-        if (lost.Count > 0)
+        async Task CleanUpOnceAsync(IEnumerable<string> why)
         {
-            foreach (var folder in lost) steps.Log($"No mount listed for {folder}, but its mount folder is not empty: cleaning up DISM mount points");
-            mounted = await CleanUpMountPointsAsync(steps, ct);
+            foreach (var line in why) steps.Log(line + ": cleaning up DISM mount points");
+            still = await CleanUpMountPointsAsync(steps, ct);
             cleanedUp = true;
         }
-        var ours = mounted.Where(m => folders.Any(f => IsInside(m.Dir, f))).ToList();
+        static string NoMountListed(string folder) => $"No mount listed for {folder}, but its mount folder is not empty";
+
+        var lost = folders.Where(f => !mounted.Any(m => IsInside(m.Dir, f)) && HasMountContent(f)).ToList();
+        if (lost.Count > 0) await CleanUpOnceAsync(lost.Select(NoMountListed));
+        var ours = still.Where(m => folders.Any(f => IsInside(m.Dir, f))).ToList();
         LogMounts(steps, ours);
-        var still = mounted;
         if (ours.Count > 0)
         {
             still = (await DiscardMountsAsync(steps, ours, async dir =>
@@ -127,9 +131,7 @@ public sealed partial class MediaBuild
                 {
                     if (!cleanedUp)
                     {
-                        steps.Log($"No mount listed for {folder}, but its mount folder is not empty: cleaning up DISM mount points");
-                        still = await CleanUpMountPointsAsync(steps, ct);
-                        cleanedUp = true;
+                        await CleanUpOnceAsync([NoMountListed(folder)]);
                         if (StillMounted(folder)) continue;
                     }
                     if (EmptyMountFolders(folder) is { } error)
@@ -145,9 +147,7 @@ public sealed partial class MediaBuild
             // Refused while a mount folder has content: an image that DISM did not list may still be mounted there.
             if (!cleanedUp && (refused is IOException or UnauthorizedAccessException) && HasMountContent(folder))
             {
-                steps.Log($"Deleting {folder} was refused while its mount folder is not empty: cleaning up DISM mount points");
-                still = await CleanUpMountPointsAsync(steps, ct);
-                cleanedUp = true;
+                await CleanUpOnceAsync([$"Deleting {folder} was refused while its mount folder is not empty"]);
                 if (StillMounted(folder)) continue;
                 refused = TryDelete(folder);
             }
