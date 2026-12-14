@@ -11,8 +11,16 @@ namespace Optimizer.App.Tests;
 /// the search and filters, and the summary for the open tab. The rows are built from hand-made entries with their
 /// signatures set; nothing is read from or changed on this PC.
 /// </summary>
-public sealed class StartupViewModelTests
+[Collection(nameof(ChangeGateCollection))]
+public sealed class StartupViewModelTests : IDisposable
 {
+    private AppFixture? _app;
+
+    /// <summary>The app's services on the fake PC, built only for the tests that open the page.</summary>
+    private AppFixture App => _app ??= new AppFixture();
+
+    public void Dispose() => _app?.Dispose();
+
     private static readonly SignatureInfo Microsoft = new(SignatureStatus.Signed, "Microsoft Windows", Catalog: true, MicrosoftRoot: true);
     private static readonly SignatureInfo Vendor = new(SignatureStatus.Signed, "Valve Corp.", Catalog: false, MicrosoftRoot: false);
     private static readonly SignatureInfo Unsigned = new(SignatureStatus.Unsigned, null, Catalog: false);
@@ -44,9 +52,9 @@ public sealed class StartupViewModelTests
     /// at sign-in. Scheduled tasks: a daily task. Services: one of a vendor, one of Windows. Drivers: one. Advanced: an
     /// Explorer extension and a Winsock provider.
     /// </summary>
-    private static StartupViewModel Page()
+    private StartupViewModel Page()
     {
-        var vm = new StartupViewModel(new FakePageHost(), null!, null!);
+        var vm = new StartupViewModel(App.Host, App.Services, App.Runner);
         vm.ShowRows(
         [
             Row(Entry(StartupKind.RunKey, "OneDrive"), Microsoft),
@@ -370,8 +378,8 @@ public sealed class StartupViewModelTests
     [Fact]
     public void ThePageFollowsExpertModeInSettings()
     {
-        var host = new FakePageHost();
-        var vm = new StartupViewModel(host, null!, null!);
+        var host = App.Host;
+        var vm = new StartupViewModel(host, App.Services, App.Runner);
         vm.ShowRows([Row(ProgramRedirect, Vendor), Row(Entry(StartupKind.RunKey, "Steam"), Vendor)]);
         vm.SelectedTab = (int)StartupTab.Advanced;
         var redirect = Assert.Single(vm.Rows);
@@ -416,7 +424,7 @@ public sealed class StartupViewModelTests
             Assert.Equal(lookalike.TrimStart('\\'), other.DisplayName);
         }
 
-        var vm = new StartupViewModel(new FakePageHost(), null!, null!);
+        var vm = new StartupViewModel(App.Host, App.Services, App.Runner);
         vm.ShowRows([row]);
         vm.Search = "Apply changes again S-1-5-21";
         Assert.Single(vm.Rows);
@@ -524,7 +532,7 @@ public sealed class StartupViewModelTests
     {
         var twinkle = new StartupRow(Entry(StartupKind.RunKey, "electron.app.Twinkle Tray"), Loc.Instance.Language, null!, null!);
         twinkle.SetSignature(Vendor, runsScriptHost: false, Loc.Instance.Language, "Twinkle Tray");
-        var vm = new StartupViewModel(new FakePageHost(), null!, null!);
+        var vm = new StartupViewModel(App.Host, App.Services, App.Runner);
         vm.ShowRows([Row(Entry(StartupKind.RunKey, "Epic"), Vendor), twinkle, Row(Entry(StartupKind.RunKey, "Discord"), Vendor)]);
         Assert.Equal(["Discord", "Epic", "Twinkle Tray"], vm.Rows.Select(r => r.DisplayName));
     }

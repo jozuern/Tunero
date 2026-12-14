@@ -11,7 +11,11 @@ namespace Optimizer.App.Services;
 /// whole PC, Chocolatey from its checked folder with its hardened environment) stream their output; Scoop, winget's
 /// per-user packages and the Store open as the signed-in user, never elevated. Tests replace <see cref="Launch"/>.
 /// </summary>
-public sealed class PackageUpdates(Launch launch, ElevationInfo? elevation)
+/// <param name="processes">
+/// Runs the elevated managers in this process's rights with their output read line by line
+/// (<see cref="Optimizer.Core.Actions.IProcessRunner.RunAsync"/>): the app's own runner, a fake in tests.
+/// </param>
+public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProcessRunner processes, ElevationInfo? elevation)
 {
     /// <summary>How long choco outdated may take before it is ended (it waits for every package source it cannot reach).</summary>
     public TimeSpan OutdatedTimeout { get; init; } = TimeSpan.FromMinutes(2);
@@ -53,7 +57,7 @@ public sealed class PackageUpdates(Launch launch, ElevationInfo? elevation)
                 case ManagerKind.Winget:
                     if (m.Run == ManagerRun.Elevated)
                     {
-                        var code = await launch.Processes.RunAsync(m.Path, Winget.UpgradeAllArguments("machine"), null, CancellationToken.None, lines);
+                        var code = await processes.RunAsync(m.Path, Winget.UpgradeAllArguments("machine"), null, CancellationToken.None, lines);
                         results.Add(Winget.IsSuccess(code) ? l["Apps_UpdateAllDone"] : l.Format("Apps_UpdateFailed", $"0x{code:X8}"));
                     }
                     // Per-user programs update as the signed-in user, in a window of their own.
@@ -63,7 +67,7 @@ public sealed class PackageUpdates(Launch launch, ElevationInfo? elevation)
                         results.Add(launch.OpenAsUser(user, Winget.UpgradeAllArguments("user"), elevation) ? l["Apps_UpdateAllUser"] : l["Apps_UpdateAllUserNotStarted"]);
                     break;
                 case ManagerKind.Chocolatey when m.Run == ManagerRun.Elevated && m.Root is { } root:
-                    var choco = await launch.Processes.RunAsync(m.Path, Chocolatey.UpgradeAllArguments, null, CancellationToken.None, lines, ChocolateyRun(root));
+                    var choco = await processes.RunAsync(m.Path, Chocolatey.UpgradeAllArguments, null, CancellationToken.None, lines, ChocolateyRun(root));
                     Log.Info("apps", "chocolatey upgrade all", new { exitCode = choco });
                     results.Add(Chocolatey.IsSuccess(choco) ? l["Apps_ChocoDone"] : l.Format("Apps_ChocoUpdateFailed", choco));
                     break;
@@ -89,7 +93,7 @@ public sealed class PackageUpdates(Launch launch, ElevationInfo? elevation)
     {
         var root = TrustedRoot(choco);
         var output = new Collected();
-        var code = await launch.Processes.RunAsync(choco.Path, Chocolatey.OutdatedArguments, OutdatedTimeout, CancellationToken.None, output, ChocolateyRun(root));
+        var code = await processes.RunAsync(choco.Path, Chocolatey.OutdatedArguments, OutdatedTimeout, CancellationToken.None, output, ChocolateyRun(root));
         return Chocolatey.OutdatedResult(code, output.Text);
     }
 
@@ -99,7 +103,7 @@ public sealed class PackageUpdates(Launch launch, ElevationInfo? elevation)
         var arguments = Chocolatey.UpgradeArguments(id);
         var root = TrustedRoot(choco);
         // No time limit: ending an installer in the middle can leave a program half updated.
-        return launch.Processes.RunAsync(choco.Path, arguments, null, CancellationToken.None, lines, ChocolateyRun(root));
+        return processes.RunAsync(choco.Path, arguments, null, CancellationToken.None, lines, ChocolateyRun(root));
     }
 
     /// <summary>Chocolatey writes the OEM code page and runs with its root set to the checked folder.</summary>

@@ -19,8 +19,9 @@ namespace Optimizer.App.Tests;
 public sealed class StorageViewModelTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "tunero-storage-vm-" + Guid.NewGuid().ToString("N"));
-    private readonly FakePageHost _host = new();
-    private readonly FakeDialogs _dialogs = new();
+    private readonly AppFixture _app = new();
+    private readonly FakePageHost _host;
+    private readonly FakeDialogs _dialogs;
 
     /// <summary>What the view model handed to its Recycle Bin, one call per item; nothing is moved.</summary>
     private readonly List<(string Path, bool Folder)> _recycled = [];
@@ -28,9 +29,18 @@ public sealed class StorageViewModelTests : IDisposable
     /// <summary>Paths the recorder reports as not moved.</summary>
     private readonly HashSet<string> _failing = new(StringComparer.OrdinalIgnoreCase);
 
-    public StorageViewModelTests() => Directory.CreateDirectory(_root);
+    public StorageViewModelTests()
+    {
+        _host = _app.Host;
+        _dialogs = _app.Dialogs;
+        Directory.CreateDirectory(_root);
+    }
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose()
+    {
+        _app.Dispose();
+        Directory.Delete(_root, recursive: true);
+    }
 
     private string File(string name, int bytes)
     {
@@ -44,7 +54,7 @@ public sealed class StorageViewModelTests : IDisposable
     /// there); the real move would refuse it anyway.
     /// </summary>
     private StorageViewModel Storage(Func<string, IProgress<ScanProgress>?, CancellationToken, Task<DiskTree>>? scanner = null) =>
-        new(_host, null!, _dialogs, scanner ?? ((root, progress, ct) => new EnumerationScanner().ScanAsync(root, progress, ct)), Record, appData: false);
+        new(_host, _app.Services, _dialogs, scanner ?? ((root, progress, ct) => new EnumerationScanner().ScanAsync(root, progress, ct)), Record, appData: false);
 
     private IReadOnlyList<string> Record(IReadOnlyList<(string Path, bool Folder)> items)
     {

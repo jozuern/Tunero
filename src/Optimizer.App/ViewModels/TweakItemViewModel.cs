@@ -40,50 +40,16 @@ public sealed class TweakItemViewModel : InspectorItem
         };
 
         var impact = profiled?.Impact ?? status.Impact;
-        var goal = profile?.Goal ?? "gaming";
-        var catalogView = profile is null || profile.UsesCatalog;
         Impact = Math.Max(impact, 0);
         var canChange = status.State is not (TweakState.NotApplicable or TweakState.Unsupported or TweakState.EnforcedByPolicy);
-        if (profiled is { WorksAgainst: true })
-        {
-            // Lowers the profile's goal: say so with the reason as a warning under the title, on or off. In the faint detail
-            // line, with the reason only in a tooltip, the row read as one more candidate for the profile. A row that is off
-            // and cannot be turned on stays quiet: a warning about something nobody can do read as the loudest row.
-            var why = profiled.ReasonKey is { } k ? labels.Get(lang, k) : "";
-            ImpactText = Loc.Instance["Impact_Against"];
-            ImpactTooltip = string.IsNullOrEmpty(why) ? ImpactText : $"{ImpactText}: {why}";
-            AgainstNote = status.IsOn || canChange ? ImpactTooltip : null;
-            EffectsText = "";
-        }
-        else
-        {
-            ImpactText = Loc.Instance.Format("Impact_Short", impact);
-            var reason = catalogView && status.ImpactReasonKey is { } r ? ". " + labels.Get(lang, r) : "";
-            ImpactTooltip = Loc.Instance.Format("Impact_TooltipGoal", labels.Get(lang, $"effect.{goal}"), impact) + reason;
-            // A usage profile rates every tweak for its one goal: "Affects: everyday use" on every row said nothing per row.
-            // The goal stays in the mark's tooltip and in the details.
-            EffectsText = catalogView
-                ? string.Join(", ", status.Effects.Select(e => labels.Get(lang, $"effect.{e}")))
-                : "";
-        }
+        var against = profiled is { WorksAgainst: true };
+        (ImpactText, ImpactTooltip, EffectsText) = ImpactWords(status, profiled, profile, impact, labels, lang);
+        // Lowers the profile's goal: say so with the reason as a warning under the title, on or off. In the faint detail
+        // line, with the reason only in a tooltip, the row read as one more candidate for the profile. A row that is off
+        // and cannot be turned on stays quiet: a warning about something nobody can do read as the loudest row.
+        AgainstNote = against && (status.IsOn || canChange) ? ImpactTooltip : null;
 
-        // Tags under the title; risks (caution color) first, then facts about the change.
-        // Each tag explains itself in its tooltip.
-        var badges = new List<Badge>();
-        if (t.EffectiveRisk != Risk.Safe)
-            badges.Add(new(labels.Get(lang, $"badge.risk{t.EffectiveRisk}"), true,
-                t.EffectiveRisk == Risk.Expert ? Loc.Instance["Badge_TipExpert"] : Loc.Instance["Badge_TipModerate"]));
-        if (t.IsBootCritical) badges.Add(new(labels.Get(lang, "badge.bootCritical"), true, Loc.Instance["Badge_TipBoot"]));
-        if (t.AntiCheatSensitive) badges.Add(new(labels.Get(lang, "badge.antiCheat"), true, Loc.Instance["Badge_TipAntiCheat"]));
-        if (t.Reversibility != Reversibility.Reversible)
-            badges.Add(new(labels.Get(lang, $"reversibility.{t.Reversibility}"), true,
-                t.Reversibility == Reversibility.Reinstall ? Loc.Instance["Badge_TipReinstall"] : Loc.Instance["Badge_TipPermanent"]));
-        if (t.Preview) badges.Add(new(labels.Get(lang, "badge.preview"), false, Loc.Instance["Badge_TipPreview"]));
-        if (t.Undocumented) badges.Add(new(labels.Get(lang, "badge.undocumented"), false, Loc.Instance["Badge_TipUndocumented"]));
-        if (t.Impact.Basis == "disputed") badges.Add(new(labels.Get(lang, "badge.disputed"), false, Loc.Instance["Badge_TipDisputed"]));
-        if (t.Restart) badges.Add(new(labels.Get(lang, "badge.restart"), false, Loc.Instance["Badge_TipRestart"]));
-        if (t.SignOut) badges.Add(new(labels.Get(lang, "badge.signOut"), false, Loc.Instance["Badge_TipSignOut"]));
-        if (t.TakesMinutes) badges.Add(new(labels.Get(lang, "badge.takesMinutes"), false, Loc.Instance["Badge_TipMinutes"]));
+        var badges = BadgesFor(t, labels, lang);
         Badges = badges;
         BadgesText = string.Join(", ", badges.Select(b => b.Text));
         IsRecommended = profiled?.Recommended ?? status.Recommended;
@@ -123,7 +89,6 @@ public sealed class TweakItemViewModel : InspectorItem
         // repeated in this line, which keeps what the tweak affects. "Works against the profile" has no mark: the warning
         // under the title says it, with the reason. A tweak without any effect on the profile's goal (most privacy and Explorer settings) leaves "No FPS
         // effect" out too: the details still name it.
-        var against = profiled is { WorksAgainst: true };
         var noEffect = Impact == 0 && !against;
         IsDisputed = t.Impact.Basis == "disputed";
         Rating = against ? null : Impact;
@@ -140,41 +105,106 @@ public sealed class TweakItemViewModel : InspectorItem
             _ => null,
         };
         ActionEnabled = Action == RowAction.Undo || hard.Count == 0;
-        // Several at once go through the batch, which takes only what Apply recommended takes; the rest keeps its own
-        // confirmation (its switch). A change this app made can always be undone with the others. Missing admin rights
-        // block every row alike, as for the group's Turn on: the page says so once.
-        var canTurnOn = canChange && !IsOn && hard.All(b => b.ReasonKey == "block.notElevated");
-        Pick = canChange && HasBackup ? PickKind.Undo
-            : canTurnOn && t.IsBatchSafe ? PickKind.TurnOn
-            : PickKind.None;
-        // Select mode gives every row a box: one that cannot be picked is off and says why in its tooltip (an empty gap
-        // where the box should be looked as if it failed to draw).
-        PickNote = Pick != PickKind.None ? null
-            : canTurnOn ? Loc.Instance["Tweaks_PickAlone"]
-            : IsSetOutside ? Loc.Instance[status.State == TweakState.Partial ? "Tweaks_PickPartly" : "Tweaks_PickAlreadySet"]
-            : BlockText ?? SwitchTip ?? Loc.Instance["Tweaks_PickLocked"];
+        (Pick, PickNote) = PickFor(status, canChange, hard.All(b => b.ReasonKey == "block.notElevated"), IsSetOutside,
+            BlockText ?? SwitchTip);
         // In the details pane there is no page banner: missing admin rights are named here too.
         var adminNote = status.Blocks.Any(b => b.ReasonKey == "block.notElevated") ? ChangeRunner.BlockText(status.Blocks.First(b => b.ReasonKey == "block.notElevated"), lang) : null;
         ActionNote = Action is RowAction.Undo or RowAction.None ? null : BlockText ?? adminNote;
 
-        // Inspector document: hand-written sections plus generated "What changes" and "Undo". Built when the row is
-        // opened, because the preview reads the current values from the system.
+        // Built when the row is opened: the document reads the current values from the system.
         var heading = Title;
-        MarkdownFactory = () =>
+        MarkdownFactory = () => Document(page, heading, t, engine, labels, lang);
+    }
+
+    /// <summary>
+    /// The words of the rating mark, its tooltip and what the tweak affects, for the active profile. A tweak that works
+    /// against the profile says that with the reason in place of a rating, and names no effects.
+    /// </summary>
+    private static (string Text, string Tooltip, string Effects) ImpactWords(TweakStatus status, ProfiledTweak? profiled,
+        UsageProfile? profile, int impact, Labels labels, string lang)
+    {
+        if (profiled is { WorksAgainst: true })
         {
-            if (page is null) return $"# {heading}";
-            // A break opportunity after each backslash, so a long registry path wraps at a key, not inside a name.
-            var changes = ChangeRunner.ShortTargets(engine.Preview(t)).Select(c => c with { Target = c.Target.Replace("\\", "\\\u200B") }).ToList();
-            var notes = new List<string>();
-            if (t.Scope == TweakScope.User || t.Actions.OfType<Optimizer.Core.Actions.RegistryAction>().Any(a => a.Hive == Optimizer.Core.Actions.Hive.User))
-                notes.Add(labels.Get(lang, "changes.userScope"));
-            var undo = new List<string> { labels.Get(lang, t.Reversibility switch { Reversibility.Reinstall => "undo.reinstall", Reversibility.Permanent => "undo.permanent", _ => "undo.reversible" }) };
-            if (t.Restart) undo.Add(labels.Get(lang, "undo.restart"));
-            if (t.SignOut) undo.Add(labels.Get(lang, "undo.signOut"));
-            if (t.IsBootCritical) undo.Add(labels.Get(lang, "undo.bootCritical"));
-            if (t.Preview) undo.Add(labels.Get(lang, "preview.warning"));
-            return $"# {heading}\n\n" + DocStore.RenderTweak(page, changes, notes, string.Join(" ", undo));
-        };
+            var why = profiled.ReasonKey is { } k ? labels.Get(lang, k) : "";
+            var text = Loc.Instance["Impact_Against"];
+            return (text, string.IsNullOrEmpty(why) ? text : $"{text}: {why}", "");
+        }
+        var goal = profile?.Goal ?? "gaming";
+        var catalogView = profile is null || profile.UsesCatalog;
+        var reason = catalogView && status.ImpactReasonKey is { } r ? ". " + labels.Get(lang, r) : "";
+        // A usage profile rates every tweak for its one goal: "Affects: everyday use" on every row said nothing per row.
+        // The goal stays in the mark's tooltip and in the details.
+        var effects = catalogView ? string.Join(", ", status.Effects.Select(e => labels.Get(lang, $"effect.{e}"))) : "";
+        return (Loc.Instance.Format("Impact_Short", impact),
+            Loc.Instance.Format("Impact_TooltipGoal", labels.Get(lang, $"effect.{goal}"), impact) + reason, effects);
+    }
+
+    /// <summary>
+    /// The tags under the title: risks (caution color) first, then facts about the change. Each tag explains itself in
+    /// its tooltip.
+    /// </summary>
+    private static List<Badge> BadgesFor(TweakDefinition t, Labels labels, string lang)
+    {
+        var badges = new List<Badge>();
+        if (t.EffectiveRisk != Risk.Safe)
+            badges.Add(new(labels.Get(lang, $"badge.risk{t.EffectiveRisk}"), true,
+                t.EffectiveRisk == Risk.Expert ? Loc.Instance["Badge_TipExpert"] : Loc.Instance["Badge_TipModerate"]));
+        if (t.IsBootCritical) badges.Add(new(labels.Get(lang, "badge.bootCritical"), true, Loc.Instance["Badge_TipBoot"]));
+        if (t.AntiCheatSensitive) badges.Add(new(labels.Get(lang, "badge.antiCheat"), true, Loc.Instance["Badge_TipAntiCheat"]));
+        if (t.Reversibility != Reversibility.Reversible)
+            badges.Add(new(labels.Get(lang, $"reversibility.{t.Reversibility}"), true,
+                t.Reversibility == Reversibility.Reinstall ? Loc.Instance["Badge_TipReinstall"] : Loc.Instance["Badge_TipPermanent"]));
+        if (t.Preview) badges.Add(new(labels.Get(lang, "badge.preview"), false, Loc.Instance["Badge_TipPreview"]));
+        if (t.Undocumented) badges.Add(new(labels.Get(lang, "badge.undocumented"), false, Loc.Instance["Badge_TipUndocumented"]));
+        if (t.Impact.Basis == "disputed") badges.Add(new(labels.Get(lang, "badge.disputed"), false, Loc.Instance["Badge_TipDisputed"]));
+        if (t.Restart) badges.Add(new(labels.Get(lang, "badge.restart"), false, Loc.Instance["Badge_TipRestart"]));
+        if (t.SignOut) badges.Add(new(labels.Get(lang, "badge.signOut"), false, Loc.Instance["Badge_TipSignOut"]));
+        if (t.TakesMinutes) badges.Add(new(labels.Get(lang, "badge.takesMinutes"), false, Loc.Instance["Badge_TipMinutes"]));
+        return badges;
+    }
+
+    /// <summary>
+    /// What a picked row adds to the selection, and for a row that cannot be picked, why. Several at once go through
+    /// the batch, which takes only what Apply recommended takes; the rest keeps its own confirmation (its switch). A
+    /// change this app made can always be undone with the others. Missing admin rights block every row alike, as for
+    /// the group's Turn on: the page says so once.
+    /// </summary>
+    /// <param name="onlyAdminMissing">No hard block besides missing administrator rights.</param>
+    /// <param name="why">The row's own words for why it cannot be changed: its block, or the tip in place of its switch.</param>
+    private static (PickKind Pick, string? Note) PickFor(TweakStatus status, bool canChange, bool onlyAdminMissing,
+        bool setOutside, string? why)
+    {
+        var canTurnOn = canChange && !status.IsOn && onlyAdminMissing;
+        var pick = canChange && status.HasBackup ? PickKind.Undo
+            : canTurnOn && status.Tweak.IsBatchSafe ? PickKind.TurnOn
+            : PickKind.None;
+        // Select mode gives every row a box: one that cannot be picked is off and says why in its tooltip (an empty gap
+        // where the box should be looked as if it failed to draw).
+        var note = pick != PickKind.None ? null
+            : canTurnOn ? Loc.Instance["Tweaks_PickAlone"]
+            : setOutside ? Loc.Instance[status.State == TweakState.Partial ? "Tweaks_PickPartly" : "Tweaks_PickAlreadySet"]
+            : why ?? Loc.Instance["Tweaks_PickLocked"];
+        return (pick, note);
+    }
+
+    /// <summary>
+    /// The inspector document: the hand-written sections plus the generated "What changes" and "Undo". It reads the
+    /// current values from the system (the preview), so the row builds it only when it is opened.
+    /// </summary>
+    private static string Document(DocPage? page, string heading, TweakDefinition t, TweakEngine engine, Labels labels, string lang)
+    {
+        if (page is null) return $"# {heading}";
+        // A break opportunity after each backslash, so a long registry path wraps at a key, not inside a name.
+        var changes = ChangeRunner.ShortTargets(engine.Preview(t)).Select(c => c with { Target = c.Target.Replace("\\", "\\\u200B") }).ToList();
+        var notes = new List<string>();
+        if (t.Scope == TweakScope.User || t.Actions.OfType<Optimizer.Core.Actions.RegistryAction>().Any(a => a.Hive == Optimizer.Core.Actions.Hive.User))
+            notes.Add(labels.Get(lang, "changes.userScope"));
+        var undo = new List<string> { labels.Get(lang, t.Reversibility switch { Reversibility.Reinstall => "undo.reinstall", Reversibility.Permanent => "undo.permanent", _ => "undo.reversible" }) };
+        if (t.Restart) undo.Add(labels.Get(lang, "undo.restart"));
+        if (t.SignOut) undo.Add(labels.Get(lang, "undo.signOut"));
+        if (t.IsBootCritical) undo.Add(labels.Get(lang, "undo.bootCritical"));
+        if (t.Preview) undo.Add(labels.Get(lang, "preview.warning"));
+        return $"# {heading}\n\n" + DocStore.RenderTweak(page, changes, notes, string.Join(" ", undo));
     }
 
     /// <summary>Why this app does not change a setting in this state (shown in place of the switch and in the details).</summary>

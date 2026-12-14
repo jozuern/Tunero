@@ -50,6 +50,23 @@ public partial class ArchitectureTests
     public void TheServicesGuardStopsOnlyTheRealConstructor(string code, bool real) => Assert.Equal(real, RealAppServices().IsMatch(code));
 
     /// <summary>
+    /// The app builds the real system adapters in one place, its services: every other class takes them from there, so a
+    /// test that hands in the fakes reaches no real registry, service or process through a default.
+    /// </summary>
+    [Fact]
+    public void TheAppBuildsRealAdaptersOnlyInItsServices()
+    {
+        var problems = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoPaths.Root, "src", "Optimizer.App"), "*.cs", SearchOption.AllDirectories))
+        {
+            if (IsBuildOutput(file) || Path.GetFileName(file) == "AppServices.cs") continue;
+            foreach (Match m in RealAdapter().Matches(File.ReadAllText(file)))
+                problems.Add($"{Path.GetFileName(file)}: {m.Value} (take it from AppServices)");
+        }
+        Assert.Empty(problems);
+    }
+
+    /// <summary>
     /// The window's scan and plan state is tested without the window (ScanStateTests): it names no WPF type, no UI text and
     /// no process-wide gate, and it never leaves its thread (ConfigureAwait(false) would bring a result back on another one).
     /// </summary>

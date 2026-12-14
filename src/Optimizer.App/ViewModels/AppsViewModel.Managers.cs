@@ -23,7 +23,7 @@ public sealed partial class AppsViewModel
     private bool _managerDemo;
     private PackageUpdates? _packageRuns = packageRuns;
 
-    private PackageUpdates PackageRuns => _packageRuns ??= new PackageUpdates(new Launch { Processes = services.Context.Processes }, services.Elevation);
+    private PackageUpdates PackageRuns => _packageRuns ??= new PackageUpdates(new Launch(), services.Context.Processes, services.Elevation);
 
     public ObservableCollection<ManagerRow> Managers { get; } = [];
     public ObservableCollection<ManagerRow> DeveloperTools { get; } = [];

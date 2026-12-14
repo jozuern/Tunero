@@ -8,6 +8,7 @@ namespace Optimizer.App.Tests;
 /// The Cleanup page without the window. The rows get their sizes from fake scans, so no folder is read, measured or
 /// cleaned: nothing here calls the cleanup engine.
 /// </summary>
+[Collection(nameof(ChangeGateCollection))]
 public sealed class CleanupViewModelTests
 {
     private static CleanupRow Row(string id, long bytes)
@@ -25,7 +26,8 @@ public sealed class CleanupViewModelTests
     [Fact]
     public void CleanSelectedIsOffWhileNothingWithASizeIsTicked()
     {
-        var cleanup = new CleanupViewModel(new FakePageHost(), null!, new FakeDialogs());
+        using var app = new AppFixture();
+        var cleanup = new CleanupViewModel(app.Host, app.Services, app.Dialogs);
         Assert.False(cleanup.CleanCommand.CanExecute(null));
 
         var full = Row("cleanup.windowsTemp", 4096);

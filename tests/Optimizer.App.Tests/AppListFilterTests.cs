@@ -13,11 +13,15 @@ namespace Optimizer.App.Tests;
 /// switches the language, so the class runs in the collection that keeps such tests apart.
 /// </summary>
 [Collection(nameof(ChangeGateCollection))]
-public sealed class AppListFilterTests
+public sealed class AppListFilterTests : IDisposable
 {
-    private static AppsViewModel ListPage(Func<string?> goal)
+    private readonly AppFixture _app = new();
+
+    public void Dispose() => _app.Dispose();
+
+    private AppsViewModel ListPage(Func<string?> goal)
     {
-        var page = new AppsViewModel(new FakePageHost(), null!, new FakeDialogs()) { UsageGoal = goal };
+        var page = new AppsViewModel(_app.Host, _app.Services, _app.Dialogs) { UsageGoal = goal };
         page.ShowApps();
         return page;
     }
@@ -77,7 +81,7 @@ public sealed class AppListFilterTests
     public async Task TheDriversTabSaysWhichDriversAreOld()
     {
         var today = DateTime.Today;
-        var page = new AppsViewModel(new FakePageHost(), null!, new FakeDialogs())
+        var page = new AppsViewModel(_app.Host, _app.Services, _app.Dialogs)
         {
             ReadDrivers = () =>
             [
@@ -159,8 +163,9 @@ public sealed class AppListFilterTests
     [Fact]
     public async Task AFailedDriverReadIsSaidInTheDriversTabOnly()
     {
-        var host = new FakePageHost { CurrentPage = Page.Debloat };
-        var page = new AppsViewModel(host, null!, new FakeDialogs()) { ReadDrivers = () => throw new COMException("RPC server unavailable") };
+        var host = _app.Host;
+        host.CurrentPage = Page.Debloat;
+        var page = new AppsViewModel(host, _app.Services, _app.Dialogs) { ReadDrivers = () => throw new COMException("RPC server unavailable") };
 
         await page.LoadDriversAsync();
 

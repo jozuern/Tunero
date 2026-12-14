@@ -12,8 +12,15 @@ namespace Optimizer.App.Tests;
 /// elevated Chocolatey would get.
 /// </summary>
 [Collection(nameof(ChangeGateCollection))]
-public sealed class PackageUpdatesTests
+public sealed class PackageUpdatesTests : IDisposable
 {
+    private AppFixture? _app;
+
+    /// <summary>The app's services on the fake PC, built only for the tests that open the page.</summary>
+    private AppFixture App => _app ??= new AppFixture();
+
+    public void Dispose() => _app?.Dispose();
+
     private const string WingetExe = @"C:\Program Files\WindowsApps\Microsoft.DesktopAppInstaller_1.29.380.0_x64__8wekyb3d8bbwe\winget.exe";
     private const string WingetUser = @"C:\Users\a\AppData\Local\Microsoft\WindowsApps\winget.exe";
     private const string ChocoRoot = @"C:\ProgramData\chocolatey";
@@ -43,8 +50,7 @@ public sealed class PackageUpdatesTests
             _opened.Add((file, arguments));
             return !_openFails;
         },
-        Processes = _tools,
-    }, null) { OutdatedTimeout = limit ?? TimeSpan.FromMinutes(2) };
+    }, _tools, null) { OutdatedTimeout = limit ?? TimeSpan.FromMinutes(2) };
 
     private static PackageManagerInfo Winget(string? user = WingetUser) => new(ManagerKind.Winget, "winget", WingetExe, ManagerRun.Elevated) { UserPath = user };
     private static PackageManagerInfo Choco(ManagerRun run = ManagerRun.Elevated) => new(ManagerKind.Chocolatey, "Chocolatey", Path.Combine(ChocoRoot, "choco.exe"), run) { Root = ChocoRoot };
@@ -189,14 +195,14 @@ public sealed class PackageUpdatesTests
         await Assert.ThrowsAsync<TimeoutException>(() => Updates(TimeSpan.FromMilliseconds(50)).ChocolateyOutdatedAsync(Choco()));
         Assert.Equal(TimeSpan.FromMilliseconds(50), Assert.Single(_runs).Timeout);
         Assert.Equal(1, _tools.Ended);
-        Assert.Equal(TimeSpan.FromMinutes(2), new PackageUpdates(new Launch(), null).OutdatedTimeout);
+        Assert.Equal(TimeSpan.FromMinutes(2), new PackageUpdates(new Launch(), _tools, null).OutdatedTimeout);
     }
 
     // ---------------- the page ----------------
 
     private AppsViewModel Page(params PackageManagerInfo[] managers)
     {
-        var page = new AppsViewModel(new FakePageHost(), null!, new FakeDialogs(), Updates());
+        var page = new AppsViewModel(App.Host, App.Services, App.Dialogs, Updates());
         page.SetManagers(managers);
         return page;
     }

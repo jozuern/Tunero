@@ -60,10 +60,4 @@ public sealed class Launch
     /// <summary>Opens a program as the signed-in user (<see cref="DeElevatedLauncher"/>); false when that failed.</summary>
     public Func<string, string?, ElevationInfo?, bool> OpenAsUser { get; init; } =
         (file, arguments, elevation) => DeElevatedLauncher.Open(file, arguments, elevation) != DeElevatedLauncher.Path.Failed;
-
-    /// <summary>
-    /// Runs programs in this process's rights with their output read line by line
-    /// (<see cref="Optimizer.Core.Actions.IProcessRunner.RunAsync"/>): the app's own runner, a fake in tests.
-    /// </summary>
-    public Optimizer.Core.Actions.IProcessRunner Processes { get; init; } = new SystemProcessRunner();
 }
