@@ -123,7 +123,7 @@ public partial class App
         {
             vm.CurrentPage = Page.Debloat;
             vm.DebloatTab = 1;
-            vm.Apps.PreviewUninstall();
+            vm.Programs.PreviewUninstall();
         }
         // Developer aid: live sensor readings on the Health page (read only); "all" also opens every full list.
         if (args.Value("--sensors") is "on" or "all")

@@ -69,7 +69,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Storage = new StorageViewModel(this, services, dialogs);
         Startup = new StartupViewModel(this, services, Runner);
         ServicesPage = new ServicesViewModel(this, services, Runner);
-        Apps = new AppsViewModel(this, services, dialogs) { UsageGoal = () => _state.Usage.Goal };
+        Programs = new ProgramsViewModel(this, services, dialogs);
+        Apps = new AppsViewModel(this, services, dialogs, programsPage: Programs) { UsageGoal = () => _state.Usage.Goal };
         Tools = new ToolsViewModel(this, services, Runner, dialogs);
         InstallMedia = new InstallMediaViewModel(this, dialogs, InstallMediaSystem.CatalogSource(services), InstallMediaSystem.BuildAsync,
             InstallMediaSystem.ForThisPc(services, () => _state.Usage.Id, () => _settings.Theme, path => ShowInExplorerCommand.Execute(path), Install.IsPublishedExe),
@@ -98,7 +99,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     }
 
     /// <summary>Every page that loads its own data.</summary>
-    public IReadOnlyList<PageViewModel> Pages => [Network, Debloat, Cleanup, Storage, Startup, ServicesPage, Apps, Tools, InstallMedia, Health];
+    public IReadOnlyList<PageViewModel> Pages => [Network, Debloat, Programs, Cleanup, Storage, Startup, ServicesPage, Apps, Tools, InstallMedia, Health];
 
     /// <summary>
     /// After the first scan, the pages that read slow data of their own (startup entries, services, programs and
@@ -126,6 +127,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     public StartupViewModel Startup { get; }
     public ServicesViewModel ServicesPage { get; }
     public AppsViewModel Apps { get; }
+
+    /// <summary>Remove apps, Installed programs; Install &amp; update reads the installed state of its list from it.</summary>
+    public ProgramsViewModel Programs { get; }
     public ToolsViewModel Tools { get; }
     public InstallMediaViewModel InstallMedia { get; }
     public HealthViewModel Health { get; }

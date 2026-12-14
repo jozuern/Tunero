@@ -30,7 +30,7 @@ All 261 findings are fixed in code, one by keeping what it named (below); the la
 - **VM rows added after the audit:** Laptop screen (the navigation pane at 1920 x 1080 with 125 %) and Technical details (off on a first start).
 - **Overview, from the verdict to Apply recommended:** the link under the readiness line is in, checked on this PC with sample lines only (no profile has recommendations here). Its row "Overview link to the recommended changes" waits for a PC with real ones.
 - **Whole-key Delete on Startup** covers program exit monitors (`RegistryKeyAction`, SilentProcessExit); its VM row "Startup Delete for a program exit monitor" is open. The other places where one key is the entry are still listed only: Active Setup components (Microsoft documents no page for them, and Windows' own components would have to be told apart first), RunOnceEx sections and Explorer add-ons (the entry would have to carry its key).
-- **Structure, in a session that works in the file anyway:** Remove apps gets a `ProgramsViewModel` of its own instead of sharing `AppsViewModel` with Install & update; P/Invokes move to `LibraryImport` only in files that change anyway.
+- **Structure, in a session that works in the file anyway:** P/Invokes move to `LibraryImport` only in files that change anyway.
 
 ## Code structure and tests
 

@@ -38,9 +38,9 @@ public sealed class ProgramUninstallTests : IDisposable
         key.DeleteSubKeyTree(name);
     }
 
-    private async Task<AppsViewModel> Page(Func<UninstallCommand, CancellationToken, Task<int?>> uninstaller)
+    private async Task<ProgramsViewModel> Page(Func<UninstallCommand, CancellationToken, Task<int?>> uninstaller)
     {
-        var page = new AppsViewModel(_fx.Host, _fx.Services, _fx.Dialogs)
+        var page = new ProgramsViewModel(_fx.Host, _fx.Services, _fx.Dialogs)
         {
             RunUninstaller = uninstaller,
             LeftoverSearch = removed =>

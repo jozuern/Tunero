@@ -15,45 +15,32 @@ using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.ViewModels;
 
-public sealed partial class AppsViewModel(IPageHost owner, AppServices services, IDialogs dialogs, PackageUpdates? packageRuns = null) : PageViewModel(owner)
+/// <summary>
+/// Install &amp; update: the reviewed app list with winget, any package from winget, the package managers and the
+/// drivers. The installed programs come from Remove apps' view model (<see cref="ProgramsViewModel"/>), which this
+/// page's load reads too.
+/// </summary>
+public sealed partial class AppsViewModel(IPageHost owner, AppServices services, IDialogs dialogs, PackageUpdates? packageRuns = null,
+    ProgramsViewModel? programsPage = null) : PageViewModel(owner)
 {
-    // Remove apps lists the installed programs from here too.
-    protected override IReadOnlyList<Page> ShownOn => [Page.Apps, Page.Debloat];
+    protected override IReadOnlyList<Page> ShownOn => [Page.Apps];
 
     /// <summary>
     /// The scan result gives the board maker for the driver update links, and the installed state of the catalog apps until
-    /// this page has read the programs itself (<see cref="LoadProgramsAsync"/>).
+    /// the programs were read (<see cref="ProgramsViewModel.Installed"/>).
     /// </summary>
     protected override bool UsesProfile => true;
-    private List<ProgramRow> _allPrograms = [];
-    private bool _restorePointReady;
 
-    /// <summary>Starts a program's uninstaller (elevated: its exit code; as the user: null) and stops waiting for it at the token; tests give their own.</summary>
-    internal Func<UninstallCommand, CancellationToken, Task<int?>> RunUninstaller { get; init; } = (command, ct) => ProgramUninstaller.RunAsync(command, services.Elevation, ct);
+    /// <summary>The installed programs: the window's Remove apps view model, or one of this page's own where a test gives none.</summary>
+    private readonly ProgramsViewModel _programs = programsPage ?? new ProgramsViewModel(owner, services, dialogs);
 
     /// <summary>Reads the drivers (a WMI query); tests give their own.</summary>
     internal Func<IReadOnlyList<DriverRow>> ReadDrivers { get; init; } = DriverInventory.Read;
 
-    /// <summary>Looks for what removed programs left behind; null: <see cref="FindLeftoversAsync"/>. Tests give their own.</summary>
-    internal Func<IReadOnlyList<DesktopProgram>, Task>? LeftoverSearch { get; init; }
-
     /// <summary>The goal of the usage profile ("gaming", "everyday", ...), which orders the app categories; null: the catalog's order.</summary>
     internal Func<string?> UsageGoal { get; init; } = () => null;
 
-    public ObservableCollection<ProgramRow> ProgramRows { get; } = [];
-
-    /// <summary>What uninstalled programs left behind, for the user to review (see <see cref="ProgramLeftovers"/>).</summary>
-    public ObservableCollection<LeftoverRow> Leftovers { get; } = [];
-
-    [ObservableProperty] private string _programSearch = "";
-    [ObservableProperty] private string _programsText = "";
     [ObservableProperty] private bool _isUpdatingAll;
-    [ObservableProperty] private int _selectedCount;
-    [ObservableProperty] private bool _quietUninstall = true;
-    [ObservableProperty] private bool _isQueueRunning;
-    [ObservableProperty] private bool _isWaitingForUninstaller;
-    [ObservableProperty] private string _queueText = "";
-    [ObservableProperty] private bool _isRecycling;
 
     /// <summary>The packages winget can update, from the last "Check for updates" (null: not checked in this session).</summary>
     private IReadOnlyList<WingetUpgrade>? _upgrades;
@@ -203,7 +190,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         WingetMissing = _winget is null && _wingetForUser is null;
         ShowManagers();
         ShowApps();
-        await LoadProgramsAsync();
+        await _programs.ReadAgainAsync();
         await LoadDriversAsync();
     }
 
@@ -215,8 +202,8 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     }
 
     /// <summary>
-    /// The drivers, or none and why: a broken or slow WMI fails only this part. The programs this view model also lists on
-    /// Remove apps stay, and a language switch does not read everything again for a list that failed.
+    /// The drivers, or none and why: a broken or slow WMI fails only this part. The app list stays, and a language switch
+    /// does not read everything again for a list that failed.
     /// </summary>
     private async Task<(IReadOnlyList<DriverRow> Drivers, string? Failure)> ReadDriversAsync()
     {
@@ -232,21 +219,14 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         }
     }
 
-    // A language switch builds the rows from the programs and drivers already read.
+    // A language switch builds the rows from the drivers already read.
     protected override Task RelabelAsync()
     {
         if (_drivers is null) return LoadAsync();
         ShowManagers();
         ShowApps();
         RelabelFilters();
-        // The rows stay (an uninstall may write to one); sizes and dates follow the new language, in the search too.
-        foreach (var row in _allPrograms) row.Relabel();
-        UpdateProgramSearch();
-        FilterPrograms();
         ShowDrivers(_drivers);
-        for (var i = 0; i < Leftovers.Count; i++)
-            Leftovers[i] = new LeftoverRow(Leftovers[i].Leftover, Leftovers[i].ProgramName) { Selected = Leftovers[i].Selected };
-        OnPropertyChanged(nameof(ProgramSelectionText));
         // A result being installed, or showing how its install went, keeps its row: the install writes to it.
         for (var i = 0; i < SearchResults.Count; i++)
             if (SearchResults[i] is { IsInstalling: false, StateText.Length: 0 } idle) SearchResults[i] = new WingetResultRow(idle.Package);
@@ -257,8 +237,14 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     /// <summary>The rows of the reviewed list (internal for tests, which read no programs: the scan result's list is empty there).</summary>
     internal void ShowApps()
     {
+        // From the first rows on, every read of the programs (Refresh on Remove apps, an uninstall) updates their installed state.
+        if (!_followsPrograms)
+        {
+            _followsPrograms = true;
+            _programs.InstalledRead += RefreshInstalled;
+        }
         var lang = Lang;
-        var programs = _installed ?? Owner.Profile?.Extras?.Programs ?? [];
+        var programs = _programs.Installed ?? Owner.Profile?.Extras?.Programs ?? [];
         // A row whose install or update runs stays the same object: that run writes its progress and result to it.
         var running = new Dictionary<string, AppRow>(StringComparer.OrdinalIgnoreCase);
         foreach (var r in Apps)
@@ -270,6 +256,45 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         FilterApps();
     }
 
+    private bool _followsPrograms;
+
+    /// <summary>
+    /// After a read of the programs: rows of the app list whose installed state changed (installed here, removed in
+    /// Installed programs, or outside Tunero) follow it. Only those rows change; the rest keep their state lines, and a
+    /// row whose install or update runs is left to that run.
+    /// </summary>
+    private void RefreshInstalled()
+    {
+        if (_programs.Installed is not { } programs) return;
+        foreach (var row in Apps)
+        {
+            if (row.IsInstalling) continue;
+            var now = row.App.IsInstalled(programs);
+            // Found by its pattern: from here on the read alone says whether the app is there.
+            if (now) _installedHere.Remove(row.App.Id);
+            else if (_installedHere.Contains(row.App.Id)) continue;
+            if (now == row.Installed) continue;
+            row.Installed = now;
+            row.StateText = now ? Loc.Instance["Apps_Installed"] : "";
+            if (now && _upgrades is { } upgrades) row.ShowUpdate(upgrades.FirstOrDefault(u => string.Equals(u.Id, row.App.Id, StringComparison.OrdinalIgnoreCase)));
+        }
+    }
+
+    /// <summary>
+    /// Apps winget installed from this page that no read of the programs has found yet. The catalog cannot detect every
+    /// app (DirectX registers no program, and a pattern can miss the name an installer registers): the read that follows
+    /// an install would turn such a row back to "not installed" a moment after winget reported success.
+    /// </summary>
+    private readonly HashSet<string> _installedHere = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>winget reported success for this row's app.</summary>
+    internal void ShowInstalled(AppRow row)
+    {
+        _installedHere.Add(row.App.Id);
+        row.Installed = true;
+        row.StateText = Loc.Instance["Apps_Installed"];
+    }
+
     // ---------------- finding an app in the reviewed list ----------------
 
     /// <summary>The one search field of the tab: it filters the reviewed list as the user types, and Search winget looks it up in all of winget.</summary>
@@ -278,15 +303,12 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     partial void OnWingetQueryChanged(string value) => FilterApps();
 
     /// <summary>
-    /// The sort and category options in the new language. A box that gets options with other texts drops its selection
-    /// with the old ones and writes null into the property it is bound to (the box stood empty and the list showed
-    /// everything again): the choice is put back after each list.
+    /// The category options in the new language. A box that gets options with other texts drops its selection with the
+    /// old ones and writes null into the property it is bound to (the box stood empty and the list showed everything
+    /// again): the choice is put back after the list.
     /// </summary>
     internal void RelabelFilters()
     {
-        var sort = ProgramSort ?? "name";
-        OnPropertyChanged(nameof(ProgramSorts));
-        ProgramSort = sort;
         var category = AppCategory ?? "";
         OnPropertyChanged(nameof(AppCategories));
         AppCategory = category;
@@ -499,7 +521,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     /// </summary>
     private void ReadProgramsAfterInstall()
     {
-        if (_installed is not null) LoadProgramsAsync().Forget("programs after install");
+        if (_programs.Installed is not null) _programs.LoadProgramsAsync().Forget("programs after install");
     }
 
     [RelayCommand]

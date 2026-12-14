@@ -19,8 +19,8 @@ public static class PageRegistry
         new(Page.Advisor, typeof(AdvisorPage)),
         new(Page.Network, typeof(NetworkPage), vm => vm.Network.EnsureLoadedAsync()),
         // Remove apps also lists the installed programs, which the Apps view model reads.
-        new(Page.Debloat, typeof(DebloatPage), vm => Task.WhenAll(vm.Debloat.EnsureLoadedAsync(), vm.Apps.EnsureLoadedAsync()),
-            vm => vm.DebloatTab == 1 ? vm.Apps.LoadProgramsCommand : vm.Debloat.ReloadCommand),
+        new(Page.Debloat, typeof(DebloatPage), vm => Task.WhenAll(vm.Debloat.EnsureLoadedAsync(), vm.Programs.EnsureLoadedAsync()),
+            vm => vm.DebloatTab == 1 ? vm.Programs.LoadProgramsCommand : vm.Debloat.ReloadCommand),
         new(Page.Cleanup, typeof(CleanupPage), vm => vm.Cleanup.EnsureLoadedAsync(), vm => vm.Cleanup.ReloadCommand),
         // Opening reads only the drive list; F5 reads it again (an analysis runs only on Analyze).
         new(Page.Storage, typeof(StoragePage), vm => vm.Storage.EnsureLoadedAsync(), vm => vm.Storage.ReloadCommand),

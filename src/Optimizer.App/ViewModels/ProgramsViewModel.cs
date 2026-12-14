@@ -15,8 +15,72 @@ using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.ViewModels;
 
-public sealed partial class AppsViewModel
+/// <summary>
+/// Remove apps, Installed programs: the desktop programs of this PC, their own uninstallers (one, or a queue of the
+/// selected ones), what they left behind and Program Files folders nothing uses. Install &amp; update takes the
+/// installed state of its app list from here (<see cref="Installed"/>), so one read of the programs serves both pages.
+/// </summary>
+public sealed partial class ProgramsViewModel(IPageHost owner, AppServices services, IDialogs dialogs) : PageViewModel(owner)
 {
+    protected override IReadOnlyList<Page> ShownOn => [Page.Debloat];
+
+    private List<ProgramRow> _allPrograms = [];
+    private bool _restorePointReady;
+
+    /// <summary>Starts a program's uninstaller (elevated: its exit code; as the user: null) and stops waiting for it at the token; tests give their own.</summary>
+    internal Func<UninstallCommand, CancellationToken, Task<int?>> RunUninstaller { get; init; } = (command, ct) => ProgramUninstaller.RunAsync(command, services.Elevation, ct);
+
+    /// <summary>Looks for what removed programs left behind; null: <see cref="FindLeftoversAsync"/>. Tests give their own.</summary>
+    internal Func<IReadOnlyList<DesktopProgram>, Task>? LeftoverSearch { get; init; }
+
+    public ObservableCollection<ProgramRow> ProgramRows { get; } = [];
+
+    /// <summary>What uninstalled programs left behind, for the user to review (see <see cref="ProgramLeftovers"/>).</summary>
+    public ObservableCollection<LeftoverRow> Leftovers { get; } = [];
+
+    [ObservableProperty] private string _programSearch = "";
+    [ObservableProperty] private string _programsText = "";
+    [ObservableProperty] private int _selectedCount;
+    [ObservableProperty] private bool _quietUninstall = true;
+    [ObservableProperty] private bool _isQueueRunning;
+    [ObservableProperty] private bool _isWaitingForUninstaller;
+    [ObservableProperty] private string _queueText = "";
+    [ObservableProperty] private bool _isRecycling;
+
+    protected override Task LoadAsync() => LoadProgramsAsync();
+
+    /// <summary>
+    /// The load of Install &amp; update reads the programs through this page: the first time as this page's first load,
+    /// later as a reload. So this page knows that it has rows, and a language switch relabels them.
+    /// </summary>
+    internal Task ReadAgainAsync() => WasLoaded ? ReloadAsync() : EnsureLoadedAsync();
+
+    // A language switch builds the rows from the programs already read.
+    protected override Task RelabelAsync()
+    {
+        if (Installed is null) return LoadAsync();
+        RelabelSort();
+        // The rows stay (an uninstall may write to one); sizes and dates follow the new language, in the search too.
+        foreach (var row in _allPrograms) row.Relabel();
+        UpdateProgramSearch();
+        FilterPrograms();
+        for (var i = 0; i < Leftovers.Count; i++)
+            Leftovers[i] = new LeftoverRow(Leftovers[i].Leftover, Leftovers[i].ProgramName) { Selected = Leftovers[i].Selected };
+        OnPropertyChanged(nameof(ProgramSelectionText));
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// The sort options in the new language. A box that gets options with other texts drops its selection with the old
+    /// ones and writes null into the property it is bound to (the box stood empty): the choice is put back after the list.
+    /// </summary>
+    internal void RelabelSort()
+    {
+        var sort = ProgramSort ?? "name";
+        OnPropertyChanged(nameof(ProgramSorts));
+        ProgramSort = sort;
+    }
+
     private CancellationTokenSource? _queueStop;
     private TaskCompletionSource? _skipWait;
 
@@ -79,17 +143,20 @@ public sealed partial class AppsViewModel
 
     /// <summary>
     /// The installed programs as the app catalog matches them (system components included), from this page's own read.
-    /// Null until the first read: the list then uses the last scan's.
+    /// Null until the first read: the app list of Install &amp; update then uses the last scan's.
     /// </summary>
-    private IReadOnlyList<Optimizer.Core.Hardware.Probes.InstalledProgram>? _installed;
+    internal IReadOnlyList<Optimizer.Core.Hardware.Probes.InstalledProgram>? Installed { get; private set; }
+
+    /// <summary>After each read of the programs: Install &amp; update follows with the installed state of its app list.</summary>
+    internal event Action? InstalledRead;
 
     [RelayCommand]
-    private async Task LoadProgramsAsync()
+    internal async Task LoadProgramsAsync()
     {
         // One read for both lists, through the page's registry: the uninstall list leaves out the system components, the
         // app catalog needs them (WebView2 registers that way).
         var all = await Task.Run(() => Programs.Read(services.Context.Registry, systemComponents: true));
-        _installed = Optimizer.Core.Hardware.Probes.InstalledPrograms.From(all);
+        Installed = Optimizer.Core.Hardware.Probes.InstalledPrograms.From(all);
         var list = all.Where(p => !p.SystemComponent);
         // A program still listed keeps its row when nothing about it changed, or while its uninstall runs (the uninstall
         // writes its result to that row). Otherwise a new row keeps the selection and the state line.
@@ -103,7 +170,7 @@ public sealed partial class AppsViewModel
         UpdateSelection();
         UpdateProgramSearch();
         FilterPrograms();
-        RefreshInstalled();
+        InstalledRead?.Invoke();
         LookForLeftoversOfGone(all);
     }
 
@@ -131,43 +198,6 @@ public sealed partial class AppsViewModel
     }
 
     private Task SearchLeftoversAsync(IReadOnlyList<DesktopProgram> removed) => (LeftoverSearch ?? FindLeftoversAsync)(removed);
-
-    /// <summary>
-    /// After a read of the programs: rows of the app list whose installed state changed (installed here, removed in
-    /// Installed programs, or outside Tunero) follow it. Only those rows change; the rest keep their state lines, and a
-    /// row whose install or update runs is left to that run.
-    /// </summary>
-    private void RefreshInstalled()
-    {
-        if (_installed is not { } programs) return;
-        foreach (var row in Apps)
-        {
-            if (row.IsInstalling) continue;
-            var now = row.App.IsInstalled(programs);
-            // Found by its pattern: from here on the read alone says whether the app is there.
-            if (now) _installedHere.Remove(row.App.Id);
-            else if (_installedHere.Contains(row.App.Id)) continue;
-            if (now == row.Installed) continue;
-            row.Installed = now;
-            row.StateText = now ? Loc.Instance["Apps_Installed"] : "";
-            if (now && _upgrades is { } upgrades) row.ShowUpdate(upgrades.FirstOrDefault(u => string.Equals(u.Id, row.App.Id, StringComparison.OrdinalIgnoreCase)));
-        }
-    }
-
-    /// <summary>
-    /// Apps winget installed from this page that no read of the programs has found yet. The catalog cannot detect every
-    /// app (DirectX registers no program, and a pattern can miss the name an installer registers): the read that follows
-    /// an install would turn such a row back to "not installed" a moment after winget reported success.
-    /// </summary>
-    private readonly HashSet<string> _installedHere = new(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>winget reported success for this row's app.</summary>
-    internal void ShowInstalled(AppRow row)
-    {
-        _installedHere.Add(row.App.Id);
-        row.Installed = true;
-        row.StateText = Loc.Instance["Apps_Installed"];
-    }
 
     /// <summary>Runs the program's own uninstaller (see <see cref="Programs.Command"/> for when it runs elevated).</summary>
     [RelayCommand]

@@ -110,6 +110,7 @@ public sealed class AppListFilterTests : IDisposable
     {
         var language = Loc.Instance.Language;
         var page = ListPage(() => "gaming");
+        var programs = new ProgramsViewModel(_app.Host, _app.Services, _app.Dialogs);
         string? category = null, sort = null;
         object? shownCategory = null, shownSort = null;
         Exception? error = null;
@@ -118,14 +119,15 @@ public sealed class AppListFilterTests : IDisposable
             try
             {
                 var categories = Box(page, nameof(AppsViewModel.AppCategories), nameof(AppsViewModel.AppCategory));
-                var sorts = Box(page, nameof(AppsViewModel.ProgramSorts), nameof(AppsViewModel.ProgramSort));
+                var sorts = Box(programs, nameof(ProgramsViewModel.ProgramSorts), nameof(ProgramsViewModel.ProgramSort));
                 categories.SelectedValue = "browsers";
                 sorts.SelectedValue = "size";
 
                 Loc.Instance.SetLanguage(language == "de" ? "en" : "de");
                 page.RelabelFilters();
+                programs.RelabelSort();
 
-                (category, sort) = (page.AppCategory, page.ProgramSort);
+                (category, sort) = (page.AppCategory, programs.ProgramSort);
                 (shownCategory, shownSort) = (categories.SelectedValue, sorts.SelectedValue);
             }
             catch (Exception ex)
@@ -150,7 +152,7 @@ public sealed class AppListFilterTests : IDisposable
     }
 
     /// <summary>A box bound like the ones on the pages: the options as its list, the chosen key both ways.</summary>
-    private static System.Windows.Controls.ComboBox Box(AppsViewModel page, string options, string chosen)
+    private static System.Windows.Controls.ComboBox Box(PageViewModel page, string options, string chosen)
     {
         var box = new System.Windows.Controls.ComboBox { SelectedValuePath = nameof(FilterOption.Key), DataContext = page };
         box.SetBinding(System.Windows.Controls.ItemsControl.ItemsSourceProperty, new System.Windows.Data.Binding(options));

@@ -147,7 +147,7 @@ public sealed partial class MainViewModel
                 break;
             case SearchKind.InstalledProgram:
                 DebloatTab = 1;
-                Apps.ProgramSearch = r.Title;
+                Programs.ProgramSearch = r.Title;
                 break;
             case SearchKind.DebloatApp:
                 DebloatTab = 0;

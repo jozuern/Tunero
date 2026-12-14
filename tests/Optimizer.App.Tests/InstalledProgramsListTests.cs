@@ -20,14 +20,14 @@ public sealed class InstalledProgramsListTests : IDisposable
     public void Dispose() => _fx.Dispose();
 
     /// <summary>The page after its read of <paramref name="names"/>, each a program with its own uninstaller in the sandbox of <paramref name="fx"/>.</summary>
-    private static async Task<AppsViewModel> Page(AppFixture fx, params string[] names)
+    private static async Task<ProgramsViewModel> Page(AppFixture fx, params string[] names)
     {
         foreach (var name in names)
         {
             RegistryValue.Write(fx.Pc.Registry, Hive.Machine, $@"{Uninstall}\{name}", "DisplayName", "string", name);
             RegistryValue.Write(fx.Pc.Registry, Hive.Machine, $@"{Uninstall}\{name}", "UninstallString", "string", $@"""C:\Program Files\{name}\uninstall.exe""");
         }
-        var page = new AppsViewModel(fx.Host, fx.Services, fx.Dialogs);
+        var page = new ProgramsViewModel(fx.Host, fx.Services, fx.Dialogs);
         await page.LoadProgramsCommand.ExecuteAsync(null);
         return page;
     }
@@ -44,14 +44,14 @@ public sealed class InstalledProgramsListTests : IDisposable
         page.ProgramRows[0].IsSelected = true;
         Assert.True(page.CanUninstallSelected);
         Assert.Equal(Loc.Instance.Format("Debloat_SelectedCount", 1), page.ProgramSelectionText);
-        Assert.Contains(nameof(AppsViewModel.CanUninstallSelected), changed);
-        Assert.Contains(nameof(AppsViewModel.ProgramSelectionText), changed);
+        Assert.Contains(nameof(ProgramsViewModel.CanUninstallSelected), changed);
+        Assert.Contains(nameof(ProgramsViewModel.ProgramSelectionText), changed);
 
         // While a queue runs the button stays where it is, off.
         changed.Clear();
         page.IsQueueRunning = true;
         Assert.False(page.CanUninstallSelected);
-        Assert.Contains(nameof(AppsViewModel.CanUninstallSelected), changed);
+        Assert.Contains(nameof(ProgramsViewModel.CanUninstallSelected), changed);
         page.IsQueueRunning = false;
         Assert.True(page.CanUninstallSelected);
 
@@ -69,13 +69,15 @@ public sealed class InstalledProgramsListTests : IDisposable
     public async Task AnAppInstalledHereStaysInstalledUntilAReadFindsIt()
     {
         var page = await Page(_fx, "Contoso Tool");
-        page.ShowApps();
-        var undetectable = page.Apps.First(r => r.App.Detect.Length <= 1);
-        var discord = page.Apps.Single(r => r.App.Id == "Discord.Discord");
+        // Install & update on the same programs, as in the window: every read of them updates its app list.
+        var apps = new AppsViewModel(_fx.Host, _fx.Services, _fx.Dialogs, programsPage: page);
+        apps.ShowApps();
+        var undetectable = apps.Apps.First(r => r.App.Detect.Length <= 1);
+        var discord = apps.Apps.Single(r => r.App.Id == "Discord.Discord");
         Assert.False(undetectable.Installed);
         Assert.False(discord.Installed);
-        page.ShowInstalled(undetectable);
-        page.ShowInstalled(discord);
+        apps.ShowInstalled(undetectable);
+        apps.ShowInstalled(discord);
 
         await page.LoadProgramsCommand.ExecuteAsync(null);
         Assert.True(undetectable.Installed);
@@ -83,9 +85,9 @@ public sealed class InstalledProgramsListTests : IDisposable
         Assert.True(discord.Installed);
 
         // A language switch builds the rows again: they keep it too.
-        page.ShowApps();
-        Assert.True(page.Apps.Single(r => r.App.Id == undetectable.App.Id).Installed);
-        discord = page.Apps.Single(r => r.App.Id == "Discord.Discord");
+        apps.ShowApps();
+        Assert.True(apps.Apps.Single(r => r.App.Id == undetectable.App.Id).Installed);
+        discord = apps.Apps.Single(r => r.App.Id == "Discord.Discord");
         Assert.True(discord.Installed);
 
         // The installer has registered Discord, then the user uninstalls it: the row follows the reads again.

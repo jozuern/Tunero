@@ -241,37 +241,37 @@
                         <DockPanel Margin="0,0,0,8">
                             <!-- Program Files folders of programs uninstalled long ago: listed under Left behind for review -->
                             <ui:Button DockPanel.Dock="Right" Content="{l:Tr Orphans_Find}" Icon="{ui:SymbolIcon FolderOpen20}" Appearance="Transparent" Margin="8,0,0,0"
-                                       ToolTip="{l:Tr Orphans_FindHint}" Command="{Binding Apps.FindOrphansCommand}"
-                                       IsEnabled="{Binding Apps.IsFindingOrphans, Converter={StaticResource InverseBool}}" />
+                                       ToolTip="{l:Tr Orphans_FindHint}" Command="{Binding Programs.FindOrphansCommand}"
+                                       IsEnabled="{Binding Programs.IsFindingOrphans, Converter={StaticResource InverseBool}}" />
                             <ui:ProgressRing DockPanel.Dock="Right" IsIndeterminate="True" Width="16" Height="16" Margin="8,0,0,0"
-                                             Visibility="{Binding Apps.IsFindingOrphans, Converter={StaticResource BoolToVisibility}}" />
+                                             Visibility="{Binding Programs.IsFindingOrphans, Converter={StaticResource BoolToVisibility}}" />
                             <!-- Biggest or newest first: the row shows size and install date -->
-                            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Apps.ProgramSorts}" SelectedValuePath="Key" SelectedValue="{Binding Apps.ProgramSort}" DisplayMemberPath="Text"
+                            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Programs.ProgramSorts}" SelectedValuePath="Key" SelectedValue="{Binding Programs.ProgramSort}" DisplayMemberPath="Text"
                                       MinWidth="160" Margin="12,0,0,0" AutomationProperties.Name="{l:Tr Programs_Sort}" ToolTip="{l:Tr Programs_Sort}" />
-                            <ui:TextBox PlaceholderText="{l:Tr Programs_Search}" AutomationProperties.Name="{l:Tr Programs_Search}" Icon="{ui:SymbolIcon Search20}" Text="{Binding Apps.ProgramSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
+                            <ui:TextBox PlaceholderText="{l:Tr Programs_Search}" AutomationProperties.Name="{l:Tr Programs_Search}" Icon="{ui:SymbolIcon Search20}" Text="{Binding Programs.ProgramSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
                         </DockPanel>
-                        <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,8" Visibility="{Binding Apps.IsQueueRunning, Converter={StaticResource BoolToVisibility}}">
+                        <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,8" Visibility="{Binding Programs.IsQueueRunning, Converter={StaticResource BoolToVisibility}}">
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                                    <ui:Button Content="{l:Tr Programs_QueueContinue}" Command="{Binding Apps.ContinueQueueCommand}" Margin="0,0,8,0" ToolTip="{l:Tr Programs_QueueContinueHint}"
-                                               Visibility="{Binding Apps.IsWaitingForUninstaller, Converter={StaticResource BoolToVisibility}}" />
-                                    <ui:Button Content="{l:Tr Programs_QueueStop}" Command="{Binding Apps.StopQueueCommand}" ToolTip="{l:Tr Programs_QueueStopHint}" />
+                                    <ui:Button Content="{l:Tr Programs_QueueContinue}" Command="{Binding Programs.ContinueQueueCommand}" Margin="0,0,8,0" ToolTip="{l:Tr Programs_QueueContinueHint}"
+                                               Visibility="{Binding Programs.IsWaitingForUninstaller, Converter={StaticResource BoolToVisibility}}" />
+                                    <ui:Button Content="{l:Tr Programs_QueueStop}" Command="{Binding Programs.StopQueueCommand}" ToolTip="{l:Tr Programs_QueueStopHint}" />
                                 </StackPanel>
                                 <ui:ProgressRing DockPanel.Dock="Left" IsIndeterminate="True" Width="16" Height="16" Margin="0,0,12,0" VerticalAlignment="Center" />
                                 <StackPanel VerticalAlignment="Center">
-                                    <ui:TextBlock FontTypography="Body" Text="{Binding Apps.QueueText}" TextWrapping="Wrap" />
+                                    <ui:TextBlock FontTypography="Body" Text="{Binding Programs.QueueText}" TextWrapping="Wrap" />
                                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Programs_QueueWaiting}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                                  Visibility="{Binding Apps.IsWaitingForUninstaller, Converter={StaticResource BoolToVisibility}}" />
+                                                  Visibility="{Binding Programs.IsWaitingForUninstaller, Converter={StaticResource BoolToVisibility}}" />
                                 </StackPanel>
                             </DockPanel>
                         </ui:Card>
                         <!-- What uninstalled programs left behind: reviewed here, then moved to the Recycle Bin -->
-                        <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,8" Visibility="{Binding Apps.Leftovers.Count, Converter={StaticResource CountToVisibility}}">
+                        <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,8" Visibility="{Binding Programs.Leftovers.Count, Converter={StaticResource CountToVisibility}}">
                             <StackPanel>
                                 <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Leftovers_Title}" />
                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Leftovers_Hint}" TextWrapping="Wrap" Margin="0,4,0,8" />
                                 <ScrollViewer MaxHeight="216" VerticalScrollBarVisibility="Auto">
-                                    <v:ItemList ItemsSource="{Binding Apps.Leftovers}">
+                                    <v:ItemList ItemsSource="{Binding Programs.Leftovers}">
                                         <v:ItemList.ItemTemplate>
                                             <DataTemplate>
                                                 <CheckBox IsChecked="{Binding Selected}" Margin="0,4" AutomationProperties.Name="{Binding Path}">
@@ -287,9 +287,9 @@
                                     </v:ItemList>
                                 </ScrollViewer>
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                    <ui:Button Appearance="Primary" Content="{l:Tr Leftovers_Recycle}" Icon="{ui:SymbolIcon Delete20}" Command="{Binding Apps.RecycleLeftoversCommand}" Margin="0,0,8,0"
-                                               IsEnabled="{Binding Apps.IsRecycling, Converter={StaticResource InverseBool}}" />
-                                    <ui:Button Content="{l:Tr Leftovers_Dismiss}" Command="{Binding Apps.DismissLeftoversCommand}" Appearance="Transparent" />
+                                    <ui:Button Appearance="Primary" Content="{l:Tr Leftovers_Recycle}" Icon="{ui:SymbolIcon Delete20}" Command="{Binding Programs.RecycleLeftoversCommand}" Margin="0,0,8,0"
+                                               IsEnabled="{Binding Programs.IsRecycling, Converter={StaticResource InverseBool}}" />
+                                    <ui:Button Content="{l:Tr Leftovers_Dismiss}" Command="{Binding Programs.DismissLeftoversCommand}" Appearance="Transparent" />
                                 </StackPanel>
                             </StackPanel>
                         </ui:Card>
@@ -306,21 +306,21 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <ui:TextBlock FontTypography="Body" Text="{Binding Apps.ProgramSelectionText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                <CheckBox Grid.Column="1" Content="{l:Tr Programs_Quiet}" IsChecked="{Binding Apps.QuietUninstall}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                <ui:TextBlock FontTypography="Body" Text="{Binding Programs.ProgramSelectionText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                <CheckBox Grid.Column="1" Content="{l:Tr Programs_Quiet}" IsChecked="{Binding Programs.QuietUninstall}" Margin="16,0,0,0" VerticalAlignment="Center"
                                           ToolTip="{l:Tr Programs_QuietHint}" />
                                 <ui:Button Grid.Column="2" Appearance="Primary" Content="{l:Tr Programs_UninstallSelected}" Icon="{ui:SymbolIcon Delete20}" Margin="16,0,0,0"
-                                           Command="{Binding Apps.UninstallSelectedCommand}" IsEnabled="{Binding Apps.CanUninstallSelected}" VerticalAlignment="Center" />
+                                           Command="{Binding Programs.UninstallSelectedCommand}" IsEnabled="{Binding Programs.CanUninstallSelected}" VerticalAlignment="Center" />
                             </Grid>
                         </ui:Card>
                         <!-- "73 programs.", "Showing 5 of 73." with a search, or what the last uninstall did: on its own line above the list -->
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Apps.ProgramsText}" Margin="0,0,0,8"
-                                      Visibility="{Binding Apps.ProgramsText, Converter={StaticResource NullToVisibility}}" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Programs.ProgramsText}" Margin="0,0,0,8"
+                                      Visibility="{Binding Programs.ProgramsText, Converter={StaticResource NullToVisibility}}" />
                         <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Margin="0,0,0,8"
-                                      Visibility="{Binding Apps.ProgramsNoMatch, Converter={StaticResource BoolToVisibility}}" />
+                                      Visibility="{Binding Programs.ProgramsNoMatch, Converter={StaticResource BoolToVisibility}}" />
                     </StackPanel>
                     </Grid>
-                    <v:ItemList Grid.Row="1" ItemsSource="{Binding Apps.ProgramRows}" Style="{StaticResource VirtualCardList}">
+                    <v:ItemList Grid.Row="1" ItemsSource="{Binding Programs.ProgramRows}" Style="{StaticResource VirtualCardList}">
                         <v:ItemList.ItemTemplate>
                             <DataTemplate>
                                 <ui:CardControl Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}">
@@ -339,7 +339,7 @@
                                     <StackPanel Orientation="Horizontal">
                                         <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="0,0,12,0" Visibility="{Binding IsRemoving, Converter={StaticResource BoolToVisibility}}" />
                                         <ui:Button Content="{l:Tr Programs_Uninstall}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding IsRemoving, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{Binding UninstallLabel}"
-                                                   Command="{Binding DataContext.Apps.UninstallProgramCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                   Command="{Binding DataContext.Programs.UninstallProgramCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     </StackPanel>
                                 </ui:CardControl>
                             </DataTemplate>

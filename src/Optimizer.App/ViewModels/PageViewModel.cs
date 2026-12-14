@@ -213,7 +213,7 @@ public abstract partial class PageViewModel : ObservableObject
             Log.Error("ui", $"{GetType().Name} load failed", ex);
             // Opening the page (EnsureLoadedAsync) reads again; WMI, for one, cancels a query now and then.
             if (fullLoad) _loadFailed = true;
-            // The page the user is on, which may be the second of ShownOn (Remove apps lists the programs of Install & update).
+            // Only on a page that shows this list: a load that runs ahead in the background says nothing elsewhere.
             if (ShownOn.Contains(Owner.CurrentPage))
                 Owner.ShowResult(Loc.Instance.Format("Page_LoadFailed", Loc.Instance[$"Nav_{Owner.CurrentPage}"], ex.Message), Wpf.Ui.Controls.InfoBarSeverity.Error);
         }
