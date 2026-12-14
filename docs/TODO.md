@@ -16,7 +16,7 @@ What is still open for the project. What needs real hardware or another Windows 
 
 All 186 findings of the audit of 2026-10-31 and the follow-ups from the review of the merged fixes are done. What stays open:
 
-- **Website build:** `deepmerge` 4.3.1 (prototype poisoning, low) comes only through `@sveltejs/vite-plugin-svelte`, which merges its defaults with our own config files at build time; nothing reaches the site, and no fixed version exists. The Dependabot alert is dismissed as a tolerable risk (2026-10-31); take the fixed version once one is out.
+- **Website build:** `deepmerge` 4.3.1 (prototype poisoning, low) comes only through `@sveltejs/vite-plugin-svelte`, which merges its defaults with our own config files at build time; nothing reaches the site, and no fixed version exists. The Dependabot alert is dismissed as a tolerable risk (2026-10-31); take the fixed version once one is out. `css-what` 7.0.0 (three moderate advisories that npm's audit lists, GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff, fixed in 8.1.0) is the same case: it comes only through `astro` and its `svgo` 4.1.0, which asks for `^7.0.0` and at most parses the selectors of our own SVG files at build time; no svgo release takes 8.x yet (checked 2026-12-15), and the fix npm offers is a downgrade of astro. Take it once svgo does.
 
 ## From the audit of 2026-11-02
 
