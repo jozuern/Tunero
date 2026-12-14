@@ -1342,7 +1342,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Startup_CopyLocation" xml:space="preserve"><value>Ort des Eintrags kopieren</value></data>
   <data name="Startup_Delete" xml:space="preserve"><value>Eintrag löschen</value></data>
   <data name="Startup_DeleteName" xml:space="preserve"><value>{0} löschen</value></data>
-  <data name="Startup_DeleteHint" xml:space="preserve"><value>Entfernt diesen Eintrag (den Registry-Wert, die Datei im Autostart-Ordner oder die Aufgabe), wie Autoruns. Er wird vorher gesichert: Rückgängig auf der Seite Änderungen stellt ihn wieder her.</value></data>
+  <data name="Startup_DeleteHint" xml:space="preserve"><value>Entfernt diesen Eintrag (den Registry-Wert oder Schlüssel, die Datei im Autostart-Ordner oder die Aufgabe), wie Autoruns. Er wird vorher gesichert: Rückgängig auf der Seite Änderungen stellt ihn wieder her.</value></data>
   <data name="Startup_FileMissing" xml:space="preserve"><value>Die Datei dieses Eintrags existiert nicht.</value></data>
   <data name="Programs_Title" xml:space="preserve"><value>Installierte Programme</value></data>
   <data name="Programs_Hint" xml:space="preserve"><value>Desktopprogramme aus der Deinstallationsliste von Windows. Deinstallieren startet das eigene Deinstallationsprogramm; danach zeigt Tunero, was es zurückgelassen hat.</value></data>

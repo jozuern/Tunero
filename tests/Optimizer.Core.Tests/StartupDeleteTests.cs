@@ -131,6 +131,58 @@ public class StartupDeleteTests
         }
     }
 
+    /// <summary>
+    /// A SilentProcessExit monitor is one key per program. Delete removes the whole key and undo writes it back with every
+    /// value and its type, also after a restart of the app.
+    /// </summary>
+    [Fact]
+    public async Task ADeletedExitMonitorComesBackWholeOnUndo()
+    {
+        using var fx = new EngineFixture();
+        const string key = StartupScanner.SilentProcessExit + @"\notepad.exe";
+        RegistryValue.Write(fx.Registry, Hive.Machine, key, "MonitorProcess", "string", @"C:\Tools\watch.exe %e");
+        RegistryValue.Write(fx.Registry, Hive.Machine, key, "ReportingMode", "dword", "1");
+        RegistryValue.Write(fx.Registry, Hive.Machine, StartupScanner.SilentProcessExit + @"\other.exe", "MonitorProcess", "string", @"C:\Tools\other.exe");
+        // The settings of every monitor are values of the parent key: they stay.
+        RegistryValue.Write(fx.Registry, Hive.Machine, StartupScanner.SilentProcessExit, "MaxNumberOfDumpFiles", "dword", "5");
+
+        var entry = new StartupScanner(fx.Registry, fx.Tasks, null).SilentProcessExits().Single(e => e.Name == "notepad.exe");
+        var delete = StartupTweaks.Delete(entry)!;
+        Assert.Equal(key, Assert.IsType<RegistryKeyAction>(Assert.Single(delete.Actions)).Path);
+        Assert.Equal(Risk.Moderate, delete.Risk);
+        Assert.True(StartupTweaks.IsDelete(delete));
+        // The confirmation counts what the key holds instead of showing its JSON.
+        Assert.Equal("@regkey:2:0", Assert.Single(fx.Engine.Preview(delete)).Before);
+
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(delete, Facts, Options)).Outcome);
+        Assert.Equal(["other.exe"], new StartupScanner(fx.Registry, fx.Tasks, null).SilentProcessExits().Select(e => e.Name));
+        Assert.Equal("5", RegistryValue.Read(fx.Registry, Hive.Machine, StartupScanner.SilentProcessExit, "MaxNumberOfDumpFiles").Data);
+
+        var engine = new TweakEngine(fx.Context, new Backup.BackupStore(fx.BackupRoot, secure: false), fx.RestorePoints, "test", 26300);
+        Assert.True(engine.Revert(engine.Resolve(delete.Id)!).Success);
+        Assert.Equal(new StoredValue(true, "string", @"C:\Tools\watch.exe %e"), RegistryValue.Read(fx.Registry, Hive.Machine, key, "MonitorProcess"));
+        Assert.Equal(new StoredValue(true, "dword", "1"), RegistryValue.Read(fx.Registry, Hive.Machine, key, "ReportingMode"));
+    }
+
+    /// <summary>Only a monitor's own key is deleted whole: not the key above it, a key below it or the key of another location.</summary>
+    [Fact]
+    public void OnlyAnExitMonitorsOwnKeyIsDeletedWhole()
+    {
+        StartupEntry Monitor(string location, Hive hive = Hive.Machine) =>
+            new(StartupKind.SilentProcessExit, "x.exe", @"C:\Tools\watch.exe", @"C:\Tools\watch.exe", location, hive, null, "silentexit:x.exe");
+        Assert.NotNull(StartupTweaks.Delete(Monitor($@"HKLM\{StartupScanner.SilentProcessExit}\x.exe")));
+        Assert.Null(StartupTweaks.Delete(Monitor($@"HKLM\{StartupScanner.SilentProcessExit}")));
+        Assert.Null(StartupTweaks.Delete(Monitor($@"HKLM\{StartupScanner.SilentProcessExit}\")));
+        Assert.Null(StartupTweaks.Delete(Monitor($@"HKLM\{StartupScanner.SilentProcessExit}\x.exe\deeper")));
+        Assert.Null(StartupTweaks.Delete(Monitor($@"HKLM\{StartupScanner.Ifeo}\x.exe")));
+        Assert.Null(StartupTweaks.Delete(Monitor(@"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion")));
+        Assert.Null(StartupTweaks.Delete(Monitor($@"HKCU\{StartupScanner.SilentProcessExit}\x.exe", Hive.User)));
+        // The other locations that are listed only keep having no Delete.
+        var listed = Monitor($@"HKLM\{StartupScanner.SilentProcessExit}\x.exe");
+        foreach (var kind in new[] { StartupKind.ActiveSetup, StartupKind.CredentialProvider, StartupKind.PrintMonitor, StartupKind.LsaPackage, StartupKind.KnownDll, StartupKind.AppCertDll, StartupKind.ImageHijack })
+            Assert.Null(StartupTweaks.Delete(listed with { Kind = kind }));
+    }
+
     [Fact]
     public void OnlyFilesDirectlyInAStartupFolder()
     {

@@ -402,7 +402,7 @@ public sealed partial class StartupScanner
     /// </summary>
     public IEnumerable<StartupEntry> SilentProcessExits()
     {
-        const string path = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SilentProcessExit";
+        const string path = SilentProcessExit;
         using var key = Open(Hive.Machine, path);
         foreach (var exe in key?.GetSubKeyNames() ?? [])
         {

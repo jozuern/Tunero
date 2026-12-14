@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **Startup:** Delete entry also removes a program exit monitor (SilentProcessExit) on the Advanced tab: the whole key is backed up first, and Undo on the Changes page writes it back.
+
 ### Changed
 
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.

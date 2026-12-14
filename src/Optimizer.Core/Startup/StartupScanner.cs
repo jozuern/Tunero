@@ -66,6 +66,7 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
     private const string BlockedShellExt = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked";
     public const string Winlogon = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon";
     public const string Ifeo = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options";
+    public const string SilentProcessExit = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SilentProcessExit";
 
     public IReadOnlyList<StartupEntry> ScanAll(bool includeServicesAndDrivers = true, bool includeWmi = true)
     {
@@ -738,7 +739,8 @@ public static class StartupTweaks
     /// <summary>
     /// Deletes an autostart entry the way Autoruns does, but through the engine: the entry is backed up first and the
     /// Changes page puts it back. A single value in a Run, RunOnce, policy Run or cmd.exe AutoRun key, a file in a Startup
-    /// folder (its bytes are kept) or a scheduled task of another program (its XML is kept). Null for everything else
+    /// folder (its bytes are kept), a scheduled task of another program (its XML is kept) or the key of a
+    /// SilentProcessExit monitor (the whole key is kept, <see cref="RegistryKeyAction"/>). Null for everything else
     /// (RunOnceEx entries, services, Windows' own tasks and locations stay as they are).
     /// </summary>
     public static TweakDefinition? Delete(StartupEntry e)
@@ -758,6 +760,9 @@ public static class StartupTweaks
                 StartupKind.StartupFolder when e.Target?.Split('|') is [_, var file] && StartupFileDeleteAction.IsStartupFile(System.IO.Path.Combine(e.Location, file))
                     => new StartupFileDeleteAction { Path = System.IO.Path.Combine(e.Location, file) },
                 StartupKind.LogonTask when e.Target is { Length: > 0 } task && !StartupScanner.IsWindowsTask(task) && !StartupScanner.IsOwnTask(task) => new ScheduledTaskDeleteAction { Path = task },
+                // The monitor is the program's key: the command Windows starts when the program ends and how it reports
+                // (dump folder, notification) are values of that one key, set and removed together.
+                StartupKind.SilentProcessExit when MonitorKey(e) is { } monitor => new RegistryKeyAction { Hive = Hive.Machine, Path = monitor },
                 _ => null,
             };
         if (action is null) return null;
@@ -768,7 +773,9 @@ public static class StartupTweaks
             Subject = e.Name,
             Category = "Startup",
             Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
-            Risk = Risk.Safe,
+            // A monitor is something a debugging tool or an administrator set up, never Windows itself: Windows needs
+            // none, but a debugging setup stops with it.
+            Risk = action is RegistryKeyAction ? Risk.Moderate : Risk.Safe,
             Hidden = true,
             Actions = [action],
             Sources =
@@ -776,8 +783,22 @@ public static class StartupTweaks
                 "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns",
                 "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd",
                 "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-logon",
+                "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/registry-entries-for-silent-process-exit",
             ],
         };
+    }
+
+    /// <summary>
+    /// The key of a SilentProcessExit monitor: the machine's, exactly one level below the SilentProcessExit key. Never
+    /// that key itself (its values are the settings of every monitor) and nothing an entry of another shape names.
+    /// </summary>
+    private static string? MonitorKey(StartupEntry e)
+    {
+        if (e.Hive != Hive.Machine || KeyPath(e.Location) is not { } path) return null;
+        const string parent = StartupScanner.SilentProcessExit + @"\";
+        if (!path.StartsWith(parent, StringComparison.OrdinalIgnoreCase)) return null;
+        var program = path[parent.Length..];
+        return program.Length > 0 && !program.Contains('\\') ? path : null;
     }
 
     /// <summary>
