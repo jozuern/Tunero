@@ -1830,6 +1830,8 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Readiness for {0}: {1} of 100, where 100 means no problems found that count for this profile; settings that work against it do not count. Checks passed: {2}.</value></data>
   <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Readiness for {0}: {1} of 100, where 100 means no problems found that count for this profile; settings that work against it do not count. Checks passed: {2}, could not be checked: {3}.</value></data>
   <data name="Dash_AdvisorLink" xml:space="preserve"><value>To check or change by hand: {0}</value></data>
+  <data name="Dash_RecommendedLink" xml:space="preserve"><value>Recommended changes for this PC: {0}</value></data>
+  <data name="Dash_RecommendedLinkHint" xml:space="preserve"><value>Goes to the list further down this page, where you choose what is applied.</value></data>
   <data name="Dash_VerdictNoneOneChange" xml:space="preserve"><value>No problems found. One recommended change can still help.</value></data>
   <data name="Dash_VerdictNoneChanges" xml:space="preserve"><value>No problems found. {0} recommended changes can still help.</value></data>
   <data name="Dash_VerdictNoneOneAgainst" xml:space="preserve"><value>One setting works against the {0} profile. Nothing else needs a fix.</value></data>

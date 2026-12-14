@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Overview:** a link under the readiness line counts the recommended changes and jumps to their list with the Apply recommended button.
 - **Startup:** Delete entry also removes a program exit monitor (SilentProcessExit) on the Advanced tab: the whole key is backed up first, and Undo on the Changes page writes it back.
 
 ### Changed

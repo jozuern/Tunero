@@ -86,8 +86,9 @@
                        TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,8,0,8"
                        AutomationProperties.HeadingLevel="Level2" />
             <!-- The score as one quiet line (how it is counted in its tooltip, and behind the info button for the keyboard and
-                 touch: text takes no focus), the way to Manual checks when something there needs the user, and on the right
-                 the switch for the passed checks of the list below -->
+                 touch: text takes no focus), the way to Manual checks when something there needs the user, the way to the
+                 recommended changes at the page's end when there are some, and on the right the switch for the passed checks
+                 of the list below -->
             <DockPanel Margin="0,0,0,12">
                 <ui:ToggleSwitch DockPanel.Dock="Right" Content="{l:Tr Dash_ShowAll}" IsChecked="{Binding ShowPassed}" VerticalAlignment="Top" Margin="16,0,0,0" />
                 <StackPanel VerticalAlignment="Center">
@@ -109,6 +110,8 @@
                     </Grid>
                     <ui:HyperlinkButton Content="{Binding AdvisorLinkShown}" Padding="0" Margin="0,4,0,0" HorizontalAlignment="Left" Click="Advisor_Click"
                                         ToolTip="{l:Tr Dash_CountsHint}" Visibility="{Binding AdvisorLinkShown, Converter={StaticResource NullToVisibility}}" />
+                    <ui:HyperlinkButton Content="{Binding RecommendedLinkShown}" Padding="0" Margin="0,4,0,0" HorizontalAlignment="Left" Click="Recommended_Click"
+                                        ToolTip="{l:Tr Dash_RecommendedLinkHint}" Visibility="{Binding RecommendedLinkShown, Converter={StaticResource NullToVisibility}}" />
                 </StackPanel>
             </DockPanel>
             <!-- The verdict names settings against the profile: they come right under it, the other results under a heading -->
@@ -160,83 +163,85 @@
                 <ContentControl Content="{Binding GameAccess}" ContentTemplate="{StaticResource FindingRow}" Focusable="False" />
             </StackPanel>
 
-            <!-- Apply recommended -->
-            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Rec_Section}" />
-            <ui:Card Padding="{StaticResource CardPadding}">
-                <StackPanel>
-                    <DockPanel>
-                        <ui:Button DockPanel.Dock="Right" Appearance="Primary" Content="{Binding RecommendedButtonText}" Command="{Binding ApplyRecommendedCommand}"
-                                   Visibility="{Binding HasRecommendations, Converter={StaticResource BoolToVisibility}}" VerticalAlignment="Top" />
-                        <!-- Nothing to apply: one line instead of the intro and an empty list -->
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding RecommendationsIntro}" Margin="0,0,16,0"
-                                      Visibility="{Binding HasRecommendations, Converter={StaticResource BoolToVisibility}}" />
-                        <!-- 24 + 14 px in front, as on the cards above, so the text starts where their titles start; in
-                             the secondary color, quieter than the titles around it -->
-                        <DockPanel Visibility="{Binding HasRecommendations, Converter={StaticResource InverseBoolToVisibility}}">
-                            <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Info24" FontSize="24" Width="24" Margin="0,0,14,0" VerticalAlignment="Center"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            <ui:TextBlock Style="{StaticResource EmptyState}" Text="{Binding RecommendationsEmptyText}" VerticalAlignment="Center" />
+            <!-- Apply recommended: one section, so the link under the verdict brings the heading and the card into view at once -->
+            <StackPanel x:Name="RecommendedSection">
+                <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Rec_Section}" />
+                <ui:Card Padding="{StaticResource CardPadding}">
+                    <StackPanel>
+                        <DockPanel>
+                            <ui:Button x:Name="ApplyRecommendedButton" DockPanel.Dock="Right" Appearance="Primary" Content="{Binding RecommendedButtonText}" Command="{Binding ApplyRecommendedCommand}"
+                                       Visibility="{Binding HasRecommendations, Converter={StaticResource BoolToVisibility}}" VerticalAlignment="Top" />
+                            <!-- Nothing to apply: one line instead of the intro and an empty list -->
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding RecommendationsIntro}" Margin="0,0,16,0"
+                                          Visibility="{Binding HasRecommendations, Converter={StaticResource BoolToVisibility}}" />
+                            <!-- 24 + 14 px in front, as on the cards above, so the text starts where their titles start; in
+                                 the secondary color, quieter than the titles around it -->
+                            <DockPanel Visibility="{Binding HasRecommendations, Converter={StaticResource InverseBoolToVisibility}}">
+                                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Info24" FontSize="24" Width="24" Margin="0,0,14,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <ui:TextBlock Style="{StaticResource EmptyState}" Text="{Binding RecommendationsEmptyText}" VerticalAlignment="Center" />
+                            </DockPanel>
                         </DockPanel>
-                    </DockPanel>
-                    <v:ItemList ItemsSource="{Binding Recommendations}" Margin="0,8,0,0">
-                        <v:ItemList.ItemTemplate>
-                            <DataTemplate>
-                                <!-- A checklist: untick what you do not want, the button applies the rest; the eye ignores the
-                                     line's tweak (until Stop ignoring); the problem a fix is for stays -->
-                                <Grid Margin="0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <CheckBox Style="{StaticResource RowCheckBox}" IsChecked="{Binding IsSelected}" VerticalAlignment="Top" AutomationProperties.Name="{Binding Title}" />
-                                    <StackPanel Grid.Column="1">
-                                        <ui:TextBlock FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" />
-                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Reason}" />
-                                    </StackPanel>
-                                    <v:RatingMark Grid.Column="2" Style="{StaticResource RowRating}" Margin="16,0,0,0" VerticalAlignment="Top" Value="{Binding Rating}" Disputed="{Binding IsDisputed}"
-                                                  ToolTip="{Binding ImpactText}" AutomationProperties.Name="{Binding ImpactText}" />
-                                    <ui:Button Grid.Column="3" Appearance="Transparent" Icon="{ui:SymbolIcon EyeOff20}" Margin="8,0,0,0" VerticalAlignment="Top"
-                                               ToolTip="{l:Tr Tweaks_Ignore}" AutomationProperties.Name="{l:Tr Tweaks_Ignore}"
-                                               Visibility="{Binding IgnoreTweakId, Converter={StaticResource NullToVisibility}}"
-                                               Command="{Binding DataContext.IgnoreTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding IgnoreTweakId}" />
-                                </Grid>
-                            </DataTemplate>
-                        </v:ItemList.ItemTemplate>
-                    </v:ItemList>
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding RecommendationsLegend}" Margin="0,8,0,0"
-                                  Visibility="{Binding RecommendationsLegend, Converter={StaticResource NullToVisibility}}" />
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Rec_SafetyNote}" Margin="0,8,0,0" TextWrapping="Wrap"
-                                  Visibility="{Binding HasRecommendations, Converter={StaticResource BoolToVisibility}}" />
-                    <!-- What the one-click list leaves out, with what each needs first: under a line in the same card (a card
-                         in the card drew two borders). With nothing to apply the line above already says so; else a heading. -->
-                    <StackPanel Visibility="{Binding RecommendationsExcluded.Count, Converter={StaticResource CountToVisibility}}">
-                        <Border Style="{StaticResource Divider}" />
-                        <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Rec_ExcludedTitle}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                      Visibility="{Binding HasRecommendations, Converter={StaticResource BoolToVisibility}}" />
-                        <v:ItemList ItemsSource="{Binding RecommendationsExcluded}">
+                        <v:ItemList ItemsSource="{Binding Recommendations}" Margin="0,8,0,0">
                             <v:ItemList.ItemTemplate>
                                 <DataTemplate>
-                                    <DockPanel Margin="0,4">
-                                        <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon EyeOff20}" Margin="8,0,0,0" VerticalAlignment="Top"
-                                                   ToolTip="{l:Tr Tweaks_Ignore}" AutomationProperties.Name="{l:Tr Tweaks_Ignore}"
-                                                   Visibility="{Binding IgnoreTweakId, Converter={StaticResource NullToVisibility}}"
-                                                   Command="{Binding DataContext.IgnoreTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding IgnoreTweakId}" />
-                                        <StackPanel>
+                                    <!-- A checklist: untick what you do not want, the button applies the rest; the eye ignores the
+                                         line's tweak (until Stop ignoring); the problem a fix is for stays -->
+                                    <Grid Margin="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox Style="{StaticResource RowCheckBox}" IsChecked="{Binding IsSelected}" VerticalAlignment="Top" AutomationProperties.Name="{Binding Title}" />
+                                        <StackPanel Grid.Column="1">
                                             <ui:TextBlock FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" />
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Reason}" />
                                         </StackPanel>
-                                    </DockPanel>
+                                        <v:RatingMark Grid.Column="2" Style="{StaticResource RowRating}" Margin="16,0,0,0" VerticalAlignment="Top" Value="{Binding Rating}" Disputed="{Binding IsDisputed}"
+                                                      ToolTip="{Binding ImpactText}" AutomationProperties.Name="{Binding ImpactText}" />
+                                        <ui:Button Grid.Column="3" Appearance="Transparent" Icon="{ui:SymbolIcon EyeOff20}" Margin="8,0,0,0" VerticalAlignment="Top"
+                                                   ToolTip="{l:Tr Tweaks_Ignore}" AutomationProperties.Name="{l:Tr Tweaks_Ignore}"
+                                                   Visibility="{Binding IgnoreTweakId, Converter={StaticResource NullToVisibility}}"
+                                                   Command="{Binding DataContext.IgnoreTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding IgnoreTweakId}" />
+                                    </Grid>
                                 </DataTemplate>
                             </v:ItemList.ItemTemplate>
                         </v:ItemList>
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding RecommendationsLegend}" Margin="0,8,0,0"
+                                      Visibility="{Binding RecommendationsLegend, Converter={StaticResource NullToVisibility}}" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Rec_SafetyNote}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                      Visibility="{Binding HasRecommendations, Converter={StaticResource BoolToVisibility}}" />
+                        <!-- What the one-click list leaves out, with what each needs first: under a line in the same card (a card
+                             in the card drew two borders). With nothing to apply the line above already says so; else a heading. -->
+                        <StackPanel Visibility="{Binding RecommendationsExcluded.Count, Converter={StaticResource CountToVisibility}}">
+                            <Border Style="{StaticResource Divider}" />
+                            <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Rec_ExcludedTitle}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                          Visibility="{Binding HasRecommendations, Converter={StaticResource BoolToVisibility}}" />
+                            <v:ItemList ItemsSource="{Binding RecommendationsExcluded}">
+                                <v:ItemList.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,4">
+                                            <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon EyeOff20}" Margin="8,0,0,0" VerticalAlignment="Top"
+                                                       ToolTip="{l:Tr Tweaks_Ignore}" AutomationProperties.Name="{l:Tr Tweaks_Ignore}"
+                                                       Visibility="{Binding IgnoreTweakId, Converter={StaticResource NullToVisibility}}"
+                                                       Command="{Binding DataContext.IgnoreTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding IgnoreTweakId}" />
+                                            <StackPanel>
+                                                <ui:TextBlock FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" />
+                                                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Reason}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </v:ItemList.ItemTemplate>
+                            </v:ItemList>
+                        </StackPanel>
+                        <!-- Recommendations the user ignores: on the Tweaks page, in their own group -->
+                        <ui:HyperlinkButton Content="{Binding IgnoredTweaksText}" Command="{Binding ShowIgnoredTweaksCommand}" Padding="0" Margin="0,8,0,0"
+                                            Visibility="{Binding IgnoredTweaksText, Converter={StaticResource NullToVisibility}}" />
                     </StackPanel>
-                    <!-- Recommendations the user ignores: on the Tweaks page, in their own group -->
-                    <ui:HyperlinkButton Content="{Binding IgnoredTweaksText}" Command="{Binding ShowIgnoredTweaksCommand}" Padding="0" Margin="0,8,0,0"
-                                        Visibility="{Binding IgnoredTweaksText, Converter={StaticResource NullToVisibility}}" />
-                </StackPanel>
-            </ui:Card>
+                </ui:Card>
+            </StackPanel>
 
             <!-- Settings that work against the profile, at the page end when the verdict is about something else -->
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AgainstSection}" Focusable="False"

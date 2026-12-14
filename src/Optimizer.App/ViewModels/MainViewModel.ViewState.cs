@@ -148,6 +148,9 @@ public sealed partial class MainViewModel
                 $"Windows 11 {prof.Os.DisplayVersion}" }.Where(x => !string.IsNullOrEmpty(x)));
     }
 
+    /// <summary>The link under the readiness line counts every change the one-click list holds, ticked or not; none, no link.</summary>
+    internal static string? RecommendedLink(int count) => count > 0 ? Loc.Instance.Format("Dash_RecommendedLink", count) : null;
+
     /// <summary>The resource key of the line under the score: it names settings against the profile and unanswered checks.</summary>
     internal static string ReadinessKey(bool against, bool unknown) => (against, unknown) switch
     {
@@ -528,6 +531,7 @@ public sealed partial class MainViewModel
             RecommendationsExcluded.Add(WithIgnore(new RecommendationLine(Runner.Title(i.Tweak), Excluded(i), i.Impact, i.Tweak), i));
         UpdateIgnoredTweaksText();
         HasRecommendations = _state.Plan.Items.Count > 0;
+        RecommendedLinkText = RecommendedLink(_state.Plan.Items.Count);
         UpdateRecommendedButton();
         RecommendationsLegend = FindingsLegend is null && HasRecommendations
             ? Loc.Instance.Format("Impact_LegendGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"))

@@ -1830,6 +1830,8 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Eignung für {0}: {1} von 100, wobei 100 heißt: keine Probleme gefunden, die für dieses Profil zählen; Einstellungen, die dagegen wirken, zählen nicht. Bestandene Prüfungen: {2}.</value></data>
   <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Eignung für {0}: {1} von 100, wobei 100 heißt: keine Probleme gefunden, die für dieses Profil zählen; Einstellungen, die dagegen wirken, zählen nicht. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
   <data name="Dash_AdvisorLink" xml:space="preserve"><value>Von Hand zu prüfen oder zu ändern: {0}</value></data>
+  <data name="Dash_RecommendedLink" xml:space="preserve"><value>Empfohlene Änderungen für diesen PC: {0}</value></data>
+  <data name="Dash_RecommendedLinkHint" xml:space="preserve"><value>Springt zur Liste weiter unten auf dieser Seite, in der du wählst, was angewendet wird.</value></data>
   <data name="Dash_VerdictNoneOneChange" xml:space="preserve"><value>Keine Probleme gefunden. Eine empfohlene Änderung kann noch helfen.</value></data>
   <data name="Dash_VerdictNoneChanges" xml:space="preserve"><value>Keine Probleme gefunden. {0} empfohlene Änderungen können noch helfen.</value></data>
   <data name="Dash_VerdictNoneOneAgainst" xml:space="preserve"><value>Eine Einstellung wirkt gegen das Profil {0}. Sonst ist nichts zu beheben.</value></data>

@@ -151,6 +151,18 @@ public sealed class OverviewTweaksRowsTests
         Assert.Equal(0, MainViewModel.HiddenExpertCount(inView, expertMode: false, _ => false));
     }
 
+    /// <summary>The link from the verdict to the recommended changes counts them, and is gone with nothing to apply in one click.</summary>
+    [Fact]
+    public void TheLinkToTheRecommendedChangesCountsThemAndIsGoneWithNone()
+    {
+        Assert.Null(MainViewModel.RecommendedLink(0));
+        Assert.EndsWith(": 5", MainViewModel.RecommendedLink(5));
+        var strings = new System.Resources.ResourceManager("Optimizer.App.Resources.Strings", typeof(Loc).Assembly);
+        foreach (var culture in new[] { System.Globalization.CultureInfo.InvariantCulture, System.Globalization.CultureInfo.GetCultureInfo("de") })
+            foreach (var key in new[] { "Dash_RecommendedLink", "Dash_RecommendedLinkHint" })
+                Assert.False(string.IsNullOrWhiteSpace(strings.GetResourceSet(culture, createIfNotExists: true, tryParents: false)?.GetString(key)), $"{key} ({culture.Name})");
+    }
+
     /// <summary>The line under the score names settings against the profile and unanswered checks, each in both languages.</summary>
     [Theory]
     [InlineData(false, false, "Dash_Readiness")]

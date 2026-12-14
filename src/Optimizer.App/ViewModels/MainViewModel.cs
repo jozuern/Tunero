@@ -210,6 +210,12 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     /// <summary>"To check or change by hand: 1": the way to Manual checks when something there needs the user.</summary>
     [ObservableProperty] private string? _advisorLinkText;
+
+    /// <summary>
+    /// "Recommended changes for this PC: 5": the way from the verdict to the list with the Apply recommended button, which
+    /// stands below the results and the profile. Null with nothing to apply in one click.
+    /// </summary>
+    [ObservableProperty] private string? _recommendedLinkText;
     [ObservableProperty] private bool _showPassed;
     [ObservableProperty] private InspectorItem? _selectedItem;
     [ObservableProperty] private FindingItemViewModel? _gameAccess;
@@ -487,16 +493,18 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     public string VerdictShown => HasScore ? Verdict : ScanFailed && !IsScanning ? Loc.Instance["Dash_VerdictFailed"] : Loc.Instance["Dash_VerdictPending"];
     public string ReadinessShown => HasScore ? ReadinessLine : "";
     public string? AdvisorLinkShown => HasScore ? AdvisorLinkText : null;
+    public string? RecommendedLinkShown => HasScore ? RecommendedLinkText : null;
 
     private void NotifyScore()
     {
-        foreach (var name in new[] { nameof(HasScore), nameof(VerdictShown), nameof(ReadinessShown), nameof(AdvisorLinkShown) })
+        foreach (var name in new[] { nameof(HasScore), nameof(VerdictShown), nameof(ReadinessShown), nameof(AdvisorLinkShown), nameof(RecommendedLinkShown) })
             OnPropertyChanged(name);
     }
 
     partial void OnVerdictChanged(string value) => NotifyScore();
     partial void OnReadinessLineChanged(string value) => NotifyScore();
     partial void OnAdvisorLinkTextChanged(string? value) => NotifyScore();
+    partial void OnRecommendedLinkTextChanged(string? value) => NotifyScore();
     partial void OnProfileChanged(HardwareProfile? value) => NotifyScore();
     partial void OnScanFailedChanged(bool value) => NotifyScore();
 
