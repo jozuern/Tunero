@@ -195,7 +195,6 @@ public sealed class MediaCheckpointTests : IDisposable
     /// </summary>
     private static readonly Dictionary<string, string> MadeAgainOnResume = new()
     {
-        ["IsoIndex"] = "the page finds the own ISO's image again by the edition or name the file holds",
         ["Answers.Architecture"] = "always MediaChoices.Architecture",
         ["Answers.UiLanguage"] = "the download's language, or the language of the own ISO's image, read again",
         ["Answers.SystemLocale"] = "follows the region (MediaLocales.SystemLocale)",

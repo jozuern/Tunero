@@ -38,7 +38,9 @@ public sealed record MediaDroppedValue(string Field, string? Item = null);
 ///   "removeParts": ["wordpad", "recall", ...] (mediaparts.json ids; none by default),
 ///   "compression": "wim" (default, faster build) or "recovery" (install.esd, smaller ISO, longer build),
 ///   "preventDeviceEncryption": false, "noReservedStorage": false, "allowUnsupportedUpgrades": false (true writes the setting
-///   into install.wim; the last one needs "allowUnsupported": true) }
+///   into install.wim; the last one needs "allowUnsupported": true),
+///   "imageIndex": 3 (own ISO only: the image's number in the ISO, for an ISO with several images of one edition;
+///   absent or null finds the first image of the edition) }
 /// </code>
 /// </summary>
 public sealed record MediaRequestFile(
@@ -74,6 +76,13 @@ public sealed record MediaRequestFile(
     /// <summary>Expert: PCs installed from the ISO accept later upgrades without the hardware checks (<see cref="MediaImageSettings.AllowUnsupportedUpgrades"/>); needs <see cref="AllowUnsupported"/>.</summary>
     public bool AllowUnsupportedUpgrades { get; init; }
 
+    /// <summary>
+    /// Own ISO only: the number of the chosen image in the ISO, counted from 1 (<see cref="MediaChoices.IsoIndex"/>). An ISO
+    /// can hold several images of one edition, which <see cref="Edition"/> alone cannot tell apart; null finds the first
+    /// image of the edition. The build refuses an index whose image is another edition.
+    /// </summary>
+    public int? ImageIndex { get; init; }
+
     /// <summary>What <see cref="ParseKeepingWhatFits"/> could not use. Named to the user; the page keeps its own value for each.</summary>
     public IReadOnlyList<MediaDroppedValue> Dropped { get; init; } = [];
 
@@ -88,7 +97,7 @@ public sealed record MediaRequestFile(
     /// <summary>The top-level fields of a request file (the page names one that is refused by its Media_Field_ label).</summary>
     public static IReadOnlyList<string> FieldNames => Fields;
 
-    private static readonly string[] Fields = ["source", "language", "edition", "removeApps", "skipSetup", "profile", "allowUnsupported", "output", "appLanguage", "theme", "installApps", "removeUnreviewed", "removeParts", "compression", "preventDeviceEncryption", "noReservedStorage", "allowUnsupportedUpgrades"];
+    private static readonly string[] Fields = ["source", "language", "edition", "removeApps", "skipSetup", "profile", "allowUnsupported", "output", "appLanguage", "theme", "installApps", "removeUnreviewed", "removeParts", "compression", "preventDeviceEncryption", "noReservedStorage", "allowUnsupportedUpgrades", "imageIndex"];
     private static readonly string[] AppLanguages = ["en", "de"];
     private static readonly string[] Themes = ["System", "Light", "Dark"];
     private static readonly string[] SetupFields = ["accountName", "region", "keyboard"];
@@ -135,6 +144,7 @@ public sealed record MediaRequestFile(
         var edition = Text(root, "edition");
         if (download && !MediaCatalog.OfferedEditions.Contains(edition))
             throw new MediaRequestFileException("edition", $"{edition} is not an edition the page offers ({string.Join(", ", MediaCatalog.OfferedEditions)})");
+        var imageIndex = ImageIndexOf(root, download);
 
         var apps = Apps(Required(root, "removeApps", ""));
         var setup = Setup(Required(root, "skipSetup", ""), keyboards);
@@ -189,6 +199,7 @@ public sealed record MediaRequestFile(
             PreventDeviceEncryption = OptionalBool(root, "preventDeviceEncryption"),
             NoReservedStorage = OptionalBool(root, "noReservedStorage"),
             AllowUnsupportedUpgrades = upgrades,
+            ImageIndex = imageIndex,
         };
     }
 
@@ -230,7 +241,8 @@ public sealed record MediaRequestFile(
                 var isDownload = root["source"] is JsonValue source && source.TryGetValue<string>(out var text0) && text0 == Download;
                 switch (top)
                 {
-                    case "source": root["source"] = Download; root["language"] = "en-us"; standIns.Add("language"); break;
+                    // The image index belonged to the ISO that is gone: it goes with it, without a name of its own.
+                    case "source": root["source"] = Download; root["language"] = "en-us"; standIns.Add("language"); root.Remove("imageIndex"); break;
                     case "language" when !isDownload: root.Remove("language"); break;
                     case "language": root["language"] = "en-us"; break;
                     case "edition": root["edition"] = "Professional"; break;
@@ -274,6 +286,7 @@ public sealed record MediaRequestFile(
             PreventDeviceEncryption = choices.Settings.PreventDeviceEncryption,
             NoReservedStorage = choices.Settings.NoReservedStorage,
             AllowUnsupportedUpgrades = choices.Settings.AllowUnsupportedUpgrades,
+            ImageIndex = download is null ? choices.IsoIndex : null,
         };
     }
 
@@ -307,6 +320,7 @@ public sealed record MediaRequestFile(
             PreventDeviceEncryption = r.Settings.PreventDeviceEncryption,
             NoReservedStorage = r.Settings.NoReservedStorage,
             AllowUnsupportedUpgrades = r.Settings.AllowUnsupportedUpgrades,
+            ImageIndex = download is null ? r.IsoIndex : null,
         };
     }
 
@@ -335,6 +349,7 @@ public sealed record MediaRequestFile(
         root["preventDeviceEncryption"] = PreventDeviceEncryption;
         root["noReservedStorage"] = NoReservedStorage;
         root["allowUnsupportedUpgrades"] = AllowUnsupportedUpgrades;
+        root["imageIndex"] = ImageIndex;
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
     }
 
@@ -364,7 +379,7 @@ public sealed record MediaRequestFile(
         {
             source = new MediaSource(null, Source, null);
         }
-        return new MediaChoices(source, Edition, null, null, AppLanguage ?? appLanguage, removeApps, SkipSetup is not null, SkipSetup?.AccountName,
+        return new MediaChoices(source, Edition, IsDownload ? null : ImageIndex, null, AppLanguage ?? appLanguage, removeApps, SkipSetup is not null, SkipSetup?.AccountName,
             SkipSetup?.Region, SkipSetup?.Keyboard, AllowUnsupported, Profile is { } profile ? new TuneroCopy(tuneroExe!, profile, Theme ?? theme) : null, Output)
         {
             InstallApps = InstallApps,
@@ -412,6 +427,16 @@ public sealed record MediaRequestFile(
         if (Same(text, WimName)) return MediaCompression.Wim;
         if (Same(text, RecoveryName)) return MediaCompression.Recovery;
         throw new MediaRequestFileException("compression", $"must be \"{WimName}\" (faster build) or \"{RecoveryName}\" (smaller ISO), or null for \"{WimName}\"");
+    }
+
+    /// <summary>The optional "imageIndex" of an own ISO: absent or null finds the image by the edition; a download has none.</summary>
+    private static int? ImageIndexOf(JsonElement obj, bool download)
+    {
+        if (!obj.TryGetProperty("imageIndex", out var value) || value.ValueKind == JsonValueKind.Null) return null;
+        if (download) throw new MediaRequestFileException("imageIndex", "only an own ISO has an image index; a download's image is found by the edition");
+        if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var index) || index < 1)
+            throw new MediaRequestFileException("imageIndex", "must be the image's number in the ISO, counted from 1 (or null to find the image by the edition)");
+        return index;
     }
 
     /// <summary>An optional true or false: absent or null is false.</summary>

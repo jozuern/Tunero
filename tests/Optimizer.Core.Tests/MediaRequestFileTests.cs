@@ -533,6 +533,73 @@ public sealed class MediaRequestFileTests : IDisposable
         Assert.False(choices.SkipSetup);
     }
 
+    /// <summary>An ISO can hold several images of one edition: the optional image index names the one to build.</summary>
+    [Fact]
+    public void TheImageIndexOfAnOwnIsoIsOptionalAndReachesTheRequest()
+    {
+        var json = Download();
+        json["source"] = OwnIso();
+        json.Remove("language");
+        Assert.Null(Parse(json).ImageIndex);
+        json["imageIndex"] = null;
+        Assert.Null(Parse(json).ImageIndex);
+
+        json["imageIndex"] = 3;
+        var file = Parse(json);
+        Assert.Equal(3, file.ImageIndex);
+        var choices = file.ToChoices(null, "de", Path.Combine(_root, "Tunero.exe"), "System");
+        Assert.Equal(3, choices.IsoIndex);
+        var request = choices.ToRequest();
+        Assert.Equal(("Professional", 3), (request.Edition, request.IsoIndex));
+        // The file a work folder keeps for Resume and the file the page saves both carry it.
+        Assert.Equal(3, MediaRequestFile.FromRequest(request).ImageIndex);
+        Assert.Contains("\"imageIndex\": 3", MediaRequestFile.FromChoices(choices, null, null).ToJson());
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("1.5")]
+    [InlineData("\"2\"")]
+    [InlineData("true")]
+    public void ABadImageIndexIsRefusedByName(string value)
+    {
+        var json = Download();
+        json["source"] = OwnIso();
+        json.Remove("language");
+        json["imageIndex"] = JsonNode.Parse(value);
+        var refused = Refused(json);
+        Assert.Equal("imageIndex", refused.Field);
+        Assert.Contains("counted from 1", refused.Message);
+    }
+
+    [Fact]
+    public void AnImageIndexBelongsToAnOwnIsoOnly()
+    {
+        var json = Download();
+        json["imageIndex"] = 2;
+        Assert.Equal("imageIndex", Refused(json).Field);
+        // The null that ToJson writes for a download is read.
+        json["imageIndex"] = null;
+        Assert.Null(Parse(json).ImageIndex);
+        var written = MediaRequestFile.FromChoices(Set("download") with { IsoIndex = 2 }, null, null);
+        Assert.Null(written.ImageIndex);
+        Assert.Contains("\"imageIndex\": null", written.ToJson());
+    }
+
+    /// <summary>The index belonged to the ISO that is gone: the note names the source, not a second value nobody chose.</summary>
+    [Fact]
+    public void AnOwnIsoThatIsGoneTakesItsImageIndexAlong()
+    {
+        var json = Download();
+        json["source"] = Path.Combine(_root, "gone.iso");
+        json.Remove("language");
+        json["imageIndex"] = 3;
+        var file = MediaRequestFile.ParseKeepingWhatFits(json.ToJsonString(), Keyboards);
+        Assert.Equal([new("source")], file.Dropped);
+        Assert.Null(file.ImageIndex);
+    }
+
     // ---- the shared mapping ----
 
     private MediaChoices Choices(MediaSource source, string app = "en") => new(source, "Professional", null, null, app, ["Microsoft.BingNews"],
@@ -582,6 +649,7 @@ public sealed class MediaRequestFileTests : IDisposable
     {
         "download" => Choices(new MediaSource(Files[1], null, null)) with { Tunero = null, InstallApps = [] },
         "ownIso" => Choices(new MediaSource(null, OwnIso(), null)) with { Edition = "ProfessionalWorkstation", RemoveApps = [] },
+        "ownIsoImage" => Choices(new MediaSource(null, OwnIso(), null)) with { IsoIndex = 3, RemoveApps = [] },
         "allOn" => Choices(new MediaSource(Files[1], null, null)) with
         {
             AllowUnsupported = true, InstallApps = ["Valve.Steam", "Mozilla.Firefox"], RemoveUnreviewed = ["Contoso.Notes"],
@@ -601,6 +669,7 @@ public sealed class MediaRequestFileTests : IDisposable
     [Theory]
     [InlineData("download")]
     [InlineData("ownIso")]
+    [InlineData("ownIsoImage")]
     [InlineData("allOn")]
     [InlineData("allOff")]
     [InlineData("recovery")]
@@ -745,7 +814,6 @@ public sealed class MediaRequestFileTests : IDisposable
     /// </summary>
     private static readonly Dictionary<string, string> NotInTheFile = new()
     {
-        ["IsoIndex"] = "the page reads the own ISO again and finds the image by the edition or name the file holds",
         ["IsoLanguage"] = "the page reads it from the own ISO's image again",
         ["AppLanguage"] = "the app's language when the file is used; FromChoices leaves it out on purpose",
         ["Tunero.Exe"] = "the running Tunero, given to ToChoices",
@@ -779,6 +847,7 @@ public sealed class MediaRequestFileTests : IDisposable
             ["Source.Download"] = _ => Files[3],
             ["Source.IsoPath"] = _ => otherIso,
             ["Edition"] = _ => "Core",
+            ["IsoIndex"] = _ => 3,
             ["RemoveApps"] = _ => MeasuredPageApps().Take(3).ToList(),
             ["AccountName"] = _ => "Berta",
             ["Region"] = _ => "de-DE",

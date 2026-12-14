@@ -2091,6 +2091,7 @@ The files are deleted permanently. Files in use are skipped.</value>
   <data name="Media_Field_source" xml:space="preserve"><value>Source</value></data>
   <data name="Media_Field_language" xml:space="preserve"><value>Language</value></data>
   <data name="Media_Field_edition" xml:space="preserve"><value>Edition</value></data>
+  <data name="Media_Field_imageIndex" xml:space="preserve"><value>Image of the edition</value></data>
   <data name="Media_Field_removeApps" xml:space="preserve"><value>Apps to remove</value></data>
   <data name="Media_Field_removeParts" xml:space="preserve"><value>Windows parts to remove</value></data>
   <data name="Media_Field_skipSetup" xml:space="preserve"><value>Account and setup questions</value></data>

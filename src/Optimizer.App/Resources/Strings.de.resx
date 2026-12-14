@@ -2091,6 +2091,7 @@ Die Dateien werden endgültig gelöscht. Dateien in Benutzung werden übersprung
   <data name="Media_Field_source" xml:space="preserve"><value>Quelle</value></data>
   <data name="Media_Field_language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Media_Field_edition" xml:space="preserve"><value>Edition</value></data>
+  <data name="Media_Field_imageIndex" xml:space="preserve"><value>Abbild der Edition</value></data>
   <data name="Media_Field_removeApps" xml:space="preserve"><value>Zu entfernende Apps</value></data>
   <data name="Media_Field_removeParts" xml:space="preserve"><value>Zu entfernende Windows-Bestandteile</value></data>
   <data name="Media_Field_skipSetup" xml:space="preserve"><value>Konto und Einrichtungsfragen</value></data>

@@ -1743,6 +1743,55 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Contains(Loc.Instance["Media_Field_edition"], media.ChoicesNote);
     }
 
+    /// <summary>
+    /// An ISO can hold two images of one edition. The remembered file names the image's number, so the next start shows the
+    /// image that was built, not the first one of its edition.
+    /// </summary>
+    [Fact]
+    public async Task ARememberedOwnIsoWithTwoImagesOfOneEditionComesBackWithItsImage()
+    {
+        _iso = Iso(Image(1, "Core", "Windows 11 Home"), Image(2, "Professional", "Windows 11 Pro"), Image(3, "Professional", "Windows 11 Pro with drivers"));
+        var media = await WithOwnIso();
+        media.Edition = media.Editions.Single(e => e.Key == "3");
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Equal(("Professional", 3), (_requests[^1].Edition, _requests[^1].IsoIndex));
+
+        media = await Loaded(Media());
+        await media.IsoLoading;
+        Assert.Equal("3", media.Edition?.Key);
+        Assert.Null(media.ChoicesNote);
+
+        // A file without the number (written by an earlier version) takes the first image of the edition.
+        var json = global::System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(RememberedFile))!.AsObject();
+        Assert.Equal(3, json["imageIndex"]!.GetValue<int>());
+        json.Remove("imageIndex");
+        Write(json);
+        media = await Loaded(Media());
+        await media.IsoLoading;
+        Assert.Equal("2", media.Edition?.Key);
+
+        // The ISO was replaced and its third image is another edition now: the first image of the remembered edition.
+        json["imageIndex"] = 3;
+        Write(json);
+        _iso = Iso(Image(1, "Core", "Windows 11 Home"), Image(2, "Professional", "Windows 11 Pro"), Image(3, "Education", "Windows 11 Education"));
+        media = await Loaded(Media());
+        await media.IsoLoading;
+        Assert.Equal("2", media.Edition?.Key);
+        Assert.Null(media.ChoicesNote);
+    }
+
+    /// <summary>The ISO changed on disk and is read again: the chosen image of two with one edition stays chosen.</summary>
+    [Fact]
+    public async Task AnIsoReadAgainKeepsTheChosenImageOfTwoWithOneEdition()
+    {
+        _iso = Iso(Image(1, "Core", "Windows 11 Home"), Image(2, "Professional", "Windows 11 Pro"), Image(3, "Professional", "Windows 11 Pro with drivers"));
+        var media = await WithOwnIso();
+        media.Edition = media.Editions.Single(e => e.Key == "3");
+        File.WriteAllText(media.IsoPath!, "another iso of another length");
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Equal("3", media.Edition?.Key);
+    }
+
     /// <summary>A file loaded while the same ISO is still read keeps its edition: the read applies it when it ends.</summary>
     [Fact]
     public async Task ALoadDuringTheReadOfTheSameIsoKeepsItsEdition()
@@ -2173,6 +2222,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
         own["source"] = IsoFile();
         own.Remove("language");
         own["edition"] = "Core";
+        own["imageIndex"] = 1;
         own["removeUnreviewed"] = new System.Text.Json.Nodes.JsonArray("Contoso.Notes");
         return [download, own];
     }
@@ -2378,6 +2428,41 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Contains(nameof(MediaStageRow.Note), raised);
         Assert.Equal(Loc.Instance["Media_StageSaved"], first.Note);
         Assert.NotEqual(english, first.Note);
+    }
+
+    /// <summary>
+    /// A saved build of the second of two images with one edition resumes: the work folder's choices name the image's
+    /// number, so the page makes the request the checkpoint was written for (before, it chose the first image of the
+    /// edition and the saved build was refused).
+    /// </summary>
+    [Fact]
+    public async Task ResumeOfAnOwnIsoBuildsTheSavedImageOfTwoWithOneEdition()
+    {
+        Loc.Instance.SetLanguage("en");
+        _iso = Iso(Image(1, "Core", "Windows 11 Home"), Image(2, "Professional", "Windows 11 Pro"), Image(3, "Professional", "Windows 11 Pro with drivers"));
+        var first = await WithOwnIso();
+        first.Edition = first.Editions.Single(e => e.Key == "3");
+        await first.BuildCommand.ExecuteAsync(null);
+        var built = _requests[^1];
+        Assert.Equal(3, built.IsoIndex);
+        _requests.Clear();
+        _dialogs.ConfirmApplyRequests.Clear();
+        File.Delete(RememberedFile);
+
+        // The work folder as a build that failed late leaves it: the request's choices and a checkpoint for that request.
+        var folder = Path.Combine(_root, "TuneroMedia.0000abcd");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, MediaCheckpoint.ChoicesFileName), MediaRequestFile.FromRequest(built).ToJson());
+        var saved = new ResumableBuild(folder, new MediaCheckpoint(CheckpointKind.ImageReady, MediaCheckpoint.HashOf(built), new string('A', 64),
+            new string('B', 64), "26300", DateTimeOffset.Now) { UiLanguage = "de-DE" }) { Bytes = 9_870_000_000 };
+        var (system, _, resumed) = WithSaved(() => saved);
+        var media = await Loaded(Media(system: system));
+
+        await media.ResumeCommand.ExecuteAsync(null);
+        Assert.Null(media.ResumeNote);
+        var (_, request) = Assert.Single(resumed);
+        Assert.Equal(("Professional", 3), (request.Edition, request.IsoIndex));
+        Assert.Equal(saved.Checkpoint.RequestHash, MediaCheckpoint.HashOf(request));
     }
 
     [Fact]

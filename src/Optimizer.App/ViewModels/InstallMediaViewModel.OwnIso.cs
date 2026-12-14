@@ -116,6 +116,7 @@ public sealed partial class InstallMediaViewModel
         if (_wantedIsoEdition is null && SelectedImage() is { } image)
         {
             _wantedIsoEdition = image.Edition ?? image.Name;
+            _wantedIsoIndex = image.Index;
             _keptIsoEdition = Edition?.Text;
         }
         IsoLoading = ReadIsoAsync(path);
@@ -151,6 +152,7 @@ public sealed partial class InstallMediaViewModel
     {
         if (_dialogs.PickOpenFile(Loc.Instance["Media_IsoFiles"], ".iso") is not { } path) return;
         _wantedIsoEdition = null;
+        _wantedIsoIndex = null;
         _keptIsoEdition = null;
         UseDownload = false;
         if (string.Equals(path, IsoPath, StringComparison.OrdinalIgnoreCase))

@@ -72,6 +72,12 @@ public sealed partial class InstallMediaViewModel : PageViewModel
     /// <summary>A remembered or loaded download language the catalog has not shown yet, and an own ISO's edition its read has not shown yet.</summary>
     private string? _wantedLanguage, _wantedIsoEdition;
 
+    /// <summary>
+    /// With <see cref="_wantedIsoEdition"/>: the image's number in the ISO, which tells apart several images of one edition
+    /// (a file's imageIndex, or the image chosen before the ISO is read again); null takes the first image of the edition.
+    /// </summary>
+    private int? _wantedIsoIndex;
+
     /// <summary>The edition chosen before the own ISO changed on disk and is read again, as the page showed it; named when the new file lacks it.</summary>
     private string? _keptIsoEdition;
 
