@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
+
 ## 1.7.0
 
 Easier for newcomers: plainer page intros, a calmer default view and a navigation rail ordered from everyday to advanced.
