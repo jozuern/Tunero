@@ -68,6 +68,20 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
     public const string Ifeo = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options";
     public const string SilentProcessExit = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SilentProcessExit";
 
+    /// <summary>Sections of commands that run once at the next sign-in of an administrator, each section a subkey.</summary>
+    public const string RunOnceEx = @"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnceEx";
+
+    /// <summary>
+    /// Where an Explorer add-on is a key of its own, named for the handler, with its CLSID as the default value: the icon
+    /// overlay handlers and the copy hook handlers for folders. The other add-on lists hold one value per add-on.
+    /// </summary>
+    public static readonly IReadOnlyList<string> AddOnKeyPlaces =
+    [
+        @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers",
+        @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers",
+        @"SOFTWARE\Classes\Directory\shellex\CopyHookHandlers",
+    ];
+
     public IReadOnlyList<StartupEntry> ScanAll(bool includeServicesAndDrivers = true, bool includeWmi = true)
     {
         var list = new List<StartupEntry>();
@@ -738,10 +752,11 @@ public static class StartupTweaks
 
     /// <summary>
     /// Deletes an autostart entry the way Autoruns does, but through the engine: the entry is backed up first and the
-    /// Changes page puts it back. A single value in a Run, RunOnce, policy Run or cmd.exe AutoRun key, a file in a Startup
-    /// folder (its bytes are kept), a scheduled task of another program (its XML is kept) or the key of a
-    /// SilentProcessExit monitor (the whole key is kept, <see cref="RegistryKeyAction"/>). Null for everything else
-    /// (RunOnceEx entries, services, Windows' own tasks and locations stay as they are).
+    /// Changes page puts it back. A single value in a Run, RunOnce, policy Run or cmd.exe AutoRun key or in a RunOnceEx
+    /// section, a file in a Startup folder (its bytes are kept), a scheduled task of another program (its XML is kept),
+    /// or a whole key (kept with its values and subkeys, <see cref="RegistryKeyAction"/>): a SilentProcessExit monitor,
+    /// or an icon overlay or copy hook handler that is not Windows' own. Null for everything else (services, Active
+    /// Setup components, the Explorer add-ons that are values, Windows' own tasks and locations stay as they are).
     /// </summary>
     public static TweakDefinition? Delete(StartupEntry e)
     {
@@ -749,6 +764,8 @@ public static class StartupTweaks
         {
             StartupKind.RunKey or StartupKind.PolicyRun => (KeyPath(e.Location), e.Name),
             StartupKind.RunOnce when e.Key.StartsWith("runonce:", StringComparison.Ordinal) => (KeyPath(e.Location), e.Name),
+            // One command of a section: the other commands of the section and its key stay.
+            StartupKind.RunOnce when RunOnceExCommand(e) is { } command => (command.Section, command.Name),
             // The location ends with the value name (...\Command Processor\AutoRun).
             StartupKind.CommandAutoRun => (KeyPath(e.Location[..e.Location.LastIndexOf('\\')]), "AutoRun"),
             _ => (null, null),
@@ -763,19 +780,25 @@ public static class StartupTweaks
                 // The monitor is the program's key: the command Windows starts when the program ends and how it reports
                 // (dump folder, notification) are values of that one key, set and removed together.
                 StartupKind.SilentProcessExit when MonitorKey(e) is { } monitor => new RegistryKeyAction { Hive = Hive.Machine, Path = monitor },
+                // The handler's registration is its key; the COM class it names stays registered, nothing loads it from here.
+                StartupKind.ExplorerAddOn when AddOnKey(e) is { } addOn => new RegistryKeyAction { Hive = Hive.Machine, Path = addOn },
                 _ => null,
             };
         if (action is null) return null;
         return new TweakDefinition
         {
-            Id = $"startup.delete.{e.Kind.ToString().ToLowerInvariant()}.{TweakIds.Slug(e.Key)}",
+            // Two handler keys can name the same class (the 64-bit and the 32-bit list, or two names), and the scanner
+            // shows one of them at a time: each key's deletion is a change of its own, with its own backup.
+            Id = $"startup.delete.{e.Kind.ToString().ToLowerInvariant()}.{TweakIds.Slug(e.Kind == StartupKind.ExplorerAddOn && action is RegistryKeyAction handler ? $"{e.Key}:{handler.Path}" : e.Key)}",
             Docs = "startup.delete",
             Subject = e.Name,
             Category = "Startup",
             Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
             // A monitor is something a debugging tool or an administrator set up, never Windows itself: Windows needs
-            // none, but a debugging setup stops with it.
+            // none, but a debugging setup stops with it. A handler takes its program's marks or checks out of Explorer.
             Risk = action is RegistryKeyAction ? Risk.Moderate : Risk.Safe,
+            // Explorer keeps a handler it has loaded until it starts again.
+            SignOut = e.Kind == StartupKind.ExplorerAddOn,
             Hidden = true,
             Actions = [action],
             Sources =
@@ -784,6 +807,9 @@ public static class StartupTweaks
                 "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd",
                 "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-logon",
                 "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/registry-entries-for-silent-process-exit",
+                "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/standard-user-cannot-run-commnad-via-runonce",
+                "https://learn.microsoft.com/en-us/windows/win32/shell/how-to-register-icon-overlay-handlers",
+                "https://learn.microsoft.com/en-us/windows/win32/shell/how-to-create-copy-hook-handlers",
             ],
         };
     }
@@ -800,6 +826,41 @@ public static class StartupTweaks
         var program = path[parent.Length..];
         return program.Length > 0 && !program.Contains('\\') ? path : null;
     }
+
+    /// <summary>
+    /// One command of a RunOnceEx section: the section's key and the value's name. The scanner names such an entry
+    /// "section\value" and gives the section's key as its location; a section is exactly one level below RunOnceEx.
+    /// </summary>
+    private static (string Section, string Name)? RunOnceExCommand(StartupEntry e)
+    {
+        if (e.Hive != Hive.Machine || !e.Key.StartsWith("runonceex:", StringComparison.Ordinal) || KeyPath(e.Location) is not { } path) return null;
+        const string parent = StartupScanner.RunOnceEx + @"\";
+        if (!path.StartsWith(parent, StringComparison.OrdinalIgnoreCase)) return null;
+        var section = path[parent.Length..];
+        if (section.Length == 0 || section.Contains('\\') || !e.Name.StartsWith(section + @"\", StringComparison.OrdinalIgnoreCase)) return null;
+        var name = e.Name[(section.Length + 1)..];
+        return name.Length > 0 ? (path, name) : null;
+    }
+
+    /// <summary>
+    /// The key of an Explorer add-on that is registered as a key of its own (<see cref="StartupScanner.AddOnKeyPlaces"/>):
+    /// the scanner hands it over as the entry's target, with the name as stored (overlay names often start with spaces
+    /// to sort first). Exactly one level below its place. Null for a handler whose file lies in the Windows folder:
+    /// Windows' own stay as they are. A handler without a file (its program is gone) is a leftover and can go.
+    /// </summary>
+    private static string? AddOnKey(StartupEntry e)
+    {
+        if (e.Hive != Hive.Machine || e.Target is not { Length: > 0 } key || KeyPath(e.Location) is not { } place) return null;
+        if (!StartupScanner.AddOnKeyPlaces.Contains(place, StringComparer.OrdinalIgnoreCase)) return null;
+        if (!key.StartsWith(place + @"\", StringComparison.OrdinalIgnoreCase)) return null;
+        var name = key[(place.Length + 1)..];
+        if (name.Length == 0 || name.Contains('\\')) return null;
+        return InWindowsFolder(e.ImagePath) ? null : key;
+    }
+
+    private static bool InWindowsFolder(string? file) =>
+        file is { Length: > 0 } && Environment.GetFolderPath(Environment.SpecialFolder.Windows) is { Length: > 0 } windows
+        && file.StartsWith(windows.TrimEnd('\\') + @"\", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// A deletion from the Startup page. When the entry is there again, its program put it back (often changed: a new

@@ -183,6 +183,181 @@ public class StartupDeleteTests
             Assert.Null(StartupTweaks.Delete(listed with { Kind = kind }));
     }
 
+    /// <summary>
+    /// A RunOnceEx command is one value in a section's key. Delete removes that value only: the section's other commands
+    /// and its title stay, and undo writes the value back, also after a restart of the app.
+    /// </summary>
+    [Fact]
+    public async Task ARunOnceExCommandIsDeletedAloneAndComesBackOnUndo()
+    {
+        using var fx = new EngineFixture();
+        const string section = StartupScanner.RunOnceEx + @"\001";
+        RegistryValue.Write(fx.Registry, Hive.Machine, section, "", "string", "Finishing the setup");
+        RegistryValue.Write(fx.Registry, Hive.Machine, section, "1", "string", @"C:\Setup\finish.exe /quiet");
+        RegistryValue.Write(fx.Registry, Hive.Machine, section, "2", "string", @"C:\Setup\finish.dll|DllInstall");
+
+        var entry = new StartupScanner(fx.Registry, fx.Tasks, null).RunOnceEntries().Single(e => e.Name == @"001\1");
+        var delete = StartupTweaks.Delete(entry)!;
+        var action = Assert.IsType<RegistryAction>(Assert.Single(delete.Actions));
+        Assert.Equal((Hive.Machine, section, "1", true), (action.Hive, action.Path, action.Name, action.Delete));
+        Assert.Equal(Risk.Safe, delete.Risk);
+        Assert.False(delete.SignOut);
+        Assert.True(StartupTweaks.IsDelete(delete));
+
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(delete, Facts, Options)).Outcome);
+        Assert.Equal([@"001\2"], new StartupScanner(fx.Registry, fx.Tasks, null).RunOnceEntries().Select(e => e.Name));
+        Assert.Equal("Finishing the setup", RegistryValue.Read(fx.Registry, Hive.Machine, section, "").Data);
+
+        var engine = new TweakEngine(fx.Context, new Backup.BackupStore(fx.BackupRoot, secure: false), fx.RestorePoints, "test", 26300);
+        Assert.True(engine.Revert(engine.Resolve(delete.Id)!).Success);
+        Assert.Equal(new StoredValue(true, "string", @"C:\Setup\finish.exe /quiet"), RegistryValue.Read(fx.Registry, Hive.Machine, section, "1"));
+    }
+
+    /// <summary>Only a value of a section directly below RunOnceEx: not a value of RunOnceEx itself, of a key below a section or of another key.</summary>
+    [Fact]
+    public void OnlyACommandOfARunOnceExSectionIsDeleted()
+    {
+        StartupEntry Command(string location, string name = @"001\1", Hive hive = Hive.Machine) =>
+            new(StartupKind.RunOnce, name, @"C:\Setup\finish.exe", @"C:\Setup\finish.exe", location, hive, null, "runonceex:001:1");
+        Assert.NotNull(StartupTweaks.Delete(Command($@"HKLM\{StartupScanner.RunOnceEx}\001")));
+        // A value name may hold a backslash; a key name cannot.
+        var nested = Assert.IsType<RegistryAction>(Assert.Single(StartupTweaks.Delete(Command($@"HKLM\{StartupScanner.RunOnceEx}\001", @"001\a\b"))!.Actions));
+        Assert.Equal(@"a\b", nested.Name);
+        Assert.Null(StartupTweaks.Delete(Command($@"HKLM\{StartupScanner.RunOnceEx}")));
+        Assert.Null(StartupTweaks.Delete(Command($@"HKLM\{StartupScanner.RunOnceEx}\001\Depend")));
+        Assert.Null(StartupTweaks.Delete(Command(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run")));
+        Assert.Null(StartupTweaks.Delete(Command($@"HKCU\{StartupScanner.RunOnceEx}\001", hive: Hive.User)));
+        // The name has to be a value of that section.
+        Assert.Null(StartupTweaks.Delete(Command($@"HKLM\{StartupScanner.RunOnceEx}\001", @"002\1")));
+        Assert.Null(StartupTweaks.Delete(Command($@"HKLM\{StartupScanner.RunOnceEx}\001", @"001\")));
+        Assert.Null(StartupTweaks.Delete(Command($@"HKLM\{StartupScanner.RunOnceEx}\001", "1")));
+    }
+
+    private const string Overlays = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers";
+    private const string Overlays32 = @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers";
+    private const string CopyHooks = @"SOFTWARE\Classes\Directory\shellex\CopyHookHandlers";
+
+    /// <summary>
+    /// An icon overlay handler is a key named for it. Delete removes that key whole, also when its name starts with
+    /// spaces (the page shows the name trimmed), and undo writes it back. The COM class the key names is left alone.
+    /// </summary>
+    [Fact]
+    public async Task AnIconOverlayHandlerIsDeletedWholeAndComesBackOnUndo()
+    {
+        using var fx = new EngineFixture();
+        var r = fx.Registry;
+        const string vendor = "{11111111-2222-3333-4444-555555555555}";
+        const string other = "{66666666-7777-8888-9999-AAAAAAAAAAAA}";
+        RegistryValue.Write(r, Hive.Machine, $@"{Overlays}\  VendorSync", "", "string", vendor);
+        RegistryValue.Write(r, Hive.Machine, $@"{Overlays}\OtherSync", "", "string", other);
+        RegistryValue.Write(r, Hive.Machine, $@"SOFTWARE\Classes\CLSID\{vendor}\InprocServer32", "", "string", @"C:\Program Files\Vendor\overlay.dll");
+        RegistryValue.Write(r, Hive.Machine, $@"SOFTWARE\Classes\CLSID\{other}\InprocServer32", "", "string", @"C:\Program Files\Other\overlay.dll");
+
+        var entry = new StartupScanner(r, fx.Tasks, null).ExplorerAddOns().Single(e => e.Name == "Icon overlay: VendorSync");
+        var delete = StartupTweaks.Delete(entry)!;
+        Assert.Equal($@"{Overlays}\  VendorSync", Assert.IsType<RegistryKeyAction>(Assert.Single(delete.Actions)).Path);
+        Assert.Equal(Risk.Moderate, delete.Risk);
+        // Explorer keeps a handler it has loaded until it starts again.
+        Assert.True(delete.SignOut);
+        Assert.Equal("@regkey:1:0", Assert.Single(fx.Engine.Preview(delete)).Before);
+
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(delete, Facts, Options)).Outcome);
+        Assert.Equal(["Icon overlay: OtherSync"], new StartupScanner(r, fx.Tasks, null).ExplorerAddOns().Select(e => e.Name));
+        Assert.True(RegistryValue.Read(r, Hive.Machine, $@"SOFTWARE\Classes\CLSID\{vendor}\InprocServer32", "").Existed);
+
+        var engine = new TweakEngine(fx.Context, new Backup.BackupStore(fx.BackupRoot, secure: false), fx.RestorePoints, "test", 26300);
+        Assert.True(engine.Revert(engine.Resolve(delete.Id)!).Success);
+        Assert.Equal(new StoredValue(true, "string", vendor), RegistryValue.Read(r, Hive.Machine, $@"{Overlays}\  VendorSync", ""));
+    }
+
+    /// <summary>
+    /// The same class in the 64-bit and the 32-bit list shows as one row at a time. Deleting the first and then the
+    /// second are two changes with a backup each, so undo brings both keys back.
+    /// </summary>
+    [Fact]
+    public async Task TheSameHandlerInBothListsIsTwoDeletions()
+    {
+        using var fx = new EngineFixture();
+        var r = fx.Registry;
+        const string vendor = "{11111111-2222-3333-4444-555555555555}";
+        RegistryValue.Write(r, Hive.Machine, $@"{Overlays}\VendorSync", "", "string", vendor);
+        RegistryValue.Write(r, Hive.Machine, $@"{Overlays32}\VendorSync", "", "string", vendor);
+        StartupEntry Shown() => new StartupScanner(r, fx.Tasks, null).ExplorerAddOns().Single();
+
+        var first = StartupTweaks.Delete(Shown())!;
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(first, Facts, Options)).Outcome);
+        var second = StartupTweaks.Delete(Shown())!;
+        Assert.NotEqual(first.Id, second.Id);
+        Assert.Equal($@"{Overlays32}\VendorSync", Assert.IsType<RegistryKeyAction>(Assert.Single(second.Actions)).Path);
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(second, Facts, Options)).Outcome);
+        Assert.Empty(new StartupScanner(r, fx.Tasks, null).ExplorerAddOns());
+
+        Assert.True(fx.Engine.Revert(first).Success);
+        Assert.True(fx.Engine.Revert(second).Success);
+        Assert.Equal(vendor, RegistryValue.Read(r, Hive.Machine, $@"{Overlays}\VendorSync", "").Data);
+        Assert.Equal(vendor, RegistryValue.Read(r, Hive.Machine, $@"{Overlays32}\VendorSync", "").Data);
+    }
+
+    /// <summary>
+    /// Only a handler's own key in a place Microsoft documents (icon overlays, copy hooks for folders), and never one
+    /// whose file is in the Windows folder. The add-on lists that hold values stay listed only.
+    /// </summary>
+    [Fact]
+    public void OnlyAHandlersOwnKeyOutsideWindowsIsDeleted()
+    {
+        StartupEntry AddOn(string place, string? key, string? file = @"C:\Program Files\Vendor\x.dll", Hive hive = Hive.Machine) =>
+            new(StartupKind.ExplorerAddOn, "Icon overlay: x", file ?? "{11111111-2222-3333-4444-555555555555}", file, $@"HKLM\{place}", hive, null, "exploreraddon:x") { Target = key };
+        Assert.NotNull(StartupTweaks.Delete(AddOn(Overlays, $@"{Overlays}\x")));
+        Assert.NotNull(StartupTweaks.Delete(AddOn(Overlays32, $@"{Overlays32}\x")));
+        Assert.NotNull(StartupTweaks.Delete(AddOn(CopyHooks, $@"{CopyHooks}\x")));
+        // A handler whose file is gone is a leftover.
+        Assert.NotNull(StartupTweaks.Delete(AddOn(Overlays, $@"{Overlays}\x", file: null)));
+
+        // Windows' own handlers stay.
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        Assert.Null(StartupTweaks.Delete(AddOn(Overlays, $@"{Overlays}\Offline Files", Path.Combine(windows, "System32", "cscui.dll"))));
+        Assert.Null(StartupTweaks.Delete(AddOn(CopyHooks, $@"{CopyHooks}\FileSystem", Path.Combine(windows.ToUpperInvariant(), "system32", "shell32.dll"))));
+
+        // Not the list itself, nothing deeper, no key of another list, no other hive.
+        Assert.Null(StartupTweaks.Delete(AddOn(Overlays, null)));
+        Assert.Null(StartupTweaks.Delete(AddOn(Overlays, Overlays)));
+        Assert.Null(StartupTweaks.Delete(AddOn(Overlays, $@"{Overlays}\")));
+        Assert.Null(StartupTweaks.Delete(AddOn(Overlays, $@"{Overlays}\x\deeper")));
+        Assert.Null(StartupTweaks.Delete(AddOn(Overlays, $@"{CopyHooks}\x")));
+        Assert.Null(StartupTweaks.Delete(AddOn(Overlays, $@"{Overlays}\x", hive: Hive.User)));
+
+        // The lists Microsoft does not document, and the ones that hold a value per add-on, are listed only.
+        foreach (var place in new[]
+                 {
+                     @"SOFTWARE\Classes\Directory\Background\shellex\CopyHookHandlers",
+                     @"SOFTWARE\Microsoft\Windows\CurrentVersion\ShellServiceObjectDelayLoad",
+                     @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\SharedTaskScheduler",
+                 })
+            Assert.Null(StartupTweaks.Delete(AddOn(place, $@"{place}\x")));
+    }
+
+    /// <summary>The scanner hands over a handler's key only where the key is the entry: the value lists get none.</summary>
+    [Fact]
+    public void OnlyHandlersThatAreKeysCarryTheirKey()
+    {
+        using var fx = new EngineFixture();
+        var r = fx.Registry;
+        const string hook = "{11111111-2222-3333-4444-555555555555}";
+        const string service = "{66666666-7777-8888-9999-AAAAAAAAAAAA}";
+        RegistryValue.Write(r, Hive.Machine, $@"{CopyHooks}\VendorHook", "", "string", hook);
+        RegistryValue.Write(r, Hive.Machine, $@"SOFTWARE\Classes\CLSID\{hook}\InprocServer32", "", "string", @"C:\Program Files\Vendor\hook.dll");
+        RegistryValue.Write(r, Hive.Machine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\ShellServiceObjectDelayLoad", "VendorService", "string", service);
+        RegistryValue.Write(r, Hive.Machine, $@"SOFTWARE\Classes\CLSID\{service}\InprocServer32", "", "string", @"C:\Program Files\Vendor\service.dll");
+
+        var addOns = new StartupScanner(r, fx.Tasks, null).ExplorerAddOns().ToList();
+        var copyHook = Assert.Single(addOns, e => e.Name == "Copy hook: VendorHook");
+        Assert.Equal($@"{CopyHooks}\VendorHook", copyHook.Target);
+        Assert.Equal($@"{CopyHooks}\VendorHook", Assert.IsType<RegistryKeyAction>(Assert.Single(StartupTweaks.Delete(copyHook)!.Actions)).Path);
+        var delayLoad = Assert.Single(addOns, e => e.Name == "Shell service object: VendorService");
+        Assert.Null(delayLoad.Target);
+        Assert.Null(StartupTweaks.Delete(delayLoad));
+    }
+
     [Fact]
     public void OnlyFilesDirectlyInAStartupFolder()
     {
