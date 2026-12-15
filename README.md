@@ -18,7 +18,7 @@ Or with a package manager:
 
 | | Install | Start |
 |---|---|---|
-| winget (once the first version has passed review) | `winget install jozuern.Tunero` | `tunero` |
+| winget | `winget install jozuern.Tunero` | `tunero` |
 | Chocolatey | `choco install tunero` | `tunero` |
 | Scoop | `scoop bucket add tunero https://github.com/jozuern/scoop-bucket`, then `scoop install tunero/tunero` | Start menu, Scoop Apps |
 

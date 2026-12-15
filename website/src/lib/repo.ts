@@ -14,11 +14,11 @@ export const support = { kofi: 'https://ko-fi.com/jozuern', sponsors: 'https://g
 export const download = `${repo}/releases/latest/download/Tunero.exe`;
 
 /**
- * Package managers that already offer Tunero. Set one to true once its package is live: winget after its review of
- * the first version. The site shows only these.
+ * Package managers that offer Tunero, each set to true once its package is live (winget since 2026-12-14, when its
+ * first version passed review). The site shows only these.
  */
 export const packages = {
-  winget: { live: false, commands: ['winget install jozuern.Tunero'] },
+  winget: { live: true, commands: ['winget install jozuern.Tunero'] },
   choco: { live: true, commands: ['choco install tunero'] },
   scoop: { live: true, commands: ['scoop bucket add tunero https://github.com/jozuern/scoop-bucket', 'scoop install tunero/tunero'] },
 };
