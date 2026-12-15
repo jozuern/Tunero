@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.Json;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Logging;
@@ -612,11 +611,13 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
     /// "@oem19.inf,%ServiceDisplayName%;Intel(R) ... Service", which that function cannot read: the text after the ';'
     /// is the name the service manager shows.
     /// </summary>
-    public static string? ResolveIndirect(string? value)
+    public static unsafe string? ResolveIndirect(string? value)
     {
         if (string.IsNullOrEmpty(value) || !value.StartsWith('@')) return value;
-        var sb = new StringBuilder(512);
-        if (SHLoadIndirectString(value, sb, sb.Capacity, IntPtr.Zero) == 0 && sb.ToString() is { Length: > 0 } resolved && !resolved.StartsWith('@')) return resolved;
+        const int size = 512;
+        var buffer = stackalloc char[size];
+        // On success the text ends with a zero inside the buffer.
+        if (SHLoadIndirectString(value, buffer, size, IntPtr.Zero) == 0 && new string(buffer) is { Length: > 0 } resolved && !resolved.StartsWith('@')) return resolved;
         return InfFallback(value) ?? value;
     }
 
@@ -632,8 +633,9 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
         return semicolon < 0 || value[(semicolon + 1)..].Trim() is not { Length: > 0 } text ? null : text;
     }
 
-    [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
-    private static extern int SHLoadIndirectString(string source, StringBuilder output, int outputSize, IntPtr reserved);
+    [LibraryImport("shlwapi.dll", StringMarshalling = StringMarshalling.Utf16)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static unsafe partial int SHLoadIndirectString(string source, char* output, uint outputSize, IntPtr reserved);
 }
 
 /// <summary>

@@ -145,6 +145,10 @@ public sealed class StartupPathTests
     {
         Assert.Equal("Logitech LampArray Service", StartupScanner.ResolveIndirect("@oem27.inf,%logi_lamparray_service.SvcName%;Logitech LampArray Service"));
         Assert.Equal("Plain name", StartupScanner.ResolveIndirect("Plain name"));
+        // A resource string of Windows itself (the Recycle Bin's name) resolves to its text, in Windows' language.
+        var windowsText = StartupScanner.ResolveIndirect(@"@%SystemRoot%\system32\shell32.dll,-8964");
+        Assert.False(string.IsNullOrWhiteSpace(windowsText));
+        Assert.False(windowsText!.StartsWith('@'));
     }
 
     [Theory]
