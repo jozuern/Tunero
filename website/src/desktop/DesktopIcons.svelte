@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { WindowId } from '../lib/demo-state.ts';
   import type { DesktopStrings } from '../i18n/desktop-en.ts';
+  import type { Links } from '../lib/desktop-data.ts';
   import { useStore } from './store.svelte.ts';
   import Icon from './Icon.svelte';
   import TuneroMark from './TuneroMark.svelte';
   import type { IconName } from './icons.ts';
 
-  let { copy }: { copy: DesktopStrings } = $props();
+  let { copy, links }: { copy: DesktopStrings; links: Links } = $props();
   const store = useStore();
 
   const items: { id: WindowId; icon: IconName | 'tunero'; label: string }[] = $derived([
@@ -24,6 +25,7 @@
     <li>
       <button
         type="button"
+        class="tile"
         class:hint={item.id === 'tunero' && !opened && !store.state.scanned && !store.windows.tunero.open}
         onclick={() => {
           if (item.id === 'tunero') opened = true;
@@ -40,7 +42,24 @@
       </button>
     </li>
   {/each}
+  <!-- A shortcut, as a desktop has them: the repository, in a new tab so the demo PC keeps its state. -->
+  <li>
+    <a class="tile" href={links.repo} target="_blank" rel="noopener">
+      <span class="glyph">
+        <Icon name="source" size={44} />
+        <span class="shortcut"><Icon name="shortcut" size={12} /></span>
+      </span>
+      <span class="label">{copy.icons.source}<span class="visually-hidden">, {copy.sourceHint}</span></span>
+    </a>
+  </li>
 </ul>
+
+<!-- The website's own links, which the home page has no footer for: one click from the start, as the legal notice
+     has to be. -->
+<nav class="site" aria-label={copy.site.label}>
+  <a href={links.legal}>{copy.site.legal}</a>
+  <a href={links.privacy}>{copy.site.privacy}</a>
+</nav>
 
 <style>
   .icons {
@@ -61,7 +80,7 @@
     }
   }
 
-  button {
+  .tile {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -72,35 +91,101 @@
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background: transparent;
-    color: #fff;
+    color: var(--desk-ink);
     font: inherit;
     font-size: 12px;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    text-align: center;
+    text-decoration: none;
+    text-shadow: var(--desk-shadow);
   }
 
-  button:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.18);
+  .tile:hover {
+    background: var(--desk-hover);
+    border-color: var(--desk-hover-stroke);
   }
 
+  /* The line icons take the ink of the labels; the folder keeps its yellow. */
   .glyph {
+    position: relative;
     display: grid;
     place-items: center;
     width: 48px;
     height: 48px;
-    color: #ffd86b;
+    color: var(--desk-ink);
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
   }
 
-  li:nth-child(3) .glyph,
-  li:nth-child(4) .glyph {
-    color: #f3f3f3;
+  li:nth-child(2) .glyph {
+    color: #ffd86b;
+  }
+
+  /* The arrow Windows puts on a shortcut's icon. */
+  .shortcut {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    background: #fff;
+    color: #1a1a1a;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
+  }
+
+  .site {
+    position: absolute;
+    left: 8px;
+    bottom: 56px;
+    z-index: 1;
+    display: grid;
+    width: 84px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* 24 px tall each: small print, but a target a finger or an unsteady hand still hits (WCAG 2.5.8). */
+  .site a {
+    padding: 4px 0;
+    line-height: 16px;
+    color: var(--desk-ink);
+    text-decoration: none;
+    text-shadow: var(--desk-shadow);
+    opacity: 0.85;
+  }
+
+  .site a:hover,
+  .site a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    opacity: 1;
+  }
+
+  /* A short browser window: the icons move closer, so the links below them keep their place. */
+  @media (max-height: 619px) {
+    .icons {
+      gap: 0;
+    }
+
+    .tile {
+      padding: 4px;
+    }
+  }
+
+  /* Shorter still: the links go beside the icons instead of under them. */
+  @media (max-height: 519px) {
+    .site {
+      left: 104px;
+      display: flex;
+      gap: 16px;
+      width: auto;
+    }
   }
 
   /* The pulse scales the icon and fades a soft glow behind it: transform and opacity only, which the compositor runs
      without repainting (an animated drop-shadow would repaint it on every frame for as long as the hint shows). */
   .hint .glyph {
-    position: relative;
     animation: pulse 2.4s ease-in-out infinite;
   }
 

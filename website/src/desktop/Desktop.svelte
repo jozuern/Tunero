@@ -15,6 +15,7 @@
   import { onMount } from 'svelte';
   import type { Demo } from '../lib/demo.ts';
   import type { DesktopStrings } from '../i18n/desktop-en.ts';
+  import type { Links } from '../lib/desktop-data.ts';
   import { DesktopStore, provideStore } from './store.svelte.ts';
   import Taskbar from './Taskbar.svelte';
   import StartMenu from './StartMenu.svelte';
@@ -29,6 +30,7 @@
   import Hero from './Hero.svelte';
   import Widget from './Widget.svelte';
   import Compare from './Compare.svelte';
+  import DownloadNote from './DownloadNote.svelte';
   import Trust from './windows/Trust.svelte';
   import Notepad from './windows/Notepad.svelte';
   import Settings from './windows/Settings.svelte';
@@ -52,7 +54,7 @@
     app: AppStrings;
     trust: { intro: string; items: TrustItem[] };
     changelog: { entries: { version: string; body: string }[]; href: string };
-    links: { download: string; faq: string; privacy: string };
+    links: Links;
   } = $props();
 
   // svelte-ignore state_referenced_locally
@@ -101,6 +103,11 @@
     narrow.addEventListener('change', onWidth);
     const onResize = () => store.fit();
     window.addEventListener('resize', onResize);
+    // Every Install on the desktop is a plain link to the exe: after a click on one, a note says what comes next.
+    const onInstall = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest(`a[href="${facts.download}"]`)) store.downloadNote = true;
+    };
+    document.addEventListener('click', onInstall);
     // The theme lives on <html> (Base.astro sets it, Settings changes it); the wallpaper follows it.
     const root = document.documentElement;
     const read = () => (theme = root.dataset.theme === 'light' ? 'light' : 'dark');
@@ -109,6 +116,7 @@
     observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     return () => {
       observer.disconnect();
+      document.removeEventListener('click', onInstall);
       narrow.removeEventListener('change', onWidth);
       window.removeEventListener('resize', onResize);
     };
@@ -117,9 +125,9 @@
 
 <div class="desktop" class:ready class:comparing={store.compare}>
   <Wallpaper clutter={store.clutter} {theme} paused={covered} />
-  <DesktopIcons {copy} />
+  <DesktopIcons {copy} {links} />
   <Widget copy={copy.widget} />
-  <Hero {copy} checks={facts.checkCount} tweaks={facts.tweakCount} download={facts.download} ready={ready && !booting && !phone} compact={phone} {settled} />
+  <Hero {copy} checks={facts.checkCount} tweaks={facts.tweakCount} download={facts.download} repo={links.repo} ready={ready && !booting && !phone} compact={phone} {settled} />
 
   {#if store.windows.tunero.open}
     <Window id="tunero" title="Tunero" icon="tunero" labels={copy.window}>
@@ -147,8 +155,9 @@
   {/if}
   {#if phone}
     <PhoneStrip copy={copy.phone} classic={{ href: facts.classicHref, label: copy.classicPage }} watermark={copy.watermark} />
+    {#if store.downloadNote}<DownloadNote {copy} version={facts.version} href={links.smartscreen} alone />{/if}
   {:else}
-    <Toasts {copy} running={ready && !booting} />
+    <Toasts {copy} running={ready && !booting} download={{ version: facts.version, help: links.smartscreen }} />
   {/if}
   <StartMenu {copy} {links} />
   <Taskbar {copy} {lang} download={facts.download} version={facts.version} classicHref={facts.classicHref} {phone} />

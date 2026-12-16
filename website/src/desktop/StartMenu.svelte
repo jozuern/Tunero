@@ -2,6 +2,7 @@
   import { fly } from 'svelte/transition';
   import type { WindowId } from '../lib/demo-state.ts';
   import type { DesktopStrings } from '../i18n/desktop-en.ts';
+  import type { Links } from '../lib/desktop-data.ts';
   import { useStore } from './store.svelte.ts';
   import { animated } from './motion.ts';
   import Icon from './Icon.svelte';
@@ -9,7 +10,7 @@
   import type { IconName } from './icons.ts';
   import { appIcons } from './startup.ts';
 
-  let { copy, links }: { copy: DesktopStrings; links: { download: string; faq: string; privacy: string } } = $props();
+  let { copy, links }: { copy: DesktopStrings; links: Links } = $props();
   const store = useStore();
 
   const windows: { id: WindowId; icon: IconName | 'tunero'; label: string }[] = $derived([
@@ -28,10 +29,12 @@
   };
 
   type Key = keyof DesktopStrings['search']['items'];
-  const targets: Record<Key, { href?: string; window?: WindowId; icon: IconName | 'tunero' }> = $derived({
+  const targets: Record<Key, { href?: string; window?: WindowId; icon: IconName | 'tunero'; /** Another site: opens in a new tab. */ external?: boolean }> = $derived({
     install: { href: links.download, icon: 'download' },
+    source: { href: links.repo, icon: 'code', external: true },
     faq: { href: links.faq, icon: 'question' },
     privacy: { href: links.privacy, icon: 'lock' },
+    legal: { href: links.legal, icon: 'info' },
     trust: { window: 'trust', icon: 'folder' },
     changelog: { window: 'notepad', icon: 'notepad' },
     settings: { window: 'settings', icon: 'settings' },
@@ -81,7 +84,7 @@
           {@const item = copy.search.items[key]}
           {@const target = targets[key]}
           {#if target.href}
-            <a class="result" href={target.href}>
+            <a class="result" href={target.href} target={target.external ? '_blank' : undefined} rel={target.external ? 'noopener' : undefined}>
               <Icon name={target.icon as IconName} size={24} /><span><strong>{item.title}</strong>{item.body}</span>
             </a>
           {:else}
@@ -110,6 +113,10 @@
           <span>{item.label}</span>
         </button>
       {/each}
+      <a class="tile" href={links.repo} target="_blank" rel="noopener">
+        <Icon name="source" size={32} />
+        <span>{copy.icons.source}<span class="visually-hidden">, {copy.sourceHint}</span></span>
+      </a>
       {#each apps as app (app.id)}
         {#if !store.applied({ kind: 'app', id: app.id })}
           <span class="tile static" data-change="app:{app.id}" out:appMotion in:appMotion>
@@ -227,6 +234,7 @@
     font: inherit;
     font-size: 12px;
     text-align: center;
+    text-decoration: none;
   }
 
   .tile span {

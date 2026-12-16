@@ -21,7 +21,12 @@
     phone,
   }: { copy: DesktopStrings; lang: string; download: string; version: string; classicHref: string; phone: boolean } = $props();
 
-  // Phones cannot run the app: Install copies the link to open on a PC.
+  // The compact layout on something that is not a Windows PC (a tablet turned upright, a Mac's narrow window): it cannot
+  // run the app, so Install copies the link to open on a PC. A Windows PC with a narrow browser window gets the download.
+  let windowsPc = $state(true);
+  onMount(() => {
+    windowsPc = /Windows/.test(navigator.userAgent);
+  });
   let copied = $state(false);
   async function copyLink() {
     try {
@@ -65,7 +70,7 @@
 <nav class="taskbar" aria-label={copy.taskbarLabel}>
   <div class="left">
     <a class="corner" href={classicHref} title={copy.classicPage}>
-      <Icon name="arrowLeft" size={16} />
+      <Icon name="info" size={16} />
       <span>{copy.classicPage}</span>
     </a>
     <Watermark lines={copy.watermark} />
@@ -123,7 +128,7 @@
   </div>
 
   <div class="right">
-    {#if phone}
+    {#if phone && !windowsPc}
       <button type="button" class="install" onclick={copyLink}>
         <Icon name={copied ? 'check' : 'copy'} size={16} />
         <span>{copy.phone.install}</span>
@@ -135,13 +140,15 @@
         <span>{copy.install}</span>
       </a>
     {/if}
-    <span class="tray" data-anchor="tray" style:--tray-slots={store.demo.startup.length + 3}>
-      <span class="tray-icon" title={copy.trayMore}><Icon name="chevronUp" size={16} /></span>
-      {#each trayItems as item (item.id)}
-        <span class="tray-icon app" data-change="startup:{item.id}" title={item.title} in:pop out:pop>
-          <Icon name={startupIcons[store.demo.startup.indexOf(item)]} size={16} />
-        </span>
-      {/each}
+    <span class="tray" data-anchor="tray">
+      <span class="tray-apps" data-clip style:--tray-apps={store.demo.startup.length}>
+        <span class="tray-icon" title={copy.trayMore}><Icon name="chevronUp" size={16} /></span>
+        {#each trayItems as item (item.id)}
+          <span class="tray-icon app" data-change="startup:{item.id}" title={item.title} in:pop out:pop>
+            <Icon name={startupIcons[store.demo.startup.indexOf(item)]} size={16} />
+          </span>
+        {/each}
+      </span>
       <span class="tray-icon" title={copy.network}><Icon name="wifi" size={16} /></span>
       <button
         type="button"
@@ -170,7 +177,9 @@
     height: 48px;
     z-index: 9000;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    /* What is left of the link and the demo label, and right of the buttons, goes to the tray: the label is never cut
+       short, the tray shows as many of its icons as fit. */
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(0, max-content);
     align-items: center;
     padding: 0 8px;
     background: var(--acrylic);
@@ -185,13 +194,12 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-width: 0;
-    max-width: 100%;
+    padding-right: 12px;
   }
 
-  /* On narrow screens it shrinks within its column instead of running under Start and Search. */
+  /* The demo label keeps its whole text at every width: it says that nothing here touches the visitor's computer. */
   .left :global(.watermark) {
-    min-width: 0;
+    flex: none;
   }
 
   .corner {
@@ -295,9 +303,12 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .install {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -335,12 +346,26 @@
     filter: brightness(1.08);
   }
 
-  /* Room for every icon it starts with, so Install does not move when startup programs leave the tray. */
   .tray {
+    flex: 0 1 auto;
     display: flex;
     align-items: center;
+    min-width: 84px;
+  }
+
+  /* The chevron and the startup programs' icons. Room for every one it starts with, so Install does not move when they
+     leave the tray. Where the taskbar is full it gets narrower, and the icons that no longer fit go to a second row
+     that is cut off, as Windows moves them behind the chevron; the next one moves up when one leaves. */
+  .tray-apps {
+    flex: 0 1 auto;
+    display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
-    min-width: calc(var(--tray-slots) * 28px);
+    align-content: flex-start;
+    width: calc((var(--tray-apps) + 1) * 28px);
+    min-width: 28px;
+    height: 40px;
+    overflow: hidden;
   }
 
   button.tray-icon {
@@ -351,6 +376,7 @@
   }
 
   .tray-icon {
+    flex: none;
     display: grid;
     place-items: center;
     width: 28px;
@@ -359,6 +385,7 @@
   }
 
   .clock {
+    flex: none;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -370,14 +397,23 @@
     line-height: 1.3;
   }
 
-  /* A full taskbar keeps only three app icons in the tray, as Windows moves the others behind the chevron: with every
-     startup app's slot reserved, the tray pushed Start over the Classic page link where fonts run wider (Linux). */
-  @media (max-width: 1023px) {
-    .tray {
-      min-width: calc(min(var(--tray-slots), 6) * 28px);
+  /* Wide screens have room for both sides in equal columns: Start and the buttons sit in the middle. */
+  @media (min-width: 1600px) {
+    .taskbar {
+      grid-template-columns: 1fr auto 1fr;
     }
+  }
 
-    .tray-icon.app:nth-child(n + 4 of .app) {
+  /* Below this the clock goes, so the tray keeps a few of its icons next to the link's name and the demo label. */
+  @media (max-width: 1023px) {
+    .clock {
+      display: none;
+    }
+  }
+
+  /* And below this the link keeps only its icon (its name stays its title and its accessible name). */
+  @media (max-width: 959px) {
+    .corner span {
       display: none;
     }
   }
@@ -414,8 +450,7 @@
       background: transparent;
     }
 
-    .search-text,
-    .corner span {
+    .search-text {
       display: none;
     }
   }

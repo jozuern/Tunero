@@ -67,6 +67,8 @@ export class DesktopStore {
   guideStep = $state<{ page: 'overview' | 'tweaks' | 'startup' | 'apps'; index: number; total: number } | null>(null);
   /** True while the before/after comparison covers the desktop (Compare.svelte). */
   compare = $state(false);
+  /** True from a click on Install until the visitor closes the note about the download (DownloadNote.svelte). */
+  downloadNote = $state(false);
   // Read on every frame of the wallpaper: worked out again only when the state changes.
   #clutter = $derived.by(() => clutter(this.state, this.demo));
   get clutter() {

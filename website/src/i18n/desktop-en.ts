@@ -67,8 +67,10 @@ const desktopEn = {
     none: 'No results on this demo PC.',
     items: {
       install: { title: 'Install Tunero', body: 'Download Tunero.exe', words: 'install download setup exe tunero' },
-      faq: { title: 'Questions and answers', body: 'Classic page', words: 'faq questions help smartscreen' },
+      source: { title: 'Source code', body: 'GitHub', words: 'source code github git repo repository' },
+      faq: { title: 'Questions and answers', body: 'On the details page', words: 'faq questions help smartscreen' },
       privacy: { title: 'Privacy', body: 'What this website stores', words: 'privacy data cookies storage' },
+      legal: { title: 'Legal notice', body: 'Who runs this website', words: 'legal notice imprint impressum contact' },
       trust: { title: 'Why trust it', body: 'File Explorer', words: 'trust safe signature source open license' },
       changelog: { title: 'Changelog', body: 'Notepad', words: 'changelog news version release' },
       settings: { title: 'Settings', body: 'Theme, language, animation', words: 'settings theme dark light language german deutsch animation motion' },
@@ -91,7 +93,8 @@ const desktopEn = {
     short: { notifications: 'Alerts', tray: 'Startup', apps: 'Apps' },
   },
   watermark: ['Demo PC, Windows 11 Pro', 'Nothing here touches your computer.'],
-  classicPage: 'Classic page',
+  /** The classic page (/classic/), as the taskbar names it: what is on it, not what it is called in the code. */
+  classicPage: 'Details and FAQ',
   install: 'Install Tunero',
   installTitle: 'Download Tunero.exe, version {0}',
   start: 'Start',
@@ -104,7 +107,11 @@ const desktopEn = {
   user: 'Demo user',
   accountNag: 'Back up your PC. Sign in to keep your files safe.',
   power: 'Power',
-  icons: { tunero: 'Tunero', trust: 'Why trust it', notepad: 'Changelog', settings: 'Settings', explorer: 'File Explorer' },
+  icons: { tunero: 'Tunero', trust: 'Why trust it', notepad: 'Changelog', settings: 'Settings', explorer: 'File Explorer', source: 'GitHub' },
+  /** Read out after the GitHub icon's name: what it is and that it leaves the page. */
+  sourceHint: 'source code, opens in a new tab',
+  /** The website's own links on the desktop, below the icons. */
+  site: { label: 'About this website', legal: 'Legal notice', privacy: 'Privacy' },
   startHere: 'Start here',
   widget: {
     title: 'This PC',
@@ -120,6 +127,7 @@ const desktopEn = {
     watch: 'Watch Tunero fix it',
     self: 'Fix it yourself',
     facts: '{0} checks, {1} tweaks, every setting undoable. Free and open source.',
+    source: 'Source code on GitHub',
     stop: 'Press any key or click to take over',
     step: 'Step {0} of {1}',
     steps: {
@@ -154,6 +162,12 @@ const desktopEn = {
     cloud: { app: 'Cloud sync', title: 'Your storage is almost full', body: 'Upgrade your plan to keep syncing.' },
     updater: { app: 'Updater', title: 'Updates are ready', body: 'Restart three apps to finish updating.' },
     launcher: { app: 'Game launcher', title: 'Weekend sale', body: 'Up to 80 percent off. Ends Sunday.' },
+  },
+  /** The note after a click on Install; {0} is the version. */
+  downloadNote: {
+    title: 'The download has started',
+    body: 'Tunero.exe, version {0}. Windows SmartScreen may warn when you start it, as it does for programs that not enough people have run yet.',
+    link: 'Here is what to do',
   },
   dismiss: 'Dismiss',
   window: { minimize: 'Minimize', maximize: 'Maximize', restore: 'Restore', close: 'Close' },

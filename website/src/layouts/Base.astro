@@ -36,6 +36,9 @@ const copy = t(lang);
 const english = new URL(path, Astro.site);
 const german = new URL(germanPath ?? localPath('de', path), Astro.site);
 const canonical = phoneOf ? new URL(localPath(lang, phoneOf), Astro.site) : lang === 'de' ? german : english;
+// Where an English page sends a visitor who reads German (below), and where it sends their phone.
+const germanTo = lang === 'en' && indexed ? german.pathname : null;
+const germanPhoneTo = germanTo && phoneTo ? localPath('de', phoneTo) : null;
 // Only facts the site states anyway: no ratings or reviews. "<" is escaped so the JSON cannot end the script element.
 const structured = software && JSON.stringify({
   '@context': 'https://schema.org',
@@ -61,10 +64,27 @@ const structured = software && JSON.stringify({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    {phoneTo && (
-      <script is:inline define:vars={{ phoneTo, phoneQuery }}>
-        // Phones get the classic page before anything paints; the hash (a search result's #faq) goes along.
-        if (matchMedia(phoneQuery).matches) location.replace(phoneTo + location.hash);
+    {(phoneTo || germanTo) && (
+      <script is:inline define:vars={{ phoneTo: phoneTo ?? null, phoneQuery, germanTo, germanPhoneTo, langKey: keys.lang }}>
+        // Before anything paints. An English page goes to its German version for a visitor whose browser asks for
+        // German before English, unless they chose a language here before (a click on a language link, below). Never
+        // the other way: a German address was asked for by name, and search engines, which read in English, have to
+        // reach it. Phones get the classic page instead of the demo PC. The query and the hash (a search result's
+        // #faq) go along.
+        (() => {
+          let german = false;
+          if (germanTo) {
+            let choice = null;
+            try { choice = localStorage.getItem(langKey); } catch {}
+            const asked = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''])
+              .map((code) => code.toLowerCase().slice(0, 2))
+              .find((code) => code === 'de' || code === 'en');
+            german = choice === 'de' || (choice !== 'en' && asked === 'de');
+          }
+          const phone = phoneTo !== null && matchMedia(phoneQuery).matches;
+          const to = phone ? (german ? germanPhoneTo : phoneTo) : german ? germanTo : null;
+          if (to) location.replace(to + location.search + location.hash);
+        })();
       </script>
     )}
     <title>{title}</title>
@@ -81,6 +101,13 @@ const structured = software && JSON.stringify({
         try { motion = localStorage.getItem(keys.motion); } catch {}
         const reduce = motion === 'off';
         document.documentElement.dataset.motion = reduce ? 'reduce' : 'full';
+        // A click on a language link (the classic page's switch, the demo's Settings) is the visitor's choice of
+        // language: it is kept and wins over the browser's from then on.
+        document.addEventListener('click', (event) => {
+          const link = event.target instanceof Element ? event.target.closest('a[hreflang]') : null;
+          const chosen = link && link.getAttribute('hreflang');
+          if (chosen === 'en' || chosen === 'de') try { localStorage.setItem(keys.lang, chosen); } catch {}
+        });
       })();
     </script>
     {indexed ? (

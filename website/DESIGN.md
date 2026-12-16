@@ -42,11 +42,21 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
 4. **Undo.** Changes page, Undo all: the desktop rewinds change by change, back to the cluttered state, except the removed
    apps, which stay removed as in the app (only the Microsoft Store brings them back).
 5. **The desktop is the navigation.**
-   - Taskbar: an Install Tunero button that is always there, and a "Classic page" link.
-   - Start button: a generic grid icon (not the Windows logo). Start holds search, which finds Install, FAQ and Privacy.
+   - Taskbar: an Install Tunero button that is always there, and a "Details and FAQ" link to the classic page. The demo
+     label next to it ("Nothing here touches your computer") keeps its whole text at every width: where the taskbar is
+     full the tray gives way and shows as many of its startup icons as fit (the others go behind the chevron, as in
+     Windows), below 1024 px the clock goes, and below 960 px the link keeps only its icon.
+   - Install is a plain link to the exe. After a click on any Install, a notification says that the download runs and
+     links to the classic page's answer on the SmartScreen warning.
+   - Start button: a generic grid icon (not the Windows logo). Start holds search, which finds Install, the source
+     code, FAQ, Privacy and the legal notice, and a pinned GitHub tile.
    - Desktop icons: Tunero; a "Why trust it" folder in an Explorer window (code signature, source code, GPL-3.0, no
      telemetry, how undo works, checking the SHA-256, what it leaves out on purpose); Notepad with the changelog;
-     Settings with language (EN, DE) and theme (light, dark), which switch the whole desktop.
+     Settings with language (EN, DE) and theme (light, dark), which switch the whole desktop; and a GitHub shortcut
+     (a generic code icon with a shortcut arrow) that opens the repository in a new tab. The headline's last line
+     links to the source code too. Labels and line icons are dark on the light wallpaper and white on the dark one.
+   - Below the icons, in small print: Legal notice and Privacy. The start page has no footer, and the legal notice
+     has to be one click away from it.
    - Windows can be moved, minimized, maximized and closed; one open window at a time in the compact layout.
 
 ### Set pieces (WebGL)
@@ -102,8 +112,10 @@ The look is Windows 11; the labels are ours.
 
 `/classic/` (and `/de/classic/`): a calm, scrollable, static page that works without JavaScript. Download and package
 manager commands, the trust facts, the rating board (every check and tweak with its gaming rating), FAQ, privacy and
-legal links. It is the target of the taskbar's "Classic page" link, the `<noscript>` content, and the first link in the page for
-screen readers and keyboard users ("Skip to classic page").
+legal links. It is the target of the taskbar's link, the `<noscript>` content, and the first link in the page for
+screen readers and keyboard users. Visitors read its name as "Details and FAQ" (since 2026-12-16: "classic" read as an
+old version of the site that might be due for removal; it is what phones get and the only place for the package
+manager commands, the rating board and the questions). The address and the code keep "classic".
 
 ## Phones and small screens
 
@@ -113,7 +125,15 @@ than 900 px, or a touch screen under 500 px tall (held sideways); the query live
 
 A desktop browser made narrower than 900 px after the page loaded keeps the demo in its compact layout: Tunero fills
 the screen, a strip above it counts the demo PC's nags, startup programs and apps, and the other windows open as
-sheets.
+sheets. Install downloads there as everywhere on a Windows PC; on anything else (a tablet turned upright, a Mac) it
+copies the link to open on a PC.
+
+## Language
+
+English at `/`, German at `/de/`. An English page sends a visitor on to its German version when their browser asks for
+German before English (`navigator.languages`), before anything paints (`Base.astro`). A click on a language link (the
+classic page's switch, the demo's Settings) is kept in localStorage (`lang`) and wins from then on. Never the other
+way: a German address was asked for by name, and search engines, which read in English, have to reach it.
 
 ## Accessibility and motion
 
@@ -151,7 +171,9 @@ sheets.
   Chromium already there). The browser tests hold what broke once and was fixed by hand: windows in reach on a small
   screen, the focus on open, minimize and Esc, the session after a reload and a language switch, the boot once per
   visit, a session from an older deploy, no flash of the untouched PC, the visitor taking over the guided fix, a
-  notification that comes back visible, a comparison that changes nothing, and the wallpaper's stills and pixel cap.
+  notification that comes back visible, a comparison that changes nothing, the wallpaper's stills and pixel cap, the
+  demo label's whole text at every width, the links to the repository and the legal pages, the note after Install, and
+  the language following the browser.
   `accessibility.spec.ts` runs axe-core's WCAG 2 A and AA rules (`@axe-core/playwright`) on every kind of page in light
   and dark: the desktop, each window and Tunero page, the compact layout, the classic, legal and 404 pages. axe cannot
   judge the contrast of text over the wallpaper, so that stays a check by eye.

@@ -4,6 +4,7 @@
   import { onMount } from 'svelte';
   import { fade } from 'svelte/transition';
   import type { DesktopStrings } from '../i18n/desktop-en.ts';
+  import type { Links } from '../lib/desktop-data.ts';
   import { useStore } from './store.svelte.ts';
   import { animated, reducedMotion } from './motion.ts';
   import { setSplit } from './wallpaper/wallpaper.ts';
@@ -23,7 +24,7 @@
     download: string;
     version: string;
     classicHref: string;
-    links: { download: string; faq: string; privacy: string };
+    links: Links;
   } = $props();
   const store = useStore();
 

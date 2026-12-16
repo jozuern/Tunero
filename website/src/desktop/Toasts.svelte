@@ -10,8 +10,21 @@
   import { animated } from './motion.ts';
   import { toastSources, type ToastKey as Key } from './toasts.ts';
   import Icon from './Icon.svelte';
+  import DownloadNote from './DownloadNote.svelte';
 
-  let { copy, running, still = false }: { copy: DesktopStrings; running: boolean; /** The comparison: the first three that are live, standing still. */ still?: boolean } = $props();
+  let {
+    copy,
+    running,
+    still = false,
+    download,
+  }: {
+    copy: DesktopStrings;
+    running: boolean;
+    /** The comparison: the first three that are live, standing still. */
+    still?: boolean;
+    /** For the note after a click on Install: the version, and where the classic page says what to do when Windows warns. */
+    download?: { version: string; help: string };
+  } = $props();
   const store = useStore();
 
   const sources = toastSources(store);
@@ -52,6 +65,12 @@
     if (windowOpen && !(innerWidth >= 1500 && innerHeight >= 960)) untrack(() => shown.length > 1 && (shown = shown.slice(-1)));
   });
 
+  // The note after Install stands below them: the pile from the arrival shrinks to the newest one, so the stack does
+  // not grow over the widget on a laptop screen.
+  $effect(() => {
+    if (store.downloadNote) untrack(() => shown.length > 1 && (shown = shown.slice(-1)));
+  });
+
   // The arrival: on an untouched demo PC the nags pile up at once, three in a row, then come one at a time.
   $effect(() => {
     if (!running || still) return;
@@ -86,6 +105,9 @@
       <p>{toast.body}</p>
     </div>
   {/each}
+  {#if download && store.downloadNote}
+    <DownloadNote {copy} version={download.version} href={download.help} />
+  {/if}
 </div>
 
 <style>

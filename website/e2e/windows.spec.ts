@@ -86,17 +86,48 @@ test('narrower than 1180 px the taskbar search, and narrower than 900 px the rai
   for (const name of ['Tweaks', 'Changes']) await expect(tunero(page).getByRole('button', { name, exact: true })).toBeVisible();
 });
 
+for (const path of ['/', '/de/']) {
+  for (const width of [900, 959, 960, 1023, 1024, 1180, 1181, 1280, 1366, 1599, 1600, 1920]) {
+    test(`at ${width} px the taskbar of ${path} shows the whole demo label, and the tray gives way instead`, async ({ page }) => {
+      // "Nothing here touches your computer" was cut short with an ellipsis from 1024 to about 1340 px, the width of
+      // most laptops, while the tray kept a slot for every icon.
+      await page.setViewportSize({ width, height: 800 });
+      await visit(page, { saved: seen, path });
+      const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+      const [watermark, start, settings, install, right] = [
+        await box('.taskbar .watermark'),
+        await box('.taskbar [data-anchor="start"]'),
+        await box('.taskbar [data-taskbar="settings"]'),
+        await box('.taskbar .install'),
+        await box('.taskbar .right'),
+      ];
+      const cut = await page.locator('.taskbar .watermark span').evaluateAll((lines) => lines.filter((line) => line.scrollWidth > line.clientWidth + 1).length);
+      expect(cut, 'lines of the demo label that are cut short').toBe(0);
+      expect(watermark.x + watermark.width).toBeLessThanOrEqual(start.x);
+      expect(install.x).toBeGreaterThanOrEqual(settings.x + settings.width);
+      expect(right.x + right.width).toBeLessThanOrEqual(width);
+      // The chevron, the network and the sound always show, whatever else the tray has room for.
+      if (width < 900) return;
+      const fixed = page.locator('.taskbar .tray-apps > .tray-icon:first-child, .taskbar .tray > .tray-icon');
+      await expect(fixed).toHaveCount(3);
+      for (const icon of await fixed.all()) {
+        const at = (await icon.boundingBox())!;
+        expect(at.x).toBeGreaterThanOrEqual(install.x + install.width);
+        expect(at.x + at.width).toBeLessThanOrEqual(width);
+        await expect(icon).toBeInViewport({ ratio: 1 });
+      }
+    });
+  }
+}
+
 for (const width of [900, 1024, 1179, 1180, 1920]) {
-  test(`at ${width} px the watermark ends before Start, and nothing clips the focus ring of the Classic page link`, async ({ page }) => {
+  test(`at ${width} px nothing clips the focus ring of the Classic page link`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await visit(page, { saved: seen });
-    const watermark = (await page.locator('.taskbar .watermark').boundingBox())!;
     const start = (await page.locator('.taskbar [data-anchor="start"]').boundingBox())!;
     const corner = page.locator('.taskbar .corner');
     const link = (await corner.boundingBox())!;
     expect(link.x + link.width).toBeLessThanOrEqual(start.x);
-    // Where there is no room, the watermark shrinks to nothing (it clips its own text) instead of running under Start.
-    if (watermark.width > 0) expect(watermark.x + watermark.width).toBeLessThanOrEqual(start.x);
     // The ring is an outline 4 px outside the link; an ancestor that hides its overflow cut it to one thin line once.
     await corner.focus();
     const clipped = await corner.evaluate((link) => {

@@ -11,6 +11,7 @@
 
 ### Changed
 
+- **Website:** tunero.dev opens in German when the browser asks for German, links to GitHub, the legal notice and the privacy policy from the demo desktop, and says what to do about the SmartScreen warning after a click on Install. The demo label is no longer cut short on laptop screens, and the desktop icons can be read in light mode.
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
 
 ### Fixed

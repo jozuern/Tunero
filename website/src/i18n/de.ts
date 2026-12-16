@@ -8,10 +8,10 @@ const de: Strings = {
     title: 'Tunero, der PC-Optimierer für Windows 11',
     description:
       'Tunero prüft deinen Windows-11-PC auf das, was Spiele bremst, erklärt jede Änderung mit Quellen und kann jede Einstellung, die es ändert, rückgängig machen. Kostenlos, quelloffen, signiert.',
-    classicTitle: 'Tunero, der PC-Optimierer für Windows 11 (klassische Seite)',
   },
-  skip: 'Zur klassischen Seite',
-  noscript: 'Der Demo-PC braucht JavaScript. Alles über Tunero steht auch auf der klassischen Seite:',
+  skip: 'Zu Details und FAQ',
+  details: 'Details und FAQ',
+  noscript: 'Der Demo-PC braucht JavaScript. Alles über Tunero steht auch auf einer Seite:',
   skipContent: 'Zum Inhalt',
   notFound: {
     title: 'Seite nicht gefunden',
@@ -193,7 +193,7 @@ const de: Strings = {
         heading: 'Kurz gesagt',
         paragraphs: [
           ['Diese Website setzt keine Cookies, nutzt keine Analyse und keine Werbung und lädt keine Schriften, Skripte oder Bilder von anderen Servern. Sie besteht aus statischen Dateien.'],
-          ['Der Demo-PC auf der Startseite merkt sich den Farbmodus, den du wählst, ob du seine Animationseffekte und seinen Ton ein- oder ausgeschaltet hast, ob du seine Startanimation schon gesehen hast, und was du an ihm geändert hast, im Speicher deines Browsers. Das bleibt in deinem Browser und wird nirgendwohin gesendet. Dafür ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung nötig, weil die Demo diese Angaben braucht, um so zu funktionieren, wie du sie eingestellt hast; du kannst sie jederzeit in den Websitedaten deines Browsers löschen.'],
+          ['Die Website richtet sich nach der Spracheinstellung deines Browsers (deutsche Seiten, wenn er Deutsch vor Englisch bevorzugt) und merkt sich die Sprache, zu der du selbst wechselst. Der Demo-PC auf der Startseite merkt sich den Farbmodus, den du wählst, ob du seine Animationseffekte und seinen Ton ein- oder ausgeschaltet hast, ob du seine Startanimation schon gesehen hast, und was du an ihm geändert hast. Was sie sich merkt, bleibt im Speicher deines Browsers und wird nirgendwohin gesendet. Dafür ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung nötig, weil die Website diese Angaben braucht, um so zu funktionieren, wie du sie eingestellt hast; du kannst sie jederzeit in den Websitedaten deines Browsers löschen.'],
         ],
       },
       {

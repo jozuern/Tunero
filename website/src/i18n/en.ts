@@ -20,10 +20,12 @@ const en = {
     title: 'Tunero, the PC optimizer for Windows 11',
     description:
       'Tunero scans your Windows 11 PC for what slows games down, explains every change with sources and can undo every setting it changes. Free, open source, signed.',
-    classicTitle: 'Tunero, the PC optimizer for Windows 11 (classic page)',
   },
-  skip: 'Skip to classic page',
-  noscript: 'The demo PC needs JavaScript. Everything about Tunero is also on the classic page:',
+  /** The first link of the start page, for keyboards and screen readers: past the demo PC to the page that reads as a document. */
+  skip: 'Skip to details and FAQ',
+  /** The name of that page (the classic page, /classic/) wherever the site links to it. */
+  details: 'Details and FAQ',
+  noscript: 'The demo PC needs JavaScript. Everything about Tunero is also on one page:',
   /** The skip link on a page that is already the classic page or one of its neighbours. */
   skipContent: 'Skip to content',
   notFound: {
@@ -214,7 +216,7 @@ const en = {
         heading: 'In short',
         paragraphs: [
           ['This website sets no cookies, uses no analytics and no ads, and loads no fonts, scripts or images from other servers. It is made of static files.'],
-          ['The demo PC on the start page keeps the theme you pick, whether you turned its animation effects and its sound on or off, whether you have seen its start animation, and what you changed on it in the storage of your browser. That stays in your browser and is never sent anywhere. Storing it needs no consent under § 25 (2) no. 2 TDDDG, because the demo needs it to work the way you set it; you can delete it at any time in the site data of your browser.'],
+          ['The website follows the language setting of your browser (German pages when it prefers German over English) and keeps the language you switch to yourself. The demo PC on the start page keeps the theme you pick, whether you turned its animation effects and its sound on or off, whether you have seen its start animation, and what you changed on it. What is kept stays in the storage of your browser and is never sent anywhere. Storing it needs no consent under § 25 (2) no. 2 TDDDG, because the website needs it to work the way you set it; you can delete it at any time in the site data of your browser.'],
         ],
       },
       {

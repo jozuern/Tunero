@@ -20,10 +20,15 @@ export function desktopData(lang: Lang) {
     changelog: { entries: changelog(3), href: `${repo}/blob/main/CHANGELOG.md` },
     links: {
       download,
+      repo,
       faq: `${localPath(lang, '/classic/')}#faq`,
+      smartscreen: `${localPath(lang, '/classic/')}#smartscreen`,
       privacy: lang === 'de' ? '/de/datenschutz/' : '/privacy/',
+      legal: lang === 'de' ? '/de/impressum/' : '/legal/',
     },
   };
 }
 
 export type DesktopData = ReturnType<typeof desktopData>;
+/** Where the desktop's links lead: the download, the repository, and the pages around the demo. */
+export type Links = DesktopData['links'];

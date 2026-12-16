@@ -22,6 +22,12 @@
   /* The headline on the wallpaper (desktop/Hero.svelte). */
   --hero-ink: #0d1726;
   --hero-shadow: 0 1px 18px rgba(255, 255, 255, 0.6);
+  /* Small text and line icons on the wallpaper (desktop/DesktopIcons.svelte): dark on the light wallpaper, with a
+     tight light halo, where white labels could not be read. */
+  --desk-ink: #0d1726;
+  --desk-shadow: 0 0 3px rgba(255, 255, 255, 0.95), 0 0 10px rgba(255, 255, 255, 0.7);
+  --desk-hover: rgba(0, 0, 0, 0.06);
+  --desk-hover-stroke: rgba(0, 0, 0, 0.12);
 }
 
 :root[data-theme='dark'] {
@@ -44,6 +50,10 @@
   --acrylic-strong: rgba(36, 36, 36, 0.95);
   --hero-ink: #ffffff;
   --hero-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+  --desk-ink: #ffffff;
+  --desk-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  --desk-hover: rgba(255, 255, 255, 0.12);
+  --desk-hover-stroke: rgba(255, 255, 255, 0.18);
 }
 
 /* Without JavaScript nothing sets data-theme: follow the system then. */
@@ -66,6 +76,10 @@
     --shadow-window: 0 32px 64px rgba(0, 0, 0, 0.56), 0 2px 21px rgba(0, 0, 0, 0.55);
     --hero-ink: #ffffff;
     --hero-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+    --desk-ink: #ffffff;
+    --desk-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    --desk-hover: rgba(255, 255, 255, 0.12);
+    --desk-hover-stroke: rgba(255, 255, 255, 0.18);
     --acrylic: rgba(32, 32, 32, 0.8);
     --acrylic-strong: rgba(36, 36, 36, 0.95);
   }

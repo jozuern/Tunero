@@ -108,6 +108,9 @@ export function shatterGone(before: DemoState, after: DemoState, fresh: Change[]
   for (const element of document.querySelectorAll(selectors.join(','))) {
     if (element.getClientRects().length === 0 || element.closest('.minimized')) continue;
     const rect = element.getBoundingClientRect();
+    // Cut off by what holds it (the tray icons that do not fit, Taskbar.svelte): not on screen, so nothing bursts.
+    const clip = element.closest('[data-clip]')?.getBoundingClientRect();
+    if (clip && (rect.top >= clip.bottom || rect.bottom <= clip.top || rect.left >= clip.right || rect.right <= clip.left)) continue;
     shatter(element);
     element.classList.add('shattered');
     ripple(rect.left + rect.width / 2, rect.top + rect.height / 2, Math.max(rect.width, rect.height));

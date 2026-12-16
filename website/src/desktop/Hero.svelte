@@ -16,6 +16,7 @@
     checks,
     tweaks,
     download,
+    repo,
     ready,
     compact,
     settled,
@@ -24,6 +25,8 @@
     checks: number;
     tweaks: number;
     download: string;
+    /** The repository on GitHub. */
+    repo: string;
     /** The desktop shows (not before the start, not under the boot): the headline can be seen. */
     ready: boolean;
     /** The compact layout, below 900 px: no headline. */
@@ -86,9 +89,10 @@
       <button type="button" class="cta" onclick={watch}><Icon name="play" size={20} />{copy.hero.watch}</button>
       <button type="button" class="ghost" onclick={() => store.open('tunero')}>{copy.hero.self}</button>
     </div>
-    <p class="facts" style:--delay="600ms">
-      {fill(copy.hero.facts, checks, tweaks)}
+    <p class="facts" style:--delay="600ms">{fill(copy.hero.facts, checks, tweaks)}</p>
+    <p class="more" style:--delay="600ms">
       <button type="button" class="link" onclick={() => (store.compare = true)}><Icon name="split" size={16} />{copy.end.compare}</button>
+      <a class="out" href={repo} target="_blank" rel="noopener"><Icon name="code" size={16} />{copy.hero.source}</a>
     </p>
   </section>
 {/if}
@@ -246,11 +250,20 @@
     opacity: 0.7;
   }
 
-  .link {
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin: 8px 0 0;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  .link,
+  .out {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-left: 12px;
     padding: 0;
     border: none;
     background: none;

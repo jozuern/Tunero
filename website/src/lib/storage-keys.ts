@@ -8,6 +8,8 @@ export const storageKeys = {
   motion: 'motion',
   /** localStorage: on or off, the tray speaker. */
   sound: 'sound',
+  /** localStorage: en or de, once the visitor clicked a language link; it then wins over the browser's language. */
+  lang: 'lang',
   /** sessionStorage: the demo PC's state for this visit (lib/demo-state.ts). */
   demo: 'tunero-demo',
 } as const;
