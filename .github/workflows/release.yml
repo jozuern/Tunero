@@ -61,7 +61,7 @@ jobs:
         $version = ([xml](Get-Content src/Optimizer.App/Optimizer.App.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
         if ("v$version" -ne $env:TAG) { Write-Error "Tag $env:TAG does not match <Version>$version</Version> in Optimizer.App.csproj"; exit 1 }
 
-    # global.json pins the SDK exactly: a release must not ship a runtime that misses Microsoft's latest fixes.
+    # global.json names the SDK that setup-dotnet installs: a release must not ship a runtime that misses Microsoft's latest fixes.
     - name: SDK is the newest patch
       shell: pwsh
       run: ./scripts/check-sdk-current.ps1
@@ -115,7 +115,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
 
     steps:
-    # unsigned: no certificate yet, a release as before. await-signature: the tag run of a signed release, which ends
+    # unsigned: CODE_SIGNING_SUBJECT is not set; only a tag below 1.2.3 gets a release this way, every later one stops. await-signature: the tag run of a signed release, which ends
     # with a draft holding Tunero-unsigned.exe. signed: the second run, which finishes that draft.
     - name: Mode
       id: mode

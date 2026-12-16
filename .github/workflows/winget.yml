@@ -71,8 +71,8 @@ jobs:
         "Verified Tunero.exe SHA-256 $hash" | Out-File -Encoding utf8 -Append $env:GITHUB_STEP_SUMMARY
         "VERIFIED_SHA256=$hash" >> $env:GITHUB_ENV
 
-    # wingetcreate update needs the package in winget-pkgs: the first version is submitted by hand
-    # (scripts/winget-manifest.ps1), and until it is merged this job ends here without an error.
+    # wingetcreate update needs the package in winget-pkgs. It has been there since 2026-12-14 (1.6.0, submitted by hand
+    # with scripts/winget-manifest.ps1); should it ever be missing, the steps below are skipped with a note in the summary.
     - name: Package already in winget
       shell: pwsh
       env:

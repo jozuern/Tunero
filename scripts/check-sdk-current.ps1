@@ -2,8 +2,8 @@
 #
 #   pwsh scripts/check-sdk-current.ps1 [-WarnOnly]
 #
-# global.json pins the SDK exactly (rollForward "patch"), so the runtime inside the self-contained exe changes only with
-# a commit, never because a build machine has a newer SDK. The other side: Microsoft's monthly runtime fixes, often
+# global.json names the SDK, which CI and the release install exactly, so the runtime inside the released exe changes only
+# with a commit, never because a build machine has a newer SDK (rollForward "patch" lets a PC without it take a newer patch). The other side: Microsoft's monthly runtime fixes, often
 # security fixes, reach the exe only once the pin moves (Dependabot's dotnet-sdk pull request, then licenses.json and
 # THIRD-PARTY-NOTICES.md). The release workflow runs this and stops; CI runs it with -WarnOnly and shows a warning.
 param([switch]$WarnOnly)

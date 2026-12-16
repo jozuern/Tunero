@@ -69,8 +69,8 @@ CONTRIBUTING: impact 0 to 5 only as far as the evidence goes.
   milliseconds on the route.
 - HAGS, Game Mode, power plan comparisons, optimizations for windowed games: no measurement newer than 2020 that changes
   the ratings.
-- NVIDIA Ultra Low Latency through undocumented values, forced Resizable BAR, forcing the native NVMe driver: risky and
-  undocumented, see not-included.md.
+- NVIDIA Ultra Low Latency through undocumented values and forced Resizable BAR: risky and undocumented, see
+  not-included.md. Forcing the native NVMe driver: risky and undocumented as well, not offered.
 - AMD Anti-Lag or Chill control: measured 0.5 to 1.9 ms in one game, but the settings library (ADLX) is under AMD's own
   license, which needs a review before it can go into a GPL-3.0-only exe.
 

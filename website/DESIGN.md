@@ -36,14 +36,14 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
    names for it, which on this PC carries the rating the catalog gives it when turbo is blocked (4, with the app's
    reason). As in the app, a rating of 0 shows no mark; the detail pane says "No FPS effect".
 3. **Fixing.** Fix a finding, switch a tweak on, or turn on a whole category with the app's "Turn on" button. Each change shows what it writes (registry key and value
-   from the catalog, or the service and its start type) and the desktop reacts at the same moment: the toast stops,
+   from the catalog, or the power plan setting with its old and new value) and the desktop reacts at the same moment: the toast stops,
    the tray icon goes, the Start ad goes, the startup list shrinks, removed apps fly out of Start. Every desktop effect
    is something that tweak really does. No frame rates, no speed numbers.
 4. **Undo.** Changes page, Undo all: the desktop rewinds change by change, back to the cluttered state, except the removed
    apps, which stay removed as in the app (only the Microsoft Store brings them back).
 5. **The desktop is the navigation.**
-   - Taskbar: an Install Tunero button that is always there, and an "Exit to classic page" link.
-   - Start button: the Tunero mark (not the Windows logo). Start holds search, which finds Install, FAQ and Privacy.
+   - Taskbar: an Install Tunero button that is always there, and a "Classic page" link.
+   - Start button: a generic grid icon (not the Windows logo). Start holds search, which finds Install, FAQ and Privacy.
    - Desktop icons: Tunero; a "Why trust it" folder in an Explorer window (code signature, source code, GPL-3.0, no
      telemetry, how undo works, checking the SHA-256, what it leaves out on purpose); Notepad with the changelog;
      Settings with language (EN, DE) and theme (light, dark), which switch the whole desktop.
@@ -74,8 +74,9 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
   flight, each on a fixed eased path (drift out, wait, arc into the target), leaving in a stream; the ripple bends
   the picture like glass with a thin rim, slows as it grows, is sized by what burst and is gone in 1.8 s.
 - **Watch Tunero fix it** (`guide.ts`, plan in `lib/autoplay.ts`): a cursor clicks the real buttons page by page, the
-  clicks a visitor would make (Fix, Turn on per group, each startup switch, Remove per app). The app has no fix-all
-  button and the demo does not pretend it has one. Any key or click takes over. About 30 seconds. The cursor moves like
+  clicks a visitor would make (Fix, Turn on per group, each startup switch, Remove per app). The app has no button that does all
+  of this (Apply recommended covers fixes and recommended tweaks, not startup programs or apps), and the demo does not
+  pretend it has one. Any key or click takes over. About 30 seconds. The cursor moves like
   a hand (timed by distance), rests on a button in its hover state before it presses it, and the page glides to the next
   one; a caption above the take-over hint names the step ("Step 1 of 4: Fix what the scan found"). Each click is seen
   where it lands: a fixed problem flashes green, its mark pops and what it wrote unfolds; a group's switches flip one
@@ -101,7 +102,7 @@ The look is Windows 11; the labels are ours.
 
 `/classic/` (and `/de/classic/`): a calm, scrollable, static page that works without JavaScript. Download and package
 manager commands, the trust facts, the rating board (every check and tweak with its gaming rating), FAQ, privacy and
-legal links. It is the target of "Exit to classic page", the `<noscript>` content, and the first link in the page for
+legal links. It is the target of the taskbar's "Classic page" link, the `<noscript>` content, and the first link in the page for
 screen readers and keyboard users ("Skip to classic page").
 
 ## Phones and small screens
@@ -136,11 +137,12 @@ sheets.
 - `src/lib/demo-state.ts` and `src/lib/windows.ts`: what the demo state does and where the windows go, without the DOM
   and tested with node; `src/desktop/store.svelte.ts` holds them in Svelte runes, and `src/desktop/effects.ts` shows
   each change on the desktop (shatter, trail).
-- `src/i18n/en.ts`, `de.ts`: all site copy.
+- `src/i18n/en.ts`, `de.ts`: the copy of the classic page and the pages around it; `desktop-en.ts`, `desktop-de.ts`:
+  the demo desktop's copy.
 - Fonts: Segoe UI Variable and Cascadia Mono where Windows has them, `system-ui` and `ui-monospace` elsewhere. No web
   fonts.
 - Budget: at most 150 KB of JavaScript (gzip) for the desktop island, first paint of the desktop under 1.5 s on a
-  mid range laptop. Today about 73 KB; the build fails above the budget. `astro.config.mjs` adds `modulepreload` links
+  mid range laptop. Today about 78 KB; the build fails above the budget. `astro.config.mjs` adds `modulepreload` links
   for the island's scripts, so they load with the page instead of after it, and the page asks for the wallpaper's still
   with the page.
 - Checks: `npm run build` runs `astro check` (the .astro and .ts files), `svelte-check` with warnings as errors (the

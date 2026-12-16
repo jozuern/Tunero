@@ -102,7 +102,7 @@ const de: Strings = {
     title: 'Eine 5 gibt es nur für Probleme, die der Scan findet. Für keinen Tweak.',
     body: (tweaks, matter) => [
       'Prüfungen und Tweaks teilen sich eine Skala für Spiele, von 0 bis 5. Den größten Unterschied machen Probleme, die der Scan findet, etwa ein Monitor unter seiner Bildwiederholrate oder eine CPU, die beim Basistakt festhängt.',
-      `Von den ${tweaks} Tweaks können ${matter} bei Spielen eine Rolle spielen, manche nur auf manchen PCs: „CPU-Turbo wiederherstellen“ hat eine 4, wo der Energiesparplan die CPU beim Basistakt hält, und überall sonst eine 0. Die App bewertet jeden Tweak für den PC, auf dem sie läuft, und zeigt die Wertung neben jeder Prüfung und jedem Tweak als Zahl und fünf Balken.`,
+      `Von den ${tweaks} Tweaks können ${matter} bei Spielen eine Rolle spielen, manche nur auf manchen PCs: „CPU-Turbo wiederherstellen“ hat eine 4, wo der Energiesparplan die CPU beim Basistakt hält, und überall sonst eine 0. Die App bewertet jeden Tweak für den PC, auf dem sie läuft, und zeigt eine Wertung über 0 neben der Prüfung oder dem Tweak als Zahl und fünf Balken; bei 0 zeigt sie nichts.`,
     ],
     all: (checks, tweaks) => `Hier stehen alle ${checks} Prüfungen und alle ${tweaks} Tweaks, jeweils in der Zeile ihrer höchsten Wertung.`,
     rowLabel: (level) => `Wirkung ${level}`,
@@ -134,7 +134,7 @@ const de: Strings = {
       {
         id: 'schneller',
         q: 'Laufen meine Spiele damit schneller?',
-        a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: Ein Monitor auf 60 Hz, Arbeitsspeicher ohne sein XMP- oder EXPO-Profil oder ein Prozessor, der auf seinem Basistakt festhängt, kostet viel FPS, und Tunero behebt das oder sagt dir, wie. Die meisten Tweaks betreffen Datenschutz, den Browser und Windows und sind für Spiele mit 0 bewertet; die, die etwas bringen können, werden für deinen PC bewertet, und jede Seite sagt, wie belastbar die Belege sind. Auf der Seite Zustand gibt es einen Frametime-Benchmark, damit du den Unterschied in deinen eigenen Spielen messen kannst.',
+        a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: Ein Monitor auf 60 Hz, Arbeitsspeicher ohne sein XMP- oder EXPO-Profil oder ein Prozessor, der auf seinem Basistakt festhängt, kostet viel FPS, und Tunero behebt das oder sagt dir, wie. Die meisten Tweaks betreffen Datenschutz, den Browser und Windows und sind für Spiele mit 0 bewertet; die, die etwas bringen können, werden für deinen PC bewertet, und jede Seite sagt, wie belastbar die Belege sind. Auf der Seite Zustand gibt es einen FPS-Benchmark, damit du den Unterschied in deinen eigenen Spielen messen kannst.',
       },
       {
         id: 'smartscreen',
@@ -159,7 +159,7 @@ const de: Strings = {
       {
         id: 'entfernen',
         q: 'Kann ich es vollständig entfernen?',
-        a: '„Deinstallieren“ in den Einstellungen bietet an, vorher jede Änderung rückgängig zu machen. Dann entfernt es die exe, seinen Datenordner und seinen Eintrag im Startmenü, bei einer installierten Kopie auch ihren Ordner unter Programme und ihren Eintrag unter Installierte Apps. „Deinstallieren“ in den Windows-Einstellungen unter Apps macht dasselbe. Bei einer Kopie aus Chocolatey oder Scoop bietet „Deinstallieren“ in den Einstellungen das Rückgängigmachen genauso an und führt dann choco uninstall oder scoop uninstall für dich aus. Der Paketmanager allein lässt deine Änderungen bestehen und behält den Datenordner mit ihren Sicherungen: Wenn Tunero ihn nicht starten kann und dir stattdessen den Befehl zeigt, oder wenn du direkt mit ihm deinstallierst, mach deine Änderungen vorher auf der Seite Änderungen rückgängig.',
+        a: '„Deinstallieren“ in den Einstellungen bietet an, vorher jede Änderung rückgängig zu machen. Dann entfernt es die exe, seinen Datenordner und seinen Eintrag im Startmenü, bei einer installierten Kopie auch ihren Ordner unter Programme und ihren Eintrag unter Installierte Apps. „Deinstallieren“ in den Windows-Einstellungen unter Apps macht dasselbe. Bei einer Kopie aus winget, Chocolatey oder Scoop bietet „Deinstallieren“ in den Einstellungen das Rückgängigmachen genauso an und führt dann winget uninstall, choco uninstall oder scoop uninstall für dich aus. Der Paketmanager allein lässt deine Änderungen bestehen und behält den Datenordner mit ihren Sicherungen: Wenn Tunero ihn nicht starten kann und dir stattdessen den Befehl zeigt, oder wenn du direkt mit ihm deinstallierst, mach deine Änderungen vorher auf der Seite Änderungen rückgängig.',
       },
     ],
   },

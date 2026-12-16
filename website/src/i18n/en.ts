@@ -1,4 +1,4 @@
-// All English copy of the site. de.ts has the same shape (Strings), so a missing key fails the type check.
+// The English copy of the classic page and the pages around it (the demo desktop has desktop-en.ts). de.ts has the same shape (Strings), so a missing key fails the type check.
 
 /** A paragraph with links in it: plain text and links, in reading order. */
 export type Rich = (string | { text: string; href: string; lang?: 'en' | 'de' })[];
@@ -117,7 +117,7 @@ const en = {
     title: 'Only problems the scan finds rate 5. No tweak does.',
     body: (tweaks: number, matter: number) => [
       'Checks and tweaks share one scale for games, from 0 to 5. The largest gains come from problems the scan finds, such as a monitor below its refresh rate or a processor held at its base clock.',
-      `Of the ${tweaks} tweaks, ${matter} can matter for games, some only on some PCs: Restore processor turbo rates 4 where the power plan holds the processor at its base clock, and 0 everywhere else. The app rates each tweak for the PC it runs on and shows the rating next to every check and tweak, as a number and five bars.`,
+      `Of the ${tweaks} tweaks, ${matter} can matter for games, some only on some PCs: Restore processor turbo rates 4 where the power plan holds the processor at its base clock, and 0 everywhere else. The app rates each tweak for the PC it runs on and shows a rating above 0 next to the check or tweak, as a number and five bars; a rating of 0 shows no mark.`,
     ],
     all: (checks: number, tweaks: number) => `Here are all ${checks} checks and all ${tweaks} tweaks, each in the row of its highest rating.`,
     rowLabel: (level: number) => `Rated ${level}`,
@@ -155,7 +155,7 @@ const en = {
       {
         id: 'faster',
         q: 'Will it make my games faster?',
-        a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, memory without its XMP or EXPO profile, or a processor held at its base clock costs a lot of frame rate, and Tunero fixes it or tells you how. Most tweaks are about privacy, the browser and Windows and are rated 0 for games; the ones that can matter are rated for your PC, and each page says how solid the evidence is. The Health page has a frame time benchmark, so you can measure the difference in your own games.',
+        a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, memory without its XMP or EXPO profile, or a processor held at its base clock costs a lot of frame rate, and Tunero fixes it or tells you how. Most tweaks are about privacy, the browser and Windows and are rated 0 for games; the ones that can matter are rated for your PC, and each page says how solid the evidence is. The Health page has a frame rate benchmark, so you can measure the difference in your own games.',
       },
       {
         id: 'smartscreen',
@@ -180,7 +180,7 @@ const en = {
       {
         id: 'remove',
         q: 'Can I remove it completely?',
-        a: 'Settings > Uninstall offers to undo every change first. Then it removes the exe, its data folder and its Start menu entry, and for an installed copy also its Program Files folder and its entry under Installed apps. Uninstall under Windows Settings > Apps does the same. For a copy from Chocolatey or Scoop, Settings > Uninstall offers the same undo and then runs choco uninstall or scoop uninstall for you. The package manager on its own leaves your changes in place and keeps the data folder with their backups: when Tunero cannot start it and shows the command instead, or when you uninstall with it directly, undo your changes on the Changes page first.',
+        a: 'Settings > Uninstall offers to undo every change first. Then it removes the exe, its data folder and its Start menu entry, and for an installed copy also its Program Files folder and its entry under Installed apps. Uninstall under Windows Settings > Apps does the same. For a copy from winget, Chocolatey or Scoop, Settings > Uninstall offers the same undo and then runs winget uninstall, choco uninstall or scoop uninstall for you. The package manager on its own leaves your changes in place and keeps the data folder with their backups: when Tunero cannot start it and shows the command instead, or when you uninstall with it directly, undo your changes on the Changes page first.',
       },
     ],
   },
