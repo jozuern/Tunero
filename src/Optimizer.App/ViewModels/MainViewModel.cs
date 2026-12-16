@@ -272,6 +272,14 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// card said only "Nothing to recommend", and the page looked as if the click had done nothing.
     /// </summary>
     [ObservableProperty] private string? _recommendationsAppliedText;
+
+    /// <summary>
+    /// The Overview's way to the pages that free space and shorten the start, with what the scan found. People who come
+    /// because the PC is full or slow found no word about either on the page they start on.
+    /// </summary>
+    [ObservableProperty] private string _cleanupCardText = "";
+
+    [ObservableProperty] private string _startupCardText = "";
     [ObservableProperty] private bool _virusTotalConfigured;
     [ObservableProperty] private ProfileOption? _selectedProfile;
     [ObservableProperty] private bool _onlyProfile = true;

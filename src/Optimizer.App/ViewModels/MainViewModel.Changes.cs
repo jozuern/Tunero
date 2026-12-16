@@ -29,6 +29,10 @@ public sealed partial class MainViewModel
             case FindingItemViewModel { Fix: { } fix }:
                 await Runner.ApplyAsync(fix);
                 break;
+            case FindingItemViewModel { OpensPage: { } page }:
+                SelectedItem = null;
+                CurrentPage = page;
+                break;
         }
     }
 

@@ -15,6 +15,8 @@
 - **Website:** short laptop browser windows no longer cut the headline or pile notifications over the widget, Start's search finds winget, uninstall, Windows versions and the bug form, the demo's tweaks and the rating board link to their sources, and the details page has jump links, two more questions and a way to send the link from a phone to the PC.
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
 - **Search:** finds the words people type for cleaning up, slow starts, removing programs, antivirus and undo, in English and German; German keywords with umlauts match again.
+- **Overview:** a section "Free up space and start faster" leads to Cleanup (with the free space on the system drive), Startup and Remove apps; the checks for startup programs and low disk space open their page from the details.
+- **Startup:** entries that start come before those that are off, and with Technical details off the note on "Needs attention" is one short line.
 - **Confirmation:** Apply recommended lists the changes by name first; with Technical details off the exact registry values are one click away; and before the first change of a session a note says that Tunero creates a restore point and lifts the one-a-day limit for it.
 - **Numbers that add up:** the Overview verdict counts problems on both pages and says how many are under Manual checks; the Tweaks header counts what its groups count and, with a search or filter, the rows shown. After Apply recommended the Overview says how many changes Tunero made with a link to them, and the result names what failed instead of "0 failed, 0 skipped".
 - **Tweaks:** a setting that is partly on says "Partly on" and that Turn on sets the rest, not "Already set".

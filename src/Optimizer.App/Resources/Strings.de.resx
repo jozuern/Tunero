@@ -1811,6 +1811,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Startup_AttentionOne" xml:space="preserve"><value>1 braucht Aufmerksamkeit.</value></data>
   <data name="Startup_Attention" xml:space="preserve"><value>{0} brauchen Aufmerksamkeit.</value></data>
   <data name="Startup_AttentionHelp" xml:space="preserve"><value>Aufmerksamkeit heißt: nicht signiert, über ein Skript gestartet oder an einer ungewöhnlichen Stelle eingetragen. Das ist ein Grund hinzusehen, für sich aber kein Zeichen für Schadsoftware: Viele kleine oder ältere Tools sind nicht signiert. Einen Eintrag, den du nicht kennst, kannst du ab- und wieder einschalten.</value></data>
+  <data name="Startup_AttentionHelpShort" xml:space="preserve"><value>Aufmerksamkeit ist ein Grund hinzusehen, kein Zeichen für Schadsoftware: Viele kleine Programme sind nicht signiert.</value></data>
   <data name="Startup_Showing" xml:space="preserve"><value>{0} von {1} werden gezeigt.</value></data>
   <data name="Bench_StepOf" xml:space="preserve"><value>Schritt {0} von 4</value></data>
   <data name="Bench_StepLabelDone" xml:space="preserve"><value>Fertig</value></data>
@@ -1827,6 +1828,12 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Dash_VerdictManualOne" xml:space="preserve"><value>Ein Problem gefunden, unter Manuelle Prüfungen.</value></data>
   <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} Probleme gefunden, unter Manuelle Prüfungen.</value></data>
   <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} Probleme bremsen diesen PC, {1} davon unter Manuelle Prüfungen.</value></data>
+  <data name="Fix_OpenPage" xml:space="preserve"><value>Seite öffnen</value></data>
+  <data name="Dash_SpaceTitle" xml:space="preserve"><value>Platz schaffen und schneller starten</value></data>
+  <data name="Dash_CardCleanup" xml:space="preserve"><value>Auf {0} sind {1} von {2} frei. Temporäre Dateien löschen und den Papierkorb leeren.</value></data>
+  <data name="Dash_CardCleanupPlain" xml:space="preserve"><value>Temporäre Dateien löschen und den Papierkorb leeren.</value></data>
+  <data name="Dash_CardStartupPlain" xml:space="preserve"><value>Sieh nach, was mit Windows startet, und schalte ab, was du nicht gleich brauchst.</value></data>
+  <data name="Dash_CardDebloat" xml:space="preserve"><value>Vorinstallierte Apps und Programme entfernen, die du nicht nutzt.</value></data>
   <data name="Rec_Applied" xml:space="preserve"><value>Tunero hat auf diesem PC {0} Änderungen gemacht; jede lässt sich rückgängig machen.</value></data>
   <data name="Rec_AppliedOne" xml:space="preserve"><value>Tunero hat auf diesem PC eine Änderung gemacht; sie lässt sich rückgängig machen.</value></data>
   <data name="Result_BatchApplied" xml:space="preserve"><value>Angewendet: {0}.</value></data>

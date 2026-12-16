@@ -352,6 +352,16 @@ public sealed partial class MainViewModel
         TweaksSummary = parts.Count == 0 ? total : $"{total}: {string.Join(", ", parts)}";
     }
 
+    /// <summary>The captions of the Overview's cards to Cleanup and Startup: the system drive's free space.</summary>
+    private void BuildSpaceCards()
+    {
+        var system = Profile?.Storage?.Volumes.FirstOrDefault(v => v.IsSystem && v.SizeBytes > 0);
+        CleanupCardText = system is null ? Loc.Instance["Dash_CardCleanupPlain"]
+            : Loc.Instance.Format("Dash_CardCleanup", system.Root.TrimEnd('\\'), CleanupViewModel.Size(system.FreeBytes), CleanupViewModel.Size(system.SizeBytes));
+        // No count: the scan's (enabled programs of other publishers) matches none of the Startup page's numbers.
+        StartupCardText = Loc.Instance["Dash_CardStartupPlain"];
+    }
+
     /// <summary>The tweaks of the Overview's plan, fixes and what it leaves out included.</summary>
     private HashSet<string> PlanTweakIds() => _state.Plan.Items.Concat(_state.Plan.Excluded).Select(i => i.Tweak.Id).ToHashSet(StringComparer.Ordinal);
 
@@ -517,6 +527,7 @@ public sealed partial class MainViewModel
 
     private void BuildRecommendations()
     {
+        BuildSpaceCards();
         var lang = Loc.Instance.Language;
         string Reason(RecommendedItem i) =>
             i.FixesFinding is { } f ? Loc.Instance.Format("Rec_Fixes", new FindingItemViewModel(f, lang).Title)

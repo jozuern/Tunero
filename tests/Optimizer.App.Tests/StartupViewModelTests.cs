@@ -114,7 +114,8 @@ public sealed class StartupViewModelTests : IDisposable
     public void TheOpenTabListsOnlyItsEntries()
     {
         var vm = Page();
-        Assert.Equal(["Steam", "Discord", "Vendor Logon Task"], vm.Rows.Select(r => r.Name));
+        // What starts comes first; Steam is off.
+        Assert.Equal(["Discord", "Vendor Logon Task", "Steam"], vm.Rows.Select(r => r.Name));
         Assert.False(vm.ShowServicesHint);
 
         vm.SelectedTab = (int)StartupTab.Tasks;

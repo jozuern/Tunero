@@ -4,6 +4,7 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:v="clr-namespace:Optimizer.App.Views"
              xmlns:l="clr-namespace:Optimizer.App.Services"
+             xmlns:vm="clr-namespace:Optimizer.App.ViewModels"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <UserControl.Resources>
         <!-- Settings that work against the profile: a section of their own, so they do not read as part of the
@@ -248,6 +249,53 @@
                                             Visibility="{Binding IgnoredTweaksText, Converter={StaticResource NullToVisibility}}" />
                     </StackPanel>
                 </ui:Card>
+            </StackPanel>
+
+            <!-- Free up space and start faster: the pages for it, with what the scan found, in every profile -->
+            <StackPanel>
+                <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Dash_SpaceTitle}" />
+                <v:ClickCard Style="{StaticResource {x:Type ui:CardControl}}" Focusable="True" Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}"
+                             AutomationProperties.Name="{l:Tr Nav_Cleanup}" AutomationProperties.HelpText="{Binding CleanupCardText}"
+                             Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Cleanup}">
+                    <ui:CardControl.Icon>
+                        <ui:SymbolIcon Symbol="Broom24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    </ui:CardControl.Icon>
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Nav_Cleanup}" />
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding CleanupCardText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:SymbolIcon Symbol="ChevronRight20" FontSize="16" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </v:ClickCard>
+                <v:ClickCard Style="{StaticResource {x:Type ui:CardControl}}" Focusable="True" Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}"
+                             AutomationProperties.Name="{l:Tr Nav_Startup}" AutomationProperties.HelpText="{Binding StartupCardText}"
+                             Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Startup}">
+                    <ui:CardControl.Icon>
+                        <ui:SymbolIcon Symbol="Rocket24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    </ui:CardControl.Icon>
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Nav_Startup}" />
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding StartupCardText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:SymbolIcon Symbol="ChevronRight20" FontSize="16" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </v:ClickCard>
+                <v:ClickCard Style="{StaticResource {x:Type ui:CardControl}}" Focusable="True" Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}"
+                             AutomationProperties.Name="{l:Tr Nav_Debloat}" AutomationProperties.HelpText="{l:Tr Dash_CardDebloat}"
+                             Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Debloat}">
+                    <ui:CardControl.Icon>
+                        <ui:SymbolIcon Symbol="Delete24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    </ui:CardControl.Icon>
+                    <ui:CardControl.Header>
+                        <StackPanel>
+                            <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Nav_Debloat}" />
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Dash_CardDebloat}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </ui:CardControl.Header>
+                    <ui:SymbolIcon Symbol="ChevronRight20" FontSize="16" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </v:ClickCard>
             </StackPanel>
 
             <!-- Settings that work against the profile, at the page end when the verdict is about something else -->
