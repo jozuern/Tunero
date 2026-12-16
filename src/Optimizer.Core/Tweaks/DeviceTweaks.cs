@@ -14,6 +14,9 @@ public static class DeviceTweaks
 {
     public const string MsiDoc = "device.msiMode";
     public const string AffinityDoc = "device.interruptAffinity";
+
+    /// <summary>Between the device and the logical processor in an interrupt affinity tweak's subject.</summary>
+    public const string CpuSeparator = " > CPU ";
     public const string NvidiaGameDoc = "nvidia.gameMaxPerformance";
 
     public static IReadOnlyList<string> DocIds => [MsiDoc, AffinityDoc, NvidiaGameDoc];
@@ -87,7 +90,7 @@ public static class DeviceTweaks
         return new TweakDefinition
         {
             Id = $"device.affinity.{d.Kind}.{TweakIds.Slug(d.InstanceId)}",
-            Subject = $"{d.Name} > CPU {logicalProcessor}",
+            Subject = $"{d.Name}{CpuSeparator}{logicalProcessor}",
             Docs = AffinityDoc,
             Category = "Expert",
             Impact = new ImpactInfo { Gaming = 0, Basis = "disputed", Effect = ["latency"] },

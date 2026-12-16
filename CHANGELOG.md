@@ -15,6 +15,9 @@
 - **Website:** short laptop browser windows no longer cut the headline or pile notifications over the widget, Start's search finds winget, uninstall, Windows versions and the bug form, the demo's tweaks and the rating board link to their sources, and the details page has jump links, two more questions and a way to send the link from a phone to the PC.
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
 - **Search:** finds the words people type for cleaning up, slow starts, removing programs, antivirus and undo, in English and German; German keywords with umlauts match again.
+- **Device interrupts:** each row names its change, "MSI mode: device" or "Interrupt affinity: device on logical processor 2", and the two kinds are listed apart.
+- **Rating marks:** a disputed rating draws pale bars instead of outlines, which read as "10" next to the number, and its tooltip says why.
+- **Wording:** "Worth a look" instead of "Info" for notes, "Preview" for untested tweaks; German says "Arbeitsspeicher" or "RAM" where it meant memory, and the Storage and uninstall texts read more plainly.
 - **Overview:** a section "Free up space and start faster" leads to Cleanup (with the free space on the system drive), Startup and Remove apps; the checks for startup programs and low disk space open their page from the details.
 - **Startup:** entries that start come before those that are off, and with Technical details off the note on "Needs attention" is one short line.
 - **Confirmation:** Apply recommended lists the changes by name first; with Technical details off the exact registry values are one click away; and before the first change of a session a note says that Tunero creates a restore point and lifts the one-a-day limit for it.

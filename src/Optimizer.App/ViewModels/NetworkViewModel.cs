@@ -84,7 +84,7 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
     private static string? SharedFacts(IReadOnlyCollection<TweakItemViewModel> rows)
     {
         if (rows.Count == 0) return null;
-        // "Impact 1 of 5. Affects: 1 % lows. Not yet tested on a real PC", in the words of a row's line
+        // "Impact 1 of 5. Affects: 1 % lows. Preview", in the words of a row's line
         static string Facts(TweakItemViewModel r) => string.Join(". ", new[]
         {
             r.ImpactText,
@@ -181,10 +181,11 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
         var engine = services.Engine;
         GameProfiles.Clear();
         DeviceTweaks.Clear();
-        foreach (var s in Owner.DeviceStates.OrderBy(s => s.Tweak.Subject, StringComparer.CurrentCultureIgnoreCase))
+        // By title: MSI mode rows, then interrupt affinity rows, each by device.
+        foreach (var item in Owner.DeviceStates.Select(s => new TweakItemViewModel(s, lang, engine, Owner, subjectAsTitle: true))
+                     .OrderBy(i => i.Title, StringComparer.CurrentCultureIgnoreCase))
         {
-            var item = new TweakItemViewModel(s, lang, engine, Owner, subjectAsTitle: true);
-            if (s.Tweak.Id.StartsWith("nvidia.game.", StringComparison.Ordinal)) GameProfiles.Add(item);
+            if (item.Tweak.Id.StartsWith("nvidia.game.", StringComparison.Ordinal)) GameProfiles.Add(item);
             else DeviceTweaks.Add(item);
         }
         GpuTweaks.Clear();

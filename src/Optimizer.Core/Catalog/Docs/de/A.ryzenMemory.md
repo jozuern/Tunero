@@ -1,4 +1,4 @@
-# Speichergeschwindigkeit bei Ryzen
+# RAM-Geschwindigkeit bei Ryzen
 
 ## Zusammenfassung
 ::: variant aboveSync

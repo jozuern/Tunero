@@ -485,7 +485,7 @@ Build the ISOs in PCO-Test with the published exe: `Tunero.exe --build-media <re
 
 The plan runs in one Hyper-V VM (PCO-Test, Windows 11 26H2 Pro, not activated), plus throwaway VMs installed from Tunero's install media (section 7). What needs hardware a VM does not have,
 or a Windows setup other than that VM, is not tested by the project and stays marked: tweaks that are not proven carry
-the **Not yet tested on a real PC** badge and are never part of "Apply recommended". Reports from real PCs are welcome
+the **Preview** tag and are never part of "Apply recommended". Reports from real PCs are welcome
 ([issues](https://github.com/jozuern/Tunero/issues)).
 
 Real hardware:

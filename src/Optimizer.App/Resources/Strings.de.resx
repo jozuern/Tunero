@@ -16,7 +16,7 @@
   <data name="Dash_GameAccess" xml:space="preserve"><value>Spielzugang</value></data>
   <data name="Dash_GameAccessHint" xml:space="preserve"><value>Sicherheitsfunktionen, die strenge Anti-Cheats von Spielen wie Valorant, FACEIT oder Call of Duty vor dem Spielstart prüfen. Fehlt eine, können diese Spiele den Start verweigern. Zählt nicht zur Eignung.</value></data>
   <data name="Advisor_Title" xml:space="preserve"><value>Manuelle Prüfungen</value></data>
-  <data name="Advisor_Hint" xml:space="preserve"><value>Dinge, die Tunero nicht selbst ändern kann, in Windows, im BIOS oder an der Hardware, etwa BIOS-Einstellungen, Speichersteckplätze, Firmware-Updates und unerwartete Abschaltungen. Wähle einen Punkt aus, um zu lesen, was zu tun ist.</value></data>
+  <data name="Advisor_Hint" xml:space="preserve"><value>Dinge, die Tunero nicht selbst ändern kann, in Windows, im BIOS oder an der Hardware, etwa BIOS-Einstellungen, RAM-Steckplätze, Firmware-Updates und unerwartete Abschaltungen. Wähle einen Punkt aus, um zu lesen, was zu tun ist.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>Systeminfo</value></data>
   <data name="Hw_Hint" xml:space="preserve"><value>Alles, was der Scan ausgelesen hat. Es wurde nichts geändert.</value></data>
   <data name="Hw_Os" xml:space="preserve"><value>Windows</value></data>
@@ -76,7 +76,7 @@
   <data name="Nav_Changes" xml:space="preserve"><value>Änderungen</value></data>
   <data name="Tweaks_Title" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Tweaks_Hint" xml:space="preserve"><value>Windows-Einstellungen, die Tunero für dich ändern kann. Klicke auf eine Zeile, um zu sehen, was sie ändert und ob sich das rückgängig machen lässt, und nutze dann ihren Schalter.</value></data>
-  <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>Zahl und Balken zeigen, wie viel ein Tweak deinem Profil bringt, von 0 (nichts) bis 5 (groß), soweit die Belege reichen. Umrandete Balken: Die Wirkung ist umstritten.</value></data>
+  <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>Zahl und Balken zeigen, wie viel ein Tweak deinem Profil bringt, von 0 (nichts) bis 5 (groß), soweit die Belege reichen. Blasse Balken: Die Wirkung ist umstritten.</value></data>
   <data name="Tweaks_Summary" xml:space="preserve"><value>{0} Tweaks</value></data>
   <data name="Tweaks_SummaryShown" xml:space="preserve"><value>{0} von {1} Tweaks angezeigt</value></data>
   <data name="Tweaks_SummaryOne" xml:space="preserve"><value>1 Tweak</value></data>
@@ -674,9 +674,9 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Storage_RecycleFailed" xml:space="preserve"><value>Nicht verschoben (in Benutzung, seit der Analyse geändert, ein Link oder mit einem Link darin, in einem Cloud-Ordner, oder du hast Nein gewählt):
 {0}</value></data>
   <data name="Storage_SelectHint" xml:space="preserve"><value>Wähle einen Eintrag aus, um ihn im Explorer zu öffnen, seinen Pfad zu kopieren oder ihn in den Papierkorb zu verschieben.</value></data>
-  <data name="Storage_BlockProtected" xml:space="preserve"><value>Geschützt: Windows-, Programm-, Spiel- und AppData-Orte bleiben, wo sie sind.</value></data>
+  <data name="Storage_BlockProtected" xml:space="preserve"><value>Geschützt: Windows-, Programm-, Spiele- und AppData-Ordner bleiben, wo sie sind.</value></data>
   <data name="Storage_BlockContainsProtected" xml:space="preserve"><value>Geschützt: Dieser Ordner enthält einen Windows-, Programm-, Spiel- oder Benutzerordner (etwa AppData oder Dokumente).</value></data>
-  <data name="Storage_BlockKept" xml:space="preserve"><value>Bleibt: Laufwerke, Benutzerprofile und Ordner wie Desktop oder Downloads bleiben erhalten. Was darin liegt, darf weg.</value></data>
+  <data name="Storage_BlockKept" xml:space="preserve"><value>Geschützt: Laufwerke selbst, Benutzerprofile und Ordner wie Desktop oder Downloads bleiben. Was darin liegt, darf weg.</value></data>
   <data name="Storage_BlockSystem" xml:space="preserve"><value>Geschützt: Windows kennzeichnet dies als Systemdatei.</value></data>
   <data name="Storage_BlockSystemFolder" xml:space="preserve"><value>Geschützt: Windows kennzeichnet diesen Ordner oder einen darüber als versteckten Systemordner.</value></data>
   <data name="Storage_BlockWindowsSetup" xml:space="preserve"><value>Geschützt: Setup-Dateien von Windows, etwa die vorherige Installation in Windows.old. Entferne sie unter Einstellungen &gt; System &gt; Speicher &gt; Temporäre Dateien.</value></data>
@@ -948,7 +948,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Bisher</value>
   </data>
   <data name="Activity_SinceOnHint" xml:space="preserve">
-    <value>Seit du die Messwerte eingeschaltet hast, solange diese Seite offen war: Prozessorzeit, die höchste Speicher- oder Grafiknutzung oder die gelesenen und geschriebenen Daten.</value>
+    <value>Seit du die Messwerte eingeschaltet hast, solange diese Seite offen war: Prozessorzeit, die höchste Arbeitsspeicher- oder Grafiknutzung oder die gelesenen und geschriebenen Daten.</value>
   </data>
   <data name="Activity_ColEngine" xml:space="preserve">
     <value>GPU-Modul</value>
@@ -1056,7 +1056,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Der Windows-Modulinstaller installiert Windows-Updates.</value>
   </data>
   <data name="Activity_Note_MemoryCompression" xml:space="preserve">
-    <value>Windows hält hier Speicherseiten, die es komprimiert hat, statt sie auf das Laufwerk zu schreiben.</value>
+    <value>Windows hält hier Seiten des Arbeitsspeichers, die es komprimiert hat, statt sie auf das Laufwerk zu schreiben.</value>
   </data>
   <data name="Activity_Note_System" xml:space="preserve">
     <value>Der Windows-Kernel und die Treiber. Zur Laufwerksaktivität hier gehören auch Dateidaten, die Windows im Cache hält und später schreibt; erkennt Tunero, welches Programm die Datei genutzt hat, zeigt es die Daten bei diesem Programm.</value>
@@ -1198,7 +1198,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Wirkung für das Ziel {0}: {1} von 5</value>
   </data>
   <data name="Impact_LegendGoal" xml:space="preserve">
-    <value>Zahl und Balken bewerten die Wirkung für das Ziel {0}, von 0 (keine) bis 5 (groß). Umrandete Balken: Die Wirkung ist umstritten.</value>
+    <value>Zahl und Balken bewerten die Wirkung für das Ziel {0}, von 0 (keine) bis 5 (groß). Blasse Balken: Die Wirkung ist umstritten.</value>
   </data>
   <data name="Impact_Against" xml:space="preserve">
     <value>Wirkt gegen dieses Profil</value>
@@ -1364,7 +1364,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Programs_Running" xml:space="preserve"><value>Deinstallation läuft.</value></data>
   <data name="Programs_StartedAsUser" xml:space="preserve"><value>Deinstallationsprogramm gestartet. Wähle danach Neu laden.</value></data>
   <data name="Programs_RemovedName" xml:space="preserve"><value>{0} wurde deinstalliert.</value></data>
-  <data name="Programs_StillThere" xml:space="preserve"><value>Das Programm steht noch in der Liste (Rückgabewert {0}). Die Deinstallation wurde eventuell abgebrochen oder braucht einen Neustart.</value></data>
+  <data name="Programs_StillThere" xml:space="preserve"><value>Das Programm steht noch in der Liste (Code {0}). Die Deinstallation wurde eventuell abgebrochen oder braucht einen Neustart.</value></data>
   <data name="Programs_NoUninstaller" xml:space="preserve"><value>Für dieses Programm gibt es keinen Deinstallationsbefehl, den Windows ausführen kann.</value></data>
   <data name="Apps_UpdateAll" xml:space="preserve"><value>Alle Apps aktualisieren</value></data>
   <data name="Apps_UpdateAllTitle" xml:space="preserve"><value>Alle Apps aktualisieren?</value></data>
@@ -1386,7 +1386,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Prio_ExePlaceholder" xml:space="preserve"><value>Zum Beispiel game.exe</value></data>
   <data name="Prio_LowIoOption" xml:space="preserve"><value>Niedrige Datenträgerpriorität</value></data>
   <data name="Prio_LowIoHint" xml:space="preserve"><value>Windows bearbeitet die Lese- und Schreibzugriffe dieses Programms auf den Datenträger nach denen anderer Programme. Für Backup- oder Download-Tools, nicht für Spiele.</value></data>
-  <data name="Prio_LowMemoryOption" xml:space="preserve"><value>Niedrige Speicherpriorität</value></data>
+  <data name="Prio_LowMemoryOption" xml:space="preserve"><value>Niedrige Arbeitsspeicherpriorität</value></data>
   <data name="Prio_LowMemoryHint" xml:space="preserve"><value>Wird der Arbeitsspeicher knapp, nimmt Windows ihn zuerst diesem Programm weg, damit andere ihren behalten. Für Hintergrundprogramme, nicht für Spiele.</value></data>
   <data name="Prio_LowMemory" xml:space="preserve"><value>niedrige Speicherpriorität</value></data>
   <data name="Prio_Add" xml:space="preserve"><value>Regel hinzufügen</value></data>
@@ -1829,6 +1829,10 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} Probleme gefunden, unter Manuelle Prüfungen.</value></data>
   <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} Probleme bremsen diesen PC, {1} davon unter Manuelle Prüfungen.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Seite öffnen</value></data>
+  <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Blasse Balken: Messungen widersprechen sich, ob es hilft.</value></data>
+  <data name="Device_MsiRow" xml:space="preserve"><value>MSI-Modus: {0}</value></data>
+  <data name="Device_AffinityRow" xml:space="preserve"><value>Interrupt-Affinität: {0} auf logischem Prozessor {1}</value></data>
+  <data name="Device_AffinityRowPlain" xml:space="preserve"><value>Interrupt-Affinität: {0}</value></data>
   <data name="Dash_SpaceTitle" xml:space="preserve"><value>Platz schaffen und schneller starten</value></data>
   <data name="Dash_CardCleanup" xml:space="preserve"><value>Auf {0} sind {1} von {2} frei. Temporäre Dateien löschen und den Papierkorb leeren.</value></data>
   <data name="Dash_CardCleanupPlain" xml:space="preserve"><value>Temporäre Dateien löschen und den Papierkorb leeren.</value></data>

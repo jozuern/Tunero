@@ -87,7 +87,7 @@ public abstract class InspectorItem : ObservableObject
 
     public bool HasAction => ActionText is not null;
 
-    /// <summary>Tags (Moderate risk, Restart, Not yet tested on a real PC): on the row and under the title in the details.</summary>
+    /// <summary>Tags (Moderate risk, Restart, Preview): on the row and under the title in the details.</summary>
     public IReadOnlyList<Badge> Badges { get; protected init; } = [];
 
     /// <summary>A sentence under the title in the details pane, for a state the row only hints at (set outside this app).</summary>

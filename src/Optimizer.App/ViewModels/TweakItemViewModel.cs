@@ -27,7 +27,7 @@ public sealed class TweakItemViewModel : InspectorItem
         var labels = Labels.Current;
         var page = DocStore.GetOrEnglish(t.DocId, lang);
         var title = page?.Title ?? t.Id;
-        Title = t.Subject is { Length: > 0 } s ? subjectAsTitle ? s : $"{title}: {s}" : title;
+        Title = t.Subject is { Length: > 0 } s ? subjectAsTitle ? SubjectTitle(t, s) : $"{title}: {s}" : title;
         Summary = subjectAsTitle && t.Subject is { Length: > 0 } ? "" : page?.Section(DocHeadings.Summary(page.Language))?.Body ?? "";
 
         StatusText = labels.Get(lang, $"state.{status.State}");
@@ -48,6 +48,9 @@ public sealed class TweakItemViewModel : InspectorItem
         // line, with the reason only in a tooltip, the row read as one more candidate for the profile. A row that is off
         // and cannot be turned on stays quiet: a warning about something nobody can do read as the loudest row.
         AgainstNote = against && (status.IsOn || canChange) ? ImpactTooltip : null;
+        // The mark's pale bars say "disputed" only in the legend: its tooltip says it too.
+        if (!against && t.Impact.Basis == "disputed" && ImpactTooltip.Length > 0)
+            ImpactTooltip = Loc.Instance.Format("Impact_TooltipDisputed", ImpactTooltip.TrimEnd('.'));
 
         var badges = BadgesFor(t, labels, lang);
         Badges = badges;
@@ -327,6 +330,19 @@ public sealed class TweakItemViewModel : InspectorItem
     {
         _switch = changedTo ?? IsOn;
         OnPropertyChanged(nameof(SwitchState));
+    }
+
+    /// <summary>
+    /// A row titled by its subject alone: the device rows say which change they are, as MSI mode and interrupt affinity of
+    /// one card sat side by side with nothing but the device name (and "> CPU 2") to tell them apart.
+    /// </summary>
+    private static string SubjectTitle(TweakDefinition t, string subject)
+    {
+        if (t.DocId == DeviceTweaks.MsiDoc) return Loc.Instance.Format("Device_MsiRow", subject);
+        if (t.DocId != DeviceTweaks.AffinityDoc) return subject;
+        var at = subject.LastIndexOf(DeviceTweaks.CpuSeparator, StringComparison.Ordinal);
+        return at < 0 ? Loc.Instance.Format("Device_AffinityRowPlain", subject)
+            : Loc.Instance.Format("Device_AffinityRow", subject[..at], subject[(at + DeviceTweaks.CpuSeparator.Length)..]);
     }
 }
 

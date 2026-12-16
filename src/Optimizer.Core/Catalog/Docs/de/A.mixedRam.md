@@ -1,4 +1,4 @@
-# Speichermodule aus verschiedenen Kits
+# RAM-Module aus verschiedenen Kits
 
 ## Zusammenfassung
 ::: status Info

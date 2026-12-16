@@ -76,7 +76,7 @@
   <data name="Nav_Changes" xml:space="preserve"><value>Changes</value></data>
   <data name="Tweaks_Title" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Tweaks_Hint" xml:space="preserve"><value>Windows settings Tunero can change for you. Click a row to see what it changes and whether it can be undone, then use its switch.</value></data>
-  <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>The number and the bars show how much a tweak helps your profile, from 0 (none) to 5 (large), as far as the evidence goes. Outlined bars: the effect is disputed.</value></data>
+  <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>The number and the bars show how much a tweak helps your profile, from 0 (none) to 5 (large), as far as the evidence goes. Pale bars: the effect is disputed.</value></data>
   <data name="Tweaks_Summary" xml:space="preserve"><value>{0} tweaks</value></data>
   <data name="Tweaks_SummaryShown" xml:space="preserve"><value>{0} of {1} tweaks shown</value></data>
   <data name="Tweaks_SummaryOne" xml:space="preserve"><value>1 tweak</value></data>
@@ -1198,7 +1198,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Impact on {0}: {1} of 5</value>
   </data>
   <data name="Impact_LegendGoal" xml:space="preserve">
-    <value>The number and the bars rate the impact on {0}, from 0 (none) to 5 (large). Outlined bars: the effect is disputed.</value>
+    <value>The number and the bars rate the impact on {0}, from 0 (none) to 5 (large). Pale bars: the effect is disputed.</value>
   </data>
   <data name="Impact_Against" xml:space="preserve">
     <value>Works against this profile</value>
@@ -1829,6 +1829,10 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} problems found, under Manual checks.</value></data>
   <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} problems hold this PC back, {1} of them under Manual checks.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Open page</value></data>
+  <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Pale bars: measurements disagree on whether it helps.</value></data>
+  <data name="Device_MsiRow" xml:space="preserve"><value>MSI mode: {0}</value></data>
+  <data name="Device_AffinityRow" xml:space="preserve"><value>Interrupt affinity: {0} on logical processor {1}</value></data>
+  <data name="Device_AffinityRowPlain" xml:space="preserve"><value>Interrupt affinity: {0}</value></data>
   <data name="Dash_SpaceTitle" xml:space="preserve"><value>Free up space and start faster</value></data>
   <data name="Dash_CardCleanup" xml:space="preserve"><value>{1} of {2} free on {0}. Delete temporary files and empty the Recycle Bin.</value></data>
   <data name="Dash_CardCleanupPlain" xml:space="preserve"><value>Delete temporary files and empty the Recycle Bin.</value></data>

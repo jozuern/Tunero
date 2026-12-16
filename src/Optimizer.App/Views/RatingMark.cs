@@ -6,8 +6,8 @@ namespace Optimizer.App.Views;
 
 /// <summary>
 /// The rating of a tweak or check: its impact 0 to 5 as a light numeral and five bars, the same scale the website's rating
-/// board uses. Filled bars are the rating; a disputed rating (the evidence does not hold up) draws them as outlines, so a
-/// list can be read down this one column. Nothing is drawn for 0: most privacy and Explorer rows have no effect on the
+/// board uses. Filled bars are the rating; a disputed rating (the evidence does not hold up) draws them pale, so a list
+/// can be read down this one column. Outlines read as a zero next to the numeral: "1" and one hollow bar looked like 10. Nothing is drawn for 0: most privacy and Explorer rows have no effect on the
 /// profile's goal and stay quiet. The light weight is kept for what the scan says (this mark and the Overview's verdict).
 /// </summary>
 public sealed class RatingMark : StackPanel
@@ -99,18 +99,9 @@ public sealed class RatingMark : StackPanel
             var bar = _bars[i];
             var on = i < value;
             // Theme brushes by key, so the mark follows a switch between light and dark.
-            if (on && Disputed)
-            {
-                bar.Background = Brushes.Transparent;
-                bar.BorderThickness = new Thickness(1);
-                bar.SetResourceReference(Border.BorderBrushProperty, "AccentFillColorDefaultBrush");
-            }
-            else
-            {
-                bar.BorderThickness = new Thickness(0);
-                // The empty part of the scale is faint: the filled bars are what a list is read by.
-                bar.SetResourceReference(Border.BackgroundProperty, on ? "AccentFillColorDefaultBrush" : "ControlAltFillColorQuarternaryBrush");
-            }
+            // The empty part of the scale is faint: the filled bars are what a list is read by.
+            bar.SetResourceReference(Border.BackgroundProperty, on ? "AccentFillColorDefaultBrush" : "ControlAltFillColorQuarternaryBrush");
+            bar.Opacity = on && Disputed ? 0.4 : 1;
         }
     }
 }
