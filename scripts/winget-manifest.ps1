@@ -72,7 +72,7 @@ ShortDescription: PC optimizer for Windows 11, gaming first, with usage profiles
 Description: |-
   Tunero checks Windows 11 for settings that cost performance, privacy or battery life and offers tweaks with their impact, evidence and risk.
   Every finding and every change comes with an explanation and sources in English and German. Changes are backed up first, verified after applying and can be undone, also after a restart.
-  It also covers debloat, cleanup, startup entries, services, NVIDIA driver settings, DNS and a frame time benchmark. It needs administrator rights because it changes system settings.
+  It also covers debloat, cleanup, startup entries, services, NVIDIA driver settings, DNS and a frame rate benchmark. It needs administrator rights because it changes system settings.
 Tags:
 - gaming
 - optimizer
