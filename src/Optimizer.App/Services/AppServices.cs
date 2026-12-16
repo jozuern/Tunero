@@ -250,6 +250,12 @@ public sealed record ConfirmRequest(
 
     /// <summary>The line left of the buttons (null: the note about the saved original values).</summary>
     public string? Footer { get; init; }
+
+    /// <summary>What happens first that the list does not show (the session's restore point): a blue note above it.</summary>
+    public string? Note { get; init; }
+
+    /// <summary>The changes by name (a batch): read first, above the exact values.</summary>
+    public IReadOnlyList<string> Items { get; init; } = [];
 }
 
 public sealed record ConfirmResult(bool AcknowledgedAntiCheat);

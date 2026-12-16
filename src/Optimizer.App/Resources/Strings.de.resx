@@ -1518,6 +1518,9 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>Diese Einstellung gilt nicht für diesen PC, deshalb ändert Tunero sie nicht.</value></data>
   <data name="Confirm_Blocked" xml:space="preserve"><value>Noch nicht möglich: siehe den Hinweis oben. Es wurde nichts geändert.</value></data>
   <data name="Confirm_NothingToChange" xml:space="preserve"><value>Alles ist schon so eingestellt, wie diese Änderung es einstellen würde. Es gibt nichts anzuwenden.</value></data>
+  <data name="Confirm_RestorePointFirst" xml:space="preserve"><value>Ist der Computerschutz an, erstellt Tunero vor dieser ersten Änderung der Sitzung einen Wiederherstellungspunkt, das kann eine Minute dauern. Dafür hebt Tunero die Grenze von Windows auf, die nur einen Wiederherstellungspunkt pro Tag erlaubt; das steht auf der Seite Änderungen als eigene Änderung.</value></data>
+  <data name="Confirm_ItemsHeader" xml:space="preserve"><value>Was sich ändert: {0}</value></data>
+  <data name="Confirm_ShowChanges" xml:space="preserve"><value>Genaue Werte zeigen ({0})</value></data>
   <data name="Svc_LockTipReadOnly" xml:space="preserve"><value>Für diesen Windows-Dienst hat Tunero keine Erklärung und ändert ihn deshalb nicht.</value></data>
   <data name="Svc_LockTipManual" xml:space="preserve"><value>Schon auf Manuell, der einzige Starttyp, den Tunero für diesen Windows-Dienst anbietet.</value></data>
   <data name="Svc_FromWindows" xml:space="preserve"><value>Dienstbeschreibung:</value></data>

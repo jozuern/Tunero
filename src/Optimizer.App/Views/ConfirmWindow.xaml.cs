@@ -71,7 +71,12 @@ public partial class ConfirmWindow : FluentWindow
         WarningList.ItemsSource = warnings;
         WarningList.Visibility = warnings.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         // Without a bar the group and its margin go too, so the space under the tags stays the same.
-        NoteBars.Visibility = blocks.Count == 0 && warnings.Count == 0 && !nothingToDo ? Visibility.Collapsed : Visibility.Visible;
+        FirstNote.Message = request.Note ?? "";
+        FirstNote.IsOpen = request.Note is not null && !nothingToDo && request.Blocks.Count == 0;
+        NoteBars.Visibility = blocks.Count == 0 && warnings.Count == 0 && !nothingToDo && !FirstNote.IsOpen ? Visibility.Collapsed : Visibility.Visible;
+        ItemNames.ItemsSource = request.Items;
+        ItemsHeader.Text = Loc.Instance.Format("Confirm_ItemsHeader", request.Items.Count);
+        ItemsPanel.Visibility = request.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         // A value that already is what the change writes says so instead of repeating the number, and goes below the real
         // changes: "0" under Now and New read like a change.
         var rows = request.Changes
@@ -106,6 +111,9 @@ public partial class ConfirmWindow : FluentWindow
         // with a click or Tab to Apply, after the notes were in view. The focus starts on the button Enter would press, so a
         // screen reader reads the dialog from there and Tab order stays the reading order.
         ApplyButton.IsDefault = warnings.Count == 0 && blocks.Count == 0;
+        // Technical details off (the default for new users): the registry table is one click away, not the first thing
+        // read when deciding whether a change is safe. An undo and a change with nothing to apply keep it open.
+        if (!request.IsUndo && !nothingToDo && !TechnicalDetailsShown()) ShowChanges(false, request.Changes.Count);
         Loaded += (_, _) => (ApplyButton.IsDefault && ApplyButton.IsEnabled ? ApplyButton : CancelButton).Focus();
     }
 
@@ -138,4 +146,26 @@ public partial class ConfirmWindow : FluentWindow
     private void AntiCheat_Changed(object sender, RoutedEventArgs e) => ApplyButton.IsEnabled = _canApply && (!_needsAck || Acknowledged);
 
     private void Apply_Click(object sender, RoutedEventArgs e) => DialogResult = true;
+
+    private static bool TechnicalDetailsShown() =>
+        (Application.Current?.MainWindow?.DataContext as ViewModels.MainViewModel)?.ShowTechnical ?? true;
+
+    private void ShowChanges(bool shown, int count)
+    {
+        var v = shown ? Visibility.Visible : Visibility.Collapsed;
+        ChangesHeader.Visibility = v;
+        ChangesSeparator.Visibility = v;
+        ChangeScroll.Visibility = v;
+        if (ColumnHeader.Tag is null) ColumnHeader.Tag = ColumnHeader.Visibility;
+        ColumnHeader.Visibility = shown ? (Visibility)ColumnHeader.Tag : Visibility.Collapsed;
+        ShowChangesButton.Content = Loc.Instance.Format("Confirm_ShowChanges", count);
+        ShowChangesButton.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void ShowChanges_Click(object sender, RoutedEventArgs e)
+    {
+        ShowChanges(true, 0);
+        ChangeScroll.Focusable = ChangeScroll.ScrollableHeight > 0;
+        ChangesHeader.BringIntoView();
+    }
 }

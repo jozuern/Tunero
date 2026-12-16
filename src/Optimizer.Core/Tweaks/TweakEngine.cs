@@ -118,6 +118,9 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
 
     private bool _restorePointDone;
 
+    /// <summary>The next change of this session first creates a restore point (when System Protection is on).</summary>
+    public bool RestorePointPending => !_restorePointDone;
+
     public ActionContext Context => ctx;
     public BackupStore Store => store;
 

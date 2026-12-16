@@ -217,7 +217,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         ChangeLogText.Remember(t);
         var currentFacts = facts();
         var status = await Task.Run(() => services.Engine.Detect(t, currentFacts));
-        var request = ConfirmRequestFor(t, status, expertMode(), Title(t), Summary(t), await Task.Run(() => services.Engine.Preview(t)));
+        var request = ConfirmRequestFor(t, status, expertMode(), Title(t), Summary(t), await Task.Run(() => services.Engine.Preview(t))) with { Note = RestorePointNote() };
         var confirm = dialogs.ConfirmApply(request);
         if (confirm is null) return false;
 
@@ -242,6 +242,12 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         if (written || result.Outcome == ApplyOutcome.Failed) Changed?.Invoke(this, t);
         return written;
     }, false);
+
+    /// <summary>
+    /// Before the session's first change the engine creates a restore point and, for it, lifts Windows' limit of one a
+    /// day, a backed-up change of its own: said where the change is confirmed, not found afterwards on the Changes page.
+    /// </summary>
+    private string? RestorePointNote() => services.Engine.RestorePointPending ? Loc.Instance["Confirm_RestorePointFirst"] : null;
 
     /// <summary>
     /// The result of a batch: what was applied, and only when there are any, what was not needed or possible and what
@@ -434,7 +440,8 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         if (tweaks.Any(t => t.Restart)) badges.Add(Labels.Current.Get(lang, "badge.restart"));
         var duration = Durations.For(tweaks);
         if (duration is not null) badges.Add(Labels.Current.Get(lang, "badge.takesMinutes"));
-        if (dialogs.ConfirmApply(new ConfirmRequest(title, summary, preview, badges, [], null, false) { Duration = duration }) is null) return [];
+        if (dialogs.ConfirmApply(new ConfirmRequest(title, summary, preview, badges, [], null, false)
+            { Duration = duration, Note = RestorePointNote(), Items = tweaks.Select(Title).ToList() }) is null) return [];
 
         // Stop ends the batch after the change that runs: every change is applied whole or not at all.
         using var stop = new CancellationTokenSource();

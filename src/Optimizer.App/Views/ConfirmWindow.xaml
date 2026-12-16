@@ -49,6 +49,7 @@
                         </v:ItemList.ItemTemplate>
                     </v:ItemList>
                     <v:NoteBar x:Name="NothingToDo" Title="" Message="{l:Tr Confirm_NothingToChange}" Severity="Informational" IsOpen="False" IsClosable="False" Margin="0,0,0,4" />
+                    <v:NoteBar x:Name="FirstNote" Title="" Severity="Informational" IsOpen="False" IsClosable="False" Margin="0,0,0,4" />
                     <v:ItemList x:Name="WarningList">
                         <v:ItemList.ItemTemplate>
                             <DataTemplate>
@@ -60,7 +61,20 @@
                 <CheckBox x:Name="AntiCheatAck" Content="{l:Tr Confirm_AntiCheatAck}" Margin="0,8,0,0" Visibility="Collapsed"
                           Checked="AntiCheat_Changed" Unchecked="AntiCheat_Changed" />
 
-                <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Confirm_Changes}" Margin="0,24,0,8" />
+                <!-- A batch: the changes by name, read before the exact values -->
+                <StackPanel x:Name="ItemsPanel" Margin="0,24,0,0" Visibility="Collapsed">
+                    <ui:TextBlock x:Name="ItemsHeader" FontTypography="BodyStrong" Margin="0,0,0,4" AutomationProperties.HeadingLevel="Level2" />
+                    <v:ItemList x:Name="ItemNames" Focusable="False">
+                        <v:ItemList.ItemTemplate>
+                            <DataTemplate>
+                                <ui:TextBlock FontTypography="Body" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                            </DataTemplate>
+                        </v:ItemList.ItemTemplate>
+                    </v:ItemList>
+                </StackPanel>
+                <!-- Technical details off: the exact values stay folded until asked for -->
+                <ui:HyperlinkButton x:Name="ShowChangesButton" Padding="0" Margin="0,16,0,0" Click="ShowChanges_Click" Visibility="Collapsed" />
+                <ui:TextBlock x:Name="ChangesHeader" FontTypography="BodyStrong" Text="{l:Tr Confirm_Changes}" Margin="0,24,0,8" AutomationProperties.HeadingLevel="Level2" />
                 <Grid x:Name="ColumnHeader" Margin="0,0,0,4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -71,7 +85,7 @@
                     <ui:TextBlock Grid.Column="1" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_Now}" />
                     <ui:TextBlock x:Name="NewHeader" Grid.Column="2" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </Grid>
-                <Separator />
+                <Separator x:Name="ChangesSeparator" />
             </StackPanel>
 
             <!-- A Tab stop while the list is longer than the box (ConfirmWindow.xaml.cs), so the arrow and page keys reach the rows below -->

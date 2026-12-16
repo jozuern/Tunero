@@ -1518,6 +1518,9 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>This setting does not apply to this PC, so Tunero does not change it.</value></data>
   <data name="Confirm_Blocked" xml:space="preserve"><value>Not possible yet: see the note above. Nothing was changed.</value></data>
   <data name="Confirm_NothingToChange" xml:space="preserve"><value>Every value is already set as this change would set it. There is nothing to apply.</value></data>
+  <data name="Confirm_RestorePointFirst" xml:space="preserve"><value>With System Protection on, Tunero first creates a restore point for this first change of the session, which can take a minute. For it, Tunero lifts Windows' limit of one restore point a day; that shows on the Changes page as a change of its own.</value></data>
+  <data name="Confirm_ItemsHeader" xml:space="preserve"><value>What changes: {0}</value></data>
+  <data name="Confirm_ShowChanges" xml:space="preserve"><value>Show the exact values ({0})</value></data>
   <data name="Svc_LockTipReadOnly" xml:space="preserve"><value>Tunero has no explanation for this Windows service, so it does not change it.</value></data>
   <data name="Svc_LockTipManual" xml:space="preserve"><value>Already on Manual, the only start type Tunero offers for this Windows service.</value></data>
   <data name="Svc_FromWindows" xml:space="preserve"><value>Service description:</value></data>
