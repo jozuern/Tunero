@@ -51,7 +51,7 @@ A copy installed this way is updated by its package manager: "Update now" in the
 - **New accounts:** copy the per-user tweaks you turned on to the Default profile, so accounts created later start with them (undone on the Changes page).
 - **Export, Import and command line:** move your changes to another PC or a fresh install, if you like with removed apps, service start types and startup entries, in the app or with `--apply` ([Command line](#command-line)).
 - **System info:** everything the scan read, from processor and memory modules to displays, drives, firmware security and the power plan, with a button that copies it all for a forum post or a bug report.
-- **Keyboard:** Ctrl+F search (Down into the results, Enter opens, Esc clears), F5 reads the page again or scans again, Esc closes the details pane.
+- **Keyboard:** Ctrl+F search (Down into the results, Enter opens, Esc clears), F5 reads the page again or scans again, F6 moves between the page and the details pane, Esc closes it. The navigation is one Tab stop; the arrow keys move between pages.
 
 The app uses settings that Microsoft or the hardware vendor documents. About one in four tweaks, all harmless and fully reversible, use a value Microsoft does not document (the value behind a Windows Settings switch, or a widely used one such as the classic right-click menu): they carry a "Not documented by Microsoft" badge, their explanation page says so, and they stay previews until a test has shown that the value works. It never recommends turning off security features that anti-cheats require, and keeps changes that turn off security features or touch the boot configuration in Expert mode.
 

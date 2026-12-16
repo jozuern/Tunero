@@ -12,8 +12,10 @@
 ### Changed
 
 - **Website:** tunero.dev opens in German when the browser asks for German, links to GitHub, the legal notice and the privacy policy from the demo desktop, and says what to do about the SmartScreen warning after a click on Install. The demo label is no longer cut short on laptop screens, and the desktop icons can be read in light mode.
+- **Website:** short laptop browser windows no longer cut the headline or pile notifications over the widget, Start's search finds winget, uninstall, Windows versions and the bug form, the demo's tweaks and the rating board link to their sources, and the details page has jump links, two more questions and a way to send the link from a phone to the PC.
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
 - **Search:** finds the words people type for cleaning up, slow starts, removing programs, antivirus and undo, in English and German; German keywords with umlauts match again.
+- **Keyboard and screen readers:** the navigation is one Tab stop (arrow keys move between pages); details opened by keyboard take the focus and give it back to their row when closed, F6 switches between page and details, and the focus stays on its row after a change. Enter no longer applies a change that carries a warning. Page titles and sections are headings.
 - **Plainer words:** Cleanup says up front that your Documents, Pictures and Downloads are never touched and that cleaning deletes for good; the restore point question starts with what is safe; "Deletes data" replaces "Permanent" and says the same in the tag, the details and the confirmation; the setup screen offers "Run without installing"; the DNS benchmark names all five servers it asks.
 
 ### Fixed

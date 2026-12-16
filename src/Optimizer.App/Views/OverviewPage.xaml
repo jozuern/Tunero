@@ -202,7 +202,7 @@
                                         <v:RatingMark Grid.Column="2" Style="{StaticResource RowRating}" Margin="16,0,0,0" VerticalAlignment="Top" Value="{Binding Rating}" Disputed="{Binding IsDisputed}"
                                                       ToolTip="{Binding ImpactText}" AutomationProperties.Name="{Binding ImpactText}" />
                                         <ui:Button Grid.Column="3" Appearance="Transparent" Icon="{ui:SymbolIcon EyeOff20}" Margin="8,0,0,0" VerticalAlignment="Top"
-                                                   ToolTip="{l:Tr Tweaks_Ignore}" AutomationProperties.Name="{l:Tr Tweaks_Ignore}"
+                                                   ToolTip="{l:Tr Tweaks_Ignore}" AutomationProperties.Name="{Binding IgnoreLabel}"
                                                    Visibility="{Binding IgnoreTweakId, Converter={StaticResource NullToVisibility}}"
                                                    Command="{Binding DataContext.IgnoreTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding IgnoreTweakId}" />
                                     </Grid>
@@ -224,7 +224,7 @@
                                     <DataTemplate>
                                         <DockPanel Margin="0,4">
                                             <ui:Button DockPanel.Dock="Right" Appearance="Transparent" Icon="{ui:SymbolIcon EyeOff20}" Margin="8,0,0,0" VerticalAlignment="Top"
-                                                       ToolTip="{l:Tr Tweaks_Ignore}" AutomationProperties.Name="{l:Tr Tweaks_Ignore}"
+                                                       ToolTip="{l:Tr Tweaks_Ignore}" AutomationProperties.Name="{Binding IgnoreLabel}"
                                                        Visibility="{Binding IgnoreTweakId, Converter={StaticResource NullToVisibility}}"
                                                        Command="{Binding DataContext.IgnoreTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding IgnoreTweakId}" />
                                             <StackPanel>

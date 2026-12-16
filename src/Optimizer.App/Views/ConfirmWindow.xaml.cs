@@ -102,6 +102,11 @@ public partial class ConfirmWindow : FluentWindow
         // The acknowledgement only matters while the change can be made at all.
         AntiCheatAck.Visibility = _needsAck && _canApply ? Visibility.Visible : Visibility.Collapsed;
         ApplyButton.IsEnabled = _canApply && !_needsAck;
+        // Enter applies only a change without notes: one that warns (data it deletes, Windows' start, a preview) is applied
+        // with a click or Tab to Apply, after the notes were in view. The focus starts on the button Enter would press, so a
+        // screen reader reads the dialog from there and Tab order stays the reading order.
+        ApplyButton.IsDefault = warnings.Count == 0 && blocks.Count == 0;
+        Loaded += (_, _) => (ApplyButton.IsDefault && ApplyButton.IsEnabled ? ApplyButton : CancelButton).Focus();
     }
 
     /// <summary>A change (not an undo) whose every line writes the value that is already there.</summary>

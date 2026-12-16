@@ -154,6 +154,9 @@ public sealed partial class RecommendationLine(string title, string reason, int 
     /// <summary>The catalog tweak the line's ignore button ignores; null = no button.</summary>
     public string? IgnoreTweakId { get; set; }
 
+    /// <summary>The ignore button's name with the line's title: a list of lines read "Ignore this setting" again and again.</summary>
+    public string IgnoreLabel => Loc.Instance.Format("Rec_AgainstIgnoreName", Title);
+
     // What screen readers announce for this item in a list or combo box.
     public override string ToString() => Title;
 }

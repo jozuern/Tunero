@@ -1705,7 +1705,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Bench_Duration" xml:space="preserve"><value>Duration</value></data>
   <data name="Bench_PerRun" xml:space="preserve"><value>Per run</value></data>
   <data name="Settings_ReportShort" xml:space="preserve"><value>Report a problem opens a bug report on GitHub with the app version and Windows build in its link, so GitHub receives both when the page opens; the report itself is sent only when you submit it there.</value></data>
-  <data name="About_Shortcuts" xml:space="preserve"><value>Keyboard: Ctrl+F searches the app, F5 reads the page or the PC again, Esc closes the details.</value></data>
+  <data name="About_Shortcuts" xml:space="preserve"><value>Keyboard: Ctrl+F searches the app, F5 reads the page or the PC again, F6 moves between the page and the details, Esc closes the details. In the navigation the arrow keys move between pages.</value></data>
   <data name="Startup_TagUnsigned" xml:space="preserve"><value>Not signed</value></data>
   <data name="Startup_TagUnsignedTip" xml:space="preserve"><value>The publisher did not sign this file, so Windows cannot confirm who made it. Many small or old tools are not signed: by itself that is no sign of malware.</value></data>
   <data name="Startup_TagBadSignature" xml:space="preserve"><value>Invalid signature</value></data>

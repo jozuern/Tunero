@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
@@ -39,6 +40,18 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         Loaded += (_, _) => Dispatcher.BeginInvoke(CenterSearchBox, System.Windows.Threading.DispatcherPriority.Loaded);
         Loaded += (_, _) => SetTitleBarIcon(System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX);
         Loaded += (_, _) => IconButtonNames.Apply(this);
+        Loaded += (_, _) => Dispatcher.BeginInvoke(NavTabStops, System.Windows.Threading.DispatcherPriority.Loaded);
+        // A rebuild (after every change and scan) creates new rows: the keyboard focus goes back to the same row.
+        vm.Rebuilding += (_, _) => _rebuildFocus = RowFocus.Capture(Nav);
+        vm.Rebuilt += (_, _) =>
+        {
+            if (_rebuildFocus is not { } mark) return;
+            _rebuildFocus = null;
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (Keyboard.FocusedElement is not FrameworkElement { IsVisible: true } now || now.DataContext is null) RowFocus.Restore(Nav, mark);
+            }, System.Windows.Threading.DispatcherPriority.Loaded);
+        };
         DpiChanged += (_, e) => SetTitleBarIcon(e.NewDpi.DpiScaleX);
         vm.PropertyChanged += OnViewModelChanged;
         SizeChanged += (_, _) =>
@@ -102,6 +115,13 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             else if (e.Key == System.Windows.Input.Key.F5)
             {
                 vm.RefreshCommand.Execute(null);
+                e.Handled = true;
+            }
+            // F6 moves between the page and the open details, as in Windows apps with panes.
+            else if (e.Key == System.Windows.Input.Key.F6 && vm.SelectedItem is not null)
+            {
+                if (IsInDetails(Keyboard.FocusedElement as DependencyObject)) FocusRow();
+                else FocusDetails();
                 e.Handled = true;
             }
         };
@@ -194,6 +214,67 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         SearchList.SelectedItem = null;
     }
 
+    private RowFocus.Mark? _rebuildFocus;
+
+    /// <summary>The row the details were opened from, for the focus to go back to when they close.</summary>
+    private RowFocus.Mark? _detailsOpener;
+
+    /// <summary>
+    /// Opened by keyboard, the details take the focus, so a screen reader reads them and Tab reaches their buttons;
+    /// closed, the focus goes back to the row they belong to. With the mouse the focus stays where it was.
+    /// </summary>
+    private void MoveFocusWithDetails()
+    {
+        var byKeyboard = InputManager.Current.MostRecentInputDevice is KeyboardDevice;
+        if (_vm.SelectedItem is null)
+        {
+            var focusWasInDetails = IsInDetails(Keyboard.FocusedElement as DependencyObject) || Keyboard.FocusedElement is null;
+            if (_detailsOpener is { } opener && focusWasInDetails)
+                Dispatcher.BeginInvoke(() => RowFocus.Restore(Nav, opener), System.Windows.Threading.DispatcherPriority.Loaded);
+            _detailsOpener = null;
+            return;
+        }
+        if (IsInDetails(Keyboard.FocusedElement as DependencyObject)) return;
+        _detailsOpener = RowFocus.Capture(Nav) ?? _detailsOpener;
+        if (byKeyboard) Dispatcher.BeginInvoke(FocusDetails, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    /// <summary>The explanation of the open details: its name is the item's title, and the arrow keys scroll it.</summary>
+    private void FocusDetails()
+    {
+        if (_vm.SelectedItem is null) return;
+        if (!IsInDetails(Keyboard.FocusedElement as DependencyObject)) _detailsOpener = RowFocus.Capture(Nav) ?? _detailsOpener;
+        DetailsViewer.Focus();
+    }
+
+    private void FocusRow()
+    {
+        if (_detailsOpener is { } opener && RowFocus.Restore(Nav, opener)) return;
+        Nav.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+    }
+
+    private bool IsInDetails(DependencyObject? element)
+    {
+        for (var e = element; e is not null; e = e is Visual ? VisualTreeHelper.GetParent(e) : LogicalTreeHelper.GetParent(e))
+            if (ReferenceEquals(e, DetailsPane)) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// The navigation pane is one Tab stop, as in Windows Settings: Tab moves on to the page, the arrow keys move between
+    /// the pages of the rail. Sixteen Tab stops before every page were the first thing a keyboard user met.
+    /// </summary>
+    private void NavTabStops()
+    {
+        Nav.ApplyTemplate();
+        foreach (var part in new[] { "PART_MenuItemsItemsControl", "PART_FooterMenuItemsItemsControl" })
+            if (Nav.Template?.FindName(part, Nav) is DependencyObject items)
+            {
+                KeyboardNavigation.SetTabNavigation(items, KeyboardNavigationMode.Once);
+                KeyboardNavigation.SetDirectionalNavigation(items, KeyboardNavigationMode.Contained);
+            }
+    }
+
     /// <summary>Pages are created once and share the main view model.</summary>
     public object? GetService(Type serviceType)
     {
@@ -216,6 +297,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         {
             RenderDetails();
             FitPanes();
+            MoveFocusWithDetails();
         }
         if (e.PropertyName == nameof(MainViewModel.CurrentPage) && !_syncing && PageRegistry.Of(_vm.CurrentPage).View is var type)
         {

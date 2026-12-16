@@ -228,7 +228,7 @@
                                    Command="{Binding DataContext.CloseInspectorCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                         <!-- Title first, then the state, the action and the explanation (the document leaves out its own title) -->
                         <StackPanel Margin="0,4,8,0">
-                            <ui:TextBlock FontTypography="Subtitle" Text="{Binding Title}" TextWrapping="Wrap" />
+                            <ui:TextBlock FontTypography="Subtitle" Text="{Binding Title}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
                             <v:ItemList ItemsSource="{Binding Badges}" ItemTemplate="{StaticResource BadgeTag}" Focusable="False" Margin="0,6,0,0"
                                           Visibility="{Binding Badges.Count, Converter={StaticResource CountToVisibility}}">
                                 <v:ItemList.ItemsPanel>

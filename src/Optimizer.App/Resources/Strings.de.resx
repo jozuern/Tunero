@@ -1705,7 +1705,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Was der Microsoft
   <data name="Bench_Duration" xml:space="preserve"><value>Dauer</value></data>
   <data name="Bench_PerRun" xml:space="preserve"><value>Pro Durchlauf</value></data>
   <data name="Settings_ReportShort" xml:space="preserve"><value>Problem melden öffnet einen Fehlerbericht auf GitHub mit App-Version und Windows-Build im Link, GitHub erhält beides also beim Öffnen der Seite; der Bericht selbst wird erst gesendet, wenn du ihn dort abschickst.</value></data>
-  <data name="About_Shortcuts" xml:space="preserve"><value>Tastatur: Strg+F sucht in der App, F5 liest die Seite oder den PC neu ein, Esc schließt die Details.</value></data>
+  <data name="About_Shortcuts" xml:space="preserve"><value>Tastatur: Strg+F sucht in der App, F5 liest die Seite oder den PC neu, F6 wechselt zwischen Seite und Details, Esc schließt die Details. In der Navigation wechseln die Pfeiltasten die Seite.</value></data>
   <data name="Startup_TagUnsigned" xml:space="preserve"><value>Nicht signiert</value></data>
   <data name="Startup_TagUnsignedTip" xml:space="preserve"><value>Der Herausgeber hat diese Datei nicht signiert, Windows kann also nicht bestätigen, wer sie erstellt hat. Viele kleine oder ältere Tools sind nicht signiert: Das allein ist kein Zeichen für Schadsoftware.</value></data>
   <data name="Startup_TagBadSignature" xml:space="preserve"><value>Ungültige Signatur</value></data>

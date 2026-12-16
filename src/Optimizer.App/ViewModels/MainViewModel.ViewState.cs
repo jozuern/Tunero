@@ -14,9 +14,13 @@ namespace Optimizer.App.ViewModels;
 
 public sealed partial class MainViewModel
 {
+    /// <summary>Raised before and after <see cref="Rebuild"/>: the window keeps the keyboard focus on the same row.</summary>
+    public event EventHandler? Rebuilding, Rebuilt;
+
     /// <summary>Recreates all language-dependent items (after a scan, a language switch, a profile or Expert mode switch).</summary>
     public void Rebuild()
     {
+        Rebuilding?.Invoke(this, EventArgs.Empty);
         var selectedKey = SelectedItem?.Key;
 
         BuildProfileOptions();
@@ -41,6 +45,7 @@ public sealed partial class MainViewModel
 
         RestoreSelection(selectedKey);
         OnPropertyChanged(nameof(AboutText));
+        Rebuilt?.Invoke(this, EventArgs.Empty);
     }
 
     private (HardwareProfile? Profile, string Language) _hardwareShown;

@@ -147,10 +147,13 @@
             <Style x:Key="SectionHeader" TargetType="ui:TextBlock">
                 <Setter Property="FontTypography" Value="BodyStrong" />
                 <Setter Property="Margin" Value="0,24,0,8" />
+                <!-- Screen readers jump between headings (H in Narrator and NVDA) -->
+                <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
             </Style>
 
             <Style x:Key="PageTitle" TargetType="ui:TextBlock">
                 <Setter Property="FontTypography" Value="Title" />
+                <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
             </Style>
 
             <Style x:Key="PageIntro" TargetType="ui:TextBlock">
