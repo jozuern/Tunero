@@ -20,29 +20,61 @@
   }: {
     copy: DesktopStrings;
     running: boolean;
-    /** The comparison: the first three that are live, standing still. */
+    /** The comparison: the first live ones that fit, three at most, standing still. */
     still?: boolean;
-    /** For the note after a click on Install: the version, and where the classic page says what to do when Windows warns. */
-    download?: { version: string; help: string };
+    /** For the note after a click on Install: the exe, its version, and where the classic page says what to do when Windows warns. */
+    download?: { url: string; version: string; help: string };
   } = $props();
   const store = useStore();
 
   const sources = toastSources(store);
 
   let shown = $state<Key[]>([]);
-  const visible = $derived(still ? sources.filter((s) => s.live()).slice(0, 3).map((s) => s.key) : shown.filter((key) => sources.find((s) => s.key === key)!.live()));
+  /** How many the comparison's pile holds: three, or fewer on a screen too short for them. */
+  let stillCount = $state(3);
+  const visible = $derived(still ? sources.filter((s) => s.live()).slice(0, stillCount).map((s) => s.key) : shown.filter((key) => sources.find((s) => s.key === key)!.live()));
   const quietUntil = new Map<Key, number>();
   let next = 0;
 
-  /** Shows the next live toast; `stack` is how many may stand at once. */
+  let list: HTMLElement | undefined = $state();
+  /** Counts the browser window's resizes: what fits is measured again. */
+  let resized = $state(0);
+  const gap = 8;
+  /** The height of a notification not drawn yet: the tallest seen so far, at first one with two lines of text. */
+  let tallest = 116;
+
+  /**
+   * The room for the pile: from the "This PC" widget down to the pile's foot above the taskbar, less the note after
+   * Install, which stands below the notifications.
+   */
+  function space(): number {
+    if (!list) return 0;
+    const widget = document.querySelector('.widget')?.getBoundingClientRect();
+    const note = list.querySelector<HTMLElement>('.note');
+    return list.getBoundingClientRect().bottom - (widget && widget.height > 0 ? widget.bottom + 12 : 12) - (note ? note.offsetHeight + gap : 0);
+  }
+
+  /**
+   * How many notifications may stand at once, `most` at best: as many as fit below the widget, and one where more
+   * would cover a window's buttons or stand on the note after Install. With that note on a short screen, none.
+   */
+  function room(most: number): number {
+    const windowOpen = Object.values(store.windows).some((w) => w.open && !w.minimized);
+    const big = innerWidth >= 1500 && innerHeight >= 960;
+    if (store.downloadNote || (windowOpen && !big)) most = 1;
+    return Math.max(store.downloadNote ? 0 : 1, Math.min(most, Math.floor((space() + gap) / (tallest + gap))));
+  }
+
+  /** Shows the next live toast; `stack` is how many may stand at once where they fit. */
   function showNext(stack = innerWidth >= 1500 && innerHeight >= 960 ? 2 : 1) {
     if (!running || document.hidden) return;
+    const limit = room(stack);
+    if (limit === 0) return;
     for (let i = 0; i < sources.length; i++) {
       const source = sources[(next + i) % sources.length];
       if (!source.live() || shown.includes(source.key) || (quietUntil.get(source.key) ?? 0) > Date.now()) continue;
       next = (sources.indexOf(source) + 1) % sources.length;
-      // More than one at once only where they stay clear of the windows' buttons.
-      shown = [...(stack > 1 ? shown.slice(-(stack - 1)) : []), source.key];
+      shown = [...(limit > 1 ? shown.slice(-(limit - 1)) : []), source.key];
       chime();
       setTimeout(() => hide(source.key, 12000), 7000);
       return;
@@ -59,17 +91,35 @@
     quietUntil.set(key, Math.max(quietUntil.get(key) ?? 0, Date.now() + quiet));
   }
 
-  // A window opened: the pile from the arrival shrinks to the newest one where it would cover the window's buttons.
+  // A window opened, the note after Install came or the browser window changed its size: the pile shrinks to what may
+  // stand now, the newest ones.
   $effect(() => {
-    const windowOpen = Object.values(store.windows).some((w) => w.open && !w.minimized);
-    if (windowOpen && !(innerWidth >= 1500 && innerHeight >= 960)) untrack(() => shown.length > 1 && (shown = shown.slice(-1)));
+    void store.downloadNote;
+    void Object.values(store.windows).some((w) => w.open && !w.minimized);
+    void resized;
+    untrack(() => {
+      const limit = room(3);
+      if (shown.length > limit) shown = shown.slice(shown.length - limit);
+    });
   });
 
-  // The note after Install stands below them: the pile from the arrival shrinks to the newest one, so the stack does
-  // not grow over the widget on a laptop screen.
+  // Once the pile is drawn its real heights are known: while it reaches the widget (a notification with more lines than
+  // the others), its oldest one goes. The comparison's pile holds one fewer instead.
   $effect(() => {
-    if (store.downloadNote) untrack(() => shown.length > 1 && (shown = shown.slice(-1)));
+    const keys = visible;
+    void store.downloadNote;
+    void resized;
+    if (!list) return;
+    const sizes = keys.map((key) => list!.querySelector<HTMLElement>(`[data-toast="${key}"]`)?.offsetHeight ?? tallest);
+    tallest = Math.max(tallest, ...sizes);
+    const pile = sizes.reduce((sum, size) => sum + size, 0) + gap * Math.max(0, sizes.length - 1);
+    if (sizes.length > 1 && pile > space()) untrack(() => (still ? (stillCount = sizes.length - 1) : (shown = shown.slice(1))));
   });
+
+  function onResize() {
+    stillCount = 3;
+    resized += 1;
+  }
 
   // The arrival: on an untouched demo PC the nags pile up at once, three in a row, then come one at a time.
   $effect(() => {
@@ -88,16 +138,18 @@
   const motion = (node: Element) => fly(node, { x: animated(360), duration: animated(260), opacity: 0 });
 </script>
 
+<svelte:window onresize={onResize} />
+
 <!-- Not a live region: the demo's nags would be read out every few seconds. -->
-<div class="toasts" data-anchor="toasts">
+<div class="toasts" data-anchor="toasts" bind:this={list}>
   {#each visible as key (key)}
     {@const toast = copy.toasts[key]}
     {@const source = sources.find((s) => s.key === key)!}
-    <div class="toast" {...source.mark} in:motion out:motion animate:flip={{ duration: animated(220) }}>
+    <div class="toast" data-toast={key} {...source.mark} in:motion out:motion animate:flip={{ duration: animated(220) }}>
       <div class="head">
         <Icon name={source.icon} size={16} />
         <span>{toast.app}</span>
-        <button type="button" aria-label={copy.dismiss} title={copy.dismiss} onclick={() => hide(key, 30000)}>
+        <button type="button" aria-label="{copy.dismiss}: {toast.app}" title={copy.dismiss} onclick={() => hide(key, 30000)}>
           <Icon name="dismiss" size={16} />
         </button>
       </div>
@@ -106,7 +158,7 @@
     </div>
   {/each}
   {#if download && store.downloadNote}
-    <DownloadNote {copy} version={download.version} href={download.help} />
+    <DownloadNote {copy} download={download.url} version={download.version} href={download.help} />
   {/if}
 </div>
 

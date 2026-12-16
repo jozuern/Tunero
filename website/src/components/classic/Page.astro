@@ -32,6 +32,9 @@ const languages = [
   { code: 'de' as const, href: german, ...copy.classic.german },
 ];
 const legalPaths = { privacy: lang === 'de' ? '/de/datenschutz/' : '/privacy/', legal: lang === 'de' ? '/de/impressum/' : '/legal/' };
+// The questions have their own anchors in each language (#remove, #entfernen), in the same order: the language switch
+// keeps the visitor's place by mapping one to the other.
+const questions = t('en').faq.items.map((item, index) => [item.id, t('de').faq.items[index].id]);
 ---
 
 <Base lang={lang} title={title} description={description} path={path} germanPath={germanPath} skipTo="#main" software={version ? { version } : undefined} {phoneOf} {indexed}>
@@ -53,7 +56,7 @@ const legalPaths = { privacy: lang === 'de' ? '/de/datenschutz/' : '/privacy/', 
                     <span class="visually-hidden">{language.name}</span>
                   </span>
                 ) : (
-                  <a class="language" href={language.href} hreflang={language.code} lang={language.code}>
+                  <a class="language" href={language.href} hreflang={language.code} lang={language.code} data-keep-place>
                     <span aria-hidden="true">{language.short}</span>
                     <span class="visually-hidden">{language.name}</span>
                   </a>
@@ -64,6 +67,18 @@ const legalPaths = { privacy: lang === 'de' ? '/de/datenschutz/' : '/privacy/', 
         </nav>
       </div>
     </header>
+
+    <script is:inline define:vars={{ questions }}>
+      // The language switch keeps the part of the page the visitor is in: its anchor, in the other language's words.
+      document.addEventListener('click', (event) => {
+        const link = event.target instanceof Element ? event.target.closest('a[data-keep-place]') : null;
+        if (!link || !location.hash) return;
+        const to = link.getAttribute('hreflang');
+        const hash = decodeURIComponent(location.hash.slice(1));
+        const pair = questions.find((ids) => ids.includes(hash));
+        link.hash = pair ? (to === 'de' ? pair[1] : pair[0]) : hash;
+      });
+    </script>
 
     <main id="main" class="column" tabindex="-1">
       <slot />

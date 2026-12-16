@@ -19,6 +19,7 @@ const levels = new Intl.ListFormat(lang, { type: 'disjunction' });
 const basis = (value?: string) => (value === 'measured' ? copy.board.measured : value === 'disputed' ? copy.board.disputed : undefined);
 const rows = entries.map((entry) => ({
   title: entry.title,
+  page: entry.page,
   note: [
     basis(entry.basis),
     entry.otherwise && copy.board.some(entry.otherwise.impact),
@@ -33,7 +34,7 @@ const rows = entries.map((entry) => ({
 <ul class:list={['names', { quiet }]}>
   {rows.map((row) => (
     <li>
-      <span class="name">{row.title}</span>
+      <a class="name" href={row.page}>{row.title}</a>
       {row.note && <span class="note">{row.note}</span>}
       {row.reason && <span class="note reason">{row.reason}</span>}
     </li>
@@ -52,9 +53,18 @@ const rows = entries.map((entry) => ({
     padding-block: 4px;
   }
 
+  /* Each name opens its explanation page on GitHub, with the sources: a faint underline says so (on a phone there is
+     no hover), so the long lists stay readable. */
   .name {
     display: block;
+    width: fit-content;
     color: var(--ink);
+    text-decoration-color: var(--stroke-strong);
+  }
+
+  .name:hover,
+  .name:focus-visible {
+    text-decoration-color: currentColor;
   }
 
   .quiet .name {

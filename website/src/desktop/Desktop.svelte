@@ -155,9 +155,9 @@
   {/if}
   {#if phone}
     <PhoneStrip copy={copy.phone} classic={{ href: facts.classicHref, label: copy.classicPage }} watermark={copy.watermark} />
-    {#if store.downloadNote}<DownloadNote {copy} version={facts.version} href={links.smartscreen} alone />{/if}
+    {#if store.downloadNote}<DownloadNote {copy} download={facts.download} version={facts.version} href={links.smartscreen} alone />{/if}
   {:else}
-    <Toasts {copy} running={ready && !booting} download={{ version: facts.version, help: links.smartscreen }} />
+    <Toasts {copy} running={ready && !booting} download={{ url: facts.download, version: facts.version, help: links.smartscreen }} />
   {/if}
   <StartMenu {copy} {links} />
   <Taskbar {copy} {lang} download={facts.download} version={facts.version} classicHref={facts.classicHref} {phone} />

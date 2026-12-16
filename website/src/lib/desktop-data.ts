@@ -3,7 +3,7 @@
 // HTML: astro.config.mjs serves it as the module virtual:desktop-data/<lang>, which the island of that language
 // imports (desktop/DesktopEn.svelte, DesktopDe.svelte) and the browser caches with the scripts.
 import { buildDemo } from './demo.ts';
-import { appString, changelog, download, repo } from './repo.ts';
+import { appString, changelog, download, repo, support } from './repo.ts';
 import { t, localPath, type Lang } from '../i18n/index.ts';
 import desktopEn from '../i18n/desktop-en.ts';
 import desktopDe from '../i18n/desktop-de.ts';
@@ -11,6 +11,13 @@ import { appKeys, type AppStrings } from '../desktop/app/appKeys.ts';
 
 export function desktopData(lang: Lang) {
   const copy = t(lang);
+  const details = localPath(lang, '/classic/');
+  const question = (index: number) => `${details}#${copy.faq.items[index].id}`;
+  const faqIndex = (id: string) => {
+    const index = t('en').faq.items.findIndex((item) => item.id === id);
+    if (index < 0) throw new Error(`The question ${id} is gone, and Start's search links to it`);
+    return index;
+  };
   return {
     lang,
     demo: buildDemo(lang),
@@ -21,8 +28,15 @@ export function desktopData(lang: Lang) {
     links: {
       download,
       repo,
-      faq: `${localPath(lang, '/classic/')}#faq`,
-      smartscreen: `${localPath(lang, '/classic/')}#smartscreen`,
+      details,
+      faq: `${details}#faq`,
+      smartscreen: `${details}#smartscreen`,
+      packages: `${details}#download`,
+      ratings: `${details}#ratings`,
+      versions: question(faqIndex('windows')),
+      remove: question(faqIndex('remove')),
+      issues: `${repo}/issues/new/choose`,
+      support: support.kofi,
       privacy: lang === 'de' ? '/de/datenschutz/' : '/privacy/',
       legal: lang === 'de' ? '/de/impressum/' : '/legal/',
     },

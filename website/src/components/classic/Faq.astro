@@ -16,6 +16,7 @@ const copy = t(Astro.props.lang);
       <div class="question" id={item.id}>
         <h3>{item.q}</h3>
         <p>{item.a}</p>
+        {item.link && <p class="more"><a href={item.link.href}>{item.link.label}</a></p>}
       </div>
     ))}
   </div>
@@ -30,7 +31,7 @@ const copy = t(Astro.props.lang);
     display: grid;
     gap: 8px;
     padding: 16px;
-    scroll-margin-top: 16px;
+    scroll-margin-top: 72px;
   }
 
   .question + .question {

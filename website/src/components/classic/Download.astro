@@ -31,6 +31,11 @@ const managers = [
         {release.sizeMb && <span class="size">{release.sizeMb} MB</span>}
       </a>
       <p class="started" role="status" hidden>{copy.download.started} <a href={`#${smartscreen.id}`}>{copy.download.startedLink}</a></p>
+      <div class="other" hidden>
+        <p>{copy.download.other}</p>
+        <button class="standard share" type="button" data-url={download} data-done={copy.download.shareCopied}>{copy.download.share}</button>
+        <p class="shared" role="status"></p>
+      </div>
     </div>
     <div class="notes">
       <p>{copy.download.facts(release.version)} <a href={`${repo}/blob/main/CHANGELOG.md`}>{copy.download.changes}</a></p>
@@ -97,6 +102,22 @@ const managers = [
 
   .started {
     font-size: 14px;
+  }
+
+  .other {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .other[hidden] {
+    display: none;
+  }
+
+  .shared:empty {
+    display: none;
   }
 
   .notes {
@@ -175,12 +196,34 @@ const managers = [
 
 <script>
   // After a click on the download button: where to read about the SmartScreen warning, since nobody scrolls down to
-  // the questions on their own.
+  // the questions on their own. On a device that is not a Windows PC (most visitors of this page come from a phone),
+  // the exe cannot run: the page says so and offers to send the link to the PC, by the share sheet or the clipboard.
+  const windowsPc = /Windows/.test(navigator.userAgent);
   for (const link of document.querySelectorAll<HTMLAnchorElement>('.download .button')) {
     link.addEventListener('click', () => {
       const note = link.parentElement?.querySelector<HTMLElement>('.started');
-      if (note) note.hidden = false;
+      if (note && windowsPc) note.hidden = false;
     });
+  }
+  if (!windowsPc) {
+    for (const other of document.querySelectorAll<HTMLElement>('.download .other')) {
+      const button = other.querySelector<HTMLButtonElement>('.share')!;
+      const status = other.querySelector<HTMLElement>('.shared')!;
+      if (!navigator.share && !navigator.clipboard) continue;
+      other.hidden = false;
+      button.addEventListener('click', async () => {
+        const url = button.dataset.url!;
+        try {
+          if (navigator.share) await navigator.share({ title: 'Tunero', url });
+          else {
+            await navigator.clipboard.writeText(url);
+            status.textContent = button.dataset.done!;
+          }
+        } catch {
+          // The visitor closed the share sheet, or the clipboard refused: the download link stays.
+        }
+      });
+    }
   }
 
   // Copy a package manager command. The buttons stay hidden without script or clipboard access.

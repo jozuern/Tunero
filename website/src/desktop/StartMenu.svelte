@@ -31,21 +31,33 @@
   type Key = keyof DesktopStrings['search']['items'];
   const targets: Record<Key, { href?: string; window?: WindowId; icon: IconName | 'tunero'; /** Another site: opens in a new tab. */ external?: boolean }> = $derived({
     install: { href: links.download, icon: 'download' },
-    source: { href: links.repo, icon: 'code', external: true },
+    packages: { href: links.packages, icon: 'code' },
+    tunero: { window: 'tunero', icon: 'tunero' },
+    source: { href: links.repo, icon: 'source', external: true },
     faq: { href: links.faq, icon: 'question' },
+    versions: { href: links.versions, icon: 'desktop' },
+    remove: { href: links.remove, icon: 'undo' },
+    ratings: { href: links.ratings, icon: 'star' },
+    help: { href: links.issues, icon: 'chat', external: true },
+    support: { href: links.support, icon: 'trophy', external: true },
     privacy: { href: links.privacy, icon: 'lock' },
     legal: { href: links.legal, icon: 'info' },
     trust: { window: 'trust', icon: 'folder' },
     changelog: { window: 'notepad', icon: 'notepad' },
     settings: { window: 'settings', icon: 'settings' },
   });
-  /** Search: a result matches when its title contains the query or one of its words starts with it. */
+  /**
+   * Search: a result matches when its title contains the query, or when each word of the query starts a word of its
+   * title or its search words ("win 10" finds the Windows versions).
+   */
   const results = $derived.by(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
+    const terms = q.split(/\s+/);
     return (Object.keys(copy.search.items) as Key[]).filter((key) => {
       const item = copy.search.items[key];
-      return item.title.toLowerCase().includes(q) || item.words.split(' ').some((word) => word.startsWith(q));
+      const words = `${item.title} ${item.words}`.toLowerCase().split(/[\s,]+/);
+      return item.title.toLowerCase().includes(q) || terms.every((term) => words.some((word) => word.startsWith(term)));
     });
   });
   let panel: HTMLElement | undefined = $state();
@@ -83,17 +95,21 @@
         {#each results as key (key)}
           {@const item = copy.search.items[key]}
           {@const target = targets[key]}
+          {#snippet glyph()}
+            {#if target.icon === 'tunero'}<TuneroMark size={24} />{:else}<Icon name={target.icon} size={24} />{/if}
+          {/snippet}
           {#if target.href}
             <a class="result" href={target.href} target={target.external ? '_blank' : undefined} rel={target.external ? 'noopener' : undefined}>
-              <Icon name={target.icon as IconName} size={24} /><span><strong>{item.title}</strong>{item.body}</span>
+              {@render glyph()}<span><strong>{item.title}</strong>{item.body}</span>
             </a>
           {:else}
             <button type="button" class="result" onclick={() => store.open(target.window!)}>
-              <Icon name={target.icon as IconName} size={24} /><span><strong>{item.title}</strong>{item.body}</span>
+              {@render glyph()}<span><strong>{item.title}</strong>{item.body}</span>
             </button>
           {/if}
         {:else}
           <p class="none">{copy.search.none}</p>
+          <p class="none">{copy.search.noneHint} <a href={links.details}>{copy.classicPage}</a></p>
         {/each}
       </section>
     {:else}
@@ -285,7 +301,12 @@
   }
 
   .none {
+    margin: 0 0 8px;
     color: var(--ink-2);
+  }
+
+  .none a {
+    color: var(--accent);
   }
 
   .trending ul {
@@ -321,14 +342,20 @@
     color: var(--ink-2);
   }
 
+  /* Stays at the foot of Start when a short browser window makes the panel scroll, as the account and power buttons
+     do in Windows. */
   footer {
+    position: sticky;
+    bottom: 0;
     display: flex;
     align-items: center;
     gap: 16px;
     margin: 24px -32px 0;
     padding: 12px 32px;
     border-top: 1px solid var(--stroke);
-    background: var(--stroke);
+    background: linear-gradient(var(--stroke), var(--stroke)), var(--acrylic-strong);
+    -webkit-backdrop-filter: blur(40px) saturate(1.6);
+    backdrop-filter: blur(40px) saturate(1.6);
   }
 
   .user {

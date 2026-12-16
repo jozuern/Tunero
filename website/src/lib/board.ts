@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { t, type Lang } from '../i18n/index.ts';
-import { checkImpacts, counts, tweakImpacts } from './repo.ts';
+import { checkImpacts, counts, docPage, tweakImpacts } from './repo.ts';
 
 const root = join(process.cwd(), '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
@@ -12,6 +12,8 @@ const docsDir = (lang: Lang) => `src/Optimizer.Core/Catalog/Docs/${lang}`;
 export interface BoardEntry {
   id: string;
   title: string;
+  /** Its explanation page on GitHub, with the sources. */
+  page: string;
   /** A tweak's basis: measured, situational or disputed. */
   basis?: string;
   /** A check: the lower ratings it gives for other findings, highest first. */
@@ -91,13 +93,13 @@ export function ratingBoard(lang: Lang): Board {
       continue;
     }
     const [highest, ...lower] = levels;
-    row(highest).checks.push({ id, title, also: lower.length > 0 ? lower : undefined });
+    row(highest).checks.push({ id, title, page: docPage(lang, id), also: lower.length > 0 ? lower : undefined });
   }
 
   const when = t(lang).board.when;
   const tweaks = tweakImpacts(lang);
   for (const tweak of tweaks) {
-    const entry: BoardEntry = { id: tweak.id, title: tweak.title, basis: tweak.basis };
+    const entry: BoardEntry = { id: tweak.id, title: tweak.title, page: docPage(lang, tweak.docs), basis: tweak.basis };
     if (tweak.higher) {
       const reason = when[tweak.higher.reasonKey];
       if (!reason) throw new Error(`Tweak ${tweak.id} rates higher for ${tweak.higher.reasonKey}, which board.when (${lang}) has no sentence for`);

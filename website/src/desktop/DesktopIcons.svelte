@@ -183,6 +183,36 @@
     }
   }
 
+  /* And on the shortest windows the icons get smaller, so the last one stays above the taskbar. */
+  @media (max-height: 459px) {
+    .icons {
+      top: 8px;
+    }
+
+    .tile {
+      padding: 2px 4px;
+      gap: 2px;
+    }
+
+    .glyph {
+      width: 36px;
+      height: 36px;
+    }
+
+    .glyph :global(.icon) {
+      --size: 32px !important;
+    }
+
+    .glyph :global(img) {
+      width: 32px;
+      height: 32px;
+    }
+
+    .tip {
+      top: 12px;
+    }
+  }
+
   /* The pulse scales the icon and fades a soft glow behind it: transform and opacity only, which the compositor runs
      without repainting (an animated drop-shadow would repaint it on every frame for as long as the hint shows). */
   .hint .glyph {

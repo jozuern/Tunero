@@ -51,6 +51,8 @@ const en = {
     lead: 'Tunero scans your PC for what costs your games frame rate and fixes what it can. It is built to replace the tweak tools, debloat scripts, startup managers and cleaners you would otherwise collect. Every change is explained with sources, and every setting it changes is backed up first and can be undone.',
     nav: 'Site',
     demo: 'Open the demo PC',
+    /** The jump links under the lead: the page is long on a phone. */
+    sections: { label: 'On this page', download: 'Download', trust: 'Why trust it', ratings: 'Ratings', faq: 'Questions' },
     languages: 'Language',
     /** The language switch: the short name and the full one of each language. */
     english: { short: 'EN', name: 'English' },
@@ -66,6 +68,10 @@ const en = {
     /** Shown under the button once it was clicked, with a link to the SmartScreen answer. */
     started: 'The download has started. Windows warns when you start it?',
     startedLink: 'Here is what to do',
+    /** On a device that is not a Windows PC (a phone, a Mac): what it cannot do, and the link to send to the PC. */
+    other: 'Tunero runs on Windows 11 PCs. This device cannot run Tunero.exe: send the link to your PC and download it there.',
+    share: 'Send the link to your PC',
+    shareCopied: 'Link copied. Open it on your Windows PC.',
     firstStart: 'On the first start it offers to install itself in Program Files with a Start menu entry, or to run from where it is.',
     managers: 'With a package manager',
     copy: 'Copy',
@@ -121,7 +127,7 @@ const en = {
       'Checks and tweaks share one scale for games, from 0 to 5. The largest gains come from problems the scan finds, such as a monitor below its refresh rate or a processor held at its base clock.',
       `Of the ${tweaks} tweaks, ${matter} can matter for games, some only on some PCs: Restore processor turbo rates 4 where the power plan holds the processor at its base clock, and 0 everywhere else. The app rates each tweak for the PC it runs on and shows a rating above 0 next to the check or tweak, as a number and five bars; a rating of 0 shows no mark.`,
     ],
-    all: (checks: number, tweaks: number) => `Here are all ${checks} checks and all ${tweaks} tweaks, each in the row of its highest rating.`,
+    all: (checks: number, tweaks: number) => `Here are all ${checks} checks and all ${tweaks} tweaks, each in the row of its highest rating. Each name opens its explanation page on GitHub, with the sources.`,
     rowLabel: (level: number) => `Rated ${level}`,
     checks: 'Problems the scan finds',
     top: 'It fixes them or tells you how.',
@@ -180,11 +186,22 @@ const en = {
         a: 'Yes. Some tweaks that rely on Group Policy are offered only on Pro, Enterprise and Education. Home has been tested less than Pro so far.',
       },
       {
+        id: 'windows',
+        q: 'Which Windows versions does it run on?',
+        a: 'Windows 11 25H2 or newer, on a PC with an x64 processor from Intel or AMD. On 24H2 it still starts, with a note, so changes made there can be undone; Home and Pro 24H2 get no updates since 13 October 2026, so update Windows before you make new changes. It does not run on Windows 10, on Windows 11 before 24H2 or on ARM processors.',
+      },
+      {
         id: 'remove',
         q: 'Can I remove it completely?',
         a: 'Settings > Uninstall offers to undo every change first. Then it removes the exe, its data folder and its Start menu entry, and for an installed copy also its Program Files folder and its entry under Installed apps. Uninstall under Windows Settings > Apps does the same. For a copy from winget, Chocolatey or Scoop, Settings > Uninstall offers the same undo and then runs winget uninstall, choco uninstall or scoop uninstall for you. The package manager on its own leaves your changes in place and keeps the data folder with their backups: when Tunero cannot start it and shows the command instead, or when you uninstall with it directly, undo your changes on the Changes page first.',
       },
-    ],
+      {
+        id: 'help',
+        q: 'Something does not work. Where do I report it?',
+        a: 'In the app, Settings > Diagnostics opens the bug form on GitHub with your Tunero version and Windows build filled in, and can copy the log of the session for it. After a crash Tunero offers the same form. Sending it needs a GitHub account. Ideas are welcome there too. Security problems go privately to the security advisories on GitHub instead, not into a public issue.',
+        link: { label: 'Open a bug report or an idea on GitHub', href: `${repo}/issues/new/choose` },
+      },
+    ] as { id: string; q: string; a: string; /** A link after the answer. */ link?: { label: string; href: string } }[],
   },
   footer: {
     label: 'Project links',

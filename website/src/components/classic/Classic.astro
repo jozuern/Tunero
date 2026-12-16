@@ -23,6 +23,14 @@ const claim = copy.classic.claim.split(/(\S+-\S+)/).map((part, index) => ({ keep
   <div class="intro">
     <h1>{claim.map((piece) => (piece.keep ? <span class="nowrap">{piece.part}</span> : piece.part))}</h1>
     <p class="lead">{copy.classic.lead}</p>
+    <nav class="sections" aria-label={copy.classic.sections.label}>
+      <ul>
+        <li><a href="#download">{copy.classic.sections.download}</a></li>
+        <li><a href="#trust">{copy.classic.sections.trust}</a></li>
+        <li><a href="#ratings">{copy.classic.sections.ratings}</a></li>
+        <li><a href="#faq">{copy.classic.sections.faq}</a></li>
+      </ul>
+    </nav>
   </div>
   <Download lang={lang} release={release} />
   <Trust lang={lang} />
@@ -46,6 +54,33 @@ const claim = copy.classic.claim.split(/(\S+-\S+)/).map((part, index) => ({ keep
     line-height: 1.5;
     color: var(--ink-2);
     max-width: 64ch;
+  }
+
+  /* Where each part of the long page starts: on a phone the questions are a dozen screens down. */
+  .sections ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sections a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--stroke-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .sections a:hover {
+    background: var(--surface-2);
   }
 
   @media (min-width: 640px) {

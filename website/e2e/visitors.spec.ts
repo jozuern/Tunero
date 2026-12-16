@@ -1,0 +1,197 @@
+// What different visitors need and once did not get: a laptop with a short browser window (the headline ran under the
+// taskbar, notifications covered the "This PC" widget, Start lost its foot), someone who searches Start for winget or
+// "uninstall", someone on a Mac or a phone who cannot run the exe, someone who wants a tweak's sources, and a phone
+// visitor on the long classic page.
+import { existsSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import { test, expect, visit, seen, tunero, nav, scan } from './demo.ts';
+
+type Box = { x: number; y: number; width: number; height: number };
+const overlap = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/** The headline's visible parts as one box (the section itself spans the band they are centred in). */
+async function heroBox(page: Page): Promise<Box> {
+  const boxes = await Promise.all((await page.locator('.hero > *:visible').all()).map(async (part) => (await part.boundingBox())!));
+  const x = Math.min(...boxes.map((b) => b.x));
+  const y = Math.min(...boxes.map((b) => b.y));
+  return { x, y, width: Math.max(...boxes.map((b) => b.x + b.width)) - x, height: Math.max(...boxes.map((b) => b.y + b.height)) - y };
+}
+
+// Inner sizes of browser windows on laptop screens, and a zoomed or docked one: far less tall than the screen.
+for (const [width, height, path] of [
+  [1366, 650, '/'],
+  [1280, 600, '/de/'],
+  [1093, 500, '/de/'],
+  [960, 540, '/'],
+  [911, 420, '/de/'],
+] as const) {
+  test(`at ${width} x ${height} on ${path} nothing on the arriving desktop covers anything else`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await visit(page, { saved: seen, path });
+    // The arrival's pile has had its time.
+    await expect(page.locator('.toasts .toast').first()).toBeVisible();
+    await page.waitForTimeout(2000);
+    const taskbar = (await page.locator('.taskbar').boundingBox())!;
+    const hero = await heroBox(page);
+    expect(hero.y, 'headline top').toBeGreaterThanOrEqual(0);
+    expect(hero.y + hero.height, 'headline above the taskbar').toBeLessThanOrEqual(taskbar.y);
+    for (const selector of ['.tip', 'nav.site', '.icons', '.widget']) {
+      const other = await page.locator(selector).boundingBox();
+      if (other) expect(overlap(hero, other), `headline over ${selector}`).toBe(false);
+    }
+    const icons = (await page.locator('.icons').boundingBox())!;
+    expect(icons.y + icons.height, 'last icon above the taskbar').toBeLessThanOrEqual(taskbar.y);
+    const widget = (await page.locator('.widget').boundingBox())!;
+    for (const toast of await page.locator('.toasts .toast').all()) expect(overlap((await toast.boundingBox())!, widget), 'notification over the widget').toBe(false);
+
+    // Start keeps its foot (the account and the power button) in view when it has to scroll.
+    await page.locator('[data-anchor="start"]').click();
+    const start = (await page.getByRole('dialog', { name: /^Start$/ }).boundingBox())!;
+    const foot = (await page.locator('.start footer').boundingBox())!;
+    expect(foot.y + foot.height).toBeLessThanOrEqual(start.y + start.height + 1);
+    expect(start.y).toBeGreaterThanOrEqual(0);
+    await page.keyboard.press('Escape');
+
+    // The end card fits between the top and the taskbar.
+    await page.locator('.hero .cta').click();
+    const end = page.locator('.end');
+    await expect(end).toBeVisible();
+    const card = (await end.boundingBox())!;
+    expect(card.y).toBeGreaterThanOrEqual(0);
+    expect(card.y + card.height).toBeLessThanOrEqual(taskbar.y);
+    await expect(end.getByRole('link', { name: /Install|installieren/ })).toBeInViewport();
+  });
+}
+
+test('a window opened right at the arrival is not covered by the pile of notifications', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 740 });
+  await visit(page, { saved: { ...seen, window: 'tunero' } });
+  await page.waitForTimeout(2500);
+  await expect(page.locator('.toasts .toast')).toHaveCount(1);
+});
+
+test.describe('Start search finds what visitors type', () => {
+  for (const [path, query, result] of [
+    ['/', 'winget', 'Install with winget, Chocolatey or Scoop'],
+    ['/', 'choco', 'Install with winget, Chocolatey or Scoop'],
+    ['/', 'uninstall', 'Remove Tunero completely'],
+    ['/', 'windows 10', 'Which Windows versions it runs on'],
+    ['/', 'bug', 'Report a problem'],
+    ['/', 'donate', 'Support the project'],
+    ['/', 'virus', 'Why trust it'],
+    ['/', 'update', 'Changelog'],
+    ['/', 'fps', 'Ratings of every check and tweak'],
+    ['/', 'scan', 'Tunero'],
+    ['/de/', 'deinstallieren', 'Tunero vollständig entfernen'],
+    ['/de/', 'spenden', 'Das Projekt unterstützen'],
+    ['/de/', 'fehler', 'Fehler melden'],
+    ['/de/', 'win 10', 'Unter welchen Windows-Versionen es läuft'],
+  ] as const) {
+    test(`${path}: "${query}" finds ${result}`, async ({ page }) => {
+      await visit(page, { saved: seen, path });
+      await page.locator('[data-anchor="start"]').click();
+      await page.getByRole('searchbox').fill(query);
+      await expect(page.locator('.results .result').filter({ has: page.locator('strong', { hasText: new RegExp(`^${result}$`) }) })).toHaveCount(1);
+    });
+  }
+
+  test('a search without results points to the details page', async ({ page }) => {
+    await visit(page, { saved: seen });
+    await page.locator('[data-anchor="start"]').click();
+    await page.getByRole('searchbox').fill('qwertz');
+    await expect(page.locator('.results').getByRole('link', { name: 'Details and FAQ' })).toHaveAttribute('href', '/classic/');
+  });
+
+  test('the questions it links to exist on the details page', async ({ page }) => {
+    await visit(page, { saved: seen });
+    await page.locator('[data-anchor="start"]').click();
+    for (const query of ['uninstall', 'windows 10', 'winget', 'fps']) {
+      await page.getByRole('searchbox').fill(query);
+      const href = (await page.locator('.results a.result').first().getAttribute('href'))!;
+      const [, hash] = href.split('#');
+      const response = await page.request.get(href.split('#')[0]);
+      expect(await response.text(), href).toContain(`id="${hash}"`);
+    }
+  });
+});
+
+test('a tweak and a finding show their sources and their explanation page', async ({ page }) => {
+  await visit(page, { saved: seen });
+  await scan(page);
+  await expect(tunero(page).getByRole('link', { name: 'Explanation and sources' }).first()).toHaveAttribute('href', /Catalog\/Docs\/en\/F1\.refresh\.md$/);
+  await nav(page, 'tweaks').click();
+  await tunero(page).locator('.tweak .pick').first().click();
+  const details = tunero(page).locator('.pane, .inline').filter({ visible: true });
+  await expect(details.getByRole('heading', { name: 'Sources' })).toBeVisible();
+  await expect(details.locator('.sources a').first()).toHaveAttribute('href', /^https:\/\/learn\.microsoft\.com\//);
+  await expect(details.getByRole('link', { name: 'The whole explanation on GitHub' })).toHaveAttribute('href', /Catalog\/Docs\/en\/power\.turboRestore\.md$/);
+});
+
+test.describe('not on a Windows PC', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36' });
+
+  test('Install says the exe needs a Windows PC and offers the link to copy', async ({ page }) => {
+    await visit(page, { saved: seen });
+    await page.evaluate(() => document.addEventListener('click', (event) => event.preventDefault(), true));
+    await page.locator('.taskbar .install').click();
+    const note = page.getByRole('status').filter({ hasText: 'Tunero is for Windows 11 PCs' });
+    await expect(note).toBeVisible();
+    await expect(note).not.toContainText('SmartScreen');
+    await expect(note.getByRole('button', { name: 'Copy link' })).toBeVisible();
+  });
+
+  test('on a phone the details page offers to send the link to the PC', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/classic/');
+    await expect(page.getByRole('button', { name: 'Send the link to your PC' })).toBeVisible();
+    await expect(page.getByText('This device cannot run Tunero.exe')).toBeVisible();
+  });
+});
+
+test('on a Windows PC the details page does not offer to send the link elsewhere', async ({ page }) => {
+  await page.goto('/classic/');
+  await expect(page.getByRole('button', { name: 'Send the link to your PC' })).toBeHidden();
+});
+
+test.describe('the long details page on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('jump links lead to each part, and the header stays in reach', async ({ page }) => {
+    await page.goto('/classic/');
+    const sections = page.getByRole('navigation', { name: 'On this page' });
+    for (const [name, id] of [['Download', 'download'], ['Why trust it', 'trust'], ['Ratings', 'ratings'], ['Questions', 'faq']]) {
+      await sections.getByRole('link', { name, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`#${id}$`));
+      const heading = page.locator(`#${id} h2`).first();
+      const masthead = (await page.locator('.masthead').boundingBox())!;
+      expect((await heading.boundingBox())!.y, `${id} heading below the header`).toBeGreaterThanOrEqual(masthead.y + masthead.height - 1);
+      await expect(page.locator('.masthead')).toBeInViewport();
+      await page.evaluate(() => scrollTo(0, 0));
+    }
+  });
+
+  test('the questions answer which Windows it needs and where to report a problem', async ({ page }) => {
+    await page.goto('/classic/');
+    await expect(page.locator('#windows h3')).toHaveText('Which Windows versions does it run on?');
+    await expect(page.locator('#help').getByRole('link')).toHaveAttribute('href', 'https://github.com/jozuern/Tunero/issues/new/choose');
+  });
+
+  test('the language switch keeps the question the visitor is reading', async ({ page }) => {
+    await page.goto('/classic/#remove');
+    await page.getByRole('link', { name: 'Deutsch' }).click();
+    await expect(page).toHaveURL(/\/de\/classic\/#entfernen$/);
+    await page.getByRole('link', { name: 'English' }).click();
+    await expect(page).toHaveURL(/\/classic\/#remove$/);
+  });
+});
+
+test('every name on the rating board opens its explanation page', async ({ page }) => {
+  await page.goto('/classic/');
+  const names = page.locator('#ratings a.name');
+  expect(await names.count()).toBeGreaterThan(250);
+  const prefix = 'https://github.com/jozuern/Tunero/blob/main/';
+  for (const href of await names.evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) {
+    expect(href).toMatch(/^https:\/\/github\.com\/jozuern\/Tunero\/blob\/main\/src\/Optimizer\.Core\/Catalog\/Docs\/en\/[^/]+\.md$/);
+    expect(existsSync(`../${href.slice(prefix.length)}`), href).toBe(true);
+  }
+});

@@ -1,6 +1,6 @@
 // The demo PC: what the scan finds on it and what Tunero can change there, each with the desktop effect it drives.
 // Titles, ratings, summaries and registry values come from the catalog; an id that no longer exists fails the build.
-import { checkConstant, checkImpacts, checkTitles, doc, inboxApp, tweak, tweakCategory, tweakImpactWhen, tweakTitle, type CheckStatus, type TweakAction } from './repo.ts';
+import { checkConstant, checkImpacts, checkTitles, doc, docPage, inboxApp, tweak, tweakCategory, tweakImpactWhen, tweakTitle, type CheckStatus, type TweakAction } from './repo.ts';
 import { t, type Lang } from '../i18n/index.ts';
 
 /** Something the visitor sees on the demo desktop until the changes behind it are applied. */
@@ -37,6 +37,9 @@ export interface DemoItem {
   ratingReason?: string;
   /** measured, situational or disputed for a tweak; empty for the rest. */
   basis: string;
+  /** The sources of its explanation page, and that page on GitHub; empty for apps and startup programs. */
+  sources: string[];
+  page: string;
   writes: Write[];
   effect: Effect;
   /** The category label of a tweak, as the app groups it; empty for the rest. */
@@ -130,6 +133,8 @@ export function buildDemo(lang: Lang, s: typeof scenario = scenario): Demo {
       summary: page.summary,
       impact: f.impact,
       basis: '',
+      sources: page.sources,
+      page: docPage(lang, f.id),
       writes: f.id === 'F1.refresh' ? [{ where: copy.refreshWhere, registry: false, from: `${refresh.current} Hz`, to: `${refresh.max} Hz` }] : [],
       effect: f.effect,
       fix: f.fix,
@@ -139,10 +144,13 @@ export function buildDemo(lang: Lang, s: typeof scenario = scenario): Demo {
   const tweaks = s.tweaks.map(({ id, effect, ratedFor }): DemoItem => {
     const catalog = tweak(id);
     const rated = ratedFor ? tweakImpactWhen(id, ratedFor, lang) : undefined;
+    const page = doc(id, lang);
     return {
       id,
       title: tweakTitle(id, lang),
-      summary: doc(id, lang).summary,
+      summary: page.summary,
+      sources: page.sources,
+      page: docPage(lang, id),
       impact: rated?.impact ?? catalog.impact,
       ratingReason: rated?.reason,
       basis: catalog.basis,
@@ -157,6 +165,8 @@ export function buildDemo(lang: Lang, s: typeof scenario = scenario): Demo {
     summary: '',
     impact: 0,
     basis: '',
+    sources: [],
+    page: '',
     writes: [],
     effect: 'start-app',
   }));
@@ -166,6 +176,8 @@ export function buildDemo(lang: Lang, s: typeof scenario = scenario): Demo {
     summary: '',
     impact: 0,
     basis: '',
+    sources: [],
+    page: '',
     writes: [],
     effect: 'tray',
   }));

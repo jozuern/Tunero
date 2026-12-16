@@ -147,15 +147,25 @@
 {/if}
 
 <style>
+  /* Centred a little above the middle, in the band between the "Start here" tip and the small print above the taskbar,
+     so on a short browser window it never runs under either; what does not fit there goes first (below). */
   .hero {
     position: absolute;
     left: clamp(132px, 12vw, 220px);
-    top: 46%;
+    top: 72px;
+    bottom: calc(64px + 8vh);
     z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
     width: min(680px, calc(100vw - 560px));
-    transform: translateY(-50%);
     color: var(--hero-ink);
     text-shadow: var(--hero-shadow);
+    pointer-events: none;
+  }
+
+  .hero > * {
+    pointer-events: auto;
   }
 
   .hero > * {
@@ -184,7 +194,7 @@
   h2 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(40px, 4.4vw, 78px);
+    font-size: clamp(32px, min(4.4vw, 7.5vh), 78px);
     font-weight: 600;
     line-height: 1.02;
     letter-spacing: -0.025em;
@@ -388,6 +398,57 @@
 
   .minor button:hover {
     color: var(--ink);
+  }
+
+  /* A short browser window (a laptop screen with the browser's bars, or zoomed in): the counts go, then the paragraph.
+     The taskbar's demo label still says that nothing here touches the visitor's computer. */
+  @media (max-height: 640px) {
+    .facts {
+      display: none;
+    }
+
+    .body {
+      margin: 12px 0 20px;
+    }
+  }
+
+  @media (max-height: 519px) {
+    .body {
+      display: none;
+    }
+
+    .actions {
+      margin-top: 20px;
+    }
+  }
+
+  /* The end card stays between the top of the screen and the taskbar, and scrolls inside where it cannot fit. */
+  .end {
+    top: calc((100vh - 48px) / 2);
+    max-height: calc(100vh - 80px);
+    overflow: auto;
+  }
+
+  @media (max-height: 600px) {
+    .end {
+      padding: 20px 24px;
+    }
+
+    .seal {
+      display: none;
+    }
+
+    .end h2 {
+      font-size: 28px;
+    }
+
+    .end ul {
+      margin: 12px 0;
+    }
+
+    .note {
+      margin-bottom: 16px;
+    }
   }
 
   @media (max-width: 899px) {

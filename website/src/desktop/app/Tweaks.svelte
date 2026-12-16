@@ -79,6 +79,13 @@
   {#if item.ratingReason}<p class="reason">{item.ratingReason}</p>{/if}
   <h3>{copy.whatChanges}</h3>
   <Writes writes={item.writes} {copy} ondive={(write) => (store.dive = { title: item.title, write })} />
+  <h3>{copy.sources}</h3>
+  <ul class="sources">
+    {#each item.sources as source (source)}
+      <li><a href={source} target="_blank" rel="noopener" title={source}>{source.replace(/^https?:\/\/(www\.)?/, '')}</a></li>
+    {/each}
+  </ul>
+  <a class="page" href={item.page} target="_blank" rel="noopener"><Icon name="open" size={16} />{copy.page}</a>
 {/snippet}
 
 <div class="wrap">
@@ -282,6 +289,34 @@
     margin: 16px 0 0;
     font-size: 14px;
     font-weight: 600;
+  }
+
+  /* The sources as the explanation page lists them: one line each, the address cut short where it is long. */
+  .sources {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+  }
+
+  .sources a {
+    display: block;
+    overflow: hidden;
+    color: var(--accent);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .page {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    color: var(--accent);
+    font-size: 12px;
   }
 
   .meta {

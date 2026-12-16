@@ -94,7 +94,7 @@
   display: grid;
   gap: 16px;
   padding-top: 64px;
-  scroll-margin-top: 16px;
+  scroll-margin-top: 56px;
 }
 
 .classic .part > p {
@@ -110,8 +110,13 @@
 
 /* Header */
 
+/* It stays at the top while the long page scrolls: the language switch and the way back are always one tap away. */
 .masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   border-bottom: 1px solid var(--stroke);
+  background: var(--bg);
 }
 
 .masthead-row {

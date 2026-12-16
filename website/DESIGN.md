@@ -36,7 +36,8 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
    names for it, which on this PC carries the rating the catalog gives it when turbo is blocked (4, with the app's
    reason). As in the app, a rating of 0 shows no mark; the detail pane says "No FPS effect".
 3. **Fixing.** Fix a finding, switch a tweak on, or turn on a whole category with the app's "Turn on" button. Each change shows what it writes (registry key and value
-   from the catalog, or the power plan setting with its old and new value) and the desktop reacts at the same moment: the toast stops,
+   from the catalog, or the power plan setting with its old and new value) and its sources, the ones its explanation page
+   cites, with a link to that page on GitHub (a finding links there too). The desktop reacts at the same moment: the toast stops,
    the tray icon goes, the Start ad goes, the startup list shrinks, removed apps fly out of Start. Every desktop effect
    is something that tweak really does. No frame rates, no speed numbers.
 4. **Undo.** Changes page, Undo all: the desktop rewinds change by change, back to the cluttered state, except the removed
@@ -47,9 +48,14 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
      full the tray gives way and shows as many of its startup icons as fit (the others go behind the chevron, as in
      Windows), below 1024 px the clock goes, and below 960 px the link keeps only its icon.
    - Install is a plain link to the exe. After a click on any Install, a notification says that the download runs and
-     links to the classic page's answer on the SmartScreen warning.
-   - Start button: a generic grid icon (not the Windows logo). Start holds search, which finds Install, the source
-     code, FAQ, Privacy and the legal notice, and a pinned GitHub tile.
+     links to the classic page's answer on the SmartScreen warning. On a device that is not a Windows PC (a Mac, a
+     tablet) it says instead that the exe needs a Windows 11 PC and offers the link to copy.
+   - Start button: a generic grid icon (not the Windows logo). Start holds search and a pinned GitHub tile. Search
+     finds what visitors type: Install, winget, Chocolatey and Scoop, Tunero itself (scan, tweaks, undo), the source
+     code, the questions (Windows versions, uninstall, SmartScreen), the rating board, the bug form, support on Ko-fi,
+     Why trust it (virus, free, telemetry), the changelog (update), Settings, Privacy and the legal notice. Each word of
+     the query has to start a word of a result ("win 10"); with no result it points to the classic page. When Start is
+     taller than the browser window it scrolls, and its foot with the account and power buttons stays in view.
    - Desktop icons: Tunero; a "Why trust it" folder in an Explorer window (code signature, source code, GPL-3.0, no
      telemetry, how undo works, checking the SHA-256, what it leaves out on purpose); Notepad with the changelog;
      Settings with language (EN, DE) and theme (light, dark), which switch the whole desktop; and a GitHub shortcut
@@ -74,7 +80,10 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
   Until the shader draws, a still of its first frame stands in (`public/wallpaper/`, neglected and fixed in both themes,
   made by `npm run render:wallpaper` after a change to the shader; the browser tests fail while they are out of date), so
   the hand-over cannot be seen. It also stands in without WebGL2.
-- **The arrival:** on an untouched demo PC three notifications pile up at once, then come one at a time. A headline
+- **The arrival:** on an untouched demo PC three notifications pile up at once, then come one at a time. The pile
+  holds only as many as fit between the "This PC" widget and the taskbar (measured, not guessed: a German one runs to
+  more lines), one while a window is open on a screen below 1500 x 960 or the note after Install shows, and it
+  shrinks when the browser window does. A headline
   sits on the wallpaper like the clock of a lock screen, with "Watch Tunero fix it", "Fix it yourself" and a link to
   the comparison. A "This PC" widget in the corner shows the values the two big fixes change (the refresh rate counts
   up from 60 to 144 Hz, turbo goes from blocked to allowed) and the startup count.
@@ -117,11 +126,27 @@ screen readers and keyboard users. Visitors read its name as "Details and FAQ" (
 old version of the site that might be due for removal; it is what phones get and the only place for the package
 manager commands, the rating board and the questions). The address and the code keep "classic".
 
+On a phone it runs to more than fifteen screens, so jump links under the lead lead to Download, Why trust it, Ratings
+and Questions, and the header (the way back to the demo, the language switch) stays at the top while it scrolls. The
+language switch keeps the part the visitor is in, also a question, whose anchor has the other language's word
+(#remove, #entfernen). Each name on the rating board links to its explanation page on GitHub, which ends with its
+sources: the board's claims can be checked one by one. The questions also answer which Windows versions it runs on
+and where to report a problem. On a device that is not a Windows PC, the download says that Tunero.exe needs a
+Windows 11 PC and offers to send the link there (the share sheet, or the clipboard), and the note after a click on the
+download leaves out the SmartScreen warning.
+
 ## Phones and small screens
 
 Phones do not get the demo PC (owner, 2026-10-21): the home page sends them to the classic page before anything
 paints, in the same language and with the hash, and the classic page hides its demo link there. A phone is narrower
 than 900 px, or a touch screen under 500 px tall (held sideways); the query lives in `src/lib/phone.ts`.
+
+A short browser window (a laptop screen less the browser's bars, a zoomed page, down to about 400 px tall) keeps
+every part of the desktop clear of the others: the headline is centred in the band between the "Start here" tip and
+the small print above the taskbar, with its size following the height too; below 640 px its counts go, below 520 px
+its paragraph (the taskbar's demo label still says nothing here touches the visitor's computer), and the legal links
+move beside the icons; below 460 px the icons get smaller. The end card stays above the taskbar and scrolls inside
+where it must.
 
 A desktop browser made narrower than 900 px after the page loaded keeps the demo in its compact layout: Tunero fills
 the screen, a strip above it counts the demo PC's nags, startup programs and apps, and the other windows open as
@@ -173,7 +198,9 @@ way: a German address was asked for by name, and search engines, which read in E
   visit, a session from an older deploy, no flash of the untouched PC, the visitor taking over the guided fix, a
   notification that comes back visible, a comparison that changes nothing, the wallpaper's stills and pixel cap, the
   demo label's whole text at every width, the links to the repository and the legal pages, the note after Install, and
-  the language following the browser.
+  the language following the browser. `visitors.spec.ts` holds what visitors could not do before 2026-12-16: short
+  laptop windows where the headline ran under the taskbar and notifications covered the widget, Start's search for
+  winget, uninstall or a bug report, a tweak's sources, Install on a Mac, and the long classic page on a phone.
   `accessibility.spec.ts` runs axe-core's WCAG 2 A and AA rules (`@axe-core/playwright`) on every kind of page in light
   and dark: the desktop, each window and Tunero page, the compact layout, the classic, legal and 404 pages. axe cannot
   judge the contrast of text over the wallpaper, so that stays a check by eye.

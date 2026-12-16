@@ -123,6 +123,7 @@
         <div class="text">
           <strong>{finding.title}</strong>
           <p>{finding.summary}</p>
+          <a class="explained" href={finding.page} target="_blank" rel="noopener">{copy.explained}</a>
           {#if done && finding.writes.length > 0}<div in:unfold><Writes writes={finding.writes} {copy} /></div>{/if}
         </div>
         <Rating value={finding.impact} label={fill(app.Impact_Short, finding.impact)} />
@@ -316,6 +317,13 @@
     margin: 4px 0 0;
     color: var(--ink-2);
     font-size: 13px;
+  }
+
+  .explained {
+    display: inline-block;
+    margin-top: 4px;
+    color: var(--accent);
+    font-size: 12px;
   }
 
   .more {
