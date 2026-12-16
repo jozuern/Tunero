@@ -81,6 +81,8 @@ public sealed partial class MainViewModel
         foreach (var r in results) SearchResults.Add(new SearchResultItem(r, WhereText(r), LiveSnippet(r)));
         SearchEmpty = SearchResults.Count == 0;
         SearchResultsOpen = true;
+        // The list opens beside the box without taking the focus: say that it is there and how to reach it.
+        Announcer.Say(SearchEmpty ? Loc.Instance["Search_Empty"] : Loc.Instance.Format("Search_Announce", SearchResults.Count));
     }
 
     /// <summary>

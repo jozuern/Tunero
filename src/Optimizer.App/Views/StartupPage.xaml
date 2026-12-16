@@ -19,7 +19,7 @@
             <StackPanel Orientation="Horizontal">
                 <!-- The tools for people who look closer, out of the way of the list: snapshot, export and VirusTotal. Their
                      results still show in the card below. -->
-                <ui:DropDownButton Content="{l:Tr Startup_More}" Icon="{ui:SymbolIcon MoreHorizontal20}" Margin="0,0,8,0">
+                <ui:DropDownButton Content="{l:Tr Startup_More}" Icon="{ui:SymbolIcon MoreHorizontal20}" Margin="0,0,8,0" AutomationProperties.Name="{l:Tr Startup_MoreName}">
                     <ui:DropDownButton.Flyout>
                         <ContextMenu>
                             <MenuItem Header="{l:Tr Startup_SaveSnapshot}" Icon="{ui:SymbolIcon Save20}" Command="{Binding Startup.SaveSnapshotCommand}" />
@@ -134,7 +134,7 @@
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                                 <!-- A fixed width, the switch on its left: it stays in one place down the list whatever its label says -->
                                 <StackPanel VerticalAlignment="Center" Width="148">
-                                    <ui:ToggleSwitch AutomationProperties.Name="{Binding Name}" IsChecked="{Binding SwitchState, Mode=TwoWay}" HorizontalAlignment="Left"
+                                    <ui:ToggleSwitch AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding HelpText}" IsChecked="{Binding SwitchState, Mode=TwoWay}" HorizontalAlignment="Left"
                                                      OnContent="{Binding OnText}" OffContent="{Binding OffText}" ToolTip="{Binding SwitchTip}"
                                                      Visibility="{Binding CanToggle, Converter={StaticResource BoolToVisibility}}" >
                                         <ui:ToggleSwitch.IsEnabled>
@@ -180,7 +180,7 @@
                                 <!-- As on the Tweaks page: the warning in front of the name, no icon column that is empty on most rows -->
                                 <DockPanel>
                                     <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Warning16" Filled="True" FontSize="16" Margin="0,2,8,0" VerticalAlignment="Top"
-                                                   Foreground="{DynamicResource SystemFillColorCautionBrush}" Visibility="{Binding NeedsAttention, Converter={StaticResource BoolToVisibility}}" />
+                                                   AutomationProperties.Name="{l:Tr Startup_AttentionIcon}" Foreground="{DynamicResource SystemFillColorCautionBrush}" Visibility="{Binding NeedsAttention, Converter={StaticResource BoolToVisibility}}" />
                                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding DisplayName}" TextWrapping="Wrap" />
                                 </DockPanel>
                                 <!-- Why it needs attention, in the caution color: not signed, runs a script, unusual place. The

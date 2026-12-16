@@ -40,6 +40,12 @@ public sealed partial class WorkProgress : ObservableObject
     [ObservableProperty] private string? _durationText;
     [ObservableProperty] private bool _stopping;
 
+    /// <summary>The banner appears: screen readers hear its title, as the eye sees it come up.</summary>
+    partial void OnIsShownChanged(bool value)
+    {
+        if (value) Announcer.Say(Title);
+    }
+
     /// <summary>A run is going on (shown or still within <see cref="ShowDelay"/>).</summary>
     public bool IsActive => _scopes.Count > 0;
 

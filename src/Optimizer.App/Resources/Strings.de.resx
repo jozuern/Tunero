@@ -1829,6 +1829,14 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} Probleme gefunden, unter Manuelle Prüfungen.</value></data>
   <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} Probleme bremsen diesen PC, {1} davon unter Manuelle Prüfungen.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Seite öffnen</value></data>
+  <data name="Docs_SourceName" xml:space="preserve"><value>Quelle {0}: {1}</value></data>
+  <data name="Startup_MoreName" xml:space="preserve"><value>Mehr: Schnappschuss, Export, VirusTotal</value></data>
+  <data name="Media_ChoicesName" xml:space="preserve"><value>Auswahl speichern, laden oder zurücksetzen</value></data>
+  <data name="Startup_AttentionSpoken" xml:space="preserve"><value>Braucht Aufmerksamkeit: {0}</value></data>
+  <data name="Startup_AttentionIcon" xml:space="preserve"><value>Braucht Aufmerksamkeit</value></data>
+  <data name="Common_Loading" xml:space="preserve"><value>Wird geladen</value></data>
+  <data name="Scan_Announce" xml:space="preserve"><value>Scan abgeschlossen. {0}</value></data>
+  <data name="Search_Announce" xml:space="preserve"><value>Ergebnisse: {0}. Pfeil nach unten öffnet die Liste.</value></data>
   <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Blasse Balken: Messungen widersprechen sich, ob es hilft.</value></data>
   <data name="Device_MsiRow" xml:space="preserve"><value>MSI-Modus: {0}</value></data>
   <data name="Device_AffinityRow" xml:space="preserve"><value>Interrupt-Affinität: {0} auf logischem Prozessor {1}</value></data>

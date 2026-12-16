@@ -46,6 +46,8 @@ public sealed partial class MainViewModel
                 OnPropertyChanged(nameof(LogFile));
                 // The pane footer shows the scan status only while a scan runs: an error goes to the result bar, which stays.
                 if (error is not null) ShowResult(error, InfoBarSeverity.Error);
+                // F5 starts a scan with nothing to hear at its end: the verdict changes on the Overview, silently.
+                else Announcer.Say(Loc.Instance.Format("Scan_Announce", Verdict));
                 break;
             case ScanUpdate.TweaksRead:
                 Rebuild();

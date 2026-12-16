@@ -1829,6 +1829,14 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} problems found, under Manual checks.</value></data>
   <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} problems hold this PC back, {1} of them under Manual checks.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Open page</value></data>
+  <data name="Docs_SourceName" xml:space="preserve"><value>Source {0}: {1}</value></data>
+  <data name="Startup_MoreName" xml:space="preserve"><value>More: snapshot, export, VirusTotal</value></data>
+  <data name="Media_ChoicesName" xml:space="preserve"><value>Choices: save, load or reset</value></data>
+  <data name="Startup_AttentionSpoken" xml:space="preserve"><value>Needs attention: {0}</value></data>
+  <data name="Startup_AttentionIcon" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="Common_Loading" xml:space="preserve"><value>Loading</value></data>
+  <data name="Scan_Announce" xml:space="preserve"><value>Scan finished. {0}</value></data>
+  <data name="Search_Announce" xml:space="preserve"><value>Results: {0}. Down arrow opens the list.</value></data>
   <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Pale bars: measurements disagree on whether it helps.</value></data>
   <data name="Device_MsiRow" xml:space="preserve"><value>MSI mode: {0}</value></data>
   <data name="Device_AffinityRow" xml:space="preserve"><value>Interrupt affinity: {0} on logical processor {1}</value></data>

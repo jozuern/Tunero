@@ -111,7 +111,7 @@
                                 <DataTrigger Binding="{Binding Unchanged}" Value="True">
                                     <Setter TargetName="After" Property="FontWeight" Value="Normal" />
                                     <Setter TargetName="After" Property="FontFamily" Value="{DynamicResource ContentControlThemeFontFamily}" />
-                                    <Setter TargetName="After" Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    <Setter TargetName="After" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                                 </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>

@@ -292,14 +292,14 @@
                             <!-- The shown folder's path (back up), the treemap and what its colors mean -->
                             <ui:Card x:Name="MapCard" Grid.Row="2" Padding="{StaticResource CardPadding}" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                                 <DockPanel>
-                                    <ui:BreadcrumbBar x:Name="Crumbs" DockPanel.Dock="Top" ItemClicked="Crumbs_ItemClicked"
+                                    <v:FolderCrumbBar x:Name="Crumbs" DockPanel.Dock="Top" ItemClicked="Crumbs_ItemClicked"
                                                       AutomationProperties.Name="{l:Tr Storage_ShownFolder}" Margin="0,0,0,8">
-                                        <ui:BreadcrumbBar.ItemTemplate>
+                                        <v:FolderCrumbBar.ItemTemplate>
                                             <DataTemplate>
                                                 <TextBlock Text="{Binding Name}" FontSize="14" />
                                             </DataTemplate>
-                                        </ui:BreadcrumbBar.ItemTemplate>
-                                    </ui:BreadcrumbBar>
+                                        </v:FolderCrumbBar.ItemTemplate>
+                                    </v:FolderCrumbBar>
                                     <ui:TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Caption}" Text="{l:Tr Storage_TreemapHint}" Margin="0,4,0,0" />
                                     <!-- The legend: every group color with its name (the colors are the data, never decoration). Only
                                          the groups the map shows (code-behind, by Tag), so no color has to be matched in vain. -->

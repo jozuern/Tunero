@@ -23,7 +23,12 @@ public sealed partial class CleanupRow(Optimizer.Core.Cleanup.CleanupCategory ca
     public string? Warning { get; } = category.WarningKey is { } k ? Labels.Current.Get(lang, k) : null;
 
     [ObservableProperty] private bool _selected = category.DefaultSelected;
-    [ObservableProperty] private string _sizeText = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HelpText))]
+    private string _sizeText = "";
+
+    /// <summary>What a screen reader adds to the check box's name: the size and the warning ("removed for good").</summary>
+    public string HelpText => string.Join(" ", new[] { SizeText.Length > 0 ? SizeText.TrimEnd('.') + "." : "", Warning ?? "" }.Where(x => x.Length > 0));
     [ObservableProperty] private long _bytes;
 
     /// <summary>The last size reading (kept for a language switch, which builds the rows again).</summary>
@@ -146,7 +151,12 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
     }
 
     [RelayCommand]
-    private void SelectionChanged() => UpdateTotal();
+    private void SelectionChanged()
+    {
+        UpdateTotal();
+        // The new total shows beside the Clean button, out of the way of the boxes: say it.
+        Announcer.Say(TotalText);
+    }
 
     /// <summary>Something with a size is ticked: otherwise the button is off beside "Selected: 0 KB", which says why.</summary>
     private bool CanClean() => Rows.Any(r => r.Selected && r.Bytes > 0);

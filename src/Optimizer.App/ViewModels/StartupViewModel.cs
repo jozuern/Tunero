@@ -278,8 +278,8 @@ public sealed partial class StartupRow : SwitchRow
     /// <summary>The signature in words for every result, also Not signed and Invalid (the export has no tags column).</summary>
     public string ExportSignatureText { get; private set; } = "";
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText), nameof(TriggerMetaText))] private string _publisherText = "";
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText), nameof(TriggerMetaText))] private string _signatureText = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText), nameof(TriggerMetaText), nameof(HelpText))] private string _publisherText = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText), nameof(TriggerMetaText), nameof(HelpText))] private string _signatureText = "";
     [ObservableProperty] private bool _isMicrosoft;
 
     /// <summary>Kind, publisher and signature (technical view); parts not known yet (signatures load after the list) are left out.</summary>
@@ -296,7 +296,18 @@ public sealed partial class StartupRow : SwitchRow
     /// Why the row needs attention, as short tags ("Not signed", "Runs a script") with a tooltip that says what each means:
     /// the warning icon alone says only that.
     /// </summary>
-    [ObservableProperty] private IReadOnlyList<AttentionTag> _attentionTags = [];
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HelpText))] private IReadOnlyList<AttentionTag> _attentionTags = [];
+
+    /// <summary>
+    /// What a screen reader adds to the switch's name: why the row needs attention and the row's line, as the eye reads
+    /// them beside it (the switch's tooltip, which help text replaces, comes last).
+    /// </summary>
+    public string HelpText => string.Join(". ", new[]
+    {
+        AttentionTags.Count > 0 ? Loc.Instance.Format("Startup_AttentionSpoken", string.Join(", ", AttentionTags.Select(t => t.Text))) : "",
+        SimpleMetaText,
+        SwitchTip ?? "",
+    }.Where(x => x.Length > 0));
     [ObservableProperty] private string? _virusTotalText;
     [ObservableProperty] private string? _virusTotalUrl;
 

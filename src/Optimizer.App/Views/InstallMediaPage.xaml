@@ -658,7 +658,7 @@
                 </StackPanel>
                 <ui:TextBlock Grid.Column="1" Style="{StaticResource Caption}" Text="{Binding InstallMedia.BarNote}" TextWrapping="Wrap" MaxWidth="240"
                               VerticalAlignment="Center" Margin="16,0,0,0" Visibility="{Binding InstallMedia.BarNote, Converter={StaticResource NullToVisibility}}" />
-                <ui:DropDownButton Grid.Column="2" Content="{l:Tr Media_ChoicesButton}" Icon="{ui:SymbolIcon Options20}" VerticalAlignment="Center" Margin="16,0,0,0"
+                <ui:DropDownButton Grid.Column="2" Content="{l:Tr Media_ChoicesButton}" Icon="{ui:SymbolIcon Options20}" VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{l:Tr Media_ChoicesName}"
                                    IsEnabled="{Binding InstallMedia.CanEdit}">
                     <ui:DropDownButton.Flyout>
                         <ContextMenu>

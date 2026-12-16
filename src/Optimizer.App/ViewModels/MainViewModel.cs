@@ -409,7 +409,14 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         RefillTweaks();
     }
 
-    partial void OnTweakSearchChanged(string value) => RefillTweaks();
+    partial void OnTweakSearchChanged(string value)
+    {
+        RefillTweaks();
+        AnnounceTweakCount();
+    }
+
+    /// <summary>After a search or filter on the Tweaks page: the new count, which only the eye saw change.</summary>
+    private void AnnounceTweakCount() => Announcer.Say(TweaksNoMatch ? Loc.Instance["List_NoMatch"] : TweaksSummary);
 
     partial void OnOnlyProfileChanged(bool value)
     {

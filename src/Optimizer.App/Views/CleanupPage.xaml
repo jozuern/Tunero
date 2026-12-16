@@ -16,7 +16,7 @@
             <v:PageHeader Title="{l:Tr Cleanup_Title}" Intro="{l:Tr Cleanup_Hint}">
                 <ui:Button Content="{l:Tr Common_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise20}" Command="{Binding Cleanup.ReloadCommand}" ToolTip="F5" />
             </v:PageHeader>
-            <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" HorizontalAlignment="Left" Margin="0,0,0,8" Visibility="{Binding Cleanup.IsLoading, Converter={StaticResource BoolToVisibility}}" />
+            <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" HorizontalAlignment="Left" Margin="0,0,0,8" AutomationProperties.Name="{l:Tr Common_Loading}" Visibility="{Binding Cleanup.IsLoading, Converter={StaticResource BoolToVisibility}}" />
 
             <!-- Total and the button above the list, so they stay in view without scrolling past every category -->
             <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,8">
@@ -38,7 +38,7 @@
                                 <!-- The box holds only the title line, so it sits beside the title and at the card's edge, and
                                      the size shares that line: the folders below get the card's whole width -->
                                 <CheckBox IsChecked="{Binding Checked}" Padding="0" MinWidth="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                                          AutomationProperties.Name="{Binding Title}"
+                                          AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding HelpText}"
                                           Command="{Binding DataContext.Cleanup.SelectionChangedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                     <DockPanel>
                                         <ui:TextBlock DockPanel.Dock="Right" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding SizeText}" VerticalAlignment="Center" Margin="16,0,0,0" />
@@ -53,7 +53,8 @@
                                     <Border Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock Style="{StaticResource Mono}" Text="{Binding FoldersText}" Margin="0,4,0,0" />
                                     </Border>
-                                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Warning}" Margin="0,4,0,0"
+                                    <!-- Body size: "removed for good" was the smallest text on the card -->
+                                    <ui:TextBlock FontTypography="Body" Text="{Binding Warning}" TextWrapping="Wrap" Margin="0,4,0,0"
                                                   Visibility="{Binding Warning, Converter={StaticResource NullToVisibility}}" />
                                 </StackPanel>
                             </StackPanel>

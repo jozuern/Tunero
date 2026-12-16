@@ -60,7 +60,7 @@
                     </StackPanel>
                 <ScrollViewer Grid.Row="1" Style="{StaticResource EdgeScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
-                        <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" HorizontalAlignment="Left" Margin="0,16,0,0" Visibility="{Binding Debloat.IsLoading, Converter={StaticResource BoolToVisibility}}" />
+                        <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" HorizontalAlignment="Left" Margin="0,16,0,0" AutomationProperties.Name="{l:Tr Common_Loading}" Visibility="{Binding Debloat.IsLoading, Converter={StaticResource BoolToVisibility}}" />
                         <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr Debloat_Empty}" Margin="0,16,0,0" Visibility="{Binding Debloat.ItemsEmpty, Converter={StaticResource BoolToVisibility}}" />
 
                         <!-- No icon per row: it only repeated the group, which the header now names -->

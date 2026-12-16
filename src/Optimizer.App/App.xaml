@@ -495,7 +495,7 @@
             <!-- Badge on a tweak row: neutral facts (Preview, Restart) in a subtle tag, risks in the caution color -->
             <DataTemplate x:Key="BadgeTag">
                 <Border x:Name="Tag" Style="{StaticResource TagBorder}" ToolTip="{Binding Tip}">
-                    <TextBlock x:Name="TagText" Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="TagText" Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.HelpText="{Binding Tip}" />
                 </Border>
                 <DataTemplate.Triggers>
                     <DataTrigger Binding="{Binding Caution}" Value="True">

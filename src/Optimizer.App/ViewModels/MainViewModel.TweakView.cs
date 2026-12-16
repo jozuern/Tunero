@@ -96,6 +96,7 @@ public sealed partial class MainViewModel
             _tweakImpactMin = value;
             OnPropertyChanged();
             RefillTweaks();
+            AnnounceTweakCount();
         }
     }
 
@@ -124,6 +125,7 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(OnlyProfile));
             OnPropertyChanged();
             RefillTweaks();
+            AnnounceTweakCount();
             // The Overview's link counts the ignored recommendations of the view it opens.
             UpdateIgnoredTweaksText();
         }

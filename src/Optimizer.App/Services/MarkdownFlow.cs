@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Documents;
 using System.Windows.Media;
 using Markdig;
@@ -156,6 +157,10 @@ public static class MarkdownFlow
                 {
                     autoLink.FontSize = 12;
                     autoLink.Inlines.Add(new Run(auto.Url));
+                    // A screen reader read the whole address, 110 characters for some sources: number and host instead.
+                    var order = (auto.Parent?.ParentBlock?.Parent as ListItemBlock)?.Order ?? 0;
+                    var host = autoLink.NavigateUri.Host;
+                    AutomationProperties.SetName(autoLink, order > 0 ? Loc.Instance.Format("Docs_SourceName", order, host) : host);
                     return autoLink;
                 }
                 return new Run(auto.Url) { Foreground = ctx.Secondary, FontSize = 12 };
