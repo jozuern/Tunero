@@ -100,7 +100,8 @@
   <data name="Changes_Hint" xml:space="preserve"><value>Jede Einstellung, die Tunero geändert hat, mit den gespeicherten Originalwerten. Rückgängig stellt sie wieder her. Entfernte Apps stehen unter Apps entfernen; bereinigte Dateien lassen sich nicht zurückholen.</value></data>
   <data name="Changes_Empty" xml:space="preserve"><value>Noch keine Änderungen. Was du unter Übersicht, Tweaks oder Autostart umschaltest, erscheint hier.</value></data>
   <data name="Changes_UndoAll" xml:space="preserve"><value>Alles rückgängig</value></data>
-  <data name="Changes_Entries" xml:space="preserve"><value>Werte: {0}</value></data>
+  <data name="Changes_Entries" xml:space="preserve"><value>{0} Werte</value></data>
+  <data name="Changes_EntriesOne" xml:space="preserve"><value>1 Wert</value></data>
   <data name="Changes_Safety" xml:space="preserve"><value>Sicherheitsnetz</value></data>
   <data name="Changes_RestorePoints" xml:space="preserve"><value>Computerschutz</value></data>
   <data name="Changes_EnableRp" xml:space="preserve"><value>Einschalten (5 % des Laufwerks)</value></data>
@@ -144,7 +145,7 @@
   <data name="Rp_FailedTitle" xml:space="preserve"><value>Kein Wiederherstellungspunkt</value></data>
   <data name="Rp_FailedText" xml:space="preserve"><value>Windows hat diesmal keinen Wiederherstellungspunkt erstellt, obwohl der Computerschutz an ist. Die eigene Sicherung von Tunero stellt trotzdem jeden geänderten Wert wieder her. Ohne Wiederherstellungspunkt fortfahren?</value></data>
   <data name="UndoAll_Title" xml:space="preserve"><value>Alle Änderungen rückgängig machen?</value></data>
-  <data name="UndoAll_Text" xml:space="preserve"><value>Änderungen, die rückgängig gemacht werden: {0}. Werte, die Windows seitdem geändert hat, bleiben wie sie sind.</value></data>
+  <data name="UndoAll_Text" xml:space="preserve"><value>Jede Änderung unten geht auf ihren Originalwert zurück. Werte, die Windows seitdem geändert hat, bleiben, wie sie sind.</value></data>
   <data name="Busy" xml:space="preserve"><value>Wird ausgeführt</value></data>
   <data name="Banner_AdminToApply" xml:space="preserve"><value>Änderungen brauchen Administratorrechte. Starte Tunero als Administrator, um sie anzuwenden oder rückgängig zu machen.</value></data>
   <data name="Nav_Network" xml:space="preserve">
@@ -1281,7 +1282,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Result_Error" xml:space="preserve"><value>Hat nicht funktioniert: {0}</value></data>
   <data name="Page_LoadFailed" xml:space="preserve"><value>{0} konnte nicht gelesen werden. Wenn du die Seite wieder öffnest, versucht Tunero es erneut. Grund: {1}</value></data>
   <data name="Result_UndoIncomplete" xml:space="preserve"><value>Rückgängig machen unvollständig: {0}. Nicht wiederhergestellt: {1}. Der Rest bleibt auf der Seite Änderungen.</value></data>
-  <data name="Result_UndoAllIncomplete" xml:space="preserve"><value>Rückgängig gemacht: {0}. Nicht vollständig rückgängig gemacht: {1}. Sie bleiben mit dem Grund auf der Seite Änderungen.</value></data>
+  <data name="Result_UndoAllIncomplete" xml:space="preserve"><value>Rückgängig gemacht: {0}. Nicht vollständig rückgängig gemacht: {1}. Sie bleiben auf der Seite Änderungen; Rückgängig dort versucht es erneut.</value></data>
   <data name="Result_FailedPartly" xml:space="preserve"><value>Nicht angewendet: {0}. Ein Teil ließ sich nicht zurücksetzen und ist noch geändert, deshalb steht er auf der Seite Änderungen. Nutze dort Rückgängig. Grund: {1}</value></data>
   <data name="Quick_ExplorerTitle" xml:space="preserve"><value>Datei-Explorer neu starten?</value></data>
   <data name="Quick_ExplorerText" xml:space="preserve"><value>Taskleiste, Startmenü und geöffnete Explorer-Fenster schließen sich kurz und öffnen sich wieder. Kopier- und Verschiebevorgänge, die im Explorer noch laufen, brechen ab. Andere an diesem PC angemeldete Benutzer sind nicht betroffen.</value></data>
@@ -1829,6 +1830,15 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} Probleme gefunden, unter Manuelle Prüfungen.</value></data>
   <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} Probleme bremsen diesen PC, {1} davon unter Manuelle Prüfungen.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Seite öffnen</value></data>
+  <data name="About_PrivacyTip" xml:space="preserve"><value>Öffnet die Datenschutzseite auf github.com in deinem Browser.</value></data>
+  <data name="About_SourceTip" xml:space="preserve"><value>Öffnet den Quellcode auf github.com in deinem Browser.</value></data>
+  <data name="About_SupportTip" xml:space="preserve"><value>Öffnet ko-fi.com in deinem Browser.</value></data>
+  <data name="Changes_Values" xml:space="preserve"><value>Werte</value></data>
+  <data name="Changes_ValuesName" xml:space="preserve"><value>Werte von {0}</value></data>
+  <data name="Changes_ValuesSummary" xml:space="preserve"><value>Was diese Änderung geschrieben hat, und die Originalwerte, die Rückgängig zurückschreibt.</value></data>
+  <data name="Changes_ValuesFooter" xml:space="preserve"><value>Geändert am {0}. Hier wird nichts geändert.</value></data>
+  <data name="Confirm_SetByTunero" xml:space="preserve"><value>Von Tunero gesetzt</value></data>
+  <data name="Confirm_Original" xml:space="preserve"><value>Original</value></data>
   <data name="Docs_SourceName" xml:space="preserve"><value>Quelle {0}: {1}</value></data>
   <data name="Startup_MoreName" xml:space="preserve"><value>Mehr: Schnappschuss, Export, VirusTotal</value></data>
   <data name="Media_ChoicesName" xml:space="preserve"><value>Auswahl speichern, laden oder zurücksetzen</value></data>

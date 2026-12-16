@@ -226,6 +226,10 @@ public sealed partial class MainViewModel
         else ShowResult(Loc.Instance.Format("Result_Error", tweakId), Wpf.Ui.Controls.InfoBarSeverity.Error);
     }
 
+    /// <summary>The values a change wrote and the originals it keeps, to read without pressing Undo.</summary>
+    [RelayCommand]
+    private void ShowRecordValues(ChangeRecordItem record) => Runner.ShowValues(record.TweakId, record.Title);
+
     /// <summary>Catalog entry, runtime fix of this scan, or the definition stored with the backup.</summary>
     public TweakDefinition? ResolveTweak(string id) =>
         _services.Catalog.Get(id) ?? _state.Findings.Select(f => f.Fix).FirstOrDefault(f => f?.Id == id) ?? _services.Engine.Resolve(id);

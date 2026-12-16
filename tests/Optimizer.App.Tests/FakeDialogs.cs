@@ -56,7 +56,6 @@ internal sealed class FakeDialogs : IDialogs
         return RestorePointChoice.Cancel;
     }
     public bool ConfirmExpertMode() => false;
-    public bool ConfirmUndoAll(int count) => false;
 
     /// <summary>What each uninstall question was told about the PawnIO driver.</summary>
     public List<bool> UninstallPawnIo { get; } = [];

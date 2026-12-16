@@ -181,6 +181,26 @@ public sealed class DialogTextTests
             Loc.Instance.Format("Result_BatchFailedNames", fx.Runner.Title(bad))), mixed);
     }
 
+    /// <summary>Undo all names what it could not undo and why: "Not fully undone: 1" named neither.</summary>
+    [Fact]
+    public void UndoAllNamesWhatStaysAndWhy()
+    {
+        using var fx = new AppFixture();
+        var ok = TweakCatalog.Current.Get("explorer.fileExtensions")!;
+        var bad = TweakCatalog.Current.Get("privacy.advertisingIdOff")!;
+        var outcome = new UndoAllOutcome([(ok, new RevertResult(true, [], [])), (bad, new RevertResult(false, [], ["Access denied."]))]);
+        Assert.Equal(Loc.Instance.Format("Result_UndoAllIncomplete", 1, $"{fx.Runner.Title(bad)} (Access denied)"), ChangeRunner.UndoAllIncompleteText(outcome));
+    }
+
+    /// <summary>A Changes row's line leads with the state: "Values: 9 On" read as nine values that are on.</summary>
+    [Fact]
+    public void AChangesRowLeadsWithItsState()
+    {
+        var row = new Optimizer.App.ViewModels.ChangeRecordItem("x", "Title", "16.12.2026 20:14", "9 values", "On", "Ok", true);
+        Assert.Equal("On, 16.12.2026 20:14, 9 values", row.MetaText);
+        Assert.Equal("16.12.2026 20:14, 9 values", (row with { StateText = "" }).MetaText);
+    }
+
     private sealed class ThrowingRestorePoints : Optimizer.Core.Backup.IRestorePoints
     {
         public bool? IsEnabled() => throw new InvalidOperationException("WMI is not available");

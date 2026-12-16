@@ -114,6 +114,17 @@ public partial class ConfirmWindow : FluentWindow
         // Technical details off (the default for new users): the registry table is one click away, not the first thing
         // read when deciding whether a change is safe. An undo and a change with nothing to apply keep it open.
         if (!request.IsUndo && !nothingToDo && !TechnicalDetailsShown()) ShowChanges(false, request.Changes.Count);
+        if (request.ViewOnly)
+        {
+            // What Tunero wrote and what it keeps to write back: the Changes page's way to read a change without Undo.
+            NowHeader.Text = Loc.Instance["Confirm_SetByTunero"];
+            NewHeader.Text = Loc.Instance["Confirm_Original"];
+            ApplyButton.Visibility = Visibility.Collapsed;
+            ApplyButton.IsDefault = false;
+            CancelButton.Content = Loc.Instance["Common_Close"];
+            CancelButton.IsDefault = true;
+            FooterText.Text = request.Footer ?? "";
+        }
         Loaded += (_, _) => (ApplyButton.IsDefault && ApplyButton.IsEnabled ? ApplyButton : CancelButton).Focus();
     }
 

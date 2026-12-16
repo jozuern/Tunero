@@ -15,6 +15,8 @@
 - **Website:** short laptop browser windows no longer cut the headline or pile notifications over the widget, Start's search finds winget, uninstall, Windows versions and the bug form, the demo's tweaks and the rating board link to their sources, and the details page has jump links, two more questions and a way to send the link from a phone to the PC.
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
 - **Search:** finds the words people type for cleaning up, slow starts, removing programs, antivirus and undo, in English and German; German keywords with umlauts match again.
+- **Changes:** each row has a Values button that shows what Tunero set and the original values without pressing Undo; the row line leads with the state ("On, date, 9 values"). Undo all lists the changes by name and every value before it runs, and names what it could not undo with the reason.
+- **About:** Privacy, Source and Support say that they open the browser.
 - **Screen readers:** hear the end of a scan with its verdict, a job that starts, the count after a search or filter on Tweaks, global search results, and the new Cleanup total; Cleanup boxes say size and warning, Startup switches why an entry needs attention, tags what they mean, source links their number and site, and the Storage path bar reads as the shown folder instead of an empty Tab stop.
 - **Readability:** Cleanup warnings in body text, values already set in the confirmation in the secondary color instead of the faint one.
 - **Device interrupts:** each row names its change, "MSI mode: device" or "Interrupt affinity: device on logical processor 2", and the two kinds are listed apart.

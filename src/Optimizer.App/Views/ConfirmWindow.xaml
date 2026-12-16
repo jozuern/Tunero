@@ -82,7 +82,7 @@
                         <ColumnDefinition Width="180" />
                     </Grid.ColumnDefinitions>
                     <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_Target}" />
-                    <ui:TextBlock Grid.Column="1" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_Now}" />
+                    <ui:TextBlock x:Name="NowHeader" Grid.Column="1" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_Now}" />
                     <ui:TextBlock x:Name="NewHeader" Grid.Column="2" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </Grid>
                 <Separator x:Name="ChangesSeparator" />

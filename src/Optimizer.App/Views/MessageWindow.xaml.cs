@@ -207,10 +207,6 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
         return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
     }
 
-    public bool ConfirmUndoAll(int count) =>
-        MessageWindow.Show(Owner, Loc.Instance["UndoAll_Title"], Loc.Instance.Format("UndoAll_Text", count),
-            Loc.Instance["Confirm_Cancel"], Loc.Instance["Changes_UndoAll"]) == 1;
-
     public UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder, bool pawnIoInstalled)
     {
         var dialog = UninstallDialog(activeChanges, dataFolder, pawnIoInstalled);

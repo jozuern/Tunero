@@ -205,8 +205,6 @@ public interface IDialogs
 
     bool ConfirmExpertMode();
 
-    bool ConfirmUndoAll(int count);
-
     /// <summary>
     /// Uninstall: Undo and uninstall / Keep changes and uninstall / Cancel (only the last two without active changes).
     /// <paramref name="pawnIoInstalled"/>: the PawnIO driver is on the PC, so the details say that it stays.
@@ -256,6 +254,9 @@ public sealed record ConfirmRequest(
 
     /// <summary>The changes by name (a batch): read first, above the exact values.</summary>
     public IReadOnlyList<string> Items { get; init; } = [];
+
+    /// <summary>Only to read (the values a change saved, from the Changes page): no Apply, one Close button.</summary>
+    public bool ViewOnly { get; init; }
 }
 
 public sealed record ConfirmResult(bool AcknowledgedAntiCheat);

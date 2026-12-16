@@ -286,6 +286,35 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         return new ConfirmRequest(title, summary, preview, badges, warnings, antiCheat, false) { Blocks = blocks, Duration = Durations.For(t) };
     }
 
+    /// <summary>
+    /// Shows what a change wrote and the original values Undo writes back, read from its backup, in the confirmation's
+    /// table with only a Close button: the Changes page said "Values: 9" and the values were seen only after pressing Undo.
+    /// </summary>
+    public void ShowValues(string tweakId, string title)
+    {
+        TweakBackup? backup;
+        try
+        {
+            backup = services.Store.Get(tweakId);
+        }
+        catch (BackupUnreadableException ex)
+        {
+            Report(Loc.Instance.Format("Result_Error", ex.Message), InfoBarSeverity.Error);
+            return;
+        }
+        if (backup is null)
+        {
+            Report(Loc.Instance["Tweak_NoBackup"], InfoBarSeverity.Warning);
+            return;
+        }
+        var lines = backup.Entries.Select(e => new ChangeLine(e.Description, e.Applied?.Display ?? "?", e.Original.Display, e.Label)).ToList();
+        dialogs.ConfirmApply(new ConfirmRequest(title, Loc.Instance["Changes_ValuesSummary"], lines, [], [], null, true)
+        {
+            ViewOnly = true,
+            Footer = Loc.Instance.Format("Changes_ValuesFooter", backup.LastApplied.LocalDateTime.ToString("g")),
+        });
+    }
+
     /// <summary>Confirms and undoes one tweak from its backup.</summary>
     public Task<bool> UndoAsync(TweakDefinition t) => ExclusiveAsync($"undo {t.Id}", async () =>
     {
@@ -338,15 +367,15 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     /// </summary>
     public Task<bool> UndoAllAsync(bool confirm = true, string? incompleteNote = null) => ExclusiveAsync("undo all", async () =>
     {
-        var count = await Task.Run(() =>
+        var backups = await Task.Run(() =>
         {
-            var backups = services.Store.All();
+            var all = services.Store.All();
             // The undo deletes the backups that hold run-time tweaks: keep their titles for the change log.
-            foreach (var b in backups)
-                if (services.Engine.Resolve(b) is { } t) ChangeLogText.Remember(t);
-            return backups.Count;
+            return all.Select(b => (Backup: b, Tweak: services.Engine.Resolve(b))).ToList();
         });
-        if (count == 0 || (confirm && !dialogs.ConfirmUndoAll(count))) return false;
+        foreach (var (_, t) in backups)
+            if (t is not null) ChangeLogText.Remember(t);
+        if (backups.Count == 0 || (confirm && !ConfirmUndoAll(backups))) return false;
         // No Stop: the uninstall undoes everything before it removes the app, and must not end up with half of it.
         using var work = Work.Begin(Loc.Instance["Work_UndoAll"]);
         try
@@ -357,7 +386,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
                 work.Step(s.Done, s.Total, s.Tweak is { } t ? Title(t) : null);
             }));
             if (outcome.Failed == 0) Report(Loc.Instance.Format("Result_UndoAll", outcome.Results.Count), InfoBarSeverity.Success);
-            else Report((Loc.Instance.Format("Result_UndoAllIncomplete", outcome.Undone, outcome.Failed) + " " + incompleteNote).TrimEnd(), InfoBarSeverity.Error);
+            else Report((UndoAllIncompleteText(outcome) + " " + incompleteNote).TrimEnd(), InfoBarSeverity.Error);
             return outcome.Failed == 0;
         }
         finally
@@ -365,6 +394,33 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
             Changed?.Invoke(this, null);
         }
     }, false);
+
+    /// <summary>
+    /// Which changes Undo all could not undo, with the first reason of each: "Not fully undone: 1" named neither, and the
+    /// Changes page it pointed to has no field for a reason.
+    /// </summary>
+    internal static string UndoAllIncompleteText(UndoAllOutcome outcome) => Loc.Instance.Format("Result_UndoAllIncomplete", outcome.Undone,
+        string.Join("; ", outcome.Results.Where(r => !r.Result.Success)
+            .Select(r => r.Result.Errors.FirstOrDefault() is { Length: > 0 } why ? $"{TitleOf(r.Tweak, Loc.Instance.Language)} ({why.TrimEnd('.')})" : TitleOf(r.Tweak, Loc.Instance.Language))));
+
+    /// <summary>
+    /// Undo all asks with the list the other undos show, the changes by name and every value that goes back: it said only
+    /// "Changes to undo: 12".
+    /// </summary>
+    private bool ConfirmUndoAll(IReadOnlyList<(TweakBackup Backup, TweakDefinition? Tweak)> backups)
+    {
+        var lang = Loc.Instance.Language;
+        string Name((TweakBackup Backup, TweakDefinition? Tweak) x) => x.Tweak is { } t ? Title(t) : x.Backup.TweakId;
+        var lines = backups.SelectMany(x => x.Backup.Entries.Select(e =>
+            new ChangeLine($"{Name(x)}\n{e.Description}", e.Applied?.Display ?? "?", e.Original.Display, e.Label))).ToList();
+        var warnings = backups.Any(x => x.Tweak?.IsBootCritical == true) ? new List<string> { Labels.Current.Get(lang, "undo.bootCritical") } : [];
+        return dialogs.ConfirmApply(new ConfirmRequest(Loc.Instance["UndoAll_Title"], Loc.Instance["UndoAll_Text"], lines, [], warnings, null, true)
+        {
+            Items = backups.Select(Name).ToList(),
+            Primary = Loc.Instance["Changes_UndoAll"],
+            Duration = Durations.For(backups.Select(x => x.Tweak).OfType<TweakDefinition>()),
+        }) is not null;
+    }
 
     /// <summary>
     /// Undoes several changes of this app after one confirmation listing every value that goes back (the Tweaks page's

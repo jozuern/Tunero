@@ -100,7 +100,8 @@
   <data name="Changes_Hint" xml:space="preserve"><value>Every setting Tunero changed, with the original values it keeps. Undo restores them. Removed apps are listed on Remove apps; cleaned files cannot be brought back.</value></data>
   <data name="Changes_Empty" xml:space="preserve"><value>No changes yet. What you turn on under Overview, Tweaks or Startup shows up here.</value></data>
   <data name="Changes_UndoAll" xml:space="preserve"><value>Undo all</value></data>
-  <data name="Changes_Entries" xml:space="preserve"><value>Values: {0}</value></data>
+  <data name="Changes_Entries" xml:space="preserve"><value>{0} values</value></data>
+  <data name="Changes_EntriesOne" xml:space="preserve"><value>1 value</value></data>
   <data name="Changes_Safety" xml:space="preserve"><value>Safety net</value></data>
   <data name="Changes_RestorePoints" xml:space="preserve"><value>System Protection</value></data>
   <data name="Changes_EnableRp" xml:space="preserve"><value>Turn on (5 % of the drive)</value></data>
@@ -144,7 +145,7 @@
   <data name="Rp_FailedTitle" xml:space="preserve"><value>No restore point</value></data>
   <data name="Rp_FailedText" xml:space="preserve"><value>Windows did not create a restore point this time, although System Protection is on. Tunero's own backup still restores every value it changes. Continue without a restore point?</value></data>
   <data name="UndoAll_Title" xml:space="preserve"><value>Undo all changes?</value></data>
-  <data name="UndoAll_Text" xml:space="preserve"><value>Changes to undo: {0}. Values Windows has changed since are left as they are.</value></data>
+  <data name="UndoAll_Text" xml:space="preserve"><value>Every change below goes back to its original value. Values Windows has changed since are left as they are.</value></data>
   <data name="Busy" xml:space="preserve"><value>Working</value></data>
   <data name="Banner_AdminToApply" xml:space="preserve"><value>Changes need administrator rights. Start Tunero as administrator to apply or undo them.</value></data>
   <data name="Nav_Network" xml:space="preserve">
@@ -1281,7 +1282,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Result_Error" xml:space="preserve"><value>Did not work: {0}</value></data>
   <data name="Page_LoadFailed" xml:space="preserve"><value>{0} could not be read. Opening the page again tries again. Reason: {1}</value></data>
   <data name="Result_UndoIncomplete" xml:space="preserve"><value>Undo incomplete: {0}. Not restored: {1}. What is left stays on the Changes page.</value></data>
-  <data name="Result_UndoAllIncomplete" xml:space="preserve"><value>Changes undone: {0}. Not fully undone: {1}. They stay on the Changes page with the reason.</value></data>
+  <data name="Result_UndoAllIncomplete" xml:space="preserve"><value>Changes undone: {0}. Not fully undone: {1}. They stay on the Changes page; Undo there tries again.</value></data>
   <data name="Result_FailedPartly" xml:space="preserve"><value>Not applied: {0}. Part of it could not be put back and is still changed, so it is listed on the Changes page; use Undo there. Reason: {1}</value></data>
   <data name="Quick_ExplorerTitle" xml:space="preserve"><value>Restart File Explorer?</value></data>
   <data name="Quick_ExplorerText" xml:space="preserve"><value>The taskbar, the Start menu and open File Explorer windows close for a moment and open again. Copy and move operations that are still running in File Explorer stop. Other users signed in to this PC are not affected.</value></data>
@@ -1829,6 +1830,15 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} problems found, under Manual checks.</value></data>
   <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} problems hold this PC back, {1} of them under Manual checks.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Open page</value></data>
+  <data name="About_PrivacyTip" xml:space="preserve"><value>Opens the privacy page on github.com in your browser.</value></data>
+  <data name="About_SourceTip" xml:space="preserve"><value>Opens the source code on github.com in your browser.</value></data>
+  <data name="About_SupportTip" xml:space="preserve"><value>Opens ko-fi.com in your browser.</value></data>
+  <data name="Changes_Values" xml:space="preserve"><value>Values</value></data>
+  <data name="Changes_ValuesName" xml:space="preserve"><value>Values of {0}</value></data>
+  <data name="Changes_ValuesSummary" xml:space="preserve"><value>What this change wrote, and the original values that Undo writes back.</value></data>
+  <data name="Changes_ValuesFooter" xml:space="preserve"><value>Changed on {0}. Nothing is changed here.</value></data>
+  <data name="Confirm_SetByTunero" xml:space="preserve"><value>Set by Tunero</value></data>
+  <data name="Confirm_Original" xml:space="preserve"><value>Original</value></data>
   <data name="Docs_SourceName" xml:space="preserve"><value>Source {0}: {1}</value></data>
   <data name="Startup_MoreName" xml:space="preserve"><value>More: snapshot, export, VirusTotal</value></data>
   <data name="Media_ChoicesName" xml:space="preserve"><value>Choices: save, load or reset</value></data>

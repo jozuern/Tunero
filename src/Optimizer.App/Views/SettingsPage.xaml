@@ -201,12 +201,16 @@
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr About_Shortcuts}" Margin="0,4,0,0" />
                     <WrapPanel Margin="0,12,0,-8">
                         <ui:Button Content="{l:Tr About_Licenses}" Icon="{ui:SymbolIcon DocumentText20}" Click="Licenses_Click" Margin="0,0,8,8" />
+                        <!-- These three open the browser: the tooltip and the help text say where, since a click is a web request -->
                         <ui:Button Content="{l:Tr About_Privacy}" Icon="{ui:SymbolIcon ShieldCheckmark20}" Appearance="Transparent"
+                                   ToolTip="{l:Tr About_PrivacyTip}" AutomationProperties.HelpText="{l:Tr About_PrivacyTip}"
                                    Command="{Binding OpenLinkCommand}" CommandParameter="https://github.com/jozuern/Tunero/blob/main/docs/PRIVACY.md" Margin="0,0,8,8" />
                         <ui:Button Content="{l:Tr About_Source}" Icon="{ui:SymbolIcon Code20}" Appearance="Transparent"
+                                   ToolTip="{l:Tr About_SourceTip}" AutomationProperties.HelpText="{l:Tr About_SourceTip}"
                                    Command="{Binding OpenLinkCommand}" CommandParameter="https://github.com/jozuern/Tunero" Margin="0,0,8,8" />
                         <!-- Donations: one quiet link here, nowhere else in the app. -->
                         <ui:Button Content="{l:Tr About_Support}" Icon="{ui:SymbolIcon Heart20}" Appearance="Transparent"
+                                   ToolTip="{l:Tr About_SupportTip}" AutomationProperties.HelpText="{l:Tr About_SupportTip}"
                                    Command="{Binding OpenLinkCommand}" CommandParameter="https://ko-fi.com/jozuern" Margin="0,0,0,8" />
                     </WrapPanel>
                 </StackPanel>

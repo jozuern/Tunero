@@ -659,7 +659,7 @@ public sealed partial class MainViewModel
                 b.TweakId,
                 title,
                 b.LastApplied.LocalDateTime.ToString("g"),
-                Loc.Instance.Format("Changes_Entries", b.Entries.Count),
+                b.Entries.Count == 1 ? Loc.Instance["Changes_EntriesOne"] : Loc.Instance.Format("Changes_Entries", b.Entries.Count),
                 state is null ? "" : Labels.Current.Get(lang, $"state.{state}"),
                 state is TweakState.RevertedByWindows ? "Problem" : "Ok",
                 t is not null)
