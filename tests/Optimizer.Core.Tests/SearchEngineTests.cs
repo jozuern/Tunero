@@ -75,6 +75,49 @@ public class SearchEngineTests
         });
     }
 
+    /// <summary>
+    /// A word inside another word is no match in keys and ids ("gsync" inside SettingSync), and a whole word in the keys
+    /// beats the start of a word in a title ("temp" as a keyword against "Template" in a task's name).
+    /// </summary>
+    [Fact]
+    public void WordsMatchFromTheirStart()
+    {
+        var engine = new SearchEngine();
+        engine.SetStatic(
+        [
+            new SearchItem(SearchKind.Tweak, "Tweaks", "sync", "Settings sync off", "", ["SettingSync"]),
+            new SearchItem(SearchKind.Tool, "Cleanup", "clean", "Cleanup", "", ["temp"]),
+            new SearchItem(SearchKind.ScheduledTask, "Services", "task", "Policy Template Management", "", []),
+        ]);
+        Assert.Empty(engine.Search("gsync"));
+        Assert.Equal("sync", engine.Search("settingsy").Single().ItemId);
+        Assert.Equal(["clean", "task"], engine.Search("temp").Select(h => h.ItemId));
+    }
+
+    /// <summary>Guide vocabulary finds the tweak or check that answers it (Catalog/Data/search.json).</summary>
+    [Theory]
+    [InlineData("en", "msi mode", "device.msiMode")]
+    [InlineData("en", "interrupt affinity", "device.interruptAffinity")]
+    [InlineData("en", "reflex", "nvidia.lowLatencyOn")]
+    [InlineData("en", "input lag", "nvidia.lowLatencyOn")]
+    [InlineData("en", "gsync", "display.vrrOn")]
+    [InlineData("en", "g-sync", "display.vrrOn")]
+    [InlineData("en", "hpet", "leftover.usePlatformClock")]
+    [InlineData("de", "mausbeschleunigung", "input.mouseAccelOff")]
+    public void GuideWordsFindTheTweak(string lang, string query, string id) =>
+        Assert.Contains(CatalogEngine(lang).Search(query, 10), r => r.ItemId == id);
+
+    /// <summary>Every page search.json names exists in both languages: a renamed page would lose its words without a sign.</summary>
+    [Fact]
+    public void SearchWordsNameExistingPages()
+    {
+        var words = SearchEngine.SearchWords.Current;
+        var missing = words.Keywords.Keys.Concat(words.ScanTweaks)
+            .Where(id => Docs.DocStore.Get(id, "en") is null || Docs.DocStore.Get(id, "de") is null).ToList();
+        Assert.Empty(missing);
+        Assert.NotEmpty(words.ScanTweaks);
+    }
+
     [Theory]
     [InlineData("en", "file extensions", "explorer.fileExtensions")]
     [InlineData("en", "HideFileExt", "explorer.fileExtensions")]

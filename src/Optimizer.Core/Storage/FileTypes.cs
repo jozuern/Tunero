@@ -16,9 +16,9 @@ public static class FileTypes
         {
             foreach (var e in extensions.Split(' ')) map[e] = group;
         }
-        Add(FileGroup.Video, "mp4 mkv avi mov wmv webm m4v ts mpg mpeg");
+        Add(FileGroup.Video, "mp4 mkv avi mov wmv webm m4v ts mpg mpeg mts m2ts mxf braw r3d insv");
         Add(FileGroup.Audio, "mp3 flac wav aac ogg m4a wma opus");
-        Add(FileGroup.Images, "jpg jpeg png gif bmp webp heic tif tiff raw cr2 nef dng psd svg ico");
+        Add(FileGroup.Images, "jpg jpeg png gif bmp webp heic heif avif tif tiff raw cr2 cr3 nef arw raf orf rw2 pef srw dng psd svg ico");
         Add(FileGroup.Archives, "zip 7z rar tar gz bz2 xz zst iso img vhd vhdx vmdk cab wim esd");
         Add(FileGroup.Programs, "exe msi msix msixbundle appx appxbundle dll bat cmd ps1 jar");
         Add(FileGroup.Documents, "pdf doc docx xls xlsx ppt pptx odt ods odp txt md rtf csv epub");

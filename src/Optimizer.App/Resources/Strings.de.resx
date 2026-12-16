@@ -597,9 +597,6 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Was der Microsoft
   <data name="Storage_WaitForScan" xml:space="preserve">
     <value>Warte, bis der Scan fertig ist: Er findet die Spieleordner, die die Analyse nie zum Löschen anbietet.</value>
   </data>
-  <data name="Storage_DuplicateOf" xml:space="preserve">
-    <value>{0} identische Kopien; behalte mindestens eine</value>
-  </data>
   <data name="Storage_Recycle" xml:space="preserve">
     <value>In den Papierkorb</value>
   </data>
@@ -608,26 +605,31 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Was der Microsoft
   </data>
   <data name="Storage_RecycleText" xml:space="preserve">
     <value>Elemente: {0} ({1} insgesamt)
-{2}</value>
+{2}
+
+Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wenn du den Papierkorb leerst.</value>
   </data>
   <data name="Storage_KeepOneCopy" xml:space="preserve">
     <value>Alle Kopien von {0} sind ausgewählt. Behalte mindestens eine: Entferne bei einer Kopie das Häkchen.</value>
   </data>
   <data name="Storage_Recycled" xml:space="preserve">
-    <value>In den Papierkorb verschoben: {0}. Fehlgeschlagen: {1}.</value>
+    <value>In den Papierkorb verschoben: {0}. Fehlgeschlagen: {1}. Frei wird der Platz erst, wenn du den Papierkorb leerst.</value>
   </data>
   <data name="Nav_Storage" xml:space="preserve"><value>Speicher</value></data>
   <data name="Storage_PageTitle" xml:space="preserve"><value>Speicher</value></data>
   <data name="Storage_PageHint" xml:space="preserve"><value>Zeigt, was auf einem Laufwerk Platz belegt: Ordner, Dateitypen, die größten Dateien und doppelte Dateien. Windows-, Programm- und Spieleordner werden nie zum Löschen angeboten, und gelöschte Dateien kommen in den Papierkorb.</value></data>
-  <data name="Storage_CleanupLink" xml:space="preserve"><value>Temporäre Dateien unter Bereinigen löschen</value></data>
+  <data name="Storage_CleanupLink" xml:space="preserve"><value>Temporäre Dateien löschen oder Papierkorb leeren unter Bereinigen</value></data>
+  <data name="Storage_DuplicateGroup" xml:space="preserve"><value>{0} identische Kopien zu je {1}: {2} lassen sich freigeben. Behalte mindestens eine.</value></data>
+  <data name="Storage_RecycledAll" xml:space="preserve"><value>In den Papierkorb verschoben: {0} ({1}). Frei wird der Platz erst, wenn du den Papierkorb leerst, zum Beispiel unter Bereinigen.</value></data>
   <data name="Storage_Analyze" xml:space="preserve"><value>Analysieren</value></data>
   <data name="Storage_CloseResult" xml:space="preserve"><value>Ergebnis schließen</value></data>
-  <data name="Storage_Result" xml:space="preserve"><value>{0} in {1:N0} Dateien, in {3:0.0} s {2} gelesen</value></data>
-  <data name="Storage_ResultOneFile" xml:space="preserve"><value>{0} in 1 Datei, in {3:0.0} s {2} gelesen</value></data>
+  <data name="Storage_Result" xml:space="preserve"><value>{0} in {1:N0} Dateien, {2} gelesen in {3:0.0} s</value></data>
+  <data name="Storage_ResultOneFile" xml:space="preserve"><value>{0} in 1 Datei, {2} gelesen in {3:0.0} s</value></data>
   <data name="Storage_ReaderFileTable" xml:space="preserve"><value>aus der Dateitabelle</value></data>
   <data name="Storage_ReaderFolders" xml:space="preserve"><value>Ordner für Ordner</value></data>
   <data name="Storage_ResultLost" xml:space="preserve"><value>{0}. {1:N0} Ordner oder Einträge konnten nicht gelesen werden</value></data>
   <data name="Storage_ResultLostOne" xml:space="preserve"><value>{0}. 1 Ordner oder Eintrag konnte nicht gelesen werden</value></data>
+  <data name="Storage_ResultCloud" xml:space="preserve"><value>{0}. Nicht mitgezählt: {1} in {2:N0} Dateien, die nur online in OneDrive oder einem anderen Cloud-Ordner liegen und auf diesem PC keinen Platz belegen</value></data>
   <data name="Storage_TabFolders" xml:space="preserve"><value>Ordner</value></data>
   <data name="Storage_TabTypes" xml:space="preserve"><value>Dateitypen</value></data>
   <data name="Storage_TabLargest" xml:space="preserve"><value>Größte Dateien</value></data>
@@ -685,7 +687,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Was der Microsoft
   <data name="Storage_BlockUnreadable" xml:space="preserve"><value>Dieser Ordner konnte nicht gelesen werden, daher lässt er sich vor dem Verschieben nicht prüfen.</value></data>
   <data name="Storage_LinkRow" xml:space="preserve"><value>Link</value></data>
   <data name="Storage_UnreadableRow" xml:space="preserve"><value>Nicht lesbar</value></data>
-  <data name="Storage_BlockCloud" xml:space="preserve"><value>In OneDrive oder einem anderen Cloud-Ordner: Entferne es im Explorer.</value></data>
+  <data name="Storage_BlockCloud" xml:space="preserve"><value>In OneDrive oder einem anderen Cloud-Ordner: Im Papierkorb wäre es auch in der Cloud weg. Um auf diesem PC Platz zu schaffen und es online zu behalten, klicke es im Explorer mit der rechten Maustaste an und wähle Speicherplatz freigeben.</value></data>
   <data name="Storage_BlockReparse" xml:space="preserve"><value>Dieses Element oder ein Ordner darüber ist ein besonderes Windows-Element (ein Analysepunkt, etwa eine komprimierte Datei): Entferne es im Explorer.</value></data>
   <data name="Storage_Missing" xml:space="preserve"><value>{0} existiert nicht mehr. Analysiere erneut, um das Ergebnis zu aktualisieren.</value></data>
   <data name="Storage_OpenFailed" xml:space="preserve"><value>Der Explorer wurde nicht gestartet. Mit Pfad kopieren bekommst du den Pfad: {0}</value></data>

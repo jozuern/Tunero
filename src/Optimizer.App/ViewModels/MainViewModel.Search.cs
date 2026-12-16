@@ -220,6 +220,9 @@ public sealed partial class MainViewModel
             case Page.Services:
                 ServicesTab = key.StartsWith("Task_", StringComparison.Ordinal) ? 1 : 0;
                 break;
+            case Page.Storage when key == "Storage_TabDuplicates":
+                Storage.Tab = StorageViewModel.TabDuplicates;
+                break;
         }
     }
 

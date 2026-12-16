@@ -382,12 +382,14 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
         var files = tree.Files(tree.Root);
         var text = Loc.Instance.Format(files == 1 ? "Storage_ResultOneFile" : "Storage_Result", CleanupViewModel.Size(tree.Size(tree.Root)), files,
             Loc.Instance[tree.Reader == ScanReader.FileTable ? "Storage_ReaderFileTable" : "Storage_ReaderFolders"], tree.Elapsed.TotalSeconds);
-        return tree.Lost switch
+        text = tree.Lost switch
         {
             0 => text,
             1 => Loc.Instance.Format("Storage_ResultLostOne", text),
             var lost => Loc.Instance.Format("Storage_ResultLost", text, lost),
         };
+        return tree.CloudOnlyFiles == 0 ? text
+            : Loc.Instance.Format("Storage_ResultCloud", text, CleanupViewModel.Size(tree.CloudOnlyBytes), tree.CloudOnlyFiles);
     }
 
     private void FillTab()
@@ -673,8 +675,10 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
                 var entry = _duplicateEntries.GetValueOrDefault(p, -1);
                 var tree = entry >= 0 ? Tree : null;
                 var system = tree is not null && (tree.Flags(entry) & EntryFlags.System) != 0;
-                Duplicates.Add(new StorageFileRow(p, g.BytesEach, i == 0 ? Loc.Instance.Format("Storage_DuplicateOf", g.Paths.Count) : "",
-                    BlockText(p, folder: false, system, tree, entry), entry, UpdateSelection));
+                // Every copy shows its last change, so the newer one can be told apart; the group's line goes above its first copy.
+                var date = tree is not null ? StorageTreeRows.DateText(tree.LastWriteUtc(entry)) : "";
+                var header = i == 0 ? Loc.Instance.Format("Storage_DuplicateGroup", g.Paths.Count, CleanupViewModel.Size(g.BytesEach), CleanupViewModel.Size(g.Reclaimable)) : null;
+                Duplicates.Add(new StorageFileRow(p, g.BytesEach, date, BlockText(p, folder: false, system, tree, entry), entry, UpdateSelection, header));
             }
         DuplicatesText = _duplicateGroups.Count == 0 ? null
             : Loc.Instance.Format("Storage_DuplicatesFound", CleanupViewModel.Size(_duplicateGroups.Sum(d => d.Reclaimable)));
@@ -804,7 +808,10 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
             if (DuplicatesSearched) ShowDuplicates();
             RefreshFromTree();
         }
-        var result = Loc.Instance.Format("Storage_Recycled", gone.Count, failed.Count);
+        // The space comes back only when the Recycle Bin is emptied: said with every move, or a full drive stays full
+        // without a word why. Failures are named only when there are some.
+        var result = failed.Count == 0 ? Loc.Instance.Format("Storage_RecycledAll", gone.Count, CleanupViewModel.Size(gone.Sum(p => p.Bytes)))
+            : Loc.Instance.Format("Storage_Recycled", gone.Count, failed.Count);
         if (failed.Count > 0)
             result += "\n" + Loc.Instance.Format("Storage_RecycleFailed", string.Join("\n", failed.Take(10)))
                 + (failed.Count > 10 ? "\n" + Loc.Instance.Format("Storage_RecycleMore", failed.Count - 10) : "");

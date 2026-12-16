@@ -28,6 +28,34 @@ public class DiskTreeTests
         Assert.Equal(new long[] { 30, 10 }, t.Children(a).Select(t.Size).ToArray());
     }
 
+    /// <summary>
+    /// Online-only files (a OneDrive folder of photos) take no space on this PC: they count as nothing in the sizes and
+    /// stay out of the largest files and the file types, and the tree says how much it left out.
+    /// </summary>
+    [Fact]
+    public void OnlineOnlyFilesTakeNoSpace()
+    {
+        var bl = new DiskTree.Builder(@"C:");
+        var od = bl.AddFolder(bl.Root, "OneDrive", T, EntryFlags.Folder);
+        var online = bl.AddFile(od, "photo.jpg", 900, 0, T, EntryFlags.CloudOnly | EntryFlags.NonLinkReparse | EntryFlags.CloudSync);
+        bl.AddFile(od, "local.jpg", 20, 4096, T, EntryFlags.None);
+        bl.AddFile(bl.Root, "b.bin", 25, 4096, T, EntryFlags.None);
+        var t = bl.Build(ScanReader.FileTable, TimeSpan.Zero);
+
+        Assert.Equal(45, t.Size(t.Root));
+        Assert.Equal(2, t.Files(t.Root));
+        Assert.Equal(20, t.Size(od));
+        Assert.Equal(900, t.CloudOnlyBytes);
+        Assert.Equal(1, t.CloudOnlyFiles);
+        Assert.DoesNotContain(online, t.LargestFiles(10));
+        Assert.Equal(20, Assert.Single(t.TypeTotals(), x => x.Extension == "jpg").Bytes);
+        Assert.DoesNotContain(online, t.LargestFilesOfType("jpg", 10));
+
+        t.Remove(online);
+        Assert.Equal(2, t.Files(t.Root));
+        Assert.Equal(45, t.Size(t.Root));
+    }
+
     [Theory]
     [InlineData(1)]    // grows from one slot
     [InlineData(5)]    // exactly the five entries: the builder's arrays become the tree's

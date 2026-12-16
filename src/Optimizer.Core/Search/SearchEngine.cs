@@ -79,10 +79,14 @@ public sealed partial class SearchEngine
         foreach (var term in terms)
         {
             var best = 0;
-            if (StartsWord(e.Title, term)) best = 30;
+            // A whole word beats the start of one: "temp" is a keyword of Cleanup and only the start of "Template" in a
+            // task's title. A key or id matches from the start of a word ("hwsch" finds HwSchMode), never inside one:
+            // "gsync" found "SettingSync" and nothing about G-SYNC.
+            if (HasWord(e.Title, term)) best = 35;
+            else if (StartsWord(e.Title, term)) best = 30;
             else if (e.Title.Contains(term, StringComparison.Ordinal)) best = 20;
-            if (best < 25 && HasWord(e.Keys, term)) best = 25;
-            if (best < 15 && (e.Id.Contains(term, StringComparison.Ordinal) || e.Keys.Contains(term, StringComparison.Ordinal))) best = 15;
+            if (best < 32 && HasWord(e.Keys, term)) best = 32;
+            if (best < 15 && (StartsWord(e.Id, term) || StartsWord(e.Keys, term))) best = 15;
             if (best < 5 && e.Snippet.Contains(term, StringComparison.Ordinal)) best = 5;
             if (best == 0) return 0;
             score += best;
@@ -132,7 +136,32 @@ public sealed partial class SearchEngine
 
     /// <summary>Catalog tweaks, findings and the tweaks left out, in <paramref name="lang"/> (English where a page is missing).</summary>
     public static IEnumerable<SearchItem> CatalogItems(TweakCatalog tweaks, NotIncludedCatalog notIncluded, string lang) =>
-        TweakItems(tweaks, lang).Concat(FindingItems(lang)).Concat(NotIncludedItems(notIncluded, lang));
+        TweakItems(tweaks, lang).Concat(ScanTweakItems(lang)).Concat(FindingItems(lang)).Concat(NotIncludedItems(notIncluded, lang));
+
+    /// <summary>Search words by explanation page id, and the pages of the tweaks a scan builds (Catalog/Data/search.json).</summary>
+    public sealed class SearchWords
+    {
+        public Dictionary<string, List<string>> Keywords { get; init; } = [];
+        public List<string> ScanTweaks { get; init; } = [];
+
+        public static SearchWords Current => LazyWords.Value;
+
+        private static readonly Lazy<SearchWords> LazyWords = new(() =>
+            CatalogData.Parse<SearchWords>(CatalogData.ReadResourceText("Catalog.Data.search.json")) ?? new SearchWords());
+
+        public IEnumerable<string> For(string docId) => Keywords.TryGetValue(docId, out var words) ? words : [];
+    }
+
+    /// <summary>
+    /// The tweaks a scan builds for this PC's devices and games (MSI mode, interrupt affinity, an NVIDIA profile per game):
+    /// one entry each, from its page, on Graphics &amp; DNS where they show.
+    /// </summary>
+    public static IEnumerable<SearchItem> ScanTweakItems(string lang)
+    {
+        foreach (var docId in SearchWords.Current.ScanTweaks)
+            if (DocStore.GetOrEnglish(docId, lang) is { } page)
+                yield return new SearchItem(SearchKind.Tweak, "Network", docId, page.Title, Summary(page), [docId, .. SearchWords.Current.For(docId)]);
+    }
 
     public static IEnumerable<SearchItem> TweakItems(TweakCatalog tweaks, string lang)
     {
@@ -144,6 +173,7 @@ public sealed partial class SearchEngine
             var keywords = new List<string> { t.Id, t.Category };
             if (t.Subject is { Length: > 0 }) keywords.Add(t.Subject);
             keywords.AddRange(t.Actions.SelectMany(ActionWords));
+            keywords.AddRange(SearchWords.Current.For(t.DocId));
             yield return new SearchItem(SearchKind.Tweak, PageOf(t.Id), t.Id, title, Summary(page), keywords);
         }
     }
@@ -166,7 +196,7 @@ public sealed partial class SearchEngine
             var page = DocStore.GetOrEnglish(id, lang);
             if (page is null) continue;
             yield return new SearchItem(SearchKind.Finding, id.StartsWith("A.", StringComparison.Ordinal) ? "Advisor" : "Overview", id,
-                Placeholder().Replace(page.Title, "").Trim(), Summary(page), [id]);
+                Placeholder().Replace(page.Title, "").Trim(), Summary(page), [id, .. SearchWords.Current.For(id)]);
         }
     }
 

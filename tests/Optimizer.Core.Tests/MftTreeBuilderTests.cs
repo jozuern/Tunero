@@ -397,7 +397,9 @@ public class MftTreeBuilderTests
         Assert.Equal(EntryFlags.Folder | EntryFlags.NonLinkReparse | EntryFlags.CloudSync, t.Flags(oneDrive));
         var online = Assert.Single(t.Children(oneDrive));
         Assert.Equal(EntryFlags.CloudOnly | EntryFlags.NonLinkReparse | EntryFlags.CloudSync, t.Flags(online));
-        Assert.Equal(5000, t.Size(oneDrive));
+        // Online only: no space on this PC, counted apart (DiskTree.CloudOnlyBytes).
+        Assert.Equal(0, t.Size(oneDrive));
+        Assert.Equal(5000, t.CloudOnlyBytes);
         Assert.Equal(RecycleBlock.CloudFolder, RecycleRules.CheckEntry(t, online));
         Assert.Equal(EntryFlags.ReparsePoint, t.Flags(Named("file link.txt")));
         Assert.Equal(RecycleBlock.Link, RecycleRules.CheckEntry(t, Named("file link.txt")));

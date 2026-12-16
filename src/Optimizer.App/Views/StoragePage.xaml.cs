@@ -29,8 +29,17 @@ public partial class StoragePage : UserControl
             if (_storage is not null) _storage.TreeChanged -= OnTreeChanged;
             _storage = (DataContext as MainViewModel)?.Storage;
             if (_storage is not null) _storage.TreeChanged += OnTreeChanged;
+            ShowCrumbs();
         };
+        Crumbs.IsVisibleChanged += (_, _) => ShowCrumbs();
     }
+
+    /// <summary>
+    /// WPF-UI's breadcrumb bar marks its last item when it loads and throws when that item has no container yet: loaded
+    /// inside a hidden tab (an analysis that opens on another tab), it ended in the error message. It gets its items
+    /// only while it is visible, when its containers are made.
+    /// </summary>
+    private void ShowCrumbs() => Crumbs.ItemsSource = Crumbs.IsVisible ? _storage?.Crumbs : null;
 
     // Entries removed (same tree) or texts in another language: the map lays itself out again.
     private void OnTreeChanged(object? sender, EventArgs e) => Map.Rebuild();

@@ -597,9 +597,6 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Storage_WaitForScan" xml:space="preserve">
     <value>Wait until the PC scan has finished: it finds the game folders that the analysis never offers for deletion.</value>
   </data>
-  <data name="Storage_DuplicateOf" xml:space="preserve">
-    <value>{0} identical copies; keep at least one</value>
-  </data>
   <data name="Storage_Recycle" xml:space="preserve">
     <value>Move to Recycle Bin</value>
   </data>
@@ -608,18 +605,22 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   </data>
   <data name="Storage_RecycleText" xml:space="preserve">
     <value>Items: {0} ({1} in total)
-{2}</value>
+{2}
+
+You can restore them from the Recycle Bin. The space is freed when you empty the Recycle Bin.</value>
   </data>
   <data name="Storage_KeepOneCopy" xml:space="preserve">
     <value>Every copy of {0} is selected. Keep at least one: clear the check box of one copy.</value>
   </data>
   <data name="Storage_Recycled" xml:space="preserve">
-    <value>Moved to the Recycle Bin: {0}. Failed: {1}.</value>
+    <value>Moved to the Recycle Bin: {0}. Failed: {1}. The space is freed when you empty the Recycle Bin.</value>
   </data>
   <data name="Nav_Storage" xml:space="preserve"><value>Storage</value></data>
   <data name="Storage_PageTitle" xml:space="preserve"><value>Storage</value></data>
   <data name="Storage_PageHint" xml:space="preserve"><value>Shows what takes up space on a drive: folders, file types, the largest files and duplicate files. Windows, program and game folders are never offered for deletion, and deleted files go to the Recycle Bin.</value></data>
-  <data name="Storage_CleanupLink" xml:space="preserve"><value>Delete temporary files in Cleanup</value></data>
+  <data name="Storage_CleanupLink" xml:space="preserve"><value>Delete temporary files or empty the Recycle Bin in Cleanup</value></data>
+  <data name="Storage_DuplicateGroup" xml:space="preserve"><value>{0} identical copies of {1} each: {2} can be freed. Keep at least one.</value></data>
+  <data name="Storage_RecycledAll" xml:space="preserve"><value>Moved to the Recycle Bin: {0} ({1}). The space is freed when you empty the Recycle Bin, for example in Cleanup.</value></data>
   <data name="Storage_Analyze" xml:space="preserve"><value>Analyze</value></data>
   <data name="Storage_CloseResult" xml:space="preserve"><value>Close result</value></data>
   <data name="Storage_Result" xml:space="preserve"><value>{0} in {1:N0} files, read {2} in {3:0.0} s</value></data>
@@ -628,6 +629,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Storage_ReaderFolders" xml:space="preserve"><value>folder by folder</value></data>
   <data name="Storage_ResultLost" xml:space="preserve"><value>{0}. {1:N0} folders or entries could not be read</value></data>
   <data name="Storage_ResultLostOne" xml:space="preserve"><value>{0}. 1 folder or entry could not be read</value></data>
+  <data name="Storage_ResultCloud" xml:space="preserve"><value>{0}. Not counted: {1} in {2:N0} files that are online only in OneDrive or another cloud folder and take no space on this PC</value></data>
   <data name="Storage_TabFolders" xml:space="preserve"><value>Folders</value></data>
   <data name="Storage_TabTypes" xml:space="preserve"><value>File types</value></data>
   <data name="Storage_TabLargest" xml:space="preserve"><value>Largest files</value></data>
@@ -685,7 +687,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Storage_BlockUnreadable" xml:space="preserve"><value>This folder could not be read, so it cannot be checked before a move.</value></data>
   <data name="Storage_LinkRow" xml:space="preserve"><value>Link</value></data>
   <data name="Storage_UnreadableRow" xml:space="preserve"><value>Not readable</value></data>
-  <data name="Storage_BlockCloud" xml:space="preserve"><value>In OneDrive or another cloud folder: remove it in File Explorer.</value></data>
+  <data name="Storage_BlockCloud" xml:space="preserve"><value>In OneDrive or another cloud folder: in the Recycle Bin it would be gone from the cloud too. To free space on this PC and keep it online, right-click it in File Explorer and choose Free up space.</value></data>
   <data name="Storage_BlockReparse" xml:space="preserve"><value>This item, or a folder above it, is a special Windows item (a reparse point, such as a compressed file): remove it in File Explorer.</value></data>
   <data name="Storage_Missing" xml:space="preserve"><value>{0} no longer exists. Analyze again to update the result.</value></data>
   <data name="Storage_OpenFailed" xml:space="preserve"><value>File Explorer did not start. Copy path gives you the path: {0}</value></data>

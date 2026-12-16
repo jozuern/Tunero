@@ -1,0 +1,21 @@
+{
+  // Words people search for that a tweak's or check's title, summary and registry names do not contain (guide and
+  // forum vocabulary), in English and German, keyed by the explanation page's id. Matched, never shown.
+  "keywords": {
+    "nvidia.lowLatencyOn": ["reflex", "nvidia reflex", "input lag", "input delay", "latency", "pre-rendered frames", "max pre-rendered frames", "low latency mode", "eingabeverzögerung", "latenz"],
+    "display.vrrOn": ["gsync", "g-sync", "freesync", "adaptive sync", "variable refresh rate", "vrr"],
+    "F20.vrr": ["gsync", "g-sync", "freesync", "adaptive sync", "variable refresh rate", "vrr"],
+    "fix.nvidiaFrameCap": ["gsync", "g-sync", "fps cap", "fps limit", "frame cap", "frame limiter", "max frame rate", "bildrate begrenzen"],
+    "F7.nvidiaGlobal": ["fps cap", "fps limit", "frame cap", "frame limiter", "max frame rate", "bildrate begrenzen"],
+    "leftover.usePlatformClock": ["hpet", "platform clock", "useplatformclock", "bcdedit", "timer"],
+    "F21.leftovers": ["hpet", "platform clock", "useplatformclock", "bcdedit", "timer"],
+    "gpu.windowedOptimizations": ["flip model", "borderless", "borderless windowed", "randlos", "fenstermodus"],
+    "input.mouseAccelOff": ["enhance pointer precision", "mouse acceleration", "raw input", "zeigergenauigkeit verbessern", "mausbeschleunigung"],
+    "device.msiMode": ["msi mode", "msi util", "msi utility", "message signaled interrupts", "msisupported", "interrupts"],
+    "device.interruptAffinity": ["interrupt affinity", "irq affinity", "affinity", "interrupt policy", "affinität"],
+    "nvidia.gameMaxPerformance": ["nvidia profile", "per game", "prefer maximum performance", "power management mode", "energieverwaltungsmodus"]
+  },
+  // Tweaks a scan builds for this PC's devices and games (Graphics & DNS, Expert mode): one search entry each, from its
+  // page, so the search knows them before and without a scan.
+  "scanTweaks": ["device.msiMode", "device.interruptAffinity", "nvidia.gameMaxPerformance"]
+}

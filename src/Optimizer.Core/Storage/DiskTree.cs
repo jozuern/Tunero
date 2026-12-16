@@ -61,8 +61,11 @@ public sealed class DiskTree
     private readonly List<int>?[] _children;
 
     private DiskTree(string rootPath, int count, string[] name, int[] parent, long[] size, long[] allocated, int[] files,
-        DateTime[] lastWrite, EntryFlags[] flags, List<int>?[] children, ScanReader reader, TimeSpan elapsed, int lost)
+        DateTime[] lastWrite, EntryFlags[] flags, List<int>?[] children, ScanReader reader, TimeSpan elapsed, int lost,
+        long cloudOnlyBytes, int cloudOnlyFiles)
     {
+        CloudOnlyBytes = cloudOnlyBytes;
+        CloudOnlyFiles = cloudOnlyFiles;
         RootPath = rootPath;
         Count = count;
         _name = name; _parent = parent; _size = size; _allocated = allocated; _files = files;
@@ -82,12 +85,23 @@ public sealed class DiskTree
     public int Count { get; }
     public int Root => 0;
 
+    /// <summary>
+    /// Files that are online only (OneDrive and other cloud folders): they take no space on this PC, so they count as 0
+    /// bytes and no file in every size, and the largest files and file types leave them out. Their full size is here.
+    /// Counted at their full size, a OneDrive folder of online photos looked like the biggest thing on a full drive.
+    /// </summary>
+    public long CloudOnlyBytes { get; }
+
+    public int CloudOnlyFiles { get; }
+
+    private bool IsCloudOnlyFile(int i) => (_flags[i] & (EntryFlags.CloudOnly | EntryFlags.Folder)) == EntryFlags.CloudOnly;
+
     public string Name(int i) => _name[i];
     public int Parent(int i) => _parent[i];
     public long Size(int i) => _size[i];
     /// <summary>Space on disk; -1 when unknown for this entry or any entry below it.</summary>
     public long Allocated(int i) => _allocated[i];
-    /// <summary>1 for a file; for a folder the number of files below it (folders are not counted).</summary>
+    /// <summary>1 for a file (0 for one that is online only); for a folder the number of files below it (folders are not counted).</summary>
     public int Files(int i) => _files[i];
     public DateTime LastWriteUtc(int i) => _lastWrite[i];
     public EntryFlags Flags(int i) => _flags[i];
@@ -121,7 +135,7 @@ public sealed class DiskTree
         if (i == Root || _removed[i]) return;
         var size = _size[i];
         var allocated = _allocated[i];
-        var files = _files[i];
+        var files = IsCloudOnlyFile(i) ? 0 : _files[i];
         for (var p = _parent[i]; p >= 0; p = _parent[p])
         {
             _size[p] -= size;
@@ -176,10 +190,11 @@ public sealed class DiskTree
         return matches.OrderByDescending(i => _size[i]).Take(Math.Max(0, count)).ToArray();
     }
 
+    /// <summary>The files that lie on the disk: not removed, not online only.</summary>
     private IEnumerable<int> Files()
     {
         for (var i = 1; i < Count; i++)
-            if (!_removed[i] && !IsFolder(i)) yield return i;
+            if (!_removed[i] && (_flags[i] & (EntryFlags.Folder | EntryFlags.CloudOnly)) == 0) yield return i;
     }
 
     /// <summary>Longest name NTFS and FAT allow: every extension fits the buffer of <see cref="LowerExtension"/>.</summary>
@@ -237,8 +252,17 @@ public sealed class DiskTree
             Append(parent, name, 0, 0, lastWriteUtc, flags | EntryFlags.Folder);
 
         /// <param name="allocated">Space on disk, -1 when unknown.</param>
-        public int AddFile(int parent, string name, long size, long allocated, DateTime lastWriteUtc, EntryFlags flags) =>
-            Append(parent, name, size, allocated, lastWriteUtc, flags & ~EntryFlags.Folder);
+        /// <remarks>An online-only file (<see cref="EntryFlags.CloudOnly"/>) is kept with 0 bytes: see <see cref="DiskTree.CloudOnlyBytes"/>.</remarks>
+        public int AddFile(int parent, string name, long size, long allocated, DateTime lastWriteUtc, EntryFlags flags)
+        {
+            if ((flags & EntryFlags.CloudOnly) == 0) return Append(parent, name, size, allocated, lastWriteUtc, flags & ~EntryFlags.Folder);
+            _cloudOnlyBytes += Math.Max(0, size);
+            _cloudOnlyFiles++;
+            return Append(parent, name, 0, 0, lastWriteUtc, flags & ~EntryFlags.Folder);
+        }
+
+        private long _cloudOnlyBytes;
+        private int _cloudOnlyFiles;
 
         /// <summary>Sums sizes, allocated space and file counts bottom-up and orders children by size, largest first. Once only.</summary>
         public DiskTree Build(ScanReader reader, TimeSpan elapsed, int lost = 0) => Build(reader, () => elapsed, lost);
@@ -259,7 +283,7 @@ public sealed class DiskTree
             for (var i = 0; i < n; i++)
             {
                 if ((_flags[i] & EntryFlags.Folder) != 0) { children[i] = new List<int>(childCount[i]); size[i] = 0; allocated[i] = 0; }
-                else files[i] = 1;
+                else files[i] = (_flags[i] & EntryFlags.CloudOnly) == 0 ? 1 : 0;
             }
             // Parents precede children, so one reverse pass finishes every folder before it is added to its own parent.
             for (var i = n - 1; i > 0; i--)
@@ -275,7 +299,7 @@ public sealed class DiskTree
             foreach (var list in children)
                 if (list is { Count: > 1 }) list.Sort(bySize);
             return new DiskTree(_rootPath, n, Fit(_name, n), Fit(_parent, n), size, allocated, files, Fit(_lastWrite, n),
-                Fit(_flags, n), children, reader, elapsed(), lost);
+                Fit(_flags, n), children, reader, elapsed(), lost, _cloudOnlyBytes, _cloudOnlyFiles);
         }
 
         /// <summary>

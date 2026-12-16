@@ -50,7 +50,9 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
     /// </summary>
     internal static readonly (SearchKind Kind, string Page, string TitleKey, string? HintKey, string[] Keywords)[] PageEntries =
         [
-            (SearchKind.Tool, "Storage", "Storage_PageTitle", "Storage_PageHint", ["disk space", "large files", "duplicates", "duplicate files", "treemap", "windirstat", "wiztree", "disk full", "what uses space", "speicherplatz", "große dateien", "duplikate", "doppelte dateien", "festplatte voll", "was belegt platz", "platz"]),
+            (SearchKind.Tool, "Storage", "Storage_PageTitle", "Storage_PageHint", ["disk space", "large files", "treemap", "windirstat", "wiztree", "disk full", "drive full", "hard drive", "what uses space", "folder size", "free up space", "downloads", "videos", "photos", "speicherplatz", "große dateien", "festplatte", "festplatte voll", "laufwerk voll", "was belegt platz", "ordnergröße", "platz", "platz schaffen", "fotos"]),
+            // Its own entry, so the hit opens the tab with Find duplicates and not the folder view.
+            (SearchKind.Tool, "Storage", "Storage_TabDuplicates", "Storage_DuplicatesHint", ["duplicates", "duplicate files", "same file twice", "duplikate", "doppelte dateien", "doppelt"]),
             (SearchKind.Tool, "Tools", "Feat_Title", "Feat_Hint", ["optional features", "hyper-v", "wsl", "sandbox", ".net 3.5", "optionale features"]),
             (SearchKind.Tool, "Tools", "Prio_Title", "Prio_Hint", ["priority", "cpu priority", "process priority", "priorität", "process lasso"]),
             (SearchKind.Tool, "Tools", "Quick_Dns", "Quick_DnsHint", ["ipconfig flushdns", "dns cache"]),
@@ -71,7 +73,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Tool, "Network", "Net_DnsServers", "Net_DnsHint", ["dns", "cloudflare", "1.1.1.1", "quad9", "google dns", "adguard"]),
             (SearchKind.Tool, "Network", "Net_Benchmark", "Net_BenchmarkHint", ["dns speed", "dns test", "namebench"]),
             (SearchKind.Tool, "Network", "Net_GameProfiles", "Net_GameProfilesHint", ["nvidia profile", "per game", "pro spiel"]),
-            (SearchKind.Tool, "Cleanup", "Cleanup_Title", "Cleanup_Hint", ["temp files", "junk", "disk cleanup", "clean up", "free up space", "disk full", "recycle bin", "temporäre dateien", "datenträger bereinigen", "aufräumen", "platz schaffen", "speicherplatz", "festplatte voll", "papierkorb", "müll", "löschen"]),
+            (SearchKind.Tool, "Cleanup", "Cleanup_Title", "Cleanup_Hint", ["temp", "temp files", "junk", "disk cleanup", "clean up", "free up space", "disk full", "recycle bin", "temporär", "temporäre dateien", "datenträger bereinigen", "aufräumen", "platz schaffen", "speicherplatz", "festplatte voll", "papierkorb", "müll", "löschen"]),
             (SearchKind.Tool, "Cleanup", "Cleanup_ComponentTitle", "Cleanup_ComponentHint", ["winsxs", "component store", "komponentenspeicher"]),
             (SearchKind.Tool, "Debloat", "Debloat_Title", "Debloat_Hint", ["bloatware", "preinstalled apps", "remove apps", "ads", "apps entfernen", "apps löschen", "vorinstalliert", "werbung"]),
             (SearchKind.Tool, "Debloat", "Debloat_OneDriveTitle", null, ["onedrive", "uninstall onedrive"]),

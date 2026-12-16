@@ -345,7 +345,7 @@ public sealed class StorageViewModelTests : IDisposable
     }
 
     /// <summary>
-    /// Two identical files make one group: the first copy carries the group note, no copy is ticked, and with every copy
+    /// Two identical files make one group: the first copy carries the group's line, no copy is ticked, and with every copy
     /// ticked Recycle is off (one copy always stays). The temp folder lies in AppData, so the view model is told not to
     /// refuse AppData, as for every other test here; nothing reaches the recorder.
     /// </summary>
@@ -364,8 +364,11 @@ public sealed class StorageViewModelTests : IDisposable
         Assert.False(_host.Runner.Work.IsActive);
 
         Assert.Equal(2, storage.Duplicates.Count);
-        Assert.Equal(Loc.Instance.Format("Storage_DuplicateOf", 2), storage.Duplicates[0].Meta);
-        Assert.Equal("", storage.Duplicates[1].Meta);
+        // The group's line heads its first copy; every copy shows its own last change, so the newer one can be told apart.
+        var size = CleanupViewModel.Size(bytes);
+        Assert.Equal(Loc.Instance.Format("Storage_DuplicateGroup", 2, size, size), storage.Duplicates[0].GroupHeader);
+        Assert.Null(storage.Duplicates[1].GroupHeader);
+        Assert.All(storage.Duplicates, r => Assert.NotEqual("", r.Meta));
         Assert.All(storage.Duplicates, r => Assert.False(r.Selected));
         Assert.False(storage.RecycleCommand.CanExecute(null));
 
@@ -457,7 +460,7 @@ public sealed class StorageViewModelTests : IDisposable
         Assert.Equal(-1, storage.SelectedEntry);
         Assert.Empty(storage.SelectedEntries);
         Assert.True(changes > 0);
-        Assert.Equal((Loc.Instance.Format("Storage_Recycled", 1, 0), InfoBarSeverity.Success), _host.Results[^1]);
+        Assert.Equal((Loc.Instance.Format("Storage_RecycledAll", 1, CleanupViewModel.Size(800)), InfoBarSeverity.Success), _host.Results[^1]);
         Assert.False(_host.Runner.Work.IsActive);
         // The folder is still there: the recorder moved nothing.
         Assert.True(Directory.Exists(old));

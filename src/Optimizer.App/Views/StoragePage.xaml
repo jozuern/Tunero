@@ -58,17 +58,20 @@
              row can be selected for the command bar; a lock marks the ones that may not be recycled, with the reason. -->
         <DataTemplate x:Key="FileRow">
             <DockPanel Margin="0,4">
+                <!-- Duplicates: the group's line above its first copy, so the groups stand apart -->
+                <ui:TextBlock DockPanel.Dock="Top" FontTypography="BodyStrong" Text="{Binding GroupHeader}" TextWrapping="Wrap" Margin="0,12,0,4"
+                              AutomationProperties.HeadingLevel="Level3" Visibility="{Binding GroupHeader, Converter={StaticResource NullToVisibility}}" />
                 <ui:TextBlock DockPanel.Dock="Right" FontTypography="Body" Text="{Binding SizeText}" Margin="16,0,0,0" />
                 <ui:SymbolIcon DockPanel.Dock="Right" Symbol="LockClosed16" FontSize="16" Margin="16,2,0,0" VerticalAlignment="Top"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" ToolTip="{Binding BlockText}"
                                Visibility="{Binding BlockText, Converter={StaticResource NullToVisibility}}" />
-                <!-- The box holds only the path, so it sits beside the path and at the card's edge; the note goes below, indented to the path (box and its gap) -->
-                <StackPanel>
+                <!-- The box holds only the name, so it sits beside it and at the card's edge; the folder and date go below, indented to the name (box and its gap) -->
+                <StackPanel ToolTip="{Binding Path}">
                     <CheckBox IsChecked="{Binding Selected}" Padding="0" MinWidth="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                               AutomationProperties.Name="{Binding Path}" AutomationProperties.HelpText="{Binding BlockText}">
-                        <TextBlock Style="{StaticResource Mono}" Text="{Binding Path}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <ui:TextBlock FontTypography="Body" Text="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                     </CheckBox>
-                    <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Meta}" Margin="28,0,0,0" />
+                    <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Details}" TextTrimming="CharacterEllipsis" Margin="28,0,0,0" />
                 </StackPanel>
             </DockPanel>
         </DataTemplate>
@@ -289,7 +292,7 @@
                             <!-- The shown folder's path (back up), the treemap and what its colors mean -->
                             <ui:Card x:Name="MapCard" Grid.Row="2" Padding="{StaticResource CardPadding}" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                                 <DockPanel>
-                                    <ui:BreadcrumbBar x:Name="Crumbs" DockPanel.Dock="Top" ItemsSource="{Binding Storage.Crumbs}" ItemClicked="Crumbs_ItemClicked"
+                                    <ui:BreadcrumbBar x:Name="Crumbs" DockPanel.Dock="Top" ItemClicked="Crumbs_ItemClicked"
                                                       AutomationProperties.Name="{l:Tr Storage_ShownFolder}" Margin="0,0,0,8">
                                         <ui:BreadcrumbBar.ItemTemplate>
                                             <DataTemplate>

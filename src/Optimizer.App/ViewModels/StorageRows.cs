@@ -23,8 +23,21 @@ public sealed record DriveRow(string Root, long Total, long Free)
 /// A file in the Largest files, File types or Duplicates list; <see cref="Entry"/> is its index in the scanned tree.
 /// Every row can be selected (Open in Explorer, Copy path); <see cref="BlockText"/> says why Recycle is not offered.
 /// </summary>
-public sealed partial class StorageFileRow(string path, long bytes, string meta, string? blockText, int entry, Action? selectionChanged = null) : ObservableObject
+public sealed partial class StorageFileRow(string path, long bytes, string meta, string? blockText, int entry, Action? selectionChanged = null,
+    string? groupHeader = null) : ObservableObject
 {
+    /// <summary>
+    /// The file name leads the row and the folder follows in the line below: a list of 90-character paths in a code font
+    /// had to be read to the end of each line to find the name.
+    /// </summary>
+    public string Name { get; } = System.IO.Path.GetFileName(path) is { Length: > 0 } name ? name : path;
+
+    /// <summary>The folder and the last change (or another note), the line under the name.</summary>
+    public string Details { get; } = string.Join(", ", new[] { System.IO.Path.GetDirectoryName(path), meta }.Where(x => !string.IsNullOrEmpty(x)));
+
+    /// <summary>Above the first copy of a duplicate group: how many copies, their size and what can be freed.</summary>
+    public string? GroupHeader { get; } = groupHeader;
+
     partial void OnSelectedChanged(bool value) => selectionChanged?.Invoke();
 
     // What screen readers announce for this item in a list.
