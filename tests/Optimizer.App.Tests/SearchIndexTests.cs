@@ -29,4 +29,28 @@ public sealed class SearchIndexTests
         }
         Assert.Empty(missing);
     }
+
+    /// <summary>
+    /// The search folds ä, ö and ü to a, o and u, so a keyword spelled with ae, oe or ue never matched what people type
+    /// ("zurücksetzen" missed the keyword "zuruecksetzen"). German keywords are written with their umlauts.
+    /// </summary>
+    [Fact]
+    public void GermanKeywordsUseUmlauts()
+    {
+        string[] transliterated = ["zurueck", "loesch", "aufraeum", "temporaer", "prioritaet", "verknuepf", "startmenue", "unterstuetz", "grosse", "lufter", "datentrager"];
+        var wrong = SearchIndex.PageEntries.SelectMany(e => e.Keywords)
+            .Where(k => transliterated.Any(t => k.Contains(t, StringComparison.Ordinal))).ToList();
+        Assert.Empty(wrong);
+    }
+
+    /// <summary>The DNS benchmark's hint is where people decide whether to send the queries: it names every server it asks.</summary>
+    [Fact]
+    public void TheDnsBenchmarkHintNamesEveryServer()
+    {
+        foreach (var culture in new[] { CultureInfo.InvariantCulture, CultureInfo.GetCultureInfo("de") })
+        {
+            var hint = Strings.GetResourceSet(culture, createIfNotExists: true, tryParents: false)!.GetString("Net_BenchmarkHint")!;
+            foreach (var (name, _) in Optimizer.Core.Network.DnsBenchmark.PublicServers) Assert.Contains(name, hint, StringComparison.Ordinal);
+        }
+    }
 }
