@@ -78,9 +78,12 @@ public sealed class TweakItemViewModel : InspectorItem
         IsLocked = !canChange;
         // The details pane names the state in the row's words ("Already set", not "On"): the note under it says why. A
         // setting that is only partly on keeps "Partly on" there: it can still be turned on (the row offers Turn on).
-        if (IsSetOutside && status.State != TweakState.Partial) StatusText = Loc.Instance["Tweak_AlreadyOnShort"];
-        SwitchText = IsSetOutside ? Loc.Instance["Tweak_AlreadyOnShort"] : IsLocked ? StatusText : null;
-        SwitchTip = IsSetOutside ? Loc.Instance["Tweak_AlreadyOnTip"] : LockedTip(status.State);
+        // A setting that is partly on says so in the row too, with what Turn on does: "Already set" with a note that the
+        // app leaves it as it is read as a contradiction next to the Turn on button.
+        var partial = status.State == TweakState.Partial;
+        if (IsSetOutside && !partial) StatusText = Loc.Instance["Tweak_AlreadyOnShort"];
+        SwitchText = IsSetOutside ? (partial ? StatusText : Loc.Instance["Tweak_AlreadyOnShort"]) : IsLocked ? StatusText : null;
+        SwitchTip = IsSetOutside ? Loc.Instance[partial ? "Tweak_PartlyOnTip" : "Tweak_AlreadyOnTip"] : LockedTip(status.State);
         // On and off are what the switch shows, and the words in its place say the rest (their tooltip explains them): the
         // row's line names a state only when it is something else (partly applied, reset by Windows).
         var stateShown = IsSetOutside || IsLocked || status.State is TweakState.NotApplied or TweakState.Applied;

@@ -227,7 +227,8 @@ public sealed class LeftoverCheck : IFindingCheck
             Status = found.Count > 0 ? FindingStatus.Problem : bcd is null ? FindingStatus.Unknown : FindingStatus.Ok,
             Impact = 2,
             Effects = [Effect.Stability, Effect.Latency],
-            Facts = found.Count > 0 ? found : [new Fact("fact.leftoverValue", "@none")],
+            // Not read (no admin rights, bcdedit failed): unknown, not "none", which read as a result next to "Could not be checked".
+            Facts = found.Count > 0 ? found : [new Fact("fact.leftoverValue", bcd is null ? "@unknown" : "@none")],
         };
     }
 

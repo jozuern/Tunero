@@ -243,6 +243,20 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         return written;
     }, false);
 
+    /// <summary>
+    /// The result of a batch: what was applied, and only when there are any, what was not needed or possible and what
+    /// failed, by name. "12 applied, 0 failed, 0 skipped" named nothing and left "skipped" unexplained.
+    /// </summary>
+    internal string BatchText(BatchOutcome outcome)
+    {
+        var parts = new List<string> { Loc.Instance.Format("Result_BatchApplied", outcome.Applied) };
+        if (outcome.Skipped > 0) parts.Add(Loc.Instance.Format("Result_BatchNotNeeded", outcome.Skipped));
+        if (outcome.Failed > 0)
+            parts.Add(Loc.Instance.Format("Result_BatchFailedNames", string.Join(", ",
+                outcome.Results.Where(r => r.Result.Outcome == ApplyOutcome.Failed).Select(r => Title(r.Tweak)))));
+        return string.Join(" ", parts);
+    }
+
     /// <summary>The confirmation dialog of one tweak (also used by the --confirm-shot developer switch).</summary>
     public static ConfirmRequest ConfirmRequestFor(TweakDefinition t, TweakStatus status, bool expert, string title, string summary, IReadOnlyList<ChangeLine> preview)
     {
@@ -447,7 +461,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         }
         var text = outcome.Stopped
             ? Loc.Instance.Format("Result_BatchStopped", outcome.Applied, outcome.Failed, outcome.Skipped, tweaks.Count - outcome.Results.Count)
-            : Loc.Instance.Format("Result_Batch", outcome.Applied, outcome.Failed, outcome.Skipped);
+            : BatchText(outcome);
         Report(outcome.BackupsNotUpdated ? $"{text} {Loc.Instance["Result_BackupsNotUpdated"]}" : text,
             outcome.Failed > 0 || outcome.BackupsNotUpdated || outcome.Stopped ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
         // Several changes at once: null makes the app read everything again (a single page-level item would not).

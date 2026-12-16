@@ -189,6 +189,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         0 when planItems == 1 => Loc.Instance["Dash_VerdictNoneOneChange"],
         0 when planItems > 1 => Loc.Instance.Format("Dash_VerdictNoneChanges", planItems),
         0 => Loc.Instance["Dash_VerdictNone"],
+        // Problems on both pages: one number for all that lower the score, and where the others are. "One problem" next to
+        // a badge of 1 on Manual checks read as the same problem.
+        _ when advisorProblems > 0 => Loc.Instance.Format("Dash_VerdictSplit", findingProblems + advisorProblems, advisorProblems),
         1 => Loc.Instance["Dash_VerdictOne"],
         _ => Loc.Instance.Format("Dash_VerdictMany", findingProblems),
     };
@@ -263,6 +266,12 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private string _recommendedButtonText = "";
     [ObservableProperty] private bool _hasRecommendations;
     [ObservableProperty] private string _recommendationsEmptyText = "";
+
+    /// <summary>
+    /// Under the empty Recommended card: how many changes Tunero made and where to undo them. After Apply recommended the
+    /// card said only "Nothing to recommend", and the page looked as if the click had done nothing.
+    /// </summary>
+    [ObservableProperty] private string? _recommendationsAppliedText;
     [ObservableProperty] private bool _virusTotalConfigured;
     [ObservableProperty] private ProfileOption? _selectedProfile;
     [ObservableProperty] private bool _onlyProfile = true;

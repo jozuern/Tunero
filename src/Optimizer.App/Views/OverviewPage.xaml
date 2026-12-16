@@ -179,7 +179,14 @@
                             <DockPanel Visibility="{Binding HasRecommendations, Converter={StaticResource InverseBoolToVisibility}}">
                                 <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Info24" FontSize="24" Width="24" Margin="0,0,14,0" VerticalAlignment="Center"
                                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                <ui:TextBlock Style="{StaticResource EmptyState}" Text="{Binding RecommendationsEmptyText}" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <ui:TextBlock Style="{StaticResource EmptyState}" Text="{Binding RecommendationsEmptyText}" />
+                                    <!-- What Tunero changed so far, and where it is undone -->
+                                    <WrapPanel Margin="0,4,0,0" Visibility="{Binding RecommendationsAppliedText, Converter={StaticResource NullToVisibility}}">
+                                        <ui:TextBlock Style="{StaticResource EmptyState}" Text="{Binding RecommendationsAppliedText}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <ui:HyperlinkButton Content="{l:Tr Result_ViewChanges}" Command="{Binding OpenChangesCommand}" Padding="0" VerticalAlignment="Center" />
+                                    </WrapPanel>
+                                </StackPanel>
                             </DockPanel>
                         </DockPanel>
                         <v:ItemList ItemsSource="{Binding Recommendations}" Margin="0,8,0,0">

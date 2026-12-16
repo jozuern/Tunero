@@ -163,6 +163,24 @@ public sealed class DialogTextTests
         Assert.Equal([enabled], fx.Dialogs.RestorePointQuestions);
     }
 
+    /// <summary>
+    /// A batch result names what failed and says nothing of counts that are zero ("0 failed, 0 skipped" was noise, and
+    /// "skipped" was never explained).
+    /// </summary>
+    [Fact]
+    public void TheBatchResultNamesFailuresAndLeavesOutZeros()
+    {
+        using var fx = new AppFixture();
+        var ok = TweakCatalog.Current.Get("explorer.fileExtensions")!;
+        var bad = TweakCatalog.Current.Get("privacy.advertisingIdOff")!;
+        BatchItemResult R(TweakDefinition t, ApplyOutcome o) => new(t, new ApplyResult(o, []));
+
+        Assert.Equal(Loc.Instance.Format("Result_BatchApplied", 1), fx.Runner.BatchText(new BatchOutcome([R(ok, ApplyOutcome.Applied)])));
+        var mixed = fx.Runner.BatchText(new BatchOutcome([R(ok, ApplyOutcome.Applied), R(bad, ApplyOutcome.Failed), R(ok, ApplyOutcome.Blocked)]));
+        Assert.Equal(string.Join(" ", Loc.Instance.Format("Result_BatchApplied", 1), Loc.Instance.Format("Result_BatchNotNeeded", 1),
+            Loc.Instance.Format("Result_BatchFailedNames", fx.Runner.Title(bad))), mixed);
+    }
+
     private sealed class ThrowingRestorePoints : Optimizer.Core.Backup.IRestorePoints
     {
         public bool? IsEnabled() => throw new InvalidOperationException("WMI is not available");

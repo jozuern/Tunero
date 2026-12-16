@@ -78,6 +78,7 @@
   <data name="Tweaks_Hint" xml:space="preserve"><value>Windows-Einstellungen, die Tunero für dich ändern kann. Klicke auf eine Zeile, um zu sehen, was sie ändert und ob sich das rückgängig machen lässt, und nutze dann ihren Schalter.</value></data>
   <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>Zahl und Balken zeigen, wie viel ein Tweak deinem Profil bringt, von 0 (nichts) bis 5 (groß), soweit die Belege reichen. Umrandete Balken: Die Wirkung ist umstritten.</value></data>
   <data name="Tweaks_Summary" xml:space="preserve"><value>{0} Tweaks</value></data>
+  <data name="Tweaks_SummaryShown" xml:space="preserve"><value>{0} von {1} Tweaks angezeigt</value></data>
   <data name="Tweaks_SummaryOne" xml:space="preserve"><value>1 Tweak</value></data>
   <data name="Tweak_TurnOn" xml:space="preserve"><value>Einschalten</value></data>
   <data name="Tweak_Undo" xml:space="preserve"><value>Rückgängig</value></data>
@@ -108,7 +109,7 @@
   <data name="Rp_On" xml:space="preserve"><value>An. Vor der ersten Änderung jeder Sitzung wird ein Wiederherstellungspunkt erstellt.</value></data>
   <data name="Rp_Off" xml:space="preserve"><value>Aus. Ohne ihn kann kein Wiederherstellungspunkt erstellt werden. Die eigene Sicherung von Tunero funktioniert trotzdem.</value></data>
   <data name="Rp_Unknown" xml:space="preserve"><value>Unbekannt (braucht Administratorrechte).</value></data>
-  <data name="Banner_Restart" xml:space="preserve"><value>Änderungen, die nach einem Neustart wirken: {0}.</value></data>
+  <data name="Banner_Restart" xml:space="preserve"><value>Starte Windows neu, damit diese Änderungen wirken: {0}.</value></data>
   <data name="Settings_Expert" xml:space="preserve"><value>Expertenmodus</value></data>
   <data name="Settings_SectionTweaks" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Settings_SectionInstall" xml:space="preserve"><value>Installation</value></data>
@@ -223,9 +224,6 @@
   </data>
   <data name="Rec_Count" xml:space="preserve">
     <value>Änderungen: {0}</value>
-  </data>
-  <data name="Result_Batch" xml:space="preserve">
-    <value>{0} angewendet, {1} fehlgeschlagen, {2} übersprungen.</value>
   </data>
   <data name="Net_Title" xml:space="preserve">
     <value>Grafik &amp; DNS</value>
@@ -1513,6 +1511,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Drv_GroupOther" xml:space="preserve"><value>Keine bekannte Update-Quelle</value></data>
   <data name="Drv_GroupBoard" xml:space="preserve"><value>Update-Quelle: der Hersteller deines Mainboards</value></data>
   <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Ist schon so</value></data>
+  <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Ein Teil der Werte ist schon gesetzt, der Rest nicht. Einschalten in den Details setzt den Rest; Rückgängig stellt danach die Werte wieder her, die es geändert hat.</value></data>
   <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat deshalb keinen früheren Wert zum Wiederherstellen und lässt es so.</value></data>
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero konnte diese Einstellung auf diesem PC nicht lesen und kann sie deshalb nicht ändern.</value></data>
   <data name="Tweak_PolicyTip" xml:space="preserve"><value>Eine Richtlinie deiner Organisation oder ein anderes Tool legt das fest. Tunero ändert es nicht.</value></data>
@@ -1824,6 +1823,12 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} Probleme bremsen diesen PC.</value></data>
   <data name="Dash_VerdictManualOne" xml:space="preserve"><value>Ein Problem gefunden, unter Manuelle Prüfungen.</value></data>
   <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} Probleme gefunden, unter Manuelle Prüfungen.</value></data>
+  <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} Probleme bremsen diesen PC, {1} davon unter Manuelle Prüfungen.</value></data>
+  <data name="Rec_Applied" xml:space="preserve"><value>Tunero hat auf diesem PC {0} Änderungen gemacht; jede lässt sich rückgängig machen.</value></data>
+  <data name="Rec_AppliedOne" xml:space="preserve"><value>Tunero hat auf diesem PC eine Änderung gemacht; sie lässt sich rückgängig machen.</value></data>
+  <data name="Result_BatchApplied" xml:space="preserve"><value>Angewendet: {0}.</value></data>
+  <data name="Result_BatchNotNeeded" xml:space="preserve"><value>Nicht nötig oder hier nicht möglich: {0}.</value></data>
+  <data name="Result_BatchFailedNames" xml:space="preserve"><value>Fehlgeschlagen: {0}. Den Grund nennt das Protokoll unter Einstellungen &gt; Diagnose.</value></data>
   <data name="Dash_VerdictPending" xml:space="preserve"><value>Der Scan liest diesen PC.</value></data>
   <data name="Dash_VerdictFailed" xml:space="preserve"><value>Der Scan konnte nicht abgeschlossen werden.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>Zu dieser Prüfung gibt es in dieser Version keine Erklärungsseite.</value></data>

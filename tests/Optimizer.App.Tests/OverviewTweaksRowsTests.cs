@@ -207,8 +207,9 @@ public sealed class OverviewTweaksRowsTests
         Assert.Equal(Text("Dash_VerdictNoneAgainst", "Office", 2), MainViewModel.VerdictText(0, 0, 2, 0, "Office"));
         Assert.Equal(Text("Dash_VerdictNoneChanges", 2), MainViewModel.VerdictText(0, 0, 0, 2, "Office"));
         Assert.Equal(Text("Dash_VerdictNone"), MainViewModel.VerdictText(0, 0, 0, 0, "Office"));
-        // Problems listed on the Overview itself come first.
-        Assert.Equal(Text("Dash_VerdictOne"), MainViewModel.VerdictText(1, 2, 1, 0, "Office"));
+        // Problems on both pages: one count of all, and how many are under Manual checks.
+        Assert.Equal(Text("Dash_VerdictSplit", 3, 2), MainViewModel.VerdictText(1, 2, 1, 0, "Office"));
+        Assert.Equal(Text("Dash_VerdictOne"), MainViewModel.VerdictText(1, 0, 1, 0, "Office"));
         Assert.Equal(Text("Dash_VerdictMany", 2), MainViewModel.VerdictText(2, 0, 0, 0, "Office"));
     }
 

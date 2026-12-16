@@ -334,7 +334,11 @@ public sealed partial class MainViewModel
         // The link to Expert mode says what it would add to this list: none, no link (it read like a general shortcut).
         var hiddenExpert = HiddenExpertCount(InView(profileFilter: true), ExpertMode, Filtered);
         TweaksExpertLink = hiddenExpert > 0 ? Loc.Instance.Format("Tweaks_ExpertHidden", hiddenExpert) : null;
-        var visible = VisibleTweaks().ToList();
+        // The summary counts what the groups below count: the DNS presets are chosen on Graphics & DNS, and with a search or
+        // filter it counts the rows shown and says how many of the page's tweaks they are. Counted over every tweak, the
+        // header did not add up with the groups and described a list nobody was looking at.
+        var onPage = VisibleTweaks().Where(p => !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal)).ToList();
+        var visible = onPage.Where(Filtered).ToList();
         // "On" alone would count settings that were already that way as changes of this app. Counts of zero are left out:
         // "202 tweaks: 91 already set" reads, "0 changed by this app, 0 recommended" was noise.
         var parts = new[]
@@ -343,7 +347,8 @@ public sealed partial class MainViewModel
             (Count: visible.Count(p => p.Status.IsOn && !p.Status.HasBackup), Key: "Tweaks_CountAlreadySet"),
             (Count: visible.Count(p => p.Recommended), Key: "Tweaks_CountRecommended"),
         }.Where(x => x.Count > 0).Select(x => Loc.Instance.Format(x.Key, x.Count)).ToList();
-        var total = visible.Count == 1 ? Loc.Instance["Tweaks_SummaryOne"] : Loc.Instance.Format("Tweaks_Summary", visible.Count);
+        var total = visible.Count < onPage.Count ? Loc.Instance.Format("Tweaks_SummaryShown", visible.Count, onPage.Count)
+            : visible.Count == 1 ? Loc.Instance["Tweaks_SummaryOne"] : Loc.Instance.Format("Tweaks_Summary", visible.Count);
         TweaksSummary = parts.Count == 0 ? total : $"{total}: {string.Join(", ", parts)}";
     }
 
@@ -555,6 +560,9 @@ public sealed partial class MainViewModel
         var accessGap = GameAccess?.Finding.Status is FindingStatus.Problem or FindingStatus.Info ? 1 : 0;
         var emptyKey = RecommendationsEmptyKey(_state.Plan.Excluded.Count, AgainstProfile.Count, _findingProblems + _advisorProblems + accessGap);
         RecommendationsEmptyText = emptyKey == "Rec_AllSet" ? Loc.Instance.Format(emptyKey, ProfileName(_state.Usage)) : Loc.Instance[emptyKey];
+        var madeByApp = _services.Store.All().Count;
+        RecommendationsAppliedText = madeByApp == 0 ? null
+            : madeByApp == 1 ? Loc.Instance["Rec_AppliedOne"] : Loc.Instance.Format("Rec_Applied", madeByApp);
         AgainstTitle = Loc.Instance.Format("Rec_AgainstTitle", ProfileName(_state.Usage));
         AgainstHint = AgainstHintText(AgainstProfile);
         // After the lines against the profile: the verdict names them when no problem is found.

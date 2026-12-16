@@ -15,6 +15,8 @@
 - **Website:** short laptop browser windows no longer cut the headline or pile notifications over the widget, Start's search finds winget, uninstall, Windows versions and the bug form, the demo's tweaks and the rating board link to their sources, and the details page has jump links, two more questions and a way to send the link from a phone to the PC.
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
 - **Search:** finds the words people type for cleaning up, slow starts, removing programs, antivirus and undo, in English and German; German keywords with umlauts match again.
+- **Numbers that add up:** the Overview verdict counts problems on both pages and says how many are under Manual checks; the Tweaks header counts what its groups count and, with a search or filter, the rows shown. After Apply recommended the Overview says how many changes Tunero made with a link to them, and the result names what failed instead of "0 failed, 0 skipped".
+- **Tweaks:** a setting that is partly on says "Partly on" and that Turn on sets the rest, not "Already set".
 - **Storage:** files that are only online in OneDrive take no space on this PC and no longer count in sizes, Largest files and File types; the result says how much it left out, and the lock on a cloud file points to Free up space. File rows lead with the name, duplicate groups get a heading and every copy its date, camera RAW and video formats have their group, and moving to the Recycle Bin says the space returns once it is emptied.
 - **Search:** guide words find their tweak (Reflex, G-SYNC, HPET, MSI mode, interrupt affinity), a word no longer matches inside another ("gsync" found Settings sync), and Duplicates opens its own tab.
 - **Keyboard and screen readers:** the navigation is one Tab stop (arrow keys move between pages); details opened by keyboard take the focus and give it back to their row when closed, F6 switches between page and details, and the focus stays on its row after a change. Enter no longer applies a change that carries a warning. Page titles and sections are headings.
@@ -22,6 +24,7 @@
 
 ### Fixed
 
+- **Leftovers from other tweak tools:** a boot configuration that could not be read shows "Unknown", not "None", and says what to do; its fix names the right Tweaks group.
 - **Storage:** an analysis that opened on another tab no longer ends in an error message from the folder path above the map.
 - **Windows install media:** an own ISO with several images of one edition keeps the image you chose after a restart, and a saved build of it resumes.
 
