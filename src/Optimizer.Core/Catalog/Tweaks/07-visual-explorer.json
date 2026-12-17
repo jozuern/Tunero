@@ -33,7 +33,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
           "name": "VisualFXSetting",
           "kind": "dword",
-          "value": 3
+          "value": 3,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registryBinaryBits",
@@ -134,7 +135,8 @@
           "name": "EnableTransparency",
           "kind": "dword",
           "value": 0,
-          "notify": "settings"
+          "notify": "settings",
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -199,7 +201,8 @@
           "name": "ShowDriveLettersFirst",
           "kind": "dword",
           "value": 4,
-          "notify": "settings"
+          "notify": "settings",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -227,7 +230,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\NamingTemplates",
           "name": "ShortcutNameTemplate",
           "kind": "string",
-          "value": "%s.lnk"
+          "value": "%s.lnk",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -257,7 +261,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked",
           "name": "{f81e9010-6ea4-11ce-a7ff-00aa003ca9f6}",
           "kind": "string",
-          "value": ""
+          "value": "",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -287,7 +292,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked",
           "name": "{596AB062-B4D2-4215-9F74-E9109B0A8153}",
           "kind": "string",
-          "value": ""
+          "value": "",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -317,7 +323,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked",
           "name": "{9F156763-7844-4DC4-B2B1-901F640F5155}",
           "kind": "string",
-          "value": ""
+          "value": "",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -347,7 +354,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked",
           "name": "{7AD84985-87B4-4a16-BE58-8B72A5B390F7}",
           "kind": "string",
-          "value": ""
+          "value": "",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -377,7 +385,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked",
           "name": "{e2bf9676-5f8f-435c-97eb-11607a5bedf7}",
           "kind": "string",
-          "value": ""
+          "value": "",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -406,7 +415,8 @@
           "name": "TaskbarEndTask",
           "kind": "dword",
           "value": 1,
-          "notify": "settings"
+          "notify": "settings",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [

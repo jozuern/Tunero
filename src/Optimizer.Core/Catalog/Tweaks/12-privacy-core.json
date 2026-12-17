@@ -158,7 +158,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\TextInput",
           "name": "AllowLinguisticDataCollection",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -166,7 +167,8 @@
           "path": "Software\\Microsoft\\InputPersonalization",
           "name": "RestrictImplicitInkCollection",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"value": 0, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -174,7 +176,8 @@
           "path": "Software\\Microsoft\\InputPersonalization",
           "name": "RestrictImplicitTextCollection",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"value": 0, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -182,7 +185,8 @@
           "path": "Software\\Microsoft\\Personalization\\Settings",
           "name": "AcceptedPrivacyPolicy",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -190,7 +194,8 @@
           "path": "Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
           "name": "HarvestContacts",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -198,7 +203,8 @@
           "path": "Software\\Microsoft\\input\\Settings",
           "name": "InsightsEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -257,7 +263,8 @@
           "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
           "name": "DisableSearchBoxSuggestions",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -373,7 +380,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
           "name": "SubscribedContent-338393Enabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -381,7 +389,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
           "name": "SubscribedContent-353694Enabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -389,7 +398,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
           "name": "SubscribedContent-353696Enabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -397,7 +407,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
           "name": "SubscribedContent-310093Enabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -405,7 +416,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
           "name": "SystemPaneSuggestionsEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -413,7 +425,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
           "name": "SoftLandingEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -421,7 +434,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
           "name": "Start_IrisRecommendations",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -447,7 +461,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
           "name": "AllowOnlineTips",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -472,7 +487,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
           "name": "Start_TrackProgs",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -498,7 +514,8 @@
           "path": "Control Panel\\International\\User Profile",
           "name": "HttpAcceptLanguageOptOut",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -604,7 +621,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
           "name": "AITEnable",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -855,7 +873,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Maps",
           "name": "AllowUntriggeredNetworkTrafficOnSettingsPage",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [

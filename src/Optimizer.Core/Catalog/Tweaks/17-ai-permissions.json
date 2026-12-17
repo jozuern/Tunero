@@ -72,7 +72,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
           "name": "DisableCocreator",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -80,7 +81,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
           "name": "DisableGenerativeFill",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -88,7 +90,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
           "name": "DisableImageCreator",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [

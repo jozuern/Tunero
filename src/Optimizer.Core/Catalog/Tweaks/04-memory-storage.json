@@ -122,7 +122,8 @@
           "name": "DisableDeleteNotification",
           "kind": "dword",
           "value": 0,
-          "missingMeans": 0
+          "missingMeans": 0,
+          "windowsDefault": {"value": 0, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "recommendWhen": {

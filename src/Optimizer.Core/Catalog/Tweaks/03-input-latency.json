@@ -20,7 +20,8 @@
           "name": "MouseSpeed",
           "kind": "string",
           "value": "0",
-          "notify": "mouse"
+          "notify": "mouse",
+          "windowsDefault": {"value": "1", "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -29,7 +30,8 @@
           "name": "MouseThreshold1",
           "kind": "string",
           "value": "0",
-          "notify": "mouse"
+          "notify": "mouse",
+          "windowsDefault": {"value": "6", "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -38,7 +40,8 @@
           "name": "MouseThreshold2",
           "kind": "string",
           "value": "0",
-          "notify": "mouse"
+          "notify": "mouse",
+          "windowsDefault": {"value": "10", "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "recommendWhen": {

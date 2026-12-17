@@ -78,7 +78,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
           "name": "SilentInstalledAppsEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -149,7 +150,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}",
           "name": "HiddenByDefault",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -157,7 +159,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{d3162b92-9365-467a-956b-92703aca08af}",
           "name": "HiddenByDefault",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -165,7 +168,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{088e3905-0323-4b02-9826-5d99428e115f}",
           "name": "HiddenByDefault",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -173,7 +177,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{3dfdf296-dbec-4fb4-81d1-6a3438bcf4de}",
           "name": "HiddenByDefault",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -181,7 +186,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{24ad3ad4-a569-4530-98e1-ab02f9417aa8}",
           "name": "HiddenByDefault",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -189,7 +195,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{f86fa3ab-70d2-4fc7-9c99-fcbf05467f3a}",
           "name": "HiddenByDefault",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -220,7 +227,8 @@
           "name": "UseNexusForGameBarEnabled",
           "kind": "dword",
           "value": 0,
-          "notify": "settings"
+          "notify": "settings",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -250,7 +258,8 @@
           "path": "Control Panel\\Desktop",
           "name": "JPEGImportQuality",
           "kind": "dword",
-          "value": 100
+          "value": 100,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -289,7 +298,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
           "name": "SettingsPageVisibility",
           "kind": "string",
-          "value": "hide:home"
+          "value": "hide:home",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -319,7 +329,8 @@
           "path": "SYSTEM\\CurrentControlSet\\Control\\CrashControl",
           "name": "DisplayParameters",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [

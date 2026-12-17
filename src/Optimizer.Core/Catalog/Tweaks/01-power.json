@@ -220,7 +220,8 @@
           "path": "SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
           "name": "PowerThrottlingOff",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [

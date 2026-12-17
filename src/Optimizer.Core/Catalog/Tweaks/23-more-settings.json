@@ -103,7 +103,8 @@
           "name": "IsDeviceSearchHistoryEnabled",
           "kind": "dword",
           "value": 0,
-          "notify": "settings"
+          "notify": "settings",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -134,7 +135,8 @@
           "name": "PrintScreenKeyForSnippingEnabled",
           "kind": "dword",
           "value": 0,
-          "notify": "settings"
+          "notify": "settings",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -163,7 +165,8 @@
           "name": "RotatingLockScreenOverlayEnabled",
           "kind": "dword",
           "value": 0,
-          "notify": "settings"
+          "notify": "settings",
+          "windowsDefault": {"value": 1, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -172,7 +175,8 @@
           "name": "SubscribedContent-338387Enabled",
           "kind": "dword",
           "value": 0,
-          "notify": "settings"
+          "notify": "settings",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -202,7 +206,8 @@
           "name": "ScoobeSystemSettingEnabled",
           "kind": "dword",
           "value": 0,
-          "notify": "settings"
+          "notify": "settings",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -231,7 +236,8 @@
           "name": "ShowSyncProviderNotifications",
           "kind": "dword",
           "value": 0,
-          "notify": "settings"
+          "notify": "settings",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [

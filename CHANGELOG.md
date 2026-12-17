@@ -4,7 +4,7 @@
 
 ### Added
 
-- **Set back to Windows default:** a setting that Windows, a policy or another tool made can be set back from the details pane, for 113 tweaks with a sourced default; undone on Changes like any change.
+- **Set back to Windows default:** a setting that Windows, a policy or another tool made can be set back from the details pane, for 173 tweaks whose default a Microsoft or vendor page states or that a fresh Windows was measured to have; undone on Changes like any change.
 - **Startup:** Delete entry also covers program exit monitors, RunOnceEx commands, icon overlay and copy hook handlers.
 - **Text size** (100 to 150 %) scales pages and dialogs and follows Windows' own Text size by default.
 - **Overview:** a link to the recommended changes, and a "Free up space and start faster" section leading to Cleanup, Startup and Remove apps.

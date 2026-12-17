@@ -224,7 +224,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
           "name": "DisableAcrylicBackgroundOnLogon",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -262,7 +263,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
           "name": "EnableFirstLogonAnimation",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -287,7 +289,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
           "name": "VerboseStatus",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -378,7 +381,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
           "name": "NoResolveSearch",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -386,7 +390,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
           "name": "NoResolveTrack",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -513,7 +518,8 @@
           "path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
           "name": "LongPathsEnabled",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"value": 0, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -645,7 +651,8 @@
           "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment",
           "name": "MP_FORCE_USE_SANDBOX",
           "kind": "string",
-          "value": "1"
+          "value": "1",
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -749,7 +756,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
           "name": "DisableAutomaticRestartSignOn",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -852,7 +860,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
           "name": "NoDriveTypeAutoRun",
           "kind": "dword",
-          "value": 255
+          "value": 255,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -878,7 +887,8 @@
           "path": "SYSTEM\\CurrentControlSet\\Control\\BitLocker",
           "name": "PreventDeviceEncryption",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -930,7 +940,8 @@
           "path": "SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters",
           "name": "DisableBandwidthThrottling",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [

@@ -138,7 +138,8 @@
           "name": "AutoGameModeEnabled",
           "kind": "dword",
           "value": 1,
-          "missingMeans": 1
+          "missingMeans": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -147,7 +148,8 @@
           "name": "AllowAutoGameMode",
           "kind": "dword",
           "value": 1,
-          "missingMeans": 1
+          "missingMeans": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "recommendWhen": {
@@ -207,7 +209,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
           "name": "AppCaptureEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         },
         {
           "type": "registry",
@@ -216,7 +219,8 @@
           "name": "HistoricalCaptureEnabled",
           "kind": "dword",
           "value": 0,
-          "missingMeans": 0
+          "missingMeans": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "recommendWhen": {
@@ -254,7 +258,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows\\Dwm",
           "name": "OverlayTestMode",
           "kind": "dword",
-          "value": 5
+          "value": 5,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [

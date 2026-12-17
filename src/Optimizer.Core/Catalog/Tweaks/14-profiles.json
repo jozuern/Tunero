@@ -170,7 +170,8 @@
           "name": "EnableClipboardHistory",
           "kind": "dword",
           "value": 1,
-          "missingMeans": 0
+          "missingMeans": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
@@ -199,7 +200,8 @@
           "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
           "name": "LaunchTo",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}
         }
       ],
       "sources": [
