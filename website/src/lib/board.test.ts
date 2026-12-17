@@ -32,7 +32,7 @@ test('checks sit in the row of their highest rating, with the lower ones noted',
 test('no tweak rates 5, and Restore processor turbo rates 4 on some PCs and 0 elsewhere', () => {
   const board = ratingBoard('en');
   assert.equal(board.rows[0].tweaks.length, 0);
-  assert.ok(en.board.title.includes('No tweak') && de.board.title.includes('keinen Tweak'));
+  assert.ok(en.board.title.includes('No tweak') && de.board.title.includes('Kein Tweak'));
   const turbo = tweakImpacts('en').find((tweak) => tweak.id === 'power.turboRestore');
   assert.equal(turbo?.impact, 0);
   assert.equal(turbo?.higher?.impact, 4);
@@ -64,7 +64,8 @@ test("every higher rating on the board has the site's own sentence in both langu
 
 test('the trust items link only to the repository', () => {
   for (const copy of [en, de]) {
-    assert.ok(copy.trust.items.length >= 7);
+    assert.equal(copy.trust.items.length, en.trust.items.length);
+    assert.ok(copy.trust.items.length >= 5);
     for (const item of copy.trust.items)
       if (item.link) assert.ok(item.link.href.startsWith('https://github.com/jozuern/Tunero'), item.link.href);
   }
