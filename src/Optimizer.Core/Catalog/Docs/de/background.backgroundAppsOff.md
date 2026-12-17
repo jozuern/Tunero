@@ -4,7 +4,7 @@
 Verhindert, dass Store-Apps im Hintergrund laufen. Desktop-Programme sind nicht betroffen. Der Effekt auf Spiele ist umstritten und meist null.
 
 ## So funktioniert es
-Die Richtlinie „Windows-Apps im Hintergrund ausführen lassen“ steht für alle Store-Apps auf „Verweigern erzwingen“ [2]. Ohne sie regelt Windows 11 das pro App unter Einstellungen > Apps > Installierte Apps > Erweiterte Optionen [1].
+Die Richtlinie „Ausführung von Windows-Apps im Hintergrund zulassen“ steht für alle Store-Apps auf „Verweigern erzwingen“ [2]. Ohne sie regelt Windows 11 das pro App unter Einstellungen > Apps > Installierte Apps > Erweiterte Optionen [1].
 
 ## Warum es helfen kann
 Weniger Store-Apps wachen im Hintergrund auf.
