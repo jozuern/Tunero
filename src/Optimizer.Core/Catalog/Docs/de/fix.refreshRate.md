@@ -1,7 +1,7 @@
 # Bildschirm auf höchste Refresh-Rate stellen
 
 ## Zusammenfassung
-Stellt den Monitor auf die höchste Refresh-Rate, die Windows bei der aktuellen Auflösung anbietet, genau wie die Auswahl unter Einstellungen > Bildschirm.
+Stellt den Monitor auf die höchste Refresh-Rate, die Windows bei der aktuellen Auflösung anbietet, genau wie die Auswahl unter Einstellungen > System > Bildschirm.
 
 ## So funktioniert es
 Die App ändert den Anzeigemodus über die Windows-Anzeige-API: gleiche Auflösung, höchste angebotene Refresh-Rate [1]. Der neue Modus gilt sofort und wird in deinem Benutzerprofil gespeichert [1]. Rückgängig stellt die vorherige Rate wieder ein.

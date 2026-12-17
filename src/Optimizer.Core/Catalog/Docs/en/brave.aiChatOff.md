@@ -13,7 +13,7 @@ Page content is not sent to the AI assistant by accident. It changes neither fra
 A documented Brave policy [1].
 
 ## Trade-offs & risks
-Because these are policies, Brave shows "Managed by your organization" in its menu, and brave://policy lists them. Undo removes them.
+Because this is a policy, Brave shows "Managed by your organization" in its menu, and brave://policy lists it. Undo removes it.
 
 ## When not to use it
 If you use Leo.

@@ -1,10 +1,10 @@
 # tunero.dev design
 
-This site (v2) was built from scratch next to the first one (v1) and replaced it on tunero.dev; v1 is gone from the
-repository since 2026-10-30 (it is in the git history). The v1 design notes do not apply here. What still applies, because it is about the product and not
-the look: nothing untrue (no invented numbers, no performance claims the sources do not carry), counts and catalog
-facts read from the repository at build time, no telemetry, the copy rules (no en or em dashes, middle dots, ellipsis
-characters, bullets or "(s)" plurals in visible text), English and German.
+The one firm rule (owner): tunero.dev must not look AI generated or like a generic landing page. It shows real
+material instead: counts and catalog facts read from the repository at build time, real screenshots, registry
+values. Besides that: nothing untrue (no invented numbers, no performance claims the sources do not carry), no
+telemetry, the copy rules (no en or em dashes, middle dots, ellipsis characters, bullets or "(s)"
+plurals in visible text; `DocLintTests` checks `website/src`), English and German.
 
 ## Goal
 
@@ -71,12 +71,11 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
   `clutter` value from 1 (demo state) to 0 (everything fixed), eased, so fixing calms it and undo stirs it up again.
   Neglect shows as muddy colour, grain, a wobble and faster motion, never as dropped frames or glitches: on a site
   about a faster PC, anything that looks like lag reads as the site being slow.
-  Paused when the tab is hidden, rendered once and frozen with animation effects off, drawn with at most about 720p of
-  pixels (1280 x 720; the browser scales it up, and the soft picture looks the same: at full resolution a 1440p monitor
-  asked four times the work and dropped frames on laptop graphics, which the headline's rise showed too) and capped at 1.5
-  device pixel ratio, drawn on every refresh up to about 110 Hz and on every second, third or fourth one of faster monitors
-  (a whole number of refreshes, so each frame stays on screen equally long: 60 frames a second on 144 Hz stutter), and
-  drawn with fewer pixels once frames keep coming slowly.
+  Paused when the tab is hidden, rendered once and frozen with animation effects off. Drawn with at most about 720p of
+  pixels (1280 x 720, capped at 1.5 device pixel ratio; the browser scales the soft picture up, and full resolution
+  dropped frames on laptop graphics), on every refresh up to about 110 Hz and on every second, third or fourth one of
+  faster monitors (a whole number of refreshes, so each frame stays on screen equally long: 60 frames a second on
+  144 Hz stutter), and with fewer pixels once frames keep coming slowly.
   Until the shader draws, a still of its first frame stands in (`public/wallpaper/`, neglected and fixed in both themes,
   made by `npm run render:wallpaper` after a change to the shader; the browser tests fail while they are out of date), so
   the hand-over cannot be seen. It also stands in without WebGL2.
@@ -122,13 +121,12 @@ The look is Windows 11; the labels are ours.
 `/classic/` (and `/de/classic/`): a calm, scrollable, static page that works without JavaScript. Download and package
 manager commands, the trust facts, the rating board (every check and tweak with its gaming rating), FAQ, privacy and
 legal links. It is the target of the taskbar's link, the `<noscript>` content, and the first link in the page for
-screen readers and keyboard users. Visitors read its name as "Details and FAQ" (since 2026-12-16: "classic" read as an
-old version of the site that might be due for removal; it is what phones get and the only place for the package
-manager commands, the rating board and the questions). The address and the code keep "classic".
+screen readers and keyboard users. Visitors see it named "Details and FAQ", because "classic" read as an old version
+of the site; the address and the code keep "classic".
 
 Under the jump links stands a screenshot of the real app, the Overview after a scan, dark in both languages
-(`src/assets/screens/`, rendered in the test VM with `--screenshot --shot-scale 2`, so 2600 x 1880 pixels for the 1300 x 940 window; Astro writes AVIF and WebP in five widths at quality 90). The page shows the window about 800 px wide: from a 1300 px picture its text was blurry on high-density screens, phones above all, and soft everywhere. It
-is all a phone sees of Tunero, as phones get no demo PC. The caption says it is the test VM, since the picture names
+(`src/assets/screens/`, rendered in the test VM with `--screenshot --shot-scale 2`, so 2600 x 1880 pixels for the 1300 x 940 window; Astro writes AVIF and WebP in five widths at quality 90). The page shows the window about 850 px wide; the double
+resolution keeps its text sharp on high-density screens, phones above all. It is all a phone sees of Tunero, as phones get no demo PC. The caption says it is the test VM, since the picture names
 Hyper-V's graphics, and links the full size image for zooming. Render it again when the Overview changes visibly.
 
 On a phone it runs to more than fifteen screens, so jump links under the lead lead to Download, Why trust it, Ratings
@@ -176,12 +174,10 @@ way: a German address was asked for by name, and search engines, which read in E
 
 ## Tech
 
-- `website/`, Astro 7 (static output, the same i18n routing as v1: `/` English, `/de/` German) with one Svelte 5
-  island for the desktop. Svelte transitions and the Web Animations API for motion; no GSAP and no other animation
+- `website/`, Astro 7 (static output, `/` English, `/de/` German) with one Svelte 5 island for the desktop. Svelte transitions and the Web Animations API for motion; no GSAP and no other animation
   library.
 - `src/lib/repo.ts`, `board.ts`, `release.ts`: facts from the repository at build time (counts, check titles and
-  ratings, tweak ratings, registry values, changelog, the app's strings; the latest release, asked once per build),
-  ported from v1.
+  ratings, tweak ratings, registry values, changelog, the app's strings; the latest release, asked once per build).
 - `src/lib/demo.ts`: the demo scenario, a list of check and tweak ids, each with the desktop effect it drives. Titles,
   ratings, summaries and values are read from the catalog; the build fails when an id no longer exists.
 - `src/lib/demo-state.ts` and `src/lib/windows.ts`: what the demo state does and where the windows go, without the DOM
@@ -192,20 +188,20 @@ way: a German address was asked for by name, and search engines, which read in E
 - Fonts: Segoe UI Variable and Cascadia Mono where Windows has them, `system-ui` and `ui-monospace` elsewhere. No web
   fonts.
 - Budget: at most 150 KB of JavaScript (gzip) for the desktop island, first paint of the desktop under 1.5 s on a
-  mid range laptop. Today about 78 KB; the build fails above the budget. `astro.config.mjs` adds `modulepreload` links
+  mid range laptop; the build fails above the budget (`astro.config.mjs`). `astro.config.mjs` adds `modulepreload` links
   for the island's scripts, so they load with the page instead of after it, and the page asks for the wallpaper's still
   with the page.
 - Checks: `npm run build` runs `astro check` (the .astro and .ts files), `svelte-check` with warnings as errors (the
   .svelte files) and the build; `npm test` the node tests in `src`; `npm run test:e2e` the browser tests in `e2e/`
   against the built site (Playwright with Chromium: `npx playwright install chromium` once, or `CHROMIUM_PATH` for a
   Chromium already there). They stop at once when `dist/` is older than the site's sources or the app files it reads
-  (`e2e/fresh-build.ts`): a stale build once let them pass locally while CI failed. The browser tests hold what broke once and was fixed by hand: windows in reach on a small
+  (`e2e/fresh-build.ts`), so a stale build cannot pass locally while CI fails. The browser tests hold what broke once and was fixed by hand: windows in reach on a small
   screen, the focus on open, minimize and Esc, the session after a reload and a language switch, the boot once per
   visit, a session from an older deploy, no flash of the untouched PC, the visitor taking over the guided fix, a
   notification that comes back visible, a comparison that changes nothing, the wallpaper's stills and pixel cap, the
   demo label's whole text at every width, the links to the repository and the legal pages, the note after Install, and
-  the language following the browser. `visitors.spec.ts` holds what visitors could not do before 2026-12-16: short
-  laptop windows where the headline ran under the taskbar and notifications covered the widget, Start's search for
+  the language following the browser. `visitors.spec.ts` holds what visitors once could not do: short laptop windows
+  where the headline ran under the taskbar and notifications covered the widget, Start's search for
   winget, uninstall or a bug report, a tweak's sources, Install on a Mac, and the long classic page on a phone.
   `accessibility.spec.ts` runs axe-core's WCAG 2 A and AA rules (`@axe-core/playwright`) on every kind of page in light
   and dark: the desktop, each window and Tunero page, the compact layout, the classic, legal and 404 pages. axe cannot
@@ -215,7 +211,6 @@ way: a German address was asked for by name, and search engines, which read in E
 
 ## Testing
 
-- `DocLintTests` checks the copy rules in `website/src`.
 - The build fails on a missing demo id, a count that disagrees with the README, or a missing translation key.
 - Checked in Chrome at 1920 x 1080, 1366 x 768 and 390 x 844, light and dark, English and German, with reduced
   motion, keyboard only, and with WebGL turned off. Lighthouse performance and accessibility on both pages.

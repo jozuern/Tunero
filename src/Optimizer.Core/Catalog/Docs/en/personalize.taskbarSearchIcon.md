@@ -4,7 +4,7 @@
 Shows search on the taskbar as an icon instead of a search box. The Settings switch is locked. Pro, Enterprise and Education.
 
 ## How it works
-The policy "Configures search on the taskbar" has four values: 0 hide, 1 search icon only, 2 search icon and label, 3 search box [1]. The app sets 1; users can no longer change it in Settings [1]. It needs Windows 11 24H2 or later [1]. If the taskbar or Start does not change right away, sign out and in again.
+The policy "Configures search on the taskbar" has four values: 0 hide, 1 search icon only, 2 search icon and label, 3 search box [1]. The app sets 1; users can no longer change it in Settings [1]. It needs Windows 11 24H2 or later [1]. If the taskbar does not change right away, sign out and in again.
 
 ## Why it can help
 More room on the taskbar for your apps. Search stays one key away: press the Windows key and type.

@@ -1,7 +1,7 @@
 # Set the display to its highest refresh rate
 
 ## Summary
-Sets the monitor to the highest refresh rate Windows offers at its current resolution, the same as choosing it in Settings > Display.
+Sets the monitor to the highest refresh rate Windows offers at its current resolution, the same as choosing it in Settings > System > Display.
 
 ## How it works
 The app changes the display mode with the Windows display API: same resolution, highest offered refresh rate [1]. The new mode takes effect right away and is saved in your user profile [1]. Undo sets the previous rate again.

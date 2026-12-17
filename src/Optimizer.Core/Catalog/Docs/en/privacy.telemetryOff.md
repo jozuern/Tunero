@@ -16,7 +16,7 @@ No published measurement shows a frame rate effect. The benefit is privacy and f
 Windows Insider builds require optional diagnostic data, so this tweak is blocked on Insider PCs [3]. Settings shows the diagnostic data page as managed by your organization while the policy is set. Troubleshooters and Feedback Hub have less information.
 
 ## When not to use it
-Do not use it on Windows Insider builds, or on PCs whose administrator relies on Windows Update reports.
+On PCs whose administrator relies on Windows Update reports.
 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization

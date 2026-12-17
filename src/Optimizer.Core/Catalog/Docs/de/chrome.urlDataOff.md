@@ -13,7 +13,7 @@ Die Seiten, die du öffnest, werden Google dafür nicht gemeldet. Framerate und 
 Eine von Google beschriebene Chrome-Richtlinie [1].
 
 ## Nachteile & Risiken
-Die Chrome-Einstellung „Suchanfragen und Surfen verbessern“ ist aus und gesperrt. Weil es Richtlinien sind, zeigt Chrome an, dass es von deiner Organisation verwaltet wird, und die passenden Einstellungen sind gesperrt. Rückgängig entfernt die Richtlinie wieder.
+Die Chrome-Einstellung „Suchanfragen und Surfen verbessern“ ist aus und gesperrt, und weil es eine Richtlinie ist, zeigt Chrome an, dass es von deiner Organisation verwaltet wird. Rückgängig entfernt sie wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn du diese Daten mit Google teilen willst.

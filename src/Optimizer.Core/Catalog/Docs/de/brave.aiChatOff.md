@@ -13,7 +13,7 @@ Seiteninhalte gehen nicht aus Versehen an den KI-Assistenten. Framerate und Late
 Eine von Brave beschriebene Richtlinie [1].
 
 ## Nachteile & Risiken
-Weil es Richtlinien sind, zeigt Brave im Menü „Von deiner Organisation verwaltet“ an, und brave://policy listet sie auf. Rückgängig entfernt die Richtlinie wieder.
+Weil es eine Richtlinie ist, zeigt Brave im Menü „Von deiner Organisation verwaltet“ an, und brave://policy listet sie auf. Rückgängig entfernt sie wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn du Leo nutzt.

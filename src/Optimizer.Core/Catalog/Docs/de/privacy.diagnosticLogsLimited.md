@@ -16,7 +16,7 @@ Datenschutzeinstellung; sie ändert weder Framerate noch Latenz.
 Microsoft bekommt weniger Details, um Abstürze auf deinem PC zu analysieren.
 
 ## Wann du es nicht nutzen solltest
-Wenn der Microsoft-Support dich um vollständige Diagnosedaten bittet. Sendest du nur erforderliche Diagnosedaten, ändert sich nichts.
+Wenn der Microsoft-Support dich um vollständige Diagnosedaten bittet.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system

@@ -10,7 +10,7 @@ Start shows recently opened files and recently added apps below the pinned apps.
 Start is tidier, and recently opened files no longer show there for anyone who looks at your screen.
 
 ## Evidence
-A documented Windows policy [1], confirmed on Windows 11 Pro in a VM. No performance effect.
+A documented Windows policy [1]. No performance effect.
 
 ## Trade-offs & risks
 Recently opened files and new apps are no longer one click away in Start. Start may show a note that some settings are managed by your organization.

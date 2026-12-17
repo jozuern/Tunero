@@ -4,7 +4,7 @@
 Schaltet die generativen KI-Funktionen Cocreator, generatives Füllen und Image Creator in Windows Paint aus. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Drei Windows-Richtlinien unter SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint: Setzt du DisableCocreator, DisableGenerativeFill und DisableImageCreator auf 1, sind diese Funktionen in Paint nicht mehr verfügbar [1]. Laut Microsoft gilt sie für Pro, Enterprise und Education [1].
+Drei Windows-Richtlinien unter SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint: Setzt du DisableCocreator, DisableGenerativeFill und DisableImageCreator auf 1, sind diese Funktionen in Paint nicht mehr verfügbar [1]. Laut Microsoft gelten sie für Pro, Enterprise und Education [1].
 
 ## Warum es helfen kann
 Paint bleibt ein einfaches Malprogramm, und nichts, was du dort zeichnest oder tippst, geht an einen KI-Dienst.

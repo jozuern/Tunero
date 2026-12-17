@@ -4,7 +4,7 @@
 Stellt den Windows-Energiemodus für den Netzbetrieb auf „Beste Leistung“, genau wie der Regler unter Einstellungen > System > Energie.
 
 ## So funktioniert es
-Die App setzt denselben Energiemodus, den auch der Regler in den Einstellungen nutzt [1]. Windows speichert getrennte Modi für Akku und Netzbetrieb, geändert wird der für die aktuelle Stromquelle. Rückgängig stellt den vorherigen Modus wieder her.
+Die App setzt denselben Energiemodus, den auch der Regler in den Einstellungen nutzt [1]. Windows speichert getrennte Modi für Akku und Netzbetrieb. Der Scan bietet diesen Fix nur an, wenn der PC am Netz im Energiesparplan „Ausbalanciert“ mit „Beste Energieeffizienz“ läuft, und ändert den Modus für den Netzbetrieb. Rückgängig stellt den vorherigen Modus wieder her.
 
 ## Warum es helfen kann
 „Beste Leistung“ lässt den Prozessor schneller hochtakten und mehr Strom ziehen. Das hilft in CPU-lastigen Spielen.

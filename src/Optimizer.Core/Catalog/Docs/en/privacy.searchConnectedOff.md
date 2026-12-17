@@ -13,7 +13,7 @@ On Enterprise and Education, what you type into Search stays on the PC. On all t
 Documented Windows policies [1][2]. A privacy setting without effect on frame rate or latency.
 
 ## Trade-offs & risks
-Search no longer uses your location for results. On Enterprise and Education it finds only apps, settings and files on this PC, and for web results you open a browser. On Pro, web results can still appear unless you also use "Web results in Start search off".
+Search no longer uses your location for results. On Enterprise and Education it finds only apps, settings and files on this PC, and for web results you open a browser.
 
 ## When not to use it
 If you use web results in Windows Search.

@@ -10,7 +10,7 @@ Stehen die Richtlinien LetAppsSyncWithDevices und LetAppsAccessTrustedDevices au
 Apps, die diese Funktion nicht bekommen sollen, haben keinen Zugriff mehr darauf, egal welche Berechtigungen sie bei der Installation anfordern.
 
 ## Belege
-Microsoft beschreibt die Richtlinie [1] und führt sie für Pro, Enterprise und Education auf [1]. Auch die Anleitung zu Windows-Verbindungen nennt sie [2]. Eine reine Datenschutzeinstellung, ohne Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinien [1] und führt sie für Pro, Enterprise und Education auf [1]. Auch die Anleitung zu Windows-Verbindungen nennt sie [2]. Eine reine Datenschutzeinstellung, ohne Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
 Store-Apps, die Funkgeräte einrichten, etwa manche Smart-Home- oder Fitness-Apps, kommen nicht mehr an diese Geräte heran. Der Schalter in den Einstellungen bleibt gesperrt, bis du die Änderung rückgängig machst.

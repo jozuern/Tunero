@@ -13,7 +13,7 @@ The pages you open are not reported to Google for this purpose. It changes neith
 A documented Chrome policy [1].
 
 ## Trade-offs & risks
-Chrome's "Make searches and browsing better" setting is off and locked. Because these are policies, Chrome shows that it is managed by your organization, and the matching settings are locked. Undo removes them.
+Chrome's "Make searches and browsing better" setting is off and locked, and because this is a policy, Chrome shows that it is managed by your organization. Undo removes it.
 
 ## When not to use it
 If you want to share this data with Google.

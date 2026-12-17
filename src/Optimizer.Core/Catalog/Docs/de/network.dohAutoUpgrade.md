@@ -4,7 +4,7 @@
 Windows schickt DNS-Anfragen verschlüsselt über HTTPS, wenn ein Adapter Cloudflare, Google oder Quad9 als DNS nutzt. Wirkt nur mit einem dieser Server.
 
 ## So funktioniert es
-Windows kennt die DNS-über-HTTPS-Adressen (DoH) dieser Anbieter. Mit AutoUpgrade wechselt Windows von selbst auf DoH, sobald ein Adapter einen dieser bekannten Server nutzt [1][2]. Tunero schaltet AutoUpgrade für die IPv4-Adressen mit Set-DnsClientDohServerAddress ein und lässt die Einstellung für den Rückfall unverändert [2]. Kombiniere die Option mit einer der DNS-Optionen oben.
+Windows kennt die DNS-über-HTTPS-Adressen (DoH) dieser Anbieter. Mit AutoUpgrade wechselt Windows von selbst auf DoH, sobald ein Adapter einen dieser bekannten Server nutzt [1][2]. Tunero schaltet AutoUpgrade für die IPv4-Adressen mit Set-DnsClientDohServerAddress ein und lässt die Einstellung für den Rückfall unverändert [2]. Kombiniere die Option mit Cloudflare, Google oder Quad9 als DNS-Server auf der Seite Grafik & DNS.
 
 ## Warum es helfen kann
 Deine DNS-Anfragen sind verschlüsselt. Das Netz, in dem du gerade bist (öffentliches WLAN, dein Provider), kann weder mitlesen noch verändern, welche Seiten du öffnest.

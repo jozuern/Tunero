@@ -4,7 +4,7 @@
 Blendet die Schaltfläche Aktive Anwendungen (Task View) in der Taskleiste aus und sperrt ihren Schalter. Win+Tab öffnet die Ansicht weiterhin. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Die Richtlinie „Schaltfläche Aktive Anwendungen ausblenden“ (HideTaskViewButton = 1) blendet die Schaltfläche aus und sperrt den Schalter in den Einstellungen [1]. Sie setzt Windows 11 22H2 oder neuer voraus [1]. Ändern sich Taskleiste oder Start nicht sofort, melde dich ab und wieder an.
+Die Richtlinie „Schaltfläche Aktive Anwendungen ausblenden“ (HideTaskViewButton = 1) blendet die Schaltfläche aus und sperrt den Schalter in den Einstellungen [1]. Sie setzt Windows 11 22H2 oder neuer voraus [1]. Ändert sich die Taskleiste nicht sofort, melde dich ab und wieder an.
 
 ## Warum es helfen kann
 Mehr Platz in der Taskleiste für deine Apps.

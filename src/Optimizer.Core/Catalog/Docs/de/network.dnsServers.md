@@ -1,10 +1,10 @@
 # Öffentliche DNS-Server
 
 ## Zusammenfassung
-Setzt die IPv4-DNS-Server deiner verbundenen Netzwerkadapter auf einen öffentlichen Anbieter. Das beschleunigt die Namensauflösung, nicht deinen Ping in Spielen.
+Setzt die IPv4-DNS-Server deiner verbundenen physischen Netzwerkadapter auf einen öffentlichen Anbieter. Das ändert, wie schnell Namen aufgelöst werden, nicht deinen Ping in Spielen.
 
 ## So funktioniert es
-Jede Verbindung beginnt damit, dass ein Name aufgelöst wird, zum Beispiel der Login-Server eines Spiels. Meist antwortet dabei der DNS-Server deines Routers oder Providers. Tunero trägt für jeden verbundenen physischen Adapter den gewählten Anbieter als IPv4-DNS-Server ein, über die Windows-Netzwerkkonfiguration [1], und nimmt dafür die Adressen, die die Anbieter selbst veröffentlichen [2][3][4][5][6]. Virtuelle Adapter, etwa von VPNs oder virtuellen Maschinen, bleiben unberührt, ein VPN behält also seinen eigenen DNS. IPv6-DNS-Server, die dein Router verteilt, bleiben eingetragen und Windows kann sie weiter nutzen. Rückgängig machen stellt die vorherige Einstellung wieder her, auch „automatisch“ (DHCP). Adapter, die erst nach dem Start von Tunero verbunden werden, bleiben unverändert.
+Jede Verbindung beginnt damit, dass ein Name aufgelöst wird, zum Beispiel der Login-Server eines Spiels. Meist antwortet dabei der DNS-Server deines Routers oder Providers. Tunero trägt für jeden verbundenen physischen Adapter den gewählten Anbieter als IPv4-DNS-Server ein, über die Windows-Netzwerkkonfiguration [1], und nimmt dafür die Adressen, die die Anbieter selbst veröffentlichen [2][3][4][5][6]. Virtuelle Adapter, etwa von VPNs oder virtuellen Maschinen, bleiben unberührt, ein VPN behält also seinen eigenen DNS. IPv6-DNS-Server, die dein Router verteilt, bleiben eingetragen und Windows kann sie weiter nutzen. Rückgängig machen stellt die vorherige Einstellung wieder her, auch „automatisch“ (DHCP). Ein Adapter, den du später verbindest, bekommt die Server nicht.
 
 ## Warum es helfen kann
 Ein langsamer oder unzuverlässiger DNS-Server bremst jede neue Verbindung: Launcher, Shopseiten, Matchmaking. Der DNS-Test auf der Seite Grafik & DNS misst, welcher Server an deinem Anschluss am schnellsten antwortet.

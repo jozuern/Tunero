@@ -4,7 +4,7 @@
 Ältere DirectX-11- und -12-Spiele, die nur SDR ausgeben, zeigt Windows auf einem HDR-Bildschirm trotzdem in HDR. HDR selbst muss dafür an sein.
 
 ## So funktioniert es
-Auto HDR erweitert Farbraum und Helligkeit von SDR-Spielen mit DirectX 11 oder 12 auf einem HDR-fähigen Bildschirm. Du findest den Schalter unter Einstellungen > System > Anzeige > HDR [1]. Die App setzt dafür das Token AutoHDREnable in DirectXUserGlobalSettings, zusammen mit den Optimierungen für Spiele im Fenstermodus. Microsoft beschreibt den Schalter [1], dokumentiert den Registry-Wert dahinter aber nicht. Die App schreibt denselben Wert, den Windows beim Umlegen des Schalters speichert. Solange kein Test auf einer echten Windows-Installation die Wirkung bestätigt, bleibt die Option eine Vorschau.
+Auto HDR erweitert Farbraum und Helligkeit von SDR-Spielen mit DirectX 11 oder 12 auf einem HDR-fähigen Bildschirm. Du findest den Schalter unter Einstellungen > System > Bildschirm > HDR [1]. Die App setzt dafür das Token AutoHDREnable in DirectXUserGlobalSettings, dem Wert, in dem auch der Schalter für die Optimierungen für Spiele im Fenstermodus steht. Microsoft beschreibt den Schalter [1], dokumentiert den Registry-Wert dahinter aber nicht. Die App schreibt denselben Wert, den Windows beim Umlegen des Schalters speichert. Solange kein Test auf einer echten Windows-Installation die Wirkung bestätigt, bleibt die Option eine Vorschau.
 
 ## Warum es helfen kann
 Ältere Spiele sehen auf einem HDR-Monitor eher aus wie echte HDR-Spiele.

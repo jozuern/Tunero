@@ -13,7 +13,7 @@ Fewer services start with Windows, so there is a little less background activity
 Idle services use almost no processor time; there is no measurable frame rate gain, which is why the impact is rated 0. Microsoft's service guidance for Windows Server 2016 rates the maps and compatibility services as safe to disable [1]; there is no such list for Windows 11.
 
 ## Trade-offs & risks
-The Maps app is deprecated, so the maps service has little to do [3]. Distributed Link Tracking no longer runs, so shortcuts to files you moved to another drive or PC are not repaired automatically. The compatibility assistant keeps working through its triggers.
+The Maps app is deprecated, so the maps service has little to do [3]. Distributed Link Tracking no longer runs, so shortcuts to files you moved to another drive or PC are not repaired automatically.
 
 ## When not to use it
 In networks where links to files on other PCs must keep working after files move.

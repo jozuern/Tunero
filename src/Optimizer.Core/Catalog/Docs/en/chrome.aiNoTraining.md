@@ -13,7 +13,7 @@ You keep the features and share less data for training. It changes neither frame
 A documented Chrome policy [1]. It sets a default: a feature policy you set yourself takes precedence [1].
 
 ## Trade-offs & risks
-Because these are policies, Chrome shows that it is managed by your organization, and the matching settings are locked. Undo removes them.
+Because this is a policy, Chrome shows that it is managed by your organization, and the matching settings are locked. Undo removes it.
 
 ## When not to use it
 If you want the AI features off completely; use the other Chrome AI option instead.

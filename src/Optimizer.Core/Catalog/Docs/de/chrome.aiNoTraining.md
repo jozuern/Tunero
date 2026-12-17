@@ -13,7 +13,7 @@ Du behältst die Funktionen und gibst weniger Daten für das Training her. Frame
 Eine von Google beschriebene Chrome-Richtlinie [1]. Sie setzt einen Standard. Eine Richtlinie für eine einzelne Funktion hat Vorrang [1].
 
 ## Nachteile & Risiken
-Weil es Richtlinien sind, zeigt Chrome an, dass es von deiner Organisation verwaltet wird, und die passenden Einstellungen sind gesperrt. Rückgängig entfernt die Richtlinien wieder.
+Weil es eine Richtlinie ist, zeigt Chrome an, dass es von deiner Organisation verwaltet wird, und die passenden Einstellungen sind gesperrt. Rückgängig entfernt sie wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn du die KI-Funktionen ganz ausschalten willst. Dafür gibt es die andere Chrome-KI-Option.

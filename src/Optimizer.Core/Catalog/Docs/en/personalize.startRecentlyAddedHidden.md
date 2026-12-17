@@ -4,7 +4,7 @@
 Start no longer shows the list of recently installed apps. Pro, Enterprise and Education.
 
 ## How it works
-The policy HideRecentlyAddedApps = 1 prevents the Start menu from displaying a list of recently installed applications [1]. If the taskbar or Start does not change right away, sign out and in again.
+The policy HideRecentlyAddedApps = 1 prevents the Start menu from displaying a list of recently installed applications [1]. If Start does not change right away, sign out and in again.
 
 ## Why it can help
 A tidier Start menu, also when installers add helper apps you never start.

@@ -7,7 +7,7 @@ Windows verfolgt nicht mehr, welche Apps du startest, um Start und Suchergebniss
 Das ist der Schalter „Windows erlauben, Start- und Suchergebnisse durch Nachverfolgen von App-Starts zu verbessern“ unter Einstellungen > Datenschutz und Sicherheit > Allgemein [1].
 
 ## Warum es helfen kann
-Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.
+Windows hält weniger darüber fest, welche Apps du nutzt. Kein messbarer Einfluss auf die Leistung.
 
 ## Belege
 Eine reine Datenschutzeinstellung, sie ändert weder Framerate noch Latenz.

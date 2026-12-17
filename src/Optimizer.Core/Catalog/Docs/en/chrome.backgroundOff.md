@@ -13,7 +13,7 @@ A Chrome process without a window takes memory and some processor time, also dur
 A documented Chrome policy [1]. Without the policy, background mode is off at first but can be turned on in Chrome settings [1]; how much memory the process takes depends on apps and extensions.
 
 ## Trade-offs & risks
-Chrome apps and extensions no longer run with Chrome closed. Because these are policies, Chrome shows that it is managed by your organization, and the matching settings are locked. Undo removes them.
+Chrome apps and extensions no longer run with Chrome closed. Because this is a policy, Chrome shows that it is managed by your organization, and the matching setting is locked. Undo removes it.
 
 ## When not to use it
 If you rely on Chrome apps or notifications with Chrome closed.

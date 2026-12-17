@@ -1,7 +1,7 @@
 # Turn a Windows feature on or off
 
 ## Summary
-Turns this optional Windows feature on or off with DISM, like Settings > System > Optional features. Usually needs a restart.
+Turns this optional Windows feature on or off with DISM, like "Turn Windows features on or off" in Control Panel. Usually needs a restart.
 
 ## How it works
 The app runs DISM to enable or disable the feature [1]. Turning a feature off keeps its files, so turning it on again works offline in most cases. Undo restores the previous state.

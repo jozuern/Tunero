@@ -16,7 +16,7 @@ Gegenüber „Ausbalanciert“ sind die Unterschiede auf einem aktuellen Desktop
 Im Leerlauf höherer Verbrauch und höhere Temperatur. Die Einstellung „Energiemodus“ gibt es nur mit „Ausbalanciert“ oder davon abgeleiteten Plänen, sie verschwindet also, solange dieser Plan aktiv ist [3]. Nicht verfügbar auf Laptops, auf PCs mit Modern Standby (die erlauben nur „Ausbalanciert“ [1]) und auf Ryzen-X3D-Prozessoren mit zwei Chiplets.
 
 ## Wann du es nicht nutzen solltest
-Nicht auf Ryzen-X3D-CPUs mit mehreren Chiplets. Nutzt du schon „Ultimative Leistung“, behalte nur einen der beiden Pläne.
+Nutzt du schon „Ultimative Leistung“, behalte nur einen der beiden Pläne.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/windows/win32/power/power-policy-settings

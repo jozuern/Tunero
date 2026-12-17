@@ -4,7 +4,7 @@
 Older DirectX 11 and 12 games that only output SDR are shown with HDR on an HDR display. HDR itself must be on.
 
 ## How it works
-Auto HDR raises color range and brightness of SDR games that use DirectX 11 or 12 on an HDR-capable display; it is under Settings > System > Display > HDR [1]. The app sets the AutoHDREnable token in DirectXUserGlobalSettings, next to the windowed game optimizations. Microsoft describes the switch [1] but does not document the registry value behind it; the app writes the value Windows itself stores for the switch. Until a test on real Windows confirms the effect, the tweak is a Preview.
+Auto HDR raises color range and brightness of SDR games that use DirectX 11 or 12 on an HDR-capable display; it is under Settings > System > Display > HDR [1]. The app sets the AutoHDREnable token in DirectXUserGlobalSettings, the value that also holds the switch for the windowed game optimizations. Microsoft describes the switch [1] but does not document the registry value behind it; the app writes the value Windows itself stores for the switch. Until a test on real Windows confirms the effect, the tweak is a Preview.
 
 ## Why it can help
 Older games look closer to HDR games on an HDR monitor.

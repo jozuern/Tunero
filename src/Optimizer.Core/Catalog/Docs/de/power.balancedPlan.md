@@ -18,7 +18,7 @@ Vom Energiesparmodus aus hängt der Effekt vom Prozessor und von den Einstellung
 Unter Last verbraucht der PC mehr als im Energiesparmodus. Gegenüber „Höchstleistung“ taktet der Prozessor bei wenig Last herunter und muss bei neuer Last erst wieder hochtakten.
 
 ## Wann du es nicht nutzen solltest
-Fürs Spielen ist es nicht nötig, wenn du schon „Ausbalanciert“, „Höchstleistung“ oder einen eigenen Leistungsplan nutzt. Deshalb empfiehlt Tunero es statt „Höchstleistung“ nur in den Profilen „Leise und kühl“ und „Akku“.
+Fürs Spielen ist es nicht nötig, wenn du schon „Ausbalanciert“, „Höchstleistung“ oder einen eigenen Leistungsplan nutzt.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/windows/win32/power/power-policy-settings

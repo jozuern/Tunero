@@ -4,66 +4,41 @@
 
 ### Added
 
-- **Overview:** a link under the readiness line counts the recommended changes and jumps to their list with the Apply recommended button.
-- **Startup:** Delete entry also removes a program exit monitor (SilentProcessExit) on the Advanced tab: the whole key is backed up first, and Undo on the Changes page writes it back.
-- **winget:** Tunero is in the winget repository: `winget install jozuern.Tunero`. The README and the website list it now.
-- **Startup:** Delete entry also works for a RunOnceEx command and for the icon overlay and copy hook handlers of other programs (Windows' own stay): backed up first, undone on the Changes page.
-- **Set back to Windows default:** a setting that Windows, a policy or another tool already made can be set back to the value Windows ships with, from the details pane, for 113 tweaks whose defaults a Microsoft or vendor page states. It is backed up and undone on the Changes page like any change.
+- **Set back to Windows default:** a setting that Windows, a policy or another tool made can be set back from the details pane, for 113 tweaks with a sourced default; undone on Changes like any change.
+- **Startup:** Delete entry also covers program exit monitors, RunOnceEx commands, icon overlay and copy hook handlers.
+- **Text size** (100 to 150 %) scales pages and dialogs and follows Windows' own Text size by default.
+- **Overview:** a link to the recommended changes, and a "Free up space and start faster" section leading to Cleanup, Startup and Remove apps.
+- **Changes:** a Values button shows what Tunero set and the original values; a card shows where the backup is kept.
+- **winget:** `winget install jozuern.Tunero` installs Tunero.
 
 ### Changed
 
-- **Faster start:** after the first scan, Startup, Services and tasks, Install and update, Remove apps and Cleanup load their lists side by side, ready about 4 seconds sooner. Signature checks are remembered per file until it changes (elevated only, for 30 days, cleared by a Windows update), so later starts skip most of them; the scan opens NVIDIA's settings once, and Tunero's own code ships precompiled.
-- **Install and update:** the page opens in about a third of the time: only the app cards in view are built, as on Tweaks.
-- **Drivers:** the list reads the device data Device Manager shows, in about a tenth of a second instead of more than one, with device names in your Windows language.
-- **Layout:** driver ages and "Already set" next to the details pane stay on one line, the note under a selected setting uses the pane's full width, Remove apps folds its head in short windows as Tweaks does, and System info shows driver and BIOS dates in your date format.
-- **Short windows:** below about 800 px of height, Tweaks and Startup fold their title, intro and the lines under the search box while the list is scrolled, so a 1280 x 720 screen shows more rows; at the top of the list they are back.
-- **Windows install media:** a failed build says what it left: the download or the finished image kept for Resume, or that its work files are gone and Build ISO starts over.
-- **No automatic device encryption:** both pages quote Microsoft's guide for PC makers, which allows turning device encryption off only to PC makers with their own encryption and advises against it on PCs with Recall.
-- **German texts:** about 160 app strings, explanation pages and website texts read more naturally: common English terms stay (Registry, Preset, Snapshot, Installer), stiff or ungrammatical wording is gone.
-- **Frame rate benchmark:** the runs are saved per game, so a change that needs a restart keeps its A runs. The result compares the 1 % low too, and each run shows its 99th percentile frame time (and the present mode with Technical details on).
-- **Website:** tunero.dev opens in German when the browser asks for German, links to GitHub, the legal notice and the privacy policy from the demo desktop, and says what to do about the SmartScreen warning after a click on Install. The demo label is no longer cut short on laptop screens, and the desktop icons can be read in light mode.
-- **Website:** short laptop browser windows no longer cut the headline or pile notifications over the widget, Start's search finds winget, uninstall, Windows versions and the bug form, the demo's tweaks and the rating board link to their sources, and the details page has a screenshot of the app, jump links, two more questions and a way to send the link from a phone to the PC.
-- **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
-- **Windows install media:** the Smaller ISO option names what it saved in a test (6.6 GB instead of 8.5 GB, about 40 minutes longer); Faster build stays the default.
-- **Search:** finds the words people type for cleaning up, slow starts, removing programs, antivirus and undo, in English and German; German keywords with umlauts match again.
-- **Changes:** a card next to System Protection shows where Tunero's own backup of the original values is, with Open folder.
-- **Text size:** Settings has a Text size (100 to 150 %) that scales pages and dialogs; by default it follows Windows' own Text size, which WPF apps otherwise ignore.
-- **Screen readers:** a tweak card is named "<title>, Details", so it no longer sounds like the switch next to it.
-- **Installed programs:** the size stands in a column of its own, and a program that reports none says "Size unknown".
-- **System info:** the Drives card links to Storage; the setup screen says in plainer words why Program Files is recommended.
-- **Remove apps:** each app says on its row whether it can be installed again from the Microsoft Store.
-- **Office wording:** the startup and low disk space checks no longer speak about games only; German says "Bewertung für das Profil" and uses "Ein" and "ausschalten" throughout.
-- **Tweaks:** the page's search finds registry value names such as HwSchMode, and the impact filter shows how many tweaks reach each level and leaves out levels none reaches.
-- **NVIDIA:** changes name the setting ("Maximum pre-rendered frames (0x007BA09E)") and say "not set (driver default)" instead of "Windows default"; large numbers also show in hex. Not included and the Low Latency page say why Ultra is left out.
-- **Changes:** each row has a Values button that shows what Tunero set and the original values without pressing Undo; the row line leads with the state ("On, date, 9 values"). Undo all lists the changes by name and every value before it runs, and names what it could not undo with the reason.
-- **About:** Privacy, Source and Support say that they open the browser.
-- **Screen readers:** hear the end of a scan with its verdict, a job that starts, the count after a search or filter on Tweaks, global search results, and the new Cleanup total; Cleanup boxes say size and warning, Startup switches why an entry needs attention, tags what they mean, source links their number and site, and the Storage path bar reads as the shown folder instead of an empty Tab stop.
-- **Readability:** Cleanup warnings in body text, values already set in the confirmation in the secondary color instead of the faint one.
-- **Device interrupts:** each row names its change, "MSI mode: device" or "Interrupt affinity: device on logical processor 2", and the two kinds are listed apart.
-- **Rating marks:** a disputed rating draws pale bars instead of outlines, which read as "10" next to the number, and its tooltip says why.
-- **Wording:** "Worth a look" instead of "Info" for notes, "Preview" for untested tweaks; German says "Arbeitsspeicher" or "RAM" where it meant memory, and the Storage and uninstall texts read more plainly.
-- **Overview:** a section "Free up space and start faster" leads to Cleanup (with the free space on the system drive), Startup and Remove apps; the checks for startup programs and low disk space open their page from the details.
-- **Startup:** entries that start come before those that are off, and with Technical details off the note on "Needs attention" is one short line.
-- **Confirmation:** Apply recommended lists the changes by name first; with Technical details off the exact registry values are one click away; and before the first change of a session a note says that Tunero creates a restore point and lifts the one-a-day limit for it.
-- **Numbers that add up:** the Overview verdict counts problems on both pages and says how many are under Manual checks; the Tweaks header counts what its groups count and, with a search or filter, the rows shown. After Apply recommended the Overview says how many changes Tunero made with a link to them, and the result names what failed instead of "0 failed, 0 skipped".
-- **Tweaks:** a setting that is partly on says "Partly on" and that Turn on sets the rest, not "Already set".
-- **Storage:** files that are only online in OneDrive take no space on this PC and no longer count in sizes, Largest files and File types; the result says how much it left out, and the lock on a cloud file points to Free up space. File rows lead with the name, duplicate groups get a heading and every copy its date, camera RAW and video formats have their group, and moving to the Recycle Bin says the space returns once it is emptied.
-- **Search:** guide words find their tweak (Reflex, G-SYNC, HPET, MSI mode, interrupt affinity), a word no longer matches inside another ("gsync" found Settings sync), and Duplicates opens its own tab.
-- **Keyboard and screen readers:** the navigation is one Tab stop (arrow keys move between pages); details opened by keyboard take the focus and give it back to their row when closed, F6 switches between page and details, and the focus stays on its row after a change. Enter no longer applies a change that carries a warning. Page titles and sections are headings.
-- **Plainer words:** Cleanup says up front that your Documents, Pictures and Downloads are never touched and that cleaning deletes for good; the restore point question starts with what is safe; "Deletes data" replaces "Permanent" and says the same in the tag, the details and the confirmation; the setup screen offers "Run without installing"; the DNS benchmark names all five servers it asks.
+- **Faster:** pages load about 4 seconds sooner after the first scan, and most pages, Install and update among them, open in about a third of the time the first time: Tunero prepares them while you are not using the window. The driver list loads in a tenth of a second, and signature checks are remembered for up to 30 days.
+- **Clearer changes:** Apply recommended and Undo all list the changes before they run, Undo all says what it could not undo and why, and the first change of a session mentions the restore point.
+- **Counts that add up** on the Overview and Tweaks; after Apply recommended the Overview links to what changed and names what failed.
+- **Tweaks and Search:** search finds registry value names, guide words and everyday words, German umlauts match again, and a disputed rating draws pale bars with the reason.
+- **NVIDIA and device interrupts:** each change names the setting it writes.
+- **Storage:** OneDrive files that are only online no longer count, and every duplicate shows its date.
+- **Frame rate benchmark:** runs are saved per game and compared by the 1 % low.
+- **Windows install media:** Smaller ISO says what it saved in a test; a failed build says what it kept.
+- **Pages:** Startup lists what starts first, Remove apps says whether the Store can reinstall an app, System info shows dates in your format, and short windows fold the page head while the list scrolls.
+- **Keyboard and screen readers:** one Tab stop for the navigation, focus that returns, no Enter on a change with a warning, and spoken verdicts, jobs and counts.
+- **Plainer words:** Cleanup says up front that your documents are never touched and that it deletes for good; about 160 German texts read more naturally.
+- **No automatic device encryption** (Expert, preview) quotes Microsoft's guide for PC makers.
+- **Website:** tunero.dev opens in German for German browsers and says what to do about SmartScreen.
+- **Runtime:** .NET 10.0.16.
 
 ### Removed
 
-- **Windows install media:** Remove optional Windows parts is gone: in a test an ISO built with it did not finish Windows setup, and it saved only 3 MB. An ISO you built with it may stop at "Why did my PC restart?"; build it again without the parts. A choices file that lists parts is not loaded.
-- **Windows install media:** Keep device encryption off is gone: in a test the drive of a PC installed from such an ISO was encrypted anyway. A choices file with it on is not loaded.
+- **Windows install media:** Remove optional Windows parts and Keep device encryption off are gone: in tests the first left Windows setup unfinished (rebuild an ISO made with it) and the second did not keep encryption off.
 
 ### Fixed
 
-- **Drivers:** a driver date up to the 12th of a month no longer shows day and month swapped (8 November was shown as 11 August), and NVIDIA's HD Audio driver names NVIDIA as its maker instead of Microsoft.
-- **Leftovers from other tweak tools:** a boot configuration that could not be read shows "Unknown", not "None", and says what to do; its fix names the right Tweaks group.
-- **Navigation rail:** the number in a badge sits in the middle of its circle, no longer one pixel low.
-- **Storage:** an analysis that opened on another tab no longer ends in an error message from the folder path above the map.
-- **Windows install media:** an own ISO with several images of one edition keeps the image you chose after a restart, and a saved build of it resumes.
+- **Drivers:** dates up to the 12th no longer swap day and month.
+- **Leftovers check:** an unreadable boot configuration shows "Unknown" with what to do.
+- **Storage:** an analysis started on another tab no longer ends in an error.
+- **Windows install media:** an own ISO with several images of one edition keeps the chosen one after a restart.
+- **Navigation rail:** badge numbers sit in the middle of their circle.
 
 ## 1.7.0
 

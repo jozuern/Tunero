@@ -16,7 +16,7 @@ Compared with Balanced on a current desktop, differences are usually small, ofte
 Higher idle power and temperature. The Windows power mode setting is only available with Balanced or plans derived from it, so it disappears while this plan is active [3]. Not offered on laptops, on PCs with Modern Standby (they only allow Balanced [1]) or on Ryzen X3D processors with two chiplets.
 
 ## When not to use it
-Do not use on multi-chiplet Ryzen X3D CPUs. If you already use Ultimate Performance, keep one of the two.
+If you already use Ultimate Performance, keep one of the two.
 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/win32/power/power-policy-settings

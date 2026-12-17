@@ -4,7 +4,7 @@
 Shows every window as its own labeled taskbar button, on the main taskbar and on other displays.
 
 ## How it works
-"Combine taskbar buttons" offers always (the default), when the taskbar is full, and never, with a separate choice for other displays [1]. The app sets both TaskbarGlomLevel and MMTaskbarGlomLevel to 2 (never). Microsoft describes the switch [1] but does not document the registry value behind it; the app writes the value Windows itself stores for the switch. A test on real Windows 11 26H2 confirmed the effect, and undo removed it again.
+"Combine taskbar buttons" offers always (the default), when the taskbar is full, and never, with a separate choice for other displays [1]. The app sets both TaskbarGlomLevel and MMTaskbarGlomLevel to 2 (never). Microsoft describes the setting [1] but does not document the registry values behind it; the app writes the values Windows itself stores for it. A test on real Windows 11 26H2 confirmed the effect, and undo removed it again.
 
 ## Why it can help
 You switch to the right window with one click instead of picking it from a group.

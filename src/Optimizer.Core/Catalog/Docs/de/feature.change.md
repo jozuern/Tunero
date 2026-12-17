@@ -1,7 +1,7 @@
 # Windows-Feature ein- oder ausschalten
 
 ## Zusammenfassung
-Schaltet dieses optionale Windows-Feature mit DISM ein oder aus, genau wie unter Einstellungen > System > Optionale Features. Braucht meist einen Neustart.
+Schaltet dieses optionale Windows-Feature mit DISM ein oder aus, genau wie „Windows-Features aktivieren oder deaktivieren“ in der Systemsteuerung. Braucht meist einen Neustart.
 
 ## So funktioniert es
 Die App ruft DISM auf, um das Feature ein- oder auszuschalten [1]. Beim Ausschalten bleiben die Dateien erhalten, deshalb klappt das Wiedereinschalten meist offline. Rückgängig stellt den vorherigen Zustand wieder her.

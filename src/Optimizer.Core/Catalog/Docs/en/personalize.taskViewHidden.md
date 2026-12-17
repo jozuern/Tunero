@@ -4,7 +4,7 @@
 Hides the Task View button on the taskbar and locks its switch in Settings. Win+Tab still opens Task View. Pro, Enterprise and Education.
 
 ## How it works
-The policy "Hide the TaskView button" (HideTaskViewButton = 1) hides the button and disables the Settings toggle [1]. It needs Windows 11 22H2 or later [1]. If the taskbar or Start does not change right away, sign out and in again.
+The policy "Hide the TaskView button" (HideTaskViewButton = 1) hides the button and disables the Settings toggle [1]. It needs Windows 11 22H2 or later [1]. If the taskbar does not change right away, sign out and in again.
 
 ## Why it can help
 More room on the taskbar for your apps.

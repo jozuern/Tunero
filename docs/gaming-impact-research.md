@@ -1,9 +1,9 @@
 # Gaming impact research (October 2026)
 
 What really changes frame rate, frame time consistency, latency or load times on Windows 11 24H2 and newer, and what
-Tunero does with it. Five research passes on 2026-10-12/13 (GPU and display, CPU and power, memory and storage, network
-and input, measured studies) read the sources below; every number here comes from a page that was opened. Ratings follow
-CONTRIBUTING: impact 0 to 5 only as far as the evidence goes.
+Tunero does with it: the evidence behind the gaming ratings of the checks and tweaks below, and the candidates for new
+checks. Every number here comes from a source below that was opened (2026-10-12/13). Ratings follow CONTRIBUTING:
+impact 0 to 5 only as far as the evidence goes.
 
 ## The short version
 
@@ -17,7 +17,7 @@ CONTRIBUTING: impact 0 to 5 only as far as the evidence goes.
   Windows test (PCGH, AtlasOS, 2024) did not report the memory integrity state, so its 2 to 8 % cannot be credited to
   debloating.
 
-## Done in the October 2026 research pass
+## Ratings based on this research
 
 | Item | What | Rating | Evidence |
 |---|---|---|---|
@@ -29,6 +29,8 @@ CONTRIBUTING: impact 0 to 5 only as far as the evidence goes.
 | F7.nvidiaGlobal + fix.nvidiaFrameCap | G-SYNC with V-Sync forced on and no cap: global frame limit 3 FPS below refresh (Preview) | 2 (latency) | Blur Busters: 2 to 6 frames of V-Sync delay at the G-SYNC ceiling, 2 FPS below refresh avoids it [12][13]; FRL_FPS_ID in NVIDIA's public header [14] |
 
 ## Next candidates, ranked
+
+None of these is in the app yet (checked 2026-12-17).
 
 1. **A.pcieLink by bandwidth.** Judge generation times width: Gen 5 x8 or Gen 4 x16 costs about 1 % on an RTX 5090,
    Gen 3 x16 2 to 4 %, Gen 4 x4 6 to 11 % [15][16]. Today a Gen 5 card in a Gen 5 x8 slot is a Problem with impact 2.

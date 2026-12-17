@@ -10,7 +10,7 @@ Unter den angehefteten Apps zeigt das Startmenü zuletzt geöffnete Dateien und 
 Das Startmenü ist aufgeräumter, und zuletzt geöffnete Dateien sieht dort nicht mehr jeder, der auf deinen Bildschirm schaut.
 
 ## Belege
-Die Richtlinie ist dokumentiert [1] und in einer VM unter Windows 11 Pro bestätigt. Sie hat keine Auswirkung auf die Leistung.
+Die Richtlinie ist dokumentiert [1]. Sie hat keine Auswirkung auf die Leistung.
 
 ## Nachteile & Risiken
 Zuletzt geöffnete Dateien und neue Apps erreichst du im Startmenü nicht mehr mit einem Klick. Eventuell zeigt das Startmenü den Hinweis, dass deine Organisation einige Einstellungen verwaltet.

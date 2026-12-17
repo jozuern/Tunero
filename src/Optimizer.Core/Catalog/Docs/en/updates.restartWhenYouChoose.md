@@ -13,7 +13,7 @@ An automatic restart at night can end a long download, a render or a game left r
 A documented Windows Update policy for Windows 11 22H2 and later [1][2]. No effect on frame rate or latency.
 
 ## Trade-offs & risks
-Once the deadline has passed, Windows restarts regardless of active hours, after a 15 minute warning [2]: restart yourself within the week to avoid that. Security fixes only take effect after the restart. The policy also starts the installation as soon as an update is offered [2]. Undo removes the policy.
+Once the deadline has passed, Windows restarts regardless of active hours, after a 15 minute warning [2]: restart yourself within the week to avoid that. Security fixes only take effect after the restart. Undo removes the policy.
 
 ## When not to use it
 If you prefer Windows to restart by itself at night, or never restart on your own for weeks.

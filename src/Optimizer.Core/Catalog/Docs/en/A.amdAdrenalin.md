@@ -12,7 +12,7 @@ Recommended AMD Software settings for gaming.
 Some Radeon features trade image quality or frame rate for power savings or smoothness, and their defaults depend on the driver version and the preset you chose at installation. AMD's settings library (ADLX) can change these values [1], but it is a native library that this app does not include, so the app explains the settings instead of changing them.
 
 ## How we detected it
-We found a Radeon graphics card with an AMD driver. Workstation cards (Radeon Pro, FirePro, Instinct) are skipped, because these steps are written for AMD Software: Adrenalin Edition.
+We found a dedicated Radeon graphics card. Workstation cards (Radeon Pro, FirePro, Instinct) are skipped, because these steps are written for AMD Software: Adrenalin Edition.
 
 ## How to fix
 1. Open **AMD Software: Adrenalin Edition > Gaming > Graphics** (global settings or per game). Menu names can differ between driver versions.

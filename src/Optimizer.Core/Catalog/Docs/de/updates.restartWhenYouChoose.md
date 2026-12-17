@@ -13,7 +13,7 @@ Ein automatischer Neustart in der Nacht kann einen langen Download, ein Renderin
 Microsoft beschreibt die Richtlinie für Windows 11 22H2 und neuer [1][2]. Sie hat keinen Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
-Ist der Stichtag vorbei, startet Windows nach 15 Minuten Vorwarnung neu, auch in der Nutzungszeit [2]. Starte innerhalb der Woche selbst neu, um das zu vermeiden. Sicherheitskorrekturen wirken erst nach dem Neustart. Außerdem startet die Richtlinie die Installation, sobald ein Update angeboten wird [2]. Rückgängig entfernt die Richtlinie.
+Ist der Stichtag vorbei, startet Windows nach 15 Minuten Vorwarnung neu, auch in der Nutzungszeit [2]. Starte innerhalb der Woche selbst neu, um das zu vermeiden. Sicherheitskorrekturen wirken erst nach dem Neustart. Rückgängig entfernt die Richtlinie.
 
 ## Wann du es nicht nutzen solltest
 Wenn Windows lieber nachts von selbst neu starten soll oder du wochenlang nie selbst neu startest.

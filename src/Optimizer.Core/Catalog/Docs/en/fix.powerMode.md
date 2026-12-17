@@ -4,7 +4,7 @@
 Sets the Windows power mode to "Best performance" for mains power, the same as the slider in Settings > System > Power.
 
 ## How it works
-The app sets the power mode overlay that the Settings slider uses [1]. Windows keeps separate modes for battery and mains power; this changes the one for the current power source. Undo restores the previous mode.
+The app sets the power mode overlay that the Settings slider uses [1]. Windows keeps separate modes for battery and mains power; the scan offers this fix only while the PC runs on mains power in the Balanced plan with "Best power efficiency", and it changes the mains mode. Undo restores the previous mode.
 
 ## Why it can help
 "Best performance" lets the processor raise its clock faster and use more power, which helps in processor-heavy games.

@@ -4,7 +4,7 @@
 Turns off location services for the whole PC with the policy "Turn off location". Settings then shows the switch off and locked. For Pro, Enterprise and Education.
 
 ## How it works
-The app sets the Microsoft policy "Turn off location" (DisableLocation = 1), which Microsoft names for turning off location on a device [2][4]. Windows and apps then get no device location [1]. In Settings > Privacy & security > Location, Location services and every app permission show off and cannot be changed while the policy is set. A test on Windows 11 26H2 showed this right after apply, and Location services on again after undo. Writing the consent value that Settings stores no longer works on Windows 11 26H2: Windows keeps the switch in its own store and ignores that value. Home editions are left out because the test ran on Pro.
+The app sets the Microsoft policy "Turn off location" (DisableLocation = 1), which Microsoft names for turning off location on a device [2][4]. Windows and apps then get no device location [1]. In Settings > Privacy & security > Location, Location services and every app permission show off and cannot be changed while the policy is set. A test on Windows 11 26H2 showed this right after apply, and Location services on again after undo. Home editions are left out because the test ran on Pro.
 
 ## Why it can help
 No location lookups in the background. No performance effect.

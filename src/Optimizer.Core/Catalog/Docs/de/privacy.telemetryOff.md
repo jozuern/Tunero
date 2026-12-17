@@ -16,7 +16,7 @@ Keine veröffentlichte Messung zeigt einen Effekt auf die FPS. Der Nutzen liegt 
 Windows-Insider-Builds verlangen optionale Diagnosedaten, deshalb ist der Tweak auf Insider-PCs gesperrt [3]. Solange die Richtlinie gesetzt ist, zeigen die Einstellungen die Diagnosedaten-Seite als von deiner Organisation verwaltet an. Problembehandlungen und der Feedback-Hub bekommen weniger Informationen.
 
 ## Wann du es nicht nutzen solltest
-Nicht auf Windows-Insider-Builds und nicht auf PCs, deren Administrator Windows-Update-Berichte braucht.
+Auf PCs, deren Administrator Windows-Update-Berichte braucht.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization

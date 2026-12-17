@@ -12,7 +12,7 @@ Empfohlene Einstellungen in AMD Software fürs Spielen.
 Manche Radeon-Funktionen tauschen Bildqualität oder FPS gegen weniger Verbrauch oder ein flüssigeres Bild. Die Standardwerte hängen von der Treiberversion und vom Profil ab, das du bei der Installation gewählt hast. Über AMDs Einstellungsbibliothek (ADLX) lassen sich diese Werte ändern [1]. Das ist aber eine native Bibliothek, die Tunero nicht mitbringt. Darum erklärt Tunero die Einstellungen nur, statt sie zu ändern.
 
 ## Wie wir es erkennen
-Wir haben eine Radeon-Grafikkarte mit AMD-Treiber gefunden. Workstation-Karten (Radeon Pro, FirePro, Instinct) lassen wir aus, denn die Schritte gelten für AMD Software: Adrenalin Edition.
+Wir haben eine dedizierte Radeon-Grafikkarte gefunden. Workstation-Karten (Radeon Pro, FirePro, Instinct) lassen wir aus, denn die Schritte gelten für AMD Software: Adrenalin Edition.
 
 ## So behebst du es
 1. Öffne **AMD Software: Adrenalin Edition > Gaming > Grafik** (global oder pro Spiel). Die Menünamen können sich je nach Treiberversion unterscheiden.

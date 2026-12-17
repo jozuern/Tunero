@@ -13,7 +13,7 @@ Boost-Takte brauchen eine höhere Spannung, daher steigt die Wärme stärker als
 Die Einstellung ist von Microsoft dokumentiert [1]. Wie viel langsamer der PC wird, hängt vom Abstand zwischen Basis- und Boost-Takt deines Prozessors ab. Bei vielen Prozessoren liegt der Boost-Takt weit über dem Basistakt, deshalb verlieren Single-Thread-Aufgaben und Spiele spürbar.
 
 ## Nachteile & Risiken
-Weniger Leistung in Spielen und bei aufwendigen Aufgaben. In den Gaming-Profilen meldet der Scan den Boost als abgeschaltet. Nicht kombinierbar mit „CPU-Boost im Akkubetrieb aus“ oder „CPU-Turbo wiederherstellen“ (gleiche Einstellung).
+Weniger Leistung in Spielen und bei aufwendigen Aufgaben. In den Profilen Gaming, Laptop-Gaming, Büro und Älterer PC meldet der Scan den Boost als abgeschaltet. Nicht kombinierbar mit „CPU-Boost im Akkubetrieb aus“ oder „CPU-Turbo wiederherstellen“ (gleiche Einstellung).
 
 ## Wann du es nicht nutzen solltest
 Zum Spielen, für Videoschnitt oder andere aufwendige Arbeit. Stört dich der Lärm nur in Spielen, ist ein FPS-Limit im Spiel das bessere Tool.

@@ -13,7 +13,7 @@ Weniger Dienste starten mit Windows, es gibt also etwas weniger Hintergrundaktiv
 Dienste im Leerlauf nutzen fast keine CPU-Zeit. Einen messbaren FPS-Gewinn gibt es nicht, deshalb bekommt die Wirkung eine 0. Microsofts Dienst-Empfehlungen für Windows Server 2016 stufen den Karten- und den Kompatibilitätsdienst als deaktivierbar ein [1]; für Windows 11 gibt es keine solche Liste.
 
 ## Nachteile & Risiken
-Die Karten-App läuft aus, deshalb hat der Kartendienst wenig zu tun [3]. Die Überwachung verteilter Verknüpfungen läuft nicht mehr: Verknüpfungen zu Dateien, die du auf ein anderes Laufwerk oder einen anderen PC verschoben hast, werden nicht mehr automatisch repariert. Der Kompatibilitäts-Assistent arbeitet über seine Auslöser weiter.
+Die Karten-App läuft aus, deshalb hat der Kartendienst wenig zu tun [3]. Die Überwachung verteilter Verknüpfungen läuft nicht mehr: Verknüpfungen zu Dateien, die du auf ein anderes Laufwerk oder einen anderen PC verschoben hast, werden nicht mehr automatisch repariert.
 
 ## Wann du es nicht nutzen solltest
 In Netzwerken, in denen Verknüpfungen zu Dateien auf anderen PCs auch nach dem Verschieben funktionieren müssen.

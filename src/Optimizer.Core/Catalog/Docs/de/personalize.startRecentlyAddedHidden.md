@@ -4,7 +4,7 @@
 Start zeigt die Liste zuletzt installierter Apps nicht mehr. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Mit der Richtlinie HideRecentlyAddedApps = 1 zeigt das Startmenü keine Liste zuletzt installierter Apps mehr [1]. Ändern sich Taskleiste oder Start nicht sofort, melde dich ab und wieder an.
+Mit der Richtlinie HideRecentlyAddedApps = 1 zeigt das Startmenü keine Liste zuletzt installierter Apps mehr [1]. Ändert sich Start nicht sofort, melde dich ab und wieder an.
 
 ## Warum es helfen kann
 Das Startmenü bleibt aufgeräumt, auch wenn Installer Hilfs-Apps mitbringen, die du nie startest.

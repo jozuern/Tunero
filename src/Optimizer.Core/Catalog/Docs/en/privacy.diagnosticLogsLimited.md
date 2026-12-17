@@ -16,7 +16,7 @@ Privacy setting; it does not change frame rate or latency.
 Microsoft gets less detail to analyze crashes on your PC.
 
 ## When not to use it
-If Microsoft support asks you for full diagnostics. With required diagnostic data only, this changes nothing.
+If Microsoft support asks you for full diagnostics.
 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system

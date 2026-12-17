@@ -13,7 +13,7 @@ Boost clocks need a higher voltage, so heat rises more than speed. Without boost
 The setting is documented by Microsoft [1]. How much slower the PC gets depends on the gap between base and boost clock of your processor; on many processors the boost clock is far above the base clock, so single-threaded tasks and games lose noticeably.
 
 ## Trade-offs & risks
-Lower performance in games and demanding tasks. In the Gaming profiles the scan reports boost as switched off. It cannot be combined with "Processor boost off on battery" or "Restore processor turbo" (same setting).
+Lower performance in games and demanding tasks. In the Gaming, Laptop gaming, Office and Older PC profiles the scan reports boost as switched off. It cannot be combined with "Processor boost off on battery" or "Restore processor turbo" (same setting).
 
 ## When not to use it
 For gaming, video editing or other heavy work. If noise only bothers you in games, a frame rate limit in the game is the better tool.

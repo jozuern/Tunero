@@ -18,7 +18,7 @@ Coming from Power saver, the effect depends on the processor and on how the plan
 Higher power draw under load than Power saver. Compared with High performance, the processor clocks down at light load and has to clock up again when load arrives.
 
 ## When not to use it
-For gaming it is not needed if you already use Balanced, High performance or a custom performance plan. That is why the app recommends it over High performance only in the Quiet and cool and Battery profiles.
+For gaming it is not needed if you already use Balanced, High performance or a custom performance plan.
 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/win32/power/power-policy-settings

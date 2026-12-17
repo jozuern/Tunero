@@ -4,7 +4,7 @@
 When an adapter uses Cloudflare, Google or Quad9 DNS, Windows sends the lookups encrypted over HTTPS. Takes effect only with one of these DNS servers.
 
 ## How it works
-Windows knows the DNS over HTTPS (DoH) addresses of these providers. With AutoUpgrade on, Windows uses DoH automatically for a known server that an adapter uses [1][2]. The app turns AutoUpgrade on for their IPv4 addresses with Set-DnsClientDohServerAddress and leaves the fallback setting as it is [2]. Combine it with one of the DNS presets above.
+Windows knows the DNS over HTTPS (DoH) addresses of these providers. With AutoUpgrade on, Windows uses DoH automatically for a known server that an adapter uses [1][2]. The app turns AutoUpgrade on for their IPv4 addresses with Set-DnsClientDohServerAddress and leaves the fallback setting as it is [2]. Combine it with Cloudflare, Google or Quad9 as DNS servers on the Graphics & DNS page.
 
 ## Why it can help
 Your DNS lookups are encrypted, so the network you are on (public Wi-Fi, your provider) cannot read or change which sites you look up.

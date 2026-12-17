@@ -13,7 +13,7 @@ Unter Enterprise und Education bleibt, was du in die Suche tippst, auf dem PC. I
 Microsoft beschreibt die Richtlinien [1][2]. Sie sind Datenschutzeinstellungen und ändern weder Framerate noch Latenz.
 
 ## Nachteile & Risiken
-Die Suche nutzt deinen Standort nicht mehr für Ergebnisse. Unter Enterprise und Education findet sie nur Apps, Einstellungen und Dateien auf diesem PC, und für Webergebnisse öffnest du einen Browser. Unter Pro können weiter Webergebnisse erscheinen, wenn du nicht zusätzlich „Webergebnisse in der Startsuche aus“ nutzt.
+Die Suche nutzt deinen Standort nicht mehr für Ergebnisse. Unter Enterprise und Education findet sie nur Apps, Einstellungen und Dateien auf diesem PC, und für Webergebnisse öffnest du einen Browser.
 
 ## Wann du es nicht nutzen solltest
 Wenn du Webergebnisse in der Windows-Suche nutzt.
