@@ -14,6 +14,7 @@
 - **Website:** tunero.dev opens in German when the browser asks for German, links to GitHub, the legal notice and the privacy policy from the demo desktop, and says what to do about the SmartScreen warning after a click on Install. The demo label is no longer cut short on laptop screens, and the desktop icons can be read in light mode.
 - **Website:** short laptop browser windows no longer cut the headline or pile notifications over the widget, Start's search finds winget, uninstall, Windows versions and the bug form, the demo's tweaks and the rating board link to their sources, and the details page has jump links, two more questions and a way to send the link from a phone to the PC.
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
+- **Windows install media:** the Smaller ISO option names what it saved in a test (6.6 GB instead of 8.5 GB, about 40 minutes longer); Faster build stays the default.
 - **Search:** finds the words people type for cleaning up, slow starts, removing programs, antivirus and undo, in English and German; German keywords with umlauts match again.
 - **Changes:** each row has a Values button that shows what Tunero set and the original values without pressing Undo; the row line leads with the state ("On, date, 9 values"). Undo all lists the changes by name and every value before it runs, and names what it could not undo with the reason.
 - **About:** Privacy, Source and Support say that they open the browser.

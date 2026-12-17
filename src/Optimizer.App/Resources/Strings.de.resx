@@ -1995,7 +1995,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_CompressionFaster" xml:space="preserve"><value>Schneller erstellen</value></data>
   <data name="Media_CompressionFasterText" xml:space="preserve"><value>Das Erstellen geht schneller, die ISO-Datei wird größer (install.wim).</value></data>
   <data name="Media_CompressionSmaller" xml:space="preserve"><value>Kleinere ISO-Datei</value></data>
-  <data name="Media_CompressionSmallerText" xml:space="preserve"><value>Die ISO-Datei wird kleiner; das Erstellen dauert länger und braucht währenddessen Platz für beide Abbilder (install.esd).</value></data>
+  <data name="Media_CompressionSmallerText" xml:space="preserve"><value>Die ISO-Datei wird kleiner; das Erstellen dauert länger und braucht währenddessen Platz für beide Abbilder (install.esd). Im Test auf einem virtuellen PC: 6,6 statt 8,5 GB, etwa 40 Minuten länger.</value></data>
   <data name="Media_UnsupportedSourceSupport" xml:space="preserve"><value>Microsoft: Windows 11 auf Geräten, die die Mindestsystemanforderungen nicht erfüllen</value></data>
   <data name="Media_UnsupportedSourceSpecs" xml:space="preserve"><value>Microsoft: Spezifikationen und Systemanforderungen für Windows 11</value></data>
   <data name="Media_EncryptionTitle" xml:space="preserve"><value>Geräteverschlüsselung ausgeschaltet lassen</value></data>

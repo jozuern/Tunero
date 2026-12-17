@@ -1995,7 +1995,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_CompressionFaster" xml:space="preserve"><value>Faster build</value></data>
   <data name="Media_CompressionFasterText" xml:space="preserve"><value>The build is faster and the ISO is larger (install.wim).</value></data>
   <data name="Media_CompressionSmaller" xml:space="preserve"><value>Smaller ISO</value></data>
-  <data name="Media_CompressionSmallerText" xml:space="preserve"><value>The ISO is smaller; the build takes longer and needs room for both images while it runs (install.esd).</value></data>
+  <data name="Media_CompressionSmallerText" xml:space="preserve"><value>The ISO is smaller; the build takes longer and needs room for both images while it runs (install.esd). In a test on a virtual PC: 6.6 GB instead of 8.5 GB, about 40 minutes longer.</value></data>
   <data name="Media_UnsupportedSourceSupport" xml:space="preserve"><value>Microsoft: Windows 11 on devices that don't meet minimum system requirements</value></data>
   <data name="Media_UnsupportedSourceSpecs" xml:space="preserve"><value>Microsoft: Windows 11 specifications and system requirements</value></data>
   <data name="Media_EncryptionTitle" xml:space="preserve"><value>Keep device encryption off</value></data>
