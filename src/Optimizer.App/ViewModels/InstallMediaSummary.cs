@@ -50,7 +50,6 @@ internal static class InstallMediaSummary
         if (c.Compression == MediaCompression.Recovery) parts.Add(T["Media_Summary_Smaller"]);
         if (c.AllowUnsupported) parts.Add(T["Media_Summary_Unsupported"]);
         if (c.Settings.AllowUnsupportedUpgrades) parts.Add(T["Media_Summary_Upgrades"]);
-        if (c.Settings.PreventDeviceEncryption) parts.Add(T["Media_Summary_Encryption"]);
         if (c.Settings.NoReservedStorage) parts.Add(T["Media_Summary_Reserved"]);
         if (parts.Count > 0) parts[0] = Capitalized(parts[0]);
         return parts;
@@ -89,11 +88,6 @@ internal static class InstallMediaSummary
         {
             changes.Add(Line(T["Media_UnreviewedTitle"], T.Format("Media_AppsSummary", c.RemoveUnreviewed.Count)));
             warnings.Add(Warning("Unreviewed"));
-        }
-        if (c.Settings.PreventDeviceEncryption)
-        {
-            changes.Add(Line(T["Media_EncryptionTitle"], T["Feature_On"]));
-            warnings.Add(Warning("Encryption"));
         }
         if (c.Settings.NoReservedStorage)
         {

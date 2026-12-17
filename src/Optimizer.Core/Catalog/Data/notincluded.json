@@ -351,6 +351,16 @@
         "de": "Eine damit erstellte ISO blieb im Test bei der Windows-Einrichtung stehen, weil das Konto nicht angelegt werden konnte, und war nur 3 MB kleiner. Microsoft bittet, WordPad, Schrittaufzeichnung und Mathematikerkennung nicht aus Abbildern zu entfernen."
       },
       "keywords": ["wordpad", "steps recorder", "schrittaufzeichnung", "math recognizer", "xps viewer", "handwriting", "handschrifterkennung", "speech", "spracherkennung", "text to speech", "ocr", "optional features", "optionale features", "remove capabilities", "features on demand"]
+    },
+    {
+      "id": "mediaDeviceEncryptionOff",
+      "doc": "Keep device encryption off on the install media",
+      "title": { "en": "Keep device encryption off on the install media", "de": "Geräteverschlüsselung auf dem Installationsmedium ausgeschaltet lassen" },
+      "reason": {
+        "en": "In a test the drive of a PC installed from such an ISO was encrypted anyway, although Microsoft's value was in the system. Microsoft allows turning device encryption off this way only for PC makers with their own encryption.",
+        "de": "Im Test war das Laufwerk eines mit einer solchen ISO installierten PCs trotzdem verschlüsselt, obwohl Microsofts Wert im System stand. Microsoft erlaubt das Abschalten auf diese Weise nur PC-Herstellern mit eigener Verschlüsselung."
+      },
+      "keywords": ["device encryption", "geräteverschlüsselung", "bitlocker", "preventdeviceencryption", "encryption off", "verschlüsselung aus", "install media", "installationsmedium", "iso"]
     }
   ]
 }

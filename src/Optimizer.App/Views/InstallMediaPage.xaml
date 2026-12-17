@@ -359,27 +359,6 @@
                 </StackPanel>
             </ui:CardExpander>
 
-            <!-- Keep device encryption off: hidden until a VM test shows that it works (on 2026-12-17 the drive was encrypted anyway,
-                 docs/vm-test-plan.md); the page never applies it; the build-media switch still takes preventDeviceEncryption. -->
-            <ui:CardExpander Visibility="Collapsed" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
-                             AutomationProperties.Name="{l:Tr Media_EncryptionTitle, Format=Common_OptionsFor}">
-                <ui:CardExpander.Header>
-                    <DockPanel Margin="0,4">
-                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="False" IsEnabled="False" AutomationProperties.Name="{l:Tr Media_EncryptionTitle}" Margin="16,0,12,0" />
-                        <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="LockOpen24" Foreground="{DynamicResource SystemFillColorCautionBrush}" />
-                        <StackPanel>
-                            <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_EncryptionTitle}" />
-                            <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_EncryptionText}" Margin="0,4,0,0" />
-                        </StackPanel>
-                    </DockPanel>
-                </ui:CardExpander.Header>
-                <StackPanel>
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_EncryptionDetail}" />
-                    <ui:HyperlinkButton Content="{l:Tr Media_EncryptionSource}" FontSize="12" Padding="0" Margin="0,4,0,0" HorizontalAlignment="Left" Command="{Binding OpenLinkCommand}"
-                                        CommandParameter="https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/" />
-                </StackPanel>
-            </ui:CardExpander>
-
             <!-- Not yet tested in a test installation (docs/vm-test-plan.md): a neutral tag with its reason, as on tweak rows -->
             <ui:CardExpander Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_ReservedTitle, Format=Common_OptionsFor}">

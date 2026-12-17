@@ -35,41 +35,6 @@ public class AnswerFileTests
         Assert.Equal("de-AT", (string?)comp.Element(Ns + "UserLocale"));
     }
 
-    /// <summary>
-    /// Keep device encryption off adds Microsoft's PreventDeviceEncryption (component Microsoft-Windows-SecureStartup-FilterDriver)
-    /// in the specialize pass, one of its valid passes, with the attributes of every other component.
-    /// </summary>
-    [Theory]
-    [InlineData("amd64")]
-    [InlineData("arm64")]
-    public void DeviceEncryptionOffAddsPreventDeviceEncryptionInSpecialize(string arch)
-    {
-        var d = XDocument.Parse(AnswerFile.Build(Choices(skip: true, arch: arch), preventDeviceEncryption: true));
-        var comp = Assert.Single(Pass(d, "specialize").Elements(Ns + "component"));
-        Assert.Equal("Microsoft-Windows-SecureStartup-FilterDriver", (string?)comp.Attribute("name"));
-        Assert.Equal(arch, (string?)comp.Attribute("processorArchitecture"));
-        Assert.Equal("31bf3856ad364e35", (string?)comp.Attribute("publicKeyToken"));
-        Assert.Equal("neutral", (string?)comp.Attribute("language"));
-        Assert.Equal("nonSxS", (string?)comp.Attribute("versionScope"));
-        Assert.Equal("true", (string?)Assert.Single(comp.Elements()).Value);
-        Assert.Equal(Ns + "PreventDeviceEncryption", comp.Elements().Single().Name);
-        // The rest of the file stays as without it, in pass order.
-        Assert.Equal(["windowsPE", "specialize", "oobeSystem"], d.Root!.Elements(Ns + "settings").Select(s => (string?)s.Attribute("pass")));
-        Assert.DoesNotContain(Parse(Choices(skip: true, arch: arch)).Root!.Elements(Ns + "settings"), s => (string?)s.Attribute("pass") == "specialize");
-    }
-
-    /// <summary>With nothing else chosen the file holds only that setting: Setup asks for its language as without a file.</summary>
-    [Fact]
-    public void DeviceEncryptionOffAloneHoldsOnlyItsSetting()
-    {
-        Assert.False(AnswerFile.Needed(Choices(), preventDeviceEncryption: false));
-        Assert.True(AnswerFile.Needed(Choices(), preventDeviceEncryption: true));
-        var d = XDocument.Parse(AnswerFile.Build(Choices(), preventDeviceEncryption: true));
-        var pass = Assert.Single(d.Root!.Elements(Ns + "settings"));
-        Assert.Equal("specialize", (string?)pass.Attribute("pass"));
-        Assert.Equal("Microsoft-Windows-SecureStartup-FilterDriver", (string?)Assert.Single(pass.Elements(Ns + "component")).Attribute("name"));
-    }
-
     [Fact]
     public void UnsupportedAddsFourLabConfigCommandsInWinPe()
     {

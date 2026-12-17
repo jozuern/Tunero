@@ -859,8 +859,7 @@ public sealed partial class MediaBuild
         private async Task WriteBootWimAsync()
         {
             var a = _answers;
-            var encryption = r.Settings.PreventDeviceEncryption;
-            var xml = AnswerFile.Needed(a, encryption) ? AnswerFile.Build(a, encryption) : null;
+            var xml = a.SkipSetup || a.AllowUnsupported || a.FirstSignInTunero ? AnswerFile.Build(a) : null;
             var root = Paths.BootMount;
             await MountAsync(BootWim, 2, root, readOnly: false, "boot.wim");
             CheckSetupRegistry(root);
@@ -984,7 +983,7 @@ public sealed partial class MediaBuild
                 var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, IgnoreWhitespace = true };
                 XDocument written, wanted;
                 using (var reader = XmlReader.Create(path, settings)) written = XDocument.Load(reader);
-                using (var reader = XmlReader.Create(new StringReader(AnswerFile.Build(_answers, r.Settings.PreventDeviceEncryption)), settings)) wanted = XDocument.Load(reader);
+                using (var reader = XmlReader.Create(new StringReader(AnswerFile.Build(_answers)), settings)) wanted = XDocument.Load(reader);
                 if (written.Root?.Name != XName.Get("unattend", "urn:schemas-microsoft-com:unattend") || !XNode.DeepEquals(written, wanted))
                     throw Fail($"{Path.GetFileName(path)} does not match the choices.", MediaFailureKeys.FilesCheckFailed);
             }

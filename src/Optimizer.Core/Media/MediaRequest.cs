@@ -53,17 +53,16 @@ public sealed record MediaRequest(
 
 /// <summary>
 /// Expert settings written into the registry of the mounted install.wim, so they apply to every PC installed from the ISO.
-/// <paramref name="PreventDeviceEncryption"/> keeps Windows from turning on device encryption by itself;
 /// <paramref name="NoReservedStorage"/> keeps no space for updates;
 /// <paramref name="AllowUnsupportedUpgrades"/> lets PCs installed from the ISO accept later upgrades without the hardware checks;
 /// <see cref="MediaBuild.Validate"/> refuses it without <see cref="AnswerChoices.AllowUnsupported"/>.
 /// </summary>
-public sealed record MediaImageSettings(bool PreventDeviceEncryption, bool NoReservedStorage, bool AllowUnsupportedUpgrades)
+public sealed record MediaImageSettings(bool NoReservedStorage, bool AllowUnsupportedUpgrades)
 {
-    public static MediaImageSettings None { get; } = new(false, false, false);
+    public static MediaImageSettings None { get; } = new(false, false);
 
     /// <summary>Whether any setting is on.</summary>
-    public bool Any => PreventDeviceEncryption || NoReservedStorage || AllowUnsupportedUpgrades;
+    public bool Any => NoReservedStorage || AllowUnsupportedUpgrades;
 
     /// <summary>
     /// The DWORD values of the settings that are on: the hive (SYSTEM or SOFTWARE), the key inside it, the name and the
@@ -73,8 +72,6 @@ public sealed record MediaImageSettings(bool PreventDeviceEncryption, bool NoRes
     internal static IReadOnlyList<(string Hive, string Key, string Name, int Value)> Values(MediaImageSettings s, string controlSet)
     {
         var values = new List<(string, string, string, int)>();
-        // Documented by Microsoft: PreventDeviceEncryption = 1 under HKLM\SYSTEM\CurrentControlSet\Control\BitLocker.
-        if (s.PreventDeviceEncryption) values.Add(("SYSTEM", $@"{controlSet}\Control\BitLocker", "PreventDeviceEncryption", 1));
         // Microsoft does not document 0 for this value: Preview on the page until the test VM shows reserved storage Disabled.
         if (s.NoReservedStorage) values.Add(("SOFTWARE", @"Microsoft\Windows\CurrentVersion\ReserveManager", "ShippedWithReserves", 0));
         // Not documented by Microsoft any more (the 2021 page is gone) and not tested in the VM yet: Preview on the page.

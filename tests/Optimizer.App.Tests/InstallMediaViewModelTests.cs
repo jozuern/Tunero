@@ -1943,30 +1943,25 @@ public sealed class InstallMediaViewModelTests : IDisposable
         media.NoReservedStorage = true;
         Assert.Contains(nameof(InstallMediaViewModel.SummaryChangesText), changed);
         Assert.Contains(Loc.Instance["Media_Summary_Reserved"], media.SummaryChangesText, StringComparison.OrdinalIgnoreCase);
-        // Keep device encryption off is hidden: never in the bar, the review or the file.
-        Assert.DoesNotContain(Loc.Instance["Media_Summary_Encryption"], media.SummaryChangesText, StringComparison.OrdinalIgnoreCase);
         var review = media.ReviewRequest()!;
-        Assert.DoesNotContain(review.Changes, l => l.Target == Loc.Instance["Media_EncryptionTitle"]);
         Assert.Contains(review.Changes, l => l.Target == Loc.Instance["Media_ReservedTitle"]);
         Assert.Single(review.Warnings, w => w.Contains(Loc.Instance["Media_ReservedText"], StringComparison.Ordinal));
-        Assert.DoesNotContain(review.Warnings, w => w.Contains(Loc.Instance["Media_EncryptionText"], StringComparison.Ordinal));
 
         _dialogs.SaveFile = Path.Combine(_root, "settings.json");
         media.SaveChoicesCommand.Execute(null);
         var saved = MediaRequestFile.Parse(File.ReadAllText(_dialogs.SaveFile), Keyboards);
-        Assert.False(saved.PreventDeviceEncryption);
         Assert.True(saved.NoReservedStorage);
 
         await media.BuildCommand.ExecuteAsync(null);
-        Assert.Equal(new MediaImageSettings(false, true, false), Assert.Single(_requests).Settings);
+        Assert.Equal(new MediaImageSettings(true, false), Assert.Single(_requests).Settings);
     }
 
     /// <summary>
-    /// Keep device encryption off is hidden until a VM test shows it works: a loaded file with it on is refused and changes
-    /// nothing, remembered choices with it on leave it out and name it, and a saved build made with it does not resume.
+    /// Keep device encryption off was removed (2026-12-17): remembered choices with it on leave it out and name it, a loaded
+    /// file with it on is refused and changes nothing, false loads as before, and a saved build made with it does not resume.
     /// </summary>
     [Fact]
-    public async Task HiddenDeviceEncryptionIsNeverAppliedFromAFile()
+    public async Task RemovedDeviceEncryptionIsNamedWhenRememberedAndRefusedWhenLoaded()
     {
         Loc.Instance.SetLanguage("en");
         var json = Saved();
@@ -1976,8 +1971,6 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Equal(InfoBarSeverity.Warning, media.ChoicesNoteSeverity);
         Assert.Contains(Loc.Instance["Media_Field_preventDeviceEncryption"], media.ChoicesNote);
         Assert.True(media.AllowUnsupported);
-        await media.BuildCommand.ExecuteAsync(null);
-        Assert.False(Assert.Single(_requests).Settings.PreventDeviceEncryption);
 
         media.AllowUnsupported = false;
         _dialogs.OpenFile = Write(json, "encryption.json");
@@ -1995,44 +1988,17 @@ public sealed class InstallMediaViewModelTests : IDisposable
     public async Task ResumeOfABuildSavedWithDeviceEncryptionOffIsRefused()
     {
         Loc.Instance.SetLanguage("en");
-        var saved = SavedBuild(await SavedChoices() with { Settings = new MediaImageSettings(true, false, false) });
+        var saved = SavedBuild(await SavedChoices());
+        var file = Path.Combine(saved.WorkFolder, MediaCheckpoint.ChoicesFileName);
+        var json = global::System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+        json["preventDeviceEncryption"] = true;
+        File.WriteAllText(file, json.ToJsonString());
         var (system, _, resumed) = WithSaved(() => saved);
         var media = await WithCatalog(Media(system: system));
         await media.ResumeCommand.ExecuteAsync(null);
         Assert.Empty(resumed);
         Assert.Equal(Loc.Instance["Media_ResumeInvalid"], media.ResumeNote);
-    }
-
-    /// <summary>
-    /// Remove optional Windows parts was removed (2026-12-17): remembered choices with a part leave it out and name it, a
-    /// loaded file with one is refused and changes nothing, and [] or null load as before.
-    /// </summary>
-    [Fact]
-    public async Task RemovedWindowsPartsAreNamedWhenRememberedAndRefusedWhenLoaded()
-    {
-        Loc.Instance.SetLanguage("en");
-        var json = Saved();
-        json["removeParts"] = new System.Text.Json.Nodes.JsonArray("wordpad");
-        Write(json);
-        var media = await WithCatalog();
-        Assert.Equal(InfoBarSeverity.Warning, media.ChoicesNoteSeverity);
-        Assert.Contains(Loc.Instance["Media_Field_removeParts"], media.ChoicesNote);
-        Assert.True(media.AllowUnsupported);
-
-        media.AllowUnsupported = false;
-        _dialogs.OpenFile = Write(json, "parts.json");
-        await media.LoadChoicesCommand.ExecuteAsync(null);
-        Assert.Equal(Loc.Instance.Format("Media_ChoicesRefused", Loc.Instance["Media_Field_removeParts"]), media.ChoicesNote);
-        Assert.False(media.AllowUnsupported);
-
-        foreach (var none in new System.Text.Json.Nodes.JsonNode?[] { new System.Text.Json.Nodes.JsonArray(), null })
-        {
-            json["removeParts"] = none;
-            _dialogs.OpenFile = Write(json, "none.json");
-            await media.LoadChoicesCommand.ExecuteAsync(null);
-            Assert.Equal(InfoBarSeverity.Success, media.ChoicesNoteSeverity);
-        }
-        Assert.True(media.AllowUnsupported);
+        Assert.Contains(Loc.Instance["Media_Field_preventDeviceEncryption"], media.ChoicesNote);
     }
 
     [Fact]
@@ -2067,7 +2033,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
         media.SaveChoicesCommand.Execute(null);
         Assert.True(MediaRequestFile.Parse(File.ReadAllText(_dialogs.SaveFile), Keyboards).AllowUnsupportedUpgrades);
         await media.BuildCommand.ExecuteAsync(null);
-        Assert.Equal(new MediaImageSettings(false, false, true), Assert.Single(_requests).Settings);
+        Assert.Equal(new MediaImageSettings(false, true), Assert.Single(_requests).Settings);
 
         media.ResetChoicesCommand.Execute(null);
         Assert.False(media.AllowUnsupportedUpgrades);
@@ -2171,7 +2137,6 @@ public sealed class InstallMediaViewModelTests : IDisposable
     {
         ["appLanguage"] = "the page builds in the app's language and never writes the field",
         ["theme"] = "the copy on the media takes the app's theme; the page has no choice for it",
-        ["preventDeviceEncryption"] = "hidden on the page until a VM test shows it works; a file with it on is refused or named",
     };
 
     /// <summary>

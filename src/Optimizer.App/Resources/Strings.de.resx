@@ -2006,17 +2006,13 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_CompressionSmallerText" xml:space="preserve"><value>Die ISO-Datei wird kleiner; das Erstellen dauert länger und braucht währenddessen Platz für beide Abbilder (install.esd). Im Test auf einem virtuellen PC: 6,6 statt 8,5 GB, etwa 40 Minuten länger.</value></data>
   <data name="Media_UnsupportedSourceSupport" xml:space="preserve"><value>Microsoft: Windows 11 auf Geräten, die die Mindestsystemanforderungen nicht erfüllen</value></data>
   <data name="Media_UnsupportedSourceSpecs" xml:space="preserve"><value>Microsoft: Spezifikationen und Systemanforderungen für Windows 11</value></data>
-  <data name="Media_EncryptionTitle" xml:space="preserve"><value>Geräteverschlüsselung ausgeschaltet lassen</value></data>
-  <data name="Media_EncryptionText" xml:space="preserve"><value>Die automatische Geräteverschlüsselung bleibt auf jedem PC aus, der von dieser ISO installiert wird: Wer das Laufwerk ausbaut, kann es lesen.</value></data>
-  <data name="Media_EncryptionDetail" xml:space="preserve"><value>Das Laufwerk wird nicht verschlüsselt, solange du BitLocker nicht selbst einschaltest. Microsoft empfiehlt, die Geräteverschlüsselung auf PCs, die sie unterstützen, eingeschaltet zu lassen.</value></data>
-  <data name="Media_EncryptionSource" xml:space="preserve"><value>Microsoft: BitLocker-Übersicht, Geräteverschlüsselung deaktivieren</value></data>
   <data name="Media_ReservedTitle" xml:space="preserve"><value>Kein reservierter Speicher</value></data>
   <data name="Media_ReservedText" xml:space="preserve"><value>Auf PCs, die von dieser ISO installiert werden, wird kein Platz für Updates freigehalten; ein Update kann auf einem vollen Laufwerk fehlschlagen.</value></data>
   <data name="Media_ReservedDetail" xml:space="preserve"><value>Microsoft dokumentiert diesen Wert nicht, und er wurde noch nicht in einer Testinstallation geprüft.</value></data>
   <data name="Media_UpgradesTitle" xml:space="preserve"><value>Spätere Upgrades auf nicht unterstützten PCs erlauben</value></data>
   <data name="Media_UpgradesText" xml:space="preserve"><value>PCs, die von dieser ISO installiert werden, nehmen spätere Upgrades mit der setup.exe einer neueren ISO ohne die Hardwareprüfungen an.</value></data>
   <data name="Media_UpgradesDetail" xml:space="preserve"><value>Einem PC, auf dem die setup.exe dieser ISO jetzt gestartet wird, hilft das nicht. Microsoft dokumentiert diesen Wert nicht mehr; Tunero hat ihn noch nicht getestet.</value></data>
-  <data name="Media_Field_preventDeviceEncryption" xml:space="preserve"><value>Geräteverschlüsselung ausgeschaltet lassen (derzeit nicht angeboten)</value></data>
+  <data name="Media_Field_preventDeviceEncryption" xml:space="preserve"><value>Geräteverschlüsselung ausgeschaltet lassen (diese Option gibt es nicht mehr)</value></data>
   <data name="Media_Field_noReservedStorage" xml:space="preserve"><value>Kein reservierter Speicher</value></data>
   <data name="Media_Field_allowUnsupportedUpgrades" xml:space="preserve"><value>Spätere Upgrades auf nicht unterstützten PCs erlauben</value></data>
   <data name="Media_SettingsFailed" xml:space="preserve"><value>Tunero konnte die Einstellungen nicht in das Windows-Abbild schreiben.</value></data>
@@ -2275,7 +2271,6 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Summary_Smaller" xml:space="preserve"><value>kleinere ISO-Datei</value></data>
   <data name="Media_Summary_Unsupported" xml:space="preserve"><value>nicht unterstützte PCs zulassen</value></data>
   <data name="Media_Summary_Upgrades" xml:space="preserve"><value>spätere Upgrades auf nicht unterstützten PCs erlauben</value></data>
-  <data name="Media_Summary_Encryption" xml:space="preserve"><value>Geräteverschlüsselung ausgeschaltet lassen</value></data>
   <data name="Media_Summary_Reserved" xml:space="preserve"><value>kein reservierter Speicher</value></data>
   <data name="Media_Review_Title" xml:space="preserve"><value>Diese ISO erstellen?</value></data>
   <data name="Media_Review_Summary" xml:space="preserve"><value>Quelle: {0}. Ausgabedatei: {1}</value></data>

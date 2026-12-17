@@ -145,7 +145,7 @@ public sealed class MediaBuildTests : IDisposable
         if (kind.Contains("unreviewed", StringComparison.Ordinal)) r = r with { RemoveUnreviewed = ["Contoso.Notes"] };
         if (kind.Contains("tunero", StringComparison.Ordinal)) r = WithTunero(r);
         if (kind.Contains("smaller", StringComparison.Ordinal)) r = Smaller(r);
-        if (kind.Contains("settings", StringComparison.Ordinal)) r = r with { Settings = new(true, true, false) };
+        if (kind.Contains("settings", StringComparison.Ordinal)) r = r with { Settings = new(true, false) };
         await Run(r);
         var begun = _steps.Progress.Where(p => p.Percent is null && p.Stage != MediaStage.Cleanup).Select(p => p.Stage).Distinct();
         Assert.Equal(MediaBuild.PlannedStages(r), begun);
@@ -167,9 +167,9 @@ public sealed class MediaBuildTests : IDisposable
     public async Task ImageChangesShareOneMountAndOneCommit()
     {
         _steps.Dism.Provisioned = ["Microsoft.BingNews_4.55.62231.0_neutral_~_8wekyb3d8bbwe"];
-        await Run(Download(apps: ["Microsoft.BingNews"]) with { Settings = Both });
+        await Run(Download(apps: ["Microsoft.BingNews"]) with { Settings = new(true, false) });
         Assert.Equal(1, Count("Mount install.wim 1"));
-        Assert.Equal(2, Count("Unmount commit")); // install.wim, then boot.wim for the PreventDeviceEncryption answer
+        Assert.Equal(1, Count("Unmount commit")); // Plain answers: boot.wim is not committed
         int[] order =
         [
             _steps.Calls.IndexOf("Mount install.wim 1"),
@@ -469,19 +469,6 @@ public sealed class MediaBuildTests : IDisposable
         var request = OwnIso() with { Answers = Plain with { UiLanguage = "fr-FR", SkipSetup = true, AccountName = "Anna" } };
         await Run(request);
         Assert.Equal(AnswerFile.Build(request.Answers with { UiLanguage = "de-DE" }), Encoding.UTF8.GetString(BootFiles()["Autounattend.xml"]));
-    }
-
-    /// <summary>Keep device encryption off alone: an answer file with only Microsoft's PreventDeviceEncryption setting, beside the registry value.</summary>
-    [Fact]
-    public async Task DeviceEncryptionOffAloneWritesAnAnswerFileWithOnlyItsSetting()
-    {
-        var request = Download() with { Settings = new MediaImageSettings(true, false, false) };
-        await Run(request);
-        var xml = Encoding.UTF8.GetString(BootFiles()["Autounattend.xml"]);
-        Assert.Equal(AnswerFile.Build(request.Answers, preventDeviceEncryption: true), xml);
-        var pass = Assert.Single(System.Xml.Linq.XDocument.Parse(xml).Root!.Elements());
-        Assert.Equal("specialize", (string?)pass.Attribute("pass"));
-        Assert.Equal(1, _steps.Hives["SYSTEM"].Get(@"ControlSet001\Control\BitLocker", "PreventDeviceEncryption"));
     }
 
     [Fact]
@@ -2354,13 +2341,17 @@ public sealed class MediaBuildTests : IDisposable
 
     // ---- Settings: values written into the registry of the mounted install.wim ----
 
-    private static MediaImageSettings Both => new(true, true, false);
+    /// <summary>Both settings, one in each hive; the one in SYSTEM needs Allow unsupported PCs.</summary>
+    private MediaRequest Both() => Download(answers: Plain with { AllowUnsupported = true }) with { Settings = new(true, true) };
+
+    /// <summary>The one setting in the SYSTEM hive.</summary>
+    private MediaRequest SystemSetting() => Download(answers: Plain with { AllowUnsupported = true }) with { Settings = new(false, true) };
 
     [Fact]
     public async Task SettingsAreWrittenReadBackAndUnloadedBeforeTheCommit()
     {
-        await Run(Download() with { Settings = Both });
-        Assert.Equal(1, _steps.Hives["SYSTEM"].Get(@"ControlSet001\Control\BitLocker", "PreventDeviceEncryption"));
+        await Run(Both());
+        Assert.Equal(1, _steps.Hives["SYSTEM"].Get(@"Setup\MoSetup", "AllowUpgradesWithUnsupportedTPMOrCPU"));
         Assert.Equal(0, _steps.Hives["SOFTWARE"].Get(@"Microsoft\Windows\CurrentVersion\ReserveManager", "ShippedWithReserves"));
         Assert.True(_steps.Calls.IndexOf("UnloadWritableHive SOFTWARE") < _steps.Calls.IndexOf("Unmount commit"));
         Assert.True(_steps.Calls.IndexOf("UnloadWritableHive SYSTEM") < _steps.Calls.IndexOf("CheckHealth"));
@@ -2372,12 +2363,12 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task SettingsAloneMountAndCommitTheImage()
     {
-        await Run(Download() with { Settings = new(true, false, false) });
+        await Run(Download() with { Settings = new(true, false) });
         Assert.Contains("Mount install.wim 1", _steps.Calls);
         Assert.Contains("Unmount commit", _steps.Calls);
         Assert.DoesNotContain(MediaStage.Apps, _steps.Progress.Select(p => p.Stage));
-        Assert.Equal(["LoadWritableHive SYSTEM", "UnloadWritableHive SYSTEM"], _steps.Calls.Where(c => c.Contains("WritableHive", StringComparison.Ordinal)));
-        Assert.False(_steps.Hives.ContainsKey("SOFTWARE"));
+        Assert.Equal(["LoadWritableHive SOFTWARE", "UnloadWritableHive SOFTWARE"], _steps.Calls.Where(c => c.Contains("WritableHive", StringComparison.Ordinal)));
+        Assert.False(_steps.Hives.ContainsKey("SYSTEM"));
     }
 
     /// <summary>A cleanup that is skipped for pending operations changed nothing: the settings still need the commit.</summary>
@@ -2385,26 +2376,16 @@ public sealed class MediaBuildTests : IDisposable
     public async Task SettingsAreCommittedWhenTheComponentCleanupIsSkipped()
     {
         _steps.Dism.ComponentCleanupFails = unchecked((int)0x800F0806);
-        await Run(Download() with { Settings = new(false, true, false) });
+        await Run(Download() with { Settings = new(true, false) });
         Assert.Contains("Unmount commit", _steps.Calls);
         Assert.DoesNotContain("Unmount discard", _steps.Calls.SkipWhile(c => c != "Mount install.wim 1").TakeWhile(c => c != "Mount boot.wim 2"));
-    }
-
-    /// <summary>The control set is the one SYSTEM names in Select\Current, never assumed.</summary>
-    [Fact]
-    public async Task TheControlSetComesFromSelectCurrent()
-    {
-        _steps.CurrentControlSet = 2;
-        await Run(Download() with { Settings = new(true, false, false) });
-        Assert.Equal(1, _steps.Hives["SYSTEM"].Get(@"ControlSet002\Control\BitLocker", "PreventDeviceEncryption"));
-        Assert.Null(_steps.Hives["SYSTEM"].Get(@"ControlSet001\Control\BitLocker", "PreventDeviceEncryption"));
     }
 
     [Fact]
     public async Task ASystemHiveWithoutSelectCurrentFailsAtSettings()
     {
         _steps.CurrentControlSet = null;
-        await FailsAt(Download() with { Settings = new(true, false, false) }, MediaStage.Settings, "Media_SettingsFailed");
+        await FailsAt(SystemSetting(), MediaStage.Settings, "Media_SettingsFailed");
         Assert.Contains("Unmount discard", _steps.Calls);
         AssertCleanedUp();
     }
@@ -2413,7 +2394,7 @@ public sealed class MediaBuildTests : IDisposable
     public async Task AValueThatDoesNotReadBackFailsAtSettings()
     {
         _steps.HiveDropsWrites = true;
-        await FailsAt(Download() with { Settings = new(true, false, false) }, MediaStage.Settings, "Media_SettingsFailed");
+        await FailsAt(SystemSetting(), MediaStage.Settings, "Media_SettingsFailed");
         Assert.DoesNotContain("Unmount commit", _steps.Calls);
         AssertCleanedUp();
     }
@@ -2422,7 +2403,7 @@ public sealed class MediaBuildTests : IDisposable
     public async Task AHiveThatCannotBeLoadedFailsAtSettings()
     {
         _steps.WritableHiveLoadFails = true;
-        await FailsAt(Download() with { Settings = new(false, true, false) }, MediaStage.Settings, "Media_SettingsFailed");
+        await FailsAt(Download() with { Settings = new(true, false) }, MediaStage.Settings, "Media_SettingsFailed");
         AssertCleanedUp();
     }
 
@@ -2431,7 +2412,7 @@ public sealed class MediaBuildTests : IDisposable
     {
         using var stop = new CancellationTokenSource();
         _steps.StopOnHiveLoad = stop;
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Run(Download() with { Settings = Both }, stop.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Run(Both(), stop.Token));
         var unload = _steps.Calls.IndexOf("UnloadWritableHive SYSTEM");
         Assert.True(unload > 0 && unload < _steps.Calls.IndexOf("Unmount discard"));
         Assert.DoesNotContain("Unmount commit", _steps.Calls);
@@ -2444,7 +2425,7 @@ public sealed class MediaBuildTests : IDisposable
     {
         _steps.HiveUnloadGivesUp = true;
         _steps.HiveDropsWrites = true;
-        await FailsAt(Download() with { Settings = new(true, false, false) }, MediaStage.Settings, "Media_SettingsFailed");
+        await FailsAt(SystemSetting(), MediaStage.Settings, "Media_SettingsFailed");
         var calls = _steps.Calls.SkipWhile(c => c != "LoadWritableHive SYSTEM").ToList();
         var leftover = calls.IndexOf("UnloadLeftoverHives");
         Assert.True(leftover > 0 && leftover < calls.IndexOf("Unmount discard"));
@@ -2456,7 +2437,7 @@ public sealed class MediaBuildTests : IDisposable
     public async Task AHiveThatStaysLoadedAfterTheWritesFailsAtSettings()
     {
         _steps.HiveUnloadGivesUp = true;
-        await FailsAt(Download() with { Settings = new(true, false, false) }, MediaStage.Settings, "Media_SettingsFailed");
+        await FailsAt(SystemSetting(), MediaStage.Settings, "Media_SettingsFailed");
         Assert.DoesNotContain("Unmount commit", _steps.Calls);
         Assert.DoesNotContain("ComponentCleanup", _steps.Calls);
         var calls = _steps.Calls.SkipWhile(c => c != "LoadWritableHive SYSTEM").ToList();
@@ -2476,7 +2457,7 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task AllowUnsupportedUpgradesWritesMoSetup()
     {
-        await Run(Download(answers: Plain with { AllowUnsupported = true }) with { Settings = new(false, false, true) });
+        await Run(Download(answers: Plain with { AllowUnsupported = true }) with { Settings = new(false, true) });
         Assert.Equal(1, _steps.Hives["SYSTEM"].Get(@"Setup\MoSetup", "AllowUpgradesWithUnsupportedTPMOrCPU"));
         Assert.Null(_steps.Hives["SYSTEM"].Get(@"ControlSet001\Setup\MoSetup", "AllowUpgradesWithUnsupportedTPMOrCPU"));
         Assert.False(_steps.Hives.ContainsKey("SOFTWARE"));
@@ -2485,7 +2466,7 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task AllowUnsupportedUpgradesNeedsAllowUnsupported()
     {
-        await Assert.ThrowsAsync<ArgumentException>(() => Run(Download() with { Settings = new(false, false, true) }));
+        await Assert.ThrowsAsync<ArgumentException>(() => Run(Download() with { Settings = new(false, true) }));
         Assert.Empty(_steps.Calls);
     }
 
@@ -2494,13 +2475,11 @@ public sealed class MediaBuildTests : IDisposable
     {
         Assert.Empty(MediaImageSettings.Values(MediaImageSettings.None, "ControlSet001"));
         Assert.False(MediaImageSettings.None.Any);
-        Assert.True(new MediaImageSettings(false, false, true).Any);
-        Assert.Equal([("SYSTEM", @"ControlSet003\Control\BitLocker", "PreventDeviceEncryption", 1)],
-            MediaImageSettings.Values(new(true, false, false), "ControlSet003"));
+        Assert.True(new MediaImageSettings(false, true).Any);
         Assert.Equal([("SOFTWARE", @"Microsoft\Windows\CurrentVersion\ReserveManager", "ShippedWithReserves", 0)],
-            MediaImageSettings.Values(new(false, true, false), "ControlSet003"));
+            MediaImageSettings.Values(new(true, false), "ControlSet003"));
         Assert.Equal([("SYSTEM", @"Setup\MoSetup", "AllowUpgradesWithUnsupportedTPMOrCPU", 1)],
-            MediaImageSettings.Values(new(false, false, true), "ControlSet003"));
+            MediaImageSettings.Values(new(false, true), "ControlSet003"));
     }
 
     /// <summary>

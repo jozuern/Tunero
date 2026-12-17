@@ -38,8 +38,10 @@ public sealed record MediaDroppedValue(string Field, string? Item = null);
 ///   "removeParts": absent, null or [] only (the option to remove optional Windows parts was removed on 2026-12-17: an
 ///   ISO built with it did not finish Windows setup in a test; a file with a part is refused),
 ///   "compression": "wim" (default, faster build) or "recovery" (install.esd, smaller ISO, longer build),
-///   "preventDeviceEncryption": false, "noReservedStorage": false, "allowUnsupportedUpgrades": false (true writes the setting
-///   into install.wim; the last one needs "allowUnsupported": true),
+///   "preventDeviceEncryption": absent, null or false only (Keep device encryption off was removed on 2026-12-17: in a test
+///   the drive was encrypted anyway; true is refused),
+///   "noReservedStorage": false, "allowUnsupportedUpgrades": false (true writes the setting into install.wim; the last one
+///   needs "allowUnsupported": true),
 ///   "imageIndex": 3 (own ISO only: the image's number in the ISO, for an ISO with several images of one edition;
 ///   absent or null finds the first image of the edition) }
 /// </code>
@@ -64,9 +66,6 @@ public sealed record MediaRequestFile(
 
     /// <summary>How the install image is stored (<see cref="MediaChoices.Compression"/>); the file's "compression" is "wim" or "recovery".</summary>
     public MediaCompression Compression { get; init; } = MediaCompression.Wim;
-
-    /// <summary>Expert: keep automatic device encryption off in the image (<see cref="MediaImageSettings.PreventDeviceEncryption"/>).</summary>
-    public bool PreventDeviceEncryption { get; init; }
 
     /// <summary>Expert: keep no space reserved for updates in the image (<see cref="MediaImageSettings.NoReservedStorage"/>).</summary>
     public bool NoReservedStorage { get; init; }
@@ -97,12 +96,12 @@ public sealed record MediaRequestFile(
 
     /// <summary>
     /// Fields of options that were removed: a file of an earlier version may still hold them. Only "none" is accepted
-    /// (absent, null or []); anything else is refused like a wrong value and named by its Media_Field_ label.
+    /// (absent, null, [] or false); anything else is refused like a wrong value and named by its Media_Field_ label.
     /// </summary>
     public static IReadOnlyList<string> RemovedFieldNames => Removed;
 
-    private static readonly string[] Fields = ["source", "language", "edition", "removeApps", "skipSetup", "profile", "allowUnsupported", "output", "appLanguage", "theme", "installApps", "removeUnreviewed", "compression", "preventDeviceEncryption", "noReservedStorage", "allowUnsupportedUpgrades", "imageIndex"];
-    private static readonly string[] Removed = ["removeParts"];
+    private static readonly string[] Fields = ["source", "language", "edition", "removeApps", "skipSetup", "profile", "allowUnsupported", "output", "appLanguage", "theme", "installApps", "removeUnreviewed", "compression", "noReservedStorage", "allowUnsupportedUpgrades", "imageIndex"];
+    private static readonly string[] Removed = ["removeParts", "preventDeviceEncryption"];
     private static readonly string[] AppLanguages = ["en", "de"];
     private static readonly string[] Themes = ["System", "Light", "Dark"];
     private static readonly string[] SetupFields = ["accountName", "region", "keyboard"];
@@ -187,7 +186,7 @@ public sealed record MediaRequestFile(
             name => Debloat.DebloatService.IsSafeName(name) && !appx.Apps.Any(a => a.Matches(name)) && !appx.IsProtected(name) && !appx.IsUnreviewedExcluded(name) ? name : null,
             "is in the reviewed list, protected, a part of Windows or not a package name");
 
-        RemovedParts(root);
+        RemovedOptions(root);
 
         var upgrades = OptionalBool(root, "allowUnsupportedUpgrades");
         if (upgrades && !unsupported.GetBoolean())
@@ -199,7 +198,6 @@ public sealed record MediaRequestFile(
             InstallApps = install,
             RemoveUnreviewed = unreviewed,
             Compression = CompressionOf(root),
-            PreventDeviceEncryption = OptionalBool(root, "preventDeviceEncryption"),
             NoReservedStorage = OptionalBool(root, "noReservedStorage"),
             AllowUnsupportedUpgrades = upgrades,
             ImageIndex = imageIndex,
@@ -285,7 +283,6 @@ public sealed record MediaRequestFile(
             InstallApps = choices.InstallApps.ToList(),
             RemoveUnreviewed = choices.RemoveUnreviewed.ToList(),
             Compression = choices.Compression,
-            PreventDeviceEncryption = choices.Settings.PreventDeviceEncryption,
             NoReservedStorage = choices.Settings.NoReservedStorage,
             AllowUnsupportedUpgrades = choices.Settings.AllowUnsupportedUpgrades,
             ImageIndex = download is null ? choices.IsoIndex : null,
@@ -318,7 +315,6 @@ public sealed record MediaRequestFile(
             InstallApps = r.FirstSignIn?.Apps?.ToList() ?? [],
             RemoveUnreviewed = r.RemoveUnreviewed.ToList(),
             Compression = r.Compression,
-            PreventDeviceEncryption = r.Settings.PreventDeviceEncryption,
             NoReservedStorage = r.Settings.NoReservedStorage,
             AllowUnsupportedUpgrades = r.Settings.AllowUnsupportedUpgrades,
             ImageIndex = download is null ? r.IsoIndex : null,
@@ -346,7 +342,6 @@ public sealed record MediaRequestFile(
         root["installApps"] = new JsonArray(InstallApps.Select(a => (JsonNode?)a).ToArray());
         root["removeUnreviewed"] = new JsonArray(RemoveUnreviewed.Select(a => (JsonNode?)a).ToArray());
         root["compression"] = Compression == MediaCompression.Recovery ? RecoveryName : WimName;
-        root["preventDeviceEncryption"] = PreventDeviceEncryption;
         root["noReservedStorage"] = NoReservedStorage;
         root["allowUnsupportedUpgrades"] = AllowUnsupportedUpgrades;
         root["imageIndex"] = ImageIndex;
@@ -385,7 +380,7 @@ public sealed record MediaRequestFile(
             InstallApps = InstallApps,
             RemoveUnreviewed = RemoveUnreviewed,
             Compression = Compression,
-            Settings = new MediaImageSettings(PreventDeviceEncryption, NoReservedStorage, AllowUnsupportedUpgrades),
+            Settings = new MediaImageSettings(NoReservedStorage, AllowUnsupportedUpgrades),
         };
     }
 
@@ -429,16 +424,19 @@ public sealed record MediaRequestFile(
     }
 
     /// <summary>
-    /// "removeParts" of a file written before the option was removed (2026-12-17): absent, null or [] is accepted; a part
-    /// is refused as a whole field (the remembered choices leave it out and name it), since an ISO without it would not be
-    /// what the file asks for.
+    /// The fields of options removed on 2026-12-17 (<see cref="RemovedFieldNames"/>) in a file of an earlier version: absent,
+    /// null, [] (removeParts) or false (preventDeviceEncryption) is accepted; anything else is refused as a whole field (the
+    /// remembered choices leave it out and name it), since an ISO without the option would not be what the file asks for.
     /// </summary>
-    private static void RemovedParts(JsonElement obj)
+    private static void RemovedOptions(JsonElement obj)
     {
-        if (!obj.TryGetProperty("removeParts", out var value) || value.ValueKind == JsonValueKind.Null
-            || value.ValueKind == JsonValueKind.Array && value.GetArrayLength() == 0) return;
-        throw new MediaRequestFileException("removeParts",
-            "the option to remove optional Windows parts was removed (an ISO built with it did not finish Windows setup in a test); use [] or leave the field out");
+        if (obj.TryGetProperty("removeParts", out var parts) && parts.ValueKind != JsonValueKind.Null
+            && !(parts.ValueKind == JsonValueKind.Array && parts.GetArrayLength() == 0))
+            throw new MediaRequestFileException("removeParts",
+                "the option to remove optional Windows parts was removed (an ISO built with it did not finish Windows setup in a test); use [] or leave the field out");
+        if (obj.TryGetProperty("preventDeviceEncryption", out var encryption) && encryption.ValueKind is not (JsonValueKind.Null or JsonValueKind.False))
+            throw new MediaRequestFileException("preventDeviceEncryption",
+                "the option to keep device encryption off was removed (in a test the drive was encrypted anyway); use false or leave the field out");
     }
 
     /// <summary>The optional "imageIndex" of an own ISO: absent or null finds the image by the edition; a download has none.</summary>

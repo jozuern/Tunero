@@ -370,8 +370,7 @@ public sealed partial class InstallMediaViewModel
             RemoveUnreviewed = RemoveUnreviewed && !UseDownload ? UnreviewedRows.Where(r => r.IsChecked).Select(r => r.Key).ToList() : [],
             InstallApps = InstallApps && tunero is not null ? InstallRows.Where(r => r.IsChecked).Select(r => r.Key).ToList() : [],
             Compression = SmallerIso ? MediaCompression.Recovery : MediaCompression.Wim,
-            // Keep device encryption off is hidden until a VM test shows it works (it did not on 2026-12-17): never from the page.
-            Settings = new MediaImageSettings(PreventDeviceEncryption: false, NoReservedStorage, AllowUnsupported && AllowUnsupportedUpgrades),
+            Settings = new MediaImageSettings(NoReservedStorage, AllowUnsupported && AllowUnsupportedUpgrades),
         };
     }
 

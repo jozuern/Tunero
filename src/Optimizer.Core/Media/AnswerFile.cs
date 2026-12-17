@@ -23,10 +23,7 @@ public sealed record AnswerChoices(
 /// microsoft-windows-shell-setup-autologon-logoncount (known issue: Windows adds 1 to LogonCount, so one automatic
 /// logon needs LogonCount 1 plus the AutoLogonCount reg command),
 /// microsoft-windows-setup-runsynchronous-runsynchronouscommand (windowsPE pass, Order and Path),
-/// microsoft-windows-international-core-winpe and microsoft-windows-international-core (languages and locales),
-/// microsoft-windows-securestartup-filterdriver-preventdeviceencryption (specialize pass; Microsoft's page for the component
-/// calls its settings OEM manufacturing only and names Windows 8, so it is written only for Keep device encryption off,
-/// which the page hides until a VM test shows that it works).
+/// microsoft-windows-international-core-winpe and microsoft-windows-international-core (languages and locales).
 /// </summary>
 public static class AnswerFile
 {
@@ -38,19 +35,8 @@ public static class AnswerFile
 
     private static readonly string[] LabConfigValues = ["BypassTPMCheck", "BypassSecureBootCheck", "BypassCPUCheck", "BypassRAMCheck"];
 
-    /// <summary>
-    /// Whether the media needs an answer file: for skipped setup questions, unsupported PCs, the Tunero copy or
-    /// <paramref name="preventDeviceEncryption"/>.
-    /// </summary>
-    public static bool Needed(AnswerChoices c, bool preventDeviceEncryption) =>
-        c.SkipSetup || c.AllowUnsupported || c.FirstSignInTunero || preventDeviceEncryption;
-
-    /// <summary>
-    /// The answer file as text. The declaration says utf-8, so write the string to disk as UTF-8. With
-    /// <paramref name="preventDeviceEncryption"/> it also sets PreventDeviceEncryption in the specialize pass; when that is
-    /// all it has to do, it holds only that (no windowsPE settings, so Setup asks for its language as without a file).
-    /// </summary>
-    public static string Build(AnswerChoices c, bool preventDeviceEncryption = false)
+    /// <summary>The answer file as text. The declaration says utf-8, so write the string to disk as UTF-8.</summary>
+    public static string Build(AnswerChoices c)
     {
         ArgumentNullException.ThrowIfNull(c);
         // Any other value (like "x64") makes Setup ignore every component without a message.
@@ -65,19 +51,6 @@ public static class AnswerFile
 
         var root = new XElement(Ns + "unattend", new XAttribute(XNamespace.Xmlns + "wcm", Wcm.NamespaceName));
 
-        if (c.SkipSetup || c.AllowUnsupported || c.FirstSignInTunero || !preventDeviceEncryption) root.Add(WindowsPe(c));
-        if (preventDeviceEncryption)
-        {
-            root.Add(new XElement(Ns + "settings", new XAttribute("pass", "specialize"),
-                Component(c, "Microsoft-Windows-SecureStartup-FilterDriver", new XElement(Ns + "PreventDeviceEncryption", "true"))));
-        }
-        AddOobe(root, c);
-        return Text(root);
-    }
-
-    /// <summary>The windowsPE pass: Setup's language and locales, and the hardware checks it skips for unsupported PCs.</summary>
-    private static XElement WindowsPe(AnswerChoices c)
-    {
         var winPe = new XElement(Ns + "settings", new XAttribute("pass", "windowsPE"));
         winPe.Add(Component(c, "Microsoft-Windows-International-Core-WinPE",
             new XElement(Ns + "SetupUILanguage", new XElement(Ns + "UILanguage", c.UiLanguage)),
@@ -96,12 +69,8 @@ public static class AnswerFile
             }
             winPe.Add(Component(c, "Microsoft-Windows-Setup", commands));
         }
-        return winPe;
-    }
+        root.Add(winPe);
 
-    /// <summary>The oobeSystem pass: the account and setup questions and the first sign-in commands.</summary>
-    private static void AddOobe(XElement root, AnswerChoices c)
-    {
         if (c.SkipSetup || c.FirstSignInTunero)
         {
             var oobe = new XElement(Ns + "settings", new XAttribute("pass", "oobeSystem"));
@@ -150,10 +119,7 @@ public static class AnswerFile
             oobe.Add(shell);
             root.Add(oobe);
         }
-    }
 
-    private static string Text(XElement root)
-    {
         var doc = new XDocument(new XDeclaration("1.0", "utf-8", null), root);
         using var writer = new Utf8StringWriter();
         doc.Save(writer);

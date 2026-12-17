@@ -15,7 +15,6 @@
 - **Website:** short laptop browser windows no longer cut the headline or pile notifications over the widget, Start's search finds winget, uninstall, Windows versions and the bug form, the demo's tweaks and the rating board link to their sources, and the details page has jump links, two more questions and a way to send the link from a phone to the PC.
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
 - **Windows install media:** the Smaller ISO option names what it saved in a test (6.6 GB instead of 8.5 GB, about 40 minutes longer); Faster build stays the default.
-- **Windows install media:** Keep device encryption off is hidden for now: in a test the drive of a PC installed from such an ISO was encrypted anyway. It comes back once a test shows that it works; a choices file with it on is not loaded.
 - **Search:** finds the words people type for cleaning up, slow starts, removing programs, antivirus and undo, in English and German; German keywords with umlauts match again.
 - **Changes:** a card next to System Protection shows where Tunero's own backup of the original values is, with Open folder.
 - **Text size:** Settings has a Text size (100 to 150 %) that scales pages and dialogs; by default it follows Windows' own Text size, which WPF apps otherwise ignore.
@@ -46,6 +45,7 @@
 ### Removed
 
 - **Windows install media:** Remove optional Windows parts is gone: in a test an ISO built with it did not finish Windows setup, and it saved only 3 MB. An ISO you built with it may stop at "Why did my PC restart?"; build it again without the parts. A choices file that lists parts is not loaded.
+- **Windows install media:** Keep device encryption off is gone: in a test the drive of a PC installed from such an ISO was encrypted anyway. A choices file with it on is not loaded.
 
 ### Fixed
 

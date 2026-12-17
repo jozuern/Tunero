@@ -113,17 +113,13 @@ public sealed class InstallMediaSummaryTests
     public void TheImageSettingsAppearInTheBarTheReviewAndTheWarningsOnlyWhenOn()
     {
         var off = Choices();
-        Assert.DoesNotContain(Loc.Instance["Media_Summary_Encryption"], Changes(off), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(Loc.Instance["Media_Summary_Reserved"], Changes(off), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(InstallMediaSummary.Review(off, "Windows 11 Pro", null).Changes, l => l.Target == Loc.Instance["Media_ReservedTitle"]);
 
-        var on = off with { Settings = new(true, true, false) };
-        var bar = Changes(on);
-        Assert.Contains(Loc.Instance["Media_Summary_Encryption"], bar, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(Loc.Instance["Media_Summary_Reserved"], bar, StringComparison.OrdinalIgnoreCase);
+        var on = off with { Settings = new(true, false) };
+        Assert.Contains(Loc.Instance["Media_Summary_Reserved"], Changes(on), StringComparison.OrdinalIgnoreCase);
         var review = InstallMediaSummary.Review(on, "Windows 11 Pro", null);
-        Assert.Contains(review.Changes, l => l.Target == Loc.Instance["Media_EncryptionTitle"] && l.After == Loc.Instance["Feature_On"]);
         Assert.Contains(review.Changes, l => l.Target == Loc.Instance["Media_ReservedTitle"] && l.After == Loc.Instance["Feature_On"]);
-        Assert.Contains(review.Warnings, w => w.Contains(Loc.Instance["Media_EncryptionText"], StringComparison.Ordinal));
         Assert.Contains(review.Warnings, w => w.Contains(Loc.Instance["Media_ReservedText"], StringComparison.Ordinal));
         // The review says what the folded card says too: the value is not documented and not yet tested.
         Assert.Contains(review.Warnings, w => w.Contains(Loc.Instance["Media_ReservedDetail"], StringComparison.Ordinal));
@@ -135,7 +131,7 @@ public sealed class InstallMediaSummaryTests
         var off = Choices(allowUnsupported: true);
         Assert.DoesNotContain(Loc.Instance["Media_Summary_Upgrades"], Changes(off), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(InstallMediaSummary.Review(off, "Windows 11 Pro", null).Changes, l => l.Target == Loc.Instance["Media_UpgradesTitle"]);
-        var on = off with { Settings = new(false, false, true) };
+        var on = off with { Settings = new(false, true) };
         Assert.Contains(Loc.Instance["Media_Summary_Upgrades"], Changes(on), StringComparison.OrdinalIgnoreCase);
         var review = InstallMediaSummary.Review(on, "Windows 11 Pro", null);
         Assert.Contains(review.Changes, l => l.Target == Loc.Instance["Media_UpgradesTitle"] && l.After == Loc.Instance["Feature_On"]);

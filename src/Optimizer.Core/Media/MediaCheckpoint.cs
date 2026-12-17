@@ -88,7 +88,8 @@ public sealed record MediaCheckpoint(CheckpointKind Kind, string RequestHash, st
             // still resume. A build saved with parts does not (its list was not empty).
             ["removeParts"] = new JsonArray(),
             ["compression"] = r.Compression.ToString(),
-            ["preventDeviceEncryption"] = r.Settings.PreventDeviceEncryption,
+            // Keep device encryption off was removed on 2026-12-17: always off, kept like removeParts.
+            ["preventDeviceEncryption"] = false,
             ["noReservedStorage"] = r.Settings.NoReservedStorage,
             ["allowUnsupportedUpgrades"] = r.Settings.AllowUnsupportedUpgrades,
             ["answers"] = new JsonObject

@@ -45,7 +45,7 @@ public sealed class MediaCheckpointTests : IDisposable
         {
             a with { Edition = "Core" },
             a with { Compression = MediaCompression.Recovery },
-            a with { Settings = new MediaImageSettings(true, false, false) },
+            a with { Settings = new MediaImageSettings(true, false) },
             a with { Answers = a.Answers with { SkipSetup = true, AccountName = "Anna" } },
             a with { Source = new MediaSource(Esd with { Sha256 = new string('b', 64) }, null, null) },
             a with { Source = new MediaSource(null, @"C:\iso\Win11.iso", null), IsoIndex = 2 },
@@ -160,7 +160,7 @@ public sealed class MediaCheckpointTests : IDisposable
         {
             InstallApps = ["Mozilla.Firefox"],
             Compression = MediaCompression.Recovery,
-            Settings = new MediaImageSettings(true, true, true),
+            Settings = new MediaImageSettings(true, true),
         };
         Assert.Equal(MediaRequestFile.FromChoices(choices, null, null).ToJson(), MediaRequestFile.FromRequest(choices.ToRequest()).ToJson());
         var own = choices with { Source = new MediaSource(null, @"C:\iso\Win11.iso", null), Edition = "Windows 11 Pro", IsoIndex = 2, IsoLanguage = "de-DE", Tunero = null, InstallApps = [], RemoveUnreviewed = ["Contoso.Notes"] };

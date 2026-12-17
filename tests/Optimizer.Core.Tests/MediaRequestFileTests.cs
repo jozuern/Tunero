@@ -362,21 +362,18 @@ public sealed class MediaRequestFileTests : IDisposable
     {
         var json = Download();
         Assert.Equal(MediaImageSettings.None, Parse(json).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark").Settings);
-        json["preventDeviceEncryption"] = null;
         json["noReservedStorage"] = null;
         Assert.Equal(MediaImageSettings.None, Parse(json).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark").Settings);
-        json["preventDeviceEncryption"] = true;
         json["noReservedStorage"] = false;
-        var request = Parse(json).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark").ToRequest();
-        Assert.Equal(new MediaImageSettings(true, false, false), request.Settings);
+        Assert.Equal(MediaImageSettings.None, Parse(json).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark").Settings);
         json["noReservedStorage"] = true;
-        Assert.Equal(new MediaImageSettings(true, true, false), Parse(json).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark").Settings);
+        var request = Parse(json).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark").ToRequest();
+        Assert.Equal(new MediaImageSettings(true, false), request.Settings);
     }
 
     [Theory]
-    [InlineData("preventDeviceEncryption", "\"yes\"")]
-    [InlineData("preventDeviceEncryption", "1")]
     [InlineData("noReservedStorage", "\"true\"")]
+    [InlineData("noReservedStorage", "1")]
     [InlineData("noReservedStorage", "[]")]
     public void ABadImageSettingIsRefusedByName(string field, string value)
     {
@@ -395,7 +392,7 @@ public sealed class MediaRequestFileTests : IDisposable
         Assert.False(Parse(json).AllowUnsupportedUpgrades);
         json["allowUnsupportedUpgrades"] = true;
         var request = Parse(json).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark").ToRequest();
-        Assert.Equal(new MediaImageSettings(false, false, true), request.Settings);
+        Assert.Equal(new MediaImageSettings(false, true), request.Settings);
         json["allowUnsupported"] = false;
         var refused = Refused(json);
         Assert.Equal("allowUnsupportedUpgrades", refused.Field);
@@ -419,12 +416,12 @@ public sealed class MediaRequestFileTests : IDisposable
     public void ABadImageSettingIsDroppedAndNamedWhenKeepingWhatFits()
     {
         var json = Download();
-        json["preventDeviceEncryption"] = "yes";
-        json["noReservedStorage"] = true;
+        json["noReservedStorage"] = "yes";
+        json["compression"] = "recovery";
         var file = MediaRequestFile.ParseKeepingWhatFits(json.ToJsonString(), Keyboards);
-        Assert.Equal([new("preventDeviceEncryption")], file.Dropped);
-        Assert.False(file.PreventDeviceEncryption);
-        Assert.True(file.NoReservedStorage);
+        Assert.Equal([new("noReservedStorage")], file.Dropped);
+        Assert.False(file.NoReservedStorage);
+        Assert.Equal(MediaCompression.Recovery, file.Compression);
     }
 
     [Theory]
@@ -656,9 +653,9 @@ public sealed class MediaRequestFileTests : IDisposable
             RemoveApps = MediaChoices.PageApps(CatalogData.Current.Appx, MediaChoices.MeasuredApps(CatalogData.Current.MediaImages, Files[1])).Select(a => a.Name).Take(5).ToList(),
         },
         "recovery" => Choices(new MediaSource(Files[1], null, null)) with { Compression = MediaCompression.Recovery },
-        "settings" => Choices(new MediaSource(Files[1], null, null)) with { Settings = new(true, true, false) },
-        "upgrades" => Choices(new MediaSource(Files[1], null, null)) with { AllowUnsupported = true, Settings = new(false, false, true) },
-        "encryptionOnly" => Choices(new MediaSource(Files[1], null, null)) with { Settings = new(true, false, false) },
+        "settings" => Choices(new MediaSource(Files[1], null, null)) with { AllowUnsupported = true, Settings = new(true, true) },
+        "reservedOnly" => Choices(new MediaSource(Files[1], null, null)) with { Settings = new(true, false) },
+        "upgrades" => Choices(new MediaSource(Files[1], null, null)) with { AllowUnsupported = true, Settings = new(false, true) },
         _ => Choices(new MediaSource(null, OwnIso(), null)) with
         {
             SkipSetup = false, AccountName = null, Region = null, Keyboard = null, AllowUnsupported = false, Tunero = null, RemoveApps = [],
@@ -673,7 +670,7 @@ public sealed class MediaRequestFileTests : IDisposable
     [InlineData("allOff")]
     [InlineData("recovery")]
     [InlineData("settings")]
-    [InlineData("encryptionOnly")]
+    [InlineData("reservedOnly")]
     [InlineData("upgrades")]
     public void ChoicesRoundTripThroughTheRequestFile(string name)
     {
@@ -790,6 +787,51 @@ public sealed class MediaRequestFileTests : IDisposable
         var file = MediaRequestFile.ParseKeepingWhatFits(json.ToJsonString(), Keyboards);
         Assert.Equal([new MediaDroppedValue("removeParts")], file.Dropped);
         Assert.Contains("removeParts", file.StandIns);
+        Assert.Equal("Anna", file.SkipSetup?.AccountName);
+    }
+
+    /// <summary>
+    /// Keep device encryption off was removed (2026-12-17; in a test the drive was encrypted anyway): a file of an earlier
+    /// version may hold the field, as off only.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("null")]
+    [InlineData("false")]
+    public void RemovedDeviceEncryptionIsAcceptedOnlyAsOff(string? value)
+    {
+        var json = Download();
+        if (value is not null) json["preventDeviceEncryption"] = JsonNode.Parse(value);
+        Assert.Equal(MediaImageSettings.None, Parse(json).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark").Settings);
+        Assert.DoesNotContain("preventDeviceEncryption", JsonNode.Parse(Parse(json).ToJson())!.AsObject().Select(p => p.Key));
+        Assert.DoesNotContain("preventDeviceEncryption", MediaRequestFile.FieldNames);
+        Assert.Contains("preventDeviceEncryption", MediaRequestFile.RemovedFieldNames);
+    }
+
+    [Theory]
+    [InlineData("true")]
+    [InlineData("\"yes\"")]
+    [InlineData("1")]
+    public void DeviceEncryptionOffIsRefusedAndTheRemovedOptionNamed(string value)
+    {
+        var json = Download();
+        json["preventDeviceEncryption"] = JsonNode.Parse(value);
+        var refused = Refused(json);
+        Assert.Equal("preventDeviceEncryption", refused.Field);
+        Assert.Null(refused.Item);
+        Assert.Contains("was removed", refused.Message);
+    }
+
+    [Fact]
+    public void RememberedDeviceEncryptionOffIsDroppedAndNamedTheRestIsKept()
+    {
+        var json = Download();
+        json["preventDeviceEncryption"] = true;
+        json["noReservedStorage"] = true;
+        var file = MediaRequestFile.ParseKeepingWhatFits(json.ToJsonString(), Keyboards);
+        Assert.Equal([new MediaDroppedValue("preventDeviceEncryption")], file.Dropped);
+        Assert.Contains("preventDeviceEncryption", file.StandIns);
+        Assert.True(file.NoReservedStorage);
         Assert.Equal("Anna", file.SkipSetup?.AccountName);
     }
 
