@@ -201,6 +201,17 @@ public sealed class DialogTextTests
         Assert.Equal("16.12.2026 20:14, 9 values", (row with { StateText = "" }).MetaText);
     }
 
+    /// <summary>The impact filter counts per level and leaves out levels no tweak reaches, but never the chosen one.</summary>
+    [Fact]
+    public void TheImpactFilterOffersOnlyLevelsWithTweaks()
+    {
+        var options = Optimizer.App.ViewModels.MainViewModel.ImpactOptions([0, 1, 1, 2], chosen: 4);
+        Assert.Equal([0, 1, 2, 4], options.Select(o => o.Min));
+        Assert.EndsWith("(3)", options[1].Text);
+        Assert.EndsWith("(0)", options[3].Text);
+        Assert.Equal([0, 1, 2, 3, 4, 5], Optimizer.App.ViewModels.MainViewModel.ImpactOptions(null, 0).Select(o => o.Min));
+    }
+
     private sealed class ThrowingRestorePoints : Optimizer.Core.Backup.IRestorePoints
     {
         public bool? IsEnabled() => throw new InvalidOperationException("WMI is not available");

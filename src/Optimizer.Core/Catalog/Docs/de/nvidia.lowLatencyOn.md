@@ -13,7 +13,7 @@ Ist die Grafikkarte der Engpass, verzögert jedes Bild in der Warteschlange den 
 Laut NVIDIA wirken die Latenzmodi am stärksten, wenn ein Spiel bei etwa 60 bis 100 FPS von der Grafikkarte begrenzt wird; DirectX-12- und Vulkan-Spiele steuern ihre Warteschlange selbst [1]. Für Spiele mit NVIDIA Reflex empfiehlt NVIDIA Reflex statt der Latenzeinstellung des Treibers [3].
 
 ## Nachteile & Risiken
-In CPU-limitierten Spielen kann eine kürzere Warteschlange die Framerate leicht senken oder die Frametimes ungleichmäßiger machen. Die Stufe „Ultra“ wird hier nicht angeboten.
+In CPU-limitierten Spielen kann eine kürzere Warteschlange die Framerate leicht senken oder die Frametimes ungleichmäßiger machen. Die Stufe „Ultra“ wird hier nicht angeboten: Die Treibereinstellung dahinter steht nicht in NVIDIAs öffentlicher Liste der Treibereinstellungen [4], deshalb schreibt Tunero sie nicht. Wähle Ultra in der NVIDIA-Systemsteuerung oder schalte Reflex in Spielen ein, die es haben.
 
 ## Wann du es nicht nutzen solltest
 In Spielen mit NVIDIA Reflex (schalte dort Reflex ein [3]) oder wenn die Frametimes ungleichmäßig werden.

@@ -13,7 +13,7 @@ public sealed record StoredValue(bool Existed, string? Kind = null, string? Data
     /// The value for people: a whole registry key by its size, a deleted startup file (its bytes stay in the backup) by its
     /// size and a deleted task (its XML) by the program it ran, never the raw content (megabytes of Base64 in a dialog).
     /// </summary>
-    public string Display => !Existed ? "(not set)" : Kind switch
+    public string Display => !Existed ? Kind == NvidiaDrsAction.StoredKind ? "(driver default)" : "(not set)" : Kind switch
     {
         "regkey" => RegistryKeyAction.Summary(Data),
         "file" => FormattableString.Invariant($"@file:{Base64Bytes(Data)}"),

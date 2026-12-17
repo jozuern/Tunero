@@ -170,12 +170,22 @@ public sealed partial class SearchEngine
             var page = DocStore.GetOrEnglish(t.DocId, lang);
             var title = page?.Title ?? t.Id;
             if (t.Subject is { Length: > 0 } subject) title = $"{title}: {subject}";
-            var keywords = new List<string> { t.Id, t.Category };
-            if (t.Subject is { Length: > 0 }) keywords.Add(t.Subject);
-            keywords.AddRange(t.Actions.SelectMany(ActionWords));
-            keywords.AddRange(SearchWords.Current.For(t.DocId));
-            yield return new SearchItem(SearchKind.Tweak, PageOf(t.Id), t.Id, title, Summary(page), keywords);
+            yield return new SearchItem(SearchKind.Tweak, PageOf(t.Id), t.Id, title, Summary(page), TweakWords(t));
         }
+    }
+
+    /// <summary>
+    /// The words a tweak is found by besides its title and summary: id, category, subject, the registry value and service
+    /// names it works on and the guide words of its page. The Tweaks page's own search box uses them too, so it finds
+    /// HwSchMode as the search in the title bar does.
+    /// </summary>
+    public static List<string> TweakWords(TweakDefinition t)
+    {
+        var keywords = new List<string> { t.Id, t.Category };
+        if (t.Subject is { Length: > 0 }) keywords.Add(t.Subject);
+        keywords.AddRange(t.Actions.SelectMany(ActionWords));
+        keywords.AddRange(SearchWords.Current.For(t.DocId));
+        return keywords;
     }
 
     /// <summary>

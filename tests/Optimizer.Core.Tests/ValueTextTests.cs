@@ -1,0 +1,55 @@
+using Optimizer.Core.Actions;
+using Optimizer.Core.Docs;
+using Optimizer.Core.Interop;
+using Optimizer.Core.Search;
+using Optimizer.Core.Tweaks;
+
+namespace Optimizer.Core.Tests;
+
+/// <summary>How values and targets read in the confirmation, the details and the change log.</summary>
+public sealed class ValueTextTests
+{
+    /// <summary>A large number also in hex, as guides write it; small numbers and other text stay as they are.</summary>
+    [Fact]
+    public void LargeNumbersShowTheirHex()
+    {
+        var labels = Labels.Current;
+        Assert.Equal("4294967295 (0xFFFFFFFF)", labels.Display("en", "4294967295"));
+        Assert.Equal("65536 (0x10000)", labels.Display("en", "65536"));
+        Assert.Equal("10", labels.Display("en", "10"));
+        Assert.Equal("65535", labels.Display("en", "65535"));
+        Assert.Equal("-1", labels.Display("en", "-1"));
+    }
+
+    /// <summary>An NVIDIA setting without a value of the profile falls back to the driver's default, not Windows'.</summary>
+    [Fact]
+    public void NvidiaSettingsSayDriverDefault()
+    {
+        var labels = Labels.Current;
+        Assert.Equal("(driver default)", NvidiaDrsAction.DriverDefault.Display);
+        Assert.Equal("(not set)", StoredValue.Missing.Display);
+        Assert.Equal(labels.Get("de", "value.driverDefault"), labels.Display("de", NvidiaDrsAction.DriverDefault.Display));
+        Assert.True(NvidiaDrsAction.DriverDefault.SameAs(StoredValue.Missing));
+    }
+
+    /// <summary>The target names the setting as NVIDIA does, in the UI language, and keeps the ID to look it up.</summary>
+    [Fact]
+    public void NvidiaTargetsNameTheSetting()
+    {
+        using var fx = new EngineFixture();
+        var labels = Labels.Current;
+        var global = new NvidiaDrsAction { SettingId = Nvapi.SettingPreRenderLimit, Value = 1 }.TargetLabel(fx.Context);
+        Assert.Equal("NVIDIA global profile: Maximum pre-rendered frames (0x007BA09E)", labels.Render("en", global));
+        Assert.Equal("NVIDIA, globales Profil: Maximale Anzahl vorgerenderter Bilder (0x007BA09E)", labels.Render("de", global));
+        var unnamed = new NvidiaDrsAction { SettingId = 0x12345678, Value = 1 }.TargetLabel(fx.Context);
+        Assert.Equal("NVIDIA global profile: setting 0x12345678", labels.Render("en", unnamed));
+    }
+
+    /// <summary>The Tweaks page's own search finds a tweak by the registry value it writes, as the title bar search does.</summary>
+    [Fact]
+    public void TweakWordsHoldTheValueNames()
+    {
+        var hags = TweakCatalog.Current.Tweaks.First(t => t.Actions.OfType<RegistryAction>().Any(a => a.Name == "HwSchMode"));
+        Assert.Contains("HwSchMode", SearchEngine.TweakWords(hags));
+    }
+}

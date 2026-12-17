@@ -42,7 +42,8 @@ public static class ChangeLogText
     {
         if (value is null) return "?";
         var labels = Labels.Current;
-        return labels.Display(lang, value).Replace("(not set)", labels.Get(lang, "value.notSet"), StringComparison.Ordinal);
+        return labels.Display(lang, value).Replace("(not set)", labels.Get(lang, "value.notSet"), StringComparison.Ordinal)
+            .Replace("(driver default)", labels.Get(lang, "value.driverDefault"), StringComparison.Ordinal);
     }
 
     /// <summary>Entries without the data (written by an older version): the message as logged.</summary>

@@ -78,12 +78,37 @@ public sealed partial class MainViewModel
     ];
 
     /// <summary>"Any impact", "Impact 1 or more" up to "Impact 5": the rating the row's mark shows (the active profile's).</summary>
-    public IReadOnlyList<TweakImpactOption> TweakImpactOptions =>
-    [
-        new(0, Loc.Instance["TweakImpact_Any"]),
-        .. Enumerable.Range(1, 4).Select(n => new TweakImpactOption(n, Loc.Instance.Format("TweakImpact_AtLeast", n))),
-        new(5, Loc.Instance["TweakImpact_Five"]),
-    ];
+    public IReadOnlyList<TweakImpactOption> TweakImpactOptions { get; private set; } = ImpactOptions(null, 0);
+
+    /// <summary>
+    /// The impact filter's levels with how many tweaks of the view (search and view, not the impact filter) reach them:
+    /// "Impact 1 or more (13)". Levels no tweak reaches are left out, except the chosen one: in the Gaming profile 3 to 5
+    /// were always empty and read as a broken filter. Without counts (before the first scan) every level is offered.
+    /// </summary>
+    internal static IReadOnlyList<TweakImpactOption> ImpactOptions(IReadOnlyList<int>? impacts, int chosen)
+    {
+        int Count(int n) => impacts?.Count(i => n == 5 ? i >= 5 : i >= n) ?? -1;
+        string Text(int n, int count)
+        {
+            var text = n == 5 ? Loc.Instance["TweakImpact_Five"] : Loc.Instance.Format("TweakImpact_AtLeast", n);
+            return count < 0 ? text : $"{text} ({count})";
+        }
+        return
+        [
+            new(0, Loc.Instance["TweakImpact_Any"]),
+            .. Enumerable.Range(1, 5).Select(n => (n, count: Count(n))).Where(x => x.count != 0 || x.n == chosen).Select(x => new TweakImpactOption(x.n, Text(x.n, x.count))),
+        ];
+    }
+
+    private void UpdateImpactOptions(IReadOnlyList<int> impacts)
+    {
+        var options = ImpactOptions(impacts, _tweakImpactMin);
+        if (options.Select(o => o.Text).SequenceEqual(TweakImpactOptions.Select(o => o.Text))) return;
+        TweakImpactOptions = options;
+        OnPropertyChanged(nameof(TweakImpactOptions));
+        // The new list's item for the chosen level: the box shows it again.
+        OnPropertyChanged(nameof(TweakImpactMin));
+    }
 
     /// <summary>Only tweaks with at least this impact for the profile (0 = all). Not saved, like the view and the search.</summary>
     public int TweakImpactMin

@@ -149,7 +149,8 @@ public partial class ConfirmWindow : FluentWindow
     {
         var lang = Loc.Instance.Language;
         var labels = Optimizer.Core.Docs.Labels.Current;
-        return labels.Display(lang, value).Replace("(not set)", labels.Get(lang, "value.notSet"), StringComparison.Ordinal);
+        return labels.Display(lang, value).Replace("(not set)", labels.Get(lang, "value.notSet"), StringComparison.Ordinal)
+            .Replace("(driver default)", labels.Get(lang, "value.driverDefault"), StringComparison.Ordinal);
     }
 
     public bool Acknowledged => AntiCheatAck.IsChecked == true;

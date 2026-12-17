@@ -160,7 +160,17 @@
         "en": "The app only uses driver settings NVIDIA documents. Profile Inspector itself calls many of its settings hidden or experimental, with effects that vary.",
         "de": "Die App nutzt nur Treibereinstellungen, die NVIDIA dokumentiert. Profile Inspector selbst nennt viele seiner Einstellungen versteckt oder experimentell, mit wechselnder Wirkung."
       },
-      "keywords": ["profile inspector", "nvidia inspector", "rebar", "resizable bar", "ultra low latency", "nvidia hidden"]
+      "keywords": ["profile inspector", "nvidia inspector", "rebar", "resizable bar", "nvidia hidden"]
+    },
+    {
+      "id": "nvidiaUltraLowLatency",
+      "doc": "NVIDIA Low Latency Mode: Ultra",
+      "title": { "en": "NVIDIA Low Latency Mode: Ultra", "de": "NVIDIA-Modus für niedrige Latenz: Ultra" },
+      "reason": {
+        "en": "The driver setting behind Ultra is not in NVIDIA's public list of driver settings (NvApiDriverSettings.h), so Tunero does not write it. Choose Ultra in the NVIDIA Control Panel, or turn on Reflex in games that have it.",
+        "de": "Die Treibereinstellung hinter Ultra steht nicht in NVIDIAs öffentlicher Liste der Treibereinstellungen (NvApiDriverSettings.h), deshalb schreibt Tunero sie nicht. Wähle Ultra in der NVIDIA-Systemsteuerung oder schalte Reflex in Spielen ein, die es haben."
+      },
+      "keywords": ["ultra low latency", "low latency ultra", "niedrige latenz ultra"]
     },
     {
       "id": "tcpNoDelay",

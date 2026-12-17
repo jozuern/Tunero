@@ -16,6 +16,8 @@
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
 - **Windows install media:** the Smaller ISO option names what it saved in a test (6.6 GB instead of 8.5 GB, about 40 minutes longer); Faster build stays the default.
 - **Search:** finds the words people type for cleaning up, slow starts, removing programs, antivirus and undo, in English and German; German keywords with umlauts match again.
+- **Tweaks:** the page's search finds registry value names such as HwSchMode, and the impact filter shows how many tweaks reach each level and leaves out levels none reaches.
+- **NVIDIA:** changes name the setting ("Maximum pre-rendered frames (0x007BA09E)") and say "not set (driver default)" instead of "Windows default"; large numbers also show in hex. Not included and the Low Latency page say why Ultra is left out.
 - **Changes:** each row has a Values button that shows what Tunero set and the original values without pressing Undo; the row line leads with the state ("On, date, 9 values"). Undo all lists the changes by name and every value before it runs, and names what it could not undo with the reason.
 - **About:** Privacy, Source and Support say that they open the browser.
 - **Screen readers:** hear the end of a scan with its verdict, a job that starts, the count after a search or filter on Tweaks, global search results, and the new Cleanup total; Cleanup boxes say size and warning, Startup switches why an entry needs attention, tags what they mean, source links their number and site, and the Storage path bar reads as the shown folder instead of an empty Tab stop.

@@ -265,6 +265,15 @@ public sealed partial class MainViewModel
     internal static bool StartsOpen(string key, bool searching, bool openedBefore, bool closedBefore, bool fewTweaks) =>
         searching || openedBefore || (fewTweaks && !closedBefore && key != AvoidGroup);
 
+    private readonly Dictionary<string, List<string>> _tweakWords = [];
+
+    /// <summary>A tweak's search words (registry value names, guide words), read once: the list is filled again on every key press.</summary>
+    private List<string> WordsOf(TweakDefinition t)
+    {
+        if (!_tweakWords.TryGetValue(t.Id, out var words)) _tweakWords[t.Id] = words = Optimizer.Core.Search.SearchEngine.TweakWords(t);
+        return words;
+    }
+
     /// <summary>
     /// Fills the Tweaks page: recommended first, then applied changes that work against the profile, then the sections,
     /// then what the profile advises against and the ignored recommendations (both closed). In a group the larger impact
@@ -275,7 +284,8 @@ public sealed partial class MainViewModel
         var lang = Loc.Instance.Language;
         var q = TweakSearch.Trim();
         bool Matches(ProfiledTweak p) => q.Length == 0 || p.Tweak.Id.Contains(q, StringComparison.OrdinalIgnoreCase)
-            || Runner.Title(p.Tweak).Contains(q, StringComparison.CurrentCultureIgnoreCase) || Runner.Summary(p.Tweak).Contains(q, StringComparison.CurrentCultureIgnoreCase);
+            || Runner.Title(p.Tweak).Contains(q, StringComparison.CurrentCultureIgnoreCase) || Runner.Summary(p.Tweak).Contains(q, StringComparison.CurrentCultureIgnoreCase)
+            || WordsOf(p.Tweak).Any(w => w.Contains(q, StringComparison.CurrentCultureIgnoreCase));
         _categoryOrder ??= _services.Catalog.Tweaks.Select(t => t.Category).Distinct()
             .Select((c, i) => (c, i)).ToDictionary(x => x.c, x => x.i);
         int CategoryOrder(string category) => _categoryOrder.TryGetValue(category, out var i) ? i : int.MaxValue;
@@ -288,18 +298,20 @@ public sealed partial class MainViewModel
             _ => Array.FindIndex(TweakSections, s => s.Key == key),
         };
 
-        bool Filtered(ProfiledTweak p) =>
+        bool Shown(ProfiledTweak p) =>
             (!OnlyRecommended || p.Recommended)
             && (!_onlyChanged || p.Status.HasBackup)
-            // "Works against the profile" (a negative impact) has no rating: an impact filter leaves it out.
-            && (_tweakImpactMin == 0 || p.Impact >= _tweakImpactMin)
             // DNS servers are one choice, made on Graphics & DNS: not a second list of tweaks here.
             && !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal)
             && Matches(p);
+        // "Works against the profile" (a negative impact) has no rating: an impact filter leaves it out.
+        bool Filtered(ProfiledTweak p) => (_tweakImpactMin == 0 || p.Impact >= _tweakImpactMin) && Shown(p);
 
         Tweaks.Clear();
         _tweakGroups.Clear();
-        var groups = VisibleTweaks()
+        var inView = VisibleTweaks().Where(Shown).ToList();
+        UpdateImpactOptions(inView.Select(p => p.Impact).ToList());
+        var groups = inView
             .Where(Filtered)
             .GroupBy(GroupKey)
             .OrderBy(g => Order(g.Key))

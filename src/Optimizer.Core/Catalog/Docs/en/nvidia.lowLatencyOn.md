@@ -13,7 +13,7 @@ When the graphics card is the bottleneck, every queued frame adds one frame of d
 NVIDIA says the low latency modes have the most effect when a game is GPU-bound at about 60 to 100 FPS, and that DirectX 12 and Vulkan games decide their queue themselves [1]. For games with NVIDIA Reflex, NVIDIA recommends Reflex over the driver's low latency setting [3].
 
 ## Trade-offs & risks
-In CPU-bound games a shorter queue can lower the frame rate slightly or cause uneven frame times. The "Ultra" level is not offered here.
+In CPU-bound games a shorter queue can lower the frame rate slightly or cause uneven frame times. The "Ultra" level is not offered here: the driver setting behind it is not in NVIDIA's public list of driver settings [4], so Tunero does not write it. Choose Ultra in the NVIDIA Control Panel, or turn on Reflex in games that have it.
 
 ## When not to use it
 In games with NVIDIA Reflex (turn on Reflex there instead [3]), or if frame times become uneven.

@@ -21,18 +21,40 @@ public sealed class NvidiaDrsAction : TweakAction
 
     public override string TargetKey => $"drs:{Profile}:{SettingId:X8}".ToLowerInvariant();
 
-    public override TargetText TargetLabel(ActionContext c) => Profile == "global"
-        ? TargetText.Of("target.nvidiaGlobal", $"0x{SettingId:X8}")
-        : TargetText.Of("target.nvidiaProfile", Path.GetFileName(Profile), $"0x{SettingId:X8}");
+    /// <summary>The stored kind of a value; without a value the driver's own default applies, not one of Windows.</summary>
+    public const string StoredKind = "drs";
 
-    public override StoredValue Desired(ActionContext c) => Value is { } v ? Stored(v) : StoredValue.Missing;
+    /// <summary>No value of the profile's own: "not set (driver default)", not "Windows default".</summary>
+    public static readonly StoredValue DriverDefault = new(false, StoredKind);
+
+    /// <summary>The settings Tunero writes, by the name the NVIDIA Control Panel or the NVIDIA App gives them (a label key each).</summary>
+    private static readonly HashSet<uint> Named =
+    [
+        Nvapi.SettingPreRenderLimit, Nvapi.SettingShaderCacheMaxSize, Nvapi.SettingTextureQuality, Nvapi.SettingPreferredPState,
+        Nvapi.SettingFrameRateLimiter, Nvapi.SettingVSyncMode, Nvapi.SettingBatteryBoostFps, Nvapi.SettingVrrMode,
+    ];
+
+    /// <summary>
+    /// "NVIDIA global profile: Max pre-rendered frames (0x007BA09E)": the bare ID meant nothing without NVIDIA Profile
+    /// Inspector. The name is a label key ("@" in front), filled in the UI language; the ID stays to check it there.
+    /// </summary>
+    public override TargetText TargetLabel(ActionContext c)
+    {
+        var id = $"0x{SettingId:X8}";
+        if (!Named.Contains(SettingId))
+            return Profile == "global" ? TargetText.Of("target.nvidiaGlobal", id) : TargetText.Of("target.nvidiaProfile", Path.GetFileName(Profile), id);
+        var name = $"@nvidia.setting.{SettingId:X8}";
+        return Profile == "global" ? TargetText.Of("target.nvidiaGlobalNamed", name, id) : TargetText.Of("target.nvidiaProfileNamed", Path.GetFileName(Profile), name, id);
+    }
+
+    public override StoredValue Desired(ActionContext c) => Value is { } v ? Stored(v) : DriverDefault;
 
     public override EarlyRead EarlyRead => EarlyRead.AfterScan;
 
     public override StoredValue? Read(ActionContext c)
     {
         if (!c.Nvidia.Available) return null;
-        return c.Nvidia.ReadOwn(Profile, SettingId) is { } v ? Stored(v) : StoredValue.Missing;
+        return c.Nvidia.ReadOwn(Profile, SettingId) is { } v ? Stored(v) : DriverDefault;
     }
 
     public override void Apply(ActionContext c) => c.Nvidia.Write(Profile, SettingId, Value);
@@ -51,7 +73,7 @@ public sealed class NvidiaDrsAction : TweakAction
         c.Nvidia.Write(Profile, SettingId, original.Existed && uint.TryParse(original.Data, CultureInfo.InvariantCulture, out var v) ? v : null);
     }
 
-    private static StoredValue Stored(uint v) => new(true, "drs", v.ToString(CultureInfo.InvariantCulture));
+    private static StoredValue Stored(uint v) => new(true, StoredKind, v.ToString(CultureInfo.InvariantCulture));
 }
 
 /// <summary>
