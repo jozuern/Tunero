@@ -127,6 +127,11 @@ const managers = [
     color: var(--ink-2);
   }
 
+  /* The short links after a sentence ("Was neu ist", "Warum") move to the next line whole instead of breaking. */
+  .notes a {
+    white-space: nowrap;
+  }
+
   .managers {
     display: grid;
     gap: 12px;
