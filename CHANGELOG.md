@@ -50,6 +50,7 @@
 ### Fixed
 
 - **Leftovers from other tweak tools:** a boot configuration that could not be read shows "Unknown", not "None", and says what to do; its fix names the right Tweaks group.
+- **Navigation rail:** the number in a badge sits in the middle of its circle, no longer one pixel low.
 - **Storage:** an analysis that opened on another tab no longer ends in an error message from the folder path above the map.
 - **Windows install media:** an own ISO with several images of one edition keeps the image you chose after a restart, and a saved build of it resumes.
 
