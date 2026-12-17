@@ -127,7 +127,7 @@ old version of the site that might be due for removal; it is what phones get and
 manager commands, the rating board and the questions). The address and the code keep "classic".
 
 Under the jump links stands a screenshot of the real app, the Overview after a scan, dark in both languages
-(`src/assets/screens/`, rendered in the test VM with `--screenshot`; Astro writes AVIF and WebP in three widths). It
+(`src/assets/screens/`, rendered in the test VM with `--screenshot --shot-scale 2`, so 2600 x 1880 pixels for the 1300 x 940 window; Astro writes AVIF and WebP in five widths at quality 90). The page shows the window about 800 px wide: from a 1300 px picture its text was blurry on high-density screens, phones above all, and soft everywhere. It
 is all a phone sees of Tunero, as phones get no demo PC. The caption says it is the test VM, since the picture names
 Hyper-V's graphics, and links the full size image for zooming. Render it again when the Overview changes visibly.
 

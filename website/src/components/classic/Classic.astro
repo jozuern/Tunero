@@ -40,7 +40,7 @@ const overview = lang === 'de' ? overviewDe : overviewEn;
   <figure class="shot">
     <!-- The caption's link is the keyboard's way to the full size; the picture is one more target for a finger. -->
     <a href={overview.src} tabindex="-1">
-      <Picture src={overview} formats={['avif', 'webp']} widths={[480, 848, 1300]} sizes="(min-width: 900px) 848px, calc(100vw - 32px)" alt={copy.classic.shot.alt} loading="eager" />
+      <Picture src={overview} formats={['avif', 'webp']} widths={[480, 848, 1300, 1696, 2600]} quality={90} sizes="(min-width: 900px) 848px, calc(100vw - 32px)" alt={copy.classic.shot.alt} loading="eager" />
     </a>
     <figcaption>{copy.classic.shot.caption} <a href={overview.src}>{copy.classic.shot.full}</a></figcaption>
   </figure>
