@@ -107,7 +107,7 @@
   <data name="Changes_EnableRp" xml:space="preserve"><value>Einschalten (5 % des Laufwerks)</value></data>
   <data name="Changes_Backups" xml:space="preserve"><value>Änderungen, die du rückgängig machen kannst</value></data>
   <data name="Changes_Log" xml:space="preserve"><value>Änderungsprotokoll (diese Sitzung)</value></data>
-  <data name="Rp_On" xml:space="preserve"><value>An. Vor der ersten Änderung jeder Sitzung wird ein Wiederherstellungspunkt erstellt.</value></data>
+  <data name="Rp_On" xml:space="preserve"><value>Ein. Vor der ersten Änderung jeder Sitzung wird ein Wiederherstellungspunkt erstellt.</value></data>
   <data name="Rp_Off" xml:space="preserve"><value>Aus. Ohne ihn kann kein Wiederherstellungspunkt erstellt werden. Die eigene Sicherung von Tunero funktioniert trotzdem.</value></data>
   <data name="Rp_Unknown" xml:space="preserve"><value>Unbekannt (braucht Administratorrechte).</value></data>
   <data name="Banner_Restart" xml:space="preserve"><value>Starte Windows neu, damit diese Änderungen wirken: {0}.</value></data>
@@ -423,7 +423,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Was der Microsoft
   <data name="Startup_Title" xml:space="preserve">
     <value>Autostart</value>
   </data>
-  <data name="Startup_Hint" xml:space="preserve"><value>Alles, was von selbst mit Windows startet. Schalte Apps ab, die du nicht gleich nach der Anmeldung brauchst: Sie bleiben installiert und öffnen sich weiterhin, wenn du sie selbst startest. Der Schalter funktioniert wie der im Task-Manager, und jede Änderung lässt sich auf der Seite Änderungen rückgängig machen.</value></data>
+  <data name="Startup_Hint" xml:space="preserve"><value>Alles, was von selbst mit Windows startet. Schalte Apps aus, die du nicht gleich nach der Anmeldung brauchst: Sie bleiben installiert und öffnen sich weiterhin, wenn du sie selbst startest. Der Schalter funktioniert wie der im Task-Manager, und jede Änderung lässt sich auf der Seite Änderungen rückgängig machen.</value></data>
   <data name="Startup_AllKinds" xml:space="preserve">
     <value>Alle Orte</value>
   </data>
@@ -440,7 +440,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Was der Microsoft
   </data>
   <data name="Startup_NeedsExpert" xml:space="preserve"><value>Braucht den Expertenmodus</value></data>
   <data name="Startup_NeedsExpertTip" xml:space="preserve"><value>Eine Expertenänderung: Schalte in den Einstellungen den Expertenmodus ein, um diesen Eintrag ein- oder auszuschalten.</value></data>
-  <data name="Startup_ReadOnlyTip" xml:space="preserve"><value>Tunero schaltet diesen Eintrag nicht ein oder aus. Unter Weitere Optionen kannst du den Dateipfad öffnen oder den Ort des Eintrags kopieren.</value></data>
+  <data name="Startup_ReadOnlyTip" xml:space="preserve"><value>Tunero schaltet diesen Eintrag nicht ein oder aus. Unter Weitere Optionen kannst du den Dateispeicherort öffnen oder den Ort des Eintrags kopieren.</value></data>
   <data name="Startup_OwnTaskName" xml:space="preserve"><value>Tunero: Meine Änderungen erneut anwenden</value></data>
   <data name="Startup_OwnTaskLink" xml:space="preserve"><value>In den Einstellungen</value></data>
   <data name="Startup_OwnTaskTip" xml:space="preserve"><value>Die eigene Aufgabe von Tunero. Schalte sie in den Einstellungen mit Meine Änderungen erneut anwenden ein oder aus.</value></data>
@@ -1330,7 +1330,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Startup_ExportHint" xml:space="preserve"><value>Speichert jeden Eintrag mit Datei, Herausgeber und Signatur als CSV-Datei, für einen Forenbeitrag oder zum späteren Vergleich.</value></data>
   <data name="Startup_ExportFileType" xml:space="preserve"><value>CSV-Datei</value></data>
   <data name="Startup_ExportHeaders" xml:space="preserve"><value>Name|Art|Zustand|Herausgeber|Signatur|Befehl|Datei|Ort</value></data>
-  <data name="Startup_ExportOn" xml:space="preserve"><value>An</value></data>
+  <data name="Startup_ExportOn" xml:space="preserve"><value>Ein</value></data>
   <data name="Startup_ExportOff" xml:space="preserve"><value>Aus</value></data>
   <data name="Startup_Exported" xml:space="preserve"><value>In {1} gespeichert. Einträge: {0}.</value></data>
   <data name="Startup_OnlyNew" xml:space="preserve"><value>Nur Neues seit dem Stand</value></data>
@@ -1811,7 +1811,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Startup_Off" xml:space="preserve"><value>Von allen {1} sind {0} aus.</value></data>
   <data name="Startup_AttentionOne" xml:space="preserve"><value>1 braucht Aufmerksamkeit.</value></data>
   <data name="Startup_Attention" xml:space="preserve"><value>{0} brauchen Aufmerksamkeit.</value></data>
-  <data name="Startup_AttentionHelp" xml:space="preserve"><value>Aufmerksamkeit heißt: nicht signiert, über ein Skript gestartet oder an einer ungewöhnlichen Stelle eingetragen. Das ist ein Grund hinzusehen, für sich aber kein Zeichen für Schadsoftware: Viele kleine oder ältere Tools sind nicht signiert. Einen Eintrag, den du nicht kennst, kannst du ab- und wieder einschalten.</value></data>
+  <data name="Startup_AttentionHelp" xml:space="preserve"><value>Aufmerksamkeit heißt: nicht signiert, über ein Skript gestartet oder an einer ungewöhnlichen Stelle eingetragen. Das ist ein Grund hinzusehen, für sich aber kein Zeichen für Schadsoftware: Viele kleine oder ältere Tools sind nicht signiert. Einen Eintrag, den du nicht kennst, kannst du aus- und wieder einschalten.</value></data>
   <data name="Startup_AttentionHelpShort" xml:space="preserve"><value>Aufmerksamkeit ist ein Grund hinzusehen, kein Zeichen für Schadsoftware: Viele kleine Programme sind nicht signiert.</value></data>
   <data name="Startup_Showing" xml:space="preserve"><value>{0} von {1} werden gezeigt.</value></data>
   <data name="Bench_StepOf" xml:space="preserve"><value>Schritt {0} von 4</value></data>
@@ -1830,6 +1830,8 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} Probleme gefunden, unter Manuelle Prüfungen.</value></data>
   <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} Probleme bremsen diesen PC, {1} davon unter Manuelle Prüfungen.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Seite öffnen</value></data>
+  <data name="Debloat_RowReinstall" xml:space="preserve"><value>Lässt sich aus dem Microsoft Store wieder installieren.</value></data>
+  <data name="Debloat_RowNoReinstall" xml:space="preserve"><value>Kommt eventuell nicht wieder: Im Microsoft Store haben wir sie nicht gefunden.</value></data>
   <data name="About_PrivacyTip" xml:space="preserve"><value>Öffnet die Datenschutzseite auf github.com in deinem Browser.</value></data>
   <data name="About_SourceTip" xml:space="preserve"><value>Öffnet den Quellcode auf github.com in deinem Browser.</value></data>
   <data name="About_SupportTip" xml:space="preserve"><value>Öffnet ko-fi.com in deinem Browser.</value></data>
@@ -1854,7 +1856,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Dash_SpaceTitle" xml:space="preserve"><value>Platz schaffen und schneller starten</value></data>
   <data name="Dash_CardCleanup" xml:space="preserve"><value>Auf {0} sind {1} von {2} frei. Temporäre Dateien löschen und den Papierkorb leeren.</value></data>
   <data name="Dash_CardCleanupPlain" xml:space="preserve"><value>Temporäre Dateien löschen und den Papierkorb leeren.</value></data>
-  <data name="Dash_CardStartupPlain" xml:space="preserve"><value>Sieh nach, was mit Windows startet, und schalte ab, was du nicht gleich brauchst.</value></data>
+  <data name="Dash_CardStartupPlain" xml:space="preserve"><value>Sieh nach, was mit Windows startet, und schalte aus, was du nicht gleich brauchst.</value></data>
   <data name="Dash_CardDebloat" xml:space="preserve"><value>Vorinstallierte Apps und Programme entfernen, die du nicht nutzt.</value></data>
   <data name="Rec_Applied" xml:space="preserve"><value>Tunero hat auf diesem PC {0} Änderungen gemacht; jede lässt sich rückgängig machen.</value></data>
   <data name="Rec_AppliedOne" xml:space="preserve"><value>Tunero hat auf diesem PC eine Änderung gemacht; sie lässt sich rückgängig machen.</value></data>
@@ -1864,10 +1866,10 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Dash_VerdictPending" xml:space="preserve"><value>Der Scan liest diesen PC.</value></data>
   <data name="Dash_VerdictFailed" xml:space="preserve"><value>Der Scan konnte nicht abgeschlossen werden.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>Zu dieser Prüfung gibt es in dieser Version keine Erklärungsseite.</value></data>
-  <data name="Dash_Readiness" xml:space="preserve"><value>Eignung für {0}: {1} von 100, wobei 100 heißt: keine Probleme gefunden, die für dieses Profil zählen. Bestandene Prüfungen: {2}.</value></data>
-  <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Eignung für {0}: {1} von 100, wobei 100 heißt: keine Probleme gefunden, die für dieses Profil zählen. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
-  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Eignung für {0}: {1} von 100, wobei 100 heißt: keine Probleme gefunden, die für dieses Profil zählen; Einstellungen, die dagegen wirken, zählen nicht. Bestandene Prüfungen: {2}.</value></data>
-  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Eignung für {0}: {1} von 100, wobei 100 heißt: keine Probleme gefunden, die für dieses Profil zählen; Einstellungen, die dagegen wirken, zählen nicht. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
+  <data name="Dash_Readiness" xml:space="preserve"><value>Bewertung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt. Bestandene Prüfungen: {2}.</value></data>
+  <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Bewertung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
+  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Bewertung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt; Einstellungen, die dagegen wirken, zählen nicht mit. Bestandene Prüfungen: {2}.</value></data>
+  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Bewertung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt; Einstellungen, die dagegen wirken, zählen nicht mit. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
   <data name="Dash_AdvisorLink" xml:space="preserve"><value>Von Hand zu prüfen oder zu ändern: {0}</value></data>
   <data name="Dash_RecommendedLink" xml:space="preserve"><value>Empfohlene Änderungen für diesen PC: {0}</value></data>
   <data name="Dash_RecommendedLinkHint" xml:space="preserve"><value>Springt zur Liste weiter unten auf dieser Seite, in der du wählst, was angewendet wird.</value></data>

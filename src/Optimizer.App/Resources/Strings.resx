@@ -1830,6 +1830,8 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} problems found, under Manual checks.</value></data>
   <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} problems hold this PC back, {1} of them under Manual checks.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Open page</value></data>
+  <data name="Debloat_RowReinstall" xml:space="preserve"><value>Can be installed again from the Microsoft Store.</value></data>
+  <data name="Debloat_RowNoReinstall" xml:space="preserve"><value>May not come back: we did not find it in the Microsoft Store.</value></data>
   <data name="About_PrivacyTip" xml:space="preserve"><value>Opens the privacy page on github.com in your browser.</value></data>
   <data name="About_SourceTip" xml:space="preserve"><value>Opens the source code on github.com in your browser.</value></data>
   <data name="About_SupportTip" xml:space="preserve"><value>Opens ko-fi.com in your browser.</value></data>
