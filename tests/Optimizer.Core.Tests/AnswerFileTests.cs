@@ -55,7 +55,7 @@ public class AnswerFileTests
         Assert.Equal(Ns + "PreventDeviceEncryption", comp.Elements().Single().Name);
         // The rest of the file stays as without it, in pass order.
         Assert.Equal(["windowsPE", "specialize", "oobeSystem"], d.Root!.Elements(Ns + "settings").Select(s => (string?)s.Attribute("pass")));
-        Assert.Empty(Parse(Choices(skip: true, arch: arch)).Root!.Elements(Ns + "settings").Where(s => (string?)s.Attribute("pass") == "specialize"));
+        Assert.DoesNotContain(Parse(Choices(skip: true, arch: arch)).Root!.Elements(Ns + "settings"), s => (string?)s.Attribute("pass") == "specialize");
     }
 
     /// <summary>With nothing else chosen the file holds only that setting: Setup asks for its language as without a file.</summary>
