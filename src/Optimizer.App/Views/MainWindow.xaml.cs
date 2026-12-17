@@ -278,6 +278,79 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             }
     }
 
+    /// <summary>
+    /// The pages in the order they are likely opened, built ahead of their first visit (<see cref="BuildPagesAheadAsync"/>);
+    /// Tools and Windows install media last, as the ones opened least.
+    /// </summary>
+    private static readonly Type[] AheadOrder =
+    [
+        typeof(TweaksPage), typeof(StartupPage), typeof(AppsPage), typeof(DebloatPage), typeof(CleanupPage), typeof(ServicesPage),
+        typeof(NetworkPage), typeof(AdvisorPage), typeof(ChangesPage), typeof(HardwarePage), typeof(HealthPage), typeof(StoragePage),
+        typeof(SettingsPage), typeof(ToolsPage), typeof(InstallMediaPage),
+    ];
+
+    /// <summary>
+    /// Builds the pages not yet visited, one at a time while the window is idle, and lays each out once at the size of the
+    /// current page, outside the window: the first visit of a page took 100 to 500 ms (its XAML, then its controls'
+    /// templates in the first layout), the second a tenth of that. Each page takes two turns of the dispatcher (its XAML,
+    /// then its layout), each after half a second without input, so they rarely meet a click: a layout takes up to a few
+    /// hundred milliseconds (the Hardware page's longest). Nothing a page does on Loaded runs here, and no page
+    /// reads its data (that starts when it is opened, or in <see cref="MainViewModel.PreloadPagesAsync"/>).
+    /// </summary>
+    public async Task BuildPagesAheadAsync()
+    {
+        // The last mouse or keyboard input in the window: a step waits for a short pause, so it does not hold up the user
+        long lastInput = 0;
+        void Note(object? sender, ProcessInputEventArgs e)
+        {
+            if (e.StagingItem.Input is MouseEventArgs or KeyboardEventArgs or StylusEventArgs or TouchEventArgs) lastInput = Environment.TickCount64;
+        }
+        async Task Pause()
+        {
+            while (true)
+            {
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                var quiet = Environment.TickCount64 - lastInput;
+                if (quiet >= AheadQuietMs) return;
+                await Task.Delay((int)(AheadQuietMs - quiet));
+            }
+        }
+        InputManager.Current.PostProcessInput += Note;
+        try
+        {
+            await BuildPagesAheadAsync(Pause);
+        }
+        finally
+        {
+            InputManager.Current.PostProcessInput -= Note;
+        }
+    }
+
+    /// <summary>How long the window must have had no input before a page is built ahead.</summary>
+    private const int AheadQuietMs = 500;
+
+    private async Task BuildPagesAheadAsync(Func<Task> pause)
+    {
+        foreach (var view in AheadOrder)
+        {
+            await pause();
+            if (_pages.ContainsKey(view) || !IsVisible) continue;
+            if (!_pages.TryGetValue(PageRegistry.Of(_vm.CurrentPage).View, out var shown) || shown.ActualWidth <= 0 || shown.ActualHeight <= 0) return;
+            var size = new Size(shown.ActualWidth, shown.ActualHeight);
+            // Two steps, each its own turn of the dispatcher, so input waits at most for one of them
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var page = (FrameworkElement)GetService(view)!;
+            var built = watch.ElapsedMilliseconds;
+            await pause();
+            // Opened meanwhile: the window lays it out itself
+            if (!IsVisible || VisualTreeHelper.GetParent(page) is not null) continue;
+            watch.Restart();
+            page.Measure(size);
+            page.Arrange(new Rect(size));
+            Optimizer.Core.Logging.Log.Debug("page", $"{view.Name} built ahead (XAML {built} ms, layout {watch.ElapsedMilliseconds} ms)", new { ms = built + watch.ElapsedMilliseconds });
+        }
+    }
+
     /// <summary>Pages are created once and share the main view model.</summary>
     public object? GetService(Type serviceType)
     {

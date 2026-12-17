@@ -254,6 +254,9 @@ public partial class App : Application
         Mark("first scan shown");
         var preload = vm.PreloadPagesAsync();
         preload.Forget("page preload");
+        // Then the pages' views, so a first visit is as quick as a second (not for a screenshot, which shows one page).
+        var pagesAhead = args.Value("--screenshot") is null ? preload.ContinueWith(_ => window.BuildPagesAheadAsync(), TaskScheduler.FromCurrentSynchronizationContext()).Unwrap() : Task.CompletedTask;
+        pagesAhead.Forget("pages built ahead");
         // Developer aid: time the interactions that felt slow (page switches, filters, profile, rebuild) until the UI is idle.
         if (args.Value("--perf") is { } perfFile)
         {
@@ -262,6 +265,8 @@ public partial class App : Application
             {
                 await preload;
                 Mark("pages loaded in the background");
+                await pagesAhead;
+                Mark("pages built ahead");
                 await WritePerfReportAsync(vm, perfFile);
                 EndDeveloperRun(0);
             }
