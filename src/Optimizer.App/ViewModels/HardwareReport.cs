@@ -197,7 +197,8 @@ public static class HardwareReport
                 Detail = v.DiskNumber is { } n ? f.F("disk", n) : null,
                 Fill = v.SizeBytes > 0 ? Math.Clamp(1 - v.FreeFraction, 0, 1) : null,
             }));
-            sections.Add(new HwSection(l["Hw_Storage"], items) { Icon = SymbolRegular.Storage24 });
+            // A full drive is what people come here to look at: the way to the page that frees space.
+            sections.Add(new HwSection(l["Hw_Storage"], items) { Icon = SymbolRegular.Storage24, OpensPage = Page.Storage, LinkText = l["Hw_StorageLink"] });
         }
 
         if (p.Network is { } net)

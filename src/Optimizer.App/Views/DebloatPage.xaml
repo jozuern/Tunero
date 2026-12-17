@@ -344,11 +344,18 @@
                                         </DockPanel>
                                     </ui:CardControl.Header>
                                     <StackPanel Orientation="Horizontal">
+                                        <!-- The size in a column of its own, as on Storage: what "Largest first" sorts by -->
+                                        <ui:TextBlock x:Name="Size" FontTypography="Body" Text="{Binding SizeText}" MinWidth="88" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" />
                                         <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="0,0,12,0" Visibility="{Binding IsRemoving, Converter={StaticResource BoolToVisibility}}" />
                                         <ui:Button Content="{l:Tr Programs_Uninstall}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding IsRemoving, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{Binding UninstallLabel}"
                                                    Command="{Binding DataContext.Programs.UninstallProgramCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     </StackPanel>
                                 </ui:CardControl>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding HasSize}" Value="False">
+                                        <Setter TargetName="Size" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
                             </DataTemplate>
                         </v:ItemList.ItemTemplate>
                     </v:ItemList>

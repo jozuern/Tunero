@@ -95,6 +95,9 @@
                                         <v:ItemList ItemsSource="{Binding Technical}" ItemTemplate="{StaticResource HwRow}" />
                                     </Border>
                                 </Grid>
+                                <ui:HyperlinkButton Content="{Binding LinkText}" Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding OpensPage}" Padding="0" Margin="32,8,0,0" HorizontalAlignment="Left"
+                                                    Visibility="{Binding LinkText, Converter={StaticResource NullToVisibility}}" />
                             </StackPanel>
                         </ui:Card>
                     </DataTemplate>

@@ -48,6 +48,10 @@ public sealed record HwSection(string Title, IReadOnlyList<SummaryItem> Items)
     /// <summary>IDs and raw values, shown only with "Technical details" on (and always in the copied text and the report).</summary>
     public IReadOnlyList<SummaryItem> Technical { get; init; } = [];
 
+    /// <summary>A link under the card to the page that acts on it (Drives: Storage), with its text; null for none.</summary>
+    public Page? OpensPage { get; init; }
+    public string? LinkText { get; init; }
+
     // What screen readers announce for this item in a list or combo box.
     public override string ToString() => Title;
 }

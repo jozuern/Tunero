@@ -212,18 +212,26 @@ public sealed partial class ProgramRow(DesktopProgram program) : ObservableObjec
     public DesktopProgram Program { get; } = program;
     public string Name => Program.Name;
 
-    /// <summary>Publisher, version, size and install date, in the format of the language of the moment (see <see cref="Relabel"/>).</summary>
+    /// <summary>Publisher, version and install date, in the format of the language of the moment (see <see cref="Relabel"/>).</summary>
     public string Meta => string.Join(", ", new[]
     {
         Program.Publisher, Program.Version,
-        Program.SizeKb is { } kb ? CleanupViewModel.Size(kb * 1024) : null,
         Program.InstallDate?.ToString("d", System.Globalization.CultureInfo.CurrentCulture),
     }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+    /// <summary>
+    /// The size in a column of its own before the button: sorted by size, it is the number people scan for. A program
+    /// that reports none says so instead of leaving a gap.
+    /// </summary>
+    public string SizeText => Program.SizeKb is { } kb ? CleanupViewModel.Size(kb * 1024) : Loc.Instance["Programs_SizeUnknown"];
+
+    public bool HasSize => Program.SizeKb is not null;
 
     /// <summary>After a language switch: the row stays (an uninstall may write to it), its texts follow the new language.</summary>
     public void Relabel()
     {
         OnPropertyChanged(nameof(Meta));
+        OnPropertyChanged(nameof(SizeText));
         OnPropertyChanged(nameof(UninstallLabel));
         OnPropertyChanged(nameof(SelectLabel));
     }

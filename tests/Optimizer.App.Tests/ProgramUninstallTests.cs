@@ -166,6 +166,18 @@ public sealed class ProgramUninstallTests : IDisposable
         Assert.Equal(1, page.SelectedCount);
     }
 
+    /// <summary>The size stands in a column of its own; a program that reports none says so there.</summary>
+    [Fact]
+    public void AProgramRowShowsItsSizeApart()
+    {
+        var sized = new ProgramRow(new DesktopProgram("Contoso Tool", "Contoso", "1.0", 1536, null, null, null, false, @"HKLM\X"));
+        Assert.True(sized.HasSize);
+        Assert.DoesNotContain(sized.SizeText, sized.Meta);
+        var unknown = new ProgramRow(new DesktopProgram("Fabrikam", "Fabrikam", "2.0", null, null, null, null, false, @"HKLM\Y"));
+        Assert.False(unknown.HasSize);
+        Assert.Equal(Loc.Instance["Programs_SizeUnknown"], unknown.SizeText);
+    }
+
     /// <summary>Sizes and dates follow a language switch: the row stays, its meta line is built in the new language.</summary>
     [Fact]
     public void AProgramRowRelabelsItsDates()
@@ -185,6 +197,8 @@ public sealed class ProgramUninstallTests : IDisposable
             Assert.Contains(nameof(ProgramRow.Meta), changed);
             Assert.Contains("27.11.2026", row.Meta);
             Assert.NotEqual(english, row.Meta);
+            Assert.Contains(nameof(ProgramRow.SizeText), changed);
+            Assert.Equal(CleanupViewModel.Size(1536L * 1024), row.SizeText);
         }
         finally
         {

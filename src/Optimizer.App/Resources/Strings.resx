@@ -1348,6 +1348,8 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Programs_Title" xml:space="preserve"><value>Installed programs</value></data>
   <data name="Programs_Hint" xml:space="preserve"><value>Programs installed on this PC, from the Windows uninstall list. Uninstall runs the program's own uninstaller; afterwards Tunero shows what it left behind. Leave what you do not know: entries with Driver, Runtime or Redistributable in the name belong to devices or to other programs.</value></data>
   <data name="Programs_Search" xml:space="preserve"><value>Search programs</value></data>
+  <data name="Programs_SizeUnknown" xml:space="preserve"><value>Size unknown</value></data>
+  <data name="Hw_StorageLink" xml:space="preserve"><value>See what takes up space in Storage</value></data>
   <data name="Programs_Count" xml:space="preserve"><value>{0} programs.</value></data>
   <data name="Programs_CountOne" xml:space="preserve"><value>1 program.</value></data>
   <data name="Programs_Sort" xml:space="preserve"><value>Sort programs</value></data>
@@ -1903,7 +1905,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Setup_Title" xml:space="preserve"><value>Set up Tunero</value></data>
   <data name="Setup_Location" xml:space="preserve"><value>Tunero was started from this folder: {0}</value></data>
   <data name="Setup_ProgramFiles" xml:space="preserve"><value>Put Tunero in Program Files</value></data>
-  <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Recommended. There only administrators can change Tunero, and Windows lists it under Installed apps; the setting that applies your changes again after a Windows update needs that. Afterwards the downloaded file in {0} is deleted, nothing else in that folder.</value></data>
+  <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Recommended. Tunero then shows up under Installed apps like any program, only administrators can change it, and it can set your changes again after Windows updates. The downloaded file in {0} moves there; nothing else in that folder changes.</value></data>
   <data name="Setup_StartMenu" xml:space="preserve"><value>Add Tunero to the Start menu</value></data>
   <data name="Setup_StartMenuHint" xml:space="preserve"><value>Windows Search then finds Tunero. You can remove the entry any time in Settings.</value></data>
   <data name="Setup_Install" xml:space="preserve"><value>Install</value></data>

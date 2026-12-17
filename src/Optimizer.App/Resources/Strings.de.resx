@@ -1348,6 +1348,8 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Programs_Title" xml:space="preserve"><value>Installierte Programme</value></data>
   <data name="Programs_Hint" xml:space="preserve"><value>Programme, die auf diesem PC installiert sind, aus der Deinstallationsliste von Windows. Deinstallieren startet das eigene Deinstallationsprogramm; danach zeigt Tunero, was es zurückgelassen hat. Lass stehen, was du nicht kennst: Einträge mit Treiber, Driver, Runtime oder Redistributable im Namen gehören zu Geräten oder zu anderen Programmen.</value></data>
   <data name="Programs_Search" xml:space="preserve"><value>Programme suchen</value></data>
+  <data name="Programs_SizeUnknown" xml:space="preserve"><value>Größe unbekannt</value></data>
+  <data name="Hw_StorageLink" xml:space="preserve"><value>Unter Speicher sehen, was Platz belegt</value></data>
   <data name="Programs_Count" xml:space="preserve"><value>{0} Programme.</value></data>
   <data name="Programs_CountOne" xml:space="preserve"><value>1 Programm.</value></data>
   <data name="Programs_Sort" xml:space="preserve"><value>Programme sortieren</value></data>
@@ -1903,7 +1905,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Setup_Title" xml:space="preserve"><value>Tunero einrichten</value></data>
   <data name="Setup_Location" xml:space="preserve"><value>Tunero wurde aus diesem Ordner gestartet: {0}</value></data>
   <data name="Setup_ProgramFiles" xml:space="preserve"><value>Tunero in den Ordner Programme legen</value></data>
-  <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Empfohlen. Dort können nur Administratoren Tunero ändern, und Windows zeigt es unter Installierte Apps; die Einstellung, die deine Änderungen nach einem Windows-Update erneut anwendet, braucht das. Danach wird die heruntergeladene Datei in {0} gelöscht, sonst nichts in diesem Ordner.</value></data>
+  <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Empfohlen. Tunero steht dann wie jedes Programm unter Installierte Apps, nur Administratoren können es ändern, und es kann deine Änderungen nach Windows-Updates erneut setzen. Die heruntergeladene Datei in {0} wird dorthin verschoben, sonst ändert sich in diesem Ordner nichts.</value></data>
   <data name="Setup_StartMenu" xml:space="preserve"><value>Tunero zum Startmenü hinzufügen</value></data>
   <data name="Setup_StartMenuHint" xml:space="preserve"><value>Dann findet die Windows-Suche Tunero. Den Eintrag kannst du jederzeit in den Einstellungen entfernen.</value></data>
   <data name="Setup_Install" xml:space="preserve"><value>Installieren</value></data>
