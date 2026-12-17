@@ -585,7 +585,8 @@ public sealed class SystemNetworkManager : INetworkManager
 /// Reads share one DRS session for a short time: opening a session loads the driver's whole settings database, and a
 /// detection pass reads dozens of settings (global and per game). A write always uses its own fresh session and drops
 /// the shared one, so a read after a change never sees old values; changes made in the NVIDIA Control Panel show up
-/// once the shared session expired.
+/// once the shared session expired. The quick rescan after a change of Tunero's own keeps it (<see cref="KeepReads"/>):
+/// loading the database again was half of that rescan; a full scan starts with a fresh one (<see cref="ForgetReads"/>).
 /// </summary>
 public sealed class SystemNvidiaSettings : INvidiaSettings
 {
@@ -609,6 +610,29 @@ public sealed class SystemNvidiaSettings : INvidiaSettings
     });
 
     /// <summary>
+    /// The quick rescan after a change made by this app: an open session stays for its reads, as the scan's other slow
+    /// parts do, unless it is older than <see cref="KeptSessionLimit"/>. A change of NVIDIA settings dropped it already.
+    /// </summary>
+    public static void KeepReads()
+    {
+        lock (Gate)
+        {
+            if (_readSession is not null && DateTime.UtcNow - _readSessionLoaded <= KeptSessionLimit) _readSessionOpened = DateTime.UtcNow;
+        }
+    }
+
+    /// <summary>A full scan ("Scan again", the start): the next read loads the settings database again.</summary>
+    public static void ForgetReads()
+    {
+        lock (Gate) DropReadSession();
+    }
+
+    private static readonly TimeSpan KeptSessionLimit = TimeSpan.FromMinutes(10);
+
+    // When the shared session loaded the database; _readSessionOpened is when it last started a lifetime.
+    private static DateTime _readSessionLoaded;
+
+    /// <summary>
     /// Reads through the shared session, opened when there is none or it is older than <see cref="ReadSessionLifetime"/>.
     /// Only reads: a write opens its own session and drops this one.
     /// </summary>
@@ -620,7 +644,7 @@ public sealed class SystemNvidiaSettings : INvidiaSettings
             {
                 DropReadSession();
                 _readSession = new Nvapi.Session();
-                _readSessionOpened = DateTime.UtcNow;
+                _readSessionOpened = _readSessionLoaded = DateTime.UtcNow;
             }
             return read(_readSession);
         }

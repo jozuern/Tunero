@@ -370,6 +370,15 @@ public partial class App
         var expert = vm.ExpertMode;
         await Measure($"Tweaks: Expert mode {(expert ? "off" : "on")}", () => vm.SetExpertModeForSession(!expert));
         await Measure($"Tweaks: Expert mode {(expert ? "on" : "off")}", () => vm.SetExpertModeForSession(expert));
+        // What follows every change: the quick rescan and the rows built again (the change itself is Windows' time).
+        var rescanFrom = DateTime.Now;
+        Task? rescan = null;
+        await Measure("Tweaks: rescan after a change", () => rescan = vm.AfterChangeAsync(), () => rescan!);
+        foreach (var entry in Log.Snapshot(Log.MaxEntries).Where(e => e.Time >= rescanFrom && e.Source is "scan" or "command"))
+        {
+            var ms = entry.Data is { } data && System.Text.RegularExpressions.Regex.Match(data, @"""ms"":(\d+)") is { Success: true } m ? m.Groups[1].Value : "";
+            lines.Add($"           {ms,6} ms  rescan {entry.Source}: {(entry.Message.Length > 100 ? entry.Message[..100] : entry.Message)}");
+        }
         vm.CurrentPage = Page.Advisor;
         await Measure("Advisor: show passed on", () => vm.ShowPassed = true);
         await Measure("Advisor: show passed off", () => vm.ShowPassed = false);

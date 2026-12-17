@@ -103,6 +103,9 @@ public sealed class HardwareScanner(CatalogData catalog)
         }
 
         if (previous is null) SystemTaskScheduler.ForgetList();
+        // The NVIDIA settings: loaded again by a full scan, kept by the quick rescan after a change (half its time)
+        if (previous is null) Actions.SystemNvidiaSettings.ForgetReads();
+        else Actions.SystemNvidiaSettings.KeepReads();
 
         var os = BuildInfo.Read();
         var elevation = Run("Elevation", ElevationInfo.Read);

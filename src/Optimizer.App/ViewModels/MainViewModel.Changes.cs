@@ -290,7 +290,8 @@ public sealed partial class MainViewModel
     internal static bool RefreshesPageOnly(TweakDefinition? t, Func<string, TweakDefinition?> catalogGet) =>
         t is { Category: "Startup" or "Services" or "Features" or "Priorities" } && catalogGet(t.Id) is null;
 
-    private async Task AfterChangeAsync()
+    /// <summary>After a change: the quick rescan (only what a change can affect), then the change's result again. Also timed by --perf.</summary>
+    internal async Task AfterChangeAsync()
     {
         var result = ResultText;
         var severity = ResultSeverity;
