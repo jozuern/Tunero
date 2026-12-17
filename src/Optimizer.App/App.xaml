@@ -294,6 +294,14 @@
                 Long card lists: only the cards in view are built (virtualizing panel with its own scroll viewer, pixel
                 scrolling so it moves like the rest of the app). Rebuilding a list of 75 cards then costs a few cards.
             -->
+            <!-- A card of such a list: exactly the page's content width. The panel lays every card out as wide as the widest one
+                 it ever measured, also cards realized off screen that kept a width from before the details pane opened (the
+                 switches were cut off). Left, so the cards line up with the page and the room on the right stays for the
+                 scroll bar. -->
+            <Style x:Key="VirtualCardItem" TargetType="ContentPresenter">
+                <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageWidth}}" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
             <Style x:Key="VirtualCardList" TargetType="ItemsControl">
                 <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
                 <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
@@ -310,18 +318,7 @@
                 <!-- The list reaches the page's right edge: its scroll bar sits at the window edge, as on pages that scroll as a
                      whole, and the wheel works beside the cards too -->
                 <Setter Property="Margin" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EdgeMargin}}" />
-                <!-- The panel lays every card out as wide as the widest one it ever measured, also cards realized off
-                     screen that kept a width from before the details pane opened (the switches were cut off): give each
-                     card exactly the page's content width. -->
-                <Setter Property="ItemContainerStyle">
-                    <Setter.Value>
-                        <Style TargetType="ContentPresenter">
-                            <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageWidth}}" />
-                            <!-- Left, so the cards line up with the page and the room on the right stays for the scroll bar -->
-                            <Setter Property="HorizontalAlignment" Value="Left" />
-                        </Style>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="ItemContainerStyle" Value="{StaticResource VirtualCardItem}" />
             </Style>
 
 
