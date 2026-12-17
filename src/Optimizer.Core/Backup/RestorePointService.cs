@@ -25,16 +25,50 @@ public sealed class RestorePointService(IProcessRunner processes) : IRestorePoin
     public bool? IsEnabled()
     {
         if (Reg.HklmInt(@"SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore", "DisableSR") == 1) return false;
+        bool? on = null;
         try
         {
             var cfg = Hardware.Wmi.Query("SELECT RPSessionInterval FROM SystemRestoreConfig", @"root\default").FirstOrDefault();
-            if (cfg is not null) return Hardware.Wmi.Int(cfg, "RPSessionInterval") is > 0;
+            if (cfg is not null) on = Hardware.Wmi.Int(cfg, "RPSessionInterval") is > 0;
         }
         catch (Exception ex)
         {
             Log.Warn("restore", $"SystemRestoreConfig unavailable: {ex.Message}");
         }
-        return Reg.HklmInt(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", "RPSessionInterval") is { } v ? v > 0 : null;
+        on ??= Reg.HklmInt(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", "RPSessionInterval") is { } v ? v > 0 : null;
+        if (on != true) return on;
+        // RPSessionInterval is 1 when protection is on for any drive: with D: alone, a restore point covered only D: (VM,
+        // 2026-12-17). The protected volumes decide, where Windows lists them.
+        var letter = Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\', ':');
+        return ProtectsSystemDrive(Reg.HklmValue(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SPP\Clients", SystemRestoreClient) as string[], SystemVolume(letter), letter) ?? true;
+    }
+
+    /// <summary>System Restore's entry in the System Protection client list: the volumes it protects.</summary>
+    private const string SystemRestoreClient = "{09F7EDC5-294E-4180-AF6A-FB0E6A0E9513}";
+
+    /// <summary>
+    /// Whether the protected volumes include the system drive. Entries read "\\?\Volume{guid}\:(C%3A)", with a label
+    /// before the bracket on some drives ("...:RPD (D%3A)"). Null when Windows lists none (unknown, not off).
+    /// </summary>
+    public static bool? ProtectsSystemDrive(string[]? clients, string? systemVolume, string systemLetter)
+    {
+        if (clients is not { Length: > 0 }) return null;
+        return clients.Any(c => systemVolume is { Length: > 0 } && c.StartsWith(systemVolume, StringComparison.OrdinalIgnoreCase)
+            || c.EndsWith($"({systemLetter}%3A)", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The system drive's volume name ("\\?\Volume{guid}\"); null when WMI does not answer.</summary>
+    private static string? SystemVolume(string letter)
+    {
+        try
+        {
+            return Hardware.Wmi.Query($"SELECT DeviceID FROM Win32_Volume WHERE DriveLetter = '{letter}:'").Select(r => Hardware.Wmi.Str(r, "DeviceID")).FirstOrDefault(s => s.Length > 0);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("restore", $"Win32_Volume unavailable: {ex.Message}");
+            return null;
+        }
     }
 
     public void Enable(int maxPercent = 5)

@@ -42,6 +42,7 @@
 - **Screen readers:** the app rows on Remove apps are reachable again; before, each group read as empty.
 - **Startup Delete:** a whole key reads "1 value" and "1 subkey", not "1 values".
 - **PawnIO:** counts as removed right after its uninstall, not only after a restart.
+- **Restore points:** System Protection on another drive alone no longer counts as on: Tunero checks that the system drive is protected before it relies on a restore point.
 
 ## 1.7.0
 
