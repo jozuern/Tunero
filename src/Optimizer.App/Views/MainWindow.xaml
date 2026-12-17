@@ -249,10 +249,11 @@
                                 <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ImpactText}" Margin="12,0,0,0" VerticalAlignment="Center"
                                               ToolTip="{Binding ImpactTooltip}" />
                             </StackPanel>
-                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Note}" TextWrapping="Wrap" Margin="0,8,0,0"
-                                          Visibility="{Binding Note, Converter={StaticResource NullToVisibility}}" />
                         </StackPanel>
                     </DockPanel>
+                    <!-- The note under the state uses the pane's full width, not the column beside the close button -->
+                    <ui:TextBlock DockPanel.Dock="Top" Style="{StaticResource Caption}" DataContext="{Binding SelectedItem}" Text="{Binding Note}" TextWrapping="Wrap" Margin="0,0,24,8"
+                                  Visibility="{Binding Note, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
                     <!-- A scan result kept on purpose (a game library on a hard disk) or a recommendation that does not fit this
                          PC (clipboard history next to another clipboard manager): ignored, or back again -->
                     <WrapPanel DockPanel.Dock="Top" Margin="0,0,24,8" DataContext="{Binding SelectedItem}">
@@ -270,6 +271,15 @@
                                    Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                         <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{Binding ActionNote}" TextWrapping="Wrap" Margin="0,8,0,0"
                                       Visibility="{Binding ActionNote, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                    <!-- Set outside Tunero (no original to restore): the values Windows ships with, where a source states them -->
+                    <StackPanel DockPanel.Dock="Top" Margin="0,4,24,16" DataContext="{Binding SelectedItem}"
+                                Visibility="{Binding OffersWindowsDefault, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                        <ui:Button Content="{l:Tr Default_SetBack}" Icon="{ui:SymbolIcon ArrowReset20}" HorizontalAlignment="Left"
+                                   Command="{Binding DataContext.SetWindowsDefaultCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Default_SetBackNote}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <ui:HyperlinkButton Content="{l:Tr Default_Source}" Padding="0" Margin="0,4,0,0"
+                                            Command="{Binding DataContext.OpenDefaultSourceCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                     </StackPanel>
                     <FlowDocumentScrollViewer x:Name="DetailsViewer" VerticalScrollBarVisibility="Auto" IsToolBarVisible="False"
                                               AutomationProperties.Name="{Binding SelectedItem.Title}" />

@@ -29,6 +29,40 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
     /// (Recommendations.ForProfile): the plan may not depend on that check. It is never a problem (the plan only fixes
     /// problems), no tweak fixes it, and no tweak or profile condition reads its facts.
     /// </summary>
+    /// <summary>
+    /// A Windows default names the page that states it and is either "not set" or a value of the action's type; a policy
+    /// value (SOFTWARE\Policies) is "not set" by default, never a written value.
+    /// </summary>
+    [Fact]
+    public void WindowsDefaultsHaveASourceAndAValue()
+    {
+        var problems = new List<string>();
+        foreach (var t in Tweaks)
+            foreach (var a in t.Actions.OfType<RegistryAction>())
+            {
+                if (a.WindowsDefault is not { } d) continue;
+                var where = $"{t.Id} {a.Path}\\{a.Name}";
+                if (!d.Source.StartsWith("https://", StringComparison.Ordinal)) problems.Add($"{where}: source {d.Source}");
+                // A default read from a fresh install cites the document in this repository that records the reading.
+                const string repo = "https://github.com/jozuern/Tunero/blob/main/";
+                if (d.Source.StartsWith(repo, StringComparison.Ordinal)
+                    && !File.Exists(Path.Combine(RepoPaths.Root, d.Source[repo.Length..].Split('#')[0].Replace('/', Path.DirectorySeparatorChar))))
+                    problems.Add($"{where}: {d.Source} is not in the repository");
+                var hasValue = d.Value.ValueKind != System.Text.Json.JsonValueKind.Undefined;
+                if (d.Delete == hasValue) problems.Add($"{where}: needs either delete or a value");
+                try
+                {
+                    if (hasValue) RegistryAction.Serialize(d.Kind ?? a.Kind, d.Value);
+                }
+                catch (Exception ex) when (ex is FormatException or OverflowException or InvalidOperationException)
+                {
+                    problems.Add($"{where}: value does not fit {d.Kind ?? a.Kind}");
+                }
+                if (a.Path.StartsWith(@"SOFTWARE\Policies\", StringComparison.OrdinalIgnoreCase) && !d.Delete) problems.Add($"{where}: a policy is not set by default");
+            }
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
     [Fact]
     public void ThePlanDoesNotWaitForTheBackgroundCpuSample()
     {

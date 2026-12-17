@@ -32,7 +32,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion\\AccountNotifications",
           "name": "DisableAccountNotifications",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-notifications"}
         }
       ],
       "sources": [
@@ -72,7 +73,8 @@
           "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
           "name": "MultiTaskingAltTabFilter",
           "kind": "dword",
-          "value": 4
+          "value": 4,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-multitasking"}
         }
       ],
       "sources": [

@@ -25,6 +25,7 @@ public sealed class RegistryAction : TweakAction
         Notify = other.Notify;
         MissingMeans = other.MissingMeans;
         RemoveKeyOnUndo = other.RemoveKeyOnUndo;
+        WindowsDefault = other.WindowsDefault;
     }
 
     public Hive Hive { get; init; } = Hive.Machine;
@@ -63,6 +64,22 @@ public sealed class RegistryAction : TweakAction
     /// held other values or subkeys before the change stay.
     /// </summary>
     public string? RemoveKeyOnUndo { get; init; }
+
+    /// <summary>
+    /// The value as Windows ships it, with the page that says so: "Set back to Windows default" writes it for a setting
+    /// that Windows, a policy or another tool set (<see cref="Tweaks.WindowsDefaults"/>). Null when no source states it.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public WindowsDefault? WindowsDefault { get; init; }
+
+    /// <summary>This value set back to <see cref="WindowsDefault"/>; null without one.</summary>
+    public RegistryAction? ToWindowsDefault() => WindowsDefault is not { } d ? null : new RegistryAction(this)
+    {
+        Kind = d.Kind ?? Kind,
+        Value = d.Delete ? default : d.Value,
+        Delete = d.Delete,
+        WindowsDefault = null,
+    };
 
     /// <summary>The same value in another hive (the Default profile for accounts created later); no live refresh there.</summary>
     public RegistryAction ForHive(Hive hive) => new(this) { Hive = hive, Notify = null };
@@ -547,4 +564,21 @@ public static class RegistryValue
         using var key = roots.Open(hive, path, writable: true);
         key?.DeleteValue(name, throwOnMissingValue: false);
     }
+}
+
+/// <summary>A registry value as Windows ships it: absent (<see cref="Delete"/>) or <see cref="Value"/>, with its source.</summary>
+public sealed class WindowsDefault
+{
+    /// <summary>Windows has no such value (a policy that is not configured).</summary>
+    public bool Delete { get; init; }
+
+    /// <summary>The value Windows ships with, as the action's own value is written; none when <see cref="Delete"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public JsonElement Value { get; init; }
+
+    /// <summary>The registry type of <see cref="Value"/> when it differs from the action's own.</summary>
+    public string? Kind { get; init; }
+
+    /// <summary>The page that states this default (opened and checked, as every catalog source).</summary>
+    public string Source { get; init; } = "";
 }

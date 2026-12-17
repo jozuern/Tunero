@@ -506,7 +506,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Was der Microsoft
   <data name="Svc_Warn" xml:space="preserve">
     <value>Lies zuerst den Hinweis links.</value>
   </data>
-  <data name="Svc_AlreadyManual" xml:space="preserve"><value>Steht schon auf Manuell, nichts zu ändern</value></data>
+  <data name="Svc_AlreadyManual" xml:space="preserve"><value>Steht schon auf Manuell</value></data>
   <data name="Svc_Running" xml:space="preserve">
     <value>läuft</value>
   </data>
@@ -1524,6 +1524,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Ist schon so</value></data>
   <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Ein Teil der Werte ist schon gesetzt, der Rest nicht. Einschalten in den Details setzt den Rest; Rückgängig stellt danach die Werte wieder her, die es geändert hat.</value></data>
   <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat deshalb keinen früheren Wert zum Wiederherstellen und lässt es so.</value></data>
+  <data name="Tweak_AlreadyOnTipDefault" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat keinen früheren Wert zum Wiederherstellen, kann es aber auf den Windows-Standard zurücksetzen.</value></data>
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero konnte diese Einstellung auf diesem PC nicht lesen und kann sie deshalb nicht ändern.</value></data>
   <data name="Tweak_PolicyTip" xml:space="preserve"><value>Eine Richtlinie deiner Organisation oder ein anderes Tool legt das fest. Tunero ändert es nicht.</value></data>
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>Diese Einstellung gilt nicht für diesen PC, deshalb ändert Tunero sie nicht.</value></data>
@@ -1541,7 +1542,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Debloat_AppsLink" xml:space="preserve"><value>Apps unter Installieren &amp; aktualisieren holen</value></data>
   <data name="Debloat_TabStore" xml:space="preserve"><value>Vorinstallierte Apps</value></data>
   <data name="Apps_TabApps" xml:space="preserve"><value>Apps</value></data>
-  <data name="Apps_TabAppsHint" xml:space="preserve"><value>Die Apps unten sind geprüft. Installiert werden sie mit winget, dem Paketmanager von Windows 11, aus ihren offiziellen Quellen.</value></data>
+  <data name="Apps_TabAppsHint" xml:space="preserve"><value>Geprüfte Apps, installiert aus ihren offiziellen Quellen mit winget, das Windows 11 mitbringt.</value></data>
   <data name="Apps_SearchTitle" xml:space="preserve"><value>App finden</value></data>
   <data name="Apps_SearchHint" xml:space="preserve"><value>Tippe, um die geprüfte Liste unten zu filtern. Nicht dabei? „In winget suchen“ durchsucht den ganzen winget-Katalog. Diese Apps hat Tunero nicht geprüft: Installiere eine nur, wenn du ihrem Hersteller vertraust.</value></data>
   <data name="Apps_SearchPlaceholder" xml:space="preserve"><value>Name, zum Beispiel Blender</value></data>
@@ -2297,4 +2298,9 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_FailedNothingKept" xml:space="preserve"><value>Seine Arbeitsdateien wurden gelöscht, ISO erstellen fängt also von vorn an.</value></data>
   <data name="Media_FailedNothingKeptDownload" xml:space="preserve"><value>Seine Arbeitsdateien und der Download wurden gelöscht, ISO erstellen fängt also mit dem Download von vorn an.</value></data>
   <data name="Media_FailedWorkFilesStay" xml:space="preserve"><value>Seine Arbeitsdateien ließen sich noch nicht alle löschen; der nächste Start von Tunero entfernt sie. ISO erstellen fängt von vorn an.</value></data>
+  <data name="Default_SetBack" xml:space="preserve"><value>Auf Windows-Standard zurücksetzen</value></data>
+  <data name="Default_SetBackNote" xml:space="preserve"><value>Schreibt die Werte, mit denen Windows ausgeliefert wird. Tunero sichert die aktuellen vorher, damit die Seite Änderungen es rückgängig machen kann.</value></data>
+  <data name="Default_Source" xml:space="preserve"><value>Woher der Standardwert stammt</value></data>
+  <data name="Default_ChangeSummary" xml:space="preserve"><value>Setzt diese Werte so zurück, wie Windows sie ausliefert, damit die Einstellung wieder wie bei einem frischen Windows funktioniert. Tunero sichert die aktuellen Werte vorher.</value></data>
+  <data name="Default_ChangeTitle" xml:space="preserve"><value>Windows-Standard: {0}</value></data>
 </root>

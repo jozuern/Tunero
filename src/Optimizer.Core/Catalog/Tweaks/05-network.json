@@ -75,7 +75,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
           "name": "DODownloadMode",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/intune/device-configuration/templates/ref-delivery-optimization-settings-windows"}
         }
       ],
       "sources": [

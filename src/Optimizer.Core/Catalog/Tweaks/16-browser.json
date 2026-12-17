@@ -18,7 +18,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "DiagnosticData",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/diagnosticdata"}
         }
       ],
       "sources": [
@@ -43,7 +44,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "PersonalizationReportingEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/personalizationreportingenabled"}
         }
       ],
       "sources": [
@@ -68,7 +70,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "EdgeShoppingAssistantEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/edgeshoppingassistantenabled"}
         }
       ],
       "sources": [
@@ -94,7 +97,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "HubsSidebarEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/hubssidebarenabled"}
         }
       ],
       "sources": [
@@ -120,7 +124,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "HideFirstRunExperience",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/hidefirstrunexperience"}
         },
         {
           "type": "registry",
@@ -128,7 +133,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "ImportOnEachLaunch",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/importoneachlaunch"}
         },
         {
           "type": "registry",
@@ -136,7 +142,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "DefaultBrowserSettingsCampaignEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/defaultbrowsersettingscampaignenabled"}
         }
       ],
       "sources": [
@@ -163,7 +170,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "NewTabPageContentEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/newtabpagecontentenabled"}
         },
         {
           "type": "registry",
@@ -171,7 +179,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "NewTabPageHideDefaultTopSites",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/newtabpagehidedefaulttopsites"}
         },
         {
           "type": "registry",
@@ -179,7 +188,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "NewTabPageBingChatEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/newtabpagebingchatenabled"}
         }
       ],
       "sources": [
@@ -207,7 +217,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "NewTabPageQuickLinksEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/newtabpagequicklinksenabled"}
         }
       ],
       "sources": [
@@ -233,7 +244,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "SpotlightExperiencesAndRecommendationsEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/spotlightexperiencesandrecommendationsenabled"}
         },
         {
           "type": "registry",
@@ -241,7 +253,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "ShowRecommendationsEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/showrecommendationsenabled"}
         },
         {
           "type": "registry",
@@ -249,7 +262,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "ShowAcrobatSubscriptionButton",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/showacrobatsubscriptionbutton"}
         }
       ],
       "sources": [
@@ -277,7 +291,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "TrackingPrevention",
           "kind": "dword",
-          "value": 3
+          "value": 3,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/trackingprevention"}
         }
       ],
       "sources": [
@@ -303,7 +318,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "SearchSuggestEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/searchsuggestenabled"}
         }
       ],
       "sources": [
@@ -329,7 +345,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "LocalProvidersEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/localprovidersenabled"}
         }
       ],
       "sources": [
@@ -355,7 +372,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "AlternateErrorPagesEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/alternateerrorpagesenabled"}
         },
         {
           "type": "registry",
@@ -363,7 +381,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "ResolveNavigationErrorsUseWebService",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/resolvenavigationerrorsusewebservice"}
         }
       ],
       "sources": [
@@ -390,7 +409,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "NetworkPredictionOptions",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/networkpredictionoptions"}
         }
       ],
       "sources": [
@@ -416,7 +436,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "UserFeedbackAllowed",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/userfeedbackallowed"}
         }
       ],
       "sources": [
@@ -441,7 +462,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "PaymentMethodQueryEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/paymentmethodqueryenabled"}
         }
       ],
       "sources": [
@@ -467,7 +489,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "PasswordManagerEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/passwordmanagerenabled"}
         }
       ],
       "sources": [
@@ -493,7 +516,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "BrowserSignin",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/browsersignin"}
         },
         {
           "type": "registry",
@@ -501,7 +525,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "ImplicitSignInEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/implicitsigninenabled"}
         }
       ],
       "sources": [
@@ -527,7 +552,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "EdgeHistoryAISearchEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/edgehistoryaisearchenabled"}
         },
         {
           "type": "registry",
@@ -535,7 +561,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "BuiltInAIAPIsEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/builtinaiapisenabled"}
         },
         {
           "type": "registry",
@@ -543,7 +570,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "AIGenThemesEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/aigenthemesenabled"}
         },
         {
           "type": "registry",
@@ -551,7 +579,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "GenAILocalFoundationalModelSettings",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/genailocalfoundationalmodelsettings"}
         }
       ],
       "sources": [
@@ -580,7 +609,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "TextPredictionEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/textpredictionenabled"}
         },
         {
           "type": "registry",
@@ -588,7 +618,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "MicrosoftEditorProofingEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/microsofteditorproofingenabled"}
         }
       ],
       "sources": [
@@ -615,7 +646,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "TabServicesEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/tabservicesenabled"}
         }
       ],
       "sources": [
@@ -641,7 +673,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "VisualSearchEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/visualsearchenabled"}
         }
       ],
       "sources": [
@@ -676,7 +709,8 @@
           "path": "SOFTWARE\\Policies\\Google\\Chrome",
           "name": "GenAiDefaultSettings",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://chromeenterprise.google/policies/#GenAiDefaultSettings"}
         },
         {
           "type": "registry",
@@ -684,7 +718,8 @@
           "path": "SOFTWARE\\Policies\\Google\\Chrome",
           "name": "GeminiSettings",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://chromeenterprise.google/policies/#GeminiSettings"}
         },
         {
           "type": "registry",
@@ -692,7 +727,8 @@
           "path": "SOFTWARE\\Policies\\Google\\Chrome",
           "name": "AIModeSettings",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://chromeenterprise.google/policies/#AIModeSettings"}
         },
         {
           "type": "registry",
@@ -700,7 +736,8 @@
           "path": "SOFTWARE\\Policies\\Google\\Chrome",
           "name": "GenAILocalFoundationalModelSettings",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://chromeenterprise.google/policies/#GenAILocalFoundationalModelSettings"}
         }
       ],
       "sources": [
@@ -738,7 +775,8 @@
           "path": "SOFTWARE\\Policies\\Google\\Chrome",
           "name": "GenAiDefaultSettings",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://chromeenterprise.google/policies/#GenAiDefaultSettings"}
         }
       ],
       "sources": [
@@ -770,7 +808,8 @@
           "path": "SOFTWARE\\Policies\\Google\\Chrome",
           "name": "UrlKeyedAnonymizedDataCollectionEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://chromeenterprise.google/policies/#UrlKeyedAnonymizedDataCollectionEnabled"}
         }
       ],
       "sources": [
@@ -802,7 +841,8 @@
           "path": "SOFTWARE\\Policies\\Google\\Chrome",
           "name": "PromotionsEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://chromeenterprise.google/policies/#PromotionsEnabled"}
         },
         {
           "type": "registry",
@@ -810,7 +850,8 @@
           "path": "SOFTWARE\\Policies\\Google\\Chrome",
           "name": "ShoppingListEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://chromeenterprise.google/policies/#ShoppingListEnabled"}
         }
       ],
       "sources": [
@@ -843,7 +884,8 @@
           "path": "SOFTWARE\\Policies\\Google\\Chrome",
           "name": "BackgroundModeEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://chromeenterprise.google/policies/#BackgroundModeEnabled"}
         }
       ],
       "sources": [
@@ -875,7 +917,8 @@
           "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
           "name": "BraveRewardsDisabled",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/brave/brave-core/blob/master/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveRewardsDisabled.yaml"}
         },
         {
           "type": "registry",
@@ -883,7 +926,8 @@
           "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
           "name": "BraveWalletDisabled",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/brave/brave-core/blob/master/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveWalletDisabled.yaml"}
         },
         {
           "type": "registry",
@@ -891,7 +935,8 @@
           "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
           "name": "BraveVPNDisabled",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/brave/brave-core/blob/master/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveVPNDisabled.yaml"}
         }
       ],
       "sources": [
@@ -922,7 +967,8 @@
           "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
           "name": "BraveAIChatEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/brave/brave-core/blob/master/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveAIChatEnabled.yaml"}
         }
       ],
       "sources": [
@@ -953,7 +999,8 @@
           "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
           "name": "BraveP3AEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/brave/brave-core/blob/master/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveP3AEnabled.yaml"}
         },
         {
           "type": "registry",
@@ -961,7 +1008,8 @@
           "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
           "name": "BraveStatsPingEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/brave/brave-core/blob/master/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveStatsPingEnabled.yaml"}
         },
         {
           "type": "registry",
@@ -969,7 +1017,8 @@
           "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
           "name": "BraveWebDiscoveryEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/brave/brave-core/blob/master/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveWebDiscoveryEnabled.yaml"}
         }
       ],
       "sources": [
@@ -1000,7 +1049,8 @@
           "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
           "name": "BraveNewsDisabled",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/brave/brave-core/blob/master/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveNewsDisabled.yaml"}
         },
         {
           "type": "registry",
@@ -1008,7 +1058,8 @@
           "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
           "name": "BraveTalkDisabled",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://github.com/brave/brave-core/blob/master/components/policy/resources/templates/policy_definitions/BraveSoftware/BraveTalkDisabled.yaml"}
         },
         {
           "type": "registry",
@@ -1016,7 +1067,8 @@
           "path": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
           "name": "BravePlaylistEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://github.com/brave/brave-core/blob/master/components/policy/resources/templates/policy_definitions/BraveSoftware/BravePlaylistEnabled.yaml"}
         }
       ],
       "sources": [

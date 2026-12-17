@@ -506,7 +506,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Svc_Warn" xml:space="preserve">
     <value>Read the note on the left first.</value>
   </data>
-  <data name="Svc_AlreadyManual" xml:space="preserve"><value>Already on Manual, nothing to change</value></data>
+  <data name="Svc_AlreadyManual" xml:space="preserve"><value>Already on Manual</value></data>
   <data name="Svc_Running" xml:space="preserve">
     <value>running</value>
   </data>
@@ -1524,6 +1524,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Already set</value></data>
   <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Some of its values are already set, the others are not. Turn on in the details sets the rest; Undo then restores the values it changed.</value></data>
   <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>This was already set before Tunero changed anything, by Windows, a policy or another program. Tunero has no earlier value to restore, so it leaves it as it is.</value></data>
+  <data name="Tweak_AlreadyOnTipDefault" xml:space="preserve"><value>This was already set before Tunero changed anything, by Windows, a policy or another program. Tunero has no earlier value to restore, but it can set it back to the Windows default.</value></data>
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero could not read this setting on this PC, so it cannot change it.</value></data>
   <data name="Tweak_PolicyTip" xml:space="preserve"><value>A policy of your organization or another tool sets this. Tunero does not change it.</value></data>
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>This setting does not apply to this PC, so Tunero does not change it.</value></data>
@@ -1541,7 +1542,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Debloat_AppsLink" xml:space="preserve"><value>Install apps in Install &amp; update</value></data>
   <data name="Debloat_TabStore" xml:space="preserve"><value>Preinstalled apps</value></data>
   <data name="Apps_TabApps" xml:space="preserve"><value>Apps</value></data>
-  <data name="Apps_TabAppsHint" xml:space="preserve"><value>The apps below are reviewed and install with winget, the package manager that comes with Windows 11, from their official sources.</value></data>
+  <data name="Apps_TabAppsHint" xml:space="preserve"><value>Reviewed apps, installed from their official sources with winget, which comes with Windows 11.</value></data>
   <data name="Apps_SearchTitle" xml:space="preserve"><value>Find an app</value></data>
   <data name="Apps_SearchHint" xml:space="preserve"><value>Type to filter the reviewed list below. Not in it? Search winget looks through the whole winget catalog. Tunero has not reviewed those apps: install one only if you trust its maker.</value></data>
   <data name="Apps_SearchPlaceholder" xml:space="preserve"><value>Name, for example Blender</value></data>
@@ -2297,4 +2298,9 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_FailedNothingKept" xml:space="preserve"><value>Its work files were deleted, so Build ISO starts over from the beginning.</value></data>
   <data name="Media_FailedNothingKeptDownload" xml:space="preserve"><value>Its work files and the download were deleted, so Build ISO starts over with the download.</value></data>
   <data name="Media_FailedWorkFilesStay" xml:space="preserve"><value>Its work files could not all be deleted yet; the next start of Tunero removes them. Build ISO starts over from the beginning.</value></data>
+  <data name="Default_SetBack" xml:space="preserve"><value>Set back to Windows default</value></data>
+  <data name="Default_SetBackNote" xml:space="preserve"><value>Writes the values Windows ships with. Tunero backs up the current ones first, so the Changes page can undo it.</value></data>
+  <data name="Default_Source" xml:space="preserve"><value>Where the default comes from</value></data>
+  <data name="Default_ChangeSummary" xml:space="preserve"><value>Sets these values back to how Windows ships them, so the setting works as on a fresh Windows again. Tunero backs up the current values first.</value></data>
+  <data name="Default_ChangeTitle" xml:space="preserve"><value>Windows default: {0}</value></data>
 </root>

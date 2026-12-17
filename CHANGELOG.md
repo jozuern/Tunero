@@ -8,9 +8,11 @@
 - **Startup:** Delete entry also removes a program exit monitor (SilentProcessExit) on the Advanced tab: the whole key is backed up first, and Undo on the Changes page writes it back.
 - **winget:** Tunero is in the winget repository: `winget install jozuern.Tunero`. The README and the website list it now.
 - **Startup:** Delete entry also works for a RunOnceEx command and for the icon overlay and copy hook handlers of other programs (Windows' own stay): backed up first, undone on the Changes page.
+- **Set back to Windows default:** a setting that Windows, a policy or another tool already made can be set back to the value Windows ships with, from the details pane, for 113 tweaks whose defaults a Microsoft or vendor page states. It is backed up and undone on the Changes page like any change.
 
 ### Changed
 
+- **Layout:** driver ages and "Already set" next to the details pane stay on one line, the note under a selected setting uses the pane's full width, Remove apps folds its head in short windows as Tweaks does, and System info shows driver and BIOS dates in your date format.
 - **Short windows:** below about 800 px of height, Tweaks and Startup fold their title, intro and the lines under the search box while the list is scrolled, so a 1280 x 720 screen shows more rows; at the top of the list they are back.
 - **Windows install media:** a failed build says what it left: the download or the finished image kept for Resume, or that its work files are gone and Build ISO starts over.
 - **No automatic device encryption:** both pages quote Microsoft's guide for PC makers, which allows turning device encryption off only to PC makers with their own encryption and advises against it on PCs with Recall.

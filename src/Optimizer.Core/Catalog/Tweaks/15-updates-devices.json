@@ -32,7 +32,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "ExcludeWUDriversInQualityUpdate",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update#excludewudriversinqualityupdate"}
         }
       ],
       "sources": [
@@ -70,7 +71,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata",
           "name": "PreventDeviceMetadataFromNetwork",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-deviceinstallation#preventdevicemetadatafromnetwork"}
         }
       ],
       "sources": [

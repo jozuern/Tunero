@@ -33,7 +33,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
           "name": "AllowRecallEnablement",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai#allowrecallenablement"}
         }
       ],
       "sources": [
@@ -112,7 +113,8 @@
           "path": "SOFTWARE\\Policies\\WindowsNotepad",
           "name": "DisableAIFeatures",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/manage-notepad"}
         }
       ],
       "sources": [
@@ -150,7 +152,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
           "name": "DisableClickToDo",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai#disableclicktodo"}
         }
       ],
       "sources": [
@@ -188,7 +191,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsAccessCamera",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccesscamera"}
         }
       ],
       "sources": [
@@ -227,7 +231,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsAccessMicrophone",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccessmicrophone"}
         }
       ],
       "sources": [
@@ -266,7 +271,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsAccessNotifications",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccessnotifications"}
         }
       ],
       "sources": [
@@ -305,7 +311,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsActivateWithVoice",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsactivatewithvoice"}
         },
         {
           "type": "registry",
@@ -313,7 +320,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsActivateWithVoiceAboveLock",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsactivatewithvoiceabovelock"}
         }
       ],
       "sources": [
@@ -352,7 +360,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsAccessMotion",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccessmotion"}
         }
       ],
       "sources": [
@@ -391,7 +400,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsAccessPhone",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccessphone"}
         }
       ],
       "sources": [
@@ -430,7 +440,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsAccessRadios",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccessradios"}
         }
       ],
       "sources": [
@@ -469,7 +480,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsSyncWithDevices",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappssyncwithdevices"}
         },
         {
           "type": "registry",
@@ -477,7 +489,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsAccessTrustedDevices",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccesstrusteddevices"}
         }
       ],
       "sources": [
@@ -517,7 +530,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsAccessGraphicsCaptureProgrammatic",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccessgraphicscaptureprogrammatic"}
         },
         {
           "type": "registry",
@@ -525,7 +539,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsAccessGraphicsCaptureWithoutBorder",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccessgraphicscapturewithoutborder"}
         }
       ],
       "sources": [
@@ -563,7 +578,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsAccessHumanPresence",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccesshumanpresence"}
         }
       ],
       "sources": [

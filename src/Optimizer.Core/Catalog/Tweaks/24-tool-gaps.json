@@ -44,7 +44,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
           "name": "AllowGameDVR",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-applicationmanagement"}
         }
       ],
       "recommendWhen": {

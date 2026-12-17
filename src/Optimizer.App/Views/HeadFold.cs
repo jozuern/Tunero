@@ -46,11 +46,14 @@ public static class HeadFold
     private static void Attach(FrameworkElement list)
     {
         if (list.GetValue(StateProperty) is State) return;
-        if (Descendant<ScrollViewer>(list) is not { } viewer || Ancestor<UserControl>(list) is not { } page) return;
+        // The list's own scroll viewer, or the list is one (a page whose rows sit in a plain ScrollViewer).
+        if ((list as ScrollViewer ?? Descendant<ScrollViewer>(list)) is not { } viewer || Ancestor<UserControl>(list) is not { } page) return;
         var state = new State { Viewer = viewer, Page = page };
         list.SetValue(StateProperty, state);
         viewer.ScrollChanged += (_, _) => Update(state);
         page.SizeChanged += (_, _) => Update(state);
+        // Another tab replaces the list: its head is there again, not folded by a list that is no longer shown.
+        list.Unloaded += (_, _) => Unfold(state);
     }
 
     /// <summary>
@@ -70,6 +73,13 @@ public static class HeadFold
         foreach (var part in parts) part.Visibility = fold ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    private static void Unfold(State s)
+    {
+        if (!s.Folded) return;
+        s.Folded = false;
+        foreach (var part in s.Parts ?? []) part.Visibility = Visibility.Visible;
+    }
+
     /// <summary>The parts marked to fold, in the page's visual tree (the head is built when the page is).</summary>
     private static List<FrameworkElement> Parts(DependencyObject root)
     {
@@ -84,7 +94,7 @@ public static class HeadFold
                 continue;
             }
             // The list's rows never hold a part of the head.
-            if (node is ItemsControl && GetList(node)) continue;
+            if (GetList(node)) continue;
             for (var i = VisualTreeHelper.GetChildrenCount(node) - 1; i >= 0; i--) stack.Push(VisualTreeHelper.GetChild(node, i));
         }
         return found;

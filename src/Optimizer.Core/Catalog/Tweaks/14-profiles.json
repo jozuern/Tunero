@@ -224,7 +224,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "StartupBoostEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/startupboostenabled"}
         },
         {
           "type": "registry",
@@ -232,7 +233,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
           "name": "BackgroundModeEnabled",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/backgroundmodeenabled"}
         }
       ],
       "sources": [

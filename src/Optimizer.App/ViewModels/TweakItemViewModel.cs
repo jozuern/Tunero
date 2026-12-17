@@ -85,8 +85,10 @@ public sealed class TweakItemViewModel : InspectorItem
         // app leaves it as it is read as a contradiction next to the Turn on button.
         var partial = status.State == TweakState.Partial;
         if (IsSetOutside && !partial) StatusText = Loc.Instance["Tweak_AlreadyOnShort"];
+        // Set outside Tunero, so there is no original to restore: the values Windows ships with, where a source states them.
+        OffersWindowsDefault = IsSetOutside && WindowsDefaults.Offers(t);
         SwitchText = IsSetOutside ? (partial ? StatusText : Loc.Instance["Tweak_AlreadyOnShort"]) : IsLocked ? StatusText : null;
-        SwitchTip = IsSetOutside ? Loc.Instance[partial ? "Tweak_PartlyOnTip" : "Tweak_AlreadyOnTip"] : LockedTip(status.State);
+        SwitchTip = IsSetOutside ? Loc.Instance[partial ? "Tweak_PartlyOnTip" : OffersWindowsDefault ? "Tweak_AlreadyOnTipDefault" : "Tweak_AlreadyOnTip"] : LockedTip(status.State);
         // On and off are what the switch shows, and the words in its place say the rest (their tooltip explains them): the
         // row's line names a state only when it is something else (partly applied, reset by Windows).
         var stateShown = IsSetOutside || IsLocked || status.State is TweakState.NotApplied or TweakState.Applied;
@@ -287,6 +289,9 @@ public sealed class TweakItemViewModel : InspectorItem
 
     /// <summary>On, but not changed by this app (Windows default, policy or another tool): shown as text, not as a switch.</summary>
     public bool IsSetOutside { get; }
+
+    /// <summary>Set outside Tunero and every value has a sourced Windows default: the details pane offers to set it back.</summary>
+    public bool OffersWindowsDefault { get; }
 
     /// <summary>This app cannot change it here (not readable, set by a policy, not for this PC): shown as text, not as a switch.</summary>
     public bool IsLocked { get; }

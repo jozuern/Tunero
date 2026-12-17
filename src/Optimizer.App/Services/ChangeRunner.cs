@@ -116,7 +116,9 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     public static string TitleOf(TweakDefinition t, string lang)
     {
         var title = DocStore.GetOrEnglish(t.DocId, lang)?.Title ?? t.Id;
-        return t.Subject is { Length: > 0 } s ? $"{title}: {s}" : title;
+        if (t.Subject is { Length: > 0 } s) title = $"{title}: {s}";
+        // "Set back to Windows default" shares the tweak's page: its change says which of the two it is.
+        return WindowsDefaults.IsDefaultId(t.Id) ? Loc.Instance.Format("Default_ChangeTitle", title) : title;
     }
 
     /// <summary>
@@ -132,6 +134,8 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
 
     public string Summary(TweakDefinition t)
     {
+        // The tweak's own summary says what turning it on does: setting it back does the opposite.
+        if (WindowsDefaults.IsDefaultId(t.Id)) return Loc.Instance["Default_ChangeSummary"];
         var lang = Loc.Instance.Language;
         var page = DocStore.GetOrEnglish(t.DocId, lang);
         return page?.Section(DocHeadings.Summary(page.Language))?.Body ?? "";

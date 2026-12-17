@@ -20,7 +20,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
           "name": "AllowTelemetry",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system#allowtelemetry"}
         },
         {
           "type": "service",
@@ -94,7 +95,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
           "name": "EnableActivityFeed",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#enableactivityfeed"}
         },
         {
           "type": "registry",
@@ -102,7 +104,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
           "name": "PublishUserActivities",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#publishuseractivities"}
         },
         {
           "type": "registry",
@@ -110,7 +113,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
           "name": "UploadUserActivities",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#uploaduseractivities"}
         }
       ],
       "sources": [
@@ -150,7 +154,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
           "name": "DisableWindowsConsumerFeatures",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/azure/governance/policy/samples/guest-configuration-baseline-windows"}
         }
       ],
       "sources": [
@@ -192,7 +197,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors",
           "name": "DisableLocation",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-sensors#disablelocation_1"}
         }
       ],
       "sources": [
@@ -219,7 +225,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
           "name": "LetAppsRunInBackground",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsruninbackground"}
         }
       ],
       "sources": [
@@ -246,7 +253,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
           "name": "DisableAIDataAnalysis",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai#disableaidataanalysis"}
         }
       ],
       "sources": [
@@ -277,7 +285,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Dsh",
           "name": "AllowNewsAndInterests",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests"}
         }
       ],
       "sources": [

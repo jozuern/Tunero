@@ -286,7 +286,7 @@
                                             </ui:CardControl.Header>
                                             <!-- The age, what the tab is about: on the right of every card, so the ages line up in one column -->
                                             <ui:TextBlock x:Name="Age" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding AgeText, Mode=OneWay}"
-                                                          TextWrapping="Wrap" TextAlignment="Right" MaxWidth="220" Margin="16,0,0,0" />
+                                                          TextWrapping="Wrap" TextAlignment="Right" MaxWidth="320" Margin="16,0,0,0" />
                                         </ui:CardControl>
                                     </DockPanel>
                                     <!-- More than two years old, for graphics, network or audio: the age text says to check for an update, and

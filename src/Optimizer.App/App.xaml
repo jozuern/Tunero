@@ -523,7 +523,7 @@
                             <Setter Property="Width" Value="{StaticResource SwitchColumnWidth}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=760}" Value="True">
-                                    <Setter Property="Width" Value="72" />
+                                    <Setter Property="Width" Value="88" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -552,7 +552,7 @@
                         </ui:ToggleSwitch.IsEnabled>
                     </ui:ToggleSwitch>
                     <!-- In place of the switch: "Already set", or the state of a setting this app cannot change here ("Not
-                         supported"), with the reason as its tooltip. It wraps: next to the details pane the column is 72 px. -->
+                         supported"), with the reason as its tooltip. It wraps: next to the details pane the column is 88 px, wide enough for "Ist schon so" on one line. -->
                     <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding SwitchText}" TextWrapping="Wrap"
                                   ToolTip="{Binding SwitchTip}" VerticalAlignment="Center" HorizontalAlignment="Left"
                                   Visibility="{Binding SwitchText, Converter={StaticResource NullToVisibility}}" />

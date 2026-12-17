@@ -32,7 +32,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors",
           "name": "DisableLocation",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-sensors"}
         }
       ],
       "sources": [
@@ -71,7 +72,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
           "name": "DisableWebSearch",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc732491(v=ws.10)"}
         },
         {
           "type": "registry",
@@ -79,7 +81,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
           "name": "ConnectedSearchUseWeb",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search"}
         },
         {
           "type": "registry",
@@ -87,7 +90,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
           "name": "AllowSearchToUseLocation",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search"}
         }
       ],
       "sources": [
@@ -113,7 +117,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\MRT",
           "name": "DontReportInfectionInformation",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://support.microsoft.com/kb/891716"}
         }
       ],
       "sources": [
@@ -152,7 +157,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
           "name": "DisableThirdPartySuggestions",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"}
         }
       ],
       "sources": [
@@ -192,7 +198,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
           "name": "DisableWindowsSpotlightFeatures",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"}
         }
       ],
       "sources": [
@@ -232,7 +239,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
           "name": "DisableCloudOptimizedContent",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"}
         },
         {
           "type": "registry",
@@ -240,7 +248,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
           "name": "DisableConsumerAccountStateContent",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"}
         },
         {
           "type": "registry",
@@ -248,7 +257,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
           "name": "DisableSoftLanding",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"}
         }
       ],
       "sources": [
@@ -286,7 +296,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
           "name": "DisableOneSettingsDownloads",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system"}
         }
       ],
       "sources": [
@@ -312,7 +323,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\OOBE",
           "name": "DisablePrivacyExperience",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy"}
         }
       ],
       "sources": [
@@ -377,7 +389,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization",
           "name": "NoLockScreenCamera",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-devicelock"}
         }
       ],
       "sources": [
@@ -402,7 +415,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\WMDRM",
           "name": "DisableOnline",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsmediadrm"}
         }
       ],
       "sources": [
@@ -427,7 +441,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\OneDrive",
           "name": "KFMBlockOptIn",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/sharepoint/use-group-policy"}
         }
       ],
       "sources": [
@@ -465,7 +480,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive",
           "name": "DisableFileSyncNGSC",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system"}
         }
       ],
       "sources": [
@@ -503,7 +519,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "DeferFeatureUpdates",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb"}
         },
         {
           "type": "registry",
@@ -511,7 +528,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "DeferFeatureUpdatesPeriodInDays",
           "kind": "dword",
-          "value": 365
+          "value": 365,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb"}
         }
       ],
       "sources": [
@@ -549,7 +567,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\WindowsStore",
           "name": "AutoDownload",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/msix/group-policy-msix"}
         }
       ],
       "sources": [
@@ -588,7 +607,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "SetActiveHours",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         },
         {
           "type": "registry",
@@ -596,7 +616,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "ActiveHoursStart",
           "kind": "dword",
-          "value": 8
+          "value": 8,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         },
         {
           "type": "registry",
@@ -604,7 +625,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "ActiveHoursEnd",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         }
       ],
       "sources": [
@@ -643,7 +665,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "SetComplianceDeadlineForQU",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         },
         {
           "type": "registry",
@@ -651,7 +674,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "ConfigureDeadlineForQualityUpdates",
           "kind": "dword",
-          "value": 7
+          "value": 7,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         },
         {
           "type": "registry",
@@ -659,7 +683,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "ConfigureDeadlineGracePeriod",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         },
         {
           "type": "registry",
@@ -667,7 +692,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "ConfigureDeadlineNoAutoRebootForQualityUpdates",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         }
       ],
       "sources": [
@@ -707,7 +733,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "DeferQualityUpdates",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         },
         {
           "type": "registry",
@@ -715,7 +742,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "DeferQualityUpdatesPeriodInDays",
           "kind": "dword",
-          "value": 7
+          "value": 7,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         }
       ],
       "sources": [
@@ -753,7 +781,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Appx",
           "name": "AllowAutomaticAppArchiving",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-applicationmanagement"}
         }
       ],
       "sources": [
@@ -791,7 +820,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "SetUpdateNotificationLevel",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         },
         {
           "type": "registry",
@@ -799,7 +829,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
           "name": "UpdateNotificationLevel",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
         }
       ],
       "sources": [
@@ -825,7 +856,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
           "name": "NoToastApplicationNotification",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-wpn"}
         }
       ],
       "sources": [
@@ -851,7 +883,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
           "name": "NoToastApplicationNotificationOnLockScreen",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-wpn"}
         }
       ],
       "sources": [
@@ -878,7 +911,8 @@
           "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
           "name": "DisableNotificationCenter",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-taskbar"}
         }
       ],
       "sources": [

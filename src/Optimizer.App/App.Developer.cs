@@ -209,7 +209,7 @@ public partial class App
         }
 
         // Developer aid: render the confirmation dialog of a tweak without applying anything.
-        if (args.Value("--confirm") is { } confirmId && (services.Catalog.Get(confirmId) ?? FeatureTweak(confirmId)) is { } ct && args.Value("--confirm-shot") is { } confirmShot)
+        if (args.Value("--confirm") is { } confirmId && (services.Catalog.Get(confirmId) ?? FeatureTweak(confirmId) ?? DefaultChange(services, confirmId)) is { } ct && args.Value("--confirm-shot") is { } confirmShot)
         {
             var request = ChangeRunner.ConfirmRequestFor(ct, services.Engine.Detect(ct, vm.Facts), vm.ExpertMode,
                 vm.Runner.Title(ct), vm.Runner.Summary(ct), services.Engine.Preview(ct));
@@ -426,6 +426,11 @@ public partial class App
             .SelectMany(f => new[] { true, false }.Select(on => f.Capability
                 ? Optimizer.Core.Tools.OptionalCapabilityAction.Tweak(f, on) : Optimizer.Core.Tools.OptionalFeatureAction.Tweak(f, on)))
             .FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>--confirm with default.&lt;tweak id&gt;: the "Set back to Windows default" change of that catalog tweak.</summary>
+    private static Optimizer.Core.Tweaks.TweakDefinition? DefaultChange(AppServices services, string id) =>
+        Optimizer.Core.Tweaks.WindowsDefaults.IsDefaultId(id) && services.Catalog.Get(id[Optimizer.Core.Tweaks.WindowsDefaults.Prefix.Length..]) is { } t
+            ? Optimizer.Core.Tweaks.WindowsDefaults.Build(t) : null;
 
     /// <summary>
     /// Developer runs (--screenshot, --perf) render from the visual tree, not from the screen: the window opens below the

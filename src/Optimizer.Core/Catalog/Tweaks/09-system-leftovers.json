@@ -19,7 +19,8 @@
           "path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SystemRestore",
           "name": "SystemRestorePointCreationFrequency",
           "kind": "dword",
-          "value": 0
+          "value": 0,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/win32/sr/calling-srsetrestorepoint"}
         }
       ],
       "sources": [

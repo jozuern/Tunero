@@ -70,6 +70,27 @@ public sealed class OverviewTweaksRowsTests
     }
 
     /// <summary>
+    /// "Set back to Windows default" only for a setting made outside the app whose every value has a sourced default: one
+    /// the app made has Undo, and a tweak without defaults has nothing to write.
+    /// </summary>
+    [Fact]
+    public void OnlyASettingMadeOutsideWithDefaultsOffersTheWindowsDefault()
+    {
+        var withDefaults = TweakCatalog.Current.Tweaks.First(t => WindowsDefaults.Offers(t));
+        var without = TweakCatalog.Current.Tweaks.First(t => !t.Hidden && !WindowsDefaults.Offers(t));
+        TweakItemViewModel Row(TweakDefinition t, TweakState state, bool backup) =>
+            new(new TweakStatus(t, state, 0, [], null, false, [], backup), Loc.Instance.Language, null!, null);
+
+        Assert.True(Row(withDefaults, TweakState.Applied, false).OffersWindowsDefault);
+        // The note under "Already set" no longer says Tunero leaves it as it is.
+        Assert.Equal(Loc.Instance["Tweak_AlreadyOnTipDefault"], Row(withDefaults, TweakState.Applied, false).Note);
+        Assert.Equal(Loc.Instance["Tweak_AlreadyOnTip"], Row(without, TweakState.Applied, false).Note);
+        Assert.False(Row(withDefaults, TweakState.Applied, true).OffersWindowsDefault);
+        Assert.False(Row(withDefaults, TweakState.NotApplied, false).OffersWindowsDefault);
+        Assert.False(Row(without, TweakState.Applied, false).OffersWindowsDefault);
+    }
+
+    /// <summary>
     /// After a rebuild the pane keeps the row of the open page: an NVIDIA setting is a row on Graphics &amp; DNS and on
     /// Tweaks, and the Graphics card marks its own row as selected (by reference), not the Tweaks page's.
     /// </summary>

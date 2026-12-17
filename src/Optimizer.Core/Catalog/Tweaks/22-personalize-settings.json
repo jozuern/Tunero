@@ -127,7 +127,8 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
           "name": "HideRecommendedSection",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"}
         }
       ],
       "sources": [
@@ -636,7 +637,8 @@
           "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
           "name": "NoWindowMinimizingShortcuts",
           "kind": "dword",
-          "value": 1
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-desktop"}
         }
       ],
       "sources": [

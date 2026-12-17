@@ -22,7 +22,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <v:PageHeader Grid.Row="0" Title="{l:Tr Debloat_Title}" Intro="{l:Tr Debloat_PageHint}">
+        <v:PageHeader Grid.Row="0" Title="{l:Tr Debloat_Title}" Intro="{l:Tr Debloat_PageHint}" v:HeadFold.Folds="True">
             <!-- One Refresh for the page, as on the other pages: it reads the open tab again (F5 does the same) -->
             <ui:Button Content="{l:Tr Common_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise20}" Command="{Binding RefreshCommand}" ToolTip="F5" />
         </v:PageHeader>
@@ -36,12 +36,15 @@
                     </Grid.RowDefinitions>
                     <!-- The info bars right under the header (as on Tweaks), the note, then the action right above the list it acts on -->
                     <StackPanel Margin="0,8,0,0">
-                        <v:NoteBar Title="" Message="{l:Tr Debloat_AdminToRemove}" Severity="Warning" IsClosable="False"
-                                    IsOpen="{Binding IsElevated, Converter={StaticResource InverseBool}}" Margin="0,0,0,8" />
-                        <!-- The one page whose action cannot be undone on Changes: said plainly, not inside a grey note -->
-                        <v:NoteBar Title="" Message="{l:Tr Debloat_CannotUndo}" Severity="Warning" IsClosable="False" IsOpen="True" />
-                        <!-- What is offered: a plain note -->
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Debloat_TabNote}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <!-- In a short window these fold while the list is scrolled (HeadFold); the selection card stays -->
+                        <StackPanel v:HeadFold.Folds="True">
+                            <v:NoteBar Title="" Message="{l:Tr Debloat_AdminToRemove}" Severity="Warning" IsClosable="False"
+                                        IsOpen="{Binding IsElevated, Converter={StaticResource InverseBool}}" Margin="0,0,0,8" />
+                            <!-- The one page whose action cannot be undone on Changes: said plainly, not inside a grey note -->
+                            <v:NoteBar Title="" Message="{l:Tr Debloat_CannotUndo}" Severity="Warning" IsClosable="False" IsOpen="True" />
+                            <!-- What is offered: a plain note -->
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Debloat_TabNote}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </StackPanel>
                         <v:NoteBar Title="" Message="{Binding Debloat.CameBackText}" Severity="Warning" IsClosable="False" Margin="0,8,0,0"
                                     IsOpen="{Binding Debloat.CameBackText, Converter={StaticResource NullToBool}}" />
                         <ui:Button Content="{l:Tr Debloat_CameBackDismiss}" Command="{Binding Debloat.DismissCameBackCommand}" Margin="0,4,0,0"
@@ -58,7 +61,7 @@
                         <!-- The list scrolls below this line, not flush under the card -->
                         <Border Height="1" Margin="0,12,0,0" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
                     </StackPanel>
-                <ScrollViewer Grid.Row="1" Style="{StaticResource EdgeScroll}">
+                <ScrollViewer Grid.Row="1" Style="{StaticResource EdgeScroll}" v:HeadFold.List="True">
                     <StackPanel Style="{StaticResource EdgeContent}">
                         <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" HorizontalAlignment="Left" Margin="0,16,0,0" AutomationProperties.Name="{l:Tr Common_Loading}" Visibility="{Binding Debloat.IsLoading, Converter={StaticResource BoolToVisibility}}" />
                         <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr Debloat_Empty}" Margin="0,16,0,0" Visibility="{Binding Debloat.ItemsEmpty, Converter={StaticResource BoolToVisibility}}" />
