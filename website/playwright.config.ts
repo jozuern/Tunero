@@ -7,6 +7,8 @@ const port = 4321;
 
 export default defineConfig({
   testDir: 'e2e',
+  // Stops the run when dist/ is older than the site's sources: the tests would pass on the old site.
+  globalSetup: './e2e/fresh-build.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // A failure is a finding, not a flake to retry away.

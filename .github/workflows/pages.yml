@@ -44,6 +44,9 @@ jobs:
 
   # The site goes live only from a commit that passed "Build and test" (dotnet-desktop.yml, which runs on every push to
   # main and also checks the catalog and explanation pages the site reads). It waits for that run while it is going.
+  # A push that changes only website/ (or this file) leaves everything the site reads from the app as the commit before
+  # it had: then the run of that earlier commit counts, which has usually ended already, so the site does not wait
+  # minutes for a build of the same app. Without such a run (none, or a push of more than 300 files) it waits as usual.
   ci:
     if: github.event_name != 'release'
     runs-on: ubuntu-24.04
@@ -54,18 +57,29 @@ jobs:
     - name: Build and test passed for this commit
       env:
         GH_TOKEN: ${{ github.token }}
+        BEFORE: ${{ github.event.before }}
       run: |
+        commit="$GITHUB_SHA"
+        if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+          files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files | length')
+          other=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '[.files[].filename | select(startswith("website/") or . == ".github/workflows/pages.yml" | not)] | length')
+          earlier=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow dotnet-desktop.yml --commit "$BEFORE" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ "$files" -gt 0 ] && [ "$files" -lt 300 ] && [ "$other" = 0 ] && [ -n "$earlier" ]; then
+            commit="$BEFORE"
+            echo "Only website files changed: the site counts Build and test of $BEFORE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+        fi
         id=
         for attempt in $(seq 1 20); do
-          id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow dotnet-desktop.yml --commit "$GITHUB_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow dotnet-desktop.yml --commit "$commit" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           [ -n "$id" ] && break
           sleep 30
         done
-        if [ -z "$id" ]; then echo "::error::No Build and test run for $GITHUB_SHA: the site is not published"; exit 1; fi
+        if [ -z "$id" ]; then echo "::error::No Build and test run for $commit: the site is not published"; exit 1; fi
         gh run watch "$id" --repo "$GITHUB_REPOSITORY" --interval 30 > /dev/null || true
         conclusion=$(gh run view "$id" --repo "$GITHUB_REPOSITORY" --json conclusion --jq .conclusion)
-        if [ "$conclusion" != "success" ]; then echo "::error::Build and test ended with '$conclusion' for $GITHUB_SHA: the site is not published"; exit 1; fi
-        echo "Build and test passed for $GITHUB_SHA (run $id)" >> "$GITHUB_STEP_SUMMARY"
+        if [ "$conclusion" != "success" ]; then echo "::error::Build and test ended with '$conclusion' for $commit: the site is not published"; exit 1; fi
+        echo "Build and test passed for $commit (run $id)" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     needs: ci
@@ -103,9 +117,19 @@ jobs:
 
     # The demo desktop in a browser (e2e/), against the site just built: windows, focus, the saved session, the guided
     # fix and the wallpaper's stills.
+    # The browser itself (about 150 MB) comes from the cache while Playwright's version stays the same; the system
+    # libraries it needs are installed on every run, as the runner starts clean.
+    - name: Cache Chromium
+      id: chromium
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ hashFiles('website/package-lock.json') }}
+
     - name: Install Chromium
       working-directory: website
-      run: npx playwright install --with-deps chromium
+      run: |
+        if [ "${{ steps.chromium.outputs.cache-hit }}" = true ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
 
     - name: Browser tests
       working-directory: website

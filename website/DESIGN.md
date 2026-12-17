@@ -198,7 +198,8 @@ way: a German address was asked for by name, and search engines, which read in E
 - Checks: `npm run build` runs `astro check` (the .astro and .ts files), `svelte-check` with warnings as errors (the
   .svelte files) and the build; `npm test` the node tests in `src`; `npm run test:e2e` the browser tests in `e2e/`
   against the built site (Playwright with Chromium: `npx playwright install chromium` once, or `CHROMIUM_PATH` for a
-  Chromium already there). The browser tests hold what broke once and was fixed by hand: windows in reach on a small
+  Chromium already there). They stop at once when `dist/` is older than the site's sources or the app files it reads
+  (`e2e/fresh-build.ts`): a stale build once let them pass locally while CI failed. The browser tests hold what broke once and was fixed by hand: windows in reach on a small
   screen, the focus on open, minimize and Esc, the session after a reload and a language switch, the boot once per
   visit, a session from an older deploy, no flash of the untouched PC, the visitor taking over the guided fix, a
   notification that comes back visible, a comparison that changes nothing, the wallpaper's stills and pixel cap, the

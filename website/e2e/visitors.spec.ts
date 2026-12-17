@@ -163,7 +163,7 @@ test.describe('not on a Windows PC', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/classic/');
     await expect(page.getByRole('button', { name: 'Send the link to your PC' })).toBeVisible();
-    await expect(page.getByText('This device cannot run Tunero.exe')).toBeVisible();
+    await expect(page.getByText('Tunero runs on Windows 11 PCs only')).toBeVisible();
   });
 });
 

@@ -44,6 +44,10 @@ Six user personas (an office user, a reader with low vision, a competitive gamer
 - **Not rendered yet:** the new VM row "Text size" (elevated with a separate administrator account, a change of Windows' Text size while Tunero runs) has no result yet.
 - **Whole-app check:** a full screenshot pass (`all-shots`) and a speed comparison against 1.7.18 over all changes of the review.
 
+## README
+
+- **Structure:** the README is long and hard to scan. Give it a clear order (what Tunero is, download, screenshots, what it does, trust, questions, building), shorter sections and less detail in the top half; move what only contributors need to CONTRIBUTING and keep the facts the tests and the website read from it (the counts) in place.
+
 ## Code structure and tests
 
 From a review of the architecture (October 2026), with nothing of it left open. The window and the command line pick the profile and the plan with one function each (`ProfileCatalog.Choose`, `Recommendations.ForProfile`), `FirstSignInTests` compares both paths, `ExpectedPlanTests` keeps the plans of four sample PCs in `tests/Optimizer.Core.Tests/Fixtures/plans`, and the window's scan and plan state is a plain class (`ScanState`) that `ScanStateTests` runs without the window.
