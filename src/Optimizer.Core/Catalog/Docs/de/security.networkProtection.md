@@ -4,7 +4,7 @@
 Blockiert Verbindungen jeder App, nicht nur des Browsers, zu Domains, die Microsoft als gefährlich einstuft, etwa Phishing- und Exploit-Seiten. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Der Netzwerkschutz verhindert, dass eine Anwendung auf gefährliche Domains zugreift, die Phishing, Exploits oder andere schädliche Inhalte anbieten könnten [1]. Die Richtlinie EnableNetworkProtection hat drei Werte: 0 aus (Standard), 1 blockieren, 2 nur protokollieren [1]. Die App setzt 1. Sie wirkt, wenn Microsoft Defender das aktive Virenschutzprogramm ist.
+Der Netzwerkschutz verhindert, dass eine App auf gefährliche Domains zugreift, die Phishing, Exploits oder andere schädliche Inhalte anbieten könnten [1]. Die Richtlinie EnableNetworkProtection hat drei Werte: 0 aus (Standard), 1 blockieren, 2 nur protokollieren [1]. Die App setzt 1. Sie wirkt, wenn Microsoft Defender das aktive Virenschutzprogramm ist.
 
 ## Warum es helfen kann
 Schutz vor schädlichen Seiten auch in Apps ohne SmartScreen, etwa Chatprogrammen und Spiele-Launchern.

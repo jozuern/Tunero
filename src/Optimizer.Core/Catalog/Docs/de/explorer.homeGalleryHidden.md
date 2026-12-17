@@ -4,7 +4,7 @@
 Entfernt Start und Katalog aus dem Navigationsbereich des Datei-Explorers für dein Konto. Nicht dokumentierte Werte, getestet.
 
 ## So funktioniert es
-Start und Katalog sind Shell-Ordner, die im Navigationsbereich angeheftet sind. Eine Kopie ihrer Klassenschlüssel für dein Konto mit System.IsPinnedToNameSpaceTree = 0 löst sie dort [1][2]. Microsoft dokumentiert diese Werte nicht.
+Start und Katalog sind Shell-Ordner, die im Navigationsbereich angeheftet sind. Eine Kopie ihrer Klassenschlüssel für dein Konto mit System.IsPinnedToNameSpaceTree = 0 hebt dort ihre Anheftung auf [1][2]. Microsoft dokumentiert diese Werte nicht.
 
 ## Warum es helfen kann
 Ein kürzerer Navigationsbereich ohne Einträge, die du nicht nutzt.

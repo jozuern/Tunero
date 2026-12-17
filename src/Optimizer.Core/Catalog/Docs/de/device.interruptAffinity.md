@@ -7,7 +7,7 @@ Leitet die Interrupts dieser Grafikkarte auf einen logischen Prozessor, statt de
 Normalerweise entscheiden der Treiber und die Standardrichtlinie von Windows, welche Prozessoren die Interrupts eines Geräts bearbeiten. Die Interrupt-Affinitätsrichtlinie in der Registry kann das überschreiben [1]. Die App setzt die dokumentierte Richtlinie „angegebene Prozessoren“ und eine Maske mit einem logischen Prozessor (im Namen angezeigt), abseits der ersten Kerne. Wirkt nach einem Neustart. Die App bietet das nur für Grafikkarten an.
 
 ## Warum es helfen kann
-Hält man Interrupts von den Kernen fern, auf denen der Hauptthread des Spiels läuft, können in manchen Systemen Verzögerungsspitzen sinken.
+Bleiben Interrupts von den Kernen fern, auf denen der Hauptthread des Spiels läuft, können auf manchen Systemen die Latenzspitzen sinken.
 
 ## Belege
 Die Ergebnisse unterscheiden sich je nach System und Spiel. Einen einheitlich gemessenen Gewinn gibt es nicht. Nutze den Benchmark auf der Seite Zustand vorher und nachher.

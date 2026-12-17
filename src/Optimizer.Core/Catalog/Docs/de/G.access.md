@@ -25,7 +25,7 @@ Zeigt die Sicherheitsfunktionen, die Kernel-Anti-Cheats vor dem Spielstart prüf
 :::
 
 ## Warum das wichtig ist
-Mehrere aktuelle Anti-Cheats erlauben das Spielen nur auf PCs mit einer geprüften Startkette. Fehlt eine geforderte Funktion, zeigt das Spiel einen Fehler und startet nicht. Deshalb empfiehlt diese App nie, diese Funktionen für mehr Leistung abzuschalten, und fragt vor einer Änderung, die sie abschaltet, nach, solange ein strenger Anti-Cheat installiert ist. Auch Call of Duty (Black Ops 7, Warzone, Modern Warfare 4) verlangt TPM 2.0 und Secure Boot mit UEFI-Start [11].
+Mehrere aktuelle Anti-Cheats erlauben das Spielen nur auf PCs mit einer geprüften Startkette. Fehlt eine geforderte Funktion, zeigt das Spiel einen Fehler und startet nicht. Deshalb empfiehlt diese App nie, diese Funktionen für mehr Leistung abzuschalten. Solange ein strenger Anti-Cheat installiert ist, fragt sie außerdem vor jeder Änderung nach, die eine davon abschalten würde. Auch Call of Duty (Black Ops 7, Warzone, Modern Warfare 4) verlangt TPM 2.0 und Secure Boot mit UEFI-Start [11].
 ::: if vanguard
 **Riot Vanguard** (Riot-Spiele) verlangt TPM 2.0 und Secure Boot [2][3]. Je nach PC kann es vor dem Spielstart zusätzlich Speicherintegrität (HVCI) und IOMMU verlangen [1]. Meldet Vanguard VAN: RESTRICTION, braucht es das Firmware-TPM (Intel PTT oder AMD fTPM); ein separates TPM-Modul reicht dann nicht [3].
 :::

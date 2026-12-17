@@ -20,7 +20,7 @@ Wir lesen das CPU-Modell und die vom BIOS geladene Microcode-Revision. Modelllis
 ## So behebst du es
 1. Öffne die Supportseite deines Mainboards ({{board}}).
 2. **BitLocker:** Ist BitLocker oder die Geräteverschlüsselung an, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft ist er in deinem Microsoft-Konto gespeichert. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [2][3].
-3. Spiele nach Anleitung des Herstellers das neueste BIOS ein, das Microcode {{min}} und CSME-Firmware 19.0.0.1854v2.2 oder neuer nennt [1].
+3. Installiere nach Anleitung des Herstellers das neueste BIOS, das Microcode {{min}} und CSME-Firmware 19.0.0.1854v2.2 oder neuer nennt [1].
 4. Installiere Windows-Updates, bis Windows 11 mindestens Build 26100.2314 meldet (Einstellungen > System > Info) [1].
 
 ## So prüfst du die Behebung

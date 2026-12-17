@@ -13,7 +13,7 @@ Dienste, die mit Windows starten, belegen RAM und können im Hintergrund arbeite
 Die meisten Dienste nutzen im Leerlauf fast keine CPU-Zeit, der Effekt auf die Framerate ist meist nicht messbar.
 
 ## Nachteile & Risiken
-Ein deaktivierter Dienst kann von nichts gestartet werden, das ihn braucht, was Funktionen beschädigen kann [1]. Manuell ist die sicherere Wahl.
+Ein deaktivierter Dienst kann von nichts gestartet werden, das ihn braucht, was Funktionen lahmlegen kann [1]. Manuell ist die sicherere Wahl.
 
 ## Wann du es nicht nutzen solltest
 Bei Diensten, die du nicht kennst; Windows-Dienste, die die App nicht erklärt, sind schreibgeschützt. Deaktiviert wird nur für Dienste anderer Hersteller angeboten.

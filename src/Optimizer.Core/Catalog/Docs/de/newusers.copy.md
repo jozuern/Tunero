@@ -4,7 +4,7 @@
 Schreibt die Tweaks für dein Konto, die du eingeschaltet hast, ins Standardprofil, damit später angelegte Konten mit ihnen starten. Bestehende Konten behalten ihre Einstellungen.
 
 ## So funktioniert es
-Windows nutzt das Standardprofil als Vorlage für jedes neue Konto [1]. Tunero lädt seinen Registrierungs-Hive (C:\Users\Default\NTUSER.DAT) unter HKEY_USERS, wie es Microsofts eigene Schritte mit Struktur laden tun [1][3], schreibt die Werte deiner Tweaks dorthin und entlädt ihn wieder. Nur Tweaks, die ganz aus Registrierungswerten deines Kontos bestehen, kommen mit: Ein Tweak, der zusätzlich Windows aufruft oder den ganzen PC ändert, käme nur halb an. Die ursprünglichen Werte werden gesichert, und Rückgängig auf der Seite Änderungen stellt sie wieder her.
+Windows nutzt das Standardprofil als Vorlage für jedes neue Konto [1]. Tunero lädt seinen Registry-Hive (C:\Users\Default\NTUSER.DAT) unter HKEY_USERS, wie es Microsofts eigene Schritte mit Struktur laden tun [1][3], schreibt die Werte deiner Tweaks dorthin und entlädt ihn wieder. Nur Tweaks, die komplett aus Registry-Werten deines Kontos bestehen, kommen mit: Ein Tweak, der zusätzlich Windows aufruft oder den ganzen PC ändert, käme nur halb an. Die ursprünglichen Werte werden gesichert, und Rückgängig auf der Seite Änderungen stellt sie wieder her.
 
 ## Warum es helfen kann
 Nach einer Neuinstallation oder auf einem Familien-PC bekommt ein neues Konto dieselben Einstellungen für Explorer, Taskleiste und Datenschutz, ohne dass du jeden Tweak in diesem Konto erneut einschalten musst.

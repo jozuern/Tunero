@@ -16,7 +16,7 @@ Standardmäßig verwaltet Windows die Auslagerungsdatei selbst [2]. Eine Auslage
 Belegt Platz auf dem Systemlaufwerk, bis zu den genannten Grenzen.
 
 ## Wann du es nicht nutzen solltest
-Behalte eine eigene Größe nur, wenn du sie bewusst gesetzt hast und den Spitzenbedarf deiner Anwendungen kennst. Nutzt du auf Laufwerk C: bereits „Größe wird vom System verwaltet“, ändert sich praktisch nichts, auch wenn die App die Einstellung als nicht angewendet zeigt.
+Behalte eine eigene Größe nur, wenn du sie bewusst gesetzt hast und den Spitzenbedarf deiner Programme kennst. Nutzt du auf Laufwerk C: bereits „Größe wird vom System verwaltet“, ändert sich praktisch nichts, auch wenn die App die Einstellung als nicht angewendet zeigt.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file

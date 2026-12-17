@@ -4,7 +4,7 @@
 Defender blockiert potenziell unerwünschte Software, etwa mitgelieferte Adware und Symbolleisten, beim Download oder der Installation. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Die Defender-Richtlinie PUAProtection legt fest, ob die Erkennung potenziell unerwünschter Anwendungen sie blockiert, nur protokolliert oder zulässt; nicht konfiguriert entspricht deaktiviert [1]. Die App setzt Blockieren (1) [1]. Sie wirkt, wenn Microsoft Defender das aktive Virenschutzprogramm ist.
+Die Defender-Richtlinie PUAProtection legt fest, ob die Erkennung potenziell unerwünschter Apps sie blockiert, nur protokolliert oder zulässt; nicht konfiguriert entspricht deaktiviert [1]. Die App setzt Blockieren (1) [1]. Sie wirkt, wenn Microsoft Defender das aktive Virenschutzprogramm ist.
 
 ## Warum es helfen kann
 Installer, die Adware oder Browseränderungen mitbringen, werden gestoppt, bevor sie installieren.

@@ -4,7 +4,7 @@
 Nutzt ein Adapter Cloudflare-, Google- oder Quad9-DNS, schickt Windows die Anfragen verschlüsselt über HTTPS. Wirkt nur mit einem dieser DNS-Server.
 
 ## So funktioniert es
-Windows kennt die DNS-über-HTTPS-Adressen (DoH) dieser Anbieter. Mit AutoUpgrade nutzt Windows DoH automatisch für einen bekannten Server, den ein Adapter verwendet [1][2]. Die App schaltet AutoUpgrade für ihre IPv4-Adressen mit Set-DnsClientDohServerAddress ein und lässt die Einstellung für den Rückfall unverändert [2]. Kombiniere es mit einer der DNS-Voreinstellungen oben.
+Windows kennt die DNS-über-HTTPS-Adressen (DoH) dieser Anbieter. Mit AutoUpgrade nutzt Windows DoH automatisch für einen bekannten Server, den ein Adapter verwendet [1][2]. Die App schaltet AutoUpgrade für ihre IPv4-Adressen mit Set-DnsClientDohServerAddress ein und lässt die Einstellung für den Rückfall unverändert [2]. Kombiniere es mit einer der DNS-Optionen oben.
 
 ## Warum es helfen kann
 Deine DNS-Anfragen sind verschlüsselt: Das Netz, in dem du bist (öffentliches WLAN, dein Provider), kann nicht lesen oder ändern, welche Seiten du aufrufst.

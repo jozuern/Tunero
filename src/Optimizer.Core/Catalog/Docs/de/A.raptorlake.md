@@ -21,7 +21,7 @@ Wir lesen das CPU-Modell und die Microcode-Revision, die das BIOS geladen hat (`
 1. Notiere dein Mainboard ({{board}}) und öffne die Supportseite des Herstellers.
 2. Lade das neueste BIOS, das Intel-Microcode {{min}} oder neuer nennt.
 3. **BitLocker:** Ist BitLocker oder die Geräteverschlüsselung an, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft ist er in deinem Microsoft-Konto gespeichert. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [5][6].
-4. Spiele das BIOS nach Anleitung des Herstellers ein (ASUS EZ Flash, MSI M-Flash, Gigabyte Q-Flash, ASRock Instant Flash). Schalte den PC während des Updates nicht aus.
+4. Aktualisiere das BIOS nach Anleitung des Herstellers (ASUS EZ Flash, MSI M-Flash, Gigabyte Q-Flash, ASRock Instant Flash). Schalte den PC während des Updates nicht aus.
 5. Wähle nach dem Update im BIOS das Energieprofil **Intel Default Settings**, falls angeboten [4].
 6. Stürzt der PC mit dem neuen BIOS und den Intel Default Settings weiter ab, wende dich an den Hersteller deines PCs oder an den Intel-Support. Intel tauscht betroffene Prozessoren aus und hat die Garantie dafür auf bis zu fünf Jahre ab Kauf verlängert [3][4].
 

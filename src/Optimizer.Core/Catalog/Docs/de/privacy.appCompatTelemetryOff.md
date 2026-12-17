@@ -1,7 +1,7 @@
 # Telemetrie zur App-Kompatibilität aus
 
 ## Zusammenfassung
-Beendet die Anwendungstelemetrie und die Programminventur, die installierte Apps und ihre Nutzung melden.
+Schaltet die Anwendungstelemetrie und den Inventory Collector ab, die melden, welche Apps installiert sind und wie du sie nutzt.
 
 ## So funktioniert es
 Die Richtlinien „Anwendungstelemetrie deaktivieren“ und „Inventory Collector deaktivieren“ werden gesetzt [1]. Mit dem Inventory Collector sammelt auch der Programmkompatibilitäts-Assistent keine Installationsdaten mehr [1]. Ein Neustart schließt die Änderung ab.

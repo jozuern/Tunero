@@ -91,7 +91,7 @@ const de: Strings = {
       },
       {
         title: 'Was bewusst fehlt',
-        body: 'Manche beliebten Tweaks gibt es nicht, weil sie schaden oder nichts bringen, etwa Echtzeitpriorität für Spiele oder Registry-Cleaner. Suchst du in der App danach, sagt sie dir, warum.',
+        body: 'Manche beliebten Tweaks gibt es nicht, weil sie schaden oder nichts bringen, etwa Echtzeitpriorität für Spiele oder Registry-Cleaner. Wenn du in der App danach suchst, sagt sie dir, warum.',
         link: { label: 'Die ganze Liste mit Quellen (Englisch)', href: `${repo}/blob/main/docs/not-included.md` },
       },
     ] satisfies TrustItem[] as TrustItem[],
@@ -152,7 +152,7 @@ const de: Strings = {
       {
         id: 'home',
         q: 'Läuft es unter Windows 11 Home?',
-        a: 'Ja. Ein paar Tweaks brauchen Gruppenrichtlinien und gibt es erst ab Pro. Home ist bisher weniger getestet als Pro.',
+        a: 'Ja. Ein paar Tweaks brauchen Gruppenrichtlinien, die es erst ab Pro gibt. Home ist bisher weniger getestet als Pro.',
       },
       {
         id: 'windows',
@@ -202,7 +202,7 @@ const de: Strings = {
         heading: 'Kurz gesagt',
         paragraphs: [
           ['Diese Website setzt keine Cookies, nutzt keine Analyse und keine Werbung und lädt keine Schriften, Skripte oder Bilder von anderen Servern. Sie besteht aus statischen Dateien.'],
-          ['Die Website richtet sich nach der Spracheinstellung deines Browsers (deutsche Seiten, wenn er Deutsch vor Englisch bevorzugt) und merkt sich die Sprache, zu der du selbst wechselst. Der Demo-PC auf der Startseite merkt sich den Farbmodus, den du wählst, ob du seine Animationseffekte und seinen Ton ein- oder ausgeschaltet hast, ob du seine Startanimation schon gesehen hast, und was du an ihm geändert hast. Was sie sich merkt, bleibt im Speicher deines Browsers und wird nirgendwohin gesendet. Dafür ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung nötig, weil die Website diese Angaben braucht, um so zu funktionieren, wie du sie eingestellt hast; du kannst sie jederzeit in den Websitedaten deines Browsers löschen.'],
+          ['Die Website richtet sich nach der Spracheinstellung deines Browsers (du bekommst die deutschen Seiten, wenn er Deutsch vor Englisch bevorzugt) und merkt sich die Sprache, zu der du selbst wechselst. Der Demo-PC auf der Startseite merkt sich den Farbmodus, den du wählst, ob Animationseffekte und Ton an oder aus sind, ob du die Startanimation schon gesehen hast und was du am Demo-PC geändert hast. Das alles bleibt im Speicher deines Browsers und wird nirgendwohin gesendet. Dafür ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung nötig, weil die Website diese Angaben braucht, um so zu funktionieren, wie du sie eingestellt hast. Du kannst sie jederzeit in den Websitedaten deines Browsers löschen.'],
         ],
       },
       {
