@@ -12,6 +12,7 @@ public class PageHeader : ContentControl
 {
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(nameof(Title), typeof(string), typeof(PageHeader));
     public static readonly DependencyProperty IntroProperty = DependencyProperty.Register(nameof(Intro), typeof(string), typeof(PageHeader));
+    public static readonly DependencyProperty IntroMoreProperty = DependencyProperty.Register(nameof(IntroMore), typeof(string), typeof(PageHeader));
 
     static PageHeader()
     {
@@ -30,5 +31,12 @@ public class PageHeader : ContentControl
     {
         get => (string?)GetValue(IntroProperty);
         set => SetValue(IntroProperty, value);
+    }
+
+    /// <summary>The rest of the intro, behind the info button after it (<see cref="InfoTip"/>, the style IntroInfo).</summary>
+    public string? IntroMore
+    {
+        get => (string?)GetValue(IntroMoreProperty);
+        set => SetValue(IntroMoreProperty, value);
     }
 }

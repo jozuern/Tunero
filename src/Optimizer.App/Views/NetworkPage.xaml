@@ -28,7 +28,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageRoot}" DataContext="{Binding}">
             <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Net_Title}" />
-            <ui:TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Net_Hint}" />
+            <ContentControl Style="{StaticResource IntroInfo}" Content="{l:Tr Net_Hint}" v:InfoTip.Text="{l:Tr Net_HintMore}" />
 
             <!-- No NVIDIA card: the page's graphics part says why it is empty instead of leaving only DNS under the title, under
                  a header of its own as DNS has one (first on the page: no space above, as the NVIDIA header) -->

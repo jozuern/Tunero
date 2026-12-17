@@ -34,30 +34,36 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <!-- The info bars right under the header (as on Tweaks), the note, then the action right above the list it acts on -->
+                    <!-- The administrator bar right under the header (as on Tweaks), then the action right above the list it acts on -->
                     <StackPanel Margin="0,8,0,0">
-                        <!-- In a short window these fold while the list is scrolled (HeadFold); the selection card stays -->
-                        <StackPanel v:HeadFold.Folds="True">
-                            <v:NoteBar Title="" Message="{l:Tr Debloat_AdminToRemove}" Severity="Warning" IsClosable="False"
-                                        IsOpen="{Binding IsElevated, Converter={StaticResource InverseBool}}" Margin="0,0,0,8" />
-                            <!-- The one page whose action cannot be undone on Changes: said plainly, not inside a grey note -->
-                            <v:NoteBar Title="" Message="{l:Tr Debloat_CannotUndo}" Severity="Warning" IsClosable="False" IsOpen="True" />
-                            <!-- What is offered: a plain note -->
-                            <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Debloat_TabNote}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                        </StackPanel>
+                        <v:NoteBar Title="" Message="{l:Tr Debloat_AdminToRemove}" Severity="Warning" IsClosable="False" v:HeadFold.Folds="True"
+                                    IsOpen="{Binding IsElevated, Converter={StaticResource InverseBool}}" Margin="0,0,0,8" />
+                        <!-- Several apps in one go: one confirmation names each of them. Outside the scrolling list and always there,
+                             as on Cleanup, so the action is in view wherever an app is ticked and the list does not move. Beside it,
+                             with a warning sign, that this one page's action cannot be undone on Changes; what can come back and
+                             what is offered behind its info button. A grid: screen and Tab order run text, count, button. -->
+                        <ui:Card Padding="{StaticResource CardPadding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ui:SymbolIcon Symbol="Warning20" Filled="True" Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+                                <ContentControl Grid.Column="1" Style="{StaticResource BodyInfo}" Content="{l:Tr Debloat_CannotUndo}" v:InfoTip.Text="{l:Tr Debloat_CannotUndoMore}"
+                                                VerticalAlignment="Center" />
+                                <ui:TextBlock Grid.Column="2" FontTypography="Body" Text="{Binding Debloat.SelectionText}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                              Visibility="{Binding Debloat.SelectionText, Converter={StaticResource NullToVisibility}}" />
+                                <ui:Button Grid.Column="3" Appearance="Primary" Content="{l:Tr Debloat_RemoveSelected}" Icon="{ui:SymbolIcon Delete20}" Margin="16,0,0,0"
+                                           Command="{Binding Debloat.RemoveSelectedCommand}" IsEnabled="{Binding Debloat.HasSelection}" VerticalAlignment="Center" />
+                            </Grid>
+                        </ui:Card>
                         <v:NoteBar Title="" Message="{Binding Debloat.CameBackText}" Severity="Warning" IsClosable="False" Margin="0,8,0,0"
                                     IsOpen="{Binding Debloat.CameBackText, Converter={StaticResource NullToBool}}" />
                         <ui:Button Content="{l:Tr Debloat_CameBackDismiss}" Command="{Binding Debloat.DismissCameBackCommand}" Margin="0,4,0,0"
                                    Visibility="{Binding Debloat.CameBackText, Converter={StaticResource NullToVisibility}}" />
-                        <!-- Several apps in one go: one confirmation names each of them. Outside the scrolling list and always there,
-                             as on Cleanup, so the action is in view wherever an app is ticked and the list does not move. -->
-                        <ui:Card Padding="{StaticResource CardPadding}" Margin="0,12,0,0">
-                            <DockPanel>
-                                <ui:Button DockPanel.Dock="Right" Appearance="Primary" Content="{l:Tr Debloat_RemoveSelected}" Icon="{ui:SymbolIcon Delete20}" Margin="16,0,0,0"
-                                           Command="{Binding Debloat.RemoveSelectedCommand}" IsEnabled="{Binding Debloat.HasSelection}" VerticalAlignment="Center" />
-                                <ui:TextBlock FontTypography="Body" Text="{Binding Debloat.SelectionText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            </DockPanel>
-                        </ui:Card>
                         <!-- The list scrolls below this line, not flush under the card -->
                         <Border Height="1" Margin="0,12,0,0" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
                     </StackPanel>

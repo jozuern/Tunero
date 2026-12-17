@@ -11,7 +11,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <v:PageHeader Grid.Row="0" Title="{l:Tr Svc_Title}" Intro="{l:Tr Svc_Hint}">
+        <v:PageHeader Grid.Row="0" Title="{l:Tr Svc_Title}" Intro="{l:Tr Svc_Hint}" IntroMore="{l:Tr Svc_HintMore}">
             <ui:Button Content="{l:Tr Common_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise20}" Command="{Binding ServicesPage.ReloadCommand}" ToolTip="F5" />
         </v:PageHeader>
 
@@ -32,7 +32,7 @@
                                 <!-- The same switch as in Settings: the internal names and command lines in the rows -->
                                 <ui:ToggleSwitch Content="{l:Tr Hw_ShowDetails}" IsChecked="{Binding ShowTechnical}" Margin="0,4,24,4" />
                             </WrapPanel>
-                            <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Svc_Rules}" Margin="0,8,0,0" />
+                            <ContentControl Style="{StaticResource CaptionInfo}" Content="{l:Tr Svc_RulesShort}" v:InfoTip.Text="{l:Tr Svc_Rules}" Margin="0,8,0,0" />
                             <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Margin="0,8,0,0"
                                           Visibility="{Binding ServicesPage.RowsNoMatch, Converter={StaticResource BoolToVisibility}}" />
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding ServicesPage.IsLoading, Converter={StaticResource BoolToVisibility}}">

@@ -43,7 +43,7 @@
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0">
             <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Tools_Title}" />
-            <ui:TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Tools_Hint}" />
+            <ContentControl Style="{StaticResource IntroInfo}" Content="{l:Tr Tools_Hint}" v:InfoTip.Text="{l:Tr Tools_HintMore}" />
         </StackPanel>
         <TabControl Grid.Row="1" Style="{StaticResource SelectorTabs}" SelectedIndex="{Binding ToolsTab}">
             <TabItem Header="{l:Tr Quick_TabFixes}">

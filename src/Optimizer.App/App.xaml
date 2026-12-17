@@ -168,6 +168,47 @@
                 <Setter Property="Margin" Value="0,4,0,16" />
             </Style>
 
+            <!-- A text with the rest of it behind an info button right after it (Views/InfoTip.cs): Content is the text,
+                 v:InfoTip.Text the rest. The text wraps beside the button, which stays after its end. IntroInfo for a page's intro,
+                 CaptionInfo (below Caption) for a caption, BodyInfo for body text. -->
+            <Style x:Key="TextInfo" TargetType="ContentControl">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContentControl">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+                                <ui:Button Grid.Column="1" Margin="4,-4,0,-4" Visibility="Collapsed" v:InfoTip.Text="{TemplateBinding v:InfoTip.Text}" />
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="IntroInfo" TargetType="ContentControl" BasedOn="{StaticResource TextInfo}">
+                <Setter Property="Margin" Value="0,4,0,16" />
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <ui:TextBlock Style="{StaticResource PageIntro}" Text="{Binding}" Margin="0" />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="BodyInfo" TargetType="ContentControl" BasedOn="{StaticResource TextInfo}">
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <ui:TextBlock FontTypography="Body" Text="{Binding}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <!-- Title and intro of a page with a command (Views/PageHeader.cs): the command beside the title only, so the intro
                  gets the page's full width. Both texts come through a ContentPresenter: UI Automation leaves out a TextBlock
                  that sits straight in a control's template, so screen readers would skip the title and the intro. -->
@@ -192,13 +233,8 @@
                                     </ContentPresenter.ContentTemplate>
                                 </ContentPresenter>
                                 <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0" />
-                                <ContentPresenter Grid.Row="1" Grid.ColumnSpan="2" Content="{TemplateBinding Intro}">
-                                    <ContentPresenter.ContentTemplate>
-                                        <DataTemplate>
-                                            <ui:TextBlock Style="{StaticResource PageIntro}" Text="{Binding}" />
-                                        </DataTemplate>
-                                    </ContentPresenter.ContentTemplate>
-                                </ContentPresenter>
+                                <ContentControl Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource IntroInfo}" Content="{TemplateBinding Intro}"
+                                                v:InfoTip.Text="{TemplateBinding IntroMore}" />
                             </Grid>
                         </ControlTemplate>
                     </Setter.Value>
@@ -209,6 +245,16 @@
                 <Setter Property="FontTypography" Value="Caption" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                 <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <!-- TextInfo for a caption (it needs Caption above) -->
+            <Style x:Key="CaptionInfo" TargetType="ContentControl" BasedOn="{StaticResource TextInfo}">
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
             <!-- The line a list shows when it is empty or nothing matches its search ("No changes yet", "Nothing matches"): in

@@ -24,7 +24,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageRoot}">
             <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Media_Title}" />
-            <ui:TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Media_Intro}" />
+            <ContentControl Style="{StaticResource IntroInfo}" Content="{l:Tr Media_Intro}" v:InfoTip.Text="{l:Tr Media_IntroMore}" />
 
             <!-- 1. Source -->
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Media_SourceTitle}" Margin="0,0,0,8" />
@@ -34,7 +34,7 @@
                 <StackPanel>
                     <!-- With 4 px padding the label starts 32 px in, where the hint and the options below line up -->
                     <RadioButton GroupName="MediaSource" Padding="4,0,0,0" Content="{l:Tr Media_UseDownload}" IsChecked="{Binding InstallMedia.UseDownload}" />
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_UseDownloadHint}" Margin="32,0,0,0" />
+                    <ContentControl Style="{StaticResource CaptionInfo}" Content="{l:Tr Media_UseDownloadHint}" v:InfoTip.Text="{l:Tr Media_UseDownloadHintMore}" Margin="32,0,0,0" />
                     <StackPanel Margin="32,8,0,0" Visibility="{Binding InstallMedia.UseDownload, Converter={StaticResource BoolToVisibility}}">
                         <WrapPanel>
                             <ui:Button Content="{l:Tr Media_CheckCatalog}" Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding InstallMedia.CheckCatalogCommand}"
@@ -83,7 +83,7 @@
                         <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="Desktop24" />
                         <StackPanel>
                             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_Edition}" />
-                            <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_EditionHint}" Margin="0,4,0,0" />
+                            <ContentControl Style="{StaticResource CaptionInfo}" Content="{l:Tr Media_EditionHint}" v:InfoTip.Text="{l:Tr Media_EditionHintMore}" Margin="0,4,0,0" />
                         </StackPanel>
                     </DockPanel>
                 </ui:CardControl.Header>

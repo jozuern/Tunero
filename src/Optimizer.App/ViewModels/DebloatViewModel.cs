@@ -131,8 +131,8 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
 
     public bool HasSelection => SelectedCount > 0;
 
-    /// <summary>The bar above the list: how many apps are ticked, or that ticking removes several at once.</summary>
-    public string SelectionText => SelectedCount == 0 ? Loc.Instance["Debloat_SelectHint"] : Loc.Instance.Format("Debloat_SelectedCount", SelectedCount);
+    /// <summary>The bar above the list: how many apps are ticked; nothing while none is (the disabled button says enough).</summary>
+    public string? SelectionText => SelectedCount == 0 ? null : Loc.Instance.Format("Debloat_SelectedCount", SelectedCount);
 
     partial void OnSelectedCountChanged(int value)
     {

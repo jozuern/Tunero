@@ -27,10 +27,9 @@ public partial class TweaksPage : UserControl
     /// </summary>
     private void ListRow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var text = new FormattedText(ListSummary.Text ?? "", System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
-            new Typeface(ListSummary.FontFamily, ListSummary.FontStyle, ListSummary.FontWeight, ListSummary.FontStretch), ListSummary.FontSize,
-            Brushes.Black, VisualTreeHelper.GetDpi(this).PixelsPerDip).WidthIncludingTrailingWhitespace;
-        // The width the counts get beside the buttons (16 px gap); a little room is lost where a line breaks between words.
+        // The row's parts side by side (each measured at its own width), against the width they get beside the buttons
+        // (16 px gap); a little room is lost where the row wraps between its parts.
+        var text = ListInfo.Children.OfType<UIElement>().Where(c => c.Visibility == Visibility.Visible).Sum(c => c.DesiredSize.Width);
         var beside = ListRow.ActualWidth - ListActions.DesiredSize.Width - 16;
         var below = text > 1.8 * beside;
         if (below == (DockPanel.GetDock(ListActions) == Dock.Bottom)) return;

@@ -124,7 +124,6 @@ public sealed partial class MainViewModel
 
         // The score counts what matters for the profile, weighted by the profile's impact.
         Score = ReadinessScore.Compute(_state.ProfiledFindings);
-        ScoreHint = Loc.Instance.Format("Dash_ScoreHintGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"));
         var findingProblems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind == FindingKind.Finding);
         var advisorProblems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind == FindingKind.Advisor);
         // The verdict counts the problems listed right under it, and points to Manual checks (its own page and the link)
@@ -136,6 +135,9 @@ public sealed partial class MainViewModel
         var legend = Loc.Instance.Format("Impact_LegendGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"));
         FindingsLegend = Findings.Any(f => f.Rating is not null) ? legend : null;
         AdvisorLegend = AdvisorItems.Any(f => f.Rating is not null) ? legend : null;
+        // What the score counts, behind the info button after it, and the legend of the rated rows under it there too
+        ScoreHint = Loc.Instance.Format("Dash_ScoreHintGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"))
+            + (FindingsLegend is { } rated ? Environment.NewLine + Environment.NewLine + rated : "");
         // Checks that could not be answered are named: "100 of 100" next to a "?" card needs the count to make sense.
         var passedChecks = _state.ProfiledFindings.Count(f => f.Status == FindingStatus.Ok);
         var unknownChecks = _state.ProfiledFindings.Count(f => f.Status == FindingStatus.Unknown);

@@ -21,6 +21,7 @@
 - **Storage:** OneDrive files that are only online no longer count, and every duplicate shows its date.
 - **Frame rate benchmark:** runs are saved per game and compared by the 1 % low.
 - **Windows install media:** Smaller ISO says what it saved in a test; a failed build says what it kept.
+- **Tidier pages:** intros, legends and section hints are one short line each, with the rest behind an info button; on Remove apps one bar holds the warning and Remove selected.
 - **Pages:** Startup lists what starts first, Remove apps says whether the Store can reinstall an app, System info shows dates in your format, and short windows fold the page head while the list scrolls.
 - **Keyboard and screen readers:** one Tab stop for the navigation, focus that returns, no Enter on a change with a warning, and spoken verdicts, jobs and counts.
 - **Plainer words:** Cleanup says up front that your documents are never touched and that it deletes for good; about 160 German texts read more naturally.

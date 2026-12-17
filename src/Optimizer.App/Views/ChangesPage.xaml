@@ -8,7 +8,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageRoot}">
             <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Changes_Title}" />
-            <ui:TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Changes_Hint}" />
+            <ContentControl Style="{StaticResource IntroInfo}" Content="{l:Tr Changes_Hint}" v:InfoTip.Text="{l:Tr Changes_HintMore}" />
 
             <!-- What can be undone first: it is why people come to this page -->
             <DockPanel Margin="0,0,0,8">

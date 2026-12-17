@@ -13,7 +13,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0">
-            <v:PageHeader Title="{l:Tr Cleanup_Title}" Intro="{l:Tr Cleanup_Hint}">
+            <v:PageHeader Title="{l:Tr Cleanup_Title}" Intro="{l:Tr Cleanup_Hint}" IntroMore="{l:Tr Cleanup_HintMore}">
                 <ui:Button Content="{l:Tr Common_Refresh}" Icon="{ui:SymbolIcon ArrowClockwise20}" Command="{Binding Cleanup.ReloadCommand}" ToolTip="F5" />
             </v:PageHeader>
             <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" HorizontalAlignment="Left" Margin="0,0,0,8" AutomationProperties.Name="{l:Tr Common_Loading}" Visibility="{Binding Cleanup.IsLoading, Converter={StaticResource BoolToVisibility}}" />

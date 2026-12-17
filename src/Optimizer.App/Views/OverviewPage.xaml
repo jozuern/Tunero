@@ -124,9 +124,6 @@
             <v:ItemList ItemsSource="{Binding Findings}" ItemTemplate="{StaticResource FindingRow}" />
             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding HiddenFindingsText}" Margin="0,4,0,0"
                           Visibility="{Binding HiddenFindingsText, Converter={StaticResource NullToVisibility}}" />
-            <!-- What the rating marks mean, in words (the tooltips say it per row); under the recommendations when no result is rated -->
-            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding FindingsLegend}" Margin="0,4,0,0"
-                          Visibility="{Binding FindingsLegend, Converter={StaticResource NullToVisibility}}" />
             <!-- Results the user ignores: out of the list and the score, one click away -->
             <StackPanel Visibility="{Binding IgnoredText, Converter={StaticResource NullToVisibility}}" Margin="0,4,0,0">
                 <ui:HyperlinkButton Content="{Binding IgnoredText}" Command="{Binding ToggleIgnoredCommand}" Padding="0" />
