@@ -113,8 +113,9 @@ public sealed partial class OptionalFeatureAction : TweakAction
     /// <summary>
     /// The same states, read quickly: Win32_OptionalFeature answers in about 2 seconds where DISM's list takes about 8
     /// (measured in the test VM, where both gave the same state for all 135 features; Disabled with Payload Removed is
-    /// its Absent). It knows no pending states, though: while servicing waits for a restart, a feature changed before it
-    /// could show its old state, so DISM reads them then, and also when WMI gives no answer.
+    /// its Absent). Its states have no pending value: in the VM it showed a feature switched before the restart with its
+    /// new state, as DISM does, but nothing documents that, so DISM reads them while servicing waits for a restart, and
+    /// also when WMI gives no answer.
     /// </summary>
     public static IReadOnlyDictionary<string, string> ReadAllQuick(IProcessRunner processes, IRegistryRoots registry,
         Func<IEnumerable<(string Name, int InstallState)>>? wmi = null)
