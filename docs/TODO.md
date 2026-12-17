@@ -16,7 +16,6 @@ All in [vm-test-plan.md](vm-test-plan.md). Each batch needs a few hours in PCO-T
   - "Health": on a PC with a graphics card (PresentMon sees no frames in PCO-Test), three A runs of a game, another program picked and the game again, Tunero and Windows restarted, then Clear.
   - "Startup Delete for RunOnceEx and Explorer handlers": sign out and in with a real shell handler deleted.
   - "Remove apps" (optional): sign in once with a new local account; Microsoft News must be missing.
-  - PawnIO: after the next restart of PCO-Test, `HKLM\SYSTEM\CurrentControlSet\Services\PawnIO` is gone.
 - **Run again after the fixes of 2026-12-17:** "Restore point check with System Protection on D: only", the PawnIO steps of "Health", and "Remove apps" with its app rows reached through UI Automation.
 - **Waits for something:** the Update now step of "FAT32 and exFAT drives" needs 1.7.0 updating to 1.8.0; the `--build-media` step of "One window under another name" needs an hour-long media build; "Hibernation value missing" needs a PC or VM with hibernation (PCO-Test has none).
 - **What the code alone cannot settle** (section 1): "Restore point frequency after a feature update" (a needless restore point question if the update removes the value while its backup stays).
