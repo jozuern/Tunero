@@ -169,7 +169,7 @@ public sealed class MediaBuildTests : IDisposable
         _steps.Dism.Provisioned = ["Microsoft.BingNews_4.55.62231.0_neutral_~_8wekyb3d8bbwe"];
         await Run(Download(apps: ["Microsoft.BingNews"]) with { Settings = Both });
         Assert.Equal(1, Count("Mount install.wim 1"));
-        Assert.Equal(1, Count("Unmount commit")); // Plain answers: boot.wim is not committed
+        Assert.Equal(2, Count("Unmount commit")); // install.wim, then boot.wim for the PreventDeviceEncryption answer
         int[] order =
         [
             _steps.Calls.IndexOf("Mount install.wim 1"),
@@ -469,6 +469,19 @@ public sealed class MediaBuildTests : IDisposable
         var request = OwnIso() with { Answers = Plain with { UiLanguage = "fr-FR", SkipSetup = true, AccountName = "Anna" } };
         await Run(request);
         Assert.Equal(AnswerFile.Build(request.Answers with { UiLanguage = "de-DE" }), Encoding.UTF8.GetString(BootFiles()["Autounattend.xml"]));
+    }
+
+    /// <summary>Keep device encryption off alone: an answer file with only Microsoft's PreventDeviceEncryption setting, beside the registry value.</summary>
+    [Fact]
+    public async Task DeviceEncryptionOffAloneWritesAnAnswerFileWithOnlyItsSetting()
+    {
+        var request = Download() with { Settings = new MediaImageSettings(true, false, false) };
+        await Run(request);
+        var xml = Encoding.UTF8.GetString(BootFiles()["Autounattend.xml"]);
+        Assert.Equal(AnswerFile.Build(request.Answers, preventDeviceEncryption: true), xml);
+        var pass = Assert.Single(System.Xml.Linq.XDocument.Parse(xml).Root!.Elements());
+        Assert.Equal("specialize", (string?)pass.Attribute("pass"));
+        Assert.Equal(1, _steps.Hives["SYSTEM"].Get(@"ControlSet001\Control\BitLocker", "PreventDeviceEncryption"));
     }
 
     [Fact]

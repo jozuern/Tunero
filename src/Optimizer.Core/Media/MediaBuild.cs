@@ -255,7 +255,7 @@ public sealed partial class MediaBuild(IMediaSteps steps)
         if (!MediaLocales.IsInputLocale(r.Answers.InputLocale)) throw new ArgumentException($"{r.Answers.InputLocale} is not an input profile.", nameof(r));
         foreach (var locale in new[] { r.Answers.UiLanguage, r.Answers.SystemLocale, r.Answers.UserLocale })
             if (!MediaLocales.IsLocaleName(locale)) throw new ArgumentException($"{locale} is not a locale Windows knows.", nameof(r));
-        AnswerFile.Build(r.Answers);   // throws ArgumentException for an invalid account name
+        AnswerFile.Build(r.Answers, r.Settings.PreventDeviceEncryption);   // throws ArgumentException for an invalid account name
         var tunero = r.TuneroExe is not null;
         if (tunero != (r.FirstSignIn is not null) || tunero != r.Answers.FirstSignInTunero)
             throw new ArgumentException("The Tunero copy, its first sign-in file and the answer file entry go together.", nameof(r));
