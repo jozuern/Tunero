@@ -82,8 +82,8 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
   the hand-over cannot be seen. It also stands in without WebGL2.
 - **The arrival:** on an untouched demo PC three notifications pile up at once, then come one at a time. The pile
   holds only as many as fit between the "This PC" widget and the taskbar (measured, not guessed: a German one runs to
-  more lines), one while a window is open on a screen below 1500 x 960 or the note after Install shows, and it
-  shrinks when the browser window does. A headline
+  more lines), one while a window is open on a screen below 1500 x 960 or the note after Install shows, none where not
+  even one fits, and it shrinks when the browser window does. A headline
   sits on the wallpaper like the clock of a lock screen, with "Watch Tunero fix it", "Fix it yourself" and a link to
   the comparison. A "This PC" widget in the corner shows the values the two big fixes change (the refresh rate counts
   up from 60 to 144 Hz, turbo goes from blocked to allowed) and the startup count.

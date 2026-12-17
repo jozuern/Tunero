@@ -56,13 +56,14 @@
 
   /**
    * How many notifications may stand at once, `most` at best: as many as fit below the widget, and one where more
-   * would cover a window's buttons or stand on the note after Install. With that note on a short screen, none.
+   * would cover a window's buttons or stand on the note after Install. Where not even one fits (a short window, or a
+   * font that runs to more lines), none.
    */
   function room(most: number): number {
     const windowOpen = Object.values(store.windows).some((w) => w.open && !w.minimized);
     const big = innerWidth >= 1500 && innerHeight >= 960;
     if (store.downloadNote || (windowOpen && !big)) most = 1;
-    return Math.max(store.downloadNote ? 0 : 1, Math.min(most, Math.floor((space() + gap) / (tallest + gap))));
+    return Math.max(0, Math.min(most, Math.floor((space() + gap) / (tallest + gap))));
   }
 
   /** Shows the next live toast; `stack` is how many may stand at once where they fit. */
@@ -104,7 +105,8 @@
   });
 
   // Once the pile is drawn its real heights are known: while it reaches the widget (a notification with more lines than
-  // the others), its oldest one goes. The comparison's pile holds one fewer instead.
+  // the others), its oldest one goes, the last one too. The comparison's pile holds one fewer instead. The tallest
+  // height seen stays, so one that did not fit does not come back.
   $effect(() => {
     const keys = visible;
     void store.downloadNote;
@@ -113,7 +115,7 @@
     const sizes = keys.map((key) => list!.querySelector<HTMLElement>(`[data-toast="${key}"]`)?.offsetHeight ?? tallest);
     tallest = Math.max(tallest, ...sizes);
     const pile = sizes.reduce((sum, size) => sum + size, 0) + gap * Math.max(0, sizes.length - 1);
-    if (sizes.length > 1 && pile > space()) untrack(() => (still ? (stillCount = sizes.length - 1) : (shown = shown.slice(1))));
+    if (sizes.length > 0 && pile > space()) untrack(() => (still ? (stillCount = sizes.length - 1) : (shown = shown.slice(1))));
   });
 
   function onResize() {

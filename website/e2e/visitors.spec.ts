@@ -28,9 +28,10 @@ for (const [width, height, path] of [
   test(`at ${width} x ${height} on ${path} nothing on the arriving desktop covers anything else`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await visit(page, { saved: seen, path });
-    // The arrival's pile has had its time.
-    await expect(page.locator('.toasts .toast').first()).toBeVisible();
-    await page.waitForTimeout(2000);
+    // The arrival's pile has had its time. On the smallest sizes a font that runs to more lines (Linux has no Segoe UI)
+    // leaves no room for even one notification, so none is a valid outcome here.
+    await page.locator('.desktop.ready').waitFor({ state: 'attached' });
+    await page.waitForTimeout(3500);
     const taskbar = (await page.locator('.taskbar').boundingBox())!;
     const hero = await heroBox(page);
     expect(hero.y, 'headline top').toBeGreaterThanOrEqual(0);
@@ -68,6 +69,24 @@ test('a window opened right at the arrival is not covered by the pile of notific
   await visit(page, { saved: { ...seen, window: 'tunero' } });
   await page.waitForTimeout(2500);
   await expect(page.locator('.toasts .toast')).toHaveCount(1);
+});
+
+test('where not even one notification fits below the widget, none shows', async ({ page }) => {
+  // A notification far taller than any font draws it: it can never fit between the widget and the taskbar here.
+  await page.addInitScript(() =>
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = '.toasts .toast p { min-height: 200px }';
+      document.head.append(style);
+    }),
+  );
+  await page.setViewportSize({ width: 911, height: 420 });
+  await visit(page, { saved: seen, path: '/de/' });
+  await page.waitForTimeout(3500);
+  await expect(page.locator('.toasts .toast')).toHaveCount(0);
+  // And it stays that way: the next ones do not come and go.
+  await page.waitForTimeout(5000);
+  await expect(page.locator('.toasts .toast')).toHaveCount(0);
 });
 
 test.describe('Start search finds what visitors type', () => {
