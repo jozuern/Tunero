@@ -155,20 +155,27 @@
                             <DataTemplate>
                                 <Grid Margin="0,2">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="60" />
-                                        <ColumnDefinition Width="160" />
-                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="48" />
+                                        <ColumnDefinition Width="112" />
+                                        <ColumnDefinition Width="144" />
+                                        <ColumnDefinition Width="184" />
+                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Label}" />
                                     <ui:TextBlock Grid.Column="1" FontTypography="Body" Text="{Binding AvgFps}" />
                                     <ui:TextBlock Grid.Column="2" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Low}" />
-                                    <ui:TextBlock Grid.Column="3" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Frames}" VerticalAlignment="Center" />
+                                    <ui:TextBlock Grid.Column="3" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding P99}" />
+                                    <ui:TextBlock Grid.Column="4" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Frames}" VerticalAlignment="Center" />
+                                    <ui:TextBlock Grid.Column="5" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding PresentMode}" VerticalAlignment="Center"
+                                                  Margin="16,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{l:Tr Bench_PresentModeName}"
+                                                  Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
                                 </Grid>
                             </DataTemplate>
                         </v:ItemList.ItemTemplate>
                     </v:ItemList>
                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Health.ComparisonText}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding Health.ComparisonText, Converter={StaticResource NullToVisibility}}" />
+                    <ui:TextBlock FontTypography="Body" Text="{Binding Health.LowComparisonText}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding Health.LowComparisonText, Converter={StaticResource NullToVisibility}}" />
                 </StackPanel>
             </ui:Card>
 

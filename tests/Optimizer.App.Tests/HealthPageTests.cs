@@ -1,3 +1,4 @@
+using System.IO;
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.Core.Hardware;
@@ -12,15 +13,81 @@ namespace Optimizer.App.Tests;
 /// </summary>
 // With the tests that switch the app's language: one test here does too.
 [Collection(nameof(ChangeGateCollection))]
-public sealed class HealthPageTests
+public sealed class HealthPageTests : IDisposable
 {
+    public void Dispose()
+    {
+        if (Directory.Exists(_benchFolder)) Directory.Delete(_benchFolder, true);
+    }
+
     private readonly FakePageHost _host = new();
 
-    private HealthViewModel Page()
+    /// <summary>Saved runs of this test only; a page of the same test reads them again like the app after a restart.</summary>
+    private readonly string _benchFolder = Path.Combine(Path.GetTempPath(), "tunero-bench-" + Guid.NewGuid().ToString("N"));
+
+    private HealthViewModel Page(double fps = 100, double low = 70)
     {
-        var page = new HealthViewModel(_host, new FakeDialogs(), null, new FakeToolRunner());
-        page.CaptureRun = (_, _, _) => Task.FromResult<FrameStats?>(new FrameStats(6000, 60, 100, 70, 14, "Hardware: Independent Flip"));
+        var page = new HealthViewModel(_host, new FakeDialogs(), null, new FakeToolRunner()) { BenchFolder = _benchFolder };
+        page.CaptureRun = (_, _, _) => Task.FromResult<FrameStats?>(new FrameStats(6000, 60, fps, low, 1000 / low, "Hardware: Independent Flip"));
         return page;
+    }
+
+    /// <summary>
+    /// The runs are saved per game: a page opened after a restart shows the A runs of the game measured last, picks up
+    /// with B, and Clear removes them from the disk too. Another game's runs stay saved when the pick changes.
+    /// </summary>
+    [Fact]
+    public async Task RunsSurviveARestartPerGame()
+    {
+        try
+        {
+            var first = Page();
+            first.SelectedProcess = "game.exe";
+            for (var i = 0; i < 3; i++) await first.CaptureBeforeCommand.ExecuteAsync(null);
+            Assert.Equal(Loc.Instance["Bench_Done"], first.BenchmarkStatus);
+            first.SelectedProcess = "other.exe";
+            await first.CaptureBeforeCommand.ExecuteAsync(null);
+            Assert.Equal("A1", Assert.Single(first.Runs).Label);
+
+            // "Restart": other.exe was measured last, so it shows first; picking game.exe brings its three A runs.
+            var second = Page(fps: 110, low: 90);
+            await second.EnsureLoadedAsync();
+            Assert.Single(second.Runs);
+            second.SelectedProcess = "game.exe";
+            Assert.Equal(["A1", "A2", "A3"], second.Runs.Select(r => r.Label));
+            Assert.Equal(3, second.BenchmarkStepNumber);
+            Assert.True(second.CanCaptureAfter);
+            for (var i = 0; i < 3; i++) await second.CaptureAfterCommand.ExecuteAsync(null);
+            Assert.Equal(Loc.Instance.Format("Bench_Better", $"{10.0:0.0}", $"{100.0:0.0}", $"{110.0:0.0}"), second.ComparisonText);
+            Assert.Equal(Loc.Instance.Format("Bench_LowBetter", $"{28.6:0.0}", $"{70.0:0.0}", $"{90.0:0.0}"), second.LowComparisonText);
+
+            second.ClearRunsCommand.Execute(null);
+            Assert.Null(BenchmarkStore.Load(_benchFolder, "game.exe"));
+            Assert.NotNull(BenchmarkStore.Load(_benchFolder, "OTHER.EXE"));
+        }
+        finally
+        {
+            Dispose();
+        }
+    }
+
+    /// <summary>Each run shows its 99th percentile frame time; the present mode is in the row for Technical details.</summary>
+    [Fact]
+    public async Task ARunShowsItsFrameTimeAndPresentMode()
+    {
+        try
+        {
+            var page = Page();
+            page.SelectedProcess = "a.exe";
+            await page.CaptureBeforeCommand.ExecuteAsync(null);
+            var row = Assert.Single(page.Runs);
+            Assert.Equal(Loc.Instance.Format("Bench_P99", $"{1000 / 70.0:0.0}"), row.P99);
+            Assert.Equal("Hardware: Independent Flip", row.PresentMode);
+        }
+        finally
+        {
+            Dispose();
+        }
     }
 
     private static DiskHealth Disk(int? temperature = null) =>

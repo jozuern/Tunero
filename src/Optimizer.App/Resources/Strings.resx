@@ -2286,4 +2286,11 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Common_DetailsName" xml:space="preserve"><value>Details for {0}</value></data>
   <data name="Common_OptionsFor" xml:space="preserve"><value>Options for {0}</value></data>
   <data name="Export_LinkedFolder" xml:space="preserve"><value>{0} is reached through a link (a junction or symbolic link), so Tunero does not save there: a program could have put the link there. Choose the folder it points to, or another folder.</value></data>
+  <data name="Bench_P99" xml:space="preserve"><value>99th percentile {0} ms</value></data>
+  <data name="Bench_Loaded" xml:space="preserve"><value>Saved runs of {0}, last captured {1:g}.</value></data>
+  <data name="Bench_DoneNotSaved" xml:space="preserve"><value>Run added. It could not be saved and is gone when Tunero closes.</value></data>
+  <data name="Bench_LowNoDifference" xml:space="preserve"><value>1 % low: no measurable difference (A {0} FPS, B {1} FPS on average).</value></data>
+  <data name="Bench_LowBetter" xml:space="preserve"><value>1 % low: B is {0} % higher (A {1} FPS, B {2} FPS on average).</value></data>
+  <data name="Bench_LowWorse" xml:space="preserve"><value>1 % low: B is {0} % lower (A {1} FPS, B {2} FPS on average).</value></data>
+  <data name="Bench_PresentModeName" xml:space="preserve"><value>Present mode</value></data>
 </root>

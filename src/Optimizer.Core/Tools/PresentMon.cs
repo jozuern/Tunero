@@ -143,20 +143,25 @@ public static class PresentMon
     }
 
     /// <summary>Compares average FPS of two sets of runs. Overlapping ranges = no measurable difference.</summary>
-    public static BenchmarkComparison Compare(IReadOnlyList<FrameStats> before, IReadOnlyList<FrameStats> after)
+    public static BenchmarkComparison Compare(IReadOnlyList<FrameStats> before, IReadOnlyList<FrameStats> after) =>
+        Compare(before, after, r => r.AverageFps);
+
+    /// <summary>The same rule for another value of the runs, such as the 1 % low (higher is better).</summary>
+    public static BenchmarkComparison Compare(IReadOnlyList<FrameStats> before, IReadOnlyList<FrameStats> after, Func<FrameStats, double> metric)
     {
         if (before.Count < MinRuns || after.Count < MinRuns)
-            return new BenchmarkComparison(Comparison.NotEnoughRuns, Mean(before), Mean(after), 0, Range(before), Range(after));
-        var b = Range(before);
-        var a = Range(after);
-        var mb = Mean(before);
-        var ma = Mean(after);
+            return new BenchmarkComparison(Comparison.NotEnoughRuns, Mean(before, metric), Mean(after, metric), 0, Range(before, metric), Range(after, metric));
+        var b = Range(before, metric);
+        var a = Range(after, metric);
+        var mb = Mean(before, metric);
+        var ma = Mean(after, metric);
         var change = mb == 0 ? 0 : (ma - mb) / mb * 100;
         var overlap = a.Min <= b.Max && b.Min <= a.Max;
         var result = overlap ? Comparison.NoMeasurableDifference : ma > mb ? Comparison.Better : Comparison.Worse;
         return new BenchmarkComparison(result, mb, ma, change, b, a);
     }
 
-    private static double Mean(IReadOnlyList<FrameStats> runs) => runs.Count == 0 ? 0 : runs.Average(r => r.AverageFps);
-    private static (double Min, double Max) Range(IReadOnlyList<FrameStats> runs) => runs.Count == 0 ? (0, 0) : (runs.Min(r => r.AverageFps), runs.Max(r => r.AverageFps));
+    private static double Mean(IReadOnlyList<FrameStats> runs, Func<FrameStats, double> metric) => runs.Count == 0 ? 0 : runs.Average(metric);
+    private static (double Min, double Max) Range(IReadOnlyList<FrameStats> runs, Func<FrameStats, double> metric) =>
+        runs.Count == 0 ? (0, 0) : (runs.Min(metric), runs.Max(metric));
 }

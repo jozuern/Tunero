@@ -85,7 +85,8 @@ public sealed partial class SensorGroup(string id, string name, string kind, Wpf
     public override string ToString() => Name;
 }
 
-public sealed record RunRow(string Label, string AvgFps, string Low, string Frames)
+/// <param name="PresentMode">How the game showed its frames (PresentMon's name), shown with Technical details on.</param>
+public sealed record RunRow(string Label, string AvgFps, string Low, string P99, string Frames, string PresentMode)
 {
     // What screen readers announce for this item in a list or combo box.
     public override string ToString() => Label;
@@ -118,13 +119,19 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     private readonly List<FrameStats> _after = [];
 
     /// <summary>The runs in capture order (A1, A2, B1): the rows are formatted again from them after a language switch.</summary>
-    private readonly List<(string Label, FrameStats Stats)> _runs = [];
+    private readonly List<(string Label, FrameStats Stats, DateTime Captured)> _runs = [];
 
     /// <summary>The game (exe name) the runs were captured for: picking another game starts over.</summary>
     private string? _runsFor;
 
     /// <summary>The benchmark status as a text key and its values, so a language switch can format it again.</summary>
     private (string Key, object?[] Args)? _benchmarkStatusText;
+
+    /// <summary>Where the runs are saved per game; tests use a temp folder.</summary>
+    internal string BenchFolder { get; set; } = BenchmarkStore.DefaultFolder;
+
+    /// <summary>The runs saved last were shown once when the page first loaded; a relabel does not bring back cleared ones.</summary>
+    private bool _savedRunsShown;
 
     public ObservableCollection<DiskRow> Disks { get; } = [];
     public ObservableCollection<SensorGroup> SensorGroups { get; } = [];
@@ -149,8 +156,39 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     /// </summary>
     partial void OnSelectedProcessChanged(string? value)
     {
-        if (value is not null && _runsFor is not null && !string.Equals(value, _runsFor, StringComparison.OrdinalIgnoreCase)) ClearRuns();
-        else UpdateBenchmarkStep();
+        if (value is not null && !string.Equals(value, _runsFor, StringComparison.OrdinalIgnoreCase) && (_runsFor is not null || _runs.Count == 0))
+        {
+            ForgetRuns();
+            ShowSaved(BenchmarkStore.Load(BenchFolder, value));
+        }
+        else
+        {
+            UpdateBenchmarkStep();
+        }
+    }
+
+    /// <summary>
+    /// Saved runs on screen as if just captured, so a change that needs a restart keeps its A runs; the status line
+    /// says which game and when.
+    /// </summary>
+    private void ShowSaved(SavedBenchmark? saved)
+    {
+        if (saved is null)
+        {
+            UpdateBenchmarkStep();
+            return;
+        }
+        foreach (var run in saved.Runs)
+        {
+            var set = run.Side == "A" ? _before : _after;
+            set.Add(run.Stats);
+            _runs.Add(($"{run.Side}{set.Count}", run.Stats, run.Captured));
+        }
+        _runsFor = saved.Game;
+        foreach (var (label, stats, _) in _runs) Runs.Add(RunRowOf(label, stats));
+        SetBenchmarkStatus("Bench_Loaded", saved.Game, saved.Updated.ToLocalTime());
+        Compare();
+        UpdateBenchmarkStep();
     }
 
     /// <summary>Three runs before (A), the change, three runs after (B): the result counts only with enough runs on both sides.</summary>
@@ -203,6 +241,12 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     protected override async Task LoadAsync()
     {
         BuildDisks();
+        if (!_savedRunsShown)
+        {
+            _savedRunsShown = true;
+            var latest = await Task.Run(() => BenchmarkStore.Latest(BenchFolder));
+            if (_runs.Count == 0 && _runsFor is null) ShowSaved(latest);
+        }
         await RefreshProcessesAsync();
         // After a language switch the runs on screen follow it (a relabel runs this load again).
         ShowRuns();
@@ -320,7 +364,9 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
         var selected = SelectedProcess;
         ActivityList.Sync(Processes, GameList(games, windows));
         // Taking the picked game's row out (its name changed) clears the pick: it comes back while the game is there.
-        SelectedProcess = selected is not null && Processes.Any(p => string.Equals(p.Exe, selected, StringComparison.OrdinalIgnoreCase)) ? selected : null;
+        // With none picked, the game of the runs on screen (saved before a restart) is picked once it runs.
+        selected ??= _runsFor;
+        SelectedProcess = selected is not null && Processes.FirstOrDefault(p => string.Equals(p.Exe, selected, StringComparison.OrdinalIgnoreCase)) is { } row ? row.Exe : null;
         UpdateBenchmarkStep();
     }
 
@@ -402,9 +448,9 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
             }
             set.Add(stats);
             _runsFor = game;
-            _runs.Add(($"{label}{set.Count}", stats));
+            _runs.Add(($"{label}{set.Count}", stats, DateTime.UtcNow));
             Runs.Add(RunRowOf(_runs[^1].Label, stats));
-            SetBenchmarkStatus("Bench_Done");
+            SetBenchmarkStatus(SaveRuns() ? "Bench_Done" : "Bench_DoneNotSaved");
             Compare();
             UpdateBenchmarkStep();
         }
@@ -428,16 +474,33 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
         }
     }
 
+    /// <summary>The runs of the game on disk, so a restart keeps them. False when they could not be written (kept in memory).</summary>
+    private bool SaveRuns()
+    {
+        if (_runsFor is null) return false;
+        try
+        {
+            BenchmarkStore.Save(BenchFolder, new SavedBenchmark(_runsFor, DateTime.UtcNow, [.. _runs.Select(r => new SavedRun(r.Label[..1], r.Captured, r.Stats))]));
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Optimizer.Core.Logging.Log.Warn("benchmark", $"runs not saved: {ex.Message}");
+            return false;
+        }
+    }
+
     private static RunRow RunRowOf(string label, FrameStats stats) => new(label, Loc.Instance.Format("Bench_Fps", $"{stats.AverageFps:0.0}"),
-        Loc.Instance.Format("Bench_Low", $"{stats.OnePercentLowFps:0.0}"), Loc.Instance.Format("Bench_Frames", stats.Frames));
+        Loc.Instance.Format("Bench_Low", $"{stats.OnePercentLowFps:0.0}"), Loc.Instance.Format("Bench_P99", $"{stats.P99FrameTimeMs:0.0}"),
+        Loc.Instance.Format("Bench_Frames", stats.Frames), stats.PresentMode ?? "");
 
     /// <summary>The run rows, the comparison and the status again from the measured values, in the current language.</summary>
     internal void ShowRuns()
     {
         Runs.Clear();
-        foreach (var (label, stats) in _runs) Runs.Add(RunRowOf(label, stats));
+        foreach (var (label, stats, _) in _runs) Runs.Add(RunRowOf(label, stats));
         if (_runs.Count > 0) Compare();
-        else ComparisonText = "";
+        else ComparisonText = LowComparisonText = "";
         if (_benchmarkStatusText is { } s) BenchmarkStatus = Loc.Instance.Format(s.Key, s.Args);
         UpdateBenchmarkStep();
     }
@@ -452,17 +515,37 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
             Comparison.Better => Loc.Instance.Format("Bench_Better", $"{c.ChangePercent:0.0}", $"{c.BeforeMean:0.0}", $"{c.AfterMean:0.0}"),
             _ => Loc.Instance.Format("Bench_Worse", $"{-c.ChangePercent:0.0}", $"{c.BeforeMean:0.0}", $"{c.AfterMean:0.0}"),
         };
+        // The 1 % low under the same rule: a change can leave the average as it was and still remove stutter, or add it.
+        var low = PresentMon.Compare(_before, _after, r => r.OnePercentLowFps);
+        LowComparisonText = low.Result switch
+        {
+            Comparison.NotEnoughRuns => "",
+            Comparison.NoMeasurableDifference => Loc.Instance.Format("Bench_LowNoDifference", $"{low.BeforeMean:0.0}", $"{low.AfterMean:0.0}"),
+            Comparison.Better => Loc.Instance.Format("Bench_LowBetter", $"{low.ChangePercent:0.0}", $"{low.BeforeMean:0.0}", $"{low.AfterMean:0.0}"),
+            _ => Loc.Instance.Format("Bench_LowWorse", $"{-low.ChangePercent:0.0}", $"{low.BeforeMean:0.0}", $"{low.AfterMean:0.0}"),
+        };
     }
 
+    /// <summary>The 1 % low of A and B compared like the average; empty until both sides have enough runs.</summary>
+    [ObservableProperty] private string _lowComparisonText = "";
+
+    /// <summary>Clear: the runs of this game go from the screen and from the disk.</summary>
     [RelayCommand]
     private void ClearRuns()
+    {
+        if (_runsFor is { } game) BenchmarkStore.Delete(BenchFolder, game);
+        ForgetRuns();
+    }
+
+    /// <summary>The runs leave the screen; the saved ones stay (another game was picked).</summary>
+    private void ForgetRuns()
     {
         _before.Clear();
         _after.Clear();
         _runs.Clear();
         _runsFor = null;
         Runs.Clear();
-        ComparisonText = "";
+        ComparisonText = LowComparisonText = "";
         // "Done" or "No frames" was about the runs that are gone; a capture still running keeps its line.
         if (!IsCapturing)
         {

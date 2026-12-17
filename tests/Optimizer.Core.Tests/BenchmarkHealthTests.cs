@@ -22,6 +22,39 @@ public class BenchmarkHealthTests
     private static IEnumerable<string> Csv(params double[] ms) =>
         ["Application,ProcessID,PresentMode,MsBetweenPresents", .. ms.Select(m => $"game.exe,1,Hardware: Independent Flip,{m.ToString(System.Globalization.CultureInfo.InvariantCulture)}")];
 
+    /// <summary>
+    /// Saved runs come back per game, case aside; a file holding another game's runs (copied by hand) or broken JSON counts
+    /// as none, and a name PresentMon could not take gets no file at all.
+    /// </summary>
+    [Fact]
+    public void BenchmarkRunsAreSavedPerGame()
+    {
+        var dir = TestFolders.Create("bench");
+        try
+        {
+            var stats = new FrameStats(6000, 60, 100, 70, 14.3, null);
+            BenchmarkStore.Save(dir, new SavedBenchmark("Game.exe", new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), [new SavedRun("A", DateTime.UtcNow, stats)]));
+            BenchmarkStore.Save(dir, new SavedBenchmark("other.exe", new DateTime(2026, 12, 2, 0, 0, 0, DateTimeKind.Utc), [new SavedRun("B", DateTime.UtcNow, stats)]));
+            Assert.Equal(stats, Assert.Single(BenchmarkStore.Load(dir, "GAME.EXE")!.Runs).Stats);
+            Assert.Equal("other.exe", BenchmarkStore.Latest(dir)!.Game);
+
+            File.Copy(Path.Combine(dir, "bench-other.exe.json"), Path.Combine(dir, "bench-third.exe.json"));
+            Assert.Null(BenchmarkStore.Load(dir, "third.exe"));
+            File.WriteAllText(Path.Combine(dir, "bench-other.exe.json"), "{ broken");
+            Assert.Null(BenchmarkStore.Load(dir, "other.exe"));
+            Assert.Equal("Game.exe", BenchmarkStore.Latest(dir)!.Game);
+
+            BenchmarkStore.Save(dir, new SavedBenchmark("..\\evil.exe", DateTime.UtcNow, [new SavedRun("A", DateTime.UtcNow, stats)]));
+            Assert.Equal(3, Directory.GetFiles(dir).Length);
+            BenchmarkStore.Delete(dir, "game.exe");
+            Assert.Null(BenchmarkStore.Load(dir, "game.exe"));
+        }
+        finally
+        {
+            TestFolders.Delete(dir);
+        }
+    }
+
     [Fact]
     public void PresentMonStats()
     {

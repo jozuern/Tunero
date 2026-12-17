@@ -2286,4 +2286,11 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Common_DetailsName" xml:space="preserve"><value>Details zu {0}</value></data>
   <data name="Common_OptionsFor" xml:space="preserve"><value>Optionen für {0}</value></data>
   <data name="Export_LinkedFolder" xml:space="preserve"><value>{0} liegt hinter einem Link (Junction oder symbolischer Link), deshalb speichert Tunero dort nicht: Ein Programm könnte den Link angelegt haben. Wähle den Ordner, auf den er zeigt, oder einen anderen Ordner.</value></data>
+  <data name="Bench_P99" xml:space="preserve"><value>99. Perzentil {0} ms</value></data>
+  <data name="Bench_Loaded" xml:space="preserve"><value>Gespeicherte Durchläufe von {0}, zuletzt aufgenommen {1:g}.</value></data>
+  <data name="Bench_DoneNotSaved" xml:space="preserve"><value>Durchlauf übernommen. Er ließ sich nicht speichern und ist weg, wenn Tunero schließt.</value></data>
+  <data name="Bench_LowNoDifference" xml:space="preserve"><value>1-%-Low: kein messbarer Unterschied (A {0} FPS, B {1} FPS im Mittel).</value></data>
+  <data name="Bench_LowBetter" xml:space="preserve"><value>1-%-Low: B ist {0} % höher (A {1} FPS, B {2} FPS im Mittel).</value></data>
+  <data name="Bench_LowWorse" xml:space="preserve"><value>1-%-Low: B ist {0} % niedriger (A {1} FPS, B {2} FPS im Mittel).</value></data>
+  <data name="Bench_PresentModeName" xml:space="preserve"><value>Darstellungsmodus</value></data>
 </root>
