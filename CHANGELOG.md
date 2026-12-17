@@ -39,6 +39,9 @@
 - **Storage:** an analysis started on another tab no longer ends in an error.
 - **Windows install media:** an own ISO with several images of one edition keeps the chosen one after a restart.
 - **Navigation rail:** badge numbers sit in the middle of their circle.
+- **Screen readers:** the app rows on Remove apps are reachable again; before, each group read as empty.
+- **Startup Delete:** a whole key reads "1 value" and "1 subkey", not "1 values".
+- **PawnIO:** counts as removed right after its uninstall, not only after a restart.
 
 ## 1.7.0
 

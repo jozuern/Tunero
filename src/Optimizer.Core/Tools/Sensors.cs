@@ -40,8 +40,16 @@ public sealed class Sensors : IDisposable
         _computer.Open();
     }
 
+    private const string PawnIoService = @"SYSTEM\CurrentControlSet\Services\PawnIO";
+
     /// <summary>The PawnIO driver service is registered (CPU and mainboard sensors available).</summary>
-    public static bool PawnIoInstalled => Reg.HklmKeyExists(@"SYSTEM\CurrentControlSet\Services\PawnIO");
+    public static bool PawnIoInstalled => IsInstalled(Reg.HklmKeyExists(PawnIoService), Reg.HklmInt(PawnIoService, "DeleteFlag"));
+
+    /// <summary>
+    /// An uninstalled driver's service key stays until Windows restarts, marked with DeleteFlag = 1 (seen in the VM after
+    /// winget removed PawnIO): that is no longer installed.
+    /// </summary>
+    public static bool IsInstalled(bool serviceKeyExists, int? deleteFlag) => serviceKeyExists && deleteFlag != 1;
 
     public IReadOnlyList<SensorReading> Read()
     {

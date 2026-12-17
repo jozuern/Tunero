@@ -280,6 +280,10 @@ public sealed partial class Labels
         : _byLang.TryGetValue("en", out var en) && en.TryGetValue(key, out var e) ? e
         : key;
 
+    /// <summary>"1 value" or "{0} values": the ".one" label for a count of 1.</summary>
+    private string Count(string lang, string key, string count) =>
+        count == "1" ? Get(lang, key + ".one") : string.Format(System.Globalization.CultureInfo.InvariantCulture, Get(lang, key), count);
+
     /// <summary>Stored-value placeholders ("(not set)", "(unavailable)") and stored states ("Disabled") in the UI language.</summary>
     public string Display(string lang, string value) => value switch
     {
@@ -293,7 +297,7 @@ public sealed partial class Labels
         _ when value.StartsWith("@plan.", StringComparison.Ordinal) => Value(lang, value),
         // A whole registry key (RegistryKeyAction): its size instead of the saved JSON
         _ when value.StartsWith("@regkey:", StringComparison.Ordinal) && value.Split(':') is [_, var values, var keys] =>
-            string.Format(System.Globalization.CultureInfo.InvariantCulture, Get(lang, "value.regkey"), values, keys),
+            string.Format(System.Globalization.CultureInfo.InvariantCulture, Get(lang, "value.regkey"), Count(lang, "value.regkey.values", values), Count(lang, "value.regkey.subkeys", keys)),
         // A deleted startup file (StartupFileDeleteAction) and a deleted task without a program (a COM handler)
         _ when value.StartsWith("@file:", StringComparison.Ordinal) && long.TryParse(value.AsSpan(6), out var bytes) =>
             string.Format(System.Globalization.CultureInfo.GetCultureInfo(lang), Get(lang, "value.file"), bytes),

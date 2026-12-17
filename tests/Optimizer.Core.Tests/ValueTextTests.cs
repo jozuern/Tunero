@@ -21,6 +21,17 @@ public sealed class ValueTextTests
         Assert.Equal("-1", labels.Display("en", "-1"));
     }
 
+    /// <summary>A whole registry key reads with its counts in singular or plural, in both languages.</summary>
+    [Fact]
+    public void RegistryKeyCountsUseSingularAndPlural()
+    {
+        var labels = Labels.Current;
+        Assert.Equal("key with 1 value and 0 subkeys", labels.Display("en", "@regkey:1:0"));
+        Assert.Equal("key with 2 values and 1 subkey", labels.Display("en", "@regkey:2:1"));
+        Assert.Equal("Schlüssel mit 1 Wert und 0 Unterschlüsseln", labels.Display("de", "@regkey:1:0"));
+        Assert.Equal("Schlüssel mit 2 Werten und 1 Unterschlüssel", labels.Display("de", "@regkey:2:1"));
+    }
+
     /// <summary>An NVIDIA setting without a value of the profile falls back to the driver's default, not Windows'.</summary>
     [Fact]
     public void NvidiaSettingsSayDriverDefault()

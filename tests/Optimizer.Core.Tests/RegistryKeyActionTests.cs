@@ -33,8 +33,8 @@ public class RegistryKeyActionTests
         var action = new RegistryKeyAction { Hive = Hive.User, Path = @"Software\Fixture\Menu" };
         var line = action.Change(fx.Context);
         Assert.Equal("@regkey:2:1", line.Before);
-        Assert.Equal("key with 2 values and 1 subkeys", Docs.Labels.Current.Display("en", line.Before));
-        Assert.Equal("Schlüssel mit 2 Werten und 1 Unterschlüsseln", Docs.Labels.Current.Display("de", line.Before));
+        Assert.Equal("key with 2 values and 1 subkey", Docs.Labels.Current.Display("en", line.Before));
+        Assert.Equal("Schlüssel mit 2 Werten und 1 Unterschlüssel", Docs.Labels.Current.Display("de", line.Before));
     }
 
     [Fact]
