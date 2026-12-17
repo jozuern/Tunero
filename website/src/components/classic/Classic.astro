@@ -7,6 +7,9 @@ import Trust from './Trust.astro';
 import RatingBoard from './RatingBoard.astro';
 import Faq from './Faq.astro';
 import { t, type Lang } from '../../i18n/index.ts';
+import { Picture } from 'astro:assets';
+import overviewEn from '../../assets/screens/overview-en-dark.png';
+import overviewDe from '../../assets/screens/overview-de-dark.png';
 
 interface Props {
   lang: Lang;
@@ -17,6 +20,8 @@ const { lang, release } = Astro.props;
 const copy = t(lang);
 // A hyphenated word such as "PC-Optimierer" stays on one line.
 const claim = copy.classic.claim.split(/(\S+-\S+)/).map((part, index) => ({ keep: index % 2 === 1, part }));
+// The real app, rendered in the test VM in dark mode (published screenshots are dark in every language).
+const overview = lang === 'de' ? overviewDe : overviewEn;
 ---
 
 <Page lang={lang} title={copy.meta.title} description={copy.meta.description} path="/classic/" version={release.version} phoneOf="/">
@@ -32,6 +37,13 @@ const claim = copy.classic.claim.split(/(\S+-\S+)/).map((part, index) => ({ keep
       </ul>
     </nav>
   </div>
+  <figure class="shot">
+    <!-- The caption's link is the keyboard's way to the full size; the picture is one more target for a finger. -->
+    <a href={overview.src} tabindex="-1">
+      <Picture src={overview} formats={['avif', 'webp']} widths={[480, 848, 1300]} sizes="(min-width: 900px) 848px, calc(100vw - 32px)" alt={copy.classic.shot.alt} loading="eager" />
+    </a>
+    <figcaption>{copy.classic.shot.caption} <a href={overview.src}>{copy.classic.shot.full}</a></figcaption>
+  </figure>
   <Download lang={lang} release={release} />
   <Trust lang={lang} />
   <RatingBoard lang={lang} />
@@ -81,6 +93,31 @@ const claim = copy.classic.claim.split(/(\S+-\S+)/).map((part, index) => ({ keep
 
   .sections a:hover {
     background: var(--surface-2);
+  }
+
+  .shot {
+    display: grid;
+    gap: 8px;
+    margin: 32px 0 0;
+  }
+
+  .shot > a {
+    display: block;
+    border: 1px solid var(--stroke-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+    line-height: 0;
+  }
+
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .shot figcaption {
+    font-size: 14px;
+    color: var(--ink-2);
   }
 
   @media (min-width: 640px) {

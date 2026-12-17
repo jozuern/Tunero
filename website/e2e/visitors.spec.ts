@@ -175,6 +175,19 @@ test('on a Windows PC the details page does not offer to send the link elsewhere
 test.describe('the long details page on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
+  for (const [path, full] of [['/classic/', 'Open it full size'], ['/de/classic/', 'In voller Größe öffnen']] as const) {
+    test(`${path} shows the real app, in its language, and opens it full size`, async ({ page, request }) => {
+      await page.goto(path);
+      const picture = page.locator('.shot img');
+      await expect(picture).toBeVisible();
+      expect(await picture.evaluate((img: HTMLImageElement) => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(0);
+      expect(await picture.getAttribute('alt')).toMatch(path.startsWith('/de/') ? /Übersicht/ : /Overview/);
+      const href = (await page.getByRole('link', { name: full }).getAttribute('href'))!;
+      expect(href).toContain(path.startsWith('/de/') ? 'overview-de-dark' : 'overview-en-dark');
+      expect((await request.get(href)).ok()).toBe(true);
+    });
+  }
+
   test('jump links lead to each part, and the header stays in reach', async ({ page }) => {
     await page.goto('/classic/');
     const sections = page.getByRole('navigation', { name: 'On this page' });

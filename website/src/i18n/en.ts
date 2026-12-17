@@ -53,6 +53,12 @@ const en = {
     demo: 'Open the demo PC',
     /** The jump links under the lead: the page is long on a phone. */
     sections: { label: 'On this page', download: 'Download', trust: 'Why trust it', ratings: 'Ratings', faq: 'Questions' },
+    /** A screenshot of the real app under the lead: phones get no demo PC, so this is what they see of Tunero. */
+    shot: {
+      alt: "Tunero's Overview after a scan: one problem found, readiness for Gaming 93 of 100, the checks that need a look, the Gaming profile and the anti-cheat requirements.",
+      caption: 'The Overview after a scan of our test PC, a virtual machine (hence the Hyper-V graphics).',
+      full: 'Open it full size',
+    },
     languages: 'Language',
     /** The language switch: the short name and the full one of each language. */
     english: { short: 'EN', name: 'English' },

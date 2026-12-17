@@ -126,6 +126,11 @@ screen readers and keyboard users. Visitors read its name as "Details and FAQ" (
 old version of the site that might be due for removal; it is what phones get and the only place for the package
 manager commands, the rating board and the questions). The address and the code keep "classic".
 
+Under the jump links stands a screenshot of the real app, the Overview after a scan, dark in both languages
+(`src/assets/screens/`, rendered in the test VM with `--screenshot`; Astro writes AVIF and WebP in three widths). It
+is all a phone sees of Tunero, as phones get no demo PC. The caption says it is the test VM, since the picture names
+Hyper-V's graphics, and links the full size image for zooming. Render it again when the Overview changes visibly.
+
 On a phone it runs to more than fifteen screens, so jump links under the lead lead to Download, Why trust it, Ratings
 and Questions, and the header (the way back to the demo, the language switch) stays at the top while it scrolls. The
 language switch keeps the part the visitor is in, also a question, whose anchor has the other language's word
