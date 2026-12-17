@@ -40,7 +40,6 @@ All 261 findings are fixed in code, one by keeping what it named (below); the la
 Six user personas (an office user, a reader with low vision, a competitive gamer, an administrator and two more) went through the app; most of what they found is in (1.7.19 to 1.7.43). What stays open:
 
 - **Back to the Windows default:** a row shown as "Already set" (set by Windows, a policy or another tool) has no way back to the stock value; the details pane only shows the value. A button "Set back to Windows default" with the normal confirmation and a backup needs the Windows default of each action in the catalog, with a source for each: deleting the value is not the default for many settings (`NetworkThrottlingIndex` exists on a fresh install). Add the defaults first, then the button for the actions that have one.
-- **Short windows:** at 1280 x 720 the fixed head of Tweaks and Startup (title, intro, filter card) leaves room for two or three rows, about one and a half with the details pane open. Below about 800 px of height, let title, intro and filters scroll with the list and keep only the search box in place, or fold the intro and the legend line.
 - **Not rendered yet:** the new VM row "Text size" (elevated with a separate administrator account, a change of Windows' Text size while Tunero runs) has no result yet.
 - **Whole-app check:** a full screenshot pass (`all-shots`) and a speed comparison against 1.7.18 over all changes of the review.
 

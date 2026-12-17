@@ -5,15 +5,16 @@
              xmlns:l="clr-namespace:Optimizer.App.Services"
              xmlns:v="clr-namespace:Optimizer.App.Views"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
-    <!-- Header and filters stay in place; the tweak list scrolls on its own and builds only the cards in view. -->
+    <!-- Header and filters stay in place; the tweak list scrolls on its own and builds only the cards in view. In a short
+         window the title, intro and the lines under the search box fold while the list is scrolled (HeadFold). -->
     <Grid Style="{StaticResource PageRoot}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0">
-            <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Tweaks_Title}" />
-            <ui:TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Tweaks_Hint}" />
+            <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Tweaks_Title}" v:HeadFold.Folds="True" />
+            <ui:TextBlock Style="{StaticResource PageIntro}" Text="{l:Tr Tweaks_Hint}" v:HeadFold.Folds="True" />
 
             <v:NoteBar Title="" Message="{l:Tr Banner_AdminToApply}" Severity="Warning" IsClosable="False"
                         IsOpen="{Binding IsElevated, Converter={StaticResource InverseBool}}" Margin="0,0,0,8" />
@@ -44,6 +45,7 @@
                                       MinWidth="160" Margin="8,0,0,0" AutomationProperties.Name="{l:Tr TweakImpact_Label}" ToolTip="{l:Tr TweakImpact_Tip}" />
                         </StackPanel>
                     </Grid>
+                    <StackPanel v:HeadFold.Folds="True">
                     <Border Style="{StaticResource Divider}" />
                     <!-- The buttons go under the counts when beside them the counts would wrap to more than two lines (code-behind) -->
                     <DockPanel x:Name="ListRow" SizeChanged="ListRow_SizeChanged">
@@ -83,6 +85,7 @@
                     </WrapPanel>
                     <!-- What the rows' rating marks mean, once in words: the tooltips alone explained them to nobody -->
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Tweaks_ImpactLegend}" Margin="0,8,0,0" />
+                    </StackPanel>
                     <!-- What the picked rows get: one confirmation each for turning on and for undoing -->
                     <StackPanel Visibility="{Binding TweakSelectMode, Converter={StaticResource BoolToVisibility}}">
                         <Border Style="{StaticResource Divider}" />
@@ -104,7 +107,7 @@
         </StackPanel>
         <!-- One list for the group headings and the tweaks of the open groups, so only the cards in view are built. The
              tweaks are indented under their heading. -->
-        <v:ItemList Grid.Row="1" Style="{StaticResource VirtualCardList}" ItemsSource="{Binding TweakRows}">
+        <v:ItemList Grid.Row="1" Style="{StaticResource VirtualCardList}" ItemsSource="{Binding TweakRows}" v:HeadFold.List="True">
             <v:ItemList.ItemTemplateSelector>
                 <v:TweakListTemplateSelector>
                     <v:TweakListTemplateSelector.Group>

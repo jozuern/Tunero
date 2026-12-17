@@ -11,6 +11,7 @@
 
 ### Changed
 
+- **Short windows:** below about 800 px of height, Tweaks and Startup fold their title, intro and the lines under the search box while the list is scrolled, so a 1280 x 720 screen shows more rows; at the top of the list they are back.
 - **Windows install media:** a failed build says what it left: the download or the finished image kept for Resume, or that its work files are gone and Build ISO starts over.
 - **No automatic device encryption:** both pages quote Microsoft's guide for PC makers, which allows turning device encryption off only to PC makers with their own encryption and advises against it on PCs with Recall.
 - **Frame rate benchmark:** the runs are saved per game, so a change that needs a restart keeps its A runs. The result compares the 1 % low too, and each run shows its 99th percentile frame time (and the present mode with Technical details on).

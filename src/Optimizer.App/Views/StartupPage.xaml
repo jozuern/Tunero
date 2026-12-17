@@ -15,7 +15,8 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <v:PageHeader Grid.Row="0" Title="{l:Tr Startup_Title}" Intro="{l:Tr Startup_Hint}">
+        <!-- In a short window the header and the lines under the search box fold while the list is scrolled (HeadFold) -->
+        <v:PageHeader Grid.Row="0" Title="{l:Tr Startup_Title}" Intro="{l:Tr Startup_Hint}" v:HeadFold.Folds="True">
             <StackPanel Orientation="Horizontal">
                 <!-- The tools for people who look closer, out of the way of the list: snapshot, export and VirusTotal. Their
                      results still show in the card below. -->
@@ -70,6 +71,7 @@
                               Margin="16,0,0,0" AutomationProperties.Name="{l:Tr Startup_KindFilter}"
                               Visibility="{Binding Startup.IsAdvancedTab, Converter={StaticResource BoolToVisibility}}" />
                 </Grid>
+                <StackPanel v:HeadFold.Folds="True">
                 <WrapPanel Margin="0,8,0,0">
                     <ui:ToggleSwitch Content="{l:Tr Startup_ShowMicrosoft}" IsChecked="{Binding Startup.ShowMicrosoft}" Margin="0,4,24,4" />
                     <ui:ToggleSwitch Content="{l:Tr Startup_OnlyAttention}" IsChecked="{Binding Startup.OnlyAttention}" Margin="0,4,24,4" />
@@ -100,6 +102,7 @@
                     <ui:Button Content="{l:Tr Common_Stop}" Command="{Binding Startup.StopVirusTotalCommand}" Margin="0,8,0,0"
                                Visibility="{Binding Startup.IsCheckingVirusTotal, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
+                </StackPanel>
             </StackPanel>
         </ui:Card>
 
@@ -125,7 +128,7 @@
             </DockPanel>
         </StackPanel>
 
-        <v:ItemList Grid.Row="4" ItemsSource="{Binding Startup.Rows}" Style="{StaticResource VirtualCardList}">
+        <v:ItemList Grid.Row="4" ItemsSource="{Binding Startup.Rows}" Style="{StaticResource VirtualCardList}" v:HeadFold.List="True">
             <v:ItemList.ItemTemplate>
                 <DataTemplate>
                     <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
