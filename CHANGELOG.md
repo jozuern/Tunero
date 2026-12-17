@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.8.0
+## 1.8.1
 
 Set back to Windows default, faster pages and a sign-out that waits for a running change.
 
@@ -27,7 +27,7 @@ Set back to Windows default, faster pages and a sign-out that waits for a runnin
 
 ### Fixed
 
-- **Command line runs:** a sign-out no longer ends `--apply` or `--undo-all` halfway: Windows waits with the reason.
+- **Command line runs:** a sign-out no longer ends `--apply` or `--undo-all` halfway: they show a small window, and Windows waits with the reason.
 - **Update all** from a winget copy of Tunero no longer fails on Tunero with "Access is denied".
 - **Restore points:** System Protection on another drive alone no longer counts as on.
 - **Drivers:** dates up to the 12th no longer swap day and month.

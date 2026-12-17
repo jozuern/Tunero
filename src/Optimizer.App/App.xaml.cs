@@ -51,8 +51,8 @@ public partial class App : Application
     /// --reapply or --build-media): Windows is asked to wait, so the change does not stop halfway. Without the cancel
     /// WPF ends the app at the query itself, even when another app then stops the shutdown. The window lists the app in
     /// Windows' "waiting for apps" screen, where the user can still go on. A command line run has no main window, and
-    /// Windows ends an app without a visible window when it refuses: its <see cref="ShutdownBlock"/> is a small visible
-    /// window that names the reason.
+    /// Windows ends an app without a visible window when it refuses: a run a person starts shows a small
+    /// <see cref="ShutdownBlock"/> window that names the reason (<see cref="CliVerb.HoldsSignOut"/>).
     /// </summary>
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
@@ -202,7 +202,7 @@ public partial class App : Application
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             int exitCode;
             _commandLineRunning = true;
-            var block = HoldShutdown();
+            var block = verb.HoldsSignOut ? HoldShutdown() : null;
             try
             {
                 exitCode = await CommandLineVerbs.RunAsync(verb, args, services, _settings);

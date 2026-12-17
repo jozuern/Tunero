@@ -10,7 +10,12 @@ internal sealed record CliRun(App.CliArgs Args, AppServices Services, AppSetting
 
 /// <summary>A verb: the start runs it without a window, and its exit code ends the process.</summary>
 /// <param name="TakesValue">The verb needs a value after it (a file); without one it is no verb, and the window opens.</param>
-internal sealed record CliVerb(string Name, bool TakesValue, CliHelp Help, Func<CliRun, Task<int>> Run);
+/// <param name="HoldsSignOut">
+/// Whether the run shows its small window that holds a sign-out (<see cref="ShutdownBlock"/>): only runs a person starts
+/// and that change the PC. The automatic ones (the first sign-in, the re-apply at every sign-in) take seconds and show
+/// nothing, and an export only reads.
+/// </param>
+internal sealed record CliVerb(string Name, bool TakesValue, CliHelp Help, Func<CliRun, Task<int>> Run, bool HoldsSignOut = true);
 
 /// <summary>A switch that changes a verb (or, for --uninstall, the window) and is explained with the verbs.</summary>
 internal sealed record CliSwitch(string Name, bool TakesValue, CliHelp Help);
@@ -33,15 +38,15 @@ internal static class CommandLineVerbs
         // The first sign-in on a PC installed from Tunero's media (FirstSignInStart): before the desktop appears, nothing
         // is shown; it installs this exe, starts the installed copy with the profile and ends. A failure is logged and ends
         // the run, so Windows always goes on to the desktop.
-        new(Optimizer.Core.Media.FirstSignIn.Switch, false, CliHelp.Contributing, FirstSignInAsync),
+        new(Optimizer.Core.Media.FirstSignIn.Switch, false, CliHelp.Contributing, FirstSignInAsync, HoldsSignOut: false),
         // Developer switch for the VM tests: an install media ISO from a request file (CommandLineMedia).
         new(CommandLineMedia.Switch, true, CliHelp.Contributing,
             r => CommandLineMedia.BuildAsync(r.Value!, r.Log, MediaCommandLineSystem.ForThisPc(r.Services, r.Settings.Theme))),
         new("--apply", true, CliHelp.Readme, r => CommandLineApply.ApplyAsync(r.Value!, r.Services, r.Log, r.Args.Has(NoRestorePoint))),
         new("--apply-recommended", false, CliHelp.Readme,
             r => CommandLineApply.ApplyRecommendedAsync(r.Services, r.Args.Value(Profile), r.Settings.Profile, r.Settings.IgnoredFindings, r.Settings.IgnoredTweaks, r.Log, r.Args.Has(NoRestorePoint))),
-        new("--export", true, CliHelp.Readme, r => CommandLineApply.ExportAsync(r.Value!, r.Services, r.Log, r.Args.Value(Include))),
-        new(Optimizer.Core.Tweaks.ReapplyTask.Argument, false, CliHelp.Readme, r => CommandLineApply.ReapplyAsync(r.Services, r.Log)),
+        new("--export", true, CliHelp.Readme, r => CommandLineApply.ExportAsync(r.Value!, r.Services, r.Log, r.Args.Value(Include)), HoldsSignOut: false),
+        new(Optimizer.Core.Tweaks.ReapplyTask.Argument, false, CliHelp.Readme, r => CommandLineApply.ReapplyAsync(r.Services, r.Log), HoldsSignOut: false),
         new("--undo-all", false, CliHelp.Readme, r => CommandLineApply.UndoAllAsync(r.Services, r.Log)),
     ];
 

@@ -60,6 +60,14 @@ public sealed class ShutdownBlockTests
         if (error is not null) ExceptionDispatchInfo.Capture(error).Throw();
     }
 
+    /// <summary>The window shows only for runs a person starts: never at sign-in (first sign-in, re-apply) or for an export.</summary>
+    [Fact]
+    public void OnlyRunsAPersonStartsShowTheWindow()
+    {
+        var holding = CommandLineVerbs.Verbs.Where(v => v.HoldsSignOut).Select(v => v.Name).Order().ToArray();
+        Assert.Equal(["--apply", "--apply-recommended", "--build-media", "--undo-all"], holding);
+    }
+
     [DllImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
