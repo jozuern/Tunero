@@ -4,16 +4,16 @@
 Die neue Registerkarte zeigt keinen Microsoft-Feed, keine voreingestellten Top-Websites und keine Bing-Chat-Einstiege. Gilt nicht in Edge-Profilen mit privatem Microsoft-Konto.
 
 ## So funktioniert es
-NewTabPageContentEnabled = 0 entfernt die Microsoft-Inhalte von der neuen Registerkarte [1]; NewTabPageHideDefaultTopSites blendet die voreingestellten Top-Websites aus [2]; NewTabPageBingChatEnabled = 0 entfernt die drei Bing-Chat-Einstiege im und unter dem Suchfeld [3]. Seit Edge 116 wendet Edge diese Richtlinien laut Microsoft in einem Profil, das mit einem privaten Microsoft-Konto angemeldet ist, nicht an [4]: dort bleibt deine eigene Einstellung, auch wenn die App die Änderung als erledigt zeigt.
+NewTabPageContentEnabled = 0 entfernt die Microsoft-Inhalte von der neuen Registerkarte [1]. NewTabPageHideDefaultTopSites blendet die voreingestellten Top-Websites aus [2]. NewTabPageBingChatEnabled = 0 entfernt die drei Bing-Chat-Einstiege im und unter dem Suchfeld [3]. Laut Microsoft ignoriert Edge diese Richtlinien seit Version 116 in Profilen, die mit einem privaten Microsoft-Konto angemeldet sind [4]. Dort gilt weiter deine eigene Einstellung, auch wenn die App die Änderung als erledigt anzeigt.
 
 ## Warum es helfen kann
-Eine ruhigere neue Registerkarte, die weniger Inhalte von Microsoft-Servern lädt. Eine Einstellung für Datenschutz oder Bedienung; sie ändert weder Framerate noch Latenz.
+Eine ruhigere neue Registerkarte, die weniger Inhalte von Microsoft-Servern lädt. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
 
 ## Belege
-Von Microsoft beschriebene Edge-Richtlinien [1][2][3].
+Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2][3].
 
 ## Nachteile & Risiken
-Keine News und kein Wetter auf der neuen Registerkarte. Weil es Richtlinien sind, zeigt Edge in Menü und Einstellungen an, dass es von deiner Organisation verwaltet wird, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Rückgängig entfernt sie.
+Keine News und kein Wetter mehr auf der neuen Registerkarte. Da es Richtlinien sind, meldet sich Edge im Menü und in den Einstellungen als „von deiner Organisation verwaltet“, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Mit Rückgängig verschwinden die Richtlinien wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn du den News-Feed auf der neuen Registerkarte von Edge liest.

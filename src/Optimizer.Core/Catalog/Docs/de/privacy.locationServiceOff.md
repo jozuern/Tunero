@@ -7,7 +7,7 @@ Schaltet den Ortungsdienst für alle Apps, die Suche und Windows aus und sperrt 
 Die Richtlinie „Standort deaktivieren“ (DisableLocation = 1) schaltet den Standort fest aus: Alle Standort-Datenschutzeinstellungen sind aus und ausgegraut, und keine App darf den Ortungsdienst nutzen, auch die Suche nicht [1][2]. Gibt die Richtlinie die Steuerung an die Benutzer zurück, bekommt jede App ihre frühere Einstellung wieder [1].
 
 ## Warum es helfen kann
-Keine App und keine Windows-Funktion kann lesen, wo der PC steht, und die Einstellungen können das nicht übergehen. Die Option „Standortzugriff aus“ setzt inzwischen dieselbe Richtlinie; dieser Eintrag bleibt, damit du früher damit gemachte Änderungen rückgängig machen kannst.
+Keine App und keine Windows-Funktion kann lesen, wo der PC steht, und die Einstellungen können das nicht übergehen. Die Option „Standortzugriff aus“ setzt inzwischen dieselbe Richtlinie. Dieser Eintrag bleibt, damit du Änderungen rückgängig machen kannst, die du früher damit gemacht hast.
 
 ## Belege
 Eine von Microsoft beschriebene Windows-Richtlinie [1][2]. Eine Datenschutzeinstellung ohne Einfluss auf Framerate oder Latenz.

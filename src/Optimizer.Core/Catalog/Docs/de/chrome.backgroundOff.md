@@ -10,10 +10,10 @@ Im Hintergrundmodus startet ein Chrome-Prozess bei der Windows-Anmeldung und lä
 Ein Chrome-Prozess ohne Fenster belegt RAM und etwas CPU-Zeit, auch beim Spielen und im Akkubetrieb.
 
 ## Belege
-Eine von Google beschriebene Chrome-Richtlinie [1]. Ohne die Richtlinie ist der Hintergrundmodus zunächst aus, lässt sich aber in Chrome einschalten [1]; wie viel Speicher der Prozess belegt, hängt von Apps und Erweiterungen ab.
+Eine von Google beschriebene Chrome-Richtlinie [1]. Ohne die Richtlinie ist der Hintergrundmodus zunächst aus, lässt sich aber in Chrome einschalten [1]. Wie viel Speicher der Prozess belegt, hängt von Apps und Erweiterungen ab.
 
 ## Nachteile & Risiken
-Chrome-Apps und Erweiterungen laufen bei geschlossenem Chrome nicht. Weil es Richtlinien sind, zeigt Chrome an, dass es von deiner Organisation verwaltet wird, und die passenden Einstellungen sind gesperrt. Rückgängig entfernt sie.
+Chrome-Apps und Erweiterungen laufen bei geschlossenem Chrome nicht. Weil es Richtlinien sind, zeigt Chrome an, dass es von deiner Organisation verwaltet wird, und die passenden Einstellungen sind gesperrt. Rückgängig entfernt die Richtlinie wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn du Chrome-Apps oder Benachrichtigungen bei geschlossenem Chrome brauchst.

@@ -6,7 +6,7 @@ Ein installierter Anti-Cheat ({{antiCheats}}) braucht eine Sicherheitsfunktion, 
 :::
 ::: status Info
 ::: variant sometimes
-Alle Pflichtfunktionen sind an. Mit {{antiCheats}} ist je nach Spiel, Modus oder Konto mehr nötig, etwa UEFI-Start, Secure Boot, TPM 2.0, VBS, Speicherintegrität oder IOMMU. Die Details zeigen jede einzeln.
+Alle Pflichtfunktionen sind an. Mit {{antiCheats}} kann je nach Spiel, Modus oder Konto mehr nötig sein: UEFI-Start, Secure Boot, TPM 2.0, VBS, Speicherintegrität, IOMMU. Details siehe unten.
 :::
 ::: variant baseline
 UEFI-Start, Secure Boot oder TPM 2.0 fehlt. Spiele mit strengen Anti-Cheats (Valorant, FACEIT, Battlefield 6, Call of Duty) starten nicht.
@@ -14,7 +14,7 @@ UEFI-Start, Secure Boot oder TPM 2.0 fehlt. Spiele mit strengen Anti-Cheats (Val
 :::
 ::: status Ok
 ::: variant none
-Kein Kernel-Anti-Cheat gefunden. UEFI-Start, Secure Boot und TPM 2.0 sind an, das Minimum, das Spiele mit strengen Anti-Cheats verlangen.
+Kein Kernel-Anti-Cheat gefunden. UEFI-Start, Secure Boot und TPM 2.0 sind an. Das ist das Minimum, das Spiele mit strengen Anti-Cheats verlangen.
 :::
 ::: variant default
 Alle Sicherheitsfunktionen, die die installierten Anti-Cheats verlangen, sind an.
@@ -25,17 +25,17 @@ Zeigt die Sicherheitsfunktionen, die Kernel-Anti-Cheats vor dem Spielstart prüf
 :::
 
 ## Warum das wichtig ist
-Mehrere aktuelle Anti-Cheats erlauben das Spielen nur auf PCs mit einer geprüften Startkette. Fehlt eine geforderte Funktion, zeigt das Spiel einen Fehler und startet nicht. Deshalb empfiehlt diese App nie, diese Funktionen für mehr Leistung abzuschalten. Solange ein strenger Anti-Cheat installiert ist, fragt sie außerdem vor jeder Änderung nach, die eine davon abschalten würde. Auch Call of Duty (Black Ops 7, Warzone, Modern Warfare 4) verlangt TPM 2.0 und Secure Boot mit UEFI-Start [11].
+Mehrere aktuelle Anti-Cheats erlauben das Spielen nur auf PCs mit einer geprüften Startkette. Fehlt eine geforderte Funktion, zeigt das Spiel einen Fehler und startet nicht. Deshalb empfiehlt Tunero nie, diese Funktionen für mehr Leistung abzuschalten. Solange ein strenger Anti-Cheat installiert ist, fragt Tunero außerdem vor jeder Änderung nach, die eine davon abschalten würde. Auch Call of Duty (Black Ops 7, Warzone, Modern Warfare 4) verlangt TPM 2.0 und Secure Boot mit UEFI-Start [11].
 ::: if vanguard
-**Riot Vanguard** (Riot-Spiele) verlangt TPM 2.0 und Secure Boot [2][3]. Je nach PC kann es vor dem Spielstart zusätzlich Speicherintegrität (HVCI) und IOMMU verlangen [1]. Meldet Vanguard VAN: RESTRICTION, braucht es das Firmware-TPM (Intel PTT oder AMD fTPM); ein separates TPM-Modul reicht dann nicht [3].
+**Riot Vanguard** (Riot-Spiele) verlangt TPM 2.0 und Secure Boot [2][3]. Je nach PC kann es vor dem Spielstart zusätzlich Speicherintegrität (HVCI) und IOMMU verlangen [1]. Meldet Vanguard VAN: RESTRICTION, braucht es das Firmware-TPM (Intel PTT oder AMD fTPM). Ein separates TPM-Modul reicht dann nicht [3].
 :::
 ::: if faceit
-**FACEIT** verlangt seit dem 25. November 2025 von allen Spielern UEFI-Start, TPM 2.0 und Secure Boot [4]. IOMMU zusammen mit virtualisierungsbasierter Sicherheit (VBS) wird in Wellen durchgesetzt, schon für viele Spieler und für alle über 3.000 Elo [4][5]. Manche Spieler sollen außerdem die Speicherintegrität einschalten [6].
+**FACEIT** verlangt seit dem 25. November 2025 von allen Spielern UEFI-Start, TPM 2.0 und Secure Boot [4]. IOMMU zusammen mit virtualisierungsbasierter Sicherheit (VBS) wird in Wellen eingeführt, schon für viele Spieler und für alle über 3.000 Elo [4][5]. Manche Spieler sollen außerdem die Speicherintegrität einschalten [6].
 :::
 ::: if javelin
 **EA Javelin** kann in einigen EA-Spielen Secure Boot verlangen. EA hat einstellbare Secure-Boot-Anforderungen mit Battlefield 2042 eingeführt, und Battlefield 6 verlangt Secure Boot und TPM 2.0 [7][8].
 ::: if unverified_javelin
-Der Dienstname, an dem wir Javelin erkennen, ist noch nicht bestätigt. Deshalb ist dieser Eintrag als nicht geprüft markiert.
+Den Dienstnamen, an dem wir Javelin erkennen, haben wir noch nicht bestätigt. Deshalb ist dieser Eintrag als nicht geprüft markiert.
 :::
 :::
 ::: if eac
@@ -43,12 +43,12 @@ Der Dienstname, an dem wir Javelin erkennen, ist noch nicht bestätigt. Deshalb 
 :::
 
 ## Wie wir es erkennen
-Wir lesen den Firmware-Typ (UEFI oder Legacy), den Secure-Boot-Status, die TPM-Version, den Status der virtualisierungsbasierten Sicherheit und der Speicherintegrität (`Win32_DeviceGuard`) [14], die IOMMU-Unterstützung (den DMA-Schutz, den Windows für die virtualisierungsbasierte Sicherheit meldet) [14] und den Partitionsstil des Systemdatenträgers. Installierte Anti-Cheats erkennen wir an ihrer Dienst- und Treiberregistrierung, daher finden wir Vanguard auch im Modus „bei Bedarf“. IOMMU kann auch an sein, ohne dass Windows DMA-Schutz meldet, „unbekannt“ ist dort also kein Problem. Kann Windows den Status der virtualisierungsbasierten Sicherheit nicht melden, gilt die Speicherintegrität als unbekannt, nicht als aus.
+Wir lesen den Firmware-Typ (UEFI oder Legacy), den Secure-Boot-Status, die TPM-Version, den Status der virtualisierungsbasierten Sicherheit und der Speicherintegrität (`Win32_DeviceGuard`) [14], die IOMMU-Unterstützung (den DMA-Schutz, den Windows für die virtualisierungsbasierte Sicherheit meldet) [14] und den Partitionsstil des Systemdatenträgers aus. Installierte Anti-Cheats erkennen wir an ihrer Dienst- und Treiberregistrierung, deshalb finden wir Vanguard auch im Modus „bei Bedarf“. IOMMU kann auch an sein, ohne dass Windows DMA-Schutz meldet. „Unbekannt“ ist dort also kein Problem. Kann Windows den Status der virtualisierungsbasierten Sicherheit nicht melden, gilt die Speicherintegrität als unbekannt und nicht als aus.
 
 ## So behebst du es
-1. **BitLocker:** Ist BitLocker oder die Geräteverschlüsselung an, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft ist er in deinem Microsoft-Konto gespeichert. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [15][16].
+1. **BitLocker:** Ist BitLocker oder die Geräteverschlüsselung aktiv, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft liegt er in deinem Microsoft-Konto. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [15][16].
 ::: if mbr
-2. **UEFI und GPT:** Der Systemdatenträger nutzt MBR. Prüfe ihn in einer als Administrator geöffneten Eingabeaufforderung mit `mbr2gpt /validate /allowFullOS` und wandle ihn danach mit `mbr2gpt /convert /allowFullOS` um. Der BitLocker-Schutz muss dafür angehalten sein. Stelle das BIOS danach auf reines UEFI (CSM aus), sonst startet Windows nicht [12]. Sichere vorher deine Daten.
+2. **UEFI und GPT:** Der Systemdatenträger nutzt MBR. Prüfe ihn in einer Eingabeaufforderung, die du als Administrator öffnest, mit `mbr2gpt /validate /allowFullOS` und wandle ihn danach mit `mbr2gpt /convert /allowFullOS` um. Der BitLocker-Schutz muss dafür angehalten sein. Stelle das BIOS danach auf reines UEFI (CSM aus), sonst startet Windows nicht [12]. Sichere vorher deine Daten.
 :::
 ::: ifnot mbr
 2. **UEFI:** Schalte im BIOS **CSM** (Legacy-Start) ab, damit der PC im reinen UEFI-Modus startet.

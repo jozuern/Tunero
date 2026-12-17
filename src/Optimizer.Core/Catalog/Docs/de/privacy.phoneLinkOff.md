@@ -4,7 +4,7 @@
 Verhindert, dass dieser PC sich mit einem Smartphone verbindet (Smartphone-Link), um Nachrichten, Fotos und Benachrichtigungen zu synchronisieren.
 
 ## So funktioniert es
-Die Richtlinie „Telefon-PC-Verbindung auf diesem Gerät“ wird abgeschaltet [1]. Der PC entfernt sich außerdem aus der Geräteliste verknüpfter Smartphones. Die Änderung wirkt nach einem Neustart.
+Tunero schaltet die Richtlinie „Telefon-PC-Verbindung auf diesem Gerät“ ab [1]. Außerdem trägt sich der PC aus der Geräteliste verknüpfter Smartphones aus. Die Änderung greift nach einem Neustart.
 
 ## Warum es helfen kann
 Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.

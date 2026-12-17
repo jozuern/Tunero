@@ -2,7 +2,7 @@
 
 ## Zusammenfassung
 ::: status Problem
-Dein RAM ist für {{rated}} MT/s ausgelegt, läuft aber mit {{configured}} MT/s. Mit {{profileName}} im BIOS läuft er meist mit seiner Nenngeschwindigkeit.
+Dein RAM ist für {{rated}} MT/s ausgelegt, läuft aber nur mit {{configured}} MT/s. Mit {{profileName}} im BIOS erreicht er meist seine Nenngeschwindigkeit.
 :::
 ::: status Ok
 Dein RAM läuft mit seiner Nenngeschwindigkeit von {{rated}} MT/s. {{profileName}} (oder eine gleichwertige Einstellung) ist aktiv.
@@ -15,7 +15,7 @@ Vier DDR5-Module laufen mit {{configured}} MT/s, unter den {{rated}} MT/s des Ki
 Vier DDR5-Module laufen mit {{configured}} MT/s, unter den {{rated}} MT/s des Kits. Intel gibt für vier Module bei diesem Prozessor {{fourDimmMts}} MT/s oder weniger an, das ist also zu erwarten.
 :::
 ::: variant laptop
-Dein RAM ist für {{rated}} MT/s ausgelegt, läuft aber mit {{configured}} MT/s. Die meisten Laptops legen den Speichertakt fest, eine Einstellung dafür fehlt dann.
+Dein RAM ist für {{rated}} MT/s ausgelegt, läuft aber mit {{configured}} MT/s. Bei den meisten Laptops ist der Speichertakt fest vorgegeben, eine Einstellung dafür gibt es dann nicht.
 :::
 ::: variant intelLocked
 Dein RAM läuft mit {{configured}} MT/s, dem Wert, den Intel für deinen Prozessor angibt. Mainboards dieser Generation mit B- oder H-Chipsatz können ihn mit XMP nicht erhöhen.
@@ -29,37 +29,37 @@ Prüft, ob der RAM mit der Geschwindigkeit aus seiner Teilenummer läuft. Dafür
 :::
 
 ## Warum das wichtig ist
-Speichermodule starten zuerst mit einer sicheren Standardgeschwindigkeit (JEDEC) [1]. Die höhere Geschwindigkeit von der Verpackung ist als Profil gespeichert (Intel XMP, AMD EXPO) und muss im BIOS eingeschaltet werden [1][2]. ASUS-Mainboards zeigen **DOCP**, wenn das Kit das Profil des jeweils anderen Herstellers trägt, zum Beispiel ein XMP-Kit auf einem AMD-Mainboard [3]. Intel und AMD bezeichnen diese Profile als Speicherübertaktung, und laut Intel kann eine Änderung von Takt oder Spannung die Garantie gefährden und die Stabilität verringern [1][2]. Ohne Profil läuft der Speicher langsamer als angegeben, und Spiele, die von Speicherbandbreite und -latenz abhängen, verlieren FPS. TechSpot hat 13 Spiele mit DDR5 in Grundgeschwindigkeit und mit Profil gemessen: im Schnitt 12 % mehr mit einem Ryzen 7 7700X und 11 % mit einem Core i7-12700K, in Hogwarts Legacy bis zu 17 % und 20 % mit 29 % und 31 % besseren 1-%-Lows, aber nur 4 % mit einem Ryzen 7 7800X3D, dessen großer Cache die Speichergeschwindigkeit verdeckt, und mit einem Core i7-14700K [18].
+Speichermodule starten zunächst mit einer sicheren Standardgeschwindigkeit (JEDEC) [1]. Die höhere Geschwindigkeit, die auf der Verpackung steht, ist als Profil gespeichert (Intel XMP, AMD EXPO) und muss im BIOS eingeschaltet werden [1][2]. ASUS-Mainboards zeigen **DOCP**, wenn das Kit das Profil des jeweils anderen Herstellers trägt, zum Beispiel ein XMP-Kit auf einem AMD-Mainboard [3]. Intel und AMD bezeichnen diese Profile als Speicherübertaktung. Laut Intel kann eine Änderung von Takt oder Spannung die Garantie gefährden und die Stabilität verringern [1][2]. Ohne Profil läuft der Speicher langsamer als angegeben, und Spiele, die von Speicherbandbreite und -latenz abhängen, verlieren FPS. TechSpot hat 13 Spiele mit DDR5 in Grundgeschwindigkeit und mit Profil gemessen: im Schnitt 12 % mehr mit einem Ryzen 7 7700X und 11 % mit einem Core i7-12700K, in Hogwarts Legacy bis zu 17 % und 20 % mit 29 % und 31 % besseren 1-%-Lows. Mit einem Ryzen 7 7800X3D, dessen großer Cache die Speichergeschwindigkeit verdeckt, und mit einem Core i7-14700K waren es nur 4 % [18].
 ::: variant laptop
-Die meisten Laptops bieten kein XMP an; bei ihnen legt der Hersteller die Speichergeschwindigkeit fest.
+Die meisten Laptops bieten kein XMP an. Bei ihnen legt der Hersteller die Speichergeschwindigkeit fest.
 :::
 ::: variant fourDimms
 Mit vier DDR5-Modulen gibt AMD für Ryzen 7000 und 9000 DDR5-3600 an [4][5]. Eine niedrigere Geschwindigkeit als auf dem Kit ist also zu erwarten und keine vergessene Einstellung.
 :::
 ::: variant fourDimmsIntel
-Mit zwei DDR5-Modulen pro Kanal (vier Modulen) geben Intels Datenblätter bei Core-Prozessoren der 13. und 14. Generation 4000 MT/s für Single-Rank- und 3600 MT/s für Dual-Rank-Module an [16], bei Core Ultra 200S 4800 und 4400 MT/s [17]. Eine niedrigere Geschwindigkeit als auf dem Kit ist also zu erwarten; XMP würde die Module über Intels Spezifikation betreiben.
+Mit zwei DDR5-Modulen pro Kanal (vier Modulen) geben Intels Datenblätter bei Core-Prozessoren der 13. und 14. Generation 4000 MT/s für Single-Rank- und 3600 MT/s für Dual-Rank-Module an [16], bei Core Ultra 200S 4800 und 4400 MT/s [17]. Eine niedrigere Geschwindigkeit als auf dem Kit ist also zu erwarten. XMP würde die Module über Intels Spezifikation betreiben.
 :::
 ::: variant intelLocked
-Für Intel-Core-Prozessoren der 8. bis 10. Generation führt Intel Chipsätze wie B360, H370, B460 und H470 ohne Unterstützung für Speicherübertaktung, Z370, Z390 und Z490 dagegen mit, ebenso den Z590, der auch Prozessoren der 10. Generation unterstützt [9][10][11][12][13][19][20][21][22]. Auf so einem Mainboard läuft der Speicher mit der Geschwindigkeit, die für den Prozessor angegeben ist, zum Beispiel DDR4-2666 bei einem Core i5-9400F und DDR4-2933 bei einem Core i7-10700 [14][15], egal was das XMP-Profil des Kits sagt. Dein Mainboard ({{board}}) wurde nicht als Z370-, Z390-, Z490- oder Z590-Modell erkannt.
+Für Intel-Core-Prozessoren der 8. bis 10. Generation führt Intel Chipsätze wie B360, H370, B460 und H470 ohne Unterstützung für Speicherübertaktung, Z370, Z390 und Z490 dagegen mit, ebenso den Z590, der auch Prozessoren der 10. Generation unterstützt [9][10][11][12][13][19][20][21][22]. Auf so einem Mainboard läuft der Speicher mit der Geschwindigkeit, die für den Prozessor angegeben ist, zum Beispiel DDR4-2666 bei einem Core i5-9400F und DDR4-2933 bei einem Core i7-10700 [14][15], egal was das XMP-Profil des Kits sagt. Tunero hat dein Mainboard ({{board}}) nicht als Z370-, Z390-, Z490- oder Z590-Modell erkannt.
 :::
 
 ## Wie wir es erkennen
-Wir lesen jedes Speichermodul aus Windows (WMI): die Teilenummer und die Geschwindigkeit, mit der es gerade läuft (`ConfiguredClockSpeed`). Die Nenngeschwindigkeit ermitteln wir aus der Teilenummer, mit den Katalogtabellen für Corsair, G.Skill, Kingston, Crucial, TeamGroup und Patriot. `Win32_PhysicalMemory.Speed` nutzen wir dafür nicht, weil es meist nur die Standardgeschwindigkeit meldet. Unbekannte Teilenummern ergeben „Unbekannt“: Vergleiche dann selbst die Geschwindigkeit auf dem Etikett des Kits mit der aktuellen. Laufen vier DDR5-Module an einem Ryzen unter der Kit-Angabe, gibt es wegen AMDs Spezifikation eine Information statt eines Problems; ebenso an einem Intel Core der 13. oder 14. Generation oder einem Core Ultra 200S, für die Intel mit vier Modulen eine niedrigere Geschwindigkeit angibt. Ebenso bei Speicher mit der Geschwindigkeit, die Intel für den Prozessor angibt, an einem Desktop-Prozessor von Intel der 8. bis 10. Generation, wenn der Name des Mainboards keinen Z370-, Z390-, Z490- oder Z590-Chipsatz zeigt (Fertig-PCs melden oft nur eine Teilenummer; ASUS ROG Maximus X bis XIII zählen als Z-Mainboards).
+Wir lesen jedes Speichermodul aus Windows (WMI) aus: die Teilenummer und die Geschwindigkeit, mit der es gerade läuft (`ConfiguredClockSpeed`). Die Nenngeschwindigkeit ermitteln wir aus der Teilenummer, anhand der Katalogtabellen für Corsair, G.Skill, Kingston, Crucial, TeamGroup und Patriot. `Win32_PhysicalMemory.Speed` nutzen wir dafür nicht, denn es meldet meist nur die Standardgeschwindigkeit. Unbekannte Teilenummern ergeben „Unbekannt“. Vergleiche dann selbst die Geschwindigkeit auf dem Etikett des Kits mit der aktuellen. Laufen vier DDR5-Module an einem Ryzen unterhalb der Kit-Angabe, zeigen wir wegen AMDs Spezifikation einen Hinweis statt eines Problems. Dasselbe gilt für einen Intel Core der 13. oder 14. Generation und einen Core Ultra 200S, für die Intel mit vier Modulen eine niedrigere Geschwindigkeit angibt. Ebenso zeigen wir einen Hinweis, wenn der Speicher mit der Geschwindigkeit läuft, die Intel für den Prozessor angibt, und der Prozessor ein Intel-Desktop-Modell der 8. bis 10. Generation ist, dessen Mainboard-Name keinen Z370-, Z390-, Z490- oder Z590-Chipsatz zeigt (Fertig-PCs melden oft nur eine Teilenummer, ASUS ROG Maximus X bis XIII zählen als Z-Mainboards).
 
 ## So behebst du es
 ::: variant fourDimms,fourDimmsIntel
 Nichts zu tun. Für die volle Geschwindigkeit des Kits bräuchtest du zwei statt vier Module.
 :::
 ::: variant intelLocked
-Auf einem Mainboard mit B- oder H-Chipsatz ist nichts zu tun. Hat dein Mainboard doch einen Z370-, Z390-, Z490- oder Z590-Chipsatz, suche im BIOS auf der Übertaktungs- oder „Tweaker“-Seite nach **XMP**, wähle das erste Profil und speichere. Ein schnelleres Kit lohnt sich nur zusammen mit einem Z-Mainboard.
+Auf einem Mainboard mit B- oder H-Chipsatz musst du nichts tun. Hat dein Mainboard doch einen Z370-, Z390-, Z490- oder Z590-Chipsatz, suche im BIOS auf der Übertaktungs- oder „Tweaker“-Seite nach **XMP**, wähle das erste Profil und speichere. Ein schnelleres Kit lohnt sich nur mit einem Z-Mainboard.
 :::
 ::: status Ok
 Nichts zu tun.
 :::
 ::: status Problem,Info,Unknown
 ::: variant default,laptop
-1. **BitLocker:** Prüfe, bevor du BIOS-Einstellungen änderst, ob BitLocker oder die Geräteverschlüsselung an ist. Wenn ja, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft ist er in deinem Microsoft-Konto gespeichert. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [7][8].
-2. Starte neu ins BIOS: **Einstellungen > System > Wiederherstellung > Erweiterter Start > Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) [6]. Bei vielen PCs öffnet es sich auch, wenn du beim Start **Entf** oder **F2** drückst.
+1. **BitLocker:** Prüfe, bevor du BIOS-Einstellungen änderst, ob BitLocker oder die Geräteverschlüsselung aktiv ist. Wenn ja, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft liegt er in deinem Microsoft-Konto. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [7][8].
+2. Starte ins BIOS neu: **Einstellungen > System > Wiederherstellung > Erweiterter Start > Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) [6]. Bei vielen PCs kommst du auch hinein, wenn du beim Start **Entf** oder **F2** drückst.
 ::: if menuPath
 3. Auf deinem {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
@@ -70,7 +70,7 @@ Nichts zu tun.
 3. Suche die Einstellung für das Speicherprofil: **XMP**, **EXPO**, **DOCP** oder **A-XMP**, meist auf der Übertaktungs- oder „Tweaker“-Seite.
 :::
 4. Wähle das erste Profil, speichere und beende (meist **F10**).
-5. Der erste Start kann länger dauern, weil das Mainboard den Speicher einmisst. Startet der PC nicht oder stürzt er ab, aktualisiere zuerst das BIOS oder probiere das zweite Profil. Bleibt er instabil, schalte das Profil wieder aus: Ein stabiler PC mit Standardtakt ist besser als ein instabiler schneller.
+5. Der erste Start kann länger dauern, weil das Mainboard den Speicher neu einmisst. Startet der PC nicht oder stürzt er ab, aktualisiere zuerst das BIOS oder probiere das zweite Profil. Bleibt er instabil, schalte das Profil wieder aus. Ein stabiler PC mit Standardtakt ist besser als ein schneller, der abstürzt.
 :::
 :::
 

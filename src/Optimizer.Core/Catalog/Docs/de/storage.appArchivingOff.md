@@ -4,13 +4,13 @@
 Windows archiviert selten genutzte Store-Apps nicht mehr; sie bleiben vollständig installiert. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Standardmäßig sucht Windows regelmäßig nach selten genutzten Apps und archiviert sie, und du kannst das selbst ändern [1]. AllowAutomaticAppArchiving = 0 verbietet es ausdrücklich: Windows archiviert keine Apps [1].
+Standardmäßig sucht Windows regelmäßig nach selten genutzten Apps und archiviert sie; du kannst das selbst ändern [1]. AllowAutomaticAppArchiving = 0 schließt das ausdrücklich aus: Windows archiviert keine Apps [1].
 
 ## Warum es helfen kann
 Selten genutzte Store-Apps und -Spiele bleiben startbereit, auch ohne Internetverbindung.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Richtlinie [1]. Kein Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinie [1]. Sie hat keinen Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
 Ungenutzte Apps belegen weiter Speicherplatz.

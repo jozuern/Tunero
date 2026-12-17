@@ -12,19 +12,19 @@ Prüft, ob der RAM im Dual-Channel läuft. Dafür müssen Module in beiden Kanä
 :::
 
 ## Warum das wichtig ist
-Desktop-Prozessoren lesen den Speicher über zwei Kanäle gleichzeitig. Stecken nur in einem Kanal Module, halbiert sich die maximale Speicherbandbreite [1]. Spiele, die an der Speicherbandbreite hängen, werden langsamer, integrierte Grafik noch stärker, und meist leiden zuerst die 1-%-Lows. Zwei Module in den falschen Steckplätzen (beide in Kanal A) sind so langsam wie ein einzelnes.
+Desktop-Prozessoren lesen den Speicher über zwei Kanäle gleichzeitig. Stecken nur in einem Kanal Module, halbiert sich die maximale Speicherbandbreite [1]. Spiele, die von der Speicherbandbreite abhängen, werden langsamer, integrierte Grafik noch stärker. Meist leiden zuerst die 1-%-Lows. Zwei Module in den falschen Steckplätzen (beide in Kanal A) sind so langsam wie ein einzelnes.
 
 ## Wie wir es erkennen
-Wir lesen die Steckplatznamen jedes Moduls (`DeviceLocator` und `BankLabel`) aus Windows und ordnen sie mit den Mustern aus dem Katalog den Kanälen zu („ChannelA-DIMM2“ bedeutet zum Beispiel Kanal A). Verraten die Namen den Kanal nicht, lautet das Ergebnis „Unbekannt“. Ein einzelnes Modul zählt nur dann als Single-Channel, wenn Windows es als normales DIMM oder SODIMM meldet. Alles andere ergibt „Unbekannt“, weil auf dem Mainboard verlöteter Speicher intern im Dual-Channel laufen kann.
+Wir lesen die Steckplatznamen jedes Moduls (`DeviceLocator` und `BankLabel`) aus Windows aus und ordnen sie über Muster aus dem Katalog den Kanälen zu („ChannelA-DIMM2“ steht zum Beispiel für Kanal A). Verraten die Namen den Kanal nicht, lautet das Ergebnis „Unbekannt“. Ein einzelnes Modul gilt nur dann als Single-Channel, wenn Windows es als normales DIMM oder SODIMM meldet. Alles andere ergibt „Unbekannt“, denn auf dem Mainboard verlöteter Speicher kann intern im Dual-Channel laufen.
 
 ## So behebst du es
 ::: variant single
-1. Ergänze ein zweites Modul mit gleichem Typ, gleicher Größe und Geschwindigkeit (am besten ein passendes Zweier-Kit kaufen) [1].
-2. Setze es in den Steckplatz, den das Handbuch für zwei Module angibt.
+1. Ergänze ein zweites Modul mit gleichem Typ, gleicher Größe und gleicher Geschwindigkeit (am besten kaufst du ein passendes Zweier-Kit) [1].
+2. Setze es in den Steckplatz, den das Handbuch für zwei Module vorsieht.
 :::
 ::: variant sameChannel
 1. Fahre den PC herunter und zieh den Netzstecker.
-2. Sieh im Handbuch des Mainboards ({{board}}) nach, welche Steckplätze für zwei Module gedacht sind. ASUS nutzt zum Beispiel DIMM_A2 und DIMM_B2 [2], bei den meisten Boards mit vier Steckplätzen der zweite und vierte von der CPU aus.
+2. Sieh im Handbuch des Mainboards ({{board}}) nach, welche Steckplätze für zwei Module vorgesehen sind. ASUS nutzt zum Beispiel DIMM_A2 und DIMM_B2 [2], bei den meisten Boards mit vier Steckplätzen sind es der zweite und der vierte von der CPU aus.
 3. Setze ein Modul in den anderen Kanal um.
 :::
 ::: variant default

@@ -4,13 +4,13 @@
 Windows zeigt seine Seite mit Datenschutzeinstellungen bei der Anmeldung nicht mehr, etwa nach einem Funktionsupdate.
 
 ## So funktioniert es
-Die Richtlinie DisablePrivacyExperience = 1 verhindert, dass die Datenschutzeinstellungen bei der Anmeldung eines Benutzers starten [1].
+Die Richtlinie DisablePrivacyExperience = 1 verhindert, dass sich bei der Anmeldung die Datenschutzseite öffnet [1].
 
 ## Warum es helfen kann
-Funktionsupdates halten dich nicht erneut mit der Datenschutzseite auf, auf der schnelles Durchklicken Optionen wieder einschalten kann.
+Nach Funktionsupdates musst du dich nicht erneut durch die Datenschutzseite klicken, wo man beim schnellen Durchklicken leicht Optionen wieder einschaltet.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Richtlinie [1]. Eine Datenschutzeinstellung ohne Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinie [1]. Sie ist eine Datenschutzeinstellung und ändert weder Framerate noch Latenz.
 
 ## Nachteile & Risiken
 Die Datenschutzoptionen prüfst du selbst unter Einstellungen > Datenschutz und Sicherheit.

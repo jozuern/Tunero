@@ -4,13 +4,13 @@
 Schaltet Animationen, Überblendungen und Schatten ab, ähnlich wie „Für optimale Leistung anpassen“, lässt aber Schriftglättung und Miniaturansichten an. Vor allem bei integrierter Grafik sinnvoll.
 
 ## So funktioniert es
-Die App setzt die meisten Optionen hinter „Darstellung und Leistung von Windows anpassen“ > Visuelle Effekte [1]: Menü-, Listen-, QuickInfo-, Minimier- und Taskleistenanimationen, Überblendungen, Mauszeiger- und Fensterschatten, Aero Peek und das Ziehen mit Fensterinhalt. Mehrere dieser Optionen sind Bits des Werts UserPreferencesMask [2]. „Kanten der Bildschirmschriftarten verfeinern“ und Miniaturansichten bleiben an, deshalb zeigt der Dialog „Benutzerdefiniert“. Melde dich ab und wieder an, damit alles wirkt.
+Tunero setzt die meisten Optionen hinter „Darstellung und Leistung von Windows anpassen“ > Visuelle Effekte [1]: Menü-, Listen-, QuickInfo-, Minimier- und Taskleistenanimationen, Überblendungen, Mauszeiger- und Fensterschatten, Aero Peek und das Ziehen mit Fensterinhalt. Mehrere dieser Optionen sind Bits des Werts UserPreferencesMask [2]. „Kanten der Bildschirmschriftarten verfeinern“ und Miniaturansichten bleiben an, deshalb zeigt der Dialog „Benutzerdefiniert“. Melde dich ab und wieder an, damit alles wirkt.
 
 ## Warum es helfen kann
-Laut Microsoft belegen visuelle Effekte Systemressourcen, und Abschalten kann die Reaktionsfähigkeit verbessern [1]. Bei integrierter Grafik, die sich den Speicher mit der CPU teilt, bleibt so womöglich etwas mehr für Spiele im Fenster.
+Laut Microsoft belegen visuelle Effekte Systemressourcen, und das Abschalten kann das System reaktionsfreudiger machen [1]. Bei integrierter Grafik, die sich den Speicher mit der CPU teilt, bleibt so womöglich etwas mehr für Spiele im Fenster.
 
 ## Belege
-Es gibt keine veröffentlichte Messung eines FPS-Gewinns. Mit eigener Grafikkarte ist kein Effekt auf Spiele zu erwarten; der Desktop wirkt eventuell flotter.
+Keine veröffentlichte Messung zeigt einen FPS-Gewinn. Mit eigener Grafikkarte ist kein Effekt auf Spiele zu erwarten, der Desktop wirkt eventuell flotter.
 
 ## Nachteile & Risiken
 Windows sieht schlichter aus: keine Animationen, keine Schatten unter Fenstern und Menüs, kein weiches Scrollen in Listen.

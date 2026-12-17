@@ -1,19 +1,19 @@
 # Schnellere Untermenüs
 
 ## Zusammenfassung
-Untermenüs öffnen sich nach 100 ms statt nach 400 ms, wenn die Maus auf einem Menüeintrag mit Pfeil ruht. Wirkt sofort, ohne Abmelden.
+Untermenüs öffnen sich nach 100 ms statt nach 400 ms, wenn die Maus auf einem Menüeintrag mit Pfeil ruht. Wirkt sofort, ohne Neuanmeldung.
 
 ## So funktioniert es
-Ruht der Mauszeiger auf einem Menüeintrag mit Untermenü, wartet Windows, bevor es das Untermenü öffnet. Die App stellt diese Wartezeit über die dokumentierte Funktion SystemParametersInfo (SPI_SETMENUSHOWDELAY) auf 100 ms und lässt Windows sie in deinem Profil speichern; die Änderung wirkt sofort und bleibt erhalten [1]. Rückgängig setzt den vorherigen Wert.
+Ruht der Mauszeiger auf einem Menüeintrag mit Untermenü, wartet Windows kurz, bevor es das Untermenü öffnet. Tunero setzt diese Wartezeit über die dokumentierte Funktion SystemParametersInfo (SPI_SETMENUSHOWDELAY) auf 100 ms und lässt Windows sie in deinem Profil speichern. Die Änderung wirkt sofort und bleibt erhalten [1]. Rückgängig setzt den vorherigen Wert wieder ein.
 
 ## Warum es helfen kann
-Menüs mit Untermenüs, etwa das klassische Kontextmenü und Menüs älterer Programme, öffnen sich schneller und wirken direkter.
+Menüs mit Untermenüs, etwa das klassische Kontextmenü und die Menüs älterer Programme, klappen schneller auf und reagieren direkter.
 
 ## Belege
-Keine Auswirkung auf die Leistung: Nur die Wartezeit bis zum Untermenü ändert sich. Die Einstellung selbst ist dokumentiert [1].
+Die Leistung bleibt unberührt, es ändert sich nur die Wartezeit bis zum Untermenü. Die Einstellung selbst ist dokumentiert [1].
 
 ## Nachteile & Risiken
-Untermenüs öffnen sich auch, wenn der Zeiger nur darüberfährt; manche empfinden das als unruhig.
+Untermenüs gehen auch auf, wenn der Zeiger nur darüberfährt. Manche empfinden das als unruhig.
 
 ## Wann du es nicht nutzen solltest
 Wenn sich Untermenüs für dich schon zu schnell öffnen.

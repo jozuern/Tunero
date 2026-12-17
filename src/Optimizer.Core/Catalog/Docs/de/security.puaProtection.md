@@ -1,16 +1,16 @@
 # Microsoft Defender: potenziell unerwünschte Apps blockieren
 
 ## Zusammenfassung
-Defender blockiert potenziell unerwünschte Software, etwa mitgelieferte Adware und Symbolleisten, beim Download oder der Installation. Pro, Enterprise und Education.
+Defender blockiert potenziell unerwünschte Software, etwa mitgelieferte Adware und Symbolleisten, beim Download oder bei der Installation. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Die Defender-Richtlinie PUAProtection legt fest, ob die Erkennung potenziell unerwünschter Apps sie blockiert, nur protokolliert oder zulässt; nicht konfiguriert entspricht deaktiviert [1]. Die App setzt Blockieren (1) [1]. Sie wirkt, wenn Microsoft Defender das aktive Virenschutzprogramm ist.
+Die Defender-Richtlinie PUAProtection legt fest, ob Defender potenziell unerwünschte Apps blockiert, nur protokolliert oder zulässt. Nicht konfiguriert entspricht deaktiviert [1]. Tunero setzt Blockieren (1) [1]. Die Richtlinie wirkt, wenn Microsoft Defender das aktive Virenschutzprogramm ist.
 
 ## Warum es helfen kann
-Installer, die Adware oder Browseränderungen mitbringen, werden gestoppt, bevor sie installieren.
+Installer, die Adware oder Browseränderungen mitbringen, werden gestoppt, bevor sie etwas installieren.
 
 ## Belege
-Eine von Microsoft beschriebene Defender-Richtlinie [1]. Die Prüfung kostet nur beim Download oder der Installation etwas Zeit.
+Microsoft beschreibt die Defender-Richtlinie [1]. Die Prüfung kostet nur beim Download oder bei der Installation etwas Zeit.
 
 ## Nachteile & Risiken
 Defender kann einen gewollten Download blockieren, etwa manche kostenlosen Tools mit Zusatzangeboten; du lässt ihn dann unter Windows-Sicherheit > Schutzverlauf zu.

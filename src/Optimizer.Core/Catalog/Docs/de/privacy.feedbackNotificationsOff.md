@@ -7,7 +7,7 @@ Verhindert, dass Windows in Pop-ups nach Feedback fragt.
 Die Richtlinie „Feedbackbenachrichtigungen nicht mehr anzeigen“ schaltet die Feedback-Anfragen des Feedback-Hubs ab [1].
 
 ## Warum es helfen kann
-Weniger Unterbrechungen: Windows fragt nicht mehr nach Feedback. Wie viele Diagnosedaten gesendet werden, ändert sich dadurch nicht. Kein messbarer Einfluss auf die Leistung.
+Weniger Unterbrechungen, weil Windows nicht mehr nach Feedback fragt. An den gesendeten Diagnosedaten ändert sich nichts. Kein messbarer Einfluss auf die Leistung.
 
 ## Belege
 Datenschutzeinstellung; sie ändert weder Framerate noch Latenz.

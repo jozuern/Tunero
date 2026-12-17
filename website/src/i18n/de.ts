@@ -33,7 +33,7 @@ const de: Strings = {
   classic: {
     heading: 'Tunero',
     claim: 'Gebaut, damit du nur noch einen PC-Optimierer brauchst.',
-    lead: 'Tunero scannt deinen PC nach allem, was dich in Spielen FPS kostet, und behebt, was es kann. Es soll die Tweak-Tools, Debloat-Skripte, Autostart-Manager und Cleaner ersetzen, die man sonst zusammensucht. Jede Änderung ist mit Quellen erklärt, und jede Einstellung, die Tunero ändert, wird vorher gesichert und lässt sich rückgängig machen.',
+    lead: 'Tunero scannt deinen PC nach allem, was dich in Spielen FPS kostet, und behebt, was es kann. Es soll die Tweak-Tools, Debloat-Skripte, Autostart-Manager und Cleaner ersetzen, die du sonst einzeln zusammensuchen müsstest. Jede Änderung ist mit Quellen erklärt, und jede Einstellung, die Tunero ändert, wird vorher gesichert und lässt sich rückgängig machen.',
     nav: 'Website',
     demo: 'Demo-PC öffnen',
     sections: { label: 'Auf dieser Seite', download: 'Download', trust: 'Vertrauen', ratings: 'Wertungen', faq: 'Fragen' },
@@ -58,7 +58,7 @@ const de: Strings = {
     other: 'Tunero läuft nur auf Windows-11-PCs. Schick dir den Link und lade es dort herunter.',
     share: 'Link an den PC schicken',
     shareCopied: 'Link kopiert. Öffne ihn auf deinem Windows-PC.',
-    firstStart: 'Beim ersten Start kannst du Tunero installieren (Programme und Startmenü) oder es einfach dort starten, wo die Datei liegt.',
+    firstStart: 'Beim ersten Start kannst du Tunero installieren (Programme und Startmenü) oder einfach dort starten, wo die Datei liegt.',
     managers: 'Per Paketmanager',
     copy: 'Kopieren',
     copied: 'Kopiert',
@@ -66,17 +66,17 @@ const de: Strings = {
   },
   trust: {
     title: 'Warum du Tunero trauen kannst',
-    intro: 'Tunero braucht Administratorrechte, weil die meisten Einstellungen für den ganzen PC gelten. Das steht dahinter, und so prüfst du es selbst.',
+    intro: 'Tunero braucht Administratorrechte, weil die meisten Einstellungen für den ganzen PC gelten. Hier steht der Grund, und so kannst du alles selbst nachprüfen.',
     items: [
       {
         title: 'Signiert',
-        body: 'Seit Version 1.2.3 ist Tunero.exe mit einem Certum-Zertifikat signiert. Als Herausgeber zeigt Windows Open Source Developer Joshua Zürn, unter Eigenschaften > Digitale Signaturen oder in PowerShell:',
+        body: 'Seit Version 1.2.3 ist Tunero.exe mit einem Certum-Zertifikat signiert. Windows zeigt als Herausgeber Open Source Developer Joshua Zürn an. Du siehst das unter Eigenschaften > Digitale Signaturen oder in PowerShell:',
         code: 'Get-AuthenticodeSignature Tunero.exe',
         link: { label: 'Wie Releases signiert werden (Englisch)', href: `${repo}#code-signing` },
       },
       {
         title: 'Open Source',
-        body: 'App, Tests, Erklärseiten und diese Website liegen auf GitHub, unter der GPL‑3.0‑only. Es gibt keine Bezahlversion. Jedes Release wird auf GitHub aus einem getaggten Commit gebaut, und das kannst du nachprüfen:',
+        body: 'App, Tests, Erklärseiten und diese Website liegen auf GitHub, unter der GPL‑3.0‑only. Es gibt keine Bezahlversion. Jedes Release baut GitHub aus einem getaggten Commit. Das kannst du nachprüfen:',
         code: 'gh attestation verify Tunero.exe --repo jozuern/Tunero',
         link: { label: 'Quellcode', href: repo },
       },
@@ -99,7 +99,7 @@ const de: Strings = {
   board: {
     title: 'Eine 5 bekommen nur Probleme, die der Scan findet. Kein Tweak.',
     body: (tweaks, matter) => [
-      'Prüfungen und Tweaks teilen sich eine Skala von 0 bis 5. Am meisten bringen Probleme, die der Scan findet, etwa ein Monitor unter seiner Refresh-Rate oder eine CPU, die am Basistakt hängt.',
+      'Prüfungen und Tweaks teilen sich eine Skala von 0 bis 5. Am meisten holst du heraus, wenn der Scan ein Problem findet, etwa einen Monitor, der unter seiner Refresh-Rate läuft, oder eine CPU, die am Basistakt hängt.',
       `${matter} der ${tweaks} Tweaks können in Spielen etwas bringen, manche nur auf bestimmten PCs: „CPU-Turbo wiederherstellen“ hat eine 4, wenn der Energiesparplan die CPU am Basistakt hält, sonst eine 0. Die App bewertet jeden Tweak für deinen PC.`,
     ],
     all: (checks, tweaks) => `Alle ${checks} Prüfungen und ${tweaks} Tweaks, jeweils bei ihrer höchsten Wertung. Jeder Name führt zu seiner Erklärseite mit Quellen.`,
@@ -120,7 +120,7 @@ const de: Strings = {
       'impact.noMbec': 'Höher auf CPUs ohne Hardwareunterstützung für die Speicherintegrität (MBEC/GMET), wo Windows sie emuliert.',
     },
     also: (levels) => `je nach Befund auch ${levels}`,
-    zeroNamed: 'Beliebte Gaming-Tweaks, deren Wirkung umstritten ist. Angeboten, aber mit 0 bewertet; ihre Seiten erklären, warum.',
+    zeroNamed: 'Beliebte Gaming-Tweaks mit umstrittener Wirkung. Tunero bietet sie an, bewertet sie aber mit 0. Auf ihren Seiten steht, warum.',
     zeroRest: (count) => `Dazu ${count} weitere, meist für Datenschutz, Browser und Windows. Sie versprechen keine FPS.`,
     unrated: 'Nicht auf der Skala',
     access: 'Sicherheitsfunktionen, die strenge Anti-Cheats vor dem Spielstart prüfen. Fehlt eine, können diese Spiele den Start verweigern.',
@@ -202,14 +202,14 @@ const de: Strings = {
         heading: 'Kurz gesagt',
         paragraphs: [
           ['Diese Website setzt keine Cookies, nutzt keine Analyse und keine Werbung und lädt keine Schriften, Skripte oder Bilder von anderen Servern. Sie besteht aus statischen Dateien.'],
-          ['Die Website richtet sich nach der Spracheinstellung deines Browsers (du bekommst die deutschen Seiten, wenn er Deutsch vor Englisch bevorzugt) und merkt sich die Sprache, zu der du selbst wechselst. Der Demo-PC auf der Startseite merkt sich den Farbmodus, den du wählst, ob Animationseffekte und Ton an oder aus sind, ob du die Startanimation schon gesehen hast und was du am Demo-PC geändert hast. Das alles bleibt im Speicher deines Browsers und wird nirgendwohin gesendet. Dafür ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung nötig, weil die Website diese Angaben braucht, um so zu funktionieren, wie du sie eingestellt hast. Du kannst sie jederzeit in den Websitedaten deines Browsers löschen.'],
+          ['Welche Sprache du bekommst, richtet sich nach deinem Browser: Bevorzugt er Deutsch vor Englisch, siehst du die deutschen Seiten. Wechselst du die Sprache selbst, merkt sich die Website das. Der Demo-PC auf der Startseite merkt sich außerdem den gewählten Farbmodus, ob Animationseffekte und Ton an oder aus sind, ob du die Startanimation schon gesehen hast und was du am Demo-PC geändert hast. All das bleibt im Speicher deines Browsers und wird nirgendwohin gesendet. Dafür ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung nötig, weil die Website diese Angaben braucht, um so zu funktionieren, wie du sie eingestellt hast. Du kannst sie jederzeit in den Websitedaten deines Browsers löschen.'],
         ],
       },
       {
         heading: 'Hosting bei GitHub Pages',
         paragraphs: [
           [
-            'Die Website liegt bei GitHub Pages, einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA. Beim Aufruf einer Seite verarbeitet GitHub deine IP-Adresse, um die Seite auszuliefern, und speichert sie laut eigener Angabe aus Sicherheitsgründen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO: ich habe ein berechtigtes Interesse daran, die Website sicher und zuverlässig bereitzustellen. GitHub nimmt am EU-US Data Privacy Framework teil und nutzt außerdem die Standardvertragsklauseln der EU-Kommission. Mehr dazu in der ',
+            'Die Website liegt bei GitHub Pages, einem Dienst der GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA. Beim Aufruf einer Seite verarbeitet GitHub deine IP-Adresse, um die Seite auszuliefern, und speichert sie laut eigener Angabe aus Sicherheitsgründen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, mein berechtigtes Interesse an einer sicheren und zuverlässigen Website. GitHub nimmt am EU-US Data Privacy Framework teil und nutzt außerdem die Standardvertragsklauseln der EU-Kommission. Mehr dazu in der ',
             { text: 'Datenschutzerklärung von GitHub', href: 'https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement' },
             '.',
           ],
@@ -219,7 +219,7 @@ const de: Strings = {
         heading: 'Domain und E-Mail bei Cloudflare',
         paragraphs: [
           [
-            `Die Domain tunero.dev wird über Cloudflare, Inc. verwaltet. Cloudflare beantwortet die DNS-Abfragen für die Domain, liefert aber die Seiten nicht aus. Schreibst du an ${email}, leitet Cloudflare Email Routing die Nachricht an mein Postfach weiter. Ich nutze deine Angaben nur, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO), und lösche die Nachricht, wenn sie erledigt ist und keine Aufbewahrungspflicht besteht. Mehr dazu in der `,
+            `Cloudflare, Inc. verwaltet die Domain tunero.dev. Cloudflare beantwortet die DNS-Abfragen für die Domain, liefert aber die Seiten nicht aus. Schreibst du an ${email}, leitet Cloudflare Email Routing die Nachricht an mein Postfach weiter. Ich nutze deine Angaben nur, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO), und lösche die Nachricht, wenn sie erledigt ist und keine Aufbewahrungspflicht besteht. Mehr dazu in der `,
             { text: 'Datenschutzerklärung von Cloudflare', href: 'https://www.cloudflare.com/de-de/privacypolicy/' },
             '.',
           ],

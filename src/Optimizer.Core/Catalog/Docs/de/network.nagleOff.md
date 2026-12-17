@@ -1,22 +1,22 @@
 # Verzögerte TCP-Bestätigungen aus (TcpAckFrequency)
 
 ## Zusammenfassung
-Lässt Windows jedes empfangene TCP-Segment sofort bestätigen, statt zu warten. Betrifft nur TCP-Verbindungen. Wirkung in Spielen umstritten.
+Windows bestätigt jedes empfangene TCP-Segment sofort, statt zu warten. Betrifft nur TCP-Verbindungen. Wirkung in Spielen umstritten.
 
 ## So funktioniert es
-Standardmäßig bestätigt Windows jedes zweite TCP-Segment oder ein einzelnes Segment, sobald ein 200-ms-Timer abläuft, um weniger Pakete zu senden [1]. TcpAckFrequency = 1 unter jeder aktiven Netzwerkschnittstelle lässt Windows jedes Segment sofort bestätigen [1]. Der Nagle-Algorithmus ist ein anderer Mechanismus auf der Senderseite: Er hält kleine Pakete zurück, solange frühere Daten unbestätigt sind [2]. Programme schalten ihn für ihre eigenen Verbindungen mit der Option TCP_NODELAY ab [3]. Einen Registry-Wert, der Nagle für das ganze System abschaltet, dokumentiert Microsoft nicht. Die App setzt deshalb keinen.
+Normalerweise bestätigt Windows nur jedes zweite TCP-Segment, oder ein einzelnes Segment, sobald ein 200-ms-Timer abläuft. So gehen weniger Pakete übers Netz [1]. Mit TcpAckFrequency = 1 unter jeder aktiven Netzwerkschnittstelle bestätigt Windows jedes Segment sofort [1]. Der Nagle-Algorithmus ist ein anderer Mechanismus auf der Senderseite: Er hält kleine Pakete zurück, solange frühere Daten noch unbestätigt sind [2]. Programme schalten ihn für ihre eigenen Verbindungen mit der Option TCP_NODELAY ab [3]. Einen Registry-Wert, der Nagle systemweit abschaltet, dokumentiert Microsoft nicht, deshalb setzt Tunero keinen.
 
 ## Warum es helfen kann
-Sendet ein Spielserver kleine TCP-Nachrichten und wartet auf Bestätigungen, bevor er weitersendet, können schnellere Bestätigungen diese Wartezeit verkürzen.
+Schickt ein Spielserver kleine TCP-Nachrichten und wartet auf Bestätigungen, bevor er weitersendet, verkürzen schnellere Bestätigungen diese Wartezeit.
 
 ## Belege
-Microsoft rät davon ab, den Standardwert ohne sorgfältige Prüfung der Umgebung zu ändern [1]. Ob ein Spiel seinen Echtzeitverkehr über TCP oder UDP schickt, hängt vom Spiel ab. UDP kennt keine Bestätigungen, darauf wirkt die Einstellung nicht. Messungen mit einem Gewinn in aktuellen Spielen sind uns nicht bekannt.
+Microsoft rät davon ab, den Standardwert zu ändern, ohne die Umgebung sorgfältig zu prüfen [1]. Ob ein Spiel seinen Echtzeitverkehr über TCP oder UDP schickt, hängt vom Spiel ab. UDP kennt keine Bestätigungen, dort wirkt die Einstellung nicht. Messungen, die in aktuellen Spielen einen Gewinn zeigen, kennen wir nicht.
 
 ## Nachteile & Risiken
-Mehr Bestätigungspakete im Netzwerk, vor allem bei großen Downloads.
+Mehr Bestätigungspakete im Netz, vor allem bei großen Downloads.
 
 ## Wann du es nicht nutzen solltest
-Nicht nötig, außer ein bestimmtes TCP-basiertes Spiel zeigt einen messbaren Vorteil. Der Wert gilt pro Schnittstelle. Ein später verbundener Adapter bekommt ihn nicht.
+Nicht nötig, außer ein bestimmtes TCP-Spiel zeigt einen messbaren Vorteil. Der Wert gilt pro Schnittstelle, ein später verbundener Adapter bekommt ihn nicht.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/registry-entry-control-tcp-acknowledgment-behavior

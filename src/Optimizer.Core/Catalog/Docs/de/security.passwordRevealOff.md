@@ -4,16 +4,16 @@
 Entfernt die Augen-Schaltfläche, die ein getipptes Kennwort in Windows-Kennwortfeldern anzeigt. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Mit der Richtlinie DisablePasswordReveal = 1 erscheint die Schaltfläche zum Anzeigen nicht mehr, nachdem ein Kennwort eingegeben wurde [1].
+Mit der Richtlinie DisablePasswordReveal = 1 erscheint die Schaltfläche zum Anzeigen nicht mehr, nachdem du ein Kennwort eingegeben hast [1].
 
 ## Warum es helfen kann
-Jemand an deinem PC kann ein getipptes, aber noch nicht bestätigtes Kennwort nicht anzeigen lassen.
+Wer an deinem PC sitzt, kann sich ein getipptes, aber noch nicht bestätigtes Kennwort nicht anzeigen lassen.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Richtlinie [1]. Kein Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinie [1]. Sie hat keinen Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
-Ein langes Kennwort lässt sich vor dem Absenden nicht prüfen.
+Ein langes Kennwort kannst du vor dem Absenden nicht kontrollieren.
 
 ## Wann du es nicht nutzen solltest
 Wenn du getippte Kennwörter oft mit der Augen-Schaltfläche prüfst.

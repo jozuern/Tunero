@@ -1,19 +1,19 @@
 # Öffentliche DNS-Server
 
 ## Zusammenfassung
-Stellt die IPv4-DNS-Server deiner verbundenen physischen Netzwerkadapter auf einen öffentlichen Anbieter. Ändert, wie schnell Namen aufgelöst werden, nicht deinen Ping in Spielen.
+Setzt die IPv4-DNS-Server deiner verbundenen Netzwerkadapter auf einen öffentlichen Anbieter. Das beschleunigt die Namensauflösung, nicht deinen Ping in Spielen.
 
 ## So funktioniert es
-Jede Verbindung beginnt mit dem Auflösen eines Namens (zum Beispiel des Login-Servers eines Spiels). Meist antwortet der DNS-Server des Routers oder Providers. Die App stellt die IPv4-DNS-Server jedes verbundenen physischen Adapters über die Windows-Netzwerkkonfiguration auf den gewählten Anbieter [1] und nutzt dafür die Adressen, die die Anbieter veröffentlichen [2][3][4][5][6]. Virtuelle Adapter, etwa von VPNs oder virtuellen Maschinen, ändert sie nicht, ein VPN behält also seinen eigenen DNS. IPv6-DNS-Server, die dein Router verteilt, bleiben eingetragen, Windows kann sie also weiter nutzen. Rückgängig machen stellt die vorherige Einstellung wieder her, auch „automatisch“ (DHCP). Adapter, die erst nach dem Start der App verbunden werden, ändert sie nicht.
+Jede Verbindung beginnt damit, dass ein Name aufgelöst wird, zum Beispiel der Login-Server eines Spiels. Meist antwortet dabei der DNS-Server deines Routers oder Providers. Tunero trägt für jeden verbundenen physischen Adapter den gewählten Anbieter als IPv4-DNS-Server ein, über die Windows-Netzwerkkonfiguration [1], und nimmt dafür die Adressen, die die Anbieter selbst veröffentlichen [2][3][4][5][6]. Virtuelle Adapter, etwa von VPNs oder virtuellen Maschinen, bleiben unberührt, ein VPN behält also seinen eigenen DNS. IPv6-DNS-Server, die dein Router verteilt, bleiben eingetragen und Windows kann sie weiter nutzen. Rückgängig machen stellt die vorherige Einstellung wieder her, auch „automatisch“ (DHCP). Adapter, die erst nach dem Start von Tunero verbunden werden, bleiben unverändert.
 
 ## Warum es helfen kann
-Ein langsamer oder unzuverlässiger DNS-Server verzögert jede neue Verbindung: Launcher, Shopseiten, Matchmaking. Der DNS-Test auf der Seite Grafik & DNS misst, welcher Server von deinem Anschluss aus am schnellsten antwortet.
+Ein langsamer oder unzuverlässiger DNS-Server bremst jede neue Verbindung: Launcher, Shopseiten, Matchmaking. Der DNS-Test auf der Seite Grafik & DNS misst, welcher Server an deinem Anschluss am schnellsten antwortet.
 
 ## Belege
-DNS dient nur dazu, einen Server zu finden. Ist das Spiel verbunden, spielt DNS keine Rolle mehr, Ping und Framerate ändern sich nicht. Deshalb ist die Wirkung mit 0 bewertet.
+DNS hilft nur dabei, einen Server zu finden. Sobald das Spiel verbunden ist, spielt DNS keine Rolle mehr, Ping und Framerate bleiben gleich. Deshalb steht die Wirkung bei 0.
 
 ## Nachteile & Risiken
-Die DNS-Server mancher Provider finden nahe Download-Server besser. Firmen- oder Schulnetze verlangen eventuell ihren eigenen DNS. Quad9 sperrt Domains, die es als schädlich einstuft [4]. Das trifft sehr selten auch eine harmlose Seite. Die Standardserver von AdGuard DNS blockieren Werbung und Tracker [6]: Manche Seiten oder Apps, die darauf angewiesen sind, funktionieren dann nicht vollständig.
+Der DNS-Server mancher Provider findet nahe Download-Server besser. Firmen- und Schulnetze verlangen eventuell ihren eigenen DNS. Quad9 sperrt Domains, die es als schädlich einstuft [4]. Selten trifft das auch eine harmlose Seite. Die Standardserver von AdGuard DNS blockieren Werbung und Tracker [6]. Seiten oder Apps, die darauf angewiesen sind, funktionieren dann nicht vollständig.
 
 ## Wann du es nicht nutzen solltest
 In Firmen- oder Schulnetzen oder wenn der DNS deines Providers im Test schnell ist.

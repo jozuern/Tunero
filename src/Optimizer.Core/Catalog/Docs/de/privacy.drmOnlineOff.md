@@ -10,10 +10,10 @@ Die Richtlinie DisableOnline = 1 verhindert, dass Windows Media DRM für Lizenze
 Eine Komponente weniger, die sich von selbst online verbindet. Das betrifft nur alte DRM-geschützte Windows-Media-Dateien.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Richtlinie [1]. Eine Datenschutzeinstellung ohne Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinie [1]. Sie ist eine Datenschutzeinstellung und ändert weder Framerate noch Latenz.
 
 ## Nachteile & Risiken
-Geschützte WMA- und WMV-Dateien, die eine neue Lizenz brauchen, spielen nicht mehr.
+Geschützte WMA- und WMV-Dateien, die eine neue Lizenz brauchen, lassen sich nicht mehr abspielen.
 
 ## Wann du es nicht nutzen solltest
 Wenn du alte geschützte Windows-Media-Dateien abspielst.

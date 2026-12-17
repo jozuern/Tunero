@@ -16,7 +16,7 @@ Datenschutzeinstellung; sie ändert weder Framerate noch Latenz.
 Manche Websites wählen die Sprache dann anhand deines Browsers.
 
 ## Wann du es nicht nutzen solltest
-Selten nötig; behalte es nur, wenn Websites die falsche Sprache zeigen.
+Selten nötig. Lass die Sprachliste für Websites nur dann an, wenn sie sonst die falsche Sprache zeigen.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services

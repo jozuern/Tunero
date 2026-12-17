@@ -4,7 +4,7 @@
 Verhindert, dass die Einstellungen-App Tipps und Hilfeinhalte von Microsofts Servern lädt.
 
 ## So funktioniert es
-Die Richtlinie „Onlinetipps zulassen“ wird abgeschaltet [1].
+Tunero schaltet die Richtlinie „Onlinetipps zulassen“ ab [1].
 
 ## Warum es helfen kann
 Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.

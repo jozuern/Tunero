@@ -4,7 +4,7 @@
 Entfernt die täglichen Suchhervorhebungen und Trendinhalte aus dem Suchfeld und der Suchstartseite.
 
 ## So funktioniert es
-Die Richtlinie „Suchhervorhebungen zulassen“ wird abgeschaltet [1].
+Tunero schaltet die Richtlinie „Suchhervorhebungen zulassen“ ab [1].
 
 ## Warum es helfen kann
 Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.

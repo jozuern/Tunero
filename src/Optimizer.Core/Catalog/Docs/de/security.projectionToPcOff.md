@@ -4,13 +4,13 @@
 Andere Geräte können ihren Bildschirm nicht mehr per Miracast auf diesen PC projizieren, und die Option lässt sich nicht einschalten. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Mit der Richtlinie AllowProjectionToPC = 0 ist die Projektion auf diesen PC nicht erlaubt: immer aus, und Benutzer können sie nicht einschalten [1]. Standardmäßig lässt sich vom Sperrbildschirm aus auf den PC projizieren [1].
+Mit AllowProjectionToPC = 0 ist die Projektion auf diesen PC verboten: Sie bleibt immer aus, und Benutzer können sie nicht einschalten [1]. Standardmäßig kann man vom Sperrbildschirm aus auf den PC projizieren [1].
 
 ## Warum es helfen kann
 Der PC meldet sich bei Geräten in der Nähe nicht als drahtloser Bildschirm.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Richtlinie [1]. Kein Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinie [1]. Sie hat keinen Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
 Du kannst diesen PC nicht als drahtlosen Bildschirm für ein Handy oder einen anderen PC nutzen.

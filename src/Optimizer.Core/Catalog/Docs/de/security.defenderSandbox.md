@@ -1,16 +1,16 @@
 # Microsoft Defender in einer Sandbox
 
 ## Zusammenfassung
-Führt den Teil von Microsoft Defender, der Dateiinhalte prüft, in einem eigenen abgeschotteten Prozess aus, damit ein Fehler im Dateiparser nicht das System übernehmen kann. Braucht einen Neustart.
+Microsoft Defender prüft Dateiinhalte in einem eigenen, abgeschotteten Prozess. So kann ein Fehler im Dateiparser nicht das System übernehmen. Braucht einen Neustart.
 
 ## So funktioniert es
-Microsoft beschreibt die systemweite Umgebungsvariable MP_FORCE_USE_SANDBOX = 1 mit anschließendem Neustart; danach läuft ein Inhaltsprozess MsMpEngCP.exe neben MsMpEng.exe [1]. Defender muss im aktiven Modus laufen [1].
+Microsoft beschreibt dafür die systemweite Umgebungsvariable MP_FORCE_USE_SANDBOX = 1 und einen anschließenden Neustart. Danach läuft neben MsMpEng.exe ein Inhaltsprozess MsMpEngCP.exe [1]. Defender muss im aktiven Modus laufen [1].
 
 ## Warum es helfen kann
-Angreifer haben Wege gefunden, Defenders Parser für Dateiinhalte auszunutzen; in der Sandbox erreicht so ein Fehler den Rest des Systems nicht [1].
+Angreifer haben Wege gefunden, Defenders Parser für Dateiinhalte auszunutzen. In der Sandbox erreicht so ein Fehler den Rest des Systems nicht [1].
 
 ## Belege
-Von Microsoft beschrieben [1]. Die Sandbox startet einen zusätzlichen Prozess neben dem Virenschutzmodul [1].
+Microsoft beschreibt die Funktion [1]. Die Sandbox startet einen zusätzlichen Prozess neben dem Virenschutzmodul [1].
 
 ## Nachteile & Risiken
 Ein Prozess mehr läuft. Rückgängig entfernt die Variable; nach einem Neustart läuft Defender wieder ohne Sandbox.

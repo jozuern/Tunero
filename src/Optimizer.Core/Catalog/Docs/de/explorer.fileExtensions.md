@@ -1,10 +1,10 @@
 # Dateierweiterungen anzeigen
 
 ## Zusammenfassung
-Zeigt im Datei-Explorer Dateierweiterungen wie .exe oder .zip an. Eine Bedien- und Sicherheitseinstellung ohne Leistungseffekt.
+Zeigt im Datei-Explorer Dateierweiterungen wie .exe oder .zip an. Eine Einstellung für Bedienung und Sicherheit ohne Leistungseffekt.
 
 ## So funktioniert es
-HideFileExt = 0 zeigt die Erweiterungen bekannter Dateitypen an, wie Datei-Explorer > Ansicht > Anzeigen > Dateinamenerweiterungen [1] oder Einstellungen > System > Erweitert > Datei-Explorer > Dateierweiterungen anzeigen (vor Version 25H2 „Für Entwickler“) [2]. Microsofts Spezifikation der Gruppenrichtlinien-Einstellungen nennt HideFileExt in den erweiterten Explorer-Einstellungen des Benutzers als Registry-Wert hinter dieser Option [3].
+HideFileExt = 0 zeigt die Erweiterungen bekannter Dateitypen an, genau wie Datei-Explorer > Ansicht > Anzeigen > Dateinamenerweiterungen [1] oder Einstellungen > System > Erweitert > Datei-Explorer > Dateierweiterungen anzeigen (vor Version 25H2 „Für Entwickler“) [2]. In Microsofts Spezifikation der Gruppenrichtlinien-Einstellungen steht HideFileExt bei den erweiterten Explorer-Einstellungen des Benutzers als Registry-Wert hinter dieser Option [3].
 
 ## Warum es helfen kann
 Du siehst, was eine Datei wirklich ist, etwa ein gefälschtes „dokument.pdf.exe“.
@@ -13,10 +13,10 @@ Du siehst, was eine Datei wirklich ist, etwa ein gefälschtes „dokument.pdf.ex
 Kein Effekt auf die Leistung.
 
 ## Nachteile & Risiken
-Dateinamen werden länger, und beim Umbenennen kann man versehentlich die Erweiterung ändern.
+Dateinamen werden länger, und beim Umbenennen änderst du leicht versehentlich die Erweiterung.
 
 ## Wann du es nicht nutzen solltest
-Es spricht nichts dagegen, außer du magst die kürzeren Namen lieber.
+Es spricht nichts dagegen, außer du magst kürzere Namen lieber.
 
 ## Quellen
 1. https://support.microsoft.com/en-us/windows/common-file-name-extensions-in-windows-da4a4430-8e76-89c5-59f7-1cdbbc75cb01

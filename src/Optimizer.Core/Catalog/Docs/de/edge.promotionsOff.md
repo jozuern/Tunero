@@ -1,19 +1,19 @@
 # Microsoft Edge: keine Tipps, Empfehlungen und Acrobat-Angebote
 
 ## Zusammenfassung
-Schaltet Spotlight-Hintergründe und Tipps zu Microsoft-Diensten, Funktionsempfehlungen im Browser und die Adobe-Abo-Schaltfläche im PDF-Viewer aus.
+Schaltet Spotlight-Hintergründe, Tipps zu Microsoft-Diensten, Funktionsempfehlungen im Browser und die Adobe-Abo-Schaltfläche im PDF-Viewer aus.
 
 ## So funktioniert es
-SpotlightExperiencesAndRecommendationsEnabled = 0 beendet angepasste Hintergründe, Vorschläge, Benachrichtigungen und Tipps zu Microsoft-Diensten [1]. ShowRecommendationsEnabled = 0 beendet Dialoge, Flyouts und Banner, die Edge-Funktionen empfehlen [2]. ShowAcrobatSubscriptionButton = 0 blendet die Schaltfläche im PDF-Viewer aus, die Adobe-Abos anbietet [3]. Die erste Richtlinie gilt auch für Profile mit Microsoft-Konto; die anderen beiden wendet Edge laut Microsoft seit Edge 116 in solchen Profilen nicht an [4], dort bleibt deine eigene Einstellung.
+SpotlightExperiencesAndRecommendationsEnabled = 0 schaltet angepasste Hintergründe, Vorschläge, Benachrichtigungen und Tipps zu Microsoft-Diensten ab [1]. ShowRecommendationsEnabled = 0 stoppt Dialoge, Flyouts und Banner, die Edge-Funktionen empfehlen [2]. ShowAcrobatSubscriptionButton = 0 blendet die Schaltfläche im PDF-Viewer aus, die Adobe-Abos anbietet [3]. Die erste Richtlinie gilt auch für Profile mit Microsoft-Konto. Die anderen beiden wendet Edge laut Microsoft seit Version 116 in solchen Profilen nicht an [4], dort gilt weiter deine eigene Einstellung.
 
 ## Warum es helfen kann
-Weniger Einblendungen und Angebote beim Surfen. Eine Einstellung für Datenschutz oder Bedienung; sie ändert weder Framerate noch Latenz.
+Weniger Einblendungen und Angebote beim Surfen. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
 
 ## Belege
-Von Microsoft beschriebene Edge-Richtlinien [1][2][3].
+Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2][3].
 
 ## Nachteile & Risiken
-Edge weist nicht mehr auf neue Funktionen hin. Weil es Richtlinien sind, zeigt Edge in Menü und Einstellungen an, dass es von deiner Organisation verwaltet wird, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Rückgängig entfernt sie.
+Edge weist dich nicht mehr auf neue Funktionen hin. Da es Richtlinien sind, meldet sich Edge im Menü und in den Einstellungen als „von deiner Organisation verwaltet“, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Mit Rückgängig verschwinden die Richtlinien wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn du die Funktionstipps von Edge magst.

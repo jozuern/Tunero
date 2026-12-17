@@ -4,16 +4,16 @@
 Edge bietet nicht mehr an, Kennwörter zu speichern. Bereits gespeicherte Kennwörter bleiben nutzbar. Gilt nicht in Edge-Profilen mit privatem Microsoft-Konto.
 
 ## So funktioniert es
-Mit der Richtlinie PasswordManagerEnabled = 0 lassen sich in Edge keine neuen Kennwörter speichern oder hinzufügen, gespeicherte bleiben aber nutzbar [1]. Seit Edge 116 wendet Edge diese Richtlinie laut Microsoft in einem Profil, das mit einem privaten Microsoft-Konto angemeldet ist, nicht an [2]: dort bleibt deine eigene Einstellung, auch wenn die App die Änderung als erledigt zeigt.
+Mit der Richtlinie PasswordManagerEnabled = 0 kannst du in Edge keine neuen Kennwörter speichern oder hinzufügen. Gespeicherte bleiben nutzbar [1]. Laut Microsoft ignoriert Edge diese Richtlinie seit Version 116 in Profilen, die mit einem privaten Microsoft-Konto angemeldet sind [2]. Dort gilt weiter deine eigene Einstellung, auch wenn die App die Änderung als erledigt anzeigt.
 
 ## Warum es helfen kann
-Sinnvoll, wenn du Kennwörter in einem eigenen Passwortmanager verwaltest und Edge nicht fragen soll.
+Sinnvoll, wenn du Kennwörter in einem eigenen Passwortmanager verwaltest und Edge nicht ständig danach fragen soll.
 
 ## Belege
-Eine von Microsoft beschriebene Edge-Richtlinie [1]. Eine Einstellung für Datenschutz oder Bedienung; sie ändert weder Framerate noch Latenz.
+Es ist eine Edge-Richtlinie, die Microsoft dokumentiert [1]. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
 
 ## Nachteile & Risiken
-Neue Kennwörter landen nicht in Edge, du brauchst also einen anderen Passwortmanager. Weil es eine Richtlinie ist, zeigt Edge in Menü und Einstellungen an, dass es von deiner Organisation verwaltet wird, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Rückgängig entfernt sie wieder.
+Neue Kennwörter landen nicht in Edge, du brauchst also einen anderen Passwortmanager. Da es eine Richtlinie ist, meldet sich Edge im Menü und in den Einstellungen als „von deiner Organisation verwaltet“, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Mit Rückgängig verschwindet die Richtlinie wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn Edge dein Passwortmanager ist.

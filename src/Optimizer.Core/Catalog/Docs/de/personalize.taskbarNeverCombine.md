@@ -1,19 +1,19 @@
 # Taskleiste: Schaltflächen nie gruppieren
 
 ## Zusammenfassung
-Zeigt jedes Fenster als eigene Taskleistenschaltfläche mit Beschriftung, auf der Haupttaskleiste und auf weiteren Bildschirmen.
+Zeigt jedes Fenster als eigene Schaltfläche mit Beschriftung in der Taskleiste, auf dem Hauptbildschirm und auf weiteren Bildschirmen.
 
 ## So funktioniert es
-„Taskleistenschaltflächen gruppieren“ bietet immer (Standard), wenn die Taskleiste voll ist, und nie, mit eigener Auswahl für weitere Bildschirme [1]. Die App setzt TaskbarGlomLevel und MMTaskbarGlomLevel auf 2 (nie). Microsoft beschreibt den Schalter [1], der Registry-Wert dahinter ist aber nicht dokumentiert; die App schreibt denselben Wert, den Windows beim Umlegen des Schalters speichert. Auf einer echten Windows-11-Installation (26H2) haben wir geprüft: Die Änderung wirkt, und Rückgängig machen stellt den alten Zustand wieder her.
+„Taskleistenschaltflächen gruppieren“ kennt die Stufen immer (Standard), wenn die Taskleiste voll ist, und nie, mit eigener Auswahl für weitere Bildschirme [1]. Tunero setzt TaskbarGlomLevel und MMTaskbarGlomLevel auf 2 (nie). Microsoft beschreibt den Schalter [1], dokumentiert die Registry-Werte dahinter aber nicht. Tunero schreibt dieselben Werte, die Windows beim Umlegen des Schalters speichert. Wir haben das auf einer echten Windows-11-Installation (26H2) geprüft: Die Änderung wirkt, und Rückgängig machen stellt den alten Zustand wieder her.
 
 ## Warum es helfen kann
-Du wechselst mit einem Klick ins richtige Fenster, statt es aus einer Gruppe zu wählen.
+Du wechselst mit einem Klick ins richtige Fenster, statt es erst aus einer Gruppe auszuwählen.
 
 ## Belege
-Eine persönliche Vorliebe ohne Einfluss auf Framerate oder Latenz.
+Reine Geschmackssache, ohne Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
-Mit vielen Fenstern werden die Schaltflächen klein und die Taskleiste scrollt [1].
+Bei vielen Fenstern werden die Schaltflächen klein, und die Taskleiste fängt an zu scrollen [1].
 
 ## Wann du es nicht nutzen solltest
 Wenn du oft viele Fenster offen hast.

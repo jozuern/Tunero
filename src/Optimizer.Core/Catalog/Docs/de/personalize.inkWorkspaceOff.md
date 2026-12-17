@@ -1,19 +1,19 @@
 # Windows Ink-Arbeitsbereich aus
 
 ## Zusammenfassung
-Schaltet den Windows Ink-Arbeitsbereich aus, das Stiftfenster für Notizen und Bildschirmskizzen. Pro, Enterprise und Education.
+Schaltet den Windows Ink-Arbeitsbereich aus, das Stiftmenü für Notizen und Bildschirmskizzen. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Die Richtlinie AllowWindowsInkWorkspace hat drei Werte: 0 Zugriff auf den Ink-Arbeitsbereich gesperrt, 1 an, aber nicht über dem Sperrbildschirm, 2 überall an (Standard) [1]. Die App setzt 0 [1].
+Die Richtlinie AllowWindowsInkWorkspace kennt drei Werte: 0 sperrt den Ink-Arbeitsbereich, 1 schaltet ihn ein, aber nicht auf dem Sperrbildschirm, 2 schaltet ihn überall ein (Standard) [1]. Tunero setzt 0 [1].
 
 ## Warum es helfen kann
-Auf PCs ohne Stift braucht man die Funktion nicht; auf Stift-PCs öffnet die Stifttaste sie nicht mehr aus Versehen.
+Auf PCs ohne Stift brauchst du die Funktion nicht. Auf Stift-PCs öffnet die Stifttaste sie nicht mehr versehentlich.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Richtlinie [1]. Kein Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinie [1]. Kein Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
-Stift-Kurzbefehle, die den Ink-Arbeitsbereich öffnen, funktionieren nicht mehr.
+Stiftkürzel, die den Ink-Arbeitsbereich öffnen, tun nichts mehr.
 
 ## Wann du es nicht nutzen solltest
 Wenn du einen Stift mit dem Ink-Arbeitsbereich nutzt.

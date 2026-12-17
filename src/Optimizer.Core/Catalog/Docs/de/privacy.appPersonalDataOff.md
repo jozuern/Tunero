@@ -1,19 +1,19 @@
 # Zugriff von Store-Apps auf persönliche Daten aus
 
 ## Zusammenfassung
-Verweigert Store-Apps den Zugriff auf Kontoinfos, Kontakte, Kalender, Anrufliste, E-Mail, Nachrichten, Aufgaben und die Diagnose anderer Apps.
+Store-Apps bekommen keinen Zugriff mehr auf Kontoinfos, Kontakte, Kalender, Anrufliste, E-Mail, Nachrichten, Aufgaben und die Diagnose anderer Apps.
 
 ## So funktioniert es
-Die App-Datenschutzrichtlinien für diese Datenarten, etwa „Windows-App-Zugriff auf Kontakte zulassen“, werden auf „Verweigern erzwingen“ gesetzt [1][2]. Desktopprogramme (Discord, Steam, Browser) sind nicht betroffen; Kamera und Mikrofon bleiben, wie sie sind.
+Tunero setzt die App-Datenschutzrichtlinien für diese Datenarten, etwa „Windows-App-Zugriff auf Kontakte zulassen“, auf „Verweigern erzwingen“ [1][2]. Desktopprogramme (Discord, Steam, Browser) sind nicht betroffen. Kamera und Mikrofon bleiben, wie sie sind.
 
 ## Warum es helfen kann
 Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.
 
 ## Belege
-Datenschutzeinstellung; sie ändert weder Framerate noch Latenz.
+Eine reine Datenschutzeinstellung, sie ändert weder Framerate noch Latenz.
 
 ## Nachteile & Risiken
-Store-Apps, die diese Daten nutzen, können sie nicht mehr lesen, und die Schalter in den Einstellungen sind gesperrt. Geöffnete Apps bemerken die Änderung erst nach einem Neustart [1]. Die Windows-Apps Mail, Kalender und Kontakte werden nicht mehr unterstützt [3].
+Store-Apps, die diese Daten nutzen, können sie nicht mehr lesen, und die Schalter in den Einstellungen sind gesperrt. Geöffnete Apps merken die Änderung erst nach einem Neustart [1]. Die Windows-Apps Mail, Kalender und Kontakte unterstützt Microsoft nicht mehr [3].
 
 ## Wann du es nicht nutzen solltest
 Wenn eine Store-App, die du nutzt, deine Kontakte, deinen Kalender, deine E-Mails oder Nachrichten braucht.

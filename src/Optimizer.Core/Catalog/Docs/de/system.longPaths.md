@@ -4,13 +4,13 @@
 Erlaubt Apps, die es unterstützen, Dateipfade mit mehr als 260 Zeichen. Hilft bei tief verschachtelten Projektordnern, etwa in Entwickler-Tools und Mod-Managern.
 
 ## So funktioniert es
-Windows begrenzt Pfade auf 260 Zeichen, außer LongPathsEnabled = 1 ist gesetzt und die App meldet in ihrem Manifest Unterstützung für lange Pfade [1][2]. Jeder Prozess liest den Wert einmal, ein Neustart sorgt dafür, dass alle Apps ihn sehen [1].
+Windows begrenzt Pfade auf 260 Zeichen. Das ändert sich nur, wenn LongPathsEnabled = 1 gesetzt ist und die App in ihrem Manifest angibt, dass sie lange Pfade unterstützt [1][2]. Jeder Prozess liest den Wert nur einmal, nach einem Neustart sehen ihn alle Apps [1].
 
 ## Warum es helfen kann
-Kopieren oder Entpacken tief verschachtelter Ordner scheitert in Apps mit Unterstützung nicht mehr an zu langen Pfaden.
+In Apps mit Unterstützung scheitert das Kopieren oder Entpacken tief verschachtelter Ordner nicht mehr an zu langen Pfaden.
 
 ## Belege
-Von Microsoft beschrieben [1][2]. Kein Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Einstellung [1][2]. Sie hat keinen Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
 Apps ohne Unterstützung für lange Pfade können solche Pfade weiter nicht nutzen [1].

@@ -1,19 +1,19 @@
 # Standarddrucker bleibt, wie du ihn festlegst
 
 ## Zusammenfassung
-Windows ändert deinen Standarddrucker nicht mehr auf den zuletzt verwendeten.
+Windows stellt deinen Standarddrucker nicht mehr von selbst auf den zuletzt benutzten um.
 
 ## So funktioniert es
-Die Richtlinie „Windows-Standarddruckerverwaltung deaktivieren“ (LegacyDefaultPrinterMode = 1) bewirkt, dass Windows den Standarddrucker nicht verwaltet [1].
+Mit der Richtlinie „Windows-Standarddruckerverwaltung deaktivieren“ (LegacyDefaultPrinterMode = 1) kümmert sich Windows nicht mehr selbst um den Standarddrucker [1].
 
 ## Warum es helfen kann
-Druckaufträge gehen an den Drucker, den du als Standard gewählt hast, nicht an den PDF-Drucker, den du einmal benutzt hast.
+Druckaufträge gehen an den Drucker, den du als Standard gewählt hast, und nicht an den PDF-Drucker, den du einmal benutzt hast.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Richtlinie [1]. Kein Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinie [1]. Kein Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
-Wenn du zwischen Orten mit verschiedenen Druckern wechselst, änderst du den Standard selbst.
+Wechselst du zwischen Orten mit verschiedenen Druckern, musst du den Standard selbst umstellen.
 
 ## Wann du es nicht nutzen solltest
 Wenn Windows den Standarddrucker für dich wechseln soll.

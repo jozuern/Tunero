@@ -10,10 +10,10 @@ Die Richtlinie für automatische App-Updates aus dem Microsoft Store (AutoDownlo
 Keine Store-Downloads im Hintergrund, während du spielst oder über eine getaktete Verbindung surfst.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Richtlinie [1][2]. Store-Downloads belegen Bandbreite und Datenträger nur, solange sie laufen.
+Microsoft beschreibt die Richtlinie [1][2]. Store-Downloads belegen Bandbreite und Datenträger nur, solange sie laufen.
 
 ## Nachteile & Risiken
-Store-Apps bleiben auf alten Versionen, bis du sie aktualisierst, auch bei Sicherheitskorrekturen.
+Store-Apps bleiben auf alten Versionen, bis du sie aktualisierst, auch wenn es Sicherheitskorrekturen gibt.
 
 ## Wann du es nicht nutzen solltest
 Wenn Store-Apps ohne dein Zutun aktuell bleiben sollen.

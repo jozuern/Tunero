@@ -13,7 +13,7 @@ Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.
 Datenschutzeinstellung; sie ändert weder Framerate noch Latenz.
 
 ## Nachteile & Risiken
-Heruntergeladene Offlinekarten werden nicht mehr automatisch aktualisiert. Die Windows-Karten-App ist abgekündigt und wurde im Juli 2025 aus dem Microsoft Store entfernt [3]; auf den meisten PCs ändert sich dadurch wenig.
+Offlinekarten, die du schon heruntergeladen hast, werden nicht mehr automatisch aktualisiert. Die Karten-App von Windows läuft aus und wurde im Juli 2025 aus dem Microsoft Store entfernt [3]. Auf den meisten PCs ändert sich dadurch wenig.
 
 ## Wann du es nicht nutzen solltest
 Wenn du Offlinekarten nutzt.

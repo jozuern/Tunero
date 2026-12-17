@@ -1,19 +1,19 @@
 # Kein Minimieren durch Schütteln eines Fensters
 
 ## Zusammenfassung
-Ein Fenster an der Titelleiste zu schütteln minimiert nicht mehr alle anderen Fenster.
+Wenn du ein Fenster an der Titelleiste schüttelst, minimiert Windows nicht mehr alle anderen Fenster.
 
 ## So funktioniert es
-Die Richtlinie „Mausbewegung zum Minimieren von Fenstern mit Aero Shake deaktivieren“ (NoWindowMinimizingShortcuts = 1) verhindert, dass Fenster minimiert oder wiederhergestellt werden, wenn das aktive Fenster mit der Maus geschüttelt wird [1]. Sie greift nach Ab- und wieder Anmelden.
+Die Richtlinie „Mausbewegung zum Minimieren von Fenstern mit Aero Shake deaktivieren“ (NoWindowMinimizingShortcuts = 1) sorgt dafür, dass Windows beim Schütteln des aktiven Fensters keine Fenster mehr minimiert oder wiederherstellt [1]. Sie greift nach einer erneuten Anmeldung.
 
 ## Warum es helfen kann
-Ein schnelles Ziehen eines Fensters lässt nicht mehr alles andere verschwinden.
+Ein hektisches Ziehen am Fenster lässt nicht mehr alles andere verschwinden.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Richtlinie [1]. Eine persönliche Vorliebe ohne Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinie [1]. Reine Geschmackssache, ohne Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
-Keine, außer dass die Geste wegfällt.
+Keine, nur die Geste fällt weg.
 
 ## Wann du es nicht nutzen solltest
 Wenn du die Schüttelgeste nutzt.

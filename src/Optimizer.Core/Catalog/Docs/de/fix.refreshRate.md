@@ -1,19 +1,19 @@
 # Bildschirm auf höchste Refresh-Rate stellen
 
 ## Zusammenfassung
-Stellt den Monitor auf die höchste Refresh-Rate, die Windows bei der aktuellen Auflösung anbietet, wie die Auswahl unter Einstellungen > Bildschirm.
+Stellt den Monitor auf die höchste Refresh-Rate, die Windows bei der aktuellen Auflösung anbietet, genau wie die Auswahl unter Einstellungen > Bildschirm.
 
 ## So funktioniert es
-Die App ändert den Anzeigemodus über die Windows-Anzeige-API: gleiche Auflösung, höchste angebotene Refresh-Rate [1]. Der neue Modus gilt sofort und wird in deinem Benutzerprofil gespeichert [1]. Rückgängig machen stellt die vorherige Rate wieder ein.
+Die App ändert den Anzeigemodus über die Windows-Anzeige-API: gleiche Auflösung, höchste angebotene Refresh-Rate [1]. Der neue Modus gilt sofort und wird in deinem Benutzerprofil gespeichert [1]. Rückgängig stellt die vorherige Rate wieder ein.
 
 ## Warum es helfen kann
-Mit 144 Hz statt 60 Hz zeigt der Bildschirm alle 6,9 ms statt alle 16,7 ms ein neues Bild: flüssigere Bewegung und weniger Verzögerung.
+Mit 144 Hz statt 60 Hz zeigt der Bildschirm alle 6,9 ms statt alle 16,7 ms ein neues Bild. Das bedeutet flüssigere Bewegung und weniger Verzögerung.
 
 ## Belege
 Die Refresh-Rate begrenzt direkt, wie viele Bilder du siehst. Lief der Bildschirm bisher unter seinem Maximum, ist der Gewinn groß.
 
 ## Nachteile & Risiken
-Bleibt der Bildschirm schwarz oder flackert er, schaffen das Kabel oder ein Anschluss diese Rate nicht. Windows fragt nicht nach einer Bestätigung und stellt nach einer Änderung durch eine App nicht von selbst zurück. Nutze Rückgängig auf der Seite **Änderungen** von einem anderen Bildschirm aus, oder stelle unter Einstellungen > System > Bildschirm > Erweiterte Anzeige eine niedrigere Rate ein.
+Bleibt der Bildschirm schwarz oder flackert er, schaffen Kabel oder Anschluss diese Rate nicht. Windows fragt nicht nach einer Bestätigung und setzt nach einer Änderung durch eine App nicht von selbst zurück. Nutze Rückgängig auf der Seite **Änderungen** von einem anderen Bildschirm aus, oder stelle unter Einstellungen > System > Bildschirm > Erweiterte Anzeige eine niedrigere Rate ein.
 
 ## Wann du es nicht nutzen solltest
 Nicht nötig, wenn der Bildschirm schon mit seinem Maximum läuft.

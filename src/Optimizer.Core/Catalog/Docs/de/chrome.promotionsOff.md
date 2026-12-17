@@ -13,7 +13,7 @@ Weniger Hinweise und Angebote beim Surfen. Framerate und Latenz ändern sich nic
 Von Google beschriebene Chrome-Richtlinien [1][2].
 
 ## Nachteile & Risiken
-Keine Preisalarme für Produkte. Weil es Richtlinien sind, zeigt Chrome an, dass es von deiner Organisation verwaltet wird, und die passenden Einstellungen sind gesperrt. Rückgängig entfernt sie.
+Keine Preisalarme für Produkte. Weil es Richtlinien sind, zeigt Chrome an, dass es von deiner Organisation verwaltet wird, und die passenden Einstellungen sind gesperrt. Rückgängig entfernt die Richtlinien wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn du in Chrome Preise verfolgst.

@@ -1,19 +1,19 @@
 # Zwischenablage-Synchronisierung aus
 
 ## Zusammenfassung
-Verhindert, dass die Zwischenablage über dein Microsoft-Konto mit deinen anderen Geräten synchronisiert wird.
+Die Zwischenablage wird nicht mehr über dein Microsoft-Konto mit deinen anderen Geräten synchronisiert.
 
 ## So funktioniert es
-Die Richtlinie „Synchronisierung der Zwischenablage geräteübergreifend zulassen“ wird abgeschaltet [1][2]. Der Zwischenablageverlauf auf diesem PC funktioniert weiter.
+Tunero schaltet die Richtlinie „Synchronisierung der Zwischenablage geräteübergreifend zulassen“ aus [1][2]. Der Zwischenablageverlauf auf diesem PC funktioniert weiter.
 
 ## Warum es helfen kann
 Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.
 
 ## Belege
-Datenschutzeinstellung; sie ändert weder Framerate noch Latenz.
+Eine reine Datenschutzeinstellung, sie ändert weder Framerate noch Latenz.
 
 ## Nachteile & Risiken
-Auf einem PC kopieren und auf einem anderen einfügen funktioniert nicht mehr.
+Du kannst nicht mehr auf einem PC kopieren und auf einem anderen einfügen.
 
 ## Wann du es nicht nutzen solltest
 Wenn du zwischen deinen Geräten kopierst.

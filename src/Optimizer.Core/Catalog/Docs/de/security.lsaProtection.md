@@ -1,16 +1,16 @@
 # LSA-Schutz an
 
 ## Zusammenfassung
-Führt die lokale Sicherheitsautorität, die Anmeldegeheimnisse verwaltet, als geschützten Prozess aus, damit andere Programme ihren Speicher nicht lesen können. Wirkt nach einem Neustart.
+Die lokale Sicherheitsautorität (LSA) verwaltet Anmeldedaten und läuft als geschützter Prozess, damit andere Programme ihren Speicher nicht lesen können. Wirkt nach einem Neustart.
 
 ## So funktioniert es
-Mit RunAsPPL = 2 führen Windows 11 22H2 und neuer LSASS als geschützten Prozess ohne UEFI-Variable aus, die Einstellung lässt sich also wieder abschalten [1]. Im geschützten Modus laden nur von Microsoft signierte Erweiterungen in LSA; Smartcard-Treiber und andere LSA-Erweiterungen müssen Microsofts Signaturregeln erfüllen [1]. Ein Neustart ist nötig [1].
+Mit RunAsPPL = 2 starten Windows 11 22H2 und neuer LSASS als geschützten Prozess, ohne eine UEFI-Variable zu setzen. Du kannst die Einstellung also wieder abschalten [1]. Im geschützten Modus lädt LSA nur von Microsoft signierte Erweiterungen. Smartcard-Treiber und andere LSA-Erweiterungen müssen Microsofts Signaturregeln erfüllen [1]. Ein Neustart ist nötig [1].
 
 ## Warum es helfen kann
 Tools, die Kennwörter und Anmeldedaten aus dem LSA-Speicher stehlen, werden blockiert.
 
 ## Belege
-Von Microsoft beschrieben [1]. Microsoft beschreibt einen Überwachungsmodus, um Erweiterungen zu finden, die nicht mehr laden würden [1]. Framerate und Latenz ändern sich nicht.
+Microsoft beschreibt die Einstellung [1] und einen Überwachungsmodus, der Erweiterungen findet, die nicht mehr laden würden [1]. Framerate und Latenz ändern sich nicht.
 
 ## Nachteile & Risiken
 Nicht signierte LSA-Erweiterungen, etwa manche Smartcard-, Kennwortfilter- oder VPN-Komponenten, laden nicht mehr. Rückgängig und ein Neustart schalten den Schutz wieder aus.

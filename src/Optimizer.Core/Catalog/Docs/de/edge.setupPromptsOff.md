@@ -1,19 +1,19 @@
 # Microsoft Edge: keine Einrichtungs- und Standardbrowser-Hinweise
 
 ## Zusammenfassung
-Überspringt die Einrichtungsseiten von Edge, das Angebot, bei jedem Start Daten aus einem anderen Browser zu übernehmen, und die Bitten, Edge und Bing als Standard zu setzen.
+Überspringt die Einrichtungsseiten von Edge, das Angebot, bei jedem Start Daten aus einem anderen Browser zu importieren, und die Aufforderungen, Edge und Bing als Standard zu setzen.
 
 ## So funktioniert es
-Drei Edge-Richtlinien: HideFirstRunExperience blendet die Einrichtung beim ersten Start und den Begrüßungsbildschirm aus [1]; ImportOnEachLaunch = 0 beendet das Angebot, beim Start Daten aus dem Standardbrowser zu übernehmen [2]; DefaultBrowserSettingsCampaignEnabled = 0 beendet die Bitten, Edge als Standardbrowser und Bing als Standardsuche zu setzen [3]. Alle drei gelten auch für Profile mit Microsoft-Konto [1][2][3].
+Es sind drei Edge-Richtlinien. HideFirstRunExperience blendet die Einrichtung beim ersten Start und den Begrüßungsbildschirm aus [1]. ImportOnEachLaunch = 0 stoppt das Angebot, beim Start Daten aus dem Standardbrowser zu importieren [2]. DefaultBrowserSettingsCampaignEnabled = 0 stoppt die Aufforderungen, Edge als Standardbrowser und Bing als Standardsuche zu setzen [3]. Alle drei gelten auch für Profile mit Microsoft-Konto [1][2][3].
 
 ## Warum es helfen kann
 Weniger Unterbrechungen beim Öffnen von Edge, etwa nach einer frischen Windows-Installation oder einem Edge-Update.
 
 ## Belege
-Von Microsoft beschriebene Edge-Richtlinien [1][2][3]. Eine Einstellung für Datenschutz oder Bedienung; sie ändert weder Framerate noch Latenz. Die ersten beiden greifen nach einem Neustart von Edge [1][2].
+Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2][3]. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht. Die ersten beiden greifen nach einem Neustart von Edge [1][2].
 
 ## Nachteile & Risiken
-Edge führt dich nicht mehr durch seine Einrichtung; Anmeldung, Synchronisierung und Import wählst du selbst in den Edge-Einstellungen. Weil es Richtlinien sind, zeigt Edge in Menü und Einstellungen an, dass es von deiner Organisation verwaltet wird, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Rückgängig entfernt sie.
+Edge führt dich nicht mehr durch die Einrichtung. Anmeldung, Synchronisierung und Import wählst du selbst in den Edge-Einstellungen. Da es Richtlinien sind, meldet sich Edge im Menü und in den Einstellungen als „von deiner Organisation verwaltet“, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Mit Rückgängig verschwinden die Richtlinien wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn du die Einrichtungsseiten von Edge willst, etwa um Favoriten aus einem anderen Browser zu übernehmen.

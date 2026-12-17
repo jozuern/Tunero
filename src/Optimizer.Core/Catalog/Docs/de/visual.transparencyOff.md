@@ -4,7 +4,7 @@
 Schaltet die unscharfen, durchscheinenden Hintergründe (Acrylic und Mica) in Startmenü, Taskleiste und Apps ab.
 
 ## So funktioniert es
-Acrylic zeichnet den Inhalt hinter Menüs, Flyouts und Bereichen unscharf, was laut Microsoft die GPU stark beansprucht [1]. Mica tönt Fensterhintergründe mit dem Hintergrundbild, das es nur einmal abtastet [2]. EnableTransparency = 0 ersetzt beides durch einfarbige Flächen, wie Einstellungen > Personalisierung > Farben > Transparenzeffekte [1][2]. Microsofts Referenz der Windows-Einstellungen nennt EnableTransparency im Schlüssel Themes\Personalize des Benutzers als Wert für den Transparenzeffekt von Fenstern und Flächen [3].
+Acrylic zeichnet den Inhalt hinter Menüs, Flyouts und Bereichen unscharf, was laut Microsoft die GPU stark beansprucht [1]. Mica tönt Fensterhintergründe mit dem Hintergrundbild und tastet es nur einmal ab [2]. Mit EnableTransparency = 0 ersetzt Windows beides durch einfarbige Flächen, genau wie Einstellungen > Personalisierung > Farben > Transparenzeffekte [1][2]. In Microsofts Referenz der Windows-Einstellungen steht EnableTransparency im Schlüssel Themes\Personalize des Benutzers als Wert für den Transparenzeffekt von Fenstern und Flächen [3].
 
 ## Warum es helfen kann
 Etwas weniger GPU-Arbeit für Acrylic-Flächen auf dem Desktop. Am ehesten relevant bei integrierter Grafik und im Akkubetrieb.

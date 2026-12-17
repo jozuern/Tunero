@@ -4,7 +4,7 @@
 Schaltet Microsofts Onlinespracherkennung ab. Funktionen, die sie brauchen, etwa das Diktieren in manchen Sprachen, funktionieren dann nicht mehr.
 
 ## So funktioniert es
-Die Richtlinie „Aktivierung von Online-Spracherkennungsdiensten durch Benutzer zulassen“ wird abgeschaltet [1].
+Tunero schaltet die Richtlinie „Aktivierung von Online-Spracherkennungsdiensten durch Benutzer zulassen“ ab [1].
 
 ## Warum es helfen kann
 Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.

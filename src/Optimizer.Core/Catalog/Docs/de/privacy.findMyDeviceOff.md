@@ -4,7 +4,7 @@
 Verhindert, dass Windows regelmäßig den Standort dieses PCs sendet, damit du ihn in deinem Microsoft-Konto finden kannst.
 
 ## So funktioniert es
-Die Richtlinie „‚Mein Gerät suchen‘ aktivieren/deaktivieren“ wird abgeschaltet [1][2]. Auf Geräten mit aktivem Stift wird außerdem nicht mehr angezeigt, wo der Stift zuletzt benutzt wurde [1].
+Tunero schaltet die Richtlinie „‚Mein Gerät suchen‘ aktivieren/deaktivieren“ ab [1][2]. Bei Geräten mit aktivem Stift zeigt Windows außerdem nicht mehr, wo du den Stift zuletzt benutzt hast [1].
 
 ## Warum es helfen kann
 Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.

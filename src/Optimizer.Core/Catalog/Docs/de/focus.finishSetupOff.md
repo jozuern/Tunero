@@ -4,16 +4,16 @@
 Schaltet „Vorschläge, wie ich Windows optimal nutzen und die Einrichtung dieses Geräts abschließen kann“ ab, den Einrichtungsbildschirm bei der Anmeldung.
 
 ## So funktioniert es
-Der Bildschirm „Lass uns die Einrichtung deines Geräts abschließen“ kann bei der Anmeldung erscheinen und Vorschläge machen, wie du Windows optimal nutzt [1]. Er gehört zur Option „Vorschläge, wie ich Windows optimal nutzen und die Einrichtung dieses Geräts abschließen kann“ unter Einstellungen > System > Benachrichtigungen > Weitere Einstellungen [1]. Die App setzt ScoobeSystemSettingEnabled auf 0. Microsoft dokumentiert den Registry-Wert hinter dem Schalter nicht; die Anleitung [1] zeigt den Wert, den der Schalter schreibt. Auf einer echten Windows-11-Installation (26H2) haben wir geprüft: Die Änderung wirkt, und Rückgängig machen stellt den alten Zustand wieder her.
+Der Bildschirm „Lass uns die Einrichtung deines Geräts abschließen“ kann bei der Anmeldung erscheinen und Vorschläge machen, wie du Windows optimal nutzt [1]. Er gehört zur Option „Vorschläge, wie ich Windows optimal nutzen und die Einrichtung dieses Geräts abschließen kann“ unter Einstellungen > System > Benachrichtigungen > Weitere Einstellungen [1]. Die App setzt ScoobeSystemSettingEnabled auf 0. Microsoft dokumentiert den Registry-Wert hinter dem Schalter nicht, aber die Anleitung [1] zeigt, was der Schalter schreibt. Auf einer echten Windows-11-Installation (26H2) haben wir geprüft: Die Änderung wirkt, und Rückgängig stellt den alten Zustand wieder her.
 
 ## Warum es helfen kann
-Kein Einrichtungsbildschirm zwischen Anmeldung und Desktop.
+Kein Einrichtungsbildschirm mehr zwischen Anmeldung und Desktop.
 
 ## Belege
-Eine persönliche Vorliebe ohne Einfluss auf Framerate oder Latenz.
+Reine Geschmackssache, ohne Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
-Keine; diese Dienste kannst du jederzeit in den Einstellungen einrichten.
+Keine. Diese Dienste kannst du jederzeit in den Einstellungen einrichten.
 
 ## Wann du es nicht nutzen solltest
 Wenn Windows dich an Einrichtungsschritte erinnern soll.

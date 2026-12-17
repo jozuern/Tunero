@@ -1,16 +1,16 @@
 # Bluescreen zeigt technische Details
 
 ## Zusammenfassung
-Nach einem Absturz zeigt der Bluescreen auch die Parameter des Stopcodes, was bei der Suche nach der Ursache hilft. Braucht einen Neustart. Nicht dokumentierter Wert, getestet.
+Der Bluescreen zeigt nach einem Absturz auch die Parameter des Stopcodes, das hilft bei der Ursachensuche. Braucht einen Neustart. Wert nicht dokumentiert, getestet.
 
 ## So funktioniert es
 DisplayParameters = 1 unter SYSTEM\CurrentControlSet\Control\CrashControl lässt den Bluescreen die Parameter des Stopcodes anzeigen [1]. Der Rest des Stopbildschirms bleibt, wie er ist. Microsoft dokumentiert den Wert nicht.
 
 ## Warum es helfen kann
-Der Stopcode allein nennt oft nicht den schuldigen Treiber; die Parameter helfen, ihn einzugrenzen, ohne ein Speicherabbild zu öffnen.
+Der Stopcode allein verrät oft nicht, welcher Treiber schuld ist. Die Parameter helfen, ihn einzugrenzen, ohne ein Speicherabbild zu öffnen.
 
 ## Belege
-In einem VM-Test mit Windows 11 Build 26300 zeigte ein über Hyper-V ausgelöster Stoppfehler mit dem Wert die vier Parameter klein oben links auf dem Stopbildschirm und nach dem Rückgängigmachen keine. Kein Einfluss auf Framerate oder Latenz, und Speicherabbilder werden wie bisher geschrieben.
+In einem VM-Test mit Windows 11 Build 26300 löste Hyper-V einen Stoppfehler aus: Mit dem Wert zeigte der Stopbildschirm die vier Parameter klein oben links, nach dem Rückgängigmachen nicht mehr. Framerate und Latenz ändern sich nicht, und Windows schreibt Speicherabbilder wie bisher.
 
 ## Nachteile & Risiken
 Keine bekannt.

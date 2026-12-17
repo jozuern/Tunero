@@ -4,7 +4,7 @@
 Verhindert, dass Windows Einstellungen wie Designs, Kennwörter und Spracheinstellungen mit deinem Microsoft-Konto synchronisiert.
 
 ## So funktioniert es
-Die Richtlinie „Nicht synchronisieren“ wird gesetzt, und Benutzer können sie in den Einstellungen nicht wieder einschalten [1][2].
+Tunero setzt die Richtlinie „Nicht synchronisieren“. In den Einstellungen kann niemand die Synchronisierung wieder einschalten [1][2].
 
 ## Warum es helfen kann
 Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.

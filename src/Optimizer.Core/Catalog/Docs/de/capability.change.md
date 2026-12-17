@@ -4,10 +4,10 @@
 Fügt diese optionale Windows-Funktion (Feature on Demand) mit DISM hinzu oder entfernt sie, wie unter Einstellungen > System > Optionale Features. Beim Hinzufügen lädt Windows sie über Windows Update.
 
 ## So funktioniert es
-Optionale Funktionen sind Teile von Windows, die getrennt installiert werden, etwa PowerShell ISE oder der OpenSSH-Client [1]. Die App führt DISM mit /Remove-Capability oder /Add-Capability aus; beim Hinzufügen sucht DISM das Paket über Windows Update [2]. Rückgängig fügt sie wieder hinzu oder entfernt sie wieder.
+Optionale Funktionen sind Teile von Windows, die getrennt installiert werden, etwa PowerShell ISE oder der OpenSSH-Client [1]. Tunero führt DISM mit /Remove-Capability oder /Add-Capability aus. Beim Hinzufügen holt DISM das Paket über Windows Update [2]. Rückgängig fügt die Funktion wieder hinzu oder entfernt sie wieder.
 
 ## Warum es helfen kann
-Tools zu entfernen, die du nicht nutzt, gibt ein paar Megabyte frei und nimmt sie aus Start und der Befehlszeile. Eines wieder hinzuzufügen (etwa WMIC für ein altes Skript) braucht keinen Installer aus anderer Quelle.
+Wenn du Tools entfernst, die du nicht nutzt, gibt das ein paar Megabyte frei, und sie verschwinden aus dem Start-Menü und der Befehlszeile. Eine Funktion wieder hinzuzufügen (etwa WMIC für ein altes Skript) geht ohne Installer aus fremder Quelle.
 
 ## Belege
 Von Microsoft beschrieben [1][2]. Optionale Funktionen laufen nicht im Hintergrund, Entfernen ändert also weder Framerate noch Latenz.

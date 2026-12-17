@@ -13,7 +13,7 @@ Die Hintergrundaktivität von Laufwerk und CPU durch das Vorladen entfällt.
 Wir haben keine Messung von Microsoft oder einem Hardwarehersteller gefunden, die auf reinen SSD-PCs einen Unterschied in Spielen zeigt, weder in die eine noch in die andere Richtung.
 
 ## Nachteile & Risiken
-Programme starten nach dem Hochfahren beim ersten Mal womöglich etwas langsamer. Microsoft dokumentiert nicht, welche anderen Speicherfunktionen SysMain brauchen.
+Programme starten nach dem Hochfahren beim ersten Mal womöglich etwas langsamer. Microsoft dokumentiert nicht, welche anderen Speicherfunktionen auf SysMain angewiesen sind.
 
 ## Wann du es nicht nutzen solltest
 Nicht auf PCs mit Festplatte, für die das Vorladen gedacht ist [1].

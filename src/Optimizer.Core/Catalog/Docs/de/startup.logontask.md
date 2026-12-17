@@ -4,7 +4,7 @@
 Schaltet diese geplante Aufgabe ein oder aus. Viele Updater und Launcher nutzen solche Aufgaben statt eines Autostart-Eintrags.
 
 ## So funktioniert es
-Die Aufgabe wird in der Aufgabenplanung aktiviert oder deaktiviert; Auslöser und Aktionen bleiben unverändert [1]. Rückgängig machen stellt den vorherigen Zustand wieder her.
+Tunero aktiviert oder deaktiviert die Aufgabe in der Aufgabenplanung. Auslöser und Aktionen bleiben unverändert [1]. Rückgängig machen stellt den vorherigen Zustand wieder her.
 
 ## Warum es helfen kann
 Programme, die mit Windows starten, machen die Anmeldung langsamer und belegen RAM und manchmal CPU-Zeit im Hintergrund.

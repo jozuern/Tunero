@@ -4,13 +4,13 @@
 Zeigt das Symbol Dieser PC auf dem Desktop, wie Einstellungen > Personalisierung > Designs > Desktopsymboleinstellungen.
 
 ## So funktioniert es
-In den Desktopsymboleinstellungen wählst du, welche Symbole wie Dieser PC auf dem Desktop erscheinen [1]. Die App setzt den Eintrag für Dieser PC unter HideDesktopIcons auf 0 (sichtbar); das Symbol erscheint nach dem Ab- und erneuten Anmelden. Microsoft beschreibt den Schalter [1], der Registry-Wert dahinter ist aber nicht dokumentiert; die App schreibt denselben Wert, den Windows beim Umlegen des Schalters speichert. Auf einer echten Windows-11-Installation (26H2) haben wir geprüft: Die Änderung wirkt, und Rückgängig machen stellt den alten Zustand wieder her.
+In den Desktopsymboleinstellungen wählst du, welche Symbole wie Dieser PC auf dem Desktop erscheinen [1]. Tunero setzt den Eintrag für Dieser PC unter HideDesktopIcons auf 0 (sichtbar). Das Symbol taucht nach einer erneuten Anmeldung auf. Microsoft beschreibt den Schalter [1], dokumentiert den Registry-Wert dahinter aber nicht. Tunero schreibt denselben Wert, den Windows beim Umlegen des Schalters speichert. Wir haben das auf einer echten Windows-11-Installation (26H2) geprüft: Die Änderung wirkt, und Rückgängig machen stellt den alten Zustand wieder her.
 
 ## Warum es helfen kann
-Schneller Zugriff auf deine Laufwerke vom Desktop aus.
+Du kommst direkt vom Desktop aus an deine Laufwerke.
 
 ## Belege
-Eine persönliche Vorliebe ohne Einfluss auf Framerate oder Latenz.
+Reine Geschmackssache, ohne Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
 Ein Symbol mehr auf dem Desktop.

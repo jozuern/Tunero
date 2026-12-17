@@ -4,13 +4,13 @@
 Windows bietet ein neues Funktionsupdate (die jährliche neue Version) erst 365 Tage nach Erscheinen an. Die monatlichen Sicherheitsupdates kommen weiter. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Mit der Windows-Update-Richtlinie für Funktionsupdates kann ein PC das nächste Funktionsupdate im allgemeinen Kanal um bis zu 365 Tage zurückstellen [1]. Die App setzt DeferFeatureUpdates = 1 und DeferFeatureUpdatesPeriodInDays = 365 [1]. Qualitätsupdates mit den Sicherheitskorrekturen kommen wie gewohnt [1].
+Mit der Windows-Update-Richtlinie für Funktionsupdates kann ein PC das nächste Funktionsupdate im allgemeinen Kanal um bis zu 365 Tage zurückstellen [1]. Tunero setzt DeferFeatureUpdates = 1 und DeferFeatureUpdatesPeriodInDays = 365 [1]. Qualitätsupdates mit den Sicherheitskorrekturen kommen wie gewohnt [1].
 
 ## Warum es helfen kann
-Eine neue Windows-Version erreicht dich nach einem Jahr Fehlerbehebung, und Hersteller von Spielen, Treibern und Anti-Cheat hatten Zeit, sie zu unterstützen.
+Eine neue Windows-Version bekommst du erst, nachdem ein Jahr lang Fehler behoben wurden und Hersteller von Spielen, Treibern und Anti-Cheat Zeit hatten, sie zu unterstützen.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Update-Richtlinie [1]. Kein Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinie [1]. Sie hat keinen Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
 Neue Windows-Funktionen kommen ein Jahr später. Wenn der Support deiner Windows-Version endet, aktualisiere selbst. Rückgängig entfernt die Richtlinie.

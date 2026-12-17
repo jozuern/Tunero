@@ -1,19 +1,19 @@
 # Microsoft Edge: keine Browser-Anmeldung
 
 ## Zusammenfassung
-Edge meldet sich nicht mehr bei einem Microsoft-Konto an, weder von selbst mit deinem Windows-Konto noch von Hand. Die Synchronisierung von Favoriten und Kennwörtern endet.
+Edge meldet sich nicht mehr bei einem Microsoft-Konto an, weder automatisch mit deinem Windows-Konto noch manuell. Die Synchronisierung von Favoriten und Kennwörtern endet.
 
 ## So funktioniert es
-BrowserSignin auf 0 sperrt die Anmeldung im Browser, Kontodienste wie Synchronisierung und einmaliges Anmelden sind dann nicht verfügbar [1]. ImplicitSignInEnabled = 0 verhindert, dass Edge dich anhand deiner Windows-Anmeldung automatisch anmeldet [2]. Beide gelten nach einem Neustart von Edge für alle Profile [1][2].
+BrowserSignin = 0 sperrt die Anmeldung im Browser, Kontodienste wie Synchronisierung und Single Sign-on stehen dann nicht mehr zur Verfügung [1]. ImplicitSignInEnabled = 0 verhindert, dass Edge dich anhand deiner Windows-Anmeldung automatisch anmeldet [2]. Beide gelten nach einem Neustart von Edge für alle Profile [1][2].
 
 ## Warum es helfen kann
 Edge bleibt ein lokaler Browser ohne Microsoft-Konto, auch wenn Windows eines nutzt.
 
 ## Belege
-Von Microsoft beschriebene Edge-Richtlinien [1][2]. Eine Einstellung für Datenschutz oder Bedienung; sie ändert weder Framerate noch Latenz.
+Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2]. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
 
 ## Nachteile & Risiken
-Favoriten, Kennwörter, Verlauf und offene Tabs werden nicht mehr zwischen deinen Geräten synchronisiert, und Seiten mit Anmeldung über Edge fragen selbst nach deinen Daten. Weil es Richtlinien sind, zeigt Edge in Menü und Einstellungen an, dass es von deiner Organisation verwaltet wird, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Rückgängig entfernt sie.
+Favoriten, Kennwörter, Verlauf und offene Tabs werden nicht mehr zwischen deinen Geräten synchronisiert, und Seiten, die die Anmeldung über Edge nutzen, fragen selbst nach deinen Daten. Da es Richtlinien sind, meldet sich Edge im Menü und in den Einstellungen als „von deiner Organisation verwaltet“, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Mit Rückgängig verschwinden die Richtlinien wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn du Edge zwischen Geräten synchronisierst oder dein Arbeitskonto in Edge nutzt.

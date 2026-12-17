@@ -4,13 +4,13 @@
 Zeigt die Suche in der Taskleiste als Symbol statt als Suchfeld. Der Schalter in den Einstellungen ist gesperrt. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Die Richtlinie „Konfiguriert die Suche auf der Taskleiste“ hat vier Werte: 0 ausblenden, 1 nur Suchsymbol, 2 Suchsymbol und Bezeichnung, 3 Suchfeld [1]. Die App setzt 1; in den Einstellungen lässt es sich nicht mehr ändern [1]. Sie braucht Windows 11 24H2 oder neuer [1]. Ändern sich Taskleiste oder Start nicht sofort, melde dich ab und wieder an.
+Die Richtlinie „Konfiguriert die Suche auf der Taskleiste“ kennt vier Werte: 0 blendet die Suche aus, 1 zeigt nur das Suchsymbol, 2 Suchsymbol und Bezeichnung, 3 das Suchfeld [1]. Tunero setzt 1, in den Einstellungen lässt sich das dann nicht mehr ändern [1]. Die Richtlinie setzt Windows 11 24H2 oder neuer voraus [1]. Ändern sich Taskleiste oder Start nicht sofort, melde dich ab und wieder an.
 
 ## Warum es helfen kann
-Mehr Platz in der Taskleiste für deine Apps. Die Suche bleibt eine Taste entfernt: Windows-Taste drücken und tippen.
+Mehr Platz in der Taskleiste für deine Apps. Die Suche bleibt einen Tastendruck entfernt: Windows-Taste drücken und lostippen.
 
 ## Belege
-Eine von Microsoft beschriebene Windows-Richtlinie [1]. Kein Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt die Richtlinie [1]. Kein Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
 Die Auswahl in den Einstellungen ist gesperrt, bis du die Änderung rückgängig machst.

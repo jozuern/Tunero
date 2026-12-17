@@ -4,16 +4,16 @@
 Blendet die Seitenleiste, die Startleiste am rechten Rand von Edge, dauerhaft aus. Gilt nicht in Edge-Profilen mit privatem Microsoft-Konto.
 
 ## So funktioniert es
-Die Richtlinie HubsSidebarEnabled = 0 bedeutet, dass die Seitenleiste nie angezeigt wird [1]. Seit Edge 141 hat die Copilot-Schaltfläche in der Symbolleiste eine eigene Richtlinie für Arbeitskonten, diese hier steuert sie nicht [1]. Seit Edge 116 wendet Edge diese Richtlinie laut Microsoft in einem Profil, das mit einem privaten Microsoft-Konto angemeldet ist, nicht an [2]: dort bleibt deine eigene Einstellung, auch wenn die App die Änderung als erledigt zeigt.
+Mit der Richtlinie HubsSidebarEnabled = 0 erscheint die Seitenleiste nie [1]. Seit Edge 141 hat die Copilot-Schaltfläche in der Symbolleiste eine eigene Richtlinie für Arbeitskonten, die diese hier nicht steuert [1]. Laut Microsoft ignoriert Edge die Richtlinie seit Version 116 in Profilen, die mit einem privaten Microsoft-Konto angemeldet sind [2]. Dort gilt weiter deine eigene Einstellung, auch wenn die App die Änderung als erledigt anzeigt.
 
 ## Warum es helfen kann
-Mehr Platz für Webseiten und ein Bereich weniger, der im Hintergrund Webinhalte lädt. Eine Einstellung für Datenschutz oder Bedienung; sie ändert weder Framerate noch Latenz.
+Mehr Platz für Webseiten und ein Bereich weniger, der im Hintergrund Webinhalte lädt. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
 
 ## Belege
-Eine von Microsoft beschriebene Edge-Richtlinie [1]; Edge übernimmt sie ohne Neustart [1].
+Es ist eine Edge-Richtlinie, die Microsoft dokumentiert [1]. Edge übernimmt sie ohne Neustart [1].
 
 ## Nachteile & Risiken
-Apps und Tools, die du an die Seitenleiste angeheftet hast, sind dort nicht mehr erreichbar. Weil es eine Richtlinie ist, zeigt Edge in Menü und Einstellungen an, dass es von deiner Organisation verwaltet wird, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Rückgängig entfernt sie wieder.
+Apps und Tools, die du an die Seitenleiste angeheftet hast, erreichst du dort nicht mehr. Da es eine Richtlinie ist, meldet sich Edge im Menü und in den Einstellungen als „von deiner Organisation verwaltet“, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Mit Rückgängig verschwindet die Richtlinie wieder.
 
 ## Wann du es nicht nutzen solltest
 Wenn du Apps oder Tools in der Edge-Seitenleiste nutzt.
