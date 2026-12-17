@@ -109,12 +109,13 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// they took about 5 seconds. Everything here only reads; a page the user opens meanwhile joins its load. Tools is not
     /// among them: its two DISM lists take about 12 seconds of processor time when elevated, too much to spend on every
     /// start for a page that is opened rarely. Storage is not among them either: it reads nothing but the drive list
-    /// until Analyze is pressed.
+    /// until Analyze is pressed. Network reads nothing itself: its rows come from the scan, built here so the page is
+    /// laid out with them ahead of its first visit (MainWindow.BuildPagesAheadAsync).
     /// </summary>
     public async Task PreloadPagesAsync()
     {
         var loads = new List<Task>();
-        foreach (var page in new PageViewModel[] { Startup, ServicesPage, Apps, Debloat, Cleanup })
+        foreach (var page in new PageViewModel[] { Startup, ServicesPage, Apps, Debloat, Cleanup, Network })
         {
             await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             loads.Add(page.EnsureLoadedAsync());
