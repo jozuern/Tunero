@@ -41,7 +41,76 @@ public static class SignatureVerifier
     private static readonly Guid GenericVerifyV2 = new("00AAC56B-CD44-11d0-8CC2-00C04FC295EE");
     private static readonly Guid DriverActionVerify = new("F750E6C3-38EE-11d1-85E5-00C04FC295EE");
 
-    public static SignatureInfo Verify(string? path)
+    /// <summary>
+    /// How many files the lists check at once. Most of the time goes to hashing (WinVerifyTrust reads every byte), so more
+    /// processors help: on a 16 thread PC, 366 startup files took 1.55 s with 4 checks at once and 0.93 s with 8.
+    /// </summary>
+    public static int Parallelism { get; } = Math.Clamp(Environment.ProcessorCount, 4, 8);
+
+    private static readonly Lock MemoryGate = new();
+    private static string? _memoryFile;
+    private static Lazy<SignatureMemory>? _memory;
+
+    /// <summary>
+    /// Keeps the results of <see cref="VerifyRemembered"/> in <paramref name="file"/> for later sessions. Only for a file in
+    /// a folder that only administrators can change (the elevated app's data folder): a result read from it is trusted.
+    /// </summary>
+    public static void RememberIn(string file)
+    {
+        lock (MemoryGate)
+        {
+            _memoryFile = file;
+            _memory = new Lazy<SignatureMemory>(() => LoadMemory(file));
+        }
+    }
+
+    /// <summary>
+    /// <see cref="Verify"/> for the lists (Startup, Services, the scan's startup check): the result of an earlier session
+    /// is reused for the same unchanged file (<see cref="SignatureMemory"/>). Decisions to trust a file call
+    /// <see cref="Verify"/>, which checks it in this session.
+    /// </summary>
+    public static SignatureInfo VerifyRemembered(string? path) => Verify(path, remembered: true);
+
+    /// <summary>Writes the results kept by <see cref="VerifyRemembered"/> when there are new ones; call after a batch of checks.</summary>
+    public static void SaveRemembered()
+    {
+        Lazy<SignatureMemory>? lazy;
+        string? file;
+        lock (MemoryGate) (lazy, file) = (_memory, _memoryFile);
+        if (lazy is not { IsValueCreated: true } || file is null || !lazy.Value.Changed) return;
+        lock (lazy)
+        {
+            try
+            {
+                var tmp = file + ".tmp";
+                File.WriteAllText(tmp, lazy.Value.Serialize(WindowsBuild, DateTime.UtcNow), new System.Text.UTF8Encoding(false));
+                File.Move(tmp, file, overwrite: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Logging.Log.Warn("signatures", $"results not kept: {ex.Message}");
+            }
+        }
+    }
+
+    private static string WindowsBuild => Platform.BuildInfo.Read().BuildString;
+
+    private static SignatureMemory LoadMemory(string file)
+    {
+        try
+        {
+            return SignatureMemory.Parse(File.Exists(file) ? File.ReadAllText(file) : null, WindowsBuild, DateTime.UtcNow);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Logging.Log.Warn("signatures", $"kept results unreadable: {ex.Message}");
+            return new SignatureMemory();
+        }
+    }
+
+    public static SignatureInfo Verify(string? path) => Verify(path, remembered: false);
+
+    private static SignatureInfo Verify(string? path, bool remembered)
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path)) return new SignatureInfo(SignatureStatus.NotFound, null, false);
         // One handle for the cache key and the verification: the key names the file that was verified, not one a link
@@ -62,18 +131,28 @@ public static class SignatureVerifier
             // keep): the NTFS file id changes when the file is swapped, and the change time when it is written in place.
             // Hashing every file for the key would double the work WinVerifyTrust does anyway.
             string key;
+            long usn;
             try
             {
-                key = $"{path}|{FileIdentity(stream, path)}";
+                key = $"{path}|{FileIdentity(stream, path, out usn)}";
             }
             catch (IOException)
             {
                 return new SignatureInfo(SignatureStatus.Error, null, false);
             }
             if (Cache.TryGetValue(key, out var known)) return known;
+            // Without a change journal number (no journal on the drive, a network share) a change could keep the key: such a
+            // file is checked again in every session.
+            var memory = usn != 0 ? Memory : null;
+            var now = DateTime.UtcNow;
+            if (remembered && memory is not null && memory.TryGet(key, now, out var kept)) return kept;
             var result = VerifyOpen(path, stream);
             // A passing failure (a busy catalog service) is checked again next time.
-            if (result.Status != SignatureStatus.Error) Cache.TryAdd(key, result);
+            if (result.Status != SignatureStatus.Error)
+            {
+                Cache.TryAdd(key, result);
+                memory?.Add(key, result, now);
+            }
             return result;
         }
     }
@@ -108,16 +187,66 @@ public static class SignatureVerifier
         }
     }
 
-    /// <summary>Volume serial, file id, size, last write and change time of the open file.</summary>
-    private static string FileIdentity(FileStream stream, string path)
+    /// <summary>The key a result of <paramref name="path"/> is kept under, and its change journal number (0: kept for this session only).</summary>
+    internal static (string Key, long Usn)? KeyOf(string path)
+    {
+        try
+        {
+            using var stream = Open(path);
+            var identity = FileIdentity(stream, path, out var usn);
+            return ($"{path}|{identity}", usn);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private static SignatureMemory? Memory
+    {
+        get
+        {
+            Lazy<SignatureMemory>? lazy;
+            lock (MemoryGate) lazy = _memory;
+            return lazy?.Value;
+        }
+    }
+
+    /// <summary>Volume serial, file id, size, last write and change time of the open file, and its change journal number.</summary>
+    /// <param name="usn">The file's NTFS change journal number; 0 when the drive keeps no journal or does not say.</param>
+    private static string FileIdentity(FileStream stream, string path, out long usn)
     {
         var handle = stream.SafeFileHandle;
         if (!GetFileInformationByHandle(handle, out var info)) throw new IOException($"cannot read the identity of {path}");
         var basic = new FILE_BASIC_INFO();
         var changed = GetFileInformationByHandleEx(handle, 0 /* FileBasicInfo */, out basic, (uint)Marshal.SizeOf<FILE_BASIC_INFO>()) ? basic.ChangeTime : 0;
+        usn = ReadUsn(handle);
         return $"{info.VolumeSerialNumber:X}:{info.FileIndexHigh:X}{info.FileIndexLow:X8}:{((long)info.FileSizeHigh << 32) | info.FileSizeLow}:" +
-               $"{((long)info.LastWriteTime.dwHighDateTime << 32) | (uint)info.LastWriteTime.dwLowDateTime}:{changed}";
+               $"{((long)info.LastWriteTime.dwHighDateTime << 32) | (uint)info.LastWriteTime.dwLowDateTime}:{changed}:{usn:X}";
     }
+
+    private const uint FsctlReadFileUsnData = 0x000900EB;
+
+    /// <summary>
+    /// FSCTL_READ_FILE_USN_DATA: the USN of the file's last change record. NTFS raises it on every change of the data,
+    /// name, times or attributes, and a program cannot set it (works on a handle opened for reading, without admin rights).
+    /// </summary>
+    private static unsafe long ReadUsn(Microsoft.Win32.SafeHandles.SafeFileHandle handle)
+    {
+        // READ_FILE_USN_DATA: MinMajorVersion 2, MaxMajorVersion 3 (ReFS answers with a version 3 record).
+        ushort* request = stackalloc ushort[] { 2, 3 };
+        byte* record = stackalloc byte[1024];
+        if (!DeviceIoControl(handle, FsctlReadFileUsnData, request, 4, record, 1024, out var returned, IntPtr.Zero)) return 0;
+        var major = *(ushort*)(record + 4);
+        // USN_RECORD_V2: Usn at 24 (64-bit file references); USN_RECORD_V3: at 40 (128-bit file ids).
+        var offset = major switch { 2 => 24, 3 => 40, _ => -1 };
+        return offset > 0 && returned >= offset + 8 ? *(long*)(record + offset) : 0;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern unsafe bool DeviceIoControl(Microsoft.Win32.SafeHandles.SafeFileHandle device, uint code, void* input, int inputSize, void* output,
+        int outputSize, out int returned, IntPtr overlapped);
 
     /// <summary>Volume serial and file id: equal for two paths that are hard links to the same file. Null when not readable.</summary>
     internal static string? FileId(string path)

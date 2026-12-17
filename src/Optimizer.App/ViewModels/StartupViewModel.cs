@@ -482,9 +482,15 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         var rows = _all.ToList();
         try
         {
-            var signatures = await Task.Run(() => rows.AsParallel().AsOrdered().WithDegreeOfParallelism(4)
-                .Select(row => (Signature: SignatureVerifier.Verify(row.Entry.ImagePath), ScriptHost: row.Entry.RunsScriptHost, Description: StartupRow.FileDescription(row.Entry)))
-                .ToList());
+            var signatures = await Task.Run(() =>
+            {
+                var read = rows.AsParallel().AsOrdered().WithDegreeOfParallelism(SignatureVerifier.Parallelism)
+                    .Select(row => (Signature: SignatureVerifier.VerifyRemembered(row.Entry.ImagePath), ScriptHost: row.Entry.RunsScriptHost,
+                        Description: StartupRow.FileDescription(row.Entry)))
+                    .ToList();
+                SignatureVerifier.SaveRemembered();
+                return read;
+            });
             for (var i = 0; i < rows.Count; i++) rows[i].SetSignature(signatures[i].Signature, signatures[i].ScriptHost, lang, signatures[i].Description);
         }
         finally

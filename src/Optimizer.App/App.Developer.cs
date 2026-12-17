@@ -322,7 +322,7 @@ public partial class App
         foreach (var (name, at) in _startMarks) lines.Add($"{at:HH:mm:ss.fff} {(at - launch).TotalMilliseconds,6:0} ms  {name}");
         // What the scan spent its time on: the probe times and every tool it started, from the session log.
         lines.AddRange(["", "scan steps and tools (session log)"]);
-        foreach (var entry in Log.Snapshot(Log.MaxEntries).Where(e => e.Source is "scan" or "command"))
+        foreach (var entry in Log.Snapshot(Log.MaxEntries).Where(e => e.Source is "scan" or "command" or "page"))
         {
             var ms = entry.Data is { } data && System.Text.RegularExpressions.Regex.Match(data, @"""ms"":(\d+)") is { Success: true } m ? m.Groups[1].Value : "";
             lines.Add($"{entry.Time:HH:mm:ss.fff} {ms,6} ms  {entry.Source}: {(entry.Message.Length > 110 ? entry.Message[..110] : entry.Message)}");

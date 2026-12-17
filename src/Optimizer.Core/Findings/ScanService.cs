@@ -13,8 +13,8 @@ public sealed record ScanResult(HardwareProfile Profile, IReadOnlyList<Finding> 
 /// <summary>
 /// One scan, in the order the app needs it and the same for the window and the --report switch: the tweak reads that
 /// start tools (PowerShell, DISM, bcdedit) begin beside the hardware probes, the background CPU sample starts after those
-/// tools ended (they would count as background activity), the NVIDIA reads of the detection start once the scan's own
-/// NVIDIA read is closed, and the checks are evaluated on the result.
+/// tools ended (they would count as background activity), the NVIDIA reads of the detection follow the scan's own NVIDIA
+/// read in the same driver session (<see cref="SystemNvidiaSettings.ReadShared"/>), and the checks are evaluated on the result.
 /// </summary>
 /// <param name="engine">Reads ahead for the tweak detection that follows; null when no detection follows (the report).</param>
 /// <param name="today">Today's date for the age checks (<see cref="FindingEngine"/>); null: the PC's clock.</param>

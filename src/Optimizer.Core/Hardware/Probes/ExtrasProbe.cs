@@ -84,7 +84,9 @@ public static class ExtrasProbe
         var overlays = Part("overlays", () => RunningOverlays(catalog));
         var services = Part("services", () => catalog.Extras.AllServiceNames
             .Where(s => Reg.HklmKeyExists($@"SYSTEM\CurrentControlSet\Services\{s}")).ToHashSet(StringComparer.OrdinalIgnoreCase));
-        var nvidia = After("nvidia", displays, ReadNvidia);
+        // The driver settings open at once; only the G-SYNC state per display waits for the display probe.
+        var nvidia = Part("nvidia", ReadNvidiaSettings);
+        var nvidiaDisplays = After("nvidia displays", displays, ReadNvidiaDisplays);
         var programs = reuse is not null ? Reused(reuse.Programs) : Part("programs", () => InstalledPrograms.Read(userSid));
         var startup = Part("startup", () => ReadStartupPrograms(userSid));
         var disks = reuse is not null ? Reused(reuse.DiskHealth) : Part("diskhealth", Tools.DiskHealthReader.Read);
@@ -93,7 +95,8 @@ public static class ExtrasProbe
         var throttle = Part("throttle", () => Tools.HealthStore.LoadThrottle(Tools.HealthStore.DefaultFolder));
         var nicList = nics.GetAwaiter().GetResult() ?? [];
         var msi = After("msi", gpus, g => ReadMsiDevices(g, nicList));
-        Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, programs, startup, disks, virtualization, shutdowns, throttle, msi);
+        Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, programs, startup, disks, virtualization, shutdowns,
+            throttle, msi);
 
         return new HardwareExtras
         {
@@ -110,7 +113,7 @@ public static class ExtrasProbe
             RunningOverlays = overlays.Result ?? [],
             OverlaysUnread = overlays.Result is null,
             ServicesPresent = services.Result ?? new HashSet<string>(),
-            Nvidia = nvidia.Result,
+            Nvidia = CombineNvidia(nvidia.Result, nvidiaDisplays.Result),
             Programs = programs.Result ?? [],
             StartupPrograms = startup.Result,
             DiskHealth = disks.Result ?? [],
@@ -215,11 +218,13 @@ public static class ExtrasProbe
         var entries = runKeys.Result.Concat(folders.Result).Concat(tasks.Result).Where(Startup.StartupTweaks.CountsForF16)
             .Where(e => !(e.Kind == Startup.StartupKind.LogonTask && e.Name.StartsWith(@"Microsoft\", StringComparison.OrdinalIgnoreCase)))
             .ToList();
-        return entries.AsParallel().AsOrdered().WithDegreeOfParallelism(4)
-            .Where(e => e.RunsScriptHost || !Startup.SignatureVerifier.Verify(e.ImagePath).IsMicrosoft)
+        var names = entries.AsParallel().AsOrdered().WithDegreeOfParallelism(Startup.SignatureVerifier.Parallelism)
+            .Where(e => e.RunsScriptHost || !Startup.SignatureVerifier.VerifyRemembered(e.ImagePath).IsMicrosoft)
             .Select(e => e.Name)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+        Startup.SignatureVerifier.SaveRemembered();
+        return names;
     }
 
     // ---------------- MSI capability ----------------
@@ -284,43 +289,63 @@ public static class ExtrasProbe
 
     // ---------------- NVIDIA ----------------
 
-    private static NvidiaInfo? ReadNvidia(IReadOnlyList<DisplayInfo>? displays)
+    /// <summary>The global driver settings, read at once; <see cref="NvidiaInfo"/> follows with the displays (<see cref="ReadNvidiaDisplays"/>).</summary>
+    private sealed record NvidiaGlobals(uint? FrameRateLimit, uint? VSync, uint? PState, uint? BatteryBoost, uint? Vrr, bool SettingsRead);
+
+    private static NvidiaInfo? CombineNvidia(NvidiaGlobals? globals, Dictionary<string, NvidiaVrr>? displays) =>
+        globals is null ? null
+            : new NvidiaInfo(Nvapi.DriverVersion(), globals.FrameRateLimit, globals.VSync, globals.PState, globals.BatteryBoost, globals.Vrr,
+                displays ?? new Dictionary<string, NvidiaVrr>(StringComparer.OrdinalIgnoreCase)) { SettingsRead = globals.SettingsRead };
+
+    /// <summary>G-SYNC state per NVIDIA display; needs the display probe, unlike the settings, which do not wait for it.</summary>
+    private static Dictionary<string, NvidiaVrr> ReadNvidiaDisplays(IReadOnlyList<DisplayInfo>? displays)
     {
-        if (!Nvapi.Available) return null;
-        uint? frl = null, vsync = null, pstate = null, battery = null, vrr = null;
-        // False when the global settings could not be read: their nulls then mean "unknown", not the driver default.
-        var settingsRead = true;
-        try
-        {
-            using var s = new Nvapi.Session();
-            var baseProfile = s.BaseProfile();
-            // Not set anywhere is the driver default (null); any other failed status is a read that did not work.
-            uint? Global(uint id)
-            {
-                var status = s.GetStatus(baseProfile, id, out var value, out _);
-                if (status == Nvapi.Ok) return value;
-                if (status != Nvapi.SettingNotFound)
-                {
-                    settingsRead = false;
-                    Log.Warn("scan", $"NVAPI DRS setting 0x{id:X8}: status {status}");
-                }
-                return null;
-            }
-            frl = Global(Nvapi.SettingFrameRateLimiter);
-            vsync = Global(Nvapi.SettingVSyncMode);
-            pstate = Global(Nvapi.SettingPreferredPState);
-            battery = s.GetEffective(baseProfile, Nvapi.SettingBatteryBoostFps);
-            vrr = s.GetEffective(baseProfile, Nvapi.SettingVrrMode);
-        }
-        catch (Exception ex)
-        {
-            settingsRead = false;
-            Log.Warn("scan", $"NVAPI DRS: {ex.Message}");
-        }
         var perDisplay = new Dictionary<string, NvidiaVrr>(StringComparer.OrdinalIgnoreCase);
+        if (!Nvapi.Available) return perDisplay;
         foreach (var d in displays ?? [])
             if (d.AdapterVendor == Vendor.Nvidia && Nvapi.VrrInfo(d.GdiName) is { } v)
                 perDisplay[d.GdiName] = new NvidiaVrr(v.Enabled, v.Possible, v.Requested, v.InVrrMode);
-        return new NvidiaInfo(Nvapi.DriverVersion(), frl, vsync, pstate, battery, vrr, perDisplay) { SettingsRead = settingsRead };
+        return perDisplay;
+    }
+
+    /// <summary>
+    /// Through the shared read session (<see cref="Actions.SystemNvidiaSettings.ReadShared"/>): the tweak detection that
+    /// follows the scan reads the same database and finds it loaded.
+    /// </summary>
+    private static NvidiaGlobals? ReadNvidiaSettings()
+    {
+        if (!Nvapi.Available) return null;
+        try
+        {
+            return Actions.SystemNvidiaSettings.ReadShared(s =>
+            {
+                // False when a global setting could not be read: its null then means "unknown", not the driver default.
+                var settingsRead = true;
+                var baseProfile = s.BaseProfile();
+                // Not set anywhere is the driver default (null); any other failed status is a read that did not work.
+                uint? Global(uint id)
+                {
+                    var status = s.GetStatus(baseProfile, id, out var value, out _);
+                    if (status == Nvapi.Ok) return value;
+                    if (status != Nvapi.SettingNotFound)
+                    {
+                        settingsRead = false;
+                        Log.Warn("scan", $"NVAPI DRS setting 0x{id:X8}: status {status}");
+                    }
+                    return null;
+                }
+                var frl = Global(Nvapi.SettingFrameRateLimiter);
+                var vsync = Global(Nvapi.SettingVSyncMode);
+                var pstate = Global(Nvapi.SettingPreferredPState);
+                var battery = s.GetEffective(baseProfile, Nvapi.SettingBatteryBoostFps);
+                var vrr = s.GetEffective(baseProfile, Nvapi.SettingVrrMode);
+                return new NvidiaGlobals(frl, vsync, pstate, battery, vrr, settingsRead);
+            });
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("scan", $"NVAPI DRS: {ex.Message}");
+            return new NvidiaGlobals(null, null, null, null, null, SettingsRead: false);
+        }
     }
 }

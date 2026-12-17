@@ -85,8 +85,8 @@ public enum EarlyRead
     WithScan,
 
     /// <summary>
-    /// Opens the NVIDIA driver settings, which stay open for a few seconds: read right after the hardware probes, whose
-    /// own NVIDIA read must not run at the same time (the driver settings are never opened twice at once).
+    /// Reads the NVIDIA driver settings: right after the hardware probes, in the session their own NVIDIA read opened
+    /// (<see cref="SystemNvidiaSettings.ReadShared"/>, which never opens the settings twice at once).
     /// </summary>
     AfterScan,
 }

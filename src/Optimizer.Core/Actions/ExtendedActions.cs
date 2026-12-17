@@ -590,17 +590,31 @@ public sealed class SystemNetworkManager : INetworkManager
 public sealed class SystemNvidiaSettings : INvidiaSettings
 {
     private static readonly TimeSpan ReadSessionLifetime = TimeSpan.FromSeconds(10);
-    private readonly Lock _gate = new();
-    private Nvapi.Session? _readSession;
-    private DateTime _readSessionOpened;
+
+    // One session for the whole process: the scan's own NVIDIA read (ExtrasProbe) and the tweak detection right after it
+    // share it, instead of loading the settings database twice (about a quarter of a second each). The gate also keeps the
+    // database from being opened twice at once.
+    private static readonly Lock Gate = new();
+    private static Nvapi.Session? _readSession;
+    private static DateTime _readSessionOpened;
 
     public bool Available => Nvapi.Available;
 
     public bool DriverInstalled => File.Exists(Path.Combine(Environment.SystemDirectory, "nvapi64.dll"));
 
-    public uint? ReadOwn(string profile, uint settingId)
+    public uint? ReadOwn(string profile, uint settingId) => ReadShared(s =>
     {
-        lock (_gate)
+        var p = profile == "global" ? s.BaseProfile() : s.ProfileForExe(profile, create: false);
+        return p == IntPtr.Zero ? null : s.GetOwn(p, settingId);
+    });
+
+    /// <summary>
+    /// Reads through the shared session, opened when there is none or it is older than <see cref="ReadSessionLifetime"/>.
+    /// Only reads: a write opens its own session and drops this one.
+    /// </summary>
+    public static T ReadShared<T>(Func<Nvapi.Session, T> read)
+    {
+        lock (Gate)
         {
             if (_readSession is null || DateTime.UtcNow - _readSessionOpened > ReadSessionLifetime)
             {
@@ -608,13 +622,11 @@ public sealed class SystemNvidiaSettings : INvidiaSettings
                 _readSession = new Nvapi.Session();
                 _readSessionOpened = DateTime.UtcNow;
             }
-            var s = _readSession;
-            var p = profile == "global" ? s.BaseProfile() : s.ProfileForExe(profile, create: false);
-            return p == IntPtr.Zero ? null : s.GetOwn(p, settingId);
+            return read(_readSession);
         }
     }
 
-    private void DropReadSession()
+    private static void DropReadSession()
     {
         _readSession?.Dispose();
         _readSession = null;
@@ -624,7 +636,7 @@ public sealed class SystemNvidiaSettings : INvidiaSettings
     {
         // The whole write holds the gate: a read that arrives meanwhile waits and then opens a session that sees the
         // saved values, instead of loading the old ones and keeping them for ReadSessionLifetime.
-        lock (_gate)
+        lock (Gate)
         {
             DropReadSession();
             using var s = new Nvapi.Session();

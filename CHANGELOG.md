@@ -12,6 +12,8 @@
 
 ### Changed
 
+- **Faster start:** after the first scan, Startup, Services and tasks, Install and update, Remove apps and Cleanup load their lists side by side, ready about 4 seconds sooner. Signature checks are remembered per file until it changes (elevated only, for 30 days, cleared by a Windows update), so later starts skip most of them; the scan opens NVIDIA's settings once.
+- **Drivers:** the list reads the device data Device Manager shows, in about a tenth of a second instead of more than one, with device names in your Windows language.
 - **Layout:** driver ages and "Already set" next to the details pane stay on one line, the note under a selected setting uses the pane's full width, Remove apps folds its head in short windows as Tweaks does, and System info shows driver and BIOS dates in your date format.
 - **Short windows:** below about 800 px of height, Tweaks and Startup fold their title, intro and the lines under the search box while the list is scrolled, so a 1280 x 720 screen shows more rows; at the top of the list they are back.
 - **Windows install media:** a failed build says what it left: the download or the finished image kept for Resume, or that its work files are gone and Build ISO starts over.
@@ -55,6 +57,7 @@
 
 ### Fixed
 
+- **Drivers:** a driver date up to the 12th of a month no longer shows day and month swapped (8 November was shown as 11 August), and NVIDIA's HD Audio driver names NVIDIA as its maker instead of Microsoft.
 - **Leftovers from other tweak tools:** a boot configuration that could not be read shows "Unknown", not "None", and says what to do; its fix names the right Tweaks group.
 - **Navigation rail:** the number in a badge sits in the middle of its circle, no longer one pixel low.
 - **Storage:** an analysis that opened on another tab no longer ends in an error message from the folder path above the map.

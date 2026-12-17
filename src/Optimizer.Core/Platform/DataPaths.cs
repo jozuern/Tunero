@@ -93,6 +93,9 @@ public static class DataPaths
     public static string Temp => Path.Combine(Root, "temp");
     public static string StartupSnapshot => Path.Combine(Root, "startup-snapshot.json");
     public static string TcpIpResetLog => Path.Combine(Root, "tcpip-reset.log");
+
+    /// <summary>Signature results the lists reuse in later sessions (<see cref="Startup.SignatureVerifier.RememberIn"/>; elevated only).</summary>
+    public static string Signatures => Path.Combine(Root, "signatures.txt");
 }
 
 /// <summary>The running app's version (the version the pre-commit hook raises).</summary>

@@ -1,5 +1,4 @@
-using System.Globalization;
-using Optimizer.Core.Hardware;
+using Optimizer.Core.Interop;
 
 namespace Optimizer.Core.Apps;
 
@@ -11,35 +10,93 @@ public sealed record DriverRow(string Device, string Class, string? Provider, st
 /// <summary>
 /// Drivers that matter for gaming (graphics, network, audio, storage controllers, Bluetooth, chipset packages) with
 /// their age and where to update them. Read-only; the app never installs drivers itself.
+/// <para>
+/// Read from the device manager (cfgmgr32, the properties Device Manager shows) and not from WMI's Win32_PnPSignedDriver:
+/// that query took more than a second (it reads every device's driver before filtering), and on the test PC it reported
+/// day and month swapped for driver dates up to the 12th (11 August for a driver Device Manager dates 8 November).
+/// </para>
 /// </summary>
 public static class DriverInventory
 {
-    private static readonly string[] Classes = ["DISPLAY", "NET", "MEDIA", "SCSIADAPTER", "HDC", "BLUETOOTH", "SYSTEM"];
+    private static readonly (string Name, Guid Guid)[] Classes =
+    [
+        ("DISPLAY", new("4d36e968-e325-11ce-bfc1-08002be10318")),
+        ("NET", new("4d36e972-e325-11ce-bfc1-08002be10318")),
+        ("MEDIA", new("4d36e96c-e325-11ce-bfc1-08002be10318")),
+        ("SCSIADAPTER", new("4d36e97b-e325-11ce-bfc1-08002be10318")),
+        ("HDC", new("4d36e96a-e325-11ce-bfc1-08002be10318")),
+        ("BLUETOOTH", new("e0cbf06c-cd8b-4647-bb8a-263b43f0f974")),
+        ("SYSTEM", new("4d36e97d-e325-11ce-bfc1-08002be10318")),
+    ];
+
+    // DEVPKEY_Device_* and DEVPKEY_Device_Driver* (devpkey.h).
+    private static readonly Guid DeviceProperties = new("a45c254e-df1c-4efd-8020-67d146a850e0");
+    private static readonly Guid DriverProperties = new("a8b865dd-2e3d-4094-ad97-e593a70c75d6");
+    private const uint PidDeviceDesc = 2, PidManufacturer = 13, PidDriverDate = 2, PidDriverVersion = 3, PidDriverInfPath = 5, PidDriverProvider = 9;
+    private const uint DevPropTypeString = 0x12, DevPropTypeFiletime = 0x10;
 
     public static IReadOnlyList<DriverRow> Read()
     {
-        var where = string.Join(" OR ", Classes.Select(c => $"DeviceClass = '{c}'"));
         var rows = new List<DriverRow>();
-        foreach (var r in Wmi.Query($"SELECT DeviceName, DeviceClass, DriverProviderName, Manufacturer, DriverVersion, DriverDate, InfName, DeviceID FROM Win32_PnPSignedDriver WHERE {where}"))
+        foreach (var (cls, guid) in Classes)
         {
-            var name = r.Str("DeviceName");
-            var cls = r.Str("DeviceClass");
-            var inf = r.Str("InfName");
-            if (name.Length == 0) continue;
-            // SYSTEM has hundreds of inbox devices; only third-party packages (chipset, ME, serial IO) are interesting there.
-            if (cls == "SYSTEM" && !inf.StartsWith("oem", StringComparison.OrdinalIgnoreCase)) continue;
-            // Virtual adapters (VPN, Hyper-V) are not hardware.
-            var id = r.Str("DeviceID");
-            if (cls == "NET" && !(id.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase) || id.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase))) continue;
-            rows.Add(new DriverRow(name, cls, NullIfEmpty(r.Str("DriverProviderName")), NullIfEmpty(r.Str("Manufacturer")), NullIfEmpty(r.Str("DriverVersion")),
-                ParseCimDate(r.Str("DriverDate")), NullIfEmpty(inf), id));
+            foreach (var id in PresentDevices(guid))
+            {
+                if (Native.CM_Locate_DevNodeW(out var dev, id, 0) != Native.CrSuccess) continue;
+                var inf = Text(dev, DriverProperties, PidDriverInfPath) ?? "";
+                // SYSTEM has hundreds of inbox devices; only third-party packages (chipset, ME, serial IO) are interesting there.
+                if (cls == "SYSTEM" && !inf.StartsWith("oem", StringComparison.OrdinalIgnoreCase)) continue;
+                // Virtual adapters (VPN, Hyper-V) are not hardware.
+                if (cls == "NET" && !(id.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase) || id.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase))) continue;
+                var name = Text(dev, DeviceProperties, PidDeviceDesc);
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                rows.Add(new DriverRow(name, cls, NullIfEmpty(Text(dev, DriverProperties, PidDriverProvider)), NullIfEmpty(Text(dev, DeviceProperties, PidManufacturer)),
+                    NullIfEmpty(Text(dev, DriverProperties, PidDriverVersion)), Date(dev), NullIfEmpty(inf), id.ToUpperInvariant()));
+            }
         }
-        return rows.DistinctBy(d => (d.Device, d.Version)).OrderBy(d => Array.IndexOf(Classes, d.Class)).ThenBy(d => d.Device, StringComparer.CurrentCultureIgnoreCase).ToList();
+        return rows.DistinctBy(d => (d.Device, d.Version)).OrderBy(d => Array.FindIndex(Classes, c => c.Name == d.Class))
+            .ThenBy(d => d.Device, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
-    /// <summary>Driver dates are calendar dates ("20240517000000.******+000"): take the date part, no time zone shift.</summary>
-    public static DateTime? ParseCimDate(string? cim) =>
-        cim is { Length: >= 8 } && DateTime.TryParseExact(cim[..8], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
+    /// <summary>Instance ids of the devices of a setup class that are present now.</summary>
+    private static IEnumerable<string> PresentDevices(Guid setupClass)
+    {
+        var filter = setupClass.ToString("B");
+        // The list can grow between the two calls (a device plugged in): ask again with the new size.
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            if (Native.CM_Get_Device_ID_List_SizeW(out var length, filter, Native.CmGetIdListFilterClassPresent) != Native.CrSuccess || length == 0) return [];
+            var buffer = new char[length];
+            var cr = Native.CM_Get_Device_ID_ListW(filter, buffer, length, Native.CmGetIdListFilterClassPresent);
+            if (cr == Native.CrSuccess) return new string(buffer).Split('\0', StringSplitOptions.RemoveEmptyEntries);
+            if (cr != CrBufferSmall) return [];
+        }
+        return [];
+    }
+
+    private const uint CrBufferSmall = 0x1A;
+
+    private static string? Text(uint dev, Guid fmtid, uint pid)
+    {
+        var key = new Native.DEVPROPKEY { fmtid = fmtid, pid = pid };
+        uint size = 0;
+        Native.CM_Get_DevNode_PropertyW(dev, ref key, out _, null, ref size, 0);
+        if (size < 2) return null;
+        var buffer = new byte[size];
+        if (Native.CM_Get_DevNode_PropertyW(dev, ref key, out var type, buffer, ref size, 0) != Native.CrSuccess || type != DevPropTypeString) return null;
+        return System.Text.Encoding.Unicode.GetString(buffer, 0, (int)size).TrimEnd('\0');
+    }
+
+    /// <summary>The driver date (a FILETIME the device manager keeps); its calendar date as written, without a time zone shift.</summary>
+    private static DateTime? Date(uint dev)
+    {
+        var key = new Native.DEVPROPKEY { fmtid = DriverProperties, pid = PidDriverDate };
+        uint size = 8;
+        var buffer = new byte[8];
+        if (Native.CM_Get_DevNode_PropertyW(dev, ref key, out var type, buffer, ref size, 0) != Native.CrSuccess || type != DevPropTypeFiletime || size != 8) return null;
+        var ticks = BitConverter.ToInt64(buffer, 0);
+        return ticks <= 0 ? null : DateTime.FromFileTimeUtc(ticks).Date;
+    }
 
     /// <summary>Where to get a newer driver: the chip vendor for graphics, else the mainboard or laptop maker.</summary>
     public static string? UpdateUrl(DriverRow d, string? boardSupportUrl)

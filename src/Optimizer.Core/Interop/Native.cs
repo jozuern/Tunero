@@ -280,6 +280,15 @@ internal static partial class Native
     [DllImport("cfgmgr32.dll")]
     internal static extern uint CM_Get_Parent(out uint parentDevInst, uint devInst, uint flags);
 
+    /// <summary>CM_GETIDLIST_FILTER_CLASS (the filter is a setup class GUID) and CM_GETIDLIST_FILTER_PRESENT (devices present now).</summary>
+    internal const uint CmGetIdListFilterClassPresent = 0x200 | 0x100;
+
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    internal static extern uint CM_Get_Device_ID_List_SizeW(out uint length, string filter, uint flags);
+
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    internal static extern uint CM_Get_Device_ID_ListW(string filter, char[] buffer, uint length, uint flags);
+
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
     internal static extern uint CM_Get_Device_IDW(uint devInst, char[] buffer, int bufferLen, uint flags);
 

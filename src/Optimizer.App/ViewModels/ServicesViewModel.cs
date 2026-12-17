@@ -197,11 +197,14 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
     {
         var list = ServiceManager.List(services.Context.Services, CatalogData.Current.Services);
         // Signature decides "Microsoft" for services the catalog does not explain.
-        return list.AsParallel().WithDegreeOfParallelism(4).Select(r => r.Note is null ? r with { Signature = SignatureVerifier.Verify(r.File) } : r).ToList();
+        var rows = list.AsParallel().AsOrdered().WithDegreeOfParallelism(SignatureVerifier.Parallelism)
+            .Select(r => r.Note is null ? r with { Signature = SignatureVerifier.VerifyRemembered(r.File) } : r).ToList();
+        SignatureVerifier.SaveRemembered();
+        return rows;
     };
 
     /// <summary>Who signed a task's file (the verifier caches the files); tests give their own.</summary>
-    internal Func<string?, SignatureInfo> VerifySignature { get; init; } = SignatureVerifier.Verify;
+    internal Func<string?, SignatureInfo> VerifySignature { get; init; } = SignatureVerifier.VerifyRemembered;
 
     protected override async Task LoadAsync()
     {
@@ -234,9 +237,11 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
     {
         var scanner = new StartupScanner(services.Context.Registry, services.Context.Tasks, services.ProfilePath);
         var verify = VerifySignature;
-        return tasks.AsParallel().WithDegreeOfParallelism(4).Select(t => (t.Path, Check: CheckTask(t, scanner.TaskActions(t), verify)))
+        var checks = tasks.AsParallel().WithDegreeOfParallelism(SignatureVerifier.Parallelism).Select(t => (t.Path, Check: CheckTask(t, scanner.TaskActions(t), verify)))
             .GroupBy(x => x.Path, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First().Check, StringComparer.OrdinalIgnoreCase);
+        SignatureVerifier.SaveRemembered();
+        return checks;
     }
 
     /// <summary>

@@ -103,19 +103,23 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     /// <summary>
     /// After the first scan, the pages that read slow data of their own (startup entries, services, programs and
-    /// drivers, AppX packages, folder sizes) load it in the background, one after another and only while the window is
-    /// idle, so they open with their rows instead of a loading state. Everything here only reads; a page the user opens
-    /// meanwhile starts its own load at once. Tools is not among them: its two DISM lists take about 12 seconds of
-    /// processor time when elevated, too much to spend on every start for a page that is opened rarely. Storage is not
-    /// among them either: it reads nothing but the drive list until Analyze is pressed.
+    /// drivers, AppX packages, folder sizes) load it in the background, each starting when the window is idle, so they
+    /// open with their rows instead of a loading state. Their reads overlap: most of the time is spent waiting for Windows
+    /// (WMI, PowerShell, the folders, signatures of files that changed since the last session), and one after another
+    /// they took about 5 seconds. Everything here only reads; a page the user opens meanwhile joins its load. Tools is not
+    /// among them: its two DISM lists take about 12 seconds of processor time when elevated, too much to spend on every
+    /// start for a page that is opened rarely. Storage is not among them either: it reads nothing but the drive list
+    /// until Analyze is pressed.
     /// </summary>
     public async Task PreloadPagesAsync()
     {
+        var loads = new List<Task>();
         foreach (var page in new PageViewModel[] { Startup, ServicesPage, Apps, Debloat, Cleanup })
         {
             await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-            await page.EnsureLoadedAsync();
+            loads.Add(page.EnsureLoadedAsync());
         }
+        await Task.WhenAll(loads);
     }
 
     public AppServices Services => _services;

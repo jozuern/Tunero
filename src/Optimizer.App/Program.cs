@@ -54,6 +54,9 @@ public static class Program
             return Refuse(string.Format(Text("Startup_DataFolderUnsafe"), DataPaths.Root));
         }
         Log.EnableFile();
+        // Signature results of earlier sessions are trusted only from the locked data folder of the elevated app; without
+        // elevation it is the user's own folder, which any program can write to.
+        if (DataPaths.ProcessIsElevated) Optimizer.Core.Startup.SignatureVerifier.RememberIn(DataPaths.Signatures);
         if (DataPaths.MovedFrom is { } oldFolder) Log.Info("app", "data folder moved to the new name", new { from = oldFolder, to = DataPaths.Root });
         // Tools started elevated get an admin-only TEMP instead of the user's (DISM, installers and uninstallers run
         // code from their TEMP).

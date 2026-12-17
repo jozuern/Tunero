@@ -206,7 +206,10 @@ public abstract partial class PageViewModel : ObservableObject
                 }
             }
             if (fullLoad) _loadedFrom = Owner.Profile;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             await (fullLoad ? LoadAsync() : RelabelAsync());
+            // For the --perf report: which page's read the background preload waits on.
+            Log.Debug("page", $"{GetType().Name} {(fullLoad ? "loaded" : "relabeled")}", new { ms = watch.ElapsedMilliseconds });
         }
         catch (Exception ex)
         {

@@ -342,6 +342,23 @@ public class DebloatServicesAppsTests
     }
 
     [Fact]
+    [Trait("Category", "Hardware")]
+    public void DriversOnThisPcComeFromTheDeviceManager()
+    {
+        // Read only. Every PC has a display adapter and a storage controller with a driver.
+        var drivers = DriverInventory.Read();
+        Assert.Contains(drivers, d => d.Class == "DISPLAY");
+        Assert.Contains(drivers, d => d.Class is "SCSIADAPTER" or "HDC");
+        Assert.All(drivers, d =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(d.Device));
+            Assert.Equal(d.DeviceId.ToUpperInvariant(), d.DeviceId);
+            Assert.False(d.Class == "SYSTEM" && d.Inf?.StartsWith("oem", StringComparison.OrdinalIgnoreCase) != true, $"inbox system device listed: {d.Device}");
+            Assert.True(d.Date is null || (d.Date.Value.Year >= 1968 && d.Date.Value <= DateTime.Today.AddDays(1)), $"{d.Device}: {d.Date}");
+        });
+    }
+
+    [Fact]
     public void WingetSafetyAndCatalog()
     {
         Assert.All(CatalogData.Current.Apps.Apps, a => Assert.True(Winget.IsSafeId(a.Id), a.Id));
@@ -356,7 +373,6 @@ public class DebloatServicesAppsTests
         var signal = CatalogData.Current.Apps.Apps.Single(a => a.Id == "OpenWhisperSystems.Signal");
         Assert.True(signal.IsInstalled([new Hardware.Probes.InstalledProgram("Signal 7.40.0", "7.40.0", "Signal Messenger, LLC", true)]));
         Assert.False(signal.IsInstalled([new Hardware.Probes.InstalledProgram("SignalRGB", "2.4", "WhirlwindFX", false)]));
-        Assert.Equal(new DateTime(2024, 5, 17), DriverInventory.ParseCimDate("20240517000000.******+000"));
     }
 
     [Fact]
