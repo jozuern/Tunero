@@ -13,7 +13,7 @@
 
 ### Changed
 
-- **Faster:** pages load about 4 seconds sooner after the first scan, and most pages, Install and update among them, open in about a third of the time the first time: Tunero prepares them while you are not using the window. The driver list loads in a tenth of a second, and signature checks are remembered for up to 30 days. A change is done sooner: the rescan after it keeps the NVIDIA settings it read (half its time), so changes made in the NVIDIA app show after Scan again.
+- **Faster:** pages load about 4 seconds sooner after the first scan, and most pages, Install and update among them, open in about a third of the time the first time: Tunero prepares them while you are not using the window. The driver list loads in a tenth of a second, and signature checks are remembered for up to 30 days. A change is done sooner: the rescan after it keeps the NVIDIA settings it read (half its time), so changes made in the NVIDIA app show after Scan again. Tools lists the Windows features in about 3 seconds instead of 10.
 - **Clearer changes:** Apply recommended and Undo all list the changes before they run, Undo all says what it could not undo and why, and the first change of a session mentions the restore point.
 - **Counts that add up** on the Overview and Tweaks; after Apply recommended the Overview links to what changed and names what failed.
 - **Tweaks and Search:** search finds registry value names, guide words and everyday words, German umlauts match again, and a disputed rating draws pale bars with the reason.

@@ -178,8 +178,15 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     {
         RebuildTexts();
         await LoadPriorityRulesAsync();
-        _featureStates = await Task.Run(() => OptionalFeatureAction.ReadAll(services.Context.Processes)
-            .Concat(OptionalCapabilityAction.ReadAll(services.Context.Processes)).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase));
+        // Side by side: the features come from WMI in about 2 seconds while DISM lists the capabilities (about 3 seconds
+        // in all instead of 10 one after the other). Without administrator rights DISM fails, as before, and the page
+        // says so instead of listing features nobody can switch.
+        var processes = services.Context.Processes;
+        var features = Task.Run(() => services.Elevation.IsElevated
+            ? OptionalFeatureAction.ReadAllQuick(processes, services.Context.Registry)
+            : OptionalFeatureAction.ReadAll(processes));
+        var capabilities = Task.Run(() => OptionalCapabilityAction.ReadAll(processes));
+        _featureStates = (await features).Concat(await capabilities).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase);
         ShowFeatures(_featureStates);
     }
 

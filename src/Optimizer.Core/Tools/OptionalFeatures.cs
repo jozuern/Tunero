@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Optimizer.Core.Actions;
+using Optimizer.Core.Logging;
 using Optimizer.Core.Tweaks;
 
 namespace Optimizer.Core.Tools;
@@ -108,6 +109,37 @@ public sealed partial class OptionalFeatureAction : TweakAction
         }
         return map;
     }
+
+    /// <summary>
+    /// The same states, read quickly: Win32_OptionalFeature answers in about 2 seconds where DISM's list takes about 8
+    /// (measured in the test VM, where both gave the same state for all 135 features; Disabled with Payload Removed is
+    /// its Absent). It knows no pending states, though: while servicing waits for a restart, a feature changed before it
+    /// could show its old state, so DISM reads them then, and also when WMI gives no answer.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> ReadAllQuick(IProcessRunner processes, IRegistryRoots registry,
+        Func<IEnumerable<(string Name, int InstallState)>>? wmi = null)
+    {
+        using (var pending = registry.Open(Hive.Machine, Findings.Checks.RestartPendingCheck.ServicingKey, writable: false))
+            if (pending is not null) return ReadAll(processes);
+        try
+        {
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            // 1 enabled, 2 disabled, 3 absent (payload removed); 4 unknown is left out, as DISM's other states are
+            foreach (var (name, state) in (wmi ?? ReadWmi)())
+                if (state is 1 or 2 or 3) map[name] = state == 1 ? "Enabled" : "Disabled";
+            if (map.Count > 0) return map;
+            Log.Warn("tools", "Win32_OptionalFeature listed no features, reading them with DISM");
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("tools", $"Win32_OptionalFeature failed, reading the features with DISM: {ex.Message}");
+        }
+        return ReadAll(processes);
+    }
+
+    internal static IEnumerable<(string Name, int InstallState)> ReadWmi() =>
+        Hardware.Wmi.Query("SELECT Name, InstallState FROM Win32_OptionalFeature")
+            .Select(row => (Hardware.Wmi.Str(row, "Name"), Hardware.Wmi.Int(row, "InstallState") ?? 0));
 
     public static bool IsSafeName(string name) => name.Length is > 0 and < 128 && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.');
 
