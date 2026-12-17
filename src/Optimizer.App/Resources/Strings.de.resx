@@ -1959,10 +1959,6 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_RemoveAppsDetail" xml:space="preserve"><value>Kein Konto auf dem neuen PC bekommt die angehakten Apps. Sobald der neue PC online ist, können Windows oder der Microsoft Store einige davon wieder installieren; die Seite „Apps entfernen“ in Tunero entfernt sie dann erneut.</value></data>
   <data name="Media_AppsChosen" xml:space="preserve"><value>{0} von {1} ausgewählt</value></data>
   <data name="Media_AppsGroupAll" xml:space="preserve"><value>Alle auswählen: {0}</value></data>
-  <data name="Media_PartsTitle" xml:space="preserve"><value>Optionale Windows-Bestandteile entfernen</value></data>
-  <data name="Media_PartsText" xml:space="preserve"><value>Angehakte Bestandteile werden im Abbild entfernt oder abgeschaltet; du kannst sie später wieder hinzufügen.</value></data>
-  <data name="Media_PartsDetail" xml:space="preserve"><value>Nach der Installation lassen sich die meisten Bestandteile mit dem Befehl DISM /Add-Capability wieder hinzufügen (er lädt sie von Windows Update), Recall mit Enable-WindowsOptionalFeature.</value></data>
-  <data name="Media_PartsSummary" xml:space="preserve"><value>Zu entfernende Windows-Bestandteile: {0}</value></data>
   <data name="Media_AppsFromDownload" xml:space="preserve"><value>Alle Apps, die ein Abbild von Microsoft enthalten kann: Tunero weiß noch nicht, welche davon dieser Download enthält. Es liest das Abbild beim Erstellen und überspringt Apps, die fehlen; eine App, die du hier nicht anhakst, ist also vielleicht trotzdem nicht auf dem neuen PC. Apps, die Teil von Windows sind (etwa der Store), stehen nie in der Liste und bleiben immer.</value></data>
   <data name="Media_AppsReading" xml:space="preserve"><value>Es wird gelesen, welche Apps diese Edition deiner ISO enthält</value></data>
   <data name="Media_AppsFromIso" xml:space="preserve"><value>Apps, die diese Edition deiner ISO enthält: {0}. Apps, die fehlen, stehen nicht in der Liste. Apps, die Teil von Windows sind (etwa der Store), stehen nie in der Liste und bleiben immer.</value></data>
@@ -2053,7 +2049,6 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Stage_Check" xml:space="preserve"><value>Download prüfen</value></data>
   <data name="Media_Stage_Unpack" xml:space="preserve"><value>Abbild entpacken</value></data>
   <data name="Media_Stage_Apps" xml:space="preserve"><value>Apps entfernen</value></data>
-  <data name="Media_Stage_Parts" xml:space="preserve"><value>Windows-Bestandteile entfernen</value></data>
   <data name="Media_Stage_Settings" xml:space="preserve"><value>Einstellungen ins Abbild schreiben</value></data>
   <data name="Media_Stage_Shrink" xml:space="preserve"><value>Abbild aufräumen</value></data>
   <data name="Media_Stage_Compress" xml:space="preserve"><value>Abbild komprimieren</value></data>
@@ -2134,7 +2129,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Field_edition" xml:space="preserve"><value>Edition</value></data>
   <data name="Media_Field_imageIndex" xml:space="preserve"><value>Abbild der Edition</value></data>
   <data name="Media_Field_removeApps" xml:space="preserve"><value>Zu entfernende Apps</value></data>
-  <data name="Media_Field_removeParts" xml:space="preserve"><value>Zu entfernende Windows-Bestandteile</value></data>
+  <data name="Media_Field_removeParts" xml:space="preserve"><value>Zu entfernende Windows-Bestandteile (diese Option gibt es nicht mehr)</value></data>
   <data name="Media_Field_skipSetup" xml:space="preserve"><value>Konto und Einrichtungsfragen</value></data>
   <data name="Media_Field_profile" xml:space="preserve"><value>Tunero-Profil</value></data>
   <data name="Media_Field_allowUnsupported" xml:space="preserve"><value>Nicht unterstützte PCs zulassen</value></data>
@@ -2264,7 +2259,6 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Summary_Unreviewed" xml:space="preserve"><value>zu entfernende ungeprüfte Apps: {0}</value></data>
   <data name="Media_Summary_Account" xml:space="preserve"><value>Konto {0}</value></data>
   <data name="Media_Summary_Profile" xml:space="preserve"><value>Profil {0}</value></data>
-  <data name="Media_Summary_Parts" xml:space="preserve"><value>zu entfernende Windows-Bestandteile: {0}</value></data>
   <data name="Media_Summary_Install" xml:space="preserve"><value>zu installierende Apps: {0}</value></data>
   <data name="Media_Summary_Smaller" xml:space="preserve"><value>kleinere ISO-Datei</value></data>
   <data name="Media_Summary_Unsupported" xml:space="preserve"><value>nicht unterstützte PCs zulassen</value></data>

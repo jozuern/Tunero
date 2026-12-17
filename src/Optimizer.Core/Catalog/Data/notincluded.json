@@ -341,6 +341,16 @@
         "de": "Windows hat keine Einstellung, die bei jedem Programmstart eine Affinität setzt; sie lässt sich nur für einen Start oder durch ein Programm im Hintergrund setzen."
       },
       "keywords": ["affinity", "affinität", "cpu affinity", "processor affinity", "kerne zuweisen"]
+    },
+    {
+      "id": "mediaRemoveParts",
+      "doc": "Remove optional Windows parts on the install media",
+      "title": { "en": "Remove optional Windows parts on the install media", "de": "Optionale Windows-Bestandteile auf dem Installationsmedium entfernen" },
+      "reason": {
+        "en": "An ISO built with it stopped during Windows setup in a test, at \"Why did my PC restart?\", and was only 3 MB smaller. Microsoft asks image builders not to remove WordPad, Steps Recorder and Math Recognizer.",
+        "de": "Eine damit erstellte ISO blieb im Test bei der Windows-Einrichtung stehen, weil das Konto nicht angelegt werden konnte, und war nur 3 MB kleiner. Microsoft bittet, WordPad, Schrittaufzeichnung und Mathematikerkennung nicht aus Abbildern zu entfernen."
+      },
+      "keywords": ["wordpad", "steps recorder", "schrittaufzeichnung", "math recognizer", "xps viewer", "handwriting", "handschrifterkennung", "speech", "spracherkennung", "text to speech", "ocr", "optional features", "optionale features", "remove capabilities", "features on demand"]
     }
   ]
 }

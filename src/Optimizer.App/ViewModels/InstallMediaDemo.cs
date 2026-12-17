@@ -28,7 +28,7 @@ internal static class InstallMediaDemo
     /// <summary>Sample minutes per stage for the stage list of a finished sample build.</summary>
     public static readonly IReadOnlyDictionary<MediaStage, int> Minutes = new Dictionary<MediaStage, int>
     {
-        [MediaStage.Download] = 21, [MediaStage.Check] = 1, [MediaStage.Unpack] = 12, [MediaStage.Apps] = 3, [MediaStage.Parts] = 1,
+        [MediaStage.Download] = 21, [MediaStage.Check] = 1, [MediaStage.Unpack] = 12, [MediaStage.Apps] = 3,
         [MediaStage.Settings] = 1, [MediaStage.Shrink] = 2, [MediaStage.Compress] = 9, [MediaStage.Files] = 1, [MediaStage.Iso] = 4,
         [MediaStage.Verify] = 1,
     };

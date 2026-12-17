@@ -47,18 +47,18 @@ public sealed class InstallMediaSummaryTests
 
     /// <summary>
     /// The changes line reads as one sentence in both languages: a capital only at its start and, in German, on the nouns
-    /// (not "Zu entfernende Apps: 8, Zu entfernende Windows-Bestandteile: 2").
+    /// (not "Zu entfernende Apps: 8, Zu entfernende ungeprüfte Apps: 2").
     /// </summary>
     [Theory]
-    [InlineData("en", "Apps to remove: 3, Windows parts to remove: 2, account Anna, profile ", ", apps to install: 1, smaller ISO, allow unsupported PCs")]
-    [InlineData("de", "Zu entfernende Apps: 3, zu entfernende Windows-Bestandteile: 2, Konto Anna, Profil ", ", zu installierende Apps: 1, kleinere ISO-Datei, nicht unterstützte PCs zulassen")]
+    [InlineData("en", "Apps to remove: 3, unreviewed apps to remove: 2, account Anna, profile ", ", apps to install: 1, smaller ISO, allow unsupported PCs")]
+    [InlineData("de", "Zu entfernende Apps: 3, zu entfernende ungeprüfte Apps: 2, Konto Anna, Profil ", ", zu installierende Apps: 1, kleinere ISO-Datei, nicht unterstützte PCs zulassen")]
     public void TheChangesLineReadsAsOneSentence(string language, string start, string end)
     {
         var before = Loc.Instance.Language;
         Loc.Instance.SetLanguage(language);
         try
         {
-            var changes = Changes(Choices(apps: 3, account: "Anna", allowUnsupported: true, profile: "office", install: 1, smaller: true) with { RemoveParts = ["wordpad", "recall"] });
+            var changes = Changes(Choices(apps: 3, account: "Anna", allowUnsupported: true, profile: "office", install: 1, smaller: true, unreviewed: 2));
             Assert.StartsWith(start, changes, StringComparison.Ordinal);
             Assert.EndsWith(end, changes, StringComparison.Ordinal);
             // The first part alone starts with a capital too.
@@ -91,36 +91,6 @@ public sealed class InstallMediaSummaryTests
         Assert.Contains(Loc.Instance.Format("Media_Summary_Install", 3), on, StringComparison.OrdinalIgnoreCase);
         // Apps to install need the Tunero copy (the profile): without it nothing installs them.
         Assert.DoesNotContain(Loc.Instance.Format("Media_Summary_Install", 3), Changes(Choices(apps: 1, install: 3)), StringComparison.OrdinalIgnoreCase);
-    }
-
-    [Fact]
-    public void PartsAppearInTheBarAndTheReviewOnlyWhenChosen()
-    {
-        Assert.DoesNotContain(Loc.Instance.Format("Media_Summary_Parts", 0), Changes(Choices()), StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(InstallMediaSummary.Review(Choices(), "Windows 11 Pro", null).Changes, l => l.Target == Loc.Instance["Media_PartsTitle"]);
-
-        var on = Choices() with { RemoveParts = ["wordpad", "recall"] };
-        Assert.Contains(Loc.Instance.Format("Media_Summary_Parts", 2), Changes(on), StringComparison.OrdinalIgnoreCase);
-        var review = InstallMediaSummary.Review(on, "Windows 11 Pro", null);
-        var line = Assert.Single(review.Changes, l => l.Target == Loc.Instance["Media_PartsTitle"]);
-        Assert.Contains("WordPad", line.After);
-        Assert.Contains("Recall", line.After);
-        Assert.Empty(review.Warnings);
-    }
-
-    [Fact]
-    public void ReviewNamesSpeechRecognitionWhenTextToSpeechTakesItAlong()
-    {
-        var only = InstallMediaSummary.Review(Choices() with { RemoveParts = ["textToSpeech"] }, "Windows 11 Pro", null);
-        // The bar counts what the review names.
-        Assert.Contains(Loc.Instance.Format("Media_Summary_Parts", 2), Changes(Choices() with { RemoveParts = ["textToSpeech"] }), StringComparison.OrdinalIgnoreCase);
-        var line = Assert.Single(only.Changes, l => l.Target == Loc.Instance["Media_PartsTitle"]).After;
-        Assert.Contains(CatalogData.Current.MediaParts.Single(p => p.Id == "textToSpeech").Label("en"), line);
-        Assert.Contains(CatalogData.Current.MediaParts.Single(p => p.Id == "speech").Label("en"), line);
-        // Ticked as well: named once.
-        var both = InstallMediaSummary.Review(Choices() with { RemoveParts = ["textToSpeech", "speech"] }, "Windows 11 Pro", null);
-        var text = Assert.Single(both.Changes, l => l.Target == Loc.Instance["Media_PartsTitle"]).After;
-        Assert.Equal(2, text.Split(", ").Length);
     }
 
     [Fact]
@@ -240,7 +210,6 @@ public sealed class InstallMediaSummaryTests
         ["Region"] = _ => "de-DE",
         ["Keyboard"] = _ => "0407:00000407",
         ["RemoveApps"] = _ => CatalogData.Current.Appx.Apps.Select(a => a.Name).Take(5).ToList(),
-        ["RemoveParts"] = _ => new List<string> { "wordpad" },
     };
 
     private static string BarText(MediaChoices c) => InstallMediaSummary.Bar(c, "Windows 11 Pro", "26300") + "\n" + InstallMediaSummary.BarChanges(c);

@@ -218,14 +218,6 @@ public sealed partial class InstallMediaViewModel
             BuildInstallGroups();
         }
 
-        if (Given("removeParts"))
-        {
-            _partTicks.Clear();
-            _partTicks.UnionWith(f.RemoveParts);
-            RemoveParts = f.RemoveParts.Count > 0;
-            BuildPartRows();
-        }
-
         if (Given("removeUnreviewed"))
         {
             _unreviewedTicks.Clear();
@@ -357,7 +349,6 @@ public sealed partial class InstallMediaViewModel
         _ticks.Clear();
         _installTicks.Clear();
         _unreviewedTicks.Clear();
-        _partTicks.Clear();
         _downloadEdition = null;
         _wantedLanguage = null;
         _wantedIsoEdition = null;
@@ -376,7 +367,6 @@ public sealed partial class InstallMediaViewModel
         PreventDeviceEncryption = false;
         NoReservedStorage = false;
         RemoveUnreviewed = false;
-        RemoveParts = false;
         InstallApps = false;
         AccountNameText = _pc.UserName is { } user && AccountName.Problem(user) is null ? user : "";
         ApplyProfile = CanApplyProfile;

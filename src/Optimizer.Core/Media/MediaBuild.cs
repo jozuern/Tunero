@@ -111,7 +111,6 @@ public sealed partial class MediaBuild(IMediaSteps steps)
         if (ChangesInstallImage(r))
         {
             if (ChangesApps(r)) stages.Add(MediaStage.Apps);
-            if (ChangesParts(r)) stages.Add(MediaStage.Parts);
             if (r.Settings.Any) stages.Add(MediaStage.Settings);
             stages.Add(MediaStage.Shrink);
         }
@@ -120,10 +119,8 @@ public sealed partial class MediaBuild(IMediaSteps steps)
         return stages;
     }
 
-    /// <summary>Whether install.wim is mounted for changes: when apps or parts are removed or settings are written.</summary>
-    private static bool ChangesInstallImage(MediaRequest r) => ChangesApps(r) || ChangesParts(r) || r.Settings.Any;
-
-    private static bool ChangesParts(MediaRequest r) => r.RemoveParts.Count > 0;
+    /// <summary>Whether install.wim is mounted for changes: when apps are removed or settings are written.</summary>
+    private static bool ChangesInstallImage(MediaRequest r) => ChangesApps(r) || r.Settings.Any;
 
     private static bool ChangesApps(MediaRequest r) => r.RemoveApps.Count > 0 || r.RemoveUnreviewed.Count > 0;
 
@@ -250,9 +247,6 @@ public sealed partial class MediaBuild(IMediaSteps steps)
         foreach (var name in r.RemoveUnreviewed)
             if (!DebloatService.IsSafeName(name) || apps.Any(a => a.Matches(name)) || appx.IsProtected(name) || appx.IsUnreviewedExcluded(name))
                 throw new ArgumentException($"{name} cannot be removed as an app nobody reviewed.", nameof(r));
-        ArgumentNullException.ThrowIfNull(r.RemoveParts);
-        foreach (var id in r.RemoveParts)
-            if (MediaParts.Find(CatalogData.Current.MediaParts, id) is null) throw new ArgumentException($"{id} is not an optional Windows part the page offers.", nameof(r));
         ArgumentNullException.ThrowIfNull(r.Settings);
         // Later upgrades without the hardware checks only belong to media that skips them at the installation too.
         if (r.Settings.AllowUnsupportedUpgrades && !r.Answers.AllowUnsupported)

@@ -84,7 +84,9 @@ public sealed record MediaCheckpoint(CheckpointKind Kind, string RequestHash, st
             ["isoIndex"] = r.IsoIndex,
             ["removeApps"] = List(r.RemoveApps),
             ["removeUnreviewed"] = List(r.RemoveUnreviewed),
-            ["removeParts"] = List(r.RemoveParts),
+            // The page no longer removes optional Windows parts (2026-12-17): always none, kept so that builds saved before
+            // still resume. A build saved with parts does not (its list was not empty).
+            ["removeParts"] = new JsonArray(),
             ["compression"] = r.Compression.ToString(),
             ["preventDeviceEncryption"] = r.Settings.PreventDeviceEncryption,
             ["noReservedStorage"] = r.Settings.NoReservedStorage,

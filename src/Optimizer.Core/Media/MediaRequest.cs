@@ -13,7 +13,7 @@ using AppLog = Optimizer.Core.Logging.Log;
 namespace Optimizer.Core.Media;
 
 /// <summary>The stages of a build in their order. Catalog is the page's own step before <see cref="MediaBuild.RunAsync"/>.</summary>
-public enum MediaStage { Catalog, Download, Check, Unpack, Apps, Parts, Settings, Shrink, Compress, Files, Iso, Verify, Cleanup }
+public enum MediaStage { Catalog, Download, Check, Unpack, Apps, Settings, Shrink, Compress, Files, Iso, Verify, Cleanup }
 
 /// <summary>
 /// How the install image is stored on the media. Wim: install.wim with maximum compression (the build is faster).
@@ -43,9 +43,6 @@ public sealed record MediaRequest(
 {
     /// <summary>Package names outside the allowlist, removed only when the image holds exactly that name (<see cref="MediaChoices.UnreviewedApps"/>).</summary>
     public IReadOnlyList<string> RemoveUnreviewed { get; init; } = [];
-
-    /// <summary>Optional Windows parts to remove from install.wim, by mediaparts.json id (<see cref="MediaPart"/>); none by default.</summary>
-    public IReadOnlyList<string> RemoveParts { get; init; } = [];
 
     /// <summary>How the install image is stored on the media (<see cref="MediaCompression"/>).</summary>
     public MediaCompression Compression { get; init; } = MediaCompression.Wim;

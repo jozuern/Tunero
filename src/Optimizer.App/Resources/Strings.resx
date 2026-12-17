@@ -1959,10 +1959,6 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_RemoveAppsDetail" xml:space="preserve"><value>No account on the new PC gets the apps you tick. Once the new PC is online, Windows or the Microsoft Store can install some of them again; the Remove apps page in Tunero removes them again.</value></data>
   <data name="Media_AppsChosen" xml:space="preserve"><value>{0} of {1} chosen</value></data>
   <data name="Media_AppsGroupAll" xml:space="preserve"><value>Select all: {0}</value></data>
-  <data name="Media_PartsTitle" xml:space="preserve"><value>Remove optional Windows parts</value></data>
-  <data name="Media_PartsText" xml:space="preserve"><value>Ticked parts are removed or turned off in the image; you can add them back later.</value></data>
-  <data name="Media_PartsDetail" xml:space="preserve"><value>After the installation, most parts come back with the command DISM /Add-Capability (it downloads them from Windows Update), Recall with Enable-WindowsOptionalFeature.</value></data>
-  <data name="Media_PartsSummary" xml:space="preserve"><value>Windows parts to remove: {0}</value></data>
   <data name="Media_AppsFromDownload" xml:space="preserve"><value>Every app a Microsoft image can hold: Tunero does not know yet which of them this download holds. It reads the image while it builds and skips the apps it does not have, so an app you leave unticked here may still not be on the new PC. Apps that are parts of Windows (such as the Store) are never listed and always stay.</value></data>
   <data name="Media_AppsReading" xml:space="preserve"><value>Reading which apps this edition of your ISO holds</value></data>
   <data name="Media_AppsFromIso" xml:space="preserve"><value>Apps this edition of your ISO holds: {0}. Apps it does not have are not listed. Apps that are parts of Windows (such as the Store) are never listed and always stay.</value></data>
@@ -2053,7 +2049,6 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_Stage_Check" xml:space="preserve"><value>Checking the download</value></data>
   <data name="Media_Stage_Unpack" xml:space="preserve"><value>Unpacking the image</value></data>
   <data name="Media_Stage_Apps" xml:space="preserve"><value>Removing apps</value></data>
-  <data name="Media_Stage_Parts" xml:space="preserve"><value>Removing Windows parts</value></data>
   <data name="Media_Stage_Settings" xml:space="preserve"><value>Writing settings into the image</value></data>
   <data name="Media_Stage_Shrink" xml:space="preserve"><value>Cleaning up the image</value></data>
   <data name="Media_Stage_Compress" xml:space="preserve"><value>Compressing the image</value></data>
@@ -2134,7 +2129,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_Field_edition" xml:space="preserve"><value>Edition</value></data>
   <data name="Media_Field_imageIndex" xml:space="preserve"><value>Image of the edition</value></data>
   <data name="Media_Field_removeApps" xml:space="preserve"><value>Apps to remove</value></data>
-  <data name="Media_Field_removeParts" xml:space="preserve"><value>Windows parts to remove</value></data>
+  <data name="Media_Field_removeParts" xml:space="preserve"><value>Windows parts to remove (this option was removed)</value></data>
   <data name="Media_Field_skipSetup" xml:space="preserve"><value>Account and setup questions</value></data>
   <data name="Media_Field_profile" xml:space="preserve"><value>Tunero profile</value></data>
   <data name="Media_Field_allowUnsupported" xml:space="preserve"><value>Allow unsupported PCs</value></data>
@@ -2264,7 +2259,6 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_Summary_Unreviewed" xml:space="preserve"><value>unreviewed apps to remove: {0}</value></data>
   <data name="Media_Summary_Account" xml:space="preserve"><value>account {0}</value></data>
   <data name="Media_Summary_Profile" xml:space="preserve"><value>profile {0}</value></data>
-  <data name="Media_Summary_Parts" xml:space="preserve"><value>Windows parts to remove: {0}</value></data>
   <data name="Media_Summary_Install" xml:space="preserve"><value>apps to install: {0}</value></data>
   <data name="Media_Summary_Smaller" xml:space="preserve"><value>smaller ISO</value></data>
   <data name="Media_Summary_Unsupported" xml:space="preserve"><value>allow unsupported PCs</value></data>

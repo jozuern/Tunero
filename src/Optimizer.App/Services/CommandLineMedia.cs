@@ -163,7 +163,7 @@ public static class CommandLineMedia
             {
                 return Invalid(lines, "request: " + ex.Message);
             }
-            lines.Write($"Building {(request.Source.Download is { } esd ? esd.FileName : request.Source.IsoPath)}, edition {request.Edition}, {request.RemoveApps.Count} apps and {request.RemoveParts.Count} Windows parts removed, " +
+            lines.Write($"Building {(request.Source.Download is { } esd ? esd.FileName : request.Source.IsoPath)}, edition {request.Edition}, {request.RemoveApps.Count} apps removed, " +
                         $"setup {(request.Answers.SkipSetup ? "skipped for " + request.Answers.AccountName : "asked")}, profile {request.FirstSignIn?.Profile ?? "none"}, to {request.OutputIso}");
             var progress = new ProgressLines(lines);
             var result = await system.Build(request, new Sync<MediaProgress>(progress.Report), CancellationToken.None);
@@ -216,9 +216,7 @@ public static class CommandLineMedia
             if (p.Percent is not { } percent || percent < _next) return;
             var whole = (int)Math.Clamp(percent, 0, 100);
             _next = whole / 5 * 5 + 5;
-            // The Parts stage reports a part by its id.
-            var detail = p.Stage == MediaStage.Parts && p.Detail is { } id && MediaParts.Find(CatalogData.Current.MediaParts, id) is { } part ? part.Title : p.Detail;
-            lines.Write(detail is { Length: > 0 } ? $"{p.Stage} {whole}% ({detail})" : $"{p.Stage} {whole}%");
+            lines.Write(p.Detail is { Length: > 0 } detail ? $"{p.Stage} {whole}% ({detail})" : $"{p.Stage} {whole}%");
         }
     }
 

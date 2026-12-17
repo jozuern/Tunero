@@ -116,7 +116,6 @@ public sealed partial class InstallMediaViewModel
         ShowEditions();
         UpdateImageApps();
         BuildInstallGroups();
-        BuildPartRows();
     }
 
     /// <summary>

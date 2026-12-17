@@ -43,9 +43,6 @@ public sealed class MediaAppRow(AppxEntry entry, string lang, bool isChecked)
 /// <summary>An app of the own ISO's image that the reviewed list does not cover (Expert): only its package name is known.</summary>
 public sealed class MediaUnreviewedRow(string name, bool isChecked) : MediaPickRow(name, name, Loc.Instance["Media_UnreviewedRow"], null, isChecked);
 
-/// <summary>An optional Windows part (mediaparts.json) with its tick for the media.</summary>
-public sealed class MediaPartRow(MediaPart part, string lang, bool isChecked) : MediaPickRow(part.Id, part.Label(lang), part.Text(lang), null, isChecked);
-
 /// <summary>A machine-wide app of the app catalog that the first sign-in installs.</summary>
 public sealed class MediaInstallRow(Optimizer.Core.Apps.AppEntry app, string lang, bool isChecked) : MediaPickRow(app.Id, app.Name, app.Text(lang), app.Id, isChecked)
 {

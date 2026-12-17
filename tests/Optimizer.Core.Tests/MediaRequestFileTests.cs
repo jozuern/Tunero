@@ -653,7 +653,6 @@ public sealed class MediaRequestFileTests : IDisposable
         "allOn" => Choices(new MediaSource(Files[1], null, null)) with
         {
             AllowUnsupported = true, InstallApps = ["Valve.Steam", "Mozilla.Firefox"], RemoveUnreviewed = ["Contoso.Notes"],
-            RemoveParts = ["wordpad", "speech", "recall"],
             RemoveApps = MediaChoices.PageApps(CatalogData.Current.Appx, MediaChoices.MeasuredApps(CatalogData.Current.MediaImages, Files[1])).Select(a => a.Name).Take(5).ToList(),
         },
         "recovery" => Choices(new MediaSource(Files[1], null, null)) with { Compression = MediaCompression.Recovery },
@@ -755,47 +754,43 @@ public sealed class MediaRequestFileTests : IDisposable
         Assert.Equal([new("compression")], MediaRequestFile.ParseKeepingWhatFits(json.ToJsonString(), Keyboards).Dropped);
     }
 
+    /// <summary>Remove optional Windows parts was removed (2026-12-17): a file of an earlier version may hold the field, as none only.</summary>
     [Fact]
-    public void PartsAreOptionalAndNamedByCatalogId()
+    public void RemovedPartsAreAcceptedOnlyAsNone()
     {
         var json = Download();
-        Assert.Empty(Parse(json).RemoveParts);
-        json["removeParts"] = new JsonArray("wordpad", "RECALL", "wordpad");
-        Assert.Equal(["wordpad", "recall"], Parse(json).RemoveParts);
+        json["removeParts"] = new JsonArray();
+        Parse(json);
         json["removeParts"] = null;
-        Assert.Empty(Parse(json).RemoveParts);
-        Assert.Contains("removeParts", MediaRequestFile.FieldNames);
+        Assert.DoesNotContain("removeParts", JsonNode.Parse(Parse(json).ToJson())!.AsObject().Select(p => p.Key));
+        Assert.DoesNotContain("removeParts", MediaRequestFile.FieldNames);
+        Assert.Contains("removeParts", MediaRequestFile.RemovedFieldNames);
     }
 
     [Theory]
-    [InlineData("[\"defender\"]", "defender")]
-    [InlineData("[1]", "string")]
-    [InlineData("\"wordpad\"", "list")]
-    public void APartThatIsNotInTheCatalogIsRefused(string value, string mentions)
+    [InlineData("[\"wordpad\"]")]
+    [InlineData("[\"defender\"]")]
+    [InlineData("\"wordpad\"")]
+    public void APartIsRefusedAndTheRemovedOptionNamed(string value)
     {
         var json = Download();
         json["removeParts"] = JsonNode.Parse(value);
         var refused = Refused(json);
         Assert.Equal("removeParts", refused.Field);
-        Assert.Contains(mentions, refused.Message);
+        Assert.Null(refused.Item);
+        Assert.Contains("was removed", refused.Message);
     }
 
+    /// <summary>The remembered choices (and a saved build's) leave the whole field out and name it; the rest is kept.</summary>
     [Fact]
-    public void AnUnknownPartIsDroppedByNameTheRestIsKept()
+    public void ARememberedPartIsDroppedAndNamedTheRestIsKept()
     {
         var json = Download();
-        json["removeParts"] = new JsonArray("wordpad", "defender");
+        json["removeParts"] = new JsonArray("wordpad", "recall");
         var file = MediaRequestFile.ParseKeepingWhatFits(json.ToJsonString(), Keyboards);
-        Assert.Equal([new MediaDroppedValue("removeParts", "defender")], file.Dropped);
-        Assert.Equal(["wordpad"], file.RemoveParts);
-    }
-
-    [Fact]
-    public void PartsReachTheRequest()
-    {
-        var c = Set("download") with { RemoveParts = ["wordpad"] };
-        Assert.Equal(["wordpad"], c.ToRequest().RemoveParts);
-        Assert.Empty(Set("download").ToRequest().RemoveParts);
+        Assert.Equal([new MediaDroppedValue("removeParts")], file.Dropped);
+        Assert.Contains("removeParts", file.StandIns);
+        Assert.Equal("Anna", file.SkipSetup?.AccountName);
     }
 
     // ---- completeness: a choice the request file forgets is lost from the remembered, saved and resumed choices ----
@@ -829,7 +824,6 @@ public sealed class MediaRequestFileTests : IDisposable
         {
             InstallApps = ["Mozilla.Firefox"],
             RemoveUnreviewed = ["Contoso.Notes"],
-            RemoveParts = ["recall"],
         };
         return ownIso ? c with { Source = new MediaSource(null, OwnIso(), null), Edition = "ProfessionalWorkstation" } : c;
     }
@@ -856,7 +850,6 @@ public sealed class MediaRequestFileTests : IDisposable
             ["Tunero.Theme"] = _ => "Dark",
             ["OutputIso"] = _ => Path.Combine(_root, "other.iso"),
             ["RemoveUnreviewed"] = _ => new List<string> { "Contoso.Notes", "Contoso.Paint" },
-            ["RemoveParts"] = _ => new List<string> { "recall", "wordpad" },
             ["InstallApps"] = _ => new List<string> { "Mozilla.Firefox", "Valve.Steam" },
         };
     }
@@ -936,7 +929,7 @@ public sealed class MediaRequestFileTests : IDisposable
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    public static IEnumerable<object[]> FieldNames => MediaRequestFile.FieldNames.Select(f => new object[] { f });
+    public static IEnumerable<object[]> FieldNames => MediaRequestFile.FieldNames.Concat(MediaRequestFile.RemovedFieldNames).Select(f => new object[] { f });
 
     /// <summary>
     /// A remembered or saved file with one field that cannot be used keeps the rest: the field is named in the page's note

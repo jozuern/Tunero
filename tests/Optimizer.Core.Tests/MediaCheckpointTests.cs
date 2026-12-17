@@ -39,14 +39,13 @@ public sealed class MediaCheckpointTests : IDisposable
     [Fact]
     public void HashCoversEveryChoiceButNotTheOrderOfALIst()
     {
-        var a = Download() with { RemoveApps = ["Microsoft.BingNews", "Microsoft.BingWeather"], RemoveParts = ["wordpad", "recall"] };
-        Assert.Equal(MediaCheckpoint.HashOf(a), MediaCheckpoint.HashOf(a with { RemoveApps = ["microsoft.bingweather", "Microsoft.BingNews"], RemoveParts = ["recall", "wordpad"] }));
+        var a = Download() with { RemoveApps = ["Microsoft.BingNews", "Microsoft.BingWeather"] };
+        Assert.Equal(MediaCheckpoint.HashOf(a), MediaCheckpoint.HashOf(a with { RemoveApps = ["microsoft.bingweather", "Microsoft.BingNews"] }));
         var changed = new MediaRequest[]
         {
             a with { Edition = "Core" },
             a with { Compression = MediaCompression.Recovery },
             a with { Settings = new MediaImageSettings(true, false, false) },
-            a with { RemoveParts = ["wordpad"] },
             a with { Answers = a.Answers with { SkipSetup = true, AccountName = "Anna" } },
             a with { Source = new MediaSource(Esd with { Sha256 = new string('b', 64) }, null, null) },
             a with { Source = new MediaSource(null, @"C:\iso\Win11.iso", null), IsoIndex = 2 },
@@ -160,7 +159,6 @@ public sealed class MediaCheckpointTests : IDisposable
             "de-AT", "0C07:00000407", true, new TuneroCopy(@"C:\Tunero.exe", CatalogData.Current.Profiles.Default.Id, "Dark"), @"C:\out\Win11.iso")
         {
             InstallApps = ["Mozilla.Firefox"],
-            RemoveParts = ["wordpad"],
             Compression = MediaCompression.Recovery,
             Settings = new MediaImageSettings(true, true, true),
         };
@@ -206,7 +204,7 @@ public sealed class MediaCheckpointTests : IDisposable
         ["Source.Download.Sha256"] = "the catalog's, for the file the page picks again",
     };
 
-    /// <summary>A download and an own ISO with every choice on: Skip setup (the region and keyboard count only with it), a profile, apps, parts.</summary>
+    /// <summary>A download and an own ISO with every choice on: Skip setup (the region and keyboard count only with it), a profile, apps.</summary>
     private static MediaRequest[] FullRequests()
     {
         var answers = new AnswerChoices("amd64", "de-DE", "0C07:00000407", "de-AT", "de-AT", "Anna", SkipSetup: true, AllowUnsupported: true, FirstSignInTunero: true);
@@ -215,7 +213,6 @@ public sealed class MediaCheckpointTests : IDisposable
             new FirstSignInFile("gaming", "en", "System") { Apps = ["Mozilla.Firefox"] }, @"C:\out\Win11.iso")
         {
             RemoveUnreviewed = ["Contoso.Notes"],
-            RemoveParts = ["wordpad"],
         };
         return [download, download with { Source = new MediaSource(null, @"C:\iso\Win11.iso", null), IsoIndex = 2 }];
     }

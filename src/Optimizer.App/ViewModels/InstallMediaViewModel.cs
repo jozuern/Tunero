@@ -420,36 +420,6 @@ public sealed partial class InstallMediaViewModel : PageViewModel
             };
     }
 
-    /// <summary>Remove optional Windows parts (WordPad, speech data, Recall and others) from the image: off, none ticked.</summary>
-    [ObservableProperty] private bool _removeParts;
-
-    partial void OnRemovePartsChanged(bool value) => Changed();
-
-    [ObservableProperty] private IReadOnlyList<MediaPartRow> _partRows = [];
-
-    private readonly HashSet<string> _partTicks = new(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>What the folded parts card holds: "Parts to remove: 3" (with the parts a ticked one takes along); null while it is off.</summary>
-    public string? PartsSummary => RemoveParts
-        ? Loc.Instance.Format("Media_PartsSummary", MediaParts.WithImplied(CatalogData.Current.MediaParts, PartRows.Where(r => r.IsChecked).Select(r => r.Key)).Count)
-        : null;
-
-    /// <summary>The parts in the current language, the ticks kept by id.</summary>
-    private void BuildPartRows()
-    {
-        var lang = Lang;
-        PartRows = CatalogData.Current.MediaParts.Select(p => new MediaPartRow(p, lang, _partTicks.Contains(p.Id))).ToList();
-        foreach (var row in PartRows)
-            row.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName != nameof(MediaPickRow.IsChecked)) return;
-                if (row.IsChecked) _partTicks.Add(row.Key);
-                else _partTicks.Remove(row.Key);
-                OnPropertyChanged(nameof(PartsSummary));
-                NotifySummary();
-            };
-    }
-
     /// <summary>The change cards start folded; the demo can unfold them for screenshots.</summary>
     [ObservableProperty] private bool _expandOptions;
 

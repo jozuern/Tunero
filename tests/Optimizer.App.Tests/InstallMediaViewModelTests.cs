@@ -1097,36 +1097,6 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Null(Row(media, MediaStage.Apps).Detail);
     }
 
-    /// <summary>The build names a part by its id; the row shows its title in the app's language.</summary>
-    [Fact]
-    public async Task ThePartsRowNamesThePartInTheAppsLanguage()
-    {
-        Loc.Instance.SetLanguage("de");
-        var reported = new TaskCompletionSource();
-        var finish = new TaskCompletionSource<string>();
-        _reports = p =>
-        {
-            Begin(p, MediaStage.Download, MediaStage.Check, MediaStage.Unpack, MediaStage.Parts);
-            p.Report(new MediaProgress(MediaStage.Parts, 0, "stepsRecorder"));
-        };
-        _build = (_, _) =>
-        {
-            reported.SetResult();
-            return finish.Task;
-        };
-        var media = await WithCatalog();
-        media.RemoveApps = false;
-        media.RemoveParts = true;
-        media.PartRows.First(r => r.Key == "stepsRecorder").IsChecked = true;
-        var build = media.BuildCommand.ExecuteAsync(null);
-        await reported.Task;
-        await WaitFor(() => Row(media, MediaStage.Parts).Detail is not null);
-
-        Assert.Equal(CatalogData.Current.MediaParts.Single(p => p.Id == "stepsRecorder").TitleDe, Row(media, MediaStage.Parts).Detail);
-        finish.SetResult(media.OutputPath!);
-        await build;
-    }
-
     /// <summary>A running build uses the choices it started with: the page locks them until it ends.</summary>
     [Fact]
     public async Task ChoicesAreLockedWhileABuildRuns()
@@ -1465,7 +1435,6 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Null(media.SetupSummary);
         Assert.Null(media.ProfileSummary);
         Assert.Null(media.AppsSummary);
-        Assert.Null(media.PartsSummary);
         Assert.Null(media.InstallSummary);
     }
 
@@ -1888,7 +1857,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
         foreach (var language in new[] { "en", "de" })
         {
             Loc.Instance.SetLanguage(language);
-            foreach (var field in MediaRequestFile.FieldNames)
+            foreach (var field in MediaRequestFile.FieldNames.Concat(MediaRequestFile.RemovedFieldNames))
                 Assert.NotEqual($"Media_Field_{field}", Loc.Instance[$"Media_Field_{field}"]);
         }
     }
@@ -1992,76 +1961,36 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Equal(new MediaImageSettings(true, true, false), Assert.Single(_requests).Settings);
     }
 
+    /// <summary>
+    /// Remove optional Windows parts was removed (2026-12-17): remembered choices with a part leave it out and name it, a
+    /// loaded file with one is refused and changes nothing, and [] or null load as before.
+    /// </summary>
     [Fact]
-    public async Task TheWindowsPartsCardIsOffWithNoPartTickedAndSendsNothingWhileOff()
+    public async Task RemovedWindowsPartsAreNamedWhenRememberedAndRefusedWhenLoaded()
     {
-        var media = await WithCatalog();
-        Assert.False(media.RemoveParts);
-        Assert.Equal(CatalogData.Current.MediaParts.Select(p => p.Id), media.PartRows.Select(r => r.Key));
-        Assert.DoesNotContain(media.PartRows, r => r.IsChecked);
-        Assert.Null(media.PartsSummary);
-
-        // A ticked part is not sent while the card is off.
-        media.PartRows.First(r => r.Key == "wordpad").IsChecked = true;
-        await media.BuildCommand.ExecuteAsync(null);
-        Assert.Empty(Assert.Single(_requests).RemoveParts);
-
-        _requests.Clear();
-        media.RemoveParts = true;
-        Assert.Equal(Loc.Instance.Format("Media_PartsSummary", 1), media.PartsSummary);
-        await media.BuildCommand.ExecuteAsync(null);
-        Assert.Equal(["wordpad"], Assert.Single(_requests).RemoveParts);
-    }
-
-    [Fact]
-    public async Task ChosenPartsAppearInTheBarTheReviewAndTheSavedFileAndComeBack()
-    {
-        var media = await WithCatalog();
-        media.RemoveParts = true;
-        media.PartRows.First(r => r.Key == "recall").IsChecked = true;
-        media.PartRows.First(r => r.Key == "speech").IsChecked = true;
-        Assert.Contains(Loc.Instance.Format("Media_Summary_Parts", 2), media.SummaryChangesText, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(media.ReviewRequest()!.Changes, l => l.Target == Loc.Instance["Media_PartsTitle"] && l.After.Contains("Recall"));
-
-        _dialogs.SaveFile = Path.Combine(_root, "parts.json");
-        media.SaveChoicesCommand.Execute(null);
-        Assert.Equal(["speech", "recall"], MediaRequestFile.Parse(File.ReadAllText(_dialogs.SaveFile), Keyboards).RemoveParts.Order(StringComparer.Ordinal).Reverse());
-
-        media.ResetChoicesCommand.Execute(null);
-        Assert.False(media.RemoveParts);
-        Assert.DoesNotContain(media.PartRows, r => r.IsChecked);
-
-        _dialogs.OpenFile = _dialogs.SaveFile;
-        await media.LoadChoicesCommand.ExecuteAsync(null);
-        Assert.True(media.RemoveParts);
-        Assert.Equal(["recall", "speech"], media.PartRows.Where(r => r.IsChecked).Select(r => r.Key).Order(StringComparer.Ordinal));
-    }
-
-    [Fact]
-    public async Task ARememberedPartThatIsNoLongerInTheCatalogIsDroppedAndNamed()
-    {
+        Loc.Instance.SetLanguage("en");
         var json = Saved();
-        json["removeParts"] = new System.Text.Json.Nodes.JsonArray("wordpad", "defender");
+        json["removeParts"] = new System.Text.Json.Nodes.JsonArray("wordpad");
         Write(json);
         var media = await WithCatalog();
-        Assert.True(media.RemoveParts);
-        Assert.Equal(["wordpad"], media.PartRows.Where(r => r.IsChecked).Select(r => r.Key));
         Assert.Equal(InfoBarSeverity.Warning, media.ChoicesNoteSeverity);
-        Assert.Contains("defender", media.ChoicesNote);
         Assert.Contains(Loc.Instance["Media_Field_removeParts"], media.ChoicesNote);
-        await media.BuildCommand.ExecuteAsync(null);
-        Assert.Equal(["wordpad"], Assert.Single(_requests).RemoveParts);
-    }
+        Assert.True(media.AllowUnsupported);
 
-    [Fact]
-    public async Task TheStageListIncludesPartsWhenPartsAreChosen()
-    {
-        var media = await WithCatalog();
-        media.RemoveApps = false;
-        media.RemoveParts = true;
-        media.PartRows.First().IsChecked = true;
-        await media.BuildCommand.ExecuteAsync(null);
-        Assert.Contains(MediaStage.Parts, media.Stages.Select(s => s.Stage));
+        media.AllowUnsupported = false;
+        _dialogs.OpenFile = Write(json, "parts.json");
+        await media.LoadChoicesCommand.ExecuteAsync(null);
+        Assert.Equal(Loc.Instance.Format("Media_ChoicesRefused", Loc.Instance["Media_Field_removeParts"]), media.ChoicesNote);
+        Assert.False(media.AllowUnsupported);
+
+        foreach (var none in new System.Text.Json.Nodes.JsonNode?[] { new System.Text.Json.Nodes.JsonArray(), null })
+        {
+            json["removeParts"] = none;
+            _dialogs.OpenFile = Write(json, "none.json");
+            await media.LoadChoicesCommand.ExecuteAsync(null);
+            Assert.Equal(InfoBarSeverity.Success, media.ChoicesNoteSeverity);
+        }
+        Assert.True(media.AllowUnsupported);
     }
 
     [Fact]
@@ -2213,7 +2142,6 @@ public sealed class InstallMediaViewModelTests : IDisposable
     {
         var download = Saved();
         download["edition"] = "Core";
-        download["removeParts"] = new System.Text.Json.Nodes.JsonArray("wordpad");
         download["compression"] = "recovery";
         download["preventDeviceEncryption"] = true;
         download["noReservedStorage"] = true;
@@ -2476,6 +2404,24 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Empty(resumed);
         Assert.Equal(Loc.Instance["Media_NeedsCatalog"], media.ResumeNote);
         Assert.True(media.ShowResumeBar);
+    }
+
+    /// <summary>A build saved with optional Windows parts (before the option was removed) does not resume without them.</summary>
+    [Fact]
+    public async Task ResumeOfABuildSavedWithWindowsPartsIsRefused()
+    {
+        Loc.Instance.SetLanguage("en");
+        var saved = SavedBuild(await SavedChoices());
+        var file = Path.Combine(saved.WorkFolder, MediaCheckpoint.ChoicesFileName);
+        var json = global::System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+        json["removeParts"] = new System.Text.Json.Nodes.JsonArray("wordpad");
+        File.WriteAllText(file, json.ToJsonString());
+        var (system, _, resumed) = WithSaved(() => saved);
+        var media = await WithCatalog(Media(system: system));
+        await media.ResumeCommand.ExecuteAsync(null);
+        Assert.Empty(resumed);
+        Assert.Equal(Loc.Instance["Media_ResumeInvalid"], media.ResumeNote);
+        Assert.Contains(Loc.Instance["Media_Field_removeParts"], media.ChoicesNote);
     }
 
     [Fact]

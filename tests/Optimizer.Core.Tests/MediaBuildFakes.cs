@@ -452,10 +452,6 @@ internal sealed class FakeDism(FakeMediaSteps steps) : IDism
     /// <summary>/Apply-Image fails with a DISM error that a retry can fix (a full disk).</summary>
     public bool ApplyFails { get; set; }
 
-    /// <summary>The capabilities and features the image holds (name to state), as /Get-Capabilities and /Get-Features list them.</summary>
-    public Dictionary<string, string> Capabilities { get; set; } = [];
-    public Dictionary<string, string> Features { get; set; } = [];
-    public bool RemoveCapabilityFails { get; set; }
     public bool ProvisionedThrows { get; set; }
     public bool MountThrows { get; set; }
     public bool MountedImagesThrows { get; set; }
@@ -602,35 +598,6 @@ internal sealed class FakeDism(FakeMediaSteps steps) : IDism
             stop.Cancel();
             ct.ThrowIfCancellationRequested();
         }
-        return Task.CompletedTask;
-    }
-
-    public Task<IReadOnlyDictionary<string, string>> CapabilitiesAsync(string mountDir, CancellationToken ct)
-    {
-        ct.ThrowIfCancellationRequested();
-        steps.Calls.Add("Capabilities");
-        return Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>(Capabilities, StringComparer.OrdinalIgnoreCase));
-    }
-
-    public Task RemoveCapabilityAsync(string mountDir, string name, CancellationToken ct)
-    {
-        ct.ThrowIfCancellationRequested();
-        steps.Calls.Add($"RemoveCapability {name}");
-        if (RemoveCapabilityFails) throw new DismException(87, "Error: 87\n\nThe parameter is incorrect.");
-        return Task.CompletedTask;
-    }
-
-    public Task<IReadOnlyDictionary<string, string>> FeaturesAsync(string mountDir, CancellationToken ct)
-    {
-        ct.ThrowIfCancellationRequested();
-        steps.Calls.Add("Features");
-        return Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>(Features, StringComparer.OrdinalIgnoreCase));
-    }
-
-    public Task DisableFeatureAsync(string mountDir, string name, CancellationToken ct)
-    {
-        ct.ThrowIfCancellationRequested();
-        steps.Calls.Add($"DisableFeature {name}");
         return Task.CompletedTask;
     }
 

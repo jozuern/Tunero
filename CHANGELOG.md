@@ -35,6 +35,10 @@
 - **Keyboard and screen readers:** the navigation is one Tab stop (arrow keys move between pages); details opened by keyboard take the focus and give it back to their row when closed, F6 switches between page and details, and the focus stays on its row after a change. Enter no longer applies a change that carries a warning. Page titles and sections are headings.
 - **Plainer words:** Cleanup says up front that your Documents, Pictures and Downloads are never touched and that cleaning deletes for good; the restore point question starts with what is safe; "Deletes data" replaces "Permanent" and says the same in the tag, the details and the confirmation; the setup screen offers "Run without installing"; the DNS benchmark names all five servers it asks.
 
+### Removed
+
+- **Windows install media:** Remove optional Windows parts is gone: in a test an ISO built with it did not finish Windows setup, and it saved only 3 MB. An ISO you built with it may stop at "Why did my PC restart?"; build it again without the parts. A choices file that lists parts is not loaded.
+
 ### Fixed
 
 - **Leftovers from other tweak tools:** a boot configuration that could not be read shows "Unknown", not "None", and says what to do; its fix names the right Tweaks group.

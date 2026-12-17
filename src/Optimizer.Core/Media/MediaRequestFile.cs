@@ -35,7 +35,8 @@ public sealed record MediaDroppedValue(string Field, string? Item = null);
 ///   "keyboard": "0407:00000407" } or null, "profile": "gaming" or null, "allowUnsupported": false, "output": "C:\\out\\Win11.iso",
 ///   optional: "appLanguage": "en" or "de", "theme": "System", "Light" or "Dark" (absent or null: the app's),
 ///   "installApps": ["Mozilla.Firefox", ...] (app catalog ids, needs a profile), "removeUnreviewed": ["Contoso.App", ...],
-///   "removeParts": ["wordpad", "recall", ...] (mediaparts.json ids; none by default),
+///   "removeParts": absent, null or [] only (the option to remove optional Windows parts was removed on 2026-12-17: an
+///   ISO built with it did not finish Windows setup in a test; a file with a part is refused),
 ///   "compression": "wim" (default, faster build) or "recovery" (install.esd, smaller ISO, longer build),
 ///   "preventDeviceEncryption": false, "noReservedStorage": false, "allowUnsupportedUpgrades": false (true writes the setting
 ///   into install.wim; the last one needs "allowUnsupported": true),
@@ -60,9 +61,6 @@ public sealed record MediaRequestFile(
 
     /// <summary>Package names outside the reviewed list (<see cref="MediaChoices.RemoveUnreviewed"/>).</summary>
     public IReadOnlyList<string> RemoveUnreviewed { get; init; } = [];
-
-    /// <summary>Optional Windows parts to remove (<see cref="MediaChoices.RemoveParts"/>), by mediaparts.json id.</summary>
-    public IReadOnlyList<string> RemoveParts { get; init; } = [];
 
     /// <summary>How the install image is stored (<see cref="MediaChoices.Compression"/>); the file's "compression" is "wim" or "recovery".</summary>
     public MediaCompression Compression { get; init; } = MediaCompression.Wim;
@@ -97,7 +95,14 @@ public sealed record MediaRequestFile(
     /// <summary>The top-level fields of a request file (the page names one that is refused by its Media_Field_ label).</summary>
     public static IReadOnlyList<string> FieldNames => Fields;
 
-    private static readonly string[] Fields = ["source", "language", "edition", "removeApps", "skipSetup", "profile", "allowUnsupported", "output", "appLanguage", "theme", "installApps", "removeUnreviewed", "removeParts", "compression", "preventDeviceEncryption", "noReservedStorage", "allowUnsupportedUpgrades", "imageIndex"];
+    /// <summary>
+    /// Fields of options that were removed: a file of an earlier version may still hold them. Only "none" is accepted
+    /// (absent, null or []); anything else is refused like a wrong value and named by its Media_Field_ label.
+    /// </summary>
+    public static IReadOnlyList<string> RemovedFieldNames => Removed;
+
+    private static readonly string[] Fields = ["source", "language", "edition", "removeApps", "skipSetup", "profile", "allowUnsupported", "output", "appLanguage", "theme", "installApps", "removeUnreviewed", "compression", "preventDeviceEncryption", "noReservedStorage", "allowUnsupportedUpgrades", "imageIndex"];
+    private static readonly string[] Removed = ["removeParts"];
     private static readonly string[] AppLanguages = ["en", "de"];
     private static readonly string[] Themes = ["System", "Light", "Dark"];
     private static readonly string[] SetupFields = ["accountName", "region", "keyboard"];
@@ -123,7 +128,7 @@ public sealed record MediaRequestFile(
             throw new MediaRequestFileException("request", "not valid JSON: " + ex.Message);
         }
         if (root.ValueKind != JsonValueKind.Object) throw new MediaRequestFileException("request", "must be a JSON object");
-        Only(root, Fields, "");
+        Only(root, Fields, "", Removed);
 
         var source = Text(root, "source");
         var download = source == Download;
@@ -182,8 +187,7 @@ public sealed record MediaRequestFile(
             name => Debloat.DebloatService.IsSafeName(name) && !appx.Apps.Any(a => a.Matches(name)) && !appx.IsProtected(name) && !appx.IsUnreviewedExcluded(name) ? name : null,
             "is in the reviewed list, protected, a part of Windows or not a package name");
 
-        var parts = Names(root, "removeParts", id => MediaParts.Find(CatalogData.Current.MediaParts, id)?.Id,
-            "is not an optional Windows part the page offers (mediaparts.json)");
+        RemovedParts(root);
 
         var upgrades = OptionalBool(root, "allowUnsupportedUpgrades");
         if (upgrades && !unsupported.GetBoolean())
@@ -194,7 +198,6 @@ public sealed record MediaRequestFile(
         {
             InstallApps = install,
             RemoveUnreviewed = unreviewed,
-            RemoveParts = parts,
             Compression = CompressionOf(root),
             PreventDeviceEncryption = OptionalBool(root, "preventDeviceEncryption"),
             NoReservedStorage = OptionalBool(root, "noReservedStorage"),
@@ -281,7 +284,6 @@ public sealed record MediaRequestFile(
         {
             InstallApps = choices.InstallApps.ToList(),
             RemoveUnreviewed = choices.RemoveUnreviewed.ToList(),
-            RemoveParts = choices.RemoveParts.ToList(),
             Compression = choices.Compression,
             PreventDeviceEncryption = choices.Settings.PreventDeviceEncryption,
             NoReservedStorage = choices.Settings.NoReservedStorage,
@@ -315,7 +317,6 @@ public sealed record MediaRequestFile(
         {
             InstallApps = r.FirstSignIn?.Apps?.ToList() ?? [],
             RemoveUnreviewed = r.RemoveUnreviewed.ToList(),
-            RemoveParts = r.RemoveParts.ToList(),
             Compression = r.Compression,
             PreventDeviceEncryption = r.Settings.PreventDeviceEncryption,
             NoReservedStorage = r.Settings.NoReservedStorage,
@@ -344,7 +345,6 @@ public sealed record MediaRequestFile(
         if (Theme is not null) root["theme"] = Theme;
         root["installApps"] = new JsonArray(InstallApps.Select(a => (JsonNode?)a).ToArray());
         root["removeUnreviewed"] = new JsonArray(RemoveUnreviewed.Select(a => (JsonNode?)a).ToArray());
-        root["removeParts"] = new JsonArray(RemoveParts.Select(a => (JsonNode?)a).ToArray());
         root["compression"] = Compression == MediaCompression.Recovery ? RecoveryName : WimName;
         root["preventDeviceEncryption"] = PreventDeviceEncryption;
         root["noReservedStorage"] = NoReservedStorage;
@@ -384,7 +384,6 @@ public sealed record MediaRequestFile(
         {
             InstallApps = InstallApps,
             RemoveUnreviewed = RemoveUnreviewed,
-            RemoveParts = RemoveParts,
             Compression = Compression,
             Settings = new MediaImageSettings(PreventDeviceEncryption, NoReservedStorage, AllowUnsupportedUpgrades),
         };
@@ -427,6 +426,19 @@ public sealed record MediaRequestFile(
         if (Same(text, WimName)) return MediaCompression.Wim;
         if (Same(text, RecoveryName)) return MediaCompression.Recovery;
         throw new MediaRequestFileException("compression", $"must be \"{WimName}\" (faster build) or \"{RecoveryName}\" (smaller ISO), or null for \"{WimName}\"");
+    }
+
+    /// <summary>
+    /// "removeParts" of a file written before the option was removed (2026-12-17): absent, null or [] is accepted; a part
+    /// is refused as a whole field (the remembered choices leave it out and name it), since an ISO without it would not be
+    /// what the file asks for.
+    /// </summary>
+    private static void RemovedParts(JsonElement obj)
+    {
+        if (!obj.TryGetProperty("removeParts", out var value) || value.ValueKind == JsonValueKind.Null
+            || value.ValueKind == JsonValueKind.Array && value.GetArrayLength() == 0) return;
+        throw new MediaRequestFileException("removeParts",
+            "the option to remove optional Windows parts was removed (an ISO built with it did not finish Windows setup in a test); use [] or leave the field out");
     }
 
     /// <summary>The optional "imageIndex" of an own ISO: absent or null finds the image by the edition; a download has none.</summary>
@@ -496,11 +508,11 @@ public sealed record MediaRequestFile(
         return new MediaSetupChoice(account, region.Name, keyboard.Code);
     }
 
-    /// <summary>Refuses a field the request file does not have (a typo would otherwise be ignored).</summary>
-    private static void Only(JsonElement obj, string[] fields, string prefix)
+    /// <summary>Refuses a field the request file does not have (a typo would otherwise be ignored); <paramref name="removed"/> are checked on their own.</summary>
+    private static void Only(JsonElement obj, string[] fields, string prefix, string[]? removed = null)
     {
         foreach (var property in obj.EnumerateObject())
-            if (!fields.Contains(property.Name, StringComparer.Ordinal))
+            if (!fields.Contains(property.Name, StringComparer.Ordinal) && removed?.Contains(property.Name, StringComparer.Ordinal) != true)
                 throw new MediaRequestFileException(prefix + property.Name, $"not a field of the request file (fields: {string.Join(", ", fields)})");
     }
 

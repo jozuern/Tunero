@@ -680,27 +680,21 @@ public sealed partial class MediaBuild
         }
 
         /// <summary>
-        /// Every change to install.wim happens in this one mount, in this order: apps, then parts, then
+        /// Every change to install.wim happens in this one mount, in this order: apps, then
         /// settings, then the component cleanup, then the health check and a single commit. One mount for all of them
         /// saves a mount, an unmount and a commit of several GB per extra change.
         /// </summary>
         private async Task ChangeInstallImageAsync()
         {
             var apps = ChangesApps(r);
-            var parts = ChangesParts(r);
             var settings = r.Settings.Any;
             // The mount belongs to the first stage that changes the image.
-            Begin(apps ? MediaStage.Apps : parts ? MediaStage.Parts : MediaStage.Settings);
+            Begin(apps ? MediaStage.Apps : MediaStage.Settings);
             await MountAsync(InstallWim, 1, Paths.Mount, readOnly: false, "install.wim");
             var removed = apps ? await RemoveAppsInMountAsync() : 0;
-            if (parts)
-            {
-                if (apps) Begin(MediaStage.Parts);
-                removed += await RemovePartsInMountAsync();
-            }
             if (settings)
             {
-                if (apps || parts) Begin(MediaStage.Settings);
+                if (apps) Begin(MediaStage.Settings);
                 WriteSettings();
             }
             Begin(MediaStage.Shrink);
@@ -783,48 +777,6 @@ public sealed partial class MediaBuild
                 await Dism(DismArgs.RemoveProvisioned(Paths.Mount, package), () => steps.Dism.RemoveProvisionedAsync(Paths.Mount, package, ct));
             }
             return remove.Count;
-        }
-
-        /// <summary>
-        /// Removes the chosen optional parts (mediaparts.json, in catalog order) from the mounted image and returns how many
-        /// capabilities and features it removed. The image is read once for the kinds the parts need; a part the image does
-        /// not hold (not installed, not enabled, or not in this edition) is logged and skipped, a name two parts share is
-        /// removed once. A failing removal fails the build: the image is not committed.
-        /// </summary>
-        private async Task<int> RemovePartsInMountAsync()
-        {
-            var chosen = CatalogData.Current.MediaParts.Where(p => r.RemoveParts.Contains(p.Id, StringComparer.OrdinalIgnoreCase)).ToList();
-            IReadOnlyDictionary<string, string> capabilities = new Dictionary<string, string>();
-            IReadOnlyDictionary<string, string> features = new Dictionary<string, string>();
-            if (chosen.Any(p => p.Kind == MediaPart.Capability))
-                capabilities = await Dism(DismArgs.Capabilities(Paths.Mount), () => steps.Dism.CapabilitiesAsync(Paths.Mount, ct));
-            if (chosen.Any(p => p.Kind == MediaPart.Feature))
-                features = await Dism(DismArgs.Features(Paths.Mount), () => steps.Dism.FeaturesAsync(Paths.Mount, ct));
-            var done = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var removed = 0;
-            for (var i = 0; i < chosen.Count; i++)
-            {
-                var part = chosen[i];
-                // The id: the page names the part in the app's language, which the build does not know.
-                Report(_stage, i * 100.0 / chosen.Count, part.Id);
-                var isCapability = part.Kind == MediaPart.Capability;
-                var present = MediaParts.Present(part, isCapability ? capabilities : features).Where(n => !done.Contains(n)).ToList();
-                if (present.Count == 0 && !part.Names.Any(n => done.Any(d => d.StartsWith(n, StringComparison.OrdinalIgnoreCase))))
-                {
-                    steps.Log($"{part.Title} is not present in the image");
-                    continue;
-                }
-                foreach (var name in present)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    if (isCapability) await Dism(DismArgs.RemoveCapability(Paths.Mount, name), () => steps.Dism.RemoveCapabilityAsync(Paths.Mount, name, ct));
-                    else await Dism(DismArgs.DisableFeature(Paths.Mount, name), () => steps.Dism.DisableFeatureAsync(Paths.Mount, name, ct));
-                    done.Add(name);
-                    removed++;
-                }
-                steps.Log($"{part.Title}: {present.Count} removed");
-            }
-            return removed;
         }
 
         /// <summary>

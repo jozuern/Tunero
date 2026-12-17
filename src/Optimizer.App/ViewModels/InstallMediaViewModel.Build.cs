@@ -229,7 +229,6 @@ public sealed partial class InstallMediaViewModel
         OnPropertyChanged(nameof(InstallSummary));
         OnPropertyChanged(nameof(UnreviewedSourceText));
         OnPropertyChanged(nameof(UnreviewedSummary));
-        OnPropertyChanged(nameof(PartsSummary));
         UpdateCatalogText();
         UpdateIsoText();
         UpdateOutputName();
@@ -369,7 +368,6 @@ public sealed partial class InstallMediaViewModel
             SkipSetup, AccountNameText, Region?.Key, Keyboard?.Key, AllowUnsupported, tunero, OutputPath!)
         {
             RemoveUnreviewed = RemoveUnreviewed && !UseDownload ? UnreviewedRows.Where(r => r.IsChecked).Select(r => r.Key).ToList() : [],
-            RemoveParts = RemoveParts ? PartRows.Where(r => r.IsChecked).Select(r => r.Key).ToList() : [],
             InstallApps = InstallApps && tunero is not null ? InstallRows.Where(r => r.IsChecked).Select(r => r.Key).ToList() : [],
             Compression = SmallerIso ? MediaCompression.Recovery : MediaCompression.Wim,
             Settings = new MediaImageSettings(PreventDeviceEncryption, NoReservedStorage, AllowUnsupported && AllowUnsupportedUpgrades),
@@ -470,7 +468,7 @@ public sealed partial class InstallMediaViewModel
                 }
                 var progress = new WindowProgress(reported =>
                 {
-                    var p = Named(reported);
+                    var p = reported;
                     ApplyProgress(p);
                     last = (p.Percent, StageText(p));
                     Show();
@@ -656,10 +654,6 @@ public sealed partial class InstallMediaViewModel
     /// <summary>"12:05" or "1:02:05".</summary>
     private static string Elapsed(TimeSpan t) =>
         t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture) : t.ToString(@"m\:ss", CultureInfo.InvariantCulture);
-
-    /// <summary>The Parts stage reports a part by its id: shown by its title in the app's language.</summary>
-    private MediaProgress Named(MediaProgress p) =>
-        p.Stage == MediaStage.Parts && p.Detail is { } id && MediaParts.Find(CatalogData.Current.MediaParts, id) is { } part ? p with { Detail = part.Label(Lang) } : p;
 
     private static string StageText(MediaProgress p)
     {

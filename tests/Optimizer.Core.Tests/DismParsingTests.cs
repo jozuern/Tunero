@@ -296,26 +296,6 @@ public class DismParsingTests
     public void PackageNamesWithSpacesAreRefused(string name) => Assert.Throws<ArgumentException>(() => DismArgs.RemoveProvisioned(@"C:\m", name));
 
     [Fact]
-    public void PartArgs()
-    {
-        Assert.Equal("/English /Image:\"C:\\m\" /Get-Capabilities /Format:Table", DismArgs.Capabilities(@"C:\m"));
-        Assert.Equal("/English /Image:\"C:\\m\" /Remove-Capability /CapabilityName:Microsoft.Windows.WordPad~~~~0.0.1.0", DismArgs.RemoveCapability(@"C:\m", "Microsoft.Windows.WordPad~~~~0.0.1.0"));
-        Assert.Equal("/English /Image:\"C:\\m\" /Get-Features /Format:Table", DismArgs.Features(@"C:\m"));
-        Assert.Equal("/English /Image:\"C:\\m\" /Disable-Feature /FeatureName:Recall /Remove", DismArgs.DisableFeature(@"C:\m", "Recall"));
-    }
-
-    [Theory]
-    [InlineData("a b")]
-    [InlineData("x /Remove-Image")]
-    [InlineData("x\"")]
-    [InlineData("")]
-    public void PartNamesWithSwitchesAreRefused(string name)
-    {
-        Assert.Throws<ArgumentException>(() => DismArgs.RemoveCapability(@"C:\m", name));
-        Assert.Throws<ArgumentException>(() => DismArgs.DisableFeature(@"C:\m", name));
-    }
-
-    [Fact]
     public void ACapabilityTableGivesNameAndState()
     {
         var output = string.Join('\n', "Deployment Image Servicing and Management tool", "Version: 10.0.26300.1", "", "Image Version: 10.0.26300.1", "",
