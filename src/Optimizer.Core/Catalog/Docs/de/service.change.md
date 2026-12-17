@@ -4,7 +4,7 @@
 Ändert, wann dieser Dienst startet: automatisch mit Windows, bei Bedarf (Manuell) oder nie (Deaktiviert).
 
 ## So funktioniert es
-Tunero ändert den Starttyp über den Dienststeuerungs-Manager [1], so wie die Konsole Dienste. Eine App oder ein Windows-Auslöser kann einen Dienst auf Manuell weiterhin starten. Rückgängig machen stellt den vorherigen Starttyp wieder her.
+Tunero ändert den Starttyp über den Dienststeuerungs-Manager [1], so wie in der Konsole Dienste. Eine App oder ein Windows-Auslöser kann einen Dienst auf Manuell weiterhin starten. Rückgängig machen stellt den vorherigen Starttyp wieder her.
 
 ## Warum es helfen kann
 Dienste, die mit Windows starten, belegen RAM und können im Hintergrund arbeiten. Bei Bedarf laufen sie nur, wenn etwas sie braucht.

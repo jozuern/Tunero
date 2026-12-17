@@ -10,7 +10,7 @@ BrowserSignin = 0 sperrt die Anmeldung im Browser, Kontodienste wie Synchronisie
 Edge bleibt ein lokaler Browser ohne Microsoft-Konto, auch wenn Windows eines nutzt.
 
 ## Belege
-Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2]. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2]. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Nachteile & Risiken
 Favoriten, Kennwörter, Verlauf und offene Tabs werden nicht mehr zwischen deinen Geräten synchronisiert, und Seiten, die die Anmeldung über Edge nutzen, fragen selbst nach deinen Daten. Da es Richtlinien sind, meldet sich Edge im Menü und in den Einstellungen als „von deiner Organisation verwaltet“, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Mit Rückgängig verschwinden die Richtlinien wieder.

@@ -4,7 +4,7 @@
 Der NVIDIA-Shader-Cache darf auf dem Laufwerk ohne Größenlimit wachsen, damit kompilierte Shader nicht gelöscht und neu kompiliert werden müssen.
 
 ## So funktioniert es
-Spiele kompilieren ihre Shader für deine Grafikkarte. Der Treiber speichert das Ergebnis auf dem Datenträger und nutzt es beim nächsten Mal wieder. „Shader-Cache-Größe“ in der NVIDIA Systemsteuerung legt fest, wie viel Speicherplatz der Treiber dafür höchstens belegen darf: deaktiviert, unbegrenzt oder eine Größe von 128 MB bis 100 GB [1]. Tunero schreibt den Höchstwert, den NVIDIAs Header-Datei für diese Einstellung vorsieht, ins globale Profil [3].
+Spiele kompilieren ihre Shader für deine Grafikkarte. Der Treiber speichert das Ergebnis auf dem Datenträger und nutzt es beim nächsten Mal wieder. „Shader-Cache-Größe“ in der NVIDIA-Systemsteuerung legt fest, wie viel Speicherplatz der Treiber dafür höchstens belegen darf: deaktiviert, unbegrenzt oder eine Größe von 128 MB bis 100 GB [1]. Tunero schreibt den Höchstwert, den NVIDIAs Header-Datei für diese Einstellung vorsieht, ins globale Profil [3].
 
 ## Warum es helfen kann
 Wer viele große Spiele spielt, hat irgendwann einen vollen Cache, und Shader müssen neu kompiliert werden. Das macht sich als Ruckeln in den ersten Minuten einer Sitzung bemerkbar.

@@ -482,7 +482,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Dienste &amp; Aufgaben</value>
   </data>
   <data name="Svc_Hint" xml:space="preserve">
-    <value>Hintergrundprogramme ohne Fenster: Dienste und Aufgaben, die zu festen Zeiten oder bei bestimmten Ereignissen laufen. Die meisten müssen hier nie etwas ändern. Jede Änderung zeigt vorher genau, was sie tut, und lässt sich rückgängig machen.</value>
+    <value>Hintergrundprogramme ohne Fenster: Dienste und Aufgaben, die zu festen Zeiten oder bei bestimmten Ereignissen laufen. Die meisten Nutzer müssen hier nie etwas ändern. Jede Änderung zeigt vorher genau, was sie tut, und lässt sich rückgängig machen.</value>
   </data>
   <data name="Svc_TabServices" xml:space="preserve">
     <value>Dienste</value>
@@ -1195,7 +1195,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Findings_Ignore" xml:space="preserve"><value>Dieses Ergebnis ignorieren</value></data>
   <data name="Findings_StopIgnoring" xml:space="preserve"><value>Nicht mehr ignorieren</value></data>
   <data name="Findings_IgnoredCount" xml:space="preserve"><value>Ignorierte Ergebnisse: {0}. Anzeigen oder ausblenden</value></data>
-  <data name="Findings_IgnoredResult" xml:space="preserve"><value>Ignoriert: {0}. Es fließt nicht mehr in die Bewertung ein; „Nicht mehr ignorieren“ holt es zurück.</value></data>
+  <data name="Findings_IgnoredResult" xml:space="preserve"><value>Ignoriert: {0}. Es fließt nicht mehr in die Eignung ein; „Nicht mehr ignorieren“ holt es zurück.</value></data>
   <data name="Findings_UnignoredResult" xml:space="preserve"><value>Wieder angezeigt: {0}.</value></data>
   <data name="Tweaks_Ignore" xml:space="preserve"><value>Diese Empfehlung ignorieren</value></data>
   <data name="Tweaks_GroupIgnored" xml:space="preserve"><value>Ignorierte Empfehlungen</value></data>
@@ -1538,7 +1538,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Svc_FromWindows" xml:space="preserve"><value>Dienstbeschreibung:</value></data>
   <data name="Rec_SafetyNote" xml:space="preserve"><value>Vor der ersten Änderung erstellt Tunero einen Wiederherstellungspunkt oder fragt dich, wenn der Computerschutz aus ist. Jede Änderung steht danach auf der Seite Änderungen und lässt sich dort rückgängig machen.</value></data>
   <data name="Rec_NoneSelected" xml:space="preserve"><value>Nichts ist angehakt. Hake die Änderungen an, die du anwenden willst.</value></data>
-  <data name="Debloat_PageHint" xml:space="preserve"><value>Vorinstallierte Apps und Desktopprogramme, die du selbst installiert hast.</value></data>
+  <data name="Debloat_PageHint" xml:space="preserve"><value>Apps, die mit Windows kamen, und Desktopprogramme, die du selbst installiert hast.</value></data>
   <data name="Debloat_AppsLink" xml:space="preserve"><value>Apps unter Installieren &amp; aktualisieren holen</value></data>
   <data name="Debloat_TabStore" xml:space="preserve"><value>Vorinstallierte Apps</value></data>
   <data name="Apps_TabApps" xml:space="preserve"><value>Apps</value></data>
@@ -1877,10 +1877,10 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Dash_VerdictPending" xml:space="preserve"><value>Der Scan liest diesen PC.</value></data>
   <data name="Dash_VerdictFailed" xml:space="preserve"><value>Der Scan konnte nicht abgeschlossen werden.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>Zu dieser Prüfung gibt es in dieser Version keine Erklärungsseite.</value></data>
-  <data name="Dash_Readiness" xml:space="preserve"><value>Bewertung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt. Bestandene Prüfungen: {2}.</value></data>
-  <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Bewertung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
-  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Bewertung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt; Einstellungen, die dagegen wirken, zählen nicht mit. Bestandene Prüfungen: {2}.</value></data>
-  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Bewertung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt; Einstellungen, die dagegen wirken, zählen nicht mit. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
+  <data name="Dash_Readiness" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt. Bestandene Prüfungen: {2}.</value></data>
+  <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
+  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt; Einstellungen, die dagegen wirken, zählen nicht mit. Bestandene Prüfungen: {2}.</value></data>
+  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100. Bei 100 hat der Scan nichts gefunden, was für dieses Profil zählt; Einstellungen, die dagegen wirken, zählen nicht mit. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
   <data name="Dash_AdvisorLink" xml:space="preserve"><value>Von Hand zu prüfen oder zu ändern: {0}</value></data>
   <data name="Dash_RecommendedLink" xml:space="preserve"><value>Empfohlene Änderungen für diesen PC: {0}</value></data>
   <data name="Dash_RecommendedLinkHint" xml:space="preserve"><value>Springt zur Liste weiter unten auf dieser Seite, in der du wählst, was angewendet wird.</value></data>

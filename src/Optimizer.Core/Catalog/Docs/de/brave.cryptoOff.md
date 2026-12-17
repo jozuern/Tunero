@@ -4,7 +4,7 @@
 Entfernt Brave Rewards mit seiner Werbung, die eingebaute Krypto-Wallet mit Web3-Funktionen und das kostenpflichtige Brave VPN aus dem Browser.
 
 ## So funktioniert es
-Drei Brave-Richtlinien unter HKLM\SOFTWARE\Policies\BraveSoftware\Brave [1]: BraveRewardsDisabled blendet Rewards aus, also keine Brave-Werbung und keine Token. BraveWalletDisabled entfernt Wallet, Web3 und dezentrales DNS. BraveVPNDisabled entfernt die VPN-Schaltfläche und die Abo-Angebote [1].
+Drei Brave-Richtlinien unter HKLM\SOFTWARE\Policies\BraveSoftware\Brave [1]: BraveRewardsDisabled blendet Rewards aus, also keine Brave-Werbung und kein Verdienen von Token. BraveWalletDisabled entfernt Wallet, Web3 und dezentrales DNS. BraveVPNDisabled entfernt die VPN-Schaltfläche und die Abo-Angebote [1].
 
 ## Warum es helfen kann
 Ein Browser ohne Krypto- und Abo-Angebote. Framerate und Latenz ändern sich nicht.

@@ -7,7 +7,7 @@ Entfernt die visuelle Suche beim Zeigen auf Bilder, aus dem Kontextmenü und aus
 Mit der visuellen Suche findest du Inhalte zu Dingen auf einem Bild [1]. Mit der Richtlinie VisualSearchEnabled = 0 bietet Edge sie nicht mehr an, weder beim Zeigen auf Bilder noch im Kontextmenü oder in der Suche der Seitenleiste [1]. Die visuelle Suche in der Webaufnahme hat eine eigene Richtlinie [1]. Laut Microsoft ignoriert Edge diese Richtlinie seit Version 116 in Profilen, die mit einem privaten Microsoft-Konto angemeldet sind [2]. Dort gilt weiter deine eigene Einstellung, auch wenn die App die Änderung als erledigt anzeigt.
 
 ## Warum es helfen kann
-Kein Suchknopf mehr über Bildern, und durch einen Fehlklick landen Bilder nicht in der visuellen Suche. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Kein Suchschaltfläche mehr über Bildern, und durch einen Fehlklick landen Bilder nicht in der visuellen Suche. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Belege
 Es ist eine Edge-Richtlinie, die Microsoft dokumentiert [1].

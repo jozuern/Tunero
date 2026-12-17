@@ -1,7 +1,7 @@
 # Keine Update-Neustarts von 8 bis 2 Uhr
 
 ## Zusammenfassung
-Windows startet zwischen 8 und 2 Uhr nicht von selbst für Updates neu, damit ein Spiel am Abend oder ein später Download nicht abbricht. Pro, Enterprise und Education.
+Windows startet zwischen 8 Uhr morgens und 2 Uhr nachts nicht von selbst für Updates neu, damit ein Spiel am Abend oder ein später Download nicht abbricht. Pro, Enterprise und Education.
 
 ## So funktioniert es
 Nach einem Update startet Windows außerhalb der Nutzungszeit neu, die standardmäßig von 8 bis 17 Uhr geht [1]. Die Richtlinie gegen automatische Neustarts während der Nutzungszeit (englisch "Turn off auto-restart for updates during active hours") legt die Nutzungszeit fest. Tunero setzt SetActiveHours = 1, ActiveHoursStart = 8 und ActiveHoursEnd = 2 [1]. Länger als 18 Stunden darf die Nutzungszeit nicht sein [1][2]. Updates lädt und installiert Windows weiter wie gewohnt; nur der automatische Neustart wartet bis 2 Uhr.

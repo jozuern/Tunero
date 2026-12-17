@@ -1,10 +1,10 @@
 # Recall entfernt
 
 ## Zusammenfassung
-Macht Recall unverfügbar und entfernt seine Komponenten nach einem Neustart. Gespeicherte Momentaufnahmen werden gelöscht, Rückgängig holt sie nicht zurück. Pro, Enterprise und Education.
+Macht Recall nicht verfügbar und entfernt seine Komponenten nach einem Neustart. Gespeicherte Momentaufnahmen werden gelöscht, Rückgängig holt sie nicht zurück. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Mit der Richtlinie AllowRecallEnablement = 0 ist Recall nicht mehr verfügbar: Die Recall-Komponente wird deaktiviert, ihre Dateien verschwinden vom PC, und zuvor gespeicherte Momentaufnahmen werden gelöscht [1]. Für das Entfernen ist ein Neustart nötig [1]. Microsoft führt die Richtlinie ab Windows 11 24H2 mit dem Update vom April 2025, für Pro, Enterprise und Education [1].
+Mit der Richtlinie AllowRecallEnablement = 0 ist Recall nicht mehr verfügbar: Die Recall-Komponente wird deaktiviert, ihre Dateien verschwinden vom PC, und zuvor gespeicherte Momentaufnahmen werden gelöscht [1]. Für das Entfernen ist ein Neustart nötig [1]. Microsoft nennt die Richtlinie ab Windows 11 24H2 mit dem Update vom April 2025, sie gilt für Pro, Enterprise und Education [1].
 
 ## Warum es helfen kann
 Recall lässt sich nicht aus Versehen wieder einschalten, und seine Komponenten belegen keinen Platz mehr.

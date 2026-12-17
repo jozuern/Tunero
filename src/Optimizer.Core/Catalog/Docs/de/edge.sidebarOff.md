@@ -7,7 +7,7 @@ Blendet die Seitenleiste, die Startleiste am rechten Rand von Edge, dauerhaft au
 Mit der Richtlinie HubsSidebarEnabled = 0 erscheint die Seitenleiste nie [1]. Seit Edge 141 hat die Copilot-Schaltfläche in der Symbolleiste eine eigene Richtlinie für Arbeitskonten, die diese hier nicht steuert [1]. Laut Microsoft ignoriert Edge die Richtlinie seit Version 116 in Profilen, die mit einem privaten Microsoft-Konto angemeldet sind [2]. Dort gilt weiter deine eigene Einstellung, auch wenn die App die Änderung als erledigt anzeigt.
 
 ## Warum es helfen kann
-Mehr Platz für Webseiten und ein Bereich weniger, der im Hintergrund Webinhalte lädt. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Mehr Platz für Webseiten und ein Bereich weniger, der im Hintergrund Webinhalte lädt. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Belege
 Es ist eine Edge-Richtlinie, die Microsoft dokumentiert [1]. Edge übernimmt sie ohne Neustart [1].

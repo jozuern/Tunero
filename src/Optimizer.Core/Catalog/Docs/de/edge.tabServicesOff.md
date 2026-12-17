@@ -7,7 +7,7 @@ Edge schickt keine URLs und Titel deiner Tabs mehr an seinen Dienst, der Tabgrup
 Wenn du eine Tabgruppe anlegst oder Funktionen zum Gruppieren ähnlicher Tabs nutzt, schickt Edge URLs, Seitentitel und bestehende Gruppen an seinen Dienst zum Ordnen von Tabs [1]. Mit der Richtlinie TabServicesEnabled = 0 gehen keine Daten mehr raus, und die Vorschläge fallen weg [1]. Laut Microsoft ignoriert Edge diese Richtlinie seit Version 116 in Profilen, die mit einem privaten Microsoft-Konto angemeldet sind [2]. Dort gilt weiter deine eigene Einstellung, auch wenn die App die Änderung als erledigt anzeigt.
 
 ## Warum es helfen kann
-Deine offenen Tabs bleiben auf dem PC. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Deine offenen Tabs bleiben auf dem PC. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Belege
 Es ist eine Edge-Richtlinie, die Microsoft dokumentiert [1].

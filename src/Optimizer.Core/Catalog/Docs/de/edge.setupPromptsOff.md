@@ -10,7 +10,7 @@ Es sind drei Edge-Richtlinien. HideFirstRunExperience blendet die Einrichtung be
 Weniger Unterbrechungen beim Öffnen von Edge, etwa nach einer frischen Windows-Installation oder einem Edge-Update.
 
 ## Belege
-Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2][3]. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht. Die ersten beiden greifen nach einem Neustart von Edge [1][2].
+Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2][3]. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht. Die ersten beiden greifen nach einem Neustart von Edge [1][2].
 
 ## Nachteile & Risiken
 Edge führt dich nicht mehr durch die Einrichtung. Anmeldung, Synchronisierung und Import wählst du selbst in den Edge-Einstellungen. Da es Richtlinien sind, meldet sich Edge im Menü und in den Einstellungen als „von deiner Organisation verwaltet“, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Mit Rückgängig verschwinden die Richtlinien wieder.

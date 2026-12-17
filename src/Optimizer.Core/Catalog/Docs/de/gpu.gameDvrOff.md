@@ -10,7 +10,7 @@ Ist die Hintergrundaufnahme an, kodiert Windows die letzten Spielminuten laufend
 Die Daueraufnahme kostet Encoder-Zeit der GPU, RAM und Schreibzugriffe. Ohne sie fällt diese Last beim Spielen weg.
 
 ## Belege
-Ist die Hintergrundaufnahme aus, wie meist üblich, ändert sich nichts Messbares. Ist sie an, arbeitet der Video-Encoder der GPU während des Spielens ständig. Eine veröffentlichte Messung der Kosten haben wir nicht gefunden.
+Ist die Hintergrundaufnahme aus, wie üblich, ändert sich nichts Messbares. Ist sie an, arbeitet der Video-Encoder der GPU während des Spielens ständig. Eine veröffentlichte Messung der Kosten haben wir nicht gefunden.
 
 ## Nachteile & Risiken
 Du verlierst Game-Bar-Clips und die Tastenkombination „Das aufzeichnen“. Aufnahmen mit NVIDIA ShadowPlay oder OBS sind nicht betroffen.

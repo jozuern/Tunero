@@ -13,7 +13,7 @@ Ein langsamer oder unzuverlässiger DNS-Server bremst jede neue Verbindung: Laun
 DNS hilft nur dabei, einen Server zu finden. Sobald das Spiel verbunden ist, spielt DNS keine Rolle mehr, Ping und Framerate bleiben gleich. Deshalb steht die Wirkung bei 0.
 
 ## Nachteile & Risiken
-Der DNS-Server mancher Provider findet nahe Download-Server besser. Firmen- und Schulnetze verlangen eventuell ihren eigenen DNS. Quad9 sperrt Domains, die es als schädlich einstuft [4]. Selten trifft das auch eine harmlose Seite. Die Standardserver von AdGuard DNS blockieren Werbung und Tracker [6]. Seiten oder Apps, die darauf angewiesen sind, funktionieren dann nicht vollständig.
+Der DNS-Server mancher Provider findet nahe Download-Server besser. Firmen- und Schulnetze verlangen eventuell ihren eigenen DNS. Quad9 sperrt Domains, die es als schädlich einstuft [4]. Sehr selten trifft das auch eine harmlose Seite. Die Standardserver von AdGuard DNS blockieren Werbung und Tracker [6]. Seiten oder Apps, die darauf angewiesen sind, funktionieren dann nicht vollständig.
 
 ## Wann du es nicht nutzen solltest
 In Firmen- oder Schulnetzen oder wenn der DNS deines Providers im Test schnell ist.

@@ -17,7 +17,7 @@ const desktopDe: DesktopStrings = {
     moreTweaks: 'Noch nicht angewendet: {0}',
     moreStartup: 'Programme, die mit Windows starten: {0}',
     moreApps: 'Vorinstallierte Apps zum Entfernen: {0}',
-    impactNote: 'Bewertet für Spiele auf diesem PC, 0 bis 5. Ohne Balken: kein Effekt auf die FPS. Diese Tweaks entfernen stattdessen Nervkram.',
+    impactNote: 'Bewertet für Spiele auf diesem PC, 0 bis 5. Ohne Balken: kein Effekt auf die FPS. Diese Tweaks schalten stattdessen störende Hinweise ab.',
     noFpsEffect: 'Kein FPS-Effekt',
     closeDetails: 'Details schließen',
     sources: 'Quellen',

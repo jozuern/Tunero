@@ -7,7 +7,7 @@ Windows lädt keine Konfigurationseinstellungen mehr vom Dienst OneSettings. Mic
 Ohne die Richtlinie verbindet sich Windows regelmäßig mit dem Dienst OneSettings, um Konfigurationseinstellungen zu laden [1]. Mit DisableOneSettingsDownloads = 1 lässt Windows das bleiben [1]. Windows-Komponenten und Apps wie der Telemetriedienst nutzen diesen Dienst, um ihre Konfiguration anzupassen [2].
 
 ## Warum es helfen kann
-Windows baut regelmäßig eine Verbindung zu Microsoft weniger auf.
+Eine regelmäßige Verbindung von Windows zu Microsoft entfällt.
 
 ## Belege
 Eine von Microsoft beschriebene Windows-Richtlinie [1][2]. Keine gemessene Wirkung auf die Leistung.

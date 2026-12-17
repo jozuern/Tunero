@@ -10,7 +10,7 @@ Das Commit-Limit, also wie viel Speicher Programme insgesamt zusichern lassen k�
 Erreichen Programme das Commit-Limit, kann Windows einfrieren, abstürzen oder Speicherfehler melden [1]. Eine verwaltete Auslagerungsdatei wächst mit, wenn die zugesicherte Menge nahe ans Limit kommt [2].
 
 ## Belege
-Standardmäßig verwaltet Windows die Auslagerungsdatei selbst [2]. Außerdem braucht Windows eine Auslagerungsdatei oder eine eigene Abbilddatei, um nach einem Absturz ein Speicherabbild zu speichern [2].
+Standardmäßig verwaltet Windows die Auslagerungsdatei selbst [2]. Außerdem braucht Windows eine Auslagerungsdatei oder eine eigene Dump-Datei, um nach einem Absturz ein Speicherabbild zu speichern [2].
 
 ## Nachteile & Risiken
 Sie belegt Platz auf dem Systemlaufwerk, bis zu den genannten Grenzen.

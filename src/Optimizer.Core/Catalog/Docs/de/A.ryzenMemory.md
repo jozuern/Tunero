@@ -31,7 +31,7 @@ Wir lesen die eingestellte Speichergeschwindigkeit aus und ermitteln die Nennges
 2. Prüfe im BIOS, ob **FCLK** auf der Hälfte der Speichergeschwindigkeit steht (bei DDR4-4000: 2000 MHz). Läuft das System so nicht stabil, kann eine niedrigere Speichergeschwindigkeit mit 1:1 die bessere Wahl sein.
 :::
 ::: if am5
-2. Suche im BIOS nach **UCLK DIV1 MODE** (Bezeichnung je nach Hersteller) und stelle **UCLK = MEMCLK** ein. Läuft das System so nicht stabil, kann eine niedrigere Speichergeschwindigkeit mit 1:1 die bessere Wahl sein.
+2. Suche im BIOS nach **UCLK DIV1 MODE** (Bezeichnung kann abweichen) und stelle **UCLK = MEMCLK** ein. Läuft das System so nicht stabil, kann eine niedrigere Speichergeschwindigkeit mit 1:1 die bessere Wahl sein.
 :::
 :::
 ::: variant slowKit

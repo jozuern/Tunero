@@ -4,7 +4,7 @@
 Begrenzt die Warteschlange der CPU auf ein vorbereitetes Bild für die Grafikkarte. Senkt den Input-Lag in GPU-limitierten DirectX-9- und -11-Spielen.
 
 ## So funktioniert es
-Normalerweise lässt der Treiber die CPU mehrere Bilder vorausplanen, damit die Grafikkarte nie warten muss. „Modus für niedrige Latenz: Ein“ in der NVIDIA Systemsteuerung begrenzt die Warteschlange auf ein Bild, wie früher „Maximale Anzahl vorgerenderter Bilder“ = 1 [1][2]. Tunero schreibt diesen Wert über NVIDIAs Schnittstelle für Treibereinstellungen ins globale Profil. Die Einstellung steht in NVIDIAs öffentlicher Header-Datei der Treibereinstellungen [4]. DirectX-12- und Vulkan-Spiele steuern ihre Warteschlange selbst und sind nicht betroffen [1].
+Normalerweise lässt der Treiber die CPU mehrere Bilder vorausplanen, damit die Grafikkarte nie warten muss. „Modus für niedrige Latenz: Ein“ in der NVIDIA-Systemsteuerung begrenzt die Warteschlange auf ein Bild, wie früher „Maximale Anzahl vorgerenderter Bilder“ = 1 [1][2]. Tunero schreibt diesen Wert über NVIDIAs Schnittstelle für Treibereinstellungen ins globale Profil. Die Einstellung steht in NVIDIAs öffentlicher Header-Datei der Treibereinstellungen [4]. DirectX-12- und Vulkan-Spiele steuern ihre Warteschlange selbst und sind nicht betroffen [1].
 
 ## Warum es helfen kann
 Ist die Grafikkarte der Engpass, verlängert jedes Bild in der Warteschlange den Weg von deiner Eingabe bis zum Bildschirm um ein Bild. Mit einem statt mehreren Bildern sinkt die Verzögerung höchstens um die Dauer der weggefallenen Bilder.

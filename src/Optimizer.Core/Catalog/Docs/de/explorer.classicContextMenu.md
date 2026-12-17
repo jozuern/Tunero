@@ -7,7 +7,7 @@ Bringt das vollständige Rechtsklickmenü im Stil von Windows 10 zurück in den 
 Ein leerer InprocServer32-Eintrag für die CLSID des neuen Explorer-Menüs in deinem Benutzerprofil überschreibt den systemweiten Registry-Eintrag, und der Explorer fällt auf das klassische Menü zurück. Microsoft dokumentiert das nicht, der Trick ist aus Community-Tools bekannt [1]. Rückgängig entfernt die Einträge, die die App angelegt hat, und lässt Schlüssel stehen, die vorher schon da waren. Melde dich ab und wieder an (oder starte den Explorer neu), damit es wirkt.
 
 ## Warum es helfen kann
-Du erreichst alle Menüeinträge sofort, zum Beispiel die von Packprogrammen.
+Du erreichst alle Menüeinträge schneller, zum Beispiel die von Packprogrammen.
 
 ## Belege
 Kein Effekt auf die Leistung.

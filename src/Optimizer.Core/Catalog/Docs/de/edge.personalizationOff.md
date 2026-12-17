@@ -7,7 +7,7 @@ Microsoft sammelt deinen Edge-Verlauf, deine Favoriten, Sammlungen und Nutzungsd
 Die Richtlinie PersonalizationReportingEnabled = 0 verhindert, dass Microsoft Verlauf, Favoriten, Sammlungen, Nutzung und andere Surfdaten aus Edge sammelt, um Werbung, Suche, News, Edge und andere Microsoft-Dienste zu personalisieren [1]. Den passenden Schalter in den Edge-Einstellungen kannst du dann nicht mehr einschalten [1].
 
 ## Warum es helfen kann
-Weniger von deinem Surfverhalten fließt in Werbung und personalisierte Inhalte. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Weniger von deinem Surfverhalten fließt in Werbung und personalisierte Inhalte. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Belege
 Es ist eine Edge-Richtlinie, die Microsoft dokumentiert und die auch für Profile mit Microsoft-Konto gilt [1].

@@ -7,7 +7,7 @@ Schaltet Preisvergleich, Gutscheine, Cashback und Express-Checkout auf Shopping-
 Ist die Richtlinie EdgeShoppingAssistantEnabled an (Standard), nutzt Edge auf Händlerseiten automatisch Shopping-Funktionen und holt Gutscheine und Preise anderer Händler von einem Server [1]. Steht sie auf 0, bietet Edge keine Preisvergleiche, Gutscheine, Cashback-Angebote und keinen Express-Checkout mehr an [1]. Laut Microsoft ignoriert Edge diese Richtlinie seit Version 116 in Profilen, die mit einem privaten Microsoft-Konto angemeldet sind [2]. Dort gilt weiter deine eigene Einstellung, auch wenn die App die Änderung als erledigt anzeigt.
 
 ## Warum es helfen kann
-Edge schickt die Shops, die du besuchst, nicht mehr an seinen Shopping-Dienst und blendet auf Shopping-Seiten weniger ein. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Edge schickt die Shops, die du besuchst, nicht mehr an seinen Shopping-Dienst und blendet auf Shopping-Seiten weniger ein. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Belege
 Es ist eine Edge-Richtlinie, die Microsoft dokumentiert [1]. Edge übernimmt sie ohne Neustart [1].

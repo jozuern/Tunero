@@ -10,7 +10,7 @@ Wird der Speicher knapp, komprimiert Windows ungenutzte Seiten und behält sie i
 Komprimieren und Entpacken kosten etwas CPU-Zeit. Bei viel freiem RAM wird kaum komprimiert, die mögliche Ersparnis ist also klein.
 
 ## Belege
-Microsoft hat die Komprimierung eingeführt, um mehr Daten im RAM zu halten und die Reaktionszeit zu verbessern [2]. Wir haben keine Messung von Microsoft oder einem Hardwarehersteller gefunden, die mit abgeschalteter Komprimierung mehr FPS oder weniger Ruckler zeigt. Die Grenze von 16 GB haben wir selbst vorsichtig gewählt, es ist kein veröffentlichter Richtwert.
+Microsoft hat die Komprimierung eingeführt, um mehr Daten im RAM zu halten und das System reaktionsfähiger zu machen [2]. Wir haben keine Messung von Microsoft oder einem Hardwarehersteller gefunden, die mit abgeschalteter Komprimierung mehr FPS oder weniger Ruckler zeigt. Die Grenze von 16 GB haben wir selbst vorsichtig gewählt, es ist kein veröffentlichter Richtwert.
 
 ## Nachteile & Risiken
 Wird der Speicher knapp, landen Seiten, die sonst komprimiert würden, in der Auslagerungsdatei. Sie von dort zurückzulesen dauert länger als das Entpacken.

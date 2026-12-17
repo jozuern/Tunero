@@ -1,7 +1,7 @@
 # Keine Animation bei der ersten Anmeldung
 
 ## Zusammenfassung
-Neue Benutzerkonten überspringen bei der ersten Anmeldung die „Hallo“-Animation. Pro, Enterprise und Education.
+Neue Benutzerkonten und die erste Anmeldung nach der Einrichtung überspringen die „Hallo“-Animation und landen direkt auf dem Desktop. Pro, Enterprise und Education.
 
 ## So funktioniert es
 Die Richtlinie EnableFirstLogonAnimation legt fest, ob Benutzer bei ihrer ersten Anmeldung am Computer die Animation sehen [1]. Tunero setzt sie auf 0 [1].

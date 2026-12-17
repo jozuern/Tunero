@@ -4,7 +4,7 @@
 Setzt im aktiven Plan den maximalen Leistungszustand auf 100 % und den Leistungssteigerungsmodus auf den Windows-Standard. So erreicht die CPU wieder ihren Boost-Takt.
 
 ## So funktioniert es
-Zwei Werte des aktiven Energiesparplans steuern den Boost: der maximale Leistungszustand des Prozessors (PROCTHROTTLEMAX), ein Prozentsatz der maximalen CPU-Leistung [2], und der Leistungssteigerungsmodus für Prozessoren (PERFBOOSTMODE). Steht der Modus auf „Deaktiviert“, geht der Prozessor nicht über seine Nennleistung hinaus [1]. Ein maximaler Leistungszustand unter 100 % begrenzt die Leistung, die Windows anfordert. Tunero setzt für den Netzbetrieb 100 % und den Modus 2, den auch die eingebauten Windows-Pläne nutzen. Je nach Prozessor heißt dieser Wert in Windows „Hoch“ oder „Aktiviert“ [1].
+Zwei Werte des aktiven Energiesparplans steuern den Boost: der maximale Leistungszustand des Prozessors (PROCTHROTTLEMAX), ein Prozentsatz der maximalen CPU-Leistung [2], und der Leistungssteigerungsmodus für Prozessoren (PERFBOOSTMODE). Steht der Modus auf „Deaktiviert“, geht der Prozessor nicht über seine Nennleistung hinaus [1]. Ein maximaler Leistungszustand unter 100 % begrenzt die Leistung, die Windows anfordert. Tunero setzt für den Netzbetrieb 100 % und den Modus 2, den auch die eingebauten Windows-Pläne nutzen. Je nach Prozessor heißt dieser Wert in Windows „Aggressiv“ oder „Aktiviert“ [1].
 
 ## Warum es helfen kann
 Aktuelle CPUs laufen in Spielen über ihrem Basistakt. Ist der Boost gesperrt, verlieren CPU-limitierte Spiele FPS. GPU-limitierte Spiele verlieren weniger.

@@ -2,7 +2,7 @@
 
 ## Zusammenfassung
 ::: status Problem
-Dein RAM ist für {{rated}} MT/s ausgelegt, läuft aber nur mit {{configured}} MT/s. Mit {{profileName}} im BIOS erreicht er meist seine Nenngeschwindigkeit.
+Dein RAM ist für {{rated}} MT/s ausgelegt, läuft aber nur mit {{configured}} MT/s. Schaltest du {{profileName}} im BIOS ein, erreicht er meist seine Nenngeschwindigkeit.
 :::
 ::: status Ok
 Dein RAM läuft mit seiner Nenngeschwindigkeit von {{rated}} MT/s. {{profileName}} (oder eine gleichwertige Einstellung) ist aktiv.

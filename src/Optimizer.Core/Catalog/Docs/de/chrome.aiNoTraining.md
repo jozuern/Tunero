@@ -4,7 +4,7 @@
 Behält die generativen KI-Funktionen von Chrome, erlaubt Google aber standardmäßig nicht, deine Eingaben und Ergebnisse zum Verbessern der KI-Modelle zu nutzen.
 
 ## So funktioniert es
-GenAiDefaultSettings legt den Standard für die abgedeckten generativen KI-Funktionen fest [1]. Bei 0, dem üblichen Standard, darf Google relevante Daten wie Eingaben, Ergebnisse und Feedback zum Verbessern seiner Modelle nutzen, auch mit Prüfung durch Menschen [1]. Tunero setzt 1: Die Funktionen bleiben, aber ohne diese Nutzung [1]. Chrome liest die Richtlinie aus HKLM\SOFTWARE\Policies\Google\Chrome, auch auf PCs ohne Domäne [2].
+GenAiDefaultSettings legt den Standard für die abgedeckten generativen KI-Funktionen fest [1]. Bei 0, dem üblichen Standard, darf Google relevante Daten wie Eingaben, Ergebnisse und Feedback zum Verbessern seiner Modelle nutzen, und Menschen können sie prüfen [1]. Tunero setzt 1: Die Funktionen bleiben, aber ohne diese Nutzung [1]. Chrome liest die Richtlinie aus HKLM\SOFTWARE\Policies\Google\Chrome, auch auf PCs ohne Domäne [2].
 
 ## Warum es helfen kann
 Du behältst die Funktionen und gibst weniger Daten für das Training her. Framerate und Latenz ändern sich nicht.

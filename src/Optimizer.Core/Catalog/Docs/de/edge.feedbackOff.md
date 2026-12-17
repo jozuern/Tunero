@@ -7,7 +7,7 @@ Entfernt die Feedback-Funktion von Edge: keine Aufforderungen oder Umfragen mehr
 Edge nutzt seine Feedback-Funktion für Feedback, Vorschläge, Kundenumfragen und Problemberichte [1]. Mit der Richtlinie UserFeedbackAllowed = 0 lässt sich das Feedback-Fenster nicht mehr öffnen [1]. Nach einem Neustart von Edge gilt sie für alle Profile, auch für solche mit Microsoft-Konto [1].
 
 ## Warum es helfen kann
-Keine Umfrage-Aufforderungen mehr, und Edge schickt auch nicht versehentlich Feedback mit Screenshots oder Diagnosedaten ab. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Keine Umfrage-Aufforderungen mehr, und Edge schickt auch nicht versehentlich Feedback mit Screenshots oder Diagnosedaten ab. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Belege
 Es ist eine Edge-Richtlinie, die Microsoft dokumentiert [1].

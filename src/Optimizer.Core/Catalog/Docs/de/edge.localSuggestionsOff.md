@@ -10,7 +10,7 @@ Die Richtlinie LocalProvidersEnabled = 0 schaltet Vorschläge aus lokalen Quelle
 Wer deinen PC mitbenutzt, sieht beim Tippen einer Adresse nicht mehr, welche Seiten du besucht hast.
 
 ## Belege
-Es ist eine Edge-Richtlinie, die Microsoft dokumentiert [1]. Die Vorschläge stammen aus Daten auf diesem PC. Es ändert sich also, was andere am Bildschirm sehen, nicht was den PC verlässt. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Es ist eine Edge-Richtlinie, die Microsoft dokumentiert [1]. Die Vorschläge stammen aus Daten auf diesem PC. Es ändert sich also, was andere am Bildschirm sehen, nicht was den PC verlässt. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Nachteile & Risiken
 Der schnelle Weg zu früher besuchten Seiten fällt weg. Da es eine Richtlinie ist, meldet sich Edge im Menü und in den Einstellungen als „von deiner Organisation verwaltet“, und der passende Schalter in den Edge-Einstellungen ist gesperrt. Mit Rückgängig verschwindet die Richtlinie wieder.

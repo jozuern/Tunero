@@ -13,7 +13,7 @@ Wenn du ältere Kopien nie auf diesem Weg zurückholst, ist der Eintrag in jedem
 Keine Auswirkung auf die Leistung, nur das Menü ändert sich. Sicherungen, Dateiversionsverlauf und Wiederherstellungspunkte bleiben, wie sie sind.
 
 ## Nachteile & Risiken
-Dieselbe Erweiterung liefert auch die Registerkarte Vorgängerversionen in den Eigenschaften (registriert für Dateien, Ordner und Laufwerke). Im VM-Test fehlte sie ebenfalls in den Eigenschaften eines Ordners und einer Videodatei und war nach Rückgängig wieder da. Ältere Kopien holst du dann nur noch über den Dateiversionsverlauf oder dein Backup-Programm zurück. Weil der Wert nicht dokumentiert ist, könnte eine künftige Windows-Version ihn ignorieren. Rückgängig entfernt ihn in jedem Fall.
+Dieselbe Erweiterung liefert auch die Registerkarte Vorgängerversionen in den Eigenschaften (registriert für Dateien, Ordner und Laufwerke). Im VM-Test fehlte sie ebenfalls in den Eigenschaften eines Ordners und einer Videodatei und war nach Rückgängig wieder da. Ältere Kopien holst du dann nur noch über den Dateiversionsverlauf oder dein Sicherungsprogramm zurück. Weil der Wert nicht dokumentiert ist, könnte eine künftige Windows-Version ihn ignorieren. Rückgängig entfernt ihn in jedem Fall.
 
 ## Wann du es nicht nutzen solltest
 Wenn du den Dateiversionsverlauf oder Sicherungen nutzt und ältere Kopien über dieses Menü zurückholst.

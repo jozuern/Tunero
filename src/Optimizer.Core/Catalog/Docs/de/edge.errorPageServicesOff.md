@@ -7,7 +7,7 @@ Lädt eine Seite nicht, fragt Edge keine Microsoft-Webdienste mehr nach ähnlich
 AlternateErrorPagesEnabled = 0 verhindert, dass Edge ähnliche Seiten vorschlägt, wenn eine Webseite nicht gefunden wird [1]. ResolveNavigationErrorsUseWebService = 0 lässt Edge die Verbindung mit Windows-eigenen Schnittstellen prüfen, statt dafür einen Webdienst ohne Nutzdaten anzusprechen, etwa im WLAN von Hotels und Flughäfen [2]. Laut Microsoft ignoriert Edge diese Richtlinien seit Version 116 in Profilen, die mit einem privaten Microsoft-Konto angemeldet sind [3]. Dort gilt weiter deine eigene Einstellung, auch wenn die App die Änderung als erledigt anzeigt.
 
 ## Warum es helfen kann
-Weniger Anfragen an Microsoft zu Adressen, die nicht funktioniert haben. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Weniger Anfragen an Microsoft zu Adressen, die nicht funktioniert haben. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Belege
 Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2].

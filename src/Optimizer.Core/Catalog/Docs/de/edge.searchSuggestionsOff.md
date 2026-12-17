@@ -7,7 +7,7 @@ Edge schickt deine Eingaben in der Adressleiste nicht mehr an die Suchmaschine, 
 Mit der Richtlinie SearchSuggestEnabled = 0 zeigt Edge beim Tippen in der Adressleiste keine Websuch- und Seitenvorschläge mehr [1]. Laut Microsoft ignoriert Edge diese Richtlinie seit Version 116 in Profilen, die mit einem privaten Microsoft-Konto angemeldet sind [2]. Dort gilt weiter deine eigene Einstellung, auch wenn die App die Änderung als erledigt anzeigt.
 
 ## Warum es helfen kann
-Was du tippst, bleibt auf dem PC, bis du Enter drückst. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Was du tippst, bleibt auf dem PC, bis du Enter drückst. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Belege
 Es ist eine Edge-Richtlinie, die Microsoft dokumentiert [1].

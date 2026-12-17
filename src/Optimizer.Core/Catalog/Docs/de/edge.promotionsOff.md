@@ -7,7 +7,7 @@ Schaltet Spotlight-Hintergründe, Tipps zu Microsoft-Diensten, Funktionsempfehlu
 SpotlightExperiencesAndRecommendationsEnabled = 0 schaltet angepasste Hintergründe, Vorschläge, Benachrichtigungen und Tipps zu Microsoft-Diensten ab [1]. ShowRecommendationsEnabled = 0 stoppt Dialoge, Flyouts und Banner, die Edge-Funktionen empfehlen [2]. ShowAcrobatSubscriptionButton = 0 blendet die Schaltfläche im PDF-Viewer aus, die Adobe-Abos anbietet [3]. Die erste Richtlinie gilt auch für Profile mit Microsoft-Konto. Die anderen beiden wendet Edge laut Microsoft seit Version 116 in solchen Profilen nicht an [4], dort gilt weiter deine eigene Einstellung.
 
 ## Warum es helfen kann
-Weniger Einblendungen und Angebote beim Surfen. Die Einstellung betrifft Datenschutz und Bedienung, Framerate und Latenz ändern sich nicht.
+Weniger Einblendungen und Angebote beim Surfen. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Belege
 Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2][3].

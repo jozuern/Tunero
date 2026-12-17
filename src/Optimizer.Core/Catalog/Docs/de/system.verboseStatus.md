@@ -4,7 +4,7 @@
 Windows zeigt beim Starten, Herunterfahren, An- und Abmelden, was es gerade tut, etwa auf welchen Dienst es wartet, statt „Bitte warten“.
 
 ## So funktioniert es
-Die Richtlinie „Sehr ausführliche Statusmeldungen anzeigen“ (VerboseStatus = 1) schaltet sehr ausführliche Statusmeldungen ein. Microsoft hat sie für fortgeschrittene Benutzer gedacht, die diese Informationen brauchen [1].
+Die Richtlinie „Sehr ausführliche Statusmeldungen anzeigen“ (VerboseStatus = 1) schaltet sehr ausführliche Statusmeldungen ein. Microsoft hat sie für fortgeschrittene Benutzer vorgesehen, die diese Informationen brauchen [1].
 
 ## Warum es helfen kann
 Wenn Start oder Herunterfahren hängen, zeigt die Meldung, welcher Schritt so lange dauert.

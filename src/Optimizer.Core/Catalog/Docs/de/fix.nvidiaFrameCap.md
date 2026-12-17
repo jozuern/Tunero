@@ -7,7 +7,7 @@ Setzt das globale NVIDIA-FPS-Limit 3 FPS unter die Refresh-Rate des G-SYNC-Monit
 NVIDIA speichert Treibereinstellungen in Profilen: einem globalen Profil und einem pro Spiel. Die App schreibt die dokumentierte Einstellung „Frame Rate Limiter“ (FRL_FPS) über NVIDIAs Schnittstelle für Treibereinstellungen in das globale Profil [1][2]. Spiele mit eigenem Wert in ihrem Profil behalten ihn. Rückgängig stellt den vorherigen Zustand wieder her: kein Limit oder das Limit, das du auf oder über der Refresh-Rate gesetzt hattest.
 
 ## Warum es helfen kann
-Mit G-SYNC und erzwungenem V-Sync stößt ein Spiel, das schneller als die Refresh-Rate läuft, an die G-SYNC-Obergrenze, und V-Sync übernimmt. Blur Busters (eine unabhängige Testseite) hat mit einer Hochgeschwindigkeitskamera gemessen, dass doppelt gepuffertes V-Sync dann 2 bis 6 Bilder Verzögerung bringt [3]. Ein Limit 2 FPS unter der Refresh-Rate verhinderte das bei jeder getesteten Refresh-Rate. Empfohlen wird ein Abstand von 3 FPS [4].
+Mit G-SYNC und erzwungenem V-Sync stößt ein Spiel, das schneller als die Refresh-Rate läuft, an die G-SYNC-Obergrenze, und V-Sync übernimmt. Blur Busters (eine unabhängige Testseite) hat mit einer Hochgeschwindigkeitskamera gemessen, dass doppelt gepuffertes V-Sync dann 2 bis 6 Bilder Verzögerung bringt [3]. Ein Limit 2 FPS unter der Refresh-Rate verhinderte das bei jeder getesteten Refresh-Rate. Blur Busters empfiehlt 3 FPS Abstand [4].
 
 ## Belege
 Blur Busters hat 2017 mit einem Monitor mit G-SYNC-Modul unter Windows 10 gemessen. Das Prinzip (V-Sync-Pufferung an der Refresh-Obergrenze) gilt unverändert. Dass die NVIDIA App diese Einstellung als „Max. Bildrate“ zeigt, ist auf einem echten PC noch nicht bestätigt, deshalb trägt der Fix das Abzeichen „Vorschau“.

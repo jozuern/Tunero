@@ -1,4 +1,4 @@
-# Variable Refresh-Rate für ältere Vollbildspiele
+# Variable Refresh Rate für ältere Vollbildspiele
 
 ## Zusammenfassung
 Ein G-SYNC-, FreeSync- oder Adaptive-Sync-Monitor folgt auch in DirectX-11-Vollbildspielen ohne eigene VRR-Unterstützung der Framerate. Standardmäßig aus.

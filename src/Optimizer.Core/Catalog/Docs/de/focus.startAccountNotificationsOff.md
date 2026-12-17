@@ -1,7 +1,7 @@
 # Start: keine Kontobenachrichtigungen
 
 ## Zusammenfassung
-Schaltet die Konto-Hinweise am Benutzerbild im Start ab, etwa zu Gerätesicherung, Cloudspeicher oder Abos. Ab Pro.
+Schaltet die Konto-Hinweise am Benutzerbild im Start ab, etwa zu Geräte-Backup, Cloudspeicher oder Abos. Ab Pro.
 
 ## So funktioniert es
 Die Richtlinie „Kontobenachrichtigungen im Startmenü deaktivieren“ verhindert, dass Windows Benachrichtigungen für Microsoft-Konten und lokale Benutzer an der Benutzerkachel im Start anzeigt [1]. Dazu gehören Aufforderungen, sich erneut anzumelden, das Gerät zu sichern, Cloudspeicher zu verwalten oder ein Microsoft-365- oder Xbox-Abo zu verwalten [1]. Die App setzt DisableAccountNotifications im Richtlinienschlüssel des Benutzers auf 1.

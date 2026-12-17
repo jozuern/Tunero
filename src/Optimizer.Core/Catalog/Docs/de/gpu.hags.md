@@ -10,7 +10,7 @@ Seit WDDM 2.7 kann Windows den Großteil der GPU-Planung an einen eigenen Prozes
 Auf NVIDIA-RTX-40- und -50-Karten funktioniert DLSS Frame Generation nur, wenn diese Einstellung an ist [2]. Ohne Frame Generation soll man die Änderung laut Microsoft gar nicht bemerken [1].
 
 ## Belege
-Microsoft hat die Einstellung 2020 als optionale Funktion eingeführt und erwartet keine spürbare Änderung [1]. NVIDIAs Anleitung zur Einbindung von Frame Generation nennt sie als Voraussetzung: Ist sie aus, steht Frame Generation nicht zur Verfügung [2]. Eine Messung, die beim normalen Rendern einen Gewinn zeigt, haben wir von keinem Hersteller gefunden.
+Microsoft hat die Einstellung 2020 als optionale Funktion eingeführt und erwartet keine nennenswerte sichtbare Änderung [1]. NVIDIAs Anleitung zur Einbindung von Frame Generation nennt sie als Voraussetzung: Ist sie aus, steht Frame Generation nicht zur Verfügung [2]. Eine Messung, die beim normalen Rendern einen Gewinn zeigt, haben wir von keinem Hersteller gefunden.
 
 ## Nachteile & Risiken
 Treten nach der Änderung Ruckler, schwarze Bildschirme oder Probleme mit Aufnahme- oder Overlay-Software auf, schalte es wieder ab. Auf Karten mit Frame Generation fällt dann auch Frame Generation weg.
