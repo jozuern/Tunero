@@ -108,6 +108,9 @@
   <data name="Changes_EntriesOne" xml:space="preserve"><value>1 Wert</value></data>
   <data name="Changes_Safety" xml:space="preserve"><value>Sicherheitsnetz</value></data>
   <data name="Changes_RestorePoints" xml:space="preserve"><value>Computerschutz</value></data>
+  <data name="Changes_OwnBackup" xml:space="preserve"><value>Eigene Sicherung von Tunero</value></data>
+  <data name="Changes_BackupsText" xml:space="preserve"><value>Die Originalwerte jeder Einstellung, die Tunero geändert hat, eine JSON-Datei pro Tweak (Einstellungen pro Benutzer in einem Unterordner je Konto). Rückgängig stellt sie von hier wieder her.</value></data>
+  <data name="Changes_BackupsOpenName" xml:space="preserve"><value>Ordner öffnen: Sicherung von Tunero</value></data>
   <data name="Changes_EnableRp" xml:space="preserve"><value>Einschalten (5 % des Laufwerks)</value></data>
   <data name="Changes_Backups" xml:space="preserve"><value>Änderungen, die du rückgängig machen kannst</value></data>
   <data name="Changes_Log" xml:space="preserve"><value>Änderungsprotokoll (diese Sitzung)</value></data>

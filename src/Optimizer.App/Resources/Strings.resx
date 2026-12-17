@@ -108,6 +108,9 @@
   <data name="Changes_EntriesOne" xml:space="preserve"><value>1 value</value></data>
   <data name="Changes_Safety" xml:space="preserve"><value>Safety net</value></data>
   <data name="Changes_RestorePoints" xml:space="preserve"><value>System Protection</value></data>
+  <data name="Changes_OwnBackup" xml:space="preserve"><value>Tunero's own backup</value></data>
+  <data name="Changes_BackupsText" xml:space="preserve"><value>The original values of every setting Tunero changed, one JSON file per tweak (per-user settings in a subfolder per account). Undo restores them from here.</value></data>
+  <data name="Changes_BackupsOpenName" xml:space="preserve"><value>Open folder: Tunero's backup</value></data>
   <data name="Changes_EnableRp" xml:space="preserve"><value>Turn on (5 % of the drive)</value></data>
   <data name="Changes_Backups" xml:space="preserve"><value>Changes you can undo</value></data>
   <data name="Changes_Log" xml:space="preserve"><value>Change log (this session)</value></data>

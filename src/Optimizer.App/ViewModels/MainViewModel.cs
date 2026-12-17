@@ -393,6 +393,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     public string AboutText => Loc.Instance.Format("About_Text", Version);
     public string LogFile => Log.CurrentFile ?? Log.Directory;
     public string DataFolder => AppServices.DataFolder;
+
+    /// <summary>Where the original values are kept (one file per tweak), shown on Changes next to System Protection.</summary>
+    public string BackupFolder => _services.Store.BackupFolder;
     public string? VirusTotalKey => Optimizer.Core.Startup.Dpapi.Unprotect(_settings.VirusTotalKey);
 
     /// <summary>
