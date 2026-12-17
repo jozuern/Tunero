@@ -2714,11 +2714,32 @@ public sealed class InstallMediaViewModelTests : IDisposable
         await media.BuildCommand.ExecuteAsync(null);
         Assert.True(media.HasFailed);
         Assert.True(media.CanResumeAfterFailure);
-        // The card says how much stays on which drive.
-        Assert.Equal(Loc.Instance.Format("Media_SavedBuildSize", ByteSize.Format(9_870_000_000), Path.GetPathRoot(_root)!.TrimEnd('\\', ':')), media.SavedBuildText);
+        // The card says what is kept, what Resume and Build ISO do with it, and how much stays on which drive.
+        Assert.Equal(Loc.Instance.Format("Media_FailedKeptImage", ByteSize.Format(9_870_000_000), Path.GetPathRoot(_root)!.TrimEnd('\\', ':')), media.SavedBuildText);
         // The failure card offers Resume and Discard; the info bar would say it twice.
         Assert.False(media.ShowResumeBar);
         Assert.True(media.ResumeCommand.CanExecute(null));
         Assert.True(media.DiscardCommand.CanExecute(null));
+    }
+
+    /// <summary>A failure that left nothing says that Build ISO starts over; one whose files stay says the next start removes them.</summary>
+    [Fact]
+    public async Task AFailureThatLeftNothingSaysBuildStartsOver()
+    {
+        var media = await WithCatalog(Media());
+        _build = (_, _) => throw new MediaBuildException(MediaStage.Apps, "x") { Left = MediaLeftover.Deleted };
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.True(media.HasFailed);
+        Assert.False(media.CanResumeAfterFailure);
+        Assert.Equal(Loc.Instance[media.UseDownload ? "Media_FailedNothingKeptDownload" : "Media_FailedNothingKept"], media.SavedBuildText);
+
+        _build = (_, _) => throw new MediaBuildException(MediaStage.Apps, "x") { Left = MediaLeftover.UntilNextStart };
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Equal(Loc.Instance["Media_FailedWorkFilesStay"], media.SavedBuildText);
+
+        // A failure from before the build ran adds nothing it cannot know.
+        _build = (_, _) => throw new MediaBuildException(MediaStage.Apps, "x");
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Null(media.SavedBuildText);
     }
 }

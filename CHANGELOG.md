@@ -11,6 +11,8 @@
 
 ### Changed
 
+- **Windows install media:** a failed build says what it left: the download or the finished image kept for Resume, or that its work files are gone and Build ISO starts over.
+- **No automatic device encryption:** both pages quote Microsoft's guide for PC makers, which allows turning device encryption off only to PC makers with their own encryption and advises against it on PCs with Recall.
 - **Frame rate benchmark:** the runs are saved per game, so a change that needs a restart keeps its A runs. The result compares the 1 % low too, and each run shows its 99th percentile frame time (and the present mode with Technical details on).
 - **Website:** tunero.dev opens in German when the browser asks for German, links to GitHub, the legal notice and the privacy policy from the demo desktop, and says what to do about the SmartScreen warning after a click on Install. The demo label is no longer cut short on laptop screens, and the desktop icons can be read in light mode.
 - **Website:** short laptop browser windows no longer cut the headline or pile notifications over the widget, Start's search finds winget, uninstall, Windows versions and the bug form, the demo's tweaks and the rating board link to their sources, and the details page has a screenshot of the app, jump links, two more questions and a way to send the link from a phone to the PC.

@@ -140,9 +140,11 @@ public sealed partial class MediaBuild
                 steps.Log(stopped
                     ? $"Stopped in stage {failed} after {_clock.Elapsed:hh\\:mm\\:ss}"
                     : $"{failed} failed after {_clock.Elapsed:hh\\:mm\\:ss}: {ex.GetType().Name}: {ex.Message}");
-                await CleanUpAfterFailureAsync(ex, failed);
+                var left = await CleanUpAfterFailureAsync(ex, failed);
                 if (stopped) throw;
-                throw Wrap(failed, ex);
+                var wrapped = Wrap(failed, ex);
+                wrapped.Left = left;
+                throw wrapped;
             }
 
             // The verified ISO is at the output path: nothing from here on may fail the build or touch it.
@@ -1105,7 +1107,7 @@ public sealed partial class MediaBuild
         /// goes first and the folder is deleted as without one. A resume that was refused never took the folder
         /// (<see cref="OpenSavedAsync"/>): it stays as it is.
         /// </summary>
-        private async Task CleanUpAfterFailureAsync(Exception failure, MediaStage failed)
+        private async Task<MediaLeftover> CleanUpAfterFailureAsync(Exception failure, MediaStage failed)
         {
             Report(MediaStage.Cleanup, null, null);
             if (_mounted is { } mount)
@@ -1153,21 +1155,26 @@ public sealed partial class MediaBuild
                 }
             }
             ReleaseLock();
-            if (_paths is not { Work: var work }) return;
+            if (_paths is not { Work: var work }) return MediaLeftover.NoWorkFolder;
             if (_mounted is not null)
             {
                 Warn(steps, _checkpoint is not null
                     ? $"The image is still mounted at {_mounted}; the next start of Tunero discards it and keeps {work} for Resume."
                     : $"The image is still mounted at {_mounted}; {work} stays until the next start of Tunero removes it.");
-                return;
+                return _checkpoint is not null ? MediaLeftover.SavedBuild : MediaLeftover.UntilNextStart;
             }
             if (_checkpoint is { } saved)
             {
                 steps.Log($"The work folder {work} stays for Resume from {saved.ResumesAt} (checkpoint {saved.Kind})");
-                return;
+                return MediaLeftover.SavedBuild;
             }
-            if (await DeleteWorkFolderAsync()) steps.Log("Deleted " + work);
-            else Warn(steps, $"work folder {work} stays until the next start of Tunero removes it");
+            if (await DeleteWorkFolderAsync())
+            {
+                steps.Log("Deleted " + work);
+                return MediaLeftover.Deleted;
+            }
+            Warn(steps, $"work folder {work} stays until the next start of Tunero removes it");
+            return MediaLeftover.UntilNextStart;
         }
 
         private void ReleaseLock()

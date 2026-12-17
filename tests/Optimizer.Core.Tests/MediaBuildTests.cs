@@ -770,9 +770,33 @@ public sealed class MediaBuildTests : IDisposable
     public async Task CleanupAfterAFailureLogsTheDeletedFolder()
     {
         _steps.Dism.ProvisionedThrows = true;
-        await FailsAt(Download(apps: ["Microsoft.BingNews"]), MediaStage.Apps, null);
+        var ex = await FailsAt(Download(apps: ["Microsoft.BingNews"]), MediaStage.Apps, null);
         AssertCleanedUp();
         Assert.Contains("Deleted " + _steps.WorkFolder, _steps.LogLines);
+        // The page says that nothing is left and Build ISO starts over.
+        Assert.Equal(MediaLeftover.Deleted, ex.Left);
+    }
+
+    /// <summary>
+    /// The failure says what the build left: a folder kept for Resume after the image was finished, or one that could
+    /// not be deleted yet (the next start removes it).
+    /// </summary>
+    [Fact]
+    public async Task AFailureSaysWhatItLeftOnTheDrive()
+    {
+        _steps.HiveUnloadGivesUp = true;
+        var kept = await FailsAt(Download(), MediaStage.Files, null);
+        AssertKeptForResume(CheckpointKind.ImageReady);
+        Assert.Equal(MediaLeftover.SavedBuild, kept.Left);
+    }
+
+    [Fact]
+    public async Task AFailureWhoseFolderStaysSaysSo()
+    {
+        _steps.Dism.ProvisionedThrows = true;
+        _steps.DeleteFailures = 3;
+        var ex = await FailsAt(Download(apps: ["Microsoft.BingNews"]), MediaStage.Apps, null);
+        Assert.Equal(MediaLeftover.UntilNextStart, ex.Left);
     }
 
     [Fact]

@@ -15,8 +15,11 @@ Von Microsoft beschrieben [1]. Auf PCs, auf denen die Verschlüsselung schon an 
 ## Nachteile & Risiken
 Ein unverschlüsseltes Laufwerk kann jeder lesen, der es aus dem PC nimmt. Um später zu verschlüsseln, mach die Änderung rückgängig und schalte Geräteverschlüsselung oder BitLocker ein.
 
+Microsofts BitLocker-Leitfaden für PC-Hersteller erlaubt ihnen, die Geräteverschlüsselung nur dann auszuschalten, wenn sie stattdessen eine eigene Verschlüsselung mitliefern, und sagt, dass ein Ausschalten sonst gegen die Lizenzanforderungen von Windows 11 verstößt [2]. Der Leitfaden richtet sich an PC-Hersteller und sagt nicht, wie das für einen PC gilt, den du selbst einrichtest. Auf PCs mit Recall empfiehlt er den Wert außerdem nicht [2].
+
 ## Wann du es nicht nutzen solltest
 Auf einem Notebook, das das Haus verlässt, oder wenn auf dem Laufwerk Daten liegen, die privat bleiben müssen.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/
+2. https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-bitlocker

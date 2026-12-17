@@ -676,7 +676,9 @@ public sealed partial class InstallMediaViewModel
     private void ShowFailure(Exception ex, bool window = true)
     {
         Log.Warn("media", $"build failed: {ex.Message}");
+        _failureLeft = (ex as MediaBuildException)?.Left ?? MediaLeftover.Unknown;
         HasFailed = true;
+        OnPropertyChanged(nameof(SavedBuildText));
         if (ex is not MediaBuildException m)
         {
             Show(Loc.Instance.Format("Media_FailedRequest", ex.Message), InfoBarSeverity.Error, window);

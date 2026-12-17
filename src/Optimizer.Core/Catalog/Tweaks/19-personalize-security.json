@@ -867,7 +867,8 @@
         }
       ],
       "sources": [
-        "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/"
+        "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/",
+        "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-bitlocker"
       ]
     },
     {

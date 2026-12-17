@@ -119,13 +119,15 @@ internal static class InstallMediaDemo
     public static MediaBuildException IsoFailure() =>
         new(MediaStage.Iso, "Demo: the ISO could not be written.", unchecked((int)0x80070070))
         {
+            Left = MediaLeftover.SavedBuild,
             LogPath = Path.Combine(Optimizer.Core.Platform.DataPaths.Logs, "media-demo.log"),
         };
 
-    /// <summary>What a DISM failure looks like on the page: stage, reason, DISM's code and the log.</summary>
+    /// <summary>What a DISM failure looks like on the page: stage, reason, DISM's code, the log, and that nothing is left.</summary>
     public static MediaBuildException Failure() =>
         new(MediaStage.Unpack, "Demo: DISM failed.", unchecked((int)0x800F081F), "Media_ImageCheckFailed")
         {
+            Left = MediaLeftover.Deleted,
             LogPath = Path.Combine(Optimizer.Core.Platform.DataPaths.Logs, "media-demo.log"),
         };
 }

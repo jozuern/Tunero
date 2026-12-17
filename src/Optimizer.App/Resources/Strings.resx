@@ -2108,7 +2108,6 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_DiscardFirstText" xml:space="preserve"><value>A saved build takes {0} on drive {1}. Build starts from the beginning, so the saved build is deleted first. Resume goes on from it instead.</value></data>
   <data name="Media_DiscardAndBuild" xml:space="preserve"><value>Discard and build</value></data>
   <data name="Media_DiscardFailed" xml:space="preserve"><value>The saved build could not be deleted now. Try again after the next start of Tunero.</value></data>
-  <data name="Media_SavedBuildSize" xml:space="preserve"><value>The saved build takes {0} on drive {1}.</value></data>
   <data name="Media_StageDone" xml:space="preserve"><value>Done</value></data>
   <data name="Media_StageRunning" xml:space="preserve"><value>Running</value></data>
   <data name="Media_StageFailed" xml:space="preserve"><value>Failed</value></data>
@@ -2293,4 +2292,9 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Bench_LowBetter" xml:space="preserve"><value>1 % low: B is {0} % higher (A {1} FPS, B {2} FPS on average).</value></data>
   <data name="Bench_LowWorse" xml:space="preserve"><value>1 % low: B is {0} % lower (A {1} FPS, B {2} FPS on average).</value></data>
   <data name="Bench_PresentModeName" xml:space="preserve"><value>Present mode</value></data>
+  <data name="Media_FailedKeptDownload" xml:space="preserve"><value>The download is kept: Resume goes on from it with the same choices, while Build ISO deletes it and starts over. The saved build takes {0} on drive {1}.</value></data>
+  <data name="Media_FailedKeptImage" xml:space="preserve"><value>The finished Windows image is kept: Resume writes the ISO from it with the same choices, while Build ISO deletes it and starts over. The saved build takes {0} on drive {1}.</value></data>
+  <data name="Media_FailedNothingKept" xml:space="preserve"><value>Its work files were deleted, so Build ISO starts over from the beginning.</value></data>
+  <data name="Media_FailedNothingKeptDownload" xml:space="preserve"><value>Its work files and the download were deleted, so Build ISO starts over with the download.</value></data>
+  <data name="Media_FailedWorkFilesStay" xml:space="preserve"><value>Its work files could not all be deleted yet; the next start of Tunero removes them. Build ISO starts over from the beginning.</value></data>
 </root>

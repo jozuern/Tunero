@@ -93,6 +93,25 @@ public sealed record MediaBuildResult(string Iso, long Bytes, string Sha256)
 /// <summary>A stage started (Percent null) or moved on (0 to 100). Detail names the file or package being worked on, or is null.</summary>
 public sealed record MediaProgress(MediaStage Stage, double? Percent, string? Detail);
 
+/// <summary>What a failed build left behind, so the page can say whether Build ISO starts over.</summary>
+public enum MediaLeftover
+{
+    /// <summary>Not known (the failure came before the build ran, or from outside it).</summary>
+    Unknown,
+
+    /// <summary>The run made no work folder (it failed before, or a refused resume left the saved one as it was).</summary>
+    NoWorkFolder,
+
+    /// <summary>The work folder, with the download or the finished image, was deleted.</summary>
+    Deleted,
+
+    /// <summary>The work folder stays for Resume (a checkpoint after the download or the finished image).</summary>
+    SavedBuild,
+
+    /// <summary>The work folder could not be deleted yet; the next start of Tunero removes it.</summary>
+    UntilNextStart,
+}
+
 /// <summary>
 /// A build failed. <see cref="Key"/> is the Strings key of the reason when the build knows it (see <see cref="Keys"/>),
 /// <see cref="Code"/> the DISM error or Win32 code when there is one; the message is for the log and names the log file.
@@ -106,6 +125,9 @@ public sealed class MediaBuildException(MediaStage stage, string message, int? c
 
     /// <summary>The build's log file, or null when the failure came before the build started logging.</summary>
     public string? LogPath { get; init; }
+
+    /// <summary>What the failed build left on the drive, after its cleanup; <see cref="MediaLeftover.Unknown"/> outside a build run.</summary>
+    public MediaLeftover Left { get; set; }
 
     /// <summary>The ISO is open in another program (mounted in Explorer, for example): the page can say so.</summary>
     public bool InUse => InnerException is IsoAttachException { InUse: true };

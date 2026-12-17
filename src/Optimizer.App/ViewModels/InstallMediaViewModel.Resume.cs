@@ -91,10 +91,23 @@ public sealed partial class InstallMediaViewModel
     /// <summary>The failed build left a saved build: the failure card offers Resume too.</summary>
     public bool CanResumeAfterFailure => HasFailed && Resumable is not null && !IsBuilding;
 
-    /// <summary>On the failure card with Resume: "The saved build takes 9.2 GB on drive C." (the gigabytes stay until Resume or Discard).</summary>
-    public string? SavedBuildText => CanResumeAfterFailure && Resumable is { } saved
-        ? Loc.Instance.Format("Media_SavedBuildSize", ByteSize.Format(saved.Bytes), DriveOf(saved))
-        : null;
+    /// <summary>What the last failed build left behind (<see cref="ShowFailure"/>); Unknown when it did not say.</summary>
+    private MediaLeftover _failureLeft;
+
+    /// <summary>
+    /// On the failure card, what the failed build left on the drive: the saved build Resume goes on from (and how much it
+    /// takes on which drive, until Resume or Discard), or that its work files are gone and Build ISO starts over.
+    /// </summary>
+    public string? SavedBuildText => !HasFailed ? null
+        : CanResumeAfterFailure && Resumable is { } saved
+            ? Loc.Instance.Format(saved.Checkpoint.Kind == CheckpointKind.Downloaded ? "Media_FailedKeptDownload" : "Media_FailedKeptImage",
+                ByteSize.Format(saved.Bytes), DriveOf(saved))
+            : _failureLeft switch
+            {
+                MediaLeftover.Deleted => Loc.Instance[UseDownload ? "Media_FailedNothingKeptDownload" : "Media_FailedNothingKept"],
+                MediaLeftover.UntilNextStart => Loc.Instance["Media_FailedWorkFilesStay"],
+                _ => null,
+            };
 
     private bool CanResumeOrDiscard => Resumable is not null && CanHold && !IsWorking && !IsCleaning;
 

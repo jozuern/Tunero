@@ -15,8 +15,11 @@ Documented by Microsoft [1]. On PCs where encryption is already on, nothing chan
 ## Trade-offs & risks
 An unencrypted drive can be read by anyone who takes it out of the PC. To encrypt later, undo the tweak and turn on device encryption or BitLocker.
 
+Microsoft's BitLocker guide for PC makers lets them turn device encryption off only when they ship their own encryption instead, and says that turning it off otherwise violates the Windows 11 licensing requirements [2]. The guide is written for PC makers and does not say how this applies to a PC you set up yourself. It also does not recommend the value on PCs with Recall [2].
+
 ## When not to use it
 On a laptop that leaves the house, or whenever the drive holds data that must stay private.
 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/
+2. https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-bitlocker
