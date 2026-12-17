@@ -2004,7 +2004,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_UpgradesTitle" xml:space="preserve"><value>Spätere Upgrades auf nicht unterstützten PCs erlauben</value></data>
   <data name="Media_UpgradesText" xml:space="preserve"><value>PCs, die von dieser ISO installiert werden, nehmen spätere Upgrades mit der setup.exe einer neueren ISO ohne die Hardwareprüfungen an.</value></data>
   <data name="Media_UpgradesDetail" xml:space="preserve"><value>Einem PC, auf dem die setup.exe dieser ISO jetzt gestartet wird, hilft das nicht. Microsoft dokumentiert diesen Wert nicht mehr; Tunero hat ihn noch nicht getestet.</value></data>
-  <data name="Media_Field_preventDeviceEncryption" xml:space="preserve"><value>Geräteverschlüsselung ausgeschaltet lassen</value></data>
+  <data name="Media_Field_preventDeviceEncryption" xml:space="preserve"><value>Geräteverschlüsselung ausgeschaltet lassen (derzeit nicht angeboten)</value></data>
   <data name="Media_Field_noReservedStorage" xml:space="preserve"><value>Kein reservierter Speicher</value></data>
   <data name="Media_Field_allowUnsupportedUpgrades" xml:space="preserve"><value>Spätere Upgrades auf nicht unterstützten PCs erlauben</value></data>
   <data name="Media_SettingsFailed" xml:space="preserve"><value>Tunero konnte die Einstellungen nicht in das Windows-Abbild schreiben.</value></data>

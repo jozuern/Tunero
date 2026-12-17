@@ -84,7 +84,6 @@ public sealed partial class InstallMediaViewModel
         // "review": the choices a review has something to warn about (the review itself is shown by --confirm-shot).
         AllowUnsupported = shows.Contains("review") || shows.Contains("upgrades");
         AllowUnsupportedUpgrades = shows.Contains("review") || shows.Contains("upgrades");
-        PreventDeviceEncryption = shows.Contains("review");
         NoReservedStorage = shows.Contains("review");
         SmallerIso = shows.Contains("smaller");
         _demo = true;

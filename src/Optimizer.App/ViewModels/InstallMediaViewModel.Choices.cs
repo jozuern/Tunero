@@ -207,7 +207,8 @@ public sealed partial class InstallMediaViewModel
         if (Given("allowUnsupported")) AllowUnsupported = f.AllowUnsupported;
         if (Given("allowUnsupportedUpgrades")) AllowUnsupportedUpgrades = f.AllowUnsupportedUpgrades;
         if (Given("compression")) SmallerIso = f.Compression == MediaCompression.Recovery;
-        if (Given("preventDeviceEncryption")) PreventDeviceEncryption = f.PreventDeviceEncryption;
+        // Hidden on the page (HiddenOption): a remembered or saved build's file with it on no longer fits.
+        if (Given("preventDeviceEncryption") && f.PreventDeviceEncryption) dropped.Add(FieldLabel("preventDeviceEncryption"));
         if (Given("noReservedStorage")) NoReservedStorage = f.NoReservedStorage;
 
         if (Given("installApps"))
@@ -327,11 +328,24 @@ public sealed partial class InstallMediaViewModel
         {
             IsPreparing = false;
         }
+        if (HiddenOption(file) is { } hidden)
+        {
+            Log.Warn("media", $"the choices file {path} was refused: {hidden} is not offered on the page");
+            ShowChoicesNote(Loc.Instance.Format("Media_ChoicesRefused", FieldLabel(hidden)), InfoBarSeverity.Warning);
+            return;
+        }
         _droppedNames = [];
         var dropped = ApplyChoices(file);
         if (dropped.Count > 0) ShowDropped(dropped);
         else ShowChoicesNote(Loc.Instance.Format("Media_ChoicesLoaded", path), InfoBarSeverity.Success);
     }
+
+    /// <summary>
+    /// A field that --build-media takes but the page does not offer, set in <paramref name="f"/>; null when there is none.
+    /// Keep device encryption off is hidden until a VM test shows that it keeps the drive unencrypted (on 2026-12-17 the
+    /// drive was encrypted anyway).
+    /// </summary>
+    private static string? HiddenOption(MediaRequestFile f) => f.PreventDeviceEncryption ? "preventDeviceEncryption" : null;
 
     /// <summary>Back to what the page has when it opens without a remembered file, and forgets the remembered one.</summary>
     [RelayCommand(CanExecute = nameof(CanEdit))]
@@ -364,7 +378,6 @@ public sealed partial class InstallMediaViewModel
         AllowUnsupported = false;
         AllowUnsupportedUpgrades = false;
         SmallerIso = false;
-        PreventDeviceEncryption = false;
         NoReservedStorage = false;
         RemoveUnreviewed = false;
         InstallApps = false;

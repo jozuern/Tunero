@@ -372,11 +372,6 @@ public sealed partial class InstallMediaViewModel : PageViewModel
 
     partial void OnAllowUnsupportedUpgradesChanged(bool value) => Changed();
 
-    /// <summary>Expert: keep automatic device encryption off in every PC installed from the ISO (a registry value written into install.wim).</summary>
-    [ObservableProperty] private bool _preventDeviceEncryption;
-
-    partial void OnPreventDeviceEncryptionChanged(bool value) => Changed();
-
     /// <summary>Expert: keep no space reserved for updates in every PC installed from the ISO (a registry value written into install.wim).</summary>
     [ObservableProperty] private bool _noReservedStorage;
 

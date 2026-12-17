@@ -15,6 +15,7 @@
 - **Website:** short laptop browser windows no longer cut the headline or pile notifications over the widget, Start's search finds winget, uninstall, Windows versions and the bug form, the demo's tweaks and the rating board link to their sources, and the details page has jump links, two more questions and a way to send the link from a phone to the PC.
 - **Runtime:** .NET 10.0.16, the newest patch of .NET 10.
 - **Windows install media:** the Smaller ISO option names what it saved in a test (6.6 GB instead of 8.5 GB, about 40 minutes longer); Faster build stays the default.
+- **Windows install media:** Keep device encryption off is hidden for now: in a test the drive of a PC installed from such an ISO was encrypted anyway. It comes back once a test shows that it works; a choices file with it on is not loaded.
 - **Search:** finds the words people type for cleaning up, slow starts, removing programs, antivirus and undo, in English and German; German keywords with umlauts match again.
 - **Tweaks:** the page's search finds registry value names such as HwSchMode, and the impact filter shows how many tweaks reach each level and leaves out levels none reaches.
 - **NVIDIA:** changes name the setting ("Maximum pre-rendered frames (0x007BA09E)") and say "not set (driver default)" instead of "Windows default"; large numbers also show in hex. Not included and the Low Latency page say why Ultra is left out.

@@ -1933,7 +1933,6 @@ public sealed class InstallMediaViewModelTests : IDisposable
     public async Task TheImageSettingsAreOffAndReachTheRequestSummaryReviewAndSavedFile()
     {
         var media = await WithCatalog();
-        Assert.False(media.PreventDeviceEncryption);
         Assert.False(media.NoReservedStorage);
         await media.BuildCommand.ExecuteAsync(null);
         Assert.Equal(MediaImageSettings.None, Assert.Single(_requests).Settings);
@@ -1941,24 +1940,67 @@ public sealed class InstallMediaViewModelTests : IDisposable
         _requests.Clear();
         var changed = new List<string?>();
         media.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
-        media.PreventDeviceEncryption = true;
         media.NoReservedStorage = true;
         Assert.Contains(nameof(InstallMediaViewModel.SummaryChangesText), changed);
-        Assert.Contains(Loc.Instance["Media_Summary_Encryption"], media.SummaryChangesText, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(Loc.Instance["Media_Summary_Reserved"], media.SummaryChangesText, StringComparison.OrdinalIgnoreCase);
+        // Keep device encryption off is hidden: never in the bar, the review or the file.
+        Assert.DoesNotContain(Loc.Instance["Media_Summary_Encryption"], media.SummaryChangesText, StringComparison.OrdinalIgnoreCase);
         var review = media.ReviewRequest()!;
-        Assert.Contains(review.Changes, l => l.Target == Loc.Instance["Media_EncryptionTitle"]);
+        Assert.DoesNotContain(review.Changes, l => l.Target == Loc.Instance["Media_EncryptionTitle"]);
         Assert.Contains(review.Changes, l => l.Target == Loc.Instance["Media_ReservedTitle"]);
-        Assert.Equal(2, review.Warnings.Count(w => w.Contains(Loc.Instance["Media_EncryptionText"], StringComparison.Ordinal) || w.Contains(Loc.Instance["Media_ReservedText"], StringComparison.Ordinal)));
+        Assert.Single(review.Warnings, w => w.Contains(Loc.Instance["Media_ReservedText"], StringComparison.Ordinal));
+        Assert.DoesNotContain(review.Warnings, w => w.Contains(Loc.Instance["Media_EncryptionText"], StringComparison.Ordinal));
 
         _dialogs.SaveFile = Path.Combine(_root, "settings.json");
         media.SaveChoicesCommand.Execute(null);
         var saved = MediaRequestFile.Parse(File.ReadAllText(_dialogs.SaveFile), Keyboards);
-        Assert.True(saved.PreventDeviceEncryption);
+        Assert.False(saved.PreventDeviceEncryption);
         Assert.True(saved.NoReservedStorage);
 
         await media.BuildCommand.ExecuteAsync(null);
-        Assert.Equal(new MediaImageSettings(true, true, false), Assert.Single(_requests).Settings);
+        Assert.Equal(new MediaImageSettings(false, true, false), Assert.Single(_requests).Settings);
+    }
+
+    /// <summary>
+    /// Keep device encryption off is hidden until a VM test shows it works: a loaded file with it on is refused and changes
+    /// nothing, remembered choices with it on leave it out and name it, and a saved build made with it does not resume.
+    /// </summary>
+    [Fact]
+    public async Task HiddenDeviceEncryptionIsNeverAppliedFromAFile()
+    {
+        Loc.Instance.SetLanguage("en");
+        var json = Saved();
+        json["preventDeviceEncryption"] = true;
+        Write(json);
+        var media = await WithCatalog();
+        Assert.Equal(InfoBarSeverity.Warning, media.ChoicesNoteSeverity);
+        Assert.Contains(Loc.Instance["Media_Field_preventDeviceEncryption"], media.ChoicesNote);
+        Assert.True(media.AllowUnsupported);
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.False(Assert.Single(_requests).Settings.PreventDeviceEncryption);
+
+        media.AllowUnsupported = false;
+        _dialogs.OpenFile = Write(json, "encryption.json");
+        await media.LoadChoicesCommand.ExecuteAsync(null);
+        Assert.Equal(Loc.Instance.Format("Media_ChoicesRefused", Loc.Instance["Media_Field_preventDeviceEncryption"]), media.ChoicesNote);
+        Assert.False(media.AllowUnsupported);
+
+        json["preventDeviceEncryption"] = false;
+        _dialogs.OpenFile = Write(json, "off.json");
+        await media.LoadChoicesCommand.ExecuteAsync(null);
+        Assert.Equal(InfoBarSeverity.Success, media.ChoicesNoteSeverity);
+    }
+
+    [Fact]
+    public async Task ResumeOfABuildSavedWithDeviceEncryptionOffIsRefused()
+    {
+        Loc.Instance.SetLanguage("en");
+        var saved = SavedBuild(await SavedChoices() with { Settings = new MediaImageSettings(true, false, false) });
+        var (system, _, resumed) = WithSaved(() => saved);
+        var media = await WithCatalog(Media(system: system));
+        await media.ResumeCommand.ExecuteAsync(null);
+        Assert.Empty(resumed);
+        Assert.Equal(Loc.Instance["Media_ResumeInvalid"], media.ResumeNote);
     }
 
     /// <summary>
@@ -1998,15 +2040,12 @@ public sealed class InstallMediaViewModelTests : IDisposable
     {
         var media = await WithCatalog();
         var json = Saved();
-        json["preventDeviceEncryption"] = true;
         json["noReservedStorage"] = true;
         _dialogs.OpenFile = Write(json, "settings.json");
         await media.LoadChoicesCommand.ExecuteAsync(null);
-        Assert.True(media.PreventDeviceEncryption);
         Assert.True(media.NoReservedStorage);
 
         media.ResetChoicesCommand.Execute(null);
-        Assert.False(media.PreventDeviceEncryption);
         Assert.False(media.NoReservedStorage);
     }
 
@@ -2045,7 +2084,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
     {
         var media = await WithCatalog();
         media.RemoveApps = false;
-        media.PreventDeviceEncryption = true;
+        media.NoReservedStorage = true;
         await media.BuildCommand.ExecuteAsync(null);
         Assert.Contains(MediaStage.Settings, media.Stages.Select(s => s.Stage));
     }
@@ -2132,6 +2171,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
     {
         ["appLanguage"] = "the page builds in the app's language and never writes the field",
         ["theme"] = "the copy on the media takes the app's theme; the page has no choice for it",
+        ["preventDeviceEncryption"] = "hidden on the page until a VM test shows it works; a file with it on is refused or named",
     };
 
     /// <summary>
@@ -2143,7 +2183,6 @@ public sealed class InstallMediaViewModelTests : IDisposable
         var download = Saved();
         download["edition"] = "Core";
         download["compression"] = "recovery";
-        download["preventDeviceEncryption"] = true;
         download["noReservedStorage"] = true;
         download["allowUnsupportedUpgrades"] = true;
         var own = Saved();
