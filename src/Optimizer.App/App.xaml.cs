@@ -50,8 +50,9 @@ public partial class App : Application
     /// Sign-out or shutdown during a change (a batch, an undo, a winget run, or a command line verb such as --undo-all,
     /// --reapply or --build-media): Windows is asked to wait, so the change does not stop halfway. Without the cancel
     /// WPF ends the app at the query itself, even when another app then stops the shutdown. The window lists the app in
-    /// Windows' "waiting for apps" screen, where the user can still go on. A command line run has no visible window, and
-    /// Windows ends such an app when it refuses: its <see cref="ShutdownBlock"/> names the reason, which keeps it running.
+    /// Windows' "waiting for apps" screen, where the user can still go on. A command line run has no main window, and
+    /// Windows ends an app without a visible window when it refuses: its <see cref="ShutdownBlock"/> is a small visible
+    /// window that names the reason.
     /// </summary>
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
     {
@@ -63,11 +64,13 @@ public partial class App : Application
         base.OnSessionEnding(e);
     }
 
-    // The run goes on without the reason when the window cannot be made: a sign-out then ends it, as before.
-    private static ShutdownBlock? HoldShutdown()
+    // The run goes on without the window when it cannot be made: a sign-out then ends it. The theme is set here because
+    // a command line run returns before the window's own ApplyTheme.
+    private ShutdownBlock? HoldShutdown()
     {
         try
         {
+            ApplyTheme(_settings.Theme, save: false);
             return new ShutdownBlock(Loc.Instance["Cli_ShutdownBlocked"]);
         }
         catch (Exception ex)

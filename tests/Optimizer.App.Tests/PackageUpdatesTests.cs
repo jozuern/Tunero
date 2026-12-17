@@ -42,7 +42,7 @@ public sealed class PackageUpdatesTests : IDisposable
         _tools.Respond = (file, _) => (_codes.GetValueOrDefault(Path.GetFileName(file)), _printed.GetValueOrDefault(Path.GetFileName(file)) ?? []);
     }
 
-    private PackageUpdates Updates(TimeSpan? limit = null) => new(new Launch
+    private PackageUpdates Updates(TimeSpan? limit = null, bool wingetCopy = false) => new(new Launch
     {
         Start = _ => throw new InvalidOperationException("nothing starts in this test"),
         OpenAsUser = (file, arguments, _) =>
@@ -50,7 +50,7 @@ public sealed class PackageUpdatesTests : IDisposable
             _opened.Add((file, arguments));
             return !_openFails;
         },
-    }, _tools, null) { OutdatedTimeout = limit ?? TimeSpan.FromMinutes(2) };
+    }, _tools, null) { OutdatedTimeout = limit ?? TimeSpan.FromMinutes(2), SelfIsWingetCopy = wingetCopy };
 
     private static PackageManagerInfo Winget(string? user = WingetUser) => new(ManagerKind.Winget, "winget", WingetExe, ManagerRun.Elevated) { UserPath = user };
     private static PackageManagerInfo Choco(ManagerRun run = ManagerRun.Elevated) => new(ManagerKind.Chocolatey, "Chocolatey", Path.Combine(ChocoRoot, "choco.exe"), run) { Root = ChocoRoot };
@@ -92,6 +92,41 @@ public sealed class PackageUpdatesTests : IDisposable
     }
 
     private static string WingetPackageExe => Optimizer.Core.Platform.PowerShellScript.ExePath;
+
+    /// <summary>
+    /// Started from a winget copy of Tunero: winget cannot replace the running exe, so both runs pin Tunero and remove the
+    /// pin again, the elevated one here and the user's in its PowerShell window. A pin the user already had stays: pin add
+    /// answers it with exit code 0 too, so only pin list before the run tells.
+    /// </summary>
+    [Fact]
+    public async Task AWingetCopyOfTuneroIsPinnedForTheRun()
+    {
+        var results = await Updates(wingetCopy: true).RunAllAsync([Winget()], new Lines());
+
+        Assert.Equal([Optimizer.Core.Apps.Winget.PinArguments("list"), Optimizer.Core.Apps.Winget.PinArguments("add"),
+            Optimizer.Core.Apps.Winget.UpgradeAllArguments("machine"), Optimizer.Core.Apps.Winget.PinArguments("remove")], _runs.Select(r => r.Arguments));
+        Assert.All(_runs, r => Assert.Equal(WingetExe, r.File));
+        Assert.Contains("pin add --id jozuern.Tunero --exact", _runs[1].Arguments);
+        var (file, arguments) = Assert.Single(_opened);
+        Assert.Equal(WingetPackageExe, file);
+        Assert.Equal(Optimizer.Core.Apps.Winget.UpgradeAllWithoutTuneroArguments(WingetUser, "user"), arguments);
+        Assert.Contains($"$pinned = -not ((& '{WingetUser}' pin list --id jozuern.Tunero", arguments);
+        Assert.Contains("if ($pinned) {", arguments);
+        Assert.Equal([Loc.Instance["Apps_UpdateAllDone"], Loc.Instance["Apps_UpdateAllUser"]], results);
+
+        // The user's own pin: listed before the run, so neither added nor removed.
+        _runs.Clear();
+        _printed["winget.exe"] = ["Name   Id              Version Source Pin type", "-----------------------------------------", "Tunero jozuern.Tunero 1.7.0   winget Pinning"];
+        await Updates(wingetCopy: true).RunAllAsync([Winget(user: null)], new Lines());
+        Assert.Equal([Optimizer.Core.Apps.Winget.PinArguments("list"), Optimizer.Core.Apps.Winget.UpgradeAllArguments("machine")], _runs.Select(r => r.Arguments));
+    }
+
+    [Fact]
+    public void OnlyALineWithTunerosIdIsAPin()
+    {
+        Assert.False(Optimizer.Core.Apps.Winget.ListsTuneroPin(["There are no pins configured."]));
+        Assert.True(Optimizer.Core.Apps.Winget.ListsTuneroPin(["Tunero jozuern.Tunero 1.7.0 winget Pinning"]));
+    }
 
     [Fact]
     public async Task FailuresAreReportedPerManager()

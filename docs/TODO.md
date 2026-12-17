@@ -5,16 +5,13 @@ What is still open. What needs real hardware or another Windows setup than the t
 ## Releases
 
 - **winget token:** `WINGET_CREATE_GITHUB_TOKEN` expires on 2027-01-09: renew it before the first release after that day.
-- **winget and a running winget copy:** winget never installs a second copy over a setup-installed Tunero: Update all's machine command skips it with "different install technology" (VM, 2026-12-17). But when Tunero itself is a winget copy, it runs while Update all's user command does, so that command always fails on Tunero with "remove: Access is denied" (0x8a150003) in the winget window. Leave `jozuern.Tunero` out of that run, or say in the app that Update now updates Tunero.
 
 ## VM rows without a result
 
 All in [vm-test-plan.md](vm-test-plan.md). Each batch needs a few hours in PCO-Test.
 
 - **Needs the owner** (from the batch of 2026-12-17):
-  - "Sign-out during a command line run": sign out in PCO-Test while an `--apply` of sections 3 and 4 runs, check Windows' wait screen, Cancel, sign out again once it ends, then `--undo-all`.
   - "Health": on a PC with a graphics card (PresentMon sees no frames in PCO-Test), three A runs of a game, another program picked and the game again, Tunero and Windows restarted, then Clear.
-  - "Startup Delete for RunOnceEx and Explorer handlers": sign out and in with a real shell handler deleted.
   - "Remove apps" (optional): sign in once with a new local account; Microsoft News must be missing.
 - **Run again after the fixes of 2026-12-17:** "Restore point check with System Protection on D: only", the PawnIO steps of "Health", and "Remove apps" with its app rows reached through UI Automation.
 - **Waits for something:** the Update now step of "FAT32 and exFAT drives" needs 1.7.0 updating to 1.8.0; the `--build-media` step of "One window under another name" needs an hour-long media build; "Hibernation value missing" needs a PC or VM with hibernation (PCO-Test has none).

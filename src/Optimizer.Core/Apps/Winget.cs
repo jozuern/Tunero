@@ -142,6 +142,40 @@ public static class Winget
         ? $"upgrade --all --scope {scope} --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity"
         : throw new ArgumentException($"unknown scope {scope}");
 
+    /// <summary>
+    /// winget pin add or remove for Tunero's own package. A pinned package is left out of upgrade --all, while winget
+    /// upgrade --id (Tunero's own Update) still updates it (Microsoft, "pin command"): Update all pins a running winget copy
+    /// of Tunero, which winget cannot replace ("remove: Access is denied", seen in the VM).
+    /// </summary>
+    public static string PinArguments(string verb) => verb switch
+    {
+        "add" or "remove" => $"pin {verb} --id {Updates.WingetPackage.Id} --exact --source winget --accept-source-agreements --disable-interactivity",
+        // Lists Tunero's pin only (none: "There are no pins configured" or an empty table).
+        "list" => $"pin list --id {Updates.WingetPackage.Id} --exact --source winget --accept-source-agreements --disable-interactivity",
+        _ => throw new ArgumentException($"unknown pin verb {verb}"),
+    };
+
+    /// <summary>
+    /// Whether winget pin list printed a pin for Tunero. pin add says "There is already a pin" with exit code 0 (seen in the
+    /// VM), so only the list before the run tells whether a pin was the user's own.
+    /// </summary>
+    public static bool ListsTuneroPin(IEnumerable<string> lines) =>
+        lines.Any(l => l.Contains(Updates.WingetPackage.Id, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// <see cref="UpgradeAllArguments"/> in a PowerShell window, for a run from a winget copy of Tunero: pin Tunero, update
+    /// the rest, and remove the pin again only when there was none before (a pin the user set stays).
+    /// </summary>
+    public static string UpgradeAllWithoutTuneroArguments(string winget, string scope)
+    {
+        var w = Platform.PowerShellScript.Quote(winget);
+        return Platform.PowerShellScript.Command(
+            $"$pinned = -not ((& {w} {PinArguments("list")}) -like '*{Updates.WingetPackage.Id}*'); " +
+            $"if ($pinned) {{ & {w} {PinArguments("add")} | Out-Null }}; " +
+            $"& {w} {UpgradeAllArguments(scope)}; " +
+            $"if ($pinned) {{ & {w} {PinArguments("remove")} | Out-Null }}", interactive: true);
+    }
+
     /// <summary>Only the two values winget documents; anything else is left out.</summary>
     private static string ScopeArgument(string? scope) => scope is "machine" or "user" ? $" --scope {scope}" : "";
 

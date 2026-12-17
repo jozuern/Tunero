@@ -17,6 +17,12 @@ namespace Optimizer.App.Services;
 /// </param>
 public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProcessRunner processes, ElevationInfo? elevation)
 {
+    /// <summary>
+    /// Whether this Tunero is a winget copy: winget cannot replace it while it runs, so Update all pins it for its runs
+    /// (<see cref="Winget.PinArguments"/>) and leaves it to Tunero's own Update. Tests set it.
+    /// </summary>
+    public bool SelfIsWingetCopy { get; init; } = Environment.ProcessPath is { } exe && WingetPackage.PackageFolder(exe) is not null;
+
     /// <summary>How long choco outdated may take before it is ended (it waits for every package source it cannot reach).</summary>
     public TimeSpan OutdatedTimeout { get; init; } = TimeSpan.FromMinutes(2);
 
@@ -57,14 +63,30 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
                 case ManagerKind.Winget:
                     if (m.Run == ManagerRun.Elevated)
                     {
-                        var code = await processes.RunAsync(m.Path, Winget.UpgradeAllArguments("machine"), null, CancellationToken.None, lines);
+                        // A pin the user set stays: only a pin this run added is removed afterwards.
+                        var pinned = SelfIsWingetCopy && !await HasTuneroPinAsync(m.Path)
+                            && await processes.RunAsync(m.Path, Winget.PinArguments("add"), ToolTimeouts.PackageList, CancellationToken.None, null) == 0;
+                        int code;
+                        try
+                        {
+                            code = await processes.RunAsync(m.Path, Winget.UpgradeAllArguments("machine"), null, CancellationToken.None, lines);
+                        }
+                        finally
+                        {
+                            if (pinned) await processes.RunAsync(m.Path, Winget.PinArguments("remove"), ToolTimeouts.PackageList, CancellationToken.None, null);
+                        }
                         results.Add(Winget.IsSuccess(code) ? l["Apps_UpdateAllDone"] : l.Format("Apps_UpdateFailed", $"0x{code:X8}"));
                     }
                     // Per-user programs update as the signed-in user, in a window of their own.
                     var user = m.Run == ManagerRun.AsUser ? m.Path : m.UserPath;
                     // A window that did not open says so, as Scoop and the Store do: the question promised it.
                     if (user is not null)
-                        results.Add(launch.OpenAsUser(user, Winget.UpgradeAllArguments("user"), elevation) ? l["Apps_UpdateAllUser"] : l["Apps_UpdateAllUserNotStarted"]);
+                    {
+                        var opened = SelfIsWingetCopy
+                            ? launch.OpenAsUser(PowerShellScript.ExePath, Winget.UpgradeAllWithoutTuneroArguments(user, "user"), elevation)
+                            : launch.OpenAsUser(user, Winget.UpgradeAllArguments("user"), elevation);
+                        results.Add(opened ? l["Apps_UpdateAllUser"] : l["Apps_UpdateAllUserNotStarted"]);
+                    }
                     break;
                 case ManagerKind.Chocolatey when m.Run == ManagerRun.Elevated && m.Root is { } root:
                     var choco = await processes.RunAsync(m.Path, Chocolatey.UpgradeAllArguments, null, CancellationToken.None, lines, ChocolateyRun(root));
@@ -81,6 +103,22 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
             }
         }
         return results;
+    }
+
+    private async Task<bool> HasTuneroPinAsync(string winget)
+    {
+        var lines = new List<string>();
+        await processes.RunAsync(winget, Winget.PinArguments("list"), ToolTimeouts.PackageList, CancellationToken.None, new Collect(lines));
+        lock (lines) return Winget.ListsTuneroPin(lines);
+    }
+
+    // Called on the reading thread, so the lines are complete when the run's task ends.
+    private sealed class Collect(List<string> lines) : IProgress<string>
+    {
+        public void Report(string value)
+        {
+            lock (lines) lines.Add(value);
+        }
     }
 
     /// <summary>

@@ -1,49 +1,38 @@
 # Changelog
 
-## Unreleased
+## 1.8.0
+
+Set back to Windows default, faster pages and a sign-out that waits for a running change.
 
 ### Added
 
-- **Set back to Windows default:** a setting that Windows, a policy or another tool made can be set back from the details pane, for 173 tweaks whose default a Microsoft or vendor page states or that a fresh Windows was measured to have; undone on Changes like any change.
-- **Startup:** Delete entry also covers program exit monitors, RunOnceEx commands, icon overlay and copy hook handlers.
-- **Text size** (100 to 150 %) scales pages and dialogs and follows Windows' own Text size by default.
-- **Overview:** a link to the recommended changes, and a "Free up space and start faster" section leading to Cleanup, Startup and Remove apps.
-- **Changes:** a Values button shows what Tunero set and the original values; a card shows where the backup is kept.
-- **winget:** `winget install jozuern.Tunero` installs Tunero.
+- **Set back to Windows default** in the details pane for 173 tweaks, with defaults from Microsoft's pages or measured on a fresh Windows.
+- **Startup:** Delete entry also covers exit monitors, RunOnceEx commands, icon overlays and copy hooks.
+- **Text size** from 100 to 150 %, following Windows' own by default.
+- **Overview:** a "Free up space and start faster" section; **Changes:** a Values button with the original values.
+- **winget:** `winget install jozuern.Tunero`.
 
 ### Changed
 
-- **Faster:** pages load about 4 seconds sooner after the first scan, and most pages, Install and update among them, open in about a third of the time the first time: Tunero prepares them while you are not using the window. The driver list loads in a tenth of a second, and signature checks are remembered for up to 30 days. A change is done sooner: the rescan after it keeps the NVIDIA settings it read (half its time), so changes made in the NVIDIA app show after Scan again. Tools lists the Windows features in about 3 seconds instead of 10.
-- **Clearer changes:** Apply recommended and Undo all list the changes before they run, Undo all says what it could not undo and why, and the first change of a session mentions the restore point.
-- **Counts that add up** on the Overview and Tweaks; after Apply recommended the Overview links to what changed and names what failed.
-- **Tweaks and Search:** search finds registry value names, guide words and everyday words, German umlauts match again, and a disputed rating draws pale bars with the reason.
-- **NVIDIA and device interrupts:** each change names the setting it writes.
-- **Storage:** OneDrive files that are only online no longer count, and every duplicate shows its date.
-- **Frame rate benchmark:** runs are saved per game and compared by the 1 % low.
-- **Windows install media:** Smaller ISO says what it saved in a test; a failed build says what it kept.
-- **Tidier pages:** intros, legends and section hints are one short line each, with the rest behind an info button; on Remove apps one bar holds the warning and Remove selected.
-- **Pages:** Startup lists what starts first, Remove apps says whether the Store can reinstall an app, System info shows dates in your format, and short windows fold the page head while the list scrolls.
-- **Keyboard and screen readers:** one Tab stop for the navigation, focus that returns, no Enter on a change with a warning, and spoken verdicts, jobs and counts.
-- **Plainer words:** Cleanup says up front that your documents are never touched and that it deletes for good; about 160 German texts read more naturally.
-- **No automatic device encryption** (Expert, preview) quotes Microsoft's guide for PC makers.
-- **Website:** tunero.dev opens in German for German browsers and says what to do about SmartScreen.
+- **Faster:** pages load about 4 seconds sooner after the first scan and most open in a third of the time.
+- **Clearer changes:** Apply recommended and Undo all list what they do first; Undo all says what it could not undo.
+- **Search** finds registry value names and everyday words; German umlauts match again.
+- **Tidier pages** with one-line intros and an info button; plainer German throughout.
+- **Keyboard and screen readers:** one Tab stop for the navigation and spoken verdicts and counts.
 - **Runtime:** .NET 10.0.16.
 
 ### Removed
 
-- **Windows install media:** Remove optional Windows parts and Keep device encryption off are gone: in tests the first left Windows setup unfinished (rebuild an ISO made with it) and the second did not keep encryption off.
+- **Windows install media:** Remove optional Windows parts and Keep device encryption off did not work in tests.
 
 ### Fixed
 
+- **Command line runs:** a sign-out no longer ends `--apply` or `--undo-all` halfway: Windows waits with the reason.
+- **Update all** from a winget copy of Tunero no longer fails on Tunero with "Access is denied".
+- **Restore points:** System Protection on another drive alone no longer counts as on.
 - **Drivers:** dates up to the 12th no longer swap day and month.
-- **Leftovers check:** an unreadable boot configuration shows "Unknown" with what to do.
-- **Storage:** an analysis started on another tab no longer ends in an error.
-- **Windows install media:** an own ISO with several images of one edition keeps the chosen one after a restart.
-- **Navigation rail:** badge numbers sit in the middle of their circle.
-- **Screen readers:** the app rows on Remove apps are reachable again; before, each group read as empty.
-- **Startup Delete:** a whole key reads "1 value" and "1 subkey", not "1 values".
-- **PawnIO:** counts as removed right after its uninstall, not only after a restart.
-- **Restore points:** System Protection on another drive alone no longer counts as on: Tunero checks that the system drive is protected before it relies on a restore point.
+- **Remove apps:** screen readers reach the app rows again.
+- **Storage:** an analysis started on another tab no longer fails.
 
 ## 1.7.0
 
