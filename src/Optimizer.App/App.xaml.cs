@@ -238,6 +238,7 @@ public partial class App : Application
         Mark("window built");
         window.ContentRendered += (_, _) => Mark("window drawn");
         ApplyTheme(args.Value("--theme") ?? _settings.Theme, save: false);
+        ApplyTextSize(int.TryParse(args.Value("--text-size"), out var textSize) ? textSize : _settings.TextSize, save: false);
         if (args.Value("--screenshot") is not null || args.Value("--perf") is not null) KeepOffScreen(window);
         window.Show();
         // "System" theme: WPF-UI's watcher switches the brushes when Windows changes its mode; content built from brushes follows.
@@ -312,6 +313,39 @@ public partial class App : Application
 
     /// <summary>"System", "Dark" or "Light" as chosen in Settings.</summary>
     public string ThemeSetting => _settings.Theme;
+
+    /// <summary>The content size chosen in Settings in percent; 0 follows Windows.</summary>
+    public int TextSizeSetting => _settings.TextSize;
+
+    /// <summary>Windows' Text size of the signed-in user, in percent (for the Settings entry that follows it).</summary>
+    public int WindowsTextSize => TextScale.WindowsPercent(_sessionSid);
+
+    private bool _textSizeHooked;
+
+    /// <summary>
+    /// Sets the size of the content (<see cref="TextScale"/>). Following Windows, a change of its Text size applies to the
+    /// open window too.
+    /// </summary>
+    public void ApplyTextSize(int setting, bool save = true)
+    {
+        setting = TextScale.Choices.Contains(setting) ? setting : 0;
+        TextScale.Set(TextScale.For(setting, TextScale.WindowsPercent(_sessionSid)));
+        if (save)
+        {
+            _settings.TextSize = setting;
+            _settings.Save();
+        }
+        if (_textSizeHooked) return;
+        _textSizeHooked = true;
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged += (_, e) =>
+        {
+            if (e.Category is not (Microsoft.Win32.UserPreferenceCategory.Accessibility or Microsoft.Win32.UserPreferenceCategory.General)) return;
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (_settings.TextSize == 0) TextScale.Set(TextScale.For(0, TextScale.WindowsPercent(_sessionSid)));
+            });
+        };
+    }
 
     /// <summary>
     /// Applies the Windows 11 Fluent theme (WPF-UI) with Mica and the Windows accent color. "System" follows the

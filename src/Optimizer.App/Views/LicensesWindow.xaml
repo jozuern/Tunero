@@ -7,7 +7,7 @@
                  WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
                  ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica"
                  Foreground="{DynamicResource TextFillColorPrimaryBrush}">
-    <Grid>
+    <Grid x:Name="Root">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

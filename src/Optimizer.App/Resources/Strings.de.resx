@@ -56,6 +56,10 @@
   <data name="Settings_Title" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Design</value></data>
+  <data name="Settings_TextSize" xml:space="preserve"><value>Textgröße</value></data>
+  <data name="Settings_TextSizeHint" xml:space="preserve"><value>Vergrößert Text, Schaltflächen und Abstände unter der Titelleiste. Wie in Windows folgt Einstellungen &gt; Barrierefreiheit &gt; Textgröße, bis 150 %.</value></data>
+  <data name="TextSize_Windows" xml:space="preserve"><value>Wie in Windows ({0} %)</value></data>
+  <data name="TextSize_Percent" xml:space="preserve"><value>{0} %</value></data>
   <data name="Settings_Logs" xml:space="preserve"><value>Protokolldatei</value></data>
   <data name="Settings_About" xml:space="preserve"><value>Über</value></data>
   <data name="About_Text" xml:space="preserve"><value>Version {0}. Keine Telemetrie. Netzwerkanfragen nur für Funktionen, die du selbst startest oder einschaltest.</value></data>
@@ -1448,6 +1452,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Net_DnsCustom" xml:space="preserve"><value>Keine der Optionen passt: Die Server wurden von Hand oder von einem anderen Programm gesetzt.</value></data>
   <data name="Net_DnsAutomatic" xml:space="preserve"><value>Automatisch (vom Router)</value></data>
   <data name="Common_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Card_DetailsName" xml:space="preserve"><value>{0}, Details</value></data>
   <data name="Quick_GroupNetwork" xml:space="preserve"><value>Netzwerk reparieren</value></data>
   <data name="Quick_GroupNetworkHint" xml:space="preserve"><value>Probier sie von oben nach unten: Die ersten gehen am schnellsten und ändern am wenigsten.</value></data>
   <data name="Quick_GroupRestart" xml:space="preserve"><value>Teile von Windows neu starten</value></data>

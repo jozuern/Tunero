@@ -15,6 +15,7 @@ public partial class LicensesWindow : FluentWindow
     {
         _openLink = openLink;
         InitializeComponent();
+        Services.TextScale.ApplyTo(this, Root);
         Loaded += (_, _) => IconButtonNames.Apply(this);
         // Escape closes it, as the other dialogs: bubbling, so a control that uses the key itself has it first.
         KeyDown += (_, e) =>

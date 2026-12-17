@@ -7,7 +7,7 @@
                  Width="760" MinHeight="0" SizeToContent="Height" MaxHeight="820" ResizeMode="NoResize"
                  WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
                  ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
-    <Grid>
+    <Grid x:Name="Root">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

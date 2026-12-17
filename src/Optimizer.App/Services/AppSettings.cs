@@ -9,6 +9,9 @@ public sealed class AppSettings
     public string? Language { get; set; }
     public string Theme { get; set; } = "System";
 
+    /// <summary>Size of the content in percent (<see cref="TextScale.Choices"/>); 0 follows Windows' Text size.</summary>
+    public int TextSize { get; set; }
+
     /// <summary>Shows Expert tweaks (security trade-offs, boot configuration). Off by default.</summary>
     public bool ExpertMode { get; set; }
 

@@ -11,6 +11,12 @@ public abstract class InspectorItem : ObservableObject
 
     public abstract string Key { get; }
     public string Title { get; protected init; } = "";
+
+    /// <summary>
+    /// "Telemetry to minimum, Details": the name of a card that opens the details, where the row also has a switch with
+    /// the title alone. A screen reader heard the same name twice and could not tell which one changes something.
+    /// </summary>
+    public string DetailsName => Optimizer.App.Services.Loc.Instance.Format("Card_DetailsName", Title);
     public string Summary { get; protected init; } = "";
     private string? _markdown;
     private Func<string>? _markdownFactory;

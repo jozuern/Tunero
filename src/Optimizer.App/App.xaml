@@ -556,7 +556,7 @@
 
             <DataTemplate x:Key="TweakRow">
                 <v:ClickCard Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}" Style="{StaticResource SelectableCard}"
-                                AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding MetaText}"
+                                AutomationProperties.Name="{Binding DetailsName}" AutomationProperties.HelpText="{Binding MetaText}"
                                 Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                     <ui:CardControl.Header>
                         <!-- Select mode of the Tweaks page: a check box in front of every row, off with its reason as the tooltip

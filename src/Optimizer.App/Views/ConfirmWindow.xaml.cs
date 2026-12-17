@@ -48,6 +48,7 @@ public partial class ConfirmWindow : FluentWindow
     public ConfirmWindow(ConfirmRequest request)
     {
         InitializeComponent();
+        Services.TextScale.ApplyTo(this, Root);
         Loaded += (_, _) => FitToWorkArea();
         Loaded += (_, _) => IconButtonNames.Apply(this);
         ChangeScroll.ScrollChanged += (_, e) =>

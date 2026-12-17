@@ -8,7 +8,7 @@
                  ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
     <!-- Laid out like a Windows 11 content dialog: title, one short text, an optional warning bar for what cannot be taken
          back, optional details in secondary text, then a footer band with the buttons side by side. -->
-    <Grid>
+    <Grid x:Name="Root">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

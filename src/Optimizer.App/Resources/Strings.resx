@@ -56,6 +56,10 @@
   <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Settings_TextSize" xml:space="preserve"><value>Text size</value></data>
+  <data name="Settings_TextSizeHint" xml:space="preserve"><value>Makes text, buttons and spacing below the title bar bigger. As in Windows follows Settings &gt; Accessibility &gt; Text size, up to 150 %.</value></data>
+  <data name="TextSize_Windows" xml:space="preserve"><value>As in Windows ({0} %)</value></data>
+  <data name="TextSize_Percent" xml:space="preserve"><value>{0} %</value></data>
   <data name="Settings_Logs" xml:space="preserve"><value>Log file</value></data>
   <data name="Settings_About" xml:space="preserve"><value>About</value></data>
   <data name="About_Text" xml:space="preserve"><value>Version {0}. No telemetry. Network requests only for features you start or turn on.</value></data>
@@ -1448,6 +1452,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Net_DnsCustom" xml:space="preserve"><value>None of the choices matches: the servers were set by hand or by another program.</value></data>
   <data name="Net_DnsAutomatic" xml:space="preserve"><value>Automatic (from the router)</value></data>
   <data name="Common_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Card_DetailsName" xml:space="preserve"><value>{0}, Details</value></data>
   <data name="Quick_GroupNetwork" xml:space="preserve"><value>Network fixes</value></data>
   <data name="Quick_GroupNetworkHint" xml:space="preserve"><value>Try them from top to bottom: the first ones are the quickest and change the least.</value></data>
   <data name="Quick_GroupRestart" xml:space="preserve"><value>Restart a part of Windows</value></data>

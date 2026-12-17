@@ -59,6 +59,9 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             FitPanes();
             CenterSearchBox();
         };
+        ApplyTextScale();
+        TextScale.Changed += ApplyTextScale;
+        Closed += (_, _) => TextScale.Changed -= ApplyTextScale;
         // Closing ends the process, and with it the threads of a change in progress: a batch, an undo, a winget run or
         // an app removal would stop halfway. The window stays open until the change has finished.
         Closing += async (_, e) =>
@@ -339,7 +342,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         // The details pane never leaves the page less room than it needs for a readable list; the width it was dragged
         // to comes back when the window is wide enough again.
         DetailsPane.Width = Math.Clamp(_detailsWidth, DetailsMin, DetailsMax);
-        var crowded = _vm.SelectedItem is not null && ActualWidth > 0 && ActualWidth < NarrowWidth;
+        var crowded = _vm.SelectedItem is not null && ActualWidth > 0 && LayoutWidth < NarrowWidth;
         if (crowded && Nav.IsPaneOpen)
         {
             Nav.IsPaneOpen = false;
@@ -350,7 +353,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             // The details no longer need the room. A window that got too short for the open pane meanwhile keeps the
             // rail, and the pane opens when it is tall enough again (FitHeight).
             _paneCollapsedForDetails = false;
-            if (ActualHeight >= RailHeight) Nav.IsPaneOpen = true;
+            if (LayoutHeight >= RailHeight) Nav.IsPaneOpen = true;
             else _paneCollapsedForHeight = true;
             ShowGroupHeaders();
         }
@@ -382,14 +385,14 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     {
         if (ActualHeight <= 0) return;
         // Before the pane opens or folds: the room it is measured with is the one of the item height it will have.
-        var compact = ActualHeight < CompactHeight;
+        var compact = LayoutHeight < CompactHeight;
         if (compact != _compactNav)
         {
             _compactNav = compact;
             foreach (var item in Nav.MenuItems.OfType<NavigationViewItem>().Concat(Nav.FooterMenuItems.OfType<NavigationViewItem>()))
                 item.Height = compact ? CompactItemHeight : double.NaN;
         }
-        var tooShort = ActualHeight < RailHeight;
+        var tooShort = LayoutHeight < RailHeight;
         if (tooShort && Nav.IsPaneOpen)
         {
             Nav.IsPaneOpen = false;
@@ -445,7 +448,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         Learn(lines, ref _linesRoom);
         if (!_paneLaidOut) return;
         var free = FreePaneHeight(headings, lines);
-        var showHeadings = Nav.IsPaneOpen && (free is { } f && _headingsRoom > 0 ? f >= _headingsRoom : ActualHeight >= HeadingsHeight);
+        var showHeadings = Nav.IsPaneOpen && (free is { } f && _headingsRoom > 0 ? f >= _headingsRoom : LayoutHeight >= HeadingsHeight);
         var showLines = !showHeadings && free is { } g && _linesRoom > 0 && g >= _linesRoom;
         foreach (var h in headings) h.Visibility = showHeadings ? Visibility.Visible : Visibility.Collapsed;
         foreach (var l in lines) l.Visibility = showLines ? Visibility.Visible : Visibility.Collapsed;
@@ -484,7 +487,23 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     /// Widest details pane: at most 45 % of the window, and the page keeps at least 640 px (the rail and a list whose
     /// rows still have room for their text next to the switch; with 520 px a row's summary ran over six lines).
     /// </summary>
-    private double DetailsMax => Math.Max(DetailsMin, Math.Min(ActualWidth - 640, ActualWidth * 0.45));
+    private double DetailsMax => Math.Max(DetailsMin, Math.Min(LayoutWidth - 640, LayoutWidth * 0.45));
+
+    /// <summary>
+    /// The window's size in the units of the scaled content (<see cref="TextScale"/>): at 130 % a 1440 px wide window
+    /// lays out its pages like a 1108 px one, so the limits that fold the panes are measured against that.
+    /// </summary>
+    private double LayoutWidth => ActualWidth / TextScale.Factor;
+
+    private double LayoutHeight => AppTitleBar.ActualHeight + (ActualHeight - AppTitleBar.ActualHeight) / TextScale.Factor;
+
+    /// <summary>Scales the content below the title bar and fits the panes to the room that leaves.</summary>
+    private void ApplyTextScale()
+    {
+        var f = TextScale.Factor;
+        Body.LayoutTransform = f > 1.001 ? new System.Windows.Media.ScaleTransform(f, f) : System.Windows.Media.Transform.Identity;
+        if (IsLoaded) FitPanes();
+    }
 
     /// <summary>Dragging the left edge of the details pane: to the left makes it wider.</summary>
     private void DetailsResize_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
