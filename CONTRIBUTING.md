@@ -25,6 +25,7 @@ is ignored: whoever starts the exe names the paths, and the app writes with admi
 | `--report <file.md>` | headless scan, writes all findings with explanations and the system info as Markdown |
 | `--screenshot <file.png>` | opens the UI, scans, renders the window to PNG and exits |
 | `--page <name>` | page for `--screenshot`: Overview, Tweaks, Advisor (Manual checks), Network, Debloat (Remove apps), Cleanup, Storage, Startup, Services, Apps, Tools, InstallMedia (Windows install media), Health, Changes, Hardware (System info), Settings |
+| `--shot-scale <1 to 3>` | pixels per layout pixel in the screenshot files of this run (default 1): `2` renders a 1300 x 940 window as a 2600 x 1880 PNG with sharp text, for the website; the window and its layout keep their size |
 | `--shot-scanning <file.png>` | renders the window while the first scan still runs (the Overview says the scan is reading the PC) |
 | `--pane closed` | collapses the navigation rail before the screenshot |
 | `--page-tab <n>` | the tab of a page with tabs for the screenshot, counted from 0 (Startup: 0 Apps at sign-in, 1 Other scheduled tasks, 2 Services, 3 Drivers, 4 Advanced; Services & tasks, Remove apps, Install & update, Tools) |

@@ -53,6 +53,9 @@ public partial class App
             else if (vm.CurrentPage == Page.Apps) vm.AppsTab = pageTab;
             else if (vm.CurrentPage == Page.Tools) vm.ToolsTab = pageTab;
         }
+        // Pixels per layout pixel in the PNG files of this run (1 to 3): 2 gives sharp text where a page shows the
+        // picture smaller or on a high-density screen. The window and its layout keep their size.
+        if (double.TryParse(args.Value("--shot-scale"), CultureInfo.InvariantCulture, out var shotScale)) _shotScale = Math.Clamp(shotScale, 1, 3);
         if (double.TryParse(args.Value("--width"), CultureInfo.InvariantCulture, out var width)) window.Width = Math.Max(window.MinWidth, width);
         if (double.TryParse(args.Value("--height"), CultureInfo.InvariantCulture, out var height)) window.Height = Math.Max(window.MinHeight, height);
         if (args.Value("--select") is { } id)
@@ -470,6 +473,9 @@ public partial class App
         foreach (var line in lines) writer.WriteLine(line);
     }
 
+    /// <summary>The --shot-scale of this run: PNG pixels per layout pixel, on top of the screen's own scaling.</summary>
+    private static double _shotScale = 1;
+
     private static void SaveScreenshot(Window window, string path)
     {
         if (window.Content is FrameworkElement root) SaveVisual(root, window, path);
@@ -479,8 +485,8 @@ public partial class App
     private static void SaveVisual(FrameworkElement root, Window window, string path)
     {
         var dpi = VisualTreeHelper.GetDpi(window);
-        var w = (int)(root.ActualWidth * dpi.DpiScaleX);
-        var h = (int)(root.ActualHeight * dpi.DpiScaleY);
+        var w = (int)Math.Round(root.ActualWidth * dpi.DpiScaleX * _shotScale);
+        var h = (int)Math.Round(root.ActualHeight * dpi.DpiScaleY * _shotScale);
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
@@ -490,7 +496,7 @@ public partial class App
             var area = new Rect(0, 0, root.ActualWidth, root.ActualHeight);
             dc.DrawRectangle(new VisualBrush(root) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = area }, null, area);
         }
-        var bitmap = new RenderTargetBitmap(w, h, dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+        var bitmap = new RenderTargetBitmap(w, h, dpi.PixelsPerInchX * _shotScale, dpi.PixelsPerInchY * _shotScale, PixelFormats.Pbgra32);
         bitmap.Render(visual);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
