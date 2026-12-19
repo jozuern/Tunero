@@ -4,7 +4,7 @@ What is still open. What needs real hardware or another Windows setup than the t
 
 ## Releases
 
-- **winget token:** `WINGET_CREATE_GITHUB_TOKEN` expires on 2027-01-09: renew it before the first release after that day.
+- **winget token:** `WINGET_CREATE_GITHUB_TOKEN` (classic, `public_repo` only) expires on 2027-12-17: renew it before the first release after that day.
 
 ## VM rows without a result
 
