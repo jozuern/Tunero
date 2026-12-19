@@ -66,7 +66,7 @@ public sealed partial class InstallMediaViewModel
     /// then a sample failure and the next time a sample success. Nothing goes to the network, attaches or runs.
     /// <paramref name="show"/>, comma-separated: "fail" or "done" shows that result at once, "expand" unfolds the change
     /// cards, "progress" starts a build that stays in the middle of Apps (the stage list mid-build), "review" turns on the Expert option that warns in the review, "iso" chooses the sample own ISO, "umlaut" types an account name Setup cannot create, "cleanup" shows the Build card while the start cleanup
-    /// runs, "dropped" shows the note about remembered choices that no longer fit, "smaller" chooses Smaller ISO (for screenshots),
+    /// runs, "dropped" shows the note about remembered choices that no longer fit, "smaller" chooses Smaller ISO and "gaming" the Gaming preset (for screenshots),
     /// "resume" offers a sample saved build (the info bar with Resume and Discard; Resume runs the stages from Files on),
     /// "resumefail" shows a failure in the ISO stage that left the saved build (the failure card with Resume), "resumed" the
     /// stage list of a finished resume.
@@ -110,6 +110,12 @@ public sealed partial class InstallMediaViewModel
         CanApplyProfile = true;
         ApplyProfile = true;
         AccountNameText = shows.Contains("umlaut") ? "Jürgen" : "Anna";
+        if (shows.Contains("gaming"))
+        {
+            ApplyPreset("gaming");
+            // Before the page loads there is no profile list yet: the lists pick this key when they are built.
+            Profile ??= new FilterOption("gaming", "");
+        }
         if (shows.Contains("iso"))
         {
             UseDownload = false;

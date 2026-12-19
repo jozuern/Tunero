@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.2
+
+Presets for Windows install media.
+
+### Added
+
+- **Windows install media:** presets. Gaming removes the consumer apps and Teams, keeps the Xbox apps games need, and applies the Gaming profile at the first sign-in.
+
+### Changed
+
+- **Windows install media:** a PC installed with the Gaming profile gets Laptop gaming when it is a laptop.
+
 ## 1.8.1
 
 Set back to Windows default, faster pages and a sign-out that waits for a running change.

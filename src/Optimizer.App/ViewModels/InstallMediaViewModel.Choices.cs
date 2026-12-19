@@ -336,6 +336,7 @@ public sealed partial class InstallMediaViewModel
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private void ResetChoices()
     {
+        ForgetPickedPreset();
         try
         {
             if (!_demo) File.Delete(_system.ChoicesFile());

@@ -63,6 +63,29 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 
+    /// <summary>
+    /// The install media presets: Standard first (the page opens with it), known profiles, and only apps the page offers.
+    /// No preset ticks an Xbox app or one with a guard: games need them.
+    /// </summary>
+    [Fact]
+    public void MediaPresetsAreValid()
+    {
+        var presets = Catalog.CatalogData.Current.MediaPresets.Presets;
+        var offered = Media.MediaChoices.OfferedApps(Catalog.CatalogData.Current.Appx).ToList();
+        var profiles = Catalog.CatalogData.Current.Profiles.Profiles.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var problems = new List<string>();
+        if (presets.FirstOrDefault()?.Id != "standard") problems.Add("the first preset is not standard");
+        problems.AddRange(presets.GroupBy(p => p.Id).Where(g => g.Count() > 1).Select(g => $"preset {g.Key} twice"));
+        foreach (var p in presets)
+        {
+            if (p.Profile is { } profile && !profiles.Contains(profile)) problems.Add($"{p.Id}: unknown profile {profile}");
+            problems.AddRange(p.RemoveGroups.Where(g => !offered.Any(a => a.Group == g)).Select(g => $"{p.Id}: no offered app in group {g}"));
+            problems.AddRange(p.RemoveApps.Where(n => !offered.Any(a => a.Matches(n))).Select(n => $"{p.Id}: {n} is not offered"));
+            problems.AddRange(offered.Where(a => p.Ticks(a) && (a.Group == "xbox" || a.Guard is not null)).Select(a => $"{p.Id}: ticks {a.Name}, which games need"));
+        }
+        AssertNone(problems);
+    }
+
     [Fact]
     public void ThePlanDoesNotWaitForTheBackgroundCpuSample()
     {
@@ -136,6 +159,7 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
             ["cpu.json"] = typeof(Catalog.CpuCatalog), ["ram.json"] = typeof(Catalog.RamCatalog), ["anticheat.json"] = typeof(Catalog.AntiCheatCatalog),
             ["bios.json"] = typeof(Catalog.BiosCatalog), ["storage.json"] = typeof(Catalog.StorageCatalog), ["extras.json"] = typeof(Catalog.ExtrasCatalog),
             ["notincluded.json"] = typeof(Catalog.NotIncludedCatalog), ["search.json"] = typeof(Search.SearchEngine.SearchWords), ["mediaimages.json"] = typeof(Media.MediaImageCatalog),
+            ["mediapresets.json"] = typeof(Media.MediaPresetCatalog),
         };
         var files = Catalog.CatalogData.ResourceNames("Catalog.Data.").Select(n => n["Catalog.Data.".Length..]).Where(n => n != "labels.json").ToList();
         Assert.Equal(files.Order(), types.Keys.Order());

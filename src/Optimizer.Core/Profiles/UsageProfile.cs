@@ -22,6 +22,20 @@ public sealed class ProfileCatalog
     public UsageProfile? Offered(string? id, Facts facts) => Profiles.FirstOrDefault(p => p.Id == id && p.IsAvailable(facts));
 
     /// <summary>
+    /// The profile the first sign-in of Tunero's install media applies for <paramref name="requested"/>: the media is often
+    /// built on another PC, so on a laptop a profile for every PC becomes the laptop profile of its goal (Gaming: Laptop
+    /// gaming). The goal is already chosen, so the laptop profile's suggestWhen is not asked: right after the install the
+    /// graphics card often still runs on Microsoft's basic driver and would not count as discrete. Laptop profiles,
+    /// unknown ids and goals without a laptop profile stay as requested.
+    /// </summary>
+    public string ForNewPc(string requested, Facts facts) =>
+        Profiles.FirstOrDefault(p => p.Id == requested) is { LaptopOnly: false } profile
+        && Profiles.Where(p => p.LaptopOnly && p.Goal == profile.Goal && p.IsAvailable(facts))
+            .OrderByDescending(p => p.SuggestPriority).FirstOrDefault() is { } laptop
+            ? laptop.Id
+            : requested;
+
+    /// <summary>
     /// The profile in use without a request, the same for the window and the command line: the saved one when this PC
     /// offers it; nothing saved yet, the one that fits this PC best (the window then saves it); saved but not offered
     /// here (a laptop profile copied to a desktop, an id a later version dropped), Gaming, without changing what is saved.

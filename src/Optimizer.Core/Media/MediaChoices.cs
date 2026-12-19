@@ -166,3 +166,24 @@ public sealed class MediaImageApps
     public int Build { get; init; }
     public Dictionary<string, List<string>> Editions { get; init; } = [];
 }
+
+/// <summary>
+/// mediapresets.json: what each preset of the install media page sets. A preset sets only the Remove apps ticks and the
+/// profile card; every other choice on the page stays as it is.
+/// </summary>
+public sealed class MediaPresetCatalog
+{
+    public List<MediaPreset> Presets { get; init; } = [];
+}
+
+/// <summary>One preset: the appx.json groups and package names it ticks, and its profile (null: this PC's).</summary>
+public sealed class MediaPreset
+{
+    public required string Id { get; init; }
+    public List<string> RemoveGroups { get; init; } = [];
+    public List<string> RemoveApps { get; init; } = [];
+    public string? Profile { get; init; }
+
+    /// <summary>Whether the preset ticks this app for removal.</summary>
+    public bool Ticks(AppxEntry app) => RemoveGroups.Contains(app.Group, StringComparer.Ordinal) || RemoveApps.Any(app.Matches);
+}

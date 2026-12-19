@@ -108,7 +108,7 @@ public sealed partial class MainViewModel
             try
             {
                 work.Indeterminate(Loc.Instance["Scan_Running"]);
-                (var pc, plan) = await CommandLineApply.RecommendedPlanAsync(_services, profileId, null, _state.IgnoredKeys(), _state.IgnoredTweakIds());
+                (var pc, plan) = await CommandLineApply.RecommendedPlanAsync(_services, profileId, null, _state.IgnoredKeys(), _state.IgnoredTweakIds(), newPc: true);
                 // A profile this PC does not offer applies nothing, but the apps below are still installed (no return here).
                 if (plan is not null)
                 {
@@ -143,6 +143,13 @@ public sealed partial class MainViewModel
                 error is null ? InfoBarSeverity.Warning : InfoBarSeverity.Error);
             if (installed.Count > 0) Runner.NotifyChanged(null);
             return;
+        }
+        // The plan may have taken the laptop profile of the media's goal (ProfileCatalog.ForNewPc): the window shows and
+        // keeps the profile that was applied.
+        if (plan.Profile.Id != _state.Usage.Id && ProfileOptions.FirstOrDefault(o => o.Id == plan.Profile.Id) is { } applied)
+        {
+            Log.Info("firstsignin", "the profile fits this PC better", new { requested = profileId, applied = applied.Id });
+            SelectedProfile = applied;
         }
         string text;
         InfoBarSeverity severity;

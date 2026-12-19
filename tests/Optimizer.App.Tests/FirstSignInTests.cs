@@ -205,6 +205,21 @@ public sealed class FirstSignInTests : IDisposable
         Assert.Equal(window.InApp.Count, lines.Count(l => l.StartsWith(Loc.Instance.Format("Cli_NeedsApp", ""), StringComparison.Ordinal)));
     }
 
+    /// <summary>
+    /// The first sign-in of media with the Gaming profile on a laptop applies Laptop gaming;
+    /// --apply-recommended --profile gaming keeps the profile it names.
+    /// </summary>
+    [Fact]
+    public void ANewGamingLaptopGetsLaptopGamingButARequestKeepsGaming()
+    {
+        var pc = Pc(new Facts().Set("system.laptop", true).Set("gpu.hasDiscrete", true));
+        Assert.Equal("laptopGaming", CommandLineApply.RecommendedPlan(pc, "gaming", null, newPc: true)!.Profile.Id);
+        Assert.Equal("gaming", CommandLineApply.RecommendedPlan(pc, "gaming", null)!.Profile.Id);
+        var basicDriver = Pc(new Facts().Set("system.laptop", true).Set("gpu.hasDiscrete", false));
+        Assert.Equal("laptopGaming", CommandLineApply.RecommendedPlan(basicDriver, "gaming", null, newPc: true)!.Profile.Id);
+        Assert.Equal("gaming", CommandLineApply.RecommendedPlan(Pc(), "gaming", null, newPc: true)!.Profile.Id);
+    }
+
     /// <summary>A recommendation ignored in the app is neither applied by --apply-recommended nor listed for the app.</summary>
     [Fact]
     public async Task IgnoredRecommendationIsLeftOut()

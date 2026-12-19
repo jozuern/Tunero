@@ -1991,6 +1991,12 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_NameNotAscii" xml:space="preserve"><value>Windows Setup cannot create an account whose name has umlauts or accents. Write Juergen instead of Jürgen, for example.</value></data>
   <data name="Media_ProfileTitle" xml:space="preserve"><value>Apply a Tunero profile</value></data>
   <data name="Media_ProfileText" xml:space="preserve"><value>Tunero is copied onto the ISO and opens at the first sign-in. It scans that PC and applies the profile's recommendations; there, every change is listed on Tunero's Changes page and can be undone.</value></data>
+  <data name="Media_PresetTitle" xml:space="preserve"><value>Preset</value></data>
+  <data name="Media_PresetText" xml:space="preserve"><value>Sets the apps to remove and the profile in one step. You can change both afterwards.</value></data>
+  <data name="Media_Preset_standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="Media_Preset_gaming" xml:space="preserve"><value>Gaming</value></data>
+  <data name="Media_Preset_custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="Media_PresetNote_gaming" xml:space="preserve"><value>The speed gain comes from the Gaming profile: at the first sign-in Tunero applies its recommended changes for that PC's hardware, and Laptop gaming on a laptop. Xbox apps stay because games need them.</value></data>
   <data name="Media_Profile" xml:space="preserve"><value>Profile</value></data>
   <data name="Media_ProfileNeedsRelease" xml:space="preserve"><value>Only the released Tunero.exe can be copied onto the ISO. This copy is a development build.</value></data>
   <data name="Media_UnsupportedTitle" xml:space="preserve"><value>Allow unsupported PCs</value></data>

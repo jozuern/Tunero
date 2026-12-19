@@ -116,6 +116,7 @@ public sealed partial class InstallMediaViewModel
         ShowEditions();
         UpdateImageApps();
         BuildInstallGroups();
+        BuildPresets();
     }
 
     /// <summary>
@@ -146,6 +147,7 @@ public sealed partial class InstallMediaViewModel
                 _ticks[row.Entry.Name] = row.IsChecked;
                 OnPropertyChanged(nameof(AppsSummary));
                 NotifySummary();
+                NotifyPreset();
             };
         OnPropertyChanged(nameof(AppRows));
         BuildUnreviewedRows();

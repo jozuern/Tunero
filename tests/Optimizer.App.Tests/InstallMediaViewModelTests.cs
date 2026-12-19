@@ -2742,4 +2742,189 @@ public sealed class InstallMediaViewModelTests : IDisposable
         await media.BuildCommand.ExecuteAsync(null);
         Assert.Null(media.SavedBuildText);
     }
+    // ---- presets ----
+
+    private static FilterOption PresetOption(InstallMediaViewModel media, string id) => media.Presets.Single(p => p.Key == id);
+
+    [Fact]
+    public async Task PageOpensWithStandardPreset()
+    {
+        var media = await WithCatalog();
+        Assert.Equal("standard", media.Preset!.Key);
+        Assert.Null(media.PresetNote);
+        Assert.Equal(["standard", "gaming", InstallMediaViewModel.CustomPreset], media.Presets.Select(p => p.Key));
+    }
+
+    [Fact]
+    public async Task GamingPresetTicksConsumerAndTeamsKeepsXboxAndSetsGamingProfile()
+    {
+        var media = await WithCatalog();
+        media.ApplyProfile = false;
+        media.Preset = PresetOption(media, "gaming");
+
+        Assert.True(media.RemoveApps);
+        Assert.Contains(media.AppRows, r => r.Entry.Group == "xbox");
+        foreach (var row in media.AppRows)
+            Assert.Equal(row.Entry.Group == "consumer" || row.Entry.Name == "MSTeams", row.IsChecked);
+        Assert.True(media.ApplyProfile);
+        Assert.Equal("gaming", media.Profile!.Key);
+        Assert.Equal("gaming", media.Preset!.Key);
+        Assert.Equal(Loc.Instance["Media_PresetNote_gaming"], media.PresetNote);
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Contains("MSTeams", _requests[^1].RemoveApps);
+        Assert.DoesNotContain("Microsoft.GamingApp", _requests[^1].RemoveApps);
+        Assert.Equal("gaming", _requests[^1].FirstSignIn!.Profile);
+    }
+
+    [Fact]
+    public async Task GamingPresetLeavesPersonalChoicesAlone()
+    {
+        var media = await WithCatalog();
+        media.AccountNameText = "Kim";
+        media.InstallApps = true;
+        media.SmallerIso = true;
+        media.NoReservedStorage = true;
+        media.SkipSetup = false;
+        media.Preset = PresetOption(media, "gaming");
+
+        Assert.Equal("Kim", media.AccountNameText);
+        Assert.True(media.InstallApps);
+        Assert.True(media.SmallerIso);
+        Assert.True(media.NoReservedStorage);
+        Assert.False(media.SkipSetup);
+    }
+
+    [Fact]
+    public async Task ChangingATickShowsCustomAndPickingAgainRestores()
+    {
+        var media = await WithCatalog();
+        media.Preset = PresetOption(media, "gaming");
+        media.AppRows.First(r => r.Entry.Group == "consumer").IsChecked = false;
+        Assert.Equal(InstallMediaViewModel.CustomPreset, media.Preset!.Key);
+        Assert.Null(media.PresetNote);
+
+        media.Preset = PresetOption(media, "gaming");
+        Assert.Equal("gaming", media.Preset!.Key);
+        media.Profile = media.Profiles.First(p => p.Key != "gaming");
+        Assert.Equal(InstallMediaViewModel.CustomPreset, media.Preset!.Key);
+    }
+
+    [Fact]
+    public async Task CustomInThePickerChangesNothing()
+    {
+        var media = await WithCatalog();
+        var ticks = media.AppRows.Select(r => r.IsChecked).ToList();
+        var profile = media.Profile;
+        media.Preset = PresetOption(media, InstallMediaViewModel.CustomPreset);
+        Assert.Equal(ticks, media.AppRows.Select(r => r.IsChecked));
+        Assert.Equal(profile, media.Profile);
+        Assert.Equal("standard", media.Preset!.Key);
+    }
+
+    [Fact]
+    public async Task GamingPresetWithoutTheReleaseBuildSetsOnlyTheApps()
+    {
+        var media = await WithCatalog(Media(published: false));
+        media.Preset = PresetOption(media, "gaming");
+        Assert.False(media.ApplyProfile);
+        Assert.Contains(media.AppRows, r => r.Entry.Name == "MSTeams" && r.IsChecked);
+        Assert.Equal("gaming", media.Preset!.Key);
+    }
+
+    [Fact]
+    public async Task GamingPresetHoldsOnAnOwnIsoWithoutTeams()
+    {
+        var system = System() with
+        {
+            ReadIsoApps = (_, _, _) => Task.FromResult<IReadOnlyList<string>>(
+                ["Microsoft.BingNews_4.1.0.0_x64__8wekyb3d8bbwe", "Microsoft.GamingApp_1.0.0.0_x64__8wekyb3d8bbwe", "Microsoft.WindowsCamera_1.0.0.0_x64__8wekyb3d8bbwe"]),
+        };
+        var media = await WithOwnIso(Media(system: system));
+        await media.AppsLoading;
+        Assert.DoesNotContain(media.AppRows, r => r.Entry.Name == "MSTeams");
+        media.Preset = PresetOption(media, "gaming");
+        Assert.Equal("gaming", media.Preset!.Key);
+        Assert.True(media.AppRows.Single(r => r.Entry.Name == "Microsoft.BingNews").IsChecked);
+        Assert.False(media.AppRows.Single(r => r.Entry.Name == "Microsoft.GamingApp").IsChecked);
+    }
+
+    /// <summary>Without Teams in the list, on a PC whose own profile is Gaming, both presets set the same: the picked one stays shown.</summary>
+    [Fact]
+    public async Task APickedPresetStaysShownWhenAnotherSetsTheSame()
+    {
+        var system = System() with
+        {
+            ProfileId = () => "gaming",
+            ReadIsoApps = (_, _, _) => Task.FromResult<IReadOnlyList<string>>(["Microsoft.BingNews_4.1.0.0_x64__8wekyb3d8bbwe"]),
+        };
+        var media = await WithOwnIso(Media(system: system));
+        await media.AppsLoading;
+        Assert.Equal("standard", media.Preset!.Key);
+        media.Preset = PresetOption(media, "gaming");
+        Assert.Equal("gaming", media.Preset!.Key);
+        Assert.NotNull(media.PresetNote);
+        media.ResetChoicesCommand.Execute(null);
+        await media.IsoLoading;
+        Assert.Equal("standard", media.Preset!.Key);
+    }
+
+    /// <summary>Standard follows this PC's profile: a change elsewhere shows once the page is shown again.</summary>
+    [Fact]
+    public async Task ThePresetIsReadAgainWhenThePageIsShown()
+    {
+        var profile = "office";
+        var media = await WithCatalog(Media(system: System() with { ProfileId = () => profile }));
+        Assert.Equal("standard", media.Preset!.Key);
+        profile = "quiet";
+        var notified = false;
+        media.PropertyChanged += (_, e) => notified |= e.PropertyName == nameof(InstallMediaViewModel.Preset);
+        media.PageShown();
+        Assert.True(notified);
+        Assert.Equal(InstallMediaViewModel.CustomPreset, media.Preset!.Key);
+    }
+
+    [Fact]
+    public async Task GamingPresetTicksFollowASourceSwitch()
+    {
+        var media = await WithCatalog();
+        media.Preset = PresetOption(media, "gaming");
+        await WithOwnIso(media);
+        await media.AppsLoading;
+        Assert.Equal("gaming", media.Preset!.Key);
+        media.UseDownload = true;
+        Assert.Equal("gaming", media.Preset!.Key);
+        Assert.Contains(media.AppRows, r => r.Entry.Name == "MSTeams" && r.IsChecked);
+    }
+
+    [Fact]
+    public async Task ResetChoicesShowsStandard()
+    {
+        var media = await WithCatalog();
+        media.Preset = PresetOption(media, "gaming");
+        media.ResetChoicesCommand.Execute(null);
+        Assert.Equal("standard", media.Preset!.Key);
+    }
+
+    [Fact]
+    public async Task StandardPresetUsesThisPcsProfile()
+    {
+        var media = await WithCatalog();
+        media.Preset = PresetOption(media, "gaming");
+        media.Preset = PresetOption(media, "standard");
+        Assert.Equal("office", media.Profile!.Key);
+        Assert.DoesNotContain(media.AppRows, r => r.Entry.Name == "MSTeams" && r.IsChecked);
+        Assert.Equal("standard", media.Preset!.Key);
+    }
+
+    [Fact]
+    public async Task PresetsFollowTheAppLanguage()
+    {
+        Loc.Instance.SetLanguage("en");
+        var media = await WithCatalog();
+        media.Preset = PresetOption(media, "gaming");
+        Loc.Instance.SetLanguage("de");
+        await media.ReloadCommand.ExecuteAsync(null);
+        Assert.Equal("Eigene Auswahl", media.Presets[^1].Text);
+        Assert.Equal("gaming", media.Preset!.Key);
+    }
 }

@@ -24,6 +24,31 @@ public class ProfileTests
         new() { Id = id, Kind = id.StartsWith("A.", StringComparison.Ordinal) ? FindingKind.Advisor : id == "G.access" ? FindingKind.GameAccess : FindingKind.Finding,
                 Status = status, Impact = impact, Critical = critical };
 
+    private static Facts Laptop(bool discreteGpu) => new Facts().Set("system.laptop", true).Set("gpu.hasDiscrete", discreteGpu);
+
+    /// <summary>
+    /// Media with the Gaming profile, installed on a laptop: Laptop gaming, also while the graphics card still runs on
+    /// Microsoft's basic driver right after the install (no discrete GPU is seen then).
+    /// </summary>
+    [Fact]
+    public void GamingOnALaptopBecomesLaptopGamingOnANewPc()
+    {
+        Assert.Equal("laptopGaming", Profiles.ForNewPc("gaming", Laptop(discreteGpu: true)));
+        Assert.Equal("laptopGaming", Profiles.ForNewPc("gaming", Laptop(discreteGpu: false)));
+    }
+
+    [Fact]
+    public void GamingStaysOnADesktop() =>
+        Assert.Equal("gaming", Profiles.ForNewPc("gaming", new Facts().Set("system.laptop", false).Set("gpu.hasDiscrete", true)));
+
+    /// <summary>Only a profile for every PC maps to the laptop profile of its goal; laptop profiles and other goals stay.</summary>
+    [Fact]
+    public void OtherProfilesAreNotRemappedOnANewPc()
+    {
+        foreach (var id in Profiles.Profiles.Select(p => p.Id).Where(id => id != "gaming").Append("unknownId"))
+            Assert.Equal(id, Profiles.ForNewPc(id, Laptop(discreteGpu: true)));
+    }
+
     [Fact]
     public void ProfileDataIsConsistent()
     {

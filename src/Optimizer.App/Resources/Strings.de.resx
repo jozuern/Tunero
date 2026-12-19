@@ -1991,6 +1991,12 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_NameNotAscii" xml:space="preserve"><value>Das Windows-Setup kann kein Konto anlegen, dessen Name Umlaute oder Akzente enthält. Schreib zum Beispiel Juergen statt Jürgen.</value></data>
   <data name="Media_ProfileTitle" xml:space="preserve"><value>Tunero-Profil anwenden</value></data>
   <data name="Media_ProfileText" xml:space="preserve"><value>Tunero wird auf die ISO kopiert und öffnet sich bei der ersten Anmeldung. Es scannt den PC und wendet die Empfehlungen des Profils an; jede Änderung steht dort auf der Seite Änderungen und lässt sich rückgängig machen.</value></data>
+  <data name="Media_PresetTitle" xml:space="preserve"><value>Vorlage</value></data>
+  <data name="Media_PresetText" xml:space="preserve"><value>Legt die zu entfernenden Apps und das Profil in einem Schritt fest. Beides lässt sich danach ändern.</value></data>
+  <data name="Media_Preset_standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="Media_Preset_gaming" xml:space="preserve"><value>Gaming</value></data>
+  <data name="Media_Preset_custom" xml:space="preserve"><value>Eigene Auswahl</value></data>
+  <data name="Media_PresetNote_gaming" xml:space="preserve"><value>Der Leistungsgewinn kommt vom Profil Gaming: Bei der ersten Anmeldung übernimmt Tunero seine empfohlenen Änderungen passend zur Hardware dieses PCs, auf einem Laptop die von Laptop-Gaming. Xbox-Apps bleiben, weil Spiele sie brauchen.</value></data>
   <data name="Media_Profile" xml:space="preserve"><value>Profil</value></data>
   <data name="Media_ProfileNeedsRelease" xml:space="preserve"><value>Nur die veröffentlichte Tunero.exe lässt sich auf die ISO kopieren. Diese Kopie ist ein Entwicklungs-Build.</value></data>
   <data name="Media_UnsupportedTitle" xml:space="preserve"><value>Nicht unterstützte PCs zulassen</value></data>

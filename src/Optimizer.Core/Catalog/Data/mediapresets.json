@@ -1,0 +1,7 @@
+{
+  "_comment": "Install media presets. A preset sets only the Remove apps ticks and the profile card; everything else on the page stays. removeGroups: appx.json groups to tick; removeApps: package names ticked as well; profile: profiles.json id, null = this PC's profile (as when the page opens). Xbox apps are never ticked: games need them (appx.json guards). Gaming adds Teams because it starts with Windows; its speed gain comes from the Gaming profile's recommended changes at the first sign-in.",
+  "presets": [
+    { "id": "standard", "removeGroups": [ "consumer" ], "removeApps": [], "profile": null },
+    { "id": "gaming", "removeGroups": [ "consumer" ], "removeApps": [ "MSTeams" ], "profile": "gaming" }
+  ]
+}

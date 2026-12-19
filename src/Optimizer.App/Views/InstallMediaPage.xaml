@@ -95,6 +95,20 @@
                  options or details folded below. The summary left of the switch says what is on ("Apps to remove: 18"), or why
                  the switch cannot be used. -->
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Media_ChangesTitle}" />
+            <!-- The preset sets the apps to remove and the profile below; it shows Custom once they match no preset -->
+            <ui:Card Margin="{StaticResource CardRowMargin}" IsEnabled="{Binding InstallMedia.CanEdit}">
+                <DockPanel>
+                    <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding InstallMedia.Presets}" SelectedItem="{Binding InstallMedia.Preset}" DisplayMemberPath="Text"
+                              MinWidth="200" VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{l:Tr Media_PresetTitle}" />
+                    <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="Games24" />
+                    <StackPanel>
+                        <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_PresetTitle}" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_PresetText}" Margin="0,4,0,0" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding InstallMedia.PresetNote}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                      Visibility="{Binding InstallMedia.PresetNote, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                </DockPanel>
+            </ui:Card>
             <ui:CardExpander Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_RemoveAppsTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>

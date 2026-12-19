@@ -35,6 +35,7 @@ public sealed class CatalogData
     public required Profiles.ProfileCatalog Profiles { get; init; }
     public required NotIncludedCatalog NotIncluded { get; init; }
     public required Media.MediaImageCatalog MediaImages { get; init; }
+    public required Media.MediaPresetCatalog MediaPresets { get; init; }
 
     public static CatalogData Load() => new()
     {
@@ -52,6 +53,7 @@ public sealed class CatalogData
         Extras = Read<ExtrasCatalog>("extras.json"),
         NotIncluded = Read<NotIncludedCatalog>("notincluded.json"),
         MediaImages = Read<Media.MediaImageCatalog>("mediaimages.json"),
+        MediaPresets = Read<Media.MediaPresetCatalog>("mediapresets.json"),
     };
 
     public static IEnumerable<string> ResourceNames(string prefix) =>

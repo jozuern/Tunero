@@ -122,6 +122,8 @@ public sealed partial class InstallMediaViewModel
     {
         if (!WasLoaded) return;
         RefreshBuild();
+        // Standard uses this PC's profile, which may have changed on another page.
+        NotifyPreset();
         // Build and Resume look at the file themselves while they get ready.
         if (!IsPreparing) RefreshIsoFileAsync(fromPage: true).Forget("look at the own ISO");
     }
@@ -223,6 +225,7 @@ public sealed partial class InstallMediaViewModel
         OnPropertyChanged(nameof(AppsSourceText));
         OnPropertyChanged(nameof(SetupSummary));
         OnPropertyChanged(nameof(ProfileSummary));
+        NotifyPreset();
         OnPropertyChanged(nameof(CanInstallApps));
         OnPropertyChanged(nameof(InstallAppsSwitch));
         OnPropertyChanged(nameof(InstallNote));
