@@ -98,7 +98,7 @@ public sealed partial class MediaBuild
                     else
                     {
                         // The files an earlier Unpack left are unpacked again from the checked ESD.
-                        if (Path.Exists(Paths.Media)) SecureFolder.DeleteTree(Paths.Media);
+                        if (Path.Exists(Paths.Media)) SafeDelete.DeleteTree(Paths.Media);
                     }
                     CheckResumeSpace(saved);
                 }
@@ -366,9 +366,10 @@ public sealed partial class MediaBuild
             steps.Log("boot.wim put back from the saved copy");
             if (Path.Exists(TuneroFolder))
             {
-                SecureFolder.DeleteTree(TuneroFolder);
+                SafeDelete.DeleteTree(TuneroFolder);
                 steps.Log($"Removed {TuneroOnMedia} of the earlier run");
             }
+            RemoveIsoScripts();
             DeleteRunIso();
             if (!Same(saved.UiLanguage, r.Answers.UiLanguage)) steps.Log($"Setup language {saved.UiLanguage} (the image's) instead of {r.Answers.UiLanguage}");
             _answers = r.Answers with { UiLanguage = saved.UiLanguage! };
@@ -573,44 +574,47 @@ public sealed partial class MediaBuild
                     .Select(f => Path.GetRelativePath(Paths.Media, f));
                 steps.Log(@"The ISO carries under sources\$OEM$: " + string.Join(", ", carried));
             }
-            foreach (var file in OldAnswerFiles())
-            {
-                steps.Log($"Removing {Path.GetRelativePath(Paths.Media, file)} of the ISO");
-                try
-                {
-                    SafeDelete.DeleteFile(file);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    throw Fail($"{Path.GetRelativePath(Paths.Media, file)} on the ISO could not be removed: {ex.Message}", MediaFailureKeys.FilesCheckFailed);
-                }
-            }
+            foreach (var file in OldAnswerFiles(Paths.Media)) RemoveFromMedia(file);
             if (Path.Exists(TuneroFolder))
             {
                 steps.Log($"Removing {TuneroOnMedia} of the ISO");
-                SecureFolder.DeleteTree(TuneroFolder);
+                SafeDelete.DeleteTree(TuneroFolder);
             }
-            if (OldAnswerFiles().Count > 0 || Path.Exists(TuneroFolder))
+            if (OldAnswerFiles(Paths.Media).Count > 0 || Path.Exists(TuneroFolder))
                 throw Fail("An answer file or Tunero copy on the ISO could not be removed.", MediaFailureKeys.FilesCheckFailed);
+            RemoveIsoScripts();
         }
 
         /// <summary>
-        /// Answer files of the media: at its root and in sources (<see cref="WriteBootWimAsync"/>), and those that $OEM$
-        /// copies into Panther, Sysprep and the root of the Windows drive ($1), where Setup also picks them up. Names
-        /// compare without case.
+        /// The scripts an own ISO adds to Windows (<see cref="IsoAdditions"/>): removed unless the user keeps them, checked
+        /// gone, fail closed. By what is on the media now, not by what the page listed, so an ISO replaced in between adds
+        /// none either. Also on a resume: a build an earlier version saved still holds them.
         /// </summary>
-        private List<string> OldAnswerFiles()
+        private void RemoveIsoScripts()
         {
-            var windows = Path.Combine(Sources, "$OEM$", "$$");
-            return
-            [
-                .. Named(Paths.Media, IsAnswerFileName),
-                .. Named(Sources, IsAnswerFileName),
-                .. Named(Path.Combine(windows, "Panther"), IsAnswerFileName),
-                .. Named(Path.Combine(windows, @"Panther\Unattend"), IsAnswerFileName),
-                .. Named(Path.Combine(windows, @"System32\Sysprep"), n => Same(n, "unattend.xml")),
-                .. Named(Path.Combine(Sources, "$OEM$", "$1"), IsAnswerFileName),
-            ];
+            if (r.Source.IsoPath is null) return;
+            var scripts = IsoAdditions.Read(Paths.Media).Where(a => a.IsScript).ToList();
+            if (r.KeepIsoScripts)
+            {
+                if (scripts.Count > 0) steps.Log("Kept as chosen, Windows starts them on the new PC: " + string.Join(", ", scripts.Select(a => a.Path)));
+                return;
+            }
+            foreach (var script in scripts) RemoveFromMedia(Path.Combine(Paths.Media, script.Path));
+            if (IsoAdditions.Read(Paths.Media).Any(a => a.IsScript))
+                throw Fail("A script the ISO adds to Windows could not be removed.", MediaFailureKeys.FilesCheckFailed);
+        }
+
+        private void RemoveFromMedia(string file)
+        {
+            steps.Log($"Removing {Path.GetRelativePath(Paths.Media, file)} of the ISO");
+            try
+            {
+                SafeDelete.DeleteFile(file);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw Fail($"{Path.GetRelativePath(Paths.Media, file)} on the ISO could not be removed: {ex.Message}", MediaFailureKeys.FilesCheckFailed);
+            }
         }
 
         private void RequireUefiBoot()
@@ -978,15 +982,6 @@ public sealed partial class MediaBuild
                 .. Named(Path.Combine(root, @"Windows\System32\Sysprep"), n => Same(n, "unattend.xml")),
             ];
         }
-
-        /// <summary>
-        /// The files and folders directly in <paramref name="folder"/> whose name matches, hidden and system ones included. A
-        /// folder that cannot be listed throws instead of reading as empty: the checks that use it fail closed.
-        /// </summary>
-        private static IEnumerable<string> Named(string folder, Func<string, bool> match) =>
-            Directory.Exists(folder)
-                ? Directory.EnumerateFileSystemEntries(folder, "*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false }).Where(e => match(Path.GetFileName(e))).ToList()
-                : [];
 
         /// <summary>A setup.exe started inside Windows finds an answer file at the media's root or in sources (<see cref="WriteBootWimAsync"/>): none may be there.</summary>
         private void CheckMediaHasNoAnswerFile()

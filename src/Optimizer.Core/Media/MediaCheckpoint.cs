@@ -104,6 +104,8 @@ public sealed record MediaCheckpoint(CheckpointKind Kind, string RequestHash, st
             },
             ["tunero"] = r.FirstSignIn is { } first ? new JsonObject { ["profile"] = first.Profile, ["apps"] = List(first.Apps) } : null,
         };
+        // Only when chosen: a build saved before this choice existed still resumes (and loses its scripts then).
+        if (r.KeepIsoScripts) root["keepIsoScripts"] = true;
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(root.ToJsonString())));
     }
 

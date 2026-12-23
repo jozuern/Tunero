@@ -105,7 +105,7 @@ public sealed partial class Updater(HttpMessageHandler? handler = null, string? 
     /// <summary>
     /// Puts the new exe in place of the running one. It is first copied next to it as ".new" (a failed copy, a full disk
     /// for example, leaves the running exe untouched); Windows lets a running exe be renamed, so the running one then
-    /// moves to ".old" (deleted on the next start) and ".new" takes its name; on failure the old exe is put back. The
+    /// moves to ".old" (kept until the new version has finished its first scan, <see cref="UpdateFallback"/>) and ".new" takes its name; on failure the old exe is put back. The
     /// folder is usually one the signed-in user can write to (Downloads): it stays held while the files move
     /// (<see cref="SafeDelete.Pin"/>), leftovers are deleted through <see cref="SafeDelete"/>, and ".new" is created new
     /// and checked for its real path, so no step follows a link the user put there.
@@ -204,7 +204,7 @@ public sealed partial class Updater(HttpMessageHandler? handler = null, string? 
         }
     }
 
-    /// <summary>After an update: removes the previous exe and the downloaded files.</summary>
+    /// <summary>After an update that works (<see cref="UpdateFallback.Finish"/>): removes the previous exe and the downloaded files.</summary>
     public static void CleanUp(string runningExe, string folder)
     {
         TryDelete(runningExe + ".old");

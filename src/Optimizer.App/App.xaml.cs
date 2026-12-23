@@ -33,6 +33,9 @@ public partial class App : Application
     // What ApplyTheme set last: a Windows setting change that alters neither does not load the theme again.
     private (bool Dark, Color Accent)? _appliedTheme;
 
+    // The start ended with an error, or its first scan did: after an update the next start then offers the version before it.
+    private bool _startFailed;
+
     // A command line verb (CommandLineVerbs) is running: it changes the PC without the window, so ChangeGate.Busy is not set.
     private bool _commandLineRunning;
 
@@ -46,6 +49,8 @@ public partial class App : Application
         {
             Optimizer.Core.Logging.Log.Warn("app", $"sensors not closed at exit: {ex.Message}");
         }
+        // Closed before the first scan was through: no failed start, so the next one does not ask.
+        if (!_startFailed) Program.Fallback?.ClosedEarly();
         base.OnExit(e);
     }
 
@@ -117,8 +122,10 @@ public partial class App : Application
             // A command line run has no one to click a dialog away: it only ends, with its own exit code.
             if (MainWindow is not { IsVisible: true })
             {
+                _startFailed = true;
                 if (!commandLineRun)
-                    System.Windows.MessageBox.Show(ex.Exception.GetBaseException().Message, "Tunero", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                    System.Windows.MessageBox.Show(StartFailedText(ex.Exception.GetBaseException().Message, Environment.ProcessPath ?? "Tunero.exe", Program.Fallback is { Available: true }),
+                        "Tunero", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 Shutdown(commandLineRun ? CommandLineApply.Error : 1);
             }
             else
@@ -184,9 +191,8 @@ public partial class App : Application
             return;
         }
 
-        // After a self-update: remove the previous exe and the downloaded file.
-        if (DataPaths.ProcessIsElevated && Environment.ProcessPath is { } runningExe) Updater.CleanUp(runningExe, DataPaths.Updates);
-
+        // The re-apply task runs as SYSTEM for one account; before anything asks who is signed in.
+        if (args.Has(Optimizer.Core.Tweaks.ReapplyTask.Argument)) ElevationInfo.WorkFor(args.Value(Optimizer.Core.Tweaks.ReapplyTask.AccountArgument));
         var services = new AppServices();
         _services = services;
         Mark("services ready");
@@ -261,6 +267,9 @@ public partial class App : Application
         }
         await scan;
         Mark("first scan shown");
+        // This version works here: only now does the one before it go.
+        _startFailed = vm.ScanFailed;
+        if (!vm.ScanFailed && Program.Fallback is { } fallback) Task.Run(fallback.Finish).Forget("previous version");
         var preload = vm.PreloadPagesAsync();
         preload.Forget("page preload");
         // Then the pages' views, so a first visit is as quick as a second (not for a screenshot, which shows one page).
@@ -303,6 +312,7 @@ public partial class App : Application
             else if (firstSignIn is null) vm.OfferSetupAsync(SingleInstance.Applies(e.Args)).Forget("setup");
             if (firstSignIn is not null) vm.FirstSignInApplyAsync(firstSignIn, firstSignInApps).Forget("first sign-in");
             OfferErrorReport(lastSession: true);
+            vm.RenewReapplyTaskAsync().Forget("re-apply task");
             vm.CheckForUpdatesAsync(atStart: true).Forget("update check");
             // What killed or crashed install media builds left (work folders at drive roots, mounted images): only the
             // session's one window does it, elevated, and never beside a build (the page waits for it before building).
@@ -324,6 +334,14 @@ public partial class App : Application
             }
         }
     }
+
+    /// <summary>
+    /// What the box says when the window could not open: the error, and the two ways that need no window (undoing every
+    /// change, another version), since the app that does both by click is the one that does not start.
+    /// </summary>
+    internal static string StartFailedText(string error, string exe, bool previousIsThere) =>
+        error + "\n\n" + Loc.Instance.Format("Startup_FailedHelp", exe, $"https://github.com/{ReleaseCheck.Repository}/releases")
+        + (previousIsThere ? "\n\n" + Loc.Instance["Startup_FailedPrevious"] : "");
 
     /// <summary>"System", "Dark" or "Light" as chosen in Settings.</summary>
     public string ThemeSetting => _settings.Theme;

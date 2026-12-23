@@ -646,6 +646,7 @@ public sealed class MediaRequestFileTests : IDisposable
         "download" => Choices(new MediaSource(Files[1], null)) with { Tunero = null, InstallApps = [] },
         "ownIso" => Choices(new MediaSource(null, OwnIso())) with { Edition = "ProfessionalWorkstation", RemoveApps = [] },
         "ownIsoImage" => Choices(new MediaSource(null, OwnIso())) with { IsoIndex = 3, RemoveApps = [] },
+        "ownIsoScripts" => Choices(new MediaSource(null, OwnIso())) with { KeepIsoScripts = true, RemoveApps = [] },
         "allOn" => Choices(new MediaSource(Files[1], null)) with
         {
             AllowUnsupported = true, InstallApps = ["Valve.Steam", "Mozilla.Firefox"], RemoveUnreviewed = ["Contoso.Notes"],
@@ -665,6 +666,7 @@ public sealed class MediaRequestFileTests : IDisposable
     [InlineData("download")]
     [InlineData("ownIso")]
     [InlineData("ownIsoImage")]
+    [InlineData("ownIsoScripts")]
     [InlineData("allOn")]
     [InlineData("allOff")]
     [InlineData("recovery")]
@@ -681,6 +683,24 @@ public sealed class MediaRequestFileTests : IDisposable
         Assert.Equal(json, MediaRequestFile.FromChoices(back, c.Tunero?.Profile, c.Tunero?.Theme).ToJson());
         Assert.Equal(c.Compression, back.Compression);
         Assert.Equal(c.Settings, back.Settings);
+        Assert.Equal(c.KeepIsoScripts, back.KeepIsoScripts);
+    }
+
+    /// <summary>Microsoft's download brings no scripts: a file that keeps some is a mistake. For an ISO that is gone, agreeing to its scripts goes with it.</summary>
+    [Fact]
+    public void KeepingScriptsBelongsToOneOwnIso()
+    {
+        var json = Download();
+        json["keepIsoScripts"] = true;
+        Assert.Equal("keepIsoScripts", Refused(json).Field);
+        json["keepIsoScripts"] = false;
+        Assert.False(Parse(json).KeepIsoScripts);
+
+        json["source"] = Path.Combine(_root, "gone.iso");
+        json["keepIsoScripts"] = true;
+        var file = MediaRequestFile.ParseKeepingWhatFits(json.ToJsonString(), Keyboards);
+        Assert.False(file.KeepIsoScripts);
+        Assert.Equal([new("source")], file.Dropped);
     }
 
     [Fact]

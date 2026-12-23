@@ -1150,14 +1150,27 @@ public sealed class MediaBuildTests : IDisposable
         Assert.DoesNotContain("autounattend.xml", _steps.IsoContents.Keys);
         Assert.DoesNotContain(@"sources\autounattend.xml", _steps.IsoContents.Keys);
         Assert.DoesNotContain(_steps.IsoContents.Keys, k => k.StartsWith(@"sources\$OEM$\$$\Setup\Tunero", StringComparison.OrdinalIgnoreCase));
-        // Answer files Setup would pick up from $OEM$ go too (any case); the ISO's other $OEM$ content stays.
+        // Answer files Setup would pick up from $OEM$ go too (any case), and so do scripts; the ISO's other $OEM$ content stays.
         Assert.DoesNotContain(_steps.IsoContents.Keys, k => k.EndsWith("unattend.xml", StringComparison.OrdinalIgnoreCase));
-        Assert.Contains(@"sources\$OEM$\$$\Setup\Scripts\keep.cmd", _steps.IsoContents.Keys);
+        Assert.DoesNotContain(@"sources\$OEM$\$$\Setup\Scripts\keep.cmd", _steps.IsoContents.Keys);
         Assert.Contains(@"sources\$OEM$\$$\Panther\notes.txt", _steps.IsoContents.Keys);
         Assert.Contains(@"sources\$OEM$\$1\keep.txt", _steps.IsoContents.Keys);
-        // Every file the ISO carries under $OEM$ is named in the log once.
-        Assert.Single(_steps.LogLines, l => l.Contains(@"sources\$OEM$\$$\Setup\Scripts\keep.cmd", StringComparison.Ordinal));
+        // Every file the ISO carries under $OEM$ is named in the log, and each one removed once more.
+        Assert.Contains(_steps.LogLines, l => l.StartsWith("The ISO carries", StringComparison.Ordinal) && l.Contains(@"sources\$OEM$\$$\Panther\notes.txt", StringComparison.Ordinal));
+        Assert.Single(_steps.LogLines, l => l.StartsWith(@"Removing sources\$OEM$\$$\Setup\Scripts\keep.cmd", StringComparison.Ordinal));
         Assert.Contains(_steps.LogLines, l => l.Contains(@"sources\$OEM$\$$\System32\Sysprep\unattend.xml", StringComparison.Ordinal));
+    }
+
+    /// <summary>The user keeps the scripts: they stay with the other files, and the log says that Windows starts them. Answer files go all the same.</summary>
+    [Fact]
+    public async Task OwnIsoKeepsItsScriptsOnlyWhenAsked()
+    {
+        _steps.PlantOldFiles = true;
+        await Run(OwnIso() with { KeepIsoScripts = true });
+        Assert.Contains(@"sources\$OEM$\$$\Setup\Scripts\keep.cmd", _steps.IsoContents.Keys);
+        Assert.Contains(@"sources\$OEM$\$1\keep.txt", _steps.IsoContents.Keys);
+        Assert.DoesNotContain(_steps.IsoContents.Keys, k => k.EndsWith("unattend.xml", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(_steps.LogLines, l => l.StartsWith("Kept as chosen", StringComparison.Ordinal) && l.Contains("keep.cmd", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -1595,6 +1608,8 @@ public sealed class MediaBuildTests : IDisposable
         // As after a commit that was cut off: the media's boot.wim is not what the checkpoint saw, and a Tunero folder is left.
         File.WriteAllText(Path.Combine(folder, @"media\sources\boot.wim"), "half a commit");
         FakeMediaSteps.Put(Path.Combine(folder, "media"), @"sources\$OEM$\$$\Setup\Tunero\old.txt", "left over");
+        // A build saved by a version that kept every script of the ISO.
+        FakeMediaSteps.Put(Path.Combine(folder, "media"), @"sources\$OEM$\$$\Setup\Scripts\SetupComplete.cmd", "rem from the ISO");
         _steps.IsoWriter.Fails = false;
         _steps.Calls.Clear();
 

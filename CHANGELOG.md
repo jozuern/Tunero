@@ -21,6 +21,10 @@
 - **V-Sync, G-SYNC and the frame limit** give one piece of advice instead of two that contradict each other.
 - **Memory integrity** is shown as a protection without a rating; with Riot Vanguard or FACEIT the advice is to keep it on.
 - **Game access** lists every known anti-cheat with what is missing.
+- **Security:** the task that applies your changes again runs as SYSTEM, so no other program can slip code into it. Tunero refuses to run as administrator with more .NET settings that load code.
+- **Self-update** keeps the previous version until the new one has finished its first scan, and offers to go back when a start never gets that far.
+- **Uninstall** names the accounts whose changes would stay, and changes whose backup cannot be read.
+- **Windows install media:** files your own ISO adds are listed, and its scripts are left out unless you keep them.
 
 ### Fixed
 

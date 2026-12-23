@@ -250,6 +250,21 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         return await ApplyBatchAsync(reset, pc.Facts, new ApplyOptions { ContinueWithoutRestorePoint = true }, () => RestorePointChoice.Continue);
     });
 
+    /// <summary>
+    /// Registers a re-apply task of an earlier version anew, in the form that no longer runs with the user's environment
+    /// (<see cref="ReapplyTask"/>). Only when the user has the task on and it starts <paramref name="exe"/>; one that is
+    /// gone or starts another copy stays as it is. True when it was renewed. The backup keeps its first original, so undo
+    /// removes the task as before. Without a restore point: the user's choice does not change, only how the task runs.
+    /// </summary>
+    public Task<bool> RenewReapplyTaskAsync(string exe, string userSid) => Locked(() => Task.Run(async () =>
+    {
+        if (!engine.Store.Exists(ReapplyTask.TweakId)) return false;
+        if (engine.Context.Tasks.ExportXml(ReapplyTask.TaskPath(userSid)) is not { } xml || !ReapplyTask.IsOlderForm(xml, exe, userSid)) return false;
+        var result = await engine.ApplyAsync(ReapplyTask.Definition(exe, userSid), new Facts(), new ApplyOptions { WithoutRestorePoint = true });
+        Logging.Log.Info("reapply", "task of an earlier version registered anew", new { outcome = result.Outcome.ToString(), result.Error });
+        return result.Outcome == ApplyOutcome.Applied;
+    }));
+
     public Task<RevertResult> UndoAsync(TweakDefinition t) => Locked(() => Task.Run(() =>
     {
         // Without a backup nothing is undone, and nothing is recorded.

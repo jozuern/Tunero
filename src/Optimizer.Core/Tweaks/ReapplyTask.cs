@@ -6,10 +6,18 @@ namespace Optimizer.Core.Tweaks;
 
 /// <summary>
 /// The opt-in task that applies the user's changes again after a Windows update reset them: two
-/// minutes after the user signs in, Task Scheduler starts this exe with <see cref="Argument"/> as that user with
-/// administrator rights, and it applies only the reset changes the Overview's "Apply again" offers. No service and no
-/// process stays running: the run ends when it is done. It is a change like any other (<see cref="OwnTaskAction"/>),
-/// listed on the Changes page; undo removes the task.
+/// minutes after the user signs in, Task Scheduler starts this exe with <see cref="Argument"/>, and it applies only the
+/// reset changes the Overview's "Apply again" offers. No service and no process stays running: the run ends when it is
+/// done. It is a change like any other (<see cref="OwnTaskAction"/>), listed on the Changes page; undo removes the task.
+/// <para>
+/// The task runs as SYSTEM and names the account it works for (<see cref="AccountArgument"/>). Run as the user with
+/// administrator rights, as up to 1.8, it got the user's environment: any program of the user could write a profiler or a
+/// garbage collector of its own into HKCU\Environment, and the .NET runtime loads those before the app's first line, here
+/// without the prompt that stands before every other elevated start. SYSTEM's environment is admin-only. What such a run
+/// cannot do is what needs the user's own session: SystemParametersInfo settings and display modes read as unavailable
+/// (<see cref="Platform.SystemAccessibilitySettings"/>), so they stay on the Overview, and a user setting Windows reads only
+/// at sign-in counts from the next one. Backups, the change lock and the data folder are the same for every account.
+/// </para>
 /// </summary>
 public static partial class ReapplyTask
 {
@@ -29,6 +37,19 @@ public static partial class ReapplyTask
     private static partial Regex OwnTaskPath();
 
     public const string Argument = "--reapply";
+
+    /// <summary>The account (SID) the task's run works for; only a run as SYSTEM takes it (<see cref="Platform.ElevationInfo.WorkFor"/>).</summary>
+    public const string AccountArgument = "--account";
+
+    private const string SystemSid = "S-1-5-18";
+
+    /// <summary>
+    /// The task an earlier version registered for this exe, which ran as the user with administrator rights: it starts the
+    /// same exe with other arguments. Registered anew at the next start (<see cref="ChangeSession.RenewReapplyTaskAsync"/>).
+    /// </summary>
+    public static bool IsOlderForm(string registeredXml, string exe, string userSid) =>
+        string.Equals(Startup.ScheduledTaskXml.Program(registeredXml), exe, StringComparison.OrdinalIgnoreCase)
+        && !string.Equals(Startup.ScheduledTaskXml.Command(registeredXml), Startup.ScheduledTaskXml.Command(Xml(exe, userSid)), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// The task runs the exe elevated without asking, so the exe must be one only administrators can change (Program
@@ -54,8 +75,7 @@ public static partial class ReapplyTask
           </Triggers>
           <Principals>
             <Principal id="Author">
-              <UserId>{SecurityElement.Escape(userSid)}</UserId>
-              <LogonType>InteractiveToken</LogonType>
+              <UserId>{SystemSid}</UserId>
               <RunLevel>HighestAvailable</RunLevel>
             </Principal>
           </Principals>
@@ -65,7 +85,7 @@ public static partial class ReapplyTask
             <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
             <AllowHardTerminate>true</AllowHardTerminate>
             <StartWhenAvailable>false</StartWhenAvailable>
-            <AllowStartOnDemand>true</AllowStartOnDemand>
+            <AllowStartOnDemand>false</AllowStartOnDemand>
             <Enabled>true</Enabled>
             <ExecutionTimeLimit>PT30M</ExecutionTimeLimit>
             <Priority>7</Priority>
@@ -73,7 +93,7 @@ public static partial class ReapplyTask
           <Actions Context="Author">
             <Exec>
               <Command>{SecurityElement.Escape(exe)}</Command>
-              <Arguments>{Argument}</Arguments>
+              <Arguments>{Argument} {AccountArgument} {SecurityElement.Escape(userSid)}</Arguments>
             </Exec>
           </Actions>
         </Task>

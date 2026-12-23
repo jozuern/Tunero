@@ -49,6 +49,7 @@ public sealed class MediaCheckpointTests : IDisposable
             a with { Answers = a.Answers with { SkipSetup = true, AccountName = "Anna" } },
             a with { Source = new MediaSource(Esd with { Sha256 = new string('b', 64) }, null) },
             a with { Source = new MediaSource(null, @"C:\iso\Win11.iso"), IsoIndex = 2 },
+            a with { KeepIsoScripts = true },
             a with { Answers = a.Answers with { FirstSignInTunero = true }, TuneroExe = @"C:\Tunero.exe", FirstSignIn = new FirstSignInFile("gaming", "en", "System") },
         };
         foreach (var other in changed) Assert.NotEqual(MediaCheckpoint.HashOf(a), MediaCheckpoint.HashOf(other));

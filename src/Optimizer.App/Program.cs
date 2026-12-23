@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Platform;
+using Optimizer.Core.Updates;
 
 namespace Optimizer.App;
 
@@ -118,6 +119,9 @@ public static class Program
         Instance = instance;
         try
         {
+            // Before WPF and the window load: after an update either of them may be what fails on this PC.
+            if (instance is not null && !SingleInstance.IsUninstall(args) && DataPaths.ProcessIsElevated && Environment.ProcessPath is { } runningExe
+                && WentBack(new UpdateFallback(runningExe, DataPaths.Updates, AppInfo.Version))) return 0;
             // The embedded catalogs take about 200 ms to read (JSON, and the serializer's first use): read beside WPF's
             // start, which loads the theme dictionaries meanwhile, instead of after it on the UI thread. A caller that
             // comes first waits for the same read; an error reaches it as before (the lazy values keep it).
@@ -132,6 +136,29 @@ public static class Program
             instance?.Dispose();
             GC.KeepAlive(_runningCopies);
         }
+    }
+
+    /// <summary>The way back to the version before the last self-update, while this one has not finished its first scan; else null.</summary>
+    public static UpdateFallback? Fallback { get; private set; }
+
+    /// <summary>
+    /// Asks when the last start of an updated version never got through its first scan. True when the previous version was
+    /// put back and started: this process then ends. It waits for this one's single-instance lock, as after an update.
+    /// </summary>
+    private static bool WentBack(UpdateFallback fallback)
+    {
+        Fallback = fallback;
+        if (fallback.Begin() is not { } previous) return false;
+        Log.Warn("app", "the last start of this version did not finish its first scan", new { version = AppInfo.Text, previous });
+        const uint yesNo = 0x4, warning = 0x30, secondIsDefault = 0x100, foreground = 0x10000;
+        const int yes = 6;
+        if (MessageBoxW(IntPtr.Zero, string.Format(Text("Update_LastStartFailed"), AppInfo.Text, previous), "Tunero", yesNo | warning | secondIsDefault | foreground) == yes)
+        {
+            if (fallback.GoBack(path => new Services.Launch().Start(Services.InstallService.ExeStart(path, [SingleInstance.AfterUpdate])))) return true;
+            ShowError(string.Format(Text("Update_GoBackFailed"), previous, $"https://github.com/{ReleaseCheck.Repository}/releases"));
+        }
+        fallback.TryAgain();
+        return false;
     }
 
     /// <summary>

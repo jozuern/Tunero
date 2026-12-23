@@ -3,6 +3,7 @@ using System.Resources;
 using Optimizer.App.Services;
 using Optimizer.App.Views;
 using Optimizer.Core.Actions;
+using Optimizer.Core.Backup;
 using Optimizer.Core.Tests;
 using Optimizer.Core.Tweaks;
 
@@ -148,10 +149,19 @@ public sealed class DialogTextTests
     {
         Assert.Null(Dialogs.UninstallWarning(new(0)));
         Assert.Equal((Loc.Instance.Format("Uninstall_WarningTitle", 3), Loc.Instance["Uninstall_Warning"]), Dialogs.UninstallWarning(new(3)));
-        Assert.Equal((Loc.Instance["Uninstall_WarningBackups"], Loc.Instance.Format("Uninstall_WarningOthers", 2)), Dialogs.UninstallWarning(new(0, 2)));
+        BackupCounts others = new(0, 11)
+        {
+            Accounts = [new("S-1-5-21-1-1-1-1002", @"PC\Anna", 9), new("S-1-5-21-1-1-1-1003", null, 2)],
+        };
+        var names = $"Anna (9), {Loc.Instance["Uninstall_UnknownAccount"]} (2)";
+        Assert.Equal((Loc.Instance["Uninstall_WarningBackups"], Loc.Instance.Format("Uninstall_WarningOthers", 11, names)), Dialogs.UninstallWarning(others));
+        // A file of a tweak this version knows by its title, another one by its name.
+        var both = others with { Own = 3, Unreadable = 2, UnreadableFiles = [new(@"C:\b\power.fastStartupOff.json.damaged", ""), new(@"C:\b\service.change_x-1a2b3c4d.json", "")] };
+        var title = ChangeRunner.TitleOf(Optimizer.Core.Tweaks.TweakCatalog.Current.Get("power.fastStartupOff")!, Loc.Instance.Language);
         Assert.Equal((Loc.Instance.Format("Uninstall_WarningTitle", 3),
-                string.Join("\n", Loc.Instance["Uninstall_Warning"], Loc.Instance.Format("Uninstall_WarningOthers", 2), Loc.Instance.Format("Uninstall_WarningUnreadable", 1))),
-            Dialogs.UninstallWarning(new(3, 2, 1)));
+                string.Join("\n", Loc.Instance["Uninstall_Warning"], Loc.Instance.Format("Uninstall_WarningOthers", 11, names),
+                    Loc.Instance.Format("Uninstall_WarningUnreadable", 2, title + ", service.change_x-1a2b3c4d.json"))),
+            Dialogs.UninstallWarning(both));
     }
 
     /// <summary>

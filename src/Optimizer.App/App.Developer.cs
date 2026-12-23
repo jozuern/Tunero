@@ -261,7 +261,11 @@ public partial class App
                     Loc.Instance["Confirm_Cancel"], Loc.Instance["Update_Restart"])),
                 (System.IO.Path.ChangeExtension(messageShot, null) + "-3.png", Dialogs.RestorePointDialog(protectionOn: false)),
                 (System.IO.Path.ChangeExtension(messageShot, null) + "-restorepoint.png", Dialogs.RestorePointDialog(protectionOn: true)),
-                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall.png", Dialogs.UninstallDialog(new(3, 2, 1), DataPaths.Root, pawnIoInstalled: true)),
+                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall.png", Dialogs.UninstallDialog(new(3, 11, 1)
+                {
+                    Accounts = [new("S-1-5-21-1-1-1-1002", @"PC\Anna", 9), new("S-1-5-21-1-1-1-1003", null, 2)],
+                    UnreadableFiles = [new(@"C:\power.fastStartupOff.json.damaged", "")],
+                }, DataPaths.Root, pawnIoInstalled: true)),
                 (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall-0.png", Dialogs.UninstallDialog(new(0), DataPaths.Root, pawnIoInstalled: false)),
                 (System.IO.Path.ChangeExtension(messageShot, null) + "-expert.png", Dialogs.ExpertDialog()),
             };

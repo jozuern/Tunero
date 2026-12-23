@@ -56,6 +56,12 @@ public sealed partial class MainViewModel
         RefreshReapply();
     }
 
+    /// <summary>
+    /// After the first scan: a task an earlier version registered gets today's form, which runs without the user's
+    /// environment (<see cref="ReapplyTask"/>). Nothing when the task is off or cannot be set up from here.
+    /// </summary>
+    public Task RenewReapplyTaskAsync() => ReapplyOn && ReapplyAvailable ? CommandLineApply.RenewTaskAsync(_services, Install.ExePath) : Task.CompletedTask;
+
     /// <summary>After any change (an undo on the Changes page, Undo all): the switch shows the task as it is.</summary>
     private void RefreshReapply()
     {

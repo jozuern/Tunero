@@ -23,6 +23,9 @@ public sealed record IsoInfo(string? ImageFile, IReadOnlyList<WimImageInfo> Imag
     /// <summary>The Windows images a build can install (the setup files and boot images an ESD also holds left out).</summary>
     public IReadOnlyList<WimImageInfo> Editions =>
         Images.Where(i => i.Edition is { } e && !e.Equals("WindowsPE", StringComparison.OrdinalIgnoreCase)).ToList();
+
+    /// <summary>The files the ISO adds to Windows (<see cref="IsoAdditions"/>); null when they could not be listed.</summary>
+    public IReadOnlyList<IsoAddition>? Additions { get; init; } = [];
 }
 
 /// <summary>
@@ -175,7 +178,16 @@ public sealed class IsoReader : IIsoReader
                 Log.Warn("media", $"{file} could not be read: {ex.Message}");
             }
         }
-        return new IsoInfo(file is null ? null : Path.GetFileName(file), images, File.Exists(Path.Combine(sources, "boot.wim")));
+        IReadOnlyList<IsoAddition>? additions = null;
+        try
+        {
+            additions = IsoAdditions.Read(root);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn("media", $"the files the ISO adds to Windows could not be listed: {ex.Message}");
+        }
+        return new IsoInfo(file is null ? null : Path.GetFileName(file), images, File.Exists(Path.Combine(sources, "boot.wim"))) { Additions = additions };
     }
 
     public Task<IsoCheck> VerifyAsync(string isoPath, string mediaFolder, IReadOnlyList<string> relativeFiles, IProgress<double>? p, CancellationToken ct) => Task.Run(async () =>

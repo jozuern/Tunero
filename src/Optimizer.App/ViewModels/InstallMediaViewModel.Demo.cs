@@ -82,7 +82,7 @@ public sealed partial class InstallMediaViewModel
         _system = _system with
         {
             Elevated = true, ExePath = _system.ExePath ?? "Tunero.exe", IsPublishedExe = true,
-            ReadIso = (_, _) => Task.FromResult(InstallMediaDemo.Iso()),
+            ReadIso = (_, _) => Task.FromResult(InstallMediaDemo.Iso(adds: shows.Contains("adds"))),
             ReadIsoApps = (_, _, _) => Task.FromResult(InstallMediaDemo.IsoApps()),
             FindResumable = () => saved is not null ? [saved] : [],
             DiscardBuild = _ => saved = null,

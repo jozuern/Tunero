@@ -208,6 +208,9 @@ public sealed partial class InstallMediaViewModel
         if (Given("allowUnsupportedUpgrades")) AllowUnsupportedUpgrades = f.AllowUnsupportedUpgrades;
         if (Given("compression")) SmallerIso = f.Compression == MediaCompression.Recovery;
         if (Given("noReservedStorage")) NoReservedStorage = f.NoReservedStorage;
+        // After the source: a new ISO starts without its scripts. The remembered choices of the last build do not bring
+        // them back, only a file the user loads or the saved build they resume does.
+        if (Given("keepIsoScripts") && !outputFolderOnly) KeepIsoScripts = f.KeepIsoScripts;
 
         if (Given("installApps"))
         {
@@ -373,6 +376,7 @@ public sealed partial class InstallMediaViewModel
         AllowUnsupportedUpgrades = false;
         SmallerIso = false;
         NoReservedStorage = false;
+        KeepIsoScripts = false;
         RemoveUnreviewed = false;
         InstallApps = false;
         AccountNameText = _pc.UserName is { } user && AccountName.Problem(user) is null ? user : "";

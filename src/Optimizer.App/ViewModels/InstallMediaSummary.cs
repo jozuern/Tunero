@@ -52,6 +52,7 @@ internal static class InstallMediaSummary
         if (c.AllowUnsupported) parts.Add(T["Media_Summary_Unsupported"]);
         if (c.Settings.AllowUnsupportedUpgrades) parts.Add(T["Media_Summary_Upgrades"]);
         if (c.Settings.NoReservedStorage) parts.Add(T["Media_Summary_Reserved"]);
+        if (c.KeepIsoScripts) parts.Add(T["Media_Summary_IsoScripts"]);
         if (parts.Count > 0) parts[0] = Capitalized(parts[0]);
         return parts;
     }
@@ -65,9 +66,11 @@ internal static class InstallMediaSummary
     /// the risky options that are on as warnings. The lines have no "now" value, only what goes into the ISO.
     /// <paramref name="keyboardTitle"/> is the chosen keyboard's name as the page lists it (the summary reads nothing from
     /// this PC, and the names come from its registry). <paramref name="replaces"/>: the output file exists and no save dialog
-    /// asked about it.
+    /// asked about it. <paramref name="isoAdds"/>: the files the own ISO adds to Windows, named once more: which are left out
+    /// and which stay. Null when nobody could list them.
     /// </summary>
-    public static ConfirmRequest Review(MediaChoices c, string editionTitle, string? build, string? keyboardTitle = null, bool replaces = false)
+    public static ConfirmRequest Review(MediaChoices c, string editionTitle, string? build, string? keyboardTitle = null, bool replaces = false,
+        IReadOnlyList<IsoAddition>? isoAdds = null)
     {
         var source = c.Source.IsoPath ?? T["Media_Review_SourceDownload"];
         var changes = new List<ChangeLine> { Line(T["Media_Edition"], EditionText(editionTitle, build)) };
@@ -87,6 +90,11 @@ internal static class InstallMediaSummary
         if (c.Compression == MediaCompression.Recovery) changes.Add(Line(T["Media_CompressionTitle"], T["Media_CompressionSmaller"]));
         var warnings = new List<string>();
         if (replaces) warnings.Add(T["Media_Review_Replaces"]);
+        var scripts = Targets((isoAdds ?? []).Where(a => a.IsScript), ", ");
+        if (scripts is not null && !c.KeepIsoScripts) changes.Add(Line(T["Media_Review_IsoOut"], scripts));
+        if (Targets((isoAdds ?? []).Where(a => c.KeepIsoScripts || !a.IsScript), ", ") is { } stays) changes.Add(Line(T["Media_Review_IsoStays"], stays));
+        if (c.KeepIsoScripts && (scripts is not null || isoAdds is null))
+            warnings.Add(scripts is not null ? T.Format("Media_Review_IsoScripts", scripts) : T["Media_Review_IsoScriptsUnread"]);
         if (c.RemoveUnreviewed.Count > 0)
         {
             changes.Add(Line(T["Media_UnreviewedTitle"], T.Format("Media_AppsSummary", c.RemoveUnreviewed.Count)));
@@ -113,6 +121,16 @@ internal static class InstallMediaSummary
             Primary = T["Media_BuildButton"],
             Footer = T["Media_Review_Footer"],
         };
+    }
+
+    /// <summary>Where the files end up on the new PC, the first ten of them and how many more there are; null for none.</summary>
+    internal static string? Targets(IEnumerable<IsoAddition> files, string separator)
+    {
+        const int shown = 10;
+        var list = files.ToList();
+        if (list.Count == 0) return null;
+        var names = string.Join(separator, list.Take(shown).Select(f => f.Target));
+        return list.Count > shown ? names + separator + T.Format("Drift_More", list.Count - shown) : names;
     }
 
     private static ChangeLine Line(string what, string text) => new(what, "", text);

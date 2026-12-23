@@ -278,6 +278,32 @@ public sealed class InstallMediaSummaryTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
+    /// <summary>
+    /// The review names what the own ISO adds to Windows once more: scripts as left out, or, when they are kept, with the
+    /// other files and as a warning. A long list ends in how many more there are.
+    /// </summary>
+    [Fact]
+    public void ReviewSaysWhatTheOwnIsoAddsAndWhatIsLeftOut()
+    {
+        IReadOnlyList<IsoAddition> adds = [new(@"sources\$OEM$\$$\Setup\Scripts\SetupComplete.cmd", true), .. Enumerable.Range(10, 12).Select(i => new IsoAddition($@"sources\$OEM$\$1\Drivers\{i}.inf", false))];
+        const string script = @"C:\Windows\Setup\Scripts\SetupComplete.cmd";
+        string? Value(ConfirmRequest r, string key) => r.Changes.SingleOrDefault(l => l.Target == Loc.Instance[key])?.After;
+        var own = Choices() with { Source = new MediaSource(null, @"C:\Win11.iso") };
+
+        var out_ = InstallMediaSummary.Review(own, "Windows 11 Pro", null, isoAdds: adds);
+        Assert.Equal(script, Value(out_, "Media_Review_IsoOut"));
+        Assert.StartsWith(@"C:\Drivers\10.inf, ", Value(out_, "Media_Review_IsoStays"), StringComparison.Ordinal);
+        Assert.EndsWith(Loc.Instance.Format("Drift_More", 2), Value(out_, "Media_Review_IsoStays"), StringComparison.Ordinal);
+        Assert.Empty(out_.Warnings);
+
+        var kept = InstallMediaSummary.Review(own with { KeepIsoScripts = true }, "Windows 11 Pro", null, isoAdds: adds);
+        Assert.Null(Value(kept, "Media_Review_IsoOut"));
+        Assert.StartsWith(script, Value(kept, "Media_Review_IsoStays"), StringComparison.Ordinal);
+        Assert.Equal(Loc.Instance.Format("Media_Review_IsoScripts", script), Assert.Single(kept.Warnings));
+
+        Assert.Empty(InstallMediaSummary.Review(own with { KeepIsoScripts = true }, "Windows 11 Pro", null, isoAdds: []).Warnings);
+    }
+
     [Fact]
     public void ReviewNamesTheKeyboardByTheNameThePagePassesWithSkipSetup()
     {

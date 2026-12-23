@@ -43,7 +43,8 @@ public sealed record MediaDroppedValue(string Field, string? Item = null);
 ///   "noReservedStorage": false, "allowUnsupportedUpgrades": false (true writes the setting into install.wim; the last one
 ///   needs "allowUnsupported": true),
 ///   "imageIndex": 3 (own ISO only: the image's number in the ISO, for an ISO with several images of one edition;
-///   absent or null: the page takes the first image of the edition, --build-media refuses an ISO with several of them) }
+///   absent or null: the page takes the first image of the edition, --build-media refuses an ISO with several of them),
+///   "keepIsoScripts": false (own ISO only: true keeps the scripts the ISO adds to Windows, which a build else leaves out) }
 /// </code>
 /// </summary>
 public sealed record MediaRequestFile(
@@ -81,6 +82,9 @@ public sealed record MediaRequestFile(
     /// </summary>
     public int? ImageIndex { get; init; }
 
+    /// <summary>Own ISO only: the scripts it adds to Windows stay (<see cref="MediaRequest.KeepIsoScripts"/>).</summary>
+    public bool KeepIsoScripts { get; init; }
+
     /// <summary>What <see cref="ParseKeepingWhatFits"/> could not use. Named to the user; the page keeps its own value for each.</summary>
     public IReadOnlyList<MediaDroppedValue> Dropped { get; init; } = [];
 
@@ -101,7 +105,7 @@ public sealed record MediaRequestFile(
     /// </summary>
     public static IReadOnlyList<string> RemovedFieldNames => Removed;
 
-    private static readonly string[] Fields = ["source", "language", "edition", "removeApps", "skipSetup", "profile", "allowUnsupported", "output", "appLanguage", "theme", "installApps", "removeUnreviewed", "compression", "noReservedStorage", "allowUnsupportedUpgrades", "imageIndex"];
+    private static readonly string[] Fields = ["source", "language", "edition", "removeApps", "skipSetup", "profile", "allowUnsupported", "output", "appLanguage", "theme", "installApps", "removeUnreviewed", "compression", "noReservedStorage", "allowUnsupportedUpgrades", "imageIndex", "keepIsoScripts"];
     private static readonly string[] Removed = ["removeParts", "preventDeviceEncryption"];
     private static readonly string[] AppLanguages = ["en", "de"];
     private static readonly string[] Themes = ["System", "Light", "Dark"];
@@ -193,6 +197,9 @@ public sealed record MediaRequestFile(
         if (upgrades && !unsupported.GetBoolean())
             throw new MediaRequestFileException("allowUnsupportedUpgrades", "needs allowUnsupported to be true");
 
+        var keepScripts = OptionalBool(root, "keepIsoScripts");
+        if (keepScripts && download) throw new MediaRequestFileException("keepIsoScripts", "only an own ISO can bring scripts; Microsoft's download has none");
+
         return new MediaRequestFile(source, language, edition, apps, setup, profile, unsupported.GetBoolean(), output,
             Optional(root, "appLanguage", AppLanguages), Optional(root, "theme", Themes))
         {
@@ -202,6 +209,7 @@ public sealed record MediaRequestFile(
             NoReservedStorage = OptionalBool(root, "noReservedStorage"),
             AllowUnsupportedUpgrades = upgrades,
             ImageIndex = imageIndex,
+            KeepIsoScripts = keepScripts,
         };
     }
 
@@ -243,8 +251,8 @@ public sealed record MediaRequestFile(
                 var isDownload = root["source"] is JsonValue source && source.TryGetValue<string>(out var text0) && text0 == Download;
                 switch (top)
                 {
-                    // The image index belonged to the ISO that is gone: it goes with it, without a name of its own.
-                    case "source": root["source"] = Download; root["language"] = "en-us"; standIns.Add("language"); root.Remove("imageIndex"); break;
+                    // The image index and the choice about its scripts belonged to the ISO that is gone: they go with it, without a name of their own.
+                    case "source": root["source"] = Download; root["language"] = "en-us"; standIns.Add("language"); root.Remove("imageIndex"); root.Remove("keepIsoScripts"); break;
                     case "language" when !isDownload: root.Remove("language"); break;
                     case "language": root["language"] = "en-us"; break;
                     case "edition": root["edition"] = "Professional"; break;
@@ -287,6 +295,7 @@ public sealed record MediaRequestFile(
             NoReservedStorage = choices.Settings.NoReservedStorage,
             AllowUnsupportedUpgrades = choices.Settings.AllowUnsupportedUpgrades,
             ImageIndex = download is null ? choices.IsoIndex : null,
+            KeepIsoScripts = download is null && choices.KeepIsoScripts,
         };
     }
 
@@ -319,6 +328,7 @@ public sealed record MediaRequestFile(
             NoReservedStorage = r.Settings.NoReservedStorage,
             AllowUnsupportedUpgrades = r.Settings.AllowUnsupportedUpgrades,
             ImageIndex = download is null ? r.IsoIndex : null,
+            KeepIsoScripts = download is null && r.KeepIsoScripts,
         };
     }
 
@@ -346,6 +356,7 @@ public sealed record MediaRequestFile(
         root["noReservedStorage"] = NoReservedStorage;
         root["allowUnsupportedUpgrades"] = AllowUnsupportedUpgrades;
         root["imageIndex"] = ImageIndex;
+        root["keepIsoScripts"] = KeepIsoScripts;
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
     }
 
@@ -382,6 +393,7 @@ public sealed record MediaRequestFile(
             RemoveUnreviewed = RemoveUnreviewed,
             Compression = Compression,
             Settings = new MediaImageSettings(NoReservedStorage, AllowUnsupportedUpgrades),
+            KeepIsoScripts = KeepIsoScripts,
         };
     }
 

@@ -34,11 +34,123 @@ public class ReapplyTaskTests
         var original = action.Read(fx.Context)!;
         Assert.False(original.Existed);
         action.Apply(fx.Context);
-        Assert.Contains("<Arguments>--reapply</Arguments>", fx.Tasks.Xml[ReapplyTask.TaskPath(Sid)]);
+        Assert.Contains($"<Arguments>--reapply --account {Sid}</Arguments>", fx.Tasks.Xml[ReapplyTask.TaskPath(Sid)]);
         Assert.Contains("<RunLevel>HighestAvailable</RunLevel>", fx.Tasks.Xml[ReapplyTask.TaskPath(Sid)]);
         Assert.Equal(ActionState.Applied, action.State(fx.Context));
         action.Restore(fx.Context, original);
         Assert.False(fx.Tasks.Xml.ContainsKey(ReapplyTask.TaskPath(Sid)));
+    }
+
+    /// <summary>
+    /// The attack on the task of earlier versions: it ran as the user with administrator rights and so with the variables
+    /// any program of the user writes to HKCU\Environment (a profiler, a garbage collector), which the .NET runtime loads
+    /// before the app's first line. The task runs as SYSTEM, whose environment only administrators can change, is
+    /// registered with that logon type, still waits for the user's sign-in and cannot be started on demand.
+    /// </summary>
+    [Fact]
+    public void TheTaskDoesNotRunWithTheUsersEnvironment()
+    {
+        var xml = ReapplyTask.Xml(Exe, Sid);
+        Assert.Equal((5 /* TASK_LOGON_SERVICE_ACCOUNT */, "S-1-5-18"), Startup.ScheduledTaskXml.Principal(xml));
+        var ns = System.Xml.Linq.XNamespace.Get("http://schemas.microsoft.com/windows/2004/02/mit/task");
+        var task = System.Xml.Linq.XDocument.Parse(xml).Root!;
+        Assert.Equal(Sid, Assert.Single(task.Descendants(ns + "LogonTrigger")).Element(ns + "UserId")!.Value);
+        Assert.Equal("false", Assert.Single(task.Descendants(ns + "AllowStartOnDemand")).Value);
+        Assert.Equal(Exe, Startup.ScheduledTaskXml.Program(xml));
+    }
+
+    /// <summary>Only SYSTEM works for a named account, and only for a person's: nobody else can point a run at another registry part.</summary>
+    [Theory]
+    [InlineData(Sid, true, Sid)]
+    [InlineData("S-1-12-1-1-2-3-4", true, "S-1-12-1-1-2-3-4")]
+    [InlineData(Sid, false, null)]
+    [InlineData("S-1-5-18", true, null)]
+    [InlineData("S-1-5-32-544", true, null)]
+    [InlineData(@"S-1-5-21-1\..\.DEFAULT", true, null)]
+    [InlineData("", true, null)]
+    [InlineData(null, true, null)]
+    public void OnlySystemWorksForAnotherAccount(string? sid, bool isSystem, string? expected) =>
+        Assert.Equal(expected, Platform.ElevationInfo.AccountToWorkFor(sid, isSystem));
+
+    [Fact]
+    public void ARunAsSystemWithoutAnAccountIsRecognized()
+    {
+        static Platform.ElevationInfo Info(string process, string? session) => new(true, "x", process, null, session, false);
+        Assert.True(Info("S-1-5-18", null).SystemWithoutAccount);
+        Assert.False(Info("S-1-5-18", Sid).SystemWithoutAccount);
+        Assert.False(Info(Sid, null).SystemWithoutAccount);
+    }
+
+    /// <summary>The XML versions up to 1.8 registered, as far as it differs: the user's own token and no account in the arguments.</summary>
+    private static TweakDefinition OlderTask(string exe = Exe)
+    {
+        var xml = ReapplyTask.Xml(exe, Sid)
+            .Replace($" --account {Sid}</Arguments>", "</Arguments>", StringComparison.Ordinal)
+            .Replace("<UserId>S-1-5-18</UserId>", $"<UserId>{Sid}</UserId><LogonType>InteractiveToken</LogonType>", StringComparison.Ordinal);
+        Assert.Equal((3 /* TASK_LOGON_INTERACTIVE_TOKEN */, Sid), Startup.ScheduledTaskXml.Principal(xml));
+        return Test(ReapplyTask.TweakId, new OwnTaskAction { Path = ReapplyTask.TaskPath(Sid), Xml = xml });
+    }
+
+    /// <summary>
+    /// A task registered by an earlier version is replaced by today's at the next start, without a restore point and without
+    /// losing its undo; a second start has nothing to do.
+    /// </summary>
+    [Fact]
+    public async Task ATaskOfAnEarlierVersionIsRegisteredAnew()
+    {
+        using var fx = new EngineFixture();
+        var session = new ChangeSession(fx.Engine, fx.RestorePoints, fx.ChangeLock);
+        var path = ReapplyTask.TaskPath(Sid);
+        await fx.Engine.ApplyAsync(OlderTask(), Facts(), new ApplyOptions { WithoutRestorePoint = true });
+        Assert.True(ReapplyTask.IsOlderForm(fx.Tasks.Xml[path], Exe, Sid));
+
+        Assert.True(await session.RenewReapplyTaskAsync(Exe, Sid));
+
+        Assert.Equal("S-1-5-18", Startup.ScheduledTaskXml.Principal(fx.Tasks.Xml[path])!.Value.User);
+        Assert.False(ReapplyTask.IsOlderForm(fx.Tasks.Xml[path], Exe, Sid));
+        Assert.False(await session.RenewReapplyTaskAsync(Exe, Sid));
+        // The Overview does not take the new form for a reset, and undo still removes the task.
+        Assert.Empty(fx.Engine.CheckDrift(Facts()));
+        Assert.True(fx.Engine.Revert(fx.Engine.Resolve(ReapplyTask.TweakId)!).Success);
+        Assert.Empty(fx.Tasks.Xml);
+        Assert.False(await session.RenewReapplyTaskAsync(Exe, Sid));
+    }
+
+    /// <summary>A task the user deleted stays deleted, and one that starts another copy of Tunero is not this copy's to change.</summary>
+    [Fact]
+    public async Task ATaskThatIsGoneOrStartsAnotherCopyIsNotRenewed()
+    {
+        using var fx = new EngineFixture();
+        var session = new ChangeSession(fx.Engine, fx.RestorePoints, fx.ChangeLock);
+        var path = ReapplyTask.TaskPath(Sid);
+        await fx.Engine.ApplyAsync(OlderTask(@"C:\Program Files\Other\Tunero.exe"), Facts(), new ApplyOptions { WithoutRestorePoint = true });
+        var before = fx.Tasks.Xml[path];
+        Assert.False(await session.RenewReapplyTaskAsync(Exe, Sid));
+        Assert.Equal(before, fx.Tasks.Xml[path]);
+
+        fx.Tasks.Xml.Clear();
+        Assert.False(await session.RenewReapplyTaskAsync(Exe, Sid));
+        Assert.Empty(fx.Tasks.Xml);
+    }
+
+    /// <summary>
+    /// What needs the user's own session reads as unavailable to a run for another account (the adapters say so), and an
+    /// unavailable setting is neither reset nor in place: it stays for the Overview instead of being written elsewhere.
+    /// </summary>
+    [Fact]
+    public async Task SettingsOfTheUsersSessionAreLeftToTheOverview()
+    {
+        using var fx = new EngineFixture();
+        fx.RestorePoints.Enabled = false;
+        var session = new ChangeSession(fx.Engine, fx.RestorePoints, fx.ChangeLock);
+        var t = Test("test.stickyKeys", new AccessibilityShortcutAction { Feature = AccessibilityFeature.StickyKeys, Shortcut = false });
+        fx.Accessibility.Flags[AccessibilityFeature.StickyKeys] = 0x4;
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, Facts(), new ApplyOptions { ContinueWithoutRestorePoint = true })).Outcome);
+        UpdatedSince(fx, t.Id);
+        fx.Accessibility.Flags.Clear();
+
+        Assert.Same(BatchOutcome.Cancelled, await session.ReapplyResetAsync(new PcSnapshot(Facts(), [], new HashSet<string>(), [])));
+        Assert.Null(fx.Store.Get(t.Id)!.KeptOnVersion);
     }
 
     /// <summary>Each account has its own task, and its backup is that account's.</summary>

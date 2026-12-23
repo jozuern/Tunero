@@ -43,6 +43,9 @@ public sealed record MediaChoices(
     /// <summary>How the install image is stored on the media: Faster build (install.wim) or Smaller ISO (install.esd).</summary>
     public MediaCompression Compression { get; init; } = MediaCompression.Wim;
 
+    /// <summary>Own ISO: keep the scripts it adds to Windows (<see cref="MediaRequest.KeepIsoScripts"/>).</summary>
+    public bool KeepIsoScripts { get; init; }
+
     /// <summary>Expert: registry values written into install.wim (<see cref="MediaImageSettings"/>).</summary>
     public MediaImageSettings Settings { get; init; } = MediaImageSettings.None;
 
@@ -136,7 +139,7 @@ public sealed record MediaChoices(
         var answers = new AnswerChoices(Architecture, uiLanguage, Keyboard ?? FallbackKeyboard, MediaLocales.SystemLocale(region), region,
             SkipSetup ? AccountName?.Trim() : null, SkipSetup, AllowUnsupported, Tunero is not null);
         var first = Tunero is { } copy ? new FirstSignInFile(copy.Profile, AppLanguage, copy.Theme) { Apps = InstallApps.Count > 0 ? InstallApps : null } : null;
-        return new MediaRequest(Source, Edition, IsoIndex, RemoveApps, answers, Tunero?.Exe, first, OutputIso) { RemoveUnreviewed = RemoveUnreviewed, Compression = Compression, Settings = Settings };
+        return new MediaRequest(Source, Edition, IsoIndex, RemoveApps, answers, Tunero?.Exe, first, OutputIso) { RemoveUnreviewed = RemoveUnreviewed, Compression = Compression, Settings = Settings, KeepIsoScripts = KeepIsoScripts && Source.IsoPath is not null };
     }
 
     /// <summary>A language tag as Windows writes it ("de-DE"), or <paramref name="fallback"/> for one .NET does not know.</summary>

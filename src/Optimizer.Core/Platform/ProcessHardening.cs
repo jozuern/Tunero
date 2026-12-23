@@ -198,25 +198,40 @@ public static class ProcessHardening
         }
     }
 
+    // Runtime settings that let another program into this process or make it write files at a path of the user's choice,
+    // read by the .NET runtime from the environment before any of the app's code runs. Compared with the settings the
+    // .NET 10 runtime reads in a release build (dotnet/runtime release/10.0: clrconfigvalues.h, gcconfig.h,
+    // jitconfigvalues.h, profilinghelper.cpp); compare them again with every new .NET major version. Left out: settings
+    // that only debug builds read, and JitName, because the single-file exe has its JIT built in.
+
     /// <summary>
-    /// Runtime switches that let another program into this process or make it write files, read by the .NET runtime
-    /// from the environment before any of the app's code runs: profilers (also notification profilers), a diagnostic
-    /// port the runtime connects to (a client there can attach a profiler), EventPipe traces and crash dumps written to
-    /// a path of the user's choice.
+    /// Switches (numbers, 0 is off): profilers, also notification profilers, EventPipe traces and crash dumps. The
+    /// profilers have their own names, the others one with DOTNET_ and one with COMPlus_.
     /// </summary>
-    private static readonly string[] EnablingVariables =
+    private static readonly string[] SwitchVariables =
     [
         "CORECLR_ENABLE_PROFILING", "DOTNET_ENABLE_PROFILING", "CORECLR_ENABLE_NOTIFICATION_PROFILERS", "DOTNET_ENABLE_NOTIFICATION_PROFILERS",
-        "DOTNET_DiagnosticPorts", "COMPlus_DiagnosticPorts", "DOTNET_EnableEventPipe", "COMPlus_EnableEventPipe",
-        "DOTNET_DbgEnableMiniDump", "COMPlus_DbgEnableMiniDump",
+        .. BothPrefixes("EnableEventPipe", "DbgEnableMiniDump"),
     ];
 
     /// <summary>
-    /// The first variable of <see cref="EnablingVariables"/> that is set (not empty, not 0), or null. An elevated start
-    /// with one set refuses to go on; what the runtime loaded before that has run already (SECURITY.md, Known limits).
+    /// Names and paths, where any text counts (a file can be called "0"): a garbage collector loaded from a file, a
+    /// diagnostic port the runtime connects to (a client there can attach a profiler), a folder to load native images
+    /// from, and the files the stress log, the profile data, the list of precompiled code and the JIT's output go to.
+    /// </summary>
+    private static readonly string[] PathVariables = BothPrefixes("GCPath", "GCName", "DiagnosticPorts", "NativeImageSearchPaths",
+        "StressLogFilename", "PGODataPath", "MultiCoreJitProfile", "ReadyToRunLogFile", "JitStdOutFile");
+
+    private static string[] BothPrefixes(params string[] names) => names.SelectMany(n => new[] { "DOTNET_" + n, "COMPlus_" + n }).ToArray();
+
+    /// <summary>
+    /// The first of <see cref="SwitchVariables"/> that is on or of <see cref="PathVariables"/> that is set, or null. An
+    /// elevated start with one set refuses to go on; what the runtime loaded before that has run already (SECURITY.md,
+    /// Known limits).
     /// </summary>
     public static string? DiagnosticsRequested(Func<string, string?> getVariable) =>
-        EnablingVariables.FirstOrDefault(name => getVariable(name) is { } v && v.Trim().Length > 0 && v.Trim() != "0");
+        SwitchVariables.FirstOrDefault(name => getVariable(name) is { } v && v.Trim() is not ("" or "0"))
+        ?? PathVariables.FirstOrDefault(name => !string.IsNullOrWhiteSpace(getVariable(name)));
 
     /// <summary>Ends the process and its children; a process that already exited or cannot be ended is left alone.</summary>
     public static void KillTree(Process process)

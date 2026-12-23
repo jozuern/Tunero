@@ -147,21 +147,29 @@ public class UndoTests
         {
             var alice = new BackupStore(root, secure: false, userSid: "S-1-5-21-1-1-1-1001");
             var bob = new BackupStore(root, secure: false, userSid: "S-1-5-21-1-1-1-1002");
-            Assert.Equal(new BackupCounts(0), bob.CountForUninstall());
+            static BackupCounts Numbers(BackupStore store) => store.CountForUninstall() with { Accounts = [], UnreadableFiles = [] };
+            Assert.Equal(new BackupCounts(0), Numbers(bob));
             BackupEntry Entry(Hive hive) => new()
             {
                 TargetKey = new RegistryAction { Hive = hive, Path = @"Software\Test", Name = "V" }.TargetKey,
                 Description = "V", Original = new StoredValue(true, "dword", "1"), Applied = new StoredValue(true, "dword", "0"),
             };
             alice.Save(new TweakBackup { TweakId = "personalize.darkMode", Entries = [Entry(Hive.User)] });
-            Assert.Equal(new BackupCounts(0, OtherAccounts: 1), bob.CountForUninstall());
+            Assert.Equal(new BackupCounts(0, OtherAccounts: 1), Numbers(bob));
 
             File.WriteAllText(Path.Combine(alice.UserFolder!, "explorer.fileExtensions.json.damaged"), "{");
             bob.Save(new TweakBackup { TweakId = "power.hibernateOff", Entries = [Entry(Hive.Machine)] });
             File.WriteAllText(Path.Combine(bob.BackupFolder, "power.fastStartupOff.json"), """{ "Format": 99, "TweakId": "power.fastStartupOff" }""");
             File.WriteAllText(Path.Combine(bob.BackupFolder, "gpu.gameMode.json"), "{");
-            Assert.Equal(new BackupCounts(1, OtherAccounts: 2, Unreadable: 2), bob.CountForUninstall());
-            Assert.Equal(new BackupCounts(2, OtherAccounts: 0, Unreadable: 3), alice.CountForUninstall());
+            Assert.Equal(new BackupCounts(1, OtherAccounts: 2, Unreadable: 2), Numbers(bob));
+            Assert.Equal(new BackupCounts(2, OtherAccounts: 0, Unreadable: 3), Numbers(alice));
+
+            // Named, also when the shared folder still holds a backup an older version wrote for a third account.
+            File.WriteAllText(Path.Combine(bob.BackupFolder, "personalize.clockSeconds.json"),
+                """{ "TweakId": "personalize.clockSeconds", "Owner": "S-1-5-21-1-1-1-1003", "Entries": [] }""");
+            var counts = bob.CountForUninstall(sid => sid.EndsWith("1001", StringComparison.Ordinal) ? @"PC\Alice" : null);
+            Assert.Equal([new AccountBackups("S-1-5-21-1-1-1-1001", @"PC\Alice", 2), new AccountBackups("S-1-5-21-1-1-1-1003", null, 1)], counts.Accounts);
+            Assert.Equal(["gpu.gameMode", "power.fastStartupOff"], counts.UnreadableFiles.Select(u => u.TweakId).Order(StringComparer.Ordinal));
         }
         finally
         {

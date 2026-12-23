@@ -58,6 +58,7 @@ internal static class CommandLineVerbs
         new(Include, true, CliHelp.Readme),
         new(SingleInstance.Uninstall, false, CliHelp.Readme),
         new(NoRestorePoint, false, CliHelp.Readme),
+        new(Optimizer.Core.Tweaks.ReapplyTask.AccountArgument, true, CliHelp.Readme),
         new(Log, true, CliHelp.Readme),
     ];
 

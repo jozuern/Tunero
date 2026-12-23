@@ -83,11 +83,21 @@ internal static class InstallMediaDemo
         };
 
     /// <summary>A German 26H2 ISO with Home, Pro and Education (what the page shows for an own ISO).</summary>
-    public static IsoInfo Iso()
+    /// <param name="adds">The ISO also adds files to Windows, a script among them.</param>
+    public static IsoInfo Iso(bool adds = false)
     {
         static WimImageInfo Image(int index, string edition, string name) =>
             new(index, name, edition, "x64", "10.0.26300.9711", 26300, "de-DE", ["de-DE"]);
-        return new IsoInfo("install.wim", [Image(1, "Core", "Windows 11 Home"), Image(2, "Professional", "Windows 11 Pro"), Image(3, "Education", "Windows 11 Education")], HasBootWim: true);
+        return new IsoInfo("install.wim", [Image(1, "Core", "Windows 11 Home"), Image(2, "Professional", "Windows 11 Pro"), Image(3, "Education", "Windows 11 Education")], HasBootWim: true)
+        {
+            Additions = adds
+                ?
+                [
+                    new(@"sources\$OEM$\$$\Setup\Scripts\SetupComplete.cmd", true), new(@"sources\$OEM$\$1\Tools\debloat.ps1", true),
+                    new(@"sources\$OEM$\$1\Drivers\Lan\e2f.inf", false), new(@"sources\$OEM$\$1\Drivers\Lan\e2f.sys", false), new(@"sources\$OEM$\$$\Web\Wallpaper\oem.jpg", false),
+                ]
+                : [],
+        };
     }
 
     /// <summary>

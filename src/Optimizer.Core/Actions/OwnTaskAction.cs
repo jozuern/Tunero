@@ -53,6 +53,13 @@ public sealed class OwnTaskAction : TweakAction
         if (c.Tasks.ExportXml(Path) is not null) c.Tasks.Delete(Path);
     }
 
+    /// <summary>
+    /// The backup's entry was written by a task of an earlier version, with another command (<see cref="Tweaks.ReapplyTask"/>):
+    /// undo goes through this action, or it would find a task it does not know and leave it in place.
+    /// </summary>
+    public override StoredValue? WidenOriginal(TweakAction stored, StoredValue original, StoredValue current) =>
+        stored is OwnTaskAction earlier && earlier.Xml != Xml ? original : null;
+
     private void Check()
     {
         if (!Path.StartsWith(Folder, StringComparison.OrdinalIgnoreCase) || Path.Length <= Folder.Length || Path[Folder.Length..].Contains('\\'))

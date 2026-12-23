@@ -47,7 +47,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Updates = new UpdateService(Install, dialogs, this, steps: updateSteps);
         _setup = new SetupDecision(Install, settings, setupChecks ?? SetupChecks.ForThisPc(services.Context.Registry));
         Updates.StateChanged += (_, _) => OnUpdateStateChanged();
-        Uninstalls = new UninstallService(Install, dialogs, this, Updates, services.Store.CountForUninstall,
+        Uninstalls = new UninstallService(Install, dialogs, this, Updates, () => services.Store.CountForUninstall(ElevationInfo.AccountName),
             note => Runner.UndoAllAsync(confirm: false, incompleteNote: note), () => StartMenuFolder, DataPaths.Root,
             installed: InstalledCopyOf(Install.ExePath, services.Context.Registry), pawnIoInstalled: () => Optimizer.Core.Tools.Sensors.PawnIoInstalled,
             otherCopyRuns: Program.OtherCopyHoldsDataFolder);

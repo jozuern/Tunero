@@ -85,9 +85,50 @@ public static class CommandLineApply
     public static async Task<int> ReapplyAsync(AppServices services, string? logPath)
     {
         var lines = new List<string>();
-        var code = await Locked(services, lines, () => ReapplyCoreAsync(services, lines), HistorySource.SignInTask);
+        var code = await Locked(services, lines, async () =>
+        {
+            var done = await ReapplyCoreAsync(services, lines);
+            await RenewTaskAsync(services, Environment.ProcessPath);
+            return done;
+        }, HistorySource.SignInTask);
         Finish("reapply", lines, code, logPath);
         return code;
+    }
+
+    /// <summary>
+    /// The run of a task that an earlier version registered works as before and then replaces the task with today's
+    /// (<see cref="ChangeSession.RenewReapplyTaskAsync"/>), so an update of Tunero reaches a PC where nobody opens the window.
+    /// </summary>
+    internal static async Task RenewTaskAsync(AppServices services, string? exe)
+    {
+        if (!services.Elevation.IsElevated || services.Elevation.UserMismatch || exe is null || services.Elevation.SessionUserSid is not { } sid) return;
+        try
+        {
+            await services.Session.RenewReapplyTaskAsync(exe, sid);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // The old task keeps working; the next run or the next start of the window tries again.
+            Log.Warn("reapply", $"the task was not renewed: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// The signed-in account's registry part is there. The task starts two minutes after the sign-in: by then the user may
+    /// have signed out again, and SYSTEM keeps running.
+    /// </summary>
+    private static bool AccountIsSignedIn(AppServices services)
+    {
+        if (services.Elevation.SystemWithoutAccount) return false;
+        try
+        {
+            services.Context.Registry.Open(Optimizer.Core.Actions.Hive.User, "Software", writable: false)?.Dispose();
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
     }
 
     private static int Unknown(List<string> lines, string section)
@@ -102,6 +143,11 @@ public static class CommandLineApply
         {
             lines.Add(Loc.Instance["Cli_NotElevated"]);
             return NotElevated;
+        }
+        if (!AccountIsSignedIn(services))
+        {
+            lines.Add(Loc.Instance["Cli_AccountNotSignedIn"]);
+            return Done;
         }
         var outcome = await services.Session.ReapplyResetAsync(await ScanAsync(services));
         if (outcome.Results.Count == 0)

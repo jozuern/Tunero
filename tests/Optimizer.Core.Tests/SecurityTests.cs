@@ -1,3 +1,4 @@
+using System.Security.AccessControl;
 using System.Security.Cryptography;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Updates;
@@ -178,6 +179,17 @@ public class SecurityTests
     [InlineData("DOTNET_ENABLE_PROFILING", "1")]
     [InlineData("DOTNET_EnableEventPipe", "1")]
     [InlineData("DOTNET_DbgEnableMiniDump", "1")]
+    [InlineData("DOTNET_GCPath", @"C:\Users\me\AppData\Local\Temp\gc.dll")]
+    [InlineData("COMPlus_GCPath", "gc.dll")]
+    // A name, not a switch: "0" is a file called 0.
+    [InlineData("DOTNET_GCName", "0")]
+    [InlineData("COMPlus_GCName", "clrgcexp.dll")]
+    [InlineData("DOTNET_NativeImageSearchPaths", @"C:\Users\me")]
+    [InlineData("DOTNET_StressLogFilename", @"C:\Windows\System32\x.log")]
+    [InlineData("DOTNET_PGODataPath", @"C:\Windows\System32\x.log")]
+    [InlineData("DOTNET_MultiCoreJitProfile", @"C:\Windows\System32\x.log")]
+    [InlineData("DOTNET_ReadyToRunLogFile", @"C:\Windows\System32\x.log")]
+    [InlineData("COMPlus_JitStdOutFile", @"C:\Windows\System32\x.log")]
     public void OtherRuntimeDiagnosticsAreRecognized(string name, string value)
     {
         // Windows environment names are case-insensitive.
@@ -191,6 +203,7 @@ public class SecurityTests
         var set = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1", ["DOTNET_ROOT"] = @"C:\Program Files\dotnet", ["DOTNET_EnableEventPipe"] = "0",
+            ["DOTNET_GCPath"] = " ", ["DOTNET_gcServer"] = "1",
         };
         Assert.Null(ProcessHardening.DiagnosticsRequested(n => set.GetValueOrDefault(n)));
     }
@@ -318,6 +331,168 @@ public class SecurityTests
         }
         finally
         {
+            TestFolders.Delete(parent);
+        }
+    }
+
+    /// <summary>
+    /// The attack on a delete that recurses by path: another account owns the tree, waits until a subfolder was listed,
+    /// empties it and turns it into a mount point of a folder it may not write to. The names listed before must not be
+    /// deleted there, and the link itself goes.
+    /// </summary>
+    [Fact]
+    public void ASubfolderSwappedForAJunctionWhileTheTreeIsDeletedLosesNothingAtItsTarget()
+    {
+        var root = TempFolder("swap");
+        var target = TempFolder("swap-target");
+        try
+        {
+            var tree = Path.Combine(root, "tree");
+            var sub = Path.Combine(tree, "sub");
+            foreach (var folder in new[] { sub, target })
+            {
+                Directory.CreateDirectory(Path.Combine(folder, "deeper"));
+                File.WriteAllText(Path.Combine(folder, "victim.txt"), "x");
+                File.WriteAllText(Path.Combine(folder, "deeper", "victim.txt"), "x");
+            }
+            var swapped = false;
+            void Swap(string listed)
+            {
+                if (!listed.EndsWith(@"\sub", StringComparison.OrdinalIgnoreCase)) return;
+                Directory.Delete(sub, recursive: true);
+                TestFolders.Junction(sub, target);
+                swapped = true;
+            }
+
+            SafeDelete.DeleteTree(tree, Swap);
+
+            Assert.True(swapped);
+            Assert.False(Path.Exists(tree));
+            Assert.True(File.Exists(Path.Combine(target, "victim.txt")));
+            Assert.True(File.Exists(Path.Combine(target, "deeper", "victim.txt")));
+        }
+        finally
+        {
+            TestFolders.Delete(root);
+            TestFolders.Delete(target);
+        }
+    }
+
+    /// <summary>The same swap one level higher: everything still to come below the swapped folder is refused, and that is reported.</summary>
+    [Fact]
+    public void AParentSwappedForAJunctionLeavesTheTargetsFilesAlone()
+    {
+        var root = TempFolder("swap2");
+        var target = TempFolder("swap2-target");
+        try
+        {
+            var tree = Path.Combine(root, "tree");
+            Directory.CreateDirectory(Path.Combine(tree, "a", "b"));
+            File.WriteAllText(Path.Combine(tree, "a", "b", "victim.txt"), "x");
+            Directory.CreateDirectory(Path.Combine(target, "b"));
+            File.WriteAllText(Path.Combine(target, "b", "victim.txt"), "x");
+
+            // The whole subtree moves away while its innermost folder is being worked on, and a link takes its place.
+            SafeDelete.DeleteTree(tree, listed =>
+            {
+                if (!listed.EndsWith(@"\b", StringComparison.OrdinalIgnoreCase)) return;
+                Directory.Move(Path.Combine(tree, "a"), Path.Combine(root, "moved"));
+                TestFolders.Junction(Path.Combine(tree, "a"), target);
+            });
+
+            Assert.False(Path.Exists(tree)); // the link and the folder it was in are gone
+            Assert.True(File.Exists(Path.Combine(target, "b", "victim.txt")));
+            Assert.True(File.Exists(Path.Combine(root, "moved", "b", "victim.txt")));
+        }
+        finally
+        {
+            TestFolders.Delete(root);
+            TestFolders.Delete(target);
+        }
+    }
+
+    [Fact]
+    public void DeleteTreeTakesReadOnlyFilesAndLinksAndGoesOnAfterAFileInUse()
+    {
+        var root = TempFolder("tree");
+        var target = TempFolder("tree-target");
+        try
+        {
+            File.WriteAllText(Path.Combine(target, "keep.txt"), "x");
+            var tree = Path.Combine(root, "tree");
+            Directory.CreateDirectory(Path.Combine(tree, "a"));
+            Directory.CreateDirectory(Path.Combine(tree, "b"));
+            TestFolders.Junction(Path.Combine(tree, "a", "link"), target);
+            var readOnly = Path.Combine(tree, "a", "readonly.txt");
+            File.WriteAllText(readOnly, "x");
+            File.SetAttributes(readOnly, FileAttributes.ReadOnly | FileAttributes.Hidden);
+            var inUse = Path.Combine(tree, "b", "inuse.txt");
+            using (new FileStream(inUse, FileMode.Create, FileAccess.Write, FileShare.Read))
+            {
+                Assert.Throws<IOException>(() => SafeDelete.DeleteTree(tree));
+                Assert.True(File.Exists(inUse));
+                Assert.False(Path.Exists(Path.Combine(tree, "a")));
+            }
+            SafeDelete.DeleteTree(tree);
+            Assert.False(Path.Exists(tree));
+            Assert.True(File.Exists(Path.Combine(target, "keep.txt")));
+            SafeDelete.DeleteTree(tree); // gone already: nothing to do
+        }
+        finally
+        {
+            TestFolders.Delete(root);
+            TestFolders.Delete(target);
+        }
+    }
+
+    /// <summary>
+    /// A foreign folder whose owner denies the delete of a file in it: it leaves the data folder under a random name next
+    /// to it, so nothing another account can change stays inside.
+    /// </summary>
+    [Fact]
+    public void AForeignFolderThatCannotBeDeletedLeavesTheDataFolder()
+    {
+        var parent = TempFolder("aside");
+        var everyone = new System.Security.Principal.SecurityIdentifier(System.Security.Principal.WellKnownSidType.WorldSid, null);
+        var root = Path.Combine(parent, "data");
+        var planted = Path.Combine(root, "planted");
+        var file = Path.Combine(planted, "settings.json");
+        var noDelete = new FileSystemAccessRule(everyone, FileSystemRights.Delete, AccessControlType.Deny);
+        var noDeleteInside = new FileSystemAccessRule(everyone, FileSystemRights.DeleteSubdirectoriesAndFiles, AccessControlType.Deny);
+        string? aside = null;
+        try
+        {
+            Directory.CreateDirectory(planted);
+            File.WriteAllText(file, "{}");
+            var security = new FileInfo(file).GetAccessControl();
+            security.AddAccessRule(noDelete);
+            if (DataPaths.ProcessIsElevated) security.SetOwner(System.Security.Principal.WindowsIdentity.GetCurrent().User!);
+            new FileInfo(file).SetAccessControl(security);
+            var folderSecurity = new DirectoryInfo(planted).GetAccessControl();
+            folderSecurity.AddAccessRule(noDeleteInside);
+            if (DataPaths.ProcessIsElevated) folderSecurity.SetOwner(System.Security.Principal.WindowsIdentity.GetCurrent().User!);
+            new DirectoryInfo(planted).SetAccessControl(folderSecurity);
+
+            Backup.SecureFolder.RemoveUntrusted(root);
+
+            Assert.Empty(Directory.EnumerateFileSystemEntries(root));
+            aside = Assert.Single(Directory.EnumerateDirectories(parent, "data.untrusted-*"));
+            Assert.True(File.Exists(Path.Combine(aside, "settings.json")));
+        }
+        finally
+        {
+            foreach (var folder in new[] { planted, aside })
+            {
+                if (folder is null || !Directory.Exists(folder)) continue;
+                var info = new DirectoryInfo(folder);
+                var security = info.GetAccessControl();
+                security.RemoveAccessRule(noDeleteInside);
+                info.SetAccessControl(security);
+                var inside = new FileInfo(Path.Combine(folder, "settings.json"));
+                var fileSecurity = inside.GetAccessControl();
+                fileSecurity.RemoveAccessRule(noDelete);
+                inside.SetAccessControl(fileSecurity);
+            }
             TestFolders.Delete(parent);
         }
     }

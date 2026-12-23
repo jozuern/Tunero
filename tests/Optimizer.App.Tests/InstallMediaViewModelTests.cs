@@ -522,6 +522,59 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Empty(media.Editions);
     }
 
+    /// <summary>
+    /// A "debloated" ISO with a SetupComplete.cmd: the page names the file and where it ends up, leaves it out unless the
+    /// user keeps it, and says so in the review. Keeping it counts for this ISO only: another one, and the next visit with the
+    /// remembered choices, start without scripts again.
+    /// </summary>
+    [Fact]
+    public async Task OwnIsoFilesAreListedAndItsScriptsLeftOutUnlessKept()
+    {
+        Loc.Instance.SetLanguage("en");
+        var media = await WithOwnIso();
+        Assert.Equal(Loc.Instance["Media_AddsNone"], media.IsoAddsNone);
+        Assert.Null(media.IsoAddsNote);
+
+        var plain = _iso;
+        _iso = plain with { Additions = [new(@"sources\$OEM$\$$\Setup\Scripts\SetupComplete.cmd", true), new(@"sources\$OEM$\$1\Drivers\lan.inf", false)] };
+        media = await WithOwnIso();
+        Assert.Null(media.IsoAddsNone);
+        Assert.Equal(Loc.Instance.Format("Media_AddsMany", 2), media.IsoAddsNote);
+        Assert.Equal(InfoBarSeverity.Warning, media.IsoAddsSeverity);
+        Assert.Equal(@"C:\Windows\Setup\Scripts\SetupComplete.cmd", media.IsoScripts);
+        Assert.Equal(@"C:\Drivers\lan.inf", media.IsoOtherFiles);
+        Assert.True(media.LeaveOutIsoScripts);
+        Assert.Contains(media.ReviewRequest()!.Changes, l => l.Target == Loc.Instance["Media_Review_IsoOut"] && l.After == media.IsoScripts);
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.False(_requests[^1].KeepIsoScripts);
+
+        media.LeaveOutIsoScripts = false;
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.True(_requests[^1].KeepIsoScripts);
+
+        // The download has nothing to list or to keep.
+        media.UseDownload = true;
+        Assert.Null(media.IsoAddsNote);
+        media.UseDownload = false;
+
+        // The next visit: the ISO is remembered, agreeing to its scripts is not.
+        media = await Loaded(Media());
+        await media.IsoLoading;
+        Assert.NotNull(media.IsoPath);
+        Assert.True(media.LeaveOutIsoScripts);
+
+        media.LeaveOutIsoScripts = false;
+        media.IsoPath = IsoFile("Other.iso");
+        await media.IsoLoading;
+        Assert.True(media.LeaveOutIsoScripts);
+
+        _iso = plain with { Additions = null };
+        media = await WithOwnIso();
+        Assert.Equal(Loc.Instance["Media_AddsUnread"], media.IsoAddsNote);
+        Assert.Equal(InfoBarSeverity.Warning, media.IsoAddsSeverity);
+        Assert.False(media.HasIsoScripts);
+    }
+
     [Fact]
     public async Task OwnIsoInUseIsSaid()
     {
@@ -2309,6 +2362,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
         own.Remove("language");
         own["edition"] = "Core";
         own["imageIndex"] = 1;
+        own["keepIsoScripts"] = true;
         own["removeUnreviewed"] = new System.Text.Json.Nodes.JsonArray("Contoso.Notes");
         return [download, own];
     }

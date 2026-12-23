@@ -40,11 +40,60 @@ public sealed record ElevationInfo(
         return string.Equals(a.Split('\\').Last(), b.Split('\\').Last(), StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>The account a run as SYSTEM works for (<see cref="WorkFor"/>), else null.</summary>
+    private static string? _account;
+
+    /// <summary>
+    /// The re-apply task runs as SYSTEM in a session without a user (<see cref="Tweaks.ReapplyTask"/>): from now on
+    /// <see cref="Read"/> names <paramref name="sid"/> as the signed-in account, so user settings go to its registry part
+    /// and its backups, as they do under a separate administrator account. Called once at the start.
+    /// </summary>
+    public static void WorkFor(string? sid)
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        _account = AccountToWorkFor(sid, identity.IsSystem);
+    }
+
+    /// <summary>Only for SYSTEM: an administrator's own start works for the account that is signed in, whatever it names.</summary>
+    internal static string? AccountToWorkFor(string? sid, bool isSystem)
+    {
+        if (!isSystem || sid is null) return null;
+        try
+        {
+            // An account of a person: S-1-5-21 (local, domain, Microsoft account) or S-1-12-1 (Entra ID), never SYSTEM or a group.
+            var parsed = new SecurityIdentifier(sid);
+            return parsed.Value.StartsWith("S-1-5-21-", StringComparison.Ordinal) || parsed.Value.StartsWith("S-1-12-1-", StringComparison.Ordinal) ? parsed.Value : null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// True for a run as SYSTEM that names no account to work for: user settings would go to SYSTEM's own registry part, so
+    /// such a run changes nothing.
+    /// </summary>
+    public bool SystemWithoutAccount => ProcessUserSid == "S-1-5-18" && SessionUserSid is null;
+
+    /// <summary>"DOMAIN\name" of an account; null when Windows does not know it (any more).</summary>
+    public static string? AccountName(string sid)
+    {
+        try
+        {
+            return ((NTAccount)new SecurityIdentifier(sid).Translate(typeof(NTAccount))).Value;
+        }
+        catch (Exception ex) when (ex is ArgumentException or IdentityNotMappedException or SystemException)
+        {
+            return null;
+        }
+    }
+
     public static ElevationInfo Read()
     {
         using var identity = WindowsIdentity.GetCurrent();
         var elevated = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
-        var (sessionUser, sessionSid) = ReadSessionUser();
+        var (sessionUser, sessionSid) = _account is { } account ? (AccountName(account), account) : ReadSessionUser();
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var processName = identity.Name;
         var adminProtection = IsAdministratorProtection(Path.GetFileName(profile), processName,

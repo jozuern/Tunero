@@ -141,6 +141,7 @@ Start-Process Tunero.exe -ArgumentList '--apply-recommended', '--profile', 'gami
 | `--export <file>` | Writes the changes file the Changes page exports, to a new file. |
 | `--include <parts>` | Adds opt-in parts to `--export`, separated by commas: `apps` (removed apps), `services` (service start types), `startup` (startup entries turned off). `--apply` changes services and startup entries only where the PC has them and its rules allow it, and lists removed apps without removing them: Import in the app asks for them. |
 | `--reapply` | Applies again the changes Windows reset (what "Apply again" offers on the Overview); the opt-in task in Settings runs this after sign-in. |
+| `--account <SID>` | Only for that task, which runs as SYSTEM: the account whose changes are applied again. Any other start ignores it. |
 | `--undo-all` | Undoes every change of this app. |
 | `--uninstall` | Opens the window with Settings > Uninstall's question; Uninstall under Windows' Installed apps starts this. |
 | `--no-restore-point` | Continues when no restore point can be created (System Protection off); without it, nothing is changed then. |

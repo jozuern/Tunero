@@ -251,10 +251,26 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
     {
         var lines = new List<string>();
         if (backups.Own > 0) lines.Add(Loc.Instance["Uninstall_Warning"]);
-        if (backups.OtherAccounts > 0) lines.Add(Loc.Instance.Format("Uninstall_WarningOthers", backups.OtherAccounts));
-        if (backups.Unreadable > 0) lines.Add(Loc.Instance.Format("Uninstall_WarningUnreadable", backups.Unreadable));
+        if (backups.OtherAccounts > 0) lines.Add(Loc.Instance.Format("Uninstall_WarningOthers", backups.OtherAccounts, AccountNames(backups)));
+        if (backups.Unreadable > 0) lines.Add(Loc.Instance.Format("Uninstall_WarningUnreadable", backups.Unreadable, UnreadableNames(backups)));
         if (lines.Count == 0) return null;
         return (backups.Own > 0 ? Loc.Instance.Format("Uninstall_WarningTitle", backups.Own) : Loc.Instance["Uninstall_WarningBackups"], string.Join("\n", lines));
+    }
+
+    /// <summary>"Anna (9), Ben (2)": the accounts by the name people see at sign-in, without the PC's or the domain's.</summary>
+    private static string AccountNames(BackupCounts backups) => Short(backups.Accounts, a =>
+        $"{(a.Name is { } name ? name[(name.LastIndexOf('\\') + 1)..] : Loc.Instance["Uninstall_UnknownAccount"])} ({a.Count})");
+
+    /// <summary>The changes behind the unreadable files, as the Changes page names them; a file no tweak of this version belongs to by its name.</summary>
+    private static string UnreadableNames(BackupCounts backups) => Short(backups.UnreadableFiles, u =>
+        TweakCatalog.Current.Get(u.TweakId) is { } t ? ChangeRunner.TitleOf(t, Loc.Instance.Language) : System.IO.Path.GetFileName(u.File));
+
+    /// <summary>The first five names, then how many more there are: a warning, not a list to scroll.</summary>
+    private static string Short<T>(IReadOnlyList<T> items, Func<T, string> name)
+    {
+        const int shown = 5;
+        var names = string.Join(", ", items.Take(shown).Select(name));
+        return items.Count > shown ? Loc.Instance.Format("Activity_AndMore", names, items.Count - shown) : names;
     }
 
     /// <summary>

@@ -147,10 +147,10 @@
   <data name="Settings_SectionInstall" xml:space="preserve"><value>Installation</value></data>
   <data name="Settings_ExpertHint" xml:space="preserve"><value>Shows changes that weaken security for more performance or edit the boot configuration. They are never recommended automatically. Leave it off unless you know you need one of them.</value></data>
   <data name="Settings_Reapply" xml:space="preserve"><value>Apply my changes again when Windows resets them</value></data>
-  <data name="Reapply_Hint" xml:space="preserve"><value>Two minutes after you sign in, Tunero applies again what an update reset (a scheduled task with administrator rights; nothing keeps running). Previews, Expert changes and changes that can affect anti-cheats are left for you; the Overview names them.</value></data>
+  <data name="Reapply_Hint" xml:space="preserve"><value>Two minutes after you sign in, Tunero applies again what an update reset. A scheduled task starts it with system rights, without asking; nothing keeps running. Previews, Expert changes and changes that can affect anti-cheats are left for you; the Overview names them.</value></data>
   <data name="Reapply_NotHere" xml:space="preserve"><value>Available in the installed Tunero running as administrator.</value></data>
   <data name="Reapply_OtherAccount" xml:space="preserve"><value>Available when the signed-in account itself runs Tunero as administrator: the task runs for that account.</value></data>
-  <data name="Reapply_UserFolder" xml:space="preserve"><value>Available when Tunero is installed in Program Files (Install in Program Files, above) or installed with winget or Chocolatey for all users: the task starts it with administrator rights without asking.</value></data>
+  <data name="Reapply_UserFolder" xml:space="preserve"><value>Available when Tunero is installed in Program Files (Install in Program Files, above) or installed with winget or Chocolatey for all users: the task starts it with system rights without asking.</value></data>
   <data name="Settings_Data" xml:space="preserve"><value>Data folder</value></data>
   <data name="History_Setting" xml:space="preserve"><value>History</value></data>
   <data name="History_Hint" xml:space="preserve"><value>What each scan found and what Tunero did on this PC, so that a later visit can say what is new. Kept for up to two years, only on this PC.</value></data>
@@ -1308,6 +1308,11 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Update_CannotReplace" xml:space="preserve"><value>The update was downloaded, but this exe could not be replaced ({0}). Use the download page instead.</value></data>
   <data name="Update_RestartFailed" xml:space="preserve"><value>Version {0} is installed, but it could not be started. Close Tunero and start it again.</value></data>
   <data name="Update_RestartFailedRolledBack" xml:space="preserve"><value>Version {0} could not be started, perhaps because antivirus blocked it. The version you are using was put back. Try the update again later, or use the download page.</value></data>
+  <data name="Update_LastStartFailed" xml:space="preserve"><value>Tunero {0} did not get through its last start on this PC. Do you want to go back to version {1}?
+
+Yes: version {1} takes its place and opens. Your changes stay as they are and can still be undone.
+No: version {0} tries again.</value></data>
+  <data name="Update_GoBackFailed" xml:space="preserve"><value>Version {0} could not be put back, so this version starts. You can download it here: {1}</value></data>
   <data name="Update_Busy" xml:space="preserve"><value>Wait until the current change has finished, then update.</value></data>
   <data name="Update_PackageText" xml:space="preserve"><value>Tunero was installed with {0}, so {0} installs version {1}. Tunero closes, {0} updates it in its own window and Tunero starts again; Windows asks for administrator rights as on every start. Your changes, backups and settings stay.</value></data>
   <data name="Update_PackageTextElevated" xml:space="preserve"><value>Tunero was installed with {0}, so {0} installs version {1}. Tunero closes, {0} updates it in its own window with administrator rights and then starts Tunero again with them, so Windows does not ask again. Your changes, backups and settings stay.</value></data>
@@ -1454,7 +1459,12 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Prio_Low" xml:space="preserve"><value>Low</value></data>
   <data name="Prio_LowIo" xml:space="preserve"><value>low disk priority</value></data>
   <data name="Prio_InvalidName" xml:space="preserve"><value>Enter only the program file name, for example game.exe, without a folder.</value></data>
-  <data name="Startup_ProfilerSet" xml:space="preserve"><value>A .NET diagnostics setting is set in your environment variables ({0}). It can load a program into every .NET app, so Tunero does not run as administrator with it. Remove the variable in System &gt; About &gt; Advanced system settings &gt; Environment Variables and start Tunero again. Nothing was changed.</value></data>
+  <data name="Startup_ProfilerSet" xml:space="preserve"><value>A .NET diagnostics setting is set in your environment variables ({0}). It can load a program into every .NET app or make the app write files, so Tunero does not run as administrator with it. Remove the variable in System &gt; About &gt; Advanced system settings &gt; Environment Variables and start Tunero again. Nothing was changed.</value></data>
+  <data name="Startup_FailedHelp" xml:space="preserve"><value>Tunero could not start. To undo its changes without the window, open Command Prompt as administrator and run:
+"{0}" --undo-all
+
+Other versions: {1}</value></data>
+  <data name="Startup_FailedPrevious" xml:space="preserve"><value>The version before the last update is still there. Start Tunero again to go back to it.</value></data>
   <data name="Programs_RestorePointName" xml:space="preserve"><value>Tunero: before uninstalling programs</value></data>
   <data name="Programs_NoRestorePointTitle" xml:space="preserve"><value>No restore point</value></data>
   <data name="Programs_NoRestorePointText" xml:space="preserve"><value>Windows did not create a restore point: System Protection is off, or one was already created in the last 24 hours. Uninstall without a new restore point?</value></data>
@@ -1548,8 +1558,10 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Uninstall_WarningTitle" xml:space="preserve"><value>Changes still active: {0}</value></data>
   <data name="Uninstall_Warning" xml:space="preserve"><value>Their backups are deleted with Tunero, so changes you keep can no longer be undone.</value></data>
   <data name="Uninstall_WarningBackups" xml:space="preserve"><value>Backups that are deleted too</value></data>
-  <data name="Uninstall_WarningOthers" xml:space="preserve"><value>Changes made from other Windows accounts: {0}. Their backups go too. They can only be undone before the uninstall, in Tunero under the account that made them.</value></data>
-  <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Backups Tunero cannot read: {0}. They go too, although they may still hold original values.</value></data>
+  <data name="Uninstall_WarningOthers" xml:space="preserve"><value>Changes made from other Windows accounts: {0}, by {1}.
+Their backups go too, and then these changes stay for good. To undo them, cancel, sign in with that account and undo them in Tunero there.</value></data>
+  <data name="Uninstall_UnknownAccount" xml:space="preserve"><value>a deleted account</value></data>
+  <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Backups Tunero cannot read: {0} ({1}). They go too, although they may still hold original values.</value></data>
   <data name="Uninstall_Details" xml:space="preserve"><value>Stays on the PC: restore points and apps you installed through Tunero. Remove those apps under Settings &gt; Apps &gt; Installed apps.</value></data>
   <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>PawnIO, the driver for the sensors, stays too. Remove it in the same place; its driver file can remain in Windows, the README says how to delete it.</value></data>
   <data name="Uninstall_DataFolder" xml:space="preserve"><value>Deleted with Tunero: {0}</value></data>
@@ -1816,6 +1828,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Cli_UndoSummary" xml:space="preserve"><value>Undone: {0}. Not fully undone: {1}.</value></data>
   <data name="Cli_NothingReset" xml:space="preserve"><value>Nothing was reset: no change needs to be applied again.</value></data>
   <data name="Cli_ReapplySummary" xml:space="preserve"><value>Applied again: {0}. Failed: {1}.</value></data>
+  <data name="Cli_AccountNotSignedIn" xml:space="preserve"><value>The account this run works for is not signed in, so nothing was applied again.</value></data>
   <data name="Cli_UnknownSection" xml:space="preserve"><value>--include does not know "{0}", so nothing was exported. Parts: {1}</value></data>
   <data name="Cli_AppsInApp" xml:space="preserve"><value>Removed apps in the file, not removed here because removing cannot be undone (Import in the app asks for them): {0}</value></data>
   <data name="Cli_ExitCode" xml:space="preserve"><value>Exit code: {0}</value></data>
@@ -1992,7 +2005,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Setup_Busy" xml:space="preserve"><value>Wait until the running change, scan or update has finished, then install.</value></data>
   <data name="Setup_StepStartMenu" xml:space="preserve"><value>the Start menu entry</value></data>
   <data name="Uninstall_CloseFirst" xml:space="preserve"><value>Tunero is open. Uninstall it there: Settings &gt; Uninstall.</value></data>
-  <data name="Reapply_UserFolderManual" xml:space="preserve"><value>Available when Tunero is in a folder only administrators can change (Program Files, or winget or Chocolatey for all users): the task starts it with administrator rights without asking.</value></data>
+  <data name="Reapply_UserFolderManual" xml:space="preserve"><value>Available when Tunero is in a folder only administrators can change (Program Files, or winget or Chocolatey for all users): the task starts it with system rights without asking.</value></data>
   <data name="Nav_InstallMedia" xml:space="preserve"><value>Windows install media</value></data>
   <data name="Media_Title" xml:space="preserve"><value>Windows install media</value></data>
   <data name="Media_Intro" xml:space="preserve"><value>Build a Windows 11 ISO for a USB stick, to reinstall Windows or set up another PC.</value></data>
@@ -2008,7 +2021,15 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_Language" xml:space="preserve"><value>Language</value></data>
   <data name="Media_UseIso" xml:space="preserve"><value>Use my ISO file</value></data>
   <data name="Media_UseIsoHint" xml:space="preserve"><value>An existing Windows 11 ISO for x64 PCs. Tunero copies it and leaves the file as it is.</value></data>
-  <data name="Media_UseIsoDetail" xml:space="preserve"><value>Tunero reads the ISO first and shows what it holds. An answer file inside it is removed and replaced by the choices on this page; other files your ISO adds to Windows stay.</value></data>
+  <data name="Media_UseIsoDetail" xml:space="preserve"><value>Tunero reads the ISO first and shows what it holds. An answer file inside it is removed and replaced by the choices on this page. Other files your ISO adds to Windows are listed here, and its scripts are left out unless you keep them.</value></data>
+  <data name="Media_AddsNone" xml:space="preserve"><value>The ISO adds no files of its own to the new Windows. Tunero does not check the Windows image itself.</value></data>
+  <data name="Media_AddsOne" xml:space="preserve"><value>The ISO adds one file of its own to the new Windows.</value></data>
+  <data name="Media_AddsMany" xml:space="preserve"><value>The ISO adds {0} files of its own to the new Windows.</value></data>
+  <data name="Media_AddsUnread" xml:space="preserve"><value>Tunero could not list the files the ISO adds to the new Windows. Scripts among them are still left out when you build.</value></data>
+  <data name="Media_AddsScripts" xml:space="preserve"><value>Scripts, and files Windows starts by itself</value></data>
+  <data name="Media_AddsLeaveOut" xml:space="preserve"><value>Leave these out</value></data>
+  <data name="Media_AddsLeaveOutHint" xml:space="preserve"><value>Such a script can run with the highest rights while Windows is being set up. Keep it only when you know who made this ISO. Tunero does not check the Windows image itself.</value></data>
+  <data name="Media_AddsOther" xml:space="preserve"><value>Other files, which stay</value></data>
   <data name="Media_PickIso" xml:space="preserve"><value>Choose ISO</value></data>
   <data name="Media_IsoFiles" xml:space="preserve"><value>ISO files</value></data>
   <data name="Media_X64Only" xml:space="preserve"><value>This PC has an ARM processor. Tunero builds x64 media only, for PCs with an Intel or AMD processor.</value></data>
@@ -2205,6 +2226,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_Field_language" xml:space="preserve"><value>Language</value></data>
   <data name="Media_Field_edition" xml:space="preserve"><value>Edition</value></data>
   <data name="Media_Field_imageIndex" xml:space="preserve"><value>Image of the edition</value></data>
+  <data name="Media_Field_keepIsoScripts" xml:space="preserve"><value>Scripts of the ISO</value></data>
   <data name="Media_Field_removeApps" xml:space="preserve"><value>Apps to remove</value></data>
   <data name="Media_Field_removeParts" xml:space="preserve"><value>Windows parts to remove (this option was removed)</value></data>
   <data name="Media_Field_skipSetup" xml:space="preserve"><value>Account and setup questions</value></data>
@@ -2342,11 +2364,16 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_Summary_Unsupported" xml:space="preserve"><value>allow unsupported PCs</value></data>
   <data name="Media_Summary_Upgrades" xml:space="preserve"><value>allow later upgrades on unsupported PCs</value></data>
   <data name="Media_Summary_Reserved" xml:space="preserve"><value>no reserved storage</value></data>
+  <data name="Media_Summary_IsoScripts" xml:space="preserve"><value>scripts of the ISO stay</value></data>
   <data name="Media_Review_Title" xml:space="preserve"><value>Build this ISO?</value></data>
   <data name="Media_Review_Summary" xml:space="preserve"><value>Source: {0}. Output file: {1}</value></data>
   <data name="Media_Review_SourceDownload" xml:space="preserve"><value>download from Microsoft</value></data>
   <data name="Media_Review_Warning" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Media_Review_Replaces" xml:space="preserve"><value>The output file already exists. The finished ISO replaces it.</value></data>
+  <data name="Media_Review_IsoOut" xml:space="preserve"><value>Left out of your ISO</value></data>
+  <data name="Media_Review_IsoStays" xml:space="preserve"><value>Files your ISO adds to Windows</value></data>
+  <data name="Media_Review_IsoScripts" xml:space="preserve"><value>Scripts of your ISO stay: {0}. Windows can run them with the highest rights on every PC you install from this ISO.</value></data>
+  <data name="Media_Review_IsoScriptsUnread" xml:space="preserve"><value>Scripts your ISO adds to Windows stay. Windows can run them with the highest rights on every PC you install from this ISO.</value></data>
   <data name="Media_Review_AppsGroup" xml:space="preserve"><value>Remove apps: {0}</value></data>
   <data name="Media_Review_AppsOther" xml:space="preserve"><value>Other apps</value></data>
   <data name="Media_Review_Footer" xml:space="preserve"><value>Nothing is built until you choose Build ISO.</value></data>

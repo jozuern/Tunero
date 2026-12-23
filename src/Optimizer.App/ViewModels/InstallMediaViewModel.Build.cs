@@ -232,6 +232,7 @@ public sealed partial class InstallMediaViewModel
         OnPropertyChanged(nameof(UnreviewedSummary));
         UpdateCatalogText();
         UpdateIsoText();
+        NotifyIsoAdditions();
         UpdateOutputName();
         BuildCommand.NotifyCanExecuteChanged();
         SaveChoicesCommand.NotifyCanExecuteChanged();
@@ -388,12 +389,13 @@ public sealed partial class InstallMediaViewModel
             InstallApps = InstallApps && tunero is not null ? InstallRows.Where(r => r.IsChecked).Select(r => r.Key).ToList() : [],
             Compression = SmallerIso ? MediaCompression.Recovery : MediaCompression.Wim,
             Settings = new MediaImageSettings(NoReservedStorage, AllowUnsupported && AllowUnsupportedUpgrades),
+            KeepIsoScripts = KeepIsoScripts && !UseDownload,
         };
     }
 
     /// <summary>The question before the build (what goes into the ISO); null when the choices do not make a request. Also rendered by --media-demo review.</summary>
     internal ConfirmRequest? ReviewRequest() =>
-        Problem() is null && Choices() is { } choices ? InstallMediaSummary.Review(choices, Edition!.Text, BuildLabel(), Keyboard?.Text, ReplacesUnasked()) : null;
+        Problem() is null && Choices() is { } choices ? InstallMediaSummary.Review(choices, Edition!.Text, BuildLabel(), Keyboard?.Text, ReplacesUnasked(), UseDownload ? [] : _isoInfo?.Additions) : null;
 
     /// <summary>The output file exists and the save dialog did not ask about it: a loaded or saved choices file named it.</summary>
     private bool ReplacesUnasked() =>

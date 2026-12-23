@@ -47,6 +47,12 @@ public sealed record MediaRequest(
     /// <summary>How the install image is stored on the media (<see cref="MediaCompression"/>).</summary>
     public MediaCompression Compression { get; init; } = MediaCompression.Wim;
 
+    /// <summary>
+    /// Own ISO: the scripts it adds to Windows stay on the media (<see cref="IsoAdditions"/>). Off by default: the build
+    /// leaves them out.
+    /// </summary>
+    public bool KeepIsoScripts { get; init; }
+
     /// <summary>Registry values written into install.wim (Expert); none by default.</summary>
     public MediaImageSettings Settings { get; init; } = MediaImageSettings.None;
 }

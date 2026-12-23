@@ -147,10 +147,10 @@
   <data name="Settings_SectionInstall" xml:space="preserve"><value>Installation</value></data>
   <data name="Settings_ExpertHint" xml:space="preserve"><value>Zeigt Änderungen, die die Sicherheit für mehr Leistung schwächen oder die Startkonfiguration ändern. Tunero empfiehlt sie nie automatisch. Lass ihn aus, solange du keine davon gezielt brauchst.</value></data>
   <data name="Settings_Reapply" xml:space="preserve"><value>Meine Änderungen erneut anwenden, wenn Windows sie zurücksetzt</value></data>
-  <data name="Reapply_Hint" xml:space="preserve"><value>Zwei Minuten nach deiner Anmeldung wendet Tunero erneut an, was ein Update zurückgesetzt hat (eine geplante Aufgabe mit Administratorrechten, es läuft nichts dauerhaft im Hintergrund). Vorschau-Tweaks, Expertenänderungen und alles, was Anti-Cheats betreffen kann, lässt Tunero aus; die Übersicht nennt sie dir.</value></data>
+  <data name="Reapply_Hint" xml:space="preserve"><value>Zwei Minuten nach deiner Anmeldung wendet Tunero erneut an, was ein Update zurückgesetzt hat. Eine geplante Aufgabe startet es ohne Nachfrage mit Systemrechten, es läuft nichts dauerhaft im Hintergrund. Vorschau-Tweaks, Expertenänderungen und alles, was Anti-Cheats betreffen kann, lässt Tunero aus; die Übersicht nennt sie dir.</value></data>
   <data name="Reapply_NotHere" xml:space="preserve"><value>Nur in der installierten Tunero-Version verfügbar, die als Administrator läuft.</value></data>
   <data name="Reapply_OtherAccount" xml:space="preserve"><value>Verfügbar, wenn das angemeldete Konto Tunero selbst als Administrator startet: Die Aufgabe läuft für dieses Konto.</value></data>
-  <data name="Reapply_UserFolder" xml:space="preserve"><value>Verfügbar, wenn Tunero im Ordner Programme installiert ist (In Programme installieren, oben) oder per winget oder Chocolatey für alle Benutzer installiert wurde: Die Aufgabe startet es ohne Nachfrage mit Administratorrechten.</value></data>
+  <data name="Reapply_UserFolder" xml:space="preserve"><value>Verfügbar, wenn Tunero im Ordner Programme installiert ist (In Programme installieren, oben) oder per winget oder Chocolatey für alle Benutzer installiert wurde: Die Aufgabe startet es ohne Nachfrage mit Systemrechten.</value></data>
   <data name="Settings_Data" xml:space="preserve"><value>Datenordner</value></data>
   <data name="History_Setting" xml:space="preserve"><value>Verlauf</value></data>
   <data name="History_Hint" xml:space="preserve"><value>Was jeder Scan gefunden hat und was Tunero an diesem PC gemacht hat, damit dir ein späterer Besuch sagen kann, was neu ist. Bleibt bis zu zwei Jahre und nur auf diesem PC.</value></data>
@@ -1308,6 +1308,11 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Update_CannotReplace" xml:space="preserve"><value>Das Update wurde heruntergeladen, aber diese exe konnte nicht ersetzt werden ({0}). Nutze stattdessen die Download-Seite.</value></data>
   <data name="Update_RestartFailed" xml:space="preserve"><value>Version {0} ist installiert, konnte aber nicht gestartet werden. Schließe Tunero und starte es neu.</value></data>
   <data name="Update_RestartFailedRolledBack" xml:space="preserve"><value>Version {0} konnte nicht gestartet werden, vielleicht weil ein Virenschutzprogramm sie blockiert hat. Die Version, die du bisher genutzt hast, ist wieder aktiv. Versuche das Update später noch einmal oder nutze die Download-Seite.</value></data>
+  <data name="Update_LastStartFailed" xml:space="preserve"><value>Tunero {0} ist beim letzten Start auf diesem PC nicht fertig geworden. Möchtest du zu Version {1} zurückkehren?
+
+Ja: Version {1} tritt an ihre Stelle und öffnet sich. Deine Änderungen bleiben und lassen sich weiter rückgängig machen.
+Nein: Version {0} versucht es noch einmal.</value></data>
+  <data name="Update_GoBackFailed" xml:space="preserve"><value>Version {0} ließ sich nicht wiederherstellen, deshalb startet diese Version. Du kannst sie hier herunterladen: {1}</value></data>
   <data name="Update_Busy" xml:space="preserve"><value>Warte, bis die laufende Änderung fertig ist, und aktualisiere dann.</value></data>
   <data name="Update_PackageText" xml:space="preserve"><value>Tunero wurde mit {0} installiert, deshalb installiert {0} die Version {1}. Tunero schließt sich, {0} aktualisiert es in einem eigenen Fenster, und Tunero startet neu; Windows fragt wie bei jedem Start nach Administratorrechten. Deine Änderungen, Sicherungen und Einstellungen bleiben erhalten.</value></data>
   <data name="Update_PackageTextElevated" xml:space="preserve"><value>Tunero wurde mit {0} installiert, deshalb installiert {0} die Version {1}. Tunero schließt sich, {0} aktualisiert es in einem eigenen Fenster mit Administratorrechten und startet Tunero danach mit diesen Rechten neu, Windows fragt also nicht noch einmal. Deine Änderungen, Sicherungen und Einstellungen bleiben erhalten.</value></data>
@@ -1454,7 +1459,12 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Prio_Low" xml:space="preserve"><value>Niedrig</value></data>
   <data name="Prio_LowIo" xml:space="preserve"><value>niedrige Datenträgerpriorität</value></data>
   <data name="Prio_InvalidName" xml:space="preserve"><value>Gib nur den Namen der Programmdatei ein, zum Beispiel game.exe, ohne Ordner.</value></data>
-  <data name="Startup_ProfilerSet" xml:space="preserve"><value>Deine Umgebungsvariablen enthalten eine .NET-Diagnoseeinstellung ({0}). Sie kann ein Programm in jede .NET-App laden, daher läuft Tunero damit nicht als Administrator. Entferne die Variable unter System &gt; Info &gt; Erweiterte Systemeinstellungen &gt; Umgebungsvariablen und starte Tunero erneut. Es wurde nichts geändert.</value></data>
+  <data name="Startup_ProfilerSet" xml:space="preserve"><value>Deine Umgebungsvariablen enthalten eine .NET-Diagnoseeinstellung ({0}). Sie kann ein Programm in jede .NET-App laden oder die App Dateien schreiben lassen, daher läuft Tunero damit nicht als Administrator. Entferne die Variable unter System &gt; Info &gt; Erweiterte Systemeinstellungen &gt; Umgebungsvariablen und starte Tunero erneut. Es wurde nichts geändert.</value></data>
+  <data name="Startup_FailedHelp" xml:space="preserve"><value>Tunero konnte nicht starten. Um seine Änderungen ohne das Fenster rückgängig zu machen, öffne die Eingabeaufforderung als Administrator und führe aus:
+"{0}" --undo-all
+
+Andere Versionen: {1}</value></data>
+  <data name="Startup_FailedPrevious" xml:space="preserve"><value>Die Version vor dem letzten Update ist noch da. Starte Tunero noch einmal, um zu ihr zurückzukehren.</value></data>
   <data name="Programs_RestorePointName" xml:space="preserve"><value>Tunero: vor dem Deinstallieren von Programmen</value></data>
   <data name="Programs_NoRestorePointTitle" xml:space="preserve"><value>Kein Wiederherstellungspunkt</value></data>
   <data name="Programs_NoRestorePointText" xml:space="preserve"><value>Windows hat keinen Wiederherstellungspunkt angelegt: Der Computerschutz ist aus, oder in den letzten 24 Stunden wurde schon einer angelegt. Ohne neuen Wiederherstellungspunkt deinstallieren?</value></data>
@@ -1548,8 +1558,10 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Uninstall_WarningTitle" xml:space="preserve"><value>Noch aktive Änderungen: {0}</value></data>
   <data name="Uninstall_Warning" xml:space="preserve"><value>Die Sicherungen dieser Änderungen werden mit Tunero gelöscht. Behaltene Änderungen lassen sich danach nicht mehr rückgängig machen.</value></data>
   <data name="Uninstall_WarningBackups" xml:space="preserve"><value>Sicherungen, die auch gelöscht werden</value></data>
-  <data name="Uninstall_WarningOthers" xml:space="preserve"><value>Änderungen aus anderen Windows-Konten: {0}. Die Sicherungen dazu werden mitgelöscht. Rückgängig machen kannst du diese Änderungen nur vor dem Deinstallieren, in Tunero unter dem jeweiligen Konto.</value></data>
-  <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Sicherungen, die Tunero nicht lesen kann: {0}. Sie werden mitgelöscht, obwohl sie noch ursprüngliche Werte enthalten können.</value></data>
+  <data name="Uninstall_WarningOthers" xml:space="preserve"><value>Änderungen aus anderen Windows-Konten: {0}, von {1}.
+Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für immer. Um sie rückgängig zu machen, brich ab, melde dich mit dem Konto an und mach sie dort in Tunero rückgängig.</value></data>
+  <data name="Uninstall_UnknownAccount" xml:space="preserve"><value>ein gelöschtes Konto</value></data>
+  <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Sicherungen, die Tunero nicht lesen kann: {0} ({1}). Sie werden mitgelöscht, obwohl sie noch ursprüngliche Werte enthalten können.</value></data>
   <data name="Uninstall_Details" xml:space="preserve"><value>Bleibt auf dem PC: Wiederherstellungspunkte und Apps, die du über Tunero installiert hast. Diese Apps entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps.</value></data>
   <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>Auch PawnIO, der Treiber für die Sensoren, bleibt. Du entfernst es an derselben Stelle; die Treiberdatei kann in Windows bleiben, wie du sie löschst, steht in der README.</value></data>
   <data name="Uninstall_DataFolder" xml:space="preserve"><value>Wird mit Tunero gelöscht: {0}</value></data>
@@ -1816,6 +1828,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Cli_UndoSummary" xml:space="preserve"><value>Rückgängig gemacht: {0}. Nicht vollständig rückgängig gemacht: {1}.</value></data>
   <data name="Cli_NothingReset" xml:space="preserve"><value>Nichts wurde zurückgesetzt: Keine Änderung muss erneut angewendet werden.</value></data>
   <data name="Cli_ReapplySummary" xml:space="preserve"><value>Erneut angewendet: {0}. Fehlgeschlagen: {1}.</value></data>
+  <data name="Cli_AccountNotSignedIn" xml:space="preserve"><value>Das Konto, für das dieser Lauf arbeitet, ist nicht angemeldet. Es wurde nichts erneut angewendet.</value></data>
   <data name="Cli_UnknownSection" xml:space="preserve"><value>--include kennt "{0}" nicht, darum wurde nichts exportiert. Teile: {1}</value></data>
   <data name="Cli_AppsInApp" xml:space="preserve"><value>Entfernte Apps in der Datei, die hier nicht entfernt werden, weil sich das nicht rückgängig machen lässt (beim Importieren in der App wird danach gefragt): {0}</value></data>
   <data name="Cli_ExitCode" xml:space="preserve"><value>Exit-Code: {0}</value></data>
@@ -1992,7 +2005,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Setup_Busy" xml:space="preserve"><value>Warte, bis die laufende Änderung, der Scan oder das Update fertig ist, und installiere dann.</value></data>
   <data name="Setup_StepStartMenu" xml:space="preserve"><value>Eintrag im Startmenü</value></data>
   <data name="Uninstall_CloseFirst" xml:space="preserve"><value>Tunero ist geöffnet. Deinstalliere es dort: Einstellungen &gt; Deinstallieren.</value></data>
-  <data name="Reapply_UserFolderManual" xml:space="preserve"><value>Verfügbar, wenn Tunero in einem Ordner liegt, den nur Administratoren ändern können (Programme oder winget bzw. Chocolatey für alle Benutzer): Die Aufgabe startet es ohne Nachfrage mit Administratorrechten.</value></data>
+  <data name="Reapply_UserFolderManual" xml:space="preserve"><value>Verfügbar, wenn Tunero in einem Ordner liegt, den nur Administratoren ändern können (Programme oder winget bzw. Chocolatey für alle Benutzer): Die Aufgabe startet es ohne Nachfrage mit Systemrechten.</value></data>
   <data name="Nav_InstallMedia" xml:space="preserve"><value>Windows-Installationsmedium</value></data>
   <data name="Media_Title" xml:space="preserve"><value>Windows-Installationsmedium</value></data>
   <data name="Media_Intro" xml:space="preserve"><value>Erstelle eine Windows-11-ISO für einen USB-Stick, um Windows neu zu installieren oder einen anderen PC einzurichten.</value></data>
@@ -2008,7 +2021,15 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Media_UseIso" xml:space="preserve"><value>Eigene ISO-Datei verwenden</value></data>
   <data name="Media_UseIsoHint" xml:space="preserve"><value>Eine vorhandene Windows-11-ISO für x64-PCs. Tunero kopiert sie und lässt die Datei unverändert.</value></data>
-  <data name="Media_UseIsoDetail" xml:space="preserve"><value>Tunero liest die ISO zuerst und zeigt, was sie enthält. Eine Antwortdatei darin wird entfernt und durch die Auswahl auf dieser Seite ersetzt; andere Dateien, die deine ISO Windows hinzufügt, bleiben.</value></data>
+  <data name="Media_UseIsoDetail" xml:space="preserve"><value>Tunero liest die ISO zuerst und zeigt, was sie enthält. Eine Antwortdatei darin wird entfernt und durch die Auswahl auf dieser Seite ersetzt. Andere Dateien, die deine ISO Windows hinzufügt, stehen hier, und ihre Skripte bleiben weg, wenn du sie nicht behältst.</value></data>
+  <data name="Media_AddsNone" xml:space="preserve"><value>Die ISO fügt dem neuen Windows keine eigenen Dateien hinzu. Das Windows-Abbild selbst prüft Tunero nicht.</value></data>
+  <data name="Media_AddsOne" xml:space="preserve"><value>Die ISO fügt dem neuen Windows eine eigene Datei hinzu.</value></data>
+  <data name="Media_AddsMany" xml:space="preserve"><value>Die ISO fügt dem neuen Windows {0} eigene Dateien hinzu.</value></data>
+  <data name="Media_AddsUnread" xml:space="preserve"><value>Tunero konnte nicht auflisten, welche Dateien die ISO dem neuen Windows hinzufügt. Skripte darunter bleiben beim Erstellen trotzdem weg.</value></data>
+  <data name="Media_AddsScripts" xml:space="preserve"><value>Skripte und Dateien, die Windows von selbst startet</value></data>
+  <data name="Media_AddsLeaveOut" xml:space="preserve"><value>Diese weglassen</value></data>
+  <data name="Media_AddsLeaveOutHint" xml:space="preserve"><value>Ein solches Skript kann mit den höchsten Rechten laufen, während Windows eingerichtet wird. Behalte es nur, wenn du weißt, von wem diese ISO stammt. Das Windows-Abbild selbst prüft Tunero nicht.</value></data>
+  <data name="Media_AddsOther" xml:space="preserve"><value>Andere Dateien, die bleiben</value></data>
   <data name="Media_PickIso" xml:space="preserve"><value>ISO auswählen</value></data>
   <data name="Media_IsoFiles" xml:space="preserve"><value>ISO-Dateien</value></data>
   <data name="Media_X64Only" xml:space="preserve"><value>Dieser PC hat einen ARM-Prozessor. Tunero erstellt nur x64-Medien, für PCs mit Intel- oder AMD-Prozessor.</value></data>
@@ -2205,6 +2226,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Field_language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Media_Field_edition" xml:space="preserve"><value>Edition</value></data>
   <data name="Media_Field_imageIndex" xml:space="preserve"><value>Abbild der Edition</value></data>
+  <data name="Media_Field_keepIsoScripts" xml:space="preserve"><value>Skripte der ISO</value></data>
   <data name="Media_Field_removeApps" xml:space="preserve"><value>Zu entfernende Apps</value></data>
   <data name="Media_Field_removeParts" xml:space="preserve"><value>Zu entfernende Windows-Bestandteile (diese Option gibt es nicht mehr)</value></data>
   <data name="Media_Field_skipSetup" xml:space="preserve"><value>Konto und Einrichtungsfragen</value></data>
@@ -2342,11 +2364,16 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Summary_Unsupported" xml:space="preserve"><value>nicht unterstützte PCs zulassen</value></data>
   <data name="Media_Summary_Upgrades" xml:space="preserve"><value>spätere Upgrades auf nicht unterstützten PCs erlauben</value></data>
   <data name="Media_Summary_Reserved" xml:space="preserve"><value>kein reservierter Speicher</value></data>
+  <data name="Media_Summary_IsoScripts" xml:space="preserve"><value>Skripte der ISO bleiben</value></data>
   <data name="Media_Review_Title" xml:space="preserve"><value>Diese ISO erstellen?</value></data>
   <data name="Media_Review_Summary" xml:space="preserve"><value>Quelle: {0}. Ausgabedatei: {1}</value></data>
   <data name="Media_Review_SourceDownload" xml:space="preserve"><value>Download von Microsoft</value></data>
   <data name="Media_Review_Warning" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Media_Review_Replaces" xml:space="preserve"><value>Die Ausgabedatei gibt es schon. Die fertige ISO ersetzt sie.</value></data>
+  <data name="Media_Review_IsoOut" xml:space="preserve"><value>Aus deiner ISO weggelassen</value></data>
+  <data name="Media_Review_IsoStays" xml:space="preserve"><value>Dateien, die deine ISO Windows hinzufügt</value></data>
+  <data name="Media_Review_IsoScripts" xml:space="preserve"><value>Skripte deiner ISO bleiben: {0}. Windows kann sie auf jedem PC, den du mit dieser ISO installierst, mit den höchsten Rechten ausführen.</value></data>
+  <data name="Media_Review_IsoScriptsUnread" xml:space="preserve"><value>Skripte, die deine ISO Windows hinzufügt, bleiben. Windows kann sie auf jedem PC, den du mit dieser ISO installierst, mit den höchsten Rechten ausführen.</value></data>
   <data name="Media_Review_AppsGroup" xml:space="preserve"><value>Apps entfernen: {0}</value></data>
   <data name="Media_Review_AppsOther" xml:space="preserve"><value>Weitere Apps</value></data>
   <data name="Media_Review_Footer" xml:space="preserve"><value>Es wird nichts erstellt, bevor du ISO erstellen wählst.</value></data>

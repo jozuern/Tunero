@@ -201,7 +201,7 @@ public sealed class MediaSteps : IMediaSteps
         }
         if ((attributes & FileAttributes.Directory) == 0 || !_trusted(new DirectoryInfo(full)))
             throw new IOException($"{full} is not a folder locked to Administrators and SYSTEM; left in place.");
-        SecureFolder.DeleteTree(full);
+        SafeDelete.DeleteTree(full);
     }
 
     /// <summary>The check <see cref="DeleteWorkFolder"/> makes before it deletes content, plus the place: the root of a local fixed drive.</summary>

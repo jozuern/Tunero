@@ -152,19 +152,8 @@ public sealed class AppServices
     public string? SessionDocumentsFolder() => SessionFolder("Personal", "Documents");
 
     /// <summary>The signed-in user's account name without the PC or domain (not the elevated account's); null when unknown.</summary>
-    public string? SessionUserName()
-    {
-        if (UserSid is not { } sid) return null;
-        try
-        {
-            var account = new System.Security.Principal.SecurityIdentifier(sid).Translate(typeof(System.Security.Principal.NTAccount)).Value;
-            return account[(account.LastIndexOf('\\') + 1)..];
-        }
-        catch (Exception ex) when (ex is ArgumentException or System.Security.Principal.IdentityNotMappedException or SystemException)
-        {
-            return null;
-        }
-    }
+    public string? SessionUserName() =>
+        UserSid is { } sid && ElevationInfo.AccountName(sid) is { } account ? account[(account.LastIndexOf('\\') + 1)..] : null;
 
     /// <summary>The signed-in user's Desktop, also when moved (to OneDrive for example). Null when it cannot be found.</summary>
     public string? SessionDesktopFolder() => SessionFolder("Desktop", "Desktop");

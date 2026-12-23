@@ -59,7 +59,7 @@ public sealed partial class MediaBuild(IMediaSteps steps)
 
     private const int Attempts = 3;
     private const long Gigabyte = 1L << 30;
-    private const string TuneroOnMedia = @"sources\$OEM$\$$\Setup\Tunero";
+    internal const string TuneroOnMedia = @"sources\$OEM$\$$\Setup\Tunero";
     private static readonly Version MinimumVersion = new(10, 0, 22000);
     private static readonly Regex WorkFolderName = new(@"^TuneroMedia\.[0-9a-fA-F]{8}$", RegexOptions.Compiled);
 
@@ -297,6 +297,35 @@ public sealed partial class MediaBuild(IMediaSteps steps)
 
     /// <summary>The names Setup looks for in its implicit search (Autounattend.xml, Unattend.xml), without case.</summary>
     private static bool IsAnswerFileName(string fileName) => Same(fileName, "autounattend.xml") || Same(fileName, "unattend.xml");
+
+    /// <summary>
+    /// Answer files of the media at <paramref name="media"/>: at its root and in sources (<see cref="Run.WriteBootWimAsync"/>),
+    /// and those that $OEM$ copies into Panther, Sysprep and the root of the Windows drive ($1), where Setup also picks them
+    /// up. Names compare without case.
+    /// </summary>
+    internal static List<string> OldAnswerFiles(string media)
+    {
+        var sources = Path.Combine(media, "sources");
+        var windows = Path.Combine(sources, "$OEM$", "$$");
+        return
+        [
+            .. Named(media, IsAnswerFileName),
+            .. Named(sources, IsAnswerFileName),
+            .. Named(Path.Combine(windows, "Panther"), IsAnswerFileName),
+            .. Named(Path.Combine(windows, @"Panther\Unattend"), IsAnswerFileName),
+            .. Named(Path.Combine(windows, @"System32\Sysprep"), n => Same(n, "unattend.xml")),
+            .. Named(Path.Combine(sources, "$OEM$", "$1"), IsAnswerFileName),
+        ];
+    }
+
+    /// <summary>
+    /// The files and folders directly in <paramref name="folder"/> whose name matches, hidden and system ones included. A
+    /// folder that cannot be listed throws instead of reading as empty: the checks that use it fail closed.
+    /// </summary>
+    private static IEnumerable<string> Named(string folder, Func<string, bool> match) =>
+        Directory.Exists(folder)
+            ? Directory.EnumerateFileSystemEntries(folder, "*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false }).Where(e => match(Path.GetFileName(e))).ToList()
+            : [];
 
     private static void Warn(IMediaSteps steps, string message)
     {

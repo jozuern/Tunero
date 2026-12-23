@@ -162,7 +162,7 @@ public sealed partial class MediaBuild
                 {
                     var dir = Path.Combine(folder, name);
                     if (!Directory.Exists(dir) || !SafeDelete.HasNoLinks(dir)) continue;
-                    SecureFolder.DeleteTree(dir);
+                    SafeDelete.DeleteTree(dir);
                     steps.Log($"Emptied {dir}: DISM lists no image in it");
                 }
                 return null;

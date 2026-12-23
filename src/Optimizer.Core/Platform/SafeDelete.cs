@@ -275,14 +275,72 @@ public static class SafeDelete
     /// </summary>
     public static void DeleteEntry(string path) => Delete(path, directory: true);
 
+    /// <summary>
+    /// <see cref="DeleteEntry(string)"/> for an entry a folder listing returned: its name is used as it is, also one that
+    /// ends in a dot or a space, which a normalized path would lose (it would then name another file).
+    /// </summary>
+    public static void DeleteEntry(FileSystemInfo entry) =>
+        DeleteAt(LongPath(Path.GetDirectoryName(entry.FullName)!).TrimEnd('\\') + "\\" + entry.Name, directory: true);
+
+    /// <summary>
+    /// Deletes a folder and everything in it, for a tree that another account may still be changing. A recursive delete by
+    /// path is not safe there: the account can hold the delete up with a lock on one file, turn the emptied subfolder into
+    /// a mount point meanwhile, and the names still to come are deleted in the folder it points to. Here every entry is
+    /// opened by itself, its real path is compared and it is deleted through that handle, from the bottom up; a link is
+    /// removed as a link and never entered. What cannot be deleted stays, the rest goes, and IOException is thrown at the
+    /// end when the folder is still there.
+    /// </summary>
+    public static void DeleteTree(string folder) => DeleteTree(folder, null);
+
+    /// <param name="listed">Tests only: called with each folder between reading its entries and deleting them.</param>
+    internal static void DeleteTree(string folder, Action<string>? listed)
+    {
+        var root = LongPath(Path.GetFullPath(folder)).TrimEnd('\\');
+        Exception? failure = null;
+        // A folder is on the stack twice: first to delete what is in it, then, once that is done, itself.
+        var stack = new Stack<(string Path, bool Emptied)>([(root, false)]);
+        while (stack.Count > 0)
+        {
+            var (path, emptied) = stack.Pop();
+            try
+            {
+                if (emptied || !IsRealFolderAt(path))
+                {
+                    DeleteAt(path, directory: true);
+                    continue;
+                }
+                stack.Push((path, true));
+                var entries = new DirectoryInfo(@"\\?\" + path).EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0 }).Select(e => e.Name).ToList();
+                listed?.Invoke(path);
+                foreach (var name in entries) stack.Push(($@"{path}\{name}", false));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                failure ??= ex;
+            }
+        }
+        if (failure is not null && Path.Exists(root)) throw new IOException($"{root} could not be deleted completely: {failure.Message}", failure);
+    }
+
+    /// <summary>A folder at this very path: no file, no link, and no folder reached through a link above it.</summary>
+    private static bool IsRealFolderAt(string expected)
+    {
+        using var handle = CreateFileW(@"\\?\" + expected, FileReadAttributes, FileShareRead | FileShareWrite | FileShareDelete, IntPtr.Zero, OpenExisting,
+            FileFlagOpenReparsePoint | FileFlagBackupSemantics, IntPtr.Zero);
+        return !handle.IsInvalid && IsRealFolder(handle) && string.Equals(FinalPath(handle), expected, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <param name="directory">
     /// Opens with backup semantics, which a folder needs and a file accepts: then any entry goes (a non-empty folder fails).
     /// Without it, a folder at the path cannot be opened and the call fails.
     /// </param>
-    private static void Delete(string path, bool directory)
-    {
+    private static void Delete(string path, bool directory) =>
         // Long names: the final path never contains 8.3 short names (C:\Users\EXAMPL~1), the input may.
-        var expected = LongPath(Path.GetFullPath(path)).TrimEnd('\\');
+        DeleteAt(LongPath(Path.GetFullPath(path)).TrimEnd('\\'), directory);
+
+    /// <param name="expected">The full path with long names, exactly as the handle must report it.</param>
+    private static void DeleteAt(string expected, bool directory)
+    {
         var flags = FileFlagOpenReparsePoint | (directory ? FileFlagBackupSemantics : 0);
         const uint share = FileShareRead | FileShareWrite | FileShareDelete;
         // Write attributes too, to clear read-only where the delete has no flag to ignore it (FAT32, exFAT); where that

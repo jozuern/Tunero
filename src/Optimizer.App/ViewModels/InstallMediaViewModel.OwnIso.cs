@@ -20,6 +20,7 @@ public sealed partial class InstallMediaViewModel
         _isoInfo = null;
         _isoProblem = null;
         _isoBytes = null;
+        KeepIsoScripts = false;
         _isoGeneration++;
         // Picked again (perhaps changed since): its images are read again, their apps too.
         foreach (var key in _imageApps.Keys.Where(k => string.Equals(k.Iso, path, StringComparison.OrdinalIgnoreCase)).ToList()) _imageApps.Remove(key);

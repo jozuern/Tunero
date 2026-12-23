@@ -68,6 +68,24 @@
                         </DockPanel>
                         <ui:TextBlock FontTypography="Body" Text="{Binding InstallMedia.IsoText}" TextWrapping="Wrap" Margin="0,12,0,0"
                                       Visibility="{Binding InstallMedia.IsoText, Converter={StaticResource NullToVisibility}}" />
+                        <!-- What the ISO adds to Windows (sources\$OEM$): one line when it is nothing, else the files with the
+                             scripts first and the choice to leave those out. -->
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding InstallMedia.IsoAddsNone}" Margin="0,4,0,0"
+                                      Visibility="{Binding InstallMedia.IsoAddsNone, Converter={StaticResource NullToVisibility}}" />
+                        <StackPanel Visibility="{Binding InstallMedia.IsoAddsNote, Converter={StaticResource NullToVisibility}}" Margin="0,12,0,0">
+                            <v:NoteBar Title="" Message="{Binding InstallMedia.IsoAddsNote}" Severity="{Binding InstallMedia.IsoAddsSeverity}" IsClosable="False" IsOpen="True" />
+                            <StackPanel Visibility="{Binding InstallMedia.HasIsoScripts, Converter={StaticResource BoolToVisibility}}" Margin="0,12,0,0">
+                                <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_AddsScripts}" TextWrapping="Wrap" />
+                                <ui:TextBlock FontTypography="Body" Text="{Binding InstallMedia.IsoScripts}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <CheckBox Content="{l:Tr Media_AddsLeaveOut}" IsChecked="{Binding InstallMedia.LeaveOutIsoScripts}" Padding="0" Margin="0,8,0,0"
+                                          AutomationProperties.HelpText="{Binding InstallMedia.IsoScripts}" />
+                                <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_AddsLeaveOutHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding InstallMedia.IsoOtherFiles, Converter={StaticResource NullToVisibility}}" Margin="0,12,0,0">
+                                <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_AddsOther}" TextWrapping="Wrap" />
+                                <ui:TextBlock FontTypography="Body" Text="{Binding InstallMedia.IsoOtherFiles}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </StackPanel>
                     </StackPanel>
                     <v:NoteBar Title="" Message="{Binding InstallMedia.ArchitectureNote}" Severity="Informational" IsClosable="False" Margin="0,12,0,0"
                                 IsOpen="{Binding InstallMedia.ArchitectureNote, Converter={StaticResource NullToBool}}" />

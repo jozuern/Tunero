@@ -3,6 +3,7 @@ using System.Security.Principal;
 using System.Text.Json;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Logging;
+using Optimizer.Core.Platform;
 
 namespace Optimizer.Core.Backup;
 
@@ -112,16 +113,37 @@ public sealed class PendingUndo
 }
 
 /// <summary>A backup file whose originals cannot be read now, and why.</summary>
-public sealed record UnreadableBackup(string File, string Reason);
+public sealed record UnreadableBackup(string File, string Reason)
+{
+    /// <summary>
+    /// The tweak the file belongs to, from its name ("power.fastStartupOff.json.damaged"): its content cannot be asked. Ids
+    /// with other characters end in a hash there and are not found in the catalog.
+    /// </summary>
+    public string TweakId => Path.GetFileName(File) is var name && name.IndexOf(".json", StringComparison.OrdinalIgnoreCase) is > 0 and var end ? name[..end] : name;
+}
 
 /// <summary>What one read of the backup folders found (<see cref="BackupStore.ReadAll"/>).</summary>
-public sealed record BackupFolderRead(IReadOnlyList<TweakBackup> Own, IReadOnlySet<string> OtherAccounts, IReadOnlyList<UnreadableBackup> Unreadable);
+public sealed record BackupFolderRead(IReadOnlyList<TweakBackup> Own, IReadOnlySet<string> OtherAccounts, IReadOnlyList<UnreadableBackup> Unreadable)
+{
+    /// <summary>The account of each backup behind <see cref="OtherAccounts"/> (its SID).</summary>
+    public IReadOnlyList<string> OtherOwners { get; init; } = [];
+}
+
+/// <summary>How many changes another Windows account has made. <paramref name="Name"/> is null when Windows does not know the account (any more).</summary>
+public sealed record AccountBackups(string Sid, string? Name, int Count);
 
 /// <summary>
 /// What an uninstall deletes with the data folder (<see cref="BackupStore.CountForUninstall"/>): this account's changes that
 /// can be undone now, the backups of other Windows accounts, and the ones that cannot be read (<see cref="BackupFolderRead.Unreadable"/>).
 /// </summary>
-public sealed record BackupCounts(int Own, int OtherAccounts = 0, int Unreadable = 0);
+public sealed record BackupCounts(int Own, int OtherAccounts = 0, int Unreadable = 0)
+{
+    /// <summary>Whose the backups in <see cref="OtherAccounts"/> are, the account with most of them first.</summary>
+    public IReadOnlyList<AccountBackups> Accounts { get; init; } = [];
+
+    /// <summary>The files counted in <see cref="Unreadable"/>.</summary>
+    public IReadOnlyList<UnreadableBackup> UnreadableFiles { get; init; } = [];
+}
 
 /// <summary>
 /// JSON backups in %ProgramData%\Tunero\backups. The folder is locked to Administrators + SYSTEM (no inheritance):
@@ -260,6 +282,7 @@ public sealed class BackupStore
     {
         var list = new List<TweakBackup>();
         var others = new HashSet<string>(StringComparer.Ordinal);
+        var owners = new List<string>();
         var unreadable = new List<UnreadableBackup>();
         var folders = UserFolder is { } user && Directory.Exists(user) ? new[] { user, BackupFolder } : [BackupFolder];
         foreach (var file in folders.SelectMany(f => Directory.EnumerateFiles(f, "*.json")))
@@ -276,7 +299,11 @@ public sealed class BackupStore
                 unreadable.Add(new UnreadableBackup(file, $"written by a newer version of the app (format {backup.Format})"));
                 continue;
             }
-            if (backup is not null && OfAnotherAccount(backup)) others.Add(backup.TweakId);
+            if (backup is not null && OfAnotherAccount(backup))
+            {
+                others.Add(backup.TweakId);
+                owners.Add(backup.Owner!);
+            }
             else if (backup is not null && !list.Any(b => b.TweakId == backup.TweakId)) list.Add(backup);
             else if (damaged) unreadable.Add(new UnreadableBackup(Quarantine(file) ? file + DamagedSuffix : file, "damaged; it still holds the original values"));
             else if (backup is null) unreadable.Add(new UnreadableBackup(file, "locked by another program"));
@@ -285,22 +312,30 @@ public sealed class BackupStore
         foreach (var file in folders.SelectMany(f => Directory.EnumerateFiles(f, "*" + DamagedSuffix)))
             if (!unreadable.Any(u => u.File.Equals(file, StringComparison.OrdinalIgnoreCase)))
                 unreadable.Add(new UnreadableBackup(file, "damaged; it still holds the original values"));
-        return new BackupFolderRead(list.OrderByDescending(b => b.LastApplied).ToList(), others, unreadable);
+        return new BackupFolderRead(list.OrderByDescending(b => b.LastApplied).ToList(), others, unreadable) { OtherOwners = owners };
     }
 
     /// <summary>
     /// Every backup in the data folder, for the question before it is deleted. The other accounts' folders are only
     /// counted, a damaged file included: their content is not this account's to read or undo.
     /// </summary>
-    public BackupCounts CountForUninstall()
+    /// <param name="accountName">The name of an account by its SID (<see cref="ElevationInfo.AccountName"/>); it can ask a domain controller, so not on the UI thread.</param>
+    public BackupCounts CountForUninstall(Func<string, string?>? accountName = null)
     {
         var read = ReadAll();
-        var others = read.OtherAccounts.Count;
+        var owners = read.OtherOwners.ToList();
         var users = Path.Combine(BackupFolder, "users");
         if (Directory.Exists(users))
-            others += Directory.EnumerateDirectories(users).Where(folder => !folder.Equals(UserFolder, StringComparison.OrdinalIgnoreCase))
-                .SelectMany(folder => Directory.EnumerateFiles(folder)).Count(file => file.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || file.EndsWith(DamagedSuffix, StringComparison.OrdinalIgnoreCase));
-        return new BackupCounts(read.Own.Count, others, read.Unreadable.Count);
+            owners.AddRange(Directory.EnumerateDirectories(users).Where(folder => !folder.Equals(UserFolder, StringComparison.OrdinalIgnoreCase))
+                .SelectMany(folder => Directory.EnumerateFiles(folder)
+                    .Where(file => file.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || file.EndsWith(DamagedSuffix, StringComparison.OrdinalIgnoreCase))
+                    .Select(_ => Path.GetFileName(folder))));
+        return new BackupCounts(read.Own.Count, owners.Count, read.Unreadable.Count)
+        {
+            Accounts = owners.GroupBy(sid => sid, StringComparer.OrdinalIgnoreCase).Select(g => new AccountBackups(g.Key, accountName?.Invoke(g.Key), g.Count()))
+                .OrderByDescending(a => a.Count).ThenBy(a => a.Name ?? a.Sid, StringComparer.OrdinalIgnoreCase).ToList(),
+            UnreadableFiles = read.Unreadable,
+        };
     }
 
     /// <summary>
@@ -695,19 +730,34 @@ public static class SecureFolder
     }
 
     /// <summary>
-    /// Removes a folder (or link) another account created: renamed to a random name first, so the account cannot reuse
-    /// the path while it is deleted, then deleted without following links.
+    /// Removes a folder (or link) another account created: renamed to a random name first, so the path is free for the
+    /// app's own folder, then deleted. The rename takes no rights away: the account still controls everything in the folder
+    /// while it is deleted, so <see cref="SafeDelete.DeleteTree(string)"/> checks every entry by itself. What cannot be
+    /// deleted stays under the random name; nothing the app uses is in it.
     /// </summary>
     private static void RemoveForeign(string folder)
     {
         if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0)
         {
-            Directory.Delete(folder); // removes the link itself
+            SafeDelete.DeleteEntry(folder); // removes the link itself
             return;
         }
-        var aside = Path.Combine(Path.GetDirectoryName(folder)!, $"{Path.GetFileName(folder)}.untrusted-{Guid.NewGuid():N}");
+        DeleteAside(folder, folder);
+    }
+
+    /// <summary>Moves a foreign folder next to <paramref name="root"/> under a random name and deletes it there as far as it goes.</summary>
+    private static void DeleteAside(string folder, string root)
+    {
+        var aside = Path.Combine(Path.GetDirectoryName(root)!, $"{Path.GetFileName(root)}.untrusted-{Guid.NewGuid():N}");
         Directory.Move(folder, aside);
-        DeleteTree(aside);
+        try
+        {
+            SafeDelete.DeleteTree(aside);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn("backup", $"{aside} stays: it belongs to another account and could not be deleted ({ex.Message}). Tunero does not use it");
+        }
     }
 
     /// <summary>
@@ -720,7 +770,7 @@ public static class SecureFolder
         if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0)
         {
             Log.Warn("backup", $"{folder} was a link; replaced by a real folder");
-            Directory.Delete(folder); // removes the link itself
+            SafeDelete.DeleteEntry(folder); // removes the link itself
             return;
         }
         var stack = new Stack<string>([folder]);
@@ -731,7 +781,9 @@ public static class SecureFolder
                 if ((entry.Attributes & FileAttributes.ReparsePoint) != 0)
                 {
                     Log.Warn("backup", $"removed link {entry.FullName}");
-                    UnlessGone(entry, entry.Delete); // a directory link is removed without touching its target
+                    // The link itself, never its target. By handle: another account may own the folder it is in and could
+                    // turn that folder into a mount point after this listing.
+                    UnlessGone(entry, () => SafeDelete.DeleteEntry(entry));
                 }
                 else if (entry is DirectoryInfo d)
                 {
@@ -744,8 +796,9 @@ public static class SecureFolder
     /// <summary>
     /// Deletes files and folders below <paramref name="folder"/> that neither Administrators nor SYSTEM own. Everything
     /// the elevated app creates is owned by Administrators; anything else was put there by another account and is
-    /// never read (a planted backup could make Undo write chosen registry values as administrator). Call after
-    /// <see cref="RemoveLinks"/>.
+    /// never read (a planted backup could make Undo write chosen registry values as administrator). A folder that cannot
+    /// be deleted completely is moved out of <paramref name="folder"/>: its owner could still change what is in it. When
+    /// that fails too, IOException is thrown and the caller must not use the folder. Call after <see cref="RemoveLinks"/>.
     /// </summary>
     public static void RemoveUntrusted(string folder)
     {
@@ -764,29 +817,26 @@ public static class SecureFolder
                 // The owner of an entry that has just vanished cannot be read either: nothing to remove then.
                 var removed = UnlessGone(entry, () =>
                 {
-                    if (entry is DirectoryInfo d)
-                    {
-                        DeleteTree(d.FullName);
-                    }
-                    else
-                    {
-                        entry.Attributes = FileAttributes.Normal;
-                        entry.Delete();
-                    }
+                    if (entry is DirectoryInfo d) DeleteForeignFolder(d.FullName, folder);
+                    else SafeDelete.DeleteEntry(entry);
                 });
                 if (removed) Log.Warn("backup", $"removed {entry.FullName}: not created by an administrator");
             }
         }
     }
 
-    /// <summary>Deletes the folder and everything in it: links are removed first (never their targets), read-only flags cleared.</summary>
-    internal static void DeleteTree(string folder)
+    /// <summary>Deletes a foreign folder below the trusted <paramref name="root"/>, or moves it out of there when something in it stays.</summary>
+    private static void DeleteForeignFolder(string folder, string root)
     {
-        RemoveLinks(folder);
-        if (!Directory.Exists(folder)) return;
-        foreach (var file in new DirectoryInfo(folder).EnumerateFiles("*", new EnumerationOptions { AttributesToSkip = 0, RecurseSubdirectories = true }))
-            file.Attributes = FileAttributes.Normal;
-        Directory.Delete(folder, recursive: true);
+        try
+        {
+            SafeDelete.DeleteTree(folder);
+        }
+        catch (IOException ex)
+        {
+            Log.Warn("backup", $"{folder} not deleted in place: {ex.Message}");
+            DeleteAside(folder, root);
+        }
     }
 
     public static bool IsOwnedByAdmins(string file) => IsOwnedByAdmins(new FileInfo(file));
