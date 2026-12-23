@@ -221,9 +221,21 @@ test('every name on the rating board opens its explanation page', async ({ page 
   await page.goto('/classic/');
   const names = page.locator('#ratings a.name');
   expect(await names.count()).toBeGreaterThan(250);
+  // A name without a link is a claim without its sources.
+  expect(await page.locator('#ratings .name').count()).toBe(await names.count());
   const prefix = 'https://github.com/jozuern/Tunero/blob/main/';
   for (const href of await names.evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) {
     expect(href).toMatch(/^https:\/\/github\.com\/jozuern\/Tunero\/blob\/main\/src\/Optimizer\.Core\/Catalog\/Docs\/en\/[^/]+\.md$/);
     expect(existsSync(`../${href.slice(prefix.length)}`), href).toBe(true);
   }
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the details page shows the install commands but no Copy buttons, which would do nothing', async ({ page }) => {
+    await page.goto('/classic/');
+    await expect(page.locator('.managers code').first()).toBeVisible();
+    for (const button of await page.locator('.managers button').all()) await expect(button).toBeHidden();
+  });
 });

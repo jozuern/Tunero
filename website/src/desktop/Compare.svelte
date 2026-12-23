@@ -29,26 +29,30 @@
   const store = useStore();
 
   let width = $state(1920);
-  let split = $state(960);
+  /** The divider as a share of the width, so it keeps its place in the picture when the browser window changes size. */
+  let share = $state(0.5);
   let dragging = false;
   let handle: HTMLElement;
   let root: HTMLElement;
 
   const clamp = (x: number) => Math.min(Math.max(x, 24), width - 24);
-  $effect(() => setSplit(split));
+  /** The divider in pixels from the left. */
+  const split = $derived(clamp(share * width));
+  const place = (x: number) => (share = clamp(x) / width);
+  $effect(() => setSplit(split / width));
 
   onMount(() => {
     width = innerWidth;
     // It opens with the line sweeping in from the right, so both sides read at once.
-    if (reducedMotion()) split = Math.round(width * 0.62);
+    if (reducedMotion()) share = 0.62;
     else {
       const start = performance.now();
-      const from = width - 24;
-      const to = Math.round(width * 0.62);
+      const from = 1;
+      const to = 0.62;
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / 1100);
         const eased = 1 - (1 - t) ** 3;
-        if (!dragging) split = from + (to - from) * eased;
+        if (!dragging) share = from + (to - from) * eased;
         if (t < 1 && !dragging) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -69,10 +73,10 @@
 
   function onKeydown(event: KeyboardEvent) {
     const step = event.shiftKey ? 120 : 32;
-    if (event.key === 'ArrowLeft') split = clamp(split - step);
-    else if (event.key === 'ArrowRight') split = clamp(split + step);
-    else if (event.key === 'Home') split = clamp(0);
-    else if (event.key === 'End') split = clamp(width);
+    if (event.key === 'ArrowLeft') place(split - step);
+    else if (event.key === 'ArrowRight') place(split + step);
+    else if (event.key === 'Home') place(0);
+    else if (event.key === 'End') place(width);
     else if (event.key === 'Escape') close();
     else return;
     event.preventDefault();
@@ -90,9 +94,9 @@
     if ((event.target as Element).closest('.done')) return;
     dragging = true;
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    split = clamp(event.clientX);
+    place(event.clientX);
   }}
-  onpointermove={(event) => dragging && (split = clamp(event.clientX))}
+  onpointermove={(event) => dragging && place(event.clientX)}
   onpointerup={() => (dragging = false)}
   onpointercancel={() => (dragging = false)}
 >

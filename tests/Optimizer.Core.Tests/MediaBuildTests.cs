@@ -663,10 +663,10 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task LeftoverBootWimMountIsDiscardedAfterItsHive()
     {
-        _steps.Dism.Mounted.Add(@"X:\TuneroMedia.ab12cd34\bootmount");
+        _steps.Dism.Mounted.Add(OnFreeDrive + @"\bootmount");
         await Build().CleanLeftoversAsync(CancellationToken.None);
         Assert.Equal(["MountedImages", "UnloadLeftoverHives", "Unmount discard", "CleanupMountpoints", "MountedImages", "DeleteWorkFolder"], _steps.Calls);
-        Assert.Equal([@"X:\TuneroMedia.ab12cd34"], _steps.DeletedFolders);
+        Assert.Equal([OnFreeDrive], _steps.DeletedFolders);
     }
 
     // ---- failure, Stop and cleanup ----
@@ -1829,9 +1829,14 @@ public sealed class MediaBuildTests : IDisposable
     /// <summary>
     /// The stand-in for a drive root under the test's temp folder. Never a real drive letter: the cleanup opens the lock
     /// file and lists the mount folders of every leftover, and an empty card reader or optical drive answers "not ready",
-    /// which the cleanup takes for a folder a build holds.
+    /// which the cleanup takes for a folder a build holds. A leftover known only from its mount has to lie at a drive root:
+    /// those use <see cref="OnFreeDrive"/>.
     /// </summary>
     private string Drive => Path.Combine(_root, "drive");
+
+    /// <summary>A work folder at the root of a drive letter this PC does not use.</summary>
+    private static readonly string OnFreeDrive =
+        Enumerable.Range('D', 'Z' - 'D' + 1).Select(c => $@"{(char)c}:\").Last(d => !Environment.GetLogicalDrives().Contains(d, StringComparer.OrdinalIgnoreCase)) + "TuneroMedia.ab12cd34";
 
     /// <summary>Two leftover work folders on <see cref="Drive"/>.</summary>
     private string Ffff => Path.Combine(Drive, "TuneroMedia.0000ffff");
@@ -2039,11 +2044,11 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task LeftoversAreDiscardedThenDeleted()
     {
-        _steps.Dism.Mounted.AddRange([@"X:\TuneroMedia.ab12cd34\mount", @"C:\Other"]);
+        _steps.Dism.Mounted.AddRange([OnFreeDrive + @"\mount", @"C:\Other"]);
         await Build().CleanLeftoversAsync(CancellationToken.None);
         Assert.Equal(["MountedImages", "UnloadLeftoverHives", "Unmount discard", "CleanupMountpoints", "MountedImages", "DeleteWorkFolder"], _steps.Calls);
-        Assert.Equal([@"X:\TuneroMedia.ab12cd34\mount"], _steps.Dism.Unmounted);
-        Assert.Equal([@"X:\TuneroMedia.ab12cd34"], _steps.DeletedFolders);
+        Assert.Equal([OnFreeDrive + @"\mount"], _steps.Dism.Unmounted);
+        Assert.Equal([OnFreeDrive], _steps.DeletedFolders);
         Assert.Equal([@"C:\Other"], _steps.Dism.Mounted);
     }
 
@@ -2054,33 +2059,33 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task LeftoverThatNeedsARemountIsRemountedDiscardedAndDeleted()
     {
-        const string mount = @"X:\TuneroMedia.ab12cd34\mount";
+        var mount = OnFreeDrive + @"\mount";
         _steps.Dism.Mounted.Add(mount);
         _steps.Dism.Status[mount] = "Needs Remount";
         await Build().CleanLeftoversAsync(CancellationToken.None);
         Assert.Equal(["MountedImages", "UnloadLeftoverHives", "Remount", "Unmount discard", "CleanupMountpoints", "MountedImages", "DeleteWorkFolder"], _steps.Calls);
-        Assert.Equal([@"X:\TuneroMedia.ab12cd34"], _steps.DeletedFolders);
-        Assert.Contains(@"Mounted image X:\TuneroMedia.ab12cd34\mount: status Needs Remount", _steps.LogLines);
-        Assert.Contains(@"dism /English /Remount-Image /MountDir:""X:\TuneroMedia.ab12cd34\mount""", _steps.LogLines);
+        Assert.Equal([OnFreeDrive], _steps.DeletedFolders);
+        Assert.Contains($"Mounted image {mount}: status Needs Remount", _steps.LogLines);
+        Assert.Contains($"dism /English /Remount-Image /MountDir:\"{mount}\"", _steps.LogLines);
     }
 
     [Fact]
     public async Task LeftoverWhoseDiscardFailsIsRemountedAndDiscardedAgain()
     {
-        const string mount = @"X:\TuneroMedia.ab12cd34\mount";
+        var mount = OnFreeDrive + @"\mount";
         _steps.Dism.Mounted.Add(mount);
         _steps.Dism.UnmountFailures = 1;
         await Build().CleanLeftoversAsync(CancellationToken.None);
         Assert.Equal(["MountedImages", "UnloadLeftoverHives", "Unmount discard", "Remount", "Unmount discard", "CleanupMountpoints", "MountedImages", "DeleteWorkFolder"], _steps.Calls);
-        Assert.Equal([@"X:\TuneroMedia.ab12cd34"], _steps.DeletedFolders);
-        Assert.Contains(@"Mounted image X:\TuneroMedia.ab12cd34\mount: status Ok", _steps.LogLines);
+        Assert.Equal([OnFreeDrive], _steps.DeletedFolders);
+        Assert.Contains($"Mounted image {mount}: status Ok", _steps.LogLines);
     }
 
     /// <summary>Still fail closed: a mount that cannot be remounted stays listed, so its folder stays, with the reason in the log.</summary>
     [Fact]
     public async Task LeftoverWhoseRemountFailsIsKept()
     {
-        const string mount = @"X:\TuneroMedia.ab12cd34\mount";
+        var mount = OnFreeDrive + @"\mount";
         _steps.Dism.Mounted.Add(mount);
         _steps.Dism.Status[mount] = "Invalid";
         _steps.Dism.RemountFails = true;
@@ -2088,8 +2093,8 @@ public sealed class MediaBuildTests : IDisposable
         Assert.Equal(["MountedImages", "UnloadLeftoverHives", "Remount", "Unmount discard", "CleanupMountpoints", "MountedImages"], _steps.Calls);
         Assert.Empty(_steps.DeletedFolders);
         Assert.Contains(_steps.LogLines, l => l.StartsWith("dism exit code 5", StringComparison.Ordinal));
-        Assert.Contains(@"X:\TuneroMedia.ab12cd34 kept: an image is still mounted in it", _steps.LogLines);
-        Assert.Equal(2, _steps.LogLines.Count(l => l == @"Mounted image X:\TuneroMedia.ab12cd34\mount: status Invalid"));
+        Assert.Contains($"{OnFreeDrive} kept: an image is still mounted in it", _steps.LogLines);
+        Assert.Equal(2, _steps.LogLines.Count(l => l == $"Mounted image {mount}: status Invalid"));
     }
 
     /// <summary>
@@ -2318,7 +2323,7 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task LeftoverStillMountedIsKept()
     {
-        _steps.Dism.Mounted.Add(@"X:\TuneroMedia.ab12cd34\mount");
+        _steps.Dism.Mounted.Add(OnFreeDrive + @"\mount");
         _steps.Dism.UnmountFailures = int.MaxValue;
         await Build().CleanLeftoversAsync(CancellationToken.None);
         Assert.Empty(_steps.DeletedFolders);

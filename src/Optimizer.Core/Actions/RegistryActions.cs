@@ -212,7 +212,11 @@ public sealed class RegistryBitsAction : TweakAction
         var originalBits = original is { Existed: true, Data: { } d } && uint.TryParse(d, out var o) ? o : 0u;
         var mask = Set | Clear;
         var restored = (Current(c) & ~mask) | (originalBits & mask);
-        if (!original.Existed && restored == 0) RegistryValue.Delete(c.Registry, Hive, Path, Name);
+        if (!original.Existed && restored == 0)
+        {
+            RegistryValue.Delete(c.Registry, Hive, Path, Name);
+            RegistryValue.DeleteCreatedKeys(c.Registry, Hive, Path, original);
+        }
         else RegistryValue.Write(c.Registry, Hive, Path, Name, "dword", restored.ToString(CultureInfo.InvariantCulture));
     }
 }
@@ -361,8 +365,10 @@ public sealed class RegistryTokenAction : TweakAction
 
     public override StoredValue? Read(ActionContext c)
     {
-        var tokens = Parse(CurrentString(c));
-        return tokens.TryGetValue(Token, out var v) ? new StoredValue(true, "token", v) : StoredValue.Missing;
+        var stored = RegistryValue.Read(c.Registry, Hive, Path, Name);
+        // Without the value the answer says how many of its keys are missing, so an undo removes the ones the apply creates.
+        if (!stored.Existed) return stored;
+        return Parse(stored.Data).TryGetValue(Token, out var v) ? new StoredValue(true, "token", v) : StoredValue.Missing;
     }
 
     public override StoredValue Desired(ActionContext c) => new(true, "token", Value);
@@ -375,7 +381,11 @@ public sealed class RegistryTokenAction : TweakAction
         var current = CurrentString(c);
         var restored = WithToken(current, Token, original.Existed ? original.Data ?? "" : null);
         // Nothing left in the value (only this token was in it): removed, as before the first apply.
-        if (restored.Length == 0) RegistryValue.Delete(c.Registry, Hive, Path, Name);
+        if (restored.Length == 0)
+        {
+            RegistryValue.Delete(c.Registry, Hive, Path, Name);
+            RegistryValue.DeleteCreatedKeys(c.Registry, Hive, Path, original);
+        }
         else RegistryValue.Write(c.Registry, Hive, Path, Name, "string", restored);
     }
 
@@ -481,6 +491,15 @@ public static class RegistryValue
         if (original.Kind is null) return null;
         return original.Kind.StartsWith(MissingKeysPrefix, StringComparison.Ordinal) &&
                int.TryParse(original.Kind.AsSpan(MissingKeysPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : null;
+    }
+
+    /// <summary>
+    /// After an undo deleted the value: removes the keys the change created, as <paramref name="original"/> recorded them, each
+    /// only while it is empty. Nothing when it records none (a backup of an older version).
+    /// </summary>
+    public static void DeleteCreatedKeys(IRegistryRoots roots, Hive hive, string path, StoredValue original)
+    {
+        if (CreatedKeys(original) is > 0 and var created) DeleteEmptyKeys(roots, hive, path, Ancestor(path, created - 1));
     }
 
     /// <summary>The path without its last <paramref name="levels"/> keys.</summary>

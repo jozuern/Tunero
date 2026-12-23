@@ -86,13 +86,21 @@ public class DiskTreeTests
     public void AStopwatchIsReadWhenTheTreeIsDone()
     {
         // The reader's time includes summing and sorting: it is read after them, not before.
-        var bl = new DiskTree.Builder(@"C:\");
-        for (var i = 0; i < 20_000; i++) bl.AddFile(bl.Root, $"f{i}.bin", i, T, EntryFlags.None);
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        var started = watch.Elapsed;
-        var t = bl.Build(ScanReader.Folders, watch);
-        Assert.True(t.Elapsed > started);
-        Assert.True(t.Elapsed <= watch.Elapsed);
+        // So most of the time Build takes lies before the reading; a pause of the test process can shift one attempt.
+        var shares = new List<double>();
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var bl = new DiskTree.Builder(@"C:\");
+            for (var i = 0; i < 200_000; i++) bl.AddFile(bl.Root, $"f{i}.bin", i, T, EntryFlags.None);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var before = watch.Elapsed;
+            var t = bl.Build(ScanReader.Folders, watch);
+            var after = watch.Elapsed;
+            Assert.True(t.Elapsed <= after);
+            shares.Add((t.Elapsed - before) / (after - before));
+            if (shares[^1] >= 0.5) return;
+        }
+        Assert.Fail($"the time was read before the work was done: after {string.Join(", ", shares.Select(s => $"{s:P0}"))} of it");
     }
 
     [Fact]

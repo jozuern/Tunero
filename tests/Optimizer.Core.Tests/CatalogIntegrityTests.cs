@@ -25,11 +25,6 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
     private static readonly HashSet<string> FindingIds = DocLint.RequiredDocIds().ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
-    /// The window builds its first plan before the 3 second background CPU sample is done, the command line after it
-    /// (Recommendations.ForProfile): the plan may not depend on that check. It is never a problem (the plan only fixes
-    /// problems), no tweak fixes it, and no tweak or profile condition reads its facts.
-    /// </summary>
-    /// <summary>
     /// A Windows default names the page that states it and is either "not set" or a value of the action's type; a policy
     /// value (SOFTWARE\Policies) is "not set" by default, never a written value.
     /// </summary>
@@ -86,6 +81,11 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
         AssertNone(problems);
     }
 
+    /// <summary>
+    /// The window builds its first plan before the 3 second background CPU sample is done, the command line after it
+    /// (Recommendations.ForProfile): the plan may not depend on that check. It is never a problem (the plan only fixes
+    /// problems), no tweak fixes it, and no tweak or profile condition reads its facts.
+    /// </summary>
     [Fact]
     public void ThePlanDoesNotWaitForTheBackgroundCpuSample()
     {

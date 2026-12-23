@@ -15,7 +15,8 @@ namespace Optimizer.App.Tests;
 /// <summary>
 /// One result line for a command of several parts (Apply again, an import): a failure stays in it with its severity, and
 /// the note the command adds comes after it, not in its place. The changes are start types of two fake services, applied
-/// through the change runner on fakes; removing an app is a fake PowerShell run.
+/// through the change runner on fakes; removing an app is a fake PowerShell run. On one thread, as in the window: a batch
+/// reports its steps to the thread that started it, and from pool threads they met the progress list while it changed.
 /// </summary>
 [Collection(nameof(ChangeGateCollection))]
 public sealed class ReportedResultsTests : IDisposable
@@ -47,17 +48,17 @@ public sealed class ReportedResultsTests : IDisposable
     private static string ExpertNote => Loc.Instance.Format("Drift_ExpertIndividually", 1);
 
     [Fact]
-    public async Task ApplyAgainKeepsAFailureNextToTheExpertNote()
+    public void ApplyAgainKeepsAFailureNextToTheExpertNote() => SingleThread.Run(async () =>
     {
         var line = await MainViewModel.ReapplyAsync(_fx.Runner, [_good, _bad], expert: 1);
         Assert.NotNull(line);
         Assert.Contains(Failed, line.Text, StringComparison.Ordinal);
         Assert.EndsWith(ExpertNote, line.Text, StringComparison.Ordinal);
         Assert.Equal(InfoBarSeverity.Warning, line.Severity);
-    }
+    });
 
     [Fact]
-    public async Task ApplyAgainLeavesTheRunnersMessageWhereThereIsNothingToAdd()
+    public void ApplyAgainLeavesTheRunnersMessageWhereThereIsNothingToAdd() => SingleThread.Run(async () =>
     {
         // Only Expert changes were reset: the note is the whole answer.
         Assert.Equal(new ResultMessage(ExpertNote, InfoBarSeverity.Informational), await MainViewModel.ReapplyAsync(_fx.Runner, [], expert: 1));
@@ -66,7 +67,7 @@ public sealed class ReportedResultsTests : IDisposable
         // Refused or cancelled: its reason stays, without a note as if something had been applied.
         _fx.Dialogs.ConfirmApplyResult = null;
         Assert.Null(await MainViewModel.ReapplyAsync(_fx.Runner, [_good], expert: 1));
-    }
+    });
 
     private async Task<(ResultMessage? Line, bool Changed)> Import(ImportPlan plan, string? skipped, ResultMessage? removal = null)
     {
@@ -75,7 +76,7 @@ public sealed class ReportedResultsTests : IDisposable
     }
 
     [Fact]
-    public async Task AnImportKeepsAFailureNextToTheSkippedCounts()
+    public void AnImportKeepsAFailureNextToTheSkippedCounts() => SingleThread.Run(async () =>
     {
         var (line, changed) = await Import(new ImportPlan([_good, _bad], [], 3, 0, 0), "Skipped: 3.");
         Assert.NotNull(line);
@@ -83,11 +84,11 @@ public sealed class ReportedResultsTests : IDisposable
         Assert.EndsWith("Skipped: 3.", line.Text, StringComparison.Ordinal);
         Assert.Equal(InfoBarSeverity.Warning, line.Severity);
         Assert.True(changed);
-    }
+    });
 
     /// <summary>A change with its own confirmation that fails stays in the line; one whose confirmation is cancelled reports nothing.</summary>
     [Fact]
-    public async Task AnImportKeepsWhatTheSingleChangesReported()
+    public void AnImportKeepsWhatTheSingleChangesReported() => SingleThread.Run(async () =>
     {
         var (line, _) = await Import(new ImportPlan([], [_good, _bad], 1, 0, 0), "Skipped: 1.");
         Assert.NotNull(line);
@@ -99,10 +100,10 @@ public sealed class ReportedResultsTests : IDisposable
         var (cancelled, changed) = await Import(new ImportPlan([], [_good], 1, 0, 0), "Skipped: 1.");
         Assert.Equal(new ResultMessage("Skipped: 1.", InfoBarSeverity.Informational), cancelled);
         Assert.False(changed);
-    }
+    });
 
     [Fact]
-    public async Task ACancelledImportStopsAndTheRemovalJoinsTheLine()
+    public void ACancelledImportStopsAndTheRemovalJoinsTheLine() => SingleThread.Run(async () =>
     {
         var app = new DebloatItem(new AppxEntry { Name = "Contoso.Notes" }, new InstalledAppx("Contoso.Notes", "Contoso.Notes_1", "1.0", false), null);
         var (line, _) = await Import(new ImportPlan([], [], 0, 0, 0) { Apps = [app] }, null, new ResultMessage("Apps removed: 1.", InfoBarSeverity.Success));
@@ -111,14 +112,14 @@ public sealed class ReportedResultsTests : IDisposable
         _fx.Dialogs.ConfirmApplyResult = null;
         (line, _) = await Import(new ImportPlan([_good], [], 2, 0, 0) { Apps = [app] }, "Skipped: 2.", new ResultMessage("Apps removed: 1.", InfoBarSeverity.Success));
         Assert.Null(line);
-    }
+    });
 
     /// <summary>
     /// The apps of an imported file are asked for as on Remove apps: with their package names and the ones that may not come
     /// back. A failed removal is logged, and the next app is still removed.
     /// </summary>
     [Fact]
-    public async Task AppsAreRemovedTheSameWayFromTheFileAndFromThePage()
+    public void AppsAreRemovedTheSameWayFromTheFileAndFromThePage() => SingleThread.Run(async () =>
     {
         DebloatItem App(string name, AppxReinstall reinstall) =>
             new(new AppxEntry { Name = name, Title = name.Split('.')[1], Reinstall = reinstall }, new InstalledAppx(name, name + "_1", "1.0", false), null);
@@ -140,5 +141,5 @@ public sealed class ReportedResultsTests : IDisposable
         {
             TestFolders.Delete(folder);
         }
-    }
+    });
 }

@@ -31,7 +31,6 @@ const de: Strings = {
     startup: ['Spiele-Launcher', 'Chat', 'RGB-Steuerung', 'Cloud-Sync', 'Updater', 'Musik', 'Zubehör-Tool', 'Screenshot-Tool', 'Sprachchat'],
   },
   classic: {
-    heading: 'Tunero',
     claim: 'Gebaut, damit du nur noch einen PC-Optimierer brauchst.',
     lead: 'Tunero scannt deinen PC nach allem, was dich in Spielen FPS kostet, und behebt, was es kann. Es soll die Tweak-Tools, Debloat-Skripte, Autostart-Manager und Cleaner ersetzen, die du sonst einzeln zusammensuchen müsstest. Jede Änderung ist mit Quellen erklärt, und jede Einstellung, die Tunero ändert, wird vorher gesichert und lässt sich rückgängig machen.',
     nav: 'Website',
@@ -102,7 +101,7 @@ const de: Strings = {
       'Prüfungen und Tweaks teilen sich eine Skala von 0 bis 5. Am meisten holst du heraus, wenn der Scan ein Problem findet, etwa einen Monitor, der unter seiner Refresh-Rate läuft, oder eine CPU, die am Basistakt hängt.',
       `${matter} der ${tweaks} Tweaks können in Spielen etwas bringen, manche nur auf bestimmten PCs: „CPU-Turbo wiederherstellen“ hat eine 4, wenn der Energiesparplan die CPU am Basistakt hält, sonst eine 0. Die App bewertet jeden Tweak für deinen PC.`,
     ],
-    all: (checks, tweaks) => `Alle ${checks} Prüfungen und ${tweaks} Tweaks, jeweils bei ihrer höchsten Wertung. Jeder Name führt zu seiner Erklärseite mit Quellen.`,
+    all: (checks, tweaks) => `Alle ${checks} Prüfungen und ${tweaks} Tweaks, die bewerteten jeweils bei ihrer höchsten Wertung. Jeder Name führt zu seiner Erklärseite mit Quellen.`,
     rowLabel: (level) => `Wirkung ${level}`,
     checks: 'Probleme, die der Scan findet',
     top: 'Tunero behebt sie oder sagt dir, wie.',
@@ -162,7 +161,7 @@ const de: Strings = {
       {
         id: 'entfernen',
         q: 'Kann ich es vollständig entfernen?',
-        a: '„Deinstallieren“ in den Einstellungen macht auf Wunsch vorher alle Änderungen rückgängig und entfernt dann Tunero samt Datenordner und Einträgen, auch eine Kopie aus winget, Chocolatey oder Scoop. Deinstallieren unter Windows-Einstellungen > Apps macht dasselbe. Deinstallierst du direkt mit dem Paketmanager, bleiben deine Änderungen bestehen: Mach sie vorher auf der Seite Änderungen rückgängig.',
+        a: '„Deinstallieren“ in den Einstellungen macht auf Wunsch vorher alle Änderungen rückgängig und entfernt dann Tunero samt Datenordner und Einträgen, auch eine Kopie aus winget, Chocolatey oder Scoop. Bei einer im Ordner Programme installierten Kopie macht Deinstallieren unter Windows-Einstellungen > Apps dasselbe. Entfernst du eine Kopie aus winget, Chocolatey oder Scoop dort oder direkt mit dem Paketmanager, bleiben deine Änderungen und der Datenordner bestehen: Mach die Änderungen vorher auf der Seite Änderungen rückgängig und schalte in den Einstellungen „Meine Änderungen erneut anwenden“ aus.',
       },
       {
         id: 'hilfe',
@@ -202,7 +201,7 @@ const de: Strings = {
         heading: 'Kurz gesagt',
         paragraphs: [
           ['Diese Website setzt keine Cookies, nutzt keine Analyse und keine Werbung und lädt keine Schriften, Skripte oder Bilder von anderen Servern. Sie besteht aus statischen Dateien.'],
-          ['Welche Sprache du bekommst, richtet sich nach deinem Browser: Bevorzugt er Deutsch vor Englisch, siehst du die deutschen Seiten. Wechselst du die Sprache selbst, merkt sich die Website das. Der Demo-PC auf der Startseite merkt sich außerdem den gewählten Farbmodus, ob Animationseffekte und Ton an oder aus sind, ob du die Startanimation schon gesehen hast und was du am Demo-PC geändert hast. All das bleibt im Speicher deines Browsers und wird nirgendwohin gesendet. Dafür ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung nötig, weil die Website diese Angaben braucht, um so zu funktionieren, wie du sie eingestellt hast. Du kannst sie jederzeit in den Websitedaten deines Browsers löschen.'],
+          ['Welche Sprache du bekommst, richtet sich nach deinem Browser: Bevorzugt er Deutsch vor Englisch, siehst du die deutschen Seiten. Wechselst du die Sprache selbst, merkt sich die Website das. Der Demo-PC auf der Startseite merkt sich außerdem den gewählten Farbmodus, ob Animationseffekte und Ton an oder aus sind, ob du die Startanimation schon gesehen hast, ob der Scan gelaufen ist, welches Fenster vorn war und was du am Demo-PC geändert hast. All das bleibt im Speicher deines Browsers und wird nirgendwohin gesendet. Dafür ist nach § 25 Abs. 2 Nr. 2 TDDDG keine Einwilligung nötig, weil die Website diese Angaben braucht, um so zu funktionieren, wie du sie eingestellt hast. Du kannst sie jederzeit in den Websitedaten deines Browsers löschen.'],
         ],
       },
       {

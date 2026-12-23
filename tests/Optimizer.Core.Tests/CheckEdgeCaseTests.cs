@@ -51,10 +51,11 @@ public class CheckEdgeCaseTests
     [Fact]
     public void ThrowingCheckYieldsOnlyOneUnknownOfItsKindAndOthersStillRun()
     {
-        var results = FindingEngine.Evaluate(P(), [new ThrowingCheck("A.test"), new LowRamCheck()], C);
+        var lowRam = P(p => p with { Memory = new MemoryInfo(8L << 30, [Module(3200, "X", 26)]) });
+        var results = FindingEngine.Evaluate(lowRam, [new ThrowingCheck("A.test"), new LowRamCheck()], C);
         var failed = Assert.Single(results, f => f.Id == "A.test");
         Assert.Equal((FindingStatus.Unknown, FindingKind.Advisor), (failed.Status, failed.Kind)); // no partial Problem
-        Assert.DoesNotContain(results, f => f.Id == LowRamCheck.Id); // LowRamCheck ran (no memory data: nothing)
+        Assert.Equal(FindingStatus.Problem, Assert.Single(results, f => f.Id == LowRamCheck.Id).Status); // the check after it ran
         Assert.Equal(FindingKind.Advisor, ((IFindingCheck)new SecureBootCertsCheck()).Kind);
         Assert.Equal(FindingKind.Finding, ((IFindingCheck)new RefreshRateCheck()).Kind);
         Assert.Equal(FindingKind.GameAccess, ((IFindingCheck)new GameAccessCheck()).Kind);
@@ -427,8 +428,14 @@ public class CheckEdgeCaseTests
     public void HardwareAdviceIsSkippedInAVirtualMachine()
     {
         string[] physical = ["A.dualChannel", "A.xmp", "A.biosAge", "A.systemHdd", "A.mixedRam"];
-        var real = P(p => p with { System = new SystemInfo("ASUS", "System Product Name", [3], false, false, HypervisorPresent: true) });
-        var vm = P(p => p with { System = new SystemInfo("Microsoft Corporation", "Virtual Machine", [3], false, false, HypervisorPresent: true) });
+        // Data on which each of the five has something to say: two different modules and Windows on a hard disk.
+        var data = Mem(Amd("AMD Ryzen 7 7700X 8-Core Processor", 25, 97, "AM5", 32), Module(4800, "CMK32GX5M2B6000C30", 34), Module(4800, "CMK32GX5M2B6400C32", 34, locator: "DIMM_B1")) with
+        {
+            Storage = new StorageInfo([new PhysicalDisk(0, "ST2000DM008", DiskMedia.Hdd, DiskBus.Sata, 2_000_000_000_000, DiskHealthStatus.Healthy, false)],
+                [new Volume(@"C:\", "", 2_000_000_000_000, 1_000_000_000_000, 0, true)]),
+        };
+        var real = data with { System = new SystemInfo("ASUS", "System Product Name", [3], false, false, HypervisorPresent: true) };
+        var vm = data with { System = new SystemInfo("Microsoft Corporation", "Virtual Machine", [3], false, false, HypervisorPresent: true) };
         Assert.False(real.System!.IsVirtualMachine); // memory integrity on a real PC: a hypervisor, but no VM
         Assert.True(vm.System!.IsVirtualMachine);
         Assert.True(new SystemInfo("VMware, Inc.", "VMware20,1", [1], false, false, true).IsVirtualMachine);
@@ -436,8 +443,8 @@ public class CheckEdgeCaseTests
         Assert.False(new SystemInfo("ADATA", "XENIA 15", [10], true, true, false).IsVirtualMachine); // a gaming laptop (linux-hardware.org probe d1a19f992d)
         var onReal = new FindingEngine(CatalogData.Current).Evaluate(real).Select(f => f.Id).ToHashSet();
         var onVm = new FindingEngine(CatalogData.Current).Evaluate(vm).Select(f => f.Id).ToHashSet();
-        Assert.Contains(physical, onReal.Contains);
-        Assert.DoesNotContain(physical, onVm.Contains);
+        Assert.All(physical, id => Assert.Contains(id, onReal));
+        Assert.All(physical, id => Assert.DoesNotContain(id, onVm));
         Assert.Contains(LeftoverCheck.Id, onVm); // other checks still run
     }
 

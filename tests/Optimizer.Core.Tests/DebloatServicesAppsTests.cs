@@ -508,10 +508,6 @@ public class DebloatServicesAppsTests
     }
 
     /// <summary>
-    /// The uninstall guard looks at every OneDrive account: Documents moved into the work account (Business1) blocks
-    /// it, even when the personal account is listed first. A scan that stops at its limit blocks too.
-    /// </summary>
-    /// <summary>
     /// DirectPlay lies under Legacy Components, which DISM turns on with it: the undo turns that off again too, and leaves
     /// it on when it was on before.
     /// </summary>
@@ -575,6 +571,10 @@ public class DebloatServicesAppsTests
         }
     }
 
+    /// <summary>
+    /// The uninstall guard looks at every OneDrive account: Documents moved into the work account (Business1) blocks
+    /// it, even when the personal account is listed first. A scan that stops at its limit blocks too.
+    /// </summary>
     [Fact]
     public void OneDriveGuardChecksEveryAccountAndAnIncompleteScan()
     {

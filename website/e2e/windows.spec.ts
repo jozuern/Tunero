@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, visit, seen, tunero } from './demo.ts';
+import { test, expect, visit, seen, tunero, nav } from './demo.ts';
 
 const taskbarHeight = 48;
 const order = ['trust', 'notepad', 'settings', 'tunero'] as const;
@@ -39,6 +39,74 @@ test('a window that opens takes the focus; Esc closes it and gives the focus bac
   await page.keyboard.press('Escape');
   await expect(notepad).toBeHidden();
   await expect(icon).toBeFocused();
+});
+
+test('a window whose opener is gone gives the focus to the window behind it, else to its taskbar button, never to the page', async ({ page }) => {
+  await visit(page, { saved: seen });
+  // The headline with its button leaves while a window is open and comes back as new elements.
+  await page.getByRole('button', { name: 'Fix it yourself' }).click();
+  await expect(tunero(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(tunero(page)).toBeHidden();
+  await expect(page.locator('[data-taskbar="tunero"]')).toBeFocused();
+
+  // A tile in Start leaves with Start; here another window is open behind the new one.
+  await page.locator('[data-taskbar="notepad"]').click();
+  await page.locator('[data-anchor="start"]').click();
+  await page.getByRole('dialog', { name: 'Start' }).getByRole('button', { name: 'Settings' }).click();
+  await expect(page.locator('[data-window="settings"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-window="notepad"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.window')).toHaveCount(0);
+});
+
+test('a window restored from the last visit gives the focus to its taskbar button when it closes', async ({ page }) => {
+  await visit(page, { saved: { ...seen, window: 'notepad' } });
+  await expect(page.locator('[data-window="notepad"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-taskbar="notepad"]')).toBeFocused();
+});
+
+test('Close details gives the focus back to the tweak, so Esc still closes Tunero', async ({ page }) => {
+  await visit(page, { saved: { ...seen, scanned: true, window: 'tunero' } });
+  await nav(page, 'tweaks').click();
+  const pick = tunero(page).locator('.tweak .pick').first();
+  await pick.click();
+  await tunero(page).getByRole('button', { name: 'Close details' }).filter({ visible: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(tunero(page).locator('.tweak.selected')).toHaveCount(0);
+  await expect(pick).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(tunero(page)).toBeHidden();
+});
+
+test('Start opens with an empty search every time', async ({ page }) => {
+  await visit(page, { saved: seen });
+  const start = page.locator('[data-anchor="start"]');
+  await start.click();
+  await page.getByRole('searchbox').fill('legal');
+  await expect(page.locator('.results')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await start.click();
+  await expect(page.getByRole('searchbox')).toHaveValue('');
+  await expect(page.locator('.results')).toHaveCount(0);
+});
+
+test('a screen reader hears that the scan runs and what it found, not every check it passes', async ({ page }) => {
+  await visit(page, { motion: 'on', saved: { ...seen, window: 'tunero' } });
+  const status = tunero(page).locator('.scan-status');
+  await expect(status).toHaveAttribute('role', 'status');
+  await expect(status).toHaveText('');
+  await tunero(page).getByRole('button', { name: 'Scan this PC' }).click();
+  const probe = tunero(page).locator('.probe');
+  await expect(probe).toBeVisible();
+  expect(await probe.evaluate((line) => line.closest('[aria-live], [role="status"]') === null && line.getAttribute('aria-hidden') === 'true')).toBe(true);
+  await expect(status).not.toHaveText('');
+  const running = await status.textContent();
+  await expect(tunero(page).locator('.verdict')).toBeVisible({ timeout: 20_000 });
+  await expect(status).toHaveText((await tunero(page).locator('.verdict').textContent())!);
+  expect(await status.textContent()).not.toBe(running);
 });
 
 test('a taskbar button opens its window, minimizes it when in front, and brings it back with the focus', async ({ page }) => {

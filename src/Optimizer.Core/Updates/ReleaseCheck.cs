@@ -37,8 +37,8 @@ public sealed partial class ReleaseCheck(HttpMessageHandler? handler = null) : I
     public const string ExeAsset = "Tunero.exe";
 
     /// <summary>
-    /// The asset names up to 0.7.3. Releases also carry the exe under this name, for installed versions from before the
-    /// rename; a newer version takes them when a release has no Tunero.exe.
+    /// The asset names up to 0.7.3. 0.8.0 also carried the exe under this name, for installed versions from before the
+    /// rename; later releases carry only Tunero.exe. This version takes the old names when a release has no Tunero.exe.
     /// </summary>
     public const string LegacyExeAsset = "PCOptimizer.exe";
 

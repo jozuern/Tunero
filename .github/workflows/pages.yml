@@ -46,7 +46,9 @@ jobs:
   # main and also checks the catalog and explanation pages the site reads). It waits for that run while it is going.
   # A push that changes only website/ (or this file) leaves everything the site reads from the app as the commit before
   # it had: then the run of that earlier commit counts, which has usually ended already, so the site does not wait
-  # minutes for a build of the same app. Without such a run (none, or a push of more than 300 files) it waits as usual.
+  # minutes for a build of the same app. The pre-commit hook raises <Version> in the app's csproj with every commit, so
+  # that one line does not count as a change. Without such a run (none, one that failed, or a push of 300 files or more)
+  # it waits as usual. The one test of the app's build that reads website/ (the typography lint) is also in npm test.
   ci:
     if: github.event_name != 'release'
     runs-on: ubuntu-24.04
@@ -62,8 +64,12 @@ jobs:
         commit="$GITHUB_SHA"
         if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
           files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files | length')
-          other=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '[.files[].filename | select(startswith("website/") or . == ".github/workflows/pages.yml" | not)] | length')
-          earlier=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow dotnet-desktop.yml --commit "$BEFORE" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          other=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '
+            def version_only: .filename == "src/Optimizer.App/Optimizer.App.csproj" and .additions == 1 and .deletions == 1
+              and ([(.patch // "") | split("\n")[] | select(test("^[-+]"))] | length == 2 and all(test("^[-+]\\s*<Version>[0-9.]+</Version>\\s*$")));
+            [.files[] | select((.filename | startswith("website/")) or .filename == ".github/workflows/pages.yml" or version_only | not)] | length')
+          # A run that ended without success would block the very push that fixes it; one still going is waited for below.
+          earlier=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow dotnet-desktop.yml --commit "$BEFORE" --limit 1 --json databaseId,status,conclusion --jq '.[0] // empty | select(.status != "completed" or .conclusion == "success") | .databaseId')
           if [ "$files" -gt 0 ] && [ "$files" -lt 300 ] && [ "$other" = 0 ] && [ -n "$earlier" ]; then
             commit="$BEFORE"
             echo "Only website files changed: the site counts Build and test of $BEFORE" >> "$GITHUB_STEP_SUMMARY"

@@ -13,7 +13,6 @@
   --ink-3: #6f6f6f;
   --accent: #005fb8;
   --accent-ink: #ffffff;
-  --danger: #c42b1c;
   --ok: #0f7b0f;
   --shadow: 0 8px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08);
   --shadow-window: 0 32px 64px rgba(0, 0, 0, 0.19), 0 2px 21px rgba(0, 0, 0, 0.15);
@@ -42,7 +41,6 @@
   --ink-3: #9d9d9d;
   --accent: #60cdff;
   --accent-ink: #000000;
-  --danger: #ff99a4;
   --ok: #6ccb5f;
   --shadow: 0 8px 32px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-window: 0 32px 64px rgba(0, 0, 0, 0.56), 0 2px 21px rgba(0, 0, 0, 0.55);
@@ -70,7 +68,6 @@
     --ink-3: #9d9d9d;
     --accent: #60cdff;
     --accent-ink: #000000;
-    --danger: #ff99a4;
     --ok: #6ccb5f;
     --shadow: 0 8px 32px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.3);
     --shadow-window: 0 32px 64px rgba(0, 0, 0, 0.56), 0 2px 21px rgba(0, 0, 0, 0.55);

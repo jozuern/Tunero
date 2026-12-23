@@ -28,6 +28,17 @@ public class CatalogRoundTripTests(ITestOutputHelper output)
         .Set("browser.chrome", true).Set("browser.brave", true).Set("ucpd.running", false)
         .Set("anticheat.strict", false).Set("anticheat.any", false).Set("device.managed", false);
 
+    /// <summary>
+    /// The sandbox's keys before an apply. The first apply also sets how often Windows makes a restore point, which stays
+    /// after an undo; its key exists on every Windows, so the sandbox gets it first.
+    /// </summary>
+    internal static IReadOnlyList<string> KeysBefore(EngineFixture fx)
+    {
+        foreach (var a in TweakCatalog.Current.Tweaks.Single(t => t.Id == TweakEngine.RestorePointFrequencyTweak).Actions.OfType<RegistryAction>())
+            fx.Registry.Open(a.Hive, a.Path, writable: true, create: true)!.Dispose();
+        return fx.Registry.Keys();
+    }
+
     private static readonly HashSet<string> BlockedOnPurpose = ["gpu.hags"];
 
     public static TheoryData<string> RegistryTweaks()
@@ -46,6 +57,7 @@ public class CatalogRoundTripTests(ITestOutputHelper output)
         var t = TweakCatalog.Current.Tweaks.Single(x => x.Id == id);
         var facts = FactsFor(t);
         var before = t.Actions.Select(a => a.Read(fx.Context)).ToList();
+        var keys = KeysBefore(fx);
 
         var blocks = fx.Engine.Preflight(t, facts, Options);
         if (blocks.Count > 0)
@@ -72,6 +84,8 @@ public class CatalogRoundTripTests(ITestOutputHelper output)
         var after = t.Actions.Select(a => a.Read(fx.Context)).ToList();
         for (var i = 0; i < before.Count; i++)
             Assert.True(before[i]!.SameAs(after[i]!), $"{id}: {t.Actions[i].Describe(fx.Context)} is {after[i]?.Display} after undo, was {before[i]?.Display}");
+        // An empty key left behind reads like the missing one it replaced, so the keys are compared too.
+        Assert.Empty(fx.Registry.Keys().Except(keys));
         Assert.Null(fx.Store.Get(id));
     }
 

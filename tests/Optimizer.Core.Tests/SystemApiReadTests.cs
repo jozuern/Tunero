@@ -56,12 +56,35 @@ public class SystemApiReadTests(ITestOutputHelper output)
             var all = System.Diagnostics.Stopwatch.StartNew();
             engine.DetectAll(TweakCatalog.Current.Tweaks, facts);
             output.WriteLine($"DetectAll: {all.ElapsedMilliseconds} ms");
+
+            // The engine turns a read that throws into Unsupported (and logs it), so each action is read here once more
+            // without it, also of tweaks that do not apply to this PC. bcdedit and the Default profile need administrator
+            // rights: a run without them leaves those out and says so.
+            var failed = new List<string>();
+            foreach (var t in TweakCatalog.Current.Tweaks)
+                foreach (var a in engine.Expand(t))
+                {
+                    if (!DataPaths.ProcessIsElevated && a is BcdAction or RegistryAction { Hive: Hive.DefaultUser })
+                    {
+                        output.WriteLine($"not read without administrator rights: {t.Id} {a.TargetKey}");
+                        continue;
+                    }
+                    try
+                    {
+                        a.State(Ctx);
+                    }
+                    catch (Exception ex)
+                    {
+                        failed.Add($"{t.Id} {a.TargetKey}: {ex.Message}");
+                    }
+                }
+            // Which state each tweak has depends on this PC, so it is only written to the output: a read that finds nothing
+            // (Unsupported) is fine, one that throws is not.
+            Assert.Empty(failed);
         }
         finally
         {
             TestFolders.Delete(folder);
         }
-        // The assertion is that no read throws; which state each tweak has depends on this PC (one it lacks reads
-        // Unsupported), so the states are only written to the output.
     }
 }

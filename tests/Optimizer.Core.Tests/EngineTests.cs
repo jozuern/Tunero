@@ -274,7 +274,8 @@ public class EngineTests
         var t = T("power.turboRestore");
         await fx.Engine.ApplyAsync(t, Facts(), Expert);
         Assert.Equal(100u, fx.Power.Ac[(FakePower.Balanced, sub, max)]);
-        Assert.NotEmpty(fx.Power.Exports);
+        // The export is the manual way back, so it was made before the change.
+        Assert.Equal(99u, Assert.Single(fx.Power.Exports).Ac[(FakePower.Balanced, sub, max)]);
 
         fx.Power.Active = FakePower.High; // user switched plans in between
         fx.Engine.Revert(t);
@@ -302,7 +303,8 @@ public class EngineTests
         fx.Bcd.Values["useplatformclock"] = "Yes";
         var t = T("leftover.usePlatformClock");
         await fx.Engine.ApplyAsync(t, Facts(), Expert);
-        Assert.Single(fx.Bcd.Exports);
+        // For a PC that no longer starts: the export holds the configuration from before the change.
+        Assert.Equal("Yes", Assert.Single(fx.Bcd.Exports).Values["useplatformclock"]);
         Assert.False(fx.Bcd.Values.ContainsKey("useplatformclock"));
         fx.Engine.Revert(t);
         Assert.Equal("yes", fx.Bcd.Values["useplatformclock"]);

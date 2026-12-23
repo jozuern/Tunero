@@ -104,7 +104,7 @@ Tunero is built to be the only PC optimizer you need, and it says plainly where 
 
 ## Questions
 
-**Was this called PCOptimizer?** Yes, up to version 0.7.3. Links to the old repository address and the in-app update keep working, and the data folder with your backups moves to the new name on the first start.
+**Was this called PCOptimizer?** Yes, up to version 0.7.3. Links to the old repository address keep working, and the data folder with your backups moves to the new name on the first start. The in-app update of those versions finds a newer release but cannot install it: download `Tunero.exe` once by hand.
 
 **Why is tweak X not included?** Many popular tweaks do nothing on Windows 11, use settings nobody documents, or cost more than they bring. Search for it in the app (Ctrl+F) to see the reason; [docs/not-included.md](docs/not-included.md) lists them all with sources, including the ones earlier versions offered.
 

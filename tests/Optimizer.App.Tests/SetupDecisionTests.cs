@@ -23,7 +23,7 @@ public sealed class SetupDecisionTests : IDisposable
     private static readonly PackageInstall Winget = new(PackageManager.Winget, "jozuern.Tunero_Microsoft.Winget.Source_8wekyb3d8bbwe", @"C:\TuneroTest\Packages\jozuern.Tunero", Downloaded);
 
     private SetupDecision Decision(string? exe = Downloaded, bool published = true, bool elevated = true, PackageInstall? package = null,
-        bool adminOnly = false, string? newerInstalled = null, bool trusted = true) =>
+        bool adminOnly = false, string? newerInstalled = null, bool trusted = true, Action? whileChecking = null) =>
         new(new InstallFacts(exe, published, elevated, () => package, null), _settings, new SetupChecks(Installed,
             path =>
             {
@@ -34,6 +34,7 @@ public sealed class SetupDecisionTests : IDisposable
             path =>
             {
                 _checked.Add("signature");
+                whileChecking?.Invoke();
                 return trusted;
             },
             path => _refreshed.Add(path)));
@@ -109,8 +110,8 @@ public sealed class SetupDecisionTests : IDisposable
     [Fact]
     public async Task ARunningChangeDefersTheScreen()
     {
-        ChangeGate.Instance.Busy = true;
-        Assert.Equal(new SetupChoice(SetupOffer.None, true), await Decision().DecideAsync(true));
+        var decision = Decision(whileChecking: () => ChangeGate.Instance.Busy = true);
+        Assert.Equal(new SetupChoice(SetupOffer.None, true), await decision.DecideAsync(true));
         Assert.False(_settings.SetupDeclined);
     }
 

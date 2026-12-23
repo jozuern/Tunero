@@ -67,7 +67,6 @@ export const counts = {
   checks: count(/(\d+) read-only checks/),
   tweaks: catalog.length,
   apps: count(/(\d+) removable apps/),
-  cleanup: count(/(\d+) cleanup categories/),
 };
 
 export type CheckStatus = 'Ok' | 'Info' | 'Problem' | 'Unknown' | 'Unsupported';

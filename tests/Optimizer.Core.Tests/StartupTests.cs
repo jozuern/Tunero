@@ -510,7 +510,7 @@ public class StartupTests
         RegistryValue.Write(r, Hive.Machine, $@"{StartupScanner.Ifeo32}\game.exe", "Debugger", "string", @"C:\evil.exe");
         RegistryValue.Write(r, Hive.Machine, StartupScanner.Winlogon, "Taskman", "string", @"C:\evil.exe");
 
-        var all = new StartupScanner(r, fx.Tasks, null).ScanAll(includeServicesAndDrivers: false, includeWmi: false);
+        var all = new StartupScanner(r, fx.Tasks, null) { CommonStartupFolder = Path.Combine(fx.BackupRoot, "no-startup") }.ScanAll(includeServicesAndDrivers: false, includeWmi: false);
         StartupEntry One(StartupKind kind, Func<StartupEntry, bool>? where = null) => Assert.Single(all, e => e.Kind == kind && (where?.Invoke(e) ?? true));
 
         Assert.True(One(StartupKind.CommandAutoRun).Suspicious);

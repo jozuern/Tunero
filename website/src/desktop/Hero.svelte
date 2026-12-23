@@ -9,6 +9,7 @@
   import { animated, reducedMotion } from './motion.ts';
   import { playGuide } from './guide.ts';
   import { fill } from './app/appKeys.ts';
+  import { canTakeFocus, windowFrame } from './app/focus.ts';
   import Icon from './Icon.svelte';
 
   let {
@@ -52,7 +53,9 @@
 
   /**
    * The end card is a dialog: it takes the keyboard focus on its first action (Install), Escape closes it, and when it
-   * goes the focus returns where it was, unless something new took it (the comparison focuses its own handle).
+   * goes the focus returns where it was, unless something new took it (the comparison focuses its own handle). After the
+   * guided fix nothing had it (the button it was on left with its app): then the window in front gets it, else the
+   * headline's first button, else Start.
    */
   function dialog(node: HTMLElement) {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -68,7 +71,9 @@
         node.removeEventListener('keydown', onKeydown);
         requestAnimationFrame(() => {
           const lost = !document.activeElement || document.activeElement === document.body || node.contains(document.activeElement);
-          if (lost && opener?.isConnected) opener.focus({ preventScroll: true });
+          if (!lost) return;
+          const next = canTakeFocus(opener) ? opener : (windowFrame(store.focused) ?? document.querySelector<HTMLElement>('.hero .cta, .taskbar .start'));
+          next?.focus({ preventScroll: true });
         });
       },
     };

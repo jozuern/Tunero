@@ -34,11 +34,17 @@ export function onSoundChange(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** The audio context, made on the first sound after a click (browsers allow audio only then). */
+/**
+ * The audio context, or null when nothing may be heard yet: browsers let it run only after a click or a key on the page.
+ * Until then a sound is dropped, because a waiting context's clock stands still and plays all it was given at once later.
+ */
 function audio(): AudioContext | null {
   if (!enabled || typeof AudioContext === 'undefined') return null;
   context ??= new AudioContext();
-  if (context.state === 'suspended') void context.resume();
+  if (context.state === 'suspended') {
+    void context.resume();
+    if (navigator.userActivation?.hasBeenActive === false) return null;
+  }
   return context;
 }
 

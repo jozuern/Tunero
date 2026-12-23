@@ -45,6 +45,24 @@ public class UndoTests
         Assert.Equal(TweakState.RevertedByWindows, fx.Engine.DetectState(newer, Facts));
     }
 
+    /// <summary>A task that an update or its app removed since has nothing to restore: the undo succeeds and does not bring it back.</summary>
+    [Fact]
+    public async Task ATaskRemovedSinceTheChangeStaysRemoved()
+    {
+        using var fx = new EngineFixture();
+        const string path = @"\Vendor\Updater";
+        fx.Tasks.Enabled[path] = true;
+        var tweak = Tweak("test.task", new ScheduledTaskAction { Path = path, Enabled = false });
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(tweak, Facts, Options)).Outcome);
+        Assert.False(fx.Tasks.Enabled[path]);
+
+        fx.Tasks.Enabled.Remove(path);
+        var undo = fx.Engine.Revert(tweak);
+        Assert.True(undo.Success, string.Join("; ", undo.Errors));
+        Assert.Empty(fx.Tasks.Enabled);
+        Assert.Null(fx.Store.Get(tweak.Id));
+    }
+
     [Fact]
     public void ChangeOfARemovedTweakCanStillBeUndone()
     {

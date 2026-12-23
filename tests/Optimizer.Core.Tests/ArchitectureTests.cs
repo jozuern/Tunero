@@ -12,6 +12,7 @@ public partial class ArchitectureTests
     private static readonly Dictionary<string, string> AllowedToolRuns = new(StringComparer.OrdinalIgnoreCase)
     {
         ["BenchmarkHealthTests.cs"] = "cmd.exe starting ping to 127.0.0.1 (the output pipe, timeout and stop tests; a batch file and its marker in a temp folder)",
+        ["ReleaseTests.cs"] = "pwsh.exe running a copy of scripts/new-update-key.ps1 in a temp folder, where it writes throwaway keys",
         ["SelfUninstallTests.cs"] = "powershell.exe running the uninstall cleanup on temp folders and a Task Scheduler folder that does not exist",
         ["TestFolders.cs"] = "cmd.exe mklink /J creating a junction inside a temp folder",
         ["StorageViewModelTests.cs"] = "cmd.exe mklink /J creating a junction inside the test's temp folder (removed again without touching its target)",
@@ -48,6 +49,15 @@ public partial class ArchitectureTests
     [InlineData("AppServices services = new();", true)]
     [InlineData("Services = new AppServices(Engine.Context, Engine.Store, elevation, Engine.RestorePoints, Engine.ChangeLock, os);", false)]
     public void TheServicesGuardStopsOnlyTheRealConstructor(string code, bool real) => Assert.Equal(real, RealAppServices().IsMatch(code));
+
+    [Theory]
+    [InlineData("new SystemPowerManager()", true)]
+    [InlineData("new SystemMemoryAgent()", true)]
+    [InlineData("new RestorePointService(new FakeProcesses())", true)]
+    [InlineData("new Backup.RestorePointService(processes)", true)]
+    [InlineData("new FakeRestorePoints()", false)]
+    [InlineData("new SystemInfo(\"ASUS\", \"System Product Name\", [3], false, false, false)", false)]
+    public void TheAdapterGuardKnowsTheRealAdapters(string code, bool real) => Assert.Equal(real, RealAdapter().IsMatch(code));
 
     /// <summary>
     /// The app builds the real system adapters in one place, its services: every other class takes them from there, so a
@@ -307,7 +317,10 @@ public partial class ArchitectureTests
     [GeneratedRegex(@"new\s+AppServices\s*\(\s*\)|\bAppServices\s+\w+\s*=\s*new\s*\(\s*\)")]
     private static partial Regex RealAppServices();
 
-    /// <summary>The real adapter classes (SystemPowerManager, SystemBcdStore, SystemRegistryRoots and the others).</summary>
-    [GeneratedRegex(@"new System[A-Z][A-Za-z]*(Manager|Store|Scheduler|Roots|Runner|Settings)\(")]
+    /// <summary>
+    /// The real adapter classes (SystemPowerManager, SystemBcdStore, SystemRegistryRoots and the others), and
+    /// RestorePointService: it turns on System Protection and creates restore points through WMI itself, whatever runner it gets.
+    /// </summary>
+    [GeneratedRegex(@"new (System[A-Z][A-Za-z]*(Manager|Store|Scheduler|Roots|Runner|Settings|Agent)|([A-Za-z]+\.)*RestorePointService)\(")]
     private static partial Regex RealAdapter();
 }

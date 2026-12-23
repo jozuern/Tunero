@@ -9,6 +9,7 @@ test.describe('a browser that asks for German', () => {
     ['/', '/de/'],
     ['/classic/', '/de/classic/'],
     ['/classic/?x=1#faq', '/de/classic/?x=1#faq'],
+    ['/classic/#remove', '/de/classic/#entfernen'],
     ['/privacy/', '/de/datenschutz/'],
     ['/legal/', '/de/impressum/'],
   ]) {
@@ -70,4 +71,12 @@ test('a browser that asks for English keeps a German address, and German chosen 
   await expect(page).toHaveURL(/\/de\/classic\/$/);
   await page.goto('/privacy/');
   await expect(page).toHaveURL(/\/de\/datenschutz\/$/);
+});
+
+test('the link to the binding German legal notice is not a choice of language', async ({ page }) => {
+  await page.goto('/legal/');
+  await page.getByRole('link', { name: 'German version' }).click();
+  await expect(page).toHaveURL(/\/de\/impressum\/$/);
+  await page.goto('/classic/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });

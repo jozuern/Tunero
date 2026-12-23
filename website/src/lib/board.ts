@@ -35,6 +35,8 @@ export interface BoardRow {
 export interface UnratedCheck {
   id: string;
   title: string;
+  /** Its explanation page on GitHub, with the sources. */
+  page: string;
   why: 'access' | 'critical';
 }
 
@@ -82,14 +84,14 @@ export function ratingBoard(lang: Lang): Board {
     const title = pageTitle(lang, id);
     const fromMicrocode = microcode.get(id);
     if (fromMicrocode === 'critical') {
-      unrated.push({ id, title, why: 'critical' });
+      unrated.push({ id, title, page: docPage(lang, id), why: 'critical' });
       continue;
     }
     const levels = (fromMicrocode ?? checkImpacts(id)).slice().sort((a, b) => b - a);
     if (levels.length === 0) {
       // The game access panel shows what anti-cheats need; the app keeps it out of the rating.
       if (id !== 'G.access') throw new Error(`Check ${id} has no rating the site can read`);
-      unrated.push({ id, title, why: 'access' });
+      unrated.push({ id, title, page: docPage(lang, id), why: 'access' });
       continue;
     }
     const [highest, ...lower] = levels;

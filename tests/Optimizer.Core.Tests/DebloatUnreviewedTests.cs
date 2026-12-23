@@ -45,8 +45,14 @@ public class DebloatUnreviewedTests
     {
         var appx = CatalogData.Current.Appx;
         Assert.NotEmpty(appx.UnreviewedExcluded);
-        var reviewed = appx.Apps.First(e => appx.IsUnreviewedExcluded(e.Name));
-        var installed = new[] { new InstalledAppx(reviewed.Name, reviewed.Name + "_x", "1.0", false) };
-        Assert.Empty(DebloatService.Unreviewed(appx, installed));
+        var reviewed = appx.Apps.Where(e => appx.IsUnreviewedExcluded(e.Name)).ToList();
+        Assert.NotEmpty(reviewed);
+        Assert.All(reviewed, entry =>
+        {
+            var installed = new[] { new InstalledAppx(entry.Name, entry.Name + "_x", "1.0", false) };
+            Assert.Empty(DebloatService.Unreviewed(appx, installed));
+            var offered = Assert.Single(DebloatService.Offer(appx, installed, new Hardware.HardwareProfile { Os = TestData.Os() }, CatalogData.Current));
+            Assert.Same(entry, offered.Entry);
+        });
     }
 }

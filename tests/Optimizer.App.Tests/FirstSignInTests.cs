@@ -261,7 +261,6 @@ public sealed class FirstSignInTests : IDisposable
         Assert.Null(CommandLineApply.RecommendedPlan(pc, "turbo", null));
     }
 
-    /// <summary>An exe outside %WINDIR%\Setup\Tunero (here a temp folder with a valid file beside it) is no first sign-in: nothing happens.</summary>
     /// <summary>
     /// An installer that never ends (it waits for a window nobody sees) counts as not installed once its time is up, and the
     /// next app is installed: the window stayed busy for good, without a way to stop it or a result.
@@ -283,6 +282,7 @@ public sealed class FirstSignInTests : IDisposable
         Assert.False(await MainViewModel.InstalledAsync(app.Id, () => Task.FromResult<int?>(null)));
     }
 
+    /// <summary>An exe outside %WINDIR%\Setup\Tunero (here a temp folder with a valid file beside it) is no first sign-in: nothing happens.</summary>
     [Fact]
     public void FirstSignInIgnoredOutsideTheSetupFolder()
     {

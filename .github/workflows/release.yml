@@ -3,9 +3,9 @@
 # publish it by hand. The app's opt-in update check only sees published releases. The tag must match <Version> in
 # src/Optimizer.App/Optimizer.App.csproj.
 #
-# Code signing (CONTRIBUTING.md, Code signing): once the repository variable CODE_SIGNING_SUBJECT holds the subject of
-# the maintainer's Certum certificate, the tag run stops after the attestation with a draft that holds only
-# Tunero-unsigned.exe. The maintainer signs it on their PC (scripts/sign-release.ps1, which uploads Tunero.exe and runs
+# Code signing (CONTRIBUTING.md, Code signing): the repository variable CODE_SIGNING_SUBJECT holds the subject of the
+# maintainer's Certum certificate; without it no release is made. The tag run stops after the attestation with a draft
+# that holds only Tunero-unsigned.exe. The maintainer signs it on their PC (scripts/sign-release.ps1, which uploads Tunero.exe and runs
 # this workflow again on the tag). That second run builds nothing: it checks that Tunero-unsigned.exe is this tag's
 # attested build and that Tunero.exe carries a valid, timestamped signature by that subject and differs from the build
 # only by the signature (scripts/check-signed-build.ps1). Then it attests the signed exe, adds .sha256 and .sig and
@@ -109,30 +109,27 @@ jobs:
 
     env:
       TAG: ${{ github.ref_name }}
-      # Signing is on once this variable holds the certificate's subject, exactly as Get-AuthenticodeSignature shows it.
+      # The certificate's subject, exactly as Get-AuthenticodeSignature shows it.
       CODE_SIGNING_SUBJECT: ${{ vars.CODE_SIGNING_SUBJECT }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
 
     steps:
-    # unsigned: CODE_SIGNING_SUBJECT is not set; only a tag below 1.2.3 gets a release this way, every later one stops. await-signature: the tag run of a signed release, which ends
-    # with a draft holding Tunero-unsigned.exe. signed: the second run, which finishes that draft.
+    # await-signature: the tag run, which ends with a draft holding Tunero-unsigned.exe. signed: the second run, which
+    # finishes that draft. Every release is signed (README, website): without CODE_SIGNING_SUBJECT both stop, so a missing
+    # or renamed variable never publishes an unsigned exe that winget and Chocolatey would pass on.
     - name: Mode
       id: mode
       shell: pwsh
       run: |
         if ($env:GITHUB_REF -notmatch '^refs/tags/v\d+\.\d+\.\d+$') { Write-Error "Run this workflow from a version tag, not from $env:GITHUB_REF"; exit 1 }
-        $signing = [bool]$env:CODE_SIGNING_SUBJECT
-        $mode = if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { 'signed' } elseif ($signing) { 'await-signature' } else { 'unsigned' }
-        if ($mode -eq 'signed' -and -not $signing) { Write-Error "CODE_SIGNING_SUBJECT is not set: the second run is only for signed releases"; exit 1 }
-        # Releases from 1.2.3 on are signed (README, website): a missing or renamed variable must stop the release, not
-        # publish an unsigned exe that winget and Chocolatey would pass on.
-        if ($mode -eq 'unsigned' -and [version]$env:TAG.Substring(1) -ge [version]'1.2.3') { Write-Error "CODE_SIGNING_SUBJECT is not set: releases from 1.2.3 on are signed"; exit 1 }
+        if (-not $env:CODE_SIGNING_SUBJECT) { Write-Error "CODE_SIGNING_SUBJECT is not set: every release is signed"; exit 1 }
+        $mode = if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { 'signed' } else { 'await-signature' }
         "mode=$mode" | Out-File -Encoding utf8 -Append $env:GITHUB_OUTPUT
         "Mode: $mode" | Out-File -Encoding utf8 -Append $env:GITHUB_STEP_SUMMARY
 
     - name: Download exe
-      if: steps.mode.outputs.mode != 'signed'
+      if: steps.mode.outputs.mode == 'await-signature'
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
       with:
         name: release-exe
@@ -185,7 +182,7 @@ jobs:
         subject-path: release/Tunero.exe
 
     - name: Checksum and update signature
-      if: steps.mode.outputs.mode != 'await-signature'
+      if: steps.mode.outputs.mode == 'signed'
       shell: pwsh
       env:
         UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
@@ -209,17 +206,15 @@ jobs:
     # update-key.pem and the offline backup key update-key-backup.pem, used only if the first is lost). A step of its
     # own, so the script never sees the signing key.
     - name: Check the update signature
-      if: steps.mode.outputs.mode != 'await-signature'
+      if: steps.mode.outputs.mode == 'signed'
       shell: pwsh
       run: |
         try { $null = ./key/scripts/verify-release.ps1 -Version $env:TAG.TrimStart('v') -Folder release -KeyFolder key/src/Optimizer.Core/Updates }
         catch { Write-Error "UPDATE_SIGNING_KEY is not the app's key: $($_.Exception.Message)"; exit 1 }
 
     - name: Draft release
-      if: steps.mode.outputs.mode != 'signed'
+      if: steps.mode.outputs.mode == 'await-signature'
       shell: pwsh
-      env:
-        MODE: ${{ steps.mode.outputs.mode }}
       # The notes are the version's section of CHANGELOG.md ("## 1.0.0" up to the next "## "): a release without one stops
       # here, so "Unreleased" is renamed before the tag, not forgotten.
       run: |
@@ -230,15 +225,10 @@ jobs:
         $end = [Array]::FindIndex($lines, $start + 1, [Predicate[string]]{ param($l) $l -match '^## ' })
         if ($end -lt 0) { $end = $lines.Count }
         ($lines[($start + 1)..($end - 1)] -join "`n").Trim() | Set-Content -Encoding utf8 notes.md
-        if ($env:MODE -eq 'await-signature') {
-          Move-Item release/Tunero.exe release/Tunero-unsigned.exe
-          gh release create $env:TAG release/Tunero-unsigned.exe --draft --verify-tag --title "Tunero $env:TAG" --notes-file notes.md
-          if ($LASTEXITCODE -ne 0) { Write-Error "draft not created"; exit 1 }
-          "Draft with Tunero-unsigned.exe. Next: connect SimplySign Desktop and run  pwsh scripts/sign-release.ps1 -Version $version" | Out-File -Encoding utf8 -Append $env:GITHUB_STEP_SUMMARY
-        } else {
-          gh release create $env:TAG release/Tunero.exe release/Tunero.exe.sha256 release/Tunero.exe.sig --draft --verify-tag --title "Tunero $env:TAG" --notes-file notes.md
-          if ($LASTEXITCODE -ne 0) { Write-Error "draft not created"; exit 1 }
-        }
+        Move-Item release/Tunero.exe release/Tunero-unsigned.exe
+        gh release create $env:TAG release/Tunero-unsigned.exe --draft --verify-tag --title "Tunero $env:TAG" --notes-file notes.md
+        if ($LASTEXITCODE -ne 0) { Write-Error "draft not created"; exit 1 }
+        "Draft with Tunero-unsigned.exe. Next: connect SimplySign Desktop and run  pwsh scripts/sign-release.ps1 -Version $version" | Out-File -Encoding utf8 -Append $env:GITHUB_STEP_SUMMARY
 
     # The second run: the checked exe replaces the uploaded one (the same file), its checksum and update signature join
     # it, and the unsigned build leaves the draft.

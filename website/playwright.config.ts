@@ -3,7 +3,8 @@
 // Playwright brings its own Chromium (npx playwright install chromium); CHROMIUM_PATH names another one instead.
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4321;
+// Not 4321, Astro's own default: with `npm run dev` open, the tests would find that server and test it instead of dist/.
+const port = 4329;
 
 export default defineConfig({
   testDir: 'e2e',

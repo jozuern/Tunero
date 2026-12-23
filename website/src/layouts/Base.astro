@@ -1,6 +1,6 @@
 ---
 import '../styles/tokens.css';
-import { t, localPath, type Lang } from '../i18n/index.ts';
+import { t, localPath, questionAnchors, type Lang } from '../i18n/index.ts';
 import { phoneQuery } from '../lib/phone.ts';
 import { download, operator } from '../lib/repo.ts';
 import { storageKeys as keys } from '../lib/storage-keys.ts';
@@ -65,12 +65,12 @@ const structured = software && JSON.stringify({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     {(phoneTo || germanTo) && (
-      <script is:inline define:vars={{ phoneTo: phoneTo ?? null, phoneQuery, germanTo, germanPhoneTo, langKey: keys.lang }}>
+      <script is:inline define:vars={{ phoneTo: phoneTo ?? null, phoneQuery, germanTo, germanPhoneTo, langKey: keys.lang, questions: questionAnchors }}>
         // Before anything paints. An English page goes to its German version for a visitor whose browser asks for
-        // German before English, unless they chose a language here before (a click on a language link, below). Never
+        // German before English, unless they chose a language here before (a click on a language switch, below). Never
         // the other way: a German address was asked for by name, and search engines, which read in English, have to
         // reach it. Phones get the classic page instead of the demo PC. The query and the hash (a search result's
-        // #faq) go along.
+        // #faq) go along; a question's anchor changes to the German one.
         (() => {
           let german = false;
           if (germanTo) {
@@ -83,7 +83,8 @@ const structured = software && JSON.stringify({
           }
           const phone = phoneTo !== null && matchMedia(phoneQuery).matches;
           const to = phone ? (german ? germanPhoneTo : phoneTo) : german ? germanTo : null;
-          if (to) location.replace(to + location.search + location.hash);
+          const pair = german && questions.find(([english]) => location.hash === '#' + english);
+          if (to) location.replace(to + location.search + (pair ? '#' + pair[1] : location.hash));
         })();
       </script>
     )}
@@ -101,10 +102,11 @@ const structured = software && JSON.stringify({
         try { motion = localStorage.getItem(keys.motion); } catch {}
         const reduce = motion === 'off';
         document.documentElement.dataset.motion = reduce ? 'reduce' : 'full';
-        // A click on a language link (the classic page's switch, the demo's Settings) is the visitor's choice of
-        // language: it is kept and wins over the browser's from then on.
+        // A click on a language switch (the classic page's, the demo's Settings: data-lang-choice) is the visitor's choice
+        // of language: it is kept and wins over the browser's from then on. Any other link to a page in the other language
+        // (the legal notice's to the binding German text) chooses nothing.
         document.addEventListener('click', (event) => {
-          const link = event.target instanceof Element ? event.target.closest('a[hreflang]') : null;
+          const link = event.target instanceof Element ? event.target.closest('a[data-lang-choice]') : null;
           const chosen = link && link.getAttribute('hreflang');
           if (chosen === 'en' || chosen === 'de') try { localStorage.setItem(keys.lang, chosen); } catch {}
         });

@@ -53,8 +53,14 @@ public sealed class DialogTextTests
     public void TheQuestionAsksWmiNothingOnTheWindowsThread()
     {
         var dialogs = new FakeDialogs();
-        new ChangeRunner.Protection(new ThrowingRestorePoints()).Ask(dialogs);
-        Assert.Equal([false], dialogs.RestorePointQuestions);
+        var points = new FakeRestorePoints { Enabled = true };
+        var protection = new ChangeRunner.Protection(points);
+        // Nothing was read yet, so the question does not know that protection is on; after Read it keeps what that found.
+        protection.Ask(dialogs);
+        protection.Read();
+        points.Enabled = false;
+        protection.Ask(dialogs);
+        Assert.Equal([false, true], dialogs.RestorePointQuestions);
     }
 
     /// <summary>

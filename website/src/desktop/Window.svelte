@@ -6,6 +6,7 @@
   import Icon from './Icon.svelte';
   import TuneroMark from './TuneroMark.svelte';
   import type { IconName } from './icons.ts';
+  import { canTakeFocus, handOff, windowFrame } from './app/focus.ts';
 
   let {
     id,
@@ -26,12 +27,15 @@
   const frame = $derived(store.windows[id]);
   let element: HTMLElement;
 
-  // Focus moves into the window when it opens and back to where it came from when it closes.
+  // Focus moves into the window when it opens and back to where it came from when it closes. What opened it is often gone
+  // by then (the headline and Start leave when a window opens) or was the page itself (a restored window): then it goes to
+  // the window now in front, else to this window's taskbar button, never to the page.
   onMount(() => {
     const opener = document.activeElement as HTMLElement | null;
     element.focus({ preventScroll: true });
     return () => {
-      if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+      // Once the page has updated: until then the store still names this window as the one in front.
+      void handOff(null, () => (canTakeFocus(opener) ? opener : (windowFrame(store.focused) ?? document.querySelector<HTMLElement>(`[data-taskbar="${id}"]`))));
     };
   });
 

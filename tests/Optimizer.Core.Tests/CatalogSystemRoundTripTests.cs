@@ -110,6 +110,7 @@ public class CatalogSystemRoundTripTests(ITestOutputHelper output)
         var facts = FactsFor(t);
         var targets = fx.Engine.Expand(t);
         var before = targets.Select(a => a.Read(fx.Context)).ToList();
+        var keys = CatalogRoundTripTests.KeysBefore(fx);
 
         var blocks = fx.Engine.Preflight(t, facts, Options);
         if (blocks.Count > 0)
@@ -129,6 +130,33 @@ public class CatalogSystemRoundTripTests(ITestOutputHelper output)
         for (var i = 0; i < before.Count; i++)
             Assert.True(before[i] is null ? after[i] is null : after[i] is not null && before[i]!.SameAs(after[i]!),
                 $"{id}: {targets[i].Describe(fx.Context)} is {after[i]?.Display} after undo, was {before[i]?.Display}");
+        Assert.Empty(fx.Registry.Keys().Except(keys));
         Assert.Null(fx.Store.Get(id));
+    }
+
+    public static TheoryData<string> TokenTweaks()
+    {
+        var data = new TheoryData<string>();
+        foreach (var t in TweakCatalog.Current.Tweaks.Where(t => !t.Hidden && t.Actions.Any(a => a is RegistryTokenAction))) data.Add(t.Id);
+        return data;
+    }
+
+    /// <summary>
+    /// The value lists on an account that never had them: <see cref="Prepare"/> always writes one, but there the value and
+    /// its key are missing. The undo removes both again.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(TokenTweaks))]
+    public async Task AValueListThatWasNotThereIsGoneAfterUndo(string id)
+    {
+        using var fx = new EngineFixture(NicGuid);
+        var t = TweakCatalog.Current.Tweaks.Single(x => x.Id == id);
+        var facts = FactsFor(t);
+        var keys = CatalogRoundTripTests.KeysBefore(fx);
+
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, facts, Options)).Outcome);
+        Assert.NotEmpty(fx.Registry.Keys().Except(keys));
+        Assert.True(fx.Engine.Revert(t).Success);
+        Assert.Empty(fx.Registry.Keys().Except(keys));
     }
 }

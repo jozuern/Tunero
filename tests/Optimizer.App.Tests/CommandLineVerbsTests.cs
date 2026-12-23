@@ -74,7 +74,7 @@ public sealed partial class CommandLineVerbsTests
 
     /// <summary>
     /// The developer switches are read where they are used (<c>args.Has("--x")</c>, <c>args.Value("--x")</c>, mostly in
-    /// App.Developer.cs), not from the table above, so their help is kept by hand: every switch the app reads is in
+    /// App.Developer.cs, or through a constant, <c>args.Has(SingleInstance.Uninstall)</c>), not from the table above, so their help is kept by hand: every switch the app reads is in
     /// CONTRIBUTING's Developer switches tables or README's Command line table, and every switch those tables name is
     /// still read (by such a call, as a verb or switch of <see cref="CommandLineVerbs"/>, or as a "--x" constant).
     /// </summary>
@@ -90,23 +90,62 @@ public sealed partial class CommandLineVerbsTests
         commandLine = commandLine[..commandLine.IndexOf("\n## ", 3, StringComparison.Ordinal)];
         var documented = TableSwitches(developer).Concat(TableSwitches(commandLine)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var read = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var constants = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var sources = new List<(string Text, bool IsApp)>();
         foreach (var file in Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 || file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)) continue;
-            var text = File.ReadAllText(file);
-            if (file.StartsWith(Path.Combine(Root, "src", "Optimizer.App") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                read.UnionWith(SwitchRead().Matches(text).Select(m => m.Groups[1].Value));
-            constants.UnionWith(SwitchConstant().Matches(text).Select(m => m.Groups[1].Value));
+            sources.Add((File.ReadAllText(file), file.StartsWith(Path.Combine(Root, "src", "Optimizer.App") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)));
         }
+        var constants = sources.SelectMany(s => SwitchConstants(s.Text)).ToList();
+        var read = sources.Where(s => s.IsApp).SelectMany(s => SwitchesRead(s.Text, constants)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Assert.Contains("--screenshot", read);
+        Assert.Contains(SingleInstance.Uninstall, read); // through a constant
 
         Assert.Empty(read.Where(s => !documented.Contains(s)).Order(StringComparer.Ordinal));
-        var known = read.Concat(constants).Concat(CommandLineVerbs.Verbs.Select(v => v.Name)).Concat(CommandLineVerbs.Switches.Select(s => s.Name))
+        var known = read.Concat(constants.Select(c => c.Value)).Concat(CommandLineVerbs.Verbs.Select(v => v.Name)).Concat(CommandLineVerbs.Switches.Select(s => s.Name))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         Assert.Empty(documented.Where(s => !known.Contains(s)).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// A switch read through a constant counts as read, by the class that declares the constant: two are called "Switch".
+    /// Names that are no "--x" constant (a verb's own Name, the hardware report's values) are no switches.
+    /// </summary>
+    [Fact]
+    public void ASwitchReadThroughAConstantIsFound()
+    {
+        const string first = "public static class First\n{\n    public const string Switch = \"--first\";\n    bool Own(CliArgs args) => args.Has(Switch) || args.Has(\"--literal\");\n}";
+        const string second = "internal sealed class Second\n{\n    public const string Switch = \"--second\";\n}";
+        const string reader = "var a = args.Value(Services.Second.Switch); var b = args.Has(v.Name); var c = f.Value(true); var d = args.Has(Switch);";
+        List<(string Class, string Name, string Value)> constants = [.. SwitchConstants(first), .. SwitchConstants(second)];
+        Assert.Equal(["--first", "--literal"], SwitchesRead(first, constants).Order(StringComparer.Ordinal));
+        Assert.Equal(["--second"], SwitchesRead(reader, constants));
+    }
+
+    /// <summary>The "--x" constants a source file declares, each with its class.</summary>
+    private static IEnumerable<(string Class, string Name, string Value)> SwitchConstants(string text)
+    {
+        var classes = TypeDeclaration().Matches(text);
+        return SwitchConstant().Matches(text).Select(m =>
+            (classes.LastOrDefault(c => c.Index < m.Index)?.Groups[1].Value ?? "", m.Groups[1].Value, m.Groups[2].Value));
+    }
+
+    /// <summary>The switches a source file reads, by their text or through a constant (Class.Name, or a bare name of the file's own classes).</summary>
+    private static IEnumerable<string> SwitchesRead(string text, IReadOnlyList<(string Class, string Name, string Value)> constants)
+    {
+        var own = SwitchConstants(text).ToList();
+        foreach (Match m in SwitchRead().Matches(text))
+        {
+            if (m.Groups[1].Success)
+            {
+                yield return m.Groups[1].Value;
+                continue;
+            }
+            var parts = m.Groups[2].Value.Split('.');
+            var found = parts.Length > 1 ? constants.Where(c => c.Class == parts[^2] && c.Name == parts[^1]) : own.Where(c => c.Name == parts[0]);
+            foreach (var constant in found) yield return constant.Value;
+        }
     }
 
     /// <summary>Every "--name" inside `code` on the table lines of a section (several per cell: "`--confirm <id> --confirm-shot <file>`").</summary>
@@ -115,11 +154,14 @@ public sealed partial class CommandLineVerbsTests
             .SelectMany(l => CodeSpan().Matches(l))
             .SelectMany(span => SwitchName().Matches(span.Groups[1].Value).Select(m => m.Value));
 
-    [GeneratedRegex(@"\.(?:Has|Value)\(""(--[a-z0-9-]+)""\)")]
+    [GeneratedRegex(@"\.(?:Has|Value)\((?:""(--[a-z0-9-]+)""|((?:\w+\.)*\w+))\)")]
     private static partial Regex SwitchRead();
 
-    [GeneratedRegex(@"const string \w+ = ""(--[a-z0-9-]+)""")]
+    [GeneratedRegex(@"const string (\w+) = ""(--[a-z0-9-]+)""")]
     private static partial Regex SwitchConstant();
+
+    [GeneratedRegex(@"^\s*(?:(?:public|internal|private|protected|static|sealed|abstract|partial|readonly)\s+)*(?:class|struct|record(?:\s+(?:class|struct))?)\s+(\w+)", RegexOptions.Multiline)]
+    private static partial Regex TypeDeclaration();
 
     [GeneratedRegex("`([^`]*)`")]
     private static partial Regex CodeSpan();

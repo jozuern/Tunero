@@ -46,7 +46,6 @@ const en = {
     startup: ['Game launcher', 'Chat', 'RGB control', 'Cloud sync', 'Updater', 'Music', 'Peripheral tool', 'Screenshot tool', 'Voice chat'],
   },
   classic: {
-    heading: 'Tunero',
     claim: 'Built to be the only PC optimizer you need.',
     lead: 'Tunero scans your PC for what costs your games frame rate and fixes what it can. It is built to replace the tweak tools, debloat scripts, startup managers and cleaners you would otherwise collect. Every change is explained with sources, and every setting it changes is backed up first and can be undone.',
     nav: 'Site',
@@ -122,7 +121,7 @@ const en = {
       'Checks and tweaks share one scale from 0 to 5. The biggest gains come from problems the scan finds, such as a monitor below its refresh rate or a processor stuck at its base clock.',
       `${matter} of the ${tweaks} tweaks can matter for games, some only on certain PCs: Restore processor turbo rates 4 where the power plan holds the processor at its base clock, and 0 everywhere else. The app rates each tweak for your PC.`,
     ],
-    all: (checks: number, tweaks: number) => `All ${checks} checks and ${tweaks} tweaks, each at its highest rating. Every name links to its explanation page with sources.`,
+    all: (checks: number, tweaks: number) => `All ${checks} checks and ${tweaks} tweaks, each rated one at its highest rating. Every name links to its explanation page with sources.`,
     rowLabel: (level: number) => `Rated ${level}`,
     checks: 'Problems the scan finds',
     top: 'It fixes them or tells you how.',
@@ -188,7 +187,7 @@ const en = {
       {
         id: 'remove',
         q: 'Can I remove it completely?',
-        a: 'Settings > Uninstall offers to undo every change first, then removes Tunero with its data folder and entries, also a copy from winget, Chocolatey or Scoop. Uninstall under Windows Settings > Apps does the same. If you uninstall with the package manager directly, your changes stay: undo them on the Changes page first.',
+        a: 'Settings > Uninstall offers to undo every change first, then removes Tunero with its data folder and entries, also a copy from winget, Chocolatey or Scoop. For a copy installed in Program Files, Uninstall under Windows Settings > Apps does the same. If you remove a copy from winget, Chocolatey or Scoop there or with the package manager directly, your changes and the data folder stay: first undo the changes on the Changes page and turn off Apply my changes again in Settings.',
       },
       {
         id: 'help',
@@ -228,7 +227,7 @@ const en = {
         heading: 'In short',
         paragraphs: [
           ['This website sets no cookies, uses no analytics and no ads, and loads no fonts, scripts or images from other servers. It is made of static files.'],
-          ['The website follows the language setting of your browser (German pages when it prefers German over English) and keeps the language you switch to yourself. The demo PC on the start page keeps the theme you pick, whether you turned its animation effects and its sound on or off, whether you have seen its start animation, and what you changed on it. What is kept stays in the storage of your browser and is never sent anywhere. Storing it needs no consent under § 25 (2) no. 2 TDDDG, because the website needs it to work the way you set it; you can delete it at any time in the site data of your browser.'],
+          ['The website follows the language setting of your browser (German pages when it prefers German over English) and keeps the language you switch to yourself. The demo PC on the start page keeps the theme you pick, whether you turned its animation effects and its sound on or off, whether you have seen its start animation, whether you ran the scan, which window was in front, and what you changed on it. What is kept stays in the storage of your browser and is never sent anywhere. Storing it needs no consent under § 25 (2) no. 2 TDDDG, because the website needs it to work the way you set it; you can delete it at any time in the site data of your browser.'],
         ],
       },
       {

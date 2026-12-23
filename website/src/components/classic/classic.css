@@ -258,6 +258,11 @@ a.language:hover {
   opacity: 0.85;
 }
 
+/* The browser's own rule for hidden loses to any display set here (the Copy buttons without JavaScript). */
+.classic [hidden] {
+  display: none !important;
+}
+
 .classic .standard {
   display: inline-flex;
   align-items: center;

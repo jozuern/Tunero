@@ -50,6 +50,28 @@ internal sealed class SandboxRegistry : IRegistryRoots, IDisposable
         }
     }
 
+    /// <summary>
+    /// Every key of the sandbox by its path, without the hives and the keys directly under them (SOFTWARE, SYSTEM): those
+    /// always exist on a real PC, so an undo never removes them, but the sandbox starts without them.
+    /// </summary>
+    public IReadOnlyList<string> Keys()
+    {
+        var keys = new List<string>();
+        void Add(RegistryKey parent, string path, int depth)
+        {
+            foreach (var name in parent.GetSubKeyNames())
+            {
+                var full = path.Length == 0 ? name : $@"{path}\{name}";
+                if (depth > 1) keys.Add(full);
+                using var key = parent.OpenSubKey(name);
+                if (key is not null) Add(key, full, depth + 1);
+            }
+        }
+        using var root = Registry.CurrentUser.OpenSubKey(_root);
+        if (root is not null) Add(root, "", 0);
+        return keys;
+    }
+
     public void Dispose() => Registry.CurrentUser.DeleteSubKeyTree(_root, throwOnMissingSubKey: false);
 }
 
@@ -82,7 +104,8 @@ internal sealed class FakePower : IPowerManager
     public Dictionary<Guid, string> SchemeNames { get; } = new() { [Balanced] = "Balanced", [High] = "High performance" };
     public Dictionary<(Guid, Guid, Guid), uint> Ac { get; } = [];
     public Dictionary<(Guid, Guid, Guid), uint> Dc { get; } = [];
-    public List<string> Exports { get; } = [];
+    /// <summary>Each export with the mains values the file would hold: a copy, so a test sees whether it came before the change.</summary>
+    public List<(string File, Dictionary<(Guid, Guid, Guid), uint> Ac)> Exports { get; } = [];
 
     public Guid ActiveScheme() => Active;
     public uint? ReadAc(Guid s, Guid g, Guid k) => SchemeNames.ContainsKey(s) ? Ac.GetValueOrDefault((s, g, k), 50u) : null;
@@ -101,7 +124,7 @@ internal sealed class FakePower : IPowerManager
 
     public void Delete(Guid s) => SchemeNames.Remove(s);
     public IReadOnlyList<(Guid Id, string Name)> Schemes() => SchemeNames.Select(kv => (kv.Key, kv.Value)).ToList();
-    public void Export(Guid scheme, string file) => Exports.Add(file);
+    public void Export(Guid scheme, string file) => Exports.Add((file, new(Ac)));
 
     public bool? Hibernation { get; set; } = true;
     public bool? HibernationSupported() => Hibernation;
@@ -110,18 +133,26 @@ internal sealed class FakePower : IPowerManager
 internal sealed class FakeBcd : IBcdStore
 {
     public Dictionary<string, string> Values { get; } = new(StringComparer.OrdinalIgnoreCase);
-    public List<string> Exports { get; } = [];
+    /// <summary>Each export with the values the file would hold: a copy, so a test sees whether it came before the change.</summary>
+    public List<(string File, Dictionary<string, string> Values)> Exports { get; } = [];
     public IReadOnlyDictionary<string, string> CurrentValues() => Values;
     public void Set(string element, string value) => Values[element] = value;
     public void Delete(string element) => Values.Remove(element);
-    public void Export(string file) => Exports.Add(file);
+    public void Export(string file) => Exports.Add((file, new(Values, Values.Comparer)));
 }
 
 internal sealed class FakeTasks : ITaskScheduler
 {
     public Dictionary<string, bool> Enabled { get; } = new(StringComparer.OrdinalIgnoreCase);
     public bool? IsEnabled(string path) => Enabled.TryGetValue(path, out var e) ? e : null;
-    public void SetEnabled(string path, bool enabled) => Enabled[path] = enabled;
+
+    /// <summary>Like the real adapter: a task that is not there is not created.</summary>
+    public void SetEnabled(string path, bool enabled)
+    {
+        if (!Enabled.ContainsKey(path) && !Xml.ContainsKey(path) && !Listed.Any(t => t.Path.Equals(path, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException($"no task {path}");
+        Enabled[path] = enabled;
+    }
 
     public List<ScheduledTaskInfo> Listed { get; } = [];
     public IReadOnlyList<ScheduledTaskInfo> List() => Listed.Select(t => t with { Enabled = Enabled.GetValueOrDefault(t.Path, t.Enabled) }).ToList();

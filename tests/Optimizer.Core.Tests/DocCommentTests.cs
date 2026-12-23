@@ -14,7 +14,7 @@ public partial class DocCommentTests
     public void EverySummaryBelongsToOneMember()
     {
         var problems = new List<string>();
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoPaths.Root, "src"), "*.cs", SearchOption.AllDirectories))
+        foreach (var file in new[] { "src", "tests" }.SelectMany(f => Directory.EnumerateFiles(Path.Combine(RepoPaths.Root, f), "*.cs", SearchOption.AllDirectories)))
         {
             if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                 || file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)) continue;

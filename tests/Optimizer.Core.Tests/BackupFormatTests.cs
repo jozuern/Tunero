@@ -308,6 +308,15 @@ public class BackupFormatTests : IDisposable
         {
             var now = action.Read(fx.Context);
             Assert.True(now is not null && now.SameAs(entry.Original), $"{fixture} {entry.TargetKey}: {now?.Display} after undo, was {entry.Original.Display}");
+            // "missingKeys:n" is how an earlier version stored that its change created n keys; the literal on purpose, since a
+            // missing value reads the same with and without them. The undo never removes a key directly under the hive.
+            if (action is RegistryAction r && entry.Original.Kind?.Split(':') is ["missingKeys", var n] && int.Parse(n) is > 0 and var created)
+            {
+                var path = r.Path.Split('\\');
+                var top = string.Join('\\', path.Take(Math.Max(2, path.Length - created + 1)));
+                using var left = fx.Registry.Open(r.Hive, top, writable: false);
+                Assert.True(left is null, $"{fixture} {entry.TargetKey}: the created key {top} is still there after undo");
+            }
         }
         Assert.Null(fx.Store.Get(backup.TweakId));
     }

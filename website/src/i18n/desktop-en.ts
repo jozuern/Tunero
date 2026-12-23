@@ -42,8 +42,6 @@ const desktopEn = {
     home: 'Home',
     thisPc: 'This PC',
     folder: 'Why trust it',
-    pick: 'Select a file to preview it.',
-    open: 'Open',
     syncAd: { title: 'Your files are not backed up', body: 'Turn on cloud backup to protect your Desktop, Documents and Pictures.', action: 'Turn on', hint: 'Opens Tunero on the tweak that turns this ad off' },
   },
   notepad: {

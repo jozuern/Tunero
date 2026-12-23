@@ -8,13 +8,15 @@ What is still open. What needs real hardware or another Windows setup than the t
 
 ## VM rows without a result
 
-All in [vm-test-plan.md](vm-test-plan.md). Each batch needs a few hours in PCO-Test.
+All in [vm-test-plan.md](vm-test-plan.md), where every row with an empty Result is open; this list is a selection of them, plus rows to run again. Each batch needs a few hours in PCO-Test.
 
+- **Run first** (they delete files or test who may reach what; none has a result yet): "Cleanup", "Storage: Recycle", "Storage: refused", "Data folder", "Two Windows accounts", "OneDrive", "Reset detection" and "Desktop program uninstaller".
+- **Can run now that newer releases are out:** the Update now step of "FAT32 and exFAT drives" (from 1.7.0 to the newest release) and the update step of "winget install and update" (winget has 1.7.0, 1.8.1 and 1.8.2).
 - **Needs the owner** (from the batch of 2026-12-17):
   - "Health": on a PC with a graphics card (PresentMon sees no frames in PCO-Test), three A runs of a game, another program picked and the game again, Tunero and Windows restarted, then Clear.
   - "Remove apps" (optional): sign in once with a new local account; Microsoft News must be missing.
 - **Run again after the fixes of 2026-12-17:** "Restore point check with System Protection on D: only", the PawnIO steps of "Health", and "Remove apps" with its app rows reached through UI Automation.
-- **Waits for something:** the Update now step of "FAT32 and exFAT drives" needs 1.7.0 updating to 1.8.0; the `--build-media` step of "One window under another name" needs an hour-long media build; "Hibernation value missing" needs a PC or VM with hibernation (PCO-Test has none).
+- **Waits for something:** the `--build-media` step of "One window under another name" needs an hour-long media build; "Hibernation value missing" needs a PC or VM with hibernation (PCO-Test has none).
 - **What the code alone cannot settle** (section 1): "Restore point frequency after a feature update" (a needless restore point question if the update removes the value while its backup stays).
 - **Pages and features:** "Overview link to the recommended changes" (needs a PC with recommendations), "Laptop screen", "Text size" (elevated with a separate administrator account, a change of Windows' Text size while Tunero runs), "Set back to Windows default", the new steps of the Tools row, and the refusal of Save snapshot while the Startup list loads (it loads too fast in PCO-Test).
 - **Previews:** `office.clipboardHistoryOn` stays undocumented and a preview until its row in the preview table passes. `security.deviceEncryptionPrevented` (No automatic device encryption, Expert) writes `PreventDeviceEncryption = 1` on a running system; the install media option that set the same value offline was removed because the PC still came out encrypted (section 7). Run its row in the preview table on a fresh install before encryption starts, and keep the preview mark until it passes.
@@ -29,5 +31,5 @@ All in [vm-test-plan.md](vm-test-plan.md). Each batch needs a few hours in PCO-T
 
 ## Website dependencies
 
-- **`deepmerge` 4.3.1** (prototype poisoning, low) comes only through `@sveltejs/vite-plugin-svelte`, which merges its defaults with our config files at build time; nothing reaches the site, and no fixed version exists. The Dependabot alert is dismissed as a tolerable risk; take the fixed version once one is out.
+- **`css-select`:** an `overrides` entry in `website/package.json` forces 7.0.0, which brings `domutils` 4.1.2 (two high and four moderate advisories in 3.x, fixed in 4.1.0), because `svgo` 4.1.0 under `astro` asks for `^6.0.0`. Checked on 2026-12-23: svgo's selector plugins, the site's build and its tests pass with it. Build time only, nothing of it reaches the site. Remove the entry once svgo asks for 7.x itself.
 - **`css-what`:** an `overrides` entry in `website/package.json` forces 8.1.0 (three moderate advisories in 7.x) because `svgo` 4.1.0 under `astro` asks for `^7.0.0`. Remove the entry once svgo and its `css-select` ask for 8.x themselves.

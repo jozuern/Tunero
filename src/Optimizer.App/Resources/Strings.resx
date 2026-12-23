@@ -440,7 +440,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Startup_NoPublisher" xml:space="preserve">
     <value>Publisher unknown</value>
   </data>
-  <data name="Startup_NoPublisherLine" xml:space="preserve"><value>no publisher</value></data>
+  <data name="Startup_NoPublisherLine" xml:space="preserve"><value>publisher unknown</value></data>
   <data name="Startup_UnknownProgramLine" xml:space="preserve"><value>program not known</value></data>
   <data name="Startup_HardwareVendorLine" xml:space="preserve"><value>hardware vendor, through Microsoft's driver signing</value></data>
   <data name="Startup_ReadOnly" xml:space="preserve">

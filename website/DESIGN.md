@@ -159,8 +159,9 @@ copies the link to open on a PC.
 ## Language
 
 English at `/`, German at `/de/`. An English page sends a visitor on to its German version when their browser asks for
-German before English (`navigator.languages`), before anything paints (`Base.astro`). A click on a language link (the
-classic page's switch, the demo's Settings) is kept in localStorage (`lang`) and wins from then on. Never the other
+German before English (`navigator.languages`), before anything paints (`Base.astro`). A click on a language switch
+(`data-lang-choice`: the classic page's, the demo's Settings) is kept in localStorage (`lang`) and wins from then on; any
+other link to a German page chooses nothing. A question's anchor changes to the German one on the way. Never the other
 way: a German address was asked for by name, and search engines, which read in English, have to reach it.
 
 ## Accessibility and motion
@@ -169,7 +170,8 @@ way: a German address was asked for by name, and search engines, which read in E
   point). Settings > Accessibility > Animation effects turns it off (localStorage `motion`): no boot, a still
   wallpaper, no shatter, the guided fix applies at once, instant window and rewind transitions.
 - Every window, icon and control is reachable by keyboard; Esc closes the active window; focus moves into a window
-  when it opens. Windows are `role="dialog"` with their title as label.
+  when it opens and back when it closes: to what opened it, else to the window in front, else to its taskbar button, never
+  to the page. Windows are `role="dialog"` with their title as label.
 - Text contrast meets WCAG AA in both themes; the shader never sits behind body text without a solid surface.
 
 ## Tech
@@ -192,7 +194,8 @@ way: a German address was asked for by name, and search engines, which read in E
   for the island's scripts, so they load with the page instead of after it, and the page asks for the wallpaper's still
   with the page.
 - Checks: `npm run build` runs `astro check` (the .astro and .ts files), `svelte-check` with warnings as errors (the
-  .svelte files) and the build; `npm test` the node tests in `src`; `npm run test:e2e` the browser tests in `e2e/`
+  .svelte files) and the build; `npm test` the node tests in `src` (also the
+  typography rule, since a push that changes only the site does not wait for the app's tests); `npm run test:e2e` the browser tests in `e2e/`
   against the built site (Playwright with Chromium: `npx playwright install chromium` once, or `CHROMIUM_PATH` for a
   Chromium already there). They stop at once when `dist/` is older than the site's sources or the app files it reads
   (`e2e/fresh-build.ts`), so a stale build cannot pass locally while CI fails. The browser tests hold what broke once and was fixed by hand: windows in reach on a small

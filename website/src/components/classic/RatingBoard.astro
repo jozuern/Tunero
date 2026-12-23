@@ -64,7 +64,7 @@ const rows = board.rows.map((row) => ({
         <ul class="groups unrated-list">
           {board.unrated.map((entry) => (
             <li>
-              <span class="name">{entry.title}</span>
+              <a class="name" href={entry.page}>{entry.title}</a>
               <span class="note">{entry.why === 'access' ? copy.board.access : copy.board.critical}</span>
             </li>
           ))}
@@ -192,8 +192,17 @@ const rows = board.rows.map((row) => ({
     gap: 8px;
   }
 
+  /* As the names in BoardList.astro, whose styles stay with its own lists. */
   .unrated-list .name {
     display: block;
+    width: fit-content;
+    color: var(--ink);
+    text-decoration-color: var(--stroke-strong);
+  }
+
+  .unrated-list .name:hover,
+  .unrated-list .name:focus-visible {
+    text-decoration-color: currentColor;
   }
 
   .unrated-list .note {

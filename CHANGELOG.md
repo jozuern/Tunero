@@ -20,6 +20,7 @@
 - **Tweaks** are applied, not turned on: the buttons say Apply, also where a title ends in "off".
 - **Graphics cards:** Radeon R9 Fury, R9 Nano and AI PRO count as graphics cards.
 - **Explanations:** German pages name settings and policies as German Windows shows them, and three settings whose policy Home ignores are no longer offered there.
+- **Undo** of Auto HDR and three more tweaks leaves no empty registry keys.
 
 ## 1.8.5
 

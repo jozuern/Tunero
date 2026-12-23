@@ -440,7 +440,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Startup_NoPublisher" xml:space="preserve">
     <value>Herausgeber unbekannt</value>
   </data>
-  <data name="Startup_NoPublisherLine" xml:space="preserve"><value>kein Herausgeber</value></data>
+  <data name="Startup_NoPublisherLine" xml:space="preserve"><value>Herausgeber unbekannt</value></data>
   <data name="Startup_UnknownProgramLine" xml:space="preserve"><value>Programm nicht bekannt</value></data>
   <data name="Startup_HardwareVendorLine" xml:space="preserve"><value>Hardwarehersteller, über Microsofts Treibersignierung</value></data>
   <data name="Startup_ReadOnly" xml:space="preserve">

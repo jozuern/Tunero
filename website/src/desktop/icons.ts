@@ -22,7 +22,6 @@ import keyboard from '@fluentui/svg-icons/icons/keyboard_20_regular.svg?raw';
 import camera from '@fluentui/svg-icons/icons/camera_20_regular.svg?raw';
 import mic from '@fluentui/svg-icons/icons/mic_20_regular.svg?raw';
 import person from '@fluentui/svg-icons/icons/person_24_regular.svg?raw';
-import shield from '@fluentui/svg-icons/icons/shield_checkmark_24_regular.svg?raw';
 import code from '@fluentui/svg-icons/icons/code_20_regular.svg?raw';
 import undo from '@fluentui/svg-icons/icons/arrow_undo_20_regular.svg?raw';
 import history from '@fluentui/svg-icons/icons/history_20_regular.svg?raw';
@@ -54,5 +53,5 @@ import chevronDown from '@fluentui/svg-icons/icons/chevron_down_16_regular.svg?r
 import source from '@fluentui/svg-icons/icons/code_24_regular.svg?raw';
 import shortcut from '@fluentui/svg-icons/icons/arrow_up_right_12_filled.svg?raw';
 
-export const icons = {search, folder, notepad, settings, dismiss, minimize, maximize, restore, chevronUp, wifi, speaker, download, power, games, chat, lightbulb, cloud, sync, music, keyboard, camera, mic, person, shield, code, undo, history, home, wrench, apps, info, check, warning, open, globe, weather, news, lock, copy, grid, video, star, lightbulbBig, desktop, question, trophy, chevronDown, briefcase, speakerMute, split, play, sparkle, source, shortcut};
+export const icons = {search, folder, notepad, settings, dismiss, minimize, maximize, restore, chevronUp, wifi, speaker, download, power, games, chat, lightbulb, cloud, sync, music, keyboard, camera, mic, person, code, undo, history, home, wrench, apps, info, check, warning, open, globe, weather, news, lock, copy, grid, video, star, lightbulbBig, desktop, question, trophy, chevronDown, briefcase, speakerMute, split, play, sparkle, source, shortcut};
 export type IconName = keyof typeof icons;

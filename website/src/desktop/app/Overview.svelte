@@ -22,6 +22,8 @@
   let scanning = $state(false);
   let probe = $state(0);
   let timer: ReturnType<typeof setInterval> | undefined;
+  /** What a screen reader hears about a scan of this visit: that it runs, then its result. */
+  let heard = $state<'nothing' | 'running' | 'result'>('nothing');
 
   /** The page's title: where the keyboard focus goes when the button it was on goes away (Scan, Undo all). */
   let title: HTMLElement;
@@ -29,29 +31,31 @@
   function scan(event?: Event) {
     void handOff(event?.currentTarget ?? null, () => title);
     if (reducedMotion()) {
-      store.markScanned();
+      endScan();
       return;
     }
     scanning = true;
+    heard = 'running';
     probe = 0;
     clearInterval(timer);
     timer = setInterval(() => {
       probe += 1;
       if (probe >= demo.checksRun) {
-        clearInterval(timer);
-        scanning = false;
-        store.markScanned();
+        endScan();
         void handOff(null, () => title);
       }
     }, 2600 / demo.checksRun);
   }
+  function endScan() {
+    clearInterval(timer);
+    scanning = false;
+    heard = 'result';
+    store.markScanned();
+  }
   onDestroy(() => clearInterval(timer));
   // Watch Tunero fix it during a scan: the guide counts the PC as scanned and clicks the results, so the scan ends here.
   $effect(() => {
-    if (!store.guiding || !scanning) return;
-    clearInterval(timer);
-    scanning = false;
-    store.markScanned();
+    if (store.guiding && scanning) endScan();
   });
 
   /** The problems Fix changes: by itself, or by turning on the tweak that fixes it, as the app does (findingChange). */
@@ -84,11 +88,15 @@
 
 <div class="infobar"><Icon name="info" size={16} /><span>{app.Intro_Text}</span></div>
 
+<!-- Always in the page: a status that arrives together with its text is often not read out. The checks running by below
+     are only for the eye; as a live region each one queued up and was read long after the scan. -->
+<p class="scan-status visually-hidden" role="status">{heard === 'running' ? app.Scan_Running : heard === 'result' ? verdict : ''}</p>
+
 {#if scanning}
-  <section class="scanning" aria-live="polite">
+  <section class="scanning">
     <h2>{app.Scan_Running}</h2>
-    <p class="probe">{fill(app.Scan_Probe, demo.checkTitles[Math.min(probe, demo.checkTitles.length - 1)])}</p>
-    <div class="progress"><span style:width="{(probe / demo.checksRun) * 100}%"></span></div>
+    <p class="probe" aria-hidden="true">{fill(app.Scan_Probe, demo.checkTitles[Math.min(probe, demo.checkTitles.length - 1)])}</p>
+    <div class="progress" aria-hidden="true"><span style:width="{(probe / demo.checksRun) * 100}%"></span></div>
   </section>
 {:else if !store.state.scanned}
   <section class="start">

@@ -670,12 +670,12 @@ public sealed class StartupViewModelTests : IDisposable
         {
             StartupRow Of(StartupKind kind, SignatureInfo signature) => Row(Entry(kind, "x"), signature);
             Assert.Equal("Valve Corp., signed", Of(StartupKind.RunKey, Vendor).SimpleMetaText);
-            Assert.Equal("Registry Run key, no publisher", Of(StartupKind.RunKey, Unsigned).MetaText);
-            Assert.Equal("No publisher", Of(StartupKind.RunKey, Unsigned).SimpleMetaText);
+            Assert.Equal("Registry Run key, publisher unknown", Of(StartupKind.RunKey, Unsigned).MetaText);
+            Assert.Equal("Publisher unknown", Of(StartupKind.RunKey, Unsigned).SimpleMetaText);
             Assert.Equal("voidtools, signed", Of(StartupKind.RunKey, Vendor with { Publisher = "voidtools" }).SimpleMetaText);
-            Assert.Equal("No publisher, file not found", Of(StartupKind.Service, new SignatureInfo(SignatureStatus.NotFound, null, Catalog: false)).SimpleMetaText);
+            Assert.Equal("Publisher unknown, file not found", Of(StartupKind.Service, new SignatureInfo(SignatureStatus.NotFound, null, Catalog: false)).SimpleMetaText);
             // The export has a column for each: words of their own there.
-            Assert.Equal(("No publisher", "Not signed"), (Of(StartupKind.RunKey, Unsigned).PublisherText, Of(StartupKind.RunKey, Unsigned).ExportSignatureText));
+            Assert.Equal(("Publisher unknown", "Not signed"), (Of(StartupKind.RunKey, Unsigned).PublisherText, Of(StartupKind.RunKey, Unsigned).ExportSignatureText));
         }
         finally
         {

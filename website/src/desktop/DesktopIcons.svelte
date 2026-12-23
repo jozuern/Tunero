@@ -20,7 +20,8 @@
   let opened = $state(false);
 </script>
 
-<ul class="icons">
+<!-- Under the before/after comparison the icons and links stay in the picture but take no focus. -->
+<ul class="icons" inert={store.compare}>
   {#each items as item (item.id)}
     <li>
       <button
@@ -56,7 +57,7 @@
 
 <!-- The website's own links, which the home page has no footer for: one click from the start, as the legal notice
      has to be. -->
-<nav class="site" aria-label={copy.site.label}>
+<nav class="site" aria-label={copy.site.label} inert={store.compare}>
   <a href={links.legal}>{copy.site.legal}</a>
   <a href={links.privacy}>{copy.site.privacy}</a>
 </nav>

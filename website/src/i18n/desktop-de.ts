@@ -42,8 +42,6 @@ const desktopDe: DesktopStrings = {
     home: 'Start',
     thisPc: 'Dieser PC',
     folder: 'Vertrauen',
-    pick: 'Wähle eine Datei für die Vorschau.',
-    open: 'Öffnen',
     syncAd: { title: 'Deine Dateien sind nicht gesichert', body: 'Schalte die Cloud-Sicherung ein, um Desktop, Dokumente und Bilder zu schützen.', action: 'Einschalten', hint: 'Öffnet in Tunero den Tweak, der diese Werbung abschaltet' },
   },
   notepad: {

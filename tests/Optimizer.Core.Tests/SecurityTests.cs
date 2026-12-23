@@ -47,16 +47,17 @@ public class SecurityTests
             var hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(exe)));
 
             var started = false;
-            Exception? swap = null;
+            Exception? overwrite = null, rename = null;
             Assert.True(Updater.StartVerified(exe, hash, _ =>
             {
                 started = true;
                 // While the process starts, another process cannot replace or rename the file.
-                swap = Record.Exception(() => File.WriteAllText(exe, "planted"));
-                swap ??= Record.Exception(() => File.Move(exe, exe + ".moved"));
+                overwrite = Record.Exception(() => File.WriteAllText(exe, "planted"));
+                rename = Record.Exception(() => File.Move(exe, exe + ".moved"));
             }));
             Assert.True(started);
-            Assert.IsType<IOException>(swap);
+            Assert.IsType<IOException>(overwrite);
+            Assert.IsType<IOException>(rename);
             Assert.Equal("new exe", File.ReadAllText(exe));
 
             File.WriteAllText(exe, "planted");

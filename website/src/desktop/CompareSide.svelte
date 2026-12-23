@@ -30,6 +30,6 @@
   provideStore(comparisonView(useStore(), side));
 </script>
 
-<StartMenu {copy} {links} />
+<StartMenu {copy} {links} still />
 <Toasts {copy} running={false} still />
 <Taskbar {copy} {lang} {download} {version} {classicHref} phone={false} />

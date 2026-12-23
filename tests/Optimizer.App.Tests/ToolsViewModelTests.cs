@@ -10,7 +10,7 @@ namespace Optimizer.App.Tests;
 /// <summary>
 /// The Tools page (<see cref="ToolsViewModel"/>): start priority rules go through the engine (confirmation, backup) into
 /// Image File Execution Options in the registry sandbox, Remove undoes a rule of this app and backs up a rule of another
-/// program before removing it, and a quick fix runs as the only change. DISM and the quick fix's tools are the fake
+/// program before removing it, and a quick fix runs as the only change. The features are the test's list; DISM and the quick fix's tools are the fake
 /// process runner; nothing starts.
 /// </summary>
 [Collection(nameof(ChangeGateCollection))]
@@ -26,10 +26,17 @@ public sealed class ToolsViewModelTests : IDisposable
 
     private async Task<ToolsViewModel> Page()
     {
-        var page = new ToolsViewModel(_fx.Host, _fx.Services, _fx.Runner, _fx.Dialogs);
+        var page = new ToolsViewModel(_fx.Host, _fx.Services, _fx.Runner, _fx.Dialogs)
+        {
+            ReadFeatures = () => new Dictionary<string, string> { ["VirtualMachinePlatform"] = "Enabled" },
+        };
         await page.EnsureLoadedAsync();
         return page;
     }
+
+    /// <summary>The page shows the features it was given, not this PC's.</summary>
+    [Fact]
+    public async Task TheFeaturesComeFromTheReader() => Assert.Single((await Page()).Features);
 
     private static void Pick(ToolsViewModel page, CpuPriority cpu) => page.NewPriority = page.PriorityChoices.Single(c => c.Key == cpu.ToString());
 

@@ -10,7 +10,7 @@
   import type { IconName } from './icons.ts';
   import { appIcons } from './startup.ts';
 
-  let { copy, links }: { copy: DesktopStrings; links: Links } = $props();
+  let { copy, links, still = false }: { copy: DesktopStrings; links: Links; /** In the comparison: only shown, it answers no click or key. */ still?: boolean } = $props();
   const store = useStore();
 
   const windows: { id: WindowId; icon: IconName | 'tunero'; label: string }[] = $derived([
@@ -23,6 +23,11 @@
   const recommendedIcons: IconName[] = ['lightbulbBig', 'star', 'notepad', 'folder'];
 
   let query = $state('');
+  // Start opens with an empty search, as in Windows; this component outlives its panel. (Emptied when it opens, not when it
+  // closes: the panel still shows the results while it leaves.)
+  $effect(() => {
+    if (store.startOpen) query = '';
+  });
   /** Start opens with the cursor in search, as in Windows. */
   const focusNow = (node: HTMLInputElement) => {
     requestAnimationFrame(() => node.focus({ preventScroll: true }));
@@ -63,11 +68,11 @@
   let panel: HTMLElement | undefined = $state();
 
   function onWindowClick(event: MouseEvent) {
-    if (store.startOpen && panel && !panel.contains(event.target as Node)) store.startOpen = false;
+    if (!still && store.startOpen && panel && !panel.contains(event.target as Node)) store.startOpen = false;
   }
 
   function onKeydown(event: KeyboardEvent) {
-    if (store.startOpen && event.key === 'Escape') {
+    if (!still && store.startOpen && event.key === 'Escape') {
       store.startOpen = false;
       (document.querySelector('.taskbar .start') as HTMLElement | null)?.focus();
     }

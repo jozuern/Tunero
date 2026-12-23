@@ -139,6 +139,63 @@ public class ReleaseTests
         Assert.Equal(UpdateSignature.PublicKeyPems.Count, UpdateSignature.PublicKeyPems.Distinct().Count());
     }
 
+    /// <summary>
+    /// When the release key is lost or leaked, the backup key takes its place before the next release: its public half moves
+    /// to update-key.pem (so the lost key is no longer trusted and UPDATE_SIGNING_KEY has its public half in the app) and a
+    /// new backup key is made. -Backup alone would replace the public half of a key that may be in use, so it refuses.
+    /// </summary>
+    [Fact]
+    public void TheBackupKeyIsPromotedNotOverwritten()
+    {
+        var root = TestFolders.Create("update-key");
+        try
+        {
+            var keys = Path.Combine(root, "src", "Optimizer.Core", "Updates");
+            var script = Path.Combine(root, "scripts", "new-update-key.ps1");
+            Directory.CreateDirectory(keys);
+            Directory.CreateDirectory(Path.GetDirectoryName(script)!);
+            File.Copy(Path.Combine(RepoPaths.Root, "scripts", "new-update-key.ps1"), script);
+            var release = Path.Combine(keys, "update-key.pem");
+            var backup = Path.Combine(keys, "update-key-backup.pem");
+            var (lost, _) = TestKey();
+            var (old, _) = TestKey();
+            File.WriteAllText(release, lost);
+            File.WriteAllText(backup, old);
+
+            Assert.NotEqual(0, RunKeyScript(script, "-Backup", "-Force", "-PrivateKeyFile", Path.Combine(root, "refused.pem")));
+            Assert.Equal((lost, old), (File.ReadAllText(release), File.ReadAllText(backup)));
+
+            var offline = Path.Combine(root, "offline.pem");
+            Assert.Equal(0, RunKeyScript(script, "-PromoteBackup", "-PrivateKeyFile", offline));
+            Assert.Equal(old, File.ReadAllText(release));
+            using var created = System.Security.Cryptography.ECDsa.Create();
+            created.ImportFromPem(File.ReadAllText(offline));
+            Assert.Equal(created.ExportSubjectPublicKeyInfoPem(), File.ReadAllText(backup));
+
+            // Again with the same path, even forced: that private key belongs to the backup key now in the app.
+            Assert.NotEqual(0, RunKeyScript(script, "-PromoteBackup", "-Force", "-PrivateKeyFile", offline));
+            Assert.Equal(old, File.ReadAllText(release));
+        }
+        finally
+        {
+            TestFolders.Delete(root);
+        }
+    }
+
+    private static int RunKeyScript(string script, params string[] arguments)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo("pwsh.exe", ["-NoProfile", "-NonInteractive", "-File", script, .. arguments])
+        {
+            CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+        };
+        using var process = System.Diagnostics.Process.Start(start)!;
+        var errors = process.StandardError.ReadToEndAsync();
+        process.StandardOutput.ReadToEnd();
+        errors.Wait();
+        process.WaitForExit();
+        return process.ExitCode;
+    }
+
     [Fact]
     public void SignatureBindsKeyVersionAndChecksum()
     {

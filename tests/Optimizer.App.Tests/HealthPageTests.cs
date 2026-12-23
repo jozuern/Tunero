@@ -27,7 +27,12 @@ public sealed class HealthPageTests : IDisposable
 
     private HealthViewModel Page(double fps = 100, double low = 70)
     {
-        var page = new HealthViewModel(_host, new FakeDialogs(), null, new FakeToolRunner()) { BenchFolder = _benchFolder };
+        var page = new HealthViewModel(_host, new FakeDialogs(), null, new FakeToolRunner())
+        {
+            BenchFolder = _benchFolder,
+            ListWindows = () => [new GameProcess("window.exe", "A window")],
+            PawnIoInstalled = () => false,
+        };
         page.CaptureRun = (_, _, _) => Task.FromResult<FrameStats?>(new FrameStats(6000, 60, fps, low, 1000 / low, "Hardware: Independent Flip"));
         return page;
     }
@@ -67,6 +72,7 @@ public sealed class HealthPageTests : IDisposable
             // "Restart": other.exe was measured last, so it shows first; picking game.exe brings its three A runs.
             var second = Page(fps: 110, low: 90);
             await second.EnsureLoadedAsync();
+            Assert.Equal(["window.exe"], second.Processes.Select(p => p.Exe)); // the test's list, not this PC's
             Assert.Single(second.Runs);
             second.SelectedProcess = "game.exe";
             Assert.Equal(["A1", "A2", "A3"], second.Runs.Select(r => r.Label));

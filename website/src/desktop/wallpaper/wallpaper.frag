@@ -105,7 +105,7 @@ vec3 background(vec2 point) {
   return color;
 }
 
-// The whole picture at one point. flow is the slow domain warp, shared by the chromatic aberration samples.
+// The whole picture at one point. flow is the slow domain warp.
 vec3 scene(vec2 point, vec2 flow, float time, float clutter, float pixel) {
   vec3 color = background(point);
   float light = uTheme;

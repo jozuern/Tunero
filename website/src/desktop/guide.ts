@@ -155,7 +155,14 @@ export async function playGuide(store: DesktopStore, from: Point) {
 
   let stopped = false;
   const stop = (event: Event) => {
-    if (event.isTrusted) stopped = true;
+    if (!event.isTrusted) return;
+    // Esc only takes over here; let through, it would also close the Tunero window the visitor takes over in. The
+    // listeners stay until the current move ends, so a second Esc in that time counts as one for the window again.
+    if (event instanceof KeyboardEvent && event.key === 'Escape' && (!stopped || event.repeat)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    stopped = true;
   };
   window.addEventListener('pointerdown', stop, true);
   window.addEventListener('keydown', stop, true);
@@ -201,10 +208,11 @@ export async function playGuide(store: DesktopStore, from: Point) {
       const home = await find('[data-nav="overview"]');
       if (home) {
         await cursor.moveTo(home);
-        await cursor.hover((hovered = home), 140);
-        await cursor.press(home);
+        if (!stopped) await cursor.hover((hovered = home), 140);
+        if (!stopped) await cursor.press(home);
       }
-      store.appPage = 'overview';
+      // The visitor may have taken over on the way there: then the page stays the one they are on.
+      if (!stopped) store.appPage = 'overview';
     }
   } finally {
     window.removeEventListener('pointerdown', stop, true);

@@ -342,6 +342,32 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     /// <summary>File descriptions by exe path: read once per program, the list is filled again each time it opens.</summary>
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string?> _descriptions = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The programs with a window, from this PC's processes; tests give their own list.</summary>
+    internal Func<IReadOnlyList<GameProcess>>? ListWindows { get; init; }
+
+    private IReadOnlyList<GameProcess> ProgramsWithAWindow()
+    {
+        var list = new List<GameProcess>();
+        foreach (var p in Process.GetProcesses())
+        {
+            using (p)
+            {
+                try
+                {
+                    if (p.MainWindowHandle == IntPtr.Zero || p.Id == Environment.ProcessId) continue;
+                    var exe = p.ProcessName + ".exe";
+                    var path = Optimizer.Core.Activity.ProcessSnapshotReader.ImagePath(p.Id);
+                    list.Add(new GameProcess(exe, WindowName(exe, path is null ? null : _descriptions.GetOrAdd(path, Description), p.MainWindowTitle)));
+                }
+                catch (Exception)
+                {
+                    // protected process, or it ended meanwhile
+                }
+            }
+        }
+        return list;
+    }
+
     /// <summary>
     /// Games found by the scan plus programs with a window; listing processes runs off the UI thread. Runs when the page
     /// loads and each time the list opens, so a game started after that is there. The list changes in place: an open
@@ -351,28 +377,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     private async Task RefreshProcessesAsync()
     {
         var games = Owner.Profile?.Software?.Games ?? [];
-        var windows = await Task.Run(() =>
-        {
-            var list = new List<GameProcess>();
-            foreach (var p in Process.GetProcesses())
-            {
-                using (p)
-                {
-                    try
-                    {
-                        if (p.MainWindowHandle == IntPtr.Zero || p.Id == Environment.ProcessId) continue;
-                        var exe = p.ProcessName + ".exe";
-                        var path = Optimizer.Core.Activity.ProcessSnapshotReader.ImagePath(p.Id);
-                        list.Add(new GameProcess(exe, WindowName(exe, path is null ? null : _descriptions.GetOrAdd(path, Description), p.MainWindowTitle)));
-                    }
-                    catch (Exception)
-                    {
-                        // protected process, or it ended meanwhile
-                    }
-                }
-            }
-            return list;
-        });
+        var windows = await Task.Run(ListWindows ?? ProgramsWithAWindow);
         var selected = SelectedProcess;
         ActivityList.Sync(Processes, GameList(games, windows));
         // Taking the picked game's row out (its name changed) clears the pick: it comes back while the game is there.

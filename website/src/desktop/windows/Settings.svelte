@@ -77,8 +77,8 @@
       <section class="card">
         <h2>{copy.language}</h2>
         <div class="modes">
-          <a class="mode" class:current={lang === 'en'} href={lang === 'en' ? undefined : otherHref} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>English</a>
-          <a class="mode" class:current={lang === 'de'} href={lang === 'de' ? undefined : otherHref} hreflang="de" lang="de" aria-current={lang === 'de' ? 'true' : undefined}>Deutsch</a>
+          <a class="mode" class:current={lang === 'en'} href={lang === 'en' ? undefined : otherHref} hreflang="en" lang="en" data-lang-choice aria-current={lang === 'en' ? 'true' : undefined}>English</a>
+          <a class="mode" class:current={lang === 'de'} href={lang === 'de' ? undefined : otherHref} hreflang="de" lang="de" data-lang-choice aria-current={lang === 'de' ? 'true' : undefined}>Deutsch</a>
         </div>
       </section>
     {:else}

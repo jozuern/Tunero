@@ -55,6 +55,13 @@
   }
   onDestroy(() => clearTimeout(cascadeTimer));
 
+  function closeDetails(event: Event) {
+    // The button goes with the details: the focus returns to the tweak they were about.
+    const pick = document.querySelector<HTMLElement>('.tweak.selected .pick');
+    void handOff(event.currentTarget, () => pick);
+    selectedId = null;
+  }
+
   function set(item: DemoItem, value: boolean) {
     if (value) store.apply([{ kind: 'tweak', id: item.id }]);
     else store.undo({ kind: 'tweak', id: item.id });
@@ -62,7 +69,7 @@
 </script>
 
 {#snippet close()}
-  <button type="button" class="close" aria-label={copy.closeDetails} title={copy.closeDetails} onclick={() => (selectedId = null)}>
+  <button type="button" class="close" aria-label={copy.closeDetails} title={copy.closeDetails} onclick={closeDetails}>
     <Icon name="dismiss" size={16} />
   </button>
 {/snippet}

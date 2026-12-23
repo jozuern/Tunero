@@ -86,9 +86,9 @@ export function bloom() {
   bloomStart = performance.now();
 }
 
-/** Before/after: the divider in CSS pixels from the left, or null to end it. */
-export function setSplit(x: number | null) {
-  split = x === null ? -1 : x / innerWidth;
+/** Before/after: the divider as a share of the width from the left (0 to 1), or null to end it. */
+export function setSplit(share: number | null) {
+  split = share ?? -1;
 }
 
 export function startWallpaper(
