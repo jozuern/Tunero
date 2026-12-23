@@ -25,6 +25,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         InitializeComponent();
         _vm = vm;
         DataContext = vm;
+        BuildNavigation();
         Nav.SetServiceProvider(this);
         // Left open over midnight, "Last scan today" would be wrong when the user comes back.
         Activated += (_, _) => vm.ShowLastScan();
@@ -38,7 +39,14 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         };
         // The screen is the one the window opens on, which need not be the primary one.
         SourceInitialized += (_, _) => ScreenWorkArea.Fit(this, ScreenWorkArea.Of(this));
-        Loaded += (_, _) => Nav.Navigate(typeof(OverviewPage));
+        Loaded += (_, _) => Nav.Navigate(PageRegistry.Of(vm.CurrentPage).View);
+        // Coming back from Windows Settings, where many problems are solved, the results are read again. A dialog of this
+        // window is no other place: an answer to it is no return.
+        Deactivated += (_, _) =>
+        {
+            if (OwnedWindows.Count == 0) vm.WindowLeft();
+        };
+        Activated += (_, _) => vm.WindowReturned();
         // The title bar lays out its parts after the window: center the search box once that is done.
         Loaded += (_, _) => Dispatcher.BeginInvoke(CenterSearchBox, System.Windows.Threading.DispatcherPriority.Loaded);
         Loaded += (_, _) => SetTitleBarIcon(System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX);
@@ -140,6 +148,36 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         {
             if (e.Key == System.Windows.Input.Key.Escape && !e.Handled && !vm.SearchResultsOpen) vm.SelectedItem = null;
         };
+    }
+
+    // The line and the heading above each group of the navigation; one of the two shows (ShowGroupHeaders).
+    private readonly List<FrameworkElement> _groupLines = [], _groupHeadings = [];
+
+    /// <summary>
+    /// The navigation from <see cref="PageRegistry"/>: the pages in its order, a line and a heading before the first page of
+    /// each group, the footer's below. Navigation goes by page type.
+    /// </summary>
+    private void BuildNavigation()
+    {
+        foreach (var page in PageRegistry.All)
+        {
+            if (page.Group == PageGroup.Footer)
+            {
+                Nav.FooterMenuItems.Add(NavItem.For(page));
+                continue;
+            }
+            if (PageRegistry.GroupHeadings.FirstOrDefault(g => g.Group == page.Group) is { HeadingKey: { } key } && !_groupHeadings.Any(h => page.Group.Equals(h.Tag)))
+            {
+                var line = new NavigationViewItemSeparator { Style = (Style)FindResource("NavGroupLine") };
+                var heading = new NavHeader { Style = (Style)FindResource("NavGroupHeader"), Tag = page.Group };
+                heading.SetBinding(NavigationViewItemHeader.TextProperty, TrExtension.BindingTo(key));
+                _groupLines.Add(line);
+                _groupHeadings.Add(heading);
+                Nav.MenuItems.Add(line);
+                Nav.MenuItems.Add(heading);
+            }
+            Nav.MenuItems.Add(NavItem.For(page));
+        }
     }
 
     /// <summary>
@@ -301,18 +339,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     }
 
     /// <summary>
-    /// The pages in the order they are likely opened, built ahead of their first visit (<see cref="BuildPagesAheadAsync"/>);
-    /// Tools and Windows install media last, as the ones opened least.
-    /// </summary>
-    private static readonly Type[] AheadOrder =
-    [
-        typeof(TweaksPage), typeof(StartupPage), typeof(AppsPage), typeof(DebloatPage), typeof(CleanupPage), typeof(ServicesPage),
-        typeof(NetworkPage), typeof(AdvisorPage), typeof(ChangesPage), typeof(HardwarePage), typeof(HealthPage), typeof(StoragePage),
-        typeof(SettingsPage), typeof(ToolsPage), typeof(InstallMediaPage),
-    ];
-
-    /// <summary>
-    /// Builds the pages not yet visited, one at a time while the window is idle, and lays each out once at the size of the
+    /// Builds the pages not yet visited in the order they are likely opened (<see cref="PageInfo.BuildAhead"/>), one at a time while the window is idle, and lays each out once at the size of the
     /// current page, outside the window: the first visit of a page took 100 to 500 ms (its XAML, then its controls'
     /// templates in the first layout), the second a tenth of that. Each page takes two turns of the dispatcher (its XAML,
     /// then its layout), each after half a second without input, so they rarely meet a click: a layout takes up to a few
@@ -351,9 +378,10 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     /// <summary>How long the window must have had no input before a page is built ahead.</summary>
     private const int AheadQuietMs = 500;
 
-    private async Task BuildPagesAheadAsync(Func<Task> pause)
+    /// <summary>The same with another wait before each step (the smoke run waits for nobody's input).</summary>
+    internal async Task BuildPagesAheadAsync(Func<Task> pause)
     {
-        foreach (var view in AheadOrder)
+        foreach (var view in PageRegistry.Ahead.Select(p => p.View))
         {
             await pause();
             if (_pages.ContainsKey(view) || !IsVisible) continue;
@@ -391,7 +419,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         // A new text in the open bar, or the bar opening (ShowResult sets the text first, while a bar that closed by itself
         // is still closed): either way the result is read out once.
         // Not every percent of a download: a hundred assertive announcements cut each other and everything else off.
-        if (e.PropertyName is nameof(MainViewModel.ResultText) or nameof(MainViewModel.ResultOpen) && _vm.ResultOpen && !_vm.ResultIsProgress) Dispatcher.BeginInvoke(AnnounceResult);
+        if (e.PropertyName is nameof(MainViewModel.ResultText) or nameof(MainViewModel.ResultOpen) && _vm.ResultOpen && !_vm.ResultIsQuiet) Dispatcher.BeginInvoke(AnnounceResult);
         if (e.PropertyName == nameof(MainViewModel.SelectedItem))
         {
             RenderDetails();
@@ -509,7 +537,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     private bool _compactNav;
 
     /// <summary>
-    /// Room the four headings (in the open pane) and the four lines take, read from the layout while they are shown:
+    /// Room the headings (in the open pane) and the lines take, read from the layout while they are shown:
     /// all are in the first layout, before <see cref="ShowGroupHeaders"/> first decides.
     /// </summary>
     private double _headingsRoom, _linesRoom;
@@ -529,8 +557,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     /// </summary>
     private void ShowGroupHeaders()
     {
-        FrameworkElement[] headings = [HeaderOptimize, HeaderCleanUp, HeaderMaintain, HeaderAdvanced];
-        FrameworkElement[] lines = [LineOptimize, LineCleanUp, LineMaintain, LineAdvanced];
+        var (headings, lines) = (_groupHeadings, _groupLines);
         if (Nav.IsPaneOpen) Learn(headings, ref _headingsRoom);
         Learn(lines, ref _linesRoom);
         if (!_paneLaidOut) return;
@@ -541,10 +568,10 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         foreach (var l in lines) l.Visibility = showLines ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private static double Room(FrameworkElement[] elements) =>
+    private static double Room(IReadOnlyList<FrameworkElement> elements) =>
         elements.Where(e => e.IsVisible).Sum(e => e.ActualHeight + e.Margin.Top + e.Margin.Bottom);
 
-    private static void Learn(FrameworkElement[] elements, ref double room)
+    private static void Learn(IReadOnlyList<FrameworkElement> elements, ref double room)
     {
         if (elements.All(e => e.IsVisible && e.ActualHeight > 0)) room = Room(elements);
     }
@@ -553,7 +580,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     /// The height between the last page and the first footer item as it would be without headings and lines, less the
     /// gap; null before the pane is laid out.
     /// </summary>
-    private double? FreePaneHeight(FrameworkElement[] headings, FrameworkElement[] lines)
+    private double? FreePaneHeight(IReadOnlyList<FrameworkElement> headings, IReadOnlyList<FrameworkElement> lines)
     {
         if (Nav.MenuItems.OfType<NavigationViewItem>().LastOrDefault() is not { IsVisible: true } last
             || Nav.FooterMenuItems.OfType<NavigationViewItem>().FirstOrDefault() is not { IsVisible: true } footer)

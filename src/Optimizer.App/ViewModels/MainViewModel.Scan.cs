@@ -22,12 +22,14 @@ public sealed partial class MainViewModel
     private void OnScanUpdated(ScanUpdate update)
     {
         Profile = _state.Profile;
+        var refresh = _state.IsRefresh;
         switch (update)
         {
             case ScanUpdate.Started:
                 IsScanning = true;
                 ScanStatus = Loc.Instance["Scan_Running"];
-                Headline = Loc.Instance["Headline_Scanning"];
+                // The quick rescan leaves the last result on the page until its own is there.
+                if (!refresh) Headline = Loc.Instance["Headline_Scanning"];
                 break;
             case ScanUpdate.StatesRead:
                 InspectorItem.ClearMarkdownCache();
@@ -35,7 +37,7 @@ public sealed partial class MainViewModel
             case ScanUpdate.Scanned:
                 var rows = System.Diagnostics.Stopwatch.StartNew();
                 Rebuild();
-                foreach (var page in new PageViewModel[] { Debloat, Apps, Tools, Health }) page.OnProfileChanged();
+                foreach (var page in Views.PageRegistry.All.Where(p => p.FollowsScan).SelectMany(p => p.ViewModels(this))) page.OnProfileChanged();
                 Log.Debug("scan", "rows built", new { ms = rows.ElapsedMilliseconds });
                 break;
             case ScanUpdate.Ended:
@@ -48,8 +50,9 @@ public sealed partial class MainViewModel
                 OnPropertyChanged(nameof(LogFile));
                 // The pane footer shows the scan status only while a scan runs: an error goes to the result bar, which stays.
                 if (error is not null) ShowResult(error, InfoBarSeverity.Error);
-                // F5 starts a scan with nothing to hear at its end: the verdict changes on the Overview, silently.
-                else Announcer.Say(Loc.Instance.Format("Scan_Announce", Verdict));
+                // F5 starts a scan with nothing to hear at its end: the verdict changes on the Overview, silently. The quick
+                // rescan nobody asked for: its end cut off "Applied" and what still has to be done (RescanAsync says what changed).
+                else if (!refresh) _system.Say(Loc.Instance.Format("Scan_Announce", Verdict));
                 break;
             case ScanUpdate.TweaksRead:
                 Rebuild();
@@ -89,11 +92,15 @@ public sealed partial class MainViewModel
     [RelayCommand(CanExecute = nameof(CanChange))]
     private async Task ReapplyDriftAsync()
     {
-        var (safe, individually) = _state.DriftToReapply();
-        using var run = _services.History.BeginRun(reapply: true);
-        if (await ReapplyAsync(Runner, safe, individually) is not { } line) return;
+        var (line, changes) = await Runner.InTurnAsync(async () =>
+        {
+            var (safe, individually) = _state.DriftToReapply();
+            using var run = _services.History.BeginRun(reapply: true);
+            return (await ReapplyAsync(Runner, safe, individually), safe.Count > 0);
+        });
+        if (line is null) return;
         ShowResult(line.Text, line.Severity);
-        ResultShowsChanges = safe.Count > 0;
+        ResultShowsChanges = changes;
     }
 
     /// <summary>

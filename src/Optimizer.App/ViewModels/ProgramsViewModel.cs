@@ -24,6 +24,9 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Debloat];
 
+    /// <summary>An uninstall removes a program, and often a game or a launcher the checks name.</summary>
+    protected override Optimizer.Core.Hardware.StaleParts WorkMakesStale => Optimizer.Core.Hardware.StaleParts.Current | Optimizer.Core.Hardware.StaleParts.Programs;
+
     private List<ProgramRow> _allPrograms = [];
     private bool _restorePointReady;
 

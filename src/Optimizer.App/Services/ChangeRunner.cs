@@ -65,7 +65,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         public RestorePointChoice Ask(IDialogs dialogs) => dialogs.AskRestorePoint(_on);
     }
 
-    /// <summary>The scan that runs now, or a completed task: a change waits for it (see <see cref="ExclusiveAsync"/>).</summary>
+    /// <summary>The scan that runs now, or a completed task: a change waits for it (see <see cref="InTurnAsync"/>).</summary>
     public Func<Task> ScanInProgress { get; init; } = () => Task.CompletedTask;
 
     public event EventHandler<ResultMessage>? Status;
@@ -149,15 +149,63 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         return page?.Section(DocHeadings.Summary(page.Language))?.Body ?? "";
     }
 
+    /// <summary>The end of the line of changes asked for while a scan ran.</summary>
+    private Task _line = Task.CompletedTask;
+
+    /// <summary>Set inside <see cref="InTurnAsync"/>: the changes it makes have their turn already.</summary>
+    private readonly AsyncLocal<bool> _inTurn = new();
+
     /// <summary>
-    /// Runs <paramref name="work"/> as the only change. Returns <paramref name="whenNotRun"/> when another change, a
-    /// scan or an update is running, and after an unexpected error.
+    /// Runs <paramref name="change"/> at once, or when a scan runs (the quick one after a change), after it and after the
+    /// changes asked for before this one: every click counts, one after the other, and none decides by a state that is
+    /// being read again. Whoever decides by what the window shows (a switch that applies or undoes, the ticked
+    /// recommendations) does so inside <paramref name="change"/>, where the rows are the new ones.
     /// </summary>
-    private async Task<T> ExclusiveAsync<T>(string what, Func<Task<T>> work, T whenNotRun)
+    public async Task<T> InTurnAsync<T>(Func<Task<T>> change)
     {
-        // Every change starts a rescan; a change that follows at once (the next item of an import, a DNS choice after an
-        // apply) waits for it instead of being refused as busy.
-        if (ChangeGate.Instance is { Scanning: true, Busy: false, Updating: false }) await ScanInProgress();
+        if (_inTurn.Value || _line.IsCompleted && !ScanDelaysChanges) return await change();
+        var before = _line;
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _line = done.Task;
+        try
+        {
+            await before;
+            await ScanEndedAsync();
+            _inTurn.Value = true;
+            return await change();
+        }
+        finally
+        {
+            done.SetResult();
+        }
+    }
+
+    /// <inheritdoc cref="InTurnAsync{T}(Func{Task{T}})"/>
+    public Task InTurnAsync(Func<Task> change) => InTurnAsync(async () =>
+    {
+        await change();
+        return true;
+    });
+
+    private static bool ScanDelaysChanges => ChangeGate.Instance is { Busy: false, Updating: false } and ({ Scanning: true } or { Refreshing: true });
+
+    /// <summary>Waits until no scan runs; WhenAny, because a scan's own error is not the change's.</summary>
+    private async Task ScanEndedAsync()
+    {
+        while (ScanDelaysChanges && ScanInProgress() is { IsCompleted: false } scan) await Task.WhenAny(scan);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="work"/> as the only change. Returns <paramref name="whenNotRun"/> when another change or an
+    /// update is running, and after an unexpected error.
+    /// </summary>
+    private Task<T> ExclusiveAsync<T>(string what, Func<Task<T>> work, T whenNotRun) => InTurnAsync(() => RunAloneAsync(what, work, whenNotRun));
+
+    private async Task<T> RunAloneAsync<T>(string what, Func<Task<T>> work, T whenNotRun)
+    {
+        // Every change starts a rescan; the next change of the same turn (the next item of an import, a DNS choice after
+        // its undo) waits for it instead of being refused as busy.
+        await ScanEndedAsync();
         if (!ChangeGate.Instance.CanChange || !_gate.Wait(0))
         {
             Report(Loc.Instance["Change_Busy"], InfoBarSeverity.Warning);

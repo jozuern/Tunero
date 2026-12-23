@@ -78,7 +78,7 @@
                                 <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_AddsScripts}" TextWrapping="Wrap" />
                                 <ui:TextBlock FontTypography="Body" Text="{Binding InstallMedia.IsoScripts}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                 <CheckBox Content="{l:Tr Media_AddsLeaveOut}" IsChecked="{Binding InstallMedia.LeaveOutIsoScripts}" Padding="0" Margin="0,8,0,0"
-                                          AutomationProperties.HelpText="{Binding InstallMedia.IsoScripts}" />
+                                          AutomationProperties.HelpText="{Binding InstallMedia.IsoScripts, TargetNullValue=''}" />
                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_AddsLeaveOutHint}" TextWrapping="Wrap" Margin="0,4,0,0" />
                             </StackPanel>
                             <StackPanel Visibility="{Binding InstallMedia.IsoOtherFiles, Converter={StaticResource NullToVisibility}}" Margin="0,12,0,0">

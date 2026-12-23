@@ -1929,6 +1929,8 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Startup_AttentionIcon" xml:space="preserve"><value>Needs attention</value></data>
   <data name="Common_Loading" xml:space="preserve"><value>Loading</value></data>
   <data name="Scan_Announce" xml:space="preserve"><value>Scan finished. {0}</value></data>
+  <data name="Scan_Solved" xml:space="preserve"><value>Solved: {0}.</value></data>
+  <data name="Scan_Now" xml:space="preserve"><value>{0} Now: {1}</value></data>
   <data name="Search_Announce" xml:space="preserve"><value>Results: {0}. Down arrow opens the list.</value></data>
   <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Pale bars: measurements disagree on whether it helps.</value></data>
   <data name="Device_MsiRow" xml:space="preserve"><value>MSI mode: {0}</value></data>

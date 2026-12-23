@@ -14,8 +14,8 @@ internal sealed class AppScanSource(AppServices services, CatalogData catalog) :
     /// <summary>The scan pipeline (hardware probes, reads ahead for the tweak detection, checks), the same as --report uses.</summary>
     private ScanService ScanService => new(catalog, services.Context.Registry, services.BcdValues, services.Engine, services.Catalog.Visible);
 
-    public Task<ScanResult> RunAsync(IProgress<string>? progress, HardwareProfile? previous, IReadOnlyList<ProcessCpu>? lastSample) =>
-        ScanService.RunAsync(progress, previous, lastSample, waitForBackgroundSample: false);
+    public Task<ScanResult> RunAsync(IProgress<string>? progress, HardwareProfile? previous, IReadOnlyList<ProcessCpu>? lastSample, StaleParts stale) =>
+        ScanService.RunAsync(progress, previous, lastSample, waitForBackgroundSample: false, stale: stale);
 
     public (HardwareProfile Profile, IReadOnlyList<Finding> Findings) WithSample(HardwareProfile scanned, IReadOnlyList<ProcessCpu>? sample) =>
         ScanService.WithSample(scanned, sample);

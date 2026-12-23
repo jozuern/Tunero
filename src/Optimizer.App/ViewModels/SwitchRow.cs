@@ -16,6 +16,9 @@ public abstract partial class SwitchRow : ObservableObject
 
     public bool IsOn { get; protected set; }
 
+    /// <summary>The page's <see cref="PageViewModel.OwnChange"/>, from the click until the change is written: its list is not read again for it.</summary>
+    internal Func<IDisposable>? OwnChange { get; init; }
+
     private bool _canToggle = true;
 
     public bool CanToggle
@@ -43,6 +46,7 @@ public abstract partial class SwitchRow : ObservableObject
             // Return from the binding setter before the confirmation opens: a modal dialog inside the setter keeps the
             // switch's click (and a screen reader's toggle call) waiting until the dialog closes.
             await Task.Yield();
+            using var own = OwnChange?.Invoke();
             if (await ToggleAsync(on)) IsOn = on;
         }
         finally

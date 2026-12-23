@@ -31,6 +31,12 @@ public interface IPageHost : IShell
     /// <summary>The scan that runs now, or a completed task.</summary>
     Task ScanInProgress { get; }
 
+    /// <summary>
+    /// A page changed something the last scan read (it cleaned up, removed a program, set a service): the pages that list the
+    /// scan's results read the PC again when they are shown, at once when one is open.
+    /// </summary>
+    void MarkStale(StaleParts parts);
+
     IAsyncRelayCommand ScanCommand { get; }
     Page CurrentPage { get; }
     InspectorItem? SelectedItem { get; set; }

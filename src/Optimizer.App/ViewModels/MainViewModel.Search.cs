@@ -85,7 +85,7 @@ public sealed partial class MainViewModel
         SearchEmpty = SearchResults.Count == 0;
         SearchResultsOpen = true;
         // The list opens beside the box without taking the focus: say that it is there and how to reach it.
-        Announcer.Say(SearchEmpty ? Loc.Instance["Search_Empty"] : Loc.Instance.Format("Search_Announce", SearchResults.Count));
+        _system.Say(SearchEmpty ? Loc.Instance["Search_Empty"] : Loc.Instance.Format("Search_Announce", SearchResults.Count));
     }
 
     /// <summary>
@@ -103,16 +103,7 @@ public sealed partial class MainViewModel
 
     /// <summary>"Tweaks", "Services and tasks" or "Not included in Tunero": the page in its navigation name.</summary>
     private static string WhereText(SearchResult r) =>
-        r.Kind == SearchKind.NotIncluded ? Loc.Instance["Search_NotIncluded"] : Loc.Instance[PageNameKey(r.Page)];
-
-    private static string PageNameKey(string page) => page switch
-    {
-        "Overview" => "Nav_Dashboard",
-        "Advisor" => "Nav_Advisor",
-        "Network" => "Nav_Network",
-        "Hardware" => "Nav_Hardware",
-        _ => $"Nav_{page}",
-    };
+        r.Kind == SearchKind.NotIncluded ? Loc.Instance["Search_NotIncluded"] : Loc.Instance[Views.PageRegistry.Named(r.Page)?.NameKey ?? r.Page];
 
     /// <summary>Goes to the result's page and shows the item: selected in the details pane, or filtered in the page's list.</summary>
     [RelayCommand]
@@ -127,7 +118,7 @@ public sealed partial class MainViewModel
             else ShowResult(r.Snippet);
             return;
         }
-        if (!Enum.TryParse<Page>(r.Page, out var page)) return;
+        if (Views.PageRegistry.Named(r.Page) is not { Id: var page, Tabs: var tabs }) return;
         switch (r.Kind)
         {
             case SearchKind.Tweak when page == Page.Tweaks && _state.Profiled.Any(p => p.Tweak.Id == r.ItemId):
@@ -161,7 +152,8 @@ public sealed partial class MainViewModel
                 AppsTab = 0;
                 break;
             default:
-                SelectTabFor(page, r.ItemId);
+                // A tool or setting: the tab that holds it (the item id is its title's string key).
+                if (tabs?.TabOf(r.ItemId ?? "") is { } tab) tabs.Set(this, tab);
                 break;
         }
         CurrentPage = page;
@@ -201,32 +193,6 @@ public sealed partial class MainViewModel
             default:
                 CurrentPage = page;
                 SelectedItem = Listed();
-                break;
-        }
-    }
-
-    /// <summary>A tool or setting on a page with tabs: the tab that holds it (the item id is its title's string key).</summary>
-    private void SelectTabFor(Page page, string? key)
-    {
-        key ??= "";
-        switch (page)
-        {
-            case Page.Tools:
-                ToolsTab = key.StartsWith("Feat_", StringComparison.Ordinal) ? 1
-                    : key.StartsWith("Prio_", StringComparison.Ordinal) ? 2
-                    : 0;
-                break;
-            case Page.Apps:
-                AppsTab = key.StartsWith("Drv_", StringComparison.Ordinal) ? 1 : 0;
-                break;
-            case Page.Debloat:
-                DebloatTab = key.StartsWith("Programs_", StringComparison.Ordinal) ? 1 : 0;
-                break;
-            case Page.Services:
-                ServicesTab = key.StartsWith("Task_", StringComparison.Ordinal) ? 1 : 0;
-                break;
-            case Page.Storage when key == "Storage_TabDuplicates":
-                Storage.Tab = StorageViewModel.TabDuplicates;
                 break;
         }
     }

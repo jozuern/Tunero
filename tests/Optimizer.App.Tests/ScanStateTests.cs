@@ -2,6 +2,7 @@ using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Findings;
+using Optimizer.Core.Hardware;
 using Optimizer.Core.Tools;
 using Optimizer.Core.Tweaks;
 
@@ -196,6 +197,90 @@ public sealed class ScanStateTests
         Assert.Null(_source.RunArgs[1].Previous);
         Assert.Same(_source.Profiles[2], _source.RunArgs[2].Previous);
     });
+
+    /// <summary>"Scan again" asked for while the rescan after a change waits its turn: the scan that follows reads everything.</summary>
+    [Fact]
+    public void AFullScanAskedForToWinsOverAQuickOne() => SingleThread.Run(async () =>
+    {
+        var state = State();
+        await state.ScanAsync();
+        var gate = _source.Hold(2);
+        var scan = state.ScanAsync(reuseSlowParts: true);
+        await _source.Started(2);
+        Assert.True(state.IsRefresh);
+        _ = state.ScanAsync();
+        _ = state.ScanAsync(reuseSlowParts: true);
+        gate.SetResult();
+        await scan;
+        Assert.Equal(3, _source.Runs);
+        Assert.Null(_source.RunArgs[2].Previous);
+        Assert.False(state.IsRefresh);
+    });
+
+    /// <summary>What a change made out of date is handed to the next scan once, and again when that scan failed.</summary>
+    [Fact]
+    public void StalePartsAreReadByTheNextScan() => SingleThread.Run(async () =>
+    {
+        _source.Fails = run => run == 2;
+        var state = State();
+        await state.ScanAsync();
+        Assert.False(state.IsStale);
+        state.MarkStale(StaleParts.Current);
+        state.MarkStale(StaleParts.Programs);
+        await state.ScanAsync(reuseSlowParts: true);
+        Assert.True(state.IsStale);
+        await state.ScanAsync(reuseSlowParts: true);
+        Assert.False(state.IsStale);
+        await state.ScanAsync(reuseSlowParts: true);
+        Assert.Equal([StaleParts.None, StaleParts.Current | StaleParts.Programs, StaleParts.Current | StaleParts.Programs, StaleParts.None], _source.Stale);
+    });
+
+    /// <summary>A change that ends while a scan runs may have come too late for it: the part stays marked.</summary>
+    [Fact]
+    public void AChangeDuringAScanStaysStale() => SingleThread.Run(async () =>
+    {
+        var state = State();
+        await state.ScanAsync();
+        var gate = _source.Hold(2);
+        var scan = state.ScanAsync(reuseSlowParts: true);
+        await _source.Started(2);
+        state.MarkStale(StaleParts.Current);
+        gate.SetResult();
+        await scan;
+        Assert.True(state.IsStale);
+    });
+
+    [Fact]
+    public void SolvedProblemsAreCountedFromBeforeTheFirstOfSeveralRescans() => SingleThread.Run(async () =>
+    {
+        _source.Findings = run => run switch { 1 => [SamplePc.Turbo, LowDiskSpace], 2 => [SamplePc.Turbo], _ => [] };
+        var state = State();
+        await state.ScanAsync();
+        Assert.Empty(state.Solved);
+        var gate = _source.Hold(2);
+        var scan = state.ScanAsync(reuseSlowParts: true);
+        await _source.Started(2);
+        _ = state.ScanAsync(reuseSlowParts: true);
+        gate.SetResult();
+        await scan;
+        Assert.Equal(["F6.turbo", "F17.lowDiskSpace"], state.Solved.Select(f => f.Id).Order(StringComparer.Ordinal).Reverse());
+        // A full scan compares with nothing: what the user did since is not known to it.
+        await state.ScanAsync();
+        Assert.Empty(state.Solved);
+    });
+
+    /// <summary>Passed or gone is solved; could not be read, still there on another drive, or ignored meanwhile is not.</summary>
+    [Fact]
+    public void OnlyWhatWasLookedAtAndIsGoneIsSolved()
+    {
+        Finding On(string drive) => LowDiskSpace with { InstanceKey = drive };
+        string Solved(IReadOnlyList<Finding> before, params Finding[] after) => string.Join(",", ScanState.SolvedBy(before, after).Select(f => f.Key));
+        Assert.Equal("F17.lowDiskSpace#C", Solved([On("C"), On("D")], On("D")));
+        Assert.Equal("F17.lowDiskSpace#C", Solved([On("C")], LowDiskSpace with { Status = FindingStatus.Ok }));
+        Assert.Equal("", Solved([On("C")], LowDiskSpace with { Status = FindingStatus.Unknown }));
+        Assert.Equal("", Solved([On("C")], On("C")));
+        Assert.Equal("", Solved([SamplePc.Passed]));
+    }
 
     [Fact]
     public void AFailedScanKeepsTheLastResult() => SingleThread.Run(async () =>

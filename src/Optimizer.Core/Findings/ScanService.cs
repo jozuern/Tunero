@@ -23,15 +23,16 @@ public sealed class ScanService(CatalogData catalog, IRegistryRoots? registry, F
 {
     /// <param name="previous">The last result, after a change made by this app: slow parts no change can affect are reused.</param>
     /// <param name="lastSample">The last finished background CPU sample, reused by a quick rescan after a change.</param>
+    /// <param name="stale">With <paramref name="previous"/>: what else is read again, because a change made it out of date.</param>
     /// <param name="waitForBackgroundSample">False: return without the CPU sample and leave it in <see cref="ScanResult.PendingSample"/>.</param>
     public async Task<ScanResult> RunAsync(IProgress<string>? progress = null, HardwareProfile? previous = null, IReadOnlyList<ProcessCpu>? lastSample = null,
-        bool waitForBackgroundSample = true, CancellationToken ct = default)
+        bool waitForBackgroundSample = true, CancellationToken ct = default, StaleParts stale = StaleParts.None)
     {
         var visible = tweaks?.ToList() ?? [];
         var toolReads = engine?.PrefetchReads(visible, EarlyRead.WithScan);
         Observe(toolReads, "early tool reads");
         var scanner = new HardwareScanner(catalog);
-        var scanned = await scanner.ScanAsync(progress, ct, previous, waitForBackgroundSample, toolReads).ConfigureAwait(false);
+        var scanned = await scanner.ScanAsync(progress, ct, previous, waitForBackgroundSample, toolReads, stale).ConfigureAwait(false);
         Observe(engine?.PrefetchReads(visible, EarlyRead.AfterScan), "early NVIDIA reads");
         // A quick rescan after a change reuses the last finished sample.
         if (scanned.Extras is { BackgroundCpu: null } && scanner.PendingBackgroundSample is null && lastSample is { } last)

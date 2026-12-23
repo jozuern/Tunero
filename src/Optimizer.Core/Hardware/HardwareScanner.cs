@@ -7,6 +7,19 @@ using Optimizer.Core.Platform;
 
 namespace Optimizer.Core.Hardware;
 
+/// <summary>What a change made out of date in the last scan's result: the quick rescan reads it again.</summary>
+[Flags]
+public enum StaleParts
+{
+    None = 0,
+
+    /// <summary>What every quick rescan reads anyway: free space, startup programs, services, drivers' settings, displays.</summary>
+    Current = 1,
+
+    /// <summary>A program came or went: the installed programs, games and anti-cheats, which a quick rescan otherwise keeps.</summary>
+    Programs = 2,
+}
+
 /// <summary>
 /// Runs every probe in isolation: a failing probe leaves its section null (-> findings say Unknown)
 /// instead of breaking the scan. Read-only.
@@ -47,9 +60,10 @@ public sealed class HardwareScanner(CatalogData catalog)
     /// <param name="waitForBackgroundSample">
     /// False: return as soon as everything else is read and leave the 3 second CPU sample in <see cref="PendingBackgroundSample"/>.
     /// </param>
+    /// <param name="stale">With <paramref name="previous"/>: what else is out of date and read again (<see cref="StaleParts.Programs"/>).</param>
     /// <param name="sampleAfter">Other work of the app the CPU sample must not overlap (tools it started meanwhile).</param>
     public async Task<HardwareProfile> ScanAsync(IProgress<string>? progress = null, CancellationToken ct = default, HardwareProfile? previous = null,
-        bool waitForBackgroundSample = true, Task? sampleAfter = null)
+        bool waitForBackgroundSample = true, Task? sampleAfter = null, StaleParts stale = StaleParts.None)
     {
         EnsureThreads();
         var errors = new ConcurrentDictionary<string, string>();
@@ -119,8 +133,9 @@ public sealed class HardwareScanner(CatalogData catalog)
         var storage = Run("Storage", () => StorageProbe.Read(catalog));
         var network = Run<IReadOnlyList<NetworkAdapterInfo>>("Network", NetworkProbe.Read);
         // Games, launchers and anti-cheat: no change of this app installs or removes them (like the installed programs of
-        // the extras, reused after a change; "Scan again" reads them).
-        var software = previous?.Software is { } reusedSoftware ? Task.FromResult<SoftwareInfo?>(reusedSoftware) : Run("Software", () =>
+        // the extras, reused after a change; "Scan again" and an uninstall read them).
+        var programsStale = stale.HasFlag(StaleParts.Programs);
+        var software = !programsStale && previous?.Software is { } reusedSoftware ? Task.FromResult<SoftwareInfo?>(reusedSoftware) : Run("Software", () =>
         {
             var user = elevation.GetAwaiter().GetResult();
             return SoftwareProbe.Read(catalog, user?.SessionUserSid ?? user?.ProcessUserSid);
@@ -130,7 +145,7 @@ public sealed class HardwareScanner(CatalogData catalog)
         var battery = Run<BatteryHealth>("Battery", () => BatteryProbe.Read()!);
         // The extras start with the probes (the startup programs and installed programs alone take a second); their few
         // parts that need a probe's result wait for it. Two time limits: a probe it waits for may use up one of them.
-        var extrasTask = Run("Extras", () => ExtrasProbe.Read(catalog, cpu, gpus, firmware, displays, elevation, software, previous?.Extras), 2 * ProbeTimeLimit);
+        var extrasTask = Run("Extras", () => ExtrasProbe.Read(catalog, cpu, gpus, firmware, displays, elevation, software, previous?.Extras, programsStale), 2 * ProbeTimeLimit);
 
         await Task.WhenAll(elevation, managed, cpu, gpus, memory, displays, firmware, power, storage, network, software, system, battery, extrasTask).ConfigureAwait(false);
 

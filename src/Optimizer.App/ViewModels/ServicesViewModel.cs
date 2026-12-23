@@ -284,7 +284,6 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
     /// <summary>A task switched on this page: the list the rows are built from follows, so a search or filter shows the new state.</summary>
     private void TaskSwitched(string path, bool enabled)
     {
-        ShowsOwnChange();
         _taskList = _taskList.Select(t => string.Equals(t.Path, path, StringComparison.OrdinalIgnoreCase) ? t with { Enabled = enabled } : t).ToList();
     }
 
@@ -317,7 +316,7 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
                 Suspicious = check?.UserOwnClass == true,
             };
             var path = t.Path;
-            var row = new StartupRow(entry, lang, services, runner, on => TaskSwitched(path, on));
+            var row = new StartupRow(entry, lang, services, runner, on => TaskSwitched(path, on)) { OwnChange = OwnChange };
             if (sameTitles.Contains(entry.Name)) row.ShowFullName();
             if (check is not null)
             {
@@ -341,6 +340,16 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
 
     public async Task<bool> ChangeStartAsync(ServiceRowVm row, ServiceStart start)
     {
+        // The list is read once, after all of it: the change undone first and the new one belong together.
+        bool changed;
+        using (OwnChange()) changed = await ChangeStartTypeAsync(row, start);
+        if (changed) await ReloadAsync();
+        return changed;
+    }
+
+    /// <summary>True when the start type may differ from the row now, also when only the first of two steps was confirmed.</summary>
+    private async Task<bool> ChangeStartTypeAsync(ServiceRowVm row, ServiceStart start)
+    {
         // Back to the original start type of a change this app made: undo that change instead.
         var service = ServiceManager.StartTypeOwner(row.Name);
         var id = ServiceManager.ChangeId(service);
@@ -358,7 +367,7 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
         }
         if (previousBackup is { } previous && previous.Entries.FirstOrDefault()?.Original.Data == start.ToString()
             && Owner.ResolveTweak(id) is { } t)
-            return await runner.UndoAsync(t) && await ReloadThenTrue();
+            return await runner.UndoAsync(t);
         var current = row.Row;
         // Switched on the Startup page before: a change of the same start type under its own id, which the engine would
         // refuse this one for as a conflict. Undone first; that may already be the start type chosen here.
@@ -366,17 +375,10 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
         {
             if (!await runner.UndoAsync(onStartup)) return false;
             current = current with { Start = await Task.Run(() => services.Context.Services.GetStartType(service)) };
-            if (current.Start == start) return await ReloadThenTrue();
+            if (current.Start == start) return true;
         }
         var written = ServiceManager.Change(current, start) is { } tweak && await runner.ApplyAsync(tweak);
         // Also after the undo alone (the second confirmation was cancelled): the row shows the start type in effect.
-        if (written || switched is not null) await ReloadAsync();
         return written || switched is not null;
-    }
-
-    private async Task<bool> ReloadThenTrue()
-    {
-        await ReloadAsync();
-        return true;
     }
 }

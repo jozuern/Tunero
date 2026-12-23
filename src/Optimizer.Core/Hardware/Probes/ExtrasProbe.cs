@@ -35,8 +35,9 @@ public static class ExtrasProbe
     /// drive health, shutdown history, the background process sample, AGESA, TPM, NVMe links) are taken from it
     /// instead of being read again.
     /// </param>
+    /// <param name="programsStale">A program came or went since <paramref name="reuse"/>: the installed programs are read again.</param>
     public static HardwareExtras Read(CatalogData catalog, Task<CpuInfo?> cpu, Task<IReadOnlyList<GpuInfo>?> gpus, Task<FirmwareInfo?> firmware,
-        Task<IReadOnlyList<DisplayInfo>?> displays, Task<ElevationInfo?> elevation, Task<SoftwareInfo?> software, HardwareExtras? reuse = null)
+        Task<IReadOnlyList<DisplayInfo>?> displays, Task<ElevationInfo?> elevation, Task<SoftwareInfo?> software, HardwareExtras? reuse = null, bool programsStale = false)
     {
         Task<T?> Part<T>(string part, Func<T> f) => Limited(part, Task.Run(() =>
         {
@@ -88,7 +89,7 @@ public static class ExtrasProbe
         var nvidia = Part("nvidia", ReadNvidiaSettings);
         var nvidiaDisplays = After("nvidia displays", displays, ReadNvidiaDisplays);
         var nvidiaDlss = After("nvidia dlss", software, ReadDlssOverrides);
-        var programs = reuse is not null ? Reused(reuse.Programs) : Part("programs", () => InstalledPrograms.Read(userSid));
+        var programs = reuse is not null && !programsStale ? Reused(reuse.Programs) : Part("programs", () => InstalledPrograms.Read(userSid));
         var startup = Part("startup", () => ReadStartupPrograms(userSid));
         var disks = reuse is not null ? Reused(reuse.DiskHealth) : Part("diskhealth", Tools.DiskHealthReader.Read);
         var virtualization = Part("virtualization", StabilityProbe.ReadVirtualization);

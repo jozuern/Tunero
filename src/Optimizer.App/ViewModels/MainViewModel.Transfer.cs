@@ -2,6 +2,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
 using Optimizer.Core.Backup;
+using Optimizer.Core.Hardware;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Tools;
@@ -85,6 +86,11 @@ public sealed partial class MainViewModel
             ShowResult(Loc.Instance["Transfer_Invalid"], InfoBarSeverity.Warning);
             return;
         }
+        await Runner.InTurnAsync(() => ImportFileAsync(file));
+    }
+
+    private async Task ImportFileAsync(TransferFile file)
+    {
         var profile = Profile;
         var targets = await Task.Run(() => TransferData.Targets(_services, file, profile));
         var plan = ChangeTransfer.Plan(file, _services.Catalog, _state.Facts, AppliedIds(), targets);
@@ -138,7 +144,7 @@ public sealed partial class MainViewModel
     /// confirmation (every value is listed) and undo on this page.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanChange))]
-    private async Task CopyToNewAccountsAsync()
+    private Task CopyToNewAccountsAsync() => Runner.InTurnAsync(async () =>
     {
         // Only what Tunero turned on (it has a backup): a tweak that reads as on because Windows' default matches stays out.
         var on = _state.TweakStates.Where(s => s.State is TweakState.Applied or TweakState.PendingRestart && HasBackup(s.Tweak.Id)).Select(s => s.Tweak).ToList();
@@ -150,7 +156,7 @@ public sealed partial class MainViewModel
             return;
         }
         await Runner.ApplyAsync(tweak);
-    }
+    });
 
     /// <summary>
     /// The file's removed apps that this PC has: removing cannot be undone (the Store link stays for apps the Store
@@ -166,6 +172,7 @@ public sealed partial class MainViewModel
         var ran = await Runner.RunExclusiveAsync("import remove apps", async () =>
             failed = await AppRemoval.RunAsync(new Optimizer.Core.Debloat.DebloatService(_services.Context.Processes, AppServices.DataFolder), apps, lang, _services.History));
         if (!ran) return null;
+        MarkStale(StaleParts.Current | StaleParts.Programs);
         await Debloat.ReloadAsync();
         return new ResultMessage(Loc.Instance.Format("Transfer_AppsRemoved", apps.Count - failed.Count) + (failed.Count > 0 ? " " + string.Join("; ", failed.Select(f => $"{f.Name}: {f.Error}")) : ""),
             failed.Count > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success);

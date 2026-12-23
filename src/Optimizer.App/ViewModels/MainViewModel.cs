@@ -20,20 +20,22 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     private readonly AppSettings _settings;
     private readonly AppServices _services;
     private readonly IDialogs _dialogs;
+    private readonly WindowSystem _system;
+
     /// <summary>The scan and plan state: the last scan's results, the profile in use and the plan (<see cref="ScanState"/>).</summary>
     private readonly ScanState _state;
 
     private readonly SetupDecision _setup;
 
-    /// <param name="setupChecks">What the first start's setup decides by; null: this PC's (<see cref="SetupChecks.ForThisPc"/>).</param>
-    /// <param name="updateSteps">The self-update's download, swap and restart; null: the real ones (<see cref="UpdateSteps"/>).</param>
-    /// <param name="recordScans">False for a run of a developer switch (a screenshot, --perf): its scans are no visit.</param>
-    public MainViewModel(AppSettings settings, AppServices services, IDialogs dialogs, SetupChecks? setupChecks = null, UpdateSteps? updateSteps = null, bool recordScans = true)
+    /// <param name="system">What else the window takes from this PC: <see cref="WindowSystem.ForThisPc"/> in the app, fakes in tests.</param>
+    /// <param name="recordScans">False for a run of a developer switch (a screenshot, --perf, --smoke): its scans are no visit.</param>
+    internal MainViewModel(AppSettings settings, AppServices services, IDialogs dialogs, WindowSystem system, bool recordScans = true)
     {
         _settings = settings;
         _services = services;
         _dialogs = dialogs;
-        _state = new ScanState(_catalog, settings, settings.Save, new AppScanSource(services, _catalog), () => ChangeGate.Instance.Busy,
+        _system = system;
+        _state = new ScanState(_catalog, settings, settings.Save, system.Scan, () => ChangeGate.Instance.Busy, system.Now,
             visits: recordScans ? new VisitState(services.History, settings, settings.Save) : null)
         {
             AfterScan = RefreshChangesStateAsync,
@@ -43,28 +45,17 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         _expertMode = settings.ExpertMode;
         _checkForUpdates = settings.CheckForUpdates;
         Runner = new ChangeRunner(services, dialogs, () => _state.Facts, () => ExpertMode) { ScanInProgress = () => ScanInProgress };
-        Install = InstallFacts.ForThisProcess(services);
-        Updates = new UpdateService(Install, dialogs, this, steps: updateSteps);
-        _setup = new SetupDecision(Install, settings, setupChecks ?? SetupChecks.ForThisPc(services.Context.Registry));
+        Install = system.Install;
+        Updates = new UpdateService(Install, dialogs, this, system.Launch, system.CheckRelease, system.Update);
+        _setup = new SetupDecision(Install, settings, system.Setup);
         Updates.StateChanged += (_, _) => OnUpdateStateChanged();
         Uninstalls = new UninstallService(Install, dialogs, this, Updates, () => services.Store.CountForUninstall(ElevationInfo.AccountName),
-            note => Runner.UndoAllAsync(confirm: false, incompleteNote: note), () => StartMenuFolder, DataPaths.Root,
-            installed: InstalledCopyOf(Install.ExePath, services.Context.Registry), pawnIoInstalled: () => Optimizer.Core.Tools.Sensors.PawnIoInstalled,
-            otherCopyRuns: Program.OtherCopyHoldsDataFolder);
+            note => Runner.UndoAllAsync(confirm: false, incompleteNote: note), () => StartMenuFolder, DataPaths.Root, system.Launch,
+            InstalledCopyOf(Install.ExePath, services.Context.Registry), system.PawnIoInstalled, system.OtherCopyRuns);
         Runner.Status += (_, result) => ShowResult(result.Text, result.Severity);
         Runner.Changed += async (_, t) => await OnChangedAsync(t);
         Runner.Changed += (_, _) => RefreshReapply();
-        ChangeGate.Instance.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName != nameof(ChangeGate.CanChange)) return;
-            OnPropertyChanged(nameof(CanChange));
-            foreach (var command in new CommunityToolkit.Mvvm.Input.IRelayCommand[]
-                     {
-                         RunActionCommand, ApplyRecommendedCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand,
-                         ReapplyDriftCommand, EnableRestorePointsCommand, ScanCommand, UpdateNowCommand, ImportChangesCommand, CopyToNewAccountsCommand, UninstallCommand,
-                     })
-                command.NotifyCanExecuteChanged();
-        };
+        ChangeGate.Instance.PropertyChanged += OnGateChanged;
 
         Network = new NetworkViewModel(this, services);
         Debloat = new DebloatViewModel(this, services, dialogs);
@@ -75,50 +66,72 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Programs = new ProgramsViewModel(this, services, dialogs);
         Apps = new AppsViewModel(this, services, dialogs, programsPage: Programs) { UsageGoal = () => _state.Usage.Goal };
         Tools = new ToolsViewModel(this, services, Runner, dialogs);
-        InstallMedia = new InstallMediaViewModel(this, dialogs, InstallMediaSystem.CatalogSource(services), InstallMediaSystem.BuildAsync,
-            InstallMediaSystem.ForThisPc(services, () => _state.Usage.Id, () => _settings.Theme, path => ShowInExplorerCommand.Execute(path), Install.IsPublishedExe),
-            ct => InstallMediaSystem.CleanLeftoversAsync(ct));
+        InstallMedia = new InstallMediaViewModel(this, dialogs, system.MediaCatalog, system.MediaBuild,
+            system.Media(new MediaWindow(() => _state.Usage.Id, () => _settings.Theme, path => ShowInExplorerCommand.Execute(path))), system.CleanMediaLeftovers);
         Health = new HealthViewModel(this, dialogs, exe =>
         {
             Tools.PrefillPriorityRule(exe);
             ToolsTab = 2;
             CurrentPage = Page.Tools;
-        }) { AppInstalled = id => Apps.InstalledElsewhere([id]) };
+        }) { AppInstalled = id => Apps.InstalledElsewhere([id]), PawnIoInstalled = system.PawnIoInstalled };
+        Pages = Views.PageRegistry.All.SelectMany(p => p.ViewModels(this)).Distinct().ToList();
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);
-        Loc.Instance.LanguageChanged += (_, _) =>
-        {
-            Rebuild();
-            // Facts hold numbers in the format of the language the checks ran in: they run again in the new one.
-            _state.ReevaluateForLanguageAsync().Forget("findings in the new language");
-            OnPropertyChanged(nameof(ReapplyHint));
-            OnPropertyChanged(nameof(StartMenuHint));
-            // The setup screen is built once, with the window: its two computed texts follow the language here.
-            OnPropertyChanged(nameof(SetupLocationText));
-            OnPropertyChanged(nameof(SetupProgramFilesHint));
-            // Rebuild relabels Network; every other page relabels its own rows.
-            foreach (var page in Pages)
-                if (page != Network) page.OnLanguageChanged();
-        };
+        Loc.Instance.LanguageChanged += OnLanguageChanged;
     }
 
-    /// <summary>Every page that loads its own data.</summary>
-    public IReadOnlyList<PageViewModel> Pages => [Network, Debloat, Programs, Cleanup, Storage, Startup, ServicesPage, Apps, Tools, InstallMedia, Health];
+    private void OnGateChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        // Results that went out of date while a change or an update ran were left for its end.
+        if (e.PropertyName is nameof(ChangeGate.Busy) or nameof(ChangeGate.Updating)) RefreshStaleResults();
+        if (e.PropertyName != nameof(ChangeGate.CanChange)) return;
+        OnPropertyChanged(nameof(CanChange));
+        foreach (var command in new CommunityToolkit.Mvvm.Input.IRelayCommand[]
+                 {
+                     RunActionCommand, ApplyRecommendedCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand,
+                     ReapplyDriftCommand, EnableRestorePointsCommand, ScanCommand, UpdateNowCommand, ImportChangesCommand, CopyToNewAccountsCommand, UninstallCommand,
+                 })
+            command.NotifyCanExecuteChanged();
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        Rebuild();
+        // Facts hold numbers in the format of the language the checks ran in: they run again in the new one.
+        _state.ReevaluateForLanguageAsync().Forget("findings in the new language");
+        OnPropertyChanged(nameof(ReapplyHint));
+        OnPropertyChanged(nameof(StartMenuHint));
+        // The setup screen is built once, with the window: its two computed texts follow the language here.
+        OnPropertyChanged(nameof(SetupLocationText));
+        OnPropertyChanged(nameof(SetupProgramFilesHint));
+        // Rebuild relabels Network; every other page relabels its own rows.
+        foreach (var page in Pages)
+            if (page != Network) page.OnLanguageChanged();
+    }
 
     /// <summary>
-    /// After the first scan, the pages that read slow data of their own (startup entries, services, programs and
-    /// drivers, AppX packages, folder sizes) load it in the background, each starting when the window is idle, so they
-    /// open with their rows instead of a loading state. Their reads overlap: most of the time is spent waiting for Windows
-    /// (WMI, PowerShell, the folders, signatures of files that changed since the last session), and one after another
-    /// they took about 5 seconds. Everything here only reads; a page the user opens meanwhile joins its load. Tools is not
-    /// among them: its two DISM lists take about 12 seconds of processor time when elevated, too much to spend on every
-    /// start for a page that is opened rarely. Storage is not among them either: it reads nothing but the drive list
-    /// until Analyze is pressed. Network reads nothing itself: its rows come from the scan, built here so the page is
-    /// laid out with them ahead of its first visit (MainWindow.BuildPagesAheadAsync).
+    /// Lets go of what lives as long as the process (the language, the change gate). The app's one window never needs it; a
+    /// test's window would go on reacting to the tests after it.
+    /// </summary>
+    internal void Release()
+    {
+        Loc.Instance.LanguageChanged -= OnLanguageChanged;
+        ChangeGate.Instance.PropertyChanged -= OnGateChanged;
+    }
+
+    /// <summary>Every page view model with data of its own (<see cref="Views.PageInfo.ViewModels"/>).</summary>
+    public IReadOnlyList<PageViewModel> Pages { get; }
+
+    /// <summary>
+    /// After the first scan, the pages that read slow data of their own (<see cref="Views.PageInfo.Preload"/>: startup
+    /// entries, services, programs and drivers, AppX packages, folder sizes) load it in the background, each starting when
+    /// the window is idle, so they open with their rows instead of a loading state. Their reads overlap: most of the time is
+    /// spent waiting for Windows (WMI, PowerShell, the folders, signatures of files that changed since the last session), and
+    /// one after another they took about 5 seconds. Everything here only reads; a page the user opens meanwhile joins its load.
     /// </summary>
     public async Task PreloadPagesAsync()
     {
         var loads = new List<Task>();
-        foreach (var page in new PageViewModel[] { Startup, ServicesPage, Apps, Debloat, Cleanup, Network })
+        foreach (var page in Views.PageRegistry.Ahead.Select(p => p.Preload?.Invoke(this)).OfType<PageViewModel>())
         {
             await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             loads.Add(page.EnsureLoadedAsync());
@@ -427,7 +440,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     }
 
     /// <summary>After a search or filter on the Tweaks page: the new count, which only the eye saw change.</summary>
-    private void AnnounceTweakCount() => Announcer.Say(TweaksNoMatch ? Loc.Instance["List_NoMatch"] : TweaksSummary);
+    private void AnnounceTweakCount() => _system.Say(TweaksNoMatch ? Loc.Instance["List_NoMatch"] : TweaksSummary);
 
     partial void OnOnlyProfileChanged(bool value)
     {
@@ -477,10 +490,10 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     {
         SelectedItem = null;
         ShowLastScan();
-        if (value == Page.Changes) BuildChanges();
+        // Told of leaving too: it reads its sensors only while it is shown.
         Health.PageShown(value == Page.Health);
-        if (value == Page.Apps) Apps.FollowUsage();
         (Views.PageRegistry.Of(value).Load?.Invoke(this) ?? Task.CompletedTask).Forget($"loading page {value}");
+        RefreshStaleResults();
     }
 
     /// <summary>Developer switch --expert on: Expert mode for this session only (not saved, no confirmation).</summary>
@@ -526,8 +539,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Rebuild();
     }
 
-    /// <summary>Score and counts only after a finished scan: during a scan the cards keep their layout but show "--".</summary>
-    public bool HasScore => Profile is not null && !IsScanning;
+    /// <summary>
+    /// Score and counts only after a finished scan: during a scan the cards keep their layout but show "--". The quick
+    /// rescan after a change leaves the last result in place until the new one is there a moment later.
+    /// </summary>
+    public bool HasScore => Profile is not null && (!IsScanning || _state.IsRefresh);
 
     /// <summary>While a scan runs (and before the first): what the scan is doing, not an old or empty verdict.</summary>
     public string VerdictShown => HasScore ? Verdict : ScanFailed && !IsScanning ? Loc.Instance["Dash_VerdictFailed"] : Loc.Instance["Dash_VerdictPending"];
@@ -550,11 +566,12 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     partial void OnIsScanningChanged(bool value)
     {
-        ChangeGate.Instance.Scanning = value;
+        ChangeGate.Instance.Scanning = value && !_state.IsRefresh;
+        ChangeGate.Instance.Refreshing = value && _state.IsRefresh;
         NotifyScore();
     }
 
-    /// <summary>No change, scan or update is running: switches and change buttons are enabled.</summary>
+    /// <summary>No change, full scan or update is running: switches and change buttons are enabled.</summary>
     public bool CanChange => ChangeGate.Instance.CanChange;
 
     /// <summary>A scan may start while no change or update runs. During a scan it asks for one more after it (<see cref="ScanState.ScanAsync"/>).</summary>

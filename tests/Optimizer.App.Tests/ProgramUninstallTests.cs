@@ -2,6 +2,7 @@ using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Apps;
+using Optimizer.Core.Hardware;
 using Optimizer.Core.Platform;
 using Wpf.Ui.Controls;
 
@@ -101,6 +102,8 @@ public sealed class ProgramUninstallTests : IDisposable
         await page.UninstallProgramCommand.ExecuteAsync(row);
         Assert.Equal(Loc.Instance["Programs_MaybeStillRunning"], page.ProgramRows.Single(r => r.Name == "Contoso Tool").StateText);
         Assert.Empty(_leftoverSearches);
+        // The Overview's next scan reads the installed programs and games again, which a rescan after a change else reuses.
+        Assert.Equal([StaleParts.Current | StaleParts.Programs], _fx.Host.Stale);
 
         // Refresh while it still runs: nothing yet.
         await page.LoadProgramsCommand.ExecuteAsync(null);

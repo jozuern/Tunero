@@ -1929,6 +1929,8 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Startup_AttentionIcon" xml:space="preserve"><value>Auffällig</value></data>
   <data name="Common_Loading" xml:space="preserve"><value>Wird geladen</value></data>
   <data name="Scan_Announce" xml:space="preserve"><value>Scan abgeschlossen. {0}</value></data>
+  <data name="Scan_Solved" xml:space="preserve"><value>Behoben: {0}.</value></data>
+  <data name="Scan_Now" xml:space="preserve"><value>{0} Jetzt: {1}</value></data>
   <data name="Search_Announce" xml:space="preserve"><value>Ergebnisse: {0}. Pfeil nach unten öffnet die Liste.</value></data>
   <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Blasse Balken: Messungen widersprechen sich darin, ob es hilft.</value></data>
   <data name="Device_MsiRow" xml:space="preserve"><value>MSI-Modus: {0}</value></data>

@@ -1,0 +1,84 @@
+using Optimizer.App.Services;
+using Optimizer.Core.Catalog;
+using Optimizer.Core.Media;
+using Optimizer.Core.Updates;
+
+namespace Optimizer.App.ViewModels;
+
+/// <summary>What the install media page gets of the window: the profile and theme in use, and how it shows a file in Explorer.</summary>
+internal sealed record MediaWindow(Func<string> ProfileId, Func<string> Theme, Action<string> ShowInExplorer);
+
+/// <summary>
+/// What the window's view model takes from this PC beside <see cref="AppServices"/>: the scan, what is known about this copy
+/// of Tunero, its setup and update, the install media build, the programs it starts and the clock. The app passes the real
+/// ones (<see cref="ForThisPc"/>); tests build the window's view model on fakes (WindowFixture), so what the Overview says
+/// and does is tested without a window and without touching the PC. Every member is required: a new one that reaches the
+/// system cannot be forgotten in either place.
+/// </summary>
+internal sealed record WindowSystem
+{
+    /// <summary>The scan, the facts and every tweak's state.</summary>
+    public required IScanSource Scan { get; init; }
+
+    /// <summary>Where this copy runs and how it can be replaced.</summary>
+    public required InstallFacts Install { get; init; }
+
+    /// <summary>What the first start's setup decides by.</summary>
+    public required SetupChecks Setup { get; init; }
+
+    /// <summary>What the setup itself does (copy the exe, the entries, the restart), given the Start menu folder.</summary>
+    public required Func<Func<string?>, InstallService.Steps> InstallSteps { get; init; }
+
+    /// <summary>Asks for the newest release.</summary>
+    public required Func<Task<ReleaseCheckResult>> CheckRelease { get; init; }
+
+    /// <summary>The self-update's download, swap and restart.</summary>
+    public required UpdateSteps Update { get; init; }
+
+    /// <summary>How links open and how the update and the uninstall start programs.</summary>
+    public required Launch Launch { get; init; }
+
+    /// <summary>Another Tunero uses the data folder (the uninstall asks).</summary>
+    public required Func<bool> OtherCopyRuns { get; init; }
+
+    /// <summary>The PawnIO driver is on this PC.</summary>
+    public required Func<bool> PawnIoInstalled { get; init; }
+
+    public required IMediaCatalogSource MediaCatalog { get; init; }
+
+    public required MediaBuilder MediaBuild { get; init; }
+
+    public required Func<MediaWindow, InstallMediaSystem> Media { get; init; }
+
+    /// <summary>Removes what stopped install media builds left.</summary>
+    public required Func<CancellationToken, Task> CleanMediaLeftovers { get; init; }
+
+    /// <summary>Says a text to screen readers (<see cref="Announcer.Say"/>).</summary>
+    public required Action<string?> Say { get; init; }
+
+    public required Func<DateTime> Now { get; init; }
+
+    /// <summary>The real system. Reads only where this process runs from; everything else is read when it is asked for.</summary>
+    public static WindowSystem ForThisPc(AppServices services)
+    {
+        var install = InstallFacts.ForThisProcess(services);
+        return new WindowSystem
+        {
+            Scan = new AppScanSource(services, CatalogData.Current),
+            Install = install,
+            Setup = SetupChecks.ForThisPc(services.Context.Registry),
+            InstallSteps = startMenuFolder => InstallService.Steps.ForThisPc(install.ExePath ?? "", startMenuFolder, services.Context.Registry),
+            CheckRelease = UpdateService.CheckGitHubAsync,
+            Update = new UpdateSteps(),
+            Launch = new Launch(),
+            OtherCopyRuns = Program.OtherCopyHoldsDataFolder,
+            PawnIoInstalled = () => Optimizer.Core.Tools.Sensors.PawnIoInstalled,
+            MediaCatalog = InstallMediaSystem.CatalogSource(services),
+            MediaBuild = InstallMediaSystem.BuildAsync,
+            Media = window => InstallMediaSystem.ForThisPc(services, window.ProfileId, window.Theme, window.ShowInExplorer, install.IsPublishedExe),
+            CleanMediaLeftovers = ct => InstallMediaSystem.CleanLeftoversAsync(ct),
+            Say = Announcer.Say,
+            Now = () => DateTime.Now,
+        };
+    }
+}

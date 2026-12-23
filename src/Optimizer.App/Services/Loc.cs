@@ -65,9 +65,11 @@ public sealed class TrExtension(string key) : MarkupExtension
     /// <summary>The key of a text with {0} that the text of <see cref="Key"/> goes into, or null.</summary>
     public string? Format { get; set; }
 
-    public override object ProvideValue(IServiceProvider serviceProvider) =>
-        new Binding($"[{Key}]") { Source = Loc.Instance, Mode = BindingMode.OneWay, Converter = Format is null ? null : new FormatConverter(Format) }
-            .ProvideValue(serviceProvider);
+    public override object ProvideValue(IServiceProvider serviceProvider) => BindingTo(Key, Format).ProvideValue(serviceProvider);
+
+    /// <summary>The same binding for elements built in code (the navigation).</summary>
+    internal static Binding BindingTo(string key, string? format = null) =>
+        new($"[{key}]") { Source = Loc.Instance, Mode = BindingMode.OneWay, Converter = format is null ? null : new FormatConverter(format) };
 
     /// <summary>Runs when Loc.Instance raises its change, after the language switched, so the format is the new language's.</summary>
     internal sealed class FormatConverter(string format) : IValueConverter

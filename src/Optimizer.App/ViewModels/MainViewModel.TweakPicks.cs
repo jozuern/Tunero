@@ -141,19 +141,15 @@ public sealed partial class MainViewModel
     }
 
     [RelayCommand(CanExecute = nameof(CanChange))]
-    private async Task TurnOnPickedAsync()
+    private Task TurnOnPickedAsync() => Runner.InTurnAsync(async () =>
     {
         var tweaks = Picked(PickKind.TurnOn);
         var results = await Runner.ApplyBatchAsync(tweaks, Loc.Instance["Tweaks_PickedTurnOnTitle"], Loc.Instance["Tweaks_PickedTurnOnIntro"]);
         Unpick(results.Select(r => r.Tweak));
-    }
+    });
 
     [RelayCommand(CanExecute = nameof(CanChange))]
-    private async Task UndoPickedAsync()
-    {
-        var tweaks = Picked(PickKind.Undo);
-        Unpick(await Runner.UndoBatchAsync(tweaks));
-    }
+    private Task UndoPickedAsync() => Runner.InTurnAsync(async () => Unpick(await Runner.UndoBatchAsync(Picked(PickKind.Undo))));
 
     private List<TweakDefinition> Picked(PickKind kind) => _picks.Values.Where(p => p.Kind == kind).Select(p => p.Tweak).ToList();
 

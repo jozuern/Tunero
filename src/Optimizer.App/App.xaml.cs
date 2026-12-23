@@ -110,13 +110,24 @@ public partial class App : Application
 
     private async void StartAsync(StartupEventArgs e)
     {
-        var commandLineRun = new CliArgs(e.Args).IsCommandLineRun;
+        var args = new CliArgs(e.Args);
+        var commandLineRun = args.IsCommandLineRun;
+        _developerRun = args.Value("--screenshot") is not null || args.Value("--perf") is not null || args.Value("--smoke") is not null;
         DispatcherUnhandledException += (_, ex) =>
         {
             // Log the root cause too: XAML and reflection errors wrap the real exception.
             Log.Error("ui", "unhandled exception", ex.Exception);
             if (ex.Exception.GetBaseException() is { } root && !ReferenceEquals(root, ex.Exception)) Log.Error("ui", "root cause", root);
             ex.Handled = true;
+            if (_developerRun)
+            {
+                // No report to offer and nobody to answer: the run ends with exit code 1 (EndDeveloperRun).
+                _unhandled.Add(ex.Exception.GetBaseException().ToString());
+                _smoke?.Error($"unhandled: {_unhandled[^1]}");
+                if (MainWindow is { IsVisible: true }) (MainWindow.DataContext as MainViewModel)?.ShowResult(Loc.Instance["Error_Unexpected"], Wpf.Ui.Controls.InfoBarSeverity.Error);
+                else EndDeveloperRun(1);
+                return;
+            }
             CrashReport.Save(CrashReport.Describe(ex.Exception, AppInfo.Text, BuildInfo.Read().BuildString, DateTimeOffset.Now));
             // Before the window is shown there is nothing to keep running: say why and exit instead of staying invisible.
             // A command line run has no one to click a dialog away: it only ends, with its own exit code.
@@ -151,7 +162,6 @@ public partial class App : Application
             CrashReport.Save(CrashReport.Describe(error, AppInfo.Text, BuildInfo.Read().BuildString, DateTimeOffset.Now));
         };
 
-        var args = new CliArgs(e.Args);
         Log.Info("app", "start", new { version = AppInfo.Text, args = e.Args });
 
         // OS gate: block below 24H2 (26100) and non-x64 before scanning anything; 24H2 itself starts with a note.
@@ -226,9 +236,11 @@ public partial class App : Application
             return;
         }
 
+        if (args.Value("--smoke") is not null) StartSmoke();
         // Developer aid for screenshots: start with this profile for the session (never saved).
-        var developerRun = args.Value("--screenshot") is not null || args.Value("--perf") is not null;
-        var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder), recordScans: !developerRun) { ProfileOverride = args.Value("--profile") };
+        // A picture, a measurement or a test run is no visit: its scans are not kept.
+        var developerRun = args.Value("--screenshot") is not null || args.Value("--perf") is not null || args.Value("--smoke") is not null;
+        var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder), WindowSystem.ForThisPc(services), recordScans: !developerRun) { ProfileOverride = args.Value("--profile") };
         _vm = vm;
         Services.TaskExtensions.ReportError = text => vm.ShowResult(text, Wpf.Ui.Controls.InfoBarSeverity.Error);
         // Without the confirmation: only for runs without admin rights (Debug), not for whoever starts the elevated exe.
@@ -254,7 +266,7 @@ public partial class App : Application
         window.ContentRendered += (_, _) => Mark("window drawn");
         ApplyTheme(args.Value("--theme") ?? _settings.Theme, save: false);
         ApplyTextSize(int.TryParse(args.Value("--text-size"), out var textSize) ? textSize : _settings.TextSize, save: false);
-        if (args.Value("--screenshot") is not null || args.Value("--perf") is not null) KeepOffScreen(window);
+        if (_developerRun) KeepOffScreen(window);
         window.Show();
         // "System" theme: WPF-UI's watcher switches the brushes when Windows changes its mode; content built from brushes follows.
         ApplicationThemeManager.Changed += (_, _) => Dispatcher.BeginInvoke(RefreshThemedContent);
@@ -272,6 +284,11 @@ public partial class App : Application
         if (!vm.ScanFailed && Program.Fallback is { } fallback) Task.Run(fallback.Finish).Forget("previous version");
         var preload = vm.PreloadPagesAsync();
         preload.Forget("page preload");
+        if (args.Value("--smoke") is { } smokeFile)
+        {
+            await RunSmokeAsync(vm, window, services, preload, smokeFile);
+            return;
+        }
         // Then the pages' views, so a first visit is as quick as a second (not for a screenshot, which shows one page).
         var pagesAhead = args.Value("--screenshot") is null ? preload.ContinueWith(_ => window.BuildPagesAheadAsync(), TaskScheduler.FromCurrentSynchronizationContext()).Unwrap() : Task.CompletedTask;
         pagesAhead.Forget("pages built ahead");

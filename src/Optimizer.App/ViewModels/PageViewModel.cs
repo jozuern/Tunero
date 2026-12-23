@@ -5,6 +5,7 @@ using Optimizer.App.Services;
 using Optimizer.Core;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Docs;
+using Optimizer.Core.Hardware;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Network;
 using Optimizer.Core.Tweaks;
@@ -23,7 +24,7 @@ public abstract partial class PageViewModel : ObservableObject
         owner.Runner.Changed += (_, change) =>
         {
             _dataStale = true;
-            if (AffectedBy(change)) _readOnOpen = true;
+            if (_ownChanges == 0 && AffectedBy(change)) ReadAgain();
         };
     }
 
@@ -48,13 +49,44 @@ public abstract partial class PageViewModel : ObservableObject
     /// <summary>Whether a change can alter what the page lists; null: several at once (Undo all, an import), so for such a page yes.</summary>
     protected virtual bool AffectedBy(TweakDefinition? change) => false;
 
-    /// <summary>
-    /// A change made on this page is on its rows: opening it again reads nothing for it. A load that runs right now may
-    /// have read the state from before, so then the page stays marked.
-    /// </summary>
-    protected void ShowsOwnChange()
+    /// <summary>The page reads its list again: at once when the user looks at it, otherwise when it opens.</summary>
+    private void ReadAgain()
     {
-        if (_running is not { IsCompleted: false }) _readOnOpen = false;
+        _readOnOpen = true;
+        if (_load is not null && ShownOn.Contains(Owner.CurrentPage)) EnsureLoadedAsync().Forget($"{GetType().Name} read again after a change");
+    }
+
+    /// <summary>Changes that rows or forms of this page make right now (<see cref="OwnChange"/>).</summary>
+    private int _ownChanges;
+
+    /// <summary>Counts the loads and relabels: each draws the rows anew.</summary>
+    private int _drawn;
+
+    /// <summary>
+    /// Around a change that a row or form of this page makes: the row shows its result, so the page is not read again for it.
+    /// When the rows were read or drawn again meanwhile, the new ones can show the state from before the change, and the page
+    /// reads once more: a switch otherwise stood On over a feature that is off.
+    /// </summary>
+    internal IDisposable OwnChange() => new OwnChangeScope(this);
+
+    private sealed class OwnChangeScope : IDisposable
+    {
+        private readonly PageViewModel _page;
+        private readonly int _drawn;
+
+        public OwnChangeScope(PageViewModel page)
+        {
+            _page = page;
+            // A load that runs already will draw its rows during the change.
+            _drawn = page.Loading.IsCompleted ? page._drawn : -1;
+            page._ownChanges++;
+        }
+
+        public void Dispose()
+        {
+            _page._ownChanges--;
+            if (_page._drawn != _drawn || !_page.Loading.IsCompleted) _page.ReadAgain();
+        }
     }
 
     [ObservableProperty] private bool _isLoading;
@@ -102,6 +134,12 @@ public abstract partial class PageViewModel : ObservableObject
     protected bool WasLoaded => _load is not null;
 
     /// <summary>
+    /// What a page operation (<see cref="RunWorkAsync(string, Func{Task}, bool, string?)"/>) makes out of date in the last scan's
+    /// result. A page that installs or removes programs adds <see cref="StaleParts.Programs"/>.
+    /// </summary>
+    protected virtual StaleParts WorkMakesStale => StaleParts.Current;
+
+    /// <summary>
     /// Runs a page operation that changes the system (see <see cref="Services.ChangeRunner.RunExclusiveAsync"/>): the page
     /// shows it as working, no tweak, scan or update runs at the same time, and an error is logged and shown.
     /// </summary>
@@ -115,14 +153,21 @@ public abstract partial class PageViewModel : ObservableObject
         string? duration = null)
     {
         IsWorking = true;
+        var started = false;
         try
         {
-            return await Owner.Runner.RunExclusiveAsync(what, title, work, stop, slow, duration);
+            return await Owner.Runner.RunExclusiveAsync(what, title, scope =>
+            {
+                started = true;
+                return work(scope);
+            }, stop, slow, duration);
         }
         finally
         {
             IsWorking = false;
             _dataStale = true;
+            // Also after an error or Stop: part of it may be done. Work that was refused changed nothing.
+            if (started) Owner.MarkStale(WorkMakesStale);
         }
     }
 
@@ -204,6 +249,7 @@ public abstract partial class PageViewModel : ObservableObject
 
     private async Task RunOnceAsync(bool fullLoad)
     {
+        _drawn++;
         if (_dataStale) fullLoad = true;
         // A change during this load marks the data stale again.
         if (fullLoad)
@@ -242,7 +288,7 @@ public abstract partial class PageViewModel : ObservableObject
             if (fullLoad) _loadFailed = true;
             // Only on a page that shows this list: a load that runs ahead in the background says nothing elsewhere.
             if (ShownOn.Contains(Owner.CurrentPage))
-                Owner.ShowResult(Loc.Instance.Format("Page_LoadFailed", Loc.Instance[$"Nav_{Owner.CurrentPage}"], ex.Message), Wpf.Ui.Controls.InfoBarSeverity.Error);
+                Owner.ShowResult(Loc.Instance.Format("Page_LoadFailed", Loc.Instance[Views.PageRegistry.Of(Owner.CurrentPage).NameKey], ex.Message), Wpf.Ui.Controls.InfoBarSeverity.Error);
         }
         finally
         {

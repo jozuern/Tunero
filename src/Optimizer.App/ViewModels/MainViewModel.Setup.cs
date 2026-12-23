@@ -57,7 +57,7 @@ public sealed partial class MainViewModel
         RunsInstalled(exe) ? new UninstallService.InstalledCopy(AppInstall.DefaultFolder, () => AppInstall.RemoveEntry(machine)) : null;
 
     private InstallService Installs => _installs ??= new InstallService(Install.ExePath ?? "", _settings, _settings.Save, this,
-        InstallService.Steps.ForThisPc(Install.ExePath ?? "", () => StartMenuFolder, _services.Context.Registry));
+        _system.InstallSteps(() => StartMenuFolder), _system.Launch);
 
     /// <summary>
     /// At start, over the first results: the setup screen for a signed copy run from where it was downloaded, else the

@@ -18,11 +18,14 @@ public sealed class UpdateService(InstallFacts install, IDialogs dialogs, IShell
 
     private readonly UpdateSteps _steps = steps ?? new UpdateSteps();
 
-    private readonly Func<Task<ReleaseCheckResult>> _check = check ?? (async () =>
+    private readonly Func<Task<ReleaseCheckResult>> _check = check ?? CheckGitHubAsync;
+
+    /// <summary>The real check: the newest release on GitHub.</summary>
+    internal static async Task<ReleaseCheckResult> CheckGitHubAsync()
     {
         using var releases = new ReleaseCheck();
         return await releases.CheckAsync(AppInfo.Version);
-    });
+    }
 
     /// <summary>Raised when the release state or <see cref="Updating"/> changed, so the view model reads them again.</summary>
     public event EventHandler? StateChanged;

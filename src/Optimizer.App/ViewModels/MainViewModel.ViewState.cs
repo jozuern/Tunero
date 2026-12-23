@@ -97,11 +97,15 @@ public sealed partial class MainViewModel
             SelectedItem = null;
             return;
         }
-        var network = Network.DeviceTweaks.Cast<InspectorItem?>().Concat(Network.GameProfiles).Concat(Network.GpuTweaks).Concat(Network.DnsOptions);
-        var others = Findings.Cast<InspectorItem?>().Concat(AdvisorItems).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess);
+        var (network, others) = AllRows();
         SelectedItem = FindRow(key, CurrentPage == Page.Network, network, others) ?? HiddenByProfile(_state, f => FindingItemViewModel.KeyOf(f) == key)
             ?? (keepExpert && HiddenExpertTweak(_state.Profiled, key, ExpertMode) is { } p ? PaneRow(p) : (InspectorItem?)null);
     }
+
+    /// <summary>The rows of every list that opens the details pane: Graphics &amp; DNS's, and the others.</summary>
+    private (IEnumerable<InspectorItem?> Network, IEnumerable<InspectorItem?> Others) AllRows() =>
+        (Network.DeviceTweaks.Cast<InspectorItem?>().Concat(Network.GameProfiles).Concat(Network.GpuTweaks).Concat(Network.DnsOptions),
+            Findings.Cast<InspectorItem?>().Concat(AdvisorItems).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess));
 
     /// <summary>The row with <paramref name="key"/>, the open page's rows first (<paramref name="onNetwork"/>: Graphics &amp; DNS).</summary>
     internal static InspectorItem? FindRow(string key, bool onNetwork, IEnumerable<InspectorItem?> network, IEnumerable<InspectorItem?> others) =>
@@ -504,12 +508,13 @@ public sealed partial class MainViewModel
 
     /// <summary>Turns on the safe tweaks of one group after one confirmation that lists every change.</summary>
     [RelayCommand(CanExecute = nameof(CanChange))]
-    private async Task ApplyTweakGroupAsync(object? row)
+    private Task ApplyTweakGroupAsync(object? row) => Runner.InTurnAsync(async () =>
     {
-        if (row is not TweakGroupRow { CanApplyAll: true } group) return;
+        // The group as a rescan that ran at the click left it.
+        if (row is not TweakGroupRow clicked || _tweakGroups.FirstOrDefault(g => g.Key == clicked.Key) is not { CanApplyAll: true } group) return;
         await Runner.ApplyBatchAsync(group.Applicable.Select(i => i.Tweak).ToList(), Loc.Instance.Format("Tweaks_GroupApplyTitle", group.Title),
             Loc.Instance["Tweaks_GroupApplyIntro"]);
-    }
+    });
 
     [RelayCommand]
     private void OpenAllTweakGroups() => SetAllTweakGroups(true);

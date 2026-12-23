@@ -29,10 +29,11 @@ public partial class ArchitectureTests
             if (name is "ReadOnlyContext.cs" or "ArchitectureTests.cs") continue;
             var text = File.ReadAllText(file);
             if (text.Contains("SystemNotify.CreateContext(", StringComparison.Ordinal)) problems.Add($"{name}: SystemNotify.CreateContext (use ReadOnlyContext.Create)");
-            // The app's own services build the real adapters (and unload Default profile hives when elevated); the window needs
-            // them. Tests use the constructor that takes the fakes (AppFixture in Optimizer.App.Tests).
+            // The app's own services build the real adapters (and unload Default profile hives when elevated). Tests use the
+            // constructor that takes the fakes (AppFixture in Optimizer.App.Tests).
             if (RealAppServices().Match(text) is { Success: true } services) problems.Add($"{name}: {services.Value} (use AppFixture, the services on fakes)");
-            if (text.Contains("new MainViewModel(", StringComparison.Ordinal)) problems.Add($"{name}: new MainViewModel (test ScanState with a fake scan source)");
+            // The window's view model is built on fakes (WindowFixture), never with what the app hands it for this PC.
+            if (RealWindowSystem().Match(text) is { Success: true } system) problems.Add($"{name}: {system.Value.TrimEnd('(')} (use WindowFixture, the window on fakes)");
             foreach (Match m in RealAdapter().Matches(text)) problems.Add($"{name}: {m.Value} (use ReadOnlyContext.Create)");
             if (LauncherStart().Match(text) is { Success: true } start && !AllowedToolRuns.ContainsKey(name))
                 problems.Add($"{name}: {start.Value.TrimEnd('(')} (review it and list it in AllowedToolRuns)");
@@ -49,6 +50,17 @@ public partial class ArchitectureTests
     [InlineData("AppServices services = new();", true)]
     [InlineData("Services = new AppServices(Engine.Context, Engine.Store, elevation, Engine.RestorePoints, Engine.ChangeLock, os);", false)]
     public void TheServicesGuardStopsOnlyTheRealConstructor(string code, bool real) => Assert.Equal(real, RealAppServices().IsMatch(code));
+
+    /// <summary>The window itself may be built, on a system of fakes; the real scan, setup, update and install facts may not.</summary>
+    [Theory]
+    [InlineData("new MainViewModel(settings, services, dialogs, WindowSystem.ForThisPc(services))", true)]
+    [InlineData("Scan = new AppScanSource(services, CatalogData.Current),", true)]
+    [InlineData("Install = InstallFacts.ForThisProcess(services),", true)]
+    [InlineData("Setup = SetupChecks.ForThisPc(registry),", true)]
+    [InlineData("var media = InstallMediaSystem.ForThisPc(services, id, theme, show, true);", true)]
+    [InlineData("InstallService.Steps.ForThisPc(exe, folder, registry)", true)]
+    [InlineData("new MainViewModel(Settings, App.Services, App.Dialogs, new WindowSystem { Scan = Scan })", false)]
+    public void TheWindowGuardStopsOnlyTheRealSystem(string code, bool real) => Assert.Equal(real, RealWindowSystem().IsMatch(code));
 
     [Theory]
     [InlineData("new SystemPowerManager()", true)]
@@ -316,6 +328,10 @@ public partial class ArchitectureTests
     /// <summary>The app's services with the real adapters: "new AppServices()" or "AppServices services = new()".</summary>
     [GeneratedRegex(@"new\s+AppServices\s*\(\s*\)|\bAppServices\s+\w+\s*=\s*new\s*\(\s*\)")]
     private static partial Regex RealAppServices();
+
+    /// <summary>What reads or changes this PC for the window (WindowSystem.ForThisPc and the parts it is made of).</summary>
+    [GeneratedRegex(@"\b(WindowSystem|SetupChecks|InstallMediaSystem|InstallService\.Steps)\.ForThisPc\(|\bInstallFacts\.ForThisProcess\(|\bnew AppScanSource\(")]
+    private static partial Regex RealWindowSystem();
 
     /// <summary>
     /// The real adapter classes (SystemPowerManager, SystemBcdStore, SystemRegistryRoots and the others), and

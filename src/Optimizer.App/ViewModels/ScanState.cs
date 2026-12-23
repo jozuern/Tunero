@@ -82,7 +82,11 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
 {
     private Task? _scan;
     private bool _rescanRequested;
-    private bool _reuseSlowParts;
+
+    /// <summary>Someone asked for a scan that reads everything: the next one that starts does, whatever else was asked for.</summary>
+    private bool _fullRequested;
+
+    private StaleParts _stale;
 
     /// <summary>What changed; raised on the thread that owns this state, before the call or scan that changed it goes on.</summary>
     public event Action<ScanUpdate>? Updated;
@@ -141,6 +145,21 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
 
     public bool IsScanning { get; private set; }
 
+    /// <summary>
+    /// The scan that runs, or the last one, is the quick rescan (after a change, or when the page with the results was opened
+    /// after one): the results shown meanwhile are the last ones, and changes may be asked for.
+    /// </summary>
+    public bool IsRefresh { get; private set; }
+
+    /// <summary>A change since the last scan started made its result out of date (<see cref="MarkStale"/>).</summary>
+    public bool IsStale => _stale != StaleParts.None;
+
+    /// <summary>
+    /// The problems the last quick rescan no longer found, as they were listed before it; empty after a full scan. A
+    /// problem whose check could not answer this time is not solved, and neither is one the user ignored.
+    /// </summary>
+    public IReadOnlyList<Finding> Solved { get; private set; } = [];
+
     /// <summary>The last scan stopped with an error.</summary>
     public bool ScanFailed { get; private set; }
 
@@ -179,10 +198,10 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// system before a change finished) and returns the task that ends after both, so two scans never race and an
     /// older result can never overwrite a newer one.
     /// </summary>
-    /// <param name="reuseSlowParts">After a change: only what a change can affect is read again (the next scan that starts uses it).</param>
+    /// <param name="reuseSlowParts">After a change: only what a change can affect is read again, unless a full scan was asked for too.</param>
     public Task ScanAsync(bool reuseSlowParts = false)
     {
-        if (reuseSlowParts) _reuseSlowParts = true;
+        if (!reuseSlowParts) _fullRequested = true;
         if (_scan is { IsCompleted: false })
         {
             _rescanRequested = true;
@@ -191,19 +210,32 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         return _scan = ScanUntilCurrentAsync();
     }
 
+    /// <summary>A change was made that no scan followed yet (a cleanup, an uninstall, a startup entry): the next quick rescan reads it.</summary>
+    public void MarkStale(StaleParts parts) => _stale |= parts;
+
     private async Task ScanUntilCurrentAsync()
     {
+        // Several scans in a row are one to the window: what is solved is counted from before the first.
+        var before = ProfiledFindings;
         do
         {
             _rescanRequested = false;
-            await ScanOnceAsync();
+            await ScanOnceAsync(before);
         }
         while (_rescanRequested);
     }
 
-    private async Task ScanOnceAsync()
+    private async Task ScanOnceAsync(IReadOnlyList<Finding> before)
     {
         Task<IReadOnlyList<ProcessCpu>>? pendingSample = null;
+        // After a change only what a change can affect is read again; "Scan again" reads everything.
+        var previous = _fullRequested ? null : Profile;
+        _fullRequested = false;
+        // Taken now: a change that ends while this scan runs marks its part again, for the next one.
+        var stale = _stale;
+        _stale = StaleParts.None;
+        IsRefresh = previous is not null;
+        Solved = [];
         IsScanning = true;
         Raise(ScanUpdate.Started);
         var failed = false;
@@ -211,9 +243,6 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         try
         {
             var progress = new Progress<string>(probe => Probed?.Invoke(probe));
-            // After a change only what a change can affect is read again; "Scan again" reads everything.
-            var previous = _reuseSlowParts ? Profile : null;
-            _reuseSlowParts = false;
             var lastSample = LastBackgroundSample;
             var ignored = IgnoredKeys();
             var steps = new Dictionary<string, IgnoredStep>(settings.IgnoredSteps, StringComparer.Ordinal);
@@ -223,7 +252,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             // when it is done.
             (var scanned, var tweaks, ignored, var earlier) = await Task.Run(async () =>
             {
-                var result = await source.RunAsync(progress, previous, lastSample);
+                var result = await source.RunAsync(progress, previous, lastSample, stale);
                 // A result that got worse since it was ignored counts again.
                 var still = IgnoredResults.StillIgnored(result.Findings, ignored, steps);
                 return (result, source.ReadStates(result.Profile, result.Findings, still), still, visits?.ReadEarlier());
@@ -238,6 +267,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
                 tweaks = await Task.Run(() => source.ReadStates(scanned.Profile, scanned.Findings, keys));
             }
             pendingSample = scanned.PendingSample;
+            if (previous is not null) Solved = SolvedBy(before, scanned.Findings);
             Findings = scanned.Findings;
             Profile = scanned.Profile;
             ShowTweakStates(tweaks);
@@ -255,6 +285,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         {
             Log.Error("ui", "scan failed", ex);
             failed = true;
+            _stale |= stale;
         }
         finally
         {
@@ -265,6 +296,18 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         if (AfterScan is { } after) await after();
         if (full is not null) await Task.Run(() => visits!.Record(full));
         if (pendingSample is not null && Profile is { } profile) CompleteBackgroundSampleAsync(profile, pendingSample).Forget("background CPU sample");
+    }
+
+    /// <summary>
+    /// The problems of <paramref name="before"/> that <paramref name="after"/> no longer has. A check that names its drive or
+    /// display only for a problem reports the passed result without it, so a result that is gone counts as solved too, unless
+    /// its check now has an unknown result.
+    /// </summary>
+    internal static IReadOnlyList<Finding> SolvedBy(IEnumerable<Finding> before, IReadOnlyList<Finding> after)
+    {
+        var problems = after.Where(f => f.IsProblem).Select(IgnoredResults.Key).ToHashSet(StringComparer.Ordinal);
+        var unknown = after.Where(f => f.Status == FindingStatus.Unknown).Select(f => f.Id).ToHashSet(StringComparer.Ordinal);
+        return before.Where(f => f.IsProblem && !problems.Contains(IgnoredResults.Key(f)) && !unknown.Contains(f.Id)).ToList();
     }
 
     private DateTime Now => now?.Invoke() ?? DateTime.Now;

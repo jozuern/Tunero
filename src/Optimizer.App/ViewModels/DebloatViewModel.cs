@@ -127,6 +127,9 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Debloat];
 
+    /// <summary>OneDrive is an installed program, and the scan counts Xbox (its Gaming Services app) as a launcher.</summary>
+    protected override Optimizer.Core.Hardware.StaleParts WorkMakesStale => Optimizer.Core.Hardware.StaleParts.Current | Optimizer.Core.Hardware.StaleParts.Programs;
+
     /// <summary>Offers and guards depend on the scan result (games, platform).</summary>
     protected override bool UsesProfile => true;
     private Optimizer.Core.Debloat.DebloatService Service => new(services.Context.Processes, AppServices.DataFolder);

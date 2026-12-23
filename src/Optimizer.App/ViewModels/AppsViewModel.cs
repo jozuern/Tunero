@@ -20,6 +20,9 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Apps];
 
+    /// <summary>The page installs programs, among them game launchers and the runtimes games need.</summary>
+    protected override Optimizer.Core.Hardware.StaleParts WorkMakesStale => Optimizer.Core.Hardware.StaleParts.Current | Optimizer.Core.Hardware.StaleParts.Programs;
+
     /// <summary>
     /// The scan result gives the board maker for the driver update links, and the installed state of the catalog apps until
     /// the programs were read (<see cref="ProgramsViewModel.Installed"/>).

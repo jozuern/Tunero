@@ -11,6 +11,7 @@
 - **Every problem** has a plain line: where the fix happens, about how long it takes and whether it is free.
 - **G-SYNC setup** (Preview): one fix sets V-Sync and a frame limit 3 FPS below the refresh rate, and one undo takes both back.
 - **DLSS on GeForce RTX 20 and 30:** a note when the driver forces the slower model 4.5, with a fix (Preview).
+- **Solved problems** disappear by themselves and are named, whether you solved them on another page or in Windows Settings.
 
 ### Changed
 
@@ -25,6 +26,7 @@
 - **Self-update** keeps the previous version until the new one has finished its first scan, and offers to go back when a start never gets that far.
 - **Uninstall** names the accounts whose changes would stay, and changes whose backup cannot be read.
 - **Windows install media:** files your own ISO adds are listed, and its scripts are left out unless you keep them.
+- **Switches** stay usable after a change: turn on several tweaks in a row, and each is applied in the order of your clicks.
 
 ### Fixed
 

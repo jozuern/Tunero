@@ -83,8 +83,11 @@ public partial class XamlRulesTests
         var window = File.ReadAllText(Path.Combine(RepoPaths.App, "Views", "MainWindow.xaml"));
         Assert.DoesNotContain("<ui:NavigationViewItem ", window);
         Assert.DoesNotContain("<ui:NavigationViewItemHeader ", window);
-        Assert.Contains("<v:NavItem ", window);
-        Assert.Contains("<v:NavHeader ", window);
+        // The window builds both in code, from the page registry.
+        var code = File.ReadAllText(Path.Combine(RepoPaths.App, "Views", "MainWindow.xaml.cs"));
+        Assert.DoesNotContain("new NavigationViewItem", code.Replace("new NavigationViewItemSeparator", ""));
+        Assert.Contains("NavItem.For(page)", code);
+        Assert.Contains("new NavHeader", code);
         var project = File.ReadAllText(Path.Combine(RepoPaths.App, "Optimizer.App.csproj"));
         Assert.Contains("\"Switch.System.Windows.Controls.ItemsControlDoesNotSupportAutomation\" Value=\"true\"", project);
     }

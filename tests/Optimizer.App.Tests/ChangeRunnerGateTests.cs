@@ -81,6 +81,73 @@ public sealed class ChangeRunnerGateTests : IDisposable
         Assert.Empty(_results);
     }
 
+    /// <summary>The quick rescan after a change locks nothing: what is clicked meanwhile runs after it, in the order of the clicks.</summary>
+    [Fact]
+    public void ChangesAskedForDuringTheQuickRescanRunInTurn() => SingleThread.Run(async () =>
+    {
+        var scan = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var runner = Runner(() => scan.Task);
+        ChangeGate.Instance.Refreshing = true;
+        Assert.True(ChangeGate.Instance.CanChange);
+        var ran = new List<string>();
+        var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var first = runner.RunExclusiveAsync("first", async () =>
+        {
+            ran.Add("first");
+            await hold.Task;
+        });
+        // Decides and changes twice in one turn, as an import does: its own changes do not wait behind the third.
+        var second = runner.InTurnAsync(async () =>
+        {
+            ran.Add("second decides");
+            await runner.RunExclusiveAsync("second a", () => Task.Run(() => ran.Add("second a")));
+            return await runner.RunExclusiveAsync("second b", () => Task.Run(() => ran.Add("second b")));
+        });
+        var third = runner.RunExclusiveAsync("third", () => Task.Run(() => ran.Add("third")));
+        await Task.Delay(30);
+        Assert.Empty(ran);
+
+        ChangeGate.Instance.Refreshing = false;
+        scan.SetResult();
+        await SingleThread.Until(() => ran.Count > 0, "the first change");
+        await Task.Delay(30);
+        Assert.Equal(["first"], ran);
+        hold.SetResult();
+        Assert.True(await first);
+        Assert.True(await second);
+        Assert.True(await third);
+        Assert.Equal(["first", "second decides", "second a", "second b", "third"], ran);
+        Assert.Empty(_results);
+    });
+
+    /// <summary>The rescan that follows a waiting change is waited for as well, and a scan that failed holds nobody up.</summary>
+    [Fact]
+    public void TheNextInLineWaitsForTheRescanOfTheOneBefore() => SingleThread.Run(async () =>
+    {
+        var scan = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var runner = Runner(() => scan.Task);
+        ChangeGate.Instance.Refreshing = true;
+        var ran = new List<string>();
+        var rescan = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var first = runner.RunExclusiveAsync("first", () =>
+        {
+            ran.Add("first");
+            scan = rescan;
+            ChangeGate.Instance.Refreshing = true;
+            return Task.CompletedTask;
+        });
+        var second = runner.RunExclusiveAsync("second", () => Task.Run(() => ran.Add("second")));
+        ChangeGate.Instance.Refreshing = false;
+        scan.SetException(new InvalidOperationException("the scan stopped"));
+        Assert.True(await first);
+        await Task.Delay(30);
+        Assert.Equal(["first"], ran);
+        ChangeGate.Instance.Refreshing = false;
+        rescan.SetResult();
+        Assert.True(await second);
+        Assert.Empty(_results);
+    });
+
     [Fact]
     public async Task AnUpdateBlocksChanges()
     {

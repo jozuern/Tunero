@@ -194,7 +194,7 @@
                                     <v:ItemList.ItemTemplate>
                                         <DataTemplate>
                                             <Border Style="{StaticResource TagBorder}" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}" ToolTip="{Binding Tip}">
-                                                <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" AutomationProperties.HelpText="{Binding Tip}" />
+                                                <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" AutomationProperties.HelpText="{Binding Tip, TargetNullValue=''}" />
                                             </Border>
                                         </DataTemplate>
                                     </v:ItemList.ItemTemplate>

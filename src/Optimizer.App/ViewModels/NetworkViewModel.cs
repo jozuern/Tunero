@@ -131,8 +131,15 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
     {
         // Not inside the combo box's selection change: the confirmation dialog opens from here.
         await Task.Yield();
+        await Owner.Runner.InTurnAsync(() => SetDnsAsync(choice));
+    }
+
+    private async Task SetDnsAsync(DnsChoice choice)
+    {
         try
         {
+            // The rescan that ran at the click built the choices again: what is set now is on the new ones.
+            choice = DnsChoices.FirstOrDefault(c => c.Item.Key == choice.Item.Key) ?? choice;
             if (choice.Item.IsOn) return;
             if (!ChangeGate.Instance.CanChange)
             {

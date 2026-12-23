@@ -29,14 +29,19 @@ public sealed partial class MainViewModel
     /// <summary>The save dialog, for pages that write a file the user picks (the Startup list export).</summary>
     public string? PickSaveFile(string defaultName, string filterName, string extension) => _dialogs.PickSaveFile(defaultName, filterName, extension);
 
-    /// <summary>The text being shown only says how far the work is: the window does not announce it to screen readers.</summary>
-    public bool ResultIsProgress { get; private set; }
+    /// <summary>
+    /// The window does not announce the text being shown to screen readers: it only says how far the work is, or it is said
+    /// together with more (<see cref="RescanAsync"/>).
+    /// </summary>
+    public bool ResultIsQuiet { get; private set; }
 
-    public void ShowProgress(string text)
+    public void ShowProgress(string text) => ShowQuietly(text, InfoBarSeverity.Informational);
+
+    private void ShowQuietly(string text, InfoBarSeverity severity)
     {
-        ResultIsProgress = true;
-        ShowResult(text);
-        ResultIsProgress = false;
+        ResultIsQuiet = true;
+        ShowResult(text, severity);
+        ResultIsQuiet = false;
     }
 
     /// <summary>
@@ -84,7 +89,7 @@ public sealed partial class MainViewModel
             Log.Warn("launcher", $"not a web or Store link, not opened: {url}");
             return;
         }
-        if (DeElevatedLauncher.Open(url, null, _services.Elevation) == DeElevatedLauncher.Path.Failed) ShowResult(url);
+        if (!_system.Launch.OpenAsUser(url, null, _services.Elevation)) ShowResult(url);
     }
 
     // Takes any row: the Tweaks list reuses a card for a group heading and for a tweak, and while it switches the

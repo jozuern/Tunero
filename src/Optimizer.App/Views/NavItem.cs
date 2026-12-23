@@ -2,6 +2,8 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
+using System.Windows.Data;
+using Optimizer.App.Services;
 using Wpf.Ui.Controls;
 
 namespace Optimizer.App.Views;
@@ -18,6 +20,21 @@ public class NavItem : NavigationViewItem
     static NavItem() => DefaultStyleKeyProperty.OverrideMetadata(typeof(NavItem), new FrameworkPropertyMetadata(typeof(NavigationViewItem)));
 
     protected override AutomationPeer OnCreateAutomationPeer() => new NavItemPeer(this);
+
+    /// <summary>The item of a page: its icon, its name in the current language and, for the pages that have one, its badge.</summary>
+    internal static NavItem For(PageInfo page)
+    {
+        var item = new NavItem { TargetPageType = page.View, Icon = new SymbolIcon { Symbol = page.Icon } };
+        item.SetBinding(ContentProperty, TrExtension.BindingTo(page.NameKey));
+        if (page.Badge is { } count)
+        {
+            var badge = new InfoBadge { Severity = count.Severity };
+            badge.SetBinding(InfoBadge.ValueProperty, new Binding(count.Property));
+            badge.SetBinding(VisibilityProperty, new Binding(count.Property) { Converter = new NullToVisibilityConverter() });
+            item.InfoBadge = badge;
+        }
+        return item;
+    }
 
     /// <summary>Opens the page as a click does (ButtonBase.OnClick tells the NavigationView).</summary>
     private void Open() => OnClick();

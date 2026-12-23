@@ -15,7 +15,7 @@ public sealed partial class MainViewModel
     private async Task SetWindowsDefaultAsync(InspectorItem? row)
     {
         if (row is not TweakItemViewModel item || WindowsDefaults.Build(item.Tweak) is not { } change) return;
-        await Runner.ApplyAsync(change);
+        await Runner.InTurnAsync(() => CurrentRow(item).OffersWindowsDefault ? Runner.ApplyAsync(change) : NothingLeftToDo());
     }
 
     /// <summary>Opens the page that states the Windows default of the selected setting (the first, when its values cite several).</summary>

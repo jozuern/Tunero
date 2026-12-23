@@ -471,6 +471,8 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
 
     public ObservableCollection<StartupRow> Rows { get; } = [];
 
+    internal static int TabCount { get; } = Enum.GetValues<StartupTab>().Length;
+
     public IReadOnlyList<StartupTabItem> Tabs { get; } = [.. Enum.GetValues<StartupTab>().Select(t => new StartupTabItem(t))];
 
     /// <summary>The open tab, kept for the session: first the apps at sign-in, as Task Manager lists them.</summary>
@@ -573,11 +575,7 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         WatchExpertMode();
         var expert = Owner.ExpertMode;
         // A switch changes what the summary counts as turned off: it follows at once, without building the rows again.
-        _all = entries.Select(e => new StartupRow(e, lang, services, runner, _ =>
-        {
-            ShowsOwnChange();
-            UpdateSummary();
-        }, expert)).ToList();
+        _all = entries.Select(e => new StartupRow(e, lang, services, runner, _ => UpdateSummary(), expert) { OwnChange = OwnChange }).ToList();
         TellApart(_all);
         // Services and drivers are found on Services & tasks; here only what the Startup page is for.
         services.Search.UpdateRuntime(Optimizer.Core.Search.SearchKind.StartupEntry,

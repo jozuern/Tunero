@@ -1,6 +1,6 @@
 # Build, test and publish Tunero (WPF, .NET 10, Windows x64).
 # Runs the unit tests (sandbox registry and fakes; nothing on the runner is changed) and the docs lint,
-# then publishes the single self-contained exe and keeps it as a build artifact.
+# opens every page and dialog of the window once (--smoke), then publishes the single self-contained exe and keeps it as a build artifact.
 # Tests marked Category=Hardware read the real PC (Store apps, sensors, GPU driver) and only make sense on a
 # gaming PC, not on the Windows Server runner: they are skipped here.
 # Actions are pinned to commit SHAs; to update one, look up the new tag's commit (gh api repos/<action>/commits/<tag> --jq .sha).
@@ -90,6 +90,24 @@ jobs:
 
     - name: Test
       run: dotnet test Tunero.sln --configuration Release --no-build --filter "Category!=Hardware" --logger "trx;LogFileName=results.trx" --results-directory TestResults
+
+    # The only step that creates the window: every page, tab, row kind and dialog, both themes and languages, once started in
+    # each language. It reads the runner and changes nothing. Exit code 1 with an unhandled exception, an error the window
+    # logged or a binding to something that is not there; the report names the step.
+    - name: Smoke run of the window
+      timeout-minutes: 20
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force TestResults | Out-Null
+        $exe = Resolve-Path src/Optimizer.App/bin/Release/net10.0-windows/win-x64/Tunero.exe
+        $failed = $false
+        foreach ($lang in 'en', 'de') {
+          $report = Join-Path $PWD "TestResults/smoke-$lang.txt"
+          $run = Start-Process $exe -ArgumentList '--smoke', "`"$report`"", '--lang', $lang, '--media-demo', 'expand', '--pm-demo', 'expand' -PassThru -Wait
+          if (Test-Path $report) { Get-Content $report } else { Write-Host "no report for $lang" }
+          if ($run.ExitCode -ne 0) { Write-Host "::error::smoke run in ${lang}: exit code $($run.ExitCode)"; $failed = $true }
+        }
+        if ($failed) { exit 1 }
 
     # Artifacts count against the account's storage quota: a full quota must not fail the build.
     - name: Upload test results

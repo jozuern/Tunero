@@ -54,7 +54,7 @@
                                                 <ui:SymbolIcon DockPanel.Dock="Left" Symbol="LockClosed16" FontSize="16" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,0,8,0"
                                                                VerticalAlignment="Center" Visibility="{Binding IsLocked, Converter={StaticResource BoolToHidden}}" />
                                                 <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" DisplayMemberPath="Text" AutomationProperties.Name="{Binding StartTypeLabel}"
-                                                          AutomationProperties.HelpText="{Binding LockTipShown}">
+                                                          AutomationProperties.HelpText="{Binding LockTipShown, TargetNullValue=''}">
                                                     <ComboBox.IsEnabled>
                                                         <MultiBinding Converter="{StaticResource AllTrue}">
                                                             <Binding Path="CanChoose" />
@@ -183,7 +183,7 @@
                                                 <v:ItemList.ItemTemplate>
                                                     <DataTemplate>
                                                         <Border Style="{StaticResource TagBorder}" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}" ToolTip="{Binding Tip}">
-                                                            <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" AutomationProperties.HelpText="{Binding Tip}" />
+                                                            <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" AutomationProperties.HelpText="{Binding Tip, TargetNullValue=''}" />
                                                         </Border>
                                                     </DataTemplate>
                                                 </v:ItemList.ItemTemplate>

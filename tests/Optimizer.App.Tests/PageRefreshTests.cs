@@ -103,6 +103,27 @@ public sealed class PageRefreshTests : IDisposable
         Assert.Equal(2, _startupReads);
     }
 
+    /// <summary>
+    /// Undo all started on Changes, Startup opened while it runs: when it ends, the page in front of the user reads its list
+    /// again by itself. It was only marked for the next opening, and its switches showed the state from before.
+    /// </summary>
+    [Fact]
+    public async Task TheOpenPageIsReadAgainWhenAChangeElsewhereFinishes()
+    {
+        RegistryValue.Write(_fx.Pc.Registry, Hive.User, Run, "Discord", "string", @"C:\Nowhere\Discord.exe");
+        var page = await Startup();
+        var row = Assert.Single(page.Rows);
+        _fx.Host.CurrentPage = Page.Startup;
+        await Switch(row, false);
+        await page.Loading;
+        Assert.Equal(1, _startupReads); // its own switch is on the row already
+
+        Assert.True(await _fx.Runner.UndoAsync(StartupTweaks.Set(row.Entry, enabled: false)!));
+        await page.Loading;
+        Assert.Equal(2, _startupReads);
+        Assert.True(Assert.Single(page.Rows).IsOn);
+    }
+
     [Fact]
     public async Task OnlyChangesThatTouchTheListAreReadAgain()
     {
@@ -240,6 +261,44 @@ public sealed class PageRefreshTests : IDisposable
         await page.EnsureLoadedAsync();
         Assert.Equal(2, _featureReads);
         Assert.True(Assert.Single(page.Features).IsOn);
+    }
+
+    /// <summary>
+    /// A feature is turned off, and while DISM works the page is read again (F5, or a change made elsewhere): the new row shows
+    /// the state from before. When DISM is done the page reads once more, or the switch stayed On over a feature that is off.
+    /// </summary>
+    [Fact]
+    public async Task ASwitchFlippedWhileThePageReadsShowsItsNewState()
+    {
+        var feature = CatalogData.Current.Features.Features.First(f => !f.Capability);
+        var state = "Enabled";
+        using var working = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using (_fx.Pc.Registry.Open(Hive.Machine, Optimizer.Core.Findings.Checks.RestartPendingCheck.ServicingKey, writable: true, create: true)) { }
+        _fx.Pc.Processes.Handler = (_, args) =>
+        {
+            if (args.Contains("/Get-Features")) return (0, $"Feature Name | State\n------------ | --------\n{feature.Name} | {state}\n");
+            if (args.Contains("/Get-FeatureInfo")) return (0, $"Feature Name : {feature.Name}\nState : {state}\n");
+            if (args.Contains("/Disable-Feature"))
+            {
+                working.Set();
+                Assert.True(release.Wait(TimeSpan.FromSeconds(10)));
+                state = "Disabled";
+            }
+            return (0, "");
+        };
+        var page = new ToolsViewModel(_fx.Host, _fx.Services, _fx.Runner, _fx.Dialogs);
+        await page.EnsureLoadedAsync();
+        _fx.Host.CurrentPage = Page.Tools;
+        var row = Assert.Single(page.Features);
+        var flipped = Switch(row, false);
+        Assert.True(await Task.Run(() => working.Wait(TimeSpan.FromSeconds(10))));
+        await page.ReloadAsync();
+        Assert.NotSame(row, Assert.Single(page.Features));
+        release.Set();
+        await flipped;
+        await page.Loading;
+        Assert.False(Assert.Single(page.Features).IsOn);
     }
 
     /// <summary>F5 on Tools reads the features and rules again.</summary>

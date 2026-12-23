@@ -93,6 +93,11 @@ internal sealed class FakePageHost : IPageHost, INotifyPropertyChanged
     /// <summary>The scan that runs now (the window's rescan after a change), or a completed task.</summary>
     public Task ScanInProgress { get; set; } = Task.CompletedTask;
 
+    /// <summary>What the page's own work made out of date, in order.</summary>
+    public List<StaleParts> Stale { get; } = [];
+
+    public void MarkStale(StaleParts parts) => Stale.Add(parts);
+
     public IAsyncRelayCommand ScanCommand => throw new NotSupportedException();
     public Page CurrentPage { get; set; } = Page.Storage;
     public InspectorItem? SelectedItem { get; set; }

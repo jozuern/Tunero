@@ -1,0 +1,85 @@
+using Optimizer.App.Services;
+using Optimizer.App.ViewModels;
+using Optimizer.Core.Hardware;
+using Optimizer.Core.Media;
+using Optimizer.Core.Tweaks;
+using Optimizer.Core.Updates;
+
+namespace Optimizer.App.Tests;
+
+/// <summary>
+/// The window's view model on fakes: the services of <see cref="AppFixture"/>, a <see cref="FakeScanSource"/> that detects
+/// the chosen tweaks through the engine on the fake PC, and a <see cref="WindowSystem"/> whose every member stays in memory.
+/// Nothing on this PC is read, started or changed, and no window opens. Use it in <see cref="SingleThread.Run"/> (the view
+/// model lives on one thread, as with the dispatcher) and in the change gate collection.
+/// </summary>
+internal sealed class WindowFixture : IDisposable
+{
+    /// <param name="tweaks">The catalog tweaks this PC has; only they are detected, listed and recommended.</param>
+    public WindowFixture(params string[] tweaks)
+    {
+        var known = tweaks.Select(id => TweakCatalog.Current.Get(id) ?? throw new ArgumentException($"no tweak {id}")).ToList();
+        Scan.Detect = facts => App.Services.Engine.DetectAll(known, facts);
+        Scan.BaseFacts.Set("anticheat.strict", false);
+        Vm = new MainViewModel(Settings, App.Services, App.Dialogs, new WindowSystem
+        {
+            Scan = Scan,
+            Install = new InstallFacts(null, isPublishedExe: false, elevated: true, () => null, App.Services.Elevation),
+            Setup = new SetupChecks(@"C:\Nowhere\Tunero.exe", _ => false, () => null, _ => false, _ => { }),
+            InstallSteps = _ => new InstallService.Steps(() => throw new NotSupportedException(), _ => { }, _ => { }),
+            CheckRelease = () => Task.FromResult(new ReleaseCheckResult(ReleaseCheckStatus.NoRelease)),
+            Update = new UpdateSteps { Download = (_, _) => throw new NotSupportedException() },
+            Launch = new Launch
+            {
+                Start = _ => throw new NotSupportedException(),
+                OpenAsUser = (link, _, _) =>
+                {
+                    Links.Add(link);
+                    return true;
+                },
+            },
+            OtherCopyRuns = () => false,
+            PawnIoInstalled = () => false,
+            MediaCatalog = new NoCatalog(),
+            MediaBuild = (_, _, _) => throw new NotSupportedException(),
+            Media = _ => new InstallMediaSystem(),
+            CleanMediaLeftovers = _ => Task.CompletedTask,
+            Say = text => Said.Add(text ?? ""),
+            Now = () => Now,
+        });
+    }
+
+    public AppFixture App { get; } = new();
+    public FakeScanSource Scan { get; } = new();
+
+    /// <summary>A second start on this Windows version: nothing about the first one is shown.</summary>
+    public AppSettings Settings { get; } = new() { Profile = "gaming", LastSeenWindowsVersion = "26300.1000", IntroSeen = true };
+
+    public MainViewModel Vm { get; }
+
+    /// <summary>What screen readers were told, in order.</summary>
+    public List<string> Said { get; } = [];
+
+    public List<string> Links { get; } = [];
+
+    /// <summary>The window's clock.</summary>
+    public DateTime Now { get; set; } = new(2026, 12, 23, 18, 0, 0);
+
+    /// <summary>Waits until the scans asked for so far are over and what follows them has run.</summary>
+    public async Task Settled()
+    {
+        await SingleThread.Until(() => !ChangeGate.Instance.Busy && Vm.ScanInProgress.IsCompleted, "the change and its rescan");
+        await Task.Delay(1);
+    }
+
+    public void Dispose()
+    {
+        Vm.Release();
+        App.Dispose();
+    }
+
+    private sealed class NoCatalog : IMediaCatalogSource
+    {
+        public Task<IReadOnlyList<EsdFile>> LoadAsync(string arch, IProgress<string>? p, CancellationToken ct) => throw new NotSupportedException();
+    }
+}

@@ -18,8 +18,9 @@ using Wpf.Ui.Appearance;
 namespace Optimizer.App;
 
 /// <summary>
-/// The developer switches of the window (--screenshot and the switches that go with it, --perf, --tab-order, --report):
-/// they only read and render, and write their output to a file the caller names (<see cref="OutputFile"/>).
+/// The developer switches of the window (--screenshot and the switches that go with it, --perf, --tab-order, --report;
+/// --smoke is in App.Smoke.cs): they only read and render, and write their output to a file the caller names
+/// (<see cref="OutputFile"/>).
 /// </summary>
 public partial class App
 {
@@ -31,7 +32,7 @@ public partial class App
     /// <summary>Developer aid (--screenshot and the switches that go with it): renders the window and dialogs to PNG files.</summary>
     private async Task SaveScreenshotsAsync(CliArgs args, MainViewModel vm, MainWindow window, AppServices services, string shot)
     {
-        if (Enum.TryParse<Page>(args.Value("--page"), true, out var page)) vm.CurrentPage = page;
+        if (PageRegistry.Named(args.Value("--page")) is { } page) vm.CurrentPage = page.Id;
         // The install media page with --media-demo reads its sample catalog on opening: the picture shows it read.
         if (vm.CurrentPage == Page.InstallMedia) await vm.InstallMedia.EnsureLoadedAsync();
         // Developer aid (VM test): the page with this own ISO read, its editions and the apps of the chosen one (attached read-only).
@@ -44,15 +45,9 @@ public partial class App
             await vm.InstallMedia.AppsLoading;
         }
         if (args.Value("--pane") is "closed") window.Nav.IsPaneOpen = false;
-        // The tab of a page with tabs (Startup, Services & tasks, Remove apps, Install & update, Tools), counted from 0.
-        if (int.TryParse(args.Value("--page-tab"), CultureInfo.InvariantCulture, out var pageTab))
-        {
-            if (vm.CurrentPage == Page.Startup) vm.Startup.SelectedTab = pageTab;
-            else if (vm.CurrentPage == Page.Services) vm.ServicesTab = pageTab;
-            else if (vm.CurrentPage == Page.Debloat) vm.DebloatTab = pageTab;
-            else if (vm.CurrentPage == Page.Apps) vm.AppsTab = pageTab;
-            else if (vm.CurrentPage == Page.Tools) vm.ToolsTab = pageTab;
-        }
+        // The tab of a page with tabs, counted from 0.
+        if (int.TryParse(args.Value("--page-tab"), CultureInfo.InvariantCulture, out var pageTab) && PageRegistry.Of(vm.CurrentPage).Tabs is { } tabs)
+            tabs.Set(vm, Math.Clamp(pageTab, 0, tabs.Count - 1));
         // Pixels per layout pixel in the PNG files of this run (1 to 3): 2 gives sharp text where a page shows the
         // picture smaller or on a high-density screen. The window and its layout keep their size.
         if (double.TryParse(args.Value("--shot-scale"), CultureInfo.InvariantCulture, out var shotScale)) _shotScale = Math.Clamp(shotScale, 1, 3);
@@ -254,23 +249,10 @@ public partial class App
         // and the PawnIO driver and without either, and the Expert mode question.
         if (args.Value("--message-shot") is { } messageShot)
         {
-            var version = AppInfo.Version.ToString(3);
-            var dialogs = new[]
+            foreach (var (name, build) in MessageDialogs())
             {
-                (messageShot, new MessageWindow(Loc.Instance.Format("Update_ConfirmTitle", version), Loc.Instance.Format("Update_ConfirmText", version),
-                    Loc.Instance["Confirm_Cancel"], Loc.Instance["Update_Restart"])),
-                (System.IO.Path.ChangeExtension(messageShot, null) + "-3.png", Dialogs.RestorePointDialog(protectionOn: false)),
-                (System.IO.Path.ChangeExtension(messageShot, null) + "-restorepoint.png", Dialogs.RestorePointDialog(protectionOn: true)),
-                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall.png", Dialogs.UninstallDialog(new(3, 11, 1)
-                {
-                    Accounts = [new("S-1-5-21-1-1-1-1002", @"PC\Anna", 9), new("S-1-5-21-1-1-1-1003", null, 2)],
-                    UnreadableFiles = [new(@"C:\power.fastStartupOff.json.damaged", "")],
-                }, DataPaths.Root, pawnIoInstalled: true)),
-                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall-0.png", Dialogs.UninstallDialog(new(0), DataPaths.Root, pawnIoInstalled: false)),
-                (System.IO.Path.ChangeExtension(messageShot, null) + "-expert.png", Dialogs.ExpertDialog()),
-            };
-            foreach (var (file, dlg) in dialogs)
-            {
+                var file = name == "update" ? messageShot : $"{System.IO.Path.ChangeExtension(messageShot, null)}-{name}.png";
+                var dlg = build();
                 dlg.Owner = window;
                 KeepOffScreen(dlg);
                 dlg.Show();
@@ -292,6 +274,23 @@ public partial class App
             SaveScreenshot(lic, licensesShot);
             lic.Close();
         }
+    }
+
+    /// <summary>Every question dialog by the name --message-shot gives its file, for that switch and --smoke; "update" is the plain one.</summary>
+    private static IEnumerable<(string Name, Func<MessageWindow> Build)> MessageDialogs()
+    {
+        var version = AppInfo.Version.ToString(3);
+        yield return ("update", () => new MessageWindow(Loc.Instance.Format("Update_ConfirmTitle", version), Loc.Instance.Format("Update_ConfirmText", version),
+            Loc.Instance["Confirm_Cancel"], Loc.Instance["Update_Restart"]));
+        yield return ("3", () => Dialogs.RestorePointDialog(protectionOn: false));
+        yield return ("restorepoint", () => Dialogs.RestorePointDialog(protectionOn: true));
+        yield return ("uninstall", () => Dialogs.UninstallDialog(new(3, 11, 1)
+        {
+            Accounts = [new("S-1-5-21-1-1-1-1002", @"PC\Anna", 9), new("S-1-5-21-1-1-1-1003", null, 2)],
+            UnreadableFiles = [new(@"C:\power.fastStartupOff.json.damaged", "")],
+        }, DataPaths.Root, pawnIoInstalled: true));
+        yield return ("uninstall-0", () => Dialogs.UninstallDialog(new(0), DataPaths.Root, pawnIoInstalled: false));
+        yield return ("expert", Dialogs.ExpertDialog);
     }
 
     /// <summary>Headless scan -> Markdown report (developer aid for checking detection on real hardware).</summary>
@@ -428,12 +427,14 @@ public partial class App
     }
 
     /// <summary>
-    /// Ends a developer run (--screenshot, --perf). Nobody can close its window below the screen, so a run that does not
-    /// end after Shutdown (seen once: an elevated --search run on a real desktop kept running after both pictures) writes
-    /// that to the log and ends the process after 10 seconds.
+    /// Ends a developer run (--screenshot, --perf, --smoke), with exit code 1 also when an unhandled exception was only
+    /// logged on the way: a run that reported success over an error bar hid a page that failed. Nobody can close its
+    /// window below the screen, so a run that does not end after Shutdown (seen once: an elevated --search run on a real
+    /// desktop kept running after both pictures) writes that to the log and ends the process after 10 seconds.
     /// </summary>
     private void EndDeveloperRun(int exitCode)
     {
+        if (_unhandled.Count > 0) exitCode = 1;
         Shutdown(exitCode);
         new System.Threading.Thread(() =>
         {
@@ -459,8 +460,8 @@ public partial class App
             ? Optimizer.Core.Tweaks.WindowsDefaults.Build(t) : null;
 
     /// <summary>
-    /// Developer runs (--screenshot, --perf) render from the visual tree, not from the screen: the window opens below the
-    /// primary monitor (so it keeps that monitor's DPI), without focus or taskbar button. Dialogs need it too: Windows
+    /// Developer runs (--screenshot, --perf, --smoke) render from the visual tree, not from the screen: the window opens
+    /// below the primary monitor (so it keeps that monitor's DPI), without focus or taskbar button. Dialogs need it too: Windows
     /// moves a window centered on an owner off the screen back onto it.
     /// </summary>
     private static void KeepOffScreen(Window window)

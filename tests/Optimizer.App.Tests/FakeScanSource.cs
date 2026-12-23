@@ -24,6 +24,9 @@ internal sealed class FakeScanSource : IScanSource
     /// <summary>Every visible catalog tweak, off and recommended where the catalog would (a stand-in for the detection).</summary>
     public IReadOnlyList<TweakStatus> States { get; set; } = SamplePc.States();
 
+    /// <summary>Reads the states at each read instead of <see cref="States"/> (the engine on a fake PC: a change made meanwhile shows).</summary>
+    public Func<Facts, IReadOnlyList<TweakStatus>>? Detect { get; set; }
+
     /// <summary>False: the facts are <see cref="BaseFacts"/> as they are (a snapshot whose facts were built with its results).</summary>
     public bool FindingFacts { get; set; } = true;
 
@@ -49,6 +52,10 @@ internal sealed class FakeScanSource : IScanSource
     public int Runs { get; private set; }
     public int MaxRunning { get; private set; }
     public List<(HardwareProfile? Previous, IReadOnlyList<ProcessCpu>? LastSample)> RunArgs { get; } = [];
+
+    /// <summary>What each run was told is out of date besides what it reads anyway.</summary>
+    public List<StaleParts> Stale { get; } = [];
+
     public List<IReadOnlySet<string>> Reads { get; } = [];
     public int WithSampleCalls { get; private set; }
 
@@ -70,7 +77,7 @@ internal sealed class FakeScanSource : IScanSource
     private TaskCompletionSource StartedGate(int run) =>
         _started.TryGetValue(run, out var gate) ? gate : _started[run] = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    public async Task<ScanResult> RunAsync(IProgress<string>? progress, HardwareProfile? previous, IReadOnlyList<ProcessCpu>? lastSample)
+    public async Task<ScanResult> RunAsync(IProgress<string>? progress, HardwareProfile? previous, IReadOnlyList<ProcessCpu>? lastSample, StaleParts stale)
     {
         int run;
         TaskCompletionSource? gate;
@@ -79,6 +86,7 @@ internal sealed class FakeScanSource : IScanSource
             run = ++Runs;
             MaxRunning = Math.Max(MaxRunning, ++_running);
             RunArgs.Add((previous, lastSample));
+            Stale.Add(stale);
             gate = _gates.GetValueOrDefault(run);
             StartedGate(run).TrySetResult();
         }
@@ -129,7 +137,7 @@ internal sealed class FakeScanSource : IScanSource
         ReadGate?.Task.Wait();
         var facts = BuildFacts(profile, findings, ignoredResults);
         var drift = DriftTweaks.Select(t => new DriftItem(t, new Optimizer.Core.Backup.TweakBackup { TweakId = t.Id }, "26100.1000", WindowsBuild)).ToList();
-        return new TweakRead(facts, States, [], drift, Backups);
+        return new TweakRead(facts, Detect?.Invoke(facts) ?? States, [], drift, Backups);
     }
 }
 

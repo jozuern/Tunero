@@ -13,27 +13,52 @@ namespace Optimizer.App.ViewModels;
 
 public sealed partial class MainViewModel
 {
-    /// <summary>The row's action button: the same action its label names (<see cref="TweakItemViewModel.Action"/>).</summary>
+    /// <summary>
+    /// The row's action button: the same action its label names (<see cref="TweakItemViewModel.Action"/>). A click during the
+    /// quick rescan is decided by the row that rescan leaves: when its button would now do something else (the change
+    /// before this one already set it, or solved the problem), nothing is left to do.
+    /// </summary>
     [RelayCommand(CanExecute = nameof(CanChange))]
     private async Task RunActionAsync(InspectorItem? item)
     {
         item ??= SelectedItem;
         switch (item)
         {
-            case TweakItemViewModel { Action: RowAction.Undo } t:
-                await Runner.UndoAsync(t.Tweak);
+            case TweakItemViewModel { Action: not RowAction.None } clicked:
+                await Runner.InTurnAsync(() => CurrentRow(clicked) switch
+                {
+                    var now when now.Action != clicked.Action => NothingLeftToDo(),
+                    { Action: RowAction.Undo } now => Runner.UndoAsync(now.Tweak),
+                    var now => Runner.ApplyAsync(now.Tweak),
+                });
                 break;
-            case TweakItemViewModel { Action: RowAction.Apply or RowAction.ApplyAgain } t:
-                await Runner.ApplyAsync(t.Tweak);
-                break;
-            case FindingItemViewModel { Fix: { } fix }:
-                await Runner.ApplyAsync(fix);
+            case FindingItemViewModel { Fix: { } offered } clicked:
+                await Runner.InTurnAsync(() =>
+                    _state.Findings.FirstOrDefault(f => f.Key == clicked.Finding.Key) is { } now && FixFor(now) is { } fix && fix.Id == offered.Id
+                        ? Runner.ApplyAsync(fix) : NothingLeftToDo());
                 break;
             case FindingItemViewModel { OpensPage: { } page }:
                 SelectedItem = null;
                 CurrentPage = page;
                 break;
         }
+    }
+
+    private Task<bool> NothingLeftToDo()
+    {
+        ShowResult(Loc.Instance["Result_NothingToDo"]);
+        return Task.FromResult(false);
+    }
+
+    /// <summary>
+    /// The row that stands for <paramref name="row"/> now: a rescan builds every row again. One no list shows (a filter, the
+    /// Expert switch) is built from the last scan; the old one only when that no longer knows the tweak.
+    /// </summary>
+    private TweakItemViewModel CurrentRow(TweakItemViewModel row)
+    {
+        var (network, others) = AllRows();
+        return FindRow(row.Key, CurrentPage == Page.Network, network, others) as TweakItemViewModel
+            ?? (_state.Profiled.FirstOrDefault(p => p.Tweak.Id == row.Tweak.Id) is { } p ? PaneRow(p) : row);
     }
 
     /// <summary>Switch on a tweak row: on = apply (confirmation first), off = undo. The switch shows the real state.</summary>
@@ -45,21 +70,28 @@ public sealed partial class MainViewModel
         var done = false;
         try
         {
-            if (!CanChange) ShowResult(Loc.Instance["Change_Busy"]);
-            else if (on && !item.IsOn) done = await Runner.ApplyAsync(item.Tweak);
-            else if (!on && item.HasBackup) done = await Runner.UndoAsync(item.Tweak);
-            else if (!on) ShowResult(Loc.Instance["Tweak_NoBackup"]);
+            // During the quick rescan it waits, and then goes by the row as it is by then.
+            done = await Runner.InTurnAsync(async () =>
+            {
+                var now = CurrentRow(item);
+                if (!CanChange) ShowResult(Loc.Instance["Change_Busy"]);
+                else if (on && !now.IsOn) return await Runner.ApplyAsync(now.Tweak);
+                else if (!on && now.HasBackup) return await Runner.UndoAsync(now.Tweak);
+                else if (!on) ShowResult(Loc.Instance["Tweak_NoBackup"]);
+                return false;
+            });
         }
         finally
         {
             // A switch that was just turned on and confirmed stays on until the rescan rebuilds the row (flipping back for a
             // few seconds reads like a failure); cancelled or failed, it shows the real state again.
             item.ResetSwitch(done ? on : null);
+            if (CurrentRow(item) is var now && now != item) now.ResetSwitch(done ? on : null);
         }
     }
 
     [RelayCommand(CanExecute = nameof(CanChange))]
-    private async Task ApplyRecommendedAsync()
+    private Task ApplyRecommendedAsync() => Runner.InTurnAsync(async () =>
     {
         if (_state.Plan.IsEmpty)
         {
@@ -74,7 +106,7 @@ public sealed partial class MainViewModel
             return;
         }
         await Runner.ApplyBatchAsync(chosen, Loc.Instance["Rec_Title"], Loc.Instance["Rec_Intro"]);
-    }
+    });
 
     /// <summary>
     /// The first sign-in on a PC installed from Tunero's install media (<see cref="FirstSignInStart.ApplySwitch"/>, once its
@@ -130,6 +162,8 @@ public sealed partial class MainViewModel
             if (apps.Count > 0) installed = await InstallFirstSignInAppsAsync(apps, work);
         });
         Apps.InstalledElsewhere(installed);
+        // The rescan below reads the installed programs again only when it is told.
+        if (installed.Count > 0) _state.MarkStale(StaleParts.Programs);
         if (!ran)
         {
             // Another change or an update ran (the runner said so): nothing was applied.
@@ -285,12 +319,14 @@ public sealed partial class MainViewModel
     {
         // The same gate as every change: one at a time, errors logged and shown.
         await Runner.RunExclusiveAsync("enable System Restore", () => Task.Run(() => _services.RestorePoints.Enable()));
+        MarkStale(StaleParts.Current);
         await RefreshChangesStateAsync();
     }
 
     /// <summary>
     /// Catalog tweaks need a rescan (their rows, states and the findings they change); the run-time changes of other pages
-    /// (a startup entry, a service, a feature, a priority) refresh only their page. Null: several changes at once (Undo all).
+    /// (a startup entry, a service, a feature, a priority) refresh only their page and mark the scan's results as out of
+    /// date, which the Overview reads again when it is shown. Null: several changes at once (Undo all).
     /// </summary>
     private async Task OnChangedAsync(TweakDefinition? t)
     {
@@ -298,6 +334,7 @@ public sealed partial class MainViewModel
         {
             if (RefreshesPageOnly(t, _services.Catalog.Get, _state.Drift))
             {
+                MarkStale(StaleParts.Current);
                 await RefreshChangesStateAsync();
                 return;
             }
@@ -320,18 +357,76 @@ public sealed partial class MainViewModel
         t is { Category: "Startup" or "Services" or "Features" or "Priorities" } && catalogGet(t.Id) is null && drift.All(d => d.Tweak.Id != t.Id);
 
     /// <summary>After a change: the quick rescan (only what a change can affect), then the change's result again. Also timed by --perf.</summary>
-    internal async Task AfterChangeAsync()
+    internal Task AfterChangeAsync() => RescanAsync(afterChange: true);
+
+    public void MarkStale(StaleParts parts)
     {
-        var result = ResultText;
-        var severity = ResultSeverity;
+        _state.MarkStale(parts);
+        RefreshStaleResults();
+    }
+
+    /// <summary>
+    /// The quick rescan when something changed since the last scan and the open page lists its results. Not beside a change
+    /// or an update: this is called again when that ends.
+    /// </summary>
+    private void RefreshStaleResults()
+    {
+        if (_state.IsStale && Profile is not null && CanScan() && Views.PageRegistry.Of(CurrentPage).ListsResults)
+            RescanAsync(afterChange: false).Forget("rescan of what changed");
+    }
+
+    /// <summary>How long the window must have been in the background before coming back to it reads the PC again.</summary>
+    internal static readonly TimeSpan AwayBeforeRescan = TimeSpan.FromSeconds(10);
+
+    private DateTime? _leftAt;
+
+    /// <summary>Another window came to the front.</summary>
+    public void WindowLeft() => _leftAt = _system.Now();
+
+    /// <summary>
+    /// The window is in front again. Many problems are solved in Windows Settings or the driver's own program: with one
+    /// listed, the quick rescan looks whether it is still there. Not after a moment (a glance at another window), and not
+    /// while something else runs.
+    /// </summary>
+    public void WindowReturned()
+    {
+        var away = _leftAt is { } left ? _system.Now() - left : TimeSpan.Zero;
+        _leftAt = null;
+        if (away <= AwayBeforeRescan || _findingProblems + _advisorProblems == 0 || SetupShown || IsScanning || !CanScan()) return;
+        RescanAsync(afterChange: false).Forget("rescan after coming back");
+    }
+
+    /// <summary>
+    /// The quick rescan, then what came of it: the problems that are gone by name, behind the result the bar still shows,
+    /// and for screen readers that text and the new verdict in one message. When nothing changed nothing more is said:
+    /// a second message cut off the first, where what still has to be done stands at the end.
+    /// </summary>
+    /// <param name="afterChange">The bar shows a change's result: it stays as long again and offers the way to Changes.</param>
+    private async Task RescanAsync(bool afterChange)
+    {
+        var (result, severity, verdict) = (ResultOpen ? ResultText : null, ResultSeverity, Verdict);
         await _state.ScanAsync(reuseSlowParts: true);
-        // Only while the change's result is still what the bar shows: a failed rescan's error stays, and a bar closed
-        // before or during the rescan is not opened again.
-        if (result is not null && !ScanFailed && ResultOpen && ResultText == result)
+        if (ScanFailed) return;
+        // A full scan asked for meanwhile has said its own end.
+        var solved = _state is { IsRefresh: true, Solved: { Count: > 0 } gone }
+            ? Loc.Instance.Format("Scan_Solved", string.Join("; ", gone.Select(f => new FindingItemViewModel(f, Loc.Instance.Language).Title).Distinct())) : null;
+        // Only while the bar shows what it showed: a newer message stays, and a bar closed before or during the rescan is
+        // not opened again for the old one.
+        if (ResultOpen && ResultText != result) return;
+        var shown = string.Join(" ", new[] { ResultOpen ? result : null, solved }.OfType<string>());
+        var changed = _state.IsRefresh && (solved is not null || Verdict != verdict);
+        // The offer of a new version keeps its button: a text shown now would take it away.
+        if (shown.Length > 0 && !ResultShowsUpdate && (afterChange || solved is not null))
         {
-            ShowResult(result, severity);
-            ResultShowsChanges = true;
+            var showsChanges = ResultOpen && (afterChange || ResultShowsChanges);
+            var style = ResultOpen ? severity : InfoBarSeverity.Success;
+            // The first sign-in's result stays until it is closed, also with more behind it.
+            if (result is not null && result == _stickyResult) _stickyResult = shown;
+            if (changed) ShowQuietly(shown, style);
+            else ShowResult(shown, style);
+            ResultShowsChanges = showsChanges;
         }
+        if (changed) _system.Say(shown.Length > 0 ? Loc.Instance.Format("Scan_Now", shown, Verdict) : Verdict);
     }
 
     // The Changes page reads every backup file and asks WMI whether System Restore is on: done in the background after a
