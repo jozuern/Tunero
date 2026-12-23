@@ -44,10 +44,7 @@ public static class DriverInventory
             {
                 if (Native.CM_Locate_DevNodeW(out var dev, id, 0) != Native.CrSuccess) continue;
                 var inf = Text(dev, DriverProperties, PidDriverInfPath) ?? "";
-                // SYSTEM has hundreds of inbox devices; only third-party packages (chipset, ME, serial IO) are interesting there.
-                if (cls == "SYSTEM" && !inf.StartsWith("oem", StringComparison.OrdinalIgnoreCase)) continue;
-                // Virtual adapters (VPN, Hyper-V) are not hardware.
-                if (cls == "NET" && !(id.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase) || id.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase))) continue;
+                if (!IsListed(cls, id, inf)) continue;
                 var name = Text(dev, DeviceProperties, PidDeviceDesc);
                 if (string.IsNullOrWhiteSpace(name)) continue;
                 rows.Add(new DriverRow(name, cls, NullIfEmpty(Text(dev, DriverProperties, PidDriverProvider)), NullIfEmpty(Text(dev, DeviceProperties, PidManufacturer)),
@@ -56,6 +53,24 @@ public static class DriverInventory
         }
         return rows.DistinctBy(d => (d.Device, d.Version)).OrderBy(d => Array.FindIndex(Classes, c => c.Name == d.Class))
             .ThenBy(d => d.Device, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>A device with a driver worth looking after: a real one, and of the SYSTEM class only one with a maker's package.</summary>
+    internal static bool IsListed(string cls, string id, string inf)
+    {
+        bool On(string bus) => id.StartsWith(bus, StringComparison.OrdinalIgnoreCase);
+        // Made by software (a virtual display, a virtual sound device): no hardware, and no maker's page to look at.
+        if (On(@"ROOT\")) return false;
+        return cls switch
+        {
+            // SYSTEM has hundreds of inbox devices; only third-party packages (chipset, ME, serial IO) are interesting there.
+            "SYSTEM" => inf.StartsWith("oem", StringComparison.OrdinalIgnoreCase),
+            // Virtual adapters (VPN, Hyper-V) are not hardware.
+            "NET" => On(@"PCI\") || On(@"USB\"),
+            // A display adapter made as a software device (a virtual monitor of a remote desktop or streaming tool).
+            "DISPLAY" => !On(@"SWD\"),
+            _ => true,
+        };
     }
 
     /// <summary>Instance ids of the devices of a setup class that are present now.</summary>
@@ -98,20 +113,20 @@ public static class DriverInventory
         return ticks <= 0 ? null : DateTime.FromFileTimeUtc(ticks).Date;
     }
 
-    /// <summary>Where to get a newer driver: the chip vendor for graphics, else the mainboard or laptop maker.</summary>
+    /// <summary>
+    /// Where to get a newer driver: the chip vendor (NVIDIA also for the sound of its graphics cards), else the mainboard or
+    /// laptop maker. Null for a headset or USB sound card, which neither of them made: only Realtek and MediaTek sound
+    /// chips are also built into boards as USB devices.
+    /// </summary>
     public static string? UpdateUrl(DriverRow d, string? boardSupportUrl)
     {
         var who = $"{d.Provider} {d.Manufacturer}";
-        if (d.Class == "DISPLAY")
-        {
-            if (who.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase)) return "https://www.nvidia.com/en-us/drivers/";
-            if (who.Contains("AMD", StringComparison.OrdinalIgnoreCase) || who.Contains("Advanced Micro Devices", StringComparison.OrdinalIgnoreCase))
-                return "https://www.amd.com/en/support/download/drivers.html";
-            if (who.Contains("Intel", StringComparison.OrdinalIgnoreCase)) return "https://www.intel.com/content/www/us/en/support/detect.html";
-        }
+        if (who.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase)) return "https://www.nvidia.com/en-us/drivers/";
         if (who.Contains("Intel", StringComparison.OrdinalIgnoreCase)) return "https://www.intel.com/content/www/us/en/support/detect.html";
         if (who.Contains("AMD", StringComparison.OrdinalIgnoreCase) || who.Contains("Advanced Micro Devices", StringComparison.OrdinalIgnoreCase))
             return "https://www.amd.com/en/support/download/drivers.html";
+        if (d.Class == "MEDIA" && d.DeviceId.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase)
+            && !who.Contains("Realtek", StringComparison.OrdinalIgnoreCase) && !who.Contains("MediaTek", StringComparison.OrdinalIgnoreCase)) return null;
         return string.IsNullOrEmpty(boardSupportUrl) ? null : boardSupportUrl;
     }
 

@@ -130,6 +130,10 @@ internal sealed class FakeTasks : ITaskScheduler
     public Dictionary<string, string> Xml { get; } = new(StringComparer.OrdinalIgnoreCase);
     public string? ExportXml(string path) => Xml.GetValueOrDefault(path);
 
+    /// <summary>Owner and permissions by path, as SDDL.</summary>
+    public Dictionary<string, string> Security { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public string? SecurityDescriptor(string path) => Security.GetValueOrDefault(path);
+
     public void Delete(string path)
     {
         if (!Xml.Remove(path)) throw new InvalidOperationException($"no task {path}");

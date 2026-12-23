@@ -402,7 +402,7 @@ public sealed class StorageViewModelTests : IDisposable
         Assert.False(storage.RecycleCommand.CanExecute(null));
 
         storage.SelectedEntry = Entry(tree, "games");
-        Assert.Equal([Entry(tree, "games")], storage.SelectedEntries);
+        Assert.Equal((Entry(tree, "games"), 1), (storage.SelectedEntry, storage.SelectionCount));
         Assert.Equal(Loc.Instance["Storage_BlockContainsProtected"], storage.SelectionBlock);
         Assert.False(storage.RecycleCommand.CanExecute(null));
         Assert.True(storage.OpenInExplorerCommand.CanExecute(null));
@@ -417,11 +417,11 @@ public sealed class StorageViewModelTests : IDisposable
         // A list that mixes an offered file with a protected one: the reason of the protected one, and Recycle is off.
         storage.Tab = StorageViewModel.TabLargest;
         await storage.RowsBuilt;
-        Assert.Empty(storage.SelectedEntries);
+        Assert.Equal(0, storage.SelectionCount);
         storage.LargestFiles.Single(f => f.Path.EndsWith("plain.bin", StringComparison.Ordinal)).Selected = true;
         Assert.True(storage.RecycleCommand.CanExecute(null));
         storage.LargestFiles.Single(f => f.Path.EndsWith("game.bin", StringComparison.Ordinal)).Selected = true;
-        Assert.Equal(2, storage.SelectedEntries.Count);
+        Assert.Equal(2, storage.SelectionCount);
         Assert.Equal(Loc.Instance["Storage_BlockProtected"], storage.SelectionBlock);
         Assert.False(storage.RecycleCommand.CanExecute(null));
         await storage.RecycleCommand.ExecuteAsync(null);
@@ -458,7 +458,7 @@ public sealed class StorageViewModelTests : IDisposable
         Assert.Equal(before - 800, tree.Size(tree.Root));
         Assert.DoesNotContain(storage.Folders.Rows, r => r.Name == "old");
         Assert.Equal(-1, storage.SelectedEntry);
-        Assert.Empty(storage.SelectedEntries);
+        Assert.Equal(0, storage.SelectionCount);
         Assert.True(changes > 0);
         Assert.Equal((Loc.Instance.Format("Storage_RecycledAll", 1, CleanupViewModel.Size(800)), InfoBarSeverity.Success), _host.Results[^1]);
         Assert.False(_host.Runner.Work.IsActive);

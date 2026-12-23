@@ -33,6 +33,12 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
     /// <summary>Looks for what removed programs left behind; null: <see cref="FindLeftoversAsync"/>. Tests give their own.</summary>
     internal Func<IReadOnlyList<DesktopProgram>, Task>? LeftoverSearch { get; init; }
 
+    /// <summary>Moves one leftover to the Recycle Bin (false: Windows refused); tests give their own.</summary>
+    internal Func<string, bool> Recycle { get; init; } = StorageAnalyzer.RecycleLeftover;
+
+    /// <summary>What still points into program folders; null: <see cref="InUseEvidence"/>. Tests give their own.</summary>
+    internal Func<OrphanEvidence>? ReadInUse { get; init; }
+
     public ObservableCollection<ProgramRow> ProgramRows { get; } = [];
 
     /// <summary>What uninstalled programs left behind, for the user to review (see <see cref="ProgramLeftovers"/>).</summary>
@@ -215,9 +221,12 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         row.IsRemoving = true;
         row.StateText = Loc.Instance["Programs_Running"];
         string? state = null;
+        DesktopProgram? removed = null;
+        // Stop ends the wait for an uninstaller that hangs, as in the queue below; the uninstaller itself goes on.
+        using var stop = new CancellationTokenSource();
         try
         {
-            await RunWorkAsync($"uninstall {row.Name}", async () =>
+            await RunWorkAsync($"uninstall {row.Name}", Loc.Instance.Format("Work_UninstallName", row.Name), async _ =>
             {
                 if (!await EnsureRestorePointAsync())
                 {
@@ -225,10 +234,25 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
                     return;
                 }
                 var msi = await MsiFoldersAsync([row.Program]);
+                if (stop.IsCancellationRequested)
+                {
+                    state = "";
+                    return;
+                }
                 // An earlier try may still wait for this program to go: this run looks for its leftovers itself, and
                 // the read of the list below must not start a second search for it.
                 _awaitingRemoval.Remove(row.Program.RegistryKey);
-                var code = await RunUninstaller(command, CancellationToken.None);
+                int? code;
+                try
+                {
+                    code = await RunUninstaller(command, stop.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    state = Loc.Instance["Programs_MaybeStillRunning"];
+                    _awaitingRemoval[row.Program.RegistryKey] = WithMsiFolder(row.Program, msi);
+                    return;
+                }
                 if (code is null)
                 {
                     state = Loc.Instance["Programs_StartedAsUser"];
@@ -248,9 +272,9 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
                 else
                 {
                     ProgramsText = Loc.Instance.Format("Programs_RemovedName", row.Name);
-                    await SearchLeftoversAsync([WithMsiFolder(row.Program, msi)]);
+                    removed = WithMsiFolder(row.Program, msi);
                 }
-            });
+            }, stop);
         }
         finally
         {
@@ -258,6 +282,8 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
             if (state is not null) row.StateText = state;
             else if (row.StateText == Loc.Instance["Programs_Running"]) row.StateText = "";
         }
+        // After the work: the folders can take up to a minute to settle, and nothing else could be changed meanwhile.
+        if (removed is not null) await SearchLeftoversAsync([removed]);
     }
 
     /// <summary>Before the first uninstall of the session, the question says that a restore point comes first.</summary>
@@ -479,28 +505,36 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
     /// <summary>
     /// Moves the ticked leftovers to the Recycle Bin, where they can be restored, after a confirmation. Each folder is
     /// checked again first: the list can be minutes old, and a program installed since (the same one again) may use it.
+    /// Runs as the only change, so no uninstall starts and the window does not close in the middle of it.
     /// </summary>
     [RelayCommand]
     private async Task RecycleLeftoversAsync()
     {
         var picked = Leftovers.Where(r => r.Selected).ToList();
-        if (picked.Count == 0 || IsRecycling) return;
-        if (!dialogs.Ask(Loc.Instance["Leftovers_ConfirmTitle"], Loc.Instance.Format("Leftovers_ConfirmText", picked.Count), Loc.Instance["Leftovers_Recycle"])) return;
+        if (picked.Count == 0 || IsRecycling || RefusedAsBusy()) return;
+        // The Recycle Bin of the account this process runs as: another one than the user's under a separate administrator.
+        var text = services.Elevation is { UserMismatch: true } other
+            ? Loc.Instance.Format("Leftovers_ConfirmTextOtherAccount", picked.Count) + "\n\n" + Loc.Instance.Format("Storage_RecycleOtherAccount", other.ProcessUser)
+            : Loc.Instance.Format("Leftovers_ConfirmText", picked.Count);
+        if (!dialogs.Ask(Loc.Instance["Leftovers_ConfirmTitle"], text, Loc.Instance["Leftovers_Recycle"])) return;
         IsRecycling = true;
         try
         {
             var roots = LeftoverRoots.ForPc(services.ProfilePath, services.SessionDesktopFolder());
-            var (inUse, failed) = await Task.Run(() =>
+            List<LeftoverRow> inUse = [], failed = [];
+            var ran = await RunWorkAsync("recycle leftovers", Loc.Instance["Work_Recycle"], async work => (inUse, failed) = await Task.Run(() =>
             {
                 // Each row by the evidence that offered it: an unused folder (no program named) also by the environment variables.
-                var evidence = InUseEvidence();
+                var evidence = (ReadInUse ?? InUseEvidence)();
                 var (used, usedAll) = (evidence.Paths, evidence.AllPaths);
                 var nowUsed = picked.Where(r => r.Leftover.Kind == LeftoverKind.Folder && Path.Exists(r.Path)
                                                 && !ProgramLeftovers.MayOffer(r.Path, roots, r.ProgramName.Length == 0 ? usedAll : used)).ToList();
                 // Gone already (the uninstaller finished after the check): nothing left to move.
-                var notMoved = picked.Except(nowUsed).Where(r => Path.Exists(r.Path) && !StorageAnalyzer.RecycleLeftover(r.Path)).ToList();
+                var notMoved = StorageViewModel.RecycleEach(picked.Except(nowUsed).ToList(), r => !Path.Exists(r.Path) || Recycle(r.Path));
                 return (nowUsed, notMoved);
-            });
+            }));
+            // Not run (another change was running): nothing was moved.
+            if (!ran) return;
             foreach (var r in picked.Except(inUse).Except(failed)) Leftovers.Remove(r);
             foreach (var r in failed) r.StateText = Loc.Instance["Leftovers_Failed"];
             foreach (var r in inUse)

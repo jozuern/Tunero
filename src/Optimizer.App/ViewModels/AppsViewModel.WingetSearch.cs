@@ -61,9 +61,12 @@ public sealed partial class AppsViewModel
         }
     }
 
+    /// <summary>How long an install as the signed-in user may take (the first sign-in after a new installation waits as long).</summary>
+    private static readonly TimeSpan UserInstallLimit = TimeSpan.FromMinutes(20);
+
     /// <summary>
     /// Installs a package from the search after a confirmation that says Tunero did not review it: for the whole PC where
-    /// the package offers that, else (only a per-user installer) for the signed-in user in winget's own window.
+    /// the package offers that, else for the signed-in user. The row shows winget's own result.
     /// </summary>
     [RelayCommand]
     private async Task InstallFoundAsync(WingetResultRow? row)
@@ -87,18 +90,20 @@ public sealed partial class AppsViewModel
             var winget = _winget;
             if (!await RunWorkAsync($"install {app.Id} (search)", async () =>
                 {
-                    var code = await Winget.InstallAsync(services.Context.Processes, winget, app, progress, CancellationToken.None);
+                    int? code = await Winget.InstallAsync(services.Context.Processes, winget, app, progress, CancellationToken.None);
                     if (code == Winget.NoApplicableInstaller && _wingetForUser is { } forUser)
                     {
-                        // Only a per-user installer: it runs as the signed-in user, in winget's own window.
-                        var path = Winget.InstallForUser(forUser, new AppEntry { Id = app.Id, Name = app.Name, Scope = AppScope.User, WingetScope = "user" }, services.Elevation);
-                        row.StateText = path == DeElevatedLauncher.Path.Failed ? Loc.Instance.Format("Result_Error", "winget") : Loc.Instance["Apps_StartedForUser"];
+                        // No installer for the whole PC: one for the user's own account runs as that user.
+                        var perUser = new AppEntry { Id = app.Id, Name = app.Name, Scope = AppScope.User, WingetScope = "user" };
+                        code = await (InstallAsUser?.Invoke(forUser, perUser) ?? Winget.InstallForUserAndWaitAsync(services.Context.Processes, forUser, perUser,
+                            services.Elevation, UserInstallLimit, CancellationToken.None));
+                        // Not that either: the package's listing names no scope, and winget refuses it whenever one is asked for.
+                        if (code == Winget.NoApplicableInstaller)
+                            code = await Winget.InstallAsync(services.Context.Processes, winget, new AppEntry { Id = app.Id, Name = app.Name }, progress, CancellationToken.None);
                     }
-                    else
-                    {
-                        installed = Winget.IsSuccess(code);
-                        row.StateText = installed ? Loc.Instance["Apps_Installed"] : Loc.Instance.Format("Apps_Failed", $"0x{code:X8}");
-                    }
+                    installed = code is { } done && Winget.IsSuccess(done);
+                    row.StateText = installed ? Loc.Instance["Apps_Installed"]
+                        : code is { } failed ? Loc.Instance.Format("Apps_Failed", $"0x{failed:X8}") : Loc.Instance["Apps_UserInstallUnknown"];
                 }))
                 row.StateText = "";
         }

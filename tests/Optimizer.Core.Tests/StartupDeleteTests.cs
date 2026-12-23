@@ -371,4 +371,65 @@ public class StartupDeleteTests
         var action = new StartupFileDeleteAction { Path = @"C:\Windows\System32\drivers\etc\hosts" };
         Assert.Throws<InvalidOperationException>(() => action.Restore(null!, new StoredValue(true, "file", "AA==")));
     }
+
+    /// <summary>
+    /// A task a program registered without administrator rights belongs to the user, whose full access comes from being its
+    /// creator. Undo registers it from the elevated app, so its permissions are saved with it, with that access written
+    /// out: the program can still change its own task afterwards.
+    /// </summary>
+    [Fact]
+    public async Task ADeletedTaskKeepsItsPermissions()
+    {
+        using var fx = new EngineFixture();
+        const string path = @"\Vendor\Updater", user = "S-1-5-21-1-2-3-1001";
+        var xml = TaskXml($"<UserId>{user}</UserId>");
+        fx.Tasks.Xml[path] = xml;
+        fx.Tasks.Security[path] = $"O:{user}G:{user}D:AI(A;ID;FR;;;BU)(A;ID;FA;;;BA)";
+        var entry = new StartupEntry(StartupKind.LogonTask, @"Vendor\Updater", null, null, @"Task Scheduler\Vendor", Hive.Machine, true, "task:vendor") { Target = path };
+        var delete = StartupTweaks.Delete(entry)!;
+        await fx.Engine.ApplyAsync(delete, Facts, Options);
+        Assert.True(fx.Engine.Revert(delete).Success);
+
+        var sddl = ScheduledTaskXml.Security(fx.Tasks.Xml[path])!;
+        var acl = new System.Security.AccessControl.RawSecurityDescriptor(sddl).DiscretionaryAcl!.Cast<System.Security.AccessControl.CommonAce>().ToList();
+        const int full = 0x1F01FF;
+        Assert.Contains(acl, a => a.SecurityIdentifier.Value == user && a.AccessMask == full);
+        Assert.Contains(acl, a => a.SecurityIdentifier.Value == "S-1-5-32-544" && a.AccessMask == full);
+        Assert.Contains(acl, a => a.SecurityIdentifier.Value == "S-1-5-32-545" && a.AccessMask != full);
+        // Written out, not inherited: the folder's own entries do not decide what comes back.
+        Assert.All(acl, a => Assert.False(a.IsInherited));
+        Assert.Equal((3, user), ScheduledTaskXml.Principal(fx.Tasks.Xml[path]));
+        Assert.Equal(ScheduledTaskXml.Command(xml), ScheduledTaskXml.Command(fx.Tasks.Xml[path]));
+
+        // Registered again, a task reports its permissions in other words: it is still the same task.
+        var stored = new StoredValue(true, "taskXml", fx.Tasks.Xml[path]);
+        Assert.True(stored.SameAs(new StoredValue(true, "taskXml", xml)));
+        Assert.False(stored.SameAs(new StoredValue(true, "taskXml", TaskXml($"<UserId>{user}</UserId>", @"C:\Vendor\v2.exe"))));
+    }
+
+    /// <summary>An overlay handler written in .NET has its own DLL behind Windows' mscoree.dll: it is not Windows' own and can go.</summary>
+    [Fact]
+    public void ADotNetIconOverlayCanBeDeleted()
+    {
+        using var fx = new EngineFixture();
+        const string id = "{22222222-0000-0000-0000-000000000001}";
+        RegistryValue.Write(fx.Registry, Hive.Machine, $@"{Overlays}\Vendor", "", "string", id);
+        RegistryValue.Write(fx.Registry, Hive.Machine, $@"SOFTWARE\Classes\CLSID\{id}\InprocServer32", "", "string", @"C:\Windows\System32\mscoree.dll");
+        RegistryValue.Write(fx.Registry, Hive.Machine, $@"SOFTWARE\Classes\CLSID\{id}\InprocServer32", "CodeBase", "string", "file:///C:/Program Files/Vendor/overlay.dll");
+        var entry = Assert.Single(new StartupScanner(fx.Registry, fx.Tasks, null).ExplorerAddOns());
+        Assert.Equal(@"C:\Program Files\Vendor\overlay.dll", entry.ImagePath);
+        Assert.NotNull(StartupTweaks.Delete(entry));
+    }
+
+    /// <summary>Read only: Task Scheduler gives the owner and permissions of a task in the form the backup keeps them.</summary>
+    [Fact]
+    [Trait("Category", "Hardware")]
+    public void ATaskOnThisPcReportsItsPermissions()
+    {
+        var tasks = new Platform.SystemTaskScheduler();
+        var path = tasks.List().Select(t => t.Path).First(p => tasks.ExportXml(p) is { } xml && ScheduledTaskXml.Security(xml) is null && tasks.SecurityDescriptor(p) is not null);
+        var sddl = tasks.SecurityDescriptor(path)!;
+        Assert.StartsWith("O:", sddl, StringComparison.Ordinal);
+        Assert.StartsWith("D:", ScheduledTaskXml.Security(ScheduledTaskXml.WithSecurity(tasks.ExportXml(path)!, sddl)), StringComparison.Ordinal);
+    }
 }

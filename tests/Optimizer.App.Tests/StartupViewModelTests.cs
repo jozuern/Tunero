@@ -488,6 +488,10 @@ public sealed class StartupViewModelTests : IDisposable
     [InlineData(@"Vendor\Updater S-1-5-21-1-2-3-1001 (2)", @"Vendor\Updater (2)")]
     [InlineData(@"Vendor\Updater S-1-5-21-1-2-3-1001 copy", @"Vendor\Updater S-1-5-21-1-2-3-1001 copy")]
     [InlineData(@"S-1-5-21-1-2-3-1001", @"S-1-5-21-1-2-3-1001")]
+    [InlineData(@"SoftLanding\S-1-5-21-412322921-336073312-1785614208-1000\ActionCenterDeferralTask-{1946c885-144d-45e6-920f-174475f02f22}", @"SoftLanding\ActionCenterDeferralTask")]
+    [InlineData(@"NvDriverUpdateCheckDaily_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} (2)", "NvDriverUpdateCheckDaily (2)")]
+    [InlineData(@"Vendor\S-1-5-21-1-2-3-1001", @"Vendor\S-1-5-21-1-2-3-1001")]
+    [InlineData(@"Vendor\{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}", @"Vendor\{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}")]
     [InlineData(@"TrafficMonitor\Autorun for Joshua", @"TrafficMonitor\Autorun for Joshua")]
     public void ATaskTitleLeavesOutTheAccountAndInstallId(string name, string expected)
     {
@@ -506,6 +510,7 @@ public sealed class StartupViewModelTests : IDisposable
     [Theory]
     [InlineData("electron.app.Twinkle Tray", "Twinkle Tray", "Twinkle Tray")]
     [InlineData("SimplySignDesktop", "SimplySign Desktop", "SimplySign Desktop")]
+    [InlineData("electron.app.Tracker.gg", "Tracker.gg", "Tracker.gg")]
     [InlineData("Discord", "Update", null)]
     [InlineData("Logitech Download Assistant", "Download", null)]
     [InlineData("com.squirrel.Teams.Teams", "Microsoft Teams", null)]
@@ -571,7 +576,172 @@ public sealed class StartupViewModelTests : IDisposable
         Assert.Equal(Loc.Instance["Task_AtLogon"], Task(true, false).TriggerText);
         Assert.Equal(Loc.Instance["Task_AtBoot"], Task(true, true).TriggerText);
         Assert.Equal(Loc.Instance["Task_Other"], Task(false, false).TriggerText);
-        Assert.Equal($"{Loc.Instance["Task_Other"]}, Valve Corp., {Labels.Current.Get(Loc.Instance.Language, "signature.Signed")}", Task(false, false).TriggerMetaText);
+        Assert.Equal($"{Loc.Instance["Task_Other"]}, Valve Corp., {Labels.Current.Get(Loc.Instance.Language, "signatureLine.Signed")}", Task(false, false).TriggerMetaText);
         Assert.Equal("", Row(Entry(StartupKind.RunKey, "R"), Vendor).TriggerText);
+    }
+
+    /// <summary>
+    /// A VirusTotal check takes 15 seconds a file: its results stay when the list is built again (a deleted entry, Refresh,
+    /// another language), also while it runs, until the file changes. A result that says nothing about the file is not kept.
+    /// </summary>
+    [Fact]
+    public async Task VirusTotalResultsSurviveANewList()
+    {
+        var folder = Optimizer.Core.Tests.TestFolders.Create("virustotal");
+        try
+        {
+            string File(string name)
+            {
+                var path = System.IO.Path.Combine(folder, name);
+                System.IO.File.WriteAllText(path, name);
+                return path;
+            }
+            var files = new[] { File("a.exe"), File("b.exe"), File("c.exe") };
+            StartupViewModel vm = null!;
+            var looked = 0;
+            vm = new StartupViewModel(App.Host, App.Services, App.Runner)
+            {
+                ReadEntries = _ => files.Select(f => Entry(StartupKind.RunKey, System.IO.Path.GetFileName(f)) with { ImagePath = f }),
+                LookUpFile = async (path, _) =>
+                {
+                    // The list is built again while the check runs.
+                    if (++looked == 2) await vm.ReloadAsync();
+                    return new VirusTotalResult("00", path.EndsWith("c.exe", StringComparison.Ordinal) ? VirusTotalVerdict.RateLimited : VirusTotalVerdict.Malicious, 3, 0, 70);
+                },
+            };
+            App.Host.VirusTotalKey = "key";
+            await vm.EnsureLoadedAsync();
+            await vm.CheckVirusTotalCommand.ExecuteAsync(null);
+            string? Result(string name) => vm.Rows.Single(r => r.Name == name).VirusTotalText;
+            var malicious = Labels.Current.Get(Loc.Instance.Language, "vt.Malicious") + " (3/70)";
+            Assert.Equal((malicious, malicious), (Result("a.exe"), Result("b.exe")));
+            Assert.Equal(Labels.Current.Get(Loc.Instance.Language, "vt.RateLimited"), Result("c.exe"));
+            Assert.Equal(Loc.Instance["Vt_Done"], vm.VirusTotalStatus);
+
+            // An update replaced b.exe: the result was about the old file.
+            System.IO.File.WriteAllText(files[1], "a newer version");
+            await vm.ReloadAsync();
+            Assert.Equal((malicious, (string?)null, (string?)null), (Result("a.exe"), Result("b.exe"), Result("c.exe")));
+            Assert.NotNull(vm.Rows.Single(r => r.Name == "a.exe").VirusTotalUrl);
+        }
+        finally
+        {
+            Optimizer.Core.Tests.TestFolders.Delete(folder);
+        }
+    }
+
+    /// <summary>A rejected key ends the check, and the status says so: "finished" read as if the files had been looked up.</summary>
+    [Fact]
+    public async Task ARejectedVirusTotalKeyIsNotAFinishedCheck()
+    {
+        var folder = Optimizer.Core.Tests.TestFolders.Create("virustotal");
+        try
+        {
+            var file = System.IO.Path.Combine(folder, "a.exe");
+            System.IO.File.WriteAllText(file, "x");
+            var vm = new StartupViewModel(App.Host, App.Services, App.Runner)
+            {
+                ReadEntries = _ => [Entry(StartupKind.RunKey, "a") with { ImagePath = file }],
+                LookUpFile = (_, _) => Task.FromResult<VirusTotalResult?>(new VirusTotalResult("00", VirusTotalVerdict.InvalidKey, 0, 0, 0)),
+            };
+            App.Host.VirusTotalKey = "key";
+            await vm.EnsureLoadedAsync();
+            await vm.CheckVirusTotalCommand.ExecuteAsync(null);
+            Assert.Equal(Loc.Instance["Vt_InvalidKey"], vm.VirusTotalStatus);
+            Assert.NotEqual("Vt_InvalidKey", vm.VirusTotalStatus);
+            Assert.False(vm.IsCheckingVirusTotal);
+        }
+        finally
+        {
+            Optimizer.Core.Tests.TestFolders.Delete(folder);
+        }
+    }
+
+    /// <summary>
+    /// The line under a name reads as one sentence: Tunero's own words take a capital letter only where they start it, and
+    /// a publisher's name is never changed.
+    /// </summary>
+    [Fact]
+    public void TheLineUnderANameReadsAsOneLine()
+    {
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage("en");
+        try
+        {
+            StartupRow Of(StartupKind kind, SignatureInfo signature) => Row(Entry(kind, "x"), signature);
+            Assert.Equal("Valve Corp., signed", Of(StartupKind.RunKey, Vendor).SimpleMetaText);
+            Assert.Equal("Registry Run key, no publisher", Of(StartupKind.RunKey, Unsigned).MetaText);
+            Assert.Equal("No publisher", Of(StartupKind.RunKey, Unsigned).SimpleMetaText);
+            Assert.Equal("voidtools, signed", Of(StartupKind.RunKey, Vendor with { Publisher = "voidtools" }).SimpleMetaText);
+            Assert.Equal("No publisher, file not found", Of(StartupKind.Service, new SignatureInfo(SignatureStatus.NotFound, null, Catalog: false)).SimpleMetaText);
+            // The export has a column for each: words of their own there.
+            Assert.Equal(("No publisher", "Not signed"), (Of(StartupKind.RunKey, Unsigned).PublisherText, Of(StartupKind.RunKey, Unsigned).ExportSignatureText));
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(before);
+        }
+    }
+
+    /// <summary>
+    /// Microsoft signs the drivers other vendors send in: the row says that instead of naming Microsoft's certificate as the
+    /// publisher. The export keeps the name, and the search finds it.
+    /// </summary>
+    [Fact]
+    public void MicrosoftsDriverSigningIsNotThePublisher()
+    {
+        const string certificate = "Microsoft Windows Hardware Compatibility Publisher";
+        var row = Row(Entry(StartupKind.Driver, "HWiNFO", enabled: null), new SignatureInfo(SignatureStatus.Signed, certificate, Catalog: false, MicrosoftRoot: true));
+        Assert.DoesNotContain(certificate, row.MetaText, StringComparison.Ordinal);
+        Assert.Contains(Loc.Instance["Startup_HardwareVendorLine"], row.MetaText, StringComparison.Ordinal);
+        Assert.Equal(certificate, row.PublisherText);
+        var vm = new StartupViewModel(App.Host, App.Services, App.Runner) { SelectedTab = (int)StartupTab.Drivers };
+        vm.ShowRows([row]);
+        vm.Search = "Hardware Compatibility";
+        Assert.Single(vm.Rows);
+
+        var service = new ServiceRowVm(new Optimizer.Core.Services.ServiceRow("amd3dvcache", "AMD 3D V-Cache", null, ServiceStart.Automatic, true, null, null, null)
+            { Signature = new SignatureInfo(SignatureStatus.Signed, certificate, Catalog: false, MicrosoftRoot: true) }, Loc.Instance.Language, null!);
+        Assert.EndsWith(Loc.Instance["Startup_HardwareVendorLine"], service.MetaText, StringComparison.Ordinal);
+    }
+
+    /// <summary>A task whose program Tunero cannot tell (a COM handler registered in a way it does not know) says so: no file is missing.</summary>
+    [Fact]
+    public void ATaskWithoutAKnownProgramSaysSo()
+    {
+        var row = Row(Entry(StartupKind.LogonTask, "Handler", startsWithWindows: false) with { Command = null, ImagePath = null }, new SignatureInfo(SignatureStatus.NotFound, null, Catalog: false));
+        Assert.Equal($"{Loc.Instance["Task_Other"]}, {Loc.Instance["Startup_UnknownProgramLine"]}", row.TriggerMetaText);
+        Assert.False(row.IsPlainMicrosoft);
+    }
+
+    /// <summary>Two tasks whose shortened titles are the same keep their whole names, on both pages that list them.</summary>
+    [Fact]
+    public async Task TasksWithTheSameShortTitleKeepTheirNames()
+    {
+        const string a = @"SoftLanding\S-1-5-21-1-2-3-1000\Task-{1946c885-144d-45e6-920f-174475f02f22}", b = @"SoftLanding\S-1-5-21-1-2-3-1001\Task-{1946c885-144d-45e6-920f-174475f02f22}";
+        const string c = "NvDriverUpdateCheckDaily_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}";
+        foreach (var name in new[] { a, b, c })
+            App.Pc.Tasks.Listed.Add(new Optimizer.Core.Actions.ScheduledTaskInfo(@"\" + name, true, null, @"C:\Nowhere\x.exe", null, false, false, null));
+        var startup = new StartupViewModel(App.Host, App.Services, App.Runner) { ReadEntries = s => s.ScheduledTasks(), SelectedTab = (int)StartupTab.Tasks };
+        await startup.EnsureLoadedAsync();
+        Assert.Equal([c[..c.IndexOf('_', StringComparison.Ordinal)], a, b], startup.Rows.Select(r => r.DisplayName));
+
+        var services = new ServicesViewModel(App.Host, App.Services, App.Runner) { ReadServices = () => [], VerifySignature = _ => Vendor };
+        await services.EnsureLoadedAsync();
+        Assert.Equal([c[..c.IndexOf('_', StringComparison.Ordinal)], a, b], services.Tasks.Select(r => r.DisplayName));
+    }
+
+    /// <summary>A codec registered for 64-bit and for 32-bit programs is two rows: their names, and so their buttons, tell them apart.</summary>
+    [Fact]
+    public async Task TwoCodecsOfTheSameNameSayWhichIsWhich()
+    {
+        foreach (var node in new[] { "", @"WOW6432Node\" })
+            RegistryValue.Write(App.Pc.Registry, Hive.Machine, $@"SOFTWARE\{node}Microsoft\Windows NT\CurrentVersion\Drivers32", "VIDC.RTV1", "string", "rtvcvfw.dll");
+        RegistryValue.Write(App.Pc.Registry, Hive.Machine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Drivers32", "VIDC.ONE", "string", "one.dll");
+        var vm = new StartupViewModel(App.Host, App.Services, App.Runner) { ReadEntries = s => s.Codecs(), SelectedTab = (int)StartupTab.Advanced, ShowMicrosoft = true };
+        await vm.EnsureLoadedAsync();
+        Assert.Equal(["VIDC.ONE", Loc.Instance.Format("Startup_Name32", "VIDC.RTV1"), Loc.Instance.Format("Startup_Name64", "VIDC.RTV1")], vm.Rows.Select(r => r.DisplayName).Order(StringComparer.Ordinal));
+        Assert.Equal(3, vm.Rows.Select(r => r.MoreOptionsLabel).Distinct().Count());
+        Assert.Equal(["VIDC.ONE", "VIDC.RTV1", "VIDC.RTV1"], vm.Rows.Select(r => r.Name).Order(StringComparer.Ordinal));
     }
 }

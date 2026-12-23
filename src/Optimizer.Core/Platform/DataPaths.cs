@@ -113,12 +113,13 @@ public static class AppInfo
 public static class ByteSize
 {
     /// <summary>
-    /// "1.5 GB", "512 MB", "12 KB". Less than 1 KB that is not nothing reads as 1 KB, as in File Explorer, so a file is
+    /// "1.8 TB", "1.5 GB", "512 MB", "12 KB". Less than 1 KB that is not nothing reads as 1 KB, as in File Explorer, so a file is
     /// never "0 KB"; a size that would round to 1024 of a unit reads in the next one ("1 MB", not "1024 KB").
     /// </summary>
     public static string Format(long bytes)
     {
-        const double kb = 1024, mb = 1L << 20, gb = 1L << 30;
+        const double kb = 1024, mb = 1L << 20, gb = 1L << 30, tb = 1L << 40;
+        if (bytes >= tb || Math.Round(bytes / gb, 1) >= 1024) return $"{bytes / tb:0.##} TB";
         if (bytes >= gb || Math.Round(bytes / mb) >= 1024) return $"{bytes / gb:0.#} GB";
         if (bytes >= mb || Math.Round(bytes / kb) >= 1024) return $"{bytes / mb:0} MB";
         return bytes is > 0 and < 1024 ? "1 KB" : $"{bytes / kb:0} KB";

@@ -696,4 +696,137 @@ public class StartupTests
         Assert.Equal("secret-api-key", Dpapi.Unprotect(protectedKey));
         Assert.Null(Dpapi.Unprotect("not base64!"));
     }
+
+    /// <summary>
+    /// A shell extension written in .NET registers Windows' own mscoree.dll and names its own DLL in CodeBase: that DLL is
+    /// the entry's file, or the row would hide as Microsoft's. The same for a scriptlet behind scrobj.dll.
+    /// </summary>
+    [Fact]
+    public void ADotNetHandlerShowsItsOwnDll()
+    {
+        using var fx = new EngineFixture();
+        var r = fx.Registry;
+        const string machine = "{11111111-0000-0000-0000-000000000001}", versioned = "{11111111-0000-0000-0000-000000000002}", web = "{11111111-0000-0000-0000-000000000003}",
+            gac = "{11111111-0000-0000-0000-000000000004}", script = "{11111111-0000-0000-0000-000000000005}", swapped = "{11111111-0000-0000-0000-000000000006}";
+        void Class(Hive hive, string id, string? codeBase, string version = "", string server = "mscoree.dll")
+        {
+            var key = $@"{(hive == Hive.Machine ? "SOFTWARE" : "Software")}\Classes\CLSID\{id}\InprocServer32";
+            RegistryValue.Write(r, hive, key, "", "string", server);
+            if (codeBase is not null) RegistryValue.Write(r, hive, key + version, "CodeBase", "string", codeBase);
+        }
+        Class(Hive.Machine, machine, "file:///C:/Program Files/Vendor/Menu%20Tool.dll");
+        Class(Hive.Machine, versioned, "file:///C:/Program Files/Vendor/v2.dll", @"\2.0.0.0");
+        RegistryValue.Write(r, Hive.Machine, $@"SOFTWARE\Classes\CLSID\{versioned}\InprocServer32\1.0.0.0", "CodeBase", "string", "file:///C:/Program Files/Vendor/v1.dll");
+        Class(Hive.Machine, web, "http://vendor.example/menu.dll");
+        Class(Hive.Machine, gac, null);
+        Class(Hive.Machine, script, null, server: @"C:\Windows\System32\scrobj.dll");
+        RegistryValue.Write(r, Hive.Machine, $@"SOFTWARE\Classes\CLSID\{script}\ScriptletURL", "", "string", "file:///C:/Users/Public/x.sct");
+        // The user's own class keeps mscoree.dll and only swaps the DLL behind it.
+        Class(Hive.Machine, swapped, "file:///C:/Program Files/Vendor/menu.dll");
+        Class(Hive.User, swapped, "file:///C:/Users/x/AppData/Local/menu.dll");
+        foreach (var id in new[] { machine, versioned, web, gac, script, swapped })
+            RegistryValue.Write(r, Hive.Machine, $@"SOFTWARE\Classes\*\shellex\ContextMenuHandlers\H{id[^2]}", "", "string", id);
+
+        var rows = new StartupScanner(r, fx.Tasks, null).ShellExtensions().ToDictionary(e => e.Target!);
+        Assert.Equal(@"C:\Program Files\Vendor\Menu Tool.dll", rows[machine].ImagePath);
+        Assert.Equal(@"C:\Program Files\Vendor\v2.dll", rows[versioned].ImagePath);
+        // No local file named: none shown, and the registered value stays readable.
+        Assert.Equal((null, "mscoree.dll"), (rows[web].ImagePath, rows[web].Command));
+        Assert.Equal((null, "mscoree.dll"), (rows[gac].ImagePath, rows[gac].Command));
+        Assert.Equal(@"C:\Users\Public\x.sct", rows[script].ImagePath);
+        Assert.Equal((@"C:\Users\x\AppData\Local\menu.dll", true), (rows[swapped].ImagePath, rows[swapped].Suspicious));
+        Assert.False(rows[machine].Suspicious);
+    }
+
+    /// <summary>
+    /// A task whose COM handler comes from an app package (Windows' own SoftLanding tasks): the program or DLL the package
+    /// registers is its file. Without a registration the row has none, and a user's own class still replaces it.
+    /// </summary>
+    [Fact]
+    public void ATaskWithAPackagedHandlerShowsItsProgram()
+    {
+        using var fx = new EngineFixture();
+        var r = fx.Registry;
+        const string exe = "{AF28889E-B0FD-494C-9FB0-D3B058A96B34}", dll = "{AF28889E-B0FD-494C-9FB0-D3B058A96B35}", none = "{AF28889E-B0FD-494C-9FB0-D3B058A96B36}",
+            own = "{AF28889E-B0FD-494C-9FB0-D3B058A96B37}", outside = "{AF28889E-B0FD-494C-9FB0-D3B058A96B38}";
+        const string package = "MicrosoftWindows.Client.CBS_1000.1.0.0_x64__cw5n1h2txyewy", folder = @"C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy";
+        const string com = @"SOFTWARE\Classes\PackagedCom";
+        foreach (var id in new[] { exe, dll, own, outside })
+            RegistryValue.Write(r, Hive.Machine, $@"{com}\ClassIndex\{id}\{package}", "x", "string", "");
+        RegistryValue.Write(r, Hive.Machine, $@"SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\PackageRepository\Packages\{package}", "Path", "string", folder);
+        foreach (var id in new[] { exe, own }) RegistryValue.Write(r, Hive.Machine, $@"{com}\Package\{package}\Class\{id}", "ServerId", "dword", "1");
+        RegistryValue.Write(r, Hive.Machine, $@"{com}\Package\{package}\Server\1", "Executable", "string", @"SoftLandingTask\SoftLandingTask.exe");
+        RegistryValue.Write(r, Hive.Machine, $@"{com}\Package\{package}\Class\{dll}", "DllPath", "string", "Handler.dll");
+        RegistryValue.Write(r, Hive.Machine, $@"{com}\Package\{package}\Class\{outside}", "DllPath", "string", @"..\..\Temp\Handler.dll");
+        RegistryValue.Write(r, Hive.User, $@"Software\Classes\CLSID\{own}\InprocServer32", "", "string", @"C:\Users\x\own.dll");
+        foreach (var id in new[] { exe, dll, none, own, outside })
+            fx.Tasks.Listed.Add(new ScheduledTaskInfo($@"\SoftLanding\{id}", true, null, null, null, false, false, null, ComHandler: id));
+
+        var rows = new StartupScanner(r, fx.Tasks, null).ScheduledTasks().ToDictionary(e => e.Target!.Split('\\')[^1]);
+        Assert.Equal((folder + @"\SoftLandingTask\SoftLandingTask.exe", false), (rows[exe].ImagePath, rows[exe].Suspicious));
+        Assert.Equal(folder + @"\Handler.dll", rows[dll].ImagePath);
+        Assert.Null(rows[none].ImagePath);
+        Assert.Equal((@"C:\Users\x\own.dll", true), (rows[own].ImagePath, rows[own].Suspicious));
+        Assert.Null(rows[outside].ImagePath); // leads out of the package's folder
+    }
+
+    /// <summary>
+    /// Windows makes an instance of each per-user service with a new suffix at every sign-in: only the template is listed,
+    /// and a snapshot an older version took with the instances does not report them as removed.
+    /// </summary>
+    [Fact]
+    public void PerUserServiceInstancesAreNotChanges()
+    {
+        using var fx = new EngineFixture();
+        void Service(string name, int type)
+        {
+            RegistryValue.Write(fx.Registry, Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\{name}", "Type", "dword", type.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            RegistryValue.Write(fx.Registry, Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\{name}", "Start", "dword", "2");
+            RegistryValue.Write(fx.Registry, Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\{name}", "ImagePath", "expandString", @"C:\Windows\system32\svchost.exe -k UnistackSvcGroup");
+        }
+        Service("CDPUserSvc", 0x60);
+        Service("CDPUserSvc_7f5d4", 0xE0);
+        Service("Vendor_12345", 0x10);
+        var now = new StartupScanner(fx.Registry, fx.Tasks, null).ServicesAndDrivers().ToList();
+        Assert.Equal(["service:CDPUserSvc", "service:Vendor_12345"], now.Select(e => e.Key).Order(StringComparer.Ordinal));
+
+        StartupEntry Old(string name) => new(StartupKind.Service, name, @"C:\Windows\system32\svchost.exe -k UnistackSvcGroup", null, "", Hive.Machine, true, $"service:{name}");
+        var saved = StartupSnapshot.Take([Old("CDPUserSvc"), Old("CDPUserSvc_1a2b3"), Old("Vendor_12345"), Old("Gone_12345")], DateTimeOffset.Parse("2026-10-01T10:00:00Z"));
+        var diff = StartupSnapshot.Compare(saved, now);
+        Assert.Empty(diff.NewKeys);
+        // A service of another program whose own name ends like that is still reported once it is gone.
+        Assert.Equal(["Gone_12345"], diff.Removed.Select(r => r.Name));
+    }
+
+    /// <summary>RunOnceEx writes a program as "||command line" and a DLL as "dll|function|arguments" (KB 232509).</summary>
+    [Fact]
+    public void ARunOnceExCommandShowsItsFile()
+    {
+        using var fx = new EngineFixture();
+        const string section = StartupScanner.RunOnceEx + @"\0001";
+        RegistryValue.Write(fx.Registry, Hive.Machine, section, "1", "string", @"||""C:\Program Files\Vendor\setup.exe"" -quiet");
+        RegistryValue.Write(fx.Registry, Hive.Machine, section, "2", "string", "||powershell.exe -enc SQBFAFgA");
+        RegistryValue.Write(fx.Registry, Hive.Machine, section, "3", "string", @"C:\Vendor\x.dll|Register|/s");
+        var rows = new StartupScanner(fx.Registry, fx.Tasks, null).RunOnceEntries().ToDictionary(e => e.Name[^1]);
+        Assert.Equal((@"C:\Program Files\Vendor\setup.exe", false), (rows['1'].ImagePath, rows['1'].RunsScriptHost));
+        Assert.True(rows['2'].RunsScriptHost);
+        Assert.EndsWith("powershell.exe", rows['2'].ImagePath, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal((@"C:\Vendor\x.dll", false), (rows['3'].ImagePath, rows['3'].RunsScriptHost));
+        // As stored: Delete and the row name the value itself.
+        Assert.StartsWith("||", rows['1'].Command, StringComparison.Ordinal);
+        Assert.NotNull(StartupTweaks.Delete(rows['1']));
+    }
+
+    /// <summary>A program that is gone, stored without quotes: its whole path, not the words before the first space.</summary>
+    [Theory]
+    [InlineData(@"C:\Program Files\Vendor\app.exe /tray", @"C:\Program Files\Vendor\app.exe", "/tray")]
+    [InlineData(@"C:\Program Files\Vendor\app.exe", @"C:\Program Files\Vendor\app.exe", "")]
+    [InlineData(@"C:\Program Files\my.exe tools\app.cmd x.exe", @"C:\Program Files\my.exe", @"tools\app.cmd x.exe")]
+    [InlineData(@"C:\Vendor App\app.executable run", @"C:\Vendor", @"App\app.executable run")]
+    [InlineData(@"app one.exe", "app", "one.exe")]
+    public void AMissingUnquotedProgramKeepsItsPath(string command, string file, string arguments)
+    {
+        Assert.Equal(file, CommandLine.ImagePath(command, s => s, _ => false));
+        Assert.Equal((file, arguments), CommandLine.Program(command, s => s, _ => false));
+    }
 }

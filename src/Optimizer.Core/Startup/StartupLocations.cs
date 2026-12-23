@@ -66,10 +66,17 @@ public sealed partial class StartupScanner
             foreach (var name in s?.GetValueNames().Where(n => n.Length > 0) ?? [])
             {
                 var command = s!.GetValue(name, null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames)?.ToString();
-                yield return new StartupEntry(StartupKind.RunOnce, $@"{sub}\{name}", command, CommandLine.ImagePath(command?.Split('|')[0]), $@"HKLM\{ex}\{sub}", Hive.Machine, null, $"runonceex:{sub}:{name}");
+                yield return new StartupEntry(StartupKind.RunOnce, $@"{sub}\{name}", command, CommandLine.ImagePath(RunOnceExProgram(command)), $@"HKLM\{ex}\{sub}", Hive.Machine, null, $"runonceex:{sub}:{name}");
             }
         }
     }
+
+    /// <summary>
+    /// What a RunOnceEx value runs: "||program arguments" starts a program, "dll|function|arguments" calls into a DLL
+    /// (Microsoft, KB 232509).
+    /// </summary>
+    internal static string? RunOnceExProgram(string? value) =>
+        value?.StartsWith("||", StringComparison.Ordinal) == true ? value[2..] : value?.Split('|')[0];
 
     /// <summary>Active Setup: a command each user runs once at sign-in until the component version is recorded for that user.</summary>
     public IEnumerable<StartupEntry> ActiveSetup()

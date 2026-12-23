@@ -198,7 +198,7 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
     private async Task ComponentCleanupAsync()
     {
         if (RefusedAsBusy()) return;
-        if (!dialogs.Ask(Labels.Current.Get(Lang, "cleanup.componentStore"), Durations.WithServicingSentence(Loc.Instance["Cleanup_ComponentText"]), Loc.Instance["Cleanup_Clean"])) return;
+        if (!dialogs.Ask(Loc.Instance["Cleanup_ComponentTitle"], Durations.WithServicingSentence(Loc.Instance["Cleanup_ComponentText"]), Loc.Instance["Cleanup_RunClean"])) return;
         ToolOutput = Loc.Instance["Tools_Running"];
         if (!await RunWorkAsync("component store cleanup", async () =>
             {
@@ -213,7 +213,7 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
     {
         // Like every other cleanup: what is deleted is said once before it happens.
         if (RefusedAsBusy()) return;
-        if (!dialogs.Ask(Loc.Instance["Cleanup_DoTitle"], Loc.Instance["Cleanup_DoHint"], Loc.Instance["Cleanup_Clean"])) return;
+        if (!dialogs.Ask(Loc.Instance["Cleanup_DoTitle"], Loc.Instance["Cleanup_DoHint"], Loc.Instance["Cleanup_RunClean"])) return;
         await RunWorkAsync("delivery optimization cleanup", async () =>
         {
             var (code, output) = await Task.Run(() => Optimizer.Core.Cleanup.CleanupEngine.DeliveryOptimizationCleanup(services.Context.Processes));

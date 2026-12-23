@@ -89,7 +89,8 @@ internal static class TaskSchedulerCom
         double NextRunTime { get; }
         ITaskDefinition Definition { get; }
         string Xml { [return: MarshalAs(UnmanagedType.BStr)] get; }
-        void GetSecurityDescriptor();
+        /// <param name="securityInformation">SECURITY_INFORMATION: 1 the owner, 4 the DACL.</param>
+        [return: MarshalAs(UnmanagedType.BStr)] string GetSecurityDescriptor(int securityInformation);
         void SetSecurityDescriptor();
         void Stop(int flags);
     }

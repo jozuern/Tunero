@@ -113,7 +113,17 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
 
     protected override void ProfileUpdated() => BuildDisks();
     private CancellationTokenSource? _throttleCancel;
-    private Sensors? _sensors;
+    private ISensorSource? _sensors;
+
+    /// <summary>Opens the sensor library; tests give their own.</summary>
+    internal Func<ISensorSource> OpenSensors { get; init; } = () => new Sensors();
+
+    /// <summary>Whether the PawnIO driver is on this PC; tests give their own.</summary>
+    internal Func<bool> PawnIoInstalled { get; init; } = () => Sensors.PawnIoInstalled;
+
+    /// <summary>The winget that installs PawnIO; tests give their own.</summary>
+    internal Func<string?> FindWinget { get; init; } = Winget.FindTrusted;
+
     private System.Windows.Threading.DispatcherTimer? _timer;
     private readonly List<FrameStats> _before = [];
     private readonly List<FrameStats> _after = [];
@@ -250,8 +260,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
         await RefreshProcessesAsync();
         // After a language switch the runs on screen follow it (a relabel runs this load again).
         ShowRuns();
-        CanInstallPawnIo = !Sensors.PawnIoInstalled;
-        PawnIoText = Loc.Instance[Sensors.PawnIoInstalled ? "Sensors_PawnIoOn" : "Sensors_PawnIoOff"];
+        UpdatePawnIo(always: true);
         if (Optimizer.Core.Tools.HealthStore.LoadThrottle(Optimizer.Core.Tools.HealthStore.DefaultFolder) is { } last) ThrottleResult = Describe(last);
     }
 
@@ -267,7 +276,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
             var details = new List<string>();
             if (d.TemperatureC is { } t) details.Add($"{Labels.Current.Get(lang, "fact.diskTemperature")}: {t} °C");
             if (d.WearPercent is { } w) details.Add($"{Labels.Current.Get(lang, "fact.diskWear")}: {w} %");
-            if (d.PowerOnHours is { } h) details.Add($"{Labels.Current.Get(lang, "fact.diskPowerOnHours")}: {h}");
+            if (d.PowerOnHours is { } h) details.Add($"{Labels.Current.Get(lang, "fact.diskPowerOnHours")}: {h:N0}");
             Disks.Add(new DiskRow(Labels.Current.Value(lang, Optimizer.Core.Findings.FactValues.Disk(d.Name, d.MediaType, d.BusType)), Labels.Current.Get(lang, $"value.health{d.Health}"),
                 d.IsCritical ? "Critical" : d.IsProblem ? "Problem" : d.Health == Optimizer.Core.Hardware.DiskHealthStatus.Unknown ? "Unknown" : "Ok",
                 details.Count > 0 ? string.Join(", ", details) : Loc.Instance[elevated ? "Health_NoCounters" : "Health_CountersNeedAdmin"]));
@@ -618,6 +627,8 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     /// <summary>The page shows or hides: the disk trace and the GPU counters close when it hides, Since on carries over.</summary>
     public void PageShown(bool shown)
     {
+        // PawnIO may have been installed on Install & update, or removed, since the page was last shown.
+        if (shown && WasLoaded) UpdatePawnIo(always: false);
         if (!shown) CloseActivity();
         else if (SensorsOn && _sensors is not null) OpenActivityAsync().Forget("program activity");
     }
@@ -670,15 +681,24 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
 
     /// <summary>
     /// Opening the sensor library enumerates processor, board, drives, memory and battery and can take seconds: done off
-    /// the UI thread. Switched off (or off and on again) meanwhile: the copy that is not needed is closed.
+    /// the UI thread. Switched off meanwhile: the copy that is not needed is closed.
     /// </summary>
     private async Task StartSensorsAsync()
     {
-        Sensors opened;
+        ISensorSource opened;
         SensorsStatus = Loc.Instance["Sensors_Opening"];
+        await _library.WaitAsync();
         try
         {
-            opened = await Task.Run(() => new Sensors());
+            // Switched off meanwhile, or off and on again: then the opening before this one brought the readings.
+            if (!SensorsOn || _sensors is not null) return;
+            opened = await Task.Run(OpenSensors);
+            if (!SensorsOn)
+            {
+                await Task.Run(opened.Dispose);
+                return;
+            }
+            _sensors = opened;
         }
         catch (Exception ex)
         {
@@ -687,12 +707,10 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
             SensorsStatus = "";
             return;
         }
-        if (!SensorsOn || _sensors is not null)
+        finally
         {
-            opened.Dispose();
-            return;
+            _library.Release();
         }
-        _sensors = opened;
         _timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _timer.Tick += (_, _) => ReadSensorsAsync().Forget("sensor reading");
         _timer.Start();
@@ -702,13 +720,41 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
 
     private bool _readingSensors;
 
+    /// <summary>One at a time: opening, reading and closing the library. Closing one copy also ends static parts another copy uses.</summary>
+    private readonly SemaphoreSlim _library = new(1, 1);
+
+    /// <summary>
+    /// The library looks for the PawnIO driver only while it opens: once the driver is there it is closed and opened again,
+    /// after an opening or a read that still runs.
+    /// </summary>
+    private async Task ReopenSensorsAsync()
+    {
+        await _library.WaitAsync();
+        try
+        {
+            if (!SensorsOn) return;
+            _timer?.Stop();
+            _timer = null;
+            if (_sensors is { } old)
+            {
+                _sensors = null;
+                await Task.Run(old.Dispose);
+            }
+        }
+        finally
+        {
+            _library.Release();
+        }
+        if (SensorsOn) await StartSensorsAsync();
+    }
+
     /// <summary>
     /// One read at a time and only while the Health page is open: a slow read (a sensor driver that hangs for a moment)
     /// is never overlapped by the next tick, and switching the sensors off during a read closes them after it.
     /// </summary>
     private async Task ReadSensorsAsync()
     {
-        if (_sensors is not { } s || _readingSensors || Owner.CurrentPage != Page.Health) return;
+        if (_sensors is not { } s || Owner.CurrentPage != Page.Health || !_library.Wait(0)) return;
         _readingSensors = true;
         IReadOnlyList<SensorReading>? readings;
         Optimizer.Core.Activity.ActivityResult? activity = null;
@@ -725,7 +771,14 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
         finally
         {
             _readingSensors = false;
-            if (!ReferenceEquals(s, _sensors)) s.Dispose();
+            try
+            {
+                if (!ReferenceEquals(s, _sensors)) s.Dispose();
+            }
+            finally
+            {
+                _library.Release();
+            }
         }
         if (readings is null || !ReferenceEquals(s, _sensors)) return;
         ShowSensorReadings(_activityDemo ? [.. readings, .. DemoDrive] : readings);
@@ -807,7 +860,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
         {
             if (Headline(tile.Type, indices.Select(i => shown[i]).ToList()) is not { Value: { } value } r) continue;
             (tile.Value, tile.Unit) = SensorNumber(r.Type, value);
-            tile.Source = r.Sensor;
+            tile.Source = SensorName(r.Sensor);
             tile.Peak = r.Max is { } max ? Loc.Instance.Format("Sensors_Peak", SensorText(r.Type, max)) : "";
             tile.Fill = r.Type == "Load" ? Math.Clamp(value / 100.0, 0, 1) : null;
         }
@@ -819,6 +872,10 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     /// </summary>
     private static SensorReading MergeMemory(SensorReading r) =>
         r.HardwareType == "Memory" ? r with { HardwareId = "memory", Hardware = Loc.Instance["Hw_Memory"], Sensor = r.Hardware } : r;
+
+    /// <summary>The library's English name of a common sensor in the app's language, on the tile and in the full list alike; any other name as it is.</summary>
+    private static string SensorName(string name) =>
+        Labels.Current.Has(Loc.Instance.Language, $"sensor.{name}") ? Labels.Current.Get(Loc.Instance.Language, $"sensor.{name}") : name;
 
     private void BuildSensorGroups(List<SensorReading> shown)
     {
@@ -843,7 +900,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
                 var ofType = component.Where(x => x.Reading.Type == type).ToList();
                 if (ofType.Count == 0) continue;
                 var rows = new List<SensorRow>();
-                foreach (var (reading, index) in ofType) rows.Add(_sensorRows[index] = new SensorRow(reading.Sensor));
+                foreach (var (reading, index) in ofType) rows.Add(_sensorRows[index] = new SensorRow(SensorName(reading.Sensor)));
                 sections.Add(new SensorSection(l[$"SensorType_{type}"], rows));
                 if (Headline(type, ofType.Select(x => x.Reading).ToList()) is null) continue;
                 var tile = new SensorTile(type, l[$"SensorType_{type}"]);
@@ -902,22 +959,48 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
         return $"{number} {unit}";
     }
 
+    /// <summary>What the card last said about the driver; null before the first look.</summary>
+    private bool? _pawnIoShown;
+
+    private void ShowPawnIo(bool installed)
+    {
+        _pawnIoShown = installed;
+        CanInstallPawnIo = !installed;
+        PawnIoText = Loc.Instance[installed ? "Sensors_PawnIoOn" : "Sensors_PawnIoOff"];
+    }
+
+    /// <summary>
+    /// The driver as it is now, on the card; with <paramref name="always"/> also when nothing changed (another language).
+    /// Without it a failed install keeps its message. While the card's own install runs, that says what comes of it.
+    /// </summary>
+    private void UpdatePawnIo(bool always)
+    {
+        if (IsWorking) return;
+        var (before, installed) = (_pawnIoShown, PawnIoInstalled());
+        if (!always && installed == before) return;
+        ShowPawnIo(installed);
+        if (installed && before == false && SensorsOn) ReopenSensorsAsync().Forget("sensors with PawnIO");
+    }
+
     [RelayCommand]
     private async Task InstallPawnIoAsync()
     {
         if (CatalogData.Current.Apps.Apps.FirstOrDefault(a => a.Id == "namazso.PawnIO") is not { } app) return;
-        if (await Task.Run(() => Winget.FindTrusted()) is not { } winget)
+        if (await Task.Run(FindWinget) is not { } winget)
         {
             PawnIoText = Loc.Instance["Apps_NoWinget"];
             return;
         }
         if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Sensors_PawnIoTitle"], Loc.Instance["Sensors_PawnIoText"], Loc.Instance["Apps_Install"])) return;
+        var installed = false;
         await RunWorkAsync("install PawnIO", async () =>
         {
             var code = await Winget.InstallAsync(ToolRunner, winget, app, null, CancellationToken.None);
-            PawnIoText = Winget.IsSuccess(code) ? Loc.Instance["Sensors_PawnIoOn"] : Loc.Instance.Format("Apps_Failed", $"0x{code:X8}");
-            CanInstallPawnIo = !Winget.IsSuccess(code);
+            installed = Winget.IsSuccess(code);
+            if (installed) ShowPawnIo(true);
+            else PawnIoText = Loc.Instance.Format("Apps_Failed", $"0x{code:X8}");
         });
+        if (installed && SensorsOn) await ReopenSensorsAsync();
     }
 }

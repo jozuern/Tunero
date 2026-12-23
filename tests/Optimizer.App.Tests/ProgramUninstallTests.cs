@@ -205,4 +205,133 @@ public sealed class ProgramUninstallTests : IDisposable
             Loc.Instance.SetLanguage(language);
         }
     }
+
+    /// <summary>
+    /// The Uninstall button of one program: Stop ends the wait for an uninstaller that hangs, as in the queue. It held the
+    /// change gate, so nothing else could run and the window could not close.
+    /// </summary>
+    [Fact]
+    public async Task StopEndsTheWaitForASingleUninstaller()
+    {
+        Install("Contoso Tool");
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var page = await Page(async (_, ct) =>
+        {
+            started.TrySetResult();
+            await Task.Delay(Timeout.Infinite, ct);
+            return 0;
+        });
+        var uninstall = page.UninstallProgramCommand.ExecuteAsync(Assert.Single(page.ProgramRows));
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.True(_fx.Runner.Work.StopCommand.CanExecute(null));
+
+        _fx.Runner.Work.StopCommand.Execute(null);
+        await uninstall.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.False(ChangeGate.Instance.Busy);
+        var row = Assert.Single(page.ProgramRows);
+        Assert.Equal((Loc.Instance["Programs_MaybeStillRunning"], false), (row.StateText, row.IsRemoving));
+        Assert.DoesNotContain(_fx.Host.Results, r => r.Severity == InfoBarSeverity.Error);
+
+        // The uninstaller went on and finished: the next read looks for what it left behind.
+        Remove("Contoso Tool");
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        Assert.Equal("Contoso Tool", Assert.Single(Assert.Single(_leftoverSearches)).Name);
+    }
+
+    /// <summary>The search for leftovers waits up to a minute for the folders to settle: other changes can run meanwhile.</summary>
+    [Fact]
+    public async Task TheSearchForLeftoversDoesNotHoldOtherChangesUp()
+    {
+        Install("Contoso Tool");
+        bool? busy = null;
+        var page = new ProgramsViewModel(_fx.Host, _fx.Services, _fx.Dialogs)
+        {
+            RunUninstaller = (_, _) =>
+            {
+                Remove("Contoso Tool");
+                return Task.FromResult<int?>(0);
+            },
+            LeftoverSearch = _ =>
+            {
+                busy = ChangeGate.Instance.Busy;
+                return Task.CompletedTask;
+            },
+        };
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        await page.UninstallProgramCommand.ExecuteAsync(Assert.Single(page.ProgramRows));
+        Assert.False(busy);
+    }
+
+    private static LeftoverRow ShortcutRow(string path) => new(new Leftover(LeftoverKind.Shortcut, path, 0), "Contoso Tool");
+
+    /// <summary>Two real files in a temp folder as leftovers; the move is the test's own, so nothing reaches the Recycle Bin.</summary>
+    private static ProgramsViewModel WithLeftovers(FakePageHost host, AppServices services, FakeDialogs dialogs, string folder, Func<string, bool> recycle)
+    {
+        var page = new ProgramsViewModel(host, services, dialogs) { Recycle = recycle, ReadInUse = () => new OrphanEvidence([], []) };
+        foreach (var name in new[] { "a.lnk", "b.lnk" })
+        {
+            var file = System.IO.Path.Combine(folder, name);
+            System.IO.File.WriteAllText(file, "x");
+            page.Leftovers.Add(ShortcutRow(file));
+        }
+        return page;
+    }
+
+    /// <summary>
+    /// Leftovers go to the Recycle Bin as the only change, and an item Windows cannot move stays in the list while the
+    /// others go: it ended the whole move with a crash report.
+    /// </summary>
+    [Fact]
+    public async Task ALeftoverThatFailsDoesNotStopTheOthers()
+    {
+        var folder = Optimizer.Core.Tests.TestFolders.Create("leftovers");
+        try
+        {
+            bool? busy = null;
+            var page = WithLeftovers(_fx.Host, _fx.Services, _fx.Dialogs, folder, path =>
+            {
+                busy = ChangeGate.Instance.Busy;
+                if (path.EndsWith("a.lnk", StringComparison.Ordinal)) throw new InvalidOperationException("Recycle Bin operation failed");
+                return true;
+            });
+            // Another change runs: said before the question, and nothing moves.
+            ChangeGate.Instance.Busy = true;
+            await page.RecycleLeftoversCommand.ExecuteAsync(null);
+            ChangeGate.Instance.Busy = false;
+            Assert.Empty(_fx.Dialogs.Asked);
+            Assert.Null(busy);
+
+            await page.RecycleLeftoversCommand.ExecuteAsync(null);
+            Assert.True(busy);
+            Assert.DoesNotContain(Loc.Instance.Format("Storage_RecycleOtherAccount", @"PC\Tester"), Assert.Single(_fx.Dialogs.AskedTexts), StringComparison.Ordinal);
+            Assert.Equal(Loc.Instance["Leftovers_Failed"], Assert.Single(page.Leftovers).StateText);
+            Assert.Contains((Loc.Instance.Format("Leftovers_Recycled", 1), InfoBarSeverity.Warning), _fx.Host.Results);
+        }
+        finally
+        {
+            Optimizer.Core.Tests.TestFolders.Delete(folder);
+        }
+    }
+
+    /// <summary>Under a separate administrator account the items land in that account's bin: the question does not promise that they can be restored.</summary>
+    [Fact]
+    public async Task ASeparateAdministratorIsToldWhoseRecycleBinItIs()
+    {
+        var folder = Optimizer.Core.Tests.TestFolders.Create("leftovers");
+        try
+        {
+            var services = new AppServices(_fx.Pc.Context, _fx.Pc.Store,
+                new ElevationInfo(true, @"PC\Admin", "S-1-5-21-1-2-3-500", @"PC\Tester", AppFixture.UserSid, AdministratorProtection: false),
+                _fx.Pc.RestorePoints, _fx.Pc.ChangeLock, _fx.Host.Profile!.Os);
+            var page = WithLeftovers(new FakePageHost(services, _fx.Dialogs), services, _fx.Dialogs, folder, _ => true);
+            await page.RecycleLeftoversCommand.ExecuteAsync(null);
+            var text = Assert.Single(_fx.Dialogs.AskedTexts);
+            Assert.EndsWith(Loc.Instance.Format("Storage_RecycleOtherAccount", @"PC\Admin"), text, StringComparison.Ordinal);
+            Assert.DoesNotContain(Loc.Instance.Format("Leftovers_ConfirmText", 2), text, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Optimizer.Core.Tests.TestFolders.Delete(folder);
+        }
+    }
 }

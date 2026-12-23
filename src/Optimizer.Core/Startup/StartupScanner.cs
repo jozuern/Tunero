@@ -50,7 +50,10 @@ public sealed record StartupEntry(
     /// inherits the user's own variables (HKCU\Environment), which a program running as the user can point at
     /// System32 for this check and somewhere else at the next sign-in.
     /// </summary>
-    public bool RunsScriptHost => CommandLine.RunsUnverifiedScript(Command, Platform.PathExpander.Machine.Expand);
+    public bool RunsScriptHost => CommandLine.RunsUnverifiedScript(
+        // "||powershell.exe ..." starts PowerShell: the bars are RunOnceEx's own mark, not part of the program's name.
+        Key.StartsWith("runonceex:", StringComparison.Ordinal) && Command?.StartsWith("||", StringComparison.Ordinal) == true ? Command[2..] : Command,
+        Platform.PathExpander.Machine.Expand);
 }
 
 /// <summary>Reads every autostart location the app knows (Autoruns-style), through the swappable registry and task interfaces.</summary>
@@ -355,15 +358,43 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
     /// and its own registration (HKCU\Software\Classes, writable without administrator rights) wins over the machine's:
     /// one that replaces the machine's DLL, or names a class the machine lacks, puts another program behind the task, also
     /// behind one of Windows' own. That DLL is shown and marked (<c>UserOwn</c>), as for Explorer's add-ons; otherwise the
-    /// machine's, which a task of another account loads.
+    /// machine's, which a task of another account loads. A class of an app package (Windows' own SoftLanding tasks) is
+    /// registered apart from the others (<see cref="PackagedComServer"/>).
     /// </summary>
     private (string? Dll, bool UserOwn) TaskComServer(string clsid)
     {
         if (!Guid.TryParse(clsid, out var g)) return (null, false);
         var id = g.ToString("B").ToUpperInvariant();
-        var machine = ComServer(id);
+        var machine = ComServer(id) ?? PackagedComServer(id);
         var (_, file) = UserComServer(id, wow64: false, out _);
         return file is not null && !string.Equals(file, machine, StringComparison.OrdinalIgnoreCase) ? (file, true) : (machine, false);
+    }
+
+    /// <summary>
+    /// The program or DLL an app package registers for a COM class (HKLM\SOFTWARE\Classes\PackagedCom, which only Windows'
+    /// app deployment writes): the file is named relative to the package's folder, which the package repository gives
+    /// (WindowsApps, or SystemApps for Windows' own). Null when no package has the class, or its file would lie outside.
+    /// </summary>
+    private string? PackagedComServer(string id)
+    {
+        const string com = @"SOFTWARE\Classes\PackagedCom";
+        const string packages = @"SOFTWARE\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\PackageRepository\Packages";
+        using var index = Open(Hive.Machine, $@"{com}\ClassIndex\{id}");
+        foreach (var package in index?.GetSubKeyNames() ?? [])
+        {
+            using var cls = Open(Hive.Machine, $@"{com}\Package\{package}\Class\{id}");
+            var file = cls?.GetValue("DllPath")?.ToString();
+            if (string.IsNullOrWhiteSpace(file) && cls?.GetValue("ServerId") is { } server)
+            {
+                using var program = Open(Hive.Machine, $@"{com}\Package\{package}\Server\{server}");
+                file = program?.GetValue("Executable")?.ToString();
+            }
+            using var repository = Open(Hive.Machine, $@"{packages}\{package}");
+            if (string.IsNullOrWhiteSpace(file) || repository?.GetValue("Path")?.ToString() is not { Length: > 0 } folder) continue;
+            if (Path.IsPathRooted(file) || file.Contains("..", StringComparison.Ordinal)) continue;
+            return Path.Combine(folder, file);
+        }
+        return null;
     }
 
     /// <summary>
@@ -381,15 +412,47 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
     {
         if (clsid is null || !Guid.TryParse(clsid, out var g)) return null;
         var id = g.ToString("B").ToUpperInvariant();
-        string? dll = null;
         foreach (var classes in wow64 ? new[] { @"SOFTWARE\Classes\WOW6432Node\CLSID", @"SOFTWARE\Classes\CLSID" } : [@"SOFTWARE\Classes\CLSID"])
-        {
-            using var server = Open(Hive.Machine, $@"{classes}\{id}\InprocServer32");
-            dll = server?.GetValue("", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames)?.ToString();
-            if (!string.IsNullOrWhiteSpace(dll)) break;
-        }
+            if (Server(Hive.Machine, $@"{classes}\{id}", Platform.PathExpander.Machine.Expand) is { Registered: not null } server) return server.File;
+        return null;
+    }
+
+    /// <summary>
+    /// The InprocServer32 value of a class key and the file that holds the class. A class written in .NET registers Windows'
+    /// mscoree.dll, which loads the DLL named in CodeBase, and a scriptlet scrobj.dll with its script in ScriptletURL:
+    /// that file counts, or a program's own add-on would pass as Microsoft's. Without a local file named there (an assembly
+    /// in the global cache, a web address) the file is null.
+    /// </summary>
+    private (string? Registered, string? File) Server(Hive hive, string classKey, Func<string, string> expand)
+    {
+        using var server = Open(hive, classKey + @"\InprocServer32");
+        var registered = server?.GetValue("", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames)?.ToString();
+        if (string.IsNullOrWhiteSpace(registered)) return (null, null);
         // A file path, not a command line: spaces in "C:\Program Files\..." are part of it.
-        return CommandLine.FilePath(dll, Platform.PathExpander.Machine.Expand);
+        var file = CommandLine.FilePath(registered, expand);
+        var host = Path.GetFileName(file);
+        if (string.Equals(host, "mscoree.dll", StringComparison.OrdinalIgnoreCase)) return (registered, LocalFile(CodeBase(server!)));
+        if (string.Equals(host, "scrobj.dll", StringComparison.OrdinalIgnoreCase))
+        {
+            using var scriptlet = Open(hive, classKey + @"\ScriptletURL");
+            return (registered, LocalFile(scriptlet?.GetValue("")?.ToString()));
+        }
+        return (registered, file);
+
+        // On the key itself, or on the subkey of the newest version registered.
+        static string? CodeBase(Microsoft.Win32.RegistryKey server)
+        {
+            if (server.GetValue("CodeBase")?.ToString() is { Length: > 0 } own) return own;
+            foreach (var version in server.GetSubKeyNames().OrderByDescending(n => Version.TryParse(n, out var v) ? v : new Version(0, 0)))
+            {
+                using var sub = server.OpenSubKey(version);
+                if (sub?.GetValue("CodeBase")?.ToString() is { Length: > 0 } codeBase) return codeBase;
+            }
+            return null;
+        }
+
+        static string? LocalFile(string? address) =>
+            Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri is { IsFile: true, IsUnc: false } && Path.IsPathFullyQualified(uri.LocalPath) ? uri.LocalPath : null;
     }
 
     /// <summary>
@@ -401,16 +464,15 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
     private (string? Registered, string? File) UserComServer(string id, bool wow64, out bool overridesMachine)
     {
         overridesMachine = false;
-        using var own = Open(Hive.User, $@"Software\Classes\{(wow64 ? @"WOW6432Node\" : "")}CLSID\{id}\InprocServer32");
-        if (own?.GetValue("", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames)?.ToString() is { } dll && !string.IsNullOrWhiteSpace(dll))
+        var key = $@"{(wow64 ? @"WOW6432Node\" : "")}CLSID\{id}";
+        var own = Server(Hive.User, $@"Software\Classes\{key}", _userExpand);
+        if (own.Registered is not null)
         {
-            var file = CommandLine.FilePath(dll, _userExpand);
-            overridesMachine = ComServer(id, wow64) is { } machine && !string.Equals(machine, file, StringComparison.OrdinalIgnoreCase);
-            return (dll, file);
+            overridesMachine = ComServer(id, wow64) is { } machine && !string.Equals(machine, own.File, StringComparison.OrdinalIgnoreCase);
+            return own;
         }
-        using var server = Open(Hive.Machine, $@"SOFTWARE\Classes\{(wow64 ? @"WOW6432Node\" : "")}CLSID\{id}\InprocServer32");
-        var registered = server?.GetValue("", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames)?.ToString();
-        return string.IsNullOrWhiteSpace(registered) ? (null, ComServer(id, wow64)) : (registered, CommandLine.FilePath(registered, Platform.PathExpander.Machine.Expand));
+        var server = Server(Hive.Machine, $@"SOFTWARE\Classes\{key}", Platform.PathExpander.Machine.Expand);
+        return server.Registered is null ? (null, ComServer(id, wow64)) : server;
     }
 
     /// <summary>A COM class's name as the signed-in user's programs see it: the account's own registration first; null when it has none.</summary>
@@ -454,6 +516,9 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
         var isDriver = (type & 0x3) != 0;
         var isService = (type & 0x30) != 0;
         if (!isDriver && !isService) return null;
+        // An instance of a per-user service, made at each sign-in under a new name: its template is listed, which has the start
+        // type (Services.ServiceManager.StartTypeOwner), and a snapshot would call every instance new.
+        if (isService && (type & 0x80) != 0) return null;
         // Drivers: boot/system/automatic. Services: automatic only (manual services start on demand).
         if (isDriver ? start > 2 : !(start == 2 || (manualToo && start == 3))) return null;
         // Started by the service manager: expanded with the machine's variables, not the signed-in user's.
@@ -694,6 +759,10 @@ public sealed class StartupApprovedAction : TweakAction
 /// <summary>Builds the engine tweaks behind the startup page's switches (backup, undo and the change log come for free).</summary>
 public static class StartupTweaks
 {
+    /// <summary>The id of <see cref="Set"/> for a service (Services &amp; tasks looks for its backup before it changes the same start type).</summary>
+    public static string ServiceChangeId(string service, bool enabled) => SetId(StartupKind.Service, $"service:{service}", enabled);
+
+    private static string SetId(StartupKind kind, string key, bool enabled) => $"startup.{(enabled ? "on" : "off")}.{kind.ToString().ToLowerInvariant()}.{TweakIds.Slug(key)}";
 
     /// <summary>Null when the entry cannot be switched here.</summary>
     public static TweakDefinition? Set(StartupEntry e, bool enabled)
@@ -736,7 +805,7 @@ public static class StartupTweaks
         };
         return new TweakDefinition
         {
-            Id = $"startup.{(enabled ? "on" : "off")}.{e.Kind.ToString().ToLowerInvariant()}.{TweakIds.Slug(e.Key)}",
+            Id = SetId(e.Kind, e.Key, enabled),
             Docs = $"startup.{e.Kind.ToString().ToLowerInvariant()}",
             Subject = e.Name,
             Category = "Startup",

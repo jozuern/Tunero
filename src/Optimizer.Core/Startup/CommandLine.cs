@@ -1,7 +1,7 @@
 namespace Optimizer.Core.Startup;
 
 /// <summary>Turns autostart command lines and service image paths into the file that actually runs.</summary>
-public static class CommandLine
+public static partial class CommandLine
 {
     private static readonly string[] Hosts = ["rundll32.exe", "rundll32"];
 
@@ -332,19 +332,28 @@ public static class CommandLine
         if (!s.StartsWith('"') && !exists(first))
         {
             var parts = s.Split(' ');
-            for (var n = 1; n <= parts.Length; n++)
+            var found = false;
+            for (var n = 1; n <= parts.Length && !found; n++)
             {
                 var candidate = string.Join(' ', parts.Take(n));
                 if (exists(candidate) || exists(candidate + ".exe"))
                 {
                     first = exists(candidate) ? candidate : candidate + ".exe";
                     rest = string.Join(' ', parts.Skip(n));
-                    break;
+                    found = true;
                 }
             }
+            // The program is gone: its whole path is what the entry meant, not the words before the first space.
+            if (!found && Path.IsPathFullyQualified(s) && ProgramPath().Match(s) is { Success: true } path)
+                (first, rest) = (path.Value, s[path.Length..].Trim());
         }
         return (first, rest, system, exists);
     }
+
+    /// <summary>A path with spaces up to the first program or library in it.</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"^.+?\.(?:exe|com|bat|cmd|dll|sys)(?=\s|$)",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex ProgramPath();
 
     private static (string First, string Tail) SplitFirst(string s)
     {

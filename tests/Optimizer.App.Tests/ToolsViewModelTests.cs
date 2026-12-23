@@ -177,4 +177,26 @@ public sealed class ToolsViewModelTests : IDisposable
         var firstRestart = rows.FindIndex(r => r.NeedsRestart);
         Assert.All(rows.Skip(firstRestart), r => Assert.True(r.NeedsRestart, r.Fix.Id));
     }
+
+    /// <summary>
+    /// The rule of another program was removed here; a rule of one's own for the same program replaces that change (both
+    /// write the same values) instead of being refused as a conflict, and keeps the first program's rule as the original.
+    /// </summary>
+    [Fact]
+    public async Task ARuleCanFollowTheRemovalOfAnotherPrograms()
+    {
+        RegistryValue.Write(_fx.Pc.Registry, Hive.Machine, PerfOptions("game.exe"), "CpuPriorityClass", "dword", "4");
+        var page = await Page();
+        await page.RemovePriorityRuleCommand.ExecuteAsync(Assert.Single(page.PriorityRules));
+        Assert.Empty(page.PriorityRules);
+
+        page.NewPriorityExe = "game.exe";
+        Pick(page, CpuPriority.High);
+        await page.AddPriorityRuleCommand.ExecuteAsync(null);
+        Assert.Equal(((int)CpuPriority.High).ToString(System.Globalization.CultureInfo.InvariantCulture), Cpu("game.exe").Data);
+        var ours = ProgramPriority.Tweak("game.exe", CpuPriority.High, lowIo: false);
+        Assert.False(_fx.Services.Store.Exists(ProgramPriority.RemoveTweak("game.exe").Id));
+        Assert.True(await _fx.Runner.UndoAsync(ours));
+        Assert.Equal("4", Cpu("game.exe").Data);
+    }
 }

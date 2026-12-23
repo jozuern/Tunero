@@ -44,7 +44,7 @@ public sealed class ServicesTaskListTests : IDisposable
         Assert.Equal(Loc.Instance["Startup_TagUnsignedTip"], row.AttentionTags[0].Tip);
         // The line under the name: trigger, publisher and signature (the tag says Not signed, the line not again). The
         // location is the task's path, as on the Startup page, so More options copies it.
-        Assert.Equal($"{Loc.Instance["Task_Other"]}, {Loc.Instance["Startup_NoPublisher"]}", row.TriggerMetaText);
+        Assert.Equal($"{Loc.Instance["Task_Other"]}, {Loc.Instance["Startup_NoPublisherLine"]}", row.TriggerMetaText);
         Assert.Equal(@"\Updater", row.Location);
 
         page.ShowMicrosoftTasks = true;

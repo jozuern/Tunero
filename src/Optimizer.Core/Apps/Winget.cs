@@ -234,7 +234,11 @@ public static class Winget
         or UpdateNotApplicable
         or unchecked((int)0x8A150109); // APPINSTALLER_CLI_ERROR_INSTALL_REBOOT_REQUIRED_TO_FINISH
 
-    /// <summary>APPINSTALLER_CLI_ERROR_NO_APPLICABLE_INSTALLER: for an install with --scope machine, the package has only a per-user installer.</summary>
+    /// <summary>
+    /// APPINSTALLER_CLI_ERROR_NO_APPLICABLE_INSTALLER: for an install with --scope, the package has no installer of that
+    /// scope. Its listing may also name none at all (exe and msi installers): winget then refuses either scope and
+    /// installs it only without one.
+    /// </summary>
     public const int NoApplicableInstaller = unchecked((int)0x8A150010);
 
     /// <summary>APPINSTALLER_CLI_ERROR_NO_APPLICATIONS_FOUND: a search found nothing.</summary>

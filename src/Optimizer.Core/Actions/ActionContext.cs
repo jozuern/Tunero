@@ -77,10 +77,13 @@ public interface ITaskScheduler
     /// <summary>The task's registration XML, as Task Scheduler exports it; null when the task does not exist.</summary>
     string? ExportXml(string path) => null;
 
+    /// <summary>The task's owner and permissions as SDDL; null when they cannot be read.</summary>
+    string? SecurityDescriptor(string path) => null;
+
     /// <summary>Deletes the task.</summary>
     void Delete(string path) => throw new NotSupportedException("deleting tasks");
 
-    /// <summary>Registers the task from its exported XML again, with the account the XML names (no stored password).</summary>
+    /// <summary>Registers the task from its exported XML again, with the account and the permissions the XML names (no stored password).</summary>
     void Register(string path, string xml) => throw new NotSupportedException("registering tasks");
 }
 

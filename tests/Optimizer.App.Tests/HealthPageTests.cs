@@ -214,4 +214,134 @@ public sealed class HealthPageTests : IDisposable
     [InlineData("game.exe", " ", null, "game.exe")]
     public void WindowNameIsTheNamePeopleKnow(string exe, string? description, string? title, string expected) =>
         Assert.Equal(expected, HealthViewModel.WindowName(exe, description, title));
+
+    private HealthViewModel SensorPage(FakePageHost host, Func<bool> pawnIo, FakeSensors[] opened, FakeToolRunner? runner = null)
+    {
+        var next = 0;
+        host.CurrentPage = Optimizer.App.ViewModels.Page.Health;
+        var page = new HealthViewModel(host, new FakeDialogs(), null, runner ?? new FakeToolRunner())
+        {
+            PawnIoInstalled = pawnIo,
+            FindWinget = () => @"C:\Nowhere\winget.exe",
+            BenchFolder = _benchFolder,
+            OpenSensors = () =>
+            {
+                // The library's static parts are closed with any copy: two at once would break the newer one.
+                Assert.All(opened.Take(next), s => Assert.True(s.Closed));
+                return opened[next++];
+            },
+        };
+        page.UseActivityDemo();
+        return page;
+    }
+
+    private sealed class FakeSensors(string sensor) : ISensorSource
+    {
+        public volatile bool Closed;
+        public volatile bool Reading;
+        public TaskCompletionSource? Hold;
+
+        public IReadOnlyList<SensorReading> Read()
+        {
+            Reading = true;
+            Hold?.Task.Wait(TimeSpan.FromSeconds(10));
+            return [new SensorReading("/cpu/0", "Ryzen", "Cpu", sensor, "Load", 50, 60)];
+        }
+
+        public void Dispose() => Closed = true;
+    }
+
+    private static bool Shows(HealthViewModel page, string sensor) => page.SensorGroups.Any(g => g.Sections.Any(s => s.Rows.Any(r => r.Name == sensor)));
+
+    /// <summary>
+    /// The library asks for the PawnIO driver only while it opens: after the install on the card it is opened again, once a
+    /// read that still runs has ended, so the processor's sensors appear without turning the switch off and on.
+    /// </summary>
+    [Fact]
+    public void InstallingPawnIoOpensTheSensorsAgain() => SingleThread.Run(async () =>
+    {
+        var installed = false;
+        var runner = new FakeToolRunner { Respond = (_, _) => { installed = true; return (0, []); } };
+        FakeSensors[] sensors = [new("Without") { Hold = new TaskCompletionSource() }, new("With")];
+        var page = SensorPage(_host, () => installed, sensors, runner);
+        await page.EnsureLoadedAsync();
+        Assert.True(page.CanInstallPawnIo);
+        page.SensorsOn = true;
+        await SingleThread.Until(() => sensors[0].Reading, "the first read");
+
+        var install = page.InstallPawnIoCommand.ExecuteAsync(null);
+        await SingleThread.Until(() => installed, "winget");
+        sensors[0].Hold!.SetResult();
+        await install;
+        await SingleThread.Until(() => Shows(page, "With"), "the new readings");
+        Assert.True(sensors[0].Closed);
+        Assert.False(sensors[1].Closed);
+        Assert.Equal((Loc.Instance["Sensors_PawnIoOn"], false), (page.PawnIoText, page.CanInstallPawnIo));
+        page.CloseSensors();
+        await SingleThread.Until(() => sensors[1].Closed, "the sensors to close");
+    });
+
+    /// <summary>PawnIO installed on Install &amp; update: back on Health the card knows it, and the sensors open again.</summary>
+    [Fact]
+    public void ThePageSeesPawnIoInstalledElsewhere() => SingleThread.Run(async () =>
+    {
+        var installed = false;
+        FakeSensors[] sensors = [new("Without"), new("With")];
+        var page = SensorPage(_host, () => installed, sensors);
+        await page.EnsureLoadedAsync();
+        page.SensorsOn = true;
+        await SingleThread.Until(() => Shows(page, "Without"), "the first readings");
+
+        page.PageShown(false);
+        installed = true;
+        page.PageShown(true);
+        Assert.Equal((Loc.Instance["Sensors_PawnIoOn"], false), (page.PawnIoText, page.CanInstallPawnIo));
+        await SingleThread.Until(() => Shows(page, "With"), "the new readings");
+
+        // Removed again: the card offers it, and nothing is opened a third time.
+        installed = false;
+        page.PageShown(true);
+        Assert.Equal((Loc.Instance["Sensors_PawnIoOff"], true), (page.PawnIoText, page.CanInstallPawnIo));
+        page.CloseSensors();
+        await SingleThread.Until(() => sensors[1].Closed, "the sensors to close");
+    });
+
+    /// <summary>The library's common sensor names in the app's language, the same on the tile and in the full list; others stay as they are.</summary>
+    [Fact]
+    public void CommonSensorNamesAreTranslated()
+    {
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage("de");
+        try
+        {
+            var page = Page();
+            page.ShowSensorReadings([new("/cpu/0", "Ryzen", "Cpu", "CPU Core #1", "Load", 10, 20), new("/cpu/0", "Ryzen", "Cpu", "CPU Total", "Load", 40, 60)]);
+            var cpu = Assert.Single(page.SensorGroups);
+            var tile = Assert.Single(cpu.Tiles);
+            Assert.Equal(("CPU gesamt", "40"), (tile.Source, tile.Value));
+            Assert.Equal(["CPU Core #1", "CPU gesamt"], Assert.Single(cpu.Sections).Rows.Select(r => r.Name));
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(before);
+        }
+    }
+
+    [Fact]
+    public void PowerOnHoursHaveAThousandsSeparator()
+    {
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage("de");
+        try
+        {
+            var page = Page();
+            _host.Profile = _host.Profile! with { Extras = new HardwareExtras { DiskHealth = [Disk() with { PowerOnHours = 23456 }] } };
+            page.BuildDisks();
+            Assert.EndsWith(": 23.456", page.Disks[0].Details, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(before);
+        }
+    }
 }

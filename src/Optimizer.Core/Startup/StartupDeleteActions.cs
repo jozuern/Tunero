@@ -1,3 +1,4 @@
+using System.Security.AccessControl;
 using System.Xml.Linq;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Platform;
@@ -53,6 +54,57 @@ public static class ScheduledTaskXml
         };
     }
 
+    /// <summary>The permissions stored in the XML (RegistrationInfo\SecurityDescriptor) as SDDL; null when it has none.</summary>
+    public static string? Security(string xml) =>
+        Root(xml)?.Element(Ns + "RegistrationInfo")?.Element(Ns + "SecurityDescriptor")?.Value.Trim() is { Length: > 0 } sddl ? sddl : null;
+
+    /// <summary>
+    /// The XML with the task's permissions (<paramref name="descriptor"/>, owner and DACL as SDDL) for registering it again.
+    /// The owner's full access is written out as an entry: it comes from being the task's creator, and the elevated app
+    /// that registers it again would be that. Inherited entries become the task's own. Unchanged when the XML names
+    /// permissions already or the descriptor cannot be read.
+    /// </summary>
+    public static string WithSecurity(string xml, string? descriptor)
+    {
+        if (descriptor is null || Root(xml) is null || Security(xml) is not null) return xml;
+        RawSecurityDescriptor read;
+        try
+        {
+            read = new RawSecurityDescriptor(descriptor);
+        }
+        catch (Exception ex) when (ex is ArgumentException or OverflowException)
+        {
+            return xml;
+        }
+        if (read.DiscretionaryAcl is not { } acl) return xml;
+        foreach (var ace in acl) ace.AceFlags &= ~AceFlags.Inherited;
+        const int full = 0x1F01FF; // FILE_ALL_ACCESS, "FA"
+        if (read.Owner is { } owner && !acl.OfType<CommonAce>().Any(a => a.AceQualifier == AceQualifier.AccessAllowed && a.SecurityIdentifier == owner && a.AccessMask == full))
+            acl.InsertAce(acl.Count, new CommonAce(AceFlags.None, AceQualifier.AccessAllowed, full, owner, isCallback: false, opaque: null));
+        var sddl = new RawSecurityDescriptor(ControlFlags.DiscretionaryAclPresent, null, null, null, acl).GetSddlForm(AccessControlSections.Access);
+
+        var doc = XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
+        if (doc.Root!.Element(Ns + "RegistrationInfo") is not { } info) doc.Root.AddFirst(info = new XElement(Ns + "RegistrationInfo"));
+        info.Elements(Ns + "SecurityDescriptor").Remove();
+        info.Add(new XElement(Ns + "SecurityDescriptor", sddl));
+        return doc.Declaration + doc.ToString(SaveOptions.DisableFormatting);
+    }
+
+    /// <summary>The same definition, whatever permissions either XML names.</summary>
+    public static bool SameTask(string? a, string? b)
+    {
+        return Definition(a) is { } x && Definition(b) is { } y && XNode.DeepEquals(x, y);
+
+        static XElement? Definition(string? xml)
+        {
+            if (xml is null || Root(xml) is not { } root) return null;
+            var info = root.Element(Ns + "RegistrationInfo");
+            info?.Elements(Ns + "SecurityDescriptor").Remove();
+            if (info is { HasElements: false }) info.Remove();
+            return root;
+        }
+    }
+
     /// <summary>The program the task's first Exec action starts, without its arguments; null when it has none.</summary>
     public static string? Program(string xml) =>
         Root(xml)?.Element(Ns + "Actions")?.Element(Ns + "Exec")?.Element(Ns + "Command")?.Value is { Length: > 0 } command ? command : null;
@@ -69,8 +121,8 @@ public static class ScheduledTaskXml
 }
 
 /// <summary>
-/// Deletes a scheduled task of another program, as Autoruns does, after its XML went into the backup: undo registers it
-/// again under the same path and account. Tasks that keep a password are left alone (they could not come back).
+/// Deletes a scheduled task of another program, as Autoruns does, after its XML and its permissions went into the backup:
+/// undo registers it again under the same path and account. Tasks that keep a password are left alone (they could not come back).
 /// </summary>
 public sealed class ScheduledTaskDeleteAction : TweakAction
 {
@@ -86,7 +138,7 @@ public sealed class ScheduledTaskDeleteAction : TweakAction
     public override StoredValue? Read(ActionContext c)
     {
         if (c.Tasks.ExportXml(Path) is not { } xml) return StoredValue.Missing;
-        return ScheduledTaskXml.Principal(xml) is null ? null : new StoredValue(true, "taskXml", xml);
+        return ScheduledTaskXml.Principal(xml) is null ? null : new StoredValue(true, "taskXml", ScheduledTaskXml.WithSecurity(xml, c.Tasks.SecurityDescriptor(Path)));
     }
 
     public override void Apply(ActionContext c) => c.Tasks.Delete(Path);

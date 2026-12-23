@@ -8,10 +8,13 @@ namespace Optimizer.Core.Tools;
 public sealed record SensorReading(string HardwareId, string Hardware, string HardwareType, string Sensor, string Type, float? Value, float? Max)
 {
     /// <summary>
-    /// A fan header or temperature input with nothing on it: 0 RPM or 0 °C (or less) now and never more since the
-    /// sensors were opened. A fan that stopped after it turned (zero fan mode at idle) still has a peak and stays.
+    /// Nothing behind the sensor: a fan header or temperature input at 0 RPM or 0 °C (or less), or a clock or power of the
+    /// processor at 0, which the library reports when it cannot read the registers (no PawnIO driver), now and never more
+    /// since the sensors were opened. A fan that stopped after it turned (zero fan mode at idle) still has a peak and
+    /// stays, and so does 0 W elsewhere: a full battery, an idle graphics card.
     /// </summary>
-    public bool IsEmpty => Type is "Fan" or "Temperature" && Value is not > 0 && Max is not > 0;
+    public bool IsEmpty => (Type is "Fan" or "Temperature" || (HardwareType == "Cpu" && Type is "Clock" or "Power"))
+        && Value is not > 0 && Max is not > 0;
 
     /// <summary>
     /// A limit the library lists as a temperature beside the measured ones: the warning and critical temperature of an NVMe
@@ -22,12 +25,18 @@ public sealed record SensorReading(string HardwareId, string Hardware, string Ha
         || Sensor.StartsWith("Thermal Sensor", StringComparison.Ordinal) && Sensor.EndsWith("Limit", StringComparison.Ordinal));
 }
 
+/// <summary>An open sensor library: the readings of every component until it is closed.</summary>
+public interface ISensorSource : IDisposable
+{
+    IReadOnlyList<SensorReading> Read();
+}
+
 /// <summary>
 /// Opt-in sensor readings through LibreHardwareMonitorLib 0.9.6 (MPL-2.0). Graphics cards and drives work without
 /// extra drivers; processor and mainboard sensors need the signed PawnIO driver, which the app installs only when
 /// you choose to (winget namazso.PawnIO). Opened only while the Health page shows sensors.
 /// </summary>
-public sealed class Sensors : IDisposable
+public sealed class Sensors : ISensorSource
 {
     private readonly Computer _computer;
 

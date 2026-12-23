@@ -37,10 +37,10 @@ public sealed partial class ServiceRowVm : ObservableObject
         // A description that only repeats the name ("ChatGPT") adds nothing under it.
         Description = string.Equals(row.Description?.Trim(), row.DisplayName.Trim(), StringComparison.CurrentCultureIgnoreCase) ? null : row.Description;
         StateText = Loc.Instance[row.Running ? "Svc_Running" : "Svc_Stopped"];
-        Publisher = row.Signature?.Publisher ?? "";
+        Publisher = StartupRow.PublisherName(row.Signature) ?? "";
         MetaText = string.Join(", ", new[] { row.Name, StateText, Publisher }.Where(x => x.Length > 0));
         // The state starts this line (the service's name is left out), so it takes the capital letter: "Running, Valve Corp.".
-        var state = char.ToUpper(StateText[0], System.Globalization.CultureInfo.CurrentCulture) + StateText[1..];
+        var state = StartupRow.Capital(StateText);
         SimpleMetaText = string.Join(", ", new[] { state, Publisher }.Where(x => x.Length > 0));
         CanSetManual = row.Edit == ServiceEdit.ManualOnly && row.Start != ServiceStart.Manual;
         // Every row shows its start type in the same combo box, so the column reads the same all the way down: all four
@@ -155,6 +155,8 @@ public sealed partial class ServiceRowVm : ObservableObject
 public sealed partial class ServicesViewModel(IPageHost owner, AppServices services, ChangeRunner runner) : PageViewModel(owner)
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Services];
+
+    protected override bool AffectedBy(TweakDefinition? change) => StartupViewModel.ChangesStart(change);
 
     private List<ServiceRowVm> _all = [];
 
@@ -280,8 +282,11 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
     }
 
     /// <summary>A task switched on this page: the list the rows are built from follows, so a search or filter shows the new state.</summary>
-    private void TaskSwitched(string path, bool enabled) =>
+    private void TaskSwitched(string path, bool enabled)
+    {
+        ShowsOwnChange();
         _taskList = _taskList.Select(t => string.Equals(t.Path, path, StringComparison.OrdinalIgnoreCase) ? t with { Enabled = enabled } : t).ToList();
+    }
 
     private void FillTasks()
     {
@@ -291,6 +296,7 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
         // A task's program as the signed-in user's sign-in would start it (as the Startup page reads it).
         var userPaths = services.UserPaths;
         var checks = _taskChecks;
+        var sameTitles = StartupRow.SameTitles(_taskList.Select(t => t.Path.TrimStart('\\')));
         Tasks.Clear();
         foreach (var t in _taskList.Where(t => q.Length == 0 || t.Path.Contains(q, StringComparison.OrdinalIgnoreCase) || t.Command?.Contains(q, StringComparison.OrdinalIgnoreCase) == true
                                                || t.OtherActions?.Any(a => a.Command.Contains(q, StringComparison.OrdinalIgnoreCase)) == true)
@@ -312,6 +318,7 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
             };
             var path = t.Path;
             var row = new StartupRow(entry, lang, services, runner, on => TaskSwitched(path, on));
+            if (sameTitles.Contains(entry.Name)) row.ShowFullName();
             if (check is not null)
             {
                 row.SetSignature(check.Signature, check.RunsScriptHost, lang);
@@ -335,11 +342,13 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
     public async Task<bool> ChangeStartAsync(ServiceRowVm row, ServiceStart start)
     {
         // Back to the original start type of a change this app made: undo that change instead.
-        var id = ServiceManager.ChangeId(ServiceManager.StartTypeOwner(row.Name));
-        TweakBackup? previousBackup;
+        var service = ServiceManager.StartTypeOwner(row.Name);
+        var id = ServiceManager.ChangeId(service);
+        TweakBackup? previousBackup, switched;
         try
         {
             previousBackup = services.Store.Get(id);
+            switched = services.Store.Get(StartupTweaks.ServiceChangeId(service, enabled: false)) ?? services.Store.Get(StartupTweaks.ServiceChangeId(service, enabled: true));
         }
         catch (BackupUnreadableException ex)
         {
@@ -350,10 +359,19 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
         if (previousBackup is { } previous && previous.Entries.FirstOrDefault()?.Original.Data == start.ToString()
             && Owner.ResolveTweak(id) is { } t)
             return await runner.UndoAsync(t) && await ReloadThenTrue();
-        if (ServiceManager.Change(row.Row, start) is not { } tweak) return false;
-        var written = await runner.ApplyAsync(tweak);
-        if (written) await ReloadAsync();
-        return written;
+        var current = row.Row;
+        // Switched on the Startup page before: a change of the same start type under its own id, which the engine would
+        // refuse this one for as a conflict. Undone first; that may already be the start type chosen here.
+        if (switched is not null && services.Engine.Resolve(switched) is { } onStartup)
+        {
+            if (!await runner.UndoAsync(onStartup)) return false;
+            current = current with { Start = await Task.Run(() => services.Context.Services.GetStartType(service)) };
+            if (current.Start == start) return await ReloadThenTrue();
+        }
+        var written = ServiceManager.Change(current, start) is { } tweak && await runner.ApplyAsync(tweak);
+        // Also after the undo alone (the second confirmation was cancelled): the row shows the start type in effect.
+        if (written || switched is not null) await ReloadAsync();
+        return written || switched is not null;
     }
 
     private async Task<bool> ReloadThenTrue()

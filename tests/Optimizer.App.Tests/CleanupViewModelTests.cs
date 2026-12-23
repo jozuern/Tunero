@@ -87,4 +87,21 @@ public sealed class CleanupViewModelTests
         Assert.Equal($"{temp.Title}: {CleanupViewModel.Size(4096)}\n{temp.FoldersText}\n\n{reports.Title}: {CleanupViewModel.Size(2048)}\n{reports.FoldersText}", list);
         Assert.Contains(@"C:\nowhere\cleanup.windowsTemp", list);
     }
+
+    /// <summary>
+    /// The two cards below the list clean one thing each: their confirmations name it as the card does, and the button does
+    /// not speak of the ticked categories above.
+    /// </summary>
+    [Fact]
+    public async Task TheCardsBelowTheListAskAboutThemselves()
+    {
+        using var app = new AppFixture();
+        app.Dialogs.Answer = false;
+        var cleanup = new CleanupViewModel(app.Host, app.Services, app.Dialogs);
+        await cleanup.ComponentCleanupCommand.ExecuteAsync(null);
+        await cleanup.DeliveryOptimizationCleanupCommand.ExecuteAsync(null);
+        Assert.Equal([Loc.Instance["Cleanup_ComponentTitle"], Loc.Instance["Cleanup_DoTitle"]], app.Dialogs.Asked);
+        Assert.All(app.Dialogs.AskedPrimary, p => Assert.Equal(Loc.Instance["Cleanup_RunClean"], p));
+        Assert.Contains("StartComponentCleanup", app.Dialogs.AskedTexts[0], StringComparison.Ordinal);
+    }
 }

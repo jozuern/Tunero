@@ -20,7 +20,11 @@ public abstract partial class PageViewModel : ObservableObject
     {
         Owner = owner;
         // What a page read may no longer be true after any change (a switch on the page changes only its own row).
-        owner.Runner.Changed += (_, _) => _dataStale = true;
+        owner.Runner.Changed += (_, change) =>
+        {
+            _dataStale = true;
+            if (AffectedBy(change)) _readOnOpen = true;
+        };
     }
 
     protected IPageHost Owner { get; }
@@ -34,11 +38,30 @@ public abstract partial class PageViewModel : ObservableObject
     /// <summary>A change was made since the last full load: a language switch reads the page again instead of relabeling.</summary>
     private bool _dataStale;
 
+    /// <summary>
+    /// A change elsewhere touched what this page lists (<see cref="AffectedBy"/>): opening the page reads it again, or its
+    /// rows and switches would keep a state that is gone. Apart from <see cref="_dataStale"/>, which every change sets: a
+    /// slow list is not read again for a change of something else.
+    /// </summary>
+    private bool _readOnOpen;
+
+    /// <summary>Whether a change can alter what the page lists; null: several at once (Undo all, an import), so for such a page yes.</summary>
+    protected virtual bool AffectedBy(TweakDefinition? change) => false;
+
+    /// <summary>
+    /// A change made on this page is on its rows: opening it again reads nothing for it. A load that runs right now may
+    /// have read the state from before, so then the page stays marked.
+    /// </summary>
+    protected void ShowsOwnChange()
+    {
+        if (_running is not { IsCompleted: false }) _readOnOpen = false;
+    }
+
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _isWorking;
 
-    /// <summary>Opening the page: the first time it reads, and again after a full load failed.</summary>
-    public Task EnsureLoadedAsync() => _load is null || _loadFailed ? _load = ReloadAsync() : _load;
+    /// <summary>Opening the page: the first time it reads, and again after a full load failed or a change elsewhere touched its list.</summary>
+    public Task EnsureLoadedAsync() => _load is null || _loadFailed || _readOnOpen ? _load = ReloadAsync() : _load;
 
     /// <summary>The last full load ended in an error (see <see cref="ShownOn"/>).</summary>
     private bool _loadFailed;
@@ -186,6 +209,7 @@ public abstract partial class PageViewModel : ObservableObject
         if (fullLoad)
         {
             _dataStale = false;
+            _readOnOpen = false;
             _loadFailed = false;
         }
         // Relabeling reads nothing: no loading state, the rows only change their text.

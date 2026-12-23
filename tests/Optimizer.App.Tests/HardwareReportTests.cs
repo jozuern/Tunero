@@ -8,6 +8,8 @@ using Xunit;
 namespace Optimizer.App.Tests;
 
 /// <summary>The System info page's display names: a monitor's own name, else one that tells the displays apart.</summary>
+// With the tests that switch the app's language: some here do too.
+[Collection(nameof(ChangeGateCollection))]
 public class HardwareReportTests
 {
     private static readonly BuildInfo Os = new(26300, 0, "26H2", "Professional", "Windows 11 Pro", CpuArchitecture.X64, false, null);
@@ -146,5 +148,65 @@ public class HardwareReportTests
             Loc.Instance);
         Assert.Contains(sections, s => s.Title == $"{Loc.Instance["Hw_Display"]}: DELL U2720Q");
         Assert.Contains(sections, s => s.Title == Loc.Instance["Hw_BuiltInDisplay"]);
+    }
+
+    private static FirmwareInfo Firmware(string maker, string board, string bios) =>
+        new(true, TriState.Yes, TriState.Yes, "2.0", TriState.Yes, 0, false, false, false, false, "AMI", bios, null, maker, board, PartitionStyle.Gpt);
+
+    /// <summary>The model is what people look up: it is the tile's value, with the maker's (often long) name in the line below.</summary>
+    [Theory]
+    [InlineData("ASUSTeK COMPUTER INC.", "ROG STRIX B850-F", "1022", "ROG STRIX B850-F", "ASUSTeK COMPUTER INC., BIOS 1022")]
+    [InlineData("ASUSTeK COMPUTER INC.", "", "1022", "ASUSTeK COMPUTER INC.", "BIOS 1022")]
+    [InlineData("", "B850", "", "B850", "")]
+    public void TheBoardTileLeadsWithTheModel(string maker, string board, string bios, string value, string detail)
+    {
+        var tile = HardwareReport.Tiles(new HardwareProfile { Os = Os, Firmware = Firmware(maker, board, bios) }, Loc.Instance)
+            .Single(t => t.Icon == Wpf.Ui.Controls.SymbolRegular.DeveloperBoardLightning20);
+        Assert.Equal((value, detail), (tile.Value, tile.Detail));
+    }
+
+    /// <summary>The edition by the name Windows shows, and "build" as a word inside the line; an edition without a name here keeps its id.</summary>
+    [Theory]
+    [InlineData("en", "Professional", "Windows 11 Pro, build 26300")]
+    [InlineData("de", "Core", "Windows 11 Home, Build 26300")]
+    [InlineData("en", "Enterprise", "Enterprise, build 26300")]
+    public void TheWindowsTileNamesTheEdition(string language, string edition, string expected)
+    {
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage(language);
+        try
+        {
+            var profile = new HardwareProfile { Os = Os with { Edition = edition } };
+            Assert.StartsWith(expected, HardwareReport.Tiles(profile, Loc.Instance).Single(t => t.Caption == Loc.Instance["Hw_Os"]).Detail, StringComparison.Ordinal);
+            Assert.Contains(HardwareReport.Build(profile, Loc.Instance)[0].Items, i => i.Value == expected.Split(',')[0]);
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(before);
+        }
+    }
+
+    /// <summary>The real card first, a virtual adapter last; a vendor Tunero does not know reads as unknown in the app's language.</summary>
+    [Fact]
+    public void TheRealGraphicsCardComesFirst()
+    {
+        var real = new GpuInfo("NVIDIA GeForce RTX 5080", Vendor.Nvidia, @"PCI\VEN_10DE", "32.0.15.6094", null, null, "NVIDIA", 16L << 30, GpuKind.Discrete, null, null, null, 0, TriState.Yes);
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage("de");
+        try
+        {
+            var sections = HardwareReport.Build(new HardwareProfile
+            {
+                Os = Os,
+                Gpus = [real with { Name = "Virtual", Kind = GpuKind.Virtual, Vendor = Vendor.Unknown }, real with { Name = "Integrated", Kind = GpuKind.Integrated }, real],
+            }, Loc.Instance).Where(s => s.Icon == Wpf.Ui.Controls.SymbolRegular.DesktopPulse24).ToList();
+            Assert.Equal([real.Name, "Integrated", "Virtual"], sections.Select(s => s.Title[(s.Title.IndexOf(": ", StringComparison.Ordinal) + 2)..]));
+            Assert.Contains(sections[2].Items, i => i.Value == "Unbekannt");
+            Assert.DoesNotContain(sections[2].Items, i => i.Value == nameof(Vendor.Unknown));
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(before);
+        }
     }
 }

@@ -257,7 +257,7 @@ public sealed partial class InstallMediaViewModel
     }
 
     /// <summary>"Windows 11 Pro" for an edition the page knows, else the image's own name.</summary>
-    private static string EditionName(string? edition, string fallback) =>
+    internal static string EditionName(string? edition, string fallback) =>
         edition is not null && MediaCatalog.OfferedEditions.Contains(edition) ? Loc.Instance[$"Media_Edition_{edition}"] : fallback;
 
     /// <summary>The app language's Windows language: de-de for German, en-us otherwise.</summary>

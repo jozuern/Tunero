@@ -60,8 +60,8 @@ public sealed record ProgramDetails(string Name, string Publisher, string? Signa
         var signature = p.Program.Path is { } path ? verify(path) : null;
         var lang = Loc.Instance.Language;
         return new ProgramDetails(p.Program.Name,
-            signature?.Publisher ?? Loc.Instance["Startup_NoPublisher"],
-            signature is null ? null : Optimizer.Core.Docs.Labels.Current.Get(lang, $"signature.{signature.Status}"),
+            signature?.IsDriverSigning == true ? StartupRow.Capital(StartupRow.PublisherName(signature)!) : signature?.Publisher ?? Loc.Instance["Startup_NoPublisher"],
+            signature is null ? null : Optimizer.Core.Docs.Labels.Current.Get(lang, $"signatureLine.{signature.Status}"),
             p.Program.Path, p.Processes.Count, p.Program.Services,
             ProgramRules.WindowsNoteKey(image) is { } note ? Loc.Instance[note] : null,
             refusal is null ? null : Loc.Instance[refusal],

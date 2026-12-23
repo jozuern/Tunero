@@ -96,6 +96,6 @@ internal sealed class FakePageHost : IPageHost, INotifyPropertyChanged
     public IAsyncRelayCommand ScanCommand => throw new NotSupportedException();
     public Page CurrentPage { get; set; } = Page.Storage;
     public InspectorItem? SelectedItem { get; set; }
-    public string? VirusTotalKey => null;
+    public string? VirusTotalKey { get; set; }
     public string? PickSaveFile(string defaultName, string filterName, string extension) => null;
 }

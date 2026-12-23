@@ -76,9 +76,13 @@ internal sealed class FakeDialogs : IDialogs
     /// <summary>Whether each question gave the primary button the focus, in the order of <see cref="Asked"/>.</summary>
     public List<bool> AskedFocusPrimary { get; } = [];
 
+    /// <summary>The primary button of each question, in the order of <see cref="Asked"/>.</summary>
+    public List<string> AskedPrimary { get; } = [];
+
     public bool Ask(string title, string text, string primary, bool focusPrimary = false)
     {
         AskedFocusPrimary.Add(focusPrimary);
+        AskedPrimary.Add(primary);
         Asked.Add(title);
         AskedTexts.Add(text);
         Asking?.Invoke();

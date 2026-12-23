@@ -23,11 +23,14 @@ public sealed partial class FeatureRow : SwitchRow
 
     private readonly AppServices _services;
     private readonly ChangeRunner _runner;
+    private readonly Action<bool>? _switched;
 
-    public FeatureRow(FeatureEntry entry, bool enabled, string lang, AppServices services, ChangeRunner runner) : base(enabled)
+    /// <param name="switched">Called with the new state once the switch was written, so the page's own list follows.</param>
+    public FeatureRow(FeatureEntry entry, bool enabled, string lang, AppServices services, ChangeRunner runner, Action<bool>? switched = null) : base(enabled)
     {
         _services = services;
         _runner = runner;
+        _switched = switched;
         Entry = entry;
         Title = entry.Label(lang);
         Text = entry.Text(lang);
@@ -39,8 +42,13 @@ public sealed partial class FeatureRow : SwitchRow
     public string Text { get; }
     public string? Note { get; }
 
-    protected override Task<bool> ToggleAsync(bool on) => Switching.SetAsync(_services, _runner,
-        enabled => Entry.Capability ? OptionalCapabilityAction.Tweak(Entry, enabled) : OptionalFeatureAction.Tweak(Entry, enabled, _services.Store.Exists), on);
+    protected override async Task<bool> ToggleAsync(bool on)
+    {
+        if (!await Switching.SetAsync(_services, _runner,
+                enabled => Entry.Capability ? OptionalCapabilityAction.Tweak(Entry, enabled) : OptionalFeatureAction.Tweak(Entry, enabled, _services.Store.Exists), on)) return false;
+        _switched?.Invoke(on);
+        return true;
+    }
 }
 
 public sealed record StepRow(string Text, bool Ok, string? Detail)
@@ -54,6 +62,9 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     Optimizer.Core.Actions.IProcessRunner? processes = null) : PageViewModel(owner)
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Tools];
+
+    /// <summary>A Windows feature or a start priority changed elsewhere (undone on Changes): DISM's lists are slow, so nothing else reads them again.</summary>
+    protected override bool AffectedBy(Optimizer.Core.Tweaks.TweakDefinition? change) => change is null or { Category: "Features" or "Priorities" };
 
     private Optimizer.Core.Actions.IProcessRunner ToolRunner => processes ?? services.Context.Processes;
 
@@ -140,8 +151,17 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         }
         var cpu = Enum.Parse<CpuPriority>((NewPriority ?? PriorityChoices[0]).Key);
         PriorityNote = null;
+        // Another program's rule for this exe was removed here: that change holds the same values, and the engine would
+        // refuse a new rule as a conflict. Undone first, so the new rule's backup keeps the other program's as the original.
+        var removal = ProgramPriority.RemoveTweak(exe);
+        if (services.Store.Exists(removal.Id) && !await runner.UndoAsync(removal))
+        {
+            await LoadPriorityRulesAsync();
+            return;
+        }
         if (await runner.ApplyAsync(ProgramPriority.Tweak(exe, cpu, NewPriorityLowIo, NewPriorityLowMemory))) NewPriorityExe = "";
         await LoadPriorityRulesAsync();
+        ShowsOwnChange();
     }
 
     /// <summary>Undoes a rule this app set; a rule from elsewhere is removed with its own backup.</summary>
@@ -153,6 +173,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         if (services.Store.Exists(ours.Id)) await runner.UndoAsync(ours);
         else await runner.ApplyAsync(ProgramPriority.RemoveTweak(row.Rule.Exe));
         await LoadPriorityRulesAsync();
+        ShowsOwnChange();
     }
 
     /// <summary>Repairs that run documented Windows commands (restart a service or device, renew network state, rebuild a cache).</summary>
@@ -210,7 +231,11 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         var lang = Lang;
         Features.Clear();
         foreach (var f in CatalogData.Current.Features.Features)
-            if (states.TryGetValue(f.Name, out var s)) Features.Add(new FeatureRow(f, s == "Enabled", lang, services, runner));
+            if (states.TryGetValue(f.Name, out var s)) Features.Add(new FeatureRow(f, s == "Enabled", lang, services, runner, on =>
+            {
+                states[f.Name] = on ? "Enabled" : "Disabled";
+                ShowsOwnChange();
+            }));
         // DISM needs administrator rights to list features.
         FeaturesNote = Features.Count > 0 ? null : services.Elevation.IsElevated ? Loc.Instance["Feat_None"] : Loc.Instance["Feat_NeedsAdmin"];
     }

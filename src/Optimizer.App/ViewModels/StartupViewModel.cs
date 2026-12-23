@@ -86,24 +86,47 @@ public sealed partial class StartupRow : SwitchRow
 
     /// <summary>
     /// A task path's last words that only tell installs apart: the signed-in account's SID and a 16 digit install id
-    /// (Mozilla\Firefox Background Update S-1-5-21-...-1000 308046B0AF4A39CB), before the number of a second action.
-    /// Only at the end, so a task that merely has a SID inside its name keeps it.
+    /// (Mozilla\Firefox Background Update S-1-5-21-...-1000 308046B0AF4A39CB) or a GUID after a dash or underscore
+    /// (NvDriverUpdateCheckDaily_{B2FE1952-...}), before the number of a second action. Only at the end, so a task that
+    /// merely has a SID inside its name keeps it.
     /// </summary>
-    [GeneratedRegex(@"^(?<name>.+?)(?:\s+S-1-5-21(?:-\d+){4})?(?:\s+[0-9A-Fa-f]{16})?(?<action>\s\(\d+\))?$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 200)]
+    [GeneratedRegex(@"^(?<name>.+?)(?:\s+S-1-5-21(?:-\d+){4})?(?:\s+[0-9A-Fa-f]{16})?(?:(?<!\\)[-_]\{[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\})?(?<action>\s\(\d+\))?$",
+        RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 200)]
     private static partial Regex TaskSuffix();
 
-    /// <summary>A task's title on the card: its path without the account's SID and install id at the end.</summary>
+    /// <summary>A folder of a task's path that is only the account's SID (SoftLanding\S-1-5-21-...-1000\Task), with something after it.</summary>
+    [GeneratedRegex(@"(?<=^|\\)S-1-5-21(?:-\d+){4}\\(?=.)", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 200)]
+    private static partial Regex AccountFolder();
+
+    /// <summary>A task's title on the card: its path without the account's SID and the install id or GUID at the end.</summary>
     internal static string TaskTitle(string name)
     {
         try
         {
-            return TaskSuffix().Match(name) is { Success: true } m ? m.Groups["name"].Value + m.Groups["action"].Value : name;
+            return AccountFolder().Replace(TaskSuffix().Match(name) is { Success: true } m ? m.Groups["name"].Value + m.Groups["action"].Value : name, "");
         }
         catch (RegexMatchTimeoutException)
         {
             return name;
         }
     }
+
+    /// <summary>The tasks of a list whose titles would be the same without what <see cref="TaskTitle"/> leaves out: they keep their whole names.</summary>
+    internal static HashSet<string> SameTitles(IEnumerable<string> names) =>
+        names.Distinct(StringComparer.OrdinalIgnoreCase).GroupBy(TaskTitle, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).SelectMany(g => g)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Another task has the same title: the card shows the whole name.</summary>
+    internal void ShowFullName()
+    {
+        if (!IsOwnTask) DisplayName = Name;
+    }
+
+    /// <summary>Registered for 32-bit programs (WOW6432Node).</summary>
+    internal bool IsFor32Bit => Location.Contains(@"\WOW6432Node\", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The same entry is listed for 64-bit and for 32-bit programs: the name says which one this is.</summary>
+    internal void ShowBitness() => DisplayName = Loc.Instance.Format(IsFor32Bit ? "Startup_Name32" : "Startup_Name64", Name);
 
     /// <summary>
     /// The program's own name from its file (the description Task Manager shows) in place of a registry value's or a
@@ -118,7 +141,8 @@ public sealed partial class StartupRow : SwitchRow
         var shown = description?.Trim();
         if (shown is not { Length: > 1 } || shown == name) return null;
         var plainShown = Plain(shown);
-        return plainShown.Length > 1 && (plainShown == Plain(name) || plainShown == Plain(name[(name.LastIndexOf('.') + 1)..])) ? shown : null;
+        // After any dot, not only the last one: the app's own name can hold one ("electron.app.Tracker.gg").
+        return plainShown.Length > 1 && (plainShown == Plain(name) || Enumerable.Range(0, name.Length).Any(i => name[i] == '.' && plainShown == Plain(name[(i + 1)..]))) ? shown : null;
 
         static string Plain(string s) => new(s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
     }
@@ -278,18 +302,43 @@ public sealed partial class StartupRow : SwitchRow
     /// <summary>The signature in words for every result, also Not signed and Invalid (the export has no tags column).</summary>
     public string ExportSignatureText { get; private set; } = "";
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText), nameof(TriggerMetaText), nameof(HelpText))] private string _publisherText = "";
+    /// <summary>The publisher as the certificate names it, for the export and the search (the row's line: <see cref="PublisherLine"/>).</summary>
+    public string PublisherText { get; private set; } = "";
+
+    /// <summary>The publisher in the row's line: its name, or Tunero's own words for none, for an unknown program and for Microsoft's driver signing.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText), nameof(TriggerMetaText), nameof(HelpText))] private string _publisherLine = "";
+
+    /// <summary><see cref="PublisherLine"/> is not a name: it takes a capital letter where it starts the line.</summary>
+    private bool _publisherInWords;
+
     [ObservableProperty, NotifyPropertyChangedFor(nameof(MetaText), nameof(SimpleMetaText), nameof(TriggerMetaText), nameof(HelpText))] private string _signatureText = "";
     [ObservableProperty] private bool _isMicrosoft;
 
     /// <summary>Kind, publisher and signature (technical view); parts not known yet (signatures load after the list) are left out.</summary>
-    public string MetaText => string.Join(", ", new[] { KindText, PublisherText, SignatureText }.Where(x => x.Length > 0));
+    public string MetaText => Line(KindText);
 
     /// <summary>The same line in the simple view, with the kind in plain words or left out.</summary>
-    public string SimpleMetaText => string.Join(", ", new[] { SimpleKindText, PublisherText, SignatureText }.Where(x => x.Length > 0));
+    public string SimpleMetaText => Line(SimpleKindText);
 
     /// <summary>A task's trigger, publisher and signature (Services &amp; tasks): what the Startup page's line says, with the trigger for the kind.</summary>
-    public string TriggerMetaText => string.Join(", ", new[] { TriggerText, PublisherText, SignatureText }.Where(x => x.Length > 0));
+    public string TriggerMetaText => Line(TriggerText);
+
+    /// <summary>What comes first, the publisher and the signature on one line. Only Tunero's own words are raised at its start: a publisher may write itself small (voidtools).</summary>
+    private string Line(string start)
+    {
+        var line = string.Join(", ", new[] { start, PublisherLine, SignatureText }.Where(x => x.Length > 0));
+        return start.Length == 0 && _publisherInWords ? Capital(line) : line;
+    }
+
+    internal static string Capital(string text) => text.Length == 0 ? text : char.ToUpper(text[0], System.Globalization.CultureInfo.CurrentCulture) + text[1..];
+
+    /// <summary>
+    /// The publisher as the pages name it, null without one. The name Microsoft signs other vendors' drivers with would read
+    /// as if Microsoft had made the file.
+    /// </summary>
+    internal static string? PublisherName(SignatureInfo? signature) =>
+        signature?.IsDriverSigning == true ? Loc.Instance["Startup_HardwareVendorLine"] : signature?.Publisher;
+
     [ObservableProperty] private bool _needsAttention;
 
     /// <summary>
@@ -324,10 +373,14 @@ public sealed partial class StartupRow : SwitchRow
         // The Services page's rule: without a valid signature (CryptSvc off, a failed check) a file in the Windows folder
         // still counts as Windows' own, so Dhcp or the firewall never become switchable here.
         UpdateCanToggle(ServiceRow.IsWindowsService(s, Entry.ImagePath) || s.Status == SignatureStatus.Error);
-        PublisherText = s.Publisher ?? Loc.Instance["Startup_NoPublisher"];
+        // A task whose COM handler is registered in a way Tunero does not know: no file was looked for, so none is missing.
+        var unknown = Entry.Kind == StartupKind.LogonTask && Entry.ImagePath is null && s.Status == SignatureStatus.NotFound;
+        PublisherText = s.Publisher ?? (unknown ? Capital(Loc.Instance["Startup_UnknownProgramLine"]) : Loc.Instance["Startup_NoPublisher"]);
+        _publisherInWords = s.Publisher is null || s.IsDriverSigning;
+        PublisherLine = PublisherName(s) ?? Loc.Instance[unknown ? "Startup_UnknownProgramLine" : "Startup_NoPublisherLine"];
         // Not signed and a bad signature are tags under the name: the line does not say it a second time.
-        ExportSignatureText = Labels.Current.Get(lang, $"signature.{s.Status}");
-        SignatureText = s.Status is SignatureStatus.Unsigned or SignatureStatus.Invalid ? "" : ExportSignatureText;
+        ExportSignatureText = Labels.Current.Get(lang, $"signature.{(unknown ? SignatureStatus.Error : s.Status)}");
+        SignatureText = unknown || s.Status is SignatureStatus.Unsigned or SignatureStatus.Invalid ? "" : Labels.Current.Get(lang, $"signatureLine.{s.Status}");
         NeedsAttention = Entry.Suspicious || runsScriptHost || s.Status is SignatureStatus.Unsigned or SignatureStatus.Invalid;
         var tags = new List<AttentionTag>();
         if (s.Status == SignatureStatus.Invalid) tags.Add(AttentionTag.Of("Startup_TagBadSignature"));
@@ -337,9 +390,32 @@ public sealed partial class StartupRow : SwitchRow
         AttentionTags = tags;
     }
 
+    /// <summary>The result of a VirusTotal lookup in words, with the link to its report.</summary>
+    internal void ShowVirusTotal(VirusTotalResult result, string lang)
+    {
+        VirusTotalText = Labels.Current.Get(lang, $"vt.{result.Verdict}")
+            + (result.Verdict is VirusTotalVerdict.Malicious or VirusTotalVerdict.Suspicious ? $" ({result.Malicious + result.Suspicious}/{result.Total})" : "");
+        VirusTotalUrl = result.Verdict is VirusTotalVerdict.NotFound or VirusTotalVerdict.Error ? null : result.ReportUrl;
+    }
+
+    /// <summary>
+    /// The switch of a service whose start type was chosen on Services &amp; tasks: both changes set the same value, and the
+    /// engine refuses the second as a conflict. The chosen one is undone first; that may already be what the switch asks
+    /// for (null: it is not, the switch makes its own change).
+    /// </summary>
+    private async Task<bool?> UndoChosenStartTypeAsync(bool on)
+    {
+        if (Entry is not { Kind: StartupKind.Service, Target: { } service }) return null;
+        var id = ServiceManager.ChangeId(ServiceManager.StartTypeOwner(service));
+        if (!_services.Store.Exists(id) || _services.Engine.Resolve(id) is not { } chosen) return null;
+        if (!await _runner.UndoAsync(chosen)) return false;
+        var now = await Task.Run(() => _services.Context.Services.GetStartType(service));
+        return on ? now is ServiceStart.Automatic or ServiceStart.AutomaticDelayed ? true : null : now == ServiceStart.Manual ? true : null;
+    }
+
     protected override async Task<bool> ToggleAsync(bool on)
     {
-        if (!await Switching.SetAsync(_services, _runner, enabled => StartupTweaks.Set(Entry, enabled), on)) return false;
+        if (!(await UndoChosenStartTypeAsync(on) ?? await Switching.SetAsync(_services, _runner, enabled => StartupTweaks.Set(Entry, enabled), on))) return false;
         // Before the callback: a page that counts what is turned off reads the new state.
         IsOn = on;
         _switched?.Invoke(on);
@@ -382,6 +458,12 @@ public sealed partial class StartupTabItem(StartupTab tab) : ObservableObject
 public sealed partial class StartupViewModel(IPageHost owner, AppServices services, ChangeRunner runner) : PageViewModel(owner)
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Startup];
+
+    protected override bool AffectedBy(TweakDefinition? change) => ChangesStart(change);
+
+    /// <summary>A change of what starts with Windows, for this page and Services &amp; tasks: made on either of them, or a tweak that sets a service or a task.</summary>
+    internal static bool ChangesStart(TweakDefinition? change) => change is null or { Category: "Startup" or "Services" }
+        || change.Actions.Any(a => a is ServiceAction or ScheduledTaskAction or ScheduledTaskDeleteAction);
 
     private List<StartupRow> _all = [];
     private CancellationTokenSource? _vtCancel;
@@ -439,10 +521,32 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
 
     private IReadOnlyList<StartupEntry>? _entries;
 
+    /// <summary>Every autostart entry of this PC; tests read only the places they filled.</summary>
+    internal Func<StartupScanner, IEnumerable<StartupEntry>> ReadEntries { get; init; } = scanner => scanner.ScanAll();
+
+    /// <summary>Looks one file up at VirusTotal; null when it is left out (not readable for the signed-in user, or in use). Tests give their own.</summary>
+    internal Func<string, CancellationToken, Task<VirusTotalResult?>>? LookUpFile { get; init; }
+
+    private async Task<VirusTotalResult?> LookUpFileAsync(VirusTotalClient client, string path, CancellationToken ct)
+    {
+        string hash;
+        try
+        {
+            var userSid = Owner.Services.UserSid;
+            if (!await Task.Run(() => VirusTotalClient.UserCanRead(path, userSid), ct)) return null;
+            hash = await Task.Run(() => VirusTotalClient.Sha256(path), ct);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null; // locked or removed meanwhile: the other files are still checked
+        }
+        return await client.LookupAsync(hash, ct);
+    }
+
     protected override async Task LoadAsync()
     {
         var scanner = new StartupScanner(services.Context.Registry, services.Context.Tasks, services.ProfilePath);
-        _entries = await Task.Run(() => scanner.ScanAll().Concat(SetToManual(scanner)).ToList());
+        _entries = await Task.Run(() => ReadEntries(scanner).Concat(SetToManual(scanner)).ToList());
         await ShowAsync(_entries);
     }
 
@@ -468,7 +572,12 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         WatchExpertMode();
         var expert = Owner.ExpertMode;
         // A switch changes what the summary counts as turned off: it follows at once, without building the rows again.
-        _all = entries.Select(e => new StartupRow(e, lang, services, runner, _ => UpdateSummary(), expert)).ToList();
+        _all = entries.Select(e => new StartupRow(e, lang, services, runner, _ =>
+        {
+            ShowsOwnChange();
+            UpdateSummary();
+        }, expert)).ToList();
+        TellApart(_all);
         // Services and drivers are found on Services & tasks; here only what the Startup page is for.
         services.Search.UpdateRuntime(Optimizer.Core.Search.SearchKind.StartupEntry,
             _all.Where(r => r.Entry.Kind is not (StartupKind.Service or StartupKind.Driver)).Select(r => ("Startup", r.Name, r.Name, r.MetaText)));
@@ -480,24 +589,63 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         _checkingSignatures = true;
         Filter();
         var rows = _all.ToList();
+        var looked = new Dictionary<string, (VirusTotalResult Result, FileState File)>(_virusTotal, StringComparer.OrdinalIgnoreCase);
         try
         {
             var signatures = await Task.Run(() =>
             {
                 var read = rows.AsParallel().AsOrdered().WithDegreeOfParallelism(SignatureVerifier.Parallelism)
                     .Select(row => (Signature: SignatureVerifier.VerifyRemembered(row.Entry.ImagePath), ScriptHost: row.Entry.RunsScriptHost,
-                        Description: StartupRow.FileDescription(row.Entry)))
+                        Description: StartupRow.FileDescription(row.Entry), VirusTotal: Remembered(row.Entry.ImagePath)))
                     .ToList();
                 SignatureVerifier.SaveRemembered();
                 return read;
             });
-            for (var i = 0; i < rows.Count; i++) rows[i].SetSignature(signatures[i].Signature, signatures[i].ScriptHost, lang, signatures[i].Description);
+            for (var i = 0; i < rows.Count; i++)
+            {
+                rows[i].SetSignature(signatures[i].Signature, signatures[i].ScriptHost, lang, signatures[i].Description);
+                if (signatures[i].VirusTotal is { } result) rows[i].ShowVirusTotal(result, lang);
+            }
         }
         finally
         {
             _checkingSignatures = false;
         }
         Filter();
+
+        VirusTotalResult? Remembered(string? path) => path is not null && looked.TryGetValue(path, out var known) && FileState.Of(path) == known.File ? known.Result : null;
+    }
+
+    /// <summary>
+    /// The VirusTotal results of this session by file: a check takes 15 seconds a file, and the rows are built again after a
+    /// delete, Refresh or a language switch. A result counts while the file is the one that was looked up.
+    /// </summary>
+    private readonly Dictionary<string, (VirusTotalResult Result, FileState File)> _virusTotal = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly record struct FileState(DateTime Written, long Size)
+    {
+        /// <summary>Null for a file that is not there.</summary>
+        public static FileState? Of(string path)
+        {
+            try
+            {
+                return new FileInfo(path) is { Exists: true } file ? new FileState(file.LastWriteTimeUtc, file.Length) : null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                return null;
+            }
+        }
+    }
+
+    /// <summary>Rows that would carry the same name, and so the same button names for a screen reader: tasks, and entries listed for 64-bit and 32-bit programs.</summary>
+    private static void TellApart(IReadOnlyList<StartupRow> rows)
+    {
+        var tasks = rows.Where(r => r.Entry.Kind == StartupKind.LogonTask).ToList();
+        var same = StartupRow.SameTitles(tasks.Select(r => r.Name));
+        foreach (var r in tasks.Where(r => same.Contains(r.Name))) r.ShowFullName();
+        foreach (var g in rows.Where(r => r.Tab == StartupTab.Advanced).GroupBy(r => (r.Entry.Kind, r.Name.ToUpperInvariant())).Where(g => g.DistinctBy(r => r.IsFor32Bit).Count() > 1))
+            foreach (var r in g) r.ShowBitness();
     }
 
     private bool _watchingExpertMode;
@@ -578,7 +726,7 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         (ShowMicrosoft || !r.IsPlainMicrosoft) && (!OnlyNew || r.IsNew) && (!OnlyAttention || r.NeedsAttention)
         && (q.Length == 0 || r.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.DisplayName.Contains(q, StringComparison.CurrentCultureIgnoreCase)
             || r.Command?.Contains(q, StringComparison.OrdinalIgnoreCase) == true || r.Location.Contains(q, StringComparison.OrdinalIgnoreCase)
-            || r.MetaText.Contains(q, StringComparison.CurrentCultureIgnoreCase)
+            || r.MetaText.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.PublisherText.Contains(q, StringComparison.CurrentCultureIgnoreCase)
             || r.AttentionTags.Any(t => t.Text.Contains(q, StringComparison.CurrentCultureIgnoreCase)));
 
     private StartupKind? AdvancedKind => CurrentTab == StartupTab.Advanced && Enum.TryParse<StartupKind>(SelectedAdvancedKind?.Key, out var k) ? k : null;
@@ -734,7 +882,6 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         }
         _vtCancel = new CancellationTokenSource();
         IsCheckingVirusTotal = true;
-        var lang = Lang;
         try
         {
             using var client = new VirusTotalClient(key);
@@ -746,26 +893,18 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
             {
                 _vtCancel.Token.ThrowIfCancellationRequested();
                 VirusTotalStatus = Loc.Instance.Format("Vt_Progress", ++done, targets.Count);
-                string hash;
-                try
+                var file = await Task.Run(() => FileState.Of(g.Key));
+                var lookUp = LookUpFile?.Invoke(g.Key, _vtCancel.Token) ?? LookUpFileAsync(client, g.Key, _vtCancel.Token);
+                if (await lookUp is not { } result) continue;
+                if (file is { } state && result.Verdict is not (VirusTotalVerdict.RateLimited or VirusTotalVerdict.InvalidKey or VirusTotalVerdict.Error))
+                    _virusTotal[g.Key] = (result, state);
+                // The rows of now: the list may have been built again since the check started.
+                foreach (var row in _all.Where(r => string.Equals(r.Entry.ImagePath, g.Key, StringComparison.OrdinalIgnoreCase))) row.ShowVirusTotal(result, Lang);
+                if (result.Verdict is VirusTotalVerdict.InvalidKey)
                 {
-                    var userSid = Owner.Services.UserSid;
-                    if (!await Task.Run(() => VirusTotalClient.UserCanRead(g.Key, userSid))) continue;
-                    hash = await Task.Run(() => VirusTotalClient.Sha256(g.Key));
+                    VirusTotalStatus = Loc.Instance["Vt_InvalidKey"];
+                    return;
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    continue; // locked or removed meanwhile: the other files are still checked
-                }
-                var result = await client.LookupAsync(hash, _vtCancel.Token);
-                var text = Labels.Current.Get(lang, $"vt.{result.Verdict}") +
-                           (result.Verdict is VirusTotalVerdict.Malicious or VirusTotalVerdict.Suspicious ? $" ({result.Malicious + result.Suspicious}/{result.Total})" : "");
-                foreach (var row in g)
-                {
-                    row.VirusTotalText = text;
-                    row.VirusTotalUrl = result.Verdict is VirusTotalVerdict.NotFound or VirusTotalVerdict.Error ? null : result.ReportUrl;
-                }
-                if (result.Verdict is VirusTotalVerdict.InvalidKey) break;
             }
             VirusTotalStatus = Loc.Instance["Vt_Done"];
         }

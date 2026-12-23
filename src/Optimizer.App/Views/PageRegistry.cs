@@ -27,7 +27,7 @@ public static class PageRegistry
         new(Page.Startup, typeof(StartupPage), vm => vm.Startup.EnsureLoadedAsync(), vm => vm.Startup.ReloadCommand),
         new(Page.Services, typeof(ServicesPage), vm => vm.ServicesPage.EnsureLoadedAsync(), vm => vm.ServicesPage.ReloadCommand),
         new(Page.Apps, typeof(AppsPage), vm => vm.Apps.EnsureLoadedAsync(), vm => vm.Apps.ReloadCommand),
-        new(Page.Tools, typeof(ToolsPage), vm => vm.Tools.EnsureLoadedAsync()),
+        new(Page.Tools, typeof(ToolsPage), vm => vm.Tools.EnsureLoadedAsync(), vm => vm.Tools.ReloadCommand),
         // Opening builds the lists (regions, keyboards, apps); the catalog is read only on "Check for the newest version".
         new(Page.InstallMedia, typeof(InstallMediaPage), vm =>
         {

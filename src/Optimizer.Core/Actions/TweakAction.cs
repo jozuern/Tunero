@@ -26,8 +26,12 @@ public sealed record StoredValue(bool Existed, string? Kind = null, string? Data
 
     /// <summary>Same presence and data, and the same registry type when both are registry values (a REG_SZ "1" is not a DWORD 1).</summary>
     public bool SameAs(StoredValue other) =>
-        Existed == other.Existed && (!Existed || (string.Equals(Data, other.Data, StringComparison.Ordinal) &&
+        Existed == other.Existed && (!Existed || (SameData(other) &&
                                                   (!IsRegistryKind(Kind) || !IsRegistryKind(other.Kind) || string.Equals(Kind, other.Kind, StringComparison.Ordinal))));
+
+    // A task registered again reports the same permissions in other words: its definition decides.
+    private bool SameData(StoredValue other) => string.Equals(Data, other.Data, StringComparison.Ordinal)
+        || (Kind == "taskXml" && other.Kind == "taskXml" && Startup.ScheduledTaskXml.SameTask(Data, other.Data));
 
     // Other actions use the kind for their own purposes (a label, or the raw bytes of a startup entry).
     private static bool IsRegistryKind(string? kind) => kind is "dword" or "qword" or "string" or "expandString" or "multiString" or "binary" or "none" || kind?.StartsWith("raw:", StringComparison.Ordinal) == true;

@@ -6,6 +6,10 @@
 - **DNS:** undo works while the network adapter is unplugged, and no longer blocks the other presets.
 - **Undo** puts back what is left of a change that you partly changed yourself.
 - **Refresh rate fix:** no false reset notice after swapping monitor cables.
+- **Startup, Services & tasks, Tools** show the current state after a change was undone elsewhere, and a start type changed in two places is no longer refused.
+- **Startup:** Windows' own tasks keep their publisher, and task titles leave out account numbers.
+- **Installed programs:** Stop for an uninstaller that hangs.
+- **Search winget** installs more packages and shows the real result.
 
 ## 1.8.5
 

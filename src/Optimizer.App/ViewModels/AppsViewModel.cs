@@ -154,6 +154,12 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     private string? _winget;
     private string? _wingetForUser;
 
+    /// <summary>The two copies of winget a load would find (tests, which look for none on this PC).</summary>
+    internal void UseWinget(string trusted, string forUser) => (_winget, _wingetForUser) = (trusted, forUser);
+
+    /// <summary>Installs an app as the signed-in user and waits for winget's exit code; tests give their own.</summary>
+    internal Func<string, AppEntry, Task<int?>>? InstallAsUser { get; init; }
+
     /// <summary>Every app of the reviewed list, in the catalog's order.</summary>
     public ObservableCollection<AppRow> Apps { get; } = [];
 

@@ -18,5 +18,9 @@ public class ByteSizeTests
     [InlineData(1023L << 20, "1023 MB")]
     [InlineData((1L << 30) - 1, "1 GB")] // read "1024 MB" before
     [InlineData(2L << 30, "2 GB")]
+    [InlineData(1023L << 30, "1023 GB")]
+    [InlineData((1L << 40) - 1, "1 TB")]
+    [InlineData(1L << 40, "1 TB")]
+    [InlineData(2L << 40, "2 TB")]
     public void ASizeIsNeverZeroForSomething(long bytes, string text) => Assert.Equal(text, ByteSize.Format(bytes));
 }

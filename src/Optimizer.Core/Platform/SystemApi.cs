@@ -456,6 +456,20 @@ public sealed class SystemTaskScheduler : ITaskScheduler
         }
     }
 
+    public string? SecurityDescriptor(string path)
+    {
+        const int owner = 1, dacl = 4;
+        try
+        {
+            return GetTask(path).GetSecurityDescriptor(owner | dacl);
+        }
+        catch (Exception ex) when (ex is COMException or UnauthorizedAccessException or FileNotFoundException or DirectoryNotFoundException)
+        {
+            Log.Warn("tasks", $"permissions of {path} not read: {ex.Message}");
+            return null;
+        }
+    }
+
     public void Delete(string path)
     {
         var i = path.LastIndexOf('\\');
@@ -464,7 +478,8 @@ public sealed class SystemTaskScheduler : ITaskScheduler
     }
 
     /// <summary>
-    /// Registers the exported XML under its old path, with the account and logon type its principal names. A task that
+    /// Registers the exported XML under its old path, with the account and logon type its principal names and the
+    /// permissions stored in it (without any, Windows gives it those of a task this app creates). A task that
     /// stores a password cannot come back this way (<see cref="Startup.ScheduledTaskXml.Principal"/> refuses it).
     /// </summary>
     public void Register(string path, string xml)
@@ -485,7 +500,7 @@ public sealed class SystemTaskScheduler : ITaskScheduler
             // create it. A missing folder comes back as 0x80070002, which .NET turns into FileNotFoundException.
             folder = service.GetFolder("\\").CreateFolder(folderPath.TrimStart('\\'), null);
         }
-        folder.RegisterTask(path[(i + 1)..], xml, TaskSchedulerCom.CreateOrUpdate, user, null, logonType, null);
+        folder.RegisterTask(path[(i + 1)..], xml, TaskSchedulerCom.CreateOrUpdate, user, null, logonType, Startup.ScheduledTaskXml.Security(xml));
         ForgetList();
     }
 }

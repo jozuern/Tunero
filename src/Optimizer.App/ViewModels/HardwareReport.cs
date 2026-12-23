@@ -23,7 +23,7 @@ public static class HardwareReport
 
         sections.Add(new HwSection(l["Hw_Os"],
         [
-            f.I("version", $"Windows 11 {p.Os.DisplayVersion}"), f.I("edition", p.Os.Edition), f.I("build", p.Os.BuildString),
+            f.I("version", $"Windows 11 {p.Os.DisplayVersion}"), f.I("edition", EditionName(p.Os.Edition)), f.I("build", p.Os.BuildString),
             f.I("architecture", ArchitectureName(p.Os.NativeArchitecture)), f.I("formFactor", f.T(p.IsLaptop ? "laptop" : "desktop")),
         ])
         {
@@ -42,7 +42,7 @@ public static class HardwareReport
         {
             sections.Add(new HwSection(l["Hw_Cpu"],
             [
-                f.I("name", c.Name), f.I("vendor", VendorName(c.Vendor)), f.I("coresThreads", f.F("coresThreadsValue", c.Cores, c.Threads)),
+                f.I("name", c.Name), f.I("vendor", c.Vendor.Name()), f.I("coresThreads", f.F("coresThreadsValue", c.Cores, c.Threads)),
                 // Performance cores are the ones in the highest efficiency class, every other class counts as efficiency cores.
                 .. c.IsHybrid ? (SummaryItem[])[f.I("coreTypes", f.F("coreTypesValue", c.PerformanceCores, c.CoresByEfficiencyClass.Values.Sum() - c.PerformanceCores))] : [],
             ])
@@ -62,7 +62,8 @@ public static class HardwareReport
             });
         }
 
-        foreach (var g in p.Gpus ?? [])
+        // The card people look for first; a virtual adapter (remote desktop, a streaming tool) can come first in Windows' own order.
+        foreach (var g in (p.Gpus ?? []).OrderBy(g => g.Kind switch { GpuKind.Discrete => 0, GpuKind.Integrated => 1, GpuKind.Virtual => 3, _ => 2 }))
         {
             var items = new List<SummaryItem>
             {
@@ -71,7 +72,7 @@ public static class HardwareReport
                     GpuKind.Discrete => "value.gpuDiscrete", GpuKind.Integrated => "value.gpuIntegrated", GpuKind.Basic => "value.gpuBasic",
                     GpuKind.Virtual => "value.gpuVirtual", _ => "value.unknown",
                 })),
-                f.I("vendor", VendorName(g.Vendor)),
+                f.I("vendor", g.Vendor.Name()),
                 f.I("driver", $"{g.DriverProvider} {g.NvidiaDriverVersion ?? g.DriverVersion}".Trim()) with { Detail = g.DriverDate?.ToString("d", CultureInfo.CurrentCulture) },
                 f.I("videoMemory", f.Gb(g.VramBytes)),
                 f.I("hags", g.HagsEnabled),
@@ -289,8 +290,14 @@ public static class HardwareReport
                     string.Join("\n", d.OrderByDescending(x => x.IsPrimary).Select(x => $"{DisplayName(x, d, l)}: {Mode(x)}")), SymbolRegular.Desktop24));
         }
         if (p.Firmware is { } fw)
-            tiles.Add(new HwTile(l["Hw_Board"], fw.Board, $"BIOS {fw.BiosVersion}".Trim(), SymbolRegular.DeveloperBoardLightning20));
-        tiles.Add(new HwTile(l["Hw_Os"], $"Windows 11 {p.Os.DisplayVersion}", $"{p.Os.Edition}, Build {p.Os.BuildString}", SymbolRegular.Window24));
+        {
+            // The model is what people look up (BIOS download, compatibility); makers' legal names are long and cut it off.
+            var maker = fw.BoardProduct.Length > 0 ? fw.BoardManufacturer : "";
+            var bios = fw.BiosVersion.Length > 0 ? $"BIOS {fw.BiosVersion}" : "";
+            tiles.Add(new HwTile(l["Hw_Board"], fw.BoardProduct.Length > 0 ? fw.BoardProduct : fw.Board, string.Join(", ", new[] { maker, bios }.Where(s => s.Length > 0)),
+                SymbolRegular.DeveloperBoardLightning20));
+        }
+        tiles.Add(new HwTile(l["Hw_Os"], $"Windows 11 {p.Os.DisplayVersion}", $"{EditionName(p.Os.Edition)}, {l.Format("Hw_BuildNumber", p.Os.BuildString)}", SymbolRegular.Window24));
         return tiles;
     }
 
@@ -312,7 +319,8 @@ public static class HardwareReport
         return sb.ToString();
     }
 
-    private static string VendorName(Vendor v) => v.Name() ?? v.ToString();
+    /// <summary>The edition by the name Windows shows ("Windows 11 Pro", not its id "Professional"); an edition the install media page does not offer keeps its id.</summary>
+    private static string EditionName(string edition) => InstallMediaViewModel.EditionName(edition, edition);
 
     /// <summary>Label and value formatting in one language.</summary>
     private sealed class Fmt(string lang)

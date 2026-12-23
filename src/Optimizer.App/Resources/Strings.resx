@@ -20,6 +20,7 @@
   <data name="Hw_Title" xml:space="preserve"><value>System info</value></data>
   <data name="Hw_Hint" xml:space="preserve"><value>Everything the scanner read. Nothing was changed.</value></data>
   <data name="Hw_Os" xml:space="preserve"><value>Windows</value></data>
+  <data name="Hw_BuildNumber" xml:space="preserve"><value>build {0}</value></data>
   <data name="Hw_Cpu" xml:space="preserve"><value>Processor</value></data>
   <data name="Hw_Gpu" xml:space="preserve"><value>Graphics</value></data>
   <data name="Hw_Memory" xml:space="preserve"><value>Memory</value></data>
@@ -410,7 +411,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
     <value>Old versions of Windows parts that updates have replaced. After this, updates installed so far can no longer be uninstalled (DISM StartComponentCleanup).</value>
   </data>
   <data name="Cleanup_ComponentText" xml:space="preserve">
-    <value>Windows removes old component versions. Updates installed so far can no longer be uninstalled afterwards.</value>
+    <value>Windows removes old component versions (DISM StartComponentCleanup). Updates installed so far can no longer be uninstalled afterwards.</value>
   </data>
   <data name="Cleanup_ComponentRunName" xml:space="preserve"><value>Clean up superseded Windows components</value></data>
   <data name="Cleanup_DoTitle" xml:space="preserve">
@@ -429,7 +430,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Startup_Title" xml:space="preserve">
     <value>Startup</value>
   </data>
-  <data name="Startup_Hint" xml:space="preserve"><value>Everything that starts by itself with Windows. Every change can be undone.</value></data>
+  <data name="Startup_Hint" xml:space="preserve"><value>What starts with Windows or runs on its own. Every change can be undone.</value></data>
   <data name="Startup_AllKinds" xml:space="preserve">
     <value>All locations</value>
   </data>
@@ -441,6 +442,9 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Startup_NoPublisher" xml:space="preserve">
     <value>No publisher</value>
   </data>
+  <data name="Startup_NoPublisherLine" xml:space="preserve"><value>no publisher</value></data>
+  <data name="Startup_UnknownProgramLine" xml:space="preserve"><value>program not known</value></data>
+  <data name="Startup_HardwareVendorLine" xml:space="preserve"><value>hardware vendor, through Microsoft's driver signing</value></data>
   <data name="Startup_ReadOnly" xml:space="preserve">
     <value>Listed only</value>
   </data>
@@ -468,6 +472,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Vt_Stopped" xml:space="preserve">
     <value>VirusTotal check stopped.</value>
   </data>
+  <data name="Vt_InvalidKey" xml:space="preserve"><value>VirusTotal did not accept the API key. Check it in Settings.</value></data>
   <data name="Vt_SettingsHint" xml:space="preserve">
     <value>Optional. With your own free API key from virustotal.com, the Startup page can look up file hashes. The key is stored encrypted for your Windows account.</value>
   </data>
@@ -551,6 +556,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Apps_StartedForUser" xml:space="preserve">
     <value>Started for your account. When it is done, select Refresh.</value>
   </data>
+  <data name="Apps_UserInstallUnknown" xml:space="preserve"><value>winget did not start or did not finish for your account. Select Refresh to see whether the app is there.</value></data>
   <data name="Apps_Failed" xml:space="preserve">
     <value>Install failed (winget code {0}).</value>
   </data>
@@ -561,7 +567,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
     <value>How old your graphics, network, audio, storage and chipset drivers are. Tunero never installs drivers; Open driver page takes you to the maker's downloads.</value>
   </data>
   <data name="Drv_SummaryOk" xml:space="preserve"><value>No graphics, network or audio driver is older than two years. Update one only if something misbehaves or a game asks for a newer driver.</value></data>
-  <data name="Drv_SummaryOld" xml:space="preserve"><value>Older than two years: {0}. Look for a newer version at the device's maker; where Tunero knows the page, Open driver page above the group opens it.</value></data>
+  <data name="Drv_SummaryOld" xml:space="preserve"><value>Older than two years: {0}. Look for a newer version at the device's maker.</value></data>
   <data name="Drv_ReadFailed" xml:space="preserve"><value>The drivers could not be read. Select Refresh to try again. Reason: {0}</value></data>
   <data name="Drv_Update" xml:space="preserve">
     <value>Open driver page</value>
@@ -1691,6 +1697,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Leftovers_Recycled" xml:space="preserve"><value>Moved to the Recycle Bin: {0}</value></data>
   <data name="Leftovers_ConfirmTitle" xml:space="preserve"><value>Move to the Recycle Bin?</value></data>
   <data name="Leftovers_ConfirmText" xml:space="preserve"><value>Ticked items to move to the Recycle Bin, where you can restore them: {0}. Each folder is checked again first: one that an installed program, service, autostart entry or running program uses now stays.</value></data>
+  <data name="Leftovers_ConfirmTextOtherAccount" xml:space="preserve"><value>Ticked items to move to the Recycle Bin: {0}. Each folder is checked again first: one that an installed program, service, autostart entry or running program uses now stays.</value></data>
   <data name="Leftovers_NowInUse" xml:space="preserve"><value>Not moved: an installed program, service, autostart entry or running program uses it now.</value></data>
   <data name="Orphans_Find" xml:space="preserve"><value>Find unused program folders</value></data>
   <data name="Orphans_FindHint" xml:space="preserve"><value>Looks in Program Files for folders of programs that are no longer installed: Tunero finds no installed program, service, autostart entry, running program, shortcut, taskbar pin or environment variable such as PATH that uses them, and nothing in them changed for 30 days. Something Tunero cannot see may still need a folder (another program's settings), so they are listed under Left behind without a tick: check each one.</value></data>
@@ -1797,6 +1804,8 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Startup_DriversHint" xml:space="preserve"><value>Drivers are listed only: if one does not load, a device can stop working or Windows can fail to start. Update or remove drivers in Device Manager or with the device's own installer.</value></data>
   <data name="Startup_MoreOptions" xml:space="preserve"><value>More options</value></data>
   <data name="Startup_MoreOptionsName" xml:space="preserve"><value>More options for {0}</value></data>
+  <data name="Startup_Name32" xml:space="preserve"><value>{0} (32-bit)</value></data>
+  <data name="Startup_Name64" xml:space="preserve"><value>{0} (64-bit)</value></data>
   <data name="Startup_More" xml:space="preserve"><value>More</value></data>
   <data name="Startup_PlainFolder" xml:space="preserve"><value>Startup folder</value></data>
   <data name="Startup_PlainTask" xml:space="preserve"><value>Scheduled task at sign-in</value></data>
@@ -1897,6 +1906,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Work_Cleanup" xml:space="preserve"><value>Cleaning up</value></data>
   <data name="Work_Recycle" xml:space="preserve"><value>Moving to the Recycle Bin</value></data>
   <data name="Work_Uninstall" xml:space="preserve"><value>Uninstalling programs</value></data>
+  <data name="Work_UninstallName" xml:space="preserve"><value>Uninstalling {0}</value></data>
   <data name="Work_UpdateApps" xml:space="preserve"><value>Updating apps</value></data>
   <data name="Work_StorageScan" xml:space="preserve"><value>Analyzing storage</value></data>
   <data name="Work_Sfc" xml:space="preserve"><value>Checking system files (SFC)</value></data>

@@ -61,13 +61,24 @@ public static class StartupSnapshot
         return key + "\n" + c;
     }
 
+    /// <summary>
+    /// An older snapshot also holds the instances of per-user services (CDPUserSvc_7f5d4), whose names Windows changes at
+    /// every sign-in: not listed any more, and not removed while their template is there.
+    /// </summary>
+    private static bool IsInstance(SnapshotEntry e, IReadOnlySet<string> keys) =>
+        e.Key.StartsWith(ServiceKey, StringComparison.OrdinalIgnoreCase) && e.Key[ServiceKey.Length..] is var name
+        && Services.ServiceManager.BaseName(name) is var template && template != name && keys.Contains(ServiceKey + template);
+
+    private const string ServiceKey = "service:";
+
     public static SnapshotDiff Compare(StartupSnapshotData snapshot, IEnumerable<StartupEntry> current)
     {
         var before = snapshot.Entries.Select(e => Identity(e.Key, e.Command)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var list = current.ToList();
         var now = list.Select(e => Identity(e.Key, e.Command)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var added = list.Where(e => !before.Contains(Identity(e.Key, e.Command))).Select(e => e.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var removed = snapshot.Entries.Where(e => !now.Contains(Identity(e.Key, e.Command))).ToList();
+        var keys = list.Select(e => e.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var removed = snapshot.Entries.Where(e => !now.Contains(Identity(e.Key, e.Command)) && !IsInstance(e, keys)).ToList();
         return new SnapshotDiff(snapshot.TakenAt, added, removed);
     }
 }

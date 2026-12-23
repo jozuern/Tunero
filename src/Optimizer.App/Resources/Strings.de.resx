@@ -20,6 +20,7 @@
   <data name="Hw_Title" xml:space="preserve"><value>Systeminfo</value></data>
   <data name="Hw_Hint" xml:space="preserve"><value>Alles, was der Scan ausgelesen hat. Es wurde nichts geändert.</value></data>
   <data name="Hw_Os" xml:space="preserve"><value>Windows</value></data>
+  <data name="Hw_BuildNumber" xml:space="preserve"><value>Build {0}</value></data>
   <data name="Hw_Cpu" xml:space="preserve"><value>CPU</value></data>
   <data name="Hw_Gpu" xml:space="preserve"><value>Grafik</value></data>
   <data name="Hw_Memory" xml:space="preserve"><value>RAM</value></data>
@@ -410,7 +411,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Alte Versionen von Windows-Teilen, die Updates ersetzt haben. Danach kannst du die bisher installierten Updates nicht mehr deinstallieren (DISM StartComponentCleanup).</value>
   </data>
   <data name="Cleanup_ComponentText" xml:space="preserve">
-    <value>Windows entfernt alte Komponentenversionen. Bisher installierte Updates lassen sich danach nicht mehr deinstallieren.</value>
+    <value>Windows entfernt alte Komponentenversionen (DISM StartComponentCleanup). Bisher installierte Updates lassen sich danach nicht mehr deinstallieren.</value>
   </data>
   <data name="Cleanup_ComponentRunName" xml:space="preserve"><value>Ersetzte Windows-Komponenten bereinigen</value></data>
   <data name="Cleanup_DoTitle" xml:space="preserve">
@@ -429,7 +430,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Startup_Title" xml:space="preserve">
     <value>Autostart</value>
   </data>
-  <data name="Startup_Hint" xml:space="preserve"><value>Alles, was von selbst mit Windows startet. Jede Änderung lässt sich rückgängig machen.</value></data>
+  <data name="Startup_Hint" xml:space="preserve"><value>Was mit Windows startet oder von selbst läuft. Jede Änderung lässt sich rückgängig machen.</value></data>
   <data name="Startup_AllKinds" xml:space="preserve">
     <value>Alle Orte</value>
   </data>
@@ -441,6 +442,9 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Startup_NoPublisher" xml:space="preserve">
     <value>Kein Herausgeber</value>
   </data>
+  <data name="Startup_NoPublisherLine" xml:space="preserve"><value>kein Herausgeber</value></data>
+  <data name="Startup_UnknownProgramLine" xml:space="preserve"><value>Programm nicht bekannt</value></data>
+  <data name="Startup_HardwareVendorLine" xml:space="preserve"><value>Hardwarehersteller, über Microsofts Treibersignierung</value></data>
   <data name="Startup_ReadOnly" xml:space="preserve">
     <value>Nur Anzeige</value>
   </data>
@@ -468,6 +472,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Vt_Stopped" xml:space="preserve">
     <value>VirusTotal-Prüfung gestoppt.</value>
   </data>
+  <data name="Vt_InvalidKey" xml:space="preserve"><value>VirusTotal hat den API-Schlüssel nicht akzeptiert. Prüfe ihn in den Einstellungen.</value></data>
   <data name="Vt_SettingsHint" xml:space="preserve">
     <value>Optional. Mit deinem eigenen kostenlosen API-Schlüssel von virustotal.com kann die Seite Autostart Datei-Hashes nachschlagen. Der Schlüssel wird für dein Windows-Konto verschlüsselt gespeichert.</value>
   </data>
@@ -551,6 +556,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Apps_StartedForUser" xml:space="preserve">
     <value>Für dein Konto gestartet. Wähle Neu laden, wenn die Installation fertig ist.</value>
   </data>
+  <data name="Apps_UserInstallUnknown" xml:space="preserve"><value>winget ist für dein Konto nicht gestartet oder nicht fertig geworden. Wähle Neu laden, um zu sehen, ob die App da ist.</value></data>
   <data name="Apps_Failed" xml:space="preserve">
     <value>Installation fehlgeschlagen (winget-Code {0}).</value>
   </data>
@@ -561,7 +567,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>So alt sind deine Grafik-, Netzwerk-, Audio-, Speicher- und Chipsatztreiber. Tunero installiert selbst nie Treiber. Mit „Treiberseite öffnen“ kommst du zu den Downloads des Herstellers.</value>
   </data>
   <data name="Drv_SummaryOk" xml:space="preserve"><value>Kein Grafik-, Netzwerk- oder Audiotreiber ist älter als zwei Jahre. Aktualisiere einen nur, wenn etwas nicht richtig läuft oder ein Spiel einen neueren verlangt.</value></data>
-  <data name="Drv_SummaryOld" xml:space="preserve"><value>Älter als zwei Jahre: {0}. Suche beim Hersteller des Geräts nach einer neueren Version. Kennt Tunero dessen Seite, öffnet „Treiberseite öffnen“ über der Gruppe sie direkt.</value></data>
+  <data name="Drv_SummaryOld" xml:space="preserve"><value>Älter als zwei Jahre: {0}. Suche beim Hersteller des Geräts nach einer neueren Version.</value></data>
   <data name="Drv_ReadFailed" xml:space="preserve"><value>Tunero konnte die Treiber nicht lesen. Wähle „Neu laden“, um es noch einmal zu versuchen. Grund: {0}</value></data>
   <data name="Drv_Update" xml:space="preserve">
     <value>Treiberseite öffnen</value>
@@ -1691,6 +1697,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Leftovers_Recycled" xml:space="preserve"><value>In den Papierkorb verschoben: {0}</value></data>
   <data name="Leftovers_ConfirmTitle" xml:space="preserve"><value>In den Papierkorb verschieben?</value></data>
   <data name="Leftovers_ConfirmText" xml:space="preserve"><value>Angehakte Einträge, die in den Papierkorb kommen: {0}. Von dort kannst du sie wiederherstellen. Jeder Ordner wird vorher noch einmal geprüft: Nutzt ihn jetzt ein installiertes Programm, ein Dienst, ein Autostart-Eintrag oder ein laufendes Programm, bleibt er.</value></data>
+  <data name="Leftovers_ConfirmTextOtherAccount" xml:space="preserve"><value>Angehakte Einträge, die in den Papierkorb kommen: {0}. Jeder Ordner wird vorher noch einmal geprüft: Nutzt ihn jetzt ein installiertes Programm, ein Dienst, ein Autostart-Eintrag oder ein laufendes Programm, bleibt er.</value></data>
   <data name="Leftovers_NowInUse" xml:space="preserve"><value>Nicht verschoben: ein installiertes Programm, ein Dienst, ein Autostart-Eintrag oder ein laufendes Programm nutzt ihn jetzt.</value></data>
   <data name="Orphans_Find" xml:space="preserve"><value>Ungenutzte Programmordner suchen</value></data>
   <data name="Orphans_FindHint" xml:space="preserve"><value>Sucht in Program Files nach Ordnern von Programmen, die nicht mehr installiert sind. Tunero findet dafür kein installiertes Programm, keinen Dienst, keinen Autostart-Eintrag, kein laufendes Programm, keine Verknüpfung, kein an die Taskleiste angeheftetes Programm und keine Umgebungsvariable wie PATH, die den Ordner nutzt, und seit 30 Tagen hat sich darin nichts geändert. Trotzdem kann ein Ordner noch gebraucht werden, etwa für die Einstellungen eines anderen Programms, das Tunero nicht sieht. Deshalb stehen die Ordner ohne Haken unter Zurückgeblieben: Prüfe jeden einzeln.</value></data>
@@ -1797,6 +1804,8 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Startup_DriversHint" xml:space="preserve"><value>Treiber werden hier nur aufgelistet. Lädt einer nicht, funktioniert womöglich ein Gerät nicht mehr oder Windows startet gar nicht. Aktualisieren oder entfernen kannst du Treiber im Geräte-Manager oder mit dem Installer des Geräteherstellers.</value></data>
   <data name="Startup_MoreOptions" xml:space="preserve"><value>Weitere Optionen</value></data>
   <data name="Startup_MoreOptionsName" xml:space="preserve"><value>Weitere Optionen für {0}</value></data>
+  <data name="Startup_Name32" xml:space="preserve"><value>{0} (32-Bit)</value></data>
+  <data name="Startup_Name64" xml:space="preserve"><value>{0} (64-Bit)</value></data>
   <data name="Startup_More" xml:space="preserve"><value>Mehr</value></data>
   <data name="Startup_PlainFolder" xml:space="preserve"><value>Autostart-Ordner</value></data>
   <data name="Startup_PlainTask" xml:space="preserve"><value>Geplante Aufgabe bei der Anmeldung</value></data>
@@ -1897,6 +1906,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Work_Cleanup" xml:space="preserve"><value>Wird bereinigt</value></data>
   <data name="Work_Recycle" xml:space="preserve"><value>Wird in den Papierkorb verschoben</value></data>
   <data name="Work_Uninstall" xml:space="preserve"><value>Programme werden deinstalliert</value></data>
+  <data name="Work_UninstallName" xml:space="preserve"><value>{0} wird deinstalliert</value></data>
   <data name="Work_UpdateApps" xml:space="preserve"><value>Apps werden aktualisiert</value></data>
   <data name="Work_StorageScan" xml:space="preserve"><value>Speicher wird analysiert</value></data>
   <data name="Work_Sfc" xml:space="preserve"><value>Systemdateien werden geprüft (SFC)</value></data>

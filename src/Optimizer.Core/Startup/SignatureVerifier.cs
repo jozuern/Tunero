@@ -15,6 +15,9 @@ public enum SignatureStatus { Signed, Unsigned, Invalid, NotFound, Error }
 /// <param name="RootThumbprint">The SHA-1 thumbprint of the root the embedded signature's chain ends in; null for catalog signatures or without a chain.</param>
 public sealed record SignatureInfo(SignatureStatus Status, string? Publisher, bool Catalog, bool? MicrosoftRoot = null, string? RootThumbprint = null)
 {
+    /// <summary>Microsoft's signature on a driver another vendor made and sent in (WHQL and attestation signing): it does not name the vendor.</summary>
+    public bool IsDriverSigning => Publisher == "Microsoft Windows Hardware Compatibility Publisher";
+
     /// <summary>
     /// Signers of Microsoft's own files. Exact names: "Microsoft Windows Hardware Compatibility Publisher" (WHQL and
     /// attestation signing) and "Microsoft Windows Early Launch Anti-malware Publisher" sign other vendors' drivers and

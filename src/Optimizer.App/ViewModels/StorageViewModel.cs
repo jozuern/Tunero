@@ -148,9 +148,6 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     [NotifyCanExecuteChangedFor(nameof(RecycleCommand), nameof(OpenInExplorerCommand), nameof(CopyPathCommand))]
     private int _selectionCount;
 
-    /// <summary>The tree entries of the selection (-1 for a duplicate the tree does not know).</summary>
-    [ObservableProperty] private IReadOnlyList<int> _selectedEntries = [];
-
     /// <summary>Why the selection may not go to the Recycle Bin: the reason of the first refused entry, or every copy of a duplicate group; null when it may.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanRecycle))]
@@ -694,7 +691,6 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     private void UpdateSelection()
     {
         _picks = Picks();
-        SelectedEntries = _picks.Select(p => p.Entry).ToList();
         SelectionBlock = _picks.FirstOrDefault(p => p.Block is not null)?.Block
             ?? (StorageAnalyzer.WholeGroupsSelected(_picks.Select(p => p.Path).ToList(), _duplicateGroups) is [var whole, ..]
                 ? Loc.Instance.Format("Storage_KeepOneCopy", whole.Paths[0]) : null);
@@ -789,7 +785,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
         var ran = await RunWorkAsync("recycle", Loc.Instance["Work_Recycle"], async work =>
         {
             var steps = new Progress<int>(done => work.Step(done, picks.Count, paths[done]));
-            failed = await Task.Run(() => RecycleEach(picks, move, steps));
+            failed = await Task.Run(() => RecycleEach(picks, p => move([(p.Path, p.Folder)]).Count == 0, steps).Select(p => p.Path).ToList());
         });
         // Not run (another change was running): nothing was moved.
         if (!ran) return;
@@ -818,21 +814,24 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
         Owner.ShowResult(result, failed.Count == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
     }
 
-    /// <summary>One item at a time, so the banner counts them; an item that throws counts as not moved and the rest go on.</summary>
-    private static List<string> RecycleEach(IReadOnlyList<Pick> picks, Func<IReadOnlyList<(string Path, bool Folder)>, IReadOnlyList<string>> move, IProgress<int> progress)
+    /// <summary>
+    /// One item at a time, so the banner counts them; an item that throws counts as not moved and the rest go on. Returns
+    /// those not moved (<paramref name="move"/> says false). Also moves the leftovers of Installed programs.
+    /// </summary>
+    internal static List<T> RecycleEach<T>(IReadOnlyList<T> items, Func<T, bool> move, IProgress<int>? progress = null)
     {
-        var failed = new List<string>();
-        for (var k = 0; k < picks.Count; k++)
+        var failed = new List<T>();
+        for (var k = 0; k < items.Count; k++)
         {
-            progress.Report(k);
+            progress?.Report(k);
             try
             {
-                failed.AddRange(move([(picks[k].Path, picks[k].Folder)]));
+                if (!move(items[k])) failed.Add(items[k]);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
                 Log.Error("storage", "an item was not moved to the Recycle Bin", ex);
-                failed.Add(picks[k].Path);
+                failed.Add(items[k]);
             }
         }
         return failed;
