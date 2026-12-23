@@ -1489,13 +1489,13 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Changes_Export" xml:space="preserve"><value>Exportieren</value></data>
   <data name="Changes_Import" xml:space="preserve"><value>Importieren</value></data>
   <data name="Transfer_FileType" xml:space="preserve"><value>Tunero-Änderungen</value></data>
-  <data name="Transfer_NothingToExport" xml:space="preserve"><value>Nichts zu exportieren: Es ist kein Katalog-Tweak und keine Startpriorität von Tunero eingeschaltet.</value></data>
+  <data name="Transfer_NothingToExport" xml:space="preserve"><value>Nichts zu exportieren: Es ist kein Katalog-Tweak und keine Startpriorität von Tunero angewendet.</value></data>
   <data name="Transfer_Exported" xml:space="preserve"><value>Änderungen gespeichert: {0}, in {1}. Nicht enthalten, weil sie nur für diesen PC gelten: {2}.</value></data>
   <data name="Transfer_Invalid" xml:space="preserve"><value>Diese Datei ist keine Tunero-Änderungsdatei, sie ist beschädigt oder stammt aus einer neueren Version.</value></data>
   <data name="Transfer_Nothing" xml:space="preserve"><value>Aus dieser Datei gibt es nichts anzuwenden.</value></data>
   <data name="Transfer_Skipped" xml:space="preserve"><value>Übersprungen: {0} schon gesetzt, {1} nicht für diesen PC, {2} dieser Version unbekannt.</value></data>
   <data name="Transfer_Title" xml:space="preserve"><value>Änderungen importieren</value></data>
-  <data name="Transfer_Intro" xml:space="preserve"><value>Wendet die Änderungen aus der Datei an, die zu diesem PC passen und noch nicht eingeschaltet sind. Tunero sichert jede vorher, und du kannst sie auf dieser Seite rückgängig machen.</value></data>
+  <data name="Transfer_Intro" xml:space="preserve"><value>Wendet die Änderungen aus der Datei an, die zu diesem PC passen und noch nicht angewendet sind. Tunero sichert jede vorher, und du kannst sie auf dieser Seite rückgängig machen.</value></data>
   <data name="Transfer_LaterOneByOne" xml:space="preserve"><value>Danach folgen Änderungen, die eine eigene Bestätigung brauchen: {0}.</value></data>
   <data name="Transfer_OneByOneTitle" xml:space="preserve"><value>Weitere Änderungen aus der Datei</value></data>
   <data name="Transfer_OneByOneText" xml:space="preserve"><value>Änderungen in der Datei, die Vorschau-Tweaks oder Expertenänderungen sind oder Anti-Cheats betreffen können: {0}. Für jede erscheint eine eigene Bestätigung; mit Abbrechen überspringst du sie.</value></data>

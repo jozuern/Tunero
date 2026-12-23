@@ -1,7 +1,7 @@
 # Copy to new accounts
 
 ## Summary
-Writes the per-user tweaks you turned on into the Default profile, so accounts created later start with them. Accounts that exist already keep their own settings.
+Writes the per-user tweaks you applied into the Default profile, so accounts created later start with them. Accounts that exist already keep their own settings.
 
 ## How it works
 Windows uses the Default profile as the template for every new account [1]. Tunero loads its registry hive (C:\Users\Default\NTUSER.DAT) under HKEY_USERS, as Microsoft's own steps do with Load Hive [1][3], writes the values of your tweaks there and unloads it again. Only tweaks made entirely of registry values in your account go along: a tweak that also calls Windows or changes the whole PC would arrive half done. The original values are kept, and Undo on the Changes page puts them back.

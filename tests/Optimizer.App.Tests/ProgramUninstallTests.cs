@@ -262,6 +262,29 @@ public sealed class ProgramUninstallTests : IDisposable
         Assert.False(busy);
     }
 
+    /// <summary>The next program can be uninstalled while the search still runs: its button was off for up to a minute, without a word.</summary>
+    [Fact]
+    public async Task TheSearchForLeftoversDoesNotHoldTheNextUninstallUp()
+    {
+        Install("Contoso Tool");
+        var search = new TaskCompletionSource();
+        var page = new ProgramsViewModel(_fx.Host, _fx.Services, _fx.Dialogs)
+        {
+            RunUninstaller = (_, _) =>
+            {
+                Remove("Contoso Tool");
+                return Task.FromResult<int?>(0);
+            },
+            LeftoverSearch = _ => search.Task,
+        };
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        var row = Assert.Single(page.ProgramRows);
+        var uninstall = page.UninstallProgramCommand.ExecuteAsync(row);
+        Assert.Same(uninstall, await Task.WhenAny(uninstall, Task.Delay(TimeSpan.FromSeconds(5))));
+        Assert.True(page.UninstallProgramCommand.CanExecute(row));
+        search.SetResult();
+    }
+
     private static LeftoverRow ShortcutRow(string path) => new(new Leftover(LeftoverKind.Shortcut, path, 0), "Contoso Tool");
 
     /// <summary>Two real files in a temp folder as leftovers; the move is the test's own, so nothing reaches the Recycle Bin.</summary>

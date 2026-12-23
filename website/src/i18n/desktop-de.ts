@@ -139,7 +139,7 @@ const desktopDe: DesktopStrings = {
     step: 'Schritt {0} von {1}',
     steps: {
       overview: 'Beheben, was der Scan gefunden hat',
-      tweaks: 'Die Tweaks einschalten, Gruppe für Gruppe',
+      tweaks: 'Die Tweaks anwenden, Gruppe für Gruppe',
       startup: 'Ausschalten, was mit Windows startet',
       apps: 'Die vorinstallierten Apps entfernen',
     },
@@ -147,7 +147,7 @@ const desktopDe: DesktopStrings = {
   end: {
     title: 'Dieser PC ist behoben.',
     problems: 'Probleme behoben: {0}',
-    tweaks: 'Tweaks eingeschaltet: {0}',
+    tweaks: 'Tweaks angewendet: {0}',
     startup: 'Autostart-Programme ausgeschaltet: {0}',
     apps: 'Apps entfernt: {0}',
     note: 'Jeder Schritt war ein Klick in Tunero. Auf deinem PC entscheidet der Scan, was er findet, und jede Einstellung, die Tunero ändert, lässt sich rückgängig machen.',

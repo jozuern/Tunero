@@ -185,7 +185,7 @@ public sealed class PageRefreshTests : IDisposable
     [Theory]
     [InlineData(ServiceStart.Manual, ServiceStart.Automatic, false, ServiceStart.Manual, 0)] // the undo alone is what the switch asks for
     [InlineData(ServiceStart.Automatic, ServiceStart.AutomaticDelayed, false, ServiceStart.Manual, 1)]
-    [InlineData(ServiceStart.Disabled, ServiceStart.Automatic, false, ServiceStart.Manual, 1)]
+    [InlineData(ServiceStart.Disabled, ServiceStart.Automatic, false, ServiceStart.Disabled, 0)] // off already: no second question, whose Cancel left the switch On
     public async Task AServiceWithAChosenStartTypeCanBeSwitchedOnStartup(ServiceStart before, ServiceStart chosen, bool on, ServiceStart after, int changes)
     {
         AddService(before);

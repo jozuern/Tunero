@@ -1,7 +1,7 @@
 # Für neue Konten übernehmen
 
 ## Zusammenfassung
-Schreibt die Tweaks, die du für dein Konto eingeschaltet hast, ins Standardprofil. Neu angelegte Konten starten dann mit denselben Einstellungen. Bestehende Konten bleiben unverändert.
+Schreibt die Tweaks, die du für dein Konto angewendet hast, ins Standardprofil. Neu angelegte Konten starten dann mit denselben Einstellungen. Bestehende Konten bleiben unverändert.
 
 ## So funktioniert es
 Windows nimmt das Standardprofil als Vorlage für jedes neue Konto [1]. Tunero lädt dessen Registry-Hive (C:\Users\Default\NTUSER.DAT) unter HKEY_USERS, so wie es auch Microsofts eigene Anleitung mit „Struktur laden“ zeigt [1][3], schreibt die Werte deiner Tweaks hinein und entlädt den Hive wieder. Übernommen werden nur Tweaks, die vollständig aus Registry-Werten deines Kontos bestehen. Ein Tweak, der zusätzlich Windows aufruft oder den ganzen PC ändert, käme nur halb an. Tunero sichert die ursprünglichen Werte, und Rückgängig auf der Seite Änderungen stellt sie wieder her.

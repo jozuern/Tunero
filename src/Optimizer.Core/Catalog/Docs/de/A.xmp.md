@@ -17,6 +17,9 @@ Vier DDR5-Module laufen mit {{configured}} MT/s, unter den {{rated}} MT/s des Ki
 ::: variant laptop
 Dein RAM ist für {{rated}} MT/s ausgelegt, läuft aber mit {{configured}} MT/s. Bei den meisten Laptops ist der Speichertakt fest vorgegeben, eine Einstellung dafür gibt es dann nicht.
 :::
+::: variant intelMaybe
+Dein Speicher ist für {{rated}} MT/s ausgelegt, läuft aber mit {{configured}} MT/s, der Vorgabe von Intel für deine CPU. Manche Boards wie deins können mit XMP mehr, andere bieten es nicht an.
+:::
 ::: variant intelLocked
 Dein RAM läuft mit {{configured}} MT/s, dem Wert, den Intel für deinen Prozessor angibt. Mainboards, deren Chipsatz keine Speicherübertaktung kann, etwa B460 und H470, können ihn mit XMP nicht erhöhen.
 :::
@@ -39,7 +42,7 @@ Mit vier DDR5-Modulen gibt AMD für Ryzen 7000 und 9000 DDR5-3600 an [4][5]. Ein
 ::: variant fourDimmsIntel
 Mit zwei DDR5-Modulen pro Kanal (vier Modulen) geben Intels Datenblätter bei Core-Prozessoren der 13. und 14. Generation 4000 MT/s für Single-Rank- und 3600 MT/s für Dual-Rank-Module an [16], bei Core Ultra 200S 4800 und 4400 MT/s [17]. Eine niedrigere Geschwindigkeit als auf dem Kit ist also zu erwarten. XMP würde die Module über Intels Spezifikation betreiben.
 :::
-::: variant intelLocked
+::: variant intelLocked,intelMaybe
 Für Intel-Core-Prozessoren der 8. bis 10. Generation führt Intel Chipsätze wie B360, H370, B460 und H470 ohne Unterstützung für Speicherübertaktung, Z370, Z390 und Z490 dagegen mit, ebenso Z590, B560 und H570, die auch Prozessoren der 10. Generation unterstützen [9][10][11][12][13][19][20][21][22][23][24][25]. Auf so einem Mainboard läuft der Speicher mit der Geschwindigkeit, die für den Prozessor angegeben ist, zum Beispiel DDR4-2666 bei einem Core i5-9400F und DDR4-2933 bei einem Core i7-10700 [14][15], egal was das XMP-Profil des Kits sagt. Tunero hat dein Mainboard ({{board}}) nicht als Z370-, Z390-, Z490-, Z590-, B560- oder H570-Modell erkannt.
 :::
 
@@ -57,13 +60,13 @@ Auf einem Mainboard, dessen Chipsatz keine Speicherübertaktung kann, musst du n
 Nichts zu tun.
 :::
 ::: status Problem,Info,Unknown
-::: variant default,laptop
+::: variant default,laptop,intelMaybe
 1. **BitLocker:** Prüfe, bevor du BIOS-Einstellungen änderst, ob BitLocker oder die Geräteverschlüsselung aktiv ist. Wenn ja, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft liegt er in deinem Microsoft-Konto. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [7][8].
 2. Starte ins BIOS neu: **Einstellungen > System > Wiederherstellung > Erweiterter Start > Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) [6]. Bei vielen PCs kommst du auch hinein, wenn du beim Start **Entf** oder **F2** drückst.
 ::: variant laptop
 3. Suche eine Einstellung für das Speicherprofil (**XMP** oder **EXPO**). Die meisten Laptops haben keine, dann gibt es nichts zu ändern.
 :::
-::: variant default
+::: variant default,intelMaybe
 ::: if menuPath
 3. Auf deinem {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
@@ -73,6 +76,9 @@ Nichts zu tun.
 ::: ifnot menuPath
 3. Suche die Einstellung für das Speicherprofil: **XMP**, **EXPO**, **DOCP** oder **A-XMP**, meist auf der Übertaktungs- oder „Tweaker“-Seite.
 :::
+:::
+::: variant intelMaybe
+   Bietet das Board mit deinem Prozessor der 10. Generation keine solche Einstellung, gibt es nichts zu ändern.
 :::
 4. Wähle das erste Profil, speichere und beende (meist **F10**).
 5. Der erste Start kann länger dauern, weil das Mainboard den Speicher neu einmisst. Startet der PC nicht oder stürzt er ab, aktualisiere zuerst das BIOS oder probiere das zweite Profil. Bleibt er instabil, schalte das Profil wieder aus. Ein stabiler PC mit Standardtakt ist besser als ein schneller, der abstürzt.

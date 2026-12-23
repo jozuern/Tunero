@@ -861,8 +861,13 @@ public class CheckEdgeCaseTests
         Assert.Equal("intelLocked", One(new XmpCheck(), Tenth("B460M DS3H")).Variant);
         Assert.Equal("intelLocked", One(new XmpCheck(), Tenth("PRIME B460M-A")).Variant);
         // Of the 500 series boards, which take 10th gen processors too, B560 and H570 support memory overclocking and H510 does not.
-        Assert.Equal(FindingStatus.Problem, One(new XmpCheck(), Tenth("PRIME B560M-A")).Status);
-        Assert.Equal(FindingStatus.Problem, One(new XmpCheck(), Tenth("H570 Steel Legend")).Status);
+        // Whether such a board offers XMP with a 10th gen processor depends on its maker: a note, not a problem nobody can clear.
+        foreach (var board in new[] { "PRIME B560M-A", "H570 Steel Legend" })
+        {
+            var maybe = One(new XmpCheck(), Tenth(board));
+            Assert.Equal((FindingStatus.Info, "intelMaybe"), (maybe.Status, maybe.Variant));
+            AssertRenders(maybe);
+        }
         Assert.Equal("intelLocked", One(new XmpCheck(), Tenth("PRIME H510M-K")).Variant);
         // ASUS names its Maximus X to XIII Z boards without the chipset.
         Assert.Equal(FindingStatus.Problem, One(new XmpCheck(), On("ROG MAXIMUS XI HERO (WI-FI)", 2666)).Status);

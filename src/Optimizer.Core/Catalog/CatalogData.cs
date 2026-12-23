@@ -161,10 +161,16 @@ public sealed class IntelLockedMemory
     public List<CpuMemorySpeed> Processors { get; init; } = [];
 
     /// <summary>
-    /// Board names with a chipset that supports memory overclocking (Z370, Z390, Z490, Z590, B560, H570), including the ASUS ROG
-    /// Maximus X to XIII, whose names carry no chipset.
+    /// Board names with a chipset that supports memory overclocking (Z370, Z390, Z490, Z590), including the ASUS ROG Maximus X to
+    /// XIII, whose names carry no chipset.
     /// </summary>
     public string UnlockedBoardPattern { get; init; } = "";
+
+    /// <summary>
+    /// B560 and H570 support memory overclocking too, but a board can leave the setting out with a 10th generation processor:
+    /// memory at the processor's speed is a note there, because a problem might never be cleared.
+    /// </summary>
+    public string MaybeBoardPattern { get; init; } = "";
 }
 
 /// <summary>A processor name pattern and the memory speed in MT/s Intel specifies for it.</summary>

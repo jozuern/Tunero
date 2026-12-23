@@ -261,6 +261,18 @@ public sealed partial class MediaBuild(IMediaSteps steps)
     }
 
     /// <summary>
+    /// The exception or a cause inside it is Windows' "disk full" (ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL), or DISM's report of
+    /// it, which is no Windows exception: the build writes only to the output drive.
+    /// </summary>
+    internal static bool IsDiskFull(Exception ex)
+    {
+        for (var e = ex; e is not null; e = e.InnerException)
+            if ((uint)e.HResult is 0x80070070 or 0x80070027
+                || e is DismException dism && (uint)(DismOutput.ErrorCode(dism.Output) ?? dism.ExitCode) is 112 or 39 or 0x80070070 or 0x80070027) return true;
+        return false;
+    }
+
+    /// <summary>
     /// Whether a build that failed with <paramref name="failure"/> in <paramref name="stage"/> keeps its saved build (when it
     /// has one): only when a retry can fix the failure. The one place for this rule.
     /// <para>

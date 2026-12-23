@@ -16,9 +16,11 @@ public static class RuntimeFixes
 
     // One id per monitor, not per display name: Windows can give the name to another monitor later, whose own fix must not
     // find this one's backup. Without a device path (Windows did not name the monitor) the display name has to do.
-    public static TweakDefinition RefreshRate(DisplayInfo d) => new()
+    public static TweakDefinition RefreshRate(DisplayInfo d, Func<string, bool>? hasBackup = null) => new()
     {
-        Id = $"fix.refreshRate.{(d.MonitorDevicePath.Length > 0 ? TweakIds.Slug(d.MonitorDevicePath) : d.GdiName.TrimStart('\\', '.'))}",
+        Id = d.MonitorDevicePath.Length > 0
+            ? TweakIds.OrLegacy($"fix.refreshRate.{TweakIds.Slug(d.MonitorDevicePath)}", EarlierRefreshRateId(d), hasBackup)
+            : EarlierRefreshRateId(d),
         Docs = RefreshRateDoc,
         Category = "Fixes",
         Impact = new ImpactInfo { Gaming = 5, Basis = "situational", Effect = ["fps", "latency"] },
@@ -35,6 +37,18 @@ public static class RuntimeFixes
         Fixes = [RefreshRateCheck.Id],
         Sources = ["https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-changedisplaysettingsexw"],
     };
+
+    /// <summary>The id up to 1.8.5: the display name ("DISPLAY1").</summary>
+    private static string EarlierRefreshRateId(DisplayInfo d) => $"fix.refreshRate.{d.GdiName.TrimStart('\\', '.')}";
+
+    /// <summary>
+    /// The refresh rate fix under the id an earlier version gave it, while only that id has a backup: the new rate joins that
+    /// change instead of being a second one on top, which would list the first as reset by Windows. Other fixes stay as they
+    /// are. The checks know no backups, so whoever shows or applies their fix asks here.
+    /// </summary>
+    public static TweakDefinition WithEarlierId(TweakDefinition fix, IEnumerable<DisplayInfo>? displays, Func<string, bool> hasBackup) =>
+        fix is { Docs: RefreshRateDoc, Actions: [DisplayModeAction mode] } && displays?.FirstOrDefault(d => d.GdiName == mode.GdiName) is { } display
+            ? RefreshRate(display, hasBackup) : fix;
 
     public const string NvidiaGlobalDoc = "fix.nvidiaGlobal";
     public const string NvidiaFrameCapDoc = "fix.nvidiaFrameCap";

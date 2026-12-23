@@ -127,6 +127,7 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
             : (int?)null;
         var fourDimms = fourDimmLimit is { } limit && minRated > limit;
         var intelLocked = !laptop && !fourDimms && status == FindingStatus.Problem && IntelLocked(p, minConfigured, c);
+        var maybe = intelLocked && c.Ram.IntelLocked?.MaybeBoardPattern is { Length: > 0 } pattern && RegexCache.Get(pattern).IsMatch(p.Firmware?.BoardProduct ?? "");
 
         yield return new Finding
         {
@@ -135,7 +136,7 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
             // Laptops rarely offer XMP; four DDR5 modules on AM5 run below the kit rating by AMD's specification.
             // An Intel board of 8th to 10th generation without memory overclocking runs memory at the processor's specified speed at most.
             Status = (laptop || fourDimms || intelLocked) && status == FindingStatus.Problem ? FindingStatus.Info : status,
-            Variant = laptop ? "laptop" : fourDimms && status == FindingStatus.Problem ? (p.Cpu?.Vendor == Vendor.Intel ? "fourDimmsIntel" : "fourDimms") : intelLocked ? "intelLocked" : null,
+            Variant = laptop ? "laptop" : fourDimms && status == FindingStatus.Problem ? (p.Cpu?.Vendor == Vendor.Intel ? "fourDimmsIntel" : "fourDimms") : maybe ? "intelMaybe" : intelLocked ? "intelLocked" : null,
             Impact = Impact(p.Cpu, c),
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
@@ -159,8 +160,7 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
     }
 
     /// <summary>
-    /// An Intel 8th to 10th generation desktop processor, a board not named as a Z370, Z390, Z490, Z590, B560 or H570 model
-    /// (OEM boards often carry only a part code; ASUS ROG Maximus X to XIII are Z boards by name), and memory at the speed Intel
+    /// An Intel 8th to 10th generation desktop processor, a board not named as a Z370, Z390, Z490 or Z590 model (OEM boards often carry only a part code; ASUS ROG Maximus X to XIII are Z boards by name), and memory at the speed Intel
     /// specifies for that processor (the first matching entry of <see cref="IntelLockedMemory.Processors"/>).
     /// </summary>
     private static bool IntelLocked(HardwareProfile p, int? configured, CatalogData c)

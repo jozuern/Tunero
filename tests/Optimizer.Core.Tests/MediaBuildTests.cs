@@ -865,6 +865,20 @@ public sealed class MediaBuildTests : IDisposable
         await FailsAt(Download(), MediaStage.Download, "Media_NotEnoughSpace");
     }
 
+    /// <summary>DISM writes the many gigabytes and reports a full drive in its own words or as its exit code, not as an exception of Windows.</summary>
+    [Theory]
+    [InlineData(112, "", true)]
+    [InlineData(39, "", true)]
+    [InlineData(1, "Error: 112\r\n\r\nThere is not enough space on the disk.\r\n", true)]
+    [InlineData(unchecked((int)0x80070070), "", true)]
+    [InlineData(1, "Error: 0x80070070", true)]
+    [InlineData(5, "Error: 5\r\n\r\nAccess is denied.\r\n", false)]
+    public void AFullDriveReportedByDismIsRecognized(int exitCode, string output, bool full)
+    {
+        Assert.Equal(full, MediaBuild.IsDiskFull(new DismException(exitCode, output)));
+        Assert.Equal(full, MediaBuild.IsDiskFull(new InvalidOperationException("step failed", new DismException(exitCode, output))));
+    }
+
     // ---- the Tunero copy ----
 
     /// <summary>
@@ -1686,7 +1700,7 @@ public sealed class MediaBuildTests : IDisposable
         var request = CheckedDownload();
         // DISM's Apply fails (a retry can fix that), before the ESD is deleted.
         _steps.Dism.ApplyFails = true;
-        await FailsAt(request, MediaStage.Unpack, null);
+        await FailsAt(request, MediaStage.Unpack, "Media_NotEnoughSpace");
         AssertKeptForResume(CheckpointKind.Downloaded);
         var folder = _steps.WorkFolder!;
         Assert.True(File.Exists(Path.Combine(folder, "image.esd")));
@@ -1712,7 +1726,7 @@ public sealed class MediaBuildTests : IDisposable
     {
         var request = CheckedDownload();
         _steps.Dism.ApplyFails = true;
-        await FailsAt(request, MediaStage.Unpack, null);
+        await FailsAt(request, MediaStage.Unpack, "Media_NotEnoughSpace");
         _steps.Dism.ApplyFails = false;
         var folder = _steps.WorkFolder!;
         var download = request.Source.Download!;
@@ -1788,7 +1802,7 @@ public sealed class MediaBuildTests : IDisposable
     {
         var request = CheckedDownload();
         _steps.Dism.ApplyFails = true;
-        await FailsAt(request, MediaStage.Unpack, null);
+        await FailsAt(request, MediaStage.Unpack, "Media_NotEnoughSpace");
         File.AppendAllText(Path.Combine(_steps.WorkFolder!, "image.esd"), "changed");
         _steps.Calls.Clear();
         var ex = await ResumeRefused(request);

@@ -204,14 +204,6 @@ public sealed partial class MediaBuild
             return new MediaBuildException(failed, $"{ex.Message} Log: {steps.LogPath}", code, key, inner) { LogPath = steps.LogPath };
         }
 
-        /// <summary>The exception or a cause inside it is Windows' "disk full" (ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL): the build writes only to the output drive.</summary>
-        private static bool IsDiskFull(Exception ex)
-        {
-            for (var e = ex; e is not null; e = e.InnerException)
-                if ((uint)e.HResult is 0x80070070 or 0x80070027) return true;
-            return false;
-        }
-
         private IProgress<double> Percent(string? detail)
         {
             var stage = _stage;

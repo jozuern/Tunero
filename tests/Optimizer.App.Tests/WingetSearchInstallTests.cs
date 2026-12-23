@@ -1,5 +1,6 @@
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
+using Optimizer.Core.Platform;
 using Optimizer.Core.Apps;
 
 namespace Optimizer.App.Tests;
@@ -56,5 +57,39 @@ public sealed class WingetSearchInstallTests : IDisposable
         var code = asked[^1] switch { "machine" => machine, "user" => user ?? 0, _ => free };
         Assert.Equal(Loc.Instance.Format(text, $"0x{code:X8}"), row.StateText);
         Assert.False(row.IsInstalling);
+    }
+
+    /// <summary>
+    /// Tunero runs under a separate administrator account: a package that names no scope can carry a per-user installer, and
+    /// started by the administrator it would land in that account. It is installed as the signed-in user, as the question said.
+    /// </summary>
+    [Fact]
+    public async Task WithASeparateAdministratorAPackageWithoutAScopeIsInstalledAsTheUser()
+    {
+        var elevation = new ElevationInfo(true, @"PC\Admin", "S-1-5-21-1000000001-1000000002-1000000003-500", @"PC\Tester", AppFixture.UserSid, AdministratorProtection: false);
+        var services = new AppServices(_fx.Pc.Context, _fx.Pc.Store, elevation, _fx.Pc.RestorePoints, _fx.Pc.ChangeLock, _fx.Services.Os);
+        var elevated = new List<string>();
+        _fx.Pc.Processes.StreamHandler = (_, args) =>
+        {
+            elevated.Add(args);
+            return (Winget.NoApplicableInstaller, []);
+        };
+        var asUser = new List<string?>();
+        var page = new AppsViewModel(_fx.Host, services, _fx.Dialogs)
+        {
+            InstallAsUser = (_, app) =>
+            {
+                Assert.Equal(AppScope.User, app.Scope);
+                asUser.Add(app.WingetScope);
+                return Task.FromResult<int?>(app.WingetScope is null ? 0 : Winget.NoApplicableInstaller);
+            },
+        };
+        page.UseWinget(@"C:\Trusted\winget.exe", @"C:\User\winget.exe");
+        var row = new WingetResultRow(new WingetSearchResult("Audacity", "Audacity.Audacity", "4.0.2"));
+        await page.InstallFoundCommand.ExecuteAsync(row);
+
+        Assert.Contains(" --scope machine ", Assert.Single(elevated), StringComparison.Ordinal);
+        Assert.Equal(["user", null], asUser);
+        Assert.Equal(Loc.Instance["Apps_Installed"], row.StateText);
     }
 }

@@ -27,6 +27,7 @@
       { "cpuPattern": "\\bCeleron\\b.*\\bG49\\d{2}\\b", "mts": 2400 },
       { "cpuPattern": "\\bCeleron\\b.*\\bG59\\d{2}\\b", "mts": 2666 }
     ],
-    "unlockedBoardPattern": "\\b(?:Z(?:37|39|49|59)|B56|H57)0(?![0-9])|\\bMAXIMUS\\s+(?:XIII|XII|XI|X)\\b"
+    "maybeBoardPattern": "\\b(?:B56|H57)0(?![0-9])",
+    "unlockedBoardPattern": "\\bZ(?:37|39|49|59)0(?![0-9])|\\bMAXIMUS\\s+(?:XIII|XII|XI|X)\\b"
   }
 }

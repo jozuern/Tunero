@@ -18,6 +18,7 @@
 - **Tweaks:** Select mode has check boxes on closed groups.
 - **Windows install media:** Resume keeps the image of the saved build, a second build asks before it replaces an ISO, and a lost connection or a full drive is named as the reason.
 - **Tweaks** are applied, not turned on: the buttons say Apply, also where a title ends in "off".
+- **Memory check:** B560 and H570 boards with a 10th generation Intel processor get a note that XMP may raise the speed.
 - **Graphics cards:** Radeon R9 Fury, R9 Nano and AI PRO count as graphics cards.
 - **Explanations:** German pages name settings and policies as German Windows shows them, and three settings whose policy Home ignores are no longer offered there.
 - **Undo** of Auto HDR and three more tweaks leaves no empty registry keys.

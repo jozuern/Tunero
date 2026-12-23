@@ -343,6 +343,37 @@ public class TransactionTests
     }
 
     /// <summary>
+    /// Up to 1.8.5 the refresh rate fix was named after the display ("DISPLAY1"). While only that backup exists, the fix for
+    /// the same monitor keeps its id: one undo restores the rate from before both, and the old change is not listed as reset.
+    /// </summary>
+    [Fact]
+    public async Task RefreshRateFixContinuesTheChangeOfAnEarlierVersion()
+    {
+        using var fx = new EngineFixture();
+        const string name = @"\\.\DISPLAY1", monitor = @"\\?\DISPLAY#AAA0001#1&0&UID1";
+        Hardware.DisplayInfo At(string path, int offered) => new(name, "Monitor", path, false, 10, 1920, 1080, new Hardware.RefreshRate(60, 1), offered, [], "",
+            Hardware.Vendor.Nvidia, null, false, false, null);
+        fx.Displays.Refresh[name] = 60;
+        fx.Displays.Monitors[name] = monitor;
+        var earlier = Findings.Checks.RuntimeFixes.RefreshRate(At("", 144)); // as an earlier version: no device path
+        Assert.Equal("fix.refreshRate.DISPLAY1", earlier.Id);
+        await fx.Engine.ApplyAsync(earlier, Facts, Options);
+
+        var found = Findings.Checks.RuntimeFixes.RefreshRate(At(monitor, 240));
+        var fix = Findings.Checks.RuntimeFixes.WithEarlierId(found, [At(monitor, 240)], fx.Store.Exists);
+        Assert.Equal(earlier.Id, fix.Id);
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(fix, Facts, Options)).Outcome);
+        Assert.Equal(240, fx.Displays.Refresh[name]);
+        Assert.Single(fx.Store.All(), b => b.TweakId.StartsWith("fix.refreshRate.", StringComparison.Ordinal));
+        Assert.True(fx.Engine.Revert(fix).Success);
+        Assert.Equal(60, fx.Displays.Refresh[name]);
+        // Without that backup the monitor's own id, and every other fix stays as it is.
+        Assert.Equal(found.Id, Findings.Checks.RuntimeFixes.WithEarlierId(found, [At(monitor, 240)], fx.Store.Exists).Id);
+        var cap = Findings.Checks.RuntimeFixes.NvidiaFrameCap(141);
+        Assert.Same(cap, Findings.Checks.RuntimeFixes.WithEarlierId(cap, [At(monitor, 240)], _ => true));
+    }
+
+    /// <summary>
     /// The display name moved to another monitor (cables swapped, another dock): the change is still the first monitor's.
     /// No "reset by Windows", nothing written to the other monitor, whose own fix is applied and undone separately.
     /// </summary>

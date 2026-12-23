@@ -410,7 +410,8 @@ public sealed partial class StartupRow : SwitchRow
         if (!_services.Store.Exists(id) || _services.Engine.Resolve(id) is not { } chosen) return null;
         if (!await _runner.UndoAsync(chosen)) return false;
         var now = await Task.Run(() => _services.Context.Services.GetStartType(service));
-        return on ? now is ServiceStart.Automatic or ServiceStart.AutomaticDelayed ? true : null : now == ServiceStart.Manual ? true : null;
+        // Disabled is off as well: a second question for Manual, answered with Cancel, left the switch On over a stopped service.
+        return on ? now is ServiceStart.Automatic or ServiceStart.AutomaticDelayed ? true : null : now is ServiceStart.Manual or ServiceStart.Disabled ? true : null;
     }
 
     protected override async Task<bool> ToggleAsync(bool on)

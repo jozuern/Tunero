@@ -17,6 +17,9 @@ Four DDR5 modules run at {{configured}} MT/s, below the kit's {{rated}} MT/s. In
 ::: variant laptop
 Your memory is rated for {{rated}} MT/s but runs at {{configured}} MT/s. Most laptops fix the memory speed, so there may be no setting for it.
 :::
+::: variant intelMaybe
+Your memory is rated for {{rated}} MT/s but runs at {{configured}} MT/s, the speed Intel specifies for your processor. Some boards like yours can raise it with XMP, others offer no such setting.
+:::
 ::: variant intelLocked
 Your memory runs at {{configured}} MT/s, the speed Intel specifies for your processor. Boards whose chipset has no memory overclocking, such as B460 and H470, cannot raise it with XMP.
 :::
@@ -39,7 +42,7 @@ With four DDR5 modules, AMD specifies DDR5-3600 for Ryzen 7000 and 9000 processo
 ::: variant fourDimmsIntel
 With two DDR5 modules per channel (four modules), Intel's datasheets specify 4000 MT/s for single-rank and 3600 MT/s for dual-rank modules on 13th and 14th generation Core processors [16], and 4800 and 4400 MT/s on Core Ultra 200S processors [17]. A speed below the kit's rating is therefore expected; XMP would run the modules above Intel's specification.
 :::
-::: variant intelLocked
+::: variant intelLocked,intelMaybe
 For 8th to 10th generation Intel Core processors, Intel lists chipsets such as B360, H370, B460 and H470 as not supporting memory overclocking, while Z370, Z390 and Z490 do, and so do Z590, B560 and H570, which also take 10th generation processors [9][10][11][12][13][19][20][21][22][23][24][25]. On such a board the memory runs at the speed the processor is specified for, for example DDR4-2666 for a Core i5-9400F and DDR4-2933 for a Core i7-10700 [14][15], whatever the kit's XMP profile says. Your board ({{board}}) was not recognized as a Z370, Z390, Z490, Z590, B560 or H570 model.
 :::
 
@@ -57,13 +60,13 @@ No action needed on a board whose chipset has no memory overclocking. If your bo
 No action needed.
 :::
 ::: status Problem,Info,Unknown
-::: variant default,laptop
+::: variant default,laptop,intelMaybe
 1. **BitLocker:** before you change BIOS settings, check whether BitLocker or device encryption is on. If so, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [7][8].
 2. Restart into the BIOS: **Settings > System > Recovery > Advanced startup > Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") [6]. Many PCs also open it when you press **Del** or **F2** during start.
 ::: variant laptop
 3. Look for a memory profile setting (**XMP** or **EXPO**). Most laptops have none, and then there is nothing to change.
 :::
-::: variant default
+::: variant default,intelMaybe
 ::: if menuPath
 3. On your {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
@@ -73,6 +76,9 @@ No action needed.
 ::: ifnot menuPath
 3. Look for the memory profile setting: **XMP**, **EXPO**, **DOCP** or **A-XMP**, usually on the overclocking or "Tweaker" page.
 :::
+:::
+::: variant intelMaybe
+   If the board offers no such setting with your 10th generation processor, there is nothing to change.
 :::
 4. Select the first profile, save and exit (usually **F10**).
 5. The first start can take longer while the board trains the memory. If the PC does not start or crashes, update the BIOS first, or try the second profile. If it stays unstable, turn the profile off again: a stable PC at standard speed is better than an unstable fast one.

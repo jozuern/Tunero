@@ -143,7 +143,7 @@ const desktopEn = {
     step: 'Step {0} of {1}',
     steps: {
       overview: 'Fix what the scan found',
-      tweaks: 'Turn on the tweaks, group by group',
+      tweaks: 'Apply the tweaks, group by group',
       startup: 'Turn off what starts with Windows',
       apps: 'Remove the preinstalled apps',
     },
@@ -151,7 +151,7 @@ const desktopEn = {
   end: {
     title: 'This PC is fixed.',
     problems: 'Problems fixed: {0}',
-    tweaks: 'Tweaks turned on: {0}',
+    tweaks: 'Tweaks applied: {0}',
     startup: 'Startup programs turned off: {0}',
     apps: 'Apps removed: {0}',
     note: 'Every step was a click in Tunero. On your PC, the scan decides what it finds, and every setting it changes can be undone.',

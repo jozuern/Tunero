@@ -282,8 +282,9 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
             if (state is not null) row.StateText = state;
             else if (row.StateText == Loc.Instance["Programs_Running"]) row.StateText = "";
         }
-        // After the work: the folders can take up to a minute to settle, and nothing else could be changed meanwhile.
-        if (removed is not null) await SearchLeftoversAsync([removed]);
+        // After the work and not awaited: the folders can take up to a minute to settle, and until the command ends its button
+        // is off on every row.
+        if (removed is not null) SearchLeftoversAsync([removed]).Forget("leftovers after uninstall");
     }
 
     /// <summary>Before the first uninstall of the session, the question says that a restore point comes first.</summary>
@@ -403,7 +404,7 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         await LoadProgramsAsync();
         Owner.ShowResult(Loc.Instance.Format("Programs_BulkDone", removed.Count, queue.Count),
             removed.Count == queue.Count ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Warning);
-        if (removed.Count > 0) await SearchLeftoversAsync(removed);
+        if (removed.Count > 0) SearchLeftoversAsync(removed).Forget("leftovers after uninstall");
     }
 
     private async Task WaitUntilGoneAsync(DesktopProgram program, CancellationToken stop)

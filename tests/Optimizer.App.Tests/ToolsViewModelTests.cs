@@ -38,6 +38,21 @@ public sealed class ToolsViewModelTests : IDisposable
     [Fact]
     public async Task TheFeaturesComeFromTheReader() => Assert.Single((await Page()).Features);
 
+    /// <summary>
+    /// A repair's report stays in its card when the page reads its features again (F5, or a change made elsewhere): chkdsk
+    /// takes minutes, and its report went to a row that was no longer shown.
+    /// </summary>
+    [Fact]
+    public async Task TheReportOfARepairSurvivesAReload()
+    {
+        var page = await Page();
+        var row = page.QuickFixRows[0];
+        row.Output = "Windows has scanned the file system and found no problems.";
+        await page.ReloadAsync();
+        Assert.Same(row, page.QuickFixRows[0]);
+        Assert.NotNull(page.QuickFixRows[0].Output);
+    }
+
     private static void Pick(ToolsViewModel page, CpuPriority cpu) => page.NewPriority = page.PriorityChoices.Single(c => c.Key == cpu.ToString());
 
     [Fact]

@@ -87,12 +87,19 @@ public sealed partial class AppsViewModel
                     if (code == Winget.NoApplicableInstaller && _wingetForUser is { } forUser)
                     {
                         // No installer for the whole PC: one for the user's own account runs as that user.
-                        var perUser = new AppEntry { Id = app.Id, Name = app.Name, Scope = AppScope.User, WingetScope = "user" };
-                        code = await (InstallAsUser?.Invoke(forUser, perUser) ?? Winget.InstallForUserAndWaitAsync(services.Context.Processes, forUser, perUser,
-                            services.Elevation, UserInstallLimit, CancellationToken.None));
-                        // Not that either: the package's listing names no scope, and winget refuses it whenever one is asked for.
+                        Task<int?> AsUser(string? scope)
+                        {
+                            var perUser = new AppEntry { Id = app.Id, Name = app.Name, Scope = AppScope.User, WingetScope = scope };
+                            return InstallAsUser?.Invoke(forUser, perUser)
+                                   ?? Winget.InstallForUserAndWaitAsync(services.Context.Processes, forUser, perUser, services.Elevation, UserInstallLimit, CancellationToken.None);
+                        }
+                        code = await AsUser("user");
+                        // Not that either: the package's listing names no scope, and winget refuses it whenever one is asked for. Its
+                        // installer can still be a per-user one: under a separate administrator account it runs as the signed-in
+                        // user, or it would land in the administrator's profile.
                         if (code == Winget.NoApplicableInstaller)
-                            code = await Winget.InstallAsync(services.Context.Processes, winget, new AppEntry { Id = app.Id, Name = app.Name }, progress, CancellationToken.None);
+                            code = services.Elevation.UserMismatch ? await AsUser(null)
+                                : await Winget.InstallAsync(services.Context.Processes, winget, new AppEntry { Id = app.Id, Name = app.Name }, progress, CancellationToken.None);
                     }
                     installed = code is { } done && Winget.IsSuccess(done);
                     row.StateText = installed ? Loc.Instance["Apps_Installed"]

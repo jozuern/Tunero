@@ -90,8 +90,13 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         var key = NewPriority?.Key;
         PriorityChoices = BuildPriorityChoices();
         NewPriority = PriorityChoices.FirstOrDefault(o => o.Key == key) ?? PriorityChoices[0];
-        QuickFixRows = QuickFixes.All.Select(f => new QuickFixRow(f)).ToList();
+        // Only for another language: a reload would drop the report of a repair, and of one that still runs.
+        if (_quickFixLanguage is { } shown && shown != Loc.Instance.Language)
+            QuickFixRows = QuickFixes.All.Select(f => new QuickFixRow(f) { Output = QuickFixRows.FirstOrDefault(r => r.Fix.Id == f.Id)?.Output }).ToList();
+        _quickFixLanguage = Loc.Instance.Language;
     }
+
+    private string? _quickFixLanguage;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddPriorityRuleCommand))]
