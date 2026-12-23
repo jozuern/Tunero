@@ -221,7 +221,8 @@ public partial class App : Application
         }
 
         // Developer aid for screenshots: start with this profile for the session (never saved).
-        var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder)) { ProfileOverride = args.Value("--profile") };
+        var developerRun = args.Value("--screenshot") is not null || args.Value("--perf") is not null;
+        var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder), recordScans: !developerRun) { ProfileOverride = args.Value("--profile") };
         _vm = vm;
         Services.TaskExtensions.ReportError = text => vm.ShowResult(text, Wpf.Ui.Controls.InfoBarSeverity.Error);
         // Without the confirmation: only for runs without admin rights (Debug), not for whoever starts the elevated exe.

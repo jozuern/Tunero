@@ -1,6 +1,7 @@
 using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Findings;
+using Optimizer.Core.History;
 
 namespace Optimizer.Core.Tweaks;
 
@@ -62,9 +63,16 @@ public sealed record PcSnapshot(Facts Facts, IReadOnlyList<TweakStatus> States, 
 /// <see cref="ExclusiveAsync"/>, and the changes inside use that hold. A change started outside one takes the lock for
 /// itself and throws <see cref="ChangeBusyException"/> when another Tunero holds it.
 /// </para>
+/// <para>
+/// The session also writes the history: a hold is one run (<see cref="HistoryRecorder.BeginRun"/>), every result in it is
+/// recorded with the run's id, and the backups of its changes carry the same id.
+/// </para>
 /// </summary>
-public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoints, Platform.IChangeLock changeLock)
+/// <param name="history">Null: nothing is recorded (tests that are not about the history).</param>
+public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoints, Platform.IChangeLock changeLock, HistoryRecorder? history = null)
 {
+    private readonly HistoryRecorder _history = history ?? new HistoryRecorder(null, "", "");
+
     // True in the flow that holds the lock and in the tasks it starts (AsyncLocal flows into awaits and Task.Run, never
     // back out or into a flow that started elsewhere): a change inside it uses the hold instead of taking the lock again,
     // which the lock file would refuse even in the same process. The hold is an object, not a flag: a task that goes on
@@ -92,6 +100,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         }
         using var held = wait > TimeSpan.Zero ? await Task.Run(() => changeLock.TryAcquire(wait)) : changeLock.TryAcquire(wait);
         if (held is null) return false;
+        using var run = _history.BeginRun();
         var hold = new Hold();
         _hold.Value = hold;
         try
@@ -107,21 +116,23 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     }
 
     /// <summary>
-    /// Records that a scan found these changes still in place after a Windows update (<see cref="TweakEngine.CheckDrift"/>
-    /// collects them), so a later reset is not blamed on that update. Writes backups, so only under the lock: inside a hold,
-    /// or when no other Tunero holds it right now; else false and the next scan records them.
+    /// Records what a scan found of the changes (<see cref="TweakEngine.CheckDrift"/>): the ones still in place after a Windows
+    /// update, so a later reset is not blamed on that update, and the ones found gone for the first time, so a later update is
+    /// not blamed for them. Writes backups, so only under the lock: inside a hold, or when no other Tunero holds it right now;
+    /// else false and the next scan records them.
     /// </summary>
-    public bool NoteKept(IReadOnlyCollection<string> tweakIds)
+    public bool NoteDrift(IReadOnlyCollection<string> kept, IReadOnlyList<DriftItem> gone)
     {
-        if (tweakIds.Count == 0) return true;
+        var news = gone.Where(d => d.Backup.GoneOnVersion is null).Select(d => d.Tweak.Id).ToList();
+        if (kept.Count + news.Count == 0) return true;
         if (IsHolding)
         {
-            engine.NoteKept(tweakIds);
+            engine.NoteDrift(kept, news);
             return true;
         }
         using var held = changeLock.TryAcquire(TimeSpan.Zero);
         if (held is null) return false;
-        engine.NoteKept(tweakIds);
+        engine.NoteDrift(kept, news);
         return true;
     }
 
@@ -136,9 +147,11 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     /// <summary>Applies one tweak. Null when <paramref name="decide"/> cancelled at the restore point question.</summary>
     public Task<ApplyResult?> ApplyAsync(TweakDefinition t, Facts facts, ApplyOptions options, Func<RestorePointChoice> decide) => Locked(async () =>
     {
-        var result = await Task.Run(() => engine.ApplyAsync(t, facts, options));
+        var result = await Run(options);
         if (result.Outcome != ApplyOutcome.NeedsRestorePointDecision) return result;
-        return await AfterDecision(options, decide) is { } again ? await Task.Run(() => engine.ApplyAsync(t, facts, again)) : null;
+        return await AfterDecision(options, decide) is { } again ? await Run(again) : null;
+
+        Task<ApplyResult> Run(ApplyOptions o) => Task.Run(async () => (await Recorded(async inRun => [(t, await engine.ApplyAsync(t, facts, inRun))], o))[0].Result);
     });
 
     /// <summary>
@@ -152,14 +165,52 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         if (tweaks.Count == 0) return Task.FromResult(BatchOutcome.Cancelled);
         return Locked(async () =>
         {
-            var results = await Task.Run(() => engine.ApplyBatchAsync(tweaks, facts, options, progress, stop));
+            var results = await Run(options);
             if (!results.Any(r => r.Result.Outcome == ApplyOutcome.NeedsRestorePointDecision)) return Outcome(results);
             // Nothing was changed yet: a cancel ends here like a cancelled confirmation.
             if (await AfterDecision(options, decide) is not { } again) return BatchOutcome.Cancelled;
-            return Outcome(await Task.Run(() => engine.ApplyBatchAsync(tweaks, facts, again, progress, stop)));
+            return Outcome(await Run(again));
+        });
+
+        Task<IReadOnlyList<BatchItemResult>> Run(ApplyOptions o) => Task.Run(async () =>
+        {
+            IReadOnlyList<BatchItemResult> results = [];
+            await Recorded(async inRun =>
+            {
+                results = await engine.ApplyBatchAsync(tweaks, facts, inRun, progress, stop);
+                return results.Select(r => (r.Tweak, r.Result)).ToList();
+            }, o);
+            return results;
         });
 
         BatchOutcome Outcome(IReadOnlyList<BatchItemResult> results) => new(results) { Stopped = results.Count < tweaks.Count && stop.IsCancellationRequested };
+    }
+
+    /// <summary>Applies with the run's id in the options and records the results.</summary>
+    private async Task<IReadOnlyList<(TweakDefinition Tweak, ApplyResult Result)>> Recorded(
+        Func<ApplyOptions, Task<IReadOnlyList<(TweakDefinition, ApplyResult)>>> apply, ApplyOptions options)
+    {
+        var run = _history.RunId;
+        var firstOfSession = engine.RestorePointPending;
+        var results = await apply(options with { RunId = run, Reapplies = _history.Reapplies });
+        // Before the session's first change the engine lifts Windows' limit of one restore point a day, a change of its own
+        // that no result mentions: it is listed and undone like the others, so the history has it too.
+        if (firstOfSession && RestorePointLimit(run) is { } limit) _history.Applied([(limit, new ApplyResult(ApplyOutcome.Applied, []))], again: false);
+        _history.Applied(results, _history.Reapplies);
+        return results;
+    }
+
+    /// <summary>The restore point limit when <paramref name="run"/> lifted it, else null.</summary>
+    private TweakDefinition? RestorePointLimit(string run)
+    {
+        try
+        {
+            return engine.Store.Get(TweakEngine.RestorePointFrequencyTweak) is { } b && b.RunId == run ? engine.Resolve(b) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The options for the second try after the restore point decision; null for Cancel.</summary>
@@ -174,7 +225,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     /// <summary>
     /// The re-apply task's run (<see cref="ReapplyTask"/>): the changes the Overview lists as reset by a Windows update
     /// that "Apply again" offers (no Expert, boot-critical or anti-cheat sensitive change), applied again in one go. A
-    /// change reset without an update (the user turned it back in Windows) stays as it is, and so does one that conflicts
+    /// change reset without an update (the user turned it back in Windows) stays as it is, so does one that went when Windows
+    /// was set back (<see cref="DriftItem.WindowsSetBack"/>: the user may have gone back because of it), and one that conflicts
     /// with another change of this app, by the check the apply itself makes (<see cref="TweakEngine.ConflictingWithAnotherChange"/>:
     /// one registry value, one service, one side of a power setting, or a declared conflict): the apply would refuse it at
     /// every sign-in. A restore point is made when Windows can; without one the run goes on, since the user chose these
@@ -182,12 +234,14 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     /// </summary>
     public Task<BatchOutcome> ReapplyResetAsync(PcSnapshot pc) => Locked(async () =>
     {
+        using var run = _history.BeginRun(reapply: true);
         var known = pc.States.ToDictionary(s => s.Tweak.Id, s => s.State, StringComparer.Ordinal);
         var reset = await Task.Run(() =>
         {
             var kept = new List<string>();
             var drift = engine.CheckDrift(pc.Facts, known, kept);
-            engine.NoteKept(kept);
+            engine.NoteDrift(kept, drift.Where(d => d.Backup.GoneOnVersion is null).Select(d => d.Tweak.Id));
+            if (drift.Count(d => d.WindowsSetBack) is > 0 and var setBack) Logging.Log.Info("drift", "Windows was set back: left alone", new { changes = setBack });
             var candidates = drift.Where(d => d.WindowsUpdatedSince && d.Tweak.IsBatchSafe).Select(d => d.Tweak).ToList();
             var conflicting = candidates.Count == 0 ? new HashSet<string>() : engine.ConflictingWithAnotherChange(candidates, pc.Facts);
             return candidates.Where(t => !conflicting.Contains(t.Id)).ToList();
@@ -196,18 +250,31 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         return await ApplyBatchAsync(reset, pc.Facts, new ApplyOptions { ContinueWithoutRestorePoint = true }, () => RestorePointChoice.Continue);
     });
 
-    public Task<RevertResult> UndoAsync(TweakDefinition t) => Locked(() => Task.Run(() => engine.Revert(t)));
+    public Task<RevertResult> UndoAsync(TweakDefinition t) => Locked(() => Task.Run(() =>
+    {
+        // Without a backup nothing is undone, and nothing is recorded.
+        var changed = engine.Store.Exists(t.Id);
+        var result = engine.Revert(t);
+        if (changed) _history.Undone([(t, result)]);
+        return result;
+    }));
 
-    public Task<UndoAllOutcome> UndoAllAsync(IProgress<BatchStep>? progress = null) => Locked(async () => new UndoAllOutcome(await Task.Run(() => engine.RevertAll(progress))));
+    public Task<UndoAllOutcome> UndoAllAsync(IProgress<BatchStep>? progress = null) => Locked(async () => new UndoAllOutcome(await Task.Run(() =>
+    {
+        var results = engine.RevertAll(progress);
+        _history.Undone(results);
+        return results;
+    })));
 
     /// <summary>The scan the window runs, without the window: findings, facts and the state of every visible tweak.</summary>
     /// <param name="ignored">The results the user ignores (<see cref="IgnoredResults.Key"/>): left out of the facts, as in the window, and kept in <see cref="PcSnapshot.Ignored"/>.</param>
+    /// <param name="ignoredSteps">How bad they were when they were ignored: one that got worse counts again, as in the window.</param>
     public static async Task<PcSnapshot> ScanAsync(CatalogData catalog, TweakCatalog tweaks, TweakEngine engine, Actions.IRegistryRoots registry,
-        Func<IReadOnlyDictionary<string, string>?> bcd, IReadOnlyCollection<string>? ignored = null)
+        Func<IReadOnlyDictionary<string, string>?> bcd, IReadOnlyCollection<string>? ignored = null, IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps = null)
     {
         var visible = tweaks.Visible.ToList();
         var scan = await new ScanService(catalog, registry, bcd, engine, visible).RunAsync();
-        ignored ??= [];
+        ignored = IgnoredResults.StillIgnored(scan.Findings, ignored ?? [], ignoredSteps);
         var facts = FactsBuilder.Build(scan.Profile, scan.Findings, catalog, registry, ignored);
         var states = await Task.Run(() => engine.DetectAll(visible, facts));
         var applied = states.Where(s => s.State is TweakState.Applied or TweakState.PendingRestart).Select(s => s.Tweak.Id).ToHashSet(StringComparer.Ordinal);

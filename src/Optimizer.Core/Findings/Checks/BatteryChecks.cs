@@ -61,6 +61,8 @@ public sealed class BatteryWearCheck : IFindingCheck
             Id = Id,
             Kind = FindingKind.Finding,
             Status = b.IsWorn ? FindingStatus.Problem : FindingStatus.Ok,
+            // One step per 10 points of capacity lost: 79 % is 2, 69 % is 3.
+            Severity = b.IsWorn ? (100 - health) / 10 : null,
             Impact = 0, // matters for the battery profiles; the profiles set its weight
             Effects = [],
             Facts =

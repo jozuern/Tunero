@@ -3,6 +3,7 @@ using System.Text;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Findings;
+using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Tweaks;
@@ -58,11 +59,12 @@ public static class CommandLineApply
     /// <param name="profileId">The profile named with --profile; it must exist and fit this PC.</param>
     /// <param name="savedProfileId">The profile saved in the app, used without --profile; none saved, the one that fits this PC best; saved but no longer offered here, Gaming, as in the window.</param>
     /// <param name="ignored">The results ignored in the app: nothing is applied for them, as on the Overview.</param>
+    /// <param name="ignoredSteps">How bad they were then: one that got worse since counts again, as on the Overview.</param>
     public static async Task<int> ApplyRecommendedAsync(AppServices services, string? profileId, string? savedProfileId, IReadOnlyCollection<string> ignored,
-        IReadOnlyCollection<string> ignoredTweaks, string? logPath, bool withoutRestorePoint)
+        IReadOnlyCollection<string> ignoredTweaks, string? logPath, bool withoutRestorePoint, IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps = null)
     {
         var lines = new List<string>();
-        var code = await Locked(services, lines, () => ApplyRecommendedCoreAsync(services, profileId, savedProfileId, ignored, ignoredTweaks, withoutRestorePoint, lines));
+        var code = await Locked(services, lines, () => ApplyRecommendedCoreAsync(services, profileId, savedProfileId, ignored, ignoredSteps, ignoredTweaks, withoutRestorePoint, lines));
         Finish("apply recommended", lines, code, logPath);
         return code;
     }
@@ -83,7 +85,7 @@ public static class CommandLineApply
     public static async Task<int> ReapplyAsync(AppServices services, string? logPath)
     {
         var lines = new List<string>();
-        var code = await Locked(services, lines, () => ReapplyCoreAsync(services, lines));
+        var code = await Locked(services, lines, () => ReapplyCoreAsync(services, lines), HistorySource.SignInTask);
         Finish("reapply", lines, code, logPath);
         return code;
     }
@@ -123,15 +125,16 @@ public static class CommandLineApply
 
     /// <summary>
     /// Runs <paramref name="work"/> as the only change on this PC (the session's lock, <see cref="ChangeSession.ExclusiveAsync"/>),
-    /// or returns <see cref="Busy"/>.
+    /// or returns <see cref="Busy"/>. What it changes is in the history as one run of <paramref name="source"/>.
     /// </summary>
-    private static async Task<int> Locked(AppServices services, List<string> lines, Func<Task<int>> work)
+    private static async Task<int> Locked(AppServices services, List<string> lines, Func<Task<int>> work, HistorySource source = HistorySource.CommandLine)
     {
         // An unexpected error ends the run with its own exit code and a line in the log file; a run without a window
         // must never wait on an error dialog.
         try
         {
             var code = Busy;
+            using var run = services.History.BeginRun(source);
             if (await services.Session.ExclusiveAsync(async () => code = await work(), LockWait)) return code;
             lines.Add(Loc.Instance["Cli_Busy"]);
             return Busy;
@@ -189,14 +192,14 @@ public static class CommandLineApply
     /// listed for the app.
     /// </summary>
     private static async Task<int> ApplyRecommendedCoreAsync(AppServices services, string? profileId, string? savedProfileId, IReadOnlyCollection<string> ignored,
-        IReadOnlyCollection<string> ignoredTweaks, bool withoutRestorePoint, List<string> lines)
+        IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps, IReadOnlyCollection<string> ignoredTweaks, bool withoutRestorePoint, List<string> lines)
     {
         if (!services.Elevation.IsElevated)
         {
             lines.Add(Loc.Instance["Cli_NotElevated"]);
             return NotElevated;
         }
-        var pc = await ScanAsync(services, ignored);
+        var pc = await ScanAsync(services, ignored, ignoredSteps);
         return await ApplyRecommendedPlanAsync(pc, profileId, savedProfileId, Apply(services, pc, withoutRestorePoint), lines, ignoredTweaks);
     }
 
@@ -282,8 +285,8 @@ public static class CommandLineApply
     }
 
     /// <summary>The scan the window runs: the facts decide what applies to this PC and what is on already.</summary>
-    private static Task<PcSnapshot> ScanAsync(AppServices services, IReadOnlyCollection<string>? ignored = null) =>
-        ChangeSession.ScanAsync(CatalogData.Current, services.Catalog, services.Engine, services.Context.Registry, services.BcdValues, ignored);
+    private static Task<PcSnapshot> ScanAsync(AppServices services, IReadOnlyCollection<string>? ignored = null, IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps = null) =>
+        ChangeSession.ScanAsync(CatalogData.Current, services.Catalog, services.Engine, services.Context.Registry, services.BcdValues, ignored, ignoredSteps);
 
     /// <summary>
     /// Applies a set in one go with one restore point. Without a restore point the run stops, unless --no-restore-point

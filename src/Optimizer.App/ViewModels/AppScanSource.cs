@@ -36,9 +36,11 @@ internal sealed class AppScanSource(AppServices services, CatalogData catalog) :
         var known = states.Concat(device).GroupBy(s => s.Tweak.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().State, StringComparer.Ordinal);
         var kept = new List<string>();
         var drift = engine.CheckDrift(facts, known, kept);
-        // Changes still in place after a Windows update: a later reset is then not blamed on that update.
-        services.Session.NoteKept(kept);
-        return new TweakRead(facts, states, device, drift, services.Store.All().Count);
+        // Changes still in place after a Windows update, and the ones found gone now: a later reset or update is then not
+        // blamed for what it did not do.
+        services.Session.NoteDrift(kept, drift);
+        var active = services.Store.All().Select(b => b.TweakId).ToList();
+        return new TweakRead(facts, states, device, drift, active.Count) { ActiveChanges = active };
     }
 
     public string WindowsBuild => services.Os.BuildString;

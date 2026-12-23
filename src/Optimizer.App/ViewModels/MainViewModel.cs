@@ -27,12 +27,14 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     /// <param name="setupChecks">What the first start's setup decides by; null: this PC's (<see cref="SetupChecks.ForThisPc"/>).</param>
     /// <param name="updateSteps">The self-update's download, swap and restart; null: the real ones (<see cref="UpdateSteps"/>).</param>
-    public MainViewModel(AppSettings settings, AppServices services, IDialogs dialogs, SetupChecks? setupChecks = null, UpdateSteps? updateSteps = null)
+    /// <param name="recordScans">False for a run of a developer switch (a screenshot, --perf): its scans are no visit.</param>
+    public MainViewModel(AppSettings settings, AppServices services, IDialogs dialogs, SetupChecks? setupChecks = null, UpdateSteps? updateSteps = null, bool recordScans = true)
     {
         _settings = settings;
         _services = services;
         _dialogs = dialogs;
-        _state = new ScanState(_catalog, settings, settings.Save, new AppScanSource(services, _catalog), () => ChangeGate.Instance.Busy)
+        _state = new ScanState(_catalog, settings, settings.Save, new AppScanSource(services, _catalog), () => ChangeGate.Instance.Busy,
+            visits: recordScans ? new VisitState(services.History, settings, settings.Save) : null)
         {
             AfterScan = RefreshChangesStateAsync,
         };
@@ -474,6 +476,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     partial void OnCurrentPageChanged(Page value)
     {
         SelectedItem = null;
+        ShowLastScan();
         if (value == Page.Changes) BuildChanges();
         Health.PageShown(value == Page.Health);
         if (value == Page.Apps) Apps.FollowUsage();
@@ -689,6 +692,20 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             $"{e.Time:HH:mm:ss} {e.Level} {e.Source}: {e.Message}{(e.Data is null ? "" : " " + e.Data)}"));
         if (ClipboardText.TryCopy(text)) ShowResult(Loc.Instance.Format("Log_Copied", entries.Count));
         else ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
+    }
+
+    /// <summary>Settings > Delete history. The backups stay, so every change can still be undone.</summary>
+    [RelayCommand]
+    private async Task DeleteHistoryAsync()
+    {
+        if (!_dialogs.Ask(Loc.Instance["History_DeleteTitle"], Loc.Instance["History_DeleteText"], Loc.Instance["History_Delete"])) return;
+        if (!await Task.Run(_services.History.Clear))
+        {
+            ShowResult(Loc.Instance["History_DeleteFailed"], InfoBarSeverity.Warning);
+            return;
+        }
+        _state.ForgetVisits();
+        ShowResult(Loc.Instance["History_Deleted"], InfoBarSeverity.Success);
     }
 
     /// <summary>Copies the System info page as text (technical rows included), for a forum post or a bug report.</summary>

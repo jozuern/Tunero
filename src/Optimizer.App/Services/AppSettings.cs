@@ -37,6 +37,12 @@ public sealed class AppSettings
     public string? LastSeenWindowsVersion { get; set; }
 
     /// <summary>
+    /// The latest run of the re-apply task the Overview has reported, by account (<see cref="Optimizer.Core.History.HistoryRecorder.Account"/>):
+    /// each run is reported once.
+    /// </summary>
+    public Dictionary<string, DateTimeOffset> ReapplySeen { get; set; } = [];
+
+    /// <summary>
     /// Paths, registry locations and package names in the lists (Startup, Cleanup, Services, Remove apps). Off for a new
     /// settings file (<see cref="ForNewFile"/>): a newcomer starts with the simpler view. The initializer stays true so that a
     /// file saved before this setting existed keeps the view it had (the key missing there means the old default, on).
@@ -48,6 +54,15 @@ public sealed class AppSettings
 
     /// <summary>Scan results the user ignores (<see cref="Optimizer.Core.Findings.IgnoredResults.Key"/>): left out of the lists, the score and the facts.</summary>
     public List<string> IgnoredFindings { get; set; } = [];
+
+    /// <summary>
+    /// How bad each of <see cref="IgnoredFindings"/> was when it was ignored, for the ones whose check has steps. A key
+    /// without an entry (ignored by an older version) takes the step of the next scan.
+    /// </summary>
+    public Dictionary<string, Optimizer.Core.Findings.IgnoredStep> IgnoredSteps { get; set; } = [];
+
+    /// <summary>Results that show again because they got worse, with the time they were ignored (null: not known): their row says so.</summary>
+    public Dictionary<string, DateTimeOffset?> ShownAgain { get; set; } = [];
 
     /// <summary>Tweak ids whose recommendation the user ignores (<see cref="Optimizer.Core.Profiles.ProfiledTweak.Ignored"/>): never recommended or flagged.</summary>
     public List<string> IgnoredTweaks { get; set; } = [];

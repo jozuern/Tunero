@@ -981,6 +981,9 @@ public sealed class ThrottleCheck : IFindingCheck
     public const string Id = "F23.throttling";
     public IReadOnlyList<string> DocIds => [Id];
 
+    /// <summary>The variant of a measurement older than <see cref="MaxAge"/>.</summary>
+    public const string Stale = "stale";
+
     /// <summary>After this, the last measurement is shown as out of date and asks for a new one.</summary>
     public static readonly TimeSpan MaxAge = TimeSpan.FromDays(30);
 
@@ -1000,8 +1003,9 @@ public sealed class ThrottleCheck : IFindingCheck
             Id = Id,
             Kind = FindingKind.Finding,
             Status = status,
-            Variant = stale ? "stale" : t.CpuThrottled ? "cpu" : gpuThermal ? "gpuThermal" : t.GpuSlowdown ? "gpuSlowdown"
+            Variant = stale ? Stale : t.CpuThrottled ? "cpu" : gpuThermal ? "gpuThermal" : t.GpuSlowdown ? "gpuSlowdown"
                 : t.GpuPower ? "gpuPower" : !t.CpuJudged ? "noLoad" : null,
+            Severity = status == FindingStatus.Problem ? SeverityOf(t) : null,
             Impact = 4,
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
@@ -1024,6 +1028,18 @@ public sealed class ThrottleCheck : IFindingCheck
                 ["laptop"] = p.IsLaptop ? "yes" : "",
             },
         };
+    }
+
+    /// <summary>By the largest share of the measured time that was held back: up to a quarter, up to half, more.</summary>
+    internal static int SeverityOf(Tools.ThrottleResult t)
+    {
+        var share = new[]
+        {
+            t.CpuThrottled ? t.CpuLimitedShare : 0,
+            t.GpuReasonShare.GetValueOrDefault(Tools.ThrottleReason.Thermal),
+            t.GpuReasonShare.Where(r => Tools.ThrottleReason.IsSlowdown(r.Key)).Sum(r => r.Value),
+        }.Max();
+        return share <= 0.25 ? 1 : share <= 0.5 ? 2 : 3;
     }
 }
 
@@ -1052,6 +1068,8 @@ public sealed class DiskHealthCheck : IPhysicalHardwareCheck
                 Kind = FindingKind.Finding,
                 Status = status,
                 Critical = status == FindingStatus.Problem && d.IsCritical,
+                // The rated write endurance: 90 %, 95 % and used up. A drive reported for another reason starts at 0.
+                Severity = status == FindingStatus.Problem ? d.WearPercent switch { >= 100 => 3, >= 95 => 2, >= 90 => 1, _ => 0 } : null,
                 Variant = d.MediaType == DiskMedia.Hdd ? "hdd" : "ssd",
                 Impact = 2,
                 Effects = [Effect.Stability],

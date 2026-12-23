@@ -85,6 +85,12 @@ public sealed class FindingItemViewModel : InspectorItem
     /// <summary>A result the user can ignore: a problem, a note or an unknown on the Overview or Manual checks (not a passed check).</summary>
     public bool CanIgnore => IgnoredResults.CanIgnore(Finding);
 
+    /// <summary>"Shown again: it got worse since you ignored it on December 3": why an ignored result is back; null otherwise.</summary>
+    public string? ShownAgainText { get; init; }
+
+    /// <summary>What a screen reader adds to the row's title: the grey line, and why an ignored result is back.</summary>
+    public string HelpText => ShownAgainText is null ? MetaText : $"{MetaText.TrimEnd('.')}. {ShownAgainText}";
+
     /// <summary>Listed under "Ignored": the details pane offers Stop ignoring instead.</summary>
     public bool IsIgnored { get; init; }
 

@@ -75,6 +75,29 @@
   <data name="Settings_Diagnostics" xml:space="preserve"><value>Diagnose</value></data>
   <data name="Headline_Scanning" xml:space="preserve"><value>Scan läuft</value></data>
   <data name="LastScan" xml:space="preserve"><value>Letzter Scan {0}</value></data>
+  <data name="When_TodayAt" xml:space="preserve"><value>heute um {0}</value></data>
+  <data name="When_YesterdayAt" xml:space="preserve"><value>gestern um {0}</value></data>
+  <data name="When_DayAt" xml:space="preserve"><value>am {0} um {1}</value></data>
+  <data name="When_Today" xml:space="preserve"><value>heute</value></data>
+  <data name="When_Yesterday" xml:space="preserve"><value>gestern</value></data>
+  <data name="When_Day" xml:space="preserve"><value>am {0}</value></data>
+  <data name="Since_Title" xml:space="preserve"><value>Seit deinem letzten Besuch {0}</value></data>
+  <data name="Since_BiosAndMemory" xml:space="preserve"><value>Das BIOS ist jetzt {1} statt {0}, und der Arbeitsspeicher läuft mit {3} statt {2} MT/s. Ein BIOS-Update kann XMP oder EXPO ausschalten.</value></data>
+  <data name="Since_MemorySlower" xml:space="preserve"><value>Der Arbeitsspeicher läuft jetzt mit {1} statt {0} MT/s.</value></data>
+  <data name="Since_NewProblem" xml:space="preserve"><value>Neues Problem: {0}</value></data>
+  <data name="Since_Worse" xml:space="preserve"><value>Schlimmer geworden: {0}</value></data>
+  <data name="Since_DisplaySlower" xml:space="preserve"><value>{0} läuft jetzt mit {2} statt {1} Hz.</value></data>
+  <data name="Since_LessMemory" xml:space="preserve"><value>Windows findet jetzt {1} GB statt {0} GB Arbeitsspeicher.</value></data>
+  <data name="Since_Solved" xml:space="preserve"><value>Kein Problem mehr: {0}</value></data>
+  <data name="Since_LessFreeSpace" xml:space="preserve"><value>Auf {0} ist {1} weniger frei als zuletzt, frei sind noch {2}.</value></data>
+  <data name="Since_NewStartup" xml:space="preserve"><value>Neue Programme bei der Anmeldung: {0}</value></data>
+  <data name="Since_NewStartupOne" xml:space="preserve"><value>Neues Programm bei der Anmeldung: {0}</value></data>
+  <data name="Since_NewDisplay" xml:space="preserve"><value>Neuer Bildschirm: {0}, läuft mit {1} Hz.</value></data>
+  <data name="Since_NewDisplayBelow" xml:space="preserve"><value>Neuer Bildschirm: {0}, läuft mit {1} von {2} Hz.</value></data>
+  <data name="Since_GraphicsDriver" xml:space="preserve"><value>Grafiktreiber für {0}: jetzt {2}, vorher {1}.</value></data>
+  <data name="Since_Bios" xml:space="preserve"><value>BIOS: jetzt {1}, vorher {0}.</value></data>
+  <data name="Since_NewCheck" xml:space="preserve"><value>Von dieser Tunero-Version erstmals gemeldet: {0}</value></data>
+  <data name="Since_Windows" xml:space="preserve"><value>Windows: jetzt {1}, vorher {0}.</value></data>
   <data name="Scan_Idle" xml:space="preserve"><value>Bereit</value></data>
   <data name="Empty_List" xml:space="preserve"><value>Hier gibt es nichts zu tun. Mit „Bestandene Prüfungen zeigen“ siehst du alle Prüfungen.</value></data>
   <data name="Nav_Tweaks" xml:space="preserve"><value>Tweaks</value></data>
@@ -124,11 +147,18 @@
   <data name="Settings_SectionInstall" xml:space="preserve"><value>Installation</value></data>
   <data name="Settings_ExpertHint" xml:space="preserve"><value>Zeigt Änderungen, die die Sicherheit für mehr Leistung schwächen oder die Startkonfiguration ändern. Tunero empfiehlt sie nie automatisch. Lass ihn aus, solange du keine davon gezielt brauchst.</value></data>
   <data name="Settings_Reapply" xml:space="preserve"><value>Meine Änderungen erneut anwenden, wenn Windows sie zurücksetzt</value></data>
-  <data name="Reapply_Hint" xml:space="preserve"><value>Zwei Minuten nach deiner Anmeldung wendet Tunero erneut an, was ein Update zurückgesetzt hat (eine geplante Aufgabe mit Administratorrechten, es läuft nichts dauerhaft im Hintergrund). Änderungen aus dem Expertenmodus lässt Tunero aus.</value></data>
+  <data name="Reapply_Hint" xml:space="preserve"><value>Zwei Minuten nach deiner Anmeldung wendet Tunero erneut an, was ein Update zurückgesetzt hat (eine geplante Aufgabe mit Administratorrechten, es läuft nichts dauerhaft im Hintergrund). Vorschau-Tweaks, Expertenänderungen und alles, was Anti-Cheats betreffen kann, lässt Tunero aus; die Übersicht nennt sie dir.</value></data>
   <data name="Reapply_NotHere" xml:space="preserve"><value>Nur in der installierten Tunero-Version verfügbar, die als Administrator läuft.</value></data>
   <data name="Reapply_OtherAccount" xml:space="preserve"><value>Verfügbar, wenn das angemeldete Konto Tunero selbst als Administrator startet: Die Aufgabe läuft für dieses Konto.</value></data>
   <data name="Reapply_UserFolder" xml:space="preserve"><value>Verfügbar, wenn Tunero im Ordner Programme installiert ist (In Programme installieren, oben) oder per winget oder Chocolatey für alle Benutzer installiert wurde: Die Aufgabe startet es ohne Nachfrage mit Administratorrechten.</value></data>
   <data name="Settings_Data" xml:space="preserve"><value>Datenordner</value></data>
+  <data name="History_Setting" xml:space="preserve"><value>Verlauf</value></data>
+  <data name="History_Hint" xml:space="preserve"><value>Was jeder Scan gefunden hat und was Tunero an diesem PC gemacht hat, damit dir ein späterer Besuch sagen kann, was neu ist. Bleibt bis zu zwei Jahre und nur auf diesem PC.</value></data>
+  <data name="History_Delete" xml:space="preserve"><value>Verlauf löschen</value></data>
+  <data name="History_DeleteTitle" xml:space="preserve"><value>Den Verlauf löschen?</value></data>
+  <data name="History_DeleteText" xml:space="preserve"><value>Tunero vergisst seine früheren Scans und die Liste dessen, was es an diesem PC gemacht hat, für alle Windows-Konten. Deine Änderungen bleiben, wie sie sind, und du kannst sie weiterhin rückgängig machen.</value></data>
+  <data name="History_Deleted" xml:space="preserve"><value>Verlauf gelöscht.</value></data>
+  <data name="History_DeleteFailed" xml:space="preserve"><value>Der Verlauf ließ sich gerade nicht löschen. Versuche es gleich noch einmal.</value></data>
   <data name="Expert_ConfirmTitle" xml:space="preserve"><value>Expertenmodus einschalten?</value></data>
   <data name="Expert_ConfirmText" xml:space="preserve"><value>Der Expertenmodus zeigt Änderungen, die die Sicherheit von Windows schwächen oder den Start von Windows verändern können. Jede wird gesichert und erklärt.</value></data>
   <data name="Expert_ConfirmWarningTitle" xml:space="preserve"><value>Manche Anti-Cheats starten ohne diese Schutzfunktionen nicht</value></data>
@@ -1100,6 +1130,8 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Drift_BannerOther" xml:space="preserve">
     <value>Diese Änderungen sind nicht mehr aktiv, weil Windows oder ein anderes Programm sie zurückgesetzt hat: {0}.</value>
   </data>
+  <data name="Drift_BannerSetBack" xml:space="preserve"><value>Windows wurde auf eine frühere Version zurückgesetzt ({0}). Diese Änderungen sind nicht mehr aktiv, und Tunero lässt das so: {1}. Auf der Seite Änderungen kannst du jede erneut anwenden oder rückgängig machen.</value></data>
+  <data name="Drift_ShowChanges" xml:space="preserve"><value>Änderungen öffnen</value></data>
   <data name="Drift_More" xml:space="preserve">
     <value>und {0} weitere</value>
   </data>
@@ -1109,18 +1141,23 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Drift_ConfirmIntro" xml:space="preserve">
     <value>Diese Änderungen wurden zurückgesetzt, seit Tunero sie angewendet hat. Die Originalwerte von vor der ersten Änderung bleiben gespeichert, Rückgängig stellt sie weiterhin her.</value>
   </data>
-  <data name="Drift_ExpertIndividually" xml:space="preserve">
-    <value>Änderungen aus dem Expertenmodus, die Tunero nicht automatisch erneut angewendet hat: {0}. Wende sie einzeln auf der Seite Änderungen an.</value>
+  <data name="Drift_Individually" xml:space="preserve">
+    <value>Hier nicht erneut angewendet, weil jede eine eigene Bestätigung braucht: {0}. Wende sie einzeln auf der Seite Änderungen an.</value>
   </data>
   <data name="Drift_ResetUpdate" xml:space="preserve">
     <value>Nach dem Windows-Update von {0} auf {1} zurückgesetzt</value>
   </data>
+  <data name="Drift_ResetSetBack" xml:space="preserve"><value>Nicht mehr aktiv, seit Windows auf {0} zurückgesetzt wurde (vorher: {1})</value></data>
   <data name="Drift_ResetOther" xml:space="preserve">
     <value>Von Windows oder einem anderen Programm zurückgesetzt</value>
   </data>
   <data name="WinUpdated_AllGood" xml:space="preserve">
     <value>Windows wurde von {0} auf {1} aktualisiert. Jede Änderung von Tunero ist weiterhin aktiv. Änderungen: {2}.</value>
   </data>
+  <data name="Reapplied_Many" xml:space="preserve"><value>Windows wurde auf {0} aktualisiert. Das Update hatte {1} Änderungen zurückgesetzt, und Tunero hat sie {2} erneut angewendet: {3}.</value></data>
+  <data name="Reapplied_One" xml:space="preserve"><value>Windows wurde auf {0} aktualisiert. Das Update hatte eine Änderung zurückgesetzt, und Tunero hat sie {1} erneut angewendet: {2}.</value></data>
+  <data name="Reapplied_AlsoFailed" xml:space="preserve"><value>Diese konnte Tunero nicht erneut anwenden: {0}.</value></data>
+  <data name="Reapplied_OnlyFailed" xml:space="preserve"><value>Windows wurde auf {0} aktualisiert. Tunero wollte {1} erneut anwenden, was das Update zurückgesetzt hatte, und konnte es nicht: {2}.</value></data>
   <data name="Startup_ScriptHost" xml:space="preserve">
     <value>Startet einen Skript-Host (PowerShell, cmd, mshta oder ähnlich). Das Programm selbst ist von Microsoft signiert, aber die Befehlszeile bestimmt, was ausgeführt wird: Schadsoftware startet oft so, manche seriösen Tools auch. Prüfe den Befehl: Wenn du nicht weißt, was er startet, suche online danach, bevor du den Eintrag behältst.</value>
   </data>
@@ -1204,6 +1241,8 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Findings_IgnoredCount" xml:space="preserve"><value>Ignorierte Ergebnisse: {0}. Anzeigen oder ausblenden</value></data>
   <data name="Findings_IgnoredResult" xml:space="preserve"><value>Ignoriert: {0}. Es fließt nicht mehr in die Eignung ein; „Nicht mehr ignorieren“ holt es zurück.</value></data>
   <data name="Findings_UnignoredResult" xml:space="preserve"><value>Wieder angezeigt: {0}.</value></data>
+  <data name="Findings_ShownAgain" xml:space="preserve"><value>Wieder angezeigt: Es ist schlimmer geworden, seit du es {0} ignoriert hast.</value></data>
+  <data name="Findings_ShownAgainUndated" xml:space="preserve"><value>Wieder angezeigt: Es ist schlimmer geworden, seit du es ignoriert hast.</value></data>
   <data name="Tweaks_Ignore" xml:space="preserve"><value>Diese Empfehlung ignorieren</value></data>
   <data name="Tweaks_GroupIgnored" xml:space="preserve"><value>Ignorierte Empfehlungen</value></data>
   <data name="Tweaks_IgnoredCount" xml:space="preserve"><value>Ignorierte Empfehlungen: {0}. Anzeigen</value></data>

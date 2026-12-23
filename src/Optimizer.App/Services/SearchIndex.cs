@@ -105,6 +105,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             // Settings_Install has no entry: its card shows only on a copy that can still be installed.
             (SearchKind.Setting, "Settings", "StartMenu_Setting", "StartMenu_Hint", ["start menu", "shortcut", "verknüpfung", "startmenü"]),
             (SearchKind.Setting, "Settings", "Settings_Expert", "Settings_ExpertHint", ["advanced", "expert", "boot", "experte"]),
+            (SearchKind.Setting, "Settings", "History_Setting", "History_Hint", ["delete history", "scan history", "clear history", "last scan", "what changed", "verlauf löschen", "scanverlauf", "letzter scan", "was hat sich geändert"]),
             (SearchKind.Setting, "Settings", "Update_AtStart", "Update_Hint", ["update tunero", "update pcoptimizer", "new version", "neue version"]),
             (SearchKind.Setting, "Settings", "Settings_Report", "Settings_ReportHint", ["bug", "issue", "fehler melden", "log"]),
             (SearchKind.Setting, "Settings", "Uninstall_Setting", "Uninstall_Hint", ["uninstall", "remove", "deinstallieren", "entfernen"]),

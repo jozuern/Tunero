@@ -1,10 +1,15 @@
 namespace Optimizer.Core.Findings;
 
+/// <summary>How a result read when it was ignored.</summary>
+/// <param name="Severity"><see cref="Finding.Severity"/> then.</param>
+/// <param name="At">When; null for a result ignored by a version that did not note it.</param>
+public sealed record IgnoredStep(int Severity, DateTimeOffset? At);
+
 /// <summary>
 /// Results the user ignores: a game library on a hard disk kept there on purpose (a backup, copying being faster than
 /// downloading), a check that does not apply to how this PC is used. One result is ignored, not the whole check, and
 /// only as it read when it was ignored: when its status changes (an unknown disk reports a problem, a problem turns
-/// critical) it shows again. An ignored result counts nowhere: not in the lists or the score, and not in the facts, so
+/// critical) or it reaches a worse step (<see cref="Finding.Severity"/>: a full drive gets fuller) it shows again. An ignored result counts nowhere: not in the lists or the score, and not in the facts, so
 /// nothing recommended for it is applied, in the window or by --apply-recommended.
 /// </summary>
 public static class IgnoredResults
@@ -20,6 +25,19 @@ public static class IgnoredResults
         f.Kind is FindingKind.Finding or FindingKind.Advisor && f.Status is not (FindingStatus.Ok or FindingStatus.Unsupported);
 
     public static bool IsIgnored(Finding f, IReadOnlyCollection<string> keys) => keys.Count > 0 && CanIgnore(f) && keys.Contains(Key(f));
+
+    /// <summary>
+    /// The keys of <paramref name="keys"/> that still count for this scan: a result that is worse than when it was ignored is
+    /// left out. A result without a noted step is ignored whatever its step.
+    /// </summary>
+    public static IReadOnlySet<string> StillIgnored(IReadOnlyList<Finding> findings, IReadOnlyCollection<string> keys, IReadOnlyDictionary<string, IgnoredStep>? steps)
+    {
+        var still = keys.ToHashSet(StringComparer.Ordinal);
+        if (still.Count > 0 && steps is { Count: > 0 })
+            foreach (var f in findings)
+                if (steps.TryGetValue(Key(f), out var then) && f.Severity > then.Severity) still.Remove(Key(f));
+        return still;
+    }
 
     /// <summary>The results without the ignored ones.</summary>
     public static IReadOnlyList<Finding> Without(IReadOnlyList<Finding> findings, IReadOnlyCollection<string> keys) =>

@@ -115,12 +115,18 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     public static IReadOnlyList<ChangeLine> ShortTargets(IReadOnlyList<ChangeLine> lines) => lines.Select(c => c with { Target = ShortTarget(c), Label = null }).ToList();
 
     /// <summary>The explanation page's title, with the subject for tweaks that share a page (DNS presets, services).</summary>
-    public static string TitleOf(TweakDefinition t, string lang)
+    public static string TitleOf(TweakDefinition t, string lang) => TitleOf(t.Id, t.DocId, t.Subject, lang);
+
+    /// <summary>The same for a record of the history, whose tweak this version may not know any more.</summary>
+    public static string TitleOf(Optimizer.Core.History.TweakRecord r, string lang) =>
+        TweakCatalog.Current.Get(r.Tweak) is { } t ? TitleOf(t, lang) : TitleOf(r.Tweak, r.Page ?? r.Tweak, r.Subject, lang);
+
+    private static string TitleOf(string id, string page, string? subject, string lang)
     {
-        var title = DocStore.GetOrEnglish(t.DocId, lang)?.Title ?? t.Id;
-        if (t.Subject is { Length: > 0 } s) title = $"{title}: {s}";
+        var title = DocStore.GetOrEnglish(page, lang)?.Title ?? id;
+        if (subject is { Length: > 0 } s) title = $"{title}: {s}";
         // "Set back to Windows default" shares the tweak's page: its change says which of the two it is.
-        return WindowsDefaults.IsDefaultId(t.Id) ? Loc.Instance.Format("Default_ChangeTitle", title) : title;
+        return WindowsDefaults.IsDefaultId(id) ? Loc.Instance.Format("Default_ChangeTitle", title) : title;
     }
 
     /// <summary>

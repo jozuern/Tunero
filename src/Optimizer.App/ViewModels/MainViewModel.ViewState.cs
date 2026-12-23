@@ -166,9 +166,12 @@ public sealed partial class MainViewModel
         // The navigation shows where something waits: problems on the overview, things to check or change by hand.
         OverviewBadge = findingProblems > 0 ? findingProblems.ToString() : null;
         AdvisorBadge = advisorProblems > 0 ? advisorProblems.ToString() : null;
-        LastScanText = _state.LastScanTime is { } t ? Loc.Instance.Format("LastScan", t.ToString("HH:mm")) : "";
+        ShowLastScan();
         if (Profile is not null) Headline = HeadlineText(Profile);
     }
+
+    /// <summary>"Last scan today at 16:06": with the day, since the window can stay open over midnight (set again when the window or a page comes up).</summary>
+    internal void ShowLastScan() => LastScanText = _state.LastScanTime is { } t ? Loc.Instance.Format("LastScan", VisitText.When(t, DateTime.Now)) : "";
 
     /// <summary>The line under the Overview's title: processor, graphics card and Windows version; empty before the first result.</summary>
     internal static string HeadlineText(HardwareProfile? profile) => profile is null ? "" :
@@ -200,7 +203,7 @@ public sealed partial class MainViewModel
             _ => 4,
         };
         var rows = source.Where(f => ShowPassed || !ScanState.IsPassed(f)).OrderBy(f => Rank(f.Status))
-            .Select(f => new FindingItemViewModel(f, lang, FixFor(f), _state.Usage.Goal)).ToList();
+            .Select(f => new FindingItemViewModel(f, lang, FixFor(f), _state.Usage.Goal) { ShownAgainText = ShownAgain(f) }).ToList();
         // The Fix button's place is kept on every row of a list that has one, so the rating marks stand in one column;
         // in a list without any, the marks move to the chevron at the card's end.
         var reserve = rows.Any(r => r.HasAction);
@@ -210,6 +213,9 @@ public sealed partial class MainViewModel
             target.Add(row);
         }
     }
+
+    /// <summary>Why a result the user had ignored is back; null for every other one.</summary>
+    private string? ShownAgain(Finding f) => _state.ShownAgain.TryGetValue(IgnoredResults.Key(f), out var ignored) ? VisitText.ShownAgain(ignored, DateTimeOffset.Now) : null;
 
     /// <summary>Runtime fix of the finding, or the first catalog tweak that fixes it and is not on yet.</summary>
     private TweakDefinition? FixFor(Finding f) =>
@@ -716,7 +722,8 @@ public sealed partial class MainViewModel
                 title,
                 b.LastApplied.LocalDateTime.ToString("g"),
                 b.Entries.Count == 1 ? Loc.Instance["Changes_EntriesOne"] : Loc.Instance.Format("Changes_Entries", b.Entries.Count),
-                state is null ? "" : Labels.Current.Get(lang, $"state.{state}"),
+                // Windows did not reset it when the user set Windows back: the row says so in its own line.
+                state is null ? "" : Labels.Current.Get(lang, drift is { WindowsSetBack: true } ? "state.NotApplied" : $"state.{state}"),
                 state is TweakState.RevertedByWindows ? "Problem" : "Ok",
                 t is not null)
             {
@@ -749,11 +756,14 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>Developer aid for screenshots: shows the drift banner for three catalog tweaks without touching anything.</summary>
-    public void PreviewDrift()
+    /// <summary>
+    /// Developer aid for screenshots: shows the drift banner for three catalog tweaks without touching anything, as after an
+    /// update or (<paramref name="setBack"/>) after Windows was set back.
+    /// </summary>
+    public void PreviewDrift(bool setBack = false)
     {
         _state.PreviewDrift(_services.Catalog.Tweaks.Where(t => t.IsBatchSafe).Take(3)
-            .Select(t => new DriftItem(t, new Optimizer.Core.Backup.TweakBackup { TweakId = t.Id }, "26300.9000", _services.Os.BuildString))
+            .Select(t => new DriftItem(t, new Optimizer.Core.Backup.TweakBackup { TweakId = t.Id }, setBack ? "99999.1" : "26100.1", _services.Os.BuildString))
             .ToList());
         BuildBanners();
     }
@@ -770,20 +780,32 @@ public sealed partial class MainViewModel
         if (insider && gate != OsGateResult.SupportedNotValidated) yield return new Banner(Loc.Instance["Banner_Insider"], false);
     }
 
+    /// <summary>The first four changes by name and how many more. "; " keeps titles with quotes, commas or parentheses apart.</summary>
+    private string DriftNames(IReadOnlyList<DriftItem> items) =>
+        string.Join("; ", items.Take(4).Select(d => Runner.Title(d.Tweak))) + (items.Count > 4 ? " " + Loc.Instance.Format("Drift_More", items.Count - 4) : "");
+
     private void BuildBanners()
     {
         Banners.Clear();
         if (Profile is null) return;
+        var lang = Loc.Instance.Language;
         // First start: how the app works, until the user dismisses it.
         if (!_settings.IntroSeen)
             Banners.Add(new Banner(Loc.Instance["Intro_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissIntroCommand, ActionIcon = SymbolRegular.Checkmark20 });
-        if (_state.Drift.Count > 0)
+        // What the sign-in task did meanwhile, once.
+        if (_state.Reapplied is { } again)
+            Banners.Add(new Banner(VisitText.Reapplied(again, DateTimeOffset.Now, t => ChangeRunner.TitleOf(t, lang)), again.Failed.Count > 0)
+                { ActionText = Loc.Instance["Drift_ShowChanges"], Action = OpenChangesCommand, ActionIcon = SymbolRegular.History20 });
+        // Changes that went when the user set Windows back are apart from the reset ones: nothing offers to put them back in one go.
+        var setBack = _state.Drift.Where(d => d.WindowsSetBack).ToList();
+        if (setBack.Count > 0)
+            Banners.Add(new Banner(Loc.Instance.Format("Drift_BannerSetBack", setBack[0].Current, DriftNames(setBack)), false)
+                { ActionText = Loc.Instance["Drift_ShowChanges"], Action = OpenChangesCommand, ActionIcon = SymbolRegular.History20 });
+        var reset = _state.Drift.Where(d => !d.WindowsSetBack).ToList();
+        if (reset.Count > 0)
         {
-            var names = _state.Drift.Take(4).Select(d => Runner.Title(d.Tweak)).ToList();
-            // "; " keeps titles with quotes, commas or parentheses apart.
-            var list = string.Join("; ", names) + (_state.Drift.Count > names.Count ? " " + Loc.Instance.Format("Drift_More", _state.Drift.Count - names.Count) : "");
-            var update = _state.Drift.FirstOrDefault(d => d.WindowsUpdatedSince);
-            var text = update is not null ? Loc.Instance.Format("Drift_BannerUpdate", update.Current, list) : Loc.Instance.Format("Drift_BannerOther", list);
+            var update = reset.FirstOrDefault(d => d.WindowsUpdatedSince);
+            var text = update is not null ? Loc.Instance.Format("Drift_BannerUpdate", update.Current, DriftNames(reset)) : Loc.Instance.Format("Drift_BannerOther", DriftNames(reset));
             Banners.Add(new Banner(text, true) { ActionText = Loc.Instance["Drift_ApplyAgain"], Action = ReapplyDriftCommand });
         }
         else if (_state.UpdateNotice is { } notice)

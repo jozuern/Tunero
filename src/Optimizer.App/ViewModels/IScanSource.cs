@@ -29,4 +29,8 @@ internal interface IScanSource
 
 /// <summary>Every tweak's state, the facts it was read with, the changes Windows reset, and the number of backups.</summary>
 internal sealed record TweakRead(Facts Facts, IReadOnlyList<TweakStatus> Catalog, IReadOnlyList<TweakStatus> Device,
-    IReadOnlyList<DriftItem> Drift, int Backups);
+    IReadOnlyList<DriftItem> Drift, int Backups)
+{
+    /// <summary>The ids of the changes behind <see cref="Backups"/>, for the scan's record in the history.</summary>
+    public IReadOnlyList<string> ActiveChanges { get; init; } = [];
+}

@@ -522,7 +522,7 @@
             <DataTemplate x:Key="FindingRow">
                 <!-- The card opens the details: screen readers announce it by its title and state -->
                 <v:ClickCard Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}" Style="{StaticResource SelectableCard}"
-                                AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding MetaText}"
+                                AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding HelpText}"
                                 Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                     <ui:CardControl.Icon>
                         <ui:SymbolIcon Symbol="{Binding StatusSymbol}" Filled="True" v:ThemeBrush.Key="{Binding StatusBrushKey}" />
@@ -533,6 +533,8 @@
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Summary}" Margin="0,4,0,0" Visibility="{Binding Summary, Converter={StaticResource NullToVisibility}}" />
                             <!-- Secondary, not tertiary: the line can be the only word that says a check is unknown -->
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding MetaText}" Margin="0,4,0,0" />
+                            <!-- Why a result the user ignored is back -->
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding ShownAgainText}" Margin="0,4,0,0" Visibility="{Binding ShownAgainText, Converter={StaticResource NullToVisibility}}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <!-- In a list with a Fix button, the button has a place of its own on every row, so the rating marks stand in one column -->

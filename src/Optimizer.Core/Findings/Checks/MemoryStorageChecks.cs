@@ -289,6 +289,7 @@ public sealed class LowDiskSpaceCheck : IFindingCheck
                 Kind = FindingKind.Finding,
                 Status = !low ? FindingStatus.Ok : variant != "other" ? FindingStatus.Problem : FindingStatus.Info,
                 Variant = variant,
+                Severity = !low ? null : v.FreeFraction < 0.02 ? 3 : v.FreeFraction < 0.05 ? 2 : 1,
                 Impact = v.IsSystem ? 2 : 1,
                 Effects = [Effect.Stability, Effect.Stutter],
                 Facts =

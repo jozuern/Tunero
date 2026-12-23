@@ -142,6 +142,22 @@ public class RuntimeTweakPersistenceTests
     {
         var item = new DriftItem(RuntimeFixes.PowerModeBestPerformance(), new Backup.TweakBackup { TweakId = "x" }, appliedOn, current);
         Assert.Equal(expected, item.WindowsUpdatedSince);
+        Assert.False(item.WindowsSetBack);
+    }
+
+    /// <summary>An older Windows than at the apply is no update: Windows was set back (System Restore, an uninstalled update).</summary>
+    [Theory]
+    [InlineData("26300.9550", "26300.9000", true)]
+    [InlineData("26300.10251", "26300.9711", true)] // as numbers: "10251" sorts before "9711" as text
+    [InlineData("26300.1", "26100.9999", true)]
+    [InlineData("26300", "26100.9999", true)]
+    [InlineData("26300", "26300.1", false)]
+    [InlineData("unknown", "26300.1", false)]
+    public void AnOlderVersionIsWindowsSetBack(string? appliedOn, string current, bool expected)
+    {
+        var item = new DriftItem(RuntimeFixes.PowerModeBestPerformance(), new Backup.TweakBackup { TweakId = "x" }, appliedOn, current);
+        Assert.Equal(expected, item.WindowsSetBack);
+        Assert.False(item.WindowsUpdatedSince);
     }
 
     [Fact]

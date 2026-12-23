@@ -6,6 +6,12 @@
 
 - **Games** from Steam, Xbox, Epic, GOG, Ubisoft Connect, EA, Riot, Battle.net and Rockstar, found by the program that really draws them (Counter-Strike 2 and Unreal games too).
 - **Games on a hard disk** are named, with the steps to move them for each launcher; the drive OBS records to counts as well.
+- **History:** Tunero remembers what each scan found and what it changed, undid, cleaned or removed. It stays on your PC, and Settings > Delete history empties it.
+- **Ignored results** show again when they get worse, with a line that says why.
+
+### Changed
+
+- **After a Windows update** the Overview says once which changes were applied again. When Windows was set back to an earlier version, Tunero leaves the changes that went with it alone.
 
 ### Fixed
 

@@ -169,6 +169,20 @@
                 </StackPanel>
             </ui:Card>
 
+            <!-- What the scans found and what Tunero did (history.jsonl), and the way to forget it -->
+            <ui:CardControl Padding="{StaticResource CardPadding}" Margin="0,4,0,0">
+                <ui:CardControl.Icon>
+                    <ui:SymbolIcon Symbol="History24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                </ui:CardControl.Icon>
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr History_Setting}" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr History_Hint}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:Button Content="{l:Tr History_Delete}" Command="{Binding DeleteHistoryCommand}" />
+            </ui:CardControl>
+
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Settings_Updates}" />
             <!-- The switch and the manual check in one card -->
             <ui:Card Padding="{StaticResource CardPadding}">

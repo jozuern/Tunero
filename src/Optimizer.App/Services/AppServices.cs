@@ -4,6 +4,7 @@ using Optimizer.App.ViewModels;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Findings.Checks;
+using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Tweaks;
@@ -28,7 +29,8 @@ public sealed class AppServices
         if (Elevation.IsElevated) DefaultProfileHive.UnloadLeftovers();
         RestorePoints = new RestorePointService(Context.Processes);
         Engine = new TweakEngine(Context, Store, RestorePoints, Optimizer.Core.Platform.AppInfo.Text, Os.Build, Os.BuildString);
-        Session = new ChangeSession(Engine, RestorePoints, ChangeLock.DataFolder);
+        History = HistoryFor(root, Elevation.IsElevated, sid);
+        Session = new ChangeSession(Engine, RestorePoints, ChangeLock.DataFolder, History);
 
         // bcdedit needs admin rights; without them the BCD part of F21 is reported as unknown.
         BcdValues = Elevation.IsElevated ? () => Context.Bcd.CurrentValues() : () => null;
@@ -49,9 +51,13 @@ public sealed class AppServices
         Context = context;
         RestorePoints = restorePoints;
         Engine = new TweakEngine(Context, Store, RestorePoints, Optimizer.Core.Platform.AppInfo.Text, Os.Build, Os.BuildString);
-        Session = new ChangeSession(Engine, RestorePoints, changeLock);
+        History = HistoryFor(store.Root, secure: false, elevation.SessionUserSid ?? elevation.ProcessUserSid);
+        Session = new ChangeSession(Engine, RestorePoints, changeLock, History);
         BcdValues = Elevation.IsElevated ? () => Context.Bcd.CurrentValues() : () => null;
     }
+
+    private HistoryRecorder HistoryFor(string root, bool secure, string? sid) =>
+        new(new HistoryStore(root, secure), Optimizer.Core.Platform.AppInfo.Text, Os.BuildString, sid, () => HistorySeed.Read(Store, Engine.Resolve));
 
     public ElevationInfo Elevation { get; }
     public BuildInfo Os { get; }
@@ -62,6 +68,12 @@ public sealed class AppServices
 
     /// <summary>The steps of every change, shared by the window (<see cref="ChangeRunner"/>) and the command line.</summary>
     public ChangeSession Session { get; }
+
+    /// <summary>
+    /// What Tunero did on this PC and what its scans found (history.jsonl in the data folder). The session records the changes
+    /// itself; a page records what it does outside the engine.
+    /// </summary>
+    public HistoryRecorder History { get; }
     public TweakCatalog Catalog => TweakCatalog.Current;
 
     /// <summary>The search over the catalog, tools, settings and the lists the pages load (built on the first search).</summary>

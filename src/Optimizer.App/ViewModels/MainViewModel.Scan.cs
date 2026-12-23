@@ -85,24 +85,26 @@ public sealed partial class MainViewModel
         SuggestedProfileText = _state.Suggested is { } s && s.Id != _state.Usage.Id && Profile is not null ? Loc.Instance.Format("Profile_Suggested", ProfileName(s)) : null;
     }
 
-    /// <summary>Applies every reset change again (one confirmation). Expert changes are left for the Changes page.</summary>
+    /// <summary>Applies every reset change again (one confirmation). What needs a confirmation of its own is left for the Changes page.</summary>
     [RelayCommand(CanExecute = nameof(CanChange))]
     private async Task ReapplyDriftAsync()
     {
-        var (safe, expert) = _state.DriftToReapply();
-        if (await ReapplyAsync(Runner, safe, expert) is not { } line) return;
+        var (safe, individually) = _state.DriftToReapply();
+        using var run = _services.History.BeginRun(reapply: true);
+        if (await ReapplyAsync(Runner, safe, individually) is not { } line) return;
         ShowResult(line.Text, line.Severity);
         ResultShowsChanges = safe.Count > 0;
     }
 
     /// <summary>
     /// Applies what can go together and returns the line to show after it, or null when the runner's own message stays: there
-    /// is nothing to add to it, or the batch did not run (cancelled, busy, no restore point). The note about the Expert
-    /// changes comes with the batch's result, not in its place: it hid a failure before anyone could read it.
+    /// is nothing to add to it, or the batch did not run (cancelled, busy, no restore point). The note about the changes left
+    /// out (<paramref name="individually"/>) names them and comes with the batch's result, not in its place: it hid a failure
+    /// before anyone could read it.
     /// </summary>
-    internal static async Task<ResultMessage?> ReapplyAsync(ChangeRunner runner, IReadOnlyList<TweakDefinition> safe, int expert)
+    internal static async Task<ResultMessage?> ReapplyAsync(ChangeRunner runner, IReadOnlyList<TweakDefinition> safe, IReadOnlyList<TweakDefinition> individually)
     {
-        var note = expert > 0 ? Loc.Instance.Format("Drift_ExpertIndividually", expert) : null;
+        var note = individually.Count > 0 ? Loc.Instance.Format("Drift_Individually", string.Join("; ", individually.Select(runner.Title))) : null;
         if (safe.Count == 0) return note is null ? null : new ResultMessage(note, InfoBarSeverity.Informational);
         using var reported = new ReportedResults(runner);
         var results = await runner.ApplyBatchAsync(safe, Loc.Instance["Drift_ApplyAgain"], Loc.Instance["Drift_ConfirmIntro"]);
@@ -114,9 +116,12 @@ public sealed partial class MainViewModel
     [RelayCommand(CanExecute = nameof(CanChange))]
     private async Task ReapplyRecordAsync(string tweakId)
     {
+        using var run = _services.History.BeginRun(reapply: true);
         if (ResolveTweak(tweakId) is { } t) await Runner.ApplyAsync(t);
     }
 
-    private string DriftReason(DriftItem d) =>
-        d.WindowsUpdatedSince ? Loc.Instance.Format("Drift_ResetUpdate", d.AppliedOn, d.Current) : Loc.Instance["Drift_ResetOther"];
+    private static string DriftReason(DriftItem d) =>
+        d.WindowsUpdatedSince ? Loc.Instance.Format("Drift_ResetUpdate", d.AppliedOn, d.Current)
+        : d.WindowsSetBack ? Loc.Instance.Format("Drift_ResetSetBack", d.Current, d.AppliedOn)
+        : Loc.Instance["Drift_ResetOther"];
 }

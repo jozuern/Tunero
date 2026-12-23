@@ -9,6 +9,7 @@ using Optimizer.Core.Apps;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
+using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Startup;
@@ -261,7 +262,8 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     /// Runs sfc or DISM as the page's work (<see cref="PageViewModel.IsWorking"/>), so the quick fixes wait while it runs
     /// and the System files buttons wait while a quick fix runs, as every card on the page does.
     /// </summary>
-    private async Task RunToolAsync(Func<Optimizer.Core.Actions.IProcessRunner, IProgress<string>, CancellationToken, Task<int>> run, string title)
+    /// <param name="fix">The repair's name in the history; null for a scan that repairs nothing.</param>
+    private async Task RunToolAsync(Func<Optimizer.Core.Actions.IProcessRunner, IProgress<string>, CancellationToken, Task<int>> run, string title, string? fix)
     {
         _toolCancel = new CancellationTokenSource();
         var token = _toolCancel.Token;
@@ -281,6 +283,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
                 try
                 {
                     var code = await run(ToolRunner, output.Progress, token);
+                    if (fix is not null) await Task.Run(() => services.History.QuickFixRan(fix, code == 0));
                     output.Add(Loc.Instance.Format("Health_ExitCode", code));
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -297,9 +300,9 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         }
     }
 
-    [RelayCommand] private Task SfcAsync() => RunToolAsync(SystemRepair.ScanNowAsync, Loc.Instance["Work_Sfc"]);
-    [RelayCommand] private Task DismScanAsync() => RunToolAsync(SystemRepair.ScanHealthAsync, Loc.Instance["Work_DismScan"]);
-    [RelayCommand] private Task DismRestoreAsync() => RunToolAsync(SystemRepair.RestoreHealthAsync, Loc.Instance["Work_DismRestore"]);
+    [RelayCommand] private Task SfcAsync() => RunToolAsync(SystemRepair.ScanNowAsync, Loc.Instance["Work_Sfc"], OtherFixes.Sfc);
+    [RelayCommand] private Task DismScanAsync() => RunToolAsync(SystemRepair.ScanHealthAsync, Loc.Instance["Work_DismScan"], null);
+    [RelayCommand] private Task DismRestoreAsync() => RunToolAsync(SystemRepair.RestoreHealthAsync, Loc.Instance["Work_DismRestore"], OtherFixes.DismRestore);
     [RelayCommand] private void StopTool() => _toolCancel?.Cancel();
 
     [RelayCommand]
@@ -314,6 +317,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         {
             var steps = await Task.Run(() => UpdateRepair.Run(services.Context.Processes, services.Context.Services, progress));
             var ok = steps.All(s => s.Ok);
+            await Task.Run(() => services.History.QuickFixRan(OtherFixes.UpdateRepair, ok));
             Owner.ShowResult(ok ? Loc.Instance["Repair_Done"] : Loc.Instance["Repair_Partial"], ok ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Warning);
         });
     }
@@ -323,7 +327,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     {
         if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Quick_ExplorerTitle"], Loc.Instance["Quick_ExplorerText"], Loc.Instance["Quick_Explorer"])) return;
-        await RunWorkAsync("restart explorer", () => RestartExplorerCoreAsync(null, Loc.Instance["Quick_ExplorerRestarted"]));
+        await RunWorkAsync("restart explorer", () => RestartExplorerCoreAsync(OtherFixes.Explorer, null, Loc.Instance["Quick_ExplorerRestarted"]));
     }
 
     /// <summary>
@@ -341,7 +345,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Quick_IconCache"], Loc.Instance["Quick_IconCacheConfirm"], Loc.Instance["Quick_IconCacheAction"])) return;
         var local = Path.Combine(profile, "AppData", "Local");
-        await RunWorkAsync("reset icon cache", () => RestartExplorerCoreAsync(() =>
+        await RunWorkAsync("reset icon cache", () => RestartExplorerCoreAsync(OtherFixes.IconCache, () =>
         {
             // The user's own folder: each file is deleted only through a handle that resolves to that very file (no link
             // swapped in). One still open in another program stays and is named in the result, the others go.
@@ -354,7 +358,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     /// Runs after Explorer ended and before it starts again; an exception is shown and Explorer still starts. What it
     /// returns, if anything, replaces <paramref name="done"/> as the result.
     /// </param>
-    private async Task RestartExplorerCoreAsync(Func<(string Text, Wpf.Ui.Controls.InfoBarSeverity Severity)?>? whileStopped, string done)
+    private async Task RestartExplorerCoreAsync(string fix, Func<(string Text, Wpf.Ui.Controls.InfoBarSeverity Severity)?>? whileStopped, string done)
     {
         // Only Explorer of this session: the elevated taskkill would otherwise end it for every signed-in user, and it is
         // started again only for this one.
@@ -377,6 +381,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         }
         // Explorer must run as the signed-in user, never elevated.
         var path = DeElevatedLauncher.Open(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), null, services.Elevation);
+        await Task.Run(() => services.History.QuickFixRan(fix, failure is null));
         if (path == DeElevatedLauncher.Path.Failed) Owner.ShowResult(Loc.Instance["Quick_ExplorerManual"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
         else if (failure is not null) Owner.ShowResult(Loc.Instance.Format("Result_Error", failure), Wpf.Ui.Controls.InfoBarSeverity.Error);
         else if (result is { } r) Owner.ShowResult(r.Text, r.Severity);
@@ -399,6 +404,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
                 Owner.ShowResult(Loc.Instance["Apps_NoWinget"], Wpf.Ui.Controls.InfoBarSeverity.Error);
                 return;
             }
+            await Task.Run(() => services.History.QuickFixRan(fix.Id, ok));
             ShowQuickResult(ok, Loc.Instance[$"Quick_{fix.Id}Done"], output);
             // A report worth reading (chkdsk, reagentc) stays in the card that ran it; the result bar closes by itself.
             if (ok && fix.ShowOutput) row.Output = string.Join("\n", output.Trim().Split('\n').Select(l => l.TrimEnd()).TakeLast(8));

@@ -74,6 +74,14 @@ public sealed record Finding
     public IReadOnlyList<string> Effects { get; init; } = [];
     public bool Critical { get; init; }
 
+    /// <summary>
+    /// How bad the result is, in a few steps of the check's own scale (higher is worse), where the value behind it moves:
+    /// free space, unexpected shutdowns, drive wear, battery capacity, throttling. An ignored result that reaches a worse
+    /// step shows again (<see cref="IgnoredResults"/>), and the history compares it. Null: the check has no steps. The
+    /// steps are stored with ignored results and scans, so a check may add finer ones only above the ones it has.
+    /// </summary>
+    public int? Severity { get; init; }
+
     /// <summary>Variant of the explanation, e.g. "slotLimited" vs "trainedDown" (selects a ":::variant" block in the page).</summary>
     public string? Variant { get; init; }
 

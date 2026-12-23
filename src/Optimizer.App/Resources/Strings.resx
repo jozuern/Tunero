@@ -75,6 +75,29 @@
   <data name="Settings_Diagnostics" xml:space="preserve"><value>Diagnostics</value></data>
   <data name="Headline_Scanning" xml:space="preserve"><value>Scanning</value></data>
   <data name="LastScan" xml:space="preserve"><value>Last scan {0}</value></data>
+  <data name="When_TodayAt" xml:space="preserve"><value>today at {0}</value></data>
+  <data name="When_YesterdayAt" xml:space="preserve"><value>yesterday at {0}</value></data>
+  <data name="When_DayAt" xml:space="preserve"><value>on {0} at {1}</value></data>
+  <data name="When_Today" xml:space="preserve"><value>today</value></data>
+  <data name="When_Yesterday" xml:space="preserve"><value>yesterday</value></data>
+  <data name="When_Day" xml:space="preserve"><value>on {0}</value></data>
+  <data name="Since_Title" xml:space="preserve"><value>Since your last visit {0}</value></data>
+  <data name="Since_BiosAndMemory" xml:space="preserve"><value>The BIOS changed from {0} to {1}, and the memory now runs at {3} instead of {2} MT/s. A BIOS update can turn XMP or EXPO off.</value></data>
+  <data name="Since_MemorySlower" xml:space="preserve"><value>The memory now runs at {1} instead of {0} MT/s.</value></data>
+  <data name="Since_NewProblem" xml:space="preserve"><value>New problem: {0}</value></data>
+  <data name="Since_Worse" xml:space="preserve"><value>Got worse: {0}</value></data>
+  <data name="Since_DisplaySlower" xml:space="preserve"><value>{0} now runs at {2} instead of {1} Hz.</value></data>
+  <data name="Since_LessMemory" xml:space="preserve"><value>Windows now finds {1} GB of memory instead of {0} GB.</value></data>
+  <data name="Since_Solved" xml:space="preserve"><value>No longer a problem: {0}</value></data>
+  <data name="Since_LessFreeSpace" xml:space="preserve"><value>{0} has {1} less free space; {2} are still free.</value></data>
+  <data name="Since_NewStartup" xml:space="preserve"><value>New programs at sign-in: {0}</value></data>
+  <data name="Since_NewStartupOne" xml:space="preserve"><value>New program at sign-in: {0}</value></data>
+  <data name="Since_NewDisplay" xml:space="preserve"><value>New display: {0}, runs at {1} Hz.</value></data>
+  <data name="Since_NewDisplayBelow" xml:space="preserve"><value>New display: {0}, runs at {1} of {2} Hz.</value></data>
+  <data name="Since_GraphicsDriver" xml:space="preserve"><value>Graphics driver for {0}: now {2}, before {1}.</value></data>
+  <data name="Since_Bios" xml:space="preserve"><value>BIOS: now {1}, before {0}.</value></data>
+  <data name="Since_NewCheck" xml:space="preserve"><value>First reported by this version of Tunero: {0}</value></data>
+  <data name="Since_Windows" xml:space="preserve"><value>Windows: now {1}, before {0}.</value></data>
   <data name="Scan_Idle" xml:space="preserve"><value>Ready</value></data>
   <data name="Empty_List" xml:space="preserve"><value>Nothing to do here. Turn on “Show passed checks” to see every check.</value></data>
   <data name="Nav_Tweaks" xml:space="preserve"><value>Tweaks</value></data>
@@ -124,11 +147,18 @@
   <data name="Settings_SectionInstall" xml:space="preserve"><value>Installation</value></data>
   <data name="Settings_ExpertHint" xml:space="preserve"><value>Shows changes that weaken security for more performance or edit the boot configuration. They are never recommended automatically. Leave it off unless you know you need one of them.</value></data>
   <data name="Settings_Reapply" xml:space="preserve"><value>Apply my changes again when Windows resets them</value></data>
-  <data name="Reapply_Hint" xml:space="preserve"><value>Two minutes after you sign in, Tunero applies again what an update reset (a scheduled task with administrator rights; nothing keeps running). Expert changes are left for you.</value></data>
+  <data name="Reapply_Hint" xml:space="preserve"><value>Two minutes after you sign in, Tunero applies again what an update reset (a scheduled task with administrator rights; nothing keeps running). Previews, Expert changes and changes that can affect anti-cheats are left for you; the Overview names them.</value></data>
   <data name="Reapply_NotHere" xml:space="preserve"><value>Available in the installed Tunero running as administrator.</value></data>
   <data name="Reapply_OtherAccount" xml:space="preserve"><value>Available when the signed-in account itself runs Tunero as administrator: the task runs for that account.</value></data>
   <data name="Reapply_UserFolder" xml:space="preserve"><value>Available when Tunero is installed in Program Files (Install in Program Files, above) or installed with winget or Chocolatey for all users: the task starts it with administrator rights without asking.</value></data>
   <data name="Settings_Data" xml:space="preserve"><value>Data folder</value></data>
+  <data name="History_Setting" xml:space="preserve"><value>History</value></data>
+  <data name="History_Hint" xml:space="preserve"><value>What each scan found and what Tunero did on this PC, so that a later visit can say what is new. Kept for up to two years, only on this PC.</value></data>
+  <data name="History_Delete" xml:space="preserve"><value>Delete history</value></data>
+  <data name="History_DeleteTitle" xml:space="preserve"><value>Delete the history?</value></data>
+  <data name="History_DeleteText" xml:space="preserve"><value>Tunero forgets its earlier scans and the list of what it did on this PC, for every Windows account. Your changes stay as they are, and you can still undo them.</value></data>
+  <data name="History_Deleted" xml:space="preserve"><value>History deleted.</value></data>
+  <data name="History_DeleteFailed" xml:space="preserve"><value>The history could not be deleted right now. Try again in a moment.</value></data>
   <data name="Expert_ConfirmTitle" xml:space="preserve"><value>Turn on Expert mode?</value></data>
   <data name="Expert_ConfirmText" xml:space="preserve"><value>Expert mode shows changes that can weaken Windows security or change how Windows starts. Each one is backed up and explained.</value></data>
   <data name="Expert_ConfirmWarningTitle" xml:space="preserve"><value>Some anti-cheats refuse to run without these protections</value></data>
@@ -1100,6 +1130,8 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Drift_BannerOther" xml:space="preserve">
     <value>These changes are no longer in place, changed back by Windows or another program: {0}.</value>
   </data>
+  <data name="Drift_BannerSetBack" xml:space="preserve"><value>Windows was set back to an earlier version ({0}). These changes are no longer in place, and Tunero leaves them that way: {1}. On Changes you can apply each one again or undo it.</value></data>
+  <data name="Drift_ShowChanges" xml:space="preserve"><value>Open Changes</value></data>
   <data name="Drift_More" xml:space="preserve">
     <value>and {0} more</value>
   </data>
@@ -1109,18 +1141,23 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Drift_ConfirmIntro" xml:space="preserve">
     <value>These changes were reset since Tunero applied them. The original values from before the first change stay saved, so undo still restores them.</value>
   </data>
-  <data name="Drift_ExpertIndividually" xml:space="preserve">
-    <value>Expert changes not applied again automatically: {0}. Apply them one by one on the Changes page.</value>
+  <data name="Drift_Individually" xml:space="preserve">
+    <value>Not applied again here, because each needs its own confirmation: {0}. Apply them one by one on the Changes page.</value>
   </data>
   <data name="Drift_ResetUpdate" xml:space="preserve">
     <value>Reset after the Windows update from {0} to {1}</value>
   </data>
+  <data name="Drift_ResetSetBack" xml:space="preserve"><value>No longer in place since Windows was set back to {0} (before: {1})</value></data>
   <data name="Drift_ResetOther" xml:space="preserve">
     <value>Reset by Windows or another program</value>
   </data>
   <data name="WinUpdated_AllGood" xml:space="preserve">
     <value>Windows was updated from {0} to {1}. Every change made by Tunero is still in place. Changes: {2}.</value>
   </data>
+  <data name="Reapplied_Many" xml:space="preserve"><value>Windows was updated to {0}. It had reset {1} changes, and Tunero applied them again {2}: {3}.</value></data>
+  <data name="Reapplied_One" xml:space="preserve"><value>Windows was updated to {0}. It had reset one change, and Tunero applied it again {1}: {2}.</value></data>
+  <data name="Reapplied_AlsoFailed" xml:space="preserve"><value>Tunero could not apply these again: {0}.</value></data>
+  <data name="Reapplied_OnlyFailed" xml:space="preserve"><value>Windows was updated to {0}. Tunero tried {1} to apply again what the update had reset, and could not: {2}.</value></data>
   <data name="Startup_ScriptHost" xml:space="preserve">
     <value>Starts a script host (PowerShell, cmd, mshta or similar). The program itself is signed by Microsoft, but the command line decides what runs: malware often starts this way, some legitimate tools do too. Check the command: if you do not know what it starts, search for the command online before you keep the entry.</value>
   </data>
@@ -1204,6 +1241,8 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Findings_IgnoredCount" xml:space="preserve"><value>Ignored results: {0}. Show or hide them</value></data>
   <data name="Findings_IgnoredResult" xml:space="preserve"><value>Ignored: {0}. It no longer counts in the score; Stop ignoring brings it back.</value></data>
   <data name="Findings_UnignoredResult" xml:space="preserve"><value>Shown again: {0}.</value></data>
+  <data name="Findings_ShownAgain" xml:space="preserve"><value>Shown again: it got worse since you ignored it {0}.</value></data>
+  <data name="Findings_ShownAgainUndated" xml:space="preserve"><value>Shown again: it got worse since you ignored it.</value></data>
   <data name="Tweaks_Ignore" xml:space="preserve"><value>Ignore this recommendation</value></data>
   <data name="Tweaks_GroupIgnored" xml:space="preserve"><value>Ignored recommendations</value></data>
   <data name="Tweaks_IgnoredCount" xml:space="preserve"><value>Ignored recommendations: {0}. Show them</value></data>

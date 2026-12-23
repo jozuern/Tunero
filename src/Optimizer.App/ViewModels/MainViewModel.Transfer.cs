@@ -96,6 +96,8 @@ public sealed partial class MainViewModel
             return;
         }
         using var reported = new ReportedResults(Runner);
+        // The batch, the changes with their own confirmation and the removed apps are one import in the history.
+        using var run = _services.History.BeginRun();
         var hasSkipped = plan.AlreadyOn + plan.NotForThisPc + plan.Unknown > 0;
         if (await ImportAsync(Runner, _dialogs, plan, hasSkipped ? skipped : null, () => RemoveImportedAppsAsync(plan.Apps), reported) is not { } line) return;
         ShowResult(line.Text, line.Severity);
@@ -162,7 +164,7 @@ public sealed partial class MainViewModel
         if (!_dialogs.Ask(Loc.Instance["Transfer_AppsTitle"], question, Loc.Instance["Debloat_Remove"])) return null;
         IReadOnlyList<(string Name, string Error)> failed = [];
         var ran = await Runner.RunExclusiveAsync("import remove apps", async () =>
-            failed = await AppRemoval.RunAsync(new Optimizer.Core.Debloat.DebloatService(_services.Context.Processes, AppServices.DataFolder), apps, lang));
+            failed = await AppRemoval.RunAsync(new Optimizer.Core.Debloat.DebloatService(_services.Context.Processes, AppServices.DataFolder), apps, lang, _services.History));
         if (!ran) return null;
         await Debloat.ReloadAsync();
         return new ResultMessage(Loc.Instance.Format("Transfer_AppsRemoved", apps.Count - failed.Count) + (failed.Count > 0 ? " " + string.Join("; ", failed.Select(f => $"{f.Name}: {f.Error}")) : ""),

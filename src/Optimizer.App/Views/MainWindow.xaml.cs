@@ -26,6 +26,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         _vm = vm;
         DataContext = vm;
         Nav.SetServiceProvider(this);
+        // Left open over midnight, "Last scan today" would be wrong when the user comes back.
+        Activated += (_, _) => vm.ShowLastScan();
         Nav.Navigated += (_, e) =>
         {
             if (_syncing || e.Page is null) return;

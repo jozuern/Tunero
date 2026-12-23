@@ -60,7 +60,7 @@ public partial class App
         if (double.TryParse(args.Value("--height"), CultureInfo.InvariantCulture, out var height)) window.Height = Math.Max(window.MinHeight, height);
         if (args.Value("--select") is { } id)
             vm.SelectedItem = vm.Findings.Concat(vm.AdvisorItems).Append(vm.GameAccess).FirstOrDefault(i => i?.Finding.Id == id);
-        if (args.Value("--preview-drift") is "on") vm.PreviewDrift();
+        if (args.Value("--preview-drift") is { } drift) vm.PreviewDrift(setBack: drift == "setback");
         if (Version.TryParse(args.Value("--update-shot"), out var newer)) vm.PreviewUpdateFound(newer);
         // The setup screen, or (card) Settings' Install entry, which the Debug exe would not offer (not elevated, not signed).
         if (args.Value("--setup-shot") is { } setupShot)

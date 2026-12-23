@@ -45,28 +45,30 @@ public sealed class ReportedResultsTests : IDisposable
     }
 
     private string Failed => Loc.Instance.Format("Result_BatchFailedNames", _fx.Runner.Title(_bad));
-    private static string ExpertNote => Loc.Instance.Format("Drift_ExpertIndividually", 1);
+    /// <summary>A preview, which "Apply again" leaves out as it does an Expert change: the note names it.</summary>
+    private static readonly TweakDefinition Preview = TweakCatalog.Current.Visible.First(t => t.Preview);
+    private string PreviewNote => Loc.Instance.Format("Drift_Individually", _fx.Runner.Title(Preview));
 
     [Fact]
-    public void ApplyAgainKeepsAFailureNextToTheExpertNote() => SingleThread.Run(async () =>
+    public void ApplyAgainKeepsAFailureNextToTheNote() => SingleThread.Run(async () =>
     {
-        var line = await MainViewModel.ReapplyAsync(_fx.Runner, [_good, _bad], expert: 1);
+        var line = await MainViewModel.ReapplyAsync(_fx.Runner, [_good, _bad], [Preview]);
         Assert.NotNull(line);
         Assert.Contains(Failed, line.Text, StringComparison.Ordinal);
-        Assert.EndsWith(ExpertNote, line.Text, StringComparison.Ordinal);
+        Assert.EndsWith(PreviewNote, line.Text, StringComparison.Ordinal);
         Assert.Equal(InfoBarSeverity.Warning, line.Severity);
     });
 
     [Fact]
     public void ApplyAgainLeavesTheRunnersMessageWhereThereIsNothingToAdd() => SingleThread.Run(async () =>
     {
-        // Only Expert changes were reset: the note is the whole answer.
-        Assert.Equal(new ResultMessage(ExpertNote, InfoBarSeverity.Informational), await MainViewModel.ReapplyAsync(_fx.Runner, [], expert: 1));
-        // No Expert change: the runner's result says it all.
-        Assert.Null(await MainViewModel.ReapplyAsync(_fx.Runner, [_good], expert: 0));
+        // Only changes with a confirmation of their own were reset: the note is the whole answer.
+        Assert.Equal(new ResultMessage(PreviewNote, InfoBarSeverity.Informational), await MainViewModel.ReapplyAsync(_fx.Runner, [], [Preview]));
+        // None of those: the runner's result says it all.
+        Assert.Null(await MainViewModel.ReapplyAsync(_fx.Runner, [_good], []));
         // Refused or cancelled: its reason stays, without a note as if something had been applied.
         _fx.Dialogs.ConfirmApplyResult = null;
-        Assert.Null(await MainViewModel.ReapplyAsync(_fx.Runner, [_good], expert: 1));
+        Assert.Null(await MainViewModel.ReapplyAsync(_fx.Runner, [_good], [Preview]));
     });
 
     private async Task<(ResultMessage? Line, bool Changed)> Import(ImportPlan plan, string? skipped, ResultMessage? removal = null)
@@ -133,8 +135,10 @@ public sealed class ReportedResultsTests : IDisposable
         var folder = TestFolders.Create("app-removal");
         try
         {
-            Assert.Equal([("Notes", "in use")], await AppRemoval.RunAsync(new DebloatService(_fx.Pc.Processes, folder), apps, "en"));
+            Assert.Equal([("Notes", "in use")], await AppRemoval.RunAsync(new DebloatService(_fx.Pc.Processes, folder), apps, "en", _fx.Services.History));
             Assert.Equal(2, runs);
+            // Only the app that went is in the history.
+            Assert.Equal("Contoso.Radio", Assert.IsType<Optimizer.Core.History.AppRemovedRecord>(Assert.Single(_fx.Services.History.Read())).Name);
             Assert.Contains(Optimizer.Core.Logging.Log.Snapshot(50), e => e.Source == "debloat" && e.Message.Contains("Contoso.Notes not removed: in use", StringComparison.Ordinal));
         }
         finally

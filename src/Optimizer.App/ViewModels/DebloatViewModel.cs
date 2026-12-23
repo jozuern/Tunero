@@ -5,6 +5,7 @@ using Optimizer.App.Services;
 using Optimizer.Core;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Docs;
+using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Network;
 using Optimizer.Core.Tweaks;
@@ -74,16 +75,25 @@ internal static class AppRemoval
             ? question + "\n\n" + Loc.Instance.Format("Debloat_ConfirmSelectedNoStore", string.Join(", ", noStore))
             : question;
 
+    /// <summary>Removes the app, records it in the history when it went, and returns the error otherwise.</summary>
+    public static Task<string?> RemoveAsync(Optimizer.Core.Debloat.DebloatService service, HistoryRecorder history, Optimizer.Core.Debloat.InstalledAppx app,
+        Optimizer.Core.Debloat.AppxEntry? entry = null) => Task.Run(() =>
+    {
+        var error = service.Remove(app, entry);
+        if (error is null) history.AppRemoved(app.Name);
+        return error;
+    });
+
     /// <summary>Removes the apps and returns those that failed, each logged with its reason; one failure does not stop the others.</summary>
     public static async Task<IReadOnlyList<(string Name, string Error)>> RunAsync(Optimizer.Core.Debloat.DebloatService service,
-        IReadOnlyList<Optimizer.Core.Debloat.DebloatItem> apps, string lang, WorkProgress.Scope? scope = null)
+        IReadOnlyList<Optimizer.Core.Debloat.DebloatItem> apps, string lang, HistoryRecorder history, WorkProgress.Scope? scope = null)
     {
         var failed = new List<(string Name, string Error)>();
         for (var i = 0; i < apps.Count; i++)
         {
             var app = apps[i];
             scope?.Step(i, apps.Count, app.Entry.Label(lang));
-            if (await Task.Run(() => service.Remove(app.Installed, app.Entry)) is not { } error) continue;
+            if (await RemoveAsync(service, history, app.Installed, app.Entry) is not { } error) continue;
             failed.Add((app.Entry.Label(lang), error));
             Log.Warn("debloat", $"{app.Entry.Name} not removed: {error}");
         }
@@ -287,7 +297,7 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
         if (!dialogs.Ask(Loc.Instance.Format("Debloat_ConfirmTitle", row.Name), Loc.Instance.Format("Debloat_UnreviewedConfirm", row.Name), Loc.Instance["Debloat_Remove"])) return;
         await RunWorkAsync($"remove unreviewed {row.Name}", async () =>
         {
-            var error = await Task.Run(() => Service.Remove(row.App));
+            var error = await AppRemoval.RemoveAsync(Service, services.History, row.App);
             Owner.ShowResult(error is null ? Loc.Instance.Format("Debloat_Removed", row.Name) : Loc.Instance.Format("Result_Error", error),
                 error is null ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Error);
         });
@@ -304,7 +314,7 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
                 Loc.Instance["Debloat_Remove"])) return;
         await RunWorkAsync($"remove {item.Item.Entry.Name}", async () =>
         {
-            var error = await Task.Run(() => Service.Remove(item.Item.Installed, item.Item.Entry));
+            var error = await AppRemoval.RemoveAsync(Service, services.History, item.Item.Installed, item.Item.Entry);
             Owner.ShowResult(error is null ? Loc.Instance.Format("Debloat_Removed", item.Name) : Loc.Instance.Format("Result_Error", error),
                 error is null ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Error);
         });
@@ -325,7 +335,7 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
         if (!dialogs.Ask(Loc.Instance["Debloat_ConfirmSelectedTitle"], text, Loc.Instance["Debloat_Remove"])) return;
         IReadOnlyList<(string Name, string Error)> failed = [];
         var ran = await RunWorkAsync("remove selected apps", Loc.Instance["Debloat_Removing"],
-            async scope => failed = await AppRemoval.RunAsync(Service, apps, Lang, scope));
+            async scope => failed = await AppRemoval.RunAsync(Service, apps, Lang, services.History, scope));
         var removed = apps.Count - failed.Count;
         if (ran)
             Owner.ShowResult(failed.Count == 0 ? Loc.Instance.Format("Debloat_RemovedCount", removed) : Loc.Instance.Format("Debloat_RemovedSome", removed, string.Join(", ", failed.Select(f => f.Name))),

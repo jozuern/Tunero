@@ -63,6 +63,19 @@ public sealed class TweakBackup
     /// </summary>
     public string? KeptOnVersion { get; set; }
 
+    /// <summary>
+    /// Windows version on which a scan first found this change gone (null while it is in place, cleared by the next apply).
+    /// What reset it is judged by this version, not by the one of a later scan: a change that went with a restore point, or
+    /// that the user turned back, is not an update's doing because an update follows.
+    /// </summary>
+    public string? GoneOnVersion { get; set; }
+
+    /// <summary>
+    /// The run that made the change (<see cref="History.HistoryRecorder.RunId"/>): changes applied together share it. Null
+    /// in backups of 1.x. A reset change that is applied again keeps the run it was made in.
+    /// </summary>
+    public string? RunId { get; set; }
+
     /// <summary>Set for tweaks that take effect after a restart; cleared once the boot time changes.</summary>
     public DateTimeOffset? PendingRestartSince { get; set; }
 
@@ -355,7 +368,7 @@ public sealed class BackupStore
     {
         var file = FileFor(tweakId);
         if (!File.Exists(file)) return;
-        File.Move(file, Path.Combine(HistoryFolder, $"{Sanitize(tweakId)}-{DateTime.Now:yyyyMMdd-HHmmss}.json"), overwrite: true);
+        File.Move(file, Path.Combine(HistoryFolder, $"{Sanitize(tweakId)}-{DateTime.Now.ToString(ArchiveStamp, System.Globalization.CultureInfo.InvariantCulture)}.json"), overwrite: true);
         // A second copy of this account's backup (written by a version that kept both) would surface as a change that is
         // still applied.
         var shared = FileIn(BackupFolder, tweakId);
@@ -363,6 +376,28 @@ public sealed class BackupStore
             File.Move(shared, Path.Combine(HistoryFolder, $"{Sanitize(tweakId)}-{DateTime.Now:yyyyMMdd-HHmmss}-shared.json"), overwrite: true);
         PruneHistory();
     }
+
+    /// <summary>
+    /// The backups of undone changes with the time of the undo, for the history's first lines (<see cref="History.HistorySeed"/>).
+    /// Read only: a file that cannot be read is passed over, not moved.
+    /// </summary>
+    internal IReadOnlyList<(TweakBackup Backup, DateTimeOffset Undone)> Archived()
+    {
+        var found = new List<(TweakBackup, DateTimeOffset)>();
+        foreach (var file in new DirectoryInfo(HistoryFolder).EnumerateFiles("*.json"))
+        {
+            // "<id>-20261014-181500.json"; "-shared" marks the second copy of the same undo.
+            var name = Path.GetFileNameWithoutExtension(file.Name);
+            if (name.EndsWith("-shared", StringComparison.Ordinal) || !Trusted(file.FullName) || Read(file.FullName) is not { Format: <= BackupFormat.Current } backup) continue;
+            var stamp = name.Length > ArchiveStamp.Length ? name[^ArchiveStamp.Length..] : "";
+            found.Add((backup, DateTime.TryParseExact(stamp, ArchiveStamp, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var at)
+                ? new DateTimeOffset(at) : backup.LastApplied));
+        }
+        return found;
+    }
+
+    /// <summary>The time in the name of an archived backup.</summary>
+    private const string ArchiveStamp = "yyyyMMdd-HHmmss";
 
     /// <summary>Undone changes kept in the history folder; older ones are deleted so it does not grow with every undo.</summary>
     public const int KeptHistory = 500;

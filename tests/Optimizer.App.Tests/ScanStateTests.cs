@@ -706,7 +706,7 @@ public sealed class ScanStateTests
         await state.ScanAsync();
         var (together, individually) = state.DriftToReapply();
         Assert.Equal([safe], together);
-        Assert.Equal(2, individually);
+        Assert.Equal([expert, bootCritical], individually);
     });
 
     [Fact]
@@ -716,7 +716,7 @@ public sealed class ScanStateTests
         await state.ScanAsync();
         var (together, individually) = state.DriftToReapply();
         Assert.Empty(together);
-        Assert.Equal(0, individually);
+        Assert.Empty(individually);
     });
 
     [Fact]

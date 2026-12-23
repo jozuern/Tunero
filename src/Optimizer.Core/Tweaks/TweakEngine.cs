@@ -64,6 +64,12 @@ public sealed record ApplyOptions
 
     /// <summary>Called right before the restore point is made, which can take a minute (the progress banner says so).</summary>
     public Action? RestorePointStarting { get; init; }
+
+    /// <summary>The run the change belongs to (<see cref="TweakBackup.RunId"/>); <see cref="ChangeSession"/> sets it.</summary>
+    public string? RunId { get; init; }
+
+    /// <summary>The change is applied again after a reset: its backup keeps the run it was made in.</summary>
+    public bool Reapplies { get; init; }
 }
 
 public enum ApplyOutcome { Applied, AppliedIneffective, Blocked, NeedsRestorePointDecision, Failed, NothingToDo }
@@ -89,16 +95,41 @@ public sealed record RevertResult(bool Success, IReadOnlyList<string> AlreadyRev
 /// <summary>
 /// A change this app made that is no longer in place. <see cref="AppliedOn"/>: the Windows version it was last known to be
 /// in place on (its last apply, or a later scan that still found it, <see cref="TweakBackup.KeptOnVersion"/>).
-/// <see cref="WindowsUpdatedSince"/>: the version (build and update revision) differs from that one, so an update is the
-/// likely cause.
+/// <see cref="Current"/>: the one it was first found gone on (<see cref="TweakBackup.GoneOnVersion"/>), else the PC's version now.
 /// </summary>
 public sealed record DriftItem(TweakDefinition Tweak, TweakBackup Backup, string? AppliedOn, string Current)
 {
-    public bool WindowsUpdatedSince => IsOtherVersion(AppliedOn, Current);
+    /// <summary>The version (build and update revision) was newer when the change was found gone: an update is the likely cause.</summary>
+    public bool WindowsUpdatedSince => Order(AppliedOn, Current) > 0;
+
+    /// <summary>
+    /// The version was older: Windows was set back (System Restore, an uninstalled update), and the changes made since went
+    /// with it. The user did that, often because something was broken, so nothing puts them back without being asked.
+    /// </summary>
+    public bool WindowsSetBack => Order(AppliedOn, Current) < 0;
 
     /// <summary>True when <paramref name="current"/> is another Windows version than <paramref name="on"/> (a build number alone compares by build).</summary>
-    public static bool IsOtherVersion(string? on, string current) =>
-        on is not null && !string.Equals(on, on.Contains('.') ? current : current.Split('.')[0], StringComparison.Ordinal);
+    public static bool IsOtherVersion(string? on, string current) => Order(on, current) is not (null or 0);
+
+    /// <summary>True when <paramref name="current"/> is a newer Windows version than <paramref name="on"/>.</summary>
+    public static bool IsNewerVersion(string? on, string current) => Order(on, current) > 0;
+
+    /// <summary>
+    /// Whether <paramref name="current"/> is newer (1), the same (0) or older (-1) than <paramref name="on"/>; null when one
+    /// of them is not known or not a version.
+    /// </summary>
+    internal static int? Order(string? on, string current)
+    {
+        if (Parts(on) is not { } a || Parts(current) is not { } b) return null;
+        return a.Build != b.Build || a.Revision is null || b.Revision is null ? b.Build.CompareTo(a.Build) : b.Revision.Value.CompareTo(a.Revision.Value);
+
+        static (int Build, int? Revision)? Parts(string? version)
+        {
+            var parts = (version ?? "").Split('.');
+            var numbers = parts.Select(p => int.TryParse(p, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : -1).ToList();
+            return numbers.Contains(-1) || numbers.Count > 2 ? null : (numbers[0], numbers.Count == 2 ? numbers[1] : null);
+        }
+    }
 }
 
 /// <summary>
@@ -497,7 +528,7 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         if (!_restorePointDone && !options.WithoutRestorePoint && t.Id != RestorePointFrequencyTweak)
         {
             options.RestorePointStarting?.Invoke();
-            var ok = await EnsureRestorePointAsync(facts);
+            var ok = await EnsureRestorePointAsync(facts, options);
             if (!ok && !options.ContinueWithoutRestorePoint) return new ApplyResult(ApplyOutcome.NeedsRestorePointDecision, changes);
             _restorePointDone = true;
         }
@@ -558,10 +589,11 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
             }
             catch (Exception ex)
             {
-                return RollBack(t, changes, backup, done, a, ex, before, added, DropRunExports);
+                return RollBack(t, changes, backup, done, a, ex, before, added, DropRunExports, options);
             }
         }
 
+        NoteRun(backup, options);
         var saved = RecordApplied(t, backup, done, pendingUndo);
 
         // The data lets the Changes page show the line in the UI language; the message stays English for the log file.
@@ -571,6 +603,12 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         // Verify: re-read every action. "afterRestart" tweaks are confirmed on the next scan after a reboot.
         var ineffective = t.Verify != "afterRestart" && done.Any(a => !a.TakesEffectAfterRestart && SafeState(a) != ActionState.Applied);
         return new ApplyResult(ineffective ? ApplyOutcome.AppliedIneffective : ApplyOutcome.Applied, changes, BackupNotUpdated: !saved);
+    }
+
+    /// <summary>Notes the run in the backup; a change applied again after a reset stays in the run that made it.</summary>
+    private static void NoteRun(TweakBackup backup, ApplyOptions options)
+    {
+        if (options.RunId is { } run && (backup.RunId is null || !options.Reapplies)) backup.RunId = run;
     }
 
     /// <summary>
@@ -723,7 +761,7 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
     /// for targets that stay changed.
     /// </summary>
     private ApplyResult RollBack(TweakDefinition t, IReadOnlyList<ChangeLine> changes, TweakBackup backup, List<TweakAction> done, TweakAction failed,
-        Exception ex, Dictionary<string, StoredValue> before, HashSet<string> added, Action dropRunExports)
+        Exception ex, Dictionary<string, StoredValue> before, HashSet<string> added, Action dropRunExports, ApplyOptions options)
     {
         Log.Error("engine", $"{t.Id}: {failed.TargetKey} failed, rolling back {done.Count} action(s) and the failed one", ex);
         // A target counts as stuck only when it no longer reads as before, so a write that Windows refused outright is
@@ -756,6 +794,8 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
             backup.LastApplied = DateTimeOffset.Now;
             backup.AppliedOnVersion = WindowsVersion;
             backup.KeptOnVersion = null;
+            backup.GoneOnVersion = null;
+            NoteRun(backup, options);
             var kept = SaveAfterChange(() => store.Save(backup), t.Id);
             return Fail(t, changes, $"{ex.Message} (rollback failed for {string.Join(", ", stuck.Select(s => s.TargetKey))}; " +
                 (kept ? "the backup is kept, use Undo)" : "the backup could not be updated; it still holds the original values, use Undo)")) with { LeftChanged = true };
@@ -785,6 +825,7 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         backup.LastApplied = DateTimeOffset.Now;
         backup.AppliedOnVersion = WindowsVersion;
         backup.KeptOnVersion = null;
+        backup.GoneOnVersion = null;
         if (t.Restart || t.Verify == "afterRestart" || done.Any(a => a.TakesEffectAfterRestart)) backup.PendingRestartSince = DateTimeOffset.Now;
         // The originals were saved before the first write; this save adds what was written and when.
         var saved = SaveAfterChange(() => store.Save(backup), t.Id);
@@ -801,13 +842,13 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         return new ApplyResult(ApplyOutcome.Failed, changes, error);
     }
 
-    private async Task<bool> EnsureRestorePointAsync(Facts facts)
+    private async Task<bool> EnsureRestorePointAsync(Facts facts, ApplyOptions caller)
     {
         if (restorePoints.IsEnabled() != true) return false;
         // Lift the 24 h limit through a normal, backed-up tweak, so undo puts the original value back.
         var freq = _catalog.Get(RestorePointFrequencyTweak);
         var lifted = freq is not null && PeekBackup(freq.Id) is null && !store.IsDamaged(freq.Id) &&
-                     (await ApplyAsync(freq, facts, new ApplyOptions { ExpertMode = true, ContinueWithoutRestorePoint = true })).Outcome
+                     (await ApplyAsync(freq, facts, new ApplyOptions { ExpertMode = true, ContinueWithoutRestorePoint = true, RunId = caller.RunId })).Outcome
                      is ApplyOutcome.Applied or ApplyOutcome.AppliedIneffective;
         var created = await restorePoints.CreateAsync($"Tunero {DateTime.Now:yyyy-MM-dd HH:mm}");
         // No restore point came of it (the user may now cancel the change): the limit goes back as it was.
@@ -1023,12 +1064,13 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
 
     /// <summary>
     /// Every change this app made (catalog and runtime tweaks) whose values are no longer in place. Run after each scan;
-    /// a Windows update between apply and now is reported as the likely cause.
+    /// a newer Windows version than at the apply is reported as an update's doing, an older one as Windows set back.
     /// </summary>
     /// <param name="known">States the scan just read with the same facts (by tweak id): those tweaks are not read again.</param>
     /// <param name="keptAfterUpdate">
-    /// Collects the changes still in place on another Windows version than the one they were last known on: recorded with
-    /// <see cref="ChangeSession.NoteKept"/>, a later reset on this version is not blamed on the update.
+    /// Collects the changes still in place on another Windows version than the one they were last known on, or in place again
+    /// after a scan had missed them: recorded with <see cref="ChangeSession.NoteDrift"/>, a later reset on this version is not
+    /// blamed on the update. The changes that are gone are recorded with it too (<see cref="TweakBackup.GoneOnVersion"/>).
     /// </param>
     public IReadOnlyList<DriftItem> CheckDrift(Facts facts, IReadOnlyDictionary<string, TweakState>? known = null, ICollection<string>? keptAfterUpdate = null)
     {
@@ -1042,11 +1084,11 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
             var state = known is not null && known.TryGetValue(t.Id, out var read) ? read : DetectState(t, facts);
             if (state is TweakState.Applied or TweakState.PendingRestart)
             {
-                if (DriftItem.IsOtherVersion(KnownInPlaceOn(backup), WindowsVersion)) keptAfterUpdate?.Add(t.Id);
+                if (IsNewsThatKept(backup)) keptAfterUpdate?.Add(t.Id);
                 continue;
             }
             if (state != TweakState.RevertedByWindows) continue;
-            list.Add(new DriftItem(t, backup, KnownInPlaceOn(backup), WindowsVersion));
+            list.Add(new DriftItem(t, backup, KnownInPlaceOn(backup), backup.GoneOnVersion ?? WindowsVersion));
         }
         return list;
     }
@@ -1059,25 +1101,30 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         backup.KeptOnVersion ?? backup.AppliedOnVersion
         ?? (backup.WindowsBuild > 0 ? backup.WindowsBuild.ToString(System.Globalization.CultureInfo.InvariantCulture) : null);
 
+    /// <summary>A change found in place has something to record: another Windows version, or a scan had found it gone.</summary>
+    private bool IsNewsThatKept(TweakBackup backup) => backup.GoneOnVersion is not null || DriftItem.IsOtherVersion(KnownInPlaceOn(backup), WindowsVersion);
+
     /// <summary>
-    /// Records that these changes were found in place on this Windows version (<see cref="TweakBackup.KeptOnVersion"/>), so
-    /// a later reset on this version reads as the user's or a program's doing, not an update's. Only under the change lock
-    /// (<see cref="ChangeSession.NoteKept"/>): each backup is read again and saved, so no change made meanwhile is lost.
+    /// Records what a scan found of these changes on this Windows version: still in place (<see cref="TweakBackup.KeptOnVersion"/>),
+    /// so a later reset on this version reads as the user's or a program's doing, not an update's; or gone for the first time
+    /// (<see cref="TweakBackup.GoneOnVersion"/>), so a later version does not change what took it away. Only under the change
+    /// lock (<see cref="ChangeSession.NoteDrift"/>): each backup is read again and saved, so no change made meanwhile is lost.
     /// </summary>
-    internal void NoteKept(IEnumerable<string> tweakIds)
+    internal void NoteDrift(IEnumerable<string> kept, IEnumerable<string> gone)
     {
-        foreach (var id in tweakIds)
+        foreach (var (id, inPlace) in kept.Select(id => (id, true)).Concat(gone.Select(id => (id, false))))
         {
             try
             {
-                if (store.Get(id) is not { } backup || !DriftItem.IsOtherVersion(KnownInPlaceOn(backup), WindowsVersion)) continue;
-                backup.KeptOnVersion = WindowsVersion;
+                if (store.Get(id) is not { } backup || !(inPlace ? IsNewsThatKept(backup) : backup.GoneOnVersion is null)) continue;
+                if (inPlace) (backup.KeptOnVersion, backup.GoneOnVersion) = (WindowsVersion, null);
+                else backup.GoneOnVersion = WindowsVersion;
                 store.Save(backup);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 // Only a hint for the drift notice: the next scan tries again.
-                Log.Warn("drift", $"could not record that {id} is still in place: {ex.Message}");
+                Log.Warn("drift", $"could not record whether {id} is still in place: {ex.Message}");
             }
         }
     }

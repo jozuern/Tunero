@@ -5,6 +5,7 @@ using Optimizer.App.Services;
 using Optimizer.Core;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Docs;
+using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Network;
 using Optimizer.Core.Tweaks;
@@ -176,6 +177,7 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
         if (!dialogs.Ask(Loc.Instance["Cleanup_ConfirmTitle"], Loc.Instance.Format("Cleanup_ConfirmText", list), Loc.Instance["Cleanup_Clean"])) return;
         long freed = 0;
         var skipped = 0;
+        var cleaned = new List<string>();
         // Stop ends it after the category that runs.
         using var stop = new CancellationTokenSource();
         await RunWorkAsync("cleanup", Loc.Instance["Work_Cleanup"], async work =>
@@ -187,7 +189,9 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
                 var result = await Task.Run(() => Optimizer.Core.Cleanup.CleanupEngine.Clean(r.Category));
                 freed += result.FreedBytes;
                 skipped += result.Skipped;
+                cleaned.Add(r.Category.Id);
             }
+            if (cleaned.Count > 0) await Task.Run(() => services.History.CleanedUp(freed, cleaned));
             Owner.ShowResult(Loc.Instance.Format("Cleanup_Done", Size(freed), skipped), Wpf.Ui.Controls.InfoBarSeverity.Success);
         }, stop);
         await ReloadAsync();
@@ -201,6 +205,7 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
         await RunWorkAsync("component store cleanup", async () =>
         {
             var (code, output) = await Task.Run(() => Optimizer.Core.Cleanup.CleanupEngine.ComponentStoreCleanup(services.Context.Processes));
+            if (code == 0) await Task.Run(() => services.History.CleanedUp(null, OtherAreas.ComponentStore));
             ShowToolResult(code, output, "Cleanup_ComponentDone");
         }, duration: Durations.Servicing);
     }
@@ -223,6 +228,7 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
         await RunWorkAsync("delivery optimization cleanup", async () =>
         {
             var (code, output) = await Task.Run(() => Optimizer.Core.Cleanup.CleanupEngine.DeliveryOptimizationCleanup(services.Context.Processes));
+            if (code == 0) await Task.Run(() => services.History.CleanedUp(null, OtherAreas.DeliveryOptimization));
             ShowToolResult(code, output, "Cleanup_DoDone");
         });
     }

@@ -198,10 +198,17 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         var gone = _awaitingRemoval.Values.Where(p => !listed.Contains(p.RegistryKey)).ToList();
         if (gone.Count == 0) return;
         foreach (var p in gone) _awaitingRemoval.Remove(p.RegistryKey);
+        RecordAsync(gone).Forget("uninstall in the history");
         if (gone.Count == 1) ProgramsText = Loc.Instance.Format("Programs_RemovedName", gone[0].Name);
         // Not awaited: the folders can take up to a minute to settle, and this read also runs inside the page load.
         SearchLeftoversAsync(gone).Forget("leftovers after uninstall");
     }
+
+    /// <summary>Programs that are gone after their uninstaller ran, for the history.</summary>
+    private Task RecordAsync(IReadOnlyList<DesktopProgram> gone) => Task.Run(() =>
+    {
+        foreach (var p in gone) services.History.ProgramUninstalled(p.Name);
+    });
 
     private Task SearchLeftoversAsync(IReadOnlyList<DesktopProgram> removed) => (LeftoverSearch ?? FindLeftoversAsync)(removed);
 
@@ -273,6 +280,7 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
                 {
                     ProgramsText = Loc.Instance.Format("Programs_RemovedName", row.Name);
                     removed = WithMsiFolder(row.Program, msi);
+                    await RecordAsync([row.Program]);
                 }
             }, stop);
         }
@@ -364,6 +372,7 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
                         if (!await Task.Run(() => Programs.StillListed(services.Context.Registry, row.Program)))
                         {
                             removed.Add(WithMsiFolder(row.Program, msi));
+                            await RecordAsync([row.Program]);
                             row.StateText = Loc.Instance.Format("Programs_RemovedName", row.Name);
                         }
                         else if (code is { } c && !Programs.Succeeded(c))

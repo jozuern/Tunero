@@ -103,6 +103,7 @@ public sealed partial class MainViewModel
         BatchOutcome? outcome = null;
         Exception? error = null;
         IReadOnlyList<string> installed = [];
+        using var run = _services.History.BeginRun(Optimizer.Core.History.HistorySource.FirstSignIn);
         var ran = await Runner.RunExclusiveAsync("first sign-in", Loc.Instance.Format("Media_FirstSignInTitle", name), async work =>
         {
             try

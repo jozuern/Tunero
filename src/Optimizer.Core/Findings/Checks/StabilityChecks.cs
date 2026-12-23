@@ -110,6 +110,7 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
             Kind = FindingKind.Advisor,
             Status = status,
             Variant = status is not (FindingStatus.Problem or FindingStatus.Info) ? null : stop is not null ? "stop" : "power",
+            Severity = events is { Count: > 0 } ? SeverityOf(events) : null,
             Impact = 3,
             Effects = [Effect.Stability],
             Facts = events is null
@@ -128,6 +129,18 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
             },
         };
     }
+
+    /// <summary>
+    /// A Stop error is worse than any number of power losses, and more of either is worse than a few: up to 2 without a
+    /// Stop error, more; one Stop error, up to 3, more.
+    /// </summary>
+    internal static int SeverityOf(IReadOnlyList<Hardware.Probes.UnexpectedShutdown> events) => events.Count(e => e.BugcheckCode != 0) switch
+    {
+        0 => events.Count <= 2 ? 1 : 2,
+        1 => 3,
+        <= 3 => 4,
+        _ => 5,
+    };
 
     /// <summary>Event 41 stores the bug check code in decimal; documentation lists it as 0x0000009F.</summary>
     public static string StopCode(uint code) => $"0x{code:X8}";

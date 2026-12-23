@@ -170,6 +170,65 @@ public class ReapplyTaskTests
         Assert.Null(fx.Store.Get(t.Id)!.KeptOnVersion);
     }
 
+    private static TweakEngine EngineOn(EngineFixture fx, string windows) =>
+        new(fx.Context, fx.Store, fx.RestorePoints, "test", 26300, windows);
+
+    private static PcSnapshot Pc() => new(Facts(), [], new HashSet<string>(), []);
+
+    /// <summary>
+    /// The user went back to a restore point from before an update, perhaps because of a change: the run leaves what went with
+    /// it alone, also after the update came again. Applied by hand it is a normal change again.
+    /// </summary>
+    [Fact]
+    public async Task WhatWentWhenWindowsWasSetBackIsLeftAlone()
+    {
+        using var fx = new EngineFixture();
+        fx.RestorePoints.Enabled = false;
+        var t = TweakCatalog.Current.Get("privacy.advertisingIdOff")!;
+        await EngineOn(fx, "26300.9550").ApplyAsync(t, Facts(), new ApplyOptions { ContinueWithoutRestorePoint = true });
+        RegistryValue.Delete(fx.Registry, Hive.Machine, @"SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo", "DisabledByGroupPolicy");
+
+        var older = EngineOn(fx, "26300.9000");
+        Assert.True(Assert.Single(older.CheckDrift(Facts())).WindowsSetBack);
+        Assert.Same(BatchOutcome.Cancelled, await new ChangeSession(older, fx.RestorePoints, fx.ChangeLock).ReapplyResetAsync(Pc()));
+        Assert.Equal("26300.9000", fx.Store.Get(t.Id)!.GoneOnVersion);
+
+        // The update comes back, and a newer one after it: still the user's decision.
+        var updated = EngineOn(fx, "26300.9711");
+        var drift = Assert.Single(updated.CheckDrift(Facts()));
+        Assert.True(drift.WindowsSetBack);
+        Assert.Equal(("26300.9550", "26300.9000"), (drift.AppliedOn, drift.Current));
+        Assert.Same(BatchOutcome.Cancelled, await new ChangeSession(updated, fx.RestorePoints, fx.ChangeLock).ReapplyResetAsync(Pc()));
+
+        await updated.ApplyAsync(t, Facts(), new ApplyOptions { ContinueWithoutRestorePoint = true });
+        Assert.Null(fx.Store.Get(t.Id)!.GoneOnVersion);
+    }
+
+    /// <summary>A change the user turned back before an update is not the update's doing: a scan had seen it gone.</summary>
+    [Fact]
+    public async Task AChangeTurnedBackBeforeAnUpdateStaysAsItIs()
+    {
+        using var fx = new EngineFixture();
+        fx.RestorePoints.Enabled = false;
+        var t = TweakCatalog.Current.Get("privacy.advertisingIdOff")!;
+        var before = EngineOn(fx, "26300.9550");
+        await before.ApplyAsync(t, Facts(), new ApplyOptions { ContinueWithoutRestorePoint = true });
+        RegistryValue.Delete(fx.Registry, Hive.Machine, @"SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo", "DisabledByGroupPolicy");
+        await new ChangeSession(before, fx.RestorePoints, fx.ChangeLock).ReapplyResetAsync(Pc());
+
+        var updated = EngineOn(fx, "26300.9711");
+        var session = new ChangeSession(updated, fx.RestorePoints, fx.ChangeLock);
+        Assert.Same(BatchOutcome.Cancelled, await session.ReapplyResetAsync(Pc()));
+        var drift = Assert.Single(updated.CheckDrift(Facts()));
+        Assert.False(drift.WindowsUpdatedSince || drift.WindowsSetBack);
+
+        // Found in place again (turned on in Windows): from here on it counts as before.
+        RegistryValue.Write(fx.Registry, Hive.Machine, @"SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo", "DisabledByGroupPolicy", "dword", "1");
+        await session.ReapplyResetAsync(Pc());
+        var backup = fx.Store.Get(t.Id)!;
+        Assert.Equal((null, "26300.9711"), (backup.GoneOnVersion, backup.KeptOnVersion));
+    }
+
     /// <summary>The window's scan records it too, but only when no other Tunero holds the change lock.</summary>
     [Fact]
     public async Task KeptChangesAreRecordedOnlyUnderTheLock()
@@ -185,11 +244,11 @@ public class ReapplyTaskTests
         Assert.Equal([t.Id], kept);
 
         fx.ChangeLock.HeldByOther = true;
-        Assert.False(session.NoteKept(kept));
+        Assert.False(session.NoteDrift(kept, []));
         Assert.Null(fx.Store.Get(t.Id)!.KeptOnVersion);
 
         fx.ChangeLock.HeldByOther = false;
-        Assert.True(session.NoteKept(kept));
+        Assert.True(session.NoteDrift(kept, []));
         Assert.Equal(fx.Engine.WindowsVersion, fx.Store.Get(t.Id)!.KeptOnVersion);
     }
 
@@ -213,7 +272,7 @@ public class ReapplyTaskTests
             rescan = Task.Run(async () =>
             {
                 await released.Task;
-                return session.NoteKept([t.Id]);
+                return session.NoteDrift([t.Id], []);
             });
             return Task.CompletedTask;
         });

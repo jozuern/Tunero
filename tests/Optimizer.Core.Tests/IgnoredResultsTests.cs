@@ -7,6 +7,25 @@ public sealed class IgnoredResultsTests
     private static Finding F(string? instance, string? subject, FindingStatus status = FindingStatus.Problem, bool critical = false) =>
         new() { Id = "F12.gamesOnHdd", Kind = FindingKind.Finding, Status = status, InstanceKey = instance, Subject = subject, Critical = critical };
 
+    /// <summary>Ignored at 9 % free: quiet at 9 %, back at 1 %. Only worse counts, and a result without a noted step stays ignored.</summary>
+    [Theory]
+    [InlineData(1, 1, true)]
+    [InlineData(1, 3, false)]
+    [InlineData(3, 1, true)]
+    [InlineData(null, 3, true)]
+    [InlineData(1, null, true)]
+    public void AResultThatGotWorseIsNotIgnoredAnyMore(int? ignoredAt, int? now, bool ignored)
+    {
+        var f = F("C", "C:") with { Severity = now };
+        var key = IgnoredResults.Key(f);
+        // The step is not part of the key: an older version still finds its entry.
+        Assert.Equal(IgnoredResults.Key(F("C", "C:")), key);
+        var steps = new Dictionary<string, IgnoredStep>();
+        if (ignoredAt is { } step) steps[key] = new IgnoredStep(step, null);
+        Assert.Equal(ignored, IgnoredResults.StillIgnored([f], [key], steps).Contains(key));
+        Assert.Equal([key], IgnoredResults.StillIgnored([], [key], steps));
+    }
+
     /// <summary>One result is ignored, not the whole check: another library on a hard disk still shows.</summary>
     [Fact]
     public void TheKeyNamesTheOneResult()

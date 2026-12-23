@@ -2,6 +2,7 @@ using Optimizer.App.Services;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Hardware;
+using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Profiles;
 using Optimizer.Core.Tools;
@@ -75,8 +76,9 @@ internal sealed record WindowsUpdateNotice(string Last, string Current, int Back
 /// <param name="saveSettings">Saves <paramref name="settings"/> (the profile the first scan picks, the ignore lists, the Windows version seen).</param>
 /// <param name="changeBusy">A change runs now: it rescans when it is done, so the background sample does not read the states in the middle of it.</param>
 /// <param name="now">The clock for <see cref="LastScanTime"/>; null: the PC's.</param>
+/// <param name="visits">Compares the scans with the last visit and records them; null: neither (a screenshot, a timing run, tests).</param>
 internal sealed class ScanState(CatalogData catalog, AppSettings settings, Action saveSettings, IScanSource source, Func<bool> changeBusy,
-    Func<DateTime>? now = null)
+    Func<DateTime>? now = null, VisitState? visits = null)
 {
     private Task? _scan;
     private bool _rescanRequested;
@@ -108,6 +110,18 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
 
     /// <summary>Once per Windows update, when every change survived it (a reset shows in the drift banner instead).</summary>
     public WindowsUpdateNotice? UpdateNotice { get; private set; }
+
+    /// <summary>What is different since the last visit; null on the first one.</summary>
+    public VisitComparison? Since => visits?.Since;
+
+    /// <summary>What the re-apply task applied again since the window was last open; said once, at the start after it.</summary>
+    public ReapplyNotice? Reapplied => visits?.Reapplied;
+
+    /// <summary>
+    /// The results that show again because they got worse since they were ignored, with the time they were (null: not known),
+    /// by <see cref="IgnoredResults.Key"/>.
+    /// </summary>
+    public IReadOnlyDictionary<string, DateTimeOffset?> ShownAgain => settings.ShownAgain;
 
     /// <summary>Usage profile: decides recommendations, impact, "works against" and which findings count (no setting by itself).</summary>
     public UsageProfile Usage { get; private set; } = catalog.Profiles.Default;
@@ -193,6 +207,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         IsScanning = true;
         Raise(ScanUpdate.Started);
         var failed = false;
+        ScanRecord? full = null;
         try
         {
             var progress = new Progress<string>(probe => Probed?.Invoke(probe));
@@ -201,15 +216,20 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             _reuseSlowParts = false;
             var lastSample = LastBackgroundSample;
             var ignored = IgnoredKeys();
+            var steps = new Dictionary<string, IgnoredStep>(settings.IgnoredSteps, StringComparer.Ordinal);
             // Scan, findings and every tweak's state in one trip to the background: at the start the UI thread is busy
             // drawing the window, and a return to it in between waited for that (the states were read only after the
             // window was drawn). The page is ready without the 3 second background CPU sample; that one check follows
             // when it is done.
-            var (scanned, tweaks) = await Task.Run(async () =>
+            (var scanned, var tweaks, ignored, var earlier) = await Task.Run(async () =>
             {
                 var result = await source.RunAsync(progress, previous, lastSample);
-                return (result, source.ReadStates(result.Profile, result.Findings, ignored));
+                // A result that got worse since it was ignored counts again.
+                var still = IgnoredResults.StillIgnored(result.Findings, ignored, steps);
+                return (result, source.ReadStates(result.Profile, result.Findings, still), still, visits?.ReadEarlier());
             });
+            ReviewIgnored(scanned.Findings);
+            visits?.Begin(earlier);
             // A result ignored while the scan ran is not in the facts it read: read the states again with it, or a
             // tweak recommended for that result would stay recommended until the next scan.
             for (var current = IgnoredKeys(); !current.SetEquals(ignored); current = IgnoredKeys())
@@ -221,7 +241,14 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             Findings = scanned.Findings;
             Profile = scanned.Profile;
             ShowTweakStates(tweaks);
-            LastScanTime = now?.Invoke() ?? DateTime.Now;
+            LastScanTime = Now;
+            if (visits is not null)
+            {
+                var record = ScanRecord.From(Profile, Findings, Usage, ReadinessScore.Compute(ProfiledFindings), tweaks.ActiveChanges, Profile.Extras?.StartupPrograms);
+                visits.Compare(record);
+                // A quick rescan after a change is no visit of its own: only a full scan is recorded.
+                if (previous is null) full = record;
+            }
             Raise(ScanUpdate.Scanned);
         }
         catch (Exception ex)
@@ -236,8 +263,44 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             Raise(ScanUpdate.Ended);
         }
         if (AfterScan is { } after) await after();
+        if (full is not null) await Task.Run(() => visits!.Record(full));
         if (pendingSample is not null && Profile is { } profile) CompleteBackgroundSampleAsync(profile, pendingSample).Forget("background CPU sample");
     }
+
+    private DateTime Now => now?.Invoke() ?? DateTime.Now;
+
+    /// <summary>
+    /// The ignore list after a scan: a result ignored by an older version takes the step it has now, and one that is worse than
+    /// when it was ignored leaves the list and is marked (<see cref="ShownAgain"/>) until it is ignored again or gone.
+    /// </summary>
+    private void ReviewIgnored(IReadOnlyList<Finding> findings)
+    {
+        var changed = false;
+        foreach (var f in findings)
+        {
+            var key = IgnoredResults.Key(f);
+            if (f.Severity is not { } step || !settings.IgnoredFindings.Contains(key, StringComparer.Ordinal)) continue;
+            if (!settings.IgnoredSteps.TryGetValue(key, out var then))
+            {
+                settings.IgnoredSteps[key] = new IgnoredStep(step, null);
+                changed = true;
+            }
+            else if (step > then.Severity)
+            {
+                settings.IgnoredFindings.RemoveAll(k => k == key);
+                settings.IgnoredSteps.Remove(key);
+                settings.ShownAgain[key] = then.At;
+                changed = true;
+                Log.Info("findings", "an ignored result got worse and shows again", new { key, then.Severity, now = step });
+            }
+        }
+        var current = findings.Select(IgnoredResults.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var gone in settings.ShownAgain.Keys.Where(k => !current.Contains(k)).ToList()) changed |= settings.ShownAgain.Remove(gone);
+        if (changed) saveSettings();
+    }
+
+    /// <summary>The history was deleted (Settings): the lines about the last visit go with it.</summary>
+    public void ForgetVisits() => visits?.Forget();
 
     /// <summary>
     /// The 3 second background CPU sample finished after the page was ready: its check (F11) is evaluated now. Skipped
@@ -361,11 +424,12 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         EnsureProfile();
         ApplyProfile();
         foreach (var d in Drift)
-            Log.Warn("drift", $"{d.Tweak.Id} is no longer in place", new { d.AppliedOn, d.Current, d.WindowsUpdatedSince });
+            Log.Warn("drift", $"{d.Tweak.Id} is no longer in place", new { d.AppliedOn, d.Current, d.WindowsUpdatedSince, d.WindowsSetBack });
 
-        // Once per Windows update: say so when all changes survived it (a reset shows in the drift banner instead).
+        // Once per Windows update: say so when all changes survived it. A reset shows in the drift banner instead, and what the
+        // re-apply task put back in its own notice. An older version than last time is no update (Windows was set back).
         var current = source.WindowsBuild;
-        if (settings.LastSeenWindowsVersion is { } last && last != current && read.Backups > 0 && Drift.Count == 0)
+        if (settings.LastSeenWindowsVersion is { } last && DriftItem.IsNewerVersion(last, current) && read.Backups > 0 && Drift.Count == 0 && Reapplied is null)
             UpdateNotice = new WindowsUpdateNotice(last, current, read.Backups);
         if (settings.LastSeenWindowsVersion != current)
         {
@@ -432,10 +496,13 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         {
             if (!IgnoredResults.CanIgnore(finding)) return;
             if (!settings.IgnoredFindings.Contains(key, StringComparer.Ordinal)) settings.IgnoredFindings.Add(key);
+            if (finding.Severity is { } step) settings.IgnoredSteps[key] = new IgnoredStep(step, Now);
+            settings.ShownAgain.Remove(key);
         }
         else
         {
             settings.IgnoredFindings.RemoveAll(k => k == key);
+            settings.IgnoredSteps.Remove(key);
         }
         saveSettings();
         await RefreshTweaksAsync();
@@ -451,13 +518,14 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     }
 
     /// <summary>
-    /// The changes Windows reset that "Apply again" applies together (batch-safe ones), and how many are left for the
-    /// Changes page, where each is applied with its own confirmation.
+    /// The changes Windows reset that "Apply again" applies together (batch-safe ones), and the ones left for the Changes page,
+    /// where each is applied with its own confirmation: previews, Expert changes and those that can affect anti-cheats. A
+    /// change that went when Windows was set back is in neither: the user decides about each on the Changes page.
     /// </summary>
-    public (IReadOnlyList<TweakDefinition> Safe, int Individually) DriftToReapply()
+    public (IReadOnlyList<TweakDefinition> Safe, IReadOnlyList<TweakDefinition> Individually) DriftToReapply()
     {
-        var safe = Drift.Where(d => d.Tweak.IsBatchSafe).Select(d => d.Tweak).ToList();
-        return (safe, Drift.Count - safe.Count);
+        var reset = Drift.Where(d => !d.WindowsSetBack).Select(d => d.Tweak).ToList();
+        return (reset.Where(t => t.IsBatchSafe).ToList(), reset.Where(t => !t.IsBatchSafe).ToList());
     }
 
     /// <summary>Developer aid for screenshots: shows these changes as reset by Windows, without touching anything.</summary>
