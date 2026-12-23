@@ -31,6 +31,39 @@ public sealed class SearchIndexTests
     }
 
     /// <summary>
+    /// A page or a repair without an entry is not found by its name: the install media page and eight of the repairs were
+    /// missing, and "iso" led only to what Tunero leaves out. The pages named here are lists or overviews whose items the
+    /// search finds by themselves.
+    /// </summary>
+    [Fact]
+    public void EveryPageAndEveryQuickFixHasAnEntry()
+    {
+        Page[] foundByTheirItems = [Page.Overview, Page.Tweaks, Page.Advisor, Page.Services, Page.Hardware];
+        var pages = SearchIndex.PageEntries.Select(e => e.Page).ToHashSet(StringComparer.Ordinal);
+        var missing = Enum.GetValues<Page>().Except(foundByTheirItems).Select(p => p.ToString()).Except(pages).ToList();
+        Assert.Empty(missing);
+
+        var tools = SearchIndex.PageEntries.Where(e => e.Page == "Tools").Select(e => e.TitleKey).ToHashSet(StringComparer.Ordinal);
+        missing = Optimizer.Core.Tools.QuickFixes.All.Select(f => $"Quick_{f.Id}").Except(tools).ToList();
+        Assert.Empty(missing);
+    }
+
+    /// <summary>What people type leads to the page or card that does it.</summary>
+    [Theory]
+    [InlineData("iso", "Media_Title")]
+    [InlineData("install media", "Media_Title")]
+    [InlineData("chkdsk", "Quick_DiskScan")]
+    [InlineData("restart bluetooth", "Quick_BluetoothRestart")]
+    [InlineData("uhrzeit", "Quick_TimeSync")]
+    [InlineData("text size", "Settings_TextSize")]
+    [InlineData("schriftgröße", "Settings_TextSize")]
+    public void ASearchFindsTheCardThatDoesIt(string query, string titleKey)
+    {
+        var index = new SearchIndex(Optimizer.Core.Tweaks.TweakCatalog.Current, Optimizer.Core.Catalog.CatalogData.Current);
+        Assert.Contains(index.Search(query, 20), r => r.ItemId == titleKey);
+    }
+
+    /// <summary>
     /// The search folds ä, ö and ü to a, o and u, so a keyword spelled with ae, oe or ue never matched what people type
     /// ("zurücksetzen" missed the keyword "zuruecksetzen"). German keywords are written with their umlauts.
     /// </summary>

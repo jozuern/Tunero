@@ -6,7 +6,11 @@ namespace Optimizer.App.Views;
 
 public partial class StartupPage : UserControl
 {
-    public StartupPage() => InitializeComponent();
+    public StartupPage()
+    {
+        InitializeComponent();
+        RowFocus.Keep(EntryList);
+    }
 
     /// <summary>
     /// More options opens its menu under the button on a click, Enter or Space; the menu takes the keyboard focus, and

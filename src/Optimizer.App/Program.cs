@@ -75,6 +75,7 @@ public static class Program
             System.Globalization.CultureInfo.InvariantCulture, out var ticks) && ticks > 0 ? new DateTime(ticks, DateTimeKind.Utc) : null;
         int? restartParent = int.TryParse(Environment.GetEnvironmentVariable(SingleFileRuntime.ParentVariable), System.Globalization.NumberStyles.None,
             System.Globalization.CultureInfo.InvariantCulture, out var parentId) && parentId > 0 ? parentId : null;
+        _restartParent = restartParent;
         Environment.SetEnvironmentVariable(SingleFileRuntime.RestartedVariable, null);
         Environment.SetEnvironmentVariable(SingleFileRuntime.LaunchedVariable, null);
         Environment.SetEnvironmentVariable(SingleFileRuntime.ParentVariable, null);
@@ -145,6 +146,15 @@ public static class Program
 
     /// <summary>Held open until the process ends (<see cref="RunningCopies"/>).</summary>
     private static FileStream? _runningCopies;
+
+    /// <summary>The first process of this start, which waits for this one (<see cref="SingleFileRuntime.ParentVariable"/>).</summary>
+    private static int? _restartParent;
+
+    /// <summary>
+    /// Another Tunero uses the data folder, in any session and under any exe name: a process other than this one and the
+    /// first one of its start holds the running copies file (<see cref="RunningCopies.Holders"/>).
+    /// </summary>
+    public static bool OtherCopyHoldsDataFolder() => RunningCopies.Holders().Any(id => id != Environment.ProcessId && id != _restartParent);
 
     /// <summary>The first process's start (UTC) when this one is its restart for the protected runtime folder; for --perf.</summary>
     public static DateTime? LaunchedAt { get; private set; }

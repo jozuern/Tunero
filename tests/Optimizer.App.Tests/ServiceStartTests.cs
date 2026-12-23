@@ -34,6 +34,29 @@ public sealed class ServiceStartTests : IDisposable
             Signature = Vendor,
         };
 
+    /// <summary>
+    /// Undo of several changes names the one that failed and why, as Undo all does: the result bar said "Not fully undone:
+    /// 1", and the reason was only in the log.
+    /// </summary>
+    [Fact]
+    public async Task UndoOfSeveralNamesTheOneThatFailed()
+    {
+        const string other = "TuneroTestOtherUpdater";
+        _fx.Pc.Services.Start[other] = ServiceStart.Automatic;
+        var good = ServiceManager.Change(Read(), ServiceStart.Manual)!;
+        var bad = ServiceManager.Change(Read() with { Name = other, DisplayName = "Other Updater" }, ServiceStart.Manual)!;
+        Assert.True(await _fx.Runner.ApplyAsync(good));
+        Assert.True(await _fx.Runner.ApplyAsync(bad));
+
+        _fx.Pc.Services.FailOnWrite.Add(other);
+        await _fx.Runner.UndoBatchAsync([good, bad]);
+        var (text, severity) = _fx.Host.Results[^1];
+        Assert.Equal(InfoBarSeverity.Error, severity);
+        Assert.Contains(_fx.Runner.Title(bad), text, StringComparison.Ordinal);
+        Assert.Contains("access denied", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(_fx.Runner.Title(good), text, StringComparison.Ordinal);
+    }
+
     private async Task<ServicesViewModel> Page()
     {
         var page = new ServicesViewModel(_fx.Host, _fx.Services, _fx.Runner) { ReadServices = () => [Read()] };

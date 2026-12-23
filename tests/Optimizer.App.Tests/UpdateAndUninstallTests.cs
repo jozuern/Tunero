@@ -1,4 +1,5 @@
 using Optimizer.App.Services;
+using Optimizer.Core.Backup;
 using Optimizer.Core.Updates;
 using Wpf.Ui.Controls;
 
@@ -125,7 +126,7 @@ public sealed class UpdateAndUninstallTests : IDisposable
     }
 
     private UninstallService Uninstall(InstallFacts facts, Func<string, Task<bool>>? undoAll = null) =>
-        new(facts, _dialogs, _shell, new UpdateService(facts, _dialogs, _shell, Recorded, Newer), () => 3,
+        new(facts, _dialogs, _shell, new UpdateService(facts, _dialogs, _shell, Recorded, Newer), () => new BackupCounts(3),
             undoAll ?? (_ => Task.FromResult(true)), () => null, DataRoot, Recorded);
 
     [Fact]
@@ -145,7 +146,7 @@ public sealed class UpdateAndUninstallTests : IDisposable
         var undone = false;
         await Uninstall(Facts(), _ => Task.FromResult(undone = true)).UninstallAsync();
         Assert.False(undone);
-        Assert.Equal([3], _dialogs.Uninstalls);
+        Assert.Equal([new BackupCounts(3)], _dialogs.Uninstalls);
         var cleanup = Assert.Single(_started);
         Assert.EndsWith("powershell.exe", cleanup.FileName, StringComparison.OrdinalIgnoreCase);
         var script = System.Text.Encoding.Unicode.GetString(Convert.FromBase64String(cleanup.Arguments.Split(' ')[^1]));
@@ -161,7 +162,7 @@ public sealed class UpdateAndUninstallTests : IDisposable
         _dialogs.Uninstall = UninstallChoice.Keep;
         var removed = 0;
         var facts = Facts();
-        var service = new UninstallService(facts, _dialogs, _shell, new UpdateService(facts, _dialogs, _shell, Recorded, Newer), () => 3,
+        var service = new UninstallService(facts, _dialogs, _shell, new UpdateService(facts, _dialogs, _shell, Recorded, Newer), () => new BackupCounts(3),
             _ => Task.FromResult(true), () => null, DataRoot, Recorded, new UninstallService.InstalledCopy(@"C:\TuneroTest", () => removed++));
         await service.UninstallAsync();
         Assert.Equal(1, removed);
@@ -177,7 +178,7 @@ public sealed class UpdateAndUninstallTests : IDisposable
         var removed = 0;
         var facts = Facts();
         var failing = new Launch { Start = _ => throw new System.ComponentModel.Win32Exception(5) };
-        var service = new UninstallService(facts, _dialogs, _shell, new UpdateService(facts, _dialogs, _shell, Recorded, Newer), () => 3,
+        var service = new UninstallService(facts, _dialogs, _shell, new UpdateService(facts, _dialogs, _shell, Recorded, Newer), () => new BackupCounts(3),
             _ => Task.FromResult(true), () => null, DataRoot, failing, new UninstallService.InstalledCopy(@"C:\TuneroTest", () => removed++));
         await service.UninstallAsync();
         Assert.Equal(0, removed);
@@ -192,10 +193,33 @@ public sealed class UpdateAndUninstallTests : IDisposable
     public async Task TheUninstallQuestionIsToldWhetherPawnIoIsInstalled(bool installed)
     {
         var facts = Facts();
-        await new UninstallService(facts, _dialogs, _shell, new UpdateService(facts, _dialogs, _shell, Recorded, Newer), () => 3,
+        await new UninstallService(facts, _dialogs, _shell, new UpdateService(facts, _dialogs, _shell, Recorded, Newer), () => new BackupCounts(3),
             _ => Task.FromResult(true), () => null, DataRoot, Recorded, pawnIoInstalled: () => installed).UninstallAsync();
         await Uninstall(facts).UninstallAsync();
         Assert.Equal([installed, false], _dialogs.UninstallPawnIo);
+    }
+
+    /// <summary>
+    /// Another Tunero (another account's, or one from a renamed file) keeps its files and needs the backups: the uninstall
+    /// says so and changes nothing, instead of removing the entries and leaving the rest without a message.
+    /// </summary>
+    [Fact]
+    public async Task AnotherRunningCopyStopsTheUninstallBeforeTheQuestion()
+    {
+        _dialogs.Uninstall = UninstallChoice.Keep;
+        var facts = Facts();
+        var others = true;
+        var service = new UninstallService(facts, _dialogs, _shell, new UpdateService(facts, _dialogs, _shell, Recorded, Newer), () => new BackupCounts(3),
+            _ => Task.FromResult(true), () => null, DataRoot, Recorded, otherCopyRuns: () => others);
+        await service.UninstallAsync();
+        Assert.Empty(_dialogs.Uninstalls);
+        Assert.Empty(_started);
+        Assert.False(_shell.ShutDown);
+        Assert.Equal((Loc.Instance["Uninstall_OtherCopy"], InfoBarSeverity.Warning), Assert.Single(_shell.Results));
+
+        others = false;
+        await service.UninstallAsync();
+        Assert.True(_shell.ShutDown);
     }
 
     [Fact]

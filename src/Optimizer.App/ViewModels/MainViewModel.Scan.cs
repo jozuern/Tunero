@@ -43,6 +43,8 @@ public sealed partial class MainViewModel
                 ScanFailed = error is not null;
                 IsScanning = false;
                 ScanStatus = error ?? Loc.Instance["Scan_Idle"];
+                // Without a result nothing else takes "Scanning" back.
+                if (error is not null) Headline = HeadlineText(Profile);
                 OnPropertyChanged(nameof(LogFile));
                 // The pane footer shows the scan status only while a scan runs: an error goes to the result bar, which stays.
                 if (error is not null) ShowResult(error, InfoBarSeverity.Error);
@@ -88,8 +90,25 @@ public sealed partial class MainViewModel
     private async Task ReapplyDriftAsync()
     {
         var (safe, expert) = _state.DriftToReapply();
-        if (safe.Count > 0) await Runner.ApplyBatchAsync(safe, Loc.Instance["Drift_ApplyAgain"], Loc.Instance["Drift_ConfirmIntro"]);
-        if (expert > 0) ShowResult(Loc.Instance.Format("Drift_ExpertIndividually", expert));
+        if (await ReapplyAsync(Runner, safe, expert) is not { } line) return;
+        ShowResult(line.Text, line.Severity);
+        ResultShowsChanges = safe.Count > 0;
+    }
+
+    /// <summary>
+    /// Applies what can go together and returns the line to show after it, or null when the runner's own message stays: there
+    /// is nothing to add to it, or the batch did not run (cancelled, busy, no restore point). The note about the Expert
+    /// changes comes with the batch's result, not in its place: it hid a failure before anyone could read it.
+    /// </summary>
+    internal static async Task<ResultMessage?> ReapplyAsync(ChangeRunner runner, IReadOnlyList<TweakDefinition> safe, int expert)
+    {
+        var note = expert > 0 ? Loc.Instance.Format("Drift_ExpertIndividually", expert) : null;
+        if (safe.Count == 0) return note is null ? null : new ResultMessage(note, InfoBarSeverity.Informational);
+        using var reported = new ReportedResults(runner);
+        var results = await runner.ApplyBatchAsync(safe, Loc.Instance["Drift_ApplyAgain"], Loc.Instance["Drift_ConfirmIntro"]);
+        if (note is null || results.Count == 0) return null;
+        reported.Add(note);
+        return reported.Line;
     }
 
     [RelayCommand(CanExecute = nameof(CanChange))]

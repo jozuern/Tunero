@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Optimizer.App.Services;
+using Optimizer.Core.Backup;
 using Optimizer.Core.Tweaks;
 using Wpf.Ui.Controls;
 
@@ -209,10 +210,10 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
         return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
     }
 
-    public UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder, bool pawnIoInstalled)
+    public UninstallChoice ConfirmUninstall(BackupCounts backups, string dataFolder, bool pawnIoInstalled)
     {
-        var dialog = UninstallDialog(activeChanges, dataFolder, pawnIoInstalled);
-        if (activeChanges == 0)
+        var dialog = UninstallDialog(backups, dataFolder, pawnIoInstalled);
+        if (backups.Own == 0)
             return MessageWindow.Show(Owner, dialog) == 1 ? UninstallChoice.Keep : UninstallChoice.Cancel;
         return MessageWindow.Show(Owner, dialog) switch
         {
@@ -223,19 +224,34 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
     }
 
     /// <summary>
-    /// The uninstall question: what goes in one sentence, active changes as a warning (their backups go with the data
-    /// folder), what stays as details (the PawnIO driver only when it is on the PC). Buttons: Cancel, Uninstall, and with
+    /// The uninstall question: what goes in one sentence, the backups that go with the data folder as a warning
+    /// (<see cref="UninstallWarning"/>), what stays as details (the PawnIO driver only when it is on the PC). Buttons: Cancel, Uninstall, and with
     /// active changes Undo and uninstall (primary); Cancel has the focus, since the data folder goes. Also rendered by the
     /// --message-shot developer switch.
     /// </summary>
-    public static MessageWindow UninstallDialog(int activeChanges, string dataFolder, bool pawnIoInstalled)
+    public static MessageWindow UninstallDialog(BackupCounts backups, string dataFolder, bool pawnIoInstalled)
     {
-        var dialog = activeChanges == 0
+        // Undo reaches only this account's changes: without any, the button would do nothing.
+        var dialog = backups.Own == 0
             ? new MessageWindow(Loc.Instance["Uninstall_Title"], Loc.Instance["Uninstall_Text"], Loc.Instance["Confirm_Cancel"], Loc.Instance["Uninstall_Button"])
             : new MessageWindow(Loc.Instance["Uninstall_Title"], Loc.Instance["Uninstall_Text"],
-                    Loc.Instance["Confirm_Cancel"], Loc.Instance["Uninstall_Keep"], Loc.Instance["Uninstall_UndoFirst"])
-                .WithWarning(Loc.Instance.Format("Uninstall_WarningTitle", activeChanges), Loc.Instance["Uninstall_Warning"]);
+                    Loc.Instance["Confirm_Cancel"], Loc.Instance["Uninstall_Keep"], Loc.Instance["Uninstall_UndoFirst"]);
+        if (UninstallWarning(backups) is var (title, text)) dialog.WithWarning(title, text);
         return dialog.WithDetails(UninstallDetails(dataFolder, pawnIoInstalled)).WithSafeFocus();
+    }
+
+    /// <summary>
+    /// What cannot be undone after the uninstall, a line for each kind there is: this account's active changes, the changes
+    /// of other Windows accounts and the backups Tunero cannot read. Null without any backup.
+    /// </summary>
+    internal static (string Title, string Text)? UninstallWarning(BackupCounts backups)
+    {
+        var lines = new List<string>();
+        if (backups.Own > 0) lines.Add(Loc.Instance["Uninstall_Warning"]);
+        if (backups.OtherAccounts > 0) lines.Add(Loc.Instance.Format("Uninstall_WarningOthers", backups.OtherAccounts));
+        if (backups.Unreadable > 0) lines.Add(Loc.Instance.Format("Uninstall_WarningUnreadable", backups.Unreadable));
+        if (lines.Count == 0) return null;
+        return (backups.Own > 0 ? Loc.Instance.Format("Uninstall_WarningTitle", backups.Own) : Loc.Instance["Uninstall_WarningBackups"], string.Join("\n", lines));
     }
 
     /// <summary>

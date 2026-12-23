@@ -1506,12 +1506,16 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Uninstall_Text" xml:space="preserve"><value>Tunero closes and deletes its exe, its backups, logs and settings, its Start menu entry and its scheduled task.</value></data>
   <data name="Uninstall_WarningTitle" xml:space="preserve"><value>Changes still active: {0}</value></data>
   <data name="Uninstall_Warning" xml:space="preserve"><value>Their backups are deleted with Tunero, so changes you keep can no longer be undone.</value></data>
+  <data name="Uninstall_WarningBackups" xml:space="preserve"><value>Backups that are deleted too</value></data>
+  <data name="Uninstall_WarningOthers" xml:space="preserve"><value>Changes made from other Windows accounts: {0}. Their backups go too. They can only be undone before the uninstall, in Tunero under the account that made them.</value></data>
+  <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Backups Tunero cannot read: {0}. They go too, although they may still hold original values.</value></data>
   <data name="Uninstall_Details" xml:space="preserve"><value>Stays on the PC: restore points and apps you installed through Tunero. Remove those apps under Settings &gt; Apps &gt; Installed apps.</value></data>
   <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>The PawnIO driver for the sensors also stays. Remove PawnIO under Settings &gt; Apps &gt; Installed apps; if its driver stays in Windows after that, pnputil /delete-driver with its oem file removes it.</value></data>
   <data name="Uninstall_DataFolder" xml:space="preserve"><value>Data folder: {0}</value></data>
   <data name="Uninstall_UndoFirst" xml:space="preserve"><value>Undo and uninstall</value></data>
   <data name="Uninstall_Keep" xml:space="preserve"><value>Uninstall</value></data>
   <data name="Uninstall_Busy" xml:space="preserve"><value>Wait until the current change has finished, then uninstall.</value></data>
+  <data name="Uninstall_OtherCopy" xml:space="preserve"><value>Another Tunero is running on this PC, maybe under another Windows account or from another file. Close it first, then uninstall. Nothing was changed.</value></data>
   <data name="Uninstall_UndoFailed" xml:space="preserve"><value>Tunero was not removed.</value></data>
   <data name="Uninstall_Failed" xml:space="preserve"><value>The uninstall could not be started: {0}</value></data>
   <data name="Uninstall_PackageRunning" xml:space="preserve"><value>{0} removes Tunero as soon as it has closed.</value></data>

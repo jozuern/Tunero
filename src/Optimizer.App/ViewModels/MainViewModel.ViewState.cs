@@ -43,7 +43,7 @@ public sealed partial class MainViewModel
         // a hidden page catches up when it is shown (OnCurrentPageChanged).
         if (CurrentPage == Page.Apps) Apps.FollowUsage();
 
-        RestoreSelection(selectedKey);
+        RestoreSelection(selectedKey, keepExpert: true);
         OnPropertyChanged(nameof(AboutText));
         Rebuilt?.Invoke(this, EventArgs.Empty);
     }
@@ -76,7 +76,7 @@ public sealed partial class MainViewModel
         BuildFindingLists();
         BuildRecommendations();
         BuildBanners();
-        RestoreSelection(selectedKey);
+        RestoreSelection(selectedKey, keepExpert: true);
     }
 
     /// <summary>
@@ -85,7 +85,11 @@ public sealed partial class MainViewModel
     /// the row its page marks as selected. A check the profile hides, which the search opens in the pane only (no list
     /// shows it), is built again from the new results instead of closing the pane.
     /// </summary>
-    private void RestoreSelection(string? key)
+    /// <param name="keepExpert">
+    /// After a rebuild: a tweak the Expert filter hides, which the search opens the same way, stays open too. Not after a
+    /// filter of the Tweaks page changed: what the user filters away leaves the pane.
+    /// </param>
+    private void RestoreSelection(string? key, bool keepExpert = false)
     {
         if (key is null)
         {
@@ -94,18 +98,30 @@ public sealed partial class MainViewModel
         }
         var network = Network.DeviceTweaks.Cast<InspectorItem?>().Concat(Network.GameProfiles).Concat(Network.GpuTweaks).Concat(Network.DnsOptions);
         var others = Findings.Cast<InspectorItem?>().Concat(AdvisorItems).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess);
-        SelectedItem = FindRow(key, CurrentPage == Page.Network, network, others) ?? HiddenByProfile(key);
+        SelectedItem = FindRow(key, CurrentPage == Page.Network, network, others) ?? HiddenByProfile(_state, f => FindingItemViewModel.KeyOf(f) == key)
+            ?? (keepExpert && HiddenExpertTweak(_state.Profiled, key, ExpertMode) is { } p ? PaneRow(p) : (InspectorItem?)null);
     }
 
     /// <summary>The row with <paramref name="key"/>, the open page's rows first (<paramref name="onNetwork"/>: Graphics &amp; DNS).</summary>
     internal static InspectorItem? FindRow(string key, bool onNetwork, IEnumerable<InspectorItem?> network, IEnumerable<InspectorItem?> others) =>
         (onNetwork ? network.Concat(others) : others.Concat(network)).FirstOrDefault(i => i?.Key == key);
 
-    /// <summary>The pane's row for a check the active profile does not show, as the search opens it; null for any other key.</summary>
-    private FindingItemViewModel? HiddenByProfile(string key) =>
-        _state.Findings.FirstOrDefault(f => FindingItemViewModel.KeyOf(f) == key) is { } f && _state.PlaceOf(f.Id) == FindingPlace.HiddenByProfile
-            ? new FindingItemViewModel(f, Loc.Instance.Language, null, _state.Usage.Goal)
+    /// <summary>
+    /// The pane's row for a check the active profile does not show, as the search opens it; null for any other check. It
+    /// knows whether it is ignored: no list of this profile shows it, so the pane is the only place to stop ignoring it.
+    /// </summary>
+    internal static FindingItemViewModel? HiddenByProfile(ScanState state, Func<Finding, bool> match) =>
+        state.Findings.FirstOrDefault(match) is { } f && state.PlaceOf(f.Id) == FindingPlace.HiddenByProfile
+            ? new FindingItemViewModel(f, Loc.Instance.Language, null, state.Usage.Goal) { IsIgnored = IgnoredResults.IsIgnored(f, state.IgnoredKeys()) }
             : null;
+
+    /// <summary>The tweak with this row key when only the Expert filter keeps it out of the lists; null for any other key.</summary>
+    internal static ProfiledTweak? HiddenExpertTweak(IEnumerable<ProfiledTweak> profiled, string key, bool expertMode) =>
+        profiled.FirstOrDefault(p => TweakItemViewModel.KeyOf(p.Tweak) == key && HiddenAsExpert(p, expertMode));
+
+    /// <summary>A row for the details pane alone, for a tweak no list shows (<see cref="RevealTweak"/>).</summary>
+    private TweakItemViewModel PaneRow(ProfiledTweak p) =>
+        new(p.Status, Loc.Instance.Language, _services.Engine, this, profiled: p, profile: _state.Usage) { OffersIgnore = OffersIgnore(p, PlanTweakIds()) };
 
     /// <summary>The finding and advisor lists, the score and the counts on the overview.</summary>
     private void BuildFindingLists()
@@ -150,10 +166,13 @@ public sealed partial class MainViewModel
         OverviewBadge = findingProblems > 0 ? findingProblems.ToString() : null;
         AdvisorBadge = advisorProblems > 0 ? advisorProblems.ToString() : null;
         LastScanText = _state.LastScanTime is { } t ? Loc.Instance.Format("LastScan", t.ToString("HH:mm")) : "";
-        if (Profile is { } prof)
-            Headline = string.Join(", ", new[] { prof.Cpu?.ShortName, (prof.Gpus?.FirstOrDefault(g => g.Kind == GpuKind.Discrete) ?? prof.Gpus?.FirstOrDefault())?.ShortName,
-                $"Windows 11 {prof.Os.DisplayVersion}" }.Where(x => !string.IsNullOrEmpty(x)));
+        if (Profile is not null) Headline = HeadlineText(Profile);
     }
+
+    /// <summary>The line under the Overview's title: processor, graphics card and Windows version; empty before the first result.</summary>
+    internal static string HeadlineText(HardwareProfile? profile) => profile is null ? "" :
+        string.Join(", ", new[] { profile.Cpu?.ShortName, (profile.Gpus?.FirstOrDefault(g => g.Kind == GpuKind.Discrete) ?? profile.Gpus?.FirstOrDefault())?.ShortName,
+            $"Windows 11 {profile.Os.DisplayVersion}" }.Where(x => !string.IsNullOrEmpty(x)));
 
     /// <summary>The link under the readiness line counts every change the one-click list holds, ticked or not; none, no link.</summary>
     internal static string? RecommendedLink(int count) => count > 0 ? Loc.Instance.Format("Dash_RecommendedLink", count) : null;
@@ -558,9 +577,7 @@ public sealed partial class MainViewModel
             if (_state.Profiled.Any(p => p.Tweak.Id == i.Tweak.Id)) line.IgnoreTweakId = i.Tweak.Id;
             return line;
         }
-        Recommendations.Clear();
-        foreach (var i in _state.Plan.Items)
-            Recommendations.Add(WithIgnore(new RecommendationLine(Runner.Title(i.Tweak), Reason(i), i.Impact, i.Tweak, UpdateRecommendedButton), i));
+        ShowPlan(Recommendations, _state.Plan.Items.Select(i => WithIgnore(new RecommendationLine(Runner.Title(i.Tweak), Reason(i), i.Impact, i.Tweak, UpdateRecommendedButton), i)).ToList());
         RecommendationsExcluded.Clear();
         foreach (var i in _state.Plan.Excluded)
             RecommendationsExcluded.Add(WithIgnore(new RecommendationLine(Runner.Title(i.Tweak), Excluded(i), i.Impact, i.Tweak), i));
@@ -585,14 +602,38 @@ public sealed partial class MainViewModel
         var accessGap = GameAccess?.Finding.Status is FindingStatus.Problem or FindingStatus.Info ? 1 : 0;
         var emptyKey = RecommendationsEmptyKey(_state.Plan.Excluded.Count, AgainstProfile.Count, _findingProblems + _advisorProblems + accessGap);
         RecommendationsEmptyText = emptyKey == "Rec_AllSet" ? Loc.Instance.Format(emptyKey, ProfileName(_state.Usage)) : Loc.Instance[emptyKey];
-        var madeByApp = _services.Store.All().Count;
-        RecommendationsAppliedText = madeByApp == 0 ? null
-            : madeByApp == 1 ? Loc.Instance["Rec_AppliedOne"] : Loc.Instance.Format("Rec_Applied", madeByApp);
+        ShowMadeByApp();
         AgainstTitle = Loc.Instance.Format("Rec_AgainstTitle", ProfileName(_state.Usage));
         AgainstHint = AgainstHintText(AgainstProfile);
         // After the lines against the profile: the verdict names them when no problem is found.
         UpdateVerdict();
     }
+
+    /// <summary>
+    /// The plan's lines anew, with the ticks the user took away: a rebuild (a switch on the page, the background CPU
+    /// sample) ticked them again, and Apply recommended then included what was left out.
+    /// </summary>
+    internal static void ShowPlan(ICollection<RecommendationLine> shown, IReadOnlyList<RecommendationLine> lines)
+    {
+        var unticked = shown.Where(l => !l.IsSelected).Select(l => l.Tweak?.Id).ToHashSet(StringComparer.Ordinal);
+        shown.Clear();
+        foreach (var line in lines)
+        {
+            if (unticked.Contains(line.Tweak?.Id)) line.IsSelected = false;
+            shown.Add(line);
+        }
+    }
+
+    /// <summary>
+    /// How many changes Tunero made, from the backups read in the background (<see cref="RefreshChangesStateAsync"/>, which
+    /// also calls this: the count is newer than the last rebuild).
+    /// </summary>
+    private void ShowMadeByApp() => RecommendationsAppliedText = _backups.Count switch
+    {
+        0 => null,
+        1 => Loc.Instance["Rec_AppliedOne"],
+        var count => Loc.Instance.Format("Rec_Applied", count),
+    };
 
     /// <summary>
     /// The hint over the works-against lines. "In effect", not "on": a line can name a protection that is off. A button is
@@ -638,8 +679,7 @@ public sealed partial class MainViewModel
         var title = Runner.Title(p.Tweak);
         TweakSearch = title;
         CurrentPage = Page.Tweaks;
-        SelectedItem = Tweaks.FirstOrDefault(t => t.Tweak.Id == p.Tweak.Id)
-            ?? new TweakItemViewModel(p.Status, Loc.Instance.Language, _services.Engine, this, profiled: p, profile: _state.Usage) { OffersIgnore = OffersIgnore(p, PlanTweakIds()) };
+        SelectedItem = Tweaks.FirstOrDefault(t => t.Tweak.Id == p.Tweak.Id) ?? PaneRow(p);
     }
 
     /// <summary>

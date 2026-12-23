@@ -27,6 +27,9 @@ public partial class App : Application
     private AppServices? _services;
     private bool _errorReportOffered;
 
+    // The window's view model, for OnExit: WPF has cleared MainWindow by then. Null in a run without the window.
+    private MainViewModel? _vm;
+
     // What ApplyTheme set last: a Windows setting change that alters neither does not load the theme again.
     private (bool Dark, Color Accent)? _appliedTheme;
 
@@ -37,7 +40,7 @@ public partial class App : Application
     {
         try
         {
-            (MainWindow?.DataContext as MainViewModel)?.Health.CloseSensors();
+            _vm?.Health.CloseSensors();
         }
         catch (Exception ex)
         {
@@ -218,6 +221,7 @@ public partial class App : Application
 
         // Developer aid for screenshots: start with this profile for the session (never saved).
         var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder)) { ProfileOverride = args.Value("--profile") };
+        _vm = vm;
         Services.TaskExtensions.ReportError = text => vm.ShowResult(text, Wpf.Ui.Controls.InfoBarSeverity.Error);
         // Without the confirmation: only for runs without admin rights (Debug), not for whoever starts the elevated exe.
         if (args.Value("--expert") is "on" && !DataPaths.ProcessIsElevated) vm.EnableExpertForSession();

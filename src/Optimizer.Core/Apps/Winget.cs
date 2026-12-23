@@ -184,11 +184,11 @@ public static class Winget
         type is "exe" or "msi" or "msix" or "inno" or "nullsoft" or "wix" or "burn" ? $" --installer-type {type}" : "";
 
     /// <summary>Installs a machine-scope app with progress lines. Returns winget's exit code (0 = success). No time limit, as for <see cref="UpgradeAsync"/>.</summary>
-    public static Task<int> InstallAsync(IProcessRunner processes, string winget, AppEntry app, IProgress<string>? lines, CancellationToken ct)
+    public static Task<int> InstallAsync(IProcessRunner processes, string winget, AppEntry app, IProgress<string>? lines, CancellationToken ct, TimeSpan? limit = null)
     {
         if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id {app.Id}");
         if (app.Scope == AppScope.User) throw new InvalidOperationException("per-user apps are started with InstallForUser");
-        return processes.RunAsync(winget, InstallArguments(app.Id, app.WingetScope, app.InstallerType), null, ct, lines);
+        return processes.RunAsync(winget, InstallArguments(app.Id, app.WingetScope, app.InstallerType), limit, ct, lines);
     }
 
     /// <summary>Starts a per-user installer as the signed-in user (window visible; the result shows on the next scan).</summary>

@@ -1,0 +1,144 @@
+using Optimizer.App.Services;
+using Optimizer.App.ViewModels;
+using Optimizer.Core.Actions;
+using Optimizer.Core.Backup;
+using Optimizer.Core.Debloat;
+using Optimizer.Core.Services;
+using Optimizer.Core.Startup;
+using Optimizer.Core.Tests;
+using Optimizer.Core.Tweaks;
+using Wpf.Ui.Controls;
+using DebloatItem = Optimizer.Core.Debloat.DebloatItem;
+
+namespace Optimizer.App.Tests;
+
+/// <summary>
+/// One result line for a command of several parts (Apply again, an import): a failure stays in it with its severity, and
+/// the note the command adds comes after it, not in its place. The changes are start types of two fake services, applied
+/// through the change runner on fakes; removing an app is a fake PowerShell run.
+/// </summary>
+[Collection(nameof(ChangeGateCollection))]
+public sealed class ReportedResultsTests : IDisposable
+{
+    private readonly AppFixture _fx = new();
+    private readonly TweakDefinition _good;
+    private readonly TweakDefinition _bad;
+
+    public ReportedResultsTests()
+    {
+        _good = StartType("TuneroTestVendorUpdater");
+        _bad = StartType("TuneroTestOtherUpdater");
+        _fx.Pc.Services.FailOnWrite.Add("TuneroTestOtherUpdater");
+    }
+
+    public void Dispose() => _fx.Dispose();
+
+    private TweakDefinition StartType(string name)
+    {
+        _fx.Pc.Services.Start[name] = ServiceStart.Automatic;
+        var row = new ServiceRow(name, name, null, ServiceStart.Automatic, true, @"""C:\Program Files\Vendor\updater.exe""", @"C:\Program Files\Vendor\updater.exe", null)
+        {
+            Signature = new SignatureInfo(SignatureStatus.Signed, "Vendor Inc.", Catalog: false, MicrosoftRoot: false),
+        };
+        return ServiceManager.Change(row, ServiceStart.Manual)!;
+    }
+
+    private string Failed => Loc.Instance.Format("Result_BatchFailedNames", _fx.Runner.Title(_bad));
+    private static string ExpertNote => Loc.Instance.Format("Drift_ExpertIndividually", 1);
+
+    [Fact]
+    public async Task ApplyAgainKeepsAFailureNextToTheExpertNote()
+    {
+        var line = await MainViewModel.ReapplyAsync(_fx.Runner, [_good, _bad], expert: 1);
+        Assert.NotNull(line);
+        Assert.Contains(Failed, line.Text, StringComparison.Ordinal);
+        Assert.EndsWith(ExpertNote, line.Text, StringComparison.Ordinal);
+        Assert.Equal(InfoBarSeverity.Warning, line.Severity);
+    }
+
+    [Fact]
+    public async Task ApplyAgainLeavesTheRunnersMessageWhereThereIsNothingToAdd()
+    {
+        // Only Expert changes were reset: the note is the whole answer.
+        Assert.Equal(new ResultMessage(ExpertNote, InfoBarSeverity.Informational), await MainViewModel.ReapplyAsync(_fx.Runner, [], expert: 1));
+        // No Expert change: the runner's result says it all.
+        Assert.Null(await MainViewModel.ReapplyAsync(_fx.Runner, [_good], expert: 0));
+        // Refused or cancelled: its reason stays, without a note as if something had been applied.
+        _fx.Dialogs.ConfirmApplyResult = null;
+        Assert.Null(await MainViewModel.ReapplyAsync(_fx.Runner, [_good], expert: 1));
+    }
+
+    private async Task<(ResultMessage? Line, bool Changed)> Import(ImportPlan plan, string? skipped, ResultMessage? removal = null)
+    {
+        using var reported = new ReportedResults(_fx.Runner);
+        return (await MainViewModel.ImportAsync(_fx.Runner, _fx.Dialogs, plan, skipped, () => Task.FromResult(removal), reported), reported.Changed);
+    }
+
+    [Fact]
+    public async Task AnImportKeepsAFailureNextToTheSkippedCounts()
+    {
+        var (line, changed) = await Import(new ImportPlan([_good, _bad], [], 3, 0, 0), "Skipped: 3.");
+        Assert.NotNull(line);
+        Assert.Contains(Failed, line.Text, StringComparison.Ordinal);
+        Assert.EndsWith("Skipped: 3.", line.Text, StringComparison.Ordinal);
+        Assert.Equal(InfoBarSeverity.Warning, line.Severity);
+        Assert.True(changed);
+    }
+
+    /// <summary>A change with its own confirmation that fails stays in the line; one whose confirmation is cancelled reports nothing.</summary>
+    [Fact]
+    public async Task AnImportKeepsWhatTheSingleChangesReported()
+    {
+        var (line, _) = await Import(new ImportPlan([], [_good, _bad], 1, 0, 0), "Skipped: 1.");
+        Assert.NotNull(line);
+        Assert.Equal(InfoBarSeverity.Error, line.Severity);
+        Assert.StartsWith(Loc.Instance.Format("Result_Applied", _fx.Runner.Title(_good)) + ". ", line.Text, StringComparison.Ordinal);
+        Assert.Contains("access denied", line.Text, StringComparison.Ordinal);
+
+        _fx.Dialogs.ConfirmApplyResult = null;
+        var (cancelled, changed) = await Import(new ImportPlan([], [_good], 1, 0, 0), "Skipped: 1.");
+        Assert.Equal(new ResultMessage("Skipped: 1.", InfoBarSeverity.Informational), cancelled);
+        Assert.False(changed);
+    }
+
+    [Fact]
+    public async Task ACancelledImportStopsAndTheRemovalJoinsTheLine()
+    {
+        var app = new DebloatItem(new AppxEntry { Name = "Contoso.Notes" }, new InstalledAppx("Contoso.Notes", "Contoso.Notes_1", "1.0", false), null);
+        var (line, _) = await Import(new ImportPlan([], [], 0, 0, 0) { Apps = [app] }, null, new ResultMessage("Apps removed: 1.", InfoBarSeverity.Success));
+        Assert.Equal(new ResultMessage("Apps removed: 1.", InfoBarSeverity.Success), line);
+
+        _fx.Dialogs.ConfirmApplyResult = null;
+        (line, _) = await Import(new ImportPlan([_good], [], 2, 0, 0) { Apps = [app] }, "Skipped: 2.", new ResultMessage("Apps removed: 1.", InfoBarSeverity.Success));
+        Assert.Null(line);
+    }
+
+    /// <summary>
+    /// The apps of an imported file are asked for as on Remove apps: with their package names and the ones that may not come
+    /// back. A failed removal is logged, and the next app is still removed.
+    /// </summary>
+    [Fact]
+    public async Task AppsAreRemovedTheSameWayFromTheFileAndFromThePage()
+    {
+        DebloatItem App(string name, AppxReinstall reinstall) =>
+            new(new AppxEntry { Name = name, Title = name.Split('.')[1], Reinstall = reinstall }, new InstalledAppx(name, name + "_1", "1.0", false), null);
+        DebloatItem[] apps = [App("Contoso.Notes", AppxReinstall.Store), App("Contoso.Radio", AppxReinstall.None)];
+        Assert.Equal("Notes (Contoso.Notes), Radio (Contoso.Radio)", AppRemoval.Names(apps, "en"));
+        Assert.Equal("Remove?\n\n" + Loc.Instance.Format("Debloat_ConfirmSelectedNoStore", "Radio"), AppRemoval.WithoutStore("Remove?", apps, "en"));
+        Assert.Equal("Remove?", AppRemoval.WithoutStore("Remove?", apps[..1], "en"));
+
+        var runs = 0;
+        _fx.Pc.Processes.Handler = (_, _) => ++runs == 1 ? (1, "in use") : (0, "");
+        var folder = TestFolders.Create("app-removal");
+        try
+        {
+            Assert.Equal([("Notes", "in use")], await AppRemoval.RunAsync(new DebloatService(_fx.Pc.Processes, folder), apps, "en"));
+            Assert.Equal(2, runs);
+            Assert.Contains(Optimizer.Core.Logging.Log.Snapshot(50), e => e.Source == "debloat" && e.Message.Contains("Contoso.Notes not removed: in use", StringComparison.Ordinal));
+        }
+        finally
+        {
+            TestFolders.Delete(folder);
+        }
+    }
+}

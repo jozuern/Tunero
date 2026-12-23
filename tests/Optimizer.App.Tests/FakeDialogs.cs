@@ -35,7 +35,7 @@ internal sealed class FakeDialogs : IDialogs
     public bool Answer { get; set; } = true;
     public UninstallChoice Uninstall { get; set; } = UninstallChoice.Cancel;
     public List<string> Asked { get; } = [];
-    public List<int> Uninstalls { get; } = [];
+    public List<Optimizer.Core.Backup.BackupCounts> Uninstalls { get; } = [];
 
     /// <summary>What the confirmation returns (null: cancelled), and what it was asked.</summary>
     public ConfirmResult? ConfirmApplyResult { get; set; }
@@ -60,9 +60,9 @@ internal sealed class FakeDialogs : IDialogs
     /// <summary>What each uninstall question was told about the PawnIO driver.</summary>
     public List<bool> UninstallPawnIo { get; } = [];
 
-    public UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder, bool pawnIoInstalled)
+    public UninstallChoice ConfirmUninstall(Optimizer.Core.Backup.BackupCounts backups, string dataFolder, bool pawnIoInstalled)
     {
-        Uninstalls.Add(activeChanges);
+        Uninstalls.Add(backups);
         UninstallPawnIo.Add(pawnIoInstalled);
         return Uninstall;
     }

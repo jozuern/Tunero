@@ -104,14 +104,65 @@ public sealed class TweaksPageRulesTests
         var catalog = TweakCatalog.Current;
         var preset = catalog.Get("services.gamingPreset")!;
         Assert.Equal("Services", preset.Category);
-        Assert.False(MainViewModel.RefreshesPageOnly(preset, catalog.Get));
-        Assert.False(MainViewModel.RefreshesPageOnly(null, catalog.Get));
-        Assert.False(MainViewModel.RefreshesPageOnly(Tweak, catalog.Get));
+        Assert.False(MainViewModel.RefreshesPageOnly(preset, catalog.Get, []));
+        Assert.False(MainViewModel.RefreshesPageOnly(null, catalog.Get, []));
+        Assert.False(MainViewModel.RefreshesPageOnly(Tweak, catalog.Get, []));
         foreach (var category in new[] { "Startup", "Services", "Features", "Priorities" })
         {
             var runtime = new TweakDefinition { Id = "runtime.test." + category, Category = category, Impact = new ImpactInfo(), Actions = [] };
-            Assert.True(MainViewModel.RefreshesPageOnly(runtime, catalog.Get), category);
+            Assert.True(MainViewModel.RefreshesPageOnly(runtime, catalog.Get, []), category);
+            // One that was reset: only the rescan takes it off the list of reset changes, applied again or undone.
+            var reset = new DriftItem(runtime, new Optimizer.Core.Backup.TweakBackup { TweakId = runtime.Id }, "26100.1000", "26300.1000");
+            Assert.False(MainViewModel.RefreshesPageOnly(runtime, catalog.Get, [reset]), category);
+            Assert.True(MainViewModel.RefreshesPageOnly(new TweakDefinition { Id = "runtime.other", Category = category, Impact = new ImpactInfo(), Actions = [] }, catalog.Get, [reset]), category);
         }
+    }
+
+    /// <summary>
+    /// An Expert tweak opened from the search is in no list, and the next rebuild closed the details while they were read.
+    /// Only the Expert filter counts: a tweak in the lists, or one filtered away, is not brought back this way.
+    /// </summary>
+    [Fact]
+    public void AnExpertTweakOnlyInTheDetailsIsFoundAgain()
+    {
+        var expert = TweakCatalog.Current.Tweaks.First(t => t.EffectiveRisk == Risk.Expert);
+        ProfiledTweak P(TweakDefinition t, bool backup = false) => new(new TweakStatus(t, TweakState.NotApplied, 2, [], null, false, [], backup), 2, true, false, null);
+        var safe = TweakCatalog.Current.Tweaks.First(t => !t.Hidden && t.EffectiveRisk == Risk.Safe);
+        var row = new TweakItemViewModel(P(expert).Status, "en", null!, null);
+        Assert.Equal(expert.Id, MainViewModel.HiddenExpertTweak([P(safe), P(expert)], row.Key, expertMode: false)?.Tweak.Id);
+        Assert.Null(MainViewModel.HiddenExpertTweak([P(safe), P(expert)], row.Key, expertMode: true));
+        Assert.Null(MainViewModel.HiddenExpertTweak([P(expert, backup: true)], row.Key, expertMode: false));
+        Assert.Null(MainViewModel.HiddenExpertTweak([P(safe), P(expert)], "tweak:" + safe.Id, expertMode: false));
+    }
+
+    /// <summary>
+    /// A rebuild of the plan (Show passed checks, the background CPU sample, another language) keeps the ticks the user
+    /// took away: they came back, and Apply recommended included what was left out.
+    /// </summary>
+    [Fact]
+    public void AnUntickedLineStaysUntickedAfterARebuild()
+    {
+        var tweaks = TweakCatalog.Current.Tweaks.Where(t => !t.Hidden).Take(3).ToList();
+        List<RecommendationLine> Lines() => tweaks.Select(t => new RecommendationLine(t.Id, "", 2, t)).ToList();
+        var shown = new System.Collections.ObjectModel.ObservableCollection<RecommendationLine>();
+        MainViewModel.ShowPlan(shown, Lines());
+        Assert.All(shown, l => Assert.True(l.IsSelected));
+
+        shown[1].IsSelected = false;
+        MainViewModel.ShowPlan(shown, Lines());
+        Assert.Equal([true, false, true], shown.Select(l => l.IsSelected));
+    }
+
+    /// <summary>The line under the Overview's title after a failed scan: this PC as last read, or nothing, never "Scanning".</summary>
+    [Fact]
+    public void TheHeadlineNamesThePcOrNothing()
+    {
+        Assert.Equal("", MainViewModel.HeadlineText(null));
+        var profile = new Optimizer.Core.Hardware.HardwareProfile
+        {
+            Os = new Optimizer.Core.Platform.BuildInfo(26300, 1000, "26H2", "Professional", "Windows 11 Pro", Optimizer.Core.Platform.CpuArchitecture.X64, false, null),
+        };
+        Assert.Equal("Windows 11 26H2", MainViewModel.HeadlineText(profile));
     }
 
     /// <summary>Every search result of the catalog names a page the window has: a renamed page made a click do nothing.</summary>

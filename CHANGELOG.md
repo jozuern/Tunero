@@ -10,6 +10,9 @@
 - **Startup:** Windows' own tasks keep their publisher, and task titles leave out account numbers.
 - **Installed programs:** Stop for an uninstaller that hangs.
 - **Search winget** installs more packages and shows the real result.
+- **Search** finds the Windows install media page, more repairs and more settings.
+- **Uninstall** names backups of other Windows accounts before it deletes them.
+- **Results:** a failed change stays in the message after an import, Apply again or undoing several.
 
 ## 1.8.5
 

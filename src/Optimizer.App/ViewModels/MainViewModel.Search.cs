@@ -190,7 +190,7 @@ public sealed partial class MainViewModel
                 break;
             case FindingPlace.HiddenByProfile:
                 CurrentPage = page;
-                SelectedItem = new FindingItemViewModel(_state.Findings.First(f => f.Id == id), Loc.Instance.Language, null, _state.Usage.Goal);
+                SelectedItem = HiddenByProfile(_state, f => f.Id == id);
                 break;
             case FindingPlace.NoResult:
                 ShowResult(Loc.Instance["Search_NoResultHere"]);

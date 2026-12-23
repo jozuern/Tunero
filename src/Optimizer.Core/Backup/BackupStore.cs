@@ -105,6 +105,12 @@ public sealed record UnreadableBackup(string File, string Reason);
 public sealed record BackupFolderRead(IReadOnlyList<TweakBackup> Own, IReadOnlySet<string> OtherAccounts, IReadOnlyList<UnreadableBackup> Unreadable);
 
 /// <summary>
+/// What an uninstall deletes with the data folder (<see cref="BackupStore.CountForUninstall"/>): this account's changes that
+/// can be undone now, the backups of other Windows accounts, and the ones that cannot be read (<see cref="BackupFolderRead.Unreadable"/>).
+/// </summary>
+public sealed record BackupCounts(int Own, int OtherAccounts = 0, int Unreadable = 0);
+
+/// <summary>
 /// JSON backups in %ProgramData%\Tunero\backups. The folder is locked to Administrators + SYSTEM (no inheritance):
 /// an elevated app restoring values from user-writable files would be a privilege-escalation path. The data folder is
 /// shared by every Windows account, so a backup of one account's own settings (HKCU values, accessibility shortcuts)
@@ -267,6 +273,21 @@ public sealed class BackupStore
             if (!unreadable.Any(u => u.File.Equals(file, StringComparison.OrdinalIgnoreCase)))
                 unreadable.Add(new UnreadableBackup(file, "damaged; it still holds the original values"));
         return new BackupFolderRead(list.OrderByDescending(b => b.LastApplied).ToList(), others, unreadable);
+    }
+
+    /// <summary>
+    /// Every backup in the data folder, for the question before it is deleted. The other accounts' folders are only
+    /// counted, a damaged file included: their content is not this account's to read or undo.
+    /// </summary>
+    public BackupCounts CountForUninstall()
+    {
+        var read = ReadAll();
+        var others = read.OtherAccounts.Count;
+        var users = Path.Combine(BackupFolder, "users");
+        if (Directory.Exists(users))
+            others += Directory.EnumerateDirectories(users).Where(folder => !folder.Equals(UserFolder, StringComparison.OrdinalIgnoreCase))
+                .SelectMany(folder => Directory.EnumerateFiles(folder)).Count(file => file.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || file.EndsWith(DamagedSuffix, StringComparison.OrdinalIgnoreCase));
+        return new BackupCounts(read.Own.Count, others, read.Unreadable.Count);
     }
 
     /// <summary>

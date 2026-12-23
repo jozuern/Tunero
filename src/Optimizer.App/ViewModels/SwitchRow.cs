@@ -1,13 +1,5 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
-using Optimizer.Core;
-using Optimizer.Core.Actions;
-using Optimizer.Core.Docs;
-using Optimizer.Core.Logging;
-using Optimizer.Core.Network;
-using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.ViewModels;
 

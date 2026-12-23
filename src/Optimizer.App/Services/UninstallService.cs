@@ -1,3 +1,4 @@
+using Optimizer.Core.Backup;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Updates;
@@ -10,14 +11,15 @@ namespace Optimizer.App.Services;
 /// entry, starts the cleanup that deletes the data folder and the exe once the app has ended (a package manager's copy
 /// is removed by that package manager) and ends the app (<see cref="SelfUninstall"/>).
 /// </summary>
-/// <param name="activeChanges">How many changes the Changes page lists (the question offers to undo them).</param>
+/// <param name="backups">The backups that go with the data folder: this account's changes (the question offers to undo them), other accounts' and unreadable ones.</param>
 /// <param name="undoAll">Undoes every change without a second question; false when not everything could be undone.</param>
 /// <param name="startMenuFolder">The signed-in user's Start menu folder, or null when it is not known.</param>
 /// <param name="installed">This copy is the one the setup installed (<see cref="AppInstall"/>): its entry and folder go with it.</param>
 /// <param name="pawnIoInstalled">Whether the PawnIO driver is on the PC (null: not), so the question names it only then.</param>
-public sealed class UninstallService(InstallFacts install, IDialogs dialogs, IShell shell, UpdateService update, Func<int> activeChanges,
+/// <param name="otherCopyRuns">Whether another Tunero uses the data folder (null: none): nothing is removed under it.</param>
+public sealed class UninstallService(InstallFacts install, IDialogs dialogs, IShell shell, UpdateService update, Func<BackupCounts> backups,
     Func<string, Task<bool>> undoAll, Func<string?> startMenuFolder, string dataRoot, Launch? launch = null, UninstallService.InstalledCopy? installed = null,
-    Func<bool>? pawnIoInstalled = null)
+    Func<bool>? pawnIoInstalled = null, Func<bool>? otherCopyRuns = null)
 {
     /// <summary>The install folder in Program Files and how to remove the Installed apps entry.</summary>
     public sealed record InstalledCopy(string Folder, Action RemoveEntry);
@@ -35,6 +37,13 @@ public sealed class UninstallService(InstallFacts install, IDialogs dialogs, ISh
             shell.ShowResult(Loc.Instance["Uninstall_Busy"]);
             return;
         }
+        // A copy in another session or under another exe name would keep its files, while its entries and the backups it
+        // needs go. The cleanup finds only copies of this exe's name, and by then nobody is left to read a message.
+        if (otherCopyRuns is not null && await Task.Run(otherCopyRuns))
+        {
+            shell.ShowResult(Loc.Instance["Uninstall_OtherCopy"], InfoBarSeverity.Warning);
+            return;
+        }
         // Before anything is undone: a package manager the app may not start leaves the command to type. choco.exe is
         // checked once, here: the same path goes into the window's command after the undo.
         var package = install.Package;
@@ -44,7 +53,7 @@ public sealed class UninstallService(InstallFacts install, IDialogs dialogs, ISh
             shell.ShowResult(Loc.Instance.Format("Uninstall_PackageManual", package.DisplayName, package.UninstallCommand), InfoBarSeverity.Warning);
             return;
         }
-        var (changes, pawnIo) = await Task.Run(() => (activeChanges(), pawnIoInstalled?.Invoke() ?? false));
+        var (changes, pawnIo) = await Task.Run(() => (backups(), pawnIoInstalled?.Invoke() ?? false));
         var choice = dialogs.ConfirmUninstall(changes, dataRoot, pawnIo);
         if (choice == UninstallChoice.Cancel) return;
         if (choice == UninstallChoice.UndoFirst && !await undoAll(Loc.Instance["Uninstall_UndoFailed"])) return;

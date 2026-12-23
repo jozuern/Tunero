@@ -112,8 +112,8 @@ public sealed class DialogTextTests
                              new MessageWindow("Title", "Text", "Cancel", "Continue", "Turn on"),
                              new MessageWindow("Title", "Text", "Cancel", "Remove").WithSafeFocus(),
                              Dialogs.ExpertDialog(),
-                             Dialogs.UninstallDialog(0, @"C:\Data", pawnIoInstalled: false),
-                             Dialogs.UninstallDialog(3, @"C:\Data", pawnIoInstalled: true),
+                             Dialogs.UninstallDialog(new(0), @"C:\Data", pawnIoInstalled: false),
+                             Dialogs.UninstallDialog(new(3), @"C:\Data", pawnIoInstalled: true),
                              Dialogs.RestorePointDialog(protectionOn: false),
                          })
                 {
@@ -131,6 +131,21 @@ public sealed class DialogTextTests
         sta.Join();
         Assert.Null(error);
         Assert.Equal(["Turn on", "Cancel", cancel, cancel, cancel, Loc.Instance["Rp_Enable"]], focused);
+    }
+
+    /// <summary>
+    /// The uninstall question names every backup that goes with the data folder: only this account's readable ones counted,
+    /// and the originals of another account or in a damaged file went without a word.
+    /// </summary>
+    [Fact]
+    public void TheUninstallQuestionNamesEveryKindOfBackup()
+    {
+        Assert.Null(Dialogs.UninstallWarning(new(0)));
+        Assert.Equal((Loc.Instance.Format("Uninstall_WarningTitle", 3), Loc.Instance["Uninstall_Warning"]), Dialogs.UninstallWarning(new(3)));
+        Assert.Equal((Loc.Instance["Uninstall_WarningBackups"], Loc.Instance.Format("Uninstall_WarningOthers", 2)), Dialogs.UninstallWarning(new(0, 2)));
+        Assert.Equal((Loc.Instance.Format("Uninstall_WarningTitle", 3),
+                string.Join("\n", Loc.Instance["Uninstall_Warning"], Loc.Instance.Format("Uninstall_WarningOthers", 2), Loc.Instance.Format("Uninstall_WarningUnreadable", 1))),
+            Dialogs.UninstallWarning(new(3, 2, 1)));
     }
 
     /// <summary>The uninstall details name the PawnIO driver only when it is on the PC; the data folder stays on its own line.</summary>

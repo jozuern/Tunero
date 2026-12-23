@@ -95,30 +95,41 @@ public sealed partial class MainViewModel
             ShowResult(Loc.Instance["Transfer_Nothing"] + " " + skipped);
             return;
         }
+        using var reported = new ReportedResults(Runner);
+        var hasSkipped = plan.AlreadyOn + plan.NotForThisPc + plan.Unknown > 0;
+        if (await ImportAsync(Runner, _dialogs, plan, hasSkipped ? skipped : null, () => RemoveImportedAppsAsync(plan.Apps), reported) is not { } line) return;
+        ShowResult(line.Text, line.Severity);
+        ResultShowsChanges = reported.Changed;
+    }
+
+    /// <summary>
+    /// Runs the import's parts one after the other and returns the one line for all of them: what the runner reported for
+    /// each, the removed apps and what was skipped, with the severity of the worst. The skipped counts alone at the end
+    /// replaced the message that a change had failed. Null when the import stopped at the first part (cancelled, stopped,
+    /// refused): the runner's own message stays.
+    /// </summary>
+    internal static async Task<ResultMessage?> ImportAsync(ChangeRunner runner, IDialogs dialogs, ImportPlan plan, string? skipped,
+        Func<Task<ResultMessage?>> removeApps, ReportedResults reported)
+    {
         if (plan.Together.Count > 0)
         {
             var summary = Loc.Instance["Transfer_Intro"];
             if (plan.OneByOne.Count > 0) summary += " " + Loc.Instance.Format("Transfer_LaterOneByOne", plan.OneByOne.Count);
-            var results = await Runner.ApplyBatchAsync(plan.Together, Loc.Instance["Transfer_Title"], summary);
+            var results = await runner.ApplyBatchAsync(plan.Together, Loc.Instance["Transfer_Title"], summary);
             // Cancelled, or stopped in the banner (fewer results than changes): the rest of the import does not follow.
-            if (results.Count < plan.Together.Count) return;
+            if (results.Count < plan.Together.Count) return null;
         }
         if (plan.OneByOne.Count > 0 &&
-            _dialogs.Ask(Loc.Instance["Transfer_OneByOneTitle"], Loc.Instance.Format("Transfer_OneByOneText", plan.OneByOne.Count), Loc.Instance["Transfer_OneByOneGo"]))
+            dialogs.Ask(Loc.Instance["Transfer_OneByOneTitle"], Loc.Instance.Format("Transfer_OneByOneText", plan.OneByOne.Count), Loc.Instance["Transfer_OneByOneGo"]))
         {
             // Each one with its own confirmation (preview, Expert and anti-cheat warnings); cancelling skips it.
-            foreach (var t in plan.OneByOne) await Runner.ApplyAsync(t);
+            foreach (var t in plan.OneByOne) await runner.ApplyAsync(t);
         }
-        // One result line at the end: the app removal's and the skipped counts together, so neither hides the other.
-        var removal = plan.Apps.Count > 0 ? await RemoveImportedAppsAsync(plan.Apps) : null;
-        if (removal is { Stopped: true }) return; // the change gate's own message (busy, error) stays
-        var hasSkipped = plan.AlreadyOn + plan.NotForThisPc + plan.Unknown > 0;
-        if (removal is { Text: { } text, Severity: var severity }) ShowResult(hasSkipped ? text + " " + skipped : text, severity);
-        else if (hasSkipped) ShowResult(skipped);
+        // A removal that was refused or failed reported why itself.
+        if (plan.Apps.Count > 0 && await removeApps() is { } removal) reported.Add(removal.Text, removal.Severity);
+        if (skipped is not null) reported.Add(skipped);
+        return reported.Line;
     }
-
-    /// <summary>The removal's result line; <see cref="Stopped"/> when it did not run (the change gate showed why).</summary>
-    private sealed record AppRemoval(string? Text, InfoBarSeverity Severity, bool Stopped = false);
 
     /// <summary>
     /// "Copy to new accounts": the per-user tweaks that are on, written to the Default profile as one change with its own
@@ -143,27 +154,18 @@ public sealed partial class MainViewModel
     /// The file's removed apps that this PC has: removing cannot be undone (the Store link stays for apps the Store
     /// offers), so they are asked for on their own, after the changes, with every name listed.
     /// </summary>
-    private async Task<AppRemoval> RemoveImportedAppsAsync(IReadOnlyList<Optimizer.Core.Debloat.DebloatItem> apps)
+    /// <returns>The removal's result; null when it was cancelled or did not run (the change gate reported why).</returns>
+    private async Task<ResultMessage?> RemoveImportedAppsAsync(IReadOnlyList<Optimizer.Core.Debloat.DebloatItem> apps)
     {
         var lang = Loc.Instance.Language;
-        var names = string.Join(", ", apps.Select(a => a.Entry.Label(lang)));
-        if (!_dialogs.Ask(Loc.Instance["Transfer_AppsTitle"], Loc.Instance.Format("Transfer_AppsText", apps.Count, names), Loc.Instance["Debloat_Remove"]))
-            return new AppRemoval(null, InfoBarSeverity.Informational);
-        var removed = 0;
-        var errors = new List<string>();
+        var question = AppRemoval.WithoutStore(Loc.Instance.Format("Transfer_AppsText", apps.Count, AppRemoval.Names(apps, lang)), apps, lang);
+        if (!_dialogs.Ask(Loc.Instance["Transfer_AppsTitle"], question, Loc.Instance["Debloat_Remove"])) return null;
+        IReadOnlyList<(string Name, string Error)> failed = [];
         var ran = await Runner.RunExclusiveAsync("import remove apps", async () =>
-        {
-            var service = new Optimizer.Core.Debloat.DebloatService(_services.Context.Processes, AppServices.DataFolder);
-            foreach (var app in apps)
-            {
-                var error = await Task.Run(() => service.Remove(app.Installed, app.Entry));
-                if (error is null) removed++;
-                else errors.Add($"{app.Entry.Label(lang)}: {error}");
-            }
-        });
-        if (!ran) return new AppRemoval(null, InfoBarSeverity.Informational, Stopped: true);
+            failed = await AppRemoval.RunAsync(new Optimizer.Core.Debloat.DebloatService(_services.Context.Processes, AppServices.DataFolder), apps, lang));
+        if (!ran) return null;
         await Debloat.ReloadAsync();
-        return new AppRemoval(Loc.Instance.Format("Transfer_AppsRemoved", removed) + (errors.Count > 0 ? " " + string.Join("; ", errors) : ""),
-            errors.Count > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
+        return new ResultMessage(Loc.Instance.Format("Transfer_AppsRemoved", apps.Count - failed.Count) + (failed.Count > 0 ? " " + string.Join("; ", failed.Select(f => $"{f.Name}: {f.Error}")) : ""),
+            failed.Count > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
     }
 }

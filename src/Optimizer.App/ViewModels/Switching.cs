@@ -1,18 +1,4 @@
-using System.Diagnostics;
-using System.IO;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
-using Optimizer.Core.Apps;
-using Optimizer.Core.Backup;
-using Optimizer.Core.Catalog;
-using Optimizer.Core.Docs;
-using Optimizer.Core.Findings.Checks;
-using Optimizer.Core.Logging;
-using Optimizer.Core.Platform;
-using Optimizer.Core.Services;
-using Optimizer.Core.Startup;
-using Optimizer.Core.Tools;
 using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.ViewModels;

@@ -3,15 +3,11 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
-using Optimizer.Core;
 using Optimizer.Core.Apps;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Platform;
-using Optimizer.Core.Startup;
-using Optimizer.Core.Tools;
-using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.ViewModels;
 
@@ -299,6 +295,21 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         _installedHere.Add(row.App.Id);
         row.Installed = true;
         row.StateText = Loc.Instance["Apps_Installed"];
+    }
+
+    /// <summary>
+    /// winget installed these apps of the list outside this page (the first sign-in of the install media, PawnIO on
+    /// Health): their rows show it, and the programs are read again. A read that runs now may have started before the
+    /// install, so another one follows it.
+    /// </summary>
+    internal void InstalledElsewhere(IReadOnlyCollection<string> ids)
+    {
+        if (ids.Count == 0) return;
+        // Also for rows this page builds later.
+        _installedHere.UnionWith(ids);
+        foreach (var row in Apps.Where(r => ids.Contains(r.App.Id, StringComparer.OrdinalIgnoreCase))) ShowInstalled(row);
+        if (_programs.Loading.IsCompleted) ReadProgramsAfterInstall();
+        else _programs.ReloadAsync().Forget("programs after install");
     }
 
     // ---------------- finding an app in the reviewed list ----------------

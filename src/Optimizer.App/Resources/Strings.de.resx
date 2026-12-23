@@ -1506,12 +1506,16 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Uninstall_Text" xml:space="preserve"><value>Tunero beendet sich und löscht die exe-Datei, die Sicherungen, Protokolle und Einstellungen, den Eintrag im Startmenü und die geplante Aufgabe.</value></data>
   <data name="Uninstall_WarningTitle" xml:space="preserve"><value>Noch aktive Änderungen: {0}</value></data>
   <data name="Uninstall_Warning" xml:space="preserve"><value>Die Sicherungen dieser Änderungen werden mit Tunero gelöscht. Behaltene Änderungen lassen sich danach nicht mehr rückgängig machen.</value></data>
+  <data name="Uninstall_WarningBackups" xml:space="preserve"><value>Sicherungen, die auch gelöscht werden</value></data>
+  <data name="Uninstall_WarningOthers" xml:space="preserve"><value>Änderungen aus anderen Windows-Konten: {0}. Die Sicherungen dazu werden mitgelöscht. Rückgängig machen kannst du diese Änderungen nur vor dem Deinstallieren, in Tunero unter dem jeweiligen Konto.</value></data>
+  <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Sicherungen, die Tunero nicht lesen kann: {0}. Sie werden mitgelöscht, obwohl sie noch ursprüngliche Werte enthalten können.</value></data>
   <data name="Uninstall_Details" xml:space="preserve"><value>Bleibt auf dem PC: Wiederherstellungspunkte und Apps, die du über Tunero installiert hast. Diese Apps entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps.</value></data>
   <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>Auch der PawnIO-Treiber für die Sensoren bleibt. PawnIO entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps. Bleibt sein Treiber danach in Windows, entfernst du ihn mit pnputil /delete-driver und der zugehörigen oem-Datei.</value></data>
   <data name="Uninstall_DataFolder" xml:space="preserve"><value>Datenordner: {0}</value></data>
   <data name="Uninstall_UndoFirst" xml:space="preserve"><value>Rückgängig machen und deinstallieren</value></data>
   <data name="Uninstall_Keep" xml:space="preserve"><value>Deinstallieren</value></data>
   <data name="Uninstall_Busy" xml:space="preserve"><value>Warte, bis die laufende Änderung fertig ist, und deinstalliere dann.</value></data>
+  <data name="Uninstall_OtherCopy" xml:space="preserve"><value>Auf diesem PC läuft noch ein zweites Tunero, vielleicht unter einem anderen Windows-Konto oder aus einer anderen Datei. Schließe es zuerst und deinstalliere dann. Es wurde nichts geändert.</value></data>
   <data name="Uninstall_UndoFailed" xml:space="preserve"><value>Tunero wurde nicht entfernt.</value></data>
   <data name="Uninstall_Failed" xml:space="preserve"><value>Die Deinstallation konnte nicht gestartet werden: {0}</value></data>
   <data name="Uninstall_PackageRunning" xml:space="preserve"><value>{0} entfernt Tunero, sobald es geschlossen ist.</value></data>

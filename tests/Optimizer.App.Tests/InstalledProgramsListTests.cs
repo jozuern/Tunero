@@ -61,6 +61,28 @@ public sealed class InstalledProgramsListTests : IDisposable
     }
 
     /// <summary>
+    /// Apps installed outside the page (the first sign-in of the install media, PawnIO on Health) show as installed, also in
+    /// rows built later, and Installed programs lists them: both kept the state from before the install until Refresh.
+    /// </summary>
+    [Fact]
+    public async Task AppsInstalledElsewhereShowAsInstalled()
+    {
+        var page = await Page(_fx, "Contoso Tool");
+        var apps = new AppsViewModel(_fx.Host, _fx.Services, _fx.Dialogs, programsPage: page);
+        apps.ShowApps();
+        var undetectable = apps.Apps.First(r => r.App.Detect.Length <= 1).App.Id;
+        RegistryValue.Write(_fx.Pc.Registry, Hive.Machine, $@"{Uninstall}\Discord", "DisplayName", "string", "Discord");
+        RegistryValue.Write(_fx.Pc.Registry, Hive.Machine, $@"{Uninstall}\Discord", "UninstallString", "string", @"""C:\Program Files\Discord\uninstall.exe""");
+
+        apps.InstalledElsewhere(["Discord.Discord", undetectable]);
+        Assert.True(apps.Apps.Single(r => r.App.Id == "Discord.Discord").Installed);
+        await SingleThread.Until(() => page.ProgramRows.Any(r => r.Name == "Discord"), "the new program to be listed");
+        apps.ShowApps();
+        Assert.True(apps.Apps.Single(r => r.App.Id == undetectable).Installed);
+        Assert.True(apps.Apps.Single(r => r.App.Id == "Discord.Discord").Installed);
+    }
+
+    /// <summary>
     /// The read of the programs that follows an install leaves "Installed" on an app it cannot find: the catalog has no
     /// pattern for some apps, and an installer may register late. Once a read finds the app, the reads say again whether
     /// it is there, so its uninstall shows.

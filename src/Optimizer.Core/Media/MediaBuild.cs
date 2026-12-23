@@ -1,13 +1,6 @@
-using System.Diagnostics;
-using System.Reflection;
-using System.Security.Cryptography;
 using System.Text.RegularExpressions;
-using System.Xml;
-using System.Xml.Linq;
-using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Debloat;
-using Optimizer.Core.Platform;
 using AppLog = Optimizer.Core.Logging.Log;
 
 namespace Optimizer.Core.Media;

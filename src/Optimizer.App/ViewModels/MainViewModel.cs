@@ -45,9 +45,10 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Updates = new UpdateService(Install, dialogs, this, steps: updateSteps);
         _setup = new SetupDecision(Install, settings, setupChecks ?? SetupChecks.ForThisPc(services.Context.Registry));
         Updates.StateChanged += (_, _) => OnUpdateStateChanged();
-        Uninstalls = new UninstallService(Install, dialogs, this, Updates, () => services.Store.All().Count,
+        Uninstalls = new UninstallService(Install, dialogs, this, Updates, services.Store.CountForUninstall,
             note => Runner.UndoAllAsync(confirm: false, incompleteNote: note), () => StartMenuFolder, DataPaths.Root,
-            installed: InstalledCopyOf(Install.ExePath, services.Context.Registry), pawnIoInstalled: () => Optimizer.Core.Tools.Sensors.PawnIoInstalled);
+            installed: InstalledCopyOf(Install.ExePath, services.Context.Registry), pawnIoInstalled: () => Optimizer.Core.Tools.Sensors.PawnIoInstalled,
+            otherCopyRuns: Program.OtherCopyHoldsDataFolder);
         Runner.Status += (_, result) => ShowResult(result.Text, result.Severity);
         Runner.Changed += async (_, t) => await OnChangedAsync(t);
         Runner.Changed += (_, _) => RefreshReapply();
@@ -57,7 +58,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             OnPropertyChanged(nameof(CanChange));
             foreach (var command in new CommunityToolkit.Mvvm.Input.IRelayCommand[]
                      {
-                         RunActionCommand, ApplyRecommendedCommand, ApplyTweakGroupCommand, TurnOnPickedCommand, UndoPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand,
+                         RunActionCommand, ApplyRecommendedCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand,
                          ReapplyDriftCommand, EnableRestorePointsCommand, ScanCommand, UpdateNowCommand, ImportChangesCommand, CopyToNewAccountsCommand, UninstallCommand,
                      })
                 command.NotifyCanExecuteChanged();
@@ -80,7 +81,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             Tools.PrefillPriorityRule(exe);
             ToolsTab = 2;
             CurrentPage = Page.Tools;
-        });
+        }) { AppInstalled = id => Apps.InstalledElsewhere([id]) };
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);
         Loc.Instance.LanguageChanged += (_, _) =>
         {
@@ -553,7 +554,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// <summary>No change, scan or update is running: switches and change buttons are enabled.</summary>
     public bool CanChange => ChangeGate.Instance.CanChange;
 
-    /// <summary>A scan may start while no change or update runs (a running scan is joined, not repeated).</summary>
+    /// <summary>A scan may start while no change or update runs. During a scan it asks for one more after it (<see cref="ScanState.ScanAsync"/>).</summary>
     private bool CanScan() => !ChangeGate.Instance.Busy && !ChangeGate.Instance.Updating;
 
     /// <summary>

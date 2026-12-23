@@ -124,7 +124,7 @@
             </DockPanel>
         </StackPanel>
 
-        <v:ItemList Grid.Row="4" ItemsSource="{Binding Startup.Rows}" Style="{StaticResource VirtualCardList}" v:HeadFold.List="True">
+        <v:ItemList x:Name="EntryList" Grid.Row="4" ItemsSource="{Binding Startup.Rows}" Style="{StaticResource VirtualCardList}" v:HeadFold.List="True">
             <v:ItemList.ItemTemplate>
                 <DataTemplate>
                     <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">

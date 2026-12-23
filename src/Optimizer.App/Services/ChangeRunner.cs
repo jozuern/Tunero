@@ -460,7 +460,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
             return [];
 
         using var work = Work.Begin(Loc.Instance["Work_UndoPicked"]);
-        int undone = 0, failed = 0;
+        var results = new List<(TweakDefinition Tweak, RevertResult Result)>();
         try
         {
             for (var i = 0; i < backups.Count; i++)
@@ -469,17 +469,17 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
                 work.Duration = Durations.For(t);
                 work.Step(i, backups.Count, Title(t));
                 var result = await Session.UndoAsync(t);
-                if (result.Success) undone++;
-                else
+                results.Add((t, result));
+                if (!result.Success)
                 {
-                    failed++;
                     // Under "engine", like its own line per failed action: the Changes page lists every "change" line,
                     // and this one has no data to show there in the UI language (the result bar names the failures).
                     Log.Warn("engine", $"undo of {t.Id} incomplete: {string.Join("; ", result.Errors)}");
                 }
             }
-            if (failed == 0) Report(Loc.Instance.Format("Result_UndoAll", undone), InfoBarSeverity.Success);
-            else Report(Loc.Instance.Format("Result_UndoAllIncomplete", undone, failed), InfoBarSeverity.Error);
+            var outcome = new UndoAllOutcome(results);
+            if (outcome.Failed == 0) Report(Loc.Instance.Format("Result_UndoAll", outcome.Undone), InfoBarSeverity.Success);
+            else Report(UndoAllIncompleteText(outcome), InfoBarSeverity.Error);
         }
         finally
         {

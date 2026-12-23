@@ -15,6 +15,25 @@ public sealed partial class DetailsPaneCommandTests
     [GeneratedRegex(@"^\{Binding DataContext\.(\w+),")]
     private static partial Regex WindowCommand();
 
+    [GeneratedRegex(@"\[RelayCommand\(CanExecute = nameof\((?:CanChange|CanScan)\)\)\]\s+(?:private|public) (?:async )?(?:Task|void) (\w+?)(?:Async)?\(")]
+    private static partial Regex GatedCommand();
+
+    /// <summary>
+    /// A command that waits for a running change or scan is asked again when it ends. One missing from the window's list
+    /// stayed off after a scan until another row was selected ("Set back to Windows default").
+    /// </summary>
+    [Fact]
+    public void EveryCommandThatWaitsForAChangeIsAskedAgainWhenItEnds()
+    {
+        var sources = Directory.EnumerateFiles(Path.Combine(RepoPaths.App, "ViewModels"), "MainViewModel*.cs").Select(File.ReadAllText).ToList();
+        var gated = sources.SelectMany(s => GatedCommand().Matches(s)).Select(m => m.Groups[1].Value + "Command").ToList();
+        Assert.Contains("ScanCommand", gated);
+        Assert.Contains("SetWindowsDefaultCommand", gated);
+        var notified = sources.Select(s => Regex.Match(s, @"IRelayCommand\[\]\s*\{(?<list>[^}]*)\}")).Single(m => m.Success).Groups["list"].Value
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        Assert.Empty(gated.Except(notified));
+    }
+
     [Fact]
     public void EveryCommandThatGetsTheSelectedItemTakesAnyInspectorRow()
     {

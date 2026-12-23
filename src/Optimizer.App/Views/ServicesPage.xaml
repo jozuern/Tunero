@@ -41,7 +41,7 @@
                             </StackPanel>
                         </StackPanel>
                     </ui:Card>
-                    <v:ItemList Grid.Row="1" ItemsSource="{Binding ServicesPage.Rows}" Style="{StaticResource VirtualCardList}">
+                    <v:ItemList x:Name="ServiceList" Grid.Row="1" ItemsSource="{Binding ServicesPage.Rows}" Style="{StaticResource VirtualCardList}">
                         <v:ItemList.ItemTemplate>
                             <DataTemplate>
                                 <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
@@ -114,7 +114,7 @@
                                           Visibility="{Binding ServicesPage.TasksNoMatch, Converter={StaticResource BoolToVisibility}}" />
                         </StackPanel>
                     </ui:Card>
-                    <v:ItemList Grid.Row="1" ItemsSource="{Binding ServicesPage.Tasks}" Style="{StaticResource VirtualCardList}">
+                    <v:ItemList x:Name="TaskList" Grid.Row="1" ItemsSource="{Binding ServicesPage.Tasks}" Style="{StaticResource VirtualCardList}">
                         <v:ItemList.ItemTemplate>
                             <DataTemplate>
                                 <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">

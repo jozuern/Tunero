@@ -128,6 +128,7 @@ public sealed partial class MainViewModel
             // The apps do not depend on the profile: they are installed also when it was not offered or stopped.
             if (apps.Count > 0) installed = await InstallFirstSignInAppsAsync(apps, work);
         });
+        Apps.InstalledElsewhere(installed);
         if (!ran)
         {
             // Another change or an update ran (the runner said so): nothing was applied.
@@ -198,21 +199,39 @@ public sealed partial class MainViewModel
         {
             var app = ordered[i];
             work.Step(i, ordered.Count, Loc.Instance.Format("Media_FirstSignInInstalling", app.Name));
-            try
-            {
-                int? code = app.Scope == Optimizer.Core.Apps.AppScope.User
+            if (await InstalledAsync(app.Id, async () => app.Scope == Optimizer.Core.Apps.AppScope.User
                     ? await Optimizer.Core.Apps.Winget.InstallForUserAndWaitAsync(_services.Context.Processes, wingetForUser ?? winget, app, _services.Elevation, TimeSpan.FromMinutes(20), CancellationToken.None)
-                    : await Optimizer.Core.Apps.Winget.InstallAsync(_services.Context.Processes, winget, app, null, CancellationToken.None);
-                if (code is { } c && Optimizer.Core.Apps.Winget.IsSuccess(c)) done.Add(app.Id);
-                else Log.Warn("firstsignin", code is { } failed ? $"{app.Id} not installed: winget 0x{failed:X8}" : $"{app.Id} not installed: winget did not run as the user or did not finish");
-            }
-            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or System.IO.IOException or InvalidOperationException)
-            {
-                Log.Warn("firstsignin", $"{app.Id} not installed: {ex.Message}");
-            }
+                    : await Optimizer.Core.Apps.Winget.InstallAsync(_services.Context.Processes, winget, app, null, CancellationToken.None, MachineInstallLimit)))
+                done.Add(app.Id);
         }
         Log.Info("firstsignin", "apps installed", new { installed = done, asked = apps });
         return done;
+    }
+
+    /// <summary>
+    /// How long one machine-wide install of the first sign-in may take. Nobody can stop it there, and an installer waiting
+    /// for a window nobody sees kept the window busy for good. Generous: at the limit winget is ended in the middle of its work,
+    /// and a large download on a slow line is no hang.
+    /// </summary>
+    private static readonly TimeSpan MachineInstallLimit = TimeSpan.FromMinutes(60);
+
+    /// <summary>
+    /// Whether winget installed the app; a failure is logged with its reason. One that did not start or ran into its time
+    /// limit counts as not installed, so the apps after it are still installed.
+    /// </summary>
+    internal static async Task<bool> InstalledAsync(string id, Func<Task<int?>> install)
+    {
+        try
+        {
+            var code = await install();
+            if (code is { } c && Optimizer.Core.Apps.Winget.IsSuccess(c)) return true;
+            Log.Warn("firstsignin", code is { } failed ? $"{id} not installed: winget 0x{failed:X8}" : $"{id} not installed: winget did not run as the user or did not finish");
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or System.IO.IOException or InvalidOperationException or TimeoutException)
+        {
+            Log.Warn("firstsignin", $"{id} not installed: {ex.Message}");
+        }
+        return false;
     }
 
     /// <summary>The first sign-in's result with what became of the media's apps: those installed, and those that were not.</summary>
@@ -276,7 +295,7 @@ public sealed partial class MainViewModel
     {
         try
         {
-            if (RefreshesPageOnly(t, _services.Catalog.Get))
+            if (RefreshesPageOnly(t, _services.Catalog.Get, _state.Drift))
             {
                 await RefreshChangesStateAsync();
                 return;
@@ -292,10 +311,12 @@ public sealed partial class MainViewModel
     /// <summary>
     /// A run-time change of another page, built by that page (startup entry, service, feature, priority): its page refreshes
     /// itself. Decided by origin, not by category alone: a catalog tweak of the same category (the services preset on the
-    /// Tweaks page) needs the rescan, or its row keeps the old state and its switch then does nothing.
+    /// Tweaks page) needs the rescan, or its row keeps the old state and its switch then does nothing. So does a change that
+    /// was reset (<paramref name="drift"/>): only a scan reads that list again, and the banner and the Changes page kept
+    /// calling it reset after it was applied again or undone.
     /// </summary>
-    internal static bool RefreshesPageOnly(TweakDefinition? t, Func<string, TweakDefinition?> catalogGet) =>
-        t is { Category: "Startup" or "Services" or "Features" or "Priorities" } && catalogGet(t.Id) is null;
+    internal static bool RefreshesPageOnly(TweakDefinition? t, Func<string, TweakDefinition?> catalogGet, IReadOnlyList<DriftItem> drift) =>
+        t is { Category: "Startup" or "Services" or "Features" or "Priorities" } && catalogGet(t.Id) is null && drift.All(d => d.Tweak.Id != t.Id);
 
     /// <summary>After a change: the quick rescan (only what a change can affect), then the change's result again. Also timed by --perf.</summary>
     internal async Task AfterChangeAsync()
@@ -338,6 +359,7 @@ public sealed partial class MainViewModel
             return (backups, SafeRestoreEnabled(), OtherChangeStates(tweaks, engine, backups, known, facts), (IReadOnlyDictionary<string, TweakDefinition?>)tweaks);
         });
         BuildChanges();
+        ShowMadeByApp();
     }
 
     private static IReadOnlyDictionary<string, TweakState> OtherChangeStates(IReadOnlyDictionary<string, TweakDefinition?> tweaks,

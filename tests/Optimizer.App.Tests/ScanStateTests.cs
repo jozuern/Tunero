@@ -564,6 +564,27 @@ public sealed class ScanStateTests
         Assert.Equal(FindingPlace.Listed, state.PlaceOf(SamplePc.Turbo.Id));
     });
 
+    /// <summary>
+    /// The details of a check the profile hides, opened from the search: once ignored they offer Stop ignoring. They went on
+    /// offering Ignore, and no list of the profile showed the check to take it back.
+    /// </summary>
+    [Fact]
+    public void ACheckTheProfileHidesKnowsThatItIsIgnored() => SingleThread.Run(async () =>
+    {
+        var hidden = new Finding { Id = "F10.x3d", Kind = FindingKind.Finding, Status = FindingStatus.Problem, Impact = 2 };
+        _settings.Profile = "office";
+        _source.Findings = _ => [hidden, SamplePc.Turbo];
+        var state = State();
+        await state.ScanAsync();
+        Assert.True(MainViewModel.HiddenByProfile(state, f => f.Id == hidden.Id) is { OffersIgnore: true, IsIgnored: false });
+
+        await state.SetResultIgnoredAsync(hidden, true);
+        Assert.Equal(FindingPlace.HiddenByProfile, state.PlaceOf(hidden.Id));
+        Assert.True(MainViewModel.HiddenByProfile(state, f => f.Id == hidden.Id) is { OffersIgnore: false, IsIgnored: true });
+        // A check the lists show has its row there.
+        Assert.Null(MainViewModel.HiddenByProfile(state, f => f.Id == SamplePc.Turbo.Id));
+    });
+
     [Fact]
     public void APassedCheckCannotBeIgnored() => SingleThread.Run(async () =>
     {

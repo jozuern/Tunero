@@ -248,8 +248,8 @@ public partial class App
                     Loc.Instance["Confirm_Cancel"], Loc.Instance["Update_Restart"])),
                 (System.IO.Path.ChangeExtension(messageShot, null) + "-3.png", Dialogs.RestorePointDialog(protectionOn: false)),
                 (System.IO.Path.ChangeExtension(messageShot, null) + "-restorepoint.png", Dialogs.RestorePointDialog(protectionOn: true)),
-                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall.png", Dialogs.UninstallDialog(3, DataPaths.Root, pawnIoInstalled: true)),
-                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall-0.png", Dialogs.UninstallDialog(0, DataPaths.Root, pawnIoInstalled: false)),
+                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall.png", Dialogs.UninstallDialog(new(3, 2, 1), DataPaths.Root, pawnIoInstalled: true)),
+                (System.IO.Path.ChangeExtension(messageShot, null) + "-uninstall-0.png", Dialogs.UninstallDialog(new(0), DataPaths.Root, pawnIoInstalled: false)),
                 (System.IO.Path.ChangeExtension(messageShot, null) + "-expert.png", Dialogs.ExpertDialog()),
             };
             foreach (var (file, dlg) in dialogs)

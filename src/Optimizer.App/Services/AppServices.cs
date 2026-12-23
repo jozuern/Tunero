@@ -209,10 +209,11 @@ public interface IDialogs
     bool ConfirmExpertMode();
 
     /// <summary>
-    /// Uninstall: Undo and uninstall / Keep changes and uninstall / Cancel (only the last two without active changes).
+    /// Uninstall: Undo and uninstall / Keep changes and uninstall / Cancel (only the last two without changes of this
+    /// account). <paramref name="backups"/>: what is deleted with the data folder, each kind named.
     /// <paramref name="pawnIoInstalled"/>: the PawnIO driver is on the PC, so the details say that it stays.
     /// </summary>
-    UninstallChoice ConfirmUninstall(int activeChanges, string dataFolder, bool pawnIoInstalled);
+    UninstallChoice ConfirmUninstall(Optimizer.Core.Backup.BackupCounts backups, string dataFolder, bool pawnIoInstalled);
 
     /// <summary>
     /// Generic question; returns true when the primary button was chosen. Cancel has the focus when it opens, since many

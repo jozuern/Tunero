@@ -108,6 +108,9 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
 
     private Optimizer.Core.Actions.IProcessRunner ToolRunner => processes ?? Owner.Services.Context.Processes;
 
+    /// <summary>winget installed an app of the catalog from this page (PawnIO): Install &amp; update shows it as installed.</summary>
+    internal Action<string>? AppInstalled { get; init; }
+
     /// <summary>The disk rows come from the scan result: built again after every scan.</summary>
     protected override bool UsesProfile => true;
 
@@ -1000,6 +1003,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
             installed = Winget.IsSuccess(code);
             if (installed) ShowPawnIo(true);
             else PawnIoText = Loc.Instance.Format("Apps_Failed", $"0x{code:X8}");
+            if (Winget.IsSuccess(code)) AppInstalled?.Invoke(app.Id);
         });
         if (installed && SensorsOn) await ReopenSensorsAsync();
     }

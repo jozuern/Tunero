@@ -33,6 +33,18 @@ public sealed class RunningCopiesTests : IDisposable
         Assert.False(othersLater);
     }
 
+    /// <summary>
+    /// Who holds the file, for the uninstall: this process while it does, nobody before and after. Windows is only asked;
+    /// the file is in a temp folder.
+    /// </summary>
+    [Fact]
+    public void TheHoldersAreNamed()
+    {
+        Assert.Empty(RunningCopies.Holders(LockFile));
+        using (RunningCopies.Join(out _, LockFile)) Assert.Equal([Environment.ProcessId], RunningCopies.Holders(LockFile));
+        Assert.Empty(RunningCopies.Holders(LockFile));
+    }
+
     /// <summary>A copy that is checking at this moment (the file held without sharing) counts as running, and the start still joins.</summary>
     [Fact]
     public void ACopyInTheMiddleOfItsCheckCounts()

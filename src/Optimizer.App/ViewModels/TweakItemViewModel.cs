@@ -312,7 +312,10 @@ public sealed class TweakItemViewModel : InspectorItem
     /// <summary>Shown when the tweak works against the active profile (for example costs battery life), with the reason.</summary>
     public string? AgainstNote { get; }
 
-    public override string Key => "tweak:" + Tweak.Id;
+    public override string Key => KeyOf(Tweak);
+
+    /// <summary>The <see cref="Key"/> of the row for <paramref name="tweak"/>.</summary>
+    internal static string KeyOf(TweakDefinition tweak) => "tweak:" + tweak.Id;
 
     /// <summary>
     /// Bound two-way to the row's switch. Setting it starts apply (on) or undo (off); the switch then shows the real

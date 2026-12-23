@@ -58,6 +58,39 @@ public sealed partial class DebloatItem(Optimizer.Core.Debloat.DebloatItem item,
     public string SelectLabel => Optimizer.App.Services.Loc.Instance.Format("Programs_SelectName", Name);
 }
 
+/// <summary>
+/// Removing several reviewed apps, the same for Remove selected and for the apps an imported file lists: what the
+/// confirmation says about them, and the removal one after the other.
+/// </summary>
+internal static class AppRemoval
+{
+    /// <summary>"Camera (Microsoft.WindowsCamera), ...": with the package names, as Settings promises for every confirmation.</summary>
+    public static string Names(IEnumerable<Optimizer.Core.Debloat.DebloatItem> apps, string lang) =>
+        string.Join(", ", apps.Select(a => $"{a.Entry.Label(lang)} ({a.Installed.Name})"));
+
+    /// <summary>The question with the apps that may not come back named under it, when there are any.</summary>
+    public static string WithoutStore(string question, IEnumerable<Optimizer.Core.Debloat.DebloatItem> apps, string lang) =>
+        apps.Where(a => !a.Entry.CanReinstall).Select(a => a.Entry.Label(lang)).ToList() is { Count: > 0 } noStore
+            ? question + "\n\n" + Loc.Instance.Format("Debloat_ConfirmSelectedNoStore", string.Join(", ", noStore))
+            : question;
+
+    /// <summary>Removes the apps and returns those that failed, each logged with its reason; one failure does not stop the others.</summary>
+    public static async Task<IReadOnlyList<(string Name, string Error)>> RunAsync(Optimizer.Core.Debloat.DebloatService service,
+        IReadOnlyList<Optimizer.Core.Debloat.DebloatItem> apps, string lang, WorkProgress.Scope? scope = null)
+    {
+        var failed = new List<(string Name, string Error)>();
+        for (var i = 0; i < apps.Count; i++)
+        {
+            var app = apps[i];
+            scope?.Step(i, apps.Count, app.Entry.Label(lang));
+            if (await Task.Run(() => service.Remove(app.Installed, app.Entry)) is not { } error) continue;
+            failed.Add((app.Entry.Label(lang), error));
+            Log.Warn("debloat", $"{app.Entry.Name} not removed: {error}");
+        }
+        return failed;
+    }
+}
+
 /// <summary>An installed package the reviewed list does not cover: its package name is all the app knows about it.</summary>
 public sealed record UnreviewedRow(Optimizer.Core.Debloat.InstalledAppx App, bool CanRemove)
 {
@@ -283,32 +316,15 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
     {
         var picked = Items.Where(i => i.IsSelected && i.CanRemove).ToList();
         if (picked.Count == 0 || RefusedAsBusy()) return;
-        var text = Loc.Instance.Format("Debloat_ConfirmSelected", string.Join(", ", picked.Select(i => i.NameWithPackage)));
-        if (picked.Where(i => !i.Item.Entry.CanReinstall).Select(i => i.Name).ToList() is { Count: > 0 } noStore)
-            text += "\n\n" + Loc.Instance.Format("Debloat_ConfirmSelectedNoStore", string.Join(", ", noStore));
+        var apps = picked.Select(i => i.Item).ToList();
+        var text = AppRemoval.WithoutStore(Loc.Instance.Format("Debloat_ConfirmSelected", AppRemoval.Names(apps, Lang)), apps, Lang);
         if (!dialogs.Ask(Loc.Instance["Debloat_ConfirmSelectedTitle"], text, Loc.Instance["Debloat_Remove"])) return;
-        var removed = 0;
-        var failed = new List<string>();
-        var ran = await RunWorkAsync("remove selected apps", Loc.Instance["Debloat_Removing"], async scope =>
-        {
-            for (var i = 0; i < picked.Count; i++)
-            {
-                var item = picked[i];
-                scope.Step(i, picked.Count, item.Name);
-                var error = await Task.Run(() => Service.Remove(item.Item.Installed, item.Item.Entry));
-                if (error is null)
-                {
-                    removed++;
-                }
-                else
-                {
-                    failed.Add(item.Name);
-                    Optimizer.Core.Logging.Log.Warn("debloat", $"{item.Item.Entry.Name} not removed: {error}");
-                }
-            }
-        });
+        IReadOnlyList<(string Name, string Error)> failed = [];
+        var ran = await RunWorkAsync("remove selected apps", Loc.Instance["Debloat_Removing"],
+            async scope => failed = await AppRemoval.RunAsync(Service, apps, Lang, scope));
+        var removed = apps.Count - failed.Count;
         if (ran)
-            Owner.ShowResult(failed.Count == 0 ? Loc.Instance.Format("Debloat_RemovedCount", removed) : Loc.Instance.Format("Debloat_RemovedSome", removed, string.Join(", ", failed)),
+            Owner.ShowResult(failed.Count == 0 ? Loc.Instance.Format("Debloat_RemovedCount", removed) : Loc.Instance.Format("Debloat_RemovedSome", removed, string.Join(", ", failed.Select(f => f.Name))),
                 failed.Count == 0 ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Warning);
         await ReloadAsync();
     }

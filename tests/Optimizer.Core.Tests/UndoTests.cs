@@ -118,6 +118,40 @@ public class UndoTests
     }
 
     /// <summary>
+    /// The uninstall deletes the whole data folder, so its question counts every backup in it: this account's, the other
+    /// accounts' (a damaged one too) and those it cannot read. It counted only the first.
+    /// </summary>
+    [Fact]
+    public void TheUninstallCountsTheBackupsOfEveryAccountAndTheUnreadableOnes()
+    {
+        var root = TestFolders.Create("uninstall-count");
+        try
+        {
+            var alice = new BackupStore(root, secure: false, userSid: "S-1-5-21-1-1-1-1001");
+            var bob = new BackupStore(root, secure: false, userSid: "S-1-5-21-1-1-1-1002");
+            Assert.Equal(new BackupCounts(0), bob.CountForUninstall());
+            BackupEntry Entry(Hive hive) => new()
+            {
+                TargetKey = new RegistryAction { Hive = hive, Path = @"Software\Test", Name = "V" }.TargetKey,
+                Description = "V", Original = new StoredValue(true, "dword", "1"), Applied = new StoredValue(true, "dword", "0"),
+            };
+            alice.Save(new TweakBackup { TweakId = "personalize.darkMode", Entries = [Entry(Hive.User)] });
+            Assert.Equal(new BackupCounts(0, OtherAccounts: 1), bob.CountForUninstall());
+
+            File.WriteAllText(Path.Combine(alice.UserFolder!, "explorer.fileExtensions.json.damaged"), "{");
+            bob.Save(new TweakBackup { TweakId = "power.hibernateOff", Entries = [Entry(Hive.Machine)] });
+            File.WriteAllText(Path.Combine(bob.BackupFolder, "power.fastStartupOff.json"), """{ "Format": 99, "TweakId": "power.fastStartupOff" }""");
+            File.WriteAllText(Path.Combine(bob.BackupFolder, "gpu.gameMode.json"), "{");
+            Assert.Equal(new BackupCounts(1, OtherAccounts: 2, Unreadable: 2), bob.CountForUninstall());
+            Assert.Equal(new BackupCounts(2, OtherAccounts: 0, Unreadable: 3), alice.CountForUninstall());
+        }
+        finally
+        {
+            TestFolders.Delete(root);
+        }
+    }
+
+    /// <summary>
     /// What is left of a backup after its per-user entries were restored concerns the whole PC: it belongs to no account,
     /// so another account sees it (and does not record changed values as originals). A shared backup an older version
     /// wrote for one account is never overwritten or deleted by another.
