@@ -31,7 +31,7 @@ public sealed class NvidiaDrsAction : TweakAction
     private static readonly HashSet<uint> Named =
     [
         Nvapi.SettingPreRenderLimit, Nvapi.SettingShaderCacheMaxSize, Nvapi.SettingTextureQuality, Nvapi.SettingPreferredPState,
-        Nvapi.SettingFrameRateLimiter, Nvapi.SettingVSyncMode, Nvapi.SettingBatteryBoostFps, Nvapi.SettingVrrMode,
+        Nvapi.SettingFrameRateLimiter, Nvapi.SettingVSyncMode, Nvapi.SettingBatteryBoostFps, Nvapi.SettingVrrMode, Nvapi.SettingDlssPreset,
     ];
 
     /// <summary>
@@ -473,9 +473,37 @@ public interface INvidiaSettings
     /// <summary>Value stored in the profile itself; null = not set there (inherited or driver default).</summary>
     uint? ReadOwn(string profile, uint settingId);
 
+    /// <summary>
+    /// The value that applies to a profile and where it comes from; null when it could not be read. A game without a profile
+    /// or without a value of its own gets the global one.
+    /// </summary>
+    DriverValue? ReadEffective(string profile, uint settingId) =>
+        ReadOwn(profile, settingId) is { } own ? new DriverValue(own, profile == "global" ? DriverValueSource.Global : DriverValueSource.Game)
+        : profile != "global" && ReadOwn("global", settingId) is { } global ? new DriverValue(global, DriverValueSource.Global)
+        : new DriverValue(null, DriverValueSource.DriverDefault);
+
     /// <summary>null removes the profile's own value.</summary>
     void Write(string profile, uint settingId, uint? value);
 }
+
+/// <summary>Where a driver setting's value for a game comes from.</summary>
+public enum DriverValueSource
+{
+    /// <summary>Set in the game's own profile.</summary>
+    Game,
+
+    /// <summary>NVIDIA's own value for this game, which came with the driver.</summary>
+    Nvidia,
+
+    /// <summary>The global settings.</summary>
+    Global,
+
+    /// <summary>Nothing is stored: the driver's default applies.</summary>
+    DriverDefault,
+}
+
+/// <param name="Value">Null when nothing is stored.</param>
+public sealed record DriverValue(uint? Value, DriverValueSource Source);
 
 // ---------------- real implementations ----------------
 
@@ -633,6 +661,22 @@ public sealed class SystemNvidiaSettings : INvidiaSettings
         return p == IntPtr.Zero ? null : s.GetOwn(p, settingId);
     });
 
+    public DriverValue? ReadEffective(string profile, uint settingId) => ReadShared(s =>
+    {
+        var p = profile == "global" ? s.BaseProfile() : s.ProfileForExe(profile, create: false);
+        var own = p != IntPtr.Zero && profile != "global";
+        var status = s.GetStatus(own ? p : s.BaseProfile(), settingId, out var value, out var location, out var predefined);
+        return status switch
+        {
+            Nvapi.SettingNotFound => new DriverValue(null, DriverValueSource.DriverDefault),
+            not Nvapi.Ok => null,
+            // NVDRS_SETTING_LOCATION: 0 this profile, 1 global, 2 base, 3 default.
+            _ when location == 3 => new DriverValue(value, DriverValueSource.DriverDefault),
+            _ when own && location == 0 => new DriverValue(value, predefined ? DriverValueSource.Nvidia : DriverValueSource.Game),
+            _ => new DriverValue(value, DriverValueSource.Global),
+        };
+    });
+
     /// <summary>
     /// The quick rescan after a change made by this app: an open session stays for its reads, as the scan's other slow
     /// parts do, unless it is older than <see cref="KeptSessionLimit"/>. A change of NVIDIA settings dropped it already.
@@ -692,7 +736,7 @@ public sealed class SystemNvidiaSettings : INvidiaSettings
             if (p == IntPtr.Zero) return; // resetting a setting on a profile that does not exist: nothing to do
             if (value is { } v)
             {
-                s.Set(p, settingId, v);
+                s.SetOrRestore(p, settingId, v);
             }
             else
             {

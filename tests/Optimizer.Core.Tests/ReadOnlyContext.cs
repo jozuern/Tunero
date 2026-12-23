@@ -116,6 +116,7 @@ internal static class ReadOnlyContext
     {
         public bool Available => real.Available;
         public uint? ReadOwn(string profile, uint settingId) => real.ReadOwn(profile, settingId);
+        public DriverValue? ReadEffective(string profile, uint settingId) => real.ReadEffective(profile, settingId);
         public void Write(string profile, uint settingId, uint? value) => throw Refused("NVIDIA setting");
     }
 

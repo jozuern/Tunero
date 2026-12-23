@@ -73,29 +73,80 @@ public static class X3d
 }
 
 /// <summary>
-/// F10: multi-CCD X3D: the AMD driver parks the cores of the chiplet without V-Cache while a game runs, which needs core
-/// parking. Problem when the plan is not Balanced, or Balanced with core parking switched off (CPMINCORES 100 %: "The
-/// Core Parking algorithm is disabled if the value of this setting is 100%", variant "parkingOff"). Not in a virtual
-/// machine: the guest's plan does not park the host's cores.
+/// F10: multi-CCD X3D: the AMD driver parks the cores of the chiplet without V-Cache while a game runs. What it needs for
+/// that: core parking (a Balanced plan with CPMINCORES below 100 %: "The Core Parking algorithm is disabled if the value of
+/// this setting is 100%", variant "parkingOff"), Windows' Game Mode, the Xbox Game Bar, which tells it that a game runs, and a
+/// chipset package that knows these processors. A part that could not be read is shown as unknown and never a problem; a
+/// missing package is F15's result. Not in a virtual machine: the guest's plan does not park the host's cores.
 /// </summary>
-public sealed class X3dCheck : IPhysicalHardwareCheck
+/// <param name="registry">The session user's hive (Game Mode, Game Bar); null: both are unknown.</param>
+public sealed class X3dCheck(Actions.IRegistryRoots? registry = null) : IPhysicalHardwareCheck
 {
     public const string Id = "F10.x3d";
     public IReadOnlyList<string> DocIds => [Id];
 
+    /// <summary>The oldest versions AMD names for these processors.</summary>
+    public static readonly Version MinGameBar = new(5, 823, 1271, 0), MinChipset = new(5, 2, 16, 347);
+
+    private const string UserPackages = @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
+    private const string GameBarPackage = "Microsoft.XboxGamingOverlay_";
+
+    /// <summary>Windows' Game Mode, on unless the user turned it off; null when the user's settings could not be read.</summary>
+    internal static bool? GameMode(Actions.IRegistryRoots? registry)
+    {
+        if (registry is null) return null;
+        try
+        {
+            // The values the switch in Settings writes (and the tweak gpu.gameMode); a fresh Windows has neither.
+            return new[] { "AutoGameModeEnabled", "AllowAutoGameMode" }
+                .All(name => Actions.RegistryValue.Read(registry, Actions.Hive.User, @"Software\Microsoft\GameBar", name) is not { Existed: true, Data: "0" });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The version of the user's Xbox Game Bar: null without one; Read is false when the list of apps could not be read.</summary>
+    internal static (bool Read, Version? Version) GameBar(Actions.IRegistryRoots? registry)
+    {
+        try
+        {
+            using var packages = registry?.Open(Actions.Hive.User, UserPackages, writable: false);
+            // Every user has packages: an empty list is one that was not read.
+            if (packages?.GetSubKeyNames() is not { Length: > 0 } names) return (false, null);
+            // "Microsoft.XboxGamingOverlay_7.326.11042.0_x64__8wekyb3d8bbwe"
+            return (true, names.Where(n => n.StartsWith(GameBarPackage, StringComparison.OrdinalIgnoreCase))
+                .Select(n => Version.TryParse(n[GameBarPackage.Length..].Split('_')[0], out var v) ? v : null).Max());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or InvalidOperationException)
+        {
+            return (false, null);
+        }
+    }
+
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         if (p.Cpu is null || X3d.Classify(p.Cpu, c) != X3dLayout.MultiCcdAsymmetric) yield break;
-        var balanced = p.Power?.Personality == PowerPersonality.Balanced;
-        var parkingOff = p.Power?.CoreParkingMinCoresAc == 100;
+        // A plan whose type could not be read is not proof of a wrong plan.
+        var planRead = p.Power is not null && p.Power.Personality != PowerPersonality.Unknown;
+        var wrongPlan = planRead && p.Power!.Personality != PowerPersonality.Balanced;
+        var parkingOff = planRead && !wrongPlan && p.Power!.CoreParkingMinCoresAc == 100;
+        var gameMode = GameMode(registry);
+        var (gameBarRead, gameBar) = GameBar(registry);
+        var gameBarBad = gameBarRead && (gameBar is null || gameBar < MinGameBar);
+        var programs = p.Extras?.Programs.Where(x => !x.SystemComponent).ToList() ?? [];
+        var package = programs.FirstOrDefault(x => AmdChipsetCheck.IsChipsetPackage(x.Name));
+        var chipsetOld = Version.TryParse(package?.Version, out var chipset) && chipset < MinChipset;
+
+        // One summary per result: the power plan first, it switches the mechanism off altogether. The steps name them all.
+        var variant = wrongPlan ? "plan" : parkingOff ? "parkingOff" : gameBarBad ? "gameBar" : gameMode == false ? "gameMode" : chipsetOld ? "chipset" : null;
         yield return new Finding
         {
             Id = Id,
             Kind = FindingKind.Finding,
-            // A plan whose type could not be read is not proof of a wrong plan.
-            Status = p.Power is null || p.Power.Personality == PowerPersonality.Unknown ? FindingStatus.Unknown
-                : balanced && !parkingOff ? FindingStatus.Ok : FindingStatus.Problem,
-            Variant = p.Power is not null && balanced && parkingOff ? "parkingOff" : null,
+            Status = variant is not null ? FindingStatus.Problem : planRead ? FindingStatus.Ok : FindingStatus.Unknown,
+            Variant = variant,
             Impact = 4,
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
@@ -104,7 +155,19 @@ public sealed class X3dCheck : IPhysicalHardwareCheck
                 new("fact.l3Domains", string.Join(" + ", p.Cpu.L3Domains.Select(d => $"{d.SizeBytes >> 20} MB"))),
                 new("fact.powerPlan", p.Power?.ActiveSchemeName ?? "@unknown"),
                 new("fact.coreParkingMinCores", p.Power?.CoreParkingMinCoresAc is { } cores ? $"{cores} %" : "@unknown"),
+                new("fact.gameMode", gameMode switch { true => "@on", false => "@off", null => "@unknown" }),
+                new("fact.gameBar", !gameBarRead ? "@unknown" : gameBar?.ToString() ?? "@notFound"),
+                new("fact.chipsetPackage", programs.Count == 0 ? "@unknown" : package is null ? "@notFound" : package.Version is { Length: > 0 } v ? v : package.Name),
             ],
+            Params = new Dictionary<string, string>
+            {
+                ["planWrong"] = wrongPlan ? "yes" : "",
+                ["parkingOff"] = parkingOff ? "yes" : "",
+                ["gameModeOff"] = gameMode == false ? "yes" : "",
+                ["gameBarBad"] = gameBarBad ? "yes" : "",
+                ["chipsetOld"] = chipsetOld ? "yes" : "",
+                ["chipsetMissing"] = programs.Count > 0 && package is null ? "yes" : "",
+            },
         };
     }
 }

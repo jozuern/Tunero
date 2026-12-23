@@ -36,7 +36,7 @@ public static class ExtrasProbe
     /// instead of being read again.
     /// </param>
     public static HardwareExtras Read(CatalogData catalog, Task<CpuInfo?> cpu, Task<IReadOnlyList<GpuInfo>?> gpus, Task<FirmwareInfo?> firmware,
-        Task<IReadOnlyList<DisplayInfo>?> displays, Task<ElevationInfo?> elevation, HardwareExtras? reuse = null)
+        Task<IReadOnlyList<DisplayInfo>?> displays, Task<ElevationInfo?> elevation, Task<SoftwareInfo?> software, HardwareExtras? reuse = null)
     {
         Task<T?> Part<T>(string part, Func<T> f) => Limited(part, Task.Run(() =>
         {
@@ -87,6 +87,7 @@ public static class ExtrasProbe
         // The driver settings open at once; only the G-SYNC state per display waits for the display probe.
         var nvidia = Part("nvidia", ReadNvidiaSettings);
         var nvidiaDisplays = After("nvidia displays", displays, ReadNvidiaDisplays);
+        var nvidiaDlss = After("nvidia dlss", software, ReadDlssOverrides);
         var programs = reuse is not null ? Reused(reuse.Programs) : Part("programs", () => InstalledPrograms.Read(userSid));
         var startup = Part("startup", () => ReadStartupPrograms(userSid));
         var disks = reuse is not null ? Reused(reuse.DiskHealth) : Part("diskhealth", Tools.DiskHealthReader.Read);
@@ -95,7 +96,7 @@ public static class ExtrasProbe
         var throttle = Part("throttle", () => Tools.HealthStore.LoadThrottle(Tools.HealthStore.DefaultFolder));
         var nicList = nics.GetAwaiter().GetResult() ?? [];
         var msi = After("msi", gpus, g => ReadMsiDevices(g, nicList));
-        Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, programs, startup, disks, virtualization, shutdowns,
+        Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, nvidiaDlss, programs, startup, disks, virtualization, shutdowns,
             throttle, msi);
 
         return new HardwareExtras
@@ -113,7 +114,7 @@ public static class ExtrasProbe
             RunningOverlays = overlays.Result ?? [],
             OverlaysUnread = overlays.Result is null,
             ServicesPresent = services.Result ?? new HashSet<string>(),
-            Nvidia = CombineNvidia(nvidia.Result, nvidiaDisplays.Result),
+            Nvidia = CombineNvidia(nvidia.Result, nvidiaDisplays.Result, nvidiaDlss.Result),
             Programs = programs.Result ?? [],
             StartupPrograms = startup.Result,
             DiskHealth = disks.Result ?? [],
@@ -290,22 +291,61 @@ public static class ExtrasProbe
     // ---------------- NVIDIA ----------------
 
     /// <summary>The global driver settings, read at once; <see cref="NvidiaInfo"/> follows with the displays (<see cref="ReadNvidiaDisplays"/>).</summary>
-    private sealed record NvidiaGlobals(uint? FrameRateLimit, uint? VSync, uint? PState, uint? BatteryBoost, uint? Vrr, bool SettingsRead);
+    private sealed record NvidiaGlobals(uint? FrameRateLimit, uint? VSync, uint? PState, uint? BatteryBoost, uint? Vrr, bool SettingsRead)
+    {
+        public bool VrrSetByUser { get; init; }
+        public uint? VrrRequest { get; init; }
+    }
 
-    private static NvidiaInfo? CombineNvidia(NvidiaGlobals? globals, Dictionary<string, NvidiaVrr>? displays) =>
+    private sealed record NvidiaDisplayStates(Dictionary<string, NvidiaVrr> Vrr, bool ScreensOff);
+
+    private static NvidiaInfo? CombineNvidia(NvidiaGlobals? globals, NvidiaDisplayStates? displays, IReadOnlyList<DlssOverride>? dlss) =>
         globals is null ? null
             : new NvidiaInfo(Nvapi.DriverVersion(), globals.FrameRateLimit, globals.VSync, globals.PState, globals.BatteryBoost, globals.Vrr,
-                displays ?? new Dictionary<string, NvidiaVrr>(StringComparer.OrdinalIgnoreCase)) { SettingsRead = globals.SettingsRead };
+                displays?.Vrr ?? new Dictionary<string, NvidiaVrr>(StringComparer.OrdinalIgnoreCase))
+            {
+                SettingsRead = globals.SettingsRead, GsyncSetByUser = globals.VrrSetByUser, GsyncRequestState = globals.VrrRequest,
+                ScreensOff = displays?.ScreensOff == true, DlssOverrides = dlss,
+            };
 
     /// <summary>The VRR bits per NVIDIA display; needs the display probe, unlike the settings, which do not wait for it.</summary>
-    private static Dictionary<string, NvidiaVrr> ReadNvidiaDisplays(IReadOnlyList<DisplayInfo>? displays)
+    private static NvidiaDisplayStates ReadNvidiaDisplays(IReadOnlyList<DisplayInfo>? displays)
     {
         var perDisplay = new Dictionary<string, NvidiaVrr>(StringComparer.OrdinalIgnoreCase);
-        if (!Nvapi.Available) return perDisplay;
+        if (!Nvapi.Available) return new(perDisplay, false);
         foreach (var d in displays ?? [])
             if (d.AdapterVendor == Vendor.Nvidia && Nvapi.VrrInfo(d.GdiName) is { } v)
-                perDisplay[d.GdiName] = new NvidiaVrr(v.Active, v.Possible, v.Requested, v.InVrrMode);
-        return perDisplay;
+                perDisplay[d.GdiName] = new NvidiaVrr(v.Active, v.Possible, v.Requested, v.InVrrMode) { AdaptiveSyncDisabled = v.Possible && Nvapi.AdaptiveSyncDisabled(d.GdiName) };
+        // Asked after the read and only for a display that answered "not possible": screens that are off answer that for
+        // every monitor.
+        return new(perDisplay, perDisplay.Values.Any(v => !v.Possible) && DisplayPower.ScreensOff() == true);
+    }
+
+    /// <summary>
+    /// The profiles that replace the DLSS model: the global one and those of the installed games. A game without a value of
+    /// its own follows the global profile and is not listed.
+    /// </summary>
+    private static List<DlssOverride> ReadDlssOverrides(SoftwareInfo? software)
+    {
+        if (!Nvapi.Available) return [];
+        return Actions.SystemNvidiaSettings.ReadShared(s =>
+        {
+            var found = new List<DlssOverride>();
+            void Add(IntPtr profile, string name, string? game)
+            {
+                // Only where the model is chosen: the fix writes it there. "Enable DLSS-SR override" is a setting of its own (the
+                // driver's DLSS files instead of the game's), and how the two work together is not documented: it does not decide.
+                if (s.GetOwn(profile, Nvapi.SettingDlssPreset) is { } preset and not 0)
+                    found.Add(new DlssOverride(name, game, preset));
+            }
+            Add(s.BaseProfile(), "global", null);
+            var seen = new HashSet<IntPtr>();
+            foreach (var g in software?.Games ?? [])
+                foreach (var exe in g.Executables)
+                    if (s.ProfileForExe(exe, create: false) is var profile && profile != IntPtr.Zero && seen.Add(profile))
+                        Add(profile, exe, g.Name);
+            return found;
+        });
     }
 
     /// <summary>
@@ -338,8 +378,11 @@ public static class ExtrasProbe
                 var vsync = Global(Nvapi.SettingVSyncMode);
                 var pstate = Global(Nvapi.SettingPreferredPState);
                 var battery = s.GetEffective(baseProfile, Nvapi.SettingBatteryBoostFps);
-                var vrr = s.GetEffective(baseProfile, Nvapi.SettingVrrMode);
-                return new NvidiaGlobals(frl, vsync, pstate, battery, vrr, settingsRead);
+                var vrrRead = s.GetStatus(baseProfile, Nvapi.SettingVrrMode, out var vrr, out _, out var vrrPredefined) == Nvapi.Ok;
+                return new NvidiaGlobals(frl, vsync, pstate, battery, vrrRead ? vrr : null, settingsRead)
+                {
+                    VrrSetByUser = vrrRead && !vrrPredefined, VrrRequest = s.GetEffective(baseProfile, Nvapi.SettingVrrRequestState),
+                };
             });
         }
         catch (Exception ex)

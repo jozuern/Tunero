@@ -36,7 +36,7 @@ The exe asks for administrator rights because it changes system settings. Releas
 
 **For everyday use**
 
-- **Scan and fix:** 50 read-only checks find real problems (a monitor at 60 Hz, memory without XMP, the wrong power plan, a game library on a hard disk, Windows waiting for a restart) and say what to do about the ones Tunero cannot change itself, in Windows, in the BIOS or on the hardware, plus game access per anti-cheat. A check that cannot read something says so and gives no advice. A result you keep on purpose can be ignored.
+- **Scan and fix:** 51 read-only checks find real problems (a monitor at 60 Hz, memory without XMP, the wrong power plan, a game library on a hard disk, Windows waiting for a restart) and say what to do about the ones Tunero cannot change itself, in Windows, in the BIOS or on the hardware, plus game access per anti-cheat. A check that cannot read something says so and gives no advice. A result you keep on purpose can be ignored.
 - **Recommended for this PC:** after the scan, the Overview lists the fixes and changes that fit this PC and your profile as a checklist. One confirmation lists every change before it is made. Expert, boot-critical, anti-cheat sensitive, Preview and not fully reversible items are never included.
 - **Profiles:** Gaming, Laptop gaming, Battery, Office, Quiet and cool, Older PC. A profile changes nothing by itself; it decides what is recommended and which impact is shown.
 - **Undo:** every change is backed up first (plus a restore point once per session), verified after applying and listed on the Changes page with Undo, also after a restart. After a Windows update the app lists changes Windows reset and offers to apply them again.
@@ -99,7 +99,7 @@ Tunero is built to be the only PC optimizer you need, and it says plainly where 
 
 - **Driver removal and custom driver packages:** a clean graphics driver removal stays with Display Driver Uninstaller (DDU) and custom NVIDIA packages with NVCleanstall; the Drivers card explains DDU and links to it, and Install & update lists both.
 - **Live per-process rules:** Process Lasso adjusts running programs all the time, which needs a program in the background. Tunero runs only when you start it, so it offers start priorities that Windows applies by itself instead.
-- **Security trade-offs:** tweaks that turn off Defender, UAC, updates or exploit protections for a few frames stay out ([docs/not-included.md](docs/not-included.md) lists them with sources). Tools such as AtlasOS that do this go further than Tunero on purpose.
+- **Security trade-offs:** tweaks that turn off Defender, UAC or updates for a few frames stay out ([docs/not-included.md](docs/not-included.md) lists them with sources). One Expert tweak turns off virtualization-based security and memory integrity; it is never recommended and says what it costs. Tools such as AtlasOS go further than Tunero on purpose.
 - **Writing USB drives and changing Setup further:** Tunero builds the ISO; a tool such as Rufus writes it to a USB drive. Disk layouts, drivers in the image and other Setup changes (Flyoobe, NTLite) stay with those tools.
 
 ## Questions

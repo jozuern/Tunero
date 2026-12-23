@@ -75,6 +75,13 @@ public class AdvisorCheckTests
         },
     });
 
+    /// <summary>The same card with a display that cannot do variable refresh.</summary>
+    private static HardwareProfile FixedDisplay(uint? vsync = null)
+    {
+        var profile = Nv(vsync: vsync, gsync: true);
+        return profile with { Extras = profile.Extras! with { Nvidia = profile.Extras.Nvidia! with { Vrr = new Dictionary<string, NvidiaVrr> { [@"\\.\DISPLAY1"] = new(false, false, false, false) } } } };
+    }
+
     /// <summary>The same display with a driver setting nobody ever changed and no sign that G-SYNC is in effect.</summary>
     private static HardwareProfile UndecidedGsync(uint? vsync = null)
     {
@@ -119,8 +126,11 @@ public class AdvisorCheckTests
         AssertRenders(f);
         // Once the cap is set, the check is content and offers no second fix for the same setting.
         Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), Nv(frl: 141, vsync: Nvapi.VSyncForceOn, gsync: true)).Status);
-        // Without forced V-Sync the reset removes the cap as before.
-        Assert.Equal("", One(new NvidiaGlobalCheck(), Nv(frl: 30, gsync: true)).Params["capInReset"]);
+        // Left to the game, V-Sync does not change that; forced off (the lowest delay, with tearing) needs no cap.
+        Assert.Equal("yes", One(new NvidiaGlobalCheck(), Nv(frl: 30, gsync: true)).Params["capInReset"]);
+        Assert.Equal("", One(new NvidiaGlobalCheck(), Nv(frl: 30, vsync: Nvapi.VSyncForceOff, gsync: true)).Params["capInReset"]);
+        // Without G-SYNC the reset removes the cap.
+        Assert.Equal("", One(new NvidiaGlobalCheck(), Nv(frl: 30)).Params["capInReset"]);
     }
 
     [Fact]
@@ -132,10 +142,14 @@ public class AdvisorCheckTests
     [Fact]
     public void ForcedVsyncIsInfoWithoutGsyncAndOkWithIt()
     {
-        var f = One(new NvidiaGlobalCheck(), Nv(vsync: Nvapi.VSyncForceOn));
-        Assert.Equal(FindingStatus.Info, f.Status);
+        // A display that cannot do G-SYNC: V-Sync is a choice against tearing, rated as the small delay it is.
+        var f = One(new NvidiaGlobalCheck(), FixedDisplay(vsync: Nvapi.VSyncForceOn));
+        Assert.Equal((FindingStatus.Info, "vsync", 2), (f.Status, f.Variant, f.Impact));
+        Assert.Equal([Effect.Latency], f.Effects);
         Assert.Null(f.Fix);
         AssertRenders(f);
+        Assert.Equal("V-Sync is forced on for every game", DocStore.Title(DocStore.Get(f.Id, "en")!, f));
+        Assert.Equal("V-Sync ist für jedes Spiel erzwungen", DocStore.Title(DocStore.Get(f.Id, "de")!, f));
         // With G-SYNC, forced V-Sync plus a cap a few FPS below the refresh rate is the recommended setup: fine.
         Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), Nv(frl: 141, vsync: Nvapi.VSyncForceOn, gsync: true)).Status);
     }
@@ -150,19 +164,18 @@ public class AdvisorCheckTests
         Assert.Equal((Nvapi.SettingFrameRateLimiter, (uint?)141), (cap.SettingId, cap.Value));
         Assert.True(f.Fix.Preview);
         AssertRenders(f);
-        // G-SYNC without forced V-Sync: nothing to report.
-        Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), Nv(gsync: true)).Status);
+        Assert.Equal("", f.Params["needsVsync"]);
     }
 
     /// <summary>
-    /// When the driver does not say whether G-SYNC is on, V-Sync forced on is not called "without G-SYNC": with it the
-    /// pair is right, without it every game waits. The page says both.
+    /// When the driver does not say whether G-SYNC is on, V-Sync forced on is not judged: with it the pair is right, without
+    /// it every game waits. The check for the display says both.
     /// </summary>
     [Fact]
     public void ForcedVsyncWithUndecidedGsyncDoesNotClaimThatGsyncIsOff()
     {
         var f = One(new NvidiaGlobalCheck(), UndecidedGsync(vsync: Nvapi.VSyncForceOn));
-        Assert.Equal((FindingStatus.Info, "", "yes"), (f.Status, f.Params["vsyncForced"], f.Params["vsyncUnsure"]));
+        Assert.Equal((FindingStatus.Ok, "yes"), (f.Status, f.Params["vsyncOpen"]));
         Assert.Equal("@unknown", f.Facts.Single(x => x.LabelKey == "fact.gsyncEnabled").Value);
         Assert.Null(f.Fix);
         AssertRenders(f);
@@ -203,13 +216,15 @@ public class AdvisorCheckTests
     public void MemoryIntegrityRunningIsInfoAndCostsMoreWithoutMbec()
     {
         var on = One(new MemoryIntegrityCheck(), P(p => p with { Firmware = TestData.Firmware() with { HvciRunning = true } }));
-        Assert.Equal((FindingStatus.Info, 2, null), (on.Status, on.Impact, on.Variant));
+        // A protection with its cost in the text: no rating marks and no "Affects: FPS" beside it.
+        Assert.Equal((FindingStatus.Info, null, null), (on.Status, on.Impact, on.Variant));
+        Assert.Empty(on.Effects);
         AssertRenders(on);
         var emulated = One(new MemoryIntegrityCheck(), P(p => p with { Firmware = TestData.Firmware() with { HvciRunning = true, MbecAvailable = false } }));
-        Assert.Equal((FindingStatus.Info, 3, "noMbec"), (emulated.Status, emulated.Impact, emulated.Variant));
+        Assert.Equal((FindingStatus.Info, null, "noMbec"), (emulated.Status, emulated.Impact, emulated.Variant));
         // Win32_DeviceGuard did not answer: nothing is known about the processor either.
         var unread = One(new MemoryIntegrityCheck(), P(p => p with { Firmware = TestData.Firmware() with { VbsStatus = -1, HvciRunning = false, MbecAvailable = false } }));
-        Assert.Equal((FindingStatus.Unknown, 2), (unread.Status, unread.Impact));
+        Assert.Equal((FindingStatus.Unknown, null), (unread.Status, unread.Impact));
         Assert.Equal("@unknown", unread.Facts.Single(x => x.LabelKey == "fact.mbec").Value);
         AssertRenders(emulated);
         Assert.Equal(FindingStatus.Ok, One(new MemoryIntegrityCheck(), P(p => p with { Firmware = TestData.Firmware() })).Status);

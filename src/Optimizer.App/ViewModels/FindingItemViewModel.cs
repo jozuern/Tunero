@@ -19,7 +19,7 @@ public sealed class FindingItemViewModel : InspectorItem
         Fix = fix;
         var labels = Labels.Current;
         var page = DocStore.GetOrEnglish(finding.Id, lang);
-        var title = page is null ? finding.Id : DocStore.Substitute(page.Title, finding.Params);
+        var title = page is null ? finding.Id : DocStore.Title(page, finding);
         Title = finding.Subject is { Length: > 0 } s && !title.Contains(s, StringComparison.OrdinalIgnoreCase) ? $"{title}: {s}" : title;
         Summary = page is null ? "" : DocStore.Summary(page, finding, goal);
         var heading = Title;

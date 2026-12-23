@@ -149,6 +149,7 @@ const en = {
     zeroRest: (count: number) => `Plus ${count} more, mostly for privacy, the browser and Windows. They do not promise frame rate.`,
     unrated: 'Not on the scale',
     access: 'Security features that strict anti-cheats check before a game starts. If one is missing, those games can refuse to start.',
+    protection: 'A Windows protection. It can cost a few percent in games limited by the processor; the app names the cost and advises to keep it on.',
     critical: 'Marked Critical instead of rated, because it is about the stability of the processor.',
   },
   faq: {

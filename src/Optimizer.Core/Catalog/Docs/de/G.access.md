@@ -8,6 +8,9 @@ Ein installierter Anti-Cheat ({{antiCheats}}) braucht etwas, das auf diesem PC a
 ::: variant sometimes
 Alles, was deine Spiele immer brauchen, ist an. Je nach Spiel, Modus oder Konto kann mit {{antiCheats}} auch das nötig sein: {{optional}}.
 :::
+::: variant pawnIo
+FACEIT ist installiert und dazu eine alte Version des Sensortreibers PawnIO ({{pawnIo}}), die FACEIT blockiert hat. Aktualisiere oder entferne den Treiber vor dem nächsten Match.
+:::
 ::: variant baseline
 Auf diesem PC aus oder nicht vorhanden: {{missing}}. Spiele mit strengen Anti-Cheats (Valorant, FACEIT, Battlefield 6, Call of Duty) starten nicht.
 :::
@@ -17,7 +20,7 @@ Auf diesem PC aus oder nicht vorhanden: {{missing}}. Spiele mit strengen Anti-Ch
 Kein Kernel-Anti-Cheat gefunden. UEFI-Start, Secure Boot und TPM 2.0 sind an. Das ist das Minimum, das Spiele mit strengen Anti-Cheats verlangen.
 :::
 ::: variant default
-Alle Sicherheitsfunktionen, die die installierten Anti-Cheats verlangen, sind an.
+Was die installierten Anti-Cheats ({{antiCheats}}) verlangen, ist an. Die Details zeigen alle Anti-Cheats, die wir kennen, auch die von Valorant und FACEIT.
 :::
 :::
 ::: status Unknown,Unsupported
@@ -26,26 +29,30 @@ Wir konnten nicht jede Sicherheitsfunktion lesen, die Anti-Cheats vor dem Spiels
 
 ## Warum das wichtig ist
 Mehrere aktuelle Anti-Cheats erlauben das Spielen nur auf PCs mit einer geprüften Startkette. Fehlt eine geforderte Funktion, zeigt das Spiel einen Fehler und startet nicht. Deshalb empfiehlt Tunero nie, diese Funktionen für mehr Leistung abzuschalten. Solange ein strenger Anti-Cheat installiert ist, fragt Tunero außerdem vor jeder Änderung nach, die eine davon abschalten würde. Auch Call of Duty (Black Ops 7, Warzone, Modern Warfare 4) verlangt TPM 2.0 und Secure Boot mit UEFI-Start [11].
-::: if vanguard
+
+Die Liste oben hat eine Zeile für jeden Anti-Cheat, den wir kennen, die installierten zuerst. „Bereit“ heißt: Was er immer verlangt, ist an, soweit Windows es meldet. Die Hersteller können ihre Anforderungen jederzeit ändern.
+
 **Riot Vanguard** (Riot-Spiele) verlangt TPM 2.0 und Secure Boot [2][3]. Je nach PC kann es vor dem Spielstart zusätzlich Speicherintegrität (HVCI) und IOMMU verlangen [1]. Meldet Vanguard VAN: RESTRICTION, braucht es das Firmware-TPM (Intel PTT oder AMD fTPM). Ein separates TPM-Modul reicht dann nicht [3].
-:::
-::: if faceit
+
 **FACEIT** verlangt seit dem 25. November 2025 von allen Spielern UEFI-Start, TPM 2.0 und Secure Boot [4]. IOMMU zusammen mit virtualisierungsbasierter Sicherheit (VBS) wird in Wellen eingeführt, schon für viele Spieler und für alle über 3.000 Elo [4][5]. Manche Spieler sollen außerdem die Speicherintegrität einschalten [6].
-:::
-::: if javelin
+
 **EA Javelin** kann in einigen EA-Spielen Secure Boot verlangen. EA hat einstellbare Secure-Boot-Anforderungen mit Battlefield 2042 eingeführt, und Battlefield 6 verlangt Secure Boot und TPM 2.0 [7][8].
 ::: if unverified_javelin
 Den Dienstnamen, an dem wir Javelin erkennen, haben wir noch nicht bestätigt. Deshalb ist dieser Eintrag als nicht geprüft markiert.
 :::
-:::
-::: if eac
+
 **Easy Anti-Cheat** hat keine festen Anforderungen. Der Entwickler jedes Spiels kann Secure Boot, TPM oder IOMMU für einzelne Modi, einzelne Konten oder alle Spieler verlangen [9]. Unter Windows-Insider- und Beta-Builds verlangen Spiele, die es über Epic Online Services nutzen, Secure Boot, TPM und Speicherintegrität [10].
+::: if pawnIo
+**PawnIO** ist ein Treiber, den Programme wie Fan Control und die Sensoren von Tunero nutzen. FACEIT lief nicht, wenn er geladen war. Laut Entwickler ist das seit Version 2.1.0 behoben, im Mai 2026 hat er die Meldung als gelöst geschlossen [17]. FACEIT kann das mit jedem Update ändern.
 :::
 
 ## Wie wir es erkennen
 Wir lesen den Firmware-Typ (UEFI oder Legacy), den Secure-Boot-Status, die TPM-Version, den Status der virtualisierungsbasierten Sicherheit und der Speicherintegrität (`Win32_DeviceGuard`) [14], die IOMMU-Unterstützung (den DMA-Schutz, den Windows für die virtualisierungsbasierte Sicherheit meldet) [14] und den Partitionsstil des Systemdatenträgers aus. Installierte Anti-Cheats erkennen wir an ihrer Dienst- und Treiberregistrierung, deshalb finden wir Vanguard auch im Modus „bei Bedarf“. IOMMU kann auch an sein, ohne dass Windows DMA-Schutz meldet. „Unbekannt“ ist dort also kein Problem. Kann Windows den Status der virtualisierungsbasierten Sicherheit nicht melden, gilt die Speicherintegrität als unbekannt und nicht als aus. Dasselbe gilt für die Anti-Cheats, wenn sich die installierte Software nicht auslesen ließ.
 
 ## So behebst du es
+::: if pawnIo
+1. **PawnIO:** Aktualisiere es auf der Seite Installieren & aktualisieren auf 2.1.0 oder neuer oder entferne es unter Einstellungen > Apps > Installierte Apps und starte neu. Starte den Anti-Cheat von FACEIT vor einem Match einmal, dann siehst du, ob er den Treiber annimmt [17]. Die Schritte darunter gelten nur für fehlende Sicherheitsfunktionen.
+:::
 ::: status Ok
 Nichts zu tun.
 :::
@@ -132,3 +139,4 @@ Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv�
 14. https://learn.microsoft.com/de-de/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity
 15. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 16. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
+17. https://github.com/namazso/PawnIO.Setup/issues/1

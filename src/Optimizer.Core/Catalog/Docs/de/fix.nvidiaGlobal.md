@@ -1,12 +1,12 @@
 # Bremsende globale NVIDIA-Einstellungen zurücksetzen
 
 ## Zusammenfassung
-Setzt die globalen NVIDIA-Einstellungen, die Spiele begrenzen (FPS-Limit, Energiemodus), auf den Treiberstandard zurück; mit G-SYNC und erzwungenem V-Sync kommt das Limit knapp unter die Refresh-Rate.
+Setzt die globalen NVIDIA-Einstellungen, die Spiele begrenzen (FPS-Limit, Energiemodus), auf den Treiberstandard zurück. Ist G-SYNC an, kommt das Limit stattdessen knapp unter die Refresh-Rate.
 
 ## So funktioniert es
 NVIDIA speichert Treibereinstellungen in Profilen: einem globalen und einem pro Spiel. Die App entfernt die genannten Einstellungen über NVIDIAs Schnittstelle für Treibereinstellungen aus dem globalen Profil [1]. Spielprofile bleiben, wie sie sind. Rückgängig schreibt die vorherigen Werte zurück.
 
-Ist G-SYNC an und V-Sync erzwungen, entfernt die App ein niedriges FPS-Limit nicht, sondern setzt es 3 FPS unter die Refresh-Rate. Ohne Limit bekäme ein Spiel, das schneller als der Monitor läuft, V-Sync-Verzögerung. Blur Busters (eine unabhängige Testseite) hat 3 FPS unter der Refresh-Rate als sicherste Marge ermittelt [4].
+Ist G-SYNC an, entfernt die App ein niedriges FPS-Limit nicht, sondern setzt es 3 FPS unter die Refresh-Rate. Ohne Limit verließe ein Spiel, das schneller als der Monitor läuft, den G-SYNC-Bereich: mit zerrissenen Bildern oder V-Sync-Verzögerung. Blur Busters (eine unabhängige Testseite) hat 3 FPS unter der Refresh-Rate als sicherste Marge ermittelt [4].
 
 ## Warum es helfen kann
 Ein globales FPS-Limit weit unter der Refresh-Rate oder ein auf Minimum gestellter Energiemodus bremst jedes Spiel. Ohne beides läuft jedes Spiel so, wie der Treiber es vorsieht.

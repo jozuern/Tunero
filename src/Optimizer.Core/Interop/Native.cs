@@ -65,6 +65,23 @@ internal static partial class Native
 
     internal const int SystemPowerCapabilities = 4;
 
+    /// <summary>DEVICE_NOTIFY_CALLBACK_ROUTINE (powrprof.h).</summary>
+    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+    internal delegate uint PowerSettingCallback(IntPtr context, uint type, IntPtr setting);
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS
+    {
+        public IntPtr Callback;
+        public IntPtr Context;
+    }
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerSettingRegisterNotification(in Guid settingGuid, uint flags, in DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS recipient, out IntPtr registrationHandle);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerSettingUnregisterNotification(IntPtr registrationHandle);
+
     [LibraryImport("kernel32.dll")]
     internal static partial IntPtr LocalFree(IntPtr mem);
 

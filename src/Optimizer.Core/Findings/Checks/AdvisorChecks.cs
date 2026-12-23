@@ -89,8 +89,10 @@ public sealed class EdidRefreshCheck : IFindingCheck
 }
 
 /// <summary>
-/// F7: NVIDIA global profile settings that cost performance in every game: a global frame rate limit far below the
-/// refresh rate, or the power mode forced to minimum. Forced V-Sync is information only (with G-SYNC it is the usual setup).
+/// F7: NVIDIA global profile settings that act in every game. A problem: a frame rate limit far below the refresh rate, or the
+/// power mode forced to minimum. Worth a look: V-Sync forced on where no display can use G-SYNC (variant "vsync"), and G-SYNC
+/// without the limit that belongs to it (variant "gsyncSetup"). V-Sync with a display whose G-SYNC is off is F20's subject
+/// (<see cref="GsyncAdvice"/>).
 /// </summary>
 public sealed class NvidiaGlobalCheck : IFindingCheck
 {
@@ -108,84 +110,65 @@ public sealed class NvidiaGlobalCheck : IFindingCheck
             yield break;
         }
 
-        var nvidiaDisplays = p.Displays?.Where(d => d.AdapterVendor == Vendor.Nvidia).ToList() ?? [];
-        var refresh = (nvidiaDisplays.Count > 0 ? nvidiaDisplays : p.Displays ?? []).Select(d => d.CurrentRefresh.Hz).DefaultIfEmpty(0).Max();
-        var frl = nv.FrameRateLimit is > 0 ? nv.FrameRateLimit : null;
-        // As the driver is set, not whether a game uses G-SYNC at this moment. A display the driver says nothing certain about
-        // makes the answer "unsure": V-Sync forced on is then not called "without G-SYNC".
-        var gsync = nvidiaDisplays.Select(d => (d.CurrentRefresh.Hz, State: nv.Gsync(d.GdiName))).ToList();
-        var vrrOn = gsync.Any(g => g.State == GsyncState.On);
-        var vrrUnsure = !vrrOn && gsync.Any(g => g.State == GsyncState.Unknown);
-        // The G-SYNC cap follows the fastest G-SYNC display, not a faster fixed refresh display next to it.
-        var gsyncRefresh = gsync.Where(g => g.State == GsyncState.On).Select(g => g.Hz).DefaultIfEmpty(refresh).Max();
+        var advice = GsyncAdvice.For(p, nv);
         // A cap a few FPS below the refresh rate is the recommended G-SYNC setup; only a cap well below it is a problem.
         // Reflex caps lower on very high refresh displays (refresh - refresh² / 3600: 416 FPS at 480 Hz), so that cap counts as fine too.
         // A cap that fits the G-SYNC display is fine even when a faster fixed refresh display sits on the same card.
         static double Lowest(double hz) => hz > 0 ? Math.Min(hz * 0.9, hz - hz * hz / 3600) - 2 : 0;
-        var lowCap = frl is { } cap && refresh > 0 && cap < Lowest(refresh) && !(vrrOn && gsyncRefresh > 0 && cap >= Lowest(gsyncRefresh));
+        var lowCap = advice.Limit is { } cap && advice.Refresh > 0 && cap < Lowest(advice.Refresh)
+            && !(advice.GsyncOn && advice.GsyncRefresh > 0 && cap >= Lowest(advice.GsyncRefresh));
         var powerMin = nv.PowerMode == Nvapi.PStatePreferMin;
-        var vsyncForced = nv.VSyncMode == Nvapi.VSyncForceOn && !vrrOn && !vrrUnsure;
-        var vsyncUnsure = nv.VSyncMode == Nvapi.VSyncForceOn && vrrUnsure;
-        // G-SYNC with V-Sync forced on and no cap: once a game runs faster than the refresh rate, G-SYNC falls back to
-        // V-Sync and buffers 2 to 6 frames (Blur Busters); a cap 3 FPS below the refresh rate avoids that. A limit at or
-        // above the G-SYNC display's refresh rate does not keep games below it either.
-        var capTarget = gsyncRefresh >= 60 ? (int)Math.Floor(gsyncRefresh) - 3 : 0;
-        var gsyncNoCap = vrrOn && nv.VSyncMode == Nvapi.VSyncForceOn && capTarget > 0 && (frl is null || frl >= Math.Floor(gsyncRefresh));
+        var capTarget = GsyncAdvice.CapFor(advice.GsyncRefresh);
 
         var reset = new List<uint>();
         if (lowCap) reset.Add(Nvapi.SettingFrameRateLimiter);
         if (powerMin) reset.Add(Nvapi.SettingPreferredPState);
-        // A low cap with G-SYNC and forced V-Sync: removing it would leave the setup without the cap it needs, and the next
-        // scan would offer the frame cap fix for the same setting. The reset sets the cap below the refresh rate instead.
-        var capInReset = lowCap && vrrOn && nv.VSyncMode == Nvapi.VSyncForceOn && capTarget > 0;
+        // A low cap with G-SYNC: removing it would leave the setup without the cap it needs, and the next scan would offer a
+        // fix for the same setting. The reset sets the cap below the refresh rate instead.
+        var capInReset = lowCap && advice.WantsLimit;
+
+        var vsyncAlone = advice is { VSyncForced: true, GsyncOn: false, VSyncDependsOnGsync: false };
+        var variant = reset.Count > 0 ? null : advice.SetupMissing ? "gsyncSetup" : vsyncAlone ? "vsync" : null;
 
         yield return new Finding
         {
             Id = Id,
             Kind = FindingKind.Finding,
-            Status = reset.Count > 0 ? FindingStatus.Problem : vsyncForced || vsyncUnsure || gsyncNoCap ? FindingStatus.Info : FindingStatus.Ok,
-            Impact = reset.Count == 0 && (gsyncNoCap || vsyncUnsure) ? 2 : 4,
-            Effects = reset.Count == 0 && (gsyncNoCap || vsyncUnsure) ? [Effect.Latency] : [Effect.Fps, Effect.Latency],
+            Status = reset.Count > 0 ? FindingStatus.Problem : variant is not null ? FindingStatus.Info : FindingStatus.Ok,
+            Variant = variant,
+            // The notes cost delay, at most a few frames of it; what limits every game's frame rate weighs more.
+            Impact = variant is not null ? 2 : 4,
+            Effects = variant is not null ? [Effect.Latency] : [Effect.Fps, Effect.Latency],
             Facts =
             [
                 new("fact.nvidiaDriver", nv.DriverVersion ?? "@unknown"),
-                new("fact.nvFrameRateLimit", frl is { } f ? $"{f} FPS" : "@off"),
-                new("fact.nvPowerMode", nv.PowerMode switch
-                {
-                    null or Nvapi.PStateOptimalPower => "@nvPowerNormal",
-                    Nvapi.PStatePreferMax => "@nvPowerMax",
-                    Nvapi.PStatePreferMin => "@nvPowerMin",
-                    0 => "@nvPowerAdaptive",
-                    var v => $"0x{v:X}",
-                }),
-                new("fact.nvVSync", nv.VSyncMode switch
-                {
-                    null or Nvapi.VSyncPassive => "@nvVSyncApp",
-                    Nvapi.VSyncForceOn => "@on",
-                    Nvapi.VSyncForceOff => "@off",
-                    var v => $"0x{v:X}",
-                }),
-                new("fact.gsyncEnabled", vrrOn ? "@yes" : vrrUnsure || nv.Vrr.Count == 0 ? "@unknown" : "@no"),
-                new("fact.currentRefresh", refresh > 0 ? $"{refresh:0.##} Hz" : "@unknown"),
+                new("fact.nvFrameRateLimit", NvidiaValues.Label(Nvapi.SettingFrameRateLimiter, advice.Limit)),
+                new("fact.nvPowerMode", NvidiaValues.Label(Nvapi.SettingPreferredPState, nv.PowerMode)),
+                new("fact.nvVSync", NvidiaValues.Label(Nvapi.SettingVSyncMode, nv.VSyncMode)),
+                new("fact.gsyncEnabled", advice.GsyncOn ? "@yes" : GsyncUnsure(p, nv) ? "@unknown" : "@no"),
+                new("fact.currentRefresh", advice.Refresh > 0 ? $"{advice.Refresh:0.##} Hz" : "@unknown"),
             ],
-            Fix = reset.Count > 0 ? RuntimeFixes.NvidiaGlobalReset(reset, capInReset ? (uint)capTarget : null)
-                : gsyncNoCap ? RuntimeFixes.NvidiaFrameCap(capTarget) : null,
+            Fix = reset.Count > 0 ? RuntimeFixes.NvidiaGlobalReset(reset, capInReset ? (uint?)capTarget : null)
+                : !advice.SetupMissing ? null
+                : advice.NeedsVSync ? RuntimeFixes.NvidiaGsyncSetup(capTarget!.Value) : RuntimeFixes.NvidiaFrameCap(capTarget!.Value),
             Params = new Dictionary<string, string>
             {
                 ["lowCap"] = lowCap ? "yes" : "",
-                ["gsyncNoCap"] = gsyncNoCap ? "yes" : "",
+                ["needsVsync"] = advice.NeedsVSync ? "yes" : "",
                 ["capInReset"] = capInReset ? "yes" : "",
-                ["capTarget"] = capTarget > 0 ? capTarget.ToString(CultureInfo.InvariantCulture) : "",
+                ["capTarget"] = capTarget?.ToString(CultureInfo.InvariantCulture) ?? "",
                 ["powerMin"] = powerMin ? "yes" : "",
-                ["vsyncForced"] = vsyncForced ? "yes" : "",
-                ["vsyncUnsure"] = vsyncUnsure ? "yes" : "",
-                ["vsyncNote"] = vsyncForced || vsyncUnsure ? "yes" : "",
-                ["cap"] = frl?.ToString(CultureInfo.InvariantCulture) ?? "",
-                ["refresh"] = refresh > 0 ? refresh.ToString("0", CultureInfo.InvariantCulture) : "",
-                ["gsyncRefresh"] = gsyncRefresh > 0 ? gsyncRefresh.ToString("0", CultureInfo.InvariantCulture) : "",
+                ["vsyncOpen"] = advice.VSyncDependsOnGsync ? "yes" : "",
+                ["cap"] = advice.Limit?.ToString(CultureInfo.InvariantCulture) ?? "",
+                ["refresh"] = advice.Refresh > 0 ? advice.Refresh.ToString("0", CultureInfo.InvariantCulture) : "",
+                ["gsyncRefresh"] = advice.GsyncRefresh > 0 ? advice.GsyncRefresh.ToString("0", CultureInfo.InvariantCulture) : "",
             },
         };
     }
+
+    /// <summary>For no display G-SYNC is known to be on, and for at least one it is not certain that it is off.</summary>
+    private static bool GsyncUnsure(HardwareProfile p, NvidiaInfo nv) => p.Displays is null || nv.Vrr.Count == 0
+        || p.Displays.Any(d => d.AdapterVendor == Vendor.Nvidia && nv.Gsync(d.GdiName) is GsyncState.Unknown or GsyncState.NotInEffect);
 }
 
 /// <summary>F8: Windows power mode "Best power efficiency" while plugged in (Balanced plan only; other plans hide the slider).</summary>
@@ -322,32 +305,23 @@ public sealed class VrrCheck : IFindingCheck
         if (p.Displays is null) yield break;
         foreach (var d in p.Displays)
         {
-            var looksVrr = d.Edid?.LooksVrrCapable == true;
             var nvidia = d.AdapterVendor == Vendor.Nvidia ? p.Extras?.Nvidia : null;
             var nv = nvidia?.Vrr.GetValueOrDefault(d.GdiName);
-
-            FindingStatus status;
-            string variant;
-            if (nv is not null)
+            if (Judge(d, nvidia) is not { } judged) continue; // fixed-refresh monitor on a GPU we cannot query: nothing to say
+            var (status, variant) = judged;
+            var windowed = variant == "on" ? nvidia!.GsyncInWindows : null;
+            var parameters = new Dictionary<string, string>
             {
-                (status, variant) = nvidia!.Gsync(d.GdiName) switch
-                {
-                    GsyncState.On => (FindingStatus.Ok, "on"),
-                    GsyncState.Off => (FindingStatus.Problem, "off"),
-                    GsyncState.Unknown => (FindingStatus.Info, "unsure"),
-                    _ when looksVrr => (FindingStatus.Info, "notPossible"),
-                    _ => (FindingStatus.Unsupported, "fixed"),
-                };
-            }
-            else if (looksVrr)
-            {
-                status = FindingStatus.Info;
-                variant = d.AdapterVendor == Vendor.Nvidia ? "nvidiaUnknown" : "otherVendor";
-            }
-            else
-            {
-                continue; // fixed-refresh monitor on a GPU we cannot query: nothing to say
-            }
+                ["display"] = d.FriendlyName,
+                ["hdmi"] = DisplayLink.Connection(d.OutputTechnology) == "hdmi" ? "yes" : "",
+                ["amd"] = d.AdapterVendor == Vendor.Amd ? "yes" : "",
+                ["intel"] = d.AdapterVendor == Vendor.Intel ? "yes" : "",
+                ["windowed"] = windowed == true ? "yes" : "",
+                ["fullScreenOnly"] = windowed == false ? "yes" : "",
+                // G-SYNC alone is not the whole setup: F7 has the rest with its fix, so "nothing to do" would contradict it.
+                ["setupMissing"] = variant == "on" && nvidia!.SettingsRead && GsyncAdvice.For(p, nvidia).SetupMissing ? "yes" : "",
+            };
+            GsyncAdvice.AddParams(parameters, nvidia, d);
 
             yield return new Finding
             {
@@ -366,17 +340,40 @@ public sealed class VrrCheck : IFindingCheck
                     new("fact.edidMaxRefresh", d.Edid?.MaxVHz is { } hi ? $"{hi} Hz" : "@unknown"),
                     new("fact.connection", DisplayLink.ConnectionLabel(d.OutputTechnology)),
                     new("fact.connectedTo", FactValues.Adapter(d.AdapterName, d.AdapterVendor)),
-                    .. nv is null ? (Fact[])[] : [new("fact.vrrPossible", nv.Possible ? "@yes" : "@no"), new("fact.gsyncEnabled", variant switch { "on" => "@yes", "unsure" => "@unknown", _ => "@no" })],
+                    .. nv is null ? (Fact[])[] : 
+                    [
+                        new("fact.vrrPossible", variant == "asleep" ? "@unknown" : nv.Possible ? "@yes" : "@no"),
+                        new("fact.gsyncEnabled", variant switch { "on" => "@yes", "unsure" or "asleep" or "notInEffect" => "@unknown", _ => "@no" }),
+                        .. windowed is { } w ? [new Fact("fact.gsyncMode", w ? "@gsyncWindowed" : "@gsyncFullScreen")] : (Fact[])[],
+                    ],
                 ],
-                Params = new Dictionary<string, string>
-                {
-                    ["display"] = d.FriendlyName,
-                    ["hdmi"] = DisplayLink.Connection(d.OutputTechnology) == "hdmi" ? "yes" : "",
-                    ["amd"] = d.AdapterVendor == Vendor.Amd ? "yes" : "",
-                    ["intel"] = d.AdapterVendor == Vendor.Intel ? "yes" : "",
-                },
+                Params = parameters,
             };
         }
+    }
+
+    /// <summary>
+    /// What this check says about a display, or null when it says nothing. <see cref="GsyncAdvice"/> asks too: it leaves V-Sync
+    /// to this check wherever there is something to say here.
+    /// </summary>
+    /// <param name="nvidia">The driver's answers; null when it was not read, or for another maker's card.</param>
+    internal static (FindingStatus Status, string Variant)? Judge(DisplayInfo d, NvidiaInfo? nvidia)
+    {
+        var looksVrr = d.Edid?.LooksVrrCapable == true;
+        if (nvidia?.Vrr.ContainsKey(d.GdiName) == true)
+            return nvidia.Gsync(d.GdiName) switch
+            {
+                GsyncState.On => (FindingStatus.Ok, "on"),
+                GsyncState.Off => (FindingStatus.Problem, "off"),
+                GsyncState.OffForMonitor => (FindingStatus.Info, "offForMonitor"),
+                GsyncState.NotInEffect => (FindingStatus.Info, "notInEffect"),
+                // The driver answers "not possible" for every sleeping display: not a result, and nothing to advise.
+                GsyncState.Unknown when nvidia.ScreensOff => (FindingStatus.Unknown, "asleep"),
+                GsyncState.Unknown => (FindingStatus.Info, "unsure"),
+                _ when looksVrr => (FindingStatus.Info, "notPossible"),
+                _ => (FindingStatus.Unsupported, "fixed"),
+            };
+        return !looksVrr ? null : (FindingStatus.Info, d.AdapterVendor == Vendor.Nvidia ? "nvidiaUnknown" : "otherVendor");
     }
 }
 

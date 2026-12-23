@@ -930,7 +930,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Install PawnIO?</value>
   </data>
   <data name="Sensors_PawnIoText" xml:space="preserve">
-    <value>PawnIO is a signed kernel driver that lets sensor tools read processor and mainboard sensors. It is installed with winget (namazso.PawnIO). Uninstalling it in Settings &gt; Apps removes the program, but the driver can stay in Windows. To remove it too, find the oem file with the original name pawnio.inf in pnputil /enum-drivers and run pnputil /delete-driver &lt;file&gt; /uninstall.</value>
+    <value>PawnIO is a signed kernel driver that lets sensor tools read processor and mainboard sensors. It is installed with winget (namazso.PawnIO). FACEIT blocked older versions of this driver. Its developer says version 2.1.0 fixed that. If you play on FACEIT, start its anti-cheat once after the install, before a match. Uninstalling it in Settings &gt; Apps removes the program, but the driver can stay in Windows. To remove it too, find the oem file with the original name pawnio.inf in pnputil /enum-drivers and run pnputil /delete-driver &lt;file&gt; /uninstall.</value>
   </data>
   <data name="SensorType_Temperature" xml:space="preserve">
     <value>Temperature</value>
@@ -2418,7 +2418,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Tunero measures the frame rate (FPS) with Intel PresentMon. Capture at least three runs each in the same scene. A difference only counts when the ranges of the runs do not overlap.</value>
   </data>
   <data name="Sensors_HintMore" xml:space="preserve">
-    <value>The values come from LibreHardwareMonitor. For the processor, memory, graphics card and each drive you also see which programs use them. Peak is the highest value since you switched this on.</value>
+    <value>The values come from LibreHardwareMonitor. For the processor, memory, graphics card and each drive you also see which programs use them. Peak is the highest value since you switched this on. Without the PawnIO driver the graphics card and most drives still report their values.</value>
   </data>
   <data name="Apps_SearchHintMore" xml:space="preserve">
     <value>Type to filter the reviewed list below. Not in it? Search winget looks through the whole winget catalog. Tunero has not reviewed those apps: install one only if you trust its maker.</value>

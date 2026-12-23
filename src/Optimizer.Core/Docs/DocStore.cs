@@ -10,6 +10,13 @@ namespace Optimizer.Core.Docs;
 public sealed record DocPage(string Id, string Language, string Title, IReadOnlyList<DocSection> Sections, string Raw)
 {
     public DocSection? Section(string heading) => Sections.FirstOrDefault(s => s.Heading == heading);
+
+    /// <summary>
+    /// The lines between the title and the first section: other titles for some results, each in a block of its own
+    /// ("::: variant vsync", "# V-Sync is forced on for every game", ":::"), for a check whose results are not all about
+    /// the same thing. Empty on most pages.
+    /// </summary>
+    public string OtherTitles { get; init; } = "";
 }
 
 public sealed record DocSection(string Heading, string Body);
@@ -89,6 +96,7 @@ public static partial class DocStore
         var text = Include(markdown.Replace("\r\n", "\n"), lang);
         var title = "";
         var sections = new List<DocSection>();
+        var otherTitles = new StringBuilder();
         string? heading = null;
         var body = new StringBuilder();
         foreach (var line in text.Split('\n'))
@@ -106,9 +114,18 @@ public static partial class DocStore
                 continue;
             }
             if (heading is not null) body.AppendLine(line);
+            else if (title.Length > 0) otherTitles.AppendLine(line);
         }
         if (heading is not null) sections.Add(new DocSection(heading, body.ToString().Trim()));
-        return new DocPage(id, lang, title, sections, markdown);
+        return new DocPage(id, lang, title, sections, markdown) { OtherTitles = otherTitles.ToString().Trim() };
+    }
+
+    /// <summary>The page's title for this result: the one in a block that fits it (<see cref="DocPage.OtherTitles"/>), else the page's own.</summary>
+    public static string Title(DocPage page, Finding finding)
+    {
+        var other = page.OtherTitles.Length == 0 ? null
+            : ApplyBlocks(page.OtherTitles, finding).Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.StartsWith("# ", StringComparison.Ordinal))?[2..].Trim();
+        return Substitute(other ?? page.Title, finding.Params);
     }
 
     /// <summary>
@@ -402,18 +419,22 @@ public sealed partial class Labels
         var cut = value.IndexOf(PartSeparator);
         if (cut < 0) return Get(lang, "value." + value[1..]);
         // A part is a label key only when there is one (a device name could start with '@' too).
-        var parts = value[(cut + 1)..].Split(PartSeparator).Select(p => p.StartsWith('@') && Has("en", "value." + p[1..]) ? Value(lang, p) : p).ToList();
+        string Part(string p) => p.StartsWith('@') && Has("en", "value." + p[1..]) ? Value(lang, p) : p;
+        var parts = value[(cut + 1)..].Split(PartSeparator).Select(p => string.Join(", ", p.Split(PartItemSeparator).Select(Part))).ToList();
         return Placeholder().Replace(Get(lang, "value." + value[1..cut]),
             m => int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) is var i && i < parts.Count ? parts[i] : m.Value);
     }
 
-    private const char PartSeparator = '\u001F', ItemSeparator = '\u001E';
+    private const char PartSeparator = '\u001F', ItemSeparator = '\u001E', PartItemSeparator = '\u001D';
 
     /// <summary>
     /// A fact value from a "value.*" template and its parts, so its words follow the UI language ("ramSlotChannel" with
     /// "DIMM_A1", "BANK 0", "A"). A part that is a label key ("@mediaSsd") is resolved too.
     /// </summary>
     public static string Compose(string key, params string[] parts) => "@" + key + PartSeparator + string.Join(PartSeparator, parts);
+
+    /// <summary>One part of <see cref="Compose"/> made of several values, each resolved on its own and joined with ", ".</summary>
+    public static string PartList(IEnumerable<string> items) => string.Join(PartItemSeparator, items);
 
     /// <summary>Several values in one fact, each resolved on its own and joined with ", ".</summary>
     public static string List(IEnumerable<string> items) => string.Join(ItemSeparator, items);
@@ -426,7 +447,7 @@ public sealed partial class Labels
             if (!item.StartsWith('@')) continue;
             var parts = item[1..].Split(PartSeparator);
             yield return "value." + parts[0];
-            foreach (var part in parts.Skip(1).Where(p => p.StartsWith('@')))
+            foreach (var part in parts.Skip(1).SelectMany(p => p.Split(PartItemSeparator)).Where(p => p.StartsWith('@')))
                 yield return "value." + part[1..];
         }
     }

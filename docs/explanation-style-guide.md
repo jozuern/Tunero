@@ -53,6 +53,10 @@ it before that step.
 Every variant of a check needs a line in `Catalog/Data/findings.json`: who does the fix, how long it takes, what it costs,
 what can go wrong and where a button leads, or its name under `noSteps` when there is nothing to do.
 
+A check whose results are not all about the same thing can have other titles: between the `# Title` line and the
+first section, a block with a `# ` line of its own ("::: variant vsync", "# V-Sync is forced on for every game", ":::").
+The search and the website use the first title.
+
 ## Structure of a tweak
 
 | English | German | Notes |

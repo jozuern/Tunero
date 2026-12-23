@@ -79,6 +79,9 @@ public static partial class DocLint
     {
         var lang = page.Language;
         if (string.IsNullOrWhiteSpace(page.Title)) yield return new LintIssue(page.Id, lang, "missing '# Title'");
+        // Before the first section only other titles, each in a block: text there is never shown.
+        foreach (var line in page.OtherTitles.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("# ", StringComparison.Ordinal) && !l.StartsWith(":::", StringComparison.Ordinal)))
+            yield return new LintIssue(page.Id, lang, $"text before the first section is not shown: '{line}'");
 
         var headings = page.Sections.Select(s => s.Heading).ToList();
         var position = -1;

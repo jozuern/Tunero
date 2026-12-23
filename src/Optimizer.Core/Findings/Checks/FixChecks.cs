@@ -52,16 +52,18 @@ public static class RuntimeFixes
 
     public const string NvidiaGlobalDoc = "fix.nvidiaGlobal";
     public const string NvidiaFrameCapDoc = "fix.nvidiaFrameCap";
+    public const string NvidiaGsyncSetupDoc = "fix.nvidiaGsyncSetup";
+    public const string DlssModelDoc = "fix.dlssModel";
     public const string PowerModeDoc = "fix.powerMode";
     public const string EthernetAutoDoc = "fix.ethernetAuto";
 
-    public static IReadOnlyList<string> DocIds => [RefreshRateDoc, GpuPreferenceDoc, NvidiaGlobalDoc, NvidiaFrameCapDoc, PowerModeDoc, EthernetAutoDoc];
+    public static IReadOnlyList<string> DocIds => [RefreshRateDoc, GpuPreferenceDoc, NvidiaGlobalDoc, NvidiaFrameCapDoc, NvidiaGsyncSetupDoc, DlssModelDoc, PowerModeDoc, EthernetAutoDoc];
 
     /// <summary>
     /// Removes the global profile's own values for the given settings, so the driver defaults apply again.
-    /// <paramref name="frameCap"/>: with G-SYNC and forced V-Sync the frame rate limit is set to it instead of removed, so
-    /// this fix alone owns that setting (a reset to "off" would only make the scan offer <see cref="NvidiaFrameCap"/> next,
-    /// which the engine then blocks as a change of the same setting).
+    /// <paramref name="frameCap"/>: with G-SYNC the frame rate limit is set to it instead of removed, so this fix alone owns
+    /// that setting (a reset to "off" would only make the scan offer <see cref="NvidiaFrameCap"/> or
+    /// <see cref="NvidiaGsyncSetup"/> next, which the engine then blocks as a change of the same setting).
     /// </summary>
     public static TweakDefinition NvidiaGlobalReset(IEnumerable<uint> settings, uint? frameCap = null) => new()
     {
@@ -106,6 +108,56 @@ public static class RuntimeFixes
         [
             "https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h",
             "https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/5/",
+        ],
+    };
+
+    /// <summary>
+    /// The two driver settings that belong to G-SYNC, set and undone together: V-Sync forced on and the global limit 3 FPS below
+    /// the refresh rate. For a PC with V-Sync forced on already the limit alone is missing (<see cref="NvidiaFrameCap"/>).
+    /// Preview for the same reason as that one.
+    /// </summary>
+    public static TweakDefinition NvidiaGsyncSetup(int fps) => new()
+    {
+        Id = "fix.nvidiaGsyncSetup",
+        Docs = NvidiaGsyncSetupDoc,
+        Category = "Fixes",
+        Impact = new ImpactInfo { Gaming = 2, Basis = "situational", Effect = ["latency", "stutter"] },
+        Risk = Risk.Safe,
+        Preview = true,
+        Hidden = true,
+        Actions =
+        [
+            new NvidiaDrsAction { Profile = "global", SettingId = Nvapi.SettingVSyncMode, Value = Nvapi.VSyncForceOn },
+            new NvidiaDrsAction { Profile = "global", SettingId = Nvapi.SettingFrameRateLimiter, Value = (uint)fps },
+        ],
+        Fixes = [NvidiaGlobalCheck.Id],
+        Sources =
+        [
+            "https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h",
+            "https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/",
+        ],
+    };
+
+    /// <summary>
+    /// DLSS model K (the first transformer model) wherever a driver profile forces a newer one. Preview: how the NVIDIA App shows
+    /// the value it did not write itself is not confirmed on such a card.
+    /// </summary>
+    public static TweakDefinition DlssModel(IEnumerable<DlssOverride> overrides) => new()
+    {
+        Id = "fix.dlssModel",
+        Docs = DlssModelDoc,
+        Category = "Fixes",
+        Impact = new ImpactInfo { Gaming = 3, Basis = "situational", Effect = ["fps"] },
+        Risk = Risk.Safe,
+        Preview = true,
+        Hidden = true,
+        Actions = overrides.Select(o => (TweakAction)new NvidiaDrsAction { Profile = o.Profile, SettingId = Nvapi.SettingDlssPreset, Value = Nvapi.DlssPresetK }).ToList(),
+        Fixes = [DlssModelCheck.Id],
+        Sources =
+        [
+            "https://www.nvidia.com/en-us/geforce/news/dlss-4-5-super-resolution-available-now/",
+            "https://www.techspot.com/article/3080-nvidia-dlss-45-vs-dlss-4/",
+            "https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h",
         ],
     };
 

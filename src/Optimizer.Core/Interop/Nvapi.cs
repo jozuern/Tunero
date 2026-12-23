@@ -33,6 +33,7 @@ public static class Nvapi
     private const uint IdSysGetDriverAndBranchVersion = 0x2926aaad;
     private const uint IdDispGetDisplayIdByDisplayName = 0xae457190;
     private const uint IdDispGetVrrInfo = 0xdf8fda57;
+    private const uint IdDispGetAdaptiveSyncData = 0xb73d1ee9;
 
     // NvApiDriverSettings.h
     public const uint SettingPreferredPState = 0x1057EB71;   // Power management mode
@@ -43,7 +44,12 @@ public static class Nvapi
     public const uint SettingTextureQuality = 0x00CE2691;    // QUALITY_ENHANCEMENTS
     public const uint SettingBatteryBoostFps = 0x10115C8C;
     public const uint SettingVrrMode = 0x1194F158;           // "Enable G-SYNC globally": 0 = off, 1 = full screen (default), 2 = windowed too
+    public const uint SettingVrrRequestState = 0x1094F1F7;   // "VRR requested state": the same values, written together with VRR_MODE
     public const uint VrrModeOff = 0;
+    public const uint VrrModeFullScreen = 1;
+    public const uint VrrModeFullScreenAndWindowed = 2;
+    public const uint SettingDlssOverride = 0x10E41E01;      // NGX_DLSS_SR_OVERRIDE: 1 = the driver replaces the game's DLSS model
+    public const uint SettingDlssPreset = 0x10E41DF3;        // NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION: 0 = off, A = 1 and so on
 
     public const uint VSyncForceOn = 0x47814940;
     public const uint VSyncForceOff = 0x08416747;
@@ -53,6 +59,12 @@ public static class Nvapi
     public const uint PStateOptimalPower = 5;
     public const uint TextureHighPerformance = 0x14;
     public const uint ShaderCacheUnlimited = 0xFFFFFFFF;
+    public const uint FrameRateLimitOff = 0;
+    public const uint FrameRateLimitMax = 0x3FF;
+    public const uint DlssPresetK = 11;
+    public const uint DlssPresetL = 12;
+    public const uint DlssPresetM = 13;
+    public const uint DlssPresetLatest = 0x00FFFFFF;
 
     // NvAPI_UnicodeString = NvU16[2048] = 4096 bytes.
     private const int UnicodeStringBytes = 4096;
@@ -67,11 +79,16 @@ public static class Nvapi
     private const uint ProfileVersion = ProfileSize | (1u << 16);
     private const int VrrInfoSize = 24;
     private const uint VrrInfoVersion = VrrInfoSize | (1u << 16);
+    private const int AdaptiveSyncDataSize = 40;
+    private const uint AdaptiveSyncDataVersion = AdaptiveSyncDataSize | (1u << 16);
 
     // NVDRS_SETTING_V1 offsets
     private const int OffSettingId = 4 + UnicodeStringBytes;   // 4100
     private const int OffSettingType = OffSettingId + 4;      // 4104
     private const int OffSettingLocation = OffSettingType + 4; // 4108
+    private const int OffIsCurrentPredefined = OffSettingLocation + 4; // 4112
+    private const int OffIsPredefinedValid = OffIsCurrentPredefined + 4; // 4116
+    private const int OffPredefinedValue = OffIsPredefinedValid + 4; // 4120
 
     [DllImport("nvapi64.dll", EntryPoint = "nvapi_QueryInterface", CallingConvention = CallingConvention.Cdecl)]
     private static extern IntPtr QueryInterface(uint id);
@@ -158,6 +175,27 @@ public static class Nvapi
         }
     }
 
+    /// <summary>
+    /// Whether adaptive sync is disabled for this display in the driver (NV_GET_ADAPTIVE_SYNC_DATA_V1, bDisableAdaptiveSync).
+    /// Only true says something: a monitor without variable refresh reports false too.
+    /// </summary>
+    public static bool AdaptiveSyncDisabled(string gdiName)
+    {
+        if (!Available) return false;
+        try
+        {
+            if (Fn<DisplayIdFn>(IdDispGetDisplayIdByDisplayName)(gdiName, out var id) != Ok) return false;
+            var data = new byte[AdaptiveSyncDataSize];
+            BitConverter.GetBytes(AdaptiveSyncDataVersion).CopyTo(data, 0);
+            // Version, maxFrameInterval, then the bit field.
+            return Fn<VrrInfoFn>(IdDispGetAdaptiveSyncData)(id, data) == Ok && (BitConverter.ToUInt32(data, 8) & 0x1) != 0;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
     /// <summary>A DRS session; settings are read from and written to one profile (global/base or a game's profile).</summary>
     public sealed class Session : IDisposable
     {
@@ -215,14 +253,14 @@ public static class Nvapi
         public IntPtr ProfileForExe(string exePath, bool create)
         {
             var exe = Path.GetFileName(exePath).ToLowerInvariant();
-            var app = new byte[ApplicationSize];
-            BitConverter.GetBytes(ApplicationVersion).CopyTo(app, 0);
-            var status = Fn<FindAppFn>(IdDrsFindApplicationByName)(_session, Unicode(exe), out var profile, app);
-            if (status == Ok && profile != IntPtr.Zero) return profile;
+            // With the full path the driver answers with the profile it will use for this file; the name alone can be
+            // ambiguous (two games with a "game.exe"). Its names use forward slashes.
+            if (Path.IsPathFullyQualified(exePath) && FindProfile(exePath.Replace('\\', '/')) is { } byPath) return byPath;
+            if (FindProfile(exe) is { } byName) return byName;
             if (!create) return IntPtr.Zero;
 
             var name = OwnProfileName(exe);
-            if (Fn<FindProfileFn>(IdDrsFindProfileByName)(_session, Unicode(name), out profile) == Ok && profile != IntPtr.Zero) return profile;
+            if (Fn<FindProfileFn>(IdDrsFindProfileByName)(_session, Unicode(name), out var profile) == Ok && profile != IntPtr.Zero) return profile;
             var info = new byte[ProfileSize];
             BitConverter.GetBytes(ProfileVersion).CopyTo(info, 0);
             Unicode(name).CopyTo(info, 4);
@@ -232,6 +270,14 @@ public static class Nvapi
             Unicode(exe).CopyTo(newApp, 8); // appName after version + isPredefined
             Check(Fn<CreateAppFn>(IdDrsCreateApplication)(_session, profile, newApp), "DRS_CreateApplication");
             return profile;
+        }
+
+        private IntPtr? FindProfile(string application)
+        {
+            var app = new byte[ApplicationSize];
+            BitConverter.GetBytes(ApplicationVersion).CopyTo(app, 0);
+            var status = Fn<FindAppFn>(IdDrsFindApplicationByName)(_session, Unicode(application), out var profile, app);
+            return status == Ok && profile != IntPtr.Zero ? profile : null;
         }
 
         /// <summary>
@@ -268,12 +314,37 @@ public static class Nvapi
         }
 
         /// <summary>Raw NVAPI status of a GetSetting call (diagnostics and tests).</summary>
-        public int GetStatus(IntPtr profile, uint settingId, out uint value, out int location)
+        public int GetStatus(IntPtr profile, uint settingId, out uint value, out int location) => GetStatus(profile, settingId, out value, out location, out _);
+
+        /// <param name="location">Where the value comes from: 0 this profile, 1 the global profile, 2 the base profile, 3 the default.</param>
+        /// <param name="predefined">NVIDIA's own value for this profile, not one somebody set (isCurrentPredefined).</param>
+        public int GetStatus(IntPtr profile, uint settingId, out uint value, out int location, out bool predefined)
         {
             var status = GetRaw(profile, settingId, out var s, out var cur);
             value = s.Length > cur + 4 ? BitConverter.ToUInt32(s, cur) : 0;
             location = s.Length > OffSettingLocation + 4 ? BitConverter.ToInt32(s, OffSettingLocation) : -1;
+            predefined = status == Ok && BitConverter.ToUInt32(s, OffIsCurrentPredefined) != 0;
             return status;
+        }
+
+        /// <summary>The value NVIDIA ships for this setting in this profile, or null when it ships none.</summary>
+        private uint? Predefined(IntPtr profile, uint settingId) =>
+            GetRaw(profile, settingId, out var s, out _) == Ok && BitConverter.ToInt32(s, OffSettingLocation) == 0 && BitConverter.ToUInt32(s, OffIsPredefinedValid) != 0
+                ? BitConverter.ToUInt32(s, OffPredefinedValue) : null;
+
+        /// <summary>
+        /// Writes a value. One that NVIDIA ships for this profile is not written as somebody's own: removing the own value
+        /// brings it back ("deletes a setting or sets it back to predefined value"), so after an undo the game's profile is
+        /// as the driver installed it, and a driver update can change it again.
+        /// </summary>
+        public void SetOrRestore(IntPtr profile, uint settingId, uint value)
+        {
+            if (Predefined(profile, settingId) == value)
+            {
+                Delete(profile, settingId);
+                if (GetOwn(profile, settingId) == value) return;
+            }
+            Set(profile, settingId, value);
         }
 
         /// <summary>Effective DWORD value for this profile (own or inherited), or null when unavailable.</summary>

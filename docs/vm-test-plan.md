@@ -386,6 +386,11 @@ The generated tables above have no Result column. Write the result of a tweak te
 | Feature | Test | Result |
 |---|---|---|
 | Per-game NVIDIA profiles (real NVIDIA PC) | Create a profile for one game, check in NVIDIA Control Panel, undo | |
+| NVIDIA settings for one game (real NVIDIA PC) | "No tearing", then "Lowest delay", then undo, for a game the driver knows and one it does not: the NVIDIA App shows V-Sync, Max Frame Rate and Low Latency Mode as written after each step and the values from before after the undo; a value NVIDIA ships for the game reads as NVIDIA's own again; the profile Tunero made is gone | |
+| G-SYNC setup and frame limit (real NVIDIA PC with a G-SYNC monitor) | V-Sync on "Use the 3D application setting" and no global limit: the scan offers the setup with V-Sync and the limit; after it the NVIDIA App shows both, a game that is faster than the monitor stays 3 FPS below its refresh rate, and undo takes back both | |
+| G-SYNC state per monitor (real NVIDIA PC) | Scan with G-SYNC off, on for full screen, on for windows too, and with the tick "Enable settings for the selected display model" removed for one monitor; each on the desktop and once while the screens are off (a scan started by a script): off is a problem, the tick alone a note, screens off "could not be checked" | |
+| DLSS model (real PC with a GeForce RTX 20 or 30) | Set the override to Recommended, Latest and Preset M in the NVIDIA App, for all games and for one: the check names each (note which value Recommended writes); after the fix the overlay's DLSS statistics show Preset K, undo brings the choice back | |
+| Ryzen X3D with two chiplets (real PC) | Turn Game Mode off, scan; remove Xbox Game Bar for the user, scan; both are named with the version read before, and the result passes again once both are back | |
 | MSI mode and interrupt affinity (Expert, real PC) | Change one device, restart, device works, undo, restart | |
 | Startup entries | Disable one Run key entry and one Startup folder item, sign out and in: not started; enable again | |
 | Services | Change one explained service to Manual, restart, undo | |

@@ -9,6 +9,8 @@
 - **History:** Tunero remembers what each scan found and what it changed, undid, cleaned or removed. It stays on your PC, and Settings > Delete history empties it.
 - **Ignored results** show again when they get worse, with a line that says why.
 - **Every problem** has a plain line: where the fix happens, about how long it takes and whether it is free.
+- **G-SYNC setup** (Preview): one fix sets V-Sync and a frame limit 3 FPS below the refresh rate, and one undo takes both back.
+- **DLSS on GeForce RTX 20 and 30:** a note when the driver forces the slower model 4.5, with a fix (Preview).
 
 ### Changed
 
@@ -16,6 +18,9 @@
 - **Explanations** lead with the steps, and a tweak's page starts with what you give up. Office, older PC, battery and quiet profiles read without game talk.
 - **BIOS steps** mention the recovery key only when your Windows drive is encrypted.
 - **Overview:** one unexpected shutdown is a note, stability no longer lowers the gaming score, and results with nothing to do count as passed.
+- **V-Sync, G-SYNC and the frame limit** give one piece of advice instead of two that contradict each other.
+- **Memory integrity** is shown as a protection without a rating; with Riot Vanguard or FACEIT the advice is to keep it on.
+- **Game access** lists every known anti-cheat with what is missing.
 
 ### Fixed
 

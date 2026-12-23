@@ -29,6 +29,7 @@ What read-only checks on one gaming PC confirmed about the values Tunero reads: 
 
 - **NVAPI driver settings:** driver 617.42 accepts the 12320-byte `NVDRS_SETTING_V1` that every public nvapi.h defines and rejects a 12328-byte variant with status -9. The global profile has no own values for the settings read (status -160, driver defaults).
 - **VRR:** NVAPI reports "VRR not possible" for the AOC 27G1G4 although its EDID range (48 to 144 Hz, continuous frequency) looks like a FreeSync panel. The app reports this as information with the usual causes (monitor menu setting, connection), not as a problem.
+- **G-SYNC bits (RTX 5080, driver 621.47, 23 December 2026):** with G-SYNC on for full screen games, NVAPI reports the display as "possible" and "in VRR mode" on the desktop; "active" and "requested" follow only while a full screen game runs. While the screens are asleep every bit reads 0, for a monitor that can do it as well: Tunero asks Windows for the state of the screens and then says "unknown". A game's exe gives the same driver profile by its full path and by its name.
 - **Startup scan:** all 46 automatic services resolved to existing files.
 - **Signatures:** ntoskrnl.exe and tcpip.sys verify as embedded signatures, notepad.exe through the Windows catalog; a non-executable file reports "not signed".
 - **Health counters:** `% Performance Limit` reads 100 at idle and `% Processor Performance` about 127 (boost), as expected. Drive reliability counters and processor sensor values need administrator rights; without them the app says so.

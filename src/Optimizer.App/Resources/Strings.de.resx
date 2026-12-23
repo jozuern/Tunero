@@ -930,7 +930,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>PawnIO installieren?</value>
   </data>
   <data name="Sensors_PawnIoText" xml:space="preserve">
-    <value>PawnIO ist ein signierter Kerneltreiber, mit dem Sensorprogramme CPU- und Mainboard-Sensoren lesen können. Tunero installiert ihn mit winget (namazso.PawnIO). Wenn du ihn unter Einstellungen &gt; Apps deinstallierst, verschwindet das Programm, der Treiber kann aber in Windows bleiben. Um auch den Treiber zu entfernen, suche in pnputil /enum-drivers die oem-Datei mit dem Originalnamen pawnio.inf und führe pnputil /delete-driver &lt;Datei&gt; /uninstall aus.</value>
+    <value>PawnIO ist ein signierter Kerneltreiber, mit dem Sensorprogramme CPU- und Mainboard-Sensoren lesen können. Tunero installiert ihn mit winget (namazso.PawnIO). FACEIT hat ältere Versionen dieses Treibers blockiert. Laut Entwickler ist das seit Version 2.1.0 behoben. Wenn du auf FACEIT spielst, starte den Anti-Cheat nach der Installation einmal, bevor du ein Match beginnst. Wenn du ihn unter Einstellungen &gt; Apps deinstallierst, verschwindet das Programm, der Treiber kann aber in Windows bleiben. Um auch den Treiber zu entfernen, suche in pnputil /enum-drivers die oem-Datei mit dem Originalnamen pawnio.inf und führe pnputil /delete-driver &lt;Datei&gt; /uninstall aus.</value>
   </data>
   <data name="SensorType_Temperature" xml:space="preserve">
     <value>Temperatur</value>
@@ -2418,7 +2418,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Tunero misst die Bildrate (FPS) mit Intel PresentMon. Nimm je mindestens drei Durchläufe in derselben Szene auf. Ein Unterschied zählt nur, wenn sich die Bereiche der Durchläufe nicht überschneiden.</value>
   </data>
   <data name="Sensors_HintMore" xml:space="preserve">
-    <value>Die Werte kommen von LibreHardwareMonitor. Für Prozessor, Arbeitsspeicher, Grafikkarte und jedes Laufwerk siehst du auch, welche Programme sie nutzen. Höchstwert ist der höchste Wert, seit du die Messwerte eingeschaltet hast.</value>
+    <value>Die Werte kommen von LibreHardwareMonitor. Für Prozessor, Arbeitsspeicher, Grafikkarte und jedes Laufwerk siehst du auch, welche Programme sie nutzen. Höchstwert ist der höchste Wert, seit du die Messwerte eingeschaltet hast. Auch ohne den PawnIO-Treiber melden die Grafikkarte und die meisten Laufwerke ihre Werte.</value>
   </data>
   <data name="Apps_SearchHintMore" xml:space="preserve">
     <value>Tippe, um die geprüfte Liste unten zu filtern. Nicht dabei? „In winget suchen“ durchsucht den ganzen winget-Katalog. Diese Apps hat Tunero nicht geprüft: Installiere eine nur, wenn du ihrem Hersteller vertraust.</value>

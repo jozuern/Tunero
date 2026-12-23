@@ -65,7 +65,7 @@ const rows = board.rows.map((row) => ({
           {board.unrated.map((entry) => (
             <li>
               <a class="name" href={entry.page}>{entry.title}</a>
-              <span class="note">{entry.why === 'access' ? copy.board.access : copy.board.critical}</span>
+              <span class="note">{copy.board[entry.why]}</span>
             </li>
           ))}
         </ul>

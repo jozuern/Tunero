@@ -123,6 +123,7 @@ const de: Strings = {
     zeroRest: (count) => `Dazu ${count} weitere, meist für Datenschutz, Browser und Windows. Sie versprechen keine FPS.`,
     unrated: 'Nicht auf der Skala',
     access: 'Sicherheitsfunktionen, die strenge Anti-Cheats vor dem Spielstart prüfen. Fehlt eine, können diese Spiele den Start verweigern.',
+    protection: 'Ein Schutz von Windows. In Spielen, bei denen die CPU bremst, kann er einige Prozent kosten. Die App nennt den Preis und rät, ihn anzulassen.',
     critical: 'Als „Kritisch“ markiert statt bewertet, weil es um die Stabilität des Prozessors geht.',
   },
   faq: {

@@ -130,7 +130,7 @@ public sealed class HardwareScanner(CatalogData catalog)
         var battery = Run<BatteryHealth>("Battery", () => BatteryProbe.Read()!);
         // The extras start with the probes (the startup programs and installed programs alone take a second); their few
         // parts that need a probe's result wait for it. Two time limits: a probe it waits for may use up one of them.
-        var extrasTask = Run("Extras", () => ExtrasProbe.Read(catalog, cpu, gpus, firmware, displays, elevation, previous?.Extras), 2 * ProbeTimeLimit);
+        var extrasTask = Run("Extras", () => ExtrasProbe.Read(catalog, cpu, gpus, firmware, displays, elevation, software, previous?.Extras), 2 * ProbeTimeLimit);
 
         await Task.WhenAll(elevation, managed, cpu, gpus, memory, displays, firmware, power, storage, network, software, system, battery, extrasTask).ConfigureAwait(false);
 

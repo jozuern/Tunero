@@ -31,14 +31,17 @@ export interface BoardRow {
   tweaks: BoardEntry[];
 }
 
-/** A check the app does not rate: the game access panel, or a problem it marks critical instead. */
+/** A check the app does not rate: the game access panel, a protection with a cost, or a problem it marks critical instead. */
 export interface UnratedCheck {
   id: string;
   title: string;
   /** Its explanation page on GitHub, with the sources. */
   page: string;
-  why: 'access' | 'critical';
+  why: 'access' | 'protection' | 'critical';
 }
+
+/** The checks without a rating, with the reason: anything else without one stops the build. */
+const withoutRating = new Map<string, UnratedCheck['why']>([['G.access', 'access'], ['F31.memoryIntegrity', 'protection']]);
 
 export interface Board {
   rows: BoardRow[];
@@ -89,9 +92,9 @@ export function ratingBoard(lang: Lang): Board {
     }
     const levels = (fromMicrocode ?? checkImpacts(id)).slice().sort((a, b) => b - a);
     if (levels.length === 0) {
-      // The game access panel shows what anti-cheats need; the app keeps it out of the rating.
-      if (id !== 'G.access') throw new Error(`Check ${id} has no rating the site can read`);
-      unrated.push({ id, title, page: docPage(lang, id), why: 'access' });
+      const why = withoutRating.get(id);
+      if (!why) throw new Error(`Check ${id} has no rating the site can read`);
+      unrated.push({ id, title, page: docPage(lang, id), why });
       continue;
     }
     const [highest, ...lower] = levels;

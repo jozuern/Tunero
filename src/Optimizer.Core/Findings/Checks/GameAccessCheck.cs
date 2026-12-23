@@ -6,7 +6,8 @@ namespace Optimizer.Core.Findings.Checks;
 /// <summary>
 /// Game access panel: anti-cheat readiness, shown separately from ⚡. Read-only; never advises
 /// disabling VT-x/SVM/VT-d/IOMMU. Requirements per anti-cheat come from anticheat.json: "required" parts block games
-/// when missing (Problem), "sometimes" parts are enforced only in some modes or rollout waves (Info).
+/// when missing (Problem), "sometimes" parts are enforced only in some modes or rollout waves (Info). The status follows the
+/// installed anti-cheats; the facts have a row for every one Tunero knows, so a PC can be judged before the first install.
 /// </summary>
 public sealed class GameAccessCheck : IFindingCheck
 {
@@ -18,6 +19,30 @@ public sealed class GameAccessCheck : IFindingCheck
 
     /// <summary>The minimum every strict kernel anti-cheat asks for.</summary>
     private static readonly string[] Baseline = ["uefi", "secureBoot", "tpm2"];
+
+    /// <summary>FACEIT refused to run beside older versions of the sensor driver PawnIO; its developer says 2.1.0 fixed that.</summary>
+    public static readonly Version PawnIoForFaceit = new(2, 1, 0);
+
+    /// <summary>An installed PawnIO older than <see cref="PawnIoForFaceit"/>; null when there is none, or its version is not known.</summary>
+    internal static string? OldPawnIo(HardwareProfile p) => p.Extras?.Programs
+        .FirstOrDefault(x => x.Name.StartsWith("PawnIO", StringComparison.OrdinalIgnoreCase) && Version.TryParse(x.Version, out var v) && v < PawnIoForFaceit)?.Version;
+
+    /// <summary>
+    /// One anti-cheat's row: what it requires and this PC lacks, else ready, with what it can ask for besides and what Windows
+    /// does not report.
+    /// </summary>
+    internal static Fact Readiness(FirmwareInfo? fw, AntiCheatSignature a)
+    {
+        List<string> In(IEnumerable<string> parts, TriState state) => [.. parts.Where(x => PartState(fw, x) == state).Select(x => $"@part.{x}")];
+        var (missing, unknown) = (In(a.Required, TriState.No), In(a.Required, TriState.Unknown));
+        var more = In(a.Sometimes, TriState.No);
+        var values = new List<string>();
+        if (missing.Count > 0) values.Add(Docs.Labels.Compose("accessMissing", Docs.Labels.PartList(missing)));
+        else if (unknown.Count == 0) values.Add(more.Count == 0 ? "@accessReady" : Docs.Labels.Compose("accessReadyMore", Docs.Labels.PartList(more)));
+        unknown.AddRange(In(a.Sometimes, TriState.Unknown));
+        if (unknown.Count > 0) values.Add(Docs.Labels.Compose("accessNotReported", Docs.Labels.PartList(unknown)));
+        return new Fact($"fact.antiCheat.{a.Id}", Docs.Labels.List(values));
+    }
 
     public static TriState PartState(FirmwareInfo? fw, string part)
     {
@@ -93,12 +118,16 @@ public sealed class GameAccessCheck : IFindingCheck
             _ => FindingStatus.Unknown,
         };
         if (status == FindingStatus.Info && variant is null) variant = "baseline";
+        // Not a missing security feature, but the anti-cheat does not start either until the driver is updated or gone.
+        var oldPawnIo = installed.Any(a => a.Id == "faceit") ? OldPawnIo(p) : null;
+        if (oldPawnIo is not null && status is FindingStatus.Ok or FindingStatus.Info) (status, variant) = (FindingStatus.Info, "pawnIo");
         if (status == FindingStatus.Ok && installed.Count == 0) variant = "none"; // no anti-cheat installed, baseline on
 
         var parameters = new Dictionary<string, string>
         {
             ["antiCheats"] = string.Join(", ", installed.Select(a => a.DisplayName)),
             ["mbr"] = fw?.SystemDiskPartitionStyle == PartitionStyle.Mbr ? "yes" : "",
+            ["pawnIo"] = oldPawnIo ?? "",
         };
         foreach (var (presence, sig) in signatures)
         {
@@ -127,6 +156,9 @@ public sealed class GameAccessCheck : IFindingCheck
                 new("fact.iommu", fw is null ? "@unknown" : fw.DmaProtectionAvailable ? "@available" : "@unknown"),
                 new("fact.systemDiskStyle", FactValues.PartitionStyle(fw?.SystemDiskPartitionStyle)),
                 new("fact.antiCheats", p.Software is null ? "@unknown" : installed.Count == 0 ? "@none" : string.Join(", ", installed.Select(a => a.DisplayName))),
+                // The installed ones first, then the others: the answer before an install or an event on a borrowed PC.
+                .. c.AntiCheat.AntiCheats.OrderByDescending(a => installed.Any(i => i.Id == a.Id)).Select(a => Readiness(fw, a)),
+                .. oldPawnIo is null ? (Fact[])[] : [new("fact.pawnIo", oldPawnIo)],
                 .. missingRequired.Select(kv => new Fact($"fact.required.{kv.Key}", string.Join(", ", kv.Value))),
                 .. missingSometimes.Select(kv => new Fact($"fact.sometimes.{kv.Key}", string.Join(", ", kv.Value))),
             ],

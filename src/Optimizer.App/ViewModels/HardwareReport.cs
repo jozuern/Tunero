@@ -124,7 +124,7 @@ public static class HardwareReport
                 items.Add(f.I("gsyncState", f.V(p.Extras!.Nvidia!.Gsync(d.GdiName) switch
                 {
                     GsyncState.On => "value.on",
-                    GsyncState.Off => "value.off",
+                    GsyncState.Off or GsyncState.OffForMonitor => "value.off",
                     GsyncState.NotPossible => "value.notPossible",
                     _ => "value.unknown",
                 })));

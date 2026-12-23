@@ -19,7 +19,7 @@ public static class DeviceTweaks
     public const string CpuSeparator = " > CPU ";
     public const string NvidiaGameDoc = "nvidia.gameMaxPerformance";
 
-    public static IReadOnlyList<string> DocIds => [MsiDoc, AffinityDoc, NvidiaGameDoc];
+    public static IReadOnlyList<string> DocIds => [MsiDoc, AffinityDoc, NvidiaGameDoc, NvidiaGameProfile.Doc];
 
     public static IReadOnlyList<TweakDefinition> Build(HardwareProfile p)
     {

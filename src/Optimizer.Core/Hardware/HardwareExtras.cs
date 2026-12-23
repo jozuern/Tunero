@@ -118,25 +118,81 @@ public sealed record NvidiaInfo(
     public bool SettingsRead { get; init; } = true;
 
     /// <summary>
+    /// Somebody set "Enable G-SYNC globally" in the NVIDIA App or Control Panel; false: <see cref="GsyncGlobalMode"/> is what the
+    /// driver came with, or nothing is stored.
+    /// </summary>
+    public bool GsyncSetByUser { get; init; }
+
+    /// <summary>
+    /// "VRR requested state", which NVIDIA's programs write together with <see cref="GsyncGlobalMode"/>. What tells them apart is
+    /// not documented, so an "off" the two do not agree on is not reported as off.
+    /// </summary>
+    public uint? GsyncRequestState { get; init; }
+
+    /// <summary>The screens were off while the display state was read.</summary>
+    public bool ScreensOff { get; init; }
+
+    /// <summary>Where the driver replaces a game's DLSS model: the global profile and the profiles of installed games. Null = not read.</summary>
+    public IReadOnlyList<DlssOverride>? DlssOverrides { get; init; }
+
+    /// <summary>
+    /// G-SYNC works in windowed games as well (true) or only in full screen ones (false: the driver's default); null when the
+    /// setting is neither.
+    /// </summary>
+    public bool? GsyncInWindows => GsyncGlobalMode switch
+    {
+        Interop.Nvapi.VrrModeFullScreenAndWindowed => true,
+        null or Interop.Nvapi.VrrModeFullScreen => false,
+        _ => null,
+    };
+
+    /// <summary>
     /// Whether G-SYNC is on for a display. The only documented "off" is the driver setting "Enable G-SYNC globally" at 0; its
     /// default is full screen only, so a setting nobody changed is not "off". NVAPI's mode bit marks the displays where the
-    /// setting is in effect (seen on real PCs, NVIDIA does not say so). Without it the answer is "unknown": G-SYNC
-    /// Compatible displays have a second switch per model in the NVIDIA Control Panel, and we know of no value that tells it.
-    /// While the displays are asleep NVAPI answers 0 for every bit.
+    /// setting is in effect (seen on real PCs, NVIDIA does not say so). Without it: G-SYNC Compatible displays have a second
+    /// switch per model in the NVIDIA Control Panel, and we know of no value that tells it. A setting somebody turned on is
+    /// then "not in effect here"; one nobody touched says nothing. While the screens are off NVAPI answers 0 for every bit.
     /// </summary>
     public GsyncState Gsync(string gdiName) =>
         !Vrr.TryGetValue(gdiName, out var v) ? GsyncState.Unknown
         : v.Active ? GsyncState.On
+        : ScreensOff && v is { Possible: false, Requested: false, InVrrMode: false } ? GsyncState.Unknown
         : !v.Possible ? GsyncState.NotPossible
-        : GsyncGlobalMode == Interop.Nvapi.VrrModeOff ? GsyncState.Off
+        : GsyncGlobalMode == Interop.Nvapi.VrrModeOff ? GsyncRequestState is null or Interop.Nvapi.VrrModeOff ? GsyncState.Off : GsyncState.Unknown
+        : v.AdaptiveSyncDisabled ? GsyncState.OffForMonitor
         : v.InVrrMode ? GsyncState.On
+        : GsyncSetByUser ? GsyncState.NotInEffect
         : GsyncState.Unknown;
 }
 
-public enum GsyncState { Unknown, NotPossible, Off, On }
+public enum GsyncState
+{
+    Unknown,
+    NotPossible,
+
+    /// <summary>Turned off in the driver, for every display.</summary>
+    Off,
+
+    /// <summary>On in the driver, but adaptive sync is disabled for this monitor.</summary>
+    OffForMonitor,
+
+    /// <summary>Somebody turned it on in the driver, and this monitor does not seem to use it.</summary>
+    NotInEffect,
+    On,
+}
+
+/// <summary>A driver profile that replaces the DLSS model of the games it is for.</summary>
+/// <param name="Profile">"global", or the path of a game's exe.</param>
+/// <param name="Game">The game's name; null for the global profile.</param>
+/// <param name="Preset">NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION: A = 1, B = 2 and so on; 0xFFFFFF = the latest.</param>
+public sealed record DlssOverride(string Profile, string? Game, uint Preset);
 
 /// <summary>
 /// The VRR bits NVAPI reports for a display. Active = a game uses it at this moment (0 on the desktop with G-SYNC set to full
 /// screen only), Possible = display and connection support it. Whether G-SYNC is on: <see cref="NvidiaInfo.Gsync"/>.
 /// </summary>
-public sealed record NvidiaVrr(bool Active, bool Possible, bool Requested, bool InVrrMode);
+public sealed record NvidiaVrr(bool Active, bool Possible, bool Requested, bool InVrrMode)
+{
+    /// <summary>The driver says adaptive sync is disabled for this display; false also when it has none.</summary>
+    public bool AdaptiveSyncDisabled { get; init; }
+}
