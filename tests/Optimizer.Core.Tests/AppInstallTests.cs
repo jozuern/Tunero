@@ -117,9 +117,13 @@ public sealed class AppInstallTests : IDisposable
         Directory.CreateDirectory(Folder);
         var installed = Path.Combine(Folder, "Tunero.exe");
         File.WriteAllBytes(installed, [1, 2]);
+        AppInstall.WriteEntry(_registry, installed, "1.2.0", 0);
+        string? Version() => RegistryValue.Read(_registry, Hive.Machine, AppInstall.KeyPath, "DisplayVersion").Data;
         var result = AppInstall.Install(Request(Running()), _registry);
         Assert.True(File.Exists(installed + ".old"));
-        AppInstall.Undo(result.InstalledExe!, _registry);
+        Assert.Equal("1.3.0", Version());
+        AppInstall.Undo(result.InstalledExe!, _registry, _ => "1.2.0");
+        Assert.Equal("1.2.0", Version());
         Assert.Equal([1, 2], File.ReadAllBytes(installed));
         Assert.False(File.Exists(installed + ".old"));
         Assert.Equal(installed, AppInstall.InstalledExe(_registry));

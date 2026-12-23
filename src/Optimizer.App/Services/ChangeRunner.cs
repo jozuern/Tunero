@@ -284,9 +284,9 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         // The footer promises undo for every change: a change that deletes data says here what undo cannot bring back.
         if (t.Reversibility == Reversibility.Permanent) warnings.Add(labels.Get(lang, "undo.permanent"));
         // What stops the change goes first and keeps Apply off; notes about the change stay warnings below it.
-        var blocks = status.Blocks.Where(b => b.ReasonKey is not ("block.antiCheat" or "block.expertMode")).Select(b => BlockText(b, lang)).ToList();
+        var blocks = status.Blocks.Where(b => b.ReasonKey is not ("block.antiCheat" or "block.antiCheatUnread" or "block.expertMode")).Select(b => BlockText(b, lang)).ToList();
         if (t.EffectiveRisk == Risk.Expert && !expert) blocks.Add(labels.Get(lang, "block.expertMode"));
-        var antiCheat = status.Blocks.FirstOrDefault(b => b.ReasonKey == "block.antiCheat") is { } ac ? labels.Get(lang, ac.ReasonKey) + ac.Detail : null;
+        var antiCheat = status.Blocks.FirstOrDefault(b => b.ReasonKey is "block.antiCheat" or "block.antiCheatUnread") is { } ac ? labels.Get(lang, ac.ReasonKey) + ac.Detail : null;
         return new ConfirmRequest(title, summary, preview, badges, warnings, antiCheat, false) { Blocks = blocks, Duration = Durations.For(t) };
     }
 

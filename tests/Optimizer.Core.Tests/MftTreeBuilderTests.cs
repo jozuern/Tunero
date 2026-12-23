@@ -121,7 +121,6 @@ public class MftTreeBuilderTests
         // Record order: the base record holds the DOS name, then the Win32 name, then the two links (POSIX names).
         var i = f.Entry(@"links\first\shared-original.dat");
         Assert.Equal(20000, t.Size(i));
-        Assert.Equal(20480, t.Allocated(i));
         Assert.False(f.ByPath.ContainsKey(@"links\second\shared-link-two.dat"));
         Assert.False(f.ByPath.ContainsKey(@"links\third\SHARED.DAT"));
         Assert.Equal(0, t.Files(f.Entry(@"links\second")));
@@ -153,7 +152,6 @@ public class MftTreeBuilderTests
         var file = Assert.Single(t.Children(many));
         Assert.Contains(names, e => e.Path == @"many\" + t.Name(file));
         Assert.Equal(50000, t.Size(file));
-        Assert.Equal(53248, t.Allocated(file)); // 13 clusters of 4 KB
     }
 
     [Fact]
@@ -193,12 +191,11 @@ public class MftTreeBuilderTests
     {
         var f = Data.Value;
         var i = f.Entry(@"streams\with-alternate-stream.txt");
-        Assert.Equal(300, f.Tree.Size(i));
-        Assert.Equal(0, f.Tree.Allocated(i)); // resident: no clusters; the 4096-byte stream is not counted
+        Assert.Equal(300, f.Tree.Size(i)); // the 4096-byte stream is not counted
     }
 
     [Fact]
-    public void SparseAndCompressedFilesReportTheSpaceInUse()
+    public void SparseAndCompressedFilesCountWithTheirFullSize()
     {
         var f = Data.Value;
         foreach (var path in new[] { @"sparse\sparse-ten-megabytes.bin", @"compressed\compressible-one-megabyte.txt" })
@@ -206,8 +203,7 @@ public class MftTreeBuilderTests
             var expected = f.Entries.Single(e => e.Path == path);
             var i = f.Entry(path);
             Assert.Equal(expected.Size, f.Tree.Size(i));
-            Assert.Equal(expected.OnDisk, f.Tree.Allocated(i)); // GetCompressedFileSize in the VM
-            Assert.True(f.Tree.Allocated(i) < f.Tree.Size(i));
+            Assert.True(expected.OnDisk < f.Tree.Size(i)); // GetCompressedFileSize in the VM
         }
     }
 
@@ -224,12 +220,12 @@ public class MftTreeBuilderTests
 
     // Built in memory: the cases a healthy volume does not show. Every record has sequence number 1, as Ref expects.
 
-    private static MftRecord Rec(uint number, uint parent, string name, bool folder = false, long? size = 0, long? allocated = 0,
+    private static MftRecord Rec(uint number, uint parent, string name, bool folder = false, long? size = 0,
         uint attributes = 0, uint reparseTag = 0, byte ns = 1, ushort sequence = 1) =>
         new(number, sequence, 0, folder, [new MftName(Ref(parent), name, ns)], folder ? null : size,
-            folder ? null : allocated, T, attributes, reparseTag);
+            T, attributes, reparseTag);
 
-    private static MftRecord FileRecord(uint number, params MftName[] names) => new(number, 1, 0, false, names, 1, 0, T, 0x20, 0);
+    private static MftRecord FileRecord(uint number, params MftName[] names) => new(number, 1, 0, false, names, 1, T, 0x20, 0);
 
     private static ulong Ref(uint number, ushort sequence = 1) => (ulong)sequence << 48 | number;
 
@@ -262,7 +258,7 @@ public class MftTreeBuilderTests
             Root(),
             Rec(40, 5, "unrelated", folder: true, sequence: 2),
             Rec(41, 40, "phantom.txt", size: 100),
-            new MftRecord(42, 1, 0, false, [new MftName(Ref(40, 2), "current.txt", 1)], 7, 0, T, 0x20, 0),
+            new MftRecord(42, 1, 0, false, [new MftName(Ref(40, 2), "current.txt", 1)], 7, T, 0x20, 0),
         ], @"X:\", TimeSpan.Zero);
 
         var folder = Assert.Single(t.Children(t.Root));
@@ -275,9 +271,9 @@ public class MftTreeBuilderTests
     public void AnExtensionRecordOfAnEarlierUseOfItsBaseIsNotFolded()
     {
         // Record 50 now holds an unrelated file (sequence 3); record 30 is a leftover extension of its earlier use.
-        var stale = new MftRecord(30, 1, Ref(50, 2), false, [new MftName(Ref(5), "old name.bin", 1)], 9000, 12288, default, 0, 0);
+        var stale = new MftRecord(30, 1, Ref(50, 2), false, [new MftName(Ref(5), "old name.bin", 1)], 9000, default, 0, 0);
         // Its own name is a POSIX link and its data is missing, so a wrongly folded Win32 name and data would show.
-        var current = new MftRecord(50, 3, 0, false, [new MftName(Ref(5), "new.txt", 0)], null, null, T, 0x20, 0);
+        var current = new MftRecord(50, 3, 0, false, [new MftName(Ref(5), "new.txt", 0)], null, T, 0x20, 0);
 
         var t = MftTreeBuilder.Build([Root(), stale, current], @"X:\", TimeSpan.Zero);
 
@@ -291,7 +287,7 @@ public class MftTreeBuilderTests
     public void NtfsMetadataFilesAreLeftOutAndNotLost()
     {
         var t = MftTreeBuilder.Build([
-            Rec(0, 5, "$MFT", size: 262144, allocated: 262144, attributes: 0x6, ns: 3),
+            Rec(0, 5, "$MFT", size: 262144, attributes: 0x6, ns: 3),
             Root(),
             Rec(11, 5, "$Extend", folder: true, attributes: 0x6, ns: 3),
             Rec(12, 5, "", size: 0), // reserved, in use, no real name
@@ -345,8 +341,8 @@ public class MftTreeBuilderTests
     public void ExtensionRecordsFoldIntoTheirBaseInAnyOrder()
     {
         // The extension record comes first and holds the data and the Win32 name; the base has only a POSIX link.
-        var extension = new MftRecord(30, 1, Ref(50), false, [new MftName(Ref(60), "second.bin", 1)], 9000, 12288, default, 0, 0);
-        var baseRecord = new MftRecord(50, 1, 0, false, [new MftName(Ref(61), "first.bin", 0)], null, null, T, 0x20, 0);
+        var extension = new MftRecord(30, 1, Ref(50), false, [new MftName(Ref(60), "second.bin", 1)], 9000, default, 0, 0);
+        var baseRecord = new MftRecord(50, 1, 0, false, [new MftName(Ref(61), "first.bin", 0)], null, T, 0x20, 0);
         var t = MftTreeBuilder.Build([
             extension, Root(), baseRecord, Rec(60, 5, "a", folder: true), Rec(61, 5, "b", folder: true),
         ], @"X:\", TimeSpan.Zero);
@@ -356,20 +352,18 @@ public class MftTreeBuilderTests
         var file = Assert.Single(t.Children(a));
         Assert.Equal("second.bin", t.Name(file));
         Assert.Equal(9000, t.Size(file));
-        Assert.Equal(12288, t.Allocated(file));
         Assert.Equal(T, t.LastWriteUtc(file));
     }
 
     [Fact]
-    public void AFileWithoutDataTakesNoSpaceAndKeepsTheTotalsKnown()
+    public void AFileWithoutDataTakesNoSpace()
     {
-        var noData = new MftRecord(40, 1, 0, false, [new MftName(Ref(5), "odd.bin", 1)], null, null, T, 0x20, 0);
-        var t = MftTreeBuilder.Build([Root(), noData, Rec(41, 5, "normal.bin", size: 100, allocated: 4096)], @"X:\", TimeSpan.Zero);
+        var noData = new MftRecord(40, 1, 0, false, [new MftName(Ref(5), "odd.bin", 1)], null, T, 0x20, 0);
+        var t = MftTreeBuilder.Build([Root(), noData, Rec(41, 5, "normal.bin", size: 100)], @"X:\", TimeSpan.Zero);
 
         var odd = t.Children(t.Root).Single(c => t.Name(c) == "odd.bin");
         Assert.Equal(0, t.Size(odd));
-        Assert.Equal(0, t.Allocated(odd));
-        Assert.Equal(4096, t.Allocated(t.Root));
+        Assert.Equal(100, t.Size(t.Root));
     }
 
     /// <summary>
@@ -383,13 +377,13 @@ public class MftTreeBuilderTests
         var t = MftTreeBuilder.Build([
             Root(),
             Rec(40, 5, "OneDrive", folder: true, attributes: reparse, reparseTag: cloud),
-            Rec(41, 40, "online only.docx", size: 5000, allocated: 0, attributes: 0x20 | reparse | 0x400000, reparseTag: cloud),
+            Rec(41, 40, "online only.docx", size: 5000, attributes: 0x20 | reparse | 0x400000, reparseTag: cloud),
             Rec(42, 5, "junction", folder: true, attributes: reparse, reparseTag: mountPoint),
             Rec(43, 5, "dir link", folder: true, attributes: reparse, reparseTag: symlink),
             Rec(44, 5, "file link.txt", attributes: 0x20 | reparse, reparseTag: symlink),
             Rec(45, 42, "impossible child.txt", size: 1),
             Rec(46, 5, "pagefile.sys", size: 64, attributes: 0x26),
-            Rec(47, 5, "compact.bin", size: 8000, allocated: 4096, attributes: 0x20 | reparse, reparseTag: wof),
+            Rec(47, 5, "compact.bin", size: 8000, attributes: 0x20 | reparse, reparseTag: wof),
         ], @"X:\", TimeSpan.Zero);
 
         int Named(string n) => t.Children(t.Root).Single(c => t.Name(c) == n);

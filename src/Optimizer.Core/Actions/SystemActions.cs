@@ -317,6 +317,12 @@ public sealed class BcdAction : TweakAction
 
     private const string LegacyPresent = "set";
 
+    /// <summary>The elements that are a yes or no, as Microsoft documents them (others hold words of their own, like bootmenupolicy).</summary>
+    private static readonly HashSet<string> Switches = new(StringComparer.OrdinalIgnoreCase) { "useplatformclock", "useplatformtick", "disabledynamictick" };
+
+    /// <summary>A yes or no in a language this app cannot read (they are printed in the display language).</summary>
+    private bool IsUnreadable(string value) => Switches.Contains(Element) && Normalize(value) is not ("yes" or "no");
+
     public override bool IsBootCritical => true;
     public override string TargetKey => $"bcd:{Element}".ToLowerInvariant();
     public override TargetText TargetLabel(ActionContext c) => TargetText.Of("target.boot", Element);
@@ -329,6 +335,9 @@ public sealed class BcdAction : TweakAction
 
     public override void Apply(ActionContext c)
     {
+        // Before the write: afterwards the original could not be restored.
+        if (c.Bcd.CurrentValues().TryGetValue(Element, out var now) && IsUnreadable(now))
+            throw new InvalidOperationException($"BCD {Element}: the current value \"{now}\" is not one Tunero can read, so an undo could not restore it. Nothing was changed.");
         if (Delete) c.Bcd.Delete(Element);
         else c.Bcd.Set(Element, Value ?? "yes");
     }
@@ -341,8 +350,8 @@ public sealed class BcdAction : TweakAction
             return;
         }
         var value = original.Data == LegacyPresent ? (Delete ? RestoreValue : Value ?? "yes") : original.Data;
-        // Only plain tokens go back to bcdedit; anything else (a localized word, a device path) is not guessed at.
-        if (string.IsNullOrEmpty(value) || !value.All(ch => char.IsAsciiLetterOrDigit(ch) || ch == '-'))
+        // Only plain tokens go back to bcdedit; anything else (a yes or no in another language, a device path) is not guessed at.
+        if (string.IsNullOrEmpty(value) || IsUnreadable(value) || !value.All(ch => char.IsAsciiLetterOrDigit(ch) || ch == '-'))
             throw new InvalidOperationException($"BCD {Element}: original value \"{value}\" cannot be written back automatically");
         c.Bcd.Set(Element, value);
     }
@@ -453,14 +462,30 @@ public sealed class DisplayModeAction : TweakAction
     public int Height { get; init; }
     public int RefreshHz { get; init; }
 
-    public override string TargetKey => $"display:{GdiName}".ToLowerInvariant();
+    /// <summary>
+    /// The monitor the change was made for. Windows hands out the names \\.\DISPLAY1, 2, ... again when monitors are
+    /// connected in another order, so the name alone can mean another monitor later. Null in backups made before it was
+    /// recorded: there the name is all there is.
+    /// </summary>
+    public string? MonitorDevicePath { get; init; }
+
+    public override string TargetKey => $"display:{MonitorDevicePath ?? GdiName}".ToLowerInvariant();
+
+    /// <summary>The name the monitor has now; null when it is not connected.</summary>
+    private string? CurrentName(ActionContext c) => MonitorDevicePath is { } monitor ? c.Displays.NameOf(monitor) : GdiName;
+
     public override TargetText TargetLabel(ActionContext c) => TargetText.Of("target.refreshRate", GdiName, $"{Width}×{Height}");
     public override StoredValue Desired(ActionContext c) => new(true, "hz", RefreshHz.ToString(CultureInfo.InvariantCulture));
 
     public override StoredValue? Read(ActionContext c) =>
-        c.Displays.CurrentRefresh(GdiName) is { } hz ? new StoredValue(true, "hz", hz.ToString(CultureInfo.InvariantCulture)) : null;
+        CurrentName(c) is { } name && c.Displays.CurrentRefresh(name) is { } hz ? new StoredValue(true, "hz", hz.ToString(CultureInfo.InvariantCulture)) : null;
 
-    public override void Apply(ActionContext c) => c.Displays.SetMode(GdiName, Width, Height, RefreshHz);
+    /// <summary>
+    /// Only the refresh rate, at the resolution the display has now: the first time that is the one the scan just read, and
+    /// when the change is applied again later, the user may have chosen another one.
+    /// </summary>
+    public override void Apply(ActionContext c) =>
+        c.Displays.SetRefresh(CurrentName(c) ?? throw new InvalidOperationException($"The monitor of {GdiName} is not connected"), RefreshHz);
 
     /// <summary>
     /// Only the refresh rate goes back, at the resolution the display has now: the user may have changed it since. A
@@ -468,8 +493,8 @@ public sealed class DisplayModeAction : TweakAction
     /// </summary>
     public override void Restore(ActionContext c, StoredValue original)
     {
-        if (c.Displays.CurrentRefresh(GdiName) is null) return;
-        if (int.TryParse(original.Data, out var hz)) c.Displays.SetRefresh(GdiName, hz);
+        if (CurrentName(c) is not { } name || c.Displays.CurrentRefresh(name) is null) return;
+        if (int.TryParse(original.Data, out var hz)) c.Displays.SetRefresh(name, hz);
     }
 }
 

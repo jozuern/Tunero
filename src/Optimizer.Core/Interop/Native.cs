@@ -265,6 +265,12 @@ internal static partial class Native
 
     internal const uint DmInterlaced = 0x2;
 
+    /// <summary>SM_REMOTESESSION: not zero in a Remote Desktop session.</summary>
+    internal const int SmRemoteSession = 0x1000;
+
+    [LibraryImport("user32.dll")]
+    internal static partial int GetSystemMetrics(int index);
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     internal static extern bool EnumDisplaySettingsEx(string deviceName, int modeNum, ref DEVMODE devMode, uint flags);
 

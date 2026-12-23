@@ -77,6 +77,52 @@ public class CleanupStorageTests : IDisposable
         return path;
     }
 
+    /// <summary>
+    /// The Recycle Bin's own desktop.ini stays; the one of a deleted folder goes with it, or its remains would stay in the
+    /// bin for good: without their $I file Windows no longer lists them.
+    /// </summary>
+    [Fact]
+    public void ADesktopIniIsKeptOnlyInTheRootOfTheCleanedFolder()
+    {
+        var bin = Path.Combine(_root, "bin");
+        var own = File(@"bin\desktop.ini", 5);
+        File(@"bin\$RABC123\desktop.ini", 5);
+        File(@"bin\$RABC123\sub\Desktop.ini", 5);
+        File(@"bin\$IABC123", 5);
+        var result = CleanupEngine.Clean(new CleanupCategory("cleanup.test", [bin + "\\"]));
+        Assert.Equal(3, result.Deleted);
+        Assert.True(System.IO.File.Exists(own));
+        Assert.False(Directory.Exists(Path.Combine(bin, "$RABC123")));
+    }
+
+    /// <summary>A Steam library that cannot be listed (a failing disk, no rights) leaves out its games, not the whole software section.</summary>
+    [Fact]
+    public void AnUnreadableSteamLibraryIsSkipped()
+    {
+        var broken = Path.Combine(_root, "broken");
+        var fine = Path.Combine(_root, "fine");
+        foreach (var library in new[] { broken, fine })
+        {
+            Directory.CreateDirectory(Path.Combine(library, "steamapps", "common", "Game"));
+            System.IO.File.WriteAllText(Path.Combine(library, "steamapps", "appmanifest_1.acf"), "\"AppState\"\n{\n\"name\" \"Game\"\n\"installdir\" \"Game\"\n}\n");
+        }
+        var folder = new DirectoryInfo(Path.Combine(broken, "steamapps"));
+        using var me = System.Security.Principal.WindowsIdentity.GetCurrent();
+        var deny = new System.Security.AccessControl.FileSystemAccessRule(me.User!, System.Security.AccessControl.FileSystemRights.ListDirectory, System.Security.AccessControl.AccessControlType.Deny);
+        var security = folder.GetAccessControl();
+        security.AddAccessRule(deny);
+        folder.SetAccessControl(security);
+        try
+        {
+            Assert.Equal([Path.Combine(fine, "steamapps", "common", "Game")], Hardware.Probes.SoftwareProbe.SteamGames([broken, fine]).Select(g => g.InstallDir));
+        }
+        finally
+        {
+            security.RemoveAccessRule(deny);
+            folder.SetAccessControl(security);
+        }
+    }
+
     [Fact]
     public void CleanupNeverFollowsJunctionsAndRespectsAge()
     {

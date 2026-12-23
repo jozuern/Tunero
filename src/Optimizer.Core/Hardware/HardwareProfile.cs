@@ -45,7 +45,7 @@ public sealed record HardwareProfile
 
     public bool IsLaptop => System?.IsLaptop ?? false;
 
-    /// <summary>The probe (its name in <see cref="ProbeErrors"/>: "Storage", "Memory", "Power", "Extras") failed or timed out.</summary>
+    /// <summary>The probe (its name in <see cref="ProbeErrors"/>: "Storage", "Memory", "Power", "Software", "Extras") failed or timed out.</summary>
     public bool ProbeFailed(string probe) => ProbeErrors.ContainsKey(probe);
 }
 
@@ -60,9 +60,11 @@ public sealed record SystemInfo(string Manufacturer, string Model, IReadOnlyList
     /// </summary>
     public bool IsVirtualMachine =>
         (Manufacturer == "Microsoft Corporation" && Model == "Virtual Machine") ||
+        // The whole name: "Xen" is also in XENIA, a gaming laptop of ADATA.
+        Manufacturer.Trim().Equals("Xen", StringComparison.OrdinalIgnoreCase) ||
         VirtualMakers.Any(v => Manufacturer.Contains(v, StringComparison.OrdinalIgnoreCase) || Model.Contains(v, StringComparison.OrdinalIgnoreCase));
 
-    private static readonly string[] VirtualMakers = ["VMware", "VirtualBox", "innotek", "QEMU", "KVM", "Xen", "Parallels", "Bochs", "Amazon EC2", "Google Compute Engine"];
+    private static readonly string[] VirtualMakers = ["VMware", "VirtualBox", "innotek", "QEMU", "KVM", "Parallels", "Bochs", "Amazon EC2", "Google Compute Engine"];
 }
 
 // ---------------- CPU ----------------

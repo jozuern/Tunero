@@ -233,6 +233,50 @@ public class SecurityTests
     }
 
     /// <summary>
+    /// A second start locks the data folder while the open window's tools delete files in its temp folder: what vanishes
+    /// during the walk is skipped (the start was refused before, with the advice to delete the folder and every backup in
+    /// it). A failure on an entry that is still there is not.
+    /// </summary>
+    [Fact]
+    public void EntriesThatVanishWhileTheDataFolderIsLockedAreSkipped()
+    {
+        var root = TempFolder("vanish");
+        try
+        {
+            foreach (var folder in new[] { "a", "b" })
+            {
+                Directory.CreateDirectory(Path.Combine(root, folder, "sub"));
+                File.WriteAllText(Path.Combine(root, folder, "sub", "file.tmp"), "");
+                File.WriteAllText(Path.Combine(root, folder + ".tmp"), "");
+            }
+            var seen = new List<string>();
+            Backup.SecureFolder.ForEachEntry(root, entry =>
+            {
+                seen.Add(Path.GetRelativePath(root, entry.FullName));
+                // Whichever of the two comes first, the other one and its files are gone when their turn comes.
+                if (entry.Name == "a.tmp") File.Delete(Path.Combine(root, "b.tmp"));
+                if (entry.Name == "a") Directory.Delete(Path.Combine(root, "b"), recursive: true);
+                entry.Attributes = FileAttributes.Normal; // throws for an entry that is gone
+            });
+            Assert.Contains(Path.Combine("a", "sub", "file.tmp"), seen);
+            Assert.Contains("b.tmp", seen);
+            Assert.DoesNotContain(Path.Combine("b", "sub"), seen);
+
+            var there = new FileInfo(Path.Combine(root, "a.tmp"));
+            Assert.Throws<UnauthorizedAccessException>(() => Backup.SecureFolder.UnlessGone(there, () => throw new UnauthorizedAccessException()));
+            Assert.False(Backup.SecureFolder.UnlessGone(new FileInfo(Path.Combine(root, "b.tmp")), () => throw new UnauthorizedAccessException()));
+            Assert.Throws<InvalidOperationException>(() => Backup.SecureFolder.UnlessGone(new FileInfo(Path.Combine(root, "b.tmp")), () => throw new InvalidOperationException()));
+
+            Backup.SecureFolder.RemoveLinks(Path.Combine(root, "gone"));
+            Backup.SecureFolder.RemoveUntrusted(Path.Combine(root, "gone"));
+        }
+        finally
+        {
+            TestFolders.Delete(root);
+        }
+    }
+
+    /// <summary>
     /// The data folder is created locked in one step and never adopts what another account put there: a folder owned by
     /// the user is replaced, a planted file inside a trusted folder is deleted instead of given a new owner. Without
     /// administrator rights the folder cannot get the Administrators owner, and Lock fails closed.

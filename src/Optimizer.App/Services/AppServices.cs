@@ -153,6 +153,9 @@ public sealed class AppServices
         }
     }
 
+    /// <summary>The signed-in user's Desktop, also when moved (to OneDrive for example). Null when it cannot be found.</summary>
+    public string? SessionDesktopFolder() => SessionFolder("Desktop", "Desktop");
+
     /// <summary>The signed-in user's Downloads folder, where the install media page saves its ISO. Null when it cannot be found.</summary>
     public string? SessionDownloadsFolder() => SessionFolder("{374DE290-123F-4565-9164-39C4925E467B}", "Downloads");
 

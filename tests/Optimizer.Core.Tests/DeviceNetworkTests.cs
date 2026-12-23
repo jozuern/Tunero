@@ -9,11 +9,11 @@ namespace Optimizer.Core.Tests;
 
 public class DeviceNetworkTests
 {
-    private static CpuInfo Cpu(int cores, int threads, bool hybrid = false) => TestData.Cpu9700K() with
+    private static CpuInfo Cpu(int cores, int threads, bool hybrid = false, int performanceCores = 8) => TestData.Cpu9700K() with
     {
         Cores = cores,
         Threads = threads,
-        CoresByEfficiencyClass = hybrid ? new Dictionary<int, int> { [0] = 8, [1] = 8 } : new Dictionary<int, int> { [0] = cores },
+        CoresByEfficiencyClass = hybrid ? new Dictionary<int, int> { [0] = cores - performanceCores, [1] = performanceCores } : new Dictionary<int, int> { [0] = cores },
     };
 
     [Theory]
@@ -24,6 +24,14 @@ public class DeviceNetworkTests
     [InlineData(2, 4, false, null)]  // too few cores
     public void AffinityTarget(int cores, int threads, bool hybrid, int? expected) =>
         Assert.Equal(expected, DeviceTweaks.AffinityTarget(Cpu(cores, threads, hybrid)));
+
+    /// <summary>An i5-1235U: its two P-cores are the logical processors 0 to 3, so 4 is already an E-core.</summary>
+    [Fact]
+    public void AffinityTargetIsNeverAnEfficiencyCore()
+    {
+        Assert.Null(DeviceTweaks.AffinityTarget(Cpu(10, 12, hybrid: true, performanceCores: 2)));
+        Assert.Equal(4, DeviceTweaks.AffinityTarget(Cpu(12, 16, hybrid: true, performanceCores: 4)));
+    }
 
     [Fact]
     public void DeviceTweaksOnlyForMsiCapableDevicesAndNvidiaGames()
@@ -107,6 +115,32 @@ public class DeviceNetworkTests
             System.Net.IPAddress.Parse("192.168.1.1"), System.Net.IPAddress.Parse("192.168.1.1"),
         ]);
         Assert.Equal(["192.168.1.1", "2a02:908::1"], servers.Select(s => s.ToString()));
+    }
+
+    /// <summary>
+    /// WMI sets DNS servers only on a connected adapter. The undo for one that is disconnected (code 84) or unplugged (no
+    /// row) writes them into the key Windows reads when the adapter comes back; only an adapter without a key is unknown.
+    /// </summary>
+    [Fact]
+    public void DnsServersOfADisconnectedAdapterAreRestoredInItsKey()
+    {
+        using var registry = new SandboxRegistry();
+        var adapter = new Guid("a1b2c3d4-0000-4000-8000-000000000001");
+        var path = $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter:B}";
+        string? Servers() => RegistryValue.Read(registry, Hive.Machine, path, "NameServer").Data;
+        RegistryValue.Write(registry, Hive.Machine, path, "NameServer", "string", "1.1.1.1,1.0.0.1");
+
+        SystemNetworkManager.Finish(registry, adapter, null, code: null);
+        Assert.Equal("", Servers());
+        SystemNetworkManager.Finish(registry, adapter, ["192.168.1.1", "9.9.9.9"], SystemNetworkManager.IpNotEnabled);
+        Assert.Equal("192.168.1.1,9.9.9.9", Servers());
+
+        // Done by WMI: nothing left to write. Another error stays one, and nothing is written beside it.
+        SystemNetworkManager.Finish(registry, adapter, null, code: 0);
+        SystemNetworkManager.Finish(registry, adapter, null, code: 1);
+        Assert.Throws<InvalidOperationException>(() => SystemNetworkManager.Finish(registry, adapter, null, code: 70));
+        Assert.Equal("192.168.1.1,9.9.9.9", Servers());
+        Assert.Throws<InvalidOperationException>(() => SystemNetworkManager.Finish(registry, Guid.NewGuid(), null, code: null));
     }
 
     [Fact]

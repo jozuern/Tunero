@@ -166,10 +166,27 @@ public sealed class DebloatService(IProcessRunner processes, string dataFolder)
         var script = "$ProgressPreference='SilentlyContinue'; $ErrorActionPreference='Stop'; " +
                      $"Get-AppxPackage -AllUsers -Name '{app.Name}' | Remove-AppxPackage -AllUsers; " +
                      $"Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq '{app.Name}' | Remove-AppxProvisionedPackage -Online -AllUsers -ErrorAction SilentlyContinue | Out-Null";
-        var (code, output) = PowerShell(script, TimeSpan.FromMinutes(3));
+        int code;
+        string output;
+        try
+        {
+            (code, output) = PowerShell(script, TimeSpan.FromMinutes(3));
+        }
+        catch (TimeoutException ex)
+        {
+            return ex.Message;
+        }
         if (code != 0) return string.IsNullOrWhiteSpace(output) ? $"exit code {code}" : output.Trim();
         // An app nobody reviewed has no confirmed Store listing: no reinstall link is offered for it.
-        Record(new RemovedApp(app.Name, app.FamilyName, app.Version, DateTimeOffset.Now, entry?.StoreId, entry?.CanReinstall ?? false));
+        try
+        {
+            Record(new RemovedApp(app.Name, app.FamilyName, app.Version, DateTimeOffset.Now, entry?.StoreId, entry?.CanReinstall ?? false));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The app is gone either way; only its line in the list of removed apps is missing.
+            Log.Warn("debloat", $"{app.Name} removed, but not recorded: {ex.Message}");
+        }
         Log.Info("debloat", $"removed {app.Name}", new { app.Version });
         return null;
     }
@@ -264,7 +281,13 @@ public sealed record OneDriveState(string? SetupPath, string? UserFolder, IReadO
     /// that exist only online may be among those not looked at.
     /// </summary>
     public string? BlockKey => !Installed ? "block.oneDriveNotInstalled" : KnownFolderMove ? "block.oneDriveKfm"
-        : CloudOnlyFiles > 0 ? "block.oneDriveCloudOnly" : ScanTruncated ? "block.oneDriveScanIncomplete" : null;
+        : CloudOnlyFiles > 0 ? "block.oneDriveCloudOnly" : ScanTruncated ? "block.oneDriveScanIncomplete" : AllUsers ? "block.oneDriveAllUsers" : null;
+
+    /// <summary>
+    /// Installed for all accounts (in Program Files, as Office and company images do). The uninstall of the signed-in user
+    /// does not remove that one, and only this user's files were checked, so Windows' own settings have to do it.
+    /// </summary>
+    public bool AllUsers { get; init; }
 }
 
 public static class OneDrive
@@ -299,7 +322,10 @@ public static class OneDrive
             truncated |= cut;
         }
         // System32\OneDriveSetup.exe exists on every Windows; OneDrive is installed only when OneDrive.exe exists.
-        return new OneDriveState(IsInstalled(profilePath) ? FindSetup(profilePath) : null, userFolders.FirstOrDefault(), redirected, cloudOnly, truncated);
+        return new OneDriveState(IsInstalled(profilePath) ? FindSetup(profilePath) : null, userFolders.FirstOrDefault(), redirected, cloudOnly, truncated)
+        {
+            AllUsers = File.Exists(AllUsersExe),
+        };
     }
 
     private static List<string> UserFolders(IRegistryRoots registry)
@@ -333,11 +359,12 @@ public static class OneDrive
         return p.Equals(f, StringComparison.OrdinalIgnoreCase) || p.StartsWith(f + "\\", StringComparison.OrdinalIgnoreCase);
     }
 
+    private static string AllUsersExe => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Microsoft OneDrive\OneDrive.exe");
+
     public static bool IsInstalled(string? profilePath)
     {
-        var machine = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Microsoft OneDrive\OneDrive.exe");
         var perUser = profilePath is null ? null : Path.Combine(profilePath, @"AppData\Local\Microsoft\OneDrive\OneDrive.exe");
-        return File.Exists(machine) || (perUser is not null && File.Exists(perUser));
+        return File.Exists(AllUsersExe) || (perUser is not null && File.Exists(perUser));
     }
 
 
@@ -362,6 +389,9 @@ public static class OneDrive
         return candidates.Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
     }
 
+    /// <summary>The content is only in the cloud: opening the file would download it.</summary>
+    internal static bool IsOnlineOnly(FileSystemInfo file) => ((uint)file.Attributes & (RecallOnDataAccess | RecallOnOpen | Offline)) != 0;
+
     /// <summary>Counts files whose content is only in the cloud (placeholders). Does not follow junctions or links.</summary>
     public static (int Count, bool Truncated) CountCloudOnly(string root, int maxFiles)
     {
@@ -384,14 +414,13 @@ public static class OneDrive
             foreach (var e in entries)
             {
                 if (++seen > maxFiles) return (count, true);
-                var attrs = (uint)e.Attributes;
                 if (e is DirectoryInfo)
                 {
                     // OneDrive folders are reparse points themselves (cloud files), so only skip real links/junctions.
                     if ((e.Attributes & FileAttributes.ReparsePoint) != 0 && e.LinkTarget is not null) continue;
                     stack.Push(e.FullName);
                 }
-                else if ((attrs & (RecallOnDataAccess | RecallOnOpen | Offline)) != 0)
+                else if (IsOnlineOnly(e))
                 {
                     count++;
                 }
@@ -400,7 +429,7 @@ public static class OneDrive
         return (count, false);
     }
 
-    /// <summary>Runs OneDriveSetup /uninstall as the signed-in user (OneDrive is a per-user install).</summary>
+    /// <summary>Runs OneDriveSetup /uninstall as the signed-in user: it removes that account's own OneDrive (one for all accounts is blocked, <see cref="OneDriveState.AllUsers"/>).</summary>
     public static DeElevatedLauncher.Path Uninstall(OneDriveState state, ElevationInfo? elevation)
     {
         if (state.BlockKey is { } block) throw new InvalidOperationException(block);

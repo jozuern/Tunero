@@ -34,6 +34,30 @@ public class HardwareSmokeTests(ITestOutputHelper output)
         Assert.EndsWith(@"\Default\NTUSER.DAT", file, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>A monitor is found by its device path under the name the scan read (read-only), and an unknown one is not.</summary>
+    [Fact]
+    [Trait("Category", "Hardware")]
+    public void MonitorsAreFoundByTheirDevicePath()
+    {
+        List<DisplayInfo> displays;
+        try
+        {
+            displays = Optimizer.Core.Hardware.Probes.DisplayProbe.Read(CatalogData.Current);
+        }
+        catch (Exception ex)
+        {
+            output.WriteLine($"displays not readable here: {ex.Message}");
+            return;
+        }
+        var manager = new Optimizer.Core.Platform.SystemDisplayManager();
+        foreach (var d in displays.Where(d => d.MonitorDevicePath.Length > 0))
+        {
+            output.WriteLine($"{d.GdiName} {d.MonitorDevicePath}");
+            Assert.Equal(d.GdiName, manager.NameOf(d.MonitorDevicePath));
+        }
+        if (displays.Count > 0) Assert.Null(manager.NameOf(@"\\?\DISPLAY#NONE0000#0&0&0&UID0"));
+    }
+
     /// <summary>The pipeline the window and --report share: findings come with the scan, the CPU sample is waited for.</summary>
     [Fact]
     [Trait("Category", "Hardware")]

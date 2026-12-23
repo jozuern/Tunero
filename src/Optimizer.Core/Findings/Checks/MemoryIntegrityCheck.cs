@@ -27,12 +27,12 @@ public sealed class MemoryIntegrityCheck : IFindingCheck
             Kind = FindingKind.Finding,
             Status = unknown ? FindingStatus.Unknown : running ? FindingStatus.Info : FindingStatus.Ok,
             Variant = running && !fw.MbecAvailable ? "noMbec" : null,
-            Impact = fw.MbecAvailable ? 2 : 3,
+            Impact = unknown || fw.MbecAvailable ? 2 : 3,
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
             [
                 new("fact.hvci", unknown ? "@unknown" : running ? "@on" : "@off"),
-                new("fact.mbec", fw.MbecAvailable ? "@yes" : "@no"),
+                new("fact.mbec", unknown ? "@unknown" : fw.MbecAvailable ? "@yes" : "@no"),
             ],
         };
     }

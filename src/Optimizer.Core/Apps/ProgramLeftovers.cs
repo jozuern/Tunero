@@ -19,7 +19,8 @@ public sealed record Leftover(LeftoverKind Kind, string Path, long Bytes)
 public sealed record LeftoverRoots(IReadOnlyList<string> Folders, IReadOnlyList<string> ShortcutFolders, IReadOnlyList<string> Keep)
 {
     /// <param name="profile">The signed-in user's profile folder; null leaves out the per-user folders.</param>
-    public static LeftoverRoots ForPc(string? profile)
+    /// <param name="desktop">Where that user's Desktop is now, when it was moved (OneDrive's folder backup does that); null: only the usual place.</param>
+    public static LeftoverRoots ForPc(string? profile, string? desktop = null)
     {
         var folders = new List<string>
         {
@@ -38,6 +39,7 @@ public sealed record LeftoverRoots(IReadOnlyList<string> Folders, IReadOnlyList<
             folders.Add(Path.Combine(profile, "AppData", "Roaming"));
             shortcuts.Add(Path.Combine(profile, "AppData", "Roaming", "Microsoft", "Windows", "Start Menu", "Programs"));
             shortcuts.Add(Path.Combine(profile, "Desktop"));
+            if (desktop is not null && !desktop.TrimEnd('\\').Equals(shortcuts[^1], StringComparison.OrdinalIgnoreCase)) shortcuts.Add(desktop);
         }
         var keep = new List<string> { DataPaths.Root };
         if (Path.GetDirectoryName(Environment.ProcessPath) is { } self) keep.Add(self);
@@ -113,15 +115,31 @@ public static class ProgramLeftovers
     /// and the uninstall removes these records: read them before it. A product whose files have no common folder below
     /// a drive gets none. One pass over the components for all products.
     /// </summary>
-    public static IReadOnlyDictionary<string, string> MsiFolders(Actions.IRegistryRoots registry, IEnumerable<string> productCodes)
+    public static IReadOnlyDictionary<string, string> MsiFolders(Actions.IRegistryRoots registry, IEnumerable<string> productCodes) =>
+        MsiFolders(MsiPaths(registry, productCodes));
+
+    /// <summary>The common folder of each product's <see cref="MsiPaths"/>.</summary>
+    internal static IReadOnlyDictionary<string, string> MsiFolders(IReadOnlyDictionary<string, IReadOnlyList<string>> paths)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (code, list) in paths)
+            // A folder component ends with a backslash; a file gives its folder.
+            if (CommonFolder(list.Select(p => p.EndsWith('\\') ? p.TrimEnd('\\') : Path.GetDirectoryName(p) ?? p).ToList()) is { } common) result[code] = common;
+        return result;
+    }
+
+    /// <summary>
+    /// The files each product registered, and the folders it created (with a trailing backslash). A '?' stands in the path
+    /// of a component whose files are counted as shared ("C:\?Program Files\..."); it is left out here.
+    /// </summary>
+    internal static IReadOnlyDictionary<string, IReadOnlyList<string>> MsiPaths(Actions.IRegistryRoots registry, IEnumerable<string> productCodes)
     {
         var packed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var code in productCodes)
             if (PackedGuid(code) is { } p) packed[p] = code;
-        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (packed.Count == 0) return result;
+        if (packed.Count == 0) return new Dictionary<string, IReadOnlyList<string>>();
         using var components = registry.Open(Actions.Hive.Machine, MsiComponents, writable: false);
-        if (components is null) return result;
+        if (components is null) return new Dictionary<string, IReadOnlyList<string>>();
         var files = packed.Values.ToDictionary(c => c, _ => new List<string>(), StringComparer.OrdinalIgnoreCase);
         foreach (var name in components.GetSubKeyNames())
         {
@@ -131,13 +149,23 @@ public static class ProgramLeftovers
                 // Registry key paths ("01:\Software\...") and empty values are skipped: only file and folder paths count.
                 if (packed.TryGetValue(value, out var code) && component.GetValue(value) is string path && path.Length > 3 && char.IsAsciiLetter(path[0])
                     && path[1] == ':' && path[2] == '\\')
-                    // A folder component ends with a backslash; a file gives its folder.
-                    files[code].Add(path.EndsWith('\\') ? path.TrimEnd('\\') : Path.GetDirectoryName(path) ?? path);
+                    files[code].Add(path[3] == '?' ? path.Remove(3, 1) : path);
         }
-        foreach (var (code, folders) in files)
-            if (CommonFolder(folders) is { } common) result[code] = common;
-        return result;
+        return files.ToDictionary(f => f.Key, f => (IReadOnlyList<string>)f.Value, StringComparer.OrdinalIgnoreCase);
     }
+
+    /// <summary>
+    /// What an installed product's <paramref name="paths"/> (<see cref="MsiPaths"/>) say about folders in use. A file
+    /// protects the folders above it, so one per folder is enough. A folder it created protects also what is inside, unless
+    /// many programs share it: Common Files as "in use" would keep every leftover in there off the list.
+    /// </summary>
+    internal static IEnumerable<string> MsiEvidence(IEnumerable<string> paths) =>
+        paths.Where(p => !p.EndsWith('\\') || !IsShared(p.TrimEnd('\\')))
+            .DistinctBy(p => p.EndsWith('\\') ? p : Path.GetDirectoryName(p) ?? p, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A shared folder by its name alone, below whichever program folder it lies.</summary>
+    private static bool IsShared(string folder) =>
+        Shared.Contains(Path.GetFileName(folder)) || SharedDeeper.Any(s => folder.EndsWith("\\" + s, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The deepest folder all of <paramref name="folders"/> lie in; null when that is a drive root or there are none.</summary>
     public static string? CommonFolder(IReadOnlyList<string> folders)
@@ -280,19 +308,41 @@ public static class ProgramLeftovers
         return removed.SelectMany(p => Find(p, roots, referenced, Cached, user).Select(l => (p, l))).Where(x => seen.Add(x.l.Path)).ToList();
     }
 
-    internal static IEnumerable<string> Shortcuts(string folder)
+    /// <summary>
+    /// The shortcuts in a folder and four levels below it. Files and folders of OneDrive are reparse points too, so only
+    /// real links are left out; a shortcut that exists only online is not opened, since that would download it.
+    /// </summary>
+    internal static IReadOnlyList<string> Shortcuts(string folder)
     {
-        try
+        var found = new List<string>();
+        var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = 0 };
+        var stack = new Stack<(DirectoryInfo Folder, int Depth)>([(new DirectoryInfo(folder), 0)]);
+        while (stack.Count > 0)
         {
-            return Directory.EnumerateFiles(folder, "*.lnk", new EnumerationOptions
+            var (dir, depth) = stack.Pop();
+            try
             {
-                RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint, MaxRecursionDepth = 4,
-            }).ToList();
+                foreach (var e in dir.EnumerateFileSystemInfos("*", options))
+                {
+                    var subfolder = e as DirectoryInfo;
+                    if (subfolder is null && !e.Name.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) continue;
+                    if ((e.Attributes & FileAttributes.ReparsePoint) != 0 && e.LinkTarget is not null) continue;
+                    if (subfolder is null)
+                    {
+                        if (!Debloat.OneDrive.IsOnlineOnly(e)) found.Add(e.FullName);
+                    }
+                    else if (depth < 4)
+                    {
+                        stack.Push((subfolder, depth + 1));
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A folder that cannot be read (any more) leaves out its own shortcuts only.
+            }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return [];
-        }
+        return found;
     }
 
     /// <summary>

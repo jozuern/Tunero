@@ -60,9 +60,6 @@ public interface IBcdStore
 {
     /// <summary>Elements of {current} with their values as bcdedit prints them (element identifiers are not localized).</summary>
     IReadOnlyDictionary<string, string> CurrentValues();
-
-    /// <summary>Elements present on {current}.</summary>
-    IReadOnlySet<string> CurrentElements() => CurrentValues().Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
     void Set(string element, string value);
     void Delete(string element);
     void Export(string file);
@@ -99,7 +96,10 @@ public interface IDisplayManager
 {
     /// <summary>Current whole-Hz refresh of a display; null if the display is gone.</summary>
     int? CurrentRefresh(string gdiName);
-    void SetMode(string gdiName, int width, int height, int refreshHz);
+
+    /// <summary>The GDI name ("\\.\DISPLAY2") a monitor has now; null when it is not connected or turned off.</summary>
+    string? NameOf(string monitorDevicePath);
+
     /// <summary>Only the refresh rate, at the resolution the display has now.</summary>
     void SetRefresh(string gdiName, int refreshHz);
 }

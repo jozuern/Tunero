@@ -103,7 +103,7 @@ public static class MftTreeBuilder
                 else
                 {
                     // No unnamed $DATA found: nothing to count, and one odd record must not make every total unknown.
-                    builder.AddFile(at, t.Name[c]!, t.Size[c], t.Allocated[c], lastWrite, entry);
+                    builder.AddFile(at, t.Name[c]!, t.Size[c], lastWrite, entry);
                 }
             }
         }
@@ -131,7 +131,6 @@ public static class MftTreeBuilder
             if ((t.Flags[b] & MftTable.HasData) == 0 && r.DataSize is { } size)
             {
                 t.Size[b] = size;
-                t.Allocated[b] = r.DataAllocated ?? -1;
                 t.Flags[b] |= MftTable.HasData;
             }
             if ((t.Flags[b] & MftTable.HasTag) == 0) t.Flags[b] |= MftTable.TagFlags(r.ReparseTag);

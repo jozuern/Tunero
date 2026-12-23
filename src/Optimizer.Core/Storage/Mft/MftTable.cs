@@ -9,7 +9,7 @@ namespace Optimizer.Core.Storage.Mft;
 /// of <see cref="Paged{T}.Length"/> made as they fill: how many records are in use is not known before the whole table
 /// is read, and pages never copy what they hold or keep more than one page of room. Per entry:
 /// the record number, the parent reference of its best name (see <see cref="MftRecordParser.NameRank"/>), sequence
-/// number, unnamed $DATA size and allocated size, last write (UTC ticks, 0 unknown), file attributes and
+/// number, unnamed $DATA size, last write (UTC ticks, 0 unknown), file attributes and
 /// <see cref="Flags"/>. Extension records stay whole in <see cref="Extensions"/>; <see cref="MftTreeBuilder"/> folds them
 /// in. A scan reserves the entries of a block of records in record order on one thread (<see cref="Reserve"/>), then
 /// parses the block on several (<see cref="Set"/>, <see cref="Release"/> and <see cref="AddExtension"/>, each record
@@ -33,7 +33,7 @@ internal sealed class MftTable
     public readonly Paged<uint> Number;
     public readonly Paged<ulong> Parent;
     public readonly Paged<ushort> Sequence;
-    public readonly Paged<long> Size, Allocated, LastWrite;
+    public readonly Paged<long> Size, LastWrite;
     public readonly Paged<uint> Attributes;
     public readonly Paged<byte> Flags;
     public readonly Paged<string?> Name;
@@ -48,7 +48,6 @@ internal sealed class MftTable
         Parent = new(records);
         Sequence = new(records);
         Size = new(records);
-        Allocated = new(records);
         LastWrite = new(records);
         Attributes = new(records);
         Flags = new(records);
@@ -77,7 +76,6 @@ internal sealed class MftTable
             Parent.AddPage(i);
             Sequence.AddPage(i);
             Size.AddPage(i);
-            Allocated.AddPage(i);
             LastWrite.AddPage(i);
             Attributes.AddPage(i);
             Flags.AddPage(i);
@@ -100,16 +98,16 @@ internal sealed class MftTable
     }
 
     public void Add(uint number, ushort sequence, bool folder, string? name, ulong parent, byte rank, bool hasData, long size,
-        long allocated, long lastWriteTicks, uint attributes, uint reparseTag)
+        long lastWriteTicks, uint attributes, uint reparseTag)
     {
         if (Reserve(number) is var i and >= 0)
-            Set(i, number, sequence, folder, name, parent, rank, hasData, size, allocated, lastWriteTicks, attributes, reparseTag);
+            Set(i, number, sequence, folder, name, parent, rank, hasData, size, lastWriteTicks, attributes, reparseTag);
     }
 
     /// <summary>Fills entry <paramref name="i"/>; writes nothing else, so different entries can be filled at the same time.</summary>
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void Set(int i, uint number, ushort sequence, bool folder, string? name, ulong parent, byte rank, bool hasData, long size,
-        long allocated, long lastWriteTicks, uint attributes, uint reparseTag)
+        long lastWriteTicks, uint attributes, uint reparseTag)
     {
         Number[i] = number;
         Sequence[i] = sequence;
@@ -118,7 +116,6 @@ internal sealed class MftTable
         LastWrite[i] = lastWriteTicks;
         Attributes[i] = attributes;
         Size[i] = hasData ? size : 0;
-        Allocated[i] = hasData ? allocated : 0;
         Flags[i] = (byte)((folder ? Folder : 0) | (hasData ? HasData : 0) | TagFlags(reparseTag) | rank << RankShift);
     }
 
@@ -164,7 +161,7 @@ internal sealed class MftTable
                 if (k > rank) (best, rank) = (name, k);
             }
             table.Add(r.Number, r.Sequence, r.IsFolder, best?.Name, best?.ParentReference ?? 0, rank, r.DataSize is not null,
-                r.DataSize ?? 0, r.DataAllocated ?? -1, r.LastWriteUtc.Ticks, r.FileAttributes, r.ReparseTag);
+                r.DataSize ?? 0, r.LastWriteUtc.Ticks, r.FileAttributes, r.ReparseTag);
         }
         return table;
     }

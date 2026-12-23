@@ -289,13 +289,13 @@ public sealed class RecycleRulesTests : IDisposable
         var b = new DiskTree.Builder(@"X:");
         var oneDrive = b.AddFolder(b.Root, "OneDrive", default, EntryFlags.NonLinkReparse | EntryFlags.CloudSync);
         var photos = b.AddFolder(oneDrive, "Photos", default, EntryFlags.None);
-        var photo = b.AddFile(photos, "a.jpg", 10, -1, default, EntryFlags.None);
+        var photo = b.AddFile(photos, "a.jpg", 10, default, EntryFlags.None);
         var projected = b.AddFolder(b.Root, "projected", default, EntryFlags.NonLinkReparse);
-        var inside = b.AddFile(projected, "b.bin", 10, -1, default, EntryFlags.None);
-        var compressed = b.AddFile(b.Root, "c.bin", 10, -1, default, EntryFlags.NonLinkReparse);
-        var linkFile = b.AddFile(b.Root, "link.txt", 0, -1, default, EntryFlags.ReparsePoint);
+        var inside = b.AddFile(projected, "b.bin", 10, default, EntryFlags.None);
+        var compressed = b.AddFile(b.Root, "c.bin", 10, default, EntryFlags.NonLinkReparse);
+        var linkFile = b.AddFile(b.Root, "link.txt", 0, default, EntryFlags.ReparsePoint);
         var linkFolder = b.AddFolder(b.Root, "junction", default, EntryFlags.ReparsePoint);
-        var plain = b.AddFile(b.Root, "plain.bin", 10, -1, default, EntryFlags.None);
+        var plain = b.AddFile(b.Root, "plain.bin", 10, default, EntryFlags.None);
         var t = b.Build(ScanReader.Folders, TimeSpan.Zero);
 
         Assert.Equal(RecycleBlock.CloudFolder, RecycleRules.CheckEntry(t, oneDrive));

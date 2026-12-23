@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using Optimizer.Core.Catalog;
@@ -17,40 +18,69 @@ public static class DisplayProbe
     /// <summary>The name of a display that reports none (often a laptop panel); the System info page writes its own then.</summary>
     public const string UnnamedDisplay = "Display";
 
+    /// <summary>
+    /// The active paths and their modes. Throws when Windows does not tell: an empty list means that no display is active,
+    /// and checks would conclude from it that nothing is connected to a graphics card.
+    /// </summary>
+    internal static (Native.DISPLAYCONFIG_PATH_INFO[] Paths, Native.DISPLAYCONFIG_MODE_INFO[] Modes) ActivePaths(bool remoteSession)
+    {
+        // In a Remote Desktop session Windows refuses the query or names only the remote display, never the PC's own monitors.
+        if (remoteSession) throw new InvalidOperationException("the monitors of this PC cannot be read in a Remote Desktop session");
+        // A display that is added or removed between the two calls (or the refresh-rate change a tweak just made) makes
+        // the second one report ERROR_INSUFFICIENT_BUFFER: the sizes are read again, as the API documentation advises.
+        for (var attempt = 0; ; attempt++)
+        {
+            var error = Native.GetDisplayConfigBufferSizes(Native.QdcOnlyActivePaths, out var pathCount, out var modeCount);
+            if (error != 0) throw new Win32Exception(error);
+            var paths = new Native.DISPLAYCONFIG_PATH_INFO[pathCount];
+            var modes = new Native.DISPLAYCONFIG_MODE_INFO[modeCount];
+            error = Native.QueryDisplayConfig(Native.QdcOnlyActivePaths, ref pathCount, paths, ref modeCount, modes, IntPtr.Zero);
+            if (error == 0) return (paths[..(int)pathCount], modes[..(int)modeCount]);
+            if (error != ErrorInsufficientBuffer || attempt == 2) throw new Win32Exception(error);
+        }
+    }
+
+    private static bool IsRemoteSession => Native.GetSystemMetrics(Native.SmRemoteSession) != 0;
+
+    /// <summary>The GDI name of a path's source ("\\.\DISPLAY1").</summary>
+    private static string SourceName(Native.LUID adapter, uint id)
+    {
+        var name = new Native.DISPLAYCONFIG_SOURCE_DEVICE_NAME
+        {
+            header = Header(Native.DeviceInfoGetSourceName, Marshal.SizeOf<Native.DISPLAYCONFIG_SOURCE_DEVICE_NAME>(), adapter, id),
+        };
+        Native.DisplayConfigGetDeviceInfo(ref name);
+        return name.viewGdiDeviceName ?? "";
+    }
+
+    private static Native.DISPLAYCONFIG_TARGET_DEVICE_NAME TargetName(Native.LUID adapter, uint id)
+    {
+        var name = new Native.DISPLAYCONFIG_TARGET_DEVICE_NAME
+        {
+            header = Header(Native.DeviceInfoGetTargetName, Marshal.SizeOf<Native.DISPLAYCONFIG_TARGET_DEVICE_NAME>(), adapter, id),
+        };
+        Native.DisplayConfigGetDeviceInfo(ref name);
+        return name;
+    }
+
+    /// <summary>The GDI name the monitor with this device path has now; null when it is not active.</summary>
+    public static string? NameOf(string monitorDevicePath)
+    {
+        foreach (var path in ActivePaths(IsRemoteSession).Paths)
+            if (string.Equals(TargetName(path.targetInfo.adapterId, path.targetInfo.id).monitorDevicePath, monitorDevicePath, StringComparison.OrdinalIgnoreCase) &&
+                SourceName(path.sourceInfo.adapterId, path.sourceInfo.id) is { Length: > 0 } name) return name;
+        return null;
+    }
+
     public static List<DisplayInfo> Read(CatalogData catalog)
     {
         var result = new List<DisplayInfo>();
-        // A display that is added or removed between the two calls (or the refresh-rate change a tweak just made) makes
-        // the second one report ERROR_INSUFFICIENT_BUFFER: the sizes are read again, as the API documentation advises.
-        uint pathCount = 0, modeCount = 0;
-        Native.DISPLAYCONFIG_PATH_INFO[] paths = [];
-        Native.DISPLAYCONFIG_MODE_INFO[] modes = [];
-        for (var attempt = 0; ; attempt++)
-        {
-            if (Native.GetDisplayConfigBufferSizes(Native.QdcOnlyActivePaths, out pathCount, out modeCount) != 0) return result;
-            paths = new Native.DISPLAYCONFIG_PATH_INFO[pathCount];
-            modes = new Native.DISPLAYCONFIG_MODE_INFO[modeCount];
-            var error = Native.QueryDisplayConfig(Native.QdcOnlyActivePaths, ref pathCount, paths, ref modeCount, modes, IntPtr.Zero);
-            if (error == 0) break;
-            if (error != ErrorInsufficientBuffer || attempt == 2) return result;
-        }
-
-        foreach (var path in paths.Take((int)pathCount))
+        var (paths, modes) = ActivePaths(IsRemoteSession);
+        foreach (var path in paths)
         {
             var src = path.sourceInfo;
             var tgt = path.targetInfo;
-
-            var sourceName = new Native.DISPLAYCONFIG_SOURCE_DEVICE_NAME
-            {
-                header = Header(Native.DeviceInfoGetSourceName, Marshal.SizeOf<Native.DISPLAYCONFIG_SOURCE_DEVICE_NAME>(), src.adapterId, src.id),
-            };
-            Native.DisplayConfigGetDeviceInfo(ref sourceName);
-
-            var targetName = new Native.DISPLAYCONFIG_TARGET_DEVICE_NAME
-            {
-                header = Header(Native.DeviceInfoGetTargetName, Marshal.SizeOf<Native.DISPLAYCONFIG_TARGET_DEVICE_NAME>(), tgt.adapterId, tgt.id),
-            };
-            Native.DisplayConfigGetDeviceInfo(ref targetName);
+            var targetName = TargetName(tgt.adapterId, tgt.id);
 
             var adapterName = new Native.DISPLAYCONFIG_ADAPTER_NAME
             {
@@ -62,7 +92,7 @@ public static class DisplayProbe
 
             int width = 0, height = 0;
             var primary = false;
-            if (src.modeInfoIdx < modeCount && modes[src.modeInfoIdx].infoType == Native.ModeInfoTypeSource)
+            if (src.modeInfoIdx < modes.Length && modes[src.modeInfoIdx].infoType == Native.ModeInfoTypeSource)
             {
                 width = (int)modes[src.modeInfoIdx].sourceWidth;
                 height = (int)modes[src.modeInfoIdx].sourceHeight;
@@ -70,7 +100,7 @@ public static class DisplayProbe
                 primary = modes[src.modeInfoIdx].sourcePositionX == 0 && modes[src.modeInfoIdx].sourcePositionY == 0;
             }
 
-            var gdi = sourceName.viewGdiDeviceName ?? "";
+            var gdi = SourceName(src.adapterId, src.id);
             var modeList = EnumModes(gdi);
             var maxAtRes = modeList.Where(m => m.Width == width && m.Height == height).Select(m => m.RefreshHz).DefaultIfEmpty(0).Max();
 

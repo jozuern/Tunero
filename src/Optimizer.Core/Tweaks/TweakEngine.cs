@@ -361,6 +361,9 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         if (t.BlockedWhen.Any(c => !c.CanEvaluate(facts)) && blocks.Count == 0) blocks.Add(new Block("block.cannotCheck"));
         if (t.AntiCheatSensitive && facts.Get("anticheat.strict") is true && !options.AcknowledgeAntiCheat)
             blocks.Add(new Block("block.antiCheat", facts.Get("anticheat.strictNames") as string, CanOverride: true));
+        // The installed software could not be read (its probe failed): a strict anti-cheat may be there, so it asks as well.
+        if (t.AntiCheatSensitive && facts.Get("anticheat.strict") is null && !options.AcknowledgeAntiCheat)
+            blocks.Add(new Block("block.antiCheatUnread", CanOverride: true));
         if (t.EffectiveRisk == Risk.Expert && !options.ExpertMode) blocks.Add(new Block("block.expertMode", CanOverride: true));
         // Conflicts: only changes this app made and has not undone. A value that merely matches the other tweak (the
         // Windows default Balanced plan matches power.balancedPlan) is not a change to protect; this tweak's own backup

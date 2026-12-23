@@ -47,7 +47,8 @@ public static partial class CrashReport
     private static Regex WholeWord(string name) =>
         new(@"(?<![\p{L}\p{N}_])" + Regex.Escape(name) + @"(?![\p{L}\p{N}_])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-    [GeneratedRegex(@"S-1-5-21(-\d+){3,4}")]
+    // S-1-5-21: local and domain accounts; S-1-12-1: Microsoft Entra accounts.
+    [GeneratedRegex(@"S-1-(?:5-21|12-1)(-\d+){3,4}")]
     private static partial Regex AccountSid();
 
     /// <summary>Writes the report for the next start; never throws (it runs while the app fails).</summary>

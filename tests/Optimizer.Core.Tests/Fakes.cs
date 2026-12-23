@@ -145,12 +145,9 @@ internal sealed class FakeDisplays : IDisplayManager
     public Dictionary<string, (int Width, int Height)> Size { get; } = [];
     public int? CurrentRefresh(string gdi) => Refresh.TryGetValue(gdi, out var r) ? r : null;
 
-    public void SetMode(string gdi, int w, int h, int hz)
-    {
-        Connected(gdi);
-        Size[gdi] = (w, h);
-        Refresh[gdi] = hz;
-    }
+    /// <summary>GDI name -> device path of the monitor that has it now.</summary>
+    public Dictionary<string, string> Monitors { get; } = [];
+    public string? NameOf(string monitor) => Monitors.FirstOrDefault(m => m.Value == monitor).Key;
 
     public void SetRefresh(string gdi, int hz)
     {

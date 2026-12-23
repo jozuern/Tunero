@@ -16,6 +16,9 @@ public class CrashReportTests
         Assert.Contains("<pc>", clean);
         // A registry error names the account's hive by its SID.
         Assert.Equal(@"HKU\<sid>\Software", CrashReport.Sanitize(@"HKU\S-1-5-21-1111111111-2222222222-3333333333-1001\Software", null, null));
+        // A Microsoft Entra account: its SID encodes the account's object ID.
+        Assert.Equal("User hive <sid> is not loaded.", CrashReport.Sanitize("User hive S-1-12-1-1111111111-2222222222-3333333333-4444444444 is not loaded.", null, null));
+        Assert.Equal("S-1-5-18", CrashReport.Sanitize("S-1-5-18", null, null)); // the same on every PC
     }
 
     [Fact]

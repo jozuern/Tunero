@@ -428,6 +428,8 @@ public class CheckEdgeCaseTests
         Assert.False(real.System!.IsVirtualMachine); // memory integrity on a real PC: a hypervisor, but no VM
         Assert.True(vm.System!.IsVirtualMachine);
         Assert.True(new SystemInfo("VMware, Inc.", "VMware20,1", [1], false, false, true).IsVirtualMachine);
+        Assert.True(new SystemInfo("Xen", "HVM domU", [1], false, false, true).IsVirtualMachine);
+        Assert.False(new SystemInfo("ADATA", "XENIA 15", [10], true, true, false).IsVirtualMachine); // a gaming laptop (linux-hardware.org probe d1a19f992d)
         var onReal = new FindingEngine(CatalogData.Current).Evaluate(real).Select(f => f.Id).ToHashSet();
         var onVm = new FindingEngine(CatalogData.Current).Evaluate(vm).Select(f => f.Id).ToHashSet();
         Assert.Contains(physical, onReal.Contains);
@@ -510,6 +512,49 @@ public class CheckEdgeCaseTests
         Assert.Equal((FindingStatus.Ok, "none"), (f.Status, f.Variant));
         AssertRenders(f);
         Assert.Null(One(new GameAccessCheck(), Ac("vanguard", "Riot Vanguard", fw => fw with { HvciRunning = true })).Variant);
+    }
+
+    /// <summary>The software could not be read: whether an anti-cheat is installed is unknown, not "none".</summary>
+    [Fact]
+    public void UnreadSoftwareIsNotReportedAsNoAntiCheat()
+    {
+        HardwareProfile Unread(TriState secureBoot) => P(p => p with
+        {
+            Software = null, Firmware = TestData.Firmware() with { SecureBoot = secureBoot }, Gpus = [Igpu(), Dgpu()],
+            ProbeErrors = new Dictionary<string, string> { ["Software"] = "no answer" },
+        });
+        var f = One(new GameAccessCheck(), Unread(TriState.Yes));
+        Assert.Equal((FindingStatus.Unknown, (string?)null), (f.Status, f.Variant));
+        Assert.Equal("@unknown", f.Facts.Single(x => x.LabelKey == "fact.antiCheats").Value);
+        AssertRenders(f);
+        // A missing part is known all the same.
+        Assert.Equal((FindingStatus.Info, "baseline"), (One(new GameAccessCheck(), Unread(TriState.No)).Status, One(new GameAccessCheck(), Unread(TriState.No)).Variant));
+
+        using var registry = new SandboxRegistry();
+        foreach (var check in new IFindingCheck[] { new GamesOnHddCheck(), new GpuPreferenceCheck(registry) })
+        {
+            var unread = One(check, Unread(TriState.Yes));
+            Assert.Equal(FindingStatus.Unknown, unread.Status);
+            AssertRenders(unread);
+            Assert.Empty(check.Evaluate(P(p => p with { Software = null, Gpus = [Igpu(), Dgpu()] }), C)); // no failed probe: silent
+        }
+        // One graphics card only: the question does not come up.
+        Assert.Empty(new GpuPreferenceCheck(registry).Evaluate(Unread(TriState.Yes) with { Gpus = [Dgpu()] }, C));
+    }
+
+    [Theory]
+    [InlineData("1.2", TriState.No)]
+    [InlineData("2.0", TriState.Yes)]
+    [InlineData(null, TriState.Unknown)]
+    [InlineData("Not Supported", TriState.Unknown)]
+    public void OnlyAKnownOldTpmCountsAsMissingTpm2(string? version, TriState expected)
+    {
+        Assert.Equal("2.0", Hardware.Probes.FirmwareProbe.SpecVersion("2.0, 0, 1.59"));
+        Assert.Null(Hardware.Probes.FirmwareProbe.SpecVersion("Not Supported"));
+        Assert.Null(Hardware.Probes.FirmwareProbe.SpecVersion(""));
+        var fw = TestData.Firmware() with { TpmPresent = TriState.Yes, TpmReady = TriState.Yes, TpmSpecVersion = version };
+        Assert.Equal(expected, GameAccessCheck.PartState(fw, "tpm2"));
+        if (version is null) Assert.Equal("@unknown", One(new GameAccessCheck(), P(p => p with { Firmware = fw })).Facts.Single(x => x.LabelKey == "fact.tpm").Value);
     }
 
     [Fact]

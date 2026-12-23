@@ -504,10 +504,10 @@ public sealed class StorageViewModelTests : IDisposable
         var b = new DiskTree.Builder(_root);
         var oneDrive = b.AddFolder(b.Root, "OneDrive", default, EntryFlags.NonLinkReparse | EntryFlags.CloudSync);
         var docs = b.AddFolder(oneDrive, "Docs", default, EntryFlags.None);
-        b.AddFile(docs, "report.docx", 900, -1, default, EntryFlags.None);
-        b.AddFile(b.Root, "compact.bin", 800, -1, default, EntryFlags.NonLinkReparse);
-        b.AddFile(b.Root, "file link.txt", 700, -1, default, EntryFlags.ReparsePoint);
-        b.AddFile(b.Root, "plain.bin", 100, -1, default, EntryFlags.None);
+        b.AddFile(docs, "report.docx", 900, default, EntryFlags.None);
+        b.AddFile(b.Root, "compact.bin", 800, default, EntryFlags.NonLinkReparse);
+        b.AddFile(b.Root, "file link.txt", 700, default, EntryFlags.ReparsePoint);
+        b.AddFile(b.Root, "plain.bin", 100, default, EntryFlags.None);
         var built = b.Build(ScanReader.Folders, TimeSpan.Zero);
         var storage = Storage((_, _, _) => Task.FromResult(built));
         await storage.AnalyzeFolderAsync(_root);
@@ -545,8 +545,8 @@ public sealed class StorageViewModelTests : IDisposable
     {
         var written = new DateTime(2026, 5, 4, 12, 0, 0, DateTimeKind.Utc);
         var b = new DiskTree.Builder(_root);
-        b.AddFile(b.Root, "dated.bin", 200, -1, written, EntryFlags.None);
-        b.AddFile(b.Root, "no-time.bin", 100, -1, default, EntryFlags.None);
+        b.AddFile(b.Root, "dated.bin", 200, written, EntryFlags.None);
+        b.AddFile(b.Root, "no-time.bin", 100, default, EntryFlags.None);
         var built = b.Build(ScanReader.Folders, TimeSpan.Zero);
         var storage = Storage((_, _, _) => Task.FromResult(built));
         await storage.AnalyzeFolderAsync(_root);
@@ -565,7 +565,7 @@ public sealed class StorageViewModelTests : IDisposable
     public async Task LostEntriesAreCountedInTheResultLine(int lost)
     {
         var b = new DiskTree.Builder(_root);
-        b.AddFile(b.Root, "a.bin", 100, -1, default, EntryFlags.None);
+        b.AddFile(b.Root, "a.bin", 100, default, EntryFlags.None);
         var built = b.Build(ScanReader.FileTable, TimeSpan.FromSeconds(1), lost);
         var storage = Storage((_, _, _) => Task.FromResult(built));
         await storage.AnalyzeFolderAsync(_root);
@@ -693,7 +693,7 @@ public sealed class StorageViewModelTests : IDisposable
     {
         var release = new TaskCompletionSource();
         var b = new DiskTree.Builder(@"Q:");
-        b.AddFile(b.Root, "a.bin", 100, -1, default, EntryFlags.None);
+        b.AddFile(b.Root, "a.bin", 100, default, EntryFlags.None);
         var built = b.Build(ScanReader.Folders, TimeSpan.Zero);
         var storage = Storage(async (_, _, _) =>
         {

@@ -194,7 +194,8 @@ public static class CleanupEngine
     /// <summary>Files of a category. Directories that are reparse points are never entered, file links are never touched.</summary>
     public static IEnumerable<FileInfo> Files(string root, CleanupCategory c, DateTime utcNow)
     {
-        var stack = new Stack<DirectoryInfo>([new DirectoryInfo(root)]);
+        var top = new DirectoryInfo(root);
+        var stack = new Stack<DirectoryInfo>([top]);
         var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = 0, RecurseSubdirectories = false };
         while (stack.Count > 0)
         {
@@ -217,8 +218,9 @@ public static class CleanupEngine
                     continue;
                 }
                 if (e is not FileInfo file || !FileSystemName.MatchesSimpleExpression(c.Pattern, file.Name)) continue;
-                // desktop.ini gives folders like the Recycle Bin their look; Windows needs it there.
-                if (file.Name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) continue;
+                // desktop.ini gives folders like the Recycle Bin their look; Windows needs it there. Deeper down it belongs to
+                // a deleted folder and goes with it.
+                if (dir == top && file.Name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) continue;
                 if (c.MinAge is { } age && utcNow - Newest(file) < age) continue;
                 yield return file;
             }

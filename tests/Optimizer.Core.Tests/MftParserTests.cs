@@ -34,7 +34,6 @@ public class MftParserTests
         Assert.False(r.IsFolder);
         Assert.Equal(new[] { new MftName(RootRef, "readme.txt", 3) }, r.Names);
         Assert.Equal(13, r.DataSize);
-        Assert.Equal(0, r.DataAllocated);
         Assert.Equal(T, r.LastWriteUtc);
         Assert.Equal(DateTimeKind.Utc, r.LastWriteUtc.Kind);
         Assert.Equal(0x20u, r.FileAttributes);
@@ -50,9 +49,8 @@ public class MftParserTests
             .Build());
         Assert.NotNull(plain);
         Assert.Equal(5000, plain.DataSize);
-        Assert.Equal(8192, plain.DataAllocated);
 
-        // Compressed: the clusters really in use (total allocated) count, not the allocated length.
+        // Compressed and sparse: the header is longer (total allocated), the size stays where it is.
         var compressed = Parse(new RecordBuilder()
             .StandardInformation(T, 0x800)
             .FileName(RootRef, "packed.log", 1)
@@ -60,7 +58,6 @@ public class MftParserTests
             .Build());
         Assert.NotNull(compressed);
         Assert.Equal(60000, compressed.DataSize);
-        Assert.Equal(12288, compressed.DataAllocated);
 
         var sparse = Parse(new RecordBuilder()
             .StandardInformation(T, 0x200)
@@ -68,7 +65,7 @@ public class MftParserTests
             .NonResident(0x80, allocated: 1 << 30, size: 1 << 30, flags: 0x8000, totalAllocated: 4096)
             .Build());
         Assert.NotNull(sparse);
-        Assert.Equal(4096, sparse.DataAllocated);
+        Assert.Equal(1 << 30, sparse.DataSize);
     }
 
     [Fact]
@@ -83,7 +80,6 @@ public class MftParserTests
 
         Assert.NotNull(r);
         Assert.Equal(1234, r.DataSize);
-        Assert.Equal(4096, r.DataAllocated);
     }
 
     [Fact]
@@ -97,7 +93,6 @@ public class MftParserTests
         Assert.NotNull(r);
         Assert.True(r.IsFolder);
         Assert.Null(r.DataSize);
-        Assert.Null(r.DataAllocated);
     }
 
     [Fact]
@@ -272,7 +267,6 @@ public class MftParserTests
 
         Assert.NotNull(r);
         Assert.Null(r.DataSize);
-        Assert.Null(r.DataAllocated);
     }
 
     [Theory]

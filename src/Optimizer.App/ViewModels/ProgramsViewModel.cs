@@ -423,13 +423,15 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
 
     private async Task FindLeftoversAsync(IReadOnlyList<DesktopProgram> removed)
     {
-        var roots = LeftoverRoots.ForPc(services.ProfilePath);
+        var roots = LeftoverRoots.ForPc(services.ProfilePath, services.SessionDesktopFolder());
         var user = services.UserPaths;
         var found = await Task.Run(async () =>
         {
             // Some uninstallers remove their entry first and delete the files afterwards: wait until the folders stop
             // changing (at most a minute), so nothing is offered while it is still being deleted.
-            var folders = removed.SelectMany(p => ProgramLeftovers.Folders(p, user: user)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            // Only folders that can be offered: some installers record Program Files itself, and counting all of it takes long.
+            var folders = removed.SelectMany(p => ProgramLeftovers.Folders(p, user: user)).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(f => ProgramLeftovers.MayOffer(f, roots, [])).ToList();
             var last = ProgramLeftovers.Footprint(folders);
             for (var i = 0; i < 30; i++)
             {
@@ -487,7 +489,7 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         IsRecycling = true;
         try
         {
-            var roots = LeftoverRoots.ForPc(services.ProfilePath);
+            var roots = LeftoverRoots.ForPc(services.ProfilePath, services.SessionDesktopFolder());
             var (inUse, failed) = await Task.Run(() =>
             {
                 // Each row by the evidence that offered it: an unused folder (no program named) also by the environment variables.
@@ -532,7 +534,7 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         IsFindingOrphans = true;
         try
         {
-            var roots = LeftoverRoots.ForPc(services.ProfilePath);
+            var roots = LeftoverRoots.ForPc(services.ProfilePath, services.SessionDesktopFolder());
             var found = await Task.Run(() =>
             {
                 var evidence = InUseEvidence();

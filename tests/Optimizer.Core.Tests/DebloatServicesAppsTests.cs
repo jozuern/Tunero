@@ -501,6 +501,70 @@ public class DebloatServicesAppsTests
     /// The uninstall guard looks at every OneDrive account: Documents moved into the work account (Business1) blocks
     /// it, even when the personal account is listed first. A scan that stops at its limit blocks too.
     /// </summary>
+    /// <summary>
+    /// DirectPlay lies under Legacy Components, which DISM turns on with it: the undo turns that off again too, and leaves
+    /// it on when it was on before.
+    /// </summary>
+    [Theory]
+    [InlineData("Disabled")]
+    [InlineData("Enabled")]
+    public async Task UndoOfAFeatureAlsoRestoresItsParent(string parentBefore)
+    {
+        using var fx = new EngineFixture();
+        var states = new Dictionary<string, string> { ["LegacyComponents"] = parentBefore, ["DirectPlay"] = "Disabled" };
+        var changes = new List<string>();
+        fx.Processes.Handler = (_, args) =>
+        {
+            var name = args.Split("/FeatureName:")[1].Split(' ')[0];
+            if (args.Contains("/Get-FeatureInfo")) return (0, $"Feature Name : {name}\nState : {states[name]}\n");
+            var on = args.Contains("/Enable-Feature");
+            changes.Add($"{name} {(on ? "on" : "off")}");
+            states[name] = on ? "Enabled" : "Disabled";
+            if (on && args.Contains("/All")) states["LegacyComponents"] = "Enabled";
+            return (0, "");
+        };
+        var directPlay = CatalogData.Current.Features.Features.Single(f => f.Name == "DirectPlay");
+        var t = OptionalFeatureAction.Tweak(directPlay, enabled: true);
+        var facts = new Facts().Set("os.build", 26300).Set("elevated", true);
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, facts, new ApplyOptions { ExpertMode = true, ContinueWithoutRestorePoint = true })).Outcome);
+        Assert.Equal(("Enabled", "Enabled"), (states["LegacyComponents"], states["DirectPlay"]));
+        changes.Clear();
+        Assert.True(fx.Engine.Revert(t).Success);
+        Assert.Equal((parentBefore, "Disabled"), (states["LegacyComponents"], states["DirectPlay"]));
+        // The feature first, then its parent; a parent that was on is not touched.
+        Assert.Equal(parentBefore == "Disabled" ? ["DirectPlay off", "LegacyComponents off"] : new[] { "DirectPlay off" }, changes);
+        // Turned off, only the feature itself is named.
+        Assert.Single(OptionalFeatureAction.Tweak(directPlay, enabled: false).Actions);
+    }
+
+    /// <summary>
+    /// One app that hangs is an error of that app, not the end of a removal of several; a record that cannot be written
+    /// does not turn a removed app into a failed one.
+    /// </summary>
+    [Fact]
+    public void RemovingAnAppReturnsItsErrorInsteadOfThrowing()
+    {
+        var root = TestFolders.Create("debloat-remove");
+        try
+        {
+            var app = new InstalledAppx("Contoso.App", "Contoso.App_abc", "1.0", false);
+            var processes = new FakeProcesses { Handler = (_, _) => throw new TimeoutException("timed out") };
+            Assert.Equal("timed out", new DebloatService(processes, root).Remove(app));
+            Assert.Empty(new DebloatService(processes, root).Removed());
+
+            // A file where the data folder should be: the record cannot be written.
+            var blocked = Path.Combine(root, "file");
+            File.WriteAllText(blocked, "");
+            Assert.Null(new DebloatService(new FakeProcesses(), blocked).Remove(app));
+            Assert.Null(new DebloatService(new FakeProcesses(), root).Remove(app));
+            Assert.Single(new DebloatService(new FakeProcesses(), root).Removed());
+        }
+        finally
+        {
+            TestFolders.Delete(root);
+        }
+    }
+
     [Fact]
     public void OneDriveGuardChecksEveryAccountAndAnIncompleteScan()
     {
@@ -525,6 +589,12 @@ public class DebloatServicesAppsTests
             var cut = OneDrive.Read(r, root, maxFiles: 3);
             Assert.True(cut.ScanTruncated);
             Assert.Equal("block.oneDriveScanIncomplete", (cut with { SetupPath = "x" }).BlockKey);
+
+            // Nothing in the way of this account, but the install is the one for all accounts: Windows has to remove it.
+            var clear = new OneDriveState("x", personal, [], 0, false);
+            Assert.Null(clear.BlockKey);
+            Assert.Equal("block.oneDriveAllUsers", (clear with { AllUsers = true }).BlockKey);
+            Assert.NotEqual("block.oneDriveAllUsers", Docs.Labels.Current.Get("de", "block.oneDriveAllUsers"));
         }
         finally
         {

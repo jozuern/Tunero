@@ -342,6 +342,64 @@ public class TransactionTests
         Assert.False(fx.Displays.Refresh.ContainsKey(@"\\.\DISPLAY1"));
     }
 
+    /// <summary>
+    /// The display name moved to another monitor (cables swapped, another dock): the change is still the first monitor's.
+    /// No "reset by Windows", nothing written to the other monitor, whose own fix is applied and undone separately.
+    /// </summary>
+    [Fact]
+    public async Task ARefreshRateBelongsToItsMonitorNotToTheDisplayName()
+    {
+        using var fx = new EngineFixture();
+        const string name = @"\\.\DISPLAY2", first = @"\\?\DISPLAY#AAA0001#1&0&UID1", second = @"\\?\DISPLAY#BBB0002#1&0&UID2";
+        TweakDefinition Fix(string monitor) => Findings.Checks.RuntimeFixes.RefreshRate(new Hardware.DisplayInfo(name, "Monitor", monitor, false, 10, 3440, 1440,
+            new Hardware.RefreshRate(60, 1), 144, [], "", Hardware.Vendor.Nvidia, null, false, false, null));
+        fx.Displays.Refresh[name] = 60;
+        fx.Displays.Monitors[name] = first;
+        var a = Fix(first);
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(a, Facts, Options)).Outcome);
+        Assert.Equal(144, fx.Displays.Refresh[name]);
+
+        fx.Displays.Monitors[name] = second;
+        fx.Displays.Refresh[name] = 60;
+        Assert.Equal(TweakState.Unsupported, fx.Engine.DetectState(a, Facts)); // as for a display that is not connected
+
+        var b = Fix(second);
+        Assert.NotEqual(a.Id, b.Id);
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(b, Facts, Options)).Outcome);
+        Assert.Equal(144, fx.Displays.Refresh[name]);
+        Assert.True(fx.Engine.Revert(b).Success);
+        Assert.Equal(60, fx.Displays.Refresh[name]);
+
+        fx.Displays.Refresh[name] = 144;
+        Assert.True(fx.Engine.Revert(a).Success); // its monitor is not connected: nothing to restore
+        Assert.Equal(144, fx.Displays.Refresh[name]);
+
+        // The monitor came back under another name: its change is found there.
+        fx.Displays.Monitors[name] = first;
+        fx.Displays.Refresh[name] = 60;
+        await fx.Engine.ApplyAsync(a, Facts, Options);
+        fx.Displays.Monitors[name] = second;
+        fx.Displays.Monitors[@"\\.\DISPLAY3"] = first;
+        fx.Displays.Refresh[@"\\.\DISPLAY3"] = 144;
+        Assert.True(fx.Engine.Revert(a).Success);
+        Assert.Equal(60, fx.Displays.Refresh[@"\\.\DISPLAY3"]);
+        Assert.Equal(144, fx.Displays.Refresh[name]);
+    }
+
+    [Fact]
+    public async Task ApplyingTheRefreshRateAgainKeepsAResolutionChosenSince()
+    {
+        using var fx = new EngineFixture();
+        fx.Displays.Refresh[@"\\.\DISPLAY1"] = 60;
+        var t = Tweak("test.display", new DisplayModeAction { GdiName = @"\\.\DISPLAY1", Width = 2560, Height = 1440, RefreshHz = 144 });
+        await fx.Engine.ApplyAsync(t, Facts, Options);
+        fx.Displays.Size[@"\\.\DISPLAY1"] = (1920, 1080);
+        fx.Displays.Refresh[@"\\.\DISPLAY1"] = 60;
+        await fx.Engine.ApplyAsync(t, Facts, Options);
+        Assert.Equal(144, fx.Displays.Refresh[@"\\.\DISPLAY1"]);
+        Assert.Equal((1920, 1080), fx.Displays.Size[@"\\.\DISPLAY1"]);
+    }
+
     [Fact]
     public async Task UndoRestoresTheOriginalWhenWindowsRemovedAValueWhoseAbsenceMeansTheSame()
     {

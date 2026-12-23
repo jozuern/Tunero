@@ -75,7 +75,6 @@ internal static class ReadOnlyContext
     private sealed class Bcd(IBcdStore real) : IBcdStore
     {
         public IReadOnlyDictionary<string, string> CurrentValues() => real.CurrentValues();
-        public IReadOnlySet<string> CurrentElements() => real.CurrentElements();
         public void Set(string element, string value) => throw Refused($"BCD {element}");
         public void Delete(string element) => throw Refused($"BCD {element}");
         public void Export(string file) => throw Refused("BCD export");
@@ -91,7 +90,7 @@ internal static class ReadOnlyContext
     private sealed class Displays(IDisplayManager real) : IDisplayManager
     {
         public int? CurrentRefresh(string gdiName) => real.CurrentRefresh(gdiName);
-        public void SetMode(string gdiName, int width, int height, int refreshHz) => throw Refused($"display mode {gdiName}");
+        public string? NameOf(string monitorDevicePath) => real.NameOf(monitorDevicePath);
         public void SetRefresh(string gdiName, int refreshHz) => throw Refused($"display mode {gdiName}");
     }
 

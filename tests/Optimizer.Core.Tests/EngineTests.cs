@@ -13,7 +13,7 @@ public class EngineTests
         // The facts the catalog's safety guards read: unknown, they would block (fail closed) like a failed probe.
         var f = new Facts().Set("os.build", 26300).Set("elevated", true).Set("system.laptop", false)
             .Set("gpu.hasDiscrete", true).Set("gpu.supportsHags", true).Set("memory.totalGb", 32.0).Set("storage.ssdOnly", true)
-            .Set("power.modernStandby", false).Set("cpu.x3dMultiCcd", false).Set("os.insider", false);
+            .Set("power.modernStandby", false).Set("cpu.x3dMultiCcd", false).Set("os.insider", false).Set("anticheat.strict", false);
         extra?.Invoke(f);
         return f;
     }
@@ -146,6 +146,12 @@ public class EngineTests
         var opts = new ApplyOptions { ExpertMode = true };
 
         Assert.Contains(fx.Engine.Preflight(T("security.vbsOff"), Facts(f => f.Set("anticheat.strict", true)), opts), b => b.ReasonKey == "block.antiCheat");
+        // The anti-cheats could not be read (the software probe failed): asked too, since one may be there.
+        var unread = new Facts();
+        foreach (var (name, value) in Facts().All.Where(f => f.Key != "anticheat.strict")) unread.Set(name, value);
+        Assert.Contains(fx.Engine.Preflight(T("security.vbsOff"), unread, opts), b => b is { ReasonKey: "block.antiCheatUnread", CanOverride: true });
+        Assert.DoesNotContain(fx.Engine.Preflight(T("security.vbsOff"), unread, new ApplyOptions { ExpertMode = true, AcknowledgeAntiCheat = true }), b => b.ReasonKey.StartsWith("block.antiCheat", StringComparison.Ordinal));
+        Assert.DoesNotContain(fx.Engine.Preflight(T("security.vbsOff"), Facts(), opts), b => b.ReasonKey.StartsWith("block.antiCheat", StringComparison.Ordinal));
         Assert.DoesNotContain(fx.Engine.Preflight(T("security.vbsOff"), Facts(f => f.Set("anticheat.strict", true)), new ApplyOptions { ExpertMode = true, AcknowledgeAntiCheat = true }), b => b.ReasonKey == "block.antiCheat");
         Assert.Contains(fx.Engine.Preflight(T("power.gamingPlan"), Facts(f => f.Set("cpu.x3dMultiCcd", true)), opts), b => b.ReasonKey == "block.x3dBalanced");
         Assert.Contains(fx.Engine.Preflight(T("leftover.usePlatformClock"), Facts(), new ApplyOptions()), b => b.ReasonKey == "block.expertMode");
@@ -313,6 +319,27 @@ public class EngineTests
         Assert.False(fx.Bcd.Values.ContainsKey("useplatformclock"));
         Assert.True(fx.Engine.Revert(t).Success);
         Assert.Equal("no", fx.Bcd.Values["useplatformclock"]);
+    }
+
+    /// <summary>
+    /// bcdedit prints a yes or no in the display language. In a language the app cannot read, the word could not be written
+    /// back, so the element is not deleted in the first place.
+    /// </summary>
+    [Fact]
+    public async Task ABcdSwitchInAnotherLanguageIsNotChanged()
+    {
+        using var fx = new EngineFixture();
+        fx.Bcd.Values["useplatformclock"] = "Oui";
+        var t = T("leftover.usePlatformClock");
+        var r = await fx.Engine.ApplyAsync(t, Facts(), Expert);
+        Assert.Equal(ApplyOutcome.Failed, r.Outcome);
+        Assert.Equal("Oui", fx.Bcd.Values["useplatformclock"]);
+        Assert.Null(fx.Store.Get(t.Id));
+
+        // Not a switch: the word is the element's own token and goes back as it was.
+        fx.Bcd.Values["bootmenupolicy"] = "Standard";
+        new BcdAction { Element = "bootmenupolicy", Value = "Legacy" }.Restore(fx.Context, new StoredValue(true, "bcd", "standard"));
+        Assert.Equal("standard", fx.Bcd.Values["bootmenupolicy"]);
     }
 
     [Fact]

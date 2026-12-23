@@ -26,7 +26,7 @@ internal sealed class AppFixture : IDisposable
         var elevation = new ElevationInfo(elevated, @"PC\Tester", UserSid, @"PC\Tester", UserSid, AdministratorProtection: false);
         var os = new BuildInfo(26300, 1000, "26H2", "Professional", "Windows 11 Pro", CpuArchitecture.X64, false, null);
         Services = new AppServices(Pc.Context, Pc.Store, elevation, Pc.RestorePoints, Pc.ChangeLock, os);
-        Host = new FakePageHost(Services, Dialogs) { Facts = new Facts().Set("elevated", elevated).Set("os.build", 26300).Set("system.laptop", false) };
+        Host = new FakePageHost(Services, Dialogs) { Facts = new Facts().Set("elevated", elevated).Set("os.build", 26300).Set("system.laptop", false).Set("anticheat.strict", false) };
         // As the window does: the runner's result lines go to the result bar.
         Host.Runner.Status += (_, m) => Host.ShowResult(m.Text, m.Severity);
     }

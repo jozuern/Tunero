@@ -42,6 +42,16 @@ public sealed class DurationHintTests
         Assert.DoesNotContain(new TweakItemViewModel(Status(Fast), Loc.Instance.Language, null!, null).Badges, b => b.Text == tag);
     }
 
+    /// <summary>The anti-cheats could not be read: the confirmation asks as for an installed one, and Apply is not kept off for good.</summary>
+    [Fact]
+    public void UnreadAntiCheatsAreAskedAboutInTheConfirmation()
+    {
+        var status = Status(Fast) with { Blocks = [new Block("block.antiCheatUnread", CanOverride: true)] };
+        var request = ChangeRunner.ConfirmRequestFor(Fast, status, true, "Fast", "", []);
+        Assert.Equal(Labels.Current.Get(Loc.Instance.Language, "block.antiCheatUnread"), request.AntiCheatWarning);
+        Assert.Empty(request.Blocks);
+    }
+
     [Fact]
     public void TheBannerSaysItOnlyForSlowWork()
     {

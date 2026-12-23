@@ -9,6 +9,11 @@ namespace Optimizer.Core.Tests;
 /// </summary>
 public class DisplayProbeTests
 {
+    /// <summary>An unanswered question is an error of the section, not "no display is connected" (checks draw conclusions from that).</summary>
+    [Fact]
+    public void ARemoteSessionIsNotReadAsAPcWithoutDisplays() =>
+        Assert.Throws<InvalidOperationException>(() => DisplayProbe.ActivePaths(remoteSession: true));
+
     [Theory]
     [InlineData(0x10u | 0x1u | 0x2u, 2u, true, true)]   // HDR display, HDR on
     [InlineData(0x10u | 0x1u, 0u, true, false)]         // HDR display, HDR off (SDR mode)

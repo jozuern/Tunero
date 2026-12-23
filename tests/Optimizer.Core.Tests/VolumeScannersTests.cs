@@ -102,7 +102,7 @@ public class VolumeScannersTests
             Runs++;
             if (failure is not null) return Task.FromException<DiskTree>(failure);
             var b = new DiskTree.Builder(root);
-            b.AddFile(b.Root, "one.bin", 10, -1, default, EntryFlags.None);
+            b.AddFile(b.Root, "one.bin", 10, default, EntryFlags.None);
             return Task.FromResult(b.Build(reader, TimeSpan.Zero));
         }
     }
@@ -118,7 +118,6 @@ public class VolumeScannersTests
         {
             Assert.Equal(expected.FullPath(i), actual.FullPath(i));
             Assert.Equal(expected.Size(i), actual.Size(i));
-            Assert.Equal(expected.Allocated(i), actual.Allocated(i));
             Assert.Equal(expected.Files(i), actual.Files(i));
             Assert.Equal(expected.Flags(i), actual.Flags(i));
             Assert.Equal(expected.LastWriteUtc(i), actual.LastWriteUtc(i));
@@ -284,7 +283,6 @@ public class VolumeScannersTests
             Assert.Equal(parsed.Parent[i], scanned.Parent[i]);
             Assert.Equal(parsed.Sequence[i], scanned.Sequence[i]);
             Assert.Equal(parsed.Size[i], scanned.Size[i]);
-            Assert.Equal(parsed.Allocated[i], scanned.Allocated[i]);
             Assert.Equal(parsed.LastWrite[i], scanned.LastWrite[i]);
             Assert.Equal(parsed.Attributes[i], scanned.Attributes[i]);
             Assert.Equal(parsed.Flags[i], scanned.Flags[i]);
@@ -325,7 +323,6 @@ public class VolumeScannersTests
             Assert.Equal(inOrder.Parent[i], parallel.Parent[i]);
             Assert.Equal(inOrder.Sequence[i], parallel.Sequence[i]);
             Assert.Equal(inOrder.Size[i], parallel.Size[i]);
-            Assert.Equal(inOrder.Allocated[i], parallel.Allocated[i]);
             Assert.Equal(inOrder.LastWrite[i], parallel.LastWrite[i]);
             Assert.Equal(inOrder.Attributes[i], parallel.Attributes[i]);
             Assert.Equal(inOrder.Flags[i], parallel.Flags[i]);

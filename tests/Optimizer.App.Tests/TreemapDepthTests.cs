@@ -18,7 +18,7 @@ public sealed class TreemapDepthTests
         var b = new DiskTree.Builder(@"Q:");
         var folder = b.Root;
         for (var i = 0; i < levels; i++) folder = b.AddFolder(folder, "d", default, EntryFlags.None);
-        b.AddFile(folder, "big.bin", 1_000_000, -1, default, EntryFlags.None);
+        b.AddFile(folder, "big.bin", 1_000_000, default, EntryFlags.None);
         var tree = b.Build(ScanReader.Folders, TimeSpan.Zero);
 
         var cells = 0;

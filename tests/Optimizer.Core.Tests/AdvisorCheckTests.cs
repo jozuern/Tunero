@@ -207,6 +207,10 @@ public class AdvisorCheckTests
         AssertRenders(on);
         var emulated = One(new MemoryIntegrityCheck(), P(p => p with { Firmware = TestData.Firmware() with { HvciRunning = true, MbecAvailable = false } }));
         Assert.Equal((FindingStatus.Info, 3, "noMbec"), (emulated.Status, emulated.Impact, emulated.Variant));
+        // Win32_DeviceGuard did not answer: nothing is known about the processor either.
+        var unread = One(new MemoryIntegrityCheck(), P(p => p with { Firmware = TestData.Firmware() with { VbsStatus = -1, HvciRunning = false, MbecAvailable = false } }));
+        Assert.Equal((FindingStatus.Unknown, 2), (unread.Status, unread.Impact));
+        Assert.Equal("@unknown", unread.Facts.Single(x => x.LabelKey == "fact.mbec").Value);
         AssertRenders(emulated);
         Assert.Equal(FindingStatus.Ok, One(new MemoryIntegrityCheck(), P(p => p with { Firmware = TestData.Firmware() })).Status);
     }
@@ -561,6 +565,8 @@ public class AdvisorCheckTests
         var f = One(new IgpuUnusedCheck(), P(p => p with { Gpus = [igpu, TestData.Gpu("NVIDIA GeForce RTX 2070", Vendor.Nvidia, null)], Displays = [Display()] }));
         Assert.Equal(FindingStatus.Info, f.Status);
         AssertRenders(f);
+        // No active display at all (headless, a locked remote session): nothing says the integrated graphics are unused.
+        Assert.Empty(new IgpuUnusedCheck().Evaluate(P(p => p with { Gpus = [igpu, TestData.Gpu("NVIDIA GeForce RTX 2070", Vendor.Nvidia, null)], Displays = [] }), CatalogData.Current));
     }
 
     // ---------------- Game access ----------------

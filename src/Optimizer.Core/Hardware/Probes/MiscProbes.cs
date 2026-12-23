@@ -262,8 +262,19 @@ public static partial class SoftwareProbe
         foreach (var lib in libraries)
         {
             var apps = Path.Combine(lib, "steamapps");
-            if (!Directory.Exists(apps)) continue;
-            foreach (var manifest in Directory.EnumerateFiles(apps, "appmanifest_*.acf"))
+            string[] manifests;
+            try
+            {
+                if (!Directory.Exists(apps)) continue;
+                manifests = Directory.GetFiles(apps, "appmanifest_*.acf");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // A failing or just disconnected disk costs this library's games, not the anti-cheats read before.
+                Logging.Log.Warn("probe", $"Steam library {lib} not readable: {ex.Message}");
+                continue;
+            }
+            foreach (var manifest in manifests)
             {
                 try
                 {

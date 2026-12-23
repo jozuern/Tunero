@@ -59,6 +59,7 @@
       "name": "DirectPlay",
       "title": "DirectPlay",
       "titleDe": "DirectPlay",
+      "parent": "LegacyComponents",
       "hypervisor": false,
       "recommend": null,
       "en": "Network component of very old games. Turn it on when an old game asks for DirectPlay.",

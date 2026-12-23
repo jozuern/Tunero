@@ -543,6 +543,38 @@ public class UndoTests
         Assert.Equal("9F1E078012000000", RegistryValue.Read(fx.Registry, Hive.User, path, "UserPreferencesMask").Data);
     }
 
+    /// <summary>One visual effect turned back on by hand must not keep the others off: only that bit was changed since.</summary>
+    [Fact]
+    public async Task UndoOfTheVisualEffectsRestoresTheBitsTheUserDidNotTouch()
+    {
+        using var fx = new EngineFixture();
+        const string path = @"Control Panel\Desktop";
+        RegistryValue.Write(fx.Registry, Hive.User, path, "UserPreferencesMask", "binary", "9E1E078012000000");
+        var only = Tweak("test.mask", TweakCatalog.Current.Get("visual.bestPerformance")!.Actions.OfType<RegistryBinaryBitsAction>().Single());
+        await fx.Engine.ApplyAsync(only, Facts, Options);
+        Assert.Equal("9012038010000000", RegistryValue.Read(fx.Registry, Hive.User, path, "UserPreferencesMask").Data);
+
+        // Windows Settings, "Animation effects" on: sets the client area animation bit (byte 4, bit 1) again.
+        RegistryValue.Write(fx.Registry, Hive.User, path, "UserPreferencesMask", "binary", "9012038012000000");
+        Assert.True(fx.Engine.Revert(only).Success);
+        Assert.Equal("9E1E078012000000", RegistryValue.Read(fx.Registry, Hive.User, path, "UserPreferencesMask").Data);
+        Assert.Null(fx.Store.Get(only.Id));
+    }
+
+    /// <summary>All bits set again (Windows' "Let Windows choose"): nothing of ours is left, as before.</summary>
+    [Fact]
+    public async Task UndoOfTheVisualEffectsLeavesAValueThatHasNoneOfItsBitsLeft()
+    {
+        using var fx = new EngineFixture();
+        const string path = @"Control Panel\Desktop";
+        RegistryValue.Write(fx.Registry, Hive.User, path, "UserPreferencesMask", "binary", "9E1E078012000000");
+        var only = Tweak("test.mask", TweakCatalog.Current.Get("visual.bestPerformance")!.Actions.OfType<RegistryBinaryBitsAction>().Single());
+        await fx.Engine.ApplyAsync(only, Facts, Options);
+        RegistryValue.Write(fx.Registry, Hive.User, path, "UserPreferencesMask", "binary", "9E3E078012000000");
+        Assert.Single(fx.Engine.Revert(only).AlreadyRevertedByWindows);
+        Assert.Equal("9E3E078012000000", RegistryValue.Read(fx.Registry, Hive.User, path, "UserPreferencesMask").Data);
+    }
+
     [Fact]
     public void EthernetMeansInterfaceType6()
     {

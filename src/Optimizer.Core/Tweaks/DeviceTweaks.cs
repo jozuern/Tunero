@@ -75,6 +75,8 @@ public static class DeviceTweaks
         var smt = cpu.Threads > cpu.Cores;
         // Hybrid CPUs without SMT (e.g. Core Ultra 200S) interleave P- and E-cores in the numbering: no safe default.
         if (cpu.IsHybrid && !smt) return null;
+        // With only two P-cores (i5-1235U) there is no third one: processor 4 would be the first E-core.
+        if (cpu.IsHybrid && cpu.PerformanceCores < 3) return null;
         var lp = smt ? 4 : 2; // with SMT, P-cores come first and each has two logical processors
         return lp < cpu.Threads && lp < 64 ? lp : null; // one processor group (KAFFINITY) only
     }

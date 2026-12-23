@@ -31,17 +31,13 @@ public static class FactsBuilder
         if (p.Cpu is { } cpu)
         {
             f.Set("cpu.vendor", cpu.Vendor.ToString().ToLowerInvariant());
-            f.Set("cpu.hybrid", cpu.IsHybrid);
             f.Set("cpu.x3dMultiCcd", X3d.Classify(cpu, catalog) == X3dLayout.MultiCcdAsymmetric);
-            f.Set("cpu.cores", cpu.Cores);
         }
 
         if (p.Gpus is { } gpus)
         {
             var discrete = gpus.Where(g => g.Kind == GpuKind.Discrete).ToList();
             f.Set("gpu.hasDiscrete", discrete.Count > 0);
-            f.Set("gpu.hasIntegrated", gpus.Any(g => g.Kind == GpuKind.Integrated));
-            f.Set("gpu.discreteVendor", discrete.FirstOrDefault()?.Vendor.ToString().ToLowerInvariant());
             f.Set("gpu.hasNvidia", gpus.Any(g => g.Vendor == Vendor.Nvidia && g.Kind == GpuKind.Discrete));
             f.Set("gpu.hasAmd", gpus.Any(g => g.Vendor == Vendor.Amd && g.Kind == GpuKind.Discrete));
             // appliesTo.gpuVendor "intel" reads this fact (Intel Arc); before, the name had no fact and never matched.
@@ -50,7 +46,6 @@ public static class FactsBuilder
             f.Set("gpu.supportsHags", discrete.Count > 0);
             // DLSS Frame Generation (RTX 40/50) requires HAGS.
             f.Set("gpu.supportsFrameGeneration", discrete.Any(g => RegexCache.Get(@"RTX\s*(40|50)\d{2}").IsMatch(g.Name)));
-            f.Set("gpu.hagsEnabled", gpus.FirstOrDefault()?.HagsEnabled switch { TriState.Yes => true, TriState.No => false, _ => null });
         }
 
         // VbsStatus is -1 when Win32_DeviceGuard could not be read: both facts stay unknown then.
@@ -64,12 +59,9 @@ public static class FactsBuilder
         {
             f.Set("power.modernStandby", pw.ModernStandby);
             f.Set("power.personality", pw.Personality.ToString().ToLowerInvariant());
-            if (pw.OnAc is { } onAc) f.Set("power.onAc", onAc); // ACLineStatus 255: the fact stays unknown
         }
         if (p.Storage is { } st)
         {
-            f.Set("storage.hasSsd", st.Disks.Any(d => d.MediaType == DiskMedia.Ssd));
-            f.Set("storage.hasHdd", st.Disks.Any(d => d.MediaType == DiskMedia.Hdd));
             f.Set("storage.ssdOnly", st.Disks.Count > 0 && st.Disks.All(d => d.MediaType == DiskMedia.Ssd || d.BusType == DiskBus.Usb));
         }
         if (p.Software is { } sw)
@@ -79,7 +71,6 @@ public static class FactsBuilder
             f.Set("anticheat.strictNames", string.Join(", ", strict.Select(a => a.DisplayName)));
             f.Set("anticheat.any", sw.AntiCheats.Count > 0);
         }
-        if (p.Network is { } net) f.Set("network.wifiOnly", net.Any(n => n.IsUp) && net.Where(n => n.IsUp).All(n => n.Type == "Wi-Fi"));
 
         foreach (var group in findings.GroupBy(x => x.Id))
         {
@@ -108,8 +99,7 @@ public static class FactsBuilder
         }
 
         var paging = RegistryValue.Read(r, Hive.Machine, @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management", "PagingFiles");
-        var (managed, disabled, maxMb) = PageFile.Parse(paging.Existed ? paging.Data : null);
-        f.Set("pagefile.systemManaged", managed);
+        var (_, disabled, maxMb) = PageFile.Parse(paging.Existed ? paging.Data : null);
         f.Set("pagefile.disabled", disabled);
         f.Set("pagefile.maxMb", maxMb);
 

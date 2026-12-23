@@ -15,13 +15,12 @@ public sealed record MftName(ulong ParentReference, string Name, byte Namespace)
 /// number, which a file reference to it (a parent or base reference) must carry in its high 16 bits to be current.
 /// <paramref name="BaseReference"/> is 0 for a base record
 /// and the base record's file reference for an extension record. Data sizes are null when the record holds no unnamed
-/// $DATA with sizes (a folder, or the stream lives in an extension record); resident data occupies no clusters, so its
-/// allocated size is 0. <paramref name="LastWriteUtc"/> is default when the record has no valid
+/// $DATA with sizes (a folder, or the stream lives in an extension record). <paramref name="LastWriteUtc"/> is default when the record has no valid
 /// $STANDARD_INFORMATION time. <paramref name="ReparseTag"/> is the tag of a resident $REPARSE_POINT in this record, 0
 /// when there is none or it is non-resident.
 /// </summary>
 public sealed record MftRecord(uint Number, ushort Sequence, ulong BaseReference, bool IsFolder, IReadOnlyList<MftName> Names, long? DataSize,
-    long? DataAllocated, DateTime LastWriteUtc, uint FileAttributes, uint ReparseTag);
+    DateTime LastWriteUtc, uint FileAttributes, uint ReparseTag);
 
 /// <summary>One segment of a non-resident unnamed $DATA: the VCNs it maps and their runs on the volume.</summary>
 internal sealed record MftDataSegment(long LowestVcn, long HighestVcn, IReadOnlyList<(long Lcn, long Clusters)> Runs);
@@ -48,7 +47,6 @@ public static class MftRecordParser
     private const uint StandardInformation = 0x10, AttributeList = 0x20, FileName = 0x30, Data = 0x80, ReparsePoint = 0xC0,
         End = 0xFFFF_FFFF;
     private const ushort InUse = 0x0001, Directory = 0x0002;
-    private const ushort CompressionMask = 0x00FF, Sparse = 0x8000;
     private static readonly long MaxFileTime = DateTime.MaxValue.ToFileTimeUtc();
 
     /// <summary>
@@ -62,7 +60,7 @@ public static class MftRecordParser
         var f = new Fields { Collect = true };
         if (!Walk(record, bytesPerSector, number, ref f)) return null;
         return new MftRecord(number, f.Sequence, f.BaseReference, f.IsFolder, (IReadOnlyList<MftName>?)f.Names ?? [],
-            f.HasData ? f.DataSize : null, f.HasData ? f.DataAllocated : null, MftTable.Time(f.LastWriteTicks), f.Attributes,
+            f.HasData ? f.DataSize : null, MftTable.Time(f.LastWriteTicks), f.Attributes,
             f.ReparseTag);
     }
 
@@ -84,7 +82,7 @@ public static class MftRecordParser
         var f = new Fields();
         if (!Walk(record, bytesPerSector, number, ref f)) return false;
         var name = f.NameRank == 0 ? null : Encoding.Unicode.GetString(record.Slice(f.NameAt, f.NameChars * 2));
-        table.Set(entry, number, f.Sequence, f.IsFolder, name, f.NameParent, f.NameRank, f.HasData, f.DataSize, f.DataAllocated,
+        table.Set(entry, number, f.Sequence, f.IsFolder, name, f.NameParent, f.NameRank, f.HasData, f.DataSize,
             f.LastWriteTicks, f.Attributes, f.ReparseTag);
         return true;
     }
@@ -104,7 +102,7 @@ public static class MftRecordParser
         public ushort Sequence;
         public ulong BaseReference;
         public bool IsFolder, HasData;
-        public long DataSize, DataAllocated, LastWriteTicks;
+        public long DataSize, LastWriteTicks;
         public uint Attributes, ReparseTag;
         public List<MftName>? Names;
         /// <summary>The best name so far (first of the highest rank): where its characters start in the record.</summary>
@@ -211,7 +209,6 @@ public static class MftRecordParser
                     case Data when nameLength == 0 && !f.HasData:
                         f.HasData = true;
                         f.DataSize = valueLength;
-                        f.DataAllocated = 0;
                         break;
                 }
             }
@@ -221,20 +218,10 @@ public static class MftRecordParser
                 // Sizes are valid only in the segment that starts at VCN 0; named $DATA is an alternate stream.
                 if (type == Data && nameLength == 0 && !f.HasData && I64(a, 0x10) == 0)
                 {
-                    var allocated = I64(a, 0x28);
                     var size = I64(a, 0x30);
-                    if (size < 0 || allocated < 0) return false;
-                    // Compressed or sparse: the clusters really in use, when the header carries the field before the runs.
-                    var attributeFlags = U16(a, 0x0C);
-                    if ((attributeFlags & (CompressionMask | Sparse)) != 0 && a.Length >= 0x48 && U16(a, 0x20) >= 0x48)
-                    {
-                        var total = I64(a, 0x40);
-                        if (total < 0) return false;
-                        allocated = total;
-                    }
+                    if (size < 0 || I64(a, 0x28) < 0) return false; // the allocated length is only a check of the record
                     f.HasData = true;
                     f.DataSize = size;
-                    f.DataAllocated = allocated;
                 }
             }
             pos += (int)length;

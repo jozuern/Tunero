@@ -48,7 +48,36 @@ public sealed class DohAutoUpgradeAction : TweakAction
 
     public override void Apply(ActionContext c) => Write(c, Valid.Select(s => KeyValuePair.Create(s, AutoUpgrade)));
 
-    public override void Restore(ActionContext c, StoredValue original) => Write(c, ParseStored(original.Data).Where(s => Valid.Contains(s.Key, StringComparer.OrdinalIgnoreCase)));
+    /// <summary>A server that is no longer in Windows' list has nothing to restore.</summary>
+    public override void Restore(ActionContext c, StoredValue original) => Write(c, Listed(c, original).Select(s => KeyValuePair.Create(s.Server, s.Before)));
+
+    /// <summary>
+    /// Server by server: one that was changed since keeps its state and the others go back, also when an earlier undo
+    /// failed for some of them.
+    /// </summary>
+    public override RestoreOutcome RestoreIfUnchanged(ActionContext c, StoredValue original, StoredValue? applied)
+    {
+        if (applied is null) return base.RestoreIfUnchanged(c, original, applied);
+        var wrote = ParseStored(applied.Data);
+        var listed = Listed(c, original);
+        var restore = listed.Where(s => wrote.TryGetValue(s.Server, out var on) && on == s.Now).ToList();
+        if (restore.Count == 0 && listed.Count > 0) return RestoreOutcome.ChangedSince;
+        Write(c, restore.Where(s => s.Before != s.Now).Select(s => KeyValuePair.Create(s.Server, s.Before)));
+        return listed.Except(restore).Any(s => s.Before != s.Now) ? RestoreOutcome.PartlyRestored : RestoreOutcome.Restored;
+    }
+
+    /// <summary>
+    /// The servers of the original that Windows still lists. When the list cannot be read, the undo fails, so the backup
+    /// and its originals stay.
+    /// </summary>
+    private List<(string Server, bool Before, bool Now)> Listed(ActionContext c, StoredValue original)
+    {
+        var known = c.Network.DohServers() ?? throw new InvalidOperationException("The DNS over HTTPS servers of Windows cannot be read right now");
+        var list = new List<(string, bool, bool)>();
+        foreach (var (server, before) in ParseStored(original.Data))
+            if (Valid.Contains(server, StringComparer.OrdinalIgnoreCase) && known.TryGetValue(server, out var now)) list.Add((server, before, now));
+        return list;
+    }
 
     /// <summary>
     /// One PowerShell run per server with errors as terminating errors: in one script, only the last command's result

@@ -50,6 +50,21 @@ public class AccountBannerTests
         Assert.Equal(AccountBanner.UnresolvedUser, As(Admin, AdminSid, "anna", null).Banner);
     }
 
+    /// <summary>Every way the lookup can fail keeps the account's name, so the banner shows; the trust error is what a PC off the VPN gets.</summary>
+    [Fact]
+    public void AFailedLookupKeepsTheAccountName()
+    {
+        foreach (var error in new Exception[] { new System.ComponentModel.Win32Exception(1789), new System.Security.Principal.IdentityNotMappedException(), new UnauthorizedAccessException() })
+        {
+            var (account, sid) = ElevationInfo.SessionAccount("anna", "CONTOSO", _ => throw error);
+            Assert.Equal((Anna, (string?)null), (account, sid));
+            Assert.Equal(AccountBanner.UnresolvedUser, As(Admin, AdminSid, account, sid).Banner);
+        }
+        Assert.Equal((Anna, AnnaSid), ElevationInfo.SessionAccount("anna", "CONTOSO", a => a == Anna ? AnnaSid : "?"));
+        Assert.Equal(("anna", AnnaSid), ElevationInfo.SessionAccount("anna", "", _ => AnnaSid));
+        Assert.Equal(((string?)null, (string?)null), ElevationInfo.SessionAccount("", "CONTOSO", _ => AnnaSid)); // nobody signed in
+    }
+
     [Theory]
     [InlineData(@"CONTOSO\anna", @"contoso\ANNA", true)]
     [InlineData("anna", @"CONTOSO\anna", true)]

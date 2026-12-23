@@ -230,10 +230,18 @@ public class ProcessRunnerFlowTests
             var capture = PresentMon.CaptureAsync(processes, exe, "game.exe", 30, captures, null, stop.Token);
             await processes.Hanging.WaitAsync(TimeSpan.FromSeconds(10));
             Assert.Single(Directory.GetFiles(captures));
+            processes.Hangs = false;
+            processes.StreamHandler = null;
             stop.Cancel();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => capture);
             Assert.Equal(1, processes.Ended);
             Assert.Empty(Directory.GetFiles(captures));
+            // The ended PresentMon could not stop its trace session, which would go on without a reader: a second run stops
+            // it, by the name of this app's own session (another tool's "PresentMon" session is left alone).
+            Assert.Equal(2, processes.Streams.Count);
+            Assert.Contains("--session_name \"Tunero PresentMon\"", processes.Streams[0].Arguments);
+            Assert.Equal("--session_name \"Tunero PresentMon\" --terminate_existing_session", processes.Streams[1].Arguments);
+            Assert.Equal(exe, processes.Streams[1].File);
             using (File.Open(exe, FileMode.Open, FileAccess.Read, FileShare.None))
             {
             }

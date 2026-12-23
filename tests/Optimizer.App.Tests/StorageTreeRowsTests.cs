@@ -20,12 +20,12 @@ public sealed class StorageTreeRowsTests
     {
         var b = new DiskTree.Builder(@"C:\root");
         var docs = b.AddFolder(b.Root, "docs", When, EntryFlags.None);
-        b.AddFile(docs, "a.txt", 100, -1, When, EntryFlags.None);
-        var bt = b.AddFile(docs, "b.txt", 300, -1, When, EntryFlags.None);
-        var video = b.AddFile(b.Root, "video.mp4", 1000, -1, When, EntryFlags.None);
+        b.AddFile(docs, "a.txt", 100, When, EntryFlags.None);
+        var bt = b.AddFile(docs, "b.txt", 300, When, EntryFlags.None);
+        var video = b.AddFile(b.Root, "video.mp4", 1000, When, EntryFlags.None);
         var tools = b.AddFolder(b.Root, "tools", When, EntryFlags.None);
         var sub = b.AddFolder(tools, "sub", When, EntryFlags.None);
-        var deep = b.AddFile(sub, "deep.bin", 50, -1, When, EntryFlags.None);
+        var deep = b.AddFile(sub, "deep.bin", 50, When, EntryFlags.None);
         b.AddFolder(b.Root, "empty", When, EntryFlags.None);
         return (b.Build(ScanReader.Folders, TimeSpan.Zero), docs, video, tools, sub, deep, bt);
     }
@@ -132,11 +132,11 @@ public sealed class StorageTreeRowsTests
     {
         var b = new DiskTree.Builder(@"C:\root");
         var plain = b.AddFolder(b.Root, "plain", When, EntryFlags.None);
-        b.AddFile(plain, "a.txt", 100, -1, When, EntryFlags.None);
+        b.AddFile(plain, "a.txt", 100, When, EntryFlags.None);
         var locked = b.AddFolder(b.Root, "locked", When, EntryFlags.Unreadable);
-        b.AddFile(locked, "seen.txt", 50, -1, When, EntryFlags.None);
+        b.AddFile(locked, "seen.txt", 50, When, EntryFlags.None);
         b.AddFolder(b.Root, "junction", When, EntryFlags.ReparsePoint);
-        b.AddFile(b.Root, "file link.txt", 0, -1, When, EntryFlags.ReparsePoint);
+        b.AddFile(b.Root, "file link.txt", 0, When, EntryFlags.ReparsePoint);
         var rows = new StorageTreeRows();
         rows.Reset(b.Build(ScanReader.Folders, TimeSpan.Zero));
 
@@ -169,7 +169,7 @@ public sealed class StorageTreeRowsTests
         for (var f = 0; f < 2000; f++)
         {
             var folder = b.AddFolder(b.Root, "folder" + f, When, EntryFlags.None);
-            for (var i = 0; i < 100; i++) b.AddFile(folder, $"file{i}.bin", 1 + i + f, -1, When, EntryFlags.None);
+            for (var i = 0; i < 100; i++) b.AddFile(folder, $"file{i}.bin", 1 + i + f, When, EntryFlags.None);
         }
         var tree = b.Build(ScanReader.Folders, TimeSpan.Zero);
         var rows = new StorageTreeRows();

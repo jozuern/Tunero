@@ -14,11 +14,11 @@ public static class RuntimeFixes
     public const string RefreshRateDoc = "fix.refreshRate";
     public const string GpuPreferenceDoc = "fix.gpuPreference";
 
-    // The two ids below are built by hand, from before TweakIds.Slug: they stay, because backups of earlier versions
-    // carry them, and a display name or an interface GUID is already unique and plain.
+    // One id per monitor, not per display name: Windows can give the name to another monitor later, whose own fix must not
+    // find this one's backup. Without a device path (Windows did not name the monitor) the display name has to do.
     public static TweakDefinition RefreshRate(DisplayInfo d) => new()
     {
-        Id = $"fix.refreshRate.{d.GdiName.TrimStart('\\', '.')}",
+        Id = $"fix.refreshRate.{(d.MonitorDevicePath.Length > 0 ? TweakIds.Slug(d.MonitorDevicePath) : d.GdiName.TrimStart('\\', '.'))}",
         Docs = RefreshRateDoc,
         Category = "Fixes",
         Impact = new ImpactInfo { Gaming = 5, Basis = "situational", Effect = ["fps", "latency"] },
@@ -26,7 +26,11 @@ public static class RuntimeFixes
         Hidden = true,
         Actions =
         [
-            new DisplayModeAction { GdiName = d.GdiName, Width = d.Width, Height = d.Height, RefreshHz = d.MaxOfferedRefreshAtCurrentResolution },
+            new DisplayModeAction
+            {
+                GdiName = d.GdiName, Width = d.Width, Height = d.Height, RefreshHz = d.MaxOfferedRefreshAtCurrentResolution,
+                MonitorDevicePath = d.MonitorDevicePath.Length > 0 ? d.MonitorDevicePath : null,
+            },
         ],
         Fixes = [RefreshRateCheck.Id],
         Sources = ["https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-changedisplaysettingsexw"],
@@ -109,6 +113,8 @@ public static class RuntimeFixes
         Sources = ["https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/customize-power-slider"],
     };
 
+    // The id is built by hand, from before TweakIds.Slug: it stays, because backups of earlier versions carry it, and an
+    // interface GUID is already unique and plain.
     /// <summary>Sets one Ethernet adapter's speed back to auto-negotiation.</summary>
     public static TweakDefinition EthernetAuto(NicDetail nic) => new()
     {
@@ -161,9 +167,14 @@ public sealed class GpuPreferenceCheck(IRegistryRoots? registry) : IFindingCheck
 
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
-        if (p.Gpus is null || p.Software is null) yield break;
+        if (p.Gpus is null) yield break;
         var hybrid = p.Gpus.Any(g => g.Kind == GpuKind.Integrated) && p.Gpus.Any(g => g.Kind == GpuKind.Discrete);
         if (!hybrid) yield break;
+        if (p.Software is null)
+        {
+            if (p.ProbeFailed("Software")) yield return Finding.NotRead(Id);
+            yield break;
+        }
         var games = p.Software.Games.Where(g => g.Executable is not null).ToList();
         if (games.Count == 0) yield break;
         if (registry is null)

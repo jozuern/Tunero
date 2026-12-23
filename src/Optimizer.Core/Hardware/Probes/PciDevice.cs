@@ -95,7 +95,8 @@ public static class PciDevice
             }
         }
         var card = Link(node);
-        // The card's own capability is the GPU endpoint's maximum (the on-card switch may report its own).
+        // The upstream port of the on-card switch is the card's link to the slot, so its maximum counts. The GPU's own link
+        // is the one behind the switch and only the fallback when the port reports no maximum.
         var gpuOwn = hops > 0 ? Link(gpuDevInst) : card;
         if (card is not null && gpuOwn is not null && hops > 0)
             card = card with { MaxGen = card.MaxGen ?? gpuOwn.MaxGen, MaxWidth = card.MaxWidth ?? gpuOwn.MaxWidth };

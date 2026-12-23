@@ -884,6 +884,8 @@ public sealed class IgpuUnusedCheck : IFindingCheck
         var igpu = p.Gpus.FirstOrDefault(g => g.Kind == GpuKind.Integrated);
         var dgpu = p.Gpus.FirstOrDefault(g => g.Kind == GpuKind.Discrete);
         if (igpu is null || dgpu is null) yield break;
+        // No active display at all says nothing about the integrated graphics.
+        if (p.Displays.Count == 0) yield break;
         if (p.Displays.Any(d => string.Equals(d.AdapterName, igpu.Name, StringComparison.Ordinal))) yield break; // F3 covers this
         yield return new Finding
         {

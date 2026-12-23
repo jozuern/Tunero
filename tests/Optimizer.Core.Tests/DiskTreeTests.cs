@@ -11,9 +11,9 @@ public class DiskTreeTests
     {
         var bl = new DiskTree.Builder(@"C:\");
         a = bl.AddFolder(bl.Root, "a", T, EntryFlags.Folder);
-        small = bl.AddFile(a, "small.bin", 10, 4096, T, EntryFlags.None);
-        big = bl.AddFile(a, "big.bin", 30, 4096, T, EntryFlags.None);
-        b = bl.AddFile(bl.Root, "b.bin", 25, 4096, T, EntryFlags.None);
+        small = bl.AddFile(a, "small.bin", 10, T, EntryFlags.None);
+        big = bl.AddFile(a, "big.bin", 30, T, EntryFlags.None);
+        b = bl.AddFile(bl.Root, "b.bin", 25, T, EntryFlags.None);
         return bl.Build(ScanReader.Folders, TimeSpan.FromSeconds(1));
     }
 
@@ -37,9 +37,9 @@ public class DiskTreeTests
     {
         var bl = new DiskTree.Builder(@"C:");
         var od = bl.AddFolder(bl.Root, "OneDrive", T, EntryFlags.Folder);
-        var online = bl.AddFile(od, "photo.jpg", 900, 0, T, EntryFlags.CloudOnly | EntryFlags.NonLinkReparse | EntryFlags.CloudSync);
-        bl.AddFile(od, "local.jpg", 20, 4096, T, EntryFlags.None);
-        bl.AddFile(bl.Root, "b.bin", 25, 4096, T, EntryFlags.None);
+        var online = bl.AddFile(od, "photo.jpg", 900, T, EntryFlags.CloudOnly | EntryFlags.NonLinkReparse | EntryFlags.CloudSync);
+        bl.AddFile(od, "local.jpg", 20, T, EntryFlags.None);
+        bl.AddFile(bl.Root, "b.bin", 25, T, EntryFlags.None);
         var t = bl.Build(ScanReader.FileTable, TimeSpan.Zero);
 
         Assert.Equal(45, t.Size(t.Root));
@@ -65,9 +65,9 @@ public class DiskTreeTests
     {
         var bl = new DiskTree.Builder(@"C:\", capacity);
         var a = bl.AddFolder(bl.Root, "a", T, EntryFlags.Folder);
-        bl.AddFile(a, "small.bin", 10, 4096, T, EntryFlags.None);
-        bl.AddFile(a, "big.bin", 30, 4096, T, EntryFlags.None);
-        bl.AddFile(bl.Root, "b.bin", 25, 4096, T, EntryFlags.None);
+        bl.AddFile(a, "small.bin", 10, T, EntryFlags.None);
+        bl.AddFile(a, "big.bin", 30, T, EntryFlags.None);
+        bl.AddFile(bl.Root, "b.bin", 25, T, EntryFlags.None);
         var t = bl.Build(ScanReader.Folders, TimeSpan.Zero);
         var expected = Sample(out _, out _, out _, out _);
 
@@ -76,7 +76,6 @@ public class DiskTreeTests
         {
             Assert.Equal(expected.FullPath(i), t.FullPath(i));
             Assert.Equal(expected.Size(i), t.Size(i));
-            Assert.Equal(expected.Allocated(i), t.Allocated(i));
             Assert.Equal(expected.Files(i), t.Files(i));
             Assert.Equal(expected.Children(i), t.Children(i));
         }
@@ -88,29 +87,12 @@ public class DiskTreeTests
     {
         // The reader's time includes summing and sorting: it is read after them, not before.
         var bl = new DiskTree.Builder(@"C:\");
-        for (var i = 0; i < 20_000; i++) bl.AddFile(bl.Root, $"f{i}.bin", i, -1, T, EntryFlags.None);
+        for (var i = 0; i < 20_000; i++) bl.AddFile(bl.Root, $"f{i}.bin", i, T, EntryFlags.None);
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var started = watch.Elapsed;
         var t = bl.Build(ScanReader.Folders, watch);
         Assert.True(t.Elapsed > started);
         Assert.True(t.Elapsed <= watch.Elapsed);
-    }
-
-    [Fact]
-    public void AllocatedIsUnknownWhenAnyChildIsUnknown()
-    {
-        var bl = new DiskTree.Builder(@"C:\");
-        var f = bl.AddFolder(bl.Root, "f", T, EntryFlags.Folder);
-        bl.AddFile(f, "x", 1, 4096, T, EntryFlags.None);
-        bl.AddFile(f, "y", 1, -1, T, EntryFlags.None);
-        var g = bl.AddFolder(bl.Root, "g", T, EntryFlags.Folder);
-        bl.AddFile(g, "x", 1, 4096, T, EntryFlags.None);
-        bl.AddFile(g, "y", 1, 8192, T, EntryFlags.None);
-        var t = bl.Build(ScanReader.FileTable, TimeSpan.Zero);
-
-        Assert.Equal(-1, t.Allocated(f));
-        Assert.Equal(12288, t.Allocated(g));
-        Assert.Equal(-1, t.Allocated(t.Root));
     }
 
     [Fact]
@@ -123,7 +105,6 @@ public class DiskTreeTests
         Assert.Equal(10, t.Size(a));
         Assert.Equal(35, t.Size(t.Root));
         Assert.Equal(2, t.Files(t.Root));
-        Assert.Equal(4096, t.Allocated(a));
         Assert.DoesNotContain(big, t.Children(a));
         Assert.DoesNotContain(big, t.LargestFiles(10));
         // The type lists skip removed files: 65 bytes in 3 .bin files before, 35 in 2 after.
@@ -138,11 +119,11 @@ public class DiskTreeTests
         var bl = new DiskTree.Builder(@"C:\");
         var a = bl.AddFolder(bl.Root, "a", T, EntryFlags.Folder);
         var deep = bl.AddFolder(a, "deep", T, EntryFlags.Folder);
-        var huge = bl.AddFile(deep, "huge.bin", 100, -1, T, EntryFlags.None);
-        var other = bl.AddFile(a, "other.bin", 20, -1, T, EntryFlags.None);
+        var huge = bl.AddFile(deep, "huge.bin", 100, T, EntryFlags.None);
+        var other = bl.AddFile(a, "other.bin", 20, T, EntryFlags.None);
         var b = bl.AddFolder(bl.Root, "b", T, EntryFlags.Folder);
-        bl.AddFile(b, "x.bin", 50, -1, T, EntryFlags.None);
-        var c = bl.AddFile(bl.Root, "c.bin", 50, -1, T, EntryFlags.None);
+        bl.AddFile(b, "x.bin", 50, T, EntryFlags.None);
+        var c = bl.AddFile(bl.Root, "c.bin", 50, T, EntryFlags.None);
         var t = bl.Build(ScanReader.Folders, TimeSpan.Zero);
         Assert.Equal(new[] { a, b, c }, t.Children(t.Root));
         Assert.Equal(new[] { deep, other }, t.Children(a));
@@ -175,9 +156,9 @@ public class DiskTreeTests
     {
         // The treemap asks for the group of every file it draws, each time its layout is built.
         var bl = new DiskTree.Builder(@"C:\");
-        var mp4 = bl.AddFile(bl.Root, "Clip.MP4", 1, -1, T, EntryFlags.None);
-        var none = bl.AddFile(bl.Root, "README", 1, -1, T, EntryFlags.None);
-        var odd = bl.AddFile(bl.Root, "x.unknownext", 1, -1, T, EntryFlags.None);
+        var mp4 = bl.AddFile(bl.Root, "Clip.MP4", 1, T, EntryFlags.None);
+        var none = bl.AddFile(bl.Root, "README", 1, T, EntryFlags.None);
+        var odd = bl.AddFile(bl.Root, "x.unknownext", 1, T, EntryFlags.None);
         var t = bl.Build(ScanReader.Folders, TimeSpan.Zero);
         Assert.Equal(FileGroup.Video, t.Group(mp4));
         Assert.Equal(FileGroup.Other, t.Group(none));
@@ -201,7 +182,7 @@ public class DiskTreeTests
     {
         var bl = new DiskTree.Builder(@"C:\");
         var users = bl.AddFolder(bl.Root, "Users", T, EntryFlags.Folder);
-        var x = bl.AddFile(users, "x.txt", 1, 1, T, EntryFlags.None);
+        var x = bl.AddFile(users, "x.txt", 1, T, EntryFlags.None);
         var t = bl.Build(ScanReader.Folders, TimeSpan.Zero);
 
         Assert.Equal(@"C:\Users\x.txt", t.FullPath(x));
@@ -214,9 +195,9 @@ public class DiskTreeTests
     public void TypeTotalsGroupByExtension()
     {
         var bl = new DiskTree.Builder(@"C:\");
-        var a = bl.AddFile(bl.Root, "a.MP4", 100, -1, T, EntryFlags.None);
-        bl.AddFile(bl.Root, "b.mp4", 50, -1, T, EntryFlags.None);
-        bl.AddFile(bl.Root, "c.zip", 70, -1, T, EntryFlags.None);
+        var a = bl.AddFile(bl.Root, "a.MP4", 100, T, EntryFlags.None);
+        bl.AddFile(bl.Root, "b.mp4", 50, T, EntryFlags.None);
+        bl.AddFile(bl.Root, "c.zip", 70, T, EntryFlags.None);
         var t = bl.Build(ScanReader.Folders, TimeSpan.Zero);
 
         Assert.Equal(

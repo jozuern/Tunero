@@ -498,17 +498,13 @@ public sealed class SystemDisplayManager : IDisplayManager
         return Native.EnumDisplaySettingsEx(gdiName, -1 /* ENUM_CURRENT_SETTINGS */, ref dm, 0) ? (int)dm.dmDisplayFrequency : null;
     }
 
-    public void SetMode(string gdiName, int width, int height, int refreshHz) => Change(gdiName, width, height, refreshHz);
+    public string? NameOf(string monitorDevicePath) => Hardware.Probes.DisplayProbe.NameOf(monitorDevicePath);
 
-    public void SetRefresh(string gdiName, int refreshHz) => Change(gdiName, null, null, refreshHz);
-
-    private static void Change(string gdiName, int? width, int? height, int refreshHz)
+    public void SetRefresh(string gdiName, int refreshHz)
     {
         var dm = new Native.DEVMODE { dmDeviceName = "", dmFormName = "", dmSize = (ushort)Marshal.SizeOf<Native.DEVMODE>() };
         if (!Native.EnumDisplaySettingsEx(gdiName, -1, ref dm, 0)) throw new InvalidOperationException($"Display {gdiName} not found");
-        // Without a width and height the current ones stay (EnumDisplaySettingsEx filled them in).
-        if (width is { } w) dm.dmPelsWidth = (uint)w;
-        if (height is { } h) dm.dmPelsHeight = (uint)h;
+        // Width and height stay the current ones (EnumDisplaySettingsEx filled them in).
         dm.dmDisplayFrequency = (uint)refreshHz;
         dm.dmFields = NativeWrite.DmPelsWidth | NativeWrite.DmPelsHeight | NativeWrite.DmDisplayFrequency;
         var result = NativeWrite.ChangeDisplaySettingsEx(gdiName, ref dm, IntPtr.Zero, NativeWrite.CdsUpdateRegistry, IntPtr.Zero);
@@ -661,7 +657,7 @@ public static class SystemNotify
             Processes = processes,
             PowerMode = new SystemPowerModeManager(),
             Devices = new SystemDeviceManager(),
-            Network = new SystemNetworkManager(),
+            Network = new SystemNetworkManager(registry),
             MemoryAgent = new SystemMemoryAgent(),
             Nvidia = new SystemNvidiaSettings(),
             Accessibility = new SystemAccessibilitySettings(userSid),

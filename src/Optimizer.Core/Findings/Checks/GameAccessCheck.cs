@@ -26,8 +26,13 @@ public sealed class GameAccessCheck : IFindingCheck
             // A TPM 2.0 that Windows reports as not ready (disabled or not provisioned) cannot be relied on: unknown, not yes.
             "tpm2" => fw.TpmPresent switch
             {
-                TriState.Yes when fw.TpmReady == TriState.No => fw.TpmSpecVersion?.TrimStart().StartsWith('2') == true ? TriState.Unknown : TriState.No,
-                TriState.Yes => fw.TpmSpecVersion?.TrimStart().StartsWith('2') == true ? TriState.Yes : TriState.No,
+                // A version that could not be read is unknown too: only a TPM known to be 1.x is not a TPM 2.0.
+                TriState.Yes => fw.TpmSpecVersion?.TrimStart() switch
+                {
+                    ['2', ..] => fw.TpmReady == TriState.No ? TriState.Unknown : TriState.Yes,
+                    ['1', ..] => TriState.No,
+                    _ => TriState.Unknown,
+                },
                 TriState.No => TriState.No,
                 _ => TriState.Unknown,
             },
@@ -43,6 +48,7 @@ public sealed class GameAccessCheck : IFindingCheck
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         var fw = p.Firmware;
+        // Null: the software could not be read, so whether an anti-cheat is installed is unknown.
         var installed = p.Software?.AntiCheats ?? [];
         var signatures = installed
             .Select(a => (Presence: a, Sig: c.AntiCheat.AntiCheats.FirstOrDefault(s => s.Id == a.Id)))
@@ -79,7 +85,7 @@ public sealed class GameAccessCheck : IFindingCheck
         else if (signatures.Any(x => x.Sig!.Required.Count > 0)) status = FindingStatus.Ok;
         else status = baseline switch
         {
-            TriState.Yes => FindingStatus.Ok,
+            TriState.Yes => p.Software is null ? FindingStatus.Unknown : FindingStatus.Ok,
             TriState.No => FindingStatus.Info,
             _ => FindingStatus.Unknown,
         };
@@ -114,13 +120,13 @@ public sealed class GameAccessCheck : IFindingCheck
             [
                 new("fact.uefi", fw is null ? "@unknown" : fw.IsUefi ? "@yes" : "@no"),
                 new("fact.secureBoot", fw is null ? "@unknown" : Tri(fw.SecureBoot)),
-                new("fact.tpm", fw is null ? "@unknown" : fw.TpmPresent == TriState.Yes ? $"{fw.TpmSpecVersion}" : Tri(fw.TpmPresent)),
+                new("fact.tpm", fw is null ? "@unknown" : fw.TpmPresent == TriState.Yes ? fw.TpmSpecVersion ?? "@unknown" : Tri(fw.TpmPresent)),
                 new("fact.tpmReady", fw is null ? "@unknown" : Tri(fw.TpmReady)),
                 new("fact.vbs", fw is null ? "@unknown" : fw.VbsStatus switch { 2 => "@running", 1 => "@configured", 0 => "@off", _ => "@unknown" }),
                 new("fact.hvci", fw is null || fw.VbsStatus < 0 ? "@unknown" : fw.HvciRunning ? "@running" : "@off"),
                 new("fact.iommu", fw is null ? "@unknown" : fw.DmaProtectionAvailable ? "@available" : "@unknown"),
                 new("fact.systemDiskStyle", FactValues.PartitionStyle(fw?.SystemDiskPartitionStyle)),
-                new("fact.antiCheats", installed.Count == 0 ? "@none" : string.Join(", ", installed.Select(a => a.DisplayName))),
+                new("fact.antiCheats", p.Software is null ? "@unknown" : installed.Count == 0 ? "@none" : string.Join(", ", installed.Select(a => a.DisplayName))),
                 .. missingRequired.Select(kv => new Fact($"fact.required.{kv.Key}", string.Join(", ", kv.Value))),
                 .. missingSometimes.Select(kv => new Fact($"fact.sometimes.{kv.Key}", string.Join(", ", kv.Value))),
             ],

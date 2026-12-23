@@ -93,7 +93,7 @@ public sealed unsafe partial class EnumerationScanner(int threads = 4, long? use
                     }
                     else
                     {
-                        builder.AddFile(self, e.Name, e.Size, -1, e.Write, e.Flags);
+                        builder.AddFile(self, e.Name, e.Size, e.Write, e.Flags);
                         files++;
                         bytes += e.Size;
                         if (files >= nextReport) { nextReport = files + ReportEvery; Report(); }

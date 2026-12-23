@@ -53,14 +53,13 @@ public sealed class DiskTree
     private readonly string[] _name;
     private readonly int[] _parent;
     private readonly long[] _size;
-    private readonly long[] _allocated;
     private readonly int[] _files;
     private readonly DateTime[] _lastWrite;
     private readonly EntryFlags[] _flags;
     private readonly bool[] _removed;
     private readonly List<int>?[] _children;
 
-    private DiskTree(string rootPath, int count, string[] name, int[] parent, long[] size, long[] allocated, int[] files,
+    private DiskTree(string rootPath, int count, string[] name, int[] parent, long[] size, int[] files,
         DateTime[] lastWrite, EntryFlags[] flags, List<int>?[] children, ScanReader reader, TimeSpan elapsed, int lost,
         long cloudOnlyBytes, int cloudOnlyFiles)
     {
@@ -68,7 +67,7 @@ public sealed class DiskTree
         CloudOnlyFiles = cloudOnlyFiles;
         RootPath = rootPath;
         Count = count;
-        _name = name; _parent = parent; _size = size; _allocated = allocated; _files = files;
+        _name = name; _parent = parent; _size = size; _files = files;
         _lastWrite = lastWrite; _flags = flags; _children = children;
         _removed = new bool[name.Length];
         Reader = reader;
@@ -99,8 +98,6 @@ public sealed class DiskTree
     public string Name(int i) => _name[i];
     public int Parent(int i) => _parent[i];
     public long Size(int i) => _size[i];
-    /// <summary>Space on disk; -1 when unknown for this entry or any entry below it.</summary>
-    public long Allocated(int i) => _allocated[i];
     /// <summary>1 for a file (0 for one that is online only); for a folder the number of files below it (folders are not counted).</summary>
     public int Files(int i) => _files[i];
     public DateTime LastWriteUtc(int i) => _lastWrite[i];
@@ -134,14 +131,11 @@ public sealed class DiskTree
     {
         if (i == Root || _removed[i]) return;
         var size = _size[i];
-        var allocated = _allocated[i];
         var files = IsCloudOnlyFile(i) ? 0 : _files[i];
         for (var p = _parent[i]; p >= 0; p = _parent[p])
         {
             _size[p] -= size;
             _files[p] -= files;
-            // An unknown ancestor stays unknown: the other unknown entries are not tracked.
-            if (_allocated[p] >= 0 && allocated >= 0) _allocated[p] -= allocated;
         }
         _children[_parent[i]]!.Remove(i);
         MarkRemoved(i);
@@ -227,7 +221,6 @@ public sealed class DiskTree
         private string[] _name;
         private int[] _parent;
         private long[] _size;
-        private long[] _allocated;
         private DateTime[] _lastWrite;
         private EntryFlags[] _flags;
         private int _count;
@@ -240,31 +233,29 @@ public sealed class DiskTree
             _name = new string[capacity];
             _parent = new int[capacity];
             _size = new long[capacity];
-            _allocated = new long[capacity];
             _lastWrite = new DateTime[capacity];
             _flags = new EntryFlags[capacity];
-            Append(-1, rootPath, 0, 0, default, EntryFlags.Folder);
+            Append(-1, rootPath, 0, default, EntryFlags.Folder);
         }
 
         public int Root => 0;
 
         public int AddFolder(int parent, string name, DateTime lastWriteUtc, EntryFlags flags) =>
-            Append(parent, name, 0, 0, lastWriteUtc, flags | EntryFlags.Folder);
+            Append(parent, name, 0, lastWriteUtc, flags | EntryFlags.Folder);
 
-        /// <param name="allocated">Space on disk, -1 when unknown.</param>
         /// <remarks>An online-only file (<see cref="EntryFlags.CloudOnly"/>) is kept with 0 bytes: see <see cref="DiskTree.CloudOnlyBytes"/>.</remarks>
-        public int AddFile(int parent, string name, long size, long allocated, DateTime lastWriteUtc, EntryFlags flags)
+        public int AddFile(int parent, string name, long size, DateTime lastWriteUtc, EntryFlags flags)
         {
-            if ((flags & EntryFlags.CloudOnly) == 0) return Append(parent, name, size, allocated, lastWriteUtc, flags & ~EntryFlags.Folder);
+            if ((flags & EntryFlags.CloudOnly) == 0) return Append(parent, name, size, lastWriteUtc, flags & ~EntryFlags.Folder);
             _cloudOnlyBytes += Math.Max(0, size);
             _cloudOnlyFiles++;
-            return Append(parent, name, 0, 0, lastWriteUtc, flags & ~EntryFlags.Folder);
+            return Append(parent, name, 0, lastWriteUtc, flags & ~EntryFlags.Folder);
         }
 
         private long _cloudOnlyBytes;
         private int _cloudOnlyFiles;
 
-        /// <summary>Sums sizes, allocated space and file counts bottom-up and orders children by size, largest first. Once only.</summary>
+        /// <summary>Sums sizes and file counts bottom-up and orders children by size, largest first. Once only.</summary>
         public DiskTree Build(ScanReader reader, TimeSpan elapsed, int lost = 0) => Build(reader, () => elapsed, lost);
 
         /// <summary>As <see cref="Build(ScanReader, TimeSpan, int)"/>, with the time read when the tree is done, so it includes the summing and sorting.</summary>
@@ -274,7 +265,6 @@ public sealed class DiskTree
         {
             var n = _count;
             var size = Fit(_size, n);
-            var allocated = Fit(_allocated, n);
             var files = new int[n];
             var children = new List<int>?[n];
             // Each folder's list made once at its final size: millions of entries leave no grown-out lists behind.
@@ -282,7 +272,7 @@ public sealed class DiskTree
             for (var i = 1; i < n; i++) childCount[_parent[i]]++;
             for (var i = 0; i < n; i++)
             {
-                if ((_flags[i] & EntryFlags.Folder) != 0) { children[i] = new List<int>(childCount[i]); size[i] = 0; allocated[i] = 0; }
+                if ((_flags[i] & EntryFlags.Folder) != 0) { children[i] = new List<int>(childCount[i]); size[i] = 0; }
                 else files[i] = (_flags[i] & EntryFlags.CloudOnly) == 0 ? 1 : 0;
             }
             // Parents precede children, so one reverse pass finishes every folder before it is added to its own parent.
@@ -292,13 +282,12 @@ public sealed class DiskTree
                 children[p]!.Add(i);
                 size[p] += size[i];
                 files[p] += files[i];
-                allocated[p] = allocated[p] < 0 || allocated[i] < 0 ? -1 : allocated[p] + allocated[i];
             }
             // Largest first, then in the order added; sorted in place.
             Comparison<int> bySize = (a, b) => size[a] != size[b] ? size[b].CompareTo(size[a]) : a.CompareTo(b);
             foreach (var list in children)
                 if (list is { Count: > 1 }) list.Sort(bySize);
-            return new DiskTree(_rootPath, n, Fit(_name, n), Fit(_parent, n), size, allocated, files, Fit(_lastWrite, n),
+            return new DiskTree(_rootPath, n, Fit(_name, n), Fit(_parent, n), size, files, Fit(_lastWrite, n),
                 Fit(_flags, n), children, reader, elapsed(), lost, _cloudOnlyBytes, _cloudOnlyFiles);
         }
 
@@ -308,16 +297,16 @@ public sealed class DiskTree
         /// </summary>
         private static T[] Fit<T>(T[] array, int n) => array.Length - n <= n / 8 ? array : array[..n];
 
-        private int Append(int parent, string name, long size, long allocated, DateTime lastWrite, EntryFlags flags)
+        private int Append(int parent, string name, long size, DateTime lastWrite, EntryFlags flags)
         {
             if (_count == _name.Length)
             {
                 var cap = _count * 2;
                 Array.Resize(ref _name, cap); Array.Resize(ref _parent, cap); Array.Resize(ref _size, cap);
-                Array.Resize(ref _allocated, cap); Array.Resize(ref _lastWrite, cap); Array.Resize(ref _flags, cap);
+                Array.Resize(ref _lastWrite, cap); Array.Resize(ref _flags, cap);
             }
             var i = _count++;
-            _name[i] = name; _parent[i] = parent; _size[i] = size; _allocated[i] = allocated;
+            _name[i] = name; _parent[i] = parent; _size[i] = size;
             _lastWrite[i] = lastWrite; _flags[i] = flags;
             return i;
         }

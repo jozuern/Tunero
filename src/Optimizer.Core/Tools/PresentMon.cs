@@ -53,8 +53,11 @@ public static class PresentMon
         name.Length is > 4 and < 128 && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
         name.All(c => char.IsLetterOrDigit(c) || c is '.' or '-' or '_' or ' ' or '(' or ')');
 
+    /// <summary>This app's own trace session: with PresentMon's default name, a capture would stop the one of another tool.</summary>
+    private const string Session = "--session_name \"Tunero PresentMon\"";
+
     public static string Arguments(string processName, string csv, int seconds) =>
-        $"--process_name \"{processName}\" --output_file \"{csv}\" --timed {seconds} --terminate_after_timed --stop_existing_session --no_console_stats --v1_metrics";
+        $"{Session} --process_name \"{processName}\" --output_file \"{csv}\" --timed {seconds} --terminate_after_timed --stop_existing_session --no_console_stats --v1_metrics";
 
     /// <summary>
     /// Captures one run of the running game. Needs administrator rights (ETW). PresentMon ends itself after
@@ -77,6 +80,11 @@ public static class PresentMon
                 if (Convert.ToHexString(SHA256.HashData(hold)) != Sha256) throw new InvalidDataException("PresentMon hash mismatch");
                 code = await processes.RunAsync(exe, Arguments(processName, csv, seconds), TimeSpan.FromSeconds(seconds) + ToolTimeouts.CaptureGrace, ct, lines,
                     new RunOptions { Started = hold.Dispose });
+            }
+            catch (Exception ex) when (ex is OperationCanceledException or TimeoutException)
+            {
+                await StopSessionAsync(processes, exe);
+                throw;
             }
             finally
             {
@@ -101,6 +109,26 @@ public static class PresentMon
             {
                 Log.Warn("presentmon", $"capture file not deleted: {ex.Message}");
             }
+        }
+    }
+
+    /// <summary>
+    /// Stops the trace session of a capture that was ended from outside. Windows keeps such a session when its program is
+    /// gone, and the graphics events would go on being recorded, for nobody, until the next capture or restart.
+    /// </summary>
+    private static async Task StopSessionAsync(IProcessRunner processes, string exe)
+    {
+        try
+        {
+            using var hold = new FileStream(exe, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (Convert.ToHexString(SHA256.HashData(hold)) != Sha256) throw new InvalidDataException("PresentMon hash mismatch");
+            var code = await processes.RunAsync(exe, $"{Session} --terminate_existing_session", TimeSpan.FromSeconds(15), CancellationToken.None, null,
+                new RunOptions { Started = hold.Dispose });
+            Log.Debug("presentmon", $"trace session of the ended capture stopped (exit {code})");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or TimeoutException or System.ComponentModel.Win32Exception)
+        {
+            Log.Warn("presentmon", $"trace session of the ended capture not stopped: {ex.Message}");
         }
     }
 

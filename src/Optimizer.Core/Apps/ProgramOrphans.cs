@@ -52,8 +52,11 @@ public static class ProgramOrphans
                     if (app?.GetValue(value) is string s && s.Trim().Length > 0) names.Add(s);
             });
         }
-        // MSI packages often record no install location (7-Zip's): the files they registered say where they live.
-        paths.AddRange(ProgramLeftovers.MsiFolders(registry, productCodes).Values);
+        // MSI packages often record no install location (7-Zip's): the files they registered say where they live. Their
+        // common folder, and the files themselves for a product with files in several program folders.
+        var msi = ProgramLeftovers.MsiPaths(registry, productCodes);
+        paths.AddRange(ProgramLeftovers.MsiFolders(msi).Values);
+        foreach (var p in ProgramLeftovers.MsiEvidence(msi.Values.SelectMany(files => files))) AddPath(paths, p);
         // Programs started by name (App Paths) and COM servers other programs load.
         ReadEach(registry, Hive.Machine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths", (key, sub) =>
         {

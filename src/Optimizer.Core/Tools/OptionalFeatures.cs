@@ -29,6 +29,12 @@ public sealed class FeatureEntry : IBilingual
     /// <summary>"off" = recommended off (e.g. SMB1), "on" = needed by games when off, null = your choice.</summary>
     public string? Recommend { get; init; }
 
+    /// <summary>
+    /// The feature this one lies under when Windows has that one off by default: turning this one on turns it on too, so
+    /// the change records and undoes both.
+    /// </summary>
+    public string? Parent { get; init; }
+
     public string Label(string lang) => Bilingual.Pick(lang, Title, TitleDe);
 }
 
@@ -51,6 +57,10 @@ public sealed partial class OptionalFeatureAction : TweakAction
     public override StoredValue? Read(ActionContext c) => ReadState(c.Processes, Feature) is { } s ? new StoredValue(true, "feature", s) : null;
 
     public override void Apply(ActionContext c) => Set(c.Processes, Feature, Enabled);
+
+    /// <summary>A parent feature that was on already was not changed: nothing to restore, and no DISM run of minutes for it.</summary>
+    public override RestoreOutcome RestoreIfUnchanged(ActionContext c, StoredValue original, StoredValue? applied) =>
+        applied?.SameAs(original) == true ? RestoreOutcome.Restored : base.RestoreIfUnchanged(c, original, applied);
 
     /// <summary>
     /// Back to the original state. A feature that was on is turned on again without /All first: its parent features were
@@ -168,7 +178,10 @@ public sealed partial class OptionalFeatureAction : TweakAction
         Restart = true,
         Verify = "afterRestart",
         Hidden = true,
-        Actions = [new OptionalFeatureAction { Feature = f.Name, Enabled = enabled }],
+        // The parent first: an undo goes backwards, so the feature is off before its parent.
+        Actions = enabled && f.Parent is { } parent
+            ? [new OptionalFeatureAction { Feature = parent, Enabled = true }, new OptionalFeatureAction { Feature = f.Name, Enabled = true }]
+            : [new OptionalFeatureAction { Feature = f.Name, Enabled = enabled }],
         Sources = ["https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/enable-or-disable-windows-features-using-dism"],
     };
 }

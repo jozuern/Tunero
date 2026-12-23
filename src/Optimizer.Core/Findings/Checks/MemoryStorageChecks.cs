@@ -306,6 +306,7 @@ public sealed class GamesOnHddCheck : IFindingCheck
 
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
+        if (p.Software is null && p.ProbeFailed("Software")) yield return Finding.NotRead(Id);
         if (p.Software is null || p.Software.GameLibraryPaths.Count == 0) yield break;
         if (p.Storage is null || p.Storage.DisksUnread)
         {

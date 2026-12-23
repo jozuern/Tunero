@@ -181,6 +181,69 @@ public class DohTests
         Assert.All(fx.Processes.Calls.Where(c => c.Contains("Set-DnsClientDohServerAddress")), c => Assert.Contains("$ErrorActionPreference='Stop'", c));
     }
 
+    private static async Task<Tweaks.TweakDefinition> AppliedDoh(EngineFixture fx)
+    {
+        var t = new Tweaks.TweakDefinition
+        {
+            Id = "test.doh", Category = "Test", Hidden = true, Impact = new Tweaks.ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
+            Actions = [new Actions.DohAutoUpgradeAction { Servers = ["1.1.1.1", "8.8.8.8", "9.9.9.9"] }],
+        };
+        var facts = new Tweaks.Facts().Set("os.build", 26300).Set("elevated", true);
+        Assert.Equal(Tweaks.ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, facts, new Tweaks.ApplyOptions { ExpertMode = true, ContinueWithoutRestorePoint = true })).Outcome);
+        return t;
+    }
+
+    /// <summary>One server turned off by hand since: the others were changed by the app and go back.</summary>
+    [Fact]
+    public async Task UndoRestoresTheServersNobodyChangedSince()
+    {
+        using var fx = new EngineFixture();
+        var state = new DohState(fx);
+        state.Servers["8.8.8.8"] = false;
+        var t = await AppliedDoh(fx);
+        state.Servers["8.8.8.8"] = false;
+        Assert.True(fx.Engine.Revert(t).Success);
+        Assert.All(state.Servers.Values, Assert.False);
+        Assert.Null(fx.Store.Get(t.Id));
+    }
+
+    /// <summary>A server removed from Windows' list has nothing to restore and does not fail the undo of the others.</summary>
+    [Fact]
+    public async Task UndoSkipsAServerWindowsNoLongerLists()
+    {
+        using var fx = new EngineFixture();
+        var state = new DohState(fx);
+        fx.Processes.Handler = (f, a) => a.Contains("'9.9.9.9'") && !state.Servers.ContainsKey("9.9.9.9") ? (1, "not found") : state.Handle(f, a);
+        var t = await AppliedDoh(fx);
+        state.Servers.Remove("9.9.9.9");
+        Assert.True(fx.Engine.Revert(t).Success);
+        Assert.False(state.Servers["1.1.1.1"]);
+        Assert.True(state.Servers["8.8.8.8"]); // was on before
+        Assert.Null(fx.Store.Get(t.Id));
+    }
+
+    /// <summary>The list cannot be read, or one server fails: the backup stays, and the next undo finishes the rest.</summary>
+    [Fact]
+    public async Task AnUndoThatFailedForOneServerCanBeRepeated()
+    {
+        using var fx = new EngineFixture();
+        var state = new DohState(fx);
+        var t = await AppliedDoh(fx);
+
+        fx.Network.Doh = null;
+        Assert.False(fx.Engine.Revert(t).Success);
+        fx.Network.Doh = state.Servers;
+
+        fx.Processes.Handler = (f, a) => a.Contains("'9.9.9.9'") ? (1, "access denied") : state.Handle(f, a);
+        Assert.False(fx.Engine.Revert(t).Success);
+        Assert.False(state.Servers["1.1.1.1"]);
+
+        fx.Processes.Handler = state.Handle;
+        Assert.True(fx.Engine.Revert(t).Success);
+        Assert.False(state.Servers["9.9.9.9"]);
+        Assert.True(state.Servers["8.8.8.8"]);
+    }
+
     /// <summary>Every DoH server in the catalog is a valid IP address (a typo would be dropped silently).</summary>
     [Fact]
     public void CatalogServersAreAddresses()

@@ -61,13 +61,14 @@ public sealed class NvidiaDrsAction : TweakAction
 
     /// <summary>
     /// Without the NVIDIA driver (uninstalled, another graphics card) there is nothing to restore. With the driver installed
-    /// but not answering (a driver update or a reset in progress) the undo fails, so the backup and its original stay.
+    /// but not answering (a driver update or a reset in progress) the undo fails, so the backup and its original stay. The
+    /// app asks the driver's library for its settings once per start, so the way out is a restart of Tunero.
     /// </summary>
     public override void Restore(ActionContext c, StoredValue original)
     {
         if (!c.Nvidia.Available)
         {
-            if (c.Nvidia.DriverInstalled) throw new InvalidOperationException("The NVIDIA driver settings do not answer right now (a driver update or a restart may be pending). Undo again later.");
+            if (c.Nvidia.DriverInstalled) throw new InvalidOperationException("The NVIDIA driver settings do not answer (a driver update or a restart may be pending). When it is done, restart Tunero and undo again.");
             return;
         }
         c.Nvidia.Write(Profile, SettingId, original.Existed && uint.TryParse(original.Data, CultureInfo.InvariantCulture, out var v) ? v : null);
@@ -535,7 +536,7 @@ public sealed class SystemMemoryAgent : IMemoryAgent
     }
 }
 
-public sealed class SystemNetworkManager : INetworkManager
+public sealed class SystemNetworkManager(IRegistryRoots registry) : INetworkManager
 {
     /// <summary>
     /// MSFT_DNSClientDohServerAddress, the class behind Get-DnsClientDohServerAddress: read directly instead of starting
@@ -560,6 +561,32 @@ public sealed class SystemNetworkManager : INetworkManager
     public void SetDns(string interfaceGuid, string[]? servers)
     {
         if (!Guid.TryParse(interfaceGuid, out var g)) throw new ArgumentException($"Invalid interface id {interfaceGuid}");
+        Finish(registry, g, servers, SetOnActiveAdapter(g, servers));
+        Log.Info("dns", $"{g:B}: {(servers is null ? "DHCP" : string.Join(", ", servers))}");
+    }
+
+    /// <summary>SetDNSServerSearchOrder's "IP not enabled on adapter": the adapter is there, but not connected.</summary>
+    internal const uint IpNotEnabled = 84;
+
+    /// <summary>
+    /// What is left after the WMI call, whose return code is <paramref name="code"/> (null: WMI has no connected adapter
+    /// with this id). WMI sets the servers only on a connected adapter. For one that is disconnected or unplugged they go
+    /// straight into its TCP/IP key, which stays and which Windows reads when the interface comes up: an undo must not
+    /// leave the changed servers there, or fail for good because a dock is no longer used.
+    /// </summary>
+    internal static void Finish(IRegistryRoots registry, Guid adapter, string[]? servers, uint? code)
+    {
+        // 0 = done, 1 = done but needs a restart (documented return codes of the method).
+        if (code is 0 or 1) return;
+        if (code is not (null or IpNotEnabled)) throw new InvalidOperationException($"SetDNSServerSearchOrder returned {code}");
+        using var key = registry.Open(Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter:B}", writable: true)
+            ?? throw new InvalidOperationException($"Adapter {adapter:B} not found");
+        key.SetValue("NameServer", servers is null ? "" : string.Join(",", servers), Microsoft.Win32.RegistryValueKind.String);
+    }
+
+    /// <summary>The method's return code; null when WMI has no row for the adapter or it is not connected.</summary>
+    private static uint? SetOnActiveAdapter(Guid g, string[]? servers)
+    {
         // Time limits on connect, query and call: a hung WMI service fails the change instead of blocking it for good.
         var timeout = SystemMemoryAgent.WmiTimeout;
         var scope = new ManagementScope(@"root\cimv2", new ConnectionOptions { Timeout = timeout });
@@ -568,16 +595,13 @@ public sealed class SystemNetworkManager : INetworkManager
         foreach (var o in searcher.Get())
         {
             using var mo = (ManagementObject)o;
+            if (mo["IPEnabled"] is false) return null;
             using var input = mo.GetMethodParameters("SetDNSServerSearchOrder");
             input["DNSServerSearchOrder"] = servers;
             using var output = mo.InvokeMethod("SetDNSServerSearchOrder", input, new InvokeMethodOptions { Timeout = timeout });
-            var code = Convert.ToUInt32(output?["ReturnValue"], CultureInfo.InvariantCulture);
-            // 0 = done, 1 = done but needs a restart (documented return codes of the method).
-            if (code is not (0 or 1)) throw new InvalidOperationException($"SetDNSServerSearchOrder returned {code}");
-            Log.Info("dns", $"{g:B}: {(servers is null ? "DHCP" : string.Join(", ", servers))}");
-            return;
+            return Convert.ToUInt32(output?["ReturnValue"], CultureInfo.InvariantCulture);
         }
-        throw new InvalidOperationException($"Adapter {interfaceGuid} not found");
+        return null;
     }
 }
 

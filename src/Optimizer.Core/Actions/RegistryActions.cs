@@ -292,19 +292,44 @@ public sealed class RegistryBinaryBitsAction : TweakAction
     /// <summary>Only our bits count: Windows or the user may have changed other bits of the same value since.</summary>
     public override bool IsStillApplied(ActionContext c, StoredValue applied) => State(c) == ActionState.Applied;
 
+    /// <summary>
+    /// Bit by bit: one visual effect the user turned back on since keeps its state, and the others, which are still as this
+    /// app wrote them, go back. Nothing is written when none of them is.
+    /// </summary>
+    public override RestoreOutcome RestoreIfUnchanged(ActionContext c, StoredValue original, StoredValue? applied)
+    {
+        if (applied is null || IsStillApplied(c, applied)) return base.RestoreIfUnchanged(c, original, applied);
+        if (Current(c) is not { } bytes || original is not { Existed: true, Data: { } data }) return RestoreOutcome.ChangedSince;
+        var before = Convert.FromHexString(data);
+        var set = Mask(Set);
+        var clear = Mask(Clear);
+        // The bits this app changed (the original had them the other way) that still are the way it wrote them, and the
+        // bits that were the same before and were changed since.
+        var ours = new byte[bytes.Length];
+        var theirs = false;
+        for (var i = 0; i < ours.Length; i++)
+        {
+            ours[i] = (byte)((At(set, i) & bytes[i] & ~At(before, i)) | (At(clear, i) & ~bytes[i] & At(before, i)));
+            theirs |= ((At(set, i) | At(clear, i)) & ~ours[i] & (bytes[i] ^ At(before, i))) != 0;
+        }
+        if (ours.All(b => b == 0)) return RestoreOutcome.ChangedSince;
+        PutBack(c, bytes, before, ours);
+        return theirs ? RestoreOutcome.PartlyRestored : RestoreOutcome.Restored;
+    }
+
     /// <summary>Puts back only the masked bits from the original; every other bit keeps its current state.</summary>
     public override void Restore(ActionContext c, StoredValue original)
     {
         if (Current(c) is not { } bytes || original is not { Existed: true, Data: { } data }) return;
-        var before = Convert.FromHexString(data);
         var set = Mask(Set);
         var clear = Mask(Clear);
-        var result = (byte[])bytes.Clone();
-        for (var i = 0; i < result.Length; i++)
-        {
-            var mask = (byte)(At(set, i) | At(clear, i));
-            result[i] = (byte)((result[i] & ~mask) | (At(before, i) & mask));
-        }
+        PutBack(c, bytes, Convert.FromHexString(data), [.. Enumerable.Range(0, bytes.Length).Select(i => (byte)(At(set, i) | At(clear, i)))]);
+    }
+
+    private void PutBack(ActionContext c, byte[] current, byte[] before, byte[] mask)
+    {
+        var result = new byte[current.Length];
+        for (var i = 0; i < result.Length; i++) result[i] = (byte)((current[i] & ~mask[i]) | (At(before, i) & mask[i]));
         RegistryValue.Write(c.Registry, Hive, Path, Name, "binary", Convert.ToHexString(result));
     }
 }

@@ -67,8 +67,16 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
 {
     // True in the flow that holds the lock and in the tasks it starts (AsyncLocal flows into awaits and Task.Run, never
     // back out or into a flow that started elsewhere): a change inside it uses the hold instead of taking the lock again,
-    // which the lock file would refuse even in the same process.
-    private readonly AsyncLocal<bool> _holding = new();
+    // which the lock file would refuse even in the same process. The hold is an object, not a flag: a task that goes on
+    // after the change (the rescan it starts) keeps its own copy of the value and has to see that the hold has ended.
+    private readonly AsyncLocal<Hold?> _hold = new();
+
+    private sealed class Hold
+    {
+        public volatile bool Active = true;
+    }
+
+    private bool IsHolding => _hold.Value is { Active: true };
 
     /// <summary>
     /// Runs <paramref name="work"/> as the only change on this PC: takes the lock, waiting up to <paramref name="wait"/>
@@ -77,14 +85,15 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     /// </summary>
     public async Task<bool> ExclusiveAsync(Func<Task> work, TimeSpan wait = default)
     {
-        if (_holding.Value)
+        if (IsHolding)
         {
             await work();
             return true;
         }
         using var held = wait > TimeSpan.Zero ? await Task.Run(() => changeLock.TryAcquire(wait)) : changeLock.TryAcquire(wait);
         if (held is null) return false;
-        _holding.Value = true;
+        var hold = new Hold();
+        _hold.Value = hold;
         try
         {
             await work();
@@ -92,7 +101,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         }
         finally
         {
-            _holding.Value = false;
+            hold.Active = false;
+            _hold.Value = null;
         }
     }
 
@@ -104,7 +114,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     public bool NoteKept(IReadOnlyCollection<string> tweakIds)
     {
         if (tweakIds.Count == 0) return true;
-        if (_holding.Value)
+        if (IsHolding)
         {
             engine.NoteKept(tweakIds);
             return true;

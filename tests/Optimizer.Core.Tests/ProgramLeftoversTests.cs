@@ -45,6 +45,77 @@ public class ProgramLeftoversTests : IDisposable
         Assert.Null(ProgramLeftovers.CommonFolder([]));
     }
 
+    /// <summary>Windows Installer writes a '?' in place of the backslash's next character for a shared component: "C:\?Program Files\...".</summary>
+    [Fact]
+    public void PathsOfSharedWindowsInstallerComponentsCountAsTheirRealFolder()
+    {
+        using var registry = new SandboxRegistry();
+        const string components = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\UserData\S-1-5-18\Components";
+        var packed = ProgramLeftovers.PackedGuid(Code)!;
+        RegistryValue.Write(registry, Hive.Machine, $@"{components}\S1", packed, "string", @"C:\?Program Files\Vendor\App\shared.dll");
+        RegistryValue.Write(registry, Hive.Machine, $@"{components}\S2", packed, "string", @"C:\Program Files\Vendor\App\app.exe");
+        Assert.Equal(@"C:\Program Files\Vendor\App", ProgramLeftovers.MsiFolders(registry, [Code])[Code]);
+    }
+
+    /// <summary>
+    /// A product with files in two top folders has no common folder, but it is installed: every folder with a file of it is
+    /// in use. A shared folder it registered as such (Common Files) does not protect everything else in there.
+    /// </summary>
+    [Fact]
+    public void AnInstalledProductWithFilesInTwoTopFoldersIsInUseInBoth()
+    {
+        using var registry = new SandboxRegistry();
+        const string components = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Installer\UserData\S-1-5-18\Components";
+        RegistryValue.Write(registry, Hive.Machine, $@"{Uninstall}\{Code}", "DisplayName", "string", "B");
+        var packed = ProgramLeftovers.PackedGuid(Code)!;
+        string[] paths =
+        [
+            @"C:\Program Files\Vendor\b.exe", @"C:\?Windows\System32\b.dll", @"C:\Program Files\Folder Only\", @"C:\Program Files\Common Files\",
+            @"C:\Program Files\Common Files\b.dll", @"C:\ProgramData\Microsoft\",
+        ];
+        for (var i = 0; i < paths.Length; i++) RegistryValue.Write(registry, Hive.Machine, $@"{components}\C{i}", packed, "string", paths[i]);
+        var roots = new LeftoverRoots([@"C:\Program Files", @"C:\ProgramData"], [], []);
+        var used = ProgramOrphans.ReadEvidence(registry, []).Paths;
+        Assert.False(ProgramLeftovers.MayOffer(@"C:\Program Files\Vendor", roots, used));
+        Assert.False(ProgramLeftovers.MayOffer(@"C:\Program Files\Folder Only", roots, used));
+        Assert.False(ProgramLeftovers.MayOffer(@"C:\Program Files\Folder Only\sub", roots, used));
+        Assert.True(ProgramLeftovers.MayOffer(@"C:\Program Files\Common Files\Gone", roots, used));
+        Assert.True(ProgramLeftovers.MayOffer(@"C:\ProgramData\Microsoft\Gone", roots, used));
+        Assert.True(ProgramLeftovers.MayOffer(@"C:\Program Files\Gone", roots, used));
+    }
+
+    /// <summary>
+    /// A Desktop moved to OneDrive is searched too. Its files and folders are reparse points, so only real links are left
+    /// out, and a shortcut that exists only online is not opened.
+    /// </summary>
+    [Fact]
+    public void ShortcutsOfAMovedDesktopAreFound()
+    {
+        const string profile = @"C:\Users\me", moved = @"C:\Users\me\OneDrive\Desktop";
+        Assert.Contains(moved, LeftoverRoots.ForPc(profile, moved).ShortcutFolders);
+        Assert.Contains(profile + @"\Desktop", LeftoverRoots.ForPc(profile, moved).ShortcutFolders);
+        Assert.Single(LeftoverRoots.ForPc(profile, profile + @"\desktop\").ShortcutFolders, f => f.StartsWith(profile + @"\desktop", StringComparison.OrdinalIgnoreCase));
+
+        var desktop = Path.Combine(_root, "Desktop");
+        var outside = Path.Combine(_root, "Outside");
+        Directory.CreateDirectory(Path.Combine(desktop, "Tools"));
+        Directory.CreateDirectory(outside);
+        string Lnk(string path)
+        {
+            File.WriteAllText(path, "");
+            return path;
+        }
+        var top = Lnk(Path.Combine(desktop, "App.lnk"));
+        var nested = Lnk(Path.Combine(desktop, "Tools", "Tool.LNK"));
+        Lnk(Path.Combine(outside, "Other.lnk"));
+        TestFolders.Junction(Path.Combine(desktop, "Link"), outside);
+        var online = Lnk(Path.Combine(desktop, "Online.lnk"));
+        File.SetAttributes(online, FileAttributes.Offline);
+        File.WriteAllText(Path.Combine(desktop, "notes.txt"), "");
+        Assert.Equal([top, nested], ProgramLeftovers.Shortcuts(desktop).Order(StringComparer.OrdinalIgnoreCase));
+        Assert.Empty(ProgramLeftovers.Shortcuts(Path.Combine(_root, "missing")));
+    }
+
     /// <summary>
     /// After A is uninstalled, its folder may hold B, a Windows Installer product still installed that records no
     /// location: B's files keep the folder from being offered.

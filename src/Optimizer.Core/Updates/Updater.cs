@@ -43,18 +43,23 @@ public sealed partial class Updater(HttpMessageHandler? handler = null, string? 
         using var stall = CancellationTokenSource.CreateLinkedTokenSource(ct);
         try
         {
-            if (ParseChecksum(await GetStringAsync(assets.ChecksumUrl, ct)) is not { } expected) return new(UpdateOutcome.DownloadFailed);
-            if (!UpdateSignature.Verify(version, expected, await GetStringAsync(assets.SignatureUrl, ct), _key))
+            // Each request has its own limit from the start: a connection that is accepted and never answered (a captive
+            // portal) would otherwise hold the update, and every change with it, for HttpClient's ten minutes.
+            stall.CancelAfter(StallTimeout);
+            if (ParseChecksum(await GetStringAsync(assets.ChecksumUrl, stall.Token)) is not { } expected) return new(UpdateOutcome.DownloadFailed);
+            stall.CancelAfter(StallTimeout);
+            if (!UpdateSignature.Verify(version, expected, await GetStringAsync(assets.SignatureUrl, stall.Token), _key))
                 return new(UpdateOutcome.SignatureInvalid);
             Directory.CreateDirectory(folder);
             string actual;
+            stall.CancelAfter(StallTimeout);
             using (var request = Request(assets.ExeUrl))
-            using (var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct))
+            using (var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stall.Token))
             {
                 response.EnsureSuccessStatusCode();
                 var total = response.Content.Headers.ContentLength;
                 if (total > MaxExeBytes) return new(UpdateOutcome.DownloadFailed);
-                await using var source = await response.Content.ReadAsStreamAsync(ct);
+                await using var source = await response.Content.ReadAsStreamAsync(stall.Token);
                 await using var file = File.Create(partial);
                 using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 var buffer = new byte[81920];

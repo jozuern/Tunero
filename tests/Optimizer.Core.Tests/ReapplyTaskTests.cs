@@ -193,6 +193,36 @@ public class ReapplyTaskTests
         Assert.Equal(fx.Engine.WindowsVersion, fx.Store.Get(t.Id)!.KeptOnVersion);
     }
 
+    /// <summary>
+    /// The rescan a change starts keeps running after the change released the lock: from then on it is outside the hold,
+    /// although it was started inside.
+    /// </summary>
+    [Fact]
+    public async Task ATaskStartedInAHoldDoesNotKeepIt()
+    {
+        using var fx = new EngineFixture();
+        fx.RestorePoints.Enabled = false;
+        var session = new ChangeSession(fx.Engine, fx.RestorePoints, fx.ChangeLock);
+        var t = TweakCatalog.Current.Get("privacy.advertisingIdOff")!;
+        await fx.Engine.ApplyAsync(t, Facts(), new ApplyOptions { ContinueWithoutRestorePoint = true });
+        UpdatedSince(fx, t.Id);
+        var released = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<bool> rescan = null!;
+        await session.ExclusiveAsync(() =>
+        {
+            rescan = Task.Run(async () =>
+            {
+                await released.Task;
+                return session.NoteKept([t.Id]);
+            });
+            return Task.CompletedTask;
+        });
+        fx.ChangeLock.HeldByOther = true;
+        released.SetResult();
+        Assert.False(await rescan);
+        Assert.Null(fx.Store.Get(t.Id)!.KeptOnVersion);
+    }
+
     private static TweakDefinition Writes(string id, int value) =>
         Test(id, new RegistryAction { Hive = Hive.Machine, Path = @"SOFTWARE\TuneroTest", Name = "Shared", Kind = "dword", Value = JsonSerializer.SerializeToElement(value) });
 

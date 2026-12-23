@@ -548,18 +548,7 @@ public static class SecureFolder
                 info.SetAccessControl(LockedSecurity());
                 RemoveLinks(folder);
                 RemoveUntrusted(folder);
-                foreach (var dir in info.EnumerateDirectories("*", SearchOption.AllDirectories))
-                {
-                    var s = new DirectorySecurity();
-                    s.SetAccessRuleProtection(isProtected: false, preserveInheritance: false);
-                    dir.SetAccessControl(s);
-                }
-                foreach (var file in info.EnumerateFiles("*", SearchOption.AllDirectories))
-                {
-                    var s = new FileSecurity();
-                    s.SetAccessRuleProtection(isProtected: false, preserveInheritance: false);
-                    file.SetAccessControl(s);
-                }
+                ForEachEntry(folder, InheritPermissions);
                 return true;
             }
             Log.Error("backup", $"could not lock {folder}: another account keeps creating it");
@@ -569,6 +558,83 @@ public static class SecureFolder
         {
             Log.Warn("backup", $"could not lock {folder}: {ex.Message}");
             return false;
+        }
+    }
+
+    private static void InheritPermissions(FileSystemInfo entry)
+    {
+        if (entry is DirectoryInfo dir)
+        {
+            var s = new DirectorySecurity();
+            s.SetAccessRuleProtection(isProtected: false, preserveInheritance: false);
+            dir.SetAccessControl(s);
+        }
+        else if (entry is FileInfo file)
+        {
+            var s = new FileSecurity();
+            s.SetAccessRuleProtection(isProtected: false, preserveInheritance: false);
+            file.SetAccessControl(s);
+        }
+    }
+
+    /// <summary>
+    /// Runs <paramref name="step"/> for everything below <paramref name="folder"/>, a folder before its content. Entries
+    /// can vanish meanwhile: a second Tunero locks this folder while the tools of the open window work in its temp folder.
+    /// </summary>
+    internal static void ForEachEntry(string folder, Action<FileSystemInfo> step)
+    {
+        var stack = new Stack<DirectoryInfo>([new DirectoryInfo(folder)]);
+        while (stack.Count > 0)
+        {
+            foreach (var entry in EntriesOf(stack.Pop(), new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false }))
+                if (UnlessGone(entry, () => step(entry)) && entry is DirectoryInfo d && (d.Attributes & FileAttributes.ReparsePoint) == 0) stack.Push(d);
+        }
+    }
+
+    /// <summary>What a folder holds right now; nothing when it is gone by now.</summary>
+    private static List<FileSystemInfo> EntriesOf(DirectoryInfo folder, EnumerationOptions options)
+    {
+        List<FileSystemInfo> entries = [];
+        UnlessGone(folder, () => entries = folder.EnumerateFileSystemInfos("*", options).ToList());
+        return entries;
+    }
+
+    /// <summary>
+    /// True when <paramref name="step"/> ran, false when it failed because the entry no longer exists. Every failure on an
+    /// entry that is still there is passed on, so the folder counts as not safe then.
+    /// </summary>
+    internal static bool UnlessGone(FileSystemInfo entry, Action step)
+    {
+        try
+        {
+            step();
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && IsGone(entry.FullName))
+        {
+            return false;
+        }
+    }
+
+    private static bool IsGone(string path)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                File.GetAttributes(path);
+                return false;
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+            {
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // An entry that is being deleted answers "access denied" until its last handle is closed.
+                if (attempt == 4) return false;
+                Thread.Sleep(50);
+            }
         }
     }
 
@@ -604,12 +670,12 @@ public static class SecureFolder
         var stack = new Stack<string>([folder]);
         while (stack.Count > 0)
         {
-            foreach (var entry in new DirectoryInfo(stack.Pop()).EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true }))
+            foreach (var entry in EntriesOf(new DirectoryInfo(stack.Pop()), new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true }))
             {
                 if ((entry.Attributes & FileAttributes.ReparsePoint) != 0)
                 {
                     Log.Warn("backup", $"removed link {entry.FullName}");
-                    entry.Delete(); // a directory link is removed without touching its target
+                    UnlessGone(entry, entry.Delete); // a directory link is removed without touching its target
                 }
                 else if (entry is DirectoryInfo d)
                 {
@@ -631,7 +697,7 @@ public static class SecureFolder
         var stack = new Stack<DirectoryInfo>([new DirectoryInfo(folder)]);
         while (stack.Count > 0)
         {
-            foreach (var entry in stack.Pop().EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true }))
+            foreach (var entry in EntriesOf(stack.Pop(), new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = true }))
             {
                 if ((entry.Attributes & FileAttributes.ReparsePoint) != 0) continue; // RemoveLinks handles links
                 if (IsOwnedByAdmins(entry))
@@ -639,16 +705,20 @@ public static class SecureFolder
                     if (entry is DirectoryInfo trusted) stack.Push(trusted);
                     continue;
                 }
-                Log.Warn("backup", $"removed {entry.FullName}: not created by an administrator");
-                if (entry is DirectoryInfo d)
+                // The owner of an entry that has just vanished cannot be read either: nothing to remove then.
+                var removed = UnlessGone(entry, () =>
                 {
-                    DeleteTree(d.FullName);
-                }
-                else
-                {
-                    entry.Attributes = FileAttributes.Normal;
-                    entry.Delete();
-                }
+                    if (entry is DirectoryInfo d)
+                    {
+                        DeleteTree(d.FullName);
+                    }
+                    else
+                    {
+                        entry.Attributes = FileAttributes.Normal;
+                        entry.Delete();
+                    }
+                });
+                if (removed) Log.Warn("backup", $"removed {entry.FullName}: not created by an administrator");
             }
         }
     }

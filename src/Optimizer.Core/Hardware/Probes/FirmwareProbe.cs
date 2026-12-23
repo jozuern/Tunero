@@ -74,7 +74,7 @@ public static class FirmwareProbe
             var tpm = Wmi.Query("SELECT IsEnabled_InitialValue, IsActivated_InitialValue, SpecVersion, ManufacturerIdTxt FROM Win32_Tpm", @"root\CIMV2\Security\MicrosoftTpm");
             if (tpm.Count == 0) return (TriState.No, null, TriState.Unknown, null);
             var ready = tpm[0].Bool("IsEnabled_InitialValue") == true && tpm[0].Bool("IsActivated_InitialValue") == true ? TriState.Yes : TriState.No;
-            return (TriState.Yes, tpm[0].Str("SpecVersion").Split(',')[0].Trim(), ready, tpm[0].Str("ManufacturerIdTxt") is { Length: > 0 } m ? m : null);
+            return (TriState.Yes, SpecVersion(tpm[0].Str("SpecVersion")), ready, tpm[0].Str("ManufacturerIdTxt") is { Length: > 0 } m ? m : null);
         }
         catch (Exception)
         {
@@ -82,6 +82,10 @@ public static class FirmwareProbe
             return ReadTpmFromTbs();
         }
     }
+
+    /// <summary>"2.0, 0, 1.59" -> "2.0"; null when the TPM does not tell (Win32_Tpm then says "Not Supported").</summary>
+    internal static string? SpecVersion(string value) =>
+        value.Split(',')[0].Trim() is { Length: > 0 } version && char.IsAsciiDigit(version[0]) ? version : null;
 
     private static (TriState, string?, TriState, string?) ReadTpmFromTbs()
     {

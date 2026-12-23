@@ -71,23 +71,33 @@ public sealed record ElevationInfo(
     {
         try
         {
-            var user = QueryWts(Native.WtsUserName);
-            if (string.IsNullOrEmpty(user)) return (null, null);
-            var domain = QueryWts(Native.WtsDomainName);
-            var account = string.IsNullOrEmpty(domain) ? user : $"{domain}\\{user}";
-            string? sid = null;
-            try
-            {
-                sid = ((SecurityIdentifier)new NTAccount(account).Translate(typeof(SecurityIdentifier))).Value;
-            }
-            catch (IdentityNotMappedException)
-            {
-            }
-            return (account, sid);
+            return SessionAccount(QueryWts(Native.WtsUserName), QueryWts(Native.WtsDomainName),
+                account => ((SecurityIdentifier)new NTAccount(account).Translate(typeof(SecurityIdentifier))).Value);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Logging.Log.Warn("elevation", $"signed-in user not readable: {ex.Message}");
             return (null, null);
+        }
+    }
+
+    /// <summary>
+    /// The account and its SID. A SID that cannot be looked up leaves the account named without one, whatever the reason:
+    /// .NET reports a domain no controller answers for as a Win32Exception (1789), an unknown name as
+    /// IdentityNotMappedException. Dropping the account too would hide <see cref="SessionUserUnresolved"/>.
+    /// </summary>
+    internal static (string? Account, string? Sid) SessionAccount(string? user, string? domain, Func<string, string> sidOf)
+    {
+        if (string.IsNullOrEmpty(user)) return (null, null);
+        var account = string.IsNullOrEmpty(domain) ? user : $"{domain}\\{user}";
+        try
+        {
+            return (account, sidOf(account));
+        }
+        catch (Exception ex)
+        {
+            Logging.Log.Warn("elevation", $"the signed-in account has no readable SID: {ex.GetType().Name}: {ex.Message}");
+            return (account, null);
         }
     }
 

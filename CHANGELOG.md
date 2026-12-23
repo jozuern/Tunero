@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **DNS:** undo works while the network adapter is unplugged, and no longer blocks the other presets.
+- **Undo** puts back what is left of a change that you partly changed yourself.
+- **Refresh rate fix:** no false reset notice after swapping monitor cables.
+
 ## 1.8.5
 
 Fixes for two error messages, a window that opened too high, two wrong readings, and the classic right-click menu after the autumn 2026 updates.

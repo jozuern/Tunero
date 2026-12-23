@@ -405,10 +405,52 @@ public class ReleaseTests
 
     private sealed class RoutingHandler(Dictionary<string, byte[]> files) : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
-            Task.FromResult(files.TryGetValue(request.RequestUri!.ToString(), out var body)
+        /// <summary>The address that accepts the request and never answers.</summary>
+        public string? Silent { get; init; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (request.RequestUri!.ToString() == Silent) await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+            return files.TryGetValue(request.RequestUri!.ToString(), out var body)
                 ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) }
-                : new HttpResponseMessage(HttpStatusCode.NotFound));
+                : new HttpResponseMessage(HttpStatusCode.NotFound);
+        }
+    }
+
+    /// <summary>
+    /// A connection that is accepted and never answered ends each of the three requests after the stall limit, not after
+    /// HttpClient's ten minutes: until then the window would refuse every change and scan.
+    /// </summary>
+    [Theory]
+    [InlineData("Tunero.exe.sha256")]
+    [InlineData("Tunero.exe.sig")]
+    [InlineData("Tunero.exe")]
+    public async Task ARequestThatIsNeverAnsweredEndsTheDownload(string silent)
+    {
+        var exe = "new exe bytes"u8.ToArray();
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(exe)).ToLowerInvariant();
+        var (pem, sign) = TestKey();
+        var files = new Dictionary<string, byte[]>
+        {
+            [Download + "Tunero.exe"] = exe,
+            [Download + "Tunero.exe.sha256"] = System.Text.Encoding.ASCII.GetBytes($"{hash}  Tunero.exe\n"),
+            [Download + "Tunero.exe.sig"] = System.Text.Encoding.ASCII.GetBytes(sign(UpdateSignature.Statement(new Version(1, 0, 0), hash))),
+        };
+        var folder = TestFolders.Create("update-stall");
+        var limit = Updater.StallTimeout;
+        Updater.StallTimeout = TimeSpan.FromMilliseconds(500);
+        try
+        {
+            using var updater = new Updater(new RoutingHandler(files) { Silent = Download + silent }, pem);
+            var release = ReleaseCheck.Evaluate(Current, ReleaseJson(Download + "Tunero.exe", Download + "Tunero.exe.sha256"));
+            var result = await updater.DownloadAsync(release, folder).WaitAsync(TimeSpan.FromSeconds(30));
+            Assert.Equal(UpdateOutcome.DownloadFailed, result.Outcome);
+        }
+        finally
+        {
+            Updater.StallTimeout = limit;
+            TestFolders.Delete(folder);
+        }
     }
 
     // ---------------- Shipped licenses ----------------

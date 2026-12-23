@@ -274,7 +274,8 @@ public static class AppInstall
     /// Undoes an install whose later steps failed in the app (the Start menu entry, starting the installed exe). An earlier
     /// install (its exe kept as .old) is put back with its entry; otherwise the entry, the exe and the then empty folder go.
     /// </summary>
-    public static void Undo(string installedExe, IRegistryRoots registry)
+    /// <param name="fileVersion">The product version of an exe (tests); null reads it from the file.</param>
+    public static void Undo(string installedExe, IRegistryRoots registry, Func<string, string?>? fileVersion = null)
     {
         var previous = installedExe + ".old";
         if (File.Exists(previous))
@@ -283,6 +284,7 @@ public static class AppInstall
             try
             {
                 File.Move(previous, installedExe);
+                RestoreEntry(registry, installedExe, fileVersion ?? (exe => System.Diagnostics.FileVersionInfo.GetVersionInfo(exe).ProductVersion));
                 return;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -293,6 +295,19 @@ public static class AppInstall
         TryRemoveEntry(registry);
         TryDelete(installedExe);
         TryDeleteFolder(Path.GetDirectoryName(installedExe)!);
+    }
+
+    /// <summary>The entry names the version and size of the exe that is back, not those of the one that was just undone.</summary>
+    private static void RestoreEntry(IRegistryRoots registry, string exe, Func<string, string?> fileVersion)
+    {
+        try
+        {
+            if (fileVersion(exe) is { Length: > 0 } version) WriteEntry(registry, exe, version, new FileInfo(exe).Length / 1024);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            Logging.Log.Warn("install", $"Installed apps entry still names the undone version: {ex.Message}");
+        }
     }
 
     private static void TryDelete(string path)
