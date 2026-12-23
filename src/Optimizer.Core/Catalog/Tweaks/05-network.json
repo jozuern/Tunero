@@ -5,6 +5,8 @@
       "undocumented": true,
       "preview": true,
       "category": "Network",
+      "canAffect": [ "sound" ],
+      "touches": [ "audio" ],
       "impact": {
         "gaming": 0,
         "basis": "disputed",

@@ -609,10 +609,13 @@ public sealed partial class SystemParametersSettings(string? userSid) : ISystemP
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool SystemParametersInfoSet(uint action, uint uiParam, IntPtr pvParam, uint winIni);
 
-    private bool IsSessionUser()
+    private bool IsSessionUser() => RunsAs(userSid);
+
+    /// <summary>This process runs as the account <paramref name="sid"/>: SystemParametersInfo works on the account of the caller.</summary>
+    internal static bool RunsAs(string? sid)
     {
         using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
-        return userSid is not null && string.Equals(identity.User?.Value, userSid, StringComparison.OrdinalIgnoreCase);
+        return sid is not null && string.Equals(identity.User?.Value, sid, StringComparison.OrdinalIgnoreCase);
     }
 
     private static (uint Get, uint Set) Spi(SystemParameter p) => p switch
@@ -646,6 +649,10 @@ public static class SystemNotify
                 int Get(string name) => int.TryParse(RegistryValue.Read(registry, Hive.User, @"Control Panel\Mouse", name).Data, out var v) ? v : 0;
                 NativeWrite.SystemParametersInfo(NativeWrite.SpiSetMouse, 0, [Get("MouseThreshold1"), Get("MouseThreshold2"), Get("MouseSpeed")], 0);
             }
+            // Windows reads the shortcut for switching layouts again (the registry has to be written first). It does so for the
+            // account that asks, so with a separate administrator account the change waits for the next sign-in.
+            if (what == "langToggle" && registry is SystemRegistryRoots { UserSid: { } sid } && SystemParametersSettings.RunsAs(sid))
+                NativeWrite.SystemParametersInfo(NativeWrite.SpiSetLangToggle, 0, null, NativeWrite.SpifSendChange);
             NativeWrite.SendMessageTimeout((IntPtr)NativeWrite.HwndBroadcast, NativeWrite.WmSettingChange, IntPtr.Zero, "Environment",
                 NativeWrite.SmtoAbortIfHung, 1000, out _);
         }

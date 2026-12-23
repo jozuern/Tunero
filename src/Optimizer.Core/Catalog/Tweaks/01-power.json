@@ -50,6 +50,7 @@
     {
       "id": "power.gamingPlan",
       "category": "Power",
+      "canAffect": [ "heat" ],
       "impact": {
         "gaming": 1,
         "basis": "situational",
@@ -107,6 +108,7 @@
     {
       "id": "power.ultimatePlan",
       "category": "Power",
+      "canAffect": [ "heat" ],
       "impact": {
         "gaming": 1,
         "basis": "disputed",
@@ -152,6 +154,7 @@
     {
       "id": "power.turboRestore",
       "category": "Power",
+      "canAffect": [ "heat" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -233,6 +236,7 @@
     {
       "id": "power.usbSelectiveSuspendOff",
       "category": "Power",
+      "touches": [ "usb" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -306,6 +310,7 @@
     {
       "id": "power.hibernateOff",
       "category": "Power",
+      "canAffect": [ "sleep" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",

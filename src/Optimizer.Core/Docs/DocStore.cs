@@ -235,12 +235,13 @@ public static partial class DocStore
                 {
                     // "from Power saver to Tunero Gaming" reads as one change; a value that already is the target says so.
                     var labels = Labels.Current;
-                    var (from, to, already) = (labels.Get(lang, "change.from"), labels.Get(lang, "change.to"), labels.Get(lang, "change.already"));
+                    var (from, to, already, keeps) = (labels.Get(lang, "change.from"), labels.Get(lang, "change.to"), labels.Get(lang, "change.already"), labels.Get(lang, "change.keeps"));
                     foreach (var c in changes)
                     {
                         string before = labels.Display(lang, c.Before), after = labels.Display(lang, c.After);
                         sb.Append("- `").Append(c.Label is { } label ? labels.Render(lang, label) : c.Target).Append("`: ");
-                        if (c.Before.Length > 0 && c.Before != "?" && c.Before == c.After) sb.Append(already).Append(" **").Append(after).AppendLine("**");
+                        if (c.Kept) sb.Append(keeps).Append(" **").Append(after).AppendLine("**");
+                        else if (c.Before.Length > 0 && c.Before != "?" && c.Before == c.After) sb.Append(already).Append(" **").Append(after).AppendLine("**");
                         else sb.Append(from).Append(' ').Append(before).Append(' ').Append(to).Append(" **").Append(after).AppendLine("**");
                     }
                     foreach (var n in notes) sb.Append("- ").AppendLine(n);
@@ -396,6 +397,11 @@ public sealed partial class Labels
         "(unavailable)" or "(unreadable)" => Get(lang, "value.unknown"),
         // Windows' own power plans, named in the language of the app (PowerSchemeAction)
         _ when value.StartsWith("@plan.", StringComparison.Ordinal) => Value(lang, value),
+        // Times and buttons a new power plan takes over (PowerSchemeAction), and a hibernation file with a size or type of its own
+        _ when value.StartsWith("@after:", StringComparison.Ordinal) => MainsAndBattery(lang, value[7..], v => After(lang, v)),
+        _ when value.StartsWith("@button:", StringComparison.Ordinal) => MainsAndBattery(lang, value[8..], v => Has(lang, "value.button." + v) ? Get(lang, "value.button." + v) : v),
+        "@hibernation:reduced" => Get(lang, "value.hibernationReduced"),
+        _ when value.StartsWith("@hibernation:", StringComparison.Ordinal) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Get(lang, "value.hibernationFile"), value[13..]),
         // A whole registry key (RegistryKeyAction): its size instead of the saved JSON
         _ when value.StartsWith("@regkey:", StringComparison.Ordinal) && value.Split(':') is [_, var values, var keys] =>
             string.Format(System.Globalization.CultureInfo.InvariantCulture, Get(lang, "value.regkey"), Count(lang, "value.regkey.values", values), Count(lang, "value.regkey.subkeys", keys)),
@@ -407,6 +413,19 @@ public sealed partial class Labels
         _ when Has(lang, "state." + value) => Get(lang, "state." + value),
         _ => value,
     };
+
+    /// <summary>"mains;battery": one value when both are the same.</summary>
+    private string MainsAndBattery(string lang, string pair, Func<string, string> show) =>
+        pair.Split(';') is [var mains, var battery] && mains != battery
+            ? string.Format(System.Globalization.CultureInfo.InvariantCulture, Get(lang, "value.onBattery"), show(mains), show(battery))
+            : show(pair.Split(';')[0]);
+
+    /// <summary>A time in seconds, 0 for never.</summary>
+    private string After(string lang, string seconds) =>
+        !uint.TryParse(seconds, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var s) ? seconds
+        : s == 0 ? Get(lang, "value.after.never")
+        : s % 60 == 0 ? Count(lang, "value.after", (s / 60).ToString(System.Globalization.CultureInfo.InvariantCulture))
+        : string.Format(System.Globalization.CultureInfo.InvariantCulture, Get(lang, "value.after.seconds"), s);
 
     /// <summary>
     /// Values starting with '@' are label keys ("@yes" -> "Yes"/"Ja"); a value from <see cref="Compose"/> fills its

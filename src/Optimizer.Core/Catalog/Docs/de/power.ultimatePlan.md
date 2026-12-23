@@ -4,7 +4,7 @@
 Legt eine Kopie des versteckten Plans „Ultimative Leistung“ an und aktiviert sie, eine Stufe über „Höchstleistung“. Ein Vorteil in Spielen gegenüber „Höchstleistung“ ist umstritten.
 
 ## So funktioniert es
-Windows hat einen versteckten Plan für Workstations: „Ultimative Leistung“. Laut Microsoft baut er auf „Höchstleistung“ auf und geht noch einen Schritt weiter, um kleinste Verzögerungen durch fein abgestufte Energieverwaltung zu beseitigen [1]. Tunero dupliziert ihn unter dem Namen „Tunero Ultimate“ und aktiviert die Kopie.
+Windows hat einen versteckten Plan für Workstations: „Ultimative Leistung“. Laut Microsoft baut er auf „Höchstleistung“ auf und geht noch einen Schritt weiter, um kleinste Verzögerungen durch fein abgestufte Energieverwaltung zu beseitigen [1]. Tunero dupliziert ihn unter dem Namen „Tunero Ultimate“ und aktiviert die Kopie. Sie übernimmt deine jetzigen Zeiten für Bildschirm, Energiesparen und Ruhezustand und was Netzschalter, Energiespartaste und Zuklappen tun. Gibt es den Plan schon, behält er seine Zeiten.
 
 ## Warum es helfen kann
 Er kann kleine Aufwachverzögerungen von Prozessor und Geräten einsparen. Microsoft hat ihn für anspruchsvolle Workstation-Aufgaben entwickelt [1].

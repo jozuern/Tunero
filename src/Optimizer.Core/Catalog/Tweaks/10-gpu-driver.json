@@ -3,6 +3,7 @@
     {
       "id": "nvidia.lowLatencyOn",
       "category": "Graphics",
+      "canAffect": [ "performance" ],
       "impact": {
         "gaming": 1,
         "basis": "situational",
@@ -66,6 +67,7 @@
     {
       "id": "nvidia.textureFilteringPerformance",
       "category": "Graphics",
+      "canAffect": [ "display" ],
       "impact": {
         "gaming": 0,
         "basis": "disputed",
@@ -96,6 +98,7 @@
     {
       "id": "nvidia.preferMaxPerformance",
       "category": "Graphics",
+      "canAffect": [ "heat" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",

@@ -90,11 +90,13 @@ internal static partial class NativeWrite
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     internal static extern int ChangeDisplaySettingsEx(string deviceName, ref Native.DEVMODE devMode, IntPtr hwnd, uint flags, IntPtr lParam);
 
-    internal const uint SpiSetMouse = 0x0004;
+    internal const uint SpiSetMouse = 0x0004, SpiSetLangToggle = 0x005B;
 
-    /// <summary>Live mouse values for the current session; called without SPIF_UPDATEINIFILE.</summary>
+    /// <summary>
+    /// Live mouse values for the current session, called without SPIF_UPDATEINIFILE; SPI_SETLANGTOGGLE takes no values.
+    /// </summary>
     [DllImport("user32.dll", SetLastError = true)]
-    internal static extern bool SystemParametersInfo(uint action, uint param, int[] pvParam, uint winIni);
+    internal static extern bool SystemParametersInfo(uint action, uint param, int[]? pvParam, uint winIni);
 
     // Keyboard accessibility features: STICKYKEYS and TOGGLEKEYS are {cbSize, dwFlags}; FILTERKEYS has four more DWORDs.
     internal const uint SpiGetFilterKeys = 0x0032, SpiSetFilterKeys = 0x0033, SpiGetToggleKeys = 0x0034, SpiSetToggleKeys = 0x0035;

@@ -22,6 +22,7 @@ public static class FactsBuilder
         findings = IgnoredResults.Without(findings, ignored ?? []);
         var f = new Facts();
         f.Set("os.build", p.Os.Build);
+        f.Set("os.revision", p.Os.Ubr > 0 ? p.Os.Ubr : null);
         f.Set("os.insider", p.Os.FlightingActive);
         f.Set("os.edition", p.Os.Edition.Length > 0 ? p.Os.Edition : null);
         f.Set("elevated", p.Elevation?.IsElevated);
@@ -38,6 +39,9 @@ public static class FactsBuilder
         {
             var discrete = gpus.Where(g => g.Kind == GpuKind.Discrete).ToList();
             f.Set("gpu.hasDiscrete", discrete.Count > 0);
+            // Right after an install a graphics card often still runs on Microsoft's basic driver: "no discrete card" then
+            // says nothing about what the PC is for.
+            f.Set("gpu.basicDriver", gpus.Any(g => g.Kind == GpuKind.Basic));
             f.Set("gpu.hasNvidia", gpus.Any(g => g.Vendor == Vendor.Nvidia && g.Kind == GpuKind.Discrete));
             f.Set("gpu.hasAmd", gpus.Any(g => g.Vendor == Vendor.Amd && g.Kind == GpuKind.Discrete));
             // appliesTo.gpuVendor "intel" reads this fact (Intel Arc); before, the name had no fact and never matched.
@@ -71,7 +75,9 @@ public static class FactsBuilder
             f.Set("anticheat.strict", strict.Count > 0);
             f.Set("anticheat.strictNames", string.Join(", ", strict.Select(a => a.DisplayName)));
             f.Set("anticheat.any", sw.AntiCheats.Count > 0);
+            f.Set("software.games", sw.Launchers.Count > 0 || sw.GameLibraryPaths.Count > 0 || sw.Games.Count > 0);
         }
+        f.Set("edge.microsoftProfile", p.Extras?.EdgeMicrosoftProfile);
 
         foreach (var group in findings.GroupBy(x => x.Id))
         {
@@ -112,12 +118,17 @@ public static class FactsBuilder
         var ucpd = RegistryValue.Read(r, Hive.Machine, @"SYSTEM\CurrentControlSet\Services\UCPD", "Start");
         f.Set("ucpd.running", ucpd.Existed && ucpd.Data != "4");
 
-        // Browsers whose policies the catalog offers: installed for all users or for the session user (App Paths).
-        f.Set("browser.chrome", BrowserInstalled(r, "chrome.exe"));
-        f.Set("browser.brave", BrowserInstalled(r, "brave.exe"));
+        // Programs whose policies the catalog offers: installed for all users or for the session user (App Paths).
+        f.Set("browser.chrome", ProgramInstalled(r, "chrome.exe"));
+        f.Set("browser.brave", ProgramInstalled(r, "brave.exe"));
+        f.Set("browser.firefox", ProgramInstalled(r, "firefox.exe"));
+        f.Set("office.installed", OfficePrograms.Any(exe => ProgramInstalled(r, exe)));
     }
 
-    private static bool BrowserInstalled(IRegistryRoots r, string exe)
+    /// <summary>The desktop apps of Microsoft 365 and Office; one of them is enough (a single app can be bought).</summary>
+    private static readonly string[] OfficePrograms = ["winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe"];
+
+    private static bool ProgramInstalled(IRegistryRoots r, string exe)
     {
         var path = $@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{exe}";
         using (var machine = r.Open(Hive.Machine, path, writable: false)) if (machine is not null) return true;

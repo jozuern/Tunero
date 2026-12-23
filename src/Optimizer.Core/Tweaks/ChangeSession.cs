@@ -229,7 +229,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     /// was set back (<see cref="DriftItem.WindowsSetBack"/>: the user may have gone back because of it), and one that conflicts
     /// with another change of this app, by the check the apply itself makes (<see cref="TweakEngine.ConflictingWithAnotherChange"/>:
     /// one registry value, one service, one side of a power setting, or a declared conflict): the apply would refuse it at
-    /// every sign-in. A restore point is made when Windows can; without one the run goes on, since the user chose these
+    /// every sign-in. The same goes for one this Windows version no longer reads (<see cref="TweakDefinition.BrokenFrom"/>).
+    /// A restore point is made when Windows can; without one the run goes on, since the user chose these
     /// changes before and nobody is there to ask. <see cref="BatchOutcome.Cancelled"/> when nothing was reset.
     /// </summary>
     public Task<BatchOutcome> ReapplyResetAsync(PcSnapshot pc) => Locked(async () =>
@@ -242,7 +243,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
             var drift = engine.CheckDrift(pc.Facts, known, kept);
             engine.NoteDrift(kept, drift.Where(d => d.Backup.GoneOnVersion is null).Select(d => d.Tweak.Id));
             if (drift.Count(d => d.WindowsSetBack) is > 0 and var setBack) Logging.Log.Info("drift", "Windows was set back: left alone", new { changes = setBack });
-            var candidates = drift.Where(d => d.WindowsUpdatedSince && d.Tweak.IsBatchSafe).Select(d => d.Tweak).ToList();
+            var candidates = drift.Where(d => d.WindowsUpdatedSince && d.Tweak.IsBatchSafe && d.Tweak.BrokenFrom?.Reached(pc.Facts) != true).Select(d => d.Tweak).ToList();
             var conflicting = candidates.Count == 0 ? new HashSet<string>() : engine.ConflictingWithAnotherChange(candidates, pc.Facts);
             return candidates.Where(t => !conflicting.Contains(t.Id)).ToList();
         });

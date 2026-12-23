@@ -91,13 +91,14 @@ public static class ExtrasProbe
         var nvidiaDlss = After("nvidia dlss", software, ReadDlssOverrides);
         var programs = reuse is not null && !programsStale ? Reused(reuse.Programs) : Part("programs", () => InstalledPrograms.Read(userSid));
         var startup = Part("startup", () => ReadStartupPrograms(userSid));
+        var edge = Part("edge", () => EdgeProfiles.HasMicrosoftAccount(userSid));
         var disks = reuse is not null ? Reused(reuse.DiskHealth) : Part("diskhealth", Tools.DiskHealthReader.Read);
         var virtualization = Part("virtualization", StabilityProbe.ReadVirtualization);
         var shutdowns = reuse is not null ? Reused(reuse.UnexpectedShutdowns) : Part("shutdowns", StabilityProbe.ReadUnexpectedShutdowns);
         var throttle = Part("throttle", () => Tools.HealthStore.LoadThrottle(Tools.HealthStore.DefaultFolder));
         var nicList = nics.GetAwaiter().GetResult() ?? [];
         var msi = After("msi", gpus, g => ReadMsiDevices(g, nicList));
-        Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, nvidiaDlss, programs, startup, disks, virtualization, shutdowns,
+        Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, nvidiaDlss, programs, startup, edge, disks, virtualization, shutdowns,
             throttle, msi);
 
         return new HardwareExtras
@@ -118,6 +119,7 @@ public static class ExtrasProbe
             Nvidia = CombineNvidia(nvidia.Result, nvidiaDisplays.Result, nvidiaDlss.Result),
             Programs = programs.Result ?? [],
             StartupPrograms = startup.Result,
+            EdgeMicrosoftProfile = edge.Result,
             DiskHealth = disks.Result ?? [],
             // A quick rescan keeps the last read, and with it whether that read failed.
             DiskHealthUnread = reuse is not null ? reuse.DiskHealthUnread : disks.Result is null,

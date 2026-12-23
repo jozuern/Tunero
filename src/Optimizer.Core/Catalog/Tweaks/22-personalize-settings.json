@@ -4,6 +4,7 @@
       "id": "personalize.darkMode",
       "undocumented": true,
       "category": "Personalize",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -42,6 +43,8 @@
       "id": "personalize.numLockAtSignIn",
       "undocumented": true,
       "category": "Personalize",
+      "canAffect": [ "input" ],
+      "provenOn": { "build": 26300, "revision": 9711, "date": "2026-10-21" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -71,6 +74,7 @@
       "id": "personalize.accentTitleBars",
       "undocumented": true,
       "category": "Personalize",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -99,6 +103,7 @@
     {
       "id": "personalize.startRecommendedOff",
       "category": "Personalize",
+      "settingsUri": "ms-settings:personalization-start",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -139,6 +144,7 @@
       "id": "explorer.hiddenFiles",
       "undocumented": true,
       "category": "Explorer",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -168,6 +174,7 @@
       "id": "personalize.taskbarLeft",
       "undocumented": true,
       "category": "Personalize",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -198,6 +205,7 @@
       "id": "personalize.clockSeconds",
       "undocumented": true,
       "category": "Personalize",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -228,6 +236,7 @@
       "id": "personalize.taskbarNeverCombine",
       "undocumented": true,
       "category": "Personalize",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -269,6 +278,8 @@
       "id": "focus.taskbarFlashingOff",
       "undocumented": true,
       "category": "Focus",
+      "canAffect": [ "notifications" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -299,6 +310,8 @@
       "id": "focus.taskbarBadgesOff",
       "undocumented": true,
       "category": "Focus",
+      "canAffect": [ "notifications" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -329,6 +342,7 @@
       "id": "personalize.showDesktopCornerOff",
       "undocumented": true,
       "category": "Personalize",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -359,6 +373,7 @@
       "id": "personalize.snapAssistOff",
       "undocumented": true,
       "category": "Personalize",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -389,6 +404,8 @@
       "id": "personalize.snapLayoutsOff",
       "undocumented": true,
       "category": "Personalize",
+      "canAffect": [ "input" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -429,6 +446,7 @@
       "id": "explorer.compactView",
       "undocumented": true,
       "category": "Explorer",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -459,6 +477,7 @@
       "id": "explorer.itemCheckboxes",
       "undocumented": true,
       "category": "Explorer",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -488,6 +507,8 @@
       "id": "focus.notificationSoundsOff",
       "undocumented": true,
       "category": "Focus",
+      "canAffect": [ "notifications" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -518,6 +539,7 @@
       "id": "personalize.dynamicLightingOff",
       "undocumented": true,
       "category": "Personalize",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -546,6 +568,9 @@
       "id": "personalize.communicationsDuckingOff",
       "undocumented": true,
       "category": "Personalize",
+      "canAffect": [ "sound" ],
+      "touches": [ "audio" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -575,6 +600,7 @@
       "id": "personalize.desktopThisPc",
       "undocumented": true,
       "category": "Personalize",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -606,6 +632,7 @@
       "id": "display.autoHdrOn",
       "undocumented": true,
       "category": "Graphics",
+      "canAffect": [ "display" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -664,6 +691,7 @@
     {
       "id": "personalize.menuDelayShort",
       "category": "Personalize",
+      "canAffect": [ "input" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -687,6 +715,7 @@
     {
       "id": "personalize.hoverTimeShort",
       "category": "Personalize",
+      "canAffect": [ "input" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -705,6 +734,141 @@
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow"
+      ]
+    },
+    {
+      "id": "personalize.startWebsitesHidden",
+      "category": "Personalize",
+      "settingsUri": "ms-settings:personalization-start",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "signOut": true,
+      "appliesTo": {
+        "when": {
+          "not": {
+            "fact": "os.edition",
+            "in": [
+              "Core",
+              "CoreN",
+              "CoreSingleLanguage",
+              "CoreCountrySpecific"
+            ]
+          }
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "HideRecommendedPersonalizedSites",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"
+          }
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"
+      ]
+    },
+    {
+      "id": "personalize.startUserInfoHidden",
+      "category": "Personalize",
+      "settingsUri": "ms-settings:personalization-start",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "preview": true,
+      "signOut": true,
+      "appliesTo": {
+        "when": {
+          "not": {
+            "fact": "os.edition",
+            "in": [
+              "Core",
+              "CoreN",
+              "CoreSingleLanguage",
+              "CoreCountrySpecific"
+            ]
+          }
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "HideUserInformation",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"
+          }
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start",
+        "https://support.microsoft.com/en-us/servicing/os/windows-11/2026/08/kb5120998-windows-11-24h2-25h2-update",
+        "https://www.elevenforum.com/t/hide-or-show-account-name-and-profile-picture-on-start-menu-in-windows-11.47137/"
+      ]
+    },
+    {
+      "id": "personalize.startCategoryViewHidden",
+      "category": "Personalize",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "signOut": true,
+      "appliesTo": {
+        "when": {
+          "not": {
+            "fact": "os.edition",
+            "in": [
+              "Core",
+              "CoreN",
+              "CoreSingleLanguage",
+              "CoreCountrySpecific"
+            ]
+          }
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "HideCategoryView",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"
+          }
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start",
+        "https://learn.microsoft.com/en-us/windows/configuration/start/policy-settings"
       ]
     }
   ]

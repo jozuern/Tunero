@@ -4,6 +4,7 @@
     {
       "id": "updates.driversExcluded",
       "category": "System",
+      "canAffect": [ "updates" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -43,6 +44,8 @@
     {
       "id": "privacy.deviceMetadataOff",
       "category": "Privacy",
+      "canAffect": [ "input" ],
+      "touches": [ "usb" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",

@@ -8,6 +8,8 @@
         "itechtics.com (Hardware-accelerated GPU scheduling): HwSchMode 2 turns it on after a restart and 1 turns it off again"
       ],
       "category": "Graphics",
+      "canAffect": [ "display", "performance" ],
+      "touches": [ "capture", "overlay" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -68,6 +70,7 @@
         "thewindowsclub.com (Enable Optimizations for windowed games): the same value turns the feature on after a restart"
       ],
       "category": "Graphics",
+      "canAffect": [ "display" ],
       "impact": {
         "gaming": 1,
         "basis": "situational",
@@ -118,6 +121,8 @@
       "undocumented": true,
       "proof": [ "docs/vm-test-results-2026-10-11.md in git 60c3a93^: with Game Mode turned off in Settings, Settings showed Game Mode On after apply and Off again after undo" ],
       "category": "Graphics",
+      "canAffect": [ "performance" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 1,
         "basis": "situational",
@@ -172,6 +177,7 @@
         "VM test on Windows 11 26H2, 2026-10-11: apply and undo through the app's engine; all three values stayed in place and the tweak showed as applied (the VM has no video encoder, so the recording itself could not be tried)"
       ],
       "category": "Graphics",
+      "touches": [ "capture" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",

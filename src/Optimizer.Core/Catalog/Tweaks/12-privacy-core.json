@@ -220,6 +220,7 @@
     {
       "id": "privacy.onlineSpeechOff",
       "category": "Privacy",
+      "canAffect": [ "cameraMicrophone" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -248,6 +249,8 @@
       "undocumented": true,
       "proof": [ "docs/vm-test-results-2026-10-10.md in git 60c3a93^: Preview review: after sign-in, Start search showed no Microsoft Bing web suggestions and no Microsoft Bing tab; after undo and sign-in both were back" ],
       "category": "Privacy",
+      "canAffect": [ "search" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-10" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -303,6 +306,7 @@
     {
       "id": "privacy.cloudSearchOff",
       "category": "Privacy",
+      "canAffect": [ "search" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -329,6 +333,7 @@
     {
       "id": "privacy.cloudClipboardOff",
       "category": "Privacy",
+      "canAffect": [ "devices" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -358,6 +363,7 @@
       "undocumented": true,
       "proof": [ "docs/vm-test-results-2026-10-10.md in git 60c3a93^: Preview review: \"Recommendations and offers in Settings\", \"Show tips and app recommendations\" in Start and \"Get tips and suggestions when using Windows\" turned off after apply and on again after undo" ],
       "category": "Privacy",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-10" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -527,6 +533,7 @@
     {
       "id": "privacy.findMyDeviceOff",
       "category": "Privacy",
+      "canAffect": [ "devices" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -642,6 +649,8 @@
     {
       "id": "privacy.appPersonalDataOff",
       "category": "Privacy",
+      "settingsUri": "ms-settings:privacy",
+      "canAffect": [ "apps" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -808,6 +817,7 @@
     {
       "id": "privacy.phoneLinkOff",
       "category": "Privacy",
+      "canAffect": [ "devices" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -835,6 +845,7 @@
     {
       "id": "privacy.crossDeviceOff",
       "category": "Privacy",
+      "canAffect": [ "devices" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -900,6 +911,7 @@
     {
       "id": "privacy.clipboardHistoryOff",
       "category": "Privacy",
+      "canAffect": [ "input" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",

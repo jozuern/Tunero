@@ -32,6 +32,12 @@ public sealed record HardwareExtras
     /// <summary>Graphics cards and network adapters with their interrupt capabilities (MSI mode tweak).</summary>
     public IReadOnlyList<MsiDevice> MsiDevices { get; init; } = [];
 
+    /// <summary>
+    /// A profile of Edge is signed in with a personal Microsoft account, where Edge ignores part of its policies; null when
+    /// that is not known (<see cref="Probes.EdgeProfiles"/>).
+    /// </summary>
+    public bool? EdgeMicrosoftProfile { get; init; }
+
     /// <summary>Third-party programs enabled at logon (Run keys, Startup folders, logon tasks), for F16. Null = not read.</summary>
     public IReadOnlyList<string>? StartupPrograms { get; init; }
 

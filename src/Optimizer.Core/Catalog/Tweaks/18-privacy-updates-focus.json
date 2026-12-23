@@ -3,6 +3,7 @@
     {
       "id": "privacy.locationServiceOff",
       "category": "Privacy",
+      "settingsUri": "ms-settings:privacy-location",
       "hidden": true,
       "impact": {
         "gaming": 0,
@@ -44,6 +45,8 @@
     {
       "id": "privacy.searchConnectedOff",
       "category": "Privacy",
+      "settingsUri": "ms-settings:search",
+      "canAffect": [ "search" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -128,6 +131,7 @@
     {
       "id": "privacy.thirdPartySpotlightOff",
       "category": "Privacy",
+      "settingsUri": "ms-settings:lockscreen",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -168,6 +172,7 @@
     {
       "id": "privacy.spotlightOff",
       "category": "Privacy",
+      "settingsUri": "ms-settings:lockscreen",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -210,6 +215,7 @@
     {
       "id": "privacy.cloudContentOff",
       "category": "Privacy",
+      "settingsUri": "ms-settings:privacy-general",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -268,6 +274,7 @@
     {
       "id": "privacy.oneSettingsOff",
       "category": "Privacy",
+      "canAffect": [ "apps" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -334,6 +341,7 @@
     {
       "id": "privacy.recentFilesOff",
       "category": "Privacy",
+      "canAffect": [ "files" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -362,6 +370,7 @@
     {
       "id": "privacy.lockScreenCameraOff",
       "category": "Privacy",
+      "canAffect": [ "cameraMicrophone" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -401,6 +410,7 @@
     {
       "id": "privacy.drmOnlineOff",
       "category": "Privacy",
+      "canAffect": [ "sound" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -427,6 +437,7 @@
     {
       "id": "privacy.oneDriveFolderBackupOff",
       "category": "Privacy",
+      "canAffect": [ "files" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -453,6 +464,7 @@
     {
       "id": "background.oneDriveSyncOff",
       "category": "Background",
+      "canAffect": [ "files" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -492,6 +504,7 @@
     {
       "id": "updates.featureUpdatesDeferred",
       "category": "Updates",
+      "canAffect": [ "updates" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -540,6 +553,7 @@
     {
       "id": "updates.storeAutoUpdateOff",
       "category": "Updates",
+      "canAffect": [ "updates" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -580,6 +594,8 @@
     {
       "id": "updates.activeHoursEvening",
       "category": "Updates",
+      "settingsUri": "ms-settings:windowsupdate-activehours",
+      "canAffect": [ "updates" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -638,6 +654,8 @@
     {
       "id": "updates.restartWhenYouChoose",
       "category": "Updates",
+      "settingsUri": "ms-settings:windowsupdate-options",
+      "canAffect": [ "updates" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -706,6 +724,8 @@
     {
       "id": "updates.qualityUpdatesWeekLater",
       "category": "Updates",
+      "settingsUri": "ms-settings:windowsupdate",
+      "canAffect": [ "updates" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -793,6 +813,8 @@
     {
       "id": "focus.updateNotificationsReduced",
       "category": "Focus",
+      "settingsUri": "ms-settings:windowsupdate-options",
+      "canAffect": [ "notifications", "updates" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -841,6 +863,7 @@
     {
       "id": "focus.toastsOff",
       "category": "Focus",
+      "canAffect": [ "notifications" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -868,6 +891,7 @@
     {
       "id": "focus.lockScreenToastsOff",
       "category": "Focus",
+      "canAffect": [ "notifications" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -895,6 +919,7 @@
     {
       "id": "focus.notificationCenterOff",
       "category": "Focus",
+      "canAffect": [ "notifications" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -924,6 +949,7 @@
     {
       "id": "power.wakeTimersOff",
       "category": "Power",
+      "canAffect": [ "sleep" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",

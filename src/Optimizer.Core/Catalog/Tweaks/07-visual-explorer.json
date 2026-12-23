@@ -399,6 +399,7 @@
       "undocumented": true,
       "proof": [ "docs/vm-test-results-2026-10-11.md in git 60c3a93^: Settings > System > Advanced showed \"End task\" On after apply and Off after undo; the taskbar right-click menu of Notepad showed \"End task\" only while applied" ],
       "category": "Explorer",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -434,6 +435,7 @@
         "github.com/ChrisTitusTech/winutil issue 5239: a user on an affected PC confirms on 2026-11-26 that the second key was what was missing"
       ],
       "category": "Explorer",
+      "provenOn": { "build": 26300, "revision": 9974, "date": "2026-11-19" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -471,6 +473,79 @@
         "https://github.com/ChrisTitusTech/winutil/issues/5239",
         "https://github.com/memstechtips/Winhance/issues/821",
         "https://bogdan-patraucean.github.io/about/wintoys/changelog.html"
+      ]
+    },
+    {
+      "id": "explorer.preloadOff",
+      "category": "Explorer",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "signOut": true,
+      "appliesTo": {
+        "when": {
+          "not": {
+            "fact": "os.edition",
+            "in": [
+              "Core",
+              "CoreN",
+              "CoreSingleLanguage",
+              "CoreCountrySpecific"
+            ]
+          }
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableFileExplorerPrelaunch",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-fileexplorer"
+          }
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-fileexplorer",
+        "https://www.windowslatest.com/2025/11/28/tested-windows-11s-faster-file-explorer-preloaded-is-still-slower-than-windows-10-and-uses-additional-ram/",
+        "https://www.elevenforum.com/t/enable-or-disable-preloading-file-explorer-in-windows-11.42282/"
+      ]
+    },
+    {
+      "id": "explorer.multiSelectMenu",
+      "category": "Explorer",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "preview": true,
+      "scope": "user",
+      "signOut": true,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "MultipleInvokePromptMinimum",
+          "kind": "dword",
+          "value": 100
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/context-menus-shortened-select-over-15-files"
       ]
     }
   ]

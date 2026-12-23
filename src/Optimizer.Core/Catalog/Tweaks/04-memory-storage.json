@@ -64,6 +64,7 @@
       "undocumented": true,
       "proof": [ "docs/vm-test-results-2026-10-10.md in git 60c3a93^: a clean Windows 11 26H2 already holds this value with \"Automatically manage paging file size\" checked", "docs/vm-test-results-2026-10-10.md in git 60c3a93^: Preview review: from a page file with automatic management off, apply turned \"Automatically manage paging file size\" on (AutomaticManagedPagefile true after a restart) and undo turned it off again" ],
       "category": "Memory",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-10" },
       "impact": {
         "gaming": 1,
         "basis": "situational",
@@ -171,6 +172,9 @@
       "undocumented": true,
       "proof": [ "docs/vm-test-results-2026-10-10.md in git 60c3a93^: a clean Windows 11 26H2 already holds this value with Storage Sense on", "docs/vm-test-results-2026-10-10.md in git 60c3a93^: Preview review: the Storage Sense switch in Settings went from Off to On after apply and back to Off after undo" ],
       "category": "Storage",
+      "canAffect": [ "files" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-10" },
+      "reversibility": "permanent",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -193,12 +197,7 @@
       "sources": [
         "https://support.microsoft.com/en-us/windows/manage-drive-space-with-storage-sense-654f6ada-7bfc-45e5-966b-e24aded96ad5",
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
-      ],
-      "recommendReasonKey": "rec.lowDiskSpace",
-      "recommendWhen": {
-        "fact": "finding.F17.lowDiskSpace.problem",
-        "eq": true
-      }
+      ]
     }
   ]
 }

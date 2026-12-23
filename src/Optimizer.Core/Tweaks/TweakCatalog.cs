@@ -5,7 +5,7 @@ using Optimizer.Core.Catalog;
 namespace Optimizer.Core.Tweaks;
 
 /// <summary>Loads the embedded tweak catalog (Catalog/Tweaks/*.json, one file per category).</summary>
-public sealed class TweakCatalog
+public sealed partial class TweakCatalog
 {
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -57,8 +57,31 @@ public sealed class TweakCatalog
         }
         var duplicate = list.GroupBy(t => t.Id).FirstOrDefault(g => g.Count() > 1);
         if (duplicate is not null) throw new InvalidDataException($"Duplicate tweak id {duplicate.Key}");
+        if (list.SelectMany(TraitProblems).FirstOrDefault() is { } problem) throw new InvalidDataException(problem);
         return new TweakCatalog { Tweaks = list, ContentVersion = Convert.ToHexString(hash.GetHashAndReset())[..12].ToLowerInvariant() };
     }
+
+    /// <summary>
+    /// What is wrong with the optional fields of an entry. The JSON types already refuse an unknown symptom or a missing
+    /// revision; these are the rules between fields, checked at load like a typo, because the app opens the address and
+    /// turns a tweak off by the version.
+    /// </summary>
+    internal static IEnumerable<string> TraitProblems(TweakDefinition t)
+    {
+        if (t.SettingsUri is { } uri && !SettingsAddress().IsMatch(uri)) yield return $"{t.Id}: \"{uri}\" is not an address of Windows Settings";
+        if (t.CanAffect.Distinct().Count() != t.CanAffect.Count) yield return $"{t.Id}: canAffect names a symptom twice";
+        if (t.Touches.Distinct().Count() != t.Touches.Count) yield return $"{t.Id}: touches names something twice";
+        foreach (var v in new[] { t.ProvenOn, t.BrokenFrom }.OfType<WindowsRevision>().Where(v => v.Build < 26100 || v.Revision <= 0))
+            yield return $"{t.Id}: {v} is not a version of Windows 11 this app supports";
+        if (t.ProvenOn is not null && t.Proof.Count == 0) yield return $"{t.Id}: provenOn without a proof";
+        if (t is { ProvenOn: { } proven, BrokenFrom: { } broken } && (proven.Build, proven.Revision).CompareTo((broken.Build, broken.Revision)) >= 0)
+            yield return $"{t.Id}: seen working on {proven}, but without effect from {broken} on";
+        if (t.IgnoredInMicrosoftProfile && !t.Actions.OfType<Actions.RegistryAction>().Any(a => a.Path.Contains(@"\Policies\Microsoft\Edge", StringComparison.OrdinalIgnoreCase)))
+            yield return $"{t.Id}: ignoredInMicrosoftProfile is for Edge policies";
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("^ms-settings:[a-z][a-z-]*$")]
+    private static partial System.Text.RegularExpressions.Regex SettingsAddress();
 
     private sealed class CatalogFile
     {

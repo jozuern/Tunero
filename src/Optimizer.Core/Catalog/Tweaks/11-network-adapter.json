@@ -32,6 +32,7 @@
     {
       "id": "network.nicAllowPowerOffOff",
       "category": "Network",
+      "canAffect": [ "sleep" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -89,6 +90,7 @@
       "docs": "network.dnsServers",
       "subject": "Cloudflare",
       "category": "Network",
+      "canAffect": [ "network" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -121,6 +123,7 @@
       "docs": "network.dnsServers",
       "subject": "Google",
       "category": "Network",
+      "canAffect": [ "network" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -153,6 +156,7 @@
       "docs": "network.dnsServers",
       "subject": "Quad9",
       "category": "Network",
+      "canAffect": [ "network", "websites" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -185,6 +189,8 @@
       "docs": "network.dnsServers",
       "subject": "OpenDNS",
       "category": "Network",
+      "canAffect": [ "network" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -218,6 +224,8 @@
       "docs": "network.dnsServers",
       "subject": "AdGuard DNS",
       "category": "Network",
+      "canAffect": [ "network", "websites" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -249,6 +257,7 @@
     {
       "id": "network.dns.automatic",
       "category": "Network",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",

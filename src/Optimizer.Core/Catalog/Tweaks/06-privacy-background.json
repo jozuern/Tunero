@@ -125,6 +125,7 @@
     {
       "id": "privacy.consumerFeaturesOff",
       "category": "Privacy",
+      "settingsUri": "ms-settings:privacy-general",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -166,6 +167,8 @@
     {
       "id": "privacy.locationOff",
       "category": "Privacy",
+      "settingsUri": "ms-settings:privacy-location",
+      "canAffect": [ "apps" ],
       "conflictsWith": [
         "privacy.locationServiceOff"
       ],
@@ -210,6 +213,8 @@
     {
       "id": "background.backgroundAppsOff",
       "category": "Background",
+      "settingsUri": "ms-settings:appsfeatures",
+      "canAffect": [ "notifications", "apps" ],
       "impact": {
         "gaming": 0,
         "basis": "disputed",
@@ -250,6 +255,7 @@
     {
       "id": "background.aiOff",
       "category": "Background",
+      "settingsUri": "ms-settings:privacy",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -290,6 +296,7 @@
     {
       "id": "background.widgetsOff",
       "category": "Background",
+      "settingsUri": "ms-settings:taskbar",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -313,6 +320,50 @@
           "kind": "dword",
           "value": 0,
           "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests"}
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests"
+      ]
+    },
+    {
+      "id": "background.widgetsBoardOff",
+      "category": "Background",
+      "settingsUri": "ms-settings:taskbar",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "preview": true,
+      "appliesTo": {
+        "when": {
+          "not": {
+            "fact": "os.edition",
+            "in": [
+              "Core",
+              "CoreN",
+              "CoreSingleLanguage",
+              "CoreCountrySpecific"
+            ]
+          }
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Dsh",
+          "name": "DisableWidgetsBoard",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests"
+          }
         }
       ],
       "sources": [

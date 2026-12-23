@@ -7,7 +7,7 @@ using Optimizer.Core.Tweaks;
 namespace Optimizer.Core.Tests;
 
 /// <summary>
-/// What "Apply recommended" picks on four sample PCs (<see cref="SamplePcs"/>), for every profile each PC offers: the
+/// What "Apply recommended" picks on five sample PCs (<see cref="SamplePcs"/>), for every profile each PC offers: the
 /// checks, the facts and every tweak's state as the window and --apply-recommended read them (against the registry
 /// sandbox and the fakes), then the one plan function both use (<see cref="Recommendations.ForProfile"/>). The result is
 /// compared with a checked-in file per PC and profile under Fixtures/plans, so an edit of profiles.json, of a tweak's

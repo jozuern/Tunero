@@ -3,6 +3,7 @@
     {
       "id": "input.mouseAccelOff",
       "category": "Input",
+      "canAffect": [ "input" ],
       "impact": {
         "gaming": 1,
         "basis": "situational",
@@ -54,6 +55,58 @@
         "https://learn.microsoft.com/en-us/windows/win32/dxtecharts/taking-advantage-of-high-dpi-mouse-movement"
       ],
       "recommendReasonKey": "rec.mouseAccel"
+    },
+    {
+      "id": "input.layoutHotkeyOff",
+      "undocumented": true,
+      "category": "Input",
+      "canAffect": [ "input" ],
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "preview": true,
+      "scope": "user",
+      "signOut": true,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Keyboard Layout\\Toggle",
+          "name": "Hotkey",
+          "kind": "string",
+          "value": "3",
+          "notify": "langToggle"
+        },
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Keyboard Layout\\Toggle",
+          "name": "Language Hotkey",
+          "kind": "string",
+          "value": "3",
+          "notify": "langToggle"
+        },
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Keyboard Layout\\Toggle",
+          "name": "Layout Hotkey",
+          "kind": "string",
+          "value": "3",
+          "notify": "langToggle"
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc976564(v=technet.10)",
+        "https://www.needsomefun.net/windows-11-keyboard-language-keeps-changing-how-to-fix-it/",
+        "https://techlasi.com/savvy/how-to-disable-or-change-altshift-language-shortcut-in-windows/"
+      ]
     }
   ]
 }

@@ -5,8 +5,8 @@ using Optimizer.Core.Platform;
 namespace Optimizer.Core.Tests;
 
 /// <summary>
-/// Four PCs as a scan would read them, for the expected plans (<see cref="ExpectedPlanTests"/>): an NVIDIA gaming
-/// desktop, a gaming laptop, an older PC and a Home edition PC. Built in C#, not JSON, so a renamed or new field of the
+/// Five PCs as a scan would read them, for the expected plans (<see cref="ExpectedPlanTests"/>): an NVIDIA gaming
+/// desktop, a gaming laptop, an older PC, a family PC without a graphics card and a Home edition PC. Built in C#, not JSON, so a renamed or new field of the
 /// scan breaks the build instead of being missed. Every date is fixed and the checks get <see cref="Today"/>: the plans
 /// never change with the calendar. Each PC has a problem a change fixes, so the plans show fixes as well; <see cref="Arrange"/>
 /// gives the sandbox and the fakes the state the scan reported, so the tweak states agree with the checks.
@@ -21,6 +21,7 @@ internal static class SamplePcs
         ["nvidiaDesktop"] = NvidiaDesktop(),
         ["gamingLaptop"] = GamingLaptop(),
         ["olderPc"] = OlderPc(),
+        ["familyPc"] = FamilyPc(),
         ["homeEdition"] = HomeEdition(),
     };
 
@@ -158,6 +159,28 @@ internal static class SamplePcs
         Power = Power(PowerPersonality.PowerSaver, laptop: false),
         Storage = new StorageInfo([new PhysicalDisk(0, "ST1000DM010-2EP102", DiskMedia.Hdd, DiskBus.Sata, 1_000_000_000_000, DiskHealthStatus.Healthy, false)],
             [new Volume(@"C:\", "", 1_000_000_000_000, 300_000_000_000, 0, true)]),
+        Network = [Ethernet()],
+        Software = new SoftwareInfo([], [], []),
+        Extras = Extras(),
+    };
+
+    /// <summary>
+    /// A family desktop: Core i5-12400 with its integrated graphics only, 16 GB, an SSD, no games and no launcher, the Power
+    /// saver plan.
+    /// </summary>
+    private static HardwareProfile FamilyPc() => new()
+    {
+        Os = Os(26300, "Professional"),
+        Elevation = Elevated,
+        Managed = Unmanaged,
+        System = new SystemInfo("HP", "HP Pro Tower 290 G9 Desktop PC", [3], false, false, false),
+        Cpu = Cpu("12th Gen Intel(R) Core(TM) i5-12400", Vendor.Intel, 6, 151, 6, 12, 2500, "LGA1700", new Dictionary<int, int> { [0] = 6 }),
+        Gpus = [Gpu("Intel(R) UHD Graphics 730", Vendor.Intel, GpuKind.Integrated, "32.0.101.6078", new DateTime(2026, 6, 2), 128L << 20, "VEN_8086&DEV_4692")],
+        Memory = new MemoryInfo(16L << 30, [Ddr(8, 3200, 3200, 26, "DIMM1"), Ddr(8, 3200, 3200, 26, "DIMM3")]),
+        Displays = [Display("HP P24 G5", false, 1920, 1080, 75, 75, Vendor.Intel, "Intel(R) UHD Graphics 730")],
+        Firmware = Firmware(new DateTime(2026, 2, 3), "8A3D", memoryIntegrity: true),
+        Power = Power(PowerPersonality.PowerSaver, laptop: false),
+        Storage = Ssd(512_000_000_000),
         Network = [Ethernet()],
         Software = new SoftwareInfo([], [], []),
         Extras = Extras(),

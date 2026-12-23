@@ -173,6 +173,7 @@
   <data name="Confirm_New" xml:space="preserve"><value>New</value></data>
   <data name="Confirm_Restore" xml:space="preserve"><value>Restored</value></data>
   <data name="Confirm_AlreadySet" xml:space="preserve"><value>Already set</value></data>
+  <data name="Confirm_EdgeIgnores" xml:space="preserve"><value>One of your Edge profiles is signed in with a personal Microsoft account. Edge ignores this policy there and keeps its own setting; change it in the settings of Edge.</value></data>
   <data name="Confirm_AntiCheatAck" xml:space="preserve"><value>I understand that games using this anti-cheat may not start.</value></data>
   <data name="Confirm_Backup" xml:space="preserve"><value>The original values are saved first; undo any change on the Changes page.</value></data>
   <data name="Confirm_UndoKeeps" xml:space="preserve"><value>Values that cannot be restored stay on the Changes page.</value></data>
@@ -1221,8 +1222,11 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="ProfileWhy_office" xml:space="preserve">
     <value>Suggested because this PC is a laptop without a dedicated graphics card.</value>
   </data>
+  <data name="ProfileWhy_officeDesktop" xml:space="preserve">
+    <value>Suggested because this PC has no dedicated graphics card and Tunero found no games.</value>
+  </data>
   <data name="ProfileWhy_lowEnd" xml:space="preserve">
-    <value>Suggested because this PC has no dedicated graphics card and either little memory (6 GB or less) or a hard disk drive as its system drive.</value>
+    <value>Suggested because this PC has no dedicated graphics card and either little memory (8 GB or less) or a hard disk drive as its system drive.</value>
   </data>
   <data name="Profile_Suggested" xml:space="preserve">
     <value>Suggested for this PC: {0}</value>

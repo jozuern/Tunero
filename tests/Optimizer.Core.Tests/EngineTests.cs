@@ -186,7 +186,7 @@ public class EngineTests
         Assert.Equal(("@plan.highPerformance", "@plan.balanced"), (line.Before, line.After));
         var labels = Docs.Labels.Current;
         Assert.Equal(("High performance", "Ausbalanciert"), (labels.Display("en", line.Before), labels.Display("de", line.After)));
-        Assert.Equal("Tunero Gaming", Assert.Single(fx.Engine.Preview(T("power.gamingPlan"))).After);
+        Assert.Equal("Tunero Gaming", Assert.Single(fx.Engine.Preview(T("power.gamingPlan")), l => !l.Kept).After);
     }
 
     [Fact]

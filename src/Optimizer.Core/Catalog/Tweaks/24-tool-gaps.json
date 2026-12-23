@@ -3,6 +3,8 @@
     {
       "id": "gpu.gameDvrPolicyOff",
       "category": "Graphics",
+      "settingsUri": "ms-settings:gaming-gamedvr",
+      "touches": [ "capture" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",

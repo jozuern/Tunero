@@ -53,6 +53,7 @@ public sealed class TweakItemViewModel : InspectorItem
             ImpactTooltip = Loc.Instance.Format("Impact_TooltipDisputed", ImpactTooltip.TrimEnd('.'));
 
         var badges = BadgesFor(t, labels, lang);
+        if (status.IgnoredByEdge) badges.Insert(0, new(labels.Get(lang, "badge.edgeIgnores"), true, Loc.Instance["Confirm_EdgeIgnores"]));
         Badges = badges;
         BadgesText = string.Join(", ", badges.Select(b => b.Text));
         IsRecommended = profiled?.Recommended ?? status.Recommended;
@@ -88,7 +89,7 @@ public sealed class TweakItemViewModel : InspectorItem
         // Set outside Tunero, so there is no original to restore: the values Windows ships with, where a source states them.
         OffersWindowsDefault = IsSetOutside && WindowsDefaults.Offers(t);
         SwitchText = IsSetOutside ? (partial ? StatusText : Loc.Instance["Tweak_AlreadyOnShort"]) : IsLocked ? StatusText : null;
-        SwitchTip = IsSetOutside ? Loc.Instance[partial ? "Tweak_PartlyOnTip" : OffersWindowsDefault ? "Tweak_AlreadyOnTipDefault" : "Tweak_AlreadyOnTip"] : LockedTip(status.State);
+        SwitchTip = IsSetOutside ? Loc.Instance[partial ? "Tweak_PartlyOnTip" : OffersWindowsDefault ? "Tweak_AlreadyOnTipDefault" : "Tweak_AlreadyOnTip"] : LockedTip(status, lang);
         // On and off are what the switch shows, and the words in its place say the rest (their tooltip explains them): the
         // row's line names a state only when it is something else (partly applied, reset by Windows).
         var stateShown = IsSetOutside || IsLocked || status.State is TweakState.NotApplied or TweakState.Applied;
@@ -216,10 +217,12 @@ public sealed class TweakItemViewModel : InspectorItem
     }
 
     /// <summary>Why this app does not change a setting in this state (shown in place of the switch and in the details).</summary>
-    private static string? LockedTip(TweakState state) => state switch
+    private static string? LockedTip(TweakStatus status, string lang) => status.State switch
     {
         TweakState.Unsupported => Loc.Instance["Tweak_CannotReadTip"],
         TweakState.EnforcedByPolicy => Loc.Instance["Tweak_PolicyTip"],
+        TweakState.NotApplicable when status.WhyNot is { } why and not NotApplicableReason.Other =>
+            Labels.Current.Get(lang, $"notApplicable.{why}") + (status.SettingsUri is null ? "" : " " + Labels.Current.Get(lang, "notApplicable.settings")),
         TweakState.NotApplicable => Loc.Instance["Tweak_NotApplicableTip"],
         _ => null,
     };

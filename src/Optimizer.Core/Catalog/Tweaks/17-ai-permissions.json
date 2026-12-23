@@ -127,6 +127,7 @@
     {
       "id": "ai.clickToDoOff",
       "category": "AI",
+      "settingsUri": "ms-settings:privacy",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -166,6 +167,8 @@
     {
       "id": "perm.cameraOff",
       "category": "Permissions",
+      "settingsUri": "ms-settings:privacy-webcam",
+      "canAffect": [ "cameraMicrophone" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -206,6 +209,8 @@
     {
       "id": "perm.microphoneOff",
       "category": "Permissions",
+      "settingsUri": "ms-settings:privacy-microphone",
+      "canAffect": [ "cameraMicrophone" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -246,6 +251,8 @@
     {
       "id": "perm.notificationsOff",
       "category": "Permissions",
+      "settingsUri": "ms-settings:privacy-notifications",
+      "canAffect": [ "notifications" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -286,6 +293,8 @@
     {
       "id": "perm.voiceActivationOff",
       "category": "Permissions",
+      "settingsUri": "ms-settings:privacy-voiceactivation",
+      "canAffect": [ "cameraMicrophone" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -335,6 +344,8 @@
     {
       "id": "perm.motionOff",
       "category": "Permissions",
+      "settingsUri": "ms-settings:privacy-motion",
+      "canAffect": [ "apps" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -375,6 +386,8 @@
     {
       "id": "perm.phoneOff",
       "category": "Permissions",
+      "settingsUri": "ms-settings:privacy-phonecalls",
+      "canAffect": [ "devices" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -415,6 +428,8 @@
     {
       "id": "perm.radiosOff",
       "category": "Permissions",
+      "settingsUri": "ms-settings:privacy-radios",
+      "canAffect": [ "devices" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -455,6 +470,8 @@
     {
       "id": "perm.devicesOff",
       "category": "Permissions",
+      "settingsUri": "ms-settings:privacy-customdevices",
+      "canAffect": [ "devices" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -504,6 +521,9 @@
     {
       "id": "perm.screenshotsOff",
       "category": "Permissions",
+      "settingsUri": "ms-settings:privacy-graphicscaptureprogrammatic",
+      "canAffect": [ "apps" ],
+      "touches": [ "capture" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -553,6 +573,8 @@
     {
       "id": "perm.presenceOff",
       "category": "Permissions",
+      "settingsUri": "ms-settings:privacy",
+      "canAffect": [ "apps" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -583,6 +605,51 @@
           "kind": "dword",
           "value": 2,
           "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccesshumanpresence"}
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy"
+      ]
+    },
+    {
+      "id": "perm.foregroundTextOff",
+      "category": "Permissions",
+      "settingsUri": "ms-settings:privacy",
+      "canAffect": [ "apps" ],
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "preview": true,
+      "appliesTo": {
+        "when": {
+          "not": {
+            "fact": "os.edition",
+            "in": [
+              "Core",
+              "CoreN",
+              "CoreSingleLanguage",
+              "CoreCountrySpecific"
+            ]
+          }
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessForegroundText",
+          "kind": "dword",
+          "value": 2,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccessforegroundtext"
+          }
         }
       ],
       "sources": [

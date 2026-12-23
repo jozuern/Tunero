@@ -307,8 +307,8 @@
       "doc": "Text and image generation for apps off through the registry",
       "title": { "en": "Text and image generation for apps off", "de": "Text- und Bildgenerierung für Apps aus" },
       "reason": {
-        "en": "Writing the value behind the Settings switch does not turn it off, and Microsoft has not documented a policy for it yet. Turn it off in Settings > Privacy & security > Text and image generation.",
-        "de": "Den Wert hinter dem Schalter in den Einstellungen zu schreiben schaltet ihn nicht ab, und Microsoft hat noch keine Richtlinie dafür dokumentiert. Schalte es unter Einstellungen > Datenschutz und Sicherheit > Text- und Bildgenerierung ab."
+        "en": "Writing the value behind the Settings switch does not turn it off, and nobody has shown yet that the policy in the newest Windows does. Turn it off in Settings > Privacy & security > Text and image generation.",
+        "de": "Den Wert hinter dem Schalter in den Einstellungen zu schreiben schaltet ihn nicht ab, und dass die Richtlinie im neuesten Windows wirkt, hat noch niemand gezeigt. Schalte es unter Einstellungen > Datenschutz und Sicherheit > Text- und Bildgenerierung ab."
       },
       "keywords": ["text and image generation", "systemaimodels", "generative ai", "ai models", "bildgenerierung"]
     },

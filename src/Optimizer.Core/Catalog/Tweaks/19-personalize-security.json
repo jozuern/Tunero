@@ -3,6 +3,7 @@
     {
       "id": "personalize.taskbarSearchHidden",
       "category": "Personalize",
+      "settingsUri": "ms-settings:taskbar",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -46,6 +47,7 @@
     {
       "id": "personalize.taskbarSearchIcon",
       "category": "Personalize",
+      "settingsUri": "ms-settings:taskbar",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -89,6 +91,7 @@
     {
       "id": "personalize.taskViewHidden",
       "category": "Personalize",
+      "settingsUri": "ms-settings:taskbar",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -129,6 +132,7 @@
     {
       "id": "personalize.startRecentlyAddedHidden",
       "category": "Personalize",
+      "settingsUri": "ms-settings:personalization-start",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -169,6 +173,7 @@
     {
       "id": "personalize.startMostUsedHidden",
       "category": "Personalize",
+      "settingsUri": "ms-settings:personalization-start",
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -401,6 +406,7 @@
     {
       "id": "personalize.inkWorkspaceOff",
       "category": "Personalize",
+      "canAffect": [ "input" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -440,6 +446,7 @@
     {
       "id": "personalize.defaultPrinterManual",
       "category": "Personalize",
+      "canAffect": [ "printing" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -466,6 +473,7 @@
     {
       "id": "input.accessibilityShortcutsOff",
       "category": "Input",
+      "canAffect": [ "input" ],
       "impact": {
         "gaming": 1,
         "basis": "situational",
@@ -530,6 +538,8 @@
     {
       "id": "security.puaProtection",
       "category": "Security",
+      "settingsUri": "ms-settings:windowsdefender",
+      "canAffect": [ "websites" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -569,6 +579,7 @@
     {
       "id": "security.networkProtection",
       "category": "Security",
+      "canAffect": [ "websites" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -608,6 +619,8 @@
     {
       "id": "security.lsaProtection",
       "category": "Security",
+      "canAffect": [ "network", "signIn" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -701,6 +714,7 @@
     {
       "id": "security.llmnrOff",
       "category": "Security",
+      "canAffect": [ "network", "printing" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -728,6 +742,8 @@
     {
       "id": "security.autoRestartSignOnOff",
       "category": "Security",
+      "settingsUri": "ms-settings:signinoptions",
+      "canAffect": [ "signIn" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -806,6 +822,8 @@
     {
       "id": "security.projectionToPcOff",
       "category": "Security",
+      "settingsUri": "ms-settings:project",
+      "canAffect": [ "devices" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -925,6 +943,7 @@
     {
       "id": "network.smbThrottlingOff",
       "category": "Network",
+      "canAffect": [ "network" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -951,6 +970,7 @@
     {
       "id": "battery.noIndexingOnBattery",
       "category": "Battery",
+      "canAffect": [ "search" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",

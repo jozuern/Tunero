@@ -12,6 +12,8 @@
 - **G-SYNC setup** (Preview): one fix sets V-Sync and a frame limit 3 FPS below the refresh rate, and one undo takes both back.
 - **DLSS on GeForce RTX 20 and 30:** a note when the driver forces the slower model 4.5, with a fix (Preview).
 - **Solved problems** disappear by themselves and are named, whether you solved them on another page or in Windows Settings.
+- **16 tweaks:** Firefox without AI features, telemetry, sponsored content and tips, Edge that stays closed at Windows start, finer Start and File Explorer settings, and as Preview Office privacy, the Widgets board and the keyboard layout shortcut.
+- **Tweaks that do not apply** say why, with the Windows Settings page that has the same switch.
 
 ### Changed
 
@@ -27,6 +29,9 @@
 - **Uninstall** names the accounts whose changes would stay, and changes whose backup cannot be read.
 - **Windows install media:** files your own ISO adds are listed, and its scripts are left out unless you keep them.
 - **Switches** stay usable after a change: turn on several tweaks in a row, and each is applied in the order of your clicks.
+- **Gaming and Ultimate plan** keep your times for screen, sleep and hibernation and what your buttons and the lid do.
+- **Storage Sense** is no longer recommended: undo cannot bring back files Windows deleted.
+- **Profiles:** Older PC up to 8 GB without a graphics card, Office for desktops without a graphics card and without games.
 
 ### Fixed
 

@@ -490,7 +490,7 @@ public sealed class ScanStateTests
 
     [Fact]
     public void AFindingAProfileConditionReadsCounts() =>
-        Assert.True(DependOn(SamplePc.Desktop(), SamplePc.Desktop().Set("finding.F17.lowDiskSpace.problem", true)));
+        Assert.True(DependOn(SamplePc.Desktop(), SamplePc.Desktop().Set("finding.A.systemHdd.problem", true)));
 
     // The profile after a scan.
 
@@ -722,30 +722,29 @@ public sealed class ScanStateTests
 
     /// <summary>
     /// A result ignored while a scan runs: the scan read the facts before the ignore, so it reads the states again with
-    /// it, and a tweak its rules recommend for that result (Storage Sense for low disk space, Office) is not recommended
-    /// after the scan. While the scan runs nothing is read beside it.
+    /// it, and the change that fixes the result (Restore processor turbo) is not in the plan for it after the scan. While
+    /// the scan runs nothing is read beside it.
     /// </summary>
     [Fact]
     public void AResultIgnoredDuringAScanHoldsAfterIt() => SingleThread.Run(async () =>
     {
-        _settings.Profile = "office";
-        _source.Findings = _ => [LowDiskSpace];
+        _source.Findings = _ => [SamplePc.Turbo];
         var state = State();
         await state.ScanAsync();
-        Assert.Contains("storage.storageSenseOn", PlanIds(state));
+        Assert.Contains(state.Plan.Items, i => i.FixesFinding?.Id == SamplePc.Turbo.Id);
 
         var gate = _source.Hold(2);
         var scan = state.ScanAsync();
         await _source.Started(2);
-        await state.SetResultIgnoredAsync(LowDiskSpace, true);
+        await state.SetResultIgnoredAsync(SamplePc.Turbo, true);
         gate.SetResult();
         await scan;
-        var key = IgnoredResults.Key(LowDiskSpace);
+        var key = IgnoredResults.Key(SamplePc.Turbo);
         // The first scan, the second before the ignore, and the second again with it; nothing beside the scan.
         Assert.Equal(3, _source.Reads.Count);
         Assert.Contains(key, _source.Reads[^1]);
-        Assert.Null(state.Facts.Get("finding.F17.lowDiskSpace.problem"));
-        Assert.DoesNotContain("storage.storageSenseOn", PlanIds(state));
+        Assert.Null(state.Facts.Get("finding.F6.turbo.problem"));
+        Assert.DoesNotContain(state.Plan.Items, i => i.FixesFinding is not null);
         Assert.Equal(1, _source.MaxRunning);
     });
 
@@ -757,8 +756,7 @@ public sealed class ScanStateTests
     [Fact]
     public void AResultIgnoredDuringTheSampleHoldsAfterIt() => SingleThread.Run(async () =>
     {
-        _settings.Profile = "office";
-        _source.Findings = _ => [LowDiskSpace];
+        _source.Findings = _ => [SamplePc.Turbo];
         var sample = SampleOfRun(1);
         var state = State();
         await state.ScanAsync();
@@ -766,16 +764,16 @@ public sealed class ScanStateTests
         _source.ReadGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         sample.SetResult([]);
         await SingleThread.Until(() => _source.WithSampleCalls == 1, "the sample");
-        var ignore = state.SetResultIgnoredAsync(LowDiskSpace, true);
+        var ignore = state.SetResultIgnoredAsync(SamplePc.Turbo, true);
         await SingleThread.Until(() => _source.Reads.Count == 2, "the read after the ignore");
         _source.WithSampleGate.SetResult();
         await SingleThread.Until(() => _updates.Contains(ScanUpdate.SampleAdded), "the sample merged");
         _source.ReadGate.SetResult();
         await ignore;
         await SingleThread.Until(() => _updates.Contains(ScanUpdate.TweaksRead) || _updates.Contains(ScanUpdate.FindingsChanged), "the sample's lists");
-        Assert.Contains(IgnoredResults.Key(LowDiskSpace), _source.Reads[^1]);
-        Assert.Null(state.Facts.Get("finding.F17.lowDiskSpace.problem"));
-        Assert.DoesNotContain("storage.storageSenseOn", PlanIds(state));
+        Assert.Contains(IgnoredResults.Key(SamplePc.Turbo), _source.Reads[^1]);
+        Assert.Null(state.Facts.Get("finding.F6.turbo.problem"));
+        Assert.DoesNotContain(state.Plan.Items, i => i.FixesFinding is not null);
     });
 
     // Changes Windows reset, and the notice after a Windows update.

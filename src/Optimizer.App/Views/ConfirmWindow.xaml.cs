@@ -54,9 +54,12 @@ public partial class ConfirmWindow : FluentWindow
         ItemsHeader.Text = Loc.Instance.Format("Confirm_ItemsHeader", request.Items.Count);
         ItemsPanel.Visibility = request.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         // A value that already is what the change writes says so instead of repeating the number, and goes below the real
-        // changes: "0" under Now and New read like a change.
+        // changes: "0" under Now and New read like a change. A setting the change takes along shows its value on both sides:
+        // that it stays is what the line is for.
         var rows = request.Changes
-            .Select(c => IsUnchanged(c)
+            .Select(c => c.Kept
+                ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), true)
+                : IsUnchanged(c)
                 ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Loc.Instance["Confirm_AlreadySet"], true)
                 : new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), false))
             .OrderBy(r => r.Unchanged)

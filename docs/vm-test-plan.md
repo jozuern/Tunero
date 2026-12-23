@@ -60,6 +60,12 @@ Add-LocalGroupMember -SID 'S-1-5-32-578' -Member ([Security.Principal.WindowsIde
 | All tweaks of sections 3 and 4, command line | `--apply` a changes file with every tweak of sections 3 and 4, restart from inside Windows, `--apply` again, `--undo-all`, restart, compare the registry, power, services, boot, DNS, features and adapter settings with a snapshot from before | OK 2026-10-21 (26H2 Pro 26300.9711, PCO-Test, 1.4.35 to 1.4.39): 173 applied, 3 failed (reserved storage: Windows servicing; the two SystemParametersInfo tweaks outside a desktop session, which apply and undo fine in the session), 10 need the window, 20 not for this PC; after the restart 178 already on; Undo all undid 173 and all 239 registry values they wrote were back to the logged originals, everything else equal to the snapshot (DoSvc start type changed by Windows itself). The 12 alternatives (other power plans, DNS presets and so on) applied and undone one by one; the 10 that need the window applied and undone through the window with UI Automation |
 | Sign-out during a command line run | From a scheduled task in the signed-in session, start `Tunero.exe --apply <file> --log a.txt` with every tweak of sections 3 and 4, then sign out while it runs: Windows lists Tunero among the apps it waits for, with "Tunero is still working. Wait until it has finished." (German: "Tunero arbeitet noch. Warte, bis es fertig ist."); Cancel, wait for the run to end: the log has the summary and the exit code, and the next sign-out goes through without a wait | Partly 2026-12-17 (26H2 Pro 26300.10251, PCO-Test, 1.7.57): the run from a scheduled task in the session applied 176 and `--undo-all` undid 177, both with exit 0; during each, its hidden window gave the reason text and refused a sign-out query (`WM_QUERYENDSESSION`), and the log ended with the summary and the exit code. Still open: a real sign-out with Windows' wait screen, Cancel and the second sign-out (needs the owner at the console). OK 2026-12-17 (1.7.79, owner at the console): the run now shows a small window in the corner, because Windows does not let an app without a visible window cancel a sign-out (Microsoft, "Shutdown Changes for Windows Vista"). Start > Sign out listed Tunero with the reason, Cancel kept the run (applied 176, exit 0), and the next sign-out went through without a wait. `shutdown /l` signs out at once without asking any app (1.7.78 and 1.7.79 alike), so the check needs Start > Sign out |
 | Hibernation value missing | Turn hibernation off (`powercfg /h off`), then delete `HibernateEnabled` under `HKLM\SYSTEM\CurrentControlSet\Control\Power`: does `powercfg /a` still report hibernation off? If so, apply and undo `power.hibernateOff` and check that undo leaves hibernation off (undo reads a missing value as On) | Not possible in the VM 2026-12-17 (26H2 Pro 26300.10251, PCO-Test, 1.7.57): `powercfg /a` says the firmware does not support hibernation, so `power.hibernateOff` does not apply there. Needs a PC or VM with hibernation |
+| Hibernation file size and type | As administrator `powercfg /h /size 75`, note `HiberFileSizePercent` and `HiberFileType` under `HKLM\SYSTEM\CurrentControlSet\Control\Power` and the size of `C:\hiberfil.sys`; apply `power.hibernateOff` (the confirmation shows "file size 75 % of the memory"), undo: both values and the size are back. The same after `powercfg /h /size 0` and `powercfg /h /type reduced` (type 1 is expected for reduced, 2 for full) | Needs a PC or VM with hibernation |
+| Times of the Gaming plan | In Settings > System > Power set other times than the defaults for screen and sleep and another action for the power button; apply `power.gamingPlan`, then `power.ultimatePlan` after an undo: the confirmation lists the six values as kept, Settings shows the same times with the new plan active, `powercfg /q` agrees for mains and battery, and undo removes the plan and leaves the old plan's times alone. With the policy "Specify the system sleep timeout (plugged in)" set, the plan is still made | |
+| Documented previews | `background.widgetsBoardOff` with the User Choice Protection Driver running and off: is the value 1 written, are board and button gone, and what does 0 do? `personalize.startUserInfoHidden`: name and picture gone in Start, the switch in Settings locked. `explorer.multiSelectMenu`: with 20 and 99 files selected, Open is there and opens all, in the old and the new menu. `perm.foregroundTextOff`: do Click to Do, Copilot, Narrator and Voice access still work? `office.*` (Office with a personal account): File > Account > Account Privacy shows the choice as managed, Copilot is gone from the ribbon. `input.layoutHotkeyOff` with two layouts: Alt+Shift and Ctrl+Shift do nothing, Windows+Space still switches, at once and after signing in again; undo brings Alt+Shift back | |
+| Policies without a preview, seen once | `about:policies` in Firefox lists the four Firefox tweaks without an error; Edge 153 or later does not open at sign-in with `edge.startupLaunchOff`; `personalize.startWebsitesHidden` and `personalize.startCategoryViewHidden` in Start; memory of `explorer.exe` after sign-in with and without `explorer.preloadOff` | |
+| Settings pages of the tweaks that do not apply | On Home, open every `settingsUri` of the catalog once: each opens the page with the switch it stands for | |
+| Edge profile with a Microsoft account | Sign in to an Edge profile with a personal account, scan: the 14 tweaks with `ignoredInMicrosoftProfile` have the tag "Edge ignores this in your profile" and Edge does keep its own setting; with a work account and without any account there is no tag | |
 | Restore point frequency after a feature update | Apply a change (Tunero writes `SystemRestorePointCreationFrequency`), install a feature update, scan: is the value gone while its backup stays, and does the next change ask a needless restore point question within 24 hours? | |
 | Restore point check with System Protection on D: only | Add a second disk as D:, turn System Protection off for C: and on for D:, set `RPSessionInterval`: the restore point check reports protection as off (it looks for the system drive among the protected volumes), so no restore point is counted: the window's question says System Protection is off, and `--apply` stops with exit code 4 unless `--no-restore-point` is given | Defect 2026-12-17 (26H2 Pro 26300.10251, PCO-Test, 1.7.57): the check reported protection as on and `--apply` counted a restore point as made, but Windows made only a shadow copy of D: and no restore point. Found and fixed after this run; to run again |
 | Reset detection | Apply "Show file extensions", turn it off by hand in Explorer options, scan again: banner says the change was reset, "Apply again" works | |
@@ -99,7 +105,7 @@ Add-LocalGroupMember -SID 'S-1-5-32-578' -Member ([Security.Principal.WindowsIde
 
 <!-- Generated from the tweak catalog by DocsConsistencyTests. Do not edit by hand. -->
 
-The tables below cover all 236 catalog tweaks. Preview tweaks are the risky ones; test each of them on its own.
+The tables below cover all 252 catalog tweaks. Preview tweaks are the risky ones; test each of them on its own.
 
 ## 2. Expert and boot-critical tweaks
 
@@ -121,6 +127,7 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `power.throttlingOff` | Power throttling off | safe | restart | registry |
 | `gpu.hags` | Hardware-accelerated GPU scheduling (HAGS) | safe | restart | registry |
 | `gpu.mpoOff` | Multiplane overlay (MPO) off | moderate, preview | restart | registry |
+| `input.layoutHotkeyOff` | No keyboard layout switch with Alt+Shift | safe, preview | sign out | registry |
 | `memory.compressionOff` | Memory compression off | moderate | restart | memoryCompression |
 | `memory.sysmainOff` | SysMain (Superfetch) off | moderate | restart | service |
 | `memory.pagefileSystemManaged` | Page file managed by Windows | moderate | restart | registry |
@@ -132,6 +139,8 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `visual.bestPerformance` | Visual effects: best performance | safe | sign out | registry, registryBinaryBits |
 | `explorer.driveLettersFirst` | Drive letters first | safe | sign out | registry |
 | `explorer.classicContextMenu` | Classic right-click menu | safe | sign out | registry |
+| `explorer.preloadOff` | File Explorer: no preloading in the background | safe | sign out | registry |
+| `explorer.multiSelectMenu` | Open and print more than 15 files at once | safe, preview | sign out | registry |
 | `privacy.webSearchOff` | Web results in Start search off | safe | sign out | registry |
 | `privacy.appCompatTelemetryOff` | Application compatibility telemetry off | moderate | restart | registry |
 | `privacy.phoneLinkOff` | Phone-PC linking off | moderate | restart | registry |
@@ -151,6 +160,9 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `personalize.taskbarNeverCombine` | Taskbar: never combine buttons | safe | sign out | registry |
 | `personalize.desktopThisPc` | This PC icon on the desktop | safe | sign out | registry |
 | `personalize.titleBarShakeOff` | No minimizing by shaking a window | safe | sign out | registry |
+| `personalize.startWebsitesHidden` | Start: no recommended websites | safe | sign out | registry |
+| `personalize.startUserInfoHidden` | Start: hide name and profile picture | safe, preview | sign out | registry |
+| `personalize.startCategoryViewHidden` | Start: no category view | safe | sign out | registry |
 | `input.printScreenSnippingOff` | Print Screen copies the screen again | safe | sign out | registry |
 | `explorer.fullPathTitle` | File Explorer: full path in the title | safe | sign out | registry |
 | `visual.wallpaperFullQuality` | Desktop wallpaper without JPEG recompression | safe | sign out | registry |
@@ -183,6 +195,7 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `background.backgroundAppsOff` | Background apps off | moderate |  | registry |
 | `background.aiOff` | Recall snapshots off | moderate |  | registry |
 | `background.widgetsOff` | Widgets off | safe |  | registry |
+| `background.widgetsBoardOff` | Widgets board off | safe, preview |  | registry |
 | `visual.transparencyOff` | Transparency effects off | safe |  | registry |
 | `explorer.fileExtensions` | Show file extensions | safe |  | registry |
 | `explorer.shortcutSuffixOff` | No "- Shortcut" in new shortcut names | safe |  | registry |
@@ -261,6 +274,11 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `brave.aiChatOff` | Brave: no Leo AI assistant | safe |  | registry |
 | `brave.telemetryOff` | Brave: no product analytics, usage ping and Web Discovery | safe |  | registry |
 | `brave.extrasOff` | Brave: no News, Talk and Playlist | safe |  | registry |
+| `firefox.aiOff` | Mozilla Firefox: AI features off | safe |  | registry |
+| `firefox.telemetryOff` | Mozilla Firefox: telemetry and studies off | safe |  | registry |
+| `firefox.sponsoredOff` | Mozilla Firefox: start page without sponsored content | safe |  | registry |
+| `firefox.promotionsOff` | Mozilla Firefox: no tips and promotions | safe |  | registry |
+| `edge.startupLaunchOff` | Microsoft Edge: do not open at Windows start | safe |  | registry |
 | `ai.paintOff` | Paint: Cocreator, generative fill and Image Creator off | safe |  | registry |
 | `ai.notepadOff` | Notepad: AI features off | safe |  | registry |
 | `ai.clickToDoOff` | Click to Do off | safe |  | registry |
@@ -274,6 +292,7 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `perm.devicesOff` | Windows apps: no unpaired or trusted devices | safe |  | registry |
 | `perm.screenshotsOff` | Windows apps: no screenshots of other windows | safe, preview |  | registry |
 | `perm.presenceOff` | Windows apps: no presence sensing | safe |  | registry |
+| `perm.foregroundTextOff` | Windows apps: no reading of text in other windows | safe, preview |  | registry |
 | `privacy.searchConnectedOff` | Windows Search: no location, no web search on Enterprise and Education | safe |  | registry |
 | `privacy.malwareReportOff` | Malicious Software Removal Tool: no infection reports | safe |  | registry |
 | `privacy.thirdPartySpotlightOff` | Windows Spotlight: no third-party suggestions | safe |  | registry |
@@ -350,6 +369,9 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `explorer.thisPcFolders` | File Explorer: user folders in This PC | safe |  | registry |
 | `gpu.gameBarControllerOff` | Xbox button does not open Game Bar | safe |  | registry |
 | `personalize.settingsHomeHidden` | Settings: no Home page | safe |  | registry |
+| `office.diagnosticDataRequired` | Microsoft Office: only required diagnostic data | safe, preview |  | registry |
+| `office.contentAnalysisOff` | Microsoft Office: no Copilot and no content analysis | safe, preview |  | registry |
+| `office.optionalExperiencesOff` | Microsoft Office: optional online features off | safe, preview |  | registry |
 
 ## 5. Tweaks that need real hardware
 
@@ -371,6 +393,7 @@ These tweaks use values Microsoft does not document and stay previews until a te
 
 | Tweak | Title | Check |
 |---|---|---|
+| `input.layoutHotkeyOff` | No keyboard layout switch with Alt+Shift | the effect the explanation page describes |
 | `network.throttlingIndex` | Network throttling off (NetworkThrottlingIndex) | the effect the explanation page describes |
 | `office.clipboardHistoryOn` | Clipboard history on | Settings > System > Clipboard shows "Clipboard history" on after apply and off after undo; Windows + V opens the history |
 | `display.autoHdrOn` | Auto HDR on | the effect the explanation page describes |

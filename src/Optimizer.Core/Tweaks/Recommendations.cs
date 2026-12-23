@@ -48,8 +48,9 @@ public static class Recommendations
     public static ProfiledPlan ForProfile(Profiles.UsageProfile profile, IEnumerable<TweakStatus> states, IEnumerable<Finding> findings, Facts facts,
         IReadOnlyCollection<string>? ignoredResults = null, IReadOnlySet<string>? ignoredTweaks = null)
     {
-        var tweaks = Profiles.ProfileView.For(profile, states, facts, ignoredTweaks);
-        var seen = Profiles.ProfileView.Findings(profile, findings);
+        var all = states as IReadOnlyCollection<TweakStatus> ?? states.ToList();
+        var tweaks = Profiles.ProfileView.For(profile, all, facts, ignoredTweaks);
+        var seen = Profiles.ProfileView.Findings(profile, findings, all);
         var keys = ignoredResults ?? [];
         var ignored = seen.Where(f => IgnoredResults.IsIgnored(f, keys)).ToList();
         var shown = ignored.Count == 0 ? seen : seen.Where(f => !IgnoredResults.IsIgnored(f, keys)).ToList();

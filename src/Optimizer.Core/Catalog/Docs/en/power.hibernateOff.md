@@ -4,7 +4,7 @@
 Turns hibernation off and deletes hiberfil.sys, whose size is a share of your RAM, so it frees that disk space. Also disables Fast Startup.
 
 ## How it works
-The app runs powercfg /hibernate off [1]. Windows deletes the hibernation file and removes Hibernate and Fast Startup. Undo runs powercfg /hibernate on.
+The app runs powercfg /hibernate off [1]. Windows deletes the hibernation file and removes Hibernate and Fast Startup. Undo runs powercfg /hibernate on and gives the file the size or type it had before, with the options Microsoft documents for that [1].
 
 ## Why it can help
 Frees the space of the hibernation file on the system drive, which helps when space is short. There is no performance effect.
@@ -13,7 +13,7 @@ Frees the space of the hibernation file on the system drive, which helps when sp
 No frame-rate effect.
 
 ## Trade-offs & risks
-No more Hibernate option and no Fast Startup. Laptops with Modern Standby hibernate after a set battery drain during sleep, so the battery is not empty when you open the lid [2]; the tweak is blocked there. Undo turns hibernation back on with the Windows default file size; a custom size is not restored.
+No more Hibernate option and no Fast Startup. Laptops with Modern Standby hibernate after a set battery drain during sleep, so the battery is not empty when you open the lid [2]; the tweak is blocked there. Undo restoring a custom file size or the reduced type has only been tested in a simulation so far, not on a real PC. If it fails, the result says so, and hibernation is on with the size Windows chooses.
 
 ## When not to use it
 Do not use on laptops with Modern Standby, or if you use Hibernate.

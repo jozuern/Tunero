@@ -336,6 +336,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         var warnings = new List<string>();
         if (t.Preview) warnings.Add(labels.Get(lang, "preview.warning"));
         if (t.IsBootCritical) warnings.Add(labels.Get(lang, "undo.bootCritical"));
+        if (status.IgnoredByEdge) warnings.Add(Loc.Instance["Confirm_EdgeIgnores"]);
         // The footer promises undo for every change: a change that deletes data says here what undo cannot bring back.
         if (t.Reversibility == Reversibility.Permanent) warnings.Add(labels.Get(lang, "undo.permanent"));
         // What stops the change goes first and keeps Apply off; notes about the change stay warnings below it.

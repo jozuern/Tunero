@@ -173,6 +173,8 @@ public static class ProfileView
         else recommended = entry?.Impact is null && catalog && s.Recommended;
         var reason = entry?.ReasonKey ?? (recommended && catalog ? s.Tweak.RecommendReasonKey : null);
         var flagged = impact < 0 && s.IsOn && (entry?.OnlyIfChanged != true || s.HasBackup);
+        // Edge would ignore it in this user's profile: nothing to recommend, though it can still be turned on.
+        if (s.IgnoredByEdge) recommended = false;
         return new ProfiledTweak(s, impact, true, recommended && !isIgnored, reason, flagged && !isIgnored, isIgnored);
     }
 
@@ -204,13 +206,21 @@ public static class ProfileView
     /// The findings as this profile sees them: hidden ones removed, impact replaced by the profile's, effects replaced by
     /// the profile's goal outside the gaming profiles. Sorted like the engine sorts.
     /// </summary>
-    public static IReadOnlyList<Finding> Findings(UsageProfile profile, IEnumerable<Finding> findings)
+    /// <param name="states">The tweak states of the scan, to know which result this app itself caused (<see cref="IsOwnBoostOff"/>).</param>
+    public static IReadOnlyList<Finding> Findings(UsageProfile profile, IEnumerable<Finding> findings, IEnumerable<TweakStatus>? states = null)
     {
+        var ownBoostOff = !profile.UsesCatalog && states?.Any(IsOwnBoostOff) == true;
         var list = new List<Finding>();
         foreach (var f in findings)
         {
             var (visible, impact) = Finding(profile, f);
             if (!visible) continue;
+            if (ownBoostOff && f is { Id: Optimizer.Core.Findings.Checks.TurboDisabledCheck.Id, IsProblem: true })
+            {
+                // The user chose less noise in this app. It stays visible, for whoever forgot it, but it is no problem to fix.
+                list.Add(f with { Status = FindingStatus.Info, Impact = 0, Effects = [] });
+                continue;
+            }
             // Critical findings (unstable microcode) stay critical in every profile that shows them.
             list.Add(f with
             {
@@ -220,6 +230,12 @@ public static class ProfileView
         }
         return FindingEngine.Sort(list);
     }
+
+    /// <summary>
+    /// "Processor boost off" is on and this app made the change. In the gaming profiles the disabled boost stays a problem:
+    /// it works against what the profile is for.
+    /// </summary>
+    private static bool IsOwnBoostOff(TweakStatus s) => s is { IsOn: true, HasBackup: true, Tweak.Id: "quiet.boostOff" };
 
     /// <summary>Problems this profile does not show (they matter for another profile).</summary>
     public static int HiddenProblems(UsageProfile profile, IEnumerable<Finding> findings) =>

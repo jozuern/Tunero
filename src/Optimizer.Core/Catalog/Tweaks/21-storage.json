@@ -3,6 +3,7 @@
     {
       "id": "storage.reservedStorageOff",
       "category": "Storage",
+      "canAffect": [ "updates" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",

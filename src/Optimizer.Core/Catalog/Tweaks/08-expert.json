@@ -3,6 +3,7 @@
     {
       "id": "security.vbsOff",
       "category": "Expert",
+      "canAffect": [ "gameStart" ],
       "fixes": [ "F31.memoryIntegrity" ],
       "impact": {
         "gaming": 2,

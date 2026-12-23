@@ -206,6 +206,55 @@ public sealed class PowerSchemeAction : TweakAction
     }
 
     /// <summary>
+    /// The times and buttons a user chooses in Windows Settings. They belong to the plan, so a copy of High performance would
+    /// replace them with that plan's own (on a fresh 26H2 it turns the screen off later and never goes to sleep).
+    /// </summary>
+    private static readonly (string Subgroup, string Setting, bool IsTime)[] UserSettings =
+    [
+        ("SUB_VIDEO", "VIDEOIDLE", true), ("SUB_SLEEP", "STANDBYIDLE", true), ("SUB_SLEEP", "HIBERNATEIDLE", true),
+        ("SUB_BUTTONS", "PBUTTONACTION", false), ("SUB_BUTTONS", "SBUTTONACTION", false), ("SUB_BUTTONS", "LIDACTION", false),
+    ];
+
+    /// <summary>
+    /// What a plan created now takes over from the active one. Nothing when the plan already exists: it keeps the values it
+    /// has, which the user may have set since.
+    /// </summary>
+    public override IEnumerable<ChangeLine> Kept(ActionContext c)
+    {
+        if (DuplicateFrom is null || Name is null || Target(c) is not null) yield break;
+        var from = c.Power.ActiveScheme();
+        foreach (var (subgroup, setting, isTime) in UserSettings)
+        {
+            Guid sub = PowerAliases.Resolve(subgroup), set = PowerAliases.Resolve(setting);
+            if (c.Power.ReadAc(from, sub, set) is not { } ac) continue;
+            var value = FormattableString.Invariant($"{(isTime ? "@after" : "@button")}:{ac};{c.Power.ReadDc(from, sub, set) ?? ac}");
+            var label = TargetText.Of("target.keptFromPlan", "@power.kept." + setting);
+            yield return new ChangeLine(Docs.Labels.Current.Render("en", label), value, value, label) { Kept = true };
+        }
+    }
+
+    /// <summary>
+    /// A value Windows refuses (a policy sets the times, and then it holds in every plan) is not a reason to give up the plan:
+    /// it is logged.
+    /// </summary>
+    private static void TakeOver(ActionContext c, Guid from, Guid to)
+    {
+        foreach (var (subgroup, setting, _) in UserSettings)
+        {
+            Guid sub = PowerAliases.Resolve(subgroup), set = PowerAliases.Resolve(setting);
+            try
+            {
+                if (c.Power.ReadAc(from, sub, set) is { } ac && ac != c.Power.ReadAc(to, sub, set)) c.Power.WriteAc(to, sub, set, ac);
+                if (c.Power.ReadDc(from, sub, set) is { } dc && dc != c.Power.ReadDc(to, sub, set)) c.Power.WriteDc(to, sub, set, dc);
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                Logging.Log.Warn("power", $"{setting} not taken over into the new plan: {ex.Message}");
+            }
+        }
+    }
+
+    /// <summary>
     /// The plans that existed before <see cref="Apply"/> ran on this instance, and the plan it activated: a rollback
     /// removes only newer plans, and switches back when the activated plan is still active.
     /// </summary>
@@ -223,8 +272,10 @@ public sealed class PowerSchemeAction : TweakAction
         _created = false;
         if (target is null && DuplicateFrom is not null && Name is not null)
         {
+            var before = c.Power.ActiveScheme();
             target = c.Power.Duplicate(PowerAliases.Resolve(DuplicateFrom), Name);
             _created = true;
+            TakeOver(c, before, target.Value);
         }
         if (target is { } t)
         {
@@ -393,6 +444,8 @@ public sealed class ScheduledTaskAction : TweakAction
 /// <summary>
 /// Hibernation on/off via powercfg (removes or recreates hiberfil.sys). State read from the registry. Unsupported when
 /// the firmware has no S4 (VMs, some firmware): powercfg /hibernate on fails there, so an applied change could not be undone.
+/// A hibernation file with a size of its own or of the reduced type is part of the original, because turning hibernation on
+/// again makes one of the default size.
 /// </summary>
 public sealed class HibernationAction : TweakAction
 {
@@ -402,26 +455,97 @@ public sealed class HibernationAction : TweakAction
     public override TargetText TargetLabel(ActionContext c) => TargetText.Of("target.hibernation");
     public override StoredValue Desired(ActionContext c) => new(true, "bool", Enabled ? "On" : "Off");
 
+    private const string PowerKey = @"SYSTEM\CurrentControlSet\Control\Power";
+
+    /// <summary>Kind of a value that also holds the hibernation file: "On;size=75;type=2". Versions before 2.0 read it as on.</summary>
+    internal const string FileKind = "hibernation";
+
+    /// <summary>
+    /// HiberFileType as powercfg writes it; 0 stands for a value that is not there. Microsoft documents the option, not the
+    /// numbers: after a restore the value is read again and a difference is reported.
+    /// </summary>
+    private const int Reduced = 1, Full = 2;
+
     public override StoredValue? Read(ActionContext c)
     {
         if (c.Power.HibernationSupported() == false) return null;
-        var v = RegistryValue.Read(c.Registry, Hive.Machine, @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled");
-        return new StoredValue(true, "bool", v is { Existed: true, Data: "0" } ? "Off" : "On");
+        if (RegistryValue.Read(c.Registry, Hive.Machine, PowerKey, "HibernateEnabled") is { Existed: true, Data: "0" }) return new StoredValue(true, "bool", "Off");
+        var (size, type) = ReadFile(c);
+        return size == 0 && type == 0 ? new StoredValue(true, "bool", "On")
+            : new StoredValue(true, FileKind, FormattableString.Invariant($"On;size={size};type={type}"));
     }
+
+    /// <summary>On with any file is on: only the first part of the value decides.</summary>
+    public override ActionState State(ActionContext c) =>
+        Read(c) is not { } current ? ActionState.Unsupported : IsOff(current) != Enabled ? ActionState.Applied : ActionState.NotApplied;
+
+    private static bool IsOff(StoredValue value) => value.Data == "Off";
+
+    /// <summary>The file's size in percent of the memory (0: Windows decides, as Microsoft documents it) and its type.</summary>
+    private static (int Size, int Type) ReadFile(ActionContext c)
+    {
+        int Get(string name) => int.TryParse(RegistryValue.Read(c.Registry, Hive.Machine, PowerKey, name).Data, NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? v : 0;
+        int size = Get("HiberFileSizePercent"), type = Get("HiberFileType");
+        return (size <= 100 ? size : 0, type is Reduced or Full ? type : 0);
+    }
+
+    private static (int Size, int Type) ParseFile(string? data)
+    {
+        var parts = data?.Split(';') ?? [];
+        int Get(string name) => parts.FirstOrDefault(p => p.StartsWith(name, StringComparison.Ordinal)) is { } p
+            && int.TryParse(p.AsSpan(name.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? v : 0;
+        return (Get("size="), Get("type="));
+    }
+
+    /// <summary>"@hibernation:75", "@hibernation:reduced" or "On" (<see cref="StoredValue.Display"/>).</summary>
+    internal static string Display(string data) => ParseFile(data) switch
+    {
+        ( > 0 and var size, _) => FormattableString.Invariant($"@hibernation:{size}"),
+        (_, Reduced) => "@hibernation:reduced",
+        _ => "On",
+    };
 
     public override void Apply(ActionContext c) => Run(c, Enabled);
 
     public override void Restore(ActionContext c, StoredValue original)
     {
         // Without S4 there is no hibernation to turn back on (backups from before this check): nothing to restore.
-        if (original.Data != "Off" && c.Power.HibernationSupported() == false) return;
-        Run(c, original.Data != "Off");
+        if (!IsOff(original) && c.Power.HibernationSupported() == false) return;
+        Run(c, !IsOff(original));
+        if (!IsOff(original)) RestoreFile(c, ParseFile(original.Data));
     }
 
-    private static void Run(ActionContext c, bool on)
+    /// <summary>
+    /// Gives the hibernation file its size or type back where turning hibernation on did not. A reduced file needs the size
+    /// left to Windows first (Microsoft's powercfg page). Hibernation itself is on again at this point, so an error names only
+    /// what is missing.
+    /// </summary>
+    private static void RestoreFile(ActionContext c, (int Size, int Type) file)
     {
-        var (code, output) = c.Processes.Run("powercfg.exe", on ? "/hibernate on" : "/hibernate off");
-        if (code != 0) throw new InvalidOperationException($"powercfg /hibernate failed ({code}): {output}");
+        bool Matches((int Size, int Type) now) => file.Size > 0 ? now.Size == file.Size : file.Type == 0 || now.Type == file.Type;
+
+        var now = ReadFile(c);
+        if (Matches(now)) return;
+        if (file.Size > 0)
+        {
+            Powercfg(c, FormattableString.Invariant($"/hibernate /size {file.Size}"));
+        }
+        else
+        {
+            if (file.Type == Reduced && now.Size != 0) Powercfg(c, "/hibernate /size 0");
+            Powercfg(c, file.Type == Reduced ? "/hibernate /type reduced" : "/hibernate /type full");
+        }
+        if (Matches(ReadFile(c))) return;
+        var missing = file.Size > 0 ? FormattableString.Invariant($"{file.Size} % of the memory") : file.Type == Reduced ? "the reduced type" : "the full type";
+        throw new InvalidOperationException($"Hibernation is on again, but its file has the size Windows gives it instead of {missing}.");
+    }
+
+    private static void Run(ActionContext c, bool on) => Powercfg(c, on ? "/hibernate on" : "/hibernate off");
+
+    private static void Powercfg(ActionContext c, string arguments)
+    {
+        var (code, output) = c.Processes.Run("powercfg.exe", arguments);
+        if (code != 0) throw new InvalidOperationException($"powercfg {arguments} failed ({code}): {output}");
     }
 }
 
@@ -521,6 +645,14 @@ public static class PowerAliases
         ["WIRELESSPOWERSAVE"] = new("12bbebe6-58d6-4636-95bb-3217ef867c1a"),    // 0 Max performance .. 3 Max saving [0 / 2]
         ["SUB_SLEEP"] = new("238c9fa8-0aad-41ed-83f4-97be242c8f20"),
         ["RTCWAKE"] = new("bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d"),             // allow wake timers: 0 off, 1 on, 2 important only [1 / 0]
+        ["STANDBYIDLE"] = new("29f6c1db-86da-48c5-9fdb-f2b67b1f44da"),         // seconds, 0 never
+        ["HIBERNATEIDLE"] = new("9d7815a6-7ee4-497e-8888-515a05f02364"),       // seconds, 0 never
+        ["SUB_VIDEO"] = new("7516b95f-f776-4464-8c53-06167f40cc99"),
+        ["VIDEOIDLE"] = new("3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e"),           // seconds, 0 never
+        ["SUB_BUTTONS"] = new("4f971e89-eebd-4455-a8de-9e59040e7347"),
+        ["PBUTTONACTION"] = new("7648efa3-dd9c-4e3e-b566-50f929386280"),       // 0 nothing, 1 sleep, 2 hibernate, 3 shut down, 4 display off
+        ["SBUTTONACTION"] = new("96996bc0-ad50-47ec-923b-6f41874dd9eb"),
+        ["LIDACTION"] = new("5ca83367-6e45-459f-a27b-476b1d01c936"),
         ["balanced"] = new("381b4222-f694-41f0-9685-ff5bb260df2e"),
         ["highPerformance"] = new("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"),
         ["powerSaver"] = new("a1841308-3541-4fab-bc81-f71556f20b4a"),

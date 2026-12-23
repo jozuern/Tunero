@@ -3,6 +3,7 @@
     {
       "id": "network.dohAutoUpgrade",
       "category": "Network",
+      "canAffect": [ "network" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",

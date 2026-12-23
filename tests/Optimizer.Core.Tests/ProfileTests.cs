@@ -354,18 +354,65 @@ public class ProfileTests
     }
 
     [Theory]
-    [InlineData(true, true, 16, false, "laptopGaming")]
-    [InlineData(true, false, 16, false, "office")]
-    [InlineData(false, true, 32, false, "gaming")]
-    [InlineData(false, true, 8, false, "gaming")]   // a gaming desktop with little RAM stays Gaming (the RAM finding says the rest)
-    [InlineData(false, false, 4, false, "lowEnd")]
-    [InlineData(false, false, 16, true, "lowEnd")]  // Windows on a hard disk
-    [InlineData(true, false, 4, false, "lowEnd")]
-    public void SuggestionFitsThePc(bool laptop, bool dgpu, int ramGb, bool systemHdd, string expected)
+    [InlineData(true, true, 16, false, true, "laptopGaming")]
+    [InlineData(true, false, 16, false, true, "office")]    // a laptop without a graphics card, with Steam or without
+    [InlineData(true, false, 16, false, false, "office")]
+    [InlineData(false, true, 32, false, true, "gaming")]
+    [InlineData(false, true, 8, false, true, "gaming")]     // a gaming desktop with little RAM stays Gaming (the RAM finding says the rest)
+    [InlineData(false, true, 16, false, false, "gaming")]   // a graphics card of its own, games not installed yet
+    [InlineData(false, false, 4, false, false, "lowEnd")]
+    [InlineData(false, false, 8, false, false, "lowEnd")]   // the usual office PC with 8 GB and an SSD
+    [InlineData(false, false, 8, false, true, "lowEnd")]
+    [InlineData(false, false, 16, true, false, "lowEnd")]   // Windows on a hard disk
+    [InlineData(true, false, 8, false, false, "lowEnd")]
+    [InlineData(false, false, 16, false, false, "office")]  // a family desktop
+    [InlineData(false, false, 16, false, true, "gaming")]   // integrated graphics, but games are installed
+    public void SuggestionFitsThePc(bool laptop, bool dgpu, int ramGb, bool systemHdd, bool games, string expected)
     {
-        var facts = new Facts().Set("system.laptop", laptop).Set("gpu.hasDiscrete", dgpu).Set("memory.totalGb", ramGb)
-            .Set("finding.A.systemHdd.problem", systemHdd);
+        var facts = new Facts().Set("system.laptop", laptop).Set("gpu.hasDiscrete", dgpu).Set("gpu.basicDriver", false).Set("memory.totalGb", ramGb)
+            .Set("finding.A.systemHdd.problem", systemHdd).Set("software.games", games);
         Assert.Equal(expected, Profiles.Suggest(facts).Id);
+    }
+
+    /// <summary>
+    /// Right after an install a graphics card runs on Microsoft's basic driver and does not count as one: Office and, with 8 GB,
+    /// Older PC would be a guess that stays saved. Up to 6 GB Older PC fits either way.
+    /// </summary>
+    [Theory]
+    [InlineData(false, 16, "gaming")]
+    [InlineData(true, 16, "gaming")]
+    [InlineData(false, 8, "gaming")]
+    [InlineData(false, 6, "lowEnd")]
+    public void TheBasicDisplayDriverIsNoReasonForOffice(bool laptop, int ramGb, string expected) =>
+        Assert.Equal(expected, Profiles.Suggest(new Facts().Set("system.laptop", laptop).Set("gpu.hasDiscrete", false).Set("gpu.basicDriver", true)
+            .Set("memory.totalGb", ramGb).Set("finding.A.systemHdd.problem", false).Set("software.games", false)).Id);
+
+    /// <summary>The software could not be read: nothing says that there are no games.</summary>
+    [Fact]
+    public void UnknownGamesAreNotNoGames() =>
+        Assert.Equal("gaming", Profiles.Suggest(new Facts().Set("system.laptop", false).Set("gpu.hasDiscrete", false).Set("gpu.basicDriver", false).Set("memory.totalGb", 16)).Id);
+
+    /// <summary>
+    /// Boost turned off with this app is the user's choice: Office and Older PC show it as information without a fix, the
+    /// gaming profiles keep the problem. Turned off by anything else, it stays a problem everywhere.
+    /// </summary>
+    [Theory]
+    [InlineData("office", true, true)]
+    [InlineData("lowEnd", true, true)]
+    [InlineData("gaming", true, false)]
+    [InlineData("office", false, false)]
+    public void BoostTurnedOffWithTheAppIsInformationOutsideGaming(string id, bool byTheApp, bool information)
+    {
+        var profile = Profiles.Get(id);
+        var turbo = F("F6.turbo", impact: 5);
+        var boostOff = new TweakStatus(TweakCatalog.Current.Get("quiet.boostOff")!, TweakState.Applied, 0, ["none"], null, false, [], byTheApp);
+        var plan = Recommendations.ForProfile(profile, [boostOff, S("power.turboRestore")], [turbo], new Facts());
+        var seen = Assert.Single(plan.Findings);
+        Assert.Equal(information ? FindingStatus.Info : FindingStatus.Problem, seen.Status);
+        Assert.Equal(information, seen.Impact == 0);
+        Assert.Equal(information, plan.Plan is { Items.Count: 0, Excluded.Count: 0 });
+        foreach (var lang in DocStore.Languages)
+            Assert.Equal(information, DocStore.Summary(DocStore.Get("F6.turbo", lang)!, seen).Contains("Tunero", StringComparison.Ordinal));
     }
 
     [Fact]

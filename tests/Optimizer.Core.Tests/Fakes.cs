@@ -524,8 +524,26 @@ internal sealed class FakeSystemTools(EngineFixture fx)
         }
         if (file == "powercfg.exe" && args.StartsWith("/hibernate", StringComparison.Ordinal))
         {
-            RegistryValue.Write(fx.Registry, Hive.Machine, @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled", "dword", args.EndsWith("on", StringComparison.Ordinal) ? "1" : "0");
-            return (0, "");
+            const string power = @"SYSTEM\CurrentControlSet\Control\Power";
+            void Write(string name, string value) => RegistryValue.Write(fx.Registry, Hive.Machine, power, name, "dword", value);
+            switch (args.Split(' '))
+            {
+                case [_, "on" or "off"]:
+                    // Windows makes a file of its own size: nothing is left of one the user chose.
+                    using (var key = fx.Registry.Open(Hive.Machine, power, writable: true, create: true)!)
+                        foreach (var name in new[] { "HiberFileSizePercent", "HiberFileType" }) key.DeleteValue(name, throwOnMissingValue: false);
+                    Write("HibernateEnabled", args.EndsWith("on", StringComparison.Ordinal) ? "1" : "0");
+                    return (0, "");
+                case [_, "/size", var size]:
+                    Write("HiberFileSizePercent", size);
+                    if (size != "0") Write("HiberFileType", "2");
+                    return (0, "");
+                case [_, "/type", var type]:
+                    Write("HiberFileType", type == "reduced" ? "1" : "2");
+                    return (0, "");
+                default:
+                    return (1, "Invalid parameters");
+            }
         }
         if (args.Contains("Set-DnsClientDohServerAddress"))
         {

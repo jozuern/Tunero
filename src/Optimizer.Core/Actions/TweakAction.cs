@@ -18,6 +18,7 @@ public sealed record StoredValue(bool Existed, string? Kind = null, string? Data
         "regkey" => RegistryKeyAction.Summary(Data),
         "file" => FormattableString.Invariant($"@file:{Base64Bytes(Data)}"),
         "taskXml" => Startup.ScheduledTaskXml.Command(Data ?? "") ?? "@task",
+        HibernationAction.FileKind => HibernationAction.Display(Data ?? ""),
         // A value that exists without data (the right-click menu switches write one) is not "no current value", which is "".
         _ => Data is { Length: > 0 } ? Data : "(empty)",
     };
@@ -77,6 +78,9 @@ public sealed record TargetText
 /// </summary>
 public sealed record ChangeLine(string Target, string Before, string After, TargetText? Label = null)
 {
+    /// <summary>Not a change: a setting of the user the action takes along (<see cref="TweakAction.Kept"/>). Before and after are the same.</summary>
+    public bool Kept { get; init; }
+
     // What screen readers announce for this item in a list or combo box.
     public override string ToString() => Target;
 }
@@ -236,6 +240,12 @@ public abstract class TweakAction
         var label = TargetLabel(c);
         return new ChangeLine(Docs.Labels.Current.Render("en", label), current is null ? "(unavailable)" : Show(c, current), Show(c, Desired(c)), label);
     }
+
+    /// <summary>
+    /// Settings of the user this action takes along instead of replacing them, for the confirmation (a new power plan keeps
+    /// the sleep times of the plan before it).
+    /// </summary>
+    public virtual IEnumerable<ChangeLine> Kept(ActionContext c) => [];
 
     /// <summary>A value as the preview shows it. Actions that store an id (a power plan GUID) show its name instead.</summary>
     protected virtual string Show(ActionContext c, StoredValue value) => value.Display;

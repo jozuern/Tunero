@@ -70,6 +70,13 @@ public class BackupFormatTests : IDisposable
             new ScheduledTaskAction { Path = @"\Microsoft\Windows\Fixture\Task", Enabled = false }),
         new("hibernation", fx => RegistryValue.Write(fx.Registry, Hive.Machine, @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled", "dword", "1"),
             new HibernationAction { Enabled = false }),
+        new("hibernationFile", fx =>
+            {
+                RegistryValue.Write(fx.Registry, Hive.Machine, @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled", "dword", "1");
+                RegistryValue.Write(fx.Registry, Hive.Machine, @"SYSTEM\CurrentControlSet\Control\Power", "HiberFileSizePercent", "dword", "75");
+                RegistryValue.Write(fx.Registry, Hive.Machine, @"SYSTEM\CurrentControlSet\Control\Power", "HiberFileType", "dword", "2");
+            },
+            new HibernationAction { Enabled = false }),
         new("memoryCompression", fx => fx.Processes.MemoryCompression = true,
             new MemoryCompressionAction { Enabled = false }),
         new("displayMode", fx => fx.Displays.Refresh[@"\\.\DISPLAY1"] = 60,

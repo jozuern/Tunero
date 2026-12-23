@@ -173,6 +173,7 @@
   <data name="Confirm_New" xml:space="preserve"><value>Neu</value></data>
   <data name="Confirm_Restore" xml:space="preserve"><value>Wiederhergestellt</value></data>
   <data name="Confirm_AlreadySet" xml:space="preserve"><value>Schon gesetzt</value></data>
+  <data name="Confirm_EdgeIgnores" xml:space="preserve"><value>Eines deiner Edge-Profile ist mit einem privaten Microsoft-Konto angemeldet. Dort ignoriert Edge diese Richtlinie und behält seine eigene Einstellung. Ändere sie in den Einstellungen von Edge.</value></data>
   <data name="Confirm_AntiCheatAck" xml:space="preserve"><value>Ich weiß, dass Spiele mit diesem Anti-Cheat eventuell nicht mehr starten.</value></data>
   <data name="Confirm_Backup" xml:space="preserve"><value>Tunero speichert vorher die Originalwerte. Auf der Seite Änderungen kannst du jede Änderung rückgängig machen.</value></data>
   <data name="Confirm_UndoKeeps" xml:space="preserve"><value>Werte, die sich nicht wiederherstellen lassen, bleiben auf der Seite Änderungen.</value></data>
@@ -1221,8 +1222,11 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="ProfileWhy_office" xml:space="preserve">
     <value>Vorgeschlagen, weil dieser PC ein Laptop ohne eigene Grafikkarte ist.</value>
   </data>
+  <data name="ProfileWhy_officeDesktop" xml:space="preserve">
+    <value>Vorgeschlagen, weil dieser PC keine eigene Grafikkarte hat und Tunero keine Spiele gefunden hat.</value>
+  </data>
   <data name="ProfileWhy_lowEnd" xml:space="preserve">
-    <value>Vorgeschlagen, weil dieser PC keine eigene Grafikkarte hat und entweder wenig Arbeitsspeicher (höchstens 6 GB) oder eine Festplatte als Systemlaufwerk.</value>
+    <value>Vorgeschlagen, weil dieser PC keine eigene Grafikkarte hat und entweder wenig Arbeitsspeicher (höchstens 8 GB) oder eine Festplatte als Systemlaufwerk.</value>
   </data>
   <data name="Profile_Suggested" xml:space="preserve">
     <value>Für diesen PC vorgeschlagen: {0}</value>

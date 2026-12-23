@@ -1,6 +1,9 @@
 # "Apply recommended" on the sample PC gamingLaptop (SamplePcs.cs) with the profile office.
 # Written by ExpectedPlanTests with PCO_UPDATE_DOCS=1: review the diff, do not edit by hand.
 apply explorer.fileExtensions
+apply explorer.syncProviderNotificationsOff
+apply focus.finishSetupOff
+apply focus.startAccountNotificationsOff
 apply privacy.feedbackNotificationsOff
 apply privacy.suggestionsOff
 leave office.clipboardHistoryOn preview

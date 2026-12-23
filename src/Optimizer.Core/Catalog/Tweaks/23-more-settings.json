@@ -3,6 +3,8 @@
     {
       "id": "focus.startAccountNotificationsOff",
       "category": "Focus",
+      "settingsUri": "ms-settings:personalization-start",
+      "canAffect": [ "notifications" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -43,6 +45,8 @@
     {
       "id": "focus.altTabTabsOff",
       "category": "Focus",
+      "settingsUri": "ms-settings:multitasking",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -85,6 +89,8 @@
       "id": "privacy.searchHistoryOff",
       "undocumented": true,
       "category": "Privacy",
+      "canAffect": [ "search" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -116,6 +122,8 @@
       "id": "input.printScreenSnippingOff",
       "undocumented": true,
       "category": "Input",
+      "canAffect": [ "input" ],
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -188,6 +196,7 @@
       "id": "focus.finishSetupOff",
       "undocumented": true,
       "category": "Focus",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -218,6 +227,7 @@
       "id": "explorer.syncProviderNotificationsOff",
       "undocumented": true,
       "category": "Explorer",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -248,6 +258,7 @@
       "id": "explorer.fullPathTitle",
       "undocumented": true,
       "category": "Explorer",
+      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",

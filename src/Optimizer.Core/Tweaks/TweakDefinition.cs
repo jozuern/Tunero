@@ -85,6 +85,36 @@ public sealed class TweakDefinition
     /// </summary>
     public List<string> Proof { get; init; } = [];
 
+    /// <summary>
+    /// The Windows version an <see cref="Undocumented"/> tweak was last seen working on (its <see cref="Proof"/>): Windows
+    /// changes such values with monthly updates, so the build alone says too little.
+    /// </summary>
+    public ProvenVersion? ProvenOn { get; init; }
+
+    /// <summary>
+    /// The Windows version from which on the tweak has no effect any more. From there it is not offered, and where it is on it
+    /// reads as applied without effect; Undo works as before.
+    /// </summary>
+    public WindowsRevision? BrokenFrom { get; init; }
+
+    /// <summary>
+    /// The page of Windows Settings with the same or the nearest switch ("ms-settings:taskbar"), for the tweaks that an
+    /// edition of Windows or its protection driver keeps from working (<see cref="NotApplicableReason"/>).
+    /// </summary>
+    public string? SettingsUri { get; init; }
+
+    /// <summary>What can stop working after the change; only what the trade-offs on the explanation page say (the docs lint checks it).</summary>
+    public List<Symptom> CanAffect { get; init; } = [];
+
+    /// <summary>Software and devices the change is known to touch, by the same rule. A tweak without it is not guaranteed to leave them alone.</summary>
+    public List<Touched> Touches { get; init; } = [];
+
+    /// <summary>
+    /// An Edge policy that Microsoft lists as not applying to a profile signed in with a Microsoft account: Edge keeps its
+    /// own setting there although the policy is set.
+    /// </summary>
+    public bool IgnoredInMicrosoftProfile { get; init; }
+
     /// <summary>Internal tweaks are not listed (e.g. the restore point frequency the engine sets itself).</summary>
     public bool Hidden { get; init; }
 

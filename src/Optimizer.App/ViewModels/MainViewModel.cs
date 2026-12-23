@@ -228,9 +228,10 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// The profile card's second line: why the suggested profile fits this PC (ProfileWhy_&lt;id&gt;, only while it is
     /// the active one) and that switching changes nothing on the PC.
     /// </summary>
-    internal static string ProfileWhy(string activeId, string? suggestedId) =>
+    /// <param name="desktop">Office is suggested for laptops and for desktops, each for a reason of its own.</param>
+    internal static string ProfileWhy(string activeId, string? suggestedId, bool desktop = false) =>
         activeId == suggestedId
-            ? $"{Loc.Instance[$"ProfileWhy_{activeId}"]} {Loc.Instance["Profile_Harmless"]}"
+            ? $"{Loc.Instance[activeId == "office" && desktop ? "ProfileWhy_officeDesktop" : $"ProfileWhy_{activeId}"]} {Loc.Instance["Profile_Harmless"]}"
             : Loc.Instance["Profile_Harmless"];
 
     /// <summary>The readiness score and the passed checks, one quiet line under the verdict.</summary>

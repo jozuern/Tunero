@@ -25,7 +25,7 @@ public class CatalogRoundTripTests(ITestOutputHelper output)
     internal static Facts FactsFor(TweakDefinition t) => new Facts()
         .Set("os.build", 26300).Set("elevated", true).Set("os.edition", "Enterprise").Set("os.insider", false)
         .Set("system.laptop", t.AppliesTo.FormFactor == "laptop")
-        .Set("browser.chrome", true).Set("browser.brave", true).Set("ucpd.running", false)
+        .Set("browser.chrome", true).Set("browser.brave", true).Set("browser.firefox", true).Set("office.installed", true).Set("ucpd.running", false)
         .Set("anticheat.strict", false).Set("anticheat.any", false).Set("device.managed", false);
 
     /// <summary>
@@ -132,12 +132,18 @@ public class CatalogRoundTripTests(ITestOutputHelper output)
         var none = FactsBuilder.Build(profile, [], Catalog.CatalogData.Current, fx.Registry);
         Assert.Equal(false, none.Get("browser.chrome"));
         Assert.Equal(false, none.Get("browser.brave"));
+        Assert.Equal(false, none.Get("browser.firefox"));
+        Assert.Equal(false, none.Get("office.installed"));
 
         using (fx.Registry.Open(Hive.Machine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe", writable: true, create: true)) { }
         using (fx.Registry.Open(Hive.User, @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\brave.exe", writable: true, create: true)) { }
+        using (fx.Registry.Open(Hive.User, @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\firefox.exe", writable: true, create: true)) { }
+        using (fx.Registry.Open(Hive.Machine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\excel.exe", writable: true, create: true)) { }
         var both = FactsBuilder.Build(profile, [], Catalog.CatalogData.Current, fx.Registry);
         Assert.Equal(true, both.Get("browser.chrome"));
         Assert.Equal(true, both.Get("browser.brave"));
+        Assert.Equal(true, both.Get("browser.firefox"));
+        Assert.Equal(true, both.Get("office.installed"));
     }
 
     /// <summary>

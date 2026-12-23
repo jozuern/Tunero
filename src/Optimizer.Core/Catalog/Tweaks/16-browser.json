@@ -55,6 +55,7 @@
     {
       "id": "edge.shoppingOff",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -82,6 +83,7 @@
     {
       "id": "edge.sidebarOff",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -155,6 +157,7 @@
     {
       "id": "edge.newTabQuiet",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -202,6 +205,7 @@
     {
       "id": "edge.quickLinksOff",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -276,6 +280,8 @@
     {
       "id": "edge.trackingPreventionStrict",
       "category": "Browser",
+      "canAffect": [ "websites" ],
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -303,6 +309,7 @@
     {
       "id": "edge.searchSuggestionsOff",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -330,6 +337,7 @@
     {
       "id": "edge.localSuggestionsOff",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -357,6 +365,8 @@
     {
       "id": "edge.errorPageServicesOff",
       "category": "Browser",
+      "canAffect": [ "network" ],
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -394,6 +404,7 @@
     {
       "id": "edge.networkPredictionOff",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -447,6 +458,8 @@
     {
       "id": "edge.paymentQueryOff",
       "category": "Browser",
+      "canAffect": [ "websites" ],
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -474,6 +487,7 @@
     {
       "id": "edge.passwordSavingOff",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -501,6 +515,7 @@
     {
       "id": "edge.signInOff",
       "category": "Browser",
+      "canAffect": [ "signIn" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -537,6 +552,7 @@
     {
       "id": "edge.aiOff",
       "category": "Browser",
+      "canAffect": [ "websites" ],
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -594,6 +610,7 @@
     {
       "id": "edge.cloudWritingOff",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -631,6 +648,7 @@
     {
       "id": "edge.tabServicesOff",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -658,6 +676,7 @@
     {
       "id": "edge.visualSearchOff",
       "category": "Browser",
+      "ignoredInMicrosoftProfile": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -1073,6 +1092,290 @@
       ],
       "sources": [
         "https://support.brave.app/hc/en-us/articles/360039248271-Group-Policy"
+      ]
+    },
+    {
+      "id": "firefox.aiOff",
+      "category": "Browser",
+      "canAffect": [ "websites" ],
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "appliesTo": {
+        "when": {
+          "fact": "browser.firefox",
+          "eq": true
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\AIControls\\Default",
+          "name": "Value",
+          "kind": "string",
+          "value": "blocked",
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/aicontrols/"
+          }
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\AIControls\\Default",
+          "name": "Locked",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/aicontrols/"
+          }
+        }
+      ],
+      "sources": [
+        "https://firefox-admin-docs.mozilla.org/reference/policies/aicontrols/",
+        "https://firefox-admin-docs.mozilla.org/guides/policies-configuration/"
+      ]
+    },
+    {
+      "id": "firefox.telemetryOff",
+      "category": "Browser",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "appliesTo": {
+        "when": {
+          "fact": "browser.firefox",
+          "eq": true
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox",
+          "name": "DisableTelemetry",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/disabletelemetry/"
+          }
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox",
+          "name": "DisableFirefoxStudies",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/disablefirefoxstudies/"
+          }
+        }
+      ],
+      "sources": [
+        "https://firefox-admin-docs.mozilla.org/reference/policies/disabletelemetry/",
+        "https://firefox-admin-docs.mozilla.org/reference/policies/disablefirefoxstudies/",
+        "https://firefox-admin-docs.mozilla.org/reference/policies/crashreportssubmit/",
+        "https://firefox-admin-docs.mozilla.org/guides/policies-configuration/"
+      ]
+    },
+    {
+      "id": "firefox.sponsoredOff",
+      "category": "Browser",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "appliesTo": {
+        "when": {
+          "fact": "browser.firefox",
+          "eq": true
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\FirefoxHome",
+          "name": "SponsoredTopSites",
+          "kind": "dword",
+          "value": 0,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/firefoxhome/"
+          }
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\FirefoxHome",
+          "name": "SponsoredStories",
+          "kind": "dword",
+          "value": 0,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/firefoxhome/"
+          }
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\FirefoxHome",
+          "name": "Locked",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/firefoxhome/"
+          }
+        }
+      ],
+      "sources": [
+        "https://firefox-admin-docs.mozilla.org/reference/policies/firefoxhome/",
+        "https://firefox-admin-docs.mozilla.org/guides/policies-configuration/"
+      ]
+    },
+    {
+      "id": "firefox.promotionsOff",
+      "category": "Browser",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "appliesTo": {
+        "when": {
+          "fact": "browser.firefox",
+          "eq": true
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\UserMessaging",
+          "name": "ExtensionRecommendations",
+          "kind": "dword",
+          "value": 0,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/usermessaging/"
+          }
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\UserMessaging",
+          "name": "FeatureRecommendations",
+          "kind": "dword",
+          "value": 0,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/usermessaging/"
+          }
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\UserMessaging",
+          "name": "UrlbarInterventions",
+          "kind": "dword",
+          "value": 0,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/usermessaging/"
+          }
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\UserMessaging",
+          "name": "SkipOnboarding",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/usermessaging/"
+          }
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\UserMessaging",
+          "name": "MoreFromMozilla",
+          "kind": "dword",
+          "value": 0,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/usermessaging/"
+          }
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Mozilla\\Firefox\\UserMessaging",
+          "name": "Locked",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://firefox-admin-docs.mozilla.org/reference/policies/usermessaging/"
+          }
+        }
+      ],
+      "sources": [
+        "https://firefox-admin-docs.mozilla.org/reference/policies/usermessaging/",
+        "https://firefox-admin-docs.mozilla.org/guides/policies-configuration/"
+      ]
+    },
+    {
+      "id": "edge.startupLaunchOff",
+      "category": "Browser",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "LaunchEdgeOnWindowsStartupEnabled",
+          "kind": "dword",
+          "value": 0,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/launchedgeonwindowsstartupenabled"
+          }
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/launchedgeonwindowsstartupenabled"
       ]
     }
   ]

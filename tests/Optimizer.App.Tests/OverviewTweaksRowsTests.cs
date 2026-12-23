@@ -289,6 +289,10 @@ public sealed class OverviewTweaksRowsTests
                     $"ProfileWhy_{id} ({culture.Name})");
         var harmless = Loc.Instance["Profile_Harmless"];
         Assert.Equal($"{Loc.Instance["ProfileWhy_office"]} {harmless}", MainViewModel.ProfileWhy("office", "office"));
+        // A desktop gets Office for another reason than a laptop; every other profile has one reason.
+        Assert.Equal($"{Loc.Instance["ProfileWhy_officeDesktop"]} {harmless}", MainViewModel.ProfileWhy("office", "office", desktop: true));
+        Assert.NotEqual(Loc.Instance["ProfileWhy_office"], Loc.Instance["ProfileWhy_officeDesktop"]);
+        Assert.Equal($"{Loc.Instance["ProfileWhy_lowEnd"]} {harmless}", MainViewModel.ProfileWhy("lowEnd", "lowEnd", desktop: true));
         Assert.Equal(harmless, MainViewModel.ProfileWhy("gaming", "office"));
         Assert.Equal(harmless, MainViewModel.ProfileWhy("gaming", null));
     }

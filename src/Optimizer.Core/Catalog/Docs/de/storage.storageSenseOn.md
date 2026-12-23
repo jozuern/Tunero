@@ -1,7 +1,7 @@
 # Speicheroptimierung an
 
 ## Zusammenfassung
-Schaltet die Speicheroptimierung ein. Wird der Platz knapp, löscht sie temporäre Dateien und Dateien, die länger als 30 Tage im Papierkorb liegen.
+Schaltet die Speicheroptimierung ein. Wird der Platz knapp, löscht sie temporäre Dateien und was über 30 Tage im Papierkorb liegt. Rückgängig holt nichts zurück.
 
 ## So funktioniert es
 Die Speicheroptimierung ist eine Windows-Funktion. Sie entfernt temporäre Dateien, die gerade nicht gebraucht werden, und standardmäßig Dateien, die seit mehr als 30 Tagen im Papierkorb liegen [2]. Standardmäßig läuft sie, wenn auf dem Laufwerk wenig Platz frei ist [1][2]. Downloads bleiben unberührt, solange du diese Regel nicht einschaltest [2]. Tunero schaltet den Schalter unter Einstellungen > System > Speicher ein. Dort kannst du die Regeln anpassen. Der Registry-Wert, den Tunero schreibt, steckt hinter diesem Schalter. Microsoft dokumentiert ihn nicht eigens.
@@ -13,7 +13,7 @@ Hält Platz für Spiele-Updates und Shader-Caches frei, ohne dass du manuell auf
 Kein direkter Effekt auf die Leistung. Sie beugt Problemen durch vollen Speicher vor.
 
 ## Nachteile & Risiken
-Windows löscht Dateien, die länger als 30 Tage im Papierkorb liegen, endgültig [2]. Ab Windows 11 Version 22H2 kann die Funktion laut Microsoft OneDrive-Dateien, die du 30 Tage nicht geöffnet hast, standardmäßig auf „Nur online“ setzen [1]. Sie bleiben in OneDrive, du brauchst zum Öffnen aber eine Internetverbindung.
+Windows löscht Dateien, die länger als 30 Tage im Papierkorb liegen, endgültig [2]. Rückgängig schaltet die Speicheroptimierung wieder aus, bringt gelöschte Dateien aber nicht zurück. Deshalb empfiehlt Tunero diese Änderung nie und wendet sie nie zusammen mit anderen an. Ab Windows 11 Version 22H2 kann die Funktion laut Microsoft OneDrive-Dateien, die du 30 Tage nicht geöffnet hast, standardmäßig auf „Nur online“ setzen [1]. Sie bleiben in OneDrive, du brauchst zum Öffnen aber eine Internetverbindung.
 
 ## Wann du es nicht nutzen solltest
 Nicht nötig, wenn du selbst aufräumst oder Dateien bewusst im Papierkorb aufbewahrst.

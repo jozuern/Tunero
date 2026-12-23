@@ -81,6 +81,39 @@ public sealed class TweaksPageRulesTests
         Assert.Null(row.AgainstNote);
     }
 
+    /// <summary>The words name what is in the way, and Windows Settings only where it has the same switch.</summary>
+    [Theory]
+    [InlineData("perm.cameraOff", NotApplicableReason.Edition, true)]
+    [InlineData("security.passwordRevealOff", NotApplicableReason.Edition, false)]
+    [InlineData("background.widgetsOff", NotApplicableReason.ProtectionDriver, true)]
+    [InlineData("perm.cameraOff", NotApplicableReason.Hardware, false)]
+    public void ARowThatDoesNotApplySaysWhy(string id, NotApplicableReason why, bool settings)
+    {
+        var status = new TweakStatus(TweakCatalog.Current.Get(id)!, TweakState.NotApplicable, 0, [], null, false, [], false) { WhyNot = why };
+        foreach (var lang in new[] { "en", "de" })
+        {
+            var row = new TweakItemViewModel(status, lang, null!, null);
+            var hint = Labels.Current.Get(lang, "notApplicable.settings");
+            Assert.StartsWith(Labels.Current.Get(lang, $"notApplicable.{why}"), row.SwitchTip);
+            Assert.Equal(settings, row.SwitchTip!.EndsWith(hint, StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>An Edge policy this user's profile ignores says so on the row and before it is applied.</summary>
+    [Fact]
+    public void AnEdgePolicyTheProfileIgnoresSaysSo()
+    {
+        var t = TweakCatalog.Current.Get("edge.shoppingOff")!;
+        var status = new TweakStatus(t, TweakState.NotApplied, 0, [], null, false, [], false);
+        var text = Loc.Instance["Confirm_EdgeIgnores"];
+        foreach (var ignored in new[] { true, false })
+        {
+            var seen = status with { IgnoredByEdge = ignored };
+            Assert.Equal(ignored, new TweakItemViewModel(seen, "en", null!, null).Badges.Any(b => b.Tip == text));
+            Assert.Equal(ignored, ChangeRunner.ConfirmRequestFor(t, seen, expert: false, "Title", "", []).Warnings.Contains(text));
+        }
+    }
+
     [Fact]
     public void ASwitchShowsWhereTheRowCanBeChanged()
     {

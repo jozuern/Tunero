@@ -1,0 +1,125 @@
+{
+  "tweaks": [
+    {
+      "id": "office.diagnosticDataRequired",
+      "category": "Privacy",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "preview": true,
+      "scope": "user",
+      "appliesTo": {
+        "when": {
+          "fact": "office.installed",
+          "eq": true
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Policies\\Microsoft\\office\\common\\clienttelemetry",
+          "name": "sendtelemetry",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls"
+          }
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls",
+        "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/products-versions-privacy-controls"
+      ]
+    },
+    {
+      "id": "office.contentAnalysisOff",
+      "category": "AI",
+      "canAffect": [ "cameraMicrophone", "apps" ],
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "preview": true,
+      "scope": "user",
+      "appliesTo": {
+        "when": {
+          "fact": "office.installed",
+          "eq": true
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Policies\\Microsoft\\office\\16.0\\common\\privacy",
+          "name": "usercontentdisabled",
+          "kind": "dword",
+          "value": 2,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls"
+          }
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls",
+        "https://learn.microsoft.com/en-us/copilot/plan/microsoft-365-copilot-privacy",
+        "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/connected-experiences",
+        "https://support.microsoft.com/en-us/privacy/turn-off-copilot-in-microsoft-365-apps",
+        "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/products-versions-privacy-controls"
+      ]
+    },
+    {
+      "id": "office.optionalExperiencesOff",
+      "category": "Privacy",
+      "canAffect": [ "apps" ],
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "preview": true,
+      "scope": "user",
+      "appliesTo": {
+        "when": {
+          "fact": "office.installed",
+          "eq": true
+        }
+      },
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Policies\\Microsoft\\office\\16.0\\common\\privacy",
+          "name": "controllerconnectedservicesenabled",
+          "kind": "dword",
+          "value": 2,
+          "windowsDefault": {
+            "delete": true,
+            "source": "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls"
+          }
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls",
+        "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/optional-connected-experiences",
+        "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/products-versions-privacy-controls",
+        "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/connected-experiences"
+      ]
+    }
+  ]
+}

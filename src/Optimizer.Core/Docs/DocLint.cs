@@ -50,6 +50,7 @@ public static partial class DocLint
             foreach (var o in t.ImpactOverrides.Where(o => o.Gaming is < 0 or > 5))
                 issues.Add(new LintIssue(t.Id, "catalog", $"impact override {o.Gaming} outside 0-5"));
             issues.AddRange(CheckUndocumented(t));
+            issues.AddRange(CheckSideEffects(t));
             foreach (var a in t.Actions.OfType<Actions.PowerSettingAction>())
                 if (!Actions.PowerAliases.IsKnown(a.Subgroup) || !Actions.PowerAliases.IsKnown(a.Setting))
                     issues.Add(new LintIssue(t.Id, "catalog", "power setting must use a GUID or a known alias"));
@@ -203,8 +204,10 @@ public static partial class DocLint
     /// Undocumented tweaks that are marked permanent although their undocumented values are fully reversible: what cannot
     /// be undone comes from a documented value of the same tweak. privacy.inkingTypingOff: the documented policy "Turn off
     /// automatic learning" deletes the personal dictionary; its undocumented per-user values only set the Settings switch.
+    /// storage.storageSenseOn: the undocumented value is the switch in Settings and goes back; what Storage Sense, a documented
+    /// feature, deleted in between does not.
     /// </summary>
-    public static readonly string[] UndocumentedPermanentAllowed = ["privacy.inkingTypingOff"];
+    public static readonly string[] UndocumentedPermanentAllowed = ["privacy.inkingTypingOff", "storage.storageSenseOn"];
 
     /// <summary>
     /// A tweak that uses an undocumented value says so on both pages, and a page that says so belongs to a tweak marked
@@ -231,6 +234,50 @@ public static partial class DocLint
         {
             yield return new LintIssue(t.Id, "catalog", "the page says the value is undocumented, but the tweak is not marked \"undocumented\"");
         }
+    }
+
+    /// <summary>
+    /// The words that name a symptom or a touched device in the English trade-offs. A tag without them would claim a side
+    /// effect the page does not know, and the app would blame a change for it.
+    /// </summary>
+    private static readonly Dictionary<Tweaks.Symptom, string> SymptomWords = new()
+    {
+        [Tweaks.Symptom.Input] = @"mouse|keyboard|cursor|pointer|Num Lock|\bpen\b|shortcut|Windows \+ |\bShift\b",
+        [Tweaks.Symptom.Display] = "black screens|tearing|washed out|look worse",
+        [Tweaks.Symptom.Sound] = "audio|WMA",
+        [Tweaks.Symptom.Network] = @"\bnetworks?\b|latency can rise|VPN|Wi-Fi|\bapps may not work fully|DNS servers|transfers can run",
+        [Tweaks.Symptom.GameStart] = "before a game starts",
+        [Tweaks.Symptom.Performance] = "stutter|behaves worse|frame rate|Lower performance|lower performance|take noticeably longer",
+        [Tweaks.Symptom.Heat] = "temperature|heat",
+        [Tweaks.Symptom.Notifications] = "notif|messages|unread counts|waits for you|new updates|prompt",
+        [Tweaks.Symptom.Printing] = "printer",
+        [Tweaks.Symptom.Sleep] = "Hibernate option|waking|wakes",
+        [Tweaks.Symptom.CameraMicrophone] = "camera|quick picture|Video calls|Dictation|dictation|wake word",
+        [Tweaks.Symptom.Devices] = "Phone Link|phone|Bluetooth|wireless d|between devices|Copy on one PC|remotely",
+        [Tweaks.Symptom.Search] = "[Ss]earch",
+        [Tweaks.Symptom.Files] = "[Ff]iles|folders",
+        [Tweaks.Symptom.Websites] = @"\bsites?\b|checkout pages|web pages|download you wanted",
+        [Tweaks.Symptom.SignIn] = "sign in yourself|smart card",
+        [Tweaks.Symptom.Updates] = "[Uu]pdate|restarts|fixes also arrive",
+        [Tweaks.Symptom.Apps] = @"\b[Aa]pps\b|features",
+    };
+
+    private static readonly Dictionary<Tweaks.Touched, string> TouchedWords = new()
+    {
+        [Tweaks.Touched.Capture] = "captur|[Rr]ecord",
+        [Tweaks.Touched.Audio] = "audio",
+        [Tweaks.Touched.Usb] = "USB|headset",
+        [Tweaks.Touched.Overlay] = "overlay",
+    };
+
+    /// <summary>Every symptom and touched device a tweak names stands in the trade-offs of its page.</summary>
+    public static IEnumerable<LintIssue> CheckSideEffects(Tweaks.TweakDefinition t)
+    {
+        var text = DocStore.Get(t.DocId, "en")?.Section(DocHeadings.TweakRequired["en"][4])?.Body ?? "";
+        foreach (var s in t.CanAffect.Where(s => !Regex.IsMatch(text, SymptomWords[s])))
+            yield return new LintIssue(t.Id, "catalog", $"canAffect names {s}, but the trade-offs on its page do not");
+        foreach (var s in t.Touches.Where(s => !Regex.IsMatch(text, TouchedWords[s])))
+            yield return new LintIssue(t.Id, "catalog", $"touches names {s}, but the trade-offs on its page do not");
     }
 
     [GeneratedRegex(@"does not document|not documented|undocumented", RegexOptions.IgnoreCase)]

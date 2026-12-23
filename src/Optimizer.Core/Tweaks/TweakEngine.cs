@@ -43,6 +43,21 @@ public sealed record TweakStatus(
     bool HasBackup)
 {
     public bool IsOn => State is TweakState.Applied or TweakState.PendingRestart or TweakState.AppliedIneffective or TweakState.Partial;
+
+    /// <summary>Why the tweak does not apply (<see cref="TweakState.NotApplicable"/>); null in every other state.</summary>
+    public NotApplicableReason? WhyNot { get; init; }
+
+    /// <summary>
+    /// The page of Windows Settings to offer in place of the switch: only where Windows itself keeps the tweak from working.
+    /// Missing hardware or a missing program has nothing to change there either.
+    /// </summary>
+    public string? SettingsUri => WhyNot is NotApplicableReason.Edition or NotApplicableReason.ProtectionDriver ? Tweak.SettingsUri : null;
+
+    /// <summary>
+    /// Edge ignores this policy in a profile of this user, because that profile is signed in with a personal Microsoft
+    /// account. False also when the account type is not known.
+    /// </summary>
+    public bool IgnoredByEdge { get; init; }
 }
 
 public sealed record ApplyOptions
@@ -262,7 +277,11 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         var blocks = Preflight(t, facts, new ApplyOptions { ExpertMode = true }, view);
         var recommended = state is TweakState.NotApplied or TweakState.Partial or TweakState.RevertedByWindows
                           && t.RecommendWhen?.Evaluate(facts) == true && blocks.Count == 0;
-        return new TweakStatus(t, state, impact, effects, reason, recommended, blocks, BackupOf(t.Id, view) is not null);
+        return new TweakStatus(t, state, impact, effects, reason, recommended, blocks, BackupOf(t.Id, view) is not null)
+        {
+            WhyNot = state == TweakState.NotApplicable ? WhyNotApplicable(t, facts) : null,
+            IgnoredByEdge = t.IgnoredInMicrosoftProfile && facts.Get("edge.microsoftProfile") is true,
+        };
     }
 
     public TweakState DetectState(TweakDefinition t, Facts facts) => DetectState(t, facts, null);
@@ -301,6 +320,8 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         {
             return TweakState.EnforcedByPolicy;
         }
+        // The value is there, but this version of Windows no longer reads it.
+        if (state == TweakState.Applied && t.BrokenFrom?.Reached(facts) == true) return TweakState.AppliedIneffective;
         return state;
     }
 
@@ -357,16 +378,44 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         }
     }
 
-    public static bool AppliesTo(TweakDefinition t, Facts facts)
+    public static bool AppliesTo(TweakDefinition t, Facts facts) => WhyNotApplicable(t, facts) is null;
+
+    /// <summary>
+    /// Why <paramref name="t"/> does not apply to this PC; null when it does. With several reasons the one the user can do
+    /// least about: a tweak for a laptop that also needs Pro has nothing to offer in Windows Settings on a desktop.
+    /// </summary>
+    public static NotApplicableReason? WhyNotApplicable(TweakDefinition t, Facts facts)
     {
         var a = t.AppliesTo;
         var build = facts.Get("os.build") as int? ?? 0;
-        if (build != 0 && (build < a.MinBuild || (a.MaxBuild is { } max && build > max))) return false;
-        if (a.CpuVendor is { Count: > 0 } cpus && facts.Get("cpu.vendor") is string cpu && !cpus.Contains(cpu, StringComparer.OrdinalIgnoreCase)) return false;
-        if (a.GpuVendor is { Count: > 0 } gpus && !gpus.Any(g => facts.Get($"gpu.has{char.ToUpperInvariant(g[0])}{g[1..]}") is true)) return false;
-        if (a.FormFactor == "desktop" && facts.Get("system.laptop") is true) return false;
-        if (a.FormFactor == "laptop" && facts.Get("system.laptop") is false) return false;
-        return a.When?.Evaluate(facts) ?? true;
+        if (build != 0 && (build < a.MinBuild || (a.MaxBuild is { } max && build > max))) return NotApplicableReason.WindowsVersion;
+        if (a.CpuVendor is { Count: > 0 } cpus && facts.Get("cpu.vendor") is string cpu && !cpus.Contains(cpu, StringComparer.OrdinalIgnoreCase)) return NotApplicableReason.Hardware;
+        if (a.GpuVendor is { Count: > 0 } gpus && !gpus.Any(g => facts.Get($"gpu.has{char.ToUpperInvariant(g[0])}{g[1..]}") is true)) return NotApplicableReason.Hardware;
+        if (a.FormFactor == "desktop" && facts.Get("system.laptop") is true) return NotApplicableReason.Hardware;
+        if (a.FormFactor == "laptop" && facts.Get("system.laptop") is false) return NotApplicableReason.Hardware;
+        if (a.When is not { } when || when.Evaluate(facts)) return null;
+        // The parts of an "all" fail on their own; any other condition is one part.
+        var reasons = (when.All ?? [when]).Where(c => !c.Evaluate(facts)).Select(c => ReasonOf(c, facts)).ToHashSet();
+        NotApplicableReason[] order = [NotApplicableReason.Hardware, NotApplicableReason.Program, NotApplicableReason.Other, NotApplicableReason.Edition];
+        return order.Where(reasons.Contains).Cast<NotApplicableReason?>().FirstOrDefault() ?? NotApplicableReason.ProtectionDriver;
+    }
+
+    /// <summary>What a condition that does not hold is about, by its facts. An unknown fact says nothing about this PC.</summary>
+    private static NotApplicableReason ReasonOf(Condition c, Facts facts)
+    {
+        if (!c.CanEvaluate(facts)) return NotApplicableReason.Other;
+        var kinds = c.ReferencedFacts().Select(f => f switch
+        {
+            "os.edition" => NotApplicableReason.Edition,
+            "ucpd.running" => NotApplicableReason.ProtectionDriver,
+            _ => f.Split('.')[0] switch
+            {
+                "browser" or "office" => NotApplicableReason.Program,
+                "cpu" or "gpu" or "memory" or "storage" or "system" or "power" => NotApplicableReason.Hardware,
+                _ => NotApplicableReason.Other,
+            },
+        }).Distinct().ToList();
+        return kinds.Count == 1 ? kinds[0] : NotApplicableReason.Other;
     }
 
     public static (int Impact, IReadOnlyList<string> Effects, string? ReasonKey) ImpactFor(TweakDefinition t, Facts facts)
@@ -386,6 +435,7 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
     {
         var blocks = new List<Block>();
         if (!AppliesTo(t, facts)) blocks.Add(new Block("block.notApplicable"));
+        if (t.BrokenFrom is { } broken && broken.Reached(facts)) blocks.Add(new Block("block.brokenFrom", broken.ToString()));
         foreach (var c in t.BlockedWhen.Where(c => c.Evaluate(facts)))
             blocks.Add(new Block(c.ReasonKey ?? "block.guardRule"));
         // A guard whose facts could not be read (a probe failed) fails closed: the danger it guards against may be there.
@@ -465,15 +515,15 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
     public IReadOnlyList<ChangeLine> Preview(TweakDefinition t)
     {
         using var hold = HoldHives(t);
-        return Expand(t).Select(a =>
+        return Expand(t).SelectMany(IEnumerable<ChangeLine> (a) =>
         {
             try
             {
-                return a.Change(ctx);
+                return [a.Change(ctx), .. a.Kept(ctx)];
             }
             catch (Exception ex)
             {
-                return new ChangeLine(a.TargetKey, "(unreadable)", ex.Message);
+                return [new ChangeLine(a.TargetKey, "(unreadable)", ex.Message)];
             }
         }).ToList();
     }
@@ -597,7 +647,7 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         var saved = RecordApplied(t, backup, done, pendingUndo);
 
         // The data lets the Changes page show the line in the UI language; the message stays English for the log file.
-        foreach (var line in changes)
+        foreach (var line in changes.Where(l => !l.Kept))
             Log.Info("change", $"{t.Id}: {line.Target}", new { tweak = t.Id, kind = "apply", target = line.Target, label = line.Label, before = line.Before, after = line.After });
 
         // Verify: re-read every action. "afterRestart" tweaks are confirmed on the next scan after a reboot.
