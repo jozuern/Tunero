@@ -258,6 +258,24 @@ public class CheckEdgeCaseTests
         Assert.Empty(new GpuPreferenceCheck(registry).Evaluate(p with { Gpus = [Dgpu()] }, C)); // not hybrid
     }
 
+    /// <summary>A game with two programs needs the preference on both; one from the Xbox app is left out (the path may not count there).</summary>
+    [Fact]
+    public void EveryProgramOfAGameNeedsTheGpuPreference()
+    {
+        using var registry = new SandboxRegistry();
+        const string first = @"D:\Siege\multiexe\RainbowSix.exe", second = @"D:\Siege\RainbowSix.exe";
+        var siege = new InstalledGame("Siege", "Steam", @"D:\Siege", first) { Executables = [first, second] };
+        var xbox = new InstalledGame("Forza", Hardware.Probes.GameLaunchers.Xbox, @"D:\XboxGames\Forza", @"D:\XboxGames\Forza\Content\forza.exe");
+        var p = P(p => p with { Gpus = [Igpu(), Dgpu()], Software = new SoftwareInfo([], [], []) { Games = [siege, xbox] } });
+        RegistryValue.Write(registry, Hive.User, @"Software\Microsoft\DirectX\UserGpuPreferences", first, "string", "GpuPreference=2;");
+        var f = One(new GpuPreferenceCheck(registry), p);
+        Assert.Equal((FindingStatus.Info, "1"), (f.Status, f.Params["count"]));
+        Assert.Equal([first, second], f.Fix!.Actions.OfType<RegistryTokenAction>().Select(a => a.Name));
+        RegistryValue.Write(registry, Hive.User, @"Software\Microsoft\DirectX\UserGpuPreferences", second, "string", "GpuPreference=2;");
+        Assert.Equal(FindingStatus.Ok, One(new GpuPreferenceCheck(registry), p).Status);
+        Assert.Empty(new GpuPreferenceCheck(registry).Evaluate(p with { Software = p.Software! with { Games = [xbox] } }, C));
+    }
+
     // ---------------- F5 ----------------
 
     private static GpuInfo Basic(Vendor vendor) => TestData.Gpu("Microsoft Basic Display Adapter", vendor, null) with { Kind = GpuKind.Basic, PnpDeviceId = @"PCI\VEN_8086&DEV_4680\3" };
@@ -315,10 +333,100 @@ public class CheckEdgeCaseTests
     [Fact]
     public void SmrLibraryHasTheSameImpactAsOtherHardDisks()
     {
-        var software = new SoftwareInfo([], ["Steam"], [@"D:\SteamLibrary"]);
+        var software = new SoftwareInfo([], ["Steam"], [@"D:\SteamLibrary"]) { Games = [Game("Portal 2", "Steam", @"D:\SteamLibrary\steamapps\common\Portal 2")] };
         var smr = One(new GamesOnHddCheck(), P(p => p with { Storage = Storage(DiskMedia.Hdd, smr: true), Software = software }));
         Assert.Equal((FindingStatus.Problem, "smr", 3), (smr.Status, smr.Variant, smr.Impact));
         AssertRenders(smr);
+    }
+
+    private static InstalledGame Game(string name, string launcher, string folder) => new(name, launcher, folder, $@"{folder}\game.exe");
+
+    private static string Page(Finding f, string lang) => DocStore.RenderFinding(DocStore.Get(f.Id, lang)!, f, Labels.Current);
+
+    /// <summary>Fortnite on the hard disk, without any Steam or Xbox library: the result names it and has Epic's steps, not Steam's.</summary>
+    [Fact]
+    public void GamesOfEveryLauncherOnAHardDiskAreNamed()
+    {
+        var software = new SoftwareInfo([], ["Epic Games"], [])
+        {
+            Games = [Game("VALORANT", "Riot", @"D:\Riot\VALORANT"), Game("Fortnite", "Epic Games", @"D:\Epic\Fortnite"), Game("Rocket League", "Epic Games", @"C:\Epic\rocketleague")],
+        };
+        var results = new GamesOnHddCheck().Evaluate(P(p => p with { Storage = Storage(DiskMedia.Hdd), Software = software }), C).ToList();
+        var hdd = results.Single(f => f.Status == FindingStatus.Problem);
+        Assert.Equal(("Fortnite, VALORANT", @"D:\"), (hdd.Subject, hdd.InstanceKey));
+        Assert.Contains("**Epic Games:**", Page(hdd, "en"));
+        Assert.Contains("**Andere Launcher:**", Page(hdd, "de"));
+        Assert.DoesNotContain("**Steam:**", Page(hdd, "en"));
+        var ssd = results.Single(f => f.Status == FindingStatus.Ok);
+        Assert.Equal("Rocket League", ssd.Subject);
+        foreach (var f in results) AssertRenders(f);
+    }
+
+    /// <summary>A large library: three names in the row, twelve in the facts, the rest as a number.</summary>
+    [Fact]
+    public void ManyGamesOnAHardDiskAreCounted()
+    {
+        var software = new SoftwareInfo([], ["Steam"], [@"D:\SteamLibrary"]) { Games = Enumerable.Range(10, 20).Select(i => Game($"Game {i}", "Steam", $@"D:\SteamLibrary\steamapps\common\{i}")).ToList() };
+        var f = One(new GamesOnHddCheck(), P(p => p with { Storage = Storage(DiskMedia.Hdd), Software = software }));
+        Assert.Equal(("Game 10, Game 11, Game 12 (+17)", @"D:\SteamLibrary"), (f.Subject, f.InstanceKey));
+        Assert.Equal(12, f.Facts.Count(x => x.LabelKey == "fact.gameOnDisk"));
+        Assert.Equal("8", f.Facts.Single(x => x.LabelKey == "fact.moreGames").Value);
+        AssertRenders(f);
+    }
+
+    /// <summary>A library without games slows nothing down: said, but not a problem. Minecraft's launcher says nothing about where the game is.</summary>
+    [Fact]
+    public void AnEmptyLibraryOnAHardDiskIsInformation()
+    {
+        var minecraft = new InstalledGame("Minecraft", "Minecraft Launcher", @"D:\Minecraft Launcher", null) { FilesElsewhere = true };
+        var software = new SoftwareInfo([], ["Steam"], [@"D:\SteamLibrary"]) { Games = [minecraft] };
+        var f = One(new GamesOnHddCheck(), P(p => p with { Storage = Storage(DiskMedia.Hdd, smr: true), Software = software }));
+        Assert.Equal((FindingStatus.Info, "empty", @"D:\SteamLibrary"), (f.Status, f.Variant, f.Subject));
+        AssertRenders(f);
+        Assert.Empty(new GamesOnHddCheck().Evaluate(P(p => p with { Storage = Storage(DiskMedia.Hdd), Software = software with { GameLibraryPaths = [] } }), C));
+    }
+
+    /// <summary>A game moved with a link counts on the disk its files are on.</summary>
+    [Fact]
+    public void AMovedGameCountsWhereItsFilesAre()
+    {
+        var moved = Game("Moved", "GOG", @"C:\GOG\Moved") with { RealFolder = @"D:\Moved" };
+        var f = One(new GamesOnHddCheck(), P(p => p with { Storage = Storage(DiskMedia.Hdd), Software = new SoftwareInfo([], [], []) { Games = [moved] } }));
+        Assert.Equal(FindingStatus.Problem, f.Status);
+    }
+
+    /// <summary>OBS records to a hard disk: worth a word only on a shingled one, or beside games on the same disk; unknown says nothing.</summary>
+    [Fact]
+    public void RecordingToAShingledDiskIsInformation()
+    {
+        var software = new SoftwareInfo([], [], []) { RecordingFolders = [@"D:\OBS"] };
+        IEnumerable<Finding> Results(bool smr, SoftwareInfo s) => new GamesOnHddCheck().Evaluate(P(p => p with { Storage = Storage(DiskMedia.Hdd, smr), Software = s }), C);
+        var shingled = Assert.Single(Results(true, software));
+        Assert.Equal((FindingStatus.Info, "recordings", @"D:\OBS"), (shingled.Status, shingled.Variant, shingled.Subject));
+        AssertRenders(shingled);
+        Assert.Empty(Results(false, software));
+        Assert.Empty(Results(true, software with { RecordingFolders = null }));
+
+        var both = Assert.Single(Results(false, software with { Games = [Game("Fortnite", "Epic Games", @"D:\Fortnite")] }));
+        Assert.Equal((FindingStatus.Problem, null), (both.Status, both.Variant));
+        Assert.Contains(@"D:\OBS", Page(both, "en").Split("## How we detected it")[0]);
+        AssertRenders(both);
+    }
+
+    /// <summary>The drive of a game outside every library and the one OBS records to matter like the system drive.</summary>
+    [Fact]
+    public void LowSpaceWhereGamesOrRecordingsAreIsAProblem()
+    {
+        Finding On(SoftwareInfo s, string root) => new LowDiskSpaceCheck().Evaluate(P(p => p with { Storage = Storage(DiskMedia.Hdd, dataFree: 0.05), Software = s }), C).Single(f => f.Subject == root);
+        var none = new SoftwareInfo([], [], []);
+        Assert.Equal((FindingStatus.Info, "other"), (On(none, @"D:\").Status, On(none, @"D:\").Variant));
+        Assert.Equal((FindingStatus.Info, "other"), (On(none with { RecordingFolders = null }, @"D:\").Status, On(none with { RecordingFolders = null }, @"D:\").Variant));
+        var games = On(none with { Games = [Game("Fortnite", "Epic Games", @"D:\Fortnite")] }, @"D:\");
+        Assert.Equal((FindingStatus.Problem, "games"), (games.Status, games.Variant));
+        var recordings = On(none with { RecordingFolders = [@"D:\OBS"] }, @"D:\");
+        Assert.Equal((FindingStatus.Problem, "recordings"), (recordings.Status, recordings.Variant));
+        Assert.Contains("OBS", DocStore.Summary(DocStore.Get(recordings.Id, "de")!, recordings));
+        foreach (var f in new[] { games, recordings }) AssertRenders(f);
     }
 
     [Fact]

@@ -54,6 +54,34 @@ public class RuntimeTweakPersistenceTests
         Assert.Null(StartupTweaks.Delete(once with { Key = "runonceex:0001:x" }));
     }
 
+    /// <summary>
+    /// Earlier versions took the small starter of an Unreal game for the game. The driver profile they made for it stays a
+    /// change of its own with its own undo; the graphics preference has one id for all games, and applying it again for
+    /// the right program keeps the starter's original for the undo.
+    /// </summary>
+    [Fact]
+    public async Task ChangesMadeForAGamesStarterAreStillUndone()
+    {
+        using var fx = new EngineFixture();
+        var facts = new Facts().Set("os.build", 26300).Set("elevated", true).Set("gpu.hasNvidia", true);
+        var options = new ApplyOptions { ContinueWithoutRestorePoint = true };
+        const string starter = @"D:\Bodycam\Bodycam.exe", shipping = @"D:\Bodycam\Bodycam\Binaries\Win64\Bodycam-Win64-Shipping.exe";
+        InstalledGame before = new("Bodycam", "Steam", @"D:\Bodycam", starter), now = before with { Executable = shipping };
+        var old = DeviceTweaks.NvidiaGameMaxPerformance(before);
+        var current = DeviceTweaks.NvidiaGameMaxPerformance(now);
+        Assert.NotEqual(old.Id, current.Id);
+        foreach (var t in new[] { old, current, RuntimeFixes.GpuPreference([before]), RuntimeFixes.GpuPreference([now]) })
+            Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, facts, options)).Outcome);
+
+        var engine = new TweakEngine(fx.Context, new Backup.BackupStore(fx.BackupRoot, secure: false), fx.RestorePoints, "test", 26300);
+        Assert.True(engine.Revert(engine.Resolve(old.Id)!).Success);
+        Assert.Null(fx.Nvidia.ReadOwn(starter, Interop.Nvapi.SettingPreferredPState));
+        Assert.Equal(Interop.Nvapi.PStatePreferMax, fx.Nvidia.ReadOwn(shipping, Interop.Nvapi.SettingPreferredPState));
+        Assert.True(engine.Revert(engine.Resolve("fix.gpuPreference")!).Success);
+        foreach (var exe in new[] { starter, shipping })
+            Assert.False(RegistryValue.Read(fx.Registry, Hive.User, @"Software\Microsoft\DirectX\UserGpuPreferences", exe).Existed);
+    }
+
     [Fact]
     public async Task RuntimeTweakCanBeUndoneAfterRestart()
     {

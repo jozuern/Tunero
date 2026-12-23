@@ -1845,6 +1845,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Bench_StepOf" xml:space="preserve"><value>Step {0} of 4</value></data>
   <data name="Bench_StepLabelDone" xml:space="preserve"><value>Done</value></data>
   <data name="Bench_PickGame" xml:space="preserve"><value>Pick the game</value></data>
+  <data name="Bench_NotRunning" xml:space="preserve"><value>not running</value></data>
   <data name="Bench_RefreshGames" xml:space="preserve"><value>Refresh the list of games</value></data>
   <data name="Advisor_CountPassed" xml:space="preserve"><value>{0} passed</value></data>
   <data name="Advisor_CountProblems" xml:space="preserve"><value>{0} with a problem</value></data>

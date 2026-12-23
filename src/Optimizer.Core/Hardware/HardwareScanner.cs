@@ -120,7 +120,11 @@ public sealed class HardwareScanner(CatalogData catalog)
         var network = Run<IReadOnlyList<NetworkAdapterInfo>>("Network", NetworkProbe.Read);
         // Games, launchers and anti-cheat: no change of this app installs or removes them (like the installed programs of
         // the extras, reused after a change; "Scan again" reads them).
-        var software = previous?.Software is { } reusedSoftware ? Task.FromResult<SoftwareInfo?>(reusedSoftware) : Run("Software", () => SoftwareProbe.Read(catalog));
+        var software = previous?.Software is { } reusedSoftware ? Task.FromResult<SoftwareInfo?>(reusedSoftware) : Run("Software", () =>
+        {
+            var user = elevation.GetAwaiter().GetResult();
+            return SoftwareProbe.Read(catalog, user?.SessionUserSid ?? user?.ProcessUserSid);
+        });
         var system = Run("System", SystemProbe.Read);
         // Null (no battery or no usable driver data) is a valid result, not a probe error.
         var battery = Run<BatteryHealth>("Battery", () => BatteryProbe.Read()!);

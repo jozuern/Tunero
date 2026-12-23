@@ -111,7 +111,8 @@ public static class NetworkProbe
 
 public static partial class SoftwareProbe
 {
-    public static SoftwareInfo Read(CatalogData catalog)
+    /// <param name="userSid">The signed-in user, whose OBS settings are read; null leaves the recording folders unknown.</param>
+    public static SoftwareInfo Read(CatalogData catalog, string? userSid = null)
     {
         var antiCheats = new List<AntiCheatPresence>();
         foreach (var ac in catalog.AntiCheat.AntiCheats)
@@ -128,28 +129,52 @@ public static partial class SoftwareProbe
         var steam = Reg.HklmString(@"SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath");
         if (steam is not null)
         {
-            launchers.Add("Steam");
+            launchers.Add(GameLaunchers.Steam);
             libraries.AddRange(SteamLibraries(steam));
         }
         if (Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Epic", "EpicGamesLauncher")))
-            launchers.Add("Epic Games");
-        if (Reg.HklmKeyExists(@"SOFTWARE\WOW6432Node\GOG.com\Games")) launchers.Add("GOG");
-        if (Reg.HklmKeyExists(@"SYSTEM\CurrentControlSet\Services\GamingServices")) launchers.Add("Xbox / Game Pass");
-        if (Reg.HklmKeyExists(@"SOFTWARE\WOW6432Node\Riot Games") || Reg.HklmKeyExists(@"SYSTEM\CurrentControlSet\Services\vgc")) launchers.Add("Riot");
-        if (Reg.HklmKeyExists(@"SOFTWARE\WOW6432Node\Blizzard Entertainment\Battle.net")) launchers.Add("Battle.net");
-        if (Reg.HklmKeyExists(@"SOFTWARE\Electronic Arts\EA Desktop")) launchers.Add("EA app");
-        if (Reg.HklmKeyExists(@"SOFTWARE\WOW6432Node\Ubisoft\Launcher")) launchers.Add("Ubisoft Connect");
+            launchers.Add(GameLaunchers.Epic);
+        if (Reg.HklmKeyExists(GogGames.Key)) launchers.Add(GameLaunchers.Gog);
+        if (Reg.HklmKeyExists(@"SYSTEM\CurrentControlSet\Services\GamingServices")) launchers.Add(GameLaunchers.Xbox);
+        if (Reg.HklmKeyExists(@"SOFTWARE\WOW6432Node\Riot Games") || Reg.HklmKeyExists(@"SYSTEM\CurrentControlSet\Services\vgc")) launchers.Add(GameLaunchers.Riot);
+        if (Reg.HklmKeyExists(@"SOFTWARE\WOW6432Node\Blizzard Entertainment\Battle.net")) launchers.Add(GameLaunchers.BattleNet);
+        if (Reg.HklmKeyExists(@"SOFTWARE\Electronic Arts\EA Desktop")) launchers.Add(GameLaunchers.Ea);
+        if (Reg.HklmKeyExists(@"SOFTWARE\WOW6432Node\Ubisoft\Launcher")) launchers.Add(GameLaunchers.Ubisoft);
+        if (Reg.HklmKeyExists(@"SOFTWARE\WOW6432Node\Rockstar Games\Launcher")) launchers.Add(GameLaunchers.Rockstar);
 
-        foreach (var drive in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady))
-            libraries.AddRange(XboxLibraries(drive.RootDirectory.FullName));
+        var xbox = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).SelectMany(d => XboxLibraries(d.RootDirectory.FullName)).ToList();
+        var steamLibraries = libraries.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var libs = steamLibraries.Concat(xbox).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var places = new GamePlaces(new SystemRegistryRoots(null), Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), steamLibraries, xbox);
+        var (games, folders) = GameLibrary.Read(places, catalog.Games);
+        if (games.Any(g => g.Launcher == GameLaunchers.Minecraft)) launchers.Add(GameLaunchers.Minecraft);
+        return new SoftwareInfo(antiCheats, launchers, libs)
+        {
+            Games = games,
+            OtherGameFolders = folders.Where(f => !libs.Any(l => f.StartsWith(l.TrimEnd('\\') + @"\", StringComparison.OrdinalIgnoreCase))).ToList(),
+            RecordingFolders = RecordingFolders(userSid),
+        };
+    }
 
-        var libs = libraries.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        return new SoftwareInfo(antiCheats, launchers, libs) { Games = SteamGames(libs), OtherGameFolders = OtherLauncherGames() };
+    private static IReadOnlyList<string>? RecordingFolders(string? userSid)
+    {
+        try
+        {
+            var profile = userSid is null ? null : Reg.HklmString($@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\{userSid}", "ProfileImagePath");
+            return ObsRecording.Folders(profile is null ? null : Path.Combine(profile, @"AppData\Roaming"));
+        }
+        catch (Exception ex)
+        {
+            // Not worth the games and anti-cheats read before.
+            Logging.Log.Warn("probe", $"OBS settings not readable: {ex.Message}");
+            return null;
+        }
     }
 
     /// <summary>
-    /// The Xbox app's library folders on a drive. Its ".GamingRoot" marker in the drive root names them (after an 8 byte
-    /// header, folder names relative to the root in UTF-16, separated by zeros); "XboxGames" is the default name. Only
+    /// The Xbox app's library folders on a drive. Its ".GamingRoot" marker in the drive root names them (after "RGBX" and
+    /// their number, folder names relative to the root in UTF-16, separated by zeros); "XboxGames" is the default name. Only
     /// folders that exist are returned.
     /// </summary>
     public static IReadOnlyList<string> XboxLibraries(string driveRoot)
@@ -160,7 +185,7 @@ public static partial class SoftwareProbe
         try
         {
             var bytes = File.ReadAllBytes(marker);
-            if (bytes.Length > 8 && bytes.Length < 64 * 1024)
+            if (bytes.Length > 8 && bytes.Length < 64 * 1024 && bytes.AsSpan().StartsWith("RGBX"u8))
                 foreach (var name in System.Text.Encoding.Unicode.GetString(bytes, 8, (bytes.Length - 8) & ~1).Split('\0', StringSplitOptions.RemoveEmptyEntries))
                 {
                     var relative = name.Trim().TrimStart('\\');
@@ -179,41 +204,6 @@ public static partial class SoftwareProbe
     }
 
     /// <summary>
-    /// Install folders of games from Epic (launcher manifests), GOG and Ubisoft Connect (machine-wide registry), so the
-    /// storage analyzer never offers their files for deletion. Steam and Xbox libraries are in GameLibraryPaths.
-    /// </summary>
-    private static IReadOnlyList<string> OtherLauncherGames()
-    {
-        var folders = new List<string>();
-        var manifests = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), @"Epic\EpicGamesLauncher\Data\Manifests");
-        try
-        {
-            if (Directory.Exists(manifests))
-                foreach (var item in Directory.EnumerateFiles(manifests, "*.item"))
-                {
-                    try
-                    {
-                        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(item));
-                        if (doc.RootElement.TryGetProperty("InstallLocation", out var location) && location.GetString() is { Length: > 0 } path) folders.Add(path);
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidOperationException)
-                    {
-                        // an unreadable manifest: skipped
-                    }
-                }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Logging.Log.Warn("probe", $"Epic manifests not readable: {ex.Message}");
-        }
-        foreach (var id in Reg.HklmSubKeys(@"SOFTWARE\WOW6432Node\GOG.com\Games"))
-            if (Reg.HklmString($@"SOFTWARE\WOW6432Node\GOG.com\Games\{id}", "path") is { Length: > 0 } path) folders.Add(path);
-        foreach (var id in Reg.HklmSubKeys(@"SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs"))
-            if (Reg.HklmString($@"SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs\{id}", "InstallDir") is { Length: > 0 } path) folders.Add(path.Replace('/', '\\'));
-        return folders.Where(f => IsLocalFolder(f) && Directory.Exists(f)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-    }
-
-    /// <summary>
     /// A path on a local drive letter ("D:\SteamLibrary"). The library and install paths come from files standard users
     /// can write: a network share ("\\host\share") would make this elevated scan sign in to that host and wait for it,
     /// and a device or relative path is never a game folder.
@@ -222,7 +212,7 @@ public static partial class SoftwareProbe
         path.Length >= 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '\\' or '/' && Path.IsPathFullyQualified(path);
 
     /// <summary><see cref="IsLocalPath"/> on a drive Windows reports as a local disk (not a network drive or an optical drive).</summary>
-    private static bool IsLocalFolder(string path)
+    internal static bool IsLocalFolder(string path)
     {
         if (!IsLocalPath(path)) return false;
         try
@@ -254,72 +244,6 @@ public static partial class SoftwareProbe
     /// <summary>An appmanifest's installdir: one folder name under steamapps\common, never a path that leads elsewhere.</summary>
     internal static bool IsSingleFolderName(string dir) =>
         dir.Length > 0 && dir.Trim() is not ("." or "..") && dir.IndexOfAny(['\\', '/', ':']) < 0 && dir.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
-
-    /// <summary>Installed Steam games from appmanifest_*.acf (name, installdir) and a best guess for the game's main exe.</summary>
-    internal static List<InstalledGame> SteamGames(IEnumerable<string> libraries)
-    {
-        var games = new List<InstalledGame>();
-        foreach (var lib in libraries)
-        {
-            var apps = Path.Combine(lib, "steamapps");
-            string[] manifests;
-            try
-            {
-                if (!Directory.Exists(apps)) continue;
-                manifests = Directory.GetFiles(apps, "appmanifest_*.acf");
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // A failing or just disconnected disk costs this library's games, not the anti-cheats read before.
-                Logging.Log.Warn("probe", $"Steam library {lib} not readable: {ex.Message}");
-                continue;
-            }
-            foreach (var manifest in manifests)
-            {
-                try
-                {
-                    var text = File.ReadAllText(manifest);
-                    var name = AcfValue(text, "name");
-                    var dir = AcfValue(text, "installdir");
-                    if (name is null || dir is null || !IsSingleFolderName(dir)) continue;
-                    var installDir = Path.Combine(apps, "common", dir);
-                    if (!Directory.Exists(installDir)) continue;
-                    games.Add(new InstalledGame(name, "Steam", installDir, GuessExecutable(installDir)));
-                }
-                catch (Exception)
-                {
-                    // unreadable manifest: skip
-                }
-            }
-        }
-        return games;
-    }
-
-    private static string? AcfValue(string text, string key)
-    {
-        var m = Regex.Match(text, "\"" + key + "\"\\s+\"([^\"]+)\"", RegexOptions.IgnoreCase);
-        return m.Success ? m.Groups[1].Value : null;
-    }
-
-    /// <summary>Largest .exe within two folder levels, ignoring helpers (crash handlers, installers, anti-cheat, launchers).</summary>
-    public static string? GuessExecutable(string installDir)
-    {
-        try
-        {
-            return Directory.EnumerateFiles(installDir, "*.exe", new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 2, IgnoreInaccessible = true })
-                .Where(f => !HelperExe().IsMatch(Path.GetFileName(f)))
-                .Select(f => new FileInfo(f))
-                .OrderByDescending(f => f.Length)
-                .FirstOrDefault()?.FullName;
-        }
-        catch (Exception)
-        {
-            return null;
-        }
-    }
-
-    [GeneratedRegex(@"crash|unins|setup|redist|vc_?redist|dxsetup|launcher|helper|update|easyanticheat|battleye|be_service|ue4prereq|dotnet|cefprocess|webhelper|report", RegexOptions.IgnoreCase)]
-    private static partial Regex HelperExe();
 
     [GeneratedRegex("\"path\"\\s+\"([^\"]+)\"")]
     private static partial Regex VdfPathRegex();

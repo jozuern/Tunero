@@ -1,0 +1,716 @@
+{
+  "_comment": "Facts about the most played games. exe: paths relative to the install folder, with forward slashes, the usual one first. exeVerified false: the name is known, the folder or the current name is not confirmed, so the app searches for the names in processes. antiCheat unknown with an antiCheatName: another product than the ones in anticheat.json; without a name: no source found. reflex null: not in NVIDIA's list and no other source. Tips never change files; German menu names in them are translations and were not checked in the games. Chosen from Steam's most played list of 2026-12-22 (https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/) and the best known games of the other launchers.",
+  "checked": "2026-12-23",
+  "games": [
+    {
+      "id": "cs2",
+      "name": "Counter-Strike 2",
+      "steamAppId": 730,
+      "exe": ["game/bin/win64/cs2.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Seen running on a PC, and Steam launch entry",
+      "processes": ["cs2.exe"],
+      "antiCheat": "vac",
+      "antiCheatName": "VAC (Valve Anti-Cheat)",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "If you have a G-SYNC monitor and an NVIDIA card, turn on G-SYNC, V-Sync and NVIDIA Reflex together. Valve recommends all three. The frame rate then stays slightly below the refresh rate, which is usually the smoothest picture with the lowest input lag.",
+          "de": "Hast du einen G-SYNC-Monitor und eine NVIDIA-Karte, dann schalte G-SYNC, V-Sync und NVIDIA Reflex zusammen ein. Das empfiehlt Valve. Die Bildrate bleibt dann knapp unter der Bildwiederholrate, und das ist meistens das ruhigste Bild mit der kürzesten Eingabeverzögerung.",
+          "source": "https://help.steampowered.com/en/faqs/view/418E-7A04-B0DA-9032"
+        },
+        {
+          "en": "Play with the highest refresh rate of your monitor. In windowed modes Windows decides, so check the refresh rate in the advanced display settings of Windows.",
+          "de": "Spiele mit der höchsten Bildwiederholrate deines Monitors. In den Fenstermodi bestimmt sie Windows. Schau deshalb in den erweiterten Anzeigeeinstellungen von Windows nach.",
+          "source": "https://help.steampowered.com/en/faqs/view/418E-7A04-B0DA-9032"
+        },
+        {
+          "en": "For NVIDIA Reflex Low Latency, Enabled is the usual choice. Enabled + Boost can lower the latency further, but costs power and a little frame rate.",
+          "de": "Bei NVIDIA Reflex reicht normalerweise die Stufe Aktiviert. Aktiviert + Boost kann die Verzögerung weiter senken, kostet aber Strom und etwas Bildrate.",
+          "source": "https://www.nvidia.com/en-us/geforce/news/counter-strike-2-released-featuring-nvidia-reflex/"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/730/",
+        "https://help.steampowered.com/en/faqs/view/418E-7A04-B0DA-9032",
+        "https://steamcommunity.com/games/CSGO/announcements/detail/4257672198473442892",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "Players on FACEIT also need the FACEIT anti-cheat. The third tip rests on an NVIDIA article from 2023."
+    },
+    {
+      "id": "valorant",
+      "name": "VALORANT",
+      "riotProduct": "valorant",
+      "exe": ["ShooterGame/Binaries/Win64/VALORANT-Win64-Shipping.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Riot's firewall page",
+      "processes": ["VALORANT-Win64-Shipping.exe"],
+      "antiCheat": "vanguard",
+      "antiCheatName": "Riot Vanguard",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "On a fast PC, turn on Multithreaded Rendering under Settings > Video > Graphics Quality. Riot names 8 GB of memory, 2 GB of video memory and a processor with at least 8 threads as the minimum for it.",
+          "de": "Auf einem schnellen PC kannst du unter Einstellungen > Video > Grafikqualität das Multithread-Rendering einschalten. Riot nennt dafür als Minimum 8 GB Arbeitsspeicher, 2 GB Grafikspeicher und einen Prozessor mit mindestens 8 Threads.",
+          "source": "https://support.riotgames.com/en-us/valorant/support-tools/multithreaded-rendering"
+        },
+        {
+          "en": "If the frame rate is too low, lower Material, Texture, Detail and UI Quality first. Change a little at a time and test after each step.",
+          "de": "Ist die Bildrate zu niedrig, stelle zuerst die Qualität von Material, Texturen, Details und Benutzeroberfläche herunter. Ändere immer nur wenig und teste nach jedem Schritt.",
+          "source": "https://support.riotgames.com/en-us/riot/performance/optimize-graphics-settings-for-better-fps-windows-and-mac"
+        },
+        {
+          "en": "Turning off VSync may lower the input delay, but the picture can tear. Turn it back on if the tearing bothers you more.",
+          "de": "Ohne VSync kann die Eingabeverzögerung sinken, dafür kann das Bild zerreißen. Stört dich das mehr, schalte VSync wieder ein.",
+          "source": "https://support.riotgames.com/en-us/riot/performance/optimize-graphics-settings-for-better-fps-windows-and-mac"
+        }
+      ],
+      "sources": [
+        "https://support.riotgames.com/en-us/riot/security/configure-your-firewall",
+        "https://support.riotgames.com/en-us/valorant/support-tools/multithreaded-rendering",
+        "https://support.riotgames.com/en-us/riot/performance/optimize-graphics-settings-for-better-fps-windows-and-mac",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/",
+        "https://support.riotgames.com/en-us/riot/performance/vanguard-security-requirements"
+      ],
+      "notes": "exe is relative to the folder VALORANT/live. VALORANT.exe in that folder is only the starter."
+    },
+    {
+      "id": "fortnite",
+      "name": "Fortnite",
+      "epicAppName": "Fortnite",
+      "exe": ["FortniteGame/Binaries/Win64/FortniteClient-Win64-Shipping.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Folder from public code of other tools, exe name also in the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin)",
+      "processes": ["FortniteClient-Win64-Shipping.exe"],
+      "antiCheat": "eac",
+      "antiCheatName": "Easy Anti-Cheat",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "For more frame rate, choose Performance under Video Settings > Rendering Mode. This mode now uses DirectX 12, and Epic recommends it over the older DirectX 11 version, which is called Legacy Performance.",
+          "de": "Für mehr Bildrate wählst du unter Videoeinstellungen > Rendering-Modus den Leistungsmodus. Er läuft jetzt mit DirectX 12, und Epic empfiehlt ihn statt der älteren Fassung mit DirectX 11.",
+          "source": "https://dev.epicgames.com/documentation/en-us/fortnite/37-00-fortnite-ecosystem-updates-and-release-notes"
+        },
+        {
+          "en": "With an NVIDIA card, turn on NVIDIA Reflex Low Latency under Video > Advanced Graphics. It shortens the time from your click to the picture.",
+          "de": "Mit einer NVIDIA-Karte schaltest du unter Video > Erweiterte Grafik die Option NVIDIA Reflex mit niedriger Latenz ein. Sie verkürzt die Zeit vom Klick bis zum Bild.",
+          "source": "https://www.nvidia.com/en-us/geforce/news/reflex-deadlock/"
+        }
+      ],
+      "sources": [
+        "https://dev.epicgames.com/documentation/en-us/fortnite/37-00-fortnite-ecosystem-updates-and-release-notes",
+        "https://www.nvidia.com/en-us/geforce/news/reflex-deadlock/",
+        "https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "Epic's help pages could not be opened when this was checked, so they are not cited. The German menu names are translated, not checked in the game. FortniteClient-Win64-Shipping_EAC_EOS.exe is the anti-cheat starter, not the game."
+    },
+    {
+      "id": "lol",
+      "name": "League of Legends",
+      "riotProduct": "league_of_legends",
+      "exe": ["Game/League of Legends.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Riot's firewall page",
+      "processes": ["League of Legends.exe"],
+      "antiCheat": "vanguard",
+      "antiCheatName": "Riot Vanguard",
+      "tips": [
+        {
+          "en": "If the frame rate is too low, press Esc in the game, open Video and lower Character, Environment and Effects Quality. You can also turn off the shadows.",
+          "de": "Ist die Bildrate zu niedrig, drücke im Spiel Esc, öffne Video und stelle die Qualität von Charakteren, Umgebung und Effekten herunter. Auch die Schatten kannst du abschalten.",
+          "source": "https://support.riotgames.com/en-us/riot/performance/optimize-graphics-settings-for-better-fps-windows-and-mac"
+        },
+        {
+          "en": "On a slow PC, Riot suggests a Frame Rate Cap of 60 FPS and turning off Wait for Vertical Sync and Anti-Aliasing. Test it in a custom game first.",
+          "de": "Für langsame PCs rät Riot zu einer Bildratenbegrenzung von 60 FPS und dazu, die vertikale Synchronisierung und die Kantenglättung abzuschalten. Probiere es zuerst in einem benutzerdefinierten Spiel aus.",
+          "source": "https://support.riotgames.com/en-us/league-of-legends/performance/low-frame-rate-lag"
+        },
+        {
+          "en": "You can also turn off HUD animations under Esc > Interface. That is a little less for the game to draw.",
+          "de": "Unter Esc > Interface kannst du außerdem die HUD-Animationen abschalten. Dann muss das Spiel etwas weniger zeichnen.",
+          "source": "https://support.riotgames.com/en-us/riot/performance/optimize-graphics-settings-for-better-fps-windows-and-mac"
+        }
+      ],
+      "sources": [
+        "https://support.riotgames.com/en-us/riot/security/configure-your-firewall",
+        "https://support.riotgames.com/en-us/league-of-legends/performance/low-frame-rate-lag",
+        "https://support.riotgames.com/en-us/riot/performance/optimize-graphics-settings-for-better-fps-windows-and-mac",
+        "https://support.riotgames.com/en-us/league-of-legends/performance/riot-vanguard-faq-league-of-legends"
+      ],
+      "notes": "The client (LeagueClient.exe, LeagueClientUx.exe) is a separate program and does not draw the match. Not in NVIDIA's Reflex list, so reflex is null."
+    },
+    {
+      "id": "minecraft",
+      "name": "Minecraft",
+      "exeVerified": false,
+      "exeEvidence": "Exe names from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin)",
+      "processes": ["Minecraft.Windows.exe", "javaw.exe"],
+      "antiCheat": "unknown",
+      "tips": [
+        {
+          "en": "Java Edition: if the processor is the limit, lower Simulation Distance in the video settings before Render Distance. Creatures and blocks outside of it are not updated, so you can see far with less load on the processor.",
+          "de": "Java Edition: Bremst der Prozessor, dann stelle in den Grafikeinstellungen zuerst die Simulationsdistanz herunter und erst danach die Sichtweite. Außerhalb davon werden Kreaturen und Blöcke nicht aktualisiert, und du siehst trotzdem weit.",
+          "source": "https://www.minecraft.net/en-us/article/caves---cliffs--part-ii-out-today-java"
+        }
+      ],
+      "sources": [
+        "https://www.minecraft.net/en-us/article/caves---cliffs--part-ii-out-today-java"
+      ],
+      "notes": "No fixed exe path. The Java Edition runs in javaw.exe, which other Java programs use too: never match it by name alone. The Bedrock Edition is Minecraft.Windows.exe. No official statement about anti-cheat was found."
+    },
+    {
+      "id": "roblox",
+      "name": "Roblox",
+      "exeVerified": false,
+      "exeEvidence": "Exe name from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin)",
+      "processes": ["RobloxPlayerBeta.exe"],
+      "antiCheat": "unknown",
+      "antiCheatName": "Roblox client security (Byfron)",
+      "tips": [
+        {
+          "en": "Roblox limits the frame rate to 60 FPS by default. If your monitor is faster and the PC can keep up, raise Maximum Framerate in the in-game settings.",
+          "de": "Roblox begrenzt die Bildrate ab Werk auf 60 FPS. Ist dein Monitor schneller und schafft dein PC mehr, dann erhöhe in den Einstellungen im Spiel die maximale Bildrate.",
+          "source": "https://devforum.roblox.com/t/introducing-the-maximum-framerate-setting/2995965"
+        },
+        {
+          "en": "If the picture stutters, press Esc, open Settings, turn off the automatic graphics quality and choose a lower level.",
+          "de": "Ruckelt das Bild, drücke Esc, öffne die Einstellungen, schalte die automatische Grafikqualität ab und wähle eine niedrigere Stufe.",
+          "source": "https://en.help.roblox.com/hc/en-us/articles/203314150-How-to-Reduce-Lag-and-Speed-Up-Play"
+        }
+      ],
+      "sources": [
+        "https://devforum.roblox.com/t/introducing-the-maximum-framerate-setting/2995965",
+        "https://en.help.roblox.com/hc/en-us/articles/203314150-How-to-Reduce-Lag-and-Speed-Up-Play",
+        "https://devforum.roblox.com/t/welcoming-byfron-to-roblox/2018233"
+      ],
+      "notes": "The exe lies in a folder whose name changes with every update, so there is no fixed path."
+    },
+    {
+      "id": "cod",
+      "name": "Call of Duty",
+      "steamAppId": 1938090,
+      "exe": ["cod.exe"],
+      "exeVerified": false,
+      "exeEvidence": "cod.exe from the Steam launch entry (bootstrapper.exe starts it), the other names from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin)",
+      "processes": ["cod.exe", "cod26-cod.exe", "sp26-cod.exe", "cod25-cod.exe", "cod24-cod.exe"],
+      "antiCheat": "ricochet",
+      "antiCheatName": "RICOCHET Anti-Cheat",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "Let the shader preloading finish in the main menu before you play. If you leave the menu it stops, and that can cause performance problems.",
+          "de": "Lass das Vorladen der Shader im Hauptmenü zu Ende laufen, bevor du spielst. Verlässt du das Menü, bricht es ab, und das kann die Leistung verschlechtern.",
+          "source": "https://support.activision.com/warzone-2/articles/warzone-2-pc-troubleshooting"
+        },
+        {
+          "en": "Modern Warfare 4 has a Benchmark Tool. It shows the frame rate, processor, graphics card and input latency and suggests settings for your PC.",
+          "de": "Modern Warfare 4 hat einen eingebauten Benchmark. Er zeigt Bildrate, Prozessor, Grafikkarte und Eingabeverzögerung und schlägt Einstellungen für deinen PC vor.",
+          "source": "https://www.callofduty.com/uk/en/blog/2026/09/call-of-duty-modern-warfare-4-pc-trailer-tech-specs-features"
+        },
+        {
+          "en": "With an Intel Arc card, Modern Warfare 4 requires Resizable BAR.",
+          "de": "Mit einer Intel-Arc-Karte setzt Modern Warfare 4 Resizable BAR voraus.",
+          "source": "https://steamcommunity.com/games/1938090/announcements/detail/692021394394843424"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/1938090/",
+        "https://support.activision.com/warzone-2/articles/warzone-2-pc-troubleshooting",
+        "https://www.callofduty.com/uk/en/blog/2026/09/call-of-duty-modern-warfare-4-pc-trailer-tech-specs-features",
+        "https://steamcommunity.com/games/1938090/announcements/detail/692021394394843424",
+        "https://support.activision.com/articles/ricochet-overview",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "One app holds several games with one exe each (codNN-cod.exe multiplayer, spNN-cod.exe campaign), and their folders are not confirmed. The shader tip is from Activision's Warzone page. NVIDIA's Reflex list names Warzone and older parts, not Modern Warfare 4. TPM 2.0 and Secure Boot are required."
+    },
+    {
+      "id": "apex",
+      "name": "Apex Legends",
+      "steamAppId": 1172470,
+      "exe": ["r5apex_dx12.exe"],
+      "exeVerified": false,
+      "exeEvidence": "Exe name from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin); Steam starts EAAntiCheat.GameServiceLauncher.exe",
+      "processes": ["r5apex_dx12.exe"],
+      "antiCheat": "javelin",
+      "antiCheatName": "EA Javelin Anticheat",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "With an NVIDIA card, turn on NVIDIA Reflex in the video settings. NVIDIA measured up to 37 percent better responsiveness with it.",
+          "de": "Mit einer NVIDIA-Karte schaltest du in den Videoeinstellungen NVIDIA Reflex ein. NVIDIA hat damit eine bis zu 37 Prozent bessere Reaktionszeit gemessen.",
+          "source": "https://www.nvidia.com/en-us/geforce/news/gfecnt/202411/reflex-low-latency-apex-legends-valorant-fortnite-cs2/"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/1172470/",
+        "https://steamcommunity.com/games/1172470/announcements/detail/694273194214819142",
+        "https://steamcommunity.com/games/1172470/announcements/detail/550115608635644088",
+        "https://www.nvidia.com/en-us/geforce/news/gfecnt/202411/reflex-low-latency-apex-legends-valorant-fortnite-cs2/",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "Easy Anti-Cheat was replaced by EA Javelin on 2026-09-29. DirectX 11 is no longer supported, so the old r5apex.exe should be gone. The folder of the exe is not confirmed."
+    },
+    {
+      "id": "r6siege",
+      "name": "Tom Clancy's Rainbow Six Siege",
+      "steamAppId": 359550,
+      "exe": ["multiexe/RainbowSix.exe", "RainbowSix.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Seen on a PC, where Windows recorded multiexe/RainbowSix.exe as the running game",
+      "processes": ["RainbowSix.exe"],
+      "antiCheat": "battleye",
+      "antiCheatName": "BattlEye and Ubisoft Anti-Cheat",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "With an NVIDIA card, turn on NVIDIA Reflex in the display options of the game. It lowers the latency.",
+          "de": "Mit einer NVIDIA-Karte schaltest du in den Anzeigeoptionen des Spiels NVIDIA Reflex ein. Es senkt die Verzögerung.",
+          "source": "https://www.nvidia.com/en-us/geforce/news/rainbow-six-siege-reflex-out-now/"
+        }
+      ],
+      "sources": [
+        "https://steamcommunity.com/games/359550/announcements/detail/613179230182703933",
+        "https://news.ubisoft.com/en-us/article/4CHPYPn72TtqMJoYJRUU2m/rainbow-six-siege-community-checkpoint-new-anticheat-measures-balancing-updates-more",
+        "https://www.nvidia.com/en-us/geforce/news/rainbow-six-siege-reflex-out-now/",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "Settings per exe path should cover both paths. RainbowSixHelper.exe has the same size as RainbowSix.exe but is not recorded as the game. The folder also holds Easy Anti-Cheat files. The Reflex article is from 2021 and speaks of the Vulkan version, so the menu may differ today."
+    },
+    {
+      "id": "overwatch",
+      "name": "Overwatch",
+      "steamAppId": 2357570,
+      "exe": ["Overwatch.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Steam launch entry",
+      "processes": ["Overwatch.exe"],
+      "antiCheat": "unknown",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "With an NVIDIA card, turn on NVIDIA Reflex under Options > Video. It lowers the latency.",
+          "de": "Mit einer NVIDIA-Karte schaltest du unter Optionen > Video NVIDIA Reflex ein. Es senkt die Verzögerung.",
+          "source": "https://www.nvidia.com/en-us/geforce/news/overwatch-2-out-now-geforce-rtx-reflex-high-fps/"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/2357570/",
+        "https://www.nvidia.com/en-us/geforce/news/overwatch-2-out-now-geforce-rtx-reflex-high-fps/",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "The game is called Overwatch again on Steam (before: Overwatch 2). In the Battle.net version the exe can lie in a subfolder, so search for the name. No anti-cheat is named on the Steam page."
+    },
+    {
+      "id": "rocketleague",
+      "name": "Rocket League",
+      "steamAppId": 252950,
+      "exe": ["Binaries/Win64/RocketLeague.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Steam launch entry",
+      "processes": ["RocketLeague.exe"],
+      "antiCheat": "eac",
+      "antiCheatName": "Easy Anti-Cheat",
+      "tips": [
+        {
+          "en": "If the controls feel slow, turn off V-Sync and limit the frame rate to just under the refresh rate of your monitor. Intel recommends this for its graphics.",
+          "de": "Fühlt sich die Steuerung träge an, schalte V-Sync ab und begrenze die Bildrate knapp unter die Bildwiederholrate deines Monitors. Intel empfiehlt das für seine Grafik.",
+          "source": "https://www.intel.com/content/www/us/en/support/articles/000091840/graphics.html"
+        }
+      ],
+      "sources": [
+        "https://steamcommunity.com/games/252950/announcements/detail/688639253490434054",
+        "https://www.intel.com/content/www/us/en/support/articles/000091840/graphics.html"
+      ],
+      "notes": "RocketLeague_EAC.exe is the anti-cheat starter. Epic's Rocket League help pages could not be opened when this was checked, so their tips are not included. Not in NVIDIA's Reflex list."
+    },
+    {
+      "id": "dota2",
+      "name": "Dota 2",
+      "steamAppId": 570,
+      "exe": ["game/bin/win64/dota2.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Steam launch entry",
+      "processes": ["dota2.exe"],
+      "antiCheat": "vac",
+      "antiCheatName": "VAC (Valve Anti-Cheat)",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "With an NVIDIA card from the GTX 900 series on, turn on NVIDIA Reflex. According to Valve it helps most when the graphics card is the limit.",
+          "de": "Mit einer NVIDIA-Karte ab der GTX-900-Serie kannst du NVIDIA Reflex einschalten. Laut Valve hilft es vor allem dann, wenn die Grafikkarte bremst.",
+          "source": "https://steamcommunity.com/games/dota2/announcements/detail/3398555399443921913"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/570/",
+        "https://steamcommunity.com/games/dota2/announcements/detail/3398555399443921913",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ]
+    },
+    {
+      "id": "pubg",
+      "name": "PUBG: BATTLEGROUNDS",
+      "steamAppId": 578080,
+      "exe": ["TslGame/Binaries/Win64/TslGame.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Folder from the Steam launch entry (ExecPubg.exe), exe name from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin)",
+      "processes": ["TslGame.exe"],
+      "antiCheat": "unknown",
+      "antiCheatName": "Krafton Security Services (KSS)",
+      "tips": [
+        {
+          "en": "Check Settings > Advanced > DirectX Version. DirectX 11 Enhanced spreads the work over more processor cores and can raise the frame rate in some cases. Older installs may still use plain DirectX 11.",
+          "de": "Schau unter Einstellungen > Erweitert > DirectX-Version nach. DirectX 11 Enhanced verteilt die Arbeit auf mehr Prozessorkerne und kann die Bildrate in manchen Fällen erhöhen. Ältere Installationen nutzen vielleicht noch das einfache DirectX 11.",
+          "source": "https://steamcommunity.com/games/578080/announcements/detail/3677806476751507189"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/578080/",
+        "https://steamcommunity.com/games/578080/announcements/detail/3677806476751507189"
+      ],
+      "notes": "Steam names KSS as the kernel anti-cheat, not BattlEye. The tip is from the patch notes of August 2023; whether the option still exists was not checked. Not in NVIDIA's Reflex list."
+    },
+    {
+      "id": "gtav",
+      "name": "Grand Theft Auto V",
+      "steamAppId": 3240220,
+      "steamAppIdAlso": [271590],
+      "exe": ["GTA5_Enhanced.exe", "GTA5.exe"],
+      "exeVerified": true,
+      "exeEvidence": "GTA5.exe from a Steam launch entry, GTA5_Enhanced.exe from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin) and public code of other tools",
+      "processes": ["GTA5_Enhanced.exe", "GTA5.exe"],
+      "antiCheat": "battleye",
+      "antiCheatName": "BattlEye",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "GTA V Enhanced supports NVIDIA DLSS and AMD FSR. They can raise the frame rate when the graphics card is the limit.",
+          "de": "GTA V Enhanced unterstützt NVIDIA DLSS und AMD FSR. Damit kann die Bildrate steigen, wenn die Grafikkarte bremst.",
+          "source": "https://steamcommunity.com/games/3240220/announcements/detail/536595840131661978"
+        },
+        {
+          "en": "With an NVIDIA card you can also turn on NVIDIA Reflex in GTA V Enhanced. The game then responds faster.",
+          "de": "Mit einer NVIDIA-Karte kannst du in GTA V Enhanced auch NVIDIA Reflex einschalten. Das Spiel reagiert dann schneller.",
+          "source": "https://www.nvidia.com/en-us/geforce/news/fragpunk-dlss-4-multi-frame-generation/"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/3240220/",
+        "https://store.steampowered.com/app/271590/",
+        "https://steamcommunity.com/games/3240220/announcements/detail/536595840131661978",
+        "https://www.nvidia.com/en-us/geforce/news/fragpunk-dlss-4-multi-frame-generation/",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "Two Steam apps: 3240220 is Enhanced (GTA5_Enhanced.exe), 271590 is Legacy (GTA5.exe). PlayGTAV.exe is only the starter. Rockstar's support pages did not answer."
+    },
+    {
+      "id": "marvelrivals",
+      "name": "Marvel Rivals",
+      "steamAppId": 2767030,
+      "exe": ["MarvelGame/Marvel/Binaries/Win64/Marvel-Win64-Shipping.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Folder from public code of other tools, exe name also in the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin)",
+      "processes": ["Marvel-Win64-Shipping.exe"],
+      "antiCheat": "unknown",
+      "antiCheatName": "NetEase Game Security",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "In the launcher you can turn on the experimental Client CPU Performance Optimization. The maker expects about 10 percent more processor performance. Turn it off again if the game becomes unstable.",
+          "de": "Im Launcher kannst du die experimentelle CPU-Optimierung des Spiels einschalten. Der Hersteller erwartet etwa 10 Prozent mehr Prozessorleistung. Schalte sie wieder ab, falls das Spiel instabil wird.",
+          "source": "https://steamcommunity.com/games/2767030/announcements/detail/703284306606293380"
+        },
+        {
+          "en": "With 16 GB of memory or less and strong drops in frame rate, try Switch Shader Compilation Mode in the launcher. It uses much less memory, but a match can stutter slightly at first.",
+          "de": "Hast du höchstens 16 GB Arbeitsspeicher und starke Einbrüche, dann probiere im Launcher den anderen Modus für die Shader-Kompilierung. Er braucht viel weniger Speicher, am Anfang eines Matches kann es aber leicht ruckeln.",
+          "source": "https://steamcommunity.com/games/2767030/announcements/detail/541101973283275819"
+        },
+        {
+          "en": "If the frame rate is too low, you can set Global Illumination and Reflection Quality to Off in the graphics settings.",
+          "de": "Ist die Bildrate zu niedrig, kannst du in den Grafikeinstellungen die globale Beleuchtung und die Reflexionen ganz abschalten.",
+          "source": "https://steamcommunity.com/games/2767030/announcements/detail/546723866324500508"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/2767030/",
+        "https://steamcommunity.com/games/2767030/announcements/detail/703284306606293380",
+        "https://steamcommunity.com/games/2767030/announcements/detail/541101973283275819",
+        "https://steamcommunity.com/games/2767030/announcements/detail/546723866324500508",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "MarvelRivals_Launcher.exe is only the launcher. The two experimental options may have changed since the patch notes."
+    },
+    {
+      "id": "bf6",
+      "name": "Battlefield 6",
+      "steamAppId": 2807960,
+      "exe": ["bf6.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Steam launch entry of a test branch; Steam normally starts EAAntiCheat.GameServiceLauncher.exe",
+      "processes": ["bf6.exe"],
+      "antiCheat": "javelin",
+      "antiCheatName": "EA Javelin Anticheat",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "For more frame rate, EA suggests setting these to Low first, because you hardly notice them: Undergrowth, Effects, Volumetric, Lighting, Local Light & Shadow, Sun Shadow and Post Process Quality.",
+          "de": "Für mehr Bildrate rät EA, zuerst diese Einstellungen auf Niedrig zu stellen, weil sie kaum auffallen: Unterholz, Effekte, Volumetrik, Beleuchtung, lokale Lichter und Schatten, Sonnenschatten und Nachbearbeitung.",
+          "source": "https://help.ea.com/en/articles/battlefield/battlefield-6/pc-and-controller-settings-guide/"
+        },
+        {
+          "en": "Under Display, turn Vertical Sync off to avoid lag, and check that the fullscreen resolution and the refresh rate match your monitor.",
+          "de": "Schalte unter Anzeige die vertikale Synchronisierung ab, um Verzögerungen zu vermeiden. Prüfe dort auch, ob Vollbildauflösung und Bildwiederholrate zu deinem Monitor passen.",
+          "source": "https://help.ea.com/en/articles/battlefield/battlefield-6/pc-and-controller-settings-guide/"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/2807960/",
+        "https://help.ea.com/en/articles/battlefield/battlefield-6/pc-and-controller-settings-guide/",
+        "https://www.nvidia.com/en-us/geforce/news/gfecnt/202510/battlefield-6-dlss-4-multi-frame-generation-nvidia-reflex/",
+        "https://www.ea.com/games/battlefield/battlefield-6/news/secure-boot-information"
+      ],
+      "notes": "Secure Boot is required. EA's advice to turn V-Sync off is general; with G-SYNC and Reflex it can conflict with advice for other games. Reflex support comes from NVIDIA's article, not from its list."
+    },
+    {
+      "id": "poe2",
+      "name": "Path of Exile 2",
+      "steamAppId": 2694490,
+      "exe": ["PathOfExileSteam.exe", "PathOfExile.exe"],
+      "exeVerified": true,
+      "exeEvidence": "PathOfExileSteam.exe from the Steam launch entry, the other names from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin)",
+      "processes": ["PathOfExileSteam.exe", "PathOfExile.exe", "PathOfExileEGS.exe"],
+      "antiCheat": "unknown",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "With an NVIDIA card you can turn on NVIDIA Reflex. NVIDIA measured up to 57 percent less latency.",
+          "de": "Mit einer NVIDIA-Karte kannst du NVIDIA Reflex einschalten. NVIDIA hat bis zu 57 Prozent weniger Verzögerung gemessen.",
+          "source": "https://www.nvidia.com/en-us/geforce/news/path-of-exile-2-geforce-rtx-geforce-now-rtx-spark-dlss-reflex/"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/2694490/",
+        "https://www.nvidia.com/en-us/geforce/news/path-of-exile-2-geforce-rtx-geforce-now-rtx-spark-dlss-reflex/",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "Path of Exile 1 uses the same exe names, so tell them apart by the folder. No anti-cheat is named on the Steam page."
+    },
+    {
+      "id": "deadlock",
+      "name": "Deadlock",
+      "steamAppId": 1422450,
+      "exe": ["game/bin/win64/deadlock.exe"],
+      "exeVerified": false,
+      "exeEvidence": "Exe name from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin), folder by the pattern of the other Source 2 games",
+      "processes": ["deadlock.exe"],
+      "antiCheat": "unknown",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "Deadlock supports NVIDIA Reflex and AMD Anti-Lag 2. Turn on the one for your graphics card to lower the latency.",
+          "de": "Deadlock unterstützt NVIDIA Reflex und AMD Anti-Lag 2. Schalte die passende Option für deine Grafikkarte ein, um die Verzögerung zu senken.",
+          "source": "https://steamcommunity.com/games/1422450/announcements/detail/530965072572320688"
+        },
+        {
+          "en": "To see the frame rate and the network quality in the match, turn on the Telemetry HUD under Settings > Game.",
+          "de": "Willst du im Match Bildrate und Netzwerkqualität sehen, dann schalte unter Einstellungen > Spiel das Telemetrie-HUD ein.",
+          "source": "https://steamcommunity.com/games/1422450/announcements/detail/510692079688483544"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/1422450/",
+        "https://steamcommunity.com/games/1422450/announcements/detail/530965072572320688",
+        "https://steamcommunity.com/games/1422450/announcements/detail/510692079688483544",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "Early versions used project8.exe. No anti-cheat is named on the Steam page."
+    },
+    {
+      "id": "warthunder",
+      "name": "War Thunder",
+      "steamAppId": 236390,
+      "exe": ["win64/aces.exe"],
+      "exeVerified": false,
+      "exeEvidence": "Exe name from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin), folder from public code of another tool",
+      "processes": ["aces.exe"],
+      "antiCheat": "battleye",
+      "antiCheatName": "BattlEye",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "Frame generation, NVIDIA Reflex, AMD Anti-Lag 2 and Intel XeLL mostly need DirectX 12. If they are missing in the options, check the graphics API.",
+          "de": "Frame Generation, NVIDIA Reflex, AMD Anti-Lag 2 und Intel XeLL brauchen meistens DirectX 12. Fehlen sie in den Optionen, dann prüfe die Grafikschnittstelle.",
+          "source": "https://steamcommunity.com/games/236390/announcements/detail/547864982714322452"
+        },
+        {
+          "en": "Frame generation works best when the game already runs fast, for example at about 100 FPS on a 120 Hz monitor.",
+          "de": "Frame Generation wirkt am besten, wenn das Spiel schon schnell läuft, zum Beispiel mit etwa 100 FPS auf einem Monitor mit 120 Hz.",
+          "source": "https://steamcommunity.com/games/236390/announcements/detail/547864982714322452"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/236390/",
+        "https://steamcommunity.com/games/236390/announcements/detail/693133974951690767",
+        "https://steamcommunity.com/games/236390/announcements/detail/547864982714322452",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "beac_wt_mlauncher.exe and launcher.exe are starters. The maker also uses a second anti-cheat inside the client (Viking)."
+    },
+    {
+      "id": "eafc27",
+      "name": "EA SPORTS FC 27",
+      "steamAppId": 4080220,
+      "exe": ["FC27.exe"],
+      "exeVerified": false,
+      "exeEvidence": "Exe name from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin); Steam starts the game through the EA app",
+      "processes": ["FC27.exe"],
+      "antiCheat": "javelin",
+      "antiCheatName": "EA Javelin Anticheat",
+      "tips": [
+        {
+          "en": "If the game feels slow or stutters, EA suggests lowering the target frame rate first, for example from 60 to 30 FPS, and then the graphics quality and the resolution.",
+          "de": "Fühlt sich das Spiel träge an oder ruckelt es, rät EA, zuerst die Zielbildrate zu senken, zum Beispiel von 60 auf 30 FPS, und danach Grafikqualität und Auflösung.",
+          "source": "https://help.ea.com/en/articles/ea-sports-fc/pc-performance/"
+        },
+        {
+          "en": "Check whether your memory runs in dual-channel mode. With only one memory module it can run in single-channel mode, and according to EA that can cause stutter on some PCs.",
+          "de": "Prüfe, ob dein Arbeitsspeicher im Dual-Channel-Modus läuft. Mit nur einem Riegel läuft er oft im Single-Channel-Modus, und das kann laut EA auf manchen PCs Ruckler verursachen.",
+          "source": "https://help.ea.com/en/articles/ea-sports-fc/pc-performance/"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/4080220/",
+        "https://help.ea.com/en/articles/ea-sports-fc/pc-performance/"
+      ],
+      "notes": "The folder of the exe is not confirmed. Not in NVIDIA's Reflex list."
+    },
+    {
+      "id": "wow",
+      "name": "World of Warcraft",
+      "exe": ["_retail_/Wow.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Folder and name from public code of other tools, Wow.exe also in the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin)",
+      "processes": ["Wow.exe"],
+      "antiCheat": "unknown",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "With an NVIDIA card, choose NVIDIA Reflex under Graphic Settings > Low Latency Mode. It lowers the latency.",
+          "de": "Mit einer NVIDIA-Karte wählst du in den Grafikeinstellungen beim Modus für niedrige Latenz NVIDIA Reflex. Das senkt die Verzögerung.",
+          "source": "https://www.nvidia.com/en-us/geforce/news/reflex-world-of-warcraft-war-within/"
+        }
+      ],
+      "sources": [
+        "https://www.nvidia.com/en-us/geforce/news/reflex-world-of-warcraft-war-within/",
+        "https://www.nvidia.com/en-us/geforce/news/reflex-deadlock/",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "The Classic versions are not covered: their folder and exe names were not confirmed. Blizzard's support pages ask for a sign-in, so they are not cited."
+    },
+    {
+      "id": "cyberpunk2077",
+      "name": "Cyberpunk 2077",
+      "steamAppId": 1091500,
+      "exe": ["bin/x64/Cyberpunk2077.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Steam launch entry (early access branch)",
+      "processes": ["Cyberpunk2077.exe"],
+      "antiCheat": "none",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "Intel processors with P-cores and E-cores: the option Hybrid CPU Utilization can be set to Auto or Prioritize P-Cores. Auto is the default. If you want to compare both, you find the option in the settings under Utilities.",
+          "de": "Intel-Prozessoren mit P-Kernen und E-Kernen: Die Option für hybride Prozessoren kennt Automatisch und den Vorrang für P-Kerne. Voreingestellt ist Automatisch. Willst du beides vergleichen, findest du die Option in den Einstellungen unter Utilities.",
+          "source": "https://steamcommunity.com/games/1091500/announcements/detail/3990819972776006744"
+        },
+        {
+          "en": "AMD processors: leave the SMT option on Auto unless a test on your PC shows that another value is faster. CD PROJEKT RED tuned Auto together with AMD.",
+          "de": "AMD-Prozessoren: Lass die SMT-Option auf Automatisch, solange kein Test auf deinem PC einen anderen Wert als schneller zeigt. CD PROJEKT RED hat Automatisch zusammen mit AMD abgestimmt.",
+          "source": "https://www.cyberpunk.net/en/news/49060/update-2-0"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/1091500/",
+        "https://steamcommunity.com/games/1091500/announcements/detail/3990819972776006744",
+        "https://www.cyberpunk.net/en/news/49060/update-2-0",
+        "https://steamcommunity.com/games/1091500/announcements/detail/4601078645999388508",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "redprelauncher.exe is the starter. The options moved to the Utilities tab with patch 2.13. antiCheat is none because the game is single-player and Steam names no anti-cheat."
+    },
+    {
+      "id": "arcraiders",
+      "name": "ARC Raiders",
+      "steamAppId": 1808500,
+      "exe": ["PioneerGame/Binaries/Win64/PioneerGame.exe"],
+      "exeVerified": true,
+      "exeEvidence": "Full path in the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin)",
+      "processes": ["PioneerGame.exe"],
+      "antiCheat": "unknown",
+      "antiCheatName": "Denuvo Anti-Cheat",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "If the frame rate is lower than usual, update the graphics driver. If that does not help, the maker suggests trying the previous driver version.",
+          "de": "Ist die Bildrate niedriger als sonst, aktualisiere den Grafiktreiber. Hilft das nicht, rät der Hersteller zu einem Versuch mit der vorigen Treiberversion.",
+          "source": "https://steamcommunity.com/games/1808500/announcements/detail/708902764859621407"
+        },
+        {
+          "en": "With an NVIDIA card you can turn on NVIDIA Reflex. It lowers the latency.",
+          "de": "Mit einer NVIDIA-Karte kannst du NVIDIA Reflex einschalten. Es senkt die Verzögerung.",
+          "source": "https://www.nvidia.com/en-us/geforce/news/arc-raiders-dlss-4-multi-frame-generation-out-now/"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/1808500/",
+        "https://steamcommunity.com/games/1808500/announcements/detail/708910525152493675",
+        "https://steamcommunity.com/games/1808500/announcements/detail/708902764859621407",
+        "https://www.nvidia.com/en-us/geforce/news/arc-raiders-dlss-4-multi-frame-generation-out-now/"
+      ],
+      "notes": "PioneerGame.exe in the root is the small Unreal starter with the same name. The driver tip was given for a known problem in July 2026."
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "steamAppId": 252490,
+      "exe": ["RustClient.exe"],
+      "exeVerified": false,
+      "exeEvidence": "Exe name from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin); Steam starts rust.exe",
+      "processes": ["RustClient.exe"],
+      "antiCheat": "eac",
+      "antiCheatName": "Easy Anti-Cheat",
+      "reflex": true,
+      "tips": [
+        {
+          "en": "If the frame rate drops when you move the mouse, set its polling rate below 1000 Hz in the mouse software. Facepunch named this in June 2026 as a known problem with fast mice.",
+          "de": "Bricht die Bildrate ein, wenn du die Maus bewegst, dann stelle ihre Abfragerate in der Maussoftware auf unter 1000 Hz. Facepunch hat das im Juni 2026 als bekanntes Problem mit schnellen Mäusen genannt.",
+          "source": "https://steamcommunity.com/games/252490/announcements/detail/704396144568959332"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/app/252490/",
+        "https://steamcommunity.com/games/252490/announcements/detail/704396144568959332",
+        "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
+      ],
+      "notes": "No later announcement up to 2026-12-03 says that the mouse problem is fixed. A new engine with Vulkan is announced for later, so check exe and tips again then."
+    },
+    {
+      "id": "robrun",
+      "name": "ROB RUN",
+      "steamAppId": 4262460,
+      "exe": ["Rob Run.exe"],
+      "exeVerified": false,
+      "exeEvidence": "Exe name from the NVIDIA driver profile database of driver 621.47 (nvdrsdb0.bin); Steam starts start_protected_game.exe",
+      "processes": ["Rob Run.exe"],
+      "antiCheat": "eac",
+      "antiCheatName": "Easy Anti-Cheat",
+      "sources": [
+        "https://store.steampowered.com/app/4262460/",
+        "https://steamcommunity.com/games/4262460/announcements/detail/712292668328117295"
+      ],
+      "notes": "No tip from the maker or a hardware maker was found."
+    }
+  ]
+}

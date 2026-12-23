@@ -23,6 +23,13 @@ public static class FactValues
     /// <summary>"Samsung SSD 990 PRO (SSD, NVMe)".</summary>
     public static string Disk(string name, DiskMedia media, DiskBus bus) => Docs.Labels.Compose("diskType", name, $"@media{media}", $"@bus{bus}");
 
+    /// <summary>Most games a result names one by one; a library can hold hundreds.</summary>
+    public const int MaxGames = 12;
+
+    /// <summary>The line that says how many games more than <see cref="MaxGames"/> a result is about.</summary>
+    public static IEnumerable<Fact> MoreGames(int count) =>
+        count > MaxGames ? [new Fact("fact.moreGames", (count - MaxGames).ToString(System.Globalization.CultureInfo.InvariantCulture))] : [];
+
     /// <summary>The graphics card a display is connected to: its name, else its maker, else unknown.</summary>
     public static string Adapter(string? name, Vendor vendor) => name ?? vendor.Name() ?? "@unknown";
 

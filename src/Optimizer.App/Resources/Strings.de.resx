@@ -1845,6 +1845,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Bench_StepOf" xml:space="preserve"><value>Schritt {0} von 4</value></data>
   <data name="Bench_StepLabelDone" xml:space="preserve"><value>Fertig</value></data>
   <data name="Bench_PickGame" xml:space="preserve"><value>Spiel auswählen</value></data>
+  <data name="Bench_NotRunning" xml:space="preserve"><value>läuft nicht</value></data>
   <data name="Bench_RefreshGames" xml:space="preserve"><value>Liste der Spiele aktualisieren</value></data>
   <data name="Advisor_CountPassed" xml:space="preserve"><value>{0} bestanden</value></data>
   <data name="Advisor_CountProblems" xml:space="preserve"><value>{0} mit Problem</value></data>

@@ -4,7 +4,7 @@
 Stellt „Maximale Leistung bevorzugen“ nur im NVIDIA-Profil dieses Spiels ein: hoher Takt, solange es läuft, alles andere bleibt wie es ist. Ein Effekt auf die Frametimes ist noch nicht gemessen.
 
 ## So funktioniert es
-NVIDIA speichert Einstellungen pro Spiel in Treiberprofilen [1]. Tunero schreibt den Energieverwaltungsmodus in das Profil, zu dem dieses Spiel gehört. „Maximale Leistung bevorzugen“ lässt die GPU bei den meisten 3D-Anwendungen mit voller Leistung laufen [2]. Hat der Treiber kein Profil für das Spiel, legt Tunero eines an, mit dem Namen „Tunero: “ und dem Dateinamen des Spiels. Rückgängig machen stellt den vorherigen Wert des Profils wieder her oder entfernt die Einstellung, wenn es keinen gab.
+NVIDIA speichert Einstellungen pro Spiel in Treiberprofilen [1]. Tunero schreibt den Energieverwaltungsmodus in das Profil, zu dem dieses Spiel gehört. „Maximale Leistung bevorzugen“ lässt die GPU bei den meisten 3D-Anwendungen mit voller Leistung laufen [2]. Hat der Treiber kein Profil für das Spiel, legt Tunero eines an, mit dem Namen „Tunero: “ und dem Dateinamen des Programms, das das Spiel zeichnet. Rückgängig machen stellt den vorherigen Wert des Profils wieder her oder entfernt die Einstellung, wenn es keinen gab.
 
 ## Warum es helfen kann
 Im adaptiven Modus schaltet der Treiber die GPU auf eine niedrigere Leistungsstufe, wenn eine 3D-Anwendung weniger braucht [2]. In leichten oder CPU-limitierten Spielen kann die Grafikkarte so zwischen den Frames heruntertakten. Maximale Leistung soll das verhindern und damit ungleichmäßige Frametimes vermeiden.

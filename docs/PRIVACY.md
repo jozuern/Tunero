@@ -30,6 +30,8 @@ The frame rate benchmark uses PresentMon, which is built into the exe and runs l
 
 The storage analysis (Storage page) runs on your PC and sends nothing. Analyze reads the names, sizes and dates of the files on the drive or folder you chose; Find duplicates reads the content of files of the same size to compare them (files that are only in OneDrive's cloud are left out, because reading them would download them). The result stays in memory until you close it or the app. The log records counts and times, not file names; only what you move to the Recycle Bin is logged with its path. Open in Explorer starts File Explorer on your PC, and Copy path puts the paths on your clipboard.
 
+The scan reads which games are installed from the lists of the launchers (Steam, the Xbox app, Epic Games, GOG, Ubisoft Connect, the EA app, Riot, Battle.net, Rockstar) and the recording folder from the settings of OBS Studio. It reads names and folders only, no account and no stream key, and sends nothing.
+
 The Wi-Fi check reads the band of the connected Wi-Fi network through the Windows Wi-Fi API. Windows gives desktop apps this information only when location access is allowed for them, and may ask you the first time ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes)). Without that permission the check shows "could not be checked". The information stays on your PC.
 
 ---
@@ -63,5 +65,7 @@ Die App geht nur für die folgenden Funktionen ins Internet, und nur wenn du sie
 Der FPS-Benchmark nutzt PresentMon, das in der exe enthalten ist und lokal läuft. Sensorwerte bleiben lokal.
 
 Die Speicheranalyse (Seite Speicher) läuft auf deinem PC und sendet nichts. Analysieren liest Namen, Größen und Datumsangaben der Dateien auf dem gewählten Laufwerk oder Ordner; Duplikate suchen liest den Inhalt gleich großer Dateien, um sie zu vergleichen (Dateien, die nur in der OneDrive-Cloud liegen, bleiben außen vor, weil das Lesen sie herunterladen würde). Das Ergebnis bleibt im Arbeitsspeicher, bis du es oder die App schließt. Das Protokoll hält Anzahlen und Zeiten fest, keine Dateinamen; nur was du in den Papierkorb verschiebst, wird mit seinem Pfad protokolliert. Im Explorer öffnen startet den Explorer auf deinem PC, und Pfad kopieren legt die Pfade in deine Zwischenablage.
+
+Der Scan liest aus den Listen der Launcher (Steam, Xbox-App, Epic Games, GOG, Ubisoft Connect, EA-App, Riot, Battle.net, Rockstar), welche Spiele installiert sind, und aus den Einstellungen von OBS Studio den Aufnahmeordner. Er liest nur Namen und Ordner, keine Konten und keinen Stream-Schlüssel, und sendet nichts.
 
 Die WLAN-Prüfung liest das Frequenzband des verbundenen WLANs über die Windows-WLAN-Schnittstelle. Windows gibt Desktop-Apps diese Information nur, wenn der Standortzugriff für sie erlaubt ist, und fragt beim ersten Mal eventuell nach ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes)). Ohne diese Erlaubnis zeigt die Prüfung „nicht prüfbar“. Die Information bleibt auf deinem PC.

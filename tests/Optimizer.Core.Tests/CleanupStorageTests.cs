@@ -56,7 +56,7 @@ public class CleanupStorageTests : IDisposable
         System.IO.File.WriteAllText(Path.Combine(steamapps, "appmanifest_1.acf"), "\"AppState\"\n{\n\"name\" \"Game\"\n\"installdir\" \"Game\"\n}\n");
         System.IO.File.WriteAllText(Path.Combine(steamapps, "appmanifest_2.acf"), "\"AppState\"\n{\n\"name\" \"Escape\"\n\"installdir\" \"..\\..\\..\"\n}\n");
         System.IO.File.WriteAllText(Path.Combine(steamapps, "appmanifest_3.acf"), "\"AppState\"\n{\n\"name\" \"Rooted\"\n\"installdir\" \"C:\\Windows\"\n}\n");
-        Assert.Equal(["Game"], Hardware.Probes.SoftwareProbe.SteamGames([_root]).Select(g => g.Name));
+        Assert.Equal(["Game"], Hardware.Probes.SteamGames.Read([_root]).Select(g => g.Name));
 
         Assert.True(Hardware.Probes.SoftwareProbe.IsSingleFolderName("Counter-Strike Global Offensive"));
         Assert.False(Hardware.Probes.SoftwareProbe.IsSingleFolderName(".."));
@@ -114,7 +114,7 @@ public class CleanupStorageTests : IDisposable
         folder.SetAccessControl(security);
         try
         {
-            Assert.Equal([Path.Combine(fine, "steamapps", "common", "Game")], Hardware.Probes.SoftwareProbe.SteamGames([broken, fine]).Select(g => g.InstallDir));
+            Assert.Equal([Path.Combine(fine, "steamapps", "common", "Game")], Hardware.Probes.SteamGames.Read([broken, fine]).Select(g => g.InstallDir));
         }
         finally
         {

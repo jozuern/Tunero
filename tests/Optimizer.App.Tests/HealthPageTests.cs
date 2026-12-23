@@ -189,11 +189,11 @@ public sealed class HealthPageTests : IDisposable
     }
 
     /// <summary>
-    /// The scan's games first under their own names, then the other programs with a window, each part by name; one row
-    /// per exe, a running game under the scan's name.
+    /// Running games first under the scan's names, then the other programs with a window, then the installed games that
+    /// are not running, marked; each part by name, one row per exe.
     /// </summary>
     [Fact]
-    public void GameListPutsTheScannedGamesFirst()
+    public void GameListPutsWhatRunsFirst()
     {
         var games = new[]
         {
@@ -208,8 +208,51 @@ public sealed class HealthPageTests : IDisposable
             new GameProcess("chrome.exe", "Google Chrome"),
         };
         var list = HealthViewModel.GameList(games, windows);
-        Assert.Equal(["Counter-Strike 2", "Fortnite", "Google Chrome", "Windows Explorer"], list.Select(g => g.Title));
-        Assert.Equal("Fortnite (FortniteClient-Win64-Shipping.exe)", list[1].ToString());
+        Assert.Equal(["Counter-Strike 2", "Google Chrome", "Windows Explorer", "Fortnite"], list.Select(g => g.Title));
+        Assert.Equal("Counter-Strike 2 (cs2.exe)", list[0].ToString());
+        Assert.Equal($"Fortnite (FortniteClient-Win64-Shipping.exe), {Loc.Instance["Bench_NotRunning"]}", list[3].ToString());
+    }
+
+    /// <summary>
+    /// A game that runs as a program the scan did not name is still one row, under the scan's program (the key of its saved
+    /// runs), and its starter's window is a program of its own. Roblox is in no launcher's list and known by its file.
+    /// </summary>
+    [Fact]
+    public void AGameIsRecognizedByItsFolder()
+    {
+        var game = new InstalledGame("Example", "Steam", @"D:\Games\Example", @"D:\Games\Example\Example.exe");
+        GameProcess vulkan = new("Example_Vulkan.exe", "Example", @"D:\Games\Example\Example_Vulkan.exe"), starter = new("ExampleLauncher.exe", "Start Example", @"D:\Games\Example\ExampleLauncher.exe");
+        var running = HealthViewModel.GameList([game], [vulkan, starter]);
+        Assert.Equal([("Example.exe", "Example", ""), ("ExampleLauncher.exe", "Start Example", "")], running.Select(r => (r.Exe, r.Title, r.Status)));
+        var onlyStarter = HealthViewModel.GameList([game], [starter, new("RobloxPlayerBeta.exe", "Roblox Game Client")]);
+        Assert.Equal([("RobloxPlayerBeta.exe", "Roblox"), ("ExampleLauncher.exe", "Start Example"), ("Example.exe", "Example")], onlyStarter.Select(r => (r.Exe, r.Title)));
+        Assert.NotEmpty(onlyStarter[2].Status);
+
+        // Two games with the same file name: the folder decides.
+        InstalledGame first = new("Exile", "Steam", @"D:\Exile", @"D:\Exile\Exile.exe"), second = new("Exile 2", "Steam", @"D:\Exile 2", @"D:\Exile 2\Exile.exe");
+        Assert.Equal("Exile 2", Assert.Single(HealthViewModel.GameList([first, second], [new("Exile.exe", "x", @"D:\Exile 2\Exile.exe")])).Title);
+    }
+
+    /// <summary>The capture goes to the program the picked game really runs as; the runs stay under the picked one.</summary>
+    [Fact]
+    public async Task TheCaptureFollowsTheGameToItsRunningProgram()
+    {
+        var game = new InstalledGame("Example", "Steam", @"D:\Games\Example", @"D:\Games\Example\Example.exe");
+        _host.Profile = _host.Profile! with { Software = _host.Profile.Software! with { Games = [game] } };
+        IReadOnlyList<GameProcess> windows = [new("Example_Vulkan.exe", "Example", @"D:\Games\Example\Example_Vulkan.exe")];
+        var page = new HealthViewModel(_host, new FakeDialogs(), null, new FakeToolRunner()) { BenchFolder = _benchFolder, ListWindows = () => windows };
+        var asked = new List<string>();
+        page.CaptureRun = (exe, _, _) =>
+        {
+            asked.Add(exe);
+            return Task.FromResult<FrameStats?>(null);
+        };
+        page.SelectedProcess = "Example.exe";
+        await page.CaptureBeforeCommand.ExecuteAsync(null);
+        windows = [.. windows, new("Example.exe", "Example", @"D:\Games\Example\Example.exe")];
+        await page.CaptureBeforeCommand.ExecuteAsync(null);
+        Assert.Equal(["Example_Vulkan.exe", "Example.exe"], asked);
+        Assert.Equal("Example.exe", page.SelectedProcess);
     }
 
     /// <summary>A program's name: its description, else its window title (a description that repeats the exe says nothing), else the exe.</summary>
@@ -218,6 +261,8 @@ public sealed class HealthPageTests : IDisposable
     [InlineData("FortniteClient-Win64-Shipping.exe", "FortniteClient-Win64-Shipping", "Fortnite  ", "Fortnite")]
     [InlineData("game.exe", null, "", "game.exe")]
     [InlineData("game.exe", " ", null, "game.exe")]
+    [InlineData("javaw.exe", "OpenJDK Platform binary", "Minecraft 1.21.4", "Minecraft 1.21.4")]
+    [InlineData("java.exe", "OpenJDK Platform binary", "", "OpenJDK Platform binary")]
     public void WindowNameIsTheNamePeopleKnow(string exe, string? description, string? title, string expected) =>
         Assert.Equal(expected, HealthViewModel.WindowName(exe, description, title));
 

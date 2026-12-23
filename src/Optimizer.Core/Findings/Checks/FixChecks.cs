@@ -153,12 +153,12 @@ public static class RuntimeFixes
         Risk = Risk.Safe,
         Scope = TweakScope.User,
         Hidden = true,
-        Actions = games.Where(g => g.Executable is not null)
-            .Select(g => (TweakAction)new RegistryTokenAction
+        Actions = games.SelectMany(g => g.Executables).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(exe => (TweakAction)new RegistryTokenAction
             {
                 Hive = Hive.User,
                 Path = @"Software\Microsoft\DirectX\UserGpuPreferences",
-                Name = g.Executable!,
+                Name = exe,
                 Token = "GpuPreference",
                 Value = "2",
             })
@@ -172,7 +172,8 @@ public static class RuntimeFixes
 /// F4: games may run on the integrated GPU (laptops with hybrid graphics, desktops with the iGPU enabled).
 /// Reads the per-app GPU preference (HKU\&lt;user&gt;\...\UserGpuPreferences) for each detected game. Information, not a
 /// problem: the graphics driver's own profiles can route a game to the dedicated GPU without a Windows preference, and
-/// the app cannot see that.
+/// the app cannot see that. Games from the Xbox app are left out: Windows can keep the preference of a packaged app under
+/// its app id instead of a path, so a value written for the path could do nothing and still read as set.
 /// </summary>
 public sealed class GpuPreferenceCheck(IRegistryRoots? registry) : IFindingCheck
 {
@@ -189,7 +190,7 @@ public sealed class GpuPreferenceCheck(IRegistryRoots? registry) : IFindingCheck
             if (p.ProbeFailed("Software")) yield return Finding.NotRead(Id);
             yield break;
         }
-        var games = p.Software.Games.Where(g => g.Executable is not null).ToList();
+        var games = p.Software.Games.Where(g => g.Executable is not null && g.Launcher != Hardware.Probes.GameLaunchers.Xbox).ToList();
         if (games.Count == 0) yield break;
         if (registry is null)
         {
@@ -199,10 +200,11 @@ public sealed class GpuPreferenceCheck(IRegistryRoots? registry) : IFindingCheck
 
         var missing = new List<InstalledGame>();
         foreach (var g in games)
-        {
-            var value = RegistryValue.Read(registry, Hive.User, @"Software\Microsoft\DirectX\UserGpuPreferences", g.Executable!);
-            if (!RegistryTokenAction.Parse(value.Data).TryGetValue("GpuPreference", out var pref) || pref != "2") missing.Add(g);
-        }
+            // Every program of the game: a preference on one copy does nothing while the other one runs.
+            if (!g.Executables.All(HighPerformance)) missing.Add(g);
+
+        bool HighPerformance(string exe) =>
+            RegistryTokenAction.Parse(RegistryValue.Read(registry, Hive.User, @"Software\Microsoft\DirectX\UserGpuPreferences", exe).Data).TryGetValue("GpuPreference", out var pref) && pref == "2";
 
         yield return new Finding
         {
@@ -215,7 +217,8 @@ public sealed class GpuPreferenceCheck(IRegistryRoots? registry) : IFindingCheck
             [
                 new("fact.gpusDetected", Docs.Labels.List(p.Gpus.Where(g => g.Kind is GpuKind.Integrated or GpuKind.Discrete)
                     .Select(g => Docs.Labels.Compose("gpuWithKind", g.Name, g.Kind == GpuKind.Integrated ? "@gpuKindIntegrated" : "@gpuKindDiscrete")))),
-                .. missing.Take(12).Select(g => new Fact("fact.gameWithoutPreference", g.Name)),
+                .. missing.Take(FactValues.MaxGames).Select(g => new Fact("fact.gameWithoutPreference", g.Name)),
+                .. FactValues.MoreGames(missing.Count),
             ],
             Fix = missing.Count > 0 ? RuntimeFixes.GpuPreference(missing) : null,
             Params = new Dictionary<string, string>

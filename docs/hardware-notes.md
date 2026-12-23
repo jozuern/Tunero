@@ -14,7 +14,7 @@ What read-only checks on one gaming PC confirmed about the values Tunero reads: 
 
 ## Storage, displays and games
 
-- **Game libraries:** `E:\SteamLibrary` and the Xbox `.GamingRoot` on E: are on a WD20EZAZ (SMR hard disk), and the "game library on a hard disk" finding fires as expected.
+- **Game libraries:** `E:\SteamLibrary` and the Xbox `.GamingRoot` on E: are on a WD20EZAZ (SMR hard disk). With games in the library the hard disk check reports a problem; without any it only informs (2026-12-23), here about the OBS recording folder on the same disk.
 - **Displays:** the AOC 27G1G4 runs at 1920x1080 and 144 Hz, which is OK. Its EDID preferred timing is 60 Hz and its range limit 48 to 144 Hz.
 - **Cleanup sizes:** the shader caches are 34.5 GB on this PC, which is why they are never preselected.
 

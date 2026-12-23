@@ -1,5 +1,6 @@
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Hardware;
+using Optimizer.Core.Hardware.Probes;
 
 namespace Optimizer.Core.Findings.Checks;
 
@@ -258,8 +259,8 @@ public sealed class LowRamCheck : IFindingCheck
 }
 
 /// <summary>
-/// F17: low free space (&lt; 10 %). Problem on the system drive and drives that hold a game library; other fixed drives
-/// (data or backup disks) are information.
+/// F17: low free space (&lt; 10 %). Problem on the system drive, on drives with games and on the drive OBS records to;
+/// other fixed drives (data or backup disks) are information.
 /// </summary>
 public sealed class LowDiskSpaceCheck : IFindingCheck
 {
@@ -273,10 +274,12 @@ public sealed class LowDiskSpaceCheck : IFindingCheck
             if (p.ProbeFailed("Storage")) yield return Finding.NotRead(Id);
             yield break;
         }
-        var gameRoots = (p.Software?.GameLibraryPaths ?? []).Select(Path.GetPathRoot).Where(r => r is not null).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var gameRoots = (p.Software?.GameLibraryPaths ?? []).Select(Path.GetPathRoot).Concat((p.Software?.Games ?? []).Select(g => g.DriveRoot))
+            .Where(r => r is not null).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var v in p.Storage.Volumes)
         {
-            var matters = v.IsSystem || gameRoots.Contains(v.Root);
+            var recordings = (p.Software?.RecordingFolders ?? []).Where(f => string.Equals(Path.GetPathRoot(f), v.Root, StringComparison.OrdinalIgnoreCase)).ToList();
+            var variant = v.IsSystem ? "system" : gameRoots.Contains(v.Root) ? "games" : recordings.Count > 0 ? "recordings" : "other";
             var low = v.FreeFraction < c.Storage.LowFreeSpaceFraction;
             yield return new Finding
             {
@@ -284,64 +287,97 @@ public sealed class LowDiskSpaceCheck : IFindingCheck
                 InstanceKey = v.Root,
                 Subject = v.Root,
                 Kind = FindingKind.Finding,
-                Status = !low ? FindingStatus.Ok : matters ? FindingStatus.Problem : FindingStatus.Info,
-                Variant = v.IsSystem ? "system" : gameRoots.Contains(v.Root) ? "games" : "other",
+                Status = !low ? FindingStatus.Ok : variant != "other" ? FindingStatus.Problem : FindingStatus.Info,
+                Variant = variant,
                 Impact = v.IsSystem ? 2 : 1,
                 Effects = [Effect.Stability, Effect.Stutter],
                 Facts =
                 [
                     new("fact.volume", $"{v.Root} {v.Label}".Trim()),
                     new("fact.freeSpace", $"{RebarCheck.FormatBytes(v.FreeBytes)} / {RebarCheck.FormatBytes(v.SizeBytes)} ({v.FreeFraction:P0})"),
+                    .. recordings.Select(f => new Fact("fact.recordingFolder", f)),
                 ],
-                Params = new Dictionary<string, string> { ["volume"] = v.Root },
+                Params = new Dictionary<string, string> { ["volume"] = v.Root, ["recordings"] = string.Join(", ", recordings) },
             };
         }
     }
 }
 
-/// <summary>F12: game library on a hard disk (extra note for SMR drives).</summary>
+/// <summary>
+/// F12: games on a hard disk (extra note for SMR drives), one result per disk that holds games or a library. An empty
+/// library on a hard disk slows nothing down yet, so it is information. The folder OBS records to counts on a shingled
+/// (SMR) disk only: a normal hard disk writes a recording fast enough.
+/// </summary>
 public sealed class GamesOnHddCheck : IFindingCheck
 {
     public const string Id = "F12.gamesOnHdd";
     public IReadOnlyList<string> DocIds => [Id];
 
+    /// <summary>The launchers the page has steps for, by the parameter that shows them; the others share the last one.</summary>
+    private static readonly IReadOnlyDictionary<string, string> MoveSteps = new Dictionary<string, string>
+    {
+        [GameLaunchers.Steam] = "moveSteam", [GameLaunchers.Xbox] = "moveXbox", [GameLaunchers.Epic] = "moveEpic",
+        [GameLaunchers.Ubisoft] = "moveUbisoft", [GameLaunchers.Ea] = "moveEa",
+    };
+
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         if (p.Software is null && p.ProbeFailed("Software")) yield return Finding.NotRead(Id);
-        if (p.Software is null || p.Software.GameLibraryPaths.Count == 0) yield break;
+        if (p.Software is not { } software) yield break;
+        var games = software.Games.Where(g => g.DriveRoot is not null).ToList();
+        var recordings = software.RecordingFolders ?? [];
+        if (software.GameLibraryPaths.Count + games.Count + recordings.Count == 0) yield break;
         if (p.Storage is null || p.Storage.DisksUnread)
         {
-            if (p.ProbeFailed("Storage") || p.Storage?.DisksUnread == true) yield return Finding.NotRead(Id);
+            var asked = software.GameLibraryPaths.Count + games.Count > 0;
+            if (asked && (p.ProbeFailed("Storage") || p.Storage?.DisksUnread == true)) yield return Finding.NotRead(Id);
             yield break;
         }
         var storage = p.Storage;
+        PhysicalDisk? DiskAt(string? root) => storage.DiskOf(storage.Volumes.FirstOrDefault(v => string.Equals(v.Root, root, StringComparison.OrdinalIgnoreCase)));
+        PhysicalDisk? DiskOf(string folder) => DiskAt(Path.GetPathRoot(folder));
+
         // One finding per disk: two libraries on the same hard disk are one problem, not two.
-        var byDisk = p.Software.GameLibraryPaths
-            .Select(library => (Library: library, Disk: storage.DiskOf(storage.Volumes.FirstOrDefault(v => string.Equals(v.Root, Path.GetPathRoot(library), StringComparison.OrdinalIgnoreCase)))))
-            .Where(x => x.Disk is not null)
-            .GroupBy(x => x.Disk!);
-        foreach (var group in byDisk)
+        foreach (var disk in software.GameLibraryPaths.Select(DiskOf).Concat(games.Select(g => DiskAt(g.DriveRoot))).Concat(recordings.Select(DiskOf)).OfType<PhysicalDisk>().Distinct())
         {
-            var disk = group.Key;
-            var library = string.Join(", ", group.Select(x => x.Library));
+            var here = games.Where(g => DiskAt(g.DriveRoot) == disk).OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            var libraries = software.GameLibraryPaths.Where(l => DiskOf(l) == disk).ToList();
+            var recorded = recordings.Where(r => DiskOf(r) == disk).ToList();
+            var shingledRecording = disk.MediaType == DiskMedia.Hdd && disk.IsSmrSuspect && recorded.Count > 0;
+            if (here.Count + libraries.Count == 0 && !shingledRecording) continue;
+
+            var onHdd = disk.MediaType == DiskMedia.Hdd;
+            var variant = here.Count > 0 ? disk.IsSmrSuspect ? "smr" : null : shingledRecording ? "recordings" : "empty";
+            // The names in front: "Fortnite" says more than the folder it is in. A few, the facts list more.
+            var names = string.Join(", ", here.Take(3).Select(g => g.Name)) + (here.Count > 3 ? $" (+{here.Count - 3})" : "");
+            var library = string.Join(", ", libraries);
             yield return new Finding
             {
                 Id = Id,
-                InstanceKey = group.First().Library,
-                Subject = library,
+                InstanceKey = libraries.FirstOrDefault() ?? here.FirstOrDefault()?.DriveRoot ?? Path.GetPathRoot(recorded[0]),
+                Subject = here.Count > 0 ? names : variant == "recordings" ? string.Join(", ", recorded) : library,
                 Kind = FindingKind.Finding,
-                Status = disk.MediaType == DiskMedia.Hdd ? FindingStatus.Problem : disk.MediaType == DiskMedia.Unspecified ? FindingStatus.Unknown : FindingStatus.Ok,
-                Variant = disk.IsSmrSuspect ? "smr" : null,
+                Status = disk.MediaType == DiskMedia.Unspecified ? FindingStatus.Unknown : !onHdd ? FindingStatus.Ok : here.Count > 0 ? FindingStatus.Problem : FindingStatus.Info,
+                Variant = variant,
                 // SMR mainly slows sustained writes (installs, updates), not the reads during play: same impact.
-                Impact = 3,
+                Impact = here.Count > 0 || !onHdd ? 3 : 1,
                 Effects = [Effect.Stutter],
                 Facts =
                 [
-                .. group.Select(x => new Fact("fact.library", x.Library)),
+                    .. here.Take(FactValues.MaxGames).Select(g => new Fact("fact.gameOnDisk", $"{g.Name} ({g.Launcher})")),
+                    .. FactValues.MoreGames(here.Count),
+                    .. libraries.Select(l => new Fact("fact.library", l)),
+                    .. recorded.Select(r => new Fact("fact.recordingFolder", r)),
                     new("fact.disk", FactValues.Disk(disk.FriendlyName, disk.MediaType, disk.BusType)),
                     new("fact.smr", disk.IsSmrSuspect ? "@yes" : "@no"),
                 ],
-                Params = new Dictionary<string, string> { ["library"] = library, ["disk"] = disk.FriendlyName },
+                Params = new Dictionary<string, string>(here.Select(g => MoveSteps.GetValueOrDefault(g.Launcher, "moveOther")).Distinct().Select(s => KeyValuePair.Create(s, "1")))
+                {
+                    ["games"] = names,
+                    ["library"] = library,
+                    ["recordings"] = string.Join(", ", recorded),
+                    ["disk"] = disk.FriendlyName,
+                },
             };
         }
     }

@@ -4,7 +4,7 @@
 Sets "Prefer maximum performance" only in this game's NVIDIA profile. Keeps clocks up while the game runs, everything else stays as it is. An effect on frame times is not measured yet.
 
 ## How it works
-NVIDIA stores settings per game in driver profiles [1]. The app writes the power management mode into the profile this game belongs to. "Prefer maximum performance" uses the GPU at maximum performance while most 3D applications run [2]. If the driver has no profile for the game, the app creates one named "Tunero: " plus the game's file name. Undo puts back the value the profile had before, or removes the setting if it had none.
+NVIDIA stores settings per game in driver profiles [1]. The app writes the power management mode into the profile this game belongs to. "Prefer maximum performance" uses the GPU at maximum performance while most 3D applications run [2]. If the driver has no profile for the game, the app creates one named "Tunero: " plus the file name of the program that draws the game. Undo puts back the value the profile had before, or removes the setting if it had none.
 
 ## Why it can help
 In its adaptive mode the driver lowers the GPU's performance level when a 3D application needs less [2]. In light or CPU-bound games that can mean lower clocks between frames; keeping the card at maximum performance is meant to avoid uneven frame times.

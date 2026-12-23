@@ -2,7 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- **Games** from Steam, Xbox, Epic, GOG, Ubisoft Connect, EA, Riot, Battle.net and Rockstar, found by the program that really draws them (Counter-Strike 2 and Unreal games too).
+- **Games on a hard disk** are named, with the steps to move them for each launcher; the drive OBS records to counts as well.
+
 ### Fixed
+
 - **DNS:** undo works while the network adapter is unplugged, and no longer blocks the other presets.
 - **Undo** puts back what is left of a change that you partly changed yourself.
 - **Refresh rate fix:** no false reset notice after swapping monitor cables.

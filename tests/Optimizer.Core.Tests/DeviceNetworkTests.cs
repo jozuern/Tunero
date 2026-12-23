@@ -69,6 +69,16 @@ public class DeviceNetworkTests
         Assert.Equal((Nvapi.SettingPreferredPState, Nvapi.PStatePreferMax), (drs.SettingId, drs.Value!.Value));
     }
 
+    /// <summary>The driver knows programs by file name: two copies of one program are one line, two programs are two.</summary>
+    [Fact]
+    public void AGameProfileNamesEveryProgramOnce()
+    {
+        InstalledGame Game(params string[] exes) => new("Game", "Steam", @"D:\g", exes[0]) { Executables = exes };
+        string[] Profiles(InstalledGame g) => DeviceTweaks.NvidiaGameMaxPerformance(g).Actions.OfType<NvidiaDrsAction>().Select(a => a.Profile).ToArray();
+        Assert.Equal([@"D:\g\multiexe\Six.exe"], Profiles(Game(@"D:\g\multiexe\Six.exe", @"D:\g\Six.exe")));
+        Assert.Equal([@"D:\g\cod.exe", @"D:\g\sp\sp26-cod.exe"], Profiles(Game(@"D:\g\cod.exe", @"D:\g\sp\sp26-cod.exe")));
+    }
+
     [Fact]
     public void DnsQueryPacketFollowsRfc1035()
     {

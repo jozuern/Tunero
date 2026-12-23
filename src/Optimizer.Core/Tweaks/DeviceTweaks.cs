@@ -116,7 +116,9 @@ public static class DeviceTweaks
 
     /// <summary>
     /// NVIDIA "Prefer maximum performance" in the game's own driver profile (created if the driver has none). Impact 0: no
-    /// measurement shows an effect on frame times yet, like the global nvidia.preferMaxPerformance.
+    /// measurement shows an effect on frame times yet, like the global nvidia.preferMaxPerformance. The driver tells
+    /// programs apart by file name, so a game's second copy of the same program needs no line of its own. The id comes from
+    /// the program: a change an earlier version made for a game's starter keeps its own id and is undone under it.
     /// </summary>
     public static TweakDefinition NvidiaGameMaxPerformance(InstalledGame g) => new()
     {
@@ -128,7 +130,8 @@ public static class DeviceTweaks
         Risk = Risk.Safe,
         Preview = true,
         AppliesTo = new AppliesTo { GpuVendor = ["nvidia"] },
-        Actions = [new NvidiaDrsAction { Profile = g.Executable!, SettingId = Nvapi.SettingPreferredPState, Value = Nvapi.PStatePreferMax }],
+        Actions = g.Executables.DistinctBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase)
+            .Select(exe => (TweakAction)new NvidiaDrsAction { Profile = exe, SettingId = Nvapi.SettingPreferredPState, Value = Nvapi.PStatePreferMax }).ToList(),
         Sources =
         [
             "https://archive.docs.nvidia.com/gameworks/content/gameworkslibrary/coresdk/nvapi/group__drsapi.html",

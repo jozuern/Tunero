@@ -352,12 +352,56 @@ public sealed record NetworkAdapterInfo(string Name, string Description, string 
 // ---------------- Software ----------------
 public sealed record AntiCheatPresence(string Id, string DisplayName, IReadOnlyList<string> FoundServices);
 
-public sealed record InstalledGame(string Name, string Launcher, string InstallDir, string? Executable);
+/// <param name="Launcher">One of <see cref="Probes.GameLaunchers"/>.</param>
+/// <param name="Executable">The program that draws the picture; null when none was found.</param>
+public sealed record InstalledGame(string Name, string Launcher, string InstallDir, string? Executable)
+{
+    private readonly IReadOnlyList<string>? _executables;
+
+    /// <summary>
+    /// Every program a setting for this game has to name, <see cref="Executable"/> first: some games have several (two
+    /// copies of the same one, one per part). Starters and anti-cheats are not among them.
+    /// </summary>
+    public IReadOnlyList<string> Executables
+    {
+        get => _executables ?? (Executable is null ? [] : [Executable]);
+        init => _executables = value;
+    }
+
+    /// <summary>The game's id in games.json (<see cref="Catalog.GameCatalog"/>); null when it is not listed there.</summary>
+    public string? CatalogId { get; init; }
+
+    /// <summary>Where the files really are when the install folder is a link, as after moving a game by hand; else null.</summary>
+    public string? RealFolder { get; init; }
+
+    /// <summary>The folder holds only the launcher (Minecraft): the game's files are in the user's profile.</summary>
+    public bool FilesElsewhere { get; init; }
+
+    /// <summary>The root of the drive the game's files are on ("D:\"); null when the folder does not say (<see cref="FilesElsewhere"/>).</summary>
+    public string? DriveRoot => FilesElsewhere ? null : Path.GetPathRoot(RealFolder ?? InstallDir);
+
+    /// <summary>One of <see cref="Executables"/> has this file name.</summary>
+    public bool HasProgram(string exe) => Executables.Any(e => string.Equals(Path.GetFileName(e), exe, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// A running program that is this game although <see cref="Executables"/> does not name it: it lies in the game's
+    /// folder and is not one of the starters and helpers there.
+    /// </summary>
+    public bool OwnsProgram(string? path) =>
+        path is not null && !FilesElsewhere && !Probes.ExecutableFinder.IsHelper(Path.GetFileName(path))
+        && new[] { InstallDir, RealFolder }.Any(f => f is not null && path.StartsWith(f + @"\", StringComparison.OrdinalIgnoreCase));
+}
 
 public sealed record SoftwareInfo(IReadOnlyList<AntiCheatPresence> AntiCheats, IReadOnlyList<string> Launchers, IReadOnlyList<string> GameLibraryPaths)
 {
     public IReadOnlyList<InstalledGame> Games { get; init; } = [];
 
-    /// <summary>Install folders of games from other launchers (Epic, GOG, Ubisoft Connect); protected in the storage analyzer.</summary>
+    /// <summary>Folders the launchers name outside <see cref="GameLibraryPaths"/> (games and add-ons); protected in the storage analyzer.</summary>
     public IReadOnlyList<string> OtherGameFolders { get; init; } = [];
+
+    /// <summary>
+    /// The folders on this PC's drives OBS Studio records to; empty without OBS, null when they could not be read (its
+    /// settings were never saved, or the signed-in user is not known).
+    /// </summary>
+    public IReadOnlyList<string>? RecordingFolders { get; init; } = [];
 }

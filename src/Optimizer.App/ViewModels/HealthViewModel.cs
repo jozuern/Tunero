@@ -93,10 +93,15 @@ public sealed record RunRow(string Label, string AvgFps, string Low, string P99,
 }
 
 /// <summary>A program the benchmark can measure: the exe name PresentMon needs and a name people recognize.</summary>
-public sealed record GameProcess(string Exe, string Title)
+/// <param name="Path">The running program's file; null for an installed game that is not running, or when Windows does not say.</param>
+public sealed record GameProcess(string Exe, string Title, string? Path = null)
 {
+    /// <summary>"not running" in the UI language for an installed game that is not started; empty for a running program.</summary>
+    public string Status { get; init; } = "";
+
     // The list shows both: the name to find the game, the exe name to tell two of the same name apart.
-    public override string ToString() => string.Equals(Title, Exe, StringComparison.OrdinalIgnoreCase) ? Exe : $"{Title} ({Exe})";
+    public override string ToString() =>
+        (string.Equals(Title, Exe, StringComparison.OrdinalIgnoreCase) ? Exe : $"{Title} ({Exe})") + (Status.Length > 0 ? $", {Status}" : "");
 }
 
 /// <param name="addPriorityRule">Opens the start priority rules with this exe name (Live readings' program details).</param>
@@ -357,7 +362,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
                     if (p.MainWindowHandle == IntPtr.Zero || p.Id == Environment.ProcessId) continue;
                     var exe = p.ProcessName + ".exe";
                     var path = Optimizer.Core.Activity.ProcessSnapshotReader.ImagePath(p.Id);
-                    list.Add(new GameProcess(exe, WindowName(exe, path is null ? null : _descriptions.GetOrAdd(path, Description), p.MainWindowTitle)));
+                    list.Add(new GameProcess(exe, WindowName(exe, path is null ? null : _descriptions.GetOrAdd(path, Description), p.MainWindowTitle), path));
                 }
                 catch (Exception)
                 {
@@ -369,9 +374,9 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     }
 
     /// <summary>
-    /// Games found by the scan plus programs with a window; listing processes runs off the UI thread. Runs when the page
-    /// loads and each time the list opens, so a game started after that is there. The list changes in place: an open
-    /// list does not flicker and the picked game stays picked.
+    /// Running games and programs with a window, then the games of the scan that are not running; listing processes runs
+    /// off the UI thread. Runs when the page loads and each time the list opens, so a game started after that is there.
+    /// The list changes in place: an open list does not flicker and the picked game stays picked.
     /// </summary>
     [RelayCommand]
     private async Task RefreshProcessesAsync()
@@ -401,29 +406,64 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
 
     /// <summary>
     /// A program's name in the list: its file description ("Google Chrome"), else its window title, else the exe name.
-    /// A description that only repeats the exe name says nothing (many games ship one like that).
+    /// A description that only repeats the exe name says nothing (many games ship one like that). A program that runs
+    /// others (Java) is named by its window: Minecraft's says "Minecraft 1.21", its description names only Java.
     /// </summary>
     internal static string WindowName(string exe, string? description, string? windowTitle)
     {
+        if (GameCatalog.HostPrograms.Contains(exe) && windowTitle?.Trim() is { Length: > 0 } window) return window;
         if (description?.Trim() is { Length: > 0 } d && !string.Equals(d, Path.GetFileNameWithoutExtension(exe), StringComparison.OrdinalIgnoreCase)
             && !string.Equals(d, exe, StringComparison.OrdinalIgnoreCase)) return d;
         return windowTitle?.Trim() is { Length: > 0 } t ? t : exe;
     }
 
     /// <summary>
-    /// The games the scan found first, under their own names, then the other programs with a window; each part by name,
-    /// one row per exe. Names PresentMon cannot take safely stay out.
+    /// What can be measured now comes first: the scan's games that run, under their own names, then the other programs
+    /// with a window. Below them, marked, the installed games that are not running. Each part by name, one row per exe;
+    /// names PresentMon cannot take safely stay out.
     /// </summary>
     internal static List<GameProcess> GameList(IEnumerable<InstalledGame> games, IEnumerable<GameProcess> windows)
     {
+        var open = windows.Where(w => PresentMon.IsSafeProcessName(w.Exe)).ToList();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var found = new List<GameProcess>();
+        List<GameProcess> running = [], idle = [];
         foreach (var g in games)
-            if (Path.GetFileName(g.Executable) is { Length: > 0 } exe && PresentMon.IsSafeProcessName(exe) && seen.Add(exe))
-                found.Add(new GameProcess(exe, string.IsNullOrWhiteSpace(g.Name) ? exe : g.Name.Trim()));
-        var others = windows.Where(w => PresentMon.IsSafeProcessName(w.Exe) && seen.Add(w.Exe)).ToList();
+        {
+            var title = string.IsNullOrWhiteSpace(g.Name) ? null : g.Name.Trim();
+            // The scan's program is the key of the row and of the saved runs, also while the game runs as another one.
+            var exe = Path.GetFileName(g.Executable) is { Length: > 0 } main && PresentMon.IsSafeProcessName(main) ? main : null;
+            if (RunningAs(g, open) is { } window)
+            {
+                if (seen.Add(exe ?? window.Exe)) running.Add(new GameProcess(exe ?? window.Exe, title ?? window.Title, window.Path));
+                seen.Add(window.Exe);
+            }
+            else if (exe is not null && !idle.Any(i => string.Equals(i.Exe, exe, StringComparison.OrdinalIgnoreCase)))
+            {
+                idle.Add(new GameProcess(exe, title ?? exe) { Status = Loc.Instance["Bench_NotRunning"] });
+            }
+        }
+        // A game no launcher lists (Roblox) is known by its file name.
+        var others = open.Where(w => seen.Add(w.Exe)).Select(w => CatalogData.Current.Games.OfProcess(w.Exe) is { } known ? w with { Title = known.Name } : w).ToList();
         var byName = StringComparer.CurrentCultureIgnoreCase;
-        return [.. found.OrderBy(g => g.Title, byName), .. others.OrderBy(w => w.Title, byName)];
+        return [.. running.OrderBy(g => g.Title, byName), .. others.OrderBy(w => w.Title, byName), .. idle.Where(i => !seen.Contains(i.Exe)).OrderBy(g => g.Title, byName)];
+    }
+
+    /// <summary>
+    /// The window of a game: one of its known programs, else another program from its folder. Two games can share a file
+    /// name (Path of Exile 1 and 2), so the folder has to fit when Windows says it.
+    /// </summary>
+    private static GameProcess? RunningAs(InstalledGame game, IReadOnlyList<GameProcess> windows) =>
+        windows.FirstOrDefault(w => game.HasProgram(w.Exe) && (w.Path is null || game.OwnsProgram(w.Path))) ?? windows.FirstOrDefault(w => game.OwnsProgram(w.Path));
+
+    /// <summary>
+    /// The program to measure for the picked one: itself, or the one its game really runs as, when the scan's guess is not
+    /// running but another program from the game's folder is.
+    /// </summary>
+    private async Task<string> RunningProgramAsync(string exe)
+    {
+        if (Owner.Profile?.Software?.Games.FirstOrDefault(g => g.HasProgram(exe)) is not { } game) return exe;
+        var windows = (await Task.Run(ListWindows ?? ProgramsWithAWindow)).Where(w => PresentMon.IsSafeProcessName(w.Exe)).ToList();
+        return windows.Any(w => string.Equals(w.Exe, exe, StringComparison.OrdinalIgnoreCase)) ? exe : RunningAs(game, windows)?.Exe ?? exe;
     }
 
     [RelayCommand] private Task CaptureBeforeAsync() => CaptureAsync(_before, "A");
@@ -457,7 +497,8 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
         try
         {
             SetBenchmarkStatus("Bench_Capturing", game, CaptureSeconds);
-            var stats = await (CaptureRun ?? CaptureWithPresentMonAsync)(game, CaptureSeconds, _captureCancel.Token);
+            var program = await RunningProgramAsync(game);
+            var stats = await (CaptureRun ?? CaptureWithPresentMonAsync)(program, CaptureSeconds, _captureCancel.Token);
             if (stats is null)
             {
                 SetBenchmarkStatus("Bench_NoFrames");

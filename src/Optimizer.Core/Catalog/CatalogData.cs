@@ -28,6 +28,7 @@ public sealed class CatalogData
     public required BiosCatalog Bios { get; init; }
     public required StorageCatalog Storage { get; init; }
     public required ExtrasCatalog Extras { get; init; }
+    public required GameCatalog Games { get; init; }
     public required Debloat.AppxCatalog Appx { get; init; }
     public required Services.ServiceCatalog Services { get; init; }
     public required Apps.AppCatalog Apps { get; init; }
@@ -51,6 +52,7 @@ public sealed class CatalogData
         Bios = Read<BiosCatalog>("bios.json"),
         Storage = Read<StorageCatalog>("storage.json"),
         Extras = Read<ExtrasCatalog>("extras.json"),
+        Games = Read<GameCatalog>("games.json"),
         NotIncluded = Read<NotIncludedCatalog>("notincluded.json"),
         MediaImages = Read<Media.MediaImageCatalog>("mediaimages.json"),
         MediaPresets = Read<Media.MediaPresetCatalog>("mediapresets.json"),
