@@ -1,10 +1,10 @@
 # Standortzugriff aus
 
 ## Zusammenfassung
-Schaltet die Standortdienste für den ganzen PC ab (Richtlinie „Standort deaktivieren“). In den Einstellungen steht der Schalter dann auf Aus und ist gesperrt. Für Pro, Enterprise und Education.
+Schaltet die Standortdienste für den ganzen PC ab (Richtlinie „Speicherort deaktivieren“). In den Einstellungen steht der Schalter dann auf Aus und ist gesperrt. Für Pro, Enterprise und Education.
 
 ## So funktioniert es
-Tunero setzt die Richtlinie „Standort deaktivieren“ (DisableLocation = 1), mit der Microsoft den Standort auf einem Gerät abschalten lässt [2][4]. Windows und Apps bekommen dann keinen Gerätestandort mehr [1]. Unter Einstellungen > Datenschutz und Sicherheit > Standort stehen die Standortdienste und alle App-Berechtigungen auf Aus und lassen sich nicht ändern, solange die Richtlinie gesetzt ist. Ein Test unter Windows 11 26H2 zeigte das direkt nach dem Anwenden; nach dem Rückgängigmachen waren die Standortdienste wieder an. Home-Editionen sind ausgenommen, weil der Test unter Pro lief.
+Tunero setzt die Richtlinie „Speicherort deaktivieren“ (DisableLocation = 1; so heißt sie im deutschen Windows, gemeint ist der Standort), mit der Microsoft den Standort auf einem Gerät abschalten lässt [2][4]. Windows und Apps bekommen dann keinen Gerätestandort mehr [1]. Unter Einstellungen > Datenschutz und Sicherheit > Standort stehen die Standortdienste und alle App-Berechtigungen auf Aus und lassen sich nicht ändern, solange die Richtlinie gesetzt ist. Ein Test unter Windows 11 26H2 zeigte das direkt nach dem Anwenden; nach dem Rückgängigmachen waren die Standortdienste wieder an. Home-Editionen sind ausgenommen, weil der Test unter Pro lief.
 
 ## Warum es helfen kann
 Keine Standortabfragen im Hintergrund. Kein Effekt auf die Leistung.

@@ -1,10 +1,10 @@
 # No recently opened files in Start, jump lists and File Explorer
 
 ## Summary
-Turns off the setting "Show recently opened items in Start, Jump Lists, and File Explorer", so no recent files appear there.
+Turns off "Show recommended files in Start, recent files in File Explorer, and items in Jump Lists", so no recent files appear there.
 
 ## How it works
-Microsoft names Start_TrackDocs = 0 under HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced as the registry way to turn off the recommended files in Start; it is the switch "Show recently opened items in Start, Jump Lists, and File Explorer" in Settings > Personalization > Start [1].
+Microsoft names Start_TrackDocs = 0 under HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced as the registry way to turn off the recommended files in Start; it is the switch "Show recommended files in Start, recent files in File Explorer, and items in Jump Lists" in Settings > Personalization > Start. Microsoft's page still uses its older name, "Show recently opened items in Start, Jump Lists, and File Explorer" [1].
 
 ## Why it can help
 People who share or watch your screen do not see which files you opened recently.

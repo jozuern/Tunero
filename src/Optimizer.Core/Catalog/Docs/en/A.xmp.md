@@ -5,7 +5,7 @@
 Your memory is rated for {{rated}} MT/s but runs at {{configured}} MT/s. Turning on {{profileName}} in the BIOS usually lets it run at its rated speed.
 :::
 ::: status Ok
-Your memory runs at its rated speed of {{rated}} MT/s. {{profileName}} (or an equivalent setting) is active.
+Your memory runs at its rated speed of {{rated}} MT/s. Nothing to change.
 :::
 ::: status Info
 ::: variant fourDimms
@@ -18,7 +18,7 @@ Four DDR5 modules run at {{configured}} MT/s, below the kit's {{rated}} MT/s. In
 Your memory is rated for {{rated}} MT/s but runs at {{configured}} MT/s. Most laptops fix the memory speed, so there may be no setting for it.
 :::
 ::: variant intelLocked
-Your memory runs at {{configured}} MT/s, the speed Intel specifies for your processor. Boards of this generation whose chipset has no memory overclocking (B and H models) cannot raise it with XMP.
+Your memory runs at {{configured}} MT/s, the speed Intel specifies for your processor. Boards whose chipset has no memory overclocking, such as B460 and H470, cannot raise it with XMP.
 :::
 ::: variant default
 Checks whether the memory runs at the speed printed in its part number, which usually needs XMP or EXPO in the BIOS.
@@ -40,18 +40,18 @@ With four DDR5 modules, AMD specifies DDR5-3600 for Ryzen 7000 and 9000 processo
 With two DDR5 modules per channel (four modules), Intel's datasheets specify 4000 MT/s for single-rank and 3600 MT/s for dual-rank modules on 13th and 14th generation Core processors [16], and 4800 and 4400 MT/s on Core Ultra 200S processors [17]. A speed below the kit's rating is therefore expected; XMP would run the modules above Intel's specification.
 :::
 ::: variant intelLocked
-For 8th to 10th generation Intel Core processors, Intel lists chipsets such as B360, H370, B460 and H470 as not supporting memory overclocking, while Z370, Z390 and Z490 do, and so does Z590, which also takes 10th generation processors [9][10][11][12][13][19][20][21][22]. On such a board the memory runs at the speed the processor is specified for, for example DDR4-2666 for a Core i5-9400F and DDR4-2933 for a Core i7-10700 [14][15], whatever the kit's XMP profile says. Your board ({{board}}) was not recognized as a Z370, Z390, Z490 or Z590 model.
+For 8th to 10th generation Intel Core processors, Intel lists chipsets such as B360, H370, B460 and H470 as not supporting memory overclocking, while Z370, Z390 and Z490 do, and so do Z590, B560 and H570, which also take 10th generation processors [9][10][11][12][13][19][20][21][22][23][24][25]. On such a board the memory runs at the speed the processor is specified for, for example DDR4-2666 for a Core i5-9400F and DDR4-2933 for a Core i7-10700 [14][15], whatever the kit's XMP profile says. Your board ({{board}}) was not recognized as a Z370, Z390, Z490, Z590, B560 or H570 model.
 :::
 
 ## How we detected it
-We read every memory module from Windows (WMI): part number and the speed the memory currently runs at (`ConfiguredClockSpeed`). The rated speed comes from the part number, decoded with the catalog's tables for Corsair, G.Skill, Kingston, Crucial, TeamGroup and Patriot. `Win32_PhysicalMemory.Speed` is not used for this because it usually reports the standard speed. Unknown part numbers give "Unknown": compare the speed on the kit's label with the current speed yourself. Four DDR5 modules on a Ryzen processor that run below the kit's rating give information instead of a problem, because of AMD's specification; the same on a 13th or 14th generation Intel Core or a Core Ultra 200S processor, for which Intel specifies a lower speed with four modules. So does memory at the speed Intel specifies for the processor, with an 8th to 10th generation Intel desktop processor on a board whose name does not show a Z370, Z390, Z490 or Z590 chipset (prebuilt PCs often report only a part code; the ASUS ROG Maximus X to XIII count as Z boards).
+We read every memory module from Windows (WMI): part number and the speed the memory currently runs at (`ConfiguredClockSpeed`). The rated speed comes from the part number, decoded with the catalog's tables for Corsair, G.Skill, Kingston, Crucial, TeamGroup and Patriot. `Win32_PhysicalMemory.Speed` is not used for this because it usually reports the standard speed. Unknown part numbers give "Unknown": compare the speed on the kit's label with the current speed yourself. Four DDR5 modules on a Ryzen processor that run below the kit's rating give information instead of a problem, because of AMD's specification; the same on a 13th or 14th generation Intel Core or a Core Ultra 200S processor, for which Intel specifies a lower speed with four modules. So does memory at the speed Intel specifies for the processor, with an 8th to 10th generation Intel desktop processor on a board whose name does not show a Z370, Z390, Z490, Z590, B560 or H570 chipset (prebuilt PCs often report only a part code; the ASUS ROG Maximus X to XIII count as Z boards). The chipset decides here, not the board: a B560 or H570 board may still offer no XMP setting with a 10th generation processor, and then there is nothing to change.
 
 ## How to fix
 ::: variant fourDimms,fourDimmsIntel
 No action needed. If you want the kit's full speed, two modules are needed instead of four.
 :::
 ::: variant intelLocked
-No action needed on a board with a B or H chipset. If your board does have a Z370, Z390, Z490 or Z590 chipset, look for **XMP** on the overclocking or "Tweaker" page of the BIOS, select the first profile and save. A faster kit only pays off together with a Z board.
+No action needed on a board whose chipset has no memory overclocking. If your board does have a Z370, Z390, Z490, Z590, B560 or H570 chipset, look for **XMP** on the overclocking or "Tweaker" page of the BIOS, select the first profile and save. A faster kit only pays off on such a board.
 :::
 ::: status Ok
 No action needed.
@@ -60,6 +60,10 @@ No action needed.
 ::: variant default,laptop
 1. **BitLocker:** before you change BIOS settings, check whether BitLocker or device encryption is on. If so, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [7][8].
 2. Restart into the BIOS: **Settings > System > Recovery > Advanced startup > Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") [6]. Many PCs also open it when you press **Del** or **F2** during start.
+::: variant laptop
+3. Look for a memory profile setting (**XMP** or **EXPO**). Most laptops have none, and then there is nothing to change.
+:::
+::: variant default
 ::: if menuPath
 3. On your {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
@@ -68,6 +72,7 @@ No action needed.
 :::
 ::: ifnot menuPath
 3. Look for the memory profile setting: **XMP**, **EXPO**, **DOCP** or **A-XMP**, usually on the overclocking or "Tweaker" page.
+:::
 :::
 4. Select the first profile, save and exit (usually **F10**).
 5. The first start can take longer while the board trains the memory. If the PC does not start or crashes, update the BIOS first, or try the second profile. If it stays unstable, turn the profile off again: a stable PC at standard speed is better than an unstable fast one.
@@ -100,3 +105,6 @@ Run the scan again. Current speed should equal the rated speed. Task Manager > P
 20. https://www.intel.com/content/www/us/en/products/sku/196612/intel-z590-chipset/compatible.html
 21. https://www.intel.com/content/www/us/en/products/sku/125903/intel-z370-chipset/specifications.html
 22. https://www.intel.com/content/www/us/en/products/sku/133293/intel-z390-chipset/specifications.html
+23. https://www.intel.com/content/www/us/en/products/sku/196645/intel-b560-chipset/specifications.html
+24. https://www.intel.com/content/www/us/en/products/sku/196645/intel-b560-chipset/compatible.html
+25. https://www.intel.com/content/www/us/en/products/sku/196613/intel-h570-chipset/specifications.html

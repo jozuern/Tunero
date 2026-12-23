@@ -4,7 +4,7 @@
 Windows-Apps (Apps aus dem Store und andere App-Pakete) lassen sich nicht mehr per Sprache starten, auch nicht am Sperrbildschirm. Desktopprogramme sind nicht betroffen. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Stehen die Richtlinien LetAppsActivateWithVoice und LetAppsActivateWithVoiceAboveLock auf „Verweigern erzwingen“ (2), lassen sich Windows-Apps nicht mehr per Sprache aktivieren, auch nicht bei gesperrtem PC. Der passende Schalter unter Einstellungen > Datenschutz und Sicherheit ist dann gesperrt [1][2]. Desktopprogramme wie die meisten Spiele, Launcher und Browser sind nicht betroffen. Eine App, die gerade offen ist, merkt die Änderung erst nach einem Neustart [1].
+Stehen die Richtlinien LetAppsActivateWithVoice und LetAppsActivateWithVoiceAboveLock auf „Verweigern erzwingen“ (2), lassen sich Windows-Apps nicht mehr per Sprache aktivieren, auch nicht bei gesperrtem PC. Der passende Schalter unter Einstellungen > Datenschutz und Sicherheit ist dann gesperrt [1][2]. Desktopprogramme wie die meisten Spiele, Launcher und Browser sind nicht betroffen.
 
 ## Warum es helfen kann
 Apps, die diese Funktion nicht bekommen sollen, haben keinen Zugriff mehr darauf, egal welche Berechtigungen sie bei der Installation anfordern.

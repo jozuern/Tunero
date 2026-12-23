@@ -4,7 +4,7 @@
 Windows lädt die Hersteller-Apps zu angeschlossenen Geräten, etwa Maus- oder Headset-Software, nicht mehr automatisch. Treiber werden weiter installiert. Keine Wirkung auf die Leistung.
 
 ## So funktioniert es
-Wenn du ein Gerät anschließt, kann Windows Apps herunterladen, die zu den Gerätemetadaten passen. Tunero schaltet die dokumentierte Richtlinie „Automatischen Download von Anwendungen verhindern, die Gerätemetadaten zugeordnet sind“ ein (Computerkonfiguration > System > Geräteinstallation): PreventDeviceMetadataFromNetwork = 1 [1]. Sie hat Vorrang vor der Einstellung im Dialog Geräteinstallationseinstellungen.
+Wenn du ein Gerät anschließt, kann Windows Apps herunterladen, die zu den Gerätemetadaten passen. Tunero schaltet die dokumentierte Richtlinie „Automatischen Download von Anwendungen verhindern, die Gerätemetadaten zugeordnet sind“ ein (Computerkonfiguration > Administrative Vorlagen > System > Geräteinstallation): PreventDeviceMetadataFromNetwork = 1 [1]. Sie hat Vorrang vor der Einstellung im Dialog Geräteinstallationseinstellungen.
 
 ## Warum es helfen kann
 Windows installiert keine Hersteller-Apps mehr im Hintergrund, die du nie angefordert hast. Die Tools, die du willst, installierst du selbst.

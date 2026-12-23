@@ -7,7 +7,7 @@ Windows schickt DNS-Anfragen verschlüsselt über HTTPS, wenn ein Adapter Cloudf
 Windows kennt die DNS-über-HTTPS-Adressen (DoH) dieser Anbieter. Mit AutoUpgrade wechselt Windows von selbst auf DoH, sobald ein Adapter einen dieser bekannten Server nutzt [1][2]. Tunero schaltet AutoUpgrade für die IPv4-Adressen mit Set-DnsClientDohServerAddress ein und lässt die Einstellung für den Rückfall unverändert [2]. Kombiniere die Option mit Cloudflare, Google oder Quad9 als DNS-Server auf der Seite Grafik & DNS.
 
 ## Warum es helfen kann
-Deine DNS-Anfragen sind verschlüsselt. Das Netz, in dem du gerade bist (öffentliches WLAN, dein Provider), kann weder mitlesen noch verändern, welche Seiten du öffnest.
+Anfragen an diese Server sind verschlüsselt. Das Netz, in dem du gerade bist (öffentliches WLAN, dein Provider), kann weder mitlesen noch verändern, welche Namen du nachschlägst. Mit welchen Servern du dich danach verbindest, sieht es weiterhin. Anfragen, die Windows an einen anderen DNS-Server schickt, etwa an einen IPv6-Server von deinem Router, bleiben unverschlüsselt. Ist für einen Server der Rückfall erlaubt, kann Windows bei einem Fehler auch normales DNS nutzen [2].
 
 ## Belege
 Microsoft beschreibt die Funktion [1][2]. In unserem Test unter Windows 11 meldete Windows AutoUpgrade für alle sechs Server als aktiv, die Einstellungen zeigten den Server aber weiter als unverschlüsselt, und am Datenverkehr ließ sich nicht erkennen, ob die Anfragen verschlüsselt waren. Deshalb ist der Tweak noch eine Vorschau, und bei dir können die Einstellungen dasselbe anzeigen. DoH baut zu jedem Server eine HTTPS-Verbindung auf. DNS hilft nur beim Finden von Servern, Ping und Framerate in Spielen bleiben gleich.

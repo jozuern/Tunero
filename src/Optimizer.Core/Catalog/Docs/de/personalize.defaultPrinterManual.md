@@ -4,7 +4,7 @@
 Windows stellt deinen Standarddrucker nicht mehr von selbst auf den zuletzt benutzten um.
 
 ## So funktioniert es
-Mit der Richtlinie „Windows-Standarddruckerverwaltung deaktivieren“ (LegacyDefaultPrinterMode = 1) kümmert sich Windows nicht mehr selbst um den Standarddrucker [1].
+Mit der Richtlinie „Windows-Verwaltung des Standarddruckers deaktivieren“ (LegacyDefaultPrinterMode = 1) kümmert sich Windows nicht mehr selbst um den Standarddrucker [1].
 
 ## Warum es helfen kann
 Druckaufträge gehen an den Drucker, den du als Standard gewählt hast, und nicht an den PDF-Drucker, den du einmal benutzt hast.

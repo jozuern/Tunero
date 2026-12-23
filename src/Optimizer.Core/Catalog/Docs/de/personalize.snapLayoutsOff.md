@@ -13,7 +13,7 @@ Beim Verschieben oder Maximieren von Fenstern erscheint kein Layoutfeld mehr.
 Reine Geschmackssache, ohne Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
-Layouts bleiben mit Windows + Z erreichbar.
+Mit der Maus erreichst du die Layouts nicht mehr. Microsoft nennt Windows + Z als weiteren Weg dorthin [1]. Ob das mit ausgeschalteten Schaltern noch klappt, hat Tunero nicht getestet.
 
 ## Wann du es nicht nutzen solltest
 Wenn du deine Fenster mit den Layouts anordnest.

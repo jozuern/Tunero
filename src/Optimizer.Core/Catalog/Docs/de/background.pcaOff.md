@@ -4,7 +4,7 @@
 Windows überwacht gestartete Programme nicht mehr auf Kompatibilitätsprobleme und bietet nach einem Fehler keine Kompatibilitätskorrekturen mehr an.
 
 ## So funktioniert es
-Der Programmkompatibilitäts-Assistent überwacht die Programme des Benutzers und schlägt bei einem möglichen Kompatibilitätsproblem Lösungen vor [1]. Die Richtlinie „Programmkompatibilitäts-Assistent deaktivieren“ (DisablePCA = 1) schaltet ihn aus [1].
+Der Programmkompatibilitäts-Assistent überwacht die Programme des Benutzers und schlägt bei einem möglichen Kompatibilitätsproblem Lösungen vor [1]. Die Richtlinie „Programmkompatibilitäts-Assistenten deaktivieren“ (DisablePCA = 1) schaltet ihn aus [1].
 
 ## Warum es helfen kann
 Eine Überwachung weniger im Hintergrund. Außerdem ändert Windows alte Programme nicht mit Kompatibilitätskorrekturen, die du nicht gewählt hast.

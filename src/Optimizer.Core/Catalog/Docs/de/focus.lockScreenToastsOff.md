@@ -4,7 +4,7 @@
 Apps zeigen auf dem Sperrbildschirm keine Benachrichtigungen mehr an, Nachrichtenvorschauen sind bei gesperrtem PC nicht sichtbar.
 
 ## So funktioniert es
-Die Richtlinie „Popupbenachrichtigungen auf dem Sperrbildschirm deaktivieren“ (NoToastApplicationNotificationOnLockScreen = 1) verhindert, dass Apps auf dem Sperrbildschirm Popup-Benachrichtigungen einblenden [1].
+Die Richtlinie „Popupbenachrichtigungen auf gesperrtem Bildschirm deaktivieren“ (NoToastApplicationNotificationOnLockScreen = 1) verhindert, dass Apps auf dem Sperrbildschirm Popup-Benachrichtigungen einblenden [1].
 
 ## Warum es helfen kann
 Niemand kann an deinem gesperrten PC Nachrichtenvorschauen mitlesen.

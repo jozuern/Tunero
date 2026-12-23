@@ -218,6 +218,19 @@
         ]
       },
       "risk": "moderate",
+      "appliesTo": {
+        "when": {
+          "not": {
+            "fact": "os.edition",
+            "in": [
+              "Core",
+              "CoreN",
+              "CoreSingleLanguage",
+              "CoreCountrySpecific"
+            ]
+          }
+        }
+      },
       "actions": [
         {
           "type": "registry",
@@ -246,6 +259,19 @@
       },
       "risk": "moderate",
       "reversibility": "permanent",
+      "appliesTo": {
+        "when": {
+          "not": {
+            "fact": "os.edition",
+            "in": [
+              "Core",
+              "CoreN",
+              "CoreSingleLanguage",
+              "CoreCountrySpecific"
+            ]
+          }
+        }
+      },
       "actions": [
         {
           "type": "registry",

@@ -4,7 +4,7 @@
 Windows zeigt Standardinhalte statt Cloud-Inhalten, keine Hinweise zum Zustand deines Microsoft-Kontos und keine Windows-Tipps. Nur Enterprise und Education.
 
 ## So funktioniert es
-Drei Geräterichtlinien [1]: „Cloudoptimierte Inhalte deaktivieren“ lässt Windows die Standardinhalte zeigen. „Inhalte zum Zustand von Consumerkonten aus der Cloud deaktivieren“ macht dasselbe für Inhalte zu deinem privaten Konto. „Keine Windows-Tipps anzeigen“ (DisableSoftLanding) schaltet die Windows-Tipps aus [1]. Microsoft unterstützt sie nur auf Enterprise und Education, deshalb bietet Tunero die Option nur dort an [1].
+Drei Geräterichtlinien [1]: „Deaktivieren von Inhalten, die für die Cloud optimiert sind“ lässt Windows die Standardinhalte zeigen. „Inhalte des Cloud-Verbraucherkontostatus deaktivieren“ macht dasselbe für Inhalte zu deinem privaten Konto. „Windows-Tipps nicht anzeigen“ (DisableSoftLanding) schaltet die Windows-Tipps aus [1]. Microsoft unterstützt sie nur auf Enterprise und Education, deshalb bietet Tunero die Option nur dort an [1].
 
 ## Warum es helfen kann
 Windows zeigt weniger Werbung und Erinnerungen aus der Cloud. Eine reine Datenschutzeinstellung, ohne Einfluss auf Framerate oder Latenz.

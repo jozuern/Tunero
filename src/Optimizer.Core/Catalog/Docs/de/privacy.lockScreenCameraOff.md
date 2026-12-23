@@ -4,7 +4,7 @@
 Niemand kann die Kamera vom Sperrbildschirm aus öffnen, und der Schalter dafür in den Einstellungen ist gesperrt. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Die Richtlinie „Aktivieren der Kamera auf dem Sperrbildschirm verhindern“ (NoLockScreenCamera = 1) sperrt den Schalter für die Sperrbildschirmkamera in den Einstellungen und verhindert, dass auf dem Sperrbildschirm eine Kamera gestartet wird [1].
+Die Richtlinie „Aktivieren der Sperrbildschirmkamera verhindern“ (NoLockScreenCamera = 1) sperrt den Schalter für die Sperrbildschirmkamera in den Einstellungen und verhindert, dass auf dem Sperrbildschirm eine Kamera gestartet wird [1].
 
 ## Warum es helfen kann
 Wer an deinen gesperrten PC kommt, kann die Kamera nicht nutzen.

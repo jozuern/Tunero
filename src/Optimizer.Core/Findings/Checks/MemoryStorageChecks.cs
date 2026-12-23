@@ -72,8 +72,8 @@ public static class RamSpeed
 /// <summary>
 /// Advisor: RAM running below its rated speed (XMP / EXPO / D.O.C.P off). Four DDR5 modules on a Ryzen are expected to
 /// run slower: AMD specifies DDR5-3600 for four modules (e.g. "4x1R DDR5-3600 4x2R DDR5-3600"), so that is information
-/// (variant "fourDimms"), not a missing setting. Intel 8th to 10th generation processors on a board without a Z chipset
-/// cannot run memory above the speed Intel specifies for that processor (<see cref="IntelLockedMemory"/>): memory at
+/// (variant "fourDimms"), not a missing setting. Intel 8th to 10th generation processors on a chipset without memory
+/// overclocking cannot run memory above the speed Intel specifies for that processor (<see cref="IntelLockedMemory"/>): memory at
 /// exactly that speed is information too (variant "intelLocked"), since XMP cannot change it there. Memory below the
 /// processor's own speed stays a problem, since XMP can raise it up to that speed there too.
 /// </summary>
@@ -117,8 +117,9 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
             : FindingStatus.Ok;
 
         var vendor = c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer);
-        var menu = c.Bios.Find(vendor, RamSpeed.Platform(p.Cpu, first.Type), "xmp");
         var laptop = p.IsLaptop;
+        // The menu paths are those of desktop boards: a laptop of the same maker does not have them.
+        var menu = laptop ? null : c.Bios.Find(vendor, RamSpeed.Platform(p.Cpu, first.Type), "xmp");
         // Four DDR5 modules: the speed AMD (Ryzen) or Intel (datasheet, single-rank) specifies for two modules per channel.
         var fourDimmLimit = laptop || first.Type != "DDR5" || p.Memory.Modules.Count < 4 ? null
             : p.Cpu?.Vendor == Vendor.Amd ? FourDimmDdr5Mts
@@ -132,7 +133,7 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
             Id = Id,
             Kind = FindingKind.Advisor,
             // Laptops rarely offer XMP; four DDR5 modules on AM5 run below the kit rating by AMD's specification.
-            // A non-Z Intel board of 8th to 10th generation runs memory at the processor's specified speed at most.
+            // An Intel board of 8th to 10th generation without memory overclocking runs memory at the processor's specified speed at most.
             Status = (laptop || fourDimms || intelLocked) && status == FindingStatus.Problem ? FindingStatus.Info : status,
             Variant = laptop ? "laptop" : fourDimms && status == FindingStatus.Problem ? (p.Cpu?.Vendor == Vendor.Intel ? "fourDimmsIntel" : "fourDimms") : intelLocked ? "intelLocked" : null,
             Impact = Impact(p.Cpu, c),
@@ -158,8 +159,8 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
     }
 
     /// <summary>
-    /// An Intel 8th to 10th generation desktop processor, a board not named as a Z370, Z390, Z490 or Z590 model (OEM boards
-    /// often carry only a part code; ASUS ROG Maximus X to XIII are Z boards by name), and memory at the speed Intel
+    /// An Intel 8th to 10th generation desktop processor, a board not named as a Z370, Z390, Z490, Z590, B560 or H570 model
+    /// (OEM boards often carry only a part code; ASUS ROG Maximus X to XIII are Z boards by name), and memory at the speed Intel
     /// specifies for that processor (the first matching entry of <see cref="IntelLockedMemory.Processors"/>).
     /// </summary>
     private static bool IntelLocked(HardwareProfile p, int? configured, CatalogData c)

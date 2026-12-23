@@ -1,10 +1,10 @@
 # Store app access to personal data off
 
 ## Summary
-Denies Store apps access to account info, contacts, calendar, call history, email, messages, tasks and other apps' diagnostics.
+Denies Store apps access to account info, contacts, calendar, call history, email, messages, tasks and other apps' diagnostics. Pro, Enterprise and Education.
 
 ## How it works
-The App privacy policies for these data types, such as "Let Windows apps access contacts", are set to "Force Deny" [1][2]. Desktop programs (Discord, Steam, browsers) are not affected; camera and microphone stay as they are.
+The App privacy policies for these data types, such as "Let Windows apps access contacts", are set to "Force Deny" [1][2]. Microsoft lists them for Pro, Enterprise and Education [1]. Desktop programs (Discord, Steam, browsers) are not affected; camera and microphone stay as they are.
 
 ## Why it can help
 Less data leaves this PC. No measurable effect on performance.

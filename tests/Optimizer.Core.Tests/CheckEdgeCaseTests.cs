@@ -853,6 +853,10 @@ public class CheckEdgeCaseTests
         Assert.Equal(FindingStatus.Problem, One(new XmpCheck(), Tenth("PRIME Z490M-PLUS")).Status);
         Assert.Equal("intelLocked", One(new XmpCheck(), Tenth("B460M DS3H")).Variant);
         Assert.Equal("intelLocked", One(new XmpCheck(), Tenth("PRIME B460M-A")).Variant);
+        // Of the 500 series boards, which take 10th gen processors too, B560 and H570 support memory overclocking and H510 does not.
+        Assert.Equal(FindingStatus.Problem, One(new XmpCheck(), Tenth("PRIME B560M-A")).Status);
+        Assert.Equal(FindingStatus.Problem, One(new XmpCheck(), Tenth("H570 Steel Legend")).Status);
+        Assert.Equal("intelLocked", One(new XmpCheck(), Tenth("PRIME H510M-K")).Variant);
         // ASUS names its Maximus X to XIII Z boards without the chipset.
         Assert.Equal(FindingStatus.Problem, One(new XmpCheck(), On("ROG MAXIMUS XI HERO (WI-FI)", 2666)).Status);
         Assert.Equal(FindingStatus.Problem, One(new XmpCheck(), On("ROG MAXIMUS X HERO", 2666)).Status);
@@ -878,6 +882,27 @@ public class CheckEdgeCaseTests
         var current = Mem(TestData.Cpu13700K(), Module(4800, "CMK32GX5M2B6000C36", 34), Module(4800, "CMK32GX5M2B6000C36", 34, locator: "DIMM_B1"))
             with { Firmware = TestData.Firmware() with { BoardProduct = "PRO B760M-A" } };
         Assert.Equal(FindingStatus.Problem, One(new XmpCheck(), current).Status);
+    }
+
+    /// <summary>
+    /// The BIOS menu paths come from desktop boards, so a laptop of the same maker gets the general step. At the rated
+    /// speed the page does not claim an active profile: the check compares speeds only.
+    /// </summary>
+    [Fact]
+    public void LaptopMemoryGetsNoDesktopBiosPath()
+    {
+        HardwareProfile Asus(int configured) => Mem(TestData.Cpu13700K(), Module(configured, "KF556S40IBK2-32", 34, 12), Module(configured, "KF556S40IBK2-32", 34, 12, "DIMM_B1"))
+            with { Firmware = TestData.Firmware(), System = LaptopSystem };
+        var slow = One(new XmpCheck(), Asus(4800));
+        Assert.Equal((FindingStatus.Info, "laptop", "", ""), (slow.Status, slow.Variant, slow.Params["menuPath"], slow.Params["menuUnverified"]));
+        AssertRenders(slow);
+        var rated = One(new XmpCheck(), Asus(5600));
+        Assert.Equal((FindingStatus.Ok, "laptop"), (rated.Status, rated.Variant));
+        foreach (var lang in DocStore.Languages)
+        {
+            Assert.DoesNotContain("Ai Tweaker", DocStore.RenderFinding(DocStore.Get(XmpCheck.Id, lang)!, slow, Labels.Current), StringComparison.Ordinal);
+            Assert.DoesNotContain("XMP", DocStore.Summary(DocStore.Get(XmpCheck.Id, lang)!, rated), StringComparison.Ordinal);
+        }
     }
 
     /// <summary>

@@ -1,10 +1,10 @@
 # Keine zuletzt geöffneten Dateien in Start, Sprunglisten und Explorer
 
 ## Zusammenfassung
-Schaltet „Zuletzt geöffnete Elemente in Start, Sprunglisten und Datei-Explorer anzeigen“ aus. Dort erscheinen dann keine zuletzt geöffneten Dateien mehr.
+Schaltet „Empfohlene Dateien im Startmenü, zuletzt verwendete Dateien im Datei-Explorer und Elemente in Sprunglisten anzeigen“ aus. Dort erscheinen dann keine zuletzt geöffneten Dateien mehr.
 
 ## So funktioniert es
-Laut Microsoft schaltet der Registry-Wert Start_TrackDocs = 0 unter HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced die empfohlenen Dateien in Start ab. Er gehört zum Schalter „Zuletzt geöffnete Elemente in Start, Sprunglisten und Datei-Explorer anzeigen“ unter Einstellungen > Personalisierung > Start [1].
+Laut Microsoft schaltet der Registry-Wert Start_TrackDocs = 0 unter HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced die empfohlenen Dateien in Start ab. Er gehört zum Schalter „Empfohlene Dateien im Startmenü, zuletzt verwendete Dateien im Datei-Explorer und Elemente in Sprunglisten anzeigen“ unter Einstellungen > Personalisierung > Start. Microsofts Seite nennt ihn noch mit seinem älteren Namen, englisch "Show recently opened items in Start, Jump Lists, and File Explorer" [1].
 
 ## Warum es helfen kann
 Wer mit auf deinen Bildschirm schaut, sieht nicht, welche Dateien du zuletzt geöffnet hast.

@@ -4,7 +4,7 @@
 Turns on clipboard history: Windows + V shows the items you copied earlier, so you can paste any of them again.
 
 ## How it works
-The app sets EnableClipboardHistory to 1, the per-user value behind Settings > System > Clipboard > Clipboard history [1]. Microsoft describes the switch [1] but does not document the registry value behind it; the app writes the value Windows itself stores for the switch. Until a test on real Windows confirms the effect, the tweak carries the badge "Preview".
+The app sets EnableClipboardHistory to 1, the per-user value behind Settings > System > Clipboard > Clipboard history. Microsoft describes the feature [1] but does not document the registry value behind it; the app writes the value Windows itself stores for the switch. Until a test on real Windows confirms the effect, the tweak carries the badge "Preview".
 
 ## Why it can help
 Copying several things between documents no longer means switching windows back and forth. Pinned items stay available for text you paste often.
@@ -19,5 +19,5 @@ The history keeps what you copy, including passwords copied from text. Unpinned 
 On a shared PC, or if you often copy sensitive data and do not want it kept in a list.
 
 ## Sources
-1. https://support.microsoft.com/en-us/windows/clipboard-in-windows-c436501e-985d-1c8d-97ea-fe46ddf338c6
+1. https://support.microsoft.com/en-us/windows/apps/using-the-clipboard
 2. https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience

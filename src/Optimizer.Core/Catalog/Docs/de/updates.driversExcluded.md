@@ -4,7 +4,7 @@
 Windows Update installiert mit Qualitätsupdates keine Treiber mehr, ein selbst installierter Grafiktreiber wird also nicht ersetzt. Alle Treiber aktualisierst du dann selbst.
 
 ## So funktioniert es
-Standardmäßig bietet Windows Update auch Updates der Klasse „Treiber“ an. Tunero schaltet die dokumentierte Richtlinie „Keine Treiber in Windows-Updates einschließen“ ein (Computerkonfiguration > Windows-Komponenten > Windows Update > Vom Windows Update angebotene Updates verwalten): ExcludeWUDriversInQualityUpdate = 1 im Richtlinienschlüssel von Windows Update [1]. Windows liest sie bei der nächsten Updatesuche.
+Standardmäßig bietet Windows Update auch Updates der Klasse „Treiber“ an. Tunero schaltet die dokumentierte Richtlinie „Keine Treiber in Windows-Updates einschließen“ ein (Computerkonfiguration > Administrative Vorlagen > Windows-Komponenten > Windows Update > Vom Windows Update angebotene Updates verwalten): ExcludeWUDriversInQualityUpdate = 1 im Richtlinienschlüssel von Windows Update [1]. Windows liest sie bei der nächsten Updatesuche.
 
 ## Warum es helfen kann
 Wenn du Grafiktreiber selbst von NVIDIA, AMD oder Intel installierst, kann Windows Update sie nicht mehr durch eine ältere oder andere Version ersetzen. Der Treiber, den du gewählt hast, bleibt samt Einstellungen erhalten.

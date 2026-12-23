@@ -438,8 +438,13 @@ public class ProfileTests
         var gaming = Laptop(onAc: false, null) with { Gpus = [TestData.Gpu("NVIDIA GeForce RTX 4060 Laptop GPU", Vendor.Nvidia, 8L << 30) with { Kind = GpuKind.Discrete }] };
         Assert.Equal(FindingStatus.Problem, new OnBatteryCheck().Evaluate(gaming, c).Single().Status);
         Assert.Equal(FindingStatus.Problem, new OnBatteryCheck().Evaluate(Laptop(onAc: false, null), c).Single().Status); // GPUs unknown
-        Assert.Equal(FindingStatus.Info, new OnBatteryCheck().Evaluate(Laptop(onAc: false, null) with { Gpus = [] }, c).Single().Status);
-        Assert.Equal(FindingStatus.Ok, new OnBatteryCheck().Evaluate(Laptop(onAc: true, null), c).Single().Status);
+        var plain = new OnBatteryCheck().Evaluate(Laptop(onAc: false, null) with { Gpus = [] }, c).Single();
+        Assert.Equal(FindingStatus.Info, plain.Status);
+        var pluggedIn = new OnBatteryCheck().Evaluate(Laptop(onAc: true, null), c).Single();
+        Assert.Equal(FindingStatus.Ok, pluggedIn.Status);
+        // The summary of the information says what was found, not only what the check does.
+        foreach (var page in DocStore.Languages.Select(lang => DocStore.Get(OnBatteryCheck.Id, lang)!))
+            Assert.NotEqual(DocStore.Summary(page, pluggedIn), DocStore.Summary(page, plain));
         Assert.Empty(new OnBatteryCheck().Evaluate(Laptop(true, null) with { System = new SystemInfo("V", "M", [3], false, false, false) }, c));
     }
 

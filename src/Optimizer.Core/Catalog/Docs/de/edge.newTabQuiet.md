@@ -7,7 +7,7 @@ Der neue Tab zeigt keinen Microsoft-Feed, keine voreingestellten Top-Websites un
 NewTabPageContentEnabled = 0 entfernt die Microsoft-Inhalte vom neuen Tab [1]. NewTabPageHideDefaultTopSites blendet die voreingestellten Top-Websites aus [2]. NewTabPageBingChatEnabled = 0 entfernt die drei Bing-Chat-Einstiege im und unter dem Suchfeld [3]. Laut Microsoft ignoriert Edge diese Richtlinien seit Version 116 in Profilen, die mit einem privaten Microsoft-Konto angemeldet sind [4]. Dort gilt weiter deine eigene Einstellung, auch wenn die App die Änderung als erledigt anzeigt.
 
 ## Warum es helfen kann
-Ein ruhigerer neuer Tab, die weniger Inhalte von Microsoft-Servern lädt. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
+Ein ruhigerer neuer Tab, der weniger Inhalte von Microsoft-Servern lädt. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.
 
 ## Belege
 Es sind Edge-Richtlinien, die Microsoft dokumentiert [1][2][3].

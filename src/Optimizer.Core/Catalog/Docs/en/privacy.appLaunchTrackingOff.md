@@ -4,7 +4,7 @@
 Stops Windows from tracking which apps you start to improve Start and search results.
 
 ## How it works
-This is the switch "Let Windows improve Start and search results by tracking app launches" in Settings > Privacy & security > General [1].
+This is the switch "Let Windows improve Start and search results by tracking app launches" in Settings > Privacy & security > Recommendations & offers (called General in older versions) [1].
 
 ## Why it can help
 Windows keeps less record of which apps you use. No measurable effect on performance.

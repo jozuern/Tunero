@@ -4,7 +4,7 @@
 Setzt die Diagnosedaten auf die niedrigste Stufe deiner Edition und deaktiviert den Dienst DiagTrack sowie die Kompatibilitäts- und CEIP-Aufgaben. Auf Insider-Builds nicht verfügbar.
 
 ## So funktioniert es
-Die Richtlinie AllowTelemetry = 0 fordert „Diagnosedaten aus“ an. Nur Enterprise, Education und Server beachten diese Stufe. Auf Pro zählt der Wert als „Erforderliche Diagnosedaten“ [1][2]. Die Richtlinie sperrt außerdem den Diagnosedaten-Schalter in den Einstellungen [2]. Tunero deaktiviert den Dienst „Benutzererfahrungen und Telemetrie im verbundenen Modus“ (DiagTrack); er stoppt nach dem nächsten Neustart. Außerdem deaktiviert Tunero die Aufgaben Compatibility Appraiser, CEIP, Autochk-Proxy und Datenträgerdiagnose. Aufgaben, die es auf deinem Build nicht gibt, überspringt es.
+Die Richtlinie AllowTelemetry = 0 fordert „Diagnosedaten deaktiviert“ an. Nur Enterprise, Education und Server beachten diese Stufe. Auf Pro zählt der Wert als „Erforderliche Diagnosedaten“ [1][2]. Die Richtlinie sperrt außerdem den Diagnosedaten-Schalter in den Einstellungen [2]. Tunero deaktiviert den Dienst „Benutzererfahrung und Telemetrie im verbundenen Modus“ (DiagTrack); er stoppt nach dem nächsten Neustart. Außerdem deaktiviert Tunero die Aufgaben Compatibility Appraiser, CEIP, Autochk-Proxy und Datenträgerdiagnose. Aufgaben, die es auf deinem Build nicht gibt, überspringt es.
 
 ## Warum es helfen kann
 Diese Aufgaben und der Dienst laufen, wann Windows es will, etwa um installierte Programme auf Upgrade-Kompatibilität zu prüfen [1]. Ohne sie entfällt diese Hintergrundarbeit, und Windows sendet weniger Daten.

@@ -1,10 +1,10 @@
 # Background apps off
 
 ## Summary
-Stops Store apps from running in the background. Desktop programs are not affected. Effect on games is disputed and usually zero.
+Stops Store apps from running in the background. Desktop programs are not affected. Effect on games is disputed and usually zero. Pro, Enterprise and Education.
 
 ## How it works
-The policy Let Windows apps run in the background is set to Force deny for all Store apps [2]. Windows 11 otherwise manages this per app under Settings > Apps > Installed apps > Advanced options [1].
+The policy Let Windows apps run in the background is set to Force deny for all Store apps [2]. Microsoft lists it for Pro, Enterprise and Education [2]. Windows 11 otherwise manages this per app under Settings > Apps > Installed apps > Advanced options [1].
 
 ## Why it can help
 Fewer Store apps waking up in the background.

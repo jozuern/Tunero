@@ -1,7 +1,7 @@
 # Spiele auf der Grafikkarte ausführen
 
 ## Zusammenfassung
-Setzt für jedes erkannte Spiel die Windows-Grafikeinstellung „Hohe Leistung“, damit Windows die dedizierte GPU statt der integrierten verwendet.
+Setzt für jedes erkannte Spiel die Windows-Grafikeinstellung „Hohe Leistung“, damit Windows die dedizierte GPU statt der integrierten anfordert.
 
 ## So funktioniert es
 Windows speichert in deinem Benutzerprofil für jede App eine GPU-Vorgabe (UserGpuPreferences, dieselbe Liste wie unter Einstellungen > System > Bildschirm > Grafik). Die App legt für jede erkannte Spiel-exe den Eintrag GpuPreference=2 an und lässt andere Werte unangetastet. Der Wert 2 entspricht der DirectX-Vorgabe „hohe Leistung“, die die leistungsstärkste GPU anfordert, etwa eine dedizierte Grafikkarte [1]. Microsoft dokumentiert die DirectX-Vorgabe, aber nicht diese Liste in der Registry. Die Einträge entsprechen denen, die die Einstellungsseite schreibt.

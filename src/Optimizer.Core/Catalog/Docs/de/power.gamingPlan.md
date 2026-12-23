@@ -4,7 +4,7 @@
 Legt den Plan „Tunero Gaming“ als Kopie von „Höchstleistung“ an und aktiviert ihn. Der Takt bleibt zwischen Lastspitzen höher.
 
 ## So funktioniert es
-Tunero kopiert den eingebauten Plan „Höchstleistung“, gibt der Kopie einen eigenen Namen und aktiviert sie. Microsoft beschreibt „Höchstleistung“ als Plan mit maximaler Leistung, der dafür mehr Strom verbraucht [1]. Im Netzbetrieb hält er laut Windows-Standardwerten den minimalen Leistungszustand des Prozessors bei 100 % statt bei 5 % wie „Ausbalanciert“, der Takt bleibt also auch bei wenig Last hoch [2]. Deine anderen Pläne bleiben unverändert.
+Tunero kopiert den eingebauten Plan „Höchstleistung“, gibt der Kopie einen eigenen Namen und aktiviert sie. Microsoft beschreibt „Höchstleistung“ als Plan mit maximaler Leistung, der dafür mehr Strom verbraucht [1]. Im Netzbetrieb hält er den Prozessor im höchsten Leistungszustand, während „Ausbalanciert“ ihn an den Bedarf anpasst. Der Takt bleibt also auch bei wenig Last hoch [2]. Deine anderen Pläne bleiben unverändert.
 
 ## Warum es helfen kann
 In Spielen mit ungleichmäßiger Last muss der Prozessor nicht bei jeder Lastspitze erst hochtakten. Das kann die Frametimes etwas glätten.

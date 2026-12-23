@@ -443,7 +443,7 @@
       "name": "MapsBroker",
       "mode": "manualOk",
       "en": "Downloaded Maps Manager: updates offline maps for the Maps app. The Maps app is deprecated.",
-      "de": "Verwaltung heruntergeladener Karten: aktualisiert Offlinekarten der Karten-App. Die Karten-App ist abgekündigt."
+      "de": "Manager für heruntergeladene Karten: aktualisiert Offlinekarten der Karten-App. Die Karten-App ist abgekündigt."
     },
     {
       "name": "PcaSvc",

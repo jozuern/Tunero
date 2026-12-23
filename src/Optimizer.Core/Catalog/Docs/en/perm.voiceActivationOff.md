@@ -4,7 +4,7 @@
 Windows apps (apps from the Store and other packaged apps) can no longer be started by voice, also on the lock screen. Desktop programs are not affected. Pro, Enterprise and Education.
 
 ## How it works
-The policies LetAppsActivateWithVoice and LetAppsActivateWithVoiceAboveLock set to Force Deny (2) stop Windows apps from being activated by voice, also while the PC is locked, and the matching switch under Settings > Privacy & security is locked [1][2]. Desktop programs, such as most games, launchers and browsers, are not covered by these policies. An app that is open when the policy changes notices it only after it restarts [1].
+The policies LetAppsActivateWithVoice and LetAppsActivateWithVoiceAboveLock set to Force Deny (2) stop Windows apps from being activated by voice, also while the PC is locked, and the matching switch under Settings > Privacy & security is locked [1][2]. Desktop programs, such as most games, launchers and browsers, are not covered by these policies.
 
 ## Why it can help
 Apps you never meant to use this feature cannot use it, whatever they ask for at install time.

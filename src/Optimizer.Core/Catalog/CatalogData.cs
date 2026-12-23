@@ -137,7 +137,7 @@ public sealed class RamCatalog
     /// </summary>
     public List<FourDimmRule> FourDimmIntel { get; init; } = [];
 
-    /// <summary>Intel platforms whose non-Z chipsets cannot run memory above the processor's specification (A.xmp "intelLocked").</summary>
+    /// <summary>Intel platforms where most chipsets cannot run memory above the processor's specification (A.xmp "intelLocked").</summary>
     public IntelLockedMemory? IntelLocked { get; init; }
 }
 
@@ -150,7 +150,7 @@ public sealed class FourDimmRule
 /// <summary>
 /// Intel 8th to 10th generation desktop processors: the H, B and Q chipsets of the 300 and 400 series do not support
 /// memory overclocking (Intel's specification pages: "Supports Memory Overclocking: No"), so memory runs at the
-/// processor's specified speed whatever XMP says. Only Z370, Z390, Z490 and Z590 boards can use XMP.
+/// processor's specified speed whatever XMP says. Only Z370, Z390, Z490, Z590, B560 and H570 boards can use XMP.
 /// </summary>
 public sealed class IntelLockedMemory
 {
@@ -161,7 +161,7 @@ public sealed class IntelLockedMemory
     public List<CpuMemorySpeed> Processors { get; init; } = [];
 
     /// <summary>
-    /// Board names with a chipset that supports memory overclocking (Z370, Z390, Z490, Z590), including the ASUS ROG
+    /// Board names with a chipset that supports memory overclocking (Z370, Z390, Z490, Z590, B560, H570), including the ASUS ROG
     /// Maximus X to XIII, whose names carry no chipset.
     /// </summary>
     public string UnlockedBoardPattern { get; init; } = "";

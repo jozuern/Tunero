@@ -4,7 +4,7 @@
 Blendet die Startseite der Einstellungen mit einer dokumentierten Richtlinie aus, sodass die Einstellungen gleich auf einer anderen Seite öffnen. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Die Richtlinie „Sichtbarkeit der Seite ‚Einstellungen‘“ blendet die Seiten aus, die in ihr stehen. Mit dem Wert hide:home verschwindet die Seite mit der Adresse ms-settings:home [1]. Microsoft führt die Richtlinie für Pro, Enterprise und Education auf [1]. Der Wert heißt SettingsPageVisibility und liegt unter SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer.
+Die Richtlinie „Sichtbarkeit von Einstellungsseiten“ blendet die Seiten aus, die in ihr stehen. Mit dem Wert hide:home verschwindet die Seite mit der Adresse ms-settings:home [1]. Microsoft führt die Richtlinie für Pro, Enterprise und Education auf [1]. Der Wert heißt SettingsPageVisibility und liegt unter SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer.
 
 ## Warum es helfen kann
 Die Einstellungen öffnen ohne die Startseite und ihre Karten, direkt auf einer Unterseite.

@@ -5,7 +5,7 @@
 Dein RAM ist für {{rated}} MT/s ausgelegt, läuft aber nur mit {{configured}} MT/s. Schaltest du {{profileName}} im BIOS ein, erreicht er meist seine Nenngeschwindigkeit.
 :::
 ::: status Ok
-Dein RAM läuft mit seiner Nenngeschwindigkeit von {{rated}} MT/s. {{profileName}} (oder eine gleichwertige Einstellung) ist aktiv.
+Dein RAM läuft mit seiner Nenngeschwindigkeit von {{rated}} MT/s. Du musst nichts ändern.
 :::
 ::: status Info
 ::: variant fourDimms
@@ -18,7 +18,7 @@ Vier DDR5-Module laufen mit {{configured}} MT/s, unter den {{rated}} MT/s des Ki
 Dein RAM ist für {{rated}} MT/s ausgelegt, läuft aber mit {{configured}} MT/s. Bei den meisten Laptops ist der Speichertakt fest vorgegeben, eine Einstellung dafür gibt es dann nicht.
 :::
 ::: variant intelLocked
-Dein RAM läuft mit {{configured}} MT/s, dem Wert, den Intel für deinen Prozessor angibt. Mainboards dieser Generation mit B- oder H-Chipsatz können ihn mit XMP nicht erhöhen.
+Dein RAM läuft mit {{configured}} MT/s, dem Wert, den Intel für deinen Prozessor angibt. Mainboards, deren Chipsatz keine Speicherübertaktung kann, etwa B460 und H470, können ihn mit XMP nicht erhöhen.
 :::
 ::: variant default
 Prüft, ob der RAM mit der Geschwindigkeit aus seiner Teilenummer läuft. Dafür ist meist XMP oder EXPO im BIOS nötig.
@@ -40,18 +40,18 @@ Mit vier DDR5-Modulen gibt AMD für Ryzen 7000 und 9000 DDR5-3600 an [4][5]. Ein
 Mit zwei DDR5-Modulen pro Kanal (vier Modulen) geben Intels Datenblätter bei Core-Prozessoren der 13. und 14. Generation 4000 MT/s für Single-Rank- und 3600 MT/s für Dual-Rank-Module an [16], bei Core Ultra 200S 4800 und 4400 MT/s [17]. Eine niedrigere Geschwindigkeit als auf dem Kit ist also zu erwarten. XMP würde die Module über Intels Spezifikation betreiben.
 :::
 ::: variant intelLocked
-Für Intel-Core-Prozessoren der 8. bis 10. Generation führt Intel Chipsätze wie B360, H370, B460 und H470 ohne Unterstützung für Speicherübertaktung, Z370, Z390 und Z490 dagegen mit, ebenso den Z590, der auch Prozessoren der 10. Generation unterstützt [9][10][11][12][13][19][20][21][22]. Auf so einem Mainboard läuft der Speicher mit der Geschwindigkeit, die für den Prozessor angegeben ist, zum Beispiel DDR4-2666 bei einem Core i5-9400F und DDR4-2933 bei einem Core i7-10700 [14][15], egal was das XMP-Profil des Kits sagt. Tunero hat dein Mainboard ({{board}}) nicht als Z370-, Z390-, Z490- oder Z590-Modell erkannt.
+Für Intel-Core-Prozessoren der 8. bis 10. Generation führt Intel Chipsätze wie B360, H370, B460 und H470 ohne Unterstützung für Speicherübertaktung, Z370, Z390 und Z490 dagegen mit, ebenso Z590, B560 und H570, die auch Prozessoren der 10. Generation unterstützen [9][10][11][12][13][19][20][21][22][23][24][25]. Auf so einem Mainboard läuft der Speicher mit der Geschwindigkeit, die für den Prozessor angegeben ist, zum Beispiel DDR4-2666 bei einem Core i5-9400F und DDR4-2933 bei einem Core i7-10700 [14][15], egal was das XMP-Profil des Kits sagt. Tunero hat dein Mainboard ({{board}}) nicht als Z370-, Z390-, Z490-, Z590-, B560- oder H570-Modell erkannt.
 :::
 
 ## Wie wir es erkennen
-Wir lesen jedes Speichermodul aus Windows (WMI) aus: die Teilenummer und die Geschwindigkeit, mit der es gerade läuft (`ConfiguredClockSpeed`). Die Nenngeschwindigkeit ermitteln wir aus der Teilenummer, anhand der Katalogtabellen für Corsair, G.Skill, Kingston, Crucial, TeamGroup und Patriot. `Win32_PhysicalMemory.Speed` nutzen wir dafür nicht, denn es meldet meist nur die Standardgeschwindigkeit. Unbekannte Teilenummern ergeben „Unbekannt“. Vergleiche dann selbst die Geschwindigkeit auf dem Etikett des Kits mit der aktuellen. Laufen vier DDR5-Module an einem Ryzen unterhalb der Kit-Angabe, zeigen wir wegen AMDs Spezifikation einen Hinweis statt eines Problems. Dasselbe gilt für einen Intel Core der 13. oder 14. Generation und einen Core Ultra 200S, für die Intel mit vier Modulen eine niedrigere Geschwindigkeit angibt. Ebenso zeigen wir einen Hinweis, wenn der Speicher mit der Geschwindigkeit läuft, die Intel für den Prozessor angibt, und der Prozessor ein Intel-Desktop-Modell der 8. bis 10. Generation ist, dessen Mainboard-Name keinen Z370-, Z390-, Z490- oder Z590-Chipsatz zeigt (Fertig-PCs melden oft nur eine Teilenummer, ASUS ROG Maximus X bis XIII zählen als Z-Mainboards).
+Wir lesen jedes Speichermodul aus Windows (WMI) aus: die Teilenummer und die Geschwindigkeit, mit der es gerade läuft (`ConfiguredClockSpeed`). Die Nenngeschwindigkeit ermitteln wir aus der Teilenummer, anhand der Katalogtabellen für Corsair, G.Skill, Kingston, Crucial, TeamGroup und Patriot. `Win32_PhysicalMemory.Speed` nutzen wir dafür nicht, denn es meldet meist nur die Standardgeschwindigkeit. Unbekannte Teilenummern ergeben „Unbekannt“. Vergleiche dann selbst die Geschwindigkeit auf dem Etikett des Kits mit der aktuellen. Laufen vier DDR5-Module an einem Ryzen unterhalb der Kit-Angabe, zeigen wir wegen AMDs Spezifikation einen Hinweis statt eines Problems. Dasselbe gilt für einen Intel Core der 13. oder 14. Generation und einen Core Ultra 200S, für die Intel mit vier Modulen eine niedrigere Geschwindigkeit angibt. Ebenso zeigen wir einen Hinweis, wenn der Speicher mit der Geschwindigkeit läuft, die Intel für den Prozessor angibt, und der Prozessor ein Intel-Desktop-Modell der 8. bis 10. Generation ist, dessen Mainboard-Name keinen Z370-, Z390-, Z490-, Z590-, B560- oder H570-Chipsatz zeigt (Fertig-PCs melden oft nur eine Teilenummer, ASUS ROG Maximus X bis XIII zählen als Z-Mainboards). Dabei zählt der Chipsatz und nicht das einzelne Mainboard: Ein B560- oder H570-Mainboard bietet mit einem Prozessor der 10. Generation vielleicht trotzdem kein XMP an. Dann gibt es nichts zu ändern.
 
 ## So behebst du es
 ::: variant fourDimms,fourDimmsIntel
 Nichts zu tun. Für die volle Geschwindigkeit des Kits bräuchtest du zwei statt vier Module.
 :::
 ::: variant intelLocked
-Auf einem Mainboard mit B- oder H-Chipsatz musst du nichts tun. Hat dein Mainboard doch einen Z370-, Z390-, Z490- oder Z590-Chipsatz, suche im BIOS auf der Übertaktungs- oder „Tweaker“-Seite nach **XMP**, wähle das erste Profil und speichere. Ein schnelleres Kit lohnt sich nur mit einem Z-Mainboard.
+Auf einem Mainboard, dessen Chipsatz keine Speicherübertaktung kann, musst du nichts tun. Hat dein Mainboard doch einen Z370-, Z390-, Z490-, Z590-, B560- oder H570-Chipsatz, suche im BIOS auf der Übertaktungs- oder „Tweaker“-Seite nach **XMP**, wähle das erste Profil und speichere. Ein schnelleres Kit lohnt sich nur mit so einem Mainboard.
 :::
 ::: status Ok
 Nichts zu tun.
@@ -60,6 +60,10 @@ Nichts zu tun.
 ::: variant default,laptop
 1. **BitLocker:** Prüfe, bevor du BIOS-Einstellungen änderst, ob BitLocker oder die Geräteverschlüsselung aktiv ist. Wenn ja, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft liegt er in deinem Microsoft-Konto. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [7][8].
 2. Starte ins BIOS neu: **Einstellungen > System > Wiederherstellung > Erweiterter Start > Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) [6]. Bei vielen PCs kommst du auch hinein, wenn du beim Start **Entf** oder **F2** drückst.
+::: variant laptop
+3. Suche eine Einstellung für das Speicherprofil (**XMP** oder **EXPO**). Die meisten Laptops haben keine, dann gibt es nichts zu ändern.
+:::
+::: variant default
 ::: if menuPath
 3. Auf deinem {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
@@ -68,6 +72,7 @@ Nichts zu tun.
 :::
 ::: ifnot menuPath
 3. Suche die Einstellung für das Speicherprofil: **XMP**, **EXPO**, **DOCP** oder **A-XMP**, meist auf der Übertaktungs- oder „Tweaker“-Seite.
+:::
 :::
 4. Wähle das erste Profil, speichere und beende (meist **F10**).
 5. Der erste Start kann länger dauern, weil das Mainboard den Speicher neu einmisst. Startet der PC nicht oder stürzt er ab, aktualisiere zuerst das BIOS oder probiere das zweite Profil. Bleibt er instabil, schalte das Profil wieder aus. Ein stabiler PC mit Standardtakt ist besser als ein schneller, der abstürzt.
@@ -100,3 +105,6 @@ Starte den Scan erneut. Die aktuelle Geschwindigkeit sollte der Nenngeschwindigk
 20. https://www.intel.com/content/www/us/en/products/sku/196612/intel-z590-chipset/compatible.html
 21. https://www.intel.com/content/www/us/en/products/sku/125903/intel-z370-chipset/specifications.html
 22. https://www.intel.com/content/www/us/en/products/sku/133293/intel-z390-chipset/specifications.html
+23. https://www.intel.com/content/www/us/en/products/sku/196645/intel-b560-chipset/specifications.html
+24. https://www.intel.com/content/www/us/en/products/sku/196645/intel-b560-chipset/compatible.html
+25. https://www.intel.com/content/www/us/en/products/sku/196613/intel-h570-chipset/specifications.html

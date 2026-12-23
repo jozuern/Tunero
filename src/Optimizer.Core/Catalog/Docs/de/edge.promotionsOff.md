@@ -1,7 +1,7 @@
 # Microsoft Edge: keine Tipps, Empfehlungen und Acrobat-Angebote
 
 ## Zusammenfassung
-Schaltet Spotlight-Hintergründe, Tipps zu Microsoft-Diensten, Funktionsempfehlungen im Browser und die Adobe-Abo-Schaltfläche im PDF-Viewer aus.
+Schaltet Spotlight-Hintergründe und Tipps zu Microsoft-Diensten aus. Funktionsempfehlungen und Adobe-Schaltfläche im PDF-Viewer verschwinden nur in Profilen ohne Microsoft-Konto.
 
 ## So funktioniert es
 SpotlightExperiencesAndRecommendationsEnabled = 0 schaltet angepasste Hintergründe, Vorschläge, Benachrichtigungen und Tipps zu Microsoft-Diensten ab [1]. ShowRecommendationsEnabled = 0 stoppt Dialoge, Flyouts und Banner, die Edge-Funktionen empfehlen [2]. ShowAcrobatSubscriptionButton = 0 blendet die Schaltfläche im PDF-Viewer aus, die Adobe-Abos anbietet [3]. Die erste Richtlinie gilt auch für Profile mit Microsoft-Konto. Die anderen beiden wendet Edge laut Microsoft seit Version 116 in solchen Profilen nicht an [4], dort gilt weiter deine eigene Einstellung.

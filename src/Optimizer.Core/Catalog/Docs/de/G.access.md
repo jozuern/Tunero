@@ -60,7 +60,7 @@ Wir lesen den Firmware-Typ (UEFI oder Legacy), den Secure-Boot-Status, die TPM-V
 7. **IOMMU:** Schalte im BIOS **VT-d** (Intel) bzw. **IOMMU** / **AMD-Vi** (AMD) ein [5].
 
 ## So prüfst du die Behebung
-Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv“ zeigen. Die Fehlercode-Seite des Anti-Cheats nennt die genaue Anforderung, die er prüft.
+Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv“ zeigen, TPM 2.0 und IOMMU „Verfügbar“ („Unbekannt“ ist dort kein Problem). Die Fehlercode-Seite des Anti-Cheats nennt die genaue Anforderung, die er prüft.
 
 ## Quellen
 1. https://support.riotgames.com/riot/performance/vanguard-security-requirements

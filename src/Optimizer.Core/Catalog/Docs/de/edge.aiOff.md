@@ -1,7 +1,7 @@
 # Microsoft Edge: generative KI-Funktionen aus
 
 ## Zusammenfassung
-Schaltet die KI-Verlaufssuche, die eingebauten KI-Schnittstellen für Websites und KI-Designs aus. Das lokale KI-Modell wird nicht mehr heruntergeladen, ein schon geladenes wird gelöscht.
+Löscht das lokale KI-Modell von Edge und verhindert den Download. KI-Verlaufssuche, KI-Schnittstellen für Websites und KI-Designs sind nur in Profilen ohne Microsoft-Konto aus.
 
 ## So funktioniert es
 EdgeHistoryAISearchEnabled = 0 beschränkt die Verlaufssuche auf exakte Treffer [1]. BuiltInAIAPIsEnabled = 0 sperrt die Schnittstellen LanguageModel, Summarization, Writer und Rewriter für Websites [2]. AIGenThemesEnabled = 0 schaltet Designs aus, die mit DALL-E erzeugt werden [3]. GenAILocalFoundationalModelSettings = 1 verhindert den Download des KI-Grundmodells und löscht ein bereits geladenes Modell [4]. Die Modell-Richtlinie gilt auch für Profile mit Microsoft-Konto. Die anderen drei wendet Edge laut Microsoft seit Version 116 in solchen Profilen nicht an [5], dort gilt weiter deine eigene Einstellung.

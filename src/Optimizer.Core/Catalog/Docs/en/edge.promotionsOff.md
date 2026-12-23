@@ -1,7 +1,7 @@
 # Microsoft Edge: no tips, recommendations and Acrobat offer
 
 ## Summary
-Turns off Edge spotlight backgrounds and tips for Microsoft services, feature recommendations in the browser and the Adobe subscription button in the PDF viewer.
+Turns off Edge spotlight backgrounds and service tips. Feature recommendations and the Adobe button in the PDF viewer go too, except in profiles signed in with a Microsoft account.
 
 ## How it works
 SpotlightExperiencesAndRecommendationsEnabled set to off stops customized backgrounds, suggestions, notifications and tips for Microsoft services [1]. ShowRecommendationsEnabled set to off stops the dialogs, flyouts and banners that recommend Edge features [2]. ShowAcrobatSubscriptionButton set to off hides the button in the PDF viewer that offers Adobe subscriptions [3]. The first policy also applies to profiles signed in with a Microsoft account; the other two Microsoft lists as not applied to such profiles since Edge 116 [4], so there Edge keeps your own setting.

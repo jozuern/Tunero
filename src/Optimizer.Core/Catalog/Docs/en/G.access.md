@@ -60,7 +60,7 @@ We read the firmware type (UEFI or legacy), the Secure Boot state, the TPM versi
 7. **IOMMU:** in the BIOS, enable **VT-d** (Intel) or **IOMMU** / **AMD-Vi** (AMD) [5].
 
 ## How to check the fix
-Run the scan again. Each required item should show "Yes" or "Running". The anti-cheat's own error code page lists the exact requirement it checks.
+Run the scan again. Each required item should show "Yes" or "Running", TPM should show 2.0 and IOMMU "Available" ("Unknown" is not a problem there). The anti-cheat's own error code page lists the exact requirement it checks.
 
 ## Sources
 1. https://support.riotgames.com/riot/performance/vanguard-security-requirements

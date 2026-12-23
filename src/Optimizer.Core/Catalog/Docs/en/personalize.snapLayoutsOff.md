@@ -13,7 +13,7 @@ No layout box pops up while you move or maximize windows.
 A personal preference without effect on frame rate or latency.
 
 ## Trade-offs & risks
-Layouts stay available with Windows + Z.
+You no longer reach the layouts with the mouse. Microsoft names Windows + Z as another way to open them [1]; Tunero has not tested whether it still works with the switches off.
 
 ## When not to use it
 If you arrange windows with the layouts.

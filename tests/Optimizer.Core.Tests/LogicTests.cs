@@ -1,4 +1,5 @@
 using Optimizer.Core.Catalog;
+using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Hardware;
@@ -226,6 +227,13 @@ public class DisplayGpuTests
         Assert.Equal((FindingStatus.Info, "battery", 0, null), (battery.Status, battery.Variant, battery.Impact, battery.Fix));
         var pluggedIn = new RefreshRateCheck().Evaluate(laptop with { Power = laptop.Power with { OnAc = true } }, CatalogData.Current).Single();
         Assert.Equal(FindingStatus.Problem, pluggedIn.Status);
+        // The page names the Fix button only where the finding has one.
+        foreach (var (lang, button) in new[] { ("en", "**Fix**"), ("de", "**Beheben**") })
+        {
+            var page = DocStore.Get(RefreshRateCheck.Id, lang)!;
+            Assert.DoesNotContain(button, DocStore.RenderFinding(page, battery, Labels.Current), StringComparison.Ordinal);
+            Assert.Contains(button, DocStore.RenderFinding(page, pluggedIn, Labels.Current), StringComparison.Ordinal);
+        }
     }
 
     [Fact]

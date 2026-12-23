@@ -16,7 +16,7 @@ NVIDIA documents this value for Windows 11 [1]. Microsoft does not document it. 
 The compositor does more work, which can raise power draw, for example during video playback [1]. Needs a restart.
 
 ## When not to use it
-Only if you see flicker or black flashes. Update the graphics driver and Windows first: NVIDIA notes improved MPO support from Release 610 drivers with Windows build 26100.7705 or 26200.7705 and later [1].
+If you see no flicker or black flashes, there is no reason to use it. If you do, update the graphics driver and Windows first: NVIDIA notes improved MPO support from Release 610 drivers with Windows build 26100.7705 or 26200.7705 and later [1].
 
 ## Sources
 1. https://nvidia.custhelp.com/app/answers/detail/a_id/5157

@@ -4,7 +4,7 @@
 Windows-Apps (Apps aus dem Store und andere App-Pakete) können keine Telefonanrufe mehr starten. Desktopprogramme sind nicht betroffen. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Steht die Richtlinie LetAppsAccessPhone auf „Verweigern erzwingen“ (2), können Windows-Apps keine Telefonanrufe mehr starten. Der passende Schalter unter Einstellungen > Datenschutz und Sicherheit ist dann gesperrt [1][2]. Desktopprogramme wie die meisten Spiele, Launcher und Browser sind nicht betroffen. Eine App, die gerade offen ist, merkt die Änderung erst nach einem Neustart [1].
+Steht die Richtlinie LetAppsAccessPhone auf „Verweigern erzwingen“ (2), können Windows-Apps keine Telefonanrufe mehr starten. Der passende Schalter unter Einstellungen > Datenschutz und Sicherheit ist dann gesperrt [1][2]. Desktopprogramme wie die meisten Spiele, Launcher und Browser sind nicht betroffen. Eine App, die gerade offen ist, merkt die Änderung erst, wenn du sie schließt und neu startest [1].
 
 ## Warum es helfen kann
 Apps, die diese Funktion nicht bekommen sollen, haben keinen Zugriff mehr darauf, egal welche Berechtigungen sie bei der Installation anfordern.

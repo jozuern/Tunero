@@ -7,10 +7,10 @@ Schaltet diese geplante Aufgabe ein oder aus. Viele Updater und Launcher nutzen 
 Tunero aktiviert oder deaktiviert die Aufgabe in der Aufgabenplanung. Auslöser und Aktionen bleiben unverändert [1]. Rückgängig machen stellt den vorherigen Zustand wieder her.
 
 ## Warum es helfen kann
-Programme, die mit Windows starten, machen die Anmeldung langsamer und belegen RAM und manchmal CPU-Zeit im Hintergrund.
+Eine Aufgabe, die bei der Anmeldung ein Programm startet, kann die Anmeldung verlangsamen. Eine, die nach Zeitplan läuft, belegt RAM und CPU-Zeit, solange sie läuft.
 
 ## Belege
-Die Anmeldung wird schneller; der Effekt auf die Framerate hängt davon ab, was das Programm im Hintergrund tut.
+Schneller werden kann die Anmeldung nur, wenn die Aufgabe dabei läuft; der Effekt auf die Framerate hängt davon ab, was das Programm im Hintergrund tut.
 
 ## Nachteile & Risiken
 Updater, die die Aufgabe nutzen, suchen nicht mehr selbst nach Updates; aktualisiere das Programm ab und zu von Hand.

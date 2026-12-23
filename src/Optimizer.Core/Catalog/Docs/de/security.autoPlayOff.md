@@ -4,7 +4,7 @@
 Eingesteckte USB-Sticks, Discs und Speicherkarten starten keine Programme und öffnen keine Abfrage mehr von selbst.
 
 ## So funktioniert es
-Sobald ein Medium eingelegt wird, liest die automatische Wiedergabe das Laufwerk, und Setup-Programme oder Musik starten sofort [1]. Die Richtlinie „Automatische Wiedergabe deaktivieren“ für alle Laufwerke (NoDriveTypeAutoRun = 255) schaltet sie überall ab [1].
+Sobald ein Medium eingelegt wird, liest die automatische Wiedergabe das Laufwerk, und Setup-Programme oder Musik starten sofort [1]. Die Richtlinie „Autoplay deaktivieren“ für alle Laufwerke (NoDriveTypeAutoRun = 255) schaltet sie überall ab [1].
 
 ## Warum es helfen kann
 Ein fremder USB-Stick kann beim Einstecken nichts von selbst starten.

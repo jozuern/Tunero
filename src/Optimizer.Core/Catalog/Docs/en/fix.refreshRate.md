@@ -10,7 +10,7 @@ The app changes the display mode with the Windows display API: same resolution, 
 At 144 Hz instead of 60 Hz the screen shows a new image every 6.9 ms instead of every 16.7 ms: smoother motion and less delay.
 
 ## Evidence
-The refresh rate directly limits how many frames you can see; the gain is large whenever the display was below its maximum.
+The refresh rate directly limits how many frames you can see. The gain grows with the gap: large from 60 to 144 Hz (16.7 to 6.9 ms per image), small from 144 to 165 Hz (6.9 to 6.1 ms).
 
 ## Trade-offs & risks
 If the screen stays black or flickers, the cable or a port cannot carry this rate. Windows does not ask for confirmation and does not switch back on its own after a change made by an app. Use Undo on the **Changes** page from another display, or set a lower rate in Settings > System > Display > Advanced display.

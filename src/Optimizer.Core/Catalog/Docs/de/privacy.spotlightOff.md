@@ -4,7 +4,7 @@
 Schaltet alle Blickpunkt-Funktionen auf einmal aus, auch Blickpunkt auf dem Sperrbildschirm, Windows-Tipps und Verbraucherfunktionen. Microsoft unterstützt das nur auf Enterprise und Education.
 
 ## So funktioniert es
-Die Benutzerrichtlinie „Alle Windows-Blickpunkt-Features deaktivieren“ (DisableWindowsSpotlightFeatures = 1) schaltet Blickpunkt auf dem Sperrbildschirm, Windows-Tipps, Microsoft-Verbraucherfunktionen und verwandte Funktionen auf einmal aus; Microsoft empfiehlt sie, um den Netzwerkverkehr gering zu halten [1][2]. Microsoft unterstützt die Blickpunkt-Richtlinien nur auf Enterprise und Education, deshalb bietet Tunero die Option nur dort an [1].
+Die Benutzerrichtlinie „Features von Windows-Blickpunkt deaktivieren“ (DisableWindowsSpotlightFeatures = 1) schaltet Blickpunkt auf dem Sperrbildschirm, Windows-Tipps, Microsoft-Verbraucherfunktionen und verwandte Funktionen auf einmal aus; Microsoft empfiehlt sie, um den Netzwerkverkehr gering zu halten [1][2]. Microsoft unterstützt die Blickpunkt-Richtlinien nur auf Enterprise und Education, deshalb bietet Tunero die Option nur dort an [1].
 
 ## Warum es helfen kann
 Keine heruntergeladenen Bilder, Tipps oder Werbung für Sperrbildschirm und Desktop. Eine Datenschutzeinstellung ohne Einfluss auf Framerate oder Latenz.

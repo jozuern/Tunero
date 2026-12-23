@@ -4,7 +4,7 @@
 Windows bietet die monatlichen Updates samt Sicherheitskorrekturen 7 Tage nach Erscheinen an, Probleme der ersten Tage sind dann schon bekannt. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Die Richtlinie für Qualitätsupdates (englisch "Select when Quality Updates are received") lässt einen PC Qualitätsupdates um bis zu 30 Tage zurückstellen [1]. Tunero setzt DeferQualityUpdates = 1 und DeferQualityUpdatesPeriodInDays = 7 [1]. Funktionsupdates haben eine eigene Richtlinie und sind nicht betroffen.
+Die Richtlinie „Beim Empfang von Qualitätsupdates auswählen“ lässt einen PC Qualitätsupdates um bis zu 30 Tage zurückstellen [1]. Tunero setzt DeferQualityUpdates = 1 und DeferQualityUpdatesPeriodInDays = 7 [1]. Funktionsupdates haben eine eigene Richtlinie und sind nicht betroffen.
 
 ## Warum es helfen kann
 Ein monatliches Update, das einen Treiber, ein Spiel oder einen Anti-Cheat stört, erreicht dich eine Woche später, wenn andere schon auf das Problem gestoßen sind.

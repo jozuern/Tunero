@@ -10,7 +10,7 @@ Since Windows 10 version 1803, Windows no longer backs up the registry hives to 
 A copy of the registry hives is a further way back if the registry gets damaged, besides restore points and this app's own backups.
 
 ## Evidence
-Microsoft documents the setting and the backup task [1]. The article is written for Windows 10; that it works the same on Windows 11 is not confirmed by Microsoft and is part of the app's VM test plan. Microsoft recommends restore points for recovering a damaged registry [1].
+Microsoft documents the setting and the backup task [1]. The article is written for Windows 10; that it works the same on Windows 11 is not confirmed by Microsoft, and Tunero has not tested it yet. Microsoft recommends restore points for recovering a damaged registry [1].
 
 ## Trade-offs & risks
 The copies take disk space; Microsoft turned the backup off to reduce Windows' disk footprint [1]. Restoring from RegBack is a manual recovery step from the Windows recovery environment. Undo removes the setting; the RegIdleBackup task and the copies already made may stay.

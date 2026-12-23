@@ -13,7 +13,7 @@ Andere, die dieses Konto nutzen, sehen nicht, wonach du gesucht hast.
 Eine Frage der persönlichen Vorliebe, ohne Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
-Die Suche sortiert Ergebnisse nicht mehr nach früheren Suchen. Gespeicherter Verlauf bleibt, bis du „Geräte-Suchverlauf löschen“ wählst [1].
+Die Suche sortiert Ergebnisse nicht mehr nach früheren Suchen. Gespeicherter Verlauf bleibt, bis du „Suchverlauf auf dem Gerät löschen“ wählst [1].
 
 ## Wann du es nicht nutzen solltest
 Wenn die Suche sich merken soll, was du oft öffnest.

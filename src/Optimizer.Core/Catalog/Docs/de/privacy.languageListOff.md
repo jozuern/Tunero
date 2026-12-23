@@ -4,7 +4,7 @@
 Verhindert, dass Websites die Liste deiner Windows-Sprachen lesen, um lokale Inhalte zu zeigen.
 
 ## So funktioniert es
-Das ist der Schalter „Websites den Zugriff auf die eigene Sprachliste gestatten, um die Anzeige lokal relevanter Inhalte zu ermöglichen“ unter Einstellungen > Datenschutz und Sicherheit > Allgemein [1].
+Das ist der Schalter „Websites den Zugriff auf meine Sprachliste gestatten“ in den Einstellungen. In älteren Versionen steht er unter Einstellungen > Datenschutz und Sicherheit > Allgemein [1].
 
 ## Warum es helfen kann
 Weniger Daten verlassen diesen PC. Kein messbarer Einfluss auf die Leistung.

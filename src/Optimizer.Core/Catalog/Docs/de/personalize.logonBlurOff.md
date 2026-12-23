@@ -4,7 +4,7 @@
 Zeigt den Hintergrund des Anmeldebildschirms ohne den Milchglas-Effekt.
 
 ## So funktioniert es
-Die Richtlinie „Klaren Anmeldehintergrund anzeigen“ (DisableAcrylicBackgroundOnLogon = 1) unter System > Anmelden schaltet die Acryl-Unschärfe auf dem Anmeldebildschirm aus [1].
+Die Richtlinie „Durchsichtigen Anmeldehintergrund anzeigen“ (DisableAcrylicBackgroundOnLogon = 1) unter System > Anmelden schaltet die Acryl-Unschärfe auf dem Anmeldebildschirm aus [1].
 
 ## Warum es helfen kann
 Dein Sperrbildschirmbild bleibt auch auf dem Anmeldebildschirm scharf.

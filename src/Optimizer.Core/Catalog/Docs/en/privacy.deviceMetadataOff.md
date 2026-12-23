@@ -4,7 +4,7 @@
 Windows no longer downloads the manufacturer apps that belong to devices you connect, such as mouse or headset software. Drivers still install. No effect on performance.
 
 ## How it works
-When you connect a device, Windows can download applications associated with the device's metadata. The app turns on the documented policy "Prevent automatic download of applications associated with device metadata" (Computer Configuration > System > Device Installation): PreventDeviceMetadataFromNetwork = 1 [1]. It overrides the setting in the Device Installation Settings dialog box.
+When you connect a device, Windows can download applications associated with the device's metadata. The app turns on the documented policy "Prevent automatic download of applications associated with device metadata" (Computer Configuration > Administrative Templates > System > Device Installation): PreventDeviceMetadataFromNetwork = 1 [1]. It overrides the setting in the Device Installation Settings dialog box.
 
 ## Why it can help
 Vendor apps that you did not ask for are not installed in the background. You install the tools you want yourself.

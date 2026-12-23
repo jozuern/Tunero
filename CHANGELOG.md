@@ -19,6 +19,7 @@
 - **Windows install media:** Resume keeps the image of the saved build, a second build asks before it replaces an ISO, and a lost connection or a full drive is named as the reason.
 - **Tweaks** are applied, not turned on: the buttons say Apply, also where a title ends in "off".
 - **Graphics cards:** Radeon R9 Fury, R9 Nano and AI PRO count as graphics cards.
+- **Explanations:** German pages name settings and policies as German Windows shows them, and three settings whose policy Home ignores are no longer offered there.
 
 ## 1.8.5
 

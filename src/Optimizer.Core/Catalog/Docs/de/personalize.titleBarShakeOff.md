@@ -4,7 +4,7 @@
 Wenn du ein Fenster an der Titelleiste schüttelst, minimiert Windows nicht mehr alle anderen Fenster. In Windows 11 ist diese Geste ab Werk aus.
 
 ## So funktioniert es
-Die Richtlinie „Mausbewegung zum Minimieren von Fenstern mit Aero Shake deaktivieren“ (NoWindowMinimizingShortcuts = 1) sorgt dafür, dass Windows beim Schütteln des aktiven Fensters keine Fenster mehr minimiert oder wiederherstellt [1]. In Windows 11 ist die Geste ab Werk aus (der Schalter steht unter Einstellungen > System > Multitasking) [2]. Die Richtlinie ändert also nur etwas, wenn die Geste eingeschaltet wurde. Sie greift nach einer erneuten Anmeldung.
+Die Richtlinie „Aero Shake-Mausbewegung zum Minimieren von Fenstern deaktivieren“ (NoWindowMinimizingShortcuts = 1) sorgt dafür, dass Windows beim Schütteln des aktiven Fensters keine Fenster mehr minimiert oder wiederherstellt [1]. In Windows 11 ist die Geste ab Werk aus (der Schalter steht unter Einstellungen > System > Multitasking) [2]. Die Richtlinie ändert also nur etwas, wenn die Geste eingeschaltet wurde. Sie greift nach einer erneuten Anmeldung.
 
 ## Warum es helfen kann
 Ein hektisches Ziehen am Fenster lässt nicht mehr alles andere verschwinden.

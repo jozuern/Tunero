@@ -9,7 +9,7 @@ Turning this on registers a scheduled task for your account in Task Scheduler's 
 The task can only be set up when Tunero's exe is in a folder only administrators can change (Program Files, or a machine-wide winget or Chocolatey install): it runs the exe with administrator rights without asking, and an exe in Downloads could be replaced by any program you run.
 
 ## Why it can help
-A feature update or a repair of Windows can put values back to Windows' defaults. Without the task, the Overview shows them as reset the next time you open Tunero; with it, they are back without a visit.
+A Windows update can put values back to Windows' defaults. Without the task, the Overview shows them as reset the next time you open Tunero; with it, they are back without a visit. After a repair that keeps the same Windows version, the task applies nothing and the Overview shows the changes as reset.
 
 ## Evidence
 No speed effect of its own: it only keeps the effect of the changes you already chose. The run takes a few seconds after sign-in, about as long as a scan.

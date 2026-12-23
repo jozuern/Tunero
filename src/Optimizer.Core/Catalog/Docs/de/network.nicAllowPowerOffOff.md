@@ -1,7 +1,7 @@
 # Windows darf den Netzwerkadapter nicht abschalten
 
 ## Zusammenfassung
-Nimmt bei LAN-Adaptern den Haken bei „Computer kann das Gerät ausschalten, um Energie zu sparen“ heraus. Wirkt nur im Energiesparmodus und verhindert das Aufwecken über das Netzwerk.
+Nimmt bei LAN-Adaptern den Haken bei „Computer kann das Gerät ausschalten, um Energie zu sparen“ heraus. Betrifft nur Schlafen und Aufwachen des PCs. Das Netzwerk kann ihn dann nicht mehr wecken.
 
 ## So funktioniert es
 Die Registerkarte Energieverwaltung des Adapters im Geräte-Manager speichert Windows im Wert PnPCapabilities. Laut Microsoft legt die Option nur fest, was mit dem Adapter passiert, wenn der PC in den Energiesparmodus geht. Ist sie an, versetzt Windows den Adapter in einen Stromsparzustand und danach wieder zurück. Ist sie aus, hält Windows den Adapter an und startet ihn beim Aufwachen neu. Wegen Untätigkeit schaltet Windows den Adapter nie ab [1]. Der Wert 24 entfernt die Option und sorgt außerdem dafür, dass der Adapter den PC nicht mehr aufweckt [1]. Tunero schreibt ihn für physische Ethernet-Adapter und startet sie neu. Rückgängig machen stellt den vorherigen Zustand wieder her.

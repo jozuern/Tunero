@@ -4,7 +4,7 @@
 Schaltet „Zeigerbeschleunigung verbessern“ ab. Dieselbe Handbewegung bewegt den Zeiger dann immer gleich weit.
 
 ## So funktioniert es
-Ist die Option an, beschleunigt Windows den Zeiger: Bewegst du die Maus schneller als zwei Schwellenwerte, vervielfacht Windows die Strecke [2]. Die App setzt MouseSpeed (die Beschleunigungsstufe), MouseThreshold1 und MouseThreshold2 in deinem Benutzerprofil auf 0 und übernimmt sie in die laufende Sitzung [1]. In Windows heißt die Option „Zeigerbeschleunigung verbessern“ und liegt unter Einstellungen > Bluetooth & Geräte > Maus > Zusätzliche Mausoptionen, im Dialog Eigenschaften von Maus auf der Registerkarte Zeigeroptionen.
+Ist die Option an, beschleunigt Windows den Zeiger: Bewegst du die Maus schneller als zwei Schwellenwerte, vervielfacht Windows die Strecke [2]. Die App setzt MouseSpeed (die Beschleunigungsstufe), MouseThreshold1 und MouseThreshold2 in deinem Benutzerprofil auf 0 und übernimmt sie in die laufende Sitzung [1]. In Windows heißt die Option „Zeigerbeschleunigung verbessern“ und liegt unter Einstellungen > Bluetooth & Geräte > Maus > Zusätzliche Mauseinstellungen, im Dialog Eigenschaften von Maus auf der Registerkarte Zeigeroptionen.
 
 ## Warum es helfen kann
 In Spielen, die den Windows-Zeiger nutzen (viele Strategiespiele, ältere Spiele, Menüs), macht eine gleichbleibende Skalierung das Zielen berechenbar.

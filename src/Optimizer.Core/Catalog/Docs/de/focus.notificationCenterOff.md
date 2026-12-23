@@ -4,7 +4,7 @@
 Entfernt das Benachrichtigungscenter aus dem Infobereich der Taskleiste. Benachrichtigungen, die eintreffen, während du weg bist, kannst du später nicht nachlesen.
 
 ## So funktioniert es
-Die Richtlinie „Benachrichtigungen und Info-Center entfernen“ (DisableNotificationCenter = 1) entfernt Benachrichtigungen und Info-Center aus dem Infobereich am rechten Ende der Taskleiste [1]. Du siehst Benachrichtigungen, solange sie eingeblendet sind, verpasste kannst du nicht mehr nachlesen [1]. Die Änderung greift nach einem Neustart [1].
+Die Richtlinie „Benachrichtigungs- und Info-Center entfernen“ (DisableNotificationCenter = 1) entfernt Benachrichtigungen und Info-Center aus dem Infobereich am rechten Ende der Taskleiste [1]. Du siehst Benachrichtigungen, solange sie eingeblendet sind, verpasste kannst du nicht mehr nachlesen [1]. Die Änderung greift nach einem Neustart [1].
 
 ## Warum es helfen kann
 Ein Bereich weniger, der sich versehentlich öffnet, etwa auf einem Touchscreen oder durch einen Fehlklick im Spiel.

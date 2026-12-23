@@ -368,6 +368,23 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
         Assert.True(new Condition { Not = new Condition { Fact = "os.edition", Exists = true } }.Evaluate(new Facts()));
     }
 
+    /// <summary>
+    /// Microsoft lists every policy under these two keys for Pro, Enterprise and Education only, so a tweak that writes
+    /// them is not offered on Home, and its page names the editions.
+    /// </summary>
+    [Fact]
+    public void AppPrivacyAndWindowsAiPoliciesAreNotOfferedOnHome()
+    {
+        string[] keys = [@"SOFTWARE\Policies\Microsoft\Windows\AppPrivacy", @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI"];
+        var tweaks = Tweaks.Where(t => t.Actions.OfType<RegistryAction>().Any(a => keys.Contains(a.Path, StringComparer.OrdinalIgnoreCase))).ToList();
+        Assert.NotEmpty(tweaks);
+        var home = new Facts().Set("os.build", 26300).Set("os.edition", "Core");
+        Assert.Empty(tweaks.Where(t => TweakEngine.AppliesTo(t, home)).Select(t => t.Id));
+        Assert.Empty(tweaks.SelectMany(t => DocStore.Languages.Select(lang => (t, lang)))
+            .Where(x => !(DocStore.Get(x.t.DocId, x.lang)?.Raw ?? "").Contains(x.lang == "de" ? "Enterprise und Education" : "Enterprise and Education", StringComparison.Ordinal))
+            .Select(x => $"{x.lang}/{x.t.Id}"));
+    }
+
     [Fact]
     public void AGuardThatCannotBeCheckedBlocks()
     {

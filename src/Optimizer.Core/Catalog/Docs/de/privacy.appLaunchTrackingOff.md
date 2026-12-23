@@ -4,7 +4,7 @@
 Windows verfolgt nicht mehr, welche Apps du startest, um Start und Suchergebnisse zu verbessern.
 
 ## So funktioniert es
-Das ist der Schalter „Windows erlauben, Start- und Suchergebnisse durch Nachverfolgen von App-Starts zu verbessern“ unter Einstellungen > Datenschutz und Sicherheit > Allgemein [1].
+Das ist der Schalter „Lassen Sie Windows die Start- und Suchergebnisse verbessern, indem Sie App-Starts verfolgen“ unter Einstellungen > Datenschutz und Sicherheit > Empfehlungen und Angebote (in älteren Versionen: Allgemein) [1].
 
 ## Warum es helfen kann
 Windows hält weniger darüber fest, welche Apps du nutzt. Kein messbarer Einfluss auf die Leistung.

@@ -1,7 +1,7 @@
 # Energiemodus: Beste Energieeffizienz
 
 ## Zusammenfassung
-Setzt den Windows-Energiemodus (Einstellungen > System > Energie) auf „Beste Energieeffizienz“. Der Prozessor bevorzugt Effizienz statt Tempo, das senkt Wärme und Lüfterlärm.
+Setzt den Windows-Energiemodus (Einstellungen > System > Leistung) auf „Beste Energieeffizienz“. Der Prozessor bevorzugt Effizienz statt Tempo, das senkt Wärme und Lüfterlärm.
 
 ## So funktioniert es
 Energiemodi sind Overlays auf dem Plan „Ausbalanciert“, die Hersteller und Windows auf Effizienz oder Leistung abstimmen [1]. Tunero wählt „Beste Energieeffizienz“ über die Windows-Schnittstelle für Energiemodi (PowerSetActiveOverlayScheme), die auch die Einstellungsseite nutzt. Microsoft dokumentiert diese Schnittstelle nicht. Den Modus gibt es nur mit dem Plan „Ausbalanciert“, deshalb gilt der Tweak nur dann.

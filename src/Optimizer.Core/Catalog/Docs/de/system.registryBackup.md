@@ -10,7 +10,7 @@ Seit Windows 10 Version 1803 sichert Windows die Registry-Strukturen nicht mehr 
 Eine Kopie der Registry-Strukturen ist ein weiterer Weg zurück, wenn die Registry beschädigt wird, neben Wiederherstellungspunkten und den Sicherungen von Tunero.
 
 ## Belege
-Microsoft dokumentiert die Einstellung und die Sicherungsaufgabe [1]. Der Artikel gilt für Windows 10. Dass es unter Windows 11 genauso funktioniert, bestätigt Microsoft nicht, es ist Teil des VM-Testplans von Tunero. Für die Wiederherstellung einer beschädigten Registry empfiehlt Microsoft Wiederherstellungspunkte [1].
+Microsoft dokumentiert die Einstellung und die Sicherungsaufgabe [1]. Der Artikel gilt für Windows 10. Dass es unter Windows 11 genauso funktioniert, bestätigt Microsoft nicht, und Tunero hat es noch nicht getestet. Für die Wiederherstellung einer beschädigten Registry empfiehlt Microsoft Wiederherstellungspunkte [1].
 
 ## Nachteile & Risiken
 Die Kopien brauchen Speicherplatz. Microsoft hat die Sicherung abgeschaltet, um den Platzbedarf von Windows zu verringern [1]. Das Zurückspielen aus RegBack ist ein manueller Schritt in der Windows-Wiederherstellungsumgebung. Rückgängig machen entfernt die Einstellung. Die Aufgabe RegIdleBackup und schon angelegte Kopien bleiben eventuell erhalten.

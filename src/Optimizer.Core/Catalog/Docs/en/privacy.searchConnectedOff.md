@@ -4,7 +4,7 @@
 Search no longer uses your location. On Enterprise and Education it also stops web search; on Pro use "Web results in Start search off" for that. Pro, Enterprise and Education.
 
 ## How it works
-Three Windows Search policies Microsoft lists for limiting connections: "Do not allow web search" (DisableWebSearch = 1), "Don't search the web or display web results in Search" (ConnectedSearchUseWeb = 0) and "Allow search to use location" set to 0 [1][2]. Microsoft lists "Don't search the web or display web results in Search" for Enterprise and Education only, not for Pro [2]. "Do not allow web search" appears only in Microsoft's connection guide for Enterprise [1], so on Pro only "Allow search to use location" is documented to apply [2]. To remove web results from Start search on Pro too, use the tweak "Web results in Start search off".
+Three Windows Search policies Microsoft lists for limiting connections: "Do not allow web search" (DisableWebSearch = 1), "Don't search the web or display web results in Search" (ConnectedSearchUseWeb = 0) and "Allow search and Cortana to use location" set to 0 [1][2]. Microsoft lists "Don't search the web or display web results in Search" for Enterprise and Education only, not for Pro [2]. "Do not allow web search" appears only in Microsoft's connection guide for Enterprise [1], so on Pro only "Allow search and Cortana to use location" is documented to apply [2]. To remove web results from Start search on Pro too, use the tweak "Web results in Start search off".
 
 ## Why it can help
 On Enterprise and Education, what you type into Search stays on the PC. On all three editions, Search cannot use your location for results.

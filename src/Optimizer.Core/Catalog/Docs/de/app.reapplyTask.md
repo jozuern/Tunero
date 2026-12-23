@@ -9,7 +9,7 @@ Beim Einschalten legt Tunero für dein Konto eine geplante Aufgabe im Ordner Tun
 Einrichten lässt sich die Aufgabe nur, wenn Tunero in einem Ordner liegt, den nur Administratoren ändern können (Programme oder eine Installation von winget oder Chocolatey für alle Benutzer). Die Aufgabe startet die Datei nämlich ohne Nachfrage mit Administratorrechten, und eine Datei im Download-Ordner könnte jedes Programm austauschen, das du startest.
 
 ## Warum es helfen kann
-Ein Funktionsupdate oder eine Reparatur von Windows kann Werte auf Windows-Standards zurücksetzen. Ohne die Aufgabe zeigt dir die Übersicht das erst beim nächsten Öffnen von Tunero als zurückgesetzt. Mit ihr sind die Werte ohne dein Zutun wieder da.
+Ein Windows-Update kann Werte auf Windows-Standards zurücksetzen. Ohne die Aufgabe zeigt dir die Übersicht das erst beim nächsten Öffnen von Tunero als zurückgesetzt. Mit ihr sind die Werte ohne dein Zutun wieder da. Nach einer Reparatur, bei der die Windows-Version gleich bleibt, wendet die Aufgabe nichts an, und die Übersicht zeigt die Änderungen als zurückgesetzt.
 
 ## Belege
 Keine eigene Wirkung auf die Leistung: Sie erhält nur die Wirkung der Änderungen, die du schon gewählt hast. Der Lauf dauert nach der Anmeldung einige Sekunden, etwa so lange wie eine Prüfung.

@@ -7,7 +7,7 @@ Runs the part of Microsoft Defender that inspects file contents in a separate sa
 Microsoft documents the system-wide environment variable MP_FORCE_USE_SANDBOX = 1 followed by a restart; afterwards a content process MsMpEngCP.exe runs next to MsMpEng.exe [1]. Defender has to be in active mode [1].
 
 ## Why it can help
-Attackers have found ways to exploit Defender's content parsers; in the sandbox such a flaw cannot reach the rest of the system [1].
+Security researchers have found ways an attacker could exploit Defender's content parsers; in the sandbox such a flaw cannot reach the rest of the system [1].
 
 ## Evidence
 Documented by Microsoft [1]. Sandboxing runs an additional process next to the antivirus engine [1].

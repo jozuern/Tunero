@@ -16,7 +16,7 @@ NVIDIA dokumentiert diesen Wert für Windows 11 [1]. Microsoft dokumentiert ihn 
 Der Compositor hat mehr zu tun, was den Stromverbrauch erhöhen kann, etwa bei der Videowiedergabe [1]. Neustart nötig.
 
 ## Wann du es nicht nutzen solltest
-Nur bei Flackern oder schwarzen Blitzen. Aktualisiere vorher Grafiktreiber und Windows: NVIDIA nennt verbesserte MPO-Unterstützung ab Treiber-Release 610 mit Windows-Build 26100.7705 oder 26200.7705 und neuer [1].
+Wenn nichts flackert und keine schwarzen Blitze auftreten, brauchst du es nicht. Sonst aktualisiere zuerst Grafiktreiber und Windows: NVIDIA nennt verbesserte MPO-Unterstützung ab Treiber-Release 610 mit Windows-Build 26100.7705 oder 26200.7705 und neuer [1].
 
 ## Quellen
 1. https://nvidia.custhelp.com/app/answers/detail/a_id/5157

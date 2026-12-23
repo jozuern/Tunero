@@ -4,7 +4,7 @@
 Auf diesem PC kann niemand über Einladungen der Windows-Remoteunterstützung um Hilfe bitten oder Hilfe anbieten. Die App Remotehilfe ist davon getrennt. Pro, Enterprise und Education.
 
 ## So funktioniert es
-Ist die Richtlinie „Remoteunterstützung anfordern“ deaktiviert (fAllowToGetHelp = 0), können Benutzer nicht per E-Mail oder Dateiübertragung um Hilfe bitten, und Chatprogramme können keine Verbindungen zu diesem PC zulassen [1].
+Ist die Richtlinie „‚Angeforderte Remoteunterstützung‘ konfigurieren“ deaktiviert (fAllowToGetHelp = 0), können Benutzer nicht per E-Mail oder Dateiübertragung um Hilfe bitten, und Chatprogramme können keine Verbindungen zu diesem PC zulassen [1].
 
 ## Warum es helfen kann
 Ein Weg weniger, über den sich jemand mit diesem PC verbinden kann, etwa nachdem er dich zu einer Einladung überredet hat.

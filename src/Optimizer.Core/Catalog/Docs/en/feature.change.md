@@ -10,7 +10,7 @@ The app runs DISM to enable or disable the feature [1]. Turning a feature off ke
 Features you do not use (for example SMB 1.0) are one less thing that can be attacked. Turning off hypervisor features (Hyper-V, Virtual Machine Platform, Sandbox) stops the hypervisor from starting, unless memory integrity or another feature still needs it.
 
 ## Evidence
-Most features have no effect on games. The hypervisor ones can, depending on the processor and whether memory integrity is on.
+Most features have no effect on games. Whether the hypervisor alone costs frame rate is disputed: ComputerBase measured no difference [3], Tom's Hardware 4 to 5 % on average [4]. Memory integrity, which needs the hypervisor, costs more on older processors [2].
 
 ## Trade-offs & risks
 Programs that need the feature stop working (for example WSL, virtual machines, old games without DirectPlay).
@@ -20,3 +20,6 @@ If a program you use needs the feature.
 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/enable-or-disable-windows-features-using-dism
+2. https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity
+3. https://www.computerbase.de/artikel/betriebssysteme/windows-11-ul-benchmarks-weist-auf-leistungsverlust-durch-vbs-hin.78126/
+4. https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security
