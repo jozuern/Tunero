@@ -256,6 +256,7 @@
         ]
       },
       "risk": "safe",
+      "signOut": true,
       "actions": [
         {
           "type": "registry",

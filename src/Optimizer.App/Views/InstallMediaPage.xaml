@@ -91,7 +91,7 @@
                           MinWidth="240" AutomationProperties.Name="{l:Tr Media_Edition}" />
             </ui:CardControl>
 
-            <!-- 3. Changes and Expert options: each a switch with On or Off left of it as everywhere else (SettingSwitch), its
+            <!-- 3. Changes and risky options: each a switch with On or Off left of it as everywhere else (SettingSwitch), its
                  options or details folded below. The summary left of the switch says what is on ("Apps to remove: 18"), or why
                  the switch cannot be used. -->
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Media_ChangesTitle}" />

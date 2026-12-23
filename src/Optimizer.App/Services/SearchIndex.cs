@@ -83,7 +83,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Tool, "Network", "Net_Benchmark", "Net_BenchmarkHint", ["dns speed", "dns test", "namebench"]),
             (SearchKind.Tool, "Network", "Net_GameProfiles", "Net_GameProfilesHint", ["nvidia profile", "per game", "pro spiel"]),
             (SearchKind.Tool, "Cleanup", "Cleanup_Title", "Cleanup_Hint", ["temp", "temp files", "junk", "disk cleanup", "clean up", "free up space", "disk full", "recycle bin", "temporär", "temporäre dateien", "datenträger bereinigen", "aufräumen", "platz schaffen", "speicherplatz", "festplatte voll", "papierkorb", "müll", "löschen"]),
-            (SearchKind.Tool, "Cleanup", "Cleanup_ComponentTitle", "Cleanup_ComponentHint", ["winsxs", "component store", "komponentenspeicher"]),
+            (SearchKind.Tool, "Cleanup", "Cleanup_ComponentTitle", "Cleanup_ComponentHint", ["winsxs", "component store", "komponentenspeicher", "dism", "startcomponentcleanup"]),
             (SearchKind.Tool, "Debloat", "Debloat_Title", "Debloat_Hint", ["bloatware", "preinstalled apps", "remove apps", "ads", "apps entfernen", "apps löschen", "vorinstalliert", "werbung"]),
             (SearchKind.Tool, "Debloat", "Debloat_OneDriveTitle", null, ["onedrive", "uninstall onedrive"]),
             (SearchKind.Tool, "Debloat", "Debloat_EdgeTitle", "Debloat_EdgeText", ["edge", "microsoft edge", "uninstall edge", "edge entfernen", "edge deinstallieren", "browser"]),

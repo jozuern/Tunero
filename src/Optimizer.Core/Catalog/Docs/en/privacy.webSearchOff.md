@@ -4,7 +4,7 @@
 Start menu search shows only results from this PC. Microsoft documents this policy only for File Explorer, so the effect on Start is not confirmed by Microsoft.
 
 ## How it works
-The user policy "Turn off display of recent search entries in the File Explorer search box" is turned on [1]. Microsoft documents it only for File Explorer, where recent searches are no longer shown or saved. On Windows 11 it also removes web results and suggestions from the Start menu search, which Microsoft does not document. The documented policy "Don't search the web or display web results in Search" works only on Enterprise and Education [2].
+The user policy "Turn off display of recent search entries in the File Explorer search box" is turned on [1]. Microsoft documents it only for File Explorer, where recent searches are no longer shown or saved. On Windows 11 it also removes web results and suggestions from the Start menu search, which Microsoft does not document. The documented policy "Don't search the web or display web results in Search" works only on Enterprise and Education [2]. The change shows after you sign out and in again.
 
 ## Why it can help
 Less data leaves this PC. No measurable effect on performance.

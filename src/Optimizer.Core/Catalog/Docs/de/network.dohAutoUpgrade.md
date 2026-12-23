@@ -10,7 +10,7 @@ Windows kennt die DNS-über-HTTPS-Adressen (DoH) dieser Anbieter. Mit AutoUpgrad
 Deine DNS-Anfragen sind verschlüsselt. Das Netz, in dem du gerade bist (öffentliches WLAN, dein Provider), kann weder mitlesen noch verändern, welche Seiten du öffnest.
 
 ## Belege
-Microsoft beschreibt die Funktion [1][2]. DoH baut zu jedem Server eine HTTPS-Verbindung auf. DNS hilft nur beim Finden von Servern, Ping und Framerate in Spielen bleiben gleich.
+Microsoft beschreibt die Funktion [1][2]. In unserem Test unter Windows 11 meldete Windows AutoUpgrade für alle sechs Server als aktiv, die Einstellungen zeigten den Server aber weiter als unverschlüsselt, und am Datenverkehr ließ sich nicht erkennen, ob die Anfragen verschlüsselt waren. Deshalb ist der Tweak noch eine Vorschau, und bei dir können die Einstellungen dasselbe anzeigen. DoH baut zu jedem Server eine HTTPS-Verbindung auf. DNS hilft nur beim Finden von Servern, Ping und Framerate in Spielen bleiben gleich.
 
 ## Nachteile & Risiken
 Sperrt ein Netz DoH und erlaubt der Server keinen Rückfall auf normales DNS, werden keine Namen mehr aufgelöst, bis du die Änderung rückgängig machst oder andere DNS-Server wählst. Ist keiner dieser Anbieter als DNS-Server eingetragen, ändert sich nichts.

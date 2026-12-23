@@ -17,6 +17,8 @@
 - **Mouse wheel:** over a closed drop-down it scrolls the page instead of changing the value.
 - **Tweaks:** Select mode has check boxes on closed groups.
 - **Windows install media:** Resume keeps the image of the saved build, a second build asks before it replaces an ISO, and a lost connection or a full drive is named as the reason.
+- **Tweaks** are applied, not turned on: the buttons say Apply, also where a title ends in "off".
+- **Graphics cards:** Radeon R9 Fury, R9 Nano and AI PRO count as graphics cards.
 
 ## 1.8.5
 

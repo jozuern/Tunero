@@ -79,10 +79,10 @@ public sealed class TweakItemViewModel : InspectorItem
         // A setting this app cannot change here (not readable, set by a policy, not for this PC) gets words instead of a
         // switch that is greyed out without a reason, as a setting made outside this app does.
         IsLocked = !canChange;
-        // The details pane names the state in the row's words ("Already set", not "On"): the note under it says why. A
-        // setting that is only partly on keeps "Partly on" there: it can still be turned on (the row offers Turn on).
-        // A setting that is partly on says so in the row too, with what Turn on does: "Already set" with a note that the
-        // app leaves it as it is read as a contradiction next to the Turn on button.
+        // The details pane names the state in the row's words ("Already set", not "Applied"): the note under it says why. A
+        // setting that is only partly on keeps "Partly applied" there: the rest can still be applied (the row offers Apply).
+        // A setting that is partly on says so in the row too, with what Apply does: "Already set" with a note that the
+        // app leaves it as it is read as a contradiction next to the Apply button.
         var partial = status.State == TweakState.Partial;
         if (IsSetOutside && !partial) StatusText = Loc.Instance["Tweak_AlreadyOnShort"];
         // Set outside Tunero, so there is no original to restore: the values Windows ships with, where a source states them.
@@ -175,7 +175,7 @@ public sealed class TweakItemViewModel : InspectorItem
     /// What a picked row adds to the selection, and for a row that cannot be picked, why. Several at once go through
     /// the batch, which takes only what Apply recommended takes; the rest keeps its own confirmation (its switch). A
     /// change this app made can always be undone with the others. Missing admin rights block every row alike, as for
-    /// the group's Turn on: the page says so once.
+    /// the group's Apply: the page says so once.
     /// </summary>
     /// <param name="onlyAdminMissing">No hard block besides missing administrator rights.</param>
     /// <param name="why">The row's own words for why it cannot be changed: its block, or the tip in place of its switch.</param>

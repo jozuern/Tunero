@@ -51,7 +51,7 @@ public sealed partial class InstallMediaViewModel
     /// Developer aid: the sample catalog instead of Microsoft's, a sample own ISO, and a build that only shows its stages,
     /// then a sample failure and the next time a sample success. Nothing goes to the network, attaches or runs.
     /// <paramref name="show"/>, comma-separated: "fail" or "done" shows that result at once, "expand" unfolds the change
-    /// cards, "progress" starts a build that stays in the middle of Apps (the stage list mid-build), "review" turns on the Expert option that warns in the review, "iso" chooses the sample own ISO, "umlaut" types an account name Setup cannot create, "cleanup" shows the Build card while the start cleanup
+    /// cards, "progress" starts a build that stays in the middle of Apps (the stage list mid-build), "review" turns on the risky option that warns in the review, "iso" chooses the sample own ISO, "umlaut" types an account name Setup cannot create, "cleanup" shows the Build card while the start cleanup
     /// runs, "dropped" shows the note about remembered choices that no longer fit, "smaller" chooses Smaller ISO and "gaming" the Gaming preset (for screenshots),
     /// "resume" offers a sample saved build (the info bar with Resume and Discard; Resume runs the stages from Files on),
     /// "resumefail" shows a failure in the ISO stage that left the saved build (the failure card with Resume), "resumed" the

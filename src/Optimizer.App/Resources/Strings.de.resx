@@ -18,7 +18,7 @@
   <data name="Advisor_Title" xml:space="preserve"><value>Manuelle Prüfungen</value></data>
   <data name="Advisor_Hint" xml:space="preserve"><value>Das kann Tunero nicht selbst ändern: in Windows, im BIOS oder an der Hardware.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>Systeminfo</value></data>
-  <data name="Hw_Hint" xml:space="preserve"><value>Alles, was der Scan ausgelesen hat. Es wurde nichts geändert.</value></data>
+  <data name="Hw_Hint" xml:space="preserve"><value>Hardware und Windows dieses PCs, Stand des letzten Scans. Technische Details ergänzt IDs und Rohwerte.</value></data>
   <data name="Hw_Os" xml:space="preserve"><value>Windows</value></data>
   <data name="Hw_BuildNumber" xml:space="preserve"><value>Build {0}</value></data>
   <data name="Hw_Cpu" xml:space="preserve"><value>CPU</value></data>
@@ -85,7 +85,7 @@
   <data name="Tweaks_Summary" xml:space="preserve"><value>{0} Tweaks</value></data>
   <data name="Tweaks_SummaryShown" xml:space="preserve"><value>{0} von {1} Tweaks angezeigt</value></data>
   <data name="Tweaks_SummaryOne" xml:space="preserve"><value>1 Tweak</value></data>
-  <data name="Tweak_TurnOn" xml:space="preserve"><value>Einschalten</value></data>
+  <data name="Tweak_TurnOn" xml:space="preserve"><value>Anwenden</value></data>
   <data name="Tweak_Undo" xml:space="preserve"><value>Rückgängig</value></data>
   <data name="Tweak_Reapply" xml:space="preserve"><value>Erneut anwenden</value></data>
   <data name="Fix_Apply" xml:space="preserve"><value>Beheben</value></data>
@@ -103,7 +103,7 @@
   <data name="Result_UndoAll" xml:space="preserve"><value>Rückgängig gemachte Änderungen: {0}.</value></data>
   <data name="Changes_Title" xml:space="preserve"><value>Änderungen</value></data>
   <data name="Changes_Hint" xml:space="preserve"><value>Jede Einstellung, die Tunero geändert hat, mit den Originalwerten, die Rückgängig wiederherstellt.</value></data>
-  <data name="Changes_Empty" xml:space="preserve"><value>Noch keine Änderungen. Was du unter Übersicht, Tweaks oder Autostart einschaltest, erscheint hier.</value></data>
+  <data name="Changes_Empty" xml:space="preserve"><value>Noch keine Änderungen. Jede Einstellung, die Tunero an diesem PC ändert, erscheint hier.</value></data>
   <data name="Changes_UndoAll" xml:space="preserve"><value>Alles rückgängig</value></data>
   <data name="Changes_Entries" xml:space="preserve"><value>{0} Werte</value></data>
   <data name="Changes_EntriesOne" xml:space="preserve"><value>1 Wert</value></data>
@@ -149,7 +149,7 @@
   <data name="Rp_AskTitle" xml:space="preserve"><value>Zusätzlich einen Wiederherstellungspunkt erstellen?</value></data>
   <data name="Rp_AskText" xml:space="preserve"><value>Tunero sichert jeden Wert, den es ändert, selbst. Rückgängig auf der Seite Änderungen funktioniert also in jedem Fall. Windows kann zusätzlich einen Wiederherstellungspunkt anlegen, eine zweite Sicherung für den Notfall. Dafür braucht es den Computerschutz. Der ist für das Systemlaufwerk ausgeschaltet; eingeschaltet belegt er bis zu 5 % davon.</value></data>
   <data name="Rp_Enable" xml:space="preserve"><value>Computerschutz einschalten</value></data>
-  <data name="Rp_Continue" xml:space="preserve"><value>Trotzdem fortfahren</value></data>
+  <data name="Rp_Continue" xml:space="preserve"><value>Ohne fortfahren</value></data>
   <data name="Rp_FailedTitle" xml:space="preserve"><value>Kein Wiederherstellungspunkt</value></data>
   <data name="Rp_FailedText" xml:space="preserve"><value>Windows hat diesmal keinen Wiederherstellungspunkt erstellt, obwohl der Computerschutz an ist. Die eigene Sicherung von Tunero stellt trotzdem jeden geänderten Wert wieder her. Ohne Wiederherstellungspunkt fortfahren?</value></data>
   <data name="UndoAll_Title" xml:space="preserve"><value>Alle Änderungen rückgängig machen?</value></data>
@@ -295,7 +295,7 @@
     <value>Apps entfernen</value>
   </data>
   <data name="Debloat_Hint" xml:space="preserve">
-    <value>Vorinstallierte Apps, die du entfernen kannst. Tunero bietet nur Apps aus einer geprüften Liste an, nie Teile von Windows. Apps, die installierte Spiele brauchen, bleiben gesperrt.</value>
+    <value>Vorinstallierte Apps, die du entfernen kannst, aus einer geprüften Liste, nie Teile von Windows. Nicht geprüfte Apps erscheinen nur, wenn du sie einblendest. Apps, die installierte Spiele brauchen, bleiben gesperrt.</value>
   </data>
   <data name="Debloat_Empty" xml:space="preserve">
     <value>Keine der Apps aus der Liste ist installiert.</value>
@@ -399,7 +399,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
 {0}</value>
   </data>
   <data name="Cleanup_Done" xml:space="preserve">
-    <value>{0} freigegeben. Übersprungen (in Benutzung): {1}.</value>
+    <value>{0} freigegeben. Übersprungen (in Benutzung oder geschützt): {1}.</value>
   </data>
   <data name="Cleanup_More" xml:space="preserve">
     <value>Weitere Bereinigung</value>
@@ -409,7 +409,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Ersetzte Windows-Komponenten</value>
   </data>
   <data name="Cleanup_ComponentHint" xml:space="preserve">
-    <value>Alte Versionen von Windows-Teilen, die Updates ersetzt haben (DISM StartComponentCleanup).</value>
+    <value>Alte Versionen von Windows-Teilen, die Updates ersetzt haben.</value>
   </data>
   <data name="Cleanup_ComponentLasting" xml:space="preserve"><value>Danach kannst du die bisher installierten Updates nicht mehr deinstallieren.</value></data>
   <data name="Cleanup_ComponentText" xml:space="preserve">
@@ -421,14 +421,14 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Cache der Übermittlungsoptimierung (Delivery Optimization)</value>
   </data>
   <data name="Cleanup_DoHint" xml:space="preserve">
-    <value>Updatedateien, die Windows aufbewahrt, um sie mit anderen PCs zu teilen. Du kannst sie gefahrlos löschen, Windows lädt bei Bedarf neu.</value>
+    <value>Updatedateien, die Windows aufbewahrt, um sie mit anderen PCs zu teilen. Du kannst sie gefahrlos löschen, Windows lädt sie bei Bedarf erneut herunter.</value>
   </data>
   <data name="Cleanup_DoRunName" xml:space="preserve"><value>Cache der Übermittlungsoptimierung bereinigen</value></data>
   <data name="Cleanup_DoDone" xml:space="preserve"><value>Cache der Übermittlungsoptimierung bereinigt.</value></data>
   <data name="Startup_Title" xml:space="preserve">
     <value>Autostart</value>
   </data>
-  <data name="Startup_Hint" xml:space="preserve"><value>Was mit Windows startet oder von selbst läuft. Jede Änderung lässt sich rückgängig machen.</value></data>
+  <data name="Startup_Hint" xml:space="preserve"><value>Was ohne dein Zutun läuft: bei der Anmeldung, nach Zeitplan oder im Hintergrund. Jede Änderung lässt sich rückgängig machen.</value></data>
   <data name="Startup_AllKinds" xml:space="preserve">
     <value>Alle Orte</value>
   </data>
@@ -438,7 +438,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Startup_SummaryChecking" xml:space="preserve"><value>Tunero prüft die Signaturen, blendet dann die Windows-Einträge aus und zählt, was auffällig ist.</value></data>
   <data name="Startup_Loading" xml:space="preserve"><value>Tunero liest die Einträge und prüft ihre Signaturen. Danach sortiert sich die Liste neu.</value></data>
   <data name="Startup_NoPublisher" xml:space="preserve">
-    <value>Kein Herausgeber</value>
+    <value>Herausgeber unbekannt</value>
   </data>
   <data name="Startup_NoPublisherLine" xml:space="preserve"><value>kein Herausgeber</value></data>
   <data name="Startup_UnknownProgramLine" xml:space="preserve"><value>Programm nicht bekannt</value></data>
@@ -484,7 +484,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Dienste &amp; Aufgaben</value>
   </data>
   <data name="Svc_Hint" xml:space="preserve">
-    <value>Dienste und Aufgaben, die zu festen Zeiten oder bei Ereignissen laufen. Die meisten müssen hier nie etwas ändern.</value>
+    <value>Hintergrunddienste und Aufgaben nach Zeitplan oder Ereignis. Meist musst du hier nichts ändern.</value>
   </data>
   <data name="Svc_TabServices" xml:space="preserve">
     <value>Dienste</value>
@@ -500,7 +500,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Alle Windows-Dienste zeigen</value>
   </data>
   <data name="Svc_Rules" xml:space="preserve">
-    <value>Automatisch: Start mit Windows. Automatisch (verzögert): kurz danach. Manuell: nur, wenn ein Programm den Dienst braucht. Deaktiviert: nie. Die eigenen Dienste von Windows sind gesperrt, außer denen, die Tunero erklärt: Sie lassen sich auf Manuell stellen. Bei Diensten anderer Hersteller ist jeder Starttyp möglich.</value>
+    <value>Automatisch: Start mit Windows. Automatisch (verzögert): kurz danach. Manuell: nur, wenn ein Programm den Dienst braucht. Deaktiviert: nie. Von den eigenen Diensten von Windows lassen sich nur die ändern, die Tunero erklärt, und nur auf Manuell. Bei Diensten anderer Hersteller ist jeder Starttyp möglich.</value>
   </data>
   <data name="Svc_ReadOnly" xml:space="preserve">
     <value>Hier nicht änderbar</value>
@@ -508,7 +508,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Svc_Warn" xml:space="preserve">
     <value>Lies zuerst den Hinweis links.</value>
   </data>
-  <data name="Svc_AlreadyManual" xml:space="preserve"><value>Steht schon auf Manuell</value></data>
+  <data name="Svc_AlreadyManual" xml:space="preserve"><value>Hier ist nur Manuell möglich</value></data>
   <data name="Svc_Running" xml:space="preserve">
     <value>läuft</value>
   </data>
@@ -626,7 +626,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   </data>
   <data name="Nav_Storage" xml:space="preserve"><value>Speicher</value></data>
   <data name="Storage_PageTitle" xml:space="preserve"><value>Speicher</value></data>
-  <data name="Storage_PageHint" xml:space="preserve"><value>Was auf einem Laufwerk Platz belegt: Ordner, Dateitypen, die größten und doppelte Dateien.</value></data>
+  <data name="Storage_PageHint" xml:space="preserve"><value>Was auf einem Laufwerk Platz belegt: Ordner, Dateitypen, die größten Dateien und doppelte Dateien.</value></data>
   <data name="Storage_CleanupLink" xml:space="preserve"><value>Temporäre Dateien löschen oder Papierkorb leeren unter Bereinigen</value></data>
   <data name="Storage_DuplicateGroup" xml:space="preserve"><value>{0} identische Kopien zu je {1}: {2} lassen sich freigeben. Behalte mindestens eine.</value></data>
   <data name="Storage_RecycledAll" xml:space="preserve"><value>In den Papierkorb verschoben: {0} ({1}). Frei wird der Platz erst, wenn du den Papierkorb leerst, zum Beispiel unter Bereinigen.</value></data>
@@ -639,6 +639,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Storage_ResultLost" xml:space="preserve"><value>{0}. {1:N0} Ordner oder Einträge konnten nicht gelesen werden</value></data>
   <data name="Storage_ResultLostOne" xml:space="preserve"><value>{0}. 1 Ordner oder Eintrag konnte nicht gelesen werden</value></data>
   <data name="Storage_ResultCloud" xml:space="preserve"><value>{0}. Nicht mitgezählt: {1} in {2:N0} Dateien, die nur online in OneDrive oder einem anderen Cloud-Ordner liegen und auf diesem PC keinen Platz belegen</value></data>
+  <data name="Storage_ResultCloudOne" xml:space="preserve"><value>{0}. Nicht mitgezählt: {1} in 1 Datei, die nur online in OneDrive oder einem anderen Cloud-Ordner liegt und auf diesem PC keinen Platz belegt</value></data>
   <data name="Storage_TabFolders" xml:space="preserve"><value>Ordner</value></data>
   <data name="Storage_TabTypes" xml:space="preserve"><value>Dateitypen</value></data>
   <data name="Storage_TabLargest" xml:space="preserve"><value>Größte Dateien</value></data>
@@ -1124,7 +1125,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Startet einen Skript-Host (PowerShell, cmd, mshta oder ähnlich). Das Programm selbst ist von Microsoft signiert, aber die Befehlszeile bestimmt, was ausgeführt wird: Schadsoftware startet oft so, manche seriösen Tools auch. Prüfe den Befehl: Wenn du nicht weißt, was er startet, suche online danach, bevor du den Eintrag behältst.</value>
   </data>
   <data name="Result_NoRestorePoint" xml:space="preserve">
-    <value>Es ließ sich kein Wiederherstellungspunkt erstellen, deshalb wurde nichts geändert. Versuche es gleich noch einmal oder wähle „Trotzdem fortfahren“ (die Sicherung der Originalwerte wird in jedem Fall angelegt).</value>
+    <value>Es ließ sich kein Wiederherstellungspunkt erstellen, deshalb wurde nichts geändert. Versuche es gleich noch einmal oder wähle „Ohne fortfahren“ (die Sicherung der Originalwerte wird in jedem Fall angelegt).</value>
   </data>
   <data name="Storage_RecycleOtherAccount" xml:space="preserve">
     <value>Tunero läuft unter einem anderen Konto ({0}). Dateien und Ordner landen im Papierkorb dieses Kontos, den du von deinem eigenen Konto aus eventuell nicht öffnen kannst. Behandle das wie ein endgültiges Löschen.</value>
@@ -1232,7 +1233,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Rec_AgainstIgnore" xml:space="preserve"><value>Diese Einstellung ignorieren</value></data>
   <data name="Rec_AgainstIgnoreName" xml:space="preserve"><value>{0} ignorieren</value></data>
   <data name="Dash_ScoreHintGoal" xml:space="preserve">
-    <value>100 von 100 heißt: Der Scan hat nichts gefunden, was für dieses Profil zählt. Der Wert gewichtet die Probleme nach ihrer Wirkung auf {0} und steigt, wenn du sie behebst. Eingeschaltete Tweaks bringen von sich aus keine Punkte, und Einstellungen, die gegen das Profil wirken, ziehen keine ab.</value>
+    <value>100 von 100 heißt: Der Scan hat nichts gefunden, was für dieses Profil zählt. Der Wert gewichtet die Probleme nach ihrer Wirkung für das Ziel {0} und steigt, wenn du sie behebst. Angewendete Tweaks bringen von sich aus keine Punkte, und Einstellungen, die gegen das Profil wirken, ziehen keine ab.</value>
   </data>
   <data name="Dash_ScoreHelp" xml:space="preserve">
     <value>So wird die Eignung gezählt</value>
@@ -1256,7 +1257,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Update_Error" xml:space="preserve"><value>GitHub ist nicht erreichbar. Versuch es später noch einmal.</value></data>
   <data name="Update_Open" xml:space="preserve"><value>Download-Seite öffnen</value></data>
   <data name="Vt_GetKey" xml:space="preserve"><value>So bekommst du einen kostenlosen API-Schlüssel</value></data>
-  <data name="Apps_GetAppInstaller" xml:space="preserve"><value>App Installer holen</value></data>
+  <data name="Apps_GetAppInstaller" xml:space="preserve"><value>App-Installer holen</value></data>
   <data name="Update_Install" xml:space="preserve"><value>Jetzt aktualisieren</value></data>
   <data name="Update_ConfirmTitle" xml:space="preserve"><value>Auf Version {0} aktualisieren?</value></data>
   <data name="Update_ConfirmText" xml:space="preserve"><value>Tunero lädt Version {0} aus dem GitHub-Release, prüft, ob der Release-Schlüssel des Projekts sie signiert hat, ersetzt diese exe und startet neu. Deine Änderungen, Sicherungen und Einstellungen bleiben erhalten.</value></data>
@@ -1299,7 +1300,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Result_FailedPartly" xml:space="preserve"><value>Nicht angewendet: {0}. Ein Teil ließ sich nicht zurücksetzen und ist noch geändert, deshalb steht er auf der Seite Änderungen. Nutze dort Rückgängig. Grund: {1}</value></data>
   <data name="Quick_ExplorerTitle" xml:space="preserve"><value>Datei-Explorer neu starten?</value></data>
   <data name="Quick_ExplorerText" xml:space="preserve"><value>Taskleiste, Startmenü und geöffnete Explorer-Fenster schließen sich kurz und öffnen sich wieder. Laufende Kopier- und Verschiebevorgänge im Explorer brechen ab. Andere an diesem PC angemeldete Benutzer sind nicht betroffen.</value></data>
-  <data name="Bench_Low" xml:space="preserve"><value>1 % Low {0} FPS</value></data>
+  <data name="Bench_Low" xml:space="preserve"><value>1-%-Low {0} FPS</value></data>
   <data name="Bench_Fps" xml:space="preserve"><value>{0} FPS</value></data>
   <data name="Bench_Frames" xml:space="preserve"><value>{0:N0} Frames</value></data>
   <data name="Bench_Stopped" xml:space="preserve"><value>Aufzeichnung gestoppt. Dieser Durchlauf wurde nicht übernommen.</value></data>
@@ -1398,7 +1399,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Prio_Title" xml:space="preserve"><value>Startprioritäten für Programme</value></data>
   <data name="Prio_Hint" xml:space="preserve"><value>Windows startet das gewählte Programm jedes Mal mit dieser CPU-Priorität, Tunero muss dafür nicht laufen. Sinnvoll für ein Spiel, das mit ausgelasteten Hintergrundprogrammen um Rechenzeit konkurriert, oder damit sich ein Backup- oder Download-Tool zurückhält.</value></data>
   <data name="Prio_Program" xml:space="preserve"><value>Programmdatei</value></data>
-  <data name="Prio_Warning" xml:space="preserve"><value>Microsoft dokumentiert diese Einstellungen nicht, deshalb tragen die Regeln den Hinweis „Von Microsoft nicht dokumentiert“. Ein Test in einer Windows-11-VM hat gezeigt, dass Windows sie anwendet. Manche Anti-Cheat-Systeme prüfen sie: Startet ein Spiel mit Anti-Cheat nach einer neuen Regel nicht mehr, entferne die Regel hier wieder.</value></data>
+  <data name="Prio_Warning" xml:space="preserve"><value>Manche Anti-Cheat-Systeme prüfen diese Einstellungen. Startet ein Spiel nach einer neuen Regel nicht mehr, entferne die Regel hier wieder. Microsoft dokumentiert die Einstellungen nicht; ein Test unter Windows 11 hat gezeigt, dass Windows sie anwendet.</value></data>
   <data name="Prio_ExePlaceholder" xml:space="preserve"><value>Zum Beispiel game.exe</value></data>
   <data name="Prio_LowIoOption" xml:space="preserve"><value>Niedrige Datenträgerpriorität</value></data>
   <data name="Prio_LowIoHint" xml:space="preserve"><value>Windows führt die Lese- und Schreibzugriffe dieses Programms auf den Datenträger erst nach denen anderer Programme aus. Für Backup- oder Download-Tools, nicht für Spiele.</value></data>
@@ -1432,9 +1433,9 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Nav_GroupMaintain" xml:space="preserve"><value>Pflegen und prüfen</value></data>
   <data name="Nav_GroupAdvanced" xml:space="preserve"><value>Erweitert</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Für diesen PC empfohlen</value></data>
-  <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>An, wirkt aber gegen dieses Profil</value></data>
+  <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>Angewendet, wirkt aber gegen dieses Profil</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Nicht für dieses Profil</value></data>
-  <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} von {0} schon so eingestellt</value></data>
+  <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} von {0} gesetzt</value></data>
   <data name="Tweaks_OpenAll" xml:space="preserve"><value>Alle aufklappen</value></data>
   <data name="Tweaks_CloseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
   <data name="Tweaks_SectionPerformance" xml:space="preserve"><value>Leistung und Energie</value></data>
@@ -1446,11 +1447,11 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Tweaks_SectionBrowser" xml:space="preserve"><value>Browser</value></data>
   <data name="Badge_TipModerate" xml:space="preserve"><value>Kann auf manchen PCs Nebenwirkungen haben. Die Details nennen sie.</value></data>
   <data name="Badge_TipExpert" xml:space="preserve"><value>Opfert Sicherheit oder Stabilität für mehr Leistung. Nur im Expertenmodus sichtbar und nie automatisch empfohlen.</value></data>
-  <data name="Badge_TipBoot" xml:space="preserve"><value>Ändert die Startkonfiguration. Tunero erstellt vorher einen Wiederherstellungspunkt.</value></data>
+  <data name="Badge_TipBoot" xml:space="preserve"><value>Ändert die Startkonfiguration. Tunero erstellt vorher einen Wiederherstellungspunkt, außer du fährst ohne fort.</value></data>
   <data name="Badge_TipAntiCheat" xml:space="preserve"><value>Der Anti-Cheat mancher Spiele prüft diese Einstellung und kann den Start des Spiels verweigern.</value></data>
   <data name="Badge_TipReinstall" xml:space="preserve"><value>Rückgängig machen braucht eine Neuinstallation, zum Beispiel aus dem Microsoft Store.</value></data>
   <data name="Badge_TipPermanent" xml:space="preserve"><value>Rückgängig stellt die Einstellungen wieder her, aber nicht die Daten, die diese Änderung löscht. Die Details nennen, was verloren geht.</value></data>
-  <data name="Badge_TipPreview" xml:space="preserve"><value>Bisher nur mit automatischen Tests gegen eine Test-Registry geprüft, noch nicht auf einer echten Windows-Installation. Wende es einzeln an und vergleiche danach die Werte unter Was sich ändert.</value></data>
+  <data name="Badge_TipPreview" xml:space="preserve"><value>Bisher nur mit automatischen Tests gegen eine Test-Registry geprüft, noch nicht auf einer echten Windows-Installation. Wende den Tweak einzeln an und vergleiche danach die Werte unter Was sich ändert.</value></data>
   <data name="Badge_TipUndocumented" xml:space="preserve"><value>Nutzt einen Wert, den Microsoft nicht dokumentiert. Die Details erklären, wie er geprüft wurde.</value></data>
   <data name="Badge_TipDisputed" xml:space="preserve"><value>Messungen widersprechen sich, ob das hilft. Die Details zeigen die Quellen.</value></data>
   <data name="Badge_TipRestart" xml:space="preserve"><value>Wirkt erst nach einem Neustart.</value></data>
@@ -1474,9 +1475,9 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Changes_TransferText" xml:space="preserve"><value>Sichert deine Tweaks in einer Datei, die du auf einem anderen PC oder nach einer Neuinstallation von Windows anwenden kannst.</value></data>
   <data name="Changes_TransferMore" xml:space="preserve"><value>Der Export speichert auch deine Startprioritäten für Programme. Geräteeinstellungen bleiben bei diesem PC; entfernte Apps, Dienst-Starttypen und Autostart-Einträge kommen nur mit, wenn du sie hier wählst.</value></data>
   <data name="NewUsers_Title" xml:space="preserve"><value>Neue Konten auf diesem PC</value></data>
-  <data name="NewUsers_Text" xml:space="preserve"><value>Kopiert die Tweaks, die du für dein Konto eingeschaltet hast, auf Konten, die du später auf diesem PC anlegst, falls diese Tweaks nur Registry-Werte ändern (Explorer, Taskleiste, Datenschutz und andere). Bestehende Konten behalten ihre Einstellungen. Rückgängig machen kannst du das auf dieser Seite.</value></data>
+  <data name="NewUsers_Text" xml:space="preserve"><value>Kopiert die Tweaks, die du für dein Konto angewendet hast, auf Konten, die du später auf diesem PC anlegst, falls diese Tweaks nur Registry-Werte ändern (Explorer, Taskleiste, Datenschutz und andere). Bestehende Konten behalten ihre Einstellungen. Rückgängig machen kannst du das auf dieser Seite.</value></data>
   <data name="NewUsers_Copy" xml:space="preserve"><value>Für neue Konten übernehmen</value></data>
-  <data name="NewUsers_Nothing" xml:space="preserve"><value>Keiner der eingeschalteten Tweaks lässt sich auf neue Konten übertragen: Schalte zuerst Tweaks für dein Konto ein (Explorer, Taskleiste, Datenschutz).</value></data>
+  <data name="NewUsers_Nothing" xml:space="preserve"><value>Keiner der angewendeten Tweaks lässt sich auf neue Konten übertragen: Wende zuerst Tweaks für dein Konto an (Explorer, Taskleiste, Datenschutz).</value></data>
   <data name="Changes_ExportAlso" xml:space="preserve"><value>Zusätzlich in den Export aufnehmen</value></data>
   <data name="Changes_ExportApps" xml:space="preserve"><value>Entfernte Apps</value></data>
   <data name="Changes_ExportServices" xml:space="preserve"><value>Dienst-Starttypen</value></data>
@@ -1511,10 +1512,10 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Uninstall_WarningOthers" xml:space="preserve"><value>Änderungen aus anderen Windows-Konten: {0}. Die Sicherungen dazu werden mitgelöscht. Rückgängig machen kannst du diese Änderungen nur vor dem Deinstallieren, in Tunero unter dem jeweiligen Konto.</value></data>
   <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Sicherungen, die Tunero nicht lesen kann: {0}. Sie werden mitgelöscht, obwohl sie noch ursprüngliche Werte enthalten können.</value></data>
   <data name="Uninstall_Details" xml:space="preserve"><value>Bleibt auf dem PC: Wiederherstellungspunkte und Apps, die du über Tunero installiert hast. Diese Apps entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps.</value></data>
-  <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>Auch der PawnIO-Treiber für die Sensoren bleibt. PawnIO entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps. Bleibt sein Treiber danach in Windows, entfernst du ihn mit pnputil /delete-driver und der zugehörigen oem-Datei.</value></data>
+  <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>Auch PawnIO, der Treiber für die Sensoren, bleibt. Du entfernst es an derselben Stelle; die Treiberdatei kann in Windows bleiben, wie du sie löschst, steht in der README.</value></data>
   <data name="Uninstall_DataFolder" xml:space="preserve"><value>Wird mit Tunero gelöscht: {0}</value></data>
   <data name="Uninstall_UndoFirst" xml:space="preserve"><value>Rückgängig machen und deinstallieren</value></data>
-  <data name="Uninstall_Keep" xml:space="preserve"><value>Deinstallieren</value></data>
+  <data name="Uninstall_Keep" xml:space="preserve"><value>Behalten und deinstallieren</value></data>
   <data name="Uninstall_Busy" xml:space="preserve"><value>Warte, bis die laufende Änderung fertig ist, und deinstalliere dann.</value></data>
   <data name="Uninstall_OtherCopy" xml:space="preserve"><value>Auf diesem PC läuft noch ein zweites Tunero, vielleicht unter einem anderen Windows-Konto oder aus einer anderen Datei. Schließe es zuerst und deinstalliere dann. Es wurde nichts geändert.</value></data>
   <data name="Uninstall_UndoFailed" xml:space="preserve"><value>Tunero wurde nicht entfernt.</value></data>
@@ -1532,7 +1533,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Drv_GroupOther" xml:space="preserve"><value>Keine bekannte Update-Quelle</value></data>
   <data name="Drv_GroupBoard" xml:space="preserve"><value>Update-Quelle: der Hersteller deines Mainboards</value></data>
   <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Schon gesetzt</value></data>
-  <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Ein Teil der Werte ist schon gesetzt, der Rest nicht. Mit Einschalten in den Details setzt du den Rest; Rückgängig stellt dann nur die Werte wieder her, die Tunero geändert hat.</value></data>
+  <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Ein Teil der Werte ist schon gesetzt, der Rest nicht. Mit Anwenden in den Details setzt du den Rest; Rückgängig stellt dann nur die Werte wieder her, die Tunero geändert hat.</value></data>
   <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat deshalb keinen früheren Wert zum Wiederherstellen und lässt es unverändert.</value></data>
   <data name="Tweak_AlreadyOnTipDefault" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat keinen früheren Wert zum Wiederherstellen, kann es aber auf den Windows-Standard zurücksetzen.</value></data>
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero konnte diese Einstellung auf diesem PC nicht lesen und kann sie deshalb nicht ändern.</value></data>
@@ -1549,7 +1550,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Rec_SafetyNote" xml:space="preserve"><value>Vor der ersten Änderung erstellt Tunero einen Wiederherstellungspunkt oder fragt dich, wenn der Computerschutz aus ist. Jede Änderung steht danach auf der Seite Änderungen und lässt sich dort rückgängig machen.</value></data>
   <data name="Rec_NoneSelected" xml:space="preserve"><value>Nichts ist angehakt. Hake die Änderungen an, die du anwenden willst.</value></data>
   <data name="Debloat_PageHint" xml:space="preserve"><value>Apps, die mit Windows kamen, und Desktopprogramme, die du selbst installiert hast.</value></data>
-  <data name="Debloat_AppsLink" xml:space="preserve"><value>Apps unter Installieren &amp; aktualisieren holen</value></data>
+  <data name="Debloat_AppsLink" xml:space="preserve"><value>Apps unter „Installieren &amp; aktualisieren“ installieren</value></data>
   <data name="Debloat_TabStore" xml:space="preserve"><value>Vorinstallierte Apps</value></data>
   <data name="Apps_TabApps" xml:space="preserve"><value>Apps</value></data>
   <data name="Apps_TabAppsHint" xml:space="preserve"><value>Geprüfte Apps, die winget (in Windows 11 enthalten) aus den offiziellen Quellen installiert.</value></data>
@@ -1575,10 +1576,10 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Scroll_Left" xml:space="preserve"><value>Nach links scrollen</value></data>
   <data name="Scroll_Right" xml:space="preserve"><value>Nach rechts scrollen</value></data>
   <data name="Quick_DnsAction" xml:space="preserve"><value>Leeren</value></data>
-  <data name="Quick_WinsockAction" xml:space="preserve"><value>Winsock zurücksetzen</value></data>
+  <data name="Quick_WinsockAction" xml:space="preserve"><value>Zurücksetzen</value></data>
   <data name="Quick_ExplorerAction" xml:space="preserve"><value>Neu starten</value></data>
   <data name="Quick_IpRenewAction" xml:space="preserve"><value>Erneuern</value></data>
-  <data name="Quick_TcpIpResetAction" xml:space="preserve"><value>TCP/IP zurücksetzen</value></data>
+  <data name="Quick_TcpIpResetAction" xml:space="preserve"><value>Zurücksetzen</value></data>
   <data name="Quick_AudioRestartAction" xml:space="preserve"><value>Neu starten</value></data>
   <data name="Quick_BluetoothRestartAction" xml:space="preserve"><value>Neu starten</value></data>
   <data name="Quick_SearchRestartAction" xml:space="preserve"><value>Neu starten</value></data>
@@ -1610,10 +1611,10 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Quick_AdvancedStartupDone" xml:space="preserve"><value>Neustart in die erweiterten Startoptionen.</value></data>
   <data name="Prio_Browse" xml:space="preserve"><value>Durchsuchen</value></data>
   <data name="Prio_ProgramFiles" xml:space="preserve"><value>Programme</value></data>
-  <data name="Tweaks_GroupApply" xml:space="preserve"><value>{0} einschalten</value></data>
-  <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Schaltet alle Tweaks dieser Gruppe ein, die gerade aus sind und sich gefahrlos zusammen anwenden lassen: Risiko Sicher, vollständig umkehrbar, keine Vorschau. Alternativen, die sich gegenseitig ausschließen (etwa die Energiesparpläne), bleiben außen vor, die wählst du selbst. Vorher siehst du jede Änderung.</value></data>
-  <data name="Tweaks_GroupApplyTitle" xml:space="preserve"><value>Einschalten: {0}</value></data>
-  <data name="Tweaks_GroupApplyIntro" xml:space="preserve"><value>Die Tweaks dieser Gruppe, die aus sind und sich gefahrlos zusammen anwenden lassen. Jeder lässt sich auf der Seite Änderungen rückgängig machen.</value></data>
+  <data name="Tweaks_GroupApply" xml:space="preserve"><value>{0} anwenden</value></data>
+  <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Wendet alle Tweaks dieser Gruppe an, die noch nicht angewendet sind und sich gefahrlos zusammen anwenden lassen: Risiko Sicher, vollständig umkehrbar, keine Vorschau. Alternativen, die sich gegenseitig ausschließen (etwa die Energiesparpläne), bleiben außen vor, die wählst du selbst. Vorher siehst du jede Änderung.</value></data>
+  <data name="Tweaks_GroupApplyTitle" xml:space="preserve"><value>Anwenden: {0}</value></data>
+  <data name="Tweaks_GroupApplyIntro" xml:space="preserve"><value>Die Tweaks dieser Gruppe, die noch nicht angewendet sind und sich gefahrlos zusammen anwenden lassen. Jeder lässt sich auf der Seite Änderungen rückgängig machen.</value></data>
   <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Riskante Änderungen ausgeblendet: {0}.</value></data>
   <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Expertenmodus in den Einstellungen</value></data>
   <data name="Vt_AddKey" xml:space="preserve"><value>Mit VirusTotal prüfen: Schlüssel in den Einstellungen eintragen</value></data>
@@ -1647,24 +1648,24 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="TweakImpact_Five" xml:space="preserve"><value>Wirkung 5</value></data>
   <data name="TweakImpact_Tip" xml:space="preserve"><value>Zeigt nur Tweaks, die für das Ziel des Profils mindestens so hoch bewertet sind. Die Markierung in jeder Zeile zeigt die Bewertung.</value></data>
   <data name="Tweaks_Select" xml:space="preserve"><value>Auswählen</value></data>
-  <data name="Tweaks_SelectTip" xml:space="preserve"><value>Mehrere Tweaks mit Kontrollkästchen auswählen und dann zusammen einschalten oder rückgängig machen.</value></data>
+  <data name="Tweaks_SelectTip" xml:space="preserve"><value>Mehrere Tweaks mit Kontrollkästchen auswählen und dann zusammen anwenden oder rückgängig machen.</value></data>
   <data name="Tweaks_SelectEnd" xml:space="preserve"><value>Auswahl beenden</value></data>
   <data name="Tweaks_SelectEndTip" xml:space="preserve"><value>Blendet die Kontrollkästchen aus und hebt die Auswahl auf. Es wird nichts geändert.</value></data>
   <data name="Tweaks_Picked" xml:space="preserve"><value>Ausgewählt: {0}</value></data>
   <data name="Tweaks_GroupPicked" xml:space="preserve"><value>{0}, {1} ausgewählt</value></data>
   <data name="Tweaks_GroupPickName" xml:space="preserve"><value>Alle auswählen in {0}</value></data>
-  <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Einschalten ({0})</value></data>
+  <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Anwenden ({0})</value></data>
   <data name="Tweaks_PickedUndo" xml:space="preserve"><value>Rückgängig ({0})</value></data>
   <data name="Tweaks_PickedTurnOnTip" xml:space="preserve"><value>Eine Bestätigung zeigt jede Änderung, bevor etwas angewendet wird.</value></data>
-  <data name="Tweaks_PickedTurnOnTitle" xml:space="preserve"><value>Ausgewählte Tweaks einschalten</value></data>
-  <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>Die ausgewählten Tweaks, die aus sind. Jeder lässt sich auf der Seite Änderungen rückgängig machen.</value></data>
+  <data name="Tweaks_PickedTurnOnTitle" xml:space="preserve"><value>Ausgewählte Tweaks anwenden</value></data>
+  <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>Die ausgewählten Tweaks, die noch nicht angewendet sind. Jeder lässt sich auf der Seite Änderungen rückgängig machen.</value></data>
   <data name="Tweaks_PickedUndoTitle" xml:space="preserve"><value>Ausgewählte Änderungen rückgängig machen</value></data>
   <data name="Tweaks_PickAll" xml:space="preserve"><value>Alle angezeigten auswählen</value></data>
   <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Wählt alle Tweaks in der Liste aus, die sich auswählen lassen, auch in zugeklappten Gruppen. Ausgenommen sind Tweaks, die nicht zu diesem Profil gehören. Von Alternativen wie den Energiesparplänen wird nur die erste gewählt.</value></data>
   <data name="Tweaks_PickNone" xml:space="preserve"><value>Auswahl aufheben</value></data>
-  <data name="Tweaks_PickAlone" xml:space="preserve"><value>Schalte diesen Tweak mit seinem Schalter ein: Er braucht eine eigene Bestätigung.</value></data>
-  <data name="Tweaks_PickAlreadySet" xml:space="preserve"><value>Schon außerhalb von Tunero gesetzt: nichts einzuschalten oder rückgängig zu machen.</value></data>
-  <data name="Tweaks_PickPartly" xml:space="preserve"><value>Teilweise außerhalb von Tunero gesetzt: Schalte es in den Details ein.</value></data>
+  <data name="Tweaks_PickAlone" xml:space="preserve"><value>Wende diesen Tweak mit seinem Schalter an: Er braucht eine eigene Bestätigung.</value></data>
+  <data name="Tweaks_PickAlreadySet" xml:space="preserve"><value>Schon außerhalb von Tunero gesetzt: nichts anzuwenden oder rückgängig zu machen.</value></data>
+  <data name="Tweaks_PickPartly" xml:space="preserve"><value>Teilweise außerhalb von Tunero gesetzt: Wende den Tweak in den Details an.</value></data>
   <data name="Tweaks_PickLocked" xml:space="preserve"><value>Lässt sich auf diesem PC nicht ändern.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Die ausgewählten Änderungen werden rückgängig gemacht</value></data>
   <data name="Advisor_SummaryGood" xml:space="preserve"><value>Nichts von Hand zu prüfen oder zu ändern</value></data>
@@ -1709,7 +1710,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Leftovers_ConfirmTextOtherAccount" xml:space="preserve"><value>Angehakte Einträge, die in den Papierkorb kommen: {0}. Jeder Ordner wird vorher noch einmal geprüft: Nutzt ihn jetzt ein installiertes Programm, ein Dienst, ein Autostart-Eintrag oder ein laufendes Programm, bleibt er.</value></data>
   <data name="Leftovers_NowInUse" xml:space="preserve"><value>Nicht verschoben: ein installiertes Programm, ein Dienst, ein Autostart-Eintrag oder ein laufendes Programm nutzt ihn jetzt.</value></data>
   <data name="Orphans_Find" xml:space="preserve"><value>Ungenutzte Programmordner suchen</value></data>
-  <data name="Orphans_FindHint" xml:space="preserve"><value>Sucht in Program Files nach Ordnern von Programmen, die nicht mehr installiert sind. Tunero findet dafür kein installiertes Programm, keinen Dienst, keinen Autostart-Eintrag, kein laufendes Programm, keine Verknüpfung, kein an die Taskleiste angeheftetes Programm und keine Umgebungsvariable wie PATH, die den Ordner nutzt, und seit 30 Tagen hat sich darin nichts geändert. Trotzdem kann ein Ordner noch gebraucht werden, etwa für die Einstellungen eines anderen Programms, das Tunero nicht sieht. Deshalb stehen die Ordner ohne Haken unter Zurückgeblieben: Prüfe jeden einzeln.</value></data>
+  <data name="Orphans_FindHint" xml:space="preserve"><value>Sucht im Ordner Programme nach Ordnern von Programmen, die nicht mehr installiert sind. Tunero findet dafür kein installiertes Programm, keinen Dienst, keinen Autostart-Eintrag, kein laufendes Programm, keine Verknüpfung, kein an die Taskleiste angeheftetes Programm und keine Umgebungsvariable wie PATH, die den Ordner nutzt, und seit 30 Tagen hat sich darin nichts geändert. Trotzdem kann ein Ordner noch gebraucht werden, etwa für die Einstellungen eines anderen Programms, das Tunero nicht sieht. Deshalb stehen die Ordner ohne Haken unter Zurückgeblieben: Prüfe jeden einzeln.</value></data>
   <data name="Orphans_None" xml:space="preserve"><value>Keine ungenutzten Programmordner gefunden.</value></data>
   <data name="Orphans_Found" xml:space="preserve"><value>Ungenutzte Programmordner: {0}. Sie stehen unter Zurückgeblieben ohne Haken; prüfe jeden, bevor du ihn verschiebst.</value></data>
   <data name="Leftovers_OrphanMeta" xml:space="preserve"><value>Ordner, {0}, kein installiertes Programm nutzt ihn, zuletzt geändert am {1}</value></data>
@@ -1794,7 +1795,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Debloat_UnreviewedMeta" xml:space="preserve"><value>Nicht geprüft, Version {0}</value></data>
   <data name="Debloat_UnreviewedConfirm" xml:space="preserve"><value>{0} steht nicht auf der geprüften Liste, niemand hat also geprüft, was die App tut oder wer sie braucht. Tunero entfernt sie für alle Benutzer, samt ihren Daten in jedem Konto (bei einer Linux-Distribution von WSL: alle ihre Dateien), und kann das nicht rückgängig machen. Bei Bedarf installierst du sie neu aus dem Microsoft Store oder vom Hersteller.</value></data>
   <data name="Tweaks_CountByApp" xml:space="preserve"><value>{0} von Tunero geändert</value></data>
-  <data name="Tweaks_CountAlreadySet" xml:space="preserve"><value>{0} schon so eingestellt</value></data>
+  <data name="Tweaks_CountAlreadySet" xml:space="preserve"><value>{0} schon gesetzt</value></data>
   <data name="Tweaks_CountRecommended" xml:space="preserve"><value>{0} für diesen PC empfohlen</value></data>
   <data name="Net_TweaksLink" xml:space="preserve"><value>Netzwerk-Tweaks</value></data>
   <data name="Net_Related" xml:space="preserve"><value>Verwandte Einstellungen</value></data>
@@ -1876,7 +1877,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Common_Loading" xml:space="preserve"><value>Wird geladen</value></data>
   <data name="Scan_Announce" xml:space="preserve"><value>Scan abgeschlossen. {0}</value></data>
   <data name="Search_Announce" xml:space="preserve"><value>Ergebnisse: {0}. Pfeil nach unten öffnet die Liste.</value></data>
-  <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Blasse Balken: Messungen widersprechen sich, ob es hilft.</value></data>
+  <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Blasse Balken: Messungen widersprechen sich darin, ob es hilft.</value></data>
   <data name="Device_MsiRow" xml:space="preserve"><value>MSI-Modus: {0}</value></data>
   <data name="Device_AffinityRow" xml:space="preserve"><value>Interrupt-Affinität: {0} auf logischem Prozessor {1}</value></data>
   <data name="Device_AffinityRowPlain" xml:space="preserve"><value>Interrupt-Affinität: {0}</value></data>
@@ -1895,8 +1896,8 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Details_NoPage" xml:space="preserve"><value>Zu dieser Prüfung gibt es in dieser Version keine Erklärungsseite.</value></data>
   <data name="Dash_Readiness" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100. Bestandene Prüfungen: {2}.</value></data>
   <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
-  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100, ohne die Einstellungen dagegen. Bestandene Prüfungen: {2}.</value></data>
-  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100, ohne die Einstellungen dagegen. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
+  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100, ohne Einstellungen, die gegen das Profil wirken. Bestandene Prüfungen: {2}.</value></data>
+  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100, ohne Einstellungen, die gegen das Profil wirken. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
   <data name="Dash_AdvisorLink" xml:space="preserve"><value>Von Hand zu prüfen oder zu ändern: {0}</value></data>
   <data name="Dash_RecommendedLink" xml:space="preserve"><value>Empfohlene Änderungen für diesen PC: {0}</value></data>
   <data name="Dash_RecommendedLinkHint" xml:space="preserve"><value>Springt zur Liste weiter unten auf dieser Seite, in der du wählst, was angewendet wird.</value></data>
@@ -1951,7 +1952,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Setup_StepStartMenu" xml:space="preserve"><value>Eintrag im Startmenü</value></data>
   <data name="Uninstall_CloseFirst" xml:space="preserve"><value>Tunero ist geöffnet. Deinstalliere es dort: Einstellungen &gt; Deinstallieren.</value></data>
   <data name="Reapply_UserFolderManual" xml:space="preserve"><value>Verfügbar, wenn Tunero in einem Ordner liegt, den nur Administratoren ändern können (Programme oder winget bzw. Chocolatey für alle Benutzer): Die Aufgabe startet es ohne Nachfrage mit Administratorrechten.</value></data>
-  <data name="Nav_InstallMedia" xml:space="preserve"><value>Installationsmedium</value></data>
+  <data name="Nav_InstallMedia" xml:space="preserve"><value>Windows-Installationsmedium</value></data>
   <data name="Media_Title" xml:space="preserve"><value>Windows-Installationsmedium</value></data>
   <data name="Media_Intro" xml:space="preserve"><value>Erstelle eine Windows-11-ISO für einen USB-Stick, um Windows neu zu installieren oder einen anderen PC einzurichten.</value></data>
   <data name="Media_SourceTitle" xml:space="preserve"><value>Quelle</value></data>
@@ -1995,7 +1996,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_AppsIsoFailed" xml:space="preserve"><value>Die Apps dieser Edition ließen sich nicht lesen. Die Liste zeigt, was ein Abbild von Microsoft enthalten kann; beim Erstellen werden Apps übersprungen, die deine ISO nicht enthält.</value></data>
   <data name="Media_AppsIsoNotRead" xml:space="preserve"><value>Sobald deine ISO gelesen ist, zeigt die Liste die Apps ihrer Edition.</value></data>
   <data name="Media_AppStore" xml:space="preserve"><value>Der Microsoft Store bietet diese App weiterhin an.</value></data>
-  <data name="Media_AppNoStore" xml:space="preserve"><value>Diese App lässt sich nicht wieder installieren.</value></data>
+  <data name="Media_AppNoStore" xml:space="preserve"><value>Im Microsoft Store haben wir diese App nicht gefunden, sie kommt also eventuell nicht wieder.</value></data>
   <data name="Media_SkipSetupTitle" xml:space="preserve"><value>Konto- und Einrichtungsfragen überspringen</value></data>
   <data name="Media_SkipSetupText" xml:space="preserve"><value>Das Windows-Setup legt ein lokales Administratorkonto mit dem Namen an, den du wählst, und beantwortet die Datenschutzfragen mit der datenschutzfreundlichsten Auswahl.</value></data>
   <data name="Media_SkipSetupDetail" xml:space="preserve"><value>Auf der ISO wird kein Kennwort gespeichert: Windows fragt bei der nächsten Anmeldung nach einem neuen. Das Setup zeigt weiterhin seine Seiten für den Produktschlüssel, die Lizenzbedingungen und das Laufwerk.</value></data>
@@ -2016,7 +2017,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Preset_gaming" xml:space="preserve"><value>Gaming</value></data>
   <data name="Media_Preset_custom" xml:space="preserve"><value>Eigene Auswahl</value></data>
   <data name="Media_PresetNote_standard" xml:space="preserve"><value>Übernimmt das Profil dieses PCs: {0}.</value></data>
-  <data name="Media_PresetNote_gaming" xml:space="preserve"><value>Der Leistungsgewinn kommt vom Profil Gaming: Bei der ersten Anmeldung übernimmt Tunero seine empfohlenen Änderungen passend zur Hardware dieses PCs, auf einem Laptop die von Laptop-Gaming. Xbox-Apps bleiben, weil Spiele sie brauchen.</value></data>
+  <data name="Media_PresetNote_gaming" xml:space="preserve"><value>Der Leistungsgewinn kommt vom Profil Gaming: Bei der ersten Anmeldung wendet Tunero dessen empfohlene Änderungen an, passend zur Hardware des neuen PCs, auf einem Laptop die von Laptop-Gaming. Xbox-Apps bleiben, weil Spiele sie brauchen.</value></data>
   <data name="Media_Profile" xml:space="preserve"><value>Profil</value></data>
   <data name="Media_ProfileNeedsRelease" xml:space="preserve"><value>Nur die veröffentlichte Tunero.exe lässt sich auf die ISO kopieren. Diese Kopie ist ein Entwicklungs-Build.</value></data>
   <data name="Media_UnsupportedTitle" xml:space="preserve"><value>Nicht unterstützte PCs zulassen</value></data>
@@ -2045,7 +2046,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Output" xml:space="preserve"><value>ISO-Datei</value></data>
   <data name="Media_PickOutput" xml:space="preserve"><value>Ändern</value></data>
   <data name="Media_PickOutputName" xml:space="preserve"><value>Speicherort der ISO-Datei ändern</value></data>
-  <data name="Media_Needed" xml:space="preserve"><value>Zum Erstellen braucht Tunero etwa {0} freien Speicherplatz auf diesem Laufwerk; frei sind {1}.</value></data>
+  <data name="Media_Needed" xml:space="preserve"><value>Zum Erstellen braucht Tunero etwa {0} freien Speicherplatz auf Laufwerk {2}; frei sind {1}.</value></data>
   <data name="Media_NeededOnly" xml:space="preserve"><value>Zum Erstellen braucht Tunero etwa {0} freien Speicherplatz auf dem Laufwerk der ISO-Datei.</value></data>
   <data name="Media_SecureBootNote" xml:space="preserve"><value>Die ISO startet mit denselben Startdateien wie Microsofts eigene Windows-11-ISO.</value></data>
   <data name="Media_UpgradeNote" xml:space="preserve"><value>In einem laufenden Windows gestartet, aktualisiert setup.exe dieser ISO Windows wie bei Microsofts ISO und kann Dateien und Apps behalten. Tuneros Antworten für das Setup und die erste Anmeldung gelten nur, wenn der PC von der ISO oder einem daraus erstellten USB-Stick startet.</value></data>
@@ -2076,7 +2077,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_ShowStage" xml:space="preserve"><value>Schritt anzeigen</value></data>
   <data name="Media_FailedUnknown" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten.</value></data>
   <data name="Media_FailedRequest" xml:space="preserve"><value>Die Auswahl ließ sich nicht verwenden: {0}</value></data>
-  <data name="Media_Stopped" xml:space="preserve"><value>Das Erstellen wurde angehalten. Die ISO-Datei blieb unverändert.</value></data>
+  <data name="Media_Stopped" xml:space="preserve"><value>Das Erstellen wurde gestoppt. Die ISO-Datei blieb unverändert.</value></data>
   <data name="Media_Stage_Catalog" xml:space="preserve"><value>Katalog</value></data>
   <data name="Media_Stage_Download" xml:space="preserve"><value>Download</value></data>
   <data name="Media_Stage_Check" xml:space="preserve"><value>Download prüfen</value></data>
@@ -2111,9 +2112,9 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_BootImageAnswerFile" xml:space="preserve"><value>Das Startabbild dieser ISO weist das Windows-Setup an, eine eigene Antwortdatei zu verwenden. Verwende eine unveränderte ISO von Microsoft.</value></data>
   <data name="Media_IsoInUse" xml:space="preserve"><value>Die ISO-Datei ist in einem anderen Programm geöffnet, zum Beispiel im Explorer bereitgestellt. Wirf sie dort aus und versuch es noch einmal.</value></data>
   <data name="Media_VerifyFailed" xml:space="preserve"><value>Die geschriebene ISO weicht von den vorbereiteten Dateien ab.</value></data>
-  <data name="Media_CloseTitle" xml:space="preserve"><value>Erstellen anhalten?</value></data>
-  <data name="Media_CloseText" xml:space="preserve"><value>Tunero erstellt gerade ein Installationsmedium. Wenn du schließt, hält Tunero das Erstellen an und entfernt zuerst die Arbeitsdateien. Das kann einen Moment dauern.</value></data>
-  <data name="Media_CloseStop" xml:space="preserve"><value>Anhalten und schließen</value></data>
+  <data name="Media_CloseTitle" xml:space="preserve"><value>Erstellen stoppen?</value></data>
+  <data name="Media_CloseText" xml:space="preserve"><value>Tunero erstellt gerade ein Installationsmedium. Wenn du schließt, stoppt Tunero das Erstellen und entfernt zuerst die Arbeitsdateien. Das kann einen Moment dauern.</value></data>
+  <data name="Media_CloseStop" xml:space="preserve"><value>Stoppen und schließen</value></data>
   <data name="Media_IsoFound" xml:space="preserve"><value>Windows 11, Build {0}, {1}, {2}</value></data>
   <data name="Media_ReadingIso" xml:space="preserve"><value>Die ISO-Datei wird gelesen.</value></data>
   <data name="Media_Preparing" xml:space="preserve"><value>Die Auswahl wird geprüft.</value></data>
@@ -2122,7 +2123,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Progress" xml:space="preserve"><value>{0}, bisher {1}</value></data>
   <data name="Media_StagesTitle" xml:space="preserve"><value>Fortschritt beim Erstellen</value></data>
   <data name="Media_StagesCount" xml:space="preserve"><value>Schritt {0} von {1}, {2}</value></data>
-  <data name="Media_StageStopped" xml:space="preserve"><value>Angehalten</value></data>
+  <data name="Media_StageStopped" xml:space="preserve"><value>Gestoppt</value></data>
   <data name="Media_StageNotRun" xml:space="preserve"><value>Nicht ausgeführt</value></data>
   <data name="Media_ResumeInvalid" xml:space="preserve"><value>Der gespeicherte Build passt nicht mehr: Seine Auswahl, seine Dateien oder sein Ordner haben sich geändert, oder eine andere Tunero-Instanz nutzt ihn. Verwirf ihn und erstelle die ISO neu.</value></data>
   <data name="Media_ResumeDownloaded" xml:space="preserve"><value>Ein Build wurde nach dem Download beendet. Mit Fortsetzen geht es dort weiter; dafür brauchst du dieselbe Auswahl. Der gespeicherte Build belegt {0} auf Laufwerk {1}.</value></data>
@@ -2196,10 +2197,10 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Apps_StoreOpened" xml:space="preserve"><value>Der Microsoft Store zeigt seine Seite für Updates: Wähle dort „Updates abrufen“.</value></data>
   <data name="Apps_StoreNotOpened" xml:space="preserve"><value>Der Microsoft Store konnte nicht geöffnet werden.</value></data>
   <data name="Apps_ManagersTitle" xml:space="preserve"><value>Paketmanager</value></data>
-  <data name="Apps_ManagersHint" xml:space="preserve"><value>„Alle Apps aktualisieren“ führt die als enthalten markierten nacheinander aus und öffnet danach die Seite des Stores für Updates. Jeder lädt aus seinen eigenen Quellen.</value></data>
+  <data name="Apps_ManagersHint" xml:space="preserve"><value>„Alle Apps aktualisieren“ startet nacheinander alle Paketmanager, bei denen „Wird mit aktualisiert“ steht, und öffnet danach die Update-Seite des Microsoft Store. Jeder lädt aus seinen eigenen Quellen.</value></data>
   <data name="Apps_ManagerVersion" xml:space="preserve"><value>Version {0}</value></data>
-  <data name="Apps_ManagerIncluded" xml:space="preserve"><value>Enthalten</value></data>
-  <data name="Apps_ManagerExcluded" xml:space="preserve"><value>Nicht enthalten</value></data>
+  <data name="Apps_ManagerIncluded" xml:space="preserve"><value>Wird mit aktualisiert</value></data>
+  <data name="Apps_ManagerExcluded" xml:space="preserve"><value>Wird nicht mit aktualisiert</value></data>
   <data name="Apps_HowWinget" xml:space="preserve"><value>Programme für den ganzen PC aktualisiert Tunero direkt, Programme für dein Konto in einem eigenen Fenster.</value></data>
   <data name="Apps_HowWingetUser" xml:space="preserve"><value>Aktualisiert die Programme für dein Konto in einem eigenen Fenster.</value></data>
   <data name="Apps_HowChoco" xml:space="preserve"><value>Aktualisiert jedes veraltete Paket direkt in Tunero, mit Administratorrechten.</value></data>
@@ -2232,7 +2233,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Apps_ManagersSummary" xml:space="preserve"><value>{0}; Entwicklerwerkzeuge: {1}</value></data>
   <data name="Apps_DevToolsSummary" xml:space="preserve"><value>Entwicklerwerkzeuge: {0}</value></data>
   <data name="Apps_HowChocoTooOld" xml:space="preserve"><value>Diese Version ist älter als 2.1.0. Tunero startet Chocolatey nur mit ignoriertem Download-Cache, weil Benutzer dort Dateien ablegen können. Die Option dafür gibt es erst seit 2.1.0. Aktualisiere Chocolatey mit choco upgrade chocolatey in einem Terminal mit Administratorrechten.</value></data>
-  <data name="Apps_ManagersHintNoStore" xml:space="preserve"><value>„Alle Apps aktualisieren“ führt die als enthalten markierten nacheinander aus. Jeder lädt aus seinen eigenen Quellen.</value></data>
+  <data name="Apps_ManagersHintNoStore" xml:space="preserve"><value>„Alle Apps aktualisieren“ startet nacheinander alle Paketmanager, bei denen „Wird mit aktualisiert“ steht. Jeder lädt aus seinen eigenen Quellen.</value></data>
   <data name="Media_InstallTitle" xml:space="preserve">
     <value>Apps installieren</value>
   </data>
@@ -2246,7 +2247,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Zu installierende Apps: {0}</value>
   </data>
   <data name="Media_ExpertTitle" xml:space="preserve">
-    <value>Expertenoptionen</value>
+    <value>Riskante Optionen</value>
   </data>
   <data name="Media_ExpertText" xml:space="preserve">
     <value>Änderungen für alle, die wissen, was sie tun. Jede kann dem neuen PC etwas nehmen, das er braucht.</value>
@@ -2349,7 +2350,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Windows-, Programm- und Spieleordner werden nie zum Löschen angeboten, und gelöschte Dateien kommen in den Papierkorb.</value>
   </data>
   <data name="Startup_HintMore" xml:space="preserve">
-    <value>Schalte Apps aus, die du nicht gleich nach der Anmeldung brauchst: Sie bleiben installiert und öffnen sich weiterhin, wenn du sie selbst startest. Der Schalter funktioniert wie der im Task-Manager, und die Seite Änderungen macht ihn rückgängig.</value>
+    <value>Schalte Apps aus, die du nicht gleich nach der Anmeldung brauchst: Sie bleiben installiert und öffnen sich weiterhin, wenn du sie selbst startest. Der Schalter funktioniert wie der im Task-Manager, und auf der Seite Änderungen kannst du das Ausschalten rückgängig machen.</value>
   </data>
   <data name="Svc_HintMore" xml:space="preserve">
     <value>Beides sind Hintergrundprogramme ohne Fenster. Jede Änderung zeigt vorher genau, was sie tut, und lässt sich rückgängig machen.</value>
@@ -2373,10 +2374,10 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Throttling heißt: CPU oder GPU bremsen sich selbst, etwa weil sie zu heiß werden oder ein Power-Limit erreichen. Starte den Test und spiele dann für die gewählte Dauer ein anspruchsvolles Spiel: Tunero liest die Limits einmal pro Sekunde. Es wird nichts geändert.</value>
   </data>
   <data name="Bench_HintMore" xml:space="preserve">
-    <value>Zeigt, ob eine Änderung ein Spiel schneller gemacht hat: Tunero misst die Bildrate (FPS) mit Intel PresentMon vor (A) und nach (B) der Änderung. Nimm je mindestens drei Durchläufe in derselben Szene auf. Ein Unterschied zählt nur, wenn sich die Bereiche der Durchläufe nicht überschneiden.</value>
+    <value>Tunero misst die Bildrate (FPS) mit Intel PresentMon. Nimm je mindestens drei Durchläufe in derselben Szene auf. Ein Unterschied zählt nur, wenn sich die Bereiche der Durchläufe nicht überschneiden.</value>
   </data>
   <data name="Sensors_HintMore" xml:space="preserve">
-    <value>Temperaturen, Auslastung, Takte, Leistung und Lüfter, alle zwei Sekunden aktualisiert (LibreHardwareMonitor). Dazu siehst du, welche Programme Prozessor, Arbeitsspeicher, Grafikkarte und jedes Laufwerk nutzen. Höchstwert ist der höchste Wert, seit du die Messwerte eingeschaltet hast.</value>
+    <value>Die Werte kommen von LibreHardwareMonitor. Für Prozessor, Arbeitsspeicher, Grafikkarte und jedes Laufwerk siehst du auch, welche Programme sie nutzen. Höchstwert ist der höchste Wert, seit du die Messwerte eingeschaltet hast.</value>
   </data>
   <data name="Apps_SearchHintMore" xml:space="preserve">
     <value>Tippe, um die geprüfte Liste unten zu filtern. Nicht dabei? „In winget suchen“ durchsucht den ganzen winget-Katalog. Diese Apps hat Tunero nicht geprüft: Installiere eine nur, wenn du ihrem Hersteller vertraust.</value>
@@ -2385,12 +2386,12 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Tunero fragt Microsofts Medienkatalog nach der neuesten Version und lädt beim Erstellen das Windows-Abbild (etwa 6 GB) von Microsofts Servern. Tunero prüft jede Datei mit Microsofts Prüfsumme (SHA-256), damit ein beschädigter Download auffällt.</value>
   </data>
   <data name="Media_EditionHintMore" xml:space="preserve">
-    <value>Die Edition, für die dein Produktschlüssel oder deine digitale Lizenz gilt. Vorausgewählt ist die Edition dieses PCs, wenn sie angeboten wird, sonst Pro. Bei einer eigenen ISO stehen ihre Editionen zur Wahl.</value>
+    <value>Vorausgewählt ist die Edition dieses PCs, wenn sie angeboten wird, sonst Pro. Bei einer eigenen ISO stehen ihre Editionen zur Wahl.</value>
   </data>
   <data name="Svc_RulesShort" xml:space="preserve">
-    <value>Die eigenen Dienste von Windows sind gesperrt, außer denen, die Tunero erklärt.</value>
+    <value>Von den eigenen Diensten von Windows lassen sich nur die ändern, die Tunero erklärt, und nur auf Manuell. Ein Schloss heißt: Es gibt nichts zur Auswahl.</value>
   </data>
   <data name="Debloat_CannotUndoMore" xml:space="preserve">
-    <value>Apps, die es noch im Microsoft Store gibt, installierst du über den Abschnitt „Entfernte Apps“ am Ende der Liste wieder. Angeboten werden nur Apps aus einer geprüften Liste, nie Teile von Windows.</value>
+    <value>Apps, die es noch im Microsoft Store gibt, installierst du über den Abschnitt „Entfernte Apps“ am Ende der Liste wieder. Tunero bietet Apps aus einer geprüften Liste an, nie Teile von Windows. Nicht geprüfte Apps erscheinen nur, wenn du sie unten einblendest.</value>
   </data>
 </root>

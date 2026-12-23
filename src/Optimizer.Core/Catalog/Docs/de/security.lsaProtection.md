@@ -4,7 +4,7 @@
 Die lokale Sicherheitsautorität (LSA) verwaltet Anmeldedaten und läuft als geschützter Prozess, damit andere Programme ihren Speicher nicht lesen können. Wirkt nach einem Neustart.
 
 ## So funktioniert es
-Mit RunAsPPL = 2 starten Windows 11 22H2 und neuer LSASS als geschützten Prozess, ohne eine UEFI-Variable zu setzen. Du kannst die Einstellung also wieder abschalten [1]. Im geschützten Modus lädt LSA nur von Microsoft signierte Erweiterungen. Smartcard-Treiber und andere LSA-Erweiterungen müssen Microsofts Signaturregeln erfüllen [1]. Ein Neustart ist nötig [1].
+Mit RunAsPPL = 2 starten Windows 11 22H2 und neuer LSASS als geschützten Prozess, ohne eine UEFI-Variable zu setzen. Du kannst die Einstellung also wieder abschalten [1]. Im geschützten Modus lädt LSA nur von Microsoft signierte Erweiterungen. Smartcard-Treiber und andere LSA-Erweiterungen müssen Microsofts Signaturregeln erfüllen [1]. Ein Neustart ist nötig [1]. RunAsPPL = 1 schaltet den Schutz ebenfalls ein, mit einer UEFI-Variable [1]: Ein so eingerichteter PC ist schon geschützt, auch wenn Tunero den Tweak als nicht angewendet zeigt.
 
 ## Warum es helfen kann
 Tools, die Kennwörter und Anmeldedaten aus dem LSA-Speicher stehlen, werden blockiert.

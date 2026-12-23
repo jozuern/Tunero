@@ -77,7 +77,7 @@ public sealed partial class TweakGroupRow(string key, string title, SymbolRegula
     public IReadOnlyList<TweakItemViewModel> Items { get; } = items;
 
     /// <summary>
-    /// What "Turn on" in the heading applies: the group's tweaks that are off and safe to apply together (safe, fully
+    /// What "Apply" in the heading applies: the group's tweaks that are not applied yet and safe to apply together (safe, fully
     /// reversible, not boot-critical, no anti-cheat concern, not a preview), with nothing blocking them.
     /// </summary>
     public IReadOnlyList<TweakItemViewModel> Applicable { get; } = ApplicableOf(items);
@@ -95,7 +95,7 @@ public sealed partial class TweakGroupRow(string key, string title, SymbolRegula
         return candidates.Where(i => !candidates.Any(o => o != i && TargetOverlap.Conflict(i.Tweak, o.Tweak))).ToList();
     }
 
-    /// <summary>False for the group of what the profile advises against: its heading offers no Turn on.</summary>
+    /// <summary>False for the group of what the profile advises against: its heading offers no Apply.</summary>
     public bool OffersApplyAll { get; init; } = true;
 
     public bool CanApplyAll => OffersApplyAll && Applicable.Count > 0;

@@ -386,7 +386,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
             var lost => Loc.Instance.Format("Storage_ResultLost", text, lost),
         };
         return tree.CloudOnlyFiles == 0 ? text
-            : Loc.Instance.Format("Storage_ResultCloud", text, CleanupViewModel.Size(tree.CloudOnlyBytes), tree.CloudOnlyFiles);
+            : Loc.Instance.Format(tree.CloudOnlyFiles == 1 ? "Storage_ResultCloudOne" : "Storage_ResultCloud", text, CleanupViewModel.Size(tree.CloudOnlyBytes), tree.CloudOnlyFiles);
     }
 
     private void FillTab()

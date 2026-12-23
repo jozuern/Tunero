@@ -255,6 +255,9 @@ public sealed class InstallMediaViewModelTests : IDisposable
         await media.IsoLoading;
         Assert.True(media.CanBuild);
         Assert.Contains(ByteSize.Format(MediaBuild.NeededBytes(new MediaSource(null, media.IsoPath), 3L << 30)), media.NeededText);
+        // The path of the ISO file is in another card: the line names its drive.
+        media.OutputPath = Path.Combine(_root, "out.iso");
+        Assert.Matches($@"(drive|Laufwerk) {Path.GetPathRoot(_root)![0]}\b", media.NeededText);
 
         media.SmallerIso = true;
         media.SkipSetup = false;

@@ -13,6 +13,8 @@ namespace Optimizer.App.Tests;
 /// What the Overview, the Tweaks page and the search show for one item: the search's second line, a tweak that works
 /// against the profile, and "Show in Explorer" for a path that is gone. Nothing reads or changes the system.
 /// </summary>
+// With the tests that switch the app's language: one test here does too.
+[Collection(nameof(ChangeGateCollection))]
 public sealed class OverviewTweaksRowsTests
 {
     private static readonly TweakDefinition Tweak = TweakCatalog.Current.Tweaks.First(t => !t.Hidden);
@@ -53,6 +55,33 @@ public sealed class OverviewTweaksRowsTests
         Assert.Null(row.Rating);
     }
 
+    /// <summary>
+    /// Titles name the result ("Hibernation off"): "Off" with a "Turn on" button said the opposite of what it does. The
+    /// pane uses the words of the row's switch and of the confirmation, in both languages.
+    /// </summary>
+    [Theory]
+    [InlineData("en", "Not applied", "Apply", "Applied")]
+    [InlineData("de", "Nicht angewendet", "Anwenden", "Angewendet")]
+    public void ThePaneAppliesATweakInsteadOfTurningItOn(string language, string off, string action, string on)
+    {
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage(language);
+        try
+        {
+            TweakItemViewModel Row(TweakState state, bool backup) =>
+                new(new TweakStatus(Tweak, state, 0, [], null, false, [], backup), language, null!, null);
+            var notApplied = Row(TweakState.NotApplied, false);
+            Assert.Equal((off, action), (notApplied.StatusText, notApplied.ActionText));
+            Assert.Equal(on, Row(TweakState.Applied, true).StatusText);
+            Assert.Equal((Loc.Instance["Tweak_SwitchOff"], Loc.Instance["Tweak_SwitchOn"]), (off, on));
+            Assert.Equal(Loc.Instance["Confirm_Apply"], action);
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(before);
+        }
+    }
+
     /// <summary>A setting that was on before this app: the details pane says "Already set" as the row does, not "On".</summary>
     [Fact]
     public void ASettingMadeOutsideTheAppIsAlreadyOnInThePaneToo()
@@ -63,7 +92,7 @@ public sealed class OverviewTweaksRowsTests
         var byApp = new TweakItemViewModel(new TweakStatus(Tweak, TweakState.Applied, 0, [], null, false, [], true), Loc.Instance.Language, null!, null);
         Assert.NotEqual(Loc.Instance["Tweak_AlreadyOnShort"], byApp.StatusText);
 
-        // Some of its values already set, none by this app: the pane says "Partly on" beside the row's Turn on.
+        // Some of its values already set, none by this app: the pane says "Partly applied" beside the row's Apply.
         var partly = new TweakItemViewModel(new TweakStatus(Tweak, TweakState.Partial, 0, [], null, false, [], false), Loc.Instance.Language, null!, null);
         Assert.Equal(Labels.Current.Get(Loc.Instance.Language, "state.Partial"), partly.StatusText);
         Assert.Equal(RowAction.Apply, partly.Action);

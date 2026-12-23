@@ -295,6 +295,10 @@ public class CheckEdgeCaseTests
     }
 
     [Fact]
+    public void Ryzen7500X3dIsSingleCcd() =>
+        Assert.Equal(X3dLayout.SingleCcd, X3d.Classify(Amd("AMD Ryzen 5 7500X3D 6-Core Processor", 25, 97, "AM5", 96), C));
+
+    [Fact]
     public void Ryzen5500X3dIsSingleCcd() =>
         Assert.Equal(X3dLayout.SingleCcd, X3d.Classify(Amd("AMD Ryzen 5 5500X3D 6-Core Processor", 25, 33, "AM4", 96), C));
 
@@ -379,7 +383,7 @@ public class CheckEdgeCaseTests
     [InlineData("NVIDIA GeForce GTX 680M", Vendor.Nvidia, false)]      // notebook: not on the desktop list
     [InlineData("AMD Radeon R9 390 Series", Vendor.Amd, true)]
     [InlineData("AMD Radeon R9 380X", Vendor.Amd, true)]
-    [InlineData("AMD Radeon (TM) R9 Fury Series", Vendor.Amd, false)] // "(TM) " with a space: not how Windows names it; see the next line
+    [InlineData("AMD Radeon (TM) R9 Fury Series", Vendor.Amd, true)]
     [InlineData("AMD Radeon(TM) R9 Fury Series", Vendor.Amd, true)]
     [InlineData("AMD Radeon HD 7970", Vendor.Amd, true)]
     [InlineData("AMD Radeon R7 Graphics", Vendor.Amd, true)]

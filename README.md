@@ -26,7 +26,7 @@ The exe asks for administrator rights because it changes system settings. Releas
 
 <p align="center"><img src="docs/screenshots/overview-en-dark.png" width="800" alt="Overview page: the verdict of the scan, the findings with their impact rating, and the recommended changes as a checklist"></p>
 
-<p align="center"><img src="docs/screenshots/tweaks-en-dark.png" width="800" alt="Tweaks page: the Show filter, groups with Turn on, rows with their impact rating, and the explanation of the selected tweak"></p>
+<p align="center"><img src="docs/screenshots/tweaks-en-dark.png" width="800" alt="Tweaks page: the Show filter, groups with Apply, rows with their impact rating, and the explanation of the selected tweak"></p>
 
 <p align="center"><img src="docs/screenshots/system-info-en-dark.png" width="800" alt="System info page: summary tiles and one card per area"></p>
 

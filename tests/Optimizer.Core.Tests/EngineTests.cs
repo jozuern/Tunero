@@ -421,7 +421,8 @@ public class EngineTests
         Assert.Equal("1", Reg(fx, Hive.Machine, eth, "TcpAckFrequency").Data);
 
         var wifiOnly = new TweakEngine(fx.ContextWith(nics: ["{BBBB}"]), fx.Store, fx.RestorePoints, "test", 26300);
-        Assert.Equal(TweakState.Applied, wifiOnly.DetectState(t, Facts())); // not "reset by Windows"
+        // Not "reset by Windows": the change waits for its restart.
+        Assert.Equal(TweakState.PendingRestart, wifiOnly.DetectState(t, Facts()));
         var r = wifiOnly.Revert(t);
         Assert.True(r.Success);
         Assert.Equal("2", Reg(fx, Hive.Machine, eth, "TcpAckFrequency").Data);

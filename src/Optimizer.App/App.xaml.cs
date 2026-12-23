@@ -229,7 +229,7 @@ public partial class App : Application
         // Developer aid for screenshots: the simple or the technical view of the lists for this run (never saved).
         if (args.Value("--technical") is "on" or "off") vm.ShowTechnicalForSession(args.Value("--technical") == "on");
         // Developer aid: the install media page with a sample catalog and a build that only shows its stages (no network,
-        // nothing runs). --media-demo fail, done or expand (comma separated) shows a result or unfolds the cards; review also turns on an Expert option
+        // nothing runs). --media-demo fail, done or expand (comma separated) shows a result or unfolds the cards; review also turns on a risky option
         // and, with --confirm-shot, saves the review before the build.
         if (args.Has("--media-demo")) vm.InstallMedia.UseDemo(args.Value("--media-demo") is { } demo && !demo.StartsWith("--", StringComparison.Ordinal) ? demo : null);
         // Developer aid: Install and update with fixed package managers and a sample Chocolatey update list (nothing is read or

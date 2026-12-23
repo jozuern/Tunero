@@ -284,6 +284,23 @@ public class DisplayGpuTests
         Assert.Equal(GpuKind.Virtual, GpuProbe.Classify("Parsec Virtual Display Adapter", "ROOT\\DISPLAY\\0000", Vendor.Unknown, "oem9.inf", c));
     }
 
+    /// <summary>AMD's driver writes "Radeon (TM)" with a space on some cards; the names of its processor graphics stay integrated.</summary>
+    [Theory]
+    [InlineData("AMD Radeon R9 Fury Series", GpuKind.Discrete)]
+    [InlineData("AMD Radeon (TM) R9 Fury Series", GpuKind.Discrete)]
+    [InlineData("AMD Radeon R9 Nano Series", GpuKind.Discrete)]
+    [InlineData("AMD Radeon (TM) R9 390 Series", GpuKind.Discrete)]
+    [InlineData("AMD Radeon (TM) R7 370 Series", GpuKind.Discrete)]
+    [InlineData("AMD Radeon (TM) Pro WX 7100", GpuKind.Discrete)]
+    [InlineData("AMD Radeon AI PRO R9700", GpuKind.Discrete)]
+    [InlineData("AMD Radeon Pro W6800", GpuKind.Discrete)]
+    [InlineData("AMD Radeon(TM) R7 Graphics", GpuKind.Integrated)]
+    [InlineData("AMD Radeon (TM) R7 Graphics", GpuKind.Integrated)]
+    [InlineData("AMD Radeon 780M Graphics", GpuKind.Integrated)]
+    [InlineData("AMD Radeon(TM) Vega 8 Graphics", GpuKind.Integrated)]
+    public void AmdNamesOfCardsAndProcessorGraphics(string name, GpuKind kind) =>
+        Assert.Equal(kind, GpuProbe.Classify(name, "PCI\\VEN_1002&DEV_7300", Vendor.Amd, "oem1.inf", CatalogData.Current));
+
     [Fact]
     public void EdidParsing()
     {

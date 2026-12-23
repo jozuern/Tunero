@@ -192,6 +192,7 @@
         ]
       },
       "risk": "safe",
+      "signOut": true,
       "scope": "user",
       "actions": [
         {

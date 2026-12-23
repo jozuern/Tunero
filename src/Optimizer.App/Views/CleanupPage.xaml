@@ -89,6 +89,8 @@
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Cleanup_ComponentHint}" Margin="0,4,0,0" />
                         <!-- What cannot be taken back, in body size as in the list above -->
                         <ui:TextBlock FontTypography="Body" Text="{l:Tr Cleanup_ComponentLasting}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <ui:TextBlock Style="{StaticResource Mono}" Text="DISM StartComponentCleanup" Margin="0,4,0,0"
+                                      Visibility="{Binding ShowTechnical, Converter={StaticResource BoolToVisibility}}" />
                         <!-- Microsoft gives its own StartComponentCleanup task an hour before it stops
                              (learn.microsoft.com/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder) -->
                         <ContentControl Style="{StaticResource DurationHint}" Content="{l:Tr Hint_TakesMinutesServicing}" Margin="0,8,0,0" />

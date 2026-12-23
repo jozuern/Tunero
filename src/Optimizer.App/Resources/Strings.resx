@@ -18,7 +18,7 @@
   <data name="Advisor_Title" xml:space="preserve"><value>Manual checks</value></data>
   <data name="Advisor_Hint" xml:space="preserve"><value>Things Tunero cannot change itself: in Windows, in the BIOS or on the hardware.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>System info</value></data>
-  <data name="Hw_Hint" xml:space="preserve"><value>Everything the scanner read. Nothing was changed.</value></data>
+  <data name="Hw_Hint" xml:space="preserve"><value>This PC's hardware and Windows, as of the last scan. Technical details adds IDs and raw values.</value></data>
   <data name="Hw_Os" xml:space="preserve"><value>Windows</value></data>
   <data name="Hw_BuildNumber" xml:space="preserve"><value>build {0}</value></data>
   <data name="Hw_Cpu" xml:space="preserve"><value>Processor</value></data>
@@ -85,7 +85,7 @@
   <data name="Tweaks_Summary" xml:space="preserve"><value>{0} tweaks</value></data>
   <data name="Tweaks_SummaryShown" xml:space="preserve"><value>{0} of {1} tweaks shown</value></data>
   <data name="Tweaks_SummaryOne" xml:space="preserve"><value>1 tweak</value></data>
-  <data name="Tweak_TurnOn" xml:space="preserve"><value>Turn on</value></data>
+  <data name="Tweak_TurnOn" xml:space="preserve"><value>Apply</value></data>
   <data name="Tweak_Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="Tweak_Reapply" xml:space="preserve"><value>Apply again</value></data>
   <data name="Fix_Apply" xml:space="preserve"><value>Fix</value></data>
@@ -103,7 +103,7 @@
   <data name="Result_UndoAll" xml:space="preserve"><value>Changes undone: {0}.</value></data>
   <data name="Changes_Title" xml:space="preserve"><value>Changes</value></data>
   <data name="Changes_Hint" xml:space="preserve"><value>Every setting Tunero changed, with the original values that Undo restores.</value></data>
-  <data name="Changes_Empty" xml:space="preserve"><value>No changes yet. What you turn on under Overview, Tweaks or Startup shows up here.</value></data>
+  <data name="Changes_Empty" xml:space="preserve"><value>No changes yet. Every setting Tunero changes on this PC shows up here.</value></data>
   <data name="Changes_UndoAll" xml:space="preserve"><value>Undo all</value></data>
   <data name="Changes_Entries" xml:space="preserve"><value>{0} values</value></data>
   <data name="Changes_EntriesOne" xml:space="preserve"><value>1 value</value></data>
@@ -295,7 +295,7 @@
     <value>Remove apps</value>
   </data>
   <data name="Debloat_Hint" xml:space="preserve">
-    <value>Preinstalled apps you can remove. Only apps from a reviewed list are offered, never parts of Windows; apps that installed games need stay locked.</value>
+    <value>Preinstalled apps you can remove, from a reviewed list, never parts of Windows. Apps nobody reviewed show only when you turn them on. Apps that installed games need stay locked.</value>
   </data>
   <data name="Debloat_Empty" xml:space="preserve">
     <value>None of the apps on the list are installed.</value>
@@ -399,7 +399,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
 {0}</value>
   </data>
   <data name="Cleanup_Done" xml:space="preserve">
-    <value>{0} freed. Files skipped because they were in use: {1}.</value>
+    <value>{0} freed. Files skipped because they were in use or protected: {1}.</value>
   </data>
   <data name="Cleanup_More" xml:space="preserve">
     <value>More cleanup</value>
@@ -409,7 +409,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
     <value>Superseded Windows components</value>
   </data>
   <data name="Cleanup_ComponentHint" xml:space="preserve">
-    <value>Old versions of Windows parts that updates have replaced (DISM StartComponentCleanup).</value>
+    <value>Old versions of Windows parts that updates have replaced.</value>
   </data>
   <data name="Cleanup_ComponentLasting" xml:space="preserve"><value>After this, updates installed so far can no longer be uninstalled.</value></data>
   <data name="Cleanup_ComponentText" xml:space="preserve">
@@ -428,7 +428,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Startup_Title" xml:space="preserve">
     <value>Startup</value>
   </data>
-  <data name="Startup_Hint" xml:space="preserve"><value>What starts with Windows or runs on its own. Every change can be undone.</value></data>
+  <data name="Startup_Hint" xml:space="preserve"><value>What runs without you opening it: at sign-in, on a schedule or in the background. Every change can be undone.</value></data>
   <data name="Startup_AllKinds" xml:space="preserve">
     <value>All locations</value>
   </data>
@@ -438,7 +438,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Startup_SummaryChecking" xml:space="preserve"><value>Checking signatures before hiding Windows entries and counting what needs attention.</value></data>
   <data name="Startup_Loading" xml:space="preserve"><value>Reading the entries and checking their signatures. The list sorts itself again when that is done.</value></data>
   <data name="Startup_NoPublisher" xml:space="preserve">
-    <value>No publisher</value>
+    <value>Publisher unknown</value>
   </data>
   <data name="Startup_NoPublisherLine" xml:space="preserve"><value>no publisher</value></data>
   <data name="Startup_UnknownProgramLine" xml:space="preserve"><value>program not known</value></data>
@@ -500,7 +500,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
     <value>Show all Windows services</value>
   </data>
   <data name="Svc_Rules" xml:space="preserve">
-    <value>Automatic starts with Windows, Automatic (delayed) shortly after, Manual only when a program needs the service, Disabled never. Windows' own services are locked, except those Tunero explains: they can be set to Manual. Services of other vendors can be set to any start type.</value>
+    <value>Automatic starts with Windows, Automatic (delayed) shortly after, Manual only when a program needs the service, Disabled never. Of Windows' own services, only those Tunero explains can be changed, and only to Manual. Services of other vendors can be set to any start type.</value>
   </data>
   <data name="Svc_ReadOnly" xml:space="preserve">
     <value>Not changed here</value>
@@ -508,7 +508,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Svc_Warn" xml:space="preserve">
     <value>Read the note on the left first.</value>
   </data>
-  <data name="Svc_AlreadyManual" xml:space="preserve"><value>Already on Manual</value></data>
+  <data name="Svc_AlreadyManual" xml:space="preserve"><value>Only Manual is offered here</value></data>
   <data name="Svc_Running" xml:space="preserve">
     <value>running</value>
   </data>
@@ -639,6 +639,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Storage_ResultLost" xml:space="preserve"><value>{0}. {1:N0} folders or entries could not be read</value></data>
   <data name="Storage_ResultLostOne" xml:space="preserve"><value>{0}. 1 folder or entry could not be read</value></data>
   <data name="Storage_ResultCloud" xml:space="preserve"><value>{0}. Not counted: {1} in {2:N0} files that are online only in OneDrive or another cloud folder and take no space on this PC</value></data>
+  <data name="Storage_ResultCloudOne" xml:space="preserve"><value>{0}. Not counted: {1} in 1 file that is online only in OneDrive or another cloud folder and takes no space on this PC</value></data>
   <data name="Storage_TabFolders" xml:space="preserve"><value>Folders</value></data>
   <data name="Storage_TabTypes" xml:space="preserve"><value>File types</value></data>
   <data name="Storage_TabLargest" xml:space="preserve"><value>Largest files</value></data>
@@ -1124,7 +1125,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Starts a script host (PowerShell, cmd, mshta or similar). The program itself is signed by Microsoft, but the command line decides what runs: malware often starts this way, some legitimate tools do too. Check the command: if you do not know what it starts, search for the command online before you keep the entry.</value>
   </data>
   <data name="Result_NoRestorePoint" xml:space="preserve">
-    <value>No restore point could be created, so nothing was changed. Try again in a moment, or choose “Continue without it” (the backup of the original values is made either way).</value>
+    <value>No restore point could be created, so nothing was changed. Try again in a moment, or choose “Continue without” (the backup of the original values is made either way).</value>
   </data>
   <data name="Storage_RecycleOtherAccount" xml:space="preserve">
     <value>Tunero runs as a different account ({0}). Files and folders go to that account's Recycle Bin, which you may not be able to open from your own account. Treat this as a permanent delete.</value>
@@ -1232,7 +1233,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Rec_AgainstIgnore" xml:space="preserve"><value>Ignore this setting</value></data>
   <data name="Rec_AgainstIgnoreName" xml:space="preserve"><value>Ignore {0}</value></data>
   <data name="Dash_ScoreHintGoal" xml:space="preserve">
-    <value>100 of 100 means the scan found no problem that counts for this profile. The score weighs the problems by their impact on {0} and rises when you fix them; turning on tweaks adds no points by itself, and settings that work against the profile take none away.</value>
+    <value>100 of 100 means the scan found no problem that counts for this profile. The score weighs the problems by their impact on {0} and rises when you fix them; applying tweaks adds no points by itself, and settings that work against the profile take none away.</value>
   </data>
   <data name="Dash_ScoreHelp" xml:space="preserve">
     <value>How the readiness is counted</value>
@@ -1398,7 +1399,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Prio_Title" xml:space="preserve"><value>Program start priorities</value></data>
   <data name="Prio_Hint" xml:space="preserve"><value>Windows starts the chosen program with this CPU priority every time; Tunero does not need to run for that. Useful for a game that competes with busy background programs, or to keep a backup or download tool out of the way.</value></data>
   <data name="Prio_Program" xml:space="preserve"><value>Program file</value></data>
-  <data name="Prio_Warning" xml:space="preserve"><value>Microsoft does not document these settings, so the rules carry the tag "Not documented by Microsoft"; a test in a Windows 11 virtual machine showed that Windows applies them. Some anti-cheat systems check them: if a game with anti-cheat no longer starts after you add a rule for it, remove its rule here.</value></data>
+  <data name="Prio_Warning" xml:space="preserve"><value>Some anti-cheat systems check these settings. If a game no longer starts after you add a rule for it, remove the rule here. Microsoft does not document the settings; a test on Windows 11 showed that Windows applies them.</value></data>
   <data name="Prio_ExePlaceholder" xml:space="preserve"><value>For example game.exe</value></data>
   <data name="Prio_LowIoOption" xml:space="preserve"><value>Low disk priority</value></data>
   <data name="Prio_LowIoHint" xml:space="preserve"><value>Windows handles this program's disk reads and writes after those of other programs. For backup or download tools, not for games.</value></data>
@@ -1428,11 +1429,11 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
   <data name="Nav_GroupOptimize" xml:space="preserve"><value>Optimize</value></data>
-  <data name="Nav_GroupCleanUp" xml:space="preserve"><value>Clean up</value></data>
+  <data name="Nav_GroupCleanUp" xml:space="preserve"><value>Free up space</value></data>
   <data name="Nav_GroupMaintain" xml:space="preserve"><value>Maintain and check</value></data>
   <data name="Nav_GroupAdvanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Recommended for this PC</value></data>
-  <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>On, but works against this profile</value></data>
+  <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>Applied, but works against this profile</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Not for this profile</value></data>
   <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} of {0} set</value></data>
   <data name="Tweaks_OpenAll" xml:space="preserve"><value>Expand all</value></data>
@@ -1446,7 +1447,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Tweaks_SectionBrowser" xml:space="preserve"><value>Browsers</value></data>
   <data name="Badge_TipModerate" xml:space="preserve"><value>Can have side effects on some PCs. The details list them.</value></data>
   <data name="Badge_TipExpert" xml:space="preserve"><value>Trades security or stability for performance. Shown only in Expert mode and never recommended automatically.</value></data>
-  <data name="Badge_TipBoot" xml:space="preserve"><value>Changes the boot configuration. A restore point is created first.</value></data>
+  <data name="Badge_TipBoot" xml:space="preserve"><value>Changes the boot configuration. A restore point is created first unless you choose to continue without one.</value></data>
   <data name="Badge_TipAntiCheat" xml:space="preserve"><value>The anti-cheat of some games checks this setting and can refuse to start the game.</value></data>
   <data name="Badge_TipReinstall" xml:space="preserve"><value>Undo needs a reinstall, for example from the Microsoft Store.</value></data>
   <data name="Badge_TipPermanent" xml:space="preserve"><value>Undo restores the settings, but not the data this change deletes. The details say what is lost.</value></data>
@@ -1474,9 +1475,9 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Changes_TransferText" xml:space="preserve"><value>Save your tweaks to a file and apply them on another PC or after reinstalling Windows.</value></data>
   <data name="Changes_TransferMore" xml:space="preserve"><value>The export also saves your program start priorities. Device settings stay with this PC; removed apps, service start types and startup entries go along only when you choose them here.</value></data>
   <data name="NewUsers_Title" xml:space="preserve"><value>New accounts on this PC</value></data>
-  <data name="NewUsers_Text" xml:space="preserve"><value>Copies the tweaks you turned on for your account to accounts created later on this PC, if those tweaks only change registry values (Explorer, taskbar, privacy and others). Existing accounts keep their settings. You can undo this on this page.</value></data>
+  <data name="NewUsers_Text" xml:space="preserve"><value>Copies the tweaks you applied for your account to accounts created later on this PC, if those tweaks only change registry values (Explorer, taskbar, privacy and others). Existing accounts keep their settings. You can undo this on this page.</value></data>
   <data name="NewUsers_Copy" xml:space="preserve"><value>Copy to new accounts</value></data>
-  <data name="NewUsers_Nothing" xml:space="preserve"><value>None of the tweaks that are on can go to new accounts: turn on tweaks for your account first (Explorer, taskbar, privacy).</value></data>
+  <data name="NewUsers_Nothing" xml:space="preserve"><value>None of the applied tweaks can go to new accounts: apply tweaks for your account first (Explorer, taskbar, privacy).</value></data>
   <data name="Changes_ExportAlso" xml:space="preserve"><value>Also include in the export</value></data>
   <data name="Changes_ExportApps" xml:space="preserve"><value>Removed apps</value></data>
   <data name="Changes_ExportServices" xml:space="preserve"><value>Service start types</value></data>
@@ -1511,10 +1512,10 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Uninstall_WarningOthers" xml:space="preserve"><value>Changes made from other Windows accounts: {0}. Their backups go too. They can only be undone before the uninstall, in Tunero under the account that made them.</value></data>
   <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Backups Tunero cannot read: {0}. They go too, although they may still hold original values.</value></data>
   <data name="Uninstall_Details" xml:space="preserve"><value>Stays on the PC: restore points and apps you installed through Tunero. Remove those apps under Settings &gt; Apps &gt; Installed apps.</value></data>
-  <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>The PawnIO driver for the sensors also stays. Remove PawnIO under Settings &gt; Apps &gt; Installed apps; if its driver stays in Windows after that, pnputil /delete-driver with its oem file removes it.</value></data>
+  <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>PawnIO, the driver for the sensors, stays too. Remove it in the same place; its driver file can remain in Windows, the README says how to delete it.</value></data>
   <data name="Uninstall_DataFolder" xml:space="preserve"><value>Deleted with Tunero: {0}</value></data>
   <data name="Uninstall_UndoFirst" xml:space="preserve"><value>Undo and uninstall</value></data>
-  <data name="Uninstall_Keep" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="Uninstall_Keep" xml:space="preserve"><value>Keep changes and uninstall</value></data>
   <data name="Uninstall_Busy" xml:space="preserve"><value>Wait until the current change has finished, then uninstall.</value></data>
   <data name="Uninstall_OtherCopy" xml:space="preserve"><value>Another Tunero is running on this PC, maybe under another Windows account or from another file. Close it first, then uninstall. Nothing was changed.</value></data>
   <data name="Uninstall_UndoFailed" xml:space="preserve"><value>Tunero was not removed.</value></data>
@@ -1532,7 +1533,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Drv_GroupOther" xml:space="preserve"><value>No known update source</value></data>
   <data name="Drv_GroupBoard" xml:space="preserve"><value>Update source: your mainboard maker</value></data>
   <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Already set</value></data>
-  <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Some of its values are already set, the others are not. Turn on in the details sets the rest; Undo then restores the values it changed.</value></data>
+  <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Some of its values are already set, the others are not. Apply in the details sets the rest; Undo then restores the values it changed.</value></data>
   <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>This was already set before Tunero changed anything, by Windows, a policy or another program. Tunero has no earlier value to restore, so it leaves it as it is.</value></data>
   <data name="Tweak_AlreadyOnTipDefault" xml:space="preserve"><value>This was already set before Tunero changed anything, by Windows, a policy or another program. Tunero has no earlier value to restore, but it can set it back to the Windows default.</value></data>
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero could not read this setting on this PC, so it cannot change it.</value></data>
@@ -1575,10 +1576,10 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Scroll_Left" xml:space="preserve"><value>Scroll left</value></data>
   <data name="Scroll_Right" xml:space="preserve"><value>Scroll right</value></data>
   <data name="Quick_DnsAction" xml:space="preserve"><value>Flush</value></data>
-  <data name="Quick_WinsockAction" xml:space="preserve"><value>Reset Winsock</value></data>
+  <data name="Quick_WinsockAction" xml:space="preserve"><value>Reset</value></data>
   <data name="Quick_ExplorerAction" xml:space="preserve"><value>Restart</value></data>
   <data name="Quick_IpRenewAction" xml:space="preserve"><value>Renew</value></data>
-  <data name="Quick_TcpIpResetAction" xml:space="preserve"><value>Reset TCP/IP</value></data>
+  <data name="Quick_TcpIpResetAction" xml:space="preserve"><value>Reset</value></data>
   <data name="Quick_AudioRestartAction" xml:space="preserve"><value>Restart</value></data>
   <data name="Quick_BluetoothRestartAction" xml:space="preserve"><value>Restart</value></data>
   <data name="Quick_SearchRestartAction" xml:space="preserve"><value>Restart</value></data>
@@ -1610,10 +1611,10 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Quick_AdvancedStartupDone" xml:space="preserve"><value>Restarting to Advanced startup.</value></data>
   <data name="Prio_Browse" xml:space="preserve"><value>Browse</value></data>
   <data name="Prio_ProgramFiles" xml:space="preserve"><value>Programs</value></data>
-  <data name="Tweaks_GroupApply" xml:space="preserve"><value>Turn on {0}</value></data>
-  <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Turns on the tweaks of this group that are off and safe to apply together: Safe risk, fully reversible, not a preview. Alternatives that exclude each other, such as the power plans, are left out for you to choose. You see every change first.</value></data>
-  <data name="Tweaks_GroupApplyTitle" xml:space="preserve"><value>Turn on: {0}</value></data>
-  <data name="Tweaks_GroupApplyIntro" xml:space="preserve"><value>The tweaks of this group that are off and safe to apply together. Each one can be undone on the Changes page.</value></data>
+  <data name="Tweaks_GroupApply" xml:space="preserve"><value>Apply {0}</value></data>
+  <data name="Tweaks_GroupApplyTip" xml:space="preserve"><value>Applies the tweaks of this group that are not applied yet and safe to apply together: Safe risk, fully reversible, not a preview. Alternatives that exclude each other, such as the power plans, are left out for you to choose. You see every change first.</value></data>
+  <data name="Tweaks_GroupApplyTitle" xml:space="preserve"><value>Apply: {0}</value></data>
+  <data name="Tweaks_GroupApplyIntro" xml:space="preserve"><value>The tweaks of this group that are not applied yet and safe to apply together. Each one can be undone on the Changes page.</value></data>
   <data name="Tweaks_ExpertHidden" xml:space="preserve"><value>Risky changes hidden: {0}.</value></data>
   <data name="Tweaks_ExpertLink" xml:space="preserve"><value>Expert mode in Settings</value></data>
   <data name="Vt_AddKey" xml:space="preserve"><value>Check with VirusTotal: add a key in Settings</value></data>
@@ -1647,24 +1648,24 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="TweakImpact_Five" xml:space="preserve"><value>Impact 5</value></data>
   <data name="TweakImpact_Tip" xml:space="preserve"><value>Only tweaks rated at least this high for the goal of the profile, as the mark on each row shows.</value></data>
   <data name="Tweaks_Select" xml:space="preserve"><value>Select</value></data>
-  <data name="Tweaks_SelectTip" xml:space="preserve"><value>Pick several tweaks with check boxes, then turn them on or undo them together.</value></data>
+  <data name="Tweaks_SelectTip" xml:space="preserve"><value>Pick several tweaks with check boxes, then apply or undo them together.</value></data>
   <data name="Tweaks_SelectEnd" xml:space="preserve"><value>End selection</value></data>
   <data name="Tweaks_SelectEndTip" xml:space="preserve"><value>Hides the check boxes and clears the selection. Nothing is changed.</value></data>
   <data name="Tweaks_Picked" xml:space="preserve"><value>Selected: {0}</value></data>
   <data name="Tweaks_GroupPicked" xml:space="preserve"><value>{0}, {1} selected</value></data>
   <data name="Tweaks_GroupPickName" xml:space="preserve"><value>Select all in {0}</value></data>
-  <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Turn on ({0})</value></data>
+  <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Apply ({0})</value></data>
   <data name="Tweaks_PickedUndo" xml:space="preserve"><value>Undo ({0})</value></data>
   <data name="Tweaks_PickedTurnOnTip" xml:space="preserve"><value>One confirmation lists every change before anything is applied.</value></data>
-  <data name="Tweaks_PickedTurnOnTitle" xml:space="preserve"><value>Turn on the selected tweaks</value></data>
-  <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>The tweaks you selected that are off. Each one can be undone on the Changes page.</value></data>
+  <data name="Tweaks_PickedTurnOnTitle" xml:space="preserve"><value>Apply the selected tweaks</value></data>
+  <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>The tweaks you selected that are not applied yet. Each one can be undone on the Changes page.</value></data>
   <data name="Tweaks_PickedUndoTitle" xml:space="preserve"><value>Undo the selected changes</value></data>
   <data name="Tweaks_PickAll" xml:space="preserve"><value>Select all shown</value></data>
   <data name="Tweaks_PickAllTip" xml:space="preserve"><value>Selects every listed tweak that can be picked, also in closed groups, except those not for this profile. Of alternatives such as the power plans, only the first.</value></data>
   <data name="Tweaks_PickNone" xml:space="preserve"><value>Clear selection</value></data>
-  <data name="Tweaks_PickAlone" xml:space="preserve"><value>Turn this one on with its switch: it needs its own confirmation.</value></data>
-  <data name="Tweaks_PickAlreadySet" xml:space="preserve"><value>Already set outside Tunero: nothing to turn on or undo.</value></data>
-  <data name="Tweaks_PickPartly" xml:space="preserve"><value>Partly set outside Tunero: turn it on in its details.</value></data>
+  <data name="Tweaks_PickAlone" xml:space="preserve"><value>Apply this one with its switch: it needs its own confirmation.</value></data>
+  <data name="Tweaks_PickAlreadySet" xml:space="preserve"><value>Already set outside Tunero: nothing to apply or undo.</value></data>
+  <data name="Tweaks_PickPartly" xml:space="preserve"><value>Partly set outside Tunero: apply it in its details.</value></data>
   <data name="Tweaks_PickLocked" xml:space="preserve"><value>Cannot be changed on this PC.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Undoing the selected changes</value></data>
   <data name="Advisor_SummaryGood" xml:space="preserve"><value>Nothing to check or change by hand</value></data>
@@ -1995,7 +1996,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_AppsIsoFailed" xml:space="preserve"><value>The apps of this edition could not be read. The list shows what a Microsoft image can hold; the build skips the apps your ISO does not have.</value></data>
   <data name="Media_AppsIsoNotRead" xml:space="preserve"><value>Once your ISO is read, the list shows the apps its edition holds.</value></data>
   <data name="Media_AppStore" xml:space="preserve"><value>The Microsoft Store still offers this app.</value></data>
-  <data name="Media_AppNoStore" xml:space="preserve"><value>This app cannot be installed again.</value></data>
+  <data name="Media_AppNoStore" xml:space="preserve"><value>We did not find this app in the Microsoft Store, so it may not come back.</value></data>
   <data name="Media_SkipSetupTitle" xml:space="preserve"><value>Skip account and setup questions</value></data>
   <data name="Media_SkipSetupText" xml:space="preserve"><value>Setup creates a local administrator account with the name you choose and answers the privacy questions with the most private choice.</value></data>
   <data name="Media_SkipSetupDetail" xml:space="preserve"><value>No password is stored on the ISO: Windows asks for a new one at the next sign-in. Setup still shows its pages for the product key, the license terms and the drive.</value></data>
@@ -2045,7 +2046,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_Output" xml:space="preserve"><value>ISO file</value></data>
   <data name="Media_PickOutput" xml:space="preserve"><value>Change</value></data>
   <data name="Media_PickOutputName" xml:space="preserve"><value>Change where the ISO file is saved</value></data>
-  <data name="Media_Needed" xml:space="preserve"><value>The build needs about {0} free on this drive; {1} are free.</value></data>
+  <data name="Media_Needed" xml:space="preserve"><value>The build needs about {0} free on drive {2}; {1} are free.</value></data>
   <data name="Media_NeededOnly" xml:space="preserve"><value>The build needs about {0} free on the drive of the ISO file.</value></data>
   <data name="Media_SecureBootNote" xml:space="preserve"><value>The ISO starts with the same boot files as Microsoft's own Windows 11 ISO.</value></data>
   <data name="Media_UpgradeNote" xml:space="preserve"><value>Started inside Windows, setup.exe on this ISO upgrades Windows as it does on Microsoft's ISO and can keep files and apps. Tunero's answers for Setup and the first sign-in apply only when the PC starts from the ISO or from a USB stick made from it.</value></data>
@@ -2196,10 +2197,10 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Apps_StoreOpened" xml:space="preserve"><value>The Microsoft Store shows its page for updates: select Get updates there.</value></data>
   <data name="Apps_StoreNotOpened" xml:space="preserve"><value>The Microsoft Store could not be opened.</value></data>
   <data name="Apps_ManagersTitle" xml:space="preserve"><value>Package managers</value></data>
-  <data name="Apps_ManagersHint" xml:space="preserve"><value>Update all apps runs the ones marked as included, one after the other, and then opens the Store's page for updates. Each one downloads from its own sources.</value></data>
+  <data name="Apps_ManagersHint" xml:space="preserve"><value>Update all apps runs every package manager marked “Part of Update all”, one after the other, and then opens the Store's page for updates. Each one downloads from its own sources.</value></data>
   <data name="Apps_ManagerVersion" xml:space="preserve"><value>Version {0}</value></data>
-  <data name="Apps_ManagerIncluded" xml:space="preserve"><value>Included</value></data>
-  <data name="Apps_ManagerExcluded" xml:space="preserve"><value>Not included</value></data>
+  <data name="Apps_ManagerIncluded" xml:space="preserve"><value>Part of Update all</value></data>
+  <data name="Apps_ManagerExcluded" xml:space="preserve"><value>Not part of Update all</value></data>
   <data name="Apps_HowWinget" xml:space="preserve"><value>Programs for the whole PC update inside Tunero, programs for your account in a separate window.</value></data>
   <data name="Apps_HowWingetUser" xml:space="preserve"><value>Updates the programs for your account in a window of its own.</value></data>
   <data name="Apps_HowChoco" xml:space="preserve"><value>Updates every outdated package inside Tunero, with administrator rights.</value></data>
@@ -2232,7 +2233,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Apps_ManagersSummary" xml:space="preserve"><value>{0}; developer tools: {1}</value></data>
   <data name="Apps_DevToolsSummary" xml:space="preserve"><value>Developer tools: {0}</value></data>
   <data name="Apps_HowChocoTooOld" xml:space="preserve"><value>This version is older than 2.1.0. Tunero runs Chocolatey only with its download cache ignored, an option that came with 2.1.0, because users can add files to that cache. Update Chocolatey with choco upgrade chocolatey in an administrator terminal.</value></data>
-  <data name="Apps_ManagersHintNoStore" xml:space="preserve"><value>Update all apps runs the ones marked as included, one after the other. Each one downloads from its own sources.</value></data>
+  <data name="Apps_ManagersHintNoStore" xml:space="preserve"><value>Update all apps runs every package manager marked “Part of Update all”, one after the other. Each one downloads from its own sources.</value></data>
   <data name="Media_InstallTitle" xml:space="preserve">
     <value>Install apps</value>
   </data>
@@ -2246,7 +2247,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Apps to install: {0}</value>
   </data>
   <data name="Media_ExpertTitle" xml:space="preserve">
-    <value>Expert options</value>
+    <value>Risky options</value>
   </data>
   <data name="Media_ExpertText" xml:space="preserve">
     <value>Changes for people who know what they do. Each one can leave the new PC without something it needs.</value>
@@ -2373,10 +2374,10 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Throttling means the processor or graphics card slows itself down, for example because it gets too hot or reaches a power limit. Start the check, then play a demanding game for the chosen time: Tunero reads the limits once per second. Nothing is changed.</value>
   </data>
   <data name="Bench_HintMore" xml:space="preserve">
-    <value>Shows whether a change made a game faster: Tunero measures the frame rate (FPS) with Intel PresentMon before (A) and after (B) the change. Capture at least three runs each in the same scene. A difference only counts when the ranges of the runs do not overlap.</value>
+    <value>Tunero measures the frame rate (FPS) with Intel PresentMon. Capture at least three runs each in the same scene. A difference only counts when the ranges of the runs do not overlap.</value>
   </data>
   <data name="Sensors_HintMore" xml:space="preserve">
-    <value>Temperatures, load, clocks, power and fans every two seconds (LibreHardwareMonitor), and which programs use the processor, memory, graphics card and each drive. Peak is the highest value since you switched this on.</value>
+    <value>The values come from LibreHardwareMonitor. For the processor, memory, graphics card and each drive you also see which programs use them. Peak is the highest value since you switched this on.</value>
   </data>
   <data name="Apps_SearchHintMore" xml:space="preserve">
     <value>Type to filter the reviewed list below. Not in it? Search winget looks through the whole winget catalog. Tunero has not reviewed those apps: install one only if you trust its maker.</value>
@@ -2385,12 +2386,12 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Tunero asks Microsoft's media catalog for the newest version and, when you build, downloads the Windows image (about 6 GB) from Microsoft's servers. Tunero checks every file against Microsoft's checksum (SHA-256), so a damaged download is caught.</value>
   </data>
   <data name="Media_EditionHintMore" xml:space="preserve">
-    <value>The edition your product key or digital license is for. Tunero preselects this PC's edition if it is offered, otherwise Pro. With your own ISO, you choose from the editions it holds.</value>
+    <value>Tunero preselects this PC's edition if it is offered, otherwise Pro. With your own ISO, you choose from the editions it holds.</value>
   </data>
   <data name="Svc_RulesShort" xml:space="preserve">
-    <value>Windows' own services are locked, except those Tunero explains.</value>
+    <value>Of Windows' own services, only those Tunero explains can be changed, and only to Manual. A lock means there is nothing to choose.</value>
   </data>
   <data name="Debloat_CannotUndoMore" xml:space="preserve">
-    <value>Apps that are still in the Microsoft Store can be installed again from the Removed apps section at the end of the list. Only apps from a reviewed list are offered, never parts of Windows.</value>
+    <value>Apps that are still in the Microsoft Store can be installed again from the Removed apps section at the end of the list. Tunero offers apps from a reviewed list, never parts of Windows; apps nobody reviewed show only when you turn them on below.</value>
   </data>
 </root>

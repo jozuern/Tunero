@@ -581,6 +581,25 @@ public sealed class StorageViewModelTests : IDisposable
         if (lost > 0) Assert.NotEqual(plain, text);
     }
 
+    /// <summary>One online-only file reads in the singular ("in 1 files" before).</summary>
+    [Theory]
+    [InlineData(1, "Storage_ResultCloudOne")]
+    [InlineData(2, "Storage_ResultCloud")]
+    public async Task OnlineOnlyFilesReadInSingularAndPlural(int count, string key)
+    {
+        var b = new DiskTree.Builder(_root);
+        b.AddFile(b.Root, "a.bin", 100, default, EntryFlags.None);
+        for (var i = 0; i < count; i++) b.AddFile(b.Root, $"cloud{i}.bin", 50, default, EntryFlags.CloudOnly);
+        var built = b.Build(ScanReader.FileTable, TimeSpan.FromSeconds(1), 0);
+        var storage = Storage((_, _, _) => Task.FromResult(built));
+        await storage.AnalyzeFolderAsync(_root);
+
+        var plain = Loc.Instance.Format("Storage_ResultOneFile", CleanupViewModel.Size(100), 1, Loc.Instance["Storage_ReaderFileTable"], 1.0);
+        Assert.Equal(count, built.CloudOnlyFiles);
+        Assert.Equal(Loc.Instance.Format(key, plain, CleanupViewModel.Size(built.CloudOnlyBytes), count), storage.ResultText);
+        Assert.NotEqual(key, Loc.Instance[key]);
+    }
+
     /// <summary>
     /// A junction in the tree is not offered: the move would refuse it (it holds no folder of its own), so the bar says
     /// so first. Only the link is created and removed; its target stays.

@@ -53,7 +53,7 @@ public sealed class AppxEntry : IBilingual
     public string En { get; init; } = "";
     public string De { get; init; } = "";
 
-    /// <summary>Whether the Microsoft Store still offers the app, or it cannot be installed again.</summary>
+    /// <summary>Whether the Microsoft Store still offers the app, or no Store entry for it was found.</summary>
     public AppxReinstall Reinstall { get; init; } = AppxReinstall.Store;
 
     /// <summary>Microsoft Store product ID, for the documented ms-windows-store ProductId link.</summary>
@@ -70,7 +70,7 @@ public sealed class AppxEntry : IBilingual
 /// </summary>
 public enum AppxGuard { Xbox, XboxOrX3d }
 
-/// <summary>Store: the Microsoft Store still offers the app; None: it cannot be installed again.</summary>
+/// <summary>Store: the Microsoft Store still offers the app; None: no Store entry was found, so it may not come back.</summary>
 public enum AppxReinstall { Store, None }
 
 public sealed record InstalledAppx(string Name, string FamilyName, string Version, bool NonRemovable);

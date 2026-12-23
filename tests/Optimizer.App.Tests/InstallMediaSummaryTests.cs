@@ -1,5 +1,7 @@
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
+using Optimizer.App.Views;
+using Optimizer.Core.Actions;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Media;
 using Optimizer.Core.Platform;
@@ -28,6 +30,22 @@ public sealed class InstallMediaSummaryTests
 
     /// <summary>The bar's second line, empty when nothing goes into the image.</summary>
     private static string Changes(MediaChoices c) => InstallMediaSummary.BarChanges(c) ?? "";
+
+    /// <summary>
+    /// The review lists choices without "now" values; an undo of a change that wrote an empty value (the classic context
+    /// menu) has one, and keeps the Now and New columns.
+    /// </summary>
+    [Fact]
+    public void OnlyTheReviewIsAListWithoutNowValues()
+    {
+        Assert.True(ConfirmWindow.ListsChoicesOnly(InstallMediaSummary.Review(Choices(apps: 3), "Windows 11 Pro", null)));
+        var empty = new StoredValue(true, "string", "").Display;
+        var undo = new ConfirmRequest("Title", "", [new ChangeLine("HKCU\\Software\\X", empty, StoredValue.Missing.Display)], [], [], null, IsUndo: true);
+        Assert.False(ConfirmWindow.ListsChoicesOnly(undo));
+        var again = new ConfirmRequest("Title", "", [new ChangeLine("HKCU\\Software\\X", empty, empty)], [], [], null, IsUndo: false);
+        Assert.False(ConfirmWindow.ListsChoicesOnly(again));
+        Assert.True(ConfirmWindow.NothingToApply(again));
+    }
 
     [Fact]
     public void BarNamesTheImageOnTheFirstLineAndTheChangesOnTheSecond()

@@ -198,13 +198,13 @@
           "name": "DisableLocation",
           "kind": "dword",
           "value": 1,
-          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-sensors#disablelocation_1"}
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system#allowlocation"}
         }
       ],
       "sources": [
         "https://support.microsoft.com/en-us/windows/windows-location-service-and-privacy-3a8eee0a-5b0b-dc07-eede-2a5ca1c49088",
         "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
-        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-sensors"
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system"
       ]
     },
     {

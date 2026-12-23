@@ -22,4 +22,4 @@ Lass den Standort an, wenn du Apps oder Funktionen nutzt, die ihn brauchen.
 1. https://support.microsoft.com/en-us/windows/windows-location-service-and-privacy-3a8eee0a-5b0b-dc07-eede-2a5ca1c49088
 2. https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services
 3. https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes
-4. https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-sensors
+4. https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system

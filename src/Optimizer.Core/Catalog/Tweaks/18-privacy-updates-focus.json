@@ -33,7 +33,7 @@
           "name": "DisableLocation",
           "kind": "dword",
           "value": 1,
-          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-sensors"}
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system#allowlocation"}
         }
       ],
       "sources": [
@@ -917,7 +917,8 @@
         }
       ],
       "sources": [
-        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-taskbar"
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-taskbar",
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/taskbar-calendar-does-not-open"
       ]
     },
     {

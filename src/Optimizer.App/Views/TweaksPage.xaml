@@ -128,7 +128,7 @@
                                         </StackPanel>
                                     </DockPanel>
                                 </ui:CardControl.Header>
-                                <!-- Turn on the safe tweaks of the group at once (one confirmation lists every change), then the chevron -->
+                                <!-- Apply the safe tweaks of the group at once (one confirmation lists every change), then the chevron -->
                                 <StackPanel Orientation="Horizontal">
                                     <ui:Button Content="{Binding ApplyAllText}" Margin="0,0,16,0" VerticalAlignment="Center" ToolTip="{l:Tr Tweaks_GroupApplyTip}"
                                                Visibility="{Binding CanApplyAll, Converter={StaticResource BoolToVisibility}}"

@@ -21,7 +21,7 @@ What read-only checks on one gaming PC confirmed about the values Tunero reads: 
 ## Tweak detection
 
 - Many tweaks were already set on this PC by an earlier tool (telemetry, activity history, Widgets, background apps, Game DVR, mouse acceleration, file extensions, classic context menu, fast startup and hibernation off, SysMain disabled). The app shows them as set without Undo, because it did not make those changes and does not know the original values.
-- `visual.bestPerformance` showed "Partly on": some of its values match, others do not.
+- `visual.bestPerformance` showed "Partly on" (now "Partly applied"): some of its values match, others do not.
 - The page file is set manually, so "Page file managed by Windows" is recommended.
 - Without administrator rights, reading memory compression fails (the WMI class behind `Get-MMAgent`; the tweak shows as not supported), `bcdedit /enum` fails (boot configuration tweaks show as unknown), and System Protection reads as unknown on the Changes page.
 

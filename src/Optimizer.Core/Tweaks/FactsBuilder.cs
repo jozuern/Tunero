@@ -42,8 +42,9 @@ public static class FactsBuilder
             f.Set("gpu.hasAmd", gpus.Any(g => g.Vendor == Vendor.Amd && g.Kind == GpuKind.Discrete));
             // appliesTo.gpuVendor "intel" reads this fact (Intel Arc); before, the name had no fact and never matched.
             f.Set("gpu.hasIntel", gpus.Any(g => g.Vendor == Vendor.Intel && g.Kind == GpuKind.Discrete));
-            // HAGS needs WDDM 2.7+ and a supporting GPU/driver; every current discrete GPU qualifies.
-            f.Set("gpu.supportsHags", discrete.Count > 0);
+            // HAGS needs WDDM 2.7+ and a supporting GPU/driver; every current discrete GPU qualifies but Intel's Arc A-Series
+            // (intel.com, support article 000056788).
+            f.Set("gpu.supportsHags", discrete.Any(g => !RegexCache.Get(@"Arc(\(TM\))?\s+(Pro\s+)?A\d{2,3}").IsMatch(g.Name)));
             // DLSS Frame Generation (RTX 40/50) requires HAGS.
             f.Set("gpu.supportsFrameGeneration", discrete.Any(g => RegexCache.Get(@"RTX\s*(40|50)\d{2}").IsMatch(g.Name)));
         }
@@ -78,11 +79,12 @@ public static class FactsBuilder
             f.Set($"finding.{group.Key}.status", group.First().Status.ToString().ToLowerInvariant());
         }
 
-        if (registry is not null) AddRegistryFacts(f, registry);
+        if (registry is not null) AddRegistryFacts(f, registry, p.Os.Edition.StartsWith("Core", StringComparison.OrdinalIgnoreCase));
         return f;
     }
 
-    private static void AddRegistryFacts(Facts f, IRegistryRoots r)
+    /// <param name="home">A Home edition ("Core", "CoreN" and so on), which the recording policy does not cover.</param>
+    private static void AddRegistryFacts(Facts f, IRegistryRoots r, bool home)
     {
         try
         {
@@ -91,7 +93,9 @@ public static class FactsBuilder
             f.Set("display.autoHdr", tokens.TryGetValue("AutoHDREnable", out var hdr) && hdr == "1");
 
             var hist = RegistryValue.Read(r, Hive.User, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", "HistoricalCaptureEnabled");
-            f.Set("gamedvr.backgroundRecording", hist is { Existed: true, Data: "1" });
+            // The policy stops recording and leaves the user's switch on. Microsoft lists it for Pro and higher only.
+            var policy = RegistryValue.Read(r, Hive.Machine, @"SOFTWARE\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR");
+            f.Set("gamedvr.backgroundRecording", hist is { Existed: true, Data: "1" } && (home || policy is not { Existed: true, Data: "0" }));
         }
         catch (Exception)
         {

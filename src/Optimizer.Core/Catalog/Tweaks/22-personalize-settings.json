@@ -236,6 +236,7 @@
         ]
       },
       "risk": "safe",
+      "signOut": true,
       "proof": [ "docs/vm-test-results-2026-10-11.md in git 60c3a93^: Settings showed \"Combine taskbar buttons and hide labels\" Never after apply and Always after undo; after signing in again the taskbar buttons showed their labels, and after undo and signing in they were combined again" ],
       "scope": "user",
       "actions": [
@@ -656,7 +657,8 @@
         }
       ],
       "sources": [
-        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-desktop"
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-desktop",
+        "https://pureinfotech.com/enable-disable-aero-shake-windows-11/"
       ]
     },
     {

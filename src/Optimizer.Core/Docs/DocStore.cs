@@ -289,6 +289,7 @@ public sealed partial class Labels
     {
         "(not set)" => Get(lang, "value.notSet"),
         "(driver default)" => Get(lang, "value.driverDefault"),
+        "(empty)" => Get(lang, "value.empty"),
         // A large whole number also in hex, as guides and explanation pages write it: "4294967295 (0xFFFFFFFF)".
         _ when value.Length > 4 && ulong.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var big) && big >= 0x10000 =>
             FormattableString.Invariant($"{value} (0x{big:X})"),

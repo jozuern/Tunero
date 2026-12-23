@@ -146,6 +146,17 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// A change whose proof saw the effect only after signing in again or restarting Explorer says so (badge, result bar):
+    /// without the flag it reads "Applied" and nothing changes on screen.
+    /// </summary>
+    [Fact]
+    public void EffectsProvenAfterSigningInAgainSaySo()
+    {
+        var after = new Regex(@"after (signing in again|sign-in|an Explorer restart)", RegexOptions.IgnoreCase);
+        Assert.Empty(Tweaks.Where(t => !t.SignOut && !t.Restart && t.Proof.Any(p => after.IsMatch(p))).Select(t => t.Id));
+    }
+
+    /// <summary>
     /// The data files are read leniently (maintainer "_comment" keys); a misspelled property would be ignored and turn a
     /// rule into a no-op ("recomendWhen" in profiles.json). Without the comments, every property must map.
     /// </summary>

@@ -64,7 +64,7 @@ public sealed partial class InstallMediaViewModel
         {
             if (Needed() is not { } needed) return null;
             return OutputPath is { } output && MediaChoices.IsLocalOutput(output) && _system.FreeBytes(output) is { } free
-                ? Loc.Instance.Format("Media_Needed", ByteSize.Format(needed), ByteSize.Format(free))
+                ? Loc.Instance.Format("Media_Needed", ByteSize.Format(needed), ByteSize.Format(free), Path.GetPathRoot(output)?.TrimEnd('\\', ':'))
                 : Loc.Instance.Format("Media_NeededOnly", ByteSize.Format(needed));
         }
     }

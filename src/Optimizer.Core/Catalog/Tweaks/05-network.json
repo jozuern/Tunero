@@ -42,6 +42,7 @@
         ]
       },
       "risk": "moderate",
+      "restart": true,
       "actions": [
         {
           "type": "registry",
@@ -55,7 +56,8 @@
       "sources": [
         "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/registry-entry-control-tcp-acknowledgment-behavior",
         "https://www.rfc-editor.org/rfc/rfc896",
-        "https://learn.microsoft.com/en-us/windows/win32/winsock/ipproto-tcp-socket-options"
+        "https://learn.microsoft.com/en-us/windows/win32/winsock/ipproto-tcp-socket-options",
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/slow-performance-copy-data-tcp-server-sockets-api"
       ]
     },
     {

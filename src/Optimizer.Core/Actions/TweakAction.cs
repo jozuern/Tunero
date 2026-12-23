@@ -18,7 +18,8 @@ public sealed record StoredValue(bool Existed, string? Kind = null, string? Data
         "regkey" => RegistryKeyAction.Summary(Data),
         "file" => FormattableString.Invariant($"@file:{Base64Bytes(Data)}"),
         "taskXml" => Startup.ScheduledTaskXml.Command(Data ?? "") ?? "@task",
-        _ => Data ?? "",
+        // A value that exists without data (the right-click menu switches write one) is not "no current value", which is "".
+        _ => Data is { Length: > 0 } ? Data : "(empty)",
     };
 
     private static long Base64Bytes(string? data) =>

@@ -100,7 +100,7 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// Picks every listed row that can be picked (closed groups too), skipping alternatives to one already picked and what
-    /// the profile advises against (its own group): Select all then Turn on would have turned those on too.
+    /// the profile advises against (its own group): Select all then Apply would have applied those too.
     /// </summary>
     [RelayCommand]
     private void PickAllTweaks()

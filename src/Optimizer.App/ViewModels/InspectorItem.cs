@@ -83,7 +83,7 @@ public abstract class InspectorItem : ObservableObject
     public string? CriticalText { get; protected init; }
     public bool IsCritical => CriticalText is not null;
 
-    /// <summary>Primary action in the inspector ("Fix", "Turn on", "Undo"); null = none.</summary>
+    /// <summary>Primary action in the inspector ("Fix", "Apply", "Undo"); null = none.</summary>
     public string? ActionText { get; protected init; }
 
     public bool ActionEnabled { get; protected init; } = true;

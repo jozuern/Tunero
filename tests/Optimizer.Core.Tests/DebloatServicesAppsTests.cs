@@ -369,6 +369,16 @@ public class DebloatServicesAppsTests
         var steam = CatalogData.Current.Apps.Apps.Single(a => a.Id == "Valve.Steam");
         Assert.True(steam.IsInstalled([new Hardware.Probes.InstalledProgram("Steam", "2.10", "Valve", false)]));
         Assert.False(steam.IsInstalled([new Hardware.Probes.InstalledProgram("Steam Link", "1", "Valve", false)]));
+        // A newer TeamSpeak registers as "TeamSpeak", and the 32-bit .NET runtime does not serve 64-bit programs.
+        static bool Installed(string id, string program) =>
+            CatalogData.Current.Apps.Apps.Single(a => a.Id == id).IsInstalled([new Hardware.Probes.InstalledProgram(program, "1", null, false)]);
+        Assert.True(Installed("TeamSpeakSystems.TeamSpeakClient", "TeamSpeak 3 Client"));
+        Assert.False(Installed("TeamSpeakSystems.TeamSpeakClient", "TeamSpeak"));
+        Assert.True(Installed("Microsoft.DotNet.DesktopRuntime.10", "Microsoft Windows Desktop Runtime - 10.0.16 (x64)"));
+        Assert.True(Installed("Microsoft.DotNet.DesktopRuntime.10", "Microsoft Windows Desktop Runtime 10.0.16 (x64)"));
+        Assert.False(Installed("Microsoft.DotNet.DesktopRuntime.10", "Microsoft Windows Desktop Runtime - 10.0.16 (x86)"));
+        Assert.True(Installed("Microsoft.DotNet.DesktopRuntime.8", "Microsoft Windows Desktop Runtime - 8.0.11 (x64)"));
+        Assert.False(Installed("Microsoft.DotNet.DesktopRuntime.8", "Microsoft Windows Desktop Runtime - 8.0.11 (x86)"));
         // SignalRGB (also in the list) is not the Signal messenger.
         var signal = CatalogData.Current.Apps.Apps.Single(a => a.Id == "OpenWhisperSystems.Signal");
         Assert.True(signal.IsInstalled([new Hardware.Probes.InstalledProgram("Signal 7.40.0", "7.40.0", "Signal Messenger, LLC", true)]));

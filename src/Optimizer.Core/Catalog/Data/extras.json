@@ -46,22 +46,6 @@
         "ipf_uf"
       ],
       "verified": false
-    },
-    "amdChipset": {
-      "_comment": "amdgpio2, amdi2c and AmdPPM are inbox Windows drivers present on every PC, so they are not listed. No AMD page names these service keys; not used by any check (AmdChipsetCheck reads the installed programs).",
-      "services": [
-        "amdpsp",
-        "amd3dvcache",
-        "amd3dvcacheSvc"
-      ],
-      "verified": false
-    },
-    "amdVcacheOptimizer": {
-      "services": [
-        "amd3dvcache",
-        "amd3dvcacheSvc"
-      ],
-      "verified": false
     }
   },
   "apoCpus": {

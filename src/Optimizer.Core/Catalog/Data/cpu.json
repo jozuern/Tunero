@@ -28,6 +28,6 @@
   ],
   "x3dMultiCcdModels": [ "7900X3D", "7950X3D", "9900X3D", "9950X3D" ],
   "x3dSymmetricDualModels": [ "9950X3D2" ],
-  "x3dSingleCcdModels": [ "5500X3D", "5600X3D", "5700X3D", "5800X3D", "7600X3D", "7800X3D", "9800X3D", "9850X3D" ],
+  "x3dSingleCcdModels": [ "5500X3D", "5600X3D", "5700X3D", "5800X3D", "7500X3D", "7600X3D", "7800X3D", "9800X3D", "9850X3D" ],
   "x3dAsymmetryFactor": 2.0
 }

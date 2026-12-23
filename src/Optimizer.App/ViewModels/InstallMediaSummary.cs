@@ -62,7 +62,7 @@ internal static class InstallMediaSummary
 
     /// <summary>
     /// The question before the build: the source and the output file, one line for every choice that is on, and the texts of
-    /// the Expert options that are on as warnings. The lines have no "now" value, only what goes into the ISO.
+    /// the risky options that are on as warnings. The lines have no "now" value, only what goes into the ISO.
     /// <paramref name="keyboardTitle"/> is the chosen keyboard's name as the page lists it (the summary reads nothing from
     /// this PC, and the names come from its registry). <paramref name="replaces"/>: the output file exists and no save dialog
     /// asked about it.
@@ -117,7 +117,7 @@ internal static class InstallMediaSummary
 
     private static ChangeLine Line(string what, string text) => new(what, "", text);
 
-    /// <summary>An Expert option's warning: its title, the risk its card header names and the rest its folded part says.</summary>
+    /// <summary>An risky option's warning: its title, the risk its card header names and the rest its folded part says.</summary>
     private static string Warning(string option) =>
         T.Format("Media_Review_Warning", T[$"Media_{option}Title"], T[$"Media_{option}Text"] + " " + T[$"Media_{option}Detail"]);
 

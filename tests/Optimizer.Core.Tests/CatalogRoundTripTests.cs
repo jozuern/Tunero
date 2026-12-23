@@ -126,6 +126,46 @@ public class CatalogRoundTripTests(ITestOutputHelper output)
         Assert.Equal(true, both.Get("browser.brave"));
     }
 
+    /// <summary>
+    /// The policy stops recording but leaves the user's own switch on: with it, nothing records. Microsoft lists the
+    /// policy for Pro and higher only, so on Home the switch alone counts.
+    /// </summary>
+    [Theory]
+    [InlineData("Professional", null, true)]
+    [InlineData("Professional", 1, true)]
+    [InlineData("Professional", 0, false)]
+    [InlineData("Core", 0, true)]
+    public void BackgroundRecordingRunsOnlyWithoutThePolicyAgainstIt(string edition, int? policy, bool recording)
+    {
+        using var fx = new EngineFixture();
+        var profile = new HardwareProfile { Os = new BuildInfo(26300, 0, "26H2", edition, "Windows 11", CpuArchitecture.X64, false, null) };
+        using (var k = fx.Registry.Open(Hive.User, @"Software\Microsoft\Windows\CurrentVersion\GameDVR", writable: true, create: true)!)
+            k.SetValue("HistoricalCaptureEnabled", 1, Microsoft.Win32.RegistryValueKind.DWord);
+        if (policy is { } p)
+            using (var k = fx.Registry.Open(Hive.Machine, @"SOFTWARE\Policies\Microsoft\Windows\GameDVR", writable: true, create: true)!)
+                k.SetValue("AllowGameDVR", p, Microsoft.Win32.RegistryValueKind.DWord);
+        Assert.Equal(recording, FactsBuilder.Build(profile, [], Catalog.CatalogData.Current, fx.Registry).Get("gamedvr.backgroundRecording"));
+    }
+
+    /// <summary>Hardware scheduling is offered unless every graphics card is an Arc A-Series one, which does not support it.</summary>
+    [Theory]
+    [InlineData(false, "Intel(R) Arc(TM) A770 Graphics")]
+    [InlineData(false, "Intel(R) Arc(TM) Pro A60 Graphics")]
+    [InlineData(true, "Intel(R) Arc(TM) B580 Graphics")]
+    [InlineData(true, "Intel(R) Arc(TM) Pro B50 Graphics")]
+    [InlineData(true, "Intel(R) Arc(TM) A380 Graphics", "NVIDIA GeForce RTX 4070")]
+    [InlineData(true, "NVIDIA GeForce RTX 4070")]
+    public void HardwareSchedulingNeedsACardThatSupportsIt(bool supported, params string[] cards)
+    {
+        var profile = new HardwareProfile
+        {
+            Os = TestData.Os(),
+            Gpus = cards.Select(n => TestData.Gpu(n, n.StartsWith("Intel", StringComparison.Ordinal) ? Vendor.Intel : Vendor.Nvidia, null)).ToList(),
+        };
+        Assert.All(profile.Gpus, g => Assert.Equal(GpuKind.Discrete, g.Kind));
+        Assert.Equal(supported, FactsBuilder.Build(profile, [], Catalog.CatalogData.Current, null).Get("gpu.supportsHags"));
+    }
+
     [Fact]
     public void WidgetsPolicyOnlyWithoutTheUserChoiceProtectionDriver()
     {

@@ -43,6 +43,26 @@ public sealed class ValueTextTests
         Assert.True(NvidiaDrsAction.DriverDefault.SameAs(StoredValue.Missing));
     }
 
+    /// <summary>
+    /// A registry value that exists without data reads "empty", not as nothing: "from not set to ****" stood in the
+    /// details, and an empty New column in the confirmation. A line without a current value keeps its empty text.
+    /// </summary>
+    [Fact]
+    public void AnEmptyValueSaysSo()
+    {
+        var labels = Labels.Current;
+        var empty = new StoredValue(true, "string", "").Display;
+        Assert.Equal(("empty", "leer"), (labels.Display("en", empty), labels.Display("de", empty)));
+        Assert.Equal("", labels.Display("en", ""));
+
+        using var fx = new EngineFixture();
+        var menu = TweakCatalog.Current.Tweaks.First(t => t.Id == "explorer.classicContextMenu");
+        var page = DocStore.GetOrEnglish(menu.DocId, "en")!;
+        Assert.Contains("from not set (Windows default) to **empty**", DocStore.RenderTweak(page, fx.Engine.Preview(menu), [], ""));
+        foreach (var a in menu.Actions) a.Restore(fx.Context, a.Desired(fx.Context));
+        Assert.Contains("already **empty**", DocStore.RenderTweak(page, fx.Engine.Preview(menu), [], ""));
+    }
+
     /// <summary>The target names the setting as NVIDIA does, in the UI language, and keeps the ID to look it up.</summary>
     [Fact]
     public void NvidiaTargetsNameTheSetting()

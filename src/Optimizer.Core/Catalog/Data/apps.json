@@ -188,7 +188,7 @@
       "name": "TeamSpeak 3",
       "category": "communication",
       "scope": "machine",
-      "detect": "^TeamSpeak",
+      "detect": "^TeamSpeak 3",
       "en": "Voice chat on your own or rented servers (TeamSpeak 3 client).",
       "de": "Sprachchat auf eigenen oder gemieteten Servern (TeamSpeak-3-Client)."
     },
@@ -768,7 +768,7 @@
       "name": ".NET Desktop Runtime 10",
       "category": "runtimes",
       "scope": "machine",
-      "detect": "^Microsoft Windows Desktop Runtime - 10\\.",
+      "detect": "^Microsoft Windows Desktop Runtime (- )?10\\..*\\(x64\\)",
       "en": "Runtime many Windows programs and tools need. Long-term support release.",
       "de": "Laufzeit, die viele Windows-Programme und Tools brauchen. Version mit Langzeitsupport."
     },
@@ -777,7 +777,7 @@
       "name": ".NET Desktop Runtime 8",
       "category": "runtimes",
       "scope": "machine",
-      "detect": "^Microsoft Windows Desktop Runtime - 8\\.",
+      "detect": "^Microsoft Windows Desktop Runtime (- )?8\\..*\\(x64\\)",
       "en": "Older runtime that some programs still need. Microsoft's support for it ended on November 10, 2026, so it gets no more security updates: install it only for a program that asks for it.",
       "de": "Ältere Laufzeit, die manche Programme noch brauchen. Der Support von Microsoft endete am 10. November 2026, sie bekommt also keine Sicherheitsupdates mehr: Installiere sie nur für ein Programm, das sie verlangt."
     },

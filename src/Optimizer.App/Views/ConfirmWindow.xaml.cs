@@ -62,8 +62,7 @@ public partial class ConfirmWindow : FluentWindow
             .OrderBy(r => r.Unchanged)
             .ToList();
         ChangeList.ItemsSource = rows;
-        var listOnly = request.Changes.Count > 0 && request.Changes.All(c => c.Before.Length == 0);
-        if (listOnly)
+        if (ListsChoicesOnly(request))
         {
             ChangeList.ItemsSource = rows = rows.Select(r => r with { ListOnly = true }).ToList();
             ColumnHeader.Visibility = Visibility.Collapsed;
@@ -110,6 +109,13 @@ public partial class ConfirmWindow : FluentWindow
     /// <summary>A change (not an undo) whose every line writes the value that is already there.</summary>
     internal static bool NothingToApply(ConfirmRequest request) =>
         !request.IsUndo && request.Changes.Count > 0 && request.Changes.All(IsUnchanged);
+
+    /// <summary>
+    /// A list of choices (the review before a build): no line has a "now" value. A registry value that exists without data
+    /// is not one of them, it reads "empty" (<see cref="StoredValue.Display"/>).
+    /// </summary>
+    internal static bool ListsChoicesOnly(ConfirmRequest request) =>
+        request.Changes.Count > 0 && request.Changes.All(c => c.Before.Length == 0);
 
     /// <summary>The reasons it cannot be applied and the warnings, the anti-cheat one last; none when there is nothing to apply.</summary>
     internal static (IReadOnlyList<string> Blocks, IReadOnlyList<string> Warnings) Notes(ConfirmRequest request, bool nothingToDo) =>
