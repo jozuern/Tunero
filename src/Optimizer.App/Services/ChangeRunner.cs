@@ -1,3 +1,4 @@
+using Optimizer.App.ViewModels;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Docs;
@@ -5,6 +6,7 @@ using Optimizer.Core.Logging;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Tweaks;
 using Wpf.Ui.Controls;
+using Badge = Optimizer.App.ViewModels.Badge;
 
 namespace Optimizer.App.Services;
 
@@ -272,12 +274,11 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     {
         var lang = Loc.Instance.Language;
         var labels = Labels.Current;
-        var badges = new List<string> { labels.Get(lang, $"risk.{t.EffectiveRisk}"), labels.Get(lang, $"reversibility.{t.Reversibility}") };
-        if (t.Restart) badges.Add(labels.Get(lang, "badge.restart"));
-        if (t.SignOut) badges.Add(labels.Get(lang, "badge.signOut"));
-        if (t.TakesMinutes) badges.Add(labels.Get(lang, "badge.takesMinutes"));
-        if (t.Preview) badges.Insert(0, labels.Get(lang, "badge.preview"));
-        if (t.Undocumented) badges.Add(labels.Get(lang, "badge.undocumented"));
+        // The row's own tags, risks in the caution color ("Moderate risk", not a gray "Moderate"), and what the row leaves out
+        // because it is the usual case: here, where it is decided, safe and reversible are said too.
+        var badges = TweakItemViewModel.BadgesFor(t, labels, lang);
+        if (t.Reversibility == Reversibility.Reversible) badges.Insert(t.EffectiveRisk == Risk.Safe ? 0 : 1, new(labels.Get(lang, "reversibility.Reversible"), false));
+        if (t.EffectiveRisk == Risk.Safe) badges.Insert(0, new(labels.Get(lang, "risk.Safe"), false));
         var warnings = new List<string>();
         if (t.Preview) warnings.Add(labels.Get(lang, "preview.warning"));
         if (t.IsBootCritical) warnings.Add(labels.Get(lang, "undo.bootCritical"));
@@ -454,7 +455,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         var lines = backups.SelectMany(x => x.Backup!.Entries.Select(e =>
             new ChangeLine($"{Title(x.Tweak)}\n{e.Description}", e.Applied?.Display ?? "?", e.Original.Display, e.Label))).ToList();
         var warnings = backups.Any(x => x.Tweak.IsBootCritical) ? new List<string> { Labels.Current.Get(lang, "undo.bootCritical") } : [];
-        var badges = new List<string> { Loc.Instance.Format("Rec_Count", backups.Count) };
+        var badges = new List<Badge> { new(Loc.Instance.Format("Rec_Count", backups.Count), false) };
         if (dialogs.ConfirmApply(new ConfirmRequest(Loc.Instance["Tweaks_PickedUndoTitle"], Labels.Current.Get(lang, "undo.reversible"), lines, badges, warnings, null, true)
                 { Duration = Durations.For(backups.Select(x => x.Tweak)) }) is null)
             return [];
@@ -489,19 +490,25 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         return backups.Select(x => x.Tweak).ToList();
     }, []);
 
+    /// <summary>The confirmation of a batch: its changes by name, then every value (also used by the --confirm-shot developer switch).</summary>
+    internal async Task<ConfirmRequest> BatchRequestAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary)
+    {
+        var lang = Loc.Instance.Language;
+        var preview = await Task.Run(() => tweaks.SelectMany(t => services.Engine.Preview(t).Select(c => c with { Target = $"{Title(t)}\n{c.Target}" })).ToList());
+        var badges = new List<Badge> { new(Loc.Instance.Format("Rec_Count", tweaks.Count), false) };
+        if (tweaks.Any(t => t.Restart)) badges.Add(new(Labels.Current.Get(lang, "badge.restart"), false));
+        var duration = Durations.For(tweaks);
+        if (duration is not null) badges.Add(new(Labels.Current.Get(lang, "badge.takesMinutes"), false));
+        return new ConfirmRequest(title, summary, preview, badges, [], null, false)
+            { Duration = duration, Note = RestorePointNote(), Items = tweaks.Select(Title).ToList() };
+    }
+
     /// <summary>Applies the given set after one confirmation listing every change (Apply recommended).</summary>
     public Task<IReadOnlyList<BatchItemResult>> ApplyBatchAsync(IReadOnlyList<TweakDefinition> tweaks, string title, string summary) =>
         tweaks.Count == 0 ? Task.FromResult<IReadOnlyList<BatchItemResult>>([]) : ExclusiveAsync<IReadOnlyList<BatchItemResult>>("apply batch", async () =>
     {
         foreach (var t in tweaks) ChangeLogText.Remember(t);
-        var lang = Loc.Instance.Language;
-        var preview = await Task.Run(() => tweaks.SelectMany(t => services.Engine.Preview(t).Select(c => c with { Target = $"{Title(t)}\n{c.Target}" })).ToList());
-        var badges = new List<string> { Loc.Instance.Format("Rec_Count", tweaks.Count) };
-        if (tweaks.Any(t => t.Restart)) badges.Add(Labels.Current.Get(lang, "badge.restart"));
-        var duration = Durations.For(tweaks);
-        if (duration is not null) badges.Add(Labels.Current.Get(lang, "badge.takesMinutes"));
-        if (dialogs.ConfirmApply(new ConfirmRequest(title, summary, preview, badges, [], null, false)
-            { Duration = duration, Note = RestorePointNote(), Items = tweaks.Select(Title).ToList() }) is null) return [];
+        if (dialogs.ConfirmApply(await BatchRequestAsync(tweaks, title, summary)) is null) return [];
 
         // Stop ends the batch after the change that runs: every change is applied whole or not at all.
         using var stop = new CancellationTokenSource();

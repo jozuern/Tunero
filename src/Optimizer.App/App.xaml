@@ -317,14 +317,40 @@
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
             </Style>
 
+            <!-- A text box whose text can be longer than the box. WPF-UI's scroll viewer for text boxes has no scroll bar, whatever
+                 VerticalScrollBarVisibility says: a long license looked as if it ended at the box's edge. The box finds this
+                 one instead, by the same name; the bar has a column of its own beside the text. -->
+            <Style x:Key="ScrollingTextBox" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+                <Style.Resources>
+                    <Style x:Key="DefaultTextBoxScrollViewerStyle" TargetType="ScrollViewer">
+                        <Setter Property="OverridesDefaultStyle" Value="True" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ScrollViewer">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}" />
+                                        <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Margin="4,0,-4,0" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Style.Resources>
+                <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+            </Style>
+
             <!-- Output box for tools (sfc, dism, winget) -->
             <!-- Based on the WPF-UI style: without it the box keeps the classic white template in dark mode. -->
-            <Style x:Key="OutputBox" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+            <Style x:Key="OutputBox" TargetType="TextBox" BasedOn="{StaticResource ScrollingTextBox}">
                 <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="IsReadOnly" Value="True" />
                 <Setter Property="TextWrapping" Value="Wrap" />
-                <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
                 <Setter Property="MaxHeight" Value="240" />
                 <Setter Property="Margin" Value="0,8,0,0" />
             </Style>
@@ -365,12 +391,14 @@
                      whole, and the wheel works beside the cards too -->
                 <Setter Property="Margin" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EdgeMargin}}" />
                 <Setter Property="ItemContainerStyle" Value="{StaticResource VirtualCardItem}" />
+                <!-- The list also reaches the page's bottom edge, and its last card keeps the page's bottom padding -->
+                <Setter Property="v:ItemList.EndSpace" Value="24" />
             </Style>
 
 
 
-            <!-- A page part that scrolls on its own (a tab, the Cleanup categories): out to the page's right edge like the
-                 lists above, with its content as wide as the page's -->
+            <!-- A page part that scrolls on its own (a tab, the Cleanup categories): out to the page's right and bottom edge
+                 like the lists above, with its content as wide as the page's and the bottom padding inside -->
             <Style x:Key="EdgeScroll" TargetType="ScrollViewer">
                 <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
                 <Setter Property="Margin" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EdgeMargin}}" />
@@ -378,6 +406,7 @@
             <Style x:Key="EdgeContent" TargetType="StackPanel">
                 <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageWidth}}" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Margin" Value="0,0,0,24" />
             </Style>
             <!-- The same under a tab bar: 8 px from the tabs -->
             <Style x:Key="EdgeTabScroll" TargetType="ScrollViewer" BasedOn="{StaticResource EdgeScroll}">
@@ -511,9 +540,21 @@
                         <v:RatingMark Style="{StaticResource RowRating}" Value="{Binding Rating}" Disputed="{Binding IsDisputed}"
                                       ToolTip="{Binding ImpactTooltip}" AutomationProperties.Name="{Binding ImpactText}" />
                         <Grid Width="112" Visibility="{Binding ReservesActionColumn, Converter={StaticResource BoolToVisibility}}">
-                            <ui:Button Content="{Binding ActionText}" Appearance="Primary" MinWidth="88" HorizontalAlignment="Right"
+                            <!-- The accent only for a fix: on a button that opens a page it drew the eye to the least important row -->
+                            <ui:Button Content="{Binding ActionText}" MinWidth="88" HorizontalAlignment="Right"
                                        Visibility="{Binding HasAction, Converter={StaticResource BoolToVisibility}}"
-                                       Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                       Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                <ui:Button.Style>
+                                    <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                        <Setter Property="Appearance" Value="Primary" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding OnlyOpensPage}" Value="True">
+                                                <Setter Property="Appearance" Value="Secondary" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:Button.Style>
+                            </ui:Button>
                         </Grid>
                         <ui:SymbolIcon Symbol="ChevronRight20" FontSize="16" Margin="12,0,0,0" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
@@ -608,9 +649,9 @@
                                 Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                     <ui:CardControl.Header>
                         <!-- Select mode of the Tweaks page: a check box in front of every row, off with its reason as the tooltip
-                             where the row cannot be picked -->
+                             where the row cannot be picked. Up by 6: the 20 px box is centered in 32 px and stands beside the title -->
                         <DockPanel>
-                            <Border DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Top" Visibility="{Binding ShowPick, Converter={StaticResource BoolToVisibility}}">
+                            <Border DockPanel.Dock="Left" Margin="0,-6,8,0" VerticalAlignment="Top" Visibility="{Binding ShowPick, Converter={StaticResource BoolToVisibility}}">
                                 <CheckBox Style="{StaticResource RowCheckBox}" Margin="0" IsChecked="{Binding IsPicked}" IsEnabled="{Binding CanPick}"
                                           AutomationProperties.Name="{Binding PickLabel}" ToolTip="{Binding PickNote}" ToolTipService.ShowOnDisabled="True" />
                             </Border>
@@ -649,6 +690,9 @@
                         <v:RatingMark Style="{StaticResource RowRating}" Value="{Binding Rating}" Disputed="{Binding IsDisputed}"
                                       ToolTip="{Binding ImpactTooltip}" AutomationProperties.Name="{Binding ImpactText}" />
                         <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TweakSwitch}" />
+                        <!-- As on FindingRow: the card opens its details, which a card that ends in a switch did not show -->
+                        <ui:SymbolIcon Symbol="ChevronRight20" FontSize="16" Margin="12,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </v:ClickCard>
             </DataTemplate>

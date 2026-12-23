@@ -26,6 +26,12 @@
             </Grid.ColumnDefinitions>
             <ui:ListView x:Name="ComponentList" Grid.Column="0" SelectionChanged="Component_Changed" AutomationProperties.Name="{l:Tr Licenses_Title}"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ui:ListView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <!-- The scroll bar beside the rows, not over the selected one -->
+                        <VirtualizingStackPanel Margin="0,0,16,0" />
+                    </ItemsPanelTemplate>
+                </ui:ListView.ItemsPanel>
                 <ui:ListView.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Margin="4,6">
@@ -46,8 +52,8 @@
                         <TextBlock x:Name="ComponentSource" Style="{StaticResource Mono}" />
                     </StackPanel>
                 </DockPanel>
-                <TextBox x:Name="LicenseText" AutomationProperties.LabeledBy="{Binding ElementName=ComponentName}" FontFamily="{StaticResource MonoFont}" FontSize="12" IsReadOnly="True"
-                         TextWrapping="Wrap" TextAlignment="Left" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                <TextBox x:Name="LicenseText" Style="{StaticResource ScrollingTextBox}" AutomationProperties.LabeledBy="{Binding ElementName=ComponentName}" FontFamily="{StaticResource MonoFont}" FontSize="12" IsReadOnly="True"
+                         TextWrapping="Wrap" TextAlignment="Left" HorizontalScrollBarVisibility="Disabled"
                          VerticalContentAlignment="Top" />
             </DockPanel>
         </Grid>

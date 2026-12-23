@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
 using Optimizer.App.Services;
 using Wpf.Ui.Controls;
 
@@ -42,14 +43,61 @@ public static class InfoTip
             button.VerticalAlignment = VerticalAlignment.Center;
             button.Icon = new SymbolIcon { Symbol = SymbolRegular.Info16 };
             button.SetBinding(AutomationProperties.NameProperty, new Binding("[Info_More]") { Source = Loc.Instance, Mode = BindingMode.OneWay });
-            button.Click += (_, _) =>
-            {
-                tip.PlacementTarget = button;
-                tip.IsOpen = !tip.IsOpen;
-            };
+            OpenOnClick(button, tip);
         }
         tipText.Text = text;
         AutomationProperties.SetHelpText(button, text ?? "");
         button.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>What opened the tip by hand; WPF closes only the tips it opened itself, so such a tip needs an end of its own.</summary>
+    internal enum OpenedBy { Nothing, Mouse, KeyboardOrTouch }
+
+    /// <summary>
+    /// Whether a tip opened by hand closes: when the button loses the keyboard focus, when another place is pressed and when
+    /// the button goes (another page). Leaving with the pointer closes it only after a mouse click: after a tap or Enter the
+    /// pointer was never the reason it is open. A tip that opened on hover is WPF's to close, with its safe area between
+    /// the button and the tip.
+    /// </summary>
+    internal static bool ClosesOn(OpenedBy by, RoutedEvent happened) =>
+        by != OpenedBy.Nothing && (by == OpenedBy.Mouse || happened != UIElement.MouseLeaveEvent);
+
+    private static void OpenOnClick(Wpf.Ui.Controls.Button button, ToolTip tip)
+    {
+        var by = OpenedBy.Nothing;
+        Window? window = null;
+        void Close(object sender, RoutedEventArgs e)
+        {
+            if (ClosesOn(by, e.RoutedEvent)) tip.IsOpen = false;
+        }
+        // A press on the button itself is left to its Click, which closes the open tip.
+        void Pressed(object sender, MouseButtonEventArgs e)
+        {
+            if (!button.IsMouseOver) Close(sender, e);
+        }
+        button.Click += (_, _) =>
+        {
+            if (tip.IsOpen)
+            {
+                tip.IsOpen = false;
+                return;
+            }
+            by = InputManager.Current.MostRecentInputDevice is MouseDevice && Stylus.CurrentStylusDevice is null ? OpenedBy.Mouse : OpenedBy.KeyboardOrTouch;
+            tip.PlacementTarget = button;
+            tip.IsOpen = true;
+            window = Window.GetWindow(button);
+            if (window is not null) window.PreviewMouseDown += Pressed;
+        };
+        button.LostKeyboardFocus += Close;
+        button.MouseLeave += Close;
+        button.Unloaded += Close;
+        tip.Closed += (_, _) =>
+        {
+            // The hover tip that the press closed can report it only after the click has opened the tip again.
+            if (tip.IsOpen) return;
+            by = OpenedBy.Nothing;
+            if (window is not null) window.PreviewMouseDown -= Pressed;
+            window = null;
+        };
     }
 }

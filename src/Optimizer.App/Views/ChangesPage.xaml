@@ -67,7 +67,7 @@
             </ui:Card>
 
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Changes_Safety}" />
-            <ui:CardControl Padding="{StaticResource CardPadding}">
+            <ui:CardControl Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
                 <ui:CardControl.Icon>
                     <ui:SymbolIcon Symbol="{Binding RestorePointIcon}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                 </ui:CardControl.Icon>

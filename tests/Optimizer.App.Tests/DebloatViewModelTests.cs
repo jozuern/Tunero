@@ -223,6 +223,8 @@ public sealed partial class DebloatViewModelTests : IDisposable
 
         page.IsLoading = true;
         Assert.False(page.RemovedEmpty);
+        // What stands below the list stays while the apps are read again.
+        Assert.True(page.HasData);
         Assert.Contains(nameof(DebloatViewModel.RemovedEmpty), changed);
         page.IsLoading = false;
         Assert.True(page.RemovedEmpty);

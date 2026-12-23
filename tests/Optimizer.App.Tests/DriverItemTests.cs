@@ -30,6 +30,15 @@ public sealed class DriverItemTests
         Assert.Equal("Audio", new DriverItem("Speaker", "Audio", "", "", "", "", false).MetaText);
     }
 
+    /// <summary>Each maker's button names its group: three buttons called "Open driver page" did not say whose page opens.</summary>
+    [Fact]
+    public void TheDriverPageButtonNamesItsGroup()
+    {
+        var item = new DriverItem("GeForce", "Graphics", "NVIDIA", "1", "", "", false) { GroupHeader = Loc.Instance.Format("Drv_GroupFrom", "NVIDIA") };
+        Assert.StartsWith(Loc.Instance["Drv_Update"], item.GroupLinkName, StringComparison.Ordinal);
+        Assert.EndsWith("NVIDIA", item.GroupLinkName, StringComparison.Ordinal);
+    }
+
     /// <summary>An old graphics, network or audio driver says in words what the caution color shows, so a screen reader hears it too.</summary>
     [Fact]
     public void AnOldDriverSaysToCheckForAnUpdate()

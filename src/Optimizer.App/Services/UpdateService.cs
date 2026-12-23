@@ -113,7 +113,7 @@ public sealed class UpdateService(InstallFacts install, IDialogs dialogs, IShell
         try
         {
             shell.ShowResult(Loc.Instance.Format("Update_Downloading", version, 0));
-            var progress = new Progress<int>(p => shell.ShowResult(Loc.Instance.Format("Update_Downloading", version, p)));
+            var progress = new Progress<int>(p => shell.ShowProgress(Loc.Instance.Format("Update_Downloading", version, p)));
             var download = await _steps.Download(release, progress);
             Log.Info("update", "download", new { download.Outcome, version });
             if (download.Outcome != UpdateOutcome.Ready)

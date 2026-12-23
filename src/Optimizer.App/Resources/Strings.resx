@@ -300,6 +300,7 @@
   <data name="Debloat_Empty" xml:space="preserve">
     <value>None of the apps on the list are installed.</value>
   </data>
+  <data name="Debloat_Loading" xml:space="preserve"><value>Reading the installed apps</value></data>
   <data name="Debloat_Remove" xml:space="preserve">
     <value>Remove</value>
   </data>
@@ -408,12 +409,14 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
     <value>Superseded Windows components</value>
   </data>
   <data name="Cleanup_ComponentHint" xml:space="preserve">
-    <value>Old versions of Windows parts that updates have replaced. After this, updates installed so far can no longer be uninstalled (DISM StartComponentCleanup).</value>
+    <value>Old versions of Windows parts that updates have replaced (DISM StartComponentCleanup).</value>
   </data>
+  <data name="Cleanup_ComponentLasting" xml:space="preserve"><value>After this, updates installed so far can no longer be uninstalled.</value></data>
   <data name="Cleanup_ComponentText" xml:space="preserve">
     <value>Windows removes old component versions (DISM StartComponentCleanup). Updates installed so far can no longer be uninstalled afterwards.</value>
   </data>
   <data name="Cleanup_ComponentRunName" xml:space="preserve"><value>Clean up superseded Windows components</value></data>
+  <data name="Cleanup_ComponentDone" xml:space="preserve"><value>Superseded Windows components cleaned up.</value></data>
   <data name="Cleanup_DoTitle" xml:space="preserve">
     <value>Delivery Optimization cache</value>
   </data>
@@ -421,12 +424,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
     <value>Update files Windows keeps to share with other PCs. Safe to delete; Windows downloads again what it needs.</value>
   </data>
   <data name="Cleanup_DoRunName" xml:space="preserve"><value>Clean up the Delivery Optimization cache</value></data>
-  <data name="Tools_Running" xml:space="preserve">
-    <value>Running.</value>
-  </data>
-  <data name="Tools_Done" xml:space="preserve">
-    <value>Done.</value>
-  </data>
+  <data name="Cleanup_DoDone" xml:space="preserve"><value>Delivery Optimization cache cleaned up.</value></data>
   <data name="Startup_Title" xml:space="preserve">
     <value>Startup</value>
   </data>
@@ -966,6 +964,9 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Activity_ColEngine" xml:space="preserve">
     <value>Engine</value>
   </data>
+  <data name="Activity_SortedAscending" xml:space="preserve"><value>Sorted ascending</value></data>
+  <data name="Activity_SortedDescending" xml:space="preserve"><value>Sorted descending</value></data>
+  <data name="Activity_DetailsOpen" xml:space="preserve"><value>Details open</value></data>
   <data name="Activity_ShowAll" xml:space="preserve">
     <value>Show all ({0})</value>
   </data>
@@ -1511,7 +1512,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Backups Tunero cannot read: {0}. They go too, although they may still hold original values.</value></data>
   <data name="Uninstall_Details" xml:space="preserve"><value>Stays on the PC: restore points and apps you installed through Tunero. Remove those apps under Settings &gt; Apps &gt; Installed apps.</value></data>
   <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>The PawnIO driver for the sensors also stays. Remove PawnIO under Settings &gt; Apps &gt; Installed apps; if its driver stays in Windows after that, pnputil /delete-driver with its oem file removes it.</value></data>
-  <data name="Uninstall_DataFolder" xml:space="preserve"><value>Data folder: {0}</value></data>
+  <data name="Uninstall_DataFolder" xml:space="preserve"><value>Deleted with Tunero: {0}</value></data>
   <data name="Uninstall_UndoFirst" xml:space="preserve"><value>Undo and uninstall</value></data>
   <data name="Uninstall_Keep" xml:space="preserve"><value>Uninstall</value></data>
   <data name="Uninstall_Busy" xml:space="preserve"><value>Wait until the current change has finished, then uninstall.</value></data>
@@ -1647,7 +1648,11 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="TweakImpact_Tip" xml:space="preserve"><value>Only tweaks rated at least this high for the goal of the profile, as the mark on each row shows.</value></data>
   <data name="Tweaks_Select" xml:space="preserve"><value>Select</value></data>
   <data name="Tweaks_SelectTip" xml:space="preserve"><value>Pick several tweaks with check boxes, then turn them on or undo them together.</value></data>
+  <data name="Tweaks_SelectEnd" xml:space="preserve"><value>End selection</value></data>
+  <data name="Tweaks_SelectEndTip" xml:space="preserve"><value>Hides the check boxes and clears the selection. Nothing is changed.</value></data>
   <data name="Tweaks_Picked" xml:space="preserve"><value>Selected: {0}</value></data>
+  <data name="Tweaks_GroupPicked" xml:space="preserve"><value>{0}, {1} selected</value></data>
+  <data name="Tweaks_GroupPickName" xml:space="preserve"><value>Select all in {0}</value></data>
   <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Turn on ({0})</value></data>
   <data name="Tweaks_PickedUndo" xml:space="preserve"><value>Undo ({0})</value></data>
   <data name="Tweaks_PickedTurnOnTip" xml:space="preserve"><value>One confirmation lists every change before anything is applied.</value></data>

@@ -69,7 +69,10 @@
                     </StackPanel>
                 <ScrollViewer Grid.Row="1" Style="{StaticResource EdgeScroll}" v:HeadFold.List="True">
                     <StackPanel Style="{StaticResource EdgeContent}">
-                        <ui:ProgressRing IsIndeterminate="True" Width="24" Height="24" HorizontalAlignment="Left" Margin="0,16,0,0" AutomationProperties.Name="{l:Tr Common_Loading}" Visibility="{Binding Debloat.IsLoading, Converter={StaticResource BoolToVisibility}}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0" Visibility="{Binding Debloat.IsLoading, Converter={StaticResource BoolToVisibility}}">
+                            <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="0,0,8,0" />
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Debloat_Loading}" VerticalAlignment="Center" />
+                        </StackPanel>
                         <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr Debloat_Empty}" Margin="0,16,0,0" Visibility="{Binding Debloat.ItemsEmpty, Converter={StaticResource BoolToVisibility}}" />
 
                         <!-- No icon per row: it only repeated the group, which the header now names -->
@@ -103,7 +106,7 @@
                                     <ui:CardControl Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}" IsHitTestVisible="True">
                                         <ui:CardControl.Header>
                                             <DockPanel>
-                                                <CheckBox DockPanel.Dock="Left" Style="{StaticResource RowCheckBox}" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanRemove}" VerticalAlignment="Center"
+                                                <CheckBox DockPanel.Dock="Left" Style="{StaticResource RowCheckBox}" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanRemove}" VerticalAlignment="Top" Margin="0,-6,8,0"
                                                           AutomationProperties.Name="{Binding SelectLabel}" />
                                                 <StackPanel>
                                                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Name}" />
@@ -130,6 +133,8 @@
                             </v:ItemList.ItemTemplate>
                         </v:ItemList>
 
+                        <!-- Everything below the list only once it was read: empty cards and headings jumped down when it came -->
+                        <StackPanel Visibility="{Binding Debloat.HasData, Converter={StaticResource BoolToVisibility}}">
                         <!-- Apps nobody reviewed: off by default, with a warning, in a section of their own after the reviewed list
                              (the switch between the list and OneDrive read as one more app) -->
                         <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Debloat_OtherApps}" />
@@ -229,6 +234,8 @@
                             </v:ItemList.ItemTemplate>
                         </v:ItemList>
 
+                        </StackPanel>
+
                         <!-- Installing has its own page in another group of the navigation: the way there -->
                         <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Related}" />
                         <ui:HyperlinkButton Content="{l:Tr Debloat_AppsLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Apps}"
@@ -286,7 +293,7 @@
                             <StackPanel>
                                 <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Leftovers_Title}" />
                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Leftovers_Hint}" TextWrapping="Wrap" Margin="0,4,0,8" />
-                                <ScrollViewer MaxHeight="216" VerticalScrollBarVisibility="Auto">
+                                <ScrollViewer MaxHeight="216" VerticalScrollBarVisibility="Auto" v:ScrollChain.Enabled="True">
                                     <v:ItemList ItemsSource="{Binding Programs.Leftovers}">
                                         <v:ItemList.ItemTemplate>
                                             <DataTemplate>
@@ -342,7 +349,7 @@
                                 <ui:CardControl Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}">
                                     <ui:CardControl.Header>
                                         <DockPanel>
-                                            <CheckBox DockPanel.Dock="Left" Style="{StaticResource RowCheckBox}" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"
+                                            <CheckBox DockPanel.Dock="Left" Style="{StaticResource RowCheckBox}" IsChecked="{Binding IsSelected}" VerticalAlignment="Top" Margin="0,-6,8,0"
                                                       AutomationProperties.Name="{Binding SelectLabel}" IsEnabled="{Binding IsRemoving, Converter={StaticResource InverseBool}}" />
                                             <StackPanel>
                                                 <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Name}" TextWrapping="Wrap" />

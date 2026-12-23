@@ -25,6 +25,7 @@
         <Style x:Key="EdgeContent" TargetType="StackPanel">
             <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource StorageWidth}}" />
             <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,0,0,24" />
         </Style>
         <Style x:Key="EdgeTabScroll" TargetType="ScrollViewer">
             <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
@@ -67,7 +68,7 @@
                                Visibility="{Binding BlockText, Converter={StaticResource NullToVisibility}}" />
                 <!-- The box holds only the name, so it sits beside it and at the card's edge; the folder and date go below, indented to the name (box and its gap) -->
                 <StackPanel ToolTip="{Binding Path}">
-                    <CheckBox IsChecked="{Binding Selected}" Padding="0" MinWidth="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    <CheckBox IsChecked="{Binding Selected}" Padding="0" MinWidth="0" MinHeight="20" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                               AutomationProperties.Name="{Binding Path}" AutomationProperties.HelpText="{Binding BlockText}">
                         <ui:TextBlock FontTypography="Body" Text="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                     </CheckBox>
@@ -80,6 +81,11 @@
         <DataTemplate x:Key="CommandBar">
             <StackPanel Margin="0,0,0,8">
                 <WrapPanel>
+                    <WrapPanel.Resources>
+                        <!-- Flat also while off: WPF-UI fills every disabled button, so with nothing selected the three looked
+                             more like buttons than when they could be used -->
+                        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+                    </WrapPanel.Resources>
                     <ui:Button Appearance="Transparent" BorderThickness="0" Content="{l:Tr Storage_OpenInExplorer}" Icon="{ui:SymbolIcon FolderOpen20}" Command="{Binding OpenInExplorerCommand}" Margin="0,0,4,0" />
                     <ui:Button Appearance="Transparent" BorderThickness="0" Content="{l:Tr Storage_CopyPath}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding CopyPathCommand}" Margin="0,0,4,0" />
                     <ui:Button Appearance="Transparent" BorderThickness="0" Content="{Binding RecycleText}" Icon="{ui:SymbolIcon Delete20}" Command="{Binding RecycleCommand}" />
@@ -105,6 +111,11 @@
             <ContentControl Style="{StaticResource IntroInfo}" Content="{l:Tr Storage_PageHint}" v:InfoTip.Text="{l:Tr Storage_PageHintMore}" />
             <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,8">
                 <StackPanel>
+                    <DockPanel>
+                    <!-- With a result: drop it, at the end of the first row -->
+                    <ui:Button DockPanel.Dock="Right" Content="{l:Tr Storage_CloseResult}" Icon="{ui:SymbolIcon Dismiss20}" Command="{Binding Storage.CloseResultCommand}"
+                               IsEnabled="{Binding Storage.IsBusy, Converter={StaticResource InverseBool}}" Margin="16,0,0,0" VerticalAlignment="Center"
+                               Visibility="{Binding Storage.HasResult, Converter={StaticResource BoolToVisibility}}" />
                     <WrapPanel>
                         <!-- Each drive with its used share (two borders, as on System info) and free space -->
                         <ComboBox ItemsSource="{Binding Storage.Drives}" SelectedItem="{Binding Storage.SelectedDrive}" MinWidth="280" Margin="0,0,8,0"
@@ -131,15 +142,15 @@
                         <ui:Button Appearance="Primary" Content="{l:Tr Storage_Analyze}" Icon="{ui:SymbolIcon Search20}" Command="{Binding Storage.AnalyzeCommand}"
                                    VerticalAlignment="Center" />
                     </WrapPanel>
-                    <!-- After an analysis: what it read, and Close result to drop it -->
-                    <DockPanel Margin="0,12,0,0" Visibility="{Binding Storage.HasResult, Converter={StaticResource BoolToVisibility}}">
-                        <ui:Button DockPanel.Dock="Right" Content="{l:Tr Storage_CloseResult}" Icon="{ui:SymbolIcon Dismiss20}" Command="{Binding Storage.CloseResultCommand}"
-                                   IsEnabled="{Binding Storage.IsBusy, Converter={StaticResource InverseBool}}" Margin="16,0,0,0" VerticalAlignment="Center" />
-                        <ui:TextBlock FontTypography="Body" Text="{Binding Storage.ResultText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                     </DockPanel>
-                    <!-- Cleanup frees space too, by temporary files: the way there, before and after an analysis -->
-                    <ui:HyperlinkButton Content="{l:Tr Storage_CleanupLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Cleanup}"
-                                        Padding="0" Margin="0,8,0,0" HorizontalAlignment="Left" />
+                    <!-- After an analysis what it read, and on the same line where it fits the way to Cleanup, which frees space
+                         too, by temporary files (before and after an analysis): one line more for the list below -->
+                    <WrapPanel Margin="0,4,0,0">
+                        <ui:TextBlock FontTypography="Body" Text="{Binding Storage.ResultText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,4,16,0"
+                                      Visibility="{Binding Storage.HasResult, Converter={StaticResource BoolToVisibility}}" />
+                        <ui:HyperlinkButton Content="{l:Tr Storage_CleanupLink}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static vm:Page.Cleanup}"
+                                            Padding="0" Margin="0,4,0,0" VerticalAlignment="Center" />
+                    </WrapPanel>
                 </StackPanel>
             </ui:Card>
         </StackPanel>
@@ -172,7 +183,7 @@
                 <!-- Wide: list and map side by side, as tall as the tab (the scroll viewer gives its height). Narrow: the map
                      under the list, and the tab scrolls. Switched in code-behind (Layout). -->
                 <ScrollViewer x:Name="FoldersScroll" Style="{StaticResource EdgeTabScroll}">
-                    <Grid x:Name="FoldersContent" HorizontalAlignment="Left">
+                    <Grid x:Name="FoldersContent" HorizontalAlignment="Left" Margin="0,0,0,24">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />

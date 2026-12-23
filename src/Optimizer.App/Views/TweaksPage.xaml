@@ -43,6 +43,8 @@
                             <!-- The rating the rows' marks show, for the active profile -->
                             <ComboBox ItemsSource="{Binding TweakImpactOptions}" SelectedValuePath="Min" SelectedValue="{Binding TweakImpactMin}" DisplayMemberPath="Text"
                                       MinWidth="160" Margin="8,0,0,0" AutomationProperties.Name="{l:Tr TweakImpact_Label}" ToolTip="{l:Tr TweakImpact_Tip}" />
+                            <!-- What the rating means, beside the filter that uses it: behind the counts it answered another question -->
+                            <ui:Button v:InfoTip.Text="{l:Tr Tweaks_ImpactLegend}" Margin="4,0,0,0" />
                         </StackPanel>
                     </Grid>
                     <StackPanel v:HeadFold.Folds="True">
@@ -53,13 +55,13 @@
                                     SizeChanged="ListRow_SizeChanged">
                             <ui:Button Appearance="Primary" Content="{Binding RecommendedButtonText}" Command="{Binding ApplyRecommendedCommand}" Margin="0,0,8,0"
                                        Visibility="{Binding HasRecommendations, Converter={StaticResource BoolToVisibility}}" />
-                            <!-- Select mode: a check box on every row, the actions for the picked rows below -->
-                            <ToggleButton IsChecked="{Binding TweakSelectMode}" Margin="0,0,4,0" ToolTip="{l:Tr Tweaks_SelectTip}" AutomationProperties.Name="{l:Tr Tweaks_Select}">
-                                <StackPanel Orientation="Horizontal">
-                                    <ui:SymbolIcon Symbol="MultiselectLtr20" Margin="0,0,8,0" />
-                                    <TextBlock Text="{l:Tr Tweaks_Select}" />
-                                </StackPanel>
-                            </ToggleButton>
+                            <!-- Select mode: a check box on every row, the actions for the picked rows below. The button says what
+                                 it does next: as a filled "Select" it ended the mode and dropped the picks unannounced. -->
+                            <ui:Button Content="{Binding TweakSelectText}" Command="{Binding ToggleTweakSelectModeCommand}" Margin="0,0,8,0" ToolTip="{Binding TweakSelectTip}">
+                                <ui:Button.Icon>
+                                    <ui:SymbolIcon Symbol="{Binding DataContext.TweakSelectSymbol, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                </ui:Button.Icon>
+                            </ui:Button>
                             <!-- One button: Collapse all while a group is open, Expand all when all are closed (of two, one always did nothing) -->
                             <ui:Button Appearance="Transparent" Content="{Binding TweakGroupsToggleText}" Command="{Binding ToggleAllTweakGroupsCommand}">
                                 <ui:Button.Icon>
@@ -67,13 +69,11 @@
                                 </ui:Button.Icon>
                             </ui:Button>
                         </StackPanel>
-                        <!-- One row: the counts with what the rows' rating marks mean behind the info button (the tooltips alone
-                             explained them to nobody), the profile, and how many Expert changes the list hides in quiet text with the
+                        <!-- One row: the counts, the profile, and how many Expert changes the list hides in quiet text with the
                              way there as a short link, so the risky path does not weigh as much as the profile link. It wraps
                              between its parts. -->
                         <WrapPanel x:Name="ListInfo" VerticalAlignment="Center" SizeChanged="ListRow_SizeChanged">
-                            <ui:TextBlock x:Name="ListSummary" FontTypography="Body" Text="{Binding TweaksSummary}" VerticalAlignment="Center" />
-                            <ui:Button v:InfoTip.Text="{l:Tr Tweaks_ImpactLegend}" Margin="4,0,16,0" />
+                            <ui:TextBlock x:Name="ListSummary" FontTypography="Body" Text="{Binding TweaksSummary}" VerticalAlignment="Center" Margin="0,0,16,0" />
                             <ui:HyperlinkButton Content="{Binding TweaksProfileLink}" Padding="0" Margin="0,0,16,0" ToolTip="{l:Tr Profile_Hint}"
                                                 Command="{Binding OpenOverviewCommand}" VerticalAlignment="Center" />
                             <WrapPanel Visibility="{Binding TweaksExpertLink, Converter={StaticResource NullToVisibility}}" VerticalAlignment="Center">
@@ -94,7 +94,7 @@
                                        ToolTip="{l:Tr Tweaks_PickedTurnOnTip}" Visibility="{Binding PickedOnCount, Converter={StaticResource CountToVisibility}}" />
                             <ui:Button Content="{Binding UndoPickedText}" Icon="{ui:SymbolIcon ArrowUndo20}" Command="{Binding UndoPickedCommand}" Margin="0,0,8,0"
                                        Visibility="{Binding PickedUndoCount, Converter={StaticResource CountToVisibility}}" />
-                            <ui:Button Appearance="Transparent" Content="{l:Tr Tweaks_PickAll}" Icon="{ui:SymbolIcon SelectAllOn20}" Command="{Binding PickAllTweaksCommand}" Margin="0,0,4,0"
+                            <ui:Button Appearance="Transparent" Content="{l:Tr Tweaks_PickAll}" Icon="{ui:SymbolIcon SelectAllOn20}" Command="{Binding PickAllTweaksCommand}" Margin="0,0,8,0"
                                        ToolTip="{l:Tr Tweaks_PickAllTip}" />
                             <ui:Button Appearance="Transparent" Content="{l:Tr Tweaks_PickNone}" Icon="{ui:SymbolIcon SelectAllOff20}" Command="{Binding ClearTweakPicksCommand}"
                                        Visibility="{Binding HasPicks, Converter={StaticResource BoolToVisibility}}" />
@@ -113,14 +113,20 @@
                         <DataTemplate>
                             <v:ClickCard Style="{StaticResource {x:Type ui:CardControl}}" Focusable="True" Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}" AutomationProperties.Name="{Binding AutomationName}"
                                             Command="{Binding DataContext.ToggleTweakGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                <ui:CardControl.Icon>
-                                    <ui:SymbolIcon Symbol="{Binding Icon}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                                </ui:CardControl.Icon>
                                 <ui:CardControl.Header>
-                                    <StackPanel>
-                                        <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" />
-                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Summary}" Margin="0,4,0,0" />
-                                    </StackPanel>
+                                    <!-- The icon in the header, at the size and gap of the card's own icon place: in Select mode the check
+                                         box of the group stands before it, where the boxes of the rows are -->
+                                    <DockPanel>
+                                        <CheckBox DockPanel.Dock="Left" Style="{StaticResource RowCheckBox}" IsChecked="{Binding PickState, Mode=OneWay}" IsEnabled="{Binding CanPick}" VerticalAlignment="Center"
+                                                  Visibility="{Binding ShowPick, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="{Binding PickLabel}"
+                                                  Command="{Binding DataContext.PickTweakGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        <ui:SymbolIcon DockPanel.Dock="Left" Symbol="{Binding Icon}" FontSize="24" Margin="0,0,14,0" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding SummaryShown}" Margin="0,4,0,0" />
+                                        </StackPanel>
+                                    </DockPanel>
                                 </ui:CardControl.Header>
                                 <!-- Turn on the safe tweaks of the group at once (one confirmation lists every change), then the chevron -->
                                 <StackPanel Orientation="Horizontal">

@@ -208,17 +208,30 @@ public partial class App
             menu.IsOpen = false;
         }
 
-        // Developer aid: render the confirmation dialog of a tweak without applying anything.
-        if (args.Value("--confirm") is { } confirmId && (services.Catalog.Get(confirmId) ?? FeatureTweak(confirmId) ?? DefaultChange(services, confirmId)) is { } ct && args.Value("--confirm-shot") is { } confirmShot)
+        // The dialogs below as on a screen with this much room above the taskbar (672: 1920 x 1080 at 150 %).
+        if (double.TryParse(args.Value("--work-area"), CultureInfo.InvariantCulture, out var workArea)) ScreenWorkArea.HeightForShots = workArea;
+        // Developer aid: render the confirmation dialog of a tweak, or of several as one batch, without applying anything.
+        var confirmed = (args.Value("--confirm") ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Select(c => services.Catalog.Get(c) ?? FeatureTweak(c) ?? DefaultChange(services, c)).OfType<Optimizer.Core.Tweaks.TweakDefinition>().ToList();
+        if (confirmed is [var ct, ..] && args.Value("--confirm-shot") is { } confirmShot)
         {
-            var request = ChangeRunner.ConfirmRequestFor(ct, services.Engine.Detect(ct, vm.Facts), vm.ExpertMode,
-                vm.Runner.Title(ct), vm.Runner.Summary(ct), services.Engine.Preview(ct));
+            var request = confirmed.Count > 1
+                ? await vm.Runner.BatchRequestAsync(confirmed, Loc.Instance["Tweaks_PickedTurnOnTitle"], Loc.Instance["Tweaks_PickedTurnOnIntro"])
+                : ChangeRunner.ConfirmRequestFor(ct, services.Engine.Detect(ct, vm.Facts), vm.ExpertMode,
+                    vm.Runner.Title(ct), vm.Runner.Summary(ct), services.Engine.Preview(ct));
             var dlg = new ConfirmWindow(request) { Owner = window };
             KeepOffScreen(dlg);
             dlg.Show();
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             await Task.Delay(400);
             SaveScreenshot(dlg, confirmShot);
+            // Technical details off: once more after "Show the exact values" was selected.
+            if (dlg.ShowChangesButton.IsVisible)
+            {
+                dlg.ShowChangesButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                SaveScreenshot(dlg, System.IO.Path.ChangeExtension(confirmShot, null) + "-values.png");
+            }
             if (args.Value("--tab-order") is { } confirmTabs) WriteTabOrder(dlg, System.IO.Path.ChangeExtension(confirmTabs, null) + "-confirm.txt");
             dlg.Close();
         }

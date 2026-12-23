@@ -78,6 +78,9 @@ public partial class MainWindow : FluentWindow, IServiceProvider
                 _closingAfterBuild = true;
                 try
                 {
+                    // Out of the Closing event first: a build that ended while the question was open leaves nothing to wait
+                    // for, and Close below would run inside the event, which WPF answers with an exception.
+                    await System.Windows.Threading.Dispatcher.Yield();
                     await vm.InstallMedia.StopAndWaitAsync();
                 }
                 finally
@@ -173,16 +176,19 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     {
         switch (e.Key)
         {
-            case System.Windows.Input.Key.Down when _vm.SearchResults.Count > 0:
-                _vm.SearchResultsOpen = true;
-                SearchList.SelectedIndex = 0;
-                Dispatcher.BeginInvoke(() => (SearchList.ItemContainerGenerator.ContainerFromIndex(0) as UIElement)?.Focus(),
-                    System.Windows.Threading.DispatcherPriority.Input);
+            case System.Windows.Input.Key.Down:
                 e.Handled = true;
+                WithCurrentResultsAsync(() =>
+                {
+                    _vm.SearchResultsOpen = true;
+                    SearchList.SelectedIndex = 0;
+                    Dispatcher.BeginInvoke(() => (SearchList.ItemContainerGenerator.ContainerFromIndex(0) as UIElement)?.Focus(),
+                        System.Windows.Threading.DispatcherPriority.Input);
+                }).Forget("search");
                 break;
-            case System.Windows.Input.Key.Enter when _vm.SearchResults.Count > 0:
-                OpenResult(_vm.SearchResults[0]);
+            case System.Windows.Input.Key.Enter:
                 e.Handled = true;
+                WithCurrentResultsAsync(() => OpenResult(_vm.SearchResults[0])).Forget("search");
                 break;
             case System.Windows.Input.Key.Escape:
                 _vm.GlobalSearch = "";
@@ -190,6 +196,19 @@ public partial class MainWindow : FluentWindow, IServiceProvider
                 e.Handled = true;
                 break;
         }
+    }
+
+    /// <summary>
+    /// Acts on the results of what is in the box now: the box hands its text over 200 ms after the last key and the search
+    /// takes a moment more, so a quick Enter opened the first result of the search before. Nothing happens without results,
+    /// or when typing went on meanwhile.
+    /// </summary>
+    private async Task WithCurrentResultsAsync(Action act)
+    {
+        SearchBox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+        var text = SearchBox.Text;
+        await _vm.SearchDone;
+        if (SearchBox.Text == text && _vm.SearchResults.Count > 0) act();
     }
 
     private void SearchList_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
@@ -369,7 +388,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     {
         // A new text in the open bar, or the bar opening (ShowResult sets the text first, while a bar that closed by itself
         // is still closed): either way the result is read out once.
-        if (e.PropertyName is nameof(MainViewModel.ResultText) or nameof(MainViewModel.ResultOpen) && _vm.ResultOpen) Dispatcher.BeginInvoke(AnnounceResult);
+        // Not every percent of a download: a hundred assertive announcements cut each other and everything else off.
+        if (e.PropertyName is nameof(MainViewModel.ResultText) or nameof(MainViewModel.ResultOpen) && _vm.ResultOpen && !_vm.ResultIsProgress) Dispatcher.BeginInvoke(AnnounceResult);
         if (e.PropertyName == nameof(MainViewModel.SelectedItem))
         {
             RenderDetails();
@@ -447,7 +467,15 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         {
             _compactNav = compact;
             foreach (var item in Nav.MenuItems.OfType<NavigationViewItem>().Concat(Nav.FooterMenuItems.OfType<NavigationViewItem>()))
+            {
                 item.Height = compact ? CompactItemHeight : double.NaN;
+                // The part that draws the highlight is at least 40 px high in WPF-UI's template: in a lower item its bottom
+                // corners were cut off and the icon and text sat below its middle.
+                item.ApplyTemplate();
+                if (item.Template?.FindName("MainBorder", item) is not FrameworkElement highlight) continue;
+                if (compact) highlight.MinHeight = CompactItemHeight;
+                else highlight.ClearValue(MinHeightProperty);
+            }
         }
         var tooShort = LayoutHeight < RailHeight;
         if (tooShort && Nav.IsPaneOpen)

@@ -195,6 +195,9 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
 
     private DebloatData? _data;
 
+    /// <summary>The apps were read once: what stands below the list shows from then on, also while they are read again.</summary>
+    public bool HasData => _data is not null;
+
     protected override async Task LoadAsync()
     {
         var profile = Owner.Profile;
@@ -261,6 +264,7 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
         EdgeInstalled = edge.Installed;
         OnPropertyChanged(nameof(ItemsEmpty));
         OnPropertyChanged(nameof(RemovedEmpty));
+        OnPropertyChanged(nameof(HasData));
         ShowUnreviewedRows(data);
     }
 

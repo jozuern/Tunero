@@ -112,9 +112,10 @@
                 </ui:NavigationView.FooterMenuItems>
                 <!-- While a change, a cleanup or a long tool runs: what runs, how far it is and Stop where that is safe, above
                      every page (nothing else can change the PC meanwhile). The header pushes the page down instead of covering
-                     its title; its width follows the page content (at most 1000 px, page padding 24 left and 40 right). -->
+                     its title; its width follows the page content (at most 1000 px, page padding 24 left and 40 right). Room
+                     below it: a card of the scrolled page, cut off right under the banner, read as part of it. -->
                 <ui:NavigationView.Header>
-                    <Grid Margin="24,16,40,0" Visibility="{Binding Runner.Work.IsShown, Converter={StaticResource BoolToVisibility}}">
+                    <Grid Margin="24,16,40,8" Visibility="{Binding Runner.Work.IsShown, Converter={StaticResource BoolToVisibility}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" MaxWidth="1000" />
                             <ColumnDefinition Width="Auto" />

@@ -16,107 +16,101 @@
         <!-- Content layer above the footer's base color, so the band also stands out in dark mode -->
         <Border Grid.Row="0" Grid.RowSpan="2" Background="{DynamicResource LayerFillColorAltBrush}" />
         <ui:TitleBar Grid.Row="0" Title="" ShowMinimize="False" ShowMaximize="False" ShowHelp="False" />
-        <DockPanel Grid.Row="1" Margin="24,0,24,24">
-            <StackPanel DockPanel.Dock="Top">
-                <ui:TextBlock x:Name="TitleText" FontTypography="Subtitle" TextWrapping="Wrap" />
-                <ui:TextBlock x:Name="SummaryText" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
-                <!-- Facts about the change as tags, as on the tweak rows -->
-                <v:ItemList x:Name="BadgeList" Margin="0,8,0,0" Focusable="False">
-                    <v:ItemList.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel />
-                        </ItemsPanelTemplate>
-                    </v:ItemList.ItemsPanel>
-                    <v:ItemList.ItemTemplate>
-                        <DataTemplate>
-                            <Border CornerRadius="4" Padding="6,1,6,2" Margin="0,2,4,2" BorderThickness="1"
-                                    Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-                                <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            </Border>
-                        </DataTemplate>
-                    </v:ItemList.ItemTemplate>
-                </v:ItemList>
-                <!-- A Windows feature: the same clock line as on the Tools page, so a long wait is expected -->
-                <ContentControl x:Name="DurationNote" Style="{StaticResource DurationHint}" Margin="0,8,0,0" Visibility="Collapsed" />
-                <!-- What stops the change first (error), then the notes about it (caution). One margin for the group, so the
-                     first bar shown, whichever it is, sits 8 px under the tags -->
-                <StackPanel x:Name="NoteBars" Margin="0,8,0,0">
-                    <v:ItemList x:Name="BlockList">
-                        <v:ItemList.ItemTemplate>
-                            <DataTemplate>
-                                <v:NoteBar Title="" Message="{Binding}" Severity="Error" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
-                            </DataTemplate>
-                        </v:ItemList.ItemTemplate>
-                    </v:ItemList>
-                    <v:NoteBar x:Name="NothingToDo" Title="" Message="{l:Tr Confirm_NothingToChange}" Severity="Informational" IsOpen="False" IsClosable="False" Margin="0,0,0,4" />
-                    <v:NoteBar x:Name="FirstNote" Title="" Severity="Informational" IsOpen="False" IsClosable="False" Margin="0,0,0,4" />
-                    <v:ItemList x:Name="WarningList">
-                        <v:ItemList.ItemTemplate>
-                            <DataTemplate>
-                                <v:NoteBar Title="" Message="{Binding}" Severity="Warning" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
-                            </DataTemplate>
-                        </v:ItemList.ItemTemplate>
-                    </v:ItemList>
-                </StackPanel>
-                <CheckBox x:Name="AntiCheatAck" Content="{l:Tr Confirm_AntiCheatAck}" Margin="0,8,0,0" Visibility="Collapsed"
-                          Checked="AntiCheat_Changed" Unchecked="AntiCheat_Changed" />
-
-                <!-- A batch: the changes by name, read before the exact values -->
-                <StackPanel x:Name="ItemsPanel" Margin="0,24,0,0" Visibility="Collapsed">
-                    <ui:TextBlock x:Name="ItemsHeader" FontTypography="BodyStrong" Margin="0,0,0,4" AutomationProperties.HeadingLevel="Level2" />
-                    <v:ItemList x:Name="ItemNames" Focusable="False">
-                        <v:ItemList.ItemTemplate>
-                            <DataTemplate>
-                                <ui:TextBlock FontTypography="Body" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
-                            </DataTemplate>
-                        </v:ItemList.ItemTemplate>
-                    </v:ItemList>
-                </StackPanel>
-                <!-- Technical details off: the exact values stay folded until asked for -->
-                <ui:HyperlinkButton x:Name="ShowChangesButton" Padding="0" Margin="0,16,0,0" Click="ShowChanges_Click" Visibility="Collapsed" />
-                <ui:TextBlock x:Name="ChangesHeader" FontTypography="BodyStrong" Text="{l:Tr Confirm_Changes}" Margin="0,24,0,8" AutomationProperties.HeadingLevel="Level2" />
-                <Grid x:Name="ColumnHeader" Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="180" />
-                        <ColumnDefinition Width="180" />
-                    </Grid.ColumnDefinitions>
-                    <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_Target}" />
-                    <ui:TextBlock x:Name="NowHeader" Grid.Column="1" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_Now}" />
-                    <ui:TextBlock x:Name="NewHeader" Grid.Column="2" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                </Grid>
-                <Separator x:Name="ChangesSeparator" />
-            </StackPanel>
-
-            <!-- A Tab stop while the list is longer than the box (ConfirmWindow.xaml.cs), so the arrow and page keys reach the rows below -->
-            <ScrollViewer x:Name="ChangeScroll" VerticalScrollBarVisibility="Auto" MaxHeight="360" Focusable="False" IsTabStop="True" AutomationProperties.Name="{l:Tr Confirm_Changes}"
+        <DockPanel Grid.Row="1" Margin="24,0,24,0">
+            <ui:TextBlock x:Name="TitleText" DockPanel.Dock="Top" FontTypography="Subtitle" TextWrapping="Wrap" />
+            <!-- Everything between the title and the footer scrolls as one: a batch of forty names over their values, or
+                 several notes on a short screen, stay readable and never push the buttons off it. Out to the window's right
+                 edge, so the scroll bar lies beside the text. A Tab stop while there is more than fits (ConfirmWindow.xaml.cs),
+                 so the arrow and page keys reach the lines below. -->
+            <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" Margin="0,8,-24,0" Focusable="False" IsTabStop="True"
                           FocusVisualStyle="{DynamicResource DefaultControlFocusVisualStyle}">
-                <v:ItemList x:Name="ChangeList">
-                    <v:ItemList.ItemTemplate>
-                        <DataTemplate>
-                            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="0,8">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="180" />
-                                        <ColumnDefinition Width="180" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Target}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,16,0" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Before}" Style="{StaticResource Mono}" Margin="0,0,12,0" />
-                                    <TextBlock x:Name="After" Grid.Column="{Binding AfterColumn}" Grid.ColumnSpan="{Binding AfterSpan}" Text="{Binding After}" Style="{StaticResource Mono}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                                </Grid>
-                            </Border>
-                            <!-- A value that already is what the change writes ("Already set"): not bold, so the real changes stand out -->
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding Unchanged}" Value="True">
-                                    <Setter TargetName="After" Property="FontWeight" Value="Normal" />
-                                    <Setter TargetName="After" Property="FontFamily" Value="{DynamicResource ContentControlThemeFontFamily}" />
-                                    <Setter TargetName="After" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </v:ItemList.ItemTemplate>
-                </v:ItemList>
+                <StackPanel x:Name="ContentPanel" Margin="0,0,24,24">
+                    <ui:TextBlock x:Name="SummaryText" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <!-- Facts about the change as tags, as on the tweak rows -->
+                    <v:ItemList x:Name="BadgeList" ItemTemplate="{StaticResource BadgeTag}" Margin="0,8,0,0" Focusable="False">
+                        <v:ItemList.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </v:ItemList.ItemsPanel>
+                    </v:ItemList>
+                    <!-- A Windows feature: the same clock line as on the Tools page, so a long wait is expected -->
+                    <ContentControl x:Name="DurationNote" Style="{StaticResource DurationHint}" Margin="0,8,0,0" Visibility="Collapsed" />
+                    <!-- What stops the change first (error), then the notes about it (caution). One margin for the group, so the
+                         first bar shown, whichever it is, sits 8 px under the tags -->
+                    <StackPanel x:Name="NoteBars" Margin="0,8,0,0">
+                        <v:ItemList x:Name="BlockList">
+                            <v:ItemList.ItemTemplate>
+                                <DataTemplate>
+                                    <v:NoteBar Title="" Message="{Binding}" Severity="Error" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
+                                </DataTemplate>
+                            </v:ItemList.ItemTemplate>
+                        </v:ItemList>
+                        <v:NoteBar x:Name="NothingToDo" Title="" Message="{l:Tr Confirm_NothingToChange}" Severity="Informational" IsOpen="False" IsClosable="False" Margin="0,0,0,4" />
+                        <v:NoteBar x:Name="FirstNote" Title="" Severity="Informational" IsOpen="False" IsClosable="False" Margin="0,0,0,4" />
+                        <v:ItemList x:Name="WarningList">
+                            <v:ItemList.ItemTemplate>
+                                <DataTemplate>
+                                    <v:NoteBar Title="" Message="{Binding}" Severity="Warning" IsOpen="True" IsClosable="False" Margin="0,0,0,4" />
+                                </DataTemplate>
+                            </v:ItemList.ItemTemplate>
+                        </v:ItemList>
+                    </StackPanel>
+                    <CheckBox x:Name="AntiCheatAck" Content="{l:Tr Confirm_AntiCheatAck}" Margin="0,8,0,0" Visibility="Collapsed"
+                              Checked="AntiCheat_Changed" Unchecked="AntiCheat_Changed" />
+
+                    <!-- A batch: the changes by name, read before the exact values -->
+                    <StackPanel x:Name="ItemsPanel" Margin="0,24,0,0" Visibility="Collapsed">
+                        <ui:TextBlock x:Name="ItemsHeader" FontTypography="BodyStrong" Margin="0,0,0,4" AutomationProperties.HeadingLevel="Level2" />
+                        <v:ItemList x:Name="ItemNames" Focusable="False">
+                            <v:ItemList.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:TextBlock FontTypography="Body" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                                </DataTemplate>
+                            </v:ItemList.ItemTemplate>
+                        </v:ItemList>
+                    </StackPanel>
+                    <!-- Technical details off: the exact values stay folded until asked for -->
+                    <ui:HyperlinkButton x:Name="ShowChangesButton" Padding="0" Margin="0,16,0,0" Click="ShowChanges_Click" Visibility="Collapsed" />
+                    <ui:TextBlock x:Name="ChangesHeader" FontTypography="BodyStrong" Text="{l:Tr Confirm_Changes}" Margin="0,24,0,8" AutomationProperties.HeadingLevel="Level2" />
+                    <Grid x:Name="ColumnHeader" Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="180" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_Target}" />
+                        <ui:TextBlock x:Name="NowHeader" Grid.Column="1" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_Now}" />
+                        <ui:TextBlock x:Name="NewHeader" Grid.Column="2" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </Grid>
+                    <Separator x:Name="ChangesSeparator" />
+                    <v:ItemList x:Name="ChangeList">
+                        <v:ItemList.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="180" />
+                                            <ColumnDefinition Width="180" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Target}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,16,0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Before}" Style="{StaticResource Mono}" Margin="0,0,12,0" />
+                                        <TextBlock x:Name="After" Grid.Column="{Binding AfterColumn}" Grid.ColumnSpan="{Binding AfterSpan}" Text="{Binding After}" Style="{StaticResource Mono}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                    </Grid>
+                                </Border>
+                                <!-- A value that already is what the change writes ("Already set"): not bold, so the real changes stand out -->
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Unchanged}" Value="True">
+                                        <Setter TargetName="After" Property="FontWeight" Value="Normal" />
+                                        <Setter TargetName="After" Property="FontFamily" Value="{DynamicResource ContentControlThemeFontFamily}" />
+                                        <Setter TargetName="After" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </v:ItemList.ItemTemplate>
+                    </v:ItemList>
+                </StackPanel>
             </ScrollViewer>
         </DockPanel>
         <!-- Footer band with the buttons, as in a Windows 11 content dialog -->

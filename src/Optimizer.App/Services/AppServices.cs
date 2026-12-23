@@ -1,5 +1,6 @@
 using System.IO;
 using System.Net.NetworkInformation;
+using Optimizer.App.ViewModels;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Findings.Checks;
@@ -236,7 +237,7 @@ public sealed record ConfirmRequest(
     string Title,
     string Summary,
     IReadOnlyList<ChangeLine> Changes,
-    IReadOnlyList<string> Badges,
+    IReadOnlyList<Badge> Badges,
     IReadOnlyList<string> Warnings,
     string? AntiCheatWarning,
     bool IsUndo)

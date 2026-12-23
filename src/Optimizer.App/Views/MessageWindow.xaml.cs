@@ -27,6 +27,9 @@ public partial class MessageWindow : FluentWindow
     {
         InitializeComponent();
         Loaded += (_, _) => IconButtonNames.Apply(this);
+        Loaded += (_, _) => DialogFit.ToWorkArea(this);
+        DialogFit.StopWhileScrolling(ContentScroll);
+        System.Windows.Automation.AutomationProperties.SetName(ContentScroll, title);
         TitleText.Text = title;
         Title = title;
         BodyText.Text = body;
@@ -255,10 +258,10 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
     }
 
     /// <summary>
-    /// What stays on the PC, with the PawnIO driver only when it is installed (an option of the Health page), then the
-    /// data folder on a line of its own, so its path does not break in the middle of the sentence.
+    /// The data folder, which goes with the app, on a line of its own and first: under "Stays on the PC" it read as one more
+    /// thing that stays. Then what does stay, with the PawnIO driver only when it is installed (an option of the Health page).
     /// </summary>
     internal static string UninstallDetails(string dataFolder, bool pawnIoInstalled) =>
-        Loc.Instance["Uninstall_Details"] + (pawnIoInstalled ? " " + Loc.Instance["Uninstall_DetailsPawnIo"] : "")
-        + "\n" + Loc.Instance.Format("Uninstall_DataFolder", dataFolder);
+        Loc.Instance.Format("Uninstall_DataFolder", dataFolder) + "\n"
+        + Loc.Instance["Uninstall_Details"] + (pawnIoInstalled ? " " + Loc.Instance["Uninstall_DetailsPawnIo"] : "");
 }

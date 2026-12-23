@@ -76,6 +76,40 @@ public sealed class TweakPickTests
     }
 
     /// <summary>
+    /// A closed group shows what is picked in it: its box is empty, ticked or in between, and its line says how many. With the
+    /// groups closed, "Select all shown" picked 145 tweaks and no group showed any of it.
+    /// </summary>
+    [Fact]
+    public void AGroupShowsItsPicks()
+    {
+        var rows = TweakCatalog.Current.Tweaks.Where(t => t.IsBatchSafe && !t.Hidden).Take(2).Select(t => Row(t, TweakState.NotApplied)).ToList();
+        var undo = Row(NotBatchSafe, TweakState.Applied, backup: true);
+        var locked = Row(NotBatchSafe, TweakState.NotApplied);
+        var group = new TweakGroupRow("privacy", "Privacy", Wpf.Ui.Controls.SymbolRegular.EyeOff24, "0 of 4 on", [.. rows, undo, locked]) { ShowPick = true };
+        Assert.Equal([.. rows, undo], group.Pickable);
+        Assert.False(group.PickState);
+        Assert.Equal("0 of 4 on", group.SummaryShown);
+
+        var changed = new List<string?>();
+        group.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        rows[0].IsPicked = true;
+        group.PicksChanged();
+        Assert.Null(group.PickState);
+        Assert.Contains(nameof(TweakGroupRow.PickState), changed);
+        Assert.Equal(Loc.Instance.Format("Tweaks_GroupPicked", "0 of 4 on", 1), group.SummaryShown);
+        Assert.EndsWith(group.SummaryShown, group.AutomationName, StringComparison.Ordinal);
+
+        // The row that needs its own confirmation cannot be picked, so it does not keep the box from being ticked.
+        rows[1].IsPicked = undo.IsPicked = true;
+        Assert.True(group.PickState);
+        group.ShowPick = false;
+        Assert.Equal("0 of 4 on", group.SummaryShown);
+
+        // What the profile advises against is not turned on by one click on its heading, only undone.
+        Assert.Equal([undo], new TweakGroupRow("avoid", "Not for this profile", Wpf.Ui.Controls.SymbolRegular.Warning24, "", [.. rows, undo]) { OffersApplyAll = false }.Pickable);
+    }
+
+    /// <summary>
     /// A change of this app that is only partly in place, because a newer version sets one more value or an adapter was added
     /// since, offers to apply it again. With Undo as the only button there was no way to get the rest.
     /// </summary>

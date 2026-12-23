@@ -81,7 +81,6 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
     public ObservableCollection<CleanupRow> Rows { get; } = [];
 
     [ObservableProperty] private string _totalText = "";
-    [ObservableProperty] private string _toolOutput = "";
 
     public static string Size(long bytes) => Optimizer.Core.Platform.ByteSize.Format(bytes);
 
@@ -199,13 +198,20 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
     {
         if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Cleanup_ComponentTitle"], Durations.WithServicingSentence(Loc.Instance["Cleanup_ComponentText"]), Loc.Instance["Cleanup_RunClean"])) return;
-        ToolOutput = Loc.Instance["Tools_Running"];
-        if (!await RunWorkAsync("component store cleanup", async () =>
-            {
-                var (code, output) = await Task.Run(() => Optimizer.Core.Cleanup.CleanupEngine.ComponentStoreCleanup(services.Context.Processes));
-                ToolOutput = code == 0 ? Loc.Instance["Tools_Done"] : Loc.Instance.Format("Result_Error", output.Trim().Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0) ?? code.ToString());
-            }, duration: Durations.Servicing))
-            ToolOutput = "";
+        await RunWorkAsync("component store cleanup", async () =>
+        {
+            var (code, output) = await Task.Run(() => Optimizer.Core.Cleanup.CleanupEngine.ComponentStoreCleanup(services.Context.Processes));
+            ShowToolResult(code, output, "Cleanup_ComponentDone");
+        }, duration: Durations.Servicing);
+    }
+
+    /// <summary>In the result bar and by name, as the main cleanup reports; a failure with the tool's last line, or its exit code.</summary>
+    private void ShowToolResult(int code, string output, string doneKey)
+    {
+        if (code == 0) Owner.ShowResult(Loc.Instance[doneKey], Wpf.Ui.Controls.InfoBarSeverity.Success);
+        else
+            Owner.ShowResult(Loc.Instance.Format("Result_Error", output.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.Length > 0) ?? code.ToString()),
+                Wpf.Ui.Controls.InfoBarSeverity.Error);
     }
 
     [RelayCommand]
@@ -217,7 +223,7 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
         await RunWorkAsync("delivery optimization cleanup", async () =>
         {
             var (code, output) = await Task.Run(() => Optimizer.Core.Cleanup.CleanupEngine.DeliveryOptimizationCleanup(services.Context.Processes));
-            ToolOutput = code == 0 ? Loc.Instance["Tools_Done"] : Loc.Instance.Format("Result_Error", output.Trim());
+            ShowToolResult(code, output, "Cleanup_DoDone");
         });
     }
 }

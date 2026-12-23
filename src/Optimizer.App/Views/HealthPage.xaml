@@ -342,42 +342,42 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <ui:Button Style="{StaticResource ColumnHeader}" HorizontalAlignment="Left" HorizontalContentAlignment="Left" Margin="-4,0,0,0"
-                                               CommandParameter="{x:Static act:ActivityColumn.Name}" AutomationProperties.Name="{l:Tr Activity_ColProgram}">
+                                               CommandParameter="{x:Static act:ActivityColumn.Name}" AutomationProperties.Name="{l:Tr Activity_ColProgram}" AutomationProperties.ItemStatus="{Binding Activity[Name]}">
                                         <StackPanel Orientation="Horizontal">
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Activity_ColProgram}" />
                                             <ui:SymbolIcon Symbol="{Binding Activity.SortSymbol}" FontSize="12" Margin="4,0,0,0" Visibility="{Binding Activity.SortedByName, Converter={StaticResource BoolToVisibility}}" />
                                         </StackPanel>
                                     </ui:Button>
                                     <ui:Button Grid.Column="1" Style="{StaticResource ColumnHeader}" Width="96" CommandParameter="{x:Static act:ActivityColumn.Now}"
-                                               AutomationProperties.Name="{l:Tr Activity_ColNow}" Visibility="{Binding Activity.ShowsNow, Converter={StaticResource BoolToVisibility}}">
+                                               AutomationProperties.Name="{l:Tr Activity_ColNow}" AutomationProperties.ItemStatus="{Binding Activity[Now]}" Visibility="{Binding Activity.ShowsNow, Converter={StaticResource BoolToVisibility}}">
                                         <StackPanel Orientation="Horizontal">
                                             <ui:SymbolIcon Symbol="{Binding Activity.SortSymbol}" FontSize="12" Margin="0,0,4,0" Visibility="{Binding Activity.SortedByNow, Converter={StaticResource BoolToVisibility}}" />
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Activity_ColNow}" />
                                         </StackPanel>
                                     </ui:Button>
                                     <ui:Button Grid.Column="2" Style="{StaticResource ColumnHeader}" Width="96" CommandParameter="{x:Static act:ActivityColumn.Read}"
-                                               AutomationProperties.Name="{l:Tr Activity_ColRead}" Visibility="{Binding Activity.ShowsReadWrite, Converter={StaticResource BoolToVisibility}}">
+                                               AutomationProperties.Name="{l:Tr Activity_ColRead}" AutomationProperties.ItemStatus="{Binding Activity[Read]}" Visibility="{Binding Activity.ShowsReadWrite, Converter={StaticResource BoolToVisibility}}">
                                         <StackPanel Orientation="Horizontal">
                                             <ui:SymbolIcon Symbol="{Binding Activity.SortSymbol}" FontSize="12" Margin="0,0,4,0" Visibility="{Binding Activity.SortedByRead, Converter={StaticResource BoolToVisibility}}" />
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Activity_ColRead}" />
                                         </StackPanel>
                                     </ui:Button>
                                     <ui:Button Grid.Column="3" Style="{StaticResource ColumnHeader}" Width="96" CommandParameter="{x:Static act:ActivityColumn.Write}"
-                                               AutomationProperties.Name="{l:Tr Activity_ColWrite}" Visibility="{Binding Activity.ShowsReadWrite, Converter={StaticResource BoolToVisibility}}">
+                                               AutomationProperties.Name="{l:Tr Activity_ColWrite}" AutomationProperties.ItemStatus="{Binding Activity[Write]}" Visibility="{Binding Activity.ShowsReadWrite, Converter={StaticResource BoolToVisibility}}">
                                         <StackPanel Orientation="Horizontal">
                                             <ui:SymbolIcon Symbol="{Binding Activity.SortSymbol}" FontSize="12" Margin="0,0,4,0" Visibility="{Binding Activity.SortedByWrite, Converter={StaticResource BoolToVisibility}}" />
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Activity_ColWrite}" />
                                         </StackPanel>
                                     </ui:Button>
                                     <ui:Button Grid.Column="4" Style="{StaticResource ColumnHeader}" Width="112" CommandParameter="{x:Static act:ActivityColumn.Engine}"
-                                               AutomationProperties.Name="{l:Tr Activity_ColEngine}" Visibility="{Binding Activity.ShowsEngine, Converter={StaticResource BoolToVisibility}}">
+                                               AutomationProperties.Name="{l:Tr Activity_ColEngine}" AutomationProperties.ItemStatus="{Binding Activity[Engine]}" Visibility="{Binding Activity.ShowsEngine, Converter={StaticResource BoolToVisibility}}">
                                         <StackPanel Orientation="Horizontal">
                                             <ui:SymbolIcon Symbol="{Binding Activity.SortSymbol}" FontSize="12" Margin="0,0,4,0" Visibility="{Binding Activity.SortedByEngine, Converter={StaticResource BoolToVisibility}}" />
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Activity_ColEngine}" />
                                         </StackPanel>
                                     </ui:Button>
                                     <ui:Button Grid.Column="5" Style="{StaticResource ColumnHeader}" Width="112" CommandParameter="{x:Static act:ActivityColumn.SinceOn}"
-                                               AutomationProperties.Name="{l:Tr Activity_ColSinceOn}" ToolTip="{l:Tr Activity_SinceOnHint}">
+                                               AutomationProperties.Name="{l:Tr Activity_ColSinceOn}" AutomationProperties.ItemStatus="{Binding Activity[SinceOn]}" ToolTip="{l:Tr Activity_SinceOnHint}">
                                         <StackPanel Orientation="Horizontal">
                                             <ui:SymbolIcon Symbol="{Binding Activity.SortSymbol}" FontSize="12" Margin="0,0,4,0" Visibility="{Binding Activity.SortedBySinceOn, Converter={StaticResource BoolToVisibility}}" />
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Activity_ColSinceOn}" />
@@ -392,7 +392,7 @@
                                             <ui:Button Appearance="Transparent" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" CornerRadius="0"
                                                        Padding="0,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                                        Command="{Binding DataContext.Activity.SelectCommand, RelativeSource={RelativeSource AncestorType=v:ItemList}}" CommandParameter="{Binding}"
-                                                       AutomationProperties.Name="{Binding Name}">
+                                                       AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding HelpText}">
                                                 <ui:Button.Style>
                                                     <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
                                                         <Style.Triggers>

@@ -99,6 +99,7 @@ public partial class App : Application
         UIElement.FocusableProperty.OverrideMetadata(typeof(CardControl), new FrameworkPropertyMetadata(false));
         ScrollBarNames.Register();
         ExpanderToggle.Register();
+        ComboBoxWheel.Register();
         StartAsync(e);
     }
 

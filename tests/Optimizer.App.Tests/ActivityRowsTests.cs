@@ -16,6 +16,74 @@ public class ActivityRowsTests
     private static ProgramDetails Details(ProgramActivity p, bool critical = false, bool protectedProcess = false) =>
         ProgramDetails.Build(p, _ => critical, _ => new SignatureInfo(SignatureStatus.Signed, "Valve Corp.", false), ownPid: 1, canEnd: _ => !protectedProcess);
 
+    /// <summary>
+    /// A row's button carries its values for screen readers, as the columns of its device show them, and that its details are
+    /// open: the name alone was read out.
+    /// </summary>
+    [Fact]
+    public void ARowSaysItsValues()
+    {
+        var steam = Program("steam.exe", "Steam", 10);
+        ActivityRow Row(DeviceKind kind, ProgramActivity p)
+        {
+            var list = new ActivityList(kind);
+            list.Update(new DeviceActivity(new DeviceKey(kind, 0), [p], 0, 0), null);
+            return list.Rows[0];
+        }
+        string Col(string key) => Loc.Instance[$"Activity_Col{key}"];
+
+        var cpu = Row(DeviceKind.Processor, steam);
+        Assert.Equal($"{Col("Now")}: {cpu.Now}, {Col("SinceOn")}: {cpu.SinceOn}", cpu.HelpText);
+        var drive = Row(DeviceKind.Drive, steam);
+        Assert.Equal($"{Col("Read")}: {drive.Read}, {Col("Write")}: {drive.Write}, {Col("SinceOn")}: {drive.SinceOn}", drive.HelpText);
+        var gpu = Row(DeviceKind.Gpu, steam with { Engine = "3D" });
+        Assert.Equal($"{Col("Now")}: {gpu.Now}, {Col("Engine")}: 3D, {Col("SinceOn")}: {gpu.SinceOn}", gpu.HelpText);
+        Assert.StartsWith(Loc.Instance["Activity_Ended"] + ", ", Row(DeviceKind.Drive, steam with { Ended = true }).HelpText, StringComparison.Ordinal);
+
+        var changed = new List<string?>();
+        cpu.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        cpu.IsSelected = true;
+        Assert.EndsWith(Loc.Instance["Activity_DetailsOpen"], cpu.HelpText, StringComparison.Ordinal);
+        Assert.Contains(nameof(ActivityRow.HelpText), changed);
+    }
+
+    /// <summary>The sorted column says so and in which direction, through the binding the headers use; the chevron alone did.</summary>
+    [Fact]
+    public void TheSortedColumnSaysItsDirection()
+    {
+        Exception? error = null;
+        var sta = new Thread(() =>
+        {
+            try
+            {
+                var list = new ActivityList(DeviceKind.Processor);
+                string Status(string column)
+                {
+                    var target = new System.Windows.FrameworkElement();
+                    System.Windows.Data.BindingOperations.SetBinding(target, System.Windows.Automation.AutomationProperties.ItemStatusProperty,
+                        new System.Windows.Data.Binding($"Activity[{column}]") { Source = new { Activity = list } });
+                    return System.Windows.Automation.AutomationProperties.GetItemStatus(target);
+                }
+                Assert.Equal(Loc.Instance["Activity_SortedDescending"], Status("Now"));
+                Assert.Equal("", Status("Name"));
+                var renamed = 0;
+                list.PropertyChanged += (_, e) => renamed += e.PropertyName == System.Windows.Data.Binding.IndexerName ? 1 : 0;
+                list.SortCommand.Execute(ActivityColumn.Name);
+                Assert.Equal(Loc.Instance["Activity_SortedAscending"], Status("Name"));
+                Assert.Equal("", Status("Now"));
+                Assert.True(renamed > 0);
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+        });
+        sta.SetApartmentState(ApartmentState.STA);
+        sta.Start();
+        sta.Join();
+        Assert.Null(error);
+    }
+
     /// <summary>Windows does not let programs end a protected process (the Defender engine): no End task, no rule.</summary>
     [Fact]
     public void ProtectedProcessIsRefused()

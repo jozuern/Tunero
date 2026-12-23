@@ -171,6 +171,9 @@ public sealed record DriverItem(string Device, string ClassText, string Provider
 
     public string? GroupUrl { get; init; }
 
+    /// <summary>What a screen reader says for the group's button: one name for every maker's button did not say whose page opens.</summary>
+    public string GroupLinkName => $"{Loc.Instance["Drv_Update"]}, {GroupHeader}";
+
     /// <summary>
     /// A graphics, network or audio driver more than two years old: worth a look for an update, which the age says in
     /// words (the caution color only repeats it). Whether a newer one exists is not known here.

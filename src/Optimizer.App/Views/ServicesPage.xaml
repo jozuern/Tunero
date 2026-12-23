@@ -46,12 +46,12 @@
                             <DataTemplate>
                                 <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
                                     <DockPanel>
-                                        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Width="200">
+                                        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Width="232">
                                             <!-- One combo box on every row, so the column reads the same all the way down. A row with
                                                  nothing to choose has it disabled with a lock in front (the place is kept on every
                                                  row, so the boxes line up); the tooltip says why. -->
                                             <DockPanel ToolTip="{Binding LockTipShown}" ToolTipService.ShowOnDisabled="True" Background="Transparent">
-                                                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="LockClosed16" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,0,8,0"
+                                                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="LockClosed16" FontSize="16" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,0,8,0"
                                                                VerticalAlignment="Center" Visibility="{Binding IsLocked, Converter={StaticResource BoolToHidden}}" />
                                                 <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" DisplayMemberPath="Text" AutomationProperties.Name="{Binding StartTypeLabel}"
                                                           AutomationProperties.HelpText="{Binding LockTipShown}">
@@ -124,7 +124,7 @@
                                              More options with the rarer actions, the destructive one last -->
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                                             <StackPanel Width="148" VerticalAlignment="Center">
-                                                <ui:ToggleSwitch AutomationProperties.Name="{Binding Name}" IsChecked="{Binding SwitchState, Mode=TwoWay}" HorizontalAlignment="Left"
+                                                <ui:ToggleSwitch AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding HelpText}" IsChecked="{Binding SwitchState, Mode=TwoWay}" HorizontalAlignment="Left"
                                                                  OnContent="{Binding OnText}" OffContent="{Binding OffText}"
                                                                  Visibility="{Binding CanToggle, Converter={StaticResource BoolToVisibility}}">
                                                     <ui:ToggleSwitch.IsEnabled>
@@ -169,7 +169,7 @@
                                         <StackPanel>
                                             <!-- As on the Startup page: the warning in front of the name, and why under it -->
                                             <DockPanel>
-                                                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Warning16" Filled="True" FontSize="16" Margin="0,2,8,0" VerticalAlignment="Top"
+                                                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Warning16" Filled="True" FontSize="16" Margin="0,2,8,0" VerticalAlignment="Top" AutomationProperties.Name="{l:Tr Startup_AttentionIcon}"
                                                                Foreground="{DynamicResource SystemFillColorCautionBrush}" Visibility="{Binding NeedsAttention, Converter={StaticResource BoolToVisibility}}" />
                                                 <ui:TextBlock FontTypography="BodyStrong" Text="{Binding DisplayName}" TextWrapping="Wrap" />
                                             </DockPanel>

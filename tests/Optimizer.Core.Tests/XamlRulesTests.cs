@@ -51,6 +51,29 @@ public partial class XamlRulesTests
     }
 
     /// <summary>
+    /// The two dialogs that size themselves to their content: whatever can get long (the names and values of a batch, the
+    /// notes, a list of folders) is in one scroll viewer, and that viewer in the row that takes what is left. Undo all with
+    /// twenty changes cut off their names and showed none of the values, with the buttons still in reach.
+    /// </summary>
+    [Theory]
+    [InlineData("ConfirmWindow.xaml", "SummaryText", "NoteBars", "ItemNames", "ShowChangesButton", "ChangeList")]
+    [InlineData("MessageWindow.xaml", "BodyText", "WarningBar", "DetailsText")]
+    public void ADialogsLongPartsScroll(string file, params string[] parts)
+    {
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var doc = XDocument.Load(Path.Combine(RepoPaths.App, "Views", file));
+        var root = doc.Root!.Elements(Presentation + "Grid").Single();
+        Assert.Equal(["Auto", "*", "Auto"], root.Element(Presentation + "Grid.RowDefinitions")!.Elements().Select(r => (string?)r.Attribute("Height")));
+        foreach (var part in parts)
+        {
+            var element = doc.Descendants().Single(e => (string?)e.Attribute(x + "Name") == part);
+            var viewer = Assert.Single(element.Ancestors(Presentation + "ScrollViewer"));
+            Assert.Null(viewer.Attribute("MaxHeight"));
+            Assert.Equal("1", (string?)viewer.Ancestors().First(a => a.Parent == root).Attribute("Grid.Row"));
+        }
+    }
+
+    /// <summary>
     /// The navigation rail uses NavItem and NavHeader (Views/NavItem.cs): WPF-UI's own item gives screen readers no way to
     /// open a page, and its heading is not read at all. Both need the switch that removes the ItemsControl's item wrapper.
     /// </summary>

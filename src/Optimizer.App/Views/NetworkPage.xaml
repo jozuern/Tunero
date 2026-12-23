@@ -21,7 +21,12 @@
                         <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding CompactMeta}" VerticalAlignment="Center" Margin="0,0,8,0" />
                     </WrapPanel>
                 </ui:CardControl.Header>
-                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TweakSwitch}" />
+                <StackPanel Orientation="Horizontal">
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TweakSwitch}" />
+                    <!-- The row opens its details, as on the Tweaks page -->
+                    <ui:SymbolIcon Symbol="ChevronRight20" FontSize="16" Margin="12,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
             </v:ClickCard>
         </DataTemplate>
     </UserControl.Resources>

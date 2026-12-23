@@ -11,20 +11,28 @@
     <Grid x:Name="Root">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <!-- Content layer above the footer's base color, so the band also stands out in dark mode -->
         <Border Grid.Row="0" Grid.RowSpan="2" Background="{DynamicResource LayerFillColorAltBrush}" />
         <ui:TitleBar Grid.Row="0" Title="" ShowMinimize="False" ShowMaximize="False" ShowHelp="False" />
-        <StackPanel Grid.Row="1" Margin="24,0,24,24">
-            <ui:TextBlock x:Name="TitleText" FontTypography="Subtitle" TextWrapping="Wrap" />
-            <ui:TextBlock x:Name="BodyText" FontTypography="Body" TextWrapping="Wrap" Margin="0,12,0,0"
-                          Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-            <v:NoteBar x:Name="WarningBar" Severity="Warning" IsClosable="False" IsOpen="False" Margin="0,16,0,0" />
-            <ui:TextBlock x:Name="DetailsText" FontTypography="Caption" TextWrapping="Wrap" Margin="0,16,0,0" Visibility="Collapsed"
-                          Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-        </StackPanel>
+        <DockPanel Grid.Row="1" Margin="24,0,24,0">
+            <ui:TextBlock x:Name="TitleText" DockPanel.Dock="Top" FontTypography="Subtitle" TextWrapping="Wrap" />
+            <!-- A long list (the folders of a cleanup, the files on their way to the Recycle Bin) scrolls between the title and
+                 the buttons instead of pushing them off the screen. As in ConfirmWindow: the bar in the right margin, and a
+                 Tab stop while there is more than fits. -->
+            <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" Margin="0,12,-24,0" Focusable="False" IsTabStop="True"
+                          FocusVisualStyle="{DynamicResource DefaultControlFocusVisualStyle}">
+                <StackPanel Margin="0,0,24,24">
+                    <ui:TextBlock x:Name="BodyText" FontTypography="Body" TextWrapping="Wrap"
+                                  Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <v:NoteBar x:Name="WarningBar" Severity="Warning" IsClosable="False" IsOpen="False" Margin="0,16,0,0" />
+                    <ui:TextBlock x:Name="DetailsText" FontTypography="Caption" TextWrapping="Wrap" Margin="0,16,0,0" Visibility="Collapsed"
+                                  Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
         <Border Grid.Row="2" Padding="24" BorderThickness="0,1,0,0"
                 Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
             <Grid x:Name="Buttons" />

@@ -108,8 +108,39 @@ public sealed partial class TweakGroupRow(string key, string title, SymbolRegula
 
     public SymbolRegular Chevron => IsExpanded ? SymbolRegular.ChevronUp20 : SymbolRegular.ChevronDown20;
 
+    /// <summary>Select mode: the heading has a check box for its rows and says how many are picked, also while it is closed.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SummaryShown), nameof(AutomationName))]
+    private bool _showPick;
+
+    /// <summary>
+    /// The rows the heading's check box picks. In the group of what the profile advises against only the changes to undo, for
+    /// the reason it offers no Turn on.
+    /// </summary>
+    public IReadOnlyList<TweakItemViewModel> Pickable => field ??= Items.Where(i => i.Pick == PickKind.Undo || i.CanPick && OffersApplyAll).ToList();
+
+    private int PickedCount => Items.Count(i => i.IsPicked);
+
+    public bool CanPick => Pickable.Count > 0;
+
+    /// <summary>All picked, none, or some (null: the box shows a dash).</summary>
+    public bool? PickState => PickedCount == 0 ? false : Items.All(i => i.IsPicked || !i.CanPick) ? true : null;
+
+    public string SummaryShown => ShowPick && PickedCount > 0 ? Loc.Instance.Format("Tweaks_GroupPicked", Summary, PickedCount) : Summary;
+
+    /// <summary>What a screen reader says for the check box.</summary>
+    public string PickLabel => Loc.Instance.Format("Tweaks_GroupPickName", Title);
+
+    /// <summary>A row was picked or cleared, here or through another group's alternative.</summary>
+    public void PicksChanged()
+    {
+        OnPropertyChanged(nameof(PickState));
+        OnPropertyChanged(nameof(SummaryShown));
+        OnPropertyChanged(nameof(AutomationName));
+    }
+
     /// <summary>What screen readers announce for the heading.</summary>
-    public string AutomationName => $"{Title}, {Summary}";
+    public string AutomationName => $"{Title}, {SummaryShown}";
 
     public override string ToString() => AutomationName;
 }

@@ -62,6 +62,8 @@ public static class HeadFold
     /// </summary>
     private static void Update(State s)
     {
+        // Another tab is shown: its page may still change its size, but this list, scrolled as it was left, has no say.
+        if (!s.Viewer.IsLoaded) return;
         var parts = s.Parts ??= Parts(s.Page);
         var short_ = s.Page.ActualHeight > 0 && s.Page.ActualHeight < ShortPage;
         bool fold;

@@ -28,9 +28,20 @@ public sealed partial class MainViewModel
 
     public string UndoPickedText => Loc.Instance.Format("Tweaks_PickedUndo", PickedUndoCount);
 
+    /// <summary>The button of the mode: Select, or while it is on, End selection (which drops the picks, as its tooltip says).</summary>
+    public string TweakSelectText => Loc.Instance[TweakSelectMode ? "Tweaks_SelectEnd" : "Tweaks_Select"];
+
+    public string TweakSelectTip => Loc.Instance[TweakSelectMode ? "Tweaks_SelectEndTip" : "Tweaks_SelectTip"];
+
+    public Wpf.Ui.Controls.SymbolRegular TweakSelectSymbol => TweakSelectMode ? Wpf.Ui.Controls.SymbolRegular.Dismiss20 : Wpf.Ui.Controls.SymbolRegular.MultiselectLtr20;
+
+    [RelayCommand]
+    private void ToggleTweakSelectMode() => TweakSelectMode = !TweakSelectMode;
+
     partial void OnTweakSelectModeChanged(bool value)
     {
         if (!value) _picks.Clear();
+        foreach (var group in _tweakGroups) group.ShowPick = value;
         foreach (var row in Tweaks)
         {
             row.ShowPick = value;
@@ -80,6 +91,11 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(TweaksPickedText));
         OnPropertyChanged(nameof(TurnOnPickedText));
         OnPropertyChanged(nameof(UndoPickedText));
+        // With the rebuild after a language switch the button's text too
+        OnPropertyChanged(nameof(TweakSelectText));
+        OnPropertyChanged(nameof(TweakSelectTip));
+        OnPropertyChanged(nameof(TweakSelectSymbol));
+        foreach (var group in _tweakGroups) group.PicksChanged();
     }
 
     /// <summary>
@@ -90,8 +106,30 @@ public sealed partial class MainViewModel
     private void PickAllTweaks()
     {
         var avoid = _tweakGroups.FirstOrDefault(g => g.Key == AvoidGroup)?.Items ?? [];
-        foreach (var row in Tweaks.Where(r => r.CanPick && !r.IsPicked && !avoid.Contains(r)).ToList())
+        AddPicks(Tweaks.Where(r => !avoid.Contains(r)));
+    }
+
+    /// <summary>
+    /// The check box of a group: picks the rest of its rows, or clears them when there is nothing left to pick (all are, or
+    /// what is left are alternatives to picked ones).
+    /// </summary>
+    [RelayCommand]
+    private void PickTweakGroup(object? row)
+    {
+        if (row is not TweakGroupRow group) return;
+        if (!AddPicks(group.Pickable))
+            foreach (var item in group.Items.Where(i => i.IsPicked).ToList()) item.IsPicked = false;
+        // Also without a change: the click has already turned the box itself over.
+        group.PicksChanged();
+    }
+
+    /// <summary>Picks the rows that can be picked, skipping alternatives to one already picked; false when none was left.</summary>
+    private bool AddPicks(IEnumerable<TweakItemViewModel> rows)
+    {
+        var before = _picks.Count;
+        foreach (var row in rows.Where(r => r.CanPick && !r.IsPicked).ToList())
             if (!_picks.Values.Any(p => Conflict(p.Tweak, row.Tweak))) row.IsPicked = true;
+        return _picks.Count > before;
     }
 
     [RelayCommand]

@@ -149,9 +149,9 @@ public sealed class TweakItemViewModel : InspectorItem
 
     /// <summary>
     /// The tags under the title: risks (caution color) first, then facts about the change. Each tag explains itself in
-    /// its tooltip.
+    /// its tooltip. The confirmation shows the same ones (<see cref="ChangeRunner.ConfirmRequestFor"/>).
     /// </summary>
-    private static List<Badge> BadgesFor(TweakDefinition t, Labels labels, string lang)
+    internal static List<Badge> BadgesFor(TweakDefinition t, Labels labels, string lang)
     {
         var badges = new List<Badge>();
         if (t.EffectiveRisk != Risk.Safe)

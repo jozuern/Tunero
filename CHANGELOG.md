@@ -13,6 +13,9 @@
 - **Search** finds the Windows install media page, more repairs and more settings.
 - **Uninstall** names backups of other Windows accounts before it deletes them.
 - **Results:** a failed change stays in the message after an import, Apply again or undoing several.
+- **Confirmations** scroll, so you see every change of a large batch, and risks stand out.
+- **Mouse wheel:** over a closed drop-down it scrolls the page instead of changing the value.
+- **Tweaks:** Select mode has check boxes on closed groups.
 
 ## 1.8.5
 

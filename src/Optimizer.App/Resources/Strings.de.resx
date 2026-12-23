@@ -300,6 +300,7 @@
   <data name="Debloat_Empty" xml:space="preserve">
     <value>Keine der Apps aus der Liste ist installiert.</value>
   </data>
+  <data name="Debloat_Loading" xml:space="preserve"><value>Installierte Apps werden gelesen</value></data>
   <data name="Debloat_Remove" xml:space="preserve">
     <value>Entfernen</value>
   </data>
@@ -408,12 +409,14 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Ersetzte Windows-Komponenten</value>
   </data>
   <data name="Cleanup_ComponentHint" xml:space="preserve">
-    <value>Alte Versionen von Windows-Teilen, die Updates ersetzt haben. Danach kannst du die bisher installierten Updates nicht mehr deinstallieren (DISM StartComponentCleanup).</value>
+    <value>Alte Versionen von Windows-Teilen, die Updates ersetzt haben (DISM StartComponentCleanup).</value>
   </data>
+  <data name="Cleanup_ComponentLasting" xml:space="preserve"><value>Danach kannst du die bisher installierten Updates nicht mehr deinstallieren.</value></data>
   <data name="Cleanup_ComponentText" xml:space="preserve">
     <value>Windows entfernt alte Komponentenversionen (DISM StartComponentCleanup). Bisher installierte Updates lassen sich danach nicht mehr deinstallieren.</value>
   </data>
   <data name="Cleanup_ComponentRunName" xml:space="preserve"><value>Ersetzte Windows-Komponenten bereinigen</value></data>
+  <data name="Cleanup_ComponentDone" xml:space="preserve"><value>Ersetzte Windows-Komponenten bereinigt.</value></data>
   <data name="Cleanup_DoTitle" xml:space="preserve">
     <value>Cache der Übermittlungsoptimierung (Delivery Optimization)</value>
   </data>
@@ -421,12 +424,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Updatedateien, die Windows aufbewahrt, um sie mit anderen PCs zu teilen. Du kannst sie gefahrlos löschen, Windows lädt bei Bedarf neu.</value>
   </data>
   <data name="Cleanup_DoRunName" xml:space="preserve"><value>Cache der Übermittlungsoptimierung bereinigen</value></data>
-  <data name="Tools_Running" xml:space="preserve">
-    <value>Läuft.</value>
-  </data>
-  <data name="Tools_Done" xml:space="preserve">
-    <value>Fertig.</value>
-  </data>
+  <data name="Cleanup_DoDone" xml:space="preserve"><value>Cache der Übermittlungsoptimierung bereinigt.</value></data>
   <data name="Startup_Title" xml:space="preserve">
     <value>Autostart</value>
   </data>
@@ -966,6 +964,9 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Activity_ColEngine" xml:space="preserve">
     <value>GPU-Modul</value>
   </data>
+  <data name="Activity_SortedAscending" xml:space="preserve"><value>Aufsteigend sortiert</value></data>
+  <data name="Activity_SortedDescending" xml:space="preserve"><value>Absteigend sortiert</value></data>
+  <data name="Activity_DetailsOpen" xml:space="preserve"><value>Details geöffnet</value></data>
   <data name="Activity_ShowAll" xml:space="preserve">
     <value>Alle zeigen ({0})</value>
   </data>
@@ -1511,7 +1512,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Sicherungen, die Tunero nicht lesen kann: {0}. Sie werden mitgelöscht, obwohl sie noch ursprüngliche Werte enthalten können.</value></data>
   <data name="Uninstall_Details" xml:space="preserve"><value>Bleibt auf dem PC: Wiederherstellungspunkte und Apps, die du über Tunero installiert hast. Diese Apps entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps.</value></data>
   <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>Auch der PawnIO-Treiber für die Sensoren bleibt. PawnIO entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps. Bleibt sein Treiber danach in Windows, entfernst du ihn mit pnputil /delete-driver und der zugehörigen oem-Datei.</value></data>
-  <data name="Uninstall_DataFolder" xml:space="preserve"><value>Datenordner: {0}</value></data>
+  <data name="Uninstall_DataFolder" xml:space="preserve"><value>Wird mit Tunero gelöscht: {0}</value></data>
   <data name="Uninstall_UndoFirst" xml:space="preserve"><value>Rückgängig machen und deinstallieren</value></data>
   <data name="Uninstall_Keep" xml:space="preserve"><value>Deinstallieren</value></data>
   <data name="Uninstall_Busy" xml:space="preserve"><value>Warte, bis die laufende Änderung fertig ist, und deinstalliere dann.</value></data>
@@ -1647,7 +1648,11 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="TweakImpact_Tip" xml:space="preserve"><value>Zeigt nur Tweaks, die für das Ziel des Profils mindestens so hoch bewertet sind. Die Markierung in jeder Zeile zeigt die Bewertung.</value></data>
   <data name="Tweaks_Select" xml:space="preserve"><value>Auswählen</value></data>
   <data name="Tweaks_SelectTip" xml:space="preserve"><value>Mehrere Tweaks mit Kontrollkästchen auswählen und dann zusammen einschalten oder rückgängig machen.</value></data>
+  <data name="Tweaks_SelectEnd" xml:space="preserve"><value>Auswahl beenden</value></data>
+  <data name="Tweaks_SelectEndTip" xml:space="preserve"><value>Blendet die Kontrollkästchen aus und hebt die Auswahl auf. Es wird nichts geändert.</value></data>
   <data name="Tweaks_Picked" xml:space="preserve"><value>Ausgewählt: {0}</value></data>
+  <data name="Tweaks_GroupPicked" xml:space="preserve"><value>{0}, {1} ausgewählt</value></data>
+  <data name="Tweaks_GroupPickName" xml:space="preserve"><value>Alle auswählen in {0}</value></data>
   <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Einschalten ({0})</value></data>
   <data name="Tweaks_PickedUndo" xml:space="preserve"><value>Rückgängig ({0})</value></data>
   <data name="Tweaks_PickedTurnOnTip" xml:space="preserve"><value>Eine Bestätigung zeigt jede Änderung, bevor etwas angewendet wird.</value></data>

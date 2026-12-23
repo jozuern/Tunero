@@ -11,12 +11,16 @@ namespace Optimizer.App.Views;
 /// </summary>
 internal static class ScreenWorkArea
 {
+    /// <summary>The --work-area of a developer run: its dialogs fit into this height instead of this screen's.</summary>
+    internal static double? HeightForShots { get; set; }
+
     /// <summary>
     /// In device-independent pixels, as the window's Top and Height are; the primary monitor's while the window has no
     /// handle yet or Windows does not answer.
     /// </summary>
     public static Rect Of(Window window)
     {
+        if (HeightForShots is { } height) return new Rect(0, 0, SystemParameters.WorkArea.Width, height);
         var handle = new WindowInteropHelper(window).Handle;
         if (handle == IntPtr.Zero || PresentationSource.FromVisual(window)?.CompositionTarget is not { } target) return SystemParameters.WorkArea;
         var monitor = MonitorFromWindow(handle, MonitorDefaultToNearest);

@@ -35,6 +35,29 @@ public sealed class CleanupViewModelTests
     }
 
     /// <summary>
+    /// The two cleanups below the list report in the result bar, each by its name: a bare "Done." under both cards seemed to
+    /// belong to the one right above it. A failure names the tool's last line, or its exit code when it printed nothing.
+    /// </summary>
+    [Theory]
+    [InlineData(true, "Cleanup_ComponentDone")]
+    [InlineData(false, "Cleanup_DoDone")]
+    public async Task TheOtherCleanupsReportByName(bool components, string doneKey)
+    {
+        using var app = new AppFixture();
+        var cleanup = new CleanupViewModel(app.Host, app.Services, app.Dialogs);
+        async Task<(string Text, Wpf.Ui.Controls.InfoBarSeverity Severity)> Run(int exitCode, string output)
+        {
+            app.Pc.Processes.Handler = (_, _) => (exitCode, output);
+            app.Host.Results.Clear();
+            await (components ? cleanup.ComponentCleanupCommand : cleanup.DeliveryOptimizationCleanupCommand).ExecuteAsync(null);
+            return Assert.Single(app.Host.Results);
+        }
+        Assert.Equal((Loc.Instance[doneKey], Wpf.Ui.Controls.InfoBarSeverity.Success), await Run(0, "The operation completed successfully.\r\n"));
+        Assert.Equal((Loc.Instance.Format("Result_Error", "Error: 87"), Wpf.Ui.Controls.InfoBarSeverity.Error), await Run(87, "Deployment tool\r\n\r\nError: 87\r\n\r\n"));
+        Assert.Equal((Loc.Instance.Format("Result_Error", "5"), Wpf.Ui.Controls.InfoBarSeverity.Error), await Run(5, " \r\n"));
+    }
+
+    /// <summary>
     /// Clean selected is off while nothing with a size is ticked (also right after a cleanup, when the ticked categories
     /// are empty): pressed, it would do nothing at all. A tick on a category with something in it turns it on.
     /// </summary>

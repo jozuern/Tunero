@@ -148,7 +148,10 @@ public sealed class DialogTextTests
             Dialogs.UninstallWarning(new(3, 2, 1)));
     }
 
-    /// <summary>The uninstall details name the PawnIO driver only when it is on the PC; the data folder stays on its own line.</summary>
+    /// <summary>
+    /// The uninstall details start with the data folder, which is deleted: as the last line under "Stays on the PC" it read
+    /// as one more thing that stays. They name the PawnIO driver only when it is on the PC.
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -157,8 +160,76 @@ public sealed class DialogTextTests
         var details = Dialogs.UninstallDetails(@"C:\Data", installed);
         Assert.Equal(installed, details.Contains(Loc.Instance["Uninstall_DetailsPawnIo"], StringComparison.Ordinal));
         Assert.Equal(installed, details.Contains("PawnIO", StringComparison.Ordinal));
-        Assert.StartsWith(Loc.Instance["Uninstall_Details"], details, StringComparison.Ordinal);
-        Assert.EndsWith("\n" + Loc.Instance.Format("Uninstall_DataFolder", @"C:\Data"), details, StringComparison.Ordinal);
+        Assert.StartsWith(Loc.Instance.Format("Uninstall_DataFolder", @"C:\Data") + "\n" + Loc.Instance["Uninstall_Details"], details, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A question with a long list (every folder of a cleanup) on a short screen: the text scrolls and the buttons stay in
+    /// view. It had no limit, so they went below the screen. The window is built and laid out, not shown.
+    /// </summary>
+    [Fact]
+    public void ALongQuestionScrollsAndKeepsItsButtons()
+    {
+        double buttonsEnd = 0, scrolls = 0, shortScrolls = 0;
+        bool stop = false, shortStop = true;
+        Exception? error = null;
+        var sta = new Thread(() =>
+        {
+            try
+            {
+                (double End, double Scrolls, bool Stop) Lay(string text)
+                {
+                    var window = new MessageWindow("Title", text, "Cancel", "Clean");
+                    var root = window.Root;
+                    // What the window gives its content at 672 px of room
+                    root.Measure(new System.Windows.Size(560, 624));
+                    root.Arrange(new System.Windows.Rect(0, 0, 560, Math.Min(624, root.DesiredSize.Height)));
+                    root.UpdateLayout();
+                    var end = window.Buttons.TranslatePoint(new System.Windows.Point(0, window.Buttons.ActualHeight), root).Y;
+                    var result = (end, window.ContentScroll.ScrollableHeight, window.ContentScroll.Focusable);
+                    window.Close();
+                    return result;
+                }
+                (buttonsEnd, scrolls, stop) = Lay(string.Join("\n", Enumerable.Range(1, 60).Select(i => $@"C:\Folder {i}")));
+                (_, shortScrolls, shortStop) = Lay("One line.");
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+        });
+        sta.SetApartmentState(ApartmentState.STA);
+        sta.Start();
+        sta.Join();
+        Assert.Null(error);
+        Assert.InRange(buttonsEnd, 1, 624);
+        Assert.True(scrolls > 0);
+        Assert.True(stop, "the text is a Tab stop while it scrolls");
+        Assert.Equal(0, shortScrolls);
+        Assert.False(shortStop);
+    }
+
+    /// <summary>
+    /// The confirmation shows a change's tags as its row does: a moderate risk as "Moderate risk" in the caution color, not
+    /// as a gray "Moderate". What the row leaves out as the usual case is said here: safe, reversible.
+    /// </summary>
+    [Fact]
+    public void TheConfirmationShowsTheRowsTags()
+    {
+        foreach (var t in TweakCatalog.Current.Tweaks.Where(t => !t.Hidden))
+        {
+            var status = new TweakStatus(t, TweakState.NotApplied, 0, [], null, false, [], false);
+            var badges = ChangeRunner.ConfirmRequestFor(t, status, true, "Title", "", []).Badges;
+            var row = new Optimizer.App.ViewModels.TweakItemViewModel(status, Loc.Instance.Language, null!, null).Badges;
+            Assert.Equal(row, badges.Where(row.Contains));
+            Assert.Equal(t.EffectiveRisk != Risk.Safe || t.Reversibility != Reversibility.Reversible || t.IsBootCritical || t.AntiCheatSensitive, badges.Any(b => b.Caution));
+            var usual = badges.Except(row).Select(b => b.Text).ToList();
+            var labels = Optimizer.Core.Docs.Labels.Current;
+            List<string> expected = [];
+            if (t.EffectiveRisk == Risk.Safe) expected.Add(labels.Get(Loc.Instance.Language, "risk.Safe"));
+            if (t.Reversibility == Reversibility.Reversible) expected.Add(labels.Get(Loc.Instance.Language, "reversibility.Reversible"));
+            Assert.Equal(expected, usual);
+        }
     }
 
     /// <summary>Through the runner, one change and a batch: the question gets what was read as the restore point started.</summary>

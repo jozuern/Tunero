@@ -6,8 +6,8 @@ namespace Optimizer.App.Views;
 
 public partial class TweaksPage : UserControl
 {
-    /// <summary>Below this the search box, the view and the impact filter do not fit on one line (German, details pane open).</summary>
-    private const double OneLineWidth = 720;
+    /// <summary>Below this the search box, the view and the impact filter with its info button do not fit on one line (German, details pane open).</summary>
+    private const double OneLineWidth = 752;
 
     public TweaksPage() => InitializeComponent();
 

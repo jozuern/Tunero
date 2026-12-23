@@ -25,6 +25,23 @@ internal sealed class FakeShell : IShell
     {
         lock (_results) _results.Add((text, severity));
     }
+    /// <summary>The lines that only said how far the work is; they are in <see cref="Results"/> too.</summary>
+    public List<string> Progress
+    {
+        get
+        {
+            lock (_results) return [.. _progress];
+        }
+    }
+
+    private readonly List<string> _progress = [];
+
+    public void ShowProgress(string text)
+    {
+        lock (_results) _progress.Add(text);
+        ShowResult(text);
+    }
+
     public void OpenLink(string url) => Links.Add(url);
     public void Shutdown() => ShutDown = true;
 }

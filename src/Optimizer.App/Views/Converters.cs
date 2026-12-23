@@ -151,14 +151,16 @@ public sealed class PageWidthConverter : IValueConverter
 }
 
 /// <summary>
-/// The margin that takes a page's scrolling list out to the page's right edge: past the page padding and the room beside
-/// content of at most 1000 px. Its scroll bar then sits where a page that scrolls as a whole has it, at the window edge,
-/// and the wheel works over that room too; the list used to end 16 px after its cards, with the scroll bar mid-window.
+/// The margin that takes a page's scrolling list out to the page's right and bottom edge: past the page padding and the
+/// room beside content of at most 1000 px. Its scroll bar then sits where a page that scrolls as a whole has it, at the
+/// window edge, and the wheel works over that room too; the list used to end 16 px after its cards, with the scroll bar
+/// mid-window. The bottom padding goes inside the scrolled content (EdgeContent, <see cref="ItemList.EndSpaceProperty"/>):
+/// outside it the last card in view was cut through its text above an empty strip.
 /// </summary>
 public sealed class EdgeMarginConverter : IValueConverter
 {
-    /// <summary>The page's left padding (PagePadding in App.xaml).</summary>
-    public const double PageLeft = 24;
+    /// <summary>The page's left and bottom padding (PagePadding in App.xaml).</summary>
+    public const double PageLeft = 24, PageBottom = 24;
 
     /// <summary>The content width the margin is measured beside (<see cref="PageWidthConverter.Limit"/> of the same page).</summary>
     public double Limit { get; set; } = PageWidthConverter.Max;
@@ -170,7 +172,7 @@ public sealed class EdgeMarginConverter : IValueConverter
         var extra = value is double w && w > PageWidthConverter.Padding
             ? w - PageLeft - Math.Min(Limit, w - PageWidthConverter.Padding)
             : 16;
-        return new Thickness(0, top, -extra, 0);
+        return new Thickness(0, top, -extra, -PageBottom);
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
@@ -178,7 +180,8 @@ public sealed class EdgeMarginConverter : IValueConverter
 
 /// <summary>
 /// A scrolling list inside a scrolling page: once the list is at its top or bottom, the mouse wheel scrolls the page
-/// instead of stopping (the list would otherwise trap the wheel). Set on the inner ItemsControl.
+/// instead of stopping (the list would otherwise trap the wheel). Set on the inner ItemsControl, or on the ScrollViewer
+/// around its rows.
 /// </summary>
 public static class ScrollChain
 {
@@ -198,7 +201,7 @@ public static class ScrollChain
 
     private static void OnPreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {
-        if (sender is not DependencyObject list || Descendant<System.Windows.Controls.ScrollViewer>(list) is not { } inner) return;
+        if (sender is not DependencyObject list || (list as System.Windows.Controls.ScrollViewer ?? Descendant<System.Windows.Controls.ScrollViewer>(list)) is not { } inner) return;
         var atEnd = e.Delta > 0 ? inner.VerticalOffset <= 0 : inner.VerticalOffset >= inner.ScrollableHeight - 0.5;
         if (!atEnd) return;
         var outer = VisualTreeHelper.GetParent(list);

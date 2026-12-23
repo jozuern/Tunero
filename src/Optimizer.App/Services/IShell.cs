@@ -12,6 +12,9 @@ public interface IShell
 {
     void ShowResult(string text, InfoBarSeverity severity = InfoBarSeverity.Informational);
 
+    /// <summary>A result line that says how far the work is, after <see cref="ShowResult"/> said that it started: shown, but not read out.</summary>
+    void ShowProgress(string text) => ShowResult(text);
+
     void OpenLink(string url);
 
     void Shutdown();

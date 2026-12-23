@@ -359,6 +359,7 @@ public sealed partial class MainViewModel
                 IsExpanded = StartsOpen(g.Key, q.Length > 0, _openGroups.Contains(g.Key), _closedGroups.Contains(g.Key), fewTweaks),
                 // Turning on at once what the profile advises against is no offer to make.
                 OffersApplyAll = g.Key != AvoidGroup,
+                ShowPick = TweakSelectMode,
             });
         }
         ShowTweakRows();

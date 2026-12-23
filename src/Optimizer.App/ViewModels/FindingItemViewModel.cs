@@ -60,6 +60,9 @@ public sealed class FindingItemViewModel : InspectorItem
     /// <summary>The page the action opens instead of applying a fix.</summary>
     public Page? OpensPage { get; }
 
+    /// <summary>The row's button leads to a page and fixes nothing itself: drawn without the accent.</summary>
+    public bool OnlyOpensPage => OpensPage is not null;
+
     public Finding Finding { get; }
 
     /// <summary>One-click fix for this finding (runtime fix or catalog tweak), if any.</summary>

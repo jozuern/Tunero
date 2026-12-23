@@ -175,6 +175,29 @@ public sealed class SelfUpdateTests : IDisposable
         Assert.True(_shell.ShutDown);
     }
 
+    /// <summary>
+    /// The percentages of the download are progress, which the window does not read out: a hundred announcements cut each
+    /// other off. The start and every result still are.
+    /// </summary>
+    [Fact]
+    public async Task OnlyThePercentagesAreProgress()
+    {
+        Publish();
+        var update = await CheckedAsync(Service(change: _ => new UpdateSteps(new Server(_server), _key.ExportSubjectPublicKeyInfoPem(), _updates)
+        {
+            Download = async (_, progress) =>
+            {
+                progress.Report(37);
+                await SingleThread.Until(() => _shell.Progress.Count > 0, "the percentage");
+                return new UpdateDownload(UpdateOutcome.ChecksumMismatch);
+            },
+        }));
+        await update.UpdateNowAsync();
+        string Line(int percent) => Loc.Instance.Format("Update_Downloading", "9.0.0", percent);
+        Assert.Equal([Line(37)], _shell.Progress);
+        Assert.Equal([Line(0), Line(37), Loc.Instance["Update_BadChecksum"]], _shell.Results.Select(r => r.Text));
+    }
+
     [Fact]
     public async Task AReleaseSignedWithAnotherKeyIsNotInstalled()
     {

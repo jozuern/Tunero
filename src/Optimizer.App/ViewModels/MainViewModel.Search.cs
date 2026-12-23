@@ -61,7 +61,10 @@ public sealed partial class MainViewModel
 
     private int _searchGeneration;
 
-    partial void OnGlobalSearchChanged(string value) => SearchAsync(value).Forget("search");
+    /// <summary>The search for the current text: once it is done, <see cref="SearchResults"/> belong to that text.</summary>
+    public Task SearchDone { get; private set; } = Task.CompletedTask;
+
+    partial void OnGlobalSearchChanged(string value) => (SearchDone = SearchAsync(value)).Forget("search");
 
     private async Task SearchAsync(string query)
     {

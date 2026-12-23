@@ -12,29 +12,6 @@ public partial class ConfirmWindow : FluentWindow
     private readonly bool _canApply;
 
     /// <summary>
-    /// On a short screen (a laptop at 150 %) the dialog would grow past the taskbar and hide its buttons: the list of
-    /// changes scrolls in less room instead, and the dialog stays on the screen. The screen is the one the dialog opened
-    /// on (next to the main window), not always the primary one.
-    /// </summary>
-    private void FitToWorkArea()
-    {
-        var area = ScreenWorkArea.Of(this);
-        var limit = area.Height - 48;
-        if (limit <= 0) return;
-        if (ActualHeight > limit) ChangeScroll.MaxHeight = Math.Max(96, ChangeScroll.ActualHeight - (ActualHeight - limit));
-        UpdateLayout();
-        if (Top + ActualHeight > area.Bottom) Top = Math.Max(area.Top, area.Bottom - ActualHeight);
-        UpdateChangeScrollStop();
-    }
-
-    /// <summary>
-    /// The list of changes is a Tab stop only while it is longer than its box: its rows are text, so without the stop a
-    /// keyboard could not reach the rows below the fold before confirming. Focused, the scroll viewer takes the arrow,
-    /// Page and Home/End keys.
-    /// </summary>
-    private void UpdateChangeScrollStop() => ChangeScroll.Focusable = ChangeScroll.ScrollableHeight > 0;
-
-    /// <summary>
     /// One line of the table; <see cref="Unchanged"/> when the value already is what the change writes (After then says
     /// so). A list of choices (the review before a build) has no "now" values: the new value then takes the room of both
     /// columns.
@@ -49,12 +26,10 @@ public partial class ConfirmWindow : FluentWindow
     {
         InitializeComponent();
         Services.TextScale.ApplyTo(this, Root);
-        Loaded += (_, _) => FitToWorkArea();
+        Loaded += (_, _) => DialogFit.ToWorkArea(this);
         Loaded += (_, _) => IconButtonNames.Apply(this);
-        ChangeScroll.ScrollChanged += (_, e) =>
-        {
-            if (e.ExtentHeightChange != 0 || e.ViewportHeightChange != 0) UpdateChangeScrollStop();
-        };
+        DialogFit.StopWhileScrolling(ContentScroll);
+        System.Windows.Automation.AutomationProperties.SetName(ContentScroll, request.Title);
         TitleText.Text = request.Title;
         Title = request.Title;
         SummaryText.Text = request.Summary;
@@ -126,8 +101,11 @@ public partial class ConfirmWindow : FluentWindow
             CancelButton.IsDefault = true;
             FooterText.Text = request.Footer ?? "";
         }
-        Loaded += (_, _) => (ApplyButton.IsDefault && ApplyButton.IsEnabled ? ApplyButton : CancelButton).Focus();
+        Loaded += (_, _) => StartButton.Focus();
     }
+
+    /// <summary>The button with the focus when the dialog opens: the one Enter presses, Cancel where nothing takes Enter.</summary>
+    private Wpf.Ui.Controls.Button StartButton => ApplyButton.IsDefault && ApplyButton.IsEnabled ? ApplyButton : CancelButton;
 
     /// <summary>A change (not an undo) whose every line writes the value that is already there.</summary>
     internal static bool NothingToApply(ConfirmRequest request) =>
@@ -168,7 +146,7 @@ public partial class ConfirmWindow : FluentWindow
         var v = shown ? Visibility.Visible : Visibility.Collapsed;
         ChangesHeader.Visibility = v;
         ChangesSeparator.Visibility = v;
-        ChangeScroll.Visibility = v;
+        ChangeList.Visibility = v;
         if (ColumnHeader.Tag is null) ColumnHeader.Tag = ColumnHeader.Visibility;
         ColumnHeader.Visibility = shown ? (Visibility)ColumnHeader.Tag : Visibility.Collapsed;
         ShowChangesButton.Content = Loc.Instance.Format("Confirm_ShowChanges", count);
@@ -178,7 +156,10 @@ public partial class ConfirmWindow : FluentWindow
     private void ShowChanges_Click(object sender, RoutedEventArgs e)
     {
         ShowChanges(true, 0);
-        ChangeScroll.Focusable = ChangeScroll.ScrollableHeight > 0;
-        ChangesHeader.BringIntoView();
+        // The window grew downward with the table: back up from under the taskbar.
+        DialogFit.ToWorkArea(this);
+        ContentScroll.ScrollToVerticalOffset(ChangesHeader.TranslatePoint(new Point(0, 0), ContentPanel).Y);
+        // The link had the focus and is gone: on to the values where they scroll, else to the button the dialog opened with.
+        if (!ContentScroll.Focusable || !ContentScroll.Focus()) StartButton.Focus();
     }
 }

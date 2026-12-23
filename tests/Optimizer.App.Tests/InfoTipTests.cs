@@ -8,6 +8,23 @@ namespace Optimizer.App.Tests;
 /// <summary>The info button after a short text: its tooltip, its screen reader text and when it shows. Nothing reads the system.</summary>
 public sealed class InfoTipTests
 {
+    /// <summary>
+    /// A tip opened with a click closes like one opened on hover: WPF closes only the tips it opened itself, so it stayed over
+    /// the page after the pointer had left. After Enter or a tap the pointer is elsewhere from the start: only the focus, a
+    /// press elsewhere or another page closes it.
+    /// </summary>
+    [Fact]
+    public void ATipOpenedByHandCloses()
+    {
+        Assert.True(InfoTip.ClosesOn(InfoTip.OpenedBy.Mouse, UIElement.MouseLeaveEvent));
+        Assert.False(InfoTip.ClosesOn(InfoTip.OpenedBy.KeyboardOrTouch, UIElement.MouseLeaveEvent));
+        foreach (var by in new[] { InfoTip.OpenedBy.Mouse, InfoTip.OpenedBy.KeyboardOrTouch })
+            foreach (var happened in new[] { UIElement.LostKeyboardFocusEvent, UIElement.PreviewMouseDownEvent, FrameworkElement.UnloadedEvent })
+                Assert.True(InfoTip.ClosesOn(by, happened));
+        // Opened on hover: WPF's own to close.
+        Assert.False(InfoTip.ClosesOn(InfoTip.OpenedBy.Nothing, UIElement.MouseLeaveEvent));
+    }
+
     [Fact]
     public void TheButtonCarriesTheTextAndHidesWithoutIt()
     {

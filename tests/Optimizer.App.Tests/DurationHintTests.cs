@@ -25,7 +25,7 @@ public sealed class DurationHintTests
         var request = ChangeRunner.ConfirmRequestFor(Feature, Status(Feature), false, "Feature", "", []);
         // DISM waits while Windows installs updates: the note says so.
         Assert.Equal(Durations.Servicing, request.Duration);
-        Assert.Contains(tag, request.Badges);
+        Assert.Contains(tag, request.Badges.Select(b => b.Text));
 
         var row = new TweakItemViewModel(Status(Feature), Loc.Instance.Language, null!, null);
         var badge = Assert.Single(row.Badges, b => b.Text == tag);
@@ -38,7 +38,7 @@ public sealed class DurationHintTests
         var tag = Labels.Current.Get(Loc.Instance.Language, "badge.takesMinutes");
         var request = ChangeRunner.ConfirmRequestFor(Fast, Status(Fast), true, "Fast", "", []);
         Assert.Null(request.Duration);
-        Assert.DoesNotContain(tag, request.Badges);
+        Assert.DoesNotContain(tag, request.Badges.Select(b => b.Text));
         Assert.DoesNotContain(new TweakItemViewModel(Status(Fast), Loc.Instance.Language, null!, null).Badges, b => b.Text == tag);
     }
 

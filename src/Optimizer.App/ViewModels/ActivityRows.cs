@@ -27,7 +27,17 @@ public sealed partial class ActivityRow(ProgramKey key, string name) : Observabl
     [ObservableProperty] private string _engine = "";
     [ObservableProperty] private double _fill;
     [ObservableProperty] private bool _ended;
-    [ObservableProperty] private bool _isSelected;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HelpText))]
+    private bool _isSelected;
+
+    /// <summary>The columns its device shows, each with its heading ("Read: 1.2 MB/s, Write: 0, Since on: 40 MB").</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HelpText))]
+    private string _values = "";
+
+    /// <summary>What a screen reader adds to the row's name: its values, and that its details are open.</summary>
+    public string HelpText => IsSelected ? $"{Values}, {Loc.Instance["Activity_DetailsOpen"]}" : Values;
 
     /// <summary>The latest reading of this program on its device (for the details).</summary>
     public ProgramActivity? Activity { get; set; }
@@ -187,13 +197,22 @@ public sealed partial class ActivityList(DeviceKind kind, ActivityActions? actio
     public bool SortedByEngine => SortColumn == ActivityColumn.Engine;
     public Wpf.Ui.Controls.SymbolRegular SortSymbol => SortDescending ? Wpf.Ui.Controls.SymbolRegular.ChevronDown12 : Wpf.Ui.Controls.SymbolRegular.ChevronUp12;
 
+    /// <summary>What a screen reader hears of the chevron: "Sorted descending" for the sorted column, nothing for the others.</summary>
+    public string this[ActivityColumn column] =>
+        column != SortColumn ? "" : Loc.Instance[SortDescending ? "Activity_SortedDescending" : "Activity_SortedAscending"];
+
     partial void OnSortColumnChanged(ActivityColumn value)
     {
+        OnPropertyChanged(System.Windows.Data.Binding.IndexerName);
         foreach (var name in new[] { nameof(SortedByName), nameof(SortedByNow), nameof(SortedByRead), nameof(SortedByWrite), nameof(SortedBySinceOn), nameof(SortedByEngine) })
             OnPropertyChanged(name);
     }
 
-    partial void OnSortDescendingChanged(bool value) => OnPropertyChanged(nameof(SortSymbol));
+    partial void OnSortDescendingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(SortSymbol));
+        OnPropertyChanged(System.Windows.Data.Binding.IndexerName);
+    }
 
     [RelayCommand]
     private void ShowAll()
@@ -291,6 +310,13 @@ public sealed partial class ActivityList(DeviceKind kind, ActivityActions? actio
                 break;
         }
         if (p.Ended) row.Now = row.Read = row.Write = Loc.Instance["Activity_Ended"];
+        string Named(string column, string value) => $"{Loc.Instance[column]}: {value}";
+        var values = p.Ended ? [Loc.Instance["Activity_Ended"]]
+            : ShowsReadWrite ? [Named("Activity_ColRead", row.Read), Named("Activity_ColWrite", row.Write)]
+            : new List<string> { Named("Activity_ColNow", row.Now) };
+        if (ShowsEngine && row.Engine.Length > 0) values.Add(Named("Activity_ColEngine", row.Engine));
+        values.Add(Named("Activity_ColSinceOn", row.SinceOn));
+        row.Values = string.Join(", ", values);
     }
 
     public static string Rate(double bytesPerSecond) =>
