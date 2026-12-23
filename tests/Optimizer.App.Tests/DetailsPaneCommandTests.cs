@@ -1,0 +1,40 @@
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using Optimizer.App.ViewModels;
+using Optimizer.Core.Tests;
+
+namespace Optimizer.App.Tests;
+
+/// <summary>
+/// The buttons of the details pane pass the selected item, a scan result or a tweak, and stay bound while they are hidden.
+/// A command typed to one of the two throws as soon as the other is selected and WPF asks whether it can run (issue 17).
+/// </summary>
+public sealed partial class DetailsPaneCommandTests
+{
+    [GeneratedRegex(@"^\{Binding DataContext\.(\w+),")]
+    private static partial Regex WindowCommand();
+
+    [Fact]
+    public void EveryCommandThatGetsTheSelectedItemTakesAnyInspectorRow()
+    {
+        var window = XDocument.Load(Path.Combine(RepoPaths.App, "Views", "MainWindow.xaml"));
+        var commands = window.Descendants()
+            .Where(e => (string?)e.Attribute("CommandParameter") == "{Binding}"
+                && e.AncestorsAndSelf().Any(a => (string?)a.Attribute("DataContext") == "{Binding SelectedItem}"))
+            .Select(e => WindowCommand().Match((string?)e.Attribute("Command") ?? "").Groups[1].Value)
+            .ToList();
+        Assert.Contains("SetWindowsDefaultCommand", commands);
+        Assert.Contains("IgnoreCommand", commands);
+
+        var offenders = new List<string>();
+        foreach (var name in commands)
+        {
+            var type = typeof(MainViewModel).GetProperty(name)?.PropertyType;
+            Assert.True(type is { IsGenericType: true }, $"{name}: no command with a parameter on MainViewModel");
+            var parameter = type!.GetGenericArguments().Single();
+            if (!parameter.IsAssignableFrom(typeof(InspectorItem))) offenders.Add($"{name} takes only {parameter.Name}");
+        }
+        Assert.Empty(offenders);
+    }
+}

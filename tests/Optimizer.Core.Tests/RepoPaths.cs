@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace Optimizer.Core.Tests;
 
 /// <summary>Source folders of the repository, found by walking up from the test output folder.</summary>

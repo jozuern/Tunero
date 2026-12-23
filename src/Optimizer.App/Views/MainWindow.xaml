@@ -206,10 +206,11 @@
                     <ColumnDefinition Width="48" />
                 </Grid.ColumnDefinitions>
                 <!-- The InfoBar's fill is see-through and the bar lies over the page: a solid layer under it keeps the page's text
-                     from showing through the message. -->
+                     from showing through the message. The bar stretches with a message of several lines: WPF-UI centers it, one
+                     line high, and the layer showed as a dark box around it with the text running out of the bar. -->
                 <Border Grid.ColumnSpan="3" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" />
                 <ui:InfoBar x:Name="ResultBar" Grid.ColumnSpan="3" Title="" Message="" IsOpen="{Binding ResultOpen, Mode=TwoWay}" IsClosable="True" Severity="{Binding ResultSeverity}"
-                            IsVisibleChanged="ResultBar_IsVisibleChanged" />
+                            VerticalAlignment="Stretch" IsVisibleChanged="ResultBar_IsVisibleChanged" />
                 <TextBlock x:Name="ResultMessage" Text="{Binding ResultText}" TextWrapping="Wrap" FontSize="14" VerticalAlignment="Center" Margin="46,12,16,12"
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" AutomationProperties.LiveSetting="Assertive" />
                 <ui:HyperlinkButton Grid.Column="1" Content="{l:Tr Result_ViewChanges}" Command="{Binding OpenChangesCommand}" VerticalAlignment="Center" Margin="0,0,8,0"

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Details pane:** selecting a scan result no longer fails with "Something went wrong" (#17).
+- **Result bar:** a message of several lines stays inside the bar, without a dark box around it.
+
 ## 1.8.2
 
 Presets for Windows install media.

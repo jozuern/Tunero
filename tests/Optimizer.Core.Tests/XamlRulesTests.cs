@@ -305,6 +305,26 @@ public partial class XamlRulesTests
     }
 
     /// <summary>
+    /// The text of an InfoBar without a message lies over the bar and can take several lines. WPF-UI centers the bar at one
+    /// line's height, so the text ran out of it, and the result bar's solid layer showed around it as a dark box.
+    /// </summary>
+    [Fact]
+    public void InfoBarsUnderATextStretchWithIt()
+    {
+        var offenders = new List<string>();
+        var bars = 0;
+        foreach (var (relative, doc) in AppXaml())
+            foreach (var bar in doc.Descendants().Where(e => e.Name.LocalName == "InfoBar" && (string?)e.Attribute("Message") == ""))
+            {
+                bars++;
+                if ((string?)bar.Attribute("VerticalAlignment") != "Stretch")
+                    offenders.Add($"{relative}:{((IXmlLineInfo)bar).LineNumber}: an InfoBar under a text without VerticalAlignment=\"Stretch\"");
+            }
+        Assert.Empty(offenders);
+        Assert.True(bars >= 3, $"only {bars} info bars under a text found");
+    }
+
+    /// <summary>
     /// A screen reader name contains the visible text it stands in for (WCAG 2.5.3, Label in Name), in both languages: voice
     /// control users say what they see. Settings' "Show in folder" link was named "Show the log file in its folder".
     /// </summary>

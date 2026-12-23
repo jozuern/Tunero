@@ -22,6 +22,8 @@
     <!-- The registry sandbox and the fake system adapters, for the page view models on AppServices built from them (AppFixture). -->
     <Compile Include="..\Optimizer.Core.Tests\Fakes.cs" Link="Fakes.cs" />
     <Compile Include="..\Optimizer.Core.Tests\TestFolders.cs" Link="TestFolders.cs" />
+    <!-- The source folders, for the rules that read the app's XAML. -->
+    <Compile Include="..\Optimizer.Core.Tests\RepoPaths.cs" Link="RepoPaths.cs" />
   </ItemGroup>
 
   <ItemGroup>
