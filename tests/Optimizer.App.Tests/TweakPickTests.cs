@@ -6,7 +6,8 @@ namespace Optimizer.App.Tests;
 
 /// <summary>
 /// Which Tweaks page rows Select mode can pick: off and safe to apply together (the batch of Apply recommended) to turn on,
-/// a change of this app to undo, nothing else. Rows of catalog tweaks; nothing reads or changes the system.
+/// a change of this app to undo, nothing else. And what the button in a row's details does. Rows of catalog tweaks; nothing
+/// reads or changes the system.
 /// </summary>
 public sealed class TweakPickTests
 {
@@ -73,4 +74,18 @@ public sealed class TweakPickTests
         row.IsPicked = false;
         Assert.Equal(2, changes);
     }
+
+    /// <summary>
+    /// A change of this app that is only partly in place, because a newer version sets one more value or an adapter was added
+    /// since, offers to apply it again. With Undo as the only button there was no way to get the rest.
+    /// </summary>
+    [Theory]
+    [InlineData(TweakState.Partial, true, RowAction.ApplyAgain)]
+    [InlineData(TweakState.Partial, false, RowAction.Apply)]
+    [InlineData(TweakState.RevertedByWindows, true, RowAction.ApplyAgain)]
+    [InlineData(TweakState.Applied, true, RowAction.Undo)]
+    [InlineData(TweakState.Applied, false, RowAction.None)]
+    [InlineData(TweakState.NotApplied, false, RowAction.Apply)]
+    public void ThePartlyAppliedChangeOffersToApplyTheRest(TweakState state, bool hasBackup, RowAction expected) =>
+        Assert.Equal(expected, TweakItemViewModel.ActionFor(state, canChange: true, hasBackup));
 }

@@ -263,7 +263,7 @@ public static class CommandLineApply
         var sections = include.Count > 0
             ? TransferData.Sections(services, pc.Facts, include.Contains("apps"), include.Contains("services"), include.Contains("startup"))
             : null;
-        var (file, pcSpecific) = ChangeTransfer.Create(services.Store.All().Select(b => b.TweakId), pc.Applied, services.Catalog,
+        var (file, pcSpecific) = ChangeTransfer.Create(services.Store.All().Select(b => b.TweakId), ChangeTransfer.Exportable(pc.States), services.Catalog,
             Optimizer.Core.Tools.ProgramPriority.Read(services.Context.Registry), AppInfo.Text, services.Os.BuildString, sections);
         try
         {

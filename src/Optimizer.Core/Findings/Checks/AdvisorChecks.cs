@@ -111,17 +111,21 @@ public sealed class NvidiaGlobalCheck : IFindingCheck
         var nvidiaDisplays = p.Displays?.Where(d => d.AdapterVendor == Vendor.Nvidia).ToList() ?? [];
         var refresh = (nvidiaDisplays.Count > 0 ? nvidiaDisplays : p.Displays ?? []).Select(d => d.CurrentRefresh.Hz).DefaultIfEmpty(0).Max();
         var frl = nv.FrameRateLimit is > 0 ? nv.FrameRateLimit : null;
-        var vrrOn = nv.Vrr.Values.Any(v => v.Enabled);
+        // As the driver is set, not whether a game uses G-SYNC at this moment. A display the driver says nothing certain about
+        // makes the answer "unsure": V-Sync forced on is then not called "without G-SYNC".
+        var gsync = nvidiaDisplays.Select(d => (d.CurrentRefresh.Hz, State: nv.Gsync(d.GdiName))).ToList();
+        var vrrOn = gsync.Any(g => g.State == GsyncState.On);
+        var vrrUnsure = !vrrOn && gsync.Any(g => g.State == GsyncState.Unknown);
         // The G-SYNC cap follows the fastest G-SYNC display, not a faster fixed refresh display next to it.
-        var gsyncRefresh = nvidiaDisplays.Where(d => nv.Vrr.TryGetValue(d.GdiName, out var v) && v.Enabled)
-            .Select(d => d.CurrentRefresh.Hz).DefaultIfEmpty(refresh).Max();
+        var gsyncRefresh = gsync.Where(g => g.State == GsyncState.On).Select(g => g.Hz).DefaultIfEmpty(refresh).Max();
         // A cap a few FPS below the refresh rate is the recommended G-SYNC setup; only a cap well below it is a problem.
         // Reflex caps lower on very high refresh displays (refresh - refresh² / 3600: 416 FPS at 480 Hz), so that cap counts as fine too.
         // A cap that fits the G-SYNC display is fine even when a faster fixed refresh display sits on the same card.
         static double Lowest(double hz) => hz > 0 ? Math.Min(hz * 0.9, hz - hz * hz / 3600) - 2 : 0;
         var lowCap = frl is { } cap && refresh > 0 && cap < Lowest(refresh) && !(vrrOn && gsyncRefresh > 0 && cap >= Lowest(gsyncRefresh));
         var powerMin = nv.PowerMode == Nvapi.PStatePreferMin;
-        var vsyncForced = nv.VSyncMode == Nvapi.VSyncForceOn && !vrrOn;
+        var vsyncForced = nv.VSyncMode == Nvapi.VSyncForceOn && !vrrOn && !vrrUnsure;
+        var vsyncUnsure = nv.VSyncMode == Nvapi.VSyncForceOn && vrrUnsure;
         // G-SYNC with V-Sync forced on and no cap: once a game runs faster than the refresh rate, G-SYNC falls back to
         // V-Sync and buffers 2 to 6 frames (Blur Busters); a cap 3 FPS below the refresh rate avoids that. A limit at or
         // above the G-SYNC display's refresh rate does not keep games below it either.
@@ -139,9 +143,9 @@ public sealed class NvidiaGlobalCheck : IFindingCheck
         {
             Id = Id,
             Kind = FindingKind.Finding,
-            Status = reset.Count > 0 ? FindingStatus.Problem : vsyncForced || gsyncNoCap ? FindingStatus.Info : FindingStatus.Ok,
-            Impact = reset.Count == 0 && gsyncNoCap ? 2 : 4,
-            Effects = reset.Count == 0 && gsyncNoCap ? [Effect.Latency] : [Effect.Fps, Effect.Latency],
+            Status = reset.Count > 0 ? FindingStatus.Problem : vsyncForced || vsyncUnsure || gsyncNoCap ? FindingStatus.Info : FindingStatus.Ok,
+            Impact = reset.Count == 0 && (gsyncNoCap || vsyncUnsure) ? 2 : 4,
+            Effects = reset.Count == 0 && (gsyncNoCap || vsyncUnsure) ? [Effect.Latency] : [Effect.Fps, Effect.Latency],
             Facts =
             [
                 new("fact.nvidiaDriver", nv.DriverVersion ?? "@unknown"),
@@ -161,7 +165,7 @@ public sealed class NvidiaGlobalCheck : IFindingCheck
                     Nvapi.VSyncForceOff => "@off",
                     var v => $"0x{v:X}",
                 }),
-                new("fact.gsyncEnabled", nv.Vrr.Count == 0 ? "@unknown" : vrrOn ? "@yes" : "@no"),
+                new("fact.gsyncEnabled", vrrOn ? "@yes" : vrrUnsure || nv.Vrr.Count == 0 ? "@unknown" : "@no"),
                 new("fact.currentRefresh", refresh > 0 ? $"{refresh:0.##} Hz" : "@unknown"),
             ],
             Fix = reset.Count > 0 ? RuntimeFixes.NvidiaGlobalReset(reset, capInReset ? (uint)capTarget : null)
@@ -174,6 +178,8 @@ public sealed class NvidiaGlobalCheck : IFindingCheck
                 ["capTarget"] = capTarget > 0 ? capTarget.ToString(CultureInfo.InvariantCulture) : "",
                 ["powerMin"] = powerMin ? "yes" : "",
                 ["vsyncForced"] = vsyncForced ? "yes" : "",
+                ["vsyncUnsure"] = vsyncUnsure ? "yes" : "",
+                ["vsyncNote"] = vsyncForced || vsyncUnsure ? "yes" : "",
                 ["cap"] = frl?.ToString(CultureInfo.InvariantCulture) ?? "",
                 ["refresh"] = refresh > 0 ? refresh.ToString("0", CultureInfo.InvariantCulture) : "",
                 ["gsyncRefresh"] = gsyncRefresh > 0 ? gsyncRefresh.ToString("0", CultureInfo.InvariantCulture) : "",
@@ -317,17 +323,21 @@ public sealed class VrrCheck : IFindingCheck
         foreach (var d in p.Displays)
         {
             var looksVrr = d.Edid?.LooksVrrCapable == true;
-            NvidiaVrr? nv = null;
-            if (d.AdapterVendor == Vendor.Nvidia) p.Extras?.Nvidia?.Vrr.TryGetValue(d.GdiName, out nv);
+            var nvidia = d.AdapterVendor == Vendor.Nvidia ? p.Extras?.Nvidia : null;
+            var nv = nvidia?.Vrr.GetValueOrDefault(d.GdiName);
 
             FindingStatus status;
             string variant;
             if (nv is not null)
             {
-                if (nv.Possible && nv.Enabled) { status = FindingStatus.Ok; variant = "on"; }
-                else if (nv.Possible) { status = FindingStatus.Problem; variant = "off"; }
-                else if (looksVrr) { status = FindingStatus.Info; variant = "notPossible"; }
-                else { status = FindingStatus.Unsupported; variant = "fixed"; }
+                (status, variant) = nvidia!.Gsync(d.GdiName) switch
+                {
+                    GsyncState.On => (FindingStatus.Ok, "on"),
+                    GsyncState.Off => (FindingStatus.Problem, "off"),
+                    GsyncState.Unknown => (FindingStatus.Info, "unsure"),
+                    _ when looksVrr => (FindingStatus.Info, "notPossible"),
+                    _ => (FindingStatus.Unsupported, "fixed"),
+                };
             }
             else if (looksVrr)
             {
@@ -356,7 +366,7 @@ public sealed class VrrCheck : IFindingCheck
                     new("fact.edidMaxRefresh", d.Edid?.MaxVHz is { } hi ? $"{hi} Hz" : "@unknown"),
                     new("fact.connection", DisplayLink.ConnectionLabel(d.OutputTechnology)),
                     new("fact.connectedTo", FactValues.Adapter(d.AdapterName, d.AdapterVendor)),
-                    .. NvidiaFacts(nv),
+                    .. nv is null ? (Fact[])[] : [new("fact.vrrPossible", nv.Possible ? "@yes" : "@no"), new("fact.gsyncEnabled", variant switch { "on" => "@yes", "unsure" => "@unknown", _ => "@no" })],
                 ],
                 Params = new Dictionary<string, string>
                 {
@@ -368,10 +378,6 @@ public sealed class VrrCheck : IFindingCheck
             };
         }
     }
-
-    private static Fact[] NvidiaFacts(NvidiaVrr? nv) => nv is null
-        ? []
-        : [new Fact("fact.vrrPossible", nv.Possible ? "@yes" : "@no"), new Fact("fact.gsyncEnabled", nv.Enabled ? "@yes" : "@no")];
 }
 
 /// <summary>

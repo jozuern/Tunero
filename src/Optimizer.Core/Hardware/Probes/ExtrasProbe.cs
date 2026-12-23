@@ -297,14 +297,14 @@ public static class ExtrasProbe
             : new NvidiaInfo(Nvapi.DriverVersion(), globals.FrameRateLimit, globals.VSync, globals.PState, globals.BatteryBoost, globals.Vrr,
                 displays ?? new Dictionary<string, NvidiaVrr>(StringComparer.OrdinalIgnoreCase)) { SettingsRead = globals.SettingsRead };
 
-    /// <summary>G-SYNC state per NVIDIA display; needs the display probe, unlike the settings, which do not wait for it.</summary>
+    /// <summary>The VRR bits per NVIDIA display; needs the display probe, unlike the settings, which do not wait for it.</summary>
     private static Dictionary<string, NvidiaVrr> ReadNvidiaDisplays(IReadOnlyList<DisplayInfo>? displays)
     {
         var perDisplay = new Dictionary<string, NvidiaVrr>(StringComparer.OrdinalIgnoreCase);
         if (!Nvapi.Available) return perDisplay;
         foreach (var d in displays ?? [])
             if (d.AdapterVendor == Vendor.Nvidia && Nvapi.VrrInfo(d.GdiName) is { } v)
-                perDisplay[d.GdiName] = new NvidiaVrr(v.Enabled, v.Possible, v.Requested, v.InVrrMode);
+                perDisplay[d.GdiName] = new NvidiaVrr(v.Active, v.Possible, v.Requested, v.InVrrMode);
         return perDisplay;
     }
 

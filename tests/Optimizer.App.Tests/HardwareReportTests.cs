@@ -123,6 +123,22 @@ public class HardwareReportTests
         Assert.Contains("DDR4", row.Value);
     }
 
+    /// <summary>
+    /// The G-SYNC row says what the driver is set to. NVAPI's "active" bit is 0 while no game runs, so with it alone the page
+    /// said "Off" on PCs where G-SYNC is on.
+    /// </summary>
+    [Theory]
+    [InlineData(1u, true, "value.on")]
+    [InlineData(0u, false, "value.off")]
+    [InlineData(null, false, "value.unknown")]
+    public void GsyncRowShowsTheDriverSettingWhileNoGameRuns(uint? mode, bool inVrrMode, string expected)
+    {
+        var nvidia = new NvidiaInfo(null, null, null, null, null, mode, new Dictionary<string, NvidiaVrr> { [@"\\.\DISPLAY1"] = new(false, true, false, inVrrMode) });
+        var sections = HardwareReport.Build(new HardwareProfile { Os = Os, Displays = [Display("LG ULTRAGEAR")], Extras = new HardwareExtras { Nvidia = nvidia } }, Loc.Instance);
+        string Label(string key) => Optimizer.Core.Docs.Labels.Current.Get(Loc.Instance.Language, key);
+        Assert.Equal(Label(expected), Assert.Single(sections.SelectMany(s => s.Items), i => i.Label == Label("hw.gsyncState")).Value);
+    }
+
     [Fact]
     public void SectionTitleNamesTheDisplay()
     {

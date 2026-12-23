@@ -43,7 +43,7 @@ public sealed partial class MainViewModel
             var facts = _state.Facts;
             var (apps, serviceTypes, startup) = (ExportApps, ExportServices, ExportStartup);
             var (file, pcSpecific) = await Task.Run(() => ChangeTransfer.Create(
-                _services.Store.All().Select(b => b.TweakId), AppliedIds(), _services.Catalog,
+                _services.Store.All().Select(b => b.TweakId), ChangeTransfer.Exportable(_state.TweakStates.Concat(_state.DeviceStates)), _services.Catalog,
                 ProgramPriority.Read(_services.Context.Registry), AppInfo.Text, _services.Os.BuildString,
                 apps || serviceTypes || startup ? TransferData.Sections(_services, facts, apps, serviceTypes, startup) : null));
             if (file.Count == 0)

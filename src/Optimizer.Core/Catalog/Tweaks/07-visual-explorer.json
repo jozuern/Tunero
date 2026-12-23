@@ -426,7 +426,12 @@
     {
       "id": "explorer.classicContextMenu",
       "undocumented": true,
-      "proof": [ "docs/vm-test-results-2026-10-10.md in git 60c3a93^: Preview review: after sign-in, right-clicking a file in File Explorer showed the classic menu without \"Show more options\"; after undo and sign-in the Windows 11 menu was back" ],
+      "proof": [
+        "docs/vm-test-results-2026-10-10.md in git 60c3a93^ (first key, menu before KB5127936): Preview review: after sign-in, right-clicking a file in File Explorer showed the classic menu without \"Show more options\"; after undo and sign-in the Windows 11 menu was back",
+        "offtheclocklabs.com (How to Revert to Windows 11's Old Right-Click Menu), own test on Windows 11 Home 26H2 build 26300.9818 with KB5127936: both keys brought the classic menu back, with pictures before and after",
+        "pureinfotech.com (How to bring back classic context menu on Windows 11), own test on build 26300.9974 after KB5132061: the first key alone had stopped working, both keys together bring the classic menu back, with a picture",
+        "github.com/ChrisTitusTech/winutil issue 5239: a user on an affected PC confirms on 2026-11-26 that the second key was what was missing"
+      ],
       "category": "Explorer",
       "impact": {
         "gaming": 0,
@@ -447,10 +452,24 @@
           "kind": "string",
           "value": "",
           "removeKeyOnUndo": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}"
+        },
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Classes\\CLSID\\{51668040-5e31-4023-bbe3-149163bd80f1}\\InprocServer32",
+          "name": "",
+          "kind": "string",
+          "value": "",
+          "removeKeyOnUndo": "Software\\Classes\\CLSID\\{51668040-5e31-4023-bbe3-149163bd80f1}"
         }
       ],
       "sources": [
-        "https://github.com/ChrisTitusTech/winutil"
+        "https://support.microsoft.com/en-us/servicing/os/windows-11/2026/10/kb5127936-windows-11-25h2-26h2-update",
+        "https://offtheclocklabs.com/blog/windows-11-old-right-click-menu/",
+        "https://pureinfotech.com/bring-back-classic-context-menu-windows-11/",
+        "https://github.com/ChrisTitusTech/winutil/issues/5239",
+        "https://github.com/memstechtips/Winhance/issues/821",
+        "https://bogdan-patraucean.github.io/about/wintoys/changelog.html"
       ]
     }
   ]

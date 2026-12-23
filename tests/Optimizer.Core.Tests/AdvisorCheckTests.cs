@@ -60,16 +60,27 @@ public class AdvisorCheckTests
 
     // ---------------- F7 ----------------
 
-    private static HardwareProfile Nv(uint? frl = null, uint? pstate = null, uint? vsync = null, bool vrrEnabled = false) => P(p => p with
+    /// <summary>
+    /// One 144 Hz display that can do G-SYNC, on the desktop with no game running (so NVAPI's "active" bit is 0 either way).
+    /// <paramref name="gsync"/> is the driver's own setting: full screen only, or off.
+    /// </summary>
+    private static HardwareProfile Nv(uint? frl = null, uint? pstate = null, uint? vsync = null, bool gsync = false) => P(p => p with
     {
         Gpus = [TestData.Gpu("NVIDIA GeForce RTX 2070", Vendor.Nvidia, 256L << 20)],
         Displays = [Display()],
         Extras = new HardwareExtras
         {
-            Nvidia = new NvidiaInfo("617.42", frl, vsync, pstate, null, null,
-                new Dictionary<string, NvidiaVrr> { [@"\\.\DISPLAY1"] = new(vrrEnabled, true, false, false) }),
+            Nvidia = new NvidiaInfo("617.42", frl, vsync, pstate, null, gsync ? 1u : 0u,
+                new Dictionary<string, NvidiaVrr> { [@"\\.\DISPLAY1"] = new(false, true, false, gsync) }),
         },
     });
+
+    /// <summary>The same display with a driver setting nobody ever changed and no sign that G-SYNC is in effect.</summary>
+    private static HardwareProfile UndecidedGsync(uint? vsync = null)
+    {
+        var profile = Nv(vsync: vsync);
+        return profile with { Extras = profile.Extras! with { Nvidia = profile.Extras.Nvidia! with { GsyncGlobalMode = null } } };
+    }
 
     /// <summary>Global settings that could not be read are unknown, not the defaults that would pass.</summary>
     [Fact]
@@ -98,7 +109,7 @@ public class AdvisorCheckTests
     {
         // Removing the cap would leave G-SYNC without the cap it needs, and the next scan would offer the frame cap fix for
         // the same driver setting (which the engine blocks while the reset is in place). The reset sets the cap instead.
-        var f = One(new NvidiaGlobalCheck(), Nv(frl: 30, pstate: Nvapi.PStatePreferMin, vsync: Nvapi.VSyncForceOn, vrrEnabled: true));
+        var f = One(new NvidiaGlobalCheck(), Nv(frl: 30, pstate: Nvapi.PStatePreferMin, vsync: Nvapi.VSyncForceOn, gsync: true));
         Assert.Equal(FindingStatus.Problem, f.Status);
         Assert.Equal("yes", f.Params["capInReset"]);
         Assert.Equal("fix.nvidiaGlobal", f.Fix!.Id);
@@ -107,9 +118,9 @@ public class AdvisorCheckTests
         Assert.Null(actions[Nvapi.SettingPreferredPState]);
         AssertRenders(f);
         // Once the cap is set, the check is content and offers no second fix for the same setting.
-        Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), Nv(frl: 141, vsync: Nvapi.VSyncForceOn, vrrEnabled: true)).Status);
+        Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), Nv(frl: 141, vsync: Nvapi.VSyncForceOn, gsync: true)).Status);
         // Without forced V-Sync the reset removes the cap as before.
-        Assert.Equal("", One(new NvidiaGlobalCheck(), Nv(frl: 30, vrrEnabled: true)).Params["capInReset"]);
+        Assert.Equal("", One(new NvidiaGlobalCheck(), Nv(frl: 30, gsync: true)).Params["capInReset"]);
     }
 
     [Fact]
@@ -126,13 +137,13 @@ public class AdvisorCheckTests
         Assert.Null(f.Fix);
         AssertRenders(f);
         // With G-SYNC, forced V-Sync plus a cap a few FPS below the refresh rate is the recommended setup: fine.
-        Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), Nv(frl: 141, vsync: Nvapi.VSyncForceOn, vrrEnabled: true)).Status);
+        Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), Nv(frl: 141, vsync: Nvapi.VSyncForceOn, gsync: true)).Status);
     }
 
     [Fact]
     public void GsyncWithForcedVsyncAndNoCapGetsACapBelowTheRefreshRate()
     {
-        var f = One(new NvidiaGlobalCheck(), Nv(vsync: Nvapi.VSyncForceOn, vrrEnabled: true));
+        var f = One(new NvidiaGlobalCheck(), Nv(vsync: Nvapi.VSyncForceOn, gsync: true));
         Assert.Equal((FindingStatus.Info, 2), (f.Status, f.Impact));
         Assert.Equal("141", f.Params["capTarget"]); // 144 Hz display
         var cap = Assert.IsType<NvidiaDrsAction>(Assert.Single(f.Fix!.Actions));
@@ -140,7 +151,22 @@ public class AdvisorCheckTests
         Assert.True(f.Fix.Preview);
         AssertRenders(f);
         // G-SYNC without forced V-Sync: nothing to report.
-        Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), Nv(vrrEnabled: true)).Status);
+        Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), Nv(gsync: true)).Status);
+    }
+
+    /// <summary>
+    /// When the driver does not say whether G-SYNC is on, V-Sync forced on is not called "without G-SYNC": with it the
+    /// pair is right, without it every game waits. The page says both.
+    /// </summary>
+    [Fact]
+    public void ForcedVsyncWithUndecidedGsyncDoesNotClaimThatGsyncIsOff()
+    {
+        var f = One(new NvidiaGlobalCheck(), UndecidedGsync(vsync: Nvapi.VSyncForceOn));
+        Assert.Equal((FindingStatus.Info, "", "yes"), (f.Status, f.Params["vsyncForced"], f.Params["vsyncUnsure"]));
+        Assert.Equal("@unknown", f.Facts.Single(x => x.LabelKey == "fact.gsyncEnabled").Value);
+        Assert.Null(f.Fix);
+        AssertRenders(f);
+        Assert.Equal(FindingStatus.Ok, One(new NvidiaGlobalCheck(), UndecidedGsync()).Status);
     }
 
     /// <summary>A faster fixed refresh display next to the G-SYNC one does not set the cap, and a cap above the G-SYNC display's refresh rate does not count.</summary>
@@ -261,6 +287,46 @@ public class AdvisorCheckTests
     }
 
     // ---------------- F20 ----------------
+
+    /// <summary>
+    /// NVAPI's first VRR bit says that a game uses G-SYNC at this moment, not that it is turned on: with G-SYNC set to full
+    /// screen only it is 0 on the desktop, where every scan runs. Only the driver's own setting at 0 means off. The first
+    /// three rows were read on a PC with a GeForce RTX 5080.
+    /// </summary>
+    [Theory]
+    [InlineData(1u, false, true, false, true, GsyncState.On)]             // desktop, full screen only
+    [InlineData(1u, true, true, true, true, GsyncState.On)]               // the same PC in a full screen game
+    [InlineData(1u, false, false, false, false, GsyncState.NotPossible)]  // a fixed refresh monitor on the same card
+    [InlineData(2u, false, true, false, true, GsyncState.On)]             // windowed games too
+    [InlineData(0u, false, true, false, false, GsyncState.Off)]
+    [InlineData(0u, false, true, false, true, GsyncState.Off)]            // the setting counts, not the mode bit
+    [InlineData(null, false, true, false, true, GsyncState.On)]           // never changed: the driver's default is on
+    [InlineData(null, false, true, false, false, GsyncState.Unknown)]
+    [InlineData(1u, false, true, false, false, GsyncState.Unknown)]       // on in the driver, not in effect on this monitor
+    public void GsyncStateComesFromTheDriverSetting(uint? mode, bool active, bool possible, bool requested, bool inVrrMode, GsyncState expected)
+    {
+        var nv = new NvidiaInfo(null, null, null, null, null, mode, new Dictionary<string, NvidiaVrr> { ["D"] = new(active, possible, requested, inVrrMode) });
+        Assert.Equal(expected, nv.Gsync("D"));
+        Assert.Equal(GsyncState.Unknown, nv.Gsync("a display the driver said nothing about"));
+    }
+
+    [Fact]
+    public void GsyncThatIsOnIsFineWhileNoGameRuns()
+    {
+        var f = One(new VrrCheck(), Nv(gsync: true) with { Displays = [Display(edid: Edid(48, 144))] });
+        Assert.Equal((FindingStatus.Ok, "on"), (f.Status, f.Variant));
+        Assert.Equal("@yes", f.Facts.Single(x => x.LabelKey == "fact.gsyncEnabled").Value);
+        AssertRenders(f);
+    }
+
+    [Fact]
+    public void UndecidedGsyncIsANoteWithTheStepsNeverAProblem()
+    {
+        var f = One(new VrrCheck(), UndecidedGsync() with { Displays = [Display(edid: Edid(48, 144))] });
+        Assert.Equal((FindingStatus.Info, "unsure"), (f.Status, f.Variant));
+        Assert.Equal("@unknown", f.Facts.Single(x => x.LabelKey == "fact.gsyncEnabled").Value);
+        AssertRenders(f);
+    }
 
     [Fact]
     public void VrrPossibleButOffIsProblem()

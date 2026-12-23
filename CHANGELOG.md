@@ -1,11 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.8.5
+
+Fixes for two error messages, a window that opened too high, two wrong readings, and the classic right-click menu after the autumn 2026 updates.
 
 ### Fixed
 
 - **Details pane:** selecting a scan result no longer fails with "Something went wrong" (#17).
 - **Result bar:** a message of several lines stays inside the bar, without a dark box around it.
+- **Install & update:** scrolling to the end of the app list no longer shows "Something went wrong".
+- **Window:** no longer opens with its title bar above the screen on small displays, for example 1920 x 1080 at 125 %.
+- **G-SYNC** is no longer reported as off just because no game uses it at that moment. Where the driver does not say whether it is on, Tunero tells you where to check.
+- **Overview:** a result that is only worth a look shows its Fix button when it has a one-click fix.
+- **Classic right-click menu** works with the new menu of the autumn 2026 updates. If you already use it, open its details and select Apply again.
+- **Live readings:** an NVMe drive shows its temperature, not its temperature limit.
 
 ## 1.8.2
 

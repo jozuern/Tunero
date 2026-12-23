@@ -27,6 +27,31 @@ internal static class ScreenWorkArea
         return area.Width > 0 && area.Height > 0 ? area : SystemParameters.WorkArea;
     }
 
+    /// <summary>
+    /// Fits the size, minimum and place of a window that is about to show into the work area: a 1080p laptop at 150 % has
+    /// about 1280 x 672 DIP, less than the default size and the minimum height, so the footer and the result bar would sit
+    /// behind the taskbar. Where even the smaller window would not fit, it opens maximized.
+    /// WPF has centered the window with the size of its XAML by then. One that gets smaller here is centered again: otherwise
+    /// its title bar stays above the screen (by 72 DIP at 1920 x 1080 and 125 %), out of reach of the mouse, and a maximized
+    /// window goes there when it is restored. A window with a place of its own (developer runs, below the screen) keeps it.
+    /// </summary>
+    public static void Fit(Window window, Rect area)
+    {
+        if (area.Width <= 0 || area.Height <= 0) return;
+        window.MinWidth = Math.Min(window.MinWidth, area.Width);
+        window.MinHeight = Math.Min(window.MinHeight, area.Height);
+        var smaller = window.Width > area.Width || window.Height > area.Height;
+        window.Width = Math.Min(window.Width, area.Width);
+        window.Height = Math.Min(window.Height, area.Height);
+        if (window.WindowStartupLocation == WindowStartupLocation.Manual) return;
+        if (smaller)
+        {
+            window.Left = area.Left + (area.Width - window.Width) / 2;
+            window.Top = area.Top + (area.Height - window.Height) / 2;
+        }
+        if (area.Width < 1040 || area.Height < 720) window.WindowState = WindowState.Maximized;
+    }
+
     private const uint MonitorDefaultToNearest = 2;
 
     [StructLayout(LayoutKind.Sequential)]

@@ -380,4 +380,24 @@ public class BenchmarkHealthTests
     [InlineData("Power", 0f, 0f, false)]
     public void EmptySensors(string type, float value, float? max, bool empty) =>
         Assert.Equal(empty, new SensorReading("id", "Board", "SuperIO", "Fan #1", type, value, max).IsEmpty);
+
+    /// <summary>
+    /// The sensor library lists the limits of an NVMe drive and of a memory module as temperatures beside the measured one.
+    /// The hottest value of a tile must not be the limit.
+    /// </summary>
+    [Theory]
+    [InlineData("Composite Temperature", "Temperature", false)]
+    [InlineData("Temperature", "Temperature", false)]
+    [InlineData("Temperature 2", "Temperature", false)]
+    [InlineData("DIMM #1", "Temperature", false)]
+    [InlineData("Warning Temperature", "Temperature", true)]
+    [InlineData("Critical Temperature", "Temperature", true)]
+    [InlineData("Temperature Sensor Resolution", "Temperature", true)]
+    [InlineData("Thermal Sensor Low Limit", "Temperature", true)]
+    [InlineData("Thermal Sensor High Limit", "Temperature", true)]
+    [InlineData("Thermal Sensor Critical Low Limit", "Temperature", true)]
+    [InlineData("Thermal Sensor Critical High Limit", "Temperature", true)]
+    [InlineData("Power Limit", "Power", false)]
+    public void TemperatureLimitsAreNoReadings(string sensor, string type, bool limit) =>
+        Assert.Equal(limit, new SensorReading("id", "Samsung SSD 990 PRO 2TB", "Storage", sensor, type, 82, 82).IsLimit);
 }

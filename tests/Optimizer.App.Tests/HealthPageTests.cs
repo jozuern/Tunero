@@ -33,6 +33,21 @@ public sealed class HealthPageTests : IDisposable
     }
 
     /// <summary>
+    /// The sensor library lists the limits of an NVMe drive as temperatures: the tile shows what the drive measures, not the
+    /// limit it never reaches, and the full list leaves the limits out.
+    /// </summary>
+    [Fact]
+    public void ADriveTileShowsItsTemperatureNotItsLimit()
+    {
+        static SensorReading Temperature(string sensor, float value) => new("/nvme/0", "Samsung SSD 990 PRO 2TB", "Storage", sensor, "Temperature", value, value);
+        var page = Page();
+        page.ShowSensorReadings([Temperature("Composite Temperature", 45), Temperature("Warning Temperature", 82), Temperature("Critical Temperature", 85)]);
+        var drive = Assert.Single(page.SensorGroups);
+        Assert.Equal("45", Assert.Single(drive.Tiles).Value);
+        Assert.Single(Assert.Single(drive.Sections).Rows);
+    }
+
+    /// <summary>
     /// The runs are saved per game: a page opened after a restart shows the A runs of the game measured last, picks up
     /// with B, and Clear removes them from the disk too. Another game's runs stay saved when the pick changes.
     /// </summary>

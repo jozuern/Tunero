@@ -468,16 +468,44 @@ public class EngineTests
     }
 
     [Fact]
-    public async Task ClassicContextMenuKeyIsRemovedOnUndo()
+    public async Task ClassicContextMenuKeysAreRemovedOnUndo()
     {
         using var fx = new EngineFixture();
         var t = T("explorer.classicContextMenu");
         await fx.Engine.ApplyAsync(t, Facts(), Expert);
-        using (var created = fx.Registry.Open(Hive.User, @"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32", false))
-            Assert.NotNull(created);
+        Assert.All(MenuClasses, c => Assert.True(MenuKeyExists(fx, c + @"\InprocServer32"), c));
         fx.Engine.Revert(t);
-        using var removed = fx.Registry.Open(Hive.User, @"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}", false);
-        Assert.Null(removed);
+        Assert.All(MenuClasses, c => Assert.False(MenuKeyExists(fx, c), c));
+    }
+
+    /// <summary>The right-click menu of File Explorer up to October 2026, and the one the updates since then brought.</summary>
+    private static readonly string[] MenuClasses = ["{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}", "{51668040-5e31-4023-bbe3-149163bd80f1}"];
+
+    private static bool MenuKeyExists(EngineFixture fx, string key)
+    {
+        using var opened = fx.Registry.Open(Hive.User, @"Software\Classes\CLSID\" + key, false);
+        return opened is not null;
+    }
+
+    /// <summary>
+    /// Up to 1.8.2 the tweak set only the first menu's entry. On such a PC it reads as partly on, applying it again adds the
+    /// second entry to the same backup, and one undo removes both.
+    /// </summary>
+    [Fact]
+    public async Task ClassicContextMenuSetByAnOlderVersionGetsTheSecondEntry()
+    {
+        using var fx = new EngineFixture();
+        var t = T("explorer.classicContextMenu");
+        Assert.Equal(2, t.Actions.Count);
+        var older = new TweakDefinition { Id = t.Id, Category = t.Category, Impact = t.Impact, Scope = t.Scope, SignOut = t.SignOut, Actions = [t.Actions[0]] };
+        await fx.Engine.ApplyAsync(older, Facts(), Expert);
+        Assert.Equal(TweakState.Partial, fx.Engine.DetectState(t, Facts()));
+
+        await fx.Engine.ApplyAsync(t, Facts(), Expert);
+        Assert.Equal(TweakState.Applied, fx.Engine.DetectState(t, Facts()));
+        Assert.Equal(2, fx.Store.Get(t.Id)!.Entries.Count);
+        fx.Engine.Revert(t);
+        Assert.All(MenuClasses, c => Assert.False(MenuKeyExists(fx, c), c));
     }
 
     [Fact]

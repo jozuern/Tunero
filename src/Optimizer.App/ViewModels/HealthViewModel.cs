@@ -787,9 +787,9 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     /// Fills the cards in place every two seconds: they are built only when the set of sensors changes, so an open full
     /// list stays open and nothing flickers.
     /// </summary>
-    private void ShowSensorReadings(IReadOnlyList<SensorReading> readings)
+    internal void ShowSensorReadings(IReadOnlyList<SensorReading> readings)
     {
-        var shown = readings.Where(r => r.Value is not null && !r.IsEmpty && SensorTypes.Contains(r.Type)).Select(MergeMemory).ToList();
+        var shown = readings.Where(r => r.Value is not null && !r.IsEmpty && !r.IsLimit && SensorTypes.Contains(r.Type)).Select(MergeMemory).ToList();
         var layout = Loc.Instance.Language + "\n" + string.Join("\n", shown.Select(r => $"{r.HardwareId}|{r.Type}|{r.Sensor}"));
         if (layout != _sensorLayout)
         {

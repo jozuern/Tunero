@@ -12,6 +12,14 @@ public sealed record SensorReading(string HardwareId, string Hardware, string Ha
     /// sensors were opened. A fan that stopped after it turned (zero fan mode at idle) still has a peak and stays.
     /// </summary>
     public bool IsEmpty => Type is "Fan" or "Temperature" && Value is not > 0 && Max is not > 0;
+
+    /// <summary>
+    /// A limit the library lists as a temperature beside the measured ones: the warning and critical temperature of an NVMe
+    /// drive, the limits and the resolution of a memory module's sensor. It never changes, and a tile that shows the hottest
+    /// value would always show it.
+    /// </summary>
+    public bool IsLimit => Type == "Temperature" && (Sensor is "Warning Temperature" or "Critical Temperature" or "Temperature Sensor Resolution"
+        || Sensor.StartsWith("Thermal Sensor", StringComparison.Ordinal) && Sensor.EndsWith("Limit", StringComparison.Ordinal));
 }
 
 /// <summary>

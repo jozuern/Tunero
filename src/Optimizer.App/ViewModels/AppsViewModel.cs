@@ -431,10 +431,12 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         : url.Contains("intel.", StringComparison.OrdinalIgnoreCase) ? Loc.Instance.Format("Drv_GroupFrom", "Intel")
         : Loc.Instance["Drv_GroupBoard"];
 
+    // Both take any item of the list, not only app rows: scrolled to its end, WPF reuses a row's container for the links below
+    // the rows and asks the row's commands about them, and a command typed to app rows throws then.
     [RelayCommand]
-    private async Task InstallAsync(AppRow? row)
+    private async Task InstallAsync(object? item)
     {
-        if (row is null) return;
+        if (item is not AppRow row) return;
         if (row.PerUser)
         {
             if (_wingetForUser is null) return;
@@ -470,9 +472,9 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
 
     /// <summary>winget upgrade for one app: the newest version from the winget source, or "already up to date".</summary>
     [RelayCommand]
-    private async Task UpdateAppAsync(AppRow? row)
+    private async Task UpdateAppAsync(object? item)
     {
-        if (row is null || !row.CanUpdate) return;
+        if (item is not AppRow { CanUpdate: true } row) return;
         if (_winget is null)
         {
             row.StateText = Loc.Instance["Apps_NoWinget"];

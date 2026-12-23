@@ -42,7 +42,8 @@ public static class Nvapi
     public const uint SettingShaderCacheMaxSize = 0x00AC8497;
     public const uint SettingTextureQuality = 0x00CE2691;    // QUALITY_ENHANCEMENTS
     public const uint SettingBatteryBoostFps = 0x10115C8C;
-    public const uint SettingVrrMode = 0x1194F158;           // "Enable G-SYNC globally"
+    public const uint SettingVrrMode = 0x1194F158;           // "Enable G-SYNC globally": 0 = off, 1 = full screen (default), 2 = windowed too
+    public const uint VrrModeOff = 0;
 
     public const uint VSyncForceOn = 0x47814940;
     public const uint VSyncForceOff = 0x08416747;
@@ -136,10 +137,10 @@ public static class Nvapi
 
     /// <summary>
     /// VRR state of a display (GDI name like \\.\DISPLAY1), null if unknown. NV_GET_VRR_INFO_V1 bit fields:
-    /// 0 bIsVRREnabled (G-SYNC turned on for the display), 1 bIsVRRPossible, 2 bIsVRRRequested,
-    /// 3 bIsVRRIndicatorEnabled, 4 bIsDisplayInVRRMode (running in VRR right now).
+    /// 0 bIsVRREnabled ("VRR Mode is currently active on given display": a game uses it now, not "turned on"),
+    /// 1 bIsVRRPossible, 2 bIsVRRRequested, 3 bIsVRRIndicatorEnabled, 4 bIsDisplayInVRRMode (1 on the desktop too).
     /// </summary>
-    public static (bool Enabled, bool Possible, bool Requested, bool InVrrMode)? VrrInfo(string gdiName)
+    public static (bool Active, bool Possible, bool Requested, bool InVrrMode)? VrrInfo(string gdiName)
     {
         if (!Available) return null;
         try

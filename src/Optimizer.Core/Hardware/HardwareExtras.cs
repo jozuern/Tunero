@@ -116,7 +116,27 @@ public sealed record NvidiaInfo(
     /// error): the frame rate limit, V-Sync and power mode are then unknown, not the driver defaults.
     /// </summary>
     public bool SettingsRead { get; init; } = true;
+
+    /// <summary>
+    /// Whether G-SYNC is on for a display. The only documented "off" is the driver setting "Enable G-SYNC globally" at 0; its
+    /// default is full screen only, so a setting nobody changed is not "off". NVAPI's mode bit marks the displays where the
+    /// setting is in effect (seen on real PCs, NVIDIA does not say so). Without it the answer is "unknown": G-SYNC
+    /// Compatible displays have a second switch per model in the NVIDIA Control Panel, and we know of no value that tells it.
+    /// While the displays are asleep NVAPI answers 0 for every bit.
+    /// </summary>
+    public GsyncState Gsync(string gdiName) =>
+        !Vrr.TryGetValue(gdiName, out var v) ? GsyncState.Unknown
+        : v.Active ? GsyncState.On
+        : !v.Possible ? GsyncState.NotPossible
+        : GsyncGlobalMode == Interop.Nvapi.VrrModeOff ? GsyncState.Off
+        : v.InVrrMode ? GsyncState.On
+        : GsyncState.Unknown;
 }
 
-/// <summary>Enabled = G-SYNC turned on for this display; Possible = display and connection support it.</summary>
-public sealed record NvidiaVrr(bool Enabled, bool Possible, bool Requested, bool InVrrMode);
+public enum GsyncState { Unknown, NotPossible, Off, On }
+
+/// <summary>
+/// The VRR bits NVAPI reports for a display. Active = a game uses it at this moment (0 on the desktop with G-SYNC set to full
+/// screen only), Possible = display and connection support it. Whether G-SYNC is on: <see cref="NvidiaInfo.Gsync"/>.
+/// </summary>
+public sealed record NvidiaVrr(bool Active, bool Possible, bool Requested, bool InVrrMode);

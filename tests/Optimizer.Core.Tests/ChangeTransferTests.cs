@@ -35,6 +35,25 @@ public class ChangeTransferTests
         Assert.Equal(file.Priorities, read.Priorities);
     }
 
+    /// <summary>
+    /// Up to 1.8.2 the classic right-click menu set one entry, since then two: on a PC that has it from before it reads as
+    /// partly on, and an export for the next PC must not leave it out without a word.
+    /// </summary>
+    [Fact]
+    public async Task AChangeThatIsOnlyPartlyInPlaceIsExported()
+    {
+        using var fx = new EngineFixture();
+        var t = TweakCatalog.Current.Get("explorer.classicContextMenu")!;
+        var older = new TweakDefinition { Id = t.Id, Category = t.Category, Impact = t.Impact, Scope = t.Scope, Actions = [t.Actions[0]] };
+        await fx.Engine.ApplyAsync(older, new Facts(), new ApplyOptions { ContinueWithoutRestorePoint = true });
+        var states = fx.Engine.DetectAll([t, TweakCatalog.Current.Get("explorer.fileExtensions")!], new Facts());
+        Assert.Equal([TweakState.Partial, TweakState.NotApplied], states.Select(s => s.State));
+
+        var (file, left) = ChangeTransfer.Create(fx.Store.All().Select(b => b.TweakId), ChangeTransfer.Exportable(states), TweakCatalog.Current, [], "1.8.5", "26300.1");
+        Assert.Equal([t.Id], file.Tweaks);
+        Assert.Equal(0, left);
+    }
+
     [Theory]
     [InlineData("not json")]
     [InlineData("{}")]

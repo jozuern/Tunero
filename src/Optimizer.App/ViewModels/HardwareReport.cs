@@ -117,10 +117,16 @@ public static class HardwareReport
                 f.I("maxOffered", $"{d.MaxOfferedRefreshAtCurrentResolution} Hz"),
                 f.I("hdrState", f.V(d.HdrEnabled ? "value.on" : d.HdrSupported ? "value.hdrSupportedOff" : "value.hdrNotSupported")),
             };
-            // G-SYNC in one word; the four driver flags behind it are technical rows.
+            // G-SYNC in one word, as the driver is set; the four flags NVAPI reports for the display are technical rows.
             var vrrState = p.Extras?.Nvidia?.Vrr.TryGetValue(d.GdiName, out var vrr) == true ? vrr : null;
-            if (vrrState is { } vs)
-                items.Add(f.I("gsyncState", f.V(!vs.Possible ? "value.notPossible" : vs.Enabled ? "value.on" : "value.off")));
+            if (vrrState is not null)
+                items.Add(f.I("gsyncState", f.V(p.Extras!.Nvidia!.Gsync(d.GdiName) switch
+                {
+                    GsyncState.On => "value.on",
+                    GsyncState.Off => "value.off",
+                    GsyncState.NotPossible => "value.notPossible",
+                    _ => "value.unknown",
+                })));
             items.Add(f.I("connectedTo", d.AdapterName));
             items.Add(f.I("internal", d.IsInternal));
             sections.Add(new HwSection(d.HasOwnName ? $"{l["Hw_Display"]}: {d.FriendlyName}" : DisplayName(d, displays, l), items)
@@ -128,7 +134,7 @@ public static class HardwareReport
                 Icon = SymbolRegular.Desktop24,
                 Technical =
                 [
-                    .. vrrState is { } v2 ? (SummaryItem[])[f.I("gsync", f.F("gsyncValue", f.Value(v2.Possible), f.Value(v2.Enabled), f.Value(v2.Requested), f.Value(v2.InVrrMode)))] : [],
+                    .. vrrState is { } v2 ? (SummaryItem[])[f.I("gsync", f.F("gsyncValue", f.Value(v2.Possible), f.Value(v2.Active), f.Value(v2.Requested), f.Value(v2.InVrrMode)))] : [],
                     f.I("refreshExact", $"{d.CurrentRefresh.Hz:0.###} Hz ({d.CurrentRefresh.Numerator}/{d.CurrentRefresh.Denominator})"),
                     f.I("edid", d.Edid is { } e ? f.F("edidValue", $"{e.ManufacturerId} {e.ProductCode:X4}", e.MinVHz, e.MaxVHz, $"{e.PreferredWidth}×{e.PreferredHeight}", e.PreferredRefreshHz) : null),
                     f.I("gdi", d.GdiName),

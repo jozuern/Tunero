@@ -107,9 +107,16 @@ public static partial class ChangeTransfer
         name is { Length: > 0 and <= 256 } && !name.Any(c => c is '/' or '\\' || char.IsControl(c));
 
     /// <summary>
+    /// The states an export carries: on, on after the restart, and partly in place, because a newer version of this app sets
+    /// one more value. The import sets all of it on the other PC. It asks only for what is fully on there, so it adds the rest.
+    /// </summary>
+    public static IReadOnlySet<string> Exportable(IEnumerable<TweakStatus> states) =>
+        states.Where(s => s.State is TweakState.Applied or TweakState.PendingRestart or TweakState.Partial).Select(s => s.Tweak.Id).ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
     /// The file for the catalog tweaks this app changed and that are on now (<paramref name="backedUp"/> and
-    /// <paramref name="applied"/>), and the start priority rules this app offers. Returns the file and how many changes
-    /// were left out because they belong to this PC only.
+    /// <paramref name="applied"/>, see <see cref="Exportable"/>), and the start priority rules this app offers. Returns the
+    /// file and how many changes were left out because they belong to this PC only.
     /// </summary>
     public static (TransferFile File, int PcSpecific) Create(IEnumerable<string> backedUp, IReadOnlySet<string> applied, TweakCatalog catalog,
         IEnumerable<PriorityRule> priorities, string appVersion, string windowsBuild, ExportSections? sections = null)

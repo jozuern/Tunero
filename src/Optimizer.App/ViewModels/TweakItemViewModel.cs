@@ -225,12 +225,13 @@ public sealed class TweakItemViewModel : InspectorItem
     };
 
     /// <summary>
-    /// What the row's button does. Reset by Windows comes first: such a tweak has a backup, but the button applies it
-    /// again (as its label says); Undo stays available on the Changes page.
+    /// What the row's button does. Reset by Windows, and a change of this app that is only partly in place (a newer version
+    /// sets one more value, an adapter was added since), come first: such a tweak has a backup, but the button applies it
+    /// again (as its label says) and adds what is missing. Undo stays available on the row's switch and the Changes page.
     /// </summary>
     public static RowAction ActionFor(TweakState state, bool canChange, bool hasBackup) =>
         !canChange ? RowAction.None
-        : state == TweakState.RevertedByWindows ? RowAction.ApplyAgain
+        : state == TweakState.RevertedByWindows || state == TweakState.Partial && hasBackup ? RowAction.ApplyAgain
         : hasBackup ? RowAction.Undo
         : state is TweakState.Applied or TweakState.PendingRestart or TweakState.AppliedIneffective ? RowAction.None
         : RowAction.Apply;
