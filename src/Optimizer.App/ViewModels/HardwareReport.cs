@@ -151,6 +151,10 @@ public static class HardwareReport
                 f.I("bios", $"{fw.BiosVendor} {fw.BiosVersion}".Trim()) with { Detail = fw.BiosDate?.ToString("d", CultureInfo.CurrentCulture) },
                 f.I("uefi", fw.IsUefi), f.I("secureBoot", fw.SecureBoot), f.I("tpm", fw.TpmPresent == TriState.Yes ? fw.TpmSpecVersion ?? f.Value(TriState.Unknown) : f.Value(fw.TpmPresent)),
                 f.I("tpmReady", fw.TpmReady),
+                f.I("driveEncryption", f.V(fw.SystemDriveEncryption switch
+                {
+                    DriveEncryption.On => "value.yes", DriveEncryption.Off => "value.no", DriveEncryption.NotProtected => "value.encryptionPaused", _ => "value.unknown",
+                })),
                 f.I("vbs", f.V(fw.VbsStatus switch { 2 => "value.running", 1 => "value.configured", 0 => "value.off", _ => "value.unknown" })),
                 f.I("hvci", fw.HvciRunning),
             ])

@@ -8,11 +8,21 @@ Only one memory module is installed, so the memory runs in single channel with h
 All memory modules sit in the same channel, so the memory runs in single channel with half the bandwidth.
 :::
 ::: variant default
-Checks that the memory runs in dual channel. That needs modules in both channels.
+::: status Ok
+Your memory modules sit in different channels. That is how the memory reaches its full bandwidth.
+:::
+::: status Unknown,Info,Unsupported
+Windows does not tell us whether your memory uses both channels. A tool such as CPU-Z shows it: the channel count should say "Dual".
+:::
 :::
 
 ## Why it matters
+::: goal gaming
 Desktop processors read memory through two channels at the same time. With modules in only one channel, peak memory bandwidth is cut in half [1]. Games that depend on memory bandwidth, and integrated graphics even more, become slower, and 1 % lows usually suffer first. Two modules in the wrong slots (both in channel A) are as slow as a single module.
+:::
+::: goal everyday,battery,quiet
+Desktop processors read memory through two channels at the same time. With modules in only one channel, peak memory bandwidth is cut in half [1]. You notice it in work that moves a lot of data, such as video editing [1], and with integrated graphics, which use the same memory. Two modules in the wrong slots (both in channel A) are as slow as a single module.
+:::
 
 ## How we detected it
 We read every module's slot names (`DeviceLocator` and `BankLabel`) from Windows and map them to channels with the catalog's patterns (for example, "ChannelA-DIMM2" means channel A). If the slot names do not reveal the channel, the result is "Unknown". A single module counts as single channel only when Windows reports it as a regular DIMM or SODIMM. Anything else gives "Unknown", because memory soldered on the mainboard can run in dual channel internally.

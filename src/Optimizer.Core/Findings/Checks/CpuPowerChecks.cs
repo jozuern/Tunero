@@ -32,7 +32,8 @@ public sealed class MicrocodeCheck : IPhysicalHardwareCheck
             Status = status,
             Critical = rule.Critical && status == FindingStatus.Problem,
             Impact = rule.Critical ? null : 2,
-            Effects = [Effect.Stability],
+            // The critical rule is about a processor that can become unstable, the other one about speed.
+            Effects = rule.Critical ? [Effect.Stability] : [Effect.Fps],
             Facts =
             [
                 new("fact.cpu", p.Cpu.Name),

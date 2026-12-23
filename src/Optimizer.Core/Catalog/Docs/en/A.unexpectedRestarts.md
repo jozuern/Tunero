@@ -7,12 +7,31 @@ Unexpected shutdowns in the last 30 days: {{count}}. At least one followed a Sto
 ::: variant power
 Unexpected shutdowns in the last 30 days: {{count}}. No Stop error was recorded: power loss, a hang or a forced power off.
 :::
+::: variant once
+::: if powerButton
+The PC was turned off once by holding the power button in the last 30 days. If that was you, there is nothing to do.
+:::
+::: ifnot powerButton
+The PC went off once in the last 30 days without shutting down, for example because of a power cut. Windows recorded no error. If it does not happen again, there is nothing to do.
+:::
+:::
 ::: variant default
-Checks the System event log for unexpected shutdowns (Kernel-Power event 41) in the last 30 days.
+::: status Ok
+The PC did not shut down unexpectedly in the last 30 days.
+:::
+::: status Unknown,Info,Unsupported,Problem
+We could not read the System event log, so we do not know whether the PC shut down unexpectedly. Scan again.
+:::
 :::
 
 ## Why it matters
-When the PC shuts down unexpectedly, Windows logs event 41 at the next start. Such a shutdown is caused by an interruption of the power supply or by a Stop error (blue screen) [1]. Without a Stop error code, Microsoft points to the power supply, a hang that was ended with the power button, overclocking, the memory and overheating [1]. Every unexpected shutdown loses unsaved work and can corrupt files [1].
+When the PC shuts down unexpectedly, Windows logs event 41 at the next start. Such a shutdown is caused by an interruption of the power supply or by a Stop error (blue screen) [1]. Without a Stop error code, Microsoft points to the power supply, a hang that was ended with the power button, overclocking, the memory and overheating [1].
+::: variant once
+One such shutdown is not proof of a fault: a power cut, a pulled plug or, on a laptop, an empty battery is enough [1]. Work you had not saved is lost, though. If it happens again, it is worth a closer look.
+:::
+::: variant stop,power,default
+Every unexpected shutdown loses unsaved work and can corrupt files [1].
+:::
 
 ## How we detected it
 We read the Kernel-Power events with ID 41 of the last 30 days from the System log. When the event holds a Stop error code (`BugcheckCode`), Windows crashed; when `PowerButtonTimestamp` is set, the PC was turned off by holding the power button [1].
@@ -23,15 +42,19 @@ At least one of these shutdowns was done with the power button.
 ## How to fix
 ::: variant stop
 1. Look up the Stop error code {{stopCode}} in Microsoft's bug check reference [2] to see which part of the system it points to.
-2. **BitLocker:** before a BIOS update or a change in the BIOS, check whether BitLocker or device encryption is on. If so, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [3][4].
-3. Update the graphics, chipset and network drivers and the BIOS.
-4. Turn off overclocking and memory profiles (XMP or EXPO) for a test. If the crashes stop, those settings were not stable [1].
+::: include recoveryKey 3 4
+1. Update the graphics, chipset and network drivers and the BIOS.
+1. Turn off overclocking and memory profiles (XMP or EXPO) for a test. If the crashes stop, those settings were not stable [1].
 :::
 ::: variant power
 1. If the power went out or you turned the PC off with the power button on purpose, there is nothing to fix.
-2. Otherwise check that the power supply has enough wattage for the installed parts [1].
-3. **BitLocker:** before a change in the BIOS, check whether BitLocker or device encryption is on. If so, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account [3][4].
-4. Turn off overclocking and memory profiles (XMP or EXPO) for a test, and check temperatures under load (throttle check on the Health page) [1].
+1. Otherwise check that the power supply has enough wattage for the installed parts [1].
+::: include recoveryKey 3 4
+1. Turn off overclocking and memory profiles (XMP or EXPO) for a test, and check temperatures under load (throttle check on the Health page) [1].
+:::
+::: variant once
+1. Think back: was there a power cut, was the plug pulled, or did you hold the power button because the PC was stuck? Then there is nothing to fix.
+1. If you do not know why, wait. If it happens again within 30 days, this note becomes a problem and shows what to check.
 :::
 ::: variant default
 Nothing to do.
@@ -44,4 +67,4 @@ Run the scan again after a few days of normal use. No new unexpected shutdowns s
 1. https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart
 2. https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-code-reference2
 3. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-4. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+4. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key

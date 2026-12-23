@@ -1,11 +1,14 @@
 # Intel Application Optimization (APO)
 
 ## Summary
-::: status Info
-{{cpu}} supports Intel APO, which changes how supported games use the cores. It needs the Dynamic Tuning driver; the APO app is optional.
+::: variant dttFound
+{{cpu}} supports Intel APO, and its driver is probably installed. It can speed up the games on Intel's list. Nothing to do.
 :::
-::: status Ok,Unknown,Problem,Unsupported
-Checks whether the processor supports Intel Application Optimization.
+::: variant dttNotFound
+{{cpu}} supports Intel APO, which can speed up the games on Intel's list. We did not find the driver it needs. The maker of your board or laptop offers it.
+:::
+::: variant default
+We could not check whether this processor supports Intel APO.
 :::
 
 ## Why it matters
@@ -21,20 +24,23 @@ We did not find the Intel Dynamic Tuning Technology services we look for. That d
 We match the processor name with the list of verified models and look for the Dynamic Tuning services. Whether APO is active cannot be read reliably.
 
 ## How to fix
+::: variant dttFound
+Nothing to do. If you want to see the supported games or switch APO per game, install the **Intel Application Optimization** app from the Intel Download Center [1].
+:::
+::: variant dttNotFound
+1. Look at Intel's list of supported games first [1]. If you play none of them, you can stop here.
 ::: ifnot laptop
-1. Install the **Intel Dynamic Tuning Technology** driver from the support page of your mainboard ({{board}}). It is board specific, so it does not come from Intel directly [1].
+2. Install the **Intel Dynamic Tuning Technology** driver from the support page of your mainboard ({{board}}). It is board specific, so it does not come from Intel directly [1].
 :::
 ::: if laptop
-1. Install the **Intel Dynamic Tuning Technology** driver from the laptop maker's support page or app. It is specific to the device, so it does not come from Intel directly [1].
+2. Install the **Intel Dynamic Tuning Technology** driver from the laptop maker's support page or app. It is specific to the device, so it does not come from Intel directly [1].
 :::
-2. **BitLocker:** if BitLocker or device encryption is on, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [2][3].
-3. Keep the BIOS current and check that Intel Dynamic Tuning Technology or Intel Platform Innovation Framework (IPF) is enabled in it. Most systems have IPF on by default; the menu name differs between boards [1].
-4. Optional: download the **Intel Application Optimization** app from the Intel Download Center to see the supported games and turn APO on or off per game [1].
+3. If APO does not work afterwards, check that Intel Dynamic Tuning Technology or Intel Platform Innovation Framework (IPF) is enabled in the BIOS. On most systems IPF is on by default [1].
+4. Optional: the **Intel Application Optimization** app from the Intel Download Center shows the supported games and turns APO on or off per game [1].
+:::
 
 ## How to check the fix
 The APO app lists the supported games and shows whether APO is active.
 
 ## Sources
 1. https://www.intel.com/content/www/us/en/support/articles/000095419/processors.html
-2. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-3. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide

@@ -149,8 +149,8 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
             ],
             Params = new Dictionary<string, string>
             {
-                ["rated"] = minRated?.ToString() ?? "?",
-                ["configured"] = minConfigured?.ToString() ?? "?",
+                ["rated"] = minRated?.ToString() ?? "",
+                ["configured"] = minConfigured?.ToString() ?? "",
                 ["profileName"] = menu?.ProfileName ?? (first.Type == "DDR5" && p.Cpu?.Vendor == Vendor.Amd ? "EXPO" : "XMP"),
                 ["menuPath"] = menu?.Path ?? "",
                 ["menuUnverified"] = menu is { Verified: false } ? "yes" : "",
@@ -254,6 +254,7 @@ public sealed class LowRamCheck : IFindingCheck
             Impact = 4,
             Effects = [Effect.Stutter, Effect.Lows],
             Facts = [new("fact.ramTotal", $"{gb:0.#} GB")],
+            Params = new Dictionary<string, string> { ["total"] = $"{gb:0.#}" },
         };
     }
 }

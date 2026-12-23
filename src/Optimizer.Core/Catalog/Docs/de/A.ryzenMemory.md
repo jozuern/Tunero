@@ -8,7 +8,17 @@ Der Speicher läuft mit {{speed}} MT/s und damit über dem Bereich, in dem der R
 Der Speicher läuft mit {{speed}} MT/s und damit unter dem Bereich, in dem Ryzen meist am besten arbeitet ({{low}} bis {{high}} MT/s).
 :::
 ::: variant default
-Prüft, ob die Speichergeschwindigkeit zum Ryzen-Speichercontroller passt.
+::: status Ok
+Der RAM läuft mit {{speed}} MT/s. Damit liegt er nicht über dem Bereich, in dem der Ryzen-Speichercontroller meist synchron arbeitet.
+:::
+::: status Unknown,Info,Unsupported
+::: if speed
+Der RAM läuft mit {{speed}} MT/s, unter dem Bereich ab {{low}} MT/s, der zu Ryzen passt. Was deine Module können, wissen wir nicht. Sieh auf ihrem Aufkleber nach.
+:::
+::: ifnot speed
+Wir konnten nicht lesen, wie schnell der RAM läuft. Im Task-Manager steht es unter Leistung > Arbeitsspeicher als „Geschwindigkeit“.
+:::
+:::
 :::
 
 ## Warum das wichtig ist
@@ -26,12 +36,12 @@ Wir lesen die eingestellte Speichergeschwindigkeit aus und ermitteln die Nennges
 
 ## So behebst du es
 ::: variant aboveSync
-1. **BitLocker:** Prüfe, bevor du BIOS-Einstellungen änderst, ob BitLocker oder die Geräteverschlüsselung aktiv ist. Wenn ja, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft liegt er in deinem Microsoft-Konto. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [5][6].
+::: include recoveryKey 5 6
 ::: if am4
-2. Prüfe im BIOS, ob **FCLK** auf der Hälfte der Speichergeschwindigkeit steht (bei DDR4-4000: 2000 MHz). Läuft das System so nicht stabil, kann eine niedrigere Speichergeschwindigkeit mit 1:1 die bessere Wahl sein.
+1. Prüfe im BIOS, ob **FCLK** auf der Hälfte der Speichergeschwindigkeit steht (bei DDR4-4000: 2000 MHz). Läuft das System so nicht stabil, kann eine niedrigere Speichergeschwindigkeit mit 1:1 die bessere Wahl sein.
 :::
 ::: if am5
-2. Suche im BIOS nach **UCLK DIV1 MODE** (Bezeichnung kann abweichen) und stelle **UCLK = MEMCLK** ein. Läuft das System so nicht stabil, kann eine niedrigere Speichergeschwindigkeit mit 1:1 die bessere Wahl sein.
+1. Suche im BIOS nach **UCLK DIV1 MODE** (Bezeichnung kann abweichen) und stelle **UCLK = MEMCLK** ein. Läuft das System so nicht stabil, kann eine niedrigere Speichergeschwindigkeit mit 1:1 die bessere Wahl sein.
 :::
 :::
 ::: variant slowKit
@@ -50,4 +60,4 @@ Starte den Scan erneut. Für das Taktverhältnis zeigen Tools wie ZenTimings ode
 3. https://www.amd.com/de/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html
 4. https://www.amd.com/de/products/processors/technologies/expo.html
 5. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-6. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+6. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key

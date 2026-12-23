@@ -16,8 +16,14 @@ Resizable BAR ist für {{gpu}} aktiv: Der Prozessor kann auf den gesamten Grafik
 ::: variant platform
 Resizable BAR ist für {{gpu}} aus. Der Prozessor ist älter als die Plattformen, die NVIDIA und AMD dafür nennen (Intel Core 10. Generation, Ryzen 3000), oder unbekannt.
 :::
-::: variant unknownGpu,unknownState
-Prüft, ob Resizable BAR (bei AMD: Smart Access Memory) für die Grafikkarte aktiv ist.
+::: variant unknownGpu
+Wir kennen {{gpu}} noch nicht und können deshalb nicht sagen, ob sie Resizable BAR unterstützt. Das steht im Datenblatt des Herstellers.
+:::
+::: variant unknownState
+{{gpu}} unterstützt Resizable BAR, aber Windows verrät uns nicht, ob es an ist. Bei NVIDIA-Karten steht es in der NVIDIA-Systemsteuerung unter Systeminformationen.
+:::
+::: variant default
+Wir konnten nicht prüfen, ob Resizable BAR an ist.
 :::
 
 ## Warum das wichtig ist
@@ -37,23 +43,23 @@ Wir lesen die Größe der Speicherfenster der Grafikkarte (PCI-Speicherressource
 
 ## So behebst du es
 ::: variant off
-1. **BitLocker:** Ist BitLocker oder die Geräteverschlüsselung aktiv, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft liegt er in deinem Microsoft-Konto. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [9][10].
+::: include recoveryKey 9 10
 ::: if mbr
-2. Dein Systemlaufwerk nutzt MBR. Schaltest du CSM (Legacy-Start) ab, startet Windows nicht mehr. Prüfe das Laufwerk in einer Eingabeaufforderung, die du als Administrator öffnest, mit `mbr2gpt /validate /allowFullOS`, wandle es mit `mbr2gpt /convert /allowFullOS` um und stelle die Firmware danach auf UEFI [8]. Sichere vorher deine Daten. Für die Umwandlung muss der BitLocker-Schutz angehalten sein [8].
+1. **Sichere jetzt deine Dateien:** Der nächste Befehl ändert die Aufteilung des Systemlaufwerks. Es nutzt MBR, und wenn du CSM (Legacy-Start) abschaltest, startet Windows nicht mehr. Prüfe das Laufwerk in einer Eingabeaufforderung, die du als Administrator öffnest, mit `mbr2gpt /validate /allowFullOS`, wandle es mit `mbr2gpt /convert /allowFullOS` um und stelle die Firmware danach auf UEFI. Ist das Laufwerk verschlüsselt, muss der Schutz dafür angehalten sein [8].
 :::
-3. Aktualisiere das BIOS auf eine Version mit Resizable-BAR-Unterstützung. Bietet der Mainboard-Hersteller keine an, unterstützt die Plattform es nicht.
-4. GeForce RTX 3060 Ti, 3070, 3080 und 3090 brauchen eventuell zuerst ein Firmware-Update der Grafikkarte (VBIOS) [1]. Das findest du auf NVIDIAs Seite zum Update-Tool und beim Kartenhersteller [2].
+1. Aktualisiere das BIOS auf eine Version mit Resizable-BAR-Unterstützung. Bietet der Mainboard-Hersteller keine an, unterstützt die Plattform es nicht.
+1. GeForce RTX 3060 Ti, 3070, 3080 und 3090 brauchen eventuell zuerst ein Firmware-Update der Grafikkarte (VBIOS) [1]. Das findest du auf NVIDIAs Seite zum Update-Tool und beim Kartenhersteller [2].
 ::: if menuPath
-5. Auf deinem {{board}}: **{{menuPath}}**.
+1. Auf deinem {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
    Dieser Pfad ist noch nicht mit dem Handbuch deines Mainboards abgeglichen. Menünamen unterscheiden sich je nach Board und BIOS-Version. Passt der Pfad nicht, suche die Einstellung über ihren Namen.
 :::
 :::
 ::: ifnot menuPath
-5. Schalte **Above 4G Decoding** und **Re-Size BAR Support** ein. Manche Mainboards nennen es Smart Access Memory oder Clever Access Memory (ASRock: C.A.M.) [6].
+1. Schalte **Above 4G Decoding** und **Re-Size BAR Support** ein. Manche Mainboards nennen es Smart Access Memory oder Clever Access Memory (ASRock: C.A.M.) [6].
 :::
-6. Stelle sicher, dass **CSM** aus ist (reiner UEFI-Start) und das Windows-Laufwerk GPT nutzt [2][6].
-7. Aktualisiere den Grafiktreiber.
+1. Stelle sicher, dass **CSM** aus ist (reiner UEFI-Start) und das Windows-Laufwerk GPT nutzt [2][6].
+1. Aktualisiere den Grafiktreiber.
 :::
 ::: variant platform
 Suche auf der Supportseite deines Mainboard-Herstellers nach einer BIOS-Version, die Resizable BAR (oder Above 4G Decoding und Re-Size BAR) für deinen Prozessor nennt. Gibt es keine, kann die Plattform es nicht nutzen. Sonst musst du nichts ändern.
@@ -75,7 +81,7 @@ Starte den Scan erneut. Das größte Speicherfenster sollte der Größe des Graf
 7. https://www.amd.com/en/legal/claims/gaming-details.html
 8. https://learn.microsoft.com/de-de/windows/deployment/mbr-to-gpt
 9. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-10. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+10. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
 11. https://thinkcomputers.org/intel-arc-a7-gpus-become-useless-without-resizable-bar/
 12. https://www.club386.com/?p=145731
 13. https://www.techspot.com/review/2234-nvidia-resizable-bar/

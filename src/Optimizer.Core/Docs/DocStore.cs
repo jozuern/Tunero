@@ -14,7 +14,10 @@ public sealed record DocPage(string Id, string Language, string Title, IReadOnly
 
 public sealed record DocSection(string Heading, string Body);
 
-/// <summary>Fixed headings per language, in this order. "What we found" is generated and must not be hand-written.</summary>
+/// <summary>
+/// Fixed headings per language, in the order the files have them. "What we found" is generated and must not be
+/// hand-written. The app shows the sections in another order (<see cref="FindingShown"/>, <see cref="TweakShown"/>).
+/// </summary>
 public static class DocHeadings
 {
     public static readonly IReadOnlyDictionary<string, string[]> FindingRequired = new Dictionary<string, string[]>
@@ -37,11 +40,30 @@ public static class DocHeadings
     public static readonly IReadOnlyDictionary<string, string> GeneratedUndo = new Dictionary<string, string> { ["en"] = "Undo", ["de"] = "Rückgängig machen" };
 
     public static string Summary(string lang) => FindingRequired[lang][0];
+
+    /// <summary>
+    /// A result page as the reader needs it: what to do comes right after what was found, how the check works goes last
+    /// (the reader passed 220 words before the first step). Sources end every page.
+    /// </summary>
+    public static IReadOnlyList<string> FindingShown(string lang) => Pick(FindingRequired[lang], 0, 3, 4, 1, 2);
+
+    /// <summary>A tweak page: what you notice and when to leave it alone before the mechanism; the exact values come after it.</summary>
+    public static IReadOnlyList<string> TweakShown(string lang) => Pick(TweakRequired[lang], 0, 4, 5, 2, 3, 1);
+
+    private static string[] Pick(string[] headings, params int[] order) => [.. order.Select(i => headings[i])];
 }
 
 public static partial class DocStore
 {
     public static readonly string[] Languages = ["en", "de"];
+
+    /// <summary>
+    /// The goals a "::: goal" block can name (<see cref="Profiles.UsageProfile.Goal"/>). Text for another goal than the
+    /// active profile's is left out; where no profile is known (the search index, the report), the gaming text shows.
+    /// </summary>
+    public static readonly string[] Goals = [DefaultGoal, "everyday", "battery", "quiet"];
+
+    public const string DefaultGoal = "gaming";
 
     private static readonly Dictionary<string, DocPage?> Cache = [];
     private static readonly Lock Gate = new();
@@ -64,7 +86,7 @@ public static partial class DocStore
 
     public static DocPage Parse(string id, string lang, string markdown)
     {
-        var text = markdown.Replace("\r\n", "\n");
+        var text = Include(markdown.Replace("\r\n", "\n"), lang);
         var title = "";
         var sections = new List<DocSection>();
         string? heading = null;
@@ -90,15 +112,66 @@ public static partial class DocStore
     }
 
     /// <summary>
-    /// Builds the final Markdown for a finding: applies ":::variant x" / ":::if param" blocks and {{param}} placeholders,
-    /// and inserts the generated "What we found" section after the summary.
+    /// Text several pages share word for word (the recovery key step before a BIOS change) stands once, in
+    /// "shared.&lt;name&gt;.md": "::: include recoveryKey 3 4" puts it there and gives its marks [$1] and [$2] the page's
+    /// own source numbers. Done when a page is read, so the lint sees the text the reader sees.
     /// </summary>
-    public static string RenderFinding(DocPage page, Finding finding, Labels labels)
-    {
-        var sb = new StringBuilder();
-        foreach (var section in page.Sections)
+    private static string Include(string text, string lang) =>
+        IncludeRegex().Replace(text, m =>
         {
-            var body = Substitute(ApplyBlocks(section.Body, finding), finding.Params).Trim();
+            var shared = CatalogData.ReadResourceText($"Catalog.Docs.{lang}.shared.{m.Groups[1].Value}.md").Replace("\r\n", "\n").Trim();
+            var numbers = m.Groups[2].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return SharedSourceRegex().Replace(shared, s => $"[{numbers[int.Parse(s.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) - 1]}]");
+        });
+
+    [GeneratedRegex(@"^::: include (\w+)((?: \d+)*)[ \t]*$", RegexOptions.Multiline)]
+    private static partial Regex IncludeRegex();
+
+    [GeneratedRegex(@"\[\$(\d)\]")]
+    private static partial Regex SharedSourceRegex();
+
+    /// <summary>The page's sections in the order the app shows them; one with another heading keeps its place before the sources.</summary>
+    private static IEnumerable<DocSection> InOrder(DocPage page, IReadOnlyList<string> shown)
+    {
+        var sources = DocHeadings.Sources[page.Language];
+        return page.Sections.OrderBy(s => s.Heading == sources ? shown.Count + 1 : shown.IndexOf(s.Heading) is >= 0 and var i ? i : shown.Count);
+    }
+
+    private static int IndexOf(this IReadOnlyList<string> list, string value)
+    {
+        for (var i = 0; i < list.Count; i++)
+            if (list[i] == value) return i;
+        return -1;
+    }
+
+    /// <summary>
+    /// The finding with the values a page can use in its language: a value the scan stores as a label key gets its words
+    /// ("Del or F2"), "fix" says whether the row has a Fix button, and a result without the common values (a check that
+    /// threw) counts as "encryption unknown": the page then warns instead of staying silent about the recovery key.
+    /// </summary>
+    private static Finding ForPage(DocPage page, Finding finding, bool? hasFix)
+    {
+        var values = new Dictionary<string, string>(finding.Params, StringComparer.Ordinal);
+        foreach (var name in CommonParams.Worded)
+            if (values.TryGetValue(name, out var value)) values[name] = Labels.Current.Value(page.Language, value);
+        if (!values.ContainsKey(CommonParams.Encrypted)) values[CommonParams.EncryptionUnknown] = "yes";
+        values["fix"] = hasFix ?? finding.Fix is not null ? "yes" : "";
+        return finding with { Params = values };
+    }
+
+    /// <summary>
+    /// Builds the final Markdown for a finding: applies ":::variant x", ":::if param" and ":::goal x" blocks and {{param}}
+    /// placeholders, inserts the generated "What we found" section after the summary and puts the steps right behind it.
+    /// </summary>
+    /// <param name="goal">The active profile's goal: an office PC gets no sentences about frame rates.</param>
+    /// <param name="hasFix">The row shows a Fix button, which the page then names; null: when the finding brings its own fix.</param>
+    public static string RenderFinding(DocPage page, Finding finding, Labels labels, string goal = DefaultGoal, bool? hasFix = null)
+    {
+        finding = ForPage(page, finding, hasFix);
+        var sb = new StringBuilder();
+        foreach (var section in InOrder(page, DocHeadings.FindingShown(page.Language)))
+        {
+            var body = Substitute(ApplyBlocks(section.Body, finding, goal), finding.Params).Trim();
             if (body.Length == 0) continue;
             sb.Append("## ").AppendLine(section.Heading).AppendLine().AppendLine(body).AppendLine();
             if (section.Heading == DocHeadings.Summary(page.Language) && finding.Facts.Count > 0)
@@ -113,8 +186,9 @@ public static partial class DocStore
     }
 
     /// <summary>
-    /// Tweak page: inserts the generated "What changes" (exact targets, current -> new) after the summary and the
-    /// generated "Undo" before the sources, so text and behavior cannot drift apart.
+    /// Tweak page: inserts the generated "What changes" (exact targets, current -> new) after the explanation of how it
+    /// works and the generated "Undo" before the sources, so text and behavior cannot drift apart. What the reader will
+    /// notice comes right after the summary: registry values are for the few who look for them.
     /// </summary>
     public static string RenderTweak(DocPage page, IReadOnlyList<Actions.ChangeLine> changes, IReadOnlyList<string> notes, string undoText,
         IReadOnlyDictionary<string, string>? values = null)
@@ -129,14 +203,16 @@ public static partial class DocStore
             sb.AppendLine();
         }
         var sourcesHeading = DocHeadings.Sources[lang];
-        foreach (var section in page.Sections)
+        var shown = DocHeadings.TweakShown(lang);
+        // A page without the section before it (a test's short one) still lists what changes.
+        var changesAfter = page.Section(shown[^1]) is not null ? shown[^1] : page.Sections.LastOrDefault(s => s.Heading != sourcesHeading)?.Heading;
+        foreach (var section in InOrder(page, shown))
         {
             if (section.Heading == sourcesHeading)
                 Generated(DocHeadings.GeneratedUndo[lang], () => sb.AppendLine(undoText));
             var body = Substitute(ApplyBlocks(section.Body, dummy), dummy.Params).Trim();
-            if (body.Length == 0) continue;
-            sb.Append("## ").AppendLine(section.Heading).AppendLine().AppendLine(body).AppendLine();
-            if (section.Heading == DocHeadings.Summary(lang))
+            if (body.Length > 0) sb.Append("## ").AppendLine(section.Heading).AppendLine().AppendLine(body).AppendLine();
+            if (section.Heading == changesAfter)
             {
                 Generated(DocHeadings.GeneratedChanges[lang], () =>
                 {
@@ -158,11 +234,17 @@ public static partial class DocStore
         return sb.ToString();
     }
 
-    public static string Summary(DocPage page, Finding finding) =>
-        Substitute(ApplyBlocks(page.Section(DocHeadings.Summary(page.Language))?.Body ?? "", finding), finding.Params).Trim();
+    public static string Summary(DocPage page, Finding finding, string goal = DefaultGoal)
+    {
+        finding = ForPage(page, finding, null);
+        return Substitute(ApplyBlocks(page.Section(DocHeadings.Summary(page.Language))?.Body ?? "", finding, goal), finding.Params).Trim();
+    }
 
-    /// <summary>Keeps ":::variant v" blocks only for the finding's variant, ":::if p" only when param p is non-empty.</summary>
-    public static string ApplyBlocks(string body, Finding finding)
+    /// <summary>
+    /// Keeps ":::variant v" blocks only for the finding's variant, ":::if p" only when param p is non-empty and ":::goal g"
+    /// only when the text is made for one of the named goals.
+    /// </summary>
+    public static string ApplyBlocks(string body, Finding finding, string goal = DefaultGoal)
     {
         var sb = new StringBuilder();
         var keep = new Stack<bool>();
@@ -187,6 +269,7 @@ public static partial class DocStore
                 {
                     "variant" => arg.Split(',', StringSplitOptions.TrimEntries).Contains(finding.Variant ?? "default"),
                     "status" => arg.Split(',', StringSplitOptions.TrimEntries).Contains(finding.Status.ToString(), StringComparer.OrdinalIgnoreCase),
+                    "goal" => arg.Split(',', StringSplitOptions.TrimEntries).Contains(goal),
                     "if" => finding.Params.TryGetValue(arg, out var v) && !string.IsNullOrEmpty(v),
                     "ifnot" => !finding.Params.TryGetValue(arg, out var v2) || string.IsNullOrEmpty(v2),
                     _ => true,

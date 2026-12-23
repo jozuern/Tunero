@@ -1,32 +1,39 @@
 # BIOS older than a year
 
 ## Summary
-::: status Info
-The BIOS of {{board}} is more than a year old. Check whether a newer version exists; updates often fix stability and compatibility issues.
+::: variant old
+The BIOS of {{board}} is more than a year old. That is not a fault. If Tunero knows of an important fix you are missing, it has its own entry.
 :::
-::: status Ok,Unknown,Problem,Unsupported
-Checks the age of the BIOS.
+::: variant default
+::: status Ok
+The BIOS of {{board}} is not older than a year.
+:::
+::: status Unknown,Info,Problem,Unsupported
+We could not read how old the BIOS is.
+:::
 :::
 
 ## Why it matters
-BIOS updates carry new processor microcode, compatibility fixes and security fixes. Intel and AMD, for example, deliver fixes for processor stability and for system pauses through BIOS updates [1][2]. Some updates add support for features such as Smart Access Memory (Resizable BAR) [3]. Not every update matters for gaming, and if the manufacturer stopped releasing updates for an older board, there is simply nothing newer. That is why this is information, not a problem.
+An old BIOS is not a fault by itself. Updates bring new processor microcode, compatibility fixes and security fixes. Intel and AMD, for example, deliver fixes for processor stability and for system pauses this way [1][2]. Some updates add support for features such as Smart Access Memory (Resizable BAR) [3]. An update is worth it when the PC crashes, when you install a new processor or memory, or when the release notes name something that concerns you. If the manufacturer stopped releasing updates, there is nothing newer.
 
 ## How we detected it
 We read the BIOS release date and version from Windows.
 
 ## How to fix
+You do not have to do anything. If you want to update:
+
 ::: ifnot laptop
 1. Open the support page of your {{board}} and compare the newest BIOS version with yours.
 ::: if supportUrl
    Support page: {{supportUrl}}
 :::
-2. Read the release notes. Update if they fix something relevant for you, using the method in the manual (often a USB stick and the BIOS's flash tool).
-3. **BitLocker:** if BitLocker or device encryption is on, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [4][5].
-4. Do not turn the PC off during the update. The BIOS settings may be reset afterwards: turn XMP or EXPO, Secure Boot and TPM back on if needed.
+1. Read the release notes. Update if they fix something relevant for you, using the method in the manual (often a USB stick and the BIOS's flash tool).
+::: include recoveryKey 4 5
+1. Do not turn the PC off during the update. The BIOS settings may be reset afterwards: turn XMP or EXPO, Secure Boot and TPM back on if needed.
 :::
 ::: if laptop
 1. Laptop BIOS updates come from the manufacturer's support app or website, sometimes also through Windows Update. Plug in the charger before updating.
-2. **BitLocker:** if BitLocker or device encryption is on, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update can make Windows ask for it at the next start [4][5].
+::: include recoveryKey 4 5
 :::
 
 ## How to check the fix
@@ -37,4 +44,4 @@ Run the scan again. The BIOS date should be newer.
 2. https://www.amd.com/en/resources/support-articles/faqs/PA-410.html
 3. https://www.amd.com/en/legal/claims/gaming-details.html
 4. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-5. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+5. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key

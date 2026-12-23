@@ -8,10 +8,14 @@
 - **Games on a hard disk** are named, with the steps to move them for each launcher; the drive OBS records to counts as well.
 - **History:** Tunero remembers what each scan found and what it changed, undid, cleaned or removed. It stays on your PC, and Settings > Delete history empties it.
 - **Ignored results** show again when they get worse, with a line that says why.
+- **Every problem** has a plain line: where the fix happens, about how long it takes and whether it is free.
 
 ### Changed
 
 - **After a Windows update** the Overview says once which changes were applied again. When Windows was set back to an earlier version, Tunero leaves the changes that went with it alone.
+- **Explanations** lead with the steps, and a tweak's page starts with what you give up. Office, older PC, battery and quiet profiles read without game talk.
+- **BIOS steps** mention the recovery key only when your Windows drive is encrypted.
+- **Overview:** one unexpected shutdown is a note, stability no longer lowers the gaming score, and results with nothing to do count as passed.
 
 ### Fixed
 

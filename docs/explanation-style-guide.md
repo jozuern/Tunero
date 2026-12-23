@@ -4,6 +4,15 @@ Every check, advisor item and tweak, including the changes the app builds at run
 `src/Optimizer.Core/Catalog/Docs/<lang>/<id>.md`. The docs lint (`DocLint`, run by `DocLintTests`) enforces the
 structure below; a lint issue fails the tests in every configuration, so `dotnet test` reports what CI reports.
 
+The files keep the order of the tables below. The app shows the sections in another one, so that the reader gets to the
+next step first:
+
+- a check: Summary, What we found, How to fix, How to check the fix, Why it matters, How we detected it, Sources;
+- a tweak: Summary, Trade-offs & risks, When not to use it, Why it can help, Evidence, How it works, What changes, Undo,
+  Sources.
+
+So no section may count on the one before it in the file ("as described above").
+
 ## Structure of a check or advisor item
 
 | English | German | Notes |
@@ -19,7 +28,30 @@ structure below; a lint issue fails the tests in every configuration, so `dotnet
 
 Conditional blocks, closed with `:::` and nestable: `::: status Problem,Ok` (the statuses Ok, Problem, Unsupported,
 Unknown, Info), `::: variant smr` (a finding without a variant counts as `default`), `::: if param` (the param is set
-and not empty), `::: ifnot param`.
+and not empty), `::: ifnot param`, `::: goal gaming` and `::: goal everyday,battery,quiet` (the goal of the active usage
+profile; a report and the search use `gaming`). An office PC reads nothing about frame rates: where a sentence speaks of
+playing and a profile without games lists the check (`profiles.json`), the page has both blocks.
+
+A step inside a block starts with `1.`, as do the steps around it: Markdown counts them, so a step that is left out leaves
+no gap.
+
+Params every page of a check can use, besides those of its own check (`CommonParams`):
+
+| Param | Set |
+|---|---|
+| `board`, `supportUrl` | the mainboard, and its maker's (or the PC maker's) support page |
+| `biosKey` | the key that opens the BIOS, where the maker's manual names it |
+| `laptop`, `laptopApp` | this is a laptop, and its maker's control program |
+| `encrypted`, `encryptionUnknown` | the Windows drive is encrypted; it could not be read, or the protection is paused. Neither: not encrypted |
+| `bitLockerPage` | this edition has the page that pauses BitLocker (not Windows Home) |
+| `fix` | the result has a Fix button |
+
+Text that several pages share stands once in `shared.<name>.md` of each language: `::: include recoveryKey 3 4` puts the
+step about the recovery key there and gives its sources the page's numbers 3 and 4. Every page with a step in the BIOS has
+it before that step.
+
+Every variant of a check needs a line in `Catalog/Data/findings.json`: who does the fix, how long it takes, what it costs,
+what can go wrong and where a button leads, or its name under `noSteps` when there is nothing to do.
 
 ## Structure of a tweak
 
@@ -38,8 +70,11 @@ and not empty), `::: ifnot param`.
 ## What the lint checks
 
 - Both pages exist, with the title, every required section in the order above and no empty section. A generated heading written by hand fails.
-- The summary length for every status and variant, once without and once with the text of every `::: if` block;
+- The summary length for every status, variant and goal, once without and once with the text of every `::: if` block;
   a `{{param}}` counts as 8 characters.
+- On a check's page: the summary for OK and Unknown states a result, not what the check is for (it does not start with
+  "Checks", "Shows", "Compares" and the like, "Prüft", "Zeigt" in German); it has a text without params for a check that
+  could not run; a goal without gaming gets a text wherever gaming does; the **Fix** button is only named inside `::: if fix`.
 - Every `[n]` in the text has an entry under Sources, and every entry is cited somewhere in the text. Every source of
   the tweak's catalog entry appears on both pages (the German page may link the de-de version).
 - `"undocumented": true` in the catalog: both pages say that Microsoft (or the vendor) does not document the value

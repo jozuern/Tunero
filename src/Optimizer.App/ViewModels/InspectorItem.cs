@@ -34,6 +34,9 @@ public abstract class InspectorItem : ObservableObject
         return _markdownTask ??= BuildMarkdownAsync();
     }
 
+    /// <summary>What a cached document belongs to: more than the row where its text depends on more (<see cref="FindingItemViewModel"/>).</summary>
+    protected virtual string DocumentKey => Key;
+
     private Task<string>? _markdownTask;
     private static readonly Dictionary<(string Key, string Lang), string> Cache = [];
 
@@ -41,7 +44,7 @@ public abstract class InspectorItem : ObservableObject
 
     private async Task<string> BuildMarkdownAsync()
     {
-        var cacheKey = (Key, Optimizer.App.Services.Loc.Instance.Language);
+        var cacheKey = (DocumentKey, Optimizer.App.Services.Loc.Instance.Language);
         if (Cache.TryGetValue(cacheKey, out var cached)) return _markdown = cached;
         var generation = _generation;
         var factory = _markdownFactory;

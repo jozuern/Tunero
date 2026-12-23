@@ -1934,6 +1934,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Dash_VerdictPending" xml:space="preserve"><value>Der Scan liest diesen PC.</value></data>
   <data name="Dash_VerdictFailed" xml:space="preserve"><value>Der Scan konnte nicht abgeschlossen werden.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>Zu dieser Prüfung gibt es in dieser Version keine Erklärungsseite.</value></data>
+  <data name="Details_TimeIsEstimate" xml:space="preserve"><value>Die Zeit ist unsere Schätzung.</value></data>
   <data name="Dash_Readiness" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100. Bestandene Prüfungen: {2}.</value></data>
   <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
   <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100, ohne Einstellungen, die gegen das Profil wirken. Bestandene Prüfungen: {2}.</value></data>

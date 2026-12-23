@@ -30,9 +30,12 @@ public static class SystemProbe
 {
     public static SystemInfo Read()
     {
-        var cs = Wmi.Query("SELECT Manufacturer, Model, HypervisorPresent FROM Win32_ComputerSystem").FirstOrDefault() ?? [];
+        var cs = Wmi.Query("SELECT Manufacturer, Model, SystemFamily, HypervisorPresent FROM Win32_ComputerSystem").FirstOrDefault() ?? [];
         var chassis = Wmi.Query("SELECT ChassisTypes FROM Win32_SystemEnclosure").SelectMany(r => r.IntArray("ChassisTypes")).ToList();
-        return new SystemInfo(cs.Str("Manufacturer"), cs.Str("Model"), chassis, PowerProbe.HasBattery(), PowerProbe.HasLid(), cs.Bool("HypervisorPresent") ?? false);
+        return new SystemInfo(cs.Str("Manufacturer"), cs.Str("Model"), chassis, PowerProbe.HasBattery(), PowerProbe.HasLid(), cs.Bool("HypervisorPresent") ?? false)
+        {
+            Family = cs.Str("SystemFamily"),
+        };
     }
 }
 

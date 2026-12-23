@@ -511,8 +511,8 @@ public class CheckEdgeCaseTests
     public void BiosAgeUsesInjectedClock()
     {
         var p = P(p => p with { Firmware = TestData.Firmware() with { BiosDate = new DateTime(2025, 1, 1) } });
-        Assert.Equal(FindingStatus.Info, One(new BiosAgeCheck(() => new DateTime(2026, 10, 10)), p).Status);
-        Assert.Equal(FindingStatus.Ok, One(new BiosAgeCheck(() => new DateTime(2025, 6, 1)), p).Status);
+        Assert.Equal("old", One(new BiosAgeCheck(() => new DateTime(2026, 10, 10)), p).Variant);
+        Assert.Null(One(new BiosAgeCheck(() => new DateTime(2025, 6, 1)), p).Variant);
     }
 
     [Fact]

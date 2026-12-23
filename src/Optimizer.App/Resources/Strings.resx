@@ -1934,6 +1934,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Dash_VerdictPending" xml:space="preserve"><value>The scan is reading this PC.</value></data>
   <data name="Dash_VerdictFailed" xml:space="preserve"><value>The scan could not finish.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>This check has no explanation page in this version.</value></data>
+  <data name="Details_TimeIsEstimate" xml:space="preserve"><value>The time is our estimate.</value></data>
   <data name="Dash_Readiness" xml:space="preserve"><value>Readiness for {0}: {1} of 100. Checks passed: {2}.</value></data>
   <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Readiness for {0}: {1} of 100. Checks passed: {2}, could not be checked: {3}.</value></data>
   <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Readiness for {0}: {1} of 100, without the settings against it. Checks passed: {2}.</value></data>

@@ -2,31 +2,47 @@
 
 ## Zusammenfassung
 ::: status Problem
+::: goal gaming
 Dein BIOS lädt einen Microcode älter als {{min}}. Intels spätere Updates für Core Ultra 200S beheben Leistungsprobleme in Spielen.
 :::
+::: goal everyday,battery,quiet
+Dein BIOS lädt einen Microcode älter als {{min}}. Intel hat Leistungsprobleme der Core Ultra 200S per BIOS-Update behoben. Beim letzten Update geht es vor allem um Spiele.
+:::
+:::
 ::: status Ok
+::: goal gaming
 Dein BIOS lädt Microcode {{min}} oder neuer und enthält damit Intels Fixes für die Spieleleistung von Core Ultra 200S.
 :::
+::: goal everyday,battery,quiet
+Dein BIOS lädt Microcode {{min}} oder neuer. Intels Korrekturen für das Tempo der Core Ultra 200S sind damit drin.
+:::
+:::
 ::: status Unknown,Info,Unsupported
-Prüft, ob Core-Ultra-200S-Desktop-CPUs einen BIOS-Microcode mit Intels Fixes für die Spieleleistung nutzen.
+Wir konnten nicht lesen, welchen Microcode dein BIOS lädt. Intel hat Leistungsprobleme der Core Ultra 200S per BIOS-Update behoben. Sieh nach, ob es für dein Mainboard ein neueres gibt.
 :::
 
 ## Warum das wichtig ist
+::: goal gaming
 Zum Marktstart blieben Intel-Core-Ultra-200S-Prozessoren (Arrow Lake) in vielen Spielen hinter den Erwartungen zurück. Intel fand fünf Ursachen. Die meisten behebt ein aktuelles BIOS zusammen mit Windows-Updates bis Windows 11 Build 26100.2314 oder neuer. Für die letzte braucht es ein BIOS mit Microcode {{min}} und Intel CSME Firmware Kit 19.0.0.1854v2.2 oder neuer. Intel erwartete dadurch im Schnitt über etwa 35 Spiele eine weitere Verbesserung im einstelligen Prozentbereich [1]. Mainboards mit älterem BIOS fehlen diese Fixes.
+:::
+::: goal everyday,battery,quiet
+Zum Marktstart waren Intel-Core-Ultra-200S-Prozessoren (Arrow Lake) langsamer als geplant. heise online berichtet von vier Problemen. Am meisten litten Aufgaben, die nur einen Kern nutzen. Aktuelle BIOS-Versionen und Windows-Updates beheben das [4]. Für Spiele hat Intel danach noch ein BIOS mit Microcode {{min}} angekündigt, das die Bildrate um einen einstelligen Prozentwert erhöht [1][4]. Spielst du nicht, sind die älteren Korrekturen für dich wichtiger als die letzte. Ein aktuelles BIOS enthält sie alle.
+:::
 
 ## Wie wir es erkennen
 Wir lesen das CPU-Modell und die Microcode-Revision aus, die das BIOS lädt. Modellliste und Mindestrevision stehen im Katalog.
 
 ## So behebst du es
 1. Öffne die Supportseite deines Mainboards ({{board}}).
-2. **BitLocker:** Ist BitLocker oder die Geräteverschlüsselung aktiv, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft liegt er in deinem Microsoft-Konto. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [2][3].
-3. Installiere das neueste BIOS, das Microcode {{min}} und CSME-Firmware 19.0.0.1854v2.2 oder neuer nennt, und folge dabei der Anleitung des Herstellers [1].
-4. Installiere Windows-Updates, bis Windows 11 mindestens Build 26100.2314 anzeigt (Einstellungen > System > Info) [1].
+::: include recoveryKey 2 3
+1. Installiere das neueste BIOS, das Microcode {{min}} und CSME-Firmware 19.0.0.1854v2.2 oder neuer nennt, und folge dabei der Anleitung des Herstellers [1].
+1. Installiere Windows-Updates, bis Windows 11 mindestens Build 26100.2314 anzeigt (Einstellungen > System > Info) [1].
 
 ## So prüfst du die Behebung
 Starte den Scan erneut. Der Microcode aus dem BIOS sollte {{min}} oder neuer sein.
 
 ## Quellen
-1. https://community.intel.com/t5/Blogs/Tech-Innovation/Client/Field-Update-1-of-2-Intel-Core-Ultra-200S-Series-Performance/post/1650490
+1. https://www.tomshardware.com/pc-components/cpus/intels-arrow-lake-performance-fix-is-now-available-another-update-coming-next-month
 2. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-3. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+3. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
+4. https://www.heise.de/en/news/Intel-Arrow-Lake-Another-round-of-BIOS-updates-follows-10215012.html

@@ -8,7 +8,12 @@ Windows Update waits for a restart to finish installing updates. Restart before 
 Windows waits for a restart to finish adding or removing a feature or component. Restart before you change settings or measure.
 :::
 ::: variant default
-Checks whether Windows waits for a restart to finish updates or a feature change.
+::: status Ok
+Windows is not waiting for a restart.
+:::
+::: status Unknown,Info,Unsupported,Problem
+We could not read whether Windows is waiting for a restart. If you are not sure, restart the PC once.
+:::
 :::
 
 ## Why it matters

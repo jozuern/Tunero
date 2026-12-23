@@ -538,8 +538,9 @@ public class AdvisorCheckTests
     public void BiosAgeAndSystemHdd()
     {
         var old = One(new BiosAgeCheck(), P(p => p with { Firmware = TestData.Firmware() with { BiosDate = DateTime.Today.AddDays(-400) } }));
-        Assert.Equal(FindingStatus.Info, old.Status);
-        Assert.Equal("https://www.asus.com/support/download-center/", old.Params["supportUrl"]);
+        // An old BIOS is a fact, not a fault: it counts as passed (important missing fixes have checks of their own).
+        Assert.Equal((FindingStatus.Ok, "old"), (old.Status, old.Variant));
+        Assert.Equal("https://www.asus.com/supportonly/ROG%20STRIX%20Z390-F%20GAMING/helpdesk_bios/", old.Params["supportUrl"]);
         AssertRenders(old);
 
         var storage = new StorageInfo([new PhysicalDisk(0, "ST2000DM008", DiskMedia.Hdd, DiskBus.Sata, 2_000_000_000_000, DiskHealthStatus.Healthy, false)],
@@ -559,11 +560,11 @@ public class AdvisorCheckTests
     }
 
     [Fact]
-    public void UnusedIgpuOnDesktopIsInfo()
+    public void UnusedIgpuOnDesktopPasses()
     {
         var igpu = TestData.Gpu("Intel(R) UHD Graphics 630", Vendor.Intel, null) with { Kind = GpuKind.Integrated };
         var f = One(new IgpuUnusedCheck(), P(p => p with { Gpus = [igpu, TestData.Gpu("NVIDIA GeForce RTX 2070", Vendor.Nvidia, null)], Displays = [Display()] }));
-        Assert.Equal(FindingStatus.Info, f.Status);
+        Assert.Equal(FindingStatus.Ok, f.Status);
         AssertRenders(f);
         // No active display at all (headless, a locked remote session): nothing says the integrated graphics are unused.
         Assert.Empty(new IgpuUnusedCheck().Evaluate(P(p => p with { Gpus = [igpu, TestData.Gpu("NVIDIA GeForce RTX 2070", Vendor.Nvidia, null)], Displays = [] }), CatalogData.Current));
@@ -679,12 +680,16 @@ public class AdvisorCheckTests
         Assert.Equal((FindingStatus.Problem, "stop", "0x0000009F"), (crash.Status, crash.Variant, crash.Params["stopCode"]));
         AssertRenders(crash);
 
-        // One forced power off (power button held, no Stop error) is the user's own action: information only.
+        // One forced power off (power button held, no Stop error) is the user's own action: passed.
         var power = One(new UnexpectedRestartCheck(), WithShutdowns(new UnexpectedShutdown(DateTime.UtcNow, 0, true)));
-        Assert.Equal((FindingStatus.Info, "power", "yes"), (power.Status, power.Variant, power.Params["powerButton"]));
+        Assert.Equal((FindingStatus.Ok, "once", "yes"), (power.Status, power.Variant, power.Params["powerButton"]));
         AssertRenders(power);
+        // One without it (a power cut, a pulled plug) is a note without a rating, not a problem.
+        var once = One(new UnexpectedRestartCheck(), WithShutdowns(new UnexpectedShutdown(DateTime.UtcNow, 0, false)));
+        Assert.Equal((FindingStatus.Info, "once", 0), (once.Status, once.Variant, once.Impact));
+        AssertRenders(once);
         var twice = One(new UnexpectedRestartCheck(), WithShutdowns(new UnexpectedShutdown(DateTime.UtcNow, 0, true), new UnexpectedShutdown(DateTime.UtcNow, 0, false)));
-        Assert.Equal(FindingStatus.Problem, twice.Status);
+        Assert.Equal((FindingStatus.Problem, "power", 3), (twice.Status, twice.Variant, twice.Impact));
     }
 
     [Fact]

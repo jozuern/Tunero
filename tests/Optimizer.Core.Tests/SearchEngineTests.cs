@@ -162,10 +162,24 @@ public class SearchEngineTests
             Assert.DoesNotContain("{{", item.Title + item.Snippet, StringComparison.Ordinal);
         });
 
-    /// <summary>A summary with one text per variant shows the first that needs no fact of this PC.</summary>
-    [Fact]
-    public void VariantSummaryShowsATextWithoutFacts() =>
-        Assert.StartsWith("Checks whether Resizable BAR", SearchEngine.FindingItems("en").Single(i => i.ItemId == "A.rebar").Snippet, StringComparison.Ordinal);
+    /// <summary>
+    /// A summary whose problem text needs facts of this PC gives way to the first sentence on why it matters. The other
+    /// summaries are results: "We could not read ..." would be untrue for a check that never ran here.
+    /// </summary>
+    [Theory]
+    [InlineData("en", "Without Resizable BAR, the processor sees", "We could not")]
+    [InlineData("de", "Ohne Resizable BAR sieht der Prozessor", "Wir konnten")]
+    public void ASummaryThatNeedsFactsGivesWayToWhyItMatters(string lang, string start, string unread)
+    {
+        var items = SearchEngine.FindingItems(lang).ToList();
+        Assert.StartsWith(start, items.Single(i => i.ItemId == "A.rebar").Snippet, StringComparison.Ordinal);
+        Assert.All(items, i =>
+        {
+            Assert.InRange(i.Snippet.Length, 20, 320);
+            Assert.DoesNotContain(unread, i.Snippet, StringComparison.Ordinal);
+            Assert.DoesNotContain("[1]", i.Snippet, StringComparison.Ordinal);
+        });
+    }
 
     /// <summary>
     /// The NVIDIA settings and the DNS presets live on Graphics &amp; DNS: their results name that page, not the Tweaks page

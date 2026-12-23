@@ -23,12 +23,14 @@ Your memory is rated for {{rated}} MT/s but runs at {{configured}} MT/s, the spe
 ::: variant intelLocked
 Your memory runs at {{configured}} MT/s, the speed Intel specifies for your processor. Boards whose chipset has no memory overclocking, such as B460 and H470, cannot raise it with XMP.
 :::
-::: variant default
-Checks whether the memory runs at the speed printed in its part number, which usually needs XMP or EXPO in the BIOS.
-:::
 :::
 ::: status Unknown,Unsupported
-Checks whether the memory runs at the speed printed in its part number, which usually needs XMP or EXPO in the BIOS.
+::: if configured
+Your memory runs at {{configured}} MT/s. We do not know this model, so look at the sticker on the module: a higher number there usually means the fast profile is off.
+:::
+::: ifnot configured
+We could not compare your memory with its rating. Compare "Speed" in Task Manager > Performance > Memory with the number on the sticker of the module.
+:::
 :::
 
 ## Why it matters
@@ -61,27 +63,36 @@ No action needed.
 :::
 ::: status Problem,Info,Unknown
 ::: variant default,laptop,intelMaybe
-1. **BitLocker:** before you change BIOS settings, check whether BitLocker or device encryption is on. If so, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [7][8].
-2. Restart into the BIOS: **Settings > System > Recovery > Advanced startup > Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") [6]. Many PCs also open it when you press **Del** or **F2** during start.
+::: status Unknown
+Only if the number on the module is higher than the speed the memory runs at:
+:::
+::: include recoveryKey 7 8
+1. Restart into the BIOS: **Settings > System > Recovery > Advanced startup > Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") [6].
+::: if biosKey
+   On this PC, pressing **{{biosKey}}** during the start opens it too.
+:::
+::: ifnot biosKey
+   Many PCs also open it when you press **Del** or **F2** during the start.
+:::
 ::: variant laptop
-3. Look for a memory profile setting (**XMP** or **EXPO**). Most laptops have none, and then there is nothing to change.
+1. Look for a memory profile setting (**XMP** or **EXPO**). Most laptops have none, and then there is nothing to change.
 :::
 ::: variant default,intelMaybe
 ::: if menuPath
-3. On your {{board}}: **{{menuPath}}**.
+1. On your {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
    This path is not yet checked against the manual for your board. Menu names differ between boards and BIOS versions, so search for the setting by name if the path does not match.
 :::
 :::
 ::: ifnot menuPath
-3. Look for the memory profile setting: **XMP**, **EXPO**, **DOCP** or **A-XMP**, usually on the overclocking or "Tweaker" page.
+1. Look for the memory profile setting: **XMP**, **EXPO**, **DOCP** or **A-XMP**, usually on the overclocking or "Tweaker" page.
 :::
 :::
 ::: variant intelMaybe
    If the board offers no such setting with your 10th generation processor, there is nothing to change.
 :::
-4. Select the first profile, save and exit (usually **F10**).
-5. The first start can take longer while the board trains the memory. If the PC does not start or crashes, update the BIOS first, or try the second profile. If it stays unstable, turn the profile off again: a stable PC at standard speed is better than an unstable fast one.
+1. Select the first profile, save and exit (usually **F10**).
+1. The first start can take longer while the board trains the memory. If the PC does not start or crashes, update the BIOS first, or try the second profile. If it stays unstable, turn the profile off again: a stable PC at standard speed is better than an unstable fast one.
 :::
 :::
 
@@ -96,7 +107,7 @@ Run the scan again. Current speed should equal the rated speed. Task Manager > P
 5. https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html
 6. https://support.microsoft.com/en-us/windows/experience/enable-virtualization-on-windows
 7. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-8. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+8. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
 9. https://www.intel.com/content/www/us/en/products/sku/133332/intel-b360-chipset/specifications.html
 10. https://www.intel.com/content/www/us/en/products/sku/133284/intel-h370-chipset/specifications.html
 11. https://www.intel.com/content/www/us/en/products/sku/201841/intel-b460-chipset/specifications.html

@@ -64,6 +64,7 @@ public static partial class DocLint
                 continue;
             }
             issues.AddRange(Check(page, DocHeadings.FindingRequired[lang], [DocHeadings.Generated[lang]]));
+            issues.AddRange(CheckResultPage(page));
         }
 
         // Every label key used must exist in both languages.
@@ -120,25 +121,71 @@ public static partial class DocLint
             yield return new LintIssue(page.Id, lang, $"source {n} is listed but the text never cites [{n}]");
     }
 
+    /// <summary>
+    /// Rules for the page of a check. A summary states a result, never what the check is for ("Checks that ..."), and a
+    /// check that stopped, which has no values and no variant, has one too. Every goal gets a text where one does. The Fix
+    /// button is only named where the row can have it.
+    /// </summary>
+    public static IEnumerable<LintIssue> CheckResultPage(DocPage page)
+    {
+        var lang = page.Language;
+        var summary = page.Section(DocHeadings.Summary(lang))?.Body ?? "";
+        var none = new Dictionary<string, string>();
+        var unread = Text(summary, FindingStatus.Unknown, null, none, DocStore.DefaultGoal);
+        if (unread.Length == 0 || unread.Contains("{{", StringComparison.Ordinal))
+            yield return new LintIssue(page.Id, lang, "the summary has no text without values for a check that could not run (status Unknown, variant default)");
+
+        var purpose = lang == "de" ? PurposeDePattern() : PurposeEnPattern();
+        var everything = string.Join("\n", page.Sections.Select(s => s.Body));
+        var allSet = IfPattern().Matches(everything).Select(m => m.Groups[1].Value).Where(p => p != "fix").Distinct().ToDictionary(p => p, _ => "x");
+        var button = lang == "de" ? "**Beheben**" : "**Fix**";
+        foreach (var status in Enum.GetValues<FindingStatus>())
+        foreach (var variant in Variants(everything))
+        foreach (var goal in DocStore.Goals)
+        foreach (var values in new[] { none, allSet })
+        {
+            var text = Text(summary, status, variant, values, goal);
+            var where = $"status {status}, variant {variant ?? "default"}, goal {goal}";
+            if (status is FindingStatus.Ok or FindingStatus.Unknown && purpose.IsMatch(text))
+                yield return new LintIssue(page.Id, lang, $"the summary says what the check is for, not what it found ({where})");
+            foreach (var section in page.Sections)
+                if (goal != DocStore.DefaultGoal && Text(section.Body, status, variant, values, goal).Length == 0
+                    && Text(section.Body, status, variant, values, DocStore.DefaultGoal).Length > 0)
+                    yield return new LintIssue(page.Id, lang, $"'## {section.Heading}' has a text for gaming and none here ({where})");
+            if (Text(everything, status, variant, values, goal).Contains(button, StringComparison.Ordinal))
+                yield return new LintIssue(page.Id, lang, $"names the {button} button outside '::: if fix': the row can be without it ({where})");
+        }
+        foreach (var goal in GoalPattern().Matches(everything).SelectMany(m => m.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries)).Distinct().Where(g => !DocStore.Goals.Contains(g)))
+            yield return new LintIssue(page.Id, lang, $"unknown goal '{goal}' (known: {string.Join(", ", DocStore.Goals)})");
+
+        static string Text(string body, FindingStatus status, string? variant, IReadOnlyDictionary<string, string> values, string goal) =>
+            DocStore.ApplyBlocks(body, new Finding { Id = "lint", Kind = FindingKind.Finding, Status = status, Variant = variant, Params = values }, goal).Trim();
+    }
+
+    /// <summary>Every variant a text names, and none.</summary>
+    internal static IReadOnlyList<string?> Variants(string body) =>
+        VariantPattern().Matches(body)
+            .SelectMany(m => m.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            .Where(v => v != "default").Distinct().Cast<string?>().Append(null).ToList();
+
     private static string StripDirectives(string body) =>
         string.Join("\n", body.Split('\n').Where(l => !l.TrimStart().StartsWith(":::", StringComparison.Ordinal)));
 
     /// <summary>
-    /// Returns the text shown for every status × variant combination (each is shown alone in the UI), once without and
-    /// once with every ":::if" value set, so conditional text counts towards the length too.
+    /// Returns the text shown for every status × variant × goal combination (each is shown alone in the UI), once without
+    /// and once with every ":::if" value set, so conditional text counts towards the length too.
     /// </summary>
     private static IEnumerable<string> SplitVariants(string body)
     {
-        var variants = VariantPattern().Matches(body)
-            .SelectMany(m => m.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
-            .Distinct().Cast<string?>().Append(null).ToList();
+        var variants = Variants(body);
         var allSet = IfPattern().Matches(body).Select(m => m.Groups[1].Value).Distinct().ToDictionary(p => p, _ => "x");
         foreach (var parameters in new[] { new Dictionary<string, string>(), allSet })
         foreach (var status in Enum.GetValues<FindingStatus>())
         foreach (var v in variants)
+        foreach (var goal in DocStore.Goals)
         {
             var finding = new Finding { Id = "lint", Kind = FindingKind.Finding, Status = status, Variant = v, Params = parameters };
-            yield return DocStore.ApplyBlocks(body, finding);
+            yield return DocStore.ApplyBlocks(body, finding, goal);
         }
     }
 
@@ -191,6 +238,15 @@ public static partial class DocLint
 
     [GeneratedRegex(@":::\s*if(?:not)?\s+(\w+)")]
     private static partial Regex IfPattern();
+
+    [GeneratedRegex(@":::\s*goal\s+([\w,\s]+?)\s*$", RegexOptions.Multiline)]
+    private static partial Regex GoalPattern();
+
+    [GeneratedRegex(@"^(Checks|Shows|Compares|Counts|Measures|Lists)\b")]
+    private static partial Regex PurposeEnPattern();
+
+    [GeneratedRegex(@"^(Prüft|Zeigt|Vergleicht|Zählt|Misst|Listet|Sucht)\b")]
+    private static partial Regex PurposeDePattern();
 
     [GeneratedRegex(@"\{\{\w+\}\}")]
     private static partial Regex PlaceholderPattern();

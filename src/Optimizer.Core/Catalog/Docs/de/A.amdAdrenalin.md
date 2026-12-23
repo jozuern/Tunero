@@ -1,11 +1,11 @@
 # AMD-Software-Einstellungen fürs Spielen
 
 ## Zusammenfassung
-::: status Info
-Diese Einstellungen in AMD Software: Adrenalin Edition sind beim Spielen auf der {{gpu}} wichtig. Tunero erklärt sie, ändern musst du sie selbst in AMD Software.
+::: if gpu
+AMD Software hat Einstellungen, die beim Spielen auf der {{gpu}} wichtig sind, vor allem FreeSync und Anti-Lag. Tunero kann sie nicht lesen, sieh also einmal selbst nach.
 :::
-::: status Ok,Unknown,Problem,Unsupported
-Empfohlene Einstellungen in AMD Software fürs Spielen.
+::: ifnot gpu
+Wir konnten nicht prüfen, ob AMD Software zu diesem PC passt.
 :::
 
 ## Warum das wichtig ist
@@ -15,13 +15,14 @@ Manche Radeon-Funktionen tauschen Bildqualität oder FPS gegen weniger Verbrauch
 Wir haben eine dedizierte Radeon-Grafikkarte gefunden. Workstation-Karten (Radeon Pro, FirePro, Instinct) lassen wir aus, denn die Schritte gelten für AMD Software: Adrenalin Edition.
 
 ## So behebst du es
-1. Öffne **AMD Software: Adrenalin Edition > Gaming > Grafik** (global oder pro Spiel). Die Menünamen können sich je nach Treiberversion unterscheiden.
-2. **Radeon Anti-Lag:** Ein. Laut AMD senkt es den Input-Lag, wenn die GPU bremst, indem es die CPU-Arbeit zeitlich auf die GPU abstimmt [1].
+Die Menünamen können sich je nach Treiberversion unterscheiden.
+
+1. **Gaming > Anzeige:** Schalte **AMD FreeSync** ein, wenn dein Monitor es unterstützt.
+2. **Gaming > Grafik > Radeon Anti-Lag:** Ein. Laut AMD senkt es den Input-Lag, wenn die Grafikkarte bremst [1].
 3. **Radeon Chill:** Aus, außer du willst die Framerate für weniger Wärme und Lautstärke begrenzen. Anti-Lag und Chill können nicht gleichzeitig an sein [1].
-4. **Radeon Boost:** Aus, wenn dir die niedrigere Auflösung bei schnellen Bewegungen auffällt. Boost erhöht die Framerate, indem es in Bewegung mit geringerer Auflösung rendert.
-5. **Auf vertikale Aktualisierung warten:** „Aus, außer von der Anwendung festgelegt“, und **Enhanced Sync** aus, wenn du mit FreeSync Ruckler siehst.
-6. **Gaming > Anzeige:** Schalte **AMD FreeSync** für einen FreeSync-Monitor ein.
-7. **Aufnahme und Streaming:** Schalte die Sofortwiederholung ab, wenn du sie nicht nutzt; sie nimmt im Hintergrund auf.
+4. **Radeon Boost:** Aus, wenn dir die niedrigere Auflösung bei schnellen Bewegungen auffällt.
+5. **Auf vertikale Aktualisierung warten:** „Aus, außer von der Anwendung festgelegt“. Schalte **Enhanced Sync** aus, wenn du mit FreeSync Ruckler siehst.
+6. **Aufnahme und Streaming:** Schalte die Sofortwiederholung ab, wenn du sie nicht nutzt. Sie nimmt im Hintergrund auf.
 
 ## So prüfst du die Behebung
 AMD Software zeigt die aktiven Werte pro Spiel. Der Benchmark auf der Seite Zustand misst die Wirkung.

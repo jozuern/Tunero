@@ -89,7 +89,11 @@ public sealed class MixedMemoryCheck : IPhysicalHardwareCheck
     }
 }
 
-/// <summary>A.unexpectedRestarts: Kernel-Power event 41 in the last 30 days (crash, power loss or forced power off).</summary>
+/// <summary>
+/// A.unexpectedRestarts: Kernel-Power event 41 in the last 30 days (crash, power loss or forced power off). A problem from
+/// two events on, or with any Stop error. One event without a Stop error (variant "once") is a note: a power cut is enough
+/// for it, and nobody can fix one that happened. With the power button held down it was the user's own action: passed.
+/// </summary>
 public sealed class UnexpectedRestartCheck : IFindingCheck
 {
     public const string Id = "A.unexpectedRestarts";
@@ -99,19 +103,19 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
     {
         var events = p.Extras?.UnexpectedShutdowns;
         var stop = events?.FirstOrDefault(e => e.BugcheckCode != 0);
-        // One shutdown with the power button held down and no Stop error is a user action (a hang ended by hand, a
-        // forced power off): information, not a stability problem.
-        var oneForcedOff = events is { Count: 1 } && events[0] is { BugcheckCode: 0, PowerButton: true };
-        var status = events is null ? FindingStatus.Unknown : events.Count == 0 ? FindingStatus.Ok : oneForcedOff ? FindingStatus.Info : FindingStatus.Problem;
+        var once = events is { Count: 1 } && stop is null;
+        var status = events is null ? FindingStatus.Unknown
+            : events.Count == 0 || once && events[0].PowerButton ? FindingStatus.Ok
+            : once ? FindingStatus.Info : FindingStatus.Problem;
         var last = events?.FirstOrDefault();
         yield return new Finding
         {
             Id = Id,
             Kind = FindingKind.Advisor,
             Status = status,
-            Variant = status is not (FindingStatus.Problem or FindingStatus.Info) ? null : stop is not null ? "stop" : "power",
+            Variant = events is null or { Count: 0 } ? null : once ? "once" : stop is not null ? "stop" : "power",
+            Impact = once ? 0 : 3,
             Severity = events is { Count: > 0 } ? SeverityOf(events) : null,
-            Impact = 3,
             Effects = [Effect.Stability],
             Facts = events is null
                 ? []

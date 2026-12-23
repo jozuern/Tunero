@@ -51,6 +51,9 @@ public sealed record HardwareProfile
 
 public sealed record SystemInfo(string Manufacturer, string Model, IReadOnlyList<int> ChassisTypes, bool HasBattery, bool LidPresent, bool HypervisorPresent)
 {
+    /// <summary>The product family ("Legion 7 16ACHg6"): Lenovo's model is only a type code such as 82L5.</summary>
+    public string Family { get; init; } = "";
+
     private static readonly HashSet<int> LaptopChassis = [8, 9, 10, 11, 14, 30, 31, 32];
     public bool IsLaptop => HasBattery && (LidPresent || ChassisTypes.Any(LaptopChassis.Contains));
 
@@ -249,6 +252,23 @@ public sealed record EdidInfo(string ManufacturerId, ushort ProductCode, string?
 // ---------------- Firmware & security ----------------
 public enum PartitionStyle { Unknown, Mbr, Gpt }
 
+/// <summary>BitLocker or device encryption on the Windows drive.</summary>
+public enum DriveEncryption
+{
+    /// <summary>Not read: it needs administrator rights, and the drive can be in a state Windows does not name.</summary>
+    Unknown,
+    Off,
+
+    /// <summary>Encrypted and protected: Windows can ask for the recovery key after a change in the BIOS.</summary>
+    On,
+
+    /// <summary>
+    /// Encrypted (or on the way in or out) while the key lies open on the drive: the protection is paused, or device
+    /// encryption waits for a Microsoft account. It can become <see cref="On"/> at any restart.
+    /// </summary>
+    NotProtected,
+}
+
 public sealed record FirmwareInfo(
     bool IsUefi,
     TriState SecureBoot,
@@ -277,6 +297,9 @@ public sealed record FirmwareInfo(
 
     /// <summary>TPM maker id (Win32_Tpm.ManufacturerIdTxt, "AMD" for fTPM); null when not elevated or unknown.</summary>
     public string? TpmManufacturer { get; init; }
+
+    /// <summary>The state of the Windows drive's encryption. Never the recovery key or its id: the app does not ask for them.</summary>
+    public DriveEncryption SystemDriveEncryption { get; init; }
 }
 
 // ---------------- Power ----------------

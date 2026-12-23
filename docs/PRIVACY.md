@@ -36,6 +36,8 @@ The scan reads which games are installed from the lists of the launchers (Steam,
 
 The Wi-Fi check reads the band of the connected Wi-Fi network through the Windows Wi-Fi API. Windows gives desktop apps this information only when location access is allowed for them, and may ask you the first time ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes)). Without that permission the check shows "could not be checked". The information stays on your PC.
 
+The scan reads whether your Windows drive is encrypted (BitLocker or device encryption), so that the steps before a change in the BIOS can remind you of the recovery key. It never reads the recovery key or its ID. The answer stays on your PC; System info shows it, and Copy there puts it on your clipboard with the rest.
+
 ---
 
 # Datenschutz
@@ -73,3 +75,5 @@ Die Speicheranalyse (Seite Speicher) läuft auf deinem PC und sendet nichts. Ana
 Der Scan liest aus den Listen der Launcher (Steam, Xbox-App, Epic Games, GOG, Ubisoft Connect, EA-App, Riot, Battle.net, Rockstar), welche Spiele installiert sind, und aus den Einstellungen von OBS Studio den Aufnahmeordner. Er liest nur Namen und Ordner, keine Konten und keinen Stream-Schlüssel, und sendet nichts.
 
 Die WLAN-Prüfung liest das Frequenzband des verbundenen WLANs über die Windows-WLAN-Schnittstelle. Windows gibt Desktop-Apps diese Information nur, wenn der Standortzugriff für sie erlaubt ist, und fragt beim ersten Mal eventuell nach ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes)). Ohne diese Erlaubnis zeigt die Prüfung „nicht prüfbar“. Die Information bleibt auf deinem PC.
+
+Der Scan liest, ob dein Windows-Laufwerk verschlüsselt ist (BitLocker oder Geräteverschlüsselung), damit die Schritte vor einer Änderung im BIOS dich an den Wiederherstellungsschlüssel erinnern können. Den Schlüssel und seine ID liest er nie. Die Antwort bleibt auf deinem PC. Systeminfo zeigt sie, und Kopieren dort legt sie mit dem Rest in die Zwischenablage.

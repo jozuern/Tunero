@@ -26,6 +26,7 @@ public sealed class CatalogData
     public required RamCatalog Ram { get; init; }
     public required AntiCheatCatalog AntiCheat { get; init; }
     public required BiosCatalog Bios { get; init; }
+    public required SystemsCatalog Systems { get; init; }
     public required StorageCatalog Storage { get; init; }
     public required ExtrasCatalog Extras { get; init; }
     public required GameCatalog Games { get; init; }
@@ -35,6 +36,7 @@ public sealed class CatalogData
     public required Tools.FeatureCatalog Features { get; init; }
     public required Profiles.ProfileCatalog Profiles { get; init; }
     public required NotIncludedCatalog NotIncluded { get; init; }
+    public required Findings.FindingGuide Guide { get; init; }
     public required Media.MediaImageCatalog MediaImages { get; init; }
     public required Media.MediaPresetCatalog MediaPresets { get; init; }
 
@@ -50,10 +52,12 @@ public sealed class CatalogData
         Ram = Read<RamCatalog>("ram.json"),
         AntiCheat = Read<AntiCheatCatalog>("anticheat.json"),
         Bios = Read<BiosCatalog>("bios.json"),
+        Systems = Read<SystemsCatalog>("systems.json"),
         Storage = Read<StorageCatalog>("storage.json"),
         Extras = Read<ExtrasCatalog>("extras.json"),
         Games = Read<GameCatalog>("games.json"),
         NotIncluded = Read<NotIncludedCatalog>("notincluded.json"),
+        Guide = Read<Findings.FindingGuide>("findings.json"),
         MediaImages = Read<Media.MediaImageCatalog>("mediaimages.json"),
         MediaPresets = Read<Media.MediaPresetCatalog>("mediapresets.json"),
     };

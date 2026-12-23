@@ -637,7 +637,10 @@ public sealed class LaptopPanelCheck : IFindingCheck
     }
 }
 
-/// <summary>Advisor: Intel Application Optimization (APO) on supported K processors. Information with the setup steps.</summary>
+/// <summary>
+/// Advisor: Intel Application Optimization (APO) on supported K processors. Information with the setup steps while its
+/// driver was not found; with the driver there is nothing to do, so that result counts as passed.
+/// </summary>
 public sealed class ApoCheck : IFindingCheck
 {
     public const string Id = "A.apo";
@@ -651,7 +654,7 @@ public sealed class ApoCheck : IFindingCheck
         {
             Id = Id,
             Kind = FindingKind.Advisor,
-            Status = FindingStatus.Info,
+            Status = dtt ? FindingStatus.Ok : FindingStatus.Info,
             Variant = dtt ? "dttFound" : "dttNotFound",
             Impact = 2,
             Effects = [Effect.Fps, Effect.Lows],
@@ -737,7 +740,7 @@ public sealed class AmdFtpmCheck : IFindingCheck
             Params = new Dictionary<string, string>
             {
                 ["board"] = p.Firmware?.Board ?? "",
-                ["supportUrl"] = BiosAgeCheck.SupportUrl(c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer)),
+                ["supportUrl"] = Docs.CommonParams.SupportPage(p, c),
             },
         };
     }
@@ -822,7 +825,11 @@ public sealed class RyzenMemoryCheck : IPhysicalHardwareCheck
     }
 }
 
-/// <summary>Advisor: BIOS older than a year (information; newer releases carry microcode, AGESA and stability fixes).</summary>
+/// <summary>
+/// Advisor: the BIOS date. Older than a year (variant "old") is a fact, not a fault, so it counts as passed: an important
+/// fix that is missing has a check of its own (microcode, AMD fTPM, Secure Boot certificates), and a note that never goes
+/// away on almost every PC hid the ones that matter.
+/// </summary>
 public sealed class BiosAgeCheck : IPhysicalHardwareCheck
 {
     public const string Id = "A.biosAge";
@@ -834,25 +841,16 @@ public sealed class BiosAgeCheck : IPhysicalHardwareCheck
     /// <param name="today">Clock for tests; default: the local date.</param>
     public BiosAgeCheck(Func<DateTime>? today = null) => _today = today ?? (() => DateTime.Today);
 
-    public static string SupportUrl(string? vendor) => vendor switch
-    {
-        "ASUS" => "https://www.asus.com/support/download-center/",
-        "MSI" => "https://www.msi.com/support",
-        "Gigabyte" => "https://www.gigabyte.com/Support/Consumer",
-        "ASRock" => "https://www.asrock.com/support/index.asp",
-        _ => "",
-    };
-
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         if (p.Firmware?.BiosDate is not { } date) yield break;
         var age = (int)(_today() - date.Date).TotalDays;
-        var vendor = c.Bios.NormalizeVendor(p.Firmware.BoardManufacturer);
         yield return new Finding
         {
             Id = Id,
             Kind = FindingKind.Advisor,
-            Status = age > MaxAgeDays ? FindingStatus.Info : FindingStatus.Ok,
+            Status = FindingStatus.Ok,
+            Variant = age > MaxAgeDays ? "old" : null,
             Impact = 1,
             Effects = [Effect.Stability],
             Facts =
@@ -865,14 +863,14 @@ public sealed class BiosAgeCheck : IPhysicalHardwareCheck
             Params = new Dictionary<string, string>
             {
                 ["board"] = p.Firmware.Board,
-                ["supportUrl"] = SupportUrl(vendor),
+                ["supportUrl"] = Docs.CommonParams.SupportPage(p, c),
                 ["laptop"] = p.IsLaptop ? "yes" : "",
             },
         };
     }
 }
 
-/// <summary>Advisor: desktop with the integrated GPU enabled but unused (no display on it). Information only.</summary>
+/// <summary>Advisor: desktop with the integrated GPU enabled but unused (no display on it). It costs nothing, so the check passes.</summary>
 public sealed class IgpuUnusedCheck : IFindingCheck
 {
     public const string Id = "A.igpuUnused";
@@ -891,7 +889,7 @@ public sealed class IgpuUnusedCheck : IFindingCheck
         {
             Id = Id,
             Kind = FindingKind.Advisor,
-            Status = FindingStatus.Info,
+            Status = FindingStatus.Ok,
             Impact = 0,
             Effects = [Effect.None],
             Facts =
@@ -974,7 +972,7 @@ public sealed class StartupCountCheck : IFindingCheck
 /// <summary>
 /// F23: throttling under load, from the last throttle check on the Health page. CPU: guaranteed performance below 100 %
 /// in more than 10 % of busy samples. GPU: thermal limit is a problem; the power limit is normal for graphics cards under
-/// full load and only information.
+/// full load, so a run that only met it has passed.
 /// </summary>
 public sealed class ThrottleCheck : IFindingCheck
 {
@@ -993,7 +991,7 @@ public sealed class ThrottleCheck : IFindingCheck
         var gpuThermal = t.GpuThermal;
         // Without enough processor load the run says nothing about the processor: not "no throttling".
         var status = t.CpuThrottled || gpuThermal || t.GpuSlowdown ? FindingStatus.Problem
-            : t.GpuPower || !t.CpuJudged ? FindingStatus.Info : FindingStatus.Ok;
+            : !t.CpuJudged ? FindingStatus.Info : FindingStatus.Ok;
         // An old measurement says little about today (dust, a new cooler, another season): shown, but not as a problem.
         var stale = DateTimeOffset.Now - t.Measured > MaxAge;
         if (stale && status == FindingStatus.Problem) status = FindingStatus.Info;
@@ -1004,7 +1002,8 @@ public sealed class ThrottleCheck : IFindingCheck
             Kind = FindingKind.Finding,
             Status = status,
             Variant = stale ? Stale : t.CpuThrottled ? "cpu" : gpuThermal ? "gpuThermal" : t.GpuSlowdown ? "gpuSlowdown"
-                : t.GpuPower ? "gpuPower" : !t.CpuJudged ? "noLoad" : null,
+                // The missing half of the check before the normal power limit, or "passed" would hide it.
+                : !t.CpuJudged ? "noLoad" : t.GpuPower ? "gpuPower" : null,
             Severity = status == FindingStatus.Problem ? SeverityOf(t) : null,
             Impact = 4,
             Effects = [Effect.Fps, Effect.Lows],

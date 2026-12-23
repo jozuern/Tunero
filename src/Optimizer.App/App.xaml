@@ -535,6 +535,8 @@
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding MetaText}" Margin="0,4,0,0" />
                             <!-- Why a result the user ignored is back -->
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding ShownAgainText}" Margin="0,4,0,0" Visibility="{Binding ShownAgainText, Converter={StaticResource NullToVisibility}}" />
+                            <!-- Where the fix happens, how long it takes, what it costs: "one click" and "buy a part" looked alike -->
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding EffortText}" Margin="0,4,0,0" Visibility="{Binding EffortText, Converter={StaticResource NullToVisibility}}" />
                         </StackPanel>
                     </ui:CardControl.Header>
                     <!-- In a list with a Fix button, the button has a place of its own on every row, so the rating marks stand in one column -->

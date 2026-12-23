@@ -132,6 +132,6 @@ public sealed class VisitTextTests : IDisposable
         var row = new FindingItemViewModel(LowSpace, "en") { ShownAgainText = VisitText.ShownAgain(null, Now) };
         // Spoken with the row, not only written under it.
         Assert.EndsWith(". Shown again: it got worse since you ignored it.", row.HelpText, StringComparison.Ordinal);
-        Assert.Equal(row.MetaText, new FindingItemViewModel(LowSpace, "en").HelpText);
+        Assert.DoesNotContain("Shown again", new FindingItemViewModel(LowSpace, "en").HelpText, StringComparison.Ordinal);
     }
 }

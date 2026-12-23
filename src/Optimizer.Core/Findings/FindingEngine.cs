@@ -76,6 +76,7 @@ public sealed class FindingEngine(CatalogData catalog, Actions.IRegistryRoots? r
     public static IReadOnlyList<Finding> Evaluate(HardwareProfile profile, IEnumerable<IFindingCheck> checks, CatalogData catalog)
     {
         var results = new List<Finding>();
+        var common = Docs.CommonParams.For(profile, catalog);
         var virtualMachine = profile.System?.IsVirtualMachine == true;
         foreach (var check in checks)
         {
@@ -90,17 +91,21 @@ public sealed class FindingEngine(CatalogData catalog, Actions.IRegistryRoots? r
                 results.Add(new Finding { Id = check.DocIds.FirstOrDefault() ?? check.GetType().Name, Kind = check.Kind, Status = FindingStatus.Unknown });
             }
         }
-        return Sort(results);
+        // The values every page can use (the board, whether the drive is encrypted) come from here, not from each check.
+        return Sort(results.Select(f => f with { Params = Docs.CommonParams.Under(common, f.Params) }));
     }
 
-    /// <summary>Problems first (critical first, then by ⚡), then Unknown, Info, Unsupported, OK.</summary>
+    /// <summary>
+    /// Problems first (critical first, then by ⚡), then Info, Unknown, Unsupported, OK. A check that could not be read found
+    /// nothing: above the notes it looked like the worst result of the PC.
+    /// </summary>
     public static IReadOnlyList<Finding> Sort(IEnumerable<Finding> findings) =>
         findings
             .OrderBy(f => f.Status switch
             {
                 FindingStatus.Problem => 0,
-                FindingStatus.Unknown => 1,
-                FindingStatus.Info => 2,
+                FindingStatus.Info => 1,
+                FindingStatus.Unknown => 2,
                 FindingStatus.Unsupported => 3,
                 _ => 4,
             })
@@ -110,20 +115,30 @@ public sealed class FindingEngine(CatalogData catalog, Actions.IRegistryRoots? r
             .ToList();
 }
 
+/// <summary>What one problem takes off the score.</summary>
+public sealed record ScorePart(Finding Finding, int Points);
+
 /// <summary>
-/// Gaming Readiness score: computed only from findings, weighted by ⚡. Tweaks never add points, and game access and
-/// security prerequisites (findings whose only effect is a prerequisite for anti-cheats) never count.
+/// Gaming Readiness score: computed only from findings, weighted by ⚡. Tweaks never add points, and game access,
+/// security prerequisites and stability (findings whose only effect is one of the two) never count: a power cut three weeks
+/// ago says nothing about how ready the PC is for games. Outside the gaming profiles a finding's effect is the profile's
+/// goal (<see cref="Profiles.ProfileView.Findings"/>), so there every problem the profile lists counts.
 /// </summary>
 public static class ReadinessScore
 {
     public static int Weight(int impact) => impact switch { >= 5 => 20, 4 => 12, 3 => 7, 2 => 3, 1 => 1, _ => 0 };
 
-    public static int Compute(IEnumerable<Finding> findings)
-    {
-        var penalty = findings
-            .Where(f => f.Kind != FindingKind.GameAccess && f.Status == FindingStatus.Problem)
-            .Where(f => !(f.Effects.Count > 0 && f.Effects.All(e => e == Effect.Prerequisite)))
-            .Sum(f => f.Critical ? 20 : Weight(f.Impact ?? 0));
-        return Math.Clamp(100 - penalty, 0, 100);
-    }
+    public static int Compute(IEnumerable<Finding> findings) => Math.Clamp(100 - Parts(findings).Sum(p => p.Points), 0, 100);
+
+    /// <summary>
+    /// The calculation behind the number, the largest deduction first: 100 minus these points, never below 0. The window and
+    /// a report show it from here, so what they list always adds up to the score.
+    /// </summary>
+    public static IReadOnlyList<ScorePart> Parts(IEnumerable<Finding> findings) =>
+        findings.Where(Counts).Select(f => new ScorePart(f, f.Critical ? 20 : Weight(f.Impact ?? 0))).Where(p => p.Points > 0)
+            .OrderByDescending(p => p.Points).ToList();
+
+    private static bool Counts(Finding f) =>
+        f.Kind != FindingKind.GameAccess && f.Status == FindingStatus.Problem
+        && !(f.Effects.Count > 0 && f.Effects.All(e => e is Effect.Prerequisite or Effect.Stability));
 }

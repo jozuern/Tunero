@@ -2,14 +2,14 @@
 
 ## Zusammenfassung
 ::: status Problem
-Ein installierter Anti-Cheat ({{antiCheats}}) braucht eine Sicherheitsfunktion, die auf diesem PC aus ist. Seine Spiele starten erst, wenn sie an ist.
+Ein installierter Anti-Cheat ({{antiCheats}}) braucht etwas, das auf diesem PC aus ist oder fehlt: {{missing}}. Vorher starten seine Spiele nicht.
 :::
 ::: status Info
 ::: variant sometimes
-Alle Pflichtfunktionen sind an. Mit {{antiCheats}} kann je nach Spiel, Modus oder Konto mehr nötig sein: UEFI-Start, Secure Boot, TPM 2.0, VBS, Speicherintegrität, IOMMU. Details siehe unten.
+Alles, was deine Spiele immer brauchen, ist an. Je nach Spiel, Modus oder Konto kann mit {{antiCheats}} auch das nötig sein: {{optional}}.
 :::
 ::: variant baseline
-UEFI-Start, Secure Boot oder TPM 2.0 fehlt. Spiele mit strengen Anti-Cheats (Valorant, FACEIT, Battlefield 6, Call of Duty) starten nicht.
+Auf diesem PC aus oder nicht vorhanden: {{missing}}. Spiele mit strengen Anti-Cheats (Valorant, FACEIT, Battlefield 6, Call of Duty) starten nicht.
 :::
 :::
 ::: status Ok
@@ -21,7 +21,7 @@ Alle Sicherheitsfunktionen, die die installierten Anti-Cheats verlangen, sind an
 :::
 :::
 ::: status Unknown,Unsupported
-Zeigt die Sicherheitsfunktionen, die Kernel-Anti-Cheats vor dem Spielstart prüfen. Es geht um den Zugang zu Spielen, nicht um FPS.
+Wir konnten nicht jede Sicherheitsfunktion lesen, die Anti-Cheats vor dem Spielstart prüfen. In den Details siehst du, welche unbekannt ist.
 :::
 
 ## Warum das wichtig ist
@@ -46,18 +46,71 @@ Den Dienstnamen, an dem wir Javelin erkennen, haben wir noch nicht bestätigt. D
 Wir lesen den Firmware-Typ (UEFI oder Legacy), den Secure-Boot-Status, die TPM-Version, den Status der virtualisierungsbasierten Sicherheit und der Speicherintegrität (`Win32_DeviceGuard`) [14], die IOMMU-Unterstützung (den DMA-Schutz, den Windows für die virtualisierungsbasierte Sicherheit meldet) [14] und den Partitionsstil des Systemdatenträgers aus. Installierte Anti-Cheats erkennen wir an ihrer Dienst- und Treiberregistrierung, deshalb finden wir Vanguard auch im Modus „bei Bedarf“. IOMMU kann auch an sein, ohne dass Windows DMA-Schutz meldet. „Unbekannt“ ist dort also kein Problem. Kann Windows den Status der virtualisierungsbasierten Sicherheit nicht melden, gilt die Speicherintegrität als unbekannt und nicht als aus. Dasselbe gilt für die Anti-Cheats, wenn sich die installierte Software nicht auslesen ließ.
 
 ## So behebst du es
-1. **BitLocker:** Ist BitLocker oder die Geräteverschlüsselung aktiv, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft liegt er in deinem Microsoft-Konto. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [15][16].
+::: status Ok
+Nichts zu tun.
+:::
+::: variant sometimes
+Alles, was deine Spiele immer brauchen, ist an. Schalte das nur ein, wenn ein Spiel danach fragt: **{{optional}}**.
+:::
+::: if missing
+::: if missingOne
+Auf diesem PC fehlt nur eins: **{{missing}}**. Lass alles andere, wie es ist.
+:::
+::: ifnot missingOne
+Auf diesem PC fehlt: **{{missing}}**. Lass alles andere, wie es ist.
+:::
+::: if optional
+Manche Spiele, Modi oder Konten verlangen außerdem: {{optional}}. Schalte das nur ein, wenn ein Spiel danach fragt.
+:::
+:::
+::: if unread
+Dazu hat Windows uns nichts gesagt: **{{unread}}**. Sieh erst nach, bevor du etwas änderst.
+:::
+::: status Unknown
+::: ifnot missing
+::: ifnot unread
+UEFI-Start, Secure Boot und TPM 2.0 sind an. Welche Anti-Cheats installiert sind, konnten wir nicht lesen. Wir wissen deshalb nicht, ob einer mehr verlangt.
+:::
+:::
+:::
+::: if biosStep
+::: include recoveryKey 15 16
+:::
+::: if missing_uefi
 ::: if mbr
-2. **UEFI und GPT:** Der Systemdatenträger nutzt MBR. Prüfe ihn in einer Eingabeaufforderung, die du als Administrator öffnest, mit `mbr2gpt /validate /allowFullOS` und wandle ihn danach mit `mbr2gpt /convert /allowFullOS` um. Der BitLocker-Schutz muss dafür angehalten sein. Stelle das BIOS danach auf reines UEFI (CSM aus), sonst startet Windows nicht [12]. Sichere vorher deine Daten.
+1. **UEFI und GPT:** Sichere jetzt deine Dateien: Der nächste Befehl ändert die Aufteilung des Systemlaufwerks. Prüfe es in einer Eingabeaufforderung, die du als Administrator öffnest, mit `mbr2gpt /validate /allowFullOS` und wandle es danach mit `mbr2gpt /convert /allowFullOS` um. Ist das Laufwerk verschlüsselt, muss der Schutz dafür angehalten sein. Stelle das BIOS danach auf reines UEFI (CSM aus), sonst startet Windows nicht [12].
 :::
 ::: ifnot mbr
-2. **UEFI:** Schalte im BIOS **CSM** (Legacy-Start) ab, damit der PC im reinen UEFI-Modus startet.
+1. **UEFI:** Schalte im BIOS **CSM** (Legacy-Start) ab, damit der PC im reinen UEFI-Modus startet.
 :::
-3. **Secure Boot:** Stelle im BIOS auf der Seite für Start oder Sicherheit Secure Boot auf **Enabled** (bei ASUS-Mainboards: OS Type **Windows UEFI mode**). Manche Mainboards brauchen vorher „Install default Secure Boot keys“.
-4. **TPM 2.0:** Schalte im BIOS **Intel PTT** oder **AMD fTPM** ein, oft unter „Security“ oder „Trusted Computing“ [5].
-5. **Virtualisierung:** Schalte im BIOS **Intel Virtualization Technology (VT-x)** bzw. **SVM Mode** (AMD) ein. Speicherintegrität und VBS brauchen sie [6][13].
-6. **Speicherintegrität und VBS:** Windows-Sicherheit > Gerätesicherheit > **Details zur Kernisolierung** > **Speicherintegrität**, danach neu starten [13][14]. Die Speicherintegrität ist eine Funktion von VBS, damit schaltest du also auch VBS ein [14]. Manche Treiber vertragen sich nicht mit der Speicherintegrität und können Fehler oder selten einen Bluescreen verursachen [14].
-7. **IOMMU:** Schalte im BIOS **VT-d** (Intel) bzw. **IOMMU** / **AMD-Vi** (AMD) ein [5].
+:::
+::: if unread_uefi
+1. **UEFI (nicht lesbar):** Drücke Win+R und starte `msinfo32`. Bei „BIOS-Modus“ sollte „UEFI“ stehen.
+:::
+::: if missing_secureBoot
+1. **Secure Boot:** Stelle im BIOS auf der Seite für Start oder Sicherheit Secure Boot auf **Enabled** (bei ASUS-Mainboards: OS Type **Windows UEFI mode**). Manche Mainboards brauchen vorher „Install default Secure Boot keys“.
+:::
+::: if unread_secureBoot
+1. **Secure Boot (nicht lesbar):** Drücke Win+R und starte `msinfo32`. Bei „Sicherer Startzustand“ sollte „Ein“ stehen. Ist er aus, schalte Secure Boot im BIOS auf der Seite für Start oder Sicherheit ein.
+:::
+::: if missing_tpm2
+1. **TPM 2.0:** Schalte im BIOS **Intel PTT** oder **AMD fTPM** ein, oft unter „Security“ oder „Trusted Computing“ [5].
+:::
+::: if unread_tpm2
+1. **TPM 2.0 (nicht lesbar):** Drücke Win+R und starte `tpm.msc`. Dort sollte stehen, dass das TPM einsatzbereit ist, und als Spezifikationsversion 2.0. Wenn nicht, schalte im BIOS **Intel PTT** oder **AMD fTPM** ein [5].
+:::
+::: if virtualizationStep
+1. **Virtualisierung:** Schalte im BIOS **Intel Virtualization Technology (VT-x)** oder **SVM Mode** (AMD) ein. Speicherintegrität und VBS brauchen sie [6][13].
+:::
+::: if missing_hvci
+1. **Speicherintegrität und VBS:** Windows-Sicherheit > Gerätesicherheit > **Details zur Kernisolierung** > **Speicherintegrität**, danach neu starten [13][14]. Die Speicherintegrität ist eine Funktion von VBS, damit schaltest du also auch VBS ein [14]. Manche Treiber vertragen sich nicht mit der Speicherintegrität und können Fehler oder selten einen Bluescreen verursachen [14].
+:::
+::: if unread_hvci
+Fragt ein Spiel nach der **Speicherintegrität**: Ob sie an ist, hat Windows uns nicht gesagt. Du siehst es unter Windows-Sicherheit > Gerätesicherheit > **Details zur Kernisolierung** [13].
+:::
+::: if unread_iommu
+Fragt ein Spiel nach **IOMMU**: Ob sie an ist, sagt Windows nicht sicher. Im BIOS heißt sie **VT-d** (Intel), **IOMMU** oder **AMD-Vi** (AMD) und muss eingeschaltet sein [5].
+:::
 
 ## So prüfst du die Behebung
 Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv“ zeigen, TPM 2.0 und IOMMU „Verfügbar“ („Unbekannt“ ist dort kein Problem). Die Fehlercode-Seite des Anti-Cheats nennt die genaue Anforderung, die er prüft.
@@ -78,4 +131,4 @@ Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv�
 13. https://support.microsoft.com/de-de/windows/security/windows-security/device-security-in-the-windows-security-app
 14. https://learn.microsoft.com/de-de/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity
 15. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-16. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+16. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key

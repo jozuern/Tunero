@@ -11,7 +11,12 @@
 {{gpu}} runs with fewer PCIe lanes than its maximum. In laptops the graphics chip can be wired with fewer lanes by design.
 :::
 ::: variant default
-Checks that the graphics card uses all the PCIe lanes it supports, for example x16.
+::: status Ok
+{{gpu}} uses all the PCIe lanes it supports.
+:::
+::: status Unknown,Info,Unsupported
+Windows does not report the PCIe connection of this graphics card. The free tool GPU-Z shows it as the bus interface.
+:::
 :::
 
 ## Why it matters

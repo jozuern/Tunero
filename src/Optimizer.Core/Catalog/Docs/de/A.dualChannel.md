@@ -8,11 +8,21 @@ Es steckt nur ein Speichermodul. Der RAM läuft deshalb im Single-Channel mit ha
 Alle Speichermodule stecken im selben Kanal. Der RAM läuft deshalb im Single-Channel mit halber Bandbreite.
 :::
 ::: variant default
-Prüft, ob der RAM im Dual-Channel läuft. Dafür müssen Module in beiden Kanälen stecken.
+::: status Ok
+Deine RAM-Module stecken in verschiedenen Kanälen. So erreicht der Speicher seine volle Bandbreite.
+:::
+::: status Unknown,Info,Unsupported
+Windows verrät uns nicht, ob dein RAM beide Kanäle nutzt. Ein Tool wie CPU-Z zeigt es: Bei der Kanalanzahl sollte „Dual“ stehen.
+:::
 :::
 
 ## Warum das wichtig ist
+::: goal gaming
 Desktop-Prozessoren lesen den Speicher über zwei Kanäle gleichzeitig. Stecken nur in einem Kanal Module, halbiert sich die maximale Speicherbandbreite [1]. Spiele, die von der Speicherbandbreite abhängen, werden langsamer, integrierte Grafik noch stärker. Meist leiden zuerst die 1-%-Lows. Zwei Module in den falschen Steckplätzen (beide in Kanal A) sind so langsam wie ein einzelnes.
+:::
+::: goal everyday,battery,quiet
+Desktop-Prozessoren lesen den Speicher über zwei Kanäle gleichzeitig. Stecken nur in einem Kanal Module, halbiert sich die maximale Speicherbandbreite [1]. Das merkst du bei Arbeiten, die viele Daten bewegen, etwa beim Videoschnitt [1], und bei integrierter Grafik, die denselben Speicher mitbenutzt. Zwei Module in den falschen Steckplätzen (beide in Kanal A) sind so langsam wie ein einzelnes.
+:::
 
 ## Wie wir es erkennen
 Wir lesen die Steckplatznamen jedes Moduls (`DeviceLocator` und `BankLabel`) aus Windows aus und ordnen sie über Muster aus dem Katalog den Kanälen zu („ChannelA-DIMM2“ steht zum Beispiel für Kanal A). Verraten die Namen den Kanal nicht, lautet das Ergebnis „Unbekannt“. Ein einzelnes Modul gilt nur dann als Single-Channel, wenn Windows es als normales DIMM oder SODIMM meldet. Alles andere ergibt „Unbekannt“, denn auf dem Mainboard verlöteter Speicher kann intern im Dual-Channel laufen.

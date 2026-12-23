@@ -8,7 +8,7 @@ Dein BIOS lädt einen Microcode älter als {{min}}. Intel empfiehlt für Desktop
 Dein BIOS lädt Microcode {{min}} oder neuer. Er enthält Intels Fixes für die Instabilität der 13./14. Generation.
 :::
 ::: status Unknown,Info,Unsupported
-Prüft, ob Intel-Desktop-CPUs der 13./14. Generation einen BIOS-Microcode mit Intels Fix gegen die Instabilität nutzen.
+Wir konnten nicht lesen, welchen Microcode dein BIOS lädt. Intel hat ein Stabilitätsproblem dieser Prozessoren per BIOS-Update behoben. Sieh nach, ob es für dein Mainboard ein neueres gibt.
 :::
 
 ## Warum das wichtig ist
@@ -19,11 +19,11 @@ Wir lesen das CPU-Modell und die Microcode-Revision aus, die das BIOS geladen ha
 
 ## So behebst du es
 1. Notiere dein Mainboard ({{board}}) und öffne die Supportseite des Herstellers.
-2. Lade das neueste BIOS, das Intel-Microcode {{min}} oder neuer nennt.
-3. **BitLocker:** Ist BitLocker oder die Geräteverschlüsselung aktiv, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft liegt er in deinem Microsoft-Konto. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [5][6].
-4. Aktualisiere das BIOS nach der Anleitung des Herstellers (ASUS EZ Flash, MSI M-Flash, Gigabyte Q-Flash, ASRock Instant Flash). Schalte den PC während des Updates nicht aus.
-5. Wähle nach dem Update im BIOS das Energieprofil **Intel Default Settings**, falls es angeboten wird [4].
-6. Stürzt der PC mit dem neuen BIOS und den Intel Default Settings weiter ab, wende dich an den PC-Hersteller oder den Intel-Support. Intel tauscht betroffene Prozessoren aus und hat die Garantie dafür auf bis zu fünf Jahre ab Kauf verlängert [3][4].
+1. Lade das neueste BIOS, das Intel-Microcode {{min}} oder neuer nennt.
+::: include recoveryKey 5 6
+1. Aktualisiere das BIOS nach der Anleitung des Herstellers (ASUS EZ Flash, MSI M-Flash, Gigabyte Q-Flash, ASRock Instant Flash). Schalte den PC während des Updates nicht aus.
+1. Wähle nach dem Update im BIOS das Energieprofil **Intel Default Settings**, falls es angeboten wird [4].
+1. Stürzt der PC mit dem neuen BIOS und den Intel Default Settings weiter ab, wende dich an den PC-Hersteller oder den Intel-Support. Intel tauscht betroffene Prozessoren aus und hat die Garantie dafür auf bis zu fünf Jahre ab Kauf verlängert [3][4].
 
 ## So prüfst du die Behebung
 Starte den Scan erneut. Der Microcode aus dem BIOS sollte {{min}} oder neuer sein.
@@ -34,4 +34,4 @@ Starte den Scan erneut. Der Microcode aus dem BIOS sollte {{min}} oder neuer sei
 3. https://community.intel.com/t5/Processors/July-2024-Update-on-Instability-Reports-on-Intel-Core-13th-and/m-p/1617113
 4. https://www.intel.com/content/www/us/en/support/articles/000102331/processors.html
 5. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-6. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+6. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key

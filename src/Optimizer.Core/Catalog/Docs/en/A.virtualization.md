@@ -8,7 +8,15 @@ Hardware virtualization is off in the BIOS. Memory integrity and VBS need it, an
 Hardware virtualization (Intel VT-x or AMD-V) is off in the BIOS. Memory integrity and Linux or Android apps on Windows need it.
 :::
 ::: variant default
-Checks that hardware virtualization (Intel VT-x or AMD-V) is on in the BIOS. Memory integrity needs it.
+::: status Ok
+Hardware virtualization is on. Memory integrity and some anti-cheats need it.
+:::
+::: status Unsupported
+Windows reports that this processor has no hardware virtualization. Memory integrity cannot run without it.
+:::
+::: status Unknown,Info,Problem
+We could not read whether hardware virtualization is on. You only need it for memory integrity, some anti-cheats and Linux or Android apps on Windows.
+:::
 :::
 
 ## Why it matters
@@ -20,15 +28,21 @@ Turning virtualization on in the BIOS does not change game performance by itself
 We read from Windows (WMI) whether the processor supports virtualization (`Win32_Processor.VMMonitorModeExtensions`), whether the firmware turned it on (`VirtualizationFirmwareEnabled`) [5] and whether a hypervisor is present (`Win32_ComputerSystem.HypervisorPresent`) [6]. On some PCs the processor values read as off while the Windows hypervisor runs, so a running hypervisor counts as "on".
 
 ## How to fix
-1. **BitLocker:** before you change BIOS settings, check whether BitLocker or device encryption is on. If so, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [9][10].
-2. Restart into the UEFI: **Settings > System > Recovery**, next to **Advanced startup** select **Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") **> Restart** [4]. Many PCs also open it when you press **Del** or **F2** during start.
+::: include recoveryKey 9 10
+1. Restart into the UEFI: **Settings > System > Recovery**, next to **Advanced startup** select **Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") **> Restart** [4].
+::: if biosKey
+   On this PC, pressing **{{biosKey}}** during the start opens it too.
+:::
+::: ifnot biosKey
+   Many PCs also open it when you press **Del** or **F2** during the start.
+:::
 ::: if intel
-3. Turn on **Intel Virtualization Technology (VT-x)**, on some boards called **Intel (VMX) Virtualization Technology**, usually on the CPU or Advanced page [4].
+1. Turn on **Intel Virtualization Technology (VT-x)**, on some boards called **Intel (VMX) Virtualization Technology**, usually on the CPU or Advanced page [4].
 :::
 ::: ifnot intel
-3. Turn on **AMD Virtualization (AMD-V)** [4]. Many boards call it **SVM Mode** [7]; search for "SVM" or "virtualization" if the menu differs.
+1. Turn on **AMD Virtualization (AMD-V)** [4]. Many boards call it **SVM Mode** [7]; search for "SVM" or "virtualization" if the menu differs.
 :::
-4. Save and exit (usually **F10**).
+1. Save and exit (usually **F10**).
 
 ## How to check the fix
 Run the scan again. "Virtualization (Intel VT-x or AMD-V) on" should show "Yes".
@@ -43,4 +57,4 @@ Run the scan again. "Virtualization (Intel VT-x or AMD-V) on" should show "Yes".
 7. https://support.faceit.com/hc/en-us/articles/22851956652956-Known-issues-with-Anti-Cheat-Requirements
 8. https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity
 9. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-10. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+10. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key

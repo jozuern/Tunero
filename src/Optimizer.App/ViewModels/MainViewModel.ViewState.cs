@@ -133,7 +133,7 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(FindingsEmpty));
         OnPropertyChanged(nameof(AdvisorEmpty));
         var access = _state.ProfiledFindings.FirstOrDefault(f => f.Kind == FindingKind.GameAccess);
-        GameAccess = access is null ? null : new FindingItemViewModel(access, lang);
+        GameAccess = access is null ? null : new FindingItemViewModel(access, lang, null, _state.Usage.Goal);
         BuildIgnored(lang);
         var hidden = ProfileView.HiddenProblems(_state.Usage, IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()));
         HiddenFindingsText = hidden > 0 ? Loc.Instance.Format("Findings_HiddenByProfile", hidden) : null;
@@ -193,12 +193,12 @@ public sealed partial class MainViewModel
     private void Fill(ObservableCollection<FindingItemViewModel> target, IEnumerable<Finding> source, string lang)
     {
         target.Clear();
-        // Problems first, then what could not be checked, then notes and passed checks (stable within each).
+        // Problems first, then notes, then what could not be checked and passed checks (stable within each).
         static int Rank(FindingStatus s) => s switch
         {
             FindingStatus.Problem => 0,
-            FindingStatus.Unknown => 1,
-            FindingStatus.Info => 2,
+            FindingStatus.Info => 1,
+            FindingStatus.Unknown => 2,
             FindingStatus.Ok => 3,
             _ => 4,
         };

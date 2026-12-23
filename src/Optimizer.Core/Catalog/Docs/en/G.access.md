@@ -2,14 +2,14 @@
 
 ## Summary
 ::: status Problem
-An installed anti-cheat ({{antiCheats}}) needs a security feature that is off on this PC. Its games will not start until it is on.
+An installed anti-cheat ({{antiCheats}}) needs something that is off on this PC: {{missing}}. Its games will not start until it is on.
 :::
 ::: status Info
 ::: variant sometimes
-All required features are on. {{antiCheats}} can ask for more in some games, modes or accounts, such as UEFI boot, Secure Boot, TPM 2.0, VBS, memory integrity or IOMMU. The details show each one.
+Everything your games always need is on. In some games, modes or accounts, {{antiCheats}} can also ask for: {{optional}}.
 :::
 ::: variant baseline
-UEFI boot, Secure Boot or TPM 2.0 is missing. Games with strict anti-cheats (Valorant, FACEIT, Battlefield 6, Call of Duty) will not start.
+Off or missing on this PC: {{missing}}. Games with strict anti-cheats (Valorant, FACEIT, Battlefield 6, Call of Duty) will not start.
 :::
 :::
 ::: status Ok
@@ -21,7 +21,7 @@ Every security feature that the installed anti-cheats require is on.
 :::
 :::
 ::: status Unknown,Unsupported
-Shows the security features that kernel anti-cheats check before a game starts. This is about access to games, not FPS.
+We could not read every security feature that anti-cheats check before a game starts. The details show which one is unknown.
 :::
 
 ## Why it matters
@@ -46,18 +46,71 @@ The service name we use to detect Javelin is not confirmed yet, so this entry is
 We read the firmware type (UEFI or legacy), the Secure Boot state, the TPM version, the state of virtualization-based security and memory integrity (`Win32_DeviceGuard`) [14], IOMMU support (the DMA protection that Windows reports for virtualization-based security) [14] and the system disk's partition style. Installed anti-cheats are recognized by their service and driver registration, so Vanguard is also found in on-demand mode. IOMMU can be on without Windows reporting DMA protection, so "unknown" there is not a problem. When Windows cannot report the state of virtualization-based security, memory integrity counts as unknown, not as off. The same goes for the anti-cheats when the installed software could not be read.
 
 ## How to fix
-1. **BitLocker:** if BitLocker or device encryption is on, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [15][16].
+::: status Ok
+Nothing to do.
+:::
+::: variant sometimes
+Everything your games always need is on. Turn this on only if a game asks for it: **{{optional}}**.
+:::
+::: if missing
+::: if missingOne
+One thing is missing on this PC: **{{missing}}**. Leave everything else as it is.
+:::
+::: ifnot missingOne
+Missing on this PC: **{{missing}}**. Leave everything else as it is.
+:::
+::: if optional
+Some games, modes or accounts also ask for {{optional}}. Turn that on only if a game asks for it.
+:::
+:::
+::: if unread
+Windows did not tell us the state of: **{{unread}}**. Look first, before you change anything.
+:::
+::: status Unknown
+::: ifnot missing
+::: ifnot unread
+UEFI boot, Secure Boot and TPM 2.0 are on. We could not read which anti-cheats are installed, so we do not know whether one asks for more.
+:::
+:::
+:::
+::: if biosStep
+::: include recoveryKey 15 16
+:::
+::: if missing_uefi
 ::: if mbr
-2. **UEFI and GPT:** the system disk uses MBR. In a command prompt run as administrator, check it with `mbr2gpt /validate /allowFullOS` and then convert it with `mbr2gpt /convert /allowFullOS`. BitLocker protection must be suspended for this. Afterwards switch the BIOS to UEFI only (CSM off), or Windows will not start [12]. Back up your data first.
+1. **UEFI and GPT:** back up your files now: the next command changes how the system drive is divided. In a command prompt run as administrator, check the drive with `mbr2gpt /validate /allowFullOS` and then convert it with `mbr2gpt /convert /allowFullOS`. If the drive is encrypted, its protection must be paused for this. Afterwards switch the BIOS to UEFI only (CSM off), or Windows will not start [12].
 :::
 ::: ifnot mbr
-2. **UEFI:** in the BIOS, disable **CSM** (legacy boot) so the PC starts in pure UEFI mode.
+1. **UEFI:** in the BIOS, disable **CSM** (legacy boot) so the PC starts in pure UEFI mode.
 :::
-3. **Secure Boot:** in the BIOS boot or security page, set Secure Boot to **Enabled** (on ASUS boards: OS Type **Windows UEFI mode**). Some boards need "Install default Secure Boot keys" first.
-4. **TPM 2.0:** enable **Intel PTT** or **AMD fTPM** in the BIOS, often under "Security" or "Trusted Computing" [5].
-5. **Virtualization:** enable **Intel Virtualization Technology (VT-x)** or **SVM Mode** (AMD) in the BIOS. Memory integrity and VBS need it [6][13].
-6. **Memory integrity and VBS:** Windows Security > Device security > **Core isolation details** > **Memory integrity**, then restart [13][14]. Memory integrity is a VBS feature, so this also turns on VBS [14]. Some drivers are not compatible with memory integrity and can cause errors or, rarely, a blue screen [14].
-7. **IOMMU:** in the BIOS, enable **VT-d** (Intel) or **IOMMU** / **AMD-Vi** (AMD) [5].
+:::
+::: if unread_uefi
+1. **UEFI (could not be read):** press Win+R and run `msinfo32`. "BIOS Mode" should say "UEFI".
+:::
+::: if missing_secureBoot
+1. **Secure Boot:** in the BIOS boot or security page, set Secure Boot to **Enabled** (on ASUS boards: OS Type **Windows UEFI mode**). Some boards need "Install default Secure Boot keys" first.
+:::
+::: if unread_secureBoot
+1. **Secure Boot (could not be read):** press Win+R and run `msinfo32`. "Secure Boot State" should say "On". If it is off, turn it on in the BIOS boot or security page.
+:::
+::: if missing_tpm2
+1. **TPM 2.0:** enable **Intel PTT** or **AMD fTPM** in the BIOS, often under "Security" or "Trusted Computing" [5].
+:::
+::: if unread_tpm2
+1. **TPM 2.0 (could not be read):** press Win+R and run `tpm.msc`. It should say that the TPM is ready for use and name specification version 2.0. If not, enable **Intel PTT** or **AMD fTPM** in the BIOS [5].
+:::
+::: if virtualizationStep
+1. **Virtualization:** enable **Intel Virtualization Technology (VT-x)** or **SVM Mode** (AMD) in the BIOS. Memory integrity and VBS need it [6][13].
+:::
+::: if missing_hvci
+1. **Memory integrity and VBS:** Windows Security > Device security > **Core isolation details** > **Memory integrity**, then restart [13][14]. Memory integrity is a VBS feature, so this also turns on VBS [14]. Some drivers are not compatible with memory integrity and can cause errors or, rarely, a blue screen [14].
+:::
+::: if unread_hvci
+If a game asks for **memory integrity**: Windows did not tell us whether it is on. **Core isolation details** under Windows Security > Device security shows it [13].
+:::
+::: if unread_iommu
+If a game asks for **IOMMU**: Windows does not say for sure whether it is on. In the BIOS, it is called **VT-d** (Intel), **IOMMU** or **AMD-Vi** (AMD) and has to be enabled [5].
+:::
 
 ## How to check the fix
 Run the scan again. Each required item should show "Yes" or "Running", TPM should show 2.0 and IOMMU "Available" ("Unknown" is not a problem there). The anti-cheat's own error code page lists the exact requirement it checks.
@@ -78,4 +131,4 @@ Run the scan again. Each required item should show "Yes" or "Running", TPM shoul
 13. https://support.microsoft.com/en-us/windows/security/windows-security/device-security-in-the-windows-security-app
 14. https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity
 15. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-16. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+16. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key

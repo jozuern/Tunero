@@ -8,7 +8,7 @@ Your BIOS provides microcode older than {{min}}. Intel recommends {{min}} or new
 Your BIOS provides microcode {{min}} or newer, which contains Intel's fixes for the 13th/14th gen instability.
 :::
 ::: status Unknown,Info,Unsupported
-Checks that Intel 13th/14th gen desktop CPUs run BIOS microcode with Intel's fix for the instability issue.
+We could not read which microcode your BIOS provides. Intel fixed a stability problem of these processors with BIOS updates, so check whether there is a newer one for your board.
 :::
 
 ## Why it matters
@@ -19,11 +19,11 @@ We read the processor model and the microcode revision the BIOS loaded (`Firmwar
 
 ## How to fix
 1. Note your board model ({{board}}) and open the board vendor's support page.
-2. Download the newest BIOS that lists Intel microcode {{min}} or newer.
-3. **BitLocker:** if BitLocker or device encryption is on, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [5][6].
-4. Update the BIOS following the vendor's instructions (ASUS EZ Flash, MSI M-Flash, Gigabyte Q-Flash, ASRock Instant Flash). Do not turn off the PC during the update.
-5. After the update, choose the **Intel Default Settings** power profile in the BIOS if offered [4].
-6. If the PC still crashes with the new BIOS and Intel Default Settings, contact the PC vendor or Intel support. Intel supports affected customers with an exchange and extended the warranty for affected processors to up to five years from purchase [3][4].
+1. Download the newest BIOS that lists Intel microcode {{min}} or newer.
+::: include recoveryKey 5 6
+1. Update the BIOS following the vendor's instructions (ASUS EZ Flash, MSI M-Flash, Gigabyte Q-Flash, ASRock Instant Flash). Do not turn off the PC during the update.
+1. After the update, choose the **Intel Default Settings** power profile in the BIOS if offered [4].
+1. If the PC still crashes with the new BIOS and Intel Default Settings, contact the PC vendor or Intel support. Intel supports affected customers with an exchange and extended the warranty for affected processors to up to five years from purchase [3][4].
 
 ## How to check the fix
 Run the scan again. The microcode from the BIOS should be {{min}} or newer.
@@ -34,4 +34,4 @@ Run the scan again. The microcode from the BIOS should be {{min}} or newer.
 3. https://community.intel.com/t5/Processors/July-2024-Update-on-Instability-Reports-on-Intel-Core-13th-and/m-p/1617113
 4. https://www.intel.com/content/www/us/en/support/articles/000102331/processors.html
 5. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-6. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+6. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key

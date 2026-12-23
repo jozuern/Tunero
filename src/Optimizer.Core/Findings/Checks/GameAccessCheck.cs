@@ -16,6 +16,9 @@ public sealed class GameAccessCheck : IFindingCheck
     /// <summary>Requirement ids used in anticheat.json.</summary>
     public static readonly string[] Parts = ["uefi", "secureBoot", "tpm2", "hvci", "vbs", "iommu"];
 
+    /// <summary>The minimum every strict kernel anti-cheat asks for.</summary>
+    private static readonly string[] Baseline = ["uefi", "secureBoot", "tpm2"];
+
     public static TriState PartState(FirmwareInfo? fw, string part)
     {
         if (fw is null) return TriState.Unknown;
@@ -74,7 +77,7 @@ public sealed class GameAccessCheck : IFindingCheck
         }
 
         // Baseline for strict kernel anti-cheats when none (or only lenient ones) is installed.
-        TriState[] baselineParts = [PartState(fw, "uefi"), PartState(fw, "secureBoot"), PartState(fw, "tpm2")];
+        var baselineParts = Baseline.Select(part => PartState(fw, part)).ToList();
         var baseline = baselineParts.Contains(TriState.No) ? TriState.No : baselineParts.Contains(TriState.Unknown) ? TriState.Unknown : TriState.Yes;
 
         FindingStatus status;
@@ -103,10 +106,7 @@ public sealed class GameAccessCheck : IFindingCheck
             // Catalog entries not yet checked against the vendor's own documentation say so on the page.
             if (!sig!.Verified) parameters[$"unverified_{presence.Id}"] = "yes";
         }
-        foreach (var part in Parts)
-        {
-            if (missingRequired.ContainsKey(part) || missingSometimes.ContainsKey(part)) parameters[$"missing_{part}"] = "yes";
-        }
+        AddSteps(parameters, missingRequired.Keys, missingSometimes.Keys, signatures.SelectMany(x => x.Sig!.Required), signatures.SelectMany(x => x.Sig!.Sometimes), p);
 
         yield return new Finding
         {
@@ -132,6 +132,45 @@ public sealed class GameAccessCheck : IFindingCheck
             ],
             Params = parameters,
         };
+    }
+
+    /// <summary>
+    /// What the page needs to show only the steps for this PC: "missing_x" for a part that is off, "unread_x" for one Windows
+    /// did not report, and the parts' names for its first sentence ("missing" and "unread" are required, "optional" is only
+    /// asked for in some games or modes). Without an installed anti-cheat that asks for anything that is off, the parts every
+    /// strict one asks for stand in.
+    /// </summary>
+    private static void AddSteps(Dictionary<string, string> parameters, IEnumerable<string> missingRequired, IEnumerable<string> missingSometimes,
+        IEnumerable<string> required, IEnumerable<string> sometimes, HardwareProfile p)
+    {
+        TriState State(string part) => PartState(p.Firmware, part);
+        var needed = required.ToHashSet(StringComparer.Ordinal);
+        var missing = missingRequired.ToHashSet(StringComparer.Ordinal);
+        if (needed.Count == 0 && !missingSometimes.Any())
+        {
+            needed.UnionWith(Baseline);
+            missing.UnionWith(Baseline.Where(part => State(part) == TriState.No));
+        }
+        var optional = missingSometimes.Where(part => !missing.Contains(part)).ToHashSet(StringComparer.Ordinal);
+        var unread = needed.Where(part => State(part) == TriState.Unknown).ToHashSet(StringComparer.Ordinal);
+
+        foreach (var part in missing.Concat(optional)) parameters[$"missing_{part}"] = "yes";
+        foreach (var part in unread.Concat(sometimes.Where(part => State(part) == TriState.Unknown))) parameters[$"unread_{part}"] = "yes";
+        parameters["missing"] = Names(missing);
+        parameters["missingOne"] = missing.Count == 1 ? "yes" : "";
+        parameters["optional"] = Names(optional);
+        parameters["unread"] = Names(unread);
+
+        var off = missing.Concat(optional).ToHashSet(StringComparer.Ordinal);
+        // Memory integrity and VBS are switched on in Windows, but only run with virtualization on in the BIOS.
+        var virtualizationOn = p.Extras?.Virtualization?.Enabled == true;
+        var inWindows = off.Overlaps(["hvci", "vbs"]);
+        parameters["virtualizationStep"] = inWindows && !virtualizationOn ? "yes" : "";
+        parameters["windowsOnly"] = inWindows && virtualizationOn && unread.Count == 0 && off.IsSubsetOf(["hvci", "vbs"]) ? "yes" : "";
+        parameters["biosStep"] = unread.Count > 0 || off.Count > 0 && parameters["windowsOnly"].Length == 0 ? "yes" : "";
+
+        static string Names(HashSet<string> parts) =>
+            Docs.Labels.List(Parts.Where(parts.Contains).Select(part => "@access" + char.ToUpperInvariant(part[0]) + part[1..]));
     }
 
     private static void Add(Dictionary<string, List<string>> map, string part, string name)

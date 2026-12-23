@@ -181,7 +181,11 @@ public class BenchmarkHealthTests
         Assert.Equal((FindingStatus.Problem, "cpu"), (f23.Status, f23.Variant));
         AssertRenders(f23);
         var gpuPowerOnly = throttle with { CpuLimitedShare = 0 };
-        Assert.Equal(FindingStatus.Info, new ThrottleCheck().Evaluate(P(new HardwareExtras { LastThrottle = gpuPowerOnly }), CatalogData.Current).Single().Status);
+        var gpuPower = new ThrottleCheck().Evaluate(P(new HardwareExtras { LastThrottle = gpuPowerOnly }), CatalogData.Current).Single();
+        Assert.Equal((FindingStatus.Ok, "gpuPower"), (gpuPower.Status, gpuPower.Variant)); // normal under full load
+        // The processor was not busy enough to be judged: half the check is missing, and "passed" would hide that.
+        var gpuPowerIdleCpu = new ThrottleCheck().Evaluate(P(new HardwareExtras { LastThrottle = gpuPowerOnly with { CpuBusyShare = 0.05 } }), CatalogData.Current).Single();
+        Assert.Equal((FindingStatus.Info, "noLoad"), (gpuPowerIdleCpu.Status, gpuPowerIdleCpu.Variant));
         Assert.Empty(new ThrottleCheck().Evaluate(P(new HardwareExtras()), CatalogData.Current));
 
         // A game on many cores keeps total utility below 50 %: no busy samples, so no verdict on the processor.

@@ -16,8 +16,14 @@ Resizable BAR is active for {{gpu}}: the processor can access all of the video m
 ::: variant platform
 Resizable BAR is off for {{gpu}}. This processor is older than the platforms NVIDIA and AMD name for it (Intel Core 10th generation, Ryzen 3000) or not known.
 :::
-::: variant unknownGpu,unknownState
-Checks whether Resizable BAR (AMD: Smart Access Memory) is active for the graphics card.
+::: variant unknownGpu
+We do not know {{gpu}} yet, so we cannot say whether it supports Resizable BAR. The maker's data sheet says it.
+:::
+::: variant unknownState
+{{gpu}} supports Resizable BAR, but Windows does not tell us whether it is on. NVIDIA cards show it in the NVIDIA Control Panel under System Information.
+:::
+::: variant default
+We could not check whether Resizable BAR is on.
 :::
 
 ## Why it matters
@@ -37,23 +43,23 @@ We read the size of the graphics card's memory windows (PCI memory resources) th
 
 ## How to fix
 ::: variant off
-1. **BitLocker:** if BitLocker or device encryption is on, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [9][10].
+::: include recoveryKey 9 10
 ::: if mbr
-2. Your system disk uses MBR. Turning off CSM (legacy boot) would make Windows unbootable. In a command prompt run as administrator, check the disk with `mbr2gpt /validate /allowFullOS` and convert it with `mbr2gpt /convert /allowFullOS`, then switch the firmware to UEFI [8]. Back up first; BitLocker protection must be suspended for the conversion [8].
+1. **Back up your files now:** the next command changes how the system drive is divided. It uses MBR, and turning off CSM (legacy boot) would make Windows unbootable. In a command prompt run as administrator, check the drive with `mbr2gpt /validate /allowFullOS` and convert it with `mbr2gpt /convert /allowFullOS`, then switch the firmware to UEFI. If the drive is encrypted, its protection must be paused for this [8].
 :::
-3. Update the BIOS to a version with Resizable BAR support. If the board maker offers no such version, the platform does not support it.
-4. GeForce RTX 3060 Ti, 3070, 3080 and 3090 cards may need a graphics card firmware (VBIOS) update first [1]. NVIDIA's update tool page and the card maker's support page have it [2].
+1. Update the BIOS to a version with Resizable BAR support. If the board maker offers no such version, the platform does not support it.
+1. GeForce RTX 3060 Ti, 3070, 3080 and 3090 cards may need a graphics card firmware (VBIOS) update first [1]. NVIDIA's update tool page and the card maker's support page have it [2].
 ::: if menuPath
-5. On your {{board}}: **{{menuPath}}**.
+1. On your {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
    This path is not yet checked against the manual for your board. Menu names differ between boards and BIOS versions, so search for the setting by name if the path does not match.
 :::
 :::
 ::: ifnot menuPath
-5. Enable **Above 4G Decoding** and **Re-Size BAR Support**. Some boards call it Smart Access Memory or Clever Access Memory (ASRock: C.A.M.) [6].
+1. Enable **Above 4G Decoding** and **Re-Size BAR Support**. Some boards call it Smart Access Memory or Clever Access Memory (ASRock: C.A.M.) [6].
 :::
-6. Make sure **CSM** is disabled (pure UEFI boot) and the Windows disk uses GPT [2][6].
-7. Update the graphics driver.
+1. Make sure **CSM** is disabled (pure UEFI boot) and the Windows disk uses GPT [2][6].
+1. Update the graphics driver.
 :::
 ::: variant platform
 Look on your board maker's support page for a BIOS version that lists Resizable BAR (or Above 4G Decoding and Re-Size BAR) for your processor. If there is none, the platform cannot use it; nothing else needs to change.
@@ -75,7 +81,7 @@ Run the scan again. The largest memory window should match the video memory size
 7. https://www.amd.com/en/legal/claims/gaming-details.html
 8. https://learn.microsoft.com/en-us/windows/deployment/mbr-to-gpt
 9. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-10. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+10. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
 11. https://thinkcomputers.org/intel-arc-a7-gpus-become-useless-without-resizable-bar/
 12. https://www.club386.com/?p=145731
 13. https://www.techspot.com/review/2234-nvidia-resizable-bar/

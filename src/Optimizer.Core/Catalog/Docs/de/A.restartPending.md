@@ -8,7 +8,12 @@ Windows Update wartet auf einen Neustart, um Updates fertig zu installieren. Sta
 Windows wartet auf einen Neustart, um ein Feature oder eine Komponente fertig hinzuzufügen oder zu entfernen. Starte neu, bevor du Einstellungen änderst oder misst.
 :::
 ::: variant default
-Prüft, ob Windows noch einen Neustart braucht, um Updates oder eine Feature-Änderung abzuschließen.
+::: status Ok
+Windows wartet auf keinen Neustart.
+:::
+::: status Unknown,Info,Unsupported,Problem
+Wir konnten nicht lesen, ob Windows auf einen Neustart wartet. Bist du unsicher, starte den PC einmal neu.
+:::
 :::
 
 ## Warum das wichtig ist

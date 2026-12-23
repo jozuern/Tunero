@@ -6,7 +6,6 @@ using Optimizer.App.Services;
 using Optimizer.Core.Apps;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
-using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Platform;
 
 namespace Optimizer.App.ViewModels;
@@ -400,8 +399,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
 
     private void ShowDrivers(IReadOnlyList<DriverRow> drivers)
     {
-        var vendor = CatalogData.Current.Bios.NormalizeVendor(Owner.Profile?.Firmware?.BoardManufacturer);
-        var board = BiosAgeCheck.SupportUrl(vendor);
+        var board = Owner.Profile is { } pc ? Optimizer.Core.Docs.CommonParams.SupportPage(pc, CatalogData.Current) : null;
         DriversError = _driversFailure is { } failure ? Loc.Instance.Format("Drv_ReadFailed", failure) : null;
         Drivers.Clear();
         var today = DateTime.Today;

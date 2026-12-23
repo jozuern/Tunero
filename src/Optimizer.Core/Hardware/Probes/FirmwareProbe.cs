@@ -7,8 +7,8 @@ namespace Optimizer.Core.Hardware.Probes;
 public static class FirmwareProbe
 {
     /// <param name="previous">
-    /// The last result, after a change made by this app: TPM, BIOS, board and system disk style are taken from it (no
-    /// change of the app can alter them, and Win32_Tpm alone takes most of a second). Secure Boot and the virtualization
+    /// The last result, after a change made by this app: TPM, BIOS, board, system disk style and drive encryption are taken
+    /// from it (no change of the app can alter them, and Win32_Tpm alone takes most of a second). Secure Boot and the virtualization
     /// based security state are read again.
     /// </param>
     public static FirmwareInfo Read(FirmwareInfo? previous = null)
@@ -50,7 +50,8 @@ public static class FirmwareProbe
         var bios = Timed("bios", () => Row("SELECT Manufacturer, SMBIOSBIOSVersion, ReleaseDate FROM Win32_BIOS"));
         var board = Timed("board", () => Row("SELECT Manufacturer, Product FROM Win32_BaseBoard"));
         var style = Timed("diskstyle", ReadSystemDiskStyle);
-        Task.WaitAll(tpm, deviceGuard, bios, board, style);
+        var encryption = Timed("encryption", ReadEncryption);
+        Task.WaitAll(tpm, deviceGuard, bios, board, style, encryption);
 
         var (tpmPresent, tpmSpec, tpmReady, tpmMaker) = tpm.Result;
         var (vbs, hvci, credGuard, mbec, dma) = deviceGuard.Result;
@@ -59,8 +60,42 @@ public static class FirmwareProbe
             board.Result.Str("Manufacturer"), board.Result.Str("Product"), style.Result)
         {
             TpmManufacturer = tpmMaker,
+            SystemDriveEncryption = encryption.Result,
         };
     }
+
+    /// <summary>
+    /// Whether the Windows drive is encrypted (Win32_EncryptableVolume, administrator rights). Only its two states are
+    /// used: the recovery key has a method of its own, which this app never calls. Every failure is "unknown", never "off":
+    /// the pages warn about the recovery key then.
+    /// </summary>
+    private static DriveEncryption ReadEncryption()
+    {
+        if (!DataPaths.ProcessIsElevated) return DriveEncryption.Unknown;
+        try
+        {
+            var letter = Path.GetPathRoot(Environment.SystemDirectory)?.TrimEnd('\\');
+            var volume = Wmi.Query($"SELECT * FROM Win32_EncryptableVolume WHERE DriveLetter = '{letter}'", @"root\CIMV2\Security\MicrosoftVolumeEncryption").FirstOrDefault();
+            return volume is null ? DriveEncryption.Unknown : Encryption(volume.Int("ConversionStatus"), volume.Int("ProtectionStatus"));
+        }
+        catch (Exception ex)
+        {
+            Logging.Log.Debug("scan", $"firmware/encryption: {ex.Message}");
+            return DriveEncryption.Unknown;
+        }
+    }
+
+    /// <summary>
+    /// ProtectionStatus 0 alone says nothing: a drive that is not encrypted has it, and an encrypted one whose protection is
+    /// paused too, so it is read together with ConversionStatus (0 decrypted, 1 encrypted, 2 to 5 on the way or stopped).
+    /// </summary>
+    internal static DriveEncryption Encryption(int? conversion, int? protection) => (conversion, protection) switch
+    {
+        (0, 0) => DriveEncryption.Off,
+        (>= 1 and <= 5, 1) => DriveEncryption.On,
+        (>= 1 and <= 5, 0) => DriveEncryption.NotProtected,
+        _ => DriveEncryption.Unknown,
+    };
 
     /// <summary>
     /// Win32_Tpm needs administrator rights; without them it only answers "access denied", after several seconds. Not

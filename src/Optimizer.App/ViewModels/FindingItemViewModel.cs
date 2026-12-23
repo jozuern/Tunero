@@ -1,4 +1,5 @@
 using Optimizer.App.Services;
+using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Tweaks;
@@ -8,7 +9,10 @@ namespace Optimizer.App.ViewModels;
 /// <summary>A finding/advisor item as shown in the list and the inspector, in the current language.</summary>
 public sealed class FindingItemViewModel : InspectorItem
 {
-    /// <param name="goal">The active profile's goal ("gaming", "battery", ...): names what the impact is measured on.</param>
+    /// <param name="goal">
+    /// The active profile's goal ("gaming", "battery", ...): names what the impact is measured on and picks the page's
+    /// sentences for it (an office PC gets none about frame rates).
+    /// </param>
     public FindingItemViewModel(Finding finding, string lang, TweakDefinition? fix = null, string goal = "gaming")
     {
         Finding = finding;
@@ -17,45 +21,61 @@ public sealed class FindingItemViewModel : InspectorItem
         var page = DocStore.GetOrEnglish(finding.Id, lang);
         var title = page is null ? finding.Id : DocStore.Substitute(page.Title, finding.Params);
         Title = finding.Subject is { Length: > 0 } s && !title.Contains(s, StringComparison.OrdinalIgnoreCase) ? $"{title}: {s}" : title;
-        Summary = page is null ? "" : DocStore.Summary(page, finding);
+        Summary = page is null ? "" : DocStore.Summary(page, finding, goal);
         var heading = Title;
-        MarkdownFactory = () => page is null ? $"# {finding.Id}\n\n{Loc.Instance["Details_NoPage"]}" : $"# {heading}\n\n" + DocStore.RenderFinding(page, finding, labels);
+        // A result that is only worth a look has the button when it brings its own fix: its page tells the user to press it.
+        // A catalog tweak that is merely linked to such a result is no advice.
+        var hasFix = fix is not null && (finding.Status == FindingStatus.Problem || finding.Status == FindingStatus.Info && finding.Fix is not null);
+        // Another profile or Expert mode can change both without a new scan.
+        DocumentKey = $"{KeyOf(finding)}|{goal}|{hasFix}";
+        MarkdownFactory = () => page is null ? $"# {finding.Id}\n\n{Loc.Instance["Details_NoPage"]}"
+            : $"# {heading}\n\n" + DocStore.RenderFinding(page, finding, labels, goal, hasFix);
         StatusText = labels.Get(lang, $"status.{finding.Status}");
         Status = finding.Status.ToString();
-        EffectsText = string.Join(", ", finding.Effects.Where(e => e != Effect.Prerequisite || finding.Impact is null).Select(e => labels.Get(lang, $"effect.{e}")));
-        var rated = finding.Impact is not null && !finding.Critical && finding.Status != FindingStatus.Unsupported;
+        // Outside the gaming profiles a result has one effect, the profile's goal: "Affects: everyday use" on every row said
+        // nothing per row (as on the tweak rows). The rating mark's tooltip names the goal.
+        IReadOnlyList<string> effects = goal == DocStore.DefaultGoal ? finding.Effects : [];
+        EffectsText = string.Join(", ", effects.Where(e => e != Effect.Prerequisite || finding.Impact is null).Select(e => labels.Get(lang, $"effect.{e}")));
+        // Nothing was found where nothing could be read: bars on such a row made it look like the worst result.
+        var rated = finding.Impact is not null && !finding.Critical && finding.Status is not (FindingStatus.Unsupported or FindingStatus.Unknown);
         Impact = rated ? Math.Clamp(finding.Impact!.Value, 0, 5) : null;
         ImpactText = Impact is { } i ? Loc.Instance.Format("Impact_Short", i) : "";
         ImpactTooltip = Impact is { } j ? Loc.Instance.Format("Impact_TooltipGoal", labels.Get(lang, $"effect.{goal}"), j) : "";
         CriticalText = finding.Critical ? Loc.Instance["Impact_Critical"] : null;
         // "No FPS effect" and "Needed to start games" are not things a finding affects: they stand without "Affects:".
-        var plain = finding.Effects.All(e => e is Effect.None or Effect.Prerequisite);
+        var plain = effects.All(e => e is Effect.None or Effect.Prerequisite);
         // The impact is the row's rating mark, not words in this line (as on tweak rows); "Critical" has no mark and stays.
         var rowImpact = CriticalText ?? "";
         Rating = Impact;
         MetaText = plain
             ? string.Join(". ", new[] { Meta(StatusText, rowImpact, ""), EffectsText }.Where(x => x.Length > 0))
             : Meta(StatusText, rowImpact, EffectsText);
-        // A result that is only worth a look has the button when it brings its own fix: its page tells the user to press it.
-        // A catalog tweak that is merely linked to such a result is no advice.
-        if (fix is not null && (finding.Status == FindingStatus.Problem || finding.Status == FindingStatus.Info && finding.Fix is not null))
+        if (hasFix)
             ActionText = Loc.Instance["Fix_Apply"];
         // A check whose fix is a page of this app (programs at startup, a full drive) opens it: its steps named the page,
         // but there was nothing to click.
-        else if (fix is null && finding.Status is FindingStatus.Problem or FindingStatus.Info && PageFor(finding.Id) is { } open)
+        else if (fix is null && finding.Status is FindingStatus.Problem or FindingStatus.Info && PageFor(finding) is { } open)
         {
             OpensPage = open;
             ActionText = Loc.Instance["Fix_OpenPage"];
         }
+        // "Tunero can do this" only where it can: with a Fix button on the row, or on a page of the app the guide names.
+        if (CatalogData.Current.Guide.For(finding) is { } guide && (guide.Who != FixPlace.Tunero || hasFix || guide.Next?.Page is not null))
+        {
+            EffortText = FindingGuide.Line(guide, labels, lang);
+            Note = string.Join(" ", new[] { EffortText, FindingGuide.RiskLine(guide, labels, lang), Loc.Instance["Details_TimeIsEstimate"] }.Where(x => x.Length > 0));
+        }
     }
 
-    /// <summary>The page of this app that fixes the check, for <see cref="OpensPage"/>.</summary>
-    internal static Page? PageFor(string findingId) => findingId switch
-    {
-        "F16.startupPrograms" => Page.Startup,
-        "F17.lowDiskSpace" => Page.Cleanup,
-        _ => null,
-    };
+    /// <summary>
+    /// "In the BIOS, about 10 minutes, free.": where the fix happens, how long it takes and whether it costs money, under the
+    /// row's text. Null when there is nothing to do. The details add what can go wrong (<see cref="InspectorItem.Note"/>).
+    /// </summary>
+    public string? EffortText { get; }
+
+    /// <summary>The page of this app that fixes the result, as the guide names it for its variant, for <see cref="OpensPage"/>.</summary>
+    internal static Page? PageFor(Finding finding) =>
+        CatalogData.Current.Guide.For(finding)?.Next?.Page is { } name && Enum.TryParse<Page>(name, out var page) ? page : null;
 
     /// <summary>The page the action opens instead of applying a fix.</summary>
     public Page? OpensPage { get; }
@@ -88,8 +108,8 @@ public sealed class FindingItemViewModel : InspectorItem
     /// <summary>"Shown again: it got worse since you ignored it on December 3": why an ignored result is back; null otherwise.</summary>
     public string? ShownAgainText { get; init; }
 
-    /// <summary>What a screen reader adds to the row's title: the grey line, and why an ignored result is back.</summary>
-    public string HelpText => ShownAgainText is null ? MetaText : $"{MetaText.TrimEnd('.')}. {ShownAgainText}";
+    /// <summary>What a screen reader adds to the row's title: the grey line, the line about the fix, and why an ignored result is back.</summary>
+    public string HelpText => new[] { EffortText, ShownAgainText }.OfType<string>().Aggregate(MetaText, (text, more) => $"{text.TrimEnd('.')}. {more}");
 
     /// <summary>Listed under "Ignored": the details pane offers Stop ignoring instead.</summary>
     public bool IsIgnored { get; init; }
@@ -98,6 +118,7 @@ public sealed class FindingItemViewModel : InspectorItem
 
     public string IgnoreText => Loc.Instance["Findings_Ignore"];
     public override string Key => KeyOf(Finding);
+    protected override string DocumentKey { get; }
 
     /// <summary>The <see cref="Key"/> of the row for <paramref name="finding"/>.</summary>
     internal static string KeyOf(Finding finding) => "finding:" + finding.Key;

@@ -23,12 +23,14 @@ Dein Speicher ist für {{rated}} MT/s ausgelegt, läuft aber mit {{configured}} 
 ::: variant intelLocked
 Dein RAM läuft mit {{configured}} MT/s, dem Wert, den Intel für deinen Prozessor angibt. Mainboards, deren Chipsatz keine Speicherübertaktung kann, etwa B460 und H470, können ihn mit XMP nicht erhöhen.
 :::
-::: variant default
-Prüft, ob der RAM mit der Geschwindigkeit aus seiner Teilenummer läuft. Dafür ist meist XMP oder EXPO im BIOS nötig.
-:::
 :::
 ::: status Unknown,Unsupported
-Prüft, ob der RAM mit der Geschwindigkeit aus seiner Teilenummer läuft. Dafür ist meist XMP oder EXPO im BIOS nötig.
+::: if configured
+Dein RAM läuft mit {{configured}} MT/s. Dieses Modell kennen wir nicht. Sieh auf dem Aufkleber des Moduls nach: Eine höhere Zahl dort heißt meist, dass das schnelle Profil aus ist.
+:::
+::: ifnot configured
+Wir konnten deinen RAM nicht mit seiner Nenngeschwindigkeit vergleichen. Vergleiche „Geschwindigkeit“ im Task-Manager unter Leistung > Arbeitsspeicher mit der Zahl auf dem Modul.
+:::
 :::
 
 ## Warum das wichtig ist
@@ -61,27 +63,36 @@ Nichts zu tun.
 :::
 ::: status Problem,Info,Unknown
 ::: variant default,laptop,intelMaybe
-1. **BitLocker:** Prüfe, bevor du BIOS-Einstellungen änderst, ob BitLocker oder die Geräteverschlüsselung aktiv ist. Wenn ja, setze den Schutz vorher aus (Start > **BitLocker verwalten** > **Schutz anhalten**) oder halte den Wiederherstellungsschlüssel bereit. Oft liegt er in deinem Microsoft-Konto. Nach einem BIOS-Update oder einer Änderung am TPM oder an der Startkonfiguration kann Windows beim nächsten Start danach fragen [7][8].
-2. Starte ins BIOS neu: **Einstellungen > System > Wiederherstellung > Erweiterter Start > Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) [6]. Bei vielen PCs kommst du auch hinein, wenn du beim Start **Entf** oder **F2** drückst.
+::: status Unknown
+Nur wenn auf dem Modul eine höhere Zahl steht als die Geschwindigkeit, mit der der RAM läuft:
+:::
+::: include recoveryKey 7 8
+1. Starte ins BIOS neu: **Einstellungen > System > Wiederherstellung > Erweiterter Start > Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) [6].
+::: if biosKey
+   Bei diesem PC kommst du auch hinein, wenn du beim Start **{{biosKey}}** drückst.
+:::
+::: ifnot biosKey
+   Bei vielen PCs kommst du auch hinein, wenn du beim Start **Entf** oder **F2** drückst.
+:::
 ::: variant laptop
-3. Suche eine Einstellung für das Speicherprofil (**XMP** oder **EXPO**). Die meisten Laptops haben keine, dann gibt es nichts zu ändern.
+1. Suche eine Einstellung für das Speicherprofil (**XMP** oder **EXPO**). Die meisten Laptops haben keine, dann gibt es nichts zu ändern.
 :::
 ::: variant default,intelMaybe
 ::: if menuPath
-3. Auf deinem {{board}}: **{{menuPath}}**.
+1. Auf deinem {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
    Dieser Pfad ist noch nicht mit dem Handbuch deines Mainboards abgeglichen. Menünamen unterscheiden sich je nach Board und BIOS-Version. Passt der Pfad nicht, suche die Einstellung über ihren Namen.
 :::
 :::
 ::: ifnot menuPath
-3. Suche die Einstellung für das Speicherprofil: **XMP**, **EXPO**, **DOCP** oder **A-XMP**, meist auf der Übertaktungs- oder „Tweaker“-Seite.
+1. Suche die Einstellung für das Speicherprofil: **XMP**, **EXPO**, **DOCP** oder **A-XMP**, meist auf der Übertaktungs- oder „Tweaker“-Seite.
 :::
 :::
 ::: variant intelMaybe
    Bietet das Board mit deinem Prozessor der 10. Generation keine solche Einstellung, gibt es nichts zu ändern.
 :::
-4. Wähle das erste Profil, speichere und beende (meist **F10**).
-5. Der erste Start kann länger dauern, weil das Mainboard den Speicher neu einmisst. Startet der PC nicht oder stürzt er ab, aktualisiere zuerst das BIOS oder probiere das zweite Profil. Bleibt er instabil, schalte das Profil wieder aus. Ein stabiler PC mit Standardtakt ist besser als ein schneller, der abstürzt.
+1. Wähle das erste Profil, speichere und beende (meist **F10**).
+1. Der erste Start kann länger dauern, weil das Mainboard den Speicher neu einmisst. Startet der PC nicht oder stürzt er ab, aktualisiere zuerst das BIOS oder probiere das zweite Profil. Bleibt er instabil, schalte das Profil wieder aus. Ein stabiler PC mit Standardtakt ist besser als ein schneller, der abstürzt.
 :::
 :::
 
@@ -96,7 +107,7 @@ Starte den Scan erneut. Die aktuelle Geschwindigkeit sollte der Nenngeschwindigk
 5. https://www.amd.com/de/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html
 6. https://support.microsoft.com/de-de/windows/experience/enable-virtualization-on-windows
 7. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-8. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+8. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
 9. https://www.intel.com/content/www/us/en/products/sku/133332/intel-b360-chipset/specifications.html
 10. https://www.intel.com/content/www/us/en/products/sku/133284/intel-h370-chipset/specifications.html
 11. https://www.intel.com/content/www/us/en/products/sku/201841/intel-b460-chipset/specifications.html

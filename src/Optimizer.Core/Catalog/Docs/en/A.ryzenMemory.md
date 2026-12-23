@@ -8,7 +8,17 @@ Memory runs at {{speed}} MT/s, above the range where the Ryzen memory controller
 Memory runs at {{speed}} MT/s, below the range Ryzen usually runs best with ({{low}} to {{high}} MT/s).
 :::
 ::: variant default
-Checks whether the memory speed fits the Ryzen memory controller.
+::: status Ok
+Memory runs at {{speed}} MT/s. That is not above the range where the Ryzen memory controller usually runs in sync.
+:::
+::: status Unknown,Info,Unsupported
+::: if speed
+Memory runs at {{speed}} MT/s, below the range from {{low}} MT/s that suits Ryzen. We do not know what your modules can do: look at the sticker on them.
+:::
+::: ifnot speed
+We could not read how fast the memory runs. Task Manager > Performance > Memory shows it as "Speed".
+:::
+:::
 :::
 
 ## Why it matters
@@ -26,12 +36,12 @@ We read the configured memory speed and the rated speed from the module part num
 
 ## How to fix
 ::: variant aboveSync
-1. **BitLocker:** before you change BIOS settings, check whether BitLocker or device encryption is on. If so, suspend protection first (Start > **Manage BitLocker** > **Suspend protection**) or have the recovery key ready; it is often saved in your Microsoft account. A BIOS update or a change to the TPM or the boot configuration can make Windows ask for it at the next start [5][6].
+::: include recoveryKey 5 6
 ::: if am4
-2. In the BIOS, check that **FCLK** is set to half the memory speed (for DDR4-4000: 2000 MHz). If the system is not stable that way, a lower memory speed that keeps 1:1 can be the better choice.
+1. In the BIOS, check that **FCLK** is set to half the memory speed (for DDR4-4000: 2000 MHz). If the system is not stable that way, a lower memory speed that keeps 1:1 can be the better choice.
 :::
 ::: if am5
-2. In the BIOS, look for **UCLK DIV1 MODE** (wording varies) and set **UCLK = MEMCLK**. If the system is not stable that way, a lower memory speed that keeps 1:1 can be the better choice.
+1. In the BIOS, look for **UCLK DIV1 MODE** (wording varies) and set **UCLK = MEMCLK**. If the system is not stable that way, a lower memory speed that keeps 1:1 can be the better choice.
 :::
 :::
 ::: variant slowKit
@@ -50,4 +60,4 @@ Run the scan again. For the clock ratio, tools such as ZenTimings or the BIOS sh
 3. https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html
 4. https://www.amd.com/en/products/processors/technologies/expo.html
 5. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
-6. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/operations-guide
+6. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key

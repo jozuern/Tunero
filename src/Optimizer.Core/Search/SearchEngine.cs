@@ -217,17 +217,22 @@ public sealed partial class SearchEngine
     /// <summary>
     /// The page's summary as a plain result line. A check's summary holds one text per status or variant (":::" blocks)
     /// and {{placeholders}} for the facts of this PC, which a search result does not have: it shows the text for a
-    /// problem, or else the first text of any block, that needs no fact. Nothing when every text needs one.
+    /// problem when that needs no fact, or else the first sentence on why it matters. The other summaries are results
+    /// ("We could not read ..."), which would be untrue for a check that never ran here.
     /// </summary>
     private static string Summary(DocPage? page)
     {
         var body = page?.Section(DocHeadings.Summary(page.Language))?.Body;
         if (string.IsNullOrWhiteSpace(body)) return "";
         var problem = new Finding { Id = page!.Id, Kind = FindingKind.Finding, Status = FindingStatus.Problem, Params = new Dictionary<string, string>() };
-        return FirstComplete(DocStore.ApplyBlocks(body, problem)) ?? FirstComplete(Directive().Replace(body, "")) ?? "";
+        if (FirstComplete(DocStore.ApplyBlocks(body, problem)) is { } text
+            && (!body.Contains(":::", StringComparison.Ordinal) || text != FirstComplete(DocStore.ApplyBlocks(body, problem with { Status = FindingStatus.Unknown })))) return text;
+        var why = page.Section(DocHeadings.FindingShown(page.Language)[3])?.Body ?? "";
+        return FirstComplete(Citation().Replace(DocStore.ApplyBlocks(why, problem), ""), firstSentence: true) ?? "";
 
-        static string? FirstComplete(string text) => ParagraphBreak().Split(text)
+        static string? FirstComplete(string text, bool firstSentence = false) => ParagraphBreak().Split(text)
             .Select(p => string.Join(' ', p.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)))
+            .Select(p => firstSentence ? FirstSentence().Match(p).Value : p)
             .FirstOrDefault(p => p.Length > 0 && !p.Contains("{{", StringComparison.Ordinal));
     }
 
@@ -235,9 +240,13 @@ public sealed partial class SearchEngine
     [GeneratedRegex(@"\s*\{\{\w+\}\}")]
     private static partial Regex Placeholder();
 
-    /// <summary>A ":::" line of a conditional block; it becomes a paragraph break.</summary>
-    [GeneratedRegex(@"^[ \t]*:::.*$", RegexOptions.Multiline)]
-    private static partial Regex Directive();
+    /// <summary>A source mark ("[3]") with the space before it: a result line has no list of sources.</summary>
+    [GeneratedRegex(@"\s*\[\d+\]")]
+    private static partial Regex Citation();
+
+    /// <summary>Up to the first full stop that ends a sentence.</summary>
+    [GeneratedRegex(@"^.*?(?:[.!?](?=\s)|$)")]
+    private static partial Regex FirstSentence();
 
     [GeneratedRegex(@"\r?\n[ \t]*\r?\n")]
     private static partial Regex ParagraphBreak();
