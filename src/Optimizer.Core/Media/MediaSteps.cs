@@ -74,6 +74,12 @@ public interface IMediaSteps
     /// </summary>
     bool IsTrustedWorkFolder(string folder);
 
+    /// <summary>
+    /// Why <paramref name="file"/> is not the Tunero.exe that runs now, or null when it is (<see cref="OwnExe"/>).
+    /// <paramref name="startSha256"/> is what the running exe's path held when the build started.
+    /// </summary>
+    string? TuneroExeProblem(string file, string startSha256);
+
     /// <summary>Appends a line to the build's log. Never throws.</summary>
     void Log(string line);
 
@@ -216,6 +222,8 @@ public sealed class MediaSteps : IMediaSteps
             return false;
         }
     }
+
+    public string? TuneroExeProblem(string file, string startSha256) => OwnExe.Problem(file, startSha256);
 
     public long FreeBytes(string path) => new DriveInfo(Path.GetPathRoot(Path.GetFullPath(path))!).AvailableFreeSpace;
 

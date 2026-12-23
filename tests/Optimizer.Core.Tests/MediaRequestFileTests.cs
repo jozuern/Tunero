@@ -482,7 +482,6 @@ public sealed class MediaRequestFileTests : IDisposable
         var choices = Parse(Download()).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark");
         Assert.Equal(Files[1], choices.Source.Download);
         Assert.Null(choices.Source.IsoPath);
-        Assert.Null(choices.Source.Cab);
         Assert.Equal("Professional", choices.Edition);
         Assert.Null(choices.IsoIndex);
         Assert.Equal(new TuneroCopy(Path.Combine(_root, "Tunero.exe"), "office", "Dark"), choices.Tunero);
@@ -522,7 +521,7 @@ public sealed class MediaRequestFileTests : IDisposable
         json["skipSetup"] = null;
         json["profile"] = null;
         var choices = Parse(json).ToChoices(null, "de", Path.Combine(_root, "Tunero.exe"), "System");
-        Assert.Equal(new MediaSource(null, iso, null), choices.Source);
+        Assert.Equal(new MediaSource(null, iso), choices.Source);
         Assert.Equal("Professional", choices.Edition);
         Assert.Null(choices.IsoIndex);
         Assert.Null(choices.IsoLanguage);
@@ -606,7 +605,7 @@ public sealed class MediaRequestFileTests : IDisposable
     [Fact]
     public void TheMappingFillsTheAnswerFileAndTheFirstSignIn()
     {
-        var request = Choices(new MediaSource(Files[1], null, null)).ToRequest();
+        var request = Choices(new MediaSource(Files[1], null)).ToRequest();
         Assert.Equal(new AnswerChoices("amd64", "de-DE", "0C07:00000407", MediaLocales.SystemLocale("de-AT"), "de-AT", "Anna", true, true, true), request.Answers);
         Assert.Equal(new FirstSignInFile("office", "en", "Light"), request.FirstSignIn);
         Assert.Equal(Path.Combine(_root, "Tunero.exe"), request.TuneroExe);
@@ -617,7 +616,7 @@ public sealed class MediaRequestFileTests : IDisposable
     [Fact]
     public void WithoutSetupAndTuneroTheMappingUsesThePagesFallbacks()
     {
-        var request = (Choices(new MediaSource(null, @"C:\Win11.iso", null), app: "de") with
+        var request = (Choices(new MediaSource(null, @"C:\Win11.iso"), app: "de") with
         {
             SkipSetup = false, Region = null, Keyboard = null, Tunero = null,
         }).ToRequest();
@@ -630,7 +629,7 @@ public sealed class MediaRequestFileTests : IDisposable
     [Fact]
     public void AnOwnIsosImageLanguageIsSetupsLanguage()
     {
-        var request = (Choices(new MediaSource(null, @"C:\Win11.iso", null)) with { IsoLanguage = "fr-fr", IsoIndex = 3 }).ToRequest();
+        var request = (Choices(new MediaSource(null, @"C:\Win11.iso")) with { IsoLanguage = "fr-fr", IsoIndex = 3 }).ToRequest();
         Assert.Equal("fr-FR", request.Answers.UiLanguage);
         Assert.Equal(3, request.IsoIndex);
     }
@@ -644,19 +643,19 @@ public sealed class MediaRequestFileTests : IDisposable
 
     private MediaChoices Set(string name) => name switch
     {
-        "download" => Choices(new MediaSource(Files[1], null, null)) with { Tunero = null, InstallApps = [] },
-        "ownIso" => Choices(new MediaSource(null, OwnIso(), null)) with { Edition = "ProfessionalWorkstation", RemoveApps = [] },
-        "ownIsoImage" => Choices(new MediaSource(null, OwnIso(), null)) with { IsoIndex = 3, RemoveApps = [] },
-        "allOn" => Choices(new MediaSource(Files[1], null, null)) with
+        "download" => Choices(new MediaSource(Files[1], null)) with { Tunero = null, InstallApps = [] },
+        "ownIso" => Choices(new MediaSource(null, OwnIso())) with { Edition = "ProfessionalWorkstation", RemoveApps = [] },
+        "ownIsoImage" => Choices(new MediaSource(null, OwnIso())) with { IsoIndex = 3, RemoveApps = [] },
+        "allOn" => Choices(new MediaSource(Files[1], null)) with
         {
             AllowUnsupported = true, InstallApps = ["Valve.Steam", "Mozilla.Firefox"], RemoveUnreviewed = ["Contoso.Notes"],
             RemoveApps = MediaChoices.PageApps(CatalogData.Current.Appx, MediaChoices.MeasuredApps(CatalogData.Current.MediaImages, Files[1])).Select(a => a.Name).Take(5).ToList(),
         },
-        "recovery" => Choices(new MediaSource(Files[1], null, null)) with { Compression = MediaCompression.Recovery },
-        "settings" => Choices(new MediaSource(Files[1], null, null)) with { AllowUnsupported = true, Settings = new(true, true) },
-        "reservedOnly" => Choices(new MediaSource(Files[1], null, null)) with { Settings = new(true, false) },
-        "upgrades" => Choices(new MediaSource(Files[1], null, null)) with { AllowUnsupported = true, Settings = new(false, true) },
-        _ => Choices(new MediaSource(null, OwnIso(), null)) with
+        "recovery" => Choices(new MediaSource(Files[1], null)) with { Compression = MediaCompression.Recovery },
+        "settings" => Choices(new MediaSource(Files[1], null)) with { AllowUnsupported = true, Settings = new(true, true) },
+        "reservedOnly" => Choices(new MediaSource(Files[1], null)) with { Settings = new(true, false) },
+        "upgrades" => Choices(new MediaSource(Files[1], null)) with { AllowUnsupported = true, Settings = new(false, true) },
+        _ => Choices(new MediaSource(null, OwnIso())) with
         {
             SkipSetup = false, AccountName = null, Region = null, Keyboard = null, AllowUnsupported = false, Tunero = null, RemoveApps = [],
         },
@@ -854,20 +853,19 @@ public sealed class MediaRequestFileTests : IDisposable
         ["IsoLanguage"] = "the page reads it from the own ISO's image again",
         ["AppLanguage"] = "the app's language when the file is used; FromChoices leaves it out on purpose",
         ["Tunero.Exe"] = "the running Tunero, given to ToChoices",
-        ["Source.Cab"] = "the catalog the page checks again before a build",
     };
 
     /// <summary>A download (or an own ISO) with every choice on and valid, so that each one can be changed alone.</summary>
     private MediaChoices FullChoices(bool ownIso)
     {
-        var c = new MediaChoices(new MediaSource(Files[1], null, null), "Professional", null, null, "en", MeasuredPageApps().Take(2).ToList(),
+        var c = new MediaChoices(new MediaSource(Files[1], null), "Professional", null, null, "en", MeasuredPageApps().Take(2).ToList(),
             SkipSetup: true, AccountName: "Anna", Region: "de-AT", Keyboard: "0C07:00000407", AllowUnsupported: true,
             Tunero: new TuneroCopy(Path.Combine(_root, "Tunero.exe"), "office", "Light"), OutputIso: Output)
         {
             InstallApps = ["Mozilla.Firefox"],
             RemoveUnreviewed = ["Contoso.Notes"],
         };
-        return ownIso ? c with { Source = new MediaSource(null, OwnIso(), null), Edition = "ProfessionalWorkstation" } : c;
+        return ownIso ? c with { Source = new MediaSource(null, OwnIso()), Edition = "ProfessionalWorkstation" } : c;
     }
 
     private static List<string> MeasuredPageApps() =>

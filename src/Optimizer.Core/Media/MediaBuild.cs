@@ -21,6 +21,7 @@ public static class MediaFailureKeys
     public const string SourceMissing = "Media_SourceMissing";
     public const string WorkFolderFailed = "Media_WorkFolderFailed";
     public const string NotEnoughSpace = "Media_NotEnoughSpace";
+    public const string DownloadFailed = "Media_DownloadFailed";
     public const string NotWindows11 = "Media_NotWindows11";
     public const string NotX64 = "Media_NotX64";
     public const string NoUefiBoot = "Media_NoUefiBoot";
@@ -28,6 +29,7 @@ public static class MediaFailureKeys
     public const string ImageCheckFailed = "Media_ImageCheckFailed";
     public const string Unhealthy = "Media_Unhealthy";
     public const string FilesCheckFailed = "Media_FilesCheckFailed";
+    public const string TuneroCopyFailed = "Media_TuneroCopyFailed";
     public const string BootImageAnswerFile = "Media_BootImageAnswerFile";
     public const string IsoInUse = "Media_IsoInUse";
     public const string VerifyFailed = "Media_VerifyFailed";
@@ -156,7 +158,7 @@ public sealed partial class MediaBuild(IMediaSteps steps)
             foreach (var folder in LeftoverFolders())
             {
                 if (IsHeldByABuild(folder) || HasMountContent(folder)) continue;
-                if (SavedBuild(folder) is { } checkpoint) found.Add(new ResumableBuild(folder, checkpoint) { Bytes = SizeOf(folder) });
+                if (SavedBuild(folder) is { } checkpoint) found.Add(new ResumableBuild(folder, checkpoint) { Bytes = SizeOf(folder), Download = MediaCheckpoint.ReadDownload(folder) });
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
@@ -267,8 +269,8 @@ public sealed partial class MediaBuild(IMediaSteps steps)
     /// Media_ImageCheckFailed when Check or Unpack raised it (the ESD or the unpacked images).
     /// </para>
     /// <para>
-    /// Kept: a Stop, errors without a key (an I/O or access error, a DISM or IMAPI code such as 0x80070070 for a full disk),
-    /// the output and space keys (Media_NotEnoughSpace, Media_IsoInUse, Media_OutputInUse, Media_OutputReadOnly,
+    /// Kept: a Stop, errors without a key (an I/O or access error, a DISM or IMAPI code), a drive that filled up (an I/O
+    /// error here, Media_NotEnoughSpace once <c>Run.Wrap</c> has named it), Media_TuneroCopyFailed, the output and space keys (Media_NotEnoughSpace, Media_IsoInUse, Media_OutputInUse, Media_OutputReadOnly,
     /// Media_OutputMoveFailed, Media_OutputInvalid), Media_WorkFolderFailed, Media_VerifyFailed, Media_FilesCheckFailed,
     /// Media_ImageCheckFailed raised in Files (a commit of boot.wim that went wrong; the resume puts the untouched copy
     /// back), and any other key. A crash or a kill never reaches this: its folder keeps its checkpoint.

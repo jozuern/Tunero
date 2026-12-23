@@ -35,6 +35,9 @@ public sealed record MediaCheckpoint(CheckpointKind Kind, string RequestHash, st
     /// <summary>The build's request as a request file (<see cref="MediaRequestFile.FromRequest"/>): the page applies it before Resume.</summary>
     public const string ChoicesFileName = "choices.json";
 
+    /// <summary>The catalog file of a download build (<see cref="SaveDownload"/>). Its own file: checkpoint.json has a fixed set of fields.</summary>
+    public const string DownloadFileName = "download.json";
+
     /// <summary>A copy of sources\boot.wim from before Files commits into it: a commit cut off by a crash can leave boot.wim broken.</summary>
     public const string BootWimCopy = "boot.wim.ready";
 
@@ -173,6 +176,54 @@ public sealed record MediaCheckpoint(CheckpointKind Kind, string RequestHash, st
         }
     }
 
+    private static readonly string[] DownloadFields = ["fileName", "languageCode", "language", "edition", "architecture", "size", "sha256", "url"];
+
+    /// <summary>Writes download.json through <see cref="DurableFile"/>, as <see cref="Save"/> writes the checkpoint.</summary>
+    internal static void SaveDownload(string workFolder, EsdFile file)
+    {
+        var root = new JsonObject
+        {
+            ["fileName"] = file.FileName, ["languageCode"] = file.LanguageCode, ["language"] = file.Language, ["edition"] = file.Edition,
+            ["architecture"] = file.Architecture, ["size"] = file.Size, ["sha256"] = file.Sha256, ["url"] = file.Url.OriginalString,
+        };
+        DurableFile.WriteAllText(Path.Combine(workFolder, DownloadFileName),
+            root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+    }
+
+    /// <summary>
+    /// The catalog file in <paramref name="workFolder"/>, read as strictly as the checkpoint: null for a missing, linked,
+    /// oversized or unreadable file or one with a value the catalog would not give. The resume compares it with the
+    /// checkpoint's hashes before it builds.
+    /// </summary>
+    public static EsdFile? ReadDownload(string workFolder)
+    {
+        try
+        {
+            var path = Path.Combine(workFolder, DownloadFileName);
+            if (!File.Exists(path) || SafeDelete.ReadFile(path, MaxBytes) is not { } bytes) return null;
+            using var doc = JsonDocument.Parse(bytes);
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || root.EnumerateObject().Count() != DownloadFields.Length
+                || DownloadFields.Any(f => !root.TryGetProperty(f, out _))) return null;
+            var name = Text(root, "fileName");
+            var language = Text(root, "languageCode");
+            var edition = Text(root, "edition");
+            var architecture = Text(root, "architecture");
+            var sha256 = Text(root, "sha256");
+            if (string.IsNullOrWhiteSpace(name) || Path.GetFileName(name) != name || Text(root, "language") is not { } display) return null;
+            if (!MediaLocales.IsLocaleName(language) || edition is null || !MediaCatalog.OfferedEditions.Contains(edition)
+                || architecture != MediaChoices.CatalogArchitecture) return null;
+            if (root.GetProperty("size") is not { ValueKind: JsonValueKind.Number } number || !number.TryGetInt64(out var size) || size <= 0) return null;
+            if (!IsHash(sha256?.ToUpperInvariant())) return null;
+            if (!Uri.TryCreate(Text(root, "url"), UriKind.Absolute, out var url) || (url.Scheme != Uri.UriSchemeHttp && url.Scheme != Uri.UriSchemeHttps)) return null;
+            return new EsdFile(name, language!, display, edition, architecture, size, sha256!, url);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>A string value, or null for JSON null; anything else throws JsonException (read as no checkpoint).</summary>
     private static string? Text(JsonElement root, string name)
     {
@@ -194,4 +245,10 @@ public sealed record MediaCheckpoint(CheckpointKind Kind, string RequestHash, st
 public sealed record ResumableBuild(string WorkFolder, MediaCheckpoint Checkpoint)
 {
     public long Bytes { get; init; }
+
+    /// <summary>
+    /// The catalog file a download build used (<see cref="MediaCheckpoint.ReadDownload"/>): Resume needs exactly this one,
+    /// also when the catalog names a newer image by now. Null for an own ISO, or a build saved before the file was kept.
+    /// </summary>
+    public EsdFile? Download { get; init; }
 }

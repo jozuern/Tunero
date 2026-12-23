@@ -15,7 +15,7 @@ public sealed partial class MediaBuild
     {
         private readonly Stopwatch _clock = new();
         private MediaStage _stage;
-        private string? _workIso, _sha256;
+        private string? _workIso, _sha256, _exeSha256;
 
         /// <summary>The work folder and the folders in it, from <see cref="UseWorkFolder"/> on; null before.</summary>
         private WorkPaths? _paths;
@@ -70,6 +70,7 @@ public sealed partial class MediaBuild
                 if (resumeFolder is null)
                 {
                     CheckOutputAndSpace();
+                    await CheckTuneroExeAsync();
                     // Comes with its lock file held: CleanLeftoversAsync of another Tunero leaves it alone from the start.
                     _workFolder = steps.NewWorkFolder(r.OutputIso);
                     UseWorkFolder(_workFolder.Path);
@@ -87,6 +88,7 @@ public sealed partial class MediaBuild
                     // By the spelling alone, before anything on the output's drive is asked: the work folder is renamed into the ISO.
                     if (!OnFolderDrive(resumeFolder)) throw Refuse("the output file is on another drive.");
                     CheckOutput();
+                    await CheckTuneroExeAsync();
                     var saved = await OpenSavedAsync(resumeFolder);
                     if (saved.Kind == CheckpointKind.ImageReady)
                     {
@@ -137,7 +139,7 @@ public sealed partial class MediaBuild
                     ? $"Stopped in stage {failed} after {_clock.Elapsed:hh\\:mm\\:ss}"
                     : $"{failed} failed after {_clock.Elapsed:hh\\:mm\\:ss}: {ex.GetType().Name}: {ex.Message}");
                 var left = await CleanUpAfterFailureAsync(ex, failed);
-                if (stopped) throw;
+                if (stopped) throw new MediaBuildStoppedException(left, ex, ct);
                 var wrapped = Wrap(failed, ex);
                 wrapped.Left = left;
                 throw wrapped;
@@ -193,11 +195,21 @@ public sealed partial class MediaBuild
             {
                 MediaBuildException m => m.Key,
                 IsoAttachException { InUse: true } => MediaFailureKeys.IsoInUse,
+                _ when IsDiskFull(ex) => MediaFailureKeys.NotEnoughSpace,
+                MediaDownloadException { Network: true } => MediaFailureKeys.DownloadFailed,
                 _ => null,
             };
             // An exception of a step keeps its cause inside, so InUse still sees an IsoAttachException.
             var inner = ex is MediaBuildException { InnerException: { } cause } ? cause : ex;
             return new MediaBuildException(failed, $"{ex.Message} Log: {steps.LogPath}", code, key, inner) { LogPath = steps.LogPath };
+        }
+
+        /// <summary>The exception or a cause inside it is Windows' "disk full" (ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL): the build writes only to the output drive.</summary>
+        private static bool IsDiskFull(Exception ex)
+        {
+            for (var e = ex; e is not null; e = e.InnerException)
+                if ((uint)e.HResult is 0x80070070 or 0x80070027) return true;
+            return false;
         }
 
         private IProgress<double> Percent(string? detail)
@@ -229,16 +241,17 @@ public sealed partial class MediaBuild
         // ---- checkpoints ----
 
         /// <summary>
-        /// Writes choices.json (the request as a request file, for the page) and then checkpoint.json, each flushed to the
-        /// disk before it is renamed into place (<see cref="DurableFile"/>): a crash never leaves a checkpoint beside cut-off
-        /// choices. A checkpoint that cannot be written is logged and the build goes on without it: a later failure then
-        /// deletes the folder as before.
+        /// Writes choices.json (the request as a request file, for the page), for a download its catalog file, and then
+        /// checkpoint.json, each flushed to the disk before it is renamed into place (<see cref="DurableFile"/>): a crash
+        /// never leaves a checkpoint beside cut-off choices. A checkpoint that cannot be written is logged and the build goes
+        /// on without it: a later failure then deletes the folder as before.
         /// </summary>
         private void SaveCheckpoint(MediaCheckpoint checkpoint)
         {
             try
             {
                 DurableFile.WriteAllText(Path.Combine(Paths.Work, MediaCheckpoint.ChoicesFileName), MediaRequestFile.FromRequest(r).ToJson());
+                if (r.Source.Download is { } download) MediaCheckpoint.SaveDownload(Paths.Work, download);
                 checkpoint.Save(Paths.Work);
                 _checkpoint = checkpoint;
                 steps.Log($"Checkpoint {checkpoint.Kind} saved: a failure or Stop from here on keeps the work folder for Resume");
@@ -389,6 +402,24 @@ public sealed partial class MediaBuild
                 throw Fail($"{output} is not a usable .iso file path in an existing folder.", MediaFailureKeys.OutputInvalid);
             if (r.Source.IsoPath is { } source && Same(Path.GetFullPath(source), Path.GetFullPath(output))) throw Fail("The output file is the source ISO.", MediaFailureKeys.OutputInvalid);
             CheckOutputCanBeReplaced(output, folder);
+        }
+
+        /// <summary>
+        /// Before the first minute of work: what the path of the running exe holds now, for the check of its copy at the end
+        /// (<see cref="WriteFilesAsync"/>), and that check once for the file itself, so a refusal that shows already does not
+        /// come after an hour.
+        /// </summary>
+        private async Task CheckTuneroExeAsync()
+        {
+            if (r.TuneroExe is not { } exe) return;
+            _exeSha256 = await HashFileAsync(exe, null);
+            RequireRunningTunero(exe);
+        }
+
+        private void RequireRunningTunero(string file)
+        {
+            if (steps.TuneroExeProblem(file, _exeSha256!) is { } problem)
+                throw Fail($"{file} is not the running Tunero: {problem}.", MediaFailureKeys.TuneroCopyFailed);
         }
 
         private void CheckOutputAndSpace()
@@ -827,7 +858,8 @@ public sealed partial class MediaBuild
                 Directory.CreateDirectory(TuneroFolder);
                 var copy = Path.Combine(TuneroFolder, "Tunero.exe");
                 File.Copy(exe, copy, overwrite: true);
-                if (!SameContent(exe, copy)) throw Fail("The copied Tunero.exe differs from the running one.", MediaFailureKeys.FilesCheckFailed);
+                // The path may hold another file by now; the copy lies where only administrators can change it.
+                RequireRunningTunero(copy);
                 File.WriteAllText(Path.Combine(TuneroFolder, FirstSignIn.FileName), FirstSignIn.Serialize(r.FirstSignIn!));
                 // Read with the rules the new PC uses, so a file it would ignore never reaches the ISO.
                 if (FirstSignIn.Read(copy, _ => true, TuneroFolder) != r.FirstSignIn)
@@ -991,13 +1023,6 @@ public sealed partial class MediaBuild
             }
         }
 
-        private static bool SameContent(string a, string b)
-        {
-            using var first = File.OpenRead(a);
-            using var second = File.OpenRead(b);
-            return first.Length == second.Length && SHA256.HashData(first).AsSpan().SequenceEqual(SHA256.HashData(second));
-        }
-
         /// <summary>The ISO is written inside the locked work folder; the output path gets it only after Verify (<see cref="Publish"/>).</summary>
         private async Task WriteIsoAsync(string build)
         {
@@ -1157,7 +1182,7 @@ public sealed partial class MediaBuild
                 Warn(steps, _checkpoint is not null
                     ? $"The image is still mounted at {_mounted}; the next start of Tunero discards it and keeps {work} for Resume."
                     : $"The image is still mounted at {_mounted}; {work} stays until the next start of Tunero removes it.");
-                return _checkpoint is not null ? MediaLeftover.SavedBuild : MediaLeftover.UntilNextStart;
+                return _checkpoint is not null ? MediaLeftover.SavedBuildMounted : MediaLeftover.UntilNextStart;
             }
             if (_checkpoint is { } saved)
             {

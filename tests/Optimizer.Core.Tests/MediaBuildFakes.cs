@@ -53,6 +53,17 @@ internal sealed class FakeMediaSteps : IMediaSteps
     public long Free { get; set; }
     public string? WorkFolder { get; private set; }
     public CancellationTokenSource? StopDownloadWith { get; set; }
+
+    /// <summary>The download fails with this.</summary>
+    public Exception? DownloadError { get; set; }
+
+    /// <summary>What <see cref="TuneroExeProblem"/> says about a file; null: whether it still has the content of the start.</summary>
+    public Func<string, string?>? ExeProblem { get; set; }
+
+    public string? TuneroExeProblem(string file, string startSha256) =>
+        ExeProblem is { } problem ? problem(file)
+        : Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))) == startSha256 ? null : "changed";
+
     public bool LockHeldDuringDownload { get; private set; }
     public int DeleteFailures { get; set; }
     public bool DeleteThrowsArgument { get; set; }
@@ -255,6 +266,7 @@ internal sealed class FakeMediaSteps : IMediaSteps
             stop.Cancel();
             ct.ThrowIfCancellationRequested();
         }
+        if (DownloadError is { } error) throw error;
         p?.Report((file.Size / 2, file.Size));
         PutImages(target, EsdImages, FixedEsd ? FixedEsdToken : null);
         return Task.CompletedTask;
@@ -704,10 +716,14 @@ internal sealed class FakeIsoWriter(FakeMediaSteps steps) : IIsoWriter
     /// <summary>The write fails halfway (IMAPI2 error), leaving its partial file.</summary>
     public bool Fails { get; set; }
 
+    /// <summary>The write fails with this.</summary>
+    public Exception? Error { get; set; }
+
     public Task WriteAsync(string mediaFolder, string isoPath, string volumeName, IProgress<double>? p, CancellationToken ct)
     {
         steps.Calls.Add("WriteIso");
         BeforeWrite?.Invoke();
+        if (Error is { } error) throw error;
         if (Fails)
         {
             File.WriteAllText(isoPath + ".part", "half an ISO");

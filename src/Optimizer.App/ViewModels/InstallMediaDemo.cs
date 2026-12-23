@@ -115,9 +115,9 @@ internal static class InstallMediaDemo
             Bytes = 9_874_000_000,
         };
 
-    /// <summary>A failure after the image was finished, which leaves the saved build: the ISO could not be written (disk full).</summary>
+    /// <summary>A failure after the image was finished, which leaves the saved build: the drive filled up while the ISO was written.</summary>
     public static MediaBuildException IsoFailure() =>
-        new(MediaStage.Iso, "Demo: the ISO could not be written.", unchecked((int)0x80070070))
+        new(MediaStage.Iso, "Demo: the ISO could not be written.", key: MediaFailureKeys.NotEnoughSpace)
         {
             Left = MediaLeftover.SavedBuild,
             LogPath = Path.Combine(Optimizer.Core.Platform.DataPaths.Logs, "media-demo.log"),

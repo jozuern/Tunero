@@ -57,8 +57,8 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Esd("de-de", "German (Germany)", "Professional"), Esd("de-de", "German (Germany)", "Core"),
     ];
 
-    private static EsdFile Esd(string code, string language, string edition) =>
-        new($"26300.9711.261011-1601.26h2_ge_release_svc_refresh_CLIENTCONSUMER_RET_x64FRE_{code}.esd", code, language, edition, "x64",
+    private static EsdFile Esd(string code, string language, string edition, string build = "26300.9711") =>
+        new($"{build}.261011-1601.26h2_ge_release_svc_refresh_CLIENTCONSUMER_RET_x64FRE_{code}.esd", code, language, edition, "x64",
             6L << 30, new string('a', 64), new Uri($"http://dl.delivery.mp.microsoft.com/filestreamingservice/files/{code}.esd"));
 
     private static WimImageInfo Image(int index, string edition, string name, string arch = "x64", int build = 26300, string language = "de-DE") =>
@@ -69,6 +69,11 @@ public sealed class InstallMediaViewModelTests : IDisposable
     private sealed class FakeCatalog : IMediaCatalogSource
     {
         public Task<IReadOnlyList<EsdFile>> LoadAsync(string arch, IProgress<string>? p, CancellationToken ct) => Task.FromResult(Files);
+    }
+
+    private sealed class FixedCatalog(IReadOnlyList<EsdFile> files) : IMediaCatalogSource
+    {
+        public Task<IReadOnlyList<EsdFile>> LoadAsync(string arch, IProgress<string>? p, CancellationToken ct) => Task.FromResult(files);
     }
 
     private string RememberedFile => Path.Combine(_root, "media-choices.json");
@@ -249,7 +254,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
         answer.SetResult(3L << 30);
         await media.IsoLoading;
         Assert.True(media.CanBuild);
-        Assert.Contains(ByteSize.Format(MediaBuild.NeededBytes(new MediaSource(null, media.IsoPath, null), 3L << 30)), media.NeededText);
+        Assert.Contains(ByteSize.Format(MediaBuild.NeededBytes(new MediaSource(null, media.IsoPath), 3L << 30)), media.NeededText);
 
         media.SmallerIso = true;
         media.SkipSetup = false;
@@ -682,9 +687,37 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Equal(offered.Select(a => a.Group).Distinct().Count(), media.AppGroups.Count);
         Assert.Equal(Loc.Instance["Media_AppsFromDownload"], media.AppsSourceText);
         var consumer = appx.Apps.Count(a => a.Group == "consumer");
-        Assert.Equal(Loc.Instance.Format("Media_AppsSummary", consumer), media.AppsSummary);
+        // Nobody knows yet which of them this image holds: the count is the most it can be.
+        Assert.Equal(Loc.Instance.Format("Media_AppsSummaryUpTo", consumer), media.AppsSummary);
         media.AppRows[0].IsChecked = !media.AppRows[0].IsChecked;
-        Assert.NotEqual(Loc.Instance.Format("Media_AppsSummary", consumer), media.AppsSummary);
+        Assert.NotEqual(Loc.Instance.Format("Media_AppsSummaryUpTo", consumer), media.AppsSummary);
+    }
+
+    /// <summary>The number of apps is exact only once the list is the image's own; until then the card and the bar say "up to".</summary>
+    [Fact]
+    public async Task TheAppCountSaysUpToUntilTheImageIsKnown()
+    {
+        // A catalog image nobody measured.
+        var unknown = Files.Select(f => Esd(f.LanguageCode, f.Language, f.Edition, "99999.1")).ToList();
+        var media = await WithCatalog(new InstallMediaViewModel(_host, _dialogs, new FixedCatalog(unknown), (_, _, _) => throw new NotSupportedException(), System()));
+        var count = media.AppRows.Count(r => r.IsChecked);
+        Assert.Equal(Loc.Instance.Format("Media_AppsSummaryUpTo", count), media.AppsSummary);
+        Assert.Contains(Loc.Instance.Format("Media_Summary_AppsUpTo", count), media.SummaryChangesText, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(Loc.Instance.Format("Media_Summary_AppsUpTo", count) + ",", media.SummaryChangeParts, StringComparer.OrdinalIgnoreCase);
+
+        // Measured (mediaimages.json), and an own ISO whose apps were read: exactly these.
+        media = await WithCatalog();
+        Assert.Equal(Loc.Instance.Format("Media_AppsSummary", media.AppRows.Count(r => r.IsChecked)), media.AppsSummary);
+        var system = System() with { ReadIsoApps = (_, _, _) => Task.FromResult<IReadOnlyList<string>>(["Microsoft.BingNews_4.1.0.0_x64__8wekyb3d8bbwe"]) };
+        media = await WithOwnIso(Media(system: system));
+        await media.AppsLoading;
+        Assert.Equal(Loc.Instance.Format("Media_AppsSummary", 1), media.AppsSummary);
+        Assert.Contains(Loc.Instance.Format("Media_Summary_Apps", 1), media.SummaryChangesText, StringComparison.OrdinalIgnoreCase);
+
+        // An own ISO whose apps could not be read.
+        media = await WithOwnIso(Media(system: System() with { ReadIsoApps = (_, _, _) => throw new IOException("dism") }));
+        await media.AppsLoading;
+        Assert.StartsWith(Loc.Instance.Format("Media_AppsSummaryUpTo", ""), media.AppsSummary);
     }
 
     /// <summary>An own ISO: the list holds exactly the allowlist apps its chosen edition has, read again for another edition.</summary>
@@ -870,8 +903,17 @@ public sealed class InstallMediaViewModelTests : IDisposable
         media.RemoveUnreviewed = true;
         await media.BuildCommand.ExecuteAsync(null);
         Assert.Equal(["Contoso.Notes"], _requests[^1].RemoveUnreviewed);
+        Assert.True(media.UnreviewedSwitch);
 
         media.UseDownload = true;
+        // No app beyond the list is removed from the download: the greyed switch says Off, and the choice comes back with the ISO.
+        Assert.False(media.UnreviewedSwitch);
+        media.UseDownload = false;
+        Assert.True(media.UnreviewedSwitch);
+        var raised = new List<string?>();
+        media.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        media.UseDownload = true;
+        Assert.Contains(nameof(InstallMediaViewModel.UnreviewedSwitch), raised);
         Assert.Equal(Loc.Instance["Media_UnreviewedDownload"], media.UnreviewedSourceText);
         Assert.Empty(media.UnreviewedRows);
         // The folded card's header says why its switch is off.
@@ -998,7 +1040,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Equal(3, apps);
         Assert.Equal(Loc.Instance.Format("Work_Count", apps + 1, media.Stages.Count), work.Count);
         Assert.Equal(50, work.Value);
-        Assert.StartsWith($"{Loc.Instance["Media_Stage_Apps"]}: Microsoft.BingNews", work.Detail);
+        Assert.StartsWith($"{Loc.Instance["Media_Stage_Apps"]}: {media.AppRows.Single(r => r.Entry.Name == "Microsoft.BingNews").Title}", work.Detail);
         await media.StopAndWaitAsync();
         await build;
     }
@@ -1086,7 +1128,8 @@ public sealed class InstallMediaViewModelTests : IDisposable
 
         var row = Row(media, MediaStage.Apps);
         Assert.Equal(MediaStageState.Running, row.State);
-        Assert.Equal("Microsoft.BingNews", row.Detail);
+        // The app by its name, as the list above names it.
+        Assert.Equal(media.AppRows.Single(r => r.Entry.Name == "Microsoft.BingNews").Title, row.Detail);
         Assert.Equal(50, row.Percent);
         Assert.StartsWith(Loc.Instance.Format("Media_StagesCount", 4, media.Stages.Count, ""), media.StagesText);
 
@@ -1095,6 +1138,26 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.All(media.Stages.Take(4), s => Assert.Equal(MediaStageState.Done, s.State));
         Assert.All(media.Stages, s => Assert.Null(s.Percent));
         Assert.Null(Row(media, MediaStage.Apps).Detail);
+    }
+
+    /// <summary>An app beyond the reviewed list has no name here: its package name stays. A file of another stage is no app.</summary>
+    [Fact]
+    public async Task ThePackageNameStaysForAnAppTheListDoesNotKnow()
+    {
+        var details = new List<string?>();
+        InstallMediaViewModel? media = null;
+        _reports = p =>
+        {
+            Begin(p, MediaStage.Download, MediaStage.Check, MediaStage.Unpack);
+            p.Report(new MediaProgress(MediaStage.Unpack, 10, "install.wim"));
+            details.Add(Row(media!, MediaStage.Unpack).Detail);
+            Begin(p, MediaStage.Apps);
+            p.Report(new MediaProgress(MediaStage.Apps, 50, "Contoso.Notes"));
+            details.Add(Row(media!, MediaStage.Apps).Detail);
+        };
+        media = await WithCatalog();
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Equal(["install.wim", "Contoso.Notes"], details);
     }
 
     /// <summary>A running build uses the choices it started with: the page locks them until it ends.</summary>
@@ -1364,6 +1427,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
         public IOfflineHive LoadSystemHive(string file) => throw new NotSupportedException();
         public IWritableHive LoadWritableHive(string file) => throw new NotSupportedException();
         public void UnloadLeftoverHives() => throw new NotSupportedException();
+        public string? TuneroExeProblem(string file, string startSha256) => throw new NotSupportedException();
         public bool IsTrustedWorkFolder(string folder) => false;
     }
 
@@ -1404,6 +1468,62 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.NotEqual(taken, media.OutputPath);
         Assert.EndsWith(" (2).iso", media.OutputPath);
         Assert.True(File.Exists(taken));
+    }
+
+    /// <summary>The review says when the output file exists and no save dialog asked about it: a loaded choices file can name one.</summary>
+    [Fact]
+    public async Task TheReviewWarnsBeforeAnExistingFileIsReplaced()
+    {
+        var media = await WithCatalog();
+        var existing = Path.Combine(_root, "existing.iso");
+        media.OutputPath = existing;
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.DoesNotContain(Loc.Instance["Media_Review_Replaces"], _dialogs.ConfirmApplyRequests[^1].Warnings);
+
+        File.WriteAllText(existing, "an earlier ISO");
+        media.OutputPath = existing;
+        _dialogs.ConfirmApplyResult = null;
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Contains(Loc.Instance["Media_Review_Replaces"], _dialogs.ConfirmApplyRequests[^1].Warnings);
+
+        // Picked in the save dialog, which asked about replacing it: the review does not ask again.
+        _dialogs.SaveFile = existing;
+        media.PickOutputCommand.Execute(null);
+        Assert.Equal(existing, media.OutputPath);
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.DoesNotContain(Loc.Instance["Media_Review_Replaces"], _dialogs.ConfirmApplyRequests[^1].Warnings);
+    }
+
+    /// <summary>
+    /// After a finished build the picked name is used up: the next build gets a free name that follows the choices, in the
+    /// same folder, and the finished ISO stays. The name was agreed to once, not for every later build.
+    /// </summary>
+    [Fact]
+    public async Task ASecondBuildGetsItsOwnFile()
+    {
+        _build = (request, _) =>
+        {
+            File.WriteAllText(request.OutputIso, "ISO");
+            return Task.FromResult(request.OutputIso);
+        };
+        var folder = Directory.CreateDirectory(Path.Combine(_root, "isos")).FullName;
+        var first = Path.Combine(folder, "mine.iso");
+        var media = await WithCatalog();
+        _dialogs.SaveFile = first;
+        media.PickOutputCommand.Execute(null);
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Equal(first, media.ResultIso);
+
+        media.Edition = media.Editions.Single(e => e.Key == "Core");
+        Assert.Equal(folder, Path.GetDirectoryName(media.OutputPath));
+        Assert.Contains("_Core_", Path.GetFileName(media.OutputPath));
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Equal(2, _requests.Count);
+        Assert.NotEqual(first, _requests[1].OutputIso);
+        // The finished card still names the ISO of its build, though the next name is another one.
+        Assert.Equal(_requests[1].OutputIso, media.ResultIso);
+        Assert.NotEqual(media.ResultIso, media.OutputPath);
+        Assert.EndsWith(" (2).iso", media.OutputPath);
     }
 
     // ---- languages and summaries ----
@@ -2080,6 +2200,37 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Equal(2, _dialogs.SaveRequests.Count);
     }
 
+    /// <summary>
+    /// What Load choices would refuse is not saved as if it were fine: the note says what is missing, and no dialog opens.
+    /// What only keeps Build off (free space, administrator rights) does not matter for a file.
+    /// </summary>
+    [Fact]
+    public async Task SaveRefusesChoicesThatCouldNotBeLoadedAgain()
+    {
+        var media = await WithCatalog();
+        _dialogs.SaveFile = Path.Combine(_root, "mine.json");
+        media.AccountNameText = "";
+        media.SaveChoicesCommand.Execute(null);
+        Assert.Equal(Loc.Instance["Media_NameEmpty"], media.ChoicesNote);
+        Assert.Equal(InfoBarSeverity.Warning, media.ChoicesNoteSeverity);
+
+        media.AccountNameText = "Anna";
+        media.OutputPath = @"\\server\share\Win11.iso";
+        media.SaveChoicesCommand.Execute(null);
+        Assert.Equal(Loc.Instance["Media_OutputNotLocal"], media.ChoicesNote);
+        Assert.Empty(_dialogs.SaveRequests);
+        Assert.False(File.Exists(_dialogs.SaveFile));
+
+        media = await WithCatalog(Media(system: System() with { Elevated = false, FreeBytes = _ => 0 }));
+        // Without the setup questions skipped no account name is needed.
+        media.SkipSetup = false;
+        media.AccountNameText = "";
+        Assert.False(media.CanBuild);
+        media.SaveChoicesCommand.Execute(null);
+        Assert.Equal(InfoBarSeverity.Success, media.ChoicesNoteSeverity);
+        MediaRequestFile.Parse(File.ReadAllText(_dialogs.SaveFile), Keyboards);
+    }
+
     [Fact]
     public async Task SaveNeedsAnImageToSave()
     {
@@ -2410,6 +2561,38 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.True(media.ShowResumeBar);
     }
 
+    /// <summary>
+    /// The saved build names its catalog file, so it resumes with that one: also when Microsoft's catalog lists a newer
+    /// image by now, no longer has the language or edition, or was not read at all.
+    /// </summary>
+    [Theory]
+    [InlineData("newer")]
+    [InlineData("other")]
+    [InlineData("none")]
+    public async Task ResumeUsesTheCatalogFileOfTheSavedBuild(string catalog)
+    {
+        Loc.Instance.SetLanguage("en");
+        var choices = await SavedChoices();
+        var esd = choices.Source.Download!;
+        var saved = SavedBuild(choices) with { Download = esd };
+        var (system, _, resumed) = WithSaved(() => saved);
+        IReadOnlyList<EsdFile> files = catalog == "newer"
+            ? Files.Select(f => Esd(f.LanguageCode, f.Language, f.Edition, "26300.9999") with { Sha256 = new string('b', 64) }).ToList()
+            : [Esd("fr-fr", "French (France)", "Core")];
+        var media = await Loaded(new InstallMediaViewModel(_host, _dialogs, new FixedCatalog(files), (_, _, _) => throw new NotSupportedException(), system));
+        if (catalog != "none") await media.CheckCatalogCommand.ExecuteAsync(null);
+
+        await media.ResumeCommand.ExecuteAsync(null);
+        Assert.Null(media.ResumeNote);
+        var (_, request) = Assert.Single(resumed);
+        Assert.Equal(esd, request.Source.Download);
+        Assert.Equal(saved.Checkpoint.RequestHash, MediaCheckpoint.HashOf(request));
+        // The next build is a new one: the catalog's image again, or none before it was read.
+        if (catalog == "newer") Assert.Contains("26300.9999", media.CatalogText);
+        if (catalog == "none") Assert.Null(media.CatalogText);
+        Assert.Equal(catalog != "none", media.CanBuild);
+    }
+
     /// <summary>A build saved with optional Windows parts (before the option was removed) does not resume without them.</summary>
     [Fact]
     public async Task ResumeOfABuildSavedWithWindowsPartsIsRefused()
@@ -2737,11 +2920,59 @@ public sealed class InstallMediaViewModelTests : IDisposable
         await media.BuildCommand.ExecuteAsync(null);
         Assert.Equal(Loc.Instance["Media_FailedWorkFilesStay"], media.SavedBuildText);
 
+        _build = (_, _) => throw new MediaBuildException(MediaStage.Files, "x") { Left = MediaLeftover.SavedBuildMounted };
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Equal(Loc.Instance["Media_FailedKeptMounted"], media.SavedBuildText);
+
         // A failure from before the build ran adds nothing it cannot know.
         _build = (_, _) => throw new MediaBuildException(MediaStage.Apps, "x");
         await media.BuildCommand.ExecuteAsync(null);
         Assert.Null(media.SavedBuildText);
     }
+
+    /// <summary>
+    /// A Stop that left gigabytes says so as a failure does; one that cleaned up, or left a saved build the Resume bar
+    /// offers, says nothing more. The stop comes through the thread pool, as in the app.
+    /// </summary>
+    [Theory]
+    [InlineData(MediaLeftover.UntilNextStart, "Media_FailedWorkFilesStay")]
+    [InlineData(MediaLeftover.SavedBuildMounted, "Media_FailedKeptMounted")]
+    [InlineData(MediaLeftover.SavedBuild, null)]
+    [InlineData(MediaLeftover.Deleted, null)]
+    public async Task AStopSaysWhatItLeftOnTheDrive(MediaLeftover left, string? key)
+    {
+        var started = new TaskCompletionSource();
+        _build = (_, ct) => Task.Run(async () =>
+        {
+            started.SetResult();
+            try
+            {
+                await Task.Delay(Timeout.Infinite, ct);
+                return "";
+            }
+            catch (OperationCanceledException ex)
+            {
+                throw new MediaBuildStoppedException(left, ex, ct);
+            }
+        }, ct);
+        var media = await WithCatalog();
+        var raised = new List<string?>();
+        media.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+        var build = media.BuildCommand.ExecuteAsync(null);
+        await started.Task;
+        raised.Clear();
+        await media.StopAndWaitAsync();
+        await build;
+        Assert.Equal(Loc.Instance["Media_Stopped"], media.ResultText);
+        Assert.Equal(key is null ? null : Loc.Instance[key], media.SavedBuildText);
+        Assert.Contains(nameof(InstallMediaViewModel.SavedBuildText), raised);
+
+        // The next build starts without it.
+        _build = null;
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Null(media.SavedBuildText);
+    }
+
     // ---- presets ----
 
     private static FilterOption PresetOption(InstallMediaViewModel media, string id) => media.Presets.Single(p => p.Key == id);
@@ -2751,7 +2982,8 @@ public sealed class InstallMediaViewModelTests : IDisposable
     {
         var media = await WithCatalog();
         Assert.Equal("standard", media.Preset!.Key);
-        Assert.Null(media.PresetNote);
+        // Standard takes this PC's profile: the note says which, as the bar names a profile the preset does not.
+        Assert.Equal(Loc.Instance.Format("Media_PresetNote_standard", Loc.Instance["Profile_office"]), media.PresetNote);
         Assert.Equal(["standard", "gaming", InstallMediaViewModel.CustomPreset], media.Presets.Select(p => p.Key));
     }
 
@@ -2819,6 +3051,15 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.Equal(ticks, media.AppRows.Select(r => r.IsChecked));
         Assert.Equal(profile, media.Profile);
         Assert.Equal("standard", media.Preset!.Key);
+    }
+
+    /// <summary>A build that cannot put a profile on the media sets none, so Standard names none either.</summary>
+    [Fact]
+    public async Task StandardPresetWithoutTheReleaseBuildNamesNoProfile()
+    {
+        var media = await WithCatalog(Media(published: false));
+        Assert.Equal("standard", media.Preset!.Key);
+        Assert.Null(media.PresetNote);
     }
 
     [Fact]

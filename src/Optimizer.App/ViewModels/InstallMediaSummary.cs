@@ -28,18 +28,19 @@ internal static class InstallMediaSummary
     }
 
     /// <summary>What goes into the image: "Apps to remove: 18, account Anna, profile Office"; null when nothing does.</summary>
-    public static string? BarChanges(MediaChoices c) => BarChangeParts(c) is { Count: > 0 } parts ? string.Join(", ", parts) : null;
+    public static string? BarChanges(MediaChoices c, bool appsUpTo = false) => BarChangeParts(c, appsUpTo) is { Count: > 0 } parts ? string.Join(", ", parts) : null;
 
     /// <summary>
     /// The parts of <see cref="BarChanges"/> one by one: the page sets each on its own, so a line breaks between two parts
     /// and never inside one ("apps to install: 2"). The line reads as one sentence: the Media_Summary_ texts are written as
     /// they continue it after a comma (lower case in English, and in German unless the part starts with a noun), and the
-    /// first part starts with a capital.
+    /// first part starts with a capital. With <paramref name="appsUpTo"/> nobody knows yet which of the ticked apps the
+    /// image holds: their number is the most it can be.
     /// </summary>
-    public static IReadOnlyList<string> BarChangeParts(MediaChoices c)
+    public static IReadOnlyList<string> BarChangeParts(MediaChoices c, bool appsUpTo = false)
     {
         var parts = new List<string>();
-        if (c.RemoveApps.Count > 0) parts.Add(T.Format("Media_Summary_Apps", c.RemoveApps.Count));
+        if (c.RemoveApps.Count > 0) parts.Add(T.Format(appsUpTo ? "Media_Summary_AppsUpTo" : "Media_Summary_Apps", c.RemoveApps.Count));
         if (c.RemoveUnreviewed.Count > 0) parts.Add(T.Format("Media_Summary_Unreviewed", c.RemoveUnreviewed.Count));
         if (c.SkipSetup && c.AccountName?.Trim() is { Length: > 0 } account) parts.Add(T.Format("Media_Summary_Account", account));
         if (c.Tunero is { } copy)
@@ -63,9 +64,10 @@ internal static class InstallMediaSummary
     /// The question before the build: the source and the output file, one line for every choice that is on, and the texts of
     /// the Expert options that are on as warnings. The lines have no "now" value, only what goes into the ISO.
     /// <paramref name="keyboardTitle"/> is the chosen keyboard's name as the page lists it (the summary reads nothing from
-    /// this PC, and the names come from its registry).
+    /// this PC, and the names come from its registry). <paramref name="replaces"/>: the output file exists and no save dialog
+    /// asked about it.
     /// </summary>
-    public static ConfirmRequest Review(MediaChoices c, string editionTitle, string? build, string? keyboardTitle = null)
+    public static ConfirmRequest Review(MediaChoices c, string editionTitle, string? build, string? keyboardTitle = null, bool replaces = false)
     {
         var source = c.Source.IsoPath ?? T["Media_Review_SourceDownload"];
         var changes = new List<ChangeLine> { Line(T["Media_Edition"], EditionText(editionTitle, build)) };
@@ -84,6 +86,7 @@ internal static class InstallMediaSummary
         }
         if (c.Compression == MediaCompression.Recovery) changes.Add(Line(T["Media_CompressionTitle"], T["Media_CompressionSmaller"]));
         var warnings = new List<string>();
+        if (replaces) warnings.Add(T["Media_Review_Replaces"]);
         if (c.RemoveUnreviewed.Count > 0)
         {
             changes.Add(Line(T["Media_UnreviewedTitle"], T.Format("Media_AppsSummary", c.RemoveUnreviewed.Count)));

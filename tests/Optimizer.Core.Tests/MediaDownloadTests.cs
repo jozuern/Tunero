@@ -215,6 +215,77 @@ public class MediaDownloadTests
         finally { TestFolders.Delete(folder); }
     }
 
+    /// <summary>A server that is busy for a moment is like a dropped connection: the bytes already there stay and the next round goes on.</summary>
+    [Theory]
+    [InlineData(HttpStatusCode.RequestTimeout)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.BadGateway)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    public async Task ATemporaryServerErrorOnAResumeKeepsTheDownload(HttpStatusCode status)
+    {
+        var data = Body(1 << 20);
+        var handler = new FakeHandler((_, n) => n switch
+        {
+            1 => Dropping(data, 300 * 1024),
+            2 => new HttpResponseMessage(status),
+            _ => Ok(data, HttpStatusCode.PartialContent, 300 * 1024),
+        });
+        var (folder, target) = await Run(handler, data);
+        try
+        {
+            Assert.Equal(3, handler.Requests.Count);
+            Assert.Equal(300L * 1024, handler.Requests[2].Headers.Range!.Ranges.Single().From);
+            Assert.Equal(data, File.ReadAllBytes(target));
+        }
+        finally { TestFolders.Delete(folder); }
+    }
+
+    /// <summary>A server that keeps answering with an error ends the download after the counted tries; any other refusal ends it at once.</summary>
+    [Theory]
+    [InlineData(HttpStatusCode.ServiceUnavailable, 4)]
+    [InlineData(HttpStatusCode.NotFound, 1)]
+    [InlineData(HttpStatusCode.Forbidden, 1)]
+    public async Task AServerErrorThatStaysIsANetworkFailure(HttpStatusCode status, int requests)
+    {
+        var handler = new FakeHandler((_, _) => new HttpResponseMessage(status));
+        var (folder, _, error) = await RunFailing(handler, Body(1024));
+        try
+        {
+            Assert.Equal(requests, handler.Requests.Count);
+            Assert.True(Assert.IsType<MediaDownloadException>(error).Network);
+        }
+        finally { TestFolders.Delete(folder); }
+    }
+
+    /// <summary>Only the connection and the server count as the network: a wrong file or a full disk is something else to fix.</summary>
+    [Fact]
+    public async Task OnlyConnectionAndServerFailuresAreNetworkFailures()
+    {
+        var data = Body(1024);
+        var (gone, _, dropped) = await RunFailing(new FakeHandler((_, _) => throw new HttpRequestException("No such host is known.")), data);
+        TestFolders.Delete(gone);
+        Assert.True(Assert.IsType<MediaDownloadException>(dropped).Network);
+
+        var (wrong, _, hash) = await RunFailing(new FakeHandler((_, _) => Ok(data)), data, hash: new byte[32]);
+        TestFolders.Delete(wrong);
+        Assert.False(Assert.IsType<MediaDownloadException>(hash).Network);
+
+        var folder = TestFolders.Create("mediadl");
+        try
+        {
+            using var download = new MediaDownload(new FakeHandler((_, _) => Ok(data)))
+            {
+                ResumeDelay = NoWait,
+                OpenPart = _ => throw new IOException("There is not enough space on the disk.", unchecked((int)0x80070070)),
+            };
+            var disk = await Assert.ThrowsAsync<MediaDownloadException>(() =>
+                download.DownloadAsync("esd", new Uri(EsdUrl), Path.Combine(folder, "test.esd"), data.Length, SHA256.HashData(data), null, CancellationToken.None));
+            Assert.False(disk.Network);
+        }
+        finally { TestFolders.Delete(folder); }
+    }
+
     /// <summary>The wait grows with the drops in a row, so a short outage (Wi-Fi reconnecting) is waited out.</summary>
     [Fact]
     public void ResumesWaitLongerEachTime()

@@ -79,7 +79,7 @@ The request file (`MediaRequestFile`) is camelCase JSON, at most 64 KB and not a
 the optional ones, `null` where allowed, and no other fields:
 
 - `source`: `"download"` or an absolute path to an own `.iso`; `language`: the catalog's language code (`"de-de"`, download only).
-- `edition`: the EditionID (`"Professional"`). A download takes one the page offers; an own ISO uses the first image of that edition, unless the optional `imageIndex` names the image's number in the ISO, counted from 1 (an index whose image is another edition fails the build; a download takes none).
+- `edition`: the EditionID (`"Professional"`). A download takes one the page offers; an own ISO uses its image of that edition. An ISO with several images of one edition needs the optional `imageIndex`, the image's number in the ISO, counted from 1: without it `--build-media` fails after the ISO was copied, while Load choices on the page takes the first one (an index whose image is another edition fails the build; a download takes none).
 - `removeApps`: `"consumer"` (exactly the apps the page ticks when it opens) or a list of names from `appx.json` without protected apps (`[]` for none).
 - `skipSetup`: `{ "accountName": "Anna", "region": "de-AT", "keyboard": "0C07:00000407" }` (a specific culture and an input profile Windows sets up) or `null` (Setup asks, and its own language pages use the fallbacks en-US and the US keyboard).
 - `profile`: a profile id for the Tunero copy (published exe only) or `null`; `allowUnsupported`: `true` or `false`.

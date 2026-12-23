@@ -17,7 +17,7 @@ public sealed class MediaCheckpointTests : IDisposable
 
     private static AnswerChoices Plain => new("amd64", "en-US", "0409:00000409", "en-US", "en-US", null, false, false, false);
 
-    private static MediaRequest Download() => new(new MediaSource(Esd, null, null), "Professional", null, [], Plain, null, null, @"C:\out\Win11.iso");
+    private static MediaRequest Download() => new(new MediaSource(Esd, null), "Professional", null, [], Plain, null, null, @"C:\out\Win11.iso");
 
     private static MediaCheckpoint Ready => new(CheckpointKind.ImageReady, new string('1', 64), new string('2', 64), new string('3', 64), "26300",
         new DateTimeOffset(2026, 10, 22, 9, 30, 0, TimeSpan.FromHours(2))) { UiLanguage = "en-US" };
@@ -47,8 +47,8 @@ public sealed class MediaCheckpointTests : IDisposable
             a with { Compression = MediaCompression.Recovery },
             a with { Settings = new MediaImageSettings(true, false) },
             a with { Answers = a.Answers with { SkipSetup = true, AccountName = "Anna" } },
-            a with { Source = new MediaSource(Esd with { Sha256 = new string('b', 64) }, null, null) },
-            a with { Source = new MediaSource(null, @"C:\iso\Win11.iso", null), IsoIndex = 2 },
+            a with { Source = new MediaSource(Esd with { Sha256 = new string('b', 64) }, null) },
+            a with { Source = new MediaSource(null, @"C:\iso\Win11.iso"), IsoIndex = 2 },
             a with { Answers = a.Answers with { FirstSignInTunero = true }, TuneroExe = @"C:\Tunero.exe", FirstSignIn = new FirstSignInFile("gaming", "en", "System") },
         };
         foreach (var other in changed) Assert.NotEqual(MediaCheckpoint.HashOf(a), MediaCheckpoint.HashOf(other));
@@ -64,7 +64,7 @@ public sealed class MediaCheckpointTests : IDisposable
         var a = Download() with { Answers = Plain with { FirstSignInTunero = true }, TuneroExe = @"C:\Tunero.exe", FirstSignIn = new FirstSignInFile("gaming", "en", "System") };
         Assert.Equal(MediaCheckpoint.HashOf(a), MediaCheckpoint.HashOf(a with { TuneroExe = @"D:\Apps\Tunero.exe" }));
         Assert.Equal(MediaCheckpoint.HashOf(a), MediaCheckpoint.HashOf(a with { FirstSignIn = new FirstSignInFile("gaming", "de", "Dark") }));
-        Assert.Equal(MediaCheckpoint.HashOf(a), MediaCheckpoint.HashOf(a with { Source = new MediaSource(Esd with { Url = new Uri("http://example.invalid/x.esd") }, null, null) }));
+        Assert.Equal(MediaCheckpoint.HashOf(a), MediaCheckpoint.HashOf(a with { Source = new MediaSource(Esd with { Url = new Uri("http://example.invalid/x.esd") }, null) }));
         Assert.NotEqual(MediaCheckpoint.HashOf(a), MediaCheckpoint.HashOf(a with { FirstSignIn = new FirstSignInFile("office", "en", "System") }));
     }
 
@@ -155,7 +155,7 @@ public sealed class MediaCheckpointTests : IDisposable
     [Fact]
     public void RequestFileFromARequestMatchesTheOneFromItsChoices()
     {
-        var choices = new MediaChoices(new MediaSource(Esd, null, null), "Professional", null, null, "en", ["Microsoft.BingNews"], true, "Anna",
+        var choices = new MediaChoices(new MediaSource(Esd, null), "Professional", null, null, "en", ["Microsoft.BingNews"], true, "Anna",
             "de-AT", "0C07:00000407", true, new TuneroCopy(@"C:\Tunero.exe", CatalogData.Current.Profiles.Default.Id, "Dark"), @"C:\out\Win11.iso")
         {
             InstallApps = ["Mozilla.Firefox"],
@@ -163,8 +163,38 @@ public sealed class MediaCheckpointTests : IDisposable
             Settings = new MediaImageSettings(true, true),
         };
         Assert.Equal(MediaRequestFile.FromChoices(choices, null, null).ToJson(), MediaRequestFile.FromRequest(choices.ToRequest()).ToJson());
-        var own = choices with { Source = new MediaSource(null, @"C:\iso\Win11.iso", null), Edition = "Windows 11 Pro", IsoIndex = 2, IsoLanguage = "de-DE", Tunero = null, InstallApps = [], RemoveUnreviewed = ["Contoso.Notes"] };
+        var own = choices with { Source = new MediaSource(null, @"C:\iso\Win11.iso"), Edition = "Windows 11 Pro", IsoIndex = 2, IsoLanguage = "de-DE", Tunero = null, InstallApps = [], RemoveUnreviewed = ["Contoso.Notes"] };
         Assert.Equal(MediaRequestFile.FromChoices(own, null, null).ToJson(), MediaRequestFile.FromRequest(own.ToRequest()).ToJson());
+    }
+
+    /// <summary>download.json gives back every field of the catalog file: the request hash of a resume depends on them.</summary>
+    [Fact]
+    public void SavedDownloadReadsBack()
+    {
+        Assert.Null(MediaCheckpoint.ReadDownload(_folder));
+        MediaCheckpoint.SaveDownload(_folder, Esd);
+        Assert.Equal(Esd, MediaCheckpoint.ReadDownload(_folder));
+    }
+
+    [Theory]
+    [InlineData("CLIENTCONSUMER", @"..\\CLIENTCONSUMER")]
+    [InlineData("\"x64\"", "\"ARM64\"")]
+    [InlineData("\"en-us\"", "\"xx-<>\"")]
+    [InlineData("\"Professional\"", "\"Enterprise\"")]
+    [InlineData("aaaa", "zz")]
+    [InlineData("5368709120", "-1")]
+    [InlineData("5368709120", "\"5368709120\"")]
+    [InlineData("http://", "file://")]
+    [InlineData("{", "{\"extra\": 1,")]
+    [InlineData("{", "")]
+    public void ASavedDownloadWithAValueThatDoesNotFitReadsAsNone(string part, string replacement)
+    {
+        MediaCheckpoint.SaveDownload(_folder, Esd);
+        var file = Path.Combine(_folder, MediaCheckpoint.DownloadFileName);
+        var text = File.ReadAllText(file);
+        Assert.Contains(part, text);
+        File.WriteAllText(file, text.Replace(part, replacement, StringComparison.Ordinal));
+        Assert.Null(MediaCheckpoint.ReadDownload(_folder));
     }
 
     // ---- completeness: a field the hash or choices.json forgets makes Resume reuse an image built with other settings ----
@@ -181,9 +211,6 @@ public sealed class MediaCheckpointTests : IDisposable
         ["FirstSignIn.Theme"] = "the app's theme; the first sign-in file is written after both checkpoints",
         ["Source.Download.Url"] = "the download address; the file is named by its name, size and SHA-256",
         ["Source.Download.Language"] = "the catalog's display name of LanguageCode, which is hashed",
-        ["Source.Cab.Url"] = "the catalog the page checked, not the image",
-        ["Source.Cab.Size"] = "the catalog the page checked, not the image",
-        ["Source.Cab.Sha256"] = "the catalog the page checked, not the image",
     };
 
     /// <summary>
@@ -197,24 +224,23 @@ public sealed class MediaCheckpointTests : IDisposable
         ["Answers.UiLanguage"] = "the download's language, or the language of the own ISO's image, read again",
         ["Answers.SystemLocale"] = "follows the region (MediaLocales.SystemLocale)",
         ["Answers.FirstSignInTunero"] = "on exactly when the file names a profile",
-        ["Source.Download.FileName"] = "the page picks the catalog's newest file for the language and edition again",
+        ["Source.Download.FileName"] = "download.json of the work folder (MediaCheckpoint.ReadDownload)",
         ["Source.Download.Edition"] = "the request's edition, which the file holds",
         ["Source.Download.Architecture"] = "always MediaChoices.CatalogArchitecture",
-        ["Source.Download.Size"] = "the catalog's, for the file the page picks again",
-        ["Source.Download.Sha256"] = "the catalog's, for the file the page picks again",
+        ["Source.Download.Size"] = "download.json, as the file name",
+        ["Source.Download.Sha256"] = "download.json, as the file name",
     };
 
     /// <summary>A download and an own ISO with every choice on: Skip setup (the region and keyboard count only with it), a profile, apps.</summary>
     private static MediaRequest[] FullRequests()
     {
         var answers = new AnswerChoices("amd64", "de-DE", "0C07:00000407", "de-AT", "de-AT", "Anna", SkipSetup: true, AllowUnsupported: true, FirstSignInTunero: true);
-        var cab = new CabLocation(new Uri("http://example.invalid/products.cab"), 1234, new byte[32]);
-        var download = new MediaRequest(new MediaSource(Esd, null, cab), "Professional", null, ["Microsoft.BingNews"], answers, @"C:\Tunero.exe",
+        var download = new MediaRequest(new MediaSource(Esd, null), "Professional", null, ["Microsoft.BingNews"], answers, @"C:\Tunero.exe",
             new FirstSignInFile("gaming", "en", "System") { Apps = ["Mozilla.Firefox"] }, @"C:\out\Win11.iso")
         {
             RemoveUnreviewed = ["Contoso.Notes"],
         };
-        return [download, download with { Source = new MediaSource(null, @"C:\iso\Win11.iso", null), IsoIndex = 2 }];
+        return [download, download with { Source = new MediaSource(null, @"C:\iso\Win11.iso"), IsoIndex = 2 }];
     }
 
     /// <summary>

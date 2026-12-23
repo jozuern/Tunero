@@ -21,8 +21,8 @@ public enum MediaStage { Catalog, Download, Check, Unpack, Apps, Settings, Shrin
 /// </summary>
 public enum MediaCompression { Wim, Recovery }
 
-/// <summary>Where the Windows image comes from: exactly one of a catalog file to download or the user's own ISO. Cab is the catalog the page checked.</summary>
-public sealed record MediaSource(EsdFile? Download, string? IsoPath, CabLocation? Cab);
+/// <summary>Where the Windows image comes from: exactly one of a catalog file to download or the user's own ISO.</summary>
+public sealed record MediaSource(EsdFile? Download, string? IsoPath);
 
 /// <summary>
 /// One build. <paramref name="Edition"/> is the EditionID (like "Professional"); for an own ISO it may also be the image
@@ -108,8 +108,18 @@ public enum MediaLeftover
     /// <summary>The work folder stays for Resume (a checkpoint after the download or the finished image).</summary>
     SavedBuild,
 
+    /// <summary>As <see cref="SavedBuild"/>, but an image is still mounted in the folder: the next start of Tunero releases it, and only then is Resume offered.</summary>
+    SavedBuildMounted,
+
     /// <summary>The work folder could not be deleted yet; the next start of Tunero removes it.</summary>
     UntilNextStart,
+}
+
+/// <summary>The user stopped the build; <paramref name="left"/> is what it left on the drive after its cleanup.</summary>
+public sealed class MediaBuildStoppedException(MediaLeftover left, Exception inner, CancellationToken ct)
+    : OperationCanceledException(inner.Message, inner, ct)
+{
+    public MediaLeftover Left { get; } = left;
 }
 
 /// <summary>

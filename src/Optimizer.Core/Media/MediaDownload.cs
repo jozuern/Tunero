@@ -10,6 +10,9 @@ namespace Optimizer.Core.Media;
 public sealed class MediaDownloadException(string step, string message, Exception? inner = null) : Exception(message, inner)
 {
     public string Step { get; } = step;
+
+    /// <summary>The connection or the server was the cause (a drop, a timeout, an HTTP error status), not the file, its check or the disk.</summary>
+    public bool Network { get; init; }
 }
 
 /// <summary>
@@ -72,18 +75,18 @@ public sealed class MediaDownload(HttpMessageHandler? handler = null) : IDisposa
                 request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
                 return request;
             }, HttpCompletionOption.ResponseContentRead, stall.Token);
-            if (!response.IsSuccessStatusCode) throw new MediaDownloadException("search", $"The catalog search answered {(int)response.StatusCode}.");
+            if (!response.IsSuccessStatusCode) throw new MediaDownloadException("search", $"The catalog search answered {(int)response.StatusCode}.") { Network = true };
             return await response.Content.ReadAsStringAsync(stall.Token);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
         {
-            throw new MediaDownloadException("search", "The catalog search failed: " + ex.Message, ex);
+            throw new MediaDownloadException("search", "The catalog search failed: " + ex.Message, ex) { Network = true };
         }
     }
 
     /// <summary>
     /// Downloads <paramref name="url"/> to <paramref name="target"/> (which must not exist) and checks size and hash. A dropped
-    /// connection is resumed with a Range request after a short wait, up to <see cref="MaxResumes"/> times in a row without
+    /// connection or a temporary server error is resumed with a Range request after a short wait, up to <see cref="MaxResumes"/> times in a row without
     /// progress; a server that answers 200 instead of 206 restarts the file from zero. On any failure or cancel nothing is
     /// left behind.
     /// </summary>
@@ -111,10 +114,10 @@ public sealed class MediaDownload(HttpMessageHandler? handler = null) : IDisposa
                     catch (Exception ex) when (ex is HttpRequestException or IOException ||
                                                (ex is OperationCanceledException && !ct.IsCancellationRequested))
                     {
-                        // A drop or a stall (disk errors are MediaDownloadExceptions and not retried): the next round asks for
+                        // A drop, a stall or a busy server (disk errors are MediaDownloadExceptions and not retried): the next round asks for
                         // the rest. Only rounds that brought nothing count against the limit.
                         if (state.Done > before) resumes = 0;
-                        if (resumes == MaxResumes) throw new MediaDownloadException(step, "The download failed: " + ex.Message, ex);
+                        if (resumes == MaxResumes) throw new MediaDownloadException(step, "The download failed: " + ex.Message, ex) { Network = true };
                         resumes++;
                         await Task.Delay(ResumeDelay(resumes), ct);
                     }
@@ -174,7 +177,13 @@ public sealed class MediaDownload(HttpMessageHandler? handler = null) : IDisposa
             throw new MediaDownloadException(step, "The download was redirected away from Microsoft's media servers.");
         if (response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable)
             throw new MediaDownloadException(step, $"The server cannot serve the file from byte {done}: its size does not match the catalog's {size}.");
-        if (!response.IsSuccessStatusCode) throw new MediaDownloadException(step, $"The server answered {(int)response.StatusCode}.");
+        if (!response.IsSuccessStatusCode)
+        {
+            var refused = $"The server answered {(int)response.StatusCode}.";
+            // A server that is busy for a moment answers like this: a drop, so the caller keeps the bytes and asks again.
+            if (IsTemporary(response.StatusCode)) throw new HttpRequestException(refused, null, response.StatusCode);
+            throw new MediaDownloadException(step, refused) { Network = true };
+        }
         var whole = response.StatusCode != HttpStatusCode.PartialContent || done == 0;
         if (!whole && response.Content.Headers.ContentRange?.From != done)
             throw new MediaDownloadException(step, "The server resumed at the wrong byte.");
@@ -218,6 +227,10 @@ public sealed class MediaDownload(HttpMessageHandler? handler = null) : IDisposa
         // A resumed answer that ends early: a drop that looks like the end.
         throw new IOException("The connection ended before the whole file arrived.");
     }
+
+    /// <summary>A status that can pass by itself: request timeout, too many requests, and every server error.</summary>
+    private static bool IsTemporary(HttpStatusCode status) =>
+        status is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests || (int)status >= 500;
 
     private static void Disk(string step, Action action)
     {

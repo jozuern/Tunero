@@ -17,7 +17,7 @@ public sealed class InstallMediaSummaryTests
         // Real app names of the reviewed list, so the review can sort them into their groups.
         var names = CatalogData.Current.Appx.Apps.Select(a => a.Name).Take(apps).ToList();
         var esd = new EsdFile("x.esd", "de-de", "German (Germany)", "Professional", "x64", 6L << 30, new string('a', 64), new Uri("http://dl.delivery.mp.microsoft.com/x.esd"));
-        return new MediaChoices(new MediaSource(esd, null, null), "Professional", null, null, "en", names, account is not null, account, "de-AT", null, allowUnsupported,
+        return new MediaChoices(new MediaSource(esd, null), "Professional", null, null, "en", names, account is not null, account, "de-AT", null, allowUnsupported,
             profile is null ? null : new TuneroCopy("Tunero.exe", profile, "System"), @"C:\Users\Anna\Downloads\Windows11_Tunero.iso")
         {
             RemoveUnreviewed = Enumerable.Range(0, unreviewed).Select(i => $"Vendor.App{i}").ToList(),
@@ -168,7 +168,6 @@ public sealed class InstallMediaSummaryTests
     private static readonly Dictionary<string, string> NotInTheBar = new()
     {
         ["Source.IsoPath"] = "the bar names the image, not its file; the review names the file",
-        ["Source.Cab"] = "the catalog the page checked, not a choice",
         ["Edition"] = "the page passes the edition's title and build (editionTitle, build)",
         ["IsoIndex"] = "the page passes the image's title and build (editionTitle, build)",
         ["AppLanguage"] = "the app's language, not a choice of the page",
@@ -182,7 +181,6 @@ public sealed class InstallMediaSummaryTests
     /// <summary>Choices the review before the build does not show, with the reason. Every other one changes it.</summary>
     private static readonly Dictionary<string, string> NotInTheReview = new()
     {
-        ["Source.Cab"] = "the catalog the page checked, not a choice",
         ["Edition"] = "the page passes the edition's title and build (editionTitle, build)",
         ["IsoIndex"] = "the page passes the image's title and build (editionTitle, build)",
         ["AppLanguage"] = "the app's language, not a choice of the page",
@@ -194,7 +192,7 @@ public sealed class InstallMediaSummaryTests
     private static MediaChoices Full(bool ownIso)
     {
         var c = Choices(apps: 2, account: "Anna", profile: "office", unreviewed: 1, install: 1) with { Keyboard = "0C07:00000407" };
-        return ownIso ? c with { Source = new MediaSource(null, @"C:\iso\Win11.iso", null), IsoIndex = 2, IsoLanguage = "fr-FR" } : c;
+        return ownIso ? c with { Source = new MediaSource(null, @"C:\iso\Win11.iso"), IsoIndex = 2, IsoLanguage = "fr-FR" } : c;
     }
 
     /// <summary>Real values where a generic change (RecordLeaves) would not read like a choice.</summary>

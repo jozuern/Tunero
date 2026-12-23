@@ -2015,6 +2015,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_Preset_standard" xml:space="preserve"><value>Standard</value></data>
   <data name="Media_Preset_gaming" xml:space="preserve"><value>Gaming</value></data>
   <data name="Media_Preset_custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="Media_PresetNote_standard" xml:space="preserve"><value>Uses the profile of this PC: {0}.</value></data>
   <data name="Media_PresetNote_gaming" xml:space="preserve"><value>The speed gain comes from the Gaming profile: at the first sign-in Tunero applies its recommended changes for that PC's hardware, and Laptop gaming on a laptop. Xbox apps stay because games need them.</value></data>
   <data name="Media_Profile" xml:space="preserve"><value>Profile</value></data>
   <data name="Media_ProfileNeedsRelease" xml:space="preserve"><value>Only the released Tunero.exe can be copied onto the ISO. This copy is a development build.</value></data>
@@ -2098,6 +2099,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_SourceMissing" xml:space="preserve"><value>The ISO file you chose no longer exists.</value></data>
   <data name="Media_WorkFolderFailed" xml:space="preserve"><value>Tunero could not create its protected work folder on the output drive.</value></data>
   <data name="Media_NotEnoughSpace" xml:space="preserve"><value>There is not enough free space on the output drive.</value></data>
+  <data name="Media_DownloadFailed" xml:space="preserve"><value>The connection to Microsoft's download servers was lost, or they answered with an error. Check your internet connection and try again.</value></data>
   <data name="Media_NotWindows11" xml:space="preserve"><value>The image is not Windows 11 install media.</value></data>
   <data name="Media_NotX64" xml:space="preserve"><value>The image is not for x64 PCs. Tunero builds x64 media only.</value></data>
   <data name="Media_NoUefiBoot" xml:space="preserve"><value>The media has no UEFI boot files.</value></data>
@@ -2105,6 +2107,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_ImageCheckFailed" xml:space="preserve"><value>A check of the Windows image failed.</value></data>
   <data name="Media_Unhealthy" xml:space="preserve"><value>DISM reports damage in the Windows image; the changes were not saved.</value></data>
   <data name="Media_FilesCheckFailed" xml:space="preserve"><value>A file written to the media did not read back as written.</value></data>
+  <data name="Media_TuneroCopyFailed" xml:space="preserve"><value>Tunero could not confirm that the Tunero.exe for the ISO is the copy that is running. Download Tunero again from tunero.dev, or turn off the Tunero profile on this page.</value></data>
   <data name="Media_BootImageAnswerFile" xml:space="preserve"><value>The boot image of this ISO tells Windows Setup to use an answer file of its own. Use an unchanged ISO from Microsoft.</value></data>
   <data name="Media_IsoInUse" xml:space="preserve"><value>The ISO file is open in another program, for example mounted in Explorer. Eject it there and try again.</value></data>
   <data name="Media_VerifyFailed" xml:space="preserve"><value>The written ISO differs from the prepared files.</value></data>
@@ -2137,6 +2140,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_StageFailed" xml:space="preserve"><value>Failed</value></data>
   <data name="Media_StageWaiting" xml:space="preserve"><value>Waiting</value></data>
   <data name="Media_AppsSummary" xml:space="preserve"><value>Apps to remove: {0}</value></data>
+  <data name="Media_AppsSummaryUpTo" xml:space="preserve"><value>Apps to remove: up to {0}</value></data>
   <data name="Media_SetupSummary" xml:space="preserve"><value>Account {0}, format {1}</value></data>
   <data name="Media_ChoicesButton" xml:space="preserve"><value>Choices</value></data>
   <data name="Media_SaveChoices" xml:space="preserve"><value>Save choices</value></data>
@@ -2287,6 +2291,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_Summary_Edition" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Media_Summary_Language" xml:space="preserve"><value>language {0}</value></data>
   <data name="Media_Summary_Apps" xml:space="preserve"><value>apps to remove: {0}</value></data>
+  <data name="Media_Summary_AppsUpTo" xml:space="preserve"><value>apps to remove: up to {0}</value></data>
   <data name="Media_Summary_Unreviewed" xml:space="preserve"><value>unreviewed apps to remove: {0}</value></data>
   <data name="Media_Summary_Account" xml:space="preserve"><value>account {0}</value></data>
   <data name="Media_Summary_Profile" xml:space="preserve"><value>profile {0}</value></data>
@@ -2299,6 +2304,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Media_Review_Summary" xml:space="preserve"><value>Source: {0}. Output file: {1}</value></data>
   <data name="Media_Review_SourceDownload" xml:space="preserve"><value>download from Microsoft</value></data>
   <data name="Media_Review_Warning" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Media_Review_Replaces" xml:space="preserve"><value>The output file already exists. The finished ISO replaces it.</value></data>
   <data name="Media_Review_AppsGroup" xml:space="preserve"><value>Remove apps: {0}</value></data>
   <data name="Media_Review_AppsOther" xml:space="preserve"><value>Other apps</value></data>
   <data name="Media_Review_Footer" xml:space="preserve"><value>Nothing is built until you choose Build ISO.</value></data>
@@ -2318,6 +2324,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Bench_PresentModeName" xml:space="preserve"><value>Present mode</value></data>
   <data name="Media_FailedKeptDownload" xml:space="preserve"><value>The download is kept: Resume goes on from it with the same choices, while Build ISO deletes it and starts over. The saved build takes {0} on drive {1}.</value></data>
   <data name="Media_FailedKeptImage" xml:space="preserve"><value>The finished Windows image is kept: Resume writes the ISO from it with the same choices, while Build ISO deletes it and starts over. The saved build takes {0} on drive {1}.</value></data>
+  <data name="Media_FailedKeptMounted" xml:space="preserve"><value>The saved build is kept, but Windows still holds its image open. The next start of Tunero releases the image and then offers Resume.</value></data>
   <data name="Media_FailedNothingKept" xml:space="preserve"><value>Its work files were deleted, so Build ISO starts over from the beginning.</value></data>
   <data name="Media_FailedNothingKeptDownload" xml:space="preserve"><value>Its work files and the download were deleted, so Build ISO starts over with the download.</value></data>
   <data name="Media_FailedWorkFilesStay" xml:space="preserve"><value>Its work files could not all be deleted yet; the next start of Tunero removes them. Build ISO starts over from the beginning.</value></data>

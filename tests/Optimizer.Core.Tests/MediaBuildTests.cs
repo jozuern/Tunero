@@ -32,13 +32,13 @@ public sealed class MediaBuildTests : IDisposable
     private static FirstSignInFile First => new(CatalogData.Current.Profiles.Default.Id, "en", "System");
 
     private MediaRequest Download(string edition = "Professional", IReadOnlyList<string>? apps = null, AnswerChoices? answers = null) =>
-        new(new MediaSource(Esd, null, null), edition, null, apps ?? [], answers ?? Plain, null, null, OutputIso);
+        new(new MediaSource(Esd, null), edition, null, apps ?? [], answers ?? Plain, null, null, OutputIso);
 
     private MediaRequest OwnIso(string edition = "Professional", int? index = 2)
     {
         var iso = Path.Combine(_root, "source.iso");
         File.WriteAllBytes(iso, new byte[4096]);
-        return new(new MediaSource(null, iso, null), edition, index, [], Plain, null, null, OutputIso);
+        return new(new MediaSource(null, iso), edition, index, [], Plain, null, null, OutputIso);
     }
 
     private MediaRequest WithTunero(MediaRequest r)
@@ -279,7 +279,7 @@ public sealed class MediaBuildTests : IDisposable
     public async Task OnlyX64IsBuilt()
     {
         await Assert.ThrowsAsync<ArgumentException>(() => Run(Download(answers: Plain with { Architecture = "arm64" })));
-        await Assert.ThrowsAsync<ArgumentException>(() => Run(Download() with { Source = new MediaSource(Esd with { Architecture = "ARM64" }, null, null) }));
+        await Assert.ThrowsAsync<ArgumentException>(() => Run(Download() with { Source = new MediaSource(Esd with { Architecture = "ARM64" }, null) }));
         Assert.Empty(_steps.Calls);
     }
 
@@ -324,7 +324,7 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task NotEnoughSpaceFailsBeforeAnything()
     {
-        _steps.Free = MediaBuild.NeededBytes(new MediaSource(Esd, null, null), Esd.Size) - 1;
+        _steps.Free = MediaBuild.NeededBytes(new MediaSource(Esd, null), Esd.Size) - 1;
         await FailsAt(Download(), MediaStage.Download, "Media_NotEnoughSpace");
         Assert.Empty(_steps.Calls);
     }
@@ -799,6 +799,180 @@ public sealed class MediaBuildTests : IDisposable
         Assert.Equal(MediaLeftover.UntilNextStart, ex.Left);
     }
 
+    /// <summary>A Stop says what it left too: work files that could not be deleted yet are gigabytes on the drive.</summary>
+    [Fact]
+    public async Task AStopWhoseFolderStaysSaysSo()
+    {
+        using var stop = new CancellationTokenSource();
+        _steps.StopDownloadWith = stop;
+        _steps.DeleteFailures = 3;
+        var ex = await Assert.ThrowsAsync<MediaBuildStoppedException>(() => Run(Download(), stop.Token));
+        Assert.Equal(MediaLeftover.UntilNextStart, ex.Left);
+        Assert.Equal(stop.Token, ex.CancellationToken);
+    }
+
+    /// <summary>
+    /// The image is finished, but boot.wim stays mounted: Resume is not offered before the next start released it, so a
+    /// failure and a Stop both say that instead of "saved build".
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ASavedBuildWhoseImageStaysMountedSaysSo(bool stopped)
+    {
+        using var stop = new CancellationTokenSource();
+        _steps.Dism.UnmountFailures = int.MaxValue;
+        _steps.Dism.RemountFails = true;
+        MediaLeftover left;
+        if (stopped)
+        {
+            _steps.Dism.StopOnMountOf = "boot.wim";
+            _steps.Dism.StopOnMount = stop;
+            left = (await Assert.ThrowsAsync<MediaBuildStoppedException>(() => Run(Download(), stop.Token))).Left;
+        }
+        else
+        {
+            left = (await FailsAt(Download(), MediaStage.Files, null)).Left;
+        }
+        Assert.Equal(MediaLeftover.SavedBuildMounted, left);
+        Assert.NotNull(MediaCheckpoint.Read(_steps.WorkFolder!));
+    }
+
+    /// <summary>A lost connection is named as the cause; a download that failed for another reason is not blamed on it.</summary>
+    [Fact]
+    public async Task ALostConnectionIsNamedAsTheCause()
+    {
+        _steps.DownloadError = new MediaDownloadException("esd", "The download failed: No such host is known.") { Network = true };
+        await FailsAt(Download(), MediaStage.Download, "Media_DownloadFailed");
+        AssertCleanedUp();
+        _steps.DownloadError = new MediaDownloadException("esd", "The file does not match the SHA-256 of Microsoft's catalog.");
+        await FailsAt(Download(), MediaStage.Download, null);
+    }
+
+    /// <summary>A drive that fills up during the build is named, wherever Windows reports it (ERROR_DISK_FULL, ERROR_HANDLE_DISK_FULL).</summary>
+    [Theory]
+    [InlineData(0x80070070)]
+    [InlineData(0x80070027)]
+    public async Task ADriveThatFillsUpIsNamedAsTheCause(uint code)
+    {
+        var full = new IOException("There is not enough space on the disk.", unchecked((int)code));
+        _steps.IsoWriter.Error = full;
+        await FailsAt(Download(), MediaStage.Iso, "Media_NotEnoughSpace");
+        // A retry can fix that: the finished image stays.
+        AssertKeptForResume(CheckpointKind.ImageReady);
+        // The download wraps the write error, and may have lost the connection as well.
+        _steps.DownloadError = new MediaDownloadException("esd", "The file could not be written.", full) { Network = true };
+        await FailsAt(Download(), MediaStage.Download, "Media_NotEnoughSpace");
+    }
+
+    // ---- the Tunero copy ----
+
+    /// <summary>
+    /// The running exe can lie in a folder the signed-in user can change (Downloads), and the copy is made long after the
+    /// start: a file put in its place meanwhile never reaches the ISO, which would run it elevated on the new PC.
+    /// </summary>
+    [Fact]
+    public async Task AnExeReplacedDuringTheBuildIsNotCopied()
+    {
+        var request = WithTunero(Download());
+        _steps.Dism.ExportTamper = (_, img) =>
+        {
+            File.WriteAllText(request.TuneroExe!, "MZ another program");
+            return img;
+        };
+        await FailsAt(request, MediaStage.Files, "Media_TuneroCopyFailed");
+        Assert.DoesNotContain("WriteIso", _steps.Calls);
+        AssertKeptForResume(CheckpointKind.ImageReady);
+    }
+
+    /// <summary>What the copy would fail after an hour is refused before the download, as far as it shows then already.</summary>
+    [Fact]
+    public async Task AnExeThatIsNotTheRunningOneIsRefusedBeforeAnything()
+    {
+        _steps.ExeProblem = _ => "it is not signed by Tunero's publisher";
+        var ex = await FailsAt(WithTunero(Download()), MediaStage.Download, "Media_TuneroCopyFailed");
+        Assert.Equal(MediaLeftover.NoWorkFolder, ex.Left);
+        Assert.Empty(_steps.Calls);
+    }
+
+    /// <summary>The copy is checked where it cannot change any more: in the work folder, not at the running exe's path.</summary>
+    [Fact]
+    public async Task TheCopyInTheWorkFolderIsChecked()
+    {
+        var asked = new List<string>();
+        _steps.ExeProblem = file =>
+        {
+            asked.Add(file);
+            return null;
+        };
+        var request = WithTunero(Download());
+        await Run(request);
+        Assert.Equal([request.TuneroExe!, Path.Combine(_steps.WorkFolder!, @"media\sources\$OEM$\$$\Setup\Tunero\Tunero.exe")], asked);
+    }
+
+    [Fact]
+    public void ASignedTuneroIsCopiedOnlyWithItsSignatureAndVersion()
+    {
+        var file = Path.Combine(_root, "copy.exe");
+        File.WriteAllText(file, "MZ");
+        var hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)));
+        string? Problem(bool signed, bool trusted, string? version, string? start = null) =>
+            OwnExe.Problem(file, start ?? hash, signed, "2.0.0", _ => trusted, _ => version);
+        Assert.Null(Problem(signed: true, trusted: true, "2.0.0"));
+        // The running exe is signed: the content of its path at the start proves nothing, since it may have been replaced before.
+        Assert.NotNull(Problem(signed: true, trusted: false, "2.0.0"));
+        Assert.NotNull(Problem(signed: true, trusted: true, "1.8.5"));
+        // A local publish has no signature: its copy must be what lay there when the build started.
+        Assert.Null(Problem(signed: false, trusted: false, "2.0.0"));
+        Assert.NotNull(Problem(signed: false, trusted: false, "2.0.0", new string('0', 64)));
+    }
+
+    /// <summary>Whether the running exe is signed comes from its image in memory, which a file put at its path cannot change.</summary>
+    [Theory]
+    [InlineData(0x20B, 0x2600, true)]
+    [InlineData(0x20B, 0, false)]
+    [InlineData(0x10B, 0x2600, true)]
+    [InlineData(0x10B, 0, false)]
+    public void TheSignatureOfTheRunningExeIsReadFromItsHeader(int magic, int size, bool signed)
+    {
+        var image = new byte[1024];
+        "MZ"u8.CopyTo(image);
+        BitConverter.TryWriteBytes(image.AsSpan(0x3C), 0x80);
+        "PE\0\0"u8.CopyTo(image.AsSpan(0x80));
+        var optional = 0x80 + 24;
+        BitConverter.TryWriteBytes(image.AsSpan(optional), (ushort)magic);
+        var directories = optional + (magic == 0x20B ? 112 : 96);
+        BitConverter.TryWriteBytes(image.AsSpan(directories - 4), 16);
+        BitConverter.TryWriteBytes(image.AsSpan(directories + 4 * 8), 0x1000);
+        BitConverter.TryWriteBytes(image.AsSpan(directories + 4 * 8 + 4), size);
+        var pinned = System.Runtime.InteropServices.GCHandle.Alloc(image, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try
+        {
+            Assert.Equal(signed, OwnExe.HasSignature(pinned.AddrOfPinnedObject()));
+        }
+        finally
+        {
+            pinned.Free();
+        }
+    }
+
+    /// <summary>The header in memory says the same as the file this process was started from (nobody replaces that one here).</summary>
+    [Fact]
+    public void TheHeaderInMemoryIsTheOneOfTheRunningExe()
+    {
+        var header = new byte[4096];
+        using (var file = new FileStream(Environment.ProcessPath!, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) file.ReadExactly(header);
+        var pinned = System.Runtime.InteropServices.GCHandle.Alloc(header, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try
+        {
+            Assert.Equal(OwnExe.HasSignature(pinned.AddrOfPinnedObject()), OwnExe.HasSignature(System.Runtime.InteropServices.NativeLibrary.GetMainProgramHandle()));
+        }
+        finally
+        {
+            pinned.Free();
+        }
+    }
+
     [Fact]
     public async Task ProgressSinkThatThrowsDoesNotStopTheCleanup()
     {
@@ -1115,8 +1289,8 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public void RecoveryNeedsRoomForBothImages()
     {
-        var download = new MediaSource(Esd, null, null);
-        var own = new MediaSource(null, @"C:\a.iso", null);
+        var download = new MediaSource(Esd, null);
+        var own = new MediaSource(null, @"C:\a.iso");
         Assert.Equal(MediaBuild.NeededBytes(download, 5L << 30) + (5L << 30), MediaBuild.NeededBytes(download, 5L << 30, MediaCompression.Recovery));
         Assert.Equal(MediaBuild.NeededBytes(own, 5L << 30) + (5L << 30), MediaBuild.NeededBytes(own, 5L << 30, MediaCompression.Recovery));
     }
@@ -1124,7 +1298,7 @@ public sealed class MediaBuildTests : IDisposable
     [Fact]
     public async Task RecoveryChecksTheSpaceForBothImages()
     {
-        _steps.Free = MediaBuild.NeededBytes(new MediaSource(Esd, null, null), Esd.Size, MediaCompression.Recovery) - 1;
+        _steps.Free = MediaBuild.NeededBytes(new MediaSource(Esd, null), Esd.Size, MediaCompression.Recovery) - 1;
         await FailsAt(Smaller(Download()), MediaStage.Download, "Media_NotEnoughSpace");
     }
 
@@ -1310,7 +1484,7 @@ public sealed class MediaBuildTests : IDisposable
     private MediaRequest CheckedDownload(IReadOnlyList<string>? apps = null)
     {
         _steps.FixedEsd = true;
-        return Download(apps: apps) with { Source = new MediaSource(Esd with { Sha256 = _steps.EsdSha256() }, null, null) };
+        return Download(apps: apps) with { Source = new MediaSource(Esd with { Sha256 = _steps.EsdSha256() }, null) };
     }
 
     /// <summary>The folder stays for Resume: no mount, no ISO of the failed run, the lock released, the checkpoint in place.</summary>
@@ -1589,6 +1763,24 @@ public sealed class MediaBuildTests : IDisposable
         await Resume(Download());
         Assert.False(Directory.Exists(folder));
         Assert.True(File.Exists(OutputIso));
+    }
+
+    /// <summary>
+    /// The saved build names the catalog file it was made from: Microsoft's catalog may list a newer image by the time it
+    /// is resumed, and only the file of the build fits what is saved.
+    /// </summary>
+    [Fact]
+    public async Task ASavedDownloadBuildNamesItsCatalogFile()
+    {
+        _steps.Drives.Add(_root);
+        _steps.IsoWriter.Fails = true;
+        await FailsAt(Download(), MediaStage.Iso, null);
+        _steps.Leftovers[_root] = [_steps.WorkFolder!];
+        Assert.Equal(Esd, Assert.Single(Build().FindResumable()).Download);
+
+        await FailsAt(OwnIso(), MediaStage.Iso, null);
+        _steps.Leftovers[_root] = [_steps.WorkFolder!];
+        Assert.Null(Assert.Single(Build().FindResumable()).Download);
     }
 
     [Fact]
@@ -2309,8 +2501,8 @@ public sealed class MediaBuildTests : IDisposable
     public void NeededBytesForAFiveGigabyteEsd()
     {
         const long gb = 1L << 30;
-        Assert.Equal((5 + 11 + 1) * gb, MediaBuild.NeededBytes(new MediaSource(Esd, null, null), 5 * gb));
-        Assert.Equal((10 + 1) * gb, MediaBuild.NeededBytes(new MediaSource(null, @"C:\x.iso", null), 4 * gb));
+        Assert.Equal((5 + 11 + 1) * gb, MediaBuild.NeededBytes(new MediaSource(Esd, null), 5 * gb));
+        Assert.Equal((10 + 1) * gb, MediaBuild.NeededBytes(new MediaSource(null, @"C:\x.iso"), 4 * gb));
     }
 
     /// <summary>

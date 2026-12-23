@@ -82,20 +82,22 @@ public sealed partial class InstallMediaViewModel
     /// <summary>The failed build left a saved build: the failure card offers Resume too.</summary>
     public bool CanResumeAfterFailure => HasFailed && Resumable is not null && !IsBuilding;
 
-    /// <summary>What the last failed build left behind (<see cref="ShowFailure"/>); Unknown when it did not say.</summary>
-    private MediaLeftover _failureLeft;
+    /// <summary>What the last build left behind when it failed (<see cref="ShowFailure"/>) or was stopped; Unknown when it did not say.</summary>
+    private MediaLeftover _buildLeft;
 
     /// <summary>
-    /// On the failure card, what the failed build left on the drive: the saved build Resume goes on from (and how much it
-    /// takes on which drive, until Resume or Discard), or that its work files are gone and Build ISO starts over.
+    /// On the Build card, what a failed build left on the drive: the saved build Resume goes on from (and how much it
+    /// takes on which drive, until Resume or Discard), or that its work files are gone and Build ISO starts over. After a
+    /// Stop only what nothing else on the page shows: files or a mounted image that stay until the next start.
     /// </summary>
-    public string? SavedBuildText => !HasFailed ? null
-        : CanResumeAfterFailure && Resumable is { } saved
+    public string? SavedBuildText =>
+        CanResumeAfterFailure && Resumable is { } saved
             ? Loc.Instance.Format(saved.Checkpoint.Kind == CheckpointKind.Downloaded ? "Media_FailedKeptDownload" : "Media_FailedKeptImage",
                 ByteSize.Format(saved.Bytes), DriveOf(saved))
-            : _failureLeft switch
+            : _buildLeft switch
             {
-                MediaLeftover.Deleted => Loc.Instance[UseDownload ? "Media_FailedNothingKeptDownload" : "Media_FailedNothingKept"],
+                MediaLeftover.Deleted when HasFailed => Loc.Instance[UseDownload ? "Media_FailedNothingKeptDownload" : "Media_FailedNothingKept"],
+                MediaLeftover.SavedBuildMounted => Loc.Instance["Media_FailedKeptMounted"],
                 MediaLeftover.UntilNextStart => Loc.Instance["Media_FailedWorkFilesStay"],
                 _ => null,
             };
@@ -132,7 +134,8 @@ public sealed partial class InstallMediaViewModel
     /// <summary>
     /// Resume needs the same choices: the saved build's choices.json is applied to the page (as a remembered file is, every
     /// value that no longer fits named), and the build goes on from its checkpoint with the request the page then makes. The
-    /// engine refuses a request or saved files that do not match (Media_ResumeInvalid). An own ISO is read first, as for Build.
+    /// engine refuses a request or saved files that do not match (Media_ResumeInvalid). An own ISO is read first, as for
+    /// Build; a download needs no catalog when the saved build names its file (<see cref="ResumableBuild.Download"/>).
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanResume))]
     private async Task ResumeAsync()
@@ -161,6 +164,7 @@ public sealed partial class InstallMediaViewModel
                 return;
             }
             _droppedNames = [];
+            _savedDownload = file.IsDownload ? saved.Download : null;
             ShowDropped(ApplyChoices(file));
             // A read that runs (a new ISO the choices name) looks at the file itself; the same ISO is not read again but
             // looked at once more (off the window's thread), as before Build.
@@ -190,6 +194,12 @@ public sealed partial class InstallMediaViewModel
         }
         finally
         {
+            if (_savedDownload is not null)
+            {
+                // The page's own download again: the list follows what that image holds.
+                _savedDownload = null;
+                UpdateImageApps();
+            }
             IsPreparing = false;
         }
     }

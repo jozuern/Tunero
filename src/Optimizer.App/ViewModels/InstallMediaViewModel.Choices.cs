@@ -134,7 +134,13 @@ public sealed partial class InstallMediaViewModel
             if (Given("language") && f.Language is { } language)
             {
                 _wantedLanguage = language;
-                if (_files is not null)
+                if (_savedDownload is not null)
+                {
+                    // Resume builds from the saved build's own catalog file: the page follows where its lists can.
+                    if (Pick(Languages, language) is { } listed) Language = listed;
+                    if (_files is not null) _wantedLanguage = null;
+                }
+                else if (_files is not null)
                 {
                     if (Pick(Languages, language) is { } found) Language = found;
                     else dropped.Add(FieldLabel("language"));
@@ -145,7 +151,7 @@ public sealed partial class InstallMediaViewModel
             {
                 _downloadEdition = f.Edition;
                 if (Pick(Editions, f.Edition) is { } edition) Edition = edition;
-                else dropped.Add(FieldLabel("edition"));
+                else if (_savedDownload is null) dropped.Add(FieldLabel("edition"));
             }
         }
 
@@ -260,6 +266,7 @@ public sealed partial class InstallMediaViewModel
         else AddDropped(FieldLabel("edition"));
     }
 
+    /// <summary>What <see cref="SaveChoices"/> needs before it can say anything about the choices: a source and an edition.</summary>
     private bool CanSaveChoices => !IsBuilding && Source() is not null && Edition is not null;
 
     /// <summary>Saves the page's choices as a request file. The file holds the account name and the paths (the dialog's caption says so); no password exists.</summary>
@@ -267,6 +274,12 @@ public sealed partial class InstallMediaViewModel
     private void SaveChoices()
     {
         if (Choices() is not { } choices) return;
+        // Load choices refuses a whole file for one of these: say what is missing instead of saving it.
+        if ((SetupProblem() ?? OutputProblem()) is { } problem)
+        {
+            ShowChoicesNote(Loc.Instance[problem], InfoBarSeverity.Warning);
+            return;
+        }
         if (_dialogs.PickSaveFile("Windows11_choices.json", Loc.Instance["Media_ChoicesFiles"], ".json", null, Loc.Instance["Media_SaveChoicesTitle"]) is not { } path) return;
         try
         {
@@ -350,6 +363,7 @@ public sealed partial class InstallMediaViewModel
         _keptIsoEdition = null;
         _outputFolder = null;
         _outputPicked = false;
+        _confirmedOutput = null;
         _droppedNames = [];
         UseDownload = true;
         IsoPath = null;

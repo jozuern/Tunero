@@ -60,6 +60,15 @@ public sealed partial class InstallMediaViewModel : PageViewModel
     private bool _outputPicked;
     private string? _defaultOutput;
 
+    /// <summary>The path the save dialog returned, which asked before an existing file is replaced; used up by the build that writes it.</summary>
+    private string? _confirmedOutput;
+
+    /// <summary>
+    /// While Resume runs: the catalog file of the saved build, which then stands for the download chosen on the page
+    /// (<see cref="Download"/>). The catalog may list a newer image by now, or was not read yet.
+    /// </summary>
+    private EsdFile? _savedDownload;
+
     /// <summary>The folder of the last build's ISO, where the next default name goes (null: Downloads).</summary>
     private string? _outputFolder;
 
@@ -207,8 +216,15 @@ public sealed partial class InstallMediaViewModel : PageViewModel
         : ImageAppsRead(out var read) ? read is null ? Loc.Instance["Media_AppsIsoFailed"] : Loc.Instance.Format("Media_AppsFromIso", AppRows.Count)
         : Loc.Instance["Media_AppsIsoNotRead"];
 
-    /// <summary>What the folded apps card holds: "Apps to remove: 18"; null while it is off (its switch says Off).</summary>
-    public string? AppsSummary => RemoveApps ? Loc.Instance.Format("Media_AppsSummary", AppRows.Count(r => r.IsChecked)) : null;
+    /// <summary>
+    /// The list is what the image to build from holds: a measured download, or an own ISO whose apps were read. Else it is
+    /// every app a Microsoft image can hold, and the build may find fewer than are ticked.
+    /// </summary>
+    private bool ListsTheImagesApps => UseDownload ? MeasuredDownloadApps() is not null : ImageAppsRead(out var read) && read is not null;
+
+    /// <summary>What the folded apps card holds: "Apps to remove: 18" ("up to 18" while the image's own apps are not known); null while it is off (its switch says Off).</summary>
+    public string? AppsSummary =>
+        RemoveApps ? Loc.Instance.Format(ListsTheImagesApps ? "Media_AppsSummary" : "Media_AppsSummaryUpTo", AppRows.Count(r => r.IsChecked)) : null;
 
     [ObservableProperty] private bool _skipSetup = true;
     [ObservableProperty] private string _accountNameText = "";
@@ -376,6 +392,16 @@ public sealed partial class InstallMediaViewModel : PageViewModel
 
     partial void OnRemoveUnreviewedChanged(bool value) => Changed();
 
+    /// <summary>
+    /// The card's switch: on only with an own ISO. With the download it is greyed and shows Off (none of its apps are
+    /// removed), keeping the choice for when the own ISO is chosen again, as <see cref="InstallAppsSwitch"/> does.
+    /// </summary>
+    public bool UnreviewedSwitch
+    {
+        get => RemoveUnreviewed && UseIso;
+        set => RemoveUnreviewed = value;
+    }
+
     [ObservableProperty] private IReadOnlyList<MediaUnreviewedRow> _unreviewedRows = [];
 
     private readonly HashSet<string> _unreviewedTicks = new(StringComparer.OrdinalIgnoreCase);
@@ -455,6 +481,7 @@ public sealed partial class InstallMediaViewModel : PageViewModel
             ? f : _pc.DownloadsFolder;
         if (_dialogs.PickSaveFile(Path.GetFileName(current) ?? "Windows11_Tunero.iso", Loc.Instance["Media_IsoFiles"], ".iso", folder) is not { } path) return;
         _outputPicked = true;
+        _confirmedOutput = path;
         OutputPath = path;
     }
 

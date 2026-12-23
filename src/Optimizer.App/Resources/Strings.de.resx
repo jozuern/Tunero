@@ -2015,6 +2015,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Preset_standard" xml:space="preserve"><value>Standard</value></data>
   <data name="Media_Preset_gaming" xml:space="preserve"><value>Gaming</value></data>
   <data name="Media_Preset_custom" xml:space="preserve"><value>Eigene Auswahl</value></data>
+  <data name="Media_PresetNote_standard" xml:space="preserve"><value>Übernimmt das Profil dieses PCs: {0}.</value></data>
   <data name="Media_PresetNote_gaming" xml:space="preserve"><value>Der Leistungsgewinn kommt vom Profil Gaming: Bei der ersten Anmeldung übernimmt Tunero seine empfohlenen Änderungen passend zur Hardware dieses PCs, auf einem Laptop die von Laptop-Gaming. Xbox-Apps bleiben, weil Spiele sie brauchen.</value></data>
   <data name="Media_Profile" xml:space="preserve"><value>Profil</value></data>
   <data name="Media_ProfileNeedsRelease" xml:space="preserve"><value>Nur die veröffentlichte Tunero.exe lässt sich auf die ISO kopieren. Diese Kopie ist ein Entwicklungs-Build.</value></data>
@@ -2098,6 +2099,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_SourceMissing" xml:space="preserve"><value>Die gewählte ISO-Datei gibt es nicht mehr.</value></data>
   <data name="Media_WorkFolderFailed" xml:space="preserve"><value>Tunero konnte seinen geschützten Arbeitsordner auf dem Ziellaufwerk nicht anlegen.</value></data>
   <data name="Media_NotEnoughSpace" xml:space="preserve"><value>Auf dem Ziellaufwerk ist nicht genug Speicherplatz frei.</value></data>
+  <data name="Media_DownloadFailed" xml:space="preserve"><value>Die Verbindung zu Microsofts Download-Servern ist abgebrochen, oder sie haben mit einem Fehler geantwortet. Prüfe deine Internetverbindung und versuch es noch einmal.</value></data>
   <data name="Media_NotWindows11" xml:space="preserve"><value>Das Abbild ist kein Installationsmedium für Windows 11.</value></data>
   <data name="Media_NotX64" xml:space="preserve"><value>Das Abbild ist nicht für x64-PCs. Tunero erstellt nur x64-Medien.</value></data>
   <data name="Media_NoUefiBoot" xml:space="preserve"><value>Dem Medium fehlen die UEFI-Startdateien.</value></data>
@@ -2105,6 +2107,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_ImageCheckFailed" xml:space="preserve"><value>Eine Prüfung des Windows-Abbilds ist fehlgeschlagen.</value></data>
   <data name="Media_Unhealthy" xml:space="preserve"><value>DISM meldet Schäden im Windows-Abbild; die Änderungen wurden nicht gespeichert.</value></data>
   <data name="Media_FilesCheckFailed" xml:space="preserve"><value>Eine auf das Medium geschriebene Datei ließ sich nicht unverändert zurücklesen.</value></data>
+  <data name="Media_TuneroCopyFailed" xml:space="preserve"><value>Tunero konnte nicht bestätigen, dass die Tunero.exe für die ISO die Kopie ist, die gerade läuft. Lade Tunero neu von tunero.dev herunter oder schalte das Tunero-Profil auf dieser Seite aus.</value></data>
   <data name="Media_BootImageAnswerFile" xml:space="preserve"><value>Das Startabbild dieser ISO weist das Windows-Setup an, eine eigene Antwortdatei zu verwenden. Verwende eine unveränderte ISO von Microsoft.</value></data>
   <data name="Media_IsoInUse" xml:space="preserve"><value>Die ISO-Datei ist in einem anderen Programm geöffnet, zum Beispiel im Explorer bereitgestellt. Wirf sie dort aus und versuch es noch einmal.</value></data>
   <data name="Media_VerifyFailed" xml:space="preserve"><value>Die geschriebene ISO weicht von den vorbereiteten Dateien ab.</value></data>
@@ -2137,6 +2140,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_StageFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
   <data name="Media_StageWaiting" xml:space="preserve"><value>Wartet</value></data>
   <data name="Media_AppsSummary" xml:space="preserve"><value>Zu entfernende Apps: {0}</value></data>
+  <data name="Media_AppsSummaryUpTo" xml:space="preserve"><value>Zu entfernende Apps: bis zu {0}</value></data>
   <data name="Media_SetupSummary" xml:space="preserve"><value>Konto {0}, Format {1}</value></data>
   <data name="Media_ChoicesButton" xml:space="preserve"><value>Auswahl</value></data>
   <data name="Media_SaveChoices" xml:space="preserve"><value>Auswahl speichern</value></data>
@@ -2287,6 +2291,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Summary_Edition" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="Media_Summary_Language" xml:space="preserve"><value>Sprache {0}</value></data>
   <data name="Media_Summary_Apps" xml:space="preserve"><value>zu entfernende Apps: {0}</value></data>
+  <data name="Media_Summary_AppsUpTo" xml:space="preserve"><value>zu entfernende Apps: bis zu {0}</value></data>
   <data name="Media_Summary_Unreviewed" xml:space="preserve"><value>zu entfernende ungeprüfte Apps: {0}</value></data>
   <data name="Media_Summary_Account" xml:space="preserve"><value>Konto {0}</value></data>
   <data name="Media_Summary_Profile" xml:space="preserve"><value>Profil {0}</value></data>
@@ -2299,6 +2304,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Media_Review_Summary" xml:space="preserve"><value>Quelle: {0}. Ausgabedatei: {1}</value></data>
   <data name="Media_Review_SourceDownload" xml:space="preserve"><value>Download von Microsoft</value></data>
   <data name="Media_Review_Warning" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Media_Review_Replaces" xml:space="preserve"><value>Die Ausgabedatei gibt es schon. Die fertige ISO ersetzt sie.</value></data>
   <data name="Media_Review_AppsGroup" xml:space="preserve"><value>Apps entfernen: {0}</value></data>
   <data name="Media_Review_AppsOther" xml:space="preserve"><value>Weitere Apps</value></data>
   <data name="Media_Review_Footer" xml:space="preserve"><value>Es wird nichts erstellt, bevor du ISO erstellen wählst.</value></data>
@@ -2318,6 +2324,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Bench_PresentModeName" xml:space="preserve"><value>Darstellungsmodus</value></data>
   <data name="Media_FailedKeptDownload" xml:space="preserve"><value>Der Download bleibt erhalten: Fortsetzen macht mit derselben Auswahl dort weiter, ISO erstellen löscht ihn und fängt von vorn an. Der gespeicherte Build belegt {0} auf Laufwerk {1}.</value></data>
   <data name="Media_FailedKeptImage" xml:space="preserve"><value>Das fertige Windows-Abbild bleibt erhalten: Fortsetzen schreibt die ISO mit derselben Auswahl daraus, ISO erstellen löscht es und fängt von vorn an. Der gespeicherte Build belegt {0} auf Laufwerk {1}.</value></data>
+  <data name="Media_FailedKeptMounted" xml:space="preserve"><value>Der gespeicherte Build bleibt erhalten, aber Windows hält sein Abbild noch geöffnet. Der nächste Start von Tunero gibt das Abbild frei und bietet dann Fortsetzen an.</value></data>
   <data name="Media_FailedNothingKept" xml:space="preserve"><value>Seine Arbeitsdateien wurden gelöscht, ISO erstellen fängt also von vorn an.</value></data>
   <data name="Media_FailedNothingKeptDownload" xml:space="preserve"><value>Seine Arbeitsdateien und der Download wurden gelöscht, ISO erstellen fängt also mit dem Download von vorn an.</value></data>
   <data name="Media_FailedWorkFilesStay" xml:space="preserve"><value>Seine Arbeitsdateien ließen sich noch nicht alle löschen; der nächste Start von Tunero entfernt sie. ISO erstellen fängt von vorn an.</value></data>

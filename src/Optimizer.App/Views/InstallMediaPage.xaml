@@ -6,12 +6,12 @@
              xmlns:l="clr-namespace:Optimizer.App.Services"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <UserControl.Resources>
-        <!-- The 24 px symbol left of a card's title (docked left in the cards' DockPanel) -->
+        <!-- The 24 px symbol left of a card's title (docked left in the cards' DockPanel), 14 px from it as in the card controls -->
         <Style x:Key="MediaCardIcon" TargetType="ui:SymbolIcon">
             <Setter Property="DockPanel.Dock" Value="Left" />
             <Setter Property="FontSize" Value="24" />
             <Setter Property="Foreground" Value="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-            <Setter Property="Margin" Value="0,0,16,0" />
+            <Setter Property="Margin" Value="0,0,14,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
     </UserControl.Resources>
@@ -30,7 +30,7 @@
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Media_SourceTitle}" Margin="0,0,0,8" />
             <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}" IsEnabled="{Binding InstallMedia.CanEdit}">
                 <DockPanel>
-                <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="CloudArrowDown24" VerticalAlignment="Top" Margin="0,2,16,0" />
+                <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="CloudArrowDown24" VerticalAlignment="Top" Margin="0,2,14,0" />
                 <StackPanel>
                     <!-- With 4 px padding the label starts 32 px in, where the hint and the options below line up -->
                     <RadioButton GroupName="MediaSource" Padding="4,0,0,0" Content="{l:Tr Media_UseDownload}" IsChecked="{Binding InstallMedia.UseDownload}" />
@@ -96,7 +96,7 @@
                  the switch cannot be used. -->
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Media_ChangesTitle}" />
             <!-- The preset sets the apps to remove and the profile below; it shows Custom once they match no preset -->
-            <ui:Card Margin="{StaticResource CardRowMargin}" IsEnabled="{Binding InstallMedia.CanEdit}">
+            <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}" IsEnabled="{Binding InstallMedia.CanEdit}">
                 <DockPanel>
                     <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding InstallMedia.Presets}" SelectedItem="{Binding InstallMedia.Preset}" DisplayMemberPath="Text"
                               MinWidth="200" VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{l:Tr Media_PresetTitle}" />
@@ -109,7 +109,7 @@
                     </StackPanel>
                 </DockPanel>
             </ui:Card>
-            <ui:CardExpander Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
+            <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_RemoveAppsTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
@@ -165,7 +165,7 @@
                 </StackPanel>
             </ui:CardExpander>
 
-            <ui:CardExpander Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
+            <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_SkipSetupTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
@@ -221,7 +221,7 @@
                 </StackPanel>
             </ui:CardExpander>
 
-            <ui:CardExpander Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
+            <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_ProfileTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
@@ -246,7 +246,7 @@
             </ui:CardExpander>
 
             <!-- Apps the copied Tunero installs with winget at the first sign-in: needs the profile card's Tunero copy -->
-            <ui:CardExpander Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
+            <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_InstallTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
@@ -302,7 +302,7 @@
             <!-- How Windows is stored on the media: two choices, no switch -->
             <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}" IsEnabled="{Binding InstallMedia.CanEdit}">
                 <DockPanel>
-                <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="Archive24" VerticalAlignment="Top" Margin="0,2,16,0" />
+                <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="Archive24" VerticalAlignment="Top" Margin="0,2,14,0" />
                 <StackPanel>
                     <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_CompressionTitle}" />
                     <!-- With 4 px padding the label starts 32 px in, where the hint below lines up (as in the source card) -->
@@ -317,11 +317,11 @@
             <!-- Expert: changes that need knowing what they do -->
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Media_ExpertTitle}" />
             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_ExpertText}" Margin="0,0,0,8" />
-            <ui:CardExpander Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
+            <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_UnreviewedTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
-                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.RemoveUnreviewed}" IsEnabled="{Binding InstallMedia.UseIso}"
+                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.UnreviewedSwitch}" IsEnabled="{Binding InstallMedia.UseIso}"
                                          AutomationProperties.Name="{l:Tr Media_UnreviewedTitle}" Margin="16,0,12,0" />
                         <ui:TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}" Text="{Binding InstallMedia.UnreviewedSummary}" VerticalAlignment="Center" Margin="16,0,0,0"
                                       Visibility="{Binding InstallMedia.UnreviewedSummary, Converter={StaticResource NullToVisibility}}" />
@@ -350,7 +350,7 @@
                 </StackPanel>
             </ui:CardExpander>
 
-            <ui:CardExpander Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
+            <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_UnsupportedTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
@@ -374,7 +374,7 @@
             </ui:CardExpander>
 
             <!-- Not yet tested in a test installation (docs/vm-test-plan.md): a neutral tag with its reason, as on tweak rows -->
-            <ui:CardExpander Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
+            <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_ReservedTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
@@ -394,7 +394,7 @@
                 <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_ReservedDetail}" />
             </ui:CardExpander>
 
-            <ui:CardExpander Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
+            <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"
                              AutomationProperties.Name="{l:Tr Media_UpgradesTitle, Format=Common_OptionsFor}"
                              Visibility="{Binding InstallMedia.AllowUnsupported, Converter={StaticResource BoolToVisibility}}">
                 <ui:CardExpander.Header>
@@ -421,7 +421,7 @@
             <ui:Card x:Name="StagesCard" Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}"
                      Visibility="{Binding InstallMedia.HasStages, Converter={StaticResource BoolToVisibility}}">
                 <DockPanel>
-                <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="TextBulletListSquare24" VerticalAlignment="Top" Margin="0,2,16,0" />
+                <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="TextBulletListSquare24" VerticalAlignment="Top" Margin="0,2,14,0" />
                 <StackPanel>
                     <DockPanel>
                         <ui:TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}" Text="{Binding InstallMedia.StagesText}" VerticalAlignment="Center"
@@ -483,7 +483,7 @@
 
             <ui:Card x:Name="BuildCard" Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
                 <DockPanel>
-                <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="DocumentSave24" VerticalAlignment="Top" Margin="0,2,16,0" />
+                <ui:SymbolIcon Style="{StaticResource MediaCardIcon}" Symbol="DocumentSave24" VerticalAlignment="Top" Margin="0,2,14,0" />
                 <StackPanel>
                     <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Media_Output}" />
                     <DockPanel Margin="0,8,0,0">
@@ -561,7 +561,7 @@
         </StackPanel>
     </ScrollViewer>
 
-    <!-- The summary bar: the chosen image, what goes into it, the space it needs, and Build (Stop while it runs) -->
+    <!-- The summary bar: the chosen image, what goes into it, the space it needs, and Build (hidden while a build runs; Stop is in the window's banner) -->
     <StackPanel Grid.Row="1" Style="{StaticResource EdgeContent}" Margin="24,8,0,16">
         <!-- A build that stopped after a checkpoint left a saved build: Resume goes on from it, Discard deletes it -->
         <StackPanel Margin="0,0,0,8" Visibility="{Binding InstallMedia.ShowResumeBar, Converter={StaticResource BoolToVisibility}}">

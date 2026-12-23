@@ -6,6 +6,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
+using Optimizer.Core.Catalog;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Media;
 using Optimizer.Core.Platform;
@@ -88,14 +89,14 @@ public sealed partial class InstallMediaViewModel
         : Problem() is { } key ? Loc.Instance[key] : Loc.Instance["Media_NeedsCatalog"];
 
     /// <summary>The bar's second line: what goes into the image (<see cref="InstallMediaSummary.BarChanges"/>); null when nothing does.</summary>
-    public string? SummaryChangesText => Choices() is { } choices ? InstallMediaSummary.BarChanges(choices) : null;
+    public string? SummaryChangesText => Choices() is { } choices ? InstallMediaSummary.BarChanges(choices, !ListsTheImagesApps) : null;
 
     /// <summary>
     /// The same parts one by one, each but the last with its comma: the bar sets them side by side, so a line breaks only
     /// between two parts and never inside one ("Apps to install: 2").
     /// </summary>
     public IReadOnlyList<string> SummaryChangeParts =>
-        Choices() is { } choices && InstallMediaSummary.BarChangeParts(choices) is { } parts
+        Choices() is { } choices && InstallMediaSummary.BarChangeParts(choices, !ListsTheImagesApps) is { } parts
             ? parts.Select((p, i) => i < parts.Count - 1 ? p + "," : p).ToList()
             : [];
 
@@ -226,6 +227,7 @@ public sealed partial class InstallMediaViewModel
         OnPropertyChanged(nameof(InstallAppsSwitch));
         OnPropertyChanged(nameof(InstallNote));
         OnPropertyChanged(nameof(InstallSummary));
+        OnPropertyChanged(nameof(UnreviewedSwitch));
         OnPropertyChanged(nameof(UnreviewedSourceText));
         OnPropertyChanged(nameof(UnreviewedSummary));
         UpdateCatalogText();
@@ -266,7 +268,7 @@ public sealed partial class InstallMediaViewModel
         if (!_system.Elevated && !_demo) return "Media_NeedsAdmin";
         if (UseDownload)
         {
-            if (_files is null) return "Media_NeedsCatalog";
+            if (_files is null && _savedDownload is null) return "Media_NeedsCatalog";
             if (Download() is null) return "Media_NoImage";
         }
         else
@@ -286,17 +288,29 @@ public sealed partial class InstallMediaViewModel
             if (!string.Equals(image.Architecture, CatalogArchitecture, StringComparison.OrdinalIgnoreCase)) return "Media_NotX64";
             if (image.Build is not >= FirstWindows11Build) return "Media_NotWindows11";
         }
-        if (SkipSetup && AccountName.Problem(AccountNameText.Trim()) is { } name) return name;
-        if (SkipSetup && (Region is null || Keyboard is null)) return "Media_NeedsRegion";
+        if ((SetupProblem() ?? OutputProblem()) is { } key) return key;
+        // While the start cleanup runs, a leftover may hold the space it is about to free; the build waits for the cleanup and
+        // checks the space again (MediaBuild.CheckOutputAndSpace) before it writes anything.
+        if (space && !IsCleaning && Needed() is { } needed && _system.FreeBytes(OutputPath!) is { } free && free < needed) return "Media_NotEnoughSpace";
+        return null;
+    }
+
+    /// <summary>What Skip setup still needs: an account name Setup can create, a region and a keyboard.</summary>
+    private string? SetupProblem() =>
+        !SkipSetup ? null
+        : AccountName.Problem(AccountNameText.Trim()) is { } name ? name
+        : Region is null || Keyboard is null ? "Media_NeedsRegion"
+        : null;
+
+    /// <summary>Why the output path cannot be used, or null.</summary>
+    private string? OutputProblem()
+    {
         if (OutputPath is not { } output) return "Media_OutputInvalid";
         // A network share, a \\?\ path or a removable drive is refused by its spelling and drive type, before anything
         // asks the share whether the folder exists (the build checks it again).
         if (Path.IsPathFullyQualified(output) && !MediaChoices.IsLocalOutput(output)) return "Media_OutputNotLocal";
         if (!ValidOutput(output)) return "Media_OutputInvalid";
         if (!UseDownload && IsoPath is { } source && SamePath(source, output)) return "Media_OutputInvalid";
-        // While the start cleanup runs, a leftover may hold the space it is about to free; the build waits for the cleanup and
-        // checks the space again (MediaBuild.CheckOutputAndSpace) before it writes anything.
-        if (space && !IsCleaning && Needed() is { } needed && _system.FreeBytes(output) is { } free && free < needed) return "Media_NotEnoughSpace";
         return null;
     }
 
@@ -325,8 +339,10 @@ public sealed partial class InstallMediaViewModel
         }
     }
 
+    /// <summary>The catalog file for the chosen language and edition; while a saved build resumes, the one it was made from.</summary>
     private EsdFile? Download() =>
-        _files is { } files && Language is { } language && Edition is { } edition
+        _savedDownload is { } saved ? saved
+        : _files is { } files && Language is { } language && Edition is { } edition
             ? MediaCatalog.Pick(files, language.Key, CatalogArchitecture, edition.Key)
             : null;
 
@@ -335,8 +351,8 @@ public sealed partial class InstallMediaViewModel
         _isoInfo is { } info && Edition is { } edition ? info.Editions.FirstOrDefault(i => i.Index.ToString(CultureInfo.InvariantCulture) == edition.Key) : null;
 
     private MediaSource? Source() =>
-        UseDownload ? Download() is { } esd ? new MediaSource(esd, null, null) : null
-        : IsoPath is { } iso ? new MediaSource(null, iso, null) : null;
+        UseDownload ? Download() is { } esd ? new MediaSource(esd, null) : null
+        : IsoPath is { } iso ? new MediaSource(null, iso) : null;
 
     private long? Needed()
     {
@@ -357,11 +373,13 @@ public sealed partial class InstallMediaViewModel
     private MediaChoices? Choices()
     {
         if (Source() is not { } source || Edition is null) return null;
+        // The page's list may lack the edition of a saved build by now: its own file names it.
+        var edition = _savedDownload?.Edition ?? Edition.Key;
         var image = UseDownload ? null : SelectedImage();
         var tunero = ApplyProfile && CanApplyProfile && _system.ExePath is { } exe
             ? new TuneroCopy(exe, Profile?.Key ?? _system.ProfileId(), _system.Theme())
             : null;
-        return new MediaChoices(source, image is not null ? image.Edition ?? image.Name : Edition.Key, image?.Index,
+        return new MediaChoices(source, image is not null ? image.Edition ?? image.Name : edition, image?.Index,
             image?.DefaultLanguage ?? image?.Languages.FirstOrDefault(), Lang,
             RemoveApps ? AppRows.Where(r => r.IsChecked).Select(r => r.Entry.Name).ToList() : [],
             SkipSetup, AccountNameText, Region?.Key, Keyboard?.Key, AllowUnsupported, tunero, OutputPath!)
@@ -375,7 +393,11 @@ public sealed partial class InstallMediaViewModel
 
     /// <summary>The question before the build (what goes into the ISO); null when the choices do not make a request. Also rendered by --media-demo review.</summary>
     internal ConfirmRequest? ReviewRequest() =>
-        Problem() is null && Choices() is { } choices ? InstallMediaSummary.Review(choices, Edition!.Text, BuildLabel(), Keyboard?.Text) : null;
+        Problem() is null && Choices() is { } choices ? InstallMediaSummary.Review(choices, Edition!.Text, BuildLabel(), Keyboard?.Text, ReplacesUnasked()) : null;
+
+    /// <summary>The output file exists and the save dialog did not ask about it: a loaded or saved choices file named it.</summary>
+    private bool ReplacesUnasked() =>
+        OutputPath is { } output && output != _confirmedOutput && MediaChoices.IsLocalOutput(output) && _system.FileExists(output);
 
     /// <summary>
     /// Builds from the beginning. A saved build is discarded first, after the review and one more question: a new build
@@ -431,6 +453,7 @@ public sealed partial class InstallMediaViewModel
         Exception? failure = null;
         var stopped = false;
         var started = false;
+        var stopLeft = MediaLeftover.Unknown;
         try
         {
             await RunWorkAsync("install media", Loc.Instance["Media_Building"], async scope =>
@@ -447,6 +470,7 @@ public sealed partial class InstallMediaViewModel
                 ResultSha256 = null;
                 HasFinished = false;
                 HasFailed = false;
+                _buildLeft = MediaLeftover.Unknown;
                 ResumeNote = null;
                 StartStages(MediaBuild.PlannedStages(request), resumesAt);
                 // The banner: "4 of 8" as the stage list counts (the stages a resume took from the saved build count as
@@ -467,7 +491,7 @@ public sealed partial class InstallMediaViewModel
                 }
                 var progress = new WindowProgress(reported =>
                 {
-                    var p = reported;
+                    var p = WithAppName(reported);
                     ApplyProgress(p);
                     last = (p.Percent, StageText(p));
                     Show();
@@ -489,9 +513,10 @@ public sealed partial class InstallMediaViewModel
                     }
                     result = await (resume is not null ? resume(progress, stop.Token) : _build(request, progress, stop.Token));
                 }
-                catch (OperationCanceledException) when (stop.IsCancellationRequested)
+                catch (OperationCanceledException ex) when (stop.IsCancellationRequested)
                 {
                     stopped = true;
+                    if (ex is MediaBuildStoppedException { Left: var left }) stopLeft = left;
                 }
                 catch (Exception ex) when (ex is MediaBuildException or ArgumentException or IOException or UnauthorizedAccessException)
                 {
@@ -516,13 +541,37 @@ public sealed partial class InstallMediaViewModel
         {
             ShowSuccess(result);
             if (remember is not null && !_demo) Remember(remember);
+            ReleaseOutputName(result.Iso);
         }
         else if (failure is not null) ShowFailure(failure);
-        else if (stopped) Show(Loc.Instance["Media_Stopped"], InfoBarSeverity.Informational);
+        else if (stopped)
+        {
+            _buildLeft = stopLeft;
+            OnPropertyChanged(nameof(SavedBuildText));
+            Show(Loc.Instance["Media_Stopped"], InfoBarSeverity.Informational);
+        }
         // A failure or a stop is said on the Build card at the page's end: it scrolls into view (a success has its own card there).
         if (result is null && (failure is not null || stopped)) ResultShown?.Invoke(this, EventArgs.Empty);
         await RefreshResumableAsync();
     }
+
+    /// <summary>
+    /// The picked or loaded name was for this build alone: the next one gets a free name that follows the choices, beside the
+    /// finished ISO, which it would replace otherwise.
+    /// </summary>
+    private void ReleaseOutputName(string iso)
+    {
+        _confirmedOutput = null;
+        _outputPicked = false;
+        _outputFolder = Path.GetDirectoryName(iso);
+        Changed();
+    }
+
+    /// <summary>The engine reports a removed app by its package name: the page shows its name, where the reviewed list has one.</summary>
+    private MediaProgress WithAppName(MediaProgress p) =>
+        p.Stage == MediaStage.Apps && p.Detail is { } package && CatalogData.Current.Appx.Apps.FirstOrDefault(a => a.Matches(package)) is { } app
+            ? p with { Detail = app.Label(Lang) }
+            : p;
 
     /// <summary>
     /// <see cref="Progress{T}"/> for the window: reports reach the handler on the window's thread, in the order they were
@@ -675,7 +724,7 @@ public sealed partial class InstallMediaViewModel
     private void ShowFailure(Exception ex, bool window = true)
     {
         Log.Warn("media", $"build failed: {ex.Message}");
-        _failureLeft = (ex as MediaBuildException)?.Left ?? MediaLeftover.Unknown;
+        _buildLeft = (ex as MediaBuildException)?.Left ?? MediaLeftover.Unknown;
         HasFailed = true;
         OnPropertyChanged(nameof(SavedBuildText));
         if (ex is not MediaBuildException m)

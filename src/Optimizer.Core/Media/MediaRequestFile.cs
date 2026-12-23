@@ -43,7 +43,7 @@ public sealed record MediaDroppedValue(string Field, string? Item = null);
 ///   "noReservedStorage": false, "allowUnsupportedUpgrades": false (true writes the setting into install.wim; the last one
 ///   needs "allowUnsupported": true),
 ///   "imageIndex": 3 (own ISO only: the image's number in the ISO, for an ISO with several images of one edition;
-///   absent or null finds the first image of the edition) }
+///   absent or null: the page takes the first image of the edition, --build-media refuses an ISO with several of them) }
 /// </code>
 /// </summary>
 public sealed record MediaRequestFile(
@@ -75,8 +75,9 @@ public sealed record MediaRequestFile(
 
     /// <summary>
     /// Own ISO only: the number of the chosen image in the ISO, counted from 1 (<see cref="MediaChoices.IsoIndex"/>). An ISO
-    /// can hold several images of one edition, which <see cref="Edition"/> alone cannot tell apart; null finds the first
-    /// image of the edition. The build refuses an index whose image is another edition.
+    /// can hold several images of one edition, which <see cref="Edition"/> alone cannot tell apart. With null the page (Load
+    /// choices) takes the first image of the edition, while --build-media finds the image by its edition and refuses an ISO
+    /// with several of them. The build refuses an index whose image is another edition.
     /// </summary>
     public int? ImageIndex { get; init; }
 
@@ -365,14 +366,14 @@ public sealed record MediaRequestFile(
                 throw new MediaRequestFileException("language", $"Microsoft's catalog has no {MediaChoices.CatalogArchitecture} image in {Language}");
             var esd = MediaCatalog.Pick(files, Language!, MediaChoices.CatalogArchitecture, Edition)
                       ?? throw new MediaRequestFileException("edition", $"Microsoft's catalog has no {Edition} image in {Language} (it has {string.Join(", ", editions)})");
-            source = new MediaSource(esd, null, null);
+            source = new MediaSource(esd, null);
             // As on the page: of a measured image only the apps it holds (the build would skip the others anyway).
             if (MediaChoices.MeasuredApps(CatalogData.Current.MediaImages, esd) is { } measured)
                 removeApps = MediaChoices.PageApps(CatalogData.Current.Appx, measured).Select(a => a.Name).Where(n => RemoveApps.Contains(n, StringComparer.OrdinalIgnoreCase)).ToList();
         }
         else
         {
-            source = new MediaSource(null, Source, null);
+            source = new MediaSource(null, Source);
         }
         return new MediaChoices(source, Edition, IsDownload ? null : ImageIndex, null, AppLanguage ?? appLanguage, removeApps, SkipSetup is not null, SkipSetup?.AccountName,
             SkipSetup?.Region, SkipSetup?.Keyboard, AllowUnsupported, Profile is { } profile ? new TuneroCopy(tuneroExe!, profile, Theme ?? theme) : null, Output)

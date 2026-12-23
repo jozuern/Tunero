@@ -47,10 +47,22 @@ public sealed partial class InstallMediaViewModel
         }
     }
 
-    /// <summary>What the shown preset does beyond its ticks (only Gaming has a note), or null.</summary>
-    public string? PresetNote =>
-        // Loc gives the key back for a key the strings lack: a preset without a note.
-        Preset is { } shown && $"Media_PresetNote_{shown.Key}" is var key && Loc.Instance[key] is var note && note != key ? note : null;
+    /// <summary>
+    /// What the shown preset does beyond its ticks, or null. A preset without a profile of its own (Standard) takes this
+    /// PC's, and its note says which; while no profile can go on the media it sets none and has no note.
+    /// </summary>
+    public string? PresetNote
+    {
+        get
+        {
+            if (PresetData.FirstOrDefault(p => p.Id == Preset?.Key) is not { } preset) return null;
+            // Loc gives the key back for a key the strings lack: a preset without a note.
+            var key = $"Media_PresetNote_{preset.Id}";
+            if (Loc.Instance[key] == key) return null;
+            if (preset.Profile is not null) return Loc.Instance[key];
+            return CanApplyProfile && Profile is { } profile ? Loc.Instance.Format(key, profile.Text) : null;
+        }
+    }
 
     /// <summary>Reset choices: no preset counts as picked.</summary>
     private void ForgetPickedPreset() => _pickedPreset = null;
