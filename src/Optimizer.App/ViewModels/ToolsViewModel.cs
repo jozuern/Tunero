@@ -195,7 +195,23 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
 
     public IEnumerable<QuickFixRow> QuickNetworkRows => QuickFixRows.Where(r => NetworkFixes.Contains(r.Fix.Id));
     public IEnumerable<QuickFixRow> QuickRestartRows => QuickFixRows.Where(r => RestartFixes.Contains(r.Fix.Id));
-    public IEnumerable<QuickFixRow> QuickRepairRows => QuickFixRows.Where(r => !NetworkFixes.Contains(r.Fix.Id) && !RestartFixes.Contains(r.Fix.Id));
+    public IEnumerable<QuickFixRow> QuickRepairRows => QuickFixRows.Where(r => !NetworkFixes.Contains(r.Fix.Id) && !RestartFixes.Contains(r.Fix.Id))
+        .Where(r => !r.Fix.NeedsUefi || Bios.IsUefi != false);
+
+    /// <summary>What the last scan says about the BIOS, for the restart into it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(QuickRepairRows))]
+    private BiosFacts _bios = BiosFacts.Unknown;
+
+    /// <summary>The restart into the BIOS, for the Overview and a result's details: the same question and outcome as here.</summary>
+    internal Task RestartIntoBiosAsync() => RunQuickFixAsync(QuickFixRows.Single(r => r.Fix.Id == QuickFixes.BiosRestart));
+
+    /// <summary>The question before a fix. The restart into the BIOS adds the recovery key, which Windows can ask for after a change there.</summary>
+    private string ConfirmText(QuickFix fix)
+    {
+        var text = Loc.Instance[$"Quick_{fix.Id}Confirm"];
+        return fix.Id == QuickFixes.BiosRestart && Bios.KeyNote.Length > 0 ? $"{text}{Environment.NewLine}{Environment.NewLine}{Bios.KeyNote}" : text;
+    }
 
     partial void OnQuickFixRowsChanged(IReadOnlyList<QuickFixRow> value)
     {
@@ -393,7 +409,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     {
         var fix = row.Fix;
         // A fix that asks first says "another change is running" before its question, not after the answer.
-        if (fix.Confirm && (RefusedAsBusy() || !dialogs.Ask(row.Title, Loc.Instance[$"Quick_{fix.Id}Confirm"], row.ActionText))) return;
+        if (fix.Confirm && (RefusedAsBusy() || !dialogs.Ask(row.Title, ConfirmText(fix), row.ActionText))) return;
         row.Output = null;
         await RunWorkAsync($"quick fix {fix.Id}", async () =>
         {
@@ -405,6 +421,8 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
                 return;
             }
             await Task.Run(() => services.History.QuickFixRan(fix.Id, ok));
+            // A board that Windows cannot ask: its key at the start opens the BIOS all the same.
+            if (!ok && fix.Id == QuickFixes.BiosRestart) output = $"{output.Trim()} {Bios.OpenKey}".Trim();
             ShowQuickResult(ok, Loc.Instance[$"Quick_{fix.Id}Done"], output);
             // A report worth reading (chkdsk, reagentc) stays in the card that ran it; the result bar closes by itself.
             if (ok && fix.ShowOutput) row.Output = string.Join("\n", output.Trim().Split('\n').Select(l => l.TrimEnd()).TakeLast(8));
@@ -418,6 +436,15 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     private void ShowQuickResult(bool ok, string done, string output) =>
         Owner.ShowResult(ok ? done : Loc.Instance.Format("Result_Error", output.Trim()),
             ok ? Wpf.Ui.Controls.InfoBarSeverity.Success : Wpf.Ui.Controls.InfoBarSeverity.Error);
+}
+
+/// <summary>What the scan knows about the BIOS.</summary>
+/// <param name="IsUefi">Null before the first scan and when it could not be read.</param>
+/// <param name="OpenKey">"Press Del or F2 during the start to open the BIOS."; empty where no manual names the key.</param>
+/// <param name="KeyNote">What to do about the recovery key of an encrypted drive; empty for another one.</param>
+public sealed record BiosFacts(bool? IsUefi, string OpenKey, string KeyNote)
+{
+    public static readonly BiosFacts Unknown = new(null, "", "");
 }
 
 /// <summary>A start priority rule found in Image File Execution Options.</summary>

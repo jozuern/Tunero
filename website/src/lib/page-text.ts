@@ -36,11 +36,15 @@ const some = '\u0001';
 
 const docsDir = (lang: Lang) => `src/Optimizer.Core/Catalog/Docs/${lang}`;
 
-/** Text several pages share ("::: include recoveryKey 3 4"), with the page's own source numbers, as DocStore does it. */
+/**
+ * Text several pages share ("::: include recoveryKey 3 4"), with the page's own source numbers, as DocStore does it.
+ * A word at the end ("::: include menuPath SecureBoot") takes the place of $name in it.
+ */
 const include = (text: string, lang: Lang) =>
-  text.replace(/^::: include (\w+)((?: \d+)*)[ \t]*$/gm, (_, name: string, list: string) => {
+  text.replace(/^::: include (\w+)((?: \d+)*)(?: ([A-Za-z]\w*))?[ \t]*$/gm, (_, name: string, list: string, word?: string) => {
     const numbers = list.trim().split(' ');
-    return read(`${docsDir(lang)}/shared.${name}.md`).trim().replace(/\[\$(\d)\]/g, (_mark, at: string) => `[${numbers[Number(at) - 1]}]`);
+    const shared = read(`${docsDir(lang)}/shared.${name}.md`).trim().replace(/\[\$(\d)\]/g, (_mark, at: string) => `[${numbers[Number(at) - 1]}]`);
+    return word ? shared.replaceAll('$name', word) : shared;
   });
 
 export function parseNodes(text: string): Node[] {

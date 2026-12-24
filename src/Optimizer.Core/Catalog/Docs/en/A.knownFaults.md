@@ -73,6 +73,8 @@ On a laptop, the maker's support page may offer the driver that fits better.
 ::: include recoveryKey 5 6
 1. Download BIOS {{target}} or a newer one for your exact model from the maker's support page: {{download}}
 1. Plug in the charger, start the update and do not turn the PC off while it runs.
+
+::: include noStart 7 8
 :::
 :::
 ::: status Ok,Unknown,Unsupported
@@ -92,3 +94,5 @@ The version should be {{target}} or newer.
 4. https://www.tomshardware.com/laptops/asus-ships-beta-bios-to-fix-stuttering-rog-laptops
 5. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 6. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
+7. https://www.asus.com/support/faq/1014276/
+8. https://www.asus.com/support/faq/1040820/

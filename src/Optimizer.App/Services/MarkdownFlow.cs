@@ -6,6 +6,8 @@ using System.Windows.Media;
 using Markdig;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using Optimizer.App.Views;
+using Optimizer.Core.Docs;
 using MdBlock = Markdig.Syntax.Block;
 using MdInline = Markdig.Syntax.Inlines.Inline;
 using WpfBlock = System.Windows.Documents.Block;
@@ -24,7 +26,7 @@ public static class MarkdownFlow
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UseAutoLinks().Build();
 
     public static FlowDocument Render(string markdown, Brush foreground, Brush secondary, Brush codeBackground, Brush line, Action<string>? openLink = null,
-        Brush? linkBrush = null)
+        Brush? linkBrush = null, PageTerms? terms = null)
     {
         var doc = new FlowDocument
         {
@@ -39,13 +41,23 @@ public static class MarkdownFlow
             // a registry path in the mono font stood further apart than the text around them.
             LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
         };
-        var ctx = new Ctx(secondary, codeBackground, line, openLink, linkBrush);
+        var ctx = new Ctx(foreground, secondary, codeBackground, line, openLink, linkBrush, terms);
         foreach (var block in Markdown.Parse(markdown, Pipeline))
             if (Convert(block, ctx) is { } b) doc.Blocks.Add(b);
         return doc;
     }
 
-    private sealed record Ctx(Brush Secondary, Brush CodeBackground, Brush Line, Action<string>? OpenLink, Brush? LinkBrush);
+    /// <summary>The section heading with one of these texts; null when the page has none.</summary>
+    public static Paragraph? Heading(FlowDocument page, IReadOnlyCollection<string> texts) =>
+        page.Blocks.OfType<Paragraph>().FirstOrDefault(p => p.FontWeight == FontWeights.SemiBold && texts.Contains(new TextRange(p.ContentStart, p.ContentEnd).Text.Trim()));
+
+    /// <summary>The words a page explains at their first place ("CSM"): its language, its id, and the terms shown so far.</summary>
+    public sealed record PageTerms(TermCatalog Catalog, string Language, string? PageId)
+    {
+        internal HashSet<string> Used { get; } = new(StringComparer.Ordinal);
+    }
+
+    private sealed record Ctx(Brush Foreground, Brush Secondary, Brush CodeBackground, Brush Line, Action<string>? OpenLink, Brush? LinkBrush, PageTerms? Terms);
 
     /// <summary>A hyperlink for an http(s) address when the caller can open links; null otherwise.</summary>
     private static Hyperlink? WebLink(string? url, Ctx ctx)
@@ -75,7 +87,7 @@ public static class MarkdownFlow
                     LineHeight = 28,
                     Margin = new Thickness(0, 4, 0, 10),
                 };
-                AddInlines(title.Inlines, h.Inline, ctx);
+                AddInlines(title.Inlines, h.Inline, ctx with { Terms = null });
                 return title;
             case HeadingBlock h:
                 // Section: semibold in the text color with a hairline above, like the section headings of the pages. Not
@@ -90,7 +102,7 @@ public static class MarkdownFlow
                     Padding = new Thickness(0, 16, 0, 0),
                     Margin = new Thickness(0, 16, 0, 4),
                 };
-                AddInlines(hp.Inlines, h.Inline, ctx);
+                AddInlines(hp.Inlines, h.Inline, ctx with { Terms = null });
                 return hp;
             case ParagraphBlock p:
                 var para = new Paragraph { Margin = new Thickness(0, 0, 0, 8), LineHeight = 22 };
@@ -133,23 +145,40 @@ public static class MarkdownFlow
             if (Convert(inline, ctx) is { } wpf) target.Add(wpf);
     }
 
+    /// <summary>Plain text, with the terms in it that this page has not explained yet.</summary>
+    private static WpfInline Words(string text, Ctx ctx)
+    {
+        if (ctx.Terms is not { } terms || terms.Catalog.In(text, terms.Language, terms.PageId, terms.Used) is not { Count: > 0 } places) return new Run(text);
+        var span = new Span();
+        var at = 0;
+        foreach (var place in places)
+        {
+            if (place.Start > at) span.Inlines.Add(new Run(text[at..place.Start]));
+            at = place.Start + place.Length;
+            span.Inlines.Add(TermLink.Create(text[place.Start..at], place.Term.Text[terms.Language], ctx.Foreground, ctx.Secondary));
+        }
+        if (at < text.Length) span.Inlines.Add(new Run(text[at..]));
+        return span;
+    }
+
     private static WpfInline? Convert(MdInline inline, Ctx ctx)
     {
         switch (inline)
         {
             case LiteralInline lit:
-                return new Run(lit.Content.ToString());
+                return Words(lit.Content.ToString(), ctx);
             case CodeInline code:
                 return new Run(code.Content) { FontFamily = new FontFamily("Cascadia Mono, Consolas"), Background = ctx.CodeBackground, FontSize = 12 };
             case LineBreakInline:
                 return new LineBreak();
             case EmphasisInline em:
                 var span = em.DelimiterCount >= 2 ? (Span)new Bold() : new Italic();
-                AddInlines(span.Inlines, em, ctx);
+                // Bold text is a name to look for on the screen ("Boot > Secure Boot"), not a word to explain.
+                AddInlines(span.Inlines, em, ctx with { Terms = null });
                 return span;
             case LinkInline link when !link.IsImage:
                 Span text = WebLink(link.Url, ctx) ?? new Span { Foreground = ctx.Secondary, TextDecorations = TextDecorations.Underline, ToolTip = link.Url };
-                AddInlines(text.Inlines, link, ctx);
+                AddInlines(text.Inlines, link, ctx with { Terms = null });
                 if (text.Inlines.Count == 0) text.Inlines.Add(new Run(link.Url));
                 return text;
             case AutolinkInline auto:

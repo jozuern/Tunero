@@ -1162,6 +1162,8 @@ public sealed class DiskHealthCheck : IPhysicalHardwareCheck
                 Params = new Dictionary<string, string>
                 {
                     ["disk"] = d.Name,
+                    ["driveTool"] = c.SsdFirmware.ToolFor(d.Name)?.Tool ?? "",
+                    ["driveToolUrl"] = c.SsdFirmware.ToolFor(d.Name)?.ToolUrl ?? "",
                     ["failing"] = nvme?.Failing == true ? "yes" : "",
                     ["temperature"] = d.TemperatureC?.ToString(CultureInfo.InvariantCulture) ?? "",
                     ["minutesWarm"] = nvme?.WarningTemperatureMinutes.ToString(CultureInfo.InvariantCulture) ?? "",

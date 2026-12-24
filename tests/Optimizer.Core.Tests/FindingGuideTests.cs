@@ -62,10 +62,11 @@ public partial class FindingGuideTests
             // It is opened as it stands: a plain address of Windows Settings, nothing else.
             if (next.Settings is { } settings) Assert.Matches(SettingsAddress(), settings);
             if (next.Bios is { } wanted) Assert.All(wanted, b => Assert.Contains(b, bios));
-            // Every BIOS fix can be collected for one visit.
             if (next.Link is { } link && link is not ("supportUrl" or "vendorUrl")) Assert.Contains(link, DocStore.Get(e.Id, "en")!.Raw, StringComparison.Ordinal);
         }
-        Assert.All(Guide.Entries.Where(e => e.Who == FixPlace.Bios), e => Assert.NotEmpty(e.Next?.Bios ?? []));
+        // Every BIOS fix can be collected for one visit. Mixed modules are the one page with no setting to name: its steps
+        // begin with "if the PC crashes".
+        Assert.All(Guide.Entries.Where(e => e.Who == FixPlace.Bios && e.Id != "A.mixedRam"), e => Assert.NotEmpty(e.Next?.Bios ?? []));
         Assert.All(Guide.Entries, e => Assert.Equal(e.Who == FixPlace.Purchase, e.Cost == FixCost.Buy));
     }
 

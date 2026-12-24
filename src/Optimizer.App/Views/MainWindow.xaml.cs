@@ -1,10 +1,12 @@
 using System.ComponentModel;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
+using Optimizer.Core.Docs;
 using Wpf.Ui.Controls;
 
 namespace Optimizer.App.Views;
@@ -65,6 +67,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         };
         DpiChanged += (_, e) => SetTitleBarIcon(e.NewDpi.DpiScaleX);
         vm.PropertyChanged += OnViewModelChanged;
+        vm.StepsWanted += (_, _) => ShowStepsIfWanted();
         SizeChanged += (_, _) =>
         {
             FitPanes();
@@ -642,10 +645,32 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         var pending = item.MarkdownAsync();
         if (!pending.IsCompleted) DetailsViewer.Document = null;
         var markdown = await pending;
-        if (ReferenceEquals(_vm.SelectedItem, item)) Show(markdown);
+        if (!ReferenceEquals(_vm.SelectedItem, item)) return;
+        Show(markdown, item.PageId);
+        ShowStepsIfWanted();
     }
 
-    private void Show(string markdown)
+    /// <summary>
+    /// "Show steps" on a row: the page opens at its steps. The heading differs by what the result is (a problem is fixed, a
+    /// note is not), and it goes to the top of the pane, so the steps under it are in view and not only their title.
+    /// </summary>
+    private void ShowStepsIfWanted()
+    {
+        if (_vm.SelectedItem is not { } item || DetailsViewer.Document is not { } page || !_vm.TakeStepsWanted(item)) return;
+        // Loaded: after the pane has its width and the page its lines.
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (!ReferenceEquals(DetailsViewer.Document, page) || MarkdownFlow.Heading(page, DocHeadings.Steps(Loc.Instance.Language)) is not { } heading) return;
+            FocusDetails();
+            // From the end back to the heading: WPF scrolls no further than needed, which leaves it at the top.
+            page.Blocks.LastBlock?.BringIntoView();
+            DetailsViewer.UpdateLayout();
+            heading.BringIntoView();
+            Announcer.Say(new TextRange(heading.ContentStart, heading.ContentEnd).Text);
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    private void Show(string markdown, string? pageId)
     {
         // The pane header shows the title (the row's, with its subject); the page's own heading would repeat it.
         markdown = LeadingTitle().Replace(markdown, "", 1);
@@ -656,7 +681,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             B("SubtleFillColorSecondaryBrush", Brushes.DimGray),
             B("DividerStrokeColorDefaultBrush", Brushes.DimGray),
             url => _vm.OpenLinkCommand.Execute(url),
-            B("AccentTextFillColorPrimaryBrush", Brushes.DodgerBlue));
+            B("AccentTextFillColorPrimaryBrush", Brushes.DodgerBlue),
+            new MarkdownFlow.PageTerms(TermCatalog.Current, Loc.Instance.Language, pageId));
     }
 
     /// <summary>

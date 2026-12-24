@@ -34,14 +34,18 @@ We read the processor model and the microcode revision loaded by the BIOS. Model
 
 ## How to fix
 1. Open the support page for your board ({{board}}).
+::: include supportPage
 ::: include recoveryKey 2 3
 ::: if min
-1. Install the newest BIOS that lists microcode {{min}} and CSME firmware 19.0.0.1854v2.2 or newer, following the vendor's instructions [1].
+1. Download the newest BIOS that lists microcode {{min}} and CSME firmware 19.0.0.1854v2.2 or newer [1].
 :::
 ::: ifnot min
-1. Install the newest BIOS for it, following the vendor's instructions [1].
+1. Download the newest BIOS for it [1].
 :::
+::: include flash
 1. Install Windows updates until Windows 11 reports build 26100.2314 or newer (Settings > System > About) [1].
+
+::: include noStart 5 6
 
 ## How to check the fix
 Run the scan again. The microcode from the BIOS should be {{min}} or newer.
@@ -51,3 +55,5 @@ Run the scan again. The microcode from the BIOS should be {{min}} or newer.
 2. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 3. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
 4. https://www.heise.de/en/news/Intel-Arrow-Lake-Another-round-of-BIOS-updates-follows-10215012.html
+5. https://www.asus.com/support/faq/1014276/
+6. https://www.asus.com/support/faq/1040820/

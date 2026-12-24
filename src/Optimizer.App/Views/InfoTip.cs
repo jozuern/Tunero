@@ -34,7 +34,7 @@ public static class InfoTip
     {
         if (button.Tag is not System.Windows.Controls.TextBlock tipText)
         {
-            tipText = new System.Windows.Controls.TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = 400 };
+            tipText = TipText();
             var tip = new ToolTip { Content = tipText };
             button.Tag = tipText;
             button.ToolTip = tip;
@@ -43,7 +43,12 @@ public static class InfoTip
             button.VerticalAlignment = VerticalAlignment.Center;
             button.Icon = new SymbolIcon { Symbol = SymbolRegular.Info16 };
             button.SetBinding(AutomationProperties.NameProperty, new Binding("[Info_More]") { Source = Loc.Instance, Mode = BindingMode.OneWay });
-            OpenOnClick(button, tip);
+            var byHand = new ByHand(button, tip, () => tip.PlacementTarget = button);
+            button.Click += (_, _) => byHand.Toggle(Window.GetWindow(button));
+            button.MouseLeave += byHand.Close;
+            button.LostKeyboardFocus += byHand.Close;
+            button.Unloaded += byHand.Close;
+            button.KeyDown += byHand.KeyDown;
         }
         tipText.Text = text;
         AutomationProperties.SetHelpText(button, text ?? "");
@@ -62,42 +67,64 @@ public static class InfoTip
     internal static bool ClosesOn(OpenedBy by, RoutedEvent happened) =>
         by != OpenedBy.Nothing && (by == OpenedBy.Mouse || happened != UIElement.MouseLeaveEvent);
 
-    private static void OpenOnClick(Wpf.Ui.Controls.Button button, ToolTip tip)
+    /// <summary>
+    /// Opens a tip with a click or Enter and closes it again: for the info button and for a term in a page's text. The owner's
+    /// Click calls <see cref="Toggle"/>; the events that take the reader away from it call <see cref="Close"/>.
+    /// </summary>
+    internal sealed class ByHand
     {
-        var by = OpenedBy.Nothing;
-        Window? window = null;
-        void Close(object sender, RoutedEventArgs e)
+        private readonly IInputElement _owner;
+        private readonly ToolTip _tip;
+        private readonly Action _place;
+        private OpenedBy _by = OpenedBy.Nothing;
+        private Window? _window;
+
+        /// <param name="place">Puts the tip where its owner is: called each time before it opens.</param>
+        public ByHand(IInputElement owner, ToolTip tip, Action place)
         {
-            if (ClosesOn(by, e.RoutedEvent)) tip.IsOpen = false;
-        }
-        // A press on the button itself is left to its Click, which closes the open tip.
-        void Pressed(object sender, MouseButtonEventArgs e)
-        {
-            if (!button.IsMouseOver) Close(sender, e);
-        }
-        button.Click += (_, _) =>
-        {
-            if (tip.IsOpen)
+            (_owner, _tip, _place) = (owner, tip, place);
+            tip.Closed += (_, _) =>
             {
-                tip.IsOpen = false;
-                return;
-            }
-            by = InputManager.Current.MostRecentInputDevice is MouseDevice && Stylus.CurrentStylusDevice is null ? OpenedBy.Mouse : OpenedBy.KeyboardOrTouch;
-            tip.PlacementTarget = button;
-            tip.IsOpen = true;
-            window = Window.GetWindow(button);
-            if (window is not null) window.PreviewMouseDown += Pressed;
-        };
-        button.LostKeyboardFocus += Close;
-        button.MouseLeave += Close;
-        button.Unloaded += Close;
-        tip.Closed += (_, _) =>
+                // The hover tip that the press closed can report it only after the click has opened the tip again.
+                if (tip.IsOpen) return;
+                _by = OpenedBy.Nothing;
+                if (_window is not null) _window.PreviewMouseDown -= Pressed;
+                _window = null;
+            };
+        }
+
+        /// <summary>True when the tip is open now.</summary>
+        public bool Toggle(Window? window)
         {
-            // The hover tip that the press closed can report it only after the click has opened the tip again.
-            if (tip.IsOpen) return;
-            by = OpenedBy.Nothing;
-            if (window is not null) window.PreviewMouseDown -= Pressed;
-            window = null;
-        };
+            if (_tip.IsOpen) return _tip.IsOpen = false;
+            _by = InputManager.Current.MostRecentInputDevice is MouseDevice && Stylus.CurrentStylusDevice is null ? OpenedBy.Mouse : OpenedBy.KeyboardOrTouch;
+            _place();
+            _tip.IsOpen = true;
+            _window = window;
+            if (_window is not null) _window.PreviewMouseDown += Pressed;
+            return true;
+        }
+
+        public void Close(object sender, RoutedEventArgs e)
+        {
+            if (ClosesOn(_by, e.RoutedEvent)) _tip.IsOpen = false;
+        }
+
+        /// <summary>Escape closes the open tip and nothing else: the details pane behind it stays.</summary>
+        public void KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape || !_tip.IsOpen) return;
+            _tip.IsOpen = false;
+            e.Handled = true;
+        }
+
+        // A press on the owner itself is left to its Click, which closes the open tip.
+        private void Pressed(object sender, MouseButtonEventArgs e)
+        {
+            if (!_owner.IsMouseOver) Close(sender, e);
+        }
     }
+
+    /// <summary>The tip's text, as wide as a tip gets.</summary>
+    internal static System.Windows.Controls.TextBlock TipText(string? text = null) => new() { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 400 };
 }

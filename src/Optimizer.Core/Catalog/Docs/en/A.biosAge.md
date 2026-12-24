@@ -30,14 +30,19 @@ You do not have to do anything. If you want to update:
 ::: if supportUrl
    Support page: {{supportUrl}}
 :::
-1. Read the release notes. Update if they fix something relevant for you, using the method in the manual (often a USB stick and the BIOS's flash tool).
+1. Read the release notes. Update if they fix something relevant for you.
 ::: include recoveryKey 4 5
-1. Do not turn the PC off during the update. The BIOS settings may be reset afterwards: turn XMP or EXPO, Secure Boot and TPM back on if needed.
+::: include flash
+1. The BIOS settings may be reset afterwards: turn XMP or EXPO, Secure Boot and TPM back on if needed.
 :::
 ::: if laptop
-1. Laptop BIOS updates come from the manufacturer's support app or website, sometimes also through Windows Update. Plug in the charger before updating.
+1. BIOS updates for laptops come from the maker's support page or its update program, sometimes also through Windows Update.
+::: include supportPage
 ::: include recoveryKey 4 5
+1. Plug in the charger before the update, and do not turn the laptop off while it runs.
 :::
+
+::: include noStart 6 7
 :::
 
 ## How to check the fix
@@ -49,3 +54,5 @@ Run the scan again. The BIOS date should be newer.
 3. https://www.amd.com/en/legal/claims/gaming-details.html
 4. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 5. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
+6. https://www.asus.com/support/faq/1014276/
+7. https://www.asus.com/support/faq/1040820/

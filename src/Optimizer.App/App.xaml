@@ -565,7 +565,7 @@
                 </Style.Triggers>
             </Style>
 
-            <!-- Finding / advisor row: status icon, title, summary, impact line; Fix button when there is one; a chevron at the
+            <!-- Finding / advisor row: status icon, title, summary, impact line; the button to fix it or to its next step; a chevron at the
                  end, as on the cards in Windows Settings that open something: the card opens its details -->
             <DataTemplate x:Key="FindingRow">
                 <!-- The card opens the details: screen readers announce it by its title and state -->
@@ -591,16 +591,16 @@
                     <StackPanel Orientation="Horizontal">
                         <v:RatingMark Style="{StaticResource RowRating}" Value="{Binding Rating}" Disputed="{Binding IsDisputed}"
                                       ToolTip="{Binding ImpactTooltip}" AutomationProperties.Name="{Binding ImpactText}" />
-                        <Grid Width="112" Visibility="{Binding ReservesActionColumn, Converter={StaticResource BoolToVisibility}}">
+                        <Grid Width="136" Visibility="{Binding ReservesActionColumn, Converter={StaticResource BoolToVisibility}}">
                             <!-- The accent only for a fix: on a button that opens a page it drew the eye to the least important row -->
-                            <ui:Button Content="{Binding ActionText}" MinWidth="88" HorizontalAlignment="Right"
-                                       Visibility="{Binding HasAction, Converter={StaticResource BoolToVisibility}}"
-                                       Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                            <ui:Button Content="{Binding RowActionText}" MinWidth="88" HorizontalAlignment="Right" AutomationProperties.Name="{Binding RowActionLabel, TargetNullValue=''}"
+                                       Visibility="{Binding HasRowAction, Converter={StaticResource BoolToVisibility}}"
+                                       Command="{Binding DataContext.RunRowActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                 <ui:Button.Style>
                                     <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
                                         <Setter Property="Appearance" Value="Primary" />
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding OnlyOpensPage}" Value="True">
+                                            <DataTrigger Binding="{Binding OnlyLeads}" Value="True">
                                                 <Setter Property="Appearance" Value="Secondary" />
                                             </DataTrigger>
                                         </Style.Triggers>

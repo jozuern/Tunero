@@ -62,8 +62,11 @@ Spielst du mit der integrierten Grafik, musst du nichts tun. Wenn nicht:
 Fordern deine Programme die integrierte Grafik stark, etwa beim Videoschnitt, musst du nichts tun. Wenn nicht:
 :::
 ::: include recoveryKey 3 4
+::: include openBios
 1. Suche im BIOS nach der Größe des Grafikspeichers (**UMA Frame Buffer Size**, **iGPU Memory** oder **DVMT**) und stelle sie auf **Auto** oder einen kleineren Wert.
 1. Fehlt der RAM danach immer noch, suche nach einem Limit in Windows: Drücke **Windows+R**, gib `msconfig` ein und öffne **Start > Erweiterte Optionen**. **Maximaler Speicher** muss aus sein [2]. Ist er aus, wird vielleicht ein Modul nicht erkannt: Fahre den PC herunter, zieh den Netzstecker und setze jedes Modul neu ein.
+
+::: include noStart 6 7
 :::
 ::: status Ok,Unknown,Unsupported
 Nichts zu tun.
@@ -78,3 +81,5 @@ Starte den Scan erneut. Der Task-Manager zeigt den fehlenden Teil unter Leistung
 3. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 4. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
 5. https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases
+6. https://www.asus.com/support/faq/1014276/
+7. https://www.asus.com/support/faq/1040820/

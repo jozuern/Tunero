@@ -25,8 +25,10 @@ public sealed class NextStep
     /// <summary>A page of Windows Settings ("ms-settings:startupapps").</summary>
     public string? Settings { get; init; }
 
-    /// <summary>A page of this app, by its name in the window's page list, and a tab on it.</summary>
+    /// <summary>A page of this app, by its name in the window's page list.</summary>
     public string? Page { get; init; }
+
+    /// <summary>The tab on it, by the key of a string there ("Programs_Title"), as a search result finds its tab.</summary>
     public string? Tab { get; init; }
     public GuideProgram? Program { get; init; }
 

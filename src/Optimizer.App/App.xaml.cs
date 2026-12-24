@@ -240,7 +240,10 @@ public partial class App : Application
         // Developer aid for screenshots: start with this profile for the session (never saved).
         // A picture, a measurement or a test run is no visit: its scans are not kept.
         var developerRun = args.Value("--screenshot") is not null || args.Value("--perf") is not null || args.Value("--smoke") is not null;
-        var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder), WindowSystem.ForThisPc(services, _settings), recordScans: !developerRun) { ProfileOverride = args.Value("--profile") };
+        var system = WindowSystem.ForThisPc(services, _settings);
+        // Only for a picture: the results of a made-up PC next to buttons that change this one would be a trap.
+        if (args.Has("--results-demo") && args.Value("--screenshot") is not null) system = system with { Scan = new SamplePcScan(system.Scan) };
+        var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder), system, recordScans: !developerRun) { ProfileOverride = args.Value("--profile") };
         _vm = vm;
         Services.TaskExtensions.ReportError = text => vm.ShowResult(text, Wpf.Ui.Controls.InfoBarSeverity.Error);
         // Without the confirmation: only for runs without admin rights (Debug), not for whoever starts the elevated exe.

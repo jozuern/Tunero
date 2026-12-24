@@ -36,6 +36,10 @@
 - **8 more tweaks** for the Start menu, the taskbar on several displays, File Explorer, the Windows Photo Viewer and update hours.
 - **For people who check:** copy a tweak's registry paths or a PowerShell script, or open the key in the Registry Editor.
 - **Every tweak, every check and everything left out** has its own page on tunero.dev, in English and German, with a search that also finds registry values.
+- **Every problem says what to do next:** a button opens the right setting, page or program, or shows the steps. Where nothing can go back by itself, the steps say what to do when the PC does not start afterwards.
+- **For your next visit to the BIOS:** one list of every BIOS setting your results ask for, with the menu paths of your board, to copy and take along. Tools > Fixes can restart the PC into the BIOS.
+- **Is something bothering you?** Choose a symptom (stutter, noise, slow PC and more) on the Overview or find it in the search, and see the checks, tests and tweaks that have to do with it.
+- **Technical words are explained** where they appear: point at an underlined word or focus it.
 
 ### Changed
 

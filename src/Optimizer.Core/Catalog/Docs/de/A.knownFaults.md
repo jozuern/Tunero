@@ -73,6 +73,8 @@ Bei einem Laptop bietet die Supportseite des Herstellers vielleicht den passende
 ::: include recoveryKey 5 6
 1. Lade BIOS {{target}} oder ein neueres für genau dein Modell von der Supportseite des Herstellers herunter: {{download}}
 1. Schließe das Netzteil an, starte das Update und schalte den PC nicht aus, solange es läuft.
+
+::: include noStart 7 8
 :::
 :::
 ::: status Ok,Unknown,Unsupported
@@ -92,3 +94,5 @@ Die Version sollte {{target}} oder neuer sein.
 4. https://www.tomshardware.com/laptops/asus-ships-beta-bios-to-fix-stuttering-rog-laptops
 5. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 6. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
+7. https://www.asus.com/support/faq/1014276/
+8. https://www.asus.com/support/faq/1040820/

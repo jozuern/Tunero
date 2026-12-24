@@ -1,0 +1,258 @@
+{
+  "_comment": "What people come with (\"games stutter\") and what in the app has to do with it, in the order to show it: checks, tests and tools, tweaks, a page or group with more. A step belongs here only when its own page says that it can cause or ease the symptom; no entry names a cause. kind: check and tweak = the id, test and tool = the title key of the card (SearchIndex.PageEntries), page = its name, tweakGroup = a section or category of the Tweaks page. Left out: tweaks whose page calls the effect disputed, and the Expert switch for VBS. laptopOnly: not on a desktop.",
+  "symptoms": [
+    {
+      "id": "gamesStutter",
+      "title": {"en": "Games stutter", "de": "Spiele ruckeln"},
+      "sentence": {
+        "en": "The picture keeps stopping for a moment, even when the frame rate looks high.",
+        "de": "Das Bild stockt immer wieder kurz, auch wenn die FPS hoch aussehen."
+      },
+      "keywords": ["stutter", "stuttering", "game stutters", "games stutter", "ruckeln", "spiel ruckelt", "spiele ruckeln"],
+      "steps": [
+        {"kind": "check", "id": "F13.lowRam"},
+        {"kind": "check", "id": "F12.gamesOnHdd"},
+        {"kind": "check", "id": "F23.throttling"},
+        {"kind": "check", "id": "F11.backgroundCpu"},
+        {"kind": "check", "id": "A.amdFtpm"},
+        {"kind": "check", "id": "F20.vrr"},
+        {"kind": "check", "id": "F28.diskHealth"},
+        {"kind": "check", "id": "A.systemHdd"},
+        {"kind": "check", "id": "A.videoMemory"},
+        {"kind": "check", "id": "A.knownFaults"},
+        {"kind": "check", "id": "F14.overlays"},
+        {"kind": "check", "id": "F16.startupPrograms"},
+        {"kind": "test", "id": "Bench_Title"},
+        {"kind": "test", "id": "Throttle_Title"},
+        {"kind": "tweak", "id": "nvidia.shaderCacheUnlimited"},
+        {"kind": "tweakGroup", "id": "performance"}
+      ]
+    },
+    {
+      "id": "lowFrameRate",
+      "title": {"en": "Low frame rate in games", "de": "Zu wenig FPS in Spielen"},
+      "sentence": {
+        "en": "Games run slower than you would expect from this PC.",
+        "de": "Spiele laufen langsamer, als du es von diesem PC erwartest."
+      },
+      "keywords": ["low fps", "low frame rate", "more fps", "fps boost", "wenig fps", "zu wenig fps", "mehr fps", "niedrige fps"],
+      "steps": [
+        {"kind": "check", "id": "F3.monitorOnIgpu"},
+        {"kind": "check", "id": "F5.basicDisplay"},
+        {"kind": "check", "id": "F29.onBattery", "laptopOnly": true},
+        {"kind": "check", "id": "F1.refresh"},
+        {"kind": "check", "id": "F7.nvidiaGlobal"},
+        {"kind": "check", "id": "F6.turbo"},
+        {"kind": "check", "id": "F9.powerSaver"},
+        {"kind": "check", "id": "F8.powerMode"},
+        {"kind": "check", "id": "A.xmp"},
+        {"kind": "check", "id": "A.dualChannel"},
+        {"kind": "check", "id": "F23.throttling"},
+        {"kind": "check", "id": "F4.gpuPreference"},
+        {"kind": "check", "id": "F27.laptopPanel", "laptopOnly": true},
+        {"kind": "check", "id": "A.pcieLink"},
+        {"kind": "check", "id": "A.rebar"},
+        {"kind": "check", "id": "A.videoMemory"},
+        {"kind": "check", "id": "F10.x3d"},
+        {"kind": "check", "id": "A.arrowlake"},
+        {"kind": "check", "id": "F15.gpuDriverAge"},
+        {"kind": "check", "id": "F31.memoryIntegrity"},
+        {"kind": "test", "id": "Bench_Title"},
+        {"kind": "test", "id": "Throttle_Title"},
+        {"kind": "tweakGroup", "id": "performance"}
+      ]
+    },
+    {
+      "id": "inputDelay",
+      "title": {"en": "Input delay", "de": "Eingabeverzögerung"},
+      "sentence": {
+        "en": "Mouse, keyboard or controller react with a noticeable delay in games.",
+        "de": "Maus, Tastatur oder Controller reagieren in Spielen spürbar verzögert."
+      },
+      "keywords": ["input lag", "input delay", "mouse lag", "controller lag", "eingabeverzögerung", "maus verzögert"],
+      "steps": [
+        {"kind": "check", "id": "F7.nvidiaGlobal"},
+        {"kind": "check", "id": "F20.vrr"},
+        {"kind": "check", "id": "F3.monitorOnIgpu"},
+        {"kind": "check", "id": "F27.laptopPanel", "laptopOnly": true},
+        {"kind": "tweak", "id": "nvidia.lowLatencyOn"},
+        {"kind": "tweak", "id": "gpu.windowedOptimizations"},
+        {"kind": "tweakGroup", "id": "performance"}
+      ]
+    },
+    {
+      "id": "highPing",
+      "title": {"en": "High ping or lag spikes online", "de": "Hoher Ping oder Lags im Onlinespiel"},
+      "sentence": {
+        "en": "In online games your actions arrive late, or players jump from one place to another.",
+        "de": "In Onlinespielen kommen deine Aktionen verspätet an, oder Mitspieler springen von einer Stelle zur anderen."
+      },
+      "keywords": ["ping", "high ping", "lag spikes", "packet loss", "rubber banding", "hoher ping", "ping spitzen", "paketverlust"],
+      "steps": [
+        {"kind": "check", "id": "F25.wifiBand"},
+        {"kind": "check", "id": "F24.ethernetSpeed"},
+        {"kind": "tweak", "id": "network.nicPowerSavingOff"},
+        {"kind": "tweakGroup", "id": "network"}
+      ]
+    },
+    {
+      "id": "slowStart",
+      "title": {"en": "Windows starts slowly", "de": "Windows startet langsam"},
+      "sentence": {
+        "en": "It takes long until you can work after you switch the PC on.",
+        "de": "Nach dem Einschalten dauert es lange, bis du loslegen kannst."
+      },
+      "keywords": ["slow startup", "slow boot", "boot time", "windows starts slowly", "pc startet langsam", "windows startet langsam", "lange hochfahren"],
+      "steps": [
+        {"kind": "check", "id": "A.systemHdd"},
+        {"kind": "check", "id": "F16.startupPrograms"},
+        {"kind": "check", "id": "F28.diskHealth"},
+        {"kind": "page", "id": "Startup"},
+        {"kind": "tweak", "id": "background.edgeBoostOff"},
+        {"kind": "tweak", "id": "chrome.backgroundOff"}
+      ]
+    },
+    {
+      "id": "slowPc",
+      "title": {"en": "The PC is slow in daily use", "de": "Der PC ist im Alltag langsam"},
+      "sentence": {
+        "en": "Programs open slowly, and windows react late or hang.",
+        "de": "Programme öffnen langsam, und Fenster reagieren spät oder hängen."
+      },
+      "keywords": ["pc slow", "slow", "pc hangs", "make pc faster", "pc langsam", "langsam", "pc hängt", "pc schneller machen"],
+      "steps": [
+        {"kind": "check", "id": "A.systemHdd"},
+        {"kind": "check", "id": "F28.diskHealth"},
+        {"kind": "check", "id": "A.storageErrors"},
+        {"kind": "check", "id": "F13.lowRam"},
+        {"kind": "check", "id": "F17.lowDiskSpace"},
+        {"kind": "check", "id": "F11.backgroundCpu"},
+        {"kind": "check", "id": "F16.startupPrograms"},
+        {"kind": "check", "id": "F9.powerSaver"},
+        {"kind": "check", "id": "F6.turbo"},
+        {"kind": "check", "id": "F5.basicDisplay"},
+        {"kind": "check", "id": "F23.throttling"},
+        {"kind": "check", "id": "F18.trim"},
+        {"kind": "check", "id": "A.dualChannel"},
+        {"kind": "test", "id": "Slow_Title"},
+        {"kind": "page", "id": "Startup"},
+        {"kind": "page", "id": "Debloat"},
+        {"kind": "tweak", "id": "memory.pagefileSystemManaged"},
+        {"kind": "tweak", "id": "visual.bestPerformance"},
+        {"kind": "tweak", "id": "background.widgetsOff"},
+        {"kind": "tweak", "id": "background.edgeBoostOff"}
+      ]
+    },
+    {
+      "id": "loudOrHot",
+      "title": {"en": "The PC is loud or hot", "de": "Der PC ist laut oder heiß"},
+      "sentence": {
+        "en": "The fans spin up often, or the case gets hot.",
+        "de": "Die Lüfter drehen oft hoch, oder das Gehäuse wird heiß."
+      },
+      "keywords": ["loud", "pc loud", "fan noise", "pc hot", "overheating", "pc laut", "lüfter laut", "pc heiß", "überhitzung"],
+      "steps": [
+        {"kind": "check", "id": "F11.backgroundCpu"},
+        {"kind": "check", "id": "F23.throttling"},
+        {"kind": "tool", "id": "Sensors_Live"},
+        {"kind": "test", "id": "Throttle_LoadOwn"},
+        {"kind": "tweak", "id": "power.balancedPlan"},
+        {"kind": "tweak", "id": "quiet.powerModeEfficiency"},
+        {"kind": "tweak", "id": "quiet.boostOff"}
+      ]
+    },
+    {
+      "id": "crashes",
+      "title": {"en": "Crashes, restarts or a black screen", "de": "Abstürze, Neustarts oder schwarzer Bildschirm"},
+      "sentence": {
+        "en": "The PC shuts down or restarts by itself, shows a blue screen, or the picture goes black.",
+        "de": "Der PC geht von selbst aus oder startet neu, zeigt einen Bluescreen, oder das Bild wird schwarz."
+      },
+      "keywords": ["pc crashes", "crash", "blue screen", "black screen", "pc restarts by itself", "pc stürzt ab", "absturz", "bluescreen", "schwarzer bildschirm", "pc startet neu"],
+      "steps": [
+        {"kind": "check", "id": "A.unexpectedRestarts"},
+        {"kind": "check", "id": "A.hardwareErrors"},
+        {"kind": "check", "id": "A.gpuResets"},
+        {"kind": "check", "id": "A.knownFaults"},
+        {"kind": "check", "id": "A.ssdFirmware"},
+        {"kind": "check", "id": "A.storageErrors"},
+        {"kind": "check", "id": "A.raptorlake"},
+        {"kind": "check", "id": "F28.diskHealth"},
+        {"kind": "check", "id": "F23.throttling"},
+        {"kind": "check", "id": "A.mixedRam"},
+        {"kind": "check", "id": "F15.gpuDriverAge"},
+        {"kind": "check", "id": "A.biosAge"},
+        {"kind": "check", "id": "F14.overlays"},
+        {"kind": "test", "id": "Throttle_Title"},
+        {"kind": "tool", "id": "Quick_GraphicsRestart"},
+        {"kind": "tool", "id": "Health_SystemFiles"},
+        {"kind": "tool", "id": "Quick_DiskScan"},
+        {"kind": "tool", "id": "Drv_CleanTitle"},
+        {"kind": "tweak", "id": "memory.pagefileSystemManaged"},
+        {"kind": "tweak", "id": "gpu.mpoOff"},
+        {"kind": "tweak", "id": "system.bsodDetails"}
+      ]
+    },
+    {
+      "id": "driveFull",
+      "title": {"en": "The drive is full", "de": "Das Laufwerk ist voll"},
+      "sentence": {
+        "en": "Windows warns about low space, or updates and downloads no longer fit.",
+        "de": "Windows warnt vor wenig Speicherplatz, oder Updates und Downloads passen nicht mehr."
+      },
+      "keywords": ["disk full", "drive full", "free up space", "no space left", "festplatte voll", "laufwerk voll", "speicher voll", "platz schaffen", "kein platz mehr"],
+      "steps": [
+        {"kind": "check", "id": "F17.lowDiskSpace"},
+        {"kind": "page", "id": "Cleanup"},
+        {"kind": "page", "id": "Storage"},
+        {"kind": "tool", "id": "Storage_TabDuplicates"},
+        {"kind": "tool", "id": "Programs_Title"},
+        {"kind": "tool", "id": "Cleanup_ComponentTitle"},
+        {"kind": "tweak", "id": "storage.storageSenseOn"},
+        {"kind": "tweak", "id": "power.hibernateOff"},
+        {"kind": "tweak", "id": "storage.reservedStorageOff"}
+      ]
+    },
+    {
+      "id": "tooManyPrompts",
+      "title": {"en": "Too many prompts from Windows", "de": "Zu viele Hinweise von Windows"},
+      "sentence": {
+        "en": "Tips, ads, notifications and restart requests keep interrupting you.",
+        "de": "Tipps, Werbung, Benachrichtigungen und Neustart-Aufforderungen unterbrechen dich ständig."
+      },
+      "keywords": ["popups", "ads", "notifications", "windows annoying", "nagging", "einblendungen", "werbung", "benachrichtigungen", "windows nervt"],
+      "steps": [
+        {"kind": "tweak", "id": "privacy.suggestionsOff"},
+        {"kind": "tweak", "id": "focus.finishSetupOff"},
+        {"kind": "tweak", "id": "privacy.feedbackNotificationsOff"},
+        {"kind": "tweak", "id": "edge.setupPromptsOff"},
+        {"kind": "tweak", "id": "edge.promotionsOff"},
+        {"kind": "tweak", "id": "explorer.openWithPromptsOff"},
+        {"kind": "tweak", "id": "focus.updateNotificationsReduced"},
+        {"kind": "tweak", "id": "updates.restartWhenYouChoose"},
+        {"kind": "tweak", "id": "focus.toastsOff"},
+        {"kind": "tweakGroup", "id": "background"}
+      ]
+    },
+    {
+      "id": "batteryEmptiesFast",
+      "laptopOnly": true,
+      "title": {"en": "The battery empties fast", "de": "Der Akku ist schnell leer"},
+      "sentence": {
+        "en": "The laptop runs for a shorter time on battery than it used to, or than you need.",
+        "de": "Der Laptop hält im Akkubetrieb kürzer durch als früher oder als du es brauchst."
+      },
+      "keywords": ["battery life", "battery drains", "battery empty fast", "akkulaufzeit", "akku schnell leer", "akku hält nicht lange"],
+      "steps": [
+        {"kind": "check", "id": "F30.batteryWear"},
+        {"kind": "check", "id": "F11.backgroundCpu"},
+        {"kind": "check", "id": "F16.startupPrograms"},
+        {"kind": "tweak", "id": "battery.boostOffDc"},
+        {"kind": "tweak", "id": "power.balancedPlan"},
+        {"kind": "tweak", "id": "background.edgeBoostOff"},
+        {"kind": "tweak", "id": "battery.wifiPowerSavingDc"},
+        {"kind": "tweak", "id": "battery.pcieAspmMaxDc"}
+      ]
+    }
+  ]
+}

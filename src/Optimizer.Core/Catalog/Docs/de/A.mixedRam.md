@@ -23,6 +23,8 @@ Wir lesen Teilenummer und Größe jedes Moduls aus Windows aus (`Win32_PhysicalM
 1. Stürzt der PC ab oder hält das XMP- oder EXPO-Profil nicht, teste zuerst ohne Profil und erhöhe den Takt dann schrittweise.
 1. Dauerhaft hilft ein einzelnes Kit mit der Gesamtgröße, die du brauchst, am besten aus der Speicherliste des Mainboards (QVL) [2].
 
+::: include noStart 5 6
+
 ## So prüfst du die Behebung
 Starte den Scan erneut. Alle Module sollten dieselbe Teilenummer und Größe zeigen.
 
@@ -31,3 +33,5 @@ Starte den Scan erneut. Alle Module sollten dieselbe Teilenummer und Größe zei
 2. https://www.asus.com/support/faq/1042256/
 3. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 4. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
+5. https://www.asus.com/support/faq/1014276/
+6. https://www.asus.com/support/faq/1040820/

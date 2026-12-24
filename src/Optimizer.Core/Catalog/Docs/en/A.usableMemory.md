@@ -62,8 +62,11 @@ If you play on the integrated graphics, there is nothing to do. If you do not:
 If your programs use the integrated graphics a lot, for example to edit videos, there is nothing to do. If they do not:
 :::
 ::: include recoveryKey 3 4
+::: include openBios
 1. Look in the BIOS for the size of the graphics memory (**UMA Frame Buffer Size**, **iGPU Memory** or **DVMT**) and set it to **Auto** or a smaller value.
 1. If the missing part stays, look for a limit in Windows: press **Windows+R**, type `msconfig`, then **Boot > Advanced options**. **Maximum memory** must be off [2]. If it is, a module may not be recognized: shut down, unplug the PC and seat every module again.
+
+::: include noStart 6 7
 :::
 ::: status Ok,Unknown,Unsupported
 Nothing to do.
@@ -78,3 +81,5 @@ Run the scan again. Task Manager > Performance > Memory shows the missing part a
 3. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 4. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
 5. https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases
+6. https://www.asus.com/support/faq/1014276/
+7. https://www.asus.com/support/faq/1040820/

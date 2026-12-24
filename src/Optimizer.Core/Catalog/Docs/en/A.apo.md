@@ -33,7 +33,9 @@ Nothing to do. If you want to see the supported games or switch APO per game, in
 2. Install the **Intel Dynamic Tuning Technology** driver from the support page of your mainboard ({{board}}). It is board specific, so it does not come from Intel directly [1].
 :::
 ::: if laptop
-2. Install the **Intel Dynamic Tuning Technology** driver from the laptop maker's support page or app. It is specific to the device, so it does not come from Intel directly [1].
+2. Install the **Intel Dynamic Tuning Technology** driver from the laptop maker's support page or program. It is specific to the device, so it does not come from Intel directly [1].
+::: include supportPage
+::: include laptopApp
 :::
 3. If APO does not work afterwards, check that Intel Dynamic Tuning Technology or Intel Platform Innovation Framework (IPF) is enabled in the BIOS. On most systems IPF is on by default [1].
 4. Optional: the **Intel Application Optimization** app from the Intel Download Center shows the supported games and turns APO on or off per game [1].

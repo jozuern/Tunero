@@ -1,0 +1,182 @@
+{
+  "_comment": "Words of the explanation pages with a short explanation (Docs/Terms.cs). A page marks the first place where one of the forms stands as a word of its own, never in a heading, in bold text (menu names) or among the sources. forms: longest first; a form in small letters also matches with a capital at its start. except: pages that explain the word themselves or use it for something else. At most 170 characters each. The _comment of a term names its source, opened on 2026-12-23.",
+  "terms": [
+    {
+      "_comment": "Matches Tunero's own calculation (PresentMon.Parse: FPS of the 99th percentile frame time). Gap to the average = stutter: https://rog.asus.com/articles/what-are-1-lows-how-to-monitor-and-fix-stutters-in-your-pc-games/ . That page defines it as the average of the slowest 1 % of frames; both definitions are in use.",
+      "id": "onePercentLow",
+      "forms": {"en": ["1 % lows", "1 % low"], "de": ["1-%-Lows", "1-%-Low"]},
+      "text": {
+        "en": "How fast a game runs in its slowest moments: 99 of 100 frames come at least this fast. Far below the average means you notice stutter.",
+        "de": "So schnell läuft ein Spiel in seinen langsamsten Momenten: 99 von 100 Bildern kommen mindestens so schnell. Liegt der Wert weit unter dem Durchschnitt, ruckelt es."
+      }
+    },
+    {
+      "_comment": "Arithmetic: 1000 ms / 60. Frame times vary from frame to frame: https://www.nvidia.com/en-us/geforce/news/what-is-fps-and-how-it-helps-you-win-games/",
+      "id": "frameTime",
+      "forms": {"en": ["frame times", "frame time"], "de": ["Frametimes", "Frametime"]},
+      "text": {
+        "en": "How long one frame takes. At 60 FPS that is 16.7 ms on average. If single frames take much longer, you see a stutter.",
+        "de": "So lange dauert ein einzelnes Bild. Bei 60 FPS sind das im Schnitt 16,7 ms. Brauchen einzelne Bilder viel länger, siehst du einen Ruckler."
+      }
+    },
+    {
+      "_comment": "https://www.corsair.com/us/en/explorer/diy-builder/memory/mts-vs-mhz-explained/ (megatransfers per second; RAM speed used to be given in MHz).",
+      "id": "mts",
+      "forms": {"en": ["MT/s"], "de": ["MT/s"]},
+      "text": {
+        "en": "Million transfers per second: the speed of memory. The same number is often given in MHz.",
+        "de": "Millionen Übertragungen pro Sekunde: das Tempo des RAM. Dieselbe Zahl wird oft auch in MHz angegeben."
+      }
+    },
+    {
+      "_comment": "EXPO: https://www.amd.com/en/products/processors/technologies/expo.html . The page of Intel about XMP, cited on A.xmp, refused the request (403), so the XMP half rests on A.xmp source 1 as reviewed there.",
+      "id": "xmpExpo",
+      "forms": {"en": ["XMP or EXPO", "EXPO or XMP", "XMP / EXPO", "EXPO", "DOCP", "XMP"], "de": ["XMP oder EXPO", "EXPO oder XMP", "XMP / EXPO", "EXPO", "DOCP", "XMP"]},
+      "except": ["A.xmp"],
+      "text": {
+        "en": "A speed profile stored on the memory modules. You turn it on in the BIOS; without it, memory runs at a slower standard speed.",
+        "de": "Ein Tempoprofil, das auf den RAM-Modulen gespeichert ist. Du schaltest es im BIOS ein. Ohne das Profil läuft der RAM mit einem langsameren Standardtempo."
+      }
+    },
+    {
+      "_comment": "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/resizable-bar-support",
+      "id": "rebar",
+      "forms": {"en": ["Smart Access Memory", "Resizable BAR", "Re-Size BAR"], "de": ["Smart Access Memory", "Resizable BAR", "Re-Size BAR"]},
+      "except": ["A.rebar"],
+      "text": {
+        "en": "Lets the processor reach the whole memory of the graphics card at once instead of through a small window. It needs a BIOS setting.",
+        "de": "Damit erreicht der Prozessor den ganzen Speicher der Grafikkarte auf einmal statt nur durch ein kleines Fenster. Nötig ist eine Einstellung im BIOS."
+      }
+    },
+    {
+      "_comment": "Link width = number of lanes, x1 to x16: https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntddk/ns-ntddk-_pci_express_link_status_register",
+      "id": "pcieLanes",
+      "forms": {"en": ["PCIe lanes", "lanes"], "de": ["PCIe-Lanes", "Lanes"]},
+      "except": ["A.pcieLink"],
+      "text": {
+        "en": "The data lines between the board and a graphics card or SSD. x16 means 16 lanes. More lanes move more data at once.",
+        "de": "Die Datenleitungen zwischen Mainboard und Grafikkarte oder SSD. x16 heißt 16 Lanes. Mehr Lanes übertragen mehr Daten gleichzeitig."
+      }
+    },
+    {
+      "_comment": "G-SYNC and FreeSync as the same kind of technology: https://devblogs.microsoft.com/directx/os-variable-refresh-rate/ . Mechanism as on F20.vrr.",
+      "id": "vrr",
+      "forms": {"en": ["variable refresh rate", "variable refresh", "VRR"], "de": ["variabler Refresh-Rate", "variablen Refresh-Rate", "variable Refresh-Rate", "VRR"]},
+      "except": ["F20.vrr", "display.vrrOn"],
+      "text": {
+        "en": "The monitor waits for the graphics card and shows each frame when it is ready. G-SYNC and FreeSync are brand names for it.",
+        "de": "Der Monitor wartet auf die Grafikkarte und zeigt jedes Bild, sobald es fertig ist. G-SYNC und FreeSync sind Markennamen dafür."
+      }
+    },
+    {
+      "_comment": "https://www.nvidia.com/en-us/geforce/news/what-is-fps-and-how-it-helps-you-win-games/ and NVIDIA Control Panel help, Manage 3D Settings (reference), Vertical sync.",
+      "id": "vsync",
+      "forms": {"en": ["Vertical sync", "V-Sync"], "de": ["Vertikale Synchronisierung", "V-Sync"]},
+      "text": {
+        "en": "Ties the frame rate to the monitor's refresh rate. That removes torn images but can make the game react later.",
+        "de": "Bindet die Framerate an die Refresh-Rate des Monitors. Das verhindert zerrissene Bilder, kann aber dazu führen, dass das Spiel später reagiert."
+      }
+    },
+    {
+      "_comment": "GPU waits for a slow CPU: https://www.corsair.com/us/en/explorer/gamer/gaming-pcs/what-is-pc-bottlenecking/ . Low resolution shifts the limit to the CPU: https://www.techpowerup.com/review/nvidia-geforce-rtx-5090-pci-express-scaling/33.html",
+      "id": "cpuLimit",
+      "forms": {"en": ["limited by the processor", "CPU-limited", "CPU limit"], "de": ["bei denen der Prozessor bremst", "bei denen die CPU bremst", "der Prozessor bremst", "die CPU bremst", "CPU-lastige", "CPU-Limit"]},
+      "text": {
+        "en": "The graphics card waits for the processor. A faster graphics card would not help then. Common at low resolution and high frame rates.",
+        "de": "Die Grafikkarte wartet auf den Prozessor. Eine schnellere Grafikkarte hilft dann nicht. Häufig bei niedriger Auflösung und hoher Framerate."
+      }
+    },
+    {
+      "_comment": "https://support.microsoft.com/en-us/windows/security/device-security/what-s-a-trusted-platform-module-tpm",
+      "id": "tpm",
+      "forms": {"en": ["TPM 2.0", "TPM"], "de": ["TPM 2.0", "TPM"]},
+      "text": {
+        "en": "A security chip that stores keys, for example for drive encryption. It sits on the board or inside the processor.",
+        "de": "Ein Sicherheitschip, der Schlüssel speichert, zum Beispiel für die Laufwerksverschlüsselung. Er sitzt auf dem Mainboard oder im Prozessor."
+      }
+    },
+    {
+      "_comment": "https://support.microsoft.com/en-us/windows/security/devicesecurity/windows-11-and-secure-boot",
+      "id": "secureBoot",
+      "forms": {"en": ["Secure Boot"], "de": ["Secure Boot"]},
+      "text": {
+        "en": "Lets only trusted, signed software run while the PC starts. That helps keep malware out before Windows is running.",
+        "de": "Lässt beim Start des PCs nur vertrauenswürdige, signierte Software zu. Das hilft gegen Schadsoftware, die sich vor Windows einklinkt."
+      }
+    },
+    {
+      "_comment": "https://www.asus.com/support/faq/1045467/ (Q1: needed to start the traditional MBR, such as Windows 7; disabled means pure UEFI boot with full support for Secure Boot).",
+      "id": "csm",
+      "forms": {"en": ["CSM"], "de": ["CSM"]},
+      "text": {
+        "en": "A BIOS option that lets the PC start old systems such as Windows 7. Secure Boot needs it off.",
+        "de": "Eine BIOS-Option, mit der der PC alte Systeme wie Windows 7 starten kann. Für Secure Boot muss sie aus sein."
+      }
+    },
+    {
+      "_comment": "https://support.riotgames.com/en-us/riot/performance/vanguard-security-requirements (protection for memory access by devices) and https://support.riotgames.com/en-us/riot/support-tools/enabling-iommu (names at Intel and AMD).",
+      "id": "iommu",
+      "forms": {"en": ["AMD-Vi", "IOMMU", "VT-d"], "de": ["AMD-Vi", "IOMMU", "VT-d"]},
+      "text": {
+        "en": "Controls which parts of the memory a connected device may access. Some anti-cheats ask for it. Intel calls it VT-d.",
+        "de": "Regelt, auf welche Teile des Arbeitsspeichers ein angeschlossenes Gerät zugreifen darf. Manche Anti-Cheats verlangen es. Bei Intel heißt es VT-d."
+      }
+    },
+    {
+      "_comment": "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity . The second sentence prevents a common misreading of the name.",
+      "id": "memoryIntegrity",
+      "forms": {"en": ["memory integrity", "core isolation", "HVCI"], "de": ["Speicherintegrität", "Kernisolierung", "HVCI"]},
+      "except": ["F31.memoryIntegrity"],
+      "text": {
+        "en": "A Windows protection that lets only trusted drivers and code run in the core of Windows. It does not test the memory modules.",
+        "de": "Ein Windows-Schutz, der im Kern von Windows nur vertrauenswürdige Treiber und Programmteile zulässt. Mit einem Test der RAM-Module hat er nichts zu tun."
+      }
+    },
+    {
+      "_comment": "https://techcommunity.microsoft.com/blog/coreinfrastructureandsecurityblog/demystifying-microcode-updates-for-intel-and-amd-processors/1000845",
+      "id": "microcode",
+      "forms": {"en": ["microcode"], "de": ["Microcode"]},
+      "text": {
+        "en": "Code inside the processor that updates can correct. The BIOS or Windows loads the newer version at every start.",
+        "de": "Programmcode im Prozessor, den Updates korrigieren können. Das BIOS oder Windows lädt die neuere Version bei jedem Start."
+      }
+    },
+    {
+      "_comment": "https://storage.toshiba.com/news/pr/use-of-shingled-magnetic-recording-(smr)-technology-in-toshiba-consumer-hard-drives ('impact on write-speeds ... especially in the case of continuous random writing').",
+      "id": "smr",
+      "forms": {"en": ["SMR"], "de": ["SMR"]},
+      "text": {
+        "en": "A way hard disks fit more data on their platters. The price is slower writing, above all with many scattered writes.",
+        "de": "Eine Technik, mit der Festplatten mehr Daten auf ihre Scheiben bringen. Dafür schreiben sie langsamer, vor allem bei vielen verstreuten Schreibzugriffen."
+      }
+    },
+    {
+      "_comment": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/windows-registry-advanced-users",
+      "id": "registry",
+      "forms": {"en": ["registry"], "de": ["Registry"]},
+      "text": {
+        "en": "The database where Windows and many programs keep their settings.",
+        "de": "Die Datenbank, in der Windows und viele Programme ihre Einstellungen speichern."
+      }
+    },
+    {
+      "_comment": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview (central management; Local Group Policy Editor for local settings).",
+      "id": "policy",
+      "forms": {"en": ["Group Policy", "policies", "policy"], "de": ["Gruppenrichtlinie", "Richtlinien", "Richtlinie"]},
+      "text": {
+        "en": "A rule for Windows settings, made for companies and their administrators. It also works on a single PC.",
+        "de": "Eine Vorgabe für Windows-Einstellungen, gedacht für Firmen und ihre Administratoren. Sie wirkt auch auf einem einzelnen PC."
+      }
+    },
+    {
+      "_comment": "https://www.corsair.com/us/en/explorer/diy-builder/memory/what-is-dual-channel-ram/",
+      "id": "dualChannel",
+      "forms": {"en": ["dual channel", "dual-channel"], "de": ["Dual-Channel"]},
+      "except": ["A.dualChannel"],
+      "text": {
+        "en": "Two memory modules work side by side, so the processor gets data from both at once. One module alone has half the bandwidth.",
+        "de": "Zwei RAM-Module arbeiten nebeneinander, der Prozessor holt Daten aus beiden zugleich. Ein Modul allein hat nur die halbe Bandbreite."
+      }
+    }
+  ]
+}

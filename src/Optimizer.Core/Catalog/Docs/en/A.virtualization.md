@@ -29,7 +29,10 @@ We read from Windows (WMI) whether the processor supports virtualization (`Win32
 
 ## How to fix
 ::: include recoveryKey 9 10
-1. Restart into the UEFI: **Settings > System > Recovery**, next to **Advanced startup** select **Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") **> Restart** [4].
+1. Restart into the BIOS: **Settings > System > Recovery**, next to **Advanced startup** select **Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") **> Restart** [4].
+::: if biosRestart
+   **Restart into the BIOS** on the **Tools** page goes there directly.
+:::
 ::: if biosKey
    On this PC, pressing **{{biosKey}}** during the start opens it too.
 :::
@@ -38,11 +41,15 @@ We read from Windows (WMI) whether the processor supports virtualization (`Win32
 :::
 ::: if intel
 1. Turn on **Intel Virtualization Technology (VT-x)**, on some boards called **Intel (VMX) Virtualization Technology**, usually on the CPU or Advanced page [4].
+::: include menuPath Virtualization
 :::
 ::: ifnot intel
 1. Turn on **AMD Virtualization (AMD-V)** [4]. Many boards call it **SVM Mode** [7]; search for "SVM" or "virtualization" if the menu differs.
+::: include menuPath Virtualization
 :::
 1. Save and exit (usually **F10**).
+
+::: include noStart 11 12
 
 ## How to check the fix
 Run the scan again. "Virtualization (Intel VT-x or AMD-V) on" should show "Yes".
@@ -58,3 +65,5 @@ Run the scan again. "Virtualization (Intel VT-x or AMD-V) on" should show "Yes".
 8. https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity
 9. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 10. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
+11. https://www.asus.com/support/faq/1014276/
+12. https://www.asus.com/support/faq/1040820/

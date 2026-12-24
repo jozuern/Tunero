@@ -55,10 +55,13 @@ The generation under load comes from the throttle check on the Performance page,
 :::
 ::: variant underLoad
 ::: include recoveryKey 4 5
+::: include openBios
 1. In the BIOS, look for the PCIe speed of the graphics card slot (**PCIe Speed**, **PEG Link Speed** or **PCIEX16 Link Speed**) and set it to **Auto**.
 1. If you use a riser cable (vertical mount), try without it or with one made for the PCIe generation of the card.
 1. Shut down, unplug, and reseat the card firmly. Clean dust out of the slot first.
 1. Run the throttle check on the Performance page again while a game runs.
+
+::: include noStart 6 7
 :::
 ::: variant designLimited,fullBandwidth,default
 Nothing to do.
@@ -73,3 +76,5 @@ Run the scan again. The current width should equal the card's maximum. The gener
 3. https://docs.nvidia.com/deploy/nvml-api/api/group__nvmlDeviceQueries.html
 4. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 5. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
+6. https://www.asus.com/support/faq/1014276/
+7. https://www.asus.com/support/faq/1040820/

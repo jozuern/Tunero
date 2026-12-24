@@ -55,6 +55,9 @@ public partial class App
         if (double.TryParse(args.Value("--height"), CultureInfo.InvariantCulture, out var height)) window.Height = Math.Max(window.MinHeight, height);
         if (args.Value("--select") is { } id)
             vm.SelectedItem = vm.Findings.Concat(vm.AdvisorItems).Append(vm.GameAccess).FirstOrDefault(i => i?.Finding.Id == id);
+        // The details at the steps, as the row's "Show steps" opens them.
+        if (args.Has("--steps") && vm.SelectedItem is FindingItemViewModel result) vm.ShowSteps(result);
+        if (args.Value("--symptom") is { } symptom) vm.ShowSymptom(symptom);
         if (args.Value("--preview-drift") is { } drift) vm.PreviewDrift(setBack: drift == "setback");
         if (args.Value("--changes-demo") is { } changes) vm.PreviewChanges(changes);
         if (Version.TryParse(args.Value("--update-shot"), out var newer)) vm.PreviewUpdateFound(newer);

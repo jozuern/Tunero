@@ -90,6 +90,9 @@ Nur wenn auf dem Modul eine höhere Zahl steht als die Geschwindigkeit, mit der 
 :::
 ::: include recoveryKey 7 8
 1. Starte ins BIOS neu: **Einstellungen > System > Wiederherstellung > Erweiterter Start > Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) [6].
+::: if biosRestart
+   **Ins BIOS neu starten** auf der Seite **Tools** bringt dich direkt dorthin.
+:::
 ::: if biosKey
    Bei diesem PC kommst du auch hinein, wenn du beim Start **{{biosKey}}** drückst.
 :::
@@ -117,7 +120,9 @@ Nur wenn auf dem Modul eine höhere Zahl steht als die Geschwindigkeit, mit der 
    Bietet das Board mit deinem Prozessor der 10. Generation keine solche Einstellung, gibt es nichts zu ändern.
 :::
 1. Wähle das erste Profil, speichere und beende (meist **F10**).
-1. Der erste Start kann länger dauern, weil das Mainboard den Speicher neu einmisst. Startet der PC nicht oder stürzt er ab, aktualisiere zuerst das BIOS oder probiere das zweite Profil. Bleibt er instabil, schalte das Profil wieder aus. Ein stabiler PC mit Standardtakt ist besser als ein schneller, der abstürzt.
+1. Stürzt der PC mit dem Profil ab, aktualisiere zuerst das BIOS oder probiere das zweite Profil. Bleibt er instabil, schalte das Profil wieder aus. Ein stabiler PC mit Standardtakt ist besser als ein schneller, der abstürzt.
+
+::: include noStart 26 27
 :::
 :::
 
@@ -150,3 +155,5 @@ Starte den Scan erneut. Die aktuelle Geschwindigkeit sollte der Nenngeschwindigk
 23. https://www.intel.com/content/www/us/en/products/sku/196645/intel-b560-chipset/specifications.html
 24. https://www.intel.com/content/www/us/en/products/sku/196645/intel-b560-chipset/compatible.html
 25. https://www.intel.com/content/www/us/en/products/sku/196613/intel-h570-chipset/specifications.html
+26. https://www.asus.com/support/faq/1014276/
+27. https://www.asus.com/support/faq/1040820/

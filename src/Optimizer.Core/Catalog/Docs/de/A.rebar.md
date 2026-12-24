@@ -48,7 +48,11 @@ Wir lesen die Größe der Speicherfenster der Grafikkarte (PCI-Speicherressource
 1. **Sichere jetzt deine Dateien:** Der nächste Befehl ändert die Aufteilung des Systemlaufwerks. Es nutzt MBR, und wenn du CSM (Legacy-Start) abschaltest, startet Windows nicht mehr. Prüfe das Laufwerk in einer Eingabeaufforderung, die du als Administrator öffnest, mit `mbr2gpt /validate /allowFullOS`, wandle es mit `mbr2gpt /convert /allowFullOS` um und stelle die Firmware danach auf UEFI. Ist das Laufwerk verschlüsselt, muss der Schutz dafür angehalten sein [8].
 :::
 1. Aktualisiere das BIOS auf eine Version mit Resizable-BAR-Unterstützung. Bietet der Mainboard-Hersteller keine an, unterstützt die Plattform es nicht.
-1. GeForce RTX 3060 Ti, 3070, 3080 und 3090 brauchen eventuell zuerst ein Firmware-Update der Grafikkarte (VBIOS) [1]. Das findest du auf NVIDIAs Seite zum Update-Tool und beim Kartenhersteller [2].
+::: include supportPage
+::: if cardUpdate
+1. Deine Grafikkarte braucht eventuell zuerst ein Update ihrer eigenen Firmware (VBIOS) [1]. Das findest du auf NVIDIAs Seite zum Update-Tool und beim Kartenhersteller [2].
+:::
+::: include openBios
 ::: if menuPath
 1. Auf deinem {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
@@ -60,9 +64,15 @@ Wir lesen die Größe der Speicherfenster der Grafikkarte (PCI-Speicherressource
 :::
 1. Stelle sicher, dass **CSM** aus ist (reiner UEFI-Start) und das Windows-Laufwerk GPT nutzt [2][6].
 1. Aktualisiere den Grafiktreiber.
+
+::: include noStart 14 15
 :::
 ::: variant platform
 Suche auf der Supportseite deines Mainboard-Herstellers nach einer BIOS-Version, die Resizable BAR (oder Above 4G Decoding und Re-Size BAR) für deinen Prozessor nennt. Gibt es keine, kann die Plattform es nicht nutzen. Sonst musst du nichts ändern.
+::: if supportUrl
+
+Supportseite: {{supportUrl}}
+:::
 :::
 ::: variant laptop,active,unsupported,unknownGpu,unknownState
 Nichts zu tun.
@@ -85,3 +95,5 @@ Starte den Scan erneut. Das größte Speicherfenster sollte der Größe des Graf
 11. https://thinkcomputers.org/intel-arc-a7-gpus-become-useless-without-resizable-bar/
 12. https://www.club386.com/?p=145731
 13. https://www.techspot.com/review/2234-nvidia-resizable-bar/
+14. https://www.asus.com/support/faq/1014276/
+15. https://www.asus.com/support/faq/1040820/

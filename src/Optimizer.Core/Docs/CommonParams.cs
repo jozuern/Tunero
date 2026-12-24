@@ -19,6 +19,9 @@ public static class CommonParams
     /// <summary>The key that opens the BIOS at the start, where the maker's manual names it.</summary>
     public const string BiosKey = "biosKey";
 
+    /// <summary>The firmware is UEFI, so Tools can restart straight into the BIOS ("shared.openBios.md").</summary>
+    public const string BiosRestart = "biosRestart";
+
     public const string Laptop = "laptop";
 
     /// <summary>The maker's control program of this laptop ("MSI Center"); empty on a desktop and for makers not confirmed.</summary>
@@ -42,11 +45,28 @@ public static class CommonParams
     /// <summary>The scan ran without administrator rights, so Windows kept some values back.</summary>
     public const string NotElevated = "notElevated";
 
+    /// <summary>The update tool in the BIOS of this board ("M-Flash"); empty for a ready-made PC, a laptop and unknown makers.</summary>
+    public const string FlashTool = "flashTool";
+
+    /// <summary>
+    /// The settings whose place in the BIOS a page can name for this board: "menuSecureBoot" holds the path, and
+    /// "uncheckedSecureBoot" is set when the path comes from another series of the maker ("shared.menuPath.md").
+    /// </summary>
+    internal static readonly string[] MenuSettings = ["update", "csm", "secureBoot", "tpm", "virtualization", "iommu"];
+
+    /// <summary>"menuSecureBoot" and "uncheckedSecureBoot" for "secureBoot".</summary>
+    internal static (string Path, string Unchecked) MenuNames(string setting)
+    {
+        var name = char.ToUpperInvariant(setting[0]) + setting[1..];
+        return ("menu" + name, "unchecked" + name);
+    }
+
     /// <summary>Values that can be label keys ("@biosKeyDelF2"): a page shows their words in its own language.</summary>
     internal static readonly string[] Worded = [BiosKey, "missing", "optional", "unread"];
 
     /// <summary>All of them: the values a page can count on whatever its check found.</summary>
-    internal static readonly string[] Names = [Board, SupportUrl, BiosKey, Laptop, LaptopApp, Encrypted, EncryptionUnknown, BitLockerPage, NotElevated];
+    internal static readonly string[] Names = [Board, SupportUrl, BiosKey, BiosRestart, Laptop, LaptopApp, Encrypted, EncryptionUnknown, BitLockerPage, NotElevated, FlashTool,
+        .. MenuSettings.SelectMany(s => new[] { MenuNames(s).Path, MenuNames(s).Unchecked })];
 
     public static IReadOnlyDictionary<string, string> For(HardwareProfile p, CatalogData c)
     {
@@ -54,11 +74,12 @@ public static class CommonParams
         var maker = c.Systems.Find(p.System);
         var board = c.Systems.FindBoard(c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer));
         var encryption = p.Firmware?.SystemDriveEncryption ?? DriveEncryption.Unknown;
-        return new Dictionary<string, string>(StringComparer.Ordinal)
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             [Board] = p.Firmware?.Board ?? "",
             [SupportUrl] = SupportPage(p, c),
             [BiosKey] = (maker is null ? board?.BiosKey : maker.BiosKey) ?? "",
+            [BiosRestart] = Yes(p.Firmware?.IsUefi == true),
             [Laptop] = Yes(p.IsLaptop),
             [LaptopApp] = p.IsLaptop ? maker?.App ?? "" : "",
             [Encrypted] = Yes(encryption == DriveEncryption.On),
@@ -66,8 +87,30 @@ public static class CommonParams
             [NotElevated] = Yes(p.Elevation?.IsElevated == false),
             // "Core" is Home, with its variants for one language or country.
             [BitLockerPage] = Yes(!p.Os.Edition.StartsWith("Core", StringComparison.OrdinalIgnoreCase)),
+            [FlashTool] = Menu(p, c, "update")?.ProfileName ?? "",
         };
+        foreach (var setting in MenuSettings)
+        {
+            var menu = Menu(p, c, setting);
+            var (path, notChecked) = MenuNames(setting);
+            values[path] = menu?.Path ?? "";
+            values[notChecked] = Yes(menu is { Verified: false });
+        }
+        return values;
     }
+
+    /// <summary>
+    /// Where the BIOS of this board has a setting (a name in bios.json). Null for a laptop and a ready-made PC: their makers
+    /// have menus of their own, also where the board in it comes from a maker the catalog knows.
+    /// </summary>
+    public static BiosMenu? Menu(HardwareProfile p, CatalogData c, string setting) =>
+        p.IsLaptop || c.Systems.Find(p.System) is not null ? null
+            : c.Bios.Find(c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer), Platform(p), setting, p.Firmware?.BoardProduct);
+
+    /// <summary>The platform as bios.json names it; for an AMD processor the memory tells the socket (no DDR5 on AM4).</summary>
+    private static string Platform(HardwareProfile p) =>
+        p.Memory?.Modules.FirstOrDefault()?.Type is { Length: > 0 } memory ? Findings.Checks.RamSpeed.Platform(p.Cpu, memory)
+            : p.Cpu?.Vendor == Vendor.Intel ? "intel" : "*";
 
     /// <summary>
     /// Where the maker offers the BIOS: a ready-made PC's own support page, else the page of the board (ASUS builds its

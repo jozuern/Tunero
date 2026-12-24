@@ -42,7 +42,7 @@ public class QuickFixTests
         Assert.DoesNotContain(QuickFixes.All.SelectMany(f => f.Steps), s => s.File.Contains("bcdedit", StringComparison.OrdinalIgnoreCase));
         // It restarts the PC at once: its own tag, not "Restart needed" as for Winsock, whose restart can wait.
         Assert.True(QuickFixes.Get("AdvancedStartup") is { RestartsNow: true, NeedsRestart: false });
-        Assert.Equal(["AdvancedStartup"], QuickFixes.All.Where(f => f.RestartsNow).Select(f => f.Id));
+        Assert.Equal(["AdvancedStartup", "BiosRestart"], QuickFixes.All.Where(f => f.RestartsNow).Select(f => f.Id));
     }
 
     /// <summary>

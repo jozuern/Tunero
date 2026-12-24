@@ -39,6 +39,9 @@ internal sealed class FakeScanSource : IScanSource
     /// <summary>A run that fails, by run number.</summary>
     public Func<int, bool> Fails { get; set; } = _ => false;
 
+    /// <summary>The PC each scan reads (default: only its Windows).</summary>
+    public Func<HardwareProfile, HardwareProfile> Hardware { get; set; } = p => p;
+
     /// <summary>The findings with the sample (default: the scan's, unchanged).</summary>
     public Func<IReadOnlyList<Finding>, IReadOnlyList<Finding>> WithSampleFindings { get; set; } = f => f;
 
@@ -95,7 +98,7 @@ internal sealed class FakeScanSource : IScanSource
             progress?.Report("CPU");
             if (gate is not null) await gate.Task;
             if (Fails(run)) throw new InvalidOperationException($"run {run} failed");
-            var profile = new HardwareProfile { Os = new BuildInfo(26300, 1000, "26H2", "Professional", "Windows 11 Pro", CpuArchitecture.X64, false, null) };
+            var profile = Hardware(new HardwareProfile { Os = new BuildInfo(26300, 1000, "26H2", "Professional", "Windows 11 Pro", CpuArchitecture.X64, false, null) });
             lock (_lock) Profiles[run] = profile;
             return new ScanResult(profile, Findings(run), Sample(run));
         }

@@ -90,6 +90,9 @@ Only if the number on the module is higher than the speed the memory runs at:
 :::
 ::: include recoveryKey 7 8
 1. Restart into the BIOS: **Settings > System > Recovery > Advanced startup > Restart now**, then **Troubleshoot > Advanced options > UEFI Firmware Settings** (on some versions "UEFI Settings") [6].
+::: if biosRestart
+   **Restart into the BIOS** on the **Tools** page goes there directly.
+:::
 ::: if biosKey
    On this PC, pressing **{{biosKey}}** during the start opens it too.
 :::
@@ -117,7 +120,9 @@ Only if the number on the module is higher than the speed the memory runs at:
    If the board offers no such setting with your 10th generation processor, there is nothing to change.
 :::
 1. Select the first profile, save and exit (usually **F10**).
-1. The first start can take longer while the board trains the memory. If the PC does not start or crashes, update the BIOS first, or try the second profile. If it stays unstable, turn the profile off again: a stable PC at standard speed is better than an unstable fast one.
+1. If the PC crashes with the profile, update the BIOS first, or try the second profile. If it stays unstable, turn the profile off again: a stable PC at standard speed is better than an unstable fast one.
+
+::: include noStart 26 27
 :::
 :::
 
@@ -150,3 +155,5 @@ Run the scan again. Current speed should equal the rated speed. Task Manager > P
 23. https://www.intel.com/content/www/us/en/products/sku/196645/intel-b560-chipset/specifications.html
 24. https://www.intel.com/content/www/us/en/products/sku/196645/intel-b560-chipset/compatible.html
 25. https://www.intel.com/content/www/us/en/products/sku/196613/intel-h570-chipset/specifications.html
+26. https://www.asus.com/support/faq/1014276/
+27. https://www.asus.com/support/faq/1040820/

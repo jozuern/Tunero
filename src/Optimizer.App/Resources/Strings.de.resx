@@ -2046,6 +2046,11 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Quick_AdvancedStartupAction" xml:space="preserve"><value>Jetzt neu starten</value></data>
   <data name="Quick_AdvancedStartupConfirm" xml:space="preserve"><value>Der PC startet sofort neu. Speichere vorher deine Arbeit und schließe deine Programme. Ist BitLocker oder die Geräteverschlüsselung an, halte den Wiederherstellungsschlüssel bereit, falls das Menü danach fragt.</value></data>
   <data name="Quick_AdvancedStartupDone" xml:space="preserve"><value>Neustart in die erweiterten Startoptionen.</value></data>
+  <data name="Quick_BiosRestart" xml:space="preserve"><value>Ins BIOS neu starten</value></data>
+  <data name="Quick_BiosRestartHint" xml:space="preserve"><value>Öffnet beim nächsten Start die Einstellungen des Mainboards (BIOS oder UEFI), ohne dass du im richtigen Moment eine Taste treffen musst. Der Start danach ist wieder ganz normal.</value></data>
+  <data name="Quick_BiosRestartAction" xml:space="preserve"><value>Jetzt neu starten</value></data>
+  <data name="Quick_BiosRestartConfirm" xml:space="preserve"><value>Der PC startet sofort neu und öffnet das BIOS. Speichere vorher deine Arbeit und schließe deine Programme. Tunero siehst du dort nicht: Fotografiere die Einstellungen, die du ändern willst.</value></data>
+  <data name="Quick_BiosRestartDone" xml:space="preserve"><value>Der PC startet ins BIOS neu.</value></data>
   <data name="Prio_Browse" xml:space="preserve"><value>Durchsuchen</value></data>
   <data name="Prio_ProgramFiles" xml:space="preserve"><value>Programme</value></data>
   <data name="Tweaks_GroupApply" xml:space="preserve"><value>{0} anwenden</value></data>
@@ -2346,6 +2351,40 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Dash_VerdictOne" xml:space="preserve"><value>Ein Problem bremst diesen PC.</value></data>
   <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} Probleme bremsen diesen PC.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Seite öffnen</value></data>
+  <data name="Step_ShowSteps" xml:space="preserve"><value>Schritte zeigen</value></data>
+  <data name="Step_SettingsRow" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Step_Settings" xml:space="preserve"><value>Windows-Einstellungen öffnen</value></data>
+  <data name="Step_NvidiaRow" xml:space="preserve"><value>NVIDIA öffnen</value></data>
+  <data name="Step_Nvidia" xml:space="preserve"><value>NVIDIA-Einstellungen öffnen</value></data>
+  <data name="Step_AmdSoftwareRow" xml:space="preserve"><value>AMD öffnen</value></data>
+  <data name="Step_AmdSoftware" xml:space="preserve"><value>AMD Software öffnen</value></data>
+  <data name="Step_SteamRow" xml:space="preserve"><value>Steam öffnen</value></data>
+  <data name="Step_Steam" xml:space="preserve"><value>Steam öffnen</value></data>
+  <data name="Step_SupportRow" xml:space="preserve"><value>Support-Seite</value></data>
+  <data name="Step_Support" xml:space="preserve"><value>Support-Seite öffnen</value></data>
+  <data name="Step_LinkRow" xml:space="preserve"><value>Downloadseite</value></data>
+  <data name="Step_Link" xml:space="preserve"><value>Downloadseite öffnen</value></data>
+  <data name="Step_BiosDownloads" xml:space="preserve"><value>BIOS-Downloads öffnen</value></data>
+  <data name="Step_Bios" xml:space="preserve"><value>Ins BIOS neu starten</value></data>
+  <data name="Step_OpenFailed" xml:space="preserve"><value>Das hat nicht geklappt: {0}. Wie du selbst dorthin kommst, steht bei den Schritten in den Details.</value></data>
+  <data name="Bios_Title" xml:space="preserve"><value>Für deinen nächsten Besuch im BIOS: {0} Einstellungen</value></data>
+  <data name="Bios_TitleOne" xml:space="preserve"><value>Für deinen nächsten Besuch im BIOS: 1 Einstellung</value></data>
+  <data name="Bios_TitleLater" xml:space="preserve"><value>Bevor du im BIOS etwas änderst</value></data>
+  <data name="Bios_Hint" xml:space="preserve"><value>Alles, was die Ergebnisse auf dieser Seite dort brauchen, auf einmal. Kopiere die Liste oder fotografiere sie: Im BIOS siehst du Tunero nicht.</value></data>
+  <data name="Bios_OptionalTitle" xml:space="preserve"><value>{0} (optional)</value></data>
+  <data name="Bios_Copy" xml:space="preserve"><value>Liste kopieren</value></data>
+  <data name="Bios_Copied" xml:space="preserve"><value>Liste kopiert.</value></data>
+  <data name="Symptom_Title" xml:space="preserve"><value>Stört dich etwas am PC?</value></data>
+  <data name="Symptom_Hint" xml:space="preserve"><value>Wähle, was passt. Du bekommst die Checks, Tests und Einstellungen, die damit zu tun haben. Die Ursache kennt Tunero damit noch nicht.</value></data>
+  <data name="Symptom_None" xml:space="preserve"><value>Wähle, was dir auffällt</value></data>
+  <data name="Symptom_Results" xml:space="preserve"><value>Ergebnisse auf diesem PC, die damit zu tun haben: {0}</value></data>
+  <data name="Symptom_ResultsOne" xml:space="preserve"><value>Ein Ergebnis auf diesem PC hat damit zu tun</value></data>
+  <data name="Symptom_NoResults" xml:space="preserve"><value>Die Checks dazu haben auf diesem PC nichts gefunden</value></data>
+  <data name="Symptom_Passed" xml:space="preserve"><value>Checks ohne Befund: {0}</value></data>
+  <data name="Symptom_Unread" xml:space="preserve"><value>Nicht prüfbar: {0}</value></data>
+  <data name="Symptom_Steps" xml:space="preserve"><value>Messen, öffnen oder ändern</value></data>
+  <data name="Symptom_MoreTweaks" xml:space="preserve"><value>Weitere Tweaks: {0}</value></data>
+  <data name="Symptom_LaptopOnly" xml:space="preserve"><value>Das gibt es nur für Laptops.</value></data>
   <data name="Debloat_RowReinstall" xml:space="preserve"><value>Lässt sich aus dem Microsoft Store wieder installieren.</value></data>
   <data name="Debloat_RowNoReinstall" xml:space="preserve"><value>Kommt eventuell nicht wieder: Im Microsoft Store haben wir sie nicht gefunden.</value></data>
   <data name="About_PrivacyTip" xml:space="preserve"><value>Öffnet die Datenschutzseite auf github.com in deinem Browser.</value></data>
@@ -2358,6 +2397,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Confirm_SetByTunero" xml:space="preserve"><value>Von Tunero gesetzt</value></data>
   <data name="Confirm_Original" xml:space="preserve"><value>Original</value></data>
   <data name="Docs_SourceName" xml:space="preserve"><value>Quelle {0}: {1}</value></data>
+  <data name="Docs_TermName" xml:space="preserve"><value>{0}, Erklärung</value></data>
   <data name="Startup_MoreName" xml:space="preserve"><value>Mehr: Snapshot, Export, VirusTotal</value></data>
   <data name="Media_ChoicesName" xml:space="preserve"><value>Auswahl speichern, laden oder zurücksetzen</value></data>
   <data name="Startup_AttentionSpoken" xml:space="preserve"><value>Auffällig: {0}</value></data>

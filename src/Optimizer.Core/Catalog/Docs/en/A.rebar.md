@@ -48,7 +48,11 @@ We read the size of the graphics card's memory windows (PCI memory resources) th
 1. **Back up your files now:** the next command changes how the system drive is divided. It uses MBR, and turning off CSM (legacy boot) would make Windows unbootable. In a command prompt run as administrator, check the drive with `mbr2gpt /validate /allowFullOS` and convert it with `mbr2gpt /convert /allowFullOS`, then switch the firmware to UEFI. If the drive is encrypted, its protection must be paused for this [8].
 :::
 1. Update the BIOS to a version with Resizable BAR support. If the board maker offers no such version, the platform does not support it.
-1. GeForce RTX 3060 Ti, 3070, 3080 and 3090 cards may need a graphics card firmware (VBIOS) update first [1]. NVIDIA's update tool page and the card maker's support page have it [2].
+::: include supportPage
+::: if cardUpdate
+1. Your card may need an update of its own firmware (VBIOS) first [1]. NVIDIA's update tool page and the card maker's support page have it [2].
+:::
+::: include openBios
 ::: if menuPath
 1. On your {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
@@ -60,9 +64,15 @@ We read the size of the graphics card's memory windows (PCI memory resources) th
 :::
 1. Make sure **CSM** is disabled (pure UEFI boot) and the Windows disk uses GPT [2][6].
 1. Update the graphics driver.
+
+::: include noStart 14 15
 :::
 ::: variant platform
 Look on your board maker's support page for a BIOS version that lists Resizable BAR (or Above 4G Decoding and Re-Size BAR) for your processor. If there is none, the platform cannot use it; nothing else needs to change.
+::: if supportUrl
+
+Support page: {{supportUrl}}
+:::
 :::
 ::: variant laptop,active,unsupported,unknownGpu,unknownState
 Nothing to do.
@@ -85,3 +95,5 @@ Run the scan again. The largest memory window should match the video memory size
 11. https://thinkcomputers.org/intel-arc-a7-gpus-become-useless-without-resizable-bar/
 12. https://www.club386.com/?p=145731
 13. https://www.techspot.com/review/2234-nvidia-resizable-bar/
+14. https://www.asus.com/support/faq/1014276/
+15. https://www.asus.com/support/faq/1040820/

@@ -21,6 +21,7 @@ public sealed record SearchResultItem(SearchResult Result, string Where, string?
         SearchKind.Tool => Wpf.Ui.Controls.SymbolRegular.Toolbox20,
         SearchKind.Setting => Wpf.Ui.Controls.SymbolRegular.Settings20,
         SearchKind.NotIncluded => Wpf.Ui.Controls.SymbolRegular.Info20,
+        SearchKind.Symptom => Wpf.Ui.Controls.SymbolRegular.QuestionCircle20,
         _ => Wpf.Ui.Controls.SymbolRegular.Search20,
     };
 
@@ -131,6 +132,9 @@ public sealed partial class MainViewModel
                 return;
             case SearchKind.Finding:
                 OpenFinding(page, r.ItemId);
+                return;
+            case SearchKind.Symptom:
+                ShowSymptom(r.ItemId);
                 return;
             case SearchKind.Service:
                 ServicesTab = 0;

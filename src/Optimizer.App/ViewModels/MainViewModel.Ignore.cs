@@ -27,7 +27,7 @@ public sealed partial class MainViewModel
     private void BuildIgnored(string lang)
     {
         IgnoredItems.Clear();
-        foreach (var f in _state.IgnoredFindings) IgnoredItems.Add(new FindingItemViewModel(f, lang, null, _state.Usage.Goal) { IsIgnored = true });
+        foreach (var f in _state.IgnoredFindings) IgnoredItems.Add(new FindingItemViewModel(f, lang, null, _state.Usage.Goal, _stepFacts) { IsIgnored = true });
         IgnoredText = IgnoredItems.Count > 0 ? Loc.Instance.Format("Findings_IgnoredCount", IgnoredItems.Count) : null;
         if (IgnoredItems.Count == 0) ShowIgnored = false;
     }

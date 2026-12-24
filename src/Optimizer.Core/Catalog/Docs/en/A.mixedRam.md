@@ -23,6 +23,8 @@ We read the part number and size of every module from Windows (`Win32_PhysicalMe
 1. If the PC crashes or the XMP or EXPO profile does not hold, test with the profile off first, then raise the speed again step by step.
 1. For a lasting fix, use one matched kit of the total size you need, ideally from the board's memory support list (QVL) [2].
 
+::: include noStart 5 6
+
 ## How to check the fix
 Run the scan again. All modules should show the same part number and size.
 
@@ -31,3 +33,5 @@ Run the scan again. All modules should show the same part number and size.
 2. https://www.asus.com/support/faq/1042256/
 3. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 4. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
+5. https://www.asus.com/support/faq/1014276/
+6. https://www.asus.com/support/faq/1040820/

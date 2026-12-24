@@ -30,14 +30,19 @@ Du musst nichts tun. Willst du aktualisieren:
 ::: if supportUrl
    Supportseite: {{supportUrl}}
 :::
-1. Lies die Versionshinweise. Aktualisiere, wenn sie etwas beheben, das dich betrifft, und nutze dafür die Methode aus dem Handbuch (oft ein USB-Stick und das Flash-Tool im BIOS).
+1. Lies die Versionshinweise. Aktualisiere, wenn sie etwas beheben, das dich betrifft.
 ::: include recoveryKey 4 5
-1. Schalte den PC während des Updates nicht aus. Danach sind die BIOS-Einstellungen eventuell zurückgesetzt. Schalte XMP oder EXPO, Secure Boot und TPM bei Bedarf wieder ein.
+::: include flash
+1. Nach dem Update sind die BIOS-Einstellungen eventuell zurückgesetzt. Schalte XMP oder EXPO, Secure Boot und TPM bei Bedarf wieder ein.
 :::
 ::: if laptop
-1. BIOS-Updates für Laptops gibt es über die Support-App oder die Webseite des Herstellers, manchmal auch über Windows Update. Schließe vor dem Update das Netzteil an.
+1. BIOS-Updates für Laptops gibt es auf der Supportseite des Herstellers oder über sein Update-Programm, manchmal auch über Windows Update.
+::: include supportPage
 ::: include recoveryKey 4 5
+1. Schließe vor dem Update das Netzteil an und schalte den Laptop nicht aus, solange es läuft.
 :::
+
+::: include noStart 6 7
 :::
 
 ## So prüfst du die Behebung
@@ -49,3 +54,5 @@ Starte den Scan erneut. Das BIOS-Datum sollte neuer sein.
 3. https://www.amd.com/en/legal/claims/gaming-details.html
 4. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 5. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
+6. https://www.asus.com/support/faq/1014276/
+7. https://www.asus.com/support/faq/1040820/

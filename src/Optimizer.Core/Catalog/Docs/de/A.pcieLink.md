@@ -55,10 +55,13 @@ Die Generation unter Last kommt aus dem Throttling-Test auf der Seite Leistung, 
 :::
 ::: variant underLoad
 ::: include recoveryKey 4 5
+::: include openBios
 1. Suche im BIOS nach der PCIe-Geschwindigkeit des Grafikkarten-Steckplatzes (**PCIe Speed**, **PEG Link Speed** oder **PCIEX16 Link Speed**) und stelle sie auf **Auto**.
 1. Nutzt du ein Riser-Kabel (vertikaler Einbau), teste ohne oder mit einem, das für die PCIe-Generation der Karte gemacht ist.
 1. Fahre den PC herunter, zieh den Netzstecker und setze die Karte fest neu ein. Entferne vorher Staub aus dem Steckplatz.
 1. Starte den Throttling-Test auf der Seite Leistung erneut, während ein Spiel läuft.
+
+::: include noStart 6 7
 :::
 ::: variant designLimited,fullBandwidth,default
 Nichts zu tun.
@@ -73,3 +76,5 @@ Starte den Scan erneut. Die aktuelle Breite sollte dem Maximum der Karte entspre
 3. https://docs.nvidia.com/deploy/nvml-api/api/group__nvmlDeviceQueries.html
 4. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 5. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
+6. https://www.asus.com/support/faq/1014276/
+7. https://www.asus.com/support/faq/1040820/

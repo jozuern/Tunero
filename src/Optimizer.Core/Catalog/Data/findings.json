@@ -18,7 +18,7 @@
     { "id": "A.hardwareErrors", "variant": "other", "who": "hardware", "time": "hour", "cost": "free", "risk": "mayNotStart" },
     { "id": "A.knownFaults", "variant": "driver", "who": "driver", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "link": "download" } },
     { "id": "A.knownFaults", "variant": "bios", "who": "bios", "time": "hour", "cost": "free", "risk": "mayNotStart", "next": { "bios": ["update"] } },
-    { "id": "A.mixedRam", "who": "bios", "time": "tenMinutes", "cost": "free", "risk": "mayNotStart", "next": { "bios": ["xmp"] } },
+    { "id": "A.mixedRam", "who": "bios", "time": "tenMinutes", "cost": "free", "risk": "mayNotStart" },
     { "id": "A.pcieLink", "variant": "slotLimited", "who": "hardware", "time": "hour", "cost": "free", "risk": "none" },
     { "id": "A.pcieLink", "variant": "trainedDown", "who": "hardware", "time": "hour", "cost": "free", "risk": "none" },
     { "id": "A.pcieLink", "variant": "underLoad", "who": "bios", "time": "hour", "cost": "free", "risk": "none", "next": { "bios": ["pcieSpeed"] } },
@@ -114,8 +114,8 @@
     { "id": "P.exclusions", "who": "windows", "time": "hour", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsdefender" } },
     { "id": "P.protection", "who": "windows", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsdefender" } },
     { "id": "P.protection", "variant": "updates", "who": "windows", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsupdate" } },
-    { "id": "P.remoteTools", "who": "tunero", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "page": "Debloat" } },
-    { "id": "P.rescue", "who": "tunero", "time": "minute", "cost": "free", "risk": "none", "next": { "page": "Tools" } },
+    { "id": "P.remoteTools", "who": "tunero", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "page": "Debloat", "tab": "Programs_Title" } },
+    { "id": "P.rescue", "who": "tunero", "time": "minute", "cost": "free", "risk": "none", "next": { "page": "Tools", "tab": "Quick_RecoveryEnable" } },
     { "id": "P.updates", "who": "windows", "time": "hour", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsupdate" } }
   ],
   "noSteps": [

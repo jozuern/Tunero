@@ -347,6 +347,7 @@ public sealed class TweakItemViewModel : InspectorItem
     public string? AgainstNote { get; }
 
     public override string Key => KeyOf(Tweak);
+    public override string? PageId => Tweak.DocId;
 
     /// <summary>The <see cref="Key"/> of the row for <paramref name="tweak"/>.</summary>
     internal static string KeyOf(TweakDefinition tweak) => "tweak:" + tweak.Id;

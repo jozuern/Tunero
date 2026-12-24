@@ -1,6 +1,13 @@
 {
   "_comment": "A.ssdFirmware: firmware of consumer SSDs with a fault the maker confirmed. model: a pattern for the drive's name; bad: the exact firmware versions (never 'older than': PC makers ship the same drives with other numbers). fixed: the first version with the fix, current: a newer one to name instead. severity: failure (the drive can be lost), wear, dataErrors, crash, hang. basis: vendor = the maker names the faulty version, reported = the maker confirmed the fault and a named third party gives the version, derived = the maker names only the fix (for WD and SanDisk also the model) and the older versions come from its release list or from real drives; a derived rule is shown as a note, never as a problem. optional: the maker calls the update optional, also a note. minWindowsBuild: the fault only shows from this Windows build on. Left out for lack of a named version or of the maker's word: Kingston NV1, A2000, KC3000 and FURY Renegade, Corsair MP600 PRO, Samsung 870 EVO, WD_BLACK SN850X, the drives said to vanish after KB5063878.",
   "checked": "2026-12-23",
+  "tools": [
+    { "model": "^Samsung SSD\\b", "tool": "Samsung Magician", "toolUrl": "https://semiconductor.samsung.com/consumer-storage/support/tools/" },
+    { "model": "^(?:Crucial|CT\\d+)", "tool": "Crucial Storage Executive", "toolUrl": "https://www.crucial.com/support/storage-executive" },
+    { "model": "^KINGSTON\\b", "tool": "Kingston SSD Manager", "toolUrl": "https://www.kingston.com/en/support/technical/ssdmanager" },
+    { "model": "^Corsair\\b", "tool": "Corsair SSD Toolbox", "toolUrl": "https://www.corsair.com/us/en/s/downloads" },
+    { "model": "^(?:WD_BLACK|WD Blue SN|SanDisk)", "tool": "Sandisk Dashboard", "toolUrl": "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469" }
+  ],
   "rules": [
     {
       "model": "^Samsung SSD 980 PRO\\b",

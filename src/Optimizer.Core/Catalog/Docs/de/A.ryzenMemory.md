@@ -37,12 +37,15 @@ Wir lesen die eingestellte Speichergeschwindigkeit aus und ermitteln die Nennges
 ## So behebst du es
 ::: variant aboveSync
 ::: include recoveryKey 5 6
+::: include openBios
 ::: if am4
 1. Prüfe im BIOS, ob **FCLK** auf der Hälfte der Speichergeschwindigkeit steht (bei DDR4-4000: 2000 MHz). Läuft das System so nicht stabil, kann eine niedrigere Speichergeschwindigkeit mit 1:1 die bessere Wahl sein.
 :::
 ::: if am5
 1. Suche im BIOS nach **UCLK DIV1 MODE** (Bezeichnung kann abweichen) und stelle **UCLK = MEMCLK** ein. Läuft das System so nicht stabil, kann eine niedrigere Speichergeschwindigkeit mit 1:1 die bessere Wahl sein.
 :::
+
+::: include noStart 7 8
 :::
 ::: variant slowKit
 1. Wenn du aufrüstest, passt zu dieser Plattform ein Kit im Bereich {{low}} bis {{high}} MT/s mit niedrigen CL-Timings. Takte über AMDs Spezifikation laufen nur mit dem EXPO- oder XMP-Profil des Kits [4]. Nutze zwei Module in den Steckplätzen, die das Handbuch empfiehlt.
@@ -61,3 +64,5 @@ Starte den Scan erneut. Für das Taktverhältnis zeigen Tools wie ZenTimings ode
 4. https://www.amd.com/de/products/processors/technologies/expo.html
 5. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 6. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
+7. https://www.asus.com/support/faq/1014276/
+8. https://www.asus.com/support/faq/1040820/

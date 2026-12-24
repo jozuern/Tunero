@@ -18,7 +18,7 @@ public sealed partial class MainViewModel
     /// quick rescan is decided by the row that rescan leaves: when its button would now do something else (the change
     /// before this one already set it, or solved the problem), nothing is left to do.
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanChange))]
+    [RelayCommand(CanExecute = nameof(CanRunAction))]
     private async Task RunActionAsync(InspectorItem? item)
     {
         item ??= SelectedItem;
@@ -32,14 +32,14 @@ public sealed partial class MainViewModel
                     var now => Runner.ApplyAsync(now.Tweak),
                 });
                 break;
+            // Before the fix: a note can know a tweak it does not offer, and its button leads somewhere else.
+            case FindingItemViewModel { NextStep: { } next }:
+                await TakeNextStepAsync(next);
+                break;
             case FindingItemViewModel { Fix: { } offered } clicked:
                 await Runner.InTurnAsync(() =>
                     _state.Findings.FirstOrDefault(f => f.Key == clicked.Finding.Key) is { } now && FixFor(now) is { } fix && fix.Id == offered.Id
                         ? Runner.ApplyAsync(fix) : NothingLeftToDo());
-                break;
-            case FindingItemViewModel { OpensPage: { } page }:
-                SelectedItem = null;
-                CurrentPage = page;
                 break;
         }
     }

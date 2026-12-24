@@ -142,12 +142,15 @@ public sealed partial class MainViewModel
     private void BuildFindingLists()
     {
         var lang = Loc.Instance.Language;
+        _stepFacts = NewStepFacts();
         Fill(Findings, _state.ProfiledFindings.Where(f => f.Kind is FindingKind.Finding or FindingKind.Protection), lang);
         Fill(AdvisorItems, _state.ProfiledFindings.Where(f => f.Kind == FindingKind.Advisor), lang);
         OnPropertyChanged(nameof(FindingsEmpty));
         var access = _state.ProfiledFindings.FirstOrDefault(f => f.Kind == FindingKind.GameAccess);
-        GameAccess = access is null ? null : new FindingItemViewModel(access, lang, null, _state.Usage.Goal);
+        GameAccess = access is null ? null : new FindingItemViewModel(access, lang, null, _state.Usage.Goal, _stepFacts);
         BuildIgnored(lang);
+        BuildBiosVisit();
+        BuildSymptoms();
         var hidden = ProfileView.HiddenProblems(_state.Usage, IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()));
         HiddenFindingsText = hidden > 0 ? Loc.Instance.Format("Findings_HiddenByProfile", hidden) : null;
         BuildAdvisorSummary();
@@ -210,10 +213,10 @@ public sealed partial class MainViewModel
             _ => 4,
         };
         var rows = source.Where(f => ShowPassed || !ScanState.IsPassed(f)).OrderBy(f => Rank(f.Status))
-            .Select(f => new FindingItemViewModel(f, lang, FixFor(f), _state.Usage.Goal) { ShownAgainText = ShownAgain(f) }).ToList();
-        // The Fix button's place is kept on every row of a list that has one, so the rating marks stand in one column;
+            .Select(f => new FindingItemViewModel(f, lang, FixFor(f), _state.Usage.Goal, _stepFacts) { ShownAgainText = ShownAgain(f) }).ToList();
+        // The button's place is kept on every row of a list that has one, so the rating marks stand in one column;
         // in a list without any, the marks move to the chevron at the card's end.
-        var reserve = rows.Any(r => r.HasAction);
+        var reserve = rows.Any(r => r.HasRowAction);
         foreach (var row in rows)
         {
             row.ReservesActionColumn = reserve;

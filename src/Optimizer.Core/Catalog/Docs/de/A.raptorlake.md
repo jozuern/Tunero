@@ -19,6 +19,7 @@ Wir lesen das CPU-Modell und die Microcode-Revision aus, die das BIOS geladen ha
 
 ## So behebst du es
 1. Notiere dein Mainboard ({{board}}) und öffne die Supportseite des Herstellers.
+::: include supportPage
 ::: if min
 1. Lade das neueste BIOS, das Intel-Microcode {{min}} oder neuer nennt.
 :::
@@ -26,9 +27,11 @@ Wir lesen das CPU-Modell und die Microcode-Revision aus, die das BIOS geladen ha
 1. Lade das neueste BIOS dafür.
 :::
 ::: include recoveryKey 5 6
-1. Aktualisiere das BIOS nach der Anleitung des Herstellers (ASUS EZ Flash, MSI M-Flash, Gigabyte Q-Flash, ASRock Instant Flash). Schalte den PC während des Updates nicht aus.
+::: include flash
 1. Wähle nach dem Update im BIOS das Energieprofil **Intel Default Settings**, falls es angeboten wird [4].
 1. Stürzt der PC mit dem neuen BIOS und den Intel Default Settings weiter ab, wende dich an den PC-Hersteller oder den Intel-Support. Intel tauscht betroffene Prozessoren aus und hat die Garantie dafür auf bis zu fünf Jahre ab Kauf verlängert [3][4].
+
+::: include noStart 7 8
 
 ## So prüfst du die Behebung
 Starte den Scan erneut. Der Microcode aus dem BIOS sollte {{min}} oder neuer sein.
@@ -40,3 +43,5 @@ Starte den Scan erneut. Der Microcode aus dem BIOS sollte {{min}} oder neuer sei
 4. https://www.intel.com/content/www/us/en/support/articles/000102331/processors.html
 5. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 6. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
+7. https://www.asus.com/support/faq/1014276/
+8. https://www.asus.com/support/faq/1040820/

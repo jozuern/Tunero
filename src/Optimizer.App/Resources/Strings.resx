@@ -2046,6 +2046,11 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Quick_AdvancedStartupAction" xml:space="preserve"><value>Restart now</value></data>
   <data name="Quick_AdvancedStartupConfirm" xml:space="preserve"><value>The PC restarts right away. Save your work and close your programs first. With BitLocker or device encryption on, have the recovery key ready in case the menu asks for it.</value></data>
   <data name="Quick_AdvancedStartupDone" xml:space="preserve"><value>Restarting to Advanced startup.</value></data>
+  <data name="Quick_BiosRestart" xml:space="preserve"><value>Restart into the BIOS</value></data>
+  <data name="Quick_BiosRestartHint" xml:space="preserve"><value>Opens the settings of the board (BIOS or UEFI) at the next start, without a key to hit in time. The start after that is normal again.</value></data>
+  <data name="Quick_BiosRestartAction" xml:space="preserve"><value>Restart now</value></data>
+  <data name="Quick_BiosRestartConfirm" xml:space="preserve"><value>The PC restarts right away and opens the BIOS. Save your work and close your programs first. You cannot see Tunero there: take a photo of the settings you want to change.</value></data>
+  <data name="Quick_BiosRestartDone" xml:space="preserve"><value>Restarting into the BIOS.</value></data>
   <data name="Prio_Browse" xml:space="preserve"><value>Browse</value></data>
   <data name="Prio_ProgramFiles" xml:space="preserve"><value>Programs</value></data>
   <data name="Tweaks_GroupApply" xml:space="preserve"><value>Apply {0}</value></data>
@@ -2346,6 +2351,40 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Dash_VerdictOne" xml:space="preserve"><value>One problem holds this PC back.</value></data>
   <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} problems hold this PC back.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Open page</value></data>
+  <data name="Step_ShowSteps" xml:space="preserve"><value>Show steps</value></data>
+  <data name="Step_SettingsRow" xml:space="preserve"><value>Settings</value></data>
+  <data name="Step_Settings" xml:space="preserve"><value>Open Windows settings</value></data>
+  <data name="Step_NvidiaRow" xml:space="preserve"><value>Open NVIDIA</value></data>
+  <data name="Step_Nvidia" xml:space="preserve"><value>Open NVIDIA settings</value></data>
+  <data name="Step_AmdSoftwareRow" xml:space="preserve"><value>Open AMD</value></data>
+  <data name="Step_AmdSoftware" xml:space="preserve"><value>Open AMD Software</value></data>
+  <data name="Step_SteamRow" xml:space="preserve"><value>Open Steam</value></data>
+  <data name="Step_Steam" xml:space="preserve"><value>Open Steam</value></data>
+  <data name="Step_SupportRow" xml:space="preserve"><value>Support page</value></data>
+  <data name="Step_Support" xml:space="preserve"><value>Open the support page</value></data>
+  <data name="Step_LinkRow" xml:space="preserve"><value>Download page</value></data>
+  <data name="Step_Link" xml:space="preserve"><value>Open the download page</value></data>
+  <data name="Step_BiosDownloads" xml:space="preserve"><value>Open BIOS downloads</value></data>
+  <data name="Step_Bios" xml:space="preserve"><value>Restart into the BIOS</value></data>
+  <data name="Step_OpenFailed" xml:space="preserve"><value>This did not work: {0}. The steps in the details say how to get there yourself.</value></data>
+  <data name="Bios_Title" xml:space="preserve"><value>For your next visit to the BIOS: {0} settings</value></data>
+  <data name="Bios_TitleOne" xml:space="preserve"><value>For your next visit to the BIOS: 1 setting</value></data>
+  <data name="Bios_TitleLater" xml:space="preserve"><value>Before you change anything in the BIOS</value></data>
+  <data name="Bios_Hint" xml:space="preserve"><value>Everything the results on this page need there, in one go. Copy the list or take a photo of it: you cannot see Tunero in the BIOS.</value></data>
+  <data name="Bios_OptionalTitle" xml:space="preserve"><value>{0} (optional)</value></data>
+  <data name="Bios_Copy" xml:space="preserve"><value>Copy list</value></data>
+  <data name="Bios_Copied" xml:space="preserve"><value>List copied.</value></data>
+  <data name="Symptom_Title" xml:space="preserve"><value>Is something bothering you?</value></data>
+  <data name="Symptom_Hint" xml:space="preserve"><value>Pick what fits. You get the checks, tests and settings that have to do with it. Tunero does not claim to know the cause.</value></data>
+  <data name="Symptom_None" xml:space="preserve"><value>Choose what you notice</value></data>
+  <data name="Symptom_Results" xml:space="preserve"><value>Results on this PC that have to do with it: {0}</value></data>
+  <data name="Symptom_ResultsOne" xml:space="preserve"><value>One result on this PC has to do with it</value></data>
+  <data name="Symptom_NoResults" xml:space="preserve"><value>The checks for it found nothing on this PC</value></data>
+  <data name="Symptom_Passed" xml:space="preserve"><value>Checks that found nothing: {0}</value></data>
+  <data name="Symptom_Unread" xml:space="preserve"><value>Could not be checked: {0}</value></data>
+  <data name="Symptom_Steps" xml:space="preserve"><value>Measure, open or change</value></data>
+  <data name="Symptom_MoreTweaks" xml:space="preserve"><value>More tweaks: {0}</value></data>
+  <data name="Symptom_LaptopOnly" xml:space="preserve"><value>This is only for laptops.</value></data>
   <data name="Debloat_RowReinstall" xml:space="preserve"><value>Can be installed again from the Microsoft Store.</value></data>
   <data name="Debloat_RowNoReinstall" xml:space="preserve"><value>May not come back: we did not find it in the Microsoft Store.</value></data>
   <data name="About_PrivacyTip" xml:space="preserve"><value>Opens the privacy page on github.com in your browser.</value></data>
@@ -2358,6 +2397,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Confirm_SetByTunero" xml:space="preserve"><value>Set by Tunero</value></data>
   <data name="Confirm_Original" xml:space="preserve"><value>Original</value></data>
   <data name="Docs_SourceName" xml:space="preserve"><value>Source {0}: {1}</value></data>
+  <data name="Docs_TermName" xml:space="preserve"><value>{0}, explanation</value></data>
   <data name="Startup_MoreName" xml:space="preserve"><value>More: snapshot, export, VirusTotal</value></data>
   <data name="Media_ChoicesName" xml:space="preserve"><value>Choices: save, load or reset</value></data>
   <data name="Startup_AttentionSpoken" xml:space="preserve"><value>Needs attention: {0}</value></data>

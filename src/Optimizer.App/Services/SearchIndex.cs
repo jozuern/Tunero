@@ -38,7 +38,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
         lock (_buildGate)
         {
             if (_language == language) return;
-            _engine.SetStatic(SearchEngine.CatalogItems(tweaks, catalog.NotIncluded, language).Concat(PageItems()).ToList());
+            _engine.SetStatic(SearchEngine.CatalogItems(tweaks, catalog.NotIncluded, language).Concat(PageItems()).Concat(SymptomItems(catalog, language)).ToList());
             Volatile.Write(ref _language, language);
         }
     }
@@ -73,6 +73,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Tool, "Tools", "Quick_DefenderUpdate", "Quick_DefenderUpdateHint", ["defender update", "virus definitions", "signature update", "virendefinitionen", "virenscanner", "virenschutz", "antivirus"]),
             (SearchKind.Tool, "Tools", "Quick_WingetSourceReset", "Quick_WingetSourceResetHint", ["winget repair", "winget source reset", "winget broken", "winget reparieren"]),
             (SearchKind.Tool, "Tools", "Quick_AdvancedStartup", "Quick_AdvancedStartupHint", ["safe mode", "abgesicherter modus", "advanced startup", "erweiterter start", "ddu"]),
+            (SearchKind.Tool, "Tools", "Quick_BiosRestart", "Quick_BiosRestartHint", ["bios", "uefi", "firmware", "bios settings", "bios einstellungen", "ins bios"]),
             (SearchKind.Tool, "Tools", "Repair_Title", "Repair_Hint", ["windows update broken", "update repair", "softwaredistribution", "catroot2"]),
             (SearchKind.Tool, "Tools", "Health_SystemFiles", "Health_SystemFilesHint", ["sfc", "scannow", "dism", "restorehealth", "systemdateien", "repair windows", "windows reparieren"]),
             (SearchKind.Tool, "InstallMedia", "Media_Title", "Media_Intro", ["iso", "usb stick", "bootable usb", "install media", "installation media", "reinstall windows", "clean install", "media creation tool", "usb-stick", "installationsmedium", "windows neu installieren", "neuinstallation"]),
@@ -122,6 +123,10 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Setting, "Settings", "Uninstall_Setting", "Uninstall_Hint", ["uninstall", "remove", "deinstallieren", "entfernen"]),
             (SearchKind.Setting, "Settings", "About_Support", null, ["donate", "ko-fi", "support", "spenden", "unterstützen"]),
         ];
+
+    /// <summary>"Games stutter": opens the Overview with what has to do with it.</summary>
+    private static IEnumerable<SearchItem> SymptomItems(CatalogData catalog, string language) =>
+        catalog.Symptoms.Symptoms.Select(s => new SearchItem(SearchKind.Symptom, "Overview", s.Id, s.Title[language], s.Sentence[language], s.Keywords));
 
     /// <summary>The entries of <see cref="PageEntries"/> in the UI language; a text the resources lack is left out instead of showing its key.</summary>
     private static IEnumerable<SearchItem> PageItems()

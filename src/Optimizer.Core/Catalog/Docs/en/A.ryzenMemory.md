@@ -37,12 +37,15 @@ We read the configured memory speed and the rated speed from the module part num
 ## How to fix
 ::: variant aboveSync
 ::: include recoveryKey 5 6
+::: include openBios
 ::: if am4
 1. In the BIOS, check that **FCLK** is set to half the memory speed (for DDR4-4000: 2000 MHz). If the system is not stable that way, a lower memory speed that keeps 1:1 can be the better choice.
 :::
 ::: if am5
 1. In the BIOS, look for **UCLK DIV1 MODE** (wording varies) and set **UCLK = MEMCLK**. If the system is not stable that way, a lower memory speed that keeps 1:1 can be the better choice.
 :::
+
+::: include noStart 7 8
 :::
 ::: variant slowKit
 1. For an upgrade, a kit in the range {{low}} to {{high}} MT/s with low CL timings fits this platform. Speeds above AMD's specification need the kit's EXPO or XMP profile [4]. Use two modules in the slots the manual recommends.
@@ -61,3 +64,5 @@ Run the scan again. For the clock ratio, tools such as ZenTimings or the BIOS sh
 4. https://www.amd.com/en/products/processors/technologies/expo.html
 5. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 6. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
+7. https://www.asus.com/support/faq/1014276/
+8. https://www.asus.com/support/faq/1040820/

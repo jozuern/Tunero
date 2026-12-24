@@ -19,6 +19,7 @@ We read the processor model and the microcode revision the BIOS loaded (`Firmwar
 
 ## How to fix
 1. Note your board model ({{board}}) and open the board vendor's support page.
+::: include supportPage
 ::: if min
 1. Download the newest BIOS that lists Intel microcode {{min}} or newer.
 :::
@@ -26,9 +27,11 @@ We read the processor model and the microcode revision the BIOS loaded (`Firmwar
 1. Download the newest BIOS for it.
 :::
 ::: include recoveryKey 5 6
-1. Update the BIOS following the vendor's instructions (ASUS EZ Flash, MSI M-Flash, Gigabyte Q-Flash, ASRock Instant Flash). Do not turn off the PC during the update.
+::: include flash
 1. After the update, choose the **Intel Default Settings** power profile in the BIOS if offered [4].
 1. If the PC still crashes with the new BIOS and Intel Default Settings, contact the PC vendor or Intel support. Intel supports affected customers with an exchange and extended the warranty for affected processors to up to five years from purchase [3][4].
+
+::: include noStart 7 8
 
 ## How to check the fix
 Run the scan again. The microcode from the BIOS should be {{min}} or newer.
@@ -40,3 +43,5 @@ Run the scan again. The microcode from the BIOS should be {{min}} or newer.
 4. https://www.intel.com/content/www/us/en/support/articles/000102331/processors.html
 5. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 6. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
+7. https://www.asus.com/support/faq/1014276/
+8. https://www.asus.com/support/faq/1040820/

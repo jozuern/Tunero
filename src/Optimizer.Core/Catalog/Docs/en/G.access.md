@@ -58,6 +58,10 @@ We read the firmware type (UEFI or legacy), the Secure Boot state, the TPM versi
 ## How to fix
 ::: if boardFirmware
 **Board BIOS:** only if Vanguard shows a restriction, or if you want to be on the safe side: install the newest BIOS from the support page of your {{board}}. Afterwards check that IOMMU, Secure Boot and TPM are still on, because an update can reset the settings [20].
+::: if supportUrl
+
+Support page: {{supportUrl}}
+:::
 :::
 ::: if pawnIo
 1. **PawnIO:** update it to 2.1.0 or newer on the Install & update page, or remove it under Settings > Apps > Installed apps, then restart. Start FACEIT's anti-cheat once before a match to see whether it accepts the driver [17]. The steps below are only for missing security features.
@@ -91,13 +95,16 @@ UEFI boot, Secure Boot and TPM 2.0 are on. We could not read which anti-cheats a
 :::
 ::: if biosStep
 ::: include recoveryKey 15 16
+::: include openBios
 :::
 ::: if missing_uefi
 ::: if mbr
 1. **UEFI and GPT:** back up your files now: the next command changes how the system drive is divided. In a command prompt run as administrator, check the drive with `mbr2gpt /validate /allowFullOS` and then convert it with `mbr2gpt /convert /allowFullOS`. If the drive is encrypted, its protection must be paused for this. Afterwards switch the BIOS to UEFI only (CSM off), or Windows will not start [12].
+::: include menuPath Csm
 :::
 ::: ifnot mbr
 1. **UEFI:** in the BIOS, disable **CSM** (legacy boot) so the PC starts in pure UEFI mode.
+::: include menuPath Csm
 :::
 :::
 ::: if unread_uefi
@@ -105,18 +112,27 @@ UEFI boot, Secure Boot and TPM 2.0 are on. We could not read which anti-cheats a
 :::
 ::: if missing_secureBoot
 1. **Secure Boot:** in the BIOS boot or security page, set Secure Boot to **Enabled** (on ASUS boards: OS Type **Windows UEFI mode**). Some boards need "Install default Secure Boot keys" first.
+::: include menuPath SecureBoot
 :::
 ::: if unread_secureBoot
 1. **Secure Boot (could not be read):** press Win+R and run `msinfo32`. "Secure Boot State" should say "On". If it is off, turn it on in the BIOS boot or security page.
+::: include menuPath SecureBoot
 :::
 ::: if missing_tpm2
 1. **TPM 2.0:** enable **Intel PTT** or **AMD fTPM** in the BIOS, often under "Security" or "Trusted Computing" [5].
+::: include menuPath Tpm
 :::
 ::: if unread_tpm2
 1. **TPM 2.0 (could not be read):** press Win+R and run `tpm.msc`. It should say that the TPM is ready for use and name specification version 2.0. If not, enable **Intel PTT** or **AMD fTPM** in the BIOS [5].
+::: include menuPath Tpm
 :::
 ::: if virtualizationStep
 1. **Virtualization:** enable **Intel Virtualization Technology (VT-x)** or **SVM Mode** (AMD) in the BIOS. Memory integrity and VBS need it [6][13].
+::: include menuPath Virtualization
+:::
+::: if missing_iommu
+1. **IOMMU:** enable **VT-d** (Intel), **IOMMU** or **AMD-Vi** (AMD) in the BIOS [5].
+::: include menuPath Iommu
 :::
 ::: if missing_hvci
 1. **Memory integrity and VBS:** Windows Security > Device security > **Core isolation details** > **Memory integrity**, then restart [13][14]. Memory integrity is a VBS feature, so this also turns on VBS [14]. Some drivers are not compatible with memory integrity and can cause errors or, rarely, a blue screen [14].
@@ -126,6 +142,14 @@ If a game asks for **memory integrity**: Windows did not tell us whether it is o
 :::
 ::: if unread_iommu
 If a game asks for **IOMMU**: Windows does not say for sure whether it is on. In the BIOS, it is called **VT-d** (Intel), **IOMMU** or **AMD-Vi** (AMD) and has to be enabled [5].
+::: if menuIommu
+
+On your {{board}}: **{{menuIommu}}**.
+:::
+:::
+::: if biosStep
+
+::: include noStart 21 22
 :::
 
 ## How to check the fix
@@ -152,3 +176,5 @@ Run the scan again. Each required item should show "Yes" or "Running", TPM shoul
 18. https://www.riotgames.com/en/news/vanguard-security-update-motherboard
 19. https://docs.kernel.org/arch/x86/iommu.html
 20. https://support.riotgames.com/en-us/riot/support-tools/enabling-iommu
+21. https://www.asus.com/support/faq/1014276/
+22. https://www.asus.com/support/faq/1040820/

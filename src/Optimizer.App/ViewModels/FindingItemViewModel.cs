@@ -13,7 +13,8 @@ public sealed class FindingItemViewModel : InspectorItem
     /// The active profile's goal ("gaming", "battery", ...): names what the impact is measured on and picks the page's
     /// sentences for it (an office PC gets none about frame rates).
     /// </param>
-    public FindingItemViewModel(Finding finding, string lang, TweakDefinition? fix = null, string goal = "gaming")
+    /// <param name="steps">What this PC has for a next step; null: no maker's program and no way into the BIOS (tests).</param>
+    public FindingItemViewModel(Finding finding, string lang, TweakDefinition? fix = null, string goal = "gaming", StepFacts? steps = null)
     {
         Finding = finding;
         Fix = fix;
@@ -53,13 +54,18 @@ public sealed class FindingItemViewModel : InspectorItem
             ? string.Join(". ", new[] { Meta(StatusText, rowImpact, ""), EffectsText }.Where(x => x.Length > 0))
             : Meta(StatusText, rowImpact, EffectsText);
         if (hasFix)
-            ActionText = Loc.Instance["Fix_Apply"];
-        // A check whose fix is a page of this app (programs at startup, a full drive) opens it: its steps named the page,
-        // but there was nothing to click.
-        else if (fix is null && finding.Status is FindingStatus.Problem or FindingStatus.Info && PageFor(finding) is { } open)
         {
-            OpensPage = open;
-            ActionText = Loc.Instance["Fix_OpenPage"];
+            ActionText = RowActionText = Loc.Instance["Fix_Apply"];
+            RowActionLabel = $"{ActionText}: {Title}";
+        }
+        // Every problem has one next step to click: the place where it is solved (a page of this app or of Windows, the
+        // maker's program or download page), or its steps in the details.
+        else if (NextStepButton.For(finding, CatalogData.Current, steps ?? StepFacts.None) is { } next)
+        {
+            NextStep = next;
+            ActionText = next.PaneText;
+            RowActionText = next.RowText;
+            RowActionLabel = $"{next.Label}: {Title}";
         }
         // "Tunero can do this" only where it can: with a Fix button on the row, or on a page of the app the guide names.
         if (CatalogData.Current.Guide.For(finding) is { } guide && (guide.Who != FixPlace.Tunero || hasFix || guide.Next?.Page is not null))
@@ -75,15 +81,22 @@ public sealed class FindingItemViewModel : InspectorItem
     /// </summary>
     public string? EffortText { get; }
 
-    /// <summary>The page of this app that fixes the result, as the guide names it for its variant, for <see cref="OpensPage"/>.</summary>
-    internal static Page? PageFor(Finding finding) =>
-        CatalogData.Current.Guide.For(finding)?.Next?.Page is { } name ? Views.PageRegistry.Named(name)?.Id : null;
+    /// <summary>Where the button leads when it does not fix the result itself; null with a Fix button, and without any.</summary>
+    public NextStepButton? NextStep { get; }
 
-    /// <summary>The page the action opens instead of applying a fix.</summary>
-    public Page? OpensPage { get; }
+    /// <summary>
+    /// The button on the row: the short text of <see cref="NextStep"/> ("Settings"), or Fix. The details have their own
+    /// (<see cref="InspectorItem.ActionText"/>): "Show steps" is nothing to press where the steps are.
+    /// </summary>
+    public string? RowActionText { get; }
 
-    /// <summary>The row's button leads to a page and fixes nothing itself: drawn without the accent.</summary>
-    public bool OnlyOpensPage => OpensPage is not null;
+    /// <summary>What a screen reader says for that button: "Settings" alone does not tell which row it belongs to.</summary>
+    public string? RowActionLabel { get; }
+
+    public bool HasRowAction => RowActionText is not null;
+
+    /// <summary>The button leads somewhere and fixes nothing itself: drawn without the accent.</summary>
+    public override bool OnlyLeads => NextStep is not null;
 
     public Finding Finding { get; }
 
@@ -93,12 +106,12 @@ public sealed class FindingItemViewModel : InspectorItem
     public bool IsProblem => Finding.Status == FindingStatus.Problem;
 
     /// <summary>
-    /// The row keeps the Fix button's place even without a button of its own: another row of its list has one, and the
+    /// The row keeps the button's place even without a button of its own: another row of its list has one, and the
     /// rating marks of a list stand in one column. Set before the row is added to its list.
     /// </summary>
     public bool ReservesActionColumn
     {
-        get => _reservesActionColumn || HasAction;
+        get => _reservesActionColumn || HasRowAction;
         set => _reservesActionColumn = value;
     }
 
@@ -120,6 +133,7 @@ public sealed class FindingItemViewModel : InspectorItem
 
     public string IgnoreText => Loc.Instance["Findings_Ignore"];
     public override string Key => KeyOf(Finding);
+    public override string? PageId => Finding.Id;
     protected override string DocumentKey { get; }
 
     /// <summary>The <see cref="Key"/> of the row for <paramref name="finding"/>.</summary>

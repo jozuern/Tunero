@@ -1,0 +1,134 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Optimizer.App.Services;
+using Optimizer.Core.Catalog;
+using Optimizer.Core.Docs;
+using Optimizer.Core.Findings;
+using Optimizer.Core.Tweaks;
+using Wpf.Ui.Controls;
+
+namespace Optimizer.App.ViewModels;
+
+/// <summary>"Is something bothering you?" on the Overview: from what the user notices to the checks, tests and settings that have to do with it.</summary>
+public sealed partial class MainViewModel
+{
+    public ObservableCollection<SymptomEntry> SymptomChoices { get; } = [];
+
+    [ObservableProperty] private SymptomEntry? _selectedSymptom;
+
+    /// <summary>What there is for the chosen symptom; null while none is chosen.</summary>
+    [ObservableProperty] private SymptomCard? _symptom;
+
+    /// <summary>The search opened a symptom: the card scrolls into view.</summary>
+    public event EventHandler? SymptomWanted;
+
+    /// <summary>The list is filled again: the box clears its choice meanwhile, which is not the user's.</summary>
+    private bool _fillingSymptoms;
+
+    partial void OnSelectedSymptomChanged(SymptomEntry? value)
+    {
+        if (_fillingSymptoms) return;
+        Symptom = SymptomFor(value?.Id);
+        // The rows appear below the box, which keeps the focus.
+        if (Symptom is { } card) _system.Say(card.ResultsText ?? card.Sentence);
+    }
+
+    /// <summary>From the search: the Overview with this symptom chosen.</summary>
+    internal void ShowSymptom(string? id)
+    {
+        if (SymptomChoices.FirstOrDefault(c => c.Id == id) is not { } choice)
+        {
+            ShowResult(Loc.Instance["Symptom_LaptopOnly"]);
+            return;
+        }
+        CurrentPage = Page.Overview;
+        SelectedSymptom = choice;
+        SymptomWanted?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>The choices for this kind of PC, and the chosen one's rows from the newest results.</summary>
+    private void BuildSymptoms()
+    {
+        var lang = Loc.Instance.Language;
+        // Before the scan the kind of PC is not known: every symptom is offered.
+        List<SymptomEntry> choices = [new("", Loc.Instance["Symptom_None"]), .. CatalogData.Current.Symptoms.For(Profile?.IsLaptop != false).Select(s => new SymptomEntry(s.Id, s.Title[lang]))];
+        var chosen = SelectedSymptom?.Id ?? "";
+        if (!choices.SequenceEqual(SymptomChoices))
+        {
+            _fillingSymptoms = true;
+            SymptomChoices.Clear();
+            foreach (var c in choices) SymptomChoices.Add(c);
+            SelectedSymptom = SymptomChoices.FirstOrDefault(c => c.Id == chosen) ?? SymptomChoices[0];
+            _fillingSymptoms = false;
+        }
+        Symptom = SymptomFor(SelectedSymptom?.Id);
+    }
+
+    private SymptomCard? SymptomFor(string? id)
+    {
+        if (CatalogData.Current.Symptoms.Symptoms.FirstOrDefault(s => s.Id == id) is not { } symptom) return null;
+        var lang = Loc.Instance.Language;
+        var laptop = Profile?.IsLaptop != false;
+        var steps = symptom.Steps.Where(s => laptop || !s.LaptopOnly).ToList();
+
+        // Every profile's results: who picks "Games stutter" wants them in the office profile too. Not what the user ignores.
+        var all = IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()).ToLookup(f => f.Id);
+        var results = steps.Where(s => s.Kind == SymptomStepKind.Check).SelectMany(s => all[s.Id]).ToList();
+        var open = results.Where(f => f.Status is FindingStatus.Problem or FindingStatus.Info).OrderBy(f => f.Status == FindingStatus.Problem ? 0 : 1).Select(Row).ToList();
+        var passed = Names(FindingStatus.Ok);
+        var unread = Names(FindingStatus.Unknown);
+        return new SymptomCard(symptom.Sentence[lang],
+            Profile is null || results.Count == 0 ? null : open.Count switch
+            {
+                0 => Loc.Instance["Symptom_NoResults"],
+                1 => Loc.Instance["Symptom_ResultsOne"],
+                var n => Loc.Instance.Format("Symptom_Results", n),
+            },
+            open,
+            passed.Count > 0 ? Loc.Instance.Format("Symptom_Passed", passed.Count) : null,
+            passed.Count > 0 ? string.Join("\n", passed) : null,
+            unread.Count > 0 ? Loc.Instance.Format("Symptom_Unread", string.Join(", ", unread)) : null,
+            [.. steps.Select(StepRow).OfType<SymptomStepRow>()]);
+
+        // The row the page shows for it already, so both are marked while its details are open.
+        FindingItemViewModel Row(Finding f) => Findings.Concat(AdvisorItems).FirstOrDefault(r => r.Key == FindingItemViewModel.KeyOf(f))
+            ?? new FindingItemViewModel(f, lang, FixFor(f), _state.Usage.Goal, _stepFacts);
+
+        List<string> Names(FindingStatus status) => results.Where(f => f.Status == status).Select(f => Row(f).Title).Distinct().ToList();
+    }
+
+    /// <summary>A step that is not a check; null where it has nothing to offer on this PC (a tweak that is on already or does not fit).</summary>
+    private SymptomStepRow? StepRow(SymptomStep step)
+    {
+        var lang = Loc.Instance.Language;
+        switch (step.Kind)
+        {
+            case SymptomStepKind.Test or SymptomStepKind.Tool:
+                var card = SearchIndex.PageEntries.First(e => e.TitleKey == step.Id);
+                return new SymptomStepRow(step.Kind == SymptomStepKind.Test ? SymbolRegular.TopSpeed24 : SymbolRegular.Toolbox24, Loc.Instance[card.TitleKey], Text(card.HintKey),
+                    new RelayCommand(() => OpenCard(Views.PageRegistry.Named(card.Page)!, card.TitleKey)));
+            case SymptomStepKind.Page:
+                var page = Views.PageRegistry.Named(step.Id)!;
+                return new SymptomStepRow(page.Icon, Loc.Instance[page.NameKey], Text(SearchIndex.PageEntries.FirstOrDefault(e => e.Page == step.Id && e.HintKey is not null).HintKey),
+                    new RelayCommand(() => OpenPage(page.Id)));
+            case SymptomStepKind.TweakGroup:
+                return new SymptomStepRow(SymbolRegular.Options24, Loc.Instance.Format("Symptom_MoreTweaks", GroupTitle(step.Id)), null, new RelayCommand(() => RevealTweakGroup(step.Id)));
+            case SymptomStepKind.Tweak:
+                if (_state.Profiled.FirstOrDefault(p => p.Tweak.Id == step.Id) is not { Ignored: false, WorksAgainst: false, Status.State: TweakState.NotApplied } p || HiddenAsExpert(p, ExpertMode)) return null;
+                var doc = DocStore.GetOrEnglish(p.Tweak.DocId, lang);
+                return new SymptomStepRow(SymbolRegular.Wrench24, Runner.Title(p.Tweak), doc?.Section(DocHeadings.Summary(lang))?.Body.Trim(), new RelayCommand(() => RevealTweak(step.Id)));
+            default:
+                return null;
+        }
+
+        static string? Text(string? key) => key is null ? null : Loc.Instance[key];
+    }
+
+    private void OpenCard(Views.PageInfo page, string titleKey)
+    {
+        SelectedItem = null;
+        if (page.Tabs?.TabOf(titleKey) is { } tab) page.Tabs.Set(this, tab);
+        CurrentPage = page.Id;
+    }
+}

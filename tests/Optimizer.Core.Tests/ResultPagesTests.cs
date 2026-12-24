@@ -240,6 +240,60 @@ public class ResultPagesTests
         Assert.Empty(bios.SelectMany(id => DocStore.Languages.Where(lang => !DocStore.Get(id, lang)!.Raw.Contains("::: include recoveryKey", StringComparison.Ordinal)).Select(lang => $"{lang}/{id}")));
     }
 
+    /// <summary>... and says what to do when the PC does not start afterwards, for this kind of PC only.</summary>
+    [Fact]
+    public void PagesWithABiosFixSayTheWayBack()
+    {
+        var bios = C.Guide.Entries.Where(e => e.Who == FixPlace.Bios).Select(e => e.Id).Distinct();
+        Assert.Empty(bios.SelectMany(id => DocStore.Languages.Where(lang => !DocStore.Get(id, lang)!.Raw.Contains("::: include noStart", StringComparison.Ordinal)).Select(lang => $"{lang}/{id}")));
+
+        var desktop = Render(FindingEngine.Evaluate(Pc(), [new XmpCheck()], C).Single());
+        Assert.Contains("Clear CMOS", desktop, StringComparison.Ordinal);
+        Assert.DoesNotContain("[$", desktop, StringComparison.Ordinal);
+        var laptop = Render(FindingEngine.Evaluate(Pc(laptop: true, model: "ROG Strix G614JV", manufacturer: "ASUSTeK COMPUTER INC."), [new XmpCheck()], C).Single(), "de");
+        Assert.DoesNotContain("Clear CMOS", laptop, StringComparison.Ordinal);
+        Assert.Contains("Startet der Laptop danach nicht", laptop, StringComparison.Ordinal);
+    }
+
+    /// <summary>A setting in the BIOS is named with its place on this board; a ready-made PC has menus of its own.</summary>
+    [Fact]
+    public void ABiosSettingIsNamedWithItsPlaceOnThisBoard()
+    {
+        Finding Access(HardwareProfile p) => FindingEngine.Evaluate(p with { Firmware = p.Firmware! with { SecureBoot = TriState.No } }, [new GameAccessCheck()], C).Single();
+        var path = CommonParams.Menu(Pc(), C, "secureBoot")!.Path;
+        foreach (var (lang, board) in new[] { ("en", "On your ASUSTeK COMPUTER INC. ROG STRIX Z390-F GAMING: **" + path), ("de", "Auf deinem ASUSTeK COMPUTER INC. ROG STRIX Z390-F GAMING: **" + path) })
+        {
+            Assert.Contains(board, Render(Access(Pc()), lang), StringComparison.Ordinal);
+            Assert.DoesNotContain(path, Render(Access(Pc(manufacturer: "Dell Inc.", model: "OptiPlex 5060")), lang), StringComparison.Ordinal);
+        }
+        // Restarting straight into the BIOS needs UEFI; without it the page names the key.
+        Assert.Contains("**Restart into the BIOS**", Render(Access(Pc())), StringComparison.Ordinal);
+        var old = Pc() with { Firmware = TestData.Firmware() with { IsUefi = false, SecureBoot = TriState.No } };
+        Assert.DoesNotContain("Restart into the BIOS", Render(FindingEngine.Evaluate(old, [new GameAccessCheck()], C).Single()), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ALaptopPageNamesTheMakersProgram()
+    {
+        var wear = new Finding { Id = "F30.batteryWear", Kind = FindingKind.Finding, Status = FindingStatus.Problem, Params = new Dictionary<string, string>(CommonParams.For(Pc(laptop: true, model: "Crosshair A16 HX", manufacturer: "Micro-Star International Co., Ltd."), C)) };
+        Assert.Contains("**MSI Center**", Render(wear), StringComparison.Ordinal);
+        Assert.Contains("**MSI Center**", Render(wear, "de"), StringComparison.Ordinal);
+        Assert.DoesNotContain("for your laptop:", Render(wear with { Params = new Dictionary<string, string>() }), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Samsung SSD 990 PRO 2TB", "Samsung Magician")]
+    [InlineData("CT1000MX500SSD1", "Crucial Storage Executive")]
+    [InlineData("KINGSTON SA400S37240G", "Kingston SSD Manager")]
+    [InlineData("WD_BLACK SN770 2TB", "Sandisk Dashboard")]
+    [InlineData("ST2000DM008-2FR102", null)]
+    [InlineData("Samsung Portable T7", null)]
+    public void ADriveIsCheckedWithTheProgramOfItsMaker(string drive, string? tool)
+    {
+        Assert.Equal(tool, C.SsdFirmware.ToolFor(drive)?.Tool);
+        Assert.All(C.SsdFirmware.Tools, t => Assert.StartsWith("https://", t.ToolUrl, StringComparison.Ordinal));
+    }
+
     [Theory]
     // Self-built: the board's maker, and ASUS has a page per board
     [InlineData("ASUSTeK COMPUTER INC.", "ASUS", "System Product Name", "", false, "Del or F2", "https://www.asus.com/supportonly/ROG%20STRIX%20Z390-F%20GAMING/helpdesk_bios/", "")]

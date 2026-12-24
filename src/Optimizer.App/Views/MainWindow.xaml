@@ -194,7 +194,8 @@
                                     </ItemsPanelTemplate>
                                 </v:ItemList.ItemsPanel>
                             </v:ItemList>
-                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <!-- Wraps in a narrow window with large text, so nothing is cut off at the edge -->
+                            <WrapPanel Margin="0,8,0,0">
                                 <ui:SymbolIcon Symbol="{Binding StatusSymbol}" Filled="True" FontSize="20" Margin="0,0,8,0"
                                                v:ThemeBrush.Key="{Binding StatusBrushKey}" />
                                 <ui:TextBlock FontTypography="BodyStrong" Text="{Binding StatusText}" VerticalAlignment="Center" />
@@ -204,7 +205,9 @@
                                               AutomationProperties.Name="{Binding ImpactText}" />
                                 <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding ImpactText}" Margin="12,0,0,0" VerticalAlignment="Center"
                                               ToolTip="{Binding ImpactTooltip}" />
-                            </StackPanel>
+                                <!-- The row says "Affects: 1 % lows": the word is explained here, in the details -->
+                                <ui:Button Margin="4,-4,0,-4" Visibility="Collapsed" v:InfoTip.Text="{Binding EffectsInfo}" />
+                            </WrapPanel>
                         </StackPanel>
                     </DockPanel>
                     <!-- The note under the state uses the pane's full width, not the column beside the close button -->
@@ -222,9 +225,20 @@
                     </WrapPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="0,4,24,16" DataContext="{Binding SelectedItem}"
                                 Visibility="{Binding HasAction, Converter={StaticResource BoolToVisibility}}">
-                        <ui:Button Appearance="Primary" Content="{Binding ActionText}" HorizontalAlignment="Left" MinWidth="120"
-                                   IsEnabled="{Binding ActionEnabled}"
-                                   Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                        <!-- Filled only where it changes something; a button that leads to a place is a plain one, as on the row -->
+                        <ui:Button Content="{Binding ActionText}" HorizontalAlignment="Left" MinWidth="120" IsEnabled="{Binding ActionEnabled}"
+                                   Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="Appearance" Value="Primary" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding OnlyLeads}" Value="True">
+                                            <Setter Property="Appearance" Value="Secondary" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                        </ui:Button>
                         <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{Binding ActionNote}" TextWrapping="Wrap" Margin="0,8,0,0"
                                       Visibility="{Binding ActionNote, Converter={StaticResource NullToVisibility}}" />
                     </StackPanel>

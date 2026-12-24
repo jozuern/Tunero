@@ -38,6 +38,7 @@ internal sealed class WindowFixture : IDisposable
                     return true;
                 },
             },
+            FindProgram = program => Programs.GetValueOrDefault(program),
             OtherCopyRuns = () => false,
             PawnIoInstalled = () => false,
             MediaCatalog = new NoCatalog(),
@@ -76,10 +77,13 @@ internal sealed class WindowFixture : IDisposable
     /// <summary>How often the window restarted the PC.</summary>
     public int Restarts { get; private set; }
 
-    /// <summary>What was put on the clipboard, and the keys the Registry Editor was opened at.</summary>
+    public List<string> RegistryKeys { get; } = [];
+
+    /// <summary>What was put on the clipboard, in order.</summary>
     public List<string> Copied { get; } = [];
 
-    public List<string> RegistryKeys { get; } = [];
+    /// <summary>The makers' programs this PC has.</summary>
+    public Dictionary<Optimizer.Core.Findings.GuideProgram, ProgramStart> Programs { get; } = [];
 
     /// <summary>The window's clock.</summary>
     public DateTime Now { get; set; } = new(2026, 12, 23, 18, 0, 0);

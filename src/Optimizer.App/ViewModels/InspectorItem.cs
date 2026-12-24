@@ -71,6 +71,15 @@ public abstract class InspectorItem : ObservableObject
 
     public string EffectsText { get; protected init; } = "";
 
+    /// <summary>The words of <see cref="EffectsText"/> not everybody knows, with their meaning ("1 % lows"); null when it has none.</summary>
+    public string? EffectsInfo => Optimizer.Core.Docs.TermCatalog.Current.Explain(EffectsText, Optimizer.App.Services.Loc.Instance.Language);
+
+    /// <summary>The id of its explanation page.</summary>
+    public virtual string? PageId => null;
+
+    /// <summary>The action opens a place (a Settings page, the BIOS) and changes nothing here.</summary>
+    public virtual bool OnlyLeads => false;
+
     /// <summary>Secondary line of a row: the state, the impact and what it affects, each in its own words (<see cref="Meta"/>).</summary>
     public string MetaText { get; protected init; } = "";
 

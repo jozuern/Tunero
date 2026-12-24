@@ -136,6 +136,12 @@
                             Visibility="{Binding ShowIgnored, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
 
+            <!-- What the results above need in the BIOS, in one go -->
+            <v:BiosVisitView />
+
+            <!-- For who comes with a complaint and not with a check's name -->
+            <v:SymptomsView />
+
             <!-- Usage profile: decides recommendations and what counts; changes nothing by itself. After the findings: the verdict
                  comes first, the setting that shapes it follows. -->
             <ui:CardControl Padding="{StaticResource CardPadding}" Margin="0,24,0,0">

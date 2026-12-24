@@ -1,0 +1,130 @@
+using Optimizer.App.Services;
+using Optimizer.App.ViewModels;
+using Optimizer.App.Views;
+using Optimizer.Core.Catalog;
+using Optimizer.Core.Findings;
+using Optimizer.Core.Hardware;
+using Optimizer.Core.Search;
+
+namespace Optimizer.App.Tests;
+
+/// <summary>"Is something bothering you?": what the Overview shows for a symptom on a PC with canned results. Nothing on this PC is read.</summary>
+[Collection(nameof(ChangeGateCollection))]
+public sealed class SymptomCardTests : IDisposable
+{
+    private readonly WindowFixture _window = new();
+    private readonly string _language = Loc.Instance.Language;
+
+    private MainViewModel Vm => _window.Vm;
+
+    public void Dispose()
+    {
+        Loc.Instance.SetLanguage(_language);
+        _window.Dispose();
+    }
+
+    private static Finding Result(string id, FindingStatus status) => new() { Id = id, Kind = FindingKinds.FromId(id), Status = status, Impact = 2 };
+
+    private async Task Scan(params Finding[] results)
+    {
+        _window.Scan.Findings = _ => results;
+        await Vm.ScanCommand.ExecuteAsync(null);
+    }
+
+    private void Choose(string id) => Vm.SelectedSymptom = Vm.SymptomChoices.Single(c => c.Id == id);
+
+    [Fact]
+    public void ASymptomShowsThisPcsResultsFirst() => SingleThread.Run(async () =>
+    {
+        await Scan(Result("F14.overlays", FindingStatus.Info), Result("F13.lowRam", FindingStatus.Problem), Result("F23.throttling", FindingStatus.Ok),
+            Result("F20.vrr", FindingStatus.Unknown), Result("F25.wifiBand", FindingStatus.Problem));
+        Assert.Equal("", Vm.SelectedSymptom!.Id);
+        Assert.Null(Vm.Symptom);
+
+        Choose("gamesStutter");
+        var card = Vm.Symptom!;
+        // Problems before notes; the Wi-Fi has nothing to do with it.
+        Assert.Equal(["F13.lowRam", "F14.overlays"], card.Results.Select(r => r.Finding.Id));
+        Assert.Equal(Loc.Instance.Format("Symptom_Results", 2), card.ResultsText);
+        Assert.Equal(Loc.Instance.Format("Symptom_Passed", 1), card.PassedText);
+        Assert.NotNull(card.UnreadText);
+        // The same rows as in the lists above, so opening one marks it in both places.
+        Assert.All(card.Results, r => Assert.Contains(r, Vm.Findings));
+        Assert.Contains(card.Steps, s => s.Title == Loc.Instance["Bench_Title"]);
+
+        // A new scan brings new results and keeps the choice.
+        await Scan(Result("F13.lowRam", FindingStatus.Ok));
+        Assert.Equal("gamesStutter", Vm.SelectedSymptom!.Id);
+        Assert.Empty(Vm.Symptom!.Results);
+        Assert.Equal(Loc.Instance["Symptom_NoResults"], Vm.Symptom.ResultsText);
+
+        Choose("");
+        Assert.Null(Vm.Symptom);
+    });
+
+    [Fact]
+    public void ADesktopIsNotAskedAboutItsBattery() => SingleThread.Run(async () =>
+    {
+        await Scan();
+        Assert.DoesNotContain(Vm.SymptomChoices, c => c.Id == "batteryEmptiesFast");
+        _window.Scan.Hardware = p => p with { System = new SystemInfo("LENOVO", "82L5", [10], true, true, false) };
+        await Scan();
+        Assert.Contains(Vm.SymptomChoices, c => c.Id == "batteryEmptiesFast");
+    });
+
+    /// <summary>Every step opens its page, on the tab that has it.</summary>
+    [Fact]
+    public void EveryStepOpensItsPlace() => SingleThread.Run(async () =>
+    {
+        await Scan();
+        var opened = 0;
+        foreach (var symptom in CatalogData.Current.Symptoms.For(laptop: false))
+        {
+            Choose(symptom.Id);
+            var steps = symptom.Steps.Where(s => s.Kind is SymptomStepKind.Test or SymptomStepKind.Tool or SymptomStepKind.Page).ToList();
+            foreach (var step in steps)
+            {
+                var (page, title) = step.Kind == SymptomStepKind.Page
+                    ? (PageRegistry.Named(step.Id)!, Loc.Instance[PageRegistry.Named(step.Id)!.NameKey])
+                    : (PageRegistry.Named(SearchIndex.PageEntries.Single(e => e.TitleKey == step.Id).Page)!, Loc.Instance[step.Id]);
+                Vm.CurrentPage = Page.Overview;
+                Vm.Symptom!.Steps.First(s => s.Title == title).Open.Execute(null);
+                Assert.Equal(page.Id, Vm.CurrentPage);
+                if (step.Kind != SymptomStepKind.Page && page.Tabs is { } tabs && tabs.TabOf(step.Id) is { } tab) Assert.Equal(tab, tabs.Get(Vm));
+                opened++;
+            }
+        }
+        Assert.True(opened > 10);
+    });
+
+    [Fact]
+    public void TheSearchOpensASymptom() => SingleThread.Run(async () =>
+    {
+        await Scan(Result("F25.wifiBand", FindingStatus.Problem));
+        var asked = 0;
+        Vm.SymptomWanted += (_, _) => asked++;
+        Vm.CurrentPage = Page.Tools;
+        Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Symptom, "Overview", "highPing", "", "", 1, null), ""));
+        Assert.Equal((Page.Overview, "highPing", 1), (Vm.CurrentPage, Vm.SelectedSymptom!.Id, asked));
+        Assert.Equal("F25.wifiBand", Vm.Symptom!.Results.Single().Finding.Id);
+        // A symptom of a laptop's battery on a desktop says so instead of opening nothing.
+        Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Symptom, "Overview", "batteryEmptiesFast", "", "", 1, null), ""));
+        Assert.Equal(Loc.Instance["Symptom_LaptopOnly"], Vm.ResultText);
+    });
+
+    /// <summary>What people type leads to the symptom, in both languages.</summary>
+    [Theory]
+    [InlineData("en", "stutter", "gamesStutter")]
+    [InlineData("en", "high ping", "highPing")]
+    [InlineData("en", "blue screen", "crashes")]
+    [InlineData("de", "ruckeln", "gamesStutter")]
+    [InlineData("de", "pc laut", "loudOrHot")]
+    [InlineData("de", "bluescreen", "crashes")]
+    [InlineData("de", "akku schnell leer", "batteryEmptiesFast")]
+    public void TheSearchFindsASymptomByItsWords(string language, string query, string id)
+    {
+        Loc.Instance.SetLanguage(language);
+        var results = new SearchIndex(Optimizer.Core.Tweaks.TweakCatalog.Load(), CatalogData.Current).Search(query, 10);
+        Assert.Contains(results, r => r.Kind == SearchKind.Symptom && r.ItemId == id && r.Snippet.Length > 0);
+    }
+}

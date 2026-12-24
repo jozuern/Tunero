@@ -34,14 +34,18 @@ Wir lesen das CPU-Modell und die Microcode-Revision aus, die das BIOS lädt. Mod
 
 ## So behebst du es
 1. Öffne die Supportseite deines Mainboards ({{board}}).
+::: include supportPage
 ::: include recoveryKey 2 3
 ::: if min
-1. Installiere das neueste BIOS, das Microcode {{min}} und CSME-Firmware 19.0.0.1854v2.2 oder neuer nennt, und folge dabei der Anleitung des Herstellers [1].
+1. Lade das neueste BIOS, das Microcode {{min}} und CSME-Firmware 19.0.0.1854v2.2 oder neuer nennt [1].
 :::
 ::: ifnot min
-1. Installiere das neueste BIOS dafür und folge dabei der Anleitung des Herstellers [1].
+1. Lade das neueste BIOS dafür [1].
 :::
+::: include flash
 1. Installiere Windows-Updates, bis Windows 11 mindestens Build 26100.2314 anzeigt (Einstellungen > System > Info) [1].
+
+::: include noStart 5 6
 
 ## So prüfst du die Behebung
 Starte den Scan erneut. Der Microcode aus dem BIOS sollte {{min}} oder neuer sein.
@@ -51,3 +55,5 @@ Starte den Scan erneut. Der Microcode aus dem BIOS sollte {{min}} oder neuer sei
 2. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 3. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
 4. https://www.heise.de/en/news/Intel-Arrow-Lake-Another-round-of-BIOS-updates-follows-10215012.html
+5. https://www.asus.com/support/faq/1014276/
+6. https://www.asus.com/support/faq/1040820/

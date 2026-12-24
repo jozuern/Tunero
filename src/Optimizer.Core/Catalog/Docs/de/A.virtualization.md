@@ -29,7 +29,10 @@ Wir lesen aus Windows (WMI) aus, ob der Prozessor Virtualisierung unterstützt (
 
 ## So behebst du es
 ::: include recoveryKey 9 10
-1. Starte ins UEFI neu: **Einstellungen > System > Wiederherstellung**, neben **Erweiterter Start** auf **Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) **> Neu starten** [4].
+1. Starte ins BIOS neu: **Einstellungen > System > Wiederherstellung**, neben **Erweiterter Start** auf **Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) **> Neu starten** [4].
+::: if biosRestart
+   **Ins BIOS neu starten** auf der Seite **Tools** bringt dich direkt dorthin.
+:::
 ::: if biosKey
    Bei diesem PC kommst du auch hinein, wenn du beim Start **{{biosKey}}** drückst.
 :::
@@ -38,11 +41,15 @@ Wir lesen aus Windows (WMI) aus, ob der Prozessor Virtualisierung unterstützt (
 :::
 ::: if intel
 1. Schalte **Intel Virtualization Technology (VT-x)** ein, bei manchen Mainboards **Intel (VMX) Virtualization Technology** genannt, meist auf der CPU- oder Advanced-Seite [4].
+::: include menuPath Virtualization
 :::
 ::: ifnot intel
 1. Schalte **AMD Virtualization (AMD-V)** ein [4]. Viele Mainboards nennen es **SVM Mode** [7]. Sieht das Menü anders aus, suche nach „SVM“ oder „Virtualization“.
+::: include menuPath Virtualization
 :::
 1. Speichere und beende (meist **F10**).
+
+::: include noStart 11 12
 
 ## So prüfst du die Behebung
 Starte den Scan erneut. „Virtualisierung (Intel VT-x oder AMD-V) an“ sollte „Ja“ zeigen.
@@ -58,3 +65,5 @@ Starte den Scan erneut. „Virtualisierung (Intel VT-x oder AMD-V) an“ sollte 
 8. https://learn.microsoft.com/de-de/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity
 9. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 10. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
+11. https://www.asus.com/support/faq/1014276/
+12. https://www.asus.com/support/faq/1040820/

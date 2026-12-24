@@ -10,11 +10,11 @@ using Optimizer.Core.Tweaks;
 
 namespace Optimizer.Core.Search;
 
-public enum SearchKind { Tweak, Finding, DebloatApp, InstalledProgram, Service, ScheduledTask, StartupEntry, AppInstall, Tool, Setting, NotIncluded }
+public enum SearchKind { Tweak, Finding, DebloatApp, InstalledProgram, Service, ScheduledTask, StartupEntry, AppInstall, Tool, Setting, NotIncluded, Symptom }
 
 /// <param name="Page">The page key as the --page switch takes it (Tweaks, Network, Advisor, Overview and so on).</param>
 /// <param name="ItemId">What the page selects: a tweak or finding id (as --select takes it), a package, service or task
-/// name, a startup entry key, an installed program's key; for tools and settings the resource key of the card's title.</param>
+/// name, a startup entry key, an installed program's key; for tools and settings the resource key of the card's title; for a symptom its id.</param>
 /// <param name="Url">A page outside the app (docs/not-included.md for <see cref="SearchKind.NotIncluded"/>), else null.</param>
 public sealed record SearchResult(SearchKind Kind, string Page, string? ItemId, string Title, string Snippet, int Score, string? Url);
 

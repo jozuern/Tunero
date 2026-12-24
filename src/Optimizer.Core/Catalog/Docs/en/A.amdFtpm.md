@@ -29,9 +29,11 @@ The BIOS does not report a desktop AM4 AGESA version, so we use its date: releas
    Support page: {{supportUrl}}
 :::
 ::: include recoveryKey 3 4
-1. Update the BIOS as the manual describes. Do not turn the PC off during the update.
+::: include flash
 1. After the update, the BIOS settings are often reset: turn the fTPM, the memory profile (XMP or DOCP) and Secure Boot back on if needed.
 1. If no fixed BIOS exists for your board, AMD names a separate TPM module (dTPM) as the workaround. Check that the board supports one, and turn off BitLocker or device encryption or back up your data before you switch the TPM [1].
+
+::: include noStart 5 6
 
 ## How to check the fix
 Run the scan again. The AGESA version or BIOS date should be newer.
@@ -41,3 +43,5 @@ Run the scan again. The AGESA version or BIOS date should be newer.
 2. https://support.microsoft.com/en-us/windows/windows-11-system-requirements-86c11283-ea52-4782-9efd-7674389a7ba3
 3. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 4. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
+5. https://www.asus.com/support/faq/1014276/
+6. https://www.asus.com/support/faq/1040820/

@@ -43,8 +43,19 @@ public sealed class CatalogData
     public required LeftoverCatalog Leftovers { get; init; }
     public required DefenderExclusionCatalog DefenderExclusions { get; init; }
     public required RemoteToolCatalog RemoteTools { get; init; }
+    public required SymptomCatalog Symptoms { get; init; }
     public required Media.MediaImageCatalog MediaImages { get; init; }
     public required Media.MediaPresetCatalog MediaPresets { get; init; }
+
+    private HashSet<string>? _linkHosts;
+
+    /// <summary>
+    /// The hosts of the makers' pages in the catalog (support pages, drive tools, driver downloads): a button opens an
+    /// address that came with a result only when it is on one of them.
+    /// </summary>
+    public IReadOnlySet<string> LinkHosts => _linkHosts ??= Systems.Boards.SelectMany(b => new[] { b.SupportUrl, b.BoardUrl }).Concat(Systems.Systems.Select(s => s.SupportUrl))
+        .Concat(SsdFirmware.Rules.Select(r => r.ToolUrl)).Concat(KnownIssues.Downloads.Values).Concat(Findings.Checks.GpuDriverAgeCheck.DriverPages.Values)
+        .Where(u => u.Length > 0).Select(u => new Uri(u).Host).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     public static CatalogData Load() => new()
     {
@@ -70,9 +81,13 @@ public sealed class CatalogData
         Leftovers = Read<LeftoverCatalog>("leftovers.json"),
         DefenderExclusions = Read<DefenderExclusionCatalog>("defenderexclusions.json"),
         RemoteTools = Read<RemoteToolCatalog>("remotetools.json"),
+        Symptoms = Read<SymptomCatalog>("symptoms.json"),
         MediaImages = Read<Media.MediaImageCatalog>("mediaimages.json"),
         MediaPresets = Read<Media.MediaPresetCatalog>("mediapresets.json"),
     };
+
+    /// <summary>The words the pages explain: text like the labels, so <see cref="Docs.TermCatalog.Current"/> holds them, not a catalog.</summary>
+    internal static Docs.TermCatalog ReadTerms() => Read<Docs.TermCatalog>("terms.json");
 
     public static IEnumerable<string> ResourceNames(string prefix) =>
         typeof(CatalogData).Assembly.GetManifestResourceNames().Where(n => n.StartsWith(prefix, StringComparison.Ordinal));
@@ -296,20 +311,36 @@ public sealed class BiosCatalog
         return null;
     }
 
-    public BiosMenu? Find(string? vendor, string platform, string setting) =>
-        vendor is null ? null :
-        Menus.FirstOrDefault(m => m.Vendor == vendor && m.Setting == setting && m.Platform == platform) ??
-        Menus.FirstOrDefault(m => m.Vendor == vendor && m.Setting == setting && m.Platform == "*");
+    /// <param name="board">
+    /// The board's name as Windows reports it. A maker moves its menus from one series to the next, so an entry can name the
+    /// chipsets its manual is about; a board of another series gets the maker's oldest known path, marked as not checked.
+    /// </param>
+    public BiosMenu? Find(string? vendor, string platform, string setting, string? board = null) =>
+        vendor is null ? null : Best(vendor, platform, setting, board) ?? Best(vendor, "*", setting, board);
+
+    private BiosMenu? Best(string vendor, string platform, string setting, string? board)
+    {
+        var known = Menus.Where(m => m.Vendor == vendor && m.Setting == setting && m.Platform == platform).ToList();
+        return known.FirstOrDefault(m => m.Chipsets.Count > 0 && m.Fits(board)) ?? known.FirstOrDefault(m => m.Chipsets.Count == 0)
+            ?? (known.LastOrDefault() is { } other ? other with { Verified = false } : null);
+    }
 }
 
-public sealed class BiosMenu
+/// <summary>Where one maker's BIOS has a setting: menu &gt; menu &gt; item = value.</summary>
+public sealed record BiosMenu
 {
     public string Vendor { get; init; } = "";
     public string Platform { get; init; } = "";
     public string Setting { get; init; } = "";
+
+    /// <summary>The chipsets the manual in <see cref="Sources"/> is about ("X870"); empty: every board of the platform.</summary>
+    public List<string> Chipsets { get; init; } = [];
     public string Path { get; init; } = "";
     public string ProfileName { get; init; } = "";
     public bool Verified { get; init; }
+    public List<string> Sources { get; init; } = [];
+
+    public bool Fits(string? board) => Chipsets.Count == 0 || board is not null && Chipsets.Any(c => board.Contains(c, StringComparison.OrdinalIgnoreCase));
 }
 
 public sealed class StorageCatalog
@@ -339,9 +370,22 @@ public sealed class SsdFirmwareCatalog
     public string Checked { get; init; } = "";
     public List<SsdFirmwareRule> Rules { get; init; } = [];
 
+    /// <summary>The program of a maker for every drive of theirs, faulty firmware or not.</summary>
+    public List<DriveTool> Tools { get; init; } = [];
+
+    public DriveTool? ToolFor(string drive) => Tools.FirstOrDefault(t => RegexCache.Get(t.Model).IsMatch(drive.Trim()));
+
     /// <summary>The rules for a drive, whatever firmware it runs.</summary>
     public IEnumerable<SsdFirmwareRule> For(Hardware.PhysicalDisk disk) =>
         Rules.Where(r => RegexCache.Get(r.Model) is var model && (model.IsMatch(disk.Model.Trim()) || model.IsMatch(disk.FriendlyName.Trim())));
+}
+
+public sealed class DriveTool
+{
+    /// <summary>A pattern for the drive's name.</summary>
+    public required string Model { get; init; }
+    public required string Tool { get; init; }
+    public required string ToolUrl { get; init; }
 }
 
 public enum SsdFaultSeverity { Failure, Wear, DataErrors, Crash, Hang }

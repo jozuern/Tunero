@@ -58,6 +58,10 @@ Wir lesen den Firmware-Typ (UEFI oder Legacy), den Secure-Boot-Status, die TPM-V
 ## So behebst du es
 ::: if boardFirmware
 **BIOS des Mainboards:** nur wenn Vanguard eine Einschränkung meldet oder du auf Nummer sicher gehen willst: Installiere das neueste BIOS von der Supportseite deines {{board}}. Prüfe danach, ob IOMMU, Secure Boot und TPM noch an sind, denn ein Update kann die Einstellungen zurücksetzen [20].
+::: if supportUrl
+
+Supportseite: {{supportUrl}}
+:::
 :::
 ::: if pawnIo
 1. **PawnIO:** Aktualisiere es auf der Seite Installieren & aktualisieren auf 2.1.0 oder neuer oder entferne es unter Einstellungen > Apps > Installierte Apps und starte neu. Starte den Anti-Cheat von FACEIT vor einem Match einmal, dann siehst du, ob er den Treiber annimmt [17]. Die Schritte darunter gelten nur für fehlende Sicherheitsfunktionen.
@@ -91,13 +95,16 @@ UEFI-Start, Secure Boot und TPM 2.0 sind an. Welche Anti-Cheats installiert sind
 :::
 ::: if biosStep
 ::: include recoveryKey 15 16
+::: include openBios
 :::
 ::: if missing_uefi
 ::: if mbr
 1. **UEFI und GPT:** Sichere jetzt deine Dateien: Der nächste Befehl ändert die Aufteilung des Systemlaufwerks. Prüfe es in einer Eingabeaufforderung, die du als Administrator öffnest, mit `mbr2gpt /validate /allowFullOS` und wandle es danach mit `mbr2gpt /convert /allowFullOS` um. Ist das Laufwerk verschlüsselt, muss der Schutz dafür angehalten sein. Stelle das BIOS danach auf reines UEFI (CSM aus), sonst startet Windows nicht [12].
+::: include menuPath Csm
 :::
 ::: ifnot mbr
 1. **UEFI:** Schalte im BIOS **CSM** (Legacy-Start) ab, damit der PC im reinen UEFI-Modus startet.
+::: include menuPath Csm
 :::
 :::
 ::: if unread_uefi
@@ -105,18 +112,27 @@ UEFI-Start, Secure Boot und TPM 2.0 sind an. Welche Anti-Cheats installiert sind
 :::
 ::: if missing_secureBoot
 1. **Secure Boot:** Stelle im BIOS auf der Seite für Start oder Sicherheit Secure Boot auf **Enabled** (bei ASUS-Mainboards: OS Type **Windows UEFI mode**). Manche Mainboards brauchen vorher „Install default Secure Boot keys“.
+::: include menuPath SecureBoot
 :::
 ::: if unread_secureBoot
 1. **Secure Boot (nicht lesbar):** Drücke Win+R und starte `msinfo32`. Bei „Sicherer Startzustand“ sollte „Ein“ stehen. Ist er aus, schalte Secure Boot im BIOS auf der Seite für Start oder Sicherheit ein.
+::: include menuPath SecureBoot
 :::
 ::: if missing_tpm2
 1. **TPM 2.0:** Schalte im BIOS **Intel PTT** oder **AMD fTPM** ein, oft unter „Security“ oder „Trusted Computing“ [5].
+::: include menuPath Tpm
 :::
 ::: if unread_tpm2
 1. **TPM 2.0 (nicht lesbar):** Drücke Win+R und starte `tpm.msc`. Dort sollte stehen, dass das TPM einsatzbereit ist, und als Spezifikationsversion 2.0. Wenn nicht, schalte im BIOS **Intel PTT** oder **AMD fTPM** ein [5].
+::: include menuPath Tpm
 :::
 ::: if virtualizationStep
 1. **Virtualisierung:** Schalte im BIOS **Intel Virtualization Technology (VT-x)** oder **SVM Mode** (AMD) ein. Speicherintegrität und VBS brauchen sie [6][13].
+::: include menuPath Virtualization
+:::
+::: if missing_iommu
+1. **IOMMU:** Schalte im BIOS **VT-d** (Intel), **IOMMU** oder **AMD-Vi** (AMD) ein [5].
+::: include menuPath Iommu
 :::
 ::: if missing_hvci
 1. **Speicherintegrität und VBS:** Windows-Sicherheit > Gerätesicherheit > **Details zur Kernisolierung** > **Speicherintegrität**, danach neu starten [13][14]. Die Speicherintegrität ist eine Funktion von VBS, damit schaltest du also auch VBS ein [14]. Manche Treiber vertragen sich nicht mit der Speicherintegrität und können Fehler oder selten einen Bluescreen verursachen [14].
@@ -126,6 +142,14 @@ Fragt ein Spiel nach der **Speicherintegrität**: Ob sie an ist, hat Windows uns
 :::
 ::: if unread_iommu
 Fragt ein Spiel nach **IOMMU**: Ob sie an ist, sagt Windows nicht sicher. Im BIOS heißt sie **VT-d** (Intel), **IOMMU** oder **AMD-Vi** (AMD) und muss eingeschaltet sein [5].
+::: if menuIommu
+
+Auf deinem {{board}}: **{{menuIommu}}**.
+:::
+:::
+::: if biosStep
+
+::: include noStart 21 22
 :::
 
 ## So prüfst du die Behebung
@@ -152,3 +176,5 @@ Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv�
 18. https://www.riotgames.com/en/news/vanguard-security-update-motherboard
 19. https://docs.kernel.org/arch/x86/iommu.html
 20. https://support.riotgames.com/en-us/riot/support-tools/enabling-iommu
+21. https://www.asus.com/support/faq/1014276/
+22. https://www.asus.com/support/faq/1040820/

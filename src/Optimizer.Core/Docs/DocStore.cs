@@ -40,6 +40,9 @@ public static class DocHeadings
         ["de"] = ["Was du tun kannst", "So prüfst du es"],
     };
 
+    /// <summary>The headings the steps of a result can stand under, whatever its state: one of them is on the page it shows.</summary>
+    public static IReadOnlyCollection<string> Steps(string lang) => [FindingRequired[lang][3], NoteShown[lang][0]];
+
     /// <summary>The one sentence a page has where a result asks for nothing: a passed check then goes without the section.</summary>
     public static readonly IReadOnlyDictionary<string, string> NothingToDo = new Dictionary<string, string> { ["en"] = "Nothing to do.", ["de"] = "Nichts zu tun." };
 
@@ -141,19 +144,21 @@ public static partial class DocStore
     /// <summary>
     /// Text several pages share word for word (the recovery key step before a BIOS change) stands once, in
     /// "shared.&lt;name&gt;.md": "::: include recoveryKey 3 4" puts it there and gives its marks [$1] and [$2] the page's
-    /// own source numbers. Done when a page is read, so the lint sees the text the reader sees.
+    /// own source numbers. "::: include menuPath SecureBoot" puts the word in for $name, so one text serves every setting.
+    /// Done when a page is read, so the lint sees the text the reader sees.
     /// </summary>
     private static string Include(string text, string lang) =>
         IncludeRegex().Replace(text, m =>
         {
             var shared = Shared(m.Groups[1].Value, lang);
             var numbers = m.Groups[2].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            return SharedSourceRegex().Replace(shared, s => $"[{numbers[int.Parse(s.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) - 1]}]");
+            shared = SharedSourceRegex().Replace(shared, s => $"[{numbers[int.Parse(s.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) - 1]}]");
+            return m.Groups[3].Success ? shared.Replace("$name", m.Groups[3].Value, StringComparison.Ordinal) : shared;
         });
 
     private static string Shared(string name, string lang) => CatalogData.ReadResourceText($"Catalog.Docs.{lang}.shared.{name}.md").Replace("\r\n", "\n").Trim();
 
-    [GeneratedRegex(@"^::: include (\w+)((?: \d+)*)[ \t]*$", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^::: include (\w+)((?: \d+)*)(?: ([A-Za-z]\w*))?[ \t]*$", RegexOptions.Multiline)]
     private static partial Regex IncludeRegex();
 
     [GeneratedRegex(@"\[\$(\d)\]")]

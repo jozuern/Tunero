@@ -769,6 +769,9 @@ public class CheckEdgeCaseTests
     [Fact]
     public void QuadroGetsNoBiosAdvice()
     {
+        // Only the owner of one of the four cards reads about their firmware update.
+        foreach (var (card, update) in new[] { ("RTX 3060 Ti", "yes"), ("RTX 3070", "yes"), ("RTX 3090", "yes"), ("RTX 3070 Ti", ""), ("RTX 3080 Laptop GPU", ""), ("RTX 3060", ""), ("RTX 5080", "") })
+            Assert.Equal(update, One(new RebarCheck(), P(p => p with { Gpus = [TestData.Gpu($"NVIDIA GeForce {card}", Vendor.Nvidia, 256L << 20)] })).Params["cardUpdate"]);
         var f = One(new RebarCheck(), P(p => p with { Gpus = [TestData.Gpu("NVIDIA Quadro RTX 5000", Vendor.Nvidia, 256L << 20)] }));
         Assert.Equal((FindingStatus.Unsupported, "unsupported"), (f.Status, f.Variant));
     }

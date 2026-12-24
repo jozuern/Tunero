@@ -1,0 +1,3 @@
+::: if supportUrl
+   Supportseite: {{supportUrl}}
+:::

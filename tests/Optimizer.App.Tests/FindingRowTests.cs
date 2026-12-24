@@ -22,10 +22,9 @@ public sealed class FindingRowTests
         var fix = RuntimeFixes.NvidiaFrameCap(141);
         Assert.Equal(Loc.Instance["Fix_Apply"], Row(FindingStatus.Info, fix, fix).ActionText);
         Assert.Equal(Loc.Instance["Fix_Apply"], Row(FindingStatus.Problem, fix, fix).ActionText);
-        // Not allowed in this profile: the caller hands over no fix, and the row has no button.
-        Assert.Null(Row(FindingStatus.Info, fix, null).ActionText);
-        Assert.Null(Row(FindingStatus.Info, null, TweakCatalog.Current.Tweaks.First(t => t.IsBatchSafe && !t.Hidden)).ActionText);
-        Assert.Null(Row(FindingStatus.Ok, null, null).ActionText);
+        // Not allowed in this profile: the caller hands over no fix, and the row has no Fix button.
+        foreach (var row in new[] { Row(FindingStatus.Info, fix, null), Row(FindingStatus.Info, null, TweakCatalog.Current.Tweaks.First(t => t.IsBatchSafe && !t.Hidden)), Row(FindingStatus.Ok, null, null) })
+            Assert.Equal((null, null, false), (row.ActionText, row.RowActionText, row.HasRowAction));
     }
 
     /// <summary>A button that only opens a page goes without the accent: it was the one filled button on the Overview, on a note rated 1.</summary>
@@ -34,9 +33,9 @@ public sealed class FindingRowTests
     {
         var opens = new FindingItemViewModel(new Finding { Id = "F16.startupPrograms", Kind = FindingKind.Finding, Status = FindingStatus.Info, Impact = 1 }, "en", null);
         Assert.Equal(Loc.Instance["Fix_OpenPage"], opens.ActionText);
-        Assert.True(opens.OnlyOpensPage);
+        Assert.True(opens.OnlyLeads);
         var fix = RuntimeFixes.NvidiaFrameCap(141);
-        Assert.False(Row(FindingStatus.Problem, fix, fix).OnlyOpensPage);
+        Assert.False(Row(FindingStatus.Problem, fix, fix).OnlyLeads);
     }
 
     private static Finding Result(string id, FindingStatus status, string? variant = null, int? impact = 3, params string[] effects) =>
@@ -107,9 +106,11 @@ public sealed class FindingRowTests
         foreach (var entry in Optimizer.Core.Catalog.CatalogData.Current.Guide.Entries.Where(e => e.Next?.Page is not null))
         {
             Assert.True(Enum.TryParse<Page>(entry.Next!.Page, out var page), $"{entry.Id}: no page {entry.Next.Page}");
-            Assert.Equal(page, FindingItemViewModel.PageFor(new Finding { Id = entry.Id, Kind = FindingKind.Finding, Status = FindingStatus.Problem, Variant = entry.Variant }));
+            var next = new FindingItemViewModel(new Finding { Id = entry.Id, Kind = FindingKind.Finding, Status = FindingStatus.Problem, Variant = entry.Variant }, "en").NextStep;
+            Assert.Equal((StepKind.Page, page), (next!.Kind, next.Page));
         }
     }
+
     /// <summary>The results of the group Protection carry no rating, and lead to the page of this app that has the next step.</summary>
     [Theory]
     [InlineData(UnusualAutostartCheck.Id, Page.Startup)]
@@ -118,9 +119,9 @@ public sealed class FindingRowTests
     public void AProtectionResultOpensThePageWithItsNextStep(string id, Page page)
     {
         var row = new FindingItemViewModel(new Finding { Id = id, Kind = FindingKind.Protection, Status = FindingStatus.Info }, "en");
-        Assert.Equal((page, (int?)null), (row.OpensPage, row.Rating));
+        Assert.Equal((page, (int?)null), (row.NextStep?.Page, row.Rating));
         Assert.True(row.CanIgnore);
-        Assert.Null(new FindingItemViewModel(new Finding { Id = id, Kind = FindingKind.Protection, Status = FindingStatus.Ok }, "en").OpensPage);
+        Assert.Null(new FindingItemViewModel(new Finding { Id = id, Kind = FindingKind.Protection, Status = FindingStatus.Ok }, "en").NextStep);
     }
 
     /// <summary>Several groups of leftovers can be listed at once: each title names its own, in the language of the window.</summary>

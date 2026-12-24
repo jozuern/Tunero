@@ -60,6 +60,14 @@ public sealed class GpuDriverAgeCheck : IFindingCheck
 
     private readonly Func<DateTime> _today;
 
+    /// <summary>Where each maker offers its graphics drivers.</summary>
+    internal static readonly IReadOnlyDictionary<Vendor, string> DriverPages = new Dictionary<Vendor, string>
+    {
+        [Vendor.Nvidia] = "https://www.nvidia.com/en-us/drivers/",
+        [Vendor.Amd] = "https://www.amd.com/en/support/download/drivers.html",
+        [Vendor.Intel] = "https://www.intel.com/content/www/us/en/support/detect.html",
+    };
+
     /// <param name="today">Clock for tests; default: the local date.</param>
     public GpuDriverAgeCheck(Func<DateTime>? today = null) => _today = today ?? (() => DateTime.Today);
 
@@ -91,13 +99,7 @@ public sealed class GpuDriverAgeCheck : IFindingCheck
                 Params = new Dictionary<string, string>
                 {
                     ["gpu"] = g.Name,
-                    ["vendorUrl"] = g.Vendor switch
-                    {
-                        Vendor.Nvidia => "https://www.nvidia.com/en-us/drivers/",
-                        Vendor.Amd => "https://www.amd.com/en/support/download/drivers.html",
-                        Vendor.Intel => "https://www.intel.com/content/www/us/en/support/detect.html",
-                        _ => "",
-                    },
+                    ["vendorUrl"] = DriverPages.GetValueOrDefault(g.Vendor, ""),
                 },
             };
         }
@@ -119,7 +121,7 @@ public sealed class GpuDriverAgeCheck : IFindingCheck
 /// Advisor: Resizable BAR. Unsupported GPU family -> "Unsupported", never BIOS advice. Laptops get no BIOS
 /// advice either: an inactive BAR is information there (variant "laptop"), only the laptop maker can add support.
 /// </summary>
-public sealed class RebarCheck : IPhysicalHardwareCheck
+public sealed partial class RebarCheck : IPhysicalHardwareCheck
 {
     public const string Id = "A.rebar";
 
@@ -167,7 +169,7 @@ public sealed class RebarCheck : IPhysicalHardwareCheck
             else { status = FindingStatus.Problem; variant = "off"; }
 
             var vendor = c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer);
-            var menu = c.Bios.Find(vendor, BiosPlatform(p.Cpu), "rebar");
+            var menu = c.Bios.Find(vendor, BiosPlatform(p.Cpu), "rebar", p.Firmware?.BoardProduct);
             yield return new Finding
             {
                 Id = Id,
@@ -195,12 +197,17 @@ public sealed class RebarCheck : IPhysicalHardwareCheck
                     ["board"] = p.Firmware?.Board ?? "",
                     ["menuPath"] = menu?.Path ?? "",
                     ["menuUnverified"] = menu is { Verified: false } ? "yes" : "",
+                    ["cardUpdate"] = NeedsCardUpdate().IsMatch(g.Name) ? "yes" : "",
                     ["mbr"] = p.Firmware?.SystemDiskPartitionStyle == PartitionStyle.Mbr ? "yes" : "",
                     ["laptop"] = p.IsLaptop ? "yes" : "",
                 },
             };
         }
     }
+
+    /// <summary>The four desktop cards that NVIDIA says may need new firmware first (A.rebar, source 1).</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"RTX 30(?:60 Ti|[789]0)\b(?! Ti| Laptop)")]
+    private static partial System.Text.RegularExpressions.Regex NeedsCardUpdate();
 
     /// <summary>Platform key for bios.json rebar entries: "intel", "amd" or "*" (Find falls back to "*").</summary>
     public static string BiosPlatform(CpuInfo? cpu) => cpu?.Vendor switch

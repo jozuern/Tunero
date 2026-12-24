@@ -38,6 +38,9 @@ internal sealed record WindowSystem
     /// <summary>How links open and how the update and the uninstall start programs.</summary>
     public required Launch Launch { get; init; }
 
+    /// <summary>The makers' programs a result can lead to; null for one that is not installed.</summary>
+    public required Func<Core.Findings.GuideProgram, ProgramStart?> FindProgram { get; init; }
+
     /// <summary>Another Tunero uses the data folder (the uninstall asks).</summary>
     public required Func<bool> OtherCopyRuns { get; init; }
 
@@ -80,6 +83,7 @@ internal sealed record WindowSystem
             CheckRelease = UpdateService.CheckGitHubAsync,
             Update = new UpdateSteps(),
             Launch = new Launch(),
+            FindProgram = GuidePrograms.Find,
             OtherCopyRuns = Program.OtherCopyHoldsDataFolder,
             PawnIoInstalled = () => Optimizer.Core.Tools.Sensors.PawnIoInstalled,
             MediaCatalog = InstallMediaSystem.CatalogSource(services),
