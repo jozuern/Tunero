@@ -29,7 +29,7 @@ Windows meldet, dass ein Teil seines Schutzes Aufmerksamkeit braucht.
 :::
 
 ## Warum das wichtig ist
-Der Virenschutz prüft Dateien, bevor sie laufen, die Firewall hält Fremde im Netzwerk draußen, und die Benutzerkontensteuerung fragt nach, bevor ein Programm Administratorrechte bekommt, was Schadcode Grenzen setzt [2]. Auf einem frischen Windows ist alles davon an. Aus geht es, wenn die Testversion eines Virenschutzprogramms abläuft, wenn ein Tweak-Skript es abschaltet oder wenn Schadsoftware das tut.
+Der Virenschutz prüft Dateien, bevor sie laufen, die Firewall wehrt Zugriffe von Fremden im Netzwerk ab, und die Benutzerkontensteuerung fragt nach, bevor ein Programm Administratorrechte bekommt, was Schadcode Grenzen setzt [2]. Auf einem frischen Windows ist alles davon an. Das ändert sich, wenn die Testversion eines Virenschutzprogramms abläuft oder wenn ein Tweak-Skript oder Schadsoftware etwas davon abschaltet.
 
 ## Wie wir es erkennen
 Wir fragen das Windows-Sicherheitscenter, den Dienst hinter der App Windows-Sicherheit, einmal für jede Art von Schutz [1]. Er antwortet für das Programm, das die Aufgabe übernimmt, egal ob es von Microsoft ist. „Braucht Aufmerksamkeit“ ist sein Urteil, nicht unseres: Laut Microsoft kann der Computer dann gefährdet sein [3]. Läuft der Dienst nicht, ist die Antwort unbekannt und nie „aus“. Ein Virenschutzprogramm, das sich gerade aktualisiert, kann für ein paar Minuten gemeldet werden.
@@ -39,7 +39,7 @@ Wir fragen das Windows-Sicherheitscenter, den Dienst hinter der App Windows-Sich
 Nichts zu tun.
 :::
 ::: status Unknown,Unsupported,Info
-Öffne Windows-Sicherheit über das Startmenü. Jeder Bereich sollte ein grünes Häkchen haben. Zeigt die App nichts an, sagt dir das Ergebnis über Hinterlassenschaften anderer Tools, ob ihr Dienst abgeschaltet wurde.
+Öffne Windows-Sicherheit über das Startmenü. Jeder Bereich sollte ein grünes Häkchen haben. Zeigt die App nichts an, sagt dir das Ergebnis „Was andere Tools hinterlassen haben“, ob ihr Dienst abgeschaltet wurde.
 :::
 ::: status Problem
 Scanne zuerst noch einmal, wenn dein Virenschutz gerade aktualisiert wurde oder der PC eben erst gestartet ist.
@@ -55,7 +55,7 @@ Scanne zuerst noch einmal, wenn dein Virenschutz gerade aktualisiert wurde oder 
 ::: if updates
 **Updates:** Öffne Einstellungen > Windows Update. Oben steht, wenn eine Richtlinie die Updates verwaltet.
 :::
-Ist ein Schalter gesperrt oder geht er von selbst wieder aus, dann sieh nach, ob dieser Scan ein Ergebnis über Hinterlassenschaften anderer Tools hat. Ein Schalter, der immer wieder ausgeht, kann auch auf Schadsoftware hindeuten: Starte eine vollständige Überprüfung in Windows-Sicherheit.
+Ist ein Schalter gesperrt oder geht er von selbst wieder aus, dann sieh nach, ob dieser Scan das Ergebnis „Was andere Tools hinterlassen haben“ zeigt. Ein Schalter, der immer wieder ausgeht, kann auch auf Schadsoftware hindeuten: Starte eine vollständige Überprüfung in Windows-Sicherheit.
 :::
 
 ## So prüfst du die Behebung

@@ -10,13 +10,13 @@ Die NVIDIA App speichert das DLSS-Modell, das sie erzwingt, in den Profilen des 
 Die Modelle von DLSS 4.5 nutzen ein Zahlenformat (FP8), das diese Karten nicht direkt berechnen können. Laut NVIDIA kosten sie dort mehr Leistung, und wer so eine Karte hat, bleibt womöglich lieber bei Modell K [1].
 
 ## Belege
-TechSpot hat Modell M und Modell K auf einer GeForce RTX 3090 in drei Spielen verglichen: 10 bis 26 % weniger FPS in 4K und 6 bis 17 % weniger in 1440p. Für diese Karten empfiehlt der Artikel K [2]. Ob die NVIDIA App den geänderten Wert sofort anzeigt, ist auf so einer Karte noch nicht bestätigt. Deshalb trägt die Behebung das Abzeichen „Vorschau“.
+TechSpot hat Modell M und Modell K auf einer GeForce RTX 3090 in drei Spielen verglichen: Mit Modell M waren es 10 bis 26 % weniger FPS in 4K und 6 bis 17 % weniger in 1440p. Für diese Karten empfiehlt der Artikel K [2]. Ob die NVIDIA App den geänderten Wert sofort anzeigt, ist auf so einer Karte noch nicht bestätigt. Deshalb trägt die Behebung das Abzeichen „Vorschau“.
 
 ## Nachteile & Risiken
 Modell K zeigt in manchen Szenen mehr Schlieren und Flimmern als die neueren Modelle [2]. Ein laufendes Spiel behält sein Modell, bis es neu startet.
 
 ## Wann du es nicht nutzen solltest
-Wenn dir das Bild des neueren Modells gefällt und die Bildrate hoch genug ist, oder auf RTX 40 und neuer, wo der Verlust klein ist [2].
+Wenn dir das Bild des neueren Modells gefällt und die Framerate hoch genug ist, oder auf RTX 40 und neuer, wo der Verlust klein ist [2].
 
 ## Quellen
 1. https://www.nvidia.com/en-us/geforce/news/dlss-4-5-super-resolution-available-now/

@@ -2,7 +2,7 @@
 
 ## Zusammenfassung
 ::: status Problem
-Ein installierter Anti-Cheat ({{antiCheats}}) braucht etwas, das auf diesem PC aus ist oder fehlt: {{missing}}. Vorher starten seine Spiele nicht.
+Ein installierter Anti-Cheat ({{antiCheats}}) braucht etwas, das auf diesem PC aus ist oder fehlt: {{missing}}. Solange das so ist, starten seine Spiele nicht.
 :::
 ::: status Info
 ::: variant sometimes
@@ -129,7 +129,7 @@ Fragt ein Spiel nach **IOMMU**: Ob sie an ist, sagt Windows nicht sicher. Im BIO
 :::
 
 ## So prüfst du die Behebung
-Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv“ zeigen, TPM 2.0 und IOMMU „Verfügbar“ („Unbekannt“ ist dort kein Problem). Die Fehlercode-Seite des Anti-Cheats nennt die genaue Anforderung, die er prüft.
+Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv“ zeigen, beim TPM sollte 2.0 stehen und bei IOMMU „Verfügbar“ („Unbekannt“ ist dort kein Problem). Die Fehlercode-Seite des Anti-Cheats nennt die genaue Anforderung, die er prüft.
 
 ## Quellen
 1. https://support.riotgames.com/riot/performance/vanguard-security-requirements

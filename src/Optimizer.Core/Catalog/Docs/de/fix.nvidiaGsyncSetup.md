@@ -1,7 +1,7 @@
 # G-SYNC-Einrichtung: V-Sync an und ein FPS-Limit
 
 ## Zusammenfassung
-Schaltet V-Sync im NVIDIA-Treiber ein und begrenzt die Bildrate auf 3 FPS unter der Refresh-Rate des G-SYNC-Monitors. So bleiben Spiele im G-SYNC-Bereich. Rückgängig machen nimmt beides zurück.
+Schaltet V-Sync im NVIDIA-Treiber ein und begrenzt die Framerate auf 3 FPS unter der Refresh-Rate des G-SYNC-Monitors. So bleiben Spiele im G-SYNC-Bereich. Rückgängig machen nimmt beides zurück.
 
 ## So funktioniert es
 NVIDIA speichert Treibereinstellungen in Profilen: einem globalen und einem pro Spiel. Tunero schreibt zwei dokumentierte Einstellungen über NVIDIAs Schnittstelle für Treibereinstellungen in das globale Profil [1][2]: „Vertical Sync“ auf an und „Frame Rate Limiter“ auf 3 FPS unter der Refresh-Rate. Spiele mit eigenem Wert in ihrem Profil behalten ihn. Rückgängig machen stellt den vorherigen Zustand wieder her, beides zusammen.

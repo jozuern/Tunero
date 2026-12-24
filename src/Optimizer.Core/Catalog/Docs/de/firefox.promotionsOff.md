@@ -1,10 +1,10 @@
 # Mozilla Firefox: keine Tipps und Eigenwerbung
 
 ## Zusammenfassung
-Firefox empfiehlt keine Erweiterungen und Funktionen mehr, zeigt keine Begrüßung und keine Firefox-Tipps in der Adressleiste und blendet in den Einstellungen „More from Mozilla“ aus.
+Firefox empfiehlt keine Erweiterungen und Funktionen mehr, zeigt keine Begrüßung und keine Firefox-Tipps in der Adressleiste und blendet in den Einstellungen „Mehr von Mozilla“ aus.
 
 ## So funktioniert es
-Firefox zeigt Hinweise, die nichts mit der geöffneten Webseite zu tun haben: Empfehlungen für Erweiterungen und Funktionen, Vorschläge in der Adressleiste, Begrüßungen für neue Profile und Infos zu anderen Produkten von Mozilla [1]. Die Richtlinie UserMessaging schaltet jede Art einzeln ab. Tunero schaltet ExtensionRecommendations, FeatureRecommendations, UrlbarInterventions und MoreFromMozilla aus, SkipOnboarding ein und sperrt die Auswahl [1]. Die Richtlinie gibt es seit Firefox 75, den Teil für „More from Mozilla“ seit Firefox 98 [1]. Firefox wendet seine Richtlinien beim Start an [2]. Starte den Browser danach also neu.
+Firefox zeigt Hinweise, die nichts mit der geöffneten Webseite zu tun haben: Empfehlungen für Erweiterungen und Funktionen, Vorschläge in der Adressleiste, Begrüßungen für neue Profile und Infos zu anderen Produkten von Mozilla [1]. Die Richtlinie UserMessaging schaltet jede Art einzeln ab. Tunero schaltet ExtensionRecommendations, FeatureRecommendations, UrlbarInterventions und MoreFromMozilla aus, SkipOnboarding ein und sperrt die Auswahl [1]. Die Richtlinie gibt es seit Firefox 75, den Teil für „Mehr von Mozilla“ seit Firefox 98 [1]. Firefox wendet seine Richtlinien beim Start an [2]. Starte den Browser danach also neu.
 
 ## Warum es helfen kann
 Weniger Einblendungen und Hinweise beim Surfen. Framerate und Latenz ändern sich nicht.

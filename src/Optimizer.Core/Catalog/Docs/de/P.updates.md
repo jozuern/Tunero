@@ -56,7 +56,7 @@ Nichts zu tun.
 Updates sind außerdem bis {{until}} pausiert. Setze sie zuerst unter Einstellungen > Windows Update fort, sonst wird bis dahin nichts installiert.
 :::
 1. Öffne Einstellungen > Windows Update und wähle **Nach Updates suchen**. War der PC lange aus, reicht das.
-2. Steht dort, dass deine Organisation die Updates verwaltet, obwohl das dein eigener PC ist, dann sieh nach, ob dieser Scan ein Ergebnis über Hinterlassenschaften anderer Tools hat. Es nennt die Einstellung und kann sie zurücksetzen.
+2. Steht dort, dass deine Organisation die Updates verwaltet, obwohl das dein eigener PC ist, dann sieh nach, ob dieser Scan das Ergebnis „Was andere Tools hinterlassen haben“ zeigt. Es nennt die Einstellung und kann sie zurücksetzen.
 3. Scheitert ein Update jedes Mal, dann schaffe Platz auf dem Windows-Laufwerk und nutze **Windows Update reparieren** auf der Seite **Tools**.
 4. Hilft das nicht, installiert Einstellungen > System > Wiederherstellung > „Probleme mittels Windows Update beheben“ Windows neu, deine Dateien, Apps und Einstellungen bleiben erhalten [3].
 :::

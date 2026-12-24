@@ -6,7 +6,7 @@
 Ein Gerät hat keinen funktionierenden Treiber: {{names}}. Bis es einen hat, funktioniert es nicht oder nur teilweise.
 :::
 ::: ifnot one
-{{count}} Geräte haben keinen funktionierenden Treiber: {{names}}. Bis dahin funktionieren sie nicht oder nur teilweise.
+{{count}} Geräte haben keinen funktionierenden Treiber: {{names}}. Bis sie einen haben, funktionieren sie nicht oder nur teilweise.
 :::
 :::
 ::: variant failed
@@ -29,7 +29,7 @@ Wir konnten die Geräteliste nicht lesen und wissen deshalb nicht, ob jedes Ger�
 ## Warum das wichtig ist
 Ohne Treiber weiß Windows nicht, wie es ein Gerät benutzen soll. Nach einer Neuinstallation trifft das oft Netzwerk, Bluetooth, Ton oder Teile des Mainboards, und der Geräte-Manager markiert sie mit einem gelben Zeichen.
 ::: if virtual
-Eines der Geräte hat ein Programm angelegt, es ist keine Hardware. Solche Reste schaden meist nicht.
+Eines der Geräte stammt von einem Programm und ist keine Hardware. Solche Reste schaden meist nicht.
 :::
 
 ## Wie wir es erkennen

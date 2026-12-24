@@ -10,7 +10,7 @@ Tunero kopiert den eingebauten Plan „Höchstleistung“, gibt der Kopie einen 
 In Spielen mit ungleichmäßiger Last muss der Prozessor nicht bei jeder Lastspitze erst hochtakten. Das kann die Frametimes etwas glätten.
 
 ## Belege
-Gegenüber „Ausbalanciert“ sind die Unterschiede auf einem aktuellen Desktop meist klein, oft innerhalb der Messschwankung. Vom Energiesparmodus aus hängt der Gewinn vom Prozessor und vom Spiel ab.
+Gegenüber „Ausbalanciert“ sind die Unterschiede auf einem aktuellen Desktop meist klein, oft innerhalb der Messschwankung. Kommst du vom Plan „Energiesparmodus“, hängt der Gewinn vom Prozessor und vom Spiel ab.
 
 ## Nachteile & Risiken
 Im Leerlauf höherer Verbrauch und höhere Temperatur. Die Einstellung „Energiemodus“ gibt es nur mit „Ausbalanciert“ oder davon abgeleiteten Plänen, sie verschwindet also, solange dieser Plan aktiv ist [3]. Nicht verfügbar auf Laptops, auf PCs mit Modern Standby (die erlauben nur „Ausbalanciert“ [1]) und auf Ryzen-X3D-Prozessoren mit zwei Chiplets.

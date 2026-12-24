@@ -16,7 +16,7 @@ Die Einstellung ist von Microsoft dokumentiert [1]. Wie viel langsamer der PC wi
 Weniger Leistung in Spielen und bei aufwendigen Aufgaben. In den Gaming-Profilen meldet der Scan den Boost als abgeschaltet. In Büro und Älterer PC steht es dort nur als Hinweis, weil du es hier so gewählt hast. Nicht kombinierbar mit „CPU-Boost im Akkubetrieb aus“ oder „CPU-Turbo wiederherstellen“ (gleiche Einstellung).
 
 ## Wann du es nicht nutzen solltest
-Zum Spielen, für Videoschnitt oder andere aufwendige Arbeit. Stört dich der Lärm nur in Spielen, ist ein FPS-Limit im Spiel das bessere Tool.
+Zum Spielen, für Videoschnitt oder andere aufwendige Arbeit. Stört dich der Lärm nur in Spielen, ist ein FPS-Limit im Spiel das bessere Mittel.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/options-for-perf-state-engine-perfboostmode

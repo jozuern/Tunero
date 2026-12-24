@@ -2,7 +2,7 @@
 
 ## Zusammenfassung
 ::: status Problem
-Dein BIOS lädt einen Microcode älter als {{min}}. Intel empfiehlt für Desktop-CPUs der 13./14. Generation {{min}} oder neuer gegen Alterung durch zu hohe Spannung. Aktualisiere das BIOS bald.
+Dein BIOS lädt einen älteren Microcode als {{min}}. Intel empfiehlt für Desktop-CPUs der 13./14. Generation {{min}} oder neuer gegen Alterung durch zu hohe Spannung. Aktualisiere das BIOS bald.
 :::
 ::: status Ok
 Dein BIOS lädt Microcode {{min}} oder neuer. Er enthält Intels Fixes für die Instabilität der 13./14. Generation.

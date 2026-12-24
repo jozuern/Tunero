@@ -348,7 +348,6 @@ public partial class DocLintTests(ITestOutputHelper output)
         ["en/startup.runkey: Startup apps"] = "the Startup apps page of Task Manager and Settings",
         ["en/A.virtualization: CPU or Advanced"] = "pages of the BIOS setup",
         ["en/G.access: BIOS boot or security"] = "pages of the BIOS setup",
-        ["de/startup.runkey: Autostart-Apps"] = "die Seite Autostart-Apps im Task-Manager und in den Einstellungen",
     };
 
     /// <summary>The navigation rail's page titles of one language: the Nav_ strings minus the toggle and the group headers.</summary>

@@ -1,7 +1,7 @@
 # NVIDIA-Einstellungen für dieses Spiel
 
 ## Zusammenfassung
-Setzt V-Sync, das FPS-Limit und auf Wunsch den Energiemodus nur für dieses Spiel, in seinem NVIDIA-Profil. Andere Spiele behalten ihre Einstellungen. Rückgängig machen stellt das Profil wieder her.
+Setzt V-Sync, FPS-Limit und auf Wunsch die Energieverwaltung nur für dieses Spiel, in seinem NVIDIA-Profil. Andere Spiele behalten ihre Einstellungen. Rückgängig machen stellt das Profil wieder her.
 
 ## So funktioniert es
 NVIDIA speichert Treibereinstellungen in Profilen: einem globalen und einem pro Spiel. Ein Wert im Profil des Spiels geht vor. Tunero schreibt nur Einstellungen, die NVIDIA dokumentiert: „Vertical Sync“, „Frame Rate Limiter“, „Maximum pre-rendered frames“ und den Energieverwaltungsmodus [1][2]. Hat der Treiber kein Profil für das Spiel, legt Tunero eines an, mit dem Namen „Tunero: “ und dem Dateinamen des Spiels. Rückgängig machen stellt jeden Wert wieder her oder entfernt ihn, wenn das Profil keinen hatte.

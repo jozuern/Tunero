@@ -16,17 +16,17 @@
       "tips": [
         {
           "en": "If you have a G-SYNC monitor and an NVIDIA card, turn on G-SYNC, V-Sync and NVIDIA Reflex together. Valve recommends all three. The frame rate then stays slightly below the refresh rate, which is usually the smoothest picture with the lowest input lag.",
-          "de": "Hast du einen G-SYNC-Monitor und eine NVIDIA-Karte, dann schalte G-SYNC, V-Sync und NVIDIA Reflex zusammen ein. Das empfiehlt Valve. Die Bildrate bleibt dann knapp unter der Bildwiederholrate, und das ist meistens das flüssigste Bild mit der geringsten Eingabeverzögerung.",
+          "de": "Hast du einen G-SYNC-Monitor und eine NVIDIA-Karte, dann schalte G-SYNC, V-Sync und NVIDIA Reflex zusammen ein. Das empfiehlt Valve. Die Framerate bleibt dann knapp unter der Refresh-Rate, und das ist meistens das flüssigste Bild mit der geringsten Eingabeverzögerung.",
           "source": "https://help.steampowered.com/en/faqs/view/418E-7A04-B0DA-9032"
         },
         {
           "en": "Play with the highest refresh rate of your monitor. In windowed modes Windows decides, so check the refresh rate in the advanced display settings of Windows.",
-          "de": "Spiele mit der höchsten Bildwiederholrate deines Monitors. In den Fenstermodi bestimmt sie Windows. Prüfe sie deshalb unter Einstellungen > System > Bildschirm > Erweiterte Anzeige.",
+          "de": "Spiele mit der höchsten Refresh-Rate deines Monitors. In den Fenstermodi bestimmt sie Windows. Prüfe sie deshalb unter Einstellungen > System > Bildschirm > Erweiterte Anzeige.",
           "source": "https://help.steampowered.com/en/faqs/view/418E-7A04-B0DA-9032"
         },
         {
           "en": "For NVIDIA Reflex Low Latency, Enabled is the usual choice. Enabled + Boost can lower the latency further, but costs power and a little frame rate.",
-          "de": "Bei NVIDIA Reflex reicht normalerweise die Stufe Aktiviert. Aktiviert + Boost kann die Verzögerung weiter senken, kostet aber Strom und etwas Bildrate.",
+          "de": "Bei NVIDIA Reflex reicht normalerweise die Stufe Aktiviert. Aktiviert + Boost kann die Verzögerung weiter senken, kostet aber Strom und etwas Framerate.",
           "source": "https://www.nvidia.com/en-us/geforce/news/counter-strike-2-released-featuring-nvidia-reflex/"
         }
       ],
@@ -57,7 +57,7 @@
         },
         {
           "en": "If the frame rate is too low, lower Material, Texture, Detail and UI Quality first. Change a little at a time and test after each step.",
-          "de": "Ist die Bildrate zu niedrig, stelle zuerst die Qualität von Material, Texturen, Details und Benutzeroberfläche herunter. Ändere immer nur wenig und teste nach jedem Schritt.",
+          "de": "Ist die Framerate zu niedrig, stelle zuerst die Qualität von Material, Texturen, Details und Benutzeroberfläche herunter. Ändere immer nur wenig und teste nach jedem Schritt.",
           "source": "https://support.riotgames.com/en-us/riot/performance/optimize-graphics-settings-for-better-fps-windows-and-mac"
         },
         {
@@ -89,7 +89,7 @@
       "tips": [
         {
           "en": "For more frame rate, choose Performance under Video Settings > Rendering Mode. This mode now uses DirectX 12, and Epic recommends it over the older DirectX 11 version, which is called Legacy Performance.",
-          "de": "Für eine höhere Bildrate wählst du unter Videoeinstellungen > Rendering-Modus den Leistungsmodus. Er läuft jetzt mit DirectX 12, und Epic empfiehlt ihn statt der älteren Fassung mit DirectX 11, die auf Englisch Legacy Performance heißt.",
+          "de": "Für eine höhere Framerate wählst du unter Videoeinstellungen > Rendering-Modus den Leistungsmodus. Er läuft jetzt mit DirectX 12, und Epic empfiehlt ihn statt der älteren Fassung mit DirectX 11, die auf Englisch Legacy Performance heißt.",
           "source": "https://dev.epicgames.com/documentation/en-us/fortnite/37-00-fortnite-ecosystem-updates-and-release-notes"
         },
         {
@@ -119,12 +119,12 @@
       "tips": [
         {
           "en": "If the frame rate is too low, press Esc in the game, open Video and lower Character, Environment and Effects Quality. You can also turn off the shadows.",
-          "de": "Ist die Bildrate zu niedrig, drücke im Spiel Esc, öffne Video und stelle die Qualität von Charakteren, Umgebung und Effekten herunter. Auch die Schatten kannst du abschalten.",
+          "de": "Ist die Framerate zu niedrig, drücke im Spiel Esc, öffne Video und stelle die Qualität von Charakteren, Umgebung und Effekten herunter. Auch die Schatten kannst du abschalten.",
           "source": "https://support.riotgames.com/en-us/riot/performance/optimize-graphics-settings-for-better-fps-windows-and-mac"
         },
         {
           "en": "On a slow PC, Riot suggests a Frame Rate Cap of 60 FPS and turning off Wait for Vertical Sync and Anti-Aliasing. Test it in a custom game first.",
-          "de": "Für langsame PCs rät Riot zu einer Bildratenbegrenzung von 60 FPS und dazu, die vertikale Synchronisierung und die Kantenglättung abzuschalten. Probiere es zuerst in einem benutzerdefinierten Spiel aus.",
+          "de": "Für langsame PCs rät Riot zu einem FPS-Limit von 60 und dazu, die vertikale Synchronisierung und die Kantenglättung abzuschalten. Probiere es zuerst in einem benutzerdefinierten Spiel aus.",
           "source": "https://support.riotgames.com/en-us/league-of-legends/performance/low-frame-rate-lag"
         },
         {
@@ -171,7 +171,7 @@
       "tips": [
         {
           "en": "Roblox limits the frame rate to 60 FPS by default. If your monitor is faster and the PC can keep up, raise Maximum Framerate in the in-game settings.",
-          "de": "Roblox begrenzt die Bildrate ab Werk auf 60 FPS. Ist dein Monitor schneller und schafft dein PC mehr, dann erhöhe in den Einstellungen im Spiel die maximale Bildrate.",
+          "de": "Roblox begrenzt die Framerate ab Werk auf 60 FPS. Ist dein Monitor schneller und schafft dein PC mehr, dann erhöhe in den Einstellungen im Spiel die maximale Framerate.",
           "source": "https://devforum.roblox.com/t/introducing-the-maximum-framerate-setting/2995965"
         },
         {
@@ -206,7 +206,7 @@
         },
         {
           "en": "Modern Warfare 4 has a Benchmark Tool. It shows the frame rate, processor, graphics card and input latency and suggests settings for your PC.",
-          "de": "Modern Warfare 4 hat einen eingebauten Benchmark. Er zeigt Bildrate, Prozessor, Grafikkarte und Eingabeverzögerung und schlägt Einstellungen für deinen PC vor.",
+          "de": "Modern Warfare 4 hat einen eingebauten Benchmark. Er zeigt Framerate, Prozessor, Grafikkarte und Eingabeverzögerung und schlägt Einstellungen für deinen PC vor.",
           "source": "https://www.callofduty.com/uk/en/blog/2026/09/call-of-duty-modern-warfare-4-pc-trailer-tech-specs-features"
         },
         {
@@ -315,7 +315,7 @@
       "tips": [
         {
           "en": "If the controls feel slow, turn off V-Sync and limit the frame rate to just under the refresh rate of your monitor. Intel recommends this for its graphics.",
-          "de": "Fühlt sich die Steuerung träge an, schalte V-Sync ab und begrenze die Bildrate knapp unter die Bildwiederholrate deines Monitors. Intel empfiehlt das für seine Grafik.",
+          "de": "Fühlt sich die Steuerung träge an, schalte V-Sync ab und begrenze die Framerate knapp unter die Refresh-Rate deines Monitors. Intel empfiehlt das für seine Grafik.",
           "source": "https://www.intel.com/content/www/us/en/support/articles/000091840/graphics.html"
         }
       ],
@@ -362,7 +362,7 @@
       "tips": [
         {
           "en": "Check Settings > Advanced > DirectX Version. DirectX 11 Enhanced spreads the work over more processor cores and can raise the frame rate in some cases. Older installs may still use plain DirectX 11.",
-          "de": "Schau unter Einstellungen > Erweitert > DirectX-Version nach. DirectX 11 Enhanced verteilt die Arbeit auf mehr Prozessorkerne und kann die Bildrate in manchen Fällen erhöhen. Ältere Installationen nutzen vielleicht noch das einfache DirectX 11.",
+          "de": "Schau unter Einstellungen > Erweitert > DirectX-Version nach. DirectX 11 Enhanced verteilt die Arbeit auf mehr Prozessorkerne und kann die Framerate in manchen Fällen erhöhen. Ältere Installationen nutzen vielleicht noch das einfache DirectX 11.",
           "source": "https://steamcommunity.com/games/578080/announcements/detail/3677806476751507189"
         }
       ],
@@ -387,7 +387,7 @@
       "tips": [
         {
           "en": "GTA V Enhanced supports NVIDIA DLSS and AMD FSR. They can raise the frame rate when the graphics card is the limit.",
-          "de": "GTA V Enhanced unterstützt NVIDIA DLSS und AMD FSR. Damit kann die Bildrate steigen, wenn die Grafikkarte bremst.",
+          "de": "GTA V Enhanced unterstützt NVIDIA DLSS und AMD FSR. Damit kann die Framerate steigen, wenn die Grafikkarte bremst.",
           "source": "https://steamcommunity.com/games/3240220/announcements/detail/536595840131661978"
         },
         {
@@ -424,12 +424,12 @@
         },
         {
           "en": "With 16 GB of memory or less and strong drops in frame rate, try Switch Shader Compilation Mode in the launcher. It uses much less memory, but a match can stutter slightly at first.",
-          "de": "Hast du höchstens 16 GB Arbeitsspeicher und starke Einbrüche der Bildrate, dann probiere im Launcher den anderen Modus für die Shader-Kompilierung. Er braucht viel weniger Speicher, am Anfang eines Matches kann es aber leicht ruckeln.",
+          "de": "Hast du höchstens 16 GB Arbeitsspeicher und starke Einbrüche der Framerate, dann probiere im Launcher den anderen Modus für die Shader-Kompilierung. Er braucht viel weniger Speicher, am Anfang eines Matches kann es aber leicht ruckeln.",
           "source": "https://steamcommunity.com/games/2767030/announcements/detail/541101973283275819"
         },
         {
           "en": "If the frame rate is too low, you can set Global Illumination and Reflection Quality to Off in the graphics settings.",
-          "de": "Ist die Bildrate zu niedrig, kannst du in den Grafikeinstellungen die globale Beleuchtung und die Reflexionen ganz abschalten.",
+          "de": "Ist die Framerate zu niedrig, kannst du in den Grafikeinstellungen die globale Beleuchtung und die Reflexionen ganz abschalten.",
           "source": "https://steamcommunity.com/games/2767030/announcements/detail/546723866324500508"
         }
       ],
@@ -456,12 +456,12 @@
       "tips": [
         {
           "en": "For more frame rate, EA suggests setting these to Low first, because you hardly notice them: Undergrowth, Effects, Volumetric, Lighting, Local Light & Shadow, Sun Shadow and Post Process Quality.",
-          "de": "Für eine höhere Bildrate rät EA, zuerst diese Einstellungen auf Niedrig zu stellen, weil sie kaum auffallen: Unterholz, Effekte, Volumetrik, Beleuchtung, lokale Lichter und Schatten, Sonnenschatten und Nachbearbeitung.",
+          "de": "Für eine höhere Framerate rät EA, zuerst diese Einstellungen auf Niedrig zu stellen, weil sie kaum auffallen: Unterholz, Effekte, Volumetrik, Beleuchtung, lokale Lichter und Schatten, Sonnenschatten und Nachbearbeitung.",
           "source": "https://help.ea.com/en/articles/battlefield/battlefield-6/pc-and-controller-settings-guide/"
         },
         {
           "en": "Under Display, turn Vertical Sync off to avoid lag, and check that the fullscreen resolution and the refresh rate match your monitor.",
-          "de": "Schalte unter Anzeige die vertikale Synchronisierung ab, um Verzögerungen zu vermeiden. Prüfe dort auch, ob Vollbildauflösung und Bildwiederholrate zu deinem Monitor passen.",
+          "de": "Schalte unter Anzeige die vertikale Synchronisierung ab, um Verzögerungen zu vermeiden. Prüfe dort auch, ob Vollbildauflösung und Refresh-Rate zu deinem Monitor passen.",
           "source": "https://help.ea.com/en/articles/battlefield/battlefield-6/pc-and-controller-settings-guide/"
         }
       ],
@@ -515,7 +515,7 @@
         },
         {
           "en": "To see the frame rate and the network quality in the match, turn on the Telemetry HUD under Settings > Game.",
-          "de": "Willst du im Match Bildrate und Netzwerkqualität sehen, dann schalte unter Einstellungen > Spiel das Telemetrie-HUD ein.",
+          "de": "Willst du im Match Framerate und Netzwerkqualität sehen, dann schalte unter Einstellungen > Spiel das Telemetrie-HUD ein.",
           "source": "https://steamcommunity.com/games/1422450/announcements/detail/510692079688483544"
         }
       ],
@@ -571,7 +571,7 @@
       "tips": [
         {
           "en": "If the game feels slow or stutters, EA suggests lowering the target frame rate first, for example from 60 to 30 FPS, and then the graphics quality and the resolution.",
-          "de": "Fühlt sich das Spiel träge an oder ruckelt es, rät EA, zuerst die Zielbildrate zu senken, zum Beispiel von 60 auf 30 FPS, und danach Grafikqualität und Auflösung.",
+          "de": "Fühlt sich das Spiel träge an oder ruckelt es, rät EA, zuerst die Ziel-Framerate zu senken, zum Beispiel von 60 auf 30 FPS, und danach Grafikqualität und Auflösung.",
           "source": "https://help.ea.com/en/articles/ea-sports-fc/pc-performance/"
         },
         {
@@ -654,7 +654,7 @@
       "tips": [
         {
           "en": "If the frame rate is lower than usual, update the graphics driver. If that does not help, the maker suggests trying the previous driver version.",
-          "de": "Ist die Bildrate niedriger als sonst, aktualisiere den Grafiktreiber. Hilft das nicht, rät der Hersteller zu einem Versuch mit der vorigen Treiberversion.",
+          "de": "Ist die Framerate niedriger als sonst, aktualisiere den Grafiktreiber. Hilft das nicht, rät der Hersteller zu einem Versuch mit der vorigen Treiberversion.",
           "source": "https://steamcommunity.com/games/1808500/announcements/detail/708902764859621407"
         },
         {
@@ -685,7 +685,7 @@
       "tips": [
         {
           "en": "If the frame rate drops when you move the mouse, set its polling rate below 1000 Hz in the mouse software. Facepunch named this in June 2026 as a known problem with fast mice.",
-          "de": "Bricht die Bildrate ein, wenn du die Maus bewegst, dann stelle ihre Abfragerate in der Maussoftware auf unter 1000 Hz. Facepunch hat das im Juni 2026 als bekanntes Problem mit schnellen Mäusen genannt.",
+          "de": "Bricht die Framerate ein, wenn du die Maus bewegst, dann stelle ihre Abfragerate in der Maussoftware auf unter 1000 Hz. Facepunch hat das im Juni 2026 als bekanntes Problem mit schnellen Mäusen genannt.",
           "source": "https://steamcommunity.com/games/252490/announcements/detail/704396144568959332"
         }
       ],

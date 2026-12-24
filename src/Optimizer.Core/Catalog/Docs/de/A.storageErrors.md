@@ -40,7 +40,7 @@ Im Dateisystem steht, wo jede Datei liegt. Als Ursachen für Schäden nennt Micr
 Antwortet ein Laufwerk nicht, wartet Windows, setzt es dann zurück oder versucht es erneut. Solange hängen Programme. Einzelne Aussetzer gehören laut Microsoft zum normalen Betrieb, häufige deuten auf ein Problem mit dem Laufwerk oder seiner Verbindung hin [2].
 :::
 ::: variant default
-Ein Laufwerk, das Fehler meldet, kann ausfallen, und dann ist weg, was darauf liegt. Früh gesehen, bleibt noch Zeit für eine Sicherung.
+Ein Laufwerk, das Fehler meldet, kann ausfallen, und dann ist weg, was darauf liegt. Fällt das früh auf, bleibt noch Zeit für eine Sicherung.
 :::
 
 ## Wie wir es erkennen

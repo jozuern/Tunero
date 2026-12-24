@@ -2,7 +2,7 @@
 
 ## Zusammenfassung
 ::: status Ok
-Die Wiederherstellungsumgebung ist an. Startet Windows nicht, kann sich dieser PC reparieren, zurückgehen oder zurücksetzen lassen.
+Die Wiederherstellungsumgebung ist an. Startet Windows nicht, lässt sich dieser PC reparieren, auf einen früheren Stand bringen oder zurücksetzen.
 :::
 ::: status Unknown,Unsupported,Info
 Tunero konnte nicht lesen, ob die Wiederherstellungsumgebung an ist.
@@ -14,9 +14,9 @@ Die Wiederherstellungsumgebung ist aus. Startet Windows nicht, gibt es ohne USB-
 ## Warum das wichtig ist
 Die Windows-Wiederherstellungsumgebung ist ein kleines zweites Windows mit den Reparaturwerkzeugen. Nach zwei gescheiterten Starts hintereinander öffnet sie sich von selbst [1]. Alles, was hilft, wenn Windows nicht mehr startet, steckt darin: die Starthilfe, die Systemwiederherstellung, die Zeitpunktwiederherstellung, die Eingabeaufforderung und das Zurücksetzen des PCs. Auf einem frischen Windows ist sie an [1]. Verloren geht sie, wenn ein Laufwerk kopiert oder neu aufgeteilt wird oder ein Skript sie abschaltet, um Platz zu sparen.
 
-Die **Zeitpunktwiederherstellung** ist der umfassendste Weg zurück. Windows 11 legt etwa einmal am Tag eine Kopie des ganzen Windows-Laufwerks an und behält jede bis zu drei Tage. Unter Windows Home und unter Windows Pro ohne Organisation ist sie von Haus aus an, wenn das Windows-Laufwerk mindestens 200 GB hat [2]. Sie nimmt auch deine eigenen Dateien auf diesem Laufwerk zurück: Was du seit der Kopie geändert hast, ist weg, außer Dateien in OneDrive oder einer anderen Cloud [2].
+Die **Zeitpunktwiederherstellung** ist der umfassendste Weg zurück. Windows 11 legt etwa einmal am Tag eine Kopie des ganzen Windows-Laufwerks an und behält jede bis zu drei Tage. Unter Windows Home und unter Windows Pro ohne Organisation ist sie von Haus aus an, wenn das Windows-Laufwerk mindestens 200 GB hat [2]. Sie setzt auch deine eigenen Dateien auf diesem Laufwerk zurück: Was du seit der Kopie geändert hast, ist weg, außer Dateien in OneDrive oder einer anderen Cloud [2].
 
-Die **Systemwiederherstellung** nimmt nur Systemdateien und Einstellungen zurück und lässt deine Dateien in Ruhe [3]. Beide teilen sich denselben Platz, und die ältesten Kopien gehen zuerst [2]. Ein Wiederherstellungspunkt, den Tunero vor deiner ersten Änderung angelegt hat, kann deshalb nach einigen Tagen weg sein. Das Rückgängigmachen in Tunero braucht keinen.
+Die **Systemwiederherstellung** setzt nur Systemdateien und Einstellungen zurück und lässt deine Dateien in Ruhe [3]. Beide teilen sich denselben Platz, und die ältesten Kopien gehen zuerst [2]. Ein Wiederherstellungspunkt, den Tunero vor deiner ersten Änderung angelegt hat, kann deshalb nach einigen Tagen weg sein. Das Rückgängigmachen in Tunero braucht keinen.
 
 ## Wie wir es erkennen
 Wir lesen den Zustand aus der Einstellungsdatei der Wiederherstellungsumgebung, ob der Computerschutz für das Windows-Laufwerk an ist und wie viele Kopien dieses Laufwerks Windows behält. Die Kopien lassen sich nur mit Administratorrechten auflisten, und Windows sagt nicht, welche seiner Funktionen eine angelegt hat. Ob die Zeitpunktwiederherstellung an ist, lässt sich von hier nicht lesen: Sieh in Einstellungen > System > Wiederherstellung nach.

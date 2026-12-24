@@ -885,7 +885,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Bench_Title" xml:space="preserve">
     <value>FPS-Benchmark</value>
   </data>
-  <data name="Bench_Hint" xml:space="preserve"><value>Zeigt, ob eine Änderung ein Spiel schneller gemacht hat: die Bildrate vor (A) und nach (B) der Änderung.</value></data>
+  <data name="Bench_Hint" xml:space="preserve"><value>Zeigt, ob eine Änderung ein Spiel schneller gemacht hat: die Framerate vor (A) und nach (B) der Änderung.</value></data>
   <data name="Bench_Before" xml:space="preserve"><value>A aufnehmen</value></data>
   <data name="Bench_After" xml:space="preserve"><value>B aufnehmen</value></data>
   <data name="Bench_Clear" xml:space="preserve"><value>Alle Messreihen löschen</value></data>
@@ -2518,7 +2518,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Bench_HintOld" xml:space="preserve"><value>Die Durchläufe von {0} stammen aus einer früheren Version von Tunero, die auch den Weg zurück ins Spiel aufgenommen hat. Das 1-%-Low darin kann zu niedrig sein. Nimm sie für einen fairen Vergleich neu auf.</value></data>
   <data name="Bench_HintOutlier" xml:space="preserve"><value>Durchlauf {0} weicht stark von den anderen ab. Wenn ihn etwas gestört hat, lösche ihn und nimm ihn neu auf.</value></data>
   <data name="Bench_HintMixed" xml:space="preserve"><value>Die Durchläufe von {0} wurden nicht alle unter denselben Bedingungen aufgenommen. Verschieden: {1}.</value></data>
-  <data name="Bench_HintOrder" xml:space="preserve"><value>Die Bildrate lief vom ersten bis zum letzten Durchlauf stetig in eine Richtung. Genauso sieht es aus, wenn der PC warm wird. Nimm zur Kontrolle noch einen Durchlauf von A und dann einen von B auf.</value></data>
+  <data name="Bench_HintOrder" xml:space="preserve"><value>Die Framerate lief vom ersten bis zum letzten Durchlauf stetig in eine Richtung. Genauso sieht es aus, wenn der PC warm wird. Nimm zur Kontrolle noch einen Durchlauf von A und dann einen von B auf.</value></data>
   <data name="Bench_HintHeld" xml:space="preserve"><value>{0} wurde bei {1} FPS gehalten, der echte Unterschied kann also größer sein.</value></data>
   <data name="Bench_HintGenerated" xml:space="preserve"><value>Der Treiber hat Zwischenbilder erzeugt. Die FPS hier zählen nur die Bilder des Spiels selbst; auf dem Bildschirm waren es {0} FPS bei A und {1} FPS bei B.</value></data>
   <data name="Bench_HintGeneratedA" xml:space="preserve"><value>Der Treiber hat Zwischenbilder erzeugt. Die FPS hier zählen nur die Bilder des Spiels selbst; auf dem Bildschirm waren es {0} FPS.</value></data>

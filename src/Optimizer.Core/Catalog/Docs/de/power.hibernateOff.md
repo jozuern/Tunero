@@ -1,7 +1,7 @@
 # Ruhezustand aus
 
 ## Zusammenfassung
-Schaltet den Ruhezustand aus und löscht hiberfil.sys, deren Größe einen Teil deines Arbeitsspeichers ausmacht. Das gibt diesen Speicherplatz frei. Schaltet auch den Schnellstart aus.
+Schaltet den Ruhezustand aus und löscht hiberfil.sys, deren Größe sich nach deinem Arbeitsspeicher richtet. Das gibt diesen Speicherplatz frei. Schaltet auch den Schnellstart aus.
 
 ## So funktioniert es
 Tunero ruft powercfg /hibernate off auf [1]. Windows löscht die Ruhezustandsdatei und entfernt Ruhezustand und Schnellstart. Rückgängig ruft powercfg /hibernate on auf und gibt der Datei mit den von Microsoft beschriebenen Optionen wieder die Größe oder den Typ, den sie vorher hatte [1].

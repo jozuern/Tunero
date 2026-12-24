@@ -3,7 +3,7 @@
 ## Zusammenfassung
 ::: status Problem
 ::: goal gaming
-Windows läuft von der Festplatte {{disk}}. Start, Updates und Ladezeiten in Spielen sind viel langsamer als von einer SSD.
+Windows läuft von der Festplatte {{disk}}. Der Start, Updates und das Laden von Spielen dauern viel länger als mit einer SSD.
 :::
 ::: goal everyday,battery,quiet
 Windows läuft von der Festplatte {{disk}}. Der Start, Updates und das Öffnen von Programmen dauern viel länger als mit einer SSD.

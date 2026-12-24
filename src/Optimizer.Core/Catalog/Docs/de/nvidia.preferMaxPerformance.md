@@ -1,4 +1,4 @@
-# NVIDIA-Energiemodus: maximale Leistung bevorzugen (global)
+# NVIDIA-Energieverwaltung: maximale Leistung bevorzugen (global)
 
 ## Zusammenfassung
 Hält die Grafikkarte bei den meisten 3D-Anwendungen auf maximaler Leistung. Soll Frametimes in leichten Spielen glätten (nicht gemessen), erhöht den Stromverbrauch. Pro Spiel ist meist besser.

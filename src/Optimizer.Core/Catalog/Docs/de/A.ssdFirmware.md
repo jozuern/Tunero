@@ -2,7 +2,7 @@
 
 ## Zusammenfassung
 ::: status Problem
-{{disk}} mit Firmware {{firmware}}: {{short_de}} Sichere deine Daten und aktualisiere sie.
+{{disk}} mit Firmware {{firmware}}: {{short_de}} Erst Daten sichern, dann aktualisieren.
 :::
 ::: status Info
 {{disk}} mit Firmware {{firmware}}: {{short_de}} Eine neuere behebt das.

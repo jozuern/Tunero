@@ -4,7 +4,7 @@
 Entfernt gesponserte Verknüpfungen und gesponserte Artikel von der Firefox-Startseite. Deine eigenen Verknüpfungen, das Suchfeld und normale Artikel bleiben.
 
 ## So funktioniert es
-Auf der Startseite von Firefox können zwischen deinen eigenen Inhalten gesponserte Verknüpfungen und gesponserte Artikel stehen. Die Richtlinie FirefoxHome blendet jeden Teil dieser Startseite ein oder aus. Tunero schaltet SponsoredTopSites und SponsoredStories aus und Locked ein, genau wie in Mozillas eigenem Beispiel zum Entfernen gesponserter Inhalte [1]. Damit ist auch der Schalter „Support Firefox“ gesperrt, damit du keinen Schalter siehst, der nichts bewirkt [1]. SponsoredTopSites wirkt seit Firefox 95, SponsoredStories seit Firefox 141 und ESR 140.1 [1]. Firefox wendet seine Richtlinien beim Start an [2]. Starte den Browser danach also neu.
+Auf der Startseite von Firefox können zwischen deinen eigenen Inhalten gesponserte Verknüpfungen und gesponserte Artikel stehen. Die Richtlinie FirefoxHome blendet jeden Teil dieser Startseite ein oder aus. Tunero schaltet SponsoredTopSites und SponsoredStories aus und Locked ein, genau wie in Mozillas eigenem Beispiel zum Entfernen gesponserter Inhalte [1]. Damit ist auch der Schalter „Firefox unterstützen“ gesperrt, damit du keinen Schalter siehst, der nichts bewirkt [1]. SponsoredTopSites wirkt seit Firefox 95, SponsoredStories seit Firefox 141 und ESR 140.1 [1]. Firefox wendet seine Richtlinien beim Start an [2]. Starte den Browser danach also neu.
 
 ## Warum es helfen kann
 Auf der Startseite stehen keine bezahlten Einträge mehr. Framerate und Latenz ändern sich nicht.
