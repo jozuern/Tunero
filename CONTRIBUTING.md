@@ -43,6 +43,7 @@ starts the exe names the paths, and the app writes with administrator rights.
 | `--pick <ids or all>` | Tweaks page in Select mode with these tweaks picked (comma-separated ids; `all` as Select all shown); nothing is applied |
 | `--open-game <name>` | Games page: opens the row of the first game whose name starts like this; `first` opens the first row, `facts` the last one (precompiled shaders and Xbox mode) |
 | `--bench-demo` | Performance page: the benchmark's card with a finished comparison of a made-up game (nothing is recorded, read or written) |
+| `--measure-demo` | Performance page: "Slow right now?" and the throttle check with made-up results (nothing is measured, loaded, saved or ended) |
 | `--sensors on\|all` | switches the live sensor readings on (Performance page, read only) and waits for the first values; `all` also opens every component's full list |
 | `--activity-demo` | with `--sensors`: fixed programs in the cards' program lists and one demo drive card instead of this PC's processes (reads and ends nothing; the graphics adapters are this PC's) |
 | `--select-program <name>` | with `--sensors`: opens that program's details as a click on its row would, on a drive card first |
@@ -104,7 +105,7 @@ Reset to defaults deletes that file.
 
 ```
 src/Optimizer.Core/   scanner, findings, engine, actions, backups, profiles, the catalog (tweaks in Catalog/Tweaks/*.json, other data in Catalog/Data/*.json), explanation pages (Catalog/Docs/{en,de}/*.md),
-                      the history of scans and changes (History/), debloat, cleanup, startup, services, apps, storage (disk tree, readers, treemap layout), Windows install media (Media/), live readings per program (Activity/), the frame rate benchmark (Measure/: PresentMon, its file, the statistics, the saved sets), the DNS benchmark (Network/), search, tools (storage analyzer actions, features, update repair, sensors), release check
+                      the history of scans and changes (History/), debloat, cleanup, startup, services, apps, storage (disk tree, readers, treemap layout), Windows install media (Media/), live readings per program and what is slow right now (Activity/), the frame rate benchmark (Measure/: PresentMon, its file, the statistics, the saved sets), the DNS benchmark (Network/), search, tools (storage analyzer actions, features, update repair, sensors), release check
 src/Optimizer.App/    WPF UI (WPF-UI 4.3, CommunityToolkit.Mvvm, Markdig): one page per area, shared change runner;
                       Licenses/ holds every license text that ships in the exe (licenses.json lists them)
 tests/                xUnit: rule tests with mocked hardware, engine tests in a registry sandbox, docs lint, read-only hardware checks (Category=Hardware)

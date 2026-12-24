@@ -668,6 +668,15 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     [ObservableProperty] private string _comparisonText = "";
     [ObservableProperty] private string _rangesText = "";
 
+    /// <summary>The runs of A and B by average FPS and by 1 % low as charts, each with the same content in words for screen readers.</summary>
+    [ObservableProperty] private RunPlot? _averagePlot;
+    [ObservableProperty] private RunPlot? _lowPlot;
+    [ObservableProperty] private string _averagePlotText = "";
+    [ObservableProperty] private string _lowPlotText = "";
+
+    /// <summary>The difference as one large number; empty while there is none that can be measured.</summary>
+    [ObservableProperty] private string _changeText = "";
+
     /// <summary>The 1 % low compared like the average; empty until both sides have enough runs.</summary>
     [ObservableProperty] private string _lowComparisonText = "";
     [ObservableProperty] private string _limitText = "";
@@ -740,6 +749,11 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         ComparisonText = Runs.Count == 0 ? "" : BenchmarkText.Average(a, b);
         RangesText = BenchmarkText.Ranges(a, b);
         LowComparisonText = BenchmarkText.Low(a, b);
+        ChangeText = BenchmarkText.Change(a, b);
+        AveragePlot = RunPlot.Of(a, b, r => r.AverageFps);
+        LowPlot = RunPlot.Of(a, b, r => r.OnePercentLowFps);
+        AveragePlotText = BenchmarkText.Plot(AveragePlot, "Bench_ChartAverage");
+        LowPlotText = BenchmarkText.Plot(LowPlot, "Bench_ChartLow");
         LimitText = BenchmarkText.Limit(a, b) ?? "";
         ActivityList.Sync(OtherValues, BenchmarkText.Others(a, b));
         DifferencesText = before?.Context is not { } first || after?.Context is not { } second ? ""

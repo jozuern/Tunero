@@ -120,6 +120,22 @@ internal static class BenchmarkText
         return Verdict(c, "Bench_");
     }
 
+    /// <summary>The measured difference as one number with its sign; empty when it cannot be told from chance.</summary>
+    public static string Change(IReadOnlyList<FrameStats> before, IReadOnlyList<FrameStats> after)
+    {
+        var c = RunComparer.Compare(before, after, r => r.AverageFps);
+        return c.Result is Comparison.Better or Comparison.Worse or Comparison.TooSmall ? T("{0:+0.0;-0.0} %", c.ChangePercent) : "";
+    }
+
+    /// <summary>What a chart shows, in words.</summary>
+    public static string Plot(RunPlot? plot, string titleKey)
+    {
+        if (plot is null) return "";
+        string Runs(IReadOnlyList<double> runs) => runs.Count == 0 ? T("Bench_ChartNoRuns") : string.Join(", ", runs.Select(N)) + " FPS";
+        var text = T("Bench_ChartText", T(titleKey), Runs(plot.Before), Runs(plot.After));
+        return plot.Difference is { } d ? text + " " + T("Bench_ChartDifference", T("{0:+0.0;-0.0;0} %", d.Change), T("{0:+0.0;-0.0;0} %", d.Low), T("{0:+0.0;-0.0;0} %", d.High)) : text;
+    }
+
     /// <summary>The 1 % low under the same rule: a change can leave the average as it was and still remove stutter, or add it.</summary>
     public static string Low(IReadOnlyList<FrameStats> before, IReadOnlyList<FrameStats> after)
     {

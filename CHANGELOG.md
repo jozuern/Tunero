@@ -28,6 +28,9 @@
 - **A row per game** with its drive, graphics card, anti-cheat, NVIDIA profile, start priority, last measurement and the makers' tips; add games that no launcher lists.
 - **No tearing or lowest delay** per game in its NVIDIA profile (Preview), and the fast graphics card for a game on PCs with two.
 - **Precompiled shaders and Xbox mode:** what they need, and whether this PC can use them.
+- **Slow right now?** Tunero watches the PC for 20 seconds and names what is overloaded, by which program and what to do.
+- **Cooling test:** Tunero loads the processor itself and stops at its limit temperature, to show whether the cooler keeps up.
+- **Graphs** of the last two minutes in the live readings, and the benchmark result as a chart.
 
 ### Changed
 
@@ -58,6 +61,7 @@
 - **Details of a result** fit its state: a passed check no longer lists repair steps ("upgrade to 16 GB" with 32 GB installed), a note says what you can do, and a result that could not be read says how to get an answer.
 - **Changes** are grouped by run and day, with undo for a whole group, details and a search box, and backups that cannot be read are listed with the reason.
 - **Undo** says when a restart or a new sign-in is needed, and the restart notice has a Restart now button.
+- **The throttle check** lists its last ten results and names the PCIe link under load, the power limit and a battery that drains while plugged in.
 
 ### Fixed
 

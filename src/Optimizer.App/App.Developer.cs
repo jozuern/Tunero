@@ -137,6 +137,12 @@ public partial class App
             await vm.Performance.Loading;
             vm.Performance.Benchmark.ShowDemo();
         }
+        // Developer aid: a finished "Slow right now" and the throttle checks' texts with made-up results; nothing is saved.
+        if (args.Has("--measure-demo"))
+        {
+            await vm.Performance.Loading;
+            await vm.Performance.ShowMeasureDemoAsync();
+        }
         // Developer aid: live sensor readings on the Performance page (read only); "all" also opens every full list.
         if (args.Value("--sensors") is "on" or "all")
         {

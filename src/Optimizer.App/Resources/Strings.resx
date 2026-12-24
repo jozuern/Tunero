@@ -1051,7 +1051,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Performance</value>
   </data>
   <data name="Perf_Hint" xml:space="preserve">
-    <value>Live temperatures and load, plus two tests for games.</value>
+    <value>How hot and how fast is this PC, did a change help, and what is slow right now?</value>
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardware details in System info</value></data>
   <data name="Health_PerformanceLink" xml:space="preserve"><value>Live readings and tests for games in Performance</value></data>
@@ -1060,7 +1060,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Throttle check</value>
   </data>
   <data name="Throttle_Hint" xml:space="preserve">
-    <value>Shows whether the processor or graphics card slows itself down while you play. Nothing is changed.</value>
+    <value>Start the check, then play until the time is up: it shows whether the processor or graphics card slows itself down.</value>
   </data>
   <data name="Throttle_Start" xml:space="preserve">
     <value>Start check</value>
@@ -1077,6 +1077,60 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Throttle_Before" xml:space="preserve">
     <value>Check before that, {0}: processor limited {1} %, highest graphics card temperature {2}. Compare only when the same game was running.</value>
   </data>
+  <data name="Throttle_Load" xml:space="preserve"><value>Load</value></data>
+  <data name="Throttle_LoadGame" xml:space="preserve"><value>A game I start</value></data>
+  <data name="Throttle_LoadOwn" xml:space="preserve"><value>Tunero loads the processor</value></data>
+  <data name="Throttle_OwnHint" xml:space="preserve"><value>A cooling test: all processor cores work at full load, and Tunero ends the load when the processor reaches its limit temperature. It shows whether the cooler can cope with the heat. It does not show whether the PC is stable, for example after a memory profile, and it does not test the graphics card.</value></data>
+  <data name="Throttle_OwnNoTemperature" xml:space="preserve"><value>Without the PawnIO driver Tunero cannot read the processor temperature. Then the test only shows whether the processor slows itself down, and it runs until the time is up.</value></data>
+  <data name="Throttle_OwnTitle" xml:space="preserve"><value>Load the processor?</value></data>
+  <data name="Throttle_OwnText" xml:space="preserve"><value>Tunero puts all processor cores under full load for up to {0} seconds. The processor gets hot and the fans can get loud. Save your work first, and close games. You can stop the test at any time. It also ends when you open another page.</value></data>
+  <data name="Throttle_OwnStart" xml:space="preserve"><value>Start the load</value></data>
+  <data name="Throttle_OwnSample" xml:space="preserve"><value>{0} of {1} s: processor temperature {2}, speed {3} of the base clock, processor limit {4}</value></data>
+  <data name="Throttle_OwnTooShort" xml:space="preserve"><value>Too short to say anything. Let the load run for at least 10 seconds.</value></data>
+  <data name="Throttle_OwnKeepsUp" xml:space="preserve"><value>The cooler keeps up: highest temperature {0} °C, {1} °C below the limit.</value></data>
+  <data name="Throttle_OwnAtLimit" xml:space="preserve"><value>The processor reached its limit temperature ({0} °C) after {1} s, and Tunero ended the load. At full load on all cores the cooler does not keep up. That is no damage: the processor then slows itself down. Games rarely load all cores like this. If the PC is new, check whether the cooler sits firmly and its fans run.</value></data>
+  <data name="Throttle_OwnAtLine" xml:space="preserve"><value>The processor reached {0} °C after {1} s, and Tunero ended the load. This processor does not report its limit, so Tunero stops at a line of its own. Some processors are built to run this hot at full load: compare it with the maximum temperature on the maker's page.</value></data>
+  <data name="Throttle_OwnHottest" xml:space="preserve"><value>Highest temperature {0} °C.</value></data>
+  <data name="Throttle_OwnHottestUnknown" xml:space="preserve"><value>Highest temperature {0} °C. This processor does not report its limit: compare it with the maximum temperature on the maker's page.</value></data>
+  <data name="Throttle_OwnNoLimit" xml:space="preserve"><value>The processor did not slow itself down.</value></data>
+  <data name="Throttle_OwnResult" xml:space="preserve"><value>Cooling test {0}: {1} s of full load, processor limited {2} % of the time.</value></data>
+  <data name="Throttle_OwnSpeed" xml:space="preserve"><value>Speed at the start {0} % of the base clock, at the end {1} %.</value></data>
+  <data name="Throttle_OwnBefore" xml:space="preserve"><value>Cooling test before that, {0}: processor limited {1} %, highest temperature {2}.</value></data>
+  <data name="Throttle_Link" xml:space="preserve"><value>{0} under load: {1}.</value></data>
+  <data name="Throttle_Power" xml:space="preserve"><value>It drew {0} W on average, its power limit is {1} W.</value></data>
+  <data name="Throttle_Supply" xml:space="preserve"><value>Battery drained although plugged in: {0} % of the time under load.</value></data>
+  <data name="Throttle_Earlier" xml:space="preserve"><value>Earlier checks</value></data>
+  <data name="Throttle_EarlierHint" xml:space="preserve"><value>Tunero keeps the last ten. Compare only checks with the same load.</value></data>
+  <data name="Throttle_RowGame" xml:space="preserve"><value>With a game: processor limited {0} %, highest graphics card temperature {1}</value></data>
+  <data name="Throttle_RowOwn" xml:space="preserve"><value>Cooling test: processor limited {0} %, highest processor temperature {1}</value></data>
+  <data name="Slow_Title" xml:space="preserve"><value>Slow right now?</value></data>
+  <data name="Slow_Hint" xml:space="preserve"><value>Is the PC slow at this moment? Tunero watches it for 20 seconds and names what is overloaded.</value></data>
+  <data name="Slow_HintMore" xml:space="preserve"><value>Use it without a game, while the PC feels slow. Tunero looks at memory, drives, processor and graphics card, and at the programs that use them. Nothing is changed or saved.
+
+The limits are Tunero's own, as an average over the 20 seconds: a processor from 85 %, a drive or graphics card from 90 %, memory with less than a tenth and less than 2 GB free. The programs named are those with the largest share. That does not prove that they are the reason.</value></data>
+  <data name="Slow_Start" xml:space="preserve"><value>Check now</value></data>
+  <data name="Slow_Watching" xml:space="preserve"><value>Watching: {0} of {1} s. Leave the PC as it is.</value></data>
+  <data name="Slow_Stopped" xml:space="preserve"><value>Stopped. There is no result, because it takes the full 20 seconds.</value></data>
+  <data name="Slow_Nothing" xml:space="preserve"><value>Nothing is overloaded at the moment. If the PC is slow only at times, check while it happens.</value></data>
+  <data name="Slow_FoundOne" xml:space="preserve"><value>One thing stands out:</value></data>
+  <data name="Slow_Found" xml:space="preserve"><value>{0} things stand out:</value></data>
+  <data name="Slow_Numbers" xml:space="preserve"><value>Average over {0} s: processor {1} %, memory {2} of {3} in use, graphics card {4} %</value></data>
+  <data name="Slow_NumbersDrive" xml:space="preserve"><value>, busiest drive {0} {1} %</value></data>
+  <data name="Slow_Disk" xml:space="preserve"><value>Disk {0}</value></data>
+  <data name="Slow_Memory" xml:space="preserve"><value>Memory is full: {0} of {1} in use.</value></data>
+  <data name="Slow_Commit" xml:space="preserve"><value>Programs have reserved nearly all the memory Windows can give them: {0} of {1}, page file included.</value></data>
+  <data name="Slow_Drive" xml:space="preserve"><value>Drive {0} is busy {1} % of the time.</value></data>
+  <data name="Slow_DriveUnnamed" xml:space="preserve"><value>A drive without a letter is busy {0} % of the time.</value></data>
+  <data name="Slow_Processor" xml:space="preserve"><value>The processor is {0} % busy.</value></data>
+  <data name="Slow_Gpu" xml:space="preserve"><value>The graphics card is {0} % busy.</value></data>
+  <data name="Slow_ProcessorHeld" xml:space="preserve"><value>The processor is held at {0} % of its performance.</value></data>
+  <data name="Slow_ProcessorHeldAdvice" xml:space="preserve"><value>Heat, a power limit or a power setting can be the reason. Check the power mode in Settings &gt; System &gt; Power, and run the throttle check on this page.</value></data>
+  <data name="Slow_EnergySaver" xml:space="preserve"><value>Energy saver is on.</value></data>
+  <data name="Slow_EnergySaverAdvice" xml:space="preserve"><value>It locks the power mode. Microsoft does not say how much speed that costs. You can turn it off in Settings &gt; System &gt; Power.</value></data>
+  <data name="Slow_Program" xml:space="preserve"><value>Largest share: {0} ({1})</value></data>
+  <data name="Slow_CloseSome" xml:space="preserve"><value>Close programs you do not need right now.</value></data>
+  <data name="Slow_EndAdvice" xml:space="preserve"><value>If you do not need it right now, close it. If it no longer responds, end it here.</value></data>
+  <data name="Slow_LetFinish" xml:space="preserve"><value>Let it finish: it ends by itself.</value></data>
   <data name="Throttle_Gpu" xml:space="preserve">
     <value>Graphics card at temperature limit {0} %, at power limit {1} %.</value>
   </data>
@@ -1093,7 +1147,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Throttling found; see the finding on the Overview page.</value>
   </data>
   <data name="Throttle_Verdict_NoLoad" xml:space="preserve">
-    <value>The processor was not busy enough to judge its throttling. Measure again while a game or a load test keeps it busier.</value>
+    <value>The processor was not busy enough to judge its throttling. Measure again with a game that keeps it busier, or let Tunero load the processor.</value>
   </data>
   <data name="Bench_Title" xml:space="preserve">
     <value>Frame rate benchmark</value>
@@ -1228,6 +1282,12 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Sensors_PeakColumn" xml:space="preserve">
     <value>Peak</value>
   </data>
+  <data name="Sensors_Start" xml:space="preserve"><value>Start live readings</value></data>
+  <data name="Sensors_Stop" xml:space="preserve"><value>Stop live readings</value></data>
+  <data name="Sensors_Copy" xml:space="preserve"><value>Copy readings</value></data>
+  <data name="Sensors_Copied" xml:space="preserve"><value>Readings copied.</value></data>
+  <data name="Sensors_AnnounceOne" xml:space="preserve"><value>Live readings are on: 1 component.</value></data>
+  <data name="Sensors_Announce" xml:space="preserve"><value>Live readings are on: {0} components.</value></data>
   <data name="Activity_UsingNow" xml:space="preserve">
     <value>Using it now</value>
   </data>
@@ -2075,6 +2135,13 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Bench_ContinueTip" xml:space="preserve"><value>Starts the next comparison: the runs of B become A, and B gets a new set. Nothing is deleted.</value></data>
   <data name="Bench_Copy" xml:space="preserve"><value>Copy result</value></data>
   <data name="Bench_Copied" xml:space="preserve"><value>Result copied.</value></data>
+  <data name="Bench_ChartAverage" xml:space="preserve"><value>Average frame rate</value></data>
+  <data name="Bench_ChartLow" xml:space="preserve"><value>1 % low</value></data>
+  <data name="Bench_ChartDifferenceLabel" xml:space="preserve"><value>B against A</value></data>
+  <data name="Bench_ChartHint" xml:space="preserve"><value>Each dot is one run, the upright line is the average. The scale does not start at 0. The bar shows where the real difference very likely lies: if it touches 0, there is no measurable difference.</value></data>
+  <data name="Bench_ChartText" xml:space="preserve"><value>Chart: {0}. A: {1}. B: {2}.</value></data>
+  <data name="Bench_ChartNoRuns" xml:space="preserve"><value>no runs yet</value></data>
+  <data name="Bench_ChartDifference" xml:space="preserve"><value>B against A: {0}, very likely between {1} and {2}.</value></data>
   <data name="Bench_SetsTitle" xml:space="preserve"><value>Saved sets of this game</value></data>
   <data name="Bench_SetsHint" xml:space="preserve"><value>A set keeps its runs until you delete it. Give one a name, such as Baseline, to find it again after the next driver update.</value></data>
   <data name="Bench_SetName" xml:space="preserve"><value>Name of the set</value></data>
@@ -2787,7 +2854,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
     <value>Tunero reads what the drives report about themselves. A drive can also fail without a warning, so keep a backup of what matters to you.</value>
   </data>
   <data name="Perf_HintMore" xml:space="preserve">
-    <value>The throttle check shows whether the PC slows itself down under load, the frame rate benchmark whether a change made a game faster.</value>
+    <value>Live readings show temperatures, load and clocks. The benchmark shows whether a change made a game faster, the throttle check whether the PC slows itself down under load. "Slow right now?" names what is overloaded at this moment.</value>
   </data>
   <data name="Changes_HintMore" xml:space="preserve">
     <value>Removed apps are listed on Remove apps; cleaned files cannot be brought back.</value>
@@ -2796,7 +2863,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
     <value>More information</value>
   </data>
   <data name="Throttle_HintMore" xml:space="preserve">
-    <value>Throttling means the processor or graphics card slows itself down, for example because it gets too hot or reaches a power limit. Start the check, then play a demanding game for the chosen time: Tunero reads the limits once per second. Nothing is changed.</value>
+    <value>Throttling means the processor or graphics card slows itself down, for example because it gets too hot or reaches a power limit. Start the check, then play a demanding game for the chosen time: Tunero reads the limits once per second. Instead of a game Tunero can load the processor itself, as a test of its cooler. Nothing is changed.</value>
   </data>
   <data name="Bench_HintMore" xml:space="preserve"><value>Tunero measures with Intel PresentMon. Play the scene once to warm up, then record every run at the same place and in the same way. Three runs each for A and B give a first result, five a solid one.
 
@@ -2814,7 +2881,7 @@ Latency: the part of the delay between your click and the picture that Tunero ca
 
 NVIDIA's frame generation does not mark its frames, so they can count as frames of the game. Leave it the same in A and B.</value></data>
   <data name="Sensors_HintMore" xml:space="preserve">
-    <value>The values come from LibreHardwareMonitor. For the processor, memory, graphics card and each drive you also see which programs use them. Peak is the highest value since you switched this on. Without the PawnIO driver the graphics card and most drives still report their values.</value>
+    <value>The values come from LibreHardwareMonitor. For the processor, memory, graphics card and each drive you also see which programs use them. Peak is the highest value since you switched this on. The graphs show the last two minutes: load from 0 to 100 %, temperature from 20 to 110 °C, everything else from 0 to its peak. Without the PawnIO driver the graphics card and most drives still report their values.</value>
   </data>
   <data name="Apps_SearchHintMore" xml:space="preserve">
     <value>Type to filter the reviewed list below. Not in it? Search winget looks through the whole winget catalog. Tunero has not reviewed those apps: install one only if you trust its maker.</value>

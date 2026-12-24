@@ -83,6 +83,8 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Tool, "Games", "Net_NvidiaGlobal", null, ["graphics & dns", "grafik & dns", "nvidia control panel", "graphics driver", "nvidia-systemsteuerung", "grafiktreiber"]),
             (SearchKind.Tool, "Performance", "Throttle_Title", "Throttle_Hint", ["throttling", "thermal", "temperature", "drosselung", "temperatur"]),
             (SearchKind.Tool, "Performance", "Bench_Title", "Bench_Hint", ["fps", "frame time", "presentmon", "benchmark", "1% lows", "1 % low", "stutter", "spikes", "latency", "compare drivers", "ruckler", "latenz", "treiber vergleichen"]),
+            (SearchKind.Tool, "Performance", "Slow_Title", "Slow_Hint", ["slow", "slow pc", "pc slow", "lagging", "freezes", "memory full", "disk 100", "what is using my pc", "langsam", "pc langsam", "ruckelt", "hängt", "arbeitsspeicher voll", "datenträger 100", "ausgelastet"]),
+            (SearchKind.Tool, "Performance", "Throttle_LoadOwn", "Throttle_OwnHint", ["stress test", "load test", "cooling test", "cooler", "cpu hot", "new pc", "belastungstest", "lasttest", "kühler testen", "cpu heiß", "neuer pc"]),
             (SearchKind.Tool, "Health", "Health_Disks", null, ["smart", "ssd health", "hdd", "festplatte", "laufwerk"]),
             (SearchKind.Tool, "Performance", "Sensors_Live", "Sensors_Hint", ["temperature", "fan", "clock", "sensors", "temperatur", "lüfter", "pawnio"]),
             (SearchKind.Tool, "Tools", "Net_DnsServers", "Net_DnsHint", ["dns", "cloudflare", "1.1.1.1", "quad9", "google dns", "adguard", "graphics & dns", "grafik & dns"]),

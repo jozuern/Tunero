@@ -21,6 +21,19 @@ internal static partial class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool GetPhysicallyInstalledSystemMemory(out ulong kilobytes);
 
+    /// <summary>The sizes are in pages of <see cref="PageSize"/> bytes. Available memory includes what Windows only uses as a file cache.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct PERFORMANCE_INFORMATION
+    {
+        public uint cb;
+        public nuint CommitTotal, CommitLimit, CommitPeak, PhysicalTotal, PhysicalAvailable, SystemCache, KernelTotal, KernelPaged, KernelNonpaged, PageSize;
+        public uint HandleCount, ProcessCount, ThreadCount;
+    }
+
+    [LibraryImport("kernel32.dll", EntryPoint = "K32GetPerformanceInfo", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetPerformanceInfo(out PERFORMANCE_INFORMATION info, uint size);
+
     internal const uint FirmwareAcpi = 0x41435049;   // 'ACPI' as a C multi-character constant
 
     /// <summary>One 4 byte signature per ACPI table, in readable order; returns the size, 0 on failure.</summary>

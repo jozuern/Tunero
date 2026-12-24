@@ -707,4 +707,20 @@ public sealed class BenchmarkCardTests : IDisposable
     [InlineData("java.exe", "OpenJDK Platform binary", "", "OpenJDK Platform binary")]
     public void WindowNameIsTheNamePeopleKnow(string exe, string? description, string? title, string expected) =>
         Assert.Equal(expected, BenchmarkViewModel.WindowName(exe, description, title));
+
+    /// <summary>The chart has the runs and the interval of the sentence, and says the same in words; without a measurable difference no large number stands there.</summary>
+    [Fact]
+    public void TheComparisonHasAChartWithTheSameInWords()
+    {
+        var card = Card();
+        card.ShowDemo();
+        Assert.StartsWith("+4.", card.ChangeText);
+        Assert.Equal((3, 3), (card.AveragePlot!.Before.Count, card.AveragePlot.After.Count));
+        Assert.NotNull(card.LowPlot!.Difference);
+        Assert.Contains("141.2, 142.6, 140.9 FPS", card.AveragePlotText);
+        Assert.Contains(card.ChangeText, card.AveragePlotText);
+        FrameStats[] same = [new(1000, 60, 100, 70, 14, ""), new(1000, 60, 104, 70, 14, ""), new(1000, 60, 102, 70, 14, "")];
+        Assert.Equal("", BenchmarkText.Change(same, same));
+        Assert.Equal("", BenchmarkText.Plot(null, "Bench_ChartLow"));
+    }
 }

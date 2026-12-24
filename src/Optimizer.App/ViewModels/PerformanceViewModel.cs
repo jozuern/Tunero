@@ -42,8 +42,24 @@ public sealed partial class SensorTile(string type, string title) : ObservableOb
     [ObservableProperty] private string _source = "";
     [ObservableProperty] private string _peak = "";
 
-    /// <summary>Share of 100 % for the bar under a load; null for other kinds.</summary>
-    [ObservableProperty] private double? _fill;
+    /// <summary>The value of the last two minutes, the newest last; NaN where nothing was read. A new list on every read.</summary>
+    [ObservableProperty] private IReadOnlyList<double> _history = [];
+
+    /// <summary>
+    /// The graph's scale never zooms in on a small change: load from 0 to 100 %, temperature from 20 to 110 °C, the others
+    /// from 0 to the highest value since the readings were switched on.
+    /// </summary>
+    [ObservableProperty] private double _scaleMax = type switch { "Load" => 100, "Temperature" => 110, _ => 1 };
+
+    public double ScaleMin { get; } = type == "Temperature" ? 20 : 0;
+
+    /// <param name="missed">Readings that did not take place since the last one (the page was not open).</param>
+    public void Add(double value, double? peak, int missed)
+    {
+        if (Type is not ("Load" or "Temperature")) ScaleMax = Math.Max(ScaleMax, Math.Max(value, peak ?? 0));
+        var gap = History.Count == 0 ? 0 : Math.Min(missed, Views.Sparkline.Points);
+        History = [.. History.Concat(Enumerable.Repeat(double.NaN, gap)).Append(value).TakeLast(Views.Sparkline.Points)];
+    }
 
     // What screen readers announce for this item in a list or combo box.
     public override string ToString() => $"{Title}: {Value} {Unit}, {Source}";
@@ -75,6 +91,20 @@ public sealed partial class SensorGroup(string id, string name, string kind, Wpf
     /// <summary>False while the program list cannot be read for this component (no GPU engine counters).</summary>
     [ObservableProperty] private bool _showsActivity = true;
 
+    /// <summary>
+    /// What a screen reader adds to the name on the header: the tiles and the busiest programs as one text. It changes with
+    /// every read and is spoken only when somebody comes to the header or asks for it.
+    /// </summary>
+    [ObservableProperty] private string _spokenText = "";
+
+    public void UpdateSpokenText()
+    {
+        var parts = Tiles.Where(t => t.Value.Length > 0).Select(t => $"{t.Title} {t.Value} {t.Unit}{(t.Peak.Length > 0 ? ", " + t.Peak : "")}.").ToList();
+        if (ShowsActivity && Activity is { Top.Count: > 0 } activity)
+            parts.Add($"{Loc.Instance["Activity_UsingNow"]}: {string.Join(", ", activity.Top.Select(r => $"{r.Name} {r.Now}"))}.");
+        SpokenText = string.Join(" ", parts);
+    }
+
     // What screen readers announce for this item in a list or combo box.
     public override string ToString() => Name;
 }
@@ -100,7 +130,6 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
 
     protected override void ProfileUpdated() => Benchmark.ShowRuns();
 
-    private CancellationTokenSource? _throttleCancel;
     private ISensorSource? _sensors;
 
     /// <summary>Opens the sensor library; tests give their own.</summary>
@@ -114,14 +143,15 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
 
     private System.Windows.Threading.DispatcherTimer? _timer;
     public ObservableCollection<SensorGroup> SensorGroups { get; } = [];
-    public ObservableCollection<int> DurationOptions { get; } = [60, 120, 300];
 
-    [ObservableProperty] private int _throttleSeconds = 120;
-    [ObservableProperty] private bool _isThrottleRunning;
-    [ObservableProperty] private string _throttleStatus = "";
-    [ObservableProperty] private string _throttleResult = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SensorsButtonText))]
+    private bool _sensorsOn;
 
-    [ObservableProperty] private bool _sensorsOn;
+    /// <summary>One button for on and off, so the keyboard focus stays on it.</summary>
+    public string SensorsButtonText => Loc.Instance[SensorsOn ? "Sensors_Stop" : "Sensors_Start"];
+
+    [RelayCommand] private void ToggleSensors() => SensorsOn = !SensorsOn;
 
     /// <summary>While the sensors open, or when they report nothing; empty once readings show.</summary>
     [ObservableProperty] private string _sensorsStatus = "";
@@ -132,74 +162,10 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
     {
         await Benchmark.LoadAsync();
         UpdatePawnIo(always: true);
+        OnPropertyChanged(nameof(SensorsButtonText));
         ShowThrottle();
+        SlowNow.Relabel();
     }
-
-    // Throttle check
-
-    [RelayCommand]
-    private async Task StartThrottleAsync()
-    {
-        _throttleCancel = new CancellationTokenSource();
-        IsThrottleRunning = true;
-        try
-        {
-            using var monitor = new ThrottleMonitor();
-            var none = Loc.Instance["Throttle_NotReported"];
-            var progress = new Progress<ThrottleSample>(s => ThrottleStatus = Loc.Instance.Format("Throttle_Sample", monitor.Samples.Count,
-                s.CpuPerformanceLimit is { } l ? $"{l:0} %" : none, s.CpuUtility is { } u ? $"{u:0} %" : none,
-                s.Gpus.FirstOrDefault()?.TempC is { } t ? $"{t} °C" : none));
-            var result = await monitor.RunAsync(TimeSpan.FromSeconds(ThrottleSeconds), progress, _throttleCancel.Token);
-            if (result.Samples >= 10)
-            {
-                Optimizer.Core.Tools.HealthStore.SaveThrottle(Optimizer.Core.Tools.HealthStore.DefaultFolder, result);
-                ShowThrottle();
-                // Updates the throttling finding; while a change or an update runs the next scan does it.
-                if (Owner.ScanCommand.CanExecute(null)) await Owner.ScanCommand.ExecuteAsync(null);
-            }
-            else
-            {
-                ThrottleResult = Loc.Instance["Throttle_TooShort"];
-            }
-        }
-        catch (Exception ex)
-        {
-            ThrottleResult = Loc.Instance.Format("Result_Error", ex.Message);
-        }
-        finally
-        {
-            IsThrottleRunning = false;
-            ThrottleStatus = "";
-            _throttleCancel.Dispose();
-            _throttleCancel = null;
-        }
-    }
-
-    [RelayCommand] private void StopThrottle() => _throttleCancel?.Cancel();
-
-    /// <summary>The newest check, and the one before it to compare with (did cleaning the fans help?).</summary>
-    private void ShowThrottle()
-    {
-        var results = Optimizer.Core.Tools.HealthStore.LoadThrottles(Optimizer.Core.Tools.HealthStore.DefaultFolder);
-        if (results.Count > 0) ThrottleResult = Describe(results[0], results.Skip(1).FirstOrDefault(), Owner.Profile?.IsLaptop == true);
-    }
-
-    /// <param name="laptop">Only there a drained battery means a weak charger, as in the finding: a desktop's battery is that of a UPS.</param>
-    internal static string Describe(ThrottleResult r, ThrottleResult? before, bool laptop)
-    {
-        var text = Describe(r, laptop);
-        return before is null ? text : text + "\n" + Loc.Instance.Format("Throttle_Before", before.Measured.LocalDateTime.ToString("g"), $"{before.CpuLimitedShare * 100:0}",
-            before.GpuMaxTempC is { } t ? $"{t} °C" : Loc.Instance["Throttle_NotReported"]);
-    }
-
-    private static string Describe(ThrottleResult r, bool laptop) => Loc.Instance.Format("Throttle_Result",
-        r.Measured.LocalDateTime.ToString("g"), r.Samples, $"{r.CpuBusyShare * 100:0}", $"{r.CpuLimitedShare * 100:0}",
-        // The limit reasons come from NVML: both or neither are there.
-        r.GpuReasonShare.TryGetValue(ThrottleReason.Thermal, out var th) && r.GpuReasonShare.TryGetValue(ThrottleReason.PowerLimit, out var pw)
-            ? Loc.Instance.Format("Throttle_Gpu", $"{th * 100:0}", $"{pw * 100:0}")
-            : Loc.Instance["Throttle_GpuNone"],
-        laptop && r.SupplyTooWeak || r.CpuThrottled || r.GpuThermal || r.GpuSlowdown ? Loc.Instance["Throttle_Verdict_Bad"]
-            : !r.CpuJudged ? Loc.Instance["Throttle_Verdict_NoLoad"] : Loc.Instance["Throttle_Verdict_Ok"]);
 
     // Sensors (opt-in)
 
@@ -220,15 +186,23 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
             _timer?.Stop();
             _timer = null;
             // A read still running keeps the library open; it is closed when that read ends.
-            if (!_readingSensors) _sensors?.Dispose();
+            var open = _sensors;
             _sensors = null;
-            CloseActivity();
-            _activityModel = null;
+            if (!_readingSensors) CloseUnused(open);
+            // "Slow right now" reads the same programs: it closes them when it ends.
+            if (!SlowNow.IsRunning) ForgetActivity();
             _activityLists.Clear();
             SensorGroups.Clear();
             _sensorLayout = "";
             SensorsStatus = "";
+            _announced = false;
         }
+    }
+
+    /// <summary>Closes a sensor library that neither the live readings nor a cooling test use any more.</summary>
+    private void CloseUnused(ISensorSource? source)
+    {
+        if (source is not null && !ReferenceEquals(source, _sensors) && !ReferenceEquals(source, _testSensors)) source.Dispose();
     }
 
     // Programs per device (opened with the sensors; the disk trace runs only while the Performance page shows)
@@ -270,7 +244,12 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
         // PawnIO may have been installed on Install & update, or removed, since the page was last shown.
         if (shown && WasLoaded) UpdatePawnIo(always: false);
         Benchmark.PageShown(shown);
-        if (!shown) CloseActivity();
+        if (!shown)
+        {
+            SlowNow.Leave();
+            LeaveThrottle();
+            CloseActivity();
+        }
         else if (SensorsOn && _sensors is not null) OpenActivityAsync().Forget("program activity");
     }
 
@@ -291,6 +270,30 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
     }
 
     private void CloseActivity() => _activityConnection?.Close();
+
+    private void ForgetActivity()
+    {
+        CloseActivity();
+        _activityModel = null;
+    }
+
+    private SlowNowViewModel? _slowNow;
+
+    /// <summary>
+    /// "Slow right now". It reads the programs through the page's own connection: two disk traces of one app must not meet.
+    /// While it runs it does the reading for the program lists of the live readings too.
+    /// </summary>
+    public SlowNowViewModel SlowNow => _slowNow ??= new SlowNowViewModel(_activityActions ??= ActivityActions(), OpenActivityAsync, ReadActivity,
+        shown: result =>
+        {
+            if (SensorsOn && result is not null) ShowActivity(result);
+        },
+        ended: () =>
+        {
+            if (!SensorsOn) ForgetActivity();
+        });
+
+    private ActivityActions? _activityActions;
 
     private Optimizer.Core.Activity.ActivityResult? ReadActivity() =>
         _activityModel is { } model ? _activityConnection?.Read(model) : null;
@@ -333,10 +336,11 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
         {
             // Switched off meanwhile, or off and on again: then the opening before this one brought the readings.
             if (!SensorsOn || _sensors is not null) return;
-            opened = await Task.Run(OpenSensors);
+            // A cooling test has the library open already.
+            opened = _testSensors ?? await Task.Run(OpenSensors);
             if (!SensorsOn)
             {
-                await Task.Run(opened.Dispose);
+                await Task.Run(() => CloseUnused(opened));
                 return;
             }
             _sensors = opened;
@@ -352,7 +356,7 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
         {
             _library.Release();
         }
-        _timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _timer = new System.Windows.Threading.DispatcherTimer { Interval = ReadingInterval };
         _timer.Tick += (_, _) => ReadSensorsAsync().Forget("sensor reading");
         _timer.Start();
         if (Owner.CurrentPage == Page.Performance) await OpenActivityAsync();
@@ -379,7 +383,7 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
             if (_sensors is { } old)
             {
                 _sensors = null;
-                await Task.Run(old.Dispose);
+                await Task.Run(() => CloseUnused(old));
             }
         }
         finally
@@ -401,7 +405,8 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
         Optimizer.Core.Activity.ActivityResult? activity = null;
         try
         {
-            (readings, activity) = await Task.Run(() => (s.Read(), ReadActivity()));
+            var programs = !SlowNow.IsRunning;
+            (readings, activity) = await Task.Run(() => (s.Read(), programs ? ReadActivity() : null));
         }
         catch (Exception ex)
         {
@@ -414,7 +419,7 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
             _readingSensors = false;
             try
             {
-                if (!ReferenceEquals(s, _sensors)) s.Dispose();
+                CloseUnused(s);
             }
             finally
             {
@@ -423,7 +428,49 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
         }
         if (readings is null || !ReferenceEquals(s, _sensors)) return;
         ShowSensorReadings(_activityDemo ? [.. readings, .. DemoDrive] : readings);
+        if (_activityDemo && !_announced) ShowDemoHistory();
         if (activity is not null) ShowActivity(activity);
+        if (_announced || SensorGroups.Count == 0) return;
+        // The first values can take seconds: said once, or a screen reader user does not know that there is something now.
+        _announced = true;
+        Say(SensorGroups.Count == 1 ? Loc.Instance["Sensors_AnnounceOne"] : Loc.Instance.Format("Sensors_Announce", SensorGroups.Count));
+    }
+
+    private bool _announced;
+
+    /// <summary>Two minutes of made-up values before the first real one, so a screenshot shows full graphs.</summary>
+    private void ShowDemoHistory()
+    {
+        foreach (var tile in SensorGroups.SelectMany(g => g.Tiles).Where(t => t.History.Count > 0))
+        {
+            var (now, span) = (tile.History[^1], tile.ScaleMax - tile.ScaleMin);
+            tile.History = [.. Enumerable.Range(1 - Views.Sparkline.Points, Views.Sparkline.Points)
+                .Select(i => Math.Clamp(now + span * 0.12 * (Math.Sin(i / 5.0) + Math.Sin(i / 1.7) / 3) * Math.Min(1, -i / 6.0), tile.ScaleMin, tile.ScaleMax))];
+        }
+    }
+
+    /// <summary>Tells a screen reader; tests listen.</summary>
+    internal Action<string> Say { get; init; } = Announcer.Say;
+
+    /// <summary>Puts text on the clipboard; tests give their own.</summary>
+    internal Func<string, bool> CopyText { get; init; } = ClipboardText.TryCopy;
+
+    /// <summary>Every reading with its peak as plain text, for a forum or a note.</summary>
+    [RelayCommand]
+    private void CopyReadings()
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (var group in SensorGroups)
+        {
+            if (text.Length > 0) text.AppendLine();
+            text.AppendLine(group.Kind.Length > 0 ? $"{group.Name} ({group.Kind})" : group.Name);
+            foreach (var section in group.Sections)
+                foreach (var row in section.Rows)
+                    text.AppendLine($"  {section.Title}, {row.Name}: {row.Value}{(row.Peak.Length > 0 ? $" ({Loc.Instance.Format("Sensors_Peak", row.Peak)})" : "")}");
+        }
+        if (text.Length == 0) return;
+        if (CopyText(text.ToString())) Owner.ShowResult(Loc.Instance["Sensors_Copied"], Wpf.Ui.Controls.InfoBarSeverity.Success);
+        else Owner.ShowResult(Loc.Instance["Log_CopyFailed"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
     }
 
     /// <summary>Each card's program list from one activity reading; the GPU cards find their adapter by name.</summary>
@@ -440,6 +487,7 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
             group.ShowsActivity = key is not null && (list.Kind != Optimizer.Core.Activity.DeviceKind.Gpu || result.GpuAvailable);
             list.Update(key is { } k ? result.Devices.GetValueOrDefault(k) : null, unavailable);
             group.AllTitle = Loc.Instance.Format("Sensors_AllWithPrograms", group.Sections.Sum(s => s.Rows.Count), list.ProgramCount);
+            group.UpdateSpokenText();
         }
     }
 
@@ -491,6 +539,10 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
             _sensorLayout = layout;
         }
         SensorsStatus = shown.Count == 0 ? Loc.Instance["Sensors_None"] : "";
+        var now = Clock();
+        // The time in which the page was not open is a gap in the graphs, not a straight line.
+        var missed = _lastReading is { } last ? Math.Max(0, (int)Math.Round((now - last) / ReadingInterval) - 1) : 0;
+        _lastReading = now;
         for (var i = 0; i < shown.Count; i++)
         {
             var r = shown[i];
@@ -503,9 +555,16 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
             (tile.Value, tile.Unit) = SensorNumber(r.Type, value);
             tile.Source = SensorName(r.Sensor);
             tile.Peak = r.Max is { } max ? Loc.Instance.Format("Sensors_Peak", SensorText(r.Type, max)) : "";
-            tile.Fill = r.Type == "Load" ? Math.Clamp(value / 100.0, 0, 1) : null;
+            tile.Add(value, r.Max, missed);
         }
+        foreach (var group in SensorGroups) group.UpdateSpokenText();
     }
+
+    private static readonly TimeSpan ReadingInterval = TimeSpan.FromSeconds(2);
+    private DateTime? _lastReading;
+
+    /// <summary>The time of a reading; tests give their own.</summary>
+    internal Func<DateTime> Clock { get; init; } = () => DateTime.UtcNow;
 
     /// <summary>
     /// The library reports memory as two components with one reading each ("Total Memory", "Virtual Memory", both
@@ -522,6 +581,8 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
     {
         var l = Loc.Instance;
         var open = SensorGroups.Where(g => g.IsExpanded).Select(g => g.Id).ToHashSet();
+        // A drive that was plugged in or another language builds the cards again: the graphs go on.
+        var histories = SensorGroups.SelectMany(g => g.Tiles.Select(t => (Key: (g.Id, t.Type), Tile: t))).ToDictionary(t => t.Key, t => t.Tile);
         SensorGroups.Clear();
         _sensorTiles.Clear();
         _sensorRows = new SensorRow[shown.Count];
@@ -545,6 +606,7 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
                 sections.Add(new SensorSection(l[$"SensorType_{type}"], rows));
                 if (Headline(type, ofType.Select(x => x.Reading).ToList()) is null) continue;
                 var tile = new SensorTile(type, l[$"SensorType_{type}"]);
+                if (histories.GetValueOrDefault((first.HardwareId, type)) is { } earlier) (tile.History, tile.ScaleMax) = (earlier.History, earlier.ScaleMax);
                 tiles.Add(tile);
                 _sensorTiles.Add((tile, ofType.Select(x => x.Index).ToArray()));
             }

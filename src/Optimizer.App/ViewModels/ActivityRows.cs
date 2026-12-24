@@ -133,24 +133,31 @@ public sealed partial class ActivityList(DeviceKind kind, ActivityActions? actio
         if (Selected?.Activity?.Program.ImageName is { } exe && Details?.CanAddRule == true) actions?.AddRule(exe);
     }
 
-    /// <summary>Asks first, then ends every process of the program that still is the one the list saw.</summary>
     [RelayCommand]
     private async Task EndTaskAsync()
     {
-        if (actions is null || Selected?.Activity is not { Ended: false } activity) return;
+        if (actions is not null && Selected?.Activity is { Ended: false } activity) await EndAsync(actions, activity);
+    }
+
+    /// <summary>Asks first, then ends every process of the program that still is the one the list saw. True when it was ended.</summary>
+    internal static async Task<bool> EndAsync(ActivityActions actions, ProgramActivity activity)
+    {
         // From the reading at the click, not the details on screen: the question counts the processes that are ended.
         var details = await Task.Run(() => actions.Details(activity));
-        if (!details.CanEnd) return;
+        if (!details.CanEnd) return false;
         var name = activity.Program.Name;
         if (!actions.Dialogs.Ask(Loc.Instance.Format("Activity_EndTitle", name), Loc.Instance.Format("Activity_EndText", details.ProcessesText),
-                Loc.Instance["Activity_EndButton"])) return;
+                Loc.Instance["Activity_EndButton"])) return false;
         var results = await Task.Run(() => activity.Processes.Select(p => actions.Terminate(p.Pid, p.CreateTime)).ToList());
         // A process that is already gone (ending the main process took it along) is no failure.
         if (results.Where(r => !r.Ok && r.Error != ProcessControl.Gone).Select(r => (int?)r.Error).FirstOrDefault() is { } error)
+        {
             actions.Shell.ShowResult(Loc.Instance.Format("Activity_EndFailed", name, new System.ComponentModel.Win32Exception(error).Message),
                 Wpf.Ui.Controls.InfoBarSeverity.Warning);
-        else
-            actions.Shell.ShowResult(Loc.Instance.Format("Activity_EndDone", name), Wpf.Ui.Controls.InfoBarSeverity.Success);
+            return false;
+        }
+        actions.Shell.ShowResult(Loc.Instance.Format("Activity_EndDone", name), Wpf.Ui.Controls.InfoBarSeverity.Success);
+        return true;
     }
 
     /// <summary>Rows in the folded list before "Show all".</summary>

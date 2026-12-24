@@ -73,6 +73,12 @@ public sealed record HardwareExtras
 
     /// <summary>The throttle check before <see cref="LastThrottle"/>, to compare with (after cleaning the fans, say).</summary>
     public Tools.ThrottleResult? PreviousThrottle { get; init; }
+
+    /// <summary>The newest throttle check with a game or another program when <see cref="LastThrottle"/> is a cooling test: only it says something about the graphics card.</summary>
+    public Tools.ThrottleResult? LastGameThrottle { get; init; }
+
+    /// <summary>The newest throttle check that can say something about the graphics card.</summary>
+    public Tools.ThrottleResult? GraphicsThrottle => LastThrottle is { OwnLoad: false } ? LastThrottle : LastGameThrottle;
 }
 
 /// <summary>A physical network adapter with its driver keywords (class key under {4d36e972-e325-11ce-bfc1-08002be10318}).</summary>

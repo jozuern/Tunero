@@ -39,6 +39,10 @@ public static class HealthStore
         }
     }
 
+    /// <summary>The check to compare the newest one with: the one before it with the same kind of load.</summary>
+    public static ThrottleResult? Before(IReadOnlyList<ThrottleResult> newestFirst) =>
+        newestFirst.Skip(1).FirstOrDefault(r => r.OwnLoad == newestFirst[0].OwnLoad);
+
     private static ThrottleResult? ReadThrottle(JsonNode? node)
     {
         try

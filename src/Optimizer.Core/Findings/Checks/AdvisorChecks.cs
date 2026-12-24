@@ -1034,6 +1034,9 @@ public sealed class ThrottleCheck : IFindingCheck
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         if (p.Extras?.LastThrottle is not { } t) yield break; // not measured yet: the Performance page offers the check
+        // A cooling test loads the processor only: what a game showed about the graphics card in the last weeks still counts.
+        var game = t.OwnLoad && p.Extras.LastGameThrottle is { } earlierGame && t.Measured - earlierGame.Measured <= MaxAge ? earlierGame : null;
+        if (game is not null) t = t.WithGraphicsOf(game);
         var gpuThermal = t.GpuThermal;
         // Without enough processor load the run says nothing about the processor: not "no throttling".
         var charger = p.IsLaptop && t.SupplyTooWeak;
@@ -1061,6 +1064,8 @@ public sealed class ThrottleCheck : IFindingCheck
                 new("fact.cpuBusyShare", $"{t.CpuBusyShare * 100:0} %"),
                 new("fact.cpuLimitedShare", $"{t.CpuLimitedShare * 100:0} %"),
                 new("fact.cpuLowestLimit", t.CpuLowestLimit is { } l ? $"{l:0} %" : "@unknown"),
+                .. t.CpuMaxTempC is { } hottest ? [new Fact("fact.cpuMaxTemp", $"{hottest:0} °C")] : (Fact[])[],
+                .. game is not null ? [new Fact("fact.gpuMeasuredAt", game.Measured.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture))] : (Fact[])[],
                 new("fact.gpuThermalShare", Share(Tools.ThrottleReason.Thermal)),
                 new("fact.gpuPowerShare", Share(Tools.ThrottleReason.PowerLimit)),
                 new("fact.gpuSlowdownShare", t.GpuReasonShare.Count == 0 ? "@unknown"

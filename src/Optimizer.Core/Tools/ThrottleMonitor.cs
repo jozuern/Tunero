@@ -52,6 +52,9 @@ public sealed record ThrottleResult(
     /// </summary>
     public const double MinBusyShare = 0.2;
 
+    /// <summary>Fewer seconds than this say nothing.</summary>
+    public const int MinSamples = 10;
+
     public bool CpuJudged => CpuBusyShare > MinBusyShare;
     public bool CpuThrottled => CpuJudged && CpuLimitedShare > Significant;
     public bool GpuThermal => GpuReasonShare.TryGetValue(ThrottleReason.Thermal, out var t) && t > Significant;
@@ -87,13 +90,43 @@ public sealed record ThrottleResult(
     public const double WeakSupplySignificant = 0.5;
 
     public bool SupplyTooWeak => WeakSupplyShare > WeakSupplySignificant;
+
+    /// <summary>Tunero loaded the processor itself (a cooling test); otherwise a game or another program did.</summary>
+    public bool OwnLoad { get; init; }
+
+    /// <summary>The processor's highest temperature; null without the PawnIO driver.</summary>
+    public double? CpuMaxTempC { get; init; }
+
+    /// <summary>How far it stayed below its limit temperature at least; null when the processor does not report the limit.</summary>
+    public double? CpuLimitDistanceC { get; init; }
+
+    /// <summary>The load ended early because the processor had reached its limit temperature (<see cref="ProcessorHeat.AtLimit"/>).</summary>
+    public bool StoppedAtLimit { get; init; }
+
+    /// <summary>"% Processor Performance" (100 is the base clock) in the first and the last seconds of Tunero's own load.</summary>
+    public double? CpuSpeedStart { get; init; }
+
+    public double? CpuSpeedEnd { get; init; }
+
+    /// <summary>
+    /// A cooling test says nothing about the graphics card. Its part comes from the last check with a game, when there is one.
+    /// </summary>
+    public ThrottleResult WithGraphicsOf(ThrottleResult game) => this with
+    {
+        GpuReasonShare = game.GpuReasonShare,
+        GpuMaxTempC = game.GpuMaxTempC,
+        GpuLinks = game.GpuLinks,
+        GpuPowerLimitW = game.GpuPowerLimitW,
+        GpuPowerW = game.GpuPowerW,
+        WeakSupplyShare = WeakSupplyShare is { } own && own > (game.WeakSupplyShare ?? 0) ? own : game.WeakSupplyShare ?? WeakSupplyShare,
+    };
 }
 
 /// <summary>
 /// Samples processor performance counters (PDH, English counter names so it works on every display language) and NVIDIA
 /// clock limit reasons (NVML) once per second while you play. Nothing is changed.
 /// </summary>
-public sealed class ThrottleMonitor : IDisposable
+public sealed class ThrottleMonitor : IThrottleSampler
 {
     private const string Limit = @"\Processor Information(_Total)\% Performance Limit";
     private const string Performance = @"\Processor Information(_Total)\% Processor Performance";
@@ -101,7 +134,6 @@ public sealed class ThrottleMonitor : IDisposable
 
     private readonly IntPtr _query;
     private readonly IntPtr _limit, _performance, _utility;
-    private readonly List<ThrottleSample> _samples = [];
 
     public ThrottleMonitor()
     {
@@ -112,32 +144,10 @@ public sealed class ThrottleMonitor : IDisposable
         Native.PdhCollectQueryData(_query); // rate counters need a first sample
     }
 
-    public IReadOnlyList<ThrottleSample> Samples => _samples;
-
     public ThrottleSample Sample()
     {
         Native.PdhCollectQueryData(_query);
-        var s = new ThrottleSample(DateTime.UtcNow, Value(_limit), Value(_performance), Value(_utility), Nvml.Available ? Nvml.Read() : []) { Battery = Platform.BatteryState.Read() };
-        _samples.Add(s);
-        return s;
-    }
-
-    public async Task<ThrottleResult> RunAsync(TimeSpan duration, IProgress<ThrottleSample>? progress, CancellationToken ct)
-    {
-        var sw = Stopwatch.StartNew();
-        while (sw.Elapsed < duration && !ct.IsCancellationRequested)
-        {
-            try
-            {
-                await Task.Delay(1000, ct);
-            }
-            catch (OperationCanceledException)
-            {
-                break; // stopping early keeps what was measured
-            }
-            progress?.Report(Sample());
-        }
-        return Summarize(_samples);
+        return new ThrottleSample(DateTime.UtcNow, Pdh.Value(_limit), Pdh.Value(_performance), Pdh.Value(_utility), Nvml.Available ? Nvml.Read() : []) { Battery = Platform.BatteryState.Read() };
     }
 
     public static ThrottleResult Summarize(IReadOnlyList<ThrottleSample> samples)
@@ -181,13 +191,6 @@ public sealed class ThrottleMonitor : IDisposable
     {
         var known = values?.OfType<double>().Order().ToList();
         return known is { Count: > 0 } ? known[known.Count / 2] : null;
-    }
-
-    private static double? Value(IntPtr counter)
-    {
-        if (counter == IntPtr.Zero) return null;
-        return Native.PdhGetFormattedCounterValue(counter, Native.PdhFmtDouble | Native.PdhFmtNoCap100, out _, out var v) == 0
-            && v.CStatus is Native.PdhCstatusValidData or Native.PdhCstatusNewData ? v.Value : null;
     }
 
     public void Dispose() => Native.PdhCloseQuery(_query);

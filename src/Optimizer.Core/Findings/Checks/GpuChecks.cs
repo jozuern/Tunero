@@ -245,7 +245,7 @@ public sealed class PcieLinkCheck : IPhysicalHardwareCheck
             var gen = Lower(card?.MaxGen, slot?.MaxGen);
             var bandwidth = PcieLink.Bandwidth(gen, card?.CurrentWidth);
             // What the last throttle check saw while the card worked. Not on laptops, whose maker's quiet mode may lower it.
-            var measured = p.IsLaptop ? null : UnderLoad(g, p.Extras?.LastThrottle);
+            var measured = p.IsLaptop ? null : UnderLoad(g, p.Extras?.GraphicsThrottle);
             var measuredBandwidth = PcieLink.Bandwidth(measured?.Gen, measured?.Width ?? card?.CurrentWidth);
             // Many boards do not report the slot. A link that ran that fast, now or under load, proves it all the same.
             var full = card?.MaxGen is not null && slot?.MaxGen is not null && bandwidth >= c.Gpu.PcieLink.Full
@@ -284,7 +284,7 @@ public sealed class PcieLinkCheck : IPhysicalHardwareCheck
                     new("fact.currentLink", PcieLink.Format(g.CardLink?.CurrentGen, g.CardLink?.CurrentWidth)),
                     new("fact.slotMaxLink", PcieLink.Format(g.PlatformPortLink?.MaxGen, g.PlatformPortLink?.MaxWidth)),
                     .. measured is null ? (Fact[])[] : [new("fact.linkUnderLoad",
-                        $"{PcieLink.Format(measured.Gen, measured.Width)} ({p.Extras!.LastThrottle!.Measured.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)})")],
+                        $"{PcieLink.Format(measured.Gen, measured.Width)} ({p.Extras!.GraphicsThrottle!.Measured.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)})")],
                     new("fact.onCardSwitchHops", g.SwitchHopsSkipped.ToString()),
                 ],
                 Params = new Dictionary<string, string>

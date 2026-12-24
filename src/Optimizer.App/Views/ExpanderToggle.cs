@@ -42,6 +42,9 @@ public static class ExpanderToggle
         if (HeaderToggle(expander) is not { } toggle || BindingOperations.IsDataBound(toggle, AutomationProperties.NameProperty)) return;
         BindingOperations.SetBinding(toggle, AutomationProperties.NameProperty,
             new Binding { Path = new PropertyPath(AutomationProperties.NameProperty), Source = expander, Mode = BindingMode.OneWay });
+        // The help text goes along: what the header shows beside the name (the values of the live readings).
+        BindingOperations.SetBinding(toggle, AutomationProperties.HelpTextProperty,
+            new Binding { Path = new PropertyPath(AutomationProperties.HelpTextProperty), Source = expander, Mode = BindingMode.OneWay });
     }
 
     /// <summary>
