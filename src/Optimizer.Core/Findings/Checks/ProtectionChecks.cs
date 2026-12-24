@@ -89,7 +89,9 @@ public sealed class UpdatesCheck(Func<DateTime>? now = null) : IFindingCheck
                 Id = Id,
                 Kind = FindingKind.Protection,
                 Status = status,
-                Variant = status is not (FindingStatus.Problem or FindingStatus.Info) ? null : longPause ? "pausedLong" : paused is not null ? "paused" : "old",
+                Variant = status is not (FindingStatus.Problem or FindingStatus.Info) ? null
+                    // A pause of a few weeks is fine, months without an update are not: the page names what is wrong.
+                    : longPause ? "pausedLong" : paused is not null && !(days >= ProblemDays) ? "paused" : "old",
                 Facts =
                 [
                     new("fact.lastCumulative", last is { } at ? ProtectionResult.Day(at) : "@unknown"),

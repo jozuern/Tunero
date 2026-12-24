@@ -111,12 +111,16 @@ per-adapter network values) are not taken from this reading, nor are values that
 The scan compares some values with what tweak tools are known to write (`leftovers.json`). Where no page states their
 Windows default, it comes from Windows itself: from the component manifests in `C:\Windows\WinSxS\Manifests` of Windows 11
 build 26300, or for the power setting from the defaults of Windows' own three plans in the registry
-(`DefaultPowerSchemeValues`). Read on 2026-12-23. A one day old installation of the same build had these values too. They
-are not part of the two readings above.
+(`DefaultPowerSchemeValues`). Read on 2026-12-23 and, for the services with `Start` 2, on 2026-12-24. An installation of the
+same build one or two days old had these values too. They are not part of the two readings above.
 
 | Entry | Key | Value | Windows default |
 |---|---|---|---|
 | `updates.waasMedicSvc` | `HKLM\SYSTEM\CurrentControlSet\Services\WaaSMedicSvc` | `Start` | 3 |
+| `updates.usoSvc` | `HKLM\SYSTEM\CurrentControlSet\Services\UsoSvc` | `Start`, `DelayedAutostart` | 2, 1 (Automatic, delayed start) |
+| `security.wscsvc` | `HKLM\SYSTEM\CurrentControlSet\Services\wscsvc` | `Start`, `DelayedAutostart` | 2, 1 (Automatic, delayed start) |
+| `search.wSearch` | `HKLM\SYSTEM\CurrentControlSet\Services\WSearch` | `Start`, `DelayedAutostart` | 2, 1 (Automatic, delayed start) |
+| `store.appXSvc` | `HKLM\SYSTEM\CurrentControlSet\Services\AppXSvc` | `Start` | 2 (component version 26100.10248; 3 in version 26100.1742) |
 | `mmcss.gamesPriority` | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games` | `Priority` | 2 |
 | `mmcss.gamesCategory` | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games` | `Scheduling Category` | "Medium" |
 | `mmcss.gamesSfio` | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games` | `SFIO Priority` | "Normal" |

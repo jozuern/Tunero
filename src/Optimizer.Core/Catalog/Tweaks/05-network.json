@@ -81,6 +81,7 @@
           "name": "DODownloadMode",
           "kind": "dword",
           "value": 0,
+          "stricter": [ 99 ],
           "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/intune/device-configuration/templates/ref-delivery-optimization-settings-windows"}
         }
       ],

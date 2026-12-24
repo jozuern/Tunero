@@ -52,6 +52,9 @@ Nichts zu tun.
 2. Lass Windows installieren, was es findet, und starte den PC neu.
 :::
 ::: variant old,default
+::: if until
+Updates sind außerdem bis {{until}} pausiert. Setze sie zuerst unter Einstellungen > Windows Update fort, sonst wird bis dahin nichts installiert.
+:::
 1. Öffne Einstellungen > Windows Update und wähle **Nach Updates suchen**. War der PC lange aus, reicht das.
 2. Steht dort, dass deine Organisation die Updates verwaltet, obwohl das dein eigener PC ist, dann sieh nach, ob dieser Scan ein Ergebnis über Hinterlassenschaften anderer Tools hat. Es nennt die Einstellung und kann sie zurücksetzen.
 3. Scheitert ein Update jedes Mal, dann schaffe Platz auf dem Windows-Laufwerk und nutze **Windows Update reparieren** auf der Seite **Tools**.

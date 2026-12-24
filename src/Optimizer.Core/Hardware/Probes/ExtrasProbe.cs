@@ -35,9 +35,9 @@ public static class ExtrasProbe
     /// drive health, shutdown history, the background process sample, AGESA, TPM, NVMe links) are taken from it
     /// instead of being read again.
     /// </param>
-    /// <param name="programsStale">A program came or went since <paramref name="reuse"/>: the installed programs are read again.</param>
+    /// <param name="stale">What changed since <paramref name="reuse"/> and is read again all the same.</param>
     public static HardwareExtras Read(CatalogData catalog, Task<CpuInfo?> cpu, Task<IReadOnlyList<GpuInfo>?> gpus, Task<FirmwareInfo?> firmware,
-        Task<IReadOnlyList<DisplayInfo>?> displays, Task<ElevationInfo?> elevation, Task<SoftwareInfo?> software, HardwareExtras? reuse = null, bool programsStale = false)
+        Task<IReadOnlyList<DisplayInfo>?> displays, Task<ElevationInfo?> elevation, Task<SoftwareInfo?> software, HardwareExtras? reuse = null, StaleParts stale = StaleParts.None)
     {
         Task<T?> Part<T>(string part, Func<T> f) => Isolated(part, f, PartTimeLimit);
         // A part that needs another probe's result starts when that probe is done (without holding a thread meanwhile).
@@ -72,7 +72,7 @@ public static class ExtrasProbe
         var nvidia = Part("nvidia", ReadNvidiaSettings);
         var nvidiaDisplays = After("nvidia displays", displays, ReadNvidiaDisplays);
         var nvidiaDlss = After("nvidia dlss", software, ReadDlssOverrides);
-        var programs = reuse is not null && !programsStale ? Reused(reuse.Programs) : Part("programs", () => InstalledPrograms.Read(userSid));
+        var programs = reuse is not null && !stale.HasFlag(StaleParts.Programs) ? Reused(reuse.Programs) : Part("programs", () => InstalledPrograms.Read(userSid));
         var startup = Part("startup", () => ReadStartupPrograms(userSid));
         var edge = Part("edge", () => EdgeProfiles.HasMicrosoftAccount(userSid));
         var disks = reuse is not null ? Reused(reuse.DiskHealth) : Part("diskhealth", Tools.DiskHealthReader.Read);
@@ -81,7 +81,7 @@ public static class ExtrasProbe
         var stability = reuse is not null ? Reused(new Stability.StabilityRead(reuse.UnexpectedShutdowns, reuse.Stability))
             : Part("stability", () => Stability.StabilityReader.Read(new Stability.WindowsEventLog(), Stability.SystemDevices.Create()));
         var devices = Part("devices", ProblemDevices.Read);
-        var protection = Part("protection", () => ProtectionProbe.Read(catalog, userSid, elevated, reuse?.Protection, PartRunner.Instance));
+        var protection = Part("protection", () => ProtectionProbe.Read(catalog, userSid, elevated, reuse?.Protection, PartRunner.Instance, stale));
         var throttle = Part("throttle", () => Tools.HealthStore.LoadThrottles(Tools.HealthStore.DefaultFolder));
         var nicList = nics.GetAwaiter().GetResult() ?? [];
         var msi = After("msi", gpus, g => ReadMsiDevices(g, nicList));

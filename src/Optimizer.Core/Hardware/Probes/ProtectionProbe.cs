@@ -18,19 +18,28 @@ namespace Optimizer.Core.Hardware.Probes;
 public static class ProtectionProbe
 {
     /// <param name="part">Runs one part on its own, with a time limit: a failure or a hang leaves only its result empty.</param>
-    /// <param name="reuse">The last result, after a change made by this app: what no change of the app affects is taken from it.</param>
-    internal static ProtectionInfo Read(CatalogData catalog, string? userSid, bool elevated, ProtectionInfo? reuse, IPartRunner part)
+    /// <param name="reuse">The last result, for a quick rescan: what nothing can have changed since is taken from it.</param>
+    /// <param name="stale">
+    /// With <paramref name="reuse"/>, what is read again: the exclusions and a pause of updates are changed in Windows' own
+    /// pages, and with an antivirus program gone another one protects the PC.
+    /// </param>
+    internal static ProtectionInfo Read(CatalogData catalog, string? userSid, bool elevated, ProtectionInfo? reuse, IPartRunner part, StaleParts stale = StaleParts.None)
     {
+        Task<T?> Unless<T>(StaleParts changed, Func<ProtectionInfo, T?> last, string name, Func<T?> read) where T : class =>
+            reuse is not null && (stale & changed) == 0 ? Task.FromResult(last(reuse)) : part.Run(name, read);
+
         var health = part.Run("security center", Interop.SecurityCenter.Read);
-        var defender = reuse is not null ? Task.FromResult<DefenderInfo?>(reuse.Defender) : part.Run("defender", () => ReadDefender(elevated));
-        var updates = reuse is not null ? Task.FromResult<UpdateHistoryInfo?>(reuse.Updates) : part.Run("updates", ReadUpdates);
-        var recovery = part.Run("recovery", () => ReadRescue(elevated, reuse?.Rescue));
-        var remote = reuse is not null ? Task.FromResult<IReadOnlyList<RemoteToolPresence>?>(reuse.RemoteTools) : part.Run<IReadOnlyList<RemoteToolPresence>>("remote tools", () => ReadRemoteTools(catalog.RemoteTools, userSid));
+        var defender = Unless(StaleParts.Outside | StaleParts.Programs, r => r.Defender, "defender", () => ReadDefender(elevated));
+        var updates = Unless(StaleParts.Outside, r => r.Updates, "updates", ReadUpdates);
+        // System Protection is read every time: this app turns it on itself.
+        var recovery = part.Run("recovery", ReadRescue);
+        var copies = Unless(StaleParts.Outside, r => r.Rescue?.Snapshots, "drive copies", () => elevated ? Snapshots() : null);
+        var remote = Unless(StaleParts.Outside | StaleParts.Programs, r => r.RemoteTools, "remote tools", () => ReadRemoteTools(catalog.RemoteTools, userSid));
         var autostart = part.Run("unusual autostart", () => ReadUnusualAutostarts(userSid));
-        Task.WaitAll(health, defender, updates, recovery, remote, autostart);
+        Task.WaitAll(health, defender, updates, recovery, copies, remote, autostart);
         return new ProtectionInfo
         {
-            Health = health.Result, Defender = defender.Result, Updates = updates.Result, Rescue = recovery.Result,
+            Health = health.Result, Defender = defender.Result, Updates = updates.Result, Rescue = recovery.Result is { } r ? r with { Snapshots = copies.Result } : null,
             RemoteTools = remote.Result, UnusualAutostarts = autostart.Result,
         };
     }
@@ -124,11 +133,11 @@ public static class ProtectionProbe
 
     // ---------------- ways back ----------------
 
-    private static RescueInfo ReadRescue(bool elevated, RescueInfo? reuse)
+    /// <summary>Without the copies of the drive, a part of their own: Windows can take long to list them.</summary>
+    private static RescueInfo ReadRescue()
     {
         var file = Path.Combine(Environment.SystemDirectory, "Recovery", "ReAgent.xml");
-        var protection = reuse is not null ? reuse.SystemProtection : new Backup.RestorePointService(new SystemProcessRunner()).IsEnabled();
-        return new RescueInfo(File.Exists(file) ? RecoveryEnvironmentOn(File.ReadAllText(file)) : null, protection, reuse is not null ? reuse.Snapshots : elevated ? Snapshots() : null);
+        return new RescueInfo(File.Exists(file) ? RecoveryEnvironmentOn(File.ReadAllText(file)) : null, new Backup.RestorePointService(new SystemProcessRunner()).IsEnabled(), null);
     }
 
     /// <summary>
@@ -147,7 +156,7 @@ public static class ProtectionProbe
         }
     }
 
-    private static List<DateTime>? Snapshots()
+    private static IReadOnlyList<DateTime>? Snapshots()
     {
         try
         {
@@ -174,8 +183,9 @@ public static class ProtectionProbe
     }
 
     /// <summary>
-    /// The entries the scanner marks as unusual, and enabled programs at sign-in whose signature is broken: their file was
-    /// changed after its maker signed it. A program without a signature is not one of them, there are too many honest ones.
+    /// The entries the scanner marks as unusual unless they are turned off, and enabled programs at sign-in whose
+    /// signature is broken: their file was changed after its maker signed it. A program without a signature is not one of
+    /// them, there are too many honest ones.
     /// Two kinds of marks have a harmless explanation the signature can prove: a debugger of Microsoft in place of a program
     /// (Process Explorer instead of Task Manager), and a signed program that registers a component for one user only.
     /// </summary>
@@ -183,6 +193,8 @@ public static class ProtectionProbe
     {
         bool IsUnusual(StartupEntry e)
         {
+            // Turned off is the answer to the question this list asks. An entry without a switch has no state (null).
+            if (e.Enabled == false) return false;
             if (!e.Suspicious)
                 return e.Kind is StartupKind.RunKey or StartupKind.StartupFolder or StartupKind.LogonTask && e.Enabled == true && verify(e.ImagePath).Status == SignatureStatus.Invalid;
             if (e.RunsScriptHost) return true;
@@ -201,7 +213,7 @@ public static class ProtectionProbe
     /// <summary>A program file seen on this PC, for the comparison with the list of remote control programs.</summary>
     internal sealed record SeenFile(string Path, bool StartsWithWindows);
 
-    private static List<RemoteToolPresence> ReadRemoteTools(RemoteToolCatalog tools, string? userSid) =>
+    private static IReadOnlyList<RemoteToolPresence> ReadRemoteTools(RemoteToolCatalog tools, string? userSid) =>
         RemoteTools(tools, ServiceFiles().Concat(SignInFiles(userSid)).Concat(RunningFiles(tools)),
             Apps.Programs.Read(new SystemRegistryRoots(userSid)).Select(p => p.Name), SignatureVerifier.VerifyRemembered);
 

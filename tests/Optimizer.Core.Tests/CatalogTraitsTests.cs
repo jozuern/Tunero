@@ -21,7 +21,7 @@ public class CatalogTraitsTests
     private static Facts Pc(string edition = "Professional") => new Facts().Set("os.build", 26300).Set("os.revision", 9974).Set("os.edition", edition)
         .Set("elevated", true).Set("ucpd.running", true).Set("system.laptop", false).Set("anticheat.strict", false)
         .Set("browser.chrome", true).Set("browser.brave", false).Set("browser.firefox", false).Set("office.installed", false)
-        .Set("gpu.hasNvidia", true).Set("memory.totalGb", 32);
+        .Set("gpu.hasNvidia", true).Set("memory.totalGb", 32).Set("power.personality", "highperformance");
 
     // ---------- what Windows deletes
 
@@ -70,6 +70,7 @@ public class CatalogTraitsTests
     [InlineData("firefox.aiOff", NotApplicableReason.Program)]
     [InlineData("office.contentAnalysisOff", NotApplicableReason.Program)]
     [InlineData("battery.boostOffDc", NotApplicableReason.Hardware)]
+    [InlineData("quiet.powerModeEfficiency", NotApplicableReason.BalancedPlan)]
     [InlineData("chrome.aiOff", null)]
     public void TheReasonNamesWhatIsInTheWay(string id, NotApplicableReason? reason)
     {
@@ -96,8 +97,55 @@ public class CatalogTraitsTests
         Assert.Equal(NotApplicableReason.ProtectionDriver, TweakEngine.WhyNotApplicable(With(new AppliesTo { When = new Condition { All = [driver, pro] } }), Pc()));
         Assert.Equal(NotApplicableReason.Hardware, TweakEngine.WhyNotApplicable(With(new AppliesTo { FormFactor = "laptop", When = pro }), home));
         Assert.Equal(NotApplicableReason.WindowsVersion, TweakEngine.WhyNotApplicable(With(new AppliesTo { MinBuild = 27000, When = pro }), home));
+        // Another power plan is chosen in a moment; a laptop has nothing to choose.
+        Assert.Null(TweakEngine.WhyNotApplicable(T("quiet.powerModeEfficiency"), Pc().Set("power.personality", "balanced")));
+        Assert.Equal(NotApplicableReason.Hardware, TweakEngine.WhyNotApplicable(T("quiet.powerModeEfficiency"), Pc().Set("system.laptop", true)));
         // An edition that could not be read is not a reason to name.
         Assert.Equal(NotApplicableReason.Other, TweakEngine.WhyNotApplicable(With(new AppliesTo { When = pro }), new Facts().Set("os.build", 26300)));
+    }
+
+    /// <summary>The label of that reason names the plan, so no tweak may ask for another one.</summary>
+    [Fact]
+    public void ThePlanATweakNeedsIsBalanced() =>
+        Assert.All(Tweaks.Where(t => t.AppliesTo.When?.ReferencedFacts().Contains("power.personality") == true),
+            t => Assert.Null(TweakEngine.WhyNotApplicable(t, Pc().Set("power.personality", "balanced"))));
+
+    // ---------- a stricter value of somebody else
+
+    /// <summary>
+    /// Values Microsoft documents as going further than what the tweak writes: it reads as on, applying it writes nothing,
+    /// and the page of the tweak says so.
+    /// </summary>
+    [Theory]
+    [InlineData("office.diagnosticDataRequired", "3")]
+    [InlineData("edge.diagnosticDataRequired", "0")]
+    [InlineData("network.deliveryOptimizationP2POff", "99")]
+    [InlineData("security.lsaProtection", "1")]
+    public async Task AStricterValueStays(string id, string stricter)
+    {
+        using var fx = new EngineFixture();
+        var a = Assert.IsType<RegistryAction>(Assert.Single(T(id).Actions));
+        var facts = Pc().Set("office.installed", true);
+        string? Now() => RegistryValue.Read(fx.Registry, a.Hive, a.Path, a.Name) is { Existed: true } v ? v.Data : null;
+        RegistryValue.Write(fx.Registry, a.Hive, a.Path, a.Name, a.Kind, stricter);
+        Assert.Equal(TweakState.Applied, fx.Engine.DetectState(T(id), facts));
+        Assert.Equal(ApplyOutcome.NothingToDo, (await fx.Engine.ApplyAsync(T(id), facts, new ApplyOptions())).Outcome);
+        Assert.Equal(stricter, Now());
+        var line = Assert.Single(fx.Engine.Preview(T(id)));
+        Assert.Equal(line.Before, line.After);
+
+        // Set after Tunero's own change: no reset by Windows, and undo leaves it.
+        RegistryValue.Delete(fx.Registry, a.Hive, a.Path, a.Name);
+        Assert.Equal(TweakState.NotApplied, fx.Engine.DetectState(T(id), facts));
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(T(id), facts, new ApplyOptions())).Outcome);
+        Assert.Equal(RegistryAction.Serialize(a.Kind, a.Value), Now());
+        RegistryValue.Write(fx.Registry, a.Hive, a.Path, a.Name, a.Kind, stricter);
+        Assert.DoesNotContain(fx.Engine.DetectState(T(id), facts), new[] { TweakState.RevertedByWindows, TweakState.NotApplied });
+        fx.Engine.Revert(T(id));
+        Assert.Equal(stricter, Now());
+        // Any other value is still changed.
+        RegistryValue.Write(fx.Registry, a.Hive, a.Path, a.Name, a.Kind, "7");
+        Assert.Equal(TweakState.NotApplied, fx.Engine.DetectState(T(id), facts));
     }
 
     /// <summary>

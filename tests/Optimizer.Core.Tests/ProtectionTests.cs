@@ -113,7 +113,9 @@ public class ProtectionTests(ITestOutputHelper output)
     [InlineData(90, null, FindingStatus.Problem, "old")]
     [InlineData(10, -5, FindingStatus.Ok, null)] // a pause that is over
     [InlineData(10, 35, FindingStatus.Info, "paused")]
-    [InlineData(95, 7, FindingStatus.Problem, "paused")]
+    [InlineData(80, 7, FindingStatus.Info, "paused")]
+    [InlineData(95, 7, FindingStatus.Problem, "old")] // the pause alone would be fine
+    [InlineData(95, 4000, FindingStatus.Problem, "pausedLong")]
     [InlineData(10, 4000, FindingStatus.Problem, "pausedLong")]
     public void UpdatesAreJudgedByTheLastCumulativeOne(int daysAgo, int? pausedFor, FindingStatus status, string? variant)
     {
@@ -143,6 +145,21 @@ public class ProtectionTests(ITestOutputHelper output)
         Assert.Equal(new DateTime(2038, 1, 19, 3, 14, 7, DateTimeKind.Utc), ProtectionProbe.ParsePause("2038-01-19T03:14:07Z")!.Value.ToUniversalTime());
         Assert.Null(ProtectionProbe.ParsePause(null));
         Assert.Null(ProtectionProbe.ParsePause("soon"));
+    }
+
+    /// <summary>Months without an update are the problem, not the pause of a week that was just set: the page says both.</summary>
+    [Fact]
+    public void ALateUpdateIsNamedAlsoWhileUpdatesArePaused()
+    {
+        var f = Result(new UpdatesCheck(() => Today), new ProtectionInfo { Updates = Updates(95, 7) });
+        var en = DocStore.RenderFinding(DocStore.Get(UpdatesCheck.Id, "en")!, f, Labels.Current);
+        Assert.Contains("for 95 days", en, StringComparison.Ordinal);
+        Assert.Contains("paused until 2026-12-30", en, StringComparison.Ordinal);
+        var de = DocStore.RenderFinding(DocStore.Get(UpdatesCheck.Id, "de")!, f, Labels.Current);
+        Assert.Contains("seit 95 Tagen", de, StringComparison.Ordinal);
+        Assert.Contains("bis 2026-12-30 pausiert", de, StringComparison.Ordinal);
+        var notPaused = DocStore.RenderFinding(DocStore.Get(UpdatesCheck.Id, "en")!, Result(new UpdatesCheck(() => Today), new ProtectionInfo { Updates = Updates(95) }), Labels.Current);
+        Assert.DoesNotContain("paused until", notPaused, StringComparison.Ordinal);
     }
 
     // ---------------- exclusions ----------------
@@ -257,7 +274,9 @@ public class ProtectionTests(ITestOutputHelper output)
             Entry(StartupKind.ImageHijack, "notepad.exe", @"C:\Apps\shell.dll", true),
             Entry(StartupKind.ShellExtension, "signed", @"C:\Apps\shell.dll", true),
             Entry(StartupKind.ShellExtension, "unsigned", @"C:\Apps\x.dll", true),
-            Entry(StartupKind.Winlogon, "Shell", @"C:\Tools\procexp64.exe", true),
+            Entry(StartupKind.ShellExtension, "unsigned but off", @"C:\Apps\x.dll", true, enabled: false),
+            Entry(StartupKind.StartupFolder, "script but off", @"C:\Apps\x.cmd", true, enabled: false),
+            Entry(StartupKind.Winlogon, "Shell", @"C:\Tools\procexp64.exe", true, enabled: null), // has no switch
             Entry(StartupKind.RunKey, "changed", @"C:\Apps\changed.exe", false),
             Entry(StartupKind.RunKey, "changed but off", @"C:\Apps\changed.exe", false, enabled: false),
             Entry(StartupKind.RunKey, "without signature", @"C:\Apps\x.exe", false),
@@ -318,6 +337,31 @@ public class ProtectionTests(ITestOutputHelper output)
         Assert.Empty(Remote([@"C:\Windows\System32\svchost.exe"], ["TightVNC", "Steam"], By(null)));
     }
 
+    /// <summary>The makers of these programs also make others, without remote control of this PC, that share a file or a name.</summary>
+    [Fact]
+    public void AnotherProgramOfTheSameMakerIsNoRemoteTool()
+    {
+        var goTo = new SignatureInfo(SignatureStatus.Signed, "LogMeIn, Inc.", false);
+        // Hamachi, a VPN for games on the local network, comes with LogMeIn's error reporter.
+        Assert.Empty(Remote([@"C:\Program Files (x86)\LogMeIn Hamachi\x64\LMIGuardianSvc.exe", @"C:\Program Files (x86)\LogMeIn Hamachi\x64\hamachi-2.exe"], ["LogMeIn Hamachi"], goTo));
+        // LogMeIn Client controls other PCs from this one.
+        Assert.Empty(Remote([], ["LogMeIn Client"], goTo));
+        Assert.Equal("logmein", Assert.Single(Remote([@"C:\Program Files (x86)\LogMeIn\x64\LogMeIn.exe"], [], goTo)).Id);
+        Assert.Equal("logmein", Assert.Single(Remote([], ["LogMeIn"], goTo)).Id);
+    }
+
+    /// <summary>A program signed by somebody else is dropped, so every spelling the cited pages show has to be known.</summary>
+    [Theory]
+    [InlineData("tightvnc", @"C:\Program Files\TightVNC\tvnserver.exe", "GlavSoft LLC.")] // 2.7.10
+    [InlineData("tightvnc", @"C:\Program Files\TightVNC\tvnserver.exe", "GlavSoft OOO")] // 2.8.85
+    [InlineData("nomachine", @"C:\Program Files\NoMachine\bin\nxservice64.exe", "NoMachine S.\u00E0 r.l")]
+    [InlineData("nomachine", @"C:\Program Files\NoMachine\bin\nxservice64.exe", "NoMachine S.a.r.l.")]
+    public void ASignerIsKnownInEverySpelling(string id, string file, string signer)
+    {
+        var tool = Assert.Single(Remote([file], [], new SignatureInfo(SignatureStatus.Signed, signer, false)));
+        Assert.Equal((id, true, true), (tool.Id, tool.Confirmed, tool.StartsWithWindows == true));
+    }
+
     [Fact]
     public void EveryRemoteToolIsItsOwnNote()
     {
@@ -343,6 +387,50 @@ public class ProtectionTests(ITestOutputHelper output)
         Assert.True(tools.Single(t => t.Id == "anydesk").IsFile("AnyDesk-1a2b.exe"));
     }
 
+    // ---------------- the quick rescan ----------------
+
+    /// <summary>
+    /// What was solved in Windows Security, in Windows Update or on another page of this app is read again: with the last
+    /// result the problem stayed listed until a full scan.
+    /// </summary>
+    [Theory]
+    [InlineData(StaleParts.Current, "")]
+    [InlineData(StaleParts.Current | StaleParts.Programs, "defender, remote tools")]
+    [InlineData(StaleParts.Outside, "defender, updates, drive copies, remote tools")]
+    public void AQuickRescanReadsWhatCanHaveChanged(StaleParts stale, string more)
+    {
+        var last = new ProtectionInfo
+        {
+            Defender = new DefenderInfo(true, true, [@"C:\"], [], []), Updates = Updates(10, 20), RemoteTools = [new("anydesk", "AnyDesk", true, true)],
+            Rescue = new RescueInfo(true, false, [Today]),
+        };
+        // Security Center, the ways back (this app turns System Protection on) and the autostart entries: every time.
+        List<string> expected = ["security center", "recovery", "unusual autostart", .. more.Split(", ", StringSplitOptions.RemoveEmptyEntries)];
+        var parts = new NothingRead();
+        var now = ProtectionProbe.Read(CatalogData.Current, null, true, last, parts, stale);
+        Assert.Equal(expected.Order(StringComparer.Ordinal), parts.Asked.Order(StringComparer.Ordinal));
+        // What was not asked for is the last result.
+        Assert.Equal(expected.Contains("defender") ? null : last.Defender, now.Defender);
+        Assert.Equal(expected.Contains("updates") ? null : last.Updates, now.Updates);
+        Assert.Equal(expected.Contains("remote tools") ? null : last.RemoteTools, now.RemoteTools);
+
+        var full = new NothingRead();
+        ProtectionProbe.Read(CatalogData.Current, null, true, null, full);
+        Assert.Equal(7, full.Asked.Count);
+    }
+
+    /// <summary>Notes the parts asked for and reads none of them.</summary>
+    private sealed class NothingRead : IPartRunner
+    {
+        public List<string> Asked { get; } = [];
+
+        public Task<T?> Run<T>(string part, Func<T?> read) where T : class
+        {
+            Asked.Add(part);
+            return Task.FromResult<T?>(null);
+        }
+    }
+
     // ---------------- this PC ----------------
 
     /// <summary>Reads this PC (nothing is written) and prints what the group says about it.</summary>
@@ -362,6 +450,17 @@ public class ProtectionTests(ITestOutputHelper output)
         Assert.NotNull(info.Updates);
         Assert.NotNull(info.UnusualAutostarts);
         Assert.NotNull(info.RemoteTools);
+
+        // What the quick rescans read again costs, with the signatures and connections of the first read still known.
+        var solved = info with { Defender = new DefenderInfo(true, true, [@"C:\"], [], []) };
+        foreach (var stale in new[] { StaleParts.Current, StaleParts.Current | StaleParts.Programs, StaleParts.Outside | StaleParts.Programs })
+        {
+            output.WriteLine($"--- {stale}");
+            watch.Restart();
+            var again = ProtectionProbe.Read(CatalogData.Current, elevation.SessionUserSid ?? elevation.ProcessUserSid, elevation.IsElevated, solved, new Timed(output), stale);
+            output.WriteLine($"{watch.ElapsedMilliseconds} ms in all");
+            Assert.Equal(stale == StaleParts.Current, again.Defender == solved.Defender);
+        }
     }
 
     private sealed class Timed(ITestOutputHelper output) : IPartRunner

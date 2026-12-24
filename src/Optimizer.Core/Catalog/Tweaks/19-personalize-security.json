@@ -638,7 +638,8 @@
           "path": "SYSTEM\\CurrentControlSet\\Control\\Lsa",
           "name": "RunAsPPL",
           "kind": "dword",
-          "value": 2
+          "value": 2,
+          "stricter": [ 1 ]
         }
       ],
       "sources": [

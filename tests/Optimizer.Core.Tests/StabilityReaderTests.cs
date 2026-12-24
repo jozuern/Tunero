@@ -316,7 +316,8 @@ public class StabilityReaderTests(ITestOutputHelper output)
         using var release = new ManualResetEventSlim();
         try
         {
-            StabilityReader.TimeLimit = TimeSpan.FromMilliseconds(300);
+            // The others answer at once, but on a busy PC they wait for a thread first: 300 ms were too short for that.
+            StabilityReader.TimeLimit = TimeSpan.FromSeconds(3);
             var (shutdowns, data) = StabilityReader.Read(new FakeEventLog(), NoDevices with { GraphicsDrivers = () => { release.Wait(TimeSpan.FromSeconds(20)); return []; } });
             Assert.NotNull(shutdowns);
             Assert.NotNull(data!.Changes); // the driver in use is one of three sources

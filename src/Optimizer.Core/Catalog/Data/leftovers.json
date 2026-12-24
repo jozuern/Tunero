@@ -27,7 +27,7 @@
       "sources": ["https://batcmd.com/windows/11/services/wuauserv/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
     },
     {
-      "id": "updates.usoSvc", "group": "security", "service": "UsoSvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automaticDelayed", "source": "https://batcmd.com/windows/11/services/usosvc/"}, "restart": true, "notIncluded": "securityOff",
+      "id": "updates.usoSvc", "group": "security", "service": "UsoSvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automaticDelayed", "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}, "restart": true, "notIncluded": "securityOff",
       "title": {"en": "Update Orchestrator service turned off", "de": "Update Orchestrator abgeschaltet"},
       "effect": {"en": "This service manages Windows updates; without it the PC cannot download and install the latest ones.", "de": "Dieser Dienst steuert Windows-Updates; ohne ihn kann der PC die neuesten nicht laden und installieren."},
       "sources": ["https://batcmd.com/windows/11/services/usosvc/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
@@ -96,7 +96,7 @@
       "sources": ["https://batcmd.com/windows/11/services/wdnissvc/", "https://learn.microsoft.com/en-us/windows/win32/services/protecting-anti-malware-services-"]
     },
     {
-      "id": "security.wscsvc", "group": "security", "service": "wscsvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automaticDelayed", "source": "https://batcmd.com/windows/11/services/wscsvc/"}, "repair": "protected",
+      "id": "security.wscsvc", "group": "security", "service": "wscsvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automaticDelayed", "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}, "repair": "protected",
       "_comment": "Protected service.",
       "title": {"en": "Security Center service turned off", "de": "Sicherheitscenter-Dienst abgeschaltet"},
       "effect": {"en": "Windows Security can show wrong information about virus protection and firewall, and Defender may not step in when another antivirus program is outdated or removed.", "de": "Windows-Sicherheit kann falsche Angaben zu Virenschutz und Firewall zeigen, und Defender springt womöglich nicht ein, wenn ein anderes Virenschutzprogramm veraltet ist oder entfernt wurde."},
@@ -198,7 +198,7 @@
       "id": "services.svchostSplit", "group": "useless", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control", "name": "SvcHostSplitThresholdInKB", "type": "dword"}, "found": {"notEquals": 3670016}, "windowsDefault": {"value": 3670016, "source": "https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring"}, "restart": true, "notIncluded": "svchostSplit",
       "_comment": "Microsoft states the limit as 3.5 GB (3.5 x 1024 x 1024 = 3670016) and does not name the value. Some guides and one tool's own reset write 380000 or 399360 as decimal numbers, which is wrong.",
       "title": {"en": "Changed grouping of services (svchost)", "de": "Geänderte Gruppierung der Dienste (svchost)"},
-      "effect": {"en": "Windows can put several services into one process again, so one that crashes can take others with it.", "de": "Windows kann wieder mehrere Dienste in einen Prozess packen, sodass ein Absturz andere mitreißen kann."},
+      "effect": {"en": "A value above the installed memory puts several services into one process again, so one that crashes can take others with it. A lower one changes nothing.", "de": "Ein Wert über dem eingebauten Arbeitsspeicher packt wieder mehrere Dienste in einen Prozess, sodass ein Absturz andere mitreißen kann. Ein niedrigerer ändert nichts."},
       "sources": ["https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring", "https://winaero.com/set-split-threshold-svchost-windows-10"]
     },
     {
@@ -294,10 +294,10 @@
       "sources": ["https://batcmd.com/windows/11/services/clipsvc/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
     },
     {
-      "id": "store.appXSvc", "group": "breaks", "service": "AppXSvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/appxsvc/"}, "repair": "protected",
-      "_comment": "Protected service. Its default changed from Manual to Automatic with 26H1.",
+      "id": "store.appXSvc", "group": "breaks", "service": "AppXSvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automatic", "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}, "repair": "protected",
+      "_comment": "Protected service, so the default is only shown. Manual up to 25H2, Automatic from 26H1 on; the component of build 26300 changed between 26100.1742 (Manual) and 26100.10248 (Automatic).",
       "title": {"en": "App installation service turned off (AppXSvc)", "de": "Dienst zur App-Installation abgeschaltet (AppXSvc)"},
-      "effect": {"en": "Store apps cannot be installed or updated and may not work properly.", "de": "Store-Apps lassen sich nicht installieren oder aktualisieren und laufen womöglich nicht richtig."},
+      "effect": {"en": "Store apps cannot be installed or updated and may not work properly. Older versions of Windows 11 set this service to Manual.", "de": "Store-Apps lassen sich nicht installieren oder aktualisieren und laufen womöglich nicht richtig. Ältere Versionen von Windows 11 setzen diesen Dienst auf Manuell."},
       "sources": ["https://batcmd.com/windows/11/services/appxsvc/"]
     },
     {
@@ -350,7 +350,7 @@
       "sources": ["https://batcmd.com/windows/11/services/spooler/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
     },
     {
-      "id": "search.wSearch", "group": "breaks", "service": "WSearch", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automaticDelayed", "source": "https://batcmd.com/windows/11/services/wsearch/"}, "restart": true, "notIncluded": "searchIndexingOff",
+      "id": "search.wSearch", "group": "breaks", "service": "WSearch", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automaticDelayed", "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}, "restart": true, "notIncluded": "searchIndexingOff",
       "title": {"en": "Windows Search turned off", "de": "Windows-Suche abgeschaltet"},
       "effect": {"en": "Windows no longer indexes files and email, so searching them gets slower or incomplete.", "de": "Windows indiziert Dateien und E-Mails nicht mehr, die Suche danach wird langsamer oder unvollständig."},
       "sources": ["https://batcmd.com/windows/11/services/wsearch/"]

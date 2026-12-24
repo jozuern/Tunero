@@ -4,7 +4,7 @@
 Edge sends Microsoft only the required diagnostic data that keeps it secure and up to date, no optional data about browsing, visited websites and crashes.
 
 ## How it works
-The policy DiagnosticData has three levels: 0 off, 1 required data, 2 optional data [1]. Optional data includes how you use the browser, the websites you visit and crash reports [1]. The app sets level 1. Microsoft does not recommend level 0, so the app does not use it [1]. Edge applies the change after it restarts [1].
+The policy DiagnosticData has three levels: 0 off, 1 required data, 2 optional data [1]. Optional data includes how you use the browser, the websites you visit and crash reports [1]. The app sets level 1. Microsoft does not recommend level 0, so the app does not use it [1]. If level 0 is already set, it stays and the switch shows as on, because Edge then sends even less. Edge applies the change after it restarts [1].
 
 ## Why it can help
 Less data about your browsing leaves this PC. It is a privacy or comfort setting and changes neither frame rate nor latency.

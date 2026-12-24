@@ -21,7 +21,8 @@ public enum StaleParts
 
     /// <summary>
     /// Another program may have changed something while the user worked in it: the settings this app keeps in memory between
-    /// quick rescans because only it writes them (the NVIDIA driver's, the list of scheduled tasks).
+    /// quick rescans because only it writes them (the NVIDIA driver's, the list of scheduled tasks), and what is set in
+    /// Windows' own pages (exclusions of Microsoft Defender, paused updates, copies of the drive).
     /// </summary>
     Outside = 4,
 }
@@ -155,7 +156,7 @@ public sealed class HardwareScanner(CatalogData catalog)
         var battery = Run<BatteryHealth>("Battery", () => BatteryProbe.Read()!);
         // The extras start with the probes (the startup programs and installed programs alone take a second); their few
         // parts that need a probe's result wait for it. Two time limits: a probe it waits for may use up one of them.
-        var extrasTask = Run("Extras", () => ExtrasProbe.Read(catalog, cpu, gpus, firmware, displays, elevation, software, previous?.Extras, programsStale), 2 * ProbeTimeLimit);
+        var extrasTask = Run("Extras", () => ExtrasProbe.Read(catalog, cpu, gpus, firmware, displays, elevation, software, previous?.Extras, stale), 2 * ProbeTimeLimit);
 
         await Task.WhenAll(elevation, managed, cpu, gpus, memory, displays, firmware, power, storage, network, software, system, battery, acpiTables, extrasTask).ConfigureAwait(false);
 

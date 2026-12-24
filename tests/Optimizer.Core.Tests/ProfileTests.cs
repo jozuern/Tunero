@@ -415,6 +415,19 @@ public class ProfileTests
             Assert.Equal(information, DocStore.Summary(DocStore.Get("F6.turbo", lang)!, seen).Contains("Tunero", StringComparison.Ordinal));
     }
 
+    /// <summary>A cap on the processor state is not Tunero's: turning boost off as well does not make it the user's choice.</summary>
+    [Theory]
+    [InlineData(100u, 0u, FindingStatus.Info)]
+    [InlineData(50u, 0u, FindingStatus.Problem)]
+    [InlineData(50u, 2u, FindingStatus.Problem)]
+    public void AProcessorLimitIsReportedAlsoWithTheAppsBoostOff(uint maxState, uint boost, FindingStatus status)
+    {
+        var turbo = Assert.Single(new TurboDisabledCheck().Evaluate(new HardwareProfile { Os = TestData.Os(), Power = new PowerInfo(Guid.Empty, "Plan", PowerPersonality.Balanced, maxState, 5, boost, 0, true, false, false, null) }, CatalogData.Current));
+        var boostOff = new TweakStatus(TweakCatalog.Current.Get("quiet.boostOff")!, TweakState.Applied, 0, ["none"], null, false, [], true);
+        foreach (var id in new[] { "office", "lowEnd" })
+            Assert.Equal(status, Assert.Single(ProfileView.Findings(Profiles.Get(id), [turbo], [boostOff])).Status);
+    }
+
     [Fact]
     public void LaptopProfilesAreOnlyOfferedOnLaptops()
     {

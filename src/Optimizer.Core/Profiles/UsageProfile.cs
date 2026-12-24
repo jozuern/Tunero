@@ -218,9 +218,10 @@ public static class ProfileView
         {
             var (visible, impact) = Finding(profile, f);
             if (!visible) continue;
-            if (ownBoostOff && f is { Id: Optimizer.Core.Findings.Checks.TurboDisabledCheck.Id, IsProblem: true })
+            if (ownBoostOff && f is { Id: Optimizer.Core.Findings.Checks.TurboDisabledCheck.Id, IsProblem: true }
+                && f.Params.GetValueOrDefault(Optimizer.Core.Findings.Checks.TurboDisabledCheck.Capped) is not "yes")
             {
-                // The user chose less noise in this app. It stays visible, for whoever forgot it, but it is no problem to fix.
+                // Boost off alone: the user chose less noise in this app (a limit of the processor state is not the app's). It stays visible, for whoever forgot it, but it is no problem to fix.
                 list.Add(f with { Status = FindingStatus.Info, Impact = 0, Effects = [] });
                 continue;
             }

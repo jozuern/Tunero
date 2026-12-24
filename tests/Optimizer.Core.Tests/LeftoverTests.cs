@@ -133,6 +133,35 @@ public sealed class LeftoverTests : IDisposable
         Assert.Contains("Spooler = Deaktiviert (Windows-Standard: Automatisch).", de, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The change of the boot options needs Expert mode, so without it the row has no button: the page still says how to
+    /// get there, and that BitLocker can ask for the recovery key.
+    /// </summary>
+    [Theory]
+    [InlineData("en", "**Expert mode**", "BitLocker recovery key", "**Fix**")]
+    [InlineData("de", "**Expertenmodus**", "BitLocker-Wiederherstellungsschlüssel", "**Beheben**")]
+    public void TheBootStepsDoNotNeedTheButton(string lang, string mode, string key, string button)
+    {
+        _fx.Bcd.Values["testsigning"] = "Yes";
+        string Steps(Finding f, bool hasFix) => DocStore.RenderFinding(DocStore.Get(LeftoverCheck.Id, lang)!, f, Labels.Current, hasFix: hasFix);
+        var boot = Assert.Single(Scan());
+        var without = Steps(boot, hasFix: false);
+        Assert.Contains(mode, without, StringComparison.Ordinal);
+        Assert.Contains(key, without, StringComparison.Ordinal);
+        Assert.DoesNotContain(button, without, StringComparison.Ordinal);
+        Assert.Contains(button, Steps(boot, hasFix: true), StringComparison.Ordinal);
+        // An organization's own choice: nothing to turn on.
+        Assert.DoesNotContain(mode, Steps(Assert.Single(Scan(Pc(managed: true))), hasFix: false), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Every group brings its own fix: a catalog tweak that names the check would be offered for all of them, and "Fix" on a
+    /// result about protection removed a boot option.
+    /// </summary>
+    [Fact]
+    public void NoCatalogTweakFixesAGroupOfLeftovers() =>
+        Assert.DoesNotContain(TweakCatalog.Current.Tweaks, t => t.Fixes.Contains(LeftoverCheck.Id));
+
     [Fact]
     public void ValuesWindowsSetsItselfAreNone()
     {

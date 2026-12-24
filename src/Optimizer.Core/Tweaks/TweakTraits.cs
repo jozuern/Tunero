@@ -68,6 +68,9 @@ public enum NotApplicableReason
     /// <summary>Another version of Windows.</summary>
     WindowsVersion,
 
+    /// <summary>Another power plan is active, and Windows has this setting only with Balanced.</summary>
+    BalancedPlan,
+
     /// <summary>Anything else, also a fact that could not be read.</summary>
     Other,
 }

@@ -4,7 +4,7 @@
 Edge sendet Microsoft nur die erforderlichen Diagnosedaten, die den Browser sicher und aktuell halten. Optionale Daten über Surfverhalten, besuchte Websites und Abstürze bleiben aus.
 
 ## So funktioniert es
-Die Richtlinie DiagnosticData kennt drei Stufen: 0 aus, 1 erforderliche Daten, 2 optionale Daten [1]. Zu den optionalen Daten zählen die Nutzung des Browsers, besuchte Websites und Absturzberichte [1]. Die App setzt Stufe 1. Stufe 0 empfiehlt Microsoft nicht, deshalb nutzt die App sie nicht [1]. Edge übernimmt die Änderung nach einem Neustart des Browsers [1].
+Die Richtlinie DiagnosticData kennt drei Stufen: 0 aus, 1 erforderliche Daten, 2 optionale Daten [1]. Zu den optionalen Daten zählen die Nutzung des Browsers, besuchte Websites und Absturzberichte [1]. Die App setzt Stufe 1. Stufe 0 empfiehlt Microsoft nicht, deshalb nutzt die App sie nicht [1]. Ist Stufe 0 schon gesetzt, bleibt sie, und der Schalter steht auf an, denn Edge sendet dann noch weniger. Edge übernimmt die Änderung nach einem Neustart des Browsers [1].
 
 ## Warum es helfen kann
 Weniger Daten über dein Surfen verlassen den PC. Die Einstellung betrifft Datenschutz und Komfort, Framerate und Latenz ändern sich nicht.

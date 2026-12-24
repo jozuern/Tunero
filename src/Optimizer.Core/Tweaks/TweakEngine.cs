@@ -396,8 +396,9 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         if (a.When is not { } when || when.Evaluate(facts)) return null;
         // The parts of an "all" fail on their own; any other condition is one part.
         var reasons = (when.All ?? [when]).Where(c => !c.Evaluate(facts)).Select(c => ReasonOf(c, facts)).ToHashSet();
-        NotApplicableReason[] order = [NotApplicableReason.Hardware, NotApplicableReason.Program, NotApplicableReason.Other, NotApplicableReason.Edition];
-        return order.Where(reasons.Contains).Cast<NotApplicableReason?>().FirstOrDefault() ?? NotApplicableReason.ProtectionDriver;
+        NotApplicableReason[] order = [NotApplicableReason.Hardware, NotApplicableReason.Program, NotApplicableReason.Other, NotApplicableReason.Edition,
+            NotApplicableReason.ProtectionDriver, NotApplicableReason.BalancedPlan];
+        return order.Where(reasons.Contains).Cast<NotApplicableReason?>().FirstOrDefault() ?? NotApplicableReason.Other;
     }
 
     /// <summary>What a condition that does not hold is about, by its facts. An unknown fact says nothing about this PC.</summary>
@@ -408,6 +409,7 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         {
             "os.edition" => NotApplicableReason.Edition,
             "ucpd.running" => NotApplicableReason.ProtectionDriver,
+            "power.personality" => NotApplicableReason.BalancedPlan,
             _ => f.Split('.')[0] switch
             {
                 "browser" or "office" => NotApplicableReason.Program,

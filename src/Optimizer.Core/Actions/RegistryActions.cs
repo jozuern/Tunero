@@ -25,6 +25,7 @@ public sealed class RegistryAction : TweakAction
         Notify = other.Notify;
         MissingMeans = other.MissingMeans;
         RemoveKeyOnUndo = other.RemoveKeyOnUndo;
+        Stricter = other.Stricter;
         WindowsDefault = other.WindowsDefault;
     }
 
@@ -59,6 +60,14 @@ public sealed class RegistryAction : TweakAction
     public JsonElement? MissingMeans { get; init; }
 
     /// <summary>
+    /// Documented values that go further than <see cref="Value"/> in the direction of the tweak ("send nothing" where it
+    /// writes "send the minimum"). Set by the user, a script or another tool they count as in place and stay: writing
+    /// <see cref="Value"/> over one would weaken it.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<JsonElement>? Stricter { get; init; }
+
+    /// <summary>
     /// For tweaks where the key's existence matters: on undo, when the value did not exist before, the keys from
     /// <see cref="Path"/> up to this key (relative to the hive) are removed, each only if it is empty by then. Keys that
     /// held other values or subkeys before the change stay.
@@ -78,6 +87,7 @@ public sealed class RegistryAction : TweakAction
         Kind = d.Kind ?? Kind,
         Value = d.Delete ? default : d.Value,
         Delete = d.Delete,
+        Stricter = null,
         WindowsDefault = null,
     };
 
@@ -112,7 +122,13 @@ public sealed class RegistryAction : TweakAction
         return !current.Existed && MissingCountsAsWritten && applied.SameAs(Desired(c));
     }
 
-    public override StoredValue Desired(ActionContext c) => Delete ? StoredValue.Missing : new StoredValue(true, Kind, Serialize(Kind, Value));
+    /// <summary>The value to write, or the one that is there when it goes further (<see cref="Stricter"/>).</summary>
+    public override StoredValue Desired(ActionContext c)
+    {
+        if (Delete) return StoredValue.Missing;
+        return Stricter is not null && Read(c) is { Existed: true } current && Stricter.Any(v => current.SameAs(new StoredValue(true, Kind, Serialize(Kind, v))))
+            ? current : new StoredValue(true, Kind, Serialize(Kind, Value));
+    }
 
     public override StoredValue? Read(ActionContext c)
     {
@@ -124,7 +140,7 @@ public sealed class RegistryAction : TweakAction
     {
         using var hold = c.Registry.Hold(Hive);
         if (Delete) RegistryValue.Delete(c.Registry, Hive, Path, Name);
-        else RegistryValue.Write(c.Registry, Hive, Path, Name, Kind, Serialize(Kind, Value));
+        else RegistryValue.Write(c.Registry, Hive, Path, Name, Kind, Desired(c).Data!);
         if (Notify is not null) c.Notify?.Invoke(Notify);
     }
 

@@ -27,6 +27,7 @@
           "name": "sendtelemetry",
           "kind": "dword",
           "value": 1,
+          "stricter": [ 3 ],
           "windowsDefault": {
             "delete": true,
             "source": "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls"

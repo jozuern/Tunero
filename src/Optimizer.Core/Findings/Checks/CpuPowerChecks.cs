@@ -176,6 +176,10 @@ public sealed class X3dCheck(Actions.IRegistryRoots? registry = null) : IPhysica
 public sealed class TurboDisabledCheck : IFindingCheck
 {
     public const string Id = "F6.turbo";
+
+    /// <summary>Set when the plan also limits the processor state, which no change of this app does.</summary>
+    public const string Capped = "capped";
+
     public IReadOnlyList<string> DocIds => [Id];
 
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
@@ -200,6 +204,7 @@ public sealed class TurboDisabledCheck : IFindingCheck
                 new("fact.maxProcessorState", $"{maxState} %"),
                 new("fact.boostMode", p.Power.BoostModeAc switch { 0 => "@off", null => "@unknown", var v => $"@boost{v}" }),
             ],
+            Params = new Dictionary<string, string> { [Capped] = maxState < 100 ? "yes" : "" },
         };
     }
 }

@@ -4,7 +4,7 @@
 Word, Excel and the other Office apps send Microsoft only the required diagnostic data and no optional usage data. Preview: not yet tested on a home PC.
 
 ## How it works
-Office sends diagnostic data about its own programs in two levels. Required data is the minimum to keep Office secure, up to date and working. Optional data comes on top and helps Microsoft improve products; it may also be used in aggregate to train features based on machine learning [1]. Without a policy, both levels are sent. The policy value sendtelemetry set to 1 limits Office to the required level [1]. It applies to your Windows account. Close the Office apps and open them again afterwards. The setting covers the desktop apps of Microsoft 365 subscriptions, including Personal, and the retail versions of Office 2024 [2].
+Office sends diagnostic data about its own programs in two levels. Required data is the minimum to keep Office secure, up to date and working. Optional data comes on top and helps Microsoft improve products; it may also be used in aggregate to train features based on machine learning [1]. Without a policy, both levels are sent. The policy value sendtelemetry set to 1 limits Office to the required level [1]. The value 3 ("Neither") goes further: Office then sends no diagnostic data at all [1]. If it is already set on this PC, Tunero keeps it and shows this switch as on. The policy applies to your Windows account. Close the Office apps and open them again afterwards. The setting covers the desktop apps of Microsoft 365 subscriptions, including Personal, and the retail versions of Office 2024 [2].
 
 ## Why it can help
 Less data about how you use Office goes to Microsoft. It is a privacy setting and changes neither frame rate nor latency.

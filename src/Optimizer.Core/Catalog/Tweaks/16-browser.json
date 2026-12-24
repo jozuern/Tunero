@@ -19,6 +19,7 @@
           "name": "DiagnosticData",
           "kind": "dword",
           "value": 1,
+          "stricter": [ 0 ],
           "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/diagnosticdata"}
         }
       ],

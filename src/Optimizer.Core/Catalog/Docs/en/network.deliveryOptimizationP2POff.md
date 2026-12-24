@@ -4,7 +4,7 @@
 Stops Windows from sharing update data with other PCs. Updates then come only from Microsoft's servers. By default Windows shares only within your local network.
 
 ## How it works
-Delivery Optimization can download Windows and Store updates from other PCs and upload them to other PCs. The default mode shares only with PCs on your local network [1]. The policy DODownloadMode = 0 turns peer-to-peer off and keeps plain HTTP downloads from Microsoft [1][2]. It is a policy value, so Windows Settings shows that some settings are managed by your organization on this page.
+Delivery Optimization can download Windows and Store updates from other PCs and upload them to other PCs. The default mode shares only with PCs on your local network [1]. The policy DODownloadMode = 0 turns peer-to-peer off and keeps plain HTTP downloads from Microsoft [1][2]. Mode 99 has no peer-to-peer either and also does without the cloud service of Delivery Optimization [2]; if it is already set, it stays and the switch shows as on. It is a policy value, so Windows Settings shows that some settings are managed by your organization on this page.
 
 ## Why it can help
 No uploads to other PCs in the background. This matters for online games mainly if you had allowed uploads to PCs on the internet, or if other PCs in your home download from yours over a slow Wi-Fi.

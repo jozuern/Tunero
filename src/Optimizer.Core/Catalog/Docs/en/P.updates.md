@@ -52,6 +52,9 @@ Nothing to do.
 2. Let Windows install what it finds and restart the PC.
 :::
 ::: variant old,default
+::: if until
+Updates are also paused until {{until}}. Resume them in Settings > Windows Update first, or nothing is installed before that date.
+:::
 1. Open Settings > Windows Update and select **Check for updates**. If the PC was off for long, this is all it needs.
 2. If the page says that your organization manages the updates and this is your own PC, look for a result about what other tools left behind in this scan. It names the setting and can set it back.
 3. If an update fails every time, make room on the Windows drive and use **Windows Update repair** on the **Tools** page.
