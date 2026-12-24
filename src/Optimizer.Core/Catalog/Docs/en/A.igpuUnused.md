@@ -10,7 +10,9 @@ With a graphics card installed and no display on the integrated graphics, they a
 We check that both an integrated and a dedicated GPU are active and that no display is connected to the integrated one.
 
 ## How to fix
+::: status Ok,Info
 Nothing to do. If a game or program ever uses the wrong graphics chip, you do not need the BIOS: open **Settings > System > Display > Graphics**, select it under **Custom options for apps**, select **Options**, choose **High performance** and select **Save** [1].
+:::
 
 ## How to check the fix
 No check needed.

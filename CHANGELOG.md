@@ -49,6 +49,7 @@
 - **Manual checks** are part of the Overview now, with one verdict and one count of problems.
 - **DNS servers and the DNS test** moved to Tools, next to the network repairs.
 - **Dates** in results use the date format of your Windows.
+- **Details of a result** fit its state: a passed check no longer lists repair steps ("upgrade to 16 GB" with 32 GB installed), a note says what you can do, and a result that could not be read says how to get an answer.
 
 ### Fixed
 

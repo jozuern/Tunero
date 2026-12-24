@@ -40,7 +40,7 @@ The slot supports an older PCIe generation than the card. Only another board wou
 :::
 :::
 ::: variant enough,default
-No action needed.
+Nothing to do.
 :::
 
 ## How to check the fix

@@ -26,7 +26,10 @@ We read the state from the settings file of the recovery environment, whether Sy
 1. Open the **Tools** page and use **Turn on the recovery environment**.
 2. If Windows reports that its image is missing, it was deleted or its partition is gone. Settings > System > Recovery > "Fix problems using Windows Update" installs the current version of Windows again and keeps your files, apps and settings [3].
 :::
-::: status Ok,Unknown,Unsupported,Info
+::: status Unknown
+Look yourself: open Terminal as administrator and run `reagentc /info`. The status of Windows RE should be "Enabled". If it is "Disabled", open the **Tools** page and use **Turn on the recovery environment**.
+:::
+::: status Ok,Unsupported,Info
 Nothing to do.
 :::
 To go back when Windows does not start: switch the PC on and off twice while Windows starts, and the recovery environment opens. Select Troubleshoot, then Point-in-time restore, or System Restore under Advanced options.

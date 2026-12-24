@@ -33,6 +33,16 @@ public static class DocHeadings
         ["de"] = ["Zusammenfassung", "Warum das wichtig ist", "Wie wir es erkennen", "So behebst du es", "So prüfst du die Behebung"],
     };
 
+    /// <summary>"How to fix" and "How to check the fix" on a result that is no problem: a note has nothing to repair.</summary>
+    public static readonly IReadOnlyDictionary<string, string[]> NoteShown = new Dictionary<string, string[]>
+    {
+        ["en"] = ["What you can do", "How to check"],
+        ["de"] = ["Was du tun kannst", "So prüfst du es"],
+    };
+
+    /// <summary>The one sentence a page has where a result asks for nothing: a passed check then goes without the section.</summary>
+    public static readonly IReadOnlyDictionary<string, string> NothingToDo = new Dictionary<string, string> { ["en"] = "Nothing to do.", ["de"] = "Nichts zu tun." };
+
     public static readonly IReadOnlyDictionary<string, string> Sources = new Dictionary<string, string> { ["en"] = "Sources", ["de"] = "Quellen" };
 
     public static readonly IReadOnlyDictionary<string, string> Generated = new Dictionary<string, string> { ["en"] = "What we found", ["de"] = "Was wir gefunden haben" };
@@ -136,10 +146,12 @@ public static partial class DocStore
     private static string Include(string text, string lang) =>
         IncludeRegex().Replace(text, m =>
         {
-            var shared = CatalogData.ReadResourceText($"Catalog.Docs.{lang}.shared.{m.Groups[1].Value}.md").Replace("\r\n", "\n").Trim();
+            var shared = Shared(m.Groups[1].Value, lang);
             var numbers = m.Groups[2].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             return SharedSourceRegex().Replace(shared, s => $"[{numbers[int.Parse(s.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) - 1]}]");
         });
+
+    private static string Shared(string name, string lang) => CatalogData.ReadResourceText($"Catalog.Docs.{lang}.shared.{name}.md").Replace("\r\n", "\n").Trim();
 
     [GeneratedRegex(@"^::: include (\w+)((?: \d+)*)[ \t]*$", RegexOptions.Multiline)]
     private static partial Regex IncludeRegex();
@@ -185,12 +197,18 @@ public static partial class DocStore
     public static string RenderFinding(DocPage page, Finding finding, Labels labels, string goal = DefaultGoal, bool? hasFix = null)
     {
         finding = ForPage(page, finding, hasFix);
+        var (fix, check, note) = (DocHeadings.FindingRequired[page.Language][3], DocHeadings.FindingRequired[page.Language][4], DocHeadings.NoteShown[page.Language]);
+        var problem = finding.Status == FindingStatus.Problem;
+        var steps = page.Section(fix) is { } todo ? Steps(page.Language, todo.Body, finding, goal) : "";
+        // Only what was changed can be checked: nothing after a passed check, an unread result or a note that asks for nothing.
+        var checks = problem || finding.Status == FindingStatus.Info && !AsksNothing(steps, page.Language);
         var sb = new StringBuilder();
         foreach (var section in InOrder(page, DocHeadings.FindingShown(page.Language)))
         {
-            var body = Substitute(ApplyBlocks(section.Body, finding, goal), finding.Params).Trim();
+            var body = section.Heading == fix ? steps : section.Heading == check && !checks ? "" : Text(section.Body, finding, goal);
             if (body.Length == 0) continue;
-            sb.Append("## ").AppendLine(section.Heading).AppendLine().AppendLine(body).AppendLine();
+            var heading = problem ? section.Heading : section.Heading == fix ? note[0] : section.Heading == check ? note[1] : section.Heading;
+            sb.Append("## ").AppendLine(heading).AppendLine().AppendLine(body).AppendLine();
             if (section.Heading == DocHeadings.Summary(page.Language) && finding.Facts.Count > 0)
             {
                 sb.Append("## ").AppendLine(DocHeadings.Generated[page.Language]).AppendLine();
@@ -201,6 +219,39 @@ public static partial class DocStore
         }
         return sb.ToString();
     }
+
+    /// <summary>
+    /// What the reader can do about a result. The steps are written for the problem: a passed check has none unless the page
+    /// has a text of its own for it, and a result that could not be read first says how to get an answer and gives the
+    /// steps only for the case that the reader finds the problem ("shared.unread.md").
+    /// </summary>
+    private static string Steps(string lang, string section, Finding finding, string goal)
+    {
+        var text = Text(section, finding, goal);
+        if (finding.Status is FindingStatus.Problem or FindingStatus.Info) return text;
+        var nothing = AsksNothing(text, lang);
+        var own = !nothing && HasOwnText(section, finding.Status);
+        if (own || finding.Status != FindingStatus.Unknown) return own ? text : "";
+        var values = new Dictionary<string, string>(finding.Params, StringComparer.Ordinal) { ["steps"] = nothing ? "" : "yes" };
+        var unread = Text(Shared("unread", lang), finding with { Params = values }, goal);
+        return nothing ? unread : unread + "\n\n" + text;
+    }
+
+    private static bool AsksNothing(string text, string lang) => text.Length == 0 || text == DocHeadings.NothingToDo[lang];
+
+    /// <summary>
+    /// The section has a block made for this state: it names the state without the problem, and for an unread result without
+    /// the passed check too (a block for both only says that there is nothing to do).
+    /// </summary>
+    internal static bool HasOwnText(string section, FindingStatus status) =>
+        StatusRegex().Matches(section).Select(m => m.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries)).Any(names =>
+            names.Contains(status.ToString(), StringComparer.OrdinalIgnoreCase) && !names.Contains(nameof(FindingStatus.Problem), StringComparer.OrdinalIgnoreCase)
+            && (status != FindingStatus.Unknown || !names.Contains(nameof(FindingStatus.Ok), StringComparer.OrdinalIgnoreCase)));
+
+    [GeneratedRegex(@"^[ \t]*:::[ \t]*status[ \t]+(.+?)[ \t]*$", RegexOptions.Multiline)]
+    private static partial Regex StatusRegex();
+
+    private static string Text(string body, Finding finding, string goal) => Substitute(ApplyBlocks(body, finding, goal), finding.Params).Trim();
 
     /// <summary>
     /// Tweak page: inserts the generated "What changes" (exact targets, current -> new) after the explanation of how it
@@ -255,7 +306,7 @@ public static partial class DocStore
     public static string Summary(DocPage page, Finding finding, string goal = DefaultGoal)
     {
         finding = ForPage(page, finding, null);
-        return Substitute(ApplyBlocks(page.Section(DocHeadings.Summary(page.Language))?.Body ?? "", finding, goal), finding.Params).Trim();
+        return Text(page.Section(DocHeadings.Summary(page.Language))?.Body ?? "", finding, goal);
     }
 
     /// <summary>

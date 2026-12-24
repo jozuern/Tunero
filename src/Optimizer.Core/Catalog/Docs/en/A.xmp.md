@@ -69,16 +69,16 @@ We read every memory module from Windows (WMI): part number and the speed the me
 
 ## How to fix
 ::: variant fourDimms,fourDimmsIntel
-No action needed. If you want the kit's full speed, two modules are needed instead of four.
+Nothing to do. If you want the kit's full speed, two modules are needed instead of four.
 :::
 ::: variant intelLocked
-No action needed on a board whose chipset has no memory overclocking. If your board does have a Z370, Z390, Z490, Z590, B560 or H570 chipset, look for **XMP** on the overclocking or "Tweaker" page of the BIOS, select the first profile and save. A faster kit only pays off on such a board.
+There is nothing to do on a board whose chipset has no memory overclocking. If your board does have a Z370, Z390, Z490, Z590, B560 or H570 chipset, look for **XMP** on the overclocking or "Tweaker" page of the BIOS, select the first profile and save. A faster kit only pays off on such a board.
 :::
 ::: variant standardModules
-No action needed. Only a processor specified for faster memory, or two modules instead of four, would let these modules run at their full speed.
+Nothing to do. Only a processor specified for faster memory, or two modules instead of four, would let these modules run at their full speed.
 :::
 ::: status Ok
-No action needed.
+Nothing to do.
 :::
 ::: status Problem,Info,Unknown
 ::: variant baseSpeed

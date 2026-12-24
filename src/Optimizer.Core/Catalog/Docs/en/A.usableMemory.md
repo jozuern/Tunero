@@ -52,7 +52,7 @@ We compare the installed memory (the modules, and the amount in the firmware's t
 1. If neither fits, shut down, unplug the PC and seat every memory module again until the latches click.
 :::
 ::: variant edition
-No action needed. Only another edition, such as Windows Pro, uses the rest.
+Nothing to do. Only another edition, such as Windows Pro, uses the rest.
 :::
 ::: variant graphics
 ::: goal gaming
@@ -66,7 +66,7 @@ If your programs use the integrated graphics a lot, for example to edit videos, 
 1. If the missing part stays, look for a limit in Windows: press **Windows+R**, type `msconfig`, then **Boot > Advanced options**. **Maximum memory** must be off [2]. If it is, a module may not be recognized: shut down, unplug the PC and seat every module again.
 :::
 ::: status Ok,Unknown,Unsupported
-No action needed.
+Nothing to do.
 :::
 
 ## How to check the fix

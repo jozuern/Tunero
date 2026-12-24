@@ -54,6 +54,52 @@ public class ResultPagesTests
         Assert.Equal(["Summary", "Something else", "Sources"], Headings(DocStore.RenderFinding(page, new Finding { Id = "x", Kind = FindingKind.Finding, Status = FindingStatus.Ok }, Labels.Current)));
     }
 
+    /// <summary>
+    /// Only a problem is fixed. A note says what the reader can do (memory integrity is on: "How to fix" asked to repair a
+    /// protection), and a passed check ends with its result: "32 GB" went on with "upgrade to 16 GB".
+    /// </summary>
+    [Fact]
+    public void OnlyAProblemIsFixed()
+    {
+        Assert.Equal(["Summary", "What we found", "What you can do", "How to check", "Why it matters", "How we detected it", "Sources"],
+            Headings(Render(Result("F31.memoryIntegrity", FindingStatus.Info))));
+        Assert.Equal(["Zusammenfassung", "Was wir gefunden haben", "Was du tun kannst", "So prüfst du es", "Warum das wichtig ist", "Wie wir es erkennen", "Quellen"],
+            Headings(Render(Result("F31.memoryIntegrity", FindingStatus.Info), "de")));
+        foreach (var id in new[] { "F13.lowRam", "F3.monitorOnIgpu", "P.exclusions" })
+            Assert.Equal(["Summary", "What we found", "Why it matters", "How we detected it", "Sources"], Headings(Render(Result(id, FindingStatus.Ok))));
+        // What a page says for a passed check itself stays: how to go back when Windows does not start.
+        Assert.Contains("switch the PC on and off twice", Render(Result("P.rescue", FindingStatus.Ok)), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A result that could not be read says how to get an answer, and gives the steps of the problem only for the case that
+    /// the reader finds it: the drive type was not readable, and the page said "add an SSD".
+    /// </summary>
+    [Theory]
+    [InlineData("en", "Start Tunero as administrator", "Scan again later", "If you look yourself and find the problem", "Nothing to do.")]
+    [InlineData("de", "Starte Tunero als Administrator", "Scanne später noch einmal", "Siehst du selbst nach und findest das Problem", "Nichts zu tun.")]
+    public void AnUnreadResultSaysHowToGetAnAnswer(string lang, string asAdministrator, string later, string onlyIf, string nothing)
+    {
+        string Steps(Finding f)
+        {
+            var text = Render(f, lang);
+            Assert.DoesNotContain(DocHeadings.NoteShown[lang][1], text, StringComparison.Ordinal); // nothing was changed that could be checked
+            return text.Split("## " + DocHeadings.NoteShown[lang][0])[1].Split("\n## ")[0];
+        }
+        var noAdmin = Steps(Result("A.systemHdd", FindingStatus.Unknown, null, (CommonParams.NotElevated, "yes")));
+        Assert.Contains(asAdministrator, noAdmin, StringComparison.Ordinal);
+        Assert.DoesNotContain(later, noAdmin, StringComparison.Ordinal);
+        var admin = Steps(Result("A.systemHdd", FindingStatus.Unknown));
+        Assert.Contains(later, admin, StringComparison.Ordinal);
+        Assert.DoesNotContain(asAdministrator, admin, StringComparison.Ordinal);
+        Assert.True(admin.IndexOf(onlyIf, StringComparison.Ordinal) is > 0 and var lead && lead < admin.IndexOf("SSD", StringComparison.Ordinal), admin);
+        // A page without steps offers none, and one with its own answer is not talked over.
+        var plain = Steps(Result("P.exclusions", FindingStatus.Unknown));
+        Assert.DoesNotContain(onlyIf, plain, StringComparison.Ordinal);
+        Assert.DoesNotContain(nothing, plain, StringComparison.Ordinal);
+        Assert.DoesNotContain(later, Steps(Result("F20.vrr", FindingStatus.Unknown, "asleep")), StringComparison.Ordinal);
+    }
+
     // ---------------- Goals ----------------
 
     [Fact]
@@ -132,6 +178,7 @@ public class ResultPagesTests
         var results = FindingEngine.Evaluate(Pc(), [new XmpCheck(), new Broken()], C);
         Assert.All(results, f => Assert.Equal("ASUSTeK COMPUTER INC. ROG STRIX Z390-F GAMING", f.Params[CommonParams.Board]));
         Assert.Equal("5600", results.Single(f => f.Id == XmpCheck.Id).Params["rated"]);
+        Assert.All(results, f => Assert.All(CommonParams.Names, name => Assert.True(f.Params.ContainsKey(name), name)));
         var merged = CommonParams.Under(new Dictionary<string, string> { ["a"] = "common", ["b"] = "common" }, new Dictionary<string, string> { ["a"] = "own", ["b"] = "", ["c"] = "" });
         Assert.Equal(("own", "common", ""), (merged["a"], merged["b"], merged["c"]));
     }
@@ -247,6 +294,12 @@ public class ResultPagesTests
     public void TheLintKnowsTheRulesOfAResultPage()
     {
         Assert.Empty(Lint("::: status Problem\n{{x}} is slow.\n:::\n::: status Ok,Info,Unknown,Unsupported\nAll fine.\n:::"));
+        Assert.Contains(Lint("Unread.", "Start Tunero as administrator."), m => m.Contains("runs as administrator already", StringComparison.Ordinal));
+        Assert.Contains(Lint("Nicht lesbar.", "Starte den Scan erneut als Administrator.", "de"), m => m.Contains("runs as administrator already", StringComparison.Ordinal));
+        Assert.Empty(Lint("Unread.", "::: if notElevated\nStart Tunero as administrator.\n:::\n::: ifnot notElevated\nScan again.\n:::"));
+        Assert.Contains(Lint("Unread.", "Select {{disk}}."), m => m.Contains("'::: if disk'", StringComparison.Ordinal));
+        Assert.Empty(Lint("Unread.", "Look for your {{board}}.\n::: if disk\nSelect {{disk}}.\n:::"));
+        Assert.Contains(Lint("Fine.", "No action needed."), m => m.Contains("Nothing to do.", StringComparison.Ordinal));
         Assert.Contains(Lint("Checks that the PC is fast."), m => m.Contains("what the check is for", StringComparison.Ordinal));
         Assert.Contains(Lint("Prüft, ob der PC schnell ist.", lang: "de"), m => m.Contains("what the check is for", StringComparison.Ordinal));
         Assert.Contains(Lint("::: status Problem\nSlow.\n:::"), m => m.Contains("could not run", StringComparison.Ordinal));
@@ -267,12 +320,17 @@ public class ResultPagesTests
         Extras = new HardwareExtras { Virtualization = new VirtualizationInfo(false, true, virtualization) },
     };
 
-    /// <summary>The result and its steps ("How to fix") in both languages.</summary>
+    /// <summary>The result and what the reader can do about it in both languages; empty where the page has nothing to say.</summary>
     private static (Finding Finding, string En, string De) AccessPage(HardwareProfile p)
     {
         var f = FindingEngine.Evaluate(p, [new GameAccessCheck()], C).Single();
         AssertRenders(f);
-        string Steps(string lang) => Render(f, lang).Split("## " + DocHeadings.FindingShown(lang)[1])[1].Split("\n## ")[0];
+        string Steps(string lang)
+        {
+            var heading = f.Status == FindingStatus.Problem ? DocHeadings.FindingShown(lang)[1] : DocHeadings.NoteShown[lang][0];
+            var parts = Render(f, lang).Split("## " + heading);
+            return parts.Length == 1 ? "" : parts[1].Split("\n## ")[0];
+        }
         return (f, Steps("en"), Steps("de"));
     }
 

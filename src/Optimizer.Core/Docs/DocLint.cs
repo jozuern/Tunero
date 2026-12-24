@@ -139,6 +139,17 @@ public static partial class DocLint
         if (unread.Length == 0 || unread.Contains("{{", StringComparison.Ordinal))
             yield return new LintIssue(page.Id, lang, "the summary has no text without values for a check that could not run (status Unknown, variant default)");
 
+        // Without values the scan ran as administrator, as the released app always does.
+        foreach (var section in page.Sections)
+            if (AsAdministratorPattern().IsMatch(Text(section.Body, FindingStatus.Unknown, null, none, DocStore.DefaultGoal)))
+                yield return new LintIssue(page.Id, lang, $"'## {section.Heading}' says to start Tunero as administrator outside '::: if notElevated': it runs as administrator already");
+        // A check that could not run has only the values every page has.
+        foreach (var name in PlaceholderPattern().Matches(Text(page.Section(DocHeadings.FindingRequired[lang][3])?.Body ?? "", FindingStatus.Unknown, null, none, DocStore.DefaultGoal))
+                     .Select(m => m.Value.Trim('{', '}')).Distinct().Where(n => !CommonParams.Names.Contains(n)))
+            yield return new LintIssue(page.Id, lang, $"the steps show '{{{{{name}}}}}' as it is when the check could not run: put it inside '::: if {name}'");
+        if (page.Raw.Contains("No action needed", StringComparison.Ordinal))
+            yield return new LintIssue(page.Id, lang, $"says 'No action needed': the app leaves out only '{DocHeadings.NothingToDo[lang]}' on a passed check");
+
         var purpose = lang == "de" ? PurposeDePattern() : PurposeEnPattern();
         var everything = string.Join("\n", page.Sections.Select(s => s.Body));
         var allSet = IfPattern().Matches(everything).Select(m => m.Groups[1].Value).Where(p => p != "fix").Distinct().ToDictionary(p => p, _ => "x");
@@ -165,6 +176,9 @@ public static partial class DocLint
         static string Text(string body, FindingStatus status, string? variant, IReadOnlyDictionary<string, string> values, string goal) =>
             DocStore.ApplyBlocks(body, new Finding { Id = "lint", Kind = FindingKind.Finding, Status = status, Variant = variant, Params = values }, goal).Trim();
     }
+
+    [GeneratedRegex(@"\b(Start (Tunero|it|the app)|Starte (Tunero|es|die App|den Scan)( noch einmal| erneut)?|(Run the scan|Scan) again|Scanne( noch einmal)?) (as|als) (an )?[Aa]dministrator\b")]
+    private static partial Regex AsAdministratorPattern();
 
     /// <summary>Every variant a text names, and none.</summary>
     internal static IReadOnlyList<string?> Variants(string body) =>

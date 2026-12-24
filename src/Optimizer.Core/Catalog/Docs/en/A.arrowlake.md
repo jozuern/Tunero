@@ -35,7 +35,12 @@ We read the processor model and the microcode revision loaded by the BIOS. Model
 ## How to fix
 1. Open the support page for your board ({{board}}).
 ::: include recoveryKey 2 3
+::: if min
 1. Install the newest BIOS that lists microcode {{min}} and CSME firmware 19.0.0.1854v2.2 or newer, following the vendor's instructions [1].
+:::
+::: ifnot min
+1. Install the newest BIOS for it, following the vendor's instructions [1].
+:::
 1. Install Windows updates until Windows 11 reports build 26100.2314 or newer (Settings > System > About) [1].
 
 ## How to check the fix

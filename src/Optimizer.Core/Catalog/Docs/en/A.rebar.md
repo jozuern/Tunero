@@ -65,7 +65,7 @@ We read the size of the graphics card's memory windows (PCI memory resources) th
 Look on your board maker's support page for a BIOS version that lists Resizable BAR (or Above 4G Decoding and Re-Size BAR) for your processor. If there is none, the platform cannot use it; nothing else needs to change.
 :::
 ::: variant laptop,active,unsupported,unknownGpu,unknownState
-No action needed.
+Nothing to do.
 :::
 
 ## How to check the fix

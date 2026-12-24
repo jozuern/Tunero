@@ -10,7 +10,9 @@ Steckt eine Grafikkarte im PC und hängt kein Bildschirm an der integrierten Gra
 Wir prüfen, ob eine integrierte und eine dedizierte GPU aktiv sind und kein Bildschirm an der integrierten hängt.
 
 ## So behebst du es
+::: status Ok,Info
 Nichts zu tun. Nutzt ein Spiel oder Programm einmal den falschen Grafikchip, brauchst du dafür kein BIOS: Öffne **Einstellungen > System > Bildschirm > Grafik**, wähle es unter **Benutzerdefinierte Optionen für Apps**, dann **Optionen**, **Hohe Leistung** und **Speichern** [1].
+:::
 
 ## So prüfst du die Behebung
 Nichts zu prüfen.

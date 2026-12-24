@@ -20,7 +20,10 @@ Ein altes BIOS ist für sich genommen kein Fehler. Updates bringen neuen CPU-Mic
 Wir lesen Datum und Version des BIOS über Windows aus.
 
 ## So behebst du es
+::: variant old
+::: status Ok,Info
 Du musst nichts tun. Willst du aktualisieren:
+:::
 
 ::: ifnot laptop
 1. Öffne die Supportseite deines {{board}} und vergleiche die neueste BIOS-Version mit deiner.
@@ -34,6 +37,7 @@ Du musst nichts tun. Willst du aktualisieren:
 ::: if laptop
 1. BIOS-Updates für Laptops gibt es über die Support-App oder die Webseite des Herstellers, manchmal auch über Windows Update. Schließe vor dem Update das Netzteil an.
 ::: include recoveryKey 4 5
+:::
 :::
 
 ## So prüfst du die Behebung

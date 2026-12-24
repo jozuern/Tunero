@@ -20,7 +20,10 @@ An old BIOS is not a fault by itself. Updates bring new processor microcode, com
 We read the BIOS release date and version from Windows.
 
 ## How to fix
+::: variant old
+::: status Ok,Info
 You do not have to do anything. If you want to update:
+:::
 
 ::: ifnot laptop
 1. Open the support page of your {{board}} and compare the newest BIOS version with yours.
@@ -34,6 +37,7 @@ You do not have to do anything. If you want to update:
 ::: if laptop
 1. Laptop BIOS updates come from the manufacturer's support app or website, sometimes also through Windows Update. Plug in the charger before updating.
 ::: include recoveryKey 4 5
+:::
 :::
 
 ## How to check the fix

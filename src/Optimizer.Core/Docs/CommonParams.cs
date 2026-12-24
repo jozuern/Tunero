@@ -39,8 +39,14 @@ public static class CommonParams
     /// </summary>
     public const string BitLockerPage = "bitLockerPage";
 
+    /// <summary>The scan ran without administrator rights, so Windows kept some values back.</summary>
+    public const string NotElevated = "notElevated";
+
     /// <summary>Values that can be label keys ("@biosKeyDelF2"): a page shows their words in its own language.</summary>
     internal static readonly string[] Worded = [BiosKey, "missing", "optional", "unread"];
+
+    /// <summary>All of them: the values a page can count on whatever its check found.</summary>
+    internal static readonly string[] Names = [Board, SupportUrl, BiosKey, Laptop, LaptopApp, Encrypted, EncryptionUnknown, BitLockerPage, NotElevated];
 
     public static IReadOnlyDictionary<string, string> For(HardwareProfile p, CatalogData c)
     {
@@ -57,6 +63,7 @@ public static class CommonParams
             [LaptopApp] = p.IsLaptop ? maker?.App ?? "" : "",
             [Encrypted] = Yes(encryption == DriveEncryption.On),
             [EncryptionUnknown] = Yes(encryption is DriveEncryption.Unknown or DriveEncryption.NotProtected),
+            [NotElevated] = Yes(p.Elevation?.IsElevated == false),
             // "Core" is Home, with its variants for one language or country.
             [BitLockerPage] = Yes(!p.Os.Edition.StartsWith("Core", StringComparison.OrdinalIgnoreCase)),
         };

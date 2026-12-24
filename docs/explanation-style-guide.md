@@ -11,6 +11,16 @@ next step first:
 - a tweak: Summary, Trade-offs & risks, When not to use it, Why it can help, Evidence, How it works, What changes, Undo,
   Sources.
 
+The steps of a check are written for its problem. For any other result the app changes what it shows:
+
+- **Worth a look (Info):** the sections are called "What you can do" and "How to check".
+- **Passed (Ok) or not for this hardware (Unsupported):** no steps, unless the section has a block of its own for it
+  (`::: status Ok`) that says more than "Nothing to do.". That sentence always has these words, in German
+  "Nichts zu tun.".
+- **Could not be checked (Unknown):** "What you can do" first says how to get an answer (`shared.unread.md`) and offers the
+  steps only "if you look yourself and find the problem". A page with a better answer has it in a `::: status Unknown`
+  block; the app then shows the section as it stands.
+
 So no section may count on the one before it in the file ("as described above").
 
 ## Structure of a check or advisor item
@@ -44,6 +54,7 @@ Params every page of a check can use, besides those of its own check (`CommonPar
 | `laptop`, `laptopApp` | this is a laptop, and its maker's control program |
 | `encrypted`, `encryptionUnknown` | the Windows drive is encrypted; it could not be read, or the protection is paused. Neither: not encrypted |
 | `bitLockerPage` | this edition has the page that pauses BitLocker (not Windows Home) |
+| `notElevated` | the scan ran without administrator rights. The released app always has them, so "start Tunero as administrator" only stands inside `::: if notElevated` |
 | `fix` | the result has a Fix button |
 
 Text that several pages share stands once in `shared.<name>.md` of each language: `::: include recoveryKey 3 4` puts the
@@ -78,7 +89,8 @@ The search and the website use the first title.
   a `{{param}}` counts as 8 characters.
 - On a check's page: the summary for OK and Unknown states a result, not what the check is for (it does not start with
   "Checks", "Shows", "Compares" and the like, "Prüft", "Zeigt" in German); it has a text without params for a check that
-  could not run; a goal without gaming gets a text wherever gaming does; the **Fix** button is only named inside `::: if fix`.
+  could not run; a goal without gaming gets a text wherever gaming does; the **Fix** button is only named inside `::: if fix`,
+  and "as administrator" only inside `::: if notElevated`; no "No action needed".
 - Every `[n]` in the text has an entry under Sources, and every entry is cited somewhere in the text. Every source of
   the tweak's catalog entry appears on both pages (the German page may link the de-de version).
 - `"undocumented": true` in the catalog: both pages say that Microsoft (or the vendor) does not document the value

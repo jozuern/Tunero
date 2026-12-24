@@ -48,7 +48,7 @@ We read the configured memory speed and the rated speed from the module part num
 1. For an upgrade, a kit in the range {{low}} to {{high}} MT/s with low CL timings fits this platform. Speeds above AMD's specification need the kit's EXPO or XMP profile [4]. Use two modules in the slots the manual recommends.
 :::
 ::: variant default
-No action needed.
+Nothing to do.
 :::
 
 ## How to check the fix

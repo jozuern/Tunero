@@ -35,7 +35,12 @@ Wir lesen das CPU-Modell und die Microcode-Revision aus, die das BIOS lädt. Mod
 ## So behebst du es
 1. Öffne die Supportseite deines Mainboards ({{board}}).
 ::: include recoveryKey 2 3
+::: if min
 1. Installiere das neueste BIOS, das Microcode {{min}} und CSME-Firmware 19.0.0.1854v2.2 oder neuer nennt, und folge dabei der Anleitung des Herstellers [1].
+:::
+::: ifnot min
+1. Installiere das neueste BIOS dafür und folge dabei der Anleitung des Herstellers [1].
+:::
 1. Installiere Windows-Updates, bis Windows 11 mindestens Build 26100.2314 anzeigt (Einstellungen > System > Info) [1].
 
 ## So prüfst du die Behebung

@@ -49,7 +49,7 @@ Where this fault is described:
 If the tool finds no update, the drive may come from a PC maker. Then look for it on the support page of the PC.
 :::
 ::: status Ok,Unknown,Unsupported
-No action needed.
+Nothing to do.
 :::
 
 ## How to check the fix

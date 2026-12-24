@@ -5,7 +5,12 @@
 None of the exclusions Microsoft advises against is set in Microsoft Defender.
 :::
 ::: status Unknown,Unsupported,Info
-Windows does not show the exclusions of Microsoft Defender here. Start Tunero as administrator and scan again.
+::: if notElevated
+Windows shows the exclusions of Microsoft Defender only to administrators. Start Tunero as administrator and scan again.
+:::
+::: ifnot notElevated
+Tunero could not read the exclusions of Microsoft Defender. Windows Security lists them under Virus & threat protection > Manage settings.
+:::
 :::
 ::: status Problem
 Microsoft Defender was told to skip places or file types that malware likes to use. Microsoft advises against these exclusions.
@@ -32,7 +37,7 @@ If an entry comes back by itself, or the page says that your administrator manag
 :::
 
 ## How to check the fix
-Scan again as administrator. The entries should be gone.
+Scan again. The entries should be gone.
 
 ## Sources
 1. https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes

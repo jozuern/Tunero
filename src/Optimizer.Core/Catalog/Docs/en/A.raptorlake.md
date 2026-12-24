@@ -19,7 +19,12 @@ We read the processor model and the microcode revision the BIOS loaded (`Firmwar
 
 ## How to fix
 1. Note your board model ({{board}}) and open the board vendor's support page.
+::: if min
 1. Download the newest BIOS that lists Intel microcode {{min}} or newer.
+:::
+::: ifnot min
+1. Download the newest BIOS for it.
+:::
 ::: include recoveryKey 5 6
 1. Update the BIOS following the vendor's instructions (ASUS EZ Flash, MSI M-Flash, Gigabyte Q-Flash, ASRock Instant Flash). Do not turn off the PC during the update.
 1. After the update, choose the **Intel Default Settings** power profile in the BIOS if offered [4].

@@ -76,7 +76,7 @@ On a laptop, the maker's support page may offer the driver that fits better.
 :::
 :::
 ::: status Ok,Unknown,Unsupported
-No action needed.
+Nothing to do.
 :::
 
 ## How to check the fix

@@ -19,7 +19,12 @@ Wir lesen das CPU-Modell und die Microcode-Revision aus, die das BIOS geladen ha
 
 ## So behebst du es
 1. Notiere dein Mainboard ({{board}}) und öffne die Supportseite des Herstellers.
+::: if min
 1. Lade das neueste BIOS, das Intel-Microcode {{min}} oder neuer nennt.
+:::
+::: ifnot min
+1. Lade das neueste BIOS dafür.
+:::
 ::: include recoveryKey 5 6
 1. Aktualisiere das BIOS nach der Anleitung des Herstellers (ASUS EZ Flash, MSI M-Flash, Gigabyte Q-Flash, ASRock Instant Flash). Schalte den PC während des Updates nicht aus.
 1. Wähle nach dem Update im BIOS das Energieprofil **Intel Default Settings**, falls es angeboten wird [4].

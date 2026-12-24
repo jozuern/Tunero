@@ -5,7 +5,12 @@
 In Microsoft Defender ist keiner der Ausschlüsse gesetzt, von denen Microsoft abrät.
 :::
 ::: status Unknown,Unsupported,Info
-Windows zeigt die Ausschlüsse von Microsoft Defender hier nicht. Starte Tunero als Administrator und scanne noch einmal.
+::: if notElevated
+Windows zeigt die Ausschlüsse von Microsoft Defender nur Administratoren. Starte Tunero als Administrator und scanne noch einmal.
+:::
+::: ifnot notElevated
+Tunero konnte die Ausschlüsse von Microsoft Defender nicht lesen. Windows-Sicherheit listet sie unter Viren- & Bedrohungsschutz > Einstellungen verwalten.
+:::
 :::
 ::: status Problem
 Microsoft Defender soll Orte oder Dateitypen überspringen, die Schadsoftware gern nutzt. Microsoft rät von diesen Ausschlüssen ab.
@@ -32,7 +37,7 @@ Kommt ein Eintrag von selbst zurück, oder steht dort auf deinem eigenen PC, das
 :::
 
 ## So prüfst du die Behebung
-Scanne als Administrator noch einmal. Die Einträge sollten weg sein.
+Scanne noch einmal. Die Einträge sollten weg sein.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes

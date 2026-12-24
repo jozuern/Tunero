@@ -61,7 +61,7 @@ The generation under load comes from the throttle check on the Performance page,
 1. Run the throttle check on the Performance page again while a game runs.
 :::
 ::: variant designLimited,fullBandwidth,default
-No action needed.
+Nothing to do.
 :::
 
 ## How to check the fix

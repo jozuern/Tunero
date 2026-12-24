@@ -26,7 +26,10 @@ Wir lesen den Zustand aus der Einstellungsdatei der Wiederherstellungsumgebung, 
 1. Öffne die Seite **Tools** und nutze **Wiederherstellungsumgebung einschalten**.
 2. Meldet Windows, dass das Abbild fehlt, wurde es gelöscht, oder seine Partition ist weg. Einstellungen > System > Wiederherstellung > „Probleme mittels Windows Update beheben“ installiert die aktuelle Windows-Version neu, deine Dateien, Apps und Einstellungen bleiben erhalten [3].
 :::
-::: status Ok,Unknown,Unsupported,Info
+::: status Unknown
+Sieh selbst nach: Öffne das Terminal als Administrator und führe `reagentc /info` aus. Beim Status von Windows RE sollte „Enabled“ oder „Aktiviert“ stehen. Steht dort „Disabled“ oder „Deaktiviert“, öffne die Seite **Tools** und nutze **Wiederherstellungsumgebung einschalten**.
+:::
+::: status Ok,Unsupported,Info
 Nichts zu tun.
 :::
 So kommst du zurück, wenn Windows nicht startet: Schalte den PC zweimal ein und aus, während Windows startet, dann öffnet sich die Wiederherstellungsumgebung. Wähle Problembehandlung und dann die Zeitpunktwiederherstellung, oder unter den erweiterten Optionen die Systemwiederherstellung.
