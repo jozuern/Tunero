@@ -275,6 +275,97 @@
       ]
     },
     {
+      "id": "personalize.startAllPins",
+      "category": "Personalize",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "signOut": true,
+      "scope": "user",
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+          "name": "ShowAllPinsList",
+          "kind": "dword",
+          "value": 1,
+          "notify": "settings"
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11",
+        "https://support.microsoft.com/en-us/windows/pin-and-unpin-apps-to-the-start-menu-10c95188-5f75-bb6c-3fab-cfd678ac8476"
+      ]
+    },
+    {
+      "id": "personalize.taskbarMainDisplayOnly",
+      "undocumented": true,
+      "preview": true,
+      "category": "Personalize",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "signOut": true,
+      "scope": "user",
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "MMTaskbarEnabled",
+          "kind": "dword",
+          "value": 0,
+          "notify": "settings"
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common",
+        "https://support.microsoft.com/en-us/windows/experience/personalization/customize-the-taskbar-in-windows"
+      ]
+    },
+    {
+      "id": "personalize.taskbarOwnWindows",
+      "undocumented": true,
+      "preview": true,
+      "category": "Personalize",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "signOut": true,
+      "scope": "user",
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "MMTaskbarMode",
+          "kind": "dword",
+          "value": 2,
+          "notify": "settings"
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common",
+        "https://support.microsoft.com/en-us/windows/experience/personalization/customize-the-taskbar-in-windows"
+      ]
+    },
+    {
       "id": "focus.taskbarFlashingOff",
       "undocumented": true,
       "category": "Focus",

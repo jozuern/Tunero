@@ -309,6 +309,87 @@
       ]
     },
     {
+      "id": "explorer.folderTypeOff",
+      "undocumented": true,
+      "preview": true,
+      "category": "Explorer",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "scope": "user",
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell",
+          "name": "FolderType",
+          "kind": "string",
+          "value": "NotSpecified"
+        }
+      ],
+      "sources": [
+        "https://www.windowslatest.com/2024/03/04/windows-11-can-open-big-folders-in-file-explorer-faster-if-you-turn-off-folder-discovery/",
+        "https://www.wisecleaner.com/think-tank/821-How-to-Disable-or-Enable-Folder-Type-Discovery-in-Windows-11.html"
+      ]
+    },
+    {
+      "id": "explorer.photoViewer",
+      "undocumented": true,
+      "preview": true,
+      "category": "Explorer",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations",
+          "name": ".jpg",
+          "kind": "string",
+          "value": "PhotoViewer.FileAssoc.Tiff"
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations",
+          "name": ".jpeg",
+          "kind": "string",
+          "value": "PhotoViewer.FileAssoc.Tiff"
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations",
+          "name": ".png",
+          "kind": "string",
+          "value": "PhotoViewer.FileAssoc.Tiff"
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations",
+          "name": ".bmp",
+          "kind": "string",
+          "value": "PhotoViewer.FileAssoc.Tiff"
+        }
+      ],
+      "sources": [
+        "https://www.ninjaone.com/blog/how-to-restore-windows-photo-viewer/",
+        "https://winaero.com/how-to-enable-windows-photo-viewer-in-windows-11"
+      ]
+    },
+    {
       "id": "system.bsodDetails",
       "undocumented": true,
       "proof": [

@@ -58,6 +58,12 @@ public sealed record TweakStatus(
     /// account. False also when the account type is not known.
     /// </summary>
     public bool IgnoredByEdge { get; init; }
+
+    /// <summary>
+    /// A value of the tweak is not as Windows ships it, whoever changed it. Null when that cannot be said: no source states
+    /// every default (<see cref="WindowsDefaults.Offers"/>), or a value could not be read.
+    /// </summary>
+    public bool? DiffersFromDefault { get; init; }
 }
 
 public sealed record ApplyOptions
@@ -288,7 +294,62 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         {
             WhyNot = state == TweakState.NotApplicable ? WhyNotApplicable(t, facts) : null,
             IgnoredByEdge = t.IgnoredInMicrosoftProfile && facts.Get("edge.microsoftProfile") is true,
+            DiffersFromDefault = state == TweakState.NotApplicable ? null : DiffersFromDefault(t, view),
         };
+    }
+
+    /// <summary>Compares every value of <paramref name="t"/> with its Windows default (<see cref="TweakStatus.DiffersFromDefault"/>).</summary>
+    private bool? DiffersFromDefault(TweakDefinition t, BackupView? view)
+    {
+        if (!WindowsDefaults.Offers(t)) return null;
+        using var hold = HoldHives(t);
+        try
+        {
+            var differs = false;
+            foreach (var a in (view?.Expanded.GetValueOrDefault(t.Id) ?? Expand(t)).OfType<RegistryAction>())
+            {
+                if (a.IsWindowsDefault(ctx) is not { } same) return null;
+                differs |= !same;
+            }
+            return differs;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("engine", $"{t.Id}: could not compare with the Windows default: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The registry values of <paramref name="t"/> for "Copy as PowerShell", with what undoes them: the originals from the
+    /// backup, or the values that are there now while the tweak is off. Set by something else there is nothing to go back
+    /// to, so there is no undo. Null when the tweak changes more than registry values or a value cannot be read.
+    /// </summary>
+    public TweakScripts? ScriptValues(TweakDefinition t)
+    {
+        if (!TweakScript.Offers(t)) return null;
+        using var hold = HoldHives(t);
+        try
+        {
+            var actions = Expand(t).OfType<RegistryAction>().ToList();
+            if (actions.Count == 0) return null;
+            var backup = PeekBackup(t.Id);
+            var apply = new List<ScriptValue>();
+            var undo = new List<ScriptValue>();
+            var known = backup is not null || actions.Any(a => a.State(ctx) == ActionState.NotApplied);
+            foreach (var a in actions)
+            {
+                apply.Add(new ScriptValue(a.Hive, a.Path, a.Name, a.Desired(ctx)));
+                if ((backup?.Entry(a.TargetKey)?.Original ?? a.Read(ctx)) is { } original) undo.Add(new ScriptValue(a.Hive, a.Path, a.Name, original, a.RemoveKeyOnUndo));
+                else known = false;
+            }
+            return new TweakScripts(apply, known ? undo : null);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("engine", $"{t.Id}: no script: {ex.Message}");
+            return null;
+        }
     }
 
     public TweakState DetectState(TweakDefinition t, Facts facts) => DetectState(t, facts, null);
@@ -418,7 +479,9 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         if (!c.CanEvaluate(facts)) return NotApplicableReason.Other;
         var kinds = c.ReferencedFacts().Select(f => f switch
         {
-            "os.edition" => NotApplicableReason.Edition,
+            // A tweak made for Home alone has its counterpart on the other editions: nothing to offer in Windows Settings
+            // there, and Windows would not ignore its value either.
+            "os.edition" => c.In?.Any(e => e.GetString() == "Core") == true ? NotApplicableReason.Other : NotApplicableReason.Edition,
             "ucpd.running" => NotApplicableReason.ProtectionDriver,
             "power.personality" => NotApplicableReason.BalancedPlan,
             _ => f.Split('.')[0] switch

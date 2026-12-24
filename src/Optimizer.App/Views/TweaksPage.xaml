@@ -5,6 +5,14 @@
              xmlns:l="clr-namespace:Optimizer.App.Services"
              xmlns:v="clr-namespace:Optimizer.App.Views"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <UserControl.Resources>
+        <DataTemplate x:Key="FilterBox">
+            <CheckBox Content="{Binding Text}" IsChecked="{Binding IsOn}" Padding="0,5,0,6" Margin="0,0,24,0" Visibility="{Binding IsShown, Converter={StaticResource BoolToVisibility}}" />
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="WrapItems">
+            <WrapPanel />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
     <!-- Header and filters stay in place; the tweak list scrolls on its own and builds only the cards in view. In a short
          window the title, intro and the lines under the search box fold while the list is scrolled (HeadFold). -->
     <Grid Style="{StaticResource PageRoot}">
@@ -50,8 +58,31 @@
                                       MinWidth="160" Margin="8,0,0,0" AutomationProperties.Name="{l:Tr TweakImpact_Label}" ToolTip="{l:Tr TweakImpact_Tip}" />
                             <!-- What the rating means, beside the filter that uses it: behind the counts it answered another question -->
                             <ui:Button v:InfoTip.Text="{l:Tr Tweaks_ImpactLegend}" Margin="4,0,0,0" />
+                            <ui:Button Content="{Binding TweakFilterText}" Icon="{ui:SymbolIcon Filter20}" Command="{Binding ToggleTweakFiltersCommand}" Margin="4,0,0,0"
+                                       AutomationProperties.Name="{Binding TweakFilterName}" />
                         </StackPanel>
                     </Grid>
+                    <!-- The filters by state and tag, each with how many tweaks of the view have it -->
+                    <StackPanel v:HeadFold.Folds="True">
+                        <StackPanel Visibility="{Binding TweakFiltersOpen, Converter={StaticResource BoolToVisibility}}">
+                            <Border Style="{StaticResource Divider}" />
+                            <ui:TextBlock x:Name="StateFilterTitle" FontTypography="BodyStrong" Text="{l:Tr TweakFilter_State}" />
+                            <v:ItemList ItemsSource="{Binding TweakStateFilters}" ItemTemplate="{StaticResource FilterBox}" ItemsPanel="{StaticResource WrapItems}" Focusable="False"
+                                        AutomationProperties.LabeledBy="{Binding ElementName=StateFilterTitle}" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <ui:TextBlock x:Name="TagFilterTitle" FontTypography="BodyStrong" Text="{l:Tr TweakFilter_Tags}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                                <ComboBox ItemsSource="{Binding TweakTagModes}" SelectedValuePath="Hides" SelectedValue="{Binding TweakTagsHide}" DisplayMemberPath="Text"
+                                          MinWidth="160" AutomationProperties.Name="{l:Tr TweakFilter_Tags}" />
+                            </WrapPanel>
+                            <v:ItemList ItemsSource="{Binding TweakTagFilters}" ItemTemplate="{StaticResource FilterBox}" ItemsPanel="{StaticResource WrapItems}" Focusable="False"
+                                        AutomationProperties.LabeledBy="{Binding ElementName=TagFilterTitle}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <!-- Also with the filters closed: a filter nobody sees looks like missing tweaks -->
+                    <WrapPanel Margin="0,8,0,0" Visibility="{Binding TweakFiltersActive, Converter={StaticResource NullToVisibility}}">
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding TweakFiltersActive}" VerticalAlignment="Center" Margin="0,0,16,0" />
+                        <ui:HyperlinkButton Content="{l:Tr TweakFilter_Clear}" Padding="0" Command="{Binding ClearTweakFiltersCommand}" VerticalAlignment="Center" />
+                    </WrapPanel>
                     <StackPanel v:HeadFold.Folds="True">
                     <Border Style="{StaticResource Divider}" />
                     <!-- The buttons go under the counts when beside them the counts would wrap to more than two lines (code-behind) -->
@@ -89,6 +120,7 @@
                             </WrapPanel>
                         </WrapPanel>
                     </DockPanel>
+                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding TweakViewNote}" Margin="0,8,0,0" Visibility="{Binding TweakViewNote, Converter={StaticResource NullToVisibility}}" />
                     </StackPanel>
                     <!-- What the picked rows get: one confirmation each for turning on and for undoing -->
                     <StackPanel Visibility="{Binding TweakSelectMode, Converter={StaticResource BoolToVisibility}}">
@@ -99,6 +131,8 @@
                                        ToolTip="{l:Tr Tweaks_PickedTurnOnTip}" Visibility="{Binding PickedOnCount, Converter={StaticResource CountToVisibility}}" />
                             <ui:Button Content="{Binding UndoPickedText}" Icon="{ui:SymbolIcon ArrowUndo20}" Command="{Binding UndoPickedCommand}" Margin="0,0,8,0"
                                        Visibility="{Binding PickedUndoCount, Converter={StaticResource CountToVisibility}}" />
+                            <ui:Button Content="{Binding SetBackPickedText}" Icon="{ui:SymbolIcon ArrowReset20}" Command="{Binding SetBackPickedCommand}" Margin="0,0,8,0"
+                                       ToolTip="{l:Tr Default_SetBackNote}" Visibility="{Binding PickedDefaultCount, Converter={StaticResource CountToVisibility}}" />
                             <ui:Button Appearance="Transparent" Content="{l:Tr Tweaks_PickAll}" Icon="{ui:SymbolIcon SelectAllOn20}" Command="{Binding PickAllTweaksCommand}" Margin="0,0,8,0"
                                        ToolTip="{l:Tr Tweaks_PickAllTip}" />
                             <ui:Button Appearance="Transparent" Content="{l:Tr Tweaks_PickNone}" Icon="{ui:SymbolIcon SelectAllOff20}" Command="{Binding ClearTweakPicksCommand}"
@@ -116,7 +150,7 @@
                 <v:TweakListTemplateSelector>
                     <v:TweakListTemplateSelector.Group>
                         <DataTemplate>
-                            <v:ClickCard Style="{StaticResource {x:Type ui:CardControl}}" Focusable="True" Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}" AutomationProperties.Name="{Binding AutomationName}"
+                            <v:ClickCard Style="{StaticResource {x:Type ui:CardControl}}" Focusable="True" Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}" AutomationProperties.Name="{Binding AutomationName}" AutomationProperties.HelpText="{Binding BestText}" IsExpanded="{Binding IsExpanded, Mode=OneWay}"
                                             Command="{Binding DataContext.ToggleTweakGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                 <ui:CardControl.Header>
                                     <!-- The icon in the header, at the size and gap of the card's own icon place: in Select mode the check
@@ -138,6 +172,8 @@
                                     <ui:Button Content="{Binding ApplyAllText}" Margin="0,0,16,0" VerticalAlignment="Center" ToolTip="{l:Tr Tweaks_GroupApplyTip}"
                                                Visibility="{Binding CanApplyAll, Converter={StaticResource BoolToVisibility}}"
                                                Command="{Binding DataContext.ApplyTweakGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    <!-- Whether a closed group is worth opening: the rating of its strongest tweak that is not set yet -->
+                                    <v:RatingMark Style="{StaticResource RowRating}" Value="{Binding Best, Mode=OneWay}" Margin="0,0,24,0" ToolTip="{Binding BestText}" AutomationProperties.Name="{Binding BestText}" />
                                     <ui:SymbolIcon Symbol="{Binding Chevron}" FontSize="16" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </v:ClickCard>
@@ -148,6 +184,36 @@
                             <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TweakRow}" Margin="24,0,0,0" />
                         </DataTemplate>
                     </v:TweakListTemplateSelector.Tweak>
+                    <!-- Windows keeps this one from working here: why, and the page of Windows Settings that has the switch -->
+                    <v:TweakListTemplateSelector.InWindows>
+                        <DataTemplate>
+                            <v:ClickCard Margin="24,0,0,4" Padding="{StaticResource CardPadding}" Style="{StaticResource SelectableCard}"
+                                         AutomationProperties.Name="{Binding DetailsName}" AutomationProperties.HelpText="{Binding SwitchTip, TargetNullValue=''}"
+                                         Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                <ui:CardControl.Header>
+                                    <StackPanel>
+                                        <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" />
+                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Summary}" Margin="0,4,0,0" Visibility="{Binding Summary, Converter={StaticResource NullToVisibility}}" />
+                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding SwitchTip}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </ui:CardControl.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:Button Content="{l:Tr Tweak_OpenSettings}" Icon="{ui:SymbolIcon Open20}" Margin="16,0,0,0" AutomationProperties.Name="{Binding SettingsLabel}"
+                                               Command="{Binding DataContext.OpenWindowsSettingsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    <ui:SymbolIcon Symbol="ChevronRight20" FontSize="16" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </v:ClickCard>
+                        </DataTemplate>
+                    </v:TweakListTemplateSelector.InWindows>
+                    <v:TweakListTemplateSelector.Heading>
+                        <DataTemplate>
+                            <StackPanel Margin="0,16,0,8">
+                                <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+                                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Note}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </v:TweakListTemplateSelector.Heading>
                 </v:TweakListTemplateSelector>
             </v:ItemList.ItemTemplateSelector>
         </v:ItemList>

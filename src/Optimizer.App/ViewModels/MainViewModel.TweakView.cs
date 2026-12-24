@@ -14,6 +14,12 @@ public enum TweakView
     /// <summary>Only what this app changed (it has the original values).</summary>
     Changed,
 
+    /// <summary>What is not as Windows ships it, whoever changed it, whatever the profile.</summary>
+    DifferentFromDefault,
+
+    /// <summary>What was already set before this app changed anything, and is not simply how Windows ships it.</summary>
+    SetOutside,
+
     /// <summary>Everything that applies to this PC, whatever the profile.</summary>
     Applicable,
 
@@ -25,14 +31,17 @@ public enum TweakView
 /// The filters a view of the Tweaks page stands for. Only the Everything view lists what does not apply to this PC, and
 /// no view reads or writes "Show passed checks" of the Overview.
 /// </summary>
-internal readonly record struct TweakViewFlags(bool OnlyRecommended, bool OnlyChanged, bool OnlyProfile, bool ShowAll)
+internal readonly record struct TweakViewFlags(bool OnlyRecommended, bool OnlyChanged, bool OnlyProfile, bool ShowAll, bool OnlyDifferent = false, bool OnlyOutside = false)
 {
     public static TweakViewFlags For(TweakView view) =>
-        new(view == TweakView.Recommended, view == TweakView.Changed, view == TweakView.Profile, view == TweakView.Everything);
+        new(view == TweakView.Recommended, view == TweakView.Changed, view == TweakView.Profile, view == TweakView.Everything,
+            view == TweakView.DifferentFromDefault, view == TweakView.SetOutside);
 
     /// <summary>The view the filters show; a narrower filter wins over a wider one.</summary>
     public TweakView View => OnlyRecommended ? TweakView.Recommended
         : OnlyChanged ? TweakView.Changed
+        : OnlyDifferent ? TweakView.DifferentFromDefault
+        : OnlyOutside ? TweakView.SetOutside
         : OnlyProfile ? TweakView.Profile
         : ShowAll ? TweakView.Everything
         : TweakView.Applicable;
@@ -61,18 +70,33 @@ public sealed partial class MainViewModel
     /// <summary>Only tweaks this app changed (the Changed view).</summary>
     private bool _onlyChanged;
 
+    /// <summary>The views of what is not as Windows ships it, and of what was set outside this app.</summary>
+    private bool _onlyDifferent, _onlyOutside;
+
     /// <summary>
     /// The Everything view: tweaks that do not apply to this PC are listed too. A setting of the Tweaks page only; "Show
     /// passed checks" on the Overview is another one, so neither switch changes the other page's list.
     /// </summary>
     private bool _tweaksShowAll;
 
+    /// <summary>The active profile rates every tweak for games: the page then lists what can help in games first.</summary>
+    private bool InGamingProfile => _state.Usage is { UsesCatalog: true, Goal: "gaming" };
+
+    /// <summary>The view offers "Set back to Windows default" for several rows at once.</summary>
+    private bool PicksDefaults => _onlyDifferent || _onlyOutside;
+
+    /// <summary>What the two views of settings that are not Tunero's leave out, said under the counts; null in the other views.</summary>
+    [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty] private string? _tweakViewNote;
+
     /// <summary>The choices in the current language (built again after a language switch; the combo box binds the value).</summary>
     public IReadOnlyList<TweakViewOption> TweakViewOptions =>
     [
-        new(TweakView.Profile, Loc.Instance["TweakView_Profile"]),
+        // A profile that rates the whole catalog lists nearly all of it: "relevant" promised a selection.
+        new(TweakView.Profile, Loc.Instance[InGamingProfile ? "TweakView_ProfileGaming" : "TweakView_Profile"]),
         new(TweakView.Recommended, Loc.Instance["TweakView_Recommended"]),
         new(TweakView.Changed, Loc.Instance["TweakView_Changed"]),
+        new(TweakView.DifferentFromDefault, Loc.Instance["TweakView_Different"]),
+        new(TweakView.SetOutside, Loc.Instance["TweakView_Outside"]),
         new(TweakView.Applicable, Loc.Instance["TweakView_Applicable"]),
         new(TweakView.Everything, Loc.Instance["TweakView_Everything"]),
     ];
@@ -134,7 +158,7 @@ public sealed partial class MainViewModel
     /// </summary>
     public TweakView TweakViewMode
     {
-        get => new TweakViewFlags(OnlyRecommended, _onlyChanged, OnlyProfile, _tweaksShowAll).View;
+        get => new TweakViewFlags(OnlyRecommended, _onlyChanged, OnlyProfile, _tweaksShowAll, _onlyDifferent, _onlyOutside).View;
         set
         {
             if (value == TweakViewMode) return;
@@ -146,6 +170,8 @@ public sealed partial class MainViewModel
 #pragma warning restore MVVMTK0034
             _onlyChanged = flags.OnlyChanged;
             _tweaksShowAll = flags.ShowAll;
+            _onlyDifferent = flags.OnlyDifferent;
+            _onlyOutside = flags.OnlyOutside;
             OnPropertyChanged(nameof(OnlyRecommended));
             OnPropertyChanged(nameof(OnlyProfile));
             OnPropertyChanged();

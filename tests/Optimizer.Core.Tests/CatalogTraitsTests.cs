@@ -86,6 +86,31 @@ public class CatalogTraitsTests
         Assert.Equal(offered, status.SettingsUri is not null);
     }
 
+    /// <summary>What Home has in place of a policy is no setting that Pro ignores: no reason to name, nothing to open.</summary>
+    [Theory]
+    [InlineData("personalize.taskViewHiddenHome", "personalize.taskViewHidden")]
+    [InlineData("personalize.startRecentlyAddedHiddenHome", "personalize.startRecentlyAddedHidden")]
+    public void AHomeTweakAndItsPolicyNeverShowTogether(string home, string policy)
+    {
+        using var fx = new EngineFixture();
+        Assert.Contains(policy, T(home).ConflictsWith);
+        Assert.Null(TweakEngine.WhyNotApplicable(T(home), Pc("Core")));
+        Assert.Equal(NotApplicableReason.Edition, TweakEngine.WhyNotApplicable(T(policy), Pc("Core")));
+        Assert.Null(TweakEngine.WhyNotApplicable(T(policy), Pc()));
+        Assert.Equal(NotApplicableReason.Other, TweakEngine.WhyNotApplicable(T(home), Pc()));
+        Assert.Null(fx.Engine.Detect(T(home), Pc()).SettingsUri);
+    }
+
+    [Fact]
+    public void MaintenanceWindowsNeedTheUpdateThatBroughtThem()
+    {
+        var t = T("updates.maintenanceWindow");
+        Assert.True(TweakEngine.AppliesTo(t, Pc()));
+        Assert.True(TweakEngine.AppliesTo(t, Pc().Set("os.build", 26100).Set("os.revision", 7840)));
+        Assert.False(TweakEngine.AppliesTo(t, Pc().Set("os.build", 26200).Set("os.revision", 7839)));
+        Assert.False(TweakEngine.AppliesTo(t, Pc("Core")));
+    }
+
     [Fact]
     public void TheReasonTheUserCanDoLeastAboutWins()
     {

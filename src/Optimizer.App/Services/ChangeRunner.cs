@@ -127,10 +127,14 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     private static string TitleOf(string id, string page, string? subject, string lang)
     {
         var title = DocStore.GetOrEnglish(page, lang)?.Title ?? id;
-        if (subject is { Length: > 0 } s) title = $"{title}: {s}";
+        if (subject is { Length: > 0 } s) title = $"{title}: {SubjectText(s, lang)}";
         // "Set back to Windows default" shares the tweak's page: its change says which of the two it is.
         return WindowsDefaults.IsDefaultId(id) ? Loc.Instance.Format("Default_ChangeTitle", title) : title;
     }
+
+    /// <summary>The subject of a tweak: a name as it is, or for the settings of the power plan their label in the language.</summary>
+    public static string SubjectText(string subject, string lang) =>
+        subject.StartsWith(Optimizer.Core.Tools.PowerChoices.SubjectPrefix, StringComparison.Ordinal) ? Labels.Current.Get(lang, subject[1..]) : subject;
 
     /// <summary>
     /// A block reason as text. A conflict names the other change by id; the user sees its title instead (a fix built for

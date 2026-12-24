@@ -106,7 +106,7 @@ Add-LocalGroupMember -SID 'S-1-5-32-578' -Member ([Security.Principal.WindowsIde
 
 <!-- Generated from the tweak catalog by DocsConsistencyTests. Do not edit by hand. -->
 
-The tables below cover all 252 catalog tweaks. Preview tweaks are the risky ones; test each of them on its own.
+The tables below cover all 260 catalog tweaks. Preview tweaks are the risky ones; test each of them on its own.
 
 ## 2. Expert and boot-critical tweaks
 
@@ -118,6 +118,7 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 |---|---|---|---|---|
 | `security.vbsOff` | Virtualization-based security and memory integrity off | expert, boot-critical, anti-cheat sensitive, preview | restart | registry |
 | `leftover.usePlatformClock` | Remove forced platform clock (useplatformclock) | expert, boot-critical, preview | restart | bcd |
+| `updates.maintenanceWindow` | Updates only at night, from 2 to 8 AM | expert, preview |  | registry |
 | `security.deviceEncryptionPrevented` | No automatic device encryption | expert, preview |  | registry |
 | `expert.legacyBootMenu` | Classic F8 boot menu | expert, boot-critical, preview | restart | bcd |
 
@@ -152,13 +153,18 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `personalize.taskbarSearchHidden` | Taskbar: search hidden | safe | sign out | registry |
 | `personalize.taskbarSearchIcon` | Taskbar: search as an icon only | safe | sign out | registry |
 | `personalize.taskViewHidden` | Taskbar: Task View button hidden | safe | sign out | registry |
+| `personalize.taskViewHiddenHome` | Taskbar: no Task View button | safe, preview | sign out | registry |
 | `personalize.startRecentlyAddedHidden` | Start: no recently added apps | safe | sign out | registry |
+| `personalize.startRecentlyAddedHiddenHome` | Start: no recently added apps (Home) | safe | sign out | registry |
 | `personalize.startMostUsedHidden` | Start: no most used apps | safe | sign out | registry |
 | `system.longPaths` | Long file paths | safe | restart | registry |
 | `security.lsaProtection` | LSA protection on | moderate | restart | registry |
 | `security.defenderSandbox` | Microsoft Defender in a sandbox | safe | restart | registry |
 | `personalize.numLockAtSignIn` | Num Lock on at the sign-in screen | safe | restart | registry |
 | `personalize.taskbarNeverCombine` | Taskbar: never combine buttons | safe | sign out | registry |
+| `personalize.startAllPins` | Start: show all pins | safe | sign out | registry |
+| `personalize.taskbarMainDisplayOnly` | Taskbar only on the main display | safe, preview | sign out | registry |
+| `personalize.taskbarOwnWindows` | Taskbar: only the windows of its display | safe, preview | sign out | registry |
 | `personalize.desktopThisPc` | This PC icon on the desktop | safe | sign out | registry |
 | `personalize.titleBarShakeOff` | No minimizing by shaking a window | safe | sign out | registry |
 | `personalize.startWebsitesHidden` | Start: no recommended websites | safe | sign out | registry |
@@ -370,6 +376,8 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `explorer.thisPcFolders` | File Explorer: user folders in This PC | safe |  | registry |
 | `gpu.gameBarControllerOff` | Xbox button does not open Game Bar | safe |  | registry |
 | `personalize.settingsHomeHidden` | Settings: no Home page | safe |  | registry |
+| `explorer.folderTypeOff` | File Explorer: no automatic folder types | safe, preview |  | registry |
+| `explorer.photoViewer` | Windows Photo Viewer for pictures | safe, preview |  | registry |
 | `office.diagnosticDataRequired` | Microsoft Office: only required diagnostic data | safe, preview |  | registry |
 | `office.contentAnalysisOff` | Microsoft Office: no Copilot and no content analysis | safe, preview |  | registry |
 | `office.optionalExperiencesOff` | Microsoft Office: optional online features off | safe, preview |  | registry |
@@ -397,10 +405,15 @@ These tweaks use values Microsoft does not document and stay previews until a te
 | `input.layoutHotkeyOff` | No keyboard layout switch with Alt+Shift | the effect the explanation page describes |
 | `network.throttlingIndex` | Network throttling off (NetworkThrottlingIndex) | the effect the explanation page describes |
 | `office.clipboardHistoryOn` | Clipboard history on | Settings > System > Clipboard shows "Clipboard history" on after apply and off after undo; Windows + V opens the history |
+| `personalize.taskViewHiddenHome` | Taskbar: no Task View button | the effect the explanation page describes |
+| `personalize.taskbarMainDisplayOnly` | Taskbar only on the main display | the effect the explanation page describes |
+| `personalize.taskbarOwnWindows` | Taskbar: only the windows of its display | the effect the explanation page describes |
 | `display.autoHdrOn` | Auto HDR on | the effect the explanation page describes |
 | `focus.lockScreenTipsOff` | Lock screen: no fun facts and tips | the effect the explanation page describes |
 | `display.vrrOn` | Variable refresh rate for older full screen games | the effect the explanation page describes |
 | `privacy.silentAppInstallsOff` | No automatic installs of suggested apps | the effect the explanation page describes |
+| `explorer.folderTypeOff` | File Explorer: no automatic folder types | the effect the explanation page describes |
+| `explorer.photoViewer` | Windows Photo Viewer for pictures | the effect the explanation page describes |
 
 <!-- End of generated tables. -->
 
@@ -511,6 +524,12 @@ The generated tables above have no Result column. Write the result of a tweak te
 | Quick fixes (Tools) | Each of these: renew IP (connection back afterwards, also when one adapter fails to release), TCP/IP reset (restart needed), audio, Bluetooth and Search restart, graphics driver restart (screen flashes, apps keep running), time sync, performance counters, chkdsk /scan (output shown), recovery environment on | |
 | More quick fixes (Tools) | Rebuild the icon cache: Explorer ends, the signed-in user's `%LocalAppData%\Microsoft\Windows\Explorer\iconcache_*.db` files (and `%LocalAppData%\IconCache.db` where it exists) are gone and come back, `thumbcache_*.db` stays, Explorer runs again unelevated; with a cache file held open by another program (`[IO.File]::Open(..., 'Open', 'Read', 'Read')` in PowerShell) the rest still goes and the result says how many stayed. Update Microsoft Defender: Windows Security shows a new "last update" time. Reset winget sources: add a test source first (`winget source add`), after the reset only msstore, winget and winget-font are listed and Install & update still searches. Restart to Advanced startup: the PC restarts into the blue menu, Startup Settings > 4 starts Safe Mode, and the next restart is normal (no `safeboot` in `bcdedit`) | OK 2026-10-13 (26H2: icon cache deleted and Explorer back as the signed-in user; Defender update ran (definitions were current); winget source reset ran and a search worked afterwards. Advanced startup, driven through the Hyper-V keyboard and screen: the VM restarted into Choose an option, Troubleshoot > Advanced options > Startup Settings > Restart > 4 gave the Safe Mode desktop, and the restart after it was a normal boot without `safeboot`). Not run yet: the iconcache_*.db files and the count of files left in place (added 2026-10-31) |
 | Program start priorities | Add a rule for PING.EXE with "Below normal" and low disk priority (notepad.exe on Windows 11 is only a stub for the Store app), start `ping -n 6 127.0.0.1`: Task Manager shows the priority; remove the rule: back to normal | OK 2026-10-13, build 26300: BelowNormal and I/O priority 1 with the rule, Normal and 2 after Undo, PerfOptions key removed. Memory priority: PagePriority 1, 2 and 3 gave memory priority 1, 2 and 3 (GetProcessInformation), 5 again without the value |
+| Power and sleep (Tools) | Desktop and laptop (or a VM with a battery): the values shown match Settings, System, Power and `powercfg /q`. Change each one on mains and on battery: Settings shows it at once, the PC does it, the other side stays. The arrow beside the box, the old value chosen again and Undo on the Changes page each bring the first value back. Another power plan (Tweaks, Power): the tab shows that plan's values. With the keyboard alone: after a change the focus is back on the same box | |
+| Copy as PowerShell | For one tweak each that writes HKLM, HKCU, a binary value and a value it deletes: run the copied script in an elevated Windows PowerShell 5.1 and in PowerShell 7: Tunero shows the tweak as already set outside Tunero after a scan. The undo script brings the state from before back, and Tunero shows it as not applied. A script with user values says that it writes them for the account that runs it | |
+| Open in Registry Editor | From the details of a tweak with an HKLM and one with an HKCU value: the Registry Editor opens at the key, also while another one is open and with a German Windows; a key that does not exist yet opens at the nearest one above it. With a separate admin account the HKCU key opens under HKEY_USERS and the user's SID | |
+| Set back to Windows default | Set two values by hand (without Tunero), scan, open the view "Already set outside Tunero", tick both and set them back: the values are as on a fresh Windows, and Undo on the Changes page brings the ones set by hand back | |
+| Change these in Windows Settings | Windows 11 Home and a build with protected values: the closed group at the end of the Tweaks page lists them with the reason, and the button in the group and in the details opens the right page of Settings | |
+| Taskbar with two displays | Two displays: "Taskbar only on the main display" and "only the windows of its display" apply after signing out, Settings, Personalization, Taskbar shows them, Undo brings both back | |
 | Windows capabilities | Remove the Steps Recorder and add it back (needs Windows Update); WordPad is not in the 26300 image | |
 | Reserved storage | Turn off and on again with DISM; while an update uses the space, the change is refused with DISM's message | Partly 2026-10-21 (26H2 Pro 26300.9711, PCO-Test, 1.4.35 to 1.4.39): with Windows servicing busy the change was refused with DISM 0x800f0975 "not supported when reserved storage is in use", nothing changed (the message now leaves out DISM's header). Off and on again not run |
 | Start menu entry | First start of the published exe: the question appears once; "Add to Start menu" creates `Tunero PC Optimizer.lnk` in the signed-in user's Start menu and Windows Search finds it as "Tunero" and as "optimizer"; an entry `Tunero.lnk` from an earlier version that starts the same exe gets the new name on the next start; the switch in Settings removes and adds it; the question does not come back on the next start | OK 2026-10-13 (26H2): rename of `Tunero.lnk` and Windows Search for "optimizer" |

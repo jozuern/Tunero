@@ -7,8 +7,8 @@ namespace Optimizer.App.ViewModels;
 
 public enum RowAction { None, Apply, ApplyAgain, Undo }
 
-/// <summary>What a picked row adds to the Tweaks page's selection: turning it on in one batch, or undoing it.</summary>
-public enum PickKind { None, TurnOn, Undo }
+/// <summary>What a picked row adds to the Tweaks page's selection: turning it on in one batch, undoing it, or setting it back to how Windows ships it.</summary>
+public enum PickKind { None, TurnOn, Undo, Default }
 
 /// <summary>One tweak row (card with a switch) and its inspector page, in the current language.</summary>
 public sealed class TweakItemViewModel : InspectorItem
@@ -27,7 +27,7 @@ public sealed class TweakItemViewModel : InspectorItem
         var labels = Labels.Current;
         var page = DocStore.GetOrEnglish(t.DocId, lang);
         var title = page?.Title ?? t.Id;
-        Title = t.Subject is { Length: > 0 } s ? subjectAsTitle ? SubjectTitle(t, s) : $"{title}: {s}" : title;
+        Title = t.Subject is { Length: > 0 } s ? subjectAsTitle ? SubjectTitle(t, s) : $"{title}: {ChangeRunner.SubjectText(s, lang)}" : title;
         Summary = subjectAsTitle && t.Subject is { Length: > 0 } ? "" : page?.Section(DocHeadings.Summary(page.Language))?.Body ?? "";
 
         StatusText = labels.Get(lang, $"state.{status.State}");
@@ -87,9 +87,12 @@ public sealed class TweakItemViewModel : InspectorItem
         var partial = status.State == TweakState.Partial;
         if (IsSetOutside && !partial) StatusText = Loc.Instance["Tweak_AlreadyOnShort"];
         // Set outside Tunero, so there is no original to restore: the values Windows ships with, where a source states them.
-        OffersWindowsDefault = IsSetOutside && WindowsDefaults.Offers(t);
+        // Where the values are known to be the ones Windows ships with, there is nothing to set back; where they are neither
+        // the tweak's nor Windows' own (another tool's), there is, though the tweak itself is not in effect.
+        OffersWindowsDefault = canChange && !HasBackup && WindowsDefaults.Offers(t) && (status.DiffersFromDefault ?? IsSetOutside);
         SwitchText = IsSetOutside ? (partial ? StatusText : Loc.Instance["Tweak_AlreadyOnShort"]) : IsLocked ? StatusText : null;
-        SwitchTip = IsSetOutside ? Loc.Instance[partial ? "Tweak_PartlyOnTip" : OffersWindowsDefault ? "Tweak_AlreadyOnTipDefault" : "Tweak_AlreadyOnTip"] : LockedTip(status, lang);
+        SwitchTip = IsSetOutside ? Loc.Instance[partial ? "Tweak_PartlyOnTip" : OffersWindowsDefault ? "Tweak_AlreadyOnTipDefault"
+            : status.DiffersFromDefault == false ? "Tweak_AlreadyOnTipIsDefault" : "Tweak_AlreadyOnTip"] : LockedTip(status, lang);
         // On and off are what the switch shows, and the words in its place say the rest (their tooltip explains them): the
         // row's line names a state only when it is something else (partly applied, reset by Windows).
         var stateShown = IsSetOutside || IsLocked || status.State is TweakState.NotApplied or TweakState.Applied;
@@ -204,10 +207,13 @@ public sealed class TweakItemViewModel : InspectorItem
     {
         if (page is null) return $"# {heading}";
         // A break opportunity after each backslash, so a long registry path wraps at a key, not inside a name.
-        var changes = ChangeRunner.ShortTargets(engine.Preview(t)).Select(c => c with { Target = c.Target.Replace("\\", "\\\u200B") }).ToList();
+        var changes = ChangeRunner.ShortTargets(engine.Preview(t)).Select(c => c with { Target = c.Target.Replace("\\", "\\" + ClipboardText.Break) }).ToList();
         var notes = new List<string>();
         if (t.Scope == TweakScope.User || t.Actions.OfType<Optimizer.Core.Actions.RegistryAction>().Any(a => a.Hive == Optimizer.Core.Actions.Hive.User))
             notes.Add(labels.Get(lang, "changes.userScope"));
+        // An undocumented value can stop working with any Windows update: where and when it was last seen working.
+        if (t.ProvenOn is { } proven) notes.Add(Loc.Instance.Format("Tweak_ProvenOn", proven, proven.Date.ToString("d", Loc.Regional)));
+        if (t.BrokenFrom is { } broken) notes.Add(Loc.Instance.Format("Tweak_BrokenFrom", broken));
         var undo = new List<string> { labels.Get(lang, t.Reversibility switch { Reversibility.Reinstall => "undo.reinstall", Reversibility.Permanent => "undo.permanent", _ => "undo.reversible" }) };
         if (t.Restart) undo.Add(labels.Get(lang, "undo.restart"));
         if (t.SignOut) undo.Add(labels.Get(lang, "undo.signOut"));
@@ -241,10 +247,24 @@ public sealed class TweakItemViewModel : InspectorItem
 
     public RowAction Action { get; }
 
-    public PickKind Pick { get; }
+    public PickKind Pick { get; private set; }
 
     /// <summary>Why the row cannot be picked: it needs its own confirmation, is set outside this app or cannot be changed.</summary>
-    public string? PickNote { get; }
+    public string? PickNote { get; private set; }
+
+    /// <summary>
+    /// The views "Different from Windows' default" and "Already set outside Tunero": a picked row is set back to how Windows
+    /// ships it, not applied. A change that needs its own confirmation is set back in its details.
+    /// </summary>
+    public bool PicksDefault
+    {
+        init
+        {
+            if (!value || Pick == PickKind.Undo) return;
+            Pick = OffersWindowsDefault && Tweak.IsBatchSafe ? PickKind.Default : PickKind.None;
+            PickNote = Pick == PickKind.Default ? null : Loc.Instance[OffersWindowsDefault ? "Tweaks_PickDefaultAlone" : "Tweaks_PickNoDefault"];
+        }
+    }
 
     public bool CanPick => Pick != PickKind.None;
 
@@ -294,13 +314,24 @@ public sealed class TweakItemViewModel : InspectorItem
     /// <summary>On, but not changed by this app (Windows default, policy or another tool): shown as text, not as a switch.</summary>
     public bool IsSetOutside { get; }
 
-    /// <summary>Set outside Tunero and every value has a sourced Windows default: the details pane offers to set it back.</summary>
+    /// <summary>Not as Windows ships it, not changed by this app, and every value has a sourced Windows default: the details pane offers to set it back.</summary>
     public bool OffersWindowsDefault { get; }
 
     /// <summary>This app cannot change it here (not readable, set by a policy, not for this PC): shown as text, not as a switch.</summary>
     public bool IsLocked { get; }
 
     public bool ShowSwitch => !IsSetOutside && !IsLocked;
+
+    /// <summary>Windows keeps the tweak from working here, and its own Settings page has the switch: the row and the details open it.</summary>
+    public bool OffersSettings => Status_.SettingsUri is not null;
+
+    public string SettingsLabel => Loc.Instance.Format("Tweak_OpenSettingsName", Title);
+
+    /// <summary>The tweak writes to a registry key the Registry Editor can show.</summary>
+    public bool HasRegistryKey => RegistryEditor.KeyOf(Tweak) is not null;
+
+    /// <summary>The tweak writes nothing but registry values, so a script can do all of it.</summary>
+    public bool OffersScript => TweakScript.Offers(Tweak);
 
     /// <summary>The words in place of the switch ("Already set", "Not supported"); null while the switch shows.</summary>
     public string? SwitchText { get; }

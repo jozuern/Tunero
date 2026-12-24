@@ -31,6 +31,12 @@
 - **Slow right now?** Tunero watches the PC for 20 seconds and names what is overloaded, by which program and what to do.
 - **Cooling test:** Tunero loads the processor itself and stops at its limit temperature, to show whether the cooler keeps up.
 - **Graphs** of the last two minutes in the live readings, and the benchmark result as a chart.
+- **Filters on Tweaks** by state and property, a view of what differs from the Windows default, and **Set back to Windows default** where a source names that default.
+- **Power and sleep** on the Tools page: screen, sleep, power button and lid, on mains and on battery.
+- **8 more tweaks** for the Start menu, the taskbar on several displays, File Explorer, the Windows Photo Viewer and update hours.
+- **For people who check:** copy a tweak's registry paths or a PowerShell script, or open the key in the Registry Editor.
+- Changed
+- **Tweaks page:** what can help in games comes first, and tweaks Windows blocks on this PC stand together with a button to the right page of Windows Settings.
 
 ### Changed
 

@@ -191,17 +191,23 @@ public static class PageRegistry
         new(Page.Tools, typeof(ToolsPage))
         {
             Group = PageGroup.Maintain, Icon = SymbolRegular.Toolbox24, NameKey = "Nav_Tools", Badge = null,
-            ViewModels = vm => [vm.Tools, vm.Network],
-            Load = vm => Task.WhenAll(vm.Tools.EnsureLoadedAsync(), vm.Network.EnsureLoadedAsync()),
+            ViewModels = vm => [vm.Tools, vm.Network, vm.PowerSleep],
+            Load = vm => Task.WhenAll(vm.Tools.EnsureLoadedAsync(), vm.Network.EnsureLoadedAsync(), vm.PowerSleep.EnsureLoadedAsync()),
             // The DNS servers in use are read after a scan, the lists of the other tabs on their own.
-            Reload = vm => vm.ToolsTab == ToolsViewModel.TabNetwork ? null : vm.Tools.ReloadCommand,
+            Reload = vm => vm.ToolsTab switch
+            {
+                ToolsViewModel.TabNetwork => null,
+                ToolsViewModel.TabPower => vm.PowerSleep.ReloadCommand,
+                _ => vm.Tools.ReloadCommand,
+            },
             // Not read ahead: its two DISM lists take about 12 seconds of processor time when elevated, too much to spend on
             // every start for a page that is opened rarely.
             Preload = null, BuildAhead = 14,
-            FollowsScan = false, ListsResults = false,
+            FollowsScan = true, ListsResults = false,
             Tabs = new(ToolsViewModel.TabCount, vm => vm.ToolsTab, (vm, tab) => vm.ToolsTab = tab,
             [
                 ("Feat_", ToolsViewModel.TabFeatures), ("Prio_", ToolsViewModel.TabPriorities),
+                ("PowerSleep_", ToolsViewModel.TabPower),
                 ("Net_", ToolsViewModel.TabNetwork), ("network.dns.", ToolsViewModel.TabNetwork),
                 .. ToolsViewModel.NetworkFixes.Select(id => ($"Quick_{id}", ToolsViewModel.TabNetwork)),
                 ("", ToolsViewModel.TabFixes),

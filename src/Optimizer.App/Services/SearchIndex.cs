@@ -55,6 +55,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Tool, "Storage", "Storage_TabDuplicates", "Storage_DuplicatesHint", ["duplicates", "duplicate files", "same file twice", "duplikate", "doppelte dateien", "doppelt"]),
             (SearchKind.Tool, "Tools", "Feat_Title", "Feat_Hint", ["optional features", "hyper-v", "wsl", "sandbox", ".net 3.5", "optionale features"]),
             (SearchKind.Tool, "Tools", "Prio_Title", "Prio_Hint", ["priority", "cpu priority", "process priority", "priorität", "process lasso"]),
+            (SearchKind.Tool, "Tools", "PowerSleep_Title", "PowerSleep_Hint", ["sleep", "screen off", "screen timeout", "standby", "power button", "lid", "close lid", "powercfg", "energiesparmodus", "bildschirm ausschalten", "netzschalter", "deckel", "zuklappen", "ruhezustand"]),
             (SearchKind.Tool, "Tools", "Quick_Dns", "Quick_DnsHint", ["ipconfig flushdns", "dns cache"]),
             (SearchKind.Tool, "Tools", "Quick_Winsock", "Quick_WinsockHint", ["netsh winsock reset", "network repair", "netzwerk reparieren"]),
             (SearchKind.Tool, "Tools", "Quick_IpRenew", null, ["ipconfig renew", "ip address", "ip-adresse"]),

@@ -21,9 +21,12 @@ public class CatalogRoundTripTests(ITestOutputHelper output)
     internal static bool IsSandboxable(TweakAction a) =>
         a is RegistryAction r && !r.Path.Contains("{nic}", StringComparison.Ordinal) || a is RegistryBitsAction || a is AccessibilityShortcutAction;
 
-    /// <summary>Facts under which the tweak is offered: Enterprise edition covers both the Pro and the Enterprise-only policies.</summary>
+    /// <summary>
+    /// Facts under which the tweak is offered: Enterprise edition covers both the Pro and the Enterprise-only policies, and the
+    /// tweaks made for Home get that.
+    /// </summary>
     internal static Facts FactsFor(TweakDefinition t) => new Facts()
-        .Set("os.build", 26300).Set("elevated", true).Set("os.edition", "Enterprise").Set("os.insider", false)
+        .Set("os.build", 26300).Set("elevated", true).Set("os.edition", t.AppliesTo.When?.In?.Any(e => e.ToString() == "Core") == true ? "Core" : "Enterprise").Set("os.insider", false)
         .Set("system.laptop", t.AppliesTo.FormFactor == "laptop")
         .Set("browser.chrome", true).Set("browser.brave", true).Set("browser.firefox", true).Set("office.installed", true).Set("ucpd.running", false)
         .Set("anticheat.strict", false).Set("anticheat.any", false).Set("device.managed", false);

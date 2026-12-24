@@ -30,7 +30,7 @@ starts the exe names the paths, and the app writes with administrator rights.
 | `--shot-scale <1 to 3>` | pixels per layout pixel in the screenshot files of this run (default 1): `2` renders a 1300 x 940 window as a 2600 x 1880 PNG with sharp text, for the website; the window and its layout keep their size |
 | `--shot-scanning <file.png>` | renders the window while the first scan still runs (the Overview says the scan is reading the PC) |
 | `--pane closed` | collapses the navigation rail before the screenshot |
-| `--page-tab <n>` | the tab of a page with tabs for the screenshot, counted from 0 (Startup: 0 Apps at sign-in, 1 Other scheduled tasks, 2 Services, 3 Drivers, 4 Advanced; Games: 0 Games, 1 Graphics driver; Tools: 0 Fixes and repair, 1 Network, 2 Windows features, 3 Program start priorities; Services & tasks, Remove apps, Storage, Install & update) |
+| `--page-tab <n>` | the tab of a page with tabs for the screenshot, counted from 0 (Startup: 0 Apps at sign-in, 1 Other scheduled tasks, 2 Services, 3 Drivers, 4 Advanced; Games: 0 Games, 1 Graphics driver; Tools: 0 Fixes and repair, 1 Network, 2 Windows features, 3 Program start priorities, 4 Power and sleep; Services & tasks, Remove apps, Storage, Install & update) |
 | `--technical on\|off` | the technical or the simple view of the lists for this run (paths, commands and registry locations shown or hidden); the saved setting stays as it is |
 | `--more-options` | with `--screenshot --page Startup` (or `--page Services --page-tab 1`): opens the More options menu of the first row and saves it to `<file>-menu.png`; `--more-options header` opens the menu of the page header's More button instead |
 | `--width <pixels>` | window width for the screenshot (for example 1040, the minimum, with `--select`) |
@@ -38,6 +38,7 @@ starts the exe names the paths, and the app writes with administrator rights.
 | `--search <text>` | types into the search box (Ctrl+F) before the screenshot; the results popup is saved to `<file>-search.png` |
 | `--scroll end` or `--scroll <pixels>` | scrolls the page to the end, or down by that many pixels, before the screenshot (for example Settings > About) |
 | `--select <id>` | opens a finding or tweak in the details pane (e.g. `A.rebar`) |
+| `--tweak-view <view>`, `--tweak-filters <keys>` | the view of the Tweaks page (`DifferentFromDefault`, `SetOutside`, `Applicable` and the other names of `TweakView`), and its filters opened with these boxes ticked (`restart,preview`; `open` ticks none) |
 | `--category <key>` | opens that category group on the Tweaks page before the screenshot (a section such as `privacy`, or a catalog category such as `Browser`); `--select` opens the group of the selected tweak |
 | `--impact <0-5>` | the Tweaks page's impact filter: only tweaks rated at least that high for the profile |
 | `--pick <ids or all>` | Tweaks page in Select mode with these tweaks picked (comma-separated ids; `all` as Select all shown); nothing is applied |

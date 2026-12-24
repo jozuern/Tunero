@@ -35,7 +35,7 @@
             </ui:CardControl>
         </DataTemplate>
     </UserControl.Resources>
-    <!-- Four separate tools, one tab each, instead of one long page (the storage analysis has its own page) -->
+    <!-- Five separate tools, one tab each, instead of one long page (the storage analysis has its own page) -->
     <Grid Style="{StaticResource PageRoot}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -300,6 +300,58 @@
                                         </ui:CardControl.Header>
                                         <ui:Button Content="{l:Tr Prio_Remove}" Icon="{ui:SymbolIcon Delete20}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding RemoveLabel}"
                                                    Command="{Binding DataContext.Tools.RemovePriorityRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                    </ui:CardControl>
+                                </DataTemplate>
+                            </v:ItemList.ItemTemplate>
+                        </v:ItemList>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{l:Tr PowerSleep_Title}">
+                <ScrollViewer Style="{StaticResource EdgeTabScroll}">
+                    <StackPanel Style="{StaticResource EdgeContent}">
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr PowerSleep_Hint}" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding PowerSleep.PlanText}" Margin="0,4,0,0" Visibility="{Binding PowerSleep.PlanText, Converter={StaticResource NullToVisibility}}" />
+                        <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr PowerSleep_None}" Visibility="{Binding PowerSleep.NothingFound, Converter={StaticResource BoolToVisibility}}" />
+                        <v:ItemList x:Name="PowerList" ItemsSource="{Binding PowerSleep.Rows}" Margin="0,8,0,0">
+                            <v:ItemList.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:CardControl Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
+                                        <ui:CardControl.Header>
+                                            <!-- The icon in the header: in the card's own icon place it cannot be bound -->
+                                            <DockPanel>
+                                                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="{Binding Icon}" FontSize="24" Margin="0,0,14,0" VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" />
+                                                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Hint}" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </ui:CardControl.Header>
+                                        <StackPanel Orientation="Horizontal">
+                                            <ui:Button Content="{l:Tr Common_Details}" AutomationProperties.Name="{Binding DetailsName}" Appearance="Transparent" Margin="16,0,8,0" VerticalAlignment="Center"
+                                                       Command="{Binding DataContext.PowerSleep.ShowDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <!-- Plugged in above on battery, the boxes under each other; the place for Undo is kept, so they stay there -->
+                                            <v:ItemList ItemsSource="{Binding Sides}" Focusable="False" Grid.IsSharedSizeScope="True">
+                                                <v:ItemList.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" SharedSizeGroup="PowerSideLabel" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="44" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <ui:TextBlock FontTypography="Body" Text="{Binding Label}" VerticalAlignment="Center" Margin="0,0,12,0" Visibility="{Binding Label, Converter={StaticResource NullToVisibility}}" />
+                                                            <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" DisplayMemberPath="Text" Width="208"
+                                                                      AutomationProperties.Name="{Binding Name}" IsEnabled="{Binding CanChange, Source={x:Static s:ChangeGate.Instance}}" />
+                                                            <ui:Button Grid.Column="2" Icon="{ui:SymbolIcon ArrowUndo20}" Appearance="Transparent" HorizontalAlignment="Right" ToolTip="{Binding UndoName}" AutomationProperties.Name="{Binding UndoName}"
+                                                                       Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}" IsEnabled="{Binding CanChange, Source={x:Static s:ChangeGate.Instance}}"
+                                                                       Command="{Binding DataContext.PowerSleep.UndoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </v:ItemList.ItemTemplate>
+                                            </v:ItemList>
+                                        </StackPanel>
                                     </ui:CardControl>
                                 </DataTemplate>
                             </v:ItemList.ItemTemplate>

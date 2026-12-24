@@ -865,11 +865,25 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Tools</value>
   </data>
   <data name="Tools_Hint" xml:space="preserve">
-    <value>Reparaturen, wenn etwas nicht mehr funktioniert, dazu Netzwerk und DNS, Windows-Features und Startprioritäten.</value>
+    <value>Reparaturen, wenn etwas nicht mehr funktioniert, dazu Netzwerk und DNS, Windows-Features, Startprioritäten und Energiesparen.</value>
   </data>
   <data name="Tools_TabNetwork" xml:space="preserve">
     <value>Netzwerk</value>
   </data>
+  <data name="PowerSleep_Title" xml:space="preserve"><value>Energiesparen</value></data>
+  <data name="PowerSleep_Hint" xml:space="preserve"><value>Wann der Bildschirm ausgeht und der PC in den Energiesparmodus wechselt, und was seine Tasten tun.</value></data>
+  <data name="PowerSleep_Plan" xml:space="preserve"><value>Diese Werte gehören zum aktiven Energiesparplan „{0}“. Ein anderer Plan hat eigene.</value></data>
+  <data name="PowerSleep_None" xml:space="preserve"><value>Tunero konnte diese Einstellungen auf diesem PC nicht lesen.</value></data>
+  <data name="PowerSleep_Mains" xml:space="preserve"><value>Netzbetrieb</value></data>
+  <data name="PowerSleep_Battery" xml:space="preserve"><value>Akkubetrieb</value></data>
+  <data name="PowerSleep_ScreenOff" xml:space="preserve"><value>Bildschirm ausschalten</value></data>
+  <data name="PowerSleep_ScreenOffHint" xml:space="preserve"><value>Nach dieser Zeit ohne Maus, Tastatur oder Controller. Ein Video oder ein Spiel, das darum bittet, lässt den Bildschirm an.</value></data>
+  <data name="PowerSleep_Sleep" xml:space="preserve"><value>Energiesparmodus starten</value></data>
+  <data name="PowerSleep_SleepHint" xml:space="preserve"><value>Deine Programme bleiben offen, aber Downloads und Sicherungen halten an.</value></data>
+  <data name="PowerSleep_PowerButton" xml:space="preserve"><value>Netzschalter drücken</value></data>
+  <data name="PowerSleep_PowerButtonHint" xml:space="preserve"><value>Kurz gedrückt. Mehrere Sekunden gehalten, schaltet er den PC immer hart aus.</value></data>
+  <data name="PowerSleep_Lid" xml:space="preserve"><value>Zuklappen</value></data>
+  <data name="PowerSleep_LidHint" xml:space="preserve"><value>„Nichts unternehmen“ lässt den Laptop zugeklappt weiterlaufen, zum Beispiel an einem externen Monitor.</value></data>
   <data name="Storage_Progress" xml:space="preserve">
     <value>Dateien: {0}, {1}</value>
   </data>
@@ -1822,8 +1836,14 @@ Andere Versionen: {1}</value></data>
   <data name="Nav_GroupAdvanced" xml:space="preserve"><value>Erweitert</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Für diesen PC empfohlen</value></data>
   <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>Angewendet, wirkt aber gegen dieses Profil</value></data>
+  <data name="Tweaks_GroupGames" xml:space="preserve"><value>Kann in Spielen helfen</value></data>
+  <data name="Tweaks_RestTitle" xml:space="preserve"><value>Datenschutz, Komfort und Windows-Einstellungen</value></data>
+  <data name="Tweaks_RestNote" xml:space="preserve"><value>Dafür gibt es gute Gründe, aber Spiele laufen dadurch nicht schneller.</value></data>
+  <data name="Tweaks_GroupWindows" xml:space="preserve"><value>In den Windows-Einstellungen ändern</value></data>
+  <data name="Tweaks_GroupWindowsCount" xml:space="preserve"><value>Auf diesem PC kann Tunero sie nicht ändern: {0}</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Nicht für dieses Profil</value></data>
   <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} von {0} gesetzt</value></data>
+  <data name="Tweaks_GroupBest" xml:space="preserve"><value>Stärkster noch nicht gesetzter Tweak: Wirkung {0} von 5</value></data>
   <data name="Tweaks_OpenAll" xml:space="preserve"><value>Alle aufklappen</value></data>
   <data name="Tweaks_CloseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
   <data name="Tweaks_SectionPerformance" xml:space="preserve"><value>Leistung und Energie</value></data>
@@ -1928,6 +1948,31 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Ein Teil der Werte ist schon gesetzt, der Rest nicht. Mit Anwenden in den Details setzt du den Rest; Rückgängig stellt dann nur die Werte wieder her, die Tunero geändert hat.</value></data>
   <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat deshalb keinen früheren Wert zum Wiederherstellen und lässt es unverändert.</value></data>
   <data name="Tweak_AlreadyOnTipDefault" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat keinen früheren Wert zum Wiederherstellen, kann es aber auf den Windows-Standard zurücksetzen.</value></data>
+  <data name="Tweak_AlreadyOnTipIsDefault" xml:space="preserve"><value>So liefert Microsoft Windows aus. Es gibt also nichts zu ändern und nichts zurückzusetzen.</value></data>
+  <data name="Tweak_ProvenOn" xml:space="preserve"><value>Zuletzt wirksam gesehen mit Windows-Build {0} ({1})</value></data>
+  <data name="Tweak_BrokenFrom" xml:space="preserve"><value>Ohne Wirkung seit Windows-Build {0}</value></data>
+  <data name="Tweak_OpenSettings" xml:space="preserve"><value>Windows-Einstellungen öffnen</value></data>
+  <data name="Tweak_OpenSettingsName" xml:space="preserve"><value>Windows-Einstellungen öffnen für {0}</value></data>
+  <data name="Tweak_SettingsNotOpened" xml:space="preserve"><value>Die Windows-Einstellungen ließen sich nicht öffnen.</value></data>
+  <data name="Tweak_Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Tweak_CopyName" xml:space="preserve"><value>Pfade oder ein Skript kopieren</value></data>
+  <data name="Tweak_CopyPaths" xml:space="preserve"><value>Pfade kopieren</value></data>
+  <data name="Tweak_CopyScript" xml:space="preserve"><value>Als PowerShell kopieren</value></data>
+  <data name="Tweak_CopyUndoScript" xml:space="preserve"><value>Rückgängig als PowerShell kopieren</value></data>
+  <data name="Tweak_OpenRegedit" xml:space="preserve"><value>Im Registrierungs-Editor öffnen</value></data>
+  <data name="Tweak_PathsCopied" xml:space="preserve"><value>Pfade kopiert.</value></data>
+  <data name="Tweak_ScriptCopied" xml:space="preserve"><value>PowerShell-Skript kopiert. Es sichert nichts und prüft nicht, ob die Einstellung zu dem PC passt, auf dem es läuft.</value></data>
+  <data name="Tweak_UndoScriptCopied" xml:space="preserve"><value>PowerShell-Skript kopiert. Es schreibt die Werte, die dieser PC vor der Änderung hatte.</value></data>
+  <data name="Tweak_ScriptNoUndo" xml:space="preserve"><value>Das war schon gesetzt, bevor Tunero etwas geändert hat. Die früheren Werte sind deshalb nicht bekannt.</value></data>
+  <data name="Tweak_ScriptFailed" xml:space="preserve"><value>Diese Werte lassen sich nicht als PowerShell-Skript schreiben.</value></data>
+  <data name="Tweak_RegeditNotOpened" xml:space="preserve"><value>Der Registrierungs-Editor ließ sich nicht öffnen.</value></data>
+  <data name="Script_Title" xml:space="preserve"><value>{0} (aus Tunero {1})</value></data>
+  <data name="Script_TitleUndo" xml:space="preserve"><value>Rückgängig: {0} (aus Tunero {1})</value></data>
+  <data name="Script_Note" xml:space="preserve"><value>Dieses Skript sichert nichts und prüft nicht, ob die Einstellung zu diesem PC passt.</value></data>
+  <data name="Script_NoteUndo" xml:space="preserve"><value>Schreibt die Werte, die der PC vor der Änderung hatte. Auf einem anderen PC können es andere gewesen sein.</value></data>
+  <data name="Script_User" xml:space="preserve"><value>Benutzereinstellungen gelten für das Konto, unter dem das Skript läuft.</value></data>
+  <data name="Script_Restart" xml:space="preserve"><value>Es wirkt nach einem Neustart.</value></data>
+  <data name="Script_SignOut" xml:space="preserve"><value>Es wirkt, nachdem du dich ab- und wieder angemeldet hast.</value></data>
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero konnte diese Einstellung auf diesem PC nicht lesen und kann sie deshalb nicht ändern.</value></data>
   <data name="Tweak_PolicyTip" xml:space="preserve"><value>Eine Richtlinie deiner Organisation oder ein anderes Tool legt das fest. Tunero ändert es nicht.</value></data>
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>Diese Einstellung gilt nicht für diesen PC, deshalb ändert Tunero sie nicht.</value></data>
@@ -2031,8 +2076,13 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Settings_TechnicalHint" xml:space="preserve"><value>Pfade, Registry-Orte und Paketnamen auf den Seiten Autostart, Bereinigen, Dienste &amp; Aufgaben und Apps entfernen, dazu IDs und Rohwerte unter Systeminfo. Ist die Option aus, wird die Ansicht einfacher; der Detailbereich und jede Bestätigung zeigen die Angaben weiterhin.</value></data>
   <data name="TweakView_Label" xml:space="preserve"><value>Zeigen</value></data>
   <data name="TweakView_Profile" xml:space="preserve"><value>Für dieses Profil relevant</value></data>
+  <data name="TweakView_ProfileGaming" xml:space="preserve"><value>Alle für einen Gaming-PC</value></data>
   <data name="TweakView_Recommended" xml:space="preserve"><value>Für diesen PC empfohlen</value></data>
   <data name="TweakView_Changed" xml:space="preserve"><value>Von Tunero geändert</value></data>
+  <data name="TweakView_Different" xml:space="preserve"><value>Anders als im Windows-Standard</value></data>
+  <data name="TweakView_Outside" xml:space="preserve"><value>Schon außerhalb von Tunero gesetzt</value></data>
+  <data name="TweakView_DifferentNote" xml:space="preserve"><value>Tunero vergleicht nur Einstellungen, deren Windows-Standard eine Quelle nennt. Nicht verglichen: {0}.</value></data>
+  <data name="TweakView_OutsideNote" xml:space="preserve"><value>Das hast du, Windows, eine Richtlinie oder ein anderes Programm gesetzt. Was ab Werk so ist, steht nicht hier.</value></data>
   <data name="TweakView_Applicable" xml:space="preserve"><value>Alle, die zu diesem PC passen</value></data>
   <data name="TweakView_Everything" xml:space="preserve"><value>Alle, auch die nicht passenden</value></data>
   <data name="TweakImpact_Label" xml:space="preserve"><value>Wirkung</value></data>
@@ -2040,6 +2090,18 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="TweakImpact_AtLeast" xml:space="preserve"><value>Wirkung ab {0}</value></data>
   <data name="TweakImpact_Five" xml:space="preserve"><value>Wirkung 5</value></data>
   <data name="TweakImpact_Tip" xml:space="preserve"><value>Zeigt nur Tweaks, die für das Ziel des Profils mindestens so hoch bewertet sind. Die Markierung in jeder Zeile zeigt die Bewertung.</value></data>
+  <data name="TweakFilter_Button" xml:space="preserve"><value>Filter</value></data>
+  <data name="TweakFilter_ButtonCount" xml:space="preserve"><value>Filter ({0})</value></data>
+  <data name="TweakFilter_Open" xml:space="preserve"><value>Filter eingeblendet</value></data>
+  <data name="TweakFilter_Closed" xml:space="preserve"><value>Filter ausgeblendet</value></data>
+  <data name="TweakFilter_State" xml:space="preserve"><value>Zustand</value></data>
+  <data name="TweakFilter_Tags" xml:space="preserve"><value>Eigenschaften</value></data>
+  <data name="TweakFilter_Only" xml:space="preserve"><value>Nur diese</value></data>
+  <data name="TweakFilter_Hide" xml:space="preserve"><value>Diese ausblenden</value></data>
+  <data name="TweakFilter_Risk" xml:space="preserve"><value>Mittleres oder höheres Risiko</value></data>
+  <data name="TweakFilter_ActiveOnly" xml:space="preserve"><value>Nur: {0}</value></data>
+  <data name="TweakFilter_ActiveHide" xml:space="preserve"><value>Ausgeblendet: {0}</value></data>
+  <data name="TweakFilter_Clear" xml:space="preserve"><value>Filter löschen</value></data>
   <data name="Tweaks_Select" xml:space="preserve"><value>Auswählen</value></data>
   <data name="Tweaks_SelectTip" xml:space="preserve"><value>Mehrere Tweaks mit Kontrollkästchen auswählen und dann zusammen anwenden oder rückgängig machen.</value></data>
   <data name="Tweaks_SelectEnd" xml:space="preserve"><value>Auswahl beenden</value></data>
@@ -2049,6 +2111,9 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Tweaks_GroupPickName" xml:space="preserve"><value>Alle auswählen in {0}</value></data>
   <data name="Tweaks_PickedTurnOn" xml:space="preserve"><value>Anwenden ({0})</value></data>
   <data name="Tweaks_PickedUndo" xml:space="preserve"><value>Rückgängig ({0})</value></data>
+  <data name="Tweaks_PickedDefault" xml:space="preserve"><value>Auf Windows-Standard zurücksetzen ({0})</value></data>
+  <data name="Tweaks_PickedDefaultTitle" xml:space="preserve"><value>Ausgewählte Einstellungen auf den Windows-Standard setzen</value></data>
+  <data name="Tweaks_PickedDefaultIntro" xml:space="preserve"><value>Schreibt für die ausgewählten Einstellungen die Werte, mit denen Windows ausgeliefert wird. Tunero sichert vorher die aktuellen Werte, und jede Änderung lässt sich auf der Seite Änderungen rückgängig machen.</value></data>
   <data name="Tweaks_PickedTurnOnTip" xml:space="preserve"><value>Eine Bestätigung zeigt jede Änderung, bevor etwas angewendet wird.</value></data>
   <data name="Tweaks_PickedTurnOnTitle" xml:space="preserve"><value>Ausgewählte Tweaks anwenden</value></data>
   <data name="Tweaks_PickedTurnOnIntro" xml:space="preserve"><value>Die ausgewählten Tweaks, die noch nicht angewendet sind. Jeder lässt sich auf der Seite Änderungen rückgängig machen.</value></data>
@@ -2060,6 +2125,8 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Tweaks_PickAlreadySet" xml:space="preserve"><value>Schon außerhalb von Tunero gesetzt: nichts anzuwenden oder rückgängig zu machen.</value></data>
   <data name="Tweaks_PickPartly" xml:space="preserve"><value>Teilweise außerhalb von Tunero gesetzt: Wende den Tweak in den Details an.</value></data>
   <data name="Tweaks_PickLocked" xml:space="preserve"><value>Lässt sich auf diesem PC nicht ändern.</value></data>
+  <data name="Tweaks_PickDefaultAlone" xml:space="preserve"><value>Setz das in den Details zurück: Es braucht eine eigene Bestätigung.</value></data>
+  <data name="Tweaks_PickNoDefault" xml:space="preserve"><value>Keine Quelle nennt für jeden Wert den Windows-Standard, deshalb setzt Tunero ihn hier nicht.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Die ausgewählten Änderungen werden rückgängig gemacht</value></data>
   <data name="Advisor_SummaryCounts" xml:space="preserve"><value>{0} geprüft</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Betrifft: {0}</value></data>

@@ -63,6 +63,12 @@ public sealed record HwTile(string Caption, string Value, string Detail, SymbolR
     public override string ToString() => $"{Caption}: {Value}, {Detail}";
 }
 
+/// <summary>A line of text between the groups of the Tweaks page: what the groups below it have in common.</summary>
+public sealed record TweakHeadingRow(string Title, string Note)
+{
+    public override string ToString() => $"{Title}. {Note}";
+}
+
 /// <summary>
 /// Heading row of a group on the Tweaks page: recommended, on but working against the profile, or a category. A click
 /// opens or closes it; the rows of an open group follow it in the same list, so the list still builds only the cards
@@ -101,6 +107,19 @@ public sealed partial class TweakGroupRow(string key, string title, SymbolRegula
     public bool CanApplyAll => OffersApplyAll && Applicable.Count > 0;
 
     public string ApplyAllText => Loc.Instance.Format("Tweaks_GroupApply", Applicable.Count);
+
+    /// <summary>False where a strong tweak is no invitation: what the profile advises against, ignored ones, and what this app cannot change.</summary>
+    public bool ShowsBest { get; init; } = true;
+
+    /// <summary>
+    /// The highest rating among the tweaks of the group that are not set yet and can be, so a closed group says whether it is
+    /// worth opening. Disputed ratings do not count; null without any.
+    /// </summary>
+    public int? Best { get => ShowsBest ? field : null; } = items
+        .Where(i => !i.IsOn && !i.IsLocked && !i.IsDisputed && i.Rating > 0 && i.Status_.Blocks.All(b => b.ReasonKey == "block.notElevated" || b.CanOverride))
+        .Max(i => i.Rating);
+
+    public string BestText => Best is { } best ? Loc.Instance.Format("Tweaks_GroupBest", best) : "";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Chevron))]

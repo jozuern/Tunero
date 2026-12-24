@@ -53,6 +53,12 @@ internal sealed record WindowSystem
     /// <summary>Removes what stopped install media builds left.</summary>
     public required Func<CancellationToken, Task> CleanMediaLeftovers { get; init; }
 
+    /// <summary>Puts a text on the clipboard; false when another program held it (<see cref="ClipboardText.TryCopy"/>).</summary>
+    public required Func<string, bool> CopyText { get; init; }
+
+    /// <summary>Opens the Registry Editor of Windows at a key; false when it did not start.</summary>
+    public required Func<Optimizer.Core.Actions.Hive, string, bool> OpenRegistryKey { get; init; }
+
     /// <summary>Says a text to screen readers (<see cref="Announcer.Say"/>).</summary>
     public required Action<string?> Say { get; init; }
 
@@ -80,6 +86,8 @@ internal sealed record WindowSystem
             MediaBuild = InstallMediaSystem.BuildAsync,
             Media = window => InstallMediaSystem.ForThisPc(services, window.ProfileId, window.Theme, window.ShowInExplorer, install.IsPublishedExe),
             CleanMediaLeftovers = ct => InstallMediaSystem.CleanLeftoversAsync(ct),
+            CopyText = ClipboardText.TryCopy,
+            OpenRegistryKey = (hive, path) => RegistryEditor.Open(services.Context.Registry, services.Elevation, hive, path),
             Say = Announcer.Say,
             Now = () => DateTime.Now,
             Restart = () => Optimizer.Core.Platform.ProcessLauncher.StartDetached(Optimizer.Core.Platform.ProcessLauncher.Info("shutdown.exe", "/r /t 0")),

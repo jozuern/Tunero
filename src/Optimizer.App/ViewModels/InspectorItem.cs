@@ -38,7 +38,9 @@ public abstract class InspectorItem : ObservableObject
     protected virtual string DocumentKey => Key;
 
     private Task<string>? _markdownTask;
-    private static readonly Dictionary<(string Key, string Lang), string> Cache = [];
+
+    // Shared by all items, and a build ends on another thread where there is no window (tests, several of them at once).
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Key, string Lang), string> Cache = [];
 
     private static int _generation;
 

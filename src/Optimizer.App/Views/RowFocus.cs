@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Optimizer.App.ViewModels;
+using Optimizer.Core.Tools;
 
 namespace Optimizer.App.Views;
 
@@ -56,7 +57,7 @@ internal static class RowFocus
         (Mark Mark, int Index)? last = null;
         list.GotKeyboardFocus += (_, e) =>
         {
-            if (e.NewFocus is FrameworkElement f && KeyOf(f.DataContext) is { } key) last = (Mark.Of(key, f), list.Items.IndexOf(f.DataContext));
+            if (e.NewFocus is FrameworkElement f && KeyOf(f.DataContext) is { } key) last = (Mark.Of(key, f), IndexOf(list, f));
         };
         list.LostKeyboardFocus += (_, e) =>
         {
@@ -106,6 +107,10 @@ internal static class RowFocus
         }, nameof(Services.ChangeGate.CanChange));
     }
 
+    /// <summary>The row a control is on; also when it stands for a part of the row (a setting's battery side).</summary>
+    private static int IndexOf(ItemsControl list, FrameworkElement focused) => list.Items.IndexOf(focused.DataContext) is >= 0 and var at ? at
+        : ItemsControl.ContainerFromElement(list, focused) is { } row ? list.ItemContainerGenerator.IndexFromContainer(row) : -1;
+
     /// <summary>
     /// Where the focus goes in the new rows: the row with the same key, else the one at the old place (after a delete), or
     /// the last when there are fewer. -1: no row to go to.
@@ -130,7 +135,12 @@ internal static class RowFocus
         if (Panel(list) is { } panel) panel.BringIndexIntoViewPublic(index);
         list.UpdateLayout();
         if (list.ItemContainerGenerator.ContainerFromIndex(index) is not FrameworkElement row) return;
-        var target = mark is { } was ? Find(row, e => was.IsPart(e) && e.Focusable && e.IsVisible && e.IsEnabled) : null;
+        bool Usable(FrameworkElement e) => e.Focusable && e.IsVisible && e.IsEnabled;
+        // The same part of the row first: after Undo its button is gone, and the box beside it is the place to go on.
+        var target = mark is not { } was ? null
+            : Find(row, e => was.IsPart(e) && Usable(e) && KeyOf(e.DataContext) == was.Key)
+            ?? Find(row, e => e is Control && Usable(e) && KeyOf(e.DataContext) == was.Key && KeyOf(row.DataContext) != was.Key)
+            ?? Find(row, e => was.IsPart(e) && Usable(e));
         if (target is not null) target.Focus();
         else row.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
     }
@@ -151,7 +161,7 @@ internal static class RowFocus
         return null;
     }
 
-    /// <summary>The key of a row's data: the details pane's items, the groups of the Tweaks page, services, and startup entries and tasks.</summary>
+    /// <summary>The key of a row's data: the details pane's items, the groups of the Tweaks page, services, startup entries and tasks, and the power settings.</summary>
     public static string? KeyOf(object? data) => data switch
     {
         InspectorItem i => i.Key,
@@ -162,6 +172,8 @@ internal static class RowFocus
         ChangeGroupRow g => "changes:" + g.Key,
         UnreadableRow u => "backup:" + u.File,
         GameRow g => g.Key,
+        PowerRow p => "power:" + p.Kind,
+        PowerSide p => PowerChoices.IdFor(p.Choice.Kind, p.Choice.Battery),
         _ => null,
     };
 

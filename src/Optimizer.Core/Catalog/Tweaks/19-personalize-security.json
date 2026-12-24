@@ -130,6 +130,49 @@
       ]
     },
     {
+      "id": "personalize.taskViewHiddenHome",
+      "undocumented": true,
+      "preview": true,
+      "category": "Personalize",
+      "settingsUri": "ms-settings:taskbar",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "signOut": true,
+      "appliesTo": {
+        "when": {
+          "fact": "os.edition",
+          "in": [
+            "Core",
+            "CoreN",
+            "CoreSingleLanguage",
+            "CoreCountrySpecific"
+          ]
+        }
+      },
+      "conflictsWith": [ "personalize.taskViewHidden" ],
+      "scope": "user",
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowTaskViewButton",
+          "kind": "dword",
+          "value": 0,
+          "notify": "settings"
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11"
+      ]
+    },
+    {
       "id": "personalize.startRecentlyAddedHidden",
       "category": "Personalize",
       "settingsUri": "ms-settings:personalization-start",
@@ -168,6 +211,47 @@
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"
+      ]
+    },
+    {
+      "id": "personalize.startRecentlyAddedHiddenHome",
+      "category": "Personalize",
+      "settingsUri": "ms-settings:personalization-start",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "safe",
+      "signOut": true,
+      "appliesTo": {
+        "when": {
+          "fact": "os.edition",
+          "in": [
+            "Core",
+            "CoreN",
+            "CoreSingleLanguage",
+            "CoreCountrySpecific"
+          ]
+        }
+      },
+      "conflictsWith": [ "personalize.startRecentlyAddedHidden" ],
+      "scope": "user",
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "user",
+          "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+          "name": "ShowRecentList",
+          "kind": "dword",
+          "value": 0,
+          "notify": "settings"
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common"
       ]
     },
     {

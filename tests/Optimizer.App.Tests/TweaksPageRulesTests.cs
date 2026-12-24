@@ -140,7 +140,7 @@ public sealed class TweaksPageRulesTests
         Assert.False(MainViewModel.RefreshesPageOnly(preset, catalog.Get, []));
         Assert.False(MainViewModel.RefreshesPageOnly(null, catalog.Get, []));
         Assert.False(MainViewModel.RefreshesPageOnly(Tweak, catalog.Get, []));
-        foreach (var category in new[] { "Startup", "Services", "Features", "Priorities" })
+        foreach (var category in new[] { "Startup", "Services", "Features", "Priorities", "PowerChoices" })
         {
             var runtime = new TweakDefinition { Id = "runtime.test." + category, Category = category, Impact = new ImpactInfo(), Actions = [] };
             Assert.True(MainViewModel.RefreshesPageOnly(runtime, catalog.Get, []), category);

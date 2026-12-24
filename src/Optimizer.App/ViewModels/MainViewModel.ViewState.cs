@@ -31,6 +31,8 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(TweakImpactMin));
         OnPropertyChanged(nameof(TweaksProfileLink));
         OnPropertyChanged(nameof(TweakViewMode));
+        OnPropertyChanged(nameof(TweakTagModes));
+        OnPropertyChanged(nameof(TweakTagsHide));
 
         FillTweaks();
         BuildRecommendations();
@@ -234,8 +236,16 @@ public sealed partial class MainViewModel
 
     /// <summary>The tweaks of the view, the Expert ones included (what does not apply, and what the profile rates).</summary>
     private IEnumerable<ProfiledTweak> InView(bool profileFilter) =>
-        _state.Profiled.Where(p => p.Status.State != TweakState.NotApplicable || _tweaksShowAll)
+        _state.Profiled.Where(p => p.Status.State != TweakState.NotApplicable || _tweaksShowAll || profileFilter && InWindowsGroup(p))
                  .Where(p => !profileFilter || !OnlyProfile || p.Relevant);
+
+    /// <summary>
+    /// Windows itself keeps this tweak from working here, and Windows Settings has the same switch: listed in a group of its
+    /// own in the views of the whole page. Not where another tweak does it on this edition (the Home twin of a policy).
+    /// </summary>
+    private bool InWindowsGroup(ProfiledTweak p) =>
+        p.Status.SettingsUri is not null && (TweakViewMode is TweakView.Profile or TweakView.Applicable)
+        && !_state.Profiled.Any(o => o.Status.State != TweakState.NotApplicable && (p.Tweak.ConflictsWith.Contains(o.Tweak.Id) || o.Tweak.ConflictsWith.Contains(p.Tweak.Id)));
 
     /// <summary>An Expert change is hidden until Expert mode is on, unless this app made it (it can always be undone).</summary>
     internal static bool HiddenAsExpert(ProfiledTweak p, bool expertMode) => !expertMode && p.Tweak.EffectiveRisk == Risk.Expert && !p.Status.HasBackup;
@@ -246,16 +256,19 @@ public sealed partial class MainViewModel
 
     private const string RecommendedGroup = "recommended";
     private const string AgainstGroup = "against";
+    private const string GamesGroup = "games";
+    private const string WindowsGroup = "windows";
     private const string AvoidGroup = "avoid";
     private const string IgnoredGroup = "ignored";
 
     private readonly List<TweakGroupRow> _tweakGroups = [];
 
     /// <summary>
-    /// Groups open on the Tweaks page this session: recommended and against the profile start open, the sections closed
-    /// (all open in a short list). "Not for this profile" starts closed even then.
+    /// Groups open on the Tweaks page this session: recommended, against the profile and what can help in games start open,
+    /// the sections closed (all open in a short list). "Not for this profile" and what only Windows Settings can change
+    /// start closed even then.
     /// </summary>
-    private readonly HashSet<string> _openGroups = [RecommendedGroup, AgainstGroup];
+    private readonly HashSet<string> _openGroups = [RecommendedGroup, AgainstGroup, GamesGroup];
 
     /// <summary>Groups the user closed this session: a short list opens every group, except these.</summary>
     private readonly HashSet<string> _closedGroups = [];
@@ -286,18 +299,21 @@ public sealed partial class MainViewModel
     /// <summary>
     /// The Tweaks page group of a tweak: ignored recommendations, recommended, applied changes that work against the
     /// profile, then tweaks that are off and would work against it ("Not for this profile": a risky change the profile
-    /// advises against looked as inviting as a recommended one), and the rest in its section.
+    /// advises against looked as inviting as a recommended one), and the rest in its section. In a gaming profile
+    /// (<paramref name="games"/>) what has an effect on games stands together before the sections.
     /// </summary>
-    internal static string GroupKey(ProfiledTweak p) =>
-        p.Ignored ? IgnoredGroup
+    internal static string GroupKey(ProfiledTweak p, bool games = false) =>
+        p.Status.SettingsUri is not null ? WindowsGroup
+        : p.Ignored ? IgnoredGroup
         : p.Recommended ? RecommendedGroup
         : p.Flagged ? AgainstGroup
         : p.WorksAgainst && !p.Status.IsOn ? AvoidGroup
+        : games && p.Impact > 0 ? GamesGroup
         : TweakSections[SectionIndex(p.Tweak.Category)].Key;
 
-    /// <summary>Whether a group starts open: a search opens every group with a match, a short list every group but "Not for this profile".</summary>
+    /// <summary>Whether a group starts open: a search opens every group with a match, a short list every group but "Not for this profile" and the one for Windows Settings.</summary>
     internal static bool StartsOpen(string key, bool searching, bool openedBefore, bool closedBefore, bool fewTweaks) =>
-        searching || openedBefore || (fewTweaks && !closedBefore && key != AvoidGroup);
+        searching || openedBefore || (fewTweaks && !closedBefore && key is not (AvoidGroup or WindowsGroup));
 
     private readonly Dictionary<string, List<string>> _tweakWords = [];
 
@@ -309,8 +325,9 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// Fills the Tweaks page: recommended first, then applied changes that work against the profile, then the sections,
-    /// then what the profile advises against and the ignored recommendations (both closed). In a group the larger impact
+    /// Fills the Tweaks page: recommended first, then applied changes that work against the profile, in a gaming profile what
+    /// can help in games, then the sections, then what only Windows Settings can change on this PC, what the profile advises
+    /// against and the ignored recommendations (closed). In a group the larger impact
     /// first, then by category in catalog order, so related tweaks stay together. A search opens every group with a match.
     /// </summary>
     private void FillTweaks()
@@ -325,29 +342,42 @@ public sealed partial class MainViewModel
         int CategoryOrder(string category) => _categoryOrder.TryGetValue(category, out var i) ? i : int.MaxValue;
         int Order(string key) => key switch
         {
-            RecommendedGroup => -2,
-            AgainstGroup => -1,
+            RecommendedGroup => -3,
+            AgainstGroup => -2,
+            GamesGroup => -1,
+            WindowsGroup => int.MaxValue - 2,
             AvoidGroup => int.MaxValue - 1,
             IgnoredGroup => int.MaxValue,
             _ => Array.FindIndex(TweakSections, s => s.Key == key),
         };
 
-        bool Shown(ProfiledTweak p) =>
+        var states = TweakStateFilters.Where(f => f.IsOn).Select(f => f.Key).ToList();
+        var tags = TweakTagFilters.Where(f => f.IsOn).Select(f => f.Key).ToList();
+        var games = InGamingProfile;
+
+        bool Listed(ProfiledTweak p) =>
             (!OnlyRecommended || p.Recommended)
             && (!_onlyChanged || p.Status.HasBackup)
+            && (!_onlyDifferent || p.Status.DiffersFromDefault == true)
+            // What Windows itself ships this way was set by nobody.
+            && (!_onlyOutside || IsSetOutside(p.Status) && p.Status.DiffersFromDefault != false)
             // DNS servers are one choice, made on Tools: not a second list of tweaks here.
             && !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal)
             && Matches(p);
         // "Works against the profile" (a negative impact) has no rating: an impact filter leaves it out.
-        bool Filtered(ProfiledTweak p) => (_tweakImpactMin == 0 || p.Impact >= _tweakImpactMin) && Shown(p);
+        bool Rated(ProfiledTweak p) => _tweakImpactMin == 0 || p.Impact >= _tweakImpactMin;
+        bool Shown(ProfiledTweak p) => Listed(p) && PassesFilters(p, states, tags, _tweakTagsHide);
+        bool Filtered(ProfiledTweak p) => Rated(p) && Shown(p);
 
         Tweaks.Clear();
         _tweakGroups.Clear();
-        var inView = VisibleTweaks().Where(Shown).ToList();
+        var listed = VisibleTweaks().Where(Listed).ToList();
+        UpdateTweakFilters(listed.Where(Rated).ToList(), lang);
+        var inView = listed.Where(Shown).ToList();
         UpdateImpactOptions(inView.Select(p => p.Impact).ToList());
         var groups = inView
             .Where(Filtered)
-            .GroupBy(GroupKey)
+            .GroupBy(p => GroupKey(p, games))
             .OrderBy(g => Order(g.Key))
             .ToList();
         var fewTweaks = groups.Sum(g => g.Count()) <= OpenAllUpTo;
@@ -356,7 +386,8 @@ public sealed partial class MainViewModel
         {
             var items = g.OrderByDescending(p => p.Impact)
                 .ThenBy(p => CategoryOrder(p.Tweak.Category))
-                .Select(p => new TweakItemViewModel(p.Status, lang, _services.Engine, this, profiled: p, profile: _state.Usage) { OffersIgnore = OffersIgnore(p, inPlan) })
+                .Select(p => new TweakItemViewModel(p.Status, lang, _services.Engine, this, profiled: p, profile: _state.Usage) 
+                    { OffersIgnore = OffersIgnore(p, inPlan), PicksDefault = PicksDefaults })
                 .ToList();
             foreach (var item in items)
             {
@@ -365,33 +396,44 @@ public sealed partial class MainViewModel
             }
             // "12 of 34 set, 3 by this app": the same split as the page summary; "0 by this app" is left out.
             var byApp = items.Count(i => i.IsOn && i.HasBackup);
-            var summary = Loc.Instance.Format("Tweaks_GroupCount", items.Count, items.Count(i => i.IsOn))
+            var summary = g.Key == WindowsGroup ? Loc.Instance.Format("Tweaks_GroupWindowsCount", items.Count)
+                : Loc.Instance.Format("Tweaks_GroupCount", items.Count, items.Count(i => i.IsOn && i.Status_.State != TweakState.Partial))
                 + (byApp > 0 ? ", " + Loc.Instance.Format("Tweaks_CountByApp", byApp) : "");
             _tweakGroups.Add(new TweakGroupRow(g.Key, GroupTitle(g.Key), GroupIcon(g.Key), summary, items)
             {
                 IsExpanded = StartsOpen(g.Key, q.Length > 0, _openGroups.Contains(g.Key), _closedGroups.Contains(g.Key), fewTweaks),
                 // Turning on at once what the profile advises against is no offer to make.
                 OffersApplyAll = g.Key != AvoidGroup,
+                ShowsBest = g.Key is not (AvoidGroup or IgnoredGroup or WindowsGroup),
                 ShowPick = TweakSelectMode,
             });
         }
+        // The line between what can help in games and the sections; a search result goes without it.
+        _sectionsHeading = games && q.Length == 0 && groups.Any(g => g.Key == GamesGroup)
+            ? new TweakHeadingRow(Loc.Instance["Tweaks_RestTitle"], Loc.Instance["Tweaks_RestNote"]) : null;
         ShowTweakRows();
         UpdatePicks();
         OnPropertyChanged(nameof(TweaksNoMatch));
+        TweakViewNote = _onlyDifferent ? Loc.Instance.Format("TweakView_DifferentNote",
+                VisibleTweaks().Count(p => p.Status.DiffersFromDefault is null && !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal)))
+            : _onlyOutside ? Loc.Instance["TweakView_OutsideNote"] : null;
         // The link to Expert mode says what it would add to this list: none, no link (it read like a general shortcut).
         var hiddenExpert = HiddenExpertCount(InView(profileFilter: true), ExpertMode, Filtered);
         TweaksExpertLink = hiddenExpert > 0 ? Loc.Instance.Format("Tweaks_ExpertHidden", hiddenExpert) : null;
         // The summary counts what the groups below count: the DNS presets are chosen on Tools, and with a search or
         // filter it counts the rows shown and says how many of the page's tweaks they are. Counted over every tweak, the
         // header did not add up with the groups and described a list nobody was looking at.
-        var onPage = VisibleTweaks().Where(p => !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal)).ToList();
+        // What only Windows Settings can change here is no tweak of this PC: it counts only where everything is listed.
+        var onPage = VisibleTweaks().Where(p => !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal)
+            && (_tweaksShowAll || p.Status.State != TweakState.NotApplicable)).ToList();
         var visible = onPage.Where(Filtered).ToList();
         // "On" alone would count settings that were already that way as changes of this app. Counts of zero are left out:
         // "202 tweaks: 91 already set" reads, "0 changed by this app, 0 recommended" was noise.
         var parts = new[]
         {
             (Count: visible.Count(p => p.Status.IsOn && p.Status.HasBackup), Key: "Tweaks_CountByApp"),
-            (Count: visible.Count(p => p.Status.IsOn && !p.Status.HasBackup), Key: "Tweaks_CountAlreadySet"),
+            // A partly applied one is not set: the state filter names it.
+            (Count: visible.Count(p => p.Status is { IsOn: true, HasBackup: false } && p.Status.State != TweakState.Partial), Key: "Tweaks_CountAlreadySet"),
             (Count: visible.Count(p => p.Recommended), Key: "Tweaks_CountRecommended"),
         }.Where(x => x.Count > 0).Select(x => Loc.Instance.Format(x.Key, x.Count)).ToList();
         var total = visible.Count < onPage.Count ? Loc.Instance.Format("Tweaks_SummaryShown", visible.Count, onPage.Count)
@@ -420,6 +462,8 @@ public sealed partial class MainViewModel
     {
         RecommendedGroup => Loc.Instance["Tweaks_GroupRecommended"],
         AgainstGroup => Loc.Instance["Tweaks_GroupAgainstOn"],
+        GamesGroup => Loc.Instance["Tweaks_GroupGames"],
+        WindowsGroup => Loc.Instance["Tweaks_GroupWindows"],
         AvoidGroup => Loc.Instance["Tweaks_GroupAvoid"],
         IgnoredGroup => Loc.Instance["Tweaks_GroupIgnored"],
         "performance" => Loc.Instance["Tweaks_SectionPerformance"],
@@ -435,16 +479,26 @@ public sealed partial class MainViewModel
     {
         RecommendedGroup => SymbolRegular.ThumbLike24,
         AgainstGroup => SymbolRegular.Warning24,
+        GamesGroup => SymbolRegular.Games24,
+        WindowsGroup => SymbolRegular.Settings24,
         AvoidGroup => SymbolRegular.Warning24,
         IgnoredGroup => SymbolRegular.EyeOff24,
         _ => TweakSections.First(s => s.Key == key).Icon,
     };
 
+    private TweakHeadingRow? _sectionsHeading;
+
     private void ShowTweakRows()
     {
         TweakRows.Clear();
+        var heading = _sectionsHeading;
         foreach (var g in _tweakGroups)
         {
+            if (heading is not null && TweakSections.Any(s => s.Key == g.Key))
+            {
+                TweakRows.Add(heading);
+                heading = null;
+            }
             TweakRows.Add(g);
             if (g.IsExpanded)
                 foreach (var t in g.Items) TweakRows.Add(t);
@@ -684,7 +738,7 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// Goes to a tweak on the Tweaks page and opens it in the details pane (the search, Details on the Overview). The
-    /// filters that could hide it are cleared first: the impact filter (a tweak that works against the profile has no
+    /// filters that could hide it are cleared first: the check boxes behind Filter, the impact filter (a tweak that works against the profile has no
     /// rating), the narrow views and the search, and a tweak that does not apply here gets the view that lists it. A tweak
     /// the Expert filter leaves out of the list still opens in the pane, so the click is never lost.
     /// </summary>
@@ -699,6 +753,7 @@ public sealed partial class MainViewModel
             return;
         }
         TweakImpactMin = 0;
+        ClearTweakFilters();
         if (p.Status.State == TweakState.NotApplicable) TweakViewMode = TweakView.Everything;
         else if (TweakViewMode != TweakView.Everything) TweakViewMode = TweakView.Applicable;
         var title = Runner.Title(p.Tweak);
@@ -715,6 +770,7 @@ public sealed partial class MainViewModel
     private void RevealTweakGroup(string group)
     {
         TweakImpactMin = 0;
+        ClearTweakFilters();
         TweakSearch = "";
         if (TweakViewMode != TweakView.Everything) TweakViewMode = TweakView.Applicable;
         CurrentPage = Page.Tweaks;

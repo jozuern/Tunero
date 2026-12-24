@@ -78,7 +78,16 @@ public sealed class PowerSettingAction : TweakAction
         return new StoredValue(true, "power", $"{o[0]};{(addsAc ? n[1] : o[1])};{(addsDc ? n[2] : o[2])}");
     }
 
-    public PowerSettingAction For(Guid scheme) =>new() { Subgroup = Subgroup, Setting = Setting, Ac = Ac, Dc = Dc, Scheme = scheme };
+    /// <summary>The times and buttons of Windows Settings in words ("after 10 minutes", "sleep"), only the side that is written.</summary>
+    protected override string Show(ActionContext c, StoredValue value)
+    {
+        if (PowerAliases.UserSettings.FirstOrDefault(s => PowerAliases.Resolve(s.Setting) == Set) is not { Setting: not null } known
+            || value.Data?.Split(';') is not { Length: >= 3 } parts) return base.Show(c, value);
+        var pair = Dc is null ? $"{parts[1]};{parts[1]}" : Ac is null ? $"{parts[2]};{parts[2]}" : $"{parts[1]};{parts[2]}";
+        return $"{(known.IsTime ? "@after" : "@button")}:{pair}";
+    }
+
+    public PowerSettingAction For(Guid scheme) => new() { Subgroup = Subgroup, Setting = Setting, Ac = Ac, Dc = Dc, Scheme = scheme };
 
     private Guid SchemeOf(ActionContext c) => Scheme ?? c.Power.ActiveScheme();
 
@@ -206,16 +215,6 @@ public sealed class PowerSchemeAction : TweakAction
     }
 
     /// <summary>
-    /// The times and buttons a user chooses in Windows Settings. They belong to the plan, so a copy of High performance would
-    /// replace them with that plan's own (on a fresh 26H2 it turns the screen off later and never goes to sleep).
-    /// </summary>
-    private static readonly (string Subgroup, string Setting, bool IsTime)[] UserSettings =
-    [
-        ("SUB_VIDEO", "VIDEOIDLE", true), ("SUB_SLEEP", "STANDBYIDLE", true), ("SUB_SLEEP", "HIBERNATEIDLE", true),
-        ("SUB_BUTTONS", "PBUTTONACTION", false), ("SUB_BUTTONS", "SBUTTONACTION", false), ("SUB_BUTTONS", "LIDACTION", false),
-    ];
-
-    /// <summary>
     /// What a plan created now takes over from the active one. Nothing when the plan already exists: it keeps the values it
     /// has, which the user may have set since.
     /// </summary>
@@ -223,7 +222,7 @@ public sealed class PowerSchemeAction : TweakAction
     {
         if (DuplicateFrom is null || Name is null || Target(c) is not null) yield break;
         var from = c.Power.ActiveScheme();
-        foreach (var (subgroup, setting, isTime) in UserSettings)
+        foreach (var (subgroup, setting, isTime) in PowerAliases.UserSettings)
         {
             Guid sub = PowerAliases.Resolve(subgroup), set = PowerAliases.Resolve(setting);
             if (c.Power.ReadAc(from, sub, set) is not { } ac) continue;
@@ -239,7 +238,7 @@ public sealed class PowerSchemeAction : TweakAction
     /// </summary>
     private static void TakeOver(ActionContext c, Guid from, Guid to)
     {
-        foreach (var (subgroup, setting, _) in UserSettings)
+        foreach (var (subgroup, setting, _) in PowerAliases.UserSettings)
         {
             Guid sub = PowerAliases.Resolve(subgroup), set = PowerAliases.Resolve(setting);
             try
@@ -628,6 +627,16 @@ public static class PowerAliases
     /// <summary>"balanced", "highPerformance", "powerSaver" or "ultimatePerformance" for one of Windows' own plans, else null.</summary>
     public static string? BuiltInName(Guid scheme) =>
         new[] { "balanced", "highPerformance", "powerSaver", "ultimatePerformance" }.FirstOrDefault(a => Resolve(a) == scheme);
+
+    /// <summary>
+    /// The times and buttons a user chooses in Windows Settings. They belong to the plan, so a copy of High performance would
+    /// replace them with that plan's own (on a fresh 26H2 it turns the screen off later and never goes to sleep).
+    /// </summary>
+    internal static readonly (string Subgroup, string Setting, bool IsTime)[] UserSettings =
+    [
+        ("SUB_VIDEO", "VIDEOIDLE", true), ("SUB_SLEEP", "STANDBYIDLE", true), ("SUB_SLEEP", "HIBERNATEIDLE", true),
+        ("SUB_BUTTONS", "PBUTTONACTION", false), ("SUB_BUTTONS", "SBUTTONACTION", false), ("SUB_BUTTONS", "LIDACTION", false),
+    ];
 
     private static readonly Dictionary<string, Guid> Map = new(StringComparer.OrdinalIgnoreCase)
     {

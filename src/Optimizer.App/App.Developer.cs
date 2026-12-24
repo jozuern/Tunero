@@ -64,6 +64,13 @@ public partial class App
             vm.CanInstall = true;
             vm.SetupShown = setupShot != "card";
         }
+        if (Enum.TryParse<TweakView>(args.Value("--tweak-view"), ignoreCase: true, out var tweakView)) vm.TweakViewMode = tweakView;
+        // Developer aid: the filters open with these check boxes ticked (their keys, comma-separated; "open": none).
+        if (args.Value("--tweak-filters") is { } tweakFilters)
+        {
+            vm.TweakFiltersOpen = true;
+            foreach (var f in vm.TweakStateFilters.Concat(vm.TweakTagFilters).Where(f => tweakFilters.Split(',').Contains(f.Key))) f.IsOn = true;
+        }
         if (args.Value("--category") is { } cat) vm.OpenTweakGroup(cat);
         if (int.TryParse(args.Value("--impact"), CultureInfo.InvariantCulture, out var impact)) vm.TweakImpactMin = impact;
         // Developer aid: Select mode with these tweaks picked (comma-separated ids, or "all" as Select all shown); nothing runs.

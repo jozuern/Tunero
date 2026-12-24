@@ -722,6 +722,98 @@
       ]
     },
     {
+      "id": "updates.maintenanceWindow",
+      "preview": true,
+      "category": "Updates",
+      "settingsUri": "ms-settings:windowsupdate-options",
+      "canAffect": [ "updates" ],
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "expert",
+      "appliesTo": {
+        "minBuild": 26100,
+        "when": {
+          "all": [
+            {
+              "not": {
+                "fact": "os.edition",
+                "in": [
+                  "Core",
+                  "CoreN",
+                  "CoreSingleLanguage",
+                  "CoreCountrySpecific"
+                ]
+              }
+            },
+            {
+              "any": [
+                { "fact": "os.build", "gt": 26200 },
+                { "fact": "os.revision", "gte": 7840 }
+              ]
+            }
+          ]
+        }
+      },
+      "conflictsWith": [ "updates.activeHoursEvening", "updates.restartWhenYouChoose" ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "MaintenanceWindowEnabled",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "MaintenanceWindowUpdateActions",
+          "kind": "dword",
+          "value": 1,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "MaintenanceWindowStartTime",
+          "kind": "string",
+          "value": "02:00",
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "MaintenanceWindowDurationHours",
+          "kind": "dword",
+          "value": 6,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
+        },
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "MaintenanceWindowRepeatScheduleOption",
+          "kind": "dword",
+          "value": 2,
+          "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"}
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update",
+        "https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart",
+        "https://learn.microsoft.com/en-us/windows/deployment/update/enforce-update-compliance-maintenance-windows"
+      ]
+    },
+    {
       "id": "updates.qualityUpdatesWeekLater",
       "category": "Updates",
       "settingsUri": "ms-settings:windowsupdate",

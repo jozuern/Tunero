@@ -4,5 +4,9 @@ namespace Optimizer.App.Views;
 
 public partial class ToolsPage : UserControl
 {
-    public ToolsPage() => InitializeComponent();
+    public ToolsPage()
+    {
+        InitializeComponent();
+        RowFocus.Keep(PowerList);
+    }
 }

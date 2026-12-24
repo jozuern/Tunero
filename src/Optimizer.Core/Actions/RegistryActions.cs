@@ -91,6 +91,19 @@ public sealed class RegistryAction : TweakAction
         WindowsDefault = null,
     };
 
+    /// <summary>
+    /// The value is as Windows ships it. Where a fresh Windows does not have it, a value that says what its absence means
+    /// (<see cref="MissingMeans"/>) counts too: Windows behaves the same. Null without a sourced default or when it is not readable.
+    /// </summary>
+    public bool? IsWindowsDefault(ActionContext c)
+    {
+        if (WindowsDefault is not { } d || ToWindowsDefault() is not { } original) return null;
+        using var hold = c.Registry.Hold(Hive);
+        if (Read(c) is not { } current) return null;
+        return original.State(c) == ActionState.Applied
+            || d.Delete && MissingMeans is { } m && current.SameAs(new StoredValue(true, Kind, Serialize(Kind, m)));
+    }
+
     /// <summary>The same value in another hive (the Default profile for accounts created later); no live refresh there.</summary>
     public RegistryAction ForHive(Hive hive) => new(this) { Hive = hive, Notify = null };
 

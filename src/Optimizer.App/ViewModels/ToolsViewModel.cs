@@ -62,8 +62,8 @@ public sealed record StepRow(string Text, bool Ok, string? Detail)
 public sealed partial class ToolsViewModel(IPageHost owner, AppServices services, ChangeRunner runner, IDialogs dialogs,
     Optimizer.Core.Actions.IProcessRunner? processes = null) : PageViewModel(owner)
 {
-    /// <summary>The tabs of the page (<see cref="MainViewModel.ToolsTab"/>); the DNS part of the network tab is <see cref="NetworkViewModel"/>'s.</summary>
-    public const int TabFixes = 0, TabNetwork = 1, TabFeatures = 2, TabPriorities = 3, TabCount = 4;
+    /// <summary>The tabs of the page (<see cref="MainViewModel.ToolsTab"/>); the DNS part of the network tab is <see cref="NetworkViewModel"/>'s, Power and sleep <see cref="PowerSleepViewModel"/>'s.</summary>
+    public const int TabFixes = 0, TabNetwork = 1, TabFeatures = 2, TabPriorities = 3, TabPower = 4, TabCount = 5;
 
     protected override IReadOnlyList<Page> ShownOn => [Page.Tools];
 

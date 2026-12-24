@@ -114,6 +114,7 @@ public sealed class PageRegistryTests
     [Theory]
     [InlineData(Page.Tools, "Feat_Title", 2)]
     [InlineData(Page.Tools, "Prio_Title", 3)]
+    [InlineData(Page.Tools, "PowerSleep_Title", 4)]
     [InlineData(Page.Tools, "Quick_Sfc", 0)]
     [InlineData(Page.Tools, "Quick_Winsock", 1)]
     [InlineData(Page.Tools, "Net_DnsServers", 1)]

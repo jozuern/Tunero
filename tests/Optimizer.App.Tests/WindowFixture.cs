@@ -44,6 +44,16 @@ internal sealed class WindowFixture : IDisposable
             MediaBuild = (_, _, _) => throw new NotSupportedException(),
             Media = _ => new InstallMediaSystem(),
             CleanMediaLeftovers = _ => Task.CompletedTask,
+            CopyText = text =>
+            {
+                Copied.Add(text);
+                return true;
+            },
+            OpenRegistryKey = (hive, path) =>
+            {
+                RegistryKeys.Add($"{hive} {path}");
+                return true;
+            },
             Say = text => Said.Add(text ?? ""),
             Now = () => Now,
             Restart = () => Restarts++,
@@ -65,6 +75,11 @@ internal sealed class WindowFixture : IDisposable
 
     /// <summary>How often the window restarted the PC.</summary>
     public int Restarts { get; private set; }
+
+    /// <summary>What was put on the clipboard, and the keys the Registry Editor was opened at.</summary>
+    public List<string> Copied { get; } = [];
+
+    public List<string> RegistryKeys { get; } = [];
 
     /// <summary>The window's clock.</summary>
     public DateTime Now { get; set; } = new(2026, 12, 23, 18, 0, 0);

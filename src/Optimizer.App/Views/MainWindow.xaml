@@ -228,6 +228,10 @@
                         <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{Binding ActionNote}" TextWrapping="Wrap" Margin="0,8,0,0"
                                       Visibility="{Binding ActionNote, Converter={StaticResource NullToVisibility}}" />
                     </StackPanel>
+                    <!-- Windows keeps this tweak from working here: the page of Windows Settings that has the switch -->
+                    <ui:Button DockPanel.Dock="Top" Margin="0,4,24,16" DataContext="{Binding SelectedItem}" Content="{l:Tr Tweak_OpenSettings}" Icon="{ui:SymbolIcon Open20}" HorizontalAlignment="Left"
+                               Visibility="{Binding OffersSettings, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}"
+                               Command="{Binding DataContext.OpenWindowsSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                     <!-- Set outside Tunero (no original to restore): the values Windows ships with, where a source states them -->
                     <StackPanel DockPanel.Dock="Top" Margin="0,4,24,16" DataContext="{Binding SelectedItem}"
                                 Visibility="{Binding OffersWindowsDefault, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
@@ -237,8 +241,26 @@
                         <ui:HyperlinkButton Content="{l:Tr Default_Source}" Padding="0" Margin="0,4,0,0"
                                             Command="{Binding DataContext.OpenDefaultSourceCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                     </StackPanel>
+                    <!-- For people who look closer (Technical details on). The menu keeps the window's data context: a menu is not in
+                         the window's tree, so its items reach the commands only through it. -->
+                    <StackPanel DockPanel.Dock="Top" Visibility="{Binding ShowTechnical, Converter={StaticResource BoolToVisibility}}">
+                        <WrapPanel Margin="0,0,24,12" Visibility="{Binding SelectedItem.HasRegistryKey, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
+                            <ui:DropDownButton Content="{l:Tr Tweak_Copy}" Icon="{ui:SymbolIcon Copy20}" Margin="0,0,8,4" AutomationProperties.Name="{l:Tr Tweak_CopyName}">
+                                <ui:DropDownButton.Flyout>
+                                    <ContextMenu>
+                                        <MenuItem Header="{l:Tr Tweak_CopyPaths}" Command="{Binding CopyTweakPathsCommand}" CommandParameter="{Binding SelectedItem}" />
+                                        <MenuItem Header="{l:Tr Tweak_CopyScript}" Command="{Binding CopyTweakScriptCommand}" CommandParameter="{Binding SelectedItem}"
+                                                  Visibility="{Binding SelectedItem.OffersScript, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+                                        <MenuItem Header="{l:Tr Tweak_CopyUndoScript}" Command="{Binding CopyTweakUndoScriptCommand}" CommandParameter="{Binding SelectedItem}"
+                                                  Visibility="{Binding SelectedItem.OffersScript, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+                                    </ContextMenu>
+                                </ui:DropDownButton.Flyout>
+                            </ui:DropDownButton>
+                            <ui:Button Content="{l:Tr Tweak_OpenRegedit}" Icon="{ui:SymbolIcon Open20}" Margin="0,0,0,4" Command="{Binding OpenRegistryKeyCommand}" CommandParameter="{Binding SelectedItem}" />
+                        </WrapPanel>
+                    </StackPanel>
                     <FlowDocumentScrollViewer x:Name="DetailsViewer" VerticalScrollBarVisibility="Auto" IsToolBarVisible="False"
-                                              AutomationProperties.Name="{Binding SelectedItem.Title}" />
+                                              AutomationProperties.Name="{Binding SelectedItem.Title}" DataObject.Copying="DetailsViewer_Copying" />
                 </DockPanel>
             </Border>
             <Thumb Grid.Column="1" Width="6" HorizontalAlignment="Left" Cursor="SizeWE" DragDelta="DetailsResize_DragDelta"

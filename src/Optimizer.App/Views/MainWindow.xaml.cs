@@ -659,6 +659,18 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             B("AccentTextFillColorPrimaryBrush", Brushes.DodgerBlue));
     }
 
+    /// <summary>
+    /// Text copied out of the details goes to the clipboard as it reads: the document has invisible breaks in the registry
+    /// paths, so that they wrap at a key, and a path pasted with them is not found by the Registry Editor or a script.
+    /// </summary>
+    private void DetailsViewer_Copying(object sender, DataObjectCopyingEventArgs e)
+    {
+        if (e.IsDragDrop || e.DataObject.GetData(DataFormats.UnicodeText) is not string text) return;
+        e.CancelCommand();
+        e.Handled = true;
+        if (!ClipboardText.TryCopy(ClipboardText.WithoutBreaks(text))) _vm.ShowResult(Loc.Instance["Log_CopyFailed"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
+    }
+
     [GeneratedRegex(@"\A\s*#[ \t][^\r\n]*(\r?\n)?")]
     private static partial Regex LeadingTitle();
 

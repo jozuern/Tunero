@@ -7,7 +7,8 @@ namespace Optimizer.App.ViewModels;
 
 /// <summary>
 /// Select mode of the Tweaks page: a check box on each row, then one confirmation for all picked rows that can be turned on
-/// together (the batch of Apply recommended) and one for all picked changes of this app to undo. Picks are kept by tweak id,
+/// together (the batch of Apply recommended) and one for all picked changes of this app to undo, or, in the views of settings
+/// made outside this app, one to set the picked ones back to how Windows ships them. Picks are kept by tweak id,
 /// so a search, a filter or the rebuild after a scan keeps them; a run clears the ones it handled.
 /// </summary>
 public sealed partial class MainViewModel
@@ -18,13 +19,16 @@ public sealed partial class MainViewModel
 
     [ObservableProperty] private int _pickedOnCount;
     [ObservableProperty] private int _pickedUndoCount;
+    [ObservableProperty] private int _pickedDefaultCount;
 
-    public bool HasPicks => PickedOnCount + PickedUndoCount > 0;
+    public bool HasPicks => _picks.Count > 0;
 
     /// <summary>"3 selected" (hidden picks included: a search does not drop them).</summary>
-    public string TweaksPickedText => Loc.Instance.Format("Tweaks_Picked", PickedOnCount + PickedUndoCount);
+    public string TweaksPickedText => Loc.Instance.Format("Tweaks_Picked", _picks.Count);
 
     public string TurnOnPickedText => Loc.Instance.Format("Tweaks_PickedTurnOn", PickedOnCount);
+
+    public string SetBackPickedText => Loc.Instance.Format("Tweaks_PickedDefault", PickedDefaultCount);
 
     public string UndoPickedText => Loc.Instance.Format("Tweaks_PickedUndo", PickedUndoCount);
 
@@ -54,9 +58,10 @@ public sealed partial class MainViewModel
     private void ShowPick(TweakItemViewModel row)
     {
         row.ShowPick = TweakSelectMode;
-        if (_picks.ContainsKey(row.Tweak.Id))
+        if (_picks.TryGetValue(row.Tweak.Id, out var picked))
         {
-            if (row.CanPick) _picks[row.Tweak.Id] = (row.Tweak, row.Pick);
+            // Picked to be set back in one view, it is not picked to be applied in another.
+            if (row.CanPick && (picked.Kind == PickKind.Default) == (row.Pick == PickKind.Default)) _picks[row.Tweak.Id] = (row.Tweak, row.Pick);
             else _picks.Remove(row.Tweak.Id);
         }
         row.IsPicked = _picks.ContainsKey(row.Tweak.Id);
@@ -87,10 +92,12 @@ public sealed partial class MainViewModel
     {
         PickedOnCount = _picks.Values.Count(p => p.Kind == PickKind.TurnOn);
         PickedUndoCount = _picks.Values.Count(p => p.Kind == PickKind.Undo);
+        PickedDefaultCount = _picks.Values.Count(p => p.Kind == PickKind.Default);
         OnPropertyChanged(nameof(HasPicks));
         OnPropertyChanged(nameof(TweaksPickedText));
         OnPropertyChanged(nameof(TurnOnPickedText));
         OnPropertyChanged(nameof(UndoPickedText));
+        OnPropertyChanged(nameof(SetBackPickedText));
         // With the rebuild after a language switch the button's text too
         OnPropertyChanged(nameof(TweakSelectText));
         OnPropertyChanged(nameof(TweakSelectTip));
@@ -150,6 +157,17 @@ public sealed partial class MainViewModel
 
     [RelayCommand(CanExecute = nameof(CanChange))]
     private Task UndoPickedAsync() => Runner.InTurnAsync(async () => Unpick(await Runner.UndoBatchAsync(Picked(PickKind.Undo))));
+
+    /// <summary>The Windows defaults of the picked settings, as one batch: each is a change of its own on the Changes page.</summary>
+    [RelayCommand(CanExecute = nameof(CanChange))]
+    private Task SetBackPickedAsync() => Runner.InTurnAsync(async () =>
+    {
+        var picked = Picked(PickKind.Default);
+        var changes = picked.Select(WindowsDefaults.Build).OfType<TweakDefinition>().ToList();
+        var results = await Runner.ApplyBatchAsync(changes, Loc.Instance["Tweaks_PickedDefaultTitle"], Loc.Instance["Tweaks_PickedDefaultIntro"]);
+        var handled = results.Select(r => r.Tweak.Id).ToHashSet(StringComparer.Ordinal);
+        Unpick(picked.Where(t => handled.Contains(WindowsDefaults.IdFor(t.Id))));
+    });
 
     private List<TweakDefinition> Picked(PickKind kind) => _picks.Values.Where(p => p.Kind == kind).Select(p => p.Tweak).ToList();
 

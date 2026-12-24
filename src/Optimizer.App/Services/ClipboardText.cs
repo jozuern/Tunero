@@ -9,6 +9,11 @@ namespace Optimizer.App.Services;
 /// </summary>
 public static class ClipboardText
 {
+    /// <summary>The break opportunity a shown path has after each backslash: nothing to see, and nobody's to copy.</summary>
+    public const string Break = "\u200B";
+
+    public static string WithoutBreaks(string text) => text.Replace(Break, "", StringComparison.Ordinal);
+
     /// <summary>False when the clipboard was busy and nothing was copied.</summary>
     public static bool TryCopy(string text)
     {

@@ -70,6 +70,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             OpenPriority = OpenPriorityRule,
         };
         Network = new NetworkViewModel(this, services);
+        PowerSleep = new PowerSleepViewModel(this, services);
         Debloat = new DebloatViewModel(this, services, dialogs);
         Cleanup = new CleanupViewModel(this, services, dialogs);
         Storage = new StorageViewModel(this, services, dialogs);
@@ -120,7 +121,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         OnPropertyChanged(nameof(CanChange));
         foreach (var command in new CommunityToolkit.Mvvm.Input.IRelayCommand[]
                  {
-                     RunActionCommand, ApplyRecommendedCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
+                     RunActionCommand, ApplyRecommendedCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, SetBackPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
                      ReapplyDriftCommand, EnableRestorePointsCommand, ScanCommand, UpdateNowCommand, ImportChangesCommand, CopyToNewAccountsCommand, UninstallCommand,
                  })
             command.NotifyCanExecuteChanged();
@@ -181,6 +182,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     /// <summary>The DNS servers and the DNS test: Tools, tab Network.</summary>
     public NetworkViewModel Network { get; }
+
+    /// <summary>The screen, sleep, power button and lid settings: Tools, tab Power and sleep.</summary>
+    public PowerSleepViewModel PowerSleep { get; }
     public DebloatViewModel Debloat { get; }
     public CleanupViewModel Cleanup { get; }
     public StorageViewModel Storage { get; }
@@ -453,7 +457,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     partial void OnOnlyRecommendedChanged(bool value)
     {
         // Set directly only by the --perf run (the view sets the field): the Changed and Everything views no longer hold.
-        if (value) (_onlyChanged, _tweaksShowAll) = (false, false);
+        if (value) (_onlyChanged, _tweaksShowAll, _onlyDifferent, _onlyOutside) = (false, false, false, false);
         OnPropertyChanged(nameof(TweakViewMode));
         RefillTweaks();
     }
@@ -470,7 +474,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     partial void OnOnlyProfileChanged(bool value)
     {
         // Nothing sets it directly today (the view sets the field); kept so a direct set keeps the views consistent.
-        if (value) (_onlyChanged, _tweaksShowAll) = (false, false);
+        if (value) (_onlyChanged, _tweaksShowAll, _onlyDifferent, _onlyOutside) = (false, false, false, false);
         OnPropertyChanged(nameof(TweakViewMode));
         RefillTweaks();
     }

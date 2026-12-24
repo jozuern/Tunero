@@ -347,14 +347,14 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// A run-time change of another page, built by that page (startup entry, service, feature, priority): its page refreshes
+    /// A run-time change of another page, built by that page (startup entry, service, feature, priority, time or button of the power plan): its page refreshes
     /// itself. Decided by origin, not by category alone: a catalog tweak of the same category (the services preset on the
     /// Tweaks page) needs the rescan, or its row keeps the old state and its switch then does nothing. So does a change that
     /// was reset (<paramref name="drift"/>): only a scan reads that list again, and the banner and the Changes page kept
     /// calling it reset after it was applied again or undone.
     /// </summary>
     internal static bool RefreshesPageOnly(TweakDefinition? t, Func<string, TweakDefinition?> catalogGet, IReadOnlyList<DriftItem> drift) =>
-        t is { Category: "Startup" or "Services" or "Features" or "Priorities" } && catalogGet(t.Id) is null && drift.All(d => d.Tweak.Id != t.Id);
+        t is { Category: "Startup" or "Services" or "Features" or "Priorities" or Optimizer.Core.Tools.PowerChoices.Category } && catalogGet(t.Id) is null && drift.All(d => d.Tweak.Id != t.Id);
 
     /// <summary>After a change: the quick rescan (only what a change can affect), then the change's result again. Also timed by --perf.</summary>
     internal Task AfterChangeAsync() => RescanAsync(afterChange: true);
