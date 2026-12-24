@@ -1,5 +1,6 @@
 using System.IO;
 using System.Runtime.CompilerServices;
+using Optimizer.App.Services;
 using Optimizer.Core.Logging;
 
 namespace Optimizer.App.Tests;
@@ -15,5 +16,8 @@ internal static class TestSetup
     {
         Optimizer.Core.Platform.DataPaths.UseRoot(Path.Combine(Path.GetTempPath(), "tunero-app-tests-" + Environment.ProcessId));
         Log.DisableFile();
+        // As the app does when it starts. Without it numbers follow this PC's region settings until some test switches the
+        // language, and a test passes in the full run and fails alone.
+        Loc.Instance.SetLanguage("en");
     }
 }
