@@ -24,6 +24,7 @@ public static class Nvml
     [DllImport(Dll)] private static extern int nvmlDeviceGetClockInfo(IntPtr device, int type, out uint clock);
     [DllImport(Dll)] private static extern int nvmlDeviceGetUtilizationRates(IntPtr device, out Utilization u);
     [DllImport(Dll)] private static extern int nvmlDeviceGetPowerUsage(IntPtr device, out uint milliwatts);
+    [DllImport(Dll)] private static extern int nvmlDeviceGetEnforcedPowerLimit(IntPtr device, out uint milliwatts);
     [DllImport(Dll)] private static extern int nvmlDeviceGetCurrPcieLinkGeneration(IntPtr device, out uint gen);
     [DllImport(Dll)] private static extern int nvmlDeviceGetCurrPcieLinkWidth(IntPtr device, out uint width);
     [DllImport(Dll)] private static extern int nvmlDeviceGetGpuMaxPcieLinkGeneration(IntPtr device, out uint gen);
@@ -33,7 +34,11 @@ public static class Nvml
     [StructLayout(LayoutKind.Sequential)]
     private struct Utilization { public uint Gpu; public uint Memory; }
 
-    public sealed record Sample(string Name, uint? TempC, uint? GraphicsMhz, uint? UtilizationPct, double? PowerW, uint? PcieGen, uint? PcieWidth, uint? PcieMaxGen, ulong? Reasons);
+    public sealed record Sample(string Name, uint? TempC, uint? GraphicsMhz, uint? UtilizationPct, double? PowerW, uint? PcieGen, uint? PcieWidth, uint? PcieMaxGen, ulong? Reasons)
+    {
+        /// <summary>The power limit the driver enforces "after taking into account all limiters": on a laptop the maker's mode counts too.</summary>
+        public double? PowerLimitW { get; init; }
+    }
 
     public static bool Available => File.Exists(Path.Combine(Environment.SystemDirectory, Dll));
 
@@ -87,6 +92,7 @@ public static class Nvml
                     var clock = U(() => (nvmlDeviceGetClockInfo(d, 0, out var c), c));
                     var util = nvmlDeviceGetUtilizationRates(d, out var u) == 0 ? u.Gpu : (uint?)null;
                     var power = nvmlDeviceGetPowerUsage(d, out var mw) == 0 ? mw / 1000.0 : (double?)null;
+                    var limit = nvmlDeviceGetEnforcedPowerLimit(d, out var lw) == 0 ? lw / 1000.0 : (double?)null;
                     var gen = U(() => (nvmlDeviceGetCurrPcieLinkGeneration(d, out var g), g));
                     var width = U(() => (nvmlDeviceGetCurrPcieLinkWidth(d, out var w), w));
                     var maxGen = U(() => (nvmlDeviceGetGpuMaxPcieLinkGeneration(d, out var mg), mg));
@@ -100,7 +106,7 @@ public static class Nvml
                         // Older drivers only export the deprecated name.
                         if (nvmlDeviceGetCurrentClocksThrottleReasons(d, out var r) == 0) reasons = r;
                     }
-                    list.Add(new Sample(n, temp, clock, util, power, gen, width, maxGen, reasons));
+                    list.Add(new Sample(n, temp, clock, util, power, gen, width, maxGen, reasons) { PowerLimitW = limit });
                 }
             }
         }

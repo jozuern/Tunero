@@ -200,4 +200,18 @@ public sealed class HealthPageTests : IDisposable
             Loc.Instance.SetLanguage(before);
         }
     }
+
+    /// <summary>The check before stands under the newest one, and a charger that is too weak counts as found on a laptop only.</summary>
+    [Fact]
+    public void ThrottleResultShowsTheCheckBefore()
+    {
+        var before = new ThrottleResult(new DateTimeOffset(2026, 11, 2, 18, 0, 0, TimeSpan.Zero), 120, 0.37, 80, 0.8, new Dictionary<string, double>(), 83);
+        var now = before with { Measured = before.Measured.AddDays(1), CpuLimitedShare = 0, GpuMaxTempC = 71, WeakSupplyShare = 0.9 };
+        var text = HealthViewModel.Describe(now, before, laptop: false);
+        Assert.StartsWith(Loc.Instance["Throttle_Verdict_Ok"], text);
+        Assert.Contains("37", text.Split('\n')[1]);
+        Assert.Contains("83 °C", text.Split('\n')[1]);
+        Assert.DoesNotContain("\n", HealthViewModel.Describe(now, null, laptop: false));
+        Assert.StartsWith(Loc.Instance["Throttle_Verdict_Bad"], HealthViewModel.Describe(now, null, laptop: true));
+    }
 }

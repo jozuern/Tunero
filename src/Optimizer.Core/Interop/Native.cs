@@ -16,6 +16,17 @@ internal static partial class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool IsWow64Process2(IntPtr process, out ushort processMachine, out ushort nativeMachine);
 
+    /// <summary>The installed memory from the firmware's SMBIOS tables, in KB; false when they are malformed.</summary>
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetPhysicallyInstalledSystemMemory(out ulong kilobytes);
+
+    internal const uint FirmwareAcpi = 0x41435049;   // 'ACPI' as a C multi-character constant
+
+    /// <summary>One 4 byte signature per ACPI table, in readable order; returns the size, 0 on failure.</summary>
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    internal static partial uint EnumSystemFirmwareTables(uint provider, [Out] byte[]? buffer, uint size);
+
     internal const ushort ImageFileMachineAmd64 = 0x8664, ImageFileMachineArm64 = 0xAA64;
 
     [LibraryImport("kernel32.dll", EntryPoint = "GetGeoInfoW", SetLastError = true)]
@@ -63,7 +74,7 @@ internal static partial class Native
     [LibraryImport("powrprof.dll")]
     internal static partial uint CallNtPowerInformation(int informationLevel, IntPtr inputBuffer, uint inputBufferLength, [Out] byte[] outputBuffer, uint outputBufferLength);
 
-    internal const int SystemPowerCapabilities = 4;
+    internal const int SystemPowerCapabilities = 4, SystemBatteryState = 5;
 
     /// <summary>DEVICE_NOTIFY_CALLBACK_ROUTINE (powrprof.h).</summary>
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]
@@ -465,4 +476,11 @@ internal static partial class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool DeviceIoControl(Microsoft.Win32.SafeHandles.SafeFileHandle device, uint code, IntPtr inBuffer, uint inSize,
         out STORAGE_DEVICE_NUMBER outBuffer, uint outSize, out uint returned, IntPtr overlapped);
+
+    internal const uint IoctlStorageQueryProperty = 0x002D1400;
+
+    [LibraryImport("kernel32.dll", EntryPoint = "DeviceIoControl", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool DeviceIoControlBuffer(Microsoft.Win32.SafeHandles.SafeFileHandle device, uint code, [In] byte[] input, uint inputSize,
+        [Out] byte[] output, uint outputSize, out uint returned, IntPtr overlapped);
 }

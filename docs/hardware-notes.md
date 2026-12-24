@@ -35,6 +35,17 @@ What read-only checks on one gaming PC confirmed about the values Tunero reads: 
 - **Health counters:** `% Performance Limit` reads 100 at idle and `% Processor Performance` about 127 (boost), as expected. Drive reliability counters and processor sensor values need administrator rights; without them the app says so.
 - **Single-file runtime:** a published build restarts once and loads the WPF native libraries from `%LocalAppData%\Tunero\runtime` (elevated: `%ProgramData%\Tunero\runtime`) instead of `%TEMP%\.net`. The exe's own imports are KnownDLLs or API sets, and its load configuration limits delay-loaded DLLs to System32.
 
+## A second PC (December 2026)
+
+Ryzen 7 9850X3D, ASUS ROG STRIX B850-F, GeForce RTX 5080, Windows 11 26H2 build 26300.10253, read only and without administrator rights.
+
+- **NVMe health log:** `IOCTL_STORAGE_QUERY_PROPERTY` with log page 2 answers on a physical drive opened without any access right. The SATA hard disk is not asked.
+- **IOMMU:** the ACPI table list holds IVRS and no DMAR, and `Win32_DeviceGuard` lists DMA protection: both agree. No PC with the IOMMU off was at hand.
+- **Usable memory:** 31.1 of 32 GB with a graphics card and no display on the processor's graphics.
+- **PCIe:** the root port of this board exposes no link properties either, so the slot maximum is unknown; the card reported PCIe 5.0 x16 while the desktop was in use.
+- **EDID:** the DELL P2417H (60 Hz) lists 75 Hz at 1280x1024 and a range up to 76 Hz. A higher rate at a lower resolution therefore only counts from 100 Hz on.
+- **Color format:** both monitors report RGB with 8 bits. Whether the value follows a driver set to YCbCr 4:2:2 is not checked, so it is only shown.
+
 ## Not checked on hardware
 
 No such devices here: Wi-Fi band detection (adapter disconnected), AGESA string and AM4 fTPM rule (Intel PC), AMD chipset and Adrenalin items, Intel APO and DTT service names, laptop-only checks (power mode on battery, hybrid graphics, embedded DisplayPort panels), FACEIT and Javelin service names (`verified: false` in the catalog where no vendor page names them).

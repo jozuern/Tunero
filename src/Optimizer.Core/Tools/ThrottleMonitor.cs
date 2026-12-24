@@ -20,7 +20,15 @@ public static class ThrottleReason
     public static bool IsSlowdown(string reason) => reason is PowerBrake or HardwareSlowdown;
 }
 
-public sealed record ThrottleSample(DateTime Time, double? CpuPerformanceLimit, double? CpuPerformance, double? CpuUtility, IReadOnlyList<Nvml.Sample> Gpus);
+public sealed record ThrottleSample(DateTime Time, double? CpuPerformanceLimit, double? CpuPerformance, double? CpuUtility, IReadOnlyList<Nvml.Sample> Gpus)
+{
+    /// <summary>Null on a PC without a battery.</summary>
+    public Platform.BatteryState? Battery { get; init; }
+}
+
+/// <summary>The PCIe link of a graphics card while it was working: at idle the generation drops to save power.</summary>
+/// <param name="MaxGen">The highest generation the card itself supports.</param>
+public sealed record GpuLinkUnderLoad(string Gpu, int Gen, int? Width, int? MaxGen);
 
 /// <summary>
 /// Result of a throttle check under load. CPU: share of samples where "% Performance Limit" was below 100 (power policy,
@@ -54,6 +62,31 @@ public sealed record ThrottleResult(
     /// example from the power supply) or power draw spikes (NVML HW slowdown). That is a fault, not normal behavior.
     /// </summary>
     public bool GpuSlowdown => GpuReasonShare.Where(r => ThrottleReason.IsSlowdown(r.Key)).Sum(r => r.Value) > Significant;
+
+    // The members below came with 2.0: a result saved before has none of them.
+
+    /// <summary>Per NVIDIA card that was busy for at least <see cref="MinGpuSamples"/> samples.</summary>
+    public IReadOnlyList<GpuLinkUnderLoad>? GpuLinks { get; init; }
+
+    /// <summary>The power limit the driver enforced while the card was busy: the usual value over the run, in watts.</summary>
+    public double? GpuPowerLimitW { get; init; }
+
+    /// <summary>What the card drew on average while it was busy, in watts.</summary>
+    public double? GpuPowerW { get; init; }
+
+    /// <summary>Share of the busy samples in which the battery was drained although the PC was plugged in; null without a battery or load.</summary>
+    public double? WeakSupplyShare { get; init; }
+
+    /// <summary>Busy samples (a second each) needed before the graphics card's link and power count.</summary>
+    public const int MinGpuSamples = 10;
+
+    /// <summary>
+    /// Some laptops take a little from the battery for a moment by design. Only when it is drained for most of the time
+    /// under load is the power supply too weak.
+    /// </summary>
+    public const double WeakSupplySignificant = 0.5;
+
+    public bool SupplyTooWeak => WeakSupplyShare > WeakSupplySignificant;
 }
 
 /// <summary>
@@ -84,7 +117,7 @@ public sealed class ThrottleMonitor : IDisposable
     public ThrottleSample Sample()
     {
         Native.PdhCollectQueryData(_query);
-        var s = new ThrottleSample(DateTime.UtcNow, Value(_limit), Value(_performance), Value(_utility), Nvml.Available ? Nvml.Read() : []);
+        var s = new ThrottleSample(DateTime.UtcNow, Value(_limit), Value(_performance), Value(_utility), Nvml.Available ? Nvml.Read() : []) { Battery = Platform.BatteryState.Read() };
         _samples.Add(s);
         return s;
     }
@@ -119,6 +152,12 @@ public sealed class ThrottleMonitor : IDisposable
             var hits = gpuSamples.Count(s => s.Gpus.Any(g => Nvml.LimitingReasons(g.Reasons ?? 0).Contains(reason)));
             if (gpuSamples.Count > 0) reasons[reason] = (double)hits / gpuSamples.Count;
         }
+        // Above half load: at idle the card saves power on its link and its clock.
+        static bool Busy(Nvml.Sample g) => g.UtilizationPct is > 50;
+        var busyGpus = samples.SelectMany(s => s.Gpus).Where(Busy).GroupBy(g => g.Name).Where(g => g.Count() >= ThrottleResult.MinGpuSamples).ToList();
+        // Of several cards the busiest one is the one the game ran on.
+        var main = busyGpus.MaxBy(g => g.Count())?.ToList();
+        var battery = samples.Where(s => s.Battery is not null && (s.CpuUtility is > 50 || s.Gpus.Any(Busy))).ToList();
         return new ThrottleResult(
             DateTimeOffset.Now,
             samples.Count,
@@ -126,7 +165,21 @@ public sealed class ThrottleMonitor : IDisposable
             busy.Select(s => s.CpuPerformanceLimit).Where(v => v is not null).Min(),
             samples.Count == 0 ? 0 : (double)busy.Count / samples.Count,
             reasons,
-            gpuSamples.SelectMany(s => s.Gpus).Select(g => (int?)g.TempC).Max());
+            gpuSamples.SelectMany(s => s.Gpus).Select(g => (int?)g.TempC).Max())
+        {
+            GpuLinks = busyGpus.Where(g => g.Any(x => x.PcieGen is not null))
+                .Select(g => new GpuLinkUnderLoad(g.Key, g.Max(x => (int?)x.PcieGen)!.Value, g.Max(x => (int?)x.PcieWidth), g.Max(x => (int?)x.PcieMaxGen))).ToList(),
+            GpuPowerLimitW = Median(main?.Select(g => g.PowerLimitW)),
+            GpuPowerW = main?.Average(g => g.PowerW),
+            WeakSupplyShare = battery.Count < ThrottleResult.MinGpuSamples ? null : (double)battery.Count(s => s.Battery!.SupplyTooWeak) / battery.Count,
+        };
+    }
+
+    /// <summary>A laptop lowers the limit for a moment and raises it again: the middle value is what the card ran with.</summary>
+    private static double? Median(IEnumerable<double?>? values)
+    {
+        var known = values?.OfType<double>().Order().ToList();
+        return known is { Count: > 0 } ? known[known.Count / 2] : null;
     }
 
     private static double? Value(IntPtr counter)

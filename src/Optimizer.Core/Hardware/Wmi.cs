@@ -10,7 +10,7 @@ public static class Wmi
     private static (DateTime At, Lazy<List<Dictionary<string, object?>>> Rows)? _physicalDisks;
 
     /// <summary>
-    /// MSFT_PhysicalDisk (DeviceId, FriendlyName, Model, MediaType, BusType, Size, HealthStatus). The storage probe, the
+    /// MSFT_PhysicalDisk (DeviceId, FriendlyName, Model, FirmwareVersion, MediaType, BusType, Size, HealthStatus). The storage probe, the
     /// drive health and the NVMe links of one scan all need it, and the Storage provider is slow to answer: one query
     /// is shared for a few seconds, and callers that ask while it runs wait for it. Callers must not change the rows.
     /// </summary>
@@ -22,7 +22,7 @@ public static class Wmi
             if (_physicalDisks is not { } cached || DateTime.UtcNow - cached.At >= PhysicalDiskLifetime)
             {
                 cached = (DateTime.UtcNow, new Lazy<List<Dictionary<string, object?>>>(() =>
-                    Query("SELECT DeviceId, FriendlyName, Model, MediaType, BusType, Size, HealthStatus FROM MSFT_PhysicalDisk", @"root\Microsoft\Windows\Storage")));
+                    Query("SELECT DeviceId, FriendlyName, Model, FirmwareVersion, MediaType, BusType, Size, HealthStatus FROM MSFT_PhysicalDisk", @"root\Microsoft\Windows\Storage")));
                 _physicalDisks = cached;
             }
             rows = cached.Rows;

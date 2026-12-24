@@ -1,0 +1,601 @@
+{
+  "_comment": "A.knownFaults: graphics drivers and BIOS versions with a fault the maker confirmed and fixed. Every condition in affected has to hold: versions = exact list; from (included) and below (not included) = range, for a BIOS compared with the number in the first group of biosPattern; windowsBuilds with minUpdateRevision = from this update of these builds on; gpuPattern on the card's name, systemPattern on the PC maker; programs = one of them is installed, connection (dp, hdmi), hdr and minDisplays = only then the fault can be met. doubtfulGpus: cards the fault may not concern, a note for them. NVIDIA versions as the driver page writes them (the last five digits of Windows' number), AMD versions as in amdDriverVersions, which translates Windows' number (from AMD's release notes; two per release: 32.0.210xx for RX 5000 and 6000, the other for RX 7000 and newer; 25.11.1 to 26.3.1 are missing because their notes do not give it). fixed: the first version with the fix, recommended: a later one to name instead (the fix is a beta, or that version has a fault of its own; a test checks that no recommended version is on the list). basis: vendor = the maker names the versions, reported = the maker confirmed the fault and the press names them, derived = concluded from the order of releases, shown as a note and never as a problem. impact 1 (cosmetic) to 4 (wear, heat or crashes for many); below 3 it is a note too. Only faults that concern the whole PC, none of single games. Not listed: the many ASUS notebooks whose BIOS notes say 'Improvements to overall system responsiveness', because ASUS ties that to the stutter fault for no model but the two below.",
+  "checked": "2026-12-23",
+  "downloads": {
+    "nvidia": "https://www.nvidia.com/en-us/drivers/",
+    "amd": "https://www.amd.com/en/support/download/drivers.html",
+    "asus": "https://www.asus.com/support/download-center/"
+  },
+  "amdDriverVersions": {
+    "25.1.1": [ "32.0.12033.5010" ],
+    "25.2.1": [ "32.0.12033.5029" ],
+    "25.3.1": [ "32.0.13031.3015" ],
+    "25.3.2": [ "32.0.13031.4034" ],
+    "25.4.1": [ "32.0.13031.8021" ],
+    "25.5.1": [ "32.0.21001.9024" ],
+    "25.6.1": [ "32.0.21013.1000" ],
+    "25.6.2": [ "32.0.21013.4013" ],
+    "25.6.3": [ "32.0.21013.9005" ],
+    "25.8.1": [ "32.0.21025.1024" ],
+    "25.9.1": [ "32.0.21025.10016" ],
+    "25.9.2": [ "32.0.21025.15011" ],
+    "25.10.2": [ "32.0.22021.1009" ],
+    "26.5.1": [ "32.0.21043.7012", "32.0.31007.1017" ],
+    "26.5.2": [ "32.0.21043.10005", "32.0.31007.5012" ],
+    "26.6.1": [ "32.0.21043.12001", "32.0.31019.2002" ],
+    "26.6.2": [ "32.0.21043.19003", "32.0.31021.1015" ],
+    "26.6.4": [ "32.0.21043.19003", "32.0.31021.5001" ],
+    "26.7.1": [ "32.0.21045.1000", "32.0.31035.1003" ],
+    "26.8.1": [ "32.0.21045.5002", "32.0.31041.1004" ],
+    "26.9.1": [ "32.0.21045.9003", "32.0.31041.3013" ],
+    "26.9.2": [ "32.0.21045.11001", "32.0.32015.2008" ],
+    "26.10.1": [ "32.0.21045.16010", "32.0.32015.7029" ],
+    "26.10.2": [ "32.0.21045.20006", "32.0.32015.12012" ],
+    "26.11.1": [ "32.0.21045.26001", "32.0.32015.16001" ],
+    "26.11.2": [ "32.0.21045.29003", "32.0.32029.2010" ],
+    "26.12.1": [ "32.0.21045.35002", "32.0.32031.5009" ]
+  },
+  "issues": [
+    {
+      "id": "nvidia-ssd-writes-621",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "621.14", "621.24", "621.35" ],
+        "doubtfulGpus": "RTX 50\\d0"
+      },
+      "fixed": "621.40",
+      "basis": "reported",
+      "impact": 4,
+      "effects": [
+        "stability"
+      ],
+      "en": "This driver can write to a log file on the system drive all the time, even when the PC is idle. That wears out the SSD for nothing.",
+      "de": "Dieser Treiber kann pausenlos in eine Protokolldatei auf dem Systemlaufwerk schreiben, auch wenn der PC nichts zu tun hat. Das nutzt die SSD unnötig ab.",
+      "note": "NVIDIA confirms the fault and the fix (bug 7116722, nvlog.nvlgstg) in the notes of 621.40 but not the affected versions. Notebookcheck names 621.14 and 621.24; one owner still measured writes with the hotfix 621.35, which was meant to fix it. According to Notebookcheck an NVIDIA employee wrote in the forum that RTX 50 cards are not affected; NVIDIA has not published a list, so they only get a note. 621.01 is the last driver before the fault.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/621.40/621.40-geforce-win11-x64-release-notes.pdf",
+        "https://www.notebookcheck.net/Nvidia-releases-hotfix-for-GeForce-driver-bug-that-hammered-SSDs-with-up-to-30-GB-of-writes-an-hour.1456096.0.html",
+        "https://notebookcheck.net/Nvidia-GeForce-Hotfix-621-35-may-not-fully-stop-the-SSD-write-bug.1457937.0.html"
+      ]
+    },
+    {
+      "id": "nvidia-kb5066835-performance",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "from": "580.88",
+        "below": "581.94",
+        "windowsBuilds": [ 26100, 26200 ],
+        "minUpdateRevision": 6899
+      },
+      "fixed": "581.94",
+      "recommended": "591.44",
+      "basis": "vendor",
+      "impact": 3,
+      "effects": [
+        "fps",
+        "lows"
+      ],
+      "en": "Since the Windows update of October 2025 (KB5066835) some games can run slower with this driver.",
+      "de": "Seit dem Windows-Update vom Oktober 2025 (KB5066835) können manche Spiele mit diesem Treiber langsamer laufen.",
+      "note": "NVIDIA: 'Users running R580 branch drivers (58x.xx) or newer'. 580.88 is the first Game Ready driver of that branch. 581.94 is a beta hotfix, 591.44 the first regular driver with the fix.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/591.44/591.44-win11-win10-release-notes.pdf",
+        "https://www.tomshardware.com/pc-components/gpu-drivers/nvidia-releases-emergency-driver-update-for-windows-11-25h2-and-24h2-fixes-reduced-gaming-performance-driven-by-botched-windows-updates",
+        "https://support.microsoft.com/en-us/topic/october-14-2025-kb5066835-os-builds-26200-6899-and-26100-6899-1db237d8-9f3b-4218-9515-3e0a32729685"
+      ]
+    },
+    {
+      "id": "nvidia-fans-595-59",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "595.59" ]
+      },
+      "fixed": "595.71",
+      "recommended": "595.79",
+      "basis": "vendor",
+      "impact": 4,
+      "effects": [
+        "stability"
+      ],
+      "en": "With this driver one or more fans of the graphics card may not spin. The card can get too hot.",
+      "de": "Mit diesem Treiber kann es sein, dass sich ein oder mehrere Lüfter der Grafikkarte nicht drehen. Die Karte kann zu heiß werden.",
+      "note": "NVIDIA names the version: '595.59: One or more fans not spinning on GPUs after driver update'. That the card can get too hot is our conclusion, not NVIDIA's text.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/595.71/595.71-win11-win10-release-notes.pdf"
+      ]
+    },
+    {
+      "id": "nvidia-voltage-595-71",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "595.71" ]
+      },
+      "fixed": "595.76",
+      "recommended": "595.79",
+      "basis": "reported",
+      "impact": 2,
+      "effects": [
+        "fps"
+      ],
+      "en": "If you overclock your graphics card, this driver can cap the voltage. The card then does not reach its usual clock speed.",
+      "de": "Wenn du deine Grafikkarte übertaktest, kann dieser Treiber die Spannung begrenzen. Die Karte erreicht dann ihren gewohnten Takt nicht.",
+      "note": "595.76 is a beta hotfix, 595.79 the first regular driver with the fix. TechPowerUp ties the fault to 595.71.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/595.79/595.79-win11-win10-release-notes.pdf",
+        "https://www.techpowerup.com/347050/nvidia-releases-geforce-595-76-hotfix-driver-addressing-voltage-cap-and-game-crashes"
+      ]
+    },
+    {
+      "id": "nvidia-video-621-01",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "621.01" ],
+        "gpuPattern": "RTX 50\\d0"
+      },
+      "fixed": "621.14",
+      "recommended": "621.40",
+      "basis": "vendor",
+      "impact": 3,
+      "effects": [
+        "stability"
+      ],
+      "en": "Video playback can freeze or turn black with this driver on some GeForce RTX 50 cards.",
+      "de": "Bei manchen Grafikkarten der Reihe GeForce RTX 50 kann die Videowiedergabe mit diesem Treiber einfrieren oder schwarz werden.",
+      "note": "Recommend 621.40 or newer: 621.14 to 621.35 have the SSD write fault. NVIDIA names RTX Spark as well; gpuPattern covers only the GeForce cards.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/621.14/621.14-geforce-win11-x64-release-notes.pdf"
+      ]
+    },
+    {
+      "id": "nvidia-display-wake-r615",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "from": "616.56",
+        "below": "617.14",
+        "connection": "dp"
+      },
+      "fixed": "617.14",
+      "recommended": "621.40",
+      "basis": "vendor",
+      "impact": 3,
+      "effects": [
+        "stability"
+      ],
+      "en": "Some monitors connected with DisplayPort may not wake from sleep with this driver.",
+      "de": "Manche Monitore am DisplayPort wachen mit diesem Treiber unter Umständen nicht mehr aus dem Standby auf.",
+      "note": "NVIDIA: 'after updating to R615 drivers'. 616.56 is the first Game Ready driver of that branch.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/617.14/617.14-win11-win10-release-notes.pdf"
+      ]
+    },
+    {
+      "id": "nvidia-rdp-616-56",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "from": "616.56",
+        "below": "616.92"
+      },
+      "fixed": "616.92",
+      "recommended": "621.40",
+      "basis": "vendor",
+      "impact": 2,
+      "effects": [
+        "stability"
+      ],
+      "en": "Remote Desktop can show a black screen with this driver, and programs may fail to create a virtual display.",
+      "de": "Remotedesktop kann mit diesem Treiber einen schwarzen Bildschirm zeigen. Programme können unter Umständen keinen virtuellen Bildschirm anlegen.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/616.92/616.92-win11-win10-release-notes.pdf"
+      ]
+    },
+    {
+      "id": "nvidia-asus-dimming-r615",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "from": "616.56",
+        "below": "621.01",
+        "systemPattern": "(?i)asus",
+        "laptopOnly": true
+      },
+      "fixed": "621.01",
+      "recommended": "621.40",
+      "basis": "vendor",
+      "impact": 2,
+      "effects": [
+        "stability"
+      ],
+      "en": "On certain ASUS notebooks the screen can become darker for a moment now and then with this driver.",
+      "de": "Bei bestimmten ASUS-Notebooks kann der Bildschirm mit diesem Treiber ab und zu kurz dunkler werden.",
+      "note": "Match systemPattern on the system manufacturer. NVIDIA does not name the models. 621.01 to 621.35 have faults of their own, so recommend 621.40 or newer.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/621.01/621.01-geforce-win11-x64-release-notes.pdf"
+      ]
+    },
+    {
+      "id": "nvidia-browser-flicker-616-64",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "616.64" ]
+      },
+      "fixed": "616.92",
+      "recommended": "621.40",
+      "basis": "vendor",
+      "impact": 1,
+      "effects": [
+        "stability"
+      ],
+      "en": "Browsers can flicker now and then on certain websites with this driver.",
+      "de": "Browser können mit diesem Treiber auf bestimmten Webseiten ab und zu flackern.",
+      "note": "Listed as an open issue in the notes of 616.64 and as fixed in 616.92.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/616.64/616.64-win11-win10-release-notes.pdf",
+        "https://us.download.nvidia.com/Windows/616.92/616.92-win11-win10-release-notes.pdf"
+      ]
+    },
+    {
+      "id": "nvidia-temperature-576-02",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "576.02" ]
+      },
+      "fixed": "576.15",
+      "recommended": "576.28",
+      "basis": "derived",
+      "impact": 3,
+      "effects": [
+        "stability"
+      ],
+      "en": "After sleep, monitoring tools may stop showing the current GPU temperature with this driver. Fan curves that depend on such a tool may then react wrongly.",
+      "de": "Nach dem Energiesparmodus zeigen Überwachungsprogramme mit diesem Treiber unter Umständen nicht mehr die aktuelle GPU-Temperatur. Lüfterkurven, die sich nach so einem Programm richten, können dann falsch reagieren.",
+      "note": "NVIDIA confirms the fault in the notes of 576.28 without naming a version. 576.15 is a hotfix for 576.02. The sentence about fan curves is our conclusion.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/576.28/576.28-win11-win10-release-notes.pdf",
+        "https://www.techpowerup.com/335773/nvidia-releases-geforce-hotfix-driver-576-15"
+      ]
+    },
+    {
+      "id": "nvidia-rtx50-black-screen",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "from": "572.16",
+        "below": "576.02",
+        "gpuPattern": "RTX 50\\d0"
+      },
+      "fixed": "576.02",
+      "recommended": "576.28",
+      "basis": "vendor",
+      "impact": 4,
+      "effects": [
+        "stability"
+      ],
+      "en": "The first drivers for GeForce RTX 50 cards can cause black screens, crashes and freezes.",
+      "de": "Die ersten Treiber für Grafikkarten der Reihe GeForce RTX 50 können schwarze Bildschirme, Abstürze und Hänger verursachen.",
+      "note": "Several faults with the same effect. NVIDIA fixed some of them in 572.60, 572.70 and 572.83 and most in 576.02. Single cases with certain monitors followed in later drivers.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/572.60/572.60-win11-win10-release-notes.pdf",
+        "https://us.download.nvidia.com/Windows/572.83/572.83-win11-win10-release-notes.pdf",
+        "https://us.download.nvidia.com/Windows/576.02/576.02-win11-win10-release-notes.pdf"
+      ]
+    },
+    {
+      "id": "nvidia-rtx50-notebook-standby",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "576.02" ],
+        "gpuPattern": "RTX 50\\d0.*Laptop"
+      },
+      "fixed": "576.15",
+      "recommended": "576.28",
+      "basis": "vendor",
+      "impact": 3,
+      "effects": [
+        "stability"
+      ],
+      "en": "Notebooks with a GeForce RTX 50 can show a black screen after sleep with this driver.",
+      "de": "Notebooks mit einer GeForce RTX 50 können mit diesem Treiber nach dem Energiesparmodus einen schwarzen Bildschirm zeigen.",
+      "note": "Open issue in the notes of 576.02 (Modern Standby), fixed in 576.28.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/576.02/576.02-win11-win10-release-notes.pdf",
+        "https://us.download.nvidia.com/Windows/576.28/576.28-win11-win10-release-notes.pdf",
+        "https://www.techpowerup.com/335773/nvidia-releases-geforce-hotfix-driver-576-15"
+      ]
+    },
+    {
+      "id": "nvidia-hdr-bluescreen-572",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "572.60", "572.70" ],
+        "hdr": true
+      },
+      "fixed": "572.83",
+      "recommended": "576.28",
+      "basis": "vendor",
+      "impact": 3,
+      "effects": [
+        "stability"
+      ],
+      "en": "Windows can crash with a blue screen (IRQL_NOT_LESS_OR_EQUAL) in games with HDR on when this driver is installed.",
+      "de": "Mit diesem Treiber kann Windows in Spielen mit eingeschaltetem HDR mit einem Bluescreen abstürzen (IRQL_NOT_LESS_OR_EQUAL).",
+      "note": "Open issue in the notes of 572.60 and 572.70, fixed in 572.83.",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/572.60/572.60-win11-win10-release-notes.pdf",
+        "https://us.download.nvidia.com/Windows/572.70/572.70-win11-win10-release-notes.pdf",
+        "https://us.download.nvidia.com/Windows/572.83/572.83-win11-win10-release-notes.pdf"
+      ]
+    },
+    {
+      "id": "amd-ssd-writes-26-10",
+      "vendor": "amd",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "26.10.1", "26.10.2" ],
+        "gpuPattern": "RX [79]\\d{3}"
+      },
+      "fixed": "26.11.1",
+      "basis": "reported",
+      "impact": 4,
+      "effects": [
+        "stability"
+      ],
+      "en": "This driver can write to the system drive all the time, even when the PC is idle. That wears out the SSD for nothing.",
+      "de": "Dieser Treiber kann pausenlos auf das Systemlaufwerk schreiben, auch wenn der PC nichts zu tun hat. Das nutzt die SSD unnötig ab.",
+      "note": "AMD's notes confirm the fault for Radeon RX 7000 and newer; AMD named 26.10.1 and 26.10.2 (reported by TechPowerUp). 26.11.1 also fixes writes while windows are moved or resized, without naming cards. The fix for RX 5000 and RX 6000 in 26.11.2 only concerns Windows 10.",
+      "sources": [
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-11-1.html",
+        "https://www.techpowerup.com/354605/amd-confirms-excessive-ssd-writes-in-radeon-drivers-fix-coming-with-adrenalin-26-11-1"
+      ]
+    },
+    {
+      "id": "amd-fsr-framegen-hang-26-10-1",
+      "vendor": "amd",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "26.10.1" ],
+        "gpuPattern": "RX 9\\d{3}"
+      },
+      "fixed": "26.10.2",
+      "recommended": "26.11.1",
+      "basis": "vendor",
+      "impact": 3,
+      "effects": [
+        "stability"
+      ],
+      "en": "The PC can crash or freeze when you switch between apps or open an overlay while a game uses FSR Frame Generation.",
+      "de": "Der PC kann abstürzen oder einfrieren, wenn du zwischen Programmen wechselst oder ein Overlay öffnest, während ein Spiel FSR Frame Generation nutzt.",
+      "sources": [
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-10-1.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-10-2.html"
+      ]
+    },
+    {
+      "id": "amd-overlay-crash-26-10-1",
+      "vendor": "amd",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "26.10.1" ]
+      },
+      "fixed": "26.10.2",
+      "recommended": "26.11.1",
+      "basis": "vendor",
+      "impact": 2,
+      "effects": [
+        "stability"
+      ],
+      "en": "Some games can crash when you open or close another overlay, such as the Xbox Game Bar, while AMD's performance overlay is on.",
+      "de": "Manche Spiele können abstürzen, wenn du ein anderes Overlay wie die Xbox Game Bar öffnest oder schließt, während AMDs Leistungsanzeige eingeblendet ist.",
+      "sources": [
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-10-1.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-10-2.html"
+      ]
+    },
+    {
+      "id": "amd-blender-26-5",
+      "vendor": "amd",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "26.5.2", "26.6.1", "26.6.2", "26.6.4" ],
+        "gpuPattern": "RX [79]\\d{3}",
+        "programs": [
+          "Blender",
+          "Cinema 4D"
+        ]
+      },
+      "fixed": "26.7.1",
+      "basis": "vendor",
+      "impact": 2,
+      "effects": [
+        "stability"
+      ],
+      "en": "Blender can crash with this driver. From 26.6.2 on, models in Blender and Cinema 4D can also flicker or fail to render.",
+      "de": "Blender kann mit diesem Treiber abstürzen. Ab 26.6.2 können Modelle in Blender und Cinema 4D außerdem flackern oder gar nicht dargestellt werden.",
+      "note": "Only useful when Blender or Cinema 4D is installed.",
+      "sources": [
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-5-2.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-6-1.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-6-2.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-6-4.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-7-1.html"
+      ]
+    },
+    {
+      "id": "amd-hdmi21-standby-25-11-1",
+      "vendor": "amd",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "25.11.1" ],
+        "connection": "hdmi"
+      },
+      "fixed": "25.12.1",
+      "basis": "vendor",
+      "impact": 3,
+      "effects": [
+        "stability"
+      ],
+      "en": "The PC can crash while the monitor is in standby if you use certain fast HDMI 2.1 displays.",
+      "de": "Der PC kann abstürzen, während der Bildschirm im Standby ist, wenn du bestimmte schnelle Bildschirme mit HDMI 2.1 nutzt.",
+      "sources": [
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-11-1.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-12-1.html"
+      ]
+    },
+    {
+      "id": "amd-vr-stutter-25",
+      "vendor": "amd",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "25.3.2", "25.4.1", "25.5.1", "25.6.1", "25.6.2", "25.6.3", "25.8.1", "25.9.1", "25.9.2" ],
+        "programs": [
+          "SteamVR"
+        ]
+      },
+      "fixed": "25.10.2",
+      "basis": "vendor",
+      "impact": 2,
+      "effects": [
+        "stutter"
+      ],
+      "en": "Games can stutter in some VR headsets that run at 80 or 90 Hz.",
+      "de": "In manchen VR-Brillen, die mit 80 oder 90 Hz laufen, können Spiele ruckeln.",
+      "note": "Known issue in the notes of every listed version. AMD names Radeon RX 7000 as an example, not as a limit. Only useful for people with a VR headset.",
+      "sources": [
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-3-2.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-9-2.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-10-2.html"
+      ]
+    },
+    {
+      "id": "amd-youtube-4k-25-6",
+      "vendor": "amd",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "25.6.1", "25.6.2", "25.6.3" ],
+        "programs": [
+          "Google Chrome"
+        ]
+      },
+      "fixed": "25.8.1",
+      "recommended": "25.10.2",
+      "basis": "vendor",
+      "impact": 2,
+      "effects": [
+        "stability"
+      ],
+      "en": "4K videos on YouTube can stutter in Chrome when they are not in full screen.",
+      "de": "4K-Videos auf YouTube können in Chrome ruckeln, wenn sie nicht im Vollbild laufen.",
+      "sources": [
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-6-1.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-6-3.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-8-1.html"
+      ]
+    },
+    {
+      "id": "amd-discord-multimonitor-25-6-1",
+      "vendor": "amd",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "25.6.1" ],
+        "minDisplays": 2
+      },
+      "fixed": "25.6.2",
+      "recommended": "25.10.2",
+      "basis": "vendor",
+      "impact": 2,
+      "effects": [
+        "stability"
+      ],
+      "en": "Games can stutter and run slower when you use several monitors, stream to Discord and switch with Alt+Tab.",
+      "de": "Spiele können ruckeln und langsamer laufen, wenn du mehrere Monitore nutzt, über Discord streamst und mit Alt+Tab wechselst.",
+      "sources": [
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-6-1.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-6-2.html"
+      ]
+    },
+    {
+      "id": "amd-steamvr-memory-leak-25",
+      "vendor": "amd",
+      "kind": "graphicsDriver",
+      "affected": {
+        "versions": [ "25.3.2", "25.4.1" ],
+        "programs": [
+          "SteamVR"
+        ]
+      },
+      "fixed": "25.5.1",
+      "recommended": "25.10.2",
+      "basis": "vendor",
+      "impact": 3,
+      "effects": [
+        "stability"
+      ],
+      "en": "The PC can crash in SteamVR because the driver uses more and more memory.",
+      "de": "Der PC kann in SteamVR abstürzen, weil der Treiber immer mehr Speicher belegt.",
+      "note": "AMD names Radeon RX 9000 as an example, not as a limit.",
+      "sources": [
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-3-2.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-4-1.html",
+        "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-5-1.html"
+      ]
+    },
+    {
+      "id": "asus-rog-stutter-g533zw",
+      "vendor": "asus",
+      "kind": "bios",
+      "affected": {
+        "biosPattern": "^G533ZW\\.(\\d+)$",
+        "below": "327"
+      },
+      "fixed": "327",
+      "basis": "derived",
+      "impact": 3,
+      "effects": [
+        "stutter",
+        "lows"
+      ],
+      "en": "An older BIOS of this notebook can cause regular stutter and short pauses. ASUS found the cause in September 2025 and fixed it with a BIOS update.",
+      "de": "Ein älteres BIOS dieses Notebooks kann regelmäßiges Ruckeln und kurze Aussetzer verursachen. ASUS hat die Ursache im September 2025 gefunden und mit einem BIOS-Update behoben.",
+      "note": "ASUS named this model (statement of 2025-09-26, quoted by the press). BIOS 327 is the first on its download list after that and carries the note 'Improvements to overall system responsiveness'. A beta BIOS with a lower number may already hold the fix.",
+      "sources": [
+        "https://www.tomshardware.com/laptops/asus-ships-beta-bios-to-fix-stuttering-rog-laptops",
+        "https://www.techpowerup.com/341443/asus-outs-bios-updates-for-2023-strix-scar-15-and-zephyrus-m16-fixing-stuttering-issues",
+        "https://www.asus.com/support/webapi/ProductV2/GetPDBIOS?website=global&model=G533ZW&pdhashedid=&cpu=&siteID=www&sitelang="
+      ]
+    },
+    {
+      "id": "asus-rog-stutter-gu604vi",
+      "vendor": "asus",
+      "kind": "bios",
+      "affected": {
+        "biosPattern": "^GU604VI\\.(\\d+)$",
+        "below": "314"
+      },
+      "fixed": "314",
+      "basis": "derived",
+      "impact": 3,
+      "effects": [
+        "stutter",
+        "lows"
+      ],
+      "en": "An older BIOS of this notebook can cause regular stutter and short pauses. ASUS found the cause in September 2025 and fixed it with a BIOS update.",
+      "de": "Ein älteres BIOS dieses Notebooks kann regelmäßiges Ruckeln und kurze Aussetzer verursachen. ASUS hat die Ursache im September 2025 gefunden und mit einem BIOS-Update behoben.",
+      "note": "ASUS named this model (statement of 2025-09-26, quoted by the press). BIOS 314 is the first on its download list after that and carries the note 'Improvements to overall system responsiveness'. A beta BIOS with a lower number may already hold the fix.",
+      "sources": [
+        "https://www.tomshardware.com/laptops/asus-ships-beta-bios-to-fix-stuttering-rog-laptops",
+        "https://www.techpowerup.com/341443/asus-outs-bios-updates-for-2023-strix-scar-15-and-zephyrus-m16-fixing-stuttering-issues",
+        "https://www.asus.com/support/webapi/ProductV2/GetPDBIOS?website=global&model=GU604VI&pdhashedid=&cpu=&siteID=www&sitelang="
+      ]
+    }
+  ]
+}

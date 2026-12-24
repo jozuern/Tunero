@@ -825,6 +825,9 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Throttle_Result" xml:space="preserve">
     <value>{5} Last check {0}: {1} samples, processor busy {2} % of the time, limited {3} % of that. {4}</value>
   </data>
+  <data name="Throttle_Before" xml:space="preserve">
+    <value>Check before that, {0}: processor limited {1} %, highest graphics card temperature {2}. Compare only when the same game was running.</value>
+  </data>
   <data name="Throttle_Gpu" xml:space="preserve">
     <value>Graphics card at temperature limit {0} %, at power limit {1} %.</value>
   </data>

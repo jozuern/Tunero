@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Optimizer.App.Services;
 using Optimizer.Core.Docs;
+using Optimizer.Core.Findings;
 using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Hardware;
 using Wpf.Ui.Controls;
@@ -97,7 +98,7 @@ public static class HardwareReport
 
         if (p.Memory is { } mem)
         {
-            var items = new List<SummaryItem> { f.I("total", f.Gb(mem.TotalBytes)) };
+            var items = new List<SummaryItem> { f.I("total", f.Gb(mem.TotalBytes)), f.I("usable", f.Gb(mem.UsableBytes)) };
             // The speed as the Memory tile and the XMP finding read it (an MHz value doubled); without one the row leaves it out.
             items.AddRange(mem.Modules.Select(m => new SummaryItem(m.DeviceLocator, RamSpeed.NormalizeConfigured(m) is { } speed
                 ? f.F("moduleValue", f.Gb(m.CapacityBytes), m.Type, speed)
@@ -117,6 +118,7 @@ public static class HardwareReport
                 f.I("mode", $"{d.Width}×{d.Height} @ {d.CurrentRefresh.Hz:0} Hz"),
                 f.I("maxOffered", $"{d.MaxOfferedRefreshAtCurrentResolution} Hz"),
                 f.I("hdrState", f.V(d.HdrEnabled ? "value.on" : d.HdrSupported ? "value.hdrSupportedOff" : "value.hdrNotSupported")),
+                f.I("colorFormat", d.Color is { } color ? Labels.Current.Value(l.Language, FactValues.Color(color)) : null),
             };
             // G-SYNC in one word, as the driver is set; the four flags NVAPI reports for the display are technical rows.
             var vrrState = p.Extras?.Nvidia?.Vrr.TryGetValue(d.GdiName, out var vrr) == true ? vrr : null;
@@ -157,6 +159,7 @@ public static class HardwareReport
                 })),
                 f.I("vbs", f.V(fw.VbsStatus switch { 2 => "value.running", 1 => "value.configured", 0 => "value.off", _ => "value.unknown" })),
                 f.I("hvci", fw.HvciRunning),
+                f.I("iommu", f.V(fw.Iommu switch { TriState.Yes => "value.available", TriState.No => "value.iommuOff", _ => "value.unknown" })),
             ])
             {
                 Icon = SymbolRegular.ShieldCheckmark24,
@@ -199,7 +202,7 @@ public static class HardwareReport
         {
             var items = st.Disks.OrderBy(d => d.Number).Select(d => new SummaryItem(d.FriendlyName, $"{f.V($"value.media{d.MediaType}")}, {f.V($"value.bus{d.BusType}")}, {f.Gb(d.SizeBytes)}")
             {
-                Detail = string.Join(", ", new[] { f.F("disk", d.Number), f.V($"value.health{d.Health}"), d.IsSmrSuspect ? f.T("smr") : "" }.Where(s => s.Length > 0)),
+                Detail = string.Join(", ", new[] { f.F("disk", d.Number), f.V($"value.health{d.Health}"), d.FirmwareVersion is { } firmware ? f.F("diskFirmware", firmware) : "", d.IsSmrSuspect ? f.T("smr") : "" }.Where(s => s.Length > 0)),
             }).ToList();
             items.AddRange(st.Volumes.OrderBy(v => v.Root, StringComparer.OrdinalIgnoreCase).Select(v => new SummaryItem(
                 string.IsNullOrWhiteSpace(v.Label) ? v.Root : $"{v.Root} ({v.Label.Trim()})",

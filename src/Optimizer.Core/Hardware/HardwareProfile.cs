@@ -136,6 +136,12 @@ public enum TriState { Unknown, No, Yes }
 
 public sealed record PcieLink(int? CurrentGen, int? CurrentWidth, int? MaxGen, int? MaxWidth)
 {
+    /// <summary>
+    /// What a link can carry, as a plain number: each generation doubles the speed of a lane (x16 of PCIe 1.0 is 16, x8
+    /// of 5.0 and x16 of 4.0 are 128). Null when a part is not known.
+    /// </summary>
+    public static int? Bandwidth(int? gen, int? width) => gen is { } g and >= 1 and <= 8 && width is { } w and > 0 ? w << (g - 1) : null;
+
     public static int? SpeedCodeToGen(uint? code) => code is >= 1 and <= 7 ? (int)code : null;
 
     /// <summary>A link as a fact shows it ("Gen 4 x16", "Gen ? x4"); "@unknown" when neither part is known.</summary>
@@ -201,7 +207,15 @@ public sealed record MemoryModule(
     };
 }
 
-public sealed record MemoryInfo(long TotalBytes, IReadOnlyList<MemoryModule> Modules);
+/// <param name="TotalBytes">The installed amount: what the profile rules and the low memory check go by.</param>
+public sealed record MemoryInfo(long TotalBytes, IReadOnlyList<MemoryModule> Modules)
+{
+    /// <summary>What Windows can use of it; the rest is reserved by the hardware or lost (A.usableMemory). Null when not read.</summary>
+    public long? UsableBytes { get; init; }
+
+    /// <summary>Installed memory Windows cannot use; null when the usable amount was not read.</summary>
+    public long? MissingBytes => UsableBytes is { } usable ? Math.Max(0, TotalBytes - usable) : null;
+}
 
 // ---------------- Displays ----------------
 public sealed record RefreshRate(uint Numerator, uint Denominator)
@@ -211,6 +225,12 @@ public sealed record RefreshRate(uint Numerator, uint Denominator)
 }
 
 public sealed record DisplayMode(int Width, int Height, int RefreshHz, int BitsPerPixel);
+
+/// <summary>DISPLAYCONFIG_COLOR_ENCODING: how the colors of a display are sent. 4:2:2 and 4:2:0 carry less color detail than brightness.</summary>
+public enum ColorEncoding { Rgb = 0, YCbCr444 = 1, YCbCr422 = 2, YCbCr420 = 3, Intensity = 4 }
+
+/// <summary>The color format Windows reports for a display. The driver can dither, so 8 bits are no fault.</summary>
+public sealed record ColorFormat(ColorEncoding Encoding, int BitsPerChannel);
 
 public sealed record DisplayInfo(
     string GdiName,
@@ -233,6 +253,9 @@ public sealed record DisplayInfo(
     /// <summary>Primary display (desktop origin at 0,0). False when the position could not be read.</summary>
     public bool IsPrimary { get; init; }
 
+    /// <summary>Null when Windows did not tell.</summary>
+    public ColorFormat? Color { get; init; }
+
     /// <summary>
     /// The monitor reports a name of its own (Windows' friendly name or the EDID name). Laptop panels often report none,
     /// and then <see cref="FriendlyName"/> is only the generic "Display" (<see cref="Probes.DisplayProbe.UnnamedDisplay"/>).
@@ -247,7 +270,41 @@ public sealed record EdidInfo(string ManufacturerId, ushort ProductCode, string?
 
     /// <summary>A refresh range wide enough for variable refresh (e.g. 48 to 144 Hz). Hint only; the GPU driver decides.</summary>
     public bool LooksVrrCapable => ContinuousFrequency && MinVHz is <= 60 && MaxVHz is >= 90 && MaxVHz >= MinVHz * 1.5;
+
+    /// <summary>Every progressive mode the monitor lists in full color, from the base block and the extension blocks.</summary>
+    public IReadOnlyList<EdidTiming> Timings { get; init; } = [];
+
+    /// <summary>
+    /// The monitor announces extension blocks that Windows did not store or that are damaged. Fast modes are often only
+    /// listed there, so their absence from <see cref="Timings"/> proves nothing then.
+    /// </summary>
+    public bool ExtensionsMissing { get; init; }
+
+    /// <summary>
+    /// The panel's own resolution: the preferred timing. The base block cannot describe the largest panels, so a larger
+    /// preferred timing of an extension block counts instead. Null when the monitor names none.
+    /// </summary>
+    public (int Width, int Height)? NativeSize
+    {
+        get
+        {
+            var preferred = Timings.Where(t => t.Preferred).Select(t => (t.Width, t.Height));
+            if (PreferredWidth is { } w && PreferredHeight is { } h) preferred = preferred.Append((w, h));
+            var sizes = preferred.OrderByDescending(s => (long)s.Item1 * s.Item2).ToList();
+            return sizes.Count > 0 ? sizes[0] : null;
+        }
+    }
+
+    /// <summary>The highest refresh rate the monitor lists at a resolution; null when it lists none there.</summary>
+    public double? MaxRefreshAt(int width, int height)
+    {
+        var rates = Timings.Where(t => t.Width == width && t.Height == height).Select(t => t.RefreshHz).ToList();
+        return rates.Count > 0 ? rates.Max() : null;
+    }
 }
+
+/// <param name="Preferred">The monitor marks it as its own best mode.</param>
+public sealed record EdidTiming(int Width, int Height, double RefreshHz, bool Preferred = false);
 
 // ---------------- Firmware & security ----------------
 public enum PartitionStyle { Unknown, Mbr, Gpt }
@@ -300,6 +357,12 @@ public sealed record FirmwareInfo(
 
     /// <summary>The state of the Windows drive's encryption. Never the recovery key or its id: the app does not ask for them.</summary>
     public DriveEncryption SystemDriveEncryption { get; init; }
+
+    /// <summary>
+    /// Whether the firmware offers Windows an IOMMU (Intel VT-d, AMD-Vi), which some anti-cheats ask for. Unknown in a
+    /// virtual machine and when nothing proves either (<see cref="Probes.IommuProbe"/>).
+    /// </summary>
+    public TriState Iommu { get; init; }
 }
 
 // ---------------- Power ----------------
@@ -319,7 +382,14 @@ public sealed record PowerInfo(
     int? BatteryPercent);
 
 // ---------------- Storage ----------------
-public sealed record PhysicalDisk(int Number, string FriendlyName, DiskMedia MediaType, DiskBus BusType, long SizeBytes, DiskHealthStatus Health, bool IsSmrSuspect);
+public sealed record PhysicalDisk(int Number, string FriendlyName, DiskMedia MediaType, DiskBus BusType, long SizeBytes, DiskHealthStatus Health, bool IsSmrSuspect)
+{
+    /// <summary>MSFT_PhysicalDisk.Model: the drive's own name; the friendly name can be changed.</summary>
+    public string Model { get; init; } = "";
+
+    /// <summary>MSFT_PhysicalDisk.FirmwareVersion; null when the drive reports none (USB enclosures, card readers).</summary>
+    public string? FirmwareVersion { get; init; }
+}
 
 /// <summary>MSFT_PhysicalDisk.MediaType.</summary>
 public enum DiskMedia { Unspecified, Hdd, Ssd, Scm }

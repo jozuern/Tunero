@@ -143,7 +143,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
         BuildDisks();
         await Benchmark.LoadAsync();
         UpdatePawnIo(always: true);
-        if (Optimizer.Core.Tools.HealthStore.LoadThrottle(Optimizer.Core.Tools.HealthStore.DefaultFolder) is { } last) ThrottleResult = Describe(last);
+        ShowThrottle();
     }
 
     internal void BuildDisks()
@@ -183,7 +183,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
             if (result.Samples >= 10)
             {
                 Optimizer.Core.Tools.HealthStore.SaveThrottle(Optimizer.Core.Tools.HealthStore.DefaultFolder, result);
-                ThrottleResult = Describe(result);
+                ShowThrottle();
                 // Updates the throttling finding; while a change or an update runs the next scan does it.
                 if (Owner.ScanCommand.CanExecute(null)) await Owner.ScanCommand.ExecuteAsync(null);
             }
@@ -207,13 +207,28 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
 
     [RelayCommand] private void StopThrottle() => _throttleCancel?.Cancel();
 
-    private static string Describe(ThrottleResult r) => Loc.Instance.Format("Throttle_Result",
+    /// <summary>The newest check, and the one before it to compare with (did cleaning the fans help?).</summary>
+    private void ShowThrottle()
+    {
+        var results = Optimizer.Core.Tools.HealthStore.LoadThrottles(Optimizer.Core.Tools.HealthStore.DefaultFolder);
+        if (results.Count > 0) ThrottleResult = Describe(results[0], results.Skip(1).FirstOrDefault(), Owner.Profile?.IsLaptop == true);
+    }
+
+    /// <param name="laptop">Only there a drained battery means a weak charger, as in the finding: a desktop's battery is that of a UPS.</param>
+    internal static string Describe(ThrottleResult r, ThrottleResult? before, bool laptop)
+    {
+        var text = Describe(r, laptop);
+        return before is null ? text : text + "\n" + Loc.Instance.Format("Throttle_Before", before.Measured.LocalDateTime.ToString("g"), $"{before.CpuLimitedShare * 100:0}",
+            before.GpuMaxTempC is { } t ? $"{t} °C" : Loc.Instance["Throttle_NotReported"]);
+    }
+
+    private static string Describe(ThrottleResult r, bool laptop) => Loc.Instance.Format("Throttle_Result",
         r.Measured.LocalDateTime.ToString("g"), r.Samples, $"{r.CpuBusyShare * 100:0}", $"{r.CpuLimitedShare * 100:0}",
         // The limit reasons come from NVML: both or neither are there.
         r.GpuReasonShare.TryGetValue(ThrottleReason.Thermal, out var th) && r.GpuReasonShare.TryGetValue(ThrottleReason.PowerLimit, out var pw)
             ? Loc.Instance.Format("Throttle_Gpu", $"{th * 100:0}", $"{pw * 100:0}")
             : Loc.Instance["Throttle_GpuNone"],
-        r.CpuThrottled || r.GpuThermal || r.GpuSlowdown ? Loc.Instance["Throttle_Verdict_Bad"]
+        laptop && r.SupplyTooWeak || r.CpuThrottled || r.GpuThermal || r.GpuSlowdown ? Loc.Instance["Throttle_Verdict_Bad"]
             : !r.CpuJudged ? Loc.Instance["Throttle_Verdict_NoLoad"] : Loc.Instance["Throttle_Verdict_Ok"]);
 
     // Sensors (opt-in)

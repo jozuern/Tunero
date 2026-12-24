@@ -32,8 +32,10 @@ public static class DisplayLink
 }
 
 /// <summary>
-/// F2: the monitor accepts a clearly higher refresh rate (EDID range limits) than any mode Windows offers. Typical causes:
-/// an HDMI 1.4 or DVI single-link connection, an old cable, or the monitor's own menu limiting the input.
+/// F2: the monitor accepts a clearly higher refresh rate than Windows offers, at any resolution (EDID range limits) or at
+/// the monitor's own one (param "native"): a 4K 144 Hz monitor on an old cable gets 60 Hz at 4K but 144 Hz at 1080p, which
+/// looks fine without the resolution. Typical causes: an HDMI 1.4 or DVI single-link connection, an old cable, or the
+/// monitor's own menu limiting the input.
 /// </summary>
 public sealed class EdidRefreshCheck : IFindingCheck
 {
@@ -48,6 +50,36 @@ public sealed class EdidRefreshCheck : IFindingCheck
     public static bool IsLimited(int edidMaxHz, int maxOfferedHz, double? preferredHz = null) =>
         maxOfferedHz > 0 && edidMaxHz >= 75 && edidMaxHz >= maxOfferedHz * 1.2 && (edidMaxHz > 76 || preferredHz >= maxOfferedHz * 1.2);
 
+    /// <summary>
+    /// From this rate on at its own resolution, a monitor that is faster at a lower one is taken for a dual mode monitor
+    /// (4K at 160 Hz, 1080p at 320 Hz), which is no limit. Below it, the usual reason is the connection.
+    /// </summary>
+    private const int FastNativeHz = 120;
+
+    /// <summary>A rate that only a fast monitor has: 60 Hz monitors often take 75 or 85 Hz at small resolutions, which says nothing about the cable.</summary>
+    private const int HighHz = 100;
+
+    /// <summary>What Windows offers at the monitor's own resolution, against what the monitor lists for it.</summary>
+    /// <param name="Offered">0 when Windows does not offer the resolution at all.</param>
+    /// <param name="Listed">Null when the monitor lists no mode there.</param>
+    internal sealed record Native(int Width, int Height, int Offered, double? Listed)
+    {
+        /// <summary>The monitor itself lists a clearly higher rate at this resolution: proof.</summary>
+        public bool Proven => Offered > 0 && Listed is >= 75 && Listed >= Offered * 1.2;
+    }
+
+    internal static Native? AtNative(DisplayInfo d) => d.Edid?.NativeSize is not { } size ? null
+        : new Native(size.Width, size.Height, d.Modes.Where(m => m.Width == size.Width && m.Height == size.Height).Select(m => m.RefreshHz).DefaultIfEmpty(0).Max(),
+            d.Edid.MaxRefreshAt(size.Width, size.Height));
+
+    /// <summary>
+    /// Only a lower resolution gets the high rate, and the monitor accepts it in principle. Not proof: some monitors and
+    /// TVs are built that way, and a monitor can list less on an input that is too slow for more. A built-in panel has no
+    /// cable to change.
+    /// </summary>
+    internal static bool LooksNativeLimited(DisplayInfo d, Native n, int maxOffered) =>
+        !d.IsInternal && n.Offered is > 0 and < FastNativeHz && maxOffered >= HighHz && maxOffered >= n.Offered * 1.2 && !(d.Edid?.MaxVHz < HighHz);
+
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         if (p.Displays is null) yield break;
@@ -55,9 +87,14 @@ public sealed class EdidRefreshCheck : IFindingCheck
         {
             var maxOffered = d.Modes.Select(m => m.RefreshHz).DefaultIfEmpty(0).Max();
             var edidMax = d.Edid?.MaxVHz;
+            var native = AtNative(d);
+            var limitedAnywhere = edidMax is { } max && IsLimited(max, maxOffered, d.Edid?.PreferredRefreshHz);
+            // The plain case first: no resolution gets the rate, so naming one would only confuse.
+            var atNative = !limitedAnywhere && native is not null && (native.Proven || LooksNativeLimited(d, native, maxOffered));
             var status = d.Edid is null || maxOffered == 0 ? FindingStatus.Unknown
+                : atNative ? native!.Proven ? FindingStatus.Problem : FindingStatus.Info
                 : edidMax is not { } e ? FindingStatus.Unsupported // no range descriptor: nothing to compare with
-                : IsLimited(e, maxOffered, d.Edid.PreferredRefreshHz) ? FindingStatus.Problem
+                : limitedAnywhere ? FindingStatus.Problem
                 : FindingStatus.Ok;
             yield return new Finding
             {
@@ -74,6 +111,13 @@ public sealed class EdidRefreshCheck : IFindingCheck
                     new("fact.display", d.FriendlyName),
                     new("fact.edidMaxRefresh", edidMax is { } m ? $"{m} Hz" : "@unknown"),
                     new("fact.maxOfferedAnyResolution", maxOffered > 0 ? $"{maxOffered} Hz" : "@unknown"),
+                    .. native is null ? (Fact[])[] :
+                    [
+                        new("fact.nativeResolution", $"{native.Width} × {native.Height}"),
+                        new("fact.nativeOffered", native.Offered > 0 ? $"{native.Offered} Hz" : "@unknown"),
+                        new("fact.nativeListed", native.Listed is { } listed ? $"{listed:0} Hz" : "@unknown"),
+                    ],
+                    .. d.Color is { } color ? [new Fact("fact.colorFormat", FactValues.Color(color))] : (Fact[])[],
                     new("fact.connection", DisplayLink.ConnectionLabel(d.OutputTechnology)),
                     new("fact.connectedTo", FactValues.Adapter(d.AdapterName, d.AdapterVendor)),
                 ],
@@ -82,6 +126,9 @@ public sealed class EdidRefreshCheck : IFindingCheck
                     ["display"] = d.FriendlyName,
                     ["edidMax"] = edidMax?.ToString(CultureInfo.InvariantCulture) ?? "",
                     ["offered"] = maxOffered.ToString(CultureInfo.InvariantCulture),
+                    ["native"] = atNative ? $"{native!.Width} × {native.Height}" : "",
+                    ["nativeOffered"] = atNative ? native!.Offered.ToString(CultureInfo.InvariantCulture) : "",
+                    ["nativeListed"] = atNative && native!.Listed is { } hz ? hz.ToString("0", CultureInfo.InvariantCulture) : "",
                 },
             };
         }
@@ -968,8 +1015,10 @@ public sealed class StartupCountCheck : IFindingCheck
 
 /// <summary>
 /// F23: throttling under load, from the last throttle check on the Health page. CPU: guaranteed performance below 100 %
-/// in more than 10 % of busy samples. GPU: thermal limit is a problem; the power limit is normal for graphics cards under
-/// full load, so a run that only met it has passed.
+/// in more than 10 % of busy samples. A laptop whose battery was drained while plugged in comes first (variant "charger"):
+/// the weak supply is why the rest is limited. GPU: thermal limit is a problem; the power limit is normal for graphics cards
+/// under full load, so a run that only met it has passed. In a laptop the maker's mode and the charger set it (variant
+/// "gpuPowerLaptop"), so it is worth a comparison with the maker's number.
 /// </summary>
 public sealed class ThrottleCheck : IFindingCheck
 {
@@ -987,8 +1036,9 @@ public sealed class ThrottleCheck : IFindingCheck
         if (p.Extras?.LastThrottle is not { } t) yield break; // not measured yet: the Health page offers the check
         var gpuThermal = t.GpuThermal;
         // Without enough processor load the run says nothing about the processor: not "no throttling".
-        var status = t.CpuThrottled || gpuThermal || t.GpuSlowdown ? FindingStatus.Problem
-            : !t.CpuJudged ? FindingStatus.Info : FindingStatus.Ok;
+        var charger = p.IsLaptop && t.SupplyTooWeak;
+        var status = charger || t.CpuThrottled || gpuThermal || t.GpuSlowdown ? FindingStatus.Problem
+            : !t.CpuJudged || p.IsLaptop && t.GpuPower ? FindingStatus.Info : FindingStatus.Ok;
         // An old measurement says little about today (dust, a new cooler, another season): shown, but not as a problem.
         var stale = DateTimeOffset.Now - t.Measured > MaxAge;
         if (stale && status == FindingStatus.Problem) status = FindingStatus.Info;
@@ -998,9 +1048,9 @@ public sealed class ThrottleCheck : IFindingCheck
             Id = Id,
             Kind = FindingKind.Finding,
             Status = status,
-            Variant = stale ? Stale : t.CpuThrottled ? "cpu" : gpuThermal ? "gpuThermal" : t.GpuSlowdown ? "gpuSlowdown"
-                // The missing half of the check before the normal power limit, or "passed" would hide it.
-                : !t.CpuJudged ? "noLoad" : t.GpuPower ? "gpuPower" : null,
+            Variant = stale ? Stale : charger ? "charger" : t.CpuThrottled ? "cpu" : gpuThermal ? "gpuThermal" : t.GpuSlowdown ? "gpuSlowdown"
+                // The missing half of the check before the power limit, or "passed" would hide it.
+                : !t.CpuJudged ? "noLoad" : t.GpuPower ? p.IsLaptop ? "gpuPowerLaptop" : "gpuPower" : null,
             Severity = status == FindingStatus.Problem ? SeverityOf(t) : null,
             Impact = 4,
             Effects = [Effect.Fps, Effect.Lows],
@@ -1016,12 +1066,19 @@ public sealed class ThrottleCheck : IFindingCheck
                 new("fact.gpuSlowdownShare", t.GpuReasonShare.Count == 0 ? "@unknown"
                     : $"{t.GpuReasonShare.Where(r => Tools.ThrottleReason.IsSlowdown(r.Key)).Sum(r => r.Value) * 100:0} %"),
                 new("fact.gpuMaxTemp", t.GpuMaxTempC is { } temp ? $"{temp} °C" : "@unknown"),
+                .. t.GpuPowerLimitW is { } limit ? [new Fact("fact.gpuPowerLimit", $"{limit:0} W")] : (Fact[])[],
+                .. t.GpuPowerW is { } draw ? [new Fact("fact.gpuPowerDraw", $"{draw:0} W")] : (Fact[])[],
+                .. t.WeakSupplyShare is { } weak ? [new Fact("fact.batteryDrainedShare", $"{weak * 100:0} %")] : (Fact[])[],
+                .. p.Extras.PreviousThrottle is { } before ? [new Fact("fact.previousCheck", Docs.Labels.Compose("previousCheck",
+                    before.Measured.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), $"{before.CpuLimitedShare * 100:0}",
+                    before.GpuMaxTempC is { } earlier ? $"{earlier} °C" : "@unknown"))] : (Fact[])[],
             ],
             Params = new Dictionary<string, string>
             {
                 ["cpu"] = t.CpuThrottled ? "yes" : "",
                 ["gpuThermal"] = gpuThermal ? "yes" : "",
                 ["laptop"] = p.IsLaptop ? "yes" : "",
+                ["gpuLimit"] = t.GpuPowerLimitW is { } watts ? watts.ToString("0", CultureInfo.InvariantCulture) : "",
             },
         };
     }
@@ -1032,6 +1089,7 @@ public sealed class ThrottleCheck : IFindingCheck
         var share = new[]
         {
             t.CpuThrottled ? t.CpuLimitedShare : 0,
+            t.SupplyTooWeak ? t.WeakSupplyShare ?? 0 : 0,
             t.GpuReasonShare.GetValueOrDefault(Tools.ThrottleReason.Thermal),
             t.GpuReasonShare.Where(r => Tools.ThrottleReason.IsSlowdown(r.Key)).Sum(r => r.Value),
         }.Max();
@@ -1039,7 +1097,11 @@ public sealed class ThrottleCheck : IFindingCheck
     }
 }
 
-/// <summary>F28: drive health from Windows Storage Management (S.M.A.R.T. / NVMe health log).</summary>
+/// <summary>
+/// F28: drive health from Windows Storage Management (S.M.A.R.T.) and an NVMe drive's own health log. Heat is a problem while
+/// the drive is too hot (variant "hot"). The minutes it was too hot over its life never go down again, so they are only a
+/// note (variant "heat"): with a heatsink mounted since, there is nothing left to fix.
+/// </summary>
 public sealed class DiskHealthCheck : IPhysicalHardwareCheck
 {
     public const string Id = "F28.diskHealth";
@@ -1055,7 +1117,12 @@ public sealed class DiskHealthCheck : IPhysicalHardwareCheck
         }
         foreach (var d in p.Extras?.DiskHealth ?? [])
         {
-            var status = d.IsProblem ? FindingStatus.Problem : d.Health == DiskHealthStatus.Unknown ? FindingStatus.Unknown : FindingStatus.Ok;
+            var nvme = d.Nvme;
+            var hot = !d.IsProblem && nvme?.TooHotNow == true;
+            var heat = !d.IsProblem && !hot && nvme is not null
+                && (nvme.CriticalTemperatureMinutes >= c.Storage.NvmeHeat.CriticalMinutes || nvme.WarningTemperatureMinutes >= c.Storage.NvmeHeat.WarningMinutes);
+            var status = d.IsProblem || hot ? FindingStatus.Problem : heat ? FindingStatus.Info
+                : d.Health == DiskHealthStatus.Unknown && nvme is null ? FindingStatus.Unknown : FindingStatus.Ok;
             yield return new Finding
             {
                 Id = Id,
@@ -1066,7 +1133,7 @@ public sealed class DiskHealthCheck : IPhysicalHardwareCheck
                 Critical = status == FindingStatus.Problem && d.IsCritical,
                 // The rated write endurance: 90 %, 95 % and used up. A drive reported for another reason starts at 0.
                 Severity = status == FindingStatus.Problem ? d.WearPercent switch { >= 100 => 3, >= 95 => 2, >= 90 => 1, _ => 0 } : null,
-                Variant = d.MediaType == DiskMedia.Hdd ? "hdd" : "ssd",
+                Variant = hot ? "hot" : heat ? "heat" : d.MediaType == DiskMedia.Hdd ? "hdd" : "ssd",
                 Impact = 2,
                 Effects = [Effect.Stability],
                 Facts =
@@ -1078,34 +1145,47 @@ public sealed class DiskHealthCheck : IPhysicalHardwareCheck
                     new("fact.diskUncorrectedErrors", d.ReadErrorsUncorrected is null && d.WriteErrorsUncorrected is null ? "@unknown"
                         : ((d.ReadErrorsUncorrected ?? 0) + (d.WriteErrorsUncorrected ?? 0)).ToString(CultureInfo.InvariantCulture)),
                     new("fact.diskPowerOnHours", d.PowerOnHours?.ToString(CultureInfo.InvariantCulture) ?? "@unknown"),
+                    .. nvme is null ? (Fact[])[] :
+                    [
+                        new("fact.diskSpare", Docs.Labels.Compose("diskSpare", nvme.AvailableSparePercent.ToString(CultureInfo.InvariantCulture), nvme.SpareThresholdPercent.ToString(CultureInfo.InvariantCulture))),
+                        new("fact.diskMinutesWarm", nvme.WarningTemperatureMinutes.ToString(CultureInfo.InvariantCulture)),
+                        new("fact.diskMinutesHot", nvme.CriticalTemperatureMinutes.ToString(CultureInfo.InvariantCulture)),
+                        new("fact.diskMediaErrors", nvme.MediaErrors?.ToString(CultureInfo.InvariantCulture) ?? "@unknown"),
+                        new("fact.diskWritten", nvme.BytesWritten is { } written ? RebarCheck.FormatBytes(written) : "@unknown"),
+                    ],
                 ],
-                Params = new Dictionary<string, string> { ["disk"] = d.Name },
+                Params = new Dictionary<string, string>
+                {
+                    ["disk"] = d.Name,
+                    ["failing"] = nvme?.Failing == true ? "yes" : "",
+                    ["temperature"] = d.TemperatureC?.ToString(CultureInfo.InvariantCulture) ?? "",
+                    ["minutesWarm"] = nvme?.WarningTemperatureMinutes.ToString(CultureInfo.InvariantCulture) ?? "",
+                    ["minutesHot"] = nvme?.CriticalTemperatureMinutes.ToString(CultureInfo.InvariantCulture) ?? "",
+                    ["laptop"] = p.IsLaptop ? "yes" : "",
+                },
             };
         }
     }
 }
 
 /// <summary>
-/// F11: programs using noticeable processor time in the background (sampled for 3 seconds during the scan, while only
-/// this app is in front). Essential Windows processes are not listed.
+/// F11: programs using noticeable processor time in the background (<see cref="Tools.BackgroundLoad"/>: sampled for 3
+/// seconds after the scan, twice when a program was busy). Essential Windows processes are not listed.
 /// </summary>
 public sealed class BackgroundCpuCheck : IFindingCheck
 {
     public const string Id = "F11.backgroundCpu";
-    public const double Threshold = 0.05;
     public IReadOnlyList<string> DocIds => [Id];
-
-    private static readonly HashSet<string> Essential = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "System", "Registry", "Idle", "smss", "csrss", "wininit", "winlogon", "services", "lsass", "dwm", "fontdrvhost", "explorer",
-        "svchost", "audiodg", "Memory Compression", "SearchHost", "StartMenuExperienceHost", "ShellExperienceHost", "TextInputHost", "ctfmon",
-        "WmiPrvSE", "taskhostw", "RuntimeBroker", "sihost", "dllhost", "conhost", "spoolsv", "Tunero", "PCOptimizer",
-    };
 
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         if (p.Extras?.BackgroundCpu is not { } sample) yield break;
-        var hogs = sample.Where(x => x.CpuShare >= Threshold && !Essential.Contains(x.Name)).Take(8).ToList();
+        var threads = p.Cpu?.Threads;
+        var hogs = sample.Where(x => Tools.BackgroundLoad.IsBusy(x, threads)).Take(8).ToList();
+        // The share of all threads looks small on a processor with many of them, so the threads it stands for are named too.
+        string Load(Tools.ProcessCpu h) => threads is { } n
+            ? Docs.Labels.Compose("backgroundLoad", h.Name, $"{h.CpuShare * 100:0.#}", $"{h.CpuShare * n:0.0}", n.ToString(CultureInfo.InvariantCulture))
+            : $"{h.Name}: {h.CpuShare * 100:0.#} %";
         yield return new Finding
         {
             Id = Id,
@@ -1114,7 +1194,7 @@ public sealed class BackgroundCpuCheck : IFindingCheck
             Impact = 2,
             Effects = [Effect.Lows, Effect.Stutter],
             Facts = hogs.Count > 0
-                ? hogs.Select(h => new Fact("fact.backgroundProcess", $"{h.Name}: {h.CpuShare * 100:0.#} %")).ToList()
+                ? hogs.Select(h => new Fact("fact.backgroundProcess", Load(h))).ToList()
                 : [new Fact("fact.backgroundProcess", "@none")],
             Params = new Dictionary<string, string>
             {

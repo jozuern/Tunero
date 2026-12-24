@@ -1,0 +1,263 @@
+{
+  "_comment": "A.ssdFirmware: firmware of consumer SSDs with a fault the maker confirmed. model: a pattern for the drive's name; bad: the exact firmware versions (never 'older than': PC makers ship the same drives with other numbers). fixed: the first version with the fix, current: a newer one to name instead. severity: failure (the drive can be lost), wear, dataErrors, crash, hang. basis: vendor = the maker names the faulty version, reported = the maker confirmed the fault and a named third party gives the version, derived = the maker names only the fix (for WD and SanDisk also the model) and the older versions come from its release list or from real drives; a derived rule is shown as a note, never as a problem. optional: the maker calls the update optional, also a note. minWindowsBuild: the fault only shows from this Windows build on. Left out for lack of a named version or of the maker's word: Kingston NV1, A2000, KC3000 and FURY Renegade, Corsair MP600 PRO, Samsung 870 EVO, WD_BLACK SN850X, the drives said to vanish after KB5063878.",
+  "checked": "2026-12-23",
+  "rules": [
+    {
+      "model": "^Samsung SSD 980 PRO\\b",
+      "bad": [
+        "3B2QGXA7"
+      ],
+      "fixed": "5B2QGXA7",
+      "severity": "failure",
+      "basis": "vendor",
+      "en": "This firmware can lock the drive into read-only mode for good. Windows then no longer starts from it. The 2 TB model is hit most often. The update prevents the fault but cannot repair a drive that has already failed.",
+      "de": "Diese Firmware kann das Laufwerk dauerhaft in den Nur-Lese-Modus versetzen. Windows startet dann nicht mehr davon. Am häufigsten trifft es das Modell mit 2 TB. Das Update beugt dem Fehler vor, kann ein bereits ausgefallenes Laufwerk aber nicht retten.",
+      "tool": "Samsung Magician",
+      "toolUrl": "https://semiconductor.samsung.com/consumer-storage/support/tools/",
+      "note": "Samsung confirmed version 3B2QGXA7 to the PC maker Puget Systems, which published it. Samsung has no page of its own about it; its download page offers 5B2QGXA7. Puget saw no failures with 4B2QGXA7.",
+      "sources": [
+        "https://www.pugetsystems.com/support/guides/critical-samsung-ssd-firmware-update/",
+        "https://www.tomshardware.com/news/samsung-980-pro-ssd-failures-firmware-update",
+        "https://semiconductor.samsung.com/consumer-storage/support/tools/"
+      ]
+    },
+    {
+      "model": "^Samsung SSD 990 PRO\\b",
+      "bad": [
+        "0B2QJXD7"
+      ],
+      "fixed": "1B2QJXD7",
+      "current": "8B2QJXD7",
+      "severity": "wear",
+      "basis": "reported",
+      "en": "With this first firmware the health value of the drive can fall much faster than it should. The update stops the fast decline, but health that is already lost does not come back.",
+      "de": "Mit dieser ersten Firmware kann der Zustandswert des Laufwerks viel schneller sinken als normal. Das Update stoppt den schnellen Abfall, bereits verlorene Prozentpunkte kommen aber nicht zurück.",
+      "tool": "Samsung Magician",
+      "toolUrl": "https://semiconductor.samsung.com/consumer-storage/support/tools/",
+      "note": "A Samsung moderator confirmed on 2023-02-13 that the firmware was the cause (quoted by Tom's Hardware). Puget Systems names 0B2QJXD7 as the faulty and 1B2QJXD7 as the fixed version.",
+      "sources": [
+        "https://www.pugetsystems.com/blog/2023/03/14/samsung-990-pro-critical-firmware-update/",
+        "https://www.tomshardware.com/news/samsung-990-pro-firmware-update-released-ssd-health",
+        "https://semiconductor.samsung.com/consumer-storage/support/tools/"
+      ]
+    },
+    {
+      "model": "^Samsung SSD 990 PRO\\b",
+      "bad": [
+        "4B2QJXD7"
+      ],
+      "fixed": "7B2QJXD7",
+      "current": "8B2QJXD7",
+      "severity": "crash",
+      "basis": "derived",
+      "en": "With older firmware the PC can sometimes stop recognizing the drive or crash with a blue screen. Samsung fixed this in September 2025.",
+      "de": "Mit älterer Firmware kann es vorkommen, dass der PC das Laufwerk nicht mehr erkennt oder mit einem Bluescreen abstürzt. Samsung hat das im September 2025 behoben.",
+      "tool": "Samsung Magician",
+      "toolUrl": "https://semiconductor.samsung.com/consumer-storage/support/tools/",
+      "note": "Samsung's download page: 7B2QJXD7 is there 'To address the intermittent non-recognition and blue screen issue'. It does not name the affected versions. 4B2QJXD7 is the release before it on the same page. 1B2QJXD7, 3B2QJXD7, 5B2QJXD7 and 6B2QJXD7 also exist and are left out because nothing from Samsung ties them to the fault.",
+      "sources": [
+        "https://semiconductor.samsung.com/consumer-storage/support/tools/"
+      ]
+    },
+    {
+      "model": "^WD_BLACK SN770 2TB$",
+      "bad": [
+        "731030WD",
+        "731100WD",
+        "731110WD",
+        "731120WD"
+      ],
+      "fixed": "731130WD",
+      "severity": "crash",
+      "basis": "derived",
+      "minWindowsBuild": 26100,
+      "en": "With this firmware the drive can crash Windows 11 24H2 and later with a blue screen. The cause is how the drive handles the memory it borrows from the PC (Host Memory Buffer).",
+      "de": "Mit dieser Firmware kann das Laufwerk Windows 11 ab 24H2 mit einem Bluescreen abstürzen lassen. Ursache ist der Umgang mit dem Arbeitsspeicher, den es sich vom PC leiht (Host Memory Buffer).",
+      "tool": "Sandisk Dashboard",
+      "toolUrl": "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+      "note": "Sandisk names this 2 TB model and the firmware that fixes it, not the older versions. The versions in bad are older releases seen on real drives of this model. Owners report crashes with 731120WD in WD's own forum.",
+      "sources": [
+        "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+        "https://web.archive.org/web/20251211020043/https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+        "https://community.wd.com/t/windows-24h2-wd-blue-screens/297867",
+        "https://smarthdd.com/database/WD_BLACK-SN770-2TB/"
+      ]
+    },
+    {
+      "model": "^WD_BLACK SN770M 2TB$",
+      "bad": [
+        "731100WD",
+        "731120WD"
+      ],
+      "fixed": "731130WD",
+      "severity": "crash",
+      "basis": "derived",
+      "minWindowsBuild": 26100,
+      "en": "With this firmware the drive can crash Windows 11 24H2 and later with a blue screen. The cause is how the drive handles the memory it borrows from the PC (Host Memory Buffer).",
+      "de": "Mit dieser Firmware kann das Laufwerk Windows 11 ab 24H2 mit einem Bluescreen abstürzen lassen. Ursache ist der Umgang mit dem Arbeitsspeicher, den es sich vom PC leiht (Host Memory Buffer).",
+      "tool": "Sandisk Dashboard",
+      "toolUrl": "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+      "note": "Sandisk names this 2 TB model and the firmware that fixes it, not the older versions. The versions in bad are older releases seen on real drives of this model.",
+      "sources": [
+        "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+        "https://web.archive.org/web/20251211020043/https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+        "https://github.com/linuxhw/SMART"
+      ]
+    },
+    {
+      "model": "^WD Blue SN580 2TB$",
+      "bad": [
+        "281010WD",
+        "281040WD"
+      ],
+      "fixed": "281050WD",
+      "severity": "crash",
+      "basis": "derived",
+      "minWindowsBuild": 26100,
+      "en": "With this firmware the drive can crash Windows 11 24H2 and later with a blue screen. The cause is how the drive handles the memory it borrows from the PC (Host Memory Buffer).",
+      "de": "Mit dieser Firmware kann das Laufwerk Windows 11 ab 24H2 mit einem Bluescreen abstürzen lassen. Ursache ist der Umgang mit dem Arbeitsspeicher, den es sich vom PC leiht (Host Memory Buffer).",
+      "tool": "Sandisk Dashboard",
+      "toolUrl": "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+      "note": "Sandisk names this 2 TB model and the firmware that fixes it, not the older versions. The versions in bad are older releases seen on real drives of this model. Owners report crashes with 281040WD in WD's own forum.",
+      "sources": [
+        "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+        "https://web.archive.org/web/20251211020043/https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+        "https://community.wd.com/t/windows-24h2-wd-blue-screens/297867",
+        "https://smarthdd.com/database/WD-Blue-SN580-2TB/"
+      ]
+    },
+    {
+      "model": "^WD Blue SN5000 2TB$",
+      "bad": [
+        "291000WD"
+      ],
+      "fixed": "291020WD",
+      "severity": "crash",
+      "basis": "derived",
+      "minWindowsBuild": 26100,
+      "en": "With this firmware the drive can crash Windows 11 24H2 and later with a blue screen. The cause is how the drive handles the memory it borrows from the PC (Host Memory Buffer).",
+      "de": "Mit dieser Firmware kann das Laufwerk Windows 11 ab 24H2 mit einem Bluescreen abstürzen lassen. Ursache ist der Umgang mit dem Arbeitsspeicher, den es sich vom PC leiht (Host Memory Buffer).",
+      "tool": "Sandisk Dashboard",
+      "toolUrl": "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+      "note": "Sandisk names this 2 TB model and the firmware that fixes it, not the older versions. The versions in bad are older releases seen on real drives of this model.",
+      "sources": [
+        "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+        "https://web.archive.org/web/20251211020043/https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+        "https://github.com/linuxhw/SMART"
+      ]
+    },
+    {
+      "model": "^SanDisk Extreme 2TB X3N$",
+      "bad": [
+        "731100WD"
+      ],
+      "fixed": "731130WD",
+      "severity": "crash",
+      "basis": "derived",
+      "minWindowsBuild": 26100,
+      "en": "With this firmware the drive can crash Windows 11 24H2 and later with a blue screen. The cause is how the drive handles the memory it borrows from the PC (Host Memory Buffer).",
+      "de": "Mit dieser Firmware kann das Laufwerk Windows 11 ab 24H2 mit einem Bluescreen abstürzen lassen. Ursache ist der Umgang mit dem Arbeitsspeicher, den es sich vom PC leiht (Host Memory Buffer).",
+      "tool": "Sandisk Dashboard",
+      "toolUrl": "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+      "note": "Sandisk names this 2 TB model and the firmware that fixes it, not the older versions. The versions in bad are older releases seen on real drives of this model. Sold as SanDisk Extreme M.2 NVMe (SDSSDX3N-2T00); the drive reports the name SanDisk Extreme 2TB X3N.",
+      "sources": [
+        "https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+        "https://web.archive.org/web/20251211020043/https://support-en.sandisk.com/app/answers/detailweb/a_id/51469",
+        "https://github.com/linuxhw/SMART"
+      ]
+    },
+    {
+      "model": "^CT\\d+MX500SSD[14]$",
+      "bad": [
+        "M3CR042",
+        "M3CR043",
+        "M3CR044",
+        "M3CR045"
+      ],
+      "fixed": "M3CR046",
+      "severity": "hang",
+      "basis": "vendor",
+      "optional": true,
+      "en": "This firmware can hang under rare workloads. Crucial calls the update optional and says most Windows desktop and notebook users are not affected.",
+      "de": "Diese Firmware kann sich bei seltenen Zugriffsmustern aufhängen. Crucial nennt das Update optional und schreibt, dass die meisten Windows-PCs und Notebooks nicht betroffen sind.",
+      "tool": "Crucial Storage Executive",
+      "toolUrl": "https://www.crucial.com/support/storage-executive",
+      "note": "Show it as a hint, not as a warning. The other MX500 firmware lines (M3CR010 to M3CR023, M3CR032 and M3CR033) are separate and cannot take M3CR046.",
+      "sources": [
+        "https://www.crucial.com/support/ssd-support/mx500-support"
+      ]
+    },
+    {
+      "model": "^KINGSTON SA400(?:S37|M8)",
+      "bad": [
+        "SBFK71B1",
+        "SBFK71E0"
+      ],
+      "fixed": "SBFK71F1",
+      "severity": "hang",
+      "basis": "vendor",
+      "en": "With this firmware some drives can stop responding. Kingston fixed this in July 2019.",
+      "de": "Mit dieser Firmware können manche Laufwerke plötzlich nicht mehr reagieren. Kingston hat das im Juli 2019 behoben.",
+      "tool": "Kingston SSD Manager",
+      "toolUrl": "https://www.kingston.com/en/support/technical/ssdmanager",
+      "sources": [
+        "https://media.kingston.com/support/downloads/SA400_GENERIC_RN.pdf"
+      ]
+    },
+    {
+      "model": "^KINGSTON S(?:A400|Q500)S37(?:120|240)G$",
+      "bad": [
+        "SBFKP1A3"
+      ],
+      "fixed": "SBFKP1C5",
+      "severity": "dataErrors",
+      "basis": "vendor",
+      "en": "This firmware can handle data errors incorrectly in rare cases. Kingston strongly advises the update.",
+      "de": "Diese Firmware kann in seltenen Fällen falsch mit Datenfehlern umgehen. Kingston rät dringend zum Update.",
+      "tool": "Kingston SSD Manager",
+      "toolUrl": "https://www.kingston.com/en/support/technical/ssdmanager",
+      "note": "Kingston's wording: 'Improvement resolving corner case related to data error handling'. It does not say that data was lost.",
+      "sources": [
+        "https://media.kingston.com/support/downloads/SA400_SQ500_SBFKP1C5_RN.pdf"
+      ]
+    },
+    {
+      "model": "^KINGSTON SUV500",
+      "bad": [
+        "003056RA"
+      ],
+      "fixed": "003056RR",
+      "severity": "crash",
+      "basis": "derived",
+      "en": "With this firmware the drive can become very slow at times, which may lead to blue screens. Kingston fixed this in November 2019.",
+      "de": "Mit dieser Firmware kann das Laufwerk zeitweise sehr langsam werden, was zu Bluescreens führen kann. Kingston hat das im November 2019 behoben.",
+      "tool": "Kingston SSD Manager",
+      "toolUrl": "https://www.kingston.com/en/support/technical/ssdmanager",
+      "note": "Kingston names the fix and lists 003056RA as the previous revision.",
+      "sources": [
+        "https://media.kingston.com/support/downloads/SUV500_003056RR_RN.pdf"
+      ]
+    },
+    {
+      "model": "^Corsair MP700$",
+      "bad": [
+        "EQFM22.0"
+      ],
+      "fixed": "EQFM22.1",
+      "current": "EQFM22.3",
+      "severity": "crash",
+      "basis": "reported",
+      "en": "Without a good heatsink the drive can switch itself off when it gets too hot, instead of just slowing down. The update lets it slow down in time.",
+      "de": "Ohne guten Kühler kann sich das Laufwerk bei zu großer Hitze einfach abschalten, statt nur langsamer zu werden. Mit dem Update drosselt es rechtzeitig.",
+      "tool": "Corsair SSD Toolbox",
+      "toolUrl": "https://www.corsair.com/us/en/s/downloads",
+      "note": "Phison, the maker of the controller, confirmed the firmware fault. Tom's Hardware names EQFM22.0 as the original and EQFM22.1 as the updated firmware. The rule is for the MP700 only, not for MP700 PRO, PRO SE or ELITE.",
+      "sources": [
+        "https://www.tomshardware.com/news/pcie-50-ssds-generates-errors-shut-down-without-cooler-fix-on-the-way",
+        "https://www.tomshardware.com/reviews/corsair-mp700-ssd-review/2",
+        "https://www.computerbase.de/2023-07/corsair-mp700-neue-firmware-22-1-gegen-temperaturbedingte-abstuerze/",
+        "https://www.corsair.com/eu/et/explorer/patch-notes/ssd-firmware/mp700-fw223/"
+      ]
+    }
+  ]
+}

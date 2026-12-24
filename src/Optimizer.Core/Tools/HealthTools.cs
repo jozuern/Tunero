@@ -38,9 +38,13 @@ public sealed record DiskHealth(
     long? PowerOnHours)
 {
     /// <summary>Windows' own verdict (HealthStatus) or an SSD that used 90 % or more of its rated write endurance.</summary>
-    public bool IsProblem => Health is DiskHealthStatus.Warning or DiskHealthStatus.Unhealthy || WearPercent >= 90 || ReadErrorsUncorrected > 0 || WriteErrorsUncorrected > 0;
+    public bool IsProblem => Health is DiskHealthStatus.Warning or DiskHealthStatus.Unhealthy || WearPercent >= 90 || ReadErrorsUncorrected > 0 || WriteErrorsUncorrected > 0
+        || Nvme?.Failing == true || Nvme?.MediaErrors > 0;
 
-    public bool IsCritical => Health == DiskHealthStatus.Unhealthy || WriteErrorsUncorrected > 0;
+    public bool IsCritical => Health == DiskHealthStatus.Unhealthy || WriteErrorsUncorrected > 0 || Nvme?.Failing == true;
+
+    /// <summary>The drive's own health log; null for other drives and for one that does not hand it out.</summary>
+    public NvmeHealth? Nvme { get; init; }
 
     /// <summary>The disk number Windows uses (MSFT_PhysicalDisk.DeviceId): two drives of the same model differ here.</summary>
     public string DeviceId { get; init; } = "";
@@ -48,7 +52,8 @@ public sealed record DiskHealth(
 
 /// <summary>
 /// Drive health from Storage Management (MSFT_PhysicalDisk.HealthStatus and MSFT_StorageReliabilityCounter, which
-/// Windows fills from S.M.A.R.T. / NVMe health logs). The reliability counters need administrator rights.
+/// Windows fills from S.M.A.R.T. / NVMe health logs), and for NVMe drives what the log says beyond that. The reliability
+/// counters need administrator rights, the log does not.
 /// </summary>
 public static class DiskHealthReader
 {
@@ -67,23 +72,41 @@ public static class DiskHealthReader
             // not elevated: health status only
         }
 
+        // Each drive answers by itself: one that takes long does not hold up the others.
+        var logs = Wmi.PhysicalDisks().Where(d => DiskCodes.Bus(d.Int("BusType")) == DiskBus.Nvme).Select(d => d.Int("DeviceId")).OfType<int>().Distinct()
+            .AsParallel().Select(number => (Number: number, Log: ReadLog(number))).ToDictionary(x => x.Number, x => x.Log);
         var list = new List<DiskHealth>();
         foreach (var d in Wmi.PhysicalDisks())
         {
             counters.TryGetValue(d.Str("DeviceId"), out var c);
+            var log = d.Int("DeviceId") is { } number ? logs.GetValueOrDefault(number) : null;
             list.Add(new DiskHealth(
                 d.Str("FriendlyName"),
                 DiskCodes.Media(d.Int("MediaType")),
                 DiskCodes.Bus(d.Int("BusType")),
                 DiskCodes.Health(d.Int("HealthStatus")),
-                Positive(c, "Temperature"),
+                Positive(c, "Temperature") ?? log?.TemperatureC,
                 Positive(c, "TemperatureMax"),
-                c is null ? null : (int?)Number(c, "Wear"),
+                c is null ? log?.PercentageUsed : (int?)Number(c, "Wear"),
                 Number(c, "ReadErrorsUncorrected"),
                 Number(c, "WriteErrorsUncorrected"),
-                Number(c, "PowerOnHours")) { DeviceId = d.Str("DeviceId") });
+                Number(c, "PowerOnHours")) { DeviceId = d.Str("DeviceId"), Nvme = log });
         }
         return list;
+    }
+
+    /// <summary>A drive whose log cannot be read keeps what Windows says about it.</summary>
+    private static NvmeHealth? ReadLog(int number)
+    {
+        try
+        {
+            return NvmeHealth.Read(number);
+        }
+        catch (Exception ex)
+        {
+            Logging.Log.Warn("scan", $"NVMe health log of drive {number}: {ex.Message}");
+            return null;
+        }
     }
 
     private static long? Number(Dictionary<string, object?>? row, string name) =>

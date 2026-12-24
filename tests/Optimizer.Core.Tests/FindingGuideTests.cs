@@ -52,7 +52,7 @@ public partial class FindingGuideTests
     [Fact]
     public void ANextStepLeadsToExactlyOnePlace()
     {
-        string[] bios = ["update", "csm", "secureBoot", "tpm", "virtualization", "iommu", "memoryClock", .. CatalogData.Current.Bios.Menus.Select(m => m.Setting)];
+        string[] bios = ["update", "csm", "secureBoot", "tpm", "virtualization", "iommu", "memoryClock", "pcieSpeed", "graphicsMemory", .. CatalogData.Current.Bios.Menus.Select(m => m.Setting)];
         foreach (var e in Guide.Entries.Where(e => e.Next is not null))
         {
             var next = e.Next!;

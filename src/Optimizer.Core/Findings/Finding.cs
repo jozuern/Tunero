@@ -38,6 +38,9 @@ public static class FactValues
     public static IEnumerable<Fact> MoreGames(int count) =>
         count > MaxGames ? [new Fact("fact.moreGames", (count - MaxGames).ToString(System.Globalization.CultureInfo.InvariantCulture))] : [];
 
+    /// <summary>"RGB, 8 bits per color" as Windows reports it; the encodings that thin out the color say so.</summary>
+    public static string Color(ColorFormat color) => Docs.Labels.Compose("colorFormat", $"@color{color.Encoding}", color.BitsPerChannel.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
     /// <summary>The graphics card a display is connected to: its name, else its maker, else unknown.</summary>
     public static string Adapter(string? name, Vendor vendor) => name ?? vendor.Name() ?? "@unknown";
 

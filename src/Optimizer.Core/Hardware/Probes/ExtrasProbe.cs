@@ -79,7 +79,7 @@ public static class ExtrasProbe
         var virtualization = Part("virtualization", StabilityProbe.ReadVirtualization);
         var shutdowns = reuse is not null ? Reused(reuse.UnexpectedShutdowns) : Part("shutdowns", StabilityProbe.ReadUnexpectedShutdowns);
         var protection = Part("protection", () => ProtectionProbe.Read(catalog, userSid, elevated, reuse?.Protection, PartRunner.Instance));
-        var throttle = Part("throttle", () => Tools.HealthStore.LoadThrottle(Tools.HealthStore.DefaultFolder));
+        var throttle = Part("throttle", () => Tools.HealthStore.LoadThrottles(Tools.HealthStore.DefaultFolder));
         var nicList = nics.GetAwaiter().GetResult() ?? [];
         var msi = After("msi", gpus, g => ReadMsiDevices(g, nicList));
         Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, nvidiaDlss, programs, startup, edge, disks, virtualization, shutdowns,
@@ -111,7 +111,8 @@ public static class ExtrasProbe
             UnexpectedShutdowns = shutdowns.Result,
             // The 3 second sample runs after the scan (HardwareScanner); a rescan after a change keeps the last one.
             BackgroundCpu = reuse?.BackgroundCpu,
-            LastThrottle = throttle.Result,
+            LastThrottle = throttle.Result?.FirstOrDefault(),
+            PreviousThrottle = throttle.Result?.Skip(1).FirstOrDefault(),
             Protection = protection.Result,
         };
     }

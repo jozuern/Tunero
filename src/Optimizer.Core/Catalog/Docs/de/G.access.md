@@ -11,6 +11,9 @@ Alles, was deine Spiele immer brauchen, ist an. Je nach Spiel, Modus oder Konto 
 ::: variant pawnIo
 FACEIT ist installiert und dazu eine alte Version des Sensortreibers PawnIO ({{pawnIo}}), die FACEIT blockiert hat. Aktualisiere oder entferne den Treiber vor dem nächsten Match.
 :::
+::: variant boardFirmware
+Alles ist an, aber das BIOS deines {{board}} ist von vor Dezember 2025. Riot Vanguard sperrt manche Mainboards, bis ihr BIOS aktualisiert ist.
+:::
 ::: variant baseline
 Auf diesem PC aus oder nicht vorhanden: {{missing}}. Spiele mit strengen Anti-Cheats (Valorant, FACEIT, Battlefield 6, Call of Duty) starten nicht.
 :::
@@ -33,6 +36,9 @@ Mehrere aktuelle Anti-Cheats erlauben das Spielen nur auf PCs mit einer geprüft
 Die Liste oben hat eine Zeile für jeden Anti-Cheat, den wir kennen, die installierten zuerst. „Bereit“ heißt: Was er immer verlangt, ist an, soweit Windows es meldet. Die Hersteller können ihre Anforderungen jederzeit ändern.
 
 **Riot Vanguard** (Riot-Spiele) verlangt TPM 2.0 und Secure Boot [2][3]. Je nach PC kann es vor dem Spielstart zusätzlich Speicherintegrität (HVCI) und IOMMU verlangen [1]. Meldet Vanguard VAN: RESTRICTION, braucht es das Firmware-TPM (Intel PTT oder AMD fTPM). Ein separates TPM-Modul reicht dann nicht [3].
+::: if boardFirmware
+Im Dezember 2025 hat Riot einen Fehler in der Firmware mancher Mainboards von ASUS, Gigabyte, MSI und ASRock beschrieben: Sie meldeten den DMA-Schutz als aktiv, obwohl die IOMMU nicht richtig gestartet war. Windows zeigt dann alles als an, und Vanguard sperrt das Spiel trotzdem, bis das BIOS aktualisiert ist [18]. Dein BIOS ist vom {{biosDate}}, also älter als die Korrekturen der Hersteller. Ob dein Modell betroffen ist, steht in der Liste des Herstellers. Deshalb ist das nur ein Hinweis.
+:::
 
 **FACEIT** verlangt seit dem 25. November 2025 von allen Spielern UEFI-Start, TPM 2.0 und Secure Boot [4]. IOMMU zusammen mit virtualisierungsbasierter Sicherheit (VBS) wird in Wellen eingeführt, schon für viele Spieler und für alle über 3.000 Elo [4][5]. Manche Spieler sollen außerdem die Speicherintegrität einschalten [6].
 
@@ -47,9 +53,12 @@ Den Dienstnamen, an dem wir Javelin erkennen, haben wir noch nicht bestätigt. D
 :::
 
 ## Wie wir es erkennen
-Wir lesen den Firmware-Typ (UEFI oder Legacy), den Secure-Boot-Status, die TPM-Version, den Status der virtualisierungsbasierten Sicherheit und der Speicherintegrität (`Win32_DeviceGuard`) [14], die IOMMU-Unterstützung (den DMA-Schutz, den Windows für die virtualisierungsbasierte Sicherheit meldet) [14] und den Partitionsstil des Systemdatenträgers aus. Installierte Anti-Cheats erkennen wir an ihrer Dienst- und Treiberregistrierung, deshalb finden wir Vanguard auch im Modus „bei Bedarf“. IOMMU kann auch an sein, ohne dass Windows DMA-Schutz meldet. „Unbekannt“ ist dort also kein Problem. Kann Windows den Status der virtualisierungsbasierten Sicherheit nicht melden, gilt die Speicherintegrität als unbekannt und nicht als aus. Dasselbe gilt für die Anti-Cheats, wenn sich die installierte Software nicht auslesen ließ.
+Wir lesen den Firmware-Typ (UEFI oder Legacy), den Secure-Boot-Status, die TPM-Version, den Status der virtualisierungsbasierten Sicherheit und der Speicherintegrität (`Win32_DeviceGuard`) [14], die IOMMU (den DMA-Schutz, den Windows für die virtualisierungsbasierte Sicherheit meldet [14], und die Tabelle, in der die Firmware ihre IOMMUs aufführt [19]) und den Partitionsstil des Systemdatenträgers aus. Installierte Anti-Cheats erkennen wir an ihrer Dienst- und Treiberregistrierung, deshalb finden wir Vanguard auch im Modus „bei Bedarf“. Ohne DMA-Schutz und ohne diese Tabelle hat Windows keine IOMMU, die es nutzen könnte: Bei einem Prozessor, der eine hat, ist sie dann im BIOS aus, oder das Mainboard bietet sie nicht an. In einer virtuellen Maschine und bei anderen Prozessoren bleibt sie „Unbekannt“, das ist kein Problem. Kann Windows den Status der virtualisierungsbasierten Sicherheit nicht melden, gilt die Speicherintegrität als unbekannt und nicht als aus. Dasselbe gilt für die Anti-Cheats, wenn sich die installierte Software nicht auslesen ließ.
 
 ## So behebst du es
+::: if boardFirmware
+**BIOS des Mainboards:** nur wenn Vanguard eine Einschränkung meldet oder du auf Nummer sicher gehen willst: Installiere das neueste BIOS von der Supportseite deines {{board}}. Prüfe danach, ob IOMMU, Secure Boot und TPM noch an sind, denn ein Update kann die Einstellungen zurücksetzen [20].
+:::
 ::: if pawnIo
 1. **PawnIO:** Aktualisiere es auf der Seite Installieren & aktualisieren auf 2.1.0 oder neuer oder entferne es unter Einstellungen > Apps > Installierte Apps und starte neu. Starte den Anti-Cheat von FACEIT vor einem Match einmal, dann siehst du, ob er den Treiber annimmt [17]. Die Schritte darunter gelten nur für fehlende Sicherheitsfunktionen.
 :::
@@ -140,3 +149,6 @@ Starte den Scan erneut. Jede geforderte Funktion sollte „Ja“ oder „Aktiv�
 15. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 16. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
 17. https://github.com/namazso/PawnIO.Setup/issues/1
+18. https://www.riotgames.com/en/news/vanguard-security-update-motherboard
+19. https://docs.kernel.org/arch/x86/iommu.html
+20. https://support.riotgames.com/en-us/riot/support-tools/enabling-iommu

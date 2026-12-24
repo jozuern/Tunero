@@ -572,6 +572,11 @@ Real hardware:
 - MSI mode and interrupt affinity, the network adapter properties (section 5: physical devices)
 - the laptop profiles and battery checks (a gaming laptop on battery, battery wear and capacity readings, the laptop screen on the integrated GPU of a PC with a discrete GPU; tested with simulated laptops only)
 - the Wi-Fi band check (a Wi-Fi adapter)
+- the throttle check on a laptop: a charger that is too weak (the battery drains while plugged in), the enforced power limit NVML reports, and that a laptop which briefly takes power from the battery by design gives no result
+- the IOMMU as "Off or not offered by the BIOS": one Intel and one AMD PC with VT-d or IOMMU switched off in the BIOS (the ACPI table DMAR or IVRS has to be gone)
+- a monitor whose own resolution is limited by its cable (a 4K 144 Hz monitor on HDMI 2.0), and a PCIe link that is slower under load (a riser cable, or the slot set to an older generation in the BIOS)
+- memory Windows cannot use (Maximum memory in System Configuration is enough for the software case), an NVMe drive that is too hot, an SSD with one of the listed firmware versions, and the AMD driver numbers of `knownissues.json` on a PC with a Radeon
+- the color format on System info with the driver set to YCbCr 4:2:2 or 4:2:0
 - the AMD-specific checks (AMD Chipset Software, AMD fTPM stutter on AM4; an AMD PC)
 - `network.dohAutoUpgrade`: what goes over the network needs a traffic capture outside the VM
 

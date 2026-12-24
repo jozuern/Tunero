@@ -1,6 +1,7 @@
 using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
 using Optimizer.Core.Catalog;
+using Optimizer.Core.Interop;
 using Optimizer.Core.Platform;
 
 namespace Optimizer.Core.Hardware.Probes;
@@ -21,9 +22,16 @@ public static class MemoryProbe
                 r.Int("SMBIOSMemoryType") ?? 0,
                 r.Int("FormFactor") ?? 0))
             .ToList();
-        var total = Wmi.Query("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem").FirstOrDefault()?.Long("TotalPhysicalMemory") ?? modules.Sum(m => m.CapacityBytes);
-        return new MemoryInfo(Math.Max(total, modules.Sum(m => m.CapacityBytes)), modules);
+        var usable = Wmi.Query("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem").FirstOrDefault()?.Long("TotalPhysicalMemory");
+        return Combine(modules, usable, Native.GetPhysicallyInstalledSystemMemory(out var kilobytes) ? (long)kilobytes * 1024 : null);
     }
+
+    /// <summary>
+    /// The installed amount is the largest of the three: the modules, what the firmware sums up (soldered memory is not
+    /// always listed as modules) and, where neither is known, what Windows can use.
+    /// </summary>
+    internal static MemoryInfo Combine(IReadOnlyList<MemoryModule> modules, long? usable, long? installed) =>
+        new(Math.Max(Math.Max(usable ?? 0, installed ?? 0), modules.Sum(m => m.CapacityBytes)), modules) { UsableBytes = usable is > 0 ? usable : null };
 }
 
 public static class SystemProbe
@@ -89,7 +97,11 @@ public static class StorageProbe
                     DiskCodes.Bus(r.Int("BusType")),
                     r.Long("Size") ?? 0,
                     DiskCodes.Health(r.Int("HealthStatus")),
-                    catalog.Storage.IsSmr(model) || catalog.Storage.IsSmr(name));
+                    catalog.Storage.IsSmr(model) || catalog.Storage.IsSmr(name))
+                {
+                    Model = model,
+                    FirmwareVersion = r.Str("FirmwareVersion") is { Length: > 0 } firmware ? firmware : null,
+                };
             })
             .ToList();
 }

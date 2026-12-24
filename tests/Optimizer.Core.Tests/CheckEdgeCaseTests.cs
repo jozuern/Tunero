@@ -641,7 +641,8 @@ public class CheckEdgeCaseTests
     [Fact]
     public void UnreadableDeviceGuardIsUnknownNotOff()
     {
-        var f = One(new GameAccessCheck(), Ac("vanguard", "Riot Vanguard", fw => fw with { VbsStatus = -1, HvciRunning = false }));
+        // A BIOS from before the board makers' fixes would give Vanguard's own note (HardwareFactTests).
+        var f = One(new GameAccessCheck(), Ac("vanguard", "Riot Vanguard", fw => fw with { VbsStatus = -1, HvciRunning = false, BiosDate = new DateTime(2026, 1, 15) }));
         Assert.False(f.Params.ContainsKey("missing_hvci"));
         Assert.Equal("@unknown", f.Facts.Single(x => x.LabelKey == "fact.hvci").Value);
         Assert.Equal(FindingStatus.Ok, f.Status);
@@ -670,7 +671,7 @@ public class CheckEdgeCaseTests
         var f = One(new GameAccessCheck(), Ac(null, ""));
         Assert.Equal((FindingStatus.Ok, "none"), (f.Status, f.Variant));
         AssertRenders(f);
-        Assert.Null(One(new GameAccessCheck(), Ac("vanguard", "Riot Vanguard", fw => fw with { HvciRunning = true })).Variant);
+        Assert.Null(One(new GameAccessCheck(), Ac("vanguard", "Riot Vanguard", fw => fw with { HvciRunning = true, BiosDate = new DateTime(2026, 1, 15) })).Variant);
     }
 
     /// <summary>The software could not be read: whether an anti-cheat is installed is unknown, not "none".</summary>
@@ -842,7 +843,10 @@ public class CheckEdgeCaseTests
         var f = One(new PcieLinkCheck(), P(p => p with { System = LaptopSystem, Gpus = [gpu] }));
         Assert.Equal((FindingStatus.Info, "designLimited"), (f.Status, f.Variant));
         AssertRenders(f);
-        Assert.Equal(FindingStatus.Problem, One(new PcieLinkCheck(), P(p => p with { Gpus = [gpu] })).Status);
+        // On a desktop 8 lanes of PCIe 4.0 cost a few percent: a note. Half of that is a problem.
+        Assert.Equal((FindingStatus.Info, "slotLimited"), (One(new PcieLinkCheck(), P(p => p with { Gpus = [gpu] })).Status, One(new PcieLinkCheck(), P(p => p with { Gpus = [gpu] })).Variant));
+        var slow = gpu with { PlatformPortLink = new PcieLink(3, 8, 3, 8) };
+        Assert.Equal(FindingStatus.Problem, One(new PcieLinkCheck(), P(p => p with { Gpus = [slow] })).Status);
     }
 
     [Fact]

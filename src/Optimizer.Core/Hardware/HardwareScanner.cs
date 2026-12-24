@@ -43,7 +43,7 @@ public sealed class HardwareScanner(CatalogData catalog)
 
     /// <summary>
     /// The background CPU sample of the last scan when the scan did not wait for it (it measures for a fixed 3
-    /// seconds). Complete it with <see cref="WithBackgroundSample"/>; only the background activity check (F11) needs it.
+    /// seconds, and once more when it found a busy program). Complete it with <see cref="WithBackgroundSample"/>; only the background activity check (F11) needs it.
     /// </summary>
     public Task<IReadOnlyList<Tools.ProcessCpu>>? PendingBackgroundSample { get; private set; }
 
@@ -149,13 +149,15 @@ public sealed class HardwareScanner(CatalogData catalog)
             return SoftwareProbe.Read(catalog, user?.SessionUserSid ?? user?.ProcessUserSid);
         });
         var system = Run("System", SystemProbe.Read);
+        // Set by the firmware at the start: the same list for as long as Windows runs.
+        var acpiTables = previous is null ? Run("ACPI tables", () => IommuProbe.AcpiTables()!) : Task.FromResult<IReadOnlyList<string>?>(null);
         // Null (no battery or no usable driver data) is a valid result, not a probe error.
         var battery = Run<BatteryHealth>("Battery", () => BatteryProbe.Read()!);
         // The extras start with the probes (the startup programs and installed programs alone take a second); their few
         // parts that need a probe's result wait for it. Two time limits: a probe it waits for may use up one of them.
         var extrasTask = Run("Extras", () => ExtrasProbe.Read(catalog, cpu, gpus, firmware, displays, elevation, software, previous?.Extras, programsStale), 2 * ProbeTimeLimit);
 
-        await Task.WhenAll(elevation, managed, cpu, gpus, memory, displays, firmware, power, storage, network, software, system, battery, extrasTask).ConfigureAwait(false);
+        await Task.WhenAll(elevation, managed, cpu, gpus, memory, displays, firmware, power, storage, network, software, system, battery, acpiTables, extrasTask).ConfigureAwait(false);
 
         var gpuList = gpus.Result;
         var extras = extrasTask.Result;
@@ -175,7 +177,9 @@ public sealed class HardwareScanner(CatalogData catalog)
             Gpus = gpuList,
             Memory = memory.Result,
             Displays = displayList,
-            Firmware = firmware.Result,
+            Firmware = firmware.Result is { } fw
+                ? fw with { Iommu = previous?.Firmware?.Iommu ?? IommuProbe.Judge(fw.DmaProtectionAvailable, acpiTables.Result, cpu.Result, system.Result) }
+                : null,
             Power = power.Result,
             Storage = storage.Result,
             Network = network.Result,
@@ -204,7 +208,7 @@ public sealed class HardwareScanner(CatalogData catalog)
                 Log.Debug("scan", $"work before the CPU sample failed: {ex.Message}");
             }
         }
-        return await Task.Run(() => Tools.ProcessSampler.SampleAsync(ExtrasProbe.SampleWindow)).ConfigureAwait(false);
+        return await Task.Run(() => Tools.BackgroundLoad.SampleAsync(() => Tools.ProcessSampler.SampleAsync(ExtrasProbe.SampleWindow), Environment.ProcessorCount)).ConfigureAwait(false);
     }
 
     /// <summary>A failed sample leaves the background activity check without data, like a failed part of the extras.</summary>

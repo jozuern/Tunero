@@ -825,6 +825,9 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Throttle_Result" xml:space="preserve">
     <value>{5} Letzter Test {0}: {1} Messwerte, CPU ausgelastet {2} % der Zeit, davon begrenzt {3} %. {4}</value>
   </data>
+  <data name="Throttle_Before" xml:space="preserve">
+    <value>Test davor, {0}: CPU zu {1} % begrenzt, höchste GPU-Temperatur {2}. Vergleiche nur, wenn dasselbe Spiel lief.</value>
+  </data>
   <data name="Throttle_Gpu" xml:space="preserve">
     <value>GPU am Temperaturlimit {0} %, am Power-Limit {1} %.</value>
   </data>

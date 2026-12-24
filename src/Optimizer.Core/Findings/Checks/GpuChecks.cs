@@ -66,13 +66,8 @@ public sealed class GpuDriverAgeCheck : IFindingCheck
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         if (p.Gpus is null) yield break;
-        var hasDiscrete = p.Gpus.Any(g => g.Kind == GpuKind.Discrete);
-        foreach (var g in p.Gpus.Where(g => g.Kind is GpuKind.Discrete or GpuKind.Integrated))
+        foreach (var g in p.Gpus.Where(g => g.Kind is GpuKind.Discrete or GpuKind.Integrated && !IsUnusedIgpu(g, p)))
         {
-            // An unused iGPU next to the graphics card on a desktop does not affect games: no driver advice for it.
-            if (g.Kind == GpuKind.Integrated && hasDiscrete && !p.IsLaptop && p.Displays is { } displays &&
-                !displays.Any(d => string.Equals(d.AdapterName, g.Name, StringComparison.Ordinal)))
-                continue;
             var age = g.DriverDate is { } d ? (int)(_today() - d.Date).TotalDays : (int?)null;
             var legacy = IsLegacy(g, c);
             var version = g.NvidiaDriverVersion is { } nv ? $"{nv} ({g.DriverVersion})" : g.DriverVersion ?? "?";
@@ -107,6 +102,11 @@ public sealed class GpuDriverAgeCheck : IFindingCheck
             };
         }
     }
+
+    /// <summary>An iGPU without a display next to the graphics card of a desktop does not affect games: no driver advice for it.</summary>
+    internal static bool IsUnusedIgpu(GpuInfo g, HardwareProfile p) =>
+        g.Kind == GpuKind.Integrated && !p.IsLaptop && p.Gpus?.Any(x => x.Kind == GpuKind.Discrete) == true && p.Displays is { } displays &&
+        !displays.Any(d => string.Equals(d.AdapterName, g.Name, StringComparison.Ordinal));
 
     public static bool IsLegacy(GpuInfo g, CatalogData c)
     {
@@ -214,8 +214,10 @@ public sealed class RebarCheck : IPhysicalHardwareCheck
 }
 
 /// <summary>
-/// Advisor: PCIe link width of the graphics card. Generation drops at idle, so only the width is judged at idle;
-/// the generation is shown as information (measured under load by the throttle check).
+/// Advisor: PCIe link of the graphics card, judged by what it can carry: lanes times generation. The generation drops at
+/// idle, so the lower of what card and slot support counts, not the current one; the throttle check measures it under load.
+/// A card with fewer lanes than it has room for costs about 1 % when what is left still carries as much as PCIe 4.0 x16
+/// (variant "fullBandwidth", passed), a few percent down to half of that (a note), and clearly more below (a problem).
 /// </summary>
 public sealed class PcieLinkCheck : IPhysicalHardwareCheck
 {
@@ -237,23 +239,43 @@ public sealed class PcieLinkCheck : IPhysicalHardwareCheck
         if (p.Gpus is null) yield break;
         foreach (var g in p.Gpus.Where(g => g.Kind == GpuKind.Discrete))
         {
-            var verdict = Judge(g.CardLink, g.PlatformPortLink);
+            var (card, slot) = (g.CardLink, g.PlatformPortLink);
+            var verdict = Judge(card, slot);
+            // The lower of the two; with only one known the link can be slower, never faster.
+            var gen = Lower(card?.MaxGen, slot?.MaxGen);
+            var bandwidth = PcieLink.Bandwidth(gen, card?.CurrentWidth);
+            // What the last throttle check saw while the card worked. Not on laptops, whose maker's quiet mode may lower it.
+            var measured = p.IsLaptop ? null : UnderLoad(g, p.Extras?.LastThrottle);
+            var measuredBandwidth = PcieLink.Bandwidth(measured?.Gen, measured?.Width ?? card?.CurrentWidth);
+            // Many boards do not report the slot. A link that ran that fast, now or under load, proves it all the same.
+            var full = card?.MaxGen is not null && slot?.MaxGen is not null && bandwidth >= c.Gpu.PcieLink.Full
+                || PcieLink.Bandwidth(card?.CurrentGen, card?.CurrentWidth) >= c.Gpu.PcieLink.Full || measuredBandwidth >= c.Gpu.PcieLink.Full;
+            var fewerLanes = verdict is LinkVerdict.SlotLimited or LinkVerdict.TrainedDown;
             // Laptop graphics are often wired with fewer lanes by design: information, never "move the card".
-            var designLimited = p.IsLaptop && verdict is LinkVerdict.SlotLimited or LinkVerdict.TrainedDown;
+            var designLimited = p.IsLaptop && fewerLanes;
+
+            var status = verdict == LinkVerdict.Unknown ? FindingStatus.Unknown
+                : !fewerLanes ? FindingStatus.Ok
+                : designLimited ? FindingStatus.Info
+                : bandwidth <= c.Gpu.PcieLink.Low ? FindingStatus.Problem
+                : full ? FindingStatus.Ok
+                : FindingStatus.Info;
+            var variant = !fewerLanes ? null : designLimited ? "designLimited" : status == FindingStatus.Ok ? "fullBandwidth" : verdict == LinkVerdict.SlotLimited ? "slotLimited" : "trainedDown";
+
+            // Slower than card and slot allow is a riser, a dirty slot or a BIOS setting.
+            // Only with the slot's own maximum known: otherwise the slot may simply not offer more.
+            if (status != FindingStatus.Problem && measured is not null && slot?.MaxGen is not null && measured.Gen < Lower(gen, measured.MaxGen) && measuredBandwidth < c.Gpu.PcieLink.Full)
+                (status, variant) = (measuredBandwidth <= c.Gpu.PcieLink.Low ? FindingStatus.Problem : FindingStatus.Info, "underLoad");
+
             yield return new Finding
             {
                 Id = Id,
                 InstanceKey = g.PnpDeviceId,
                 Subject = g.Name,
                 Kind = FindingKind.Advisor,
-                Status = designLimited ? FindingStatus.Info : verdict switch
-                {
-                    LinkVerdict.Ok => FindingStatus.Ok,
-                    LinkVerdict.Unknown => FindingStatus.Unknown,
-                    _ => FindingStatus.Problem,
-                },
-                Variant = designLimited ? "designLimited" : verdict switch { LinkVerdict.SlotLimited => "slotLimited", LinkVerdict.TrainedDown => "trainedDown", _ => null },
-                Impact = verdict == LinkVerdict.SlotLimited && g.CardLink?.MaxWidth >= 16 && g.PlatformPortLink?.MaxWidth >= 8 ? 2 : 3,
+                Status = status,
+                Variant = variant,
+                Impact = variant == "fullBandwidth" ? 0 : status == FindingStatus.Problem ? 3 : 2,
                 Effects = [Effect.Fps, Effect.Lows],
                 Facts =
                 [
@@ -261,9 +283,99 @@ public sealed class PcieLinkCheck : IPhysicalHardwareCheck
                     new("fact.cardMaxLink", PcieLink.Format(g.CardLink?.MaxGen, g.CardLink?.MaxWidth)),
                     new("fact.currentLink", PcieLink.Format(g.CardLink?.CurrentGen, g.CardLink?.CurrentWidth)),
                     new("fact.slotMaxLink", PcieLink.Format(g.PlatformPortLink?.MaxGen, g.PlatformPortLink?.MaxWidth)),
+                    .. measured is null ? (Fact[])[] : [new("fact.linkUnderLoad",
+                        $"{PcieLink.Format(measured.Gen, measured.Width)} ({p.Extras!.LastThrottle!.Measured.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)})")],
                     new("fact.onCardSwitchHops", g.SwitchHopsSkipped.ToString()),
                 ],
-                Params = new Dictionary<string, string> { ["gpu"] = g.Name },
+                Params = new Dictionary<string, string>
+                {
+                    ["gpu"] = g.Name,
+                    ["lanes"] = card?.CurrentWidth?.ToString() ?? "",
+                    ["gen"] = gen?.ToString() ?? "",
+                    ["loadGen"] = measured?.Gen.ToString() ?? "",
+                },
+            };
+        }
+    }
+
+    private static int? Lower(int? a, int? b) => a is { } x && b is { } y ? Math.Min(x, y) : a ?? b;
+
+    /// <summary>The card's link in the last throttle check; null when that is too old to say anything or saw no load on this card.</summary>
+    private static Tools.GpuLinkUnderLoad? UnderLoad(GpuInfo g, Tools.ThrottleResult? last) =>
+        last is null || DateTimeOffset.Now - last.Measured > ThrottleCheck.MaxAge ? null
+        : last.GpuLinks?.FirstOrDefault(l => string.Equals(l.Gpu, g.Name, StringComparison.OrdinalIgnoreCase));
+}
+
+/// <summary>
+/// A.videoMemory: a graphics card with 8 GB of video memory or less. A game that needs more moves the rest over the PCIe
+/// link into the PC's memory. On a link with few lanes (variant "slowLink") or with little memory (variant "memory") that
+/// ends in stutter, so it is worth keeping the textures below the limit. Never a problem: it only concerns games that need
+/// more, and the first step is a game setting.
+/// </summary>
+public sealed class VideoMemoryCheck : IPhysicalHardwareCheck
+{
+    public const string Id = "A.videoMemory";
+    public IReadOnlyList<string> DocIds => [Id];
+
+    public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
+    {
+        var rule = c.Gpu.VideoMemory;
+        // Windows reports a little less than the size on the box.
+        static bool AtMost(long bytes, double gb) => bytes <= (gb + 0.5) * (1L << 30);
+        foreach (var g in p.Gpus?.Where(g => g.Kind == GpuKind.Discrete) ?? [])
+        {
+            var small = g.VramBytes is { } vram ? AtMost(vram, rule.LimitGb) : (bool?)null;
+            var (card, slot) = (g.CardLink, g.PlatformPortLink);
+            // Lanes as they run; the generation as card and slot allow, because the current one drops at idle.
+            var lanes = card?.CurrentWidth is > 0 ? card.CurrentWidth : card?.MaxWidth;
+            var gen = card?.MaxGen is { } cardGen && slot?.MaxGen is { } slotGen ? Math.Min(cardGen, slotGen) : (int?)null;
+            var slowLink = lanes is null ? null : lanes > rule.MaxLanes ? false
+                // One of the two alone can show that the link is slow, not that it is fast.
+                : (card?.MaxGen ?? int.MaxValue) <= rule.MaxGen || (slot?.MaxGen ?? int.MaxValue) <= rule.MaxGen ? true
+                // Many boards do not report the slot, but a link that runs that fast right now shows it.
+                : gen is null && !(card?.CurrentGen > rule.MaxGen) ? null : (bool?)false;
+            var littleMemory = p.Memory is { } memory ? AtMost(memory.TotalBytes, rule.SystemMemoryGb) : (bool?)null;
+
+            var (status, variant) = small switch
+            {
+                null => (FindingStatus.Unknown, null),
+                false => (FindingStatus.Ok, "enough"),
+                _ when slowLink == true => (FindingStatus.Info, "slowLink"),
+                _ when littleMemory == true => (FindingStatus.Info, "memory"),
+                _ when slowLink is null || littleMemory is null => (FindingStatus.Unknown, null),
+                _ => (FindingStatus.Ok, (string?)null),
+            };
+            var size = g.VramBytes is { } v ? RebarCheck.FormatBytes(v) : "";
+            yield return new Finding
+            {
+                Id = Id,
+                InstanceKey = g.PnpDeviceId,
+                Subject = g.Name,
+                Kind = FindingKind.Advisor,
+                Status = status,
+                Variant = variant,
+                Impact = variant == "slowLink" ? 3 : 2,
+                Effects = [Effect.Lows, Effect.Stutter],
+                Facts =
+                [
+                    new("fact.gpu", g.Name),
+                    new("fact.vram", size.Length > 0 ? size : "@unknown"),
+                    new("fact.cardMaxLink", PcieLink.Format(card?.MaxGen, card?.MaxWidth)),
+                    new("fact.slotMaxLink", PcieLink.Format(slot?.MaxGen, slot?.MaxWidth)),
+                    new("fact.ramTotal", p.Memory is { } m ? RebarCheck.FormatBytes(m.TotalBytes) : "@unknown"),
+                ],
+                Params = new Dictionary<string, string>
+                {
+                    ["gpu"] = g.Name,
+                    ["vram"] = size,
+                    ["lanes"] = lanes?.ToString() ?? "",
+                    ["gen"] = gen?.ToString() ?? "",
+                    ["memory"] = p.Memory is { } total ? RebarCheck.FormatBytes(total.TotalBytes) : "",
+                    ["littleMemory"] = littleMemory == true ? "yes" : "",
+                    // A slot of an older generation than the card's holds it back: a board question, on a desktop only.
+                    ["olderSlot"] = !p.IsLaptop && slot?.MaxGen < card?.MaxGen ? "yes" : "",
+                    ["laptop"] = p.IsLaptop ? "yes" : "",
+                },
             };
         }
     }

@@ -61,6 +61,9 @@ public sealed record HardwareExtras
 
     /// <summary>Last throttle check under load (F23), saved by the Health page. Null = never measured.</summary>
     public Tools.ThrottleResult? LastThrottle { get; init; }
+
+    /// <summary>The throttle check before <see cref="LastThrottle"/>, to compare with (after cleaning the fans, say).</summary>
+    public Tools.ThrottleResult? PreviousThrottle { get; init; }
 }
 
 /// <summary>A physical network adapter with its driver keywords (class key under {4d36e972-e325-11ce-bfc1-08002be10318}).</summary>

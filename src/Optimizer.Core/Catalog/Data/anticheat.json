@@ -19,6 +19,12 @@
         "hvci",
         "iommu"
       ],
+      "boardFirmware": {
+        "_comment": "Boards whose firmware claimed DMA protection without starting the IOMMU (CVE-2025-11901, 14302, 14303, 14304). Vanguard restricts PCs with it until the BIOS is updated. The makers' lists name the models; the BIOS date is only a hint, so this is a note.",
+        "vendors": [ "ASUS", "Gigabyte", "MSI", "ASRock" ],
+        "before": "2025-12-01",
+        "source": "https://www.riotgames.com/en/news/vanguard-security-update-motherboard"
+      },
       "sources": [
         "https://support.riotgames.com/riot/performance/vanguard-security-requirements",
         "https://support.riotgames.com/en-us/riot/client/error-van-9003/",

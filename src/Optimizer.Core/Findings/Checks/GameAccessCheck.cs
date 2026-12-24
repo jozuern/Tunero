@@ -67,11 +67,18 @@ public sealed class GameAccessCheck : IFindingCheck
             // VbsStatus < 0: Win32_DeviceGuard could not be read, so memory integrity is unknown, not off.
             "hvci" => fw.VbsStatus < 0 ? TriState.Unknown : fw.HvciRunning ? TriState.Yes : TriState.No,
             "vbs" => fw.VbsStatus switch { 2 => TriState.Yes, < 0 => TriState.Unknown, _ => TriState.No },
-            // Kernel DMA protection proves the IOMMU is on; its absence does not prove it is off.
-            "iommu" => fw.DmaProtectionAvailable ? TriState.Yes : TriState.Unknown,
+            "iommu" => fw.Iommu,
             _ => TriState.Unknown,
         };
     }
+
+    /// <summary>
+    /// An installed anti-cheat that restricts boards of this maker until the BIOS is updated, and a BIOS from before the
+    /// makers fixed it. The maker's own list names the models, so this is only a hint. Not for laptops: the lists are about boards.
+    /// </summary>
+    private static bool BoardFirmwareOutdated(HardwareProfile p, AntiCheatSignature sig, CatalogData c) =>
+        !p.IsLaptop && sig.BoardFirmware is { } rule && p.Firmware?.BiosDate < rule.Before &&
+        c.Bios.NormalizeVendor(p.Firmware.BoardManufacturer) is { } vendor && rule.Vendors.Contains(vendor);
 
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
@@ -121,6 +128,9 @@ public sealed class GameAccessCheck : IFindingCheck
         // Not a missing security feature, but the anti-cheat does not start either until the driver is updated or gone.
         var oldPawnIo = installed.Any(a => a.Id == "faceit") ? OldPawnIo(p) : null;
         if (oldPawnIo is not null && status is FindingStatus.Ok or FindingStatus.Info) (status, variant) = (FindingStatus.Info, "pawnIo");
+        // Everything looks on, and the game can still refuse to start.
+        var boardFirmware = signatures.Any(x => BoardFirmwareOutdated(p, x.Sig!, c));
+        if (boardFirmware && status == FindingStatus.Ok) (status, variant) = (FindingStatus.Info, "boardFirmware");
         if (status == FindingStatus.Ok && installed.Count == 0) variant = "none"; // no anti-cheat installed, baseline on
 
         var parameters = new Dictionary<string, string>
@@ -128,6 +138,9 @@ public sealed class GameAccessCheck : IFindingCheck
             ["antiCheats"] = string.Join(", ", installed.Select(a => a.DisplayName)),
             ["mbr"] = fw?.SystemDiskPartitionStyle == PartitionStyle.Mbr ? "yes" : "",
             ["pawnIo"] = oldPawnIo ?? "",
+            ["boardFirmware"] = boardFirmware ? "yes" : "",
+            ["board"] = fw?.Board ?? "",
+            ["biosDate"] = fw?.BiosDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? "",
         };
         foreach (var (presence, sig) in signatures)
         {
@@ -136,6 +149,8 @@ public sealed class GameAccessCheck : IFindingCheck
             if (!sig!.Verified) parameters[$"unverified_{presence.Id}"] = "yes";
         }
         AddSteps(parameters, missingRequired.Keys, missingSometimes.Keys, signatures.SelectMany(x => x.Sig!.Required), signatures.SelectMany(x => x.Sig!.Sometimes), p);
+        // A new BIOS can make Windows ask for the recovery key like a changed setting.
+        if (boardFirmware) parameters["biosStep"] = "yes";
 
         yield return new Finding
         {
@@ -153,12 +168,13 @@ public sealed class GameAccessCheck : IFindingCheck
                 new("fact.tpmReady", fw is null ? "@unknown" : Tri(fw.TpmReady)),
                 new("fact.vbs", fw is null ? "@unknown" : fw.VbsStatus switch { 2 => "@running", 1 => "@configured", 0 => "@off", _ => "@unknown" }),
                 new("fact.hvci", fw is null || fw.VbsStatus < 0 ? "@unknown" : fw.HvciRunning ? "@running" : "@off"),
-                new("fact.iommu", fw is null ? "@unknown" : fw.DmaProtectionAvailable ? "@available" : "@unknown"),
+                new("fact.iommu", fw?.Iommu switch { TriState.Yes => "@available", TriState.No => "@iommuOff", _ => "@unknown" }),
                 new("fact.systemDiskStyle", FactValues.PartitionStyle(fw?.SystemDiskPartitionStyle)),
                 new("fact.antiCheats", p.Software is null ? "@unknown" : installed.Count == 0 ? "@none" : string.Join(", ", installed.Select(a => a.DisplayName))),
                 // The installed ones first, then the others: the answer before an install or an event on a borrowed PC.
                 .. c.AntiCheat.AntiCheats.OrderByDescending(a => installed.Any(i => i.Id == a.Id)).Select(a => Readiness(fw, a)),
                 .. oldPawnIo is null ? (Fact[])[] : [new("fact.pawnIo", oldPawnIo)],
+                .. boardFirmware ? [new Fact("fact.bios", FactValues.Bios(fw))] : (Fact[])[],
                 .. missingRequired.Select(kv => new Fact($"fact.required.{kv.Key}", string.Join(", ", kv.Value))),
                 .. missingSometimes.Select(kv => new Fact($"fact.sometimes.{kv.Key}", string.Join(", ", kv.Value))),
             ],

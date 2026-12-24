@@ -11,6 +11,9 @@ Everything your games always need is on. In some games, modes or accounts, {{ant
 ::: variant pawnIo
 FACEIT is installed and so is an old version of the sensor driver PawnIO ({{pawnIo}}), which FACEIT blocked. Update or remove the driver before a match.
 :::
+::: variant boardFirmware
+Everything is on, but the BIOS of your {{board}} is from before December 2025. Riot Vanguard blocks some boards until their BIOS is updated.
+:::
 ::: variant baseline
 Off or missing on this PC: {{missing}}. Games with strict anti-cheats (Valorant, FACEIT, Battlefield 6, Call of Duty) will not start.
 :::
@@ -33,6 +36,9 @@ Several current anti-cheats only allow play on PCs with a verified boot chain. I
 The list above has a row for every anti-cheat we know, the installed ones first. "Ready" means that everything it always requires is on as far as Windows reports it. The makers can change their requirements at any time.
 
 **Riot Vanguard** (Riot games) requires TPM 2.0 and Secure Boot [2][3]. Depending on the PC it can also ask for memory integrity (HVCI) and IOMMU before a game starts [1]. When Vanguard reports VAN: RESTRICTION, it needs the firmware TPM (Intel PTT or AMD fTPM); a separate TPM module is not enough there [3].
+::: if boardFirmware
+In December 2025 Riot described a fault in the firmware of some ASUS, Gigabyte, MSI and ASRock boards: they reported DMA protection as active although the IOMMU was not started correctly. Windows then shows everything as on, and Vanguard still blocks the game until the BIOS is updated [18]. Your BIOS is from {{biosDate}}, before the makers' fixes. Whether your model is affected is in the maker's list, so this is only a note.
+:::
 
 **FACEIT** requires UEFI boot, TPM 2.0 and Secure Boot from all players since 25 November 2025 [4]. IOMMU together with virtualization-based security (VBS) is enforced in waves, already for many players and for everyone above 3,000 Elo [4][5]. Some players are also asked to turn on memory integrity [6].
 
@@ -47,9 +53,12 @@ The service name we use to detect Javelin is not confirmed yet, so this entry is
 :::
 
 ## How we detected it
-We read the firmware type (UEFI or legacy), the Secure Boot state, the TPM version, the state of virtualization-based security and memory integrity (`Win32_DeviceGuard`) [14], IOMMU support (the DMA protection that Windows reports for virtualization-based security) [14] and the system disk's partition style. Installed anti-cheats are recognized by their service and driver registration, so Vanguard is also found in on-demand mode. IOMMU can be on without Windows reporting DMA protection, so "unknown" there is not a problem. When Windows cannot report the state of virtualization-based security, memory integrity counts as unknown, not as off. The same goes for the anti-cheats when the installed software could not be read.
+We read the firmware type (UEFI or legacy), the Secure Boot state, the TPM version, the state of virtualization-based security and memory integrity (`Win32_DeviceGuard`) [14], the IOMMU (the DMA protection that Windows reports for virtualization-based security [14], and the table in which the firmware lists its IOMMUs [19]) and the system disk's partition style. Installed anti-cheats are recognized by their service and driver registration, so Vanguard is also found in on-demand mode. Without DMA protection and without that table, Windows has no IOMMU to use: on a processor that has one, it is then off in the BIOS or the board does not offer it. In a virtual machine and for other processors it stays "unknown", which is not a problem. When Windows cannot report the state of virtualization-based security, memory integrity counts as unknown, not as off. The same goes for the anti-cheats when the installed software could not be read.
 
 ## How to fix
+::: if boardFirmware
+**Board BIOS:** only if Vanguard shows a restriction, or if you want to be on the safe side: install the newest BIOS from the support page of your {{board}}. Afterwards check that IOMMU, Secure Boot and TPM are still on, because an update can reset the settings [20].
+:::
 ::: if pawnIo
 1. **PawnIO:** update it to 2.1.0 or newer on the Install & update page, or remove it under Settings > Apps > Installed apps, then restart. Start FACEIT's anti-cheat once before a match to see whether it accepts the driver [17]. The steps below are only for missing security features.
 :::
@@ -140,3 +149,6 @@ Run the scan again. Each required item should show "Yes" or "Running", TPM shoul
 15. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 16. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
 17. https://github.com/namazso/PawnIO.Setup/issues/1
+18. https://www.riotgames.com/en/news/vanguard-security-update-motherboard
+19. https://docs.kernel.org/arch/x86/iommu.html
+20. https://support.riotgames.com/en-us/riot/support-tools/enabling-iommu

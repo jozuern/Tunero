@@ -80,6 +80,29 @@ public class HardwareReportTests
         Assert.DoesNotContain(" / ", item.Value);
     }
 
+    /// <summary>The facts behind the newer checks are on the page too, each under a plain label and with a word when it is unknown.</summary>
+    [Fact]
+    public void ShowsUsableMemoryColorFormatIommuAndDriveFirmware()
+    {
+        var firmware = new FirmwareInfo(true, TriState.Yes, TriState.Yes, "2.0", TriState.Yes, 2, true, false, true, false, "AMI", "1816", null, "ASUS", "B850", PartitionStyle.Gpt) { Iommu = TriState.No };
+        var disk = new PhysicalDisk(0, "Samsung SSD 990 PRO 1TB", DiskMedia.Ssd, DiskBus.Nvme, 1_000_000_000_000, DiskHealthStatus.Healthy, false) { FirmwareVersion = "8B2QJXD7" };
+        var profile = new HardwareProfile
+        {
+            Os = Os, Firmware = firmware, Storage = new StorageInfo([disk], []),
+            Memory = new MemoryInfo(32L << 30, []) { UsableBytes = 16L << 30 },
+            Displays = [Display("LG OLED") with { Color = new ColorFormat(ColorEncoding.YCbCr420, 10) }],
+        };
+        var items = HardwareReport.Build(profile, Loc.Instance).SelectMany(s => s.Items).ToList();
+        string Text(string key) => Optimizer.Core.Docs.Labels.Current.Get(Loc.Instance.Language, key);
+        string ValueOf(string key) => Assert.Single(items, i => i.Label == Text(key)).Value;
+        Assert.Equal("16 GB", ValueOf("hw.usable"));
+        Assert.Contains("4:2:0", ValueOf("hw.colorFormat"));
+        Assert.Equal(Text("value.iommuOff"), ValueOf("hw.iommu"));
+        Assert.Contains("8B2QJXD7", items.Single(i => i.Label == disk.FriendlyName).Detail);
+        var unread = HardwareReport.Build(new HardwareProfile { Os = Os, Memory = new MemoryInfo(32L << 30, []), Displays = [Display("LG OLED")] }, Loc.Instance).SelectMany(s => s.Items).ToList();
+        Assert.All(new[] { "hw.usable", "hw.colorFormat" }, key => Assert.Equal(Text("value.unknown"), unread.Single(i => i.Label == Text(key)).Value));
+    }
+
     /// <summary>The plan's processor tuning values sit with the technical rows, so the everyday list stays readable.</summary>
     [Fact]
     public void PowerTuningRowsAreTechnical()

@@ -28,6 +28,8 @@ public sealed class CatalogData
     public required BiosCatalog Bios { get; init; }
     public required SystemsCatalog Systems { get; init; }
     public required StorageCatalog Storage { get; init; }
+    public required SsdFirmwareCatalog SsdFirmware { get; init; }
+    public required KnownIssueCatalog KnownIssues { get; init; }
     public required ExtrasCatalog Extras { get; init; }
     public required GameCatalog Games { get; init; }
     public required Debloat.AppxCatalog Appx { get; init; }
@@ -57,6 +59,8 @@ public sealed class CatalogData
         Bios = Read<BiosCatalog>("bios.json"),
         Systems = Read<SystemsCatalog>("systems.json"),
         Storage = Read<StorageCatalog>("storage.json"),
+        SsdFirmware = Read<SsdFirmwareCatalog>("ssdfirmware.json"),
+        KnownIssues = Read<KnownIssueCatalog>("knownissues.json"),
         Extras = Read<ExtrasCatalog>("extras.json"),
         Games = Read<GameCatalog>("games.json"),
         NotIncluded = Read<NotIncludedCatalog>("notincluded.json"),
@@ -97,6 +101,26 @@ public sealed class GpuCatalog
     public List<string> BasicPatterns { get; init; } = [];
     public List<string> OnCardSwitchVendors { get; init; } = [];
     public List<RebarRule> Rebar { get; init; } = [];
+    public required PcieLinkRule PcieLink { get; init; }
+    public required VideoMemoryRule VideoMemory { get; init; }
+    public List<string> Sources { get; init; } = [];
+}
+
+/// <summary>A.pcieLink: the bandwidths (<see cref="Hardware.PcieLink.Bandwidth"/>) from which fewer lanes cost next to nothing, and up to which they are a problem.</summary>
+public sealed class PcieLinkRule
+{
+    public int Full { get; init; }
+    public int Low { get; init; }
+    public List<string> Sources { get; init; } = [];
+}
+
+/// <summary>A.videoMemory: how little video memory, how slow a link and how little memory make a game that needs more stutter.</summary>
+public sealed class VideoMemoryRule
+{
+    public double LimitGb { get; init; }
+    public int MaxLanes { get; init; }
+    public int MaxGen { get; init; }
+    public double SystemMemoryGb { get; init; }
     public List<string> Sources { get; init; } = [];
 }
 
@@ -134,6 +158,15 @@ public sealed class MicrocodeRule
 public sealed class RamCatalog
 {
     public List<RamDecoder> Decoders { get; init; } = [];
+
+    /// <summary>Part numbers of modules without a faster profile: no hint to compare them with their sticker.</summary>
+    public List<string> PlainModules { get; init; } = [];
+
+    /// <summary>Per memory type the standard speeds a faster kit falls back to while its profile is off.</summary>
+    public Dictionary<string, List<int>> BaseSpeeds { get; init; } = [];
+
+    /// <summary>A.usableMemory: the part of the installed memory, and the least amount, that is worth a result when Windows cannot use it.</summary>
+    public required UnusableMemoryRule Unusable { get; init; }
     public List<string> ChannelPatterns { get; init; } = [];
     public double SpeedToleranceFraction { get; init; } = 0.03;
 
@@ -151,6 +184,12 @@ public sealed class RamCatalog
 
     /// <summary>Intel platforms where most chipsets cannot run memory above the processor's specification (A.xmp "intelLocked").</summary>
     public IntelLockedMemory? IntelLocked { get; init; }
+}
+
+public sealed class UnusableMemoryRule
+{
+    public double Fraction { get; init; }
+    public double MinGb { get; init; }
 }
 
 public sealed class FourDimmRule
@@ -197,6 +236,9 @@ public sealed class RamDecoder
     public string Brand { get; init; } = "";
     public string Regex { get; init; } = "";
     public int Multiplier { get; init; } = 1;
+
+    /// <summary>A standard module without an XMP or EXPO profile: running slower is not a profile that is off.</summary>
+    public bool Jedec { get; init; }
 }
 
 public sealed class AntiCheatCatalog
@@ -217,7 +259,20 @@ public sealed class AntiCheatSignature
 
     /// <summary>Features required only in some modes or rollout waves.</summary>
     public List<string> Sometimes { get; init; } = [];
+
+    /// <summary>Boards the anti-cheat restricts until their BIOS is updated.</summary>
+    public BoardFirmwareRule? BoardFirmware { get; init; }
     public List<string> Sources { get; init; } = [];
+}
+
+public sealed class BoardFirmwareRule
+{
+    /// <summary>Board makers as <see cref="BiosCatalog.NormalizeVendor"/> names them.</summary>
+    public List<string> Vendors { get; init; } = [];
+
+    /// <summary>A BIOS from before this day can have the fault.</summary>
+    public DateTime Before { get; init; }
+    public string Source { get; init; } = "";
 }
 
 public sealed class BiosCatalog
@@ -253,9 +308,112 @@ public sealed class StorageCatalog
 {
     public List<string> SmrModels { get; init; } = [];
     public double LowFreeSpaceFraction { get; init; } = 0.10;
+    public required NvmeHeatRule NvmeHeat { get; init; }
     public List<string> Sources { get; init; } = [];
 
     public bool IsSmr(string model) => SmrModels.Any(m => model.Contains(m, StringComparison.OrdinalIgnoreCase));
+}
+
+/// <summary>F28: minutes over an NVMe drive's life above its own limits from which better cooling is suggested.</summary>
+public sealed class NvmeHeatRule
+{
+    public int WarningMinutes { get; init; }
+    public int CriticalMinutes { get; init; }
+}
+
+/// <summary>How the affected versions of a listed fault are known. Derived: concluded, so the result is a note and never a problem.</summary>
+public enum VersionBasis { Vendor, Reported, Derived }
+
+/// <summary>A.ssdFirmware (ssdfirmware.json).</summary>
+public sealed class SsdFirmwareCatalog
+{
+    /// <summary>The day the list was last compared with its sources, shown on the page.</summary>
+    public string Checked { get; init; } = "";
+    public List<SsdFirmwareRule> Rules { get; init; } = [];
+
+    /// <summary>The rules for a drive, whatever firmware it runs.</summary>
+    public IEnumerable<SsdFirmwareRule> For(Hardware.PhysicalDisk disk) =>
+        Rules.Where(r => RegexCache.Get(r.Model) is var model && (model.IsMatch(disk.Model.Trim()) || model.IsMatch(disk.FriendlyName.Trim())));
+}
+
+public enum SsdFaultSeverity { Failure, Wear, DataErrors, Crash, Hang }
+
+public sealed class SsdFirmwareRule : IBilingual
+{
+    public string Model { get; init; } = "";
+    public List<string> Bad { get; init; } = [];
+    public string Fixed { get; init; } = "";
+    public string? Current { get; init; }
+    public SsdFaultSeverity Severity { get; init; }
+    public VersionBasis Basis { get; init; }
+
+    /// <summary>The maker calls the update optional: a note.</summary>
+    public bool Optional { get; init; }
+    public int? MinWindowsBuild { get; init; }
+    public string En { get; init; } = "";
+    public string De { get; init; } = "";
+    public string Tool { get; init; } = "";
+    public string ToolUrl { get; init; } = "";
+
+    /// <summary>For maintainers: how the versions are known.</summary>
+    public string? Note { get; init; }
+    public List<string> Sources { get; init; } = [];
+}
+
+/// <summary>A.knownFaults (knownissues.json).</summary>
+public sealed class KnownIssueCatalog
+{
+    /// <summary>The day the list was last compared with its sources, shown on the page.</summary>
+    public string Checked { get; init; } = "";
+
+    /// <summary>Where a vendor's current version is offered.</summary>
+    public Dictionary<string, string> Downloads { get; init; } = [];
+
+    /// <summary>AMD's software versions and the driver numbers Windows shows for them.</summary>
+    public Dictionary<string, List<string>> AmdDriverVersions { get; init; } = [];
+    public List<KnownIssue> Issues { get; init; } = [];
+}
+
+public enum KnownIssueKind { GraphicsDriver, Bios }
+
+public sealed class KnownIssue : IBilingual
+{
+    public string Id { get; init; } = "";
+    public string Vendor { get; init; } = "";
+    public KnownIssueKind Kind { get; init; }
+    public KnownIssueConditions Affected { get; init; } = new();
+    public string Fixed { get; init; } = "";
+    public string? Recommended { get; init; }
+    public VersionBasis Basis { get; init; }
+
+    /// <summary>1 (cosmetic) to 4 (wear, heat or crashes for many).</summary>
+    public int Impact { get; init; }
+    public List<string> Effects { get; init; } = [];
+    public string En { get; init; } = "";
+    public string De { get; init; } = "";
+
+    /// <summary>For maintainers: how the versions are known.</summary>
+    public string? Note { get; init; }
+    public List<string> Sources { get; init; } = [];
+}
+
+/// <summary>What has to be true for a listed fault to concern a PC; all of it (knownissues.json explains each one).</summary>
+public sealed class KnownIssueConditions
+{
+    public List<string> Versions { get; init; } = [];
+    public string? From { get; init; }
+    public string? Below { get; init; }
+    public List<int> WindowsBuilds { get; init; } = [];
+    public int MinUpdateRevision { get; init; }
+    public string? GpuPattern { get; init; }
+    public string? DoubtfulGpus { get; init; }
+    public string? SystemPattern { get; init; }
+    public bool LaptopOnly { get; init; }
+    public string? BiosPattern { get; init; }
+    public List<string> Programs { get; init; } = [];
+    public string? Connection { get; init; }
+    public bool Hdr { get; init; }
+    public int MinDisplays { get; init; }
 }
 
 public sealed class ExtrasCatalog

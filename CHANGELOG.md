@@ -17,6 +17,8 @@
 - **Benchmark:** a run starts 5 to 20 seconds after the button or with a key in the game, and also shows 0.1 % lows, spikes, delay and what sets the pace: graphics card, frame limit or V-Sync.
 - **Benchmark sets** per game with a name, driver, Windows version, display and active changes; any two compare.
 - **Protection** on the Overview: virus protection, firewall, User Account Control, missing or paused updates, risky Defender exclusions, the recovery environment, unusual autostart entries and remote control programs.
+- **Known faults:** drivers, BIOS versions and SSD firmware with a fault the maker confirmed, and the version that fixes it.
+- **Memory and graphics card:** installed memory Windows cannot use, and graphics cards whose 8 GB run out where the link or the PC's memory is small.
 
 ### Changed
 
@@ -37,6 +39,7 @@
 - **Profiles:** Older PC up to 8 GB without a graphics card, Office for desktops without a graphics card and without games.
 - **Benchmark results** say how large the real difference very likely is. Saved comparisons can get another verdict: the old rule was wrong in 1 of 10 cases with three runs.
 - **Leftovers of other tweak tools:** 59 settings are checked instead of one, each with what it does; most go back to the Windows default in one change you can undo.
+- **Hardware checks look closer:** a monitor that is only fast at a low resolution, a laptop charger that is too weak, an NVMe drive that overheats, and many more memory brands. 8 lanes of PCIe 5.0 are no problem anymore.
 
 ### Fixed
 

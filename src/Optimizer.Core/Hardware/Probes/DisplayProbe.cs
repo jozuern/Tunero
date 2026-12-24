@@ -88,7 +88,7 @@ public static class DisplayProbe
             };
             Native.DisplayConfigGetDeviceInfo(ref adapterName);
 
-            var (hdrSupported, hdrEnabled) = ReadHdr(tgt.adapterId, tgt.id);
+            var (hdrSupported, hdrEnabled, color) = ReadColor(tgt.adapterId, tgt.id);
 
             int width = 0, height = 0;
             var primary = false;
@@ -126,30 +126,39 @@ public static class DisplayProbe
                 null,
                 hdrSupported,
                 hdrEnabled,
-                edid) { IsPrimary = primary });
+                edid) { IsPrimary = primary, Color = color });
         }
         return result;
     }
 
     /// <summary>
-    /// HDR supported and on. The second version of the query (24H2 and later) names HDR itself; the first one only knows
+    /// HDR supported and on, and the color format sent to the display. The second version of the query (24H2 and later) names HDR itself; the first one only knows
     /// "advanced color", which also covers an SDR display with Auto Color Management (wide color gamut) on, so there an
     /// active advanced color counts as HDR only when wide color is not what is enforced (bit 2), and "supported" stays approximate.
     /// </summary>
-    private static (bool Supported, bool Enabled) ReadHdr(Native.LUID adapter, uint target)
+    private static (bool HdrSupported, bool HdrEnabled, ColorFormat? Color) ReadColor(Native.LUID adapter, uint target)
     {
         var info2 = new Native.DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2
         {
             header = Header(Native.DeviceInfoGetAdvancedColorInfo2, Marshal.SizeOf<Native.DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2>(), adapter, target),
         };
         if (Native.DisplayConfigGetDeviceInfo(ref info2) == 0)
-            return HdrFromInfo2(info2.value, info2.activeColorMode);
+        {
+            var (supported, enabled) = HdrFromInfo2(info2.value, info2.activeColorMode);
+            return (supported, enabled, Color(info2.colorEncoding, info2.bitsPerColorChannel));
+        }
         var info = new Native.DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO
         {
             header = Header(Native.DeviceInfoGetAdvancedColorInfo, Marshal.SizeOf<Native.DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO>(), adapter, target),
         };
-        return Native.DisplayConfigGetDeviceInfo(ref info) == 0 ? HdrFromInfo1(info.value) : (false, false);
+        if (Native.DisplayConfigGetDeviceInfo(ref info) != 0) return (false, false, null);
+        var hdr = HdrFromInfo1(info.value);
+        return (hdr.Supported, hdr.Enabled, Color(info.colorEncoding, info.bitsPerColorChannel));
     }
+
+    /// <summary>Null for a value Windows does not define, and for 0 bits, which means that the driver did not say.</summary>
+    internal static ColorFormat? Color(uint encoding, uint bits) =>
+        encoding <= (uint)ColorEncoding.Intensity && bits is > 0 and <= 16 ? new ColorFormat((ColorEncoding)encoding, (int)bits) : null;
 
     /// <summary>DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2: bit 4 highDynamicRangeSupported, and the active color mode is HDR.</summary>
     public static (bool Supported, bool Enabled) HdrFromInfo2(uint value, uint activeColorMode) =>
@@ -204,7 +213,10 @@ public static class DisplayProbe
         return Reg.HklmValue($@"SYSTEM\CurrentControlSet\Enum\{instance}\Device Parameters", "EDID") is byte[] edid ? ParseEdid(edid) : null;
     }
 
-    /// <summary>EDID 1.x base block: manufacturer, product, name descriptor, range limits, preferred timing.</summary>
+    /// <summary>
+    /// EDID 1.x: manufacturer, product, name, range limits and preferred timing of the base block, and the modes the base
+    /// and extension blocks list (<see cref="EdidTimings"/>).
+    /// </summary>
     public static EdidInfo? ParseEdid(byte[] e)
     {
         if (e.Length < 128 || e[0] != 0x00 || e[1] != 0xFF || e[7] != 0x00) return null;
@@ -244,6 +256,9 @@ public static class DisplayProbe
         }
         // Byte 18/19 = EDID version/revision; byte 24 bit 0 means "continuous frequency" only in EDID 1.4.
         var continuous = e[18] == 1 && e[19] >= 4 && (e[24] & 0x01) != 0;
-        return new EdidInfo(mfg, product, name, minV, maxV, prefW, prefH, prefHz) { ContinuousFrequency = continuous };
+        return new EdidInfo(mfg, product, name, minV, maxV, prefW, prefH, prefHz)
+        {
+            ContinuousFrequency = continuous, Timings = EdidTimings.Read(e, out var missing), ExtensionsMissing = missing,
+        };
     }
 }

@@ -262,7 +262,7 @@ public class ResultPagesTests
     private static HardwareProfile Access(Func<FirmwareInfo, FirmwareInfo> firmware, bool virtualization = true, params string[] antiCheats) => new()
     {
         Os = TestData.Os(),
-        Firmware = firmware(TestData.Firmware() with { HvciRunning = true }) with { SystemDriveEncryption = DriveEncryption.On },
+        Firmware = firmware(TestData.Firmware() with { HvciRunning = true, BiosDate = new DateTime(2026, 2, 1) }) with { SystemDriveEncryption = DriveEncryption.On },
         Software = new SoftwareInfo(antiCheats.Select(id => new AntiCheatPresence(id, id, ["x"])).ToList(), [], []),
         Extras = new HardwareExtras { Virtualization = new VirtualizationInfo(false, true, virtualization) },
     };
@@ -326,6 +326,19 @@ public class ResultPagesTests
         Assert.Contains("**TPM 2.0 (could not be read):**", en, StringComparison.Ordinal);
         Assert.Contains("**TPM 2.0 (nicht lesbar):**", de, StringComparison.Ordinal);
         Assert.DoesNotContain("**Secure Boot", en, StringComparison.Ordinal);
+    }
+
+    /// <summary>A BIOS update is the fix for a board Vanguard may block: the recovery key comes with it, and nothing is to be turned on.</summary>
+    [Fact]
+    public void AnOldBoardBiosBringsTheRecoveryKeyStep()
+    {
+        var (f, en, de) = AccessPage(Access(fw => fw with { BiosDate = new DateTime(2025, 6, 1) }, antiCheats: "vanguard"));
+        Assert.Equal((FindingStatus.Info, "boardFirmware"), (f.Status, f.Variant));
+        Assert.Contains("**Board BIOS:**", en, StringComparison.Ordinal);
+        Assert.Contains("**Check your recovery key first.**", en, StringComparison.Ordinal);
+        Assert.DoesNotContain("BitLocker step below", en, StringComparison.Ordinal);
+        Assert.DoesNotContain("BitLocker-Schritt unten", de, StringComparison.Ordinal);
+        Assert.DoesNotContain("Missing on this PC", en, StringComparison.Ordinal);
     }
 
     /// <summary>Everything is on: nothing to do, and no list of things to turn on.</summary>

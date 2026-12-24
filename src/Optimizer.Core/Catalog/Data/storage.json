@@ -9,6 +9,11 @@
     "HDWD240", "HDWD260", "HDWL110", "HDWL120"
   ],
   "lowFreeSpaceFraction": 0.10,
+  "nvmeHeat": {
+    "_comment": "F28: minutes over the life of an NVMe drive at or above its own warning and critical temperature (NVME_HEALTH_INFO_LOG) from which the page suggests better cooling. Our own choice: an hour above the critical one, or ten hours above the warning one, is more than a hot afternoon.",
+    "warningMinutes": 600,
+    "criticalMinutes": 60
+  },
   "sources": [
     "https://www.westerndigital.com/products/internal-drives/wd-blue-desktop-sata-hdd?sku=WD40EZAZ",
     "https://www.westerndigital.com/products/internal-drives/wd-blue-mobile-sata-hdd?sku=WD20SPZX",

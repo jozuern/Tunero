@@ -30,7 +30,8 @@ impact 0 to 5 only as far as the evidence goes.
 
 ## Next candidates, ranked
 
-None of these is in the app yet (checked 2026-12-17).
+Checked 2026-12-23: 1, 2, 6 and 7 are in the app since 2.0 (A.pcieLink, A.videoMemory, A.knownFaults; of 7 without the
+inpoutx64 driver), the others are not.
 
 1. **A.pcieLink by bandwidth.** Judge generation times width: Gen 5 x8 or Gen 4 x16 costs about 1 % on an RTX 5090,
    Gen 3 x16 2 to 4 %, Gen 4 x4 6 to 11 % [15][16]. Today a Gen 5 card in a Gen 5 x8 slot is a Problem with impact 2.

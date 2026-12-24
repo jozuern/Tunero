@@ -165,8 +165,16 @@ public class RamTests
         Assert.Equal(FindingStatus.Ok, new XmpCheck().Evaluate(Profile(Module("ChannelA-DIMM2", "BANK 1", 3200), Module("ChannelB-DIMM2", "BANK 3", 3200)), CatalogData.Current).Single().Status);
 
     [Fact]
-    public void XmpUnknownPartIsUnknown() =>
-        Assert.Equal(FindingStatus.Unknown, new XmpCheck().Evaluate(Profile(Module("A", "B", 2400, "XYZ123")), CatalogData.Current).Single().Status);
+    public void XmpUnknownPartIsUnknown()
+    {
+        Assert.Equal(FindingStatus.Unknown, new XmpCheck().Evaluate(Profile(Module("A", "B", 2933, "XYZ123")), CatalogData.Current).Single().Status);
+        // At exactly a standard speed the profile may be off: a hint to compare with the sticker, but not for a module that has none.
+        var hint = new XmpCheck().Evaluate(Profile(Module("A", "B", 2400, "XYZ123")), CatalogData.Current).Single();
+        Assert.Equal((FindingStatus.Info, "baseSpeed"), (hint.Status, hint.Variant));
+        FindingAssert.AssertRenders(hint);
+        Assert.Equal(FindingStatus.Unknown, new XmpCheck().Evaluate(Profile(Module("A", "B", 2400, "M378A1K43CB2-CRC")), CatalogData.Current).Single().Status);
+        Assert.Equal(FindingStatus.Unknown, new XmpCheck().Evaluate(Profile(Module("A", "B", 2400, "")), CatalogData.Current).Single().Status);
+    }
 
     [Fact]
     public void DualChannelOk() =>

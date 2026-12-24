@@ -20,6 +20,20 @@
     { "vendor": "amd", "regex": "RX\\s*(4|5)\\d{2}\\b|Vega", "supported": false },
     { "vendor": "intel", "regex": "Arc(\\(TM\\))?\\s+(Pro\\s+)?[AB]\\d{2,3}", "supported": true, "critical": true }
   ],
+  "pcieLink": {
+    "_comment": "A.pcieLink judges the bandwidth of the graphics card's link: lanes times 2 to the power of (generation - 1), so x16 of PCIe 1.0 is 16, PCIe 3.0 x8 and 4.0 x4 are 32, PCIe 3.0 x16 and 4.0 x8 are 64, PCIe 4.0 x16 and 5.0 x8 are 128. TechPowerUp on a GeForce RTX 5090: about 1 % lost with PCIe 5.0 x8, about 4 % with 3.0 x16, 6 to 11 % with 4.0 x4. full: from here on fewer lanes than the card has cost next to nothing, the check passes; low: from here down it is a problem; between the two it is a note.",
+    "full": 128,
+    "low": 32,
+    "sources": [ "https://www.techpowerup.com/review/nvidia-geforce-rtx-5090-pci-express-scaling/33.html" ]
+  },
+  "videoMemory": {
+    "_comment": "A.videoMemory: a card with limitGb of video memory or less, where what does not fit takes a slow way (at most maxLanes lanes of PCIe maxGen or older) or lands in little memory (systemMemoryGb or less). TechSpot measured both with 8 GB cards.",
+    "limitGb": 8,
+    "maxLanes": 8,
+    "maxGen": 4,
+    "systemMemoryGb": 16,
+    "sources": [ "https://www.techspot.com/review/3004-nvidia-rtx-5060-ti-pcie-benchmark/", "https://www.techspot.com/review/3076-how-much-ram-2026/" ]
+  },
   "sources": [
     "https://www.nvidia.com/en-us/geforce/news/geforce-rtx-30-series-resizable-bar-support/",
     "https://www.nvidia.com/en-us/geforce/graphics-cards/compare/",
