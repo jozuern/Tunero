@@ -115,7 +115,7 @@ public sealed record ResultEntry(string Key, [property: JsonConverter(typeof(Nam
         // A measurement that is out of date says nothing about today: it is not solved because it is old.
         new(KeyOf(f), f is { Id: ThrottleCheck.Id, Variant: ThrottleCheck.Stale } ? FindingStatus.Unknown : f.Status)
         {
-            Subject = HashOf(f.Subject), Severity = f.Severity, Critical = f.Critical,
+            Subject = HashOf(f.Identity), Severity = f.Severity, Critical = f.Critical,
         };
 
     /// <summary>

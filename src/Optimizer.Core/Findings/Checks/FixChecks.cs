@@ -42,13 +42,38 @@ public static class RuntimeFixes
     private static string EarlierRefreshRateId(DisplayInfo d) => $"fix.refreshRate.{d.GdiName.TrimStart('\\', '.')}";
 
     /// <summary>
-    /// The refresh rate fix under the id an earlier version gave it, while only that id has a backup: the new rate joins that
-    /// change instead of being a second one on top, which would list the first as reset by Windows. Other fixes stay as they
-    /// are. The checks know no backups, so whoever shows or applies their fix asks here.
+    /// A fix as part of an earlier change of the same setting, while that change is in place. The refresh rate gets the id an
+    /// earlier version gave it, while only that id has a backup: a second change on top would list the first as reset by
+    /// Windows. The fixes of the global NVIDIA profile share the frame limit: as a change of its own the engine would refuse the
+    /// second one, so it joins the first, and one undo restores both. Other fixes stay as they are. The checks know no backups,
+    /// so whoever shows or applies their fix asks here.
     /// </summary>
-    public static TweakDefinition WithEarlierId(TweakDefinition fix, IEnumerable<DisplayInfo>? displays, Func<string, bool> hasBackup) =>
-        fix is { Docs: RefreshRateDoc, Actions: [DisplayModeAction mode] } && displays?.FirstOrDefault(d => d.GdiName == mode.GdiName) is { } display
-            ? RefreshRate(display, hasBackup) : fix;
+    /// <param name="resolve">The definition of a change that is in place (<see cref="TweakEngine.Resolve(string)"/>).</param>
+    public static TweakDefinition WithEarlierId(TweakDefinition fix, IEnumerable<DisplayInfo>? displays, Func<string, bool> hasBackup, Func<string, TweakDefinition?> resolve)
+    {
+        if (fix is { Docs: RefreshRateDoc, Actions: [DisplayModeAction mode] } && displays?.FirstOrDefault(d => d.GdiName == mode.GdiName) is { } display)
+            return RefreshRate(display, hasBackup);
+        if (!NvidiaGlobalIds.Contains(fix.Id)) return fix;
+        var earlier = NvidiaGlobalIds.Where(id => id != fix.Id && hasBackup(id)).Select(resolve).OfType<TweakDefinition>()
+            .FirstOrDefault(t => t.Actions.Any(a => fix.Actions.Any(n => n.TargetKey == a.TargetKey)));
+        return earlier is null ? fix : new TweakDefinition
+        {
+            Id = earlier.Id,
+            Docs = fix.Docs,
+            Category = fix.Category,
+            Impact = fix.Impact,
+            Risk = fix.Risk,
+            Preview = fix.Preview,
+            Hidden = fix.Hidden,
+            // The earlier change's other settings stay part of it, or undo would leave them out of what it lists.
+            Actions = [.. fix.Actions, .. earlier.Actions.Where(a => fix.Actions.All(n => n.TargetKey != a.TargetKey))],
+            Fixes = fix.Fixes,
+            Sources = fix.Sources,
+        };
+    }
+
+    /// <summary>The fixes that write the global NVIDIA profile. Each can write the frame rate limit.</summary>
+    private static readonly string[] NvidiaGlobalIds = ["fix.nvidiaGlobal", "fix.nvidiaGsyncSetup", "fix.nvidiaFrameCap"];
 
     public const string NvidiaGlobalDoc = "fix.nvidiaGlobal";
     public const string NvidiaFrameCapDoc = "fix.nvidiaFrameCap";

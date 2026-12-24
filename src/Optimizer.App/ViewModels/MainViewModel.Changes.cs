@@ -393,6 +393,8 @@ public sealed partial class MainViewModel
         var away = _leftAt is { } left ? _system.Now() - left : TimeSpan.Zero;
         _leftAt = null;
         if (away <= AwayBeforeRescan || _findingProblems + _advisorProblems == 0 || SetupShown || IsScanning || !CanScan()) return;
+        // The driver's own program and an uninstall are what the user may come back from: nothing of theirs from memory.
+        _state.MarkStale(StaleParts.Outside | StaleParts.Programs);
         RescanAsync(afterChange: false).Forget("rescan after coming back");
     }
 

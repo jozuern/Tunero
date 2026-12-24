@@ -18,6 +18,12 @@ public enum StaleParts
 
     /// <summary>A program came or went: the installed programs, games and anti-cheats, which a quick rescan otherwise keeps.</summary>
     Programs = 2,
+
+    /// <summary>
+    /// Another program may have changed something while the user worked in it: the settings this app keeps in memory between
+    /// quick rescans because only it writes them (the NVIDIA driver's, the list of scheduled tasks).
+    /// </summary>
+    Outside = 4,
 }
 
 /// <summary>
@@ -60,7 +66,7 @@ public sealed class HardwareScanner(CatalogData catalog)
     /// <param name="waitForBackgroundSample">
     /// False: return as soon as everything else is read and leave the 3 second CPU sample in <see cref="PendingBackgroundSample"/>.
     /// </param>
-    /// <param name="stale">With <paramref name="previous"/>: what else is out of date and read again (<see cref="StaleParts.Programs"/>).</param>
+    /// <param name="stale">With <paramref name="previous"/>: what else is out of date and read again (<see cref="StaleParts"/>).</param>
     /// <param name="sampleAfter">Other work of the app the CPU sample must not overlap (tools it started meanwhile).</param>
     public async Task<HardwareProfile> ScanAsync(IProgress<string>? progress = null, CancellationToken ct = default, HardwareProfile? previous = null,
         bool waitForBackgroundSample = true, Task? sampleAfter = null, StaleParts stale = StaleParts.None)
@@ -116,9 +122,11 @@ public sealed class HardwareScanner(CatalogData catalog)
             }
         }
 
-        if (previous is null) SystemTaskScheduler.ForgetList();
-        // The NVIDIA settings: loaded again by a full scan, kept by the quick rescan after a change (half its time)
-        if (previous is null) Actions.SystemNvidiaSettings.ForgetReads();
+        // The scheduled tasks and the NVIDIA settings: loaded again by a full scan and when another program may have changed
+        // them, kept by the quick rescan after a change of this app (the settings alone are half its time)
+        var fresh = previous is null || stale.HasFlag(StaleParts.Outside);
+        if (fresh) SystemTaskScheduler.ForgetList();
+        if (fresh) Actions.SystemNvidiaSettings.ForgetReads();
         else Actions.SystemNvidiaSettings.KeepReads();
 
         var os = BuildInfo.Read();

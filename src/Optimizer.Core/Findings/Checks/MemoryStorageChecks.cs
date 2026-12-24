@@ -353,11 +353,15 @@ public sealed class GamesOnHddCheck : IFindingCheck
             // The names in front: "Fortnite" says more than the folder it is in. A few, the facts list more.
             var names = string.Join(", ", here.Take(3).Select(g => g.Name)) + (here.Count > 3 ? $" (+{here.Count - 3})" : "");
             var library = string.Join(", ", libraries);
+            var instance = libraries.FirstOrDefault() ?? here.FirstOrDefault()?.DriveRoot ?? Path.GetPathRoot(recorded[0]);
             yield return new Finding
             {
                 Id = Id,
-                InstanceKey = libraries.FirstOrDefault() ?? here.FirstOrDefault()?.DriveRoot ?? Path.GetPathRoot(recorded[0]),
+                InstanceKey = instance,
                 Subject = here.Count > 0 ? names : variant == "recordings" ? string.Join(", ", recorded) : library,
+                // The disk stays the subject when a game is installed or removed. The library, as in earlier versions: results
+                // ignored then stay ignored.
+                Identity = here.Count == 0 ? null : library.Length > 0 ? library : instance,
                 Kind = FindingKind.Finding,
                 Status = disk.MediaType == DiskMedia.Unspecified ? FindingStatus.Unknown : !onHdd ? FindingStatus.Ok : here.Count > 0 ? FindingStatus.Problem : FindingStatus.Info,
                 Variant = variant,

@@ -220,7 +220,7 @@ public static class ProcessHardening
     /// from, and the files the stress log, the profile data, the list of precompiled code and the JIT's output go to.
     /// </summary>
     private static readonly string[] PathVariables = BothPrefixes("GCPath", "GCName", "DiagnosticPorts", "NativeImageSearchPaths",
-        "StressLogFilename", "PGODataPath", "MultiCoreJitProfile", "ReadyToRunLogFile", "JitStdOutFile");
+        "StressLogFilename", "PGODataPath", "MultiCoreJitProfile", "ReadyToRunLogFile", "JitStdOutFile", "JitFuncInfoLogFile");
 
     private static string[] BothPrefixes(params string[] names) => names.SelectMany(n => new[] { "DOTNET_" + n, "COMPlus_" + n }).ToArray();
 

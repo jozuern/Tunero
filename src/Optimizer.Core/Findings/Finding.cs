@@ -97,6 +97,12 @@ public sealed record Finding
     public string Key => InstanceKey is null ? Id : $"{Id}#{InstanceKey}";
 
     /// <summary>
+    /// What the result is about, for the ignored results and the history: set where <see cref="Subject"/> shows something that
+    /// changes while the result stays the same (the names of the games on a disk). Otherwise Subject.
+    /// </summary>
+    public string? Identity { get => field ?? Subject; init; }
+
+    /// <summary>
     /// The result of a check whose data could not be read (its probe failed or timed out): Unknown, with no advice. Without
     /// it the check would simply be missing, and the score would rise as if it had passed.
     /// </summary>

@@ -219,13 +219,21 @@ public sealed class GameLibraryTests(ITestOutputHelper output) : IDisposable
     [Theory]
     [InlineData("  Half-Life\u2122 2\r\n", "Half-Life\u2122 2")]
     [InlineData("[REDACTED]", "[REDACTED]")]
-    [InlineData("[Win](https://example.com)", "[Win] (https://example.com)")]
-    [InlineData("<https://example.com>", "https://example.com")]
+    [InlineData("[Win](https://example.com)", "[Win] (https: //example.com)")]
+    [InlineData("<https://example.com>", "https: //example.com")]
+    [InlineData("Update: HTTP://evil.example", "Update: HTTP: //evil.example")]
+    [InlineData("See WWW.evil.example", "See WWW .evil.example")]
+    [InlineData("ftp://x mailto:a@b.c tel:123", "ftp: //x mailto: a@b.c tel: 123")]
+    [InlineData("Tom Clancy's Rainbow Six: Siege", "Tom Clancy's Rainbow Six: Siege")]
     [InlineData("\u202Eemag", "emag")]
     [InlineData("@yes", "yes")]
     [InlineData("\t", "Folder")]
     [InlineData(null, "Folder")]
     public void NamesAreOnlyText(string? raw, string shown) => Assert.Equal(shown, GameRules.Name(raw, @"D:\Games\Folder"));
+
+    /// <summary>The folder's name stands in for a missing one, and a folder can be called like an address too.</summary>
+    [Fact]
+    public void TheFoldersNameIsOnlyTextToo() => Assert.Equal("www .evil.example", GameRules.Name(null, @"D:\Games\www.evil.example"));
 
     /// <summary>The real libraries of this PC (read-only): what was found, and how long it took.</summary>
     [Fact]

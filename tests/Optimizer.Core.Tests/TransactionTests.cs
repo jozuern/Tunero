@@ -360,7 +360,7 @@ public class TransactionTests
         await fx.Engine.ApplyAsync(earlier, Facts, Options);
 
         var found = Findings.Checks.RuntimeFixes.RefreshRate(At(monitor, 240));
-        var fix = Findings.Checks.RuntimeFixes.WithEarlierId(found, [At(monitor, 240)], fx.Store.Exists);
+        var fix = Findings.Checks.RuntimeFixes.WithEarlierId(found, [At(monitor, 240)], fx.Store.Exists, fx.Engine.Resolve);
         Assert.Equal(earlier.Id, fix.Id);
         Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(fix, Facts, Options)).Outcome);
         Assert.Equal(240, fx.Displays.Refresh[name]);
@@ -368,9 +368,9 @@ public class TransactionTests
         Assert.True(fx.Engine.Revert(fix).Success);
         Assert.Equal(60, fx.Displays.Refresh[name]);
         // Without that backup the monitor's own id, and every other fix stays as it is.
-        Assert.Equal(found.Id, Findings.Checks.RuntimeFixes.WithEarlierId(found, [At(monitor, 240)], fx.Store.Exists).Id);
+        Assert.Equal(found.Id, Findings.Checks.RuntimeFixes.WithEarlierId(found, [At(monitor, 240)], fx.Store.Exists, fx.Engine.Resolve).Id);
         var cap = Findings.Checks.RuntimeFixes.NvidiaFrameCap(141);
-        Assert.Same(cap, Findings.Checks.RuntimeFixes.WithEarlierId(cap, [At(monitor, 240)], _ => true));
+        Assert.Same(cap, Findings.Checks.RuntimeFixes.WithEarlierId(cap, [At(monitor, 240)], _ => true, _ => null));
     }
 
     /// <summary>

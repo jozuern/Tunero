@@ -224,7 +224,7 @@ public sealed partial class MainViewModel
     /// <summary>Runtime fix of the finding, or the first catalog tweak that fixes it and is not on yet.</summary>
     private TweakDefinition? FixFor(Finding f) =>
         f.Fix is { } own
-            ? RuntimeFixes.WithEarlierId(own, _state.Profile?.Displays, _services.Store.Exists) is var fix && ProfileView.RuntimeFixAllowed(fix, _state.Profiled) ? fix : null
+            ? RuntimeFixes.WithEarlierId(own, _state.Profile?.Displays, _services.Store.Exists, _services.Engine.Resolve) is var fix && ProfileView.RuntimeFixAllowed(fix, _state.Profiled) ? fix : null
             : _state.Profiled.FirstOrDefault(p => p.CanFix(f.Id) && (ExpertMode || p.Tweak.EffectiveRisk != Risk.Expert))?.Tweak;
 
     /// <param name="profileFilter">Tweaks page: only what the active profile rates (unless "Only this profile" is off).</param>

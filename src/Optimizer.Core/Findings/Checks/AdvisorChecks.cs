@@ -321,7 +321,7 @@ public sealed class VrrCheck : IFindingCheck
                 // G-SYNC alone is not the whole setup: F7 has the rest with its fix, so "nothing to do" would contradict it.
                 ["setupMissing"] = variant == "on" && nvidia!.SettingsRead && GsyncAdvice.For(p, nvidia).SetupMissing ? "yes" : "",
             };
-            GsyncAdvice.AddParams(parameters, nvidia, d);
+            GsyncAdvice.AddParams(parameters, p, nvidia, d);
 
             yield return new Finding
             {

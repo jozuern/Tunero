@@ -141,6 +141,110 @@ public class NvidiaAdviceTests
         if (display.Params["capOk"] == "yes" && limit == 141) Assert.NotEqual(FindingStatus.Problem, global.Status);
     }
 
+    /// <summary>
+    /// The limit is one value for all displays. With a faster one that runs G-SYNC already, the page of a slower one must not
+    /// ask for its own limit there: it would cap the main display, and the next scan would call that a problem.
+    /// </summary>
+    [Fact]
+    public void ASlowerDisplayGetsItsLimitPerGameNotForAll()
+    {
+        var driver = Driver(1, Nvapi.VSyncForceOn, 141, OnTheDesktop);
+        driver = driver with { Vrr = new Dictionary<string, NvidiaVrr>(driver.Vrr) { [@"\\.\DISPLAY2"] = NoSign } };
+        var profile = Pc(driver);
+        profile = profile with { Displays = [.. profile.Displays!, TestData.Display("Slow", 75, 75) with { GdiName = @"\\.\DISPLAY2", Edid = profile.Displays![0].Edid }] };
+        var slow = new VrrCheck().Evaluate(profile, Catalog.CatalogData.Current).Single(f => f.InstanceKey == @"\\.\DISPLAY2");
+        Assert.Equal(("", "72", FindingStatus.Info), (slow.Params["cap"], slow.Params["capPerGame"], slow.Status));
+        AssertRenders(slow);
+        var text = DocStore.RenderFinding(DocStore.Get(slow.Id, "en")!, slow, Labels.Current);
+        Assert.Contains("here 72 FPS [1], in the game or in its own driver profile. Not for all games", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("it offers to set what is still missing", text, StringComparison.Ordinal);
+        Assert.Equal(FindingStatus.Ok, new NvidiaGlobalCheck().Evaluate(profile, Catalog.CatalogData.Current).Single().Status);
+    }
+
+    /// <summary>
+    /// The faster display counts while its G-SYNC is off too (its own page asks to turn it on), but not when it can do none or
+    /// when both run at the same rate in slightly different timings.
+    /// </summary>
+    [Theory]
+    [InlineData(144, false, "", "72")]
+    [InlineData(144, true, "72", "")]
+    [InlineData(75.02, false, "72", "")]
+    public void OnlyAFasterDisplayThatCanUseGsyncSetsTheLimitForAll(double other, bool cannot, string cap, string perGame)
+    {
+        var driver = Driver(0);
+        driver = driver with { Vrr = new Dictionary<string, NvidiaVrr> { [D1] = cannot ? Zeros : OnTheDesktop, [@"\\.\DISPLAY2"] = OnTheDesktop } };
+        var pc = Pc(driver);
+        var hz = new RefreshRate((uint)Math.Round(other * 1000), 1000);
+        pc = pc with { Displays = [pc.Displays![0] with { CurrentRefresh = hz }, TestData.Display("Slow", 75, 75) with { GdiName = @"\\.\DISPLAY2", Edid = pc.Displays[0].Edid }] };
+        var slow = new VrrCheck().Evaluate(pc, Catalog.CatalogData.Current).Single(f => f.InstanceKey == @"\\.\DISPLAY2");
+        Assert.Equal((cap, perGame), (slow.Params["cap"], slow.Params["capPerGame"]));
+        AssertRenders(slow);
+    }
+
+    /// <summary>A display below 60 Hz gets no limit, so no step may say "here  FPS".</summary>
+    [Theory]
+    [InlineData(Vendor.Nvidia)]
+    [InlineData(Vendor.Amd)]
+    public void ADisplayWithoutALimitShowsNoEmptyNumber(Vendor vendor)
+    {
+        var pc = Pc(Driver(0));
+        pc = pc with { Displays = [TestData.Display("Slow", 50, 50) with { GdiName = D1, AdapterVendor = vendor, Edid = pc.Displays![0].Edid }] };
+        var f = One(new VrrCheck(), pc);
+        Assert.Equal("", f.Params["cap"]);
+        foreach (var lang in DocStore.Languages)
+        {
+            var text = DocStore.RenderFinding(DocStore.Get(f.Id, lang)!, f, Labels.Current);
+            Assert.DoesNotContain("  FPS", text, StringComparison.Ordinal);
+            Assert.DoesNotContain(" FPS here", text, StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>Many 60 Hz displays run at 59.94 Hz: they are 60 Hz displays, and no step shows an empty number.</summary>
+    [Theory]
+    [InlineData(59.94, 56)]
+    [InlineData(59.951, 56)]
+    [InlineData(60.0, 57)]
+    [InlineData(50.0, null)]
+    public void TheLimitOfASixtyHertzDisplay(double hz, int? cap) => Assert.Equal(cap, GsyncAdvice.CapFor(hz));
+
+    /// <summary>
+    /// The user let Tunero remove a low limit, then turned G-SYNC on as the page says. The setup fix writes the same setting:
+    /// under its own id the engine refuses it as a conflict. It joins the earlier change, and one undo restores the first limit.
+    /// </summary>
+    [Fact]
+    public async Task TheGsyncSetupJoinsTheEarlierResetOfTheLimit()
+    {
+        using var fx = new EngineFixture();
+        fx.Nvidia.Values[("global", Nvapi.SettingFrameRateLimiter)] = 60;
+        fx.Nvidia.Values[("global", Nvapi.SettingPreferredPState)] = Nvapi.PStatePreferMin;
+        var reset = RuntimeFixes.NvidiaGlobalReset([Nvapi.SettingFrameRateLimiter, Nvapi.SettingPreferredPState]);
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(reset, Facts(), Apply)).Outcome);
+
+        var fix = RuntimeFixes.WithEarlierId(RuntimeFixes.NvidiaGsyncSetup(141), null, fx.Store.Exists, fx.Engine.Resolve);
+        Assert.Equal((reset.Id, RuntimeFixes.NvidiaGsyncSetup(141).Docs), (fix.Id, fix.Docs));
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(fix, Facts(), Apply)).Outcome);
+        Assert.Equal((141u, Nvapi.VSyncForceOn), (fx.Nvidia.Values[("global", Nvapi.SettingFrameRateLimiter)], fx.Nvidia.Values[("global", Nvapi.SettingVSyncMode)]));
+        Assert.True(fx.Engine.Revert(fix).Success);
+        Assert.Equal((60u, Nvapi.PStatePreferMin), (fx.Nvidia.Values[("global", Nvapi.SettingFrameRateLimiter)], fx.Nvidia.Values[("global", Nvapi.SettingPreferredPState)]));
+        Assert.False(fx.Nvidia.Values.ContainsKey(("global", Nvapi.SettingVSyncMode)));
+        // The other way round: the reset of a low limit joins the setup that is in place.
+        var setup = RuntimeFixes.NvidiaGsyncSetup(141);
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(setup, Facts(), Apply)).Outcome);
+        fx.Nvidia.Values[("global", Nvapi.SettingFrameRateLimiter)] = 30;
+        var back = RuntimeFixes.WithEarlierId(RuntimeFixes.NvidiaGlobalReset([Nvapi.SettingFrameRateLimiter], 141), null, fx.Store.Exists, fx.Engine.Resolve);
+        Assert.Equal((setup.Id, 2), (back.Id, back.Actions.Count));
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(back, Facts(), Apply)).Outcome);
+        Assert.Equal((141u, Nvapi.VSyncForceOn), (fx.Nvidia.Values[("global", Nvapi.SettingFrameRateLimiter)], fx.Nvidia.Values[("global", Nvapi.SettingVSyncMode)]));
+        Assert.True(fx.Engine.Revert(back).Success);
+        Assert.Equal(60u, fx.Nvidia.Values[("global", Nvapi.SettingFrameRateLimiter)]);
+        // A reset that touches none of its settings is a change of its own.
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(setup, Facts(), Apply)).Outcome);
+        Assert.Equal(reset.Id, RuntimeFixes.WithEarlierId(RuntimeFixes.NvidiaGlobalReset([Nvapi.SettingPreferredPState]), null, fx.Store.Exists, fx.Engine.Resolve).Id);
+        Assert.True(fx.Engine.Revert(setup).Success);
+        // Without that change the fix keeps its own id.
+        Assert.Equal("fix.nvidiaGsyncSetup", RuntimeFixes.WithEarlierId(RuntimeFixes.NvidiaGsyncSetup(141), null, fx.Store.Exists, fx.Engine.Resolve).Id);
+    }
+
     [Fact]
     public async Task GsyncWithoutVsyncAndLimitGetsBothInOneFixThatIsUndoneTogether()
     {

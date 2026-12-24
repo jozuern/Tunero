@@ -49,8 +49,11 @@ public sealed record GsyncAdvice
     /// <summary>The setup lacks V-Sync as well as the limit.</summary>
     public bool NeedsVSync => SetupMissing && !VSyncForced;
 
-    /// <summary>The limit for a display with G-SYNC: 141 at 144 Hz. Null below 60 Hz, where nobody measured it.</summary>
-    public static int? CapFor(double refreshHz) => refreshHz >= 60 ? (int)Math.Floor(refreshHz) - FpsBelowRefresh : null;
+    /// <summary>
+    /// The limit for a display with G-SYNC: 141 at 144 Hz. Null below 60 Hz, where nobody measured it; 59.94 Hz, how many
+    /// 60 Hz displays run, is not below.
+    /// </summary>
+    public static int? CapFor(double refreshHz) => Math.Round(refreshHz) >= 60 ? (int)Math.Floor(refreshHz) - FpsBelowRefresh : null;
 
     /// <summary>The limit keeps games on this display inside the G-SYNC range.</summary>
     public static bool LimitFits(uint? limit, double refreshHz) => limit is > 0 && CapFor(refreshHz) is { } cap && limit <= cap;
@@ -80,13 +83,19 @@ public sealed record GsyncAdvice
 
     /// <summary>
     /// What the page of a display without working G-SYNC needs to list its steps in one order: V-Sync that is forced on already,
-    /// and a limit that fits this display already.
+    /// a limit that fits this display already, else the limit to set. The driver has one limit for all displays, and it follows
+    /// the fastest one that can use G-SYNC: a slower one gets its own limit per game ("capPerGame"), or its page would cap the
+    /// faster one.
     /// </summary>
-    internal static void AddParams(Dictionary<string, string> parameters, NvidiaInfo? nv, DisplayInfo d)
+    internal static void AddParams(Dictionary<string, string> parameters, HardwareProfile p, NvidiaInfo? nv, DisplayInfo d)
     {
+        var cap = CapFor(d.CurrentRefresh.Hz)?.ToString(CultureInfo.InvariantCulture) ?? "";
+        var perGame = nv is not null && p.Displays?.Any(o => o.AdapterVendor == Vendor.Nvidia
+            && Math.Round(o.CurrentRefresh.Hz) > Math.Round(d.CurrentRefresh.Hz) && nv.Gsync(o.GdiName) != GsyncState.NotPossible) == true;
         parameters["vsyncOn"] = nv is { SettingsRead: true, VSyncMode: Nvapi.VSyncForceOn } ? "yes" : "";
         parameters["capOk"] = nv is { SettingsRead: true } && LimitFits(nv.FrameRateLimit, d.CurrentRefresh.Hz) ? "yes" : "";
-        parameters["cap"] = CapFor(d.CurrentRefresh.Hz)?.ToString(CultureInfo.InvariantCulture) ?? "";
+        parameters["cap"] = perGame ? "" : cap;
+        parameters["capPerGame"] = perGame ? cap : "";
     }
 }
 

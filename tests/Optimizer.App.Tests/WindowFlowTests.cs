@@ -331,6 +331,8 @@ public sealed class WindowFlowTests : IDisposable
         await _window.Settled();
         Assert.Equal(scans, Scan.Runs);
         Assert.Equal(scans == 2 ? Solved(LowSpace) : null, Vm.ResultText);
+        // What another program can have changed is not taken from memory: the NVIDIA settings, the programs.
+        if (scans == 2) Assert.Equal(StaleParts.Outside | StaleParts.Programs, Scan.Stale[^1] & (StaleParts.Outside | StaleParts.Programs));
     });
 
     // The way around the window.

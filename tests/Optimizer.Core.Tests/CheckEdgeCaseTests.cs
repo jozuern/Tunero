@@ -429,6 +429,43 @@ public class CheckEdgeCaseTests
         foreach (var f in new[] { games, recordings }) AssertRenders(f);
     }
 
+    /// <summary>
+    /// The names of the games on a disk are what the result shows, not what it is: after one of them was uninstalled the same
+    /// result was announced as solved, an ignored one came back, and the next visit called it new.
+    /// </summary>
+    [Fact]
+    public void AnotherGameOnTheDiskIsStillTheSameResult()
+    {
+        Finding On(params string[] games) => One(new GamesOnHddCheck(), P(p => p with
+        {
+            Storage = Storage(DiskMedia.Hdd),
+            Software = new SoftwareInfo([], ["Steam"], [@"D:\SteamLibrary"]) { Games = games.Select(g => Game(g, "Steam", @"D:\SteamLibrary\" + g)).ToList() },
+        }));
+        var (before, after) = (On("Alpha", "Beta"), On("Alpha"));
+        Assert.NotEqual(before.Subject, after.Subject);
+        Assert.Equal(IgnoredResults.Key(before), IgnoredResults.Key(after));
+        // The key an earlier version stored for this library still counts.
+        Assert.Equal(@"F12.gamesOnHdd#D:\SteamLibrary|D:\SteamLibrary@Problem", IgnoredResults.Key(after));
+    }
+
+    /// <summary>The step that says "Open page above" names the page the button opens: Cleanup for the system drive, Storage for the others.</summary>
+    [Theory]
+    [InlineData("system", "Cleanup", "Bereinigen")]
+    [InlineData("games", "Storage", "Speicher")]
+    [InlineData("recordings", "Storage", "Speicher")]
+    [InlineData("other", "Storage", "Speicher")]
+    public void TheFirstStepOfAFullDriveNamesThePageItsButtonOpens(string variant, string english, string german)
+    {
+        var f = new Finding { Id = LowDiskSpaceCheck.Id, Kind = FindingKind.Finding, Status = variant == "other" ? FindingStatus.Info : FindingStatus.Problem, Variant = variant, Params = new Dictionary<string, string> { ["volume"] = "D:" } };
+        Assert.Equal(english, C.Guide.For(f)!.Next!.Page);
+        foreach (var (lang, page, open) in new[] { ("en", english, "(Open page above)"), ("de", german, "(oben „Seite öffnen“)") })
+        {
+            var line = DocStore.RenderFinding(DocStore.Get(f.Id, lang)!, f, Labels.Current).Split('\n').Single(l => l.Contains(open, StringComparison.Ordinal));
+            Assert.Contains($"**{page}**", line, StringComparison.Ordinal);
+            Assert.StartsWith("1. ", line, StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public void SsdLibrarySummaryDoesNotSayHardDisk()
     {

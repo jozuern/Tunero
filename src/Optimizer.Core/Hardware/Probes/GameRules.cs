@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -9,7 +10,7 @@ namespace Optimizer.Core.Hardware.Probes;
 /// elevated: a value there may only name a folder or a program on a local drive, never lead it to a foreign host, and a
 /// name is only text to show.
 /// </summary>
-internal static class GameRules
+internal static partial class GameRules
 {
     /// <summary>Manifests are a few KB; a larger file is not one.</summary>
     private const int MaxFileBytes = 1024 * 1024;
@@ -94,14 +95,23 @@ internal static class GameRules
     /// A game's name for display: one line without invisible characters, at most 100 characters, and nothing the
     /// explanation pages (Markdown) would turn into a link. The folder's name when nothing is left.
     /// </summary>
-    public static string Name(string? raw, string folder)
+    public static string Name(string? raw, string folder) => OnlyText(raw) is { Length: > 0 } name ? name : OnlyText(Path.GetFileName(folder));
+
+    private static string OnlyText(string? raw)
     {
         var text = new string((raw ?? "").Where(c => c is not ('<' or '>' or '\u001E' or '\u001F')
             && char.GetUnicodeCategory(c) is not (UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)).ToArray())
             .Replace("](", "] (", StringComparison.Ordinal).TrimStart('@').Trim();
-        if (text.Length > 100) text = text[..100].TrimEnd();
-        return text.Length > 0 ? text : Path.GetFileName(folder);
+        text = LinkStart().Replace(text, "$0 ");
+        return text.Length > 100 ? text[..100].TrimEnd() : text;
     }
+
+    /// <summary>
+    /// Where the pages' renderer starts a link by itself (Markdig's auto links: these schemes and "www."). A space behind it
+    /// leaves the name readable, and nothing to click.
+    /// </summary>
+    [GeneratedRegex(@"\b(?:(?:https?|ftp|mailto|tel):(?=\S)|www(?=\.))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex LinkStart();
 
     /// <summary>The text of a small file, or null when it is missing, too large, a link or not readable.</summary>
     public static string? Text(string file)

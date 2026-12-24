@@ -190,6 +190,7 @@ public class SecurityTests
     [InlineData("DOTNET_MultiCoreJitProfile", @"C:\Windows\System32\x.log")]
     [InlineData("DOTNET_ReadyToRunLogFile", @"C:\Windows\System32\x.log")]
     [InlineData("COMPlus_JitStdOutFile", @"C:\Windows\System32\x.log")]
+    [InlineData("DOTNET_JitFuncInfoLogFile", @"C:\Windows\System32\x.log")]
     public void OtherRuntimeDiagnosticsAreRecognized(string name, string value)
     {
         // Windows environment names are case-insensitive.

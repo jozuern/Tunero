@@ -15,10 +15,10 @@ public sealed record IgnoredStep(int Severity, DateTimeOffset? At);
 public static class IgnoredResults
 {
     /// <summary>
-    /// The check, the one result (its instance and its subject: an instance key such as a disk number can move to
+    /// The check, the one result (its instance and what it is about: an instance key such as a disk number can move to
     /// another device after a hardware change, the device name does not) and its status.
     /// </summary>
-    public static string Key(Finding f) => $"{f.Key}|{f.Subject}@{f.Status}{(f.Critical ? "!" : "")}";
+    public static string Key(Finding f) => $"{f.Key}|{f.Identity}@{f.Status}{(f.Critical ? "!" : "")}";
 
     /// <summary>A problem, a note or an unknown on the Overview or Manual checks; not a passed check or game access.</summary>
     public static bool CanIgnore(Finding f) =>
