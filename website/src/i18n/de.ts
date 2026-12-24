@@ -123,7 +123,7 @@ const de: Strings = {
     zeroRest: (count) => `Dazu ${count} weitere, meist für Datenschutz, Browser und Windows. Sie versprechen keine FPS.`,
     unrated: 'Nicht auf der Skala',
     access: 'Sicherheitsfunktionen, die strenge Anti-Cheats vor dem Spielstart prüfen. Fehlt eine, können diese Spiele den Start verweigern.',
-    protection: 'Ein Schutz von Windows. In Spielen, bei denen die CPU bremst, kann er einige Prozent kosten. Die App nennt den Preis und rät, ihn anzulassen.',
+    ownCost: 'Ein Schutz von Windows. In Spielen, bei denen die CPU bremst, kann er einige Prozent kosten. Die App nennt den Preis und rät, ihn anzulassen.',
     critical: 'Als „Kritisch“ markiert statt bewertet, weil es um die Stabilität des Prozessors geht.',
     protection: 'Sagt, ob der PC geschützt ist und sich retten lässt, nicht, wie viele FPS er schafft.',
   },
@@ -133,7 +133,7 @@ const de: Strings = {
       {
         id: 'schneller',
         q: 'Laufen meine Spiele damit schneller?',
-        a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: Ein Monitor auf 60 Hz, RAM ohne XMP- oder EXPO-Profil oder eine CPU, die am Basistakt hängt, kostet viele FPS. Die meisten Tweaks betreffen Datenschutz und Windows und sind für Spiele mit 0 bewertet. Mit dem FPS-Benchmark auf der Seite Zustand misst du den Unterschied in deinen eigenen Spielen.',
+        a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: Ein Monitor auf 60 Hz, RAM ohne XMP- oder EXPO-Profil oder eine CPU, die am Basistakt hängt, kostet viele FPS. Die meisten Tweaks betreffen Datenschutz und Windows und sind für Spiele mit 0 bewertet. Mit dem FPS-Benchmark auf der Seite Leistung misst du den Unterschied in deinen eigenen Spielen.',
       },
       {
         id: 'smartscreen',

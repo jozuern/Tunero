@@ -53,7 +53,7 @@ internal sealed class WindowFixture : IDisposable
     public FakeScanSource Scan { get; } = new();
 
     /// <summary>A second start on this Windows version: nothing about the first one is shown.</summary>
-    public AppSettings Settings { get; } = new() { Profile = "gaming", LastSeenWindowsVersion = "26300.1000", IntroSeen = true };
+    public AppSettings Settings { get; } = new() { Profile = "gaming", LastSeenWindowsVersion = "26300.1000", IntroSeen = true, MovedPagesSeen = true };
 
     public MainViewModel Vm { get; }
 

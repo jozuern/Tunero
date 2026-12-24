@@ -20,6 +20,8 @@
 - **Known faults:** drivers, BIOS versions and SSD firmware with a fault the maker confirmed, and the version that fixes it.
 - **Memory and graphics card:** installed memory Windows cannot use, and graphics cards whose 8 GB run out where the link or the PC's memory is small.
 - **Stability checks** for crashes and freezes: hardware errors, graphics card resets, drive errors, drivers Windows refuses to load and devices that do not work, read from Windows' own logs.
+- **Games page** with every installed game, its launcher and its drive, next to the NVIDIA settings and the profiles per game.
+- **Performance page** with the live readings, the frame rate benchmark and the throttle check; Health keeps the drives.
 
 ### Changed
 
@@ -43,6 +45,9 @@
 - **Hardware checks look closer:** a monitor that is only fast at a low resolution, a laptop charger that is too weak, an NVMe drive that overheats, and many more memory brands. 8 lanes of PCIe 5.0 are no problem anymore.
 - **Unexpected shutdowns** names the stop code in plain words with its steps, and what was installed or changed in the week before.
 - **Cleanup** keeps error reports and crash dumps of the last 30 days, because they explain a crash.
+- **Navigation** in five groups: Gaming, Windows, Clean up, Maintain and Advanced. After the update a note says which pages moved, and the search still finds the old names.
+- **Manual checks** are part of the Overview now, with one verdict and one count of problems.
+- **DNS servers and the DNS test** moved to Tools, next to the network repairs.
 
 ### Fixed
 

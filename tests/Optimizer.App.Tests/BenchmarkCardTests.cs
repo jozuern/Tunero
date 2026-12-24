@@ -16,7 +16,7 @@ namespace Optimizer.App.Tests;
 [Collection(nameof(ChangeGateCollection))]
 public sealed class BenchmarkCardTests : IDisposable
 {
-    private readonly FakePageHost _host = new() { CurrentPage = Page.Health };
+    private readonly FakePageHost _host = new() { CurrentPage = Page.Performance };
     private readonly FakeDialogs _dialogs = new();
 
     /// <summary>Saved runs of this test only; a card of the same test reads them again like the app after a restart.</summary>

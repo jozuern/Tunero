@@ -1014,7 +1014,7 @@ public sealed class StartupCountCheck : IFindingCheck
 }
 
 /// <summary>
-/// F23: throttling under load, from the last throttle check on the Health page. CPU: guaranteed performance below 100 %
+/// F23: throttling under load, from the last throttle check on the Performance page. CPU: guaranteed performance below 100 %
 /// in more than 10 % of busy samples. A laptop whose battery was drained while plugged in comes first (variant "charger"):
 /// the weak supply is why the rest is limited. GPU: thermal limit is a problem; the power limit is normal for graphics cards
 /// under full load, so a run that only met it has passed. In a laptop the maker's mode and the charger set it (variant
@@ -1033,7 +1033,7 @@ public sealed class ThrottleCheck : IFindingCheck
 
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
-        if (p.Extras?.LastThrottle is not { } t) yield break; // not measured yet: the Health page offers the check
+        if (p.Extras?.LastThrottle is not { } t) yield break; // not measured yet: the Performance page offers the check
         var gpuThermal = t.GpuThermal;
         // Without enough processor load the run says nothing about the processor: not "no throttling".
         var charger = p.IsLaptop && t.SupplyTooWeak;

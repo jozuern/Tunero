@@ -123,26 +123,26 @@ public partial class App
             vm.DebloatTab = 1;
             vm.Programs.PreviewUninstall();
         }
-        // Developer aid: the benchmark's card on the Health page with a finished comparison of a made-up game.
+        // Developer aid: the benchmark's card on the Performance page with a finished comparison of a made-up game.
         if (args.Has("--bench-demo"))
         {
-            await vm.Health.Loading;
-            vm.Health.Benchmark.ShowDemo();
+            await vm.Performance.Loading;
+            vm.Performance.Benchmark.ShowDemo();
         }
-        // Developer aid: live sensor readings on the Health page (read only); "all" also opens every full list.
+        // Developer aid: live sensor readings on the Performance page (read only); "all" also opens every full list.
         if (args.Value("--sensors") is "on" or "all")
         {
             // --activity-demo: fixed programs in the program lists and one demo drive card (reads and ends nothing).
-            if (args.Has("--activity-demo")) vm.Health.UseActivityDemo();
-            vm.Health.SensorsOn = true;
-            for (var waited = 0; vm.Health.SensorGroups.Count == 0 && waited < 15_000; waited += 250) await Task.Delay(250);
+            if (args.Has("--activity-demo")) vm.Performance.UseActivityDemo();
+            vm.Performance.SensorsOn = true;
+            for (var waited = 0; vm.Performance.SensorGroups.Count == 0 && waited < 15_000; waited += 250) await Task.Delay(250);
             await Task.Delay(2500); // the next read: some sensors report only from the second one
             if (args.Value("--sensors") is "all")
-                foreach (var group in vm.Health.SensorGroups) group.IsExpanded = true;
+                foreach (var group in vm.Performance.SensorGroups) group.IsExpanded = true;
             // --select-program Steam: that program's details open, as after a click on its row.
             if (args.Value("--select-program") is { } program)
             {
-                vm.Health.SelectProgram(program);
+                vm.Performance.SelectProgram(program);
                 await Task.Delay(800);
             }
         }
@@ -403,9 +403,9 @@ public partial class App
             var ms = entry.Data is { } data && System.Text.RegularExpressions.Regex.Match(data, @"""ms"":(\d+)") is { Success: true } m ? m.Groups[1].Value : "";
             lines.Add($"           {ms,6} ms  rescan {entry.Source}: {(entry.Message.Length > 100 ? entry.Message[..100] : entry.Message)}");
         }
-        vm.CurrentPage = Page.Advisor;
-        await Measure("Advisor: show passed on", () => vm.ShowPassed = true);
-        await Measure("Advisor: show passed off", () => vm.ShowPassed = false);
+        vm.CurrentPage = Page.Overview;
+        await Measure("Overview: show passed on", () => vm.ShowPassed = true);
+        await Measure("Overview: show passed off", () => vm.ShowPassed = false);
 
         // Switches in Settings, on the Settings page as a user would; nothing is saved.
         vm.CurrentPage = Page.Settings;

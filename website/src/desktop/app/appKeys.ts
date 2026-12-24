@@ -5,7 +5,7 @@ export const appKeys = [
   'Nav_Startup',
   'Nav_Debloat',
   'Nav_Changes',
-  'Nav_GroupOptimize',
+  'Nav_GroupWindows',
   'Nav_GroupCleanUp',
   'Intro_Text',
   'Scan_Running',

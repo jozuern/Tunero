@@ -275,7 +275,7 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
 
     /// <summary>
     /// The data folder, which goes with the app, on a line of its own and first: under "Stays on the PC" it read as one more
-    /// thing that stays. Then what does stay, with the PawnIO driver only when it is installed (an option of the Health page).
+    /// thing that stays. Then what does stay, with the PawnIO driver only when it is installed (an option of the Performance page).
     /// </summary>
     internal static string UninstallDetails(string dataFolder, bool pawnIoInstalled) =>
         Loc.Instance.Format("Uninstall_DataFolder", dataFolder) + "\n"

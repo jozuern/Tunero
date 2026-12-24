@@ -54,7 +54,7 @@ public sealed class ActivityModel(IProgramNames names, int logicalProcessors, Ti
     private long? _lastTicks;
 
     /// <summary>
-    /// The readings start again after a pause (the Health page was hidden): the next tick is a first one, so the time away
+    /// The readings start again after a pause (the Performance page was hidden): the next tick is a first one, so the time away
     /// counts neither for Now nor for Since on. Since on itself is kept.
     /// </summary>
     public void Resume()

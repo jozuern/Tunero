@@ -16,12 +16,12 @@
       "tips": [
         {
           "en": "If you have a G-SYNC monitor and an NVIDIA card, turn on G-SYNC, V-Sync and NVIDIA Reflex together. Valve recommends all three. The frame rate then stays slightly below the refresh rate, which is usually the smoothest picture with the lowest input lag.",
-          "de": "Hast du einen G-SYNC-Monitor und eine NVIDIA-Karte, dann schalte G-SYNC, V-Sync und NVIDIA Reflex zusammen ein. Das empfiehlt Valve. Die Bildrate bleibt dann knapp unter der Bildwiederholrate, und das ist meistens das ruhigste Bild mit der kürzesten Eingabeverzögerung.",
+          "de": "Hast du einen G-SYNC-Monitor und eine NVIDIA-Karte, dann schalte G-SYNC, V-Sync und NVIDIA Reflex zusammen ein. Das empfiehlt Valve. Die Bildrate bleibt dann knapp unter der Bildwiederholrate, und das ist meistens das flüssigste Bild mit der geringsten Eingabeverzögerung.",
           "source": "https://help.steampowered.com/en/faqs/view/418E-7A04-B0DA-9032"
         },
         {
           "en": "Play with the highest refresh rate of your monitor. In windowed modes Windows decides, so check the refresh rate in the advanced display settings of Windows.",
-          "de": "Spiele mit der höchsten Bildwiederholrate deines Monitors. In den Fenstermodi bestimmt sie Windows. Schau deshalb in den erweiterten Anzeigeeinstellungen von Windows nach.",
+          "de": "Spiele mit der höchsten Bildwiederholrate deines Monitors. In den Fenstermodi bestimmt sie Windows. Prüfe sie deshalb unter Einstellungen > System > Bildschirm > Erweiterte Anzeige.",
           "source": "https://help.steampowered.com/en/faqs/view/418E-7A04-B0DA-9032"
         },
         {
@@ -89,7 +89,7 @@
       "tips": [
         {
           "en": "For more frame rate, choose Performance under Video Settings > Rendering Mode. This mode now uses DirectX 12, and Epic recommends it over the older DirectX 11 version, which is called Legacy Performance.",
-          "de": "Für mehr Bildrate wählst du unter Videoeinstellungen > Rendering-Modus den Leistungsmodus. Er läuft jetzt mit DirectX 12, und Epic empfiehlt ihn statt der älteren Fassung mit DirectX 11.",
+          "de": "Für eine höhere Bildrate wählst du unter Videoeinstellungen > Rendering-Modus den Leistungsmodus. Er läuft jetzt mit DirectX 12, und Epic empfiehlt ihn statt der älteren Fassung mit DirectX 11, die auf Englisch Legacy Performance heißt.",
           "source": "https://dev.epicgames.com/documentation/en-us/fortnite/37-00-fortnite-ecosystem-updates-and-release-notes"
         },
         {
@@ -151,7 +151,7 @@
       "tips": [
         {
           "en": "Java Edition: if the processor is the limit, lower Simulation Distance in the video settings before Render Distance. Creatures and blocks outside of it are not updated, so you can see far with less load on the processor.",
-          "de": "Java Edition: Bremst der Prozessor, dann stelle in den Grafikeinstellungen zuerst die Simulationsdistanz herunter und erst danach die Sichtweite. Außerhalb davon werden Kreaturen und Blöcke nicht aktualisiert, und du siehst trotzdem weit.",
+          "de": "Java Edition: Bremst der Prozessor, dann stelle in den Grafikeinstellungen zuerst die Simulationsdistanz herunter und erst danach die Sichtweite. Außerhalb der Simulationsdistanz werden Kreaturen und Blöcke nicht aktualisiert: Du siehst weiterhin weit, und der Prozessor hat weniger zu tun.",
           "source": "https://www.minecraft.net/en-us/article/caves---cliffs--part-ii-out-today-java"
         }
       ],
@@ -424,7 +424,7 @@
         },
         {
           "en": "With 16 GB of memory or less and strong drops in frame rate, try Switch Shader Compilation Mode in the launcher. It uses much less memory, but a match can stutter slightly at first.",
-          "de": "Hast du höchstens 16 GB Arbeitsspeicher und starke Einbrüche, dann probiere im Launcher den anderen Modus für die Shader-Kompilierung. Er braucht viel weniger Speicher, am Anfang eines Matches kann es aber leicht ruckeln.",
+          "de": "Hast du höchstens 16 GB Arbeitsspeicher und starke Einbrüche der Bildrate, dann probiere im Launcher den anderen Modus für die Shader-Kompilierung. Er braucht viel weniger Speicher, am Anfang eines Matches kann es aber leicht ruckeln.",
           "source": "https://steamcommunity.com/games/2767030/announcements/detail/541101973283275819"
         },
         {
@@ -456,7 +456,7 @@
       "tips": [
         {
           "en": "For more frame rate, EA suggests setting these to Low first, because you hardly notice them: Undergrowth, Effects, Volumetric, Lighting, Local Light & Shadow, Sun Shadow and Post Process Quality.",
-          "de": "Für mehr Bildrate rät EA, zuerst diese Einstellungen auf Niedrig zu stellen, weil sie kaum auffallen: Unterholz, Effekte, Volumetrik, Beleuchtung, lokale Lichter und Schatten, Sonnenschatten und Nachbearbeitung.",
+          "de": "Für eine höhere Bildrate rät EA, zuerst diese Einstellungen auf Niedrig zu stellen, weil sie kaum auffallen: Unterholz, Effekte, Volumetrik, Beleuchtung, lokale Lichter und Schatten, Sonnenschatten und Nachbearbeitung.",
           "source": "https://help.ea.com/en/articles/battlefield/battlefield-6/pc-and-controller-settings-guide/"
         },
         {
@@ -576,7 +576,7 @@
         },
         {
           "en": "Check whether your memory runs in dual-channel mode. With only one memory module it can run in single-channel mode, and according to EA that can cause stutter on some PCs.",
-          "de": "Prüfe, ob dein Arbeitsspeicher im Dual-Channel-Modus läuft. Mit nur einem Riegel läuft er oft im Single-Channel-Modus, und das kann laut EA auf manchen PCs Ruckler verursachen.",
+          "de": "Prüfe, ob dein Arbeitsspeicher im Dual-Channel-Modus läuft. Mit nur einem Riegel kann er im Single-Channel-Modus laufen, und das kann laut EA auf manchen PCs Ruckler verursachen.",
           "source": "https://help.ea.com/en/articles/ea-sports-fc/pc-performance/"
         }
       ],
@@ -622,7 +622,7 @@
       "tips": [
         {
           "en": "Intel processors with P-cores and E-cores: the option Hybrid CPU Utilization can be set to Auto or Prioritize P-Cores. Auto is the default. If you want to compare both, you find the option in the settings under Utilities.",
-          "de": "Intel-Prozessoren mit P-Kernen und E-Kernen: Die Option für hybride Prozessoren kennt Automatisch und den Vorrang für P-Kerne. Voreingestellt ist Automatisch. Willst du beides vergleichen, findest du die Option in den Einstellungen unter Utilities.",
+          "de": "Intel-Prozessoren mit P-Kernen und E-Kernen: Die Option für hybride Prozessoren lässt sich auf Automatisch oder auf Vorrang für P-Kerne stellen. Voreingestellt ist Automatisch. Willst du beides vergleichen, findest du die Option in den Einstellungen unter Utilities.",
           "source": "https://steamcommunity.com/games/1091500/announcements/detail/3990819972776006744"
         },
         {

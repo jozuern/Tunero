@@ -27,7 +27,7 @@ test('checks sit in the row of their highest rating, with the lower ones noted',
   assert.deepEqual(board.unrated.map((entry) => [entry.id, entry.why]).sort(), [
     ['A.raptorlake', 'critical'],
     ['F21.leftovers', 'protection'],
-    ['F31.memoryIntegrity', 'protection'],
+    ['F31.memoryIntegrity', 'ownCost'],
     ['G.access', 'access'],
     ['P.autostart', 'protection'],
     ['P.exclusions', 'protection'],

@@ -471,7 +471,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     /// take the compact height, which leaves the headings their room. A fixed limit, so a window does not switch between
     /// the two heights while a scan changes the footer.
     /// </summary>
-    private const double HeadingsHeight = 940;
+    private const double HeadingsHeight = 980;
 
     /// <summary>
     /// Below this height even the open pane with compact items would cut off pages: it folds to the rail, as in WinUI.

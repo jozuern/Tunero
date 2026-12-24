@@ -10,7 +10,7 @@ Windows normally lets the device's driver and its own default policy decide whic
 Keeping interrupts off the cores where the game's main thread runs can reduce delay spikes in some setups.
 
 ## Evidence
-Results differ between systems and games; there is no consistent measured gain. Use the benchmark on the Health page before and after.
+Results differ between systems and games; there is no consistent measured gain. Use the benchmark on the Performance page before and after.
 
 ## Trade-offs & risks
 Microsoft recommends the default policy where it fits [1]. If the chosen processor is busy, interrupts wait longer, which can make things worse. A wrong setting for an important device can affect stability, so this is an Expert, boot-critical change.

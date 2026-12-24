@@ -50,6 +50,7 @@ public sealed partial class MainViewModel
     [ObservableProperty] private int _debloatTab;
     [ObservableProperty] private int _appsTab;
     [ObservableProperty] private int _toolsTab;
+    [ObservableProperty] private int _gamesTab;
 
     [ObservableProperty] private string _globalSearch = "";
     [ObservableProperty] private bool _searchResultsOpen;
@@ -197,11 +198,11 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>Graphics & DNS (the network repairs) and the DDU card (Restart to Advanced startup): both are on Tools, first tab.</summary>
+    /// <summary>The DDU card: Restart to Advanced startup is a repair on Tools.</summary>
     [RelayCommand]
     private void OpenToolsFixes()
     {
-        ToolsTab = 0;
+        ToolsTab = ToolsViewModel.TabFixes;
         CurrentPage = Page.Tools;
     }
 
@@ -213,11 +214,11 @@ public sealed partial class MainViewModel
         CurrentPage = Page.Services;
     }
 
-    /// <summary>Graphics & DNS: the other network settings are tweaks, in the Network group of the Tweaks page.</summary>
+    /// <summary>Tools, tab Network: the other network settings are tweaks, in the Network group of the Tweaks page.</summary>
     [RelayCommand]
     private void OpenTweaksNetwork() => RevealTweakGroup("network");
 
-    /// <summary>The "Related settings" links between pages with overlapping purpose (Cleanup and Storage, Health and System info).</summary>
+    /// <summary>The "Related settings" links between pages with overlapping purpose (Cleanup and Storage, Health and Performance).</summary>
     [RelayCommand]
     private void OpenPage(Page page) => CurrentPage = page;
 

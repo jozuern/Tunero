@@ -10,7 +10,7 @@ Normalerweise entscheiden der Treiber und die Standardrichtlinie von Windows, we
 Bleiben Interrupts von den Kernen fern, auf denen der Hauptthread des Spiels läuft, können auf manchen Systemen die Latenzspitzen sinken.
 
 ## Belege
-Die Ergebnisse unterscheiden sich je nach System und Spiel. Einen einheitlich gemessenen Gewinn gibt es nicht. Nutze den Benchmark auf der Seite Zustand vorher und nachher.
+Die Ergebnisse unterscheiden sich je nach System und Spiel. Einen einheitlich gemessenen Gewinn gibt es nicht. Nutze den Benchmark auf der Seite Leistung vorher und nachher.
 
 ## Nachteile & Risiken
 Microsoft empfiehlt die Standardrichtlinie, wo sie passt [1]. Ist der gewählte Prozessor ausgelastet, warten Interrupts länger, und es kann schlechter werden. Eine falsche Einstellung für ein wichtiges Gerät kann die Stabilität beeinträchtigen. Deshalb ist das eine startkritische Expertenänderung.

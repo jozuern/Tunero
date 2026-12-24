@@ -77,7 +77,7 @@ Die Codes weisen auf verschiedene Teile hin. Instabiler RAM kann sich in vielen 
 :::
 1. Prüfe, ob das Netzteil genug Leistung für die eingebauten Teile hat [1].
 ::: include recoveryKey 3 4
-1. Schalte Übertaktung und Speicherprofile (XMP oder EXPO) testweise ab und prüfe die Temperaturen unter Last (Throttling-Test auf der Seite Zustand) [1].
+1. Schalte Übertaktung und Speicherprofile (XMP oder EXPO) testweise ab und prüfe die Temperaturen unter Last (Throttling-Test auf der Seite Leistung) [1].
 :::
 ::: variant once
 1. Überleg kurz: Gab es einen Stromausfall, wurde der Stecker gezogen oder hast du den Netzschalter gedrückt gehalten, weil der PC hing? Dann gibt es nichts zu beheben.

@@ -154,13 +154,13 @@ public sealed partial class SearchEngine
 
     /// <summary>
     /// The tweaks a scan builds for this PC's devices and games (MSI mode, interrupt affinity, an NVIDIA profile per game):
-    /// one entry each, from its page, on Graphics &amp; DNS where they show.
+    /// one entry each, from its page, on Games where they show.
     /// </summary>
     public static IEnumerable<SearchItem> ScanTweakItems(string lang)
     {
         foreach (var docId in SearchWords.Current.ScanTweaks)
             if (DocStore.GetOrEnglish(docId, lang) is { } page)
-                yield return new SearchItem(SearchKind.Tweak, "Network", docId, page.Title, Summary(page), [docId, .. SearchWords.Current.For(docId)]);
+                yield return new SearchItem(SearchKind.Tweak, "Games", docId, page.Title, Summary(page), [docId, .. SearchWords.Current.For(docId)]);
     }
 
     public static IEnumerable<SearchItem> TweakItems(TweakCatalog tweaks, string lang)
@@ -189,13 +189,13 @@ public sealed partial class SearchEngine
     }
 
     /// <summary>
-    /// The page a search result for this tweak names and opens: Graphics &amp; DNS for the NVIDIA settings and the DNS presets
-    /// (the DNS presets are one choice there, not rows of the Tweaks page), the Tweaks page for every other tweak.
+    /// The page a search result for this tweak names and opens: Games for the NVIDIA settings, Tools for the DNS presets (they
+    /// are one choice there, not rows of the Tweaks page), the Tweaks page for every other tweak.
     /// </summary>
     public static string PageOf(string tweakId) =>
-        tweakId.StartsWith("nvidia.", StringComparison.Ordinal) || tweakId.StartsWith("network.dns.", StringComparison.Ordinal) ? "Network" : "Tweaks";
+        tweakId.StartsWith("nvidia.", StringComparison.Ordinal) ? "Games" : tweakId.StartsWith("network.dns.", StringComparison.Ordinal) ? "Tools" : "Tweaks";
 
-    /// <summary>Findings have pages named after their check: A.* are BIOS and hardware advice, F* and G.* show on the Overview.</summary>
+    /// <summary>Findings have pages named after their check: A.* are BIOS and hardware advice. Every one shows on the Overview.</summary>
     public static IEnumerable<SearchItem> FindingItems(string lang)
     {
         const string prefix = "Catalog.Docs.en.";
@@ -205,7 +205,7 @@ public sealed partial class SearchEngine
             if (!FindingId().IsMatch(id)) continue;
             var page = DocStore.GetOrEnglish(id, lang);
             if (page is null) continue;
-            yield return new SearchItem(SearchKind.Finding, id.StartsWith("A.", StringComparison.Ordinal) ? "Advisor" : "Overview", id,
+            yield return new SearchItem(SearchKind.Finding, "Overview", id,
                 Placeholder().Replace(page.Title, "").Trim(), Summary(page), [id, .. SearchWords.Current.For(id)]);
         }
     }

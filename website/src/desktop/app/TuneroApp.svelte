@@ -32,9 +32,9 @@
     content?.scrollTo({ top: 0 });
   }
 
-  const nav: { group?: 'optimize' | 'clean'; page: Page; icon: IconName; label: keyof AppStrings }[] = [
+  const nav: { group?: 'windows' | 'clean'; page: Page; icon: IconName; label: keyof AppStrings }[] = [
     { page: 'overview', icon: 'home', label: 'Nav_Dashboard' },
-    { group: 'optimize', page: 'tweaks', icon: 'wrench', label: 'Nav_Tweaks' },
+    { group: 'windows', page: 'tweaks', icon: 'wrench', label: 'Nav_Tweaks' },
     { page: 'startup', icon: 'desktop', label: 'Nav_Startup' },
     { group: 'clean', page: 'apps', icon: 'apps', label: 'Nav_Debloat' },
   ];
@@ -44,7 +44,7 @@
   <nav class="rail" aria-label="Tunero">
     {#each nav as item (item.page)}
       {#if item.group}
-        <span class="group">{app[item.group === 'optimize' ? 'Nav_GroupOptimize' : 'Nav_GroupCleanUp']}</span>
+        <span class="group">{app[item.group === 'windows' ? 'Nav_GroupWindows' : 'Nav_GroupCleanUp']}</span>
       {/if}
       <button type="button" data-nav={item.page} class:current={page === item.page} aria-current={page === item.page ? 'page' : undefined} title={app[item.label]} onclick={() => go(item.page)}>
         <Icon name={item.icon} size={16} />

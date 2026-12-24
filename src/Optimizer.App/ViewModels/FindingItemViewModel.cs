@@ -77,7 +77,7 @@ public sealed class FindingItemViewModel : InspectorItem
 
     /// <summary>The page of this app that fixes the result, as the guide names it for its variant, for <see cref="OpensPage"/>.</summary>
     internal static Page? PageFor(Finding finding) =>
-        CatalogData.Current.Guide.For(finding)?.Next?.Page is { } name && Enum.TryParse<Page>(name, out var page) ? page : null;
+        CatalogData.Current.Guide.For(finding)?.Next?.Page is { } name ? Views.PageRegistry.Named(name)?.Id : null;
 
     /// <summary>The page the action opens instead of applying a fix.</summary>
     public Page? OpensPage { get; }
@@ -104,7 +104,7 @@ public sealed class FindingItemViewModel : InspectorItem
 
     private bool _reservesActionColumn;
 
-    /// <summary>A result the user can ignore: a problem, a note or an unknown on the Overview or Manual checks (not a passed check).</summary>
+    /// <summary>A result the user can ignore: a problem, a note or an unknown on the Overview (not a passed check).</summary>
     public bool CanIgnore => IgnoredResults.CanIgnore(Finding);
 
     /// <summary>"Shown again: it got worse since you ignored it on December 3": why an ignored result is back; null otherwise.</summary>

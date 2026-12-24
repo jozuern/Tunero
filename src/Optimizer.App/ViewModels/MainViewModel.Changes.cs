@@ -56,8 +56,8 @@ public sealed partial class MainViewModel
     /// </summary>
     private TweakItemViewModel CurrentRow(TweakItemViewModel row)
     {
-        var (network, others) = AllRows();
-        return FindRow(row.Key, CurrentPage == Page.Network, network, others) as TweakItemViewModel
+        var (games, others) = AllRows();
+        return FindRow(row.Key, CurrentPage == Page.Games, games, others) as TweakItemViewModel
             ?? (_state.Profiled.FirstOrDefault(p => p.Tweak.Id == row.Tweak.Id) is { } p ? PaneRow(p) : row);
     }
 
@@ -392,7 +392,7 @@ public sealed partial class MainViewModel
     {
         var away = _leftAt is { } left ? _system.Now() - left : TimeSpan.Zero;
         _leftAt = null;
-        if (away <= AwayBeforeRescan || _findingProblems + _advisorProblems == 0 || SetupShown || IsScanning || !CanScan()) return;
+        if (away <= AwayBeforeRescan || _problems == 0 || SetupShown || IsScanning || !CanScan()) return;
         // The driver's own program and an uninstall are what the user may come back from: nothing of theirs from memory.
         _state.MarkStale(StaleParts.Outside | StaleParts.Programs);
         RescanAsync(afterChange: false).Forget("rescan after coming back");

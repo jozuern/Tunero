@@ -27,6 +27,15 @@ public sealed class AppSettingsTests : IDisposable
     [Fact]
     public void AFileWithoutTheKeyKeepsTheTechnicalView() => Assert.True(AppSettings.Load(Settings("""{ "Theme": "Dark" }""")).TechnicalDetails);
 
+    /// <summary>The note on the pages that moved in 2.0 is for whoever knew the old ones: a file saved by 1.x, not a first start.</summary>
+    [Fact]
+    public void OnlyAnUpdateFromBeforeTheMoveShowsTheNote()
+    {
+        Assert.True(AppSettings.Load(Settings(null)).MovedPagesSeen);
+        Assert.False(AppSettings.Load(Settings("""{ "IntroSeen": true }""")).MovedPagesSeen);
+        Assert.True(AppSettings.Load(Settings("""{ "MovedPagesSeen": true }""")).MovedPagesSeen);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

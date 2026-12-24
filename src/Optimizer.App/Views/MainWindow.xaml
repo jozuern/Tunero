@@ -6,7 +6,7 @@
                  xmlns:v="clr-namespace:Optimizer.App.Views"
                  Title="Tunero"
                  Icon="pack://application:,,,/Assets/app.ico"
-                 Width="1440" Height="960" MinWidth="1040" MinHeight="720"
+                 Width="1440" Height="980" MinWidth="1040" MinHeight="720"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"

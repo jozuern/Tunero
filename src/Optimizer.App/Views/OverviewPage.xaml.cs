@@ -8,12 +8,6 @@ public partial class OverviewPage : UserControl
 {
     public OverviewPage() => InitializeComponent();
 
-    /// <summary>"To check or change by hand": the Manual checks page lists what Tunero cannot change itself.</summary>
-    private void Advisor_Click(object sender, RoutedEventArgs e)
-    {
-        if (DataContext is MainViewModel vm) vm.CurrentPage = ViewModels.Page.Advisor;
-    }
-
     /// <summary>
     /// "Recommended changes for this PC": the list and its button stand below the results and the profile. The link
     /// scrolls there and hands the keyboard to the button, so Tab goes on from the list and not from the link.

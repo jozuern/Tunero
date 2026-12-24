@@ -5,17 +5,15 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Nav_Dashboard" xml:space="preserve"><value>Übersicht</value></data>
-  <data name="Nav_Advisor" xml:space="preserve"><value>Manuelle Prüfungen</value></data>
   <data name="Nav_Hardware" xml:space="preserve"><value>Systeminfo</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Scan_Running" xml:space="preserve"><value>Tunero scannt deinen PC</value></data>
   <data name="Scan_Probe" xml:space="preserve"><value>Liest: {0}</value></data>
   <data name="Scan_Again" xml:space="preserve"><value>Erneut scannen</value></data>
-  <data name="Dash_CountsHint" xml:space="preserve"><value>Das kann Tunero nicht selbst ändern: Einstellungen in Windows, im BIOS oder an der Hardware. Du prüfst oder änderst sie von Hand. Die Seite Manuelle Prüfungen listet sie auf.</value></data>
   <data name="Dash_ShowAll" xml:space="preserve"><value>Bestandene Prüfungen zeigen</value></data>
   <data name="Dash_GameAccess" xml:space="preserve"><value>Spielzugang</value></data>
   <data name="Dash_GameAccessHint" xml:space="preserve"><value>Sicherheitsfunktionen, die strenge Anti-Cheats von Spielen wie Valorant, FACEIT oder Call of Duty vor dem Spielstart prüfen. Fehlt eine, verweigern diese Spiele unter Umständen den Start. Sie fließen nicht in die Eignung ein.</value></data>
-  <data name="Advisor_Title" xml:space="preserve"><value>Manuelle Prüfungen</value></data>
+  <data name="Advisor_Title" xml:space="preserve"><value>Von Hand zu prüfen oder zu ändern</value></data>
   <data name="Advisor_Hint" xml:space="preserve"><value>Das kann Tunero nicht selbst ändern: in Windows, im BIOS oder an der Hardware.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>Systeminfo</value></data>
   <data name="Hw_Hint" xml:space="preserve"><value>Hardware und Windows dieses PCs, Stand des letzten Scans. Technische Details ergänzt IDs und Rohwerte.</value></data>
@@ -89,7 +87,7 @@
   <data name="Since_DisplaySlower" xml:space="preserve"><value>{0} läuft jetzt mit {2} statt {1} Hz.</value></data>
   <data name="Since_LessMemory" xml:space="preserve"><value>Windows findet jetzt {1} GB statt {0} GB Arbeitsspeicher.</value></data>
   <data name="Since_Solved" xml:space="preserve"><value>Kein Problem mehr: {0}</value></data>
-  <data name="Since_LessFreeSpace" xml:space="preserve"><value>Auf {0} ist {1} weniger frei als zuletzt, frei sind noch {2}.</value></data>
+  <data name="Since_LessFreeSpace" xml:space="preserve"><value>Auf {0} sind {1} weniger frei als zuletzt, jetzt noch {2}.</value></data>
   <data name="Since_NewStartup" xml:space="preserve"><value>Neue Programme bei der Anmeldung: {0}</value></data>
   <data name="Since_NewStartupOne" xml:space="preserve"><value>Neues Programm bei der Anmeldung: {0}</value></data>
   <data name="Since_NewDisplay" xml:space="preserve"><value>Neuer Bildschirm: {0}, läuft mit {1} Hz.</value></data>
@@ -187,8 +185,11 @@
   <data name="UndoAll_Text" xml:space="preserve"><value>Jede Änderung unten geht auf ihren Originalwert zurück. Werte, die Windows seitdem geändert hat, bleiben, wie sie sind.</value></data>
   <data name="Busy" xml:space="preserve"><value>Wird ausgeführt</value></data>
   <data name="Banner_AdminToApply" xml:space="preserve"><value>Änderungen brauchen Administratorrechte. Starte Tunero als Administrator, um sie anzuwenden oder rückgängig zu machen.</value></data>
-  <data name="Nav_Network" xml:space="preserve">
-    <value>Grafik &amp; DNS</value>
+  <data name="Nav_Games" xml:space="preserve">
+    <value>Spiele</value>
+  </data>
+  <data name="Nav_Performance" xml:space="preserve">
+    <value>Leistung</value>
   </data>
   <data name="Nav_Debloat" xml:space="preserve">
     <value>Apps entfernen</value>
@@ -265,11 +266,29 @@
   <data name="Rec_Count" xml:space="preserve">
     <value>Änderungen: {0}</value>
   </data>
-  <data name="Net_Title" xml:space="preserve">
-    <value>Grafik &amp; DNS</value>
+  <data name="Games_Title" xml:space="preserve">
+    <value>Spiele</value>
   </data>
-  <data name="Net_Hint" xml:space="preserve">
-    <value>DNS-Server und mit einer NVIDIA-Karte deren Treibereinstellungen und Spielprofile.</value>
+  <data name="Games_Hint" xml:space="preserve">
+    <value>Die Spiele auf diesem PC und die Einstellungen des Grafiktreibers.</value>
+  </data>
+  <data name="Games_TabGames" xml:space="preserve">
+    <value>Spiele</value>
+  </data>
+  <data name="Games_TabDriver" xml:space="preserve">
+    <value>Grafiktreiber</value>
+  </data>
+  <data name="Games_Meta" xml:space="preserve">
+    <value>{0}, Laufwerk {1}</value>
+  </data>
+  <data name="Games_Scanning" xml:space="preserve">
+    <value>Deine Spiele stehen hier, sobald der Scan fertig ist.</value>
+  </data>
+  <data name="Games_NotRead" xml:space="preserve">
+    <value>Die installierten Spiele ließen sich nicht lesen. Mit F5 scannst du erneut.</value>
+  </data>
+  <data name="Games_None" xml:space="preserve">
+    <value>Keine installierten Spiele gefunden.</value>
   </data>
   <data name="Net_NvidiaGlobal" xml:space="preserve">
     <value>NVIDIA-Treibereinstellungen</value>
@@ -601,8 +620,8 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Drv_GroupProblem" xml:space="preserve"><value>Geräte, die nicht funktionieren</value></data>
   <data name="Drv_StateNoDriver" xml:space="preserve"><value>Kein Treiber installiert (Code {0})</value></data>
   <data name="Drv_StateNotStarted" xml:space="preserve"><value>Startet nicht (Code {0})</value></data>
-  <data name="Drv_StateStopped" xml:space="preserve"><value>Von Windows angehalten, weil es ein Problem gemeldet hat (Code {0})</value></data>
-  <data name="Drv_StateBlocked" xml:space="preserve"><value>Windows lässt den Treiber nicht laden (Code {0})</value></data>
+  <data name="Drv_StateStopped" xml:space="preserve"><value>Von Windows angehalten, weil das Gerät ein Problem gemeldet hat (Code {0})</value></data>
+  <data name="Drv_StateBlocked" xml:space="preserve"><value>Windows blockiert den Treiber (Code {0})</value></data>
   <data name="Drv_StateFailed" xml:space="preserve"><value>Funktioniert nicht richtig (Code {0})</value></data>
   <data name="Drv_ReadFailed" xml:space="preserve"><value>Tunero konnte die Treiber nicht lesen. Wähle „Neu laden“, um es noch einmal zu versuchen. Grund: {0}</value></data>
   <data name="Drv_Update" xml:space="preserve">
@@ -633,7 +652,10 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Tools</value>
   </data>
   <data name="Tools_Hint" xml:space="preserve">
-    <value>Reparaturen, wenn etwas nicht mehr funktioniert, dazu Windows-Features und Startprioritäten.</value>
+    <value>Reparaturen, wenn etwas nicht mehr funktioniert, dazu Netzwerk und DNS, Windows-Features und Startprioritäten.</value>
+  </data>
+  <data name="Tools_TabNetwork" xml:space="preserve">
+    <value>Netzwerk</value>
   </data>
   <data name="Storage_Progress" xml:space="preserve">
     <value>Dateien: {0}, {1}</value>
@@ -810,10 +832,17 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Zustand</value>
   </data>
   <data name="Health_Hint" xml:space="preserve">
-    <value>Zustand der Laufwerke und Live-Temperaturen, dazu zwei Tests für Spiele.</value>
+    <value>Der Zustand der Laufwerke in diesem PC.</value>
+  </data>
+  <data name="Perf_Title" xml:space="preserve">
+    <value>Leistung</value>
+  </data>
+  <data name="Perf_Hint" xml:space="preserve">
+    <value>Live-Temperaturen und Auslastung, dazu zwei Tests für Spiele.</value>
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardwaredetails unter Systeminfo</value></data>
-  <data name="Health_AdvisorLink" xml:space="preserve"><value>Hinweise zu BIOS und Hardware unter Manuelle Prüfungen</value></data>
+  <data name="Health_PerformanceLink" xml:space="preserve"><value>Live-Messwerte und Tests für Spiele unter Leistung</value></data>
+  <data name="Perf_HealthLink" xml:space="preserve"><value>Laufwerke unter Zustand</value></data>
   <data name="Throttle_Title" xml:space="preserve">
     <value>Throttling-Test</value>
   </data>
@@ -833,10 +862,10 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>{5} Letzter Test {0}: {1} Messwerte, CPU ausgelastet {2} % der Zeit, davon begrenzt {3} %. {4}</value>
   </data>
   <data name="Throttle_Before" xml:space="preserve">
-    <value>Test davor, {0}: CPU zu {1} % begrenzt, höchste GPU-Temperatur {2}. Vergleiche nur, wenn dasselbe Spiel lief.</value>
+    <value>Test davor, {0}: CPU unter Last {1} % der Zeit begrenzt, höchste GPU-Temperatur {2}. Vergleiche nur, wenn dasselbe Spiel lief.</value>
   </data>
   <data name="Throttle_Gpu" xml:space="preserve">
-    <value>GPU am Temperaturlimit {0} %, am Power-Limit {1} %.</value>
+    <value>GPU am Temperaturlimit {0} %, am Leistungslimit {1} %.</value>
   </data>
   <data name="Throttle_GpuNone" xml:space="preserve">
     <value>Die GPU hat ihre Limits nicht gemeldet; das tun nur NVIDIA-Grafikkarten.</value>
@@ -859,7 +888,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Bench_Hint" xml:space="preserve"><value>Zeigt, ob eine Änderung ein Spiel schneller gemacht hat: die Bildrate vor (A) und nach (B) der Änderung.</value></data>
   <data name="Bench_Before" xml:space="preserve"><value>A aufnehmen</value></data>
   <data name="Bench_After" xml:space="preserve"><value>B aufnehmen</value></data>
-  <data name="Bench_Clear" xml:space="preserve"><value>Alle Messreihen dieses Spiels löschen</value></data>
+  <data name="Bench_Clear" xml:space="preserve"><value>Alle Messreihen löschen</value></data>
   <data name="Bench_ClearTitle" xml:space="preserve"><value>Alle Messreihen löschen?</value></data>
   <data name="Bench_ClearText" xml:space="preserve"><value>Alle gespeicherten Durchläufe von {0} werden endgültig gelöscht.</value></data>
   <data name="Bench_NotDeleted" xml:space="preserve"><value>Die gespeicherten Durchläufe ließen sich nicht löschen.</value></data>
@@ -868,7 +897,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   </data>
   <data name="Bench_GoBack" xml:space="preserve"><value>Geh jetzt zurück ins Spiel. Die Aufnahme startet in {0} s.</value></data>
   <data name="Bench_GoBackTones" xml:space="preserve"><value>Geh jetzt zurück ins Spiel. Die Aufnahme startet in {0} s: Ein Ton markiert den Start, zwei das Ende.</value></data>
-  <data name="Bench_Armed" xml:space="preserve"><value>Geh zurück ins Spiel und drück an der richtigen Stelle {0}. Jeder Druck nimmt einen Durchlauf auf. Stopp beendet das Warten auf die Taste.</value></data>
+  <data name="Bench_Armed" xml:space="preserve"><value>Geh zurück ins Spiel und drück an der richtigen Stelle {0}. Jeder Tastendruck nimmt einen Durchlauf auf. Stoppen beendet das Warten auf die Taste.</value></data>
   <data name="Bench_KeyPressed" xml:space="preserve"><value>Taste gedrückt. Die Aufnahme startet gleich.</value></data>
   <data name="Bench_Key" xml:space="preserve"><value>Strg+Alt+F{0}</value></data>
   <data name="Bench_KeyTaken" xml:space="preserve"><value>Andere Programme benutzen {0}, {1} und {2} schon. Wähle stattdessen einen Start nach einigen Sekunden.</value></data>
@@ -951,7 +980,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>PawnIO installieren?</value>
   </data>
   <data name="Sensors_PawnIoText" xml:space="preserve">
-    <value>PawnIO ist ein signierter Kerneltreiber, mit dem Sensorprogramme CPU- und Mainboard-Sensoren lesen können. Tunero installiert ihn mit winget (namazso.PawnIO). FACEIT hat ältere Versionen dieses Treibers blockiert. Laut Entwickler ist das seit Version 2.1.0 behoben. Wenn du auf FACEIT spielst, starte den Anti-Cheat nach der Installation einmal, bevor du ein Match beginnst. Wenn du ihn unter Einstellungen &gt; Apps deinstallierst, verschwindet das Programm, der Treiber kann aber in Windows bleiben. Um auch den Treiber zu entfernen, suche in pnputil /enum-drivers die oem-Datei mit dem Originalnamen pawnio.inf und führe pnputil /delete-driver &lt;Datei&gt; /uninstall aus.</value>
+    <value>PawnIO ist ein signierter Kerneltreiber, mit dem Sensorprogramme CPU- und Mainboard-Sensoren lesen können. Tunero installiert ihn mit winget (namazso.PawnIO). FACEIT hat ältere Versionen dieses Treibers blockiert. Laut Entwickler ist das seit Version 2.1.0 behoben. Wenn du auf FACEIT spielst, starte den Anti-Cheat nach der Installation einmal, bevor du ein Match beginnst. Wenn du PawnIO unter Einstellungen &gt; Apps deinstallierst, verschwindet das Programm, der Treiber kann aber in Windows bleiben. Um auch den Treiber zu entfernen, suche in pnputil /enum-drivers die oem-Datei mit dem Originalnamen pawnio.inf und führe pnputil /delete-driver &lt;Datei&gt; /uninstall aus.</value>
   </data>
   <data name="SensorType_Temperature" xml:space="preserve">
     <value>Temperatur</value>
@@ -1336,7 +1365,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
 
 Ja: Version {1} tritt an ihre Stelle und öffnet sich. Deine Änderungen bleiben und lassen sich weiter rückgängig machen.
 Nein: Version {0} versucht es noch einmal.</value></data>
-  <data name="Update_GoBackFailed" xml:space="preserve"><value>Version {0} ließ sich nicht wiederherstellen, deshalb startet diese Version. Du kannst sie hier herunterladen: {1}</value></data>
+  <data name="Update_GoBackFailed" xml:space="preserve"><value>Version {0} ließ sich nicht wiederherstellen, deshalb startet diese Version. Die frühere kannst du hier herunterladen: {1}</value></data>
   <data name="Update_Busy" xml:space="preserve"><value>Warte, bis die laufende Änderung fertig ist, und aktualisiere dann.</value></data>
   <data name="Update_PackageText" xml:space="preserve"><value>Tunero wurde mit {0} installiert, deshalb installiert {0} die Version {1}. Tunero schließt sich, {0} aktualisiert es in einem eigenen Fenster, und Tunero startet neu; Windows fragt wie bei jedem Start nach Administratorrechten. Deine Änderungen, Sicherungen und Einstellungen bleiben erhalten.</value></data>
   <data name="Update_PackageTextElevated" xml:space="preserve"><value>Tunero wurde mit {0} installiert, deshalb installiert {0} die Version {1}. Tunero schließt sich, {0} aktualisiert es in einem eigenen Fenster mit Administratorrechten und startet Tunero danach mit diesen Rechten neu, Windows fragt also nicht noch einmal. Deine Änderungen, Sicherungen und Einstellungen bleiben erhalten.</value></data>
@@ -1374,11 +1403,11 @@ Nein: Version {0} versucht es noch einmal.</value></data>
   <data name="Bench_Latency" xml:space="preserve"><value>{0} ms Latenz</value></data>
   <data name="Bench_PointOne" xml:space="preserve"><value>0,1-%-Low {0} FPS</value></data>
   <data name="Bench_Longest" xml:space="preserve"><value>längster Frame {0} ms</value></data>
-  <data name="Bench_GpuBusy" xml:space="preserve"><value>Grafikkarte beschäftigt {0} %</value></data>
+  <data name="Bench_GpuBusy" xml:space="preserve"><value>Grafikkarte zu {0} % ausgelastet</value></data>
   <data name="Bench_GameBusy" xml:space="preserve"><value>Spiel und Prozessor {0} % (Warten auf ein Limit zählt mit)</value></data>
   <data name="Bench_Displayed" xml:space="preserve"><value>{0} FPS auf dem Bildschirm</value></data>
   <data name="Bench_Dropped" xml:space="preserve"><value>{0} % der Frames nie angezeigt</value></data>
-  <data name="Bench_MarkBehind" xml:space="preserve"><value>Ein anderes Programm war {0} % dieses Durchlaufs lang im Vordergrund. Lösche ihn und nimm ihn neu auf.</value></data>
+  <data name="Bench_MarkBehind" xml:space="preserve"><value>Ein anderes Programm war während {0} % dieses Durchlaufs im Vordergrund. Lösche ihn und nimm ihn neu auf.</value></data>
   <data name="Bench_MarkLost" xml:space="preserve"><value>Windows hat einen Teil dieser Aufnahme verloren.</value></data>
   <data name="Bench_Fps" xml:space="preserve"><value>{0} FPS</value></data>
   <data name="Bench_Frames" xml:space="preserve"><value>{0:N0} Frames</value></data>
@@ -1513,9 +1542,10 @@ Andere Versionen: {1}</value></data>
   <data name="Nav_Toggle" xml:space="preserve"><value>Navigation ein- oder ausblenden</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Minimieren</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximieren</value></data>
-  <data name="Nav_GroupOptimize" xml:space="preserve"><value>Optimieren</value></data>
+  <data name="Nav_GroupGaming" xml:space="preserve"><value>Gaming</value></data>
+  <data name="Nav_GroupWindows" xml:space="preserve"><value>Windows</value></data>
   <data name="Nav_GroupCleanUp" xml:space="preserve"><value>Aufräumen</value></data>
-  <data name="Nav_GroupMaintain" xml:space="preserve"><value>Pflegen und prüfen</value></data>
+  <data name="Nav_GroupMaintain" xml:space="preserve"><value>Pflegen</value></data>
   <data name="Nav_GroupAdvanced" xml:space="preserve"><value>Erweitert</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Für diesen PC empfohlen</value></data>
   <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>Angewendet, wirkt aber gegen dieses Profil</value></data>
@@ -1596,7 +1626,7 @@ Andere Versionen: {1}</value></data>
   <data name="Uninstall_WarningBackups" xml:space="preserve"><value>Sicherungen, die auch gelöscht werden</value></data>
   <data name="Uninstall_WarningOthers" xml:space="preserve"><value>Änderungen aus anderen Windows-Konten: {0}, von {1}.
 Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für immer. Um sie rückgängig zu machen, brich ab, melde dich mit dem Konto an und mach sie dort in Tunero rückgängig.</value></data>
-  <data name="Uninstall_UnknownAccount" xml:space="preserve"><value>ein gelöschtes Konto</value></data>
+  <data name="Uninstall_UnknownAccount" xml:space="preserve"><value>einem gelöschten Konto</value></data>
   <data name="Uninstall_WarningUnreadable" xml:space="preserve"><value>Sicherungen, die Tunero nicht lesen kann: {0} ({1}). Sie werden mitgelöscht, obwohl sie noch ursprüngliche Werte enthalten können.</value></data>
   <data name="Uninstall_Details" xml:space="preserve"><value>Bleibt auf dem PC: Wiederherstellungspunkte und Apps, die du über Tunero installiert hast. Diese Apps entfernst du unter Einstellungen &gt; Apps &gt; Installierte Apps.</value></data>
   <data name="Uninstall_DetailsPawnIo" xml:space="preserve"><value>Auch PawnIO, der Treiber für die Sensoren, bleibt. Du entfernst es an derselben Stelle; die Treiberdatei kann in Windows bleiben, wie du sie löschst, steht in der README.</value></data>
@@ -1721,6 +1751,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Search_NoResultHere" xml:space="preserve"><value>Diese Prüfung gilt nicht für diesen PC und hat hier kein Ergebnis.</value></data>
   <data name="Intro_Text" xml:space="preserve"><value>Der Scan liest nur: Nichts ändert sich, bevor du es bestätigst, und geänderte Einstellungen lassen sich auf der Seite Änderungen rückgängig machen.</value></data>
   <data name="Intro_Dismiss" xml:space="preserve"><value>Verstanden</value></data>
+  <data name="Moved_Text" xml:space="preserve"><value>Einige Seiten sind umgezogen. Die Ergebnisse der Seite „Manuelle Prüfungen“ stehen jetzt auf der Übersicht. „Grafik &amp; DNS“ ist aufgeteilt: Die NVIDIA-Einstellungen findest du unter Spiele, die DNS-Server unter Tools im Tab Netzwerk. Live-Messwerte, Benchmark und Throttling-Test stehen unter Leistung statt unter Zustand.</value></data>
   <data name="Settings_Technical" xml:space="preserve"><value>Technische Details</value></data>
   <data name="Settings_TechnicalHint" xml:space="preserve"><value>Pfade, Registry-Orte und Paketnamen auf den Seiten Autostart, Bereinigen, Dienste &amp; Aufgaben und Apps entfernen, dazu IDs und Rohwerte unter Systeminfo. Ist die Option aus, wird die Ansicht einfacher; der Detailbereich und jede Bestätigung zeigen die Angaben weiterhin.</value></data>
   <data name="TweakView_Label" xml:space="preserve"><value>Zeigen</value></data>
@@ -1755,9 +1786,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Tweaks_PickPartly" xml:space="preserve"><value>Teilweise außerhalb von Tunero gesetzt: Wende den Tweak in den Details an.</value></data>
   <data name="Tweaks_PickLocked" xml:space="preserve"><value>Lässt sich auf diesem PC nicht ändern.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Die ausgewählten Änderungen werden rückgängig gemacht</value></data>
-  <data name="Advisor_SummaryGood" xml:space="preserve"><value>Nichts von Hand zu prüfen oder zu ändern</value></data>
   <data name="Advisor_SummaryCounts" xml:space="preserve"><value>{0} geprüft</value></data>
-  <data name="Advisor_SummaryShowPassed" xml:space="preserve"><value>Mit „Bestandene Prüfungen zeigen“ siehst du sie.</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Betrifft: {0}</value></data>
   <data name="Result_ViewChanges" xml:space="preserve"><value>Änderungen ansehen</value></data>
   <data name="Tweak_SwitchOn" xml:space="preserve"><value>Angewendet</value></data>
@@ -1812,7 +1841,6 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Startup_KindFilter" xml:space="preserve"><value>Art des Orts</value></data>
   <data name="Svc_StartTypeName" xml:space="preserve"><value>Starttyp von {0}</value></data>
   <data name="Net_DnsRouter" xml:space="preserve"><value>Dein Router ({0})</value></data>
-  <data name="Net_FixesLink" xml:space="preserve"><value>„Netzwerk reparieren“ unter Tools</value></data>
   <data name="Net_ExpertLink" xml:space="preserve"><value>Geräte-Interrupts erscheinen im Expertenmodus (Einstellungen)</value></data>
   <data name="Bench_Step1" xml:space="preserve"><value>Starte das Spiel und wähle es unten in der Liste aus.</value></data>
   <data name="Bench_Step2" xml:space="preserve"><value>Nimm A (vorher) dreimal an derselben Stelle im Spiel auf. Fertig: {0} von 3.</value></data>
@@ -1842,8 +1870,8 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Bench_RunCount" xml:space="preserve"><value>{0} Durchläufe</value></data>
   <data name="Bench_CondDriver" xml:space="preserve"><value>Treiber {0}</value></data>
   <data name="Bench_CondDisplay" xml:space="preserve"><value>{0} x {1} mit {2:0.##} Hz</value></data>
-  <data name="Bench_CondChangesOne" xml:space="preserve"><value>1 Tunero-Änderung an</value></data>
-  <data name="Bench_CondChanges" xml:space="preserve"><value>{0} Tunero-Änderungen an</value></data>
+  <data name="Bench_CondChangesOne" xml:space="preserve"><value>1 aktive Tunero-Änderung</value></data>
+  <data name="Bench_CondChanges" xml:space="preserve"><value>{0} aktive Tunero-Änderungen</value></data>
   <data name="Bench_RunDelete" xml:space="preserve"><value>Diesen Durchlauf löschen</value></data>
   <data name="Bench_RunDeleteTitle" xml:space="preserve"><value>Durchlauf {0} löschen?</value></data>
   <data name="Bench_RunDeleteText" xml:space="preserve"><value>Lösche einen Durchlauf nur, wenn ihn etwas gestört hat, zum Beispiel ein Download oder ein Ladebildschirm. Ein Vergleich ohne die Durchläufe, die dir nicht gefallen, ist nichts wert.</value></data>
@@ -1890,7 +1918,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Cli_UndoSummary" xml:space="preserve"><value>Rückgängig gemacht: {0}. Nicht vollständig rückgängig gemacht: {1}.</value></data>
   <data name="Cli_NothingReset" xml:space="preserve"><value>Nichts wurde zurückgesetzt: Keine Änderung muss erneut angewendet werden.</value></data>
   <data name="Cli_ReapplySummary" xml:space="preserve"><value>Erneut angewendet: {0}. Fehlgeschlagen: {1}.</value></data>
-  <data name="Cli_AccountNotSignedIn" xml:space="preserve"><value>Das Konto, für das dieser Lauf arbeitet, ist nicht angemeldet. Es wurde nichts erneut angewendet.</value></data>
+  <data name="Cli_AccountNotSignedIn" xml:space="preserve"><value>Das Konto, für das Tunero gestartet wurde, ist nicht angemeldet. Es wurde nichts erneut angewendet.</value></data>
   <data name="Cli_UnknownSection" xml:space="preserve"><value>--include kennt "{0}" nicht, darum wurde nichts exportiert. Teile: {1}</value></data>
   <data name="Cli_AppsInApp" xml:space="preserve"><value>Entfernte Apps in der Datei, die hier nicht entfernt werden, weil sich das nicht rückgängig machen lässt (beim Importieren in der App wird danach gefragt): {0}</value></data>
   <data name="Cli_ExitCode" xml:space="preserve"><value>Exit-Code: {0}</value></data>
@@ -1969,9 +1997,6 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Dash_VerdictNone" xml:space="preserve"><value>Nichts gefunden, was diesen PC bremst.</value></data>
   <data name="Dash_VerdictOne" xml:space="preserve"><value>Ein Problem bremst diesen PC.</value></data>
   <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} Probleme bremsen diesen PC.</value></data>
-  <data name="Dash_VerdictManualOne" xml:space="preserve"><value>Ein Problem gefunden, unter Manuelle Prüfungen.</value></data>
-  <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} Probleme gefunden, unter Manuelle Prüfungen.</value></data>
-  <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} Probleme bremsen diesen PC, {1} davon unter Manuelle Prüfungen.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Seite öffnen</value></data>
   <data name="Debloat_RowReinstall" xml:space="preserve"><value>Lässt sich aus dem Microsoft Store wieder installieren.</value></data>
   <data name="Debloat_RowNoReinstall" xml:space="preserve"><value>Kommt eventuell nicht wieder: Im Microsoft Store haben wir sie nicht gefunden.</value></data>
@@ -2011,12 +2036,11 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Dash_VerdictPending" xml:space="preserve"><value>Der Scan liest diesen PC.</value></data>
   <data name="Dash_VerdictFailed" xml:space="preserve"><value>Der Scan konnte nicht abgeschlossen werden.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>Zu dieser Prüfung gibt es in dieser Version keine Erklärungsseite.</value></data>
-  <data name="Details_TimeIsEstimate" xml:space="preserve"><value>Die Zeit ist unsere Schätzung.</value></data>
+  <data name="Details_TimeIsEstimate" xml:space="preserve"><value>Die Zeitangabe ist unsere Schätzung.</value></data>
   <data name="Dash_Readiness" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100. Bestandene Prüfungen: {2}.</value></data>
   <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
   <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100, ohne Einstellungen, die gegen das Profil wirken. Bestandene Prüfungen: {2}.</value></data>
   <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100, ohne Einstellungen, die gegen das Profil wirken. Bestandene Prüfungen: {2}, nicht prüfbar: {3}.</value></data>
-  <data name="Dash_AdvisorLink" xml:space="preserve"><value>Von Hand zu prüfen oder zu ändern: {0}</value></data>
   <data name="Dash_RecommendedLink" xml:space="preserve"><value>Empfohlene Änderungen für diesen PC: {0}</value></data>
   <data name="Dash_RecommendedLinkHint" xml:space="preserve"><value>Springt zur Liste weiter unten auf dieser Seite, in der du wählst, was angewendet wird.</value></data>
   <data name="Dash_VerdictNoneOneChange" xml:space="preserve"><value>Keine Probleme gefunden. Eine empfohlene Änderung kann noch helfen.</value></data>
@@ -2477,8 +2501,8 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Bench_DiffNone" xml:space="preserve"><value>Tunero sieht keinen anderen Unterschied. Einstellungen im Spiel kann es nicht sehen.</value></data>
   <data name="Bench_DiffPair" xml:space="preserve"><value>{0}: A {1}, B {2}</value></data>
   <data name="Bench_DiffGame" xml:space="preserve"><value>Das Spiel wurde dazwischen aktualisiert. Auch das kann seine Geschwindigkeit ändern.</value></data>
-  <data name="Bench_DiffOnlyB" xml:space="preserve"><value>Tunero-Änderungen nur in B an: {0}</value></data>
-  <data name="Bench_DiffOnlyA" xml:space="preserve"><value>Tunero-Änderungen nur in A an: {0}</value></data>
+  <data name="Bench_DiffOnlyB" xml:space="preserve"><value>Nur in B aktive Tunero-Änderungen: {0}</value></data>
+  <data name="Bench_DiffOnlyA" xml:space="preserve"><value>Nur in A aktive Tunero-Änderungen: {0}</value></data>
   <data name="Bench_AndMore" xml:space="preserve"><value>{0} und {1} weitere</value></data>
   <data name="Bench_PartGraphicsCard" xml:space="preserve"><value>Grafikkarte</value></data>
   <data name="Bench_PartGraphicsDriver" xml:space="preserve"><value>Grafiktreiber</value></data>
@@ -2492,14 +2516,14 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Bench_OnMains" xml:space="preserve"><value>Netzteil</value></data>
   <data name="Bench_And" xml:space="preserve"><value> und </value></data>
   <data name="Bench_HintOld" xml:space="preserve"><value>Die Durchläufe von {0} stammen aus einer früheren Version von Tunero, die auch den Weg zurück ins Spiel aufgenommen hat. Das 1-%-Low darin kann zu niedrig sein. Nimm sie für einen fairen Vergleich neu auf.</value></data>
-  <data name="Bench_HintOutlier" xml:space="preserve"><value>Durchlauf {0} liegt weit weg von den anderen. Wenn ihn etwas gestört hat, lösche ihn und nimm ihn neu auf.</value></data>
+  <data name="Bench_HintOutlier" xml:space="preserve"><value>Durchlauf {0} weicht stark von den anderen ab. Wenn ihn etwas gestört hat, lösche ihn und nimm ihn neu auf.</value></data>
   <data name="Bench_HintMixed" xml:space="preserve"><value>Die Durchläufe von {0} wurden nicht alle unter denselben Bedingungen aufgenommen. Verschieden: {1}.</value></data>
-  <data name="Bench_HintOrder" xml:space="preserve"><value>Die Bildrate lief vom ersten bis zum letzten Durchlauf stetig in eine Richtung. Ein PC, der warm wird, sieht genauso aus. Nimm zur Kontrolle noch einen Durchlauf von A und dann einen von B auf.</value></data>
+  <data name="Bench_HintOrder" xml:space="preserve"><value>Die Bildrate lief vom ersten bis zum letzten Durchlauf stetig in eine Richtung. Genauso sieht es aus, wenn der PC warm wird. Nimm zur Kontrolle noch einen Durchlauf von A und dann einen von B auf.</value></data>
   <data name="Bench_HintHeld" xml:space="preserve"><value>{0} wurde bei {1} FPS gehalten, der echte Unterschied kann also größer sein.</value></data>
   <data name="Bench_HintGenerated" xml:space="preserve"><value>Der Treiber hat Zwischenbilder erzeugt. Die FPS hier zählen nur die Bilder des Spiels selbst; auf dem Bildschirm waren es {0} FPS bei A und {1} FPS bei B.</value></data>
   <data name="Bench_HintGeneratedA" xml:space="preserve"><value>Der Treiber hat Zwischenbilder erzeugt. Die FPS hier zählen nur die Bilder des Spiels selbst; auf dem Bildschirm waren es {0} FPS.</value></data>
-  <data name="Bench_HintForecast" xml:space="preserve"><value>Nach den Durchläufen von A finden je drei Durchläufe einen Unterschied ab etwa {0} %, je fünf ab etwa {1} %.</value></data>
-  <data name="Bench_NewSetDriver" xml:space="preserve"><value>Grafiktreiber oder Windows haben sich seit den früheren Durchläufen von {0} geändert, deshalb hat dieser Durchlauf eine neue Messreihe begonnen. Die frühere bleibt in der Liste.</value></data>
+  <data name="Bench_HintForecast" xml:space="preserve"><value>Den Durchläufen von A zufolge zeigen je drei Durchläufe einen Unterschied ab etwa {0} %, je fünf ab etwa {1} %.</value></data>
+  <data name="Bench_NewSetDriver" xml:space="preserve"><value>Der Grafiktreiber oder Windows hat sich seit den früheren Durchläufen von {0} geändert, deshalb hat dieser Durchlauf eine neue Messreihe begonnen. Die frühere bleibt in der Liste.</value></data>
   <data name="Bench_NewSetOld" xml:space="preserve"><value>Die früheren Durchläufe von {0} stammen aus einer früheren Version von Tunero, die auch den Weg zurück ins Spiel aufgenommen hat. Dieser Durchlauf hat eine neue Messreihe begonnen; die frühere bleibt in der Liste.</value></data>
   <data name="Bench_DriverNew" xml:space="preserve"><value>Neuer Grafiktreiber seit den letzten Durchläufen dieses Spiels: {0}, jetzt {1}.</value></data>
   <data name="Bench_WindowsNew" xml:space="preserve"><value>Windows wurde seit den letzten Durchläufen dieses Spiels aktualisiert: {0}, jetzt {1}.</value></data>
@@ -2523,8 +2547,8 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Advisor_HintMore" xml:space="preserve">
     <value>Etwa BIOS-Einstellungen, RAM-Steckplätze, Firmware-Updates oder unerwartete Abschaltungen. Wähle einen Punkt aus, um zu lesen, was zu tun ist.</value>
   </data>
-  <data name="Net_HintMore" xml:space="preserve">
-    <value>Über die DNS-Server schlägt dieser PC Webadressen nach. Auf dieser Seite musst du nichts ändern.</value>
+  <data name="Games_HintMore" xml:space="preserve">
+    <value>Tunero liest die Liste aus den Launchern auf diesem PC, etwa Steam, Epic Games und der Xbox-App. Auf dieser Seite musst du nichts ändern.</value>
   </data>
   <data name="Cleanup_HintMore" xml:space="preserve">
     <value>Deine Ordner Dokumente, Bilder und Downloads gehören nie dazu. Was sich gefahrlos löschen lässt, ist schon angehakt; gelöschte Dateien kommen nicht in den Papierkorb. Dateien in Benutzung und Links auf andere Ordner überspringt Tunero immer.</value>
@@ -2545,6 +2569,9 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
     <value>Mit weniger vorinstallierten Apps, ohne Fragen zum Konto und mit Tuneros Profil bei der ersten Anmeldung. Für die Nutzung dieses PCs brauchst du sie nicht.</value>
   </data>
   <data name="Health_HintMore" xml:space="preserve">
+    <value>Tunero liest, was die Laufwerke über sich selbst melden. Ein Laufwerk kann auch ohne Vorwarnung ausfallen. Sichere deshalb, was dir wichtig ist.</value>
+  </data>
+  <data name="Perf_HintMore" xml:space="preserve">
     <value>Der Throttling-Test zeigt, ob sich der PC unter Last selbst ausbremst, der FPS-Benchmark, ob eine Änderung ein Spiel schneller gemacht hat.</value>
   </data>
   <data name="Changes_HintMore" xml:space="preserve">
@@ -2554,15 +2581,15 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
     <value>Mehr Informationen</value>
   </data>
   <data name="Throttle_HintMore" xml:space="preserve">
-    <value>Throttling heißt: CPU oder GPU bremsen sich selbst, etwa weil sie zu heiß werden oder ein Power-Limit erreichen. Starte den Test und spiele dann für die gewählte Dauer ein anspruchsvolles Spiel: Tunero liest die Limits einmal pro Sekunde. Es wird nichts geändert.</value>
+    <value>Throttling heißt: CPU oder GPU bremsen sich selbst, etwa weil sie zu heiß werden oder ein Leistungslimit erreichen. Starte den Test und spiele dann für die gewählte Dauer ein anspruchsvolles Spiel: Tunero liest die Limits einmal pro Sekunde. Es wird nichts geändert.</value>
   </data>
   <data name="Bench_HintMore" xml:space="preserve"><value>Tunero misst mit Intel PresentMon. Spiel die Szene einmal zum Aufwärmen und nimm dann jeden Durchlauf an derselben Stelle und auf dieselbe Weise auf. Je drei Durchläufe für A und B geben ein erstes Ergebnis, je fünf ein belastbares.
 
-Aus der Streuung der Durchläufe berechnet Tunero, wo der echte Unterschied liegt. Enthält dieser Bereich die Null, ist der Unterschied nicht von Zufall zu unterscheiden.
+Aus der Streuung der Durchläufe berechnet Tunero, wo der echte Unterschied liegt. Enthält dieser Bereich die Null, ist der Unterschied nicht vom Zufall zu unterscheiden.
 
-Braucht die Änderung keinen Neustart, wechsle ab: A, B, A, B. Dann sieht ein PC, der warm wird, nicht wie eine Wirkung der Änderung aus.</value></data>
+Braucht die Änderung keinen Neustart, wechsle ab: A, B, A, B. Dann hältst du es nicht für eine Wirkung der Änderung, wenn nur der PC warm wird.</value></data>
   <data name="Bench_Terms" xml:space="preserve"><value>Was die Zahlen bedeuten</value></data>
-  <data name="Bench_TermsMore" xml:space="preserve"><value>FPS: wie viele Bilder das Spiel im Durchschnitt pro Sekunde gemacht hat. Höher ist besser.
+  <data name="Bench_TermsMore" xml:space="preserve"><value>FPS: wie viele Bilder (Frames) das Spiel im Durchschnitt pro Sekunde gemacht hat. Höher ist besser.
 
 1-%-Low: wie schnell das Spiel in seinen langsamsten Momenten noch läuft. 99 von 100 Bildern sind mindestens so schnell. Höher ist besser. Liegt der Wert weit unter dem Durchschnitt, merkst du Ruckler, obwohl der Durchschnitt gut aussieht.
 

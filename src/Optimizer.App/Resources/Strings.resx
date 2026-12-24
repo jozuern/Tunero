@@ -5,17 +5,15 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Nav_Dashboard" xml:space="preserve"><value>Overview</value></data>
-  <data name="Nav_Advisor" xml:space="preserve"><value>Manual checks</value></data>
   <data name="Nav_Hardware" xml:space="preserve"><value>System info</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Scan_Running" xml:space="preserve"><value>Scanning your PC</value></data>
   <data name="Scan_Probe" xml:space="preserve"><value>Reading: {0}</value></data>
   <data name="Scan_Again" xml:space="preserve"><value>Scan again</value></data>
-  <data name="Dash_CountsHint" xml:space="preserve"><value>Things Tunero cannot change itself, in Windows, in the BIOS or on the hardware: you check or change them by hand. The page Manual checks lists them.</value></data>
   <data name="Dash_ShowAll" xml:space="preserve"><value>Show passed checks</value></data>
   <data name="Dash_GameAccess" xml:space="preserve"><value>Game access</value></data>
   <data name="Dash_GameAccessHint" xml:space="preserve"><value>Security features that strict anti-cheats of games such as Valorant, FACEIT or Call of Duty check before the game starts. If one is missing, those games can refuse to start. Not counted in the readiness score.</value></data>
-  <data name="Advisor_Title" xml:space="preserve"><value>Manual checks</value></data>
+  <data name="Advisor_Title" xml:space="preserve"><value>To check or change by hand</value></data>
   <data name="Advisor_Hint" xml:space="preserve"><value>Things Tunero cannot change itself: in Windows, in the BIOS or on the hardware.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>System info</value></data>
   <data name="Hw_Hint" xml:space="preserve"><value>This PC's hardware and Windows, as of the last scan. Technical details adds IDs and raw values.</value></data>
@@ -187,8 +185,11 @@
   <data name="UndoAll_Text" xml:space="preserve"><value>Every change below goes back to its original value. Values Windows has changed since are left as they are.</value></data>
   <data name="Busy" xml:space="preserve"><value>Working</value></data>
   <data name="Banner_AdminToApply" xml:space="preserve"><value>Changes need administrator rights. Start Tunero as administrator to apply or undo them.</value></data>
-  <data name="Nav_Network" xml:space="preserve">
-    <value>Graphics &amp; DNS</value>
+  <data name="Nav_Games" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="Nav_Performance" xml:space="preserve">
+    <value>Performance</value>
   </data>
   <data name="Nav_Debloat" xml:space="preserve">
     <value>Remove apps</value>
@@ -265,11 +266,29 @@
   <data name="Rec_Count" xml:space="preserve">
     <value>Changes: {0}</value>
   </data>
-  <data name="Net_Title" xml:space="preserve">
-    <value>Graphics &amp; DNS</value>
+  <data name="Games_Title" xml:space="preserve">
+    <value>Games</value>
   </data>
-  <data name="Net_Hint" xml:space="preserve">
-    <value>DNS servers, and on a PC with an NVIDIA card its driver settings and game profiles.</value>
+  <data name="Games_Hint" xml:space="preserve">
+    <value>The games installed on this PC, and the settings of the graphics driver.</value>
+  </data>
+  <data name="Games_TabGames" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="Games_TabDriver" xml:space="preserve">
+    <value>Graphics driver</value>
+  </data>
+  <data name="Games_Meta" xml:space="preserve">
+    <value>{0}, drive {1}</value>
+  </data>
+  <data name="Games_Scanning" xml:space="preserve">
+    <value>Your games show here once the scan has finished.</value>
+  </data>
+  <data name="Games_NotRead" xml:space="preserve">
+    <value>The installed games could not be read. Press F5 to scan again.</value>
+  </data>
+  <data name="Games_None" xml:space="preserve">
+    <value>No installed games found.</value>
   </data>
   <data name="Net_NvidiaGlobal" xml:space="preserve">
     <value>NVIDIA driver settings</value>
@@ -633,7 +652,10 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
     <value>Tools</value>
   </data>
   <data name="Tools_Hint" xml:space="preserve">
-    <value>Fixes for when something stops working, Windows features and program start priorities.</value>
+    <value>Fixes for when something stops working, network and DNS, Windows features and program start priorities.</value>
+  </data>
+  <data name="Tools_TabNetwork" xml:space="preserve">
+    <value>Network</value>
   </data>
   <data name="Storage_Progress" xml:space="preserve">
     <value>Files: {0}, {1}</value>
@@ -810,10 +832,17 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Health</value>
   </data>
   <data name="Health_Hint" xml:space="preserve">
-    <value>Drive health and live temperatures, plus two tests for games.</value>
+    <value>The condition of the drives in this PC.</value>
+  </data>
+  <data name="Perf_Title" xml:space="preserve">
+    <value>Performance</value>
+  </data>
+  <data name="Perf_Hint" xml:space="preserve">
+    <value>Live temperatures and load, plus two tests for games.</value>
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardware details in System info</value></data>
-  <data name="Health_AdvisorLink" xml:space="preserve"><value>Advice on BIOS and hardware in Manual checks</value></data>
+  <data name="Health_PerformanceLink" xml:space="preserve"><value>Live readings and tests for games in Performance</value></data>
+  <data name="Perf_HealthLink" xml:space="preserve"><value>Drives in Health</value></data>
   <data name="Throttle_Title" xml:space="preserve">
     <value>Throttle check</value>
   </data>
@@ -1513,9 +1542,10 @@ Other versions: {1}</value></data>
   <data name="Nav_Toggle" xml:space="preserve"><value>Show or hide navigation</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
-  <data name="Nav_GroupOptimize" xml:space="preserve"><value>Optimize</value></data>
-  <data name="Nav_GroupCleanUp" xml:space="preserve"><value>Free up space</value></data>
-  <data name="Nav_GroupMaintain" xml:space="preserve"><value>Maintain and check</value></data>
+  <data name="Nav_GroupGaming" xml:space="preserve"><value>Gaming</value></data>
+  <data name="Nav_GroupWindows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Nav_GroupCleanUp" xml:space="preserve"><value>Clean up</value></data>
+  <data name="Nav_GroupMaintain" xml:space="preserve"><value>Maintain</value></data>
   <data name="Nav_GroupAdvanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="Tweaks_GroupRecommended" xml:space="preserve"><value>Recommended for this PC</value></data>
   <data name="Tweaks_GroupAgainstOn" xml:space="preserve"><value>Applied, but works against this profile</value></data>
@@ -1721,6 +1751,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Search_NoResultHere" xml:space="preserve"><value>This check does not apply to this PC, so it has no result here.</value></data>
   <data name="Intro_Text" xml:space="preserve"><value>The scan only reads: nothing changes until you confirm it, and changed settings can be undone on the Changes page.</value></data>
   <data name="Intro_Dismiss" xml:space="preserve"><value>Got it</value></data>
+  <data name="Moved_Text" xml:space="preserve"><value>Some pages have moved. The results of "Manual checks" are on the Overview now. "Graphics &amp; DNS" is split: the NVIDIA settings are on Games, the DNS servers on Tools under Network. Live readings, the benchmark and the throttle check are on Performance instead of Health.</value></data>
   <data name="Settings_Technical" xml:space="preserve"><value>Technical details</value></data>
   <data name="Settings_TechnicalHint" xml:space="preserve"><value>Paths, registry locations and package names on the Startup, Cleanup, Services &amp; tasks and Remove apps pages, and IDs and raw values on System info. Off gives a simpler view; the details pane and every confirmation still show them.</value></data>
   <data name="TweakView_Label" xml:space="preserve"><value>Show</value></data>
@@ -1755,9 +1786,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Tweaks_PickPartly" xml:space="preserve"><value>Partly set outside Tunero: apply it in its details.</value></data>
   <data name="Tweaks_PickLocked" xml:space="preserve"><value>Cannot be changed on this PC.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Undoing the selected changes</value></data>
-  <data name="Advisor_SummaryGood" xml:space="preserve"><value>Nothing to check or change by hand</value></data>
   <data name="Advisor_SummaryCounts" xml:space="preserve"><value>{0} checked</value></data>
-  <data name="Advisor_SummaryShowPassed" xml:space="preserve"><value>Turn on “Show passed checks” to see them.</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Affects: {0}</value></data>
   <data name="Result_ViewChanges" xml:space="preserve"><value>View changes</value></data>
   <data name="Tweak_SwitchOn" xml:space="preserve"><value>Applied</value></data>
@@ -1812,7 +1841,6 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Startup_KindFilter" xml:space="preserve"><value>Kind of location</value></data>
   <data name="Svc_StartTypeName" xml:space="preserve"><value>Start type of {0}</value></data>
   <data name="Net_DnsRouter" xml:space="preserve"><value>Your router ({0})</value></data>
-  <data name="Net_FixesLink" xml:space="preserve"><value>Network fixes in Tools</value></data>
   <data name="Net_ExpertLink" xml:space="preserve"><value>Device interrupts show in Expert mode (Settings)</value></data>
   <data name="Bench_Step1" xml:space="preserve"><value>Start the game, then pick it in the list below.</value></data>
   <data name="Bench_Step2" xml:space="preserve"><value>Capture A (before) three times at the same place in the game. Done: {0} of 3.</value></data>
@@ -1969,9 +1997,6 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Dash_VerdictNone" xml:space="preserve"><value>Nothing found that holds this PC back.</value></data>
   <data name="Dash_VerdictOne" xml:space="preserve"><value>One problem holds this PC back.</value></data>
   <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} problems hold this PC back.</value></data>
-  <data name="Dash_VerdictManualOne" xml:space="preserve"><value>One problem found, under Manual checks.</value></data>
-  <data name="Dash_VerdictManualMany" xml:space="preserve"><value>{0} problems found, under Manual checks.</value></data>
-  <data name="Dash_VerdictSplit" xml:space="preserve"><value>{0} problems hold this PC back, {1} of them under Manual checks.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Open page</value></data>
   <data name="Debloat_RowReinstall" xml:space="preserve"><value>Can be installed again from the Microsoft Store.</value></data>
   <data name="Debloat_RowNoReinstall" xml:space="preserve"><value>May not come back: we did not find it in the Microsoft Store.</value></data>
@@ -2016,7 +2041,6 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Readiness for {0}: {1} of 100. Checks passed: {2}, could not be checked: {3}.</value></data>
   <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Readiness for {0}: {1} of 100, without the settings against it. Checks passed: {2}.</value></data>
   <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Readiness for {0}: {1} of 100, without the settings against it. Checks passed: {2}, could not be checked: {3}.</value></data>
-  <data name="Dash_AdvisorLink" xml:space="preserve"><value>To check or change by hand: {0}</value></data>
   <data name="Dash_RecommendedLink" xml:space="preserve"><value>Recommended changes for this PC: {0}</value></data>
   <data name="Dash_RecommendedLinkHint" xml:space="preserve"><value>Goes to the list further down this page, where you choose what is applied.</value></data>
   <data name="Dash_VerdictNoneOneChange" xml:space="preserve"><value>No problems found. One recommended change can still help.</value></data>
@@ -2523,8 +2547,8 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Advisor_HintMore" xml:space="preserve">
     <value>Such as BIOS settings, memory slots, firmware updates and unexpected shutdowns. Select an item to read what to do.</value>
   </data>
-  <data name="Net_HintMore" xml:space="preserve">
-    <value>The DNS servers look up website addresses for this PC. You do not have to change anything on this page.</value>
+  <data name="Games_HintMore" xml:space="preserve">
+    <value>Tunero reads the list from the launchers on this PC, such as Steam, Epic Games and the Xbox app. You do not have to change anything on this page.</value>
   </data>
   <data name="Cleanup_HintMore" xml:space="preserve">
     <value>Your Documents, Pictures and Downloads folders are never part of it. What is safe to delete is ticked already; deleted files do not go to the Recycle Bin. Files in use and links to other folders are always skipped.</value>
@@ -2545,6 +2569,9 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
     <value>With fewer preinstalled apps, no account questions and Tunero's profile on the first sign-in. You do not need it to use this PC.</value>
   </data>
   <data name="Health_HintMore" xml:space="preserve">
+    <value>Tunero reads what the drives report about themselves. A drive can also fail without a warning, so keep a backup of what matters to you.</value>
+  </data>
+  <data name="Perf_HintMore" xml:space="preserve">
     <value>The throttle check shows whether the PC slows itself down under load, the frame rate benchmark whether a change made a game faster.</value>
   </data>
   <data name="Changes_HintMore" xml:space="preserve">

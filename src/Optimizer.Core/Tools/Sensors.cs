@@ -34,7 +34,7 @@ public interface ISensorSource : IDisposable
 /// <summary>
 /// Opt-in sensor readings through LibreHardwareMonitorLib 0.9.6 (MPL-2.0). Graphics cards and drives work without
 /// extra drivers; processor and mainboard sensors need the signed PawnIO driver, which the app installs only when
-/// you choose to (winget namazso.PawnIO). Opened only while the Health page shows sensors.
+/// you choose to (winget namazso.PawnIO). Opened only while the Performance page shows sensors.
 /// </summary>
 public sealed class Sensors : ISensorSource
 {

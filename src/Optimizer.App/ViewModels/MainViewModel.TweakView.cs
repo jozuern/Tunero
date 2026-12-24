@@ -23,7 +23,7 @@ public enum TweakView
 
 /// <summary>
 /// The filters a view of the Tweaks page stands for. Only the Everything view lists what does not apply to this PC, and
-/// no view reads or writes "Show passed checks" of the Overview and Manual checks.
+/// no view reads or writes "Show passed checks" of the Overview.
 /// </summary>
 internal readonly record struct TweakViewFlags(bool OnlyRecommended, bool OnlyChanged, bool OnlyProfile, bool ShowAll)
 {
@@ -63,7 +63,7 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// The Everything view: tweaks that do not apply to this PC are listed too. A setting of the Tweaks page only; "Show
-    /// passed checks" on the Overview and Manual checks is another one, so neither switch changes the other page's list.
+    /// passed checks" on the Overview is another one, so neither switch changes the other page's list.
     /// </summary>
     private bool _tweaksShowAll;
 

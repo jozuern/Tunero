@@ -57,6 +57,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Runner.Changed += (_, _) => RefreshReapply();
         ChangeGate.Instance.PropertyChanged += OnGateChanged;
 
+        Games = new GamesViewModel(this, services);
         Network = new NetworkViewModel(this, services);
         Debloat = new DebloatViewModel(this, services, dialogs);
         Cleanup = new CleanupViewModel(this, services, dialogs);
@@ -68,10 +69,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Tools = new ToolsViewModel(this, services, Runner, dialogs);
         InstallMedia = new InstallMediaViewModel(this, dialogs, system.MediaCatalog, system.MediaBuild,
             system.Media(new MediaWindow(() => _state.Usage.Id, () => _settings.Theme, path => ShowInExplorerCommand.Execute(path))), system.CleanMediaLeftovers);
-        Health = new HealthViewModel(this, dialogs, exe =>
+        Health = new HealthViewModel(this);
+        Performance = new PerformanceViewModel(this, dialogs, exe =>
         {
             Tools.PrefillPriorityRule(exe);
-            ToolsTab = 2;
+            ToolsTab = ToolsViewModel.TabPriorities;
             CurrentPage = Page.Tools;
         })
         {
@@ -108,9 +110,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         // The setup screen is built once, with the window: its two computed texts follow the language here.
         OnPropertyChanged(nameof(SetupLocationText));
         OnPropertyChanged(nameof(SetupProgramFilesHint));
-        // Rebuild relabels Network; every other page relabels its own rows.
+        // Rebuild relabels the rows of Games and the DNS choice; every other page relabels its own rows.
         foreach (var page in Pages)
-            if (page != Network) page.OnLanguageChanged();
+            if (page != Games && page != Network) page.OnLanguageChanged();
     }
 
     /// <summary>
@@ -146,6 +148,10 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     public AppServices Services => _services;
     public ChangeRunner Runner { get; }
+    public GamesViewModel Games { get; }
+    public PerformanceViewModel Performance { get; }
+
+    /// <summary>The DNS servers and the DNS test: Tools, tab Network.</summary>
     public NetworkViewModel Network { get; }
     public DebloatViewModel Debloat { get; }
     public CleanupViewModel Cleanup { get; }
@@ -174,10 +180,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// <summary>The Overview's verdict: one sentence on what holds this PC back (the problems listed right under it).</summary>
     [ObservableProperty] private string _verdict = "";
 
-    private int _findingProblems;
-
-    /// <summary>Problems on Manual checks: they lower the score too, so the verdict names them when the Overview lists none.</summary>
-    private int _advisorProblems;
+    /// <summary>The problems in the Overview's two lists; Game access is not counted.</summary>
+    private int _problems;
 
     /// <summary>
     /// The verdict names the settings against the profile and they come right under it: the section moves up from the
@@ -196,34 +200,28 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private string? _recommendationsLegend;
 
     private void UpdateVerdict() =>
-        Verdict = VerdictText(_findingProblems, _advisorProblems, AgainstProfile.Count, _state.Plan.Items.Count, ProfileName(_state.Usage));
+        Verdict = VerdictText(_problems, AgainstProfile.Count, _state.Plan.Items.Count, ProfileName(_state.Usage));
 
     /// <summary>
     /// The verdict: the problems listed under it, or without any, whether recommended changes can still help. The score
     /// counts only problems, so "100 of 100" and two recommended changes are both true; a sentence that said only "nothing
-    /// holds this PC back" next to the recommendations read as a contradiction. Problems on Manual checks lower the score
-    /// too: without any on the Overview, the verdict points there instead of saying "no problems" next to "93 of 100". A
-    /// setting that works against the profile (listed right under the verdict with a warning) comes next: it costs what
-    /// the profile is for, so the sentence does not open with "no problems" either.
+    /// holds this PC back" next to the recommendations read as a contradiction. A setting that works against the profile
+    /// (listed right under the verdict with a warning) comes next: it costs what the profile is for, so the sentence does
+    /// not open with "no problems" either.
     /// </summary>
-    internal static string VerdictText(int findingProblems, int advisorProblems, int against, int planItems, string profile) => findingProblems switch
+    internal static string VerdictText(int problems, int against, int planItems, string profile) => problems switch
     {
-        0 when advisorProblems == 1 => Loc.Instance["Dash_VerdictManualOne"],
-        0 when advisorProblems > 1 => Loc.Instance.Format("Dash_VerdictManualMany", advisorProblems),
         0 when against == 1 => Loc.Instance.Format("Dash_VerdictNoneOneAgainst", profile),
         0 when against > 1 => Loc.Instance.Format("Dash_VerdictNoneAgainst", profile, against),
         0 when planItems == 1 => Loc.Instance["Dash_VerdictNoneOneChange"],
         0 when planItems > 1 => Loc.Instance.Format("Dash_VerdictNoneChanges", planItems),
         0 => Loc.Instance["Dash_VerdictNone"],
-        // Problems on both pages: one number for all that lower the score, and where the others are. "One problem" next to
-        // a badge of 1 on Manual checks read as the same problem.
-        _ when advisorProblems > 0 => Loc.Instance.Format("Dash_VerdictSplit", findingProblems + advisorProblems, advisorProblems),
         1 => Loc.Instance["Dash_VerdictOne"],
-        _ => Loc.Instance.Format("Dash_VerdictMany", findingProblems),
+        _ => Loc.Instance.Format("Dash_VerdictMany", problems),
     };
 
     /// <summary>
-    /// The empty Recommended card: "set up well" only when nothing else on the Overview or Manual checks says otherwise
+    /// The empty Recommended card: "set up well" only when nothing else on the Overview says otherwise
     /// (no problem, nothing against the profile, nothing that needs something first); else the neutral line.
     /// </summary>
     internal static string RecommendationsEmptyKey(int excluded, int against, int problems) =>
@@ -242,8 +240,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// <summary>The readiness score and the passed checks, one quiet line under the verdict.</summary>
     [ObservableProperty] private string _readinessLine = "";
 
-    /// <summary>"To check or change by hand: 1": the way to Manual checks when something there needs the user.</summary>
-    [ObservableProperty] private string? _advisorLinkText;
 
     /// <summary>
     /// "Recommended changes for this PC: 5": the way from the verdict to the list with the Apply recommended button, which
@@ -278,7 +274,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     /// <summary>Counts in the navigation (null = no badge).</summary>
     [ObservableProperty] private string? _overviewBadge;
-    [ObservableProperty] private string? _advisorBadge;
 
     /// <summary>A new version is available: Settings, where the update is, carries a badge on every page.</summary>
     [ObservableProperty] private string? _settingsBadge;
@@ -332,7 +327,10 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     }
 
     public ObservableCollection<FindingItemViewModel> Findings { get; } = [];
+
+    /// <summary>The Overview's second list: what Tunero cannot change itself (<see cref="FindingKind.Advisor"/>).</summary>
     public ObservableCollection<FindingItemViewModel> AdvisorItems { get; } = [];
+
     /// <summary>Every tweak that passes the filters, also those in closed groups (selection, details pane).</summary>
     public ObservableCollection<TweakItemViewModel> Tweaks { get; } = [];
 
@@ -350,34 +348,17 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     public Facts Facts => _state.Facts;
     public IReadOnlyList<TweakStatus> DeviceStates => _state.DeviceStates;
 
-    public bool FindingsEmpty => Profile is not null && Findings.Count == 0;
+    /// <summary>Neither list of the Overview has a row: every check passed, and passed ones are hidden.</summary>
+    public bool FindingsEmpty => Profile is not null && Findings.Count == 0 && AdvisorItems.Count == 0;
 
     /// <summary>Tweaks page: the search, the view or the impact filter leave nothing (not while the first scan runs).</summary>
     public bool TweaksNoMatch => Profile is not null && Tweaks.Count == 0;
 
     /// <summary>
-    /// The list is empty and neither the summary card nor the line over the list says why (the card names the passed
-    /// checks and the switch).
+    /// The line over the Overview's second list: how many checks there are and how they came out, since the list itself
+    /// hides the passed ones. Null without a result: then the page has no second list.
     /// </summary>
-    public bool AdvisorEmpty => Profile is not null && AdvisorItems.Count == 0 && AdvisorSummaryTitle is null && AdvisorSummaryCaption is null;
-
-    /// <summary>
-    /// Manual checks page, when nothing needs the user: the title of the card that says so, above the list (which hides
-    /// the passed checks). Null with problems: they are the list itself.
-    /// </summary>
-    [ObservableProperty] private string? _advisorSummaryTitle;
-    [ObservableProperty] private string? _advisorSummaryText;
-    [ObservableProperty] private bool _advisorAllGood;
-
-    /// <summary>
-    /// With problems, the summary is one quiet line over the list (what was checked): a card with a warning in the size of
-    /// the rows read as one more problem. The problems are the list itself and the badge in the navigation.
-    /// </summary>
-    [ObservableProperty] private string? _advisorSummaryCaption;
-
-    partial void OnAdvisorSummaryTitleChanged(string? value) => OnPropertyChanged(nameof(AdvisorEmpty));
-
-    partial void OnAdvisorSummaryCaptionChanged(string? value) => OnPropertyChanged(nameof(AdvisorEmpty));
+    [ObservableProperty] private string? _advisorSummary;
 
     private void BuildAdvisorSummary()
     {
@@ -385,17 +366,13 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         var all = _state.ProfiledFindings.Where(f => f.Kind == FindingKind.Advisor && f.Status != FindingStatus.Unsupported).ToList();
         if (Profile is null || all.Count == 0)
         {
-            AdvisorSummaryTitle = null;
-            AdvisorSummaryCaption = null;
-            AdvisorAllGood = false;
+            AdvisorSummary = null;
             return;
         }
         var problems = all.Count(f => f.IsProblem);
         var passed = all.Count(f => f.Status == FindingStatus.Ok);
         var unknown = all.Count(f => f.Status == FindingStatus.Unknown);
         var notes = all.Count(f => f.Status == FindingStatus.Info);
-        AdvisorAllGood = problems == 0;
-        AdvisorSummaryTitle = problems == 0 ? Loc.Instance["Advisor_SummaryGood"] : null;
         // "9 checked: 1 with a problem, 7 passed, 1 could not be checked", parts of zero left out (like the counts on the
         // Tweaks page)
         var parts = new[]
@@ -406,10 +383,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             (Count: notes, Key: "Advisor_CountNotes"),
         }.Where(x => x.Count > 0).Select(x => Loc.Instance.Format(x.Key, x.Count)).ToList();
         var checkedText = Loc.Instance.Format("Advisor_SummaryCounts", all.Count);
-        AdvisorSummaryText = parts.Count == 0 ? checkedText : $"{checkedText}: {string.Join(", ", parts)}";
-        // Every check passed and the list hides them: the card says how to see them (a second line under it said the same).
-        if (AdvisorItems.Count == 0 && !ShowPassed) AdvisorSummaryText += ". " + Loc.Instance["Advisor_SummaryShowPassed"];
-        AdvisorSummaryCaption = problems == 0 ? null : AdvisorSummaryText;
+        AdvisorSummary = parts.Count == 0 ? checkedText : $"{checkedText}: {string.Join(", ", parts)}";
     }
 
     public bool ChangesEmpty => ChangeRecords.Count == 0;
@@ -426,7 +400,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     public string? VirusTotalKey => Optimizer.Core.Startup.Dpapi.Unprotect(_settings.VirusTotalKey);
 
     /// <summary>
-    /// "Show passed checks" on the Overview and Manual checks: only their finding lists change. The Tweaks page has its
+    /// "Show passed checks" on the Overview: only its two lists change. The Tweaks page has its
     /// own view for what does not apply (<see cref="TweakView.Everything"/>), so its list and view stay as they are.
     /// </summary>
     partial void OnShowPassedChanged(bool value) => RebuildFindings();
@@ -497,7 +471,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         SelectedItem = null;
         ShowLastScan();
         // Told of leaving too: it reads its sensors only while it is shown.
-        Health.PageShown(value == Page.Health);
+        Performance.PageShown(value == Page.Performance);
         (Views.PageRegistry.Of(value).Load?.Invoke(this) ?? Task.CompletedTask).Forget($"loading page {value}");
         RefreshStaleResults();
     }
@@ -554,18 +528,16 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// <summary>While a scan runs (and before the first): what the scan is doing, not an old or empty verdict.</summary>
     public string VerdictShown => HasScore ? Verdict : ScanFailed && !IsScanning ? Loc.Instance["Dash_VerdictFailed"] : Loc.Instance["Dash_VerdictPending"];
     public string ReadinessShown => HasScore ? ReadinessLine : "";
-    public string? AdvisorLinkShown => HasScore ? AdvisorLinkText : null;
     public string? RecommendedLinkShown => HasScore ? RecommendedLinkText : null;
 
     private void NotifyScore()
     {
-        foreach (var name in new[] { nameof(HasScore), nameof(VerdictShown), nameof(ReadinessShown), nameof(AdvisorLinkShown), nameof(RecommendedLinkShown) })
+        foreach (var name in new[] { nameof(HasScore), nameof(VerdictShown), nameof(ReadinessShown), nameof(RecommendedLinkShown) })
             OnPropertyChanged(name);
     }
 
     partial void OnVerdictChanged(string value) => NotifyScore();
     partial void OnReadinessLineChanged(string value) => NotifyScore();
-    partial void OnAdvisorLinkTextChanged(string? value) => NotifyScore();
     partial void OnRecommendedLinkTextChanged(string? value) => NotifyScore();
     partial void OnProfileChanged(HardwareProfile? value) => NotifyScore();
     partial void OnScanFailedChanged(bool value) => NotifyScore();

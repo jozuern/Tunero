@@ -43,7 +43,7 @@ public partial class App : Application
     {
         try
         {
-            _vm?.Health.CloseSensors();
+            _vm?.Performance.CloseSensors();
         }
         catch (Exception ex)
         {

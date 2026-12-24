@@ -4,7 +4,7 @@ namespace Optimizer.App.Views;
 
 /// <summary>
 /// Puts a CardExpander's chevron at the top of its header, the given distance down, instead of in the middle: for a header
-/// with a title row and more below it (the Health page's sensor cards with their values), so the chevron stands beside the
+/// with a title row and more below it (the Performance page's sensor cards with their values), so the chevron stands beside the
 /// title. WPF-UI's template centers it ("ChevronGrid") and offers no setting for that.
 /// </summary>
 public static class ExpanderChevron

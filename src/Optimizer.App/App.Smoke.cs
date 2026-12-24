@@ -283,10 +283,10 @@ public partial class App
     {
         IEnumerable<InspectorItem?> rows = page switch
         {
-            Page.Overview => vm.Findings.Cast<InspectorItem?>().Concat(vm.IgnoredItems).Append(vm.GameAccess),
-            Page.Advisor => vm.AdvisorItems,
+            Page.Overview => vm.Findings.Cast<InspectorItem?>().Concat(vm.AdvisorItems).Concat(vm.IgnoredItems).Append(vm.GameAccess),
             Page.Tweaks => vm.Tweaks,
-            Page.Network => vm.Network.DeviceTweaks.Concat(vm.Network.GameProfiles).Concat(vm.Network.GpuTweaks).Concat(vm.Network.DnsOptions),
+            Page.Games => vm.Games.DeviceTweaks.Concat(vm.Games.GameProfiles).Concat(vm.Games.GpuTweaks),
+            Page.Tools => vm.Network.DnsOptions,
             _ => [],
         };
         return rows.OfType<InspectorItem>().Select(row => (Kind: row switch

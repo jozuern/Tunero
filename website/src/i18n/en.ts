@@ -149,7 +149,7 @@ const en = {
     zeroRest: (count: number) => `Plus ${count} more, mostly for privacy, the browser and Windows. They do not promise frame rate.`,
     unrated: 'Not on the scale',
     access: 'Security features that strict anti-cheats check before a game starts. If one is missing, those games can refuse to start.',
-    protection: 'A Windows protection. It can cost a few percent in games limited by the processor; the app names the cost and advises to keep it on.',
+    ownCost: 'A Windows protection. It can cost a few percent in games limited by the processor; the app names the cost and advises to keep it on.',
     critical: 'Marked Critical instead of rated, because it is about the stability of the processor.',
     protection: 'About whether the PC is protected and can be rescued, not about frames per second.',
   },
@@ -159,7 +159,7 @@ const en = {
       {
         id: 'faster',
         q: 'Will it make my games faster?',
-        a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, memory without its XMP or EXPO profile, or a processor held at its base clock costs a lot of frame rate. Most tweaks are about privacy and Windows and are rated 0 for games. The frame rate benchmark on the Health page measures the difference in your own games.',
+        a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, memory without its XMP or EXPO profile, or a processor held at its base clock costs a lot of frame rate. Most tweaks are about privacy and Windows and are rated 0 for games. The frame rate benchmark on the Performance page measures the difference in your own games.',
       },
       {
         id: 'smartscreen',

@@ -207,6 +207,6 @@ public sealed class TweaksPageRulesTests
         var items = SearchEngine.CatalogItems(TweakCatalog.Current, Optimizer.Core.Catalog.CatalogData.Current.NotIncluded, lang).ToList();
         Assert.NotEmpty(items);
         Assert.All(items.Where(i => i.Kind != SearchKind.NotIncluded), i => Assert.True(Enum.TryParse<Page>(i.Page, out _), $"{i.ItemId}: {i.Page}"));
-        Assert.All(items.Where(i => i.ItemId?.StartsWith("network.dns.", StringComparison.Ordinal) == true), i => Assert.Equal(nameof(Page.Network), i.Page));
+        Assert.All(items.Where(i => i.ItemId?.StartsWith("network.dns.", StringComparison.Ordinal) == true), i => Assert.Equal(nameof(Page.Tools), i.Page));
     }
 }

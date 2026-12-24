@@ -52,6 +52,12 @@ public sealed class AppSettings
     /// <summary>The overview's note on how the app works (reads only, asks first, can undo) was dismissed.</summary>
     public bool IntroSeen { get; set; }
 
+    /// <summary>
+    /// The Overview's note on the pages that moved in 2.0 was closed. True for a new settings file (<see cref="ForNewFile"/>):
+    /// a newcomer has no old place to look for. A file saved by 1.x has no such key, and the note shows.
+    /// </summary>
+    public bool MovedPagesSeen { get; set; }
+
     /// <summary>Scan results the user ignores (<see cref="Optimizer.Core.Findings.IgnoredResults.Key"/>): left out of the lists, the score and the facts.</summary>
     public List<string> IgnoredFindings { get; set; } = [];
 
@@ -108,8 +114,8 @@ public sealed class AppSettings
         }
     }
 
-    /// <summary>The settings of a first start: as the initializers say, but with the simpler view of the lists.</summary>
-    internal static AppSettings ForNewFile() => new() { TechnicalDetails = false };
+    /// <summary>The settings of a first start: as the initializers say, but with the simpler view of the lists and without the note on moved pages.</summary>
+    internal static AppSettings ForNewFile() => new() { TechnicalDetails = false, MovedPagesSeen = true };
 
     public void Save()
     {

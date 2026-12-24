@@ -182,17 +182,20 @@ public class SearchEngineTests
     }
 
     /// <summary>
-    /// The NVIDIA settings and the DNS presets live on Graphics &amp; DNS: their results name that page, not the Tweaks page
+    /// The NVIDIA settings live on Games and the DNS presets on Tools: their results name that page, not the Tweaks page
     /// that does not list the DNS presets at all. Every other tweak points to the Tweaks page.
     /// </summary>
     [Fact]
-    public void NvidiaTweaksPointToTheGraphicsPage()
+    public void NvidiaAndDnsTweaksPointToTheirPage()
     {
         var items = SearchEngine.TweakItems(TweakCatalog.Current, "en").ToList();
-        var onGraphics = items.Where(i => i.ItemId!.StartsWith("nvidia.", StringComparison.Ordinal) || i.ItemId.StartsWith("network.dns.", StringComparison.Ordinal)).ToList();
-        Assert.Contains(onGraphics, i => i.ItemId!.StartsWith("network.dns.", StringComparison.Ordinal));
-        Assert.All(onGraphics, i => Assert.Equal("Network", i.Page));
-        Assert.All(items.Except(onGraphics), i => Assert.Equal("Tweaks", i.Page));
+        var nvidia = items.Where(i => i.ItemId!.StartsWith("nvidia.", StringComparison.Ordinal)).ToList();
+        var dns = items.Where(i => i.ItemId!.StartsWith("network.dns.", StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(nvidia);
+        Assert.NotEmpty(dns);
+        Assert.All(nvidia, i => Assert.Equal("Games", i.Page));
+        Assert.All(dns, i => Assert.Equal("Tools", i.Page));
+        Assert.All(items.Except(nvidia).Except(dns), i => Assert.Equal("Tweaks", i.Page));
     }
 
     /// <summary>Every entry has both languages, and names a row of docs/not-included.md, so the two lists stay in step.</summary>

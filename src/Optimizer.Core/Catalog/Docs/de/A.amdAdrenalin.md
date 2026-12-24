@@ -25,7 +25,7 @@ Die Menünamen können sich je nach Treiberversion unterscheiden.
 6. **Aufnahme und Streaming:** Schalte die Sofortwiederholung ab, wenn du sie nicht nutzt. Sie nimmt im Hintergrund auf.
 
 ## So prüfst du die Behebung
-AMD Software zeigt die aktiven Werte pro Spiel. Der Benchmark auf der Seite Zustand misst die Wirkung.
+AMD Software zeigt die aktiven Werte pro Spiel. Der Benchmark auf der Seite Leistung misst die Wirkung.
 
 ## Quellen
 1. https://gpuopen.com/manuals/adlx/adlx-sdk-references/adlx-interfaces/3d-graphics/iadlx3dantilag/setenabled/

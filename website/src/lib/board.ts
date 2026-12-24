@@ -37,11 +37,11 @@ export interface UnratedCheck {
   title: string;
   /** Its explanation page on GitHub, with the sources. */
   page: string;
-  why: 'access' | 'protection' | 'critical';
+  why: 'access' | 'ownCost' | 'protection' | 'critical';
 }
 
 /** The checks without a rating, with the reason, next to the P checks (is the PC protected): anything else without one stops the build. */
-const withoutRating = new Map<string, UnratedCheck['why']>([['G.access', 'access'], ['F21.leftovers', 'protection'], ['F31.memoryIntegrity', 'protection']]);
+const withoutRating = new Map<string, UnratedCheck['why']>([['G.access', 'access'], ['F21.leftovers', 'protection'], ['F31.memoryIntegrity', 'ownCost']]);
 
 export interface Board {
   rows: BoardRow[];

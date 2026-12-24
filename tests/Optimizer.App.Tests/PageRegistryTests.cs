@@ -74,6 +74,29 @@ public sealed class PageRegistryTests
         Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
     }
 
+    /// <summary>The pages of 1.x that went into others open those, in <c>--page</c> as in a link of an older text.</summary>
+    [Theory]
+    [InlineData("Advisor", Page.Overview)]
+    [InlineData("Network", Page.Games)]
+    public void AnOldPageNameOpensThePageItWentInto(string name, Page page) => Assert.Equal(page, PageRegistry.Named(name)?.Id);
+
+    /// <summary>The navigation of 2.0: five headed groups above the footer, each page once and in this order.</summary>
+    [Fact]
+    public void TheNavigationHasItsGroupsAndOrder()
+    {
+        Assert.Equal(
+        [
+            (PageGroup.Top, [Page.Overview]),
+            (PageGroup.Gaming, [Page.Games, Page.Performance]),
+            (PageGroup.Windows, [Page.Tweaks, Page.Startup]),
+            (PageGroup.CleanUp, [Page.Debloat, Page.Cleanup, Page.Storage]),
+            (PageGroup.Maintain, [Page.Apps, Page.Health, Page.Tools]),
+            (PageGroup.Advanced, [Page.Services, Page.InstallMedia]),
+            (PageGroup.Footer, new[] { Page.Changes, Page.Hardware, Page.Settings }),
+        ], PageRegistry.All.GroupBy(p => p.Group).Select(g => (g.Key, g.Select(p => p.Id).ToArray())));
+        Assert.Equal(Enum.GetValues<Page>(), PageRegistry.All.Select(p => p.Id));
+    }
+
     /// <summary>The number of tabs is the page's own: a tab too few is one the smoke run and --page-tab never open.</summary>
     [Fact]
     public void TabsAreCountedAsThePageHasThem()
@@ -89,9 +112,16 @@ public sealed class PageRegistryTests
     }
 
     [Theory]
-    [InlineData(Page.Tools, "Feat_Title", 1)]
-    [InlineData(Page.Tools, "Prio_Title", 2)]
+    [InlineData(Page.Tools, "Feat_Title", 2)]
+    [InlineData(Page.Tools, "Prio_Title", 3)]
     [InlineData(Page.Tools, "Quick_Sfc", 0)]
+    [InlineData(Page.Tools, "Quick_Winsock", 1)]
+    [InlineData(Page.Tools, "Net_DnsServers", 1)]
+    [InlineData(Page.Tools, "network.dns.quad9", 1)]
+    [InlineData(Page.Games, "Games_Title", 0)]
+    [InlineData(Page.Games, "Net_GameProfiles", 1)]
+    [InlineData(Page.Games, "nvidia.lowLatencyOn", 1)]
+    [InlineData(Page.Games, "device.msiMode", 1)]
     [InlineData(Page.Apps, "Drv_Title", 1)]
     [InlineData(Page.Services, "Task_Any", 1)]
     [InlineData(Page.Storage, "Storage_TabDuplicates", 3)]

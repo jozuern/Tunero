@@ -25,7 +25,7 @@ Menu names can differ between driver versions.
 6. **Record & Stream:** turn off Instant Replay if you do not use it; it records in the background.
 
 ## How to check the fix
-AMD Software shows the active values per game. The Health page benchmark measures the effect.
+AMD Software shows the active values per game. The Performance page benchmark measures the effect.
 
 ## Sources
 1. https://gpuopen.com/manuals/adlx/adlx-sdk-references/adlx-interfaces/3d-graphics/iadlx3dantilag/setenabled/

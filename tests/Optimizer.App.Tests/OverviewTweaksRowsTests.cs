@@ -120,8 +120,8 @@ public sealed class OverviewTweaksRowsTests
     }
 
     /// <summary>
-    /// After a rebuild the pane keeps the row of the open page: an NVIDIA setting is a row on Graphics &amp; DNS and on
-    /// Tweaks, and the Graphics card marks its own row as selected (by reference), not the Tweaks page's.
+    /// After a rebuild the pane keeps the row of the open page: an NVIDIA setting is a row on Games and on
+    /// Tweaks, and its card there marks its own row as selected (by reference), not the Tweaks page's.
     /// </summary>
     [Fact]
     public void TheSelectionComesBackAsTheOpenPagesRow()
@@ -129,9 +129,9 @@ public sealed class OverviewTweaksRowsTests
         TweakItemViewModel Row() => new(new TweakStatus(Tweak, TweakState.NotApplied, 0, [], null, false, [], false), Loc.Instance.Language, null!, null);
         var onGraphics = Row();
         var onTweaks = Row();
-        Assert.Same(onGraphics, MainViewModel.FindRow(onGraphics.Key, onNetwork: true, [onGraphics], [onTweaks]));
-        Assert.Same(onTweaks, MainViewModel.FindRow(onGraphics.Key, onNetwork: false, [onGraphics], [onTweaks]));
-        Assert.Null(MainViewModel.FindRow("tweak:none", onNetwork: true, [onGraphics], [onTweaks]));
+        Assert.Same(onGraphics, MainViewModel.FindRow(onGraphics.Key, onGames: true, [onGraphics], [onTweaks]));
+        Assert.Same(onTweaks, MainViewModel.FindRow(onGraphics.Key, onGames: false, [onGraphics], [onTweaks]));
+        Assert.Null(MainViewModel.FindRow("tweak:none", onGames: true, [onGraphics], [onTweaks]));
     }
 
     /// <summary>
@@ -157,7 +157,7 @@ public sealed class OverviewTweaksRowsTests
 
     /// <summary>
     /// Each view of the Tweaks page reads back as itself, and only Everything lists what does not apply: "Show passed
-    /// checks" on the Overview and Manual checks is no part of it (it once added those tweaks under "For this profile").
+    /// checks" on the Overview is no part of it (it once added those tweaks under "For this profile").
     /// </summary>
     [Fact]
     public void EachTweakViewStandsForItsOwnFilters()
@@ -231,7 +231,7 @@ public sealed class OverviewTweaksRowsTests
             Assert.False(string.IsNullOrWhiteSpace(value), $"{key} ({culture.Name})");
             Assert.Contains("{2}", value);
             Assert.Equal(unknown, value.Contains("{3}"));
-            // One name for a check that could not run: the readiness line says it as Manual checks and the row status do.
+            // One name for a check that could not run: the readiness line says it as the line over the second list and the row status do.
             if (unknown)
             {
                 var counted = strings.GetResourceSet(culture, createIfNotExists: true, tryParents: false)!.GetString("Advisor_CountUnknown")!.Replace("{0}", "").Trim();
@@ -245,22 +245,18 @@ public sealed class OverviewTweaksRowsTests
     private static string Text(string key, params object?[] args) => args.Length == 0 ? Loc.Instance[key] : Loc.Instance.Format(key, args);
 
     /// <summary>
-    /// The verdict never says "no problems" while the score counts one: without problems on the Overview, problems on
-    /// Manual checks come first, then settings against the profile, then recommended changes.
+    /// The verdict never says "no problems" while the score counts one: the problems of both lists come first, then settings
+    /// against the profile, then recommended changes.
     /// </summary>
     [Fact]
-    public void TheVerdictNamesProblemsOnManualChecks()
+    public void TheVerdictNamesProblemsFirst()
     {
-        Assert.Equal(Text("Dash_VerdictManualOne"), MainViewModel.VerdictText(0, 1, 1, 2, "Office"));
-        Assert.Equal(Text("Dash_VerdictManualMany", 3), MainViewModel.VerdictText(0, 3, 0, 0, "Office"));
-        Assert.Equal(Text("Dash_VerdictNoneOneAgainst", "Office"), MainViewModel.VerdictText(0, 0, 1, 2, "Office"));
-        Assert.Equal(Text("Dash_VerdictNoneAgainst", "Office", 2), MainViewModel.VerdictText(0, 0, 2, 0, "Office"));
-        Assert.Equal(Text("Dash_VerdictNoneChanges", 2), MainViewModel.VerdictText(0, 0, 0, 2, "Office"));
-        Assert.Equal(Text("Dash_VerdictNone"), MainViewModel.VerdictText(0, 0, 0, 0, "Office"));
-        // Problems on both pages: one count of all, and how many are under Manual checks.
-        Assert.Equal(Text("Dash_VerdictSplit", 3, 2), MainViewModel.VerdictText(1, 2, 1, 0, "Office"));
-        Assert.Equal(Text("Dash_VerdictOne"), MainViewModel.VerdictText(1, 0, 1, 0, "Office"));
-        Assert.Equal(Text("Dash_VerdictMany", 2), MainViewModel.VerdictText(2, 0, 0, 0, "Office"));
+        Assert.Equal(Text("Dash_VerdictNoneOneAgainst", "Office"), MainViewModel.VerdictText(0, 1, 2, "Office"));
+        Assert.Equal(Text("Dash_VerdictNoneAgainst", "Office", 2), MainViewModel.VerdictText(0, 2, 0, "Office"));
+        Assert.Equal(Text("Dash_VerdictNoneChanges", 2), MainViewModel.VerdictText(0, 0, 2, "Office"));
+        Assert.Equal(Text("Dash_VerdictNone"), MainViewModel.VerdictText(0, 0, 0, "Office"));
+        Assert.Equal(Text("Dash_VerdictOne"), MainViewModel.VerdictText(1, 1, 0, "Office"));
+        Assert.Equal(Text("Dash_VerdictMany", 2), MainViewModel.VerdictText(2, 0, 0, "Office"));
     }
 
     /// <summary>The empty Recommended card says "set up well" only when no problem and no setting against the profile is listed.</summary>

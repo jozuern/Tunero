@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="System.Management" Version="10.0.15" />
-    <!-- Opt-in sensor readings on the Health page (MPL-2.0). Uses the PawnIO driver for CPU sensors when installed. -->
+    <!-- Opt-in sensor readings on the Performance page (MPL-2.0). Uses the PawnIO driver for CPU sensors when installed. -->
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
   </ItemGroup>
 

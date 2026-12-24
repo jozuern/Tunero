@@ -9,7 +9,8 @@ public enum PageGroup
 {
     /// <summary>Above the groups, without a heading.</summary>
     Top,
-    Optimize,
+    Gaming,
+    Windows,
     CleanUp,
     Maintain,
     Advanced,
@@ -89,8 +90,8 @@ public static class PageRegistry
     private static readonly Func<MainViewModel, IReadOnlyList<PageViewModel>> NoData = _ => [];
 
     /// <summary>
-    /// Grouped like Windows Settings: what to change, what to remove, what to keep in shape and check, and last the pages for
-    /// people who know what they look for (Advanced), so the list runs from everyday to expert. In the footer the way back
+    /// Grouped like Windows Settings: the games, what to change in Windows, what to remove, what to keep in shape, and last
+    /// the pages for people who know what they look for (Advanced), so the list runs from everyday to expert. In the footer the way back
     /// from every change is always in view (never scrolled off the list), without a count: a number that never goes away
     /// reads as something to fix and would push towards undoing changes made on purpose.
     /// </summary>
@@ -101,26 +102,39 @@ public static class PageRegistry
             Group = PageGroup.Top, Icon = SymbolRegular.Home24, NameKey = "Nav_Dashboard",
             Badge = new(nameof(MainViewModel.OverviewBadge), InfoBadgeSeverity.Caution),
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = null,
-            FollowsScan = false, ListsResults = true, Tabs = null, Aliases = [],
+            FollowsScan = false, ListsResults = true, Tabs = null,
+            // Manual checks was a page of its own up to 1.x; its results are the Overview's second list.
+            Aliases = ["Advisor"],
+        },
+        new(Page.Games, typeof(GamesPage))
+        {
+            Group = PageGroup.Gaming, Icon = SymbolRegular.Games24, NameKey = "Nav_Games", Badge = null,
+            ViewModels = vm => [vm.Games], Load = vm => vm.Games.EnsureLoadedAsync(), Reload = null,
+            // Reads nothing itself: its rows come from the scan, built so the page is laid out with them ahead of its first
+            // visit. Every rebuild of the window builds them again, so it does not follow the scan on its own.
+            Preload = vm => vm.Games, BuildAhead = 7,
+            FollowsScan = false, ListsResults = false,
+            // The search names a card by its string key and a tweak by its id.
+            Tabs = new(GamesViewModel.TabCount, vm => vm.GamesTab, (vm, tab) => vm.GamesTab = tab,
+                [("Net_", GamesViewModel.TabDriver), ("nvidia.", GamesViewModel.TabDriver), ("device.", GamesViewModel.TabDriver), ("Games_", GamesViewModel.TabGames)]),
+            // Graphics & DNS up to 1.x: its graphics part is the second tab, its DNS part is on Tools.
+            Aliases = ["Network"],
+        },
+        new(Page.Performance, typeof(PerformancePage))
+        {
+            Group = PageGroup.Gaming, Icon = SymbolRegular.TopSpeed24, NameKey = "Nav_Performance", Badge = null,
+            ViewModels = vm => [vm.Performance], Load = vm => vm.Performance.EnsureLoadedAsync(), Reload = null, Preload = null, BuildAhead = 8,
+            FollowsScan = true, ListsResults = false, Tabs = null, Aliases = [],
         },
         new(Page.Tweaks, typeof(TweaksPage))
         {
-            Group = PageGroup.Optimize, Icon = SymbolRegular.Wrench24, NameKey = "Nav_Tweaks", Badge = null,
+            Group = PageGroup.Windows, Icon = SymbolRegular.Wrench24, NameKey = "Nav_Tweaks", Badge = null,
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 1,
-            FollowsScan = false, ListsResults = false, Tabs = null, Aliases = [],
-        },
-        new(Page.Network, typeof(NetworkPage))
-        {
-            Group = PageGroup.Optimize, Icon = SymbolRegular.DesktopPulse24, NameKey = "Nav_Network", Badge = null,
-            ViewModels = vm => [vm.Network], Load = vm => vm.Network.EnsureLoadedAsync(), Reload = null,
-            // Reads nothing itself: its rows come from the scan, built so the page is laid out with them ahead of its first
-            // visit. Every rebuild of the window builds them again, so it does not follow the scan on its own.
-            Preload = vm => vm.Network, BuildAhead = 7,
             FollowsScan = false, ListsResults = false, Tabs = null, Aliases = [],
         },
         new(Page.Startup, typeof(StartupPage))
         {
-            Group = PageGroup.Optimize, Icon = SymbolRegular.Rocket24, NameKey = "Nav_Startup", Badge = null,
+            Group = PageGroup.Windows, Icon = SymbolRegular.Rocket24, NameKey = "Nav_Startup", Badge = null,
             ViewModels = vm => [vm.Startup], Load = vm => vm.Startup.EnsureLoadedAsync(), Reload = vm => vm.Startup.ReloadCommand,
             Preload = vm => vm.Startup, BuildAhead = 2,
             FollowsScan = false, ListsResults = false,
@@ -174,12 +188,25 @@ public static class PageRegistry
             ViewModels = vm => [vm.Health], Load = vm => vm.Health.EnsureLoadedAsync(), Reload = null, Preload = null, BuildAhead = 11,
             FollowsScan = true, ListsResults = false, Tabs = null, Aliases = [],
         },
-        new(Page.Advisor, typeof(AdvisorPage))
+        new(Page.Tools, typeof(ToolsPage))
         {
-            Group = PageGroup.Maintain, Icon = SymbolRegular.ClipboardTaskListLtr24, NameKey = "Nav_Advisor",
-            Badge = new(nameof(MainViewModel.AdvisorBadge), InfoBadgeSeverity.Caution),
-            ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 8,
-            FollowsScan = false, ListsResults = true, Tabs = null, Aliases = [],
+            Group = PageGroup.Maintain, Icon = SymbolRegular.Toolbox24, NameKey = "Nav_Tools", Badge = null,
+            ViewModels = vm => [vm.Tools, vm.Network],
+            Load = vm => Task.WhenAll(vm.Tools.EnsureLoadedAsync(), vm.Network.EnsureLoadedAsync()),
+            // The DNS servers in use are read after a scan, the lists of the other tabs on their own.
+            Reload = vm => vm.ToolsTab == ToolsViewModel.TabNetwork ? null : vm.Tools.ReloadCommand,
+            // Not read ahead: its two DISM lists take about 12 seconds of processor time when elevated, too much to spend on
+            // every start for a page that is opened rarely.
+            Preload = null, BuildAhead = 14,
+            FollowsScan = false, ListsResults = false,
+            Tabs = new(ToolsViewModel.TabCount, vm => vm.ToolsTab, (vm, tab) => vm.ToolsTab = tab,
+            [
+                ("Feat_", ToolsViewModel.TabFeatures), ("Prio_", ToolsViewModel.TabPriorities),
+                ("Net_", ToolsViewModel.TabNetwork), ("network.dns.", ToolsViewModel.TabNetwork),
+                .. ToolsViewModel.NetworkFixes.Select(id => ($"Quick_{id}", ToolsViewModel.TabNetwork)),
+                ("", ToolsViewModel.TabFixes),
+            ]),
+            Aliases = [],
         },
         new(Page.Services, typeof(ServicesPage))
         {
@@ -188,16 +215,6 @@ public static class PageRegistry
             Preload = vm => vm.ServicesPage, BuildAhead = 6,
             FollowsScan = false, ListsResults = false,
             Tabs = new(2, vm => vm.ServicesTab, (vm, tab) => vm.ServicesTab = tab, [("Task_", 1), ("", 0)]), Aliases = [],
-        },
-        new(Page.Tools, typeof(ToolsPage))
-        {
-            Group = PageGroup.Advanced, Icon = SymbolRegular.Toolbox24, NameKey = "Nav_Tools", Badge = null,
-            ViewModels = vm => [vm.Tools], Load = vm => vm.Tools.EnsureLoadedAsync(), Reload = vm => vm.Tools.ReloadCommand,
-            // Not read ahead: its two DISM lists take about 12 seconds of processor time when elevated, too much to spend on
-            // every start for a page that is opened rarely.
-            Preload = null, BuildAhead = 14,
-            FollowsScan = false, ListsResults = false,
-            Tabs = new(3, vm => vm.ToolsTab, (vm, tab) => vm.ToolsTab = tab, [("Feat_", 1), ("Prio_", 2), ("", 0)]), Aliases = [],
         },
         new(Page.InstallMedia, typeof(InstallMediaPage))
         {
@@ -243,7 +260,8 @@ public static class PageRegistry
     /// <summary>The groups with a heading, and its string key.</summary>
     public static readonly IReadOnlyList<(PageGroup Group, string HeadingKey)> GroupHeadings =
     [
-        (PageGroup.Optimize, "Nav_GroupOptimize"),
+        (PageGroup.Gaming, "Nav_GroupGaming"),
+        (PageGroup.Windows, "Nav_GroupWindows"),
         (PageGroup.CleanUp, "Nav_GroupCleanUp"),
         (PageGroup.Maintain, "Nav_GroupMaintain"),
         (PageGroup.Advanced, "Nav_GroupAdvanced"),

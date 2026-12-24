@@ -338,7 +338,7 @@ public sealed partial class ActivityList(DeviceKind kind, ActivityActions? actio
 }
 
 /// <summary>
-/// The program activity sources of the Health page: opened when the page shows with the readings on, closed when it
+/// The program activity sources of the Performance page: opened when the page shows with the readings on, closed when it
 /// hides. One open at a time: a second open while one runs shares it, and an open after a close waits until the
 /// earlier one has finished and closed what it opened, so two disk trace sessions never meet. The model outlives a
 /// close (Since on carries over) and is told to resume, so the time away does not count.

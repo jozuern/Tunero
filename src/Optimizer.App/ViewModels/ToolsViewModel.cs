@@ -62,6 +62,9 @@ public sealed record StepRow(string Text, bool Ok, string? Detail)
 public sealed partial class ToolsViewModel(IPageHost owner, AppServices services, ChangeRunner runner, IDialogs dialogs,
     Optimizer.Core.Actions.IProcessRunner? processes = null) : PageViewModel(owner)
 {
+    /// <summary>The tabs of the page (<see cref="MainViewModel.ToolsTab"/>); the DNS part of the network tab is <see cref="NetworkViewModel"/>'s.</summary>
+    public const int TabFixes = 0, TabNetwork = 1, TabFeatures = 2, TabPriorities = 3, TabCount = 4;
+
     protected override IReadOnlyList<Page> ShownOn => [Page.Tools];
 
     /// <summary>A Windows feature or a start priority changed elsewhere (undone on Changes): DISM's lists are slow, so nothing else reads them again.</summary>
@@ -185,9 +188,9 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     /// <summary>Repairs that run documented Windows commands (restart a service or device, renew network state, rebuild a cache).</summary>
     [ObservableProperty] private IReadOnlyList<QuickFixRow> _quickFixRows = QuickFixes.All.Select(f => new QuickFixRow(f)).ToList();
 
-    // The page shows the quick fixes in three groups: network, restart a part of Windows, repair Windows. Each group keeps
-    // the order of QuickFixes.All, which lists the network fixes in the order to try them.
-    private static readonly string[] NetworkFixes = ["Dns", "IpRenew", "Winsock", "TcpIpReset"];
+    // The page shows the quick fixes in three groups: network (a tab of its own), restart a part of Windows, repair Windows.
+    // Each group keeps the order of QuickFixes.All, which lists the network fixes in the order to try them.
+    internal static readonly string[] NetworkFixes = ["Dns", "IpRenew", "Winsock", "TcpIpReset"];
     private static readonly string[] RestartFixes = ["AudioRestart", "BluetoothRestart", "SearchRestart", "GraphicsRestart"];
 
     public IEnumerable<QuickFixRow> QuickNetworkRows => QuickFixRows.Where(r => NetworkFixes.Contains(r.Fix.Id));

@@ -4,7 +4,7 @@
 Lässt Windows DNS-Anfragen an Cloudflare, Google oder Quad9 verschlüsselt über HTTPS schicken. Nur mit einem dieser Server; unser Test konnte die Verschlüsselung nicht bestätigen.
 
 ## So funktioniert es
-Windows kennt die DNS-über-HTTPS-Adressen (DoH) dieser Anbieter. Mit AutoUpgrade wechselt Windows von selbst auf DoH, sobald ein Adapter einen dieser bekannten Server nutzt [1][2]. Tunero schaltet AutoUpgrade für die IPv4-Adressen mit Set-DnsClientDohServerAddress ein und lässt die Einstellung für den Rückfall unverändert [2]. Kombiniere die Option mit Cloudflare, Google oder Quad9 als DNS-Server auf der Seite Grafik & DNS.
+Windows kennt die DNS-über-HTTPS-Adressen (DoH) dieser Anbieter. Mit AutoUpgrade wechselt Windows von selbst auf DoH, sobald ein Adapter einen dieser bekannten Server nutzt [1][2]. Tunero schaltet AutoUpgrade für die IPv4-Adressen mit Set-DnsClientDohServerAddress ein und lässt die Einstellung für den Rückfall unverändert [2]. Kombiniere die Option mit Cloudflare, Google oder Quad9 als DNS-Server auf der Seite Tools (Tab Netzwerk).
 
 ## Warum es helfen kann
 Nutzt Windows für diese Server DoH, kann das Netz, in dem du gerade bist (öffentliches WLAN, dein Provider), die Anfragen an sie weder mitlesen noch verändern. Mit welchen Servern du dich danach verbindest, sieht es weiterhin. Anfragen, die Windows an einen anderen DNS-Server schickt, etwa an einen IPv6-Server von deinem Router, bleiben unverschlüsselt. Ist für einen Server der Rückfall erlaubt, kann Windows bei einem Fehler auch normales DNS nutzen [2].

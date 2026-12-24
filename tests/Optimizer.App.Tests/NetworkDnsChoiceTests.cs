@@ -6,7 +6,7 @@ using Optimizer.Core.Tweaks;
 namespace Optimizer.App.Tests;
 
 /// <summary>
-/// The DNS choice on Graphics &amp; DNS (<see cref="NetworkViewModel.SelectedDns"/>): the presets block each other while
+/// The DNS choice on Tools, tab Network (<see cref="NetworkViewModel.SelectedDns"/>): the presets block each other while
 /// one has a backup, so choosing another one undoes the preset this app set, waits for the rescan that follows, and
 /// applies the new one only when the undo did not already bring it back. One adapter in the registry sandbox, the
 /// change runner on the engine with fakes; the page's current-servers line reads nothing from this PC.

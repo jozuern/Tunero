@@ -68,7 +68,7 @@ public sealed record HardwareExtras
     /// <summary>Whether this PC is protected and could be rescued (the P.* checks); null when that was not read.</summary>
     public ProtectionInfo? Protection { get; init; }
 
-    /// <summary>Last throttle check under load (F23), saved by the Health page. Null = never measured.</summary>
+    /// <summary>Last throttle check under load (F23), saved by the Performance page. Null = never measured.</summary>
     public Tools.ThrottleResult? LastThrottle { get; init; }
 
     /// <summary>The throttle check before <see cref="LastThrottle"/>, to compare with (after cleaning the fans, say).</summary>

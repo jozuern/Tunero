@@ -65,10 +65,10 @@ public sealed class WindowFlowTests : IDisposable
         Scan.Findings = _ => [TrimOff, Memory, Passed("F9.powerSaver")];
         Assert.Equal(Loc.Instance["Dash_VerdictPending"], Vm.VerdictShown);
         await Vm.ScanAsync();
-        Assert.Equal(Loc.Instance.Format("Dash_VerdictSplit", 2, 1), Vm.VerdictShown);
+        Assert.Equal(Loc.Instance.Format("Dash_VerdictMany", 2), Vm.VerdictShown);
         Assert.Equal(["F18.trim"], Vm.Findings.Select(f => f.Finding.Id));
         Assert.Equal(["A.xmp"], Vm.AdvisorItems.Select(f => f.Finding.Id));
-        Assert.Equal(("1", "1"), (Vm.OverviewBadge, Vm.AdvisorBadge));
+        Assert.Equal("2", Vm.OverviewBadge);
         Assert.Equal(Trim, Vm.Findings.Single().Fix?.Id);
         Assert.Equal([Loc.Instance.Format("Scan_Announce", Vm.Verdict)], _window.Said);
         Assert.Equal((false, false), (ChangeGate.Instance.Scanning, ChangeGate.Instance.Refreshing));
@@ -277,7 +277,7 @@ public sealed class WindowFlowTests : IDisposable
     public void AnOpenOverviewReadsAgainAtOnce() => SingleThread.Run(async () =>
     {
         await Vm.ScanAsync();
-        Vm.CurrentPage = Page.Advisor;
+        Vm.CurrentPage = Page.Overview;
         Vm.MarkStale(StaleParts.Current | StaleParts.Programs);
         await _window.Settled();
         Assert.Equal((2, StaleParts.Current | StaleParts.Programs), (Scan.Runs, Scan.Stale[1]));
@@ -350,9 +350,54 @@ public sealed class WindowFlowTests : IDisposable
         Assert.Equal((Page.Tweaks, false), (Vm.CurrentPage, Vm.SearchResultsOpen));
         Assert.Same(Row(GameMode), Vm.SelectedItem);
 
-        Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Finding, "Advisor", Memory.Id, "", "", 1, null), ""));
-        Assert.Equal(Page.Advisor, Vm.CurrentPage);
+        Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Finding, "Overview", Memory.Id, "", "", 1, null), ""));
+        Assert.Equal(Page.Overview, Vm.CurrentPage);
         Assert.Same(Vm.AdvisorItems.Single(), Vm.SelectedItem);
+    });
+
+    /// <summary>A check of the second list takes room only while it needs somebody: passed ones wait behind "Show passed checks".</summary>
+    [Fact]
+    public void PassedChecksOfTheSecondListStayHidden() => SingleThread.Run(async () =>
+    {
+        static Finding Advice(string id, FindingStatus status) => Problem(id, FindingKind.Advisor) with { Status = status };
+        Scan.Findings = _ => [Memory, Advice("A.rebar", FindingStatus.Ok), Advice("A.pcieLink", FindingStatus.Unknown), Advice("A.gpuResets", FindingStatus.Info)];
+        await Vm.ScanAsync();
+        Assert.Equal(["A.xmp", "A.gpuResets", "A.pcieLink"], Vm.AdvisorItems.Select(f => f.Finding.Id));
+        Assert.StartsWith(Loc.Instance.Format("Advisor_SummaryCounts", 4), Vm.AdvisorSummary);
+        Vm.ShowPassed = true;
+        Assert.Equal(4, Vm.AdvisorItems.Count);
+
+        // Ignored: out of the list, the badge and the verdict, as on the first list.
+        await Vm.IgnoreCommand.ExecuteAsync(Vm.AdvisorItems[0]);
+        Assert.Equal(3, Vm.AdvisorItems.Count);
+        Assert.Null(Vm.OverviewBadge);
+        Assert.Equal(["A.xmp"], Vm.IgnoredItems.Select(f => f.Finding.Id));
+    });
+
+    /// <summary>The DNS choice and the game settings have a tab of their own: a search result opens it.</summary>
+    [Fact]
+    public void ASearchResultOpensItsTab() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Tweak, "Tools", "network.dns.quad9", "", "", 1, null), ""));
+        Assert.Equal((Page.Tools, ToolsViewModel.TabNetwork), (Vm.CurrentPage, Vm.ToolsTab));
+        Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Tweak, "Games", "nvidia.lowLatencyOn", "", "", 1, null), ""));
+        Assert.Equal((Page.Games, GamesViewModel.TabDriver), (Vm.CurrentPage, Vm.GamesTab));
+    });
+
+    /// <summary>After an update from 1.x one bar says which pages moved; closed, it never comes back.</summary>
+    [Fact]
+    public void TheBarAboutMovedPagesShowsUntilItIsClosed() => SingleThread.Run(async () =>
+    {
+        _window.Settings.MovedPagesSeen = false;
+        await Vm.ScanAsync();
+        var bar = Assert.Single(Vm.Banners, b => b.Text == Loc.Instance["Moved_Text"]);
+        Assert.False(bar.IsWarning);
+        bar.Action!.Execute(null);
+        Assert.DoesNotContain(Vm.Banners, b => b.Text == Loc.Instance["Moved_Text"]);
+        Assert.True(_window.Settings.MovedPagesSeen);
+        await Vm.ScanAsync();
+        Assert.DoesNotContain(Vm.Banners, b => b.Text == Loc.Instance["Moved_Text"]);
     });
 
     [Fact]

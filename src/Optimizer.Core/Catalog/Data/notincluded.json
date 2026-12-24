@@ -227,8 +227,8 @@
       "doc": "Turning off Windows Search indexing for game performance",
       "title": { "en": "Windows Search indexing off", "de": "Windows-Suchindizierung aus" },
       "reason": {
-        "en": "The indexer already slows itself down when the PC is busy. No measurement shows a gain in games, and search gets slower. The Services page still lets you set Windows Search to Manual.",
-        "de": "Die Indizierung bremst sich schon von selbst, wenn der PC beschäftigt ist. Keine Messung zeigt einen Gewinn in Spielen, und die Suche wird langsamer. Auf der Seite Dienste kannst du Windows Search trotzdem auf Manuell stellen."
+        "en": "The indexer already slows itself down when the PC is busy. No measurement shows a gain in games, and search gets slower. The Services & tasks page still lets you set Windows Search to Manual.",
+        "de": "Die Indizierung bremst sich schon von selbst, wenn der PC beschäftigt ist. Keine Messung zeigt einen Gewinn in Spielen, und die Suche wird langsamer. Auf der Seite Dienste & Aufgaben kannst du Windows Search trotzdem auf Manuell stellen."
       },
       "keywords": ["indexing", "search indexer", "wsearch", "windows search", "indizierung"]
     },

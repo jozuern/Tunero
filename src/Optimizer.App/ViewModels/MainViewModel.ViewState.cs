@@ -37,8 +37,9 @@ public sealed partial class MainViewModel
         BuildBanners();
         BuildChanges();
         BuildHardware();
-        // Graphics & DNS shows tweak rows too: built before the selection is looked up again, so a row selected there is
-        // found among the new rows (with the new state) and not kept as the old one.
+        // Games and the DNS choice on Tools show tweak rows too: built before the selection is looked up again, so a row
+        // selected there is found among the new rows (with the new state) and not kept as the old one.
+        Games.Rebuild();
         Network.Rebuild();
         // Install & update orders its list by the profile: moving 90 rows costs about 100 ms, so only on the page itself;
         // a hidden page catches up when it is shown (OnCurrentPageChanged).
@@ -69,7 +70,7 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// Only the findings changed (the background CPU sample): the finding lists, score and plan are built again, while
-    /// the tweak, network and hardware rows stay, so pages that show them need not draw again.
+    /// the tweak, game and hardware rows stay, so pages that show them need not draw again.
     /// </summary>
     private void RebuildFindings()
     {
@@ -81,8 +82,8 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// The row with this key among the rows of every list that opens the details pane (the Graphics &amp; DNS ones included).
-    /// The open page's lists come first: an NVIDIA setting is a row on Graphics &amp; DNS and on Tweaks, and the pane keeps
+    /// The row with this key among the rows of every list that opens the details pane (those of Games and Tools included).
+    /// The open page's lists come first: an NVIDIA setting is a row on Games and on Tweaks, and the pane keeps
     /// the row its page marks as selected. A check the profile hides, which the search opens in the pane only (no list
     /// shows it), is built again from the new results instead of closing the pane.
     /// </summary>
@@ -97,19 +98,19 @@ public sealed partial class MainViewModel
             SelectedItem = null;
             return;
         }
-        var (network, others) = AllRows();
-        SelectedItem = FindRow(key, CurrentPage == Page.Network, network, others) ?? HiddenByProfile(_state, f => FindingItemViewModel.KeyOf(f) == key)
+        var (games, others) = AllRows();
+        SelectedItem = FindRow(key, CurrentPage == Page.Games, games, others) ?? HiddenByProfile(_state, f => FindingItemViewModel.KeyOf(f) == key)
             ?? (keepExpert && HiddenExpertTweak(_state.Profiled, key, ExpertMode) is { } p ? PaneRow(p) : (InspectorItem?)null);
     }
 
-    /// <summary>The rows of every list that opens the details pane: Graphics &amp; DNS's, and the others.</summary>
-    private (IEnumerable<InspectorItem?> Network, IEnumerable<InspectorItem?> Others) AllRows() =>
-        (Network.DeviceTweaks.Cast<InspectorItem?>().Concat(Network.GameProfiles).Concat(Network.GpuTweaks).Concat(Network.DnsOptions),
-            Findings.Cast<InspectorItem?>().Concat(AdvisorItems).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess));
+    /// <summary>The rows of every list that opens the details pane: those of Games, and the others.</summary>
+    private (IEnumerable<InspectorItem?> Games, IEnumerable<InspectorItem?> Others) AllRows() =>
+        (Games.DeviceTweaks.Cast<InspectorItem?>().Concat(Games.GameProfiles).Concat(Games.GpuTweaks),
+            Findings.Cast<InspectorItem?>().Concat(AdvisorItems).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess).Concat(Network.DnsOptions));
 
-    /// <summary>The row with <paramref name="key"/>, the open page's rows first (<paramref name="onNetwork"/>: Graphics &amp; DNS).</summary>
-    internal static InspectorItem? FindRow(string key, bool onNetwork, IEnumerable<InspectorItem?> network, IEnumerable<InspectorItem?> others) =>
-        (onNetwork ? network.Concat(others) : others.Concat(network)).FirstOrDefault(i => i?.Key == key);
+    /// <summary>The row with <paramref name="key"/>, the open page's rows first (<paramref name="onGames"/>: Games).</summary>
+    internal static InspectorItem? FindRow(string key, bool onGames, IEnumerable<InspectorItem?> games, IEnumerable<InspectorItem?> others) =>
+        (onGames ? games.Concat(others) : others.Concat(games)).FirstOrDefault(i => i?.Key == key);
 
     /// <summary>
     /// The pane's row for a check the active profile does not show, as the search opens it; null for any other check. It
@@ -128,14 +129,13 @@ public sealed partial class MainViewModel
     private TweakItemViewModel PaneRow(ProfiledTweak p) =>
         new(p.Status, Loc.Instance.Language, _services.Engine, this, profiled: p, profile: _state.Usage) { OffersIgnore = OffersIgnore(p, PlanTweakIds()) };
 
-    /// <summary>The finding and advisor lists, the score and the counts on the overview.</summary>
+    /// <summary>The two lists of the Overview, the score and the counts.</summary>
     private void BuildFindingLists()
     {
         var lang = Loc.Instance.Language;
         Fill(Findings, _state.ProfiledFindings.Where(f => f.Kind is FindingKind.Finding or FindingKind.Protection), lang);
         Fill(AdvisorItems, _state.ProfiledFindings.Where(f => f.Kind == FindingKind.Advisor), lang);
         OnPropertyChanged(nameof(FindingsEmpty));
-        OnPropertyChanged(nameof(AdvisorEmpty));
         var access = _state.ProfiledFindings.FirstOrDefault(f => f.Kind == FindingKind.GameAccess);
         GameAccess = access is null ? null : new FindingItemViewModel(access, lang, null, _state.Usage.Goal);
         BuildIgnored(lang);
@@ -145,13 +145,9 @@ public sealed partial class MainViewModel
 
         // The score counts what matters for the profile, weighted by the profile's impact.
         Score = ReadinessScore.Compute(_state.ProfiledFindings);
-        var findingProblems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind is FindingKind.Finding or FindingKind.Protection);
-        var advisorProblems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind == FindingKind.Advisor);
-        // The verdict counts the problems listed right under it, and points to Manual checks (its own page and the link)
-        // when only that page has some; it is set once the recommendations are known (UpdateVerdict). The line under it
-        // says what the score counts.
-        _findingProblems = findingProblems;
-        _advisorProblems = advisorProblems;
+        // The verdict counts the problems of both lists under it; it is set once the recommendations are known
+        // (UpdateVerdict). The line under it says what the score counts.
+        _problems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind != FindingKind.GameAccess);
         // The rating marks explained in words under each list, for the goal the marks rate (the tooltips say it per row).
         var legend = Loc.Instance.Format("Impact_LegendGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"));
         FindingsLegend = Findings.Any(f => f.Rating is not null) ? legend : null;
@@ -166,10 +162,8 @@ public sealed partial class MainViewModel
         // lower the score: next to them, "100 of 100" says so instead of reading as "nothing to worry about".
         var against = _state.Profiled.Any(p => p.Flagged);
         ReadinessLine = Loc.Instance.Format(ReadinessKey(against, unknownChecks > 0), ProfileName(_state.Usage), Score, passedChecks, unknownChecks);
-        AdvisorLinkText = advisorProblems > 0 ? Loc.Instance.Format("Dash_AdvisorLink", advisorProblems) : null;
-        // The navigation shows where something waits: problems on the overview, things to check or change by hand.
-        OverviewBadge = findingProblems > 0 ? findingProblems.ToString() : null;
-        AdvisorBadge = advisorProblems > 0 ? advisorProblems.ToString() : null;
+        // The navigation shows how many problems wait on the Overview.
+        OverviewBadge = _problems > 0 ? _problems.ToString() : null;
         ShowLastScan();
         if (Profile is not null) Headline = HeadlineText(Profile);
     }
@@ -334,7 +328,7 @@ public sealed partial class MainViewModel
         bool Shown(ProfiledTweak p) =>
             (!OnlyRecommended || p.Recommended)
             && (!_onlyChanged || p.Status.HasBackup)
-            // DNS servers are one choice, made on Graphics & DNS: not a second list of tweaks here.
+            // DNS servers are one choice, made on Tools: not a second list of tweaks here.
             && !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal)
             && Matches(p);
         // "Works against the profile" (a negative impact) has no rating: an impact filter leaves it out.
@@ -380,7 +374,7 @@ public sealed partial class MainViewModel
         // The link to Expert mode says what it would add to this list: none, no link (it read like a general shortcut).
         var hiddenExpert = HiddenExpertCount(InView(profileFilter: true), ExpertMode, Filtered);
         TweaksExpertLink = hiddenExpert > 0 ? Loc.Instance.Format("Tweaks_ExpertHidden", hiddenExpert) : null;
-        // The summary counts what the groups below count: the DNS presets are chosen on Graphics & DNS, and with a search or
+        // The summary counts what the groups below count: the DNS presets are chosen on Tools, and with a search or
         // filter it counts the rows shown and says how many of the page's tweaks they are. Counted over every tweak, the
         // header did not add up with the groups and described a list nobody was looking at.
         var onPage = VisibleTweaks().Where(p => !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal)).ToList();
@@ -503,6 +497,15 @@ public sealed partial class MainViewModel
         BuildBanners();
     }
 
+    /// <summary>The bar that says where pages went in 2.0 is closed for good.</summary>
+    [RelayCommand]
+    private void DismissMovedPages()
+    {
+        _settings.MovedPagesSeen = true;
+        _settings.Save();
+        BuildBanners();
+    }
+
     /// <summary>From a page that needs a setting (Expert mode, the VirusTotal key) to Settings.</summary>
     [RelayCommand]
     private void OpenSettings() => CurrentPage = Page.Settings;
@@ -609,12 +612,12 @@ public sealed partial class MainViewModel
         foreach (var p in _state.Profiled.Where(p => p.Flagged).OrderBy(p => p.Impact))
             AgainstProfile.Add(new AgainstLine(p.Tweak.Id, Runner.Title(p.Tweak), p.ReasonKey is { } k ? Labels.Current.Get(lang, k) : "", p.Status.HasBackup));
         HasAgainst = AgainstProfile.Count > 0;
-        AgainstFirst = HasAgainst && _findingProblems == 0;
+        AgainstFirst = HasAgainst && _problems == 0;
         // Nothing to apply in one click, but fixes that need something first: say so instead of "nothing to recommend".
         // Nothing at all to do: say the PC is set up well, unless a problem, a missing part for anti-cheats (Game access)
         // or a setting against the profile is listed.
         var accessGap = GameAccess?.Finding.Status is FindingStatus.Problem or FindingStatus.Info ? 1 : 0;
-        var emptyKey = RecommendationsEmptyKey(_state.Plan.Excluded.Count, AgainstProfile.Count, _findingProblems + _advisorProblems + accessGap);
+        var emptyKey = RecommendationsEmptyKey(_state.Plan.Excluded.Count, AgainstProfile.Count, _problems + accessGap);
         RecommendationsEmptyText = emptyKey == "Rec_AllSet" ? Loc.Instance.Format(emptyKey, ProfileName(_state.Usage)) : Loc.Instance[emptyKey];
         ShowMadeByApp();
         AgainstTitle = Loc.Instance.Format("Rec_AgainstTitle", ProfileName(_state.Usage));
@@ -683,8 +686,9 @@ public sealed partial class MainViewModel
         if (_state.Profiled.FirstOrDefault(p => p.Tweak.Id == tweakId) is not { } p) return;
         if (p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal))
         {
-            // DNS servers are chosen on Graphics & DNS, not listed on the Tweaks page.
-            CurrentPage = Page.Network;
+            // DNS servers are chosen on Tools, not listed on the Tweaks page.
+            ToolsTab = ToolsViewModel.TabNetwork;
+            CurrentPage = Page.Tools;
             return;
         }
         TweakImpactMin = 0;
@@ -798,6 +802,9 @@ public sealed partial class MainViewModel
         // First start: how the app works, until the user dismisses it.
         if (!_settings.IntroSeen)
             Banners.Add(new Banner(Loc.Instance["Intro_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissIntroCommand, ActionIcon = SymbolRegular.Checkmark20 });
+        // After an update from 1.x: which pages moved, until the user closes it. Whoever has not read the first note yet reads that first.
+        else if (!_settings.MovedPagesSeen)
+            Banners.Add(new Banner(Loc.Instance["Moved_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissMovedPagesCommand, ActionIcon = SymbolRegular.Checkmark20 });
         // What the sign-in task did meanwhile, once.
         if (_state.Reapplied is { } again)
             Banners.Add(new Banner(VisitText.Reapplied(again, DateTimeOffset.Now, t => ChangeRunner.TitleOf(t, lang)), again.Failed.Count > 0)

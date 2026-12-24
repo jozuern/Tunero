@@ -38,7 +38,7 @@ public sealed class SearchIndexTests
     [Fact]
     public void EveryPageAndEveryQuickFixHasAnEntry()
     {
-        Page[] foundByTheirItems = [Page.Overview, Page.Tweaks, Page.Advisor, Page.Services, Page.Hardware];
+        Page[] foundByTheirItems = [Page.Tweaks, Page.Services, Page.Hardware];
         var pages = SearchIndex.PageEntries.Select(e => e.Page).ToHashSet(StringComparer.Ordinal);
         var missing = Enum.GetValues<Page>().Except(foundByTheirItems).Select(p => p.ToString()).Except(pages).ToList();
         Assert.Empty(missing);
@@ -57,6 +57,13 @@ public sealed class SearchIndexTests
     [InlineData("uhrzeit", "Quick_TimeSync")]
     [InlineData("text size", "Settings_TextSize")]
     [InlineData("schriftgröße", "Settings_TextSize")]
+    // The pages of 1.x, by their old names
+    [InlineData("manual checks", "Advisor_Title")]
+    [InlineData("Manuelle Prüfungen", "Advisor_Title")]
+    [InlineData("Graphics & DNS", "Net_DnsServers")]
+    [InlineData("Graphics & DNS", "Net_NvidiaGlobal")]
+    [InlineData("Grafik & DNS", "Net_DnsServers")]
+    [InlineData("Grafik & DNS", "Net_NvidiaGlobal")]
     public void ASearchFindsTheCardThatDoesIt(string query, string titleKey)
     {
         var index = new SearchIndex(Optimizer.Core.Tweaks.TweakCatalog.Current, Optimizer.Core.Catalog.CatalogData.Current);

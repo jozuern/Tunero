@@ -102,7 +102,7 @@ public class ActivityModelTests
     [InlineData("", null)]
     public void ImagePathMustBeFullyQualified(string raw, string? expected) => Assert.Equal(expected, ProcessSnapshotReader.FullPathOrNull(raw));
 
-    /// <summary>Leaving the Health page and coming back: the time away counts neither for Now nor for Since on.</summary>
+    /// <summary>Leaving the Performance page and coming back: the time away counts neither for Now nor for Since on.</summary>
     [Fact]
     public void ResumeForgetsTheTimeAway()
     {

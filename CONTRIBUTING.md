@@ -26,23 +26,23 @@ starts the exe names the paths, and the app writes with administrator rights.
 |---|---|
 | `--report <file.md>` | headless scan, writes all findings with explanations and the system info as Markdown |
 | `--screenshot <file.png>` | opens the UI, scans, renders the window to PNG and exits |
-| `--page <name>` | page for `--screenshot`: Overview, Tweaks, Advisor (Manual checks), Network (Graphics & DNS), Debloat (Remove apps), Cleanup, Storage, Startup, Services (Services & tasks), Apps (Install & update), Tools, InstallMedia (Windows install media), Health, Changes, Hardware (System info), Settings; also the aliases a page has in `PageRegistry` |
+| `--page <name>` | page for `--screenshot`: Overview, Games, Performance, Tweaks, Startup, Debloat (Remove apps), Cleanup, Storage, Apps (Install & update), Health, Tools, Services (Services & tasks), InstallMedia (Windows install media), Changes, Hardware (System info), Settings; also the aliases a page has in `PageRegistry` (the pages of 1.x: `Advisor` opens the Overview, `Network` Games) |
 | `--shot-scale <1 to 3>` | pixels per layout pixel in the screenshot files of this run (default 1): `2` renders a 1300 x 940 window as a 2600 x 1880 PNG with sharp text, for the website; the window and its layout keep their size |
 | `--shot-scanning <file.png>` | renders the window while the first scan still runs (the Overview says the scan is reading the PC) |
 | `--pane closed` | collapses the navigation rail before the screenshot |
-| `--page-tab <n>` | the tab of a page with tabs for the screenshot, counted from 0 (Startup: 0 Apps at sign-in, 1 Other scheduled tasks, 2 Services, 3 Drivers, 4 Advanced; Services & tasks, Remove apps, Storage, Install & update, Tools) |
+| `--page-tab <n>` | the tab of a page with tabs for the screenshot, counted from 0 (Startup: 0 Apps at sign-in, 1 Other scheduled tasks, 2 Services, 3 Drivers, 4 Advanced; Games: 0 Games, 1 Graphics driver; Tools: 0 Fixes and repair, 1 Network, 2 Windows features, 3 Program start priorities; Services & tasks, Remove apps, Storage, Install & update) |
 | `--technical on\|off` | the technical or the simple view of the lists for this run (paths, commands and registry locations shown or hidden); the saved setting stays as it is |
 | `--more-options` | with `--screenshot --page Startup` (or `--page Services --page-tab 1`): opens the More options menu of the first row and saves it to `<file>-menu.png`; `--more-options header` opens the menu of the page header's More button instead |
 | `--width <pixels>` | window width for the screenshot (for example 1040, the minimum, with `--select`) |
-| `--height <pixels>` | window height for the screenshot (below 940 the pages get the compact height of 32 px; where the group headings do not fit above the footer the pane shows thin lines between the groups instead, or neither; below 700 it folds to the rail, which only a screen with less room reaches, as 1920 x 1080 at 150 %: the window is at least 720 high) |
+| `--height <pixels>` | window height for the screenshot (below 980 the pages get the compact height of 32 px; where the group headings do not fit above the footer the pane shows thin lines between the groups instead, or neither; below 700 it folds to the rail, which only a screen with less room reaches, as 1920 x 1080 at 150 %: the window is at least 720 high) |
 | `--search <text>` | types into the search box (Ctrl+F) before the screenshot; the results popup is saved to `<file>-search.png` |
 | `--scroll end` or `--scroll <pixels>` | scrolls the page to the end, or down by that many pixels, before the screenshot (for example Settings > About) |
 | `--select <id>` | opens a finding or tweak in the details pane (e.g. `A.rebar`) |
 | `--category <key>` | opens that category group on the Tweaks page before the screenshot (a section such as `privacy`, or a catalog category such as `Browser`); `--select` opens the group of the selected tweak |
 | `--impact <0-5>` | the Tweaks page's impact filter: only tweaks rated at least that high for the profile |
 | `--pick <ids or all>` | Tweaks page in Select mode with these tweaks picked (comma-separated ids; `all` as Select all shown); nothing is applied |
-| `--bench-demo` | Health page: the benchmark's card with a finished comparison of a made-up game (nothing is recorded, read or written) |
-| `--sensors on\|all` | switches the live sensor readings on (Health page, read only) and waits for the first values; `all` also opens every component's full list |
+| `--bench-demo` | Performance page: the benchmark's card with a finished comparison of a made-up game (nothing is recorded, read or written) |
+| `--sensors on\|all` | switches the live sensor readings on (Performance page, read only) and waits for the first values; `all` also opens every component's full list |
 | `--activity-demo` | with `--sensors`: fixed programs in the cards' program lists and one demo drive card instead of this PC's processes (reads and ends nothing; the graphics adapters are this PC's) |
 | `--select-program <name>` | with `--sensors`: opens that program's details as a click on its row would, on a drive card first |
 | `--lang en\|de`, `--theme System\|Dark\|Light`, `--text-size 0\|100\|115\|130\|150` | override saved preferences (text size 0 follows Windows) |

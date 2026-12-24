@@ -268,6 +268,52 @@ public partial class DocLintTests(ITestOutputHelper output)
         Assert.Empty(problems);
     }
 
+    /// <summary>
+    /// The same for every other text a user reads (the app's strings, the catalog data, README, the documents, the website's
+    /// copy), and beyond "the X page": a page that is gone is named nowhere, however the sentence puts it.
+    /// </summary>
+    [Fact]
+    public void EveryTextNamesCurrentAppPages()
+    {
+        var (en, de) = (NavigationTitles("Strings.resx"), NavigationTitles("Strings.de.resx"));
+        var problems = new List<string>();
+        void Check(string where, string text)
+        {
+            foreach (var (lang, titles) in new[] { ("en", en), ("de", de) })
+                problems.AddRange(PageNames(lang, text, titles).Where(n => !titles.Contains(n) && !NotOurPages.Contains(n)).Select(n => $"{where}: \"{n}\" is not a page of the app"));
+            CheckFormer(where, text);
+        }
+        void CheckFormer(string where, string text) =>
+            problems.AddRange(FormerPages.Where(n => text.Contains(n, StringComparison.OrdinalIgnoreCase)).Select(n => $"{where}: \"{n}\" is a page of 1.x"));
+
+        foreach (var file in new[] { "Strings.resx", "Strings.de.resx" })
+            foreach (var d in XDocument.Load(Path.Combine(RepoPaths.App, "Resources", file)).Descendants("data").Where(d => (string)d.Attribute("name")! != "Moved_Text"))
+                Check($"{file} {(string)d.Attribute("name")!}", (string?)d.Element("value") ?? "");
+        foreach (var name in Catalog.CatalogData.ResourceNames("Catalog.Data."))
+            Check(name, Catalog.CatalogData.ReadResourceText(name));
+        // Their "X page" has a test of its own (ExplanationPagesNameCurrentAppPages), with a list of other programs' pages.
+        foreach (var name in Catalog.CatalogData.ResourceNames("Catalog.Docs."))
+            CheckFormer(name, Catalog.CatalogData.ReadResourceText(name));
+        string[] documents = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/PRIVACY.md", "docs/THIRD-PARTY-NOTICES.md", "docs/TODO.md", "docs/vm-test-plan.md"];
+        foreach (var path in documents.Concat(Directory.EnumerateFiles(Path.Combine(RepoPaths.Root, "website", "src", "i18n"), "*.ts").Select(f => Path.GetRelativePath(RepoPaths.Root, f))))
+        {
+            // What a run of the VM test plan found stays as it was written then: only what is to be done next is checked.
+            var lines = File.ReadLines(Path.Combine(RepoPaths.Root, path)).Select(l => path.EndsWith("vm-test-plan.md", StringComparison.Ordinal) && l.StartsWith('|') ? string.Join('|', l.Split(" | ").Take(2)) : l);
+            Check(path, string.Join('\n', lines));
+        }
+        foreach (var p in problems) output.WriteLine(p);
+        Assert.Empty(problems);
+    }
+
+    /// <summary>The pages of 1.x that went into others in 2.0.</summary>
+    private static readonly string[] FormerPages = ["Manual checks", "Manuelle Prüfungen", "Graphics & DNS", "Grafik & DNS"];
+
+    /// <summary>What the patterns also match in the texts of <see cref="EveryTextNamesCurrentAppPages"/>: pages of the web, and "page" further on in a sentence.</summary>
+    private static readonly HashSet<string> NotOurPages = new(StringComparer.Ordinal)
+    {
+        "Steam", "Microsoft Store opens its", "Microsoft Store shows its", "Tunero profile on this",
+    };
+
     /// <summary>The patterns catch the stale names an audit found by hand and leave ordinary words alone.</summary>
     [Theory]
     [InlineData("en", "To remove OneDrive completely, use the Debloat page instead.", "Debloat")]

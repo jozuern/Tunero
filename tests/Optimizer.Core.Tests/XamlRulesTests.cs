@@ -105,7 +105,7 @@ public partial class XamlRulesTests
             [("Views/HardwarePage.xaml", "16")] = (1, "the tiles in a grid: the same space on every side"),
             [("Views/InstallMediaPage.xaml", "16")] = (1, "the finished build: room around a 48 px check mark and a subtitle"),
             [("Views/StoragePage.xaml", "0,8")] = (2, "list cards whose rows' highlights come nearer the edges; the rows set their own insets"),
-            [("Views/NetworkPage.xaml", "16,6")] = (1, "the compact one-line game rows"),
+            [("Views/GamesPage.xaml", "16,6")] = (1, "the compact one-line game rows"),
         };
         var found = new Dictionary<(string File, string Padding), List<string>>();
         foreach (var (relative, doc) in AppXaml())
@@ -249,7 +249,7 @@ public partial class XamlRulesTests
         var allowed = new Dictionary<string, (int Count, string Reason)>
         {
             ["Views/ConfirmWindow.xaml"] = (1, "a value that already is what the change writes, so it reads as no change"),
-            ["Views/HealthPage.xaml"] = (2, "the game picker's placeholder, and the rows of programs that ended"),
+            ["Views/PerformancePage.xaml"] = (2, "the game picker's placeholder, and the rows of programs that ended"),
             ["Views/MainWindow.xaml"] = (1, "the version under the navigation"),
             ["Views/InstallMediaPage.xaml"] = (1, "the icon of a stage that has not started"),
             ["Views/ServicesPage.xaml"] = (1, "the lock icon of a service that cannot be changed"),

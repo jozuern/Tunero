@@ -22,7 +22,7 @@
     "device.interruptAffinity": ["interrupt affinity", "irq affinity", "affinity", "interrupt policy", "affinität"],
     "nvidia.gameMaxPerformance": ["nvidia profile", "per game", "prefer maximum performance", "power management mode", "energieverwaltungsmodus"]
   },
-  // Tweaks a scan builds for this PC's devices and games (Graphics & DNS, Expert mode): one search entry each, from its
+  // Tweaks a scan builds for this PC's devices and games (Games, tab Graphics driver): one search entry each, from its
   // page, so the search knows them before and without a scan.
   "scanTweaks": ["device.msiMode", "device.interruptAffinity", "nvidia.gameMaxPerformance"]
 }
