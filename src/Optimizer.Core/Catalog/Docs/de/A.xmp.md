@@ -26,6 +26,9 @@ Dein RAM läuft mit {{configured}} MT/s, dem Wert, den Intel für deinen Prozess
 ::: variant standardModules
 Dein RAM ist für {{rated}} MT/s ausgelegt und läuft mit {{configured}} MT/s. Das sind Standardmodule ohne schnelles Profil: Der Prozessor oder die Zahl der Module setzt die Grenze.
 :::
+::: variant maybeStandard
+Dein RAM ist für {{rated}} MT/s ausgelegt, läuft aber mit {{configured}} MT/s. Vielleicht ist ein Standardmodul ohne schnelles Profil dabei. Bietet das BIOS XMP oder EXPO an, geht eventuell mehr.
+:::
 ::: variant baseSpeed
 Dein RAM läuft mit {{configured}} MT/s, einer Standardgeschwindigkeit. Dieses Modell kennen wir nicht. Steht auf Aufkleber oder Packung mehr, schalte im BIOS XMP oder EXPO ein.
 :::
@@ -57,9 +60,12 @@ Für Intel-Core-Prozessoren der 8. bis 10. Generation führt Intel Chipsätze wi
 ::: variant standardModules
 Standardmodule starten von selbst mit ihrer vollen Geschwindigkeit, soweit Prozessor und Mainboard sie zulassen. Prozessoren sind nur bis zu einer bestimmten Speichergeschwindigkeit ausgelegt, und mit vier Modulen sinkt sie. Es gibt kein Profil zum Einschalten, und nichts ist defekt.
 :::
+::: variant maybeStandard
+Manche Module haben kein Profil: Sie starten von selbst mit ihrer vollen Geschwindigkeit, soweit Prozessor und Mainboard sie zulassen. Der Name von mindestens einem deiner Module passt zu so einem Standardmodul oder zu einem Kit, dessen Profil nicht schneller ist. Sind alle von dieser Art, gibt es nichts einzuschalten, und nichts ist defekt.
+:::
 
 ## Wie wir es erkennen
-Wir lesen jedes Speichermodul aus Windows (WMI) aus: die Teilenummer und die Geschwindigkeit, mit der es gerade läuft (`ConfiguredClockSpeed`). Die Nenngeschwindigkeit ermitteln wir aus der Teilenummer, anhand der Katalogtabellen für Corsair, G.Skill, Kingston, Crucial, TeamGroup, Patriot, ADATA, Lexar, KLEVV, PNY, Silicon Power, V-Color und Apacer. `Win32_PhysicalMemory.Speed` nutzen wir dafür nicht, denn es meldet meist nur die Standardgeschwindigkeit. Unbekannte Teilenummern ergeben „Unbekannt“. Läuft so ein Modul genau mit einer Standardgeschwindigkeit (DDR4-2133, 2400 oder 2666, DDR5-4800, 5200 oder 5600), bekommst du einen Hinweis, denn auf so eine Geschwindigkeit fällt ein Kit zurück, solange sein Profil aus ist. Vergleiche in beiden Fällen selbst die Geschwindigkeit auf dem Etikett des Kits mit der aktuellen. Die Teilenummer steht oben in den Fakten. Laufen vier DDR5-Module an einem Ryzen unterhalb der Kit-Angabe, zeigen wir wegen AMDs Spezifikation einen Hinweis statt eines Problems. Dasselbe gilt für einen Intel Core der 13. oder 14. Generation und einen Core Ultra 200S, für die Intel mit vier Modulen eine niedrigere Geschwindigkeit angibt. Ebenso zeigen wir einen Hinweis, wenn der Speicher mit der Geschwindigkeit läuft, die Intel für den Prozessor angibt, und der Prozessor ein Intel-Desktop-Modell der 8. bis 10. Generation ist, dessen Mainboard-Name keinen Z370-, Z390-, Z490-, Z590-, B560- oder H570-Chipsatz zeigt (Fertig-PCs melden oft nur eine Teilenummer, ASUS ROG Maximus X bis XIII zählen als Z-Mainboards). Dabei zählt der Chipsatz und nicht das einzelne Mainboard: Ein B560- oder H570-Mainboard bietet mit einem Prozessor der 10. Generation vielleicht trotzdem kein XMP an. Dann gibt es nichts zu ändern.
+Wir lesen jedes Speichermodul aus Windows (WMI) aus: die Teilenummer und die Geschwindigkeit, mit der es gerade läuft (`ConfiguredClockSpeed`). Die Nenngeschwindigkeit ermitteln wir aus der Teilenummer, anhand der Katalogtabellen für Corsair, G.Skill, Kingston, Crucial, TeamGroup, Patriot, ADATA, Lexar, KLEVV, PNY, Silicon Power, V-Color und Apacer. `Win32_PhysicalMemory.Speed` nutzen wir dafür nicht, denn es meldet meist nur die Standardgeschwindigkeit. Unbekannte Teilenummern ergeben „Unbekannt“. Läuft so ein Modul genau mit einer Standardgeschwindigkeit (DDR4-2133, 2400 oder 2666, DDR5-4800, 5200 oder 5600), bekommst du einen Hinweis, denn auf so eine Geschwindigkeit fällt ein Kit zurück, solange sein Profil aus ist. Vergleiche in beiden Fällen selbst die Geschwindigkeit auf dem Etikett des Kits mit der aktuellen. Die Teilenummer steht oben in den Fakten. Passt der Name eines Moduls sowohl zu einem Standardmodul als auch zu einem Kit mit Profil oder steckt ein Standardmodul neben einem Kit, bekommst du einen Hinweis statt eines Problems. Laufen vier DDR5-Module an einem Ryzen unterhalb der Kit-Angabe, zeigen wir wegen AMDs Spezifikation einen Hinweis statt eines Problems. Dasselbe gilt für einen Intel Core der 13. oder 14. Generation und einen Core Ultra 200S, für die Intel mit vier Modulen eine niedrigere Geschwindigkeit angibt. Ebenso zeigen wir einen Hinweis, wenn der Speicher mit der Geschwindigkeit läuft, die Intel für den Prozessor angibt, und der Prozessor ein Intel-Desktop-Modell der 8. bis 10. Generation ist, dessen Mainboard-Name keinen Z370-, Z390-, Z490-, Z590-, B560- oder H570-Chipsatz zeigt (Fertig-PCs melden oft nur eine Teilenummer, ASUS ROG Maximus X bis XIII zählen als Z-Mainboards). Dabei zählt der Chipsatz und nicht das einzelne Mainboard: Ein B560- oder H570-Mainboard bietet mit einem Prozessor der 10. Generation vielleicht trotzdem kein XMP an. Dann gibt es nichts zu ändern.
 
 ## So behebst du es
 ::: variant fourDimms,fourDimmsIntel
@@ -78,7 +84,7 @@ Nichts zu tun.
 ::: variant baseSpeed
 Such auf dem Aufkleber eines Moduls, der Packung oder in deiner Bestellung nach einer Zahl wie 6000 oder „PC5-48000“ (das ist 6000 mal 8). Ist sie nicht höher als {{configured}}, musst du nichts tun. Sonst:
 :::
-::: variant default,laptop,intelMaybe,baseSpeed
+::: variant default,laptop,intelMaybe,maybeStandard,baseSpeed
 ::: status Unknown
 Nur wenn auf dem Modul eine höhere Zahl steht als die Geschwindigkeit, mit der der RAM läuft:
 :::
@@ -93,7 +99,7 @@ Nur wenn auf dem Modul eine höhere Zahl steht als die Geschwindigkeit, mit der 
 ::: variant laptop
 1. Suche eine Einstellung für das Speicherprofil (**XMP** oder **EXPO**). Die meisten Laptops haben keine, dann gibt es nichts zu ändern.
 :::
-::: variant default,intelMaybe,baseSpeed
+::: variant default,intelMaybe,maybeStandard,baseSpeed
 ::: if menuPath
 1. Auf deinem {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
@@ -103,6 +109,9 @@ Nur wenn auf dem Modul eine höhere Zahl steht als die Geschwindigkeit, mit der 
 ::: ifnot menuPath
 1. Suche die Einstellung für das Speicherprofil: **XMP**, **EXPO**, **DOCP** oder **A-XMP**, meist auf der Übertaktungs- oder „Tweaker“-Seite.
 :::
+:::
+::: variant maybeStandard
+   Bietet das BIOS keine solche Einstellung oder kein Profil, gibt es nichts zu ändern.
 :::
 ::: variant intelMaybe
    Bietet das Board mit deinem Prozessor der 10. Generation keine solche Einstellung, gibt es nichts zu ändern.

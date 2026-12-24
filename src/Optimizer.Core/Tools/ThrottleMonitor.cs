@@ -152,8 +152,9 @@ public sealed class ThrottleMonitor : IDisposable
             var hits = gpuSamples.Count(s => s.Gpus.Any(g => Nvml.LimitingReasons(g.Reasons ?? 0).Contains(reason)));
             if (gpuSamples.Count > 0) reasons[reason] = (double)hits / gpuSamples.Count;
         }
-        // Above half load: at idle the card saves power on its link and its clock.
-        static bool Busy(Nvml.Sample g) => g.UtilizationPct is > 50;
+        // Above half load and in one of the fast performance states (P0 to P2): the utilization only counts the time in which
+        // something ran, so a video at idle clocks passes 50 % while the card saves power on its link and its clock.
+        static bool Busy(Nvml.Sample g) => g is { UtilizationPct: > 50, PerformanceState: <= 2 };
         var busyGpus = samples.SelectMany(s => s.Gpus).Where(Busy).GroupBy(g => g.Name).Where(g => g.Count() >= ThrottleResult.MinGpuSamples).ToList();
         // Of several cards the busiest one is the one the game ran on.
         var main = busyGpus.MaxBy(g => g.Count())?.ToList();

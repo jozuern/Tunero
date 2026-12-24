@@ -31,7 +31,7 @@ What is known about your version:
 
 {{faults_en}}
 ::: if derived
-The maker confirmed the fault but does not name the affected versions exactly. We conclude from the order of releases that yours is one of them, so take this as a note.
+The maker confirmed the fault but does not say exactly which versions have it, or which one fixes it for your card. We conclude that from the order of releases, so take this as a note.
 :::
 :::
 
@@ -60,7 +60,12 @@ Where this fault is described:
 ::: if other
    The fault itself was fixed in {{fixed}}. We name a later version because that one was a beta or had a fault of its own.
 :::
+::: if nvidia
+3. If a newer driver causes new problems, go back to the last version that worked: remove the NVIDIA graphics driver under **Settings > Apps > Installed apps** and install the older version from the maker. NVIDIA advises against **Roll Back Driver** in Device Manager, because it does not reliably restore all files [2].
+:::
+::: ifnot nvidia
 3. If a newer driver causes new problems, go back to the last version that worked: Device Manager > Display adapters > your card > Driver > **Roll Back Driver**.
+:::
 
 On a laptop, the maker's support page may offer the driver that fits better.
 :::

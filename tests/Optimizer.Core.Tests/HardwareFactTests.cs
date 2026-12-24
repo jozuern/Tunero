@@ -130,6 +130,7 @@ public class HardwareFactTests
     [InlineData("Samsung SSD 990 PRO 1TB", "0B2QJXD7", FindingStatus.Problem)]
     [InlineData("Samsung SSD 990 PRO 1TB", "4B2QJXD7", FindingStatus.Info)]      // the affected version is concluded, not named
     [InlineData("WD_BLACK SN770 2TB", "731120WD", FindingStatus.Info)]
+    [InlineData("WD_BLACK SN770 2TB", "731110WD", FindingStatus.Ok)]             // a version no source shows on this drive
     [InlineData("CT1000MX500SSD1", "M3CR045", FindingStatus.Info)]               // the maker calls the update optional
     [InlineData("Samsung SSD 980 PRO 2TB", null, FindingStatus.Unknown)]
     public void FirmwareIsComparedWithTheList(string model, string? firmware, FindingStatus expected)
@@ -194,6 +195,80 @@ public class HardwareFactTests
         var unread = Driver("AMD Radeon RX 7800 XT", Vendor.Amd, "");
         Assert.Equal(FindingStatus.Unknown, unread.Status);
         AssertRenders(unread);
+    }
+
+    /// <summary>NVIDIA's branch 580 is the last one for GTX 700 to 10 (Maxwell, Pascal, Volta): nothing from 590 on can be installed there.</summary>
+    [Theory]
+    [InlineData("NVIDIA GeForce GTX 1060 6GB", FindingStatus.Info, "582.78")]
+    [InlineData("NVIDIA GeForce GTX 1050 Ti with Max-Q Design", FindingStatus.Info, "582.78")]
+    [InlineData("NVIDIA GeForce GTX 970", FindingStatus.Info, "582.78")]
+    [InlineData("NVIDIA GeForce GTX 750 Ti", FindingStatus.Info, "582.78")]
+    [InlineData("NVIDIA GeForce GT 1030", FindingStatus.Info, "582.78")]
+    [InlineData("NVIDIA GeForce MX150", FindingStatus.Info, "582.78")]
+    [InlineData("NVIDIA GeForce 940MX", FindingStatus.Info, "582.78")]
+    [InlineData("NVIDIA GeForce GTX TITAN X", FindingStatus.Info, "582.78")]
+    [InlineData("NVIDIA TITAN Xp", FindingStatus.Info, "582.78")]
+    [InlineData("NVIDIA TITAN V", FindingStatus.Info, "582.78")]
+    [InlineData("Quadro P2000", FindingStatus.Info, "582.78")]
+    [InlineData("NVIDIA GeForce GTX 1660 SUPER", FindingStatus.Problem, "591.44")]
+    [InlineData("NVIDIA GeForce MX450", FindingStatus.Problem, "591.44")]
+    [InlineData("NVIDIA TITAN RTX", FindingStatus.Problem, "591.44")]
+    [InlineData("NVIDIA GeForce RTX 4070", FindingStatus.Problem, "591.44")]
+    public void OlderNvidiaCardsAreSentToADriverTheyCanInstall(string card, FindingStatus expected, string target)
+    {
+        var f = Driver(card, Vendor.Nvidia, "32.0.15.8180", p => p with { Os = p.Os with { Build = 26200, Ubr = 7000 } });
+        Assert.Equal((expected, target), (f.Status, f.Params["target"]));
+        AssertRenders(f);
+    }
+
+    /// <summary>
+    /// No entry sends anyone to a driver that does not support the card: tried with a card of each generation on every version
+    /// of the list that exists for it. First version and last branch per card are those of NVIDIA's release notes.
+    /// </summary>
+    [Theory]
+    [InlineData("NVIDIA GeForce GTX 970", 0, 589)]
+    [InlineData("NVIDIA GeForce GTX 1060 6GB", 0, 589)]
+    [InlineData("NVIDIA GeForce MX350", 0, 589)]
+    [InlineData("NVIDIA TITAN V", 0, 589)]
+    [InlineData("NVIDIA GeForce GTX 1660 Ti", 0, 999)]
+    [InlineData("NVIDIA GeForce RTX 3080", 0, 999)]
+    [InlineData("NVIDIA GeForce RTX 5080", 572, 999)]
+    [InlineData("NVIDIA GeForce RTX 5070 Laptop GPU", 572, 999)]
+    public void EveryRecommendedDriverSupportsTheCard(string card, int firstBranch, int lastBranch)
+    {
+        static int Branch(string version) => int.Parse(version.Split('.')[0], System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var version in C.KnownIssues.Issues.Where(i => i.Vendor == "nvidia").SelectMany(i => i.Affected.Versions.DefaultIfEmpty(i.Affected.From!)).Distinct())
+        {
+            if (Branch(version) < firstBranch || Branch(version) > lastBranch) continue;
+            var f = Driver(card, Vendor.Nvidia, $"32.0.1{version[0]}.{version[1..].Replace(".", "")}", p => p with
+            {
+                System = Laptop,
+                Os = p.Os with { Build = 26200, Ubr = 9999 },
+                Displays = [TestData.Display("Dell", 144, 144) with { HdrSupported = true }],
+            });
+            if (f.Params["target"] is { Length: > 0 } target) Assert.InRange(Branch(target), firstBranch, lastBranch);
+        }
+    }
+
+    /// <summary>NVIDIA's release notes: "do not use the Windows rollback feature", it does not reliably restore the older files.</summary>
+    [Fact]
+    public void NvidiaDriversAreNotRolledBackInDeviceManager()
+    {
+        string Page(Finding f, string lang) => DocStore.RenderFinding(DocStore.Get(f.Id, lang)!, f, Labels.Current);
+        var nvidia = Driver("NVIDIA GeForce RTX 4070", Vendor.Nvidia, "32.0.15.8180", p => p with { Os = p.Os with { Build = 26200, Ubr = 7000 } });
+        var amd = Driver("AMD Radeon RX 7800 XT", Vendor.Amd, "32.0.22029.1019", p => p with { Displays = [TestData.Display("LG", 120, 120) with { OutputTechnology = 5 }] });
+        Assert.Contains("NVIDIA advises against **Roll Back Driver**", Page(nvidia, "en"));
+        Assert.Contains("Installierte Apps", Page(nvidia, "de"));
+        Assert.DoesNotContain("NVIDIA advises", Page(amd, "en"));
+        Assert.Contains("> **Roll Back Driver**", Page(amd, "en"));
+    }
+
+    [Fact]
+    public void AmdReleasesWithoutANumberInTheirNotesAreFoundToo()
+    {
+        FindingStatus At(string driver, uint output) => Driver("AMD Radeon RX 7800 XT", Vendor.Amd, driver, p => p with { Displays = [TestData.Display("LG", 120, 120) with { OutputTechnology = output }] }).Status;
+        Assert.Equal(FindingStatus.Info, At("32.0.22029.1019", 5));  // 25.11.1 on HDMI: only some fast displays, so a note
+        Assert.Equal(FindingStatus.Ok, At("32.0.22029.1019", 10));   // DisplayPort
     }
 
     /// <summary>A fault is only shown where it can be met, and what was not read does not count as met.</summary>
@@ -271,8 +346,9 @@ public class HardwareFactTests
             foreach (var version in issue.Affected.Versions.DefaultIfEmpty(issue.Affected.From!))
             {
                 Assert.True(KnownFaultCheck.Affects(issue.Affected, version), $"{issue.Id}: {version}");
-                var windows = issue.Vendor == "amd" ? C.KnownIssues.AmdDriverVersions.GetValueOrDefault(version)?[^1] : $"32.0.1{version[0]}.{version[1..].Replace(".", "")}";
-                if (windows is null) continue; // a release whose Windows number AMD does not state
+                // An AMD release that is not in the table can never be recognized: the entry would do nothing.
+                Assert.True(issue.Vendor != "amd" || C.KnownIssues.AmdDriverVersions.ContainsKey(version), $"{issue.Id}: no Windows number for {version}");
+                var windows = issue.Vendor == "amd" ? C.KnownIssues.AmdDriverVersions[version][^1] : $"32.0.1{version[0]}.{version[1..].Replace(".", "")}";
                 var card = issue.Affected.GpuPattern?.Contains("Laptop") == true ? "NVIDIA GeForce RTX 5070 Laptop GPU" : issue.Vendor == "amd" ? "AMD Radeon RX 9070" : "NVIDIA GeForce RTX 5070";
                 Fits(Driver(card, issue.Vendor == "amd" ? Vendor.Amd : Vendor.Nvidia, windows));
             }
@@ -281,9 +357,10 @@ public class HardwareFactTests
 
     // ---------------- memory ----------------
 
-    private static Finding Memory(double usableGb, GpuKind graphics, int installedGb = 32) => One(new UsableMemoryCheck(), P(p => p with
+    private static Finding Memory(double usableGb, GpuKind graphics, int installedGb = 32, double? graphicsGb = 8, string edition = "Professional") => One(new UsableMemoryCheck(), P(p => p with
     {
-        Gpus = [TestData.Gpu("Graphics", Vendor.Amd, null) with { Kind = graphics }],
+        Os = p.Os with { Edition = edition },
+        Gpus = [TestData.Gpu("Graphics", Vendor.Amd, null) with { Kind = graphics, VramBytes = graphicsGb is { } gb ? (long)(gb * (1L << 30)) : null }],
         Memory = new MemoryInfo((long)installedGb << 30, []) { UsableBytes = (long)(usableGb * (1L << 30)) },
     }));
 
@@ -304,6 +381,40 @@ public class HardwareFactTests
         AssertRenders(unread);
     }
 
+    /// <summary>Integrated graphics explain only the memory they reserve: a dead slot next to them is still a fault.</summary>
+    [Fact]
+    public void IntegratedGraphicsDoNotExcuseALostModule()
+    {
+        var lost = Memory(15.4, GpuKind.Integrated, 32, graphicsGb: 0.5);
+        Assert.Equal((FindingStatus.Problem, null), (lost.Status, lost.Variant));
+        AssertRenders(lost);
+        Assert.Equal((FindingStatus.Info, "graphics"), (Memory(63.4, GpuKind.Integrated, 128, graphicsGb: 64).Status, Memory(63.4, GpuKind.Integrated, 128, graphicsGb: 64).Variant));
+        // How much they reserve was not read, or no adapter was: nobody knows, so a note that names all of the causes.
+        var unread = Memory(15.4, GpuKind.Integrated, 32, graphicsGb: null);
+        Assert.Equal((FindingStatus.Info, "unclear"), (unread.Status, unread.Variant));
+        AssertRenders(unread);
+        foreach (var (lang, word) in new[] { ("en", "msconfig"), ("de", "msconfig"), ("en", "UMA Frame Buffer Size"), ("de", "UMA Frame Buffer Size") })
+            Assert.Contains(word, DocStore.RenderFinding(DocStore.Get(unread.Id, lang)!, unread, Labels.Current));
+        var noAdapters = One(new UsableMemoryCheck(), P(p => p with { Memory = new MemoryInfo(32L << 30, []) { UsableBytes = 16L << 30 } }));
+        Assert.Equal((FindingStatus.Info, "unclear"), (noAdapters.Status, noAdapters.Variant));
+    }
+
+    /// <summary>Windows Home stops at 128 GB: what is installed above that is neither lost nor reserved.</summary>
+    [Fact]
+    public void TheLimitOfWindowsHomeIsNamed()
+    {
+        foreach (var kind in new[] { GpuKind.Discrete, GpuKind.Integrated })
+        {
+            var home = Memory(127.3, kind, 192, graphicsGb: 0.5, edition: "Core");
+            Assert.Equal((FindingStatus.Info, "edition"), (home.Status, home.Variant));
+            AssertRenders(home);
+        }
+        Assert.Equal("edition", Memory(127.3, GpuKind.Discrete, 160, edition: "CoreSingleLanguage").Variant); // less than a quarter, but not "normal" either
+        Assert.Equal(FindingStatus.Ok, Memory(127.3, GpuKind.Discrete, 128, edition: "Core").Status);
+        Assert.Equal((FindingStatus.Problem, null), (Memory(63.5, GpuKind.Discrete, 192, edition: "Core").Status, Memory(63.5, GpuKind.Discrete, 192, edition: "Core").Variant)); // the limit does not explain that much
+        Assert.Equal((FindingStatus.Problem, null), (Memory(127.3, GpuKind.Discrete, 192).Status, Memory(127.3, GpuKind.Discrete, 192).Variant)); // Pro takes 2 TB
+    }
+
     [Fact]
     public void TheInstalledAmountStaysWhatTheProfilesGoBy()
     {
@@ -321,6 +432,44 @@ public class HardwareFactTests
         var f = One(new XmpCheck(), P(p => p with { Cpu = TestData.Cpu13700K(), Memory = new MemoryInfo(32L << 30, [Module("DIMMA2"), Module("DIMMB2")]) }));
         Assert.Equal((FindingStatus.Info, "standardModules"), (f.Status, f.Variant));
         AssertRenders(f);
+    }
+
+    private static (FindingStatus, string?) Xmp(string cpu, int smbiosType, int runs, params string[] parts)
+    {
+        var f = One(new XmpCheck(), P(p => p with
+        {
+            Cpu = TestData.Cpu9700K() with { Name = cpu, Vendor = Vendor.Amd },
+            Memory = new MemoryInfo(32L << 30, [.. parts.Select((part, i) => new MemoryModule(16L << 30, smbiosType == 34 ? 4800 : 2133, runs, part, "", $"DIMM {i}", "", smbiosType, 8))]),
+        }));
+        AssertRenders(f);
+        return (f.Status, f.Variant);
+    }
+
+    /// <summary>
+    /// A Ryzen 7 7700 runs DDR5 at 5200 at most. Only a name that proves a kit with a profile makes that a problem: a standard
+    /// module has none, and TeamGroup writes the same name into both kinds.
+    /// </summary>
+    [Theory]
+    [InlineData("TED516G5600C46BK", FindingStatus.Info, "standardModules")]
+    [InlineData("MD16GSD5560046-TB", FindingStatus.Info, "standardModules")]
+    [InlineData("LD5U16G56C46ST-BGS", FindingStatus.Info, "standardModules")]
+    [InlineData("KF556S40IB-16", FindingStatus.Info, "standardModules")]
+    [InlineData("UD5-5600", FindingStatus.Info, "maybeStandard")]
+    [InlineData("MD16GSD55600-TB", FindingStatus.Info, "maybeStandard")]
+    [InlineData("KD5AGUA80-56G460A", FindingStatus.Info, "maybeStandard")]
+    [InlineData("KF556C40-16", FindingStatus.Problem, null)]
+    [InlineData("KD5AGUA80-56K380Y", FindingStatus.Problem, null)]
+    [InlineData("UD5-6000", FindingStatus.Problem, null)]
+    public void OnlyAProvenKitIsToldToTurnOnItsProfile(string part, FindingStatus status, string? variant) =>
+        Assert.Equal((status, variant), Xmp("AMD Ryzen 7 7700 8-Core Processor", 34, 5200, part, part));
+
+    [Fact]
+    public void OneStandardModuleIsEnoughToHoldAKitBack()
+    {
+        Assert.Equal((FindingStatus.Info, "maybeStandard"), Xmp("AMD Ryzen 7 7700 8-Core Processor", 34, 4800, "F5-6000J3038F16G", "CT16G56C46U5.M8G1"));
+        // A rating that is the lowest standard speed itself: no profile can be off, whatever the kit.
+        Assert.Equal((FindingStatus.Info, "maybeStandard"), Xmp("AMD Ryzen 7 2700X Eight-Core Processor", 26, 1866, "CMK16GX4M2A2133C13", "CMK16GX4M2A2133C13"));
+        Assert.Equal((FindingStatus.Problem, null), Xmp("AMD Ryzen 7 5700X 8-Core Processor", 26, 2133, "CMK16GX4M2B3200C16", "CMK16GX4M2B3200C16"));
     }
 
     // ---------------- PCIe ----------------
@@ -471,8 +620,8 @@ public class HardwareFactTests
 
     // ---------------- throttle check ----------------
 
-    private static ThrottleSample Sample(uint load, uint gen, double limit = 60, bool draining = false) =>
-        new(DateTime.UtcNow, 100, 100, 30, [new Optimizer.Core.Interop.Nvml.Sample("RTX 4070 Laptop GPU", 70, 1800, load, 55, gen, 8, 4, 0) { PowerLimitW = limit }])
+    private static ThrottleSample Sample(uint load, uint gen, double limit = 60, bool draining = false, uint? state = 0) =>
+        new(DateTime.UtcNow, 100, 100, 30, [new Optimizer.Core.Interop.Nvml.Sample("RTX 4070 Laptop GPU", 70, 1800, load, 55, gen, 8, 4, 0) { PowerLimitW = limit, PerformanceState = state }])
         {
             Battery = new BatteryState(true, draining, draining ? -9000 : 0),
         };
@@ -491,6 +640,21 @@ public class HardwareFactTests
         Assert.Empty(idle.GpuLinks!);
         Assert.Null(idle.GpuPowerLimitW);
         Assert.Null(idle.WeakSupplyShare);
+    }
+
+    /// <summary>
+    /// The driver's utilization counts time, not work: at idle clocks a video keeps the card above 50 % while its link stays at
+    /// PCIe 1.0. Only a card at the clocks of a game says something about its link and its power.
+    /// </summary>
+    [Fact]
+    public void ABusyCardAtIdleClocksIsNoLoad()
+    {
+        var video = ThrottleMonitor.Summarize(Enumerable.Repeat(Sample(70, 1, draining: true, state: 8), 60).ToList());
+        Assert.Empty(video.GpuLinks!);
+        Assert.Equal((null, null, null), (video.GpuPowerLimitW, video.GpuPowerW, video.WeakSupplyShare));
+        Assert.Empty(ThrottleMonitor.Summarize(Enumerable.Repeat(Sample(70, 1, state: null), 60).ToList()).GpuLinks!); // not read: not counted
+        var game = ThrottleMonitor.Summarize([.. Enumerable.Repeat(Sample(70, 1, state: 8), 60), .. Enumerable.Repeat(Sample(95, 4, state: 2), 12)]);
+        Assert.Equal(4, Assert.Single(game.GpuLinks!).Gen);
     }
 
     [Fact]

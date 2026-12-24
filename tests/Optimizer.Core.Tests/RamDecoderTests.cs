@@ -186,5 +186,42 @@ public class RamDecoderTests
     [InlineData("AX5U6000C3016G-DCLARWH", false)]
     [InlineData("PSD532G56002", true)]
     [InlineData("6000 C36 Series", false)]
-    public void TellsStandardModulesFromKits(string part, bool standard) => Assert.Equal(standard, RamSpeed.Decode(part, C)!.Value.Jedec);
+    [InlineData("TED416G3200C2201", true)]
+    [InlineData("TF3D416G3200HC16F", false)]
+    [InlineData("LD4AU016G-3200ST", true)]
+    [InlineData("LD4AU008G-H2666GST", true)]
+    [InlineData("LD5DU016G-B4800GSST", true)]
+    [InlineData("LD4BU016G-3200XG", false)]
+    [InlineData("LD5U16G56C36LG-RUD", false)]
+    [InlineData("MD32GK2D5560046LP", true)]
+    [InlineData("MD16GSD5560040MXRGB", false)]
+    [InlineData("CMK16GX4M2A2666C16", false)]
+    public void TellsStandardModulesFromKits(string part, bool standard)
+    {
+        var decoded = RamSpeed.Decode(part, C)!.Value;
+        Assert.Equal((standard, false), (decoded.Jedec, decoded.MaybeJedec));
+    }
+
+    /// <summary>
+    /// Names that prove neither: the speed and latency are those of the standard, and the same name stands on kits too or no
+    /// page of the maker says that there is no profile.
+    /// </summary>
+    [Theory]
+    [InlineData("TEAMGROUP-UD4-3200", 3200)]
+    [InlineData("UD5-4800", 4800)]
+    [InlineData("SD5-5600", 5600)]
+    [InlineData("CTCCD416G3200HC22DC01", 3200)]
+    [InlineData("MD16GSD54800-BLK", 4800)]
+    [InlineData("MD16GSD43200-SI", 3200)]
+    [InlineData("MD8GSD4320022", 3200)]
+    [InlineData("KD48GU880-32N220A", 3200)]
+    [InlineData("IM48GU88N24-FFFHA0", 2400)]
+    [InlineData("CMV8GX4M1A2666C18", 2666)]
+    [InlineData("CMSX32GX4M2A3200C22", 3200)]
+    [InlineData("F4-2666C19-8GNT", 2666)]
+    [InlineData("F5-5600S4040A32G", 5600)]
+    [InlineData("KF548C38-16", 4800)]
+    [InlineData("KF426C16BB1/16", 2666)]
+    [InlineData("KF432S20IB/8", 3200)]
+    public void LeavesDoubtfulNamesOpen(string part, int mts) => Assert.Equal((mts, false, true), RamSpeed.Decode(part, C));
 }

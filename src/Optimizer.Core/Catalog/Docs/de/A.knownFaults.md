@@ -31,7 +31,7 @@ Was über deine Version bekannt ist:
 
 {{faults_de}}
 ::: if derived
-Der Hersteller hat den Fehler bestätigt, nennt die betroffenen Versionen aber nicht genau. Dass deine dazugehört, schließen wir aus der Reihenfolge der Versionen. Nimm es deshalb als Hinweis.
+Der Hersteller hat den Fehler bestätigt, sagt aber nicht genau, welche Versionen ihn haben oder welche ihn für deine Karte behebt. Das schließen wir aus der Reihenfolge der Versionen. Nimm es deshalb als Hinweis.
 :::
 :::
 
@@ -60,7 +60,12 @@ Hier ist dieser Fehler beschrieben:
 ::: if other
    Behoben wurde der Fehler schon in {{fixed}}. Wir nennen eine spätere Version, weil diese eine Beta war oder selbst einen Fehler hatte.
 :::
+::: if nvidia
+3. Macht ein neuerer Treiber neue Probleme, geh zur letzten Version zurück, die lief: Entferne den NVIDIA-Grafiktreiber unter **Einstellungen > Apps > Installierte Apps** und installiere die ältere Version vom Hersteller. Von **Vorheriger Treiber** im Geräte-Manager rät NVIDIA ab, weil dabei nicht zuverlässig alle Dateien zurückkommen [2].
+:::
+::: ifnot nvidia
 3. Macht ein neuerer Treiber neue Probleme, geh zur letzten Version zurück, die lief: Geräte-Manager > Grafikkarten > deine Karte > Treiber > **Vorheriger Treiber**.
+:::
 
 Bei einem Laptop bietet die Supportseite des Herstellers vielleicht den passenderen Treiber an.
 :::

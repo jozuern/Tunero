@@ -176,6 +176,34 @@ public class RamTests
         Assert.Equal(FindingStatus.Unknown, new XmpCheck().Evaluate(Profile(Module("A", "B", 2400, "")), CatalogData.Current).Single().Status);
     }
 
+    /// <summary>Modules made for ready-made PCs, with the names Windows reads from them (github.com/linuxhw/DMI): no hint to look for a profile.</summary>
+    [Theory]
+    [InlineData("8ATF1G64AZ-2G6E1")]      // Micron: Windows reads it without the MTA of the label
+    [InlineData("4ATF51264AZ-2G3B1")]
+    [InlineData("18ADF2G72AZ-2G6E1")]
+    [InlineData("36ASF2G72PZ-2G1A2")]
+    [InlineData("9905702-010.A00G")]      // Kingston's own numbers
+    [InlineData("99U5702-095.A00G")]
+    [InlineData("9905678-012.B00G")]
+    [InlineData("ACR24D4U7S8MB-8")]       // Kingston for Acer, HP and others
+    [InlineData("HP24D4U7S8MBP-8")]
+    [InlineData("CBD26D4S9S8K1C-8")]
+    [InlineData("RMUA5110ME78HAF-2666")]  // Ramaxel
+    public void ModulesOfReadyMadePcsGetNoHint(string part)
+    {
+        var f = new XmpCheck().Evaluate(Profile(Module("A", "B", 2666, part)), CatalogData.Current).Single();
+        Assert.Equal((FindingStatus.Unknown, null), (f.Status, f.Variant));
+    }
+
+    [Theory]
+    [InlineData("KHX2666C16D4/8G")]
+    [InlineData("8GBF1X08QFHH38-135-K")]
+    [InlineData("CL16-18-18 D4-3200")]
+    public void NamesOfKitsStillGetTheHint(string part)
+    {
+        Assert.Equal("baseSpeed", new XmpCheck().Evaluate(Profile(Module("A", "B", 2666, part)), CatalogData.Current).Single().Variant);
+    }
+
     [Fact]
     public void DualChannelOk() =>
         Assert.Equal(FindingStatus.Ok, new DualChannelCheck().Evaluate(Profile(Module("ChannelA-DIMM2", "BANK 1", 3200), Module("ChannelB-DIMM2", "BANK 3", 3200)), CatalogData.Current).Single().Status);

@@ -1,5 +1,5 @@
 {
-  "_comment": "A.knownFaults: graphics drivers and BIOS versions with a fault the maker confirmed and fixed. Every condition in affected has to hold: versions = exact list; from (included) and below (not included) = range, for a BIOS compared with the number in the first group of biosPattern; windowsBuilds with minUpdateRevision = from this update of these builds on; gpuPattern on the card's name, systemPattern on the PC maker; programs = one of them is installed, connection (dp, hdmi), hdr and minDisplays = only then the fault can be met. doubtfulGpus: cards the fault may not concern, a note for them. NVIDIA versions as the driver page writes them (the last five digits of Windows' number), AMD versions as in amdDriverVersions, which translates Windows' number (from AMD's release notes; two per release: 32.0.210xx for RX 5000 and 6000, the other for RX 7000 and newer; 25.11.1 to 26.3.1 are missing because their notes do not give it). fixed: the first version with the fix, recommended: a later one to name instead (the fix is a beta, or that version has a fault of its own; a test checks that no recommended version is on the list). basis: vendor = the maker names the versions, reported = the maker confirmed the fault and the press names them, derived = concluded from the order of releases, shown as a note and never as a problem. impact 1 (cosmetic) to 4 (wear, heat or crashes for many); below 3 it is a note too. Only faults that concern the whole PC, none of single games. Not listed: the many ASUS notebooks whose BIOS notes say 'Improvements to overall system responsiveness', because ASUS ties that to the stutter fault for no model but the two below.",
+  "_comment": "A.knownFaults: graphics drivers and BIOS versions with a fault the maker confirmed and fixed. Every condition in affected has to hold: versions = exact list; from (included) and below (not included) = range, for a BIOS compared with the number in the first group of biosPattern; windowsBuilds with minUpdateRevision = from this update of these builds on; gpuPattern on the card's name, systemPattern on the PC maker; programs = one of them is installed, connection (dp, hdmi), hdr and minDisplays = only then the fault can be met. doubtfulGpus: cards the fault may not concern, a note for them. NVIDIA versions as the driver page writes them (the last five digits of Windows' number), AMD versions as in amdDriverVersions, which translates Windows' number (from AMD's release notes; two per release: 32.0.210xx for RX 5000 and 6000, the other for RX 7000 and newer; 25.12.1 to 26.3.1 are missing because their notes do not give it; that of 25.11.1 is from the press, 4gamer.net/games/022/G002212/20251117015, opened 2026-12-24). fixed: the first version with the fix, recommended: a later one to name instead (the fix is a beta, or that version has a fault of its own; a test checks that no recommended version is on the list). A recommended version has to support the cards that match: 582 is NVIDIA's last branch for GTX 700, 900 and 10, TITAN X, Xp and V, MX1 to MX3 and Quadro M and P, a test tries such cards. basis: vendor = the maker names the versions, reported = the maker confirmed the fault and the press names them, derived = concluded from the order of releases, shown as a note and never as a problem. impact 1 (cosmetic) to 4 (wear, heat or crashes for many); below 3 it is a note too. Only faults that concern the whole PC, none of single games. Not listed: the many ASUS notebooks whose BIOS notes say 'Improvements to overall system responsiveness', because ASUS ties that to the stutter fault for no model but the two below.",
   "checked": "2026-12-23",
   "downloads": {
     "nvidia": "https://www.nvidia.com/en-us/drivers/",
@@ -20,6 +20,7 @@
     "25.9.1": [ "32.0.21025.10016" ],
     "25.9.2": [ "32.0.21025.15011" ],
     "25.10.2": [ "32.0.22021.1009" ],
+    "25.11.1": [ "32.0.22029.1019" ],
     "26.5.1": [ "32.0.21043.7012", "32.0.31007.1017" ],
     "26.5.2": [ "32.0.21043.10005", "32.0.31007.5012" ],
     "26.6.1": [ "32.0.21043.12001", "32.0.31019.2002" ],
@@ -67,7 +68,8 @@
         "from": "580.88",
         "below": "581.94",
         "windowsBuilds": [ 26100, 26200 ],
-        "minUpdateRevision": 6899
+        "minUpdateRevision": 6899,
+        "gpuPattern": "RTX|GTX 16\\d0|MX[45]\\d0|\\bT\\d{3,4}\\b"
       },
       "fixed": "581.94",
       "recommended": "591.44",
@@ -79,11 +81,39 @@
       ],
       "en": "Since the Windows update of October 2025 (KB5066835) some games can run slower with this driver.",
       "de": "Seit dem Windows-Update vom Oktober 2025 (KB5066835) können manche Spiele mit diesem Treiber langsamer laufen.",
-      "note": "NVIDIA: 'Users running R580 branch drivers (58x.xx) or newer'. 580.88 is the first Game Ready driver of that branch. 581.94 is a beta hotfix, 591.44 the first regular driver with the fix.",
+      "note": "NVIDIA: 'Users running R580 branch drivers (58x.xx) or newer'. 580.88 is the first Game Ready driver of that branch. 581.94 is a beta hotfix, 591.44 the first regular driver with the fix; it only supports GTX 16, MX450 and newer cards, the older ones have their own entry below.",
       "sources": [
         "https://us.download.nvidia.com/Windows/591.44/591.44-win11-win10-release-notes.pdf",
         "https://www.tomshardware.com/pc-components/gpu-drivers/nvidia-releases-emergency-driver-update-for-windows-11-25h2-and-24h2-fixes-reduced-gaming-performance-driven-by-botched-windows-updates",
         "https://support.microsoft.com/en-us/topic/october-14-2025-kb5066835-os-builds-26200-6899-and-26100-6899-1db237d8-9f3b-4218-9515-3e0a32729685"
+      ]
+    },
+    {
+      "id": "nvidia-kb5066835-performance-r580",
+      "vendor": "nvidia",
+      "kind": "graphicsDriver",
+      "affected": {
+        "from": "580.88",
+        "below": "581.94",
+        "windowsBuilds": [ 26100, 26200 ],
+        "minUpdateRevision": 6899,
+        "gpuPattern": "GTX (?:7[45]\\d|8[56]\\dM|9\\d\\d|10[5-8]\\d|TITAN X)|GT 10[13]0|MX[123]\\d0|GeForce 9\\d\\dM|TITAN (?:Xp?|V)\\b|Quadro [MPG]"
+      },
+      "fixed": "581.94",
+      "recommended": "582.78",
+      "basis": "derived",
+      "impact": 3,
+      "effects": [
+        "fps",
+        "lows"
+      ],
+      "en": "Since the Windows update of October 2025 (KB5066835) some games can run slower with this driver.",
+      "de": "Seit dem Windows-Update vom Oktober 2025 (KB5066835) können manche Spiele mit diesem Treiber langsamer laufen.",
+      "note": "The same fault on cards that 591.44 no longer supports (Maxwell, Pascal, Volta). They stay on 582, whose notes do not mention the fault: that the fix of 581.94 is in it is concluded from the order of releases, so this is a note. 582.78 is what NVIDIA's driver page offers for GeForce and Quadro cards of these generations (checked 2026-12-24; a newer one, 582.99, exists for Quadro only).",
+      "sources": [
+        "https://us.download.nvidia.com/Windows/591.44/591.44-win11-win10-release-notes.pdf",
+        "https://us.download.nvidia.com/Windows/582.78/582.78-win11-win10-release-notes.pdf",
+        "https://www.tomshardware.com/pc-components/gpu-drivers/nvidia-releases-emergency-driver-update-for-windows-11-25h2-and-24h2-fixes-reduced-gaming-performance-driven-by-botched-windows-updates"
       ]
     },
     {
@@ -440,12 +470,13 @@
       },
       "fixed": "25.12.1",
       "basis": "vendor",
-      "impact": 3,
+      "impact": 2,
       "effects": [
         "stability"
       ],
       "en": "The PC can crash while the monitor is in standby if you use certain fast HDMI 2.1 displays.",
       "de": "Der PC kann abstürzen, während der Bildschirm im Standby ist, wenn du bestimmte schnelle Bildschirme mit HDMI 2.1 nutzt.",
+      "note": "Impact 2, so a note: which displays are concerned AMD does not say, and every one on HDMI matches here.",
       "sources": [
         "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-11-1.html",
         "https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-25-12-1.html"

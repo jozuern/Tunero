@@ -26,6 +26,9 @@ Your memory runs at {{configured}} MT/s, the speed Intel specifies for your proc
 ::: variant standardModules
 Your memory is rated for {{rated}} MT/s and runs at {{configured}} MT/s. These are standard modules without a fast profile: the processor or the number of modules sets the limit.
 :::
+::: variant maybeStandard
+Your memory is rated for {{rated}} MT/s but runs at {{configured}} MT/s. At least one module may be a standard one without a fast profile. If the BIOS offers XMP or EXPO, it may run faster.
+:::
 ::: variant baseSpeed
 Your memory runs at {{configured}} MT/s, a standard speed. We do not know this model. If the sticker or box shows a higher number, turn on XMP or EXPO in the BIOS.
 :::
@@ -57,9 +60,12 @@ For 8th to 10th generation Intel Core processors, Intel lists chipsets such as B
 ::: variant standardModules
 Standard modules start at their full speed by themselves, as far as the processor and the board allow it. Processors have a highest memory speed they are specified for, and it falls when four modules are installed. There is no profile to switch on, and nothing is broken.
 :::
+::: variant maybeStandard
+Some modules have no profile: they start at their full speed by themselves, as far as the processor and the board allow it. The name of at least one of your modules fits such a standard module, or a kit whose profile adds no speed. If all of them are of that kind, there is nothing to switch on and nothing is broken.
+:::
 
 ## How we detected it
-We read every memory module from Windows (WMI): part number and the speed the memory currently runs at (`ConfiguredClockSpeed`). The rated speed comes from the part number, decoded with the catalog's tables for Corsair, G.Skill, Kingston, Crucial, TeamGroup, Patriot, ADATA, Lexar, KLEVV, PNY, Silicon Power, V-Color and Apacer. `Win32_PhysicalMemory.Speed` is not used for this because it usually reports the standard speed. Unknown part numbers give "Unknown". When such a module runs at exactly a standard speed (DDR4-2133, 2400 or 2666, DDR5-4800, 5200 or 5600), you get a note, because a kit falls back to such a speed while its profile is off. In both cases, compare the speed on the kit's label with the current speed yourself. The part number is in the facts above. Four DDR5 modules on a Ryzen processor that run below the kit's rating give information instead of a problem, because of AMD's specification; the same on a 13th or 14th generation Intel Core or a Core Ultra 200S processor, for which Intel specifies a lower speed with four modules. So does memory at the speed Intel specifies for the processor, with an 8th to 10th generation Intel desktop processor on a board whose name does not show a Z370, Z390, Z490, Z590, B560 or H570 chipset (prebuilt PCs often report only a part code; the ASUS ROG Maximus X to XIII count as Z boards). The chipset decides here, not the board: a B560 or H570 board may still offer no XMP setting with a 10th generation processor, and then there is nothing to change.
+We read every memory module from Windows (WMI): part number and the speed the memory currently runs at (`ConfiguredClockSpeed`). The rated speed comes from the part number, decoded with the catalog's tables for Corsair, G.Skill, Kingston, Crucial, TeamGroup, Patriot, ADATA, Lexar, KLEVV, PNY, Silicon Power, V-Color and Apacer. `Win32_PhysicalMemory.Speed` is not used for this because it usually reports the standard speed. Unknown part numbers give "Unknown". When such a module runs at exactly a standard speed (DDR4-2133, 2400 or 2666, DDR5-4800, 5200 or 5600), you get a note, because a kit falls back to such a speed while its profile is off. In both cases, compare the speed on the kit's label with the current speed yourself. The part number is in the facts above. If the name of a module fits a standard module as well as a kit with a profile, or a standard module sits next to a kit, you get a note instead of a problem. Four DDR5 modules on a Ryzen processor that run below the kit's rating give information instead of a problem, because of AMD's specification; the same on a 13th or 14th generation Intel Core or a Core Ultra 200S processor, for which Intel specifies a lower speed with four modules. So does memory at the speed Intel specifies for the processor, with an 8th to 10th generation Intel desktop processor on a board whose name does not show a Z370, Z390, Z490, Z590, B560 or H570 chipset (prebuilt PCs often report only a part code; the ASUS ROG Maximus X to XIII count as Z boards). The chipset decides here, not the board: a B560 or H570 board may still offer no XMP setting with a 10th generation processor, and then there is nothing to change.
 
 ## How to fix
 ::: variant fourDimms,fourDimmsIntel
@@ -78,7 +84,7 @@ No action needed.
 ::: variant baseSpeed
 Look at the sticker on a module, the box or your order for a number such as 6000 or "PC5-48000" (that is 6000 times 8). If it is not higher than {{configured}}, there is nothing to do. Otherwise:
 :::
-::: variant default,laptop,intelMaybe,baseSpeed
+::: variant default,laptop,intelMaybe,maybeStandard,baseSpeed
 ::: status Unknown
 Only if the number on the module is higher than the speed the memory runs at:
 :::
@@ -93,7 +99,7 @@ Only if the number on the module is higher than the speed the memory runs at:
 ::: variant laptop
 1. Look for a memory profile setting (**XMP** or **EXPO**). Most laptops have none, and then there is nothing to change.
 :::
-::: variant default,intelMaybe,baseSpeed
+::: variant default,intelMaybe,maybeStandard,baseSpeed
 ::: if menuPath
 1. On your {{board}}: **{{menuPath}}**.
 ::: if menuUnverified
@@ -103,6 +109,9 @@ Only if the number on the module is higher than the speed the memory runs at:
 ::: ifnot menuPath
 1. Look for the memory profile setting: **XMP**, **EXPO**, **DOCP** or **A-XMP**, usually on the overclocking or "Tweaker" page.
 :::
+:::
+::: variant maybeStandard
+   If the BIOS offers no such setting or no profile, there is nothing to change.
 :::
 ::: variant intelMaybe
    If the board offers no such setting with your 10th generation processor, there is nothing to change.

@@ -192,6 +192,9 @@ public sealed class UnusableMemoryRule
 {
     public double Fraction { get; init; }
     public double MinGb { get; init; }
+
+    /// <summary>What Windows Home can use at most, however much is installed.</summary>
+    public double HomeLimitGb { get; init; }
 }
 
 public sealed class FourDimmRule
@@ -241,6 +244,9 @@ public sealed class RamDecoder
 
     /// <summary>A standard module without an XMP or EXPO profile: running slower is not a profile that is off.</summary>
     public bool Jedec { get; init; }
+
+    /// <summary>The name fits both a standard module and a kit with a profile: a note instead of a problem.</summary>
+    public bool MaybeJedec { get; init; }
 }
 
 public sealed class AntiCheatCatalog

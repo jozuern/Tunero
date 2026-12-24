@@ -9,15 +9,18 @@ public static class RamSpeed
     /// <summary>Rated speed decoded from the part number (catalog decoders). Null = unknown part number -> no advice.</summary>
     public static int? DecodeRated(string partNumber, CatalogData c) => Decode(partNumber, c)?.Mts;
 
-    /// <summary>The rated speed, and whether the module is a standard one without an XMP or EXPO profile (<see cref="RamDecoder.Jedec"/>).</summary>
-    public static (int Mts, bool Jedec)? Decode(string partNumber, CatalogData c)
+    /// <summary>
+    /// The rated speed, and whether the module is a standard one without an XMP or EXPO profile (<see cref="RamDecoder.Jedec"/>)
+    /// or may be one (<see cref="RamDecoder.MaybeJedec"/>).
+    /// </summary>
+    public static (int Mts, bool Jedec, bool MaybeJedec)? Decode(string partNumber, CatalogData c)
     {
         var part = partNumber.Trim().ToUpperInvariant();
         foreach (var d in c.Ram.Decoders)
         {
             var m = RegexCache.Get(d.Regex).Match(part);
             if (m.Success && int.TryParse(m.Groups[1].Value, out var v))
-                return (c.Ram.RatedAliases.TryGetValue((v * d.Multiplier).ToString(System.Globalization.CultureInfo.InvariantCulture), out var real) ? real : v * d.Multiplier, d.Jedec);
+                return (c.Ram.RatedAliases.TryGetValue((v * d.Multiplier).ToString(System.Globalization.CultureInfo.InvariantCulture), out var real) ? real : v * d.Multiplier, d.Jedec, d.MaybeJedec);
         }
         return null;
     }
@@ -32,7 +35,7 @@ public static class RamSpeed
         partNumber.Trim() is { Length: > 0 } part && c.Ram.PlainModules.Any(pattern => RegexCache.Get(pattern).IsMatch(part));
 
     /// <summary>Lowest JEDEC speed of the type in MT/s (DDR4-2133, DDR5-4800).</summary>
-    private static int? JedecMinimum(string type) => type switch { "DDR4" => 2133, "DDR5" => 4800, _ => null };
+    internal static int? JedecMinimum(string type) => type switch { "DDR4" => 2133, "DDR5" => 4800, _ => null };
 
     /// <summary>
     /// The configured speed in MT/s. Some firmware reports ConfiguredClockSpeed in MHz (half the MT/s rate, DDR4-3200 as
@@ -89,7 +92,8 @@ public static class RamSpeed
 /// overclocking cannot run memory above the speed Intel specifies for that processor (<see cref="IntelLockedMemory"/>): memory at
 /// exactly that speed is information too (variant "intelLocked"), since XMP cannot change it there. Memory below the
 /// processor's own speed stays a problem, since XMP can raise it up to that speed there too. Standard modules have no
-/// profile at all (variant "standardModules"). Modules nobody can decode that run at exactly a standard speed get a hint to
+/// profile at all (variant "standardModules"). When one of the modules is or may be such a module, nobody knows whether there
+/// is a profile to turn on (variant "maybeStandard"). Modules nobody can decode that run at exactly a standard speed get a hint to
 /// compare it with their sticker (variant "baseSpeed"): that is where a kit runs while its profile is off.
 /// </summary>
 public sealed class XmpCheck : IPhysicalHardwareCheck
@@ -144,6 +148,9 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
         var intelLocked = !laptop && !fourDimms && status == FindingStatus.Problem && IntelLocked(p, minConfigured, c);
         var maybe = intelLocked && c.Ram.IntelLocked?.MaybeBoardPattern is { Length: > 0 } pattern && RegexCache.Get(pattern).IsMatch(p.Firmware?.BoardProduct ?? "");
         var standardModules = !laptop && !fourDimms && !intelLocked && status == FindingStatus.Problem && decoded.All(d => d?.Jedec == true);
+        // A rating that is the lowest standard speed itself needs no profile either.
+        var maybeStandard = !laptop && !fourDimms && !intelLocked && !standardModules && status == FindingStatus.Problem
+            && (minRated <= RamSpeed.JedecMinimum(first.Type) || decoded.Any(d => d is { Jedec: true } or { MaybeJedec: true }));
         var baseSpeed = !laptop && minRated is null && minConfigured is { } running && RamSpeed.IsBaseSpeed(first.Type, running, c)
             && !p.Memory.Modules.Any(m => string.IsNullOrWhiteSpace(m.PartNumber) || RamSpeed.IsPlainModule(m.PartNumber, c));
 
@@ -153,9 +160,9 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
             Kind = FindingKind.Advisor,
             // Laptops rarely offer XMP; four DDR5 modules on AM5 run below the kit rating by AMD's specification.
             // An Intel board of 8th to 10th generation without memory overclocking runs memory at the processor's specified speed at most.
-            Status = baseSpeed || (laptop || fourDimms || intelLocked || standardModules) && status == FindingStatus.Problem ? FindingStatus.Info : status,
+            Status = baseSpeed || (laptop || fourDimms || intelLocked || standardModules || maybeStandard) && status == FindingStatus.Problem ? FindingStatus.Info : status,
             Variant = laptop ? "laptop" : fourDimms && status == FindingStatus.Problem ? (p.Cpu?.Vendor == Vendor.Intel ? "fourDimmsIntel" : "fourDimms")
-                : maybe ? "intelMaybe" : intelLocked ? "intelLocked" : standardModules ? "standardModules" : baseSpeed ? "baseSpeed" : null,
+                : maybe ? "intelMaybe" : intelLocked ? "intelLocked" : standardModules ? "standardModules" : maybeStandard ? "maybeStandard" : baseSpeed ? "baseSpeed" : null,
             Impact = Impact(p.Cpu, c),
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
@@ -253,8 +260,10 @@ public sealed class DualChannelCheck : IPhysicalHardwareCheck
 
 /// <summary>
 /// A.usableMemory: a large part of the installed memory that Windows cannot use (more than a quarter of it and more than
-/// 2 GB). On a PC with integrated graphics that is usually the part reserved for them, a setting and no fault (variant
-/// "graphics"); otherwise a module is not used, or a memory limit is set in Windows' boot options.
+/// 2 GB). When integrated graphics reserve about that much, it is a setting and no fault (variant "graphics"); when nobody
+/// knows how much they reserve, a note that names all of the causes (variant "unclear"). Otherwise a module is not used, or a
+/// memory limit is set in Windows' boot options. What is installed above the limit of Windows Home is not missing (variant
+/// "edition").
 /// </summary>
 public sealed class UsableMemoryCheck : IPhysicalHardwareCheck
 {
@@ -269,15 +278,23 @@ public sealed class UsableMemoryCheck : IPhysicalHardwareCheck
             yield break;
         }
         var rule = c.Ram.Unusable;
-        var large = memory.MissingBytes is { } gap && gap > memory.TotalBytes * rule.Fraction && gap > rule.MinGb * (1L << 30);
-        // Without the graphics adapters nobody knows whether they took it.
-        var graphics = p.Gpus?.Any(g => g.Kind == GpuKind.Integrated) != false;
+        var margin = rule.MinGb * (1L << 30);
+        // Home (EditionID "Core", with its variants for one language or country) uses only a part of a very large memory.
+        var limit = p.Os.Edition.StartsWith("Core", StringComparison.OrdinalIgnoreCase) ? rule.HomeLimitGb * (1L << 30) : double.MaxValue;
+        var possible = Math.Min(memory.TotalBytes, limit);
+        var gap = possible - (memory.UsableBytes ?? possible);
+        var large = gap > possible * rule.Fraction && gap > margin;
+        // Without the adapters, or without the size of what they reserve, nobody knows whether they took it.
+        var integrated = p.Gpus?.Where(g => g.Kind == GpuKind.Integrated).ToList();
+        var variant = !large ? memory.UsableBytes <= limit && memory.TotalBytes > limit ? "edition" : null
+            : integrated is null || integrated.Any(g => g.VramBytes is null) ? "unclear"
+            : integrated.Count > 0 && gap <= integrated.Sum(g => g.VramBytes!.Value) + margin ? "graphics" : null;
         yield return new Finding
         {
             Id = Id,
             Kind = FindingKind.Advisor,
-            Status = memory.MissingBytes is null ? FindingStatus.Unknown : !large ? FindingStatus.Ok : graphics ? FindingStatus.Info : FindingStatus.Problem,
-            Variant = large && graphics ? "graphics" : null,
+            Status = memory.MissingBytes is null ? FindingStatus.Unknown : variant is not null ? FindingStatus.Info : large ? FindingStatus.Problem : FindingStatus.Ok,
+            Variant = variant,
             Impact = 3,
             Effects = [Effect.Stutter, Effect.Lows],
             Facts =
@@ -290,6 +307,7 @@ public sealed class UsableMemoryCheck : IPhysicalHardwareCheck
             {
                 ["installed"] = RebarCheck.FormatBytes(memory.TotalBytes),
                 ["usable"] = memory.UsableBytes is { } left ? RebarCheck.FormatBytes(left) : "",
+                ["homeLimit"] = $"{rule.HomeLimitGb} GB",
                 ["laptop"] = p.IsLaptop ? "yes" : "",
             },
         };

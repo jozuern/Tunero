@@ -141,6 +141,7 @@ public sealed class KnownFaultCheck : IPhysicalHardwareCheck
             // The fault came with a version whose fix is not the one to install.
             ["other"] = hits.Count > 0 && hits[0].Fixed != target ? "yes" : "",
             ["derived"] = hits.Count > 0 && hits.All(i => i.Basis == VersionBasis.Derived) ? "yes" : "",
+            ["nvidia"] = vendor == "nvidia" ? "yes" : "",
             ["download"] = list.Downloads.GetValueOrDefault(vendor, ""),
             ["listDate"] = list.Checked,
             ["faultSources"] = ListedFault.Links(hits.SelectMany(i => i.Sources)),

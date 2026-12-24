@@ -579,8 +579,8 @@ Real hardware:
 - the Wi-Fi band check (a Wi-Fi adapter)
 - the throttle check on a laptop: a charger that is too weak (the battery drains while plugged in), the enforced power limit NVML reports, and that a laptop which briefly takes power from the battery by design gives no result
 - the IOMMU as "Off or not offered by the BIOS": one Intel and one AMD PC with VT-d or IOMMU switched off in the BIOS (the ACPI table DMAR or IVRS has to be gone)
-- a monitor whose own resolution is limited by its cable (a 4K 144 Hz monitor on HDMI 2.0), and a PCIe link that is slower under load (a riser cable, or the slot set to an older generation in the BIOS)
-- memory Windows cannot use (Maximum memory in System Configuration is enough for the software case), an NVMe drive that is too hot, an SSD with one of the listed firmware versions, and the AMD driver numbers of `knownissues.json` on a PC with a Radeon
+- a monitor whose own resolution is limited by its cable (a 4K 144 Hz monitor on HDMI 2.0), and a PCIe link that is slower under load (a riser cable, or the slot set to an older generation in the BIOS); while only a video or a light window animation runs on an NVIDIA card, the throttle check notes no PCIe link (performance state slower than P2)
+- memory Windows cannot use (Maximum memory in System Configuration is enough for the software case), the video memory Windows lists for integrated graphics with a large share set in the BIOS, more than 128 GB on Windows Home, an NVMe drive that is too hot, an SSD with one of the listed firmware versions, and the AMD driver numbers of `knownissues.json` on a PC with a Radeon
 - the color format on System info with the driver set to YCbCr 4:2:2 or 4:2:0
 - the checks of hardware errors, graphics card resets and drive errors, and drivers the Windows Driver Policy blocks (saved events of real PCs and events built after Windows' own definitions only)
 - the AMD-specific checks (AMD Chipset Software, AMD fTPM stutter on AM4; an AMD PC)
