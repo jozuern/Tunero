@@ -98,7 +98,7 @@ public sealed partial class MainViewModel
         if (r.Kind != SearchKind.Finding || _state.ProfiledFindings.FirstOrDefault(f => f.Id == r.ItemId) is not { } finding) return null;
         return Optimizer.Core.Docs.DocStore.GetOrEnglish(finding.Id, Loc.Instance.Language) is { } page
                && Optimizer.Core.Docs.DocStore.Summary(page, finding, _state.Usage.Goal) is { Length: > 0 } summary
-            ? string.Join(' ', summary.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            ? DateText.Regional(string.Join(' ', summary.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)))
             : null;
     }
 

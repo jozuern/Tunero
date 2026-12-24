@@ -48,6 +48,7 @@
 - **Navigation** in five groups: Gaming, Windows, Clean up, Maintain and Advanced. After the update a note says which pages moved, and the search still finds the old names.
 - **Manual checks** are part of the Overview now, with one verdict and one count of problems.
 - **DNS servers and the DNS test** moved to Tools, next to the network repairs.
+- **Dates** in results use the date format of your Windows.
 
 ### Fixed
 

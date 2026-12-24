@@ -22,7 +22,7 @@ public sealed class FindingItemViewModel : InspectorItem
         var title = page is null ? finding.Id : DocStore.Title(page, finding);
         var subject = finding.Subject is { } own ? labels.Value(lang, own) : null;
         Title = subject is { Length: > 0 } s && !title.Contains(s, StringComparison.OrdinalIgnoreCase) ? $"{title}: {s}" : title;
-        Summary = page is null ? "" : DocStore.Summary(page, finding, goal);
+        Summary = page is null ? "" : DateText.Regional(DocStore.Summary(page, finding, goal));
         var heading = Title;
         // A result that is only worth a look has the button when it brings its own fix: its page tells the user to press it.
         // A catalog tweak that is merely linked to such a result is no advice.
@@ -30,7 +30,7 @@ public sealed class FindingItemViewModel : InspectorItem
         // Another profile or Expert mode can change both without a new scan.
         DocumentKey = $"{KeyOf(finding)}|{goal}|{hasFix}";
         MarkdownFactory = () => page is null ? $"# {finding.Id}\n\n{Loc.Instance["Details_NoPage"]}"
-            : $"# {heading}\n\n" + DocStore.RenderFinding(page, finding, labels, goal, hasFix);
+            : $"# {heading}\n\n" + DateText.Regional(DocStore.RenderFinding(page, finding, labels, goal, hasFix));
         StatusText = labels.Get(lang, $"status.{finding.Status}");
         Status = finding.Status.ToString();
         // Outside the gaming profiles a result has one effect, the profile's goal: "Affects: everyday use" on every row said
