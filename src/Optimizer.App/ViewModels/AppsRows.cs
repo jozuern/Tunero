@@ -18,7 +18,23 @@ public sealed partial class AppRow(AppEntry app, string lang, bool installed) : 
     /// <summary>Category heading above the first app of each category the search and the category filter leave in view.</summary>
     [ObservableProperty] private string? _groupHeader;
 
-    [ObservableProperty] private bool _installed = installed;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSelect))]
+    private bool _installed = installed;
+
+    /// <summary>Ticked for "Install selected".</summary>
+    [ObservableProperty] private bool _isSelected;
+
+    /// <summary>Only what is not here yet can be ticked, and not while its own install runs.</summary>
+    public bool CanSelect => !Installed && !IsInstalling;
+
+    /// <summary>Tells the page that a tick changed.</summary>
+    internal Action<AppRow>? SelectionChanged { get; init; }
+
+    partial void OnIsSelectedChanged(bool value) => SelectionChanged?.Invoke(this);
+
+    /// <summary>"Select Discord": what a screen reader says for the check box.</summary>
+    public string SelectLabel => Loc.Instance.Format("Programs_SelectName", Name);
 
     /// <summary>The icon of the installed program; null (not installed, or it has none) shows the neutral one.</summary>
     [ObservableProperty] private IconFile? _icon;
@@ -61,8 +77,15 @@ public sealed partial class AppRow(AppEntry app, string lang, bool installed) : 
         OnPropertyChanged(nameof(CanUpdate));
     }
 
-    partial void OnInstalledChanged(bool value) => OnPropertyChanged(nameof(CanUpdate));
-    [ObservableProperty] private bool _isInstalling;
+    partial void OnInstalledChanged(bool value)
+    {
+        if (value) IsSelected = false;
+        OnPropertyChanged(nameof(CanUpdate));
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSelect))]
+    private bool _isInstalling;
     [ObservableProperty] private string _stateText = installed ? Loc.Instance["Apps_Installed"] : "";
 }
 
@@ -79,6 +102,30 @@ public sealed partial class WingetResultRow(WingetSearchResult package) : Observ
 
     [ObservableProperty] private bool _isInstalling;
     [ObservableProperty] private string _stateText = "";
+}
+
+/// <summary>A program winget can update, on the Updates card: Update all installs it unless it is left out.</summary>
+public sealed class UpgradeRow(WingetUpgrade upgrade)
+{
+    // What screen readers announce for this item in a list.
+    public override string ToString() => Name;
+
+    public WingetUpgrade Upgrade { get; } = upgrade;
+    public string Name => Upgrade.Name;
+    public string Meta { get; } = Loc.Instance.Format("Apps_UpgradeMeta", upgrade.Id, upgrade.Version, upgrade.Available);
+    public string LeaveOutLabel => Loc.Instance.Format("Apps_LeaveOutName", Name);
+}
+
+/// <summary>A program left out of Update all with a winget pin.</summary>
+public sealed class LeftOutRow(WingetSearchResult pinned)
+{
+    // What screen readers announce for this item in a list.
+    public override string ToString() => Name;
+
+    public WingetSearchResult Pinned { get; } = pinned;
+    public string Name => Pinned.Name;
+    public string Id => Pinned.Id;
+    public string TakeBackLabel => Loc.Instance.Format("Apps_TakeBackName", Name);
 }
 
 /// <summary>A package manager or developer tool on the Package managers card.</summary>

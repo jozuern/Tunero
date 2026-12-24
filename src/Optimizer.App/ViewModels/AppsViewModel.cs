@@ -65,6 +65,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         try
         {
             _upgrades = await Task.Run(() => Winget.ListUpgradesAsync(services.Context.Processes, winget, CancellationToken.None));
+            await ReadLeftOutAsync(winget);
             ShowUpgrades();
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception or TimeoutException)
@@ -80,15 +81,16 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
 
     private void ShowUpgrades()
     {
-        if (_upgrades is not { } upgrades) return;
-        foreach (var row in Apps)
-            row.ShowUpdate(upgrades.FirstOrDefault(u => string.Equals(u.Id, row.App.Id, StringComparison.OrdinalIgnoreCase)));
+        if (_upgrades is { } upgrades)
+            foreach (var row in Apps)
+                row.ShowUpdate(upgrades.FirstOrDefault(u => string.Equals(u.Id, row.App.Id, StringComparison.OrdinalIgnoreCase)));
         UpdateUpgradesText();
     }
 
     /// <summary>The count line from what is still to update (also after one app was updated from its row).</summary>
     private void UpdateUpgradesText()
     {
+        ShowUpgradeRows();
         if (_upgrades is not { } upgrades) return;
         var listed = Apps.Count(r => r.AvailableVersion is not null);
         // Update all also updates what winget installed outside this list: the count names both.
@@ -111,7 +113,9 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             return;
         }
         if (RefusedAsBusy()) return;
-        if (!dialogs.Ask(Loc.Instance["Apps_UpdateAllTitle"], PackageUpdates.ConfirmText(plan), Loc.Instance["Apps_UpdateAll"])) return;
+        // The question names what winget leaves out: a pin can come from a terminal too, so it is read now.
+        if (!_managerDemo && _winget is { } pinned && plan.Any(m => m.Kind == ManagerKind.Winget)) await ReadLeftOutAsync(pinned);
+        if (!dialogs.Ask(Loc.Instance["Apps_UpdateAllTitle"], PackageUpdates.ConfirmText(plan, [.. _leftOut.Select(p => p.Name)]), Loc.Instance["Apps_UpdateAll"])) return;
         // The screenshot demo's managers are not this PC's: nothing runs.
         if (_managerDemo) return;
         IsUpdatingAll = true;
@@ -141,6 +145,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             if (ran && _upgrades is not null)
             {
                 _upgrades = null;
+                ShowUpgradeRows();
                 UpdatesText = null;
                 foreach (var row in Apps) row.ForgetUpdateCheck();
             }
@@ -157,7 +162,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     private string? _wingetForUser;
 
     /// <summary>The two copies of winget a load would find (tests, which look for none on this PC).</summary>
-    internal void UseWinget(string trusted, string forUser) => (_winget, _wingetForUser) = (trusted, forUser);
+    internal void UseWinget(string? trusted, string? forUser) => (_winget, _wingetForUser, _lookedForWinget) = (trusted, forUser, true);
 
     /// <summary>Installs an app as the signed-in user and waits for winget's exit code; tests give their own.</summary>
     internal Func<string, AppEntry, Task<int?>>? InstallAsUser { get; init; }
@@ -277,7 +282,9 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
             if (r.IsInstalling) running[r.App.Id] = r;
         Apps.Clear();
         foreach (var a in CatalogData.Current.Apps.Apps)
-            Apps.Add(running.TryGetValue(a.Id, out var busy) ? busy : new AppRow(a, lang, a.IsInstalled(programs) || _installedHere.Contains(a.Id)));
+            Apps.Add(running.TryGetValue(a.Id, out var busy) ? busy : NewRow(a, lang, a.IsInstalled(programs) || _installedHere.Contains(a.Id)));
+        SelectedCount = Apps.Count(r => r.IsSelected);
+        OnPropertyChanged(nameof(InstallSelectedText));
         foreach (var row in Apps) row.Icon = row.Installed ? _programs.IconOf(row.App) : null;
         ShowUpgrades();
         FilterApps();

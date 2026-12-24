@@ -227,6 +227,8 @@ public sealed partial class InstallMediaViewModel
         OnPropertyChanged(nameof(InstallAppsSwitch));
         OnPropertyChanged(nameof(InstallNote));
         OnPropertyChanged(nameof(InstallSummary));
+        OnPropertyChanged(nameof(OwnChangesSwitch));
+        OnPropertyChanged(nameof(OwnChangesSummary));
         OnPropertyChanged(nameof(UnreviewedSwitch));
         OnPropertyChanged(nameof(UnreviewedSourceText));
         OnPropertyChanged(nameof(UnreviewedSummary));
@@ -387,6 +389,7 @@ public sealed partial class InstallMediaViewModel
         {
             RemoveUnreviewed = RemoveUnreviewed && !UseDownload ? UnreviewedRows.Where(r => r.IsChecked).Select(r => r.Key).ToList() : [],
             InstallApps = InstallApps && tunero is not null ? InstallRows.Where(r => r.IsChecked).Select(r => r.Key).ToList() : [],
+            ApplyChanges = ApplyOwnChanges && tunero is not null ? OwnChangeIds() : [],
             Compression = SmallerIso ? MediaCompression.Recovery : MediaCompression.Wim,
             Settings = new MediaImageSettings(NoReservedStorage, AllowUnsupported && AllowUnsupportedUpgrades),
             KeepIsoScripts = KeepIsoScripts && !UseDownload,

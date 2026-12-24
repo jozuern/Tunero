@@ -14,14 +14,16 @@ namespace Optimizer.App.Services;
 /// Changes without the window, for a fresh install or several PCs:
 /// <c>--apply &lt;file&gt;</c> applies an exported changes file with the rules of Import (only what is safe to apply
 /// together; previews, Expert, boot-critical and anti-cheat sensitive changes need their own confirmation in the app
-/// and are listed instead), <c>--apply-recommended</c> applies the Overview's recommended list for the profile
+/// and are listed instead, unless <c>--allow</c> names them, <see cref="CliAllow"/>), <c>--plan &lt;file&gt;</c> says what that
+/// would do and <c>--status</c> how every setting stands, both without changing anything, <c>--apply-recommended</c> applies the Overview's recommended list for the profile
 /// (<c>--profile &lt;id&gt;</c>, else the saved one), <c>--export &lt;file&gt;</c> writes the changes file the Changes
-/// page exports (<c>--include apps,services,startup</c> adds its opt-in sections), and <c>--undo-all</c> undoes every
-/// change of this app. Removed apps in a file are listed by <c>--apply</c>, never removed: that cannot be undone and
-/// needs its own question in the app. An apply creates a restore point
+/// page exports (<c>--include</c> adds its opt-in sections), and <c>--undo-all</c> undoes every
+/// change of this app. Removed apps in a file are listed by <c>--apply</c> and removed only with
+/// <c>--allow remove-apps</c>, since that cannot be undone; programs to install are always left to the app. An apply creates a restore point
 /// first, as the window does, and stops when that is not possible unless <c>--no-restore-point</c> is given. A run waits
 /// for a change of another Tunero (<see cref="ChangeLock"/>). The result goes to the session log and, with
-/// <c>--log &lt;file&gt;</c>, to a new text file; the exit code says how it went.
+/// <c>--log &lt;file&gt;</c>, to a new file, as text or with <c>--json</c> as JSON (<see cref="CliReport"/>); the exit code says how
+/// it went.
 /// </summary>
 public static class CommandLineApply
 {
@@ -37,23 +39,130 @@ public static class CommandLineApply
     public const int StartRefused = 8;
     /// <summary>--profile names a profile this version does not know, or one this PC does not offer (a laptop profile on a desktop).</summary>
     public const int UnknownProfile = 9;
-    /// <summary>--include names a part the export does not have.</summary>
+    /// <summary>--include names a part the export does not have, or --allow something it does not know.</summary>
     public const int UnknownSection = 10;
     /// <summary>--build-media: the catalog or the build failed (<see cref="CommandLineMedia"/>; stage and reason in the log).</summary>
     public const int MediaBuildFailed = 11;
 
     /// <summary>The names --include takes, in the order of the Changes page.</summary>
-    public static readonly IReadOnlyList<string> Sections = ["apps", "services", "startup"];
+    public static readonly IReadOnlyList<string> Sections = ["apps", "services", "startup", "existing", "installed"];
 
     /// <summary>How long a run waits for a change of another Tunero (the window, another run) to finish.</summary>
     public static TimeSpan LockWait { get; set; } = TimeSpan.FromMinutes(5);
 
-    public static async Task<int> ApplyAsync(string path, AppServices services, string? logPath, bool withoutRestorePoint)
+    /// <param name="allow">The value of --allow, or null.</param>
+    /// <param name="usage">The usage profile saved in the app.</param>
+    /// <param name="saveUsage">Saves the profile the file names.</param>
+    public static async Task<int> ApplyAsync(string path, AppServices services, CliLog? log, bool withoutRestorePoint, string? allow = null, string? usage = null, Action<string>? saveUsage = null)
     {
-        var lines = new List<string>();
-        var code = await Locked(services, lines, () => ApplyCoreAsync(path, services, withoutRestorePoint, lines));
-        Finish("apply", lines, code, logPath);
+        var report = new CliReport("--apply");
+        var (allowed, unknown) = CliAllow.Parse(allow);
+        var code = unknown is not null ? UnknownAllow(report, unknown)
+            : await Locked(services, report.Lines, () => ApplyCoreAsync(path, services, withoutRestorePoint, allowed, usage, saveUsage, report));
+        Finish(report, code, log, services);
         return code;
+    }
+
+    /// <summary>--plan: what --apply would do with this file and these switches. It reads and changes nothing, so it waits for nobody.</summary>
+    public static async Task<int> PlanAsync(string path, AppServices services, CliLog? log, string? allow = null, string? usage = null)
+    {
+        var report = new CliReport("--plan");
+        var (allowed, unknown) = CliAllow.Parse(allow);
+        var code = unknown is not null ? UnknownAllow(report, unknown) : await Guarded(report.Lines, async () =>
+        {
+            if (await ReadAsync(path, report.Lines) is not { } file) return InvalidFile;
+            var (pc, plan) = await PlanOfAsync(file, services, usage);
+            Describe(plan, allowed, t => BlockOf(services, pc.Facts, t), report);
+            return Done;
+        });
+        Finish(report, code, log, services);
+        return code;
+    }
+
+    /// <summary>--status: every tweak of the catalog with its state. It reads and changes nothing.</summary>
+    public static async Task<int> StatusAsync(AppServices services, CliLog? log)
+    {
+        var report = new CliReport("--status");
+        var code = await Guarded(report.Lines, async () =>
+        {
+            var pc = await ScanAsync(services);
+            Describe(pc.States, services.Engine.CompareWithDefault, report);
+            return Done;
+        });
+        Finish(report, code, log, services);
+        return code;
+    }
+
+    internal static void Describe(IReadOnlyList<TweakStatus> states, Func<TweakDefinition, DefaultMatch> compare, CliReport report)
+    {
+        foreach (var s in states) report.Status(s, compare(s.Tweak));
+        report.Lines.Add(Loc.Instance.Format("Cli_StatusSummary", states.Count, states.Count(s => s.IsOn), states.Count(s => s.HasBackup)));
+    }
+
+    /// <summary>The plan of a file as --apply would carry it out, one entry each.</summary>
+    /// <param name="block">Why the engine would refuse a change that fits this PC (a conflict with another one), or null.</param>
+    internal static void Describe(ImportPlan plan, CliAllow allow, Func<TweakDefinition, string?> block, CliReport report)
+    {
+        var lang = Loc.Instance.Language;
+        int would = 0, inApp = 0;
+        void Would(TweakDefinition t)
+        {
+            var title = ChangeRunner.TitleOf(t, lang);
+            if (block(t) is { } why)
+            {
+                report.Lines.Add(Loc.Instance.Format("Cli_NotAppliedNamed", title, why));
+                report.Items.Add(new CliItem("change", t.Id, title, Blocked) { Text = why });
+                return;
+            }
+            would++;
+            report.Lines.Add(Loc.Instance.Format("Cli_WouldApply", title));
+            report.Items.Add(new CliItem("change", t.Id, title, "wouldApply") { Restart = t.Restart ? true : null });
+        }
+        foreach (var t in plan.Together) Would(t);
+        foreach (var t in plan.OneByOne)
+            if (allow.Covers(t)) Would(t);
+            else
+            {
+                inApp++;
+                report.NeedsApp(t);
+            }
+        if (plan.Profile is { } profile)
+        {
+            report.Lines.Add(Loc.Instance.Format("Cli_WouldSetProfile", ProfileNames.Of(profile)));
+            report.Items.Add(new CliItem("profile", profile.Id, ProfileNames.Of(profile), "wouldApply"));
+        }
+        foreach (var app in plan.Apps)
+        {
+            var title = app.Entry.Label(lang);
+            report.Lines.Add(Loc.Instance.Format(allow.RemoveApps ? "Cli_WouldRemove" : "Cli_NeedsApp", title));
+            report.Items.Add(new CliItem("removedApp", app.Entry.Name, title, allow.RemoveApps ? "wouldRemove" : "needsApp"));
+            if (allow.RemoveApps) would++;
+            else inApp++;
+        }
+        InstallsInApp(plan, report);
+        inApp += plan.Install.Count;
+        foreach (var s in plan.Skipped) report.Skipped(s);
+        report.Lines.Add(Loc.Instance.Format("Cli_PlanSummary", would, inApp, plan.Skipped.Count));
+    }
+
+    private static readonly string Blocked = CliReport.Word(ApplyOutcome.Blocked);
+
+    /// <summary>Programs are never installed without the window: the download starts only after its question there.</summary>
+    private static void InstallsInApp(ImportPlan plan, CliReport report)
+    {
+        if (plan.Install.Count == 0) return;
+        report.Lines.Add(Loc.Instance.Format("Cli_InstallInApp", string.Join(", ", plan.Install.Select(a => a.App.Id))));
+        report.Items.AddRange(plan.Install.Select(a => new CliItem("installedApp", a.App.Id, a.App.Name, "needsApp")));
+    }
+
+    /// <summary>What would stop the change here besides missing administrator rights, which --apply says on its own.</summary>
+    private static string? BlockOf(AppServices services, Facts facts, TweakDefinition t) =>
+        services.Engine.Detect(t, facts).Blocks.FirstOrDefault(b => !b.CanOverride && b.ReasonKey != "block.notElevated") is { } b ? ChangeRunner.BlockText(b, Loc.Instance.Language) : null;
+
+    private static int UnknownAllow(CliReport report, string name)
+    {
+        report.Lines.Add(Loc.Instance.Format("Cli_UnknownAllow", name, string.Join(", ", CliAllow.Names)));
+        return UnknownSection;
     }
 
     /// <param name="profileId">The profile named with --profile; it must exist and fit this PC.</param>
@@ -61,37 +170,38 @@ public static class CommandLineApply
     /// <param name="ignored">The results ignored in the app: nothing is applied for them, as on the Overview.</param>
     /// <param name="ignoredSteps">How bad they were then: one that got worse since counts again, as on the Overview.</param>
     public static async Task<int> ApplyRecommendedAsync(AppServices services, string? profileId, string? savedProfileId, IReadOnlyCollection<string> ignored,
-        IReadOnlyCollection<string> ignoredTweaks, string? logPath, bool withoutRestorePoint, IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps = null)
+        IReadOnlyCollection<string> ignoredTweaks, CliLog? log, bool withoutRestorePoint, IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps = null)
     {
-        var lines = new List<string>();
-        var code = await Locked(services, lines, () => ApplyRecommendedCoreAsync(services, profileId, savedProfileId, ignored, ignoredSteps, ignoredTweaks, withoutRestorePoint, lines));
-        Finish("apply recommended", lines, code, logPath);
+        var report = new CliReport("--apply-recommended");
+        var code = await Locked(services, report.Lines, () => ApplyRecommendedCoreAsync(services, profileId, savedProfileId, ignored, ignoredSteps, ignoredTweaks, withoutRestorePoint, report));
+        Finish(report, code, log, services);
         return code;
     }
 
     /// <param name="include">The value of --include: a comma separated list of <see cref="Sections"/>, or null.</param>
-    public static async Task<int> ExportAsync(string path, AppServices services, string? logPath, string? include = null)
+    /// <param name="usage">The usage profile saved in the app: it goes into the file.</param>
+    public static async Task<int> ExportAsync(string path, AppServices services, CliLog? log, string? include = null, string? usage = null)
     {
-        var lines = new List<string>();
+        var report = new CliReport("--export");
         var parts = (include ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var code = parts.FirstOrDefault(p => !Sections.Contains(p, StringComparer.OrdinalIgnoreCase)) is { } unknown
-            ? Unknown(lines, unknown)
-            : await Locked(services, lines, () => ExportCoreAsync(path, services, parts.ToHashSet(StringComparer.OrdinalIgnoreCase), lines));
-        Finish("export", lines, code, logPath);
+            ? Unknown(report.Lines, unknown)
+            : await Locked(services, report.Lines, () => ExportCoreAsync(path, services, parts.ToHashSet(StringComparer.OrdinalIgnoreCase), usage, report.Lines));
+        Finish(report, code, log, services);
         return code;
     }
 
     /// <summary>--reapply (the re-apply task, <see cref="ReapplyTask"/>): applies again what Windows reset.</summary>
-    public static async Task<int> ReapplyAsync(AppServices services, string? logPath)
+    public static async Task<int> ReapplyAsync(AppServices services, CliLog? log)
     {
-        var lines = new List<string>();
-        var code = await Locked(services, lines, async () =>
+        var report = new CliReport(ReapplyTask.Argument);
+        var code = await Locked(services, report.Lines, async () =>
         {
-            var done = await ReapplyCoreAsync(services, lines);
+            var done = await ReapplyCoreAsync(services, report);
             await RenewTaskAsync(services, Environment.ProcessPath);
             return done;
         }, HistorySource.SignInTask);
-        Finish("reapply", lines, code, logPath);
+        Finish(report, code, log, services);
         return code;
     }
 
@@ -137,8 +247,9 @@ public static class CommandLineApply
         return UnknownSection;
     }
 
-    private static async Task<int> ReapplyCoreAsync(AppServices services, List<string> lines)
+    private static async Task<int> ReapplyCoreAsync(AppServices services, CliReport report)
     {
+        var lines = report.Lines;
         if (!services.Elevation.IsElevated)
         {
             lines.Add(Loc.Instance["Cli_NotElevated"]);
@@ -155,17 +266,16 @@ public static class CommandLineApply
             lines.Add(Loc.Instance["Cli_NothingReset"]);
             return Done;
         }
-        var lang = Loc.Instance.Language;
-        foreach (var r in outcome.Results) lines.Add(ChangeRunner.ResultLine(r.Tweak, ChangeRunner.TitleOf(r.Tweak, lang), r.Result));
+        foreach (var r in outcome.Results) report.Applied(r.Tweak, r.Result);
         lines.Add(Loc.Instance.Format("Cli_ReapplySummary", outcome.Applied, outcome.Failed));
         return outcome.Failed > 0 ? SomeFailed : Done;
     }
 
-    public static async Task<int> UndoAllAsync(AppServices services, string? logPath)
+    public static async Task<int> UndoAllAsync(AppServices services, CliLog? log)
     {
-        var lines = new List<string>();
-        var code = await Locked(services, lines, () => UndoCoreAsync(services, lines));
-        Finish("undo all", lines, code, logPath);
+        var report = new CliReport("--undo-all");
+        var code = await Locked(services, report.Lines, () => UndoCoreAsync(services, report));
+        Finish(report, code, log, services);
         return code;
     }
 
@@ -173,17 +283,24 @@ public static class CommandLineApply
     /// Runs <paramref name="work"/> as the only change on this PC (the session's lock, <see cref="ChangeSession.ExclusiveAsync"/>),
     /// or returns <see cref="Busy"/>. What it changes is in the history as one run of <paramref name="source"/>.
     /// </summary>
-    private static async Task<int> Locked(AppServices services, List<string> lines, Func<Task<int>> work, HistorySource source = HistorySource.CommandLine)
+    private static Task<int> Locked(AppServices services, List<string> lines, Func<Task<int>> work, HistorySource source = HistorySource.CommandLine) => Guarded(lines, async () =>
     {
-        // An unexpected error ends the run with its own exit code and a line in the log file; a run without a window
-        // must never wait on an error dialog.
+        var code = Busy;
+        using var run = services.History.BeginRun(source);
+        if (await services.Session.ExclusiveAsync(async () => code = await work(), LockWait)) return code;
+        lines.Add(Loc.Instance["Cli_Busy"]);
+        return Busy;
+    });
+
+    /// <summary>
+    /// An unexpected error ends the run with its own exit code and a line in the log file; a run without a window must never
+    /// wait on an error dialog.
+    /// </summary>
+    private static async Task<int> Guarded(List<string> lines, Func<Task<int>> work)
+    {
         try
         {
-            var code = Busy;
-            using var run = services.History.BeginRun(source);
-            if (await services.Session.ExclusiveAsync(async () => code = await work(), LockWait)) return code;
-            lines.Add(Loc.Instance["Cli_Busy"]);
-            return Busy;
+            return await work();
         }
         catch (ChangeBusyException)
         {
@@ -198,38 +315,93 @@ public static class CommandLineApply
         }
     }
 
-    private static async Task<int> ApplyCoreAsync(string path, AppServices services, bool withoutRestorePoint, List<string> lines)
+    /// <summary>The changes file at <paramref name="path"/>; null when it cannot be read or is none, which a line then says.</summary>
+    private static async Task<TransferFile?> ReadAsync(string path, List<string> lines)
     {
-        if (!services.Elevation.IsElevated)
-        {
-            lines.Add(Loc.Instance["Cli_NotElevated"]);
-            return NotElevated;
-        }
-        TransferFile? file;
         try
         {
-            file = await ChangeTransfer.ReadFileAsync(path);
+            if (await ChangeTransfer.ReadFileAsync(path) is { } file) return file;
+            lines.Add(Loc.Instance.Format("Cli_FileInvalid", path));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             lines.Add(Loc.Instance.Format("Cli_FileUnreadable", path, ex.Message));
-            return InvalidFile;
         }
-        if (file is null)
-        {
-            lines.Add(Loc.Instance.Format("Cli_FileInvalid", path));
-            return InvalidFile;
-        }
+        return null;
+    }
 
+    private static async Task<(PcSnapshot Pc, ImportPlan Plan)> PlanOfAsync(TransferFile file, AppServices services, string? usage)
+    {
         var pc = await ScanAsync(services);
-        var targets = TransferData.Targets(services, file, pc.Profile);
-        var plan = ChangeTransfer.Plan(file, services.Catalog, pc.Facts, pc.Applied, targets);
-        Log.Info("cli", "apply plan", new { together = plan.Together.Count, oneByOne = plan.OneByOne.Count, apps = plan.Apps.Count, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown });
-        // Removing an app cannot be undone: the command line only names them, the app's Import asks for them.
-        if (plan.Apps.Count > 0)
-            lines.Add(Loc.Instance.Format("Cli_AppsInApp", string.Join(", ", plan.Apps.Select(a => a.Entry.Label(Loc.Instance.Language)))));
-        return await ApplyTogetherAsync(Apply(services, pc, withoutRestorePoint), plan.Together, plan.OneByOne, lines,
-            (ok, failed, skipped) => Loc.Instance.Format("Cli_Summary", ok, failed, skipped, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown));
+        var winget = file.Installed is { Count: > 0 } ? Optimizer.Core.Apps.Winget.FindTrusted() : null;
+        var targets = await TransferData.TargetsAsync(services, file, pc.Profile, winget, usage);
+        return (pc, ChangeTransfer.Plan(file, services.Catalog, pc.Facts, TransferData.WithDefaults(services, pc.Facts, pc.Applied, file.Tweaks), targets));
+    }
+
+    private static async Task<int> ApplyCoreAsync(string path, AppServices services, bool withoutRestorePoint, CliAllow allow, string? usage, Action<string>? saveUsage, CliReport report)
+    {
+        if (!services.Elevation.IsElevated)
+        {
+            report.Lines.Add(Loc.Instance["Cli_NotElevated"]);
+            return NotElevated;
+        }
+        if (await ReadAsync(path, report.Lines) is not { } file) return InvalidFile;
+        var (pc, plan) = await PlanOfAsync(file, services, usage);
+        Log.Info("cli", "apply plan", new { together = plan.Together.Count, oneByOne = plan.OneByOne.Count, apps = plan.Apps.Count, install = plan.Install.Count, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown, allow });
+        return await ApplyPlanAsync(services, pc.Facts, plan, allow, withoutRestorePoint, saveUsage, report);
+    }
+
+    /// <summary>
+    /// --apply after its scan: what applies together in one go, then what --allow covers one by one, each named as such in the
+    /// log, then the profile and the apps to remove. The rest is listed for the app.
+    /// </summary>
+    internal static async Task<int> ApplyPlanAsync(AppServices services, Facts facts, ImportPlan plan, CliAllow allow, bool withoutRestorePoint, Action<string>? saveUsage, CliReport report)
+    {
+        var lang = Loc.Instance.Language;
+        var allowed = plan.OneByOne.Where(allow.Covers).ToList();
+        var extra = new List<BatchItemResult>();
+        var code = await ApplyTogetherAsync(Apply(services, facts, withoutRestorePoint), plan.Together, plan.OneByOne.Except(allowed).ToList(), report, async () =>
+        {
+            foreach (var t in allowed)
+            {
+                var result = await services.Session.ApplyAsync(t, facts, new ApplyOptions { ExpertMode = true, ContinueWithoutRestorePoint = withoutRestorePoint }, () => RestorePointChoice.Cancel);
+                if (result is null) return null;
+                report.Lines.Add(Loc.Instance.Format("Cli_AllowedBySwitch", ChangeRunner.TitleOf(t, lang), string.Join(", ", CliReport.NeedsOf(t))));
+                report.Applied(t, result);
+                extra.Add(new BatchItemResult(t, result));
+            }
+            return extra;
+        }, (ok, failed, skipped) => Loc.Instance.Format("Cli_Summary", ok, failed, skipped, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown));
+        if (code == NoRestorePoint) return code;
+        if (plan.Profile is { } profile && saveUsage is not null)
+        {
+            saveUsage(profile.Id);
+            report.Lines.Add(Loc.Instance.Format("Cli_Profile", ProfileNames.Of(profile)));
+            report.Items.Add(new CliItem("profile", profile.Id, ProfileNames.Of(profile), CliReport.Word(ApplyOutcome.Applied)));
+        }
+        if (plan.Apps.Count > 0 && allow.RemoveApps)
+        {
+            var failed = await ViewModels.AppRemoval.RunAsync(new Optimizer.Core.Debloat.DebloatService(services.Context.Processes, AppServices.DataFolder), plan.Apps, lang, services.History);
+            foreach (var app in plan.Apps)
+            {
+                var title = app.Entry.Label(lang);
+                var error = failed.Where(f => f.Name == title).Select(f => f.Error).FirstOrDefault();
+                report.Lines.Add(error is null ? Loc.Instance.Format("Cli_AppRemoved", title) : Loc.Instance.Format("Cli_AppNotRemoved", title, error));
+                report.Items.Add(new CliItem("removedApp", app.Entry.Name, title, error is null ? "removed" : CliReport.Word(ApplyOutcome.Failed)) { Text = error });
+            }
+            if (failed.Count > 0) code = SomeFailed;
+        }
+        else if (plan.Apps.Count > 0)
+        {
+            // Removing an app cannot be undone: without the switch the run only names them, the app's Import asks for them.
+            report.Lines.Add(Loc.Instance.Format("Cli_AppsInApp", string.Join(", ", plan.Apps.Select(a => a.Entry.Label(lang)))));
+            report.Items.AddRange(plan.Apps.Select(a => new CliItem("removedApp", a.Entry.Name, a.Entry.Label(lang), "needsApp")));
+        }
+        InstallsInApp(plan, report);
+        // The text of the log keeps to its counts; the reasons are in the entries, and --plan lists them.
+        report.Items.AddRange(plan.Skipped.Select(s => new CliItem(CliReport.Word(s.Part), s.Tweak?.Id ?? s.Name, ViewModels.ImportChecklist.TitleOf(s, lang), "skipped")
+            { Reason = CliReport.Word(s.Reason), Text = ViewModels.ImportChecklist.ReasonOf(s, lang) }));
+        return code;
     }
 
     /// <summary>
@@ -238,15 +410,15 @@ public static class CommandLineApply
     /// listed for the app.
     /// </summary>
     private static async Task<int> ApplyRecommendedCoreAsync(AppServices services, string? profileId, string? savedProfileId, IReadOnlyCollection<string> ignored,
-        IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps, IReadOnlyCollection<string> ignoredTweaks, bool withoutRestorePoint, List<string> lines)
+        IReadOnlyDictionary<string, IgnoredStep>? ignoredSteps, IReadOnlyCollection<string> ignoredTweaks, bool withoutRestorePoint, CliReport report)
     {
         if (!services.Elevation.IsElevated)
         {
-            lines.Add(Loc.Instance["Cli_NotElevated"]);
+            report.Lines.Add(Loc.Instance["Cli_NotElevated"]);
             return NotElevated;
         }
         var pc = await ScanAsync(services, ignored, ignoredSteps);
-        return await ApplyRecommendedPlanAsync(pc, profileId, savedProfileId, Apply(services, pc, withoutRestorePoint), lines, ignoredTweaks);
+        return await ApplyRecommendedPlanAsync(pc, profileId, savedProfileId, Apply(services, pc.Facts, withoutRestorePoint), report, ignoredTweaks);
     }
 
     /// <summary>
@@ -254,8 +426,9 @@ public static class CommandLineApply
     /// <paramref name="apply"/>, the rest listed. Tests pass a recording <paramref name="apply"/>.
     /// </summary>
     internal static async Task<int> ApplyRecommendedPlanAsync(PcSnapshot pc, string? profileId, string? savedProfileId,
-        Func<IReadOnlyList<TweakDefinition>, Task<BatchOutcome>> apply, List<string> lines, IReadOnlyCollection<string>? ignoredTweaks = null)
+        Func<IReadOnlyList<TweakDefinition>, Task<BatchOutcome>> apply, CliReport report, IReadOnlyCollection<string>? ignoredTweaks = null)
     {
+        var lines = report.Lines;
         if (RecommendedPlan(pc, profileId, savedProfileId, ignoredTweaks) is not { } plan)
         {
             var profiles = CatalogData.Current.Profiles;
@@ -263,7 +436,7 @@ public static class CommandLineApply
             return UnknownProfile;
         }
         lines.Add(Loc.Instance.Format("Cli_Profile", ProfileNames.Of(plan.Profile)));
-        return await ApplyTogetherAsync(apply, plan.Together, plan.InApp, lines,
+        return await ApplyTogetherAsync(apply, plan.Together, plan.InApp, report, null,
             (ok, failed, skipped) => Loc.Instance.Format("Cli_RecommendedSummary", ok, failed, skipped));
     }
 
@@ -301,7 +474,7 @@ public static class CommandLineApply
     }
 
     /// <summary>The changes file of the Changes page's Export, written to <paramref name="path"/>.</summary>
-    private static async Task<int> ExportCoreAsync(string path, AppServices services, IReadOnlySet<string> include, List<string> lines)
+    private static async Task<int> ExportCoreAsync(string path, AppServices services, IReadOnlySet<string> include, string? usage, List<string> lines)
     {
         if (!services.Elevation.IsElevated)
         {
@@ -309,11 +482,11 @@ public static class CommandLineApply
             return NotElevated;
         }
         var pc = await ScanAsync(services);
-        var sections = include.Count > 0
-            ? TransferData.Sections(services, pc.Facts, include.Contains("apps"), include.Contains("services"), include.Contains("startup"))
-            : null;
-        var (file, pcSpecific) = ChangeTransfer.Create(services.Store.All().Select(b => b.TweakId), ChangeTransfer.Exportable(pc.States), services.Catalog,
-            Optimizer.Core.Tools.ProgramPriority.Read(services.Context.Registry), AppInfo.Text, services.Os.BuildString, sections);
+        var parts = new ExportParts(include.Contains("apps"), include.Contains("services"), include.Contains("startup"), include.Contains("existing"), include.Contains("installed"));
+        var content = await TransferData.SectionsAsync(services, pc.Facts, pc.Profile, pc.States, parts, parts.Installed ? Optimizer.Core.Apps.Winget.FindTrusted() : null);
+        var backedUp = services.Store.All().Select(b => b.TweakId).ToList();
+        var (file, pcSpecific) = ChangeTransfer.Create(backedUp, TransferData.WithDefaults(services, pc.Facts, ChangeTransfer.Exportable(pc.States), backedUp), services.Catalog,
+            Optimizer.Core.Tools.ProgramPriority.Read(services.Context.Registry), AppInfo.Text, services.Os.BuildString, content.Sections, usage);
         try
         {
             // Only a new file when elevated: whoever starts the exe names the path, and the app writes with administrator rights.
@@ -327,6 +500,9 @@ public static class CommandLineApply
             return InvalidFile;
         }
         lines.Add(Loc.Instance.Format("Cli_Exported", file.Count, path, pcSpecific));
+        if (content.SetOutside > 0 && !parts.Existing) lines.Add(Loc.Instance.Format("Cli_ExistingLeftOut", content.SetOutside));
+        if (parts.Existing && content.DefaultUnknown > 0) lines.Add(Loc.Instance.Format("Transfer_DefaultUnknown", content.DefaultUnknown));
+        if (content.ProgramsPartly) lines.Add(Loc.Instance.Format("Transfer_ProgramsPartly", file.Installed?.Count ?? 0));
         return Done;
     }
 
@@ -338,29 +514,41 @@ public static class CommandLineApply
     /// Applies a set in one go with one restore point. Without a restore point the run stops, unless --no-restore-point
     /// said to go on (there is nobody to ask).
     /// </summary>
-    private static Func<IReadOnlyList<TweakDefinition>, Task<BatchOutcome>> Apply(AppServices services, PcSnapshot pc, bool withoutRestorePoint) =>
-        together => services.Session.ApplyBatchAsync(together, pc.Facts, new ApplyOptions { ContinueWithoutRestorePoint = withoutRestorePoint },
+    private static Func<IReadOnlyList<TweakDefinition>, Task<BatchOutcome>> Apply(AppServices services, Facts facts, bool withoutRestorePoint) =>
+        together => services.Session.ApplyBatchAsync(together, facts, new ApplyOptions { ContinueWithoutRestorePoint = withoutRestorePoint },
             () => RestorePointChoice.Cancel);
 
     /// <summary>Applies the batch-safe changes with <paramref name="apply"/> and lists the rest for the app.</summary>
+    /// <param name="then">More changes after them (what --allow covers), with their results; null when no restore point came of it.</param>
     private static async Task<int> ApplyTogetherAsync(Func<IReadOnlyList<TweakDefinition>, Task<BatchOutcome>> apply, IReadOnlyList<TweakDefinition> together,
-        IReadOnlyList<TweakDefinition> inApp, List<string> lines, Func<int, int, int, string> summary)
+        IReadOnlyList<TweakDefinition> inApp, CliReport report, Func<Task<List<BatchItemResult>?>>? then, Func<int, int, int, string> summary)
     {
-        var lang = Loc.Instance.Language;
         var outcome = await apply(together);
         if (together.Count > 0 && (outcome.Results.Count == 0 || outcome.StoppedForRestorePoint))
         {
-            lines.Add(Loc.Instance["Cli_NoRestorePoint"]);
+            report.Lines.Add(Loc.Instance["Cli_NoRestorePoint"]);
             return NoRestorePoint;
         }
-        foreach (var r in outcome.Results) lines.Add(ChangeRunner.ResultLine(r.Tweak, ChangeRunner.TitleOf(r.Tweak, lang), r.Result));
-        foreach (var t in inApp) lines.Add(Loc.Instance.Format("Cli_NeedsApp", ChangeRunner.TitleOf(t, lang)));
-        lines.Add(summary(outcome.Applied, outcome.Failed, outcome.Skipped + inApp.Count));
-        return outcome.Failed > 0 ? SomeFailed : Done;
+        foreach (var r in outcome.Results) report.Applied(r.Tweak, r.Result);
+        IReadOnlyList<BatchItemResult> more = [];
+        if (then is not null)
+        {
+            if (await then() is not { } results)
+            {
+                report.Lines.Add(Loc.Instance["Cli_NoRestorePoint"]);
+                return NoRestorePoint;
+            }
+            more = results;
+        }
+        foreach (var t in inApp) report.NeedsApp(t);
+        var all = new BatchOutcome([.. outcome.Results, .. more]);
+        report.Lines.Add(summary(all.Applied, all.Failed, all.Skipped + inApp.Count));
+        return all.Failed > 0 ? SomeFailed : Done;
     }
 
-    private static async Task<int> UndoCoreAsync(AppServices services, List<string> lines)
+    private static async Task<int> UndoCoreAsync(AppServices services, CliReport report)
     {
+        var lines = report.Lines;
         if (!services.Elevation.IsElevated)
         {
             lines.Add(Loc.Instance["Cli_NotElevated"]);
@@ -372,25 +560,32 @@ public static class CommandLineApply
         {
             var title = ChangeRunner.TitleOf(tweak, lang);
             lines.Add(ChangeRunner.UndoneText(title, result));
+            report.Items.Add(new CliItem("change", tweak.Id, title, result.Success ? "undone" : "notUndone")
+                { Restart = result.Restart ? true : null, Text = result.Success ? null : ChangeRunner.UndoneText(title, result) });
         }
         lines.Add(Loc.Instance.Format("Cli_UndoSummary", outcome.Undone, outcome.Failed));
         return outcome.Failed > 0 ? SomeFailed : Done;
     }
 
     /// <summary>
-    /// Logs every line and writes them to <paramref name="logPath"/>. An elevated run only creates a new file there,
+    /// Logs every line and writes them to the file of --log. An elevated run only creates a new file there,
     /// never overwrites one: whoever starts the exe names the path, and the app writes with administrator rights.
     /// </summary>
-    private static void Finish(string what, List<string> lines, int code, string? logPath)
+    private static void Finish(CliReport report, int code, CliLog? log, AppServices? services)
     {
-        foreach (var line in lines) Log.Info("cli", line);
-        Log.Info("cli", $"{what} finished", new { exitCode = code });
-        if (logPath is null) return;
+        foreach (var line in report.Lines) Log.Info("cli", line);
+        Log.Info("cli", $"{report.Command} finished", new { exitCode = code });
+        if (log is null) return;
         try
         {
-            using var file = new FileStream(logPath, DataPaths.ProcessIsElevated ? FileMode.CreateNew : FileMode.Create, FileAccess.Write, FileShare.None);
+            using var file = new FileStream(log.Path, DataPaths.ProcessIsElevated ? FileMode.CreateNew : FileMode.Create, FileAccess.Write, FileShare.None);
             using var writer = new StreamWriter(file, new UTF8Encoding(false));
-            foreach (var line in lines) writer.WriteLine(line);
+            if (log.Json)
+            {
+                writer.WriteLine(report.ToJson(code, services?.Os.BuildString));
+                return;
+            }
+            foreach (var line in report.Lines) writer.WriteLine(line);
             writer.WriteLine(Loc.Instance.Format("Cli_ExitCode", code));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)

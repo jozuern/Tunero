@@ -49,6 +49,11 @@
 - **Programs whose uninstaller is missing or broken** can be taken off the list, with undo.
 - **Cleanup shows what you get:** the free space, a goal you can set and what each category brings, largest first. Windows can remove its previous installation (Windows.old) from there.
 - **Storage starts with your drives:** several analyses stay open side by side, and "What grew" compares a drive with an earlier analysis.
+- **Moving to another PC:** the export can also hold settings that were already set, your installed apps and your profile. The import shows a list to tick first and says what is left out and why.
+- **Install several apps in one run,** and leave apps out of "Update all apps" for good.
+- **Install media** can carry your own changes and the apps installed here.
+- **Command line:** `--status`, `--plan`, `--allow` and `--json` for scripts.
+- **Short lists on Changes** for finishing a new PC and for passing one on.
 
 ### Changed
 

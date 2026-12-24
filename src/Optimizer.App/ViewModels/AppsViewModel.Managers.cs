@@ -43,12 +43,18 @@ public sealed partial class AppsViewModel
     /// <summary>
     /// Developer aid for screenshots (--pm-demo): fixed package managers (all found, some developer tools) and a sample
     /// Chocolatey update list instead of this PC's. Nothing is read or run; Update all only shows its question. With
-    /// <paramref name="expand"/> the card starts open.
+    /// <paramref name="expand"/> the cards start open; with <paramref name="pick"/> two apps are ticked, and winget has two updates
+    /// and one app left out.
     /// </summary>
-    public void UseManagerDemo(bool expand = false)
+    public void UseManagerDemo(bool expand = false, bool pick = false)
     {
         _managerDemo = true;
-        ManagersExpanded = expand;
+        (ManagersExpanded, UpgradesExpanded) = (expand, expand);
+        if (!pick) return;
+        _winget = "winget.exe";
+        _upgrades = [new("Mozilla Firefox (x64 de)", "Mozilla.Firefox", "145.0", "146.0"), new("7-Zip 24.08 (x64)", "7zip.7zip", "24.08", "25.01")];
+        _leftOut = [new("OBS Studio", "OBSProject.OBSStudio", "31.0.1")];
+        Tick(Optimizer.Core.Catalog.CatalogData.Current.Apps.Apps.Where(a => a.Category == Optimizer.Core.Catalog.CatalogData.Current.Apps.Apps[0].Category).Skip(1).Take(2).Select(a => a.Id));
     }
 
     /// <summary>The detected package managers (tests set them directly instead of reading this PC).</summary>

@@ -2,6 +2,16 @@ using Optimizer.Core.Actions;
 
 namespace Optimizer.Core.Tweaks;
 
+/// <summary>What a setting reads next to Windows' own default.</summary>
+public enum DefaultMatch
+{
+    /// <summary>Windows ships it this way, or nothing is set at all.</summary>
+    Same,
+    Different,
+    /// <summary>No source states the default.</summary>
+    Unknown,
+}
+
 /// <summary>
 /// "Set back to Windows default" for a setting that Windows, a policy or another tool set, so Tunero has no original
 /// value to restore: the values as Windows ships them (<see cref="RegistryAction.WindowsDefault"/>), written as one
@@ -41,6 +51,16 @@ public static class WindowsDefaults
             Actions = [.. actions],
             Sources = [.. t.Actions.Cast<RegistryAction>().Select(a => a.WindowsDefault!.Source).Distinct(StringComparer.Ordinal)],
         };
+    }
+
+    /// <summary>
+    /// The values <paramref name="actions"/> read now next to Windows' defaults. One that differs is enough: somebody set it.
+    /// Only registry values can be compared; a service, a power plan or a boot option stays <see cref="DefaultMatch.Unknown"/>.
+    /// </summary>
+    public static DefaultMatch Compare(IEnumerable<TweakAction> actions, ActionContext c)
+    {
+        var all = actions.Select(a => a is RegistryAction r ? r.CompareWithDefault(c) : DefaultMatch.Unknown).ToList();
+        return all.Contains(DefaultMatch.Different) ? DefaultMatch.Different : all.Contains(DefaultMatch.Unknown) ? DefaultMatch.Unknown : DefaultMatch.Same;
     }
 
     /// <summary>The sources of the defaults of <paramref name="t"/>, for the details pane.</summary>

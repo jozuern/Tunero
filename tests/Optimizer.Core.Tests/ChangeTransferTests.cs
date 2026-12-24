@@ -1,3 +1,4 @@
+using Optimizer.Core.Apps;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Tools;
 using Optimizer.Core.Tweaks;
@@ -96,6 +97,97 @@ public class ChangeTransferTests
         var plan = ChangeTransfer.Plan(file, Catalog, Pro, new HashSet<string>());
         Assert.Equal(["explorer.fileExtensions"], plan.Together.Select(t => t.Id));
         Assert.Equal(1, plan.Unknown);
+    }
+
+    /// <summary>
+    /// What a file may name is an id and nothing else: a switch or a path where an id belongs, an unknown field that carries a
+    /// command, none of it reaches a plan.
+    /// </summary>
+    [Theory]
+    [InlineData("""{"kind":"pcoptimizer-changes","format":1,"tweaks":[],"priorities":[],"installed":["--override"]}""")]
+    [InlineData("""{"kind":"pcoptimizer-changes","format":1,"tweaks":[],"priorities":[],"installed":["-m C:\\x.yaml"]}""")]
+    [InlineData("""{"kind":"pcoptimizer-changes","format":1,"tweaks":[],"priorities":[],"installed":["Vendor.App --location D:\\x"]}""")]
+    [InlineData("""{"kind":"pcoptimizer-changes","format":1,"tweaks":[],"priorities":[],"installed":["https://example.com/a.exe"]}""")]
+    [InlineData("""{"kind":"pcoptimizer-changes","format":1,"tweaks":[],"priorities":[],"installed":[null]}""")]
+    [InlineData("""{"kind":"pcoptimizer-changes","format":1,"tweaks":[],"priorities":[],"existing":["..\\x"]}""")]
+    [InlineData("""{"kind":"pcoptimizer-changes","format":1,"tweaks":[],"priorities":[],"profile":"C:\\x"}""")]
+    public void OnlyIdsAreRead(string text) => Assert.Null(ChangeTransfer.Parse(text));
+
+    [Fact]
+    public void AnInstalledProgramBringsNothingButItsId()
+    {
+        var text = """{"kind":"pcoptimizer-changes","format":1,"tweaks":[],"priorities":[],"installed":["Mozilla.Firefox","Vendor.App","7zip.7zip"],"override":"/S","installedNames":{"Vendor.App":"Firefox"}}""";
+        var list = new AppCatalog { Apps = [new AppEntry { Id = "Mozilla.Firefox", Name = "Firefox", WingetScope = "machine" }, new AppEntry { Id = "7zip.7zip", Name = "7-Zip" }] };
+        var here = new TransferTargets(null, null, null) { AppList = list, InstalledIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "7ZIP.7zip" } };
+        var plan = ChangeTransfer.Plan(ChangeTransfer.Parse(text)!, Catalog, Pro, new HashSet<string>(), here);
+        // The app list's own entry with its reviewed scope; the other one by its id only, and not reviewed.
+        Assert.Equal([("Firefox", "machine", true), ("Vendor.App", null, false)], plan.Install.Select(i => (i.App.Name, i.App.WingetScope, i.Reviewed)));
+        Assert.Equal([new SkippedEntry(TransferPart.InstalledApp, "7-Zip", SkipReason.AlreadySet)], plan.Skipped);
+
+        var without = ChangeTransfer.Plan(ChangeTransfer.Parse(text)!, Catalog, Pro, new HashSet<string>(), here with { InstalledIds = null });
+        Assert.Empty(without.Install);
+        Assert.All(without.Skipped, s => Assert.Equal(SkipReason.NoWinget, s.Reason));
+    }
+
+    /// <summary>Settings that were on before Tunero travel in a section of their own; the ones Windows ships that way do not.</summary>
+    [Fact]
+    public async Task SettingsThatWereOnAlreadyAreNamedApart()
+    {
+        using var fx = new EngineFixture();
+        // On without Tunero: file name extensions shown. As Windows ships it: Game Mode, which is on without any value.
+        Actions.RegistryValue.Write(fx.Registry, Actions.Hive.User, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "HideFileExt", "dword", "0");
+        var ids = new[] { "explorer.fileExtensions", "gpu.gameMode", "input.mouseAccelOff" };
+        await fx.Engine.ApplyAsync(Catalog.Get("input.mouseAccelOff")!, new Facts(), new ApplyOptions { ContinueWithoutRestorePoint = true });
+        var states = fx.Engine.DetectAll(ids.Select(id => Catalog.Get(id)!), new Facts());
+        Assert.All(states, s => Assert.Equal(TweakState.Applied, s.State));
+
+        var (outside, unsure) = ChangeTransfer.SetOutside(states, fx.Engine.CompareWithDefault);
+        Assert.Equal(["explorer.fileExtensions"], outside);
+        // No source states this default in the catalog, so it is counted as one that may be Windows' own.
+        Assert.Equal(1, unsure);
+        var (file, _) = ChangeTransfer.Create(["input.mouseAccelOff"], ChangeTransfer.Exportable(states), Catalog, [], "2.0.0", "26300.1", new ExportSections { Existing = outside }, "quiet");
+        Assert.Equal(["input.mouseAccelOff"], file.Tweaks);
+        var back = ChangeTransfer.Parse(ChangeTransfer.Serialize(file))!;
+        Assert.Equal((outside[0], "quiet", 2), (back.Existing!.Single(), back.Profile, back.Count));
+
+        var profiles = Core.Catalog.CatalogData.Current.Profiles;
+        var plan = ChangeTransfer.Plan(back, Catalog, Pro, new HashSet<string>(), new TransferTargets(null, null, null) { Profiles = profiles, CurrentProfile = "gaming" });
+        Assert.Equal(["explorer.fileExtensions", "input.mouseAccelOff"], plan.Together.Select(t => t.Id).Order(StringComparer.Ordinal));
+        Assert.Equal(["explorer.fileExtensions"], plan.Existing);
+        Assert.Equal("quiet", plan.Profile?.Id);
+        Assert.Null(ChangeTransfer.Plan(back, Catalog, Pro, new HashSet<string>(), new TransferTargets(null, null, null) { Profiles = profiles, CurrentProfile = "quiet" }).Profile);
+    }
+
+    /// <summary>A setting put back to the Windows default is a change of a catalog tweak like any other, so it moves too.</summary>
+    [Fact]
+    public void ASettingPutBackToTheDefaultMoves()
+    {
+        var t = Catalog.Visible.First(x => WindowsDefaults.Offers(x) && x.IsBatchSafe && TweakEngine.AppliesTo(x, Pro));
+        var id = WindowsDefaults.IdFor(t.Id);
+        var (file, pcSpecific) = ChangeTransfer.Create([id, "default.made.up"], new HashSet<string> { id, "default.made.up" }, Catalog, [], "2.0.0", "26300.1");
+        Assert.Equal([id], file.Tweaks);
+        Assert.Equal(1, pcSpecific);
+        var change = Assert.Single(ChangeTransfer.Plan(file, Catalog, Pro, new HashSet<string>()).Together);
+        Assert.Equal(id, change.Id);
+        Assert.Equal(WindowsDefaults.Build(t)!.Actions.Count, change.Actions.Count);
+    }
+
+    [Fact]
+    public void WhatIsLeftOutIsNamedWithItsReason()
+    {
+        var file = new TransferFile(ChangeTransfer.FileKind, 1, "", "", DateTimeOffset.Now, ["personalize.darkMode", "privacy.consumerFeaturesOff", "made.up"], [])
+            { Services = [new TransferService("Gone\u202Eexe", Actions.ServiceStart.Manual)], Profile = "made-up" };
+        var plan = ChangeTransfer.Plan(file, Catalog, Pro, new HashSet<string> { "personalize.darkMode" },
+            new TransferTargets([], [], []) { Profiles = Core.Catalog.CatalogData.Current.Profiles });
+        Assert.Equal(
+        [
+            (TransferPart.Change, "personalize.darkMode", SkipReason.AlreadySet), (TransferPart.Change, "privacy.consumerFeaturesOff", SkipReason.NotForThisPc),
+            (TransferPart.Change, "made.up", SkipReason.Unknown),
+            // The character that would turn the text around on screen is gone.
+            (TransferPart.Service, "Goneexe", SkipReason.NotOnThisPc), (TransferPart.Profile, "made-up", SkipReason.Unknown),
+        ], plan.Skipped.Select(s => (s.Part, s.Name, s.Reason)));
+        Assert.Equal(NotApplicableReason.Edition, plan.Skipped[1].WhyNot);
+        Assert.Equal((1, 2, 2), (plan.AlreadyOn, plan.NotForThisPc, plan.Unknown));
     }
 
     [Fact]

@@ -66,6 +66,8 @@ public sealed partial class InstallMediaViewModel
             // The install card with two apps ticked, as a filled-in example (the lists are built when the page loads).
             InstallApps = true;
             _installTicks.UnionWith(["Valve.Steam", "Mozilla.Firefox"]);
+            var own = Optimizer.Core.Tweaks.TweakCatalog.Current.Tweaks.Where(t => MediaChoices.CanCarry(t.Id)).DistinctBy(t => t.Category).Take(6).Select(t => t.Id).ToList();
+            TakeOwn([.. own, "demo.preview"], "Media_OwnFromHere", null);
         }
         // "review": the choices a review has something to warn about (the review itself is shown by --confirm-shot).
         AllowUnsupported = shows.Contains("review") || shows.Contains("upgrades");

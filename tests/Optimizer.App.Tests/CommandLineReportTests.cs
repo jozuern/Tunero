@@ -1,0 +1,198 @@
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Optimizer.App.Services;
+using Optimizer.Core.Actions;
+using Optimizer.Core.Apps;
+using Optimizer.Core.Backup;
+using Optimizer.Core.Catalog;
+using Optimizer.Core.Debloat;
+using Optimizer.Core.Platform;
+using Optimizer.Core.Tests;
+using Optimizer.Core.Tweaks;
+
+namespace Optimizer.App.Tests;
+
+/// <summary>
+/// The command line's --status, --plan, --allow and --json: what a plan says before anything runs, what --allow covers and
+/// what it never does, and the JSON other people's scripts read. Changes go to the fakes of <see cref="AppFixture"/>.
+/// </summary>
+[Collection(nameof(ChangeGateCollection))]
+public sealed class CommandLineReportTests : IDisposable
+{
+    private const string Mouse = "input.mouseAccelOff", Extensions = "explorer.fileExtensions";
+    private readonly AppFixture _fx = new();
+    private readonly string _folder = TestFolders.Create("cli-report");
+
+    public void Dispose()
+    {
+        _fx.Dispose();
+        TestFolders.Delete(_folder);
+    }
+
+    private static TweakDefinition Tweak(string id) => TweakCatalog.Current.Get(id)!;
+
+    /// <summary>A change of one value in the fake registry that only its own confirmation can let through.</summary>
+    private static TweakDefinition Apart(string id, bool preview = false, bool expert = false, bool antiCheat = false) => new()
+    {
+        Id = id, Category = "test", Impact = Tweak(Mouse).Impact, Preview = preview, Risk = expert ? Risk.Expert : Risk.Safe, AntiCheatSensitive = antiCheat,
+        Actions = [new RegistryAction { Hive = Hive.User, Path = @"Software\TuneroTest", Name = id, Kind = "dword", Value = JsonSerializer.SerializeToElement(1) }],
+    };
+
+    private static readonly TweakDefinition Preview = Apart("test.preview", preview: true);
+    private static readonly TweakDefinition Expert = Apart("test.expert", expert: true);
+
+    [Fact]
+    public void AllowTakesItsThreeNamesAndNamesAnUnknownOne()
+    {
+        Assert.Equal((new CliAllow(), null), CliAllow.Parse(null));
+        Assert.Equal((new CliAllow(Preview: true, RemoveApps: true), null), CliAllow.Parse(" Preview, remove-apps,"));
+        Assert.Equal((new CliAllow(Expert: true), "all"), CliAllow.Parse("expert,all"));
+    }
+
+    /// <summary>A change that is both needs both names, and three kinds are never covered.</summary>
+    [Fact]
+    public void AllowNeverCoversWhatSomebodyHasToSee()
+    {
+        var all = new CliAllow(true, true, true);
+        Assert.True(all.Covers(Preview));
+        Assert.True(all.Covers(Expert));
+        Assert.False(new CliAllow(Preview: true).Covers(Expert));
+        Assert.False(new CliAllow(Expert: true).Covers(Preview));
+        var both = Apart("test.both", preview: true, expert: true);
+        Assert.False(new CliAllow(Preview: true).Covers(both) || new CliAllow(Expert: true).Covers(both));
+        Assert.True(all.Covers(both));
+        Assert.False(all.Covers(Apart("test.antiCheat", preview: true, antiCheat: true)));
+        foreach (var t in TweakCatalog.Current.Tweaks.Where(t => t.IsBootCritical || t.AntiCheatSensitive || t.Reversibility != Reversibility.Reversible))
+            Assert.False(all.Covers(t), t.Id);
+        // Whatever the switch leaves to the app says why.
+        Assert.All(TweakCatalog.Current.Tweaks.Where(t => !all.Covers(t)), t => Assert.NotEmpty(CliReport.NeedsOf(t)));
+    }
+
+    private static ImportPlan Plan() => new([Tweak(Mouse)], [Preview, Expert], 1, 0, 0)
+    {
+        Profile = CatalogData.Current.Profiles.Profiles.First(p => p.Id == "quiet"),
+        Install = [new ImportApp(new AppEntry { Id = "Vendor.App", Name = "Vendor App" }, false)],
+        Apps = [new DebloatItem(new AppxEntry { Name = "Contoso.Notes", Title = "Notes" }, new InstalledAppx("Contoso.Notes", "Contoso.Notes_1", "1.0", false), null)],
+        Skipped = [new SkippedEntry(TransferPart.Change, Extensions, SkipReason.AlreadySet) { Tweak = Tweak(Extensions) }],
+    };
+
+    private static IEnumerable<(string Part, string Id, string Result)> Short(CliReport report) => report.Items.Select(i => (i.Part, i.Id, i.Result));
+
+    [Fact]
+    public void APlanNamesEveryEntryWithWhatWouldHappen()
+    {
+        var report = new CliReport("--plan");
+        CommandLineApply.Describe(Plan(), new CliAllow(Preview: true), _ => null, report);
+        Assert.Equal(
+        [
+            ("change", Mouse, "wouldApply"), ("change", Preview.Id, "wouldApply"), ("change", Expert.Id, "needsApp"), ("profile", "quiet", "wouldApply"),
+            ("removedApp", "Contoso.Notes", "needsApp"), ("installedApp", "Vendor.App", "needsApp"), ("change", Extensions, "skipped"),
+        ], Short(report));
+        Assert.Equal(["expert"], report.Items[2].Needs);
+        Assert.Equal("alreadySet", report.Items[^1].Reason);
+        Assert.Equal(Loc.Instance.Format("Cli_PlanSummary", 2, 3, 1), report.Lines[^1]);
+
+        // What the engine would refuse is said now, not only when it is tried.
+        var blocked = new CliReport("--plan");
+        CommandLineApply.Describe(Plan(), new CliAllow(RemoveApps: true), t => t.Id == Mouse ? "another change" : null, blocked);
+        Assert.Equal(("change", Mouse, "blocked"), Short(blocked).First());
+        Assert.Contains(("removedApp", "Contoso.Notes", "wouldRemove"), Short(blocked));
+    }
+
+    private Task<int> Apply(ImportPlan plan, CliAllow allow, CliReport report, List<string>? saved = null) =>
+        CommandLineApply.ApplyPlanAsync(_fx.Services, _fx.Host.Facts, plan, allow, withoutRestorePoint: true, id => saved?.Add(id), report);
+
+    [Fact]
+    public async Task WithoutTheSwitchTheRestIsOnlyNamed()
+    {
+        var (report, saved) = (new CliReport("--apply"), new List<string>());
+        Assert.Equal(CommandLineApply.Done, await Apply(Plan(), new CliAllow(), report, saved));
+        Assert.Equal((true, false), (_fx.Services.Store.Exists(Mouse), _fx.Services.Store.Exists(Preview.Id)));
+        Assert.Equal(["quiet"], saved);
+        Assert.Equal(
+        [
+            ("change", Mouse, "applied"), ("change", Preview.Id, "needsApp"), ("change", Expert.Id, "needsApp"), ("profile", "quiet", "applied"),
+            ("removedApp", "Contoso.Notes", "needsApp"), ("installedApp", "Vendor.App", "needsApp"), ("change", Extensions, "skipped"),
+        ], Short(report));
+        // Nothing was removed and nothing installed.
+        Assert.DoesNotContain(_fx.Pc.Processes.Calls, c => c.Contains("Contoso.Notes", StringComparison.Ordinal) || c.Contains("Vendor.App", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task WhatTheSwitchNamesIsAppliedAndSaidToBe()
+    {
+        var watched = Apart("test.antiCheat", expert: true, antiCheat: true);
+        var plan = Plan() with { Together = [], OneByOne = [Preview, Expert, watched] };
+        var report = new CliReport("--apply");
+        Assert.Equal(CommandLineApply.Done, await Apply(plan, new CliAllow(true, true, true), report));
+        Assert.Equal((true, true, false), (_fx.Services.Store.Exists(Preview.Id), _fx.Services.Store.Exists(Expert.Id), _fx.Services.Store.Exists(watched.Id)));
+        Assert.Contains(("change", Preview.Id, "applied"), Short(report));
+        Assert.Contains(("change", Expert.Id, "applied"), Short(report));
+        Assert.Contains(("change", watched.Id, "needsApp"), Short(report));
+        // The log says that the switch, and nobody at the PC, let them through.
+        Assert.Contains(Loc.Instance.Format("Cli_AllowedBySwitch", ChangeRunner.TitleOf(Preview, Loc.Instance.Language), "preview"), report.Lines);
+        Assert.Contains(("removedApp", "Contoso.Notes", "removed"), Short(report));
+        // Programs to install stay with the app, whatever the switch says.
+        Assert.DoesNotContain(_fx.Pc.Processes.Calls, c => c.Contains("Vendor.App", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void TheStatusNamesStateOriginAndDefault()
+    {
+        var report = new CliReport("--status");
+        TweakStatus[] states = [.. _fx.Services.Engine.DetectAll([Tweak(Mouse), Tweak(Extensions)], _fx.Host.Facts)];
+        CommandLineApply.Describe(states, _ => DefaultMatch.Unknown, report);
+        Assert.Equal([Mouse, Extensions], report.Items.Select(i => i.Id));
+        Assert.All(report.Items, i => Assert.Equal((false, "unknown"), (i.ByTunero, i.WindowsDefault)));
+        Assert.Equal(3, report.Lines.Count);
+        // It asks for states and nothing else: no change, no program.
+        Assert.Empty(_fx.Services.Store.All());
+    }
+
+    /// <summary>
+    /// The JSON is a contract with scripts (CONTRIBUTING, "Changes file and JSON result"): a field that goes away or changes its meaning
+    /// raises the format, and this test with it.
+    /// </summary>
+    [Fact]
+    public void TheJsonKeepsItsShape()
+    {
+        var report = new CliReport("--plan");
+        CommandLineApply.Describe(Plan(), new CliAllow(), _ => null, report);
+        var json = JsonNode.Parse(report.ToJson(0, "26300.1000"))!.AsObject();
+        Assert.Equal(["kind", "format", "app", "windows", "command", "exitCode", "restart", "messages", "items"], json.Select(p => p.Key));
+        Assert.Equal(("tunero-report", 1, "--plan", 0), ((string)json["kind"]!, (int)json["format"]!, (string)json["command"]!, (int)json["exitCode"]!));
+        var items = json["items"]!.AsArray();
+        Assert.Equal(["part", "id", "title", "result"], items[0]!.AsObject().Select(p => p.Key));
+        Assert.Equal(["part", "id", "title", "result", "needs"], items[1]!.AsObject().Select(p => p.Key));
+        Assert.Equal(["part", "id", "title", "result", "reason", "text"], items[^1]!.AsObject().Select(p => p.Key));
+    }
+
+    /// <summary>The words of the format, which CONTRIBUTING lists for whoever reads it.</summary>
+    [Fact]
+    public void EveryWordOfTheFormatIsDocumented()
+    {
+        var text = File.ReadAllText(Path.Combine(RepoPaths.Root, "CONTRIBUTING.md"));
+        var words = Enum.GetValues<SkipReason>().Select(CliReport.Word)
+            .Concat(Enum.GetValues<TransferPart>().Select(CliReport.Word))
+            .Concat(["wouldApply", "wouldRemove", "needsApp", "skipped", "removed", "undone", "notUndone", "applied", "blocked", "failed", "nothingToDo"])
+            .Concat(["preview", "expert", "boot", "antiCheat", "notReversible", "same", "different", "unknown", CliReport.Kind]);
+        Assert.Equal([], words.Where(w => !text.Contains($"`{w}`", StringComparison.Ordinal)));
+    }
+
+    /// <summary>A typo in --allow stops both runs before the file or the PC is read, and the result says so as JSON.</summary>
+    [Fact]
+    public async Task AnUnknownNameInAllowStopsTheRun()
+    {
+        var log = Path.Combine(_folder, "result.json");
+        Assert.Equal(CommandLineApply.UnknownSection, await CommandLineApply.ApplyAsync("nowhere.json", null!, new CliLog(log, Json: true), false, "previews"));
+        var json = JsonNode.Parse(await File.ReadAllTextAsync(log))!;
+        Assert.Equal((CommandLineApply.UnknownSection, "--apply"), ((int)json["exitCode"]!, (string)json["command"]!));
+        Assert.Contains("previews", (string)json["messages"]![0]!, StringComparison.Ordinal);
+        Assert.Equal(CommandLineApply.UnknownSection, await CommandLineApply.PlanAsync("nowhere.json", null!, null, "boot"));
+    }
+
+    [Fact]
+    public async Task APlanOfNoFileSaysSo() =>
+        Assert.Equal(CommandLineApply.InvalidFile, await CommandLineApply.PlanAsync(Path.Combine(_folder, "missing.json"), _fx.Services, null));
+}

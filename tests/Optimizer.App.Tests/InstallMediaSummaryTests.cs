@@ -170,7 +170,7 @@ public sealed class InstallMediaSummaryTests
         Assert.Equal(18, groups.Sum(l => int.Parse(l.After)));
         Assert.Contains(r.Changes, l => l.Target == Loc.Instance["Media_SkipSetupTitle"] && l.After.Contains("joshu"));
         Assert.Contains(r.Changes, l => l.Target == Loc.Instance["Media_ProfileTitle"] && l.After == Loc.Instance["Profile_office"]);
-        Assert.Contains(r.Changes, l => l.Target == Loc.Instance["Media_InstallTitle"] && l.After.Contains('3'));
+        Assert.Contains(r.Changes, l => l.Target == Loc.Instance["Media_InstallTitle"] && l.After.Contains("Vendor.Install0") && l.After.Contains("Vendor.Install2"));
         Assert.Contains(r.Changes, l => l.Target == Loc.Instance["Media_UnreviewedTitle"] && l.After.Contains('2'));
         Assert.Contains(r.Changes, l => l.Target == Loc.Instance["Media_UnsupportedTitle"]);
         Assert.Equal(2, r.Warnings.Count);

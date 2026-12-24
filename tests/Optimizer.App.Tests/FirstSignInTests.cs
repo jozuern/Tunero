@@ -185,12 +185,12 @@ public sealed class FirstSignInTests : IDisposable
     {
         var pc = Pc();
         var applied = new List<TweakDefinition>();
-        var lines = new List<string>();
+        var report = new CliReport("--apply-recommended");
         var code = await CommandLineApply.ApplyRecommendedPlanAsync(pc, "gaming", null, together =>
         {
             applied.AddRange(together);
             return Task.FromResult(AllApplied(together));
-        }, lines);
+        }, report);
 
         var window = CommandLineApply.RecommendedPlan(pc, "gaming", null);
         Assert.Equal(WindowPlan(pc, "gaming", new AppSettings()), CommandLinePlan(pc, "gaming", new AppSettings())!, PlanIdsComparer.Instance);
@@ -203,7 +203,7 @@ public sealed class FirstSignInTests : IDisposable
         Assert.NotEmpty(window.InApp);
         Assert.All(window.InApp, t => Assert.False(t.IsBatchSafe, t.Id));
         Assert.All(window.InApp, t => Assert.DoesNotContain(t, applied));
-        Assert.Equal(window.InApp.Count, lines.Count(l => l.StartsWith(Loc.Instance.Format("Cli_NeedsApp", ""), StringComparison.Ordinal)));
+        Assert.Equal(window.InApp.Count, report.Lines.Count(l => l.StartsWith(Loc.Instance.Format("Cli_NeedsApp", ""), StringComparison.Ordinal)));
     }
 
     /// <summary>
@@ -230,12 +230,11 @@ public sealed class FirstSignInTests : IDisposable
         var together = all.Together[0].Id;
         var inApp = all.InApp[0].Id;
         var applied = new List<TweakDefinition>();
-        var lines = new List<string>();
         var code = await CommandLineApply.ApplyRecommendedPlanAsync(pc, "gaming", null, t =>
         {
             applied.AddRange(t);
             return Task.FromResult(AllApplied(t));
-        }, lines, [together, inApp]);
+        }, new CliReport("--apply-recommended"), [together, inApp]);
         Assert.Equal(CommandLineApply.Done, code);
         Assert.DoesNotContain(applied, t => t.Id == together);
         Assert.Equal(all.Together.Count - 1, applied.Count);
@@ -254,7 +253,7 @@ public sealed class FirstSignInTests : IDisposable
         {
             called = true;
             return Task.FromResult(AllApplied(together));
-        }, []);
+        }, new CliReport("--apply-recommended"));
         Assert.Equal(CommandLineApply.UnknownProfile, code);
         Assert.False(called);
         Assert.Null(CommandLineApply.RecommendedPlan(pc, "laptopGaming", null));
@@ -383,6 +382,36 @@ public sealed class FirstSignInTests : IDisposable
         Assert.True(Markers.SetPending("gaming", Now, ["Contoso.Tool"]));
         Assert.True(Markers.TakePending("gaming", Now.AddMinutes(1), out var apps));
         Assert.Empty(apps);
+    }
+
+    /// <summary>The user's own changes of the media travel the same way, and only as ids the media may carry.</summary>
+    [Fact]
+    public void TheOwnChangesTravelWithTheMarker()
+    {
+        RunWith(new FirstSignInFile("gaming", "en", "System") { Changes = ["explorer.fileExtensions"] });
+        Assert.True(Markers.TakePending("gaming", Now.AddMinutes(1), out var apps, out var changes));
+        Assert.Empty(apps);
+        Assert.Equal(["explorer.fileExtensions"], changes);
+    }
+
+    [Theory]
+    [InlineData("contoso.notATweak")]
+    [InlineData("security.vbsOff")]
+    public void AnEditedListOfChangesAppliesNothing(string id)
+    {
+        Assert.True(Markers.SetPending("gaming", Now, null, ["explorer.fileExtensions", id]));
+        Assert.True(Markers.TakePending("gaming", Now.AddMinutes(1), out _, out var changes));
+        Assert.Empty(changes);
+    }
+
+    /// <summary>Of the media's own changes this PC gets what fits it and is not on yet; one that needs a confirmation never comes through.</summary>
+    [Fact]
+    public void OwnChangesFollowTheRulesOfAnImport()
+    {
+        var pc = Pc() with { Applied = new HashSet<string> { "personalize.darkMode" } };
+        Assert.Equal(["explorer.fileExtensions"],
+            MainViewModel.OwnFirstSignInChanges(TweakCatalog.Current, pc, ["personalize.darkMode", "explorer.fileExtensions", "security.vbsOff", "contoso.notATweak"]).Select(t => t.Id));
+        Assert.Empty(MainViewModel.OwnFirstSignInChanges(TweakCatalog.Current, pc, []));
     }
 
     /// <summary>A start with --first-sign-in-apply but no pending marker (typed by hand, a shortcut) opens normally and applies nothing.</summary>

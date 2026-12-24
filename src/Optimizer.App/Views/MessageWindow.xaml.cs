@@ -213,6 +213,8 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
         return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
     }
 
+    public bool PickImport(ViewModels.ImportChecklist checklist) => new ImportWindow(checklist) { Owner = Owner }.ShowDialog() == true;
+
     public UninstallChoice ConfirmUninstall(BackupCounts backups, string dataFolder, bool pawnIoInstalled)
     {
         var dialog = UninstallDialog(backups, dataFolder, pawnIoInstalled);

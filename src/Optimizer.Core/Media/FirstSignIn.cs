@@ -6,18 +6,22 @@ namespace Optimizer.Core.Media;
 
 /// <summary>
 /// What the install media tells the copied Tunero to apply at the first sign-in. <see cref="Apps"/>: app catalog ids it
-/// installs with winget after the profile (<see cref="MediaChoices.InstallableApps"/>), or null.
+/// installs with winget after the profile (<see cref="MediaChoices.InstallableApps"/>), or null. <see cref="Changes"/>: ids of
+/// catalog tweaks it applies besides the profile's (<see cref="MediaChoices.CanCarry"/>), or null. Ids only: what they do is in
+/// the signed exe.
 /// </summary>
 public sealed record FirstSignInFile(string Profile, string Language, string Theme)
 {
     public IReadOnlyList<string>? Apps { get; init; }
 
-    // The list by its content: the build reads the file back and compares it with what it wrote.
+    public IReadOnlyList<string>? Changes { get; init; }
+
+    // The lists by their content: the build reads the file back and compares it with what it wrote.
     public bool Equals(FirstSignInFile? other) =>
         other is not null && Profile == other.Profile && Language == other.Language && Theme == other.Theme
-        && (Apps ?? []).SequenceEqual(other.Apps ?? []);
+        && (Apps ?? []).SequenceEqual(other.Apps ?? []) && (Changes ?? []).SequenceEqual(other.Changes ?? []);
 
-    public override int GetHashCode() => HashCode.Combine(Profile, Language, Theme, Apps?.Count ?? 0);
+    public override int GetHashCode() => HashCode.Combine(Profile, Language, Theme, Apps?.Count ?? 0, Changes?.Count ?? 0);
 }
 
 /// <summary>
@@ -29,10 +33,13 @@ public static class FirstSignIn
 {
     public const string Switch = "--first-sign-in";
     public const string FileName = "first-sign-in.json";
-    private const long MaxBytes = 16384;
+    private const long MaxBytes = 65536;
 
     /// <summary>More apps than the catalog has machine-wide ones is not a list the page made.</summary>
     public const int MaxApps = 100;
+
+    /// <summary>More than the catalog has tweaks that apply together.</summary>
+    public const int MaxChanges = 500;
 
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -46,15 +53,20 @@ public static class FirstSignIn
     public static string Serialize(FirstSignInFile f) => JsonSerializer.Serialize(f, Json);
 
     /// <summary>
-    /// A known profile id, language en or de, theme System, Dark or Light, and apps (if any) that the page offers, each
-    /// once: what <see cref="Read"/> accepts.
+    /// A known profile id, language en or de, theme System, Dark or Light, and apps and changes (if any) that the page
+    /// offers, each once: what <see cref="Read"/> accepts.
     /// </summary>
     public static bool IsValid(FirstSignInFile file) =>
         file.Profile is not null && file.Language is not null && file.Theme is not null
         && CatalogData.Current.Profiles.Profiles.Any(p => p.Id == file.Profile)
         && (file.Language is "en" or "de")
         && (file.Theme is "System" or "Dark" or "Light")
-        && (file.Apps is null || ValidApps(file.Apps));
+        && (file.Apps is null || ValidApps(file.Apps))
+        && (file.Changes is null || ValidChanges(file.Changes));
+
+    /// <summary>Ids of tweaks the media may carry (<see cref="MediaChoices.CanCarry"/>), each once, at most <see cref="MaxChanges"/>.</summary>
+    public static bool ValidChanges(IReadOnlyList<string> changes) =>
+        changes.Count <= MaxChanges && changes.Distinct(StringComparer.Ordinal).Count() == changes.Count && changes.All(c => c is not null && MediaChoices.CanCarry(c));
 
     /// <summary>Ids of <see cref="MediaChoices.InstallableApps"/>, each once, at most <see cref="MaxApps"/>.</summary>
     public static bool ValidApps(IReadOnlyList<string> apps)

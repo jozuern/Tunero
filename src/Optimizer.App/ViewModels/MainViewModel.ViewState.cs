@@ -37,6 +37,7 @@ public sealed partial class MainViewModel
         FillTweaks();
         BuildRecommendations();
         BuildBanners();
+        BuildFinishList();
         BuildChanges();
         BuildHardware();
         BuildParts();
@@ -84,6 +85,7 @@ public sealed partial class MainViewModel
         BuildBanners();
         BuildParts();
         Health.Rebuild();
+        BuildFinishList();
         RestoreSelection(selectedKey, keepExpert: true);
     }
 
@@ -890,8 +892,8 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// Developer aid for screenshots: the Changes page with sample changes and a sample history, and with
-    /// <paramref name="kind"/> search, restart, cutoff, found, failed or interrupted in that state; details opens the first
-    /// change beside the list. Nothing is read or changed.
+    /// <paramref name="kind"/> search, restart, cutoff, found, failed or interrupted in that state; finish shows the
+    /// list after an import, moving opens the cards about other PCs, details opens the first change beside the list. Nothing is read or changed.
     /// </summary>
     public void PreviewChanges(string kind)
     {
@@ -935,6 +937,9 @@ public sealed partial class MainViewModel
         ]);
         BuildChanges();
         BuildBanners();
+        _finishDemo = kind == "finish";
+        ExpandMoving = kind == "moving";
+        BuildFinishList();
         if (kind == "details") SelectedItem = PaneRow(_state.Profiled.First(p => p.Tweak.Id == sample[0].Id));
 
         static List<PlannedChange> Planned(IEnumerable<TweakDefinition> tweaks) => tweaks.Select(t => new PlannedChange(t.Id)).ToList();

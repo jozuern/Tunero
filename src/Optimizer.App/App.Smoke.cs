@@ -419,6 +419,7 @@ public partial class App
         // Only with --media-demo: without a catalog the choices make no whole request.
         if (vm.InstallMedia.ReviewRequest() is { } review) await Show("review of the install media", () => Task.FromResult<Window>(new ConfirmWindow(review)));
         foreach (var (name, build) in MessageDialogs()) await Show($"message {name}", () => Task.FromResult<Window>(build()));
+        foreach (var (name, build) in ImportDialogs(services, vm.Facts, vm.ExpertMode)) await Show($"import {name}", () => Task.FromResult<Window>(build()));
         await Show("licenses", () => Task.FromResult<Window>(new LicensesWindow(_ => { })));
     }
 
@@ -433,7 +434,7 @@ public partial class App
             await Settled();
             vm.SetupShown = false;
         });
-        foreach (var state in new[] { "on", "search", "restart", "cutoff", "found", "failed", "interrupted" })
+        foreach (var state in new[] { "on", "search", "restart", "cutoff", "found", "failed", "interrupted", "finish" })
             await StepAsync($"changes demo {state}", async () =>
             {
                 vm.PreviewChanges(state);

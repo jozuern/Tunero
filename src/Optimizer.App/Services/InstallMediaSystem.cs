@@ -69,6 +69,12 @@ public sealed record InstallMediaSystem
     /// <summary>The choices a saved build was made with (choices.json of its work folder), or null when they cannot be read.</summary>
     public Func<string, string?> SavedChoices { get; init; } = MediaCheckpoint.ReadChoices;
 
+    /// <summary>The ids of the changes Tunero made on this PC (the backups), read off the window's thread.</summary>
+    public Func<IReadOnlyList<string>> OwnChanges { get; init; } = () => [];
+
+    /// <summary>The winget ids of the programs installed on this PC; empty when winget is missing or gives no list.</summary>
+    public Func<Task<IReadOnlySet<string>>> InstalledApps { get; init; } = () => Task.FromResult<IReadOnlySet<string>>(new HashSet<string>());
+
     /// <summary>Free bytes on the drive of a path, or null when that cannot be read.</summary>
     public Func<string, long?> FreeBytes { get; init; } = _ => null;
 
@@ -102,6 +108,8 @@ public sealed record InstallMediaSystem
         ReadIsoApps = new IsoReader().ReadAppsAsync,
         FreeBytes = FreeBytesOf,
         ShowInExplorer = showInExplorer,
+        OwnChanges = () => services.Store.All().Select(b => b.TweakId).ToList(),
+        InstalledApps = () => Task.Run(() => TransferData.InstalledIdsAsync(services, null)),
         FindResumable = () => new MediaBuild(new MediaSteps()).FindResumable(),
         DiscardBuild = folder => new MediaBuild(new MediaSteps()).Discard(folder),
         // On the thread pool, as BuildAsync and for the same reason.

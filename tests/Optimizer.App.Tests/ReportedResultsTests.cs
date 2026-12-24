@@ -74,7 +74,7 @@ public sealed class ReportedResultsTests : IDisposable
     private async Task<(ResultMessage? Line, bool Changed)> Import(ImportPlan plan, string? skipped, ResultMessage? removal = null)
     {
         using var reported = new ReportedResults(_fx.Runner);
-        return (await MainViewModel.ImportAsync(_fx.Runner, _fx.Dialogs, plan, skipped, () => Task.FromResult(removal), reported), reported.Changed);
+        return (await MainViewModel.ImportAsync(_fx.Runner, plan, skipped, new MainViewModel.ImportSteps(_ => null, _ => Task.FromResult(removal), _ => Task.FromResult<ResultMessage?>(null)), reported), reported.Changed);
     }
 
     [Fact]

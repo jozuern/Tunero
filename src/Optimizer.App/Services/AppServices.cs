@@ -241,6 +241,9 @@ public interface IDialogs
 
     /// <summary>Open dialog for a changes file; returns the chosen path or null.</summary>
     string? PickOpenFile(string filterName, string extension);
+
+    /// <summary>The checklist of an import. True: go on with what is ticked in it; false when it was cancelled.</summary>
+    bool PickImport(ViewModels.ImportChecklist checklist);
 }
 
 public sealed record ConfirmRequest(

@@ -257,8 +257,12 @@ public partial class App : Application
         // and, with --confirm-shot, saves the review before the build.
         if (args.Has("--media-demo")) vm.InstallMedia.UseDemo(args.Value("--media-demo") is { } demo && !demo.StartsWith("--", StringComparison.Ordinal) ? demo : null);
         // Developer aid: Install and update with fixed package managers and a sample Chocolatey update list (nothing is read or
-        // run); --pm-demo expand opens the folded card.
-        if (args.Has("--pm-demo")) vm.Apps.UseManagerDemo(expand: args.Value("--pm-demo") is "expand");
+        // run); --pm-demo expand opens the folded cards, pick shows updates and ticked apps.
+        if (args.Has("--pm-demo"))
+        {
+            var parts = (args.Value("--pm-demo") ?? "").Split(',');
+            vm.Apps.UseManagerDemo(expand: parts.Contains("expand"), pick: parts.Contains("pick"));
+        }
         Mark("view model ready");
         // The scan starts before the window is built: its probes run on other threads while WPF creates the window and
         // the page (about a third of a second), and the results only reach the view model.
@@ -327,12 +331,12 @@ public partial class App : Application
             // The first sign-in after an install from Tunero's media (FirstSignInStart): no setup screen or Start menu question;
             // the profile's recommendations are applied and Changes shows them. Only once, and only when --first-sign-in left
             // its pending marker: any other start with the switch opens normally and applies nothing.
-            IReadOnlyList<string> firstSignInApps = [];
-            var firstSignIn = args.Value(FirstSignInStart.ApplySwitch) is { } pending && FirstSignInStart.TakePending(pending, out firstSignInApps) ? pending : null;
+            IReadOnlyList<string> firstSignInApps = [], firstSignInChanges = [];
+            var firstSignIn = args.Value(FirstSignInStart.ApplySwitch) is { } pending && FirstSignInStart.TakePending(pending, out firstSignInApps, out firstSignInChanges) ? pending : null;
             if (args.Has(SingleInstance.Uninstall)) vm.UninstallCommand.Execute(null);
             else if (args.Value(InstallService.InstalledFrom) is { } oldExe) vm.FinishInstallAsync(oldExe, report: firstSignIn is null).Forget("finish install");
             else if (firstSignIn is null) vm.OfferSetupAsync(SingleInstance.Applies(e.Args)).Forget("setup");
-            if (firstSignIn is not null) vm.FirstSignInApplyAsync(firstSignIn, firstSignInApps).Forget("first sign-in");
+            if (firstSignIn is not null) vm.FirstSignInApplyAsync(firstSignIn, firstSignInApps, firstSignInChanges).Forget("first sign-in");
             OfferErrorReport(lastSession: true);
             vm.RenewReapplyTaskAsync().Forget("re-apply task");
             vm.CheckForUpdatesAsync(atStart: true).Forget("update check");

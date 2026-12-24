@@ -450,6 +450,24 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         }
     }
 
+    /// <summary>
+    /// Whether what <paramref name="t"/> sets reads now as Windows ships it (<see cref="WindowsDefaults.Compare"/>);
+    /// <see cref="DefaultMatch.Unknown"/> also when a value cannot be read.
+    /// </summary>
+    public DefaultMatch CompareWithDefault(TweakDefinition t)
+    {
+        try
+        {
+            using var hold = HoldHives(t);
+            return WindowsDefaults.Compare(Expand(t), ctx);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("engine", $"{t.Id}: not compared with the Windows default: {ex.Message}");
+            return DefaultMatch.Unknown;
+        }
+    }
+
     public static bool AppliesTo(TweakDefinition t, Facts facts) => WhyNotApplicable(t, facts) is null;
 
     /// <summary>

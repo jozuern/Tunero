@@ -62,8 +62,8 @@ public static class FirstSignInStart
     /// --first-sign-in-apply in the started copy: true when the pending marker for <paramref name="profileId"/> was there
     /// (it is used up now, so the apply runs once); false for any other start, which opens normally and applies nothing.
     /// </summary>
-    public static bool TakePending(string profileId, out IReadOnlyList<string> apps) =>
-        new FirstSignInMarkers(DataPaths.Root).TakePending(profileId, DateTime.UtcNow, out apps);
+    public static bool TakePending(string profileId, out IReadOnlyList<string> apps, out IReadOnlyList<string> changes) =>
+        new FirstSignInMarkers(DataPaths.Root).TakePending(profileId, DateTime.UtcNow, out apps, out changes);
 
     /// <summary>The run for a file already read and trusted (tests pass one, their own markers, and no <paramref name="useLanguage"/>).</summary>
     /// <param name="useLanguage">Switches the app's language to the file's (the Start menu entry's description is in it).</param>
@@ -75,9 +75,9 @@ public static class FirstSignInStart
             Log.Info("firstsignin", "this PC was set up at its first sign-in already: nothing done", new { exe });
             return FirstSignInOutcome.AlreadyDone;
         }
-        Log.Info("firstsignin", "setting up this PC", new { exe, file.Profile, file.Language, file.Theme, file.Apps });
+        Log.Info("firstsignin", "setting up this PC", new { exe, file.Profile, file.Language, file.Theme, file.Apps, file.Changes });
         // Without the marker the started copy would apply nothing: then nothing is started either.
-        if (!markers.SetPending(file.Profile, now, file.Apps)) return FirstSignInOutcome.Failed;
+        if (!markers.SetPending(file.Profile, now, file.Apps, file.Changes)) return FirstSignInOutcome.Failed;
         // The choices on the media are the app's settings from now on: the installed copy reads them at its start, and later
         // starts keep them. The setup screen and the Start menu question are answered by this run.
         settings.Language = file.Language;
@@ -178,7 +178,7 @@ public static class FirstSignInStart
 
 /// <summary>
 /// Run-once markers in Tunero's data folder (admin-only when elevated, <see cref="SecureFolder"/>): --first-sign-in writes
-/// "pending" with the profile, the time and the apps to install; the started copy applies only while that marker is there, for that profile and
+/// "pending" with the profile, the time, the apps to install and the user's own changes; the started copy applies only while that marker is there, for that profile and
 /// within a day, and replaces it with "done" before it applies anything. With "done", a later --first-sign-in (a setup
 /// folder that stayed, a reinstall that kept the data folder) does nothing, and no start applies without a confirmation.
 /// </summary>
@@ -190,7 +190,7 @@ public sealed class FirstSignInMarkers(string folder)
     /// <summary>How long after --first-sign-in its pending marker still counts.</summary>
     public static readonly TimeSpan MaxAge = TimeSpan.FromHours(24);
 
-    private sealed record Marker(string Profile, DateTime At, IReadOnlyList<string>? Apps = null);
+    private sealed record Marker(string Profile, DateTime At, IReadOnlyList<string>? Apps = null, IReadOnlyList<string>? Changes = null);
 
     private string Pending => Path.Combine(folder, PendingName);
 
@@ -212,18 +212,23 @@ public sealed class FirstSignInMarkers(string folder)
     }
 
     /// <summary>Writes the pending marker; false (logged) when it cannot be written.</summary>
-    public bool SetPending(string profile, DateTime nowUtc, IReadOnlyList<string>? apps = null) => Write(PendingName, new Marker(profile, nowUtc, apps));
+    public bool SetPending(string profile, DateTime nowUtc, IReadOnlyList<string>? apps = null, IReadOnlyList<string>? changes = null) =>
+        Write(PendingName, new Marker(profile, nowUtc, apps, changes));
 
     public bool TakePending(string profile, DateTime nowUtc) => TakePending(profile, nowUtc, out _);
+
+    public bool TakePending(string profile, DateTime nowUtc, out IReadOnlyList<string> apps) => TakePending(profile, nowUtc, out apps, out _);
 
     /// <summary>
     /// Uses up the pending marker: true when it was there, for <paramref name="profile"/>, and less than <see cref="MaxAge"/>
     /// off <paramref name="nowUtc"/>, and the done marker is written. The pending marker is gone afterwards in any case.
-    /// <paramref name="apps"/>: the apps to install with it; none when the list is not one the media page could make.
+    /// <paramref name="apps"/> and <paramref name="changes"/>: what to install and to apply with it; none when the list is not
+    /// one the media page could make.
     /// </summary>
-    public bool TakePending(string profile, DateTime nowUtc, out IReadOnlyList<string> apps)
+    public bool TakePending(string profile, DateTime nowUtc, out IReadOnlyList<string> apps, out IReadOnlyList<string> changes)
     {
         apps = [];
+        changes = [];
         // Applied once already: a pending marker beside the done one (left when its delete failed) never applies again.
         if (Done)
         {
@@ -254,6 +259,11 @@ public sealed class FirstSignInMarkers(string folder)
         {
             if (FirstSignIn.ValidApps(list)) apps = list;
             else Log.Warn("firstsignin", "the apps of the pending first sign-in are not ones the media offers: none installed", new { list });
+        }
+        if (taken && marker!.Changes is { Count: > 0 } own)
+        {
+            if (FirstSignIn.ValidChanges(own)) changes = own;
+            else Log.Warn("firstsignin", "the changes of the pending first sign-in are not ones the media offers: none applied", new { own });
         }
         return taken;
     }

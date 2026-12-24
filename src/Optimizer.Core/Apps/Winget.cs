@@ -116,8 +116,11 @@ public static class Winget
         return list;
     }
 
-    /// <summary>Only catalog ids are passed to winget, and only if they contain nothing but id characters.</summary>
-    public static bool IsSafeId(string id) => id.Length is > 2 and < 100 && id.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_' or '+');
+    /// <summary>
+    /// What may stand after winget --id: nothing but id characters, and none at the start that would make a switch of it. Ids
+    /// come from the app list, from winget's own tables and from a file the user imports.
+    /// </summary>
+    public static bool IsSafeId(string id) => id.Length is > 2 and < 100 && char.IsAsciiLetterOrDigit(id[0]) && id.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_' or '+');
 
     public static string InstallArguments(string id, string? scope = null, string? installerType = null) =>
         $"install --id {id} --exact --source winget{ScopeArgument(scope)}{InstallerTypeArgument(installerType)} --accept-package-agreements --accept-source-agreements --silent --disable-interactivity";
@@ -150,13 +153,43 @@ public static class Winget
     /// upgrade --id (Tunero's own Update) still updates it (Microsoft, "pin command"): Update all pins a running winget copy
     /// of Tunero, which winget cannot replace ("remove: Access is denied", seen in the VM).
     /// </summary>
-    public static string PinArguments(string verb) => verb switch
+    public static string PinArguments(string verb) => PinArguments(verb, Updates.WingetPackage.Id);
+
+    /// <summary>
+    /// The same for any package: an app the user leaves out of Update all for good. The pin is winget's own, so it holds in
+    /// every winget run of this account and stays when Tunero is removed.
+    /// </summary>
+    public static string PinArguments(string verb, string id) => !IsSafeId(id) ? throw new ArgumentException($"invalid winget id {id}") : verb switch
     {
-        "add" or "remove" => $"pin {verb} --id {Updates.WingetPackage.Id} --exact --source winget --accept-source-agreements --disable-interactivity",
-        // Lists Tunero's pin only (none: "There are no pins configured" or an empty table).
-        "list" => $"pin list --id {Updates.WingetPackage.Id} --exact --source winget --accept-source-agreements --disable-interactivity",
+        "add" or "remove" => $"pin {verb} --id {id} --exact --source winget --accept-source-agreements --disable-interactivity",
+        // Lists this package's pin only (none: "There are no pins configured" or an empty table).
+        "list" => $"pin list --id {id} --exact --source winget --accept-source-agreements --disable-interactivity",
         _ => throw new ArgumentException($"unknown pin verb {verb}"),
     };
+
+    /// <summary>Every pin of this account in the winget source.</summary>
+    public const string PinsArguments = "pin list --source winget --accept-source-agreements --disable-interactivity";
+
+    /// <summary>The pinned packages (name, id, version), read from the table winget pin list prints; none without a pin.</summary>
+    public static Task<IReadOnlyList<WingetSearchResult>> ListPinsAsync(IProcessRunner processes, string winget, CancellationToken ct) =>
+        RunTableAsync(processes, winget, PinsArguments, ParseSearch, ct);
+
+    /// <summary>The installed programs winget knows from its community repository: name, id and version. Installs nothing.</summary>
+    public const string InstalledArguments = "list --source winget --accept-source-agreements --disable-interactivity";
+
+    /// <summary>
+    /// The installed programs of the winget repository, without the parts Windows brings or keeps itself
+    /// (<see cref="ComesWithWindows"/>) and without Tunero: a list to install on another PC.
+    /// </summary>
+    public static async Task<IReadOnlyList<WingetSearchResult>> ListInstalledAsync(IProcessRunner processes, string winget, CancellationToken ct) =>
+        [.. (await RunTableAsync(processes, winget, InstalledArguments, ParseSearch, ct)).DistinctBy(p => p.Id, StringComparer.OrdinalIgnoreCase)
+            .Where(p => !ComesWithWindows(p.Id) && !p.Id.Equals(Updates.WingetPackage.Id, StringComparison.OrdinalIgnoreCase))];
+
+    /// <summary>winget itself, Edge and the runtimes of Store apps: on every Windows 11, updated by Windows.</summary>
+    public static bool ComesWithWindows(string id) =>
+        id.Equals("Microsoft.AppInstaller", StringComparison.OrdinalIgnoreCase) || id.Equals("Microsoft.Edge", StringComparison.OrdinalIgnoreCase)
+        || id.Equals("Microsoft.EdgeWebView2Runtime", StringComparison.OrdinalIgnoreCase) || id.StartsWith("Microsoft.WindowsAppRuntime.", StringComparison.OrdinalIgnoreCase)
+        || id.StartsWith("Microsoft.VCLibs.", StringComparison.OrdinalIgnoreCase) || id.StartsWith("Microsoft.UI.Xaml.", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Whether winget pin list printed a pin for Tunero. pin add says "There is already a pin" with exit code 0 (seen in the

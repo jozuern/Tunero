@@ -135,21 +135,25 @@ Start-Process Tunero.exe -ArgumentList '--apply-recommended', '--profile', 'gami
 
 | Switch | Effect |
 |---|---|
-| `--apply <file>` | Applies an exported changes file with the rules of Import: Preview, Expert and anti-cheat sensitive changes are listed in the log, not applied. |
+| `--apply <file>` | Applies an exported changes file with the rules of Import: Preview, Expert and anti-cheat sensitive changes are listed in the log, not applied (see `--allow`), and apps to install are only named. A usage profile in the file is saved. |
+| `--plan <file>` | Says what `--apply` would do with this file and the same `--allow`, entry by entry, and changes nothing. |
+| `--status` | Lists every tweak with its state on this PC, and changes nothing. |
+| `--allow <kinds>` | Lets `--apply` do more without asking, separated by commas: `preview` (preview tweaks), `expert` (Expert changes), `remove-apps` (removes the apps the file names, which cannot be undone). Changes to the boot configuration, changes that can affect anti-cheat and changes that cannot be undone completely stay in the app. |
 | `--apply-recommended` | Applies the Overview's recommended list (fixes of problems found, then what the profile recommends for this PC) with the same rules: what needs its own confirmation is listed in the log, not applied, and nothing is applied for a result or recommendation ignored in the app. |
 | `--profile <id>` | The profile for `--apply-recommended`: gaming, laptopGaming, battery, office, quiet or lowEnd. Without it, the profile the window would use: the one saved in the app, the one that fits this PC best when none is saved, and Gaming when the saved one is not offered on this PC (a laptop profile on a desktop). |
 | `--export <file>` | Writes the changes file the Changes page exports, to a new file. |
-| `--include <parts>` | Adds opt-in parts to `--export`, separated by commas: `apps` (removed apps), `services` (service start types), `startup` (startup entries turned off). `--apply` changes services and startup entries only where the PC has them and its rules allow it, and lists removed apps without removing them: Import in the app asks for them. |
+| `--include <parts>` | Adds opt-in parts to `--export`, separated by commas: `apps` (removed apps), `services` (service start types), `startup` (startup entries turned off), `existing` (settings that were already set without Tunero), `installed` (the installed apps winget knows). `--apply` changes services and startup entries only where the PC has them and its rules allow it, and lists removed apps without removing them (see `--allow`): Import in the app asks for them. |
 | `--reapply` | Applies again the changes Windows reset (what "Apply again" offers on the Overview); the opt-in task in Settings runs this after sign-in. |
 | `--account <SID>` | Only for that task, which runs as SYSTEM: the account whose changes are applied again. Any other start ignores it. |
 | `--undo-all` | Undoes every change of this app. |
 | `--uninstall` | Opens the window with Settings > Uninstall's question; Uninstall under Windows' Installed apps starts this. |
 | `--no-restore-point` | Continues when no restore point can be created (System Protection off); without it, nothing is changed then. |
 | `--log <file>` | Writes the result to a new text file; an existing file is never overwritten. |
+| `--json` | Writes the `--log` file as JSON for scripts ([format](CONTRIBUTING.md#changes-file-and-json-result)). |
 
-While `--apply`, `--apply-recommended` or `--undo-all` changes the PC, a small Tunero window shows in the corner of the screen, so a sign-out or shutdown waits for the run instead of ending it halfway. `--reapply` and `--export` show nothing.
+While `--apply`, `--apply-recommended` or `--undo-all` changes the PC, a small Tunero window shows in the corner of the screen, so a sign-out or shutdown waits for the run instead of ending it halfway. `--reapply`, `--export`, `--plan` and `--status` show nothing.
 
-Exit codes: 0 done, 1 some changes failed, 2 not a valid changes file, or `--export` could not write its file (an existing file is never overwritten), 3 no administrator rights, 4 no restore point, 5 another Tunero window or run was changing the PC for 5 minutes, 6 unexpected error (details in the log), 7 Windows version not supported, 8 the start was refused for safety (a profiler variable, or a data or runtime folder that other accounts can change), 9 unknown profile or one this PC does not offer (a laptop profile on a desktop), 10 unknown part for `--include`.
+Exit codes: 0 done, 1 some changes failed, 2 not a valid changes file, or `--export` could not write its file (an existing file is never overwritten), 3 no administrator rights, 4 no restore point, 5 another Tunero window or run was changing the PC for 5 minutes, 6 unexpected error (details in the log), 7 Windows version not supported, 8 the start was refused for safety (a profiler variable, or a data or runtime folder that other accounts can change), 9 unknown profile or one this PC does not offer (a laptop profile on a desktop), 10 unknown part for `--include` or unknown kind for `--allow`.
 
 ## Building and contributing
 

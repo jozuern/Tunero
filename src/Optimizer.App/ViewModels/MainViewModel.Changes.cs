@@ -118,11 +118,14 @@ public sealed partial class MainViewModel
     /// listed there), and each change can be undone there. Without a scan, with a profile this PC does not offer (a laptop
     /// profile on a desktop) or while another change runs, nothing is applied and the message says so.
     /// After the profile, in the same run, the <paramref name="apps"/> the media named are installed with winget one after
-    /// the other (<see cref="InstallFirstSignInAppsAsync"/>); the result names those that were not.
+    /// the other (<see cref="InstallFirstSignInAppsAsync"/>); the result names those that were not, and Install and update opens
+    /// with them ticked. The <paramref name="changes"/> the media named besides go first: where one of them conflicts with
+    /// the profile's, the user's own choice counts.
     /// </summary>
-    public async Task FirstSignInApplyAsync(string profileId, IReadOnlyList<string>? apps = null)
+    public async Task FirstSignInApplyAsync(string profileId, IReadOnlyList<string>? apps = null, IReadOnlyList<string>? changes = null)
     {
         apps ??= [];
+        changes ??= [];
         if (ScanFailed || Profile is null)
         {
             Log.Warn("firstsignin", "the first scan failed: nothing applied");
@@ -132,6 +135,7 @@ public sealed partial class MainViewModel
         var known = _catalog.Profiles.Profiles.FirstOrDefault(p => p.Id == profileId);
         var name = known is null ? profileId : ProfileName(known);
         RecommendedSelection? plan = null;
+        IReadOnlyList<TweakDefinition> own = [];
         BatchOutcome? outcome = null;
         Exception? error = null;
         IReadOnlyList<string> installed = [];
@@ -142,13 +146,16 @@ public sealed partial class MainViewModel
             {
                 work.Indeterminate(Loc.Instance["Scan_Running"]);
                 (var pc, plan) = await CommandLineApply.RecommendedPlanAsync(_services, profileId, null, _state.IgnoredKeys(), _state.IgnoredTweakIds(), newPc: true);
-                // A profile this PC does not offer applies nothing, but the apps below are still installed (no return here).
-                if (plan is not null)
+                // A profile this PC does not offer applies nothing, but the user's own changes are still applied and the apps
+                // below installed (no return here).
+                own = OwnFirstSignInChanges(_services.Catalog, pc, changes);
+                var together = own.Concat(plan?.Together ?? []).DistinctBy(t => t.Id).ToList();
+                if (together.Count > 0)
                 {
-                    foreach (var t in plan.Together) ChangeLogText.Remember(t);
+                    foreach (var t in together) ChangeLogText.Remember(t);
                     // No Stop: each change applies whole; the banner counts them.
                     var steps = new Progress<BatchStep>(s => work.Step(s.Done, s.Total, s.Tweak is { } t ? Runner.Title(t) : null));
-                    outcome = await _services.Session.ApplyBatchAsync(plan.Together, pc.Facts, new ApplyOptions { WithoutRestorePoint = true },
+                    outcome = await _services.Session.ApplyBatchAsync(together, pc.Facts, new ApplyOptions { WithoutRestorePoint = true },
                         () => RestorePointChoice.Continue, steps);
                 }
             }
@@ -172,12 +179,16 @@ public sealed partial class MainViewModel
             return;
         }
         var appsMissing = installed.Count < apps.Count;
+        // One click away once the PC is online.
+        if (appsMissing) Apps.Tick(apps.Where(a => !installed.Contains(a)));
         if (plan is null)
         {
             Log.Warn("firstsignin", error is null ? "the profile is not offered on this PC: nothing applied" : "the scan failed: nothing applied", new { profileId });
-            ShowResult(WithApps(error is null ? Loc.Instance.Format("Media_FirstSignInNoProfile", name) : Loc.Instance["Media_FirstSignInScanFailed"], installed, apps),
-                error is null ? InfoBarSeverity.Warning : InfoBarSeverity.Error);
-            if (installed.Count > 0) Runner.NotifyChanged(null);
+            var why = error is not null ? Loc.Instance["Media_FirstSignInScanFailed"]
+                : outcome is { } alone ? Loc.Instance.Format("Media_FirstSignInOwnOnly", name, alone.Applied, alone.Failed, alone.Skipped)
+                : Loc.Instance.Format("Media_FirstSignInNoProfile", name);
+            ShowResult(WithApps(why, installed, apps), error is null ? InfoBarSeverity.Warning : InfoBarSeverity.Error);
+            if (installed.Count > 0 || outcome is not null) Runner.NotifyChanged(null);
             return;
         }
         // The plan may have taken the laptop profile of the media's goal (ProfileCatalog.ForNewPc): the window shows and
@@ -199,6 +210,7 @@ public sealed partial class MainViewModel
             var done = outcome ?? BatchOutcome.Cancelled;
             Log.Info("firstsignin", "profile applied", new { profileId, done.Applied, done.Failed, done.Skipped, inApp = plan.InApp.Count });
             text = Loc.Instance.Format("Media_FirstSignInDone", ProfileName(plan.Profile), done.Applied, done.Failed, done.Skipped + plan.InApp.Count);
+            if (own.Count > 0) text = $"{text} {Loc.Instance.Format("Media_FirstSignInOwn", own.Count)}";
             if (done.BackupsNotUpdated) text = $"{text} {Loc.Instance["Result_BackupsNotUpdated"]}";
             severity = done.Failed > 0 || done.BackupsNotUpdated || appsMissing ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
         }
@@ -206,10 +218,20 @@ public sealed partial class MainViewModel
         // Changes shows what was applied; the result stays open (also when the rescan after the change shows it again), and
         // the change event lets every page read the PC again, as after Apply recommended.
         CurrentPage = Page.Changes;
+        ShowFinishList();
         _stickyResult = text;
         ShowResult(text, severity);
         Runner.NotifyChanged(null);
     }
+
+    /// <summary>
+    /// The user's own changes of the media that this PC can take, by the rules of Import: known, not on already, fitting this PC,
+    /// and only what applies together.
+    /// </summary>
+    internal static IReadOnlyList<TweakDefinition> OwnFirstSignInChanges(TweakCatalog catalog, PcSnapshot pc, IReadOnlyList<string> changes) =>
+        changes.Count == 0 ? []
+            : Optimizer.Core.Backup.ChangeTransfer.Plan(new Optimizer.Core.Backup.TransferFile(Optimizer.Core.Backup.ChangeTransfer.FileKind, Optimizer.Core.Backup.ChangeTransfer.CurrentFormat, "", "", default,
+                [.. changes.Where(Optimizer.Core.Media.MediaChoices.CanCarry)], []), catalog, pc.Facts, pc.Applied).Together;
 
     /// <summary>
     /// Installs the media's apps with the trusted winget (<see cref="Optimizer.Core.Apps.Winget.FindTrusted()"/>), machine-wide and one after the

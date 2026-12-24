@@ -54,9 +54,6 @@ public sealed partial class AppsViewModel
         }
     }
 
-    /// <summary>How long an install as the signed-in user may take (the first sign-in after a new installation waits as long).</summary>
-    private static readonly TimeSpan UserInstallLimit = TimeSpan.FromMinutes(20);
-
     /// <summary>
     /// Installs a package from the search after a confirmation that says Tunero did not review it: for the whole PC where
     /// the package offers that, else for the signed-in user. The row shows winget's own result.
@@ -73,37 +70,19 @@ public sealed partial class AppsViewModel
         if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance.Format("Apps_FoundConfirmTitle", row.Name), Loc.Instance.Format("Apps_FoundConfirmText", row.Name, row.Package.Id),
                 Loc.Instance["Apps_Install"])) return;
-        var app = new AppEntry { Id = row.Package.Id, Name = row.Name, WingetScope = "machine" };
+        var app = new AppEntry { Id = row.Package.Id, Name = row.Name };
         var installed = false;
         row.IsInstalling = true;
         row.StateText = Loc.Instance["Apps_Installing"];
         var progress = new LiveOutput(text => SearchOutput = text, OutputMax).Progress;
         try
         {
-            var winget = _winget;
+            var installer = new AppInstaller(services, _winget, _wingetForUser, InstallAsUser);
             if (!await RunWorkAsync($"install {app.Id} (search)", async () =>
                 {
-                    int? code = await Winget.InstallAsync(services.Context.Processes, winget, app, progress, CancellationToken.None);
-                    if (code == Winget.NoApplicableInstaller && _wingetForUser is { } forUser)
-                    {
-                        // No installer for the whole PC: one for the user's own account runs as that user.
-                        Task<int?> AsUser(string? scope)
-                        {
-                            var perUser = new AppEntry { Id = app.Id, Name = app.Name, Scope = AppScope.User, WingetScope = scope };
-                            return InstallAsUser?.Invoke(forUser, perUser)
-                                   ?? Winget.InstallForUserAndWaitAsync(services.Context.Processes, forUser, perUser, services.Elevation, UserInstallLimit, CancellationToken.None);
-                        }
-                        code = await AsUser("user");
-                        // Not that either: the package's listing names no scope, and winget refuses it whenever one is asked for. Its
-                        // installer can still be a per-user one: under a separate administrator account it runs as the signed-in
-                        // user, or it would land in the administrator's profile.
-                        if (code == Winget.NoApplicableInstaller)
-                            code = services.Elevation.UserMismatch ? await AsUser(null)
-                                : await Winget.InstallAsync(services.Context.Processes, winget, new AppEntry { Id = app.Id, Name = app.Name }, progress, CancellationToken.None);
-                    }
-                    installed = code is { } done && Winget.IsSuccess(done);
-                    row.StateText = installed ? Loc.Instance["Apps_Installed"]
-                        : code is { } failed ? Loc.Instance.Format("Apps_Failed", $"0x{failed:X8}") : Loc.Instance["Apps_UserInstallUnknown"];
+                    var result = await installer.InstallAsync(app, reviewed: false, progress);
+                    installed = result.State == AppInstallState.Installed;
+                    row.StateText = result.Text;
                 }))
                 row.StateText = "";
         }

@@ -36,28 +36,48 @@ public sealed partial class MainViewModel
         set { _settings.ExportStartup = value; _settings.Save(); OnPropertyChanged(); }
     }
 
+    public bool ExportExisting
+    {
+        get => _settings.ExportExisting;
+        set { _settings.ExportExisting = value; _settings.Save(); OnPropertyChanged(); }
+    }
+
+    public bool ExportInstalled
+    {
+        get => _settings.ExportInstalled;
+        set { _settings.ExportInstalled = value; _settings.Save(); OnPropertyChanged(); }
+    }
+
     [RelayCommand]
     private async Task ExportChangesAsync()
     {
         try
         {
-            var facts = _state.Facts;
-            var (apps, serviceTypes, startup) = (ExportApps, ExportServices, ExportStartup);
-            var (file, pcSpecific) = await Task.Run(() => ChangeTransfer.Create(
-                _services.Store.All().Select(b => b.TweakId), ChangeTransfer.Exportable(_state.TweakStates.Concat(_state.DeviceStates)), _services.Catalog,
-                ProgramPriority.Read(_services.Context.Registry), AppInfo.Text, _services.Os.BuildString,
-                apps || serviceTypes || startup ? TransferData.Sections(_services, facts, apps, serviceTypes, startup) : null));
+            var (facts, profile, states) = (_state.Facts, Profile, _state.TweakStates);
+            var parts = new ExportParts(ExportApps, ExportServices, ExportStartup, ExportExisting, ExportInstalled);
+            // winget needs a few seconds for its list: said, or the button looks dead.
+            if (parts.Installed) ShowResult(Loc.Instance["Transfer_ReadingPrograms"]);
+            var winget = parts.Installed ? await Apps.TrustedWingetAsync() : null;
+            var ((file, pcSpecific), content) = await Task.Run(async () =>
+            {
+                var read = await TransferData.SectionsAsync(_services, facts, profile, states, parts, winget);
+                var backedUp = _services.Store.All().Select(b => b.TweakId).ToList();
+                var applied = TransferData.WithDefaults(_services, facts, ChangeTransfer.Exportable(states.Concat(_state.DeviceStates)), backedUp);
+                return (ChangeTransfer.Create(backedUp, applied, _services.Catalog, ProgramPriority.Read(_services.Context.Registry), AppInfo.Text, _services.Os.BuildString,
+                    read.Sections, _settings.Profile), read);
+            });
             if (file.Count == 0)
             {
-                ShowResult(Loc.Instance["Transfer_NothingToExport"]);
+                ShowResult(content.SetOutside > 0 && !parts.Existing ? Loc.Instance.Format("Transfer_NothingButExisting", content.SetOutside) : Loc.Instance["Transfer_NothingToExport"]);
                 return;
             }
             var name = $"Tunero-{Environment.MachineName}-{DateTime.Now:yyyy-MM-dd}{ChangeTransfer.Extension}";
             if (_dialogs.PickSaveFile(name, Loc.Instance["Transfer_FileType"], ChangeTransfer.Extension) is not { } path) return;
             var text = ChangeTransfer.Serialize(file);
             await Task.Run(() => SafeDelete.WriteReplacing(path, text));
-            Log.Info("transfer", "exported", new { tweaks = file.Tweaks.Count, priorities = file.Priorities.Count, apps = file.Apps?.Count, services = file.Services?.Count, startup = file.Startup?.Count, pcSpecific });
-            ShowResult($"{Loc.Instance.Format("Transfer_Exported", file.Count, Path.GetFileName(path), pcSpecific)} {WhereToKeep(path)}", InfoBarSeverity.Success);
+            Log.Info("transfer", "exported", new { tweaks = file.Tweaks.Count, priorities = file.Priorities.Count, apps = file.Apps?.Count, services = file.Services?.Count, startup = file.Startup?.Count, existing = file.Existing?.Count, installed = file.Installed?.Count, pcSpecific });
+            ShowResult(string.Join(" ", ExportNotes(file, content).Prepend(Loc.Instance.Format("Transfer_Exported", file.Count, Path.GetFileName(path), pcSpecific)).Append(WhereToKeep(path))),
+                InfoBarSeverity.Success);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -65,6 +85,18 @@ public sealed partial class MainViewModel
             ShowResult(ex is LinkedFolderException linked ? Loc.Instance.Format("Export_LinkedFolder", linked.Folder) : Loc.Instance.Format("Result_Error", ex.Message),
                 InfoBarSeverity.Error);
         }
+    }
+
+    /// <summary>What the export's line adds about the settings that were on without Tunero, and about the installed programs.</summary>
+    internal static IEnumerable<string> ExportNotes(TransferFile file, ExportContent content)
+    {
+        if (file.Existing is { Count: > 0 } existing)
+        {
+            yield return Loc.Instance.Format("Transfer_WithExisting", existing.Count);
+            if (content.DefaultUnknown > 0) yield return Loc.Instance.Format("Transfer_DefaultUnknown", content.DefaultUnknown);
+        }
+        else if (content.SetOutside > 0) yield return Loc.Instance.Format("Transfer_ExistingLeftOut", content.SetOutside);
+        if (file.Installed is { } installed) yield return Loc.Instance.Format(content.ProgramsPartly ? "Transfer_ProgramsPartly" : "Transfer_Programs", installed.Count);
     }
 
     /// <summary>The file is for the time after a reinstall, which starts with an empty Windows drive: said while it can still be copied.</summary>
@@ -101,33 +133,50 @@ public sealed partial class MainViewModel
 
     private async Task ImportFileAsync(TransferFile file)
     {
-        var profile = Profile;
-        var targets = await Task.Run(() => TransferData.Targets(_services, file, profile));
-        var plan = ChangeTransfer.Plan(file, _services.Catalog, _state.Facts, AppliedIds(), targets);
-        Log.Info("transfer", "import", new { together = plan.Together.Count, oneByOne = plan.OneByOne.Count, apps = plan.Apps.Count, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown });
-        var skipped = Loc.Instance.Format("Transfer_Skipped", plan.AlreadyOn, plan.NotForThisPc, plan.Unknown);
+        var (profile, facts, usage) = (Profile, _state.Facts, _state.Usage.Id);
+        if (file.Installed is { Count: > 0 }) ShowResult(Loc.Instance["Transfer_ReadingPrograms"]);
+        var winget = file.Installed is { Count: > 0 } ? await Apps.TrustedWingetAsync() : null;
+        var states = AppliedIds();
+        var (targets, applied) = await Task.Run(async () => (await TransferData.TargetsAsync(_services, file, profile, winget, usage), TransferData.WithDefaults(_services, facts, states, file.Tweaks)));
+        var plan = ChangeTransfer.Plan(file, _services.Catalog, facts, applied, targets);
+        Log.Info("transfer", "import", new { together = plan.Together.Count, oneByOne = plan.OneByOne.Count, apps = plan.Apps.Count, install = plan.Install.Count, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown });
+        var skipped = plan.Skipped.Count > 0 ? Loc.Instance.Format("Transfer_Skipped", plan.AlreadyOn, plan.NotForThisPc, plan.Unknown) : null;
+        // Also with nothing to apply: the window then names what was left out and why.
+        var checklist = new ImportChecklist(plan, file.Created, ExpertMode);
+        var goOn = _dialogs.PickImport(checklist);
         if (plan.IsEmpty)
         {
-            ShowResult(Loc.Instance["Transfer_Nothing"] + " " + skipped);
+            ShowResult(string.Join(" ", new[] { Loc.Instance["Transfer_Nothing"], skipped }.OfType<string>()));
             return;
         }
+        if (!goOn)
+        {
+            ShowResult(Loc.Instance["Transfer_Cancelled"]);
+            return;
+        }
+        var chosen = checklist.Chosen();
         using var reported = new ReportedResults(Runner);
         // The batch, the changes with their own confirmation and the removed apps are one import in the history.
         using var run = _services.History.BeginRun();
-        var hasSkipped = plan.AlreadyOn + plan.NotForThisPc + plan.Unknown > 0;
-        if (await ImportAsync(Runner, _dialogs, plan, hasSkipped ? skipped : null, () => RemoveImportedAppsAsync(plan.Apps), reported) is not { } line) return;
+        if (await ImportAsync(Runner, chosen, skipped, new ImportSteps(TakeProfile, RemoveImportedAppsAsync, InstallImportedAppsAsync), reported) is not { } line) return;
+        ShowFinishList();
         ShowResult(line.Text, line.Severity);
         ResultShowsChanges = reported.Changed;
     }
 
+    /// <summary>What an import does besides the changes the runner applies; each returns its part of the closing line.</summary>
+    internal sealed record ImportSteps(
+        Func<Optimizer.Core.Profiles.UsageProfile, ResultMessage?> Profile,
+        Func<IReadOnlyList<Optimizer.Core.Debloat.DebloatItem>, Task<ResultMessage?>> RemoveApps,
+        Func<IReadOnlyList<ImportApp>, Task<ResultMessage?>> InstallApps);
+
     /// <summary>
-    /// Runs the import's parts one after the other and returns the one line for all of them: what the runner reported for
-    /// each, the removed apps and what was skipped, with the severity of the worst. The skipped counts alone at the end
-    /// replaced the message that a change had failed. Null when the import stopped at the first part (cancelled, stopped,
-    /// refused): the runner's own message stays.
+    /// Runs the import's parts one after the other, only what was ticked in the checklist, and returns the one line for all of
+    /// them: what the runner reported for each, the profile, the removed and installed apps and what was skipped, with the
+    /// severity of the worst. The skipped counts alone at the end replaced the message that a change had failed. Null when the
+    /// import stopped at the first part (cancelled, stopped, refused): the runner's own message stays.
     /// </summary>
-    internal static async Task<ResultMessage?> ImportAsync(ChangeRunner runner, IDialogs dialogs, ImportPlan plan, string? skipped,
-        Func<Task<ResultMessage?>> removeApps, ReportedResults reported)
+    internal static async Task<ResultMessage?> ImportAsync(ChangeRunner runner, ImportPlan plan, string? skipped, ImportSteps steps, ReportedResults reported)
     {
         if (plan.Together.Count > 0)
         {
@@ -137,16 +186,32 @@ public sealed partial class MainViewModel
             // Cancelled, or stopped in the banner (fewer results than changes): the rest of the import does not follow.
             if (results.Count < plan.Together.Count) return null;
         }
-        if (plan.OneByOne.Count > 0 &&
-            dialogs.Ask(Loc.Instance["Transfer_OneByOneTitle"], Loc.Instance.Format("Transfer_OneByOneText", plan.OneByOne.Count), Loc.Instance["Transfer_OneByOneGo"]))
-        {
-            // Each one with its own confirmation (preview, Expert and anti-cheat warnings); cancelling skips it.
-            foreach (var t in plan.OneByOne) await runner.ApplyAsync(t);
-        }
-        // A removal that was refused or failed reported why itself.
-        if (plan.Apps.Count > 0 && await removeApps() is { } removal) reported.Add(removal.Text, removal.Severity);
+        // Each one with its own confirmation (preview, Expert and anti-cheat warnings); cancelling skips it.
+        foreach (var t in plan.OneByOne) await runner.ApplyAsync(t);
+        if (plan.Profile is { } profile && steps.Profile(profile) is { } taken) reported.Add(taken.Text, taken.Severity);
+        // A removal or an install that was refused reported why itself.
+        if (plan.Apps.Count > 0 && await steps.RemoveApps(plan.Apps) is { } removal) reported.Add(removal.Text, removal.Severity);
+        if (plan.Install.Count > 0 && await steps.InstallApps(plan.Install) is { } installed) reported.Add(installed.Text, installed.Severity);
         if (skipped is not null) reported.Add(skipped);
         return reported.Line;
+    }
+
+    /// <summary>The file's profile, chosen as on the Overview: it rates and recommends, and changes nothing by itself.</summary>
+    private ResultMessage? TakeProfile(Optimizer.Core.Profiles.UsageProfile profile)
+    {
+        if (ProfileOptions.FirstOrDefault(o => o.Id == profile.Id) is not { } option) return null;
+        SelectedProfile = option;
+        return new ResultMessage(Loc.Instance.Format("Transfer_ProfileSet", ProfileName(profile)), InfoBarSeverity.Success);
+    }
+
+    /// <summary>The ticked programs through the run of Install and update, after its question: a download from the internet starts only then.</summary>
+    private async Task<ResultMessage?> InstallImportedAppsAsync(IReadOnlyList<ImportApp> apps)
+    {
+        var text = AppsViewModel.ConfirmText(apps);
+        var foreign = apps.Where(a => !a.Reviewed).Select(a => a.App.Id).ToList();
+        if (foreign.Count > 0) text += "\n\n" + Loc.Instance.Format("Transfer_InstallUnreviewed", string.Join(", ", foreign));
+        if (!_dialogs.Ask(Loc.Instance["Transfer_InstallTitle"], text, Loc.Instance.Format("Apps_InstallSelected", apps.Count), focusPrimary: foreign.Count == 0)) return null;
+        return await Apps.InstallManyAsync(apps);
     }
 
     /// <summary>

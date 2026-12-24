@@ -6,7 +6,11 @@ namespace Optimizer.App.Services;
 internal enum CliHelp { Readme, Contributing }
 
 /// <summary>What a run gets: the switches, the app's services and saved settings, the --log file and the verb's own value.</summary>
-internal sealed record CliRun(App.CliArgs Args, AppServices Services, AppSettings Settings, string? Log, string? Value);
+internal sealed record CliRun(App.CliArgs Args, AppServices Services, AppSettings Settings, string? Log, string? Value)
+{
+    /// <summary>The --log file, as JSON with --json.</summary>
+    public CliLog? Result => Log is null ? null : new CliLog(Log, Args.Has(CommandLineVerbs.Json));
+}
 
 /// <summary>A verb: the start runs it without a window, and its exit code ends the process.</summary>
 /// <param name="TakesValue">The verb needs a value after it (a file); without one it is no verb, and the window opens.</param>
@@ -31,6 +35,8 @@ internal static class CommandLineVerbs
     public const string Log = "--log";
     public const string Profile = "--profile";
     public const string Include = "--include";
+    public const string Allow = "--allow";
+    public const string Json = "--json";
     public const string NoRestorePoint = "--no-restore-point";
 
     public static IReadOnlyList<CliVerb> Verbs { get; } =
@@ -42,13 +48,19 @@ internal static class CommandLineVerbs
         // Developer switch for the VM tests: an install media ISO from a request file (CommandLineMedia).
         new(CommandLineMedia.Switch, true, CliHelp.Contributing,
             r => CommandLineMedia.BuildAsync(r.Value!, r.Log, MediaCommandLineSystem.ForThisPc(r.Services, r.Settings.Theme))),
-        new("--apply", true, CliHelp.Readme, r => CommandLineApply.ApplyAsync(r.Value!, r.Services, r.Log, r.Args.Has(NoRestorePoint))),
+        new("--apply", true, CliHelp.Readme, r => CommandLineApply.ApplyAsync(r.Value!, r.Services, r.Result, r.Args.Has(NoRestorePoint), r.Args.Value(Allow), r.Settings.Profile, id =>
+        {
+            r.Settings.Profile = id;
+            r.Settings.Save();
+        })),
+        new("--plan", true, CliHelp.Readme, r => CommandLineApply.PlanAsync(r.Value!, r.Services, r.Result, r.Args.Value(Allow), r.Settings.Profile), HoldsSignOut: false),
+        new("--status", false, CliHelp.Readme, r => CommandLineApply.StatusAsync(r.Services, r.Result), HoldsSignOut: false),
         new("--apply-recommended", false, CliHelp.Readme,
-            r => CommandLineApply.ApplyRecommendedAsync(r.Services, r.Args.Value(Profile), r.Settings.Profile, r.Settings.IgnoredFindings, r.Settings.IgnoredTweaks, r.Log, r.Args.Has(NoRestorePoint),
+            r => CommandLineApply.ApplyRecommendedAsync(r.Services, r.Args.Value(Profile), r.Settings.Profile, r.Settings.IgnoredFindings, r.Settings.IgnoredTweaks, r.Result, r.Args.Has(NoRestorePoint),
                 r.Settings.IgnoredSteps)),
-        new("--export", true, CliHelp.Readme, r => CommandLineApply.ExportAsync(r.Value!, r.Services, r.Log, r.Args.Value(Include)), HoldsSignOut: false),
-        new(Optimizer.Core.Tweaks.ReapplyTask.Argument, false, CliHelp.Readme, r => CommandLineApply.ReapplyAsync(r.Services, r.Log), HoldsSignOut: false),
-        new("--undo-all", false, CliHelp.Readme, r => CommandLineApply.UndoAllAsync(r.Services, r.Log)),
+        new("--export", true, CliHelp.Readme, r => CommandLineApply.ExportAsync(r.Value!, r.Services, r.Result, r.Args.Value(Include), r.Settings.Profile), HoldsSignOut: false),
+        new(Optimizer.Core.Tweaks.ReapplyTask.Argument, false, CliHelp.Readme, r => CommandLineApply.ReapplyAsync(r.Services, r.Result), HoldsSignOut: false),
+        new("--undo-all", false, CliHelp.Readme, r => CommandLineApply.UndoAllAsync(r.Services, r.Result)),
     ];
 
     /// <summary>The switches README explains with the verbs.</summary>
@@ -56,10 +68,12 @@ internal static class CommandLineVerbs
     [
         new(Profile, true, CliHelp.Readme),
         new(Include, true, CliHelp.Readme),
+        new(Allow, true, CliHelp.Readme),
         new(SingleInstance.Uninstall, false, CliHelp.Readme),
         new(NoRestorePoint, false, CliHelp.Readme),
         new(Optimizer.Core.Tweaks.ReapplyTask.AccountArgument, true, CliHelp.Readme),
         new(Log, true, CliHelp.Readme),
+        new(Json, false, CliHelp.Readme),
     ];
 
     /// <summary>The verb this start runs, or null for a start with the window.</summary>

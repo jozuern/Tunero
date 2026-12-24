@@ -908,6 +908,16 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Apps_Failed" xml:space="preserve">
     <value>Install failed (winget code {0}).</value>
   </data>
+  <data name="Apps_NotStarted" xml:space="preserve"><value>Not started</value></data>
+  <data name="Apps_InstallSelected" xml:space="preserve"><value>Install selected ({0})</value></data>
+  <data name="Apps_SelectionHint" xml:space="preserve"><value>One question, then one after the other.</value></data>
+  <data name="Apps_InstallManyTitle" xml:space="preserve"><value>Install the selected apps?</value></data>
+  <data name="Apps_InstallManyText" xml:space="preserve"><value>winget downloads and installs one after the other: {0}. You can stop after any app.</value></data>
+  <data name="Apps_InstallManyUser" xml:space="preserve"><value>Only for your account: {0}.</value></data>
+  <data name="Apps_ManyInstalled" xml:space="preserve"><value>Installed: {0}.</value></data>
+  <data name="Apps_ManyFailed" xml:space="preserve"><value>Not installed, with the winget code: {0}.</value></data>
+  <data name="Apps_ManyNoAnswer" xml:space="preserve"><value>winget did not report back for your account: {0}. Select Refresh to see whether they are there.</value></data>
+  <data name="Apps_ManyNotStarted" xml:space="preserve"><value>Stopped before: {0}.</value></data>
   <data name="Drv_Title" xml:space="preserve">
     <value>Drivers</value>
   </data>
@@ -2123,36 +2133,106 @@ Other versions: {1}</value></data>
   <data name="Cleanup_Nothing" xml:space="preserve"><value>Empty</value></data>
   <data name="Settings_Hint" xml:space="preserve"><value>Language, theme, Expert mode, optional online features and diagnostics.</value></data>
   <data name="Changes_Transfer" xml:space="preserve"><value>Move to another PC</value></data>
-  <data name="Changes_TransferText" xml:space="preserve"><value>Save your tweaks to a file and apply them on another PC or after reinstalling Windows.</value></data>
+  <data name="Changes_TransferText" xml:space="preserve"><value>Save your tweaks, and your list of installed apps if you like, to a file for another PC or for after reinstalling Windows.</value></data>
   <data name="Changes_TransferMore" xml:space="preserve"><value>The export also saves your program start priorities. Device settings stay with this PC; removed apps, service start types and startup entries go along only when you choose them here.</value></data>
   <data name="NewUsers_Title" xml:space="preserve"><value>New accounts on this PC</value></data>
   <data name="NewUsers_Text" xml:space="preserve"><value>Copies the tweaks you applied for your account to accounts created later on this PC, if those tweaks only change registry values (Explorer, taskbar, privacy and others). Existing accounts keep their settings. You can undo this on this page.</value></data>
   <data name="NewUsers_Copy" xml:space="preserve"><value>Copy to new accounts</value></data>
   <data name="NewUsers_Nothing" xml:space="preserve"><value>None of the applied tweaks can go to new accounts: apply tweaks for your account first (Explorer, taskbar, privacy).</value></data>
+  <data name="PassOn_Title" xml:space="preserve"><value>Pass this PC on</value></data>
+  <data name="PassOn_Hint" xml:space="preserve"><value>Selling it or giving it away: Cleanup does not remove your personal data, Windows' own reset does. Tunero deletes nothing here.</value></data>
+  <data name="PassOn_Export" xml:space="preserve"><value>Save what the next PC should have</value></data>
+  <data name="PassOn_ExportHint" xml:space="preserve"><value>Export takes your tweaks along, and the list of installed apps when you tick it above.</value></data>
+  <data name="PassOn_Files" xml:space="preserve"><value>Copy your files to another drive or the cloud</value></data>
+  <data name="PassOn_FilesHint" xml:space="preserve"><value>Storage shows where the large folders are. Think of game saves, browser passwords and license keys too.</value></data>
+  <data name="PassOn_OpenStorage" xml:space="preserve"><value>Open Storage</value></data>
+  <data name="PassOn_Reset" xml:space="preserve"><value>Reset Windows and remove everything</value></data>
+  <data name="PassOn_ResetHint" xml:space="preserve"><value>In Windows Settings under Recovery, choose Reset PC and then Remove everything. Clean data also cleans the drive, which takes longer; Microsoft says it is made for private use and not to the standards of government and industry. The reset removes the tweaks as well.</value></data>
+  <data name="PassOn_OpenReset" xml:space="preserve"><value>Open Windows' reset</value></data>
+  <data name="PassOn_Account" xml:space="preserve"><value>Remove the PC from your Microsoft account</value></data>
+  <data name="PassOn_AccountHint" xml:space="preserve"><value>Only if you signed in with one: under Devices, choose the PC, then More actions and Remove.</value></data>
+  <data name="PassOn_OpenDevices" xml:space="preserve"><value>Open my devices</value></data>
+  <data name="PassOn_Keep" xml:space="preserve"><value>Windows stays as it is, for example in the family?</value></data>
+  <data name="PassOn_KeepHint" xml:space="preserve"><value>Then undo what the next person should not take over: each change in the list on this page, or all of them with Undo all at the top.</value></data>
   <data name="Changes_ExportAlso" xml:space="preserve"><value>Also include in the export</value></data>
   <data name="Changes_ExportApps" xml:space="preserve"><value>Removed apps</value></data>
   <data name="Changes_ExportServices" xml:space="preserve"><value>Service start types</value></data>
   <data name="Changes_ExportStartup" xml:space="preserve"><value>Startup entries turned off</value></data>
+  <data name="Changes_ExportExisting" xml:space="preserve"><value>Settings that were already set</value></data>
+  <data name="Changes_ExportInstalled" xml:space="preserve"><value>Installed apps</value></data>
   <data name="Changes_ExportAlsoHint" xml:space="preserve"><value>On import, Tunero asks before it removes apps, because removing cannot be undone. It changes a service's start type only where Services &amp; tasks allows it on that PC, and turns off only startup entries that exist there.</value></data>
+  <data name="Changes_ExportExistingHint" xml:space="preserve"><value>Already set: tweaks this PC has although Tunero did not set them. What equals the Windows default stays out. Installed apps: those winget can install, saved by their id only. The import lists them and installs only what you tick.</value></data>
+  <data name="Finish_Title" xml:space="preserve"><value>Finish setting up this PC</value></data>
+  <data name="Finish_Text" xml:space="preserve"><value>This is what is left on this PC, in the order that saves you work.</value></data>
+  <data name="Finish_AllDone" xml:space="preserve"><value>The scan sees nothing left to do on this PC.</value></data>
+  <data name="Finish_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Finish_Restart" xml:space="preserve"><value>Restart Windows: {0} of the changes take effect after it</value></data>
+  <data name="Finish_NoRestart" xml:space="preserve"><value>No change waits for a restart</value></data>
+  <data name="Finish_Drivers" xml:space="preserve"><value>Check the drivers and update your apps</value></data>
+  <data name="Finish_Problems" xml:space="preserve"><value>Solve what the scan found: {0}</value></data>
+  <data name="Finish_NoProblems" xml:space="preserve"><value>The scan found no problems</value></data>
+  <data name="Finish_Recommended" xml:space="preserve"><value>Look at what else is recommended for this PC: {0}</value></data>
+  <data name="Finish_NoRecommended" xml:space="preserve"><value>Nothing more is recommended for this PC</value></data>
+  <data name="Finish_OpenApps" xml:space="preserve"><value>Open Install &amp; update</value></data>
+  <data name="Finish_OpenOverview" xml:space="preserve"><value>Open the Overview</value></data>
+  <data name="Finish_Close" xml:space="preserve"><value>Close this list</value></data>
   <data name="Transfer_AppsTitle" xml:space="preserve"><value>Remove the apps from the file?</value></data>
   <data name="Transfer_AppsText" xml:space="preserve"><value>Apps the file lists as removed that are on this PC ({0}): {1}. Removing cannot be undone in Tunero; apps the Microsoft Store still offers can be installed from there again.</value></data>
   <data name="Transfer_AppsRemoved" xml:space="preserve"><value>Apps removed: {0}.</value></data>
+  <data name="Transfer_ProfileSet" xml:space="preserve"><value>Usage profile: {0}.</value></data>
+  <data name="Transfer_InstallTitle" xml:space="preserve"><value>Install the apps from the file?</value></data>
+  <data name="Transfer_InstallUnreviewed" xml:space="preserve"><value>Not reviewed by Tunero, by their winget id: {0}. Install them only if you trust their makers.</value></data>
   <data name="Changes_Export" xml:space="preserve"><value>Export</value></data>
   <data name="Changes_Import" xml:space="preserve"><value>Import</value></data>
   <data name="Transfer_FileType" xml:space="preserve"><value>Tunero changes</value></data>
   <data name="Transfer_NothingToExport" xml:space="preserve"><value>Nothing to export: no catalog tweak or start priority made with Tunero is applied.</value></data>
+  <data name="Transfer_NothingButExisting" xml:space="preserve"><value>Tunero has changed nothing here, but this PC has settings that were already set without it: {0}. Tick “Settings that were already set” below Export to save them.</value></data>
   <data name="Transfer_Exported" xml:space="preserve"><value>Changes saved: {0}, in {1}. Changes for this PC only, not included: {2}.</value></data>
+  <data name="Transfer_WithExisting" xml:space="preserve"><value>Of these, already set without Tunero: {0}.</value></data>
+  <data name="Transfer_DefaultUnknown" xml:space="preserve"><value>For {0} of them no source names the Windows default, so they may be how Windows came.</value></data>
+  <data name="Transfer_ExistingLeftOut" xml:space="preserve"><value>Already set without Tunero, not included: {0}. Tick “Settings that were already set” below Export to take them along.</value></data>
+  <data name="Transfer_Programs" xml:space="preserve"><value>Installed apps in the file: {0}.</value></data>
+  <data name="Transfer_ProgramsPartly" xml:space="preserve"><value>Installed apps in the file: {0}, only those on Tunero's own list, because winget could not list the others.</value></data>
+  <data name="Transfer_ReadingPrograms" xml:space="preserve"><value>Reading which installed programs winget knows</value></data>
   <data name="Transfer_KeepWindowsDrive" xml:space="preserve"><value>A reinstall of Windows can erase this file, because it is on the Windows drive: copy it to a USB stick, another PC or cloud storage.</value></data>
   <data name="Transfer_KeepOther" xml:space="preserve"><value>To have it after a reinstall of Windows, do not erase drive {0} in Windows Setup.</value></data>
   <data name="Transfer_Invalid" xml:space="preserve"><value>This file is not a Tunero changes file, it is damaged, or it comes from a newer version.</value></data>
   <data name="Transfer_Nothing" xml:space="preserve"><value>Nothing to apply from this file.</value></data>
+  <data name="Transfer_Cancelled" xml:space="preserve"><value>Import cancelled. Nothing was changed.</value></data>
   <data name="Transfer_Skipped" xml:space="preserve"><value>Skipped: {0} already set, {1} not for this PC, {2} unknown to this version.</value></data>
   <data name="Transfer_Title" xml:space="preserve"><value>Import changes</value></data>
   <data name="Transfer_Intro" xml:space="preserve"><value>Applies the changes from the file that fit this PC and are not applied yet. Each one is backed up first and can be undone on this page.</value></data>
   <data name="Transfer_LaterOneByOne" xml:space="preserve"><value>Changes that need their own confirmation come after this: {0}.</value></data>
-  <data name="Transfer_OneByOneTitle" xml:space="preserve"><value>More changes from the file</value></data>
-  <data name="Transfer_OneByOneText" xml:space="preserve"><value>Changes in the file that are previews, Expert changes or can affect anti-cheats: {0}. Each one shows its own confirmation; cancel one to skip it.</value></data>
-  <data name="Transfer_OneByOneGo" xml:space="preserve"><value>Show them</value></data>
+  <data name="Import_Title" xml:space="preserve"><value>Import: what to take over</value></data>
+  <data name="Import_Intro" xml:space="preserve"><value>This is what the file would do on this PC. Untick what you do not want. The next step shows every value before anything changes.</value></data>
+  <data name="Import_IntroFrom" xml:space="preserve"><value>This is what the file from {0} would do on this PC. Untick what you do not want. The next step shows every value before anything changes.</value></data>
+  <data name="Import_Empty" xml:space="preserve"><value>This file has nothing left to do on this PC.</value></data>
+  <data name="Import_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Import_Count" xml:space="preserve"><value>Ticked: {0} of {1}</value></data>
+  <data name="Import_Profile" xml:space="preserve"><value>Usage profile</value></data>
+  <data name="Import_ProfileHint" xml:space="preserve"><value>Decides what Tunero recommends here. It changes nothing in Windows by itself.</value></data>
+  <data name="Import_Changes" xml:space="preserve"><value>Changes made with Tunero</value></data>
+  <data name="Import_Existing" xml:space="preserve"><value>Settings that were already set on the other PC</value></data>
+  <data name="Import_ExistingHint" xml:space="preserve"><value>Not set by Tunero there, and different from the Windows default where that is known.</value></data>
+  <data name="Import_Own" xml:space="preserve"><value>Changes with their own confirmation</value></data>
+  <data name="Import_OwnHint" xml:space="preserve"><value>Previews, Expert changes and changes that can affect anti-cheat. Each one you tick is asked for on its own.</value></data>
+  <data name="Import_ExpertOff" xml:space="preserve"><value>Needs Expert mode (Settings)</value></data>
+  <data name="Import_Install" xml:space="preserve"><value>Apps to install</value></data>
+  <data name="Import_InstallHint" xml:space="preserve"><value>From Tunero's reviewed list, downloaded with winget after a question.</value></data>
+  <data name="Import_Unreviewed" xml:space="preserve"><value>More apps from winget, not reviewed</value></data>
+  <data name="Import_UnreviewedHint" xml:space="preserve"><value>Tunero knows only their winget id. Tick one only if you recognize it and trust its maker.</value></data>
+  <data name="Import_Remove" xml:space="preserve"><value>Apps to remove</value></data>
+  <data name="Import_RemoveHint" xml:space="preserve"><value>Removed on the other PC, still here. Tunero asks once more, because removing cannot be undone.</value></data>
+  <data name="Import_Skipped" xml:space="preserve"><value>Left out ({0})</value></data>
+  <data name="Import_Why_AlreadySet" xml:space="preserve"><value>Already set on this PC.</value></data>
+  <data name="Import_Why_Installed" xml:space="preserve"><value>Already installed.</value></data>
+  <data name="Import_Why_NotForThisPc" xml:space="preserve"><value>Does not apply to this PC.</value></data>
+  <data name="Import_Why_NoApp" xml:space="preserve"><value>This PC does not have the app.</value></data>
+  <data name="Import_Why_NoService" xml:space="preserve"><value>This PC does not have the service.</value></data>
+  <data name="Import_Why_NoEntry" xml:space="preserve"><value>This PC does not have the startup entry.</value></data>
+  <data name="Import_Why_NotAllowed" xml:space="preserve"><value>Tunero does not change this on this PC.</value></data>
+  <data name="Import_Why_Unknown" xml:space="preserve"><value>This version of Tunero does not know it.</value></data>
+  <data name="Import_Why_NoWinget" xml:space="preserve"><value>winget is missing on this PC, so Tunero cannot install it.</value></data>
   <data name="Settings_Uninstall" xml:space="preserve"><value>Uninstall</value></data>
   <data name="Uninstall_Setting" xml:space="preserve"><value>Remove Tunero from this PC</value></data>
   <data name="Uninstall_Hint" xml:space="preserve"><value>Offers to undo its changes first, then deletes Tunero, its data folder with backups and logs, its Start menu entry and its scheduled task.</value></data>
@@ -2494,6 +2574,19 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Apps_NoUpdates" xml:space="preserve"><value>winget has no updates for the installed apps.</value></data>
   <data name="Apps_UpdatesFound" xml:space="preserve"><value>Updates available: {0}, of them in this list: {1}. Update all apps installs all of them.</value></data>
   <data name="Apps_UpdateAvailable" xml:space="preserve"><value>Update: {0} to {1}</value></data>
+  <data name="Apps_UpgradesTitle" xml:space="preserve"><value>Updates from winget</value></data>
+  <data name="Apps_UpgradesSummary" xml:space="preserve"><value>Available: {0}, left out for good: {1}</value></data>
+  <data name="Apps_UpgradesHint" xml:space="preserve"><value>Update all apps installs these. A program you leave out stays at its version until you take it back: winget keeps that as a pin, which also counts in a terminal and stays when you remove Tunero. The program can still update itself.</value></data>
+  <data name="Apps_UpgradeMeta" xml:space="preserve"><value>{0}, {1} to {2}</value></data>
+  <data name="Apps_LeaveOut" xml:space="preserve"><value>Leave out for good</value></data>
+  <data name="Apps_LeaveOutName" xml:space="preserve"><value>Leave {0} out of Update all for good</value></data>
+  <data name="Apps_LeaveOutOtherAdmin" xml:space="preserve"><value>Tunero runs under another administrator account here. winget keeps what is left out per account, so it cannot be set for yours.</value></data>
+  <data name="Apps_LeftOutTitle" xml:space="preserve"><value>Not updated</value></data>
+  <data name="Apps_TakeBack" xml:space="preserve"><value>Update again</value></data>
+  <data name="Apps_TakeBackName" xml:space="preserve"><value>Update {0} again with Update all</value></data>
+  <data name="Apps_LeftOutDone" xml:space="preserve"><value>Update all apps leaves out {0} from now on. The way back is under Updates from winget.</value></data>
+  <data name="Apps_TakenBack" xml:space="preserve"><value>Update all apps updates {0} again.</value></data>
+  <data name="Apps_PinFailed" xml:space="preserve"><value>winget did not change this for {0} (winget code {1}).</value></data>
   <!-- 4a -->
   <data name="Cli_NotElevated" xml:space="preserve"><value>Tunero needs administrator rights to change or undo anything.</value></data>
   <data name="Cli_Busy" xml:space="preserve"><value>Another Tunero window or command line run was changing this PC for 5 minutes, so nothing was changed. Run the command again when it has finished.</value></data>
@@ -2516,7 +2609,20 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Cli_ReapplySummary" xml:space="preserve"><value>Applied again: {0}. Failed: {1}.</value></data>
   <data name="Cli_AccountNotSignedIn" xml:space="preserve"><value>The account this run works for is not signed in, so nothing was applied again.</value></data>
   <data name="Cli_UnknownSection" xml:space="preserve"><value>--include does not know "{0}", so nothing was exported. Parts: {1}</value></data>
+  <data name="Cli_UnknownAllow" xml:space="preserve"><value>--allow does not know "{0}", so nothing was done. Values: {1}</value></data>
+  <data name="Cli_ExistingLeftOut" xml:space="preserve"><value>Already set without Tunero, not in the file: {0}. --include existing adds them.</value></data>
   <data name="Cli_AppsInApp" xml:space="preserve"><value>Removed apps in the file, not removed here because removing cannot be undone (Import in the app asks for them): {0}</value></data>
+  <data name="Cli_InstallInApp" xml:space="preserve"><value>Apps to install in the file, by their winget id. They are not installed here (Import in the app asks for them): {0}</value></data>
+  <data name="Cli_AppRemoved" xml:space="preserve"><value>Removed because of --allow: {0}</value></data>
+  <data name="Cli_AppNotRemoved" xml:space="preserve"><value>Not removed: {0}. {1}</value></data>
+  <data name="Cli_AllowedBySwitch" xml:space="preserve"><value>Applied because of --allow: {0} ({1})</value></data>
+  <data name="Cli_WouldApply" xml:space="preserve"><value>Would apply: {0}</value></data>
+  <data name="Cli_WouldRemove" xml:space="preserve"><value>Would remove: {0}</value></data>
+  <data name="Cli_WouldSetProfile" xml:space="preserve"><value>Would save the usage profile: {0}</value></data>
+  <data name="Cli_Skipped" xml:space="preserve"><value>Left out: {0}. {1}</value></data>
+  <data name="Cli_PlanSummary" xml:space="preserve"><value>Nothing was changed. Would be done: {0}. Left for the app: {1}. Left out: {2}.</value></data>
+  <data name="Cli_StatusLine" xml:space="preserve"><value>{0}: {1} ({2})</value></data>
+  <data name="Cli_StatusSummary" xml:space="preserve"><value>Tweaks: {0}. Set on this PC: {1}. Changed by Tunero: {2}.</value></data>
   <data name="Cli_ExitCode" xml:space="preserve"><value>Exit code: {0}</value></data>
   <data name="Crash_Title" xml:space="preserve"><value>Report the error?</value></data>
   <data name="Crash_Text" xml:space="preserve"><value>Tunero ran into an unexpected error. A report helps to fix it: it opens on GitHub, filled in with the app version, the Windows build and the error details, without your user or computer name. Nothing is sent until you submit it there (you need a GitHub account).</value></data>
@@ -2720,6 +2826,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Work_Uninstall" xml:space="preserve"><value>Uninstalling programs</value></data>
   <data name="Work_UninstallName" xml:space="preserve"><value>Uninstalling {0}</value></data>
   <data name="Work_UpdateApps" xml:space="preserve"><value>Updating apps</value></data>
+  <data name="Work_InstallApps" xml:space="preserve"><value>Installing apps</value></data>
   <data name="Work_StorageScan" xml:space="preserve"><value>Analyzing storage</value></data>
   <data name="Work_StorageScanOf" xml:space="preserve"><value>Analyzing {0} (drive {1} of {2})</value></data>
   <data name="Work_Sfc" xml:space="preserve"><value>Checking system files (SFC)</value></data>
@@ -2983,6 +3090,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Media_Field_allowUnsupported" xml:space="preserve"><value>Allow unsupported PCs</value></data>
   <data name="Media_Field_output" xml:space="preserve"><value>ISO file</value></data>
   <data name="Media_Field_installApps" xml:space="preserve"><value>Apps to install</value></data>
+  <data name="Media_Field_applyChanges" xml:space="preserve"><value>Your own changes</value></data>
   <data name="Media_Field_removeUnreviewed" xml:space="preserve"><value>Other apps to remove</value></data>
   <data name="Media_Field_compression" xml:space="preserve"><value>Install image</value></data>
   <data name="Media_IsoFacts" xml:space="preserve"><value>Windows, build {0}, {1}, {2}</value></data>
@@ -2991,6 +3099,8 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Media_SetupSummaryNothing" xml:space="preserve"><value>No account name yet</value></data>
   <data name="Media_FirstSignInTitle" xml:space="preserve"><value>Setting up this PC with the {0} profile</value></data>
   <data name="Media_FirstSignInDone" xml:space="preserve"><value>Tunero set up this PC with the {0} profile. Applied: {1}. Failed: {2}. Not applied: {3} (changes that need their own confirmation are on the Overview). Each change can be undone here. No restore point was made, since this Windows installation is new.</value></data>
+  <data name="Media_FirstSignInOwn" xml:space="preserve"><value>Own changes from the install media among them: {0}.</value></data>
+  <data name="Media_FirstSignInOwnOnly" xml:space="preserve"><value>The profile chosen for the install media, {0}, is not available on this PC. Your own changes: applied {1}, failed {2}, not applied {3}. Choose a profile on the Overview and apply its recommendations there.</value></data>
   <data name="Media_FirstSignInNoProfile" xml:space="preserve"><value>The profile chosen for the install media, {0}, is not available on this PC, so Tunero changed nothing. Choose a profile on the Overview and apply its recommendations there.</value></data>
   <data name="Media_FirstSignInScanFailed" xml:space="preserve"><value>The scan of this PC failed, so Tunero changed nothing. Scan again, then apply the recommendations on the Overview.</value></data>
   <data name="Media_FirstSignInBusy" xml:space="preserve"><value>Another change was running, so Tunero changed nothing at this first sign-in. When it has finished, use Apply recommended on the Overview.</value></data>
@@ -3001,6 +3111,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Apps_UpdateAllScoop" xml:space="preserve"><value>Scoop updates itself and then every app in a window of its own, without administrator rights.</value></data>
   <data name="Apps_UpdateAllStore" xml:space="preserve"><value>The Microsoft Store opens its page for updates; select Get updates there.</value></data>
   <data name="Apps_UpdateAllRestart" xml:space="preserve"><value>Programs that are open may need a restart.</value></data>
+  <data name="Apps_UpdateAllLeftOut" xml:space="preserve"><value>Left out for good, as you chose: {0}.</value></data>
   <data name="Apps_ChocoDone" xml:space="preserve"><value>Chocolatey finished updating.</value></data>
   <data name="Apps_ChocoUpdateFailed" xml:space="preserve"><value>Chocolatey update failed (code {0}).</value></data>
   <data name="Apps_ScoopStarted" xml:space="preserve"><value>Scoop is updating in a window of its own, as your account.</value></data>
@@ -3058,6 +3169,19 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Media_InstallSummary" xml:space="preserve">
     <value>Apps to install: {0}</value>
   </data>
+  <data name="Media_TickInstalled" xml:space="preserve"><value>Tick what is installed here</value></data>
+  <data name="Media_InstalledTicked" xml:space="preserve"><value>Ticked because this PC has them: {0}. Apps that are not on this list are not on the ISO.</value></data>
+  <data name="Media_InstalledNone" xml:space="preserve"><value>None of the apps on this list was found on this PC.</value></data>
+  <data name="Media_OwnTitle" xml:space="preserve"><value>Take your own changes along</value></data>
+  <data name="Media_OwnText" xml:space="preserve"><value>At the first sign-in, Tunero applies the changes you tick together with the profile. Only their names go onto the ISO, and each one can be undone on the new PC. Previews, Expert changes and changes that can affect anti-cheat stay out: nobody could confirm them there.</value></data>
+  <data name="Media_OwnTakeHere" xml:space="preserve"><value>Take from this PC</value></data>
+  <data name="Media_OwnTakeFile" xml:space="preserve"><value>Take from a changes file</value></data>
+  <data name="Media_OwnList" xml:space="preserve"><value>Changes</value></data>
+  <data name="Media_OwnSummary" xml:space="preserve"><value>Changes: {0}</value></data>
+  <data name="Media_OwnNoneHere" xml:space="preserve"><value>Tunero has changed nothing on this PC yet.</value></data>
+  <data name="Media_OwnFromHere" xml:space="preserve"><value>Taken from this PC: {0}.</value></data>
+  <data name="Media_OwnFromFile" xml:space="preserve"><value>Taken from {1}: {0}.</value></data>
+  <data name="Media_OwnLeftOut" xml:space="preserve"><value>Left out: {0}. They need their own confirmation, belong to one PC only or are unknown to this version. Import the changes file on the new PC to be asked for them.</value></data>
   <data name="Media_ExpertTitle" xml:space="preserve">
     <value>Risky options</value>
   </data>
@@ -3108,6 +3232,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Media_Summary_Unreviewed" xml:space="preserve"><value>unreviewed apps to remove: {0}</value></data>
   <data name="Media_Summary_Account" xml:space="preserve"><value>account {0}</value></data>
   <data name="Media_Summary_Profile" xml:space="preserve"><value>profile {0}</value></data>
+  <data name="Media_Summary_Own" xml:space="preserve"><value>own changes: {0}</value></data>
   <data name="Media_Summary_Install" xml:space="preserve"><value>apps to install: {0}</value></data>
   <data name="Media_Summary_Smaller" xml:space="preserve"><value>smaller ISO</value></data>
   <data name="Media_Summary_Unsupported" xml:space="preserve"><value>allow unsupported PCs</value></data>

@@ -2,7 +2,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Optimizer.Core.Actions;
+using Optimizer.Core.Apps;
 using Optimizer.Core.Debloat;
+using Optimizer.Core.Profiles;
 using Optimizer.Core.Services;
 using Optimizer.Core.Startup;
 using Optimizer.Core.Tools;
@@ -30,7 +32,10 @@ public sealed record TransferStartup(StartupKind Kind, string Name);
 /// findings and NVIDIA profiles belong to one PC and are left out. Three sections are opt-in when exporting: reviewed
 /// apps that were removed (by their name in the app list; removing cannot be undone, so the import asks for them on
 /// their own), service start types (applied only where the target's rules allow that change) and startup entries that
-/// were turned off (by kind and name, only entries the target has). Older versions skip these sections.
+/// were turned off (by kind and name, only entries the target has). Two more are opt-in since 2.0: settings that were on
+/// without a change of Tunero (<see cref="Existing"/>, catalog ids like <see cref="Tweaks"/>) and installed programs
+/// (<see cref="Installed"/>, ids of the winget repository and nothing else: no name, no download address, no command).
+/// Older versions skip the sections they do not know, so the format stays 1.
 /// </summary>
 public sealed record TransferFile(
     string Kind,
@@ -50,15 +55,75 @@ public sealed record TransferFile(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<TransferStartup>? Startup { get; init; }
 
+    /// <summary>Catalog tweaks that were on without a change of Tunero (<see cref="ChangeTransfer.SetOutside"/>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Existing { get; init; }
+
+    /// <summary>Ids of installed programs in the winget repository. <see cref="Apps"/> are the removed ones.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? Installed { get; init; }
+
+    /// <summary>The usage profile chosen on that PC, by its id.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Profile { get; init; }
+
+    /// <summary>What the file holds, without the profile: a file with nothing else has nothing to move.</summary>
     [JsonIgnore]
-    public int Count => Tweaks.Count + Priorities.Count + (Apps?.Count ?? 0) + (Services?.Count ?? 0) + (Startup?.Count ?? 0);
+    public int Count => Tweaks.Count + Priorities.Count + (Apps?.Count ?? 0) + (Services?.Count ?? 0) + (Startup?.Count ?? 0) + (Existing?.Count ?? 0) + (Installed?.Count ?? 0);
 }
 
 /// <summary>The opt-in sections chosen for an export (null: not chosen).</summary>
-public sealed record ExportSections(IReadOnlyList<string>? Apps = null, IReadOnlyList<TransferService>? Services = null, IReadOnlyList<TransferStartup>? Startup = null);
+public sealed record ExportSections(IReadOnlyList<string>? Apps = null, IReadOnlyList<TransferService>? Services = null, IReadOnlyList<TransferStartup>? Startup = null)
+{
+    public IReadOnlyList<string>? Existing { get; init; }
+    public IReadOnlyList<string>? Installed { get; init; }
+}
 
 /// <summary>What the target PC has, read only when the file brings a section: its services, startup entries and the reviewed apps it could remove.</summary>
-public sealed record TransferTargets(IReadOnlyList<ServiceRow>? Services, IReadOnlyList<StartupEntry>? Startup, IReadOnlyList<DebloatItem>? Apps);
+public sealed record TransferTargets(IReadOnlyList<ServiceRow>? Services, IReadOnlyList<StartupEntry>? Startup, IReadOnlyList<DebloatItem>? Apps)
+{
+    /// <summary>The app list of Install and update: what the file names from it was reviewed, everything else was not.</summary>
+    public AppCatalog? AppList { get; init; }
+
+    /// <summary>Ids of the installed programs as winget and the app list see them; null when this PC has no winget to install with.</summary>
+    public IReadOnlySet<string>? InstalledIds { get; init; }
+
+    public ProfileCatalog? Profiles { get; init; }
+
+    /// <summary>The profile chosen on this PC.</summary>
+    public string? CurrentProfile { get; init; }
+}
+
+/// <summary>Why an import leaves an entry of the file out.</summary>
+public enum SkipReason
+{
+    AlreadySet,
+    /// <summary>The change does not apply to this PC (<see cref="SkippedEntry.WhyNot"/> says why).</summary>
+    NotForThisPc,
+    /// <summary>This PC has no such service, startup entry or app.</summary>
+    NotOnThisPc,
+    /// <summary>This PC has it, and Tunero's rules do not allow the change here.</summary>
+    NotAllowed,
+    /// <summary>This version does not know the id.</summary>
+    Unknown,
+    /// <summary>winget is missing, so nothing can be installed.</summary>
+    NoWinget,
+}
+
+/// <summary>What an entry of the file is about.</summary>
+public enum TransferPart { Change, Priority, Service, Startup, RemovedApp, InstalledApp, Profile }
+
+/// <summary>An entry an import leaves out, by name. <paramref name="Name"/> is the file's own text where this PC has no name for it.</summary>
+public sealed record SkippedEntry(TransferPart Part, string Name, SkipReason Reason)
+{
+    /// <summary>The change, when this version knows it: its title is the name to show.</summary>
+    public TweakDefinition? Tweak { get; init; }
+
+    public NotApplicableReason? WhyNot { get; init; }
+}
+
+/// <summary>A program to install. Not <paramref name="Reviewed"/>: only its id is known, it is not on the app list.</summary>
+public sealed record ImportApp(AppEntry App, bool Reviewed);
 
 /// <summary>What an import would do on this PC.</summary>
 public sealed record ImportPlan(
@@ -71,7 +136,19 @@ public sealed record ImportPlan(
     /// <summary>Reviewed apps the file lists as removed that this PC has and may remove: the import asks for them on their own.</summary>
     public IReadOnlyList<DebloatItem> Apps { get; init; } = [];
 
-    public bool IsEmpty => Together.Count == 0 && OneByOne.Count == 0 && Apps.Count == 0;
+    /// <summary>Programs of the file that this PC does not have.</summary>
+    public IReadOnlyList<ImportApp> Install { get; init; } = [];
+
+    /// <summary>The file's profile, when this PC offers it and has another one chosen.</summary>
+    public UsageProfile? Profile { get; init; }
+
+    /// <summary>The changes that were on in the other PC without Tunero, by id: listed apart.</summary>
+    public IReadOnlySet<string> Existing { get; init; } = new HashSet<string>();
+
+    /// <summary>What is left out, by name and reason; the three counts sum it up.</summary>
+    public IReadOnlyList<SkippedEntry> Skipped { get; init; } = [];
+
+    public bool IsEmpty => Together.Count == 0 && OneByOne.Count == 0 && Apps.Count == 0 && Install.Count == 0 && Profile is null;
 }
 
 public static partial class ChangeTransfer
@@ -114,19 +191,50 @@ public static partial class ChangeTransfer
         states.Where(s => s.State is TweakState.Applied or TweakState.PendingRestart or TweakState.Partial).Select(s => s.Tweak.Id).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>
+    /// The settings that are on although Tunero has no change to undo for them: set in Windows, by a script or by another
+    /// tool. One that only reads as on because Windows ships it that way is left out (<paramref name="compare"/>, see
+    /// <see cref="TweakEngine.CompareWithDefault"/>). <c>Unsure</c>: how many of them may be Windows' own, because no source
+    /// states the default.
+    /// </summary>
+    public static (IReadOnlyList<string> Ids, int Unsure) SetOutside(IEnumerable<TweakStatus> states, Func<TweakDefinition, DefaultMatch> compare)
+    {
+        var found = states.Where(s => s is { State: TweakState.Applied, HasBackup: false, Tweak.Hidden: false })
+            .Select(s => (s.Tweak.Id, Match: compare(s.Tweak))).Where(x => x.Match != DefaultMatch.Same).ToList();
+        return (found.Select(x => x.Id).Order(StringComparer.Ordinal).ToList(), found.Count(x => x.Match == DefaultMatch.Unknown));
+    }
+
+    /// <summary>
+    /// A name from a file as it may be shown: without characters that are not seen or turn the text around, and not longer
+    /// than a line.
+    /// </summary>
+    public static string Shown(string name)
+    {
+        var text = new string([.. name.Where(c => char.GetUnicodeCategory(c) is not (System.Globalization.UnicodeCategory.Control
+            or System.Globalization.UnicodeCategory.Format or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator))]).Trim();
+        return text.Length > 80 ? text[..80] : text;
+    }
+
+    /// <summary>The change of a file's id in this version's catalog; "default.x" is x set back to the Windows default.</summary>
+    public static TweakDefinition? Resolve(TweakCatalog catalog, string id) =>
+        WindowsDefaults.IsDefaultId(id)
+            ? catalog.Get(id[WindowsDefaults.Prefix.Length..]) is { Hidden: false } t ? WindowsDefaults.Build(t) : null
+            : catalog.Get(id) is { Hidden: false } own ? own : null;
+
+    /// <summary>
     /// The file for the catalog tweaks this app changed and that are on now (<paramref name="backedUp"/> and
     /// <paramref name="applied"/>, see <see cref="Exportable"/>), and the start priority rules this app offers. Returns the
     /// file and how many changes were left out because they belong to this PC only.
     /// </summary>
+    /// <param name="profile">The profile chosen on this PC; null when none was chosen.</param>
     public static (TransferFile File, int PcSpecific) Create(IEnumerable<string> backedUp, IReadOnlySet<string> applied, TweakCatalog catalog,
-        IEnumerable<PriorityRule> priorities, string appVersion, string windowsBuild, ExportSections? sections = null)
+        IEnumerable<PriorityRule> priorities, string appVersion, string windowsBuild, ExportSections? sections = null, string? profile = null)
     {
         var tweaks = new List<string>();
         var pcSpecific = 0;
         foreach (var id in backedUp.Distinct(StringComparer.Ordinal))
         {
             if (id.StartsWith("priority.", StringComparison.Ordinal)) continue;
-            if (catalog.Get(id) is { Hidden: false } && applied.Contains(id)) tweaks.Add(id);
+            if (Resolve(catalog, id) is not null && applied.Contains(id)) tweaks.Add(id);
             // Service and startup changes travel in their sections when chosen; everything else run-time stays here.
             else if (catalog.Get(id) is null && !(sections?.Services is not null && id.StartsWith("service.start.", StringComparison.Ordinal))
                      && !(sections?.Startup is not null && id.StartsWith("startup.off.", StringComparison.Ordinal))) pcSpecific++;
@@ -139,6 +247,9 @@ public static partial class ChangeTransfer
             Apps = sections?.Apps?.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList(),
             Services = sections?.Services?.DistinctBy(s => s.Name.ToLowerInvariant()).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             Startup = sections?.Startup?.Distinct().OrderBy(s => s.Kind).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            Existing = sections?.Existing?.Except(tweaks, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
+            Installed = sections?.Installed?.Where(Winget.IsSafeId).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList(),
+            Profile = profile,
         }, pcSpecific);
     }
 
@@ -188,7 +299,10 @@ public static partial class ChangeTransfer
         if (file is null || file.Kind != FileKind || file.Format is < 1 or > CurrentFormat) return null;
         if (file.Tweaks is null || file.Priorities is null || file.Count > MaxEntries) return null;
         if (file.Tweaks.Any(id => id is null || !IdRegex().IsMatch(id))) return null;
+        if (file.Existing?.Any(id => id is null || !IdRegex().IsMatch(id)) == true) return null;
         if (file.Apps?.Any(a => a is null || !IdRegex().IsMatch(a)) == true) return null;
+        if (file.Installed?.Any(a => a is null || !Winget.IsSafeId(a)) == true) return null;
+        if (file.Profile is { } profile && !IdRegex().IsMatch(profile)) return null;
         if (file.Services?.Any(s => s is null || !IsServiceName(s.Name) || !Enum.IsDefined(s.Start)) == true) return null;
         if (file.Startup?.Any(s => s is null || !Enum.IsDefined(s.Kind) || s.Name is not { Length: > 0 and <= 260 } || s.Name.Any(char.IsControl)) == true) return null;
         if (file.Priorities.Any(p => p is null || p.Exe is null || !ProgramPriority.IsValidExe(p.Exe) || !Enum.IsDefined(p.Cpu))) return null;
@@ -198,53 +312,88 @@ public static partial class ChangeTransfer
     /// <summary>
     /// Sorts the file's changes for this PC: what can be applied together after one confirmation (the same rules as
     /// Apply recommended), what needs its own confirmation (previews, Expert, anti-cheat sensitive, boot-critical), and
-    /// what is skipped because it is on already, does not apply here or is unknown to this version.
+    /// what is skipped because it is on already, does not apply here or is unknown to this version (<see cref="ImportPlan.Skipped"/>).
     /// </summary>
     /// <param name="targets">What this PC has for the file's sections; without it the sections count as not for this PC.</param>
     public static ImportPlan Plan(TransferFile file, TweakCatalog catalog, Facts facts, IReadOnlySet<string> applied, TransferTargets? targets = null)
     {
         var together = new List<TweakDefinition>();
         var oneByOne = new List<TweakDefinition>();
-        int on = 0, notHere = 0, unknown = 0;
-        void Add(TweakDefinition t)
+        var skipped = new List<SkippedEntry>();
+        void Skip(TransferPart part, string name, SkipReason reason, TweakDefinition? tweak = null) =>
+            skipped.Add(new SkippedEntry(part, Shown(name), reason) { Tweak = tweak, WhyNot = reason == SkipReason.NotForThisPc && tweak is not null ? TweakEngine.WhyNotApplicable(tweak, facts) : null });
+        void Take(TweakDefinition t) => (t.IsBatchSafe ? together : oneByOne).Add(t);
+        void Add(TweakDefinition t, TransferPart part)
         {
-            if (applied.Contains(t.Id)) on++;
-            else if (!TweakEngine.AppliesTo(t, facts)) notHere++;
-            else (t.IsBatchSafe ? together : oneByOne).Add(t);
+            if (applied.Contains(t.Id)) Skip(part, t.Subject ?? t.Id, SkipReason.AlreadySet, t);
+            else if (!TweakEngine.AppliesTo(t, facts)) Skip(part, t.Subject ?? t.Id, SkipReason.NotForThisPc, t);
+            else Take(t);
         }
-        foreach (var id in file.Tweaks.Distinct(StringComparer.Ordinal))
+        var tweaks = file.Tweaks.ToHashSet(StringComparer.Ordinal);
+        var existing = (file.Existing ?? []).Where(id => !tweaks.Contains(id)).ToHashSet(StringComparer.Ordinal);
+        foreach (var id in file.Tweaks.Concat(existing).Distinct(StringComparer.Ordinal))
         {
-            if (catalog.Get(id) is { Hidden: false } t) Add(t);
-            else unknown++;
+            if (Resolve(catalog, id) is { } t) Add(t, TransferPart.Change);
+            else Skip(TransferPart.Change, id, SkipReason.Unknown);
         }
         foreach (var p in file.Priorities.DistinctBy(p => p.Exe.ToLowerInvariant()))
-            Add(ProgramPriority.Tweak(p.Exe, p.Cpu, p.LowIo, p.LowMemory));
+            Add(ProgramPriority.Tweak(p.Exe, p.Cpu, p.LowIo, p.LowMemory), TransferPart.Priority);
         // Services: only a change this PC's rules allow for the service (ServiceManager.Change), else it is not for this PC.
         foreach (var s in file.Services ?? [])
         {
             var row = targets?.Services?.FirstOrDefault(r => string.Equals(ServiceManager.BaseName(r.Name), s.Name, StringComparison.OrdinalIgnoreCase)
                                                              || string.Equals(r.Name, s.Name, StringComparison.OrdinalIgnoreCase));
-            if (row is null) notHere++;
-            else if (row.Start == s.Start) on++;
-            else if (ServiceManager.Change(row, s.Start) is { } t) (t.IsBatchSafe ? together : oneByOne).Add(t);
-            else notHere++;
+            if (row is null) Skip(TransferPart.Service, s.Name, SkipReason.NotOnThisPc);
+            else if (row.Start == s.Start) Skip(TransferPart.Service, row.DisplayName, SkipReason.AlreadySet);
+            else if (ServiceManager.Change(row, s.Start) is { } t) Take(t);
+            else Skip(TransferPart.Service, row.DisplayName, SkipReason.NotAllowed);
         }
         // Startup entries: turned off where this PC has the same entry; never deleted. A service follows the Startup
         // page's rule: not one of Windows' own that the service catalog keeps read-only (Dhcp, the firewall).
         foreach (var s in file.Startup ?? [])
         {
             var entry = targets?.Startup?.FirstOrDefault(e => e.Kind == s.Kind && string.Equals(e.Name, s.Name, StringComparison.OrdinalIgnoreCase));
-            if (entry is null) notHere++;
+            if (entry is null) Skip(TransferPart.Startup, s.Name, SkipReason.NotOnThisPc);
             else if (entry.Kind == StartupKind.Service
-                     && targets?.Services?.FirstOrDefault(r => string.Equals(r.Name, entry.Target, StringComparison.OrdinalIgnoreCase)) is not { Edit: not ServiceEdit.ReadOnly }) notHere++;
-            else if (entry.Enabled == false) on++;
-            else if (StartupTweaks.Set(entry, enabled: false) is { } t) (t.IsBatchSafe ? together : oneByOne).Add(t);
-            else notHere++;
+                     && targets?.Services?.FirstOrDefault(r => string.Equals(r.Name, entry.Target, StringComparison.OrdinalIgnoreCase)) is not { Edit: not ServiceEdit.ReadOnly })
+                Skip(TransferPart.Startup, entry.Name, SkipReason.NotAllowed);
+            else if (entry.Enabled == false) Skip(TransferPart.Startup, entry.Name, SkipReason.AlreadySet);
+            else if (StartupTweaks.Set(entry, enabled: false) is { } t) Take(t);
+            else Skip(TransferPart.Startup, entry.Name, SkipReason.NotAllowed);
         }
         // Apps: reviewed ones this PC has and may remove (no guard against it); the rest is gone already or not offered here.
         var wanted = (file.Apps ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var apps = targets?.Apps?.Where(i => i.BlockKey is null && wanted.Contains(i.Entry.Name)).ToList() ?? [];
-        notHere += wanted.Count(name => !apps.Any(a => string.Equals(a.Entry.Name, name, StringComparison.OrdinalIgnoreCase)));
-        return new ImportPlan(together, oneByOne, on, notHere, unknown) { Apps = apps };
+        foreach (var name in wanted.Where(name => !apps.Any(a => string.Equals(a.Entry.Name, name, StringComparison.OrdinalIgnoreCase))))
+            Skip(TransferPart.RemovedApp, name, targets?.Apps?.Any(i => string.Equals(i.Entry.Name, name, StringComparison.OrdinalIgnoreCase)) == true ? SkipReason.NotAllowed : SkipReason.NotOnThisPc);
+        // Programs to install: the app list's own entry where the id is on it (its scope and installer were reviewed), else the
+        // bare id, which the user sees and has to tick.
+        var install = new List<ImportApp>();
+        foreach (var id in (file.Installed ?? []).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var listed = targets?.AppList?.Apps.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.OrdinalIgnoreCase));
+            if (targets?.InstalledIds is not { } here) Skip(TransferPart.InstalledApp, listed?.Name ?? id, SkipReason.NoWinget);
+            else if (here.Contains(id)) Skip(TransferPart.InstalledApp, listed?.Name ?? id, SkipReason.AlreadySet);
+            else install.Add(listed is not null ? new ImportApp(listed, true) : new ImportApp(new AppEntry { Id = id, Name = id }, false));
+        }
+        UsageProfile? profile = null;
+        if (file.Profile is { } wantedProfile && targets?.Profiles is { } profiles)
+        {
+            var known = profiles.Profiles.FirstOrDefault(p => string.Equals(p.Id, wantedProfile, StringComparison.OrdinalIgnoreCase));
+            if (known is null) Skip(TransferPart.Profile, wantedProfile, SkipReason.Unknown);
+            else if (!known.IsAvailable(facts)) Skip(TransferPart.Profile, known.Id, SkipReason.NotForThisPc);
+            else if (known.Id == targets.CurrentProfile) Skip(TransferPart.Profile, known.Id, SkipReason.AlreadySet);
+            else profile = known;
+        }
+        return new ImportPlan(together, oneByOne, skipped.Count(s => s.Reason == SkipReason.AlreadySet),
+            skipped.Count(s => s.Reason is SkipReason.NotForThisPc or SkipReason.NotOnThisPc or SkipReason.NotAllowed or SkipReason.NoWinget),
+            skipped.Count(s => s.Reason == SkipReason.Unknown))
+        {
+            Apps = apps,
+            Install = [.. install.OrderBy(i => !i.Reviewed).ThenBy(i => i.App.Name, StringComparer.OrdinalIgnoreCase)],
+            Profile = profile,
+            Existing = existing,
+            Skipped = skipped,
+        };
     }
 }

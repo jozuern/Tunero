@@ -16,6 +16,8 @@ public sealed partial class CommandLineVerbsTests
     [InlineData(new[] { "--export", "out.json", "--include", "apps" }, "--export")]
     [InlineData(new[] { "--reapply" }, "--reapply")]
     [InlineData(new[] { "--undo-all", "--log", "x.txt" }, "--undo-all")]
+    [InlineData(new[] { "--plan", "changes.json", "--allow", "preview" }, "--plan")]
+    [InlineData(new[] { "--status", "--log", "x.json", "--json" }, "--status")]
     [InlineData(new[] { "--build-media", "request.json" }, "--build-media")]
     [InlineData(new[] { "--first-sign-in" }, "--first-sign-in")]
     // The first sign-in comes first, as it did before any other run.
@@ -32,6 +34,9 @@ public sealed partial class CommandLineVerbsTests
     [Theory]
     [InlineData]
     [InlineData("--apply")]
+    [InlineData("--plan")]
+    [InlineData("--allow", "preview")]
+    [InlineData("--json")]
     [InlineData("--export")]
     [InlineData("--build-media")]
     [InlineData("--profile", "gaming")]

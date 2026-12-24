@@ -83,6 +83,39 @@ public class WingetSearchTests
         Assert.Equal("upgrade --source winget --accept-source-agreements --disable-interactivity", Winget.UpgradesArguments);
     }
 
+    // The tables of winget 1.30 for "list" and "pin list", with other packages than the PC they were printed on.
+    private const string Installed = """
+        Name                                Id                       Version      Available
+        ----------------------------------------------------------------------------------
+        App Installer                       Microsoft.AppInstaller   1.30.319.0
+        7-Zip 23.01 (x64 edition)           7zip.7zip                23.01.00.0   26.04
+        Contoso Notes                       Contoso.Notes            2.1
+        Contoso Notes (32-bit)              Contoso.Notes            2.0
+        Tunero                              jozuern.Tunero           2.0.0
+        Windows App Runtime                 Microsoft.VCLibs.14      14.0
+        """;
+
+    /// <summary>What Windows brings itself, Tunero and a second entry of the same package are no programs to install elsewhere.</summary>
+    [Fact]
+    public async Task InstalledProgramsAreThoseToInstallAgain()
+    {
+        var runner = new FakeProcesses { StreamHandler = (_, args) => (args == Winget.InstalledArguments ? 0 : 1, Installed.Split('\n')) };
+        Assert.Equal(["7zip.7zip", "Contoso.Notes"], (await Winget.ListInstalledAsync(runner, "winget.exe", CancellationToken.None)).Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task PinsAreListedAndSetById()
+    {
+        Assert.Equal("pin add --id 7zip.7zip --exact --source winget --accept-source-agreements --disable-interactivity", Winget.PinArguments("add", "7zip.7zip"));
+        Assert.Throws<ArgumentException>(() => Winget.PinArguments("reset", "7zip.7zip"));
+        Assert.Throws<ArgumentException>(() => Winget.PinArguments("add", "--force"));
+        string[] pins = ["Name          Id            Version  Source Pin type", "---------------------------------------------------", "Contoso Notes Contoso.Notes 2.1      winget Pinning"];
+        var runner = new FakeProcesses { StreamHandler = (_, _) => (0, pins) };
+        Assert.Equal([new WingetSearchResult("Contoso Notes", "Contoso.Notes", "2.1")], await Winget.ListPinsAsync(runner, "winget.exe", CancellationToken.None));
+        runner.StreamHandler = (_, _) => (0, ["There are no pins configured."]);
+        Assert.Empty(await Winget.ListPinsAsync(runner, "winget.exe", CancellationToken.None));
+    }
+
     [Theory]
     [InlineData("notepad", true)]
     [InlineData("Visual Studio Code", true)]

@@ -35,6 +35,7 @@ public sealed record MediaDroppedValue(string Field, string? Item = null);
 ///   "keyboard": "0407:00000407" } or null, "profile": "gaming" or null, "allowUnsupported": false, "output": "C:\\out\\Win11.iso",
 ///   optional: "appLanguage": "en" or "de", "theme": "System", "Light" or "Dark" (absent or null: the app's),
 ///   "installApps": ["Mozilla.Firefox", ...] (app catalog ids, needs a profile), "removeUnreviewed": ["Contoso.App", ...],
+///   "applyChanges": ["mouse.acceleration", ...] (ids of catalog tweaks that apply together, needs a profile),
 ///   "removeParts": absent, null or [] only (the option to remove optional Windows parts was removed on 2026-12-17: an
 ///   ISO built with it did not finish Windows setup in a test; a file with a part is refused),
 ///   "compression": "wim" (default, faster build) or "recovery" (install.esd, smaller ISO, longer build),
@@ -61,6 +62,9 @@ public sealed record MediaRequestFile(
 {
     /// <summary>App catalog ids the first sign-in installs (<see cref="MediaChoices.InstallApps"/>).</summary>
     public IReadOnlyList<string> InstallApps { get; init; } = [];
+
+    /// <summary>Tweak ids the first sign-in applies besides the profile's (<see cref="MediaChoices.ApplyChanges"/>).</summary>
+    public IReadOnlyList<string> ApplyChanges { get; init; } = [];
 
     /// <summary>Package names outside the reviewed list (<see cref="MediaChoices.RemoveUnreviewed"/>).</summary>
     public IReadOnlyList<string> RemoveUnreviewed { get; init; } = [];
@@ -105,7 +109,7 @@ public sealed record MediaRequestFile(
     /// </summary>
     public static IReadOnlyList<string> RemovedFieldNames => Removed;
 
-    private static readonly string[] Fields = ["source", "language", "edition", "removeApps", "skipSetup", "profile", "allowUnsupported", "output", "appLanguage", "theme", "installApps", "removeUnreviewed", "compression", "noReservedStorage", "allowUnsupportedUpgrades", "imageIndex", "keepIsoScripts"];
+    private static readonly string[] Fields = ["source", "language", "edition", "removeApps", "skipSetup", "profile", "allowUnsupported", "output", "appLanguage", "theme", "installApps", "removeUnreviewed", "compression", "noReservedStorage", "allowUnsupportedUpgrades", "imageIndex", "keepIsoScripts", "applyChanges"];
     private static readonly string[] Removed = ["removeParts", "preventDeviceEncryption"];
     private static readonly string[] AppLanguages = ["en", "de"];
     private static readonly string[] Themes = ["System", "Light", "Dark"];
@@ -186,6 +190,8 @@ public sealed record MediaRequestFile(
         var install = Names(root, "installApps", id => MediaChoices.InstallableApps(CatalogData.Current.Apps).FirstOrDefault(a => a.Id == id)?.Id,
             "is not an app of the app catalog (apps.json)");
         if (install.Count > 0 && profile is null) throw new MediaRequestFileException("installApps", "needs a profile: the copied Tunero installs them at the first sign-in");
+        var changes = Names(root, "applyChanges", id => MediaChoices.CanCarry(id) ? id : null, "is not a tweak of the catalog that applies without its own confirmation");
+        if (changes.Count > 0 && profile is null) throw new MediaRequestFileException("applyChanges", "needs a profile: the copied Tunero applies them at the first sign-in");
         var appx = CatalogData.Current.Appx;
         var unreviewed = Names(root, "removeUnreviewed",
             name => Debloat.DebloatService.IsSafeName(name) && !appx.Apps.Any(a => a.Matches(name)) && !appx.IsProtected(name) && !appx.IsUnreviewedExcluded(name) ? name : null,
@@ -210,6 +216,7 @@ public sealed record MediaRequestFile(
             AllowUnsupportedUpgrades = upgrades,
             ImageIndex = imageIndex,
             KeepIsoScripts = keepScripts,
+            ApplyChanges = changes,
         };
     }
 
@@ -296,6 +303,7 @@ public sealed record MediaRequestFile(
             AllowUnsupportedUpgrades = choices.Settings.AllowUnsupportedUpgrades,
             ImageIndex = download is null ? choices.IsoIndex : null,
             KeepIsoScripts = download is null && choices.KeepIsoScripts,
+            ApplyChanges = choices.ApplyChanges.ToList(),
         };
     }
 
@@ -329,6 +337,7 @@ public sealed record MediaRequestFile(
             AllowUnsupportedUpgrades = r.Settings.AllowUnsupportedUpgrades,
             ImageIndex = download is null ? r.IsoIndex : null,
             KeepIsoScripts = download is null && r.KeepIsoScripts,
+            ApplyChanges = r.FirstSignIn?.Changes?.ToList() ?? [],
         };
     }
 
@@ -357,6 +366,7 @@ public sealed record MediaRequestFile(
         root["allowUnsupportedUpgrades"] = AllowUnsupportedUpgrades;
         root["imageIndex"] = ImageIndex;
         root["keepIsoScripts"] = KeepIsoScripts;
+        root["applyChanges"] = new JsonArray(ApplyChanges.Select(a => (JsonNode?)a).ToArray());
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
     }
 
@@ -394,6 +404,7 @@ public sealed record MediaRequestFile(
             Compression = Compression,
             Settings = new MediaImageSettings(NoReservedStorage, AllowUnsupportedUpgrades),
             KeepIsoScripts = KeepIsoScripts,
+            ApplyChanges = ApplyChanges,
         };
     }
 

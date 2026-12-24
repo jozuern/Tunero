@@ -934,6 +934,75 @@ public sealed class InstallMediaViewModelTests : IDisposable
         Assert.True(media.InstallAppsSwitch);
     }
 
+    /// <summary>
+    /// The user's own changes: ids of this PC, all ticked, without the ones nobody could confirm at the first sign-in. Only the
+    /// ticked ones go to the media, and only while the profile does.
+    /// </summary>
+    [Fact]
+    public async Task OwnChangesOfThisPcGoToTheFirstSignIn()
+    {
+        var media = await WithCatalog(Media(system: System() with { OwnChanges = () => ["gpu.gameMode", "input.mouseAccelOff", "security.vbsOff", "nvidia.made.up"] }));
+        Assert.Equal((false, false, null), (media.OwnChangesSwitch, media.HasOwnChanges, media.OwnChangesSummary));
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Null(Assert.Single(_requests).FirstSignIn!.Changes);
+
+        await media.TakeOwnChangesCommand.ExecuteAsync(null);
+        Assert.True(media.OwnChangesSwitch);
+        Assert.Equal(["gpu.gameMode", "input.mouseAccelOff"], media.OwnChanges!.Rows.Select(r => r.Key).Order(StringComparer.Ordinal));
+        // What stays out is counted, with the way to it.
+        Assert.Equal(Loc.Instance.Format("Media_OwnFromHere", 2) + " " + Loc.Instance.Format("Media_OwnLeftOut", 2), media.OwnChangesText);
+
+        media.OwnChanges.Rows.Single(r => r.Key == "gpu.gameMode").IsChecked = false;
+        Assert.Equal(Loc.Instance.Format("Media_OwnSummary", 1), media.OwnChangesSummary);
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Equal(["input.mouseAccelOff"], _requests[^1].FirstSignIn!.Changes);
+        // The review before the build names it.
+        var title = ChangeRunner.TitleOf(Optimizer.Core.Tweaks.TweakCatalog.Current.Get("input.mouseAccelOff")!, Loc.Instance.Language);
+        Assert.Contains(_dialogs.ConfirmApplyRequests[^1].Changes, l => l.After.Contains(title, StringComparison.Ordinal));
+
+        media.ApplyProfile = false;
+        Assert.False(media.OwnChangesSwitch);
+        await media.BuildCommand.ExecuteAsync(null);
+        Assert.Null(_requests[^1].FirstSignIn);
+    }
+
+    /// <summary>The same from an exported file. One that is none changes nothing; without changes here the switch goes back off.</summary>
+    [Fact]
+    public async Task OwnChangesCanComeFromAChangesFile()
+    {
+        var media = await WithCatalog(Media(system: System() with { OwnChanges = () => [] }));
+        media.OwnChangesSwitch = true;
+        await (media.TakeOwnChangesCommand.ExecutionTask ?? Task.CompletedTask);
+        Assert.Equal((false, false, Loc.Instance["Media_OwnNoneHere"]), (media.OwnChangesSwitch, media.HasOwnChanges, media.OwnChangesText));
+
+        _dialogs.OpenFile = Path.Combine(_root, "changes.tunero.json");
+        File.WriteAllText(_dialogs.OpenFile, """{"kind":"pcoptimizer-changes","format":1,"tweaks":["input.mouseAccelOff"],"priorities":[],"existing":["gpu.gameMode"],"command":"cmd.exe"}""");
+        await media.LoadOwnChangesCommand.ExecuteAsync(null);
+        Assert.Equal(Loc.Instance.Format("Media_OwnFromFile", 2, "changes.tunero.json"), media.OwnChangesText);
+        Assert.Equal(2, media.OwnChanges!.Rows.Count);
+
+        File.WriteAllText(_dialogs.OpenFile, """{"kind":"something else"}""");
+        await media.LoadOwnChangesCommand.ExecuteAsync(null);
+        Assert.Equal((Loc.Instance["Transfer_Invalid"], 2), (media.OwnChangesText, media.OwnChanges.Rows.Count));
+    }
+
+    /// <summary>The apps installed here are ticked, whatever is ticked already stays, and an app off the list is not offered.</summary>
+    [Fact]
+    public async Task TheAppsInstalledHereCanBeTicked()
+    {
+        IReadOnlySet<string> here = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "valve.steam", "Vendor.App" };
+        var media = await WithCatalog(Media(system: System() with { InstalledApps = () => Task.FromResult(here) }));
+        media.InstallRows.Single(r => r.Key == "Mozilla.Firefox").IsChecked = true;
+        await media.TickInstalledCommand.ExecuteAsync(null);
+        Assert.Equal(["Mozilla.Firefox", "Valve.Steam"], media.InstallRows.Where(r => r.IsChecked).Select(r => r.Key).Order(StringComparer.Ordinal));
+        Assert.True(media.InstallAppsSwitch);
+        Assert.Equal(Loc.Instance.Format("Media_InstalledTicked", 1), media.InstalledText);
+
+        here = new HashSet<string>();
+        await media.TickInstalledCommand.ExecuteAsync(null);
+        Assert.Equal(Loc.Instance.Format("Media_InstalledNone", 0), media.InstalledText);
+    }
+
     /// <summary>Expert: the own ISO's apps beyond the reviewed list, unticked; only ticked ones are removed, never for the download.</summary>
     [Fact]
     public async Task UnreviewedAppsOfTheOwnIsoCanBeRemoved()
@@ -2357,6 +2426,7 @@ public sealed class InstallMediaViewModelTests : IDisposable
         download["compression"] = "recovery";
         download["noReservedStorage"] = true;
         download["allowUnsupportedUpgrades"] = true;
+        download["applyChanges"] = new System.Text.Json.Nodes.JsonArray("gpu.gameMode", "input.mouseAccelOff");
         var own = Saved();
         own["source"] = IsoFile();
         own.Remove("language");

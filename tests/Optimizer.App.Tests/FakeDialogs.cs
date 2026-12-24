@@ -120,4 +120,14 @@ internal sealed class FakeDialogs : IDialogs
     public string? OpenFile { get; set; }
 
     public string? PickOpenFile(string filterName, string extension) => OpenFile;
+
+    /// <summary>The checklists of the imports so far, and what the user does with one: goes on with the ticks as they are, until a test says otherwise.</summary>
+    public List<Optimizer.App.ViewModels.ImportChecklist> Imports { get; } = [];
+    public Func<Optimizer.App.ViewModels.ImportChecklist, bool> OnImport { get; set; } = _ => true;
+
+    public bool PickImport(Optimizer.App.ViewModels.ImportChecklist checklist)
+    {
+        Imports.Add(checklist);
+        return OnImport(checklist);
+    }
 }

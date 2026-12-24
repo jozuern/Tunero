@@ -27,7 +27,8 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
     public TimeSpan OutdatedTimeout { get; init; } = TimeSpan.FromMinutes(2);
 
     /// <summary>The question before Update all: which managers run, in order, and what each one does.</summary>
-    public static string ConfirmText(IReadOnlyList<PackageManagerInfo> plan)
+    /// <param name="leftOut">The programs a winget pin keeps out of it, by name.</param>
+    public static string ConfirmText(IReadOnlyList<PackageManagerInfo> plan, IReadOnlyList<string>? leftOut = null)
     {
         var l = Loc.Instance;
         // Several package managers, each downloading and installing: "This can take several minutes" belongs to the run.
@@ -43,6 +44,7 @@ public sealed class PackageUpdates(Launch launch, Optimizer.Core.Actions.IProces
                 ManagerKind.Scoop => l["Apps_UpdateAllScoop"],
                 _ => l["Apps_UpdateAllStore"],
             });
+        if (leftOut is { Count: > 0 }) parts.Add(l.Format("Apps_UpdateAllLeftOut", string.Join(", ", leftOut)));
         parts.Add(l["Apps_UpdateAllRestart"]);
         return string.Join("\n\n", parts);
     }

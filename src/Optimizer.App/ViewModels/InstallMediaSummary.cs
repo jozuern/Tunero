@@ -46,6 +46,7 @@ internal static class InstallMediaSummary
         if (c.Tunero is { } copy)
         {
             parts.Add(T.Format("Media_Summary_Profile", ProfileTitle(copy)));
+            if (c.ApplyChanges.Count > 0) parts.Add(T.Format("Media_Summary_Own", c.ApplyChanges.Count));
             if (c.InstallApps.Count > 0) parts.Add(T.Format("Media_Summary_Install", c.InstallApps.Count));
         }
         if (c.Compression == MediaCompression.Recovery) parts.Add(T["Media_Summary_Smaller"]);
@@ -85,7 +86,9 @@ internal static class InstallMediaSummary
         if (c.Tunero is { } copy)
         {
             changes.Add(Line(T["Media_ProfileTitle"], ProfileTitle(copy)));
-            if (c.InstallApps.Count > 0) changes.Add(Line(T["Media_InstallTitle"], T.Format("Media_InstallSummary", c.InstallApps.Count)));
+            // By name: both came from somewhere else than this page, so the review is where they are read.
+            if (c.ApplyChanges.Count > 0) changes.Add(Line(T["Media_OwnTitle"], string.Join(", ", c.ApplyChanges.Select(ChangeTitle))));
+            if (c.InstallApps.Count > 0) changes.Add(Line(T["Media_InstallTitle"], string.Join(", ", c.InstallApps.Select(AppName))));
         }
         if (c.Compression == MediaCompression.Recovery) changes.Add(Line(T["Media_CompressionTitle"], T["Media_CompressionSmaller"]));
         var warnings = new List<string>();
@@ -132,6 +135,10 @@ internal static class InstallMediaSummary
         var names = string.Join(separator, list.Take(shown).Select(f => f.Target));
         return list.Count > shown ? names + separator + T.Format("Drift_More", list.Count - shown) : names;
     }
+
+    private static string ChangeTitle(string id) => Optimizer.Core.Tweaks.TweakCatalog.Current.Get(id) is { } t ? ChangeRunner.TitleOf(t, T.Language) : id;
+
+    private static string AppName(string id) => CatalogData.Current.Apps.Apps.FirstOrDefault(a => a.Id == id)?.Name ?? id;
 
     private static ChangeLine Line(string what, string text) => new(what, "", text);
 

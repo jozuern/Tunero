@@ -295,6 +295,22 @@ public partial class App
             }
         }
 
+        // Developer aid: render the check list of an import with a sample file, and the one of a file with nothing left to do.
+        if (args.Value("--import-shot") is { } importShot)
+        {
+            foreach (var (name, build) in ImportDialogs(services, vm.Facts, vm.ExpertMode))
+            {
+                var dlg = build();
+                dlg.Owner = window;
+                KeepOffScreen(dlg);
+                dlg.Show();
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                await Task.Delay(400);
+                SaveScreenshot(dlg, name == "sample" ? importShot : $"{System.IO.Path.ChangeExtension(importShot, null)}-{name}.png");
+                dlg.Close();
+            }
+        }
+
         // Developer aid: render the Licenses window (Settings > About).
         if (args.Value("--licenses-shot") is { } licensesShot)
         {
@@ -323,6 +339,27 @@ public partial class App
         }, DataPaths.Root, pawnIoInstalled: true));
         yield return ("uninstall-0", () => Dialogs.UninstallDialog(new(0), DataPaths.Root, pawnIoInstalled: false));
         yield return ("expert", Dialogs.ExpertDialog);
+    }
+
+    /// <summary>The import's check list for --import-shot and --smoke: a sample file with every kind of entry, and one that is all in place. Nothing is applied.</summary>
+    private static IEnumerable<(string Name, Func<ImportWindow> Build)> ImportDialogs(AppServices services, Optimizer.Core.Tweaks.Facts facts, bool expertMode)
+    {
+        var catalog = CatalogData.Current;
+        var fitting = services.Catalog.Tweaks.Where(t => !t.Hidden && Optimizer.Core.Tweaks.TweakEngine.AppliesTo(t, facts)).ToList();
+        var together = fitting.Where(t => t.IsBatchSafe).Take(9).Select(t => t.Id).ToList();
+        var own = fitting.Where(t => !t.IsBatchSafe).DistinctBy(t => (t.Preview, t.EffectiveRisk, t.AntiCheatSensitive)).Take(4).Select(t => t.Id).ToList();
+        var elsewhere = services.Catalog.Tweaks.Where(t => !t.Hidden && !Optimizer.Core.Tweaks.TweakEngine.AppliesTo(t, facts)).Take(2).Select(t => t.Id);
+        ImportChecklist Of(IReadOnlySet<string> applied, IReadOnlyList<string> tweaks, IReadOnlyList<string>? existing, IReadOnlyList<string>? installed)
+        {
+            var file = new Optimizer.Core.Backup.TransferFile(Optimizer.Core.Backup.ChangeTransfer.FileKind, Optimizer.Core.Backup.ChangeTransfer.CurrentFormat, "", "", new DateTimeOffset(2026, 12, 20, 18, 0, 0, TimeSpan.Zero), tweaks, [])
+                { Existing = existing, Installed = installed, Profile = installed is null ? null : "office" };
+            var targets = new Optimizer.Core.Backup.TransferTargets(null, null, null)
+                { AppList = catalog.Apps, InstalledIds = new HashSet<string>(["7zip.7zip"], StringComparer.OrdinalIgnoreCase), Profiles = catalog.Profiles, CurrentProfile = "gaming" };
+            return new ImportChecklist(Optimizer.Core.Backup.ChangeTransfer.Plan(file, services.Catalog, facts, applied, targets), file.Created, expertMode);
+        }
+        yield return ("sample", () => new ImportWindow(Of(new HashSet<string>(together.Take(2)), [.. together.Take(6), .. own, .. elsewhere, "sample.fromANewerVersion"], together.Skip(6).ToList(),
+            ["Mozilla.Firefox", "Valve.Steam", "7zip.7zip", "Contoso.Tool"])));
+        yield return ("empty", () => new ImportWindow(Of(new HashSet<string>(together), together, null, null)));
     }
 
     /// <summary>Headless scan -> Markdown report (developer aid for checking detection on real hardware).</summary>

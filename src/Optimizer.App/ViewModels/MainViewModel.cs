@@ -146,6 +146,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         // Facts hold numbers in the format of the language the checks ran in: they run again in the new one.
         _state.ReevaluateForLanguageAsync().Forget("findings in the new language");
         OnPropertyChanged(nameof(ReapplyHint));
+        OnPropertyChanged(nameof(PassOnSteps));
         OnPropertyChanged(nameof(StartMenuHint));
         // The setup screen is built once, with the window: its two computed texts follow the language here.
         OnPropertyChanged(nameof(SetupLocationText));

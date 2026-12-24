@@ -106,6 +106,7 @@ public sealed record MediaCheckpoint(CheckpointKind Kind, string RequestHash, st
         };
         // Only when chosen: a build saved before this choice existed still resumes (and loses its scripts then).
         if (r.KeepIsoScripts) root["keepIsoScripts"] = true;
+        if (r.FirstSignIn?.Changes is { Count: > 0 } changes) root["applyChanges"] = List(changes);
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(root.ToJsonString())));
     }
 

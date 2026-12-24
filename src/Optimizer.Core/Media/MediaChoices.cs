@@ -40,6 +40,9 @@ public sealed record MediaChoices(
     /// <summary>Apps of the app catalog (ids) the copied Tunero installs with winget at the first sign-in; needs <see cref="Tunero"/>.</summary>
     public IReadOnlyList<string> InstallApps { get; init; } = [];
 
+    /// <summary>Ids of the user's own changes the copied Tunero applies at the first sign-in besides the profile's (<see cref="CanCarry"/>); needs <see cref="Tunero"/>.</summary>
+    public IReadOnlyList<string> ApplyChanges { get; init; } = [];
+
     /// <summary>How the install image is stored on the media: Faster build (install.wim) or Smaller ISO (install.esd).</summary>
     public MediaCompression Compression { get; init; } = MediaCompression.Wim;
 
@@ -105,6 +108,12 @@ public sealed record MediaChoices(
     /// </summary>
     public static IEnumerable<AppEntry> InstallableApps(AppCatalog apps) => apps.Apps.Where(a => Winget.IsSafeId(a.Id));
 
+    /// <summary>
+    /// Whether the media may carry this change: a tweak of the catalog that applies together with others. Nobody confirms
+    /// anything at the first sign-in, so previews, Expert, boot-critical and anti-cheat sensitive changes stay out.
+    /// </summary>
+    public static bool CanCarry(string id) => Tweaks.TweakCatalog.Current.Get(id) is { Hidden: false, IsBatchSafe: true };
+
     /// <summary>Ticked when the page opens (and what a request file's "consumer" means): the consumer group.</summary>
     public static bool ChosenByDefault(AppxEntry app) => app.Group == "consumer";
 
@@ -138,7 +147,7 @@ public sealed record MediaChoices(
             : CultureName(IsoLanguage, CultureName(WindowsLanguage(AppLanguage), FallbackRegion));
         var answers = new AnswerChoices(Architecture, uiLanguage, Keyboard ?? FallbackKeyboard, MediaLocales.SystemLocale(region), region,
             SkipSetup ? AccountName?.Trim() : null, SkipSetup, AllowUnsupported, Tunero is not null);
-        var first = Tunero is { } copy ? new FirstSignInFile(copy.Profile, AppLanguage, copy.Theme) { Apps = InstallApps.Count > 0 ? InstallApps : null } : null;
+        var first = Tunero is { } copy ? new FirstSignInFile(copy.Profile, AppLanguage, copy.Theme) { Apps = InstallApps.Count > 0 ? InstallApps : null, Changes = ApplyChanges.Count > 0 ? ApplyChanges : null } : null;
         return new MediaRequest(Source, Edition, IsoIndex, RemoveApps, answers, Tunero?.Exe, first, OutputIso) { RemoveUnreviewed = RemoveUnreviewed, Compression = Compression, Settings = Settings, KeepIsoScripts = KeepIsoScripts && Source.IsoPath is not null };
     }
 

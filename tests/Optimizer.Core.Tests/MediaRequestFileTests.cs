@@ -427,6 +427,9 @@ public sealed class MediaRequestFileTests : IDisposable
     [Theory]
     [InlineData("installApps", "[\"Contoso.NotAnApp\"]", "Contoso.NotAnApp")]
     [InlineData("installApps", "\"Valve.Steam\"", "list")]
+    [InlineData("applyChanges", "[\"contoso.notATweak\"]", "contoso.notATweak")]
+    [InlineData("applyChanges", "[\"boot.hypervisorOff\"]", "confirmation")]
+    [InlineData("applyChanges", "[{\"key\":\"HKLM\"}]", "applyChanges")]
     [InlineData("removeUnreviewed", "[\"Microsoft.BingNews\"]", "reviewed list")]
     [InlineData("removeUnreviewed", "[\"Microsoft.WindowsStore\"]", "protected")]
     public void BadAppListsAreRefused(string field, string value, string reason)
@@ -455,13 +458,26 @@ public sealed class MediaRequestFileTests : IDisposable
         Assert.All(MediaCatalog.OfferedEditions, e => Assert.NotNull(MediaChoices.MeasuredApps(images, Esd("26300.9711", "en-us", e))));
     }
 
-    [Fact]
-    public void AppsToInstallNeedTheProfile()
+    [Theory]
+    [InlineData("installApps", "Valve.Steam")]
+    [InlineData("applyChanges", "gpu.gameMode")]
+    public void AppsToInstallAndOwnChangesNeedTheProfile(string field, string value)
     {
         var json = Download();
         json["profile"] = null;
-        json["installApps"] = new JsonArray("Valve.Steam");
-        Assert.Equal("installApps", Refused(json).Field);
+        json[field] = new JsonArray(value);
+        Assert.Equal(field, Refused(json).Field);
+    }
+
+    /// <summary>The user's own changes reach the first sign-in file, each once; a media without them is written as before.</summary>
+    [Fact]
+    public void OwnChangesAreOptional()
+    {
+        var json = Download();
+        Assert.Null(Parse(json).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark").ToRequest().FirstSignIn!.Changes);
+        json["applyChanges"] = new JsonArray("gpu.gameMode", "input.mouseAccelOff", "gpu.gameMode");
+        var request = Parse(json).ToChoices(Files, "en", Path.Combine(_root, "Tunero.exe"), "Dark").ToRequest();
+        Assert.Equal(["gpu.gameMode", "input.mouseAccelOff"], request.FirstSignIn!.Changes);
     }
 
     [Theory]
@@ -883,6 +899,7 @@ public sealed class MediaRequestFileTests : IDisposable
             Tunero: new TuneroCopy(Path.Combine(_root, "Tunero.exe"), "office", "Light"), OutputIso: Output)
         {
             InstallApps = ["Mozilla.Firefox"],
+            ApplyChanges = ["input.mouseAccelOff"],
             RemoveUnreviewed = ["Contoso.Notes"],
         };
         return ownIso ? c with { Source = new MediaSource(null, OwnIso()), Edition = "ProfessionalWorkstation" } : c;
@@ -911,6 +928,7 @@ public sealed class MediaRequestFileTests : IDisposable
             ["OutputIso"] = _ => Path.Combine(_root, "other.iso"),
             ["RemoveUnreviewed"] = _ => new List<string> { "Contoso.Notes", "Contoso.Paint" },
             ["InstallApps"] = _ => new List<string> { "Mozilla.Firefox", "Valve.Steam" },
+            ["ApplyChanges"] = _ => new List<string> { "input.mouseAccelOff", "gpu.gameMode" },
         };
     }
 

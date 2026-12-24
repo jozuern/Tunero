@@ -104,6 +104,21 @@ public sealed class RegistryAction : TweakAction
             || d.Delete && MissingMeans is { } m && current.SameAs(new StoredValue(true, Kind, Serialize(Kind, m)));
     }
 
+    /// <summary>
+    /// The value there now next to Windows' default: the stated one (<see cref="WindowsDefault"/>), else no value at all or the
+    /// one Windows assumes without it (<see cref="MissingMeans"/>). A policy is never set by Windows itself.
+    /// </summary>
+    public Tweaks.DefaultMatch CompareWithDefault(ActionContext c)
+    {
+        if (Read(c) is not { } current) return Tweaks.DefaultMatch.Unknown;
+        if (ToWindowsDefault() is { } shipped && (shipped.Delete ? !current.Existed : current.SameAs(new StoredValue(true, shipped.Kind, Serialize(shipped.Kind, shipped.Value)))))
+            return Tweaks.DefaultMatch.Same;
+        if (!current.Existed) return Tweaks.DefaultMatch.Same;
+        if (MissingMeans is { } m && current.SameAs(new StoredValue(true, Kind, Serialize(Kind, m)))) return Tweaks.DefaultMatch.Same;
+        return WindowsDefault is not null || MissingMeans is not null || Path.Contains(@"\Policies\", StringComparison.OrdinalIgnoreCase)
+            ? Tweaks.DefaultMatch.Different : Tweaks.DefaultMatch.Unknown;
+    }
+
     /// <summary>The same value in another hive (the Default profile for accounts created later); no live refresh there.</summary>
     public RegistryAction ForHive(Hive hive) => new(this) { Hive = hive, Notify = null };
 

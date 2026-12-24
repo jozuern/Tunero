@@ -51,8 +51,10 @@ public sealed class MediaCheckpointTests : IDisposable
             a with { Source = new MediaSource(null, @"C:\iso\Win11.iso"), IsoIndex = 2 },
             a with { KeepIsoScripts = true },
             a with { Answers = a.Answers with { FirstSignInTunero = true }, TuneroExe = @"C:\Tunero.exe", FirstSignIn = new FirstSignInFile("gaming", "en", "System") },
+            a with { Answers = a.Answers with { FirstSignInTunero = true }, TuneroExe = @"C:\Tunero.exe", FirstSignIn = new FirstSignInFile("gaming", "en", "System") { Changes = ["gpu.gameMode"] } },
         };
         foreach (var other in changed) Assert.NotEqual(MediaCheckpoint.HashOf(a), MediaCheckpoint.HashOf(other));
+        Assert.Equal(changed.Length, changed.Select(MediaCheckpoint.HashOf).Distinct().Count());
     }
 
     /// <summary>
@@ -160,11 +162,12 @@ public sealed class MediaCheckpointTests : IDisposable
             "de-AT", "0C07:00000407", true, new TuneroCopy(@"C:\Tunero.exe", CatalogData.Current.Profiles.Default.Id, "Dark"), @"C:\out\Win11.iso")
         {
             InstallApps = ["Mozilla.Firefox"],
+            ApplyChanges = ["gpu.gameMode"],
             Compression = MediaCompression.Recovery,
             Settings = new MediaImageSettings(true, true),
         };
         Assert.Equal(MediaRequestFile.FromChoices(choices, null, null).ToJson(), MediaRequestFile.FromRequest(choices.ToRequest()).ToJson());
-        var own = choices with { Source = new MediaSource(null, @"C:\iso\Win11.iso"), Edition = "Windows 11 Pro", IsoIndex = 2, IsoLanguage = "de-DE", Tunero = null, InstallApps = [], RemoveUnreviewed = ["Contoso.Notes"] };
+        var own = choices with { Source = new MediaSource(null, @"C:\iso\Win11.iso"), Edition = "Windows 11 Pro", IsoIndex = 2, IsoLanguage = "de-DE", Tunero = null, InstallApps = [], ApplyChanges = [], RemoveUnreviewed = ["Contoso.Notes"] };
         Assert.Equal(MediaRequestFile.FromChoices(own, null, null).ToJson(), MediaRequestFile.FromRequest(own.ToRequest()).ToJson());
     }
 

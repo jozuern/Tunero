@@ -85,6 +85,40 @@ public sealed class FirstSignInTests : IDisposable
     }
 
     [Fact]
+    public void OwnChangesRoundTrip()
+    {
+        var file = new FirstSignInFile(ProfileId, "en", "System") { Changes = ["input.mouseAccelOff", "gpu.gameMode"] };
+        Write(FirstSignIn.Serialize(file));
+        Assert.Equal(file, FirstSignIn.Read(Exe, _ => true, _folder));
+        Assert.DoesNotContain("changes", FirstSignIn.Serialize(new FirstSignInFile(ProfileId, "en", "System")), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Nobody is asked at the first sign-in: a name that is no tweak, one twice, and a change that needs a confirmation of its
+    /// own refuse the whole file.
+    /// </summary>
+    [Theory]
+    [InlineData("contoso.notATweak")]
+    [InlineData(@"C:\Users\Public\tool.exe")]
+    [InlineData("input.mouseAccelOff", "input.mouseAccelOff")]
+    [InlineData("input.mouseAccelOff", null)]
+    public void ChangesTheMediaCannotCarryAreIgnored(params string?[] changes)
+    {
+        Write(FirstSignIn.Serialize(new FirstSignInFile(ProfileId, "en", "System") { Changes = changes! }));
+        Assert.Null(FirstSignIn.Read(Exe, _ => true, _folder));
+    }
+
+    [Fact]
+    public void OnlyChangesWithoutTheirOwnConfirmationAreCarried()
+    {
+        Assert.All(Tweaks.TweakCatalog.Current.Tweaks, t => Assert.Equal(!t.Hidden && t.IsBatchSafe, MediaChoices.CanCarry(t.Id)));
+        var apart = Tweaks.TweakCatalog.Current.Tweaks.First(t => !t.IsBatchSafe).Id;
+        Assert.False(FirstSignIn.ValidChanges([apart]));
+        // "Set back to the Windows default" is no tweak of the catalog.
+        Assert.False(MediaChoices.CanCarry(Tweaks.WindowsDefaults.IdFor("input.mouseAccelOff")));
+    }
+
+    [Fact]
     public void InvalidJsonIsIgnored()
     {
         Write("{ not json");
@@ -97,7 +131,7 @@ public sealed class FirstSignInTests : IDisposable
     public void OversizedFileIsIgnored()
     {
         var json = FirstSignIn.Serialize(new FirstSignInFile(ProfileId, "en", "System"));
-        Write(json + new string(' ', 20000));
+        Write(json + new string(' ', 70000));
         Assert.Null(FirstSignIn.Read(Exe, _ => true, _folder));
     }
 

@@ -220,6 +220,13 @@ public sealed partial class InstallMediaViewModel
             BuildInstallGroups();
         }
 
+        if (Given("applyChanges"))
+        {
+            SetOwnChanges(f.ApplyChanges);
+            ApplyOwnChanges = f.ApplyChanges.Count > 0;
+            OwnChangesText = null;
+        }
+
         if (Given("removeUnreviewed"))
         {
             _unreviewedTicks.Clear();
@@ -379,6 +386,10 @@ public sealed partial class InstallMediaViewModel
         KeepIsoScripts = false;
         RemoveUnreviewed = false;
         InstallApps = false;
+        InstalledText = null;
+        ApplyOwnChanges = false;
+        SetOwnChanges([]);
+        OwnChangesText = null;
         AccountNameText = _pc.UserName is { } user && AccountName.Problem(user) is null ? user : "";
         ApplyProfile = CanApplyProfile;
         // The lists pick this PC's region, keyboard, profile, edition and the app language's language again.
