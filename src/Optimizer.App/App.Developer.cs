@@ -123,6 +123,12 @@ public partial class App
             vm.DebloatTab = 1;
             vm.Programs.PreviewUninstall();
         }
+        // Developer aid: the benchmark's card on the Health page with a finished comparison of a made-up game.
+        if (args.Has("--bench-demo"))
+        {
+            await vm.Health.Loading;
+            vm.Health.Benchmark.ShowDemo();
+        }
         // Developer aid: live sensor readings on the Health page (read only); "all" also opens every full list.
         if (args.Value("--sensors") is "on" or "all")
         {

@@ -73,7 +73,12 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             Tools.PrefillPriorityRule(exe);
             ToolsTab = 2;
             CurrentPage = Page.Tools;
-        }) { AppInstalled = id => Apps.InstalledElsewhere([id]), PawnIoInstalled = system.PawnIoInstalled };
+        })
+        {
+            AppInstalled = id => Apps.InstalledElsewhere([id]),
+            PawnIoInstalled = system.PawnIoInstalled,
+            Benchmark = new BenchmarkViewModel(this, dialogs) { Settings = settings, SaveSettings = settings.Save },
+        };
         Pages = Views.PageRegistry.All.SelectMany(p => p.ViewModels(this)).Distinct().ToList();
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);
         Loc.Instance.LanguageChanged += OnLanguageChanged;

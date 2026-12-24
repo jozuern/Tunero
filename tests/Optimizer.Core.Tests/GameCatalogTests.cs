@@ -31,7 +31,7 @@ public class GameCatalogTests
                 Need(!exe.Contains('\\') && !exe.StartsWith('/') && !exe.Contains("..", StringComparison.Ordinal) && exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase), $"path {exe}");
                 Need(g.Processes.Contains(Path.GetFileName(exe)), $"{exe} is not in processes");
             }
-            Need(g.Processes.All(p => Tools.PresentMon.IsSafeProcessName(p)), "a process the benchmark refuses");
+            Need(g.Processes.All(p => Measure.PresentMon.IsSafeProcessName(p)), "a process the benchmark refuses");
             foreach (var t in g.Tips) Need(t.En.Length > 0 && t.De.Length > 0 && t.Source.StartsWith("https://", StringComparison.Ordinal), $"tip {t.En}");
             Need(g.Sources.Count > 0 && g.Sources.All(s => s.StartsWith("https://", StringComparison.Ordinal)), "sources");
         }

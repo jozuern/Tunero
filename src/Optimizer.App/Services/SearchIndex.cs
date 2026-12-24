@@ -76,7 +76,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Tool, "Tools", "Health_SystemFiles", "Health_SystemFilesHint", ["sfc", "scannow", "dism", "restorehealth", "systemdateien", "repair windows", "windows reparieren"]),
             (SearchKind.Tool, "InstallMedia", "Media_Title", "Media_Intro", ["iso", "usb stick", "bootable usb", "install media", "installation media", "reinstall windows", "clean install", "media creation tool", "usb-stick", "installationsmedium", "windows neu installieren", "neuinstallation"]),
             (SearchKind.Tool, "Health", "Throttle_Title", "Throttle_Hint", ["throttling", "thermal", "temperature", "drosselung", "temperatur"]),
-            (SearchKind.Tool, "Health", "Bench_Title", "Bench_Hint", ["fps", "frame time", "presentmon", "benchmark", "1% lows"]),
+            (SearchKind.Tool, "Health", "Bench_Title", "Bench_Hint", ["fps", "frame time", "presentmon", "benchmark", "1% lows", "1 % low", "stutter", "spikes", "latency", "compare drivers", "ruckler", "latenz", "treiber vergleichen"]),
             (SearchKind.Tool, "Health", "Health_Disks", null, ["smart", "ssd health", "hdd", "festplatte", "laufwerk"]),
             (SearchKind.Tool, "Health", "Sensors_Live", "Sensors_Hint", ["temperature", "fan", "clock", "sensors", "temperatur", "lüfter", "pawnio"]),
             (SearchKind.Tool, "Network", "Net_DnsServers", "Net_DnsHint", ["dns", "cloudflare", "1.1.1.1", "quad9", "google dns", "adguard"]),

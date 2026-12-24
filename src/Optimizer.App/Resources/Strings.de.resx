@@ -846,39 +846,49 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Bench_Title" xml:space="preserve">
     <value>FPS-Benchmark</value>
   </data>
-  <data name="Bench_Hint" xml:space="preserve">
-    <value>Zeigt, ob eine Änderung ein Spiel schneller gemacht hat: die Bildrate vor (A) und nach (B) der Änderung.</value>
-  </data>
-  <data name="Bench_Before" xml:space="preserve">
-    <value>A aufnehmen (vorher)</value>
-  </data>
-  <data name="Bench_After" xml:space="preserve">
-    <value>B aufnehmen (nachher)</value>
-  </data>
-  <data name="Bench_Clear" xml:space="preserve">
-    <value>Leeren</value>
-  </data>
+  <data name="Bench_Hint" xml:space="preserve"><value>Zeigt, ob eine Änderung ein Spiel schneller gemacht hat: die Bildrate vor (A) und nach (B) der Änderung.</value></data>
+  <data name="Bench_Before" xml:space="preserve"><value>A aufnehmen</value></data>
+  <data name="Bench_After" xml:space="preserve"><value>B aufnehmen</value></data>
+  <data name="Bench_Clear" xml:space="preserve"><value>Alle Messreihen dieses Spiels löschen</value></data>
+  <data name="Bench_ClearTitle" xml:space="preserve"><value>Alle Messreihen löschen?</value></data>
+  <data name="Bench_ClearText" xml:space="preserve"><value>Alle gespeicherten Durchläufe von {0} werden endgültig gelöscht.</value></data>
+  <data name="Bench_NotDeleted" xml:space="preserve"><value>Die gespeicherten Durchläufe ließen sich nicht löschen.</value></data>
   <data name="Bench_Capturing" xml:space="preserve">
     <value>Aufnahme von {0}, {1} Sekunden lang. Spiel weiter.</value>
   </data>
-  <data name="Bench_NoFrames" xml:space="preserve">
-    <value>Keine Frames aufgenommen. Läuft das Spiel im Vordergrund?</value>
-  </data>
+  <data name="Bench_GoBack" xml:space="preserve"><value>Geh jetzt zurück ins Spiel. Die Aufnahme startet in {0} s.</value></data>
+  <data name="Bench_GoBackTones" xml:space="preserve"><value>Geh jetzt zurück ins Spiel. Die Aufnahme startet in {0} s: Ein Ton markiert den Start, zwei das Ende.</value></data>
+  <data name="Bench_Armed" xml:space="preserve"><value>Geh zurück ins Spiel und drück an der richtigen Stelle {0}. Jeder Druck nimmt einen Durchlauf auf. Stopp beendet das Warten auf die Taste.</value></data>
+  <data name="Bench_KeyPressed" xml:space="preserve"><value>Taste gedrückt. Die Aufnahme startet gleich.</value></data>
+  <data name="Bench_Key" xml:space="preserve"><value>Strg+Alt+F{0}</value></data>
+  <data name="Bench_KeyTaken" xml:space="preserve"><value>Andere Programme benutzen {0}, {1} und {2} schon. Wähle stattdessen einen Start nach einigen Sekunden.</value></data>
+  <data name="Bench_KeyReleased" xml:space="preserve"><value>Die Taste wurde 10 Minuten lang nicht gedrückt. Tunero wartet nicht mehr darauf.</value></data>
+  <data name="Bench_KeyStopped" xml:space="preserve"><value>Tunero wartet nicht mehr auf die Taste.</value></data>
+  <data name="Bench_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Bench_StartAfter" xml:space="preserve"><value>nach {0} Sekunden</value></data>
+  <data name="Bench_StartKey" xml:space="preserve"><value>mit einer Taste im Spiel</value></data>
+  <data name="Bench_Sound" xml:space="preserve"><value>Ton abspielen, wenn ein Durchlauf beginnt und endet</value></data>
+  <data name="Bench_NoFrames" xml:space="preserve"><value>Keine Frames aufgenommen. Läuft das Spiel im Vordergrund?</value></data>
   <data name="Bench_Done" xml:space="preserve">
     <value>Durchlauf gespeichert.</value>
   </data>
+  <data name="Bench_DoneKey" xml:space="preserve"><value>Durchlauf gespeichert. Drück {0} für den nächsten.</value></data>
+  <data name="Bench_SideDone" xml:space="preserve"><value>Durchläufe von {0} bisher: {1}.</value></data>
   <data name="Bench_NeedRuns" xml:space="preserve">
     <value>Nimm für A und B je mindestens {0} Durchläufe auf, um zu vergleichen.</value>
   </data>
-  <data name="Bench_NoDifference" xml:space="preserve">
-    <value>Kein messbarer Unterschied: Die Durchläufe überschneiden sich (A {0} FPS, B {1} FPS im Mittel).</value>
-  </data>
-  <data name="Bench_Better" xml:space="preserve">
-    <value>B ist {0} % schneller (A {1} FPS, B {2} FPS im Mittel).</value>
-  </data>
-  <data name="Bench_Worse" xml:space="preserve">
-    <value>B ist {0} % langsamer (A {1} FPS, B {2} FPS im Mittel).</value>
-  </data>
+  <data name="Bench_NoDifference" xml:space="preserve"><value>Kein messbarer Unterschied. Diese Durchläufe hätten Änderungen ab {0} % zeigen können.</value></data>
+  <data name="Bench_Better" xml:space="preserve"><value>B ist {0} % schneller. Der echte Gewinn liegt sehr wahrscheinlich zwischen {1} % und {2} %.</value></data>
+  <data name="Bench_Worse" xml:space="preserve"><value>B ist {0} % langsamer. Der echte Verlust liegt sehr wahrscheinlich zwischen {1} % und {2} %.</value></data>
+  <data name="Bench_BetterSmall" xml:space="preserve"><value>B ist {0} % schneller: ein echter Unterschied, aber zu klein, um ihn zu merken.</value></data>
+  <data name="Bench_WorseSmall" xml:space="preserve"><value>B ist {0} % langsamer: ein echter Unterschied, aber zu klein, um ihn zu merken.</value></data>
+  <data name="Bench_Same" xml:space="preserve"><value>Kein Unterschied: Alle Durchläufe von A und B sind gleich.</value></data>
+  <data name="Bench_NoSpread" xml:space="preserve"><value>Die Durchläufe jeder Seite sind genau gleich. Deshalb lässt sich nicht sagen, wie viel vom Unterschied Zufall ist. Ein FPS-Limit kann der Grund sein.</value></data>
+  <data name="Bench_Capped" xml:space="preserve"><value>Kein messbarer Unterschied: Das Spiel wurde bei {0} FPS gehalten, deshalb kann dieser Vergleich keinen Gewinn zeigen. Schalte das Limit zum Messen aus.</value></data>
+  <data name="Bench_Ranges" xml:space="preserve"><value>Durchschnitt: A {0} FPS ({1} bis {2}), B {3} FPS ({4} bis {5}).</value></data>
+  <data name="Bench_First" xml:space="preserve"><value>Das ist ein erstes Ergebnis; mit je {0} Durchläufen ist es belastbar.</value></data>
+  <data name="Bench_MoreRuns" xml:space="preserve"><value>Die Durchläufe schwanken stark. Mehr davon, bis zu {0} je Seite, machen das Ergebnis klarer.</value></data>
+  <data name="Bench_Solid" xml:space="preserve"><value>Mit mindestens {0} Durchläufen je Seite ist das Ergebnis belastbar.</value></data>
   <data name="Health_SystemFiles" xml:space="preserve">
     <value>Systemdateien</value>
   </data>
@@ -1349,10 +1359,22 @@ Nein: Version {0} versucht es noch einmal.</value></data>
   <data name="Quick_ExplorerTitle" xml:space="preserve"><value>Datei-Explorer neu starten?</value></data>
   <data name="Quick_ExplorerText" xml:space="preserve"><value>Taskleiste, Startmenü und geöffnete Explorer-Fenster schließen sich kurz und öffnen sich wieder. Laufende Kopier- und Verschiebevorgänge im Explorer brechen ab. Andere an diesem PC angemeldete Benutzer sind nicht betroffen.</value></data>
   <data name="Bench_Low" xml:space="preserve"><value>1-%-Low {0} FPS</value></data>
+  <data name="Bench_Spikes" xml:space="preserve"><value>{0} Ruckler</value></data>
+  <data name="Bench_SpikesOne" xml:space="preserve"><value>1 Ruckler</value></data>
+  <data name="Bench_Latency" xml:space="preserve"><value>{0} ms Latenz</value></data>
+  <data name="Bench_PointOne" xml:space="preserve"><value>0,1-%-Low {0} FPS</value></data>
+  <data name="Bench_Longest" xml:space="preserve"><value>längster Frame {0} ms</value></data>
+  <data name="Bench_GpuBusy" xml:space="preserve"><value>Grafikkarte beschäftigt {0} %</value></data>
+  <data name="Bench_GameBusy" xml:space="preserve"><value>Spiel und Prozessor {0} % (Warten auf ein Limit zählt mit)</value></data>
+  <data name="Bench_Displayed" xml:space="preserve"><value>{0} FPS auf dem Bildschirm</value></data>
+  <data name="Bench_Dropped" xml:space="preserve"><value>{0} % der Frames nie angezeigt</value></data>
+  <data name="Bench_MarkBehind" xml:space="preserve"><value>Ein anderes Programm war {0} % dieses Durchlaufs lang im Vordergrund. Lösche ihn und nimm ihn neu auf.</value></data>
+  <data name="Bench_MarkLost" xml:space="preserve"><value>Windows hat einen Teil dieser Aufnahme verloren.</value></data>
   <data name="Bench_Fps" xml:space="preserve"><value>{0} FPS</value></data>
   <data name="Bench_Frames" xml:space="preserve"><value>{0:N0} Frames</value></data>
   <data name="Bench_Stopped" xml:space="preserve"><value>Aufzeichnung gestoppt. Dieser Durchlauf wurde nicht übernommen.</value></data>
   <data name="Bench_TimedOut" xml:space="preserve"><value>PresentMon hat sich nach der Aufzeichnungszeit nicht beendet und wurde gestoppt. Dieser Durchlauf wurde nicht übernommen.</value></data>
+  <data name="Bench_TraceFailed" xml:space="preserve"><value>PresentMon konnte die Aufnahme nicht starten (Code {0}). Sie braucht Administratorrechte.</value></data>
   <data name="Quick_IpRenew" xml:space="preserve"><value>IP-Adresse erneuern</value></data>
   <data name="Quick_IpRenewHint" xml:space="preserve"><value>Gibt die IP-Adresse jedes Netzwerkadapters frei und fordert sie neu an (ipconfig). Hilft, wenn der PC nach einem Router-Neustart keine gültige Adresse hat.</value></data>
   <data name="Quick_IpRenewConfirm" xml:space="preserve"><value>Die Netzwerkverbindung bricht für einige Sekunden ab, während die Adresse erneuert wird. Downloads und Onlinespiele verlieren die Verbindung.</value></data>
@@ -1783,13 +1805,39 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Net_FixesLink" xml:space="preserve"><value>„Netzwerk reparieren“ unter Tools</value></data>
   <data name="Net_ExpertLink" xml:space="preserve"><value>Geräte-Interrupts erscheinen im Expertenmodus (Einstellungen)</value></data>
   <data name="Bench_Step1" xml:space="preserve"><value>Starte das Spiel und wähle es unten in der Liste aus.</value></data>
-  <data name="Bench_Step2" xml:space="preserve"><value>Nimm A (vorher) dreimal in derselben Szene auf. Fertig: {0} von 3.</value></data>
-  <data name="Bench_Step3" xml:space="preserve"><value>Mach die Änderung, die du testen willst, und geh zurück in dieselbe Szene.</value></data>
-  <data name="Bench_Step4" xml:space="preserve"><value>Nimm B (nachher) dreimal in dieser Szene auf. Fertig: {0} von 3.</value></data>
-  <data name="Bench_StepDone" xml:space="preserve"><value>Das Ergebnis steht darunter. Je mehr Durchläufe auf beiden Seiten, desto zuverlässiger ist es.</value></data>
+  <data name="Bench_Step2" xml:space="preserve"><value>Nimm A (vorher) dreimal an derselben Stelle im Spiel auf. Fertig: {0} von 3.</value></data>
+  <data name="Bench_Step3" xml:space="preserve"><value>Mach die Änderung, die du testen willst, und geh zurück an dieselbe Stelle.</value></data>
+  <data name="Bench_Step4" xml:space="preserve"><value>Nimm B (nachher) dreimal an dieser Stelle auf. Fertig: {0} von 3.</value></data>
+  <data name="Bench_StepDone" xml:space="preserve"><value>Das Ergebnis steht darunter. Zwei weitere Durchläufe pro Seite machen es sicherer.</value></data>
   <data name="Bench_Game" xml:space="preserve"><value>Spiel</value></data>
   <data name="Bench_Duration" xml:space="preserve"><value>Dauer</value></data>
   <data name="Bench_PerRun" xml:space="preserve"><value>Pro Durchlauf</value></data>
+  <data name="Bench_SideA" xml:space="preserve"><value>A (vorher)</value></data>
+  <data name="Bench_SideB" xml:space="preserve"><value>B (nachher)</value></data>
+  <data name="Bench_NewSet" xml:space="preserve"><value>Neue Messreihe</value></data>
+  <data name="Bench_SetDriver" xml:space="preserve"><value>Treiber {0}, {1:g}</value></data>
+  <data name="Bench_SetDate" xml:space="preserve"><value>Durchläufe vom {0:g}</value></data>
+  <data name="Bench_SetOld" xml:space="preserve"><value>Frühere Durchläufe {0}, {1:g}</value></data>
+  <data name="Bench_Continue" xml:space="preserve"><value>B zum neuen A machen</value></data>
+  <data name="Bench_ContinueTip" xml:space="preserve"><value>Beginnt den nächsten Vergleich: Die Durchläufe von B werden zu A, und B bekommt eine neue Messreihe. Nichts wird gelöscht.</value></data>
+  <data name="Bench_Copy" xml:space="preserve"><value>Ergebnis kopieren</value></data>
+  <data name="Bench_Copied" xml:space="preserve"><value>Ergebnis kopiert.</value></data>
+  <data name="Bench_SetsTitle" xml:space="preserve"><value>Gespeicherte Messreihen dieses Spiels</value></data>
+  <data name="Bench_SetsHint" xml:space="preserve"><value>Eine Messreihe behält ihre Durchläufe, bis du sie löschst. Gib ihr einen Namen, zum Beispiel Ausgangswert, damit du sie nach dem nächsten Treiberupdate wiederfindest.</value></data>
+  <data name="Bench_SetName" xml:space="preserve"><value>Name der Messreihe</value></data>
+  <data name="Bench_SetDelete" xml:space="preserve"><value>Diese Messreihe löschen</value></data>
+  <data name="Bench_SetDeleteTitle" xml:space="preserve"><value>Diese Messreihe löschen?</value></data>
+  <data name="Bench_SetDeleteText" xml:space="preserve"><value>{0} ({1}) wird endgültig gelöscht.</value></data>
+  <data name="Bench_RunCountOne" xml:space="preserve"><value>1 Durchlauf</value></data>
+  <data name="Bench_RunCount" xml:space="preserve"><value>{0} Durchläufe</value></data>
+  <data name="Bench_CondDriver" xml:space="preserve"><value>Treiber {0}</value></data>
+  <data name="Bench_CondDisplay" xml:space="preserve"><value>{0} x {1} mit {2:0.##} Hz</value></data>
+  <data name="Bench_CondChangesOne" xml:space="preserve"><value>1 Tunero-Änderung an</value></data>
+  <data name="Bench_CondChanges" xml:space="preserve"><value>{0} Tunero-Änderungen an</value></data>
+  <data name="Bench_RunDelete" xml:space="preserve"><value>Diesen Durchlauf löschen</value></data>
+  <data name="Bench_RunDeleteTitle" xml:space="preserve"><value>Durchlauf {0} löschen?</value></data>
+  <data name="Bench_RunDeleteText" xml:space="preserve"><value>Lösche einen Durchlauf nur, wenn ihn etwas gestört hat, zum Beispiel ein Download oder ein Ladebildschirm. Ein Vergleich ohne die Durchläufe, die dir nicht gefallen, ist nichts wert.</value></data>
+  <data name="Bench_DeletePrimary" xml:space="preserve"><value>Löschen</value></data>
   <data name="Settings_ReportShort" xml:space="preserve"><value>Problem melden öffnet einen Fehlerbericht auf GitHub. App-Version und Windows-Build stehen im Link, GitHub erhält beides also schon beim Öffnen der Seite. Den Bericht selbst sendest du erst, wenn du ihn dort abschickst.</value></data>
   <data name="About_Shortcuts" xml:space="preserve"><value>Tastatur: Strg+F sucht in der App, F5 liest die Seite oder den PC neu, F6 wechselt zwischen Seite und Details, Esc schließt die Details. In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value></data>
   <data name="Startup_TagUnsigned" xml:space="preserve"><value>Nicht signiert</value></data>
@@ -2393,9 +2441,60 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Bench_P99" xml:space="preserve"><value>99. Perzentil {0} ms</value></data>
   <data name="Bench_Loaded" xml:space="preserve"><value>Gespeicherte Durchläufe von {0}, zuletzt aufgenommen {1:g}.</value></data>
   <data name="Bench_DoneNotSaved" xml:space="preserve"><value>Durchlauf übernommen. Er ließ sich nicht speichern und ist weg, wenn Tunero schließt.</value></data>
-  <data name="Bench_LowNoDifference" xml:space="preserve"><value>1-%-Low: kein messbarer Unterschied (A {0} FPS, B {1} FPS im Mittel).</value></data>
-  <data name="Bench_LowBetter" xml:space="preserve"><value>1-%-Low: B ist {0} % höher (A {1} FPS, B {2} FPS im Mittel).</value></data>
-  <data name="Bench_LowWorse" xml:space="preserve"><value>1-%-Low: B ist {0} % niedriger (A {1} FPS, B {2} FPS im Mittel).</value></data>
+  <data name="Bench_LowNoDifference" xml:space="preserve"><value>1-%-Low: kein messbarer Unterschied; ab {0} % wäre einer aufgefallen.</value></data>
+  <data name="Bench_LowBetter" xml:space="preserve"><value>1-%-Low: B ist {0} % höher, sehr wahrscheinlich zwischen {1} % und {2} %.</value></data>
+  <data name="Bench_LowWorse" xml:space="preserve"><value>1-%-Low: B ist {0} % niedriger, sehr wahrscheinlich zwischen {1} % und {2} %.</value></data>
+  <data name="Bench_LowBetterSmall" xml:space="preserve"><value>1-%-Low: B ist {0} % höher, zu wenig, um es zu merken.</value></data>
+  <data name="Bench_LowWorseSmall" xml:space="preserve"><value>1-%-Low: B ist {0} % niedriger, zu wenig, um es zu merken.</value></data>
+  <data name="Bench_LowSame" xml:space="preserve"><value>1-%-Low: in allen Durchläufen gleich.</value></data>
+  <data name="Bench_LowNoSpread" xml:space="preserve"><value>1-%-Low: Die Durchläufe jeder Seite sind genau gleich, der Unterschied lässt sich nicht beurteilen.</value></data>
+  <data name="Bench_OtherBetter" xml:space="preserve"><value>{0}: in B besser (A {1}, B {2})</value></data>
+  <data name="Bench_OtherWorse" xml:space="preserve"><value>{0}: in B schlechter (A {1}, B {2})</value></data>
+  <data name="Bench_OtherSmall" xml:space="preserve"><value>{0}: ein echter Unterschied, aber zu klein, um ihn zu merken (A {1}, B {2})</value></data>
+  <data name="Bench_OtherNone" xml:space="preserve"><value>{0}: kein messbarer Unterschied (A {1}, B {2})</value></data>
+  <data name="Bench_OtherOpen" xml:space="preserve"><value>{0}: nicht zu beurteilen (A {1}, B {2})</value></data>
+  <data name="Bench_ValuePointOne" xml:space="preserve"><value>0,1-%-Low</value></data>
+  <data name="Bench_ValueSpikes" xml:space="preserve"><value>Ruckler pro Minute</value></data>
+  <data name="Bench_LatencyGame" xml:space="preserve"><value>Latenz, vom Spiel gemeldet</value></data>
+  <data name="Bench_LatencyInput" xml:space="preserve"><value>Latenz vom Tastendruck oder der Mausbewegung bis zum Bildschirm</value></data>
+  <data name="Bench_LatencyFrame" xml:space="preserve"><value>Latenz vom Beginn eines Bildes bis zum Bildschirm</value></data>
+  <data name="Bench_LimitGpu" xml:space="preserve"><value>Hier gibt die Grafikkarte das Tempo vor. Niedrigere Grafikeinstellungen oder eine kleinere Auflösung bringen meist mehr FPS.</value></data>
+  <data name="Bench_LimitCap" xml:space="preserve"><value>Ein FPS-Limit hält das Spiel bei {0} FPS. Eine Änderung kann den Durchschnitt hier nicht erhöhen; schalte das Limit zum Messen aus.</value></data>
+  <data name="Bench_LimitVSync" xml:space="preserve"><value>V-Sync bindet das Spiel an den Monitor, hier bei {0} FPS. Schalte es zum Messen aus.</value></data>
+  <data name="Bench_LimitSteady" xml:space="preserve"><value>Das Spiel läuft sehr gleichmäßig mit {0} FPS, wahrscheinlich wegen eines FPS-Limits. Schalte es zum Messen aus.</value></data>
+  <data name="Bench_LimitNotGpu" xml:space="preserve"><value>Die Grafikkarte hatte noch Luft. Prozessor, Arbeitsspeicher oder das Spiel selbst geben das Tempo vor, oder ein FPS-Limit, das Tunero nicht kennt.</value></data>
+  <data name="Bench_DiffTitle" xml:space="preserve"><value>Unterschiede zwischen A und B</value></data>
+  <data name="Bench_DiffNone" xml:space="preserve"><value>Tunero sieht keinen anderen Unterschied. Einstellungen im Spiel kann es nicht sehen.</value></data>
+  <data name="Bench_DiffPair" xml:space="preserve"><value>{0}: A {1}, B {2}</value></data>
+  <data name="Bench_DiffGame" xml:space="preserve"><value>Das Spiel wurde dazwischen aktualisiert. Auch das kann seine Geschwindigkeit ändern.</value></data>
+  <data name="Bench_DiffOnlyB" xml:space="preserve"><value>Tunero-Änderungen nur in B an: {0}</value></data>
+  <data name="Bench_DiffOnlyA" xml:space="preserve"><value>Tunero-Änderungen nur in A an: {0}</value></data>
+  <data name="Bench_AndMore" xml:space="preserve"><value>{0} und {1} weitere</value></data>
+  <data name="Bench_PartGraphicsCard" xml:space="preserve"><value>Grafikkarte</value></data>
+  <data name="Bench_PartGraphicsDriver" xml:space="preserve"><value>Grafiktreiber</value></data>
+  <data name="Bench_PartGame" xml:space="preserve"><value>Version des Spiels</value></data>
+  <data name="Bench_PartDisplay" xml:space="preserve"><value>Bildschirm</value></data>
+  <data name="Bench_PartMemory" xml:space="preserve"><value>RAM-Takt</value></data>
+  <data name="Bench_PartPowerPlan" xml:space="preserve"><value>Energiesparplan</value></data>
+  <data name="Bench_PartPowerSource" xml:space="preserve"><value>Strom</value></data>
+  <data name="Bench_PartChanges" xml:space="preserve"><value>Tunero-Änderungen</value></data>
+  <data name="Bench_OnBattery" xml:space="preserve"><value>Akku</value></data>
+  <data name="Bench_OnMains" xml:space="preserve"><value>Netzteil</value></data>
+  <data name="Bench_And" xml:space="preserve"><value> und </value></data>
+  <data name="Bench_HintOld" xml:space="preserve"><value>Die Durchläufe von {0} stammen aus einer früheren Version von Tunero, die auch den Weg zurück ins Spiel aufgenommen hat. Das 1-%-Low darin kann zu niedrig sein. Nimm sie für einen fairen Vergleich neu auf.</value></data>
+  <data name="Bench_HintOutlier" xml:space="preserve"><value>Durchlauf {0} liegt weit weg von den anderen. Wenn ihn etwas gestört hat, lösche ihn und nimm ihn neu auf.</value></data>
+  <data name="Bench_HintMixed" xml:space="preserve"><value>Die Durchläufe von {0} wurden nicht alle unter denselben Bedingungen aufgenommen. Verschieden: {1}.</value></data>
+  <data name="Bench_HintOrder" xml:space="preserve"><value>Die Bildrate lief vom ersten bis zum letzten Durchlauf stetig in eine Richtung. Ein PC, der warm wird, sieht genauso aus. Nimm zur Kontrolle noch einen Durchlauf von A und dann einen von B auf.</value></data>
+  <data name="Bench_HintHeld" xml:space="preserve"><value>{0} wurde bei {1} FPS gehalten, der echte Unterschied kann also größer sein.</value></data>
+  <data name="Bench_HintGenerated" xml:space="preserve"><value>Der Treiber hat Zwischenbilder erzeugt. Die FPS hier zählen nur die Bilder des Spiels selbst; auf dem Bildschirm waren es {0} FPS bei A und {1} FPS bei B.</value></data>
+  <data name="Bench_HintGeneratedA" xml:space="preserve"><value>Der Treiber hat Zwischenbilder erzeugt. Die FPS hier zählen nur die Bilder des Spiels selbst; auf dem Bildschirm waren es {0} FPS.</value></data>
+  <data name="Bench_HintForecast" xml:space="preserve"><value>Nach den Durchläufen von A finden je drei Durchläufe einen Unterschied ab etwa {0} %, je fünf ab etwa {1} %.</value></data>
+  <data name="Bench_NewSetDriver" xml:space="preserve"><value>Grafiktreiber oder Windows haben sich seit den früheren Durchläufen von {0} geändert, deshalb hat dieser Durchlauf eine neue Messreihe begonnen. Die frühere bleibt in der Liste.</value></data>
+  <data name="Bench_NewSetOld" xml:space="preserve"><value>Die früheren Durchläufe von {0} stammen aus einer früheren Version von Tunero, die auch den Weg zurück ins Spiel aufgenommen hat. Dieser Durchlauf hat eine neue Messreihe begonnen; die frühere bleibt in der Liste.</value></data>
+  <data name="Bench_DriverNew" xml:space="preserve"><value>Neuer Grafiktreiber seit den letzten Durchläufen dieses Spiels: {0}, jetzt {1}.</value></data>
+  <data name="Bench_WindowsNew" xml:space="preserve"><value>Windows wurde seit den letzten Durchläufen dieses Spiels aktualisiert: {0}, jetzt {1}.</value></data>
+  <data name="Bench_NewCaptureB" xml:space="preserve"><value>Nimm B auf, um zu sehen, ob das einen Unterschied macht.</value></data>
+  <data name="Bench_NewContinue" xml:space="preserve"><value>Mach B zum neuen A und nimm B neu auf, um zu sehen, ob das einen Unterschied macht.</value></data>
   <data name="Bench_PresentModeName" xml:space="preserve"><value>Darstellungsmodus</value></data>
   <data name="Media_FailedKeptDownload" xml:space="preserve"><value>Der Download bleibt erhalten: Fortsetzen macht mit derselben Auswahl dort weiter, ISO erstellen löscht ihn und fängt von vorn an. Der gespeicherte Build belegt {0} auf Laufwerk {1}.</value></data>
   <data name="Media_FailedKeptImage" xml:space="preserve"><value>Das fertige Windows-Abbild bleibt erhalten: Fortsetzen schreibt die ISO mit derselben Auswahl daraus, ISO erstellen löscht es und fängt von vorn an. Der gespeicherte Build belegt {0} auf Laufwerk {1}.</value></data>
@@ -2447,9 +2546,21 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Throttle_HintMore" xml:space="preserve">
     <value>Throttling heißt: CPU oder GPU bremsen sich selbst, etwa weil sie zu heiß werden oder ein Power-Limit erreichen. Starte den Test und spiele dann für die gewählte Dauer ein anspruchsvolles Spiel: Tunero liest die Limits einmal pro Sekunde. Es wird nichts geändert.</value>
   </data>
-  <data name="Bench_HintMore" xml:space="preserve">
-    <value>Tunero misst die Bildrate (FPS) mit Intel PresentMon. Nimm je mindestens drei Durchläufe in derselben Szene auf. Ein Unterschied zählt nur, wenn sich die Bereiche der Durchläufe nicht überschneiden.</value>
-  </data>
+  <data name="Bench_HintMore" xml:space="preserve"><value>Tunero misst mit Intel PresentMon. Spiel die Szene einmal zum Aufwärmen und nimm dann jeden Durchlauf an derselben Stelle und auf dieselbe Weise auf. Je drei Durchläufe für A und B geben ein erstes Ergebnis, je fünf ein belastbares.
+
+Aus der Streuung der Durchläufe berechnet Tunero, wo der echte Unterschied liegt. Enthält dieser Bereich die Null, ist der Unterschied nicht von Zufall zu unterscheiden.
+
+Braucht die Änderung keinen Neustart, wechsle ab: A, B, A, B. Dann sieht ein PC, der warm wird, nicht wie eine Wirkung der Änderung aus.</value></data>
+  <data name="Bench_Terms" xml:space="preserve"><value>Was die Zahlen bedeuten</value></data>
+  <data name="Bench_TermsMore" xml:space="preserve"><value>FPS: wie viele Bilder das Spiel im Durchschnitt pro Sekunde gemacht hat. Höher ist besser.
+
+1-%-Low: wie schnell das Spiel in seinen langsamsten Momenten noch läuft. 99 von 100 Bildern sind mindestens so schnell. Höher ist besser. Liegt der Wert weit unter dem Durchschnitt, merkst du Ruckler, obwohl der Durchschnitt gut aussieht.
+
+Ruckler: Bilder, die mehr als doppelt so lange brauchen wie die Bilder um sie herum und mindestens 4 ms länger. Das ist Tuneros eigene Regel.
+
+Latenz: der Teil der Verzögerung zwischen deinem Klick und dem Bild, den Tunero messen kann. Die Zeit in der Maus und im Monitor ist nicht dabei.
+
+Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können sie als Bilder des Spiels zählen. Lass sie in A und B gleich eingestellt.</value></data>
   <data name="Sensors_HintMore" xml:space="preserve">
     <value>Die Werte kommen von LibreHardwareMonitor. Für Prozessor, Arbeitsspeicher, Grafikkarte und jedes Laufwerk siehst du auch, welche Programme sie nutzen. Höchstwert ist der höchste Wert, seit du die Messwerte eingeschaltet hast. Auch ohne den PawnIO-Treiber melden die Grafikkarte und die meisten Laufwerke ihre Werte.</value>
   </data>

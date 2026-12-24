@@ -1,5 +1,6 @@
 using Optimizer.Core.Actions;
 using Optimizer.Core.Apps;
+using Optimizer.Core.Measure;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Tools;
 
@@ -190,15 +191,20 @@ public class ProcessRunnerFlowTests
                     {
                     }
                     var csv = arguments.Split("--output_file \"")[1].Split('"')[0];
-                    File.WriteAllLines(csv, ["Application,ProcessID,PresentMode,MsBetweenPresents", .. Enumerable.Repeat("game.exe,1,Hardware: Independent Flip,10", 100)]);
-                    return (0, ["Started recording."]);
+                    File.WriteAllLines(csv, ["Application,ProcessID,PresentMode,MsBetweenPresents", .. Enumerable.Repeat("game.exe,1,Hardware: Independent Flip,10", 200)]);
+                    return (0, ["Started recording.", "warning: 3 ETW buffers were lost."]);
                 },
             };
-            var stats = await PresentMon.CaptureAsync(processes, exe, "game.exe", 30, captures, null, CancellationToken.None);
-            Assert.Equal(100, stats!.Frames);
+            var started = 0;
+            var stats = await PresentMon.CaptureAsync(processes, exe, new CaptureRequest("game.exe", 30, 10) { Started = () => started++ }, captures, CancellationToken.None);
+            Assert.Equal(100, stats!.Frames); // the first second of the 200 frames is dropped
+            Assert.True(stats.LostEvents);
+            Assert.Equal(1, started);
             var run = Assert.Single(processes.Streams);
             Assert.Equal(exe, run.File);
-            Assert.Equal(TimeSpan.FromSeconds(30) + ToolTimeouts.CaptureGrace, run.Timeout);
+            Assert.Contains(" --delay 10 --timed 31 --terminate_after_timed ", run.Arguments);
+            // The delay is part of the run: without it in the limit, a slow start would end a good capture.
+            Assert.Equal(TimeSpan.FromSeconds(41) + ToolTimeouts.CaptureGrace, run.Timeout);
             Assert.Empty(Directory.GetFiles(captures));
         }
         finally
@@ -227,7 +233,7 @@ public class ProcessRunnerFlowTests
                 },
             };
             using var stop = new CancellationTokenSource();
-            var capture = PresentMon.CaptureAsync(processes, exe, "game.exe", 30, captures, null, stop.Token);
+            var capture = PresentMon.CaptureAsync(processes, exe, new CaptureRequest("game.exe", 30, 0), captures, stop.Token);
             await processes.Hanging.WaitAsync(TimeSpan.FromSeconds(10));
             Assert.Single(Directory.GetFiles(captures));
             processes.Hangs = false;
@@ -252,6 +258,31 @@ public class ProcessRunnerFlowTests
         }
     }
 
+    /// <summary>
+    /// PresentMon creates its file with the first frame: none after a normal end means that the game showed no frames, none
+    /// after an error that nothing was recorded (code 6: Windows did not start the trace).
+    /// </summary>
+    [Fact]
+    public async Task NoFileIsNoFramesOrAFailure()
+    {
+        var folder = TestFolders.Create("presentmon");
+        try
+        {
+            var exe = PresentMon.Extract(Path.Combine(folder, "tools"));
+            var code = 0;
+            var processes = new FakeProcesses { StreamHandler = (_, _) => (code, []) };
+            Task<FrameStats?> Capture() => PresentMon.CaptureAsync(processes, exe, new CaptureRequest("game.exe", 30, 0), folder, CancellationToken.None);
+            Assert.Null(await Capture());
+            Assert.DoesNotContain("--delay", processes.Streams[0].Arguments);
+            code = 6;
+            Assert.Equal(6, (await Assert.ThrowsAsync<CaptureFailedException>(Capture)).ExitCode);
+        }
+        finally
+        {
+            TestFolders.Delete(folder);
+        }
+    }
+
     /// <summary>A file that is not the pinned build never runs.</summary>
     [Fact]
     public async Task AChangedPresentMonNeverRuns()
@@ -262,7 +293,7 @@ public class ProcessRunnerFlowTests
             var exe = Path.Combine(folder, "PresentMon.exe");
             File.WriteAllText(exe, "not PresentMon");
             var processes = new FakeProcesses();
-            await Assert.ThrowsAsync<InvalidDataException>(() => PresentMon.CaptureAsync(processes, exe, "game.exe", 30, folder, null, CancellationToken.None));
+            await Assert.ThrowsAsync<InvalidDataException>(() => PresentMon.CaptureAsync(processes, exe, new CaptureRequest("game.exe", 30, 0), folder, CancellationToken.None));
             Assert.Empty(processes.Streams);
         }
         finally

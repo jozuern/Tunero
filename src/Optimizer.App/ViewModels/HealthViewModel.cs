@@ -85,41 +85,30 @@ public sealed partial class SensorGroup(string id, string name, string kind, Wpf
     public override string ToString() => Name;
 }
 
-/// <param name="PresentMode">How the game showed its frames (PresentMon's name), shown with Technical details on.</param>
-public sealed record RunRow(string Label, string AvgFps, string Low, string P99, string Frames, string PresentMode)
-{
-    // What screen readers announce for this item in a list or combo box.
-    public override string ToString() => Label;
-}
-
-/// <summary>A program the benchmark can measure: the exe name PresentMon needs and a name people recognize.</summary>
-/// <param name="Path">The running program's file; null for an installed game that is not running, or when Windows does not say.</param>
-public sealed record GameProcess(string Exe, string Title, string? Path = null)
-{
-    /// <summary>"not running" in the UI language for an installed game that is not started; empty for a running program.</summary>
-    public string Status { get; init; } = "";
-
-    // The list shows both: the name to find the game, the exe name to tell two of the same name apart.
-    public override string ToString() =>
-        (string.Equals(Title, Exe, StringComparison.OrdinalIgnoreCase) ? Exe : $"{Title} ({Exe})") + (Status.Length > 0 ? $", {Status}" : "");
-}
-
 /// <param name="addPriorityRule">Opens the start priority rules with this exe name (Live readings' program details).</param>
-/// <param name="processes">Runs PresentMon and winget; null: the app's own runner (tests pass a fake).</param>
+/// <param name="processes">Runs PresentMon (<see cref="Benchmark"/>) and winget; null: the app's own runner (tests pass a fake).</param>
 public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, Action<string>? addPriorityRule = null,
     Optimizer.Core.Actions.IProcessRunner? processes = null) : PageViewModel(owner)
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Health];
+
+    /// <summary>The frame rate benchmark's card.</summary>
+    public BenchmarkViewModel Benchmark { get; init; } = new(owner, dialogs, processes);
 
     private Optimizer.Core.Actions.IProcessRunner ToolRunner => processes ?? Owner.Services.Context.Processes;
 
     /// <summary>winget installed an app of the catalog from this page (PawnIO): Install &amp; update shows it as installed.</summary>
     internal Action<string>? AppInstalled { get; init; }
 
-    /// <summary>The disk rows come from the scan result: built again after every scan.</summary>
+    /// <summary>The disk rows and the conditions of a benchmark run come from the scan result: built again after every scan.</summary>
     protected override bool UsesProfile => true;
 
-    protected override void ProfileUpdated() => BuildDisks();
+    protected override void ProfileUpdated()
+    {
+        BuildDisks();
+        Benchmark.ShowRuns();
+    }
+
     private CancellationTokenSource? _throttleCancel;
     private ISensorSource? _sensors;
 
@@ -133,122 +122,15 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     internal Func<string?> FindWinget { get; init; } = Winget.FindTrusted;
 
     private System.Windows.Threading.DispatcherTimer? _timer;
-    private readonly List<FrameStats> _before = [];
-    private readonly List<FrameStats> _after = [];
-
-    /// <summary>The runs in capture order (A1, A2, B1): the rows are formatted again from them after a language switch.</summary>
-    private readonly List<(string Label, FrameStats Stats, DateTime Captured)> _runs = [];
-
-    /// <summary>The game (exe name) the runs were captured for: picking another game starts over.</summary>
-    private string? _runsFor;
-
-    /// <summary>The benchmark status as a text key and its values, so a language switch can format it again.</summary>
-    private (string Key, object?[] Args)? _benchmarkStatusText;
-
-    /// <summary>Where the runs are saved per game; tests use a temp folder.</summary>
-    internal string BenchFolder { get; set; } = BenchmarkStore.DefaultFolder;
-
-    /// <summary>The runs saved last were shown once when the page first loaded; a relabel does not bring back cleared ones.</summary>
-    private bool _savedRunsShown;
-
     public ObservableCollection<DiskRow> Disks { get; } = [];
     public ObservableCollection<SensorGroup> SensorGroups { get; } = [];
-    public ObservableCollection<GameProcess> Processes { get; } = [];
-    public ObservableCollection<RunRow> Runs { get; } = [];
     public ObservableCollection<int> DurationOptions { get; } = [60, 120, 300];
-    public ObservableCollection<int> CaptureOptions { get; } = [30, 60, 90];
 
     [ObservableProperty] private int _throttleSeconds = 120;
     [ObservableProperty] private bool _isThrottleRunning;
     [ObservableProperty] private string _throttleStatus = "";
     [ObservableProperty] private string _throttleResult = "";
-    /// <summary>The exe name of the picked game (the list's <see cref="GameProcess.Exe"/>).</summary>
-    [ObservableProperty] private string? _selectedProcess;
 
-    /// <summary>Where the before and after measurement stands: which step is next, with the runs done so far.</summary>
-    [ObservableProperty] private string _benchmarkStep = "";
-
-    /// <summary>
-    /// Runs belong to one game: picking another one starts over, so A and B never mix two games. Null is the moment the
-    /// list is filled again, not a choice, and clears nothing.
-    /// </summary>
-    partial void OnSelectedProcessChanged(string? value)
-    {
-        if (value is not null && !string.Equals(value, _runsFor, StringComparison.OrdinalIgnoreCase) && (_runsFor is not null || _runs.Count == 0))
-        {
-            ForgetRuns();
-            ShowSaved(BenchmarkStore.Load(BenchFolder, value));
-        }
-        else
-        {
-            UpdateBenchmarkStep();
-        }
-    }
-
-    /// <summary>
-    /// Saved runs on screen as if just captured, so a change that needs a restart keeps its A runs; the status line
-    /// says which game and when.
-    /// </summary>
-    private void ShowSaved(SavedBenchmark? saved)
-    {
-        if (saved is null)
-        {
-            UpdateBenchmarkStep();
-            return;
-        }
-        foreach (var run in saved.Runs)
-        {
-            var set = run.Side == "A" ? _before : _after;
-            set.Add(run.Stats);
-            _runs.Add(($"{run.Side}{set.Count}", run.Stats, run.Captured));
-        }
-        _runsFor = saved.Game;
-        foreach (var (label, stats, _) in _runs) Runs.Add(RunRowOf(label, stats));
-        SetBenchmarkStatus("Bench_Loaded", saved.Game, saved.Updated.ToLocalTime());
-        Compare();
-        UpdateBenchmarkStep();
-    }
-
-    /// <summary>Three runs before (A), the change, three runs after (B): the result counts only with enough runs on both sides.</summary>
-    private void UpdateBenchmarkStep()
-    {
-        BenchmarkStepNumber = SelectedProcess is null ? 1 : _before.Count < 3 ? 2 : _after.Count == 0 ? 3 : _after.Count < 3 ? 4 : 5;
-        BenchmarkStep = BenchmarkStepNumber switch
-        {
-            1 => Loc.Instance["Bench_Step1"],
-            2 => Loc.Instance.Format("Bench_Step2", _before.Count),
-            3 => Loc.Instance["Bench_Step3"],
-            4 => Loc.Instance.Format("Bench_Step4", _after.Count),
-            _ => Loc.Instance["Bench_StepDone"],
-        };
-        BenchmarkStepLabel = BenchmarkStepNumber <= 4 ? Loc.Instance.Format("Bench_StepOf", BenchmarkStepNumber) : Loc.Instance["Bench_StepLabelDone"];
-        OnPropertyChanged(nameof(CanCaptureBefore));
-        OnPropertyChanged(nameof(CanCaptureAfter));
-        OnPropertyChanged(nameof(HasRuns));
-    }
-
-    /// <summary>1 to 4 while the steps run, 5 when both sides have their runs: drives the four marks above the step.</summary>
-    [ObservableProperty] private int _benchmarkStepNumber = 1;
-
-    /// <summary>"Step 2 of 4" or "Done", above the instruction.</summary>
-    [ObservableProperty] private string _benchmarkStepLabel = "";
-
-    /// <summary>A capture needs the game; B also needs a run of A to compare with. One capture at a time.</summary>
-    public bool CanCaptureBefore => SelectedProcess is not null && !IsCapturing;
-
-    public bool CanCaptureAfter => SelectedProcess is not null && !IsCapturing && _before.Count > 0;
-
-    public bool HasRuns => Runs.Count > 0;
-
-    partial void OnIsCapturingChanged(bool value)
-    {
-        OnPropertyChanged(nameof(CanCaptureBefore));
-        OnPropertyChanged(nameof(CanCaptureAfter));
-    }
-    [ObservableProperty] private int _captureSeconds = 60;
-    [ObservableProperty] private bool _isCapturing;
-    [ObservableProperty] private string _benchmarkStatus = "";
-    [ObservableProperty] private string _comparisonText = "";
     [ObservableProperty] private bool _sensorsOn;
 
     /// <summary>While the sensors open, or when they report nothing; empty once readings show.</summary>
@@ -259,15 +141,7 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
     protected override async Task LoadAsync()
     {
         BuildDisks();
-        if (!_savedRunsShown)
-        {
-            _savedRunsShown = true;
-            var latest = await Task.Run(() => BenchmarkStore.Latest(BenchFolder));
-            if (_runs.Count == 0 && _runsFor is null) ShowSaved(latest);
-        }
-        await RefreshProcessesAsync();
-        // After a language switch the runs on screen follow it (a relabel runs this load again).
-        ShowRuns();
+        await Benchmark.LoadAsync();
         UpdatePawnIo(always: true);
         if (Optimizer.Core.Tools.HealthStore.LoadThrottle(Optimizer.Core.Tools.HealthStore.DefaultFolder) is { } last) ThrottleResult = Describe(last);
     }
@@ -342,277 +216,6 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
         r.CpuThrottled || r.GpuThermal || r.GpuSlowdown ? Loc.Instance["Throttle_Verdict_Bad"]
             : !r.CpuJudged ? Loc.Instance["Throttle_Verdict_NoLoad"] : Loc.Instance["Throttle_Verdict_Ok"]);
 
-    // Benchmark
-
-    /// <summary>File descriptions by exe path: read once per program, the list is filled again each time it opens.</summary>
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string?> _descriptions = new(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>The programs with a window, from this PC's processes; tests give their own list.</summary>
-    internal Func<IReadOnlyList<GameProcess>>? ListWindows { get; init; }
-
-    private IReadOnlyList<GameProcess> ProgramsWithAWindow()
-    {
-        var list = new List<GameProcess>();
-        foreach (var p in Process.GetProcesses())
-        {
-            using (p)
-            {
-                try
-                {
-                    if (p.MainWindowHandle == IntPtr.Zero || p.Id == Environment.ProcessId) continue;
-                    var exe = p.ProcessName + ".exe";
-                    var path = Optimizer.Core.Activity.ProcessSnapshotReader.ImagePath(p.Id);
-                    list.Add(new GameProcess(exe, WindowName(exe, path is null ? null : _descriptions.GetOrAdd(path, Description), p.MainWindowTitle), path));
-                }
-                catch (Exception)
-                {
-                    // protected process, or it ended meanwhile
-                }
-            }
-        }
-        return list;
-    }
-
-    /// <summary>
-    /// Running games and programs with a window, then the games of the scan that are not running; listing processes runs
-    /// off the UI thread. Runs when the page loads and each time the list opens, so a game started after that is there.
-    /// The list changes in place: an open list does not flicker and the picked game stays picked.
-    /// </summary>
-    [RelayCommand]
-    private async Task RefreshProcessesAsync()
-    {
-        var games = Owner.Profile?.Software?.Games ?? [];
-        var windows = await Task.Run(ListWindows ?? ProgramsWithAWindow);
-        var selected = SelectedProcess;
-        ActivityList.Sync(Processes, GameList(games, windows));
-        // Taking the picked game's row out (its name changed) clears the pick: it comes back while the game is there.
-        // With none picked, the game of the runs on screen (saved before a restart) is picked once it runs.
-        selected ??= _runsFor;
-        SelectedProcess = selected is not null && Processes.FirstOrDefault(p => string.Equals(p.Exe, selected, StringComparison.OrdinalIgnoreCase)) is { } row ? row.Exe : null;
-        UpdateBenchmarkStep();
-    }
-
-    private static string? Description(string path)
-    {
-        try
-        {
-            return FileVersionInfo.GetVersionInfo(path).FileDescription;
-        }
-        catch (Exception)
-        {
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// A program's name in the list: its file description ("Google Chrome"), else its window title, else the exe name.
-    /// A description that only repeats the exe name says nothing (many games ship one like that). A program that runs
-    /// others (Java) is named by its window: Minecraft's says "Minecraft 1.21", its description names only Java.
-    /// </summary>
-    internal static string WindowName(string exe, string? description, string? windowTitle)
-    {
-        if (GameCatalog.HostPrograms.Contains(exe) && windowTitle?.Trim() is { Length: > 0 } window) return window;
-        if (description?.Trim() is { Length: > 0 } d && !string.Equals(d, Path.GetFileNameWithoutExtension(exe), StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(d, exe, StringComparison.OrdinalIgnoreCase)) return d;
-        return windowTitle?.Trim() is { Length: > 0 } t ? t : exe;
-    }
-
-    /// <summary>
-    /// What can be measured now comes first: the scan's games that run, under their own names, then the other programs
-    /// with a window. Below them, marked, the installed games that are not running. Each part by name, one row per exe;
-    /// names PresentMon cannot take safely stay out.
-    /// </summary>
-    internal static List<GameProcess> GameList(IEnumerable<InstalledGame> games, IEnumerable<GameProcess> windows)
-    {
-        var open = windows.Where(w => PresentMon.IsSafeProcessName(w.Exe)).ToList();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        List<GameProcess> running = [], idle = [];
-        foreach (var g in games)
-        {
-            var title = string.IsNullOrWhiteSpace(g.Name) ? null : g.Name.Trim();
-            // The scan's program is the key of the row and of the saved runs, also while the game runs as another one.
-            var exe = Path.GetFileName(g.Executable) is { Length: > 0 } main && PresentMon.IsSafeProcessName(main) ? main : null;
-            if (RunningAs(g, open) is { } window)
-            {
-                if (seen.Add(exe ?? window.Exe)) running.Add(new GameProcess(exe ?? window.Exe, title ?? window.Title, window.Path));
-                seen.Add(window.Exe);
-            }
-            else if (exe is not null && !idle.Any(i => string.Equals(i.Exe, exe, StringComparison.OrdinalIgnoreCase)))
-            {
-                idle.Add(new GameProcess(exe, title ?? exe) { Status = Loc.Instance["Bench_NotRunning"] });
-            }
-        }
-        // A game no launcher lists (Roblox) is known by its file name.
-        var others = open.Where(w => seen.Add(w.Exe)).Select(w => CatalogData.Current.Games.OfProcess(w.Exe) is { } known ? w with { Title = known.Name } : w).ToList();
-        var byName = StringComparer.CurrentCultureIgnoreCase;
-        return [.. running.OrderBy(g => g.Title, byName), .. others.OrderBy(w => w.Title, byName), .. idle.Where(i => !seen.Contains(i.Exe)).OrderBy(g => g.Title, byName)];
-    }
-
-    /// <summary>
-    /// The window of a game: one of its known programs, else another program from its folder. Two games can share a file
-    /// name (Path of Exile 1 and 2), so the folder has to fit when Windows says it.
-    /// </summary>
-    private static GameProcess? RunningAs(InstalledGame game, IReadOnlyList<GameProcess> windows) =>
-        windows.FirstOrDefault(w => game.HasProgram(w.Exe) && (w.Path is null || game.OwnsProgram(w.Path))) ?? windows.FirstOrDefault(w => game.OwnsProgram(w.Path));
-
-    /// <summary>
-    /// The program to measure for the picked one: itself, or the one its game really runs as, when the scan's guess is not
-    /// running but another program from the game's folder is.
-    /// </summary>
-    private async Task<string> RunningProgramAsync(string exe)
-    {
-        if (Owner.Profile?.Software?.Games.FirstOrDefault(g => g.HasProgram(exe)) is not { } game) return exe;
-        var windows = (await Task.Run(ListWindows ?? ProgramsWithAWindow)).Where(w => PresentMon.IsSafeProcessName(w.Exe)).ToList();
-        return windows.Any(w => string.Equals(w.Exe, exe, StringComparison.OrdinalIgnoreCase)) ? exe : RunningAs(game, windows)?.Exe ?? exe;
-    }
-
-    [RelayCommand] private Task CaptureBeforeAsync() => CaptureAsync(_before, "A");
-    [RelayCommand] private Task CaptureAfterAsync() => CaptureAsync(_after, "B");
-
-    private CancellationTokenSource? _captureCancel;
-
-    /// <summary>Captures one run of a game (exe name, seconds); tests set a fake, the app runs PresentMon.</summary>
-    internal Func<string, int, CancellationToken, Task<FrameStats?>>? CaptureRun { get; set; }
-
-    private async Task<FrameStats?> CaptureWithPresentMonAsync(string game, int seconds, CancellationToken ct)
-    {
-        var exe = await Task.Run(() => PresentMon.Extract(AppServices.ToolsFolder));
-        return await PresentMon.CaptureAsync(ToolRunner, exe, game, seconds, Optimizer.Core.Platform.DataPaths.Captures, null, ct);
-    }
-
-    private void SetBenchmarkStatus(string key, params object?[] args)
-    {
-        _benchmarkStatusText = (key, args);
-        BenchmarkStatus = Loc.Instance.Format(key, args);
-    }
-
-    [RelayCommand]
-    private void StopCapture() => _captureCancel?.Cancel();
-
-    private async Task CaptureAsync(List<FrameStats> set, string label)
-    {
-        if (SelectedProcess is not { } game) return;
-        IsCapturing = true;
-        _captureCancel = new CancellationTokenSource();
-        try
-        {
-            SetBenchmarkStatus("Bench_Capturing", game, CaptureSeconds);
-            var program = await RunningProgramAsync(game);
-            var stats = await (CaptureRun ?? CaptureWithPresentMonAsync)(program, CaptureSeconds, _captureCancel.Token);
-            if (stats is null)
-            {
-                SetBenchmarkStatus("Bench_NoFrames");
-                return;
-            }
-            set.Add(stats);
-            _runsFor = game;
-            _runs.Add(($"{label}{set.Count}", stats, DateTime.UtcNow));
-            Runs.Add(RunRowOf(_runs[^1].Label, stats));
-            SetBenchmarkStatus(SaveRuns() ? "Bench_Done" : "Bench_DoneNotSaved");
-            Compare();
-            UpdateBenchmarkStep();
-        }
-        catch (OperationCanceledException)
-        {
-            SetBenchmarkStatus("Bench_Stopped");
-        }
-        catch (TimeoutException)
-        {
-            SetBenchmarkStatus("Bench_TimedOut");
-        }
-        catch (Exception ex)
-        {
-            SetBenchmarkStatus("Result_Error", ex.Message);
-        }
-        finally
-        {
-            IsCapturing = false;
-            _captureCancel.Dispose();
-            _captureCancel = null;
-        }
-    }
-
-    /// <summary>The runs of the game on disk, so a restart keeps them. False when they could not be written (kept in memory).</summary>
-    private bool SaveRuns()
-    {
-        if (_runsFor is null) return false;
-        try
-        {
-            BenchmarkStore.Save(BenchFolder, new SavedBenchmark(_runsFor, DateTime.UtcNow, [.. _runs.Select(r => new SavedRun(r.Label[..1], r.Captured, r.Stats))]));
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Optimizer.Core.Logging.Log.Warn("benchmark", $"runs not saved: {ex.Message}");
-            return false;
-        }
-    }
-
-    private static RunRow RunRowOf(string label, FrameStats stats) => new(label, Loc.Instance.Format("Bench_Fps", $"{stats.AverageFps:0.0}"),
-        Loc.Instance.Format("Bench_Low", $"{stats.OnePercentLowFps:0.0}"), Loc.Instance.Format("Bench_P99", $"{stats.P99FrameTimeMs:0.0}"),
-        Loc.Instance.Format("Bench_Frames", stats.Frames), stats.PresentMode ?? "");
-
-    /// <summary>The run rows, the comparison and the status again from the measured values, in the current language.</summary>
-    internal void ShowRuns()
-    {
-        Runs.Clear();
-        foreach (var (label, stats, _) in _runs) Runs.Add(RunRowOf(label, stats));
-        if (_runs.Count > 0) Compare();
-        else ComparisonText = LowComparisonText = "";
-        if (_benchmarkStatusText is { } s) BenchmarkStatus = Loc.Instance.Format(s.Key, s.Args);
-        UpdateBenchmarkStep();
-    }
-
-    private void Compare()
-    {
-        var c = PresentMon.Compare(_before, _after);
-        ComparisonText = c.Result switch
-        {
-            Comparison.NotEnoughRuns => Loc.Instance.Format("Bench_NeedRuns", PresentMon.MinRuns),
-            Comparison.NoMeasurableDifference => Loc.Instance.Format("Bench_NoDifference", $"{c.BeforeMean:0.0}", $"{c.AfterMean:0.0}"),
-            Comparison.Better => Loc.Instance.Format("Bench_Better", $"{c.ChangePercent:0.0}", $"{c.BeforeMean:0.0}", $"{c.AfterMean:0.0}"),
-            _ => Loc.Instance.Format("Bench_Worse", $"{-c.ChangePercent:0.0}", $"{c.BeforeMean:0.0}", $"{c.AfterMean:0.0}"),
-        };
-        // The 1 % low under the same rule: a change can leave the average as it was and still remove stutter, or add it.
-        var low = PresentMon.Compare(_before, _after, r => r.OnePercentLowFps);
-        LowComparisonText = low.Result switch
-        {
-            Comparison.NotEnoughRuns => "",
-            Comparison.NoMeasurableDifference => Loc.Instance.Format("Bench_LowNoDifference", $"{low.BeforeMean:0.0}", $"{low.AfterMean:0.0}"),
-            Comparison.Better => Loc.Instance.Format("Bench_LowBetter", $"{low.ChangePercent:0.0}", $"{low.BeforeMean:0.0}", $"{low.AfterMean:0.0}"),
-            _ => Loc.Instance.Format("Bench_LowWorse", $"{-low.ChangePercent:0.0}", $"{low.BeforeMean:0.0}", $"{low.AfterMean:0.0}"),
-        };
-    }
-
-    /// <summary>The 1 % low of A and B compared like the average; empty until both sides have enough runs.</summary>
-    [ObservableProperty] private string _lowComparisonText = "";
-
-    /// <summary>Clear: the runs of this game go from the screen and from the disk.</summary>
-    [RelayCommand]
-    private void ClearRuns()
-    {
-        if (_runsFor is { } game) BenchmarkStore.Delete(BenchFolder, game);
-        ForgetRuns();
-    }
-
-    /// <summary>The runs leave the screen; the saved ones stay (another game was picked).</summary>
-    private void ForgetRuns()
-    {
-        _before.Clear();
-        _after.Clear();
-        _runs.Clear();
-        _runsFor = null;
-        Runs.Clear();
-        ComparisonText = LowComparisonText = "";
-        // "Done" or "No frames" was about the runs that are gone; a capture still running keeps its line.
-        if (!IsCapturing)
-        {
-            _benchmarkStatusText = null;
-            BenchmarkStatus = "";
-        }
-        UpdateBenchmarkStep();
-    }
-
     // Sensors (opt-in)
 
     /// <summary>At exit: the sensor library (and its driver) is closed, not left to the end of the process.</summary>
@@ -673,11 +276,15 @@ public sealed partial class HealthViewModel(IPageHost owner, IDialogs dialogs, A
         new("/nvme/1", "Samsung SSD 990 PRO 2TB", "Storage", "Write Activity", "Load", 6, 21),
     ];
 
-    /// <summary>The page shows or hides: the disk trace and the GPU counters close when it hides, Since on carries over.</summary>
+    /// <summary>
+    /// The page shows or hides: the disk trace and the GPU counters close when it hides, Since on carries over, and a benchmark
+    /// that waits for its key gives the key back.
+    /// </summary>
     public void PageShown(bool shown)
     {
         // PawnIO may have been installed on Install & update, or removed, since the page was last shown.
         if (shown && WasLoaded) UpdatePawnIo(always: false);
+        Benchmark.PageShown(shown);
         if (!shown) CloseActivity();
         else if (SensorsOn && _sensors is not null) OpenActivityAsync().Forget("program activity");
     }

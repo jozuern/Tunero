@@ -72,7 +72,7 @@
                             <Border.Style>
                                 <Style TargetType="Border" BasedOn="{StaticResource StepMark}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Health.BenchmarkStepNumber, Converter={StaticResource AtLeast}, ConverterParameter=1}" Value="True">
+                                        <DataTrigger Binding="{Binding Health.Benchmark.BenchmarkStepNumber, Converter={StaticResource AtLeast}, ConverterParameter=1}" Value="True">
                                             <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -83,7 +83,7 @@
                             <Border.Style>
                                 <Style TargetType="Border" BasedOn="{StaticResource StepMark}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Health.BenchmarkStepNumber, Converter={StaticResource AtLeast}, ConverterParameter=2}" Value="True">
+                                        <DataTrigger Binding="{Binding Health.Benchmark.BenchmarkStepNumber, Converter={StaticResource AtLeast}, ConverterParameter=2}" Value="True">
                                             <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -94,7 +94,7 @@
                             <Border.Style>
                                 <Style TargetType="Border" BasedOn="{StaticResource StepMark}">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Health.BenchmarkStepNumber, Converter={StaticResource AtLeast}, ConverterParameter=3}" Value="True">
+                                        <DataTrigger Binding="{Binding Health.Benchmark.BenchmarkStepNumber, Converter={StaticResource AtLeast}, ConverterParameter=3}" Value="True">
                                             <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -106,7 +106,7 @@
                                 <Style TargetType="Border" BasedOn="{StaticResource StepMark}">
                                     <Setter Property="Margin" Value="0" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Health.BenchmarkStepNumber, Converter={StaticResource AtLeast}, ConverterParameter=4}" Value="True">
+                                        <DataTrigger Binding="{Binding Health.Benchmark.BenchmarkStepNumber, Converter={StaticResource AtLeast}, ConverterParameter=4}" Value="True">
                                             <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -114,14 +114,15 @@
                             </Border.Style>
                         </Border>
                     </UniformGrid>
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Health.BenchmarkStepLabel}" />
-                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Health.BenchmarkStep}" TextWrapping="Wrap" Margin="0,2,0,12" />
-                    <!-- The bottom margin cancels the last row's 8 px, so the card's padding is even -->
-                    <WrapPanel Margin="0,0,0,-8">
+                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Health.Benchmark.BenchmarkStepLabel}" />
+                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Health.Benchmark.BenchmarkStep}" TextWrapping="Wrap" Margin="0,2,0,12" />
+                    <!-- Another driver or Windows than at the last runs: the reason to measure again -->
+                    <v:NoteBar Title="" Severity="Informational" IsOpen="{Binding Health.Benchmark.NewDriverText, Converter={StaticResource NullToBool}}" Message="{Binding Health.Benchmark.NewDriverText}" IsClosable="False" Margin="0,0,0,12" />
+                    <WrapPanel>
                         <!-- A combo box has no placeholder: the hint lies over it until a game is picked. Opening the list reads the
                              running programs again, so a game started after the page opened is there. One game per capture. -->
-                        <Grid Margin="0,0,8,8" IsEnabled="{Binding Health.IsCapturing, Converter={StaticResource InverseBool}}">
-                            <ComboBox ItemsSource="{Binding Health.Processes}" SelectedValuePath="Exe" SelectedValue="{Binding Health.SelectedProcess}" MinWidth="220" MaxWidth="400"
+                        <Grid Margin="0,0,8,8" IsEnabled="{Binding Health.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}">
+                            <ComboBox ItemsSource="{Binding Health.Benchmark.Processes}" SelectedValuePath="Exe" SelectedValue="{Binding Health.Benchmark.SelectedProcess}" MinWidth="220" MaxWidth="400"
                                       DropDownOpened="Games_DropDownOpened" AutomationProperties.Name="{l:Tr Bench_Game}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
@@ -131,53 +132,149 @@
                             </ComboBox>
                             <ui:TextBlock FontTypography="Body" Text="{l:Tr Bench_PickGame}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="12,0,32,0"
                                           VerticalAlignment="Center" IsHitTestVisible="False"
-                                          Visibility="{Binding Health.SelectedProcess, Converter={StaticResource VisibleWhenNull}}" />
+                                          Visibility="{Binding Health.Benchmark.SelectedProcess, Converter={StaticResource VisibleWhenNull}}" />
                         </Grid>
-                        <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding Health.RefreshProcessesCommand}" ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" Margin="0,0,8,8"
-                                   IsEnabled="{Binding Health.IsCapturing, Converter={StaticResource InverseBool}}" />
-                        <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
+                        <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding Health.Benchmark.RefreshProcessesCommand}" ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" Margin="0,0,16,8"
+                                   IsEnabled="{Binding Health.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,16,8" IsEnabled="{Binding Health.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}">
                             <ui:TextBlock FontTypography="Body" Text="{l:Tr Bench_PerRun}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <ComboBox ItemsSource="{Binding Health.CaptureOptions}" SelectedItem="{Binding Health.CaptureSeconds}" ItemStringFormat="{}{0} s" MinWidth="100" AutomationProperties.Name="{l:Tr Bench_PerRun}" />
+                            <ComboBox ItemsSource="{Binding Health.Benchmark.CaptureOptions}" SelectedItem="{Binding Health.Benchmark.CaptureSeconds}" ItemStringFormat="{}{0} s" MinWidth="88" AutomationProperties.Name="{l:Tr Bench_PerRun}" />
                         </StackPanel>
-                        <!-- One unit: A and B wrap together instead of B alone on the next line -->
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <ui:Button Content="{l:Tr Bench_Before}" Command="{Binding Health.CaptureBeforeCommand}" IsEnabled="{Binding Health.CanCaptureBefore}" Margin="0,0,8,0" />
-                            <ui:Button Content="{l:Tr Bench_After}" Command="{Binding Health.CaptureAfterCommand}" IsEnabled="{Binding Health.CanCaptureAfter}" Margin="0,0,8,0" />
-                            <ui:Button Content="{l:Tr Common_Stop}" Command="{Binding Health.StopCaptureCommand}" Margin="0,0,8,0"
-                                       Visibility="{Binding Health.IsCapturing, Converter={StaticResource BoolToVisibility}}" />
-                            <ui:Button Content="{l:Tr Bench_Clear}" Appearance="Transparent" Command="{Binding Health.ClearRunsCommand}"
-                                       Visibility="{Binding Health.HasRuns, Converter={StaticResource BoolToVisibility}}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8" IsEnabled="{Binding Health.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}">
+                            <ui:TextBlock FontTypography="Body" Text="{l:Tr Bench_Start}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox ItemsSource="{Binding Health.Benchmark.StartOptions}" SelectedValuePath="Seconds" SelectedValue="{Binding Health.Benchmark.StartAfter}" MinWidth="200" AutomationProperties.Name="{l:Tr Bench_Start}" />
                         </StackPanel>
                     </WrapPanel>
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Health.BenchmarkStatus}" Margin="0,8,0,0" Visibility="{Binding Health.BenchmarkStatus, Converter={StaticResource NullToVisibility}}" />
-                    <v:ItemList ItemsSource="{Binding Health.Runs}" Margin="0,8,0,0" Visibility="{Binding Health.HasRuns, Converter={StaticResource BoolToVisibility}}">
+                    <!-- One column per side: which set it is, and the button that records into it. They stand below each other in a narrow window. -->
+                    <WrapPanel IsEnabled="{Binding Health.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}">
+                        <StackPanel Width="296" Margin="0,4,16,8">
+                            <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Bench_SideA}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding Health.Benchmark.SetChoices}" SelectedValuePath="Id" SelectedValue="{Binding Health.Benchmark.BeforeSet}" AutomationProperties.Name="{l:Tr Bench_SideA}" />
+                            <ui:Button x:Name="CaptureA" Content="{l:Tr Bench_Before}" Icon="{ui:SymbolIcon Record20}" Command="{Binding Health.Benchmark.CaptureBeforeCommand}" IsEnabled="{Binding Health.Benchmark.CanCaptureBefore}"
+                                       Click="Capture_Click" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+                        </StackPanel>
+                        <StackPanel Width="296" Margin="0,4,0,8">
+                            <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Bench_SideB}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding Health.Benchmark.SetChoices}" SelectedValuePath="Id" SelectedValue="{Binding Health.Benchmark.AfterSet}" AutomationProperties.Name="{l:Tr Bench_SideB}" />
+                            <ui:Button x:Name="CaptureB" Content="{l:Tr Bench_After}" Icon="{ui:SymbolIcon Record20}" Command="{Binding Health.Benchmark.CaptureAfterCommand}" IsEnabled="{Binding Health.Benchmark.CanCaptureAfter}"
+                                       Click="Capture_Click" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <!-- The check box template insets its box: the negative margin lines it up with the lists above -->
+                    <CheckBox Content="{l:Tr Bench_Sound}" IsChecked="{Binding Health.Benchmark.PlaySound}" Margin="-10,0,0,0" />
+                    <WrapPanel>
+                        <ui:Button x:Name="StopCapture" Content="{l:Tr Common_Stop}" Icon="{ui:SymbolIcon Stop20}" Command="{Binding Health.Benchmark.StopCommand}" Margin="0,8,8,0"
+                                   Visibility="{Binding Health.Benchmark.CanStop, Converter={StaticResource BoolToVisibility}}" />
+                        <ui:TextBlock FontTypography="Body" Text="{Binding Health.Benchmark.BenchmarkStatus}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,8,0,0"
+                                      Visibility="{Binding Health.Benchmark.BenchmarkStatus, Converter={StaticResource NullToVisibility}}" />
+                    </WrapPanel>
+
+                    <!-- The answer first, then what else differs and what to watch out for, then the runs it rests on -->
+                    <StackPanel Margin="0,12,0,0" Visibility="{Binding Health.Benchmark.HasRuns, Converter={StaticResource BoolToVisibility}}">
+                        <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Health.Benchmark.ComparisonText}" TextWrapping="Wrap" Visibility="{Binding Health.Benchmark.ComparisonText, Converter={StaticResource NullToVisibility}}" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Health.Benchmark.RangesText}" Margin="0,2,0,0" Visibility="{Binding Health.Benchmark.RangesText, Converter={StaticResource NullToVisibility}}" />
+                        <ui:TextBlock FontTypography="Body" Text="{Binding Health.Benchmark.LowComparisonText}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding Health.Benchmark.LowComparisonText, Converter={StaticResource NullToVisibility}}" />
+                        <v:ItemList ItemsSource="{Binding Health.Benchmark.OtherValues}">
+                            <v:ItemList.ItemTemplate>
+                                <DataTemplate>
+                                    <ui:TextBlock FontTypography="Body" Text="{Binding}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </DataTemplate>
+                            </v:ItemList.ItemTemplate>
+                        </v:ItemList>
+                        <ui:TextBlock FontTypography="Body" Text="{Binding Health.Benchmark.LimitText}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding Health.Benchmark.LimitText, Converter={StaticResource NullToVisibility}}" />
+                        <StackPanel Margin="0,12,0,0" Visibility="{Binding Health.Benchmark.DifferencesText, Converter={StaticResource NullToVisibility}}">
+                            <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Bench_DiffTitle}" />
+                            <ui:TextBlock FontTypography="Body" Text="{Binding Health.Benchmark.DifferencesText}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <v:ItemList ItemsSource="{Binding Health.Benchmark.Hints}" Margin="0,8,0,0">
+                            <v:ItemList.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,4,0,0">
+                                        <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Info16" FontSize="16" VerticalAlignment="Top" Margin="0,1,8,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </v:ItemList.ItemTemplate>
+                        </v:ItemList>
+                        <!-- The runs: the values everybody can use in columns, the rest in a grey line with Technical details -->
+                        <v:ItemList ItemsSource="{Binding Health.Benchmark.Runs}" Margin="0,12,0,0">
+                            <v:ItemList.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40" />
+                                            <ColumnDefinition Width="96" />
+                                            <ColumnDefinition Width="144" />
+                                            <ColumnDefinition Width="96" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Label}" VerticalAlignment="Center" />
+                                        <ui:TextBlock Grid.Column="1" FontTypography="Body" Text="{Binding AvgFps}" VerticalAlignment="Center" />
+                                        <ui:TextBlock Grid.Column="2" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Low}" VerticalAlignment="Center" />
+                                        <ui:TextBlock Grid.Column="3" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Spikes}" VerticalAlignment="Center" />
+                                        <ui:TextBlock Grid.Column="4" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Latency}" VerticalAlignment="Center" />
+                                        <ui:Button Grid.Column="5" Appearance="Transparent" Icon="{ui:SymbolIcon Delete20}" Padding="6" ToolTip="{l:Tr Bench_RunDelete}" AutomationProperties.Name="{l:Tr Bench_RunDelete}"
+                                                   AutomationProperties.HelpText="{Binding Label}" CommandParameter="{Binding}"
+                                                   Command="{Binding DataContext.Health.Benchmark.DeleteRunCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                   IsEnabled="{Binding DataContext.Health.Benchmark.IsCapturing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBool}}" />
+                                        <ui:TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Style="{StaticResource Caption}" Text="{Binding Note}" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                                      Visibility="{Binding Note, Converter={StaticResource NullToVisibility}}" />
+                                        <ui:TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Style="{StaticResource Caption}" Text="{Binding Details}"
+                                                      Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </v:ItemList.ItemTemplate>
+                        </v:ItemList>
+                        <ContentControl Style="{StaticResource CaptionInfo}" Content="{l:Tr Bench_Terms}" v:InfoTip.Text="{l:Tr Bench_TermsMore}" Margin="0,8,0,0" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <ui:Button Content="{l:Tr Bench_Continue}" ToolTip="{l:Tr Bench_ContinueTip}" AutomationProperties.HelpText="{l:Tr Bench_ContinueTip}" Command="{Binding Health.Benchmark.ContinueCommand}" Margin="0,0,8,0"
+                                       IsEnabled="{Binding Health.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}" Visibility="{Binding Health.Benchmark.CanContinue, Converter={StaticResource BoolToVisibility}}" />
+                            <ui:Button Content="{l:Tr Bench_Copy}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding Health.Benchmark.CopyResultCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ui:Card>
+            <!-- All sets of the game, to name and to delete; closed, since a comparison needs none of it -->
+            <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" HorizontalContentAlignment="Stretch" Margin="0,4,0,0" AutomationProperties.Name="{l:Tr Bench_SetsTitle}"
+                             IsExpanded="{Binding Health.Benchmark.ShowsSets, Mode=TwoWay}"
+                             Visibility="{Binding Health.Benchmark.HasSets, Converter={StaticResource BoolToVisibility}}">
+                <ui:CardExpander.Header>
+                    <StackPanel>
+                        <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Bench_SetsTitle}" />
+                        <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Bench_SetsHint}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </ui:CardExpander.Header>
+                <StackPanel>
+                    <v:ItemList ItemsSource="{Binding Health.Benchmark.SavedSets}">
                         <v:ItemList.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,2">
+                                <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="48" />
-                                        <ColumnDefinition Width="112" />
-                                        <ColumnDefinition Width="144" />
-                                        <ColumnDefinition Width="184" />
-                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Label}" />
-                                    <ui:TextBlock Grid.Column="1" FontTypography="Body" Text="{Binding AvgFps}" />
-                                    <ui:TextBlock Grid.Column="2" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Low}" />
-                                    <ui:TextBlock Grid.Column="3" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding P99}" />
-                                    <ui:TextBlock Grid.Column="4" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Frames}" VerticalAlignment="Center" />
-                                    <ui:TextBlock Grid.Column="5" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding PresentMode}" VerticalAlignment="Center"
-                                                  Margin="16,0,0,0" TextTrimming="CharacterEllipsis" ToolTip="{l:Tr Bench_PresentModeName}"
-                                                  Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+                                    <StackPanel>
+                                        <ui:TextBox PlaceholderText="{Binding AutomaticName}" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" MaxLength="60" MaxWidth="400" HorizontalAlignment="Left" MinWidth="296"
+                                                    AutomationProperties.Name="{l:Tr Bench_SetName}" AutomationProperties.HelpText="{Binding AutomaticName}" />
+                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Details}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                    <ui:Button Grid.Column="1" Appearance="Transparent" Icon="{ui:SymbolIcon Delete20}" VerticalAlignment="Top" ToolTip="{l:Tr Bench_SetDelete}" AutomationProperties.Name="{l:Tr Bench_SetDelete}"
+                                               AutomationProperties.HelpText="{Binding}" CommandParameter="{Binding}"
+                                               Command="{Binding DataContext.Health.Benchmark.DeleteSetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               IsEnabled="{Binding DataContext.Health.Benchmark.IsCapturing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InverseBool}}" />
                                 </Grid>
                             </DataTemplate>
                         </v:ItemList.ItemTemplate>
                     </v:ItemList>
-                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Health.ComparisonText}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding Health.ComparisonText, Converter={StaticResource NullToVisibility}}" />
-                    <ui:TextBlock FontTypography="Body" Text="{Binding Health.LowComparisonText}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding Health.LowComparisonText, Converter={StaticResource NullToVisibility}}" />
+                    <ui:Button Content="{l:Tr Bench_Clear}" Command="{Binding Health.Benchmark.ClearRunsCommand}" IsEnabled="{Binding Health.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}" />
                 </StackPanel>
-            </ui:Card>
+            </ui:CardExpander>
 
             <!-- Sensors (opt-in) -->
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Sensors_Title}" />

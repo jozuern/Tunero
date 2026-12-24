@@ -8,6 +8,7 @@ using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Hardware;
+using Optimizer.Core.Measure;
 using Optimizer.Core.Services;
 using Optimizer.Core.Startup;
 using Optimizer.Core.Tools;
@@ -22,75 +23,51 @@ public class BenchmarkHealthTests
     private static IEnumerable<string> Csv(params double[] ms) =>
         ["Application,ProcessID,PresentMode,MsBetweenPresents", .. ms.Select(m => $"game.exe,1,Hardware: Independent Flip,{m.ToString(System.Globalization.CultureInfo.InvariantCulture)}")];
 
-    /// <summary>
-    /// Saved runs come back per game, case aside; a file holding another game's runs (copied by hand) or broken JSON counts
-    /// as none, and a name PresentMon could not take gets no file at all.
-    /// </summary>
-    [Fact]
-    public void BenchmarkRunsAreSavedPerGame()
-    {
-        var dir = TestFolders.Create("bench");
-        try
-        {
-            var stats = new FrameStats(6000, 60, 100, 70, 14.3, null);
-            BenchmarkStore.Save(dir, new SavedBenchmark("Game.exe", new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), [new SavedRun("A", DateTime.UtcNow, stats)]));
-            BenchmarkStore.Save(dir, new SavedBenchmark("other.exe", new DateTime(2026, 12, 2, 0, 0, 0, DateTimeKind.Utc), [new SavedRun("B", DateTime.UtcNow, stats)]));
-            Assert.Equal(stats, Assert.Single(BenchmarkStore.Load(dir, "GAME.EXE")!.Runs).Stats);
-            Assert.Equal("other.exe", BenchmarkStore.Latest(dir)!.Game);
-
-            File.Copy(Path.Combine(dir, "bench-other.exe.json"), Path.Combine(dir, "bench-third.exe.json"));
-            Assert.Null(BenchmarkStore.Load(dir, "third.exe"));
-            File.WriteAllText(Path.Combine(dir, "bench-other.exe.json"), "{ broken");
-            Assert.Null(BenchmarkStore.Load(dir, "other.exe"));
-            Assert.Equal("Game.exe", BenchmarkStore.Latest(dir)!.Game);
-
-            BenchmarkStore.Save(dir, new SavedBenchmark("..\\evil.exe", DateTime.UtcNow, [new SavedRun("A", DateTime.UtcNow, stats)]));
-            Assert.Equal(3, Directory.GetFiles(dir).Length);
-            BenchmarkStore.Delete(dir, "game.exe");
-            Assert.Null(BenchmarkStore.Load(dir, "game.exe"));
-        }
-        finally
-        {
-            TestFolders.Delete(dir);
-        }
-    }
+    private static FrameStats? Stats(IEnumerable<string> csv) => FrameCapture.Parse(csv) is { } capture ? FrameAnalysis.Summarize(capture, KnownLimits.None) : null;
 
     [Fact]
     public void PresentMonStats()
     {
         var times = Enumerable.Repeat(10.0, 990).Concat(Enumerable.Repeat(30.0, 10)).ToArray();
-        var s = PresentMon.Parse(Csv(times))!;
+        var s = Stats(Csv(times))!;
         Assert.Equal(1000, s.Frames);
         Assert.Equal(1000 / 10.2, s.AverageFps, 3);      // 10.2 s for 1000 frames
         Assert.InRange(s.OnePercentLowFps, 33.3, 100.0); // p99 lies at the edge of the slow frames
         Assert.Equal("Hardware: Independent Flip", s.PresentMode);
-        Assert.Null(PresentMon.Parse(Csv(16.6, 16.6)));  // too few frames
+        Assert.Null(Stats(Csv(16.6, 16.6)));  // too few frames
         Assert.True(PresentMon.IsSafeProcessName("cs2.exe"));
         Assert.False(PresentMon.IsSafeProcessName("x.exe\" --output_file C:\\Windows\\a"));
     }
 
-    /// <summary>The header PresentMon 2.6.0 writes with --v1_metrics (from the vendored exe): lowercase "msBetweenPresents".</summary>
+    /// <summary>
+    /// The header PresentMon 2.6.0 writes with --v1_metrics (from the vendored exe): lowercase "msBetweenPresents". Tunero
+    /// records with the current columns since 2.0; a file of the old kind is still read, with what it has.
+    /// </summary>
     [Fact]
     public void PresentMonV1HeaderOfTheVendoredBuildIsRead()
     {
         const string header = "Application,ProcessID,SwapChainAddress,Runtime,SyncInterval,PresentFlags,Dropped,TimeInSeconds,msInPresentAPI,msBetweenPresents,AllowsTearing,PresentMode";
-        Assert.Contains("--v1_metrics", PresentMon.Arguments("game.exe", "out.csv", 10));
+        Assert.DoesNotContain("--v1_metrics", PresentMon.Arguments("game.exe", "out.csv", 10, 0));
         var rows = Enumerable.Range(0, 100).Select(i => $"game.exe,1,0x1,DXGI,0,0,0,{i},0.1,10.0,0,Hardware: Independent Flip");
-        var s = PresentMon.Parse([header, .. rows])!;
+        var s = Stats([header, .. rows])!;
         Assert.Equal(100, s.Frames);
         Assert.Equal(100.0, s.AverageFps, 3);
         Assert.Equal("Hardware: Independent Flip", s.PresentMode);
+        Assert.Equal((null, null, null, null), (s.GpuBusyShare, s.DisplayedFps, s.LatencyMs, s.Limit));
     }
 
     [Fact]
-    public void BenchmarkComparisonNeedsSeparatedRanges()
+    public void BenchmarkComparisonNeedsAnIntervalWithoutZero()
     {
         FrameStats R(double fps) => new(1000, 10, fps, fps * 0.7, 1000 / (fps * 0.7), null);
-        Assert.Equal(Comparison.NotEnoughRuns, PresentMon.Compare([R(100), R(101)], [R(110), R(111), R(112)]).Result);
-        Assert.Equal(Comparison.NoMeasurableDifference, PresentMon.Compare([R(100), R(104), R(102)], [R(103), R(106), R(105)]).Result);
-        var better = PresentMon.Compare([R(100), R(101), R(102)], [R(108), R(109), R(110)]);
+        RunComparison Compare(FrameStats[] before, FrameStats[] after) => RunComparer.Compare(before, after, r => r.AverageFps);
+        Assert.Equal(Comparison.NotEnoughRuns, Compare([R(100), R(101)], [R(110), R(111), R(112)]).Result);
+        Assert.Equal(Comparison.NoMeasurableDifference, Compare([R(100), R(104), R(102)], [R(103), R(106), R(105)]).Result);
+        var better = Compare([R(100), R(101), R(102)], [R(108), R(109), R(110)]);
         Assert.Equal(Comparison.Better, better.Result);
         Assert.Equal(7.9, better.ChangePercent, 1); // (109 - 101) / 101
+        // A value the runs of an older version do not have leaves them out.
+        Assert.Equal(Comparison.NotEnoughRuns, RunComparer.Compare([R(100), R(101), R(102)], [R(108), R(109), R(110)], r => r.LatencyMs, higherIsBetter: false).Result);
     }
 
     [Fact]

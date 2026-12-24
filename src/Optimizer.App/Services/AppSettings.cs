@@ -72,6 +72,12 @@ public sealed class AppSettings
     public bool ExportServices { get; set; }
     public bool ExportStartup { get; set; }
 
+    /// <summary>The benchmark's start: 5, 10 or 20 seconds after the button, or 0 for a key pressed in the game.</summary>
+    public int BenchmarkStart { get; set; } = 10;
+
+    /// <summary>A tone when a benchmark run starts and two when it ends.</summary>
+    public bool BenchmarkSound { get; set; } = true;
+
     /// <summary>Usage profile id ("gaming", "battery", ...); null until the first scan suggests one.</summary>
     public string? Profile { get; set; }
 

@@ -14,6 +14,8 @@
 - **Solved problems** disappear by themselves and are named, whether you solved them on another page or in Windows Settings.
 - **16 tweaks:** Firefox without AI features, telemetry, sponsored content and tips, Edge that stays closed at Windows start, finer Start and File Explorer settings, and as Preview Office privacy, the Widgets board and the keyboard layout shortcut.
 - **Tweaks that do not apply** say why, with the Windows Settings page that has the same switch.
+- **Benchmark:** a run starts 5 to 20 seconds after the button or with a key in the game, and also shows 0.1 % lows, spikes, delay and what sets the pace: graphics card, frame limit or V-Sync.
+- **Benchmark sets** per game with a name, driver, Windows version, display and active changes; any two compare.
 
 ### Changed
 
@@ -32,6 +34,7 @@
 - **Gaming and Ultimate plan** keep your times for screen, sleep and hibernation and what your buttons and the lid do.
 - **Storage Sense** is no longer recommended: undo cannot bring back files Windows deleted.
 - **Profiles:** Older PC up to 8 GB without a graphics card, Office for desktops without a graphics card and without games.
+- **Benchmark results** say how large the real difference very likely is. Saved comparisons can get another verdict: the old rule was wrong in 1 of 10 cases with three runs.
 
 ### Fixed
 
