@@ -309,6 +309,7 @@ public partial class App
             Page.Tweaks => vm.Tweaks,
             Page.Games => vm.Games.DeviceTweaks.Concat(vm.Games.GpuTweaks),
             Page.Tools => vm.Network.DnsOptions,
+            Page.Health => vm.Health.AllRows,
             _ => [],
         };
         return rows.OfType<InspectorItem>().Select(row => (Kind: row switch

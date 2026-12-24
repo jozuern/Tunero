@@ -37,6 +37,62 @@
   <data name="Hw_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Hw_Copied" xml:space="preserve"><value>System info copied. It contains your Windows user name and device IDs: check it before you post it.</value></data>
   <data name="Hw_ShowDetails" xml:space="preserve"><value>Technical details</value></data>
+  <data name="Parts_Title" xml:space="preserve"><value>Do the parts run as they should?</value></data>
+  <data name="Parts_Hint" xml:space="preserve"><value>From the checks on the Overview: how each part runs in this PC, and what is possible here. A part that no check looks at is not listed.</value></data>
+  <data name="Parts_Part" xml:space="preserve"><value>Part</value></data>
+  <data name="Parts_Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Parts_Possible" xml:space="preserve"><value>Possible</value></data>
+  <data name="Parts_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Parts_DetailsOf" xml:space="preserve"><value>Details: {0}</value></data>
+  <data name="Parts_AllGood" xml:space="preserve"><value>All {0} run as they should.</value></data>
+  <data name="Parts_AllGoodOne" xml:space="preserve"><value>It runs as it should.</value></data>
+  <data name="Parts_RestGood" xml:space="preserve"><value>What could be read runs as it should.</value></data>
+  <data name="Parts_More" xml:space="preserve"><value>{0} of {1} could do more.</value></data>
+  <data name="Parts_MoreOne" xml:space="preserve"><value>{0} of {1} could do more.</value></data>
+  <data name="Parts_Unread" xml:space="preserve"><value>{0} could not be read.</value></data>
+  <data name="Parts_UnreadOne" xml:space="preserve"><value>{0} could not be read.</value></data>
+  <data name="Parts_OtherEnd" xml:space="preserve"><value>The router, the switch or the cable sets the limit, not this PC.</value></data>
+  <data name="Parts_CopyRow" xml:space="preserve"><value>{0} (possible: {1})</value></data>
+  <data name="Parts_MemorySpeed" xml:space="preserve"><value>Memory speed</value></data>
+  <data name="Parts_MemoryChannels" xml:space="preserve"><value>Memory channels</value></data>
+  <data name="Parts_GraphicsLink" xml:space="preserve"><value>Graphics card connection</value></data>
+  <data name="Parts_ResizableBar" xml:space="preserve"><value>Resizable BAR</value></data>
+  <data name="Parts_SsdLink" xml:space="preserve"><value>SSD connection</value></data>
+  <data name="Parts_Monitor" xml:space="preserve"><value>Monitor refresh rate</value></data>
+  <data name="Parts_MonitorSync" xml:space="preserve"><value>Variable refresh rate</value></data>
+  <data name="Parts_Network" xml:space="preserve"><value>Network cable connection</value></data>
+  <data name="Parts_Usb" xml:space="preserve"><value>USB device</value></data>
+  <data name="Upgrade_Title" xml:space="preserve"><value>Is an upgrade enough?</value></data>
+  <data name="Upgrade_More" xml:space="preserve"><value>For a PC that feels slow, from what the scan knows: the Windows drive, the memory and whether Microsoft supports the processor. It cannot know how fast enough is for you.</value></data>
+  <data name="Upgrade_Enough" xml:space="preserve"><value>Yes, as far as the scan can tell. What slows this PC down can be replaced, and Microsoft supports its processor for Windows 11.</value></data>
+  <data name="Upgrade_EnoughIfSupported" xml:space="preserve"><value>Probably. What slows this PC down can be replaced. Look up first whether Microsoft supports its processor for Windows 11.</value></data>
+  <data name="Upgrade_ForNow" xml:space="preserve"><value>For a while. A new part helps now, but the processor is not on Microsoft's list for Windows 11, and no upgrade of drive or memory changes that.</value></data>
+  <data name="Upgrade_Partly" xml:space="preserve"><value>In part. A new drive helps, but the {0} GB of memory are most likely soldered in and cannot grow.</value></data>
+  <data name="Upgrade_NotMemory" xml:space="preserve"><value>Probably not. The {0} GB of memory slow this PC down, and they are most likely soldered in.</value></data>
+  <data name="Upgrade_NotProcessor" xml:space="preserve"><value>Hardly. Drive and memory are fine, so new ones change little, and the processor is not on Microsoft's list for Windows 11.</value></data>
+  <data name="Upgrade_NotTheParts" xml:space="preserve"><value>A new drive or more memory would change little: Windows is on an SSD, and the memory is enough for everyday use. The programs that start with Windows are the better place to look.</value></data>
+  <data name="Upgrade_Drive" xml:space="preserve"><value>Windows drive</value></data>
+  <data name="Upgrade_DriveSlow" xml:space="preserve"><value>A hard disk. With an SSD in its place Windows and programs start much faster.</value></data>
+  <data name="Upgrade_DriveFails" xml:space="preserve"><value>The drive reports a problem. Save your files first, then replace it.</value></data>
+  <data name="Upgrade_DriveFine" xml:space="preserve"><value>An SSD. A newer one would change little in everyday use.</value></data>
+  <data name="Upgrade_DriveUnknown" xml:space="preserve"><value>Windows does not say whether it is an SSD.</value></data>
+  <data name="Upgrade_MemoryInstalled" xml:space="preserve"><value>{0} GB.</value></data>
+  <data name="Upgrade_MemoryInUse" xml:space="preserve"><value>{0} GB, {1:0.0} GB of it in use right now.</value></data>
+  <data name="Upgrade_MemoryFine" xml:space="preserve"><value>Enough for everyday use.</value></data>
+  <data name="Upgrade_MemorySlow" xml:space="preserve"><value>More helps when several programs and many browser tabs are open.</value></data>
+  <data name="Upgrade_MemorySoldered" xml:space="preserve"><value>This kind ({0}) is soldered in on nearly every laptop.</value></data>
+  <data name="Upgrade_MemoryUnknown" xml:space="preserve"><value>The scan could not read the memory.</value></data>
+  <data name="Upgrade_SlotsNone" xml:space="preserve"><value>No slot is free, so the modules have to be replaced.</value></data>
+  <data name="Upgrade_SlotsOne" xml:space="preserve"><value>1 of {0} slots is free.</value></data>
+  <data name="Upgrade_Slots" xml:space="preserve"><value>{0} of {1} slots are free.</value></data>
+  <data name="Upgrade_MemoryKind" xml:space="preserve"><value>Buy the same kind: {0}. The manual of the PC or mainboard says how much fits.</value></data>
+  <data name="Upgrade_ProcessorYes" xml:space="preserve"><value>On Microsoft's list for Windows 11.</value></data>
+  <data name="Upgrade_ProcessorNo" xml:space="preserve"><value>Not on Microsoft's list for Windows 11.</value></data>
+  <data name="Upgrade_ProcessorUnknown" xml:space="preserve"><value>Tunero cannot tell whether it is on Microsoft's list for Windows 11.</value></data>
+  <data name="Upgrade_ProcessorLink" xml:space="preserve"><value>Microsoft's lists of processors</value></data>
+  <data name="Upgrade_CopyMemory" xml:space="preserve"><value>Copy memory type</value></data>
+  <data name="Upgrade_Copied" xml:space="preserve"><value>Copied: {0}.</value></data>
+  <data name="Upgrade_StartupLink" xml:space="preserve"><value>See what starts with Windows on Startup</value></data>
   <data name="Tweaks_Search" xml:space="preserve"><value>Search tweaks</value></data>
   <data name="Startup_Search" xml:space="preserve"><value>Search by name, file or publisher</value></data>
   <data name="Banner_NotValidated" xml:space="preserve"><value>Windows build {0} is newer than the builds this version was validated on. Checks run normally but some may be inaccurate.</value></data>
@@ -1059,7 +1115,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Health</value>
   </data>
   <data name="Health_Hint" xml:space="preserve">
-    <value>The condition of the drives in this PC.</value>
+    <value>Is this PC stable, protected and in good condition?</value>
   </data>
   <data name="Perf_Title" xml:space="preserve">
     <value>Performance</value>
@@ -1069,6 +1125,100 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardware details in System info</value></data>
   <data name="Health_PerformanceLink" xml:space="preserve"><value>Live readings and tests for games in Performance</value></data>
+  <data name="Health_Answer" xml:space="preserve"><value>Stability: {0}. Protection and data: {1}. {3}: {2}.</value></data>
+  <data name="Health_ProblemsNone" xml:space="preserve"><value>no problems</value></data>
+  <data name="Health_ProblemsOne" xml:space="preserve"><value>1 problem</value></data>
+  <data name="Health_Problems" xml:space="preserve"><value>{0} problems</value></data>
+  <data name="Health_NotesOne" xml:space="preserve"><value>1 note</value></data>
+  <data name="Health_Notes" xml:space="preserve"><value>{0} notes</value></data>
+  <data name="Health_UnansweredOne" xml:space="preserve"><value>1 check without an answer</value></data>
+  <data name="Health_Unanswered" xml:space="preserve"><value>{0} checks without an answer</value></data>
+  <data name="Health_PartNone" xml:space="preserve"><value>nothing was checked</value></data>
+  <data name="Health_PassedOne" xml:space="preserve"><value>1 check passed</value></data>
+  <data name="Health_Passed" xml:space="preserve"><value>{0} checks passed</value></data>
+  <data name="Health_IgnoredOne" xml:space="preserve"><value>1 ignored</value></data>
+  <data name="Health_Ignored" xml:space="preserve"><value>{0} ignored</value></data>
+  <data name="Health_Scanning" xml:space="preserve"><value>This page fills as soon as the scan is done.</value></data>
+  <data name="Health_NoResult" xml:space="preserve"><value>The scan failed, so there is nothing to show here. Press F5 to scan again.</value></data>
+  <data name="Health_Stability" xml:space="preserve"><value>Stability</value></data>
+  <data name="Health_Protection" xml:space="preserve"><value>Protection and data</value></data>
+  <data name="Health_Condition" xml:space="preserve"><value>Drives and battery</value></data>
+  <data name="Health_ProtectionHint" xml:space="preserve"><value>What Windows reports about its protection, its updates and your way back after a failure. These results do not count for the score on the Overview.</value></data>
+  <data name="Health_Days" xml:space="preserve"><value>The last 30 days</value></data>
+  <data name="Health_DaysMore" xml:space="preserve"><value>From Windows' own logs. Windows updates, new drivers and changes made with Tunero stand on the same day so that you can see what came together. Close in time does not mean that one caused the other.</value></data>
+  <data name="Health_DaysUnread" xml:space="preserve"><value>The logs of Windows could not be read, so it is not known what happened.</value></data>
+  <data name="Health_SpanDays" xml:space="preserve"><value>in the last {0} days</value></data>
+  <data name="Health_SpanSince" xml:space="preserve"><value>since {0}</value></data>
+  <data name="Health_FaultsNone" xml:space="preserve"><value>No faults {0}</value></data>
+  <data name="Health_FaultsOne" xml:space="preserve"><value>1 fault {0}</value></data>
+  <data name="Health_Faults" xml:space="preserve"><value>{1} faults {0}</value></data>
+  <data name="Health_LogUnread" xml:space="preserve"><value>Could not be read: {0}.</value></data>
+  <data name="Health_LogShort" xml:space="preserve"><value>Windows' log on this PC begins then, nothing before it is known.</value></data>
+  <data name="Health_LogFull" xml:space="preserve"><value>{0}: only the newest entries since {1} count, there are more before.</value></data>
+  <data name="Health_ShowAllDays" xml:space="preserve"><value>Show all {0} days</value></data>
+  <data name="Health_ShowFewerDays" xml:space="preserve"><value>Show fewer days</value></data>
+  <data name="Health_Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Health_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Health_TimesLast" xml:space="preserve"><value>{0} times, last at {1}</value></data>
+  <data name="Health_LastAt" xml:space="preserve"><value>last at {0}</value></data>
+  <data name="Health_CloseToShutdown" xml:space="preserve"><value>Shortly before an unexpected shutdown</value></data>
+  <data name="Health_ManyWindowsUpdate" xml:space="preserve"><value>{0} Windows updates installed</value></data>
+  <data name="Health_ManyDriverInstall" xml:space="preserve"><value>{0} drivers installed</value></data>
+  <data name="Health_ManyTuneroChange" xml:space="preserve"><value>{0} changes with Tunero</value></data>
+  <data name="Health_ManyTuneroUndo" xml:space="preserve"><value>{0} changes undone with Tunero</value></data>
+  <data name="Health_DriveBadBlock" xml:space="preserve"><value>A sector could not be read.</value></data>
+  <data name="Health_DriveHardwareFailure" xml:space="preserve"><value>A read or write failed because of a hardware error.</value></data>
+  <data name="Health_DriveRetry" xml:space="preserve"><value>A read or write had to be tried again.</value></data>
+  <data name="Health_DriveControllerReset" xml:space="preserve"><value>The drive did not answer in time, and Windows reset its connection.</value></data>
+  <data name="Health_DriveControllerError" xml:space="preserve"><value>The drive's controller reported an error.</value></data>
+  <data name="Health_ChangesLink" xml:space="preserve"><value>Undo or look up changes on Changes</value></data>
+  <data name="Health_WearBefore" xml:space="preserve"><value>Its wear was {0} % {1}.</value></data>
+  <data name="Health_DisksNone" xml:space="preserve"><value>The scan could not read any drive.</value></data>
+  <data name="Health_Battery" xml:space="preserve"><value>Battery</value></data>
+  <data name="Health_BatteryMore" xml:space="preserve"><value>The capacity comes from the battery's driver, the use on battery from what Windows logs when the charger is plugged in or pulled out. Tunero measures nothing in the background.</value></data>
+  <data name="Health_BatteryCapacity" xml:space="preserve"><value>Capacity</value></data>
+  <data name="Health_BatteryHolds" xml:space="preserve"><value>Holds {0:0.0} of {1:0.0} Wh when full ({2} %)</value></data>
+  <data name="Health_BatteryUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Health_BatteryUnknownWhy" xml:space="preserve"><value>This battery reports no capacity to Windows, so its condition cannot be told.</value></data>
+  <data name="Health_BatteryFine" xml:space="preserve"><value>The battery is in good condition. A short runtime then comes from what the laptop uses.</value></data>
+  <data name="Health_BatteryWorn" xml:space="preserve"><value>Below 80 % a battery counts as worn, and the runtime is shorter by the same share.</value></data>
+  <data name="Health_BatteryBefore" xml:space="preserve"><value>For comparison: {0:0.0} Wh {1}.</value></data>
+  <data name="Health_OnBattery" xml:space="preserve"><value>Use on battery</value></data>
+  <data name="Health_OnBatteryUse" xml:space="preserve"><value>{0:0.0} W on average, about {1} per full charge</value></data>
+  <data name="Health_OnBatteryBasis" xml:space="preserve"><value>From {0} hours on battery with the PC awake, logged since {1}.</value></data>
+  <data name="Health_TooLittleData" xml:space="preserve"><value>Not enough data yet</value></data>
+  <data name="Health_OnBatteryNeeds" xml:space="preserve"><value>It takes at least {0} hours on battery in Windows' log.</value></data>
+  <data name="Health_Compare" xml:space="preserve"><value>After a change</value></data>
+  <data name="Health_CompareChanged" xml:space="preserve"><value>{0}, changed {1}.</value></data>
+  <data name="Health_CompareUndone" xml:space="preserve"><value>{0}, undone {1}.</value></data>
+  <data name="Health_CompareValue" xml:space="preserve"><value>{1:0.0} W on average, before it {0:0.0} W</value></data>
+  <data name="Health_CompareRuntime" xml:space="preserve"><value>A full charge lasts about {1} at that, before it about {0}.</value></data>
+  <data name="Health_CompareHonest" xml:space="preserve"><value>What you do on the laptop counts for more than most settings, so this is no proof.</value></data>
+  <data name="Health_CompareNeeds" xml:space="preserve"><value>It takes at least {0} days and {1} hours on battery both before and after it.</value></data>
+  <data name="Health_Wakes" xml:space="preserve"><value>Waking up</value></data>
+  <data name="Health_WakesValue" xml:space="preserve"><value>From hibernation {0} of {1} times in the last {2} days</value></data>
+  <data name="Health_WakesWhy" xml:space="preserve"><value>That takes longer than waking from sleep, and it uses less power until then.</value></data>
+  <data name="Health_Standby" xml:space="preserve"><value>In standby</value></data>
+  <data name="Health_StandbyValue" xml:space="preserve"><value>Loses about {0:0.0} % per hour</value></data>
+  <data name="Health_StandbyBasis" xml:space="preserve"><value>From {0} times in standby on battery, {1} hours together.</value></data>
+  <data name="Health_Idle" xml:space="preserve"><value>Without input on battery</value></data>
+  <data name="Health_IdleScreen" xml:space="preserve"><value>screen off after {0}</value></data>
+  <data name="Health_IdleScreenNever" xml:space="preserve"><value>screen never off</value></data>
+  <data name="Health_IdleSleep" xml:space="preserve"><value>sleep after {0}</value></data>
+  <data name="Health_IdleSleepNever" xml:space="preserve"><value>never sleeps</value></data>
+  <data name="Health_IdleHibernate" xml:space="preserve"><value>hibernation after {0}</value></data>
+  <data name="Health_IdleHibernateNever" xml:space="preserve"><value>never hibernates</value></data>
+  <data name="Health_IdleAdvice" xml:space="preserve"><value>A time here saves battery when you walk away.</value></data>
+  <data name="Health_Mode" xml:space="preserve"><value>Power mode right now</value></data>
+  <data name="Health_ModeAdvice" xml:space="preserve"><value>On battery "Best power efficiency" gives the longest runtime.</value></data>
+  <data name="Health_PanelAdvice" xml:space="preserve"><value>A lower refresh rate saves power on battery.</value></data>
+  <data name="Health_HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Health_HoursOnly" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Health_MinutesOnly" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Health_SecondsOnly" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Health_PowerSettings" xml:space="preserve"><value>Power and battery in Settings</value></data>
+  <data name="Health_SettingsFailed" xml:space="preserve"><value>Windows Settings could not be opened. The page is System, Power and battery.</value></data>
+  <data name="Health_BatteryProfileLink" xml:space="preserve"><value>Pick the Battery profile on the Overview</value></data>
   <data name="Perf_HealthLink" xml:space="preserve"><value>Drives in Health</value></data>
   <data name="Throttle_Title" xml:space="preserve">
     <value>Throttle check</value>
@@ -2958,7 +3108,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
     <value>With fewer preinstalled apps, no account questions and Tunero's profile on the first sign-in. You do not need it to use this PC.</value>
   </data>
   <data name="Health_HintMore" xml:space="preserve">
-    <value>Tunero reads what the drives report about themselves. A drive can also fail without a warning, so keep a backup of what matters to you.</value>
+    <value>Everything here comes from the last scan: what Windows wrote in its logs, what it reports about its protection, and what the drives and the battery say about themselves. A drive can also fail without a warning, so keep a backup of what matters to you.</value>
   </data>
   <data name="Perf_HintMore" xml:space="preserve">
     <value>Live readings show temperatures, load and clocks. The benchmark shows whether a change made a game faster, the throttle check whether the PC slows itself down under load. "Slow right now?" names what is overloaded at this moment.</value>

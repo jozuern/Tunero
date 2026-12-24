@@ -9,7 +9,8 @@ internal static class PnpDevices
     // DEVPKEY_Device_* (devpkey.h): one group of properties with these ids.
     private static readonly Guid DeviceProperties = new("a45c254e-df1c-4efd-8020-67d146a850e0");
     private static readonly Guid InstallProperties = new("83da6326-97a6-4088-9453-a1923f573b29");
-    internal const uint PidDescription = 2, PidHardwareIds = 3, PidCompatibleIds = 4, PidClassGuid = 10, PidManufacturer = 13, PidFriendlyName = 14, PidBusNumber = 23, PidAddress = 30;
+    internal const uint PidDescription = 2, PidHardwareIds = 3, PidCompatibleIds = 4, PidClassGuid = 10, PidDriver = 11, PidManufacturer = 13, PidFriendlyName = 14, PidBusNumber = 23, PidAddress = 30;
+    private static readonly Guid BusReportedProperties = new("540b947e-8b40-45bc-a8a2-6a0b894cbda2");
     private const uint PidInstallDate = 100;
 
     private const uint TypeUInt32 = 0x07, TypeGuid = 0x0D, TypeFiletime = 0x10, TypeString = 0x12, TypeStringList = 0x2012;
@@ -53,6 +54,9 @@ internal static class PnpDevices
 
     /// <summary>The name Device Manager shows: the device's own, else its description; null for a device nobody named.</summary>
     public static string? Name(uint dev) => Text(dev, PidFriendlyName) ?? Text(dev, PidDescription);
+
+    /// <summary>DEVPKEY_Device_BusReportedDeviceDesc: the name the device gives itself on the bus; Windows' own is often a general one.</summary>
+    public static string? BusReportedName(uint dev) => Text(dev, BusReportedProperties, 4);
 
     /// <summary>The code Device Manager shows for the device ("Code 28"); 0 for one that works. Null: it was removed meanwhile.</summary>
     public static int? ProblemCode(uint dev) =>

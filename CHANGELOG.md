@@ -40,6 +40,10 @@
 - **For your next visit to the BIOS:** one list of every BIOS setting your results ask for, with the menu paths of your board, to copy and take along. Tools > Fixes can restart the PC into the BIOS.
 - **Is something bothering you?** Choose a symptom (stutter, noise, slow PC and more) on the Overview or find it in the search, and see the checks, tests and tweaks that have to do with it.
 - **Technical words are explained** where they appear: point at an underlined word or focus it.
+- **Health** answers in three parts: is the PC stable, protected, and are its drives and battery in good condition? The last 30 days show faults day by day, with updates, new drivers and your changes with Tunero beside them.
+- **Battery** on laptops: capacity now and when new, what it uses, and whether a change made it last longer, once there is enough data.
+- **System info** shows for each part how fast it runs and how fast it could, and for a slow PC whether an upgrade is enough.
+- **USB 3 devices at USB 2 speed** are named (new check).
 
 ### Changed
 

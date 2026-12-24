@@ -218,7 +218,7 @@
 
             <!-- A text with the rest of it behind an info button right after it (Views/InfoTip.cs): Content is the text,
                  v:InfoTip.Text the rest. The text wraps beside the button, which stays after its end. IntroInfo for a page's intro,
-                 CaptionInfo (below Caption) for a caption, BodyInfo for body text. -->
+                 CaptionInfo (below Caption) for a caption, BodyInfo for body text, HeaderInfo for a heading. -->
             <Style x:Key="TextInfo" TargetType="ContentControl">
                 <Setter Property="Focusable" Value="False" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
@@ -252,6 +252,18 @@
                     <Setter.Value>
                         <DataTemplate>
                             <ui:TextBlock FontTypography="Body" Text="{Binding}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- The same for a heading (SectionHeader, or a card's own) -->
+            <Style x:Key="HeaderInfo" TargetType="ContentControl" BasedOn="{StaticResource TextInfo}">
+                <Setter Property="Margin" Value="0,24,0,8" />
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{Binding}" TextWrapping="Wrap" Margin="0" />
                         </DataTemplate>
                     </Setter.Value>
                 </Setter>
@@ -612,6 +624,40 @@
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </v:ClickCard>
+            </DataTemplate>
+
+            <!-- One label/value row (System info, the battery on Health); rows after the first get a divider line. A fixed label column lines the values up down
+                 the page (a shared size group costs a measure pass over every row). -->
+            <DataTemplate x:Key="LabelValueRow">
+                <Border x:Name="Row" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="264" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Label}"
+                                      TextWrapping="Wrap" Margin="0,0,24,0" />
+                        <StackPanel Grid.Column="1">
+                            <ui:TextBlock FontTypography="Body" Text="{Binding Value}" TextWrapping="Wrap" />
+                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Detail}" Margin="0,2,0,0"
+                                          Visibility="{Binding Detail, Converter={StaticResource NullToVisibility}}" />
+                            <!-- Used space: two borders instead of a ProgressBar, which costs a template per row -->
+                            <Border Width="320" Height="4" CornerRadius="2" HorizontalAlignment="Left" Margin="0,6,0,2" Background="{DynamicResource ControlStrongFillColorDisabledBrush}"
+                                    Visibility="{Binding Fill, Converter={StaticResource NullToVisibility}}">
+                                <Border Background="{DynamicResource AccentFillColorDefaultBrush}" CornerRadius="2" RenderTransformOrigin="0,0.5">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform ScaleX="{Binding Fill, FallbackValue=0}" />
+                                    </Border.RenderTransform>
+                                </Border>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+                        <Setter TargetName="Row" Property="BorderThickness" Value="0" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
             </DataTemplate>
 
             <!-- Profile picker entry (Overview) -->

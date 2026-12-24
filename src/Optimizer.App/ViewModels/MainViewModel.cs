@@ -82,7 +82,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         InstallMedia = new InstallMediaViewModel(this, dialogs, system.MediaCatalog, system.MediaBuild,
             system.Media(new MediaWindow(() => _state.Usage.Id, () => _settings.Theme, path => ShowInExplorerCommand.Execute(path))), system.CleanMediaLeftovers);
         Changes = new ChangesViewModel(this, services, dialogs, system);
-        Health = new HealthViewModel(this);
+        Health = new HealthViewModel(this) { Results = HealthRows, History = () => services.History.Read(), ScanFailed = () => ScanFailed };
         Performance = new PerformanceViewModel(this, dialogs, OpenPriorityRule)
         {
             AppInstalled = id => Apps.InstalledElsewhere([id]),
@@ -589,7 +589,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     partial void OnReadinessLineChanged(string value) => NotifyScore();
     partial void OnRecommendedLinkTextChanged(string? value) => NotifyScore();
     partial void OnProfileChanged(HardwareProfile? value) => NotifyScore();
-    partial void OnScanFailedChanged(bool value) => NotifyScore();
+    partial void OnScanFailedChanged(bool value)
+    {
+        NotifyScore();
+        Health.Rebuild(); // says that nothing will come when the first scan failed
+    }
 
     partial void OnIsScanningChanged(bool value)
     {
@@ -756,7 +760,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [RelayCommand]
     private void CopyHardware()
     {
-        if (ClipboardText.TryCopy(HardwareReport.ToText(HardwareSections))) ShowResult(Loc.Instance["Hw_Copied"]);
+        if (ClipboardText.TryCopy(HardwareReport.ToText(PartsText.Section(Parts) is { } parts ? HardwareSections.Prepend(parts) : HardwareSections))) ShowResult(Loc.Instance["Hw_Copied"]);
         else ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
     }
 

@@ -26,12 +26,12 @@ public sealed partial record ScanRecord : HistoryRecord
 
     /// <summary>
     /// Checks whose result says how the PC is used at this moment, not how it is set up: programs busy in the background,
-    /// running overlays, a laptop on battery, Energy Saver, a restart that waits. They are not recorded, or every other
+    /// running overlays, a laptop on battery, Energy Saver, a restart that waits, what is plugged in. They are not recorded, or every other
     /// visit would report them as new or solved.
     /// </summary>
     public static readonly IReadOnlySet<string> Passing = new HashSet<string>(StringComparer.Ordinal)
     {
-        BackgroundCpuCheck.Id, OverlaysCheck.Id, OnBatteryCheck.Id, EnergySaverCheck.Id, RestartPendingCheck.Id,
+        BackgroundCpuCheck.Id, OverlaysCheck.Id, OnBatteryCheck.Id, EnergySaverCheck.Id, RestartPendingCheck.Id, UsbSpeedCheck.Id,
     };
 
     /// <param name="findings">Every result of the scan, as the checks gave it: the profile and the ignored results do not change the record.</param>
@@ -62,6 +62,7 @@ public sealed partial record ScanRecord : HistoryRecord
         Displays = p.Displays?.Select(DisplayFact.From).ToList(),
         Volumes = p.Storage?.Volumes.Select(v => new VolumeFact(v.Root, v.SizeBytes, v.FreeBytes)).ToList(),
         Drives = p.Extras is { DiskHealthUnread: false } x ? x.DiskHealth.Select(d => new DriveFact(d.Name, d.WearPercent)).ToList() : null,
+        Battery = p.Battery is { } battery ? new BatteryFact(battery.FullChargedMwh, battery.DesignedMwh) : null,
     };
 
     /// <summary>
@@ -75,15 +76,19 @@ public sealed partial record ScanRecord : HistoryRecord
 
     /// <summary>
     /// The same scan again: nothing a record keeps is different. Free space changes with every minute the PC runs, so it
-    /// counts only from <see cref="ScanComparison.NotedSpace"/> on.
+    /// counts only from <see cref="ScanComparison.NotedSpace"/> on. A battery's own estimate of its capacity moves a little
+    /// with every charge, so that counts from 2 % on.
     /// </summary>
     public bool SameAs(ScanRecord other)
     {
         return App == other.App && Windows == other.Windows && Account == other.Account && Profile == other.Profile && Score == other.Score
-            && Json(Results) == Json(other.Results) && Json(Facts with { Volumes = null }) == Json(other.Facts with { Volumes = null })
-            && SameVolumes(Facts.Volumes, other.Facts.Volumes);
+            && Json(Results) == Json(other.Results) && Json(Facts with { Volumes = null, Battery = null }) == Json(other.Facts with { Volumes = null, Battery = null })
+            && SameVolumes(Facts.Volumes, other.Facts.Volumes) && SameBattery(Facts.Battery, other.Facts.Battery);
 
         static string Json<T>(T value) => JsonSerializer.Serialize(value, HistoryStore.Json);
+
+        static bool SameBattery(BatteryFact? a, BatteryFact? b) =>
+            a is null || b is null ? a is null && b is null : a.New == b.New && Math.Abs(a.Full - b.Full) * 50 < a.New;
 
         static bool SameVolumes(IReadOnlyList<VolumeFact>? a, IReadOnlyList<VolumeFact>? b) =>
             a is null || b is null ? a is null && b is null
@@ -145,6 +150,7 @@ public sealed record ScanFacts
     public IReadOnlyList<DisplayFact>? Displays { get; init; }
     public IReadOnlyList<VolumeFact>? Volumes { get; init; }
     public IReadOnlyList<DriveFact>? Drives { get; init; }
+    public BatteryFact? Battery { get; init; }
 
     /// <summary>The programs that start at sign-in, by name.</summary>
     public IReadOnlyList<string>? Startup { get; init; }
@@ -192,3 +198,7 @@ public sealed record VolumeFact(string Root, long Size, long Free);
 
 /// <param name="Wear">Used share of the rated write endurance in percent; null when the drive does not report it.</param>
 public sealed record DriveFact(string Name, int? Wear = null);
+
+/// <param name="Full">What a full charge held, in mWh.</param>
+/// <param name="New">What it held when new. Another number is another battery.</param>
+public sealed record BatteryFact(long Full, long New);

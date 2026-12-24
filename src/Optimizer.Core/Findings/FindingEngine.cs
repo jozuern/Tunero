@@ -30,6 +30,7 @@ public sealed class FindingEngine(CatalogData catalog, Actions.IRegistryRoots? r
         new EthernetSpeedCheck(),
         new WifiBandCheck(),
         new NvmeLinkCheck(),
+        new UsbSpeedCheck(),
         new LaptopPanelCheck(),
         new ApoCheck(),
         new AmdFtpmCheck(),

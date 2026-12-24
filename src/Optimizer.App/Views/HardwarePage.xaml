@@ -4,42 +4,8 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:Optimizer.App.Services"
              xmlns:v="clr-namespace:Optimizer.App.Views"
+             xmlns:vm="clr-namespace:Optimizer.App.ViewModels"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
-    <UserControl.Resources>
-        <!-- One label/value row; rows after the first get a divider line. A fixed label column lines the values up down
-             the page (a shared size group costs a measure pass over every row). -->
-        <DataTemplate x:Key="HwRow">
-            <Border x:Name="Row" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,8">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="264" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Label}"
-                                  TextWrapping="Wrap" Margin="0,0,24,0" />
-                    <StackPanel Grid.Column="1">
-                        <ui:TextBlock FontTypography="Body" Text="{Binding Value}" TextWrapping="Wrap" />
-                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Detail}" Margin="0,2,0,0"
-                                      Visibility="{Binding Detail, Converter={StaticResource NullToVisibility}}" />
-                        <!-- Used space: two borders instead of a ProgressBar, which costs a template per row -->
-                        <Border Width="320" Height="4" CornerRadius="2" HorizontalAlignment="Left" Margin="0,6,0,2" Background="{DynamicResource ControlStrongFillColorDisabledBrush}"
-                                Visibility="{Binding Fill, Converter={StaticResource NullToVisibility}}">
-                            <Border Background="{DynamicResource AccentFillColorDefaultBrush}" CornerRadius="2" RenderTransformOrigin="0,0.5">
-                                <Border.RenderTransform>
-                                    <ScaleTransform ScaleX="{Binding Fill, FallbackValue=0}" />
-                                </Border.RenderTransform>
-                            </Border>
-                        </Border>
-                    </StackPanel>
-                </Grid>
-            </Border>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
-                    <Setter TargetName="Row" Property="BorderThickness" Value="0" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
-    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageRoot}">
             <v:PageHeader Title="{l:Tr Hw_Title}" Intro="{l:Tr Hw_Hint}">
@@ -49,6 +15,103 @@
                     <ui:Button Content="{l:Tr Hw_Copy}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding CopyHardwareCommand}" />
                 </StackPanel>
             </v:PageHeader>
+
+            <!-- Do the parts run as they should? What the checks found, one row per part -->
+            <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,12" Visibility="{Binding PartsSummary, Converter={StaticResource NullToVisibility}}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Parts_Title}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
+                        <ui:TextBlock FontTypography="Body" Text="{Binding PartsSummary}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Grid Margin="0,8,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="28" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="116" />
+                            <ColumnDefinition Width="116" />
+                            <ColumnDefinition Width="80" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBlock Grid.Column="1" Style="{StaticResource Caption}" Text="{l:Tr Parts_Part}" />
+                        <ui:TextBlock Grid.Column="2" Style="{StaticResource Caption}" Text="{l:Tr Parts_Now}" />
+                        <ui:TextBlock Grid.Column="3" Style="{StaticResource Caption}" Text="{l:Tr Parts_Possible}" />
+                    </Grid>
+                    <v:ItemList ItemsSource="{Binding Parts}">
+                        <v:ItemList.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="116" />
+                                            <ColumnDefinition Width="116" />
+                                            <ColumnDefinition Width="80" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <ui:SymbolIcon Symbol="{Binding Status, Converter={StaticResource StatusToSymbol}}" Filled="True" FontSize="16" v:ThemeBrush.Status="{Binding Status}"
+                                                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                        <!-- The part's own name on the same line where it fits: a table of good news stays short -->
+                                        <WrapPanel Grid.Column="1" Margin="0,0,16,0">
+                                            <ui:TextBlock FontTypography="Body" Text="{Binding Part}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Name}" VerticalAlignment="Center" Visibility="{Binding Name, Converter={StaticResource NullToVisibility}}" />
+                                        </WrapPanel>
+                                        <ui:TextBlock Grid.Column="2" FontTypography="Body" Text="{Binding Now}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                        <ui:TextBlock Grid.Column="3" FontTypography="Body" Text="{Binding Possible}" TextWrapping="Wrap" Margin="0,0,12,0" />
+                                        <ui:HyperlinkButton Grid.Column="4" Content="{l:Tr Parts_Details}" Padding="0" VerticalAlignment="Top" HorizontalAlignment="Right"
+                                                            AutomationProperties.Name="{Binding DetailsName}" Visibility="{Binding FindingKey, Converter={StaticResource NullToVisibility}}"
+                                                            Command="{Binding DataContext.OpenPartDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding FindingKey}" />
+                                        <!-- Under all columns: beside the values it had a few words per line with the details pane open -->
+                                        <ui:TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Style="{StaticResource Caption}" Text="{Binding Why}" Margin="0,2,0,0" MaxWidth="720" HorizontalAlignment="Left"
+                                                      Visibility="{Binding Why, Converter={StaticResource NullToVisibility}}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </v:ItemList.ItemTemplate>
+                    </v:ItemList>
+                    <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Parts_Hint}" Margin="0,4,0,0" />
+                </StackPanel>
+            </ui:Card>
+
+            <!-- Is an upgrade enough? Only where the scan found something that slows the PC down, or for the profile for older PCs -->
+            <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,12" DataContext="{Binding Upgrade}" Visibility="{Binding Converter={StaticResource NullToVisibility}}">
+                <StackPanel>
+                    <ContentControl Style="{StaticResource HeaderInfo}" Content="{l:Tr Upgrade_Title}" v:InfoTip.Text="{l:Tr Upgrade_More}" Margin="0" />
+                    <ui:TextBlock FontTypography="Body" Text="{Binding Answer}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                    <v:ItemList ItemsSource="{Binding Lines}">
+                        <v:ItemList.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="28" />
+                                            <ColumnDefinition Width="160" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <ui:SymbolIcon Symbol="{Binding Status, Converter={StaticResource StatusToSymbol}}" Filled="True" FontSize="16" v:ThemeBrush.Status="{Binding Status}"
+                                                       HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                        <ui:TextBlock Grid.Column="1" FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" Margin="0,0,16,0" />
+                                        <StackPanel Grid.Column="2">
+                                            <ui:TextBlock FontTypography="Body" Text="{Binding Text}" TextWrapping="Wrap" />
+                                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Effort}" Margin="0,2,0,0" Visibility="{Binding Effort, Converter={StaticResource NullToVisibility}}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </v:ItemList.ItemTemplate>
+                    </v:ItemList>
+                    <WrapPanel Margin="28,4,0,0">
+                        <ui:Button Content="{l:Tr Upgrade_CopyMemory}" Icon="{ui:SymbolIcon Copy20}" Margin="0,0,16,0" Visibility="{Binding MemoryKind, Converter={StaticResource NullToVisibility}}"
+                                   Command="{Binding DataContext.CopyMemoryKindCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        <ui:HyperlinkButton Content="{l:Tr Upgrade_ProcessorLink}" Padding="0" Visibility="{Binding AskForProcessor, Converter={StaticResource BoolToVisibility}}" Margin="0,0,16,0"
+                                            Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{x:Static vm:PartsText.ProcessorLists}" />
+                        <ui:HyperlinkButton Content="{l:Tr Upgrade_StartupLink}" Padding="0" Visibility="{Binding LookAtStartup, Converter={StaticResource BoolToVisibility}}"
+                                            Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{x:Static vm:Page.Startup}" />
+                    </WrapPanel>
+                </StackPanel>
+            </ui:Card>
 
             <!-- Summary tiles: what is looked up most, like Settings > System > About -->
             <v:ItemList ItemsSource="{Binding HardwareTiles}" Margin="0,0,-8,8">
@@ -87,12 +150,12 @@
                                                    Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <v:ItemList ItemsSource="{Binding Items}" ItemTemplate="{StaticResource HwRow}" Margin="32,0,0,0" />
+                                <v:ItemList ItemsSource="{Binding Items}" ItemTemplate="{StaticResource LabelValueRow}" Margin="32,0,0,0" />
                                 <!-- Technical rows: only with the switch on; the divider continues the list above. -->
                                 <Grid Visibility="{Binding DataContext.ShowTechnical, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
                                     <Border BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Margin="32,0,0,0"
                                             Visibility="{Binding Technical.Count, Converter={StaticResource CountToVisibility}}">
-                                        <v:ItemList ItemsSource="{Binding Technical}" ItemTemplate="{StaticResource HwRow}" />
+                                        <v:ItemList ItemsSource="{Binding Technical}" ItemTemplate="{StaticResource LabelValueRow}" />
                                     </Border>
                                 </Grid>
                                 <ui:HyperlinkButton Content="{Binding LinkText}" Command="{Binding DataContext.OpenPageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"

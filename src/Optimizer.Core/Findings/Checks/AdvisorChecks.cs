@@ -641,6 +641,43 @@ public sealed class NvmeLinkCheck : IPhysicalHardwareCheck
 }
 
 /// <summary>
+/// A.usbSpeed: a USB 3 device that runs at USB 2 speed. Always a note: a phone on its charging cable is meant to, and only
+/// the user knows whether the speed matters.
+/// </summary>
+public sealed class UsbSpeedCheck : IPhysicalHardwareCheck
+{
+    public const string Id = "A.usbSpeed";
+    public IReadOnlyList<string> DocIds => [Id];
+
+    public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
+    {
+        if (p.Extras?.UsbDevices is not { } devices)
+        {
+            yield return Finding.NotRead(Id);
+            yield break;
+        }
+        var slow = devices.Where(d => !d.AtFullSpeed).ToList();
+        yield return new Finding
+        {
+            Id = Id,
+            Kind = FindingKind.Advisor,
+            Status = slow.Count == 0 ? FindingStatus.Ok : FindingStatus.Info,
+            Impact = 1,
+            Effects = [Effect.None],
+            // Another device shows again; the same one stays ignored.
+            Contents = slow.Count == 0 ? null : Finding.HashOf(slow.Select(d => d.Ids)),
+            Facts = [.. devices.OrderBy(d => d.AtFullSpeed).Select(d => new Fact("fact.usbDevice", Docs.Labels.Compose(d.AtFullSpeed ? "usbFull" : "usbSlow", d.Name)))],
+            Params = new Dictionary<string, string>
+            {
+                ["count"] = slow.Count.ToString(CultureInfo.InvariantCulture),
+                ["one"] = slow.Count == 1 ? "yes" : "",
+                ["names"] = StabilityFacts.Names(slow.Select(d => d.Name), slow.Count),
+            },
+        };
+    }
+}
+
+/// <summary>
 /// F27: laptop panel driven by the integrated GPU while a discrete GPU exists (hybrid graphics without a MUX). Frames
 /// are copied from the dGPU to the iGPU, which costs some FPS and adds latency. Information: it is a hardware design.
 /// </summary>

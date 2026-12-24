@@ -30,7 +30,7 @@ starts the exe names the paths, and the app writes with administrator rights.
 | `--shot-scale <1 to 3>` | pixels per layout pixel in the screenshot files of this run (default 1): `2` renders a 1300 x 940 window as a 2600 x 1880 PNG with sharp text, for the website; the window and its layout keep their size |
 | `--shot-scanning <file.png>` | renders the window while the first scan still runs (the Overview says the scan is reading the PC) |
 | `--pane closed` | collapses the navigation rail before the screenshot |
-| `--page-tab <n>` | the tab of a page with tabs for the screenshot, counted from 0 (Startup: 0 Apps at sign-in, 1 Other scheduled tasks, 2 Services, 3 Drivers, 4 Advanced; Games: 0 Games, 1 Graphics driver; Tools: 0 Fixes and repair, 1 Network, 2 Windows features, 3 Program start priorities, 4 Power and sleep; Services & tasks, Remove apps, Storage, Install & update) |
+| `--page-tab <n>` | the tab of a page with tabs for the screenshot, counted from 0 (Startup: 0 Apps at sign-in, 1 Other scheduled tasks, 2 Services, 3 Drivers, 4 Advanced; Games: 0 Games, 1 Graphics driver; Health: 0 Stability, 1 Protection and data, 2 Drives and battery; Tools: 0 Fixes and repair, 1 Network, 2 Windows features, 3 Program start priorities, 4 Power and sleep; Services & tasks, Remove apps, Storage, Install & update) |
 | `--technical on\|off` | the technical or the simple view of the lists for this run (paths, commands and registry locations shown or hidden); the saved setting stays as it is |
 | `--more-options` | with `--screenshot --page Startup` (or `--page Services --page-tab 1`): opens the More options menu of the first row and saves it to `<file>-menu.png`; `--more-options header` opens the menu of the page header's More button instead |
 | `--width <pixels>` | window width for the screenshot (for example 1040, the minimum, with `--select`) |
@@ -48,6 +48,7 @@ starts the exe names the paths, and the app writes with administrator rights.
 | `--open-game <name>` | Games page: opens the row of the first game whose name starts like this; `first` opens the first row, `facts` the last one (precompiled shaders and Xbox mode) |
 | `--bench-demo` | Performance page: the benchmark's card with a finished comparison of a made-up game (nothing is recorded, read or written) |
 | `--measure-demo` | Performance page: "Slow right now?" and the throttle check with made-up results (nothing is measured, loaded, saved or ended) |
+| `--laptop-demo` | with `--screenshot`, `--perf` or `--smoke`: the scan's result with a made-up older laptop in it (battery with four weeks of use, a month with faults, hard disk, little memory), for Health and System info on a PC without a battery |
 | `--sensors on\|all` | switches the live sensor readings on (Performance page, read only) and waits for the first values; `all` also opens every component's full list |
 | `--activity-demo` | with `--sensors`: fixed programs in the cards' program lists and one demo drive card instead of this PC's processes (reads and ends nothing; the graphics adapters are this PC's) |
 | `--select-program <name>` | with `--sensors`: opens that program's details as a click on its row would, on a drive card first |

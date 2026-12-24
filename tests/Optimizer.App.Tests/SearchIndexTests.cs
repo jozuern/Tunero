@@ -57,6 +57,11 @@ public sealed class SearchIndexTests
     [InlineData("uhrzeit", "Quick_TimeSync")]
     [InlineData("text size", "Settings_TextSize")]
     [InlineData("schriftgröße", "Settings_TextSize")]
+    [InlineData("bluescreen", "Health_Days")]
+    [InlineData("pc geht aus", "Health_Days")]
+    [InlineData("akkulaufzeit", "Health_Battery")]
+    [InlineData("virenschutz", "Health_Protection")]
+    [InlineData("läuft alles", "Parts_Title")]
     // The pages of 1.x, by their old names
     [InlineData("manual checks", "Advisor_Title")]
     [InlineData("Manuelle Prüfungen", "Advisor_Title")]

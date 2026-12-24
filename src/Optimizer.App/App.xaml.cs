@@ -243,6 +243,8 @@ public partial class App : Application
         var system = WindowSystem.ForThisPc(services, _settings);
         // Only for a picture: the results of a made-up PC next to buttons that change this one would be a trap.
         if (args.Has("--results-demo") && args.Value("--screenshot") is not null) system = system with { Scan = new SamplePcScan(system.Scan) };
+        // Developer aid: Health and System info of a made-up older laptop. Only for pictures and test runs, which change nothing.
+        if (developerRun && args.Has("--laptop-demo")) system = system with { Scan = new DemoLaptop(system.Scan) };
         var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder), system, recordScans: !developerRun) { ProfileOverride = args.Value("--profile") };
         _vm = vm;
         Services.TaskExtensions.ReportError = text => vm.ShowResult(text, Wpf.Ui.Controls.InfoBarSeverity.Error);

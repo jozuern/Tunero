@@ -81,6 +81,8 @@ public static class ExtrasProbe
         var stability = reuse is not null ? Reused(new Stability.StabilityRead(reuse.UnexpectedShutdowns, reuse.Stability))
             : Part("stability", () => Stability.StabilityReader.Read(new Stability.WindowsEventLog(), Stability.SystemDevices.Create()));
         var devices = Part("devices", ProblemDevices.Read);
+        var usb = Part("usb", UsbDevices.Read);
+        var power = reuse is not null ? Reused(reuse.PowerHistory) : Part("power history", () => PowerProbe.HasBattery() ? Stability.PowerHistory.Read(new Stability.WindowsEventLog()) : null);
         var protection = Part("protection", () => ProtectionProbe.Read(catalog, userSid, elevated, reuse?.Protection, PartRunner.Instance, stale));
         var throttle = Part("throttle", () => (IReadOnlyList<Tools.ThrottleResult>)Tools.HealthStore.LoadThrottles(Tools.HealthStore.DefaultFolder)
             // A cooling test that ended at once at the limit shows on the Performance page only.
@@ -88,7 +90,7 @@ public static class ExtrasProbe
         var nicList = nics.GetAwaiter().GetResult() ?? [];
         var msi = After("msi", gpus, g => ReadMsiDevices(g, nicList));
         Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, nvidiaDlss, programs, startup, edge, disks, virtualization, stability, devices,
-            throttle, msi, protection);
+            usb, power, throttle, msi, protection);
 
         return new HardwareExtras
         {
@@ -117,6 +119,8 @@ public static class ExtrasProbe
             Stability = stability.Result?.Data,
             OwnChanges = reuse?.OwnChanges,
             ProblemDevices = devices.Result,
+            UsbDevices = usb.Result,
+            PowerHistory = power.Result,
             // The 3 second sample runs after the scan (HardwareScanner); a rescan after a change keeps the last one.
             BackgroundCpu = reuse?.BackgroundCpu,
             LastThrottle = throttle.Result?.FirstOrDefault(),

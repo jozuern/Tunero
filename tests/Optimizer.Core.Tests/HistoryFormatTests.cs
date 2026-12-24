@@ -60,7 +60,7 @@ public class HistoryFormatTests
             "F9.powerSaver", "F10.x3d", "F11.backgroundCpu", "F12.gamesOnHdd", "F13.lowRam", "F14.overlays", "F15.amdChipset", "F15.gpuDriverAge",
             "F16.startupPrograms", "F17.lowDiskSpace", "F18.trim", "F19.energySaver", "F20.vrr", "F21.leftovers", "F22.secureBootCerts", "F23.throttling",
             "F24.ethernetSpeed", "F25.wifiBand", "F26.nvmeLink", "F27.laptopPanel", "F28.diskHealth", "F29.onBattery", "F30.batteryWear", "F31.memoryIntegrity",
-            "A.amdAdrenalin", "A.amdFtpm", "A.apo", "A.biosAge", "A.dualChannel", "A.igpuUnused", "A.knownFaults", "A.ssdFirmware", "A.usableMemory", "A.videoMemory", "A.driverPolicy", "A.gpuResets", "A.hardwareErrors", "A.problemDevices", "A.storageErrors", "A.mixedRam", "A.pcieLink", "A.rebar", "A.restartPending",
+            "A.amdAdrenalin", "A.amdFtpm", "A.apo", "A.biosAge", "A.dualChannel", "A.igpuUnused", "A.knownFaults", "A.ssdFirmware", "A.usableMemory", "A.videoMemory", "A.driverPolicy", "A.gpuResets", "A.hardwareErrors", "A.problemDevices", "A.storageErrors", "A.usbSpeed", "A.mixedRam", "A.pcieLink", "A.rebar", "A.restartPending",
             "A.ryzenMemory", "A.systemHdd", "A.unexpectedRestarts", "A.virtualization", "A.xmp", "G.access",
             "P.autostart", "P.exclusions", "P.protection", "P.remoteTools", "P.rescue", "P.updates",
         ];

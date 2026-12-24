@@ -34,6 +34,17 @@ internal static partial class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool GetPerformanceInfo(out PERFORMANCE_INFORMATION info, uint size);
 
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct MEMORYSTATUSEX
+    {
+        public uint dwLength, dwMemoryLoad;
+        public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile, ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual;
+    }
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX status);
+
     internal const uint FirmwareAcpi = 0x41435049;   // 'ACPI' as a C multi-character constant
 
     /// <summary>One 4 byte signature per ACPI table, in readable order; returns the size, 0 on failure.</summary>
@@ -351,6 +362,15 @@ internal static partial class Native
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
     internal static extern uint CM_Get_Device_ID_ListW(string? filter, char[] buffer, uint length, uint flags);
 
+    /// <summary>CM_GET_DEVICE_INTERFACE_LIST_PRESENT: only interfaces of devices that are present now.</summary>
+    internal const uint CmGetDeviceInterfaceListPresent = 0;
+
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    internal static extern uint CM_Get_Device_Interface_List_SizeW(out uint length, in Guid interfaceClass, string? deviceId, uint flags);
+
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    internal static extern uint CM_Get_Device_Interface_ListW(in Guid interfaceClass, string? deviceId, char[] buffer, uint length, uint flags);
+
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
     internal static extern uint CM_Get_Device_IDW(uint devInst, char[] buffer, int bufferLen, uint flags);
 
@@ -506,6 +526,11 @@ internal static partial class Native
         out STORAGE_DEVICE_NUMBER outBuffer, uint outSize, out uint returned, IntPtr overlapped);
 
     internal const uint IoctlStorageQueryProperty = 0x002D1400;
+
+    // usbioctl.h: questions to a USB hub. The hub also takes requests that cut a device off; none of them is here.
+    internal const uint IoctlUsbGetHubInformationEx = 0x00220454, IoctlUsbGetNodeConnectionInformationEx = 0x00220448,
+        IoctlUsbGetNodeConnectionInformationExV2 = 0x0022045C, IoctlUsbGetNodeConnectionDriverKeyName = 0x00220420,
+        IoctlUsbGetPortConnectorProperties = 0x00220458;
 
     [LibraryImport("kernel32.dll", EntryPoint = "DeviceIoControl", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

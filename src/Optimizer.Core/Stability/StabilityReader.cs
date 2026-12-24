@@ -37,7 +37,7 @@ public static partial class StabilityReader
     private const string SystemLog = "System", ApplicationLog = "Application", PnpLog = "Microsoft-Windows-Kernel-PnP/Configuration",
         CodeIntegrityLog = "Microsoft-Windows-CodeIntegrity/Operational";
 
-    private const string Recent = "TimeCreated[timediff(@SystemTime) <= 2592000000]";
+    internal const string Recent = "TimeCreated[timediff(@SystemTime) <= 2592000000]";
 
     /// <summary>The most events one filter gives; there are more in the log when it gives this many.</summary>
     internal const int MostEvents = 1000;

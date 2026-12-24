@@ -56,6 +56,12 @@ public sealed record HardwareExtras
     /// <summary>Devices that are connected and do not work (A.problemDevices); null when the device manager did not answer.</summary>
     public IReadOnlyList<Probes.ProblemDevice>? ProblemDevices { get; init; }
 
+    /// <summary>Connected devices that can run at USB 3 speed (A.usbSpeed); null when the USB hubs did not answer.</summary>
+    public IReadOnlyList<Probes.UsbDevice>? UsbDevices { get; init; }
+
+    /// <summary>What Windows wrote down about the battery and sleep in the last 30 days; null on a PC without a battery or when it was not read.</summary>
+    public Stability.PowerHistory? PowerHistory { get; init; }
+
     /// <summary>Drive health (F28); empty when Storage Management could not be read (<see cref="DiskHealthUnread"/>).</summary>
     public IReadOnlyList<Tools.DiskHealth> DiskHealth { get; init; } = [];
 

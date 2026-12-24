@@ -37,6 +37,62 @@
   <data name="Hw_Copy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="Hw_Copied" xml:space="preserve"><value>Systeminfo kopiert. Sie enthält deinen Windows-Benutzernamen und Geräte-IDs. Prüfe sie, bevor du sie postest.</value></data>
   <data name="Hw_ShowDetails" xml:space="preserve"><value>Technische Details</value></data>
+  <data name="Parts_Title" xml:space="preserve"><value>Laufen die Teile, wie sie sollen?</value></data>
+  <data name="Parts_Hint" xml:space="preserve"><value>Aus den Prüfungen der Übersicht: wie jedes Teil in diesem PC läuft und was hier möglich ist. Ein Teil, das keine Prüfung ansieht, fehlt.</value></data>
+  <data name="Parts_Part" xml:space="preserve"><value>Teil</value></data>
+  <data name="Parts_Now" xml:space="preserve"><value>Jetzt</value></data>
+  <data name="Parts_Possible" xml:space="preserve"><value>Möglich</value></data>
+  <data name="Parts_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Parts_DetailsOf" xml:space="preserve"><value>Details: {0}</value></data>
+  <data name="Parts_AllGood" xml:space="preserve"><value>Alle {0} laufen, wie sie sollen.</value></data>
+  <data name="Parts_AllGoodOne" xml:space="preserve"><value>Es läuft, wie es soll.</value></data>
+  <data name="Parts_RestGood" xml:space="preserve"><value>Was sich lesen ließ, läuft, wie es soll.</value></data>
+  <data name="Parts_More" xml:space="preserve"><value>{0} von {1} könnten mehr.</value></data>
+  <data name="Parts_MoreOne" xml:space="preserve"><value>{0} von {1} könnte mehr.</value></data>
+  <data name="Parts_Unread" xml:space="preserve"><value>{0} ließen sich nicht lesen.</value></data>
+  <data name="Parts_UnreadOne" xml:space="preserve"><value>{0} ließ sich nicht lesen.</value></data>
+  <data name="Parts_OtherEnd" xml:space="preserve"><value>Die Grenze setzt der Router, der Switch oder das Kabel, nicht dieser PC.</value></data>
+  <data name="Parts_CopyRow" xml:space="preserve"><value>{0} (möglich: {1})</value></data>
+  <data name="Parts_MemorySpeed" xml:space="preserve"><value>RAM-Takt</value></data>
+  <data name="Parts_MemoryChannels" xml:space="preserve"><value>RAM-Kanäle</value></data>
+  <data name="Parts_GraphicsLink" xml:space="preserve"><value>Anbindung der Grafikkarte</value></data>
+  <data name="Parts_ResizableBar" xml:space="preserve"><value>Resizable BAR</value></data>
+  <data name="Parts_SsdLink" xml:space="preserve"><value>Anbindung der SSD</value></data>
+  <data name="Parts_Monitor" xml:space="preserve"><value>Refresh-Rate des Monitors</value></data>
+  <data name="Parts_MonitorSync" xml:space="preserve"><value>Variable Refresh-Rate</value></data>
+  <data name="Parts_Network" xml:space="preserve"><value>Netzwerk per Kabel</value></data>
+  <data name="Parts_Usb" xml:space="preserve"><value>USB-Gerät</value></data>
+  <data name="Upgrade_Title" xml:space="preserve"><value>Reicht aufrüsten?</value></data>
+  <data name="Upgrade_More" xml:space="preserve"><value>Für einen PC, der sich langsam anfühlt, aus dem, was der Scan weiß: das Windows-Laufwerk, der Arbeitsspeicher und ob Microsoft den Prozessor unterstützt. Wie schnell für dich schnell genug ist, kann er nicht wissen.</value></data>
+  <data name="Upgrade_Enough" xml:space="preserve"><value>Ja, soweit der Scan das sagen kann. Was diesen PC bremst, lässt sich austauschen, und Microsoft unterstützt den Prozessor für Windows 11.</value></data>
+  <data name="Upgrade_EnoughIfSupported" xml:space="preserve"><value>Wahrscheinlich. Was diesen PC bremst, lässt sich austauschen. Sieh vorher nach, ob Microsoft den Prozessor für Windows 11 unterstützt.</value></data>
+  <data name="Upgrade_ForNow" xml:space="preserve"><value>Für eine Weile. Ein neues Teil hilft jetzt, aber der Prozessor steht nicht auf Microsofts Liste für Windows 11, und daran ändern ein neues Laufwerk oder mehr RAM nichts.</value></data>
+  <data name="Upgrade_Partly" xml:space="preserve"><value>Zum Teil. Ein neues Laufwerk hilft, aber die {0} GB RAM sind sehr wahrscheinlich fest verlötet und lassen sich nicht erweitern.</value></data>
+  <data name="Upgrade_NotMemory" xml:space="preserve"><value>Wahrscheinlich nicht. Die {0} GB RAM bremsen diesen PC, und sie sind sehr wahrscheinlich fest verlötet.</value></data>
+  <data name="Upgrade_NotProcessor" xml:space="preserve"><value>Kaum. Laufwerk und RAM sind in Ordnung, neue ändern also wenig, und der Prozessor steht nicht auf Microsofts Liste für Windows 11.</value></data>
+  <data name="Upgrade_NotTheParts" xml:space="preserve"><value>Ein neues Laufwerk oder mehr RAM würde wenig ändern: Windows liegt auf einer SSD, und der RAM reicht für den Alltag. Sieh eher bei den Programmen nach, die mit Windows starten.</value></data>
+  <data name="Upgrade_Drive" xml:space="preserve"><value>Windows-Laufwerk</value></data>
+  <data name="Upgrade_DriveSlow" xml:space="preserve"><value>Eine Festplatte. Mit einer SSD an ihrer Stelle starten Windows und Programme viel schneller.</value></data>
+  <data name="Upgrade_DriveFails" xml:space="preserve"><value>Das Laufwerk meldet ein Problem. Sichere zuerst deine Dateien, dann tausche es aus.</value></data>
+  <data name="Upgrade_DriveFine" xml:space="preserve"><value>Eine SSD. Eine neuere würde im Alltag wenig ändern.</value></data>
+  <data name="Upgrade_DriveUnknown" xml:space="preserve"><value>Windows sagt nicht, ob es eine SSD ist.</value></data>
+  <data name="Upgrade_MemoryInstalled" xml:space="preserve"><value>{0} GB.</value></data>
+  <data name="Upgrade_MemoryInUse" xml:space="preserve"><value>{0} GB, davon sind gerade {1:0.0} GB belegt.</value></data>
+  <data name="Upgrade_MemoryFine" xml:space="preserve"><value>Genug für den Alltag.</value></data>
+  <data name="Upgrade_MemorySlow" xml:space="preserve"><value>Mehr hilft, wenn mehrere Programme und viele Browser-Tabs offen sind.</value></data>
+  <data name="Upgrade_MemorySoldered" xml:space="preserve"><value>Diese Art ({0}) ist in fast jedem Laptop fest verlötet.</value></data>
+  <data name="Upgrade_MemoryUnknown" xml:space="preserve"><value>Der Scan konnte den RAM nicht lesen.</value></data>
+  <data name="Upgrade_SlotsNone" xml:space="preserve"><value>Kein Steckplatz ist frei, die Module müssen also ersetzt werden.</value></data>
+  <data name="Upgrade_SlotsOne" xml:space="preserve"><value>1 von {0} Steckplätzen ist frei.</value></data>
+  <data name="Upgrade_Slots" xml:space="preserve"><value>{0} von {1} Steckplätzen sind frei.</value></data>
+  <data name="Upgrade_MemoryKind" xml:space="preserve"><value>Kaufe dieselbe Art: {0}. Wie viel passt, steht im Handbuch des PCs oder Mainboards.</value></data>
+  <data name="Upgrade_ProcessorYes" xml:space="preserve"><value>Steht auf Microsofts Liste für Windows 11.</value></data>
+  <data name="Upgrade_ProcessorNo" xml:space="preserve"><value>Steht nicht auf Microsofts Liste für Windows 11.</value></data>
+  <data name="Upgrade_ProcessorUnknown" xml:space="preserve"><value>Tunero kann nicht sagen, ob er auf Microsofts Liste für Windows 11 steht.</value></data>
+  <data name="Upgrade_ProcessorLink" xml:space="preserve"><value>Microsofts Prozessorlisten</value></data>
+  <data name="Upgrade_CopyMemory" xml:space="preserve"><value>RAM-Typ kopieren</value></data>
+  <data name="Upgrade_Copied" xml:space="preserve"><value>Kopiert: {0}.</value></data>
+  <data name="Upgrade_StartupLink" xml:space="preserve"><value>Unter Autostart nachsehen, was mit Windows startet</value></data>
   <data name="Tweaks_Search" xml:space="preserve"><value>Tweaks suchen</value></data>
   <data name="Startup_Search" xml:space="preserve"><value>Nach Name, Datei oder Herausgeber suchen</value></data>
   <data name="Banner_NotValidated" xml:space="preserve"><value>Windows-Build {0} ist neuer als alle Builds, mit denen diese Version getestet wurde. Die Prüfungen laufen normal, einzelne können aber ungenau sein.</value></data>
@@ -1059,7 +1115,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Zustand</value>
   </data>
   <data name="Health_Hint" xml:space="preserve">
-    <value>Der Zustand der Laufwerke in diesem PC.</value>
+    <value>Ist dieser PC stabil, geschützt und in gutem Zustand?</value>
   </data>
   <data name="Perf_Title" xml:space="preserve">
     <value>Leistung</value>
@@ -1069,6 +1125,100 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardwaredetails unter Systeminfo</value></data>
   <data name="Health_PerformanceLink" xml:space="preserve"><value>Live-Messwerte und Tests für Spiele unter Leistung</value></data>
+  <data name="Health_Answer" xml:space="preserve"><value>Stabilität: {0}. Schutz und Daten: {1}. {3}: {2}.</value></data>
+  <data name="Health_ProblemsNone" xml:space="preserve"><value>keine Probleme</value></data>
+  <data name="Health_ProblemsOne" xml:space="preserve"><value>1 Problem</value></data>
+  <data name="Health_Problems" xml:space="preserve"><value>{0} Probleme</value></data>
+  <data name="Health_NotesOne" xml:space="preserve"><value>1 Hinweis</value></data>
+  <data name="Health_Notes" xml:space="preserve"><value>{0} Hinweise</value></data>
+  <data name="Health_UnansweredOne" xml:space="preserve"><value>1 Prüfung ohne Ergebnis</value></data>
+  <data name="Health_Unanswered" xml:space="preserve"><value>{0} Prüfungen ohne Ergebnis</value></data>
+  <data name="Health_PartNone" xml:space="preserve"><value>nichts geprüft</value></data>
+  <data name="Health_PassedOne" xml:space="preserve"><value>1 Prüfung bestanden</value></data>
+  <data name="Health_Passed" xml:space="preserve"><value>{0} Prüfungen bestanden</value></data>
+  <data name="Health_IgnoredOne" xml:space="preserve"><value>1 ignoriert</value></data>
+  <data name="Health_Ignored" xml:space="preserve"><value>{0} ignoriert</value></data>
+  <data name="Health_Scanning" xml:space="preserve"><value>Diese Seite füllt sich, sobald der Scan fertig ist.</value></data>
+  <data name="Health_NoResult" xml:space="preserve"><value>Der Scan ist fehlgeschlagen, deshalb gibt es hier nichts zu zeigen. Drücke F5, um erneut zu scannen.</value></data>
+  <data name="Health_Stability" xml:space="preserve"><value>Stabilität</value></data>
+  <data name="Health_Protection" xml:space="preserve"><value>Schutz und Daten</value></data>
+  <data name="Health_Condition" xml:space="preserve"><value>Laufwerke und Akku</value></data>
+  <data name="Health_ProtectionHint" xml:space="preserve"><value>Was Windows über seinen Schutz, seine Updates und deinen Weg zurück nach einem Ausfall meldet. Für die Punktzahl auf der Übersicht zählen diese Ergebnisse nicht.</value></data>
+  <data name="Health_Days" xml:space="preserve"><value>Die letzten 30 Tage</value></data>
+  <data name="Health_DaysMore" xml:space="preserve"><value>Aus den Protokollen von Windows. Windows-Updates, neue Treiber und Änderungen mit Tunero stehen am selben Tag, damit du siehst, was zusammenfiel. Zeitliche Nähe heißt nicht, dass das eine das andere ausgelöst hat.</value></data>
+  <data name="Health_DaysUnread" xml:space="preserve"><value>Die Protokolle von Windows ließen sich nicht lesen, deshalb ist nicht bekannt, was passiert ist.</value></data>
+  <data name="Health_SpanDays" xml:space="preserve"><value>in den letzten {0} Tagen</value></data>
+  <data name="Health_SpanSince" xml:space="preserve"><value>seit dem {0}</value></data>
+  <data name="Health_FaultsNone" xml:space="preserve"><value>Keine Störungen {0}</value></data>
+  <data name="Health_FaultsOne" xml:space="preserve"><value>1 Störung {0}</value></data>
+  <data name="Health_Faults" xml:space="preserve"><value>{1} Störungen {0}</value></data>
+  <data name="Health_LogUnread" xml:space="preserve"><value>Nicht lesbar: {0}.</value></data>
+  <data name="Health_LogShort" xml:space="preserve"><value>Das Protokoll von Windows beginnt auf diesem PC erst dann, über die Zeit davor ist nichts bekannt.</value></data>
+  <data name="Health_LogFull" xml:space="preserve"><value>{0}: Es zählen nur die neuesten Einträge seit dem {1}, davor gibt es weitere.</value></data>
+  <data name="Health_ShowAllDays" xml:space="preserve"><value>Alle {0} Tage zeigen</value></data>
+  <data name="Health_ShowFewerDays" xml:space="preserve"><value>Weniger Tage zeigen</value></data>
+  <data name="Health_Today" xml:space="preserve"><value>Heute</value></data>
+  <data name="Health_Yesterday" xml:space="preserve"><value>Gestern</value></data>
+  <data name="Health_TimesLast" xml:space="preserve"><value>{0}-mal, zuletzt um {1}</value></data>
+  <data name="Health_LastAt" xml:space="preserve"><value>zuletzt um {0}</value></data>
+  <data name="Health_CloseToShutdown" xml:space="preserve"><value>Kurz vor einer unerwarteten Abschaltung</value></data>
+  <data name="Health_ManyWindowsUpdate" xml:space="preserve"><value>{0} Windows-Updates installiert</value></data>
+  <data name="Health_ManyDriverInstall" xml:space="preserve"><value>{0} Treiber installiert</value></data>
+  <data name="Health_ManyTuneroChange" xml:space="preserve"><value>{0} Änderungen mit Tunero</value></data>
+  <data name="Health_ManyTuneroUndo" xml:space="preserve"><value>{0} Änderungen mit Tunero rückgängig gemacht</value></data>
+  <data name="Health_DriveBadBlock" xml:space="preserve"><value>Ein Sektor ließ sich nicht lesen.</value></data>
+  <data name="Health_DriveHardwareFailure" xml:space="preserve"><value>Ein Lese- oder Schreibvorgang scheiterte an einem Hardwarefehler.</value></data>
+  <data name="Health_DriveRetry" xml:space="preserve"><value>Ein Lese- oder Schreibvorgang musste wiederholt werden.</value></data>
+  <data name="Health_DriveControllerReset" xml:space="preserve"><value>Das Laufwerk antwortete nicht rechtzeitig, Windows hat die Verbindung zurückgesetzt.</value></data>
+  <data name="Health_DriveControllerError" xml:space="preserve"><value>Der Controller des Laufwerks meldete einen Fehler.</value></data>
+  <data name="Health_ChangesLink" xml:space="preserve"><value>Änderungen nachsehen oder rückgängig machen unter Änderungen</value></data>
+  <data name="Health_WearBefore" xml:space="preserve"><value>Die Abnutzung lag {1} bei {0} %.</value></data>
+  <data name="Health_DisksNone" xml:space="preserve"><value>Der Scan konnte kein Laufwerk lesen.</value></data>
+  <data name="Health_Battery" xml:space="preserve"><value>Akku</value></data>
+  <data name="Health_BatteryMore" xml:space="preserve"><value>Die Kapazität kommt vom Treiber des Akkus, der Verbrauch im Akkubetrieb aus dem, was Windows beim An- und Abstecken des Netzteils protokolliert. Tunero misst nichts im Hintergrund.</value></data>
+  <data name="Health_BatteryCapacity" xml:space="preserve"><value>Kapazität</value></data>
+  <data name="Health_BatteryHolds" xml:space="preserve"><value>Fasst voll geladen noch {0:0.0} von {1:0.0} Wh ({2} %)</value></data>
+  <data name="Health_BatteryUnknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="Health_BatteryUnknownWhy" xml:space="preserve"><value>Dieser Akku meldet Windows keine Kapazität, deshalb lässt sich sein Zustand nicht sagen.</value></data>
+  <data name="Health_BatteryFine" xml:space="preserve"><value>Der Akku ist in Ordnung. Eine kurze Laufzeit liegt dann eher am Verbrauch.</value></data>
+  <data name="Health_BatteryWorn" xml:space="preserve"><value>Unter 80 % gilt ein Akku als abgenutzt, und die Laufzeit ist um denselben Anteil kürzer.</value></data>
+  <data name="Health_BatteryBefore" xml:space="preserve"><value>Zum Vergleich: {0:0.0} Wh {1}.</value></data>
+  <data name="Health_OnBattery" xml:space="preserve"><value>Verbrauch im Akkubetrieb</value></data>
+  <data name="Health_OnBatteryUse" xml:space="preserve"><value>Im Mittel {0:0.0} W, etwa {1} pro voller Ladung</value></data>
+  <data name="Health_OnBatteryBasis" xml:space="preserve"><value>Aus {0} Stunden im Akkubetrieb, in denen der PC wach war, protokolliert seit dem {1}.</value></data>
+  <data name="Health_TooLittleData" xml:space="preserve"><value>Noch zu wenig Daten</value></data>
+  <data name="Health_OnBatteryNeeds" xml:space="preserve"><value>Dafür braucht es mindestens {0} Stunden Akkubetrieb im Protokoll von Windows.</value></data>
+  <data name="Health_Compare" xml:space="preserve"><value>Nach einer Änderung</value></data>
+  <data name="Health_CompareChanged" xml:space="preserve"><value>{0}, geändert {1}.</value></data>
+  <data name="Health_CompareUndone" xml:space="preserve"><value>{0}, rückgängig gemacht {1}.</value></data>
+  <data name="Health_CompareValue" xml:space="preserve"><value>Im Mittel {1:0.0} W, davor {0:0.0} W</value></data>
+  <data name="Health_CompareRuntime" xml:space="preserve"><value>Eine volle Ladung reicht damit etwa {1}, davor etwa {0}.</value></data>
+  <data name="Health_CompareHonest" xml:space="preserve"><value>Was du am Laptop machst, zählt mehr als die meisten Einstellungen, deshalb ist das kein Beweis.</value></data>
+  <data name="Health_CompareNeeds" xml:space="preserve"><value>Dafür braucht es davor und danach je mindestens {0} Tage und {1} Stunden Akkubetrieb.</value></data>
+  <data name="Health_Wakes" xml:space="preserve"><value>Aufwachen</value></data>
+  <data name="Health_WakesValue" xml:space="preserve"><value>In den letzten {2} Tagen {0} von {1} Mal aus dem Ruhezustand</value></data>
+  <data name="Health_WakesWhy" xml:space="preserve"><value>Das dauert länger als aus dem Energiesparmodus und braucht bis dahin weniger Strom.</value></data>
+  <data name="Health_Standby" xml:space="preserve"><value>Im Standby</value></data>
+  <data name="Health_StandbyValue" xml:space="preserve"><value>Verliert etwa {0:0.0} % pro Stunde</value></data>
+  <data name="Health_StandbyBasis" xml:space="preserve"><value>Aus {0} Standby-Zeiten im Akkubetrieb, zusammen {1} Stunden.</value></data>
+  <data name="Health_Idle" xml:space="preserve"><value>Ohne Eingabe im Akkubetrieb</value></data>
+  <data name="Health_IdleScreen" xml:space="preserve"><value>Bildschirm aus nach {0}</value></data>
+  <data name="Health_IdleScreenNever" xml:space="preserve"><value>Bildschirm bleibt an</value></data>
+  <data name="Health_IdleSleep" xml:space="preserve"><value>Energiesparmodus nach {0}</value></data>
+  <data name="Health_IdleSleepNever" xml:space="preserve"><value>kein Energiesparmodus</value></data>
+  <data name="Health_IdleHibernate" xml:space="preserve"><value>Ruhezustand nach {0}</value></data>
+  <data name="Health_IdleHibernateNever" xml:space="preserve"><value>kein Ruhezustand</value></data>
+  <data name="Health_IdleAdvice" xml:space="preserve"><value>Eine Zeit hier spart Akku, wenn du weggehst.</value></data>
+  <data name="Health_Mode" xml:space="preserve"><value>Energiemodus im Moment</value></data>
+  <data name="Health_ModeAdvice" xml:space="preserve"><value>Im Akkubetrieb bringt „Beste Energieeffizienz“ die längste Laufzeit.</value></data>
+  <data name="Health_PanelAdvice" xml:space="preserve"><value>Eine niedrigere Refresh-Rate spart im Akkubetrieb Strom.</value></data>
+  <data name="Health_HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Health_HoursOnly" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Health_MinutesOnly" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Health_SecondsOnly" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Health_PowerSettings" xml:space="preserve"><value>Strom und Akku in den Einstellungen</value></data>
+  <data name="Health_SettingsFailed" xml:space="preserve"><value>Die Windows-Einstellungen ließen sich nicht öffnen. Die Seite heißt System, Strom und Akku.</value></data>
+  <data name="Health_BatteryProfileLink" xml:space="preserve"><value>Das Profil Akku auf der Übersicht wählen</value></data>
   <data name="Perf_HealthLink" xml:space="preserve"><value>Laufwerke unter Zustand</value></data>
   <data name="Throttle_Title" xml:space="preserve">
     <value>Throttling-Test</value>
@@ -2958,7 +3108,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
     <value>Mit weniger vorinstallierten Apps, ohne Fragen zum Konto und mit Tuneros Profil bei der ersten Anmeldung. Für die Nutzung dieses PCs brauchst du sie nicht.</value>
   </data>
   <data name="Health_HintMore" xml:space="preserve">
-    <value>Tunero liest, was die Laufwerke über sich selbst melden. Ein Laufwerk kann auch ohne Vorwarnung ausfallen. Sichere deshalb, was dir wichtig ist.</value>
+    <value>Alles hier stammt aus dem letzten Scan: was Windows protokolliert hat, was es über seinen Schutz meldet und was die Laufwerke und der Akku über sich selbst sagen. Ein Laufwerk kann auch ohne Vorwarnung ausfallen. Sichere deshalb, was dir wichtig ist.</value>
   </data>
   <data name="Perf_HintMore" xml:space="preserve">
     <value>Die Live-Messwerte zeigen Temperaturen, Auslastung und Takte. Der FPS-Benchmark zeigt, ob eine Änderung ein Spiel schneller gemacht hat, der Throttling-Test, ob sich der PC unter Last selbst ausbremst. „Gerade langsam?“ nennt, was in diesem Moment überlastet ist.</value>

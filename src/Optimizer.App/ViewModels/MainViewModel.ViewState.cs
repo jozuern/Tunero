@@ -39,6 +39,8 @@ public sealed partial class MainViewModel
         BuildBanners();
         BuildChanges();
         BuildHardware();
+        BuildParts();
+        Health.Rebuild();
         // Games and the DNS choice on Tools show tweak rows too: built before the selection is looked up again, so a row
         // selected there is found among the new rows (with the new state) and not kept as the old one.
         Games.Rebuild();
@@ -80,6 +82,8 @@ public sealed partial class MainViewModel
         BuildFindingLists();
         BuildRecommendations();
         BuildBanners();
+        BuildParts();
+        Health.Rebuild();
         RestoreSelection(selectedKey, keepExpert: true);
     }
 
@@ -112,10 +116,16 @@ public sealed partial class MainViewModel
             ? _state.Profiled.FirstOrDefault(p => p.Tweak.Id == row.Tweak.Id) is { } p ? PaneRow(p) : row
             : null;
 
-    /// <summary>The rows of every list that opens the details pane: those of Games, and the others.</summary>
-    private (IEnumerable<InspectorItem?> Games, IEnumerable<InspectorItem?> Others) AllRows() =>
-        (Games.DeviceTweaks.Cast<InspectorItem?>().Concat(Games.GpuTweaks),
-            Findings.Cast<InspectorItem?>().Concat(AdvisorItems).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess).Concat(Network.DnsOptions));
+    /// <summary>
+    /// The rows of every list that opens the details pane: those of Games, and the others. Health repeats results of the
+    /// Overview: its rows come first while it is open.
+    /// </summary>
+    private (IEnumerable<InspectorItem?> Games, IEnumerable<InspectorItem?> Others) AllRows()
+    {
+        var others = Findings.Cast<InspectorItem?>().Concat(AdvisorItems).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess).Concat(Network.DnsOptions);
+        return (Games.DeviceTweaks.Cast<InspectorItem?>().Concat(Games.GpuTweaks),
+            CurrentPage == Page.Health ? Health.AllRows.Concat(others) : others.Concat(Health.AllRows));
+    }
 
     /// <summary>The row with <paramref name="key"/>, the open page's rows first (<paramref name="onGames"/>: Games).</summary>
     internal static InspectorItem? FindRow(string key, bool onGames, IEnumerable<InspectorItem?> games, IEnumerable<InspectorItem?> others) =>

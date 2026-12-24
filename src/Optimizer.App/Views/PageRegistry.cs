@@ -186,7 +186,13 @@ public static class PageRegistry
         {
             Group = PageGroup.Maintain, Icon = SymbolRegular.HeartPulse24, NameKey = "Nav_Health", Badge = null,
             ViewModels = vm => [vm.Health], Load = vm => vm.Health.EnsureLoadedAsync(), Reload = null, Preload = null, BuildAhead = 11,
-            FollowsScan = true, ListsResults = false, Tabs = null, Aliases = [],
+            FollowsScan = true, ListsResults = true,
+            Tabs = new(HealthViewModel.TabCount, vm => vm.HealthTab, (vm, tab) => vm.HealthTab = tab,
+            [
+                ("Health_Protection", HealthViewModel.TabProtection), ("Health_Disks", HealthViewModel.TabCondition),
+                ("Health_Battery", HealthViewModel.TabCondition), ("Health_Days", HealthViewModel.TabStability),
+            ]),
+            Aliases = [],
         },
         new(Page.Tools, typeof(ToolsPage))
         {

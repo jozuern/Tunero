@@ -110,6 +110,9 @@ internal static class VisitText
         _ => Loc.Instance.Format("When_Day", DateText(time, now)),
     };
 
+    /// <summary>"December 3", "3. Dezember": the day alone, for a sentence or a heading of its own.</summary>
+    public static string Date(DateTime time, DateTime now) => DateText(time, now);
+
     private static int DaysAgo(DateTime time, DateTime now) => (now.Date - time.Date).Days;
 
     /// <summary>The day in words, with the year only when it is another one.</summary>

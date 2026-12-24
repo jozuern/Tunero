@@ -42,6 +42,7 @@
     { "id": "A.usableMemory", "who": "hardware", "time": "hour", "cost": "free", "risk": "none" },
     { "id": "A.usableMemory", "variant": "graphics", "who": "bios", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "bios": ["graphicsMemory"] } },
     { "id": "A.usableMemory", "variant": "unclear", "who": "windows", "time": "hour", "cost": "free", "risk": "none" },
+    { "id": "A.usbSpeed", "who": "hardware", "time": "minute", "cost": "free", "risk": "none" },
     { "id": "A.videoMemory", "who": "game", "time": "minute", "cost": "free", "risk": "none" },
     { "id": "A.virtualization", "who": "bios", "time": "tenMinutes", "cost": "free", "risk": "mayNotStart", "next": { "bios": ["virtualization"] } },
     { "id": "A.xmp", "who": "bios", "time": "tenMinutes", "cost": "free", "risk": "mayNotStart", "next": { "bios": ["xmp"] } },

@@ -15,6 +15,11 @@ public static class PowerProbe
     public static readonly Guid NoSubgroup = new("fea3413e-7e05-4911-9a71-700331f1c294");
     public static readonly Guid SchemePersonality = new("245d8541-3943-4422-b025-13a784f679b7");
 
+    // powercfg /aliases: SUB_VIDEO VIDEOIDLE, SUB_SLEEP STANDBYIDLE and HIBERNATEIDLE.
+    private static readonly Guid SubVideo = new("7516b95f-f776-4464-8c53-06167f40cc99"), VideoIdle = new("3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e");
+    private static readonly Guid SubSleep = new("238c9fa8-0aad-41ed-83f4-97be242c8f20"), StandbyIdle = new("29f6c1db-86da-48c5-9fdb-f2b67b1f44da"),
+        HibernateIdle = new("9d7815a6-7ee4-497e-8888-515a05f02364");
+
     public static readonly Guid PersonalityPowerSaver = new("a1841308-3541-4fab-bc81-f71556f20b4a");
     public static readonly Guid PersonalityBalanced = new("381b4222-f694-41f0-9685-ff5bb260df2e");
     public static readonly Guid PersonalityHighPerformance = new("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c");
@@ -44,7 +49,10 @@ public static class PowerProbe
             statusRead ? AcLine(status.ACLineStatus) : null,
             (status.SystemStatusFlag & 1) != 0,
             modernStandby,
-            status.BatteryFlag == 128 || status.BatteryLifePercent == 255 ? null : status.BatteryLifePercent);
+            status.BatteryFlag == 128 || status.BatteryLifePercent == 255 ? null : status.BatteryLifePercent)
+        {
+            OnBattery = HasBattery() ? new BatteryTimes(ReadDc(scheme, SubVideo, VideoIdle), ReadDc(scheme, SubSleep, StandbyIdle), ReadDc(scheme, SubSleep, HibernateIdle)) : null,
+        };
     }
 
     /// <summary>SYSTEM_POWER_STATUS.ACLineStatus: 0 offline, 1 online, 255 unknown status (null).</summary>
@@ -81,6 +89,9 @@ public static class PowerProbe
 
     private static uint? ReadAc(Guid scheme, Guid sub, Guid setting) =>
         scheme != Guid.Empty && Native.PowerReadACValueIndex(IntPtr.Zero, scheme, sub, setting, out var v) == 0 ? v : null;
+
+    private static uint? ReadDc(Guid scheme, Guid sub, Guid setting) =>
+        scheme != Guid.Empty && Native.PowerReadDCValueIndex(IntPtr.Zero, scheme, sub, setting, out var v) == 0 ? v : null;
 
     private static string FriendlyName(Guid scheme)
     {

@@ -23,7 +23,28 @@ public static class MemoryProbe
                 r.Int("FormFactor") ?? 0))
             .ToList();
         var usable = Wmi.Query("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem").FirstOrDefault()?.Long("TotalPhysicalMemory");
-        return Combine(modules, usable, Native.GetPhysicallyInstalledSystemMemory(out var kilobytes) ? (long)kilobytes * 1024 : null);
+        var status = new Native.MEMORYSTATUSEX { dwLength = (uint)System.Runtime.InteropServices.Marshal.SizeOf<Native.MEMORYSTATUSEX>() };
+        return Combine(modules, usable, Native.GetPhysicallyInstalledSystemMemory(out var kilobytes) ? (long)kilobytes * 1024 : null) with
+        {
+            InUseBytes = Native.GlobalMemoryStatusEx(ref status) ? (long)(status.ullTotalPhys - status.ullAvailPhys) : null,
+            Slots = ReadSlots(modules.Count),
+        };
+    }
+
+    /// <summary>The slots of the system memory (Use 3). Fewer than there are modules is a table nobody filled in.</summary>
+    private static int? ReadSlots(int modules)
+    {
+        try
+        {
+            var slots = Wmi.Query("SELECT MemoryDevices, Use FROM Win32_PhysicalMemoryArray").Where(r => r.Int("Use") == 3).Sum(r => r.Int("MemoryDevices") ?? 0);
+            return slots >= Math.Max(1, modules) ? slots : null;
+        }
+        catch (Exception ex) when (ex is System.Management.ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
+        {
+            // Only the number of slots is missing then, not the memory.
+            Logging.Log.Info("scan", $"memory slots: {ex.Message}");
+            return null;
+        }
     }
 
     /// <summary>

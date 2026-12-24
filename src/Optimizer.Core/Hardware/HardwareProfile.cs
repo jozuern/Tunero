@@ -213,6 +213,12 @@ public sealed record MemoryInfo(long TotalBytes, IReadOnlyList<MemoryModule> Mod
     /// <summary>What Windows can use of it; the rest is reserved by the hardware or lost (A.usableMemory). Null when not read.</summary>
     public long? UsableBytes { get; init; }
 
+    /// <summary>What Windows and the programs used while the scan ran; null when not read.</summary>
+    public long? InUseBytes { get; init; }
+
+    /// <summary>Memory slots the firmware reports; null when it does not say. Soldered memory counts as slots on many laptops.</summary>
+    public int? Slots { get; init; }
+
     /// <summary>Installed memory Windows cannot use; null when the usable amount was not read.</summary>
     public long? MissingBytes => UsableBytes is { } usable ? Math.Max(0, TotalBytes - usable) : null;
 }
@@ -379,7 +385,14 @@ public sealed record PowerInfo(
     bool? OnAc, // null: ACLineStatus 255 ("unknown status")
     bool EnergySaverOn,
     bool ModernStandby,
-    int? BatteryPercent);
+    int? BatteryPercent)
+{
+    /// <summary>What the active plan does on battery after a time without input; null when it was not read (the PC has no battery).</summary>
+    public BatteryTimes? OnBattery { get; init; }
+}
+
+/// <summary>Seconds without input until something is turned off on battery; 0 = never, null = not read.</summary>
+public sealed record BatteryTimes(uint? ScreenOff, uint? Sleep, uint? Hibernate);
 
 // ---------------- Storage ----------------
 public sealed record PhysicalDisk(int Number, string FriendlyName, DiskMedia MediaType, DiskBus BusType, long SizeBytes, DiskHealthStatus Health, bool IsSmrSuspect)

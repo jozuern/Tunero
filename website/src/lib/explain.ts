@@ -80,7 +80,7 @@ const checkThemes: Record<string, string[]> = {
   graphics: ['A.amdAdrenalin', 'A.igpuUnused', 'A.pcieLink', 'A.rebar', 'A.videoMemory', 'F4.gpuPreference', 'F5.basicDisplay', 'F7.nvidiaGlobal', 'F14.overlays', 'F15.gpuDriverAge', 'F32.dlssModel'],
   processor: ['A.apo', 'F6.turbo', 'F8.powerMode', 'F9.powerSaver', 'F10.x3d', 'F15.amdChipset', 'F23.throttling'],
   memory: ['A.dualChannel', 'A.mixedRam', 'A.ryzenMemory', 'A.usableMemory', 'A.xmp', 'F13.lowRam'],
-  drives: ['A.ssdFirmware', 'A.storageErrors', 'A.systemHdd', 'F12.gamesOnHdd', 'F17.lowDiskSpace', 'F18.trim', 'F26.nvmeLink', 'F28.diskHealth'],
+  drives: ['A.ssdFirmware', 'A.storageErrors', 'A.systemHdd', 'A.usbSpeed', 'F12.gamesOnHdd', 'F17.lowDiskSpace', 'F18.trim', 'F26.nvmeLink', 'F28.diskHealth'],
   laptop: ['F19.energySaver', 'F29.onBattery', 'F30.batteryWear'],
   network: ['F24.ethernetSpeed', 'F25.wifiBand'],
   stability: ['A.amdFtpm', 'A.arrowlake', 'A.biosAge', 'A.gpuResets', 'A.hardwareErrors', 'A.knownFaults', 'A.problemDevices', 'A.raptorlake', 'A.unexpectedRestarts'],

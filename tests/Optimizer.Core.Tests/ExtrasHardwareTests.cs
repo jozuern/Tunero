@@ -50,6 +50,28 @@ public class ExtrasHardwareTests(ITestOutputHelper output)
         Assert.All(networks, n => Assert.True(n.CenterFrequencyKhz is >= 2_400_000 and <= 7_200_000, $"{n.CenterFrequencyKhz}"));
     }
 
+    /// <summary>The hub requests are documented as structures: names that are found and ids that are not 0 prove the offsets.</summary>
+    [Fact]
+    [Trait("Category", "Hardware")]
+    public void UsbHubsAnswer()
+    {
+        foreach (var d in UsbDevices.Read(slowerToo: true))
+        {
+            output.WriteLine($"{d.Name} ({d.Ids}): {(d.AtFullSpeed ? "USB 3" : "USB 2")}");
+            Assert.NotEqual(d.Ids, d.Name);
+            Assert.DoesNotContain("0000:", d.Ids, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Hardware")]
+    public void PowerHistoryIsReadable()
+    {
+        var history = Optimizer.Core.Stability.PowerHistory.Read(new Optimizer.Core.Stability.WindowsEventLog());
+        output.WriteLine($"{history.Events.Count} events since {history.Since:u}: {string.Join(", ", history.Events.GroupBy(e => e.Kind).Select(g => $"{g.Key} {g.Count()}"))}");
+        Assert.Contains(history.Events, e => e.Kind == Optimizer.Core.Stability.PowerEventKind.Start);
+    }
+
     [Fact]
     [Trait("Category", "Hardware")]
     public void NvmlReadsWithoutError()
