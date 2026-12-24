@@ -3,7 +3,7 @@
 // HTML: astro.config.mjs serves it as the module virtual:desktop-data/<lang>, which the island of that language
 // imports (desktop/DesktopEn.svelte, DesktopDe.svelte) and the browser caches with the scripts.
 import { buildDemo } from './demo.ts';
-import { appString, changelog, download, repo, support } from './repo.ts';
+import { appString, changelog, download, packages, repo, support } from './repo.ts';
 import { t, localPath, type Lang } from '../i18n/index.ts';
 import desktopEn from '../i18n/desktop-en.ts';
 import desktopDe from '../i18n/desktop-de.ts';
@@ -24,6 +24,7 @@ export function desktopData(lang: Lang) {
     copy: lang === 'de' ? desktopDe : desktopEn,
     app: Object.fromEntries(appKeys.map((key) => [key, appString(key, lang)])) as AppStrings,
     trust: { intro: copy.trust.intro, items: copy.trust.items },
+    winget: packages.winget.live ? packages.winget.commands[0] : undefined,
     changelog: { entries: changelog(3), href: `${repo}/blob/main/CHANGELOG.md` },
     links: {
       download,
@@ -33,6 +34,8 @@ export function desktopData(lang: Lang) {
       smartscreen: `${details}#smartscreen`,
       packages: `${details}#download`,
       ratings: `${details}#ratings`,
+      tweaks: localPath(lang, '/tweaks/'),
+      leftOut: localPath(lang, '/left-out/'),
       versions: question(faqIndex('windows')),
       remove: question(faqIndex('remove')),
       issues: `${repo}/issues/new/choose`,

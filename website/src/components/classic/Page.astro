@@ -4,6 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import mark from '../../assets/tunero-icon.svg?url';
 import { t, localPath, questionAnchors, type Lang } from '../../i18n/index.ts';
+import { explainCopy } from '../../i18n/explain.ts';
 import { repo, support } from '../../lib/repo.ts';
 import './classic.css';
 
@@ -25,6 +26,7 @@ interface Props {
 
 const { lang, title, description, path, germanPath, version, phoneOf, indexed } = Astro.props;
 const copy = t(lang);
+const explain = explainCopy(lang);
 const english = path;
 const german = germanPath ?? localPath('de', path);
 const languages = [
@@ -44,6 +46,7 @@ const legalPaths = { privacy: lang === 'de' ? '/de/datenschutz/' : '/privacy/', 
         </a>
         <nav class="masthead-nav" aria-label={copy.classic.nav}>
           <a class="demo-link" href={localPath(lang, '/')}>{copy.classic.demo}</a>
+          <a class="explain-link" href={localPath(lang, '/tweaks/')}>{explain.nav}</a>
           <ul class="languages" aria-label={copy.classic.languages}>
             {languages.map((language) => (
               <li>
@@ -92,6 +95,8 @@ const legalPaths = { privacy: lang === 'de' ? '/de/datenschutz/' : '/privacy/', 
             <li><a href={`${repo}/releases`}>{copy.footer.links.releases}</a></li>
             <li><a href={`${repo}/blob/main/CHANGELOG.md`}>{copy.footer.links.changelog}</a></li>
             <li><a href={repo}>{copy.footer.links.source}</a></li>
+            <li><a href={localPath(lang, '/left-out/')}>{explain.footer.leftOut}</a></li>
+            <li><a href={localPath(lang, '/undo-test/')}>{explain.footer.undoTest}</a></li>
             <li><a href={support.kofi}>{copy.footer.links.kofi}</a></li>
             <li><a href={support.sponsors}>{copy.footer.links.sponsors}</a></li>
             <li><a href={legalPaths.privacy}>{copy.footer.links.privacy}</a></li>

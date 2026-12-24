@@ -1,8 +1,8 @@
 // The demo's state and what follows from it, without the DOM: the desktop island renders it and animates the steps.
 import type { Demo, DemoFinding, Effect } from './demo.ts';
 
-export type WindowId = 'tunero' | 'trust' | 'notepad' | 'settings';
-const windowIds: WindowId[] = ['tunero', 'trust', 'notepad', 'settings'];
+export type WindowId = 'tunero' | 'trust' | 'notepad' | 'settings' | 'screens';
+const windowIds: WindowId[] = ['tunero', 'trust', 'notepad', 'settings', 'screens'];
 
 export type ChangeKind = 'finding' | 'tweak' | 'app' | 'startup';
 const kinds: ChangeKind[] = ['finding', 'tweak', 'app', 'startup'];

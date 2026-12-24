@@ -144,6 +144,7 @@ jobs:
           src/Optimizer.Core/Updates/update-key*.pem
           CHANGELOG.md
           scripts/check-signed-build.ps1
+          scripts/release-notes.ps1
           scripts/verify-release.ps1
         sparse-checkout-cone-mode: false
         path: key
@@ -215,16 +216,12 @@ jobs:
     - name: Draft release
       if: steps.mode.outputs.mode == 'await-signature'
       shell: pwsh
-      # The notes are the version's section of CHANGELOG.md ("## 1.0.0" up to the next "## "): a release without one stops
-      # here, so "Unreleased" is renamed before the tag, not forgotten.
+      # The notes: what Tunero is, the version's section of CHANGELOG.md and how to get it. A version without a section
+      # stops here.
       run: |
         $version = $env:TAG.TrimStart('v')
-        $lines = Get-Content key/CHANGELOG.md
-        $start = [Array]::FindIndex($lines, [Predicate[string]]{ param($l) $l -match ('^## ' + [regex]::Escape($version) + '( |$)') })
-        if ($start -lt 0) { Write-Error "CHANGELOG.md has no section '## $version': rename 'Unreleased' to the version before tagging"; exit 1 }
-        $end = [Array]::FindIndex($lines, $start + 1, [Predicate[string]]{ param($l) $l -match '^## ' })
-        if ($end -lt 0) { $end = $lines.Count }
-        ($lines[($start + 1)..($end - 1)] -join "`n").Trim() | Set-Content -Encoding utf8 notes.md
+        try { ./key/scripts/release-notes.ps1 -Version $version | Set-Content -Encoding utf8 notes.md }
+        catch { Write-Error $_.Exception.Message; exit 1 }
         Move-Item release/Tunero.exe release/Tunero-unsigned.exe
         gh release create $env:TAG release/Tunero-unsigned.exe --draft --verify-tag --title "Tunero $env:TAG" --notes-file notes.md
         if ($LASTEXITCODE -ne 0) { Write-Error "draft not created"; exit 1 }

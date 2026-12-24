@@ -18,6 +18,7 @@
     { id: 'trust', icon: 'folder', label: copy.icons.explorer },
     { id: 'notepad', icon: 'notepad', label: copy.icons.notepad },
     { id: 'settings', icon: 'settings', label: copy.icons.settings },
+    { id: 'screens', icon: 'image', label: copy.icons.screens },
   ]);
   const apps = $derived(store.demo.apps.map((app, i) => ({ ...app, icon: appIcons[i % appIcons.length] })));
   const recommendedIcons: IconName[] = ['lightbulbBig', 'star', 'notepad', 'folder'];
@@ -38,6 +39,9 @@
     install: { href: links.download, icon: 'download' },
     packages: { href: links.packages, icon: 'code' },
     tunero: { window: 'tunero', icon: 'tunero' },
+    screens: { window: 'screens', icon: 'image' },
+    tweaks: { href: links.tweaks, icon: 'lightbulbBig' },
+    leftOut: { href: links.leftOut, icon: 'question' },
     source: { href: links.repo, icon: 'source', external: true },
     faq: { href: links.faq, icon: 'question' },
     versions: { href: links.versions, icon: 'desktop' },

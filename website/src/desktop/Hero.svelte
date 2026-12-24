@@ -17,6 +17,9 @@
     checks,
     tweaks,
     download,
+    version,
+    sizeMb,
+    winget,
     repo,
     ready,
     compact,
@@ -26,6 +29,11 @@
     checks: number;
     tweaks: number;
     download: string;
+    version: string;
+    /** The size of Tunero.exe, when GitHub told the build. */
+    sizeMb?: number;
+    /** The winget command, while winget has Tunero. */
+    winget?: string;
     /** The repository on GitHub. */
     repo: string;
     /** The desktop shows (not before the start, not under the boot): the headline can be seen. */
@@ -79,6 +87,17 @@
     };
   }
 
+  let copied = $state(false);
+  async function copyWinget() {
+    try {
+      await navigator.clipboard.writeText(winget!);
+      copied = true;
+      setTimeout(() => (copied = false), 4000);
+    } catch {
+      // Without the clipboard the command is still there to select.
+    }
+  }
+
   function watch(event: MouseEvent) {
     const from = event.detail === 0 ? { x: innerWidth / 2, y: innerHeight / 2 } : { x: event.clientX, y: event.clientY };
     void playGuide(store, from);
@@ -94,8 +113,23 @@
       <button type="button" class="cta" onclick={watch}><Icon name="play" size={20} />{copy.hero.watch}</button>
       <button type="button" class="ghost" onclick={() => store.open('tunero')}>{copy.hero.self}</button>
     </div>
+    <div class="get" style:--delay="600ms">
+      <p>
+        <a class="out download" href={download}><Icon name="download" size={16} />{copy.hero.download}</a>
+        <span class="what">{fill(copy.hero.downloadFacts, version, sizeMb ? `, ${sizeMb} MB` : '')}</span>
+      </p>
+      {#if winget}
+        <p class="winget">
+          {copy.hero.winget} <code>{winget}</code>
+          <button type="button" class="small" onclick={copyWinget} aria-label={copy.hero.copy} title={copy.hero.copy}><Icon name={copied ? 'check' : 'copy'} size={16} /></button>
+          <span role="status">{copied ? copy.hero.copied : ''}</span>
+        </p>
+      {/if}
+    </div>
     <p class="facts" style:--delay="600ms">{fill(copy.hero.facts, checks, tweaks)}</p>
     <p class="more" style:--delay="600ms">
+      <button type="button" class="small" onclick={() => store.open('screens')}><Icon name="image" size={16} />{copy.hero.screens}</button>
+      <!-- The one .link: the comparison gives the focus back to it (Compare.svelte). -->
       <button type="button" class="link" onclick={() => (store.compare = true)}><Icon name="split" size={16} />{copy.end.compare}</button>
       <a class="out" href={repo} target="_blank" rel="noopener"><Icon name="code" size={16} />{copy.hero.source}</a>
     </p>
@@ -259,8 +293,38 @@
     background: var(--acrylic-strong);
   }
 
+  .get {
+    margin: 20px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .get p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    margin: 0;
+  }
+
+  .get .download {
+    font-weight: 600;
+  }
+
+  .get code {
+    font-family: var(--mono);
+    font-size: 13px;
+    user-select: all;
+  }
+
+  .get .small {
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+  }
+
   .facts {
-    margin: 24px 0 0;
+    margin: 16px 0 0;
     font-size: 13px;
     opacity: 0.7;
   }
@@ -275,6 +339,7 @@
   }
 
   .link,
+  .small,
   .out {
     display: inline-flex;
     align-items: center;
@@ -407,9 +472,20 @@
 
   /* A short browser window (a laptop screen with the browser's bars, or zoomed in): the counts go, then the paragraph.
      The taskbar's demo label still says that nothing here touches the visitor's computer. */
-  @media (max-height: 640px) {
-    .facts {
+  @media (max-height: 760px) {
+    .winget {
       display: none;
+    }
+  }
+
+  @media (max-height: 640px) {
+    .facts,
+    .what {
+      display: none;
+    }
+
+    .get {
+      margin-top: 12px;
     }
 
     .body {
@@ -424,6 +500,13 @@
 
     .actions {
       margin-top: 20px;
+    }
+  }
+
+  /* The taskbar's Install stays. */
+  @media (max-height: 460px) {
+    .get {
+      display: none;
     }
   }
 

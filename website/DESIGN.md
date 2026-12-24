@@ -37,7 +37,7 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
    reason). As in the app, a rating of 0 shows no mark; the detail pane says "No FPS effect".
 3. **Fixing.** Fix a finding, switch a tweak on, or turn on a whole category with the app's "Turn on" button. Each change shows what it writes (registry key and value
    from the catalog, or the power plan setting with its old and new value) and its sources, the ones its explanation page
-   cites, with a link to that page on GitHub (a finding links there too). The desktop reacts at the same moment: the toast stops,
+   cites, with a link to that page on this site (a finding links there too). The desktop reacts at the same moment: the toast stops,
    the tray icon goes, the Start ad goes, the startup list shrinks, removed apps fly out of Start. Every desktop effect
    is something that tweak really does. No frame rates, no speed numbers.
 4. **Undo.** Changes page, Undo all: the desktop rewinds change by change, back to the cluttered state, except the removed
@@ -52,13 +52,14 @@ watch it rewind. Doing it is the explanation; the rewind is the trust.
      tablet) it says instead that the exe needs a Windows 11 PC and offers the link to copy.
    - Start button: a generic grid icon (not the Windows logo). Start holds search and a pinned GitHub tile. Search
      finds what visitors type: Install, winget, Chocolatey and Scoop, Tunero itself (scan, tweaks, undo), the source
-     code, the questions (Windows versions, uninstall, SmartScreen), the rating board, the bug form, support on Ko-fi,
+     code, the pictures of the real app, the lists of explanations and of what is left out, the questions (Windows versions, uninstall, SmartScreen), the rating board, the bug form, support on Ko-fi,
      Why trust it (virus, free, telemetry), the changelog (update), Settings, Privacy and the legal notice. Each word of
      the query has to start a word of a result ("win 10"); with no result it points to the classic page. When Start is
      taller than the browser window it scrolls, and its foot with the account and power buttons stays in view.
    - Desktop icons: Tunero; a "Why trust it" folder in an Explorer window (code signature, source code, GPL-3.0, no
      telemetry, how undo works, checking the SHA-256, what it leaves out on purpose); Notepad with the changelog;
-     Settings with language (EN, DE) and theme (light, dark), which switch the whole desktop; and a GitHub shortcut
+     Settings with language (EN, DE) and theme (light, dark), which switch the whole desktop; Screenshots, a window like
+     the Photos app with four dark pictures of the real app; and a GitHub shortcut
      (a generic code icon with a shortcut arrow) that opens the repository in a new tab. The headline's last line
      links to the source code too. Labels and line icons are dark on the light wallpaper and white on the dark one.
    - Below the icons, in small print: Legal notice and Privacy. The start page has no footer, and the legal notice
@@ -116,6 +117,17 @@ System Icons, MIT) such as "Cloud sync" or "Game launcher". The removable inbox 
 show the display names from the catalog (`appx.json`), because that list is what the app offers, with generic icons.
 The look is Windows 11; the labels are ours.
 
+### Download and the real app on the start page
+
+Under the two demo buttons the headline offers the download itself: `Tunero.exe` with its version and size (from the
+latest release), free, signed, for which Windows, and the winget command with a copy button. The Screenshots window opens
+from the headline's last line, its desktop icon (from 720 px of height on, where a sixth icon fits) and Start's search;
+its taskbar button is there while it is open. It answers whether the product looks like the demo.
+
+Its pictures are `overview`, `tweaks`, `search` and `system-info` (`src/lib/screens.ts`): `src/assets/screens/<name>-<lang>-dark.png`
+where there is one, 2600 x 1880 like the classic page's, else the English one there, else the README's in
+`docs/screenshots/`. Putting a file there is all it takes to use it. Dark in every language.
+
 ## Classic page
 
 `/classic/` (and `/de/classic/`): a calm, scrollable, static page that works without JavaScript. Download and package
@@ -132,11 +144,37 @@ Hyper-V's graphics, and links the full size image for zooming. Render it again w
 On a phone it runs to more than fifteen screens, so jump links under the lead lead to Download, Why trust it, Ratings
 and Questions, and the header (the way back to the demo, the language switch) stays at the top while it scrolls. The
 language switch keeps the part the visitor is in, also a question, whose anchor has the other language's word
-(#remove, #entfernen). Each name on the rating board links to its explanation page on GitHub, which ends with its
+(#remove, #entfernen). Each name on the rating board links to its explanation page, which ends with its
 sources: the board's claims can be checked one by one. The questions also answer which Windows versions it runs on
 and where to report a problem. On a device that is not a Windows PC, the download says that Tunero.exe needs a
 Windows 11 PC and offers to send the link there (the share sheet, or the clipboard), and the note after a click on the
 download leaves out the SmartScreen warning.
+
+## Explanation pages
+
+Every explanation page of the app has an address in both languages, built from the app's own files: `/tweaks/<id>/` for
+tweaks and repairs, `/checks/<id>/` for the scan's checks (the ids of `Catalog/Docs`), and `/left-out/<id>/` for each
+tweak Tunero leaves out (the ids of `notincluded.json`, the reasons of `docs/not-included.md`). They are for someone who
+searched for one setting and has never heard of Tunero, so each stands alone: what it is, the facts at a glance, what
+changes (registry key, value, Windows default), undo, then the app's sections in the app's order, sources, related pages,
+and at the end one card on what Tunero is with the download. Addresses do not change: the app and other sites link to them.
+
+- They look like a document, not like a product page: the classic page's frame, one column, no pictures, no icons.
+- They read without a script. Only the lists have one, for the search, which loads one JSON list from this site when the
+  visitor turns to the field; without a script the field is not there and the list below has everything.
+- The app shows a check's page for one PC and one result. The site has no PC: the page shows the result the check is there
+  for (`outcomes` in `src/lib/page-text.ts`), lists the other results under it with what differs, marks steps that only
+  some PCs get ("Only where it applies"), and shows a framed name where the app fills in a value of the PC
+  (`src/i18n/page-values.ts`).
+- The rating is the rating board's; a 0 is said in words. The time a fix takes is named as our estimate.
+- A German page never waits for a translation: a left-out tweak without a German text in `src/i18n/left-out-de.ts` shows
+  the app's short German reason and the English text, marked as English. When the English reason changes, a test names it.
+- Something new in the app's files that the site cannot show (a kind of action, a block, Markdown it does not know) stops
+  the build or a test, with the place to extend.
+
+`/undo-test/` says what happened when everything was undone on the test PC: the numbers come from the row of
+`docs/vm-test-plan.md` (`src/lib/undo-test.ts`), with date, build and version, what is not in them and what the test does
+not show. After a new run, change the row; the build stops when it reads differently, so the page's text is checked too.
 
 ## Phones and small screens
 
@@ -146,7 +184,8 @@ than 900 px, or a touch screen under 500 px tall (held sideways); the query live
 
 A short browser window (a laptop screen less the browser's bars, a zoomed page, down to about 400 px tall) keeps
 every part of the desktop clear of the others: the headline is centred in the band between the "Start here" tip and
-the small print above the taskbar, with its size following the height too; below 640 px its counts go, below 520 px
+the small print above the taskbar, with its size following the height too; below 760 px the winget command goes, below
+640 px its counts and the facts of the download, below 520 px
 its paragraph (the taskbar's demo label still says nothing here touches the visitor's computer), and the legal links
 move beside the icons; below 460 px the icons get smaller. The end card stays above the taskbar and scrolls inside
 where it must.
@@ -180,6 +219,8 @@ way: a German address was asked for by name, and search engines, which read in E
   library.
 - `src/lib/repo.ts`, `board.ts`, `release.ts`: facts from the repository at build time (counts, check titles and
   ratings, tweak ratings, registry values, changelog, the app's strings; the latest release, asked once per build).
+- `src/lib/page-text.ts`, `explain.ts`, `changes.ts`, `left-out.ts`, `undo-test.ts`: the explanation pages and the undo
+  test (above); `find.ts` and `find-list.ts` their search; `src/i18n/explain.ts` the words around them.
 - `src/lib/demo.ts`: the demo scenario, a list of check and tweak ids, each with the desktop effect it drives. Titles,
   ratings, summaries and values are read from the catalog; the build fails when an id no longer exists.
 - `src/lib/demo-state.ts` and `src/lib/windows.ts`: what the demo state does and where the windows go, without the DOM
@@ -207,7 +248,8 @@ way: a German address was asked for by name, and search engines, which read in E
   where the headline ran under the taskbar and notifications covered the widget, Start's search for
   winget, uninstall or a bug report, a tweak's sources, Install on a Mac, and the long classic page on a phone.
   `accessibility.spec.ts` runs axe-core's WCAG 2 A and AA rules (`@axe-core/playwright`) on every kind of page in light
-  and dark: the desktop, each window and Tunero page, the compact layout, the classic, legal and 404 pages. axe cannot
+  and dark: the desktop, each window and Tunero page, the compact layout, the classic page, the explanation pages and their lists, the legal
+  and 404 pages. `explanations.spec.ts` follows every link inside the built site and tries the search. axe cannot
   judge the contrast of text over the wallpaper, so that stays a check by eye.
 - Deploy: `pages.yml` tests and builds `website/`, runs the browser tests and publishes it to tunero.dev;
   `website-check.yml` runs the same on pull requests.

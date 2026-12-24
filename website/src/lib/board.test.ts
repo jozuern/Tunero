@@ -73,11 +73,11 @@ test("every higher rating on the board has the site's own sentence in both langu
   }
 });
 
-test('the trust items link only to the repository', () => {
+test('the trust items link only to the repository and to pages of this site', () => {
   for (const copy of [en, de]) {
     assert.equal(copy.trust.items.length, en.trust.items.length);
     assert.ok(copy.trust.items.length >= 5);
     for (const item of copy.trust.items)
-      if (item.link) assert.ok(item.link.href.startsWith('https://github.com/jozuern/Tunero'), item.link.href);
+      if (item.link) assert.match(item.link.href, copy === de ? /^(https:\/\/github\.com\/jozuern\/Tunero|\/de\/[a-z-]+\/$)/ : /^(https:\/\/github\.com\/jozuern\/Tunero|\/[a-z-]+\/$)/);
   }
 });

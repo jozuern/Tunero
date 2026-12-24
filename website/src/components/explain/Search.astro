@@ -1,0 +1,105 @@
+---
+// The search over all explanations. It exists only with a script, which loads one list from this site when someone
+// types; without it the lists of the page have everything.
+import { localPath, type Lang } from '../../i18n/index.ts';
+import { explainCopy } from '../../i18n/explain.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = explainCopy(lang).search;
+const shown = 25;
+---
+
+<search
+  class="search"
+  hidden
+  data-list={localPath(lang, '/explanations.json')}
+  data-prefix={lang === 'de' ? '/de' : ''}
+  data-shown={shown}
+  data-none={copy.none}
+  data-failed={copy.failed}
+  data-found={JSON.stringify([copy.found(1), copy.found(9)])}
+  data-more={JSON.stringify([copy.more(1), copy.more(9)])}
+  data-kinds={JSON.stringify(copy.kinds)}
+>
+  <label for="find">{copy.label}</label>
+  <input id="find" type="search" name="q" placeholder={copy.hint} autocomplete="off" spellcheck="false" enterkeyhint="search" />
+  <p class="hint found" role="status"></p>
+  <ol class="card entries results" hidden></ol>
+  <p class="hint more" hidden></p>
+</search>
+
+<script>
+  import { entryPath, find, type FindEntry, type Kind } from '../../lib/find.ts';
+
+  const box = document.querySelector<HTMLElement>('.search')!;
+  const input = box.querySelector('input')!;
+  const status = box.querySelector<HTMLElement>('.found')!;
+  const results = box.querySelector<HTMLElement>('.results')!;
+  const more = box.querySelector<HTMLElement>('.more')!;
+  const { list, prefix, shown, none, failed } = box.dataset as Record<string, string>;
+  const kinds = JSON.parse(box.dataset.kinds!) as Record<Kind, string>;
+  /** "9 results" with another number: the copy gives the sentence for one and for several. */
+  const count = (texts: string, amount: number) => (amount === 1 ? JSON.parse(texts)[0] : (JSON.parse(texts)[1] as string).replace('9', String(amount)));
+
+  let loading: Promise<FindEntry[]> | undefined;
+  const load = () =>
+    (loading ??= fetch(list).then((response) => {
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json();
+    }));
+
+  async function search() {
+    const query = input.value.trim();
+    if (!query) {
+      results.hidden = more.hidden = true;
+      status.textContent = '';
+      return;
+    }
+    let entries: FindEntry[];
+    try {
+      entries = await load();
+    } catch {
+      loading = undefined;
+      results.hidden = more.hidden = true;
+      status.textContent = failed;
+      return;
+    }
+    // Another letter came while the list loaded: that search shows the results.
+    if (input.value.trim() !== query) return;
+    const found = find(entries, query);
+    const rest = found.length - Number(shown);
+    results.replaceChildren(
+      ...found.slice(0, Number(shown)).map((entry) => {
+        const row = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = entryPath(entry, prefix);
+        link.textContent = entry.t;
+        const kind = document.createElement('span');
+        kind.className = 'kind';
+        kind.textContent = kinds[entry.k];
+        const summary = document.createElement('p');
+        summary.textContent = entry.s;
+        row.append(link, kind, summary);
+        return row;
+      }),
+    );
+    results.hidden = found.length === 0;
+    more.hidden = rest <= 0;
+    more.textContent = rest > 0 ? count(box.dataset.more!, rest) : '';
+    status.textContent = found.length === 0 ? none : count(box.dataset.found!, found.length);
+  }
+
+  box.hidden = false;
+  input.addEventListener('input', () => void search());
+  // Load the list while the visitor is still reaching for the keyboard.
+  input.addEventListener('focus', () => void load().catch(() => (loading = undefined)), { once: true });
+  const asked = new URLSearchParams(location.search).get('q');
+  if (asked) {
+    input.value = asked;
+    void search();
+  }
+</script>

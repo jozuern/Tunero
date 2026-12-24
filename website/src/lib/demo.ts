@@ -37,7 +37,7 @@ export interface DemoItem {
   ratingReason?: string;
   /** measured, situational or disputed for a tweak; empty for the rest. */
   basis: string;
-  /** The sources of its explanation page, and that page on GitHub; empty for apps and startup programs. */
+  /** The sources of its explanation page, and that page on this site; empty for apps and startup programs. */
   sources: string[];
   page: string;
   writes: Write[];

@@ -1,0 +1,70 @@
+---
+// One tweak Tunero leaves out on purpose, with the whole reason and its sources.
+import Page from '../classic/Page.astro';
+import About from './About.astro';
+import { localPath, type Lang } from '../../i18n/index.ts';
+import { explainCopy } from '../../i18n/explain.ts';
+import { linkTo } from '../../lib/explain.ts';
+import { insteadOf, leftOutPage, leftOutPath, leftOutThemes } from '../../lib/left-out.ts';
+import './explain.css';
+
+interface Props {
+  lang: Lang;
+  id: string;
+}
+
+const { lang, id } = Astro.props;
+const copy = explainCopy(lang);
+const page = leftOutPage(lang, id);
+const list = localPath(lang, '/left-out/');
+const theme = leftOutThemes(lang).find((x) => x.id === page.theme)!;
+const related = [...insteadOf(id).map((x) => linkTo(lang, x)), ...theme.pages.filter((x) => x.id !== id).slice(0, 5).map((x) => ({ href: leftOutPath(lang, x.id), title: x.title }))];
+---
+
+<Page lang={lang} title={`${page.title}, Tunero`} description={page.short} path={page.path}>
+  <article class="explain">
+    <nav aria-label={copy.crumbs}>
+      <ul class="crumbs">
+        <li><a href={list}>{copy.lists.leftOut}</a></li>
+        <li><a href={`${list}#${page.theme}`}>{theme.name}</a></li>
+      </ul>
+    </nav>
+    <h1>{page.title}</h1>
+    <p class="text lead">{page.short}</p>
+    <dl class="card facts">
+      <div>
+        <dt>{copy.leftOutPage.also}</dt>
+        <dd lang="en">{page.about}</dd>
+      </div>
+    </dl>
+    <section id="why" aria-labelledby="why-title">
+      <h2 id="why-title">{copy.leftOutPage.why}</h2>
+      {page.reason ? (
+        <div class="text"><p set:html={page.reason} /></div>
+      ) : (
+        <div class="text">
+          <p>{copy.leftOutPage.english}</p>
+          <p lang="en" set:html={page.english} />
+        </div>
+      )}
+      {page.removed && <p class="hint">{copy.leftOutPage.removed}</p>}
+    </section>
+    {page.sources.length > 0 && (
+      <section id="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">{copy.sources}</h2>
+        <ol class="sources">
+          {page.sources.map((source, i) => <li id={`source-${i + 1}`}><a href={source.url}>{source.name}</a></li>)}
+        </ol>
+      </section>
+    )}
+    <section id="related" aria-labelledby="related-title">
+      <h2 id="related-title">{copy.related}</h2>
+      <ul class="links">
+        {related.map((link) => <li><a href={link.href}>{link.title}</a></li>)}
+        <li><a href={`${list}#${page.theme}`}>{copy.moreIn(theme.name)}</a></li>
+      </ul>
+    </section>
+    <About lang={lang} kind="leftOut" />
+    <p class="hint">{copy.edit} <a href={page.edit}>{copy.editLink}</a></p>
+  </article>
+</Page>

@@ -7,6 +7,20 @@
     download: string;
     classicHref: string;
     otherHref: string;
+    /** The size of Tunero.exe in MB, when GitHub told the build. */
+    sizeMb?: number;
+    /** The pictures of the real app (DesktopPage.astro), in the order of their window. */
+    screens: Screen[];
+  }
+
+  export interface Screen {
+    id: 'overview' | 'tweaks' | 'search' | 'system-info';
+    src: string;
+    srcset: string;
+    /** The picture in full size. */
+    full: string;
+    width: number;
+    height: number;
   }
 </script>
 
@@ -34,6 +48,7 @@
   import Trust from './windows/Trust.svelte';
   import Notepad from './windows/Notepad.svelte';
   import Settings from './windows/Settings.svelte';
+  import Screens from './windows/Screens.svelte';
   import type { TrustItem } from '../i18n/en.ts';
   import type { AppStrings } from './app/appKeys.ts';
 
@@ -46,6 +61,7 @@
     trust,
     changelog,
     links,
+    winget,
   }: {
     demo: Demo;
     copy: DesktopStrings;
@@ -55,6 +71,8 @@
     trust: { intro: string; items: TrustItem[] };
     changelog: { entries: { version: string; body: string }[]; href: string };
     links: Links;
+    /** The winget command, while winget has Tunero. */
+    winget?: string;
   } = $props();
 
   // svelte-ignore state_referenced_locally
@@ -127,7 +145,7 @@
   <Wallpaper clutter={store.clutter} {theme} paused={covered} />
   <DesktopIcons {copy} {links} />
   <Widget copy={copy.widget} />
-  <Hero {copy} checks={facts.checkCount} tweaks={facts.tweakCount} download={facts.download} repo={links.repo} ready={ready && !booting && !phone} compact={phone} {settled} />
+  <Hero {copy} checks={facts.checkCount} tweaks={facts.tweakCount} download={facts.download} version={facts.version} sizeMb={facts.sizeMb} {winget} repo={links.repo} ready={ready && !booting && !phone} compact={phone} {settled} />
 
   {#if store.windows.tunero.open}
     <Window id="tunero" title="Tunero" icon="tunero" labels={copy.window}>
@@ -147,6 +165,12 @@
   {#if store.windows.settings.open}
     <Window id="settings" title={copy.icons.settings} icon="settings" labels={copy.window}>
       <Settings copy={copy.settings} label={copy.icons.settings} {lang} otherHref={facts.otherHref} />
+    </Window>
+  {/if}
+
+  {#if store.windows.screens.open}
+    <Window id="screens" title={copy.icons.screens} icon="image" labels={copy.window}>
+      <Screens copy={copy.screens} screens={facts.screens} />
     </Window>
   {/if}
 

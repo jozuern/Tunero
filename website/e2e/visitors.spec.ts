@@ -137,13 +137,13 @@ test.describe('Start search finds what visitors type', () => {
 test('a tweak and a finding show their sources and their explanation page', async ({ page }) => {
   await visit(page, { saved: seen });
   await scan(page);
-  await expect(tunero(page).getByRole('link', { name: 'Explanation and sources' }).first()).toHaveAttribute('href', /Catalog\/Docs\/en\/F1\.refresh\.md$/);
+  await expect(tunero(page).getByRole('link', { name: 'Explanation and sources' }).first()).toHaveAttribute('href', '/checks/F1.refresh/');
   await nav(page, 'tweaks').click();
   await tunero(page).locator('.tweak .pick').first().click();
   const details = tunero(page).locator('.pane, .inline').filter({ visible: true });
   await expect(details.getByRole('heading', { name: 'Sources' })).toBeVisible();
   await expect(details.locator('.sources a').first()).toHaveAttribute('href', /^https:\/\/learn\.microsoft\.com\//);
-  await expect(details.getByRole('link', { name: 'The whole explanation on GitHub' })).toHaveAttribute('href', /Catalog\/Docs\/en\/power\.turboRestore\.md$/);
+  await expect(details.getByRole('link', { name: 'The whole explanation' })).toHaveAttribute('href', '/tweaks/power.turboRestore/');
 });
 
 test.describe('not on a Windows PC', () => {
@@ -217,16 +217,34 @@ test.describe('the long details page on a phone', () => {
   });
 });
 
+test('the start page offers the download with its facts, and pictures of the real app', async ({ page }) => {
+  await visit(page, { saved: seen });
+  const hero = page.locator('.hero');
+  await expect(hero.getByRole('link', { name: 'Download Tunero.exe' })).toHaveAttribute('href', /releases\/latest\/download\/Tunero\.exe$/);
+  await expect(hero).toContainText('Free, signed, for Windows 11 25H2 or newer.');
+  await expect(hero.locator('code')).toHaveText('winget install jozuern.Tunero');
+  await hero.getByRole('button', { name: 'Screenshots of the real app' }).click();
+  const photos = page.getByRole('dialog', { name: 'Screenshots' });
+  for (const name of ['Overview', 'Tweaks', 'Search', 'System info']) {
+    await photos.getByRole('button', { name, exact: true }).click();
+    const picture = photos.getByRole('img', { name: `Screenshot of Tunero: ${name}` });
+    await expect(picture).toBeVisible();
+    expect(await picture.evaluate((img: HTMLImageElement) => img.decode().then(() => img.naturalWidth))).toBeGreaterThan(0);
+  }
+  await expect(page.locator('[data-taskbar="screens"]')).toBeVisible();
+  await photos.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.locator('[data-taskbar="screens"]')).toHaveCount(0);
+});
+
 test('every name on the rating board opens its explanation page', async ({ page }) => {
   await page.goto('/classic/');
   const names = page.locator('#ratings a.name');
   expect(await names.count()).toBeGreaterThan(250);
   // A name without a link is a claim without its sources.
   expect(await page.locator('#ratings .name').count()).toBe(await names.count());
-  const prefix = 'https://github.com/jozuern/Tunero/blob/main/';
   for (const href of await names.evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) {
-    expect(href).toMatch(/^https:\/\/github\.com\/jozuern\/Tunero\/blob\/main\/src\/Optimizer\.Core\/Catalog\/Docs\/en\/[^/]+\.md$/);
-    expect(existsSync(`../${href.slice(prefix.length)}`), href).toBe(true);
+    expect(href).toMatch(/^\/(?:tweaks|checks)\/[^/]+\/$/);
+    expect(existsSync(`dist${href}index.html`), href).toBe(true);
   }
 });
 

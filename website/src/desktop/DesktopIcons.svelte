@@ -15,6 +15,7 @@
     { id: 'trust', icon: 'folder', label: copy.icons.trust },
     { id: 'notepad', icon: 'notepad', label: copy.icons.notepad },
     { id: 'settings', icon: 'settings', label: copy.icons.settings },
+    { id: 'screens', icon: 'image', label: copy.icons.screens },
   ]);
   /** The Tunero icon asks to be opened until it was opened once. */
   let opened = $state(false);
@@ -23,7 +24,7 @@
 <!-- Under the before/after comparison the icons and links stay in the picture but take no focus. -->
 <ul class="icons" inert={store.compare}>
   {#each items as item (item.id)}
-    <li>
+    <li class:roomy={item.id === 'screens'}>
       <button
         type="button"
         class="tile"
@@ -161,6 +162,13 @@
     text-decoration: underline;
     text-underline-offset: 3px;
     opacity: 1;
+  }
+
+  /* The sixth icon needs the room; the headline and Start's search open the screenshots too. */
+  @media (max-height: 719px) {
+    .roomy {
+      display: none;
+    }
   }
 
   /* A short browser window: the icons move closer, so the links below them keep their place. */

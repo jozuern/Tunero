@@ -35,8 +35,7 @@
 - **Power and sleep** on the Tools page: screen, sleep, power button and lid, on mains and on battery.
 - **8 more tweaks** for the Start menu, the taskbar on several displays, File Explorer, the Windows Photo Viewer and update hours.
 - **For people who check:** copy a tweak's registry paths or a PowerShell script, or open the key in the Registry Editor.
-- Changed
-- **Tweaks page:** what can help in games comes first, and tweaks Windows blocks on this PC stand together with a button to the right page of Windows Settings.
+- **Every tweak, every check and everything left out** has its own page on tunero.dev, in English and German, with a search that also finds registry values.
 
 ### Changed
 
@@ -68,6 +67,7 @@
 - **Changes** are grouped by run and day, with undo for a whole group, details and a search box, and backups that cannot be read are listed with the reason.
 - **Undo** says when a restart or a new sign-in is needed, and the restart notice has a Restart now button.
 - **The throttle check** lists its last ten results and names the PCIe link under load, the power limit and a battery that drains while plugged in.
+- **Tweaks page:** what can help in games comes first, and tweaks Windows blocks on this PC stand together with a button to the right page of Windows Settings.
 
 ### Fixed
 

@@ -1,6 +1,6 @@
 // axe-core's WCAG 2.0, 2.1 and 2.2 A and AA rules on every kind of page the site has, in light and dark: the start page
 // (the demo desktop) as it opens, with Tunero scanned on each of its pages, with each other window and Start, in the
-// wide and the compact layout; the classic page, also on a phone; the legal pages and the 404 page. Contrast, names and
+// wide and the compact layout; the classic page, also on a phone; the explanation pages and their lists, the legal pages and the 404 page. Contrast, names and
 // landmarks are what a review by eye misses. axe cannot judge the contrast of text drawn over the wallpaper (the hero,
 // the widget, the taskbar): it reports those as "incomplete", not as findings, so they stay a check by eye.
 import AxeBuilder from '@axe-core/playwright';
@@ -55,6 +55,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       });
     }
 
+    test("the demo's screenshots window", async ({ page }) => {
+      await visit(page, { saved: seen });
+      await page.locator('.hero').getByRole('button', { name: 'Screenshots of the real app' }).click();
+      await expect(page.locator('[data-window="screens"]')).toBeVisible();
+      expect(await findings(page)).toEqual([]);
+    });
+
     test("the demo's Start menu", async ({ page }) => {
       await visit(page, { saved: seen });
       await page.locator('[data-anchor="start"]').click();
@@ -80,7 +87,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(await findings(page)).toEqual([]);
     });
 
-    for (const path of ['/classic/', '/de/classic/', '/legal/', '/privacy/', '/de/impressum/', '/de/datenschutz/', '/no-such-page/']) {
+    for (const path of ['/classic/', '/de/classic/', '/legal/', '/privacy/', '/de/impressum/', '/de/datenschutz/', '/tweaks/', '/de/checks/', '/left-out/', '/tweaks/gpu.hags/', '/de/tweaks/network.dnsServers/', '/checks/A.xmp/', '/de/checks/F20.vrr/', '/de/left-out/tcpNoDelay/', '/undo-test/', '/no-such-page/']) {
       test(`the page ${path}`, async ({ page }) => {
         const response = await page.goto(path);
         expect(response?.status()).toBe(path === '/no-such-page/' ? 404 : 200);

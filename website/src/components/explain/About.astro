@@ -1,0 +1,24 @@
+---
+// The end of every explanation page: what Tunero is and where to get it, for the visitor a search engine sent here.
+import { localPath, type Lang } from '../../i18n/index.ts';
+import { explainCopy } from '../../i18n/explain.ts';
+import { download } from '../../lib/repo.ts';
+
+interface Props {
+  lang: Lang;
+  kind: 'tweak' | 'check' | 'leftOut';
+}
+
+const { lang, kind } = Astro.props;
+const copy = explainCopy(lang).about;
+---
+
+<aside class="card about" aria-labelledby="about-title">
+  <h2 id="about-title">{kind === 'leftOut' ? copy.leftOutTitle : copy.title}</h2>
+  <p>{copy[kind]}</p>
+  <p class="actions">
+    <a class="button" href={download} download>{copy.download}</a>
+    <a href={`${localPath(lang, '/')}`}>{copy.more}</a>
+  </p>
+  <p class="hint">{copy.facts}</p>
+</aside>

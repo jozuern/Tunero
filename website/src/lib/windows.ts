@@ -23,6 +23,7 @@ export const windowSizes: Record<WindowId, { width: number; height: number }> = 
   trust: { width: 860, height: 560 },
   notepad: { width: 720, height: 520 },
   settings: { width: 820, height: 440 },
+  screens: { width: 1000, height: 780 },
 };
 
 /** The taskbar's height: no window goes under it. */

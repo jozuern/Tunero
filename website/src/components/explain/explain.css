@@ -1,0 +1,441 @@
+/* The explanation pages: a long text with a few facts at its top. The frame, headings and cards come from classic.css. */
+
+.explain {
+  padding-top: 8px;
+  display: grid;
+  gap: 16px;
+}
+
+.explain > * {
+  min-width: 0;
+}
+
+.explain .crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.explain .crumbs li + li::before {
+  content: '/';
+  margin-right: 8px;
+  color: var(--ink-3);
+}
+
+.explain .crumbs a {
+  color: var(--ink-2);
+}
+
+.explain h1 {
+  font-size: 28px;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+@media (min-width: 640px) {
+  .explain h1 {
+    font-size: 36px;
+  }
+}
+
+.explain h2 {
+  font-size: 20px;
+}
+
+.explain section {
+  display: grid;
+  gap: 8px;
+  padding-top: 24px;
+  scroll-margin-top: 56px;
+}
+
+.explain section > * {
+  min-width: 0;
+}
+
+/* Running text */
+
+.explain .text {
+  display: grid;
+  gap: 12px;
+  max-width: 68ch;
+  color: var(--ink-2);
+  overflow-wrap: break-word;
+}
+
+.explain .lead {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.explain .text ul,
+.explain .text ol {
+  margin: 0;
+  padding-left: 24px;
+  display: grid;
+  gap: 8px;
+}
+
+.explain .text li > p {
+  margin-top: 8px;
+}
+
+.explain .text strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.explain code {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* A value the app reads from the PC. */
+.explain .gap {
+  padding: 0 4px;
+  border: 1px dashed var(--ink-3);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+}
+
+.explain .only {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.explain .cite {
+  font-size: 0.85em;
+  text-decoration: none;
+  /* Room to hit it between two words, without moving the lines. */
+  padding: 4px 2px;
+}
+
+.explain .cite:hover {
+  text-decoration: underline;
+}
+
+.explain .hint {
+  max-width: 68ch;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* Facts: a name and its value per row, side by side where there is room. */
+
+.explain .facts,
+.explain .changes {
+  margin: 0;
+}
+
+.explain .facts > div,
+.explain .changes > li {
+  padding: 12px 16px;
+}
+
+.explain .facts > div + div,
+.explain .changes > li + li {
+  border-top: 1px solid var(--stroke);
+}
+
+.explain .facts dt,
+.explain .changes dt {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.explain .facts dd,
+.explain .changes dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.explain .facts .note {
+  display: block;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+@media (min-width: 640px) {
+  .explain .facts > div {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 16px;
+    padding-inline: 24px;
+  }
+
+  .explain .changes > li {
+    padding-inline: 24px;
+  }
+}
+
+.explain .changes {
+  padding: 0;
+  list-style: none;
+}
+
+.explain .changes .where {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.explain .changes .name {
+  font-weight: 600;
+}
+
+.explain .changes dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 4px 0 0;
+}
+
+.explain .changes dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.explain h3 {
+  font-size: 16px;
+  margin-top: 8px;
+}
+
+/* The other results of a check */
+
+.explain .outcomes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explain .outcomes > li {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+}
+
+.explain .outcomes > li + li {
+  border-top: 1px solid var(--stroke);
+}
+
+.explain .status {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.explain details {
+  margin-top: 4px;
+}
+
+.explain summary {
+  width: fit-content;
+  padding: 4px 0;
+  font-size: 14px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.explain details h4 {
+  font-family: var(--font);
+  font-size: 14px;
+  margin: 12px 0 4px;
+}
+
+@media (min-width: 640px) {
+  .explain .outcomes > li {
+    padding-inline: 24px;
+  }
+}
+
+/* Sources and related pages */
+
+.explain .sources {
+  margin: 0;
+  padding-left: 24px;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.explain .sources li {
+  padding-block: 2px;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 72px;
+}
+
+.explain .sources li:target {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.explain .links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explain .links li {
+  padding-block: 4px;
+}
+
+.explain .about {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 16px;
+}
+
+.explain .about h2 {
+  font-size: 18px;
+}
+
+.explain .about p {
+  max-width: 68ch;
+  color: var(--ink-2);
+}
+
+.explain .about .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+@media (min-width: 640px) {
+  .explain .about {
+    padding: 24px;
+  }
+}
+
+/* The lists */
+
+.explain .tabs,
+.explain .jump {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explain .tabs {
+  gap: 4px;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.explain .tabs :is(a, span) {
+  display: inline-block;
+  padding: 8px 12px;
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.explain .tabs a:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.explain .tabs [aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+.explain .jump {
+  gap: 4px 16px;
+  font-size: 14px;
+}
+
+.explain .jump a {
+  display: inline-block;
+  padding-block: 2px;
+}
+
+.explain .jump .count {
+  color: var(--ink-2);
+}
+
+.explain .entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explain .entries > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding: 12px 16px;
+}
+
+.explain .entries > li + li {
+  border-top: 1px solid var(--stroke);
+}
+
+.explain .entries a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration-color: var(--stroke-strong);
+}
+
+.explain .entries a:hover,
+.explain .entries a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.explain .entries p {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.explain .entries .level {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.explain .entries .kind {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+@media (min-width: 640px) {
+  .explain .entries > li {
+    padding-inline: 24px;
+  }
+}
+
+/* The search */
+
+.explain .search {
+  display: grid;
+  gap: 8px;
+}
+
+.explain .search input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--stroke-strong);
+  border-bottom-color: var(--ink-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+}
+
+.explain .search input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}

@@ -51,7 +51,8 @@ import sparkle from '@fluentui/svg-icons/icons/sparkle_20_regular.svg?raw';
 import briefcase from '@fluentui/svg-icons/icons/briefcase_24_regular.svg?raw';
 import chevronDown from '@fluentui/svg-icons/icons/chevron_down_16_regular.svg?raw';
 import source from '@fluentui/svg-icons/icons/code_24_regular.svg?raw';
+import image from '@fluentui/svg-icons/icons/image_24_regular.svg?raw';
 import shortcut from '@fluentui/svg-icons/icons/arrow_up_right_12_filled.svg?raw';
 
-export const icons = {search, folder, notepad, settings, dismiss, minimize, maximize, restore, chevronUp, wifi, speaker, download, power, games, chat, lightbulb, cloud, sync, music, keyboard, camera, mic, person, code, undo, history, home, wrench, apps, info, check, warning, open, globe, weather, news, lock, copy, grid, video, star, lightbulbBig, desktop, question, trophy, chevronDown, briefcase, speakerMute, split, play, sparkle, source, shortcut};
+export const icons = {image, search, folder, notepad, settings, dismiss, minimize, maximize, restore, chevronUp, wifi, speaker, download, power, games, chat, lightbulb, cloud, sync, music, keyboard, camera, mic, person, code, undo, history, home, wrench, apps, info, check, warning, open, globe, weather, news, lock, copy, grid, video, star, lightbulbBig, desktop, question, trophy, chevronDown, briefcase, speakerMute, split, play, sparkle, source, shortcut};
 export type IconName = keyof typeof icons;

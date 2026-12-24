@@ -149,7 +149,8 @@
   font-size: 14px;
 }
 
-.demo-link {
+.demo-link,
+.explain-link {
   color: var(--ink);
 }
 

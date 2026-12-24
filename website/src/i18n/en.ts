@@ -47,7 +47,7 @@ const en = {
   },
   classic: {
     claim: 'Built to be the only PC optimizer you need.',
-    lead: 'Tunero scans your PC for what costs your games frame rate and fixes what it can. It is built to replace the tweak tools, debloat scripts, startup managers and cleaners you would otherwise collect. Every change is explained with sources, and every setting it changes is backed up first and can be undone.',
+    lead: 'Tunero scans your PC for what costs your games frame rate and fixes what it can. It is built to replace the tweak tools, debloat scripts, startup managers and cleaners you would otherwise collect. Every change is explained with sources, and every setting it changes is backed up first and can be undone. It also has profiles for laptops and office PCs.',
     nav: 'Site',
     demo: 'Open the demo PC',
     /** The jump links under the lead: the page is long on a phone. */
@@ -107,11 +107,12 @@ const en = {
       {
         title: 'Every setting it changes can be undone',
         body: 'Tunero backs up each setting before it changes it, and creates a restore point before the first change when System Protection is on. The Changes page undoes any change, also after a restart or an update. What cannot be brought back, such as removed apps or deleted files, the app tells you before.',
+        link: { label: 'How this was tested, with the numbers', href: '/undo-test/' },
       },
       {
         title: 'What it leaves out on purpose',
         body: 'Some popular tweaks are not offered because they do harm or nothing, such as realtime priority for games or registry cleaning. Search for one in the app and it tells you why.',
-        link: { label: 'The full list, with sources', href: `${repo}/blob/main/docs/not-included.md` },
+        link: { label: 'The full list, with sources', href: '/left-out/' },
       },
     ] satisfies TrustItem[] as TrustItem[],
   },
@@ -162,6 +163,11 @@ const en = {
         a: 'When the scan finds a real problem, often noticeably: a monitor stuck at 60 Hz, memory without its XMP or EXPO profile, or a processor held at its base clock costs a lot of frame rate. Most tweaks are about privacy and Windows and are rated 0 for games. The frame rate benchmark on the Performance page measures the difference in your own games.',
       },
       {
+        id: 'laptop',
+        q: 'Is it useful without games, on a laptop for example?',
+        a: 'Yes. On a laptop without a graphics card of its own Tunero suggests the Office profile, or the one for older PCs when it has little memory. There are also profiles for longer battery life and for less noise and heat. Cleanup, Storage, Startup and Remove apps work the same in every profile.',
+      },
+      {
         id: 'smartscreen',
         q: 'Why does Windows warn when I start it?',
         a: 'SmartScreen warns about programs that not many people have run yet, signed or not. Click More info: it names the publisher, Open Source Developer Joshua Zürn. Then click Run anyway.',
@@ -169,7 +175,8 @@ const en = {
       {
         id: 'smartappcontrol',
         q: 'What if Smart App Control blocks it?',
-        a: 'Smart App Control is stricter than SmartScreen and blocks unsigned apps that Microsoft does not know yet. Tunero is signed since 1.2.3 and should pass; if it blocked an older version, get the current release. You can turn it off in Windows Security > App & browser control > Smart App Control settings.',
+        a: 'Smart App Control is stricter than SmartScreen and blocks unsigned apps that Microsoft does not know yet. Tunero is signed since 1.2.3 and should pass; if it blocked an older version, get the current release. If it blocks that one too, leave Smart App Control on: it protects your PC. Check the signature of the file under Properties > Digital Signatures, and report the version to us.',
+        link: { label: 'Report it on GitHub', href: `${repo}/issues/new/choose` },
       },
       {
         id: 'admin',

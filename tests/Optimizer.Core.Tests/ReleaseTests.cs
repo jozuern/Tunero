@@ -182,18 +182,20 @@ public class ReleaseTests
         }
     }
 
-    private static int RunKeyScript(string script, params string[] arguments)
+    private static int RunKeyScript(string script, params string[] arguments) => RunScript(script, arguments).ExitCode;
+
+    private static (int ExitCode, string Output) RunScript(string script, params string[] arguments)
     {
         var start = new System.Diagnostics.ProcessStartInfo("pwsh.exe", ["-NoProfile", "-NonInteractive", "-File", script, .. arguments])
         {
-            CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = System.Text.Encoding.UTF8,
         };
         using var process = System.Diagnostics.Process.Start(start)!;
         var errors = process.StandardError.ReadToEndAsync();
-        process.StandardOutput.ReadToEnd();
+        var output = process.StandardOutput.ReadToEnd();
         errors.Wait();
         process.WaitForExit();
-        return process.ExitCode;
+        return (process.ExitCode, output);
     }
 
     [Fact]
@@ -257,6 +259,44 @@ public class ReleaseTests
         // Scoop's Excavator would take a new release's .sha256 unchecked: the manifest has no checkver or autoupdate.
         var scoop = File.ReadLines(Path.Combine(RepoPaths.Root, "scripts", "scoop-manifest.ps1")).Where(l => !l.TrimStart().StartsWith('#'));
         Assert.DoesNotContain(scoop, l => l.Contains("checkver", StringComparison.Ordinal) || l.Contains("autoupdate", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// A release page is often the first thing someone sees of Tunero: its notes say in two lines what the app is, then
+    /// what the version changed (its section of CHANGELOG.md, no other), then how to get it.
+    /// </summary>
+    [Fact]
+    public void ReleaseNotesSayWhatTheAppIsAndHowToGetIt()
+    {
+        var root = TestFolders.Create("release-notes");
+        try
+        {
+            var changelog = Path.Combine(root, "CHANGELOG.md");
+            File.WriteAllText(changelog, "# Changelog\n\n## Unreleased\n\n- Later\n\n## 1.2.3\n\n### Added\n\n- **Gr\u00f6\u00dfe:** this one\n\n## 1.2.30\n\n- Other\n\n## 1.0.0\n");
+            var script = Path.Combine(RepoPaths.Root, "scripts", "release-notes.ps1");
+            var (exit, notes) = RunScript(script, "-Version", "1.2.3", "-Changelog", changelog);
+            Assert.Equal(0, exit);
+            var lines = notes.ReplaceLineEndings("\n").Split('\n');
+            Assert.StartsWith("Tunero ", lines[0]);
+            Assert.NotEqual("", lines[1]);
+            Assert.Equal("", lines[2]);
+            Assert.Contains("- **Gr\u00f6\u00dfe:** this one", lines);
+            Assert.DoesNotContain("Other", notes);
+            Assert.DoesNotContain("Later", notes);
+            Assert.True(Array.IndexOf(lines, "### Get it") > Array.IndexOf(lines, "- **Gr\u00f6\u00dfe:** this one"));
+            Assert.Contains("winget install jozuern.Tunero", notes);
+            // No section, or an empty one: the release stops instead of going out without notes.
+            Assert.NotEqual(0, RunScript(script, "-Version", "9.9.9", "-Changelog", changelog).ExitCode);
+            Assert.NotEqual(0, RunScript(script, "-Version", "1.0.0", "-Changelog", changelog).ExitCode);
+        }
+        finally
+        {
+            TestFolders.Delete(root);
+        }
+        var workflow = File.ReadAllText(Path.Combine(RepoPaths.Root, ".github", "workflows", "release.yml"));
+        Assert.Contains("./key/scripts/release-notes.ps1 -Version $version", workflow);
+        // The draft job checks out only the files it names.
+        Assert.Contains("          scripts/release-notes.ps1\n", workflow.ReplaceLineEndings("\n"));
     }
 
     /// <summary>

@@ -32,7 +32,7 @@ const de: Strings = {
   },
   classic: {
     claim: 'Gebaut, damit du nur noch einen PC-Optimierer brauchst.',
-    lead: 'Tunero scannt deinen PC nach allem, was dich in Spielen FPS kostet, und behebt, was es kann. Es soll die Tweak-Tools, Debloat-Skripte, Autostart-Manager und Cleaner ersetzen, die du sonst einzeln zusammensuchen müsstest. Jede Änderung ist mit Quellen erklärt, und jede Einstellung, die Tunero ändert, wird vorher gesichert und lässt sich rückgängig machen.',
+    lead: 'Tunero scannt deinen PC nach allem, was dich in Spielen FPS kostet, und behebt, was es kann. Es soll die Tweak-Tools, Debloat-Skripte, Autostart-Manager und Cleaner ersetzen, die du sonst einzeln zusammensuchen müsstest. Jede Änderung ist mit Quellen erklärt, und jede Einstellung, die Tunero ändert, wird vorher gesichert und lässt sich rückgängig machen. Auch für Laptops und Büro-PCs gibt es eigene Profile.',
     nav: 'Website',
     demo: 'Demo-PC öffnen',
     sections: { label: 'Auf dieser Seite', download: 'Download', trust: 'Vertrauen', ratings: 'Wertungen', faq: 'Fragen' },
@@ -87,11 +87,12 @@ const de: Strings = {
       {
         title: 'Jede Einstellung lässt sich rückgängig machen',
         body: 'Tunero sichert jede Einstellung, bevor es sie ändert, und legt vor der ersten Änderung einen Wiederherstellungspunkt an, wenn der Computerschutz an ist. Auf der Seite Änderungen machst du jede Änderung rückgängig, auch nach einem Neustart oder Update. Was sich nicht zurückholen lässt, etwa entfernte Apps oder gelöschte Dateien, sagt die App vorher.',
+        link: { label: 'So wurde das getestet, mit Zahlen', href: '/de/undo-test/' },
       },
       {
         title: 'Was bewusst fehlt',
         body: 'Manche beliebten Tweaks gibt es nicht, weil sie schaden oder nichts bringen, etwa Echtzeitpriorität für Spiele oder Registry-Cleaner. Wenn du in der App danach suchst, sagt sie dir, warum.',
-        link: { label: 'Die ganze Liste mit Quellen (Englisch)', href: `${repo}/blob/main/docs/not-included.md` },
+        link: { label: 'Die ganze Liste mit Quellen', href: '/de/left-out/' },
       },
     ] satisfies TrustItem[] as TrustItem[],
   },
@@ -136,6 +137,11 @@ const de: Strings = {
         a: 'Wenn der Scan ein echtes Problem findet, oft deutlich: Ein Monitor auf 60 Hz, RAM ohne XMP- oder EXPO-Profil oder eine CPU, die am Basistakt hängt, kostet viele FPS. Die meisten Tweaks betreffen Datenschutz und Windows und sind für Spiele mit 0 bewertet. Mit dem FPS-Benchmark auf der Seite Leistung misst du den Unterschied in deinen eigenen Spielen.',
       },
       {
+        id: 'laptop',
+        q: 'Lohnt sich Tunero auch ohne Spiele, etwa auf einem Laptop?',
+        a: 'Ja. Auf einem Laptop ohne eigene Grafikkarte schlägt Tunero das Profil Büro vor, bei wenig RAM das für ältere PCs. Dazu gibt es Profile für längere Akkulaufzeit und für weniger Lärm und Wärme. Bereinigen, Speicher, Autostart und Apps entfernen sind in jedem Profil gleich.',
+      },
+      {
         id: 'smartscreen',
         q: 'Warum warnt Windows beim Start?',
         a: 'SmartScreen warnt bei Programmen, die noch nicht viele Leute gestartet haben, auch bei signierten. Unter „Weitere Informationen“ steht der Herausgeber, Open Source Developer Joshua Zürn; klick dann auf „Trotzdem ausführen“.',
@@ -143,7 +149,8 @@ const de: Strings = {
       {
         id: 'smartappcontrol',
         q: 'Was, wenn Smart App Control es blockiert?',
-        a: 'Smart App Control ist strenger als SmartScreen und blockiert unsignierte Apps, die Microsoft noch nicht kennt. Tunero ist seit 1.2.3 signiert und sollte durchkommen; hat es eine ältere Version blockiert, lade das aktuelle Release. Ausschalten kannst du es unter Windows-Sicherheit > App- & Browsersteuerung > Einstellungen für Smart App Control.',
+        a: 'Smart App Control ist strenger als SmartScreen und blockiert unsignierte Apps, die Microsoft noch nicht kennt. Tunero ist seit 1.2.3 signiert und sollte durchkommen; hat es eine ältere Version blockiert, lade das aktuelle Release. Blockiert es auch das, lass Smart App Control an: Es schützt deinen PC. Prüf die Signatur der Datei unter Eigenschaften > Digitale Signaturen und melde uns die Version.',
+        link: { label: 'Auf GitHub melden (Englisch)', href: `${repo}/issues/new/choose` },
       },
       {
         id: 'admin',

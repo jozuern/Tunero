@@ -49,6 +49,7 @@ export class DesktopStore {
     trust: closedFrame('trust'),
     notepad: closedFrame('notepad'),
     settings: closedFrame('settings'),
+    screens: closedFrame('screens'),
   });
   startOpen = $state(false);
   /** The change the dive is showing, or null. */

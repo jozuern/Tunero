@@ -1,0 +1,136 @@
+---
+// One explanation page of the app: a tweak or a check. Reads without a script.
+import Page from '../classic/Page.astro';
+import About from './About.astro';
+import { localPath, type Lang } from '../../i18n/index.ts';
+import { explainCopy } from '../../i18n/explain.ts';
+import { explainPage } from '../../lib/explain.ts';
+import { leftOutFor, leftOutPage, leftOutPath } from '../../lib/left-out.ts';
+import { breakable } from '../../lib/page-text.ts';
+import './explain.css';
+
+interface Props {
+  lang: Lang;
+  id: string;
+}
+
+const { lang, id } = Astro.props;
+const copy = explainCopy(lang);
+const page = explainPage(lang, id);
+const list = localPath(lang, page.kind === 'check' ? '/checks/' : '/tweaks/');
+const related = [...page.related, ...leftOutFor(id).map((x) => ({ href: leftOutPath(lang, x), title: `${copy.search.kinds.leftOut}: ${leftOutPage(lang, x).title}` }))];
+---
+
+<Page lang={lang} title={`${page.title}, Tunero`} description={page.description} path={page.path}>
+  <article class="explain">
+    <nav aria-label={copy.crumbs}>
+      <ul class="crumbs">
+        <li><a href={list}>{page.kind === 'check' ? copy.lists.checks : copy.lists.tweaks}</a></li>
+        <li><a href={`${list}#${page.theme}`}>{page.themeName}</a></li>
+      </ul>
+    </nav>
+    <h1>{page.title}</h1>
+    <div class="text lead" set:html={page.summary.join('')} />
+    {page.gaps && <p class="hint">{copy.gaps} <span class="gap">{copy.gapsExample}</span></p>}
+
+    {page.facts.length > 0 && (
+      <dl class="card facts" aria-label={copy.facts.title}>
+        {page.facts.map((fact) => (
+          <div>
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}{fact.note && <span class="note">{fact.note}</span>}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+
+    {page.kind === 'tweak' && (
+      <section id="changes" aria-labelledby="changes-title">
+        <h2 id="changes-title">{copy.changes.title}</h2>
+        {page.changes ? (
+          <>
+            {page.changes.map((group) => (
+              <>
+                {group.subject && <h3>{group.subject}</h3>}
+                <ul class="card changes">
+                  {group.items.map((change) => (
+                    <li>
+                      {change.code ? <code class="where" set:html={breakable(change.where)} /> : <span class="name">{change.where}</span>}
+                      {change.name && <div class="name"><code>{change.name}</code></div>}
+                      <dl>
+                        <div><dt>{copy.changes.to}</dt><dd>{change.code ? <code>{change.to}</code> : change.to}{change.kind && ` (${change.kind})`}</dd></div>
+                        {change.usual && <div><dt>{copy.changes.usual}</dt><dd>{change.usual}</dd></div>}
+                      </dl>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ))}
+            {page.userScope && <p class="hint">{page.userScope}</p>}
+            <p class="hint">{copy.changes.before} {copy.changes.guard}</p>
+          </>
+        ) : (
+          <p class="text">{copy.changes.depends}</p>
+        )}
+      </section>
+      <section id="undo" aria-labelledby="undo-title">
+        <h2 id="undo-title">{copy.undo.title}</h2>
+        <div class="text">{page.undo.map((text) => <p>{text}</p>)}</div>
+        <p class="hint"><a href={localPath(lang, '/undo-test/')}>{copy.undo.test}</a></p>
+      </section>
+    )}
+
+    {page.sections.map((section) => (
+      <section id={section.id} aria-labelledby={`${section.id}-title`}>
+        <h2 id={`${section.id}-title`}>{section.heading}</h2>
+        <div class="text" set:html={section.html.join('')} />
+      </section>
+    ))}
+
+    {page.outcomes.length > 0 && (
+      <section id="results" aria-labelledby="results-title">
+        <h2 id="results-title">{copy.outcomes.title}</h2>
+        <p class="text">{copy.outcomes.lead}</p>
+        <ul class="card outcomes">
+          {page.outcomes.map((outcome) => (
+            <li>
+              <p class="status">{outcome.status}{outcome.title && `: ${outcome.title}`}</p>
+              <div class="text" set:html={outcome.html.join('')} />
+              {outcome.details.length > 0 && (
+                <details>
+                  <summary>{copy.outcomes.details}</summary>
+                  {outcome.details.map((part) => (
+                    <>
+                      <h4>{part.heading}</h4>
+                      <div class="text" set:html={part.html.join('')} />
+                    </>
+                  ))}
+                </details>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">{copy.sources}</h2>
+      <ol class="sources">
+        {page.sources.map((source, i) => <li id={`source-${i + 1}`} set:html={source} />)}
+      </ol>
+    </section>
+
+    {related.length > 0 && (
+      <section id="related" aria-labelledby="related-title">
+        <h2 id="related-title">{copy.related}</h2>
+        <ul class="links">
+          {related.map((link) => <li><a href={link.href}>{link.title}</a></li>)}
+          <li><a href={`${list}#${page.theme}`}>{copy.moreIn(page.themeName)}</a></li>
+        </ul>
+      </section>
+    )}
+
+    <About lang={lang} kind={page.kind} />
+    <p class="hint">{copy.edit} <a href={page.edit}>{copy.editLink}</a></p>
+  </article>
+</Page>

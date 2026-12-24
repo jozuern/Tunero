@@ -7,6 +7,7 @@ import DesktopDe from '../desktop/DesktopDe.svelte';
 import { t, localPath, type Lang } from '../i18n/index.ts';
 import { counts, download } from '../lib/repo.ts';
 import { latestRelease } from '../lib/release.ts';
+import { screens } from '../lib/screens.ts';
 import { storageKeys } from '../lib/storage-keys.ts';
 import type { Facts } from '../desktop/Desktop.svelte';
 
@@ -21,6 +22,8 @@ const facts: Facts = {
   checkCount: counts.checks,
   tweakCount: counts.tweaks,
   version: release.version,
+  sizeMb: release.sizeMb,
+  screens: await screens(lang),
   download,
   classicHref: localPath(lang, '/classic/'),
   otherHref: localPath(lang === 'en' ? 'de' : 'en', '/'),

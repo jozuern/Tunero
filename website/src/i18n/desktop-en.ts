@@ -20,7 +20,7 @@ const desktopEn = {
     noFpsEffect: 'No FPS effect',
     closeDetails: 'Close details',
     sources: 'Sources',
-    page: 'The whole explanation on GitHub',
+    page: 'The whole explanation',
     /** Under a finding: its explanation page with the sources. */
     explained: 'Explanation and sources',
     done: {
@@ -48,6 +48,19 @@ const desktopEn = {
     note: 'The newest versions, from CHANGELOG.md in the repository.',
     full: 'Full changelog on GitHub',
   },
+  screens: {
+    pages: { overview: 'Overview', tweaks: 'Tweaks', search: 'Search', 'system-info': 'System info' },
+    captions: {
+      overview: 'The Overview after a scan: what it found, how much each result matters, and the profile.',
+      tweaks: 'Every tweak says what it changes, value by value, before you turn it on.',
+      search: 'The search also explains what Tunero does not offer, and why.',
+      'system-info': 'What the scan read about the PC.',
+    },
+    alt: 'Screenshot of Tunero: {0}',
+    note: 'The real app on our test PC, a virtual machine.',
+    full: 'Open it full size',
+    label: 'Pictures',
+  },
   settings: {
     nav: { system: 'System', personalization: 'Personalization', language: 'Time & language', accessibility: 'Accessibility' },
     display: 'Display',
@@ -73,6 +86,9 @@ const desktopEn = {
       install: { title: 'Install Tunero', body: 'Download Tunero.exe', words: 'install download setup exe tunero get' },
       packages: { title: 'Install with winget, Chocolatey or Scoop', body: 'Commands on the details page', words: 'winget chocolatey choco scoop package manager command terminal' },
       tunero: { title: 'Tunero', body: 'Scan, fix and undo on this demo PC', words: 'tunero app scan fix tweaks optimize undo demo try' },
+      screens: { title: 'Screenshots', body: 'The real app', words: 'screenshot screenshots picture pictures photo photos real app look preview' },
+      tweaks: { title: 'Every tweak and check, explained', body: 'Lists with a search', words: 'explanations explain tweaks checks sources registry search what does' },
+      leftOut: { title: 'Popular tweaks it leaves out', body: 'With reasons and sources', words: 'missing not included left out timer resolution mitigations realtime registry cleaner nagle' },
       source: { title: 'Source code', body: 'GitHub', words: 'source code github git repo repository' },
       faq: { title: 'Questions and answers', body: 'On the details page', words: 'faq questions help smartscreen warning smart app control admin administrator home' },
       versions: { title: 'Which Windows versions it runs on', body: 'Questions and answers', words: 'windows 10 11 version versions requirements system 24h2 25h2 arm' },
@@ -118,7 +134,7 @@ const desktopEn = {
   user: 'Demo user',
   accountNag: 'Back up your PC. Sign in to keep your files safe.',
   power: 'Power',
-  icons: { tunero: 'Tunero', trust: 'Why trust it', notepad: 'Changelog', settings: 'Settings', explorer: 'File Explorer', source: 'GitHub' },
+  icons: { tunero: 'Tunero', screens: 'Screenshots', trust: 'Why trust it', notepad: 'Changelog', settings: 'Settings', explorer: 'File Explorer', source: 'GitHub' },
   /** Read out after the GitHub icon's name: what it is and that it leaves the page. */
   sourceHint: 'source code, opens in a new tab',
   /** The website's own links on the desktop, below the icons. */
@@ -137,8 +153,16 @@ const desktopEn = {
     body: 'Tunero finds what holds a Windows PC back, fixes it and explains every change with its sources. Try it here: this is a demo PC, nothing touches your computer.',
     watch: 'Watch Tunero fix it',
     self: 'Fix it yourself',
-    facts: '{0} checks, {1} tweaks, every setting undoable. Free and open source.',
+    facts: '{0} checks, {1} tweaks, every setting undoable. Open source.',
     source: 'Source code on GitHub',
+    /** The download under the two buttons: the file, its version and size, and who it is for. */
+    download: 'Download Tunero.exe',
+    downloadFacts: 'Version {0}{1}. Free, signed, for Windows 11 25H2 or newer.',
+    /** Before the winget command and its copy button. */
+    winget: 'or',
+    copy: 'Copy the command',
+    copied: 'Copied',
+    screens: 'Screenshots of the real app',
     stop: 'Press any key or click to take over',
     step: 'Step {0} of {1}',
     steps: {

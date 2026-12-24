@@ -49,6 +49,8 @@
     { id: 'tunero', icon: 'tunero', label: copy.icons.tunero },
     { id: 'notepad', icon: 'notepad', label: copy.icons.notepad },
     { id: 'settings', icon: 'settings', label: copy.icons.settings },
+    // Not pinned: its button is there while its window is, as Windows does it.
+    ...(store.windows.screens.open ? [{ id: 'screens' as const, icon: 'image' as const, label: copy.icons.screens }] : []),
   ]);
 
   // Empty in the page's HTML (it would be the time of the build) until the browser fills it in.

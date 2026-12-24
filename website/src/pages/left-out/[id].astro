@@ -1,0 +1,8 @@
+---
+import LeftOutArticle from '../../components/explain/LeftOutArticle.astro';
+import { leftOutIds } from '../../lib/left-out.ts';
+
+export const getStaticPaths = () => leftOutIds().map((id) => ({ params: { id } }));
+---
+
+<LeftOutArticle lang="en" id={Astro.params.id} />

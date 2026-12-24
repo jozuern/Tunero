@@ -6,7 +6,7 @@
 
 Tunero finds what really costs your games frame rate, fixes what it can and tells you how to fix the rest. It brings the useful settings of the popular tweak tools, debloat scripts and system utilities into one app (privacy, debloat, cleanup, startup, services, Windows Update) and leaves out the placebo. Every finding and every change comes with an explanation and sources, and every setting it changes is backed up first and can be undone. Gaming first, with profiles for laptops, battery, office, quiet and older PCs. One exe for Windows 11 25H2 or newer (x64), in English and German.
 
-**Website: [tunero.dev](https://tunero.dev)**, in English and German: a demo PC to try the scan and the fixes on, how every tweak rates for games and every check the scan runs.
+**Website: [tunero.dev](https://tunero.dev)**, in English and German: a demo PC to try the scan and the fixes on, how every tweak rates for games, and a page for [every tweak](https://tunero.dev/tweaks/) and [every check](https://tunero.dev/checks/) with its sources.
 
 <p align="center"><img src="docs/screenshots/flow.gif" width="800" alt="The scan, the confirmation of the recommended changes with the exact values, the progress while a restore point is created, the result, the Changes page, and Undo all"></p>
 
@@ -63,8 +63,8 @@ The exe asks for administrator rights because it changes system settings. Releas
 ## Why you can trust it
 
 - **It shows its work.** Every check and every change has a page with what it does, why, how solid the evidence is and the sources, in English and German.
-- **Every setting it changes can be undone.** Each change is backed up first and can be undone on the Changes page, also after a restart or an update of the app; Uninstall offers to undo everything before it removes the app. Removed apps, deleted files and data Windows deletes when a setting turns off (such as Recall snapshots) are the exception, and the app says so before.
-- **No placebo.** Popular tweaks without evidence are left out, and the search says why when you look for one. The full list with sources is in [docs/not-included.md](docs/not-included.md).
+- **Every setting it changes can be undone.** Each change is backed up first and can be undone on the Changes page, also after a restart or an update of the app; Uninstall offers to undo everything before it removes the app. Removed apps, deleted files and data Windows deletes when a setting turns off (such as Recall snapshots) are the exception, and the app says so before. [What happened in a test when everything was undone](https://tunero.dev/undo-test/).
+- **No placebo.** Popular tweaks without evidence are left out, and the search says why when you look for one. The full list with sources is on [tunero.dev](https://tunero.dev/left-out/) and in [docs/not-included.md](docs/not-included.md).
 - **Documented settings.** The app uses settings that Microsoft or the hardware vendor documents. About one in four tweaks, all harmless and fully reversible, use a value Microsoft does not document (the value behind a Windows Settings switch, or a widely used one such as the classic right-click menu): they carry a "Not documented by Microsoft" badge, their page says so, and they stay previews until a test has shown that the value works.
 - **Security stays on.** It never recommends turning off security features that anti-cheats require, and keeps changes that turn off security features or touch the boot configuration in Expert mode.
 - **It looks at your PC first.** It recommends only what fits this PC and your profile.

@@ -1,0 +1,63 @@
+---
+// The three lists of explanations: tweaks, checks and what Tunero leaves out, each by theme, with the search on top.
+import Page from '../classic/Page.astro';
+import Search from './Search.astro';
+import { localPath, type Lang } from '../../i18n/index.ts';
+import { explainCopy } from '../../i18n/explain.ts';
+import { themes } from '../../lib/explain.ts';
+import { leftOutPath, leftOutThemes } from '../../lib/left-out.ts';
+import { docPage } from '../../lib/repo.ts';
+import './explain.css';
+
+interface Props {
+  lang: Lang;
+  list: 'tweaks' | 'checks' | 'leftOut';
+}
+
+const { lang, list } = Astro.props;
+const copy = explainCopy(lang);
+const text = copy[list];
+const paths = { tweaks: '/tweaks/', checks: '/checks/', leftOut: '/left-out/' };
+type Row = { href: string; title: string; summary: string; level?: string };
+const groups: { id: string; name: string; rows: Row[] }[] =
+  list === 'leftOut'
+    ? leftOutThemes(lang).map((theme) => ({ ...theme, rows: theme.pages.map((page) => ({ href: leftOutPath(lang, page.id), title: page.title, summary: page.short })) }))
+    : themes(lang, list === 'checks' ? 'check' : 'tweak').map((theme) => ({
+        ...theme,
+        rows: theme.pages.map((page) => ({ href: docPage(lang, page.id), title: page.title, summary: page.description, level: page.level })),
+      }));
+---
+
+<Page lang={lang} title={text.meta} description={text.lead} path={paths[list]}>
+  <div class="explain">
+    <h1>{text.title}</h1>
+    <p class="text">{text.lead}</p>
+    <Search lang={lang} />
+    <nav aria-label={copy.lists.label}>
+      <ul class="tabs">
+        {(['tweaks', 'checks', 'leftOut'] as const).map((x) => (
+          <li>{x === list ? <span aria-current="page">{copy.lists[x]}</span> : <a href={localPath(lang, paths[x])}>{copy.lists[x]}</a>}</li>
+        ))}
+      </ul>
+    </nav>
+    <nav aria-label={copy.themes}>
+      <ul class="jump">
+        {groups.map((group) => <li><a href={`#${group.id}`}>{group.name}</a> <span class="count">{group.rows.length}</span></li>)}
+      </ul>
+    </nav>
+    {groups.map((group) => (
+      <section id={group.id} aria-labelledby={`${group.id}-title`}>
+        <h2 id={`${group.id}-title`}>{group.name}</h2>
+        <ul class="card entries">
+          {group.rows.map((row) => (
+            <li>
+              <a href={row.href}>{row.title}</a>
+              {row.level && <span class="level"><span class="visually-hidden">{copy.facts.rating}: </span>{row.level}</span>}
+              <p>{row.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Page>

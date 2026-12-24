@@ -1,0 +1,8 @@
+---
+import Article from '../../../components/explain/Article.astro';
+import { tweakIds } from '../../../lib/explain.ts';
+
+export const getStaticPaths = () => tweakIds.map((id) => ({ params: { id } }));
+---
+
+<Article lang="de" id={Astro.params.id} />

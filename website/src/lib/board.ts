@@ -1,18 +1,17 @@
 // The rating board of the classic page: every check and every tweak the app shows, in the row of its highest rating
 // for games (0 to 5), read from the repository at build time.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { t, type Lang } from '../i18n/index.ts';
-import { checkImpacts, counts, docPage, tweakImpacts } from './repo.ts';
+import { checkImpacts, counts, docPage, isCheck, read, tweakImpacts } from './repo.ts';
 
 const root = join(process.cwd(), '..');
-const read = (path: string) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
 const docsDir = (lang: Lang) => `src/Optimizer.Core/Catalog/Docs/${lang}`;
 
 export interface BoardEntry {
   id: string;
   title: string;
-  /** Its explanation page on GitHub, with the sources. */
+  /** Its explanation page on this site, with the sources. */
   page: string;
   /** A tweak's basis: measured, situational or disputed. */
   basis?: string;
@@ -35,7 +34,7 @@ export interface BoardRow {
 export interface UnratedCheck {
   id: string;
   title: string;
-  /** Its explanation page on GitHub, with the sources. */
+  /** Its explanation page on this site, with the sources. */
   page: string;
   why: 'access' | 'ownCost' | 'protection' | 'critical';
 }
@@ -74,7 +73,7 @@ function microcodeRatings(): Map<string, number[] | 'critical'> {
 export function ratingBoard(lang: Lang): Board {
   const microcode = microcodeRatings();
   const ids = readdirSync(join(root, docsDir(lang)))
-    .filter((file) => /^[AFGP]\d*\.[^.]+\.md$/.test(file))
+    .filter((file) => file.endsWith('.md') && isCheck(file.slice(0, -3)))
     .map((file) => file.slice(0, -3));
   if (ids.length !== counts.checks) throw new Error(`${ids.length} check pages, but the README says ${counts.checks} checks`);
 

@@ -2,18 +2,35 @@
 // The build and the tests run in website/, so the repository root is one folder up.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Lang } from '../i18n/index.ts';
+import { localPath, type Lang } from '../i18n/index.ts';
 
 const root = join(process.cwd(), '..');
-const read = (path: string) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
+const texts = new Map<string, string>();
+const parsed = new Map<string, any>();
+/** A text file of the repository, by its path from the root; read once per build. */
+export function read(path: string): string {
+  let text = texts.get(path);
+  if (text === undefined) texts.set(path, (text = readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n')));
+  return text;
+}
+/** A JSON file of the repository. Some of the app's data files have comment lines, as its own reader allows. */
+export function readJson(path: string) {
+  let data = parsed.get(path);
+  if (data === undefined) parsed.set(path, (data = JSON.parse(read(path).replace(/^\s*\/\/.*$/gm, ''))));
+  return data;
+}
 
 /** The repository on GitHub. The old PCOptimizer address redirects here. */
 export const repo = 'https://github.com/jozuern/Tunero';
 /** Where people can support the project, as in .github/FUNDING.yml. */
 export const support = { kofi: 'https://ko-fi.com/jozuern', sponsors: 'https://github.com/sponsors/jozuern' };
 export const download = `${repo}/releases/latest/download/Tunero.exe`;
-/** An explanation page of the app (Catalog/Docs/{lang}/{id}.md) on GitHub, with its sources at the end. */
-export const docPage = (lang: Lang, id: string) => `${repo}/blob/main/src/Optimizer.Core/Catalog/Docs/${lang}/${id}.md`;
+/** An explanation page of the app (Catalog/Docs/{lang}/{id}.md) on this site: a check under /checks/, all others under /tweaks/. */
+export const docPage = (lang: Lang, id: string) => localPath(lang, `/${isCheck(id) ? 'checks' : 'tweaks'}/${id}/`);
+/** The file behind that page, on GitHub: where a mistake in it can be fixed. */
+export const docSource = (lang: Lang, id: string) => `${repo}/blob/main/src/Optimizer.Core/Catalog/Docs/${lang}/${id}.md`;
+/** The ids of the scan's checks: A.* and F*.*, G.* (game access) and P.* (protection). */
+export const isCheck = (id: string) => /^[AFGP]\d*\.[^.]+$/.test(id);
 
 /**
  * Package managers that offer Tunero, each set to true once its package is live (winget since 2026-12-14, when its
@@ -42,13 +59,36 @@ const count = (pattern: RegExp) => {
   return Number(m[1]);
 };
 
-type Action = { type: string; hive?: string; path?: string; name?: string; value?: unknown; kind?: string; missingMeans?: unknown; setting?: string; ac?: number };
+type Action = {
+  type: string;
+  hive?: string;
+  path?: string;
+  name?: string;
+  value?: unknown;
+  kind?: string;
+  missingMeans?: unknown;
+  windowsDefault?: { value?: unknown; delete?: boolean };
+  setting?: string;
+  ac?: number;
+  dc?: number;
+  /** What the other action types write (lib/changes.ts reads them). */
+  [key: string]: unknown;
+};
 type Override = { when?: { fact: string; eq: unknown }; gaming?: number; reasonKey: string };
-type CatalogTweak = {
+export type CatalogTweak = {
   id: string;
+  category: string;
   docs?: string;
   subject?: string;
   hidden?: boolean;
+  undocumented?: boolean;
+  preview?: boolean;
+  restart?: boolean;
+  signOut?: boolean;
+  bootCritical?: boolean;
+  scope?: string;
+  reversibility?: string;
+  conflictsWith?: string[];
   risk: string;
   impact: { gaming: number; basis: string };
   impactOverrides?: Override[];
@@ -57,11 +97,12 @@ type CatalogTweak = {
 };
 
 const tweaksDir = 'src/Optimizer.Core/Catalog/Tweaks';
-const catalog: CatalogTweak[] = readdirSync(join(root, tweaksDir))
+/** Every tweak of the catalog, also the few the Tweaks page does not list (hidden). */
+export const allTweaks: CatalogTweak[] = readdirSync(join(root, tweaksDir))
   .filter((f) => f.endsWith('.json'))
   .sort()
-  .flatMap((f) => JSON.parse(read(`${tweaksDir}/${f}`)).tweaks as CatalogTweak[])
-  .filter((t) => !t.hidden);
+  .flatMap((f) => JSON.parse(read(`${tweaksDir}/${f}`)).tweaks as CatalogTweak[]);
+const catalog = allTweaks.filter((t) => !t.hidden);
 
 export const counts = {
   checks: count(/(\d+) read-only checks/),
@@ -104,6 +145,9 @@ export function doc(id: string, lang: Lang, options: { status?: CheckStatus; var
   return { title, summary, sources };
 }
 
+/** The app's own labels (Catalog/Data/labels.json): categories, states, what a change writes to. */
+export const labels = (lang: Lang) => readJson('src/Optimizer.Core/Catalog/Data/labels.json')[lang] as Record<string, string>;
+
 const docTitle = (lang: Lang, id: string) => {
   try {
     return read(`src/Optimizer.Core/Catalog/Docs/${lang}/${id}.md`).match(/^# (.+)$/m)![1].trim();
@@ -118,7 +162,7 @@ const docTitle = (lang: Lang, id: string) => {
  */
 export function checkTitles(lang: Lang): string[] {
   const titles = readdirSync(join(root, `src/Optimizer.Core/Catalog/Docs/${lang}`))
-    .filter((f) => /^[AFGP]\d*\.[^.]+\.md$/.test(f))
+    .filter((f) => f.endsWith('.md') && isCheck(f.slice(0, -3)))
     .map((f) => docTitle(lang, f.slice(0, -3))!.replace(/\s*\{\{\w+\}\}/g, ''))
     .sort((a, b) => a.localeCompare(b, lang));
   if (titles.length !== counts.checks) throw new Error(`${titles.length} check pages, but the README says ${counts.checks} checks`);
@@ -180,8 +224,7 @@ export const tweakFixes = (id: string) => tweak(id).fixes;
 export function tweakImpactWhen(id: string, fact: string, lang: Lang): { impact: number; reason: string } {
   const override = catalog.find((x) => x.id === id)?.impactOverrides?.find((o) => o.when?.fact === fact && o.when.eq === true);
   if (override?.gaming === undefined) throw new Error(`Tweak ${id} has no rating for ${fact}`);
-  const labels = JSON.parse(read('src/Optimizer.Core/Catalog/Data/labels.json'))[lang] as Record<string, string>;
-  return { impact: override.gaming, reason: labels[override.reasonKey] ?? '' };
+  return { impact: override.gaming, reason: labels(lang)[override.reasonKey] ?? '' };
 }
 
 /** A catalog tweak's rating for games on most PCs, the basis of that rating, its risk and what it does. */
@@ -275,9 +318,8 @@ export function appString(key: string, lang: Lang): string {
 
 /** The label of a tweak's category, as the app shows it (Catalog/Data/labels.json). */
 export function tweakCategory(id: string, lang: Lang): string {
-  const t = catalog.find((x) => x.id === id) as (CatalogTweak & { category?: string }) | undefined;
-  const labels = JSON.parse(read('src/Optimizer.Core/Catalog/Data/labels.json'))[lang] as Record<string, string>;
-  const label = t?.category && labels[`category.${t.category}`];
+  const t = catalog.find((x) => x.id === id);
+  const label = t?.category && labels(lang)[`category.${t.category}`];
   if (!label) throw new Error(`Tweak ${id} has no category label`);
   return label;
 }
