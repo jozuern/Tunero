@@ -7,8 +7,7 @@ using Optimizer.Core.Interop;
 namespace Optimizer.Core.Tweaks;
 
 /// <summary>
-/// Tweaks that target one device or one game on this PC, built at scan time (the catalog cannot know instance ids or
-/// game paths). They use shared explanation pages and the normal engine (backup, undo, verify).
+/// Tweaks that target one device on this PC, built at scan time (the catalog cannot know instance ids). They use shared explanation pages and the normal engine (backup, undo, verify).
 /// </summary>
 public static class DeviceTweaks
 {
@@ -31,9 +30,6 @@ public static class DeviceTweaks
             // message per queue), and pinning them to one processor works against that.
             if (d.Kind == "gpu" && p.Cpu is { } cpu && AffinityTarget(cpu) is { } lp) list.Add(InterruptAffinity(d, lp));
         }
-        if (p.Gpus?.Any(g => g.Vendor == Vendor.Nvidia && g.Kind == GpuKind.Discrete) == true)
-            foreach (var g in p.Software?.Games.Where(g => g.Executable is not null).DistinctBy(g => g.Executable, StringComparer.OrdinalIgnoreCase) ?? [])
-                list.Add(NvidiaGameMaxPerformance(g));
         return list;
     }
 
@@ -114,15 +110,20 @@ public static class DeviceTweaks
         };
     }
 
+    /// <summary>The id of the change 1.x made for this program (<see cref="NvidiaGameMaxPerformance"/>).</summary>
+    public static string NvidiaGameId(string executable) => $"nvidia.game.{TweakIds.Slug(executable)}";
+
     /// <summary>
     /// NVIDIA "Prefer maximum performance" in the game's own driver profile (created if the driver has none). Impact 0: no
     /// measurement shows an effect on frame times yet, like the global nvidia.preferMaxPerformance. The driver tells
     /// programs apart by file name, so a game's second copy of the same program needs no line of its own. The id comes from
     /// the program: a change an earlier version made for a game's starter keeps its own id and is undone under it.
+    /// Up to 1.x a row of its own; since 2.0 the power mode is part of the game's driver profile (<see cref="NvidiaGameProfile"/>),
+    /// and this only describes the changes that are still in place.
     /// </summary>
     public static TweakDefinition NvidiaGameMaxPerformance(InstalledGame g) => new()
     {
-        Id = $"nvidia.game.{TweakIds.Slug(g.Executable!)}",
+        Id = NvidiaGameId(g.Executable!),
         Subject = g.Name,
         Docs = NvidiaGameDoc,
         Category = "Graphics",

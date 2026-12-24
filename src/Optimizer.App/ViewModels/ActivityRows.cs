@@ -436,14 +436,16 @@ public sealed class ActivityConnection(Func<Task<IActivitySources>> open)
     }
 }
 
-/// <summary>The small icon of an exe, read once per path off the UI thread (ExtractIconEx needs no COM).</summary>
+/// <summary>The icon of an exe, small or large, read once per path off the UI thread (ExtractIconEx needs no COM).</summary>
 internal static class ExeIcons
 {
     private static readonly ConcurrentDictionary<string, ImageSource?> Cache = new(StringComparer.OrdinalIgnoreCase);
 
-    public static void Load(string path, Action<ImageSource> show)
+    public static void Load(string path, Action<ImageSource> show, bool large = false)
     {
-        if (Cache.TryGetValue(path, out var cached))
+        // "|" is in no path.
+        var key = large ? path + "|" : path;
+        if (Cache.TryGetValue(key, out var cached))
         {
             if (cached is not null) show(cached);
             return;
@@ -451,25 +453,26 @@ internal static class ExeIcons
         var dispatcher = System.Windows.Application.Current?.Dispatcher;
         Task.Run(() =>
         {
-            var icon = Cache.GetOrAdd(path, Read);
+            var icon = Cache.GetOrAdd(key, _ => Read(path, large));
             if (icon is not null) dispatcher?.BeginInvoke(() => show(icon));
         }).Forget("program icon");
     }
 
-    private static ImageSource? Read(string path)
+    private static ImageSource? Read(string path, bool large)
     {
         try
         {
-            if (ExtractIconEx(path, 0, IntPtr.Zero, out var small, 1) == 0 || small == IntPtr.Zero) return null;
+            var icon = IntPtr.Zero;
+            if ((large ? ExtractLargeIcon(path, 0, out icon, IntPtr.Zero, 1) : ExtractIconEx(path, 0, IntPtr.Zero, out icon, 1)) == 0 || icon == IntPtr.Zero) return null;
             try
             {
-                var image = Imaging.CreateBitmapSourceFromHIcon(small, System.Windows.Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+                var image = Imaging.CreateBitmapSourceFromHIcon(icon, System.Windows.Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
                 image.Freeze();
                 return image;
             }
             finally
             {
-                DestroyIcon(small);
+                DestroyIcon(icon);
             }
         }
         catch (Exception)
@@ -481,6 +484,10 @@ internal static class ExeIcons
     [DllImport("shell32.dll", EntryPoint = "ExtractIconExW", CharSet = CharSet.Unicode)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern uint ExtractIconEx(string file, int index, IntPtr large, out IntPtr small, uint icons);
+
+    [DllImport("shell32.dll", EntryPoint = "ExtractIconExW", CharSet = CharSet.Unicode)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern uint ExtractLargeIcon(string file, int index, out IntPtr large, IntPtr small, uint icons);
 
     [DllImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

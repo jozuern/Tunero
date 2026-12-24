@@ -19,6 +19,21 @@ public partial class PerformancePage : UserControl
             benchmark.PropertyChanged += Benchmark_PropertyChanged;
             if (Application.Current?.MainWindow is { } window) window.Activated += (_, _) => benchmark.WindowActivated();
         };
+        Loaded += (_, _) => ShowChosenGame();
+    }
+
+    private int _gamesShown;
+
+    /// <summary>A game's row on the Games page opened this one: the benchmark with the game picked comes into view, with the focus.</summary>
+    private void ShowChosenGame()
+    {
+        if (Benchmark is not { } benchmark || benchmark.GamesChosen == _gamesShown || !IsLoaded) return;
+        _gamesShown = benchmark.GamesChosen;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            BenchmarkGame.BringIntoView();
+            BenchmarkGame.Focus();
+        });
     }
 
     private BenchmarkViewModel? Benchmark => (DataContext as MainViewModel)?.Performance.Benchmark;
@@ -46,6 +61,7 @@ public partial class PerformancePage : UserControl
 
     private void Benchmark_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(BenchmarkViewModel.GamesChosen)) ShowChosenGame();
         if (e.PropertyName != nameof(BenchmarkViewModel.IsCapturing) || !_moveFocus) return;
         // Once the bindings have shown Stop, or turned the button on again.
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => (Benchmark?.IsCapturing == true ? StopCapture : _pressed)?.Focus());

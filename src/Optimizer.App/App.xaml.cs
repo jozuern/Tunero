@@ -211,7 +211,7 @@ public partial class App : Application
         if (args.Value("--report") is { } reportPath)
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            Shutdown(await WriteReportAsync(reportPath, Loc.Instance.Language, services));
+            Shutdown(await WriteReportAsync(reportPath, Loc.Instance.Language, services, _settings));
             return;
         }
 
@@ -240,7 +240,7 @@ public partial class App : Application
         // Developer aid for screenshots: start with this profile for the session (never saved).
         // A picture, a measurement or a test run is no visit: its scans are not kept.
         var developerRun = args.Value("--screenshot") is not null || args.Value("--perf") is not null || args.Value("--smoke") is not null;
-        var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder), WindowSystem.ForThisPc(services), recordScans: !developerRun) { ProfileOverride = args.Value("--profile") };
+        var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder), WindowSystem.ForThisPc(services, _settings), recordScans: !developerRun) { ProfileOverride = args.Value("--profile") };
         _vm = vm;
         Services.TaskExtensions.ReportError = text => vm.ShowResult(text, Wpf.Ui.Controls.InfoBarSeverity.Error);
         // Without the confirmation: only for runs without admin rights (Debug), not for whoever starts the elevated exe.

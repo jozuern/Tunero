@@ -105,7 +105,6 @@ public partial class XamlRulesTests
             [("Views/HardwarePage.xaml", "16")] = (1, "the tiles in a grid: the same space on every side"),
             [("Views/InstallMediaPage.xaml", "16")] = (1, "the finished build: room around a 48 px check mark and a subtitle"),
             [("Views/StoragePage.xaml", "0,8")] = (2, "list cards whose rows' highlights come nearer the edges; the rows set their own insets"),
-            [("Views/GamesPage.xaml", "16,6")] = (1, "the compact one-line game rows"),
         };
         var found = new Dictionary<(string File, string Padding), List<string>>();
         foreach (var (relative, doc) in AppXaml())

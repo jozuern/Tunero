@@ -63,7 +63,10 @@ public class DeviceNetworkTests
         var mask = affinity.Actions.OfType<RegistryAction>().Single(a => a.Name == "AssignmentSetOverride");
         Assert.Equal("0400000000000000", mask.Value.GetString()); // 1 << 2, KAFFINITY little endian
 
-        var game = Assert.Single(tweaks, t => t.Id.StartsWith("nvidia.game.", StringComparison.Ordinal));
+        // Since 2.0 the power mode per game is on the game's own row; a change 1.x made is still described and undone.
+        Assert.DoesNotContain(tweaks, t => t.Id.StartsWith("nvidia.game.", StringComparison.Ordinal));
+        var game = DeviceTweaks.NvidiaGameMaxPerformance(p.Software!.Games[0]);
+        Assert.Equal(DeviceTweaks.NvidiaGameId(p.Software.Games[0].Executable!), game.Id);
         Assert.Equal("Counter-Strike 2", game.Subject);
         var drs = Assert.IsType<NvidiaDrsAction>(game.Actions.Single());
         Assert.Equal((Nvapi.SettingPreferredPState, Nvapi.PStatePreferMax), (drs.SettingId, drs.Value!.Value));

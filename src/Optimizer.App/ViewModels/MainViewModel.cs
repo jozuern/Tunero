@@ -61,7 +61,14 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Runner.Changed += (_, _) => RefreshReapply();
         ChangeGate.Instance.PropertyChanged += OnGateChanged;
 
-        Games = new GamesViewModel(this, services);
+        Games = new GamesViewModel(this, services, dialogs)
+        {
+            Settings = settings,
+            SaveSettings = settings.Save,
+            Measure = (exe, title) => MeasureGameAsync(exe, title).Forget("measure a game"),
+            FindLimit = (exe, title) => FindLimitAsync(exe, title).Forget("what limits a game"),
+            OpenPriority = OpenPriorityRule,
+        };
         Network = new NetworkViewModel(this, services);
         Debloat = new DebloatViewModel(this, services, dialogs);
         Cleanup = new CleanupViewModel(this, services, dialogs);
@@ -75,12 +82,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             system.Media(new MediaWindow(() => _state.Usage.Id, () => _settings.Theme, path => ShowInExplorerCommand.Execute(path))), system.CleanMediaLeftovers);
         Changes = new ChangesViewModel(this, services, dialogs, system);
         Health = new HealthViewModel(this);
-        Performance = new PerformanceViewModel(this, dialogs, exe =>
-        {
-            Tools.PrefillPriorityRule(exe);
-            ToolsTab = ToolsViewModel.TabPriorities;
-            CurrentPage = Page.Tools;
-        })
+        Performance = new PerformanceViewModel(this, dialogs, OpenPriorityRule)
         {
             AppInstalled = id => Apps.InstalledElsewhere([id]),
             PawnIoInstalled = system.PawnIoInstalled,
@@ -90,6 +92,25 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);
         Loc.Instance.LanguageChanged += OnLanguageChanged;
     }
+
+    /// <summary>Tools, Program start priorities, with this program filled in: from Live readings and from a game's row.</summary>
+    private void OpenPriorityRule(string exe)
+    {
+        Tools.PrefillPriorityRule(exe);
+        ToolsTab = ToolsViewModel.TabPriorities;
+        CurrentPage = Page.Tools;
+    }
+
+    /// <summary>From a game's row: Performance with the game picked for the benchmark.</summary>
+    private async Task MeasureGameAsync(string exe, string title)
+    {
+        CurrentPage = Page.Performance;
+        await Performance.EnsureLoadedAsync();
+        await Performance.Benchmark.ChooseGameAsync(exe, title);
+    }
+
+    /// <summary>From a game's row: what limits the game. A benchmark run says it, so for now both lead to the same place.</summary>
+    private Task FindLimitAsync(string exe, string title) => MeasureGameAsync(exe, title);
 
     private void OnGateChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

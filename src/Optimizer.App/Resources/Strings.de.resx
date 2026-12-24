@@ -408,7 +408,7 @@
     <value>Spiele</value>
   </data>
   <data name="Games_Hint" xml:space="preserve">
-    <value>Die Spiele auf diesem PC und die Einstellungen des Grafiktreibers.</value>
+    <value>Ob deine Spiele auf diesem PC gut eingestellt sind, und die Einstellungen des Grafiktreibers.</value>
   </data>
   <data name="Games_TabGames" xml:space="preserve">
     <value>Spiele</value>
@@ -419,6 +419,90 @@
   <data name="Games_Meta" xml:space="preserve">
     <value>{0}, Laufwerk {1}</value>
   </data>
+  <data name="Games_MetaSsd" xml:space="preserve"><value>{0}, SSD, Laufwerk {1}</value></data>
+  <data name="Games_MetaHdd" xml:space="preserve"><value>{0}, Festplatte, Laufwerk {1}</value></data>
+  <data name="Games_AddedByYou" xml:space="preserve"><value>Von dir hinzugefügt</value></data>
+  <data name="Games_Summary" xml:space="preserve"><value>{0} Spiele, keins davon mit einer Warnung.</value></data>
+  <data name="Games_SummaryWarning" xml:space="preserve"><value>{0} Spiele, eins davon mit einer Warnung.</value></data>
+  <data name="Games_SummaryWarnings" xml:space="preserve"><value>{0} Spiele, {1} davon mit einer Warnung.</value></data>
+  <data name="Games_SummaryOne" xml:space="preserve"><value>1 Spiel, ohne Warnung.</value></data>
+  <data name="Games_SummaryOneWarning" xml:space="preserve"><value>1 Spiel, mit einer Warnung.</value></data>
+  <data name="Games_LeftOutOne" xml:space="preserve"><value>Nicht aufgeführt, weil Tunero in seinem Ordner kein Programm gefunden hat: {0}. Vielleicht ist es der Rest einer Deinstallation.</value></data>
+  <data name="Games_LeftOut" xml:space="preserve"><value>Nicht aufgeführt, weil Tunero in ihren Ordnern kein Programm gefunden hat: {0}. Vielleicht sind es Reste einer Deinstallation.</value></data>
+  <data name="Games_Add" xml:space="preserve"><value>Spiel hinzufügen</value></data>
+  <data name="Games_AddTip" xml:space="preserve"><value>Für ein Spiel, das in keinem Launcher steht: Wähle seine Programmdatei</value></data>
+  <data name="Games_AddNotUsable" xml:space="preserve"><value>Wähle die .exe des Spiels auf einem Laufwerk dieses PCs. Eine Datei im Windows-Ordner, auf einem Netzlaufwerk oder hinter einem Link geht nicht.</value></data>
+  <data name="Games_AddKnown" xml:space="preserve"><value>{0} steht schon in der Liste.</value></data>
+  <data name="Games_AddHelperTitle" xml:space="preserve"><value>Ist das wirklich das Spiel?</value></data>
+  <data name="Games_AddHelperText" xml:space="preserve"><value>Dem Namen nach ist {0} ein Starter, ein Installationsprogramm oder ein Anti-Cheat. Einstellungen dafür hätten auf das Spiel keine Wirkung. Wähle das Programm, das läuft, während du spielst: Der Task-Manager zeigt seinen Dateinamen unter Details.</value></data>
+  <data name="Games_AddAnyway" xml:space="preserve"><value>Trotzdem hinzufügen</value></data>
+  <data name="Games_Added" xml:space="preserve"><value>{0} steht jetzt in der Liste. Der nächste Scan prüft es wie deine anderen Spiele.</value></data>
+  <data name="Games_Remove" xml:space="preserve"><value>Aus der Liste entfernen</value></data>
+  <data name="Games_Removed" xml:space="preserve"><value>{0} steht nicht mehr in der Liste. Das Spiel bleibt installiert, und Änderungen dafür bleiben auf der Seite Änderungen.</value></data>
+  <data name="Games_WarnHdd" xml:space="preserve"><value>Auf einer Festplatte: lädt langsamer als von einer SSD</value></data>
+  <data name="Games_WarnPowerSaving" xml:space="preserve"><value>Auf die stromsparende Grafikkarte eingestellt</value></data>
+  <data name="Games_WarnAntiCheat" xml:space="preserve"><value>{0} lässt es vielleicht nicht starten, es fehlt: {1}</value></data>
+  <data name="Games_Reading" xml:space="preserve"><value>Die Einstellungen für dieses Spiel werden gelesen</value></data>
+  <data name="Games_ReadFailed" xml:space="preserve"><value>Die Einstellungen für dieses Spiel ließen sich nicht lesen. Schließe die Zeile und öffne sie noch einmal.</value></data>
+  <data name="Games_Gpu" xml:space="preserve"><value>Grafikkarte</value></data>
+  <data name="Games_GpuOnly" xml:space="preserve"><value>{0}, die einzige in diesem PC</value></data>
+  <data name="Games_GpuWindows" xml:space="preserve"><value>Windows und der Grafiktreiber entscheiden. In diesem PC: {0}</value></data>
+  <data name="Games_GpuHigh" xml:space="preserve"><value>Hohe Leistung: {0}</value></data>
+  <data name="Games_GpuSaving" xml:space="preserve"><value>Energiesparmodus: {0}</value></data>
+  <data name="Games_GpuOther" xml:space="preserve"><value>In Windows ausgewählt, unter Einstellungen &gt; System &gt; Bildschirm &gt; Grafik</value></data>
+  <data name="Games_GpuXbox" xml:space="preserve"><value>Für ein Spiel der Xbox-App wählst du sie in Windows, unter Einstellungen &gt; System &gt; Bildschirm &gt; Grafik.</value></data>
+  <data name="Games_GpuFix" xml:space="preserve"><value>Schnelle Karte nutzen</value></data>
+  <data name="Games_GpuFixName" xml:space="preserve"><value>{0} auf der schnellen Grafikkarte ausführen</value></data>
+  <data name="Games_GpuUndoName" xml:space="preserve"><value>Auswahl der Grafikkarte für {0} rückgängig machen</value></data>
+  <data name="Games_Drive" xml:space="preserve"><value>Laufwerk</value></data>
+  <data name="Games_DriveSsd" xml:space="preserve"><value>SSD, Laufwerk {0} ({1})</value></data>
+  <data name="Games_DriveHdd" xml:space="preserve"><value>Festplatte, Laufwerk {0} ({1}). Von einer SSD lädt das Spiel schneller, und es kann weniger ruckeln, während es neue Gebiete nachlädt.</value></data>
+  <data name="Games_DriveUnknown" xml:space="preserve"><value>Laufwerk {0}. Windows sagt nicht, ob es eine Festplatte oder eine SSD ist.</value></data>
+  <data name="Games_DriveElsewhere" xml:space="preserve"><value>Die Dateien des Spiels liegen in deinem Benutzerordner.</value></data>
+  <data name="Games_AntiCheat" xml:space="preserve"><value>Anti-Cheat</value></data>
+  <data name="Games_AntiCheatNone" xml:space="preserve"><value>Kein Anti-Cheat</value></data>
+  <data name="Games_AntiCheatOther" xml:space="preserve"><value>{0}. Was es vom PC verlangt, steht nicht in den Daten von Tunero.</value></data>
+  <data name="Games_AntiCheatUnknown" xml:space="preserve"><value>Für dieses Spiel nicht bekannt</value></data>
+  <data name="Games_Priority" xml:space="preserve"><value>Startpriorität</value></data>
+  <data name="Games_PriorityNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Games_PriorityChange" xml:space="preserve"><value>Ändern</value></data>
+  <data name="Games_PriorityChangeName" xml:space="preserve"><value>Startpriorität von {0} ändern</value></data>
+  <data name="Games_Last" xml:space="preserve"><value>Letzte Messung</value></data>
+  <data name="Games_LastText" xml:space="preserve"><value>Im Mittel {0:0} FPS, 1 % Low {1:0} FPS, {2:d}</value></data>
+  <data name="Games_LastNone" xml:space="preserve"><value>Noch nicht gemessen</value></data>
+  <data name="Games_Measure" xml:space="preserve"><value>Messen</value></data>
+  <data name="Games_MeasureName" xml:space="preserve"><value>{0} auf der Seite Leistung messen</value></data>
+  <data name="Games_FindLimit" xml:space="preserve"><value>Was bremst das Spiel?</value></data>
+  <data name="Games_FindLimitName" xml:space="preserve"><value>Auf der Seite Leistung herausfinden, was {0} bremst</value></data>
+  <data name="Games_NoProgram" xml:space="preserve"><value>Tunero weiß nicht, welches Programm dieses Spiel darstellt, und kann deshalb nichts dafür einstellen.</value></data>
+  <data name="Games_Profile" xml:space="preserve"><value>NVIDIA-Treiberprofil</value></data>
+  <data name="Games_ProfileHint" xml:space="preserve"><value>Kein Tearing schaltet V-Sync ein. Geringste Verzögerung schaltet V-Sync und das FPS-Limit aus. Was dir besser gefällt, ist Geschmackssache, schneller wird das Spiel durch keins von beiden.</value></data>
+  <data name="Games_NoTearing" xml:space="preserve"><value>Kein Tearing</value></data>
+  <data name="Games_LowestDelay" xml:space="preserve"><value>Geringste Verzögerung</value></data>
+  <data name="Games_ProfileNow" xml:space="preserve"><value>Diese Werte entsprechen „{0}“.</value></data>
+  <data name="Games_ChoiceName" xml:space="preserve"><value>{0} für {1}</value></data>
+  <data name="Games_PowerMax" xml:space="preserve"><value>Maximale Leistung für dieses Spiel bevorzugen</value></data>
+  <data name="Games_PowerMaxHint" xml:space="preserve"><value>Der Takt bleibt oben, solange das Spiel läuft, und das braucht mehr Strom. Eine Wirkung auf die Framerate ist nicht gemessen.</value></data>
+  <data name="Games_ProfileUndoName" xml:space="preserve"><value>Änderungen am Treiberprofil von {0} rückgängig machen</value></data>
+  <data name="Games_ProfileFailed" xml:space="preserve"><value>Der NVIDIA-Treiber hat nicht geantwortet, deshalb sind seine Einstellungen für dieses Spiel nicht bekannt.</value></data>
+  <data name="Games_ProfileOther" xml:space="preserve"><value>Treibereinstellungen pro Spiel liest Tunero nur bei NVIDIA-Karten. Bei anderen Karten zeigt sie die Software des Herstellers.</value></data>
+  <data name="Games_Tips" xml:space="preserve"><value>Tipps der Hersteller</value></data>
+  <data name="Games_TipSource" xml:space="preserve"><value>{0}, geprüft am {1:d}</value></data>
+  <data name="Games_Facts" xml:space="preserve"><value>Vorkompilierte Shader und Xbox-Modus</value></data>
+  <data name="Games_FactsHint" xml:space="preserve"><value>Zwei Funktionen, die 2026 zu Windows 11 kamen, und was sie brauchen</value></data>
+  <data name="Games_Shaders" xml:space="preserve"><value>Vorkompilierte Shader</value></data>
+  <data name="Games_ShadersText" xml:space="preserve"><value>Ein Spiel kann seine Shader fertig für deine Grafikkarte mitbringen. Dann muss es sie nicht beim ersten Start oder während du spielst erzeugen. Laut Microsoft verkürzt das die Ladezeiten und verringert Ruckler. Es geht bei Spielen aus der Xbox-App, die es unterstützen, und im Startfenster eines solchen Spiels steht, dass die Shader installiert sind. Welche deiner Spiele sie haben, kann Tunero nicht auslesen.</value></data>
+  <data name="Games_ShadersReady" xml:space="preserve"><value>Dieser PC kann sie nutzen: Windows und der Treiber {0} unterstützen sie.</value></data>
+  <data name="Games_ShadersDriver" xml:space="preserve"><value>Dafür braucht dieser PC einen neueren Treiber: mindestens {1}, installiert ist {0}.</value></data>
+  <data name="Games_ShadersWindows" xml:space="preserve"><value>Sie brauchen Windows 11 Version 24H2 oder neuer.</value></data>
+  <data name="Games_ShadersCard" xml:space="preserve"><value>NVIDIA bietet sie für GeForce-RTX-Karten an, nicht für die {0}.</value></data>
+  <data name="Games_ShadersAmd" xml:space="preserve"><value>Mit einer Radeon brauchen sie eine Karte ab der RX-5000-Serie und AMD Software {0} oder neuer. Welche Version installiert ist, steht in AMD Software.</value></data>
+  <data name="Games_ShadersIntel" xml:space="preserve"><value>Microsoft hat sie für Intel Arc B570 und B580 und für Core Ultra Serie 2 und 3 angekündigt. Welcher Treiber sie mitbringt, ist nicht bestätigt.</value></data>
+  <data name="Games_ShadersUnknown" xml:space="preserve"><value>Ob dieser PC sie nutzen kann, ist nicht bekannt, weil die Grafikkarte oder ihr Treiber nicht gelesen wurde.</value></data>
+  <data name="Games_XboxMode" xml:space="preserve"><value>Xbox-Modus</value></data>
+  <data name="Games_XboxModeText" xml:space="preserve"><value>Eine Vollbildansicht zum Spielen mit dem Controller, ohne den Desktop. Sie braucht Windows 11 Version 24H2 oder neuer und ist nicht in jedem Land verfügbar. Hat dein PC sie, findest du sie in Windows unter Einstellungen &gt; Spielen &gt; Xbox-Modus. Eine höhere Framerate nennt Microsoft dafür nicht.</value></data>
+  <data name="Games_TweaksLink" xml:space="preserve"><value>Grafik- und Leistungs-Tweaks</value></data>
+  <data name="Games_ProfilesLink" xml:space="preserve"><value>NVIDIA-Einstellungen pro Spiel</value></data>
   <data name="Games_Scanning" xml:space="preserve">
     <value>Deine Spiele stehen hier, sobald der Scan fertig ist.</value>
   </data>
@@ -426,23 +510,14 @@
     <value>Die installierten Spiele ließen sich nicht lesen. Mit F5 scannst du erneut.</value>
   </data>
   <data name="Games_None" xml:space="preserve">
-    <value>Keine installierten Spiele gefunden.</value>
+    <value>Keine installierten Spiele gefunden. Mit „Spiel hinzufügen“ setzt du selbst eins auf die Liste.</value>
   </data>
   <data name="Net_NvidiaGlobal" xml:space="preserve">
     <value>NVIDIA-Treibereinstellungen</value>
   </data>
   <data name="Net_Graphics" xml:space="preserve"><value>Grafik</value></data>
   <data name="Net_NoNvidiaTitle" xml:space="preserve"><value>Einstellungen für den Grafiktreiber</value></data>
-  <data name="Net_NoNvidiaText" xml:space="preserve"><value>Keine NVIDIA-Grafikkarte gefunden. Treibereinstellungen und Profile pro Spiel gibt es nur für NVIDIA-Karten.</value></data>
-  <data name="Net_GameProfiles" xml:space="preserve">
-    <value>NVIDIA-Profile pro Spiel</value>
-  </data>
-  <data name="Net_GameProfilesHint" xml:space="preserve">
-    <value>„Maximale Leistung bevorzugen“ nur für die Spiele, die du auswählst. Tunero erkennt sie in deinen Spielebibliotheken.</value>
-  </data>
-  <data name="Net_NoGames" xml:space="preserve">
-    <value>Keine Spiele mit bekannter Programmdatei gefunden.</value>
-  </data>
+  <data name="Net_NoNvidiaText" xml:space="preserve"><value>Keine NVIDIA-Grafikkarte gefunden. Treibereinstellungen bietet Tunero nur für NVIDIA-Karten an.</value></data>
   <data name="Net_Dns" xml:space="preserve">
     <value>DNS</value>
   </data>
@@ -2083,7 +2158,6 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Net_Related" xml:space="preserve"><value>Verwandte Einstellungen</value></data>
   <data name="Net_GameSearch" xml:space="preserve"><value>Spiele suchen</value></data>
   <data name="Net_NoGameMatch" xml:space="preserve"><value>Kein Spiel passt zur Suche.</value></data>
-  <data name="Net_ShowAllGames" xml:space="preserve"><value>Alle {0} Spiele zeigen</value></data>
   <data name="Startup_ServicesHint" xml:space="preserve"><value>Die Starttypen und was jeder Dienst tut, findest du auf der Seite Dienste &amp; Aufgaben.</value></data>
   <data name="Startup_TasksHint" xml:space="preserve"><value>Alle geplanten Aufgaben, nicht nur diese, findest du auf der Seite Dienste &amp; Aufgaben.</value></data>
   <data name="Startup_ServicesLink" xml:space="preserve"><value>Dienste &amp; Aufgaben öffnen</value></data>
@@ -2689,7 +2763,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
     <value>Etwa BIOS-Einstellungen, RAM-Steckplätze, Firmware-Updates oder unerwartete Abschaltungen. Wähle einen Punkt aus, um zu lesen, was zu tun ist.</value>
   </data>
   <data name="Games_HintMore" xml:space="preserve">
-    <value>Tunero liest die Liste aus den Launchern auf diesem PC, etwa Steam, Epic Games und der Xbox-App. Auf dieser Seite musst du nichts ändern.</value>
+    <value>Tunero liest die Liste aus den Launchern auf diesem PC, etwa Steam, Epic Games und der Xbox-App. Ein Spiel startet es dabei nie. Öffne eine Zeile, um zu sehen, wie Windows und der Grafiktreiber mit dem Spiel umgehen. Etwas ändern musst du nur, wo eine Warnung steht.</value>
   </data>
   <data name="Cleanup_HintMore" xml:space="preserve">
     <value>Deine Ordner Dokumente, Bilder und Downloads gehören nie dazu. Was sich gefahrlos löschen lässt, ist schon angehakt; gelöschte Dateien kommen nicht in den Papierkorb. Dateien in Benutzung und Links auf andere Ordner überspringt Tunero immer.</value>

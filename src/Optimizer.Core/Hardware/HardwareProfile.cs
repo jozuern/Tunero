@@ -437,6 +437,9 @@ public sealed record StorageInfo(IReadOnlyList<PhysicalDisk> Disks, IReadOnlyLis
         var matches = Disks.Where(d => d.Number == number).Take(2).ToList();
         return matches is [var disk] && (disk.SizeBytes == 0 || volume.SizeBytes <= disk.SizeBytes) ? disk : null;
     }
+
+    /// <summary>The physical disk behind a drive ("D:\"); null when it is not certain.</summary>
+    public PhysicalDisk? DiskAt(string? root) => DiskOf(Volumes.FirstOrDefault(v => string.Equals(v.Root, root, StringComparison.OrdinalIgnoreCase)));
 }
 
 // ---------------- Network ----------------
@@ -445,7 +448,7 @@ public sealed record NetworkAdapterInfo(string Name, string Description, string 
 // ---------------- Software ----------------
 public sealed record AntiCheatPresence(string Id, string DisplayName, IReadOnlyList<string> FoundServices);
 
-/// <param name="Launcher">One of <see cref="Probes.GameLaunchers"/>.</param>
+/// <param name="Launcher">One of <see cref="Probes.GameLaunchers"/>; empty for a game the user added (<see cref="IsAdded"/>).</param>
 /// <param name="Executable">The program that draws the picture; null when none was found.</param>
 public sealed record InstalledGame(string Name, string Launcher, string InstallDir, string? Executable)
 {
@@ -470,6 +473,12 @@ public sealed record InstalledGame(string Name, string Launcher, string InstallD
     /// <summary>The folder holds only the launcher (Minecraft): the game's files are in the user's profile.</summary>
     public bool FilesElsewhere { get; init; }
 
+    /// <summary>No launcher lists it: the user picked its program on the Games page (<see cref="AddedGames"/>).</summary>
+    public bool IsAdded { get; init; }
+
+    /// <summary>"Fortnite (Epic Games)" for a list of facts.</summary>
+    public string NameWithLauncher => Launcher.Length > 0 ? $"{Name} ({Launcher})" : Name;
+
     /// <summary>The root of the drive the game's files are on ("D:\"); null when the folder does not say (<see cref="FilesElsewhere"/>).</summary>
     public string? DriveRoot => FilesElsewhere ? null : Path.GetPathRoot(RealFolder ?? InstallDir);
 
@@ -478,10 +487,11 @@ public sealed record InstalledGame(string Name, string Launcher, string InstallD
 
     /// <summary>
     /// A running program that is this game although <see cref="Executables"/> does not name it: it lies in the game's
-    /// folder and is not one of the starters and helpers there.
+    /// folder and is not one of the starters and helpers there. Of an added game only its program: the folder may hold anything (Downloads).
     /// </summary>
     public bool OwnsProgram(string? path) =>
-        path is not null && !FilesElsewhere && !Probes.ExecutableFinder.IsHelper(Path.GetFileName(path))
+        IsAdded ? string.Equals(path, Executable, StringComparison.OrdinalIgnoreCase)
+        : path is not null && !FilesElsewhere && !Probes.ExecutableFinder.IsHelper(Path.GetFileName(path))
         && new[] { InstallDir, RealFolder }.Any(f => f is not null && path.StartsWith(f + @"\", StringComparison.OrdinalIgnoreCase));
 }
 

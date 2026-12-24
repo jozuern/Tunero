@@ -62,12 +62,12 @@ internal sealed record WindowSystem
     public required Action Restart { get; init; }
 
     /// <summary>The real system. Reads only where this process runs from; everything else is read when it is asked for.</summary>
-    public static WindowSystem ForThisPc(AppServices services)
+    public static WindowSystem ForThisPc(AppServices services, AppSettings settings)
     {
         var install = InstallFacts.ForThisProcess(services);
         return new WindowSystem
         {
-            Scan = new AppScanSource(services, CatalogData.Current),
+            Scan = new AppScanSource(services, CatalogData.Current, settings),
             Install = install,
             Setup = SetupChecks.ForThisPc(services.Context.Registry),
             InstallSteps = startMenuFolder => InstallService.Steps.ForThisPc(install.ExePath ?? "", startMenuFolder, services.Context.Registry),

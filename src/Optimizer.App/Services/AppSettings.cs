@@ -84,6 +84,9 @@ public sealed class AppSettings
     /// <summary>A tone when a benchmark run starts and two when it ends.</summary>
     public bool BenchmarkSound { get; set; } = true;
 
+    /// <summary>Programs the user added as games on the Games page, as full paths (<see cref="Optimizer.Core.Hardware.AddedGames"/> checks each one again).</summary>
+    public List<string> AddedGames { get; set; } = [];
+
     /// <summary>Usage profile id ("gaming", "battery", ...); null until the first scan suggests one.</summary>
     public string? Profile { get; set; }
 

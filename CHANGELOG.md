@@ -25,6 +25,9 @@
 - **Something is not working?** The Changes page shows which changes can affect the problem, or turns them off and narrows them down to the one it came with.
 - **History tab** on Changes: what Tunero did on this PC, by date and kind, with an export to CSV.
 - **A run cut off** by a crash or power loss is named at the next start; finish it, undo it or leave it.
+- **A row per game** with its drive, graphics card, anti-cheat, NVIDIA profile, start priority, last measurement and the makers' tips; add games that no launcher lists.
+- **No tearing or lowest delay** per game in its NVIDIA profile (Preview), and the fast graphics card for a game on PCs with two.
+- **Precompiled shaders and Xbox mode:** what they need, and whether this PC can use them.
 
 ### Changed
 

@@ -285,7 +285,7 @@ public partial class App
         {
             Page.Overview => vm.Findings.Cast<InspectorItem?>().Concat(vm.AdvisorItems).Concat(vm.IgnoredItems).Append(vm.GameAccess),
             Page.Tweaks => vm.Tweaks,
-            Page.Games => vm.Games.DeviceTweaks.Concat(vm.Games.GameProfiles).Concat(vm.Games.GpuTweaks),
+            Page.Games => vm.Games.DeviceTweaks.Concat(vm.Games.GpuTweaks),
             Page.Tools => vm.Network.DnsOptions,
             _ => [],
         };

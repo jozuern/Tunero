@@ -1,3 +1,4 @@
+using Optimizer.Core.Hardware;
 using Optimizer.Core.Hardware.Probes;
 
 namespace Optimizer.Core.Catalog;
@@ -9,6 +10,11 @@ public sealed class GameCatalog
     public string Checked { get; init; } = "";
 
     public List<KnownGame> Games { get; init; } = [];
+
+    /// <summary>From which Windows and driver on games can bring precompiled shaders.</summary>
+    public ShaderDeliveryFacts ShaderDelivery { get; init; } = new();
+
+    public KnownGame? Get(string? id) => id is null ? null : Games.FirstOrDefault(g => g.Id == id);
 
     /// <summary>Programs that run other programs: their file name says nothing about the game (Minecraft runs in Java).</summary>
     public static readonly IReadOnlySet<string> HostPrograms = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "java.exe", "javaw.exe" };

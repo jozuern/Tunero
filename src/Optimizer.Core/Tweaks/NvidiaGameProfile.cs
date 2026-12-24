@@ -62,7 +62,7 @@ public static class NvidiaGameProfile
         [Nvapi.SettingVSyncMode, Nvapi.SettingFrameRateLimiter, Nvapi.SettingPreRenderLimit, Nvapi.SettingPreferredPState];
 
     /// <summary>One id per game, not per program: a game can get another exe with an update, and its change stays one change.</summary>
-    public static string IdOf(InstalledGame game) => $"{Doc}.{TweakIds.Slug(game.InstallDir)}";
+    public static string IdOf(InstalledGame game) => $"{Doc}.{TweakIds.Slug(game.IsAdded ? game.Executable! : game.InstallDir)}";
 
     /// <summary>The values that apply to a game's program now, each with where it comes from.</summary>
     public static IReadOnlyList<GameDriverState> Read(INvidiaSettings nvidia, string executable) =>
@@ -163,6 +163,14 @@ public static class NvidiaGameProfile
             ],
         };
     }
+
+    /// <summary>
+    /// The values this game's change set, each once: what a further choice has to name again to keep it. Not the ones it
+    /// only put back to their original (<see cref="Build"/>).
+    /// </summary>
+    public static IReadOnlyList<GameDriverValue> SetBy(TweakBackup? change) =>
+        [.. (change?.Entries ?? []).Select(e => (Entry: e, Action: Written(e))).Where(x => x.Action is { } a && a.Value != Original(x.Entry.Original))
+            .Select(x => new GameDriverValue(x.Action!.SettingId, x.Action.Value)).DistinctBy(v => v.SettingId)];
 
     private static NvidiaDrsAction? Written(BackupEntry entry)
     {

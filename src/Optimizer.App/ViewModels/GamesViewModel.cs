@@ -1,36 +1,77 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
+using Optimizer.Core.Backup;
+using Optimizer.Core.Catalog;
+using Optimizer.Core.Docs;
+using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Hardware;
+using Optimizer.Core.Measure;
+using Optimizer.Core.Tools;
+using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.ViewModels;
 
-/// <summary>One installed game: its name, the launcher it came with and the drive its files are on ("" when the folder does not say).</summary>
-public sealed record GameRow(string Name, string Launcher, string Drive)
-{
-    /// <summary>"Steam, drive D:" under the name.</summary>
-    public string Meta => Drive.Length > 0 ? Loc.Instance.Format("Games_Meta", Launcher, Drive) : Launcher;
-
-    // What screen readers announce for this item in a list or combo box.
-    public override string ToString() => $"{Name}, {Meta}";
-}
-
-/// <summary>Games: the installed games the scan knows, and (tab Graphics driver) the NVIDIA settings, their profiles per game and the device interrupts.</summary>
-public sealed partial class GamesViewModel(IPageHost owner, AppServices services) : PageViewModel(owner)
+/// <summary>
+/// Games: is each installed game set up well (tab Games, a row per game), and the graphics driver's settings for all of them
+/// with the device interrupts (tab Graphics driver).
+/// </summary>
+public sealed partial class GamesViewModel(IPageHost owner, AppServices services, IDialogs dialogs) : PageViewModel(owner)
 {
     /// <summary>The tabs of the page (<see cref="MainViewModel.GamesTab"/>).</summary>
     public const int TabGames = 0, TabDriver = 1, TabCount = 2;
 
+    /// <summary>The search box shows from this many games on: fewer are seen at a glance.</summary>
+    private const int SearchFrom = 9;
+
     protected override IReadOnlyList<Page> ShownOn => [Page.Games];
 
-    /// <summary>The installed games by name.</summary>
-    public ObservableCollection<GameRow> Games { get; } = [];
+    /// <summary>Where the added games are kept (<see cref="AppSettings.AddedGames"/>).</summary>
+    internal AppSettings Settings { get; init; } = new();
+    internal Action SaveSettings { get; init; } = () => { };
+
+    /// <summary>Opens Performance with this program (file name, title) picked for the benchmark.</summary>
+    internal Action<string, string>? Measure { get; init; }
+
+    /// <summary>Opens Performance to find out what limits this program (file name, title).</summary>
+    internal Action<string, string>? FindLimit { get; init; }
+
+    /// <summary>Opens Tools, Program start priorities, with this program's file name filled in.</summary>
+    internal Action<string>? OpenPriority { get; init; }
+
+    internal string BenchFolder { get; init; } = BenchmarkStore.DefaultFolder;
+
+    /// <summary>The games in view as <see cref="GameRow"/>, those with a warning first, then one <see cref="GameFeaturesRow"/>.</summary>
+    public ObservableCollection<object> Rows { get; } = [];
+
+    /// <summary>Every game's row, also the ones the search hides.</summary>
+    internal IReadOnlyList<GameRow> Games { get; private set; } = [];
+
+    private GameFeaturesRow? _features;
+
+    /// <summary>Added since the last scan, which does not know them yet.</summary>
+    private readonly List<InstalledGame> _new = [];
 
     /// <summary>What stands in place of the list: the scan still runs, the programs could not be read, or there is no game; null while games are listed.</summary>
     [ObservableProperty] private string? _gamesNote;
 
-    public ObservableCollection<TweakItemViewModel> GameProfiles { get; } = [];
+    /// <summary>"12 games. One of them shows a warning."</summary>
+    [ObservableProperty] private string? _summary;
+
+    /// <summary>Entries of the launchers without a program: they are not on the list, and this names them.</summary>
+    [ObservableProperty] private string? _leftOut;
+
+    [ObservableProperty] private string _gameSearch = "";
+    [ObservableProperty] private bool _gameSearchVisible;
+    [ObservableProperty] private bool _gamesNoMatch;
+
+    /// <summary>The row the page scrolls to and gives the focus: a game that was just added.</summary>
+    [ObservableProperty] private GameRow? _shownRow;
+
+    partial void OnGameSearchChanged(string value) => ShowRows();
+
     public ObservableCollection<TweakItemViewModel> DeviceTweaks { get; } = [];
     public ObservableCollection<TweakItemViewModel> GpuTweaks { get; } = [];
 
@@ -42,61 +83,9 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
 
     /// <summary>Without Expert mode the device interrupts are hidden: a link at the end of the page names them and the way there.</summary>
     public bool ShowDeviceExpertLink => !Owner.ExpertMode && DeviceTweaks.Count > 0;
-    public bool GameProfilesEmpty => GameProfiles.Count == 0;
 
-    /// <summary>
-    /// The game rows in view. A library can list dozens of games, which made the page endless: without a search the first
-    /// few show, plus every game whose profile is on (the ones people come back for), and "Show all" opens the rest.
-    /// </summary>
-    public ObservableCollection<TweakItemViewModel> GameProfilesShown { get; } = [];
-
-    private const int GamesShownFirst = 6;
-
-    [ObservableProperty] private string _gameSearch = "";
-    [ObservableProperty] private bool _showAllGames;
-    [ObservableProperty] private string? _showAllGamesText;
-
-    partial void OnGameSearchChanged(string value) => ShowGames();
-    partial void OnShowAllGamesChanged(bool value) => ShowGames();
-
-    /// <summary>The search box only for a list longer than what shows at first.</summary>
-    public bool GameSearchVisible => GameProfiles.Count > GamesShownFirst;
-
-    public bool GameSearchEmpty => GameProfiles.Count > 0 && GameProfilesShown.Count == 0;
-
-    [RelayCommand]
-    private void ExpandGames() => ShowAllGames = true;
-
-    private void ShowGames()
-    {
-        var q = GameSearch.Trim();
-        var matches = GameProfiles.Where(g => q.Length == 0 || g.Title.Contains(q, StringComparison.CurrentCultureIgnoreCase)).ToList();
-        var shown = q.Length > 0 || ShowAllGames ? matches : matches.Where((g, i) => i < GamesShownFirst || g.IsOn).ToList();
-        GameProfilesShown.Clear();
-        foreach (var g in shown) GameProfilesShown.Add(g);
-        ShowAllGamesText = shown.Count < matches.Count ? Loc.Instance.Format("Net_ShowAllGames", matches.Count) : null;
-        OnPropertyChanged(nameof(GameSearchVisible));
-        OnPropertyChanged(nameof(GameSearchEmpty));
-    }
-
-    /// <summary>Impact, effects and tags the rows of a list share ("Impact 1 of 5, 1 % lows, Preview"), shown once above it.</summary>
-    [ObservableProperty] private string? _gameProfilesFacts;
-
-    [ObservableProperty] private string? _deviceFacts;
-
-    private static string? SharedFacts(IReadOnlyCollection<TweakItemViewModel> rows)
-    {
-        if (rows.Count == 0) return null;
-        // "Impact 1 of 5. Affects: 1 % lows. Preview", in the words of a row's line
-        static string Facts(TweakItemViewModel r) => string.Join(". ", new[]
-        {
-            r.ImpactText,
-            r.EffectsText.Length > 0 ? Loc.Instance.Format("Meta_Affects", r.EffectsText) : "",
-            r.BadgesText,
-        }.Where(x => !string.IsNullOrEmpty(x)));
-        var all = rows.Select(Facts).Distinct().ToList();
-        return all.Count == 1 ? all[0] : null;
-    }
+    /// <summary>The last scan's result, for the rows.</summary>
+    internal HardwareProfile? Scan => Owner.Profile;
 
     protected override Task LoadAsync()
     {
@@ -115,34 +104,65 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
 
     private void BuildRows()
     {
+        BuildGames();
         var lang = Lang;
-        var engine = services.Engine;
-        Games.Clear();
-        foreach (var game in RowsOf(Owner.Profile?.Software?.Games)) Games.Add(game);
-        GamesNote = NoteKey(Owner.Profile, Games.Count) is { } note ? Loc.Instance[note] : null;
-        GameProfiles.Clear();
         DeviceTweaks.Clear();
         // By title: MSI mode rows, then interrupt affinity rows, each by device.
-        foreach (var item in Owner.DeviceStates.Select(s => new TweakItemViewModel(s, lang, engine, Owner, subjectAsTitle: true))
+        foreach (var item in Owner.DeviceStates.Select(s => new TweakItemViewModel(s, lang, services.Engine, Owner, subjectAsTitle: true))
                      .OrderBy(i => i.Title, StringComparer.CurrentCultureIgnoreCase))
-        {
-            if (item.Tweak.Id.StartsWith("nvidia.game.", StringComparison.Ordinal)) GameProfiles.Add(item);
-            else DeviceTweaks.Add(item);
-        }
+            DeviceTweaks.Add(item);
         GpuTweaks.Clear();
         foreach (var t in Owner.CatalogItems(t => t.Id.StartsWith("nvidia.", StringComparison.Ordinal))) GpuTweaks.Add(t);
         (HasNvidia, NoNvidia) = NvidiaCards(Owner.Profile?.Gpus);
-        GameProfilesFacts = SharedFacts(GameProfiles);
-        DeviceFacts = SharedFacts(DeviceTweaks);
-        ShowGames();
         OnPropertyChanged(nameof(ShowDeviceTweaks));
         OnPropertyChanged(nameof(ShowDeviceExpertLink));
-        OnPropertyChanged(nameof(GameProfilesEmpty));
     }
 
-    internal static IReadOnlyList<GameRow> RowsOf(IReadOnlyList<InstalledGame>? games) => (games ?? [])
-        .Select(g => new GameRow(g.Name, g.Launcher, g.DriveRoot?.TrimEnd('\\') ?? ""))
-        .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(g => g.Launcher, StringComparer.Ordinal).ToList();
+    private void BuildGames()
+    {
+        var found = Owner.Profile?.Software?.Games ?? [];
+        // One the scan has by now, or that was removed again, is no longer new.
+        _new.RemoveAll(n => found.Any(g => g.Executables.Contains(n.Executable!, StringComparer.OrdinalIgnoreCase)) || !IsOnList(n));
+        var games = found.Where(g => !g.IsAdded || IsOnList(g)).Concat(_new).ToList();
+        // A launcher's entry without a program is what an uninstall left, or nothing Tunero can say anything about.
+        var gone = games.Where(g => g.Executable is null && !g.FilesElsewhere).Select(g => g.Name).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        LeftOut = gone.Count == 0 ? null : Loc.Instance.Format(gone.Count == 1 ? "Games_LeftOutOne" : "Games_LeftOut", string.Join(", ", gone));
+
+        var before = Games.ToDictionary(r => r.Key, StringComparer.Ordinal);
+        var rows = new List<GameRow>();
+        foreach (var game in games.Where(g => g.Executable is not null || g.FilesElsewhere).DistinctBy(GameRow.KeyOf, StringComparer.Ordinal))
+        {
+            var row = before.GetValueOrDefault(GameRow.KeyOf(game)) ?? new GameRow(this, game);
+            row.Update(game, WarningOf(game));
+            rows.Add(row);
+        }
+        Games = [.. rows.OrderBy(r => r.Warning is null).ThenBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(r => r.Key, StringComparer.Ordinal)];
+        GamesNote = NoteKey(Owner.Profile, Games.Count) is { } note ? Loc.Instance[note] : null;
+        Summary = SummaryOf(Games.Count, Games.Count(r => r.Warning is not null));
+        GameSearchVisible = Games.Count >= SearchFrom || GameSearch.Length > 0;
+        _features ??= new GameFeaturesRow(this);
+        _features.Update();
+        ShowRows();
+    }
+
+    private bool IsOnList(InstalledGame game) => Settings.AddedGames.Contains(game.Executable!, StringComparer.OrdinalIgnoreCase);
+
+    private void ShowRows()
+    {
+        if (_features is null) return;
+        var q = GameSearch.Trim();
+        var shown = Games.Where(g => q.Length == 0 || g.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase)).ToList<object>();
+        GamesNoMatch = Games.Count > 0 && shown.Count == 0;
+        // Changed in place: an open row stays open and keeps the focus.
+        ActivityList.Sync(Rows, [.. shown, _features]);
+    }
+
+    internal static string? SummaryOf(int games, int warnings) => games switch
+    {
+        0 => null,
+        1 => Loc.Instance[warnings == 0 ? "Games_SummaryOne" : "Games_SummaryOneWarning"],
+        _ => Loc.Instance.Format(warnings switch { 0 => "Games_Summary", 1 => "Games_SummaryWarning", _ => "Games_SummaryWarnings" }, games, warnings),
+    };
 
     /// <summary>The string key of what the list says when it is empty. Programs that could not be read are not "no games".</summary>
     internal static string? NoteKey(HardwareProfile? profile, int games) =>
@@ -153,8 +173,130 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
     /// card found" card only when it read a list of cards and none is NVIDIA. No list (the first scan still runs, or the
     /// graphics card read failed, which System info then shows) or an empty one shows neither.
     /// </summary>
-    internal static (bool HasNvidia, bool NoNvidia) NvidiaCards(IReadOnlyList<Optimizer.Core.Hardware.GpuInfo>? gpus) =>
-        gpus is { Count: > 0 } read
-            ? (read.Any(g => g.Vendor == Optimizer.Core.Hardware.Vendor.Nvidia), read.All(g => g.Vendor != Optimizer.Core.Hardware.Vendor.Nvidia))
-            : (false, false);
+    internal static (bool HasNvidia, bool NoNvidia) NvidiaCards(IReadOnlyList<GpuInfo>? gpus) =>
+        gpus is { Count: > 0 } read ? (read.Any(g => g.Vendor == Vendor.Nvidia), read.All(g => g.Vendor != Vendor.Nvidia)) : (false, false);
+
+    internal PhysicalDisk? DiskOf(InstalledGame game) => Owner.Profile?.Storage?.DiskAt(game.DriveRoot);
+
+    internal static AntiCheatSignature? SignatureOf(KnownGame? game) => game is null ? null : CatalogData.Current.AntiCheat.AntiCheats.FirstOrDefault(a => a.Id == game.AntiCheat);
+
+    /// <summary>
+    /// The most serious thing about a game: it may not start, it runs on the slow graphics card, it loads from a hard disk.
+    /// From the last scan, and on a PC with two kinds of graphics card one registry value per program.
+    /// </summary>
+    private string? WarningOf(InstalledGame game)
+    {
+        if (Owner.Profile is not { } p) return null;
+        if (SignatureOf(CatalogData.Current.Games.Get(game.CatalogId)) is { } antiCheat
+            && antiCheat.Required.Where(part => GameAccessCheck.PartState(p.Firmware, part) == TriState.No).Select(part => $"@part.{part}").ToList() is { Count: > 0 } missing)
+            return Loc.Instance.Format("Games_WarnAntiCheat", antiCheat.Name, Labels.Current.Value(Lang, Labels.PartList(missing)));
+        if (GpuPreferences.Matter(p) && GpuPreferences.Readable(game) && GpuPreferences.Of(services.Context.Registry, game) == GpuChoice.PowerSaving)
+            return Loc.Instance["Games_WarnPowerSaving"];
+        return DiskOf(game)?.MediaType == DiskMedia.Hdd ? Loc.Instance["Games_WarnHdd"] : null;
+    }
+
+    /// <summary>What an open row shows besides the scan's result, read off the UI thread.</summary>
+    internal Task<GameState> ReadAsync(InstalledGame game) => Task.Run(() =>
+    {
+        var (registry, store) = (services.Context.Registry, services.Store);
+        if (game.Executable is not { } exe) return new GameState(GpuChoice.WindowsDecides, false, [], [], false, null, null, null);
+        var nvidia = NvidiaCards(Scan?.Gpus).HasNvidia;
+        var file = Path.GetFileName(exe);
+        var profile = NvidiaGameProfile.IdOf(game);
+        return new GameState(
+            GpuPreferences.Of(registry, game),
+            store.Exists(RuntimeFixes.GpuPreferenceIdOf(game)),
+            nvidia ? NvidiaGameProfile.Read(services.Context.Nvidia, exe) : [],
+            NvidiaGameProfile.SetBy(Backup(profile)),
+            store.Exists(profile),
+            game.Executables.Select(Optimizer.Core.Tweaks.DeviceTweaks.NvidiaGameId).FirstOrDefault(store.Exists) is { } old ? Owner.ResolveTweak(old) : null,
+            ProgramPriority.Read(registry).FirstOrDefault(r => string.Equals(r.Exe, file, StringComparison.OrdinalIgnoreCase)),
+            BenchmarkStore.Load(BenchFolder, file)?.Sets.SelectMany(s => s.Runs).MaxBy(r => r.Captured));
+    });
+
+    private TweakBackup? Backup(string id)
+    {
+        try
+        {
+            return services.Store.Get(id);
+        }
+        catch (BackupUnreadableException)
+        {
+            // The change shows as made; undoing it says what is wrong with its backup.
+            return null;
+        }
+    }
+
+    // Changes from an open row
+
+    /// <summary>One change at a time; the row then shows what is set now, also after Cancel.</summary>
+    internal async Task ChangeAsync(GameDetails details, Func<Task<bool>> change)
+    {
+        if (!RefusedAsBusy()) await change();
+        await details.ReadAsync();
+    }
+
+    internal Task<bool> ApplyAsync(TweakDefinition tweak) => Owner.Runner.ApplyAsync(tweak);
+
+    internal Task<bool> ApplyProfileAsync(InstalledGame game, IReadOnlyList<GameDriverValue> values) =>
+        Owner.Runner.ApplyAsync(NvidiaGameProfile.Build(game, game.Executables, values, Backup(NvidiaGameProfile.IdOf(game))));
+
+    internal Task<bool> UndoAsync(string id) => Owner.ResolveTweak(id) is { } tweak ? Owner.Runner.UndoAsync(tweak) : Task.FromResult(false);
+
+    internal void Say(string text) => Owner.ShowResult(text);
+
+    /// <summary>A page of the catalog, never an address from a launcher or a game.</summary>
+    internal void OpenSource(string url) => Owner.OpenLink(url);
+
+    // Games of no launcher
+
+    [RelayCommand]
+    private void AddGame()
+    {
+        if (dialogs.PickOpenFile(Loc.Instance["Prio_ProgramFiles"], ".exe") is not { } path) return;
+        var catalog = CatalogData.Current.Games;
+        switch (AddedGames.Check(path, Games.Select(r => r.Game), catalog))
+        {
+            case AddedGameProblem.NotUsable:
+                Owner.ShowResult(Loc.Instance["Games_AddNotUsable"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
+                return;
+            case AddedGameProblem.Known:
+                var known = Games.First(r => r.Game.Executables.Contains(AddedGames.Resolve(new AddedGame(path), catalog)!.Executable!, StringComparer.OrdinalIgnoreCase));
+                Owner.ShowResult(Loc.Instance.Format("Games_AddKnown", known.Name));
+                Show(known);
+                return;
+            case AddedGameProblem.Helper when !dialogs.Ask(Loc.Instance["Games_AddHelperTitle"], Loc.Instance.Format("Games_AddHelperText", Path.GetFileName(path)), Loc.Instance["Games_AddAnyway"]):
+                return;
+        }
+        var game = AddedGames.Resolve(new AddedGame(path), catalog)!;
+        // A new list: a scan may read the old one right now.
+        Settings.AddedGames = [.. Settings.AddedGames.Where(p => !string.Equals(p, game.Executable, StringComparison.OrdinalIgnoreCase)), game.Executable!];
+        SaveSettings();
+        _new.Add(game);
+        BuildGames();
+        Owner.ShowResult(Loc.Instance.Format("Games_Added", game.Name), Wpf.Ui.Controls.InfoBarSeverity.Success);
+        Owner.MarkStale(StaleParts.Current);
+        Show(Games.First(r => r.Key == GameRow.KeyOf(game)));
+    }
+
+    private void Show(GameRow row)
+    {
+        GameSearch = "";
+        row.IsExpanded = true;
+        ShownRow = null;
+        ShownRow = row;
+    }
+
+    internal void Remove(GameRow row)
+    {
+        var at = Rows.IndexOf(row);
+        Settings.AddedGames = [.. Settings.AddedGames.Where(p => !string.Equals(p, row.Game.Executable, StringComparison.OrdinalIgnoreCase))];
+        SaveSettings();
+        BuildGames();
+        Owner.ShowResult(Loc.Instance.Format("Games_Removed", row.Name));
+        Owner.MarkStale(StaleParts.Current);
+        // The focus went with the row: to the game that took its place.
+        ShownRow = null;
+        if (Rows.OfType<GameRow>().ToList() is { Count: > 0 } left) ShownRow = left[Math.Clamp(at, 0, left.Count - 1)];
+    }
 }

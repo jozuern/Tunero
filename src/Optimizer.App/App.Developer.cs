@@ -118,6 +118,13 @@ public partial class App
                  _ => false,
              }; waited += 250)
             await Task.Delay(250);
+        // Developer aid: the row of a game on the Games page open, by the start of its name ("first": the first one; "facts": the last row).
+        if (args.Value("--open-game") is { } openGame)
+        {
+            if (openGame is "facts") foreach (var row in vm.Games.Rows.OfType<GameFeaturesRow>()) row.IsExpanded = true;
+            else if (vm.Games.Games.FirstOrDefault(g => openGame is "first" || g.Name.StartsWith(openGame, StringComparison.OrdinalIgnoreCase)) is { } game) game.IsExpanded = true;
+            await Task.Delay(800);
+        }
         if (args.Value("--preview-uninstall") is "on")
         {
             vm.CurrentPage = Page.Debloat;
@@ -301,7 +308,7 @@ public partial class App
     }
 
     /// <summary>Headless scan -> Markdown report (developer aid for checking detection on real hardware).</summary>
-    private static async Task<int> WriteReportAsync(string path, string lang, AppServices services)
+    private static async Task<int> WriteReportAsync(string path, string lang, AppServices services, AppSettings settings)
     {
         try
         {
@@ -309,7 +316,8 @@ public partial class App
             // The window's scan pipeline, waiting for the background CPU sample (no tweak detection follows here).
             var (profile, findings, _) = await new ScanService(catalog, services.Context.Registry, services.BcdValues,
                 leftovers: Optimizer.Core.Findings.Checks.LeftoverReads.From(services.Engine),
-                ownChanges: () => Optimizer.Core.Stability.OwnChanges.Read(services.Store)).RunAsync();
+                ownChanges: () => Optimizer.Core.Stability.OwnChanges.Read(services.Store),
+                addedGames: () => Optimizer.Core.Hardware.AddedGames.ResolveAll(settings.AddedGames, catalog.Games)).RunAsync();
             var sb = new StringBuilder();
             sb.AppendLine($"# Tunero scan report ({DateTime.Now:yyyy-MM-dd HH:mm})").AppendLine();
             sb.AppendLine($"Readiness score: **{ReadinessScore.Compute(findings)}/100**, Windows {profile.Os.DisplayVersion} build {profile.Os.BuildString}, elevated: {profile.Elevation?.IsElevated}").AppendLine();

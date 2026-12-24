@@ -13,7 +13,12 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0">
-            <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Tweaks_Title}" v:HeadFold.Folds="True" />
+            <Grid v:HeadFold.Folds="True">
+                <ui:TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Tweaks_Title}" />
+                <!-- NVIDIA's settings are rows here and on Games; the ones per game are only there -->
+                <ui:HyperlinkButton Content="{l:Tr Games_ProfilesLink}" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding OpenGameProfilesCommand}"
+                                    Visibility="{Binding Games.HasNvidia, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
             <ContentControl Style="{StaticResource IntroInfo}" Content="{l:Tr Tweaks_Hint}" v:InfoTip.Text="{l:Tr Tweaks_HintMore}" v:HeadFold.Folds="True" />
 
             <v:NoteBar Title="" Message="{l:Tr Banner_AdminToApply}" Severity="Warning" IsClosable="False"

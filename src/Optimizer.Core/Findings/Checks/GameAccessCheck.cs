@@ -31,7 +31,7 @@ public sealed class GameAccessCheck : IFindingCheck
     /// One anti-cheat's row: what it requires and this PC lacks, else ready, with what it can ask for besides and what Windows
     /// does not report.
     /// </summary>
-    internal static Fact Readiness(FirmwareInfo? fw, AntiCheatSignature a)
+    public static Fact Readiness(FirmwareInfo? fw, AntiCheatSignature a)
     {
         List<string> In(IEnumerable<string> parts, TriState state) => [.. parts.Where(x => PartState(fw, x) == state).Select(x => $"@part.{x}")];
         var (missing, unknown) = (In(a.Required, TriState.No), In(a.Required, TriState.Unknown));

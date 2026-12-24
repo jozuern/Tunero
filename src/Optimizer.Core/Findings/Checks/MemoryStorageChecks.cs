@@ -418,13 +418,12 @@ public sealed class GamesOnHddCheck : IFindingCheck
             yield break;
         }
         var storage = p.Storage;
-        PhysicalDisk? DiskAt(string? root) => storage.DiskOf(storage.Volumes.FirstOrDefault(v => string.Equals(v.Root, root, StringComparison.OrdinalIgnoreCase)));
-        PhysicalDisk? DiskOf(string folder) => DiskAt(Path.GetPathRoot(folder));
+        PhysicalDisk? DiskOf(string folder) => storage.DiskAt(Path.GetPathRoot(folder));
 
         // One finding per disk: two libraries on the same hard disk are one problem, not two.
-        foreach (var disk in software.GameLibraryPaths.Select(DiskOf).Concat(games.Select(g => DiskAt(g.DriveRoot))).Concat(recordings.Select(DiskOf)).OfType<PhysicalDisk>().Distinct())
+        foreach (var disk in software.GameLibraryPaths.Select(DiskOf).Concat(games.Select(g => storage.DiskAt(g.DriveRoot))).Concat(recordings.Select(DiskOf)).OfType<PhysicalDisk>().Distinct())
         {
-            var here = games.Where(g => DiskAt(g.DriveRoot) == disk).OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            var here = games.Where(g => storage.DiskAt(g.DriveRoot) == disk).OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList();
             var libraries = software.GameLibraryPaths.Where(l => DiskOf(l) == disk).ToList();
             var recorded = recordings.Where(r => DiskOf(r) == disk).ToList();
             var shingledRecording = disk.MediaType == DiskMedia.Hdd && disk.IsSmrSuspect && recorded.Count > 0;
@@ -452,7 +451,7 @@ public sealed class GamesOnHddCheck : IFindingCheck
                 Effects = [Effect.Stutter],
                 Facts =
                 [
-                    .. here.Take(FactValues.MaxGames).Select(g => new Fact("fact.gameOnDisk", $"{g.Name} ({g.Launcher})")),
+                    .. here.Take(FactValues.MaxGames).Select(g => new Fact("fact.gameOnDisk", g.NameWithLauncher)),
                     .. FactValues.MoreGames(here.Count),
                     .. libraries.Select(l => new Fact("fact.library", l)),
                     .. recorded.Select(r => new Fact("fact.recordingFolder", r)),

@@ -78,6 +78,8 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             // The pages of 1.x keep their old names as search words: Manual checks and Graphics & DNS.
             (SearchKind.Tool, "Overview", "Advisor_Title", "Advisor_Hint", ["manual checks", "advisor", "bios settings", "hardware checks", "manuelle prüfungen", "bios-einstellungen", "hardware prüfen"]),
             (SearchKind.Tool, "Games", "Games_Title", "Games_Hint", ["installed games", "my games", "steam", "epic games", "launcher", "installierte spiele", "meine spiele"]),
+            (SearchKind.Tool, "Games", "Games_Add", "Games_AddTip", ["add game", "missing game", "spiel fehlt", "eigenes spiel"]),
+            (SearchKind.Tool, "Games", "Games_Facts", "Games_FactsHint", ["advanced shader delivery", "shader", "xbox mode", "full screen experience", "xbox-modus", "vollbild"]),
             (SearchKind.Tool, "Games", "Net_NvidiaGlobal", null, ["graphics & dns", "grafik & dns", "nvidia control panel", "graphics driver", "nvidia-systemsteuerung", "grafiktreiber"]),
             (SearchKind.Tool, "Performance", "Throttle_Title", "Throttle_Hint", ["throttling", "thermal", "temperature", "drosselung", "temperatur"]),
             (SearchKind.Tool, "Performance", "Bench_Title", "Bench_Hint", ["fps", "frame time", "presentmon", "benchmark", "1% lows", "1 % low", "stutter", "spikes", "latency", "compare drivers", "ruckler", "latenz", "treiber vergleichen"]),
@@ -85,7 +87,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Tool, "Performance", "Sensors_Live", "Sensors_Hint", ["temperature", "fan", "clock", "sensors", "temperatur", "lüfter", "pawnio"]),
             (SearchKind.Tool, "Tools", "Net_DnsServers", "Net_DnsHint", ["dns", "cloudflare", "1.1.1.1", "quad9", "google dns", "adguard", "graphics & dns", "grafik & dns"]),
             (SearchKind.Tool, "Tools", "Net_Benchmark", "Net_BenchmarkHint", ["dns speed", "dns test", "namebench"]),
-            (SearchKind.Tool, "Games", "Net_GameProfiles", "Net_GameProfilesHint", ["nvidia profile", "per game", "pro spiel"]),
+            (SearchKind.Tool, "Games", "Games_Profile", "Games_ProfileHint", ["nvidia profile", "per game", "v-sync", "vsync", "frame limit", "pro spiel", "bildratenbegrenzung"]),
             (SearchKind.Tool, "Cleanup", "Cleanup_Title", "Cleanup_Hint", ["temp", "temp files", "junk", "disk cleanup", "clean up", "free up space", "disk full", "recycle bin", "temporär", "temporäre dateien", "datenträger bereinigen", "aufräumen", "platz schaffen", "speicherplatz", "festplatte voll", "papierkorb", "müll", "löschen"]),
             (SearchKind.Tool, "Cleanup", "Cleanup_ComponentTitle", "Cleanup_ComponentHint", ["winsxs", "component store", "komponentenspeicher", "dism", "startcomponentcleanup"]),
             (SearchKind.Tool, "Debloat", "Debloat_Title", "Debloat_Hint", ["bloatware", "preinstalled apps", "remove apps", "ads", "apps entfernen", "apps löschen", "vorinstalliert", "werbung"]),

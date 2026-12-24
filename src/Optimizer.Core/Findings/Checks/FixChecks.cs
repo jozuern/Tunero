@@ -221,9 +221,17 @@ public static class RuntimeFixes
         Sources = ["https://learn.microsoft.com/en-us/windows-hardware/drivers/network/enumeration-keywords"],
     };
 
-    public static TweakDefinition GpuPreference(IEnumerable<InstalledGame> games) => new()
+    public static TweakDefinition GpuPreference(IEnumerable<InstalledGame> games) => GpuPreference(games, GpuPreferenceDoc, null);
+
+    /// <summary>The same for one game, from its row on the Games page: a change of its own, with its own undo.</summary>
+    public static TweakDefinition GpuPreferenceFor(InstalledGame game) => GpuPreference([game], GpuPreferenceIdOf(game), game.Name);
+
+    public static string GpuPreferenceIdOf(InstalledGame game) => $"{GpuPreferenceDoc}.{TweakIds.Slug(game.Executable ?? game.InstallDir)}";
+
+    private static TweakDefinition GpuPreference(IEnumerable<InstalledGame> games, string id, string? subject) => new()
     {
-        Id = "fix.gpuPreference",
+        Id = id,
+        Subject = subject,
         Docs = GpuPreferenceDoc,
         Category = "Fixes",
         Impact = new ImpactInfo { Gaming = 2, Basis = "situational", Effect = ["fps"] },
@@ -234,9 +242,9 @@ public static class RuntimeFixes
             .Select(exe => (TweakAction)new RegistryTokenAction
             {
                 Hive = Hive.User,
-                Path = @"Software\Microsoft\DirectX\UserGpuPreferences",
+                Path = GpuPreferences.Key,
                 Name = exe,
-                Token = "GpuPreference",
+                Token = GpuPreferences.Token,
                 Value = "2",
             })
             .ToList(),
@@ -260,14 +268,13 @@ public sealed class GpuPreferenceCheck(IRegistryRoots? registry) : IFindingCheck
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         if (p.Gpus is null) yield break;
-        var hybrid = p.Gpus.Any(g => g.Kind == GpuKind.Integrated) && p.Gpus.Any(g => g.Kind == GpuKind.Discrete);
-        if (!hybrid) yield break;
+        if (!GpuPreferences.Matter(p)) yield break;
         if (p.Software is null)
         {
             if (p.ProbeFailed("Software")) yield return Finding.NotRead(Id);
             yield break;
         }
-        var games = p.Software.Games.Where(g => g.Executable is not null && g.Launcher != Hardware.Probes.GameLaunchers.Xbox).ToList();
+        var games = p.Software.Games.Where(GpuPreferences.Readable).ToList();
         if (games.Count == 0) yield break;
         if (registry is null)
         {
@@ -275,13 +282,7 @@ public sealed class GpuPreferenceCheck(IRegistryRoots? registry) : IFindingCheck
             yield break;
         }
 
-        var missing = new List<InstalledGame>();
-        foreach (var g in games)
-            // Every program of the game: a preference on one copy does nothing while the other one runs.
-            if (!g.Executables.All(HighPerformance)) missing.Add(g);
-
-        bool HighPerformance(string exe) =>
-            RegistryTokenAction.Parse(RegistryValue.Read(registry, Hive.User, @"Software\Microsoft\DirectX\UserGpuPreferences", exe).Data).TryGetValue("GpuPreference", out var pref) && pref == "2";
+        var missing = games.Where(g => GpuPreferences.Of(registry, g) != GpuChoice.HighPerformance).ToList();
 
         yield return new Finding
         {

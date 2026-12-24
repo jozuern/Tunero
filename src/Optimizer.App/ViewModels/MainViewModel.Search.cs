@@ -221,6 +221,18 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private void OpenTweaksNetwork() => RevealTweakGroup("network");
 
+    /// <summary>Games, tab Graphics driver: Windows' own graphics settings are tweaks, in the Performance group of the Tweaks page.</summary>
+    [RelayCommand]
+    private void OpenTweaksGraphics() => RevealTweakGroup("performance");
+
+    /// <summary>The other way: the driver's settings per game are in the rows of the Games page.</summary>
+    [RelayCommand]
+    private void OpenGameProfiles()
+    {
+        GamesTab = GamesViewModel.TabGames;
+        CurrentPage = Page.Games;
+    }
+
     /// <summary>The "Related settings" links between pages with overlapping purpose (Cleanup and Storage, Health and Performance).</summary>
     [RelayCommand]
     private void OpenPage(Page page) => CurrentPage = page;

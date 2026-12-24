@@ -119,7 +119,7 @@ public sealed class PageRegistryTests
     [InlineData(Page.Tools, "Net_DnsServers", 1)]
     [InlineData(Page.Tools, "network.dns.quad9", 1)]
     [InlineData(Page.Games, "Games_Title", 0)]
-    [InlineData(Page.Games, "Net_GameProfiles", 1)]
+    [InlineData(Page.Games, "Games_Profile", 0)]
     [InlineData(Page.Games, "nvidia.lowLatencyOn", 1)]
     [InlineData(Page.Games, "device.msiMode", 1)]
     [InlineData(Page.Apps, "Drv_Title", 1)]

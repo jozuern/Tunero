@@ -125,14 +125,20 @@ internal static class RowFocus
         focus is not DependencyObject now || now is UIElement { IsVisible: false } || element is not null && !ReferenceEquals(now, element) && IsWithin(element, now);
 
     /// <summary>Scrolls to the row (the list creates only the rows in view) and focuses its control of the type, else its first one.</summary>
-    private static void FocusRow(ItemsControl list, int index, Mark mark)
+    private static void FocusRow(ItemsControl list, int index, Mark? mark)
     {
         if (Panel(list) is { } panel) panel.BringIndexIntoViewPublic(index);
         list.UpdateLayout();
         if (list.ItemContainerGenerator.ContainerFromIndex(index) is not FrameworkElement row) return;
-        var target = Find(row, e => mark.IsPart(e) && e.Focusable && e.IsVisible && e.IsEnabled);
+        var target = mark is { } was ? Find(row, e => was.IsPart(e) && e.Focusable && e.IsVisible && e.IsEnabled) : null;
         if (target is not null) target.Focus();
         else row.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+    }
+
+    /// <summary>Scrolls to an item of the list and gives its first control the focus (a row that was just added).</summary>
+    public static void Show(ItemsControl list, object item)
+    {
+        if (list.Items.IndexOf(item) is >= 0 and var index) FocusRow(list, index, null);
     }
 
     private static VirtualizingPanel? Panel(DependencyObject root)
@@ -155,6 +161,7 @@ internal static class RowFocus
         ChangeRecordItem c => "change:" + c.TweakId,
         ChangeGroupRow g => "changes:" + g.Key,
         UnreadableRow u => "backup:" + u.File,
+        GameRow g => g.Key,
         _ => null,
     };
 

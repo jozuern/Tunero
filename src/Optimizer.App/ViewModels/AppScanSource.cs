@@ -9,11 +9,12 @@ using Optimizer.Core.Tweaks;
 namespace Optimizer.App.ViewModels;
 
 /// <summary>The window's <see cref="IScanSource"/>: this PC, through the app's services.</summary>
-internal sealed class AppScanSource(AppServices services, CatalogData catalog) : IScanSource
+internal sealed class AppScanSource(AppServices services, CatalogData catalog, AppSettings settings) : IScanSource
 {
     /// <summary>The scan pipeline (hardware probes, reads ahead for the tweak detection, checks), the same as --report uses.</summary>
     private ScanService ScanService => new(catalog, services.Context.Registry, services.BcdValues, services.Engine, services.Catalog.Visible,
-        ownChanges: () => Optimizer.Core.Stability.OwnChanges.Read(services.Store));
+        ownChanges: () => Optimizer.Core.Stability.OwnChanges.Read(services.Store),
+        addedGames: () => AddedGames.ResolveAll(settings.AddedGames, catalog.Games));
 
     public Task<ScanResult> RunAsync(IProgress<string>? progress, HardwareProfile? previous, IReadOnlyList<ProcessCpu>? lastSample, StaleParts stale) =>
         ScanService.RunAsync(progress, previous, lastSample, waitForBackgroundSample: false, stale: stale);

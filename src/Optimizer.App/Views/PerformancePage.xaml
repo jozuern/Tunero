@@ -422,7 +422,7 @@
                         <!-- A combo box has no placeholder: the hint lies over it until a game is picked. Opening the list reads the
                              running programs again, so a game started after the page opened is there. One game per capture. -->
                         <Grid Margin="0,0,8,8" IsEnabled="{Binding Performance.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}">
-                            <ComboBox ItemsSource="{Binding Performance.Benchmark.Processes}" SelectedValuePath="Exe" SelectedValue="{Binding Performance.Benchmark.SelectedProcess}" MinWidth="220" MaxWidth="400"
+                            <ComboBox x:Name="BenchmarkGame" ItemsSource="{Binding Performance.Benchmark.Processes}" SelectedValuePath="Exe" SelectedValue="{Binding Performance.Benchmark.SelectedProcess}" MinWidth="220" MaxWidth="400"
                                       DropDownOpened="Games_DropDownOpened" AutomationProperties.Name="{l:Tr Bench_Game}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>

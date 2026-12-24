@@ -840,6 +840,23 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         UpdateStep();
     }
 
+    /// <summary>Counts the games picked from elsewhere (<see cref="ChooseGameAsync"/>): the page then shows the list with the pick.</summary>
+    [ObservableProperty] private int _gamesChosen;
+
+    /// <summary>From a game's row on the Games page: picks the game, also one the last scan does not know yet. Not while a run is recorded.</summary>
+    internal async Task ChooseGameAsync(string exe, string title)
+    {
+        if (!IsCapturing)
+        {
+            await RefreshProcessesAsync();
+            var row = Processes.FirstOrDefault(p => SameProgram(p.Exe, exe));
+            // A name PresentMon cannot take is not offered.
+            if (row is null && PresentMon.IsSafeProcessName(exe)) Processes.Add(row = new GameProcess(exe, title) { Status = Loc.Instance["Bench_NotRunning"] });
+            if (row is not null) SelectedProcess = row.Exe;
+        }
+        GamesChosen++;
+    }
+
     private static string? Description(string path)
     {
         try

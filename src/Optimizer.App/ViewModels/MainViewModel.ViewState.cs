@@ -112,7 +112,7 @@ public sealed partial class MainViewModel
 
     /// <summary>The rows of every list that opens the details pane: those of Games, and the others.</summary>
     private (IEnumerable<InspectorItem?> Games, IEnumerable<InspectorItem?> Others) AllRows() =>
-        (Games.DeviceTweaks.Cast<InspectorItem?>().Concat(Games.GameProfiles).Concat(Games.GpuTweaks),
+        (Games.DeviceTweaks.Cast<InspectorItem?>().Concat(Games.GpuTweaks),
             Findings.Cast<InspectorItem?>().Concat(AdvisorItems).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess).Concat(Network.DnsOptions));
 
     /// <summary>The row with <paramref name="key"/>, the open page's rows first (<paramref name="onGames"/>: Games).</summary>

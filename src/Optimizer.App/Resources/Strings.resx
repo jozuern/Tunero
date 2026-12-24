@@ -408,7 +408,7 @@
     <value>Games</value>
   </data>
   <data name="Games_Hint" xml:space="preserve">
-    <value>The games installed on this PC, and the settings of the graphics driver.</value>
+    <value>Whether your games are set up well on this PC, and the settings of the graphics driver.</value>
   </data>
   <data name="Games_TabGames" xml:space="preserve">
     <value>Games</value>
@@ -419,6 +419,90 @@
   <data name="Games_Meta" xml:space="preserve">
     <value>{0}, drive {1}</value>
   </data>
+  <data name="Games_MetaSsd" xml:space="preserve"><value>{0}, SSD, drive {1}</value></data>
+  <data name="Games_MetaHdd" xml:space="preserve"><value>{0}, hard disk, drive {1}</value></data>
+  <data name="Games_AddedByYou" xml:space="preserve"><value>Added by you</value></data>
+  <data name="Games_Summary" xml:space="preserve"><value>{0} games. None of them shows a warning.</value></data>
+  <data name="Games_SummaryWarning" xml:space="preserve"><value>{0} games. One of them shows a warning.</value></data>
+  <data name="Games_SummaryWarnings" xml:space="preserve"><value>{0} games. {1} of them show a warning.</value></data>
+  <data name="Games_SummaryOne" xml:space="preserve"><value>1 game, without a warning.</value></data>
+  <data name="Games_SummaryOneWarning" xml:space="preserve"><value>1 game, with a warning.</value></data>
+  <data name="Games_LeftOutOne" xml:space="preserve"><value>Not listed, because Tunero found no program in its folder: {0}. It may be left over from an uninstall.</value></data>
+  <data name="Games_LeftOut" xml:space="preserve"><value>Not listed, because Tunero found no program in their folders: {0}. They may be left over from an uninstall.</value></data>
+  <data name="Games_Add" xml:space="preserve"><value>Add a game</value></data>
+  <data name="Games_AddTip" xml:space="preserve"><value>For a game no launcher lists: choose its program file</value></data>
+  <data name="Games_AddNotUsable" xml:space="preserve"><value>Choose the .exe of the game on a drive of this PC. A file in the Windows folder, on a network drive or behind a link does not work.</value></data>
+  <data name="Games_AddKnown" xml:space="preserve"><value>{0} is on the list already.</value></data>
+  <data name="Games_AddHelperTitle" xml:space="preserve"><value>Is this the game itself?</value></data>
+  <data name="Games_AddHelperText" xml:space="preserve"><value>By its name, {0} is a starter, an installer or an anti-cheat. Settings for it would do nothing for the game. Choose the program that runs while you play: Task Manager shows its file name under Details.</value></data>
+  <data name="Games_AddAnyway" xml:space="preserve"><value>Add anyway</value></data>
+  <data name="Games_Added" xml:space="preserve"><value>{0} is on the list now. The next scan checks it like your other games.</value></data>
+  <data name="Games_Remove" xml:space="preserve"><value>Remove from the list</value></data>
+  <data name="Games_Removed" xml:space="preserve"><value>{0} is off the list. The game stays installed, and changes made for it stay on the Changes page.</value></data>
+  <data name="Games_WarnHdd" xml:space="preserve"><value>On a hard disk: loads more slowly than from an SSD</value></data>
+  <data name="Games_WarnPowerSaving" xml:space="preserve"><value>Set to the power saving graphics card</value></data>
+  <data name="Games_WarnAntiCheat" xml:space="preserve"><value>{0} may not let it start, missing: {1}</value></data>
+  <data name="Games_Reading" xml:space="preserve"><value>Reading the settings of this game</value></data>
+  <data name="Games_ReadFailed" xml:space="preserve"><value>The settings of this game could not be read. Close the row and open it again.</value></data>
+  <data name="Games_Gpu" xml:space="preserve"><value>Graphics card</value></data>
+  <data name="Games_GpuOnly" xml:space="preserve"><value>{0}, the only one in this PC</value></data>
+  <data name="Games_GpuWindows" xml:space="preserve"><value>Windows and the graphics driver decide. In this PC: {0}</value></data>
+  <data name="Games_GpuHigh" xml:space="preserve"><value>High performance: {0}</value></data>
+  <data name="Games_GpuSaving" xml:space="preserve"><value>Power saving: {0}</value></data>
+  <data name="Games_GpuOther" xml:space="preserve"><value>Chosen in Windows, under Settings &gt; System &gt; Display &gt; Graphics</value></data>
+  <data name="Games_GpuXbox" xml:space="preserve"><value>For a game of the Xbox app you choose it in Windows, under Settings &gt; System &gt; Display &gt; Graphics.</value></data>
+  <data name="Games_GpuFix" xml:space="preserve"><value>Use the fast card</value></data>
+  <data name="Games_GpuFixName" xml:space="preserve"><value>Run {0} on the fast graphics card</value></data>
+  <data name="Games_GpuUndoName" xml:space="preserve"><value>Undo the graphics card choice for {0}</value></data>
+  <data name="Games_Drive" xml:space="preserve"><value>Drive</value></data>
+  <data name="Games_DriveSsd" xml:space="preserve"><value>SSD, drive {0} ({1})</value></data>
+  <data name="Games_DriveHdd" xml:space="preserve"><value>Hard disk, drive {0} ({1}). From an SSD the game loads faster, and it can stutter less while it loads new areas.</value></data>
+  <data name="Games_DriveUnknown" xml:space="preserve"><value>Drive {0}. Windows does not say whether it is a hard disk or an SSD.</value></data>
+  <data name="Games_DriveElsewhere" xml:space="preserve"><value>The files of the game are in your user folder.</value></data>
+  <data name="Games_AntiCheat" xml:space="preserve"><value>Anti-cheat</value></data>
+  <data name="Games_AntiCheatNone" xml:space="preserve"><value>No anti-cheat</value></data>
+  <data name="Games_AntiCheatOther" xml:space="preserve"><value>{0}. What it asks of the PC is not in the data Tunero has.</value></data>
+  <data name="Games_AntiCheatUnknown" xml:space="preserve"><value>Not known for this game</value></data>
+  <data name="Games_Priority" xml:space="preserve"><value>Start priority</value></data>
+  <data name="Games_PriorityNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Games_PriorityChange" xml:space="preserve"><value>Change</value></data>
+  <data name="Games_PriorityChangeName" xml:space="preserve"><value>Change the start priority of {0}</value></data>
+  <data name="Games_Last" xml:space="preserve"><value>Last measurement</value></data>
+  <data name="Games_LastText" xml:space="preserve"><value>{0:0} FPS on average, 1 % low {1:0} FPS, {2:d}</value></data>
+  <data name="Games_LastNone" xml:space="preserve"><value>Not measured yet</value></data>
+  <data name="Games_Measure" xml:space="preserve"><value>Measure</value></data>
+  <data name="Games_MeasureName" xml:space="preserve"><value>Measure {0} on the Performance page</value></data>
+  <data name="Games_FindLimit" xml:space="preserve"><value>Find out what limits it</value></data>
+  <data name="Games_FindLimitName" xml:space="preserve"><value>Find out on the Performance page what limits {0}</value></data>
+  <data name="Games_NoProgram" xml:space="preserve"><value>Tunero does not know which program draws this game, so it cannot set anything for it.</value></data>
+  <data name="Games_Profile" xml:space="preserve"><value>NVIDIA driver profile</value></data>
+  <data name="Games_ProfileHint" xml:space="preserve"><value>No tearing turns V-Sync on. Lowest delay turns V-Sync and the frame limit off. Which one you like better is a matter of taste, neither makes the game faster.</value></data>
+  <data name="Games_NoTearing" xml:space="preserve"><value>No tearing</value></data>
+  <data name="Games_LowestDelay" xml:space="preserve"><value>Lowest delay</value></data>
+  <data name="Games_ProfileNow" xml:space="preserve"><value>These values match "{0}".</value></data>
+  <data name="Games_ChoiceName" xml:space="preserve"><value>{0} for {1}</value></data>
+  <data name="Games_PowerMax" xml:space="preserve"><value>Prefer maximum performance for this game</value></data>
+  <data name="Games_PowerMaxHint" xml:space="preserve"><value>The clock speed stays up while the game runs, which uses more power. No effect on the frame rate has been measured.</value></data>
+  <data name="Games_ProfileUndoName" xml:space="preserve"><value>Undo the changes to the driver profile of {0}</value></data>
+  <data name="Games_ProfileFailed" xml:space="preserve"><value>The NVIDIA driver did not answer, so its settings for this game are not known.</value></data>
+  <data name="Games_ProfileOther" xml:space="preserve"><value>Tunero reads driver settings per game only for NVIDIA cards. For other cards the software of the maker shows them.</value></data>
+  <data name="Games_Tips" xml:space="preserve"><value>Tips from the makers</value></data>
+  <data name="Games_TipSource" xml:space="preserve"><value>{0}, checked {1:d}</value></data>
+  <data name="Games_Facts" xml:space="preserve"><value>Precompiled shaders and Xbox mode</value></data>
+  <data name="Games_FactsHint" xml:space="preserve"><value>Two features that came to Windows 11 in 2026, and what they need</value></data>
+  <data name="Games_Shaders" xml:space="preserve"><value>Precompiled shaders</value></data>
+  <data name="Games_ShadersText" xml:space="preserve"><value>A game can come with its shaders ready made for your graphics card. Then it does not have to build them at the first start or while you play. According to Microsoft that shortens loading and reduces stutter. It works for games from the Xbox app that support it, and the window that starts such a game says that the shaders are installed. Tunero cannot read which of your games have them.</value></data>
+  <data name="Games_ShadersReady" xml:space="preserve"><value>This PC can use them: Windows and the driver {0} support them.</value></data>
+  <data name="Games_ShadersDriver" xml:space="preserve"><value>This PC needs a newer driver for them: {1} or later, installed is {0}.</value></data>
+  <data name="Games_ShadersWindows" xml:space="preserve"><value>They need Windows 11 version 24H2 or later.</value></data>
+  <data name="Games_ShadersCard" xml:space="preserve"><value>NVIDIA offers them for GeForce RTX cards, not for the {0}.</value></data>
+  <data name="Games_ShadersAmd" xml:space="preserve"><value>With a Radeon they need a card from the RX 5000 series on and AMD Software {0} or later. AMD Software shows its own version.</value></data>
+  <data name="Games_ShadersIntel" xml:space="preserve"><value>Microsoft announced them for Intel Arc B570 and B580 and for Core Ultra Series 2 and 3. Which driver brings them is not confirmed.</value></data>
+  <data name="Games_ShadersUnknown" xml:space="preserve"><value>Whether this PC can use them is not known, because the graphics card or its driver was not read.</value></data>
+  <data name="Games_XboxMode" xml:space="preserve"><value>Xbox mode</value></data>
+  <data name="Games_XboxModeText" xml:space="preserve"><value>A full screen view for playing with a controller, without the desktop. It needs Windows 11 version 24H2 or later and is not available in every country. If your PC has it, it is in Windows under Settings &gt; Gaming &gt; Xbox mode. Microsoft names no higher frame rate for it.</value></data>
+  <data name="Games_TweaksLink" xml:space="preserve"><value>Graphics and performance tweaks</value></data>
+  <data name="Games_ProfilesLink" xml:space="preserve"><value>NVIDIA settings per game</value></data>
   <data name="Games_Scanning" xml:space="preserve">
     <value>Your games show here once the scan has finished.</value>
   </data>
@@ -426,23 +510,14 @@
     <value>The installed games could not be read. Press F5 to scan again.</value>
   </data>
   <data name="Games_None" xml:space="preserve">
-    <value>No installed games found.</value>
+    <value>No installed games found. With Add a game you put one on the list yourself.</value>
   </data>
   <data name="Net_NvidiaGlobal" xml:space="preserve">
     <value>NVIDIA driver settings</value>
   </data>
   <data name="Net_Graphics" xml:space="preserve"><value>Graphics</value></data>
   <data name="Net_NoNvidiaTitle" xml:space="preserve"><value>Graphics driver settings</value></data>
-  <data name="Net_NoNvidiaText" xml:space="preserve"><value>No NVIDIA graphics card found. Driver settings and per-game profiles are offered for NVIDIA cards only.</value></data>
-  <data name="Net_GameProfiles" xml:space="preserve">
-    <value>NVIDIA profiles per game</value>
-  </data>
-  <data name="Net_GameProfilesHint" xml:space="preserve">
-    <value>"Prefer maximum performance" only for the games you choose. Detected from your game libraries.</value>
-  </data>
-  <data name="Net_NoGames" xml:space="preserve">
-    <value>No games with a known executable were found.</value>
-  </data>
+  <data name="Net_NoNvidiaText" xml:space="preserve"><value>No NVIDIA graphics card found. Tunero offers driver settings for NVIDIA cards only.</value></data>
   <data name="Net_Dns" xml:space="preserve">
     <value>DNS</value>
   </data>
@@ -2083,7 +2158,6 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Net_Related" xml:space="preserve"><value>Related settings</value></data>
   <data name="Net_GameSearch" xml:space="preserve"><value>Search games</value></data>
   <data name="Net_NoGameMatch" xml:space="preserve"><value>No game matches the search.</value></data>
-  <data name="Net_ShowAllGames" xml:space="preserve"><value>Show all {0} games</value></data>
   <data name="Startup_ServicesHint" xml:space="preserve"><value>Start types and what each service does are on the Services &amp; tasks page.</value></data>
   <data name="Startup_TasksHint" xml:space="preserve"><value>All scheduled tasks, not only these, are on the Services &amp; tasks page.</value></data>
   <data name="Startup_ServicesLink" xml:space="preserve"><value>Open Services &amp; tasks</value></data>
@@ -2689,7 +2763,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
     <value>Such as BIOS settings, memory slots, firmware updates and unexpected shutdowns. Select an item to read what to do.</value>
   </data>
   <data name="Games_HintMore" xml:space="preserve">
-    <value>Tunero reads the list from the launchers on this PC, such as Steam, Epic Games and the Xbox app. You do not have to change anything on this page.</value>
+    <value>Tunero reads the list from the launchers on this PC, such as Steam, Epic Games and the Xbox app. It never starts a game. Open a row to see how Windows and the graphics driver treat the game. You only need to change something where a row shows a warning.</value>
   </data>
   <data name="Cleanup_HintMore" xml:space="preserve">
     <value>Your Documents, Pictures and Downloads folders are never part of it. What is safe to delete is ticked already; deleted files do not go to the Recycle Bin. Files in use and links to other folders are always skipped.</value>

@@ -175,7 +175,7 @@
                                            Visibility="{Binding Network.FastestText, Converter={StaticResource NullToVisibility}}" />
                                 <!-- Server and numbers as wide as their widest value in the list (shared sizes), the name takes the rest
                                      and is cut with its full text in the tooltip: fixed widths cut the last columns off with the details pane open -->
-                                <v:ItemList ItemsSource="{Binding Network.DnsResults}" Margin="0,8,0,0" Grid.IsSharedSizeScope="True">
+                                <v:ItemList ItemsSource="{Binding Network.DnsResults}" Visibility="{Binding Network.DnsResults.Count, Converter={StaticResource CountToVisibility}}" Margin="0,8,0,0" Grid.IsSharedSizeScope="True">
                                     <v:ItemList.ItemTemplate>
                                         <DataTemplate>
                                             <Grid Margin="0,4">
