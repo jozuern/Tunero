@@ -61,7 +61,7 @@
   <data name="TextSize_Percent" xml:space="preserve"><value>{0} %</value></data>
   <data name="Settings_Logs" xml:space="preserve"><value>Log file</value></data>
   <data name="Settings_About" xml:space="preserve"><value>About</value></data>
-  <data name="About_Text" xml:space="preserve"><value>Version {0}. No telemetry. Network requests only for features you start or turn on.</value></data>
+  <data name="About_Text" xml:space="preserve"><value>Version {0}. No telemetry. Network requests only for the check for a new version at start and for features you start or turn on.</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
   <data name="Lang_En" xml:space="preserve"><value>English</value></data>

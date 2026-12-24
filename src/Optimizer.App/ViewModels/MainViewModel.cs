@@ -667,7 +667,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         OnPropertyChanged(nameof(Updating));
     }
 
-    /// <summary>At start only when the user turned the check on; "Check now" always asks.</summary>
+    /// <summary>At start only while the check is on in Settings; "Check now" always asks.</summary>
     public async Task CheckForUpdatesAsync(bool atStart)
     {
         if (atStart && !_settings.CheckForUpdates) return;

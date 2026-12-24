@@ -313,7 +313,7 @@ public partial class App : Application
             return;
         }
 
-        // Opt-in release check (off by default); screenshots stay offline and reproducible.
+        // The release check (on for a new settings file, a switch in Settings); screenshots stay offline and reproducible.
         if (args.Value("--screenshot") is null)
         {
             // Over the first results. Windows Settings' Uninstall button starts --uninstall; the installed copy's first start

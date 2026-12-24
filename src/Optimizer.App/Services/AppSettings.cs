@@ -15,7 +15,10 @@ public sealed class AppSettings
     /// <summary>Shows Expert tweaks (security trade-offs, boot configuration). Off by default.</summary>
     public bool ExpertMode { get; set; }
 
-    /// <summary>Opt-in: ask GitHub for the latest release at start. Off by default (no network request unless turned on).</summary>
+    /// <summary>
+    /// Ask GitHub for the latest release at start. On for a new settings file (<see cref="ForNewFile"/>). The initializer stays
+    /// false: a file saved while the check was off by default keeps it off, and so does one that cannot be read.
+    /// </summary>
     public bool CheckForUpdates { get; set; }
 
     /// <summary>
@@ -117,8 +120,11 @@ public sealed class AppSettings
         }
     }
 
-    /// <summary>The settings of a first start: as the initializers say, but with the simpler view of the lists and without the note on moved pages.</summary>
-    internal static AppSettings ForNewFile() => new() { TechnicalDetails = false, MovedPagesSeen = true };
+    /// <summary>
+    /// The settings of a first start: as the initializers say, but with the check for a new version at start, with the simpler
+    /// view of the lists and without the note on moved pages.
+    /// </summary>
+    internal static AppSettings ForNewFile() => new() { CheckForUpdates = true, TechnicalDetails = false, MovedPagesSeen = true };
 
     public void Save()
     {

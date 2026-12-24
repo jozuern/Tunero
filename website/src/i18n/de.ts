@@ -81,7 +81,7 @@ const de: Strings = {
       },
       {
         title: 'Keine Telemetrie',
-        body: 'Kein Konto, keine Werbung, kein Hintergrunddienst, kein Tray-Icon. Online geht Tunero nur für Dinge, die du startest oder einschaltest, etwa die Update-Prüfung oder App-Installationen.',
+        body: 'Kein Konto, keine Werbung, kein Hintergrunddienst, kein Tray-Icon. Beim Start fragt Tunero bei GitHub nach einer neuen Version, das kannst du ausschalten. Sonst geht es nur für Dinge online, die du startest oder einschaltest, etwa App-Installationen.',
         link: { label: 'Alles, was die App sendet, und an wen', href: `${repo}/blob/main/docs/PRIVACY.md#datenschutz` },
       },
       {

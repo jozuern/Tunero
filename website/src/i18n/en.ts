@@ -101,7 +101,7 @@ const en = {
       },
       {
         title: 'No telemetry',
-        body: 'No account, no ads, no background service, no tray icon. Tunero goes online only for things you start or turn on, such as the update check or app installs.',
+        body: 'No account, no ads, no background service, no tray icon. At start Tunero asks GitHub for a new version, which you can turn off. Otherwise it goes online only for things you start or turn on, such as app installs.',
         link: { label: 'Everything the app sends, and to whom', href: `${repo}/blob/main/docs/PRIVACY.md` },
       },
       {

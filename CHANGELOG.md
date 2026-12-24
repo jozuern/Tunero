@@ -68,6 +68,7 @@
 - **Undo** says when a restart or a new sign-in is needed, and the restart notice has a Restart now button.
 - **The throttle check** lists its last ten results and names the PCIe link under load, the power limit and a battery that drains while plugged in.
 - **Tweaks page:** what can help in games comes first, and tweaks Windows blocks on this PC stand together with a button to the right page of Windows Settings.
+- **Check for a new version at start** is on for new installations; you can turn it off in Settings. If you already use Tunero, your setting stays as it is.
 
 ### Fixed
 

@@ -4,8 +4,8 @@ using Optimizer.App.Services;
 namespace Optimizer.App.Tests;
 
 /// <summary>
-/// The settings file's defaults: a first start gets the simpler view of the lists, a file saved by an earlier version
-/// keeps the view it had. Only files in a temp folder are read and written.
+/// The settings file's defaults: a first start gets the simpler view of the lists and the check for a new version, a file
+/// saved by an earlier version keeps what it had. Only files in a temp folder are read and written.
 /// </summary>
 public sealed class AppSettingsTests : IDisposable
 {
@@ -36,9 +36,22 @@ public sealed class AppSettingsTests : IDisposable
         Assert.True(AppSettings.Load(Settings("""{ "MovedPagesSeen": true }""")).MovedPagesSeen);
     }
 
+    [Fact]
+    public void AFirstStartChecksForANewVersion() => Assert.True(AppSettings.Load(Settings(null)).CheckForUpdates);
+
+    /// <summary>The check was off by default before 2.0: a file without the key, or one that cannot be read, never turns it on.</summary>
+    [Theory]
+    [InlineData("""{ "Theme": "Dark" }""")]
+    [InlineData("{ not json")]
+    public void AnExistingFileNeverTurnsTheCheckOn(string json) => Assert.False(AppSettings.Load(Settings(json)).CheckForUpdates);
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void ASavedChoiceStays(bool on) =>
-        Assert.Equal(on, AppSettings.Load(Settings($$"""{ "TechnicalDetails": {{(on ? "true" : "false")}} }""")).TechnicalDetails);
+    public void ASavedChoiceStays(bool on)
+    {
+        var value = on ? "true" : "false";
+        var saved = AppSettings.Load(Settings($$"""{ "TechnicalDetails": {{value}}, "CheckForUpdates": {{value}} }"""));
+        Assert.Equal((on, on), (saved.TechnicalDetails, saved.CheckForUpdates));
+    }
 }

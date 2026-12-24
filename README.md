@@ -76,7 +76,7 @@ The tests apply and undo every catalog tweak made of registry values against a r
 
 ### Privacy
 
-No telemetry, no accounts. The app goes online only for features you start or turn on, such as the update check, a VirusTotal lookup, the DNS benchmark, app installs and updates, the Windows download for install media and the repairs and Windows features on Tools. After an unexpected error it asks whether to open a GitHub bug report filled in with the error details, without your user or computer name; nothing is sent unless you submit it there. Details: [docs/PRIVACY.md](docs/PRIVACY.md).
+No telemetry, no accounts. At start the app asks GitHub whether a new version exists; you can turn that off in Settings. Otherwise it goes online only for features you start or turn on, such as a VirusTotal lookup, the DNS benchmark, app installs and updates, the Windows download for install media and the repairs and Windows features on Tools. After an unexpected error it asks whether to open a GitHub bug report filled in with the error details, without your user or computer name; nothing is sent unless you submit it there. Details: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ### Code signing
 

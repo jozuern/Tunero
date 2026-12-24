@@ -6,7 +6,7 @@ using Wpf.Ui.Controls;
 namespace Optimizer.App.Services;
 
 /// <summary>
-/// The update of this copy: the release check (opt-in at start, or "Check now") and Update now, which replaces the exe
+/// The update of this copy: the release check (at start while it is on in Settings, or "Check now") and Update now, which replaces the exe
 /// after its signature and SHA-256 are checked, or hands the update to winget, Chocolatey or Scoop. It reaches the
 /// window only through <see cref="IShell"/> and the dialogs; the view model shows its state.
 /// </summary>
