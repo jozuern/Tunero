@@ -708,17 +708,17 @@ public class AdvisorCheckTests
     }
 
     [Fact]
-    public void ReadsKernelPowerEventsFromWevtutilXml()
+    public void ReadsKernelPowerEventsFromTheirXml()
     {
         const string xml = """
             <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Kernel-Power'/><EventID>41</EventID><TimeCreated SystemTime='2026-10-01T18:20:05.1234567Z'/></System><EventData><Data Name='BugcheckCode'>0</Data><Data Name='PowerButtonTimestamp'>133912345678901234</Data></EventData></Event>
             <Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Kernel-Power'/><EventID>41</EventID><TimeCreated SystemTime='2026-10-05T09:00:00.0000000Z'/></System><EventData><Data Name='BugcheckCode'>159</Data><Data Name='PowerButtonTimestamp'>0</Data></EventData></Event>
             """;
-        var events = StabilityProbe.Parse(xml);
+        var events = Stability.StabilityReader.Shutdowns(xml.Split('\n').Select(Stability.LoggedEvent.Parse).OfType<Stability.LoggedEvent>());
         Assert.Equal(2, events.Count);
         Assert.Equal((159u, false), (events[0].BugcheckCode, events[0].PowerButton)); // newest first
         Assert.True(events[1].PowerButton);
-        Assert.Empty(StabilityProbe.Parse(""));
+        Assert.Null(Stability.LoggedEvent.Parse(""));
     }
 }
 

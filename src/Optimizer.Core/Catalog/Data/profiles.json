@@ -74,6 +74,11 @@
         "F16.startupPrograms": 1,
         "F17.lowDiskSpace": 2,
         "F22.secureBootCerts": 0,
+        "A.storageErrors": 4,
+        "A.hardwareErrors": 3,
+        "A.problemDevices": 3,
+        "A.driverPolicy": 2,
+        "A.gpuResets": 2,
         "A.raptorlake": 5,
         "A.arrowlake": 2
       }
@@ -129,6 +134,11 @@
         "A.unexpectedRestarts": 3,
         "A.biosAge": 1,
         "F22.secureBootCerts": 0,
+        "A.storageErrors": 4,
+        "A.hardwareErrors": 3,
+        "A.problemDevices": 3,
+        "A.driverPolicy": 2,
+        "A.gpuResets": 2,
         "A.raptorlake": 5,
         "A.arrowlake": 2
       }
@@ -160,6 +170,11 @@
         "F5.basicDisplay": 2,
         "F17.lowDiskSpace": 1,
         "F22.secureBootCerts": 0,
+        "A.storageErrors": 4,
+        "A.hardwareErrors": 3,
+        "A.problemDevices": 3,
+        "A.driverPolicy": 2,
+        "A.gpuResets": 2,
         "A.raptorlake": 5,
         "A.arrowlake": 2
       }
@@ -206,6 +221,11 @@
         "F15.gpuDriverAge": 1,
         "F30.batteryWear": 1,
         "F22.secureBootCerts": 0,
+        "A.storageErrors": 4,
+        "A.hardwareErrors": 3,
+        "A.problemDevices": 3,
+        "A.driverPolicy": 2,
+        "A.gpuResets": 2,
         "A.raptorlake": 5,
         "A.arrowlake": 2
       }

@@ -34,21 +34,48 @@ Jede unerwartete Abschaltung kostet ungespeicherte Arbeit und kann Dateien besch
 :::
 
 ## Wie wir es erkennen
-Wir lesen die Kernel-Power-Ereignisse mit der ID 41 der letzten 30 Tage aus dem System-Protokoll. Enthält das Ereignis einen Stop-Fehlercode (`BugcheckCode`), ist Windows abgestürzt. Ist `PowerButtonTimestamp` gesetzt, wurde der PC durch langes Drücken des Netzschalters ausgeschaltet [1].
+Wir lesen die Kernel-Power-Ereignisse mit der ID 41 der letzten 30 Tage aus dem System-Protokoll und die Absturzberichte von Windows (Ereignis 1001). Enthält das Ereignis einen Stop-Fehlercode (`BugcheckCode`), ist Windows abgestürzt. Ist `PowerButtonTimestamp` gesetzt, wurde der PC durch langes Drücken des Netzschalters ausgeschaltet [1].
 ::: if powerButton
 Mindestens eine dieser Abschaltungen kam vom Netzschalter.
+:::
+::: variant stop,power
+Hat Tunero etwas geändert und liegt davor und danach mindestens eine Woche, zählen wir die Abschaltungen auf beiden Seiten. Die zeitliche Reihenfolge ist ein Hinweis, kein Beweis für die Ursache.
 :::
 
 ## So behebst du es
 ::: variant stop
-1. Schlage den Stop-Fehlercode {{stopCode}} in Microsofts Referenz der Fehlerprüfcodes nach [2]. Dort siehst du, auf welchen Teil des Systems er hinweist.
+::: if meaning_de
+Das sagen die Stop-Codes. Ein Code weist auf einen Teil des PCs hin, er beweist nicht, dass dieser Teil defekt ist:
+
+{{meaning_de}}
+:::
+::: if mixed
+Die Codes weisen auf verschiedene Teile hin. Instabiler RAM kann sich in vielen verschiedenen Codes zeigen, deshalb kommt er zuerst.
+:::
+::: if onlySinceChanges
+1. In der Woche vor deinen letzten Änderungen mit Tunero ({{changesDay}}) hat sich der PC nicht unerwartet abgeschaltet, seitdem schon. Mach sie testweise auf der Seite **Änderungen** rückgängig und beobachte, ob es aufhört.
+:::
+::: if windowsUpdate
+1. In der Woche, bevor es anfing, wurde ein Windows-Update installiert. Helfen die Schritte unten nicht, öffne Einstellungen > Windows Update > **Updateverlauf** > **Updates deinstallieren**. Microsoft rät, vorher deine Windows-Version neu zu installieren (Einstellungen > System > **Wiederherstellung**), und ein entferntes Update kann eine Sicherheitslücke offen lassen [5].
+:::
+::: if bios
 ::: include recoveryKey 3 4
+:::
+::: if steps_de
+{{steps_de}}
+:::
+::: ifnot steps_de
+1. Schlage den Stop-Fehlercode {{stopCode}} in Microsofts Referenz der Fehlerprüfcodes nach [2]. Dort siehst du, auf welchen Teil des Systems er hinweist.
 1. Aktualisiere Grafik-, Chipsatz- und Netzwerktreiber sowie das BIOS.
 1. Schalte Übertaktung und Speicherprofile (XMP oder EXPO) testweise ab. Hören die Abstürze auf, waren diese Einstellungen nicht stabil [1].
 :::
+:::
 ::: variant power
 1. Ist der Strom ausgefallen oder hast du den PC absichtlich mit dem Netzschalter ausgeschaltet, gibt es nichts zu beheben.
-1. Prüfe sonst, ob das Netzteil genug Leistung für die eingebauten Teile hat [1].
+::: if onlySinceChanges
+1. In der Woche vor deinen letzten Änderungen mit Tunero ({{changesDay}}) hat sich der PC nicht unerwartet abgeschaltet, seitdem schon. Mach sie testweise auf der Seite **Änderungen** rückgängig und beobachte, ob es aufhört.
+:::
+1. Prüfe, ob das Netzteil genug Leistung für die eingebauten Teile hat [1].
 ::: include recoveryKey 3 4
 1. Schalte Übertaktung und Speicherprofile (XMP oder EXPO) testweise ab und prüfe die Temperaturen unter Last (Throttling-Test auf der Seite Zustand) [1].
 :::
@@ -68,3 +95,4 @@ Starte den Scan nach ein paar Tagen normaler Nutzung erneut. Es sollten keine ne
 2. https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-code-reference2
 3. https://learn.microsoft.com/de-de/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 4. https://support.microsoft.com/de-de/windows/security/encryption/find-your-bitlocker-recovery-key
+5. https://support.microsoft.com/en-us/windows/how-to-uninstall-a-windows-update-c77b8f9b-e4dc-4e9f-a803-fdec12e59fb0

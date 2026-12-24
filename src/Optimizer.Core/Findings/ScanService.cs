@@ -19,8 +19,10 @@ public sealed record ScanResult(HardwareProfile Profile, IReadOnlyList<Finding> 
 /// <param name="engine">Reads ahead for the tweak detection that follows; null when no detection follows (the report).</param>
 /// <param name="today">Today's date for the age checks (<see cref="FindingEngine"/>); null: the PC's clock.</param>
 /// <param name="leftovers">For the check F21; null: through <paramref name="engine"/>, and unknown without one.</param>
+/// <param name="ownChanges">Tunero's own changes, which the stability checks compare faults with; null: no comparison.</param>
 public sealed class ScanService(CatalogData catalog, IRegistryRoots? registry, Func<IReadOnlyDictionary<string, string>?>? bcd, TweakEngine? engine = null,
-    IEnumerable<TweakDefinition>? tweaks = null, Func<DateTime>? today = null, Checks.LeftoverReads? leftovers = null)
+    IEnumerable<TweakDefinition>? tweaks = null, Func<DateTime>? today = null, Checks.LeftoverReads? leftovers = null,
+    Func<IReadOnlyList<Stability.OwnChange>>? ownChanges = null)
 {
     /// <param name="previous">The last result, after a change made by this app: slow parts no change can affect are reused.</param>
     /// <param name="lastSample">The last finished background CPU sample, reused by a quick rescan after a change.</param>
@@ -32,16 +34,32 @@ public sealed class ScanService(CatalogData catalog, IRegistryRoots? registry, F
         var visible = tweaks?.ToList() ?? [];
         var toolReads = engine?.PrefetchReads(visible, EarlyRead.WithScan);
         Observe(toolReads, "early tool reads");
+        var changes = Task.Run(OwnChanges, ct);
         var scanner = new HardwareScanner(catalog);
         var scanned = await scanner.ScanAsync(progress, ct, previous, waitForBackgroundSample, toolReads, stale).ConfigureAwait(false);
         Observe(engine?.PrefetchReads(visible, EarlyRead.AfterScan), "early NVIDIA reads");
         // A quick rescan after a change reuses the last finished sample.
         if (scanned.Extras is { BackgroundCpu: null } && scanner.PendingBackgroundSample is null && lastSample is { } last)
             scanned = HardwareScanner.WithBackgroundSample(scanned, last);
+        if (ownChanges is not null && scanned.Extras is { } extras) scanned = scanned with { Extras = extras with { OwnChanges = await changes.ConfigureAwait(false) } };
         var step = System.Diagnostics.Stopwatch.StartNew();
         var findings = Evaluate(scanned);
         Log.Debug("scan", "findings evaluated", new { ms = step.ElapsedMilliseconds });
         return new ScanResult(scanned, findings, scanner.PendingBackgroundSample);
+    }
+
+    /// <summary>Read again by every scan, a quick one too: it follows a change. Without them a check only says less.</summary>
+    private IReadOnlyList<Stability.OwnChange>? OwnChanges()
+    {
+        try
+        {
+            return ownChanges?.Invoke();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Warn("scan", $"own changes not read: {ex.Message}");
+            return null;
+        }
     }
 
     public IReadOnlyList<Finding> Evaluate(HardwareProfile profile) =>

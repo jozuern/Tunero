@@ -19,6 +19,7 @@
 - **Protection** on the Overview: virus protection, firewall, User Account Control, missing or paused updates, risky Defender exclusions, the recovery environment, unusual autostart entries and remote control programs.
 - **Known faults:** drivers, BIOS versions and SSD firmware with a fault the maker confirmed, and the version that fixes it.
 - **Memory and graphics card:** installed memory Windows cannot use, and graphics cards whose 8 GB run out where the link or the PC's memory is small.
+- **Stability checks** for crashes and freezes: hardware errors, graphics card resets, drive errors, drivers Windows refuses to load and devices that do not work, read from Windows' own logs.
 
 ### Changed
 
@@ -40,6 +41,8 @@
 - **Benchmark results** say how large the real difference very likely is. Saved comparisons can get another verdict: the old rule was wrong in 1 of 10 cases with three runs.
 - **Leftovers of other tweak tools:** 59 settings are checked instead of one, each with what it does; most go back to the Windows default in one change you can undo.
 - **Hardware checks look closer:** a monitor that is only fast at a low resolution, a laptop charger that is too weak, an NVMe drive that overheats, and many more memory brands. 8 lanes of PCIe 5.0 are no problem anymore.
+- **Unexpected shutdowns** names the stop code in plain words with its steps, and what was installed or changed in the week before.
+- **Cleanup** keeps error reports and crash dumps of the last 30 days, because they explain a crash.
 
 ### Fixed
 

@@ -38,7 +38,8 @@ public sealed class FindingItemViewModel : InspectorItem
         IReadOnlyList<string> effects = goal == DocStore.DefaultGoal ? finding.Effects : [];
         EffectsText = string.Join(", ", effects.Where(e => e != Effect.Prerequisite || finding.Impact is null).Select(e => labels.Get(lang, $"effect.{e}")));
         // Nothing was found where nothing could be read: bars on such a row made it look like the worst result.
-        var rated = finding.Impact is not null && !finding.Critical && finding.Status is not (FindingStatus.Unsupported or FindingStatus.Unknown);
+        // A rating of 0 says nothing the row does not say already, and next to "worth a look" it read as "not important".
+        var rated = finding.Impact is > 0 && !finding.Critical && finding.Status is not (FindingStatus.Unsupported or FindingStatus.Unknown);
         Impact = rated ? Math.Clamp(finding.Impact!.Value, 0, 5) : null;
         ImpactText = Impact is { } i ? Loc.Instance.Format("Impact_Short", i) : "";
         ImpactTooltip = Impact is { } j ? Loc.Instance.Format("Impact_TooltipGoal", labels.Get(lang, $"effect.{goal}"), j) : "";

@@ -8,6 +8,7 @@ using Optimizer.App.ViewModels;
 using Optimizer.App.Views;
 using Optimizer.Core.Apps;
 using Optimizer.Core.Catalog;
+using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.Tests;
 
 namespace Optimizer.App.Tests;
@@ -89,6 +90,7 @@ public sealed partial class AppListFilterTests : IDisposable
         var today = DateTime.Today;
         var page = new AppsViewModel(_app.Host, _app.Services, _app.Dialogs)
         {
+            ReadProblemDevices = () => [],
             ReadDrivers = () =>
             [
                 new DriverRow("Old Graphics", "DISPLAY", "Contoso", "Contoso", "1.0", today.AddYears(-3), "oem1.inf", "PCI\\1"),
@@ -104,6 +106,43 @@ public sealed partial class AppListFilterTests : IDisposable
 
         Assert.Equal(Loc.Instance["Drv_SummaryOk"], AppsViewModel.Summary([], read: true));
         Assert.Null(AppsViewModel.Summary([], read: false));
+    }
+
+    /// <summary>
+    /// A device without a driver has no class and so no row among the drivers: it stands first, once, and the tab does not
+    /// say that all is well. When the device states could not be read, it says neither.
+    /// </summary>
+    [Fact]
+    public async Task DevicesThatDoNotWorkComeFirst()
+    {
+        AppsViewModel Page(Func<IReadOnlyList<ProblemDevice>> problems) => new(_app.Host, _app.Services, _app.Dialogs)
+        {
+            ReadProblemDevices = problems,
+            ReadDrivers = () =>
+            [
+                new DriverRow("Graphics", "DISPLAY", "NVIDIA", "NVIDIA", "1.0", DateTime.Today.AddDays(-10), "oem1.inf", @"PCI\VEN_10DE&DEV_2C02\1"),
+                new DriverRow("Wi-Fi", "NET", "Contoso", "Contoso", "2.0", DateTime.Today.AddDays(-10), "oem2.inf", @"PCI\VEN_8086&DEV_2725\2"),
+            ],
+        };
+        var page = Page(() =>
+        [
+            new ProblemDevice(@"PCI\VEN_8086&DEV_15F3\3", "Ethernet Controller", DeviceUse.Network, 28, "PCI 8086:15F3"),
+            new ProblemDevice(@"PCI\VEN_8086&DEV_2725\2", "Wi-Fi", DeviceUse.Network, 10, "PCI 8086:2725"),
+        ]);
+        await page.LoadDriversAsync();
+        Assert.Equal(["Ethernet Controller (PCI 8086:15F3)", "Wi-Fi", "Graphics"], page.Drivers.Select(d => d.Device));
+        Assert.Equal((Loc.Instance["Drv_GroupProblem"], null), (page.Drivers[0].GroupHeader, page.Drivers[1].GroupHeader));
+        Assert.EndsWith(Loc.Instance.Format("Drv_StateNoDriver", 28), page.Drivers[0].ToString(), StringComparison.Ordinal);
+        Assert.Equal(Loc.Instance.Format("Drv_SummaryProblem", "Ethernet Controller (PCI 8086:15F3), Wi-Fi"), page.DriversSummary);
+
+        var fine = Page(() => []);
+        await fine.LoadDriversAsync();
+        Assert.Equal(Loc.Instance["Drv_SummaryOk"], fine.DriversSummary);
+
+        var unread = Page(() => throw new InvalidOperationException("test"));
+        await unread.LoadDriversAsync();
+        Assert.Equal(2, unread.Drivers.Count);
+        Assert.Null(unread.DriversSummary);
     }
 
     /// <summary>
@@ -198,7 +237,7 @@ public sealed partial class AppListFilterTests : IDisposable
     {
         var host = _app.Host;
         host.CurrentPage = Page.Debloat;
-        var page = new AppsViewModel(host, _app.Services, _app.Dialogs) { ReadDrivers = () => throw new COMException("RPC server unavailable") };
+        var page = new AppsViewModel(host, _app.Services, _app.Dialogs) { ReadProblemDevices = () => [], ReadDrivers = () => throw new COMException("RPC server unavailable") };
 
         await page.LoadDriversAsync();
 

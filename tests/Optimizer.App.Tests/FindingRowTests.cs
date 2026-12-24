@@ -75,6 +75,10 @@ public sealed class FindingRowTests
     {
         var unread = new FindingItemViewModel(Result("F2.edidRefresh", FindingStatus.Unknown, impact: 4), "en");
         Assert.Equal((null, null, ""), (unread.Rating, unread.Impact, unread.ImpactText));
+
+        // "Worth a look, impact 0 of 5" above a page about a crash read as "not important".
+        var once = new FindingItemViewModel(new Finding { Id = "A.unexpectedRestarts", Kind = FindingKind.Advisor, Status = FindingStatus.Info, Variant = "once", Impact = 0, Effects = [Effect.Stability] }, "en");
+        Assert.Equal((null, null, ""), (once.Rating, once.Impact, once.ImpactText));
         Assert.Equal(4, new FindingItemViewModel(Result("F2.edidRefresh", FindingStatus.Problem, impact: 4), "en").Rating);
     }
 

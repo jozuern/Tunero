@@ -6,6 +6,7 @@ using Optimizer.App.Services;
 using Optimizer.Core.Apps;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
+using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.Platform;
 
 namespace Optimizer.App.ViewModels;
@@ -34,6 +35,9 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
 
     /// <summary>Reads the drivers (a WMI query); tests give their own.</summary>
     internal Func<IReadOnlyList<DriverRow>> ReadDrivers { get; init; } = DriverInventory.Read;
+
+    /// <summary>Reads the connected devices that do not work (the same list as the check A.problemDevices); tests give their own.</summary>
+    internal Func<IReadOnlyList<ProblemDevice>> ReadProblemDevices { get; init; } = ProblemDevices.Read;
 
     /// <summary>The goal of the usage profile ("gaming", "everyday", ...), which orders the app categories; null: the catalog's order.</summary>
     internal Func<string?> UsageGoal { get; init; } = () => null;
@@ -171,6 +175,9 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
 
     private IReadOnlyList<DriverRow>? _drivers;
 
+    /// <summary>Null when the device list could not be read: then nothing says that every device works.</summary>
+    private IReadOnlyList<ProblemDevice>? _problemDevices;
+
     /// <summary>Why the drivers could not be read (the rest of the page loaded), or null.</summary>
     private string? _driversFailure;
 
@@ -201,8 +208,23 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
     /// <summary>Reads the drivers and builds their rows, the verdict above them or the reason they could not be read.</summary>
     internal async Task LoadDriversAsync()
     {
+        var problems = ReadProblemDevicesAsync();
         (_drivers, _driversFailure) = await ReadDriversAsync();
+        _problemDevices = await problems;
         ShowDrivers(_drivers);
+    }
+
+    private async Task<IReadOnlyList<ProblemDevice>?> ReadProblemDevicesAsync()
+    {
+        try
+        {
+            return await Task.Run(ReadProblemDevices);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Optimizer.Core.Logging.Log.Warn("apps", $"device states not read: {ex.Message}");
+            return null;
+        }
     }
 
     /// <summary>
@@ -405,6 +427,15 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         var board = Owner.Profile is { } pc ? Optimizer.Core.Docs.CommonParams.SupportPage(pc, CatalogData.Current) : null;
         DriversError = _driversFailure is { } failure ? Loc.Instance.Format("Drv_ReadFailed", failure) : null;
         Drivers.Clear();
+        // First what does not work at all, whatever its class: a device without a driver has none and is in no list below.
+        var problems = _problemDevices ?? [];
+        foreach (var d in problems)
+            Drivers.Add(DriverItem.Of(d) with
+            {
+                GroupHeader = Drivers.Count == 0 ? Loc.Instance["Drv_GroupProblem"] : null,
+                GroupUrl = Drivers.Count == 0 && !string.IsNullOrEmpty(board) ? board : null,
+            });
+        drivers = drivers.Where(d => !problems.Any(p => p.InstanceId.Equals(d.DeviceId, StringComparison.OrdinalIgnoreCase))).ToList();
         var today = DateTime.Today;
         // One link per update source instead of one per driver: most chipset rows lead to the same Intel page. Sources
         // keep the order of their first driver; drivers without a known source come last.
@@ -427,18 +458,18 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
                 first = false;
             }
         }
-        DriversSummary = Summary(Drivers, _driversFailure is null);
+        DriversSummary = Summary(Drivers, _driversFailure is null && _problemDevices is not null);
     }
 
     /// <summary>
-    /// One verdict for the tab (the rule that marks a row old): no graphics, network or audio driver is older than two
-    /// years, or which ones are. Nothing when the drivers could not be read.
+    /// One verdict for the tab: which devices do not work, else which graphics, network or audio drivers are older than two
+    /// years (the rule that marks a row old), else that neither is the case. That last one needs both reads.
     /// </summary>
     internal static string? Summary(IReadOnlyCollection<DriverItem> drivers, bool read)
     {
-        if (!read) return null;
-        var old = drivers.Where(d => d.Old).Select(d => d.Device).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        return old.Count == 0 ? Loc.Instance["Drv_SummaryOk"] : Loc.Instance.Format("Drv_SummaryOld", string.Join(", ", old));
+        static string? Names(string key, IEnumerable<DriverItem> rows) =>
+            rows.Select(d => d.Device).Distinct(StringComparer.OrdinalIgnoreCase).ToList() is { Count: > 0 } names ? Loc.Instance.Format(key, string.Join(", ", names)) : null;
+        return Names("Drv_SummaryProblem", drivers.Where(d => d.IsProblem)) ?? (!read ? null : Names("Drv_SummaryOld", drivers.Where(d => d.Old)) ?? Loc.Instance["Drv_SummaryOk"]);
     }
 
     /// <summary>Who the update link leads to, for the group heading.</summary>

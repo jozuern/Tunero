@@ -1,0 +1,403 @@
+using Optimizer.Core.Backup;
+using Optimizer.Core.Catalog;
+using Optimizer.Core.Docs;
+using Optimizer.Core.Findings;
+using Optimizer.Core.Findings.Checks;
+using Optimizer.Core.Hardware;
+using Optimizer.Core.Hardware.Probes;
+using Optimizer.Core.Stability;
+using static Optimizer.Core.Tests.FindingAssert;
+
+namespace Optimizer.Core.Tests;
+
+/// <summary>What the event logs and the device manager say, judged: when it is a note, when a problem, and what the page says to it.</summary>
+public class StabilityCheckTests
+{
+    /// <summary>Noon of a day some days ago, local time: the rules count per day of the user's calendar.</summary>
+    private static DateTime Day(int daysAgo, double minutes = 0) => DateTime.Today.AddDays(-daysAgo).AddHours(12).AddMinutes(minutes).ToUniversalTime();
+
+    private static readonly StabilityData Quiet = new()
+    {
+        Since = DateTime.UtcNow.AddDays(-30), HardwareErrors = [], GraphicsEvents = [], DriveEvents = [], ProgramFaults = [], RefusedDrivers = [], Changes = [],
+    };
+
+    private static HardwareProfile Pc(StabilityData? data, IReadOnlyList<UnexpectedShutdown>? shutdowns = null, IReadOnlyList<OwnChange>? changes = null, IReadOnlyList<ProblemDevice>? devices = null) => new()
+    {
+        Os = TestData.Os(),
+        Extras = new HardwareExtras { Stability = data, UnexpectedShutdowns = shutdowns ?? [], OwnChanges = changes, ProblemDevices = devices },
+        Storage = new StorageInfo(
+            [new PhysicalDisk(0, "Samsung SSD 990 PRO", DiskMedia.Ssd, DiskBus.Nvme, 1_000_000_000_000, DiskHealthStatus.Healthy, false), new PhysicalDisk(1, "USB stick", DiskMedia.Ssd, DiskBus.Usb, 64_000_000_000, DiskHealthStatus.Healthy, false)],
+            [new Volume(@"C:\", "", 900_000_000_000, 500_000_000_000, 0, true), new Volume(@"E:\", "", 60_000_000_000, 1, 1, false)]),
+    };
+
+    private static Finding Check(IFindingCheck check, HardwareProfile pc)
+    {
+        var f = One(check, pc);
+        AssertRenders(f);
+        Assert.Equal([Effect.Stability], f.Effects.Count == 0 ? [Effect.Stability] : f.Effects); // never part of the gaming score
+        return f;
+    }
+
+    private static string Page(Finding f, string lang = "en") => DocStore.RenderFinding(DocStore.Get(f.Id, lang)!, f, Labels.Current);
+
+    public static TheoryData<IFindingCheck> LogChecks() => [new HardwareErrorCheck(), new GraphicsResetCheck(), new StorageErrorCheck(), new DriverPolicyCheck()];
+
+    [Theory]
+    [MemberData(nameof(LogChecks))]
+    public void AnUnreadLogIsUnknownAndAQuietOnePasses(IFindingCheck check)
+    {
+        Assert.Equal(FindingStatus.Unknown, Check(check, Pc(null)).Status);
+        Assert.Equal(FindingStatus.Unknown, Check(check, Pc(new StabilityData())).Status);
+        Assert.Equal(FindingStatus.Unknown, Check(check, new HardwareProfile { Os = TestData.Os() }).Status);
+        var quiet = Check(check, Pc(Quiet));
+        Assert.Equal((FindingStatus.Ok, null), (quiet.Status, quiet.Variant));
+    }
+
+    // ---------------- hardware errors ----------------
+
+    private static HardwareError Error(HardwarePart part, int daysAgo, bool fatal = false, PciErrorDevice? device = null, double minutes = 0) => new(Day(daysAgo, minutes), part, fatal, device);
+
+    [Fact]
+    public void CorrectedErrorsCountFatalOnesDoNotHaveTo()
+    {
+        Finding Of(IReadOnlyList<UnexpectedShutdown>? shutdowns, params HardwareError[] errors) => Check(new HardwareErrorCheck(), Pc(Quiet with { HardwareErrors = errors }, shutdowns));
+        Assert.Equal((FindingStatus.Problem, "processor", "yes"), (Of(null, Error(HardwarePart.Processor, 3, fatal: true)) is var f ? (f.Status, f.Variant, f.Params["fatal"]) : default));
+        var one = Of(null, Error(HardwarePart.Memory, 3));
+        Assert.Equal((FindingStatus.Info, "memory", 1), (one.Status, one.Variant, one.Impact));
+        Assert.Contains("reported an error", Page(one), StringComparison.Ordinal);
+        Assert.Equal(FindingStatus.Info, Of(null, Error(HardwarePart.Processor, 3), Error(HardwarePart.Processor, 9)).Status);
+        Assert.Equal(FindingStatus.Problem, Of(null, Error(HardwarePart.Processor, 3), Error(HardwarePart.Processor, 9), Error(HardwarePart.Processor, 12)).Status);
+        // One on the day the PC went off says more.
+        Assert.Equal(FindingStatus.Problem, Of([new UnexpectedShutdown(Day(3, 200), 0, false)], Error(HardwarePart.Processor, 3)).Status);
+        Assert.Equal(FindingStatus.Info, Of([new UnexpectedShutdown(Day(5), 0, false)], Error(HardwarePart.Processor, 3)).Status);
+    }
+
+    [Fact]
+    public void PciExpressErrorsNeedManyOrACompanion()
+    {
+        var card = new PciErrorDevice("1022:1483", "PCI Express Root Port", ["GeForce RTX 5080"], PciUse.Graphics);
+        HardwareError[] Errors(int perDay) => Enumerable.Range(0, perDay).Select(i => Error(HardwarePart.PciExpress, 2, device: card, minutes: i)).ToArray();
+        var few = Check(new HardwareErrorCheck(), Pc(Quiet with { HardwareErrors = Errors(9) }));
+        Assert.Equal((FindingStatus.Ok, "yes"), (few.Status, few.Params["few"]));
+        var many = Check(new HardwareErrorCheck(), Pc(Quiet with { HardwareErrors = Errors(10) }));
+        Assert.Equal((FindingStatus.Info, "pcie", "GeForce RTX 5080"), (many.Status, many.Variant, many.Params["device"]));
+        var both = Check(new HardwareErrorCheck(), Pc(Quiet with { HardwareErrors = Errors(10), GraphicsEvents = [new GraphicsEvent(Day(8), GraphicsEventKind.Reset, "nvlddmkm", "4101")] }));
+        Assert.Equal(FindingStatus.Problem, both.Status);
+    }
+
+    // ---------------- graphics ----------------
+
+    private static GraphicsEvent Reset(int daysAgo, double minutes = 0, GraphicsEventKind kind = GraphicsEventKind.Reset) => new(Day(daysAgo, minutes), kind, "nvlddmkm", "4101");
+
+    [Fact]
+    public void OneResetIsANoteRepeatedOnesAProblem()
+    {
+        Finding Of(params GraphicsEvent[] events) => Check(new GraphicsResetCheck(), Pc(Quiet with { GraphicsEvents = events }));
+        var one = Of(Reset(3), Reset(3, 0.5, GraphicsEventKind.DriverError), Reset(3, 1.5, GraphicsEventKind.EngineTimeout));
+        Assert.Equal((FindingStatus.Info, "resets", "1"), (one.Status, one.Variant, one.Params["count"]));
+        Assert.Equal(FindingStatus.Info, Of(Reset(3), Reset(9)).Status);
+        Assert.Equal(FindingStatus.Problem, Of(Reset(3), Reset(3, 60)).Status);
+        Assert.Equal(FindingStatus.Problem, Of(Reset(3), Reset(9), Reset(20)).Status);
+        // What the user asked for says that the screen was black, not that Windows had to act.
+        Assert.Equal(FindingStatus.Ok, Of(Reset(3, 0, GraphicsEventKind.ReportedByUser)).Status);
+    }
+
+    /// <summary>NVIDIA does not say what its events mean: a single one passes, many stay a note, and together with a crash they count.</summary>
+    [Fact]
+    public void TheDriversOwnErrorsAloneAreNeverAProblem()
+    {
+        GraphicsEvent[] errors = [.. Enumerable.Range(1, 9).Select(d => Reset(d, 0, GraphicsEventKind.DriverError))];
+        Finding Of(StabilityData data, IReadOnlyList<UnexpectedShutdown>? shutdowns = null) => Check(new GraphicsResetCheck(), Pc(data, shutdowns));
+        Assert.Equal(FindingStatus.Ok, Of(Quiet with { GraphicsEvents = errors[..1] }).Status);
+        var many = Of(Quiet with { GraphicsEvents = errors });
+        Assert.Equal((FindingStatus.Info, "driverErrors"), (many.Status, many.Variant));
+        var crash = Of(Quiet with { GraphicsEvents = errors[..1], ProgramFaults = [new ProgramFault(Day(1, 1), "Game.exe", false)] });
+        Assert.Equal((FindingStatus.Info, "resets"), (crash.Status, crash.Variant));
+        Assert.Equal(FindingStatus.Problem, Of(Quiet with { GraphicsEvents = errors[..1] }, [new UnexpectedShutdown(Day(1, 3), 0, false)]).Status);
+    }
+
+    [Fact]
+    public void TheDriverIsASuspectOnlyWhenItWasQuietBefore()
+    {
+        SystemChange driver = new(Day(10), SystemChangeKind.DriverInstall, "GeForce RTX 5080", "616.02", true);
+        Finding Of(DateTime? since, params GraphicsEvent[] events) => Check(new GraphicsResetCheck(), Pc(Quiet with { Since = since, GraphicsEvents = events, Changes = [driver] }));
+        var after = Of(Quiet.Since, Reset(2), Reset(5), Reset(8));
+        Assert.Contains("It began after the graphics driver of", Page(after), StringComparison.Ordinal);
+        Assert.Contains("Das ist ein Hinweis, kein Beweis", Page(after, "de"), StringComparison.Ordinal);
+        Assert.Contains(after.Facts, f => f.LabelKey == "fact.gpuDriverInstalled" && f.Value.StartsWith("GeForce RTX 5080 616.02, ", StringComparison.Ordinal));
+        Assert.Empty(Of(Quiet.Since, Reset(2), Reset(15)).Params["sinceDriver"]);
+        Assert.Empty(Of(Day(12), Reset(2)).Params["sinceDriver"]); // the log began two days before the driver
+    }
+
+    // ---------------- drives ----------------
+
+    [Fact]
+    public void ABadSectorCountsOnceOnADriveInsideThePc()
+    {
+        Finding Of(params DriveEvent[] events) => Check(new StorageErrorCheck(), Pc(Quiet with { DriveEvents = events }));
+        var inside = Of(new DriveEvent(Day(3), DriveEventKind.BadBlock, 0));
+        Assert.Equal((FindingStatus.Problem, "defect", 4, "Samsung SSD 990 PRO"), (inside.Status, inside.Variant, inside.Impact, inside.Params["disk"]));
+        Assert.Equal((FindingStatus.Info, "defect"), (Of(new DriveEvent(Day(3), DriveEventKind.BadBlock, 1)) is var usb ? (usb.Status, usb.Variant) : default));
+        Assert.Equal((FindingStatus.Info, "7"), (Of(new DriveEvent(Day(3), DriveEventKind.HardwareFailure, 7)) is var gone ? (gone.Status, gone.Params["disk"]) : default));
+        var damage = Of(new DriveEvent(Day(3), DriveEventKind.FileSystemDamage, null, "C:"));
+        Assert.Equal((FindingStatus.Problem, "fileSystem"), (damage.Status, damage.Variant));
+        Assert.Contains("chkdsk C: /scan", Page(damage), StringComparison.Ordinal);
+        Assert.Equal(FindingStatus.Info, Of(new DriveEvent(Day(3), DriveEventKind.FileSystemDamage, null, "E:")).Status);
+        // A volume that is gone cannot be checked, and a paging error is also written without any harm.
+        Assert.Equal(FindingStatus.Ok, Of(new DriveEvent(Day(3), DriveEventKind.FileSystemDamage, null, "X:"), new DriveEvent(Day(3), DriveEventKind.PagingError, 0), new DriveEvent(Day(3), DriveEventKind.FileSystemScan, null, "C:")).Status);
+    }
+
+    [Fact]
+    public void LateAnswersCountWhenTheyRepeat()
+    {
+        Finding Of(IReadOnlyList<UnexpectedShutdown>? shutdowns, params DriveEvent[] events) => Check(new StorageErrorCheck(), Pc(Quiet with { DriveEvents = events }, shutdowns));
+        DriveEvent Late(DriveEventKind kind, int daysAgo, double minutes = 0, int? disk = 0) => new(Day(daysAgo, minutes), kind, kind == DriveEventKind.Retry ? disk : null);
+        // One hiccup writes a reset and a retry in the same second (seen on a real PC): it passes, and the page says so.
+        var once = Of(null, Late(DriveEventKind.ControllerReset, 3), Late(DriveEventKind.Retry, 3));
+        Assert.Equal((FindingStatus.Ok, "yes"), (once.Status, once.Params["few"]));
+        Assert.Equal((FindingStatus.Info, "timeouts"), (Of(null, Late(DriveEventKind.ControllerReset, 3), Late(DriveEventKind.ControllerReset, 9)) is var two ? (two.Status, two.Variant) : default));
+        Assert.Equal(FindingStatus.Problem, Of(null, Late(DriveEventKind.ControllerReset, 3), Late(DriveEventKind.ControllerReset, 3, 30)).Status);
+        Assert.Equal(FindingStatus.Problem, Of(null, [.. Enumerable.Range(1, 5).Select(d => Late(DriveEventKind.Retry, d))]).Status);
+        Assert.Equal(FindingStatus.Info, Of(null, [.. Enumerable.Range(1, 5).Select(m => Late(DriveEventKind.Retry, 2, m * 5))]).Status);
+        Assert.Equal(FindingStatus.Ok, Of(null, [.. Enumerable.Range(1, 9).Select(d => Late(DriveEventKind.Retry, d, disk: 1))]).Status); // a USB stick
+        Assert.Equal((FindingStatus.Problem, "yes"), (Of([new UnexpectedShutdown(Day(3, 2), 0, false)], Late(DriveEventKind.Retry, 3)) is var off ? (off.Status, off.Params["beforeShutdown"]) : default));
+    }
+
+    // ---------------- drivers and devices ----------------
+
+    [Fact]
+    public void ABlockedDriverIsAProblemOneThatWillBeANote()
+    {
+        Finding Of(params RefusedDriver[] drivers) => Check(new DriverPolicyCheck(), Pc(Quiet with { RefusedDrivers = drivers, PolicyStage = DriverPolicyStage.Evaluation }));
+        RefusedDriver D(DriverRefusal r, string file = "Old.sys", int daysAgo = 2) => new(Day(daysAgo), file, "Old wheel", r);
+        Assert.Equal((FindingStatus.Info, "later"), (Of(D(DriverRefusal.WouldBlock), D(DriverRefusal.WouldBlock, daysAgo: 5)) is var later ? (later.Status, later.Variant) : default));
+        // First noted, then blocked: the newest entry of the driver counts.
+        var blocked = Of(D(DriverRefusal.Blocked), D(DriverRefusal.WouldBlock, daysAgo: 20), D(DriverRefusal.Vulnerable, "Ring0.sys"));
+        Assert.Equal((FindingStatus.Problem, "blocked", "Old.sys", "1"), (blocked.Status, blocked.Variant, blocked.Params["names"], blocked.Params["drivers"]));
+        Assert.Equal(3, blocked.Facts.Count); // two drivers and the stage
+        Assert.Equal((FindingStatus.Info, "vulnerable"), (Of(D(DriverRefusal.Vulnerable)) is var hole ? (hole.Status, hole.Variant) : default));
+    }
+
+    private static ProblemDevice Device(string id, string? name, DeviceUse use, int code) => new(id, name, use, code, ProblemDevices.IdsOf(id));
+
+    [Fact]
+    public void DevicesEverybodyNeedsAreAProblemTheRestANote()
+    {
+        Finding Of(params ProblemDevice[] devices) => Check(new ProblemDeviceCheck(), Pc(Quiet, devices: devices));
+        Assert.Equal(FindingStatus.Unknown, Check(new ProblemDeviceCheck(), Pc(Quiet)).Status);
+        Assert.Equal(FindingStatus.Ok, Of().Status);
+        var network = Of(Device(@"PCI\VEN_8086&DEV_15F3&SUBSYS_1\3&1", "Ethernet Controller", DeviceUse.Network, 28), Device(@"ACPI\AMDI0052\0", null, DeviceUse.Other, 28));
+        Assert.Equal((FindingStatus.Problem, "noDriver", "Ethernet Controller (PCI 8086:15F3), +1", "2"), (network.Status, network.Variant, network.Params["names"], network.Params["count"]));
+        Assert.Contains("Ethernet Controller (PCI 8086:15F3): kein Treiber installiert (Code 28)", Page(network, "de"), StringComparison.Ordinal);
+        Assert.Contains("ACPI AMDI0052: no driver installed (code 28)", Page(network), StringComparison.Ordinal);
+        Assert.Equal((FindingStatus.Info, "failed"), (Of(Device(@"ACPI\X\0", "Board device", DeviceUse.Other, 10)) is var other ? (other.Status, other.Variant) : default));
+        var virtualSound = Of(Device(@"ROOT\MEDIA\0000", "Virtual sound card", DeviceUse.Sound, 39));
+        Assert.Equal((FindingStatus.Info, "yes"), (virtualSound.Status, virtualSound.Params["virtual"]));
+        Assert.Contains("code 43", Page(Of(Device(@"USB\VID_0BDA&PID_8771\1", "Bluetooth stick", DeviceUse.Bluetooth, 43))), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(22, false)] // turned off on purpose
+    [InlineData(45, false)] // not connected
+    [InlineData(14, false)] // waits for a restart
+    [InlineData(0, false)]
+    [InlineData(28, true)]
+    [InlineData(43, true)]
+    [InlineData(52, true)]
+    public void OnlyFaultsAreListed(int code, bool fault) => Assert.Equal(fault, ProblemDevices.IsFault(code));
+
+    [Theory]
+    [InlineData(null, @"PCI\VEN_8086&DEV_15F3&CC_0200", DeviceUse.Network)]
+    [InlineData(null, @"PCI\CC_0403", DeviceUse.Sound)]
+    [InlineData(null, @"PCI\VEN_1022&CC_1080", DeviceUse.Other)]
+    [InlineData(null, @"USB\Class_e0&SubClass_01&Prot_01", DeviceUse.Bluetooth)]
+    [InlineData(null, @"ACPI\AMDI0052", DeviceUse.Other)]
+    [InlineData("4d36e96c-e325-11ce-bfc1-08002be10318", @"USB\VID_1234&PID_5678", DeviceUse.Sound)]
+    public void ADeviceWithoutADriverIsKnownByItsBusClass(string? setupClass, string id, DeviceUse use) =>
+        Assert.Equal(use, ProblemDevices.UseOf(setupClass is null ? null : new Guid(setupClass), [id]));
+
+    [Theory]
+    [InlineData(@"PCI\VEN_8086&DEV_15F3&SUBSYS_87D21043&REV_03\3&11583659&0&FE", "PCI 8086:15F3")]
+    [InlineData(@"USB\VID_0bda&PID_8771\00E04C239987", "USB 0BDA:8771")]
+    [InlineData(@"HDAUDIO\FUNC_01&VEN_10EC&DEV_0897&SUBSYS_1\5&1", "HDAUDIO 10EC:0897")]
+    [InlineData(@"ROOT\MEDIA\0000", null)]
+    public void DevicesAreIdentifiedByMakerAndNumber(string id, string? ids) => Assert.Equal(ids, ProblemDevices.IdsOf(id));
+
+    // ---------------- Stop codes ----------------
+
+    private static UnexpectedShutdown Stop(uint code, int daysAgo) => new(Day(daysAgo), code, false);
+
+    [Fact]
+    public void EveryStopCodeIsNamedAndTheStepsFitTheArea()
+    {
+        var graphics = Check(new UnexpectedRestartCheck(), Pc(Quiet, [Stop(0x116, 1), Stop(0x116, 4), Stop(0x119, 9)]));
+        Assert.Equal(["0x00000116 VIDEO_TDR_FAILURE", "0x00000119 VIDEO_SCHEDULER_INTERNAL_ERROR"],
+            graphics.Facts.Where(f => f.LabelKey == "fact.stopCode").Select(f => Labels.Current.Value("en", f.Value).Split(',')[0]));
+        var page = Page(graphics);
+        Assert.Contains("VIDEO_TDR_FAILURE, 2 times, last on", page, StringComparison.Ordinal);
+        Assert.Contains("1. Install the latest graphics driver", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("point to different parts", page, StringComparison.Ordinal);
+        Assert.Contains("1. Installiere den neuesten Grafiktreiber", Page(graphics, "de"), StringComparison.Ordinal);
+
+        // Codes of different parts: the memory first.
+        var mixed = Page(Check(new UnexpectedRestartCheck(), Pc(Quiet, [Stop(0x116, 1), Stop(0x7A, 4)])));
+        Assert.Contains("point to different parts", mixed, StringComparison.Ordinal);
+        Assert.True(mixed.IndexOf("memory profile", StringComparison.Ordinal) < mixed.IndexOf("mdsched.exe", StringComparison.Ordinal));
+
+        // A code the table does not know keeps the general steps.
+        var unknown = Page(Check(new UnexpectedRestartCheck(), Pc(Quiet, [Stop(0xDEAD, 1)])));
+        Assert.Contains("Look up the Stop error code 0x0000DEAD", unknown, StringComparison.Ordinal);
+        Assert.DoesNotContain("What the Stop codes say", unknown, StringComparison.Ordinal);
+    }
+
+    /// <summary>A long press of the power button that Windows stored as a Stop code is the user's own action.</summary>
+    [Fact]
+    public void TheHeldPowerButtonIsNoCrash() =>
+        Assert.Equal((FindingStatus.Ok, "once"), (Check(new UnexpectedRestartCheck(), Pc(Quiet, [new UnexpectedShutdown(Day(2), 0x1C8, true)])) is var f ? (f.Status, f.Variant) : default));
+
+    [Fact]
+    public void ShutdownsAreCountedBeforeAndSinceTheLastChanges()
+    {
+        OwnChange Changed(int daysAgo) => new(Day(daysAgo), "x", false);
+        Finding Of(IReadOnlyList<OwnChange>? changes, params UnexpectedShutdown[] events) => Check(new UnexpectedRestartCheck(), Pc(Quiet, events, changes));
+        string? Compared(Finding f) => f.Facts.FirstOrDefault(x => x.LabelKey == "fact.sinceOwnChanges") is { } fact ? Labels.Current.Value("en", fact.Value) : null;
+
+        var since = Of([Changed(12)], Stop(0x116, 2), Stop(0x116, 5));
+        Assert.Matches(@"^0 in the 1[78] days before \d{4}-\d\d-\d\d, 2 in the 1[12] days since$", Compared(since)!);
+        Assert.Contains("Undo them on the **Changes** page as a test", Page(since), StringComparison.Ordinal);
+        // It happened before too: the numbers, no advice to undo.
+        var before = Of([Changed(12)], Stop(0x116, 2), Stop(0x116, 20));
+        Assert.StartsWith("1 in the", Compared(before), StringComparison.Ordinal);
+        Assert.DoesNotContain("Undo them", Page(before), StringComparison.Ordinal);
+        // Too short to say anything: changed three days ago, or no change, or a log that began last week.
+        Assert.Null(Compared(Of([Changed(3), Changed(12)], Stop(0x116, 2))));
+        Assert.Null(Compared(Of([], Stop(0x116, 2))));
+        Assert.Null(BeforeAndAfter.Compare([Day(2)], [Changed(12)], Day(14), DateTime.UtcNow));
+        Assert.Null(BeforeAndAfter.Compare([Day(2)], [Changed(12)], null, DateTime.UtcNow));
+    }
+
+    [Fact]
+    public void AnUpdateIsNamedOnlyWhenItWasQuietBefore()
+    {
+        var data = Quiet with { Changes = [new SystemChange(Day(8), SystemChangeKind.WindowsUpdate, "2026-12 Update (KB5143899)", "KB5143899"), new SystemChange(Day(25), SystemChangeKind.WindowsUpdate, "Old update", "KB1")] };
+        var began = Check(new UnexpectedRestartCheck(), Pc(data, [Stop(0x116, 2), Stop(0x116, 6)]));
+        Assert.Contains(began.Facts, f => f.LabelKey == "fact.installedBefore" && f.Value.Contains("KB5143899", StringComparison.Ordinal));
+        Assert.DoesNotContain(began.Facts, f => f.Value.Contains("Old update", StringComparison.Ordinal));
+        Assert.Contains("Uninstall updates", Page(began), StringComparison.Ordinal);
+        // The log begins right before the first shutdown: nobody knows whether it was quiet.
+        Assert.DoesNotContain(Check(new UnexpectedRestartCheck(), Pc(data with { Since = Day(10) }, [Stop(0x116, 2), Stop(0x116, 6)])).Facts, f => f.LabelKey == "fact.installedBefore");
+    }
+
+    /// <summary>An ignored result shows again when it reaches a worse step: a worse kind of fault, or one more driver or device.</summary>
+    [Fact]
+    public void AWorseFaultIsAWorseStep()
+    {
+        int? Drive(params DriveEvent[] events) => Check(new StorageErrorCheck(), Pc(Quiet with { DriveEvents = events })).Severity;
+        var late = Enumerable.Range(1, 5).Select(d => new DriveEvent(Day(d), DriveEventKind.Retry, 0)).ToArray();
+        Assert.True(Drive(late) < Drive(new DriveEvent(Day(1), DriveEventKind.FileSystemDamage, null, "C:")));
+        Assert.True(Drive(new DriveEvent(Day(1), DriveEventKind.FileSystemDamage, null, "C:")) < Drive(new DriveEvent(Day(1), DriveEventKind.BadBlock, 0)));
+        Assert.Null(Drive());
+
+        int? Devices(params ProblemDevice[] devices) => Check(new ProblemDeviceCheck(), Pc(Quiet, devices: devices)).Severity;
+        var wifi = Device(@"PCI\VEN_8086&DEV_2725\1", "Wi-Fi", DeviceUse.Network, 10);
+        Assert.True(Devices(wifi) < Devices(wifi, Device(@"PCI\VEN_8086&DEV_15F3\2", "Ethernet", DeviceUse.Network, 28)));
+
+        int? Hardware(bool fatal) => Check(new HardwareErrorCheck(), Pc(Quiet with { HardwareErrors = [.. Enumerable.Range(1, 4).Select(d => Error(HardwarePart.Processor, d)), Error(HardwarePart.Processor, 9, fatal)] })).Severity;
+        Assert.True(Hardware(fatal: false) < Hardware(fatal: true));
+        Assert.True(Check(new UnexpectedRestartCheck(), Pc(Quiet, [new UnexpectedShutdown(Day(1), 0, false), new UnexpectedShutdown(Day(2), 0, false)])).Severity
+                    < Check(new UnexpectedRestartCheck(), Pc(Quiet, [Stop(0x116, 1)])).Severity);
+    }
+
+    // ---------------- the table of Stop codes ----------------
+
+    [Fact]
+    public void TheStopCodeTableIsComplete()
+    {
+        var table = CatalogData.Current.StopCodes;
+        Assert.Equal(table.Codes.Count, table.Codes.Select(c => c.Number).Distinct().Count());
+        Assert.Equal(table.Steps.Count, table.Steps.Select(s => s.Id).Distinct().Count());
+        foreach (var c in table.Codes)
+        {
+            Assert.Equal(c.Code, StopCodeCatalog.Format(c.Number));
+            Assert.Matches("^[A-Z0-9_]+$", c.Name);
+            Assert.All(DocStore.Languages, lang => Assert.True(c.Text.GetValueOrDefault(lang) is { Length: > 20 }, $"{c.Code} {lang}"));
+            Assert.NotEmpty(c.Steps);
+            Assert.StartsWith("https://learn.microsoft.com/", c.Source, StringComparison.Ordinal);
+        }
+        // Every step that is used exists, and every step is used.
+        Assert.Equal(table.Steps.Select(s => s.Id).Order(), table.Codes.SelectMany(c => c.Steps).Concat(table.MixedSteps).Distinct().Order());
+        Assert.All(table.Steps, s => Assert.All(DocStore.Languages, lang => Assert.True(s.Text.GetValueOrDefault(lang) is { Length: > 20 }, $"{s.Id} {lang}")));
+        Assert.All(table.Steps, s => Assert.Equal(s.Text["en"].Contains("BIOS", StringComparison.Ordinal) || s.Id == "overclockOff", s.Bios));
+        Assert.Contains(table.Codes, c => c.Number == StopCodeCatalog.PowerButtonHeld);
+    }
+
+    /// <summary>Typography and the German "du", as the pages have them: these texts are shown on a page.</summary>
+    [Fact]
+    public void TheStopCodeTextsFollowThePagesRules()
+    {
+        var table = CatalogData.Current.StopCodes;
+        var texts = table.Codes.SelectMany(c => c.Text).Concat(table.Steps.SelectMany(s => s.Text)).ToList();
+        Assert.All(texts, t => Assert.DoesNotMatch("[\u2013\u2014\u2022\u00B7\u2026]", t.Value));
+        Assert.All(texts.Where(t => t.Key == "de"), t => Assert.DoesNotMatch(@"\bIhr(e|en|em|er|es)?\b|\bIhnen\b", t.Value));
+    }
+
+    // ---------------- own changes and the timeline ----------------
+
+    [Fact]
+    public void OwnChangesComeFromTheBackupsWithTheUndoneOnes()
+    {
+        var folder = Directory.CreateTempSubdirectory("tunero-test").FullName;
+        try
+        {
+            var store = new BackupStore(folder, secure: false);
+            TweakBackup B(string id, int daysAgo, bool applied = true) => new()
+            {
+                TweakId = id, Created = Day(daysAgo), LastApplied = Day(daysAgo),
+                Entries = [new BackupEntry { TargetKey = "k", Description = "d", Original = Optimizer.Core.Actions.StoredValue.Missing, Applied = applied ? new Optimizer.Core.Actions.StoredValue(true, "dword", "1") : null }],
+            };
+            foreach (var b in new[] { B("active", 3), B("undone", 5), B("failed", 4, applied: false), B("old", 60), B(Tweaks.ReapplyTask.TweakId, 2) }) store.Save(b);
+            store.Archive("undone");
+            store.Archive("failed");
+            var changes = OwnChanges.Read(store);
+            Assert.Equal([("undone", true), ("active", false), ("undone", false)], changes.Select(c => (c.TweakId, c.Undone)));
+            Assert.Equal(Day(3), changes[1].Time);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TheTimelineCollapsesADayAndMarksWhatWasClose()
+    {
+        var data = Quiet with
+        {
+            ProgramFaults = [new ProgramFault(Day(2, 30), "Game.exe", false), new ProgramFault(Day(2, 10), "Game.exe", false), new ProgramFault(Day(2), "Other.exe", true), new ProgramFault(Day(4), "Game.exe", false)],
+            GraphicsEvents = [Reset(2, 29), Reset(2, 29.5, GraphicsEventKind.DriverError)],
+            DriveEvents = [new DriveEvent(Day(4), DriveEventKind.PagingError, 0), new DriveEvent(Day(4), DriveEventKind.Retry, 0)],
+            Changes = [new SystemChange(Day(3), SystemChangeKind.WindowsUpdate, "Update", "KB1")],
+            RefusedDrivers = null,
+        };
+        var timeline = StabilityTimeline.Build(Pc(data, [new UnexpectedShutdown(Day(2, 40), 0x116, false)], [new OwnChange(Day(3, 5), "gaming.mode", false)]).Extras)!;
+        Assert.Equal([2, 3, 4], timeline.Days.Select(d => (DateTime.Today - d.Date).Days));
+        var newest = timeline.Days[0].Entries;
+        Assert.Equal([(StabilityKind.StopError, null, 1), (StabilityKind.ProgramCrash, "Game.exe", 2), (StabilityKind.GraphicsReset, "nvlddmkm", 1), (StabilityKind.ProgramHang, "Other.exe", 1)],
+            newest.Select(e => (e.Kind, e.Subject, e.Count)));
+        Assert.Equal([false, true, true, false], newest.Select(e => e.CloseToShutdown));
+        Assert.Equal("0x00000116", newest[0].Code);
+        Assert.Equal([StabilityKind.TuneroChange, StabilityKind.WindowsUpdate], timeline.Days[1].Entries.Select(e => e.Kind));
+        Assert.All(timeline.Days[1].Entries, e => Assert.True(e.IsChange && !e.CloseToShutdown));
+        Assert.Equal((4, 1), (timeline.Count(StabilityKind.ProgramCrash, StabilityKind.ProgramHang), timeline.Count(StabilityKind.DriveError)));
+        // "Not read" is said, so that a missing line does not read as "nothing happened".
+        Assert.Equal([StabilityKind.DriverBlocked], timeline.Unread);
+        Assert.Null(StabilityTimeline.Build(new HardwareExtras()));
+    }
+
+    [Fact]
+    public void EveryKindOfTheTimelineHasWords()
+    {
+        foreach (var kind in Enum.GetValues<StabilityKind>())
+            Assert.All(DocStore.Languages, lang => Assert.True(Labels.Current.Has(lang, new StabilityEntry(DateTime.UtcNow, kind, null, null, 1).LabelKey), $"{lang} {kind}"));
+    }
+}

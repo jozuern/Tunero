@@ -171,6 +171,27 @@ public sealed record DriverItem(string Device, string ClassText, string Provider
 
     public string? GroupUrl { get; init; }
 
+    /// <summary>The device does not work: its state stands where a driver's age does, in the same caution color.</summary>
+    public bool IsProblem { get; init; }
+
+    /// <summary>The row of a device that does not work: what it is, and the state with Device Manager's code.</summary>
+    public static DriverItem Of(Optimizer.Core.Hardware.Probes.ProblemDevice d) => new(d.DisplayName, d.Use switch
+    {
+        Optimizer.Core.Hardware.Probes.DeviceUse.Graphics => Loc.Instance["DrvClass_DISPLAY"],
+        Optimizer.Core.Hardware.Probes.DeviceUse.Network => Loc.Instance["DrvClass_NET"],
+        Optimizer.Core.Hardware.Probes.DeviceUse.Bluetooth => Loc.Instance["DrvClass_BLUETOOTH"],
+        Optimizer.Core.Hardware.Probes.DeviceUse.Sound => Loc.Instance["DrvClass_MEDIA"],
+        Optimizer.Core.Hardware.Probes.DeviceUse.Storage => Loc.Instance["DrvClass_SCSIADAPTER"],
+        _ => "",
+    }, "", "", "", Loc.Instance.Format(d.Code switch
+    {
+        Optimizer.Core.Hardware.Probes.ProblemDevice.NoDriver => "Drv_StateNoDriver",
+        10 => "Drv_StateNotStarted",
+        43 => "Drv_StateStopped",
+        48 or 52 => "Drv_StateBlocked",
+        _ => "Drv_StateFailed",
+    }, d.Code), false) { IsProblem = true };
+
     /// <summary>What a screen reader says for the group's button: one name for every maker's button did not say whose page opens.</summary>
     public string GroupLinkName => $"{Loc.Instance["Drv_Update"]}, {GroupHeader}";
 

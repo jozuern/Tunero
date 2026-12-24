@@ -23,6 +23,7 @@ public sealed class CatalogData
 
     public required GpuCatalog Gpu { get; init; }
     public required CpuCatalog Cpu { get; init; }
+    public required StopCodeCatalog StopCodes { get; init; }
     public required RamCatalog Ram { get; init; }
     public required AntiCheatCatalog AntiCheat { get; init; }
     public required BiosCatalog Bios { get; init; }
@@ -54,6 +55,7 @@ public sealed class CatalogData
         Profiles = Read<Profiles.ProfileCatalog>("profiles.json"),
         Gpu = Read<GpuCatalog>("gpu.json"),
         Cpu = Read<CpuCatalog>("cpu.json"),
+        StopCodes = Read<StopCodeCatalog>("stopcodes.json"),
         Ram = Read<RamCatalog>("ram.json"),
         AntiCheat = Read<AntiCheatCatalog>("anticheat.json"),
         Bios = Read<BiosCatalog>("bios.json"),

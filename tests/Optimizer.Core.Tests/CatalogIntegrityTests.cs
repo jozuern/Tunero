@@ -167,7 +167,7 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
         {
             ["appx.json"] = typeof(Debloat.AppxCatalog), ["services.json"] = typeof(Services.ServiceCatalog), ["apps.json"] = typeof(Apps.AppCatalog),
             ["features.json"] = typeof(Tools.FeatureCatalog), ["profiles.json"] = typeof(Profiles.ProfileCatalog), ["gpu.json"] = typeof(Catalog.GpuCatalog),
-            ["cpu.json"] = typeof(Catalog.CpuCatalog), ["ram.json"] = typeof(Catalog.RamCatalog), ["anticheat.json"] = typeof(Catalog.AntiCheatCatalog),
+            ["stopcodes.json"] = typeof(Catalog.StopCodeCatalog), ["cpu.json"] = typeof(Catalog.CpuCatalog), ["ram.json"] = typeof(Catalog.RamCatalog), ["anticheat.json"] = typeof(Catalog.AntiCheatCatalog),
             ["bios.json"] = typeof(Catalog.BiosCatalog), ["systems.json"] = typeof(Catalog.SystemsCatalog), ["findings.json"] = typeof(Findings.FindingGuide), ["storage.json"] = typeof(Catalog.StorageCatalog), ["ssdfirmware.json"] = typeof(Catalog.SsdFirmwareCatalog), ["knownissues.json"] = typeof(Catalog.KnownIssueCatalog),
             ["extras.json"] = typeof(Catalog.ExtrasCatalog),
             ["notincluded.json"] = typeof(Catalog.NotIncludedCatalog), ["search.json"] = typeof(Search.SearchEngine.SearchWords), ["mediaimages.json"] = typeof(Media.MediaImageCatalog),

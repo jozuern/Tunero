@@ -155,6 +155,23 @@ public class CleanupStorageTests : IDisposable
         Assert.True(Directory.Exists(temp));             // root kept
     }
 
+    /// <summary>Crash reports and dumps are what says why something crashed: those of the last 30 days, the window of the stability checks, stay.</summary>
+    [Fact]
+    public void CrashEvidenceOfTheLastMonthStays()
+    {
+        var profile = Path.Combine(_root, "profile");
+        var old = File(@"profile\AppData\Local\CrashDumps\old.dmp", 100, DateTime.UtcNow.AddDays(-31));
+        var recent = File(@"profile\AppData\Local\CrashDumps\recent.dmp", 100, DateTime.UtcNow.AddDays(-20));
+        var categories = CleanupEngine.Categories(profile, null, windowsDir: Path.Combine(_root, "windows"));
+        foreach (var id in new[] { "cleanup.errorReports", "cleanup.memoryDumps", "cleanup.memoryDumpFile", "cleanup.crashDumps" })
+            Assert.Equal(TimeSpan.FromDays(30), categories.Single(c => c.Id == id).MinAge);
+        var dumps = categories.Single(c => c.Id == "cleanup.crashDumps");
+        Assert.Equal((1, 100L), (CleanupEngine.Scan(dumps) is var scan ? (scan.Files, scan.Bytes) : default));
+        CleanupEngine.Clean(dumps);
+        Assert.False(System.IO.File.Exists(old));
+        Assert.True(System.IO.File.Exists(recent));
+    }
+
     private static void Junction(string link, string target) => TestFolders.Junction(link, target);
 
     [Fact]

@@ -34,21 +34,48 @@ Every unexpected shutdown loses unsaved work and can corrupt files [1].
 :::
 
 ## How we detected it
-We read the Kernel-Power events with ID 41 of the last 30 days from the System log. When the event holds a Stop error code (`BugcheckCode`), Windows crashed; when `PowerButtonTimestamp` is set, the PC was turned off by holding the power button [1].
+We read the Kernel-Power events with ID 41 of the last 30 days from the System log, and Windows' own crash reports (event 1001). When the event holds a Stop error code (`BugcheckCode`), Windows crashed; when `PowerButtonTimestamp` is set, the PC was turned off by holding the power button [1].
 ::: if powerButton
 At least one of these shutdowns was done with the power button.
+:::
+::: variant stop,power
+When Tunero changed something and there is at least a week before and after it, we count the shutdowns on both sides. The order in time is a hint, not proof of the cause.
 :::
 
 ## How to fix
 ::: variant stop
-1. Look up the Stop error code {{stopCode}} in Microsoft's bug check reference [2] to see which part of the system it points to.
+::: if meaning_en
+What the Stop codes say. A code points to a part of the PC, it does not prove that this part is broken:
+
+{{meaning_en}}
+:::
+::: if mixed
+The codes point to different parts. Memory that is not stable can show up as many different codes, so it comes first.
+:::
+::: if onlySinceChanges
+1. The PC did not shut down unexpectedly in the week before your last changes with Tunero ({{changesDay}}), and has since. Undo them on the **Changes** page as a test and see whether it stops.
+:::
+::: if windowsUpdate
+1. A Windows update was installed in the week before it began. If the steps below do not help, open Settings > Windows Update > **Update history** > **Uninstall updates**. Microsoft advises to reinstall your version of Windows first (Settings > System > **Recovery**), and an update you remove can leave a security hole open [5].
+:::
+::: if bios
 ::: include recoveryKey 3 4
+:::
+::: if steps_en
+{{steps_en}}
+:::
+::: ifnot steps_en
+1. Look up the Stop error code {{stopCode}} in Microsoft's bug check reference [2] to see which part of the system it points to.
 1. Update the graphics, chipset and network drivers and the BIOS.
 1. Turn off overclocking and memory profiles (XMP or EXPO) for a test. If the crashes stop, those settings were not stable [1].
 :::
+:::
 ::: variant power
 1. If the power went out or you turned the PC off with the power button on purpose, there is nothing to fix.
-1. Otherwise check that the power supply has enough wattage for the installed parts [1].
+::: if onlySinceChanges
+1. The PC did not shut down unexpectedly in the week before your last changes with Tunero ({{changesDay}}), and has since. Undo them on the **Changes** page as a test and see whether it stops.
+:::
+1. Check that the power supply has enough wattage for the installed parts [1].
 ::: include recoveryKey 3 4
 1. Turn off overclocking and memory profiles (XMP or EXPO) for a test, and check temperatures under load (throttle check on the Health page) [1].
 :::
@@ -68,3 +95,4 @@ Run the scan again after a few days of normal use. No new unexpected shutdowns s
 2. https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-code-reference2
 3. https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview
 4. https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
+5. https://support.microsoft.com/en-us/windows/how-to-uninstall-a-windows-update-c77b8f9b-e4dc-4e9f-a803-fdec12e59fb0

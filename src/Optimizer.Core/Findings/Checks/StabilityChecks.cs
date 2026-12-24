@@ -2,6 +2,7 @@ using System.Globalization;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Hardware;
+using Optimizer.Core.Stability;
 
 namespace Optimizer.Core.Findings.Checks;
 
@@ -93,6 +94,7 @@ public sealed class MixedMemoryCheck : IPhysicalHardwareCheck
 /// A.unexpectedRestarts: Kernel-Power event 41 in the last 30 days (crash, power loss or forced power off). A problem from
 /// two events on, or with any Stop error. One event without a Stop error (variant "once") is a note: a power cut is enough
 /// for it, and nobody can fix one that happened. With the power button held down it was the user's own action: passed.
+/// Every Stop code is named with what it says, and the steps are those for the part the codes point to.
 /// </summary>
 public sealed class UnexpectedRestartCheck : IFindingCheck
 {
@@ -102,18 +104,24 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         var events = p.Extras?.UnexpectedShutdowns;
-        var stop = events?.FirstOrDefault(e => e.BugcheckCode != 0);
-        var once = events is { Count: 1 } && stop is null;
+        var stops = events?.Where(e => e.IsStopError).ToList() ?? [];
+        var once = events is { Count: 1 } && stops.Count == 0;
         var status = events is null ? FindingStatus.Unknown
             : events.Count == 0 || once && events[0].PowerButton ? FindingStatus.Ok
             : once ? FindingStatus.Info : FindingStatus.Problem;
         var last = events?.FirstOrDefault();
+        // Most frequent first, the newest of equally frequent ones first.
+        var codes = stops.GroupBy(e => e.BugcheckCode).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Max(e => e.Time)).ToList();
+        var known = codes.Select(g => c.StopCodes.Find(g.Key)).OfType<StopCode>().ToList();
+        var steps = c.StopCodes.StepsFor(stops.Select(e => e.BugcheckCode));
+        var compared = events is null ? null : BeforeAndAfter.Compare(events.Select(e => e.Time), p.Extras?.OwnChanges, p.Extras?.Stability?.Since, DateTime.UtcNow);
+        var installed = status == FindingStatus.Problem ? StabilityRules.InstalledBefore(events!.Min(e => e.Time), p.Extras?.Stability) : [];
         yield return new Finding
         {
             Id = Id,
             Kind = FindingKind.Advisor,
             Status = status,
-            Variant = events is null or { Count: 0 } ? null : once ? "once" : stop is not null ? "stop" : "power",
+            Variant = events is null or { Count: 0 } ? null : once ? "once" : stops.Count > 0 ? "stop" : "power",
             Impact = once ? 0 : 3,
             Severity = events is { Count: > 0 } ? SeverityOf(events) : null,
             Effects = [Effect.Stability],
@@ -121,15 +129,30 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
                 ? []
                 :
                 [
-                    new("fact.unexpectedCount", events.Count.ToString(CultureInfo.InvariantCulture)),
-                    .. last is null ? Array.Empty<Fact>() : [new Fact("fact.lastUnexpected", last.Time.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture))],
-                    .. stop is null ? Array.Empty<Fact>() : [new Fact("fact.lastStopCode", StopCode(stop.BugcheckCode))],
+                    new("fact.unexpectedCount", StabilityFacts.Number(events.Count)),
+                    .. last is null ? Array.Empty<Fact>() : [new Fact("fact.lastUnexpected", StabilityFacts.Time(last.Time))],
+                    .. codes.Select(g => new Fact("fact.stopCode", StabilityFacts.Counted(g.Count(),
+                        $"{StopCode(g.Key)} {c.StopCodes.Find(g.Key)?.Name}".TrimEnd(), StabilityFacts.Day(g.Max(e => e.Time))))),
+                    .. StabilityFacts.Compared(compared),
+                    .. StabilityFacts.Installed(installed),
                 ],
             Params = new Dictionary<string, string>
             {
-                ["count"] = events?.Count.ToString(CultureInfo.InvariantCulture) ?? "",
-                ["stopCode"] = stop is null ? "" : StopCode(stop.BugcheckCode),
+                ["count"] = events is null ? "" : StabilityFacts.Number(events.Count),
+                ["stopCode"] = string.Join(", ", codes.Take(3).Select(g => StopCode(g.Key))),
                 ["powerButton"] = events?.Any(e => e.PowerButton) == true ? "yes" : "",
+                // Both languages: a finding does not know in which one its page is read.
+                ["meaning_en"] = Meaning(known, "en"),
+                ["meaning_de"] = Meaning(known, "de"),
+                ["steps_en"] = StopCodeCatalog.List(steps, "en"),
+                ["steps_de"] = StopCodeCatalog.List(steps, "de"),
+                ["mixed"] = StopCodeCatalog.IsMixed(known) ? "yes" : "",
+                ["bios"] = steps.Any(s => s.Bios) || stops.Count > 0 && steps.Count == 0 ? "yes" : "",
+                ["installed"] = installed.Count > 0 ? "yes" : "",
+                ["windowsUpdate"] = installed.Any(i => i.Kind == SystemChangeKind.WindowsUpdate) ? "yes" : "",
+                // For the step "it began after your changes": only when it never happened before them.
+                ["onlySinceChanges"] = compared?.OnlySince == true ? "yes" : "",
+                ["changesDay"] = compared?.Changed.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "",
             },
         };
     }
@@ -138,7 +161,7 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
     /// A Stop error is worse than any number of power losses, and more of either is worse than a few: up to 2 without a
     /// Stop error, more; one Stop error, up to 3, more.
     /// </summary>
-    internal static int SeverityOf(IReadOnlyList<Hardware.Probes.UnexpectedShutdown> events) => events.Count(e => e.BugcheckCode != 0) switch
+    internal static int SeverityOf(IReadOnlyList<Hardware.Probes.UnexpectedShutdown> events) => events.Count(e => e.IsStopError) switch
     {
         0 => events.Count <= 2 ? 1 : 2,
         1 => 3,
@@ -146,8 +169,12 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
         _ => 5,
     };
 
+    /// <summary>One line per code: its name, what it says and Microsoft's page for it.</summary>
+    private static string Meaning(IEnumerable<StopCode> codes, string lang) =>
+        string.Join("\n", codes.Select(s => $"- **{s.Code} {s.Name}**: {s.TextIn(lang)} ([Microsoft]({s.Source}))"));
+
     /// <summary>Event 41 stores the bug check code in decimal; documentation lists it as 0x0000009F.</summary>
-    public static string StopCode(uint code) => $"0x{code:X8}";
+    public static string StopCode(uint code) => StopCodeCatalog.Format(code);
 }
 
 /// <summary>

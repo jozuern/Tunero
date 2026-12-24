@@ -36,6 +36,8 @@ The storage analysis (Storage page) runs on your PC and sends nothing. Analyze r
 
 The scan reads which games are installed from the lists of the launchers (Steam, the Xbox app, Epic Games, GOG, Ubisoft Connect, the EA app, Riot, Battle.net, Rockstar) and the recording folder from the settings of OBS Studio. It reads names and folders only, no account and no stream key, and sends nothing.
 
+The stability checks read the last 30 days of Windows' own event logs on your PC: unexpected shutdowns, hardware, graphics and drive errors, crashed programs by name, drivers Windows blocked, installed updates and drivers. Tunero reads what Windows recorded anyway, keeps no copy of these logs and sends nothing.
+
 The Wi-Fi check reads the band of the connected Wi-Fi network through the Windows Wi-Fi API. Windows gives desktop apps this information only when location access is allowed for them, and may ask you the first time ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes)). Without that permission the check shows "could not be checked". The information stays on your PC.
 
 The scan reads whether your Windows drive is encrypted (BitLocker or device encryption), so that the steps before a change in the BIOS can remind you of the recovery key. It never reads the recovery key or its ID. The answer stays on your PC; System info shows it, and Copy there puts it on your clipboard with the rest.
@@ -79,6 +81,8 @@ Der Scan liest aus der Profilliste von Microsoft Edge nur, mit welcher Art von K
 Die Speicheranalyse (Seite Speicher) läuft auf deinem PC und sendet nichts. Analysieren liest Namen, Größen und Datumsangaben der Dateien auf dem gewählten Laufwerk oder Ordner; Duplikate suchen liest den Inhalt gleich großer Dateien, um sie zu vergleichen (Dateien, die nur in der OneDrive-Cloud liegen, bleiben außen vor, weil das Lesen sie herunterladen würde). Das Ergebnis bleibt im Arbeitsspeicher, bis du es oder die App schließt. Das Protokoll hält Anzahlen und Zeiten fest, keine Dateinamen; nur was du in den Papierkorb verschiebst, wird mit seinem Pfad protokolliert. Im Explorer öffnen startet den Explorer auf deinem PC, und Pfad kopieren legt die Pfade in deine Zwischenablage.
 
 Der Scan liest aus den Listen der Launcher (Steam, Xbox-App, Epic Games, GOG, Ubisoft Connect, EA-App, Riot, Battle.net, Rockstar), welche Spiele installiert sind, und aus den Einstellungen von OBS Studio den Aufnahmeordner. Er liest nur Namen und Ordner, keine Konten und keinen Stream-Schlüssel, und sendet nichts.
+
+Die Stabilitätsprüfungen lesen auf deinem PC die letzten 30 Tage der Ereignisprotokolle von Windows: unerwartete Abschaltungen, Hardware-, Grafik- und Laufwerksfehler, abgestürzte Programme mit Namen, Treiber, die Windows blockiert hat, und installierte Updates und Treiber. Tunero liest, was Windows ohnehin aufgezeichnet hat, behält keine Kopie dieser Protokolle und sendet nichts.
 
 Die WLAN-Prüfung liest das Frequenzband des verbundenen WLANs über die Windows-WLAN-Schnittstelle. Windows gibt Desktop-Apps diese Information nur, wenn der Standortzugriff für sie erlaubt ist, und fragt beim ersten Mal eventuell nach ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes)). Ohne diese Erlaubnis zeigt die Prüfung „nicht prüfbar“. Die Information bleibt auf deinem PC.
 

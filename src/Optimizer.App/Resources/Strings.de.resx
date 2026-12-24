@@ -595,8 +595,15 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Drv_Hint" xml:space="preserve">
     <value>So alt sind deine Grafik-, Netzwerk-, Audio-, Speicher- und Chipsatztreiber. Tunero installiert selbst nie Treiber. Mit „Treiberseite öffnen“ kommst du zu den Downloads des Herstellers.</value>
   </data>
-  <data name="Drv_SummaryOk" xml:space="preserve"><value>Kein Grafik-, Netzwerk- oder Audiotreiber ist älter als zwei Jahre. Aktualisiere einen nur, wenn etwas nicht richtig läuft oder ein Spiel einen neueren verlangt.</value></data>
+  <data name="Drv_SummaryOk" xml:space="preserve"><value>Windows meldet bei keinem Gerät ein Problem, und kein Grafik-, Netzwerk- oder Audiotreiber ist älter als zwei Jahre. Aktualisiere einen nur, wenn etwas nicht richtig läuft oder ein Spiel einen neueren verlangt.</value></data>
   <data name="Drv_SummaryOld" xml:space="preserve"><value>Älter als zwei Jahre: {0}. Suche beim Hersteller des Geräts nach einer neueren Version.</value></data>
+  <data name="Drv_SummaryProblem" xml:space="preserve"><value>Funktioniert nicht: {0}. Suche beim Hersteller des Geräts oder Mainboards nach einem Treiber.</value></data>
+  <data name="Drv_GroupProblem" xml:space="preserve"><value>Geräte, die nicht funktionieren</value></data>
+  <data name="Drv_StateNoDriver" xml:space="preserve"><value>Kein Treiber installiert (Code {0})</value></data>
+  <data name="Drv_StateNotStarted" xml:space="preserve"><value>Startet nicht (Code {0})</value></data>
+  <data name="Drv_StateStopped" xml:space="preserve"><value>Von Windows angehalten, weil es ein Problem gemeldet hat (Code {0})</value></data>
+  <data name="Drv_StateBlocked" xml:space="preserve"><value>Windows lässt den Treiber nicht laden (Code {0})</value></data>
+  <data name="Drv_StateFailed" xml:space="preserve"><value>Funktioniert nicht richtig (Code {0})</value></data>
   <data name="Drv_ReadFailed" xml:space="preserve"><value>Tunero konnte die Treiber nicht lesen. Wähle „Neu laden“, um es noch einmal zu versuchen. Grund: {0}</value></data>
   <data name="Drv_Update" xml:space="preserve">
     <value>Treiberseite öffnen</value>

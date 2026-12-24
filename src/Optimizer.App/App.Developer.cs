@@ -307,7 +307,8 @@ public partial class App
             var catalog = CatalogData.Current;
             // The window's scan pipeline, waiting for the background CPU sample (no tweak detection follows here).
             var (profile, findings, _) = await new ScanService(catalog, services.Context.Registry, services.BcdValues,
-                leftovers: Optimizer.Core.Findings.Checks.LeftoverReads.From(services.Engine)).RunAsync();
+                leftovers: Optimizer.Core.Findings.Checks.LeftoverReads.From(services.Engine),
+                ownChanges: () => Optimizer.Core.Stability.OwnChanges.Read(services.Store)).RunAsync();
             var sb = new StringBuilder();
             sb.AppendLine($"# Tunero scan report ({DateTime.Now:yyyy-MM-dd HH:mm})").AppendLine();
             sb.AppendLine($"Readiness score: **{ReadinessScore.Compute(findings)}/100**, Windows {profile.Os.DisplayVersion} build {profile.Os.BuildString}, elevated: {profile.Elevation?.IsElevated}").AppendLine();

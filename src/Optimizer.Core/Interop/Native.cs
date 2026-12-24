@@ -314,14 +314,29 @@ internal static partial class Native
     [DllImport("cfgmgr32.dll")]
     internal static extern uint CM_Get_Parent(out uint parentDevInst, uint devInst, uint flags);
 
+    [DllImport("cfgmgr32.dll")]
+    internal static extern uint CM_Get_Child(out uint childDevInst, uint devInst, uint flags);
+
+    [DllImport("cfgmgr32.dll")]
+    internal static extern uint CM_Get_Sibling(out uint siblingDevInst, uint devInst, uint flags);
+
+    [DllImport("cfgmgr32.dll")]
+    internal static extern uint CM_Get_DevNode_Status(out uint status, out uint problem, uint devInst, uint flags);
+
+    /// <summary>DN_HAS_PROBLEM: the device has a problem code (cfg.h).</summary>
+    internal const uint DnHasProblem = 0x400;
+
     /// <summary>CM_GETIDLIST_FILTER_CLASS (the filter is a setup class GUID) and CM_GETIDLIST_FILTER_PRESENT (devices present now).</summary>
     internal const uint CmGetIdListFilterClassPresent = 0x200 | 0x100;
 
-    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
-    internal static extern uint CM_Get_Device_ID_List_SizeW(out uint length, string filter, uint flags);
+    /// <summary>CM_GETIDLIST_FILTER_PRESENT alone: every device that is present now, without a filter text.</summary>
+    internal const uint CmGetIdListFilterPresent = 0x100;
 
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
-    internal static extern uint CM_Get_Device_ID_ListW(string filter, char[] buffer, uint length, uint flags);
+    internal static extern uint CM_Get_Device_ID_List_SizeW(out uint length, string? filter, uint flags);
+
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    internal static extern uint CM_Get_Device_ID_ListW(string? filter, char[] buffer, uint length, uint flags);
 
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
     internal static extern uint CM_Get_Device_IDW(uint devInst, char[] buffer, int bufferLen, uint flags);

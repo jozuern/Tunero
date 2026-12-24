@@ -77,12 +77,15 @@ public static class ExtrasProbe
         var edge = Part("edge", () => EdgeProfiles.HasMicrosoftAccount(userSid));
         var disks = reuse is not null ? Reused(reuse.DiskHealth) : Part("diskhealth", Tools.DiskHealthReader.Read);
         var virtualization = Part("virtualization", StabilityProbe.ReadVirtualization);
-        var shutdowns = reuse is not null ? Reused(reuse.UnexpectedShutdowns) : Part("shutdowns", StabilityProbe.ReadUnexpectedShutdowns);
+        // The event logs: no change of this app adds a fault within seconds.
+        var stability = reuse is not null ? Reused(new Stability.StabilityRead(reuse.UnexpectedShutdowns, reuse.Stability))
+            : Part("stability", () => Stability.StabilityReader.Read(new Stability.WindowsEventLog(), Stability.SystemDevices.Create()));
+        var devices = Part("devices", ProblemDevices.Read);
         var protection = Part("protection", () => ProtectionProbe.Read(catalog, userSid, elevated, reuse?.Protection, PartRunner.Instance));
         var throttle = Part("throttle", () => Tools.HealthStore.LoadThrottles(Tools.HealthStore.DefaultFolder));
         var nicList = nics.GetAwaiter().GetResult() ?? [];
         var msi = After("msi", gpus, g => ReadMsiDevices(g, nicList));
-        Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, nvidiaDlss, programs, startup, edge, disks, virtualization, shutdowns,
+        Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, nvidiaDlss, programs, startup, edge, disks, virtualization, stability, devices,
             throttle, msi, protection);
 
         return new HardwareExtras
@@ -108,7 +111,10 @@ public static class ExtrasProbe
             // A quick rescan keeps the last read, and with it whether that read failed.
             DiskHealthUnread = reuse is not null ? reuse.DiskHealthUnread : disks.Result is null,
             Virtualization = virtualization.Result,
-            UnexpectedShutdowns = shutdowns.Result,
+            UnexpectedShutdowns = stability.Result?.Shutdowns,
+            Stability = stability.Result?.Data,
+            OwnChanges = reuse?.OwnChanges,
+            ProblemDevices = devices.Result,
             // The 3 second sample runs after the scan (HardwareScanner); a rescan after a change keeps the last one.
             BackgroundCpu = reuse?.BackgroundCpu,
             LastThrottle = throttle.Result?.FirstOrDefault(),

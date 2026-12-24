@@ -47,6 +47,15 @@ public sealed record HardwareExtras
     /// <summary>Unexpected shutdowns of the last 30 days (Kernel-Power event 41), newest first; null when the System log could not be read.</summary>
     public IReadOnlyList<Probes.UnexpectedShutdown>? UnexpectedShutdowns { get; init; }
 
+    /// <summary>What else the event logs say about faults and changes of the last 30 days; null when they could not be read in time.</summary>
+    public Stability.StabilityData? Stability { get; init; }
+
+    /// <summary>Tunero's own changes of the last 30 days, to compare faults with; null: not asked for (the scan of a command line run).</summary>
+    public IReadOnlyList<Stability.OwnChange>? OwnChanges { get; init; }
+
+    /// <summary>Devices that are connected and do not work (A.problemDevices); null when the device manager did not answer.</summary>
+    public IReadOnlyList<Probes.ProblemDevice>? ProblemDevices { get; init; }
+
     /// <summary>Drive health (F28); empty when Storage Management could not be read (<see cref="DiskHealthUnread"/>).</summary>
     public IReadOnlyList<Tools.DiskHealth> DiskHealth { get; init; } = [];
 

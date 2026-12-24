@@ -31,6 +31,12 @@ public static class CleanupEngine
 {
     public static readonly TimeSpan TempMinAge = TimeSpan.FromHours(24);
 
+    /// <summary>
+    /// Crash reports and dumps stay as long as the stability checks look back: they are what says why a program or Windows
+    /// crashed, and a cleanup would delete them on exactly the PC that needs them.
+    /// </summary>
+    public static readonly TimeSpan CrashEvidenceAge = TimeSpan.FromDays(Stability.StabilityReader.Days);
+
     /// <summary>Categories for this PC. <paramref name="profilePath"/> is the session user's profile folder.</summary>
     public static IReadOnlyList<CleanupCategory> Categories(string? profilePath, string? userSid, string? windowsDir = null, DateTime? now = null)
     {
@@ -42,9 +48,9 @@ public static class CleanupEngine
             new("cleanup.windowsTemp", [Path.Combine(win, "Temp")], MinAge: TempMinAge, WarningKey: "cleanup.warn.temp"),
             new("cleanup.updateDownloads", [Path.Combine(win, @"SoftwareDistribution\Download")], MinAge: TimeSpan.FromDays(3), WarningKey: "cleanup.warn.updateDownloads"),
             new("cleanup.errorReports", [Path.Combine(programData, @"Microsoft\Windows\WER\ReportArchive"), Path.Combine(programData, @"Microsoft\Windows\WER\ReportQueue")],
-                WarningKey: "cleanup.warn.errorReports"),
-            new("cleanup.memoryDumps", [Path.Combine(win, "Minidump")], DefaultSelected: false, WarningKey: "cleanup.warn.memoryDumps"),
-            new("cleanup.memoryDumpFile", [win], Pattern: "MEMORY.DMP", Recursive: false, DefaultSelected: false, WarningKey: "cleanup.warn.memoryDumpFile"),
+                MinAge: CrashEvidenceAge, WarningKey: "cleanup.warn.errorReports"),
+            new("cleanup.memoryDumps", [Path.Combine(win, "Minidump")], MinAge: CrashEvidenceAge, DefaultSelected: false, WarningKey: "cleanup.warn.memoryDumps"),
+            new("cleanup.memoryDumpFile", [win], Pattern: "MEMORY.DMP", Recursive: false, MinAge: CrashEvidenceAge, DefaultSelected: false, WarningKey: "cleanup.warn.memoryDumpFile"),
             // The folders Windows Update repair renamed instead of deleting (Tools); Windows built new ones. Removed whole.
             new("cleanup.updateRepairLeftovers", UpdateRepairLeftovers(win, (now ?? DateTime.Now).AddDays(-RepairLeftoverDays)),
                 DefaultSelected: false, WarningKey: "cleanup.warn.updateRepairLeftovers", RemoveRoots: true),
@@ -54,8 +60,7 @@ public static class CleanupEngine
             list.Add(new("cleanup.userTemp", [Path.Combine(local, "Temp")], MinAge: TempMinAge, WarningKey: "cleanup.warn.temp"));
             list.Add(new("cleanup.thumbnails", [Path.Combine(local, @"Microsoft\Windows\Explorer")], Pattern: "thumbcache_*.db", Recursive: false,
                 WarningKey: "cleanup.warn.thumbnails"));
-            // A dump of a crash a moment ago may still be needed to report it.
-            list.Add(new("cleanup.crashDumps", [Path.Combine(local, "CrashDumps")], MinAge: TimeSpan.FromDays(7), WarningKey: "cleanup.warn.crashDumps"));
+            list.Add(new("cleanup.crashDumps", [Path.Combine(local, "CrashDumps")], MinAge: CrashEvidenceAge, WarningKey: "cleanup.warn.crashDumps"));
             list.Add(new("cleanup.browserCache",
             [
                 Path.Combine(local, @"Microsoft\Edge\User Data\Default\Cache"),

@@ -1,3 +1,4 @@
+using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.Interop;
 
 namespace Optimizer.Core.Apps;
@@ -29,26 +30,25 @@ public static class DriverInventory
         ("SYSTEM", new("4d36e97d-e325-11ce-bfc1-08002be10318")),
     ];
 
-    // DEVPKEY_Device_* and DEVPKEY_Device_Driver* (devpkey.h).
-    private static readonly Guid DeviceProperties = new("a45c254e-df1c-4efd-8020-67d146a850e0");
+    // DEVPKEY_Device_Driver* (devpkey.h).
     private static readonly Guid DriverProperties = new("a8b865dd-2e3d-4094-ad97-e593a70c75d6");
-    private const uint PidDeviceDesc = 2, PidManufacturer = 13, PidDriverDate = 2, PidDriverVersion = 3, PidDriverInfPath = 5, PidDriverProvider = 9;
-    private const uint DevPropTypeString = 0x12, DevPropTypeFiletime = 0x10;
+    private const uint PidDriverDate = 2, PidDriverVersion = 3, PidDriverInfPath = 5, PidDriverProvider = 9;
+    private const uint DevPropTypeFiletime = 0x10;
 
     public static IReadOnlyList<DriverRow> Read()
     {
         var rows = new List<DriverRow>();
         foreach (var (cls, guid) in Classes)
         {
-            foreach (var id in PresentDevices(guid))
+            foreach (var id in PnpDevices.Present(guid))
             {
                 if (Native.CM_Locate_DevNodeW(out var dev, id, 0) != Native.CrSuccess) continue;
-                var inf = Text(dev, DriverProperties, PidDriverInfPath) ?? "";
+                var inf = PnpDevices.Text(dev, DriverProperties, PidDriverInfPath) ?? "";
                 if (!IsListed(cls, id, inf)) continue;
-                var name = Text(dev, DeviceProperties, PidDeviceDesc);
-                if (string.IsNullOrWhiteSpace(name)) continue;
-                rows.Add(new DriverRow(name, cls, NullIfEmpty(Text(dev, DriverProperties, PidDriverProvider)), NullIfEmpty(Text(dev, DeviceProperties, PidManufacturer)),
-                    NullIfEmpty(Text(dev, DriverProperties, PidDriverVersion)), Date(dev), NullIfEmpty(inf), id.ToUpperInvariant()));
+                var name = PnpDevices.Text(dev, PnpDevices.PidDescription);
+                if (name is null) continue;
+                rows.Add(new DriverRow(name, cls, PnpDevices.Text(dev, DriverProperties, PidDriverProvider), PnpDevices.Text(dev, PnpDevices.PidManufacturer),
+                    PnpDevices.Text(dev, DriverProperties, PidDriverVersion), Date(dev), inf.Length == 0 ? null : inf, id.ToUpperInvariant()));
             }
         }
         return rows.DistinctBy(d => (d.Device, d.Version)).OrderBy(d => Array.FindIndex(Classes, c => c.Name == d.Class))
@@ -71,35 +71,6 @@ public static class DriverInventory
             "DISPLAY" => !On(@"SWD\"),
             _ => true,
         };
-    }
-
-    /// <summary>Instance ids of the devices of a setup class that are present now.</summary>
-    private static IEnumerable<string> PresentDevices(Guid setupClass)
-    {
-        var filter = setupClass.ToString("B");
-        // The list can grow between the two calls (a device plugged in): ask again with the new size.
-        for (var attempt = 0; attempt < 3; attempt++)
-        {
-            if (Native.CM_Get_Device_ID_List_SizeW(out var length, filter, Native.CmGetIdListFilterClassPresent) != Native.CrSuccess || length == 0) return [];
-            var buffer = new char[length];
-            var cr = Native.CM_Get_Device_ID_ListW(filter, buffer, length, Native.CmGetIdListFilterClassPresent);
-            if (cr == Native.CrSuccess) return new string(buffer).Split('\0', StringSplitOptions.RemoveEmptyEntries);
-            if (cr != CrBufferSmall) return [];
-        }
-        return [];
-    }
-
-    private const uint CrBufferSmall = 0x1A;
-
-    private static string? Text(uint dev, Guid fmtid, uint pid)
-    {
-        var key = new Native.DEVPROPKEY { fmtid = fmtid, pid = pid };
-        uint size = 0;
-        Native.CM_Get_DevNode_PropertyW(dev, ref key, out _, null, ref size, 0);
-        if (size < 2) return null;
-        var buffer = new byte[size];
-        if (Native.CM_Get_DevNode_PropertyW(dev, ref key, out var type, buffer, ref size, 0) != Native.CrSuccess || type != DevPropTypeString) return null;
-        return System.Text.Encoding.Unicode.GetString(buffer, 0, (int)size).TrimEnd('\0');
     }
 
     /// <summary>The driver date (a FILETIME the device manager keeps); its calendar date as written, without a time zone shift.</summary>
@@ -136,6 +107,4 @@ public static class DriverInventory
     /// those would call a current package decades old.
     /// </summary>
     public static bool IsPlaceholderDate(DateTime date) => date.Year < 2000 || date.Date == new DateTime(2006, 6, 21);
-
-    private static string? NullIfEmpty(string? s) => string.IsNullOrWhiteSpace(s) ? null : s;
 }

@@ -316,8 +316,11 @@
                                         </ui:CardControl>
                                     </DockPanel>
                                     <!-- More than two years old, for graphics, network or audio: the age text says to check for an update, and
-                                         the caution color repeats it -->
+                                         the caution color repeats it. The same for a device that does not work, whose state stands there -->
                                     <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsProblem}" Value="True">
+                                            <Setter TargetName="Age" Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding Old}" Value="True">
                                             <Setter TargetName="Age" Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
                                         </DataTrigger>
