@@ -13,7 +13,7 @@ Office gibt den Inhalt deiner Dokumente nicht mehr an diese Funktionen weiter, u
 Microsoft dokumentiert den Registry-Wert [1] und seine Wirkung auf Copilot [2]. Die Seiten richten sich an Unternehmen. Die Wirkung auf einem privaten PC ist noch nicht getestet, deshalb ist das eine Vorschau.
 
 ## Nachteile & Risiken
-Viele andere Funktionen fallen mit weg, darunter PowerPoint-Designer, Diktat, Transkription, Übersetzer, automatischer Alternativtext und Antwortvorschläge in Outlook. Die einfache Rechtschreib- und Grammatikprüfung bleibt [3]. Stört dich nur Copilot, schalte ihn lieber in jeder App einzeln ab: in Word, Excel und PowerPoint unter **Datei > Optionen > Copilot** [4]. Dann funktioniert alles andere weiter.
+Viele andere Funktionen fallen mit weg, darunter PowerPoint-Designer, Diktat, Transkription, Übersetzer, automatischer Alternativtext und Antwortvorschläge in Outlook. Die einfache Rechtschreib- und Grammatikprüfung bleibt [3]. Stört dich nur Copilot, schalte ihn lieber in jeder App einzeln ab: in Word, Excel, PowerPoint und OneNote unter **Datei > Optionen > Copilot**, im neuen Outlook unter **Einstellungen > Copilot** [4]. Das klassische Outlook für Windows hat noch keinen solchen Schalter [4]. Dann funktioniert alles andere weiter.
 
 ## Wann du es nicht nutzen solltest
 Wenn du Diktat, Übersetzer, Designer oder Copilot nutzt oder deine Firma Office auf diesem PC verwaltet.

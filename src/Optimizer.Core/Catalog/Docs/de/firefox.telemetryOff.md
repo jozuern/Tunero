@@ -4,7 +4,7 @@
 Firefox sammelt und sendet keine Nutzungsdaten (Telemetrie) mehr und führt keine Studien von Mozilla in deinem Browser aus.
 
 ## So funktioniert es
-DisableTelemetry = 1 beendet das Sammeln und Hochladen von Telemetrie und sperrt die Seite about:telemetry [1]. Seit Version 83 speichert Firefox die Telemetriedaten dann auch lokal nicht mehr [1]. DisableFirefoxStudies = 1 verhindert, dass Firefox Studien ausführt, und schaltet Empfehlungen für Add-ons und Funktionen ab [2]. Beide Richtlinien gibt es seit Firefox 60 [1][2]. Firefox wendet Richtlinien nach einem Neustart des Browsers an [4].
+DisableTelemetry = 1 beendet das Sammeln und Hochladen von Telemetrie und sperrt die Seite about:telemetry [1]. Seit Version 83 speichert Firefox die Telemetriedaten dann auch lokal nicht mehr [1]. DisableFirefoxStudies = 1 verhindert, dass Firefox Studien ausführt, und schaltet Empfehlungen für Add-ons und Funktionen ab [2]. Beide Richtlinien gibt es seit Firefox 60 [1][2]. Firefox wendet seine Richtlinien beim Start an [4]. Starte den Browser danach also neu.
 
 ## Warum es helfen kann
 Weniger Daten darüber, wie du den Browser nutzt, verlassen deinen PC, und keine Studie verändert, wie sich dein Firefox verhält. Eine reine Datenschutzeinstellung, Framerate und Latenz ändern sich nicht.
@@ -22,4 +22,4 @@ Wenn du Mozilla mit Nutzungsdaten helfen oder an Studien teilnehmen möchtest.
 1. https://firefox-admin-docs.mozilla.org/reference/policies/disabletelemetry/
 2. https://firefox-admin-docs.mozilla.org/reference/policies/disablefirefoxstudies/
 3. https://firefox-admin-docs.mozilla.org/reference/policies/crashreportssubmit/
-4. https://firefox-admin-docs.mozilla.org/guides/policies-configuration/
+4. https://source.firefox.dev/docs/browser/components/enterprisepolicies/docs/index.html

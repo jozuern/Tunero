@@ -10,7 +10,7 @@ Hast du mehr als eine Tastatursprache oder mehr als ein Layout, wechselt Windows
 Viele Spiele nutzen Umschalt und Alt, etwa zum Rennen oder Gehen. Sind zwei Layouts installiert, kann der gemeinsame Druck mitten im Spiel das Layout wechseln, und Tasten wie Y und Z oder die Sonderzeichen liegen plötzlich woanders.
 
 ## Belege
-Microsoft beschreibt den Schlüssel und die Bedeutung der 3 [1][2]. Zwei Anleitungen nennen die hier genutzten Werte [3][4]. Einen Test, der die Wirkung unter Windows 11 zeigt, kennen wir aber nicht, deshalb ist das eine Vorschau. Kein Einfluss auf Framerate oder Latenz.
+Microsoft beschreibt den Schlüssel und die Bedeutung der 3 [1][2]. Eine Anleitung nennt alle drei hier genutzten Werte [3], eine zweite zwei davon [4]. Einen Test, der die Wirkung unter Windows 11 zeigt, kennen wir aber nicht, deshalb ist das eine Vorschau. Kein Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
 Mit Alt+Umschalt oder Strg+Umschalt kannst du nicht mehr wechseln. Nimm stattdessen Windows+Leertaste oder das Sprachsymbol in der Taskleiste.

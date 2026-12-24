@@ -10,7 +10,7 @@ If you have more than one keyboard language or layout, Windows switches between 
 Many games use Shift and Alt, for example to run or walk. With two layouts installed, pressing both together can switch the layout in the middle of a game, and keys such as Y and Z or the special characters are suddenly elsewhere.
 
 ## Evidence
-Microsoft documents the key and the meaning of 3 [1][2]. Two guides name all the values used here [3][4], but we know of no test that shows the effect on Windows 11, so this is a preview. No effect on frame rate or latency.
+Microsoft documents the key and the meaning of 3 [1][2]. One guide names all three values used here [3], a second one two of them [4], but we know of no test that shows the effect on Windows 11, so this is a preview. No effect on frame rate or latency.
 
 ## Trade-offs & risks
 You can no longer switch with Alt+Shift or Ctrl+Shift. Use Windows+Space or the language icon in the taskbar instead.

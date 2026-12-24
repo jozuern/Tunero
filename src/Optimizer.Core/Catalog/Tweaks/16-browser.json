@@ -1140,7 +1140,7 @@
       ],
       "sources": [
         "https://firefox-admin-docs.mozilla.org/reference/policies/aicontrols/",
-        "https://firefox-admin-docs.mozilla.org/guides/policies-configuration/"
+        "https://source.firefox.dev/docs/browser/components/enterprisepolicies/docs/index.html"
       ]
     },
     {
@@ -1190,7 +1190,7 @@
         "https://firefox-admin-docs.mozilla.org/reference/policies/disabletelemetry/",
         "https://firefox-admin-docs.mozilla.org/reference/policies/disablefirefoxstudies/",
         "https://firefox-admin-docs.mozilla.org/reference/policies/crashreportssubmit/",
-        "https://firefox-admin-docs.mozilla.org/guides/policies-configuration/"
+        "https://source.firefox.dev/docs/browser/components/enterprisepolicies/docs/index.html"
       ]
     },
     {
@@ -1250,7 +1250,7 @@
       ],
       "sources": [
         "https://firefox-admin-docs.mozilla.org/reference/policies/firefoxhome/",
-        "https://firefox-admin-docs.mozilla.org/guides/policies-configuration/"
+        "https://source.firefox.dev/docs/browser/components/enterprisepolicies/docs/index.html"
       ]
     },
     {
@@ -1346,7 +1346,7 @@
       ],
       "sources": [
         "https://firefox-admin-docs.mozilla.org/reference/policies/usermessaging/",
-        "https://firefox-admin-docs.mozilla.org/guides/policies-configuration/"
+        "https://source.firefox.dev/docs/browser/components/enterprisepolicies/docs/index.html"
       ]
     },
     {
