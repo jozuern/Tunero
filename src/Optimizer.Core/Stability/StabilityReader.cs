@@ -39,12 +39,22 @@ public static partial class StabilityReader
 
     private const string Recent = "TimeCreated[timediff(@SystemTime) <= 2592000000]";
 
-    // One query per subject and not one per provider: every query walks the whole log once. A subject keeps a limit of its
-    // own, so a graphics driver that writes thousands of errors cannot push a failing drive out of the result.
+    /// <summary>The most events one filter gives; there are more in the log when it gives this many.</summary>
+    internal const int MostEvents = 1000;
+
+    // Every filter walks the whole log once, so there is one per subject and not one per event. What can come hundreds of
+    // times a day (corrected errors of a PCI Express link, the graphics driver's own errors, repeated reads) has a filter and
+    // with it a limit of its own: a rare and serious event from three weeks ago is not pushed out by it.
     internal const string ShutdownFilter = "*[System[(Provider[@Name='Microsoft-Windows-Kernel-Power'] and (EventID=41) or Provider[@Name='Microsoft-Windows-WER-SystemErrorReporting'] and (EventID=1001)) and " + Recent + "]]";
-    internal const string HardwareFilter = "*[System[Provider[@Name='Microsoft-Windows-WHEA-Logger'] and (EventID=17 or EventID=18 or EventID=19 or EventID=46 or EventID=47) and " + Recent + "]]";
-    internal const string GraphicsFilter = "*[System[(Provider[@Name='Display'] and (EventID=4101) or Provider[@Name='nvlddmkm'] and (EventID=13 or EventID=14 or EventID=153)) and " + Recent + "]]";
-    internal const string DriveFilter = "*[System[(Provider[@Name='disk'] and (EventID=7 or EventID=51 or EventID=153 or EventID=154) or Provider[@Name='stornvme' or @Name='storahci'] and (EventID=11 or EventID=129)) and " + Recent + "]]";
+    internal const string FatalHardwareFilter = "*[System[Provider[@Name='Microsoft-Windows-WHEA-Logger'] and (EventID=1 or EventID=16 or EventID=18 or EventID=20 or EventID=22 or EventID=24 or EventID=26 or EventID=29 or EventID=40 or EventID=42 or EventID=44 or EventID=46 or EventID=48) and " + Recent + "]]";
+    internal const string CorrectedHardwareFilter = "*[System[Provider[@Name='Microsoft-Windows-WHEA-Logger'] and (EventID=2 or EventID=19 or EventID=21 or EventID=23 or EventID=25 or EventID=27 or EventID=28 or EventID=43 or EventID=45 or EventID=47 or EventID=49) and " + Recent + "]]";
+    internal const string CorrectedPcieFilter = "*[System[Provider[@Name='Microsoft-Windows-WHEA-Logger'] and (EventID=17 or EventID=41) and " + Recent + "]]";
+    internal const string GraphicsResetFilter = "*[System[Provider[@Name='Display'] and (EventID=4101) and " + Recent + "]]";
+    internal const string GraphicsDriverFilter = "*[System[Provider[@Name='nvlddmkm'] and (EventID=13 or EventID=14 or EventID=153) and " + Recent + "]]";
+    internal const string DriveDefectFilter = "*[System[Provider[@Name='disk'] and (EventID=7 or EventID=154) and " + Recent + "]]";
+    internal const string DriveControllerFilter = "*[System[Provider[@Name='stornvme' or @Name='storahci'] and (EventID=11 or EventID=129) and " + Recent + "]]";
+    internal const string DriveRetryFilter = "*[System[Provider[@Name='disk'] and (EventID=153) and " + Recent + "]]";
+    internal const string DrivePagingFilter = "*[System[Provider[@Name='disk'] and (EventID=51) and " + Recent + "]]";
     internal const string FileSystemFilter = "*[System[Provider[@Name='Ntfs' or @Name='Microsoft-Windows-Ntfs'] and (EventID=55 or EventID=131) and " + Recent + "]]";
     internal const string VolumeStateFilter = "*[System[Provider[@Name='Microsoft-Windows-Ntfs'] and (EventID=98) and " + Recent + "]]";
     internal const string VolumeDamageFilter = "*[System[Provider[@Name='Microsoft-Windows-Ntfs'] and (EventID=98) and " + Recent + "] and EventData[Data[@Name='CorruptionActionState']!='0']]";
@@ -54,7 +64,8 @@ public static partial class StabilityReader
     internal const string ServiceInstallFilter = "*[System[(Provider[@Name='Microsoft-Windows-UserPnp'] and (EventID=20003) or Provider[@Name='User32'] and (EventID=1074)) and " + Recent + "]]";
     internal const string DeviceInstallFilter = "*[System[Provider[@Name='Microsoft-Windows-Kernel-PnP'] and (EventID=400) and " + Recent + "] and EventData[Data[@Name='DriverInbox']='false' and (Data[@Name='ClassGuid']='" + DisplayClass
         + "' or Data[@Name='ClassGuid']='" + NetClass + "' or Data[@Name='ClassGuid']='" + MediaClass + "')]]";
-    internal const string PolicyFilter = "*[System[(EventID=3076 or EventID=3077) and " + Recent + "] and EventData[Data[@Name='PolicyGUID']='" + AuditPolicy + "' or Data[@Name='PolicyGUID']='" + EnforcedPolicy + "' or Data[@Name='PolicyGUID']='" + BlocklistPolicy + "']]";
+    internal const string PolicyBlockFilter = "*[System[(EventID=3077) and " + Recent + "] and EventData[Data[@Name='PolicyGUID']='" + EnforcedPolicy + "' or Data[@Name='PolicyGUID']='" + BlocklistPolicy + "']]";
+    internal const string PolicyAuditFilter = "*[System[(EventID=3076) and " + Recent + "] and EventData[Data[@Name='PolicyGUID']='" + AuditPolicy + "']]";
     internal const string PolicyStageFilter = "*[System[(EventID=3099) and " + Recent + "] and EventData[Data[@Name='PolicyGUID']='" + AuditPolicy + "' or Data[@Name='PolicyGUID']='" + EnforcedPolicy + "']]";
 
     private const string DisplayClass = "{4d36e968-e325-11ce-bfc1-08002be10318}", NetClass = "{4d36e972-e325-11ce-bfc1-08002be10318}", MediaClass = "{4d36e96c-e325-11ce-bfc1-08002be10318}";
@@ -102,17 +113,17 @@ public static partial class StabilityReader
         // Five rows of queries, each one after the other: a query is a few milliseconds of work, and the scan's other
         // parts wait for threads too.
         var oldest = Query("log start", () => log.Oldest(SystemLog) is { } t ? new Start(t) : null);
-        var shutdowns = Query("shutdowns", () => log.Read(SystemLog, ShutdownFilter, 200), oldest);
-        var hardware = Query("hardware", () => log.Read(SystemLog, HardwareFilter, 1000), shutdowns);
-        var graphics = Query("graphics", () => log.Read(SystemLog, GraphicsFilter, 1000));
-        var drives = Query("drives", () => log.Read(SystemLog, DriveFilter, 1000), graphics);
+        var shutdowns = Query("shutdowns", () => Found.In(log, SystemLog, ShutdownFilter), oldest);
+        var hardware = Query("hardware", () => Found.In(log, SystemLog, FatalHardwareFilter, CorrectedHardwareFilter, CorrectedPcieFilter), shutdowns);
+        var graphics = Query("graphics", () => Found.In(log, SystemLog, GraphicsResetFilter, GraphicsDriverFilter));
+        var drives = Query("drives", () => Found.In(log, SystemLog, DriveDefectFilter, DriveControllerFilter, DriveRetryFilter, DrivePagingFilter), graphics);
         var fileSystem = Query("file system", () => FileSystemEvents(log), drives);
-        var updates = Query("updates", () => log.Read(SystemLog, UpdateFilter, 300));
+        var updates = Query("updates", () => log.Read(SystemLog, UpdateFilter, MostEvents));
         var services = Query("installs", () => log.Read(SystemLog, ServiceInstallFilter, 500), updates);
-        var dumps = Query("live dumps", () => log.Read(ApplicationLog, LiveDumpFilter, 200));
-        var programs = Query("programs", () => log.Read(ApplicationLog, ProgramFilter, 1000), dumps);
+        var dumps = Query("live dumps", () => Found.In(log, ApplicationLog, LiveDumpFilter));
+        var programs = Query("programs", () => Found.In(log, ApplicationLog, ProgramFilter), dumps);
         var pnp = Query("drivers", () => log.Read(PnpLog, DeviceInstallFilter, 200));
-        var refused = Query("driver policy", () => log.Read(CodeIntegrityLog, PolicyFilter, 200), pnp);
+        var refused = Query("driver policy", () => Found.In(log, CodeIntegrityLog, PolicyBlockFilter, PolicyAuditFilter), pnp);
         var stage = Query("policy stage", () => log.Read(CodeIntegrityLog, PolicyStageFilter, 4), refused);
         var present = Query("graphics driver", devices.GraphicsDrivers, stage);
         Task[] all = [oldest, shutdowns, hardware, graphics, dumps, drives, fileSystem, programs, updates, services, pnp, refused, stage, present];
@@ -124,13 +135,17 @@ public static partial class StabilityReader
             ? Changes(u, s, p, Of(present) ?? [], devices.WindowsInstalled) : null;
         var data = new StabilityData
         {
-            Since = Of(oldest) is { } start ? Since(start.Time, [Of(shutdowns), Of(hardware), Of(graphics), Of(drives), Of(updates), Of(services)]) : null,
-            HardwareErrors = Of(hardware) is { } h ? HardwareErrors(h, devices.FindPci) : null,
+            Since = Of(oldest) is { } start ? Since(start.Time, [Of(shutdowns)?.Events, Of(hardware)?.Events, Of(graphics)?.Events, Of(drives)?.Events, Of(updates), Of(services)]) : null,
+            ShutdownsFrom = Of(shutdowns)?.From,
+            HardwareErrors = Of(hardware) is { } h ? HardwareErrors(h.Events, devices.FindPci) : null,
+            HardwareErrorsFrom = Of(hardware)?.From,
             // Both logs, or unknown: without the live dumps "no reset" would be a guess.
-            GraphicsEvents = Of(graphics) is { } g && Of(dumps) is { } d ? GraphicsEvents(g, d, Of(services) ?? [], changes ?? []) : null,
-            DriveEvents = Of(drives) is { } dr && Of(fileSystem) is { } fs ? DriveEvents(dr.Concat(fs)) : null,
-            ProgramFaults = Of(programs) is { } pf ? ProgramFaults(pf) : null,
-            RefusedDrivers = Of(refused) is { } r ? RefusedDrivers(r) : null,
+            GraphicsEvents = Of(graphics) is { } g && Of(dumps) is { } d ? GraphicsEvents(g.Events, d.Events, Of(services) ?? [], changes ?? []) : null,
+            GraphicsEventsFrom = Found.Later(Of(graphics)?.From, Of(dumps)?.From),
+            DriveEvents = Of(drives) is { } dr && Of(fileSystem) is { } fs ? DriveEvents(dr.Events.Concat(fs)) : null,
+            ProgramFaults = Of(programs) is { } pf ? ProgramFaults(pf.Events) : null,
+            ProgramFaultsFrom = Of(programs)?.From,
+            RefusedDrivers = Of(refused) is { } r ? RefusedDrivers(r.Events) : null,
             PolicyStage = Of(stage) is { } st ? Stage(st) : null,
             Changes = changes,
         };
@@ -139,7 +154,7 @@ public static partial class StabilityReader
             ms = watch.ElapsedMilliseconds,
             parts = string.Join(", ", new[] { Ms(oldest), Ms(shutdowns), Ms(hardware), Ms(graphics), Ms(dumps), Ms(drives), Ms(fileSystem), Ms(programs), Ms(updates), Ms(services), Ms(pnp), Ms(refused), Ms(stage), Ms(present) }),
         });
-        return new StabilityRead(Of(shutdowns) is { } sh ? Shutdowns(sh) : null, data);
+        return new StabilityRead(Of(shutdowns) is { } sh ? Shutdowns(sh.Events) : null, data);
 
         static string Ms<T>(Task<Part<T>> task) where T : class => task.IsCompletedSuccessfully ? $"{task.Result.Name} {task.Result.Ms}" : "no answer";
     }
@@ -147,6 +162,26 @@ public static partial class StabilityReader
     private sealed record Part<T>(string Name, T? Value, long Ms) where T : class;
 
     private sealed record Start(DateTime Time);
+
+    /// <summary>The events of one subject, each filter up to its own limit.</summary>
+    /// <param name="From">From when on they are all there; null when no filter reached its limit.</param>
+    private sealed record Found(IReadOnlyList<LoggedEvent> Events, DateTime? From)
+    {
+        public static Found In(IEventLog log, string channel, params string[] filters)
+        {
+            var events = new List<LoggedEvent>();
+            DateTime? from = null;
+            foreach (var filter in filters)
+            {
+                var some = log.Read(channel, filter, MostEvents);
+                events.AddRange(some);
+                if (some.Count >= MostEvents) from = Later(from, some.Min(e => e.Time));
+            }
+            return new Found(events, from);
+        }
+
+        public static DateTime? Later(DateTime? a, DateTime? b) => a is null || b > a ? b : a;
+    }
 
     /// <summary>
     /// The time the oldest entry of the log has, or an earlier one that was read: Windows' setup sets the clock back after the
@@ -214,11 +249,14 @@ public static partial class StabilityReader
             if (!known.TryGetValue(at, out var device)) known[at] = device = find(at) ?? new PciErrorDevice(at.Id, null, [], PciUse.Other);
             return device;
         }
+        // Every error of the WHEA-Logger manifest. 20 and 21 are the northbridge of AMD processors, which is a part of them.
         return events.Select(e => e.Id switch
         {
-            17 => new HardwareError(e.Time, HardwarePart.PciExpress, false, Device(e)),
-            18 or 19 => new HardwareError(e.Time, HardwarePart.Processor, e.Id == 18),
-            46 or 47 => new HardwareError(e.Time, HardwarePart.Memory, e.Id == 46),
+            16 or 17 or 40 or 41 => new HardwareError(e.Time, HardwarePart.PciExpress, e.Id is 16 or 40, Device(e)),
+            18 or 19 or 20 or 21 or 28 or 29 => new HardwareError(e.Time, HardwarePart.Processor, e.Id is 18 or 20 or 29),
+            22 or 23 or 46 or 47 or 48 or 49 => new HardwareError(e.Time, HardwarePart.Memory, e.Id is 22 or 46 or 48),
+            // A record without a named part (1, 2) and the old PCI bus with its devices.
+            1 or 2 or (>= 24 and <= 27) or (>= 42 and <= 45) => new HardwareError(e.Time, HardwarePart.Other, e.Id is 1 or 24 or 26 or 42 or 44),
             _ => null,
         }).OfType<HardwareError>().OrderByDescending(e => e.Time).ToList();
     }
@@ -306,8 +344,8 @@ public static partial class StabilityReader
             }
             else if (e.Id is 55 or 131 or 98)
             {
-                // Shadow copies and volumes without a letter: nothing the user could check.
-                if (e.Text("DriveName") is not { } volume || !DriveLetter().IsMatch(volume)) continue;
+                // Shadow copies and volumes without a letter: nothing the user could check. 131 has a field of another name.
+                if ((e.Text("DriveName") ?? e.Text("VolumeId"))?.TrimEnd('\\') is not { } volume || !DriveLetter().IsMatch(volume)) continue;
                 var state = e.Id == 98 ? e.Number("CorruptionActionState") : 3;
                 if (state is > 0) list.Add(new DriveEvent(e.Time, state == 1 ? DriveEventKind.FileSystemScan : DriveEventKind.FileSystemDamage, null, volume.ToUpperInvariant()));
             }

@@ -36,11 +36,11 @@ A PCI Express error names the device or the port that noticed it. Behind a port 
 :::
 
 ## How we detected it
-We read the events of Windows' hardware error log (WHEA-Logger) of the last 30 days from the System log: 18 and 19 for the processor, 46 and 47 for the memory, 17 for PCI Express. One fatal error is a problem. Corrected errors of the processor or memory are one from three on, or when the PC also shut down unexpectedly on that day. PCI Express errors count from ten a day on, and are a problem only when the graphics card or drive behind them has faults too. These numbers are our judgment, Microsoft names none.
+We read the events of Windows' hardware error log (WHEA-Logger) of the last 30 days from the System log: 18 to 21, 28 and 29 for the processor, 22, 23 and 46 to 49 for the memory, 16, 17, 40 and 41 for PCI Express, and 1, 2, 24 to 27 and 42 to 45 for other or unnamed parts. One fatal error is a problem. Corrected errors of the processor or memory are one from three on, or when the PC also shut down unexpectedly on that day. Corrected PCI Express errors count from ten a day on, and are a problem only when the graphics card or drive behind them has faults too. Corrected errors of other parts are a note. These numbers are our judgment, Microsoft names none.
 
 ## How to fix
 ::: status Problem,Info
-::: variant processor,memory
+::: variant processor,memory,other
 ::: include recoveryKey 4 5
 1. Turn off all overclocking and undervolting as a test, and the memory profile (XMP or EXPO) in the BIOS too. If no new errors follow, turn the settings back on one at a time.
 1. Check that all fans spin and how hot the processor gets under load (throttling check on the Health page) [2].

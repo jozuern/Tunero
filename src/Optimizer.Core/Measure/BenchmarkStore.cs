@@ -25,9 +25,15 @@ public sealed record RunSet(int Id, IReadOnlyList<SavedRun> Runs)
 
     [JsonIgnore] public IEnumerable<FrameStats> Stats => Runs.Select(r => r.Stats);
 
-    /// <summary>What changed while the set was recorded; its runs should differ in nothing.</summary>
-    public IReadOnlyList<ContextDifference> DifferencesWithin() =>
-        Runs.Select(r => r.Context).OfType<MeasureContext>().ToList() is [var first, .., var last] ? MeasureContext.Differences(first, last) : [];
+    /// <summary>
+    /// What changed while the set was recorded, each part once; its runs should differ in nothing. Every run counts, not only
+    /// the first and the last: a change that was forgotten for one run in the middle shifts the average too.
+    /// </summary>
+    public IReadOnlyList<ContextDifference> DifferencesWithin()
+    {
+        var contexts = Runs.Select(r => r.Context).OfType<MeasureContext>().ToList();
+        return [.. contexts.SelectMany((first, i) => contexts.Skip(i + 1).SelectMany(later => MeasureContext.Differences(first, later))).DistinctBy(d => d.Part).OrderBy(d => d.Part)];
+    }
 }
 
 /// <summary>The sets of one game, the oldest first.</summary>

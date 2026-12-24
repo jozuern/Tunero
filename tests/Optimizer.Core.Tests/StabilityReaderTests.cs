@@ -103,6 +103,24 @@ public class StabilityReaderTests(ITestOutputHelper output)
         Assert.Equal("PCI 8086:06B0", Assert.Single(StabilityReader.HardwareErrors([E("whea-17-pcie.constructed")], _ => null)).Device!.DisplayName);
     }
 
+    /// <summary>Every error Windows' manifest of the WHEA-Logger knows, also those a PC of today hardly writes: one that is not read is reported as "no errors".</summary>
+    [Theory]
+    [InlineData(HardwarePart.PciExpress, new[] { 16, 40 }, new[] { 17, 41 })]
+    [InlineData(HardwarePart.Processor, new[] { 18, 20, 29 }, new[] { 19, 21, 28 })]
+    [InlineData(HardwarePart.Memory, new[] { 22, 46, 48 }, new[] { 23, 47, 49 })]
+    [InlineData(HardwarePart.Other, new[] { 1, 24, 26, 42, 44 }, new[] { 2, 25, 27, 43, 45 })]
+    public void EveryHardwareErrorIsReadAndKnowsItsPart(HardwarePart part, int[] fatal, int[] corrected)
+    {
+        foreach (var id in fatal.Concat(corrected))
+        {
+            var error = Assert.Single(StabilityReader.HardwareErrors([E("whea-17-pcie.constructed") with { Id = id }], _ => null));
+            Assert.Equal((part, fatal.Contains(id), part == HardwarePart.PciExpress), (error.Part, error.Fatal, error.Device is not null));
+            string[] filters = [StabilityReader.FatalHardwareFilter, StabilityReader.CorrectedHardwareFilter, StabilityReader.CorrectedPcieFilter];
+            var expected = fatal.Contains(id) ? 0 : part == HardwarePart.PciExpress ? 2 : 1;
+            Assert.Equal([expected], Enumerable.Range(0, 3).Where(i => System.Text.RegularExpressions.Regex.IsMatch(filters[i], $@"EventID={id}\b")));
+        }
+    }
+
     // ---------------- graphics ----------------
 
     [Fact]
@@ -155,6 +173,19 @@ public class StabilityReaderTests(ITestOutputHelper output)
         Assert.Equal(0, events.Single(e => e.Kind == DriveEventKind.Retry).Disk);
         Assert.Null(events.Single(e => e.Kind == DriveEventKind.ControllerReset).Disk);
         Assert.All(events.Where(e => e.Kind == DriveEventKind.FileSystemDamage), e => Assert.Equal("D:", e.Volume));
+    }
+
+    /// <summary>Windows could not repair the file system: this event calls the volume "VolumeId", the others "DriveName".</summary>
+    [Theory]
+    [InlineData("D:", "D:")]
+    [InlineData(@"d:\\", "D:")]
+    [InlineData(@"\\?\Volume{0a1b2c3d-0000-0000-0000-100000000000}", null)]
+    public void AVolumeThatCannotBeRepairedIsDamaged(string volume, string? letter)
+    {
+        var e = E("ntfs-131.constructed");
+        Assert.Equal("D:", e.Text("VolumeId"));
+        var events = StabilityReader.DriveEvents([e with { Named = new Dictionary<string, string>(e.Named) { ["VolumeId"] = volume } }]);
+        Assert.Equal(letter is null ? [] : [(DriveEventKind.FileSystemDamage, letter)], events.Select(d => (d.Kind, d.Volume)));
     }
 
     /// <summary>Request status 08 (no such device) and 0A (selection timeout): the drive was pulled out, nothing failed.</summary>
@@ -233,8 +264,8 @@ public class StabilityReaderTests(ITestOutputHelper output)
     [Fact]
     public void AFailedQueryLeavesOnlyItsPartUnknown()
     {
-        var log = new FakeEventLog { Fails = { StabilityReader.DriveFilter, StabilityReader.PolicyFilter } };
-        log.Results[StabilityReader.HardwareFilter] = [E("whea-18-cpu-fatal.constructed")];
+        var log = new FakeEventLog { Fails = { StabilityReader.DriveRetryFilter, StabilityReader.PolicyAuditFilter } };
+        log.Results[StabilityReader.FatalHardwareFilter] = [E("whea-18-cpu-fatal.constructed")];
         var (shutdowns, data) = StabilityReader.Read(log, NoDevices);
         Assert.Empty(shutdowns!);
         Assert.Null(data!.DriveEvents);
@@ -242,6 +273,40 @@ public class StabilityReaderTests(ITestOutputHelper output)
         Assert.Single(data.HardwareErrors!);
         Assert.Empty(data.GraphicsEvents!);
         Assert.Empty(data.ProgramFaults!);
+    }
+
+    /// <summary>
+    /// A PCI Express link, a graphics driver and a drive that write hundreds of errors a day, for eight days: the rare events
+    /// from before are still there, and the lists say from when on they are whole.
+    /// </summary>
+    [Fact]
+    public void AFloodHidesNothingAndMovesTheStartOfItsList()
+    {
+        var now = DateTime.UtcNow;
+        List<LoggedEvent> Flood(string name) => [.. Enumerable.Range(0, 1200).Select(i => E(name) with { Time = now.AddMinutes(-i * 10) })];
+        var serious = now.AddDays(-20);
+        var log = new FakeEventLog();
+        log.Results[StabilityReader.CorrectedPcieFilter] = Flood("whea-17-pcie.constructed");
+        log.Results[StabilityReader.FatalHardwareFilter] = [E("whea-18-cpu-fatal.constructed") with { Time = serious }];
+        log.Results[StabilityReader.GraphicsDriverFilter] = Flood("nvlddmkm-153");
+        log.Results[StabilityReader.GraphicsResetFilter] = [E("display-4101-nvidia.constructed") with { Time = serious }];
+        log.Results[StabilityReader.DriveRetryFilter] = Flood("disk-153");
+        log.Results[StabilityReader.DriveDefectFilter] = [E("disk-7.constructed") with { Time = serious }];
+        log.Results[StabilityReader.PolicyAuditFilter] = Flood("codeintegrity-3076-driver-policy.constructed");
+        log.Results[StabilityReader.PolicyBlockFilter] = [E("codeintegrity-3077-driver-policy.constructed") with { Time = serious }];
+        var data = StabilityReader.Read(log, NoDevices).Data!;
+
+        Assert.Equal((serious, true), (data.HardwareErrors![^1].Time, data.HardwareErrors[^1].Fatal));
+        Assert.Equal((serious, GraphicsEventKind.Reset), (data.GraphicsEvents![^1].Time, data.GraphicsEvents[^1].Kind));
+        Assert.Equal((serious, DriveEventKind.BadBlock), (data.DriveEvents![^1].Time, data.DriveEvents[^1].Kind));
+        Assert.Equal((serious, DriverRefusal.Blocked), (data.RefusedDrivers![^1].Time, data.RefusedDrivers[^1].Refusal));
+
+        var from = now.AddMinutes(-(StabilityReader.MostEvents - 1) * 10);
+        Assert.Equal((from, from), (data.HardwareErrorsFrom, data.GraphicsEventsFrom));
+        Assert.Equal((null, null), (data.ShutdownsFrom, data.ProgramFaultsFrom));
+        Assert.Equal(from, data.StartOf(data.ShutdownsFrom, data.HardwareErrorsFrom));
+        Assert.Equal(data.Since, data.StartOf(data.ShutdownsFrom));
+        Assert.Null((data with { Since = null }).StartOf(from));
     }
 
     [Fact]
@@ -298,12 +363,15 @@ public class StabilityReaderTests(ITestOutputHelper output)
         var log = new WindowsEventLog();
         foreach (var (name, channel, filter) in new[]
         {
-            ("System", "System", StabilityReader.ShutdownFilter), ("hardware", "System", StabilityReader.HardwareFilter), ("graphics", "System", StabilityReader.GraphicsFilter),
-            ("drives", "System", StabilityReader.DriveFilter), ("file system", "System", StabilityReader.FileSystemFilter), ("volume damage", "System", StabilityReader.VolumeDamageFilter),
+            ("System", "System", StabilityReader.ShutdownFilter), ("hardware, fatal", "System", StabilityReader.FatalHardwareFilter),
+            ("hardware, corrected", "System", StabilityReader.CorrectedHardwareFilter), ("PCI Express, corrected", "System", StabilityReader.CorrectedPcieFilter),
+            ("graphics resets", "System", StabilityReader.GraphicsResetFilter), ("graphics driver", "System", StabilityReader.GraphicsDriverFilter),
+            ("drive defects", "System", StabilityReader.DriveDefectFilter), ("drive controllers", "System", StabilityReader.DriveControllerFilter),
+            ("drive retries", "System", StabilityReader.DriveRetryFilter), ("drive paging", "System", StabilityReader.DrivePagingFilter), ("file system", "System", StabilityReader.FileSystemFilter), ("volume damage", "System", StabilityReader.VolumeDamageFilter),
             ("volume state", "System", StabilityReader.VolumeStateFilter), ("updates", "System", StabilityReader.UpdateFilter), ("installs", "System", StabilityReader.ServiceInstallFilter),
             ("live dumps", "Application", StabilityReader.LiveDumpFilter), ("programs", "Application", StabilityReader.ProgramFilter),
             ("drivers", "Microsoft-Windows-Kernel-PnP/Configuration", StabilityReader.DeviceInstallFilter),
-            ("policy", "Microsoft-Windows-CodeIntegrity/Operational", StabilityReader.PolicyFilter), ("policy stage", "Microsoft-Windows-CodeIntegrity/Operational", StabilityReader.PolicyStageFilter),
+            ("policy", "Microsoft-Windows-CodeIntegrity/Operational", StabilityReader.PolicyBlockFilter), ("policy audit", "Microsoft-Windows-CodeIntegrity/Operational", StabilityReader.PolicyAuditFilter), ("policy stage", "Microsoft-Windows-CodeIntegrity/Operational", StabilityReader.PolicyStageFilter),
         })
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();

@@ -36,11 +36,11 @@ Ein PCI-Express-Fehler nennt das Gerät oder den Anschluss, der ihn bemerkt hat.
 :::
 
 ## Wie wir es erkennen
-Wir lesen die Einträge des Hardwarefehler-Protokolls von Windows (WHEA-Logger) der letzten 30 Tage aus dem System-Protokoll: 18 und 19 für den Prozessor, 46 und 47 für den RAM, 17 für PCI Express. Ein schwerer Fehler ist ein Problem. Korrigierte Fehler von Prozessor oder RAM sind es ab drei, oder wenn sich der PC am selben Tag auch unerwartet abgeschaltet hat. PCI-Express-Fehler zählen ab zehn am Tag und sind nur dann ein Problem, wenn auch die Grafikkarte oder das Laufwerk dahinter Fehler hat. Diese Zahlen sind unsere Einschätzung, Microsoft nennt keine.
+Wir lesen die Einträge des Hardwarefehler-Protokolls von Windows (WHEA-Logger) der letzten 30 Tage aus dem System-Protokoll: 18 bis 21, 28 und 29 für den Prozessor, 22, 23 und 46 bis 49 für den RAM, 16, 17, 40 und 41 für PCI Express sowie 1, 2, 24 bis 27 und 42 bis 45 für andere oder nicht genannte Teile. Ein schwerer Fehler ist ein Problem. Korrigierte Fehler von Prozessor oder RAM sind es ab drei, oder wenn sich der PC am selben Tag auch unerwartet abgeschaltet hat. Korrigierte PCI-Express-Fehler zählen ab zehn am Tag und sind nur dann ein Problem, wenn auch die Grafikkarte oder das Laufwerk dahinter Fehler hat. Korrigierte Fehler anderer Teile sind ein Hinweis. Diese Zahlen sind unsere Einschätzung, Microsoft nennt keine.
 
 ## So behebst du es
 ::: status Problem,Info
-::: variant processor,memory
+::: variant processor,memory,other
 ::: include recoveryKey 4 5
 1. Schalte jede Übertaktung und jedes Undervolting testweise ab, im BIOS auch das Speicherprofil (XMP oder EXPO). Kommen keine neuen Fehler, schalte die Einstellungen einzeln wieder ein.
 1. Prüfe, ob alle Lüfter laufen und wie heiß der Prozessor unter Last wird (Throttling-Test auf der Seite Zustand) [2].

@@ -99,6 +99,9 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     /// <summary>Captures one run; tests set a fake, the app runs PresentMon.</summary>
     internal Func<CaptureRequest, CancellationToken, Task<FrameStats?>>? CaptureRun { get; set; }
 
+    /// <summary>What a run is recorded with, read again for each one.</summary>
+    internal Func<Task<HardwareProfile>> ReadConditions { get; init; } = () => Task.Run(() => RunConditions.ReadAsync(CatalogData.Current));
+
     internal IStartKey Key { get; init; } = new StartKey();
     internal Func<int, Task> PlayTones { get; init; } = Tones.PlayAsync;
     internal Action<string> Say { get; init; } = Announcer.Say;
@@ -468,9 +471,10 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         try
         {
             var program = await RunningProgramAsync(game);
-            var context = _owner.Profile is { } profile ? MeasureContext.Of(profile, _owner.AppliedIds(), WrittenAt(program.Path)) : new MeasureContext();
+            // Not from the last scan: a driver installed a moment ago would be missing, and the run would join the old one's set.
+            var conditions = await ReadConditions();
             var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            var request = new CaptureRequest(program.Exe, CaptureSeconds, delay) { Limits = MeasureContext.LimitsOf(_owner.Profile), Started = () => started.TrySetResult() };
+            var request = new CaptureRequest(program.Exe, CaptureSeconds, delay) { Limits = MeasureContext.LimitsOf(conditions), Started = () => started.TrySetResult() };
             ShowCountdown(delay);
             Say(BenchmarkStatus);
             var watch = WatchAsync(request, game, started.Task, () => recorded = true, watching.Token);
@@ -483,6 +487,10 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
             }
             else
             {
+                // Which changes are on comes from the scan: one that runs still (after a change right before the run) is waited for.
+                await _owner.ScanInProgress;
+                _read = (conditions with { Memory = _owner.Profile?.Memory, System = _owner.Profile?.System }, _owner.Profile);
+                var context = MeasureContext.Of(_read.Value.Conditions, _owner.AppliedIds(), WrittenAt(program.Path));
                 kept = Add(game, before, new SavedRun(DateTime.UtcNow, stats with { BehindShare = behind }, context));
                 SetStatus(kept ? "Bench_Done" : "Bench_DoneNotSaved");
                 ShowRuns();
@@ -524,6 +532,9 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         SayEnd(before);
     }
 
+    /// <summary>The conditions of the last run, and the scan there was then: newer than that scan until the next one.</summary>
+    private (HardwareProfile Conditions, HardwareProfile? Scan)? _read;
+
     private static DateTime? WrittenAt(string? path)
     {
         try
@@ -539,11 +550,12 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
 
     /// <summary>
     /// Follows a run on the clock: counts the delay down, plays the tone when the recording begins and looks which program
-    /// is in front until it ends. Returns the share of the recording in which it was not the game; null when nobody could tell.
+    /// is in front until it ends. Returns the share of the recording in which it was surely not the game: a look Windows gives
+    /// no answer to (a Store game) counts as a look and not against the run. Null when no look had an answer.
     /// </summary>
     private async Task<double?> WatchAsync(CaptureRequest request, string game, Task started, Action recording, CancellationToken ended)
     {
-        int looks = 0, behind = 0;
+        int looks = 0, answers = 0, behind = 0;
         try
         {
             await started.WaitAsync(ended);
@@ -559,9 +571,10 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
             await Wait(PresentMon.Beginning, ended);
             for (var passed = TimeSpan.Zero; passed < TimeSpan.FromSeconds(request.Seconds); passed += Glance)
             {
+                looks++;
                 if (ProgramInFront() is { } front)
                 {
-                    looks++;
+                    answers++;
                     if (!SameProgram(front, request.Program)) behind++;
                 }
                 await Wait(Glance, ended);
@@ -571,7 +584,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         {
             // The run is over.
         }
-        return looks == 0 ? null : (double)behind / looks;
+        return answers == 0 ? null : (double)behind / looks;
     }
 
     private void ShowCountdown(int left)
@@ -766,7 +779,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     private string NewDriver()
     {
         var last = _saved?.Sets.SelectMany(s => s.Runs).Where(r => r.Context is not null).MaxBy(r => r.Captured)?.Context;
-        if (last is null || _owner.Profile is not { } profile) return "";
+        if (last is null || (_read is { } read && ReferenceEquals(read.Scan, _owner.Profile) ? read.Conditions : _owner.Profile) is not { } profile) return "";
         var changed = MeasureContext.Differences(last, MeasureContext.Of(profile, [], null));
         var line = changed.Select(d => d.Part switch
         {

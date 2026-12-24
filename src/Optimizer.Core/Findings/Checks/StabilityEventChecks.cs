@@ -17,8 +17,11 @@ internal static class StabilityFacts
     public static string Day(DateTime utc) => utc.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     /// <summary>"0x00000124 WHEA_UNCORRECTABLE_ERROR, 3 times, last on 2026-12-20", in a template of its own for one time.</summary>
-    public static string Counted(int count, string what, string day) =>
-        count == 1 ? Labels.Compose("countedOne", what, day) : Labels.Compose("counted", what, Number(count), day);
+    public static string Counted(int count, string what, string day, bool more = false) =>
+        count == 1 && !more ? Labels.Compose("countedOne", what, day) : Labels.Compose("counted", what, Number(count, more), day);
+
+    /// <summary>"1000+" when the log holds more than were read.</summary>
+    public static string Number(int n, bool more) => more ? Number(n) + "+" : Number(n);
 
     /// <summary>The first two names and how many follow ("A, B, +3"): a summary has room for no more, and the facts list all.</summary>
     public static string Names(IEnumerable<string> names, int total)
@@ -41,10 +44,11 @@ internal static class StabilityFacts
 }
 
 /// <summary>
-/// A.hardwareErrors: errors the processor, the memory or a PCI Express device reported to Windows (WHEA-Logger). A fatal
-/// one is a problem. Corrected ones cost nothing by themselves: from three in 30 days, or on the day of an unexpected
-/// shutdown, they are a problem; fewer are a note. PCI Express corrects single errors all the time on some boards, so they
-/// are a note from ten a day on, and a problem only when the graphics card or drive behind them has faults too.
+/// A.hardwareErrors: errors the processor, the memory, a PCI Express device or an unnamed part reported to Windows
+/// (WHEA-Logger). A fatal one is a problem. Corrected ones cost nothing by themselves: from three in 30 days, or on the day of
+/// an unexpected shutdown, they are a problem; fewer are a note. PCI Express corrects single errors all the time on some
+/// boards, so they are a note from ten a day on, and a problem only when the graphics card or drive behind them has faults
+/// too. Corrected ones of other parts stay a note: nobody can say what they are worth.
 /// </summary>
 public sealed class HardwareErrorCheck : IPhysicalHardwareCheck
 {
@@ -65,44 +69,56 @@ public sealed class HardwareErrorCheck : IPhysicalHardwareCheck
             yield break;
         }
         var shutdowns = p.Extras.UnexpectedShutdowns;
-        var parts = new[] { HardwarePart.Processor, HardwarePart.Memory }.Select(part => Judge(part, errors.Where(e => e.Part == part).ToList(), shutdowns)).ToList();
-        var pci = errors.Where(e => e.Part == HardwarePart.PciExpress).GroupBy(e => e.Device?.DisplayName).Select(g => (Device: g.First().Device, Events: g.ToList())).ToList();
-        parts.Add((HardwarePart.PciExpress, pci.Select(d => StabilityRules.MostPerDay(d.Events.Select(e => e.Time)) < PciPerDay ? FindingStatus.Ok
-            : FaultsBehind(d.Device, p.Extras) ? FindingStatus.Problem : FindingStatus.Info).OrderBy(Rank).FirstOrDefault(FindingStatus.Ok)));
+        // The worst device first, and of equal ones that with more errors: the page names it.
+        var pci = errors.Where(e => e.Part == HardwarePart.PciExpress).GroupBy(e => e.Device?.DisplayName)
+            .Select(g => (Device: g.First().Device, Events: g.ToList(), Status: JudgePci(g.First().Device, g.ToList(), p.Extras)))
+            .OrderBy(d => Rank(d.Status)).ThenByDescending(d => d.Events.Any(e => e.Fatal)).ThenByDescending(d => d.Events.Count).ToList();
+        var parts = Enum.GetValues<HardwarePart>().Select(part => (Part: part, Status: part == HardwarePart.PciExpress ? pci.Select(d => d.Status).FirstOrDefault(FindingStatus.Ok)
+            : Judge(part, errors.Where(e => e.Part == part).ToList(), shutdowns)));
 
-        var worst = parts.OrderBy(x => Rank(x.Status)).First();
+        // The summary speaks of the fatal error when there is one, so its part goes first.
+        var worst = parts.OrderBy(x => Rank(x.Status)).ThenByDescending(x => errors.Any(e => e.Fatal && e.Part == x.Part)).First();
         var status = worst.Status;
         var fatal = errors.Any(e => e.Fatal);
+        var ofWorst = errors.Count(e => e.Part == worst.Part);
+        // Corrected errors of PCI Express and of the other parts were read up to a limit each: the log can hold more.
+        bool More(HardwarePart part) => errors.Count(e => !e.Fatal && e.Part == HardwarePart.PciExpress == (part == HardwarePart.PciExpress)) >= StabilityReader.MostEvents;
         yield return new Finding
         {
             Id = Id,
             Kind = FindingKind.Advisor,
             Status = status,
-            Variant = status == FindingStatus.Ok ? null : worst.Part switch { HardwarePart.Processor => "processor", HardwarePart.Memory => "memory", _ => "pcie" },
-            Severity = status == FindingStatus.Ok ? null : fatal ? StabilityFacts.Step(2, errors.Count(e => e.Fatal)) : StabilityFacts.Step(worst.Part == HardwarePart.PciExpress ? 0 : 1, errors.Count(e => e.Part == worst.Part)),
+            Variant = status == FindingStatus.Ok ? null : worst.Part switch { HardwarePart.Processor => "processor", HardwarePart.Memory => "memory", HardwarePart.PciExpress => "pcie", _ => "other" },
+            Severity = status == FindingStatus.Ok ? null : fatal ? StabilityFacts.Step(2, errors.Count(e => e.Fatal)) : StabilityFacts.Step(worst.Part is HardwarePart.PciExpress or HardwarePart.Other ? 0 : 1, ofWorst),
             Impact = status == FindingStatus.Problem ? 3 : 1,
             Effects = [Effect.Stability],
             Facts =
             [
-                .. Fact(errors, HardwarePart.Processor, true), .. Fact(errors, HardwarePart.Processor, false),
-                .. Fact(errors, HardwarePart.Memory, true), .. Fact(errors, HardwarePart.Memory, false),
-                .. pci.Select(d => new Fact("fact.pcieErrors", StabilityFacts.Counted(d.Events.Count, d.Device?.DisplayName ?? "PCI Express", StabilityFacts.Day(d.Events.Max(e => e.Time))))),
-                .. errors.Count == 0 ? Array.Empty<Fact>() : StabilityFacts.Compared(BeforeAndAfter.Compare(errors.Select(e => e.Time), p.Extras.OwnChanges, p.Extras.Stability.Since, DateTime.UtcNow)),
+                .. new[] { HardwarePart.Processor, HardwarePart.Memory, HardwarePart.Other }.SelectMany(part => Facts(errors.Where(e => e.Part == part), "fact.fatalErrors", "fact.correctedErrors", $"@part{part}", More(part))),
+                .. pci.SelectMany(d => Facts(d.Events, "fact.fatalPcieErrors", "fact.pcieErrors", d.Device?.DisplayName ?? "PCI Express", More(HardwarePart.PciExpress))),
+                .. errors.Count == 0 ? Array.Empty<Fact>()
+                    : StabilityFacts.Compared(BeforeAndAfter.Compare(errors.Select(e => e.Time), p.Extras.OwnChanges, p.Extras.Stability.StartOf(p.Extras.Stability.HardwareErrorsFrom), DateTime.UtcNow)),
             ],
             Params = new Dictionary<string, string>
             {
-                ["count"] = StabilityFacts.Number(errors.Count(e => e.Part == worst.Part)),
-                ["one"] = errors.Count(e => e.Part == worst.Part) == 1 ? "yes" : "",
+                ["count"] = StabilityFacts.Number(ofWorst, More(worst.Part)),
+                ["one"] = ofWorst == 1 ? "yes" : "",
                 ["fatal"] = fatal ? "yes" : "",
                 ["few"] = !fatal && errors.Count > 0 && status == FindingStatus.Ok ? "yes" : "",
-                ["device"] = pci.OrderByDescending(d => d.Events.Count).FirstOrDefault().Device?.DisplayName ?? "",
+                ["device"] = pci.FirstOrDefault().Device?.DisplayName ?? "",
             },
         };
     }
 
-    private static (HardwarePart Part, FindingStatus Status) Judge(HardwarePart part, List<HardwareError> errors, IReadOnlyList<UnexpectedShutdown>? shutdowns) =>
-        (part, errors.Count == 0 ? FindingStatus.Ok
-            : errors.Count >= CorrectedLimit || errors.Any(e => e.Fatal || StabilityRules.OnDayOfShutdown(e.Time, shutdowns)) ? FindingStatus.Problem : FindingStatus.Info);
+    private static FindingStatus Judge(HardwarePart part, List<HardwareError> errors, IReadOnlyList<UnexpectedShutdown>? shutdowns) =>
+        errors.Count == 0 ? FindingStatus.Ok
+            : errors.Any(e => e.Fatal) || part != HardwarePart.Other && (errors.Count >= CorrectedLimit || errors.Any(e => StabilityRules.OnDayOfShutdown(e.Time, shutdowns)))
+                ? FindingStatus.Problem : FindingStatus.Info;
+
+    private static FindingStatus JudgePci(PciErrorDevice? device, List<HardwareError> errors, HardwareExtras extras) =>
+        errors.Any(e => e.Fatal) ? FindingStatus.Problem
+            : StabilityRules.MostPerDay(errors.Select(e => e.Time)) < PciPerDay ? FindingStatus.Ok
+            : FaultsBehind(device, extras) ? FindingStatus.Problem : FindingStatus.Info;
 
     private static int Rank(FindingStatus s) => s switch { FindingStatus.Problem => 0, FindingStatus.Info => 1, _ => 2 };
 
@@ -114,12 +130,10 @@ public sealed class HardwareErrorCheck : IPhysicalHardwareCheck
         _ => false,
     };
 
-    private static IEnumerable<Fact> Fact(IReadOnlyList<HardwareError> errors, HardwarePart part, bool fatal)
-    {
-        var some = errors.Where(e => e.Part == part && e.Fatal == fatal).ToList();
-        if (some.Count == 0) yield break;
-        yield return new Fact(fatal ? "fact.fatalErrors" : "fact.correctedErrors", StabilityFacts.Counted(some.Count, $"@part{part}", StabilityFacts.Day(some.Max(e => e.Time))));
-    }
+    /// <summary>One line for the fatal errors of a part or device and one for the corrected ones.</summary>
+    private static IEnumerable<Fact> Facts(IEnumerable<HardwareError> errors, string fatalLabel, string correctedLabel, string what, bool more) =>
+        errors.GroupBy(e => e.Fatal).OrderByDescending(g => g.Key)
+            .Select(g => new Fact(g.Key ? fatalLabel : correctedLabel, StabilityFacts.Counted(g.Count(), what, StabilityFacts.Day(g.Max(e => e.Time)), more && !g.Key)));
 }
 
 /// <summary>
@@ -150,8 +164,10 @@ public sealed class GraphicsResetCheck : IPhysicalHardwareCheck
         var status = resets.Count >= Limit || StabilityRules.MostPerDay(times) >= 2 || resets.Any(i => i.BeforeShutdown) ? FindingStatus.Problem
             : resets.Count > 0 || errors.Count > 1 ? FindingStatus.Info : FindingStatus.Ok;
         var driver = data.Changes?.FirstOrDefault(d => d.Graphics);
+        // A crash or a shutdown is what confirms an error of the driver, so their lists count here too.
+        var start = data.StartOf(data.GraphicsEventsFrom, data.ProgramFaultsFrom, data.ShutdownsFrom);
         // The driver is a suspect when it was quiet for a week before its install and no longer is.
-        var sinceDriver = resets.Count > 0 && driver is not null && data.Since is { } since && (driver.Time - since).TotalDays >= BeforeAndAfter.LeastDays && times.All(t => t >= driver.Time);
+        var sinceDriver = resets.Count > 0 && driver is not null && start is { } since && (driver.Time - since).TotalDays >= BeforeAndAfter.LeastDays && times.All(t => t >= driver.Time);
         var vendor = GraphicsDrivers.VendorOf(incidents.Select(i => i.Driver).FirstOrDefault(d => d is not null)) ?? p.Gpus?.FirstOrDefault(g => g.Kind == GpuKind.Discrete)?.Vendor;
         yield return new Finding
         {
@@ -166,14 +182,14 @@ public sealed class GraphicsResetCheck : IPhysicalHardwareCheck
             [
                 new("fact.gpuResets", StabilityFacts.Number(resets.Count)),
                 .. resets.Count == 0 ? Array.Empty<Fact>() : [new Fact("fact.lastGpuReset", StabilityFacts.Time(times[0]))],
-                .. errors.Count == 0 ? Array.Empty<Fact>() : [new Fact("fact.gpuDriverErrors", StabilityFacts.Number(errors.Count)), new Fact("fact.lastGpuDriverError", StabilityFacts.Time(errors[0].Time))],
+                .. errors.Count == 0 ? Array.Empty<Fact>() : [new Fact("fact.gpuDriverErrors", StabilityFacts.Number(errors.Count, data.GraphicsEventsFrom is not null)), new Fact("fact.lastGpuDriverError", StabilityFacts.Time(errors[0].Time))],
                 .. events.Count(e => e.Kind == GraphicsEventKind.ReportedByUser) is > 0 and var reported ? [new Fact("fact.blackScreenReports", StabilityFacts.Number(reported))] : Array.Empty<Fact>(),
                 .. driver is null ? Array.Empty<Fact>() : [new Fact("fact.gpuDriverInstalled", $"{driver.Subject} {driver.Code}".TrimEnd() + $", {StabilityFacts.Day(driver.Time)}")],
-                .. resets.Count == 0 ? [] : StabilityFacts.Compared(BeforeAndAfter.Compare(times, p.Extras.OwnChanges, data.Since, DateTime.UtcNow)),
+                .. resets.Count == 0 ? [] : StabilityFacts.Compared(BeforeAndAfter.Compare(times, p.Extras.OwnChanges, start, DateTime.UtcNow)),
             ],
             Params = new Dictionary<string, string>
             {
-                ["count"] = StabilityFacts.Number(resets.Count > 0 ? resets.Count : errors.Count),
+                ["count"] = resets.Count > 0 ? StabilityFacts.Number(resets.Count) : StabilityFacts.Number(errors.Count, data.GraphicsEventsFrom is not null),
                 ["one"] = resets.Count == 1 ? "yes" : "",
                 ["beforeShutdown"] = resets.Any(i => i.BeforeShutdown) ? "yes" : "",
                 ["sinceDriver"] = sinceDriver ? StabilityFacts.Day(driver!.Time) : "",
@@ -217,8 +233,10 @@ public sealed class StorageErrorCheck : IPhysicalHardwareCheck
         }
         List<DriveEvent> Of(params DriveEventKind[] kinds) => events.Where(e => kinds.Contains(e.Kind)).ToList();
         var defects = Of(DriveEventKind.BadBlock, DriveEventKind.HardwareFailure);
-        // A volume that is gone cannot be checked; its number or letter may belong to another drive by now.
-        var damage = Of(DriveEventKind.FileSystemDamage).Where(e => VolumeOf(p, e.Volume) is not null).ToList();
+        bool OnUsb(DriveEvent e) => p.Storage?.DiskOf(VolumeOf(p, e.Volume))?.BusType == DiskBus.Usb;
+        // A volume that is gone cannot be checked; its number or letter may belong to another drive by now. The page names
+        // the first one, so those inside the PC go first.
+        var damage = Of(DriveEventKind.FileSystemDamage).Where(e => VolumeOf(p, e.Volume) is not null).OrderBy(OnUsb).ToList();
         IReadOnlyList<DateTime> Faults(DriveEventKind kind) => StabilityRules.Incidents(Of(kind).Where(e => IsInternal(p, e.Disk)).Select(e => e.Time), OneFault);
         IReadOnlyList<DateTime> retries = Faults(DriveEventKind.Retry), resets = Faults(DriveEventKind.ControllerReset), controller = Faults(DriveEventKind.ControllerError);
         var late = retries.Concat(resets).Concat(controller).ToList();
@@ -227,7 +245,7 @@ public sealed class StorageErrorCheck : IPhysicalHardwareCheck
             : StabilityRules.MostPerDay(retries) >= RetriesPerDay || resets.Count >= 2 || controller.Count > 0 ? FindingStatus.Info : FindingStatus.Ok;
         var (variant, status) =
             defects.Any(e => IsInternal(p, e.Disk)) ? ("defect", FindingStatus.Problem)
-            : damage.Any(e => p.Storage?.DiskOf(VolumeOf(p, e.Volume))?.BusType != DiskBus.Usb) ? ("fileSystem", FindingStatus.Problem)
+            : damage.Any(e => !OnUsb(e)) ? ("fileSystem", FindingStatus.Problem)
             : lateStatus == FindingStatus.Problem ? ("timeouts", FindingStatus.Problem)
             : defects.Count > 0 ? ("defect", FindingStatus.Info)
             : damage.Count > 0 ? ("fileSystem", FindingStatus.Info)

@@ -85,6 +85,71 @@ public class StabilityCheckTests
         Assert.Equal(FindingStatus.Problem, both.Status);
     }
 
+    /// <summary>One fatal error is a problem whatever part reports it, and the page is the one of that part.</summary>
+    [Fact]
+    public void AFatalErrorOfAnyPartIsAProblem()
+    {
+        var card = new PciErrorDevice("1022:1483", "PCI Express Root Port", ["GeForce RTX 5080"], PciUse.Graphics);
+        Finding Of(params HardwareError[] errors) => Check(new HardwareErrorCheck(), Pc(Quiet with { HardwareErrors = errors }));
+        string? Value(Finding f, string label) => f.Facts.FirstOrDefault(x => x.LabelKey == label) is { } fact ? Labels.Current.Value("en", fact.Value) : null;
+
+        var link = Of(Error(HardwarePart.PciExpress, 3, fatal: true, card), Error(HardwarePart.PciExpress, 4, device: card),
+            Error(HardwarePart.Processor, 1), Error(HardwarePart.Processor, 2), Error(HardwarePart.Processor, 3));
+        Assert.Equal((FindingStatus.Problem, "pcie", "yes", "GeForce RTX 5080"), (link.Status, link.Variant, link.Params["fatal"], link.Params["device"]));
+        Assert.StartsWith("GeForce RTX 5080, once, on ", Value(link, "fact.fatalPcieErrors"), StringComparison.Ordinal);
+        Assert.StartsWith("GeForce RTX 5080, once, on ", Value(link, "fact.pcieErrors"), StringComparison.Ordinal);
+
+        var unnamed = Of(Error(HardwarePart.Other, 3, fatal: true));
+        Assert.Equal((FindingStatus.Problem, "other"), (unnamed.Status, unnamed.Variant));
+        Assert.StartsWith("Another or an unnamed part, once, on ", Value(unnamed, "fact.fatalErrors"), StringComparison.Ordinal);
+        Assert.Contains("mdsched.exe", Page(unnamed), StringComparison.Ordinal);
+        // Corrected ones of a part nobody names say too little for more than a note.
+        Assert.Equal((FindingStatus.Info, "other"), (Of([.. Enumerable.Range(1, 9).Select(d => Error(HardwarePart.Other, d))]) is var many ? (many.Status, many.Variant) : default));
+    }
+
+    /// <summary>
+    /// Of a flood only the newest events were read: what lies before is not "0 in the days before your changes", and their
+    /// number is a least one.
+    /// </summary>
+    [Fact]
+    public void AListThatWasCutOffSaysNothingAboutTheTimeBefore()
+    {
+        var card = new PciErrorDevice("1022:1483", "PCI Express Root Port", ["GeForce RTX 5080"], PciUse.Graphics);
+        HardwareError[] flood = [.. Enumerable.Range(0, StabilityReader.MostEvents).Select(i => Error(HardwarePart.PciExpress, 1 + i % 10, device: card, minutes: i % 600))];
+        OwnChange[] changes = [new(Day(10), "x", false)];
+        var data = Quiet with { HardwareErrors = flood, HardwareErrorsFrom = Day(10), GraphicsEvents = [Reset(2)], GraphicsEventsFrom = Day(12), Changes = [new SystemChange(Day(9), SystemChangeKind.DriverInstall, "NVIDIA", "616.02", true)] };
+        var errors = Check(new HardwareErrorCheck(), Pc(data, changes: changes));
+        Assert.DoesNotContain(errors.Facts, f => f.LabelKey == "fact.sinceOwnChanges");
+        Assert.Equal("1000+", errors.Params["count"]);
+        Assert.Contains("1000+ times", Labels.Current.Value("en", errors.Facts.Single(f => f.LabelKey == "fact.pcieErrors").Value), StringComparison.Ordinal);
+        Assert.Contains(Check(new HardwareErrorCheck(), Pc(data with { HardwareErrors = flood[..900], HardwareErrorsFrom = null }, changes: changes)).Facts, f => f.LabelKey == "fact.sinceOwnChanges");
+
+        var resets = Check(new GraphicsResetCheck(), Pc(data, changes: changes));
+        Assert.Equal("", resets.Params["sinceDriver"]);
+        Assert.DoesNotContain(resets.Facts, f => f.LabelKey == "fact.sinceOwnChanges");
+        Assert.NotEqual("", Check(new GraphicsResetCheck(), Pc(data with { GraphicsEventsFrom = null }, changes: changes)).Params["sinceDriver"]);
+
+        var update = Quiet with { Changes = [new SystemChange(Day(8), SystemChangeKind.WindowsUpdate, "Update", "KB1")] };
+        bool Installed(StabilityData d) => Check(new UnexpectedRestartCheck(), Pc(d, [Stop(0x116, 2), Stop(0x116, 6)])).Params["installed"] == "yes";
+        Assert.True(Installed(update));
+        Assert.False(Installed(update with { ShutdownsFrom = Day(6) }));
+    }
+
+    /// <summary>The page says which card to seat again: the one that made the result, not another with more errors that alone pass.</summary>
+    [Fact]
+    public void ThePciExpressDeviceNamedIsTheOneThatDecided()
+    {
+        var card = new PciErrorDevice("1022:1483", "PCI Express Root Port", ["GeForce RTX 5080"], PciUse.Graphics);
+        var network = new PciErrorDevice("8086:15F3", "Ethernet Controller", [], PciUse.Other);
+        HardwareError[] burst = [.. Enumerable.Range(0, 12).Select(i => Error(HardwarePart.PciExpress, 2, device: card, minutes: i))];
+        HardwareError[] spread = [.. Enumerable.Range(0, 40).Select(i => Error(HardwarePart.PciExpress, 5 + i % 10, device: network, minutes: i))];
+        var f = Check(new HardwareErrorCheck(), Pc(Quiet with { HardwareErrors = [.. burst, .. spread], GraphicsEvents = [Reset(8)] }));
+        Assert.Equal((FindingStatus.Problem, "pcie", "GeForce RTX 5080"), (f.Status, f.Variant, f.Params["device"]));
+        // Of two that are equally bad, the one with more errors.
+        HardwareError[] more = [.. Enumerable.Range(0, 20).Select(i => Error(HardwarePart.PciExpress, 3, device: network, minutes: i))];
+        Assert.Equal("Ethernet Controller", Check(new HardwareErrorCheck(), Pc(Quiet with { HardwareErrors = [.. burst, .. more] })).Params["device"]);
+    }
+
     // ---------------- graphics ----------------
 
     private static GraphicsEvent Reset(int daysAgo, double minutes = 0, GraphicsEventKind kind = GraphicsEventKind.Reset) => new(Day(daysAgo, minutes), kind, "nvlddmkm", "4101");
@@ -143,6 +208,9 @@ public class StabilityCheckTests
         Assert.Equal((FindingStatus.Problem, "fileSystem"), (damage.Status, damage.Variant));
         Assert.Contains("chkdsk C: /scan", Page(damage), StringComparison.Ordinal);
         Assert.Equal(FindingStatus.Info, Of(new DriveEvent(Day(3), DriveEventKind.FileSystemDamage, null, "E:")).Status);
+        // The commands are for the drive that made it a problem, not for the USB stick with the newer entry.
+        var both = Of(new DriveEvent(Day(1), DriveEventKind.FileSystemDamage, null, "E:"), new DriveEvent(Day(3), DriveEventKind.FileSystemDamage, null, "C:"));
+        Assert.Equal((FindingStatus.Problem, "C:", "C:, E:"), (both.Status, both.Params["volume"], both.Params["disk"]));
         // A volume that is gone cannot be checked, and a paging error is also written without any harm.
         Assert.Equal(FindingStatus.Ok, Of(new DriveEvent(Day(3), DriveEventKind.FileSystemDamage, null, "X:"), new DriveEvent(Day(3), DriveEventKind.PagingError, 0), new DriveEvent(Day(3), DriveEventKind.FileSystemScan, null, "C:")).Status);
     }
@@ -269,6 +337,10 @@ public class StabilityCheckTests
         var before = Of([Changed(12)], Stop(0x116, 2), Stop(0x116, 20));
         Assert.StartsWith("1 in the", Compared(before), StringComparison.Ordinal);
         Assert.DoesNotContain("Undo them", Page(before), StringComparison.Ordinal);
+        // The last thing done was an undo: the numbers stay, but there is nothing to undo any more.
+        var undone = Of([Changed(12) with { Undone = true }, Changed(14)], Stop(0x116, 2), Stop(0x116, 5));
+        Assert.StartsWith("0 in the", Compared(undone), StringComparison.Ordinal);
+        Assert.DoesNotContain("Undo them", Page(undone), StringComparison.Ordinal);
         // Too short to say anything: changed three days ago, or no change, or a log that began last week.
         Assert.Null(Compared(Of([Changed(3), Changed(12)], Stop(0x116, 2))));
         Assert.Null(Compared(Of([], Stop(0x116, 2))));
@@ -284,6 +356,11 @@ public class StabilityCheckTests
         Assert.Contains(began.Facts, f => f.LabelKey == "fact.installedBefore" && f.Value.Contains("KB5143899", StringComparison.Ordinal));
         Assert.DoesNotContain(began.Facts, f => f.Value.Contains("Old update", StringComparison.Ordinal));
         Assert.Contains("Uninstall updates", Page(began), StringComparison.Ordinal);
+        // Three newer driver installs do not push the update out: its step depends on it.
+        SystemChange Driver(string name, double minutes) => new(Day(7, minutes), SystemChangeKind.DriverInstall, name, "1.0");
+        var many = Check(new UnexpectedRestartCheck(), Pc(data with { Changes = [Driver("Graphics", 3), Driver("Sound", 2), Driver("Headset", 1), .. data.Changes!] }, [Stop(0x116, 2), Stop(0x116, 6)]));
+        Assert.Equal(["Graphics 1.0", "Sound 1.0", "2026-12 Update (KB5143899)"], many.Facts.Where(f => f.LabelKey == "fact.installedBefore").Select(f => f.Value.Split(", ")[0]));
+        Assert.Contains("Uninstall updates", Page(many), StringComparison.Ordinal);
         // The log begins right before the first shutdown: nobody knows whether it was quiet.
         Assert.DoesNotContain(Check(new UnexpectedRestartCheck(), Pc(data with { Since = Day(10) }, [Stop(0x116, 2), Stop(0x116, 6)])).Facts, f => f.LabelKey == "fact.installedBefore");
     }

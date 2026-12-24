@@ -15,6 +15,7 @@
     { "id": "A.hardwareErrors", "variant": "processor", "who": "hardware", "time": "hour", "cost": "free", "risk": "mayNotStart" },
     { "id": "A.hardwareErrors", "variant": "memory", "who": "hardware", "time": "hour", "cost": "free", "risk": "mayNotStart" },
     { "id": "A.hardwareErrors", "variant": "pcie", "who": "hardware", "time": "hour", "cost": "free", "risk": "mayNotStart" },
+    { "id": "A.hardwareErrors", "variant": "other", "who": "hardware", "time": "hour", "cost": "free", "risk": "mayNotStart" },
     { "id": "A.knownFaults", "variant": "driver", "who": "driver", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "link": "download" } },
     { "id": "A.knownFaults", "variant": "bios", "who": "bios", "time": "hour", "cost": "free", "risk": "mayNotStart", "next": { "bios": ["update"] } },
     { "id": "A.mixedRam", "who": "bios", "time": "tenMinutes", "cost": "free", "risk": "mayNotStart", "next": { "bios": ["xmp"] } },

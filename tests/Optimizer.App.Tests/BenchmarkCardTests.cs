@@ -70,6 +70,7 @@ public sealed class BenchmarkCardTests : IDisposable
         return new BenchmarkViewModel(_host, _dialogs, new FakeToolRunner())
         {
             BenchFolder = _benchFolder,
+            ReadConditions = Conditions,
             ListWindows = () => [new GameProcess("window.exe", "A window")],
             Key = _key,
             Settings = _settings,
@@ -106,6 +107,11 @@ public sealed class BenchmarkCardTests : IDisposable
             },
         };
     }
+
+    /// <summary>What the PC has now, where that is no longer what the last scan read.</summary>
+    private HardwareProfile? _now;
+
+    private Task<HardwareProfile> Conditions() => Task.FromResult(_now ?? _host.Profile!);
 
     private static string N(double value) => value.ToString("0.0", CultureInfo.CurrentCulture);
 
@@ -241,6 +247,46 @@ public sealed class BenchmarkCardTests : IDisposable
         card.BeforeSet = a;
         Assert.Equal(["A1", "A2", "A3", "B1"], card.Runs.Select(r => r.Label));
         Assert.Equal((a, last), BenchmarkStore.Load(_benchFolder, "a.exe") is { } saved ? (saved.Before!.Value, saved.After!.Value) : default);
+    });
+
+    /// <summary>
+    /// A driver installed just before the run, which no scan has seen: the run is saved with it and starts a set of its own,
+    /// and the card does not call the driver of the old scan the new one. The changes come from the scan that still runs.
+    /// </summary>
+    [Fact]
+    public void ARunIsSavedWithWhatThePcHasNow() => SingleThread.Run(async () =>
+    {
+        Scan("32.0.1");
+        var card = Card(Stats(100));
+        card.SelectedProcess = "a.exe";
+        await Before(card, 1);
+        var old = _host.Profile!;
+        Scan("32.0.2");
+        _now = _host.Profile! with
+        {
+            Power = new PowerInfo(Guid.Empty, "Balanced", PowerPersonality.Balanced, null, null, null, null, true, false, false, null),
+            Extras = new HardwareExtras { Nvidia = new NvidiaInfo(null, 90, null, null, null, null, new Dictionary<string, NvidiaVrr>()) },
+        };
+        _host.Profile = old;
+        var scan = new TaskCompletionSource();
+        _host.ScanInProgress = scan.Task;
+        var run = card.CaptureAfterCommand.ExecuteAsync(null);
+        await SingleThread.Until(() => _requests.Count == 2, "the recording");
+        Assert.Equal(90, _requests[^1].Limits.DriverCap);
+        for (var i = 0; i < 3000; i++) await Task.Yield();
+        Assert.False(run.IsCompleted);
+        _host.Profile = old with { Memory = new MemoryInfo(32, [new MemoryModule(32, 6000, 6000, "", "", "A", "", 34, 9)]) };
+        scan.SetResult();
+        await run;
+
+        var context = BenchmarkStore.Load(_benchFolder, "a.exe")!.Sets[1].Runs[0].Context!;
+        Assert.Equal(("32.0.2", "Balanced", 6000), (context.GraphicsDriver, context.PowerPlan, context.MemoryMts));
+        Assert.Contains(Loc.Instance.Format("Bench_DiffPair", Loc.Instance["Bench_PartGraphicsDriver"], "32.0.1", "32.0.2"), card.DifferencesText, StringComparison.Ordinal);
+        Assert.Equal("", card.NewDriverText);
+        // The next scan is newer than the run.
+        Scan("32.0.3");
+        card.ShowRuns();
+        Assert.Contains("32.0.3", card.NewDriverText, StringComparison.Ordinal);
     });
 
     /// <summary>A name is saved and shows in the lists; a set and a run go only after a question.</summary>
@@ -424,7 +470,7 @@ public sealed class BenchmarkCardTests : IDisposable
         var looks = 0;
         var watched = new BenchmarkViewModel(_host, _dialogs, new FakeToolRunner())
         {
-            BenchFolder = _benchFolder, ListWindows = card.ListWindows, Key = _key, Say = _ => { }, PlayTones = _ => Task.CompletedTask, Wait = card.Wait, CaptureRun = card.CaptureRun,
+            BenchFolder = _benchFolder, ReadConditions = Conditions, ListWindows = card.ListWindows, Key = _key, Say = _ => { }, PlayTones = _ => Task.CompletedTask, Wait = card.Wait, CaptureRun = card.CaptureRun,
             ProgramInFront = () => looks++ < 30 ? "Tunero.exe" : "A.exe",
         };
         watched.SelectedProcess = "a.exe";
@@ -432,9 +478,22 @@ public sealed class BenchmarkCardTests : IDisposable
         Assert.Equal(0.25, BenchmarkStore.Load(_benchFolder, "a.exe")!.Sets[0].Runs[0].Stats.BehindShare); // 30 of 120 looks
         Assert.Equal(Loc.Instance.Format("Bench_MarkBehind", 25), watched.Runs[0].Note);
 
+        // Windows does not name a Store game's window: the looks without an answer count as looks, or 4 of 120 would be "100 %".
+        looks = 26;
+        var store = new BenchmarkViewModel(_host, _dialogs, new FakeToolRunner())
+        {
+            BenchFolder = _benchFolder, ReadConditions = Conditions, ListWindows = card.ListWindows, Key = _key, Say = _ => { }, PlayTones = _ => Task.CompletedTask, Wait = card.Wait, CaptureRun = card.CaptureRun,
+            ProgramInFront = () => looks++ < 30 ? "Tunero.exe" : null,
+        };
+        store.SelectedProcess = "b.exe";
+        await Before(store, 1);
+        Assert.Equal(Loc.Instance.Format("Bench_MarkBehind", 3), store.Runs[0].Note);
+
         _front = null;
+        card.SelectedProcess = "c.exe";
         await Before(card, 1);
         Assert.Equal("", card.Runs[0].Note);
+        Assert.Null(BenchmarkStore.Load(_benchFolder, "c.exe")!.Sets[0].Runs[0].Stats.BehindShare);
     });
 
     /// <summary>Stop, no frames and a recording that did not start keep no run; only Stop makes no sound, because the user is not in the game.</summary>
@@ -478,7 +537,7 @@ public sealed class BenchmarkCardTests : IDisposable
         var asked = new List<string>();
         var page = new BenchmarkViewModel(_host, new FakeDialogs(), new FakeToolRunner())
         {
-            BenchFolder = _benchFolder, ListWindows = () => windows, Key = _key, Say = _ => { }, PlayTones = _ => Task.CompletedTask, ProgramInFront = () => null,
+            BenchFolder = _benchFolder, ReadConditions = Conditions, ListWindows = () => windows, Key = _key, Say = _ => { }, PlayTones = _ => Task.CompletedTask, ProgramInFront = () => null,
             CaptureRun = (request, _) =>
             {
                 asked.Add(request.Program);

@@ -114,8 +114,10 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
         var codes = stops.GroupBy(e => e.BugcheckCode).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Max(e => e.Time)).ToList();
         var known = codes.Select(g => c.StopCodes.Find(g.Key)).OfType<StopCode>().ToList();
         var steps = c.StopCodes.StepsFor(stops.Select(e => e.BugcheckCode));
-        var compared = events is null ? null : BeforeAndAfter.Compare(events.Select(e => e.Time), p.Extras?.OwnChanges, p.Extras?.Stability?.Since, DateTime.UtcNow);
-        var installed = status == FindingStatus.Problem ? StabilityRules.InstalledBefore(events!.Min(e => e.Time), p.Extras?.Stability) : [];
+        var data = p.Extras?.Stability;
+        var since = data?.StartOf(data.ShutdownsFrom);
+        var compared = events is null ? null : BeforeAndAfter.Compare(events.Select(e => e.Time), p.Extras?.OwnChanges, since, DateTime.UtcNow);
+        var installed = status == FindingStatus.Problem ? StabilityRules.InstalledBefore(events!.Min(e => e.Time), data?.Changes, since) : [];
         yield return new Finding
         {
             Id = Id,

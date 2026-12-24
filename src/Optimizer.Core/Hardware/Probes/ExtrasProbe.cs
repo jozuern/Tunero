@@ -374,6 +374,16 @@ public static class ExtrasProbe
     }
 
     /// <summary>
+    /// The global frame rate limit as it is now and not as the shared session loaded it: the NVIDIA App may have changed it
+    /// since. Null without an NVIDIA driver; the other settings are not in it.
+    /// </summary>
+    internal static NvidiaInfo? ReadFrameRateLimit()
+    {
+        Actions.SystemNvidiaSettings.ForgetReads();
+        return CombineNvidia(ReadNvidiaSettings(), null, null);
+    }
+
+    /// <summary>
     /// Through the shared read session (<see cref="Actions.SystemNvidiaSettings.ReadShared"/>): the tweak detection that
     /// follows the scan reads the same database and finds it loaded.
     /// </summary>

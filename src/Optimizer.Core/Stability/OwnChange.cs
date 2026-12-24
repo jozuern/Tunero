@@ -41,23 +41,24 @@ public static class OwnChanges
 /// shows these numbers says so.
 /// </summary>
 /// <param name="Changed">Local day of the last changes.</param>
-public sealed record BeforeAndAfter(DateTime Changed, int Before, int DaysBefore, int After, int DaysAfter)
+/// <param name="Undone">The last of them was an undo.</param>
+public sealed record BeforeAndAfter(DateTime Changed, int Before, int DaysBefore, int After, int DaysAfter, bool Undone = false)
 {
     public const int LeastDays = 7;
 
-    /// <summary>It never happened before the changes and has happened since.</summary>
-    public bool OnlySince => Before == 0 && After > 0;
+    /// <summary>It never happened before the changes and has happened since, and they are still in place: undoing them is a test.</summary>
+    public bool OnlySince => !Undone && Before == 0 && After > 0;
 
     /// <param name="times">When it happened (UTC).</param>
-    /// <param name="since">From when on the log has entries (UTC).</param>
+    /// <param name="since">From when on all of them were read (UTC; <see cref="StabilityData.StartOf"/>).</param>
     public static BeforeAndAfter? Compare(IEnumerable<DateTime> times, IReadOnlyList<OwnChange>? changes, DateTime? since, DateTime now)
     {
         if (changes is not { Count: > 0 } || since is not { } start) return null;
-        var last = changes.Max(c => c.Time);
+        var (last, _, undone) = changes.MaxBy(c => c.Time)!;
         int before = (int)(last - start).TotalDays, after = (int)(now - last).TotalDays;
         if (before < LeastDays || after < LeastDays) return null;
         var all = times.Where(t => t >= start).ToList();
-        return new BeforeAndAfter(last.ToLocalTime().Date, all.Count(t => t < last), before, all.Count(t => t >= last), after);
+        return new BeforeAndAfter(last.ToLocalTime().Date, all.Count(t => t < last), before, all.Count(t => t >= last), after, undone);
     }
 
     /// <summary>The numbers as a fact value ("0 in the 12 days before 2026-12-05, 4 in the 18 days since").</summary>

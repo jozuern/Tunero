@@ -42,14 +42,16 @@ public static class StabilityRules
         shutdowns?.Any(s => s.Time.ToLocalTime().Date == time.ToLocalTime().Date) == true;
 
     /// <summary>
-    /// Windows updates and driver installs of the week before something began, newest first, at most three. Only when it was
-    /// quiet for a week before that and the log covers it: otherwise nobody can say that it began then.
+    /// Windows updates and driver installs of the week before something began, newest first, at most three; the newest update
+    /// is one of them, since the page has a step for it. Only when it was quiet for a week before that and what was read
+    /// covers it: otherwise nobody can say that it began then.
     /// </summary>
-    public static IReadOnlyList<SystemChange> InstalledBefore(DateTime first, StabilityData? data)
+    /// <param name="since">From when on everything of this kind was read (<see cref="StabilityData.StartOf"/>).</param>
+    public static IReadOnlyList<SystemChange> InstalledBefore(DateTime first, IReadOnlyList<SystemChange>? changes, DateTime? since)
     {
-        if (data is not { Changes: { } changes, Since: { } since } || (first - since).TotalDays < BeforeAndAfter.LeastDays) return [];
-        return changes.Where(c => c.Time <= first && (first - c.Time).TotalDays <= BeforeAndAfter.LeastDays)
-            .DistinctBy(c => (c.Subject, c.Code)).Take(3).ToList();
+        if (changes is null || since is not { } start || (first - start).TotalDays < BeforeAndAfter.LeastDays) return [];
+        var all = changes.Where(c => c.Time <= first && (first - c.Time).TotalDays <= BeforeAndAfter.LeastDays).DistinctBy(c => (c.Subject, c.Code)).ToList();
+        return all.FindIndex(c => c.Kind == SystemChangeKind.WindowsUpdate) is >= 3 and var update ? [all[0], all[1], all[update]] : all.Take(3).ToList();
     }
 }
 

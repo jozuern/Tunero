@@ -5,7 +5,7 @@ using Optimizer.Core.Platform;
 namespace Optimizer.Core.Tests;
 
 /// <summary>The benchmark's saved sets: the file they are in, files of Tunero 1.x, damaged ones, and what differs between two sets.</summary>
-public sealed class BenchmarkStoreTests : IDisposable
+public sealed class BenchmarkStoreTests(Xunit.Abstractions.ITestOutputHelper output) : IDisposable
 {
     private readonly string _dir = TestFolders.Create("bench");
     private static readonly DateTime Day = new(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -135,6 +135,24 @@ public sealed class BenchmarkStoreTests : IDisposable
         // A driver that changed in the middle of a set.
         Assert.Equal(ContextPart.GraphicsDriver, Assert.Single(new RunSet(1, [Run(null), Run(Context), Run(Context with { GraphicsDriver = "621.10" })]).DifferencesWithin()).Part);
         Assert.Empty(new RunSet(1, [Run(Context)]).DifferencesWithin());
+        // Only the run in the middle was different, in two ways.
+        Assert.Equal([ContextPart.PowerPlan, ContextPart.Changes],
+            new RunSet(1, [Run(Context), Run(Context with { Changes = ["x"] }), Run(Context with { PowerPlan = "Other", Changes = ["y"] }), Run(Context)]).DifferencesWithin().Select(d => d.Part));
+        // What the first run does not know is compared between the others.
+        Assert.Equal(ContextPart.GraphicsDriver,
+            Assert.Single(new RunSet(1, [Run(Context with { GraphicsDriver = null }), Run(Context), Run(Context with { GraphicsDriver = "621.10" })]).DifferencesWithin()).Part);
+    }
+
+    /// <summary>The parts read again before each run, on a real PC (read only).</summary>
+    [Fact]
+    [Trait("Category", "Hardware")]
+    public async Task TheConditionsOfThisPcAreRead()
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var now = await RunConditions.ReadAsync(Catalog.CatalogData.Current);
+        output.WriteLine($"{watch.ElapsedMilliseconds} ms, {MeasureContext.Of(now, [], null)}, {string.Join(" ", MeasureContext.LimitsOf(now).RefreshHz)} Hz, limit {MeasureContext.LimitsOf(now).DriverCap}");
+        Assert.True(now.Os.Build > 0);
+        Assert.NotNull(now.Power);
     }
 
     /// <summary>The context comes from the last scan: the fast card's driver, the main display, and nothing invented where the scan read nothing.</summary>

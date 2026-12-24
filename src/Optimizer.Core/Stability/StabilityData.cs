@@ -13,6 +13,18 @@ public sealed record StabilityData
     /// </summary>
     public DateTime? Since { get; init; }
 
+    /// <summary>
+    /// The start of a list that came to the most events the reader takes (<see cref="StabilityReader.MostEvents"/>): older
+    /// ones are in the log and not in the list. Null: the list is whole.
+    /// </summary>
+    public DateTime? ShutdownsFrom { get; init; }
+    public DateTime? HardwareErrorsFrom { get; init; }
+    public DateTime? GraphicsEventsFrom { get; init; }
+    public DateTime? ProgramFaultsFrom { get; init; }
+
+    /// <summary>From when on lists with these starts say everything; null when unknown. What counts "before" and "since" begins here.</summary>
+    public DateTime? StartOf(params DateTime?[] from) => Since is { } since ? from.OfType<DateTime>().Append(since).Max() : null;
+
     public IReadOnlyList<HardwareError>? HardwareErrors { get; init; }
     public IReadOnlyList<GraphicsEvent>? GraphicsEvents { get; init; }
     public IReadOnlyList<DriveEvent>? DriveEvents { get; init; }
@@ -27,7 +39,15 @@ public sealed record StabilityData
 }
 
 /// <summary>The part of the PC a hardware error came from, as the event id says it.</summary>
-public enum HardwarePart { Processor, Memory, PciExpress }
+public enum HardwarePart
+{
+    Processor,
+    Memory,
+    PciExpress,
+
+    /// <summary>The event names no part, or one of the old PCI bus.</summary>
+    Other,
+}
 
 /// <summary>One WHEA-Logger event. Not fatal: the hardware corrected the error itself.</summary>
 /// <param name="Device">PCI Express only: the device or port that reported it, as far as it was found.</param>
