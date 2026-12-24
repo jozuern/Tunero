@@ -183,10 +183,11 @@ public static class ProfileView
 
     /// <summary>
     /// A fix built for this PC (runtime) is not offered while a tweak it conflicts with (declared or by a shared target) is
-    /// on, or holds a change of this app that the engine would protect by blocking the fix.
+    /// on, or holds a change of this app that the engine would protect by blocking the fix. A leftover another tool wrote can
+    /// read as such a tweak (IPv6 off altogether contains "prefer IPv4"): there only this app's own changes count.
     /// </summary>
     public static bool RuntimeFixAllowed(TweakDefinition fix, IEnumerable<ProfiledTweak> tweaks) =>
-        !tweaks.Any(p => (p.Status.IsOn || p.Status.HasBackup) && TargetOverlap.Conflict(fix, p.Tweak));
+        !tweaks.Any(p => (p.Status.HasBackup || p.Status.IsOn && !Core.Findings.Checks.LeftoverFixes.IsId(fix.Id)) && TargetOverlap.Conflict(fix, p.Tweak));
 
     /// <summary>Same rule as the catalog recommendations: not applied yet and nothing blocks it.</summary>
     private static bool CanRecommend(TweakStatus s) =>
@@ -198,6 +199,8 @@ public static class ProfileView
     /// </summary>
     public static (bool Visible, int? Impact) Finding(UsageProfile profile, Finding f)
     {
+        // Whether the PC is protected matters in every profile, and says nothing about its goal.
+        if (f.Kind == FindingKind.Protection) return (true, null);
         if (profile.Findings.TryGetValue(f.Id, out var w)) return w < 0 ? (false, null) : (true, w);
         return profile.UsesCatalog ? (true, f.Impact) : (false, null);
     }

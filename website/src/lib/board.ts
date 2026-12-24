@@ -31,7 +31,7 @@ export interface BoardRow {
   tweaks: BoardEntry[];
 }
 
-/** A check the app does not rate: the game access panel, a protection with a cost, or a problem it marks critical instead. */
+/** A check the app does not rate: the game access panel, the protection of the PC, or a problem it marks critical instead. */
 export interface UnratedCheck {
   id: string;
   title: string;
@@ -40,8 +40,8 @@ export interface UnratedCheck {
   why: 'access' | 'protection' | 'critical';
 }
 
-/** The checks without a rating, with the reason: anything else without one stops the build. */
-const withoutRating = new Map<string, UnratedCheck['why']>([['G.access', 'access'], ['F31.memoryIntegrity', 'protection']]);
+/** The checks without a rating, with the reason, next to the P checks (is the PC protected): anything else without one stops the build. */
+const withoutRating = new Map<string, UnratedCheck['why']>([['G.access', 'access'], ['F21.leftovers', 'protection'], ['F31.memoryIntegrity', 'protection']]);
 
 export interface Board {
   rows: BoardRow[];
@@ -74,7 +74,7 @@ function microcodeRatings(): Map<string, number[] | 'critical'> {
 export function ratingBoard(lang: Lang): Board {
   const microcode = microcodeRatings();
   const ids = readdirSync(join(root, docsDir(lang)))
-    .filter((file) => /^[AFG]\d*\.[^.]+\.md$/.test(file))
+    .filter((file) => /^[AFGP]\d*\.[^.]+\.md$/.test(file))
     .map((file) => file.slice(0, -3));
   if (ids.length !== counts.checks) throw new Error(`${ids.length} check pages, but the README says ${counts.checks} checks`);
 
@@ -92,7 +92,7 @@ export function ratingBoard(lang: Lang): Board {
     }
     const levels = (fromMicrocode ?? checkImpacts(id)).slice().sort((a, b) => b - a);
     if (levels.length === 0) {
-      const why = withoutRating.get(id);
+      const why = withoutRating.get(id) ?? (id.startsWith('P.') ? 'protection' : undefined);
       if (!why) throw new Error(`Check ${id} has no rating the site can read`);
       unrated.push({ id, title, page: docPage(lang, id), why });
       continue;

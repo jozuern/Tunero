@@ -151,6 +151,7 @@ const en = {
     access: 'Security features that strict anti-cheats check before a game starts. If one is missing, those games can refuse to start.',
     protection: 'A Windows protection. It can cost a few percent in games limited by the processor; the app names the cost and advises to keep it on.',
     critical: 'Marked Critical instead of rated, because it is about the stability of the processor.',
+    protection: 'About whether the PC is protected and can be rescued, not about frames per second.',
   },
   faq: {
     title: 'Questions',

@@ -105,3 +105,19 @@ per-adapter network values) are not taken from this reading, nor are values that
 | `visual.bestPerformance` | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects` | `VisualFXSetting` | not set |
 | `visual.transparencyOff` | `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` | `EnableTransparency` | 1 |
 | `visual.wallpaperFullQuality` | `HKCU\Control Panel\Desktop` | `JPEGImportQuality` | not set |
+
+## Values other tools leave behind
+
+The scan compares some values with what tweak tools are known to write (`leftovers.json`). Where no page states their
+Windows default, it comes from Windows itself: from the component manifests in `C:\Windows\WinSxS\Manifests` of Windows 11
+build 26300, or for the power setting from the defaults of Windows' own three plans in the registry
+(`DefaultPowerSchemeValues`). Read on 2026-12-23. A one day old installation of the same build had these values too. They
+are not part of the two readings above.
+
+| Entry | Key | Value | Windows default |
+|---|---|---|---|
+| `updates.waasMedicSvc` | `HKLM\SYSTEM\CurrentControlSet\Services\WaaSMedicSvc` | `Start` | 3 |
+| `mmcss.gamesPriority` | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games` | `Priority` | 2 |
+| `mmcss.gamesCategory` | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games` | `Scheduling Category` | "Medium" |
+| `mmcss.gamesSfio` | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games` | `SFIO Priority` | "Normal" |
+| `power.idleDisabled` | power setting `IDLEDISABLE` (5d76a2ca-e8c0-402f-a133-2158492d58ad), each plan, mains and battery | index | 0 |

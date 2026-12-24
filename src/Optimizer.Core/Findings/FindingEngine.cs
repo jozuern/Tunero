@@ -7,14 +7,15 @@ namespace Optimizer.Core.Findings;
 
 /// <summary>Runs all read-only checks. A failing check yields an Unknown result instead of breaking the scan.</summary>
 /// <param name="bcd">Reads the BCD elements of {current} (bcdedit needs admin rights); null or a null result = unknown.</param>
-/// <param name="today">Today's date for the age checks (BIOS, graphics driver); null: the PC's clock. Tests fix it.</param>
+/// <param name="today">Today's date for the age checks (BIOS, graphics driver, updates); null: the PC's clock. Tests fix it.</param>
+/// <param name="leftovers">What the check for leftovers of other tools reads besides the registry and the boot options; null = unknown.</param>
 public sealed class FindingEngine(CatalogData catalog, Actions.IRegistryRoots? registry = null, Func<IReadOnlyDictionary<string, string>?>? bcd = null,
-    Func<DateTime>? today = null)
+    Func<DateTime>? today = null, LeftoverReads? leftovers = null)
 {
     /// <summary>All checks; <paramref name="registry"/> gives access to the session user's hive (F4).</summary>
     /// <param name="today">Today's date for the BIOS and graphics driver age; null: the PC's clock.</param>
     public static IReadOnlyList<IFindingCheck> CreateChecks(Actions.IRegistryRoots? registry, Func<IReadOnlyDictionary<string, string>?>? bcd = null,
-        Func<DateTime>? today = null) =>
+        Func<DateTime>? today = null, LeftoverReads? leftovers = null) =>
     [
         new RefreshRateCheck(),
         new EdidRefreshCheck(),
@@ -42,7 +43,13 @@ public sealed class FindingEngine(CatalogData catalog, Actions.IRegistryRoots? r
         new DiskHealthCheck(),
         new BackgroundCpuCheck(),
         new GpuPreferenceCheck(registry),
-        new LeftoverCheck(bcd),
+        new LeftoverCheck(registry, bcd, leftovers),
+        new ProtectionCheck(),
+        new UpdatesCheck(today),
+        new DefenderExclusionsCheck(),
+        new RescueCheck(),
+        new UnusualAutostartCheck(),
+        new RemoteToolsCheck(),
         new MonitorOnIgpuCheck(),
         new BasicDisplayAdapterCheck(),
         new TurboDisabledCheck(),
@@ -68,7 +75,7 @@ public sealed class FindingEngine(CatalogData catalog, Actions.IRegistryRoots? r
         new GameAccessCheck(),
     ];
 
-    public IReadOnlyList<Finding> Evaluate(HardwareProfile profile) => Evaluate(profile, CreateChecks(registry, bcd, today), catalog);
+    public IReadOnlyList<Finding> Evaluate(HardwareProfile profile) => Evaluate(profile, CreateChecks(registry, bcd, today, leftovers), catalog);
 
     /// <summary>
     /// Runs <paramref name="checks"/>. A check that throws contributes exactly one Unknown of its own kind, never the
@@ -120,7 +127,7 @@ public sealed class FindingEngine(CatalogData catalog, Actions.IRegistryRoots? r
 public sealed record ScorePart(Finding Finding, int Points);
 
 /// <summary>
-/// Gaming Readiness score: computed only from findings, weighted by ⚡. Tweaks never add points, and game access,
+/// Gaming Readiness score: computed only from findings, weighted by ⚡. Tweaks never add points, and game access, protection,
 /// security prerequisites and stability (findings whose only effect is one of the two) never count: a power cut three weeks
 /// ago says nothing about how ready the PC is for games. Outside the gaming profiles a finding's effect is the profile's
 /// goal (<see cref="Profiles.ProfileView.Findings"/>), so there every problem the profile lists counts.
@@ -140,6 +147,6 @@ public static class ReadinessScore
             .OrderByDescending(p => p.Points).ToList();
 
     private static bool Counts(Finding f) =>
-        f.Kind != FindingKind.GameAccess && f.Status == FindingStatus.Problem
+        f.Kind is not (FindingKind.GameAccess or FindingKind.Protection) && f.Status == FindingStatus.Problem
         && !(f.Effects.Count > 0 && f.Effects.All(e => e is Effect.Prerequisite or Effect.Stability));
 }

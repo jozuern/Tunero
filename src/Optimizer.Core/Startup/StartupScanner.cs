@@ -128,6 +128,32 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
         return list;
     }
 
+    /// <summary>
+    /// The places whose entries can be marked (<see cref="StartupEntry.Suspicious"/>), and the programs at sign-in, side by
+    /// side: for the scan, which has no time for every place of <see cref="ScanAll"/>. A test compares the two.
+    /// </summary>
+    internal IReadOnlyList<StartupEntry> ScanMarkable(bool includeWmi = true)
+    {
+        List<Func<IEnumerable<StartupEntry>>> places =
+        [
+            RunKeys, StartupFolders, ScheduledTasks, ShellExtensions, WinlogonEntries, ImageHijacks, AppInit, LoadValues, BootExecute, CommandAutoRuns,
+            ExplorerAddOns, UserShellExtensions, FileTypeHijacks, SilentProcessExits, AppCertDlls, DirectShowFilters,
+        ];
+        if (includeWmi) places.Add(WmiConsumers);
+        return [.. places.AsParallel().AsOrdered().WithDegreeOfParallelism(places.Count).SelectMany(read =>
+        {
+            try
+            {
+                return read().ToList();
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("startup", $"{read.Method.Name}: {ex.Message}");
+                return [];
+            }
+        })];
+    }
+
     // ---------------- Run keys ----------------
 
     public IEnumerable<StartupEntry> RunKeys()

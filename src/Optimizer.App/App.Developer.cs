@@ -306,7 +306,8 @@ public partial class App
         {
             var catalog = CatalogData.Current;
             // The window's scan pipeline, waiting for the background CPU sample (no tweak detection follows here).
-            var (profile, findings, _) = await new ScanService(catalog, services.Context.Registry, services.BcdValues).RunAsync();
+            var (profile, findings, _) = await new ScanService(catalog, services.Context.Registry, services.BcdValues,
+                leftovers: Optimizer.Core.Findings.Checks.LeftoverReads.From(services.Engine)).RunAsync();
             var sb = new StringBuilder();
             sb.AppendLine($"# Tunero scan report ({DateTime.Now:yyyy-MM-dd HH:mm})").AppendLine();
             sb.AppendLine($"Readiness score: **{ReadinessScore.Compute(findings)}/100**, Windows {profile.Os.DisplayVersion} build {profile.Os.BuildString}, elevated: {profile.Elevation?.IsElevated}").AppendLine();
@@ -314,7 +315,7 @@ public partial class App
             {
                 var item = new FindingItemViewModel(f, lang);
                 sb.AppendLine($"## [{f.Status}] impact {f.Impact?.ToString() ?? "n/a"}/5: {item.Title}").AppendLine();
-                sb.AppendLine(DocStore.Get(f.Id, lang) is { } page ? DocStore.RenderFinding(page, f, Labels.Current).Replace("\n## ", "\n### ") : "(no page)");
+                sb.AppendLine(DocStore.Get(f.Id, lang) is { } page ? DocStore.RenderFinding(page, f.ForReport(), Labels.Current).Replace("\n## ", "\n### ") : "(no page)");
             }
             sb.AppendLine("## System info").AppendLine();
             sb.Append(HardwareReport.ToText(HardwareReport.Build(profile, Loc.Instance), bullet: "- "));

@@ -25,6 +25,7 @@ internal static class FindingAssert
             var md = DocStore.RenderFinding(page, f, Labels.Current);
             Assert.DoesNotContain("{{", md);
             Assert.DoesNotContain(":::", md);
+            foreach (var key in Labels.ValueKeys(f.Subject ?? "")) Assert.True(Labels.Current.Has(lang, key), $"value {key} missing ({lang})");
             foreach (var fact in f.Facts)
             {
                 Assert.True(Labels.Current.Has(lang, fact.LabelKey), $"label {fact.LabelKey} missing ({lang})");

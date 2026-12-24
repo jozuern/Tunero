@@ -132,7 +132,7 @@ public sealed partial class MainViewModel
     private void BuildFindingLists()
     {
         var lang = Loc.Instance.Language;
-        Fill(Findings, _state.ProfiledFindings.Where(f => f.Kind == FindingKind.Finding), lang);
+        Fill(Findings, _state.ProfiledFindings.Where(f => f.Kind is FindingKind.Finding or FindingKind.Protection), lang);
         Fill(AdvisorItems, _state.ProfiledFindings.Where(f => f.Kind == FindingKind.Advisor), lang);
         OnPropertyChanged(nameof(FindingsEmpty));
         OnPropertyChanged(nameof(AdvisorEmpty));
@@ -145,7 +145,7 @@ public sealed partial class MainViewModel
 
         // The score counts what matters for the profile, weighted by the profile's impact.
         Score = ReadinessScore.Compute(_state.ProfiledFindings);
-        var findingProblems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind == FindingKind.Finding);
+        var findingProblems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind is FindingKind.Finding or FindingKind.Protection);
         var advisorProblems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind == FindingKind.Advisor);
         // The verdict counts the problems listed right under it, and points to Manual checks (its own page and the link)
         // when only that page has some; it is set once the recommendations are known (UpdateVerdict). The line under it
@@ -224,7 +224,8 @@ public sealed partial class MainViewModel
     /// <summary>Runtime fix of the finding, or the first catalog tweak that fixes it and is not on yet.</summary>
     private TweakDefinition? FixFor(Finding f) =>
         f.Fix is { } own
-            ? RuntimeFixes.WithEarlierId(own, _state.Profile?.Displays, _services.Store.Exists, _services.Engine.Resolve) is var fix && ProfileView.RuntimeFixAllowed(fix, _state.Profiled) ? fix : null
+            ? RuntimeFixes.WithEarlierId(own, _state.Profile?.Displays, _services.Store.Exists, _services.Engine.Resolve) is var fix
+              && ProfileView.RuntimeFixAllowed(fix, _state.Profiled) && (ExpertMode || fix.EffectiveRisk != Risk.Expert) ? fix : null
             : _state.Profiled.FirstOrDefault(p => p.CanFix(f.Id) && (ExpertMode || p.Tweak.EffectiveRisk != Risk.Expert))?.Tweak;
 
     /// <param name="profileFilter">Tweaks page: only what the active profile rates (unless "Only this profile" is off).</param>

@@ -555,17 +555,20 @@ public class CheckEdgeCaseTests
     [Fact]
     public void LeftoverCheckWithInjectedBcd()
     {
-        var problem = One(new LeftoverCheck(() => new Dictionary<string, string> { ["useplatformclock"] = "Yes", ["description"] = "Windows 11" }), P());
-        Assert.Equal(FindingStatus.Problem, problem.Status);
-        AssertRenders(problem);
-        Assert.Equal(FindingStatus.Ok, One(new LeftoverCheck(() => new Dictionary<string, string> { ["description"] = "Windows 11" }), P()).Status);
-        // "No" is the timer Windows picks anyway: not a problem.
-        Assert.Equal(FindingStatus.Ok, One(new LeftoverCheck(() => new Dictionary<string, string> { ["useplatformclock"] = "No" }), P()).Status);
+        using var fx = new EngineFixture();
+        var reads = LeftoverReads.From(fx.Engine) with { HostsFile = () => "" };
+        Finding With(Func<IReadOnlyDictionary<string, string>?> bcd) => One(new LeftoverCheck(fx.Registry, bcd, reads), P());
+        var note = With(() => new Dictionary<string, string> { ["useplatformclock"] = "Yes", ["description"] = "Windows 11" });
+        Assert.Equal((FindingStatus.Info, "boot"), (note.Status, note.Variant));
+        AssertRenders(note);
+        Assert.Equal(FindingStatus.Ok, With(() => new Dictionary<string, string> { ["description"] = "Windows 11" }).Status);
+        // "No" is the timer Windows picks anyway: not a leftover.
+        Assert.Equal(FindingStatus.Ok, With(() => new Dictionary<string, string> { ["useplatformclock"] = "No" }).Status);
         // bcdedit prints booleans in the display language: Ja and Nein on German Windows.
-        Assert.Equal(FindingStatus.Problem, One(new LeftoverCheck(() => new Dictionary<string, string> { ["useplatformclock"] = "Ja" }), P()).Status);
-        Assert.Equal(FindingStatus.Ok, One(new LeftoverCheck(() => new Dictionary<string, string> { ["useplatformclock"] = "Nein" }), P()).Status);
-        Assert.Equal(FindingStatus.Unknown, One(new LeftoverCheck(() => null), P()).Status);
-        Assert.Equal(FindingStatus.Unknown, One(new LeftoverCheck(() => throw new UnauthorizedAccessException()), P()).Status);
+        Assert.Equal(FindingStatus.Info, With(() => new Dictionary<string, string> { ["useplatformclock"] = "Ja" }).Status);
+        Assert.Equal(FindingStatus.Ok, With(() => new Dictionary<string, string> { ["useplatformclock"] = "Nein" }).Status);
+        Assert.Equal(FindingStatus.Unknown, With(() => null).Status);
+        Assert.Equal(FindingStatus.Unknown, With(() => throw new UnauthorizedAccessException()).Status);
     }
 
     /// <summary>In a virtual machine the memory, BIOS, PCIe and disk advice concerns the host or emulated hardware: those checks do not run.</summary>
@@ -623,7 +626,7 @@ public class CheckEdgeCaseTests
     public void FindingEngineGivesTheBcdReaderToTheLeftoverCheck()
     {
         var findings = new FindingEngine(CatalogData.Current, bcd: () => new Dictionary<string, string> { ["useplatformclock"] = "Yes" }).Evaluate(P());
-        Assert.Equal(FindingStatus.Problem, Assert.Single(findings, f => f.Id == LeftoverCheck.Id).Status);
+        Assert.Equal("boot", Assert.Single(findings, f => f.Id == LeftoverCheck.Id).Variant);
         Assert.Equal(FindingStatus.Unknown, Assert.Single(new FindingEngine(CatalogData.Current).Evaluate(P()), f => f.Id == LeftoverCheck.Id).Status);
     }
 

@@ -16,6 +16,7 @@
 - **Tweaks that do not apply** say why, with the Windows Settings page that has the same switch.
 - **Benchmark:** a run starts 5 to 20 seconds after the button or with a key in the game, and also shows 0.1 % lows, spikes, delay and what sets the pace: graphics card, frame limit or V-Sync.
 - **Benchmark sets** per game with a name, driver, Windows version, display and active changes; any two compare.
+- **Protection** on the Overview: virus protection, firewall, User Account Control, missing or paused updates, risky Defender exclusions, the recovery environment, unusual autostart entries and remote control programs.
 
 ### Changed
 
@@ -35,6 +36,7 @@
 - **Storage Sense** is no longer recommended: undo cannot bring back files Windows deleted.
 - **Profiles:** Older PC up to 8 GB without a graphics card, Office for desktops without a graphics card and without games.
 - **Benchmark results** say how large the real difference very likely is. Saved comparisons can get another verdict: the old rule was wrong in 1 of 10 cases with three runs.
+- **Leftovers of other tweak tools:** 59 settings are checked instead of one, each with what it does; most go back to the Windows default in one change you can undo.
 
 ### Fixed
 
@@ -57,6 +59,7 @@
 - **Graphics cards:** Radeon R9 Fury, R9 Nano and AI PRO count as graphics cards.
 - **Explanations:** German pages name settings and policies as German Windows shows them, and three settings whose policy Home ignores are no longer offered there.
 - **Undo** of Auto HDR and three more tweaks leaves no empty registry keys.
+- **System Protection:** turning it on keeps a larger limit for restore points.
 
 ## 1.8.5
 

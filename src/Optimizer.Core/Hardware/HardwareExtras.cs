@@ -56,6 +56,9 @@ public sealed record HardwareExtras
     /// <summary>CPU use per process over a 3 second window during the scan (F11). Null = not sampled.</summary>
     public IReadOnlyList<Tools.ProcessCpu>? BackgroundCpu { get; init; }
 
+    /// <summary>Whether this PC is protected and could be rescued (the P.* checks); null when that was not read.</summary>
+    public ProtectionInfo? Protection { get; init; }
+
     /// <summary>Last throttle check under load (F23), saved by the Health page. Null = never measured.</summary>
     public Tools.ThrottleResult? LastThrottle { get; init; }
 }

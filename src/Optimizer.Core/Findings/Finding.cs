@@ -6,14 +6,22 @@ namespace Optimizer.Core.Findings;
 /// <summary>Every check returns OK / Problem / Unsupported / Unknown. Unknown never produces advice.</summary>
 public enum FindingStatus { Ok, Problem, Unsupported, Unknown, Info }
 
-public enum FindingKind { Finding, Advisor, GameAccess }
+/// <summary>
+/// Which group a result belongs to. <see cref="Protection"/>: whether the PC is protected and can be rescued, and what other
+/// tools left behind. Shown in every profile, without a rating and outside the score.
+/// </summary>
+public enum FindingKind { Finding, Advisor, GameAccess, Protection }
 
 public static class FindingKinds
 {
-    /// <summary>The kind of a result from its explanation page id: "A." advisor, "G." game access, everything else a finding.</summary>
+    /// <summary>
+    /// The kind of a result from its explanation page id: "A." advisor, "G." game access, "P." protection (and F21, which
+    /// had its id before there was that group), everything else a finding.
+    /// </summary>
     public static FindingKind FromId(string? id) =>
         id?.StartsWith("A.", StringComparison.Ordinal) == true ? FindingKind.Advisor
         : id?.StartsWith("G.", StringComparison.Ordinal) == true ? FindingKind.GameAccess
+        : id?.StartsWith("P.", StringComparison.Ordinal) == true || id == Checks.LeftoverCheck.Id ? FindingKind.Protection
         : FindingKind.Finding;
 }
 
@@ -52,7 +60,14 @@ public static class Effect
 /// One line of the generated "What we found" section. <see cref="LabelKey"/> resolves through labels.json;
 /// a value starting with '@' is a label key too (e.g. "@yes"), so facts stay language-neutral.
 /// </summary>
-public sealed record Fact(string LabelKey, string Value);
+public sealed record Fact(string LabelKey, string Value)
+{
+    /// <summary>
+    /// The value can name the user or what they keep on the PC (a folder, an entry of their own): shown in the window, left
+    /// out of everything that leaves it (<see cref="Finding.ForReport"/>).
+    /// </summary>
+    public bool Personal { get; init; }
+}
 
 public sealed record Finding
 {
@@ -62,7 +77,7 @@ public sealed record Finding
     /// <summary>Distinguishes several results of one check (e.g. one per display).</summary>
     public string? InstanceKey { get; init; }
 
-    /// <summary>Shown after the title, e.g. the monitor name.</summary>
+    /// <summary>Shown after the title: a name such as the monitor's, or a value label ("@leftoverGroup.boot") for words.</summary>
     public string? Subject { get; init; }
 
     public required FindingKind Kind { get; init; }
@@ -92,6 +107,26 @@ public sealed record Finding
 
     /// <summary>One-click fix built for this PC (e.g. the exact display mode); catalog fixes are linked via TweakDefinition.Fixes.</summary>
     public Tweaks.TweakDefinition? Fix { get; init; }
+
+    /// <summary>
+    /// "Apply recommended" includes <see cref="Fix"/> although the result has no rating: it brings back protection or updates
+    /// that nobody turns off for a reason of their own.
+    /// </summary>
+    public bool RecommendsFix { get; init; }
+
+    /// <summary>
+    /// What a result that lists several things consists of, for the ignore list (<see cref="IgnoredResults.Key"/>): with
+    /// another entry on the list it shows again. A short hash or ids, never the entries themselves.
+    /// </summary>
+    public string? Contents { get; init; }
+
+    /// <summary>The result without facts that can name the user or their files, for a report or the clipboard.</summary>
+    public Finding ForReport() => Facts.Any(f => f.Personal) ? this with { Facts = Facts.Where(f => !f.Personal).ToList() } : this;
+
+    /// <summary>A short hash for <see cref="Contents"/>, the same whatever the order.</summary>
+    public static string HashOf(IEnumerable<string> items) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+            string.Join('\n', items.Select(i => i.ToUpperInvariant()).Distinct().Order(StringComparer.Ordinal)))))[..12];
 
     public bool IsProblem => Status == FindingStatus.Problem;
     public string Key => InstanceKey is null ? Id : $"{Id}#{InstanceKey}";

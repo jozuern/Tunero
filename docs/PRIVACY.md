@@ -40,6 +40,8 @@ The Wi-Fi check reads the band of the connected Wi-Fi network through the Window
 
 The scan reads whether your Windows drive is encrypted (BitLocker or device encryption), so that the steps before a change in the BIOS can remind you of the recovery key. It never reads the recovery key or its ID. The answer stays on your PC; System info shows it, and Copy there puts it on your clipboard with the rest.
 
+The scan also asks Windows how the PC is protected: the state of virus protection, firewall, User Account Control and updates, the date of the last update, the exclusions of Microsoft Defender, the recovery environment, unusual autostart entries, well-known remote control programs and settings other tools left behind. All of this is read on your PC, without a network request, and stays there. Exclusions and autostart entries can contain your name or folders, so a Markdown report leaves them out; the window shows them. If you ignore such a result, the settings file keeps a short hash of the list and not the entries.
+
 ---
 
 # Datenschutz
@@ -81,3 +83,5 @@ Der Scan liest aus den Listen der Launcher (Steam, Xbox-App, Epic Games, GOG, Ub
 Die WLAN-Prüfung liest das Frequenzband des verbundenen WLANs über die Windows-WLAN-Schnittstelle. Windows gibt Desktop-Apps diese Information nur, wenn der Standortzugriff für sie erlaubt ist, und fragt beim ersten Mal eventuell nach ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes)). Ohne diese Erlaubnis zeigt die Prüfung „nicht prüfbar“. Die Information bleibt auf deinem PC.
 
 Der Scan liest, ob dein Windows-Laufwerk verschlüsselt ist (BitLocker oder Geräteverschlüsselung), damit die Schritte vor einer Änderung im BIOS dich an den Wiederherstellungsschlüssel erinnern können. Den Schlüssel und seine ID liest er nie. Die Antwort bleibt auf deinem PC. Systeminfo zeigt sie, und Kopieren dort legt sie mit dem Rest in die Zwischenablage.
+
+Der Scan fragt Windows auch, wie der PC geschützt ist: nach dem Zustand von Virenschutz, Firewall, Benutzerkontensteuerung und Updates, dem Datum des letzten Updates, den Ausschlüssen von Microsoft Defender, der Wiederherstellungsumgebung, auffälligen Autostart-Einträgen, bekannten Fernzugriffsprogrammen und Einstellungen, die andere Tools hinterlassen haben. All das wird auf deinem PC gelesen, ohne Netzwerkanfrage, und bleibt dort. Ausschlüsse und Autostart-Einträge können deinen Namen oder deine Ordner enthalten, deshalb lässt ein Markdown-Bericht sie weg, nur das Fenster zeigt sie. Ignorierst du so ein Ergebnis, behält die Einstellungsdatei einen kurzen Hash der Liste und nicht die Einträge.

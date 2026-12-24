@@ -125,6 +125,7 @@ const de: Strings = {
     access: 'Sicherheitsfunktionen, die strenge Anti-Cheats vor dem Spielstart prüfen. Fehlt eine, können diese Spiele den Start verweigern.',
     protection: 'Ein Schutz von Windows. In Spielen, bei denen die CPU bremst, kann er einige Prozent kosten. Die App nennt den Preis und rät, ihn anzulassen.',
     critical: 'Als „Kritisch“ markiert statt bewertet, weil es um die Stabilität des Prozessors geht.',
+    protection: 'Sagt, ob der PC geschützt ist und sich retten lässt, nicht, wie viele FPS er schafft.',
   },
   faq: {
     title: 'Fragen',

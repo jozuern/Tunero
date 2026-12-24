@@ -16,13 +16,13 @@ public static class IgnoredResults
 {
     /// <summary>
     /// The check, the one result (its instance and what it is about: an instance key such as a disk number can move to
-    /// another device after a hardware change, the device name does not) and its status.
+    /// another device after a hardware change, the device name does not), what it lists and its status.
     /// </summary>
-    public static string Key(Finding f) => $"{f.Key}|{f.Identity}@{f.Status}{(f.Critical ? "!" : "")}";
+    public static string Key(Finding f) => $"{f.Key}|{f.Identity}{(f.Contents is { Length: > 0 } c ? "=" + c : "")}@{f.Status}{(f.Critical ? "!" : "")}";
 
     /// <summary>A problem, a note or an unknown on the Overview or Manual checks; not a passed check or game access.</summary>
     public static bool CanIgnore(Finding f) =>
-        f.Kind is FindingKind.Finding or FindingKind.Advisor && f.Status is not (FindingStatus.Ok or FindingStatus.Unsupported);
+        f.Kind is FindingKind.Finding or FindingKind.Advisor or FindingKind.Protection && f.Status is not (FindingStatus.Ok or FindingStatus.Unsupported);
 
     public static bool IsIgnored(Finding f, IReadOnlyCollection<string> keys) => keys.Count > 0 && CanIgnore(f) && keys.Contains(Key(f));
 

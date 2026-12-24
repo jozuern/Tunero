@@ -37,6 +37,9 @@ public sealed class CatalogData
     public required Profiles.ProfileCatalog Profiles { get; init; }
     public required NotIncludedCatalog NotIncluded { get; init; }
     public required Findings.FindingGuide Guide { get; init; }
+    public required LeftoverCatalog Leftovers { get; init; }
+    public required DefenderExclusionCatalog DefenderExclusions { get; init; }
+    public required RemoteToolCatalog RemoteTools { get; init; }
     public required Media.MediaImageCatalog MediaImages { get; init; }
     public required Media.MediaPresetCatalog MediaPresets { get; init; }
 
@@ -58,6 +61,9 @@ public sealed class CatalogData
         Games = Read<GameCatalog>("games.json"),
         NotIncluded = Read<NotIncludedCatalog>("notincluded.json"),
         Guide = Read<Findings.FindingGuide>("findings.json"),
+        Leftovers = Read<LeftoverCatalog>("leftovers.json"),
+        DefenderExclusions = Read<DefenderExclusionCatalog>("defenderexclusions.json"),
+        RemoteTools = Read<RemoteToolCatalog>("remotetools.json"),
         MediaImages = Read<Media.MediaImageCatalog>("mediaimages.json"),
         MediaPresets = Read<Media.MediaPresetCatalog>("mediapresets.json"),
     };

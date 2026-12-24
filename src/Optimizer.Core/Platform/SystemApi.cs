@@ -282,7 +282,7 @@ public sealed class SystemTaskScheduler : ITaskScheduler
     // Enumerating every task folder over COM takes about a second; the scan, the Startup page and the Services page
     // all need the list. It is shared for a short time and dropped on every change made through this class.
     private static readonly TimeSpan ListLifetime = TimeSpan.FromSeconds(30);
-    private static readonly Lock ListGate = new();
+    private static readonly Lock ListGate = new(), ReadGate = new();
     private static (DateTime Read, IReadOnlyList<ScheduledTaskInfo> Tasks)? _list;
 
     /// <summary>A full scan reads the task list fresh; pages opened after it reuse that read.</summary>
@@ -293,13 +293,17 @@ public sealed class SystemTaskScheduler : ITaskScheduler
 
     public IReadOnlyList<ScheduledTaskInfo> List()
     {
-        lock (ListGate)
+        // Two parts of the scan ask at the same time: the second waits for the first one's list instead of reading it again.
+        lock (ReadGate)
         {
-            if (_list is { } cached && DateTime.UtcNow - cached.Read < ListLifetime) return cached.Tasks;
+            lock (ListGate)
+            {
+                if (_list is { } cached && DateTime.UtcNow - cached.Read < ListLifetime) return cached.Tasks;
+            }
+            var tasks = ReadList();
+            lock (ListGate) _list = (DateTime.UtcNow, tasks);
+            return tasks;
         }
-        var tasks = ReadList();
-        lock (ListGate) _list = (DateTime.UtcNow, tasks);
-        return tasks;
     }
 
     private static TaskSchedulerCom.ITaskService Connect() => TaskSchedulerCom.Connect();

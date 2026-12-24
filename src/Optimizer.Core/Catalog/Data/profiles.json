@@ -70,7 +70,6 @@
         "F28.diskHealth": 4,
         "F16.startupPrograms": 1,
         "F17.lowDiskSpace": 2,
-        "F21.leftovers": 0,
         "F22.secureBootCerts": 0,
         "A.raptorlake": 5,
         "A.arrowlake": 2
@@ -120,7 +119,6 @@
         "F30.batteryWear": 2,
         "F19.energySaver": 1,
         "F18.trim": 1,
-        "F21.leftovers": 1,
         "A.dualChannel": 1,
         "A.unexpectedRestarts": 3,
         "A.biosAge": 1,
@@ -153,7 +151,6 @@
         "F28.diskHealth": 3,
         "F5.basicDisplay": 2,
         "F17.lowDiskSpace": 1,
-        "F21.leftovers": 0,
         "F22.secureBootCerts": 0,
         "A.raptorlake": 5,
         "A.arrowlake": 2
@@ -195,7 +192,6 @@
         "F9.powerSaver": 2,
         "F23.throttling": 2,
         "F19.energySaver": 1,
-        "F21.leftovers": 1,
         "F15.gpuDriverAge": 1,
         "F30.batteryWear": 1,
         "F22.secureBootCerts": 0,

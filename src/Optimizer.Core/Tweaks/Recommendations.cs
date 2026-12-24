@@ -75,7 +75,7 @@ public static class Recommendations
 
         // Fixes first: they address measured problems on this PC that matter for the profile. Runtime fixes are built for
         // this PC; catalog tweaks name the findings they fix (never one that works against the profile).
-        foreach (var f in findings.Where(f => f.Status == FindingStatus.Problem && (f.Critical || f.Impact > 0)))
+        foreach (var f in findings.Where(f => f.Status == FindingStatus.Problem && (f.Critical || f.Impact > 0 || f.RecommendsFix)))
         {
             if (f.Fix is { } fix)
             {

@@ -82,7 +82,7 @@ public static class RuntimeFixes
     public const string PowerModeDoc = "fix.powerMode";
     public const string EthernetAutoDoc = "fix.ethernetAuto";
 
-    public static IReadOnlyList<string> DocIds => [RefreshRateDoc, GpuPreferenceDoc, NvidiaGlobalDoc, NvidiaFrameCapDoc, NvidiaGsyncSetupDoc, DlssModelDoc, PowerModeDoc, EthernetAutoDoc];
+    public static IReadOnlyList<string> DocIds => [RefreshRateDoc, GpuPreferenceDoc, NvidiaGlobalDoc, NvidiaFrameCapDoc, NvidiaGsyncSetupDoc, DlssModelDoc, PowerModeDoc, EthernetAutoDoc, .. LeftoverFixes.DocIds];
 
     /// <summary>
     /// Removes the global profile's own values for the given settings, so the driver defaults apply again.
@@ -304,48 +304,5 @@ public sealed class GpuPreferenceCheck(IRegistryRoots? registry) : IFindingCheck
                 ["dgpu"] = p.Gpus.First(g => g.Kind == GpuKind.Discrete).Name,
             },
         };
-    }
-}
-
-/// <summary>F21: boot settings left behind by other tweak tools that cost performance on current hardware.</summary>
-public sealed class LeftoverCheck : IFindingCheck
-{
-    public const string Id = "F21.leftovers";
-    public IReadOnlyList<string> DocIds => [Id];
-
-    private readonly Func<IReadOnlyDictionary<string, string>?> _bcd;
-
-    /// <param name="bcd">BCD elements of {current} with their values (the app passes a reader only when elevated); null = unknown.</param>
-    public LeftoverCheck(Func<IReadOnlyDictionary<string, string>?>? bcd = null) => _bcd = bcd ?? (() => null);
-
-    public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
-    {
-        var found = new List<Fact>();
-        var bcd = SafeBcd(_bcd);
-        // Only "Yes" forces the platform timer; "No" is what Windows does anyway (and what the fix of other tools leaves).
-        if (bcd is not null && bcd.TryGetValue("useplatformclock", out var clock) && BcdAction.Normalize(clock) == "yes") found.Add(new Fact("fact.leftoverValue", "BCD {current} useplatformclock"));
-
-        yield return new Finding
-        {
-            Id = Id,
-            Kind = FindingKind.Finding,
-            Status = found.Count > 0 ? FindingStatus.Problem : bcd is null ? FindingStatus.Unknown : FindingStatus.Ok,
-            Impact = 2,
-            Effects = [Effect.Stability, Effect.Latency],
-            // Not read (no admin rights, bcdedit failed): unknown, not "none", which read as a result next to "Could not be checked".
-            Facts = found.Count > 0 ? found : [new Fact("fact.leftoverValue", bcd is null ? "@unknown" : "@none")],
-        };
-    }
-
-    private static IReadOnlyDictionary<string, string>? SafeBcd(Func<IReadOnlyDictionary<string, string>?> read)
-    {
-        try
-        {
-            return read();
-        }
-        catch (Exception)
-        {
-            return null;
-        }
     }
 }

@@ -56,7 +56,8 @@
     { "id": "F20.vrr", "variant": "otherVendor", "who": "driver", "time": "tenMinutes", "cost": "free", "risk": "none" },
     { "id": "F20.vrr", "variant": "otherVendor", "when": "amd", "who": "driver", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "program": "amdSoftware" } },
     { "id": "F20.vrr", "variant": "nvidiaUnknown", "who": "driver", "time": "minute", "cost": "free", "risk": "none", "next": { "program": "nvidia" } },
-    { "id": "F21.leftovers", "who": "tunero", "time": "tenMinutes", "cost": "free", "risk": "mayNotStart", "next": { "page": "Tweaks" } },
+    { "id": "F21.leftovers", "who": "tunero", "time": "tenMinutes", "cost": "free", "risk": "none" },
+    { "id": "F21.leftovers", "variant": "boot", "who": "tunero", "time": "tenMinutes", "cost": "free", "risk": "mayNotStart" },
     { "id": "F22.secureBootCerts", "who": "windows", "time": "hour", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsupdate" } },
     { "id": "F23.throttling", "variant": "cpu", "who": "hardware", "time": "hour", "cost": "free", "risk": "none" },
     { "id": "F23.throttling", "variant": "cpu", "when": "laptop", "who": "hardware", "time": "tenMinutes", "cost": "free", "risk": "none" },
@@ -81,7 +82,14 @@
     { "id": "G.access", "variant": "pawnIo", "who": "windows", "time": "tenMinutes", "cost": "free", "risk": "none" },
     { "id": "G.access", "who": "bios", "time": "hour", "cost": "free", "risk": "mayNotStart", "next": { "bios": ["secureBoot", "tpm", "csm", "virtualization", "iommu"] } },
     { "id": "G.access", "when": "mbr", "who": "bios", "time": "hour", "cost": "free", "risk": "data", "next": { "bios": ["secureBoot", "tpm", "csm", "virtualization", "iommu"] } },
-    { "id": "G.access", "when": "windowsOnly", "who": "windows", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsdefender" } }
+    { "id": "G.access", "when": "windowsOnly", "who": "windows", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsdefender" } },
+    { "id": "P.autostart", "who": "tunero", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "page": "Startup" } },
+    { "id": "P.exclusions", "who": "windows", "time": "hour", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsdefender" } },
+    { "id": "P.protection", "who": "windows", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsdefender" } },
+    { "id": "P.protection", "variant": "updates", "who": "windows", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsupdate" } },
+    { "id": "P.remoteTools", "who": "tunero", "time": "tenMinutes", "cost": "free", "risk": "none", "next": { "page": "Debloat" } },
+    { "id": "P.rescue", "who": "tunero", "time": "minute", "cost": "free", "risk": "none", "next": { "page": "Tools" } },
+    { "id": "P.updates", "who": "windows", "time": "hour", "cost": "free", "risk": "none", "next": { "settings": "ms-settings:windowsupdate" } }
   ],
   "noSteps": [
     "A.apo:default",

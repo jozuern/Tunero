@@ -369,7 +369,7 @@ public sealed class BcdAction : TweakAction
     private const string LegacyPresent = "set";
 
     /// <summary>The elements that are a yes or no, as Microsoft documents them (others hold words of their own, like bootmenupolicy).</summary>
-    private static readonly HashSet<string> Switches = new(StringComparer.OrdinalIgnoreCase) { "useplatformclock", "useplatformtick", "disabledynamictick" };
+    private static readonly HashSet<string> Switches = new(StringComparer.OrdinalIgnoreCase) { "useplatformclock", "useplatformtick", "disabledynamictick", "testsigning", "nointegritychecks" };
 
     /// <summary>A yes or no in a language this app cannot read (they are printed in the display language).</summary>
     private bool IsUnreadable(string value) => Switches.Contains(Element) && Normalize(value) is not ("yes" or "no");

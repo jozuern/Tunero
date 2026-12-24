@@ -20,7 +20,8 @@ public sealed class FindingItemViewModel : InspectorItem
         var labels = Labels.Current;
         var page = DocStore.GetOrEnglish(finding.Id, lang);
         var title = page is null ? finding.Id : DocStore.Title(page, finding);
-        Title = finding.Subject is { Length: > 0 } s && !title.Contains(s, StringComparison.OrdinalIgnoreCase) ? $"{title}: {s}" : title;
+        var subject = finding.Subject is { } own ? labels.Value(lang, own) : null;
+        Title = subject is { Length: > 0 } s && !title.Contains(s, StringComparison.OrdinalIgnoreCase) ? $"{title}: {s}" : title;
         Summary = page is null ? "" : DocStore.Summary(page, finding, goal);
         var heading = Title;
         // A result that is only worth a look has the button when it brings its own fix: its page tells the user to press it.

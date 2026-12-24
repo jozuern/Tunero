@@ -106,4 +106,26 @@ public sealed class FindingRowTests
             Assert.Equal(page, FindingItemViewModel.PageFor(new Finding { Id = entry.Id, Kind = FindingKind.Finding, Status = FindingStatus.Problem, Variant = entry.Variant }));
         }
     }
+    /// <summary>The results of the group Protection carry no rating, and lead to the page of this app that has the next step.</summary>
+    [Theory]
+    [InlineData(UnusualAutostartCheck.Id, Page.Startup)]
+    [InlineData(RemoteToolsCheck.Id, Page.Debloat)]
+    [InlineData(RescueCheck.Id, Page.Tools)]
+    public void AProtectionResultOpensThePageWithItsNextStep(string id, Page page)
+    {
+        var row = new FindingItemViewModel(new Finding { Id = id, Kind = FindingKind.Protection, Status = FindingStatus.Info }, "en");
+        Assert.Equal((page, (int?)null), (row.OpensPage, row.Rating));
+        Assert.True(row.CanIgnore);
+        Assert.Null(new FindingItemViewModel(new Finding { Id = id, Kind = FindingKind.Protection, Status = FindingStatus.Ok }, "en").OpensPage);
+    }
+
+    /// <summary>Several groups of leftovers can be listed at once: each title names its own, in the language of the window.</summary>
+    [Fact]
+    public void EveryGroupOfLeftoversHasItsOwnTitle()
+    {
+        static string Title(string lang) => new FindingItemViewModel(
+            new Finding { Id = LeftoverCheck.Id, InstanceKey = "boot", Subject = "@leftoverGroup.boot", Kind = FindingKind.Protection, Status = FindingStatus.Info, Variant = "boot" }, lang).Title;
+        Assert.Equal("What other tools left behind: boot options", Title("en"));
+        Assert.Equal("Was andere Tools hinterlassen haben: Startoptionen", Title("de"));
+    }
 }

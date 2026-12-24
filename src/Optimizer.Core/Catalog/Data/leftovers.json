@@ -1,0 +1,385 @@
+{
+  "_comment": "Settings other tweak tools and scripts leave behind (check F21). group: security (protection or updates are off), breaks (something can stop working), useless (does nothing or was meant for old Windows), boot (options of the boot entry, changed in Expert mode only; security: true marks the ones that turn a protection off). Exactly one of registry, service, boot, power and hosts names the place. found: equals lists the values that count, notEquals counts any other value that is set. A value that is not set, a service or a boot option that does not exist is never a leftover. requires: only together with this second value. also: values that go with it when it is set back. windowsDefault: delete or a value (for a service its start type), with the page that says so. coveredBy: not reported while another antivirus program or firewall does the job. repair: action (the default), protected (Windows refuses the change, also to administrators) or advice (Tunero only says what to do). canBeChoice: plausible as the user's own decision, so nothing sets it back without being asked. notIncluded: the entry of notincluded.json about the same tweak. Adding one: only values with a documented meaning or default, and never a value Windows, Tunero or a program's own support page sets.",
+  "entries": [
+    {
+      "id": "updates.noAutoUpdate", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "NoAutoUpdate", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings"}, "notIncluded": "securityOff",
+      "title": {"en": "Automatic updates turned off by policy", "de": "Automatische Updates per Richtlinie aus"},
+      "effect": {"en": "Windows no longer installs updates by itself, so security fixes can be missing.", "de": "Windows installiert Updates nicht mehr von selbst, dadurch können Sicherheitsupdates fehlen."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings", "https://raw.githubusercontent.com/ChrisTitusTech/winutil/main/functions/public/Invoke-WPFUpdatesdisable.ps1"]
+    },
+    {
+      "id": "updates.accessDisabled", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "name": "DisableWindowsUpdateAccess", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-icm"}, "notIncluded": "securityOff",
+      "title": {"en": "Access to Windows Update blocked by policy", "de": "Zugriff auf Windows Update per Richtlinie gesperrt"},
+      "effect": {"en": "This policy is meant to block Windows Update and driver updates from it; Microsoft says it applies only together with an own update server.", "de": "Diese Richtlinie soll Windows Update und Treiberupdates darüber sperren; laut Microsoft gilt sie nur zusammen mit einem eigenen Updateserver."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-icm"]
+    },
+    {
+      "id": "updates.fakeServer", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "name": "WUServer", "type": "string"}, "found": {"equals": ["http://localhost:8080"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings"}, "requires": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "UseWUServer", "equals": [1]}, "also": [{"path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "name": "WUStatusServer", "type": "string"}, {"path": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "name": "UseWUServer", "type": "dword"}], "notIncluded": "securityOff",
+      "_comment": "Written by an install media script. Any other address can be a real company server: do not report it. WUStatusServer and UseWUServer belong to it and go with it.",
+      "title": {"en": "Windows Update points to a server that does not exist", "de": "Windows Update zeigt auf einen Server, den es nicht gibt"},
+      "effect": {"en": "Windows looks for updates on this PC itself instead of at Microsoft and usually finds none.", "de": "Windows sucht Updates auf diesem PC selbst statt bei Microsoft und findet meist keine."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings", "https://raw.githubusercontent.com/ChrisTitusTech/winutil/main/functions/private/Invoke-WinUtilISOScript.ps1"]
+    },
+    {
+      "id": "updates.wuauserv", "group": "security", "service": "wuauserv", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/wuauserv/"}, "restart": true, "notIncluded": "securityOff",
+      "title": {"en": "Windows Update service turned off", "de": "Windows-Update-Dienst abgeschaltet"},
+      "effect": {"en": "This PC gets no Windows updates, and programs that use Windows Update cannot reach it.", "de": "Dieser PC bekommt keine Windows-Updates, und Programme, die Windows Update nutzen, erreichen es nicht."},
+      "sources": ["https://batcmd.com/windows/11/services/wuauserv/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
+    },
+    {
+      "id": "updates.usoSvc", "group": "security", "service": "UsoSvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automaticDelayed", "source": "https://batcmd.com/windows/11/services/usosvc/"}, "restart": true, "notIncluded": "securityOff",
+      "title": {"en": "Update Orchestrator service turned off", "de": "Update Orchestrator abgeschaltet"},
+      "effect": {"en": "This service manages Windows updates; without it the PC cannot download and install the latest ones.", "de": "Dieser Dienst steuert Windows-Updates; ohne ihn kann der PC die neuesten nicht laden und installieren."},
+      "sources": ["https://batcmd.com/windows/11/services/usosvc/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
+    },
+    {
+      "id": "updates.waasMedicSvc", "group": "security", "service": "WaaSMedicSvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}, "repair": "protected", "notIncluded": "securityOff",
+      "_comment": "Protected service: no unprotected process can change its configuration.",
+      "title": {"en": "Repair service for Windows Update turned off", "de": "Reparaturdienst für Windows Update abgeschaltet"},
+      "effect": {"en": "Windows can no longer repair its update parts by itself.", "de": "Windows kann seine Update-Bestandteile nicht mehr selbst reparieren."},
+      "sources": ["https://batcmd.com/windows/11/services/waasmedicsvc/"]
+    },
+    {
+      "id": "updates.bits", "group": "breaks", "service": "BITS", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://learn.microsoft.com/en-us/windows/win32/bits/bits-startup-type"}, "restart": true, "notIncluded": "securityOff",
+      "_comment": "Windows switches BITS between Manual and Automatic (Delayed Start) by itself; Manual is the state without jobs.",
+      "title": {"en": "Background transfer service (BITS) turned off", "de": "Hintergrundübertragung (BITS) abgeschaltet"},
+      "effect": {"en": "Programs that download through this service, such as Windows Update, can fail.", "de": "Programme, die über diesen Dienst herunterladen, zum Beispiel Windows Update, können scheitern."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/win32/bits/bits-startup-type", "https://learn.microsoft.com/en-us/troubleshoot/mem/configmgr/troubleshoot-issues-with-wsus-client-agents"]
+    },
+    {
+      "id": "defender.disableAntiSpyware", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender", "name": "DisableAntiSpyware", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"}, "coveredBy": "antivirus", "restart": true, "notIncluded": "securityOff",
+      "title": {"en": "Microsoft Defender turned off by policy", "de": "Microsoft Defender per Richtlinie aus"},
+      "effect": {"en": "This policy turns the virus protection of Windows off; Windows ignores it while tamper protection is on.", "de": "Diese Richtlinie schaltet den Virenschutz von Windows ab; bei aktivem Manipulationsschutz ignoriert Windows sie."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus", "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/security-malware-windows-defender-disableantispyware"]
+    },
+    {
+      "id": "defender.realtimeMonitoring", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection", "name": "DisableRealtimeMonitoring", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"}, "coveredBy": "antivirus", "restart": true, "notIncluded": "securityOff",
+      "title": {"en": "Real-time protection turned off by policy", "de": "Echtzeitschutz per Richtlinie aus"},
+      "effect": {"en": "Defender no longer checks files and programs while you use them; Windows ignores the policy while tamper protection is on.", "de": "Defender prüft Dateien und Programme nicht mehr, während du sie nutzt; bei aktivem Manipulationsschutz ignoriert Windows die Richtlinie."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"]
+    },
+    {
+      "id": "defender.behaviorMonitoring", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection", "name": "DisableBehaviorMonitoring", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"}, "coveredBy": "antivirus", "restart": true, "notIncluded": "securityOff",
+      "title": {"en": "Behavior monitoring of Defender turned off by policy", "de": "Verhaltensüberwachung von Defender per Richtlinie aus"},
+      "effect": {"en": "Defender no longer watches programs for suspicious behavior; Windows ignores the policy while tamper protection is on.", "de": "Defender achtet nicht mehr auf verdächtiges Verhalten von Programmen; bei aktivem Manipulationsschutz ignoriert Windows die Richtlinie."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"]
+    },
+    {
+      "id": "defender.downloadScan", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection", "name": "DisableIOAVProtection", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"}, "coveredBy": "antivirus", "restart": true, "notIncluded": "securityOff",
+      "title": {"en": "Scan of downloads turned off by policy", "de": "Prüfung von Downloads per Richtlinie aus"},
+      "effect": {"en": "Defender no longer scans downloaded files and attachments; Windows ignores the policy while tamper protection is on.", "de": "Defender prüft heruntergeladene Dateien und Anhänge nicht mehr; bei aktivem Manipulationsschutz ignoriert Windows die Richtlinie."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"]
+    },
+    {
+      "id": "defender.onAccess", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection", "name": "DisableOnAccessProtection", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"}, "coveredBy": "antivirus", "restart": true, "notIncluded": "securityOff",
+      "title": {"en": "File and program monitoring of Defender turned off by policy", "de": "Datei- und Programmüberwachung von Defender per Richtlinie aus"},
+      "effect": {"en": "Defender no longer monitors file and program activity; Windows ignores the policy while tamper protection is on.", "de": "Defender überwacht Datei- und Programmaktivität nicht mehr; bei aktivem Manipulationsschutz ignoriert Windows die Richtlinie."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"]
+    },
+    {
+      "id": "defender.scanOnEnable", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection", "name": "DisableScanOnRealtimeEnable", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"}, "coveredBy": "antivirus", "restart": true, "notIncluded": "securityOff",
+      "title": {"en": "Process scan when protection starts turned off by policy", "de": "Prozessprüfung beim Start des Schutzes per Richtlinie aus"},
+      "effect": {"en": "When real-time protection comes on, Defender skips the check of programs that already run; Windows ignores the policy while tamper protection is on.", "de": "Wenn der Echtzeitschutz angeht, prüft Defender bereits laufende Programme nicht; bei aktivem Manipulationsschutz ignoriert Windows die Richtlinie."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"]
+    },
+    {
+      "id": "defender.winDefend", "group": "security", "service": "WinDefend", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automatic", "source": "https://batcmd.com/windows/11/services/windefend/"}, "coveredBy": "antivirus", "repair": "protected", "notIncluded": "securityOff",
+      "_comment": "Protected service. With another antivirus program Windows turns Defender off by itself, so it is never reported then.",
+      "title": {"en": "Microsoft Defender service turned off", "de": "Dienst von Microsoft Defender abgeschaltet"},
+      "effect": {"en": "The virus protection of Windows does not start, so this PC can be without protection.", "de": "Der Virenschutz von Windows startet nicht, der PC kann also ohne Schutz sein."},
+      "sources": ["https://batcmd.com/windows/11/services/windefend/", "https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-antivirus-compatibility", "https://learn.microsoft.com/en-us/windows/win32/services/protecting-anti-malware-services-"]
+    },
+    {
+      "id": "defender.wdNisSvc", "group": "security", "service": "WdNisSvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/wdnissvc/"}, "coveredBy": "antivirus", "repair": "protected", "notIncluded": "securityOff",
+      "title": {"en": "Network inspection of Defender turned off", "de": "Netzwerkinspektion von Defender abgeschaltet"},
+      "effect": {"en": "Defender no longer helps against attacks that use weaknesses in network protocols.", "de": "Defender hilft nicht mehr gegen Angriffe, die Schwachstellen in Netzwerkprotokollen nutzen."},
+      "sources": ["https://batcmd.com/windows/11/services/wdnissvc/", "https://learn.microsoft.com/en-us/windows/win32/services/protecting-anti-malware-services-"]
+    },
+    {
+      "id": "security.wscsvc", "group": "security", "service": "wscsvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automaticDelayed", "source": "https://batcmd.com/windows/11/services/wscsvc/"}, "repair": "protected",
+      "_comment": "Protected service.",
+      "title": {"en": "Security Center service turned off", "de": "Sicherheitscenter-Dienst abgeschaltet"},
+      "effect": {"en": "Windows Security can show wrong information about virus protection and firewall, and Defender may not step in when another antivirus program is outdated or removed.", "de": "Windows-Sicherheit kann falsche Angaben zu Virenschutz und Firewall zeigen, und Defender springt womöglich nicht ein, wenn ein anderes Virenschutzprogramm veraltet ist oder entfernt wurde."},
+      "sources": ["https://batcmd.com/windows/11/services/wscsvc/", "https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/windows-defender-security-center/windows-defender-security-center"]
+    },
+    {
+      "id": "firewall.service", "group": "security", "service": "mpssvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automatic", "source": "https://batcmd.com/windows/11/services/mpssvc/"}, "repair": "protected", "notIncluded": "securityOff",
+      "_comment": "Reported with another firewall too: Microsoft does not support stopping this service. The service's own permissions give administrators no right to change its configuration (read on build 26300).",
+      "title": {"en": "Windows Firewall service turned off", "de": "Dienst der Windows-Firewall abgeschaltet"},
+      "effect": {"en": "The firewall is off, and according to Microsoft the Start menu can stop working and apps can fail to install or update.", "de": "Die Firewall ist aus, und laut Microsoft kann das Startmenü ausfallen und Apps lassen sich womöglich nicht installieren oder aktualisieren."},
+      "sources": ["https://batcmd.com/windows/11/services/mpssvc/", "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-with-command-line"]
+    },
+    {
+      "id": "firewall.policyPublic", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\PublicProfile", "name": "EnableFirewall", "type": "dword"}, "found": {"equals": [0]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/networking-mpssvc-svc-publicprofile-enablefirewall"}, "coveredBy": "firewall", "restart": true, "notIncluded": "securityOff",
+      "title": {"en": "Firewall off by policy in public networks", "de": "Firewall in öffentlichen Netzwerken per Richtlinie aus"},
+      "effect": {"en": "The Windows Firewall does not protect this PC in public networks.", "de": "Die Windows-Firewall schützt diesen PC in öffentlichen Netzwerken nicht."},
+      "sources": ["https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpfas/2100c552-7f37-4a7f-9fa0-2a864ab87212", "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/networking-mpssvc-svc-publicprofile-enablefirewall"]
+    },
+    {
+      "id": "firewall.policyPrivate", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\PrivateProfile", "name": "EnableFirewall", "type": "dword"}, "found": {"equals": [0]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/networking-mpssvc-svc-privateprofile-enablefirewall"}, "coveredBy": "firewall", "restart": true, "notIncluded": "securityOff",
+      "title": {"en": "Firewall off by policy in private networks", "de": "Firewall in privaten Netzwerken per Richtlinie aus"},
+      "effect": {"en": "The Windows Firewall does not protect this PC in private networks, such as your home network.", "de": "Die Windows-Firewall schützt diesen PC in privaten Netzwerken nicht, zum Beispiel in deinem Heimnetz."},
+      "sources": ["https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpfas/2100c552-7f37-4a7f-9fa0-2a864ab87212", "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/networking-mpssvc-svc-privateprofile-enablefirewall"]
+    },
+    {
+      "id": "firewall.policyStandard", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\StandardProfile", "name": "EnableFirewall", "type": "dword"}, "found": {"equals": [0]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/networking-mpssvc-svc-privateprofile-enablefirewall"}, "coveredBy": "firewall", "restart": true, "notIncluded": "securityOff",
+      "_comment": "The older policy writes here: every network that is not a company domain.",
+      "title": {"en": "Firewall off by the older policy", "de": "Firewall per älterer Richtlinie aus"},
+      "effect": {"en": "This policy turns the Windows Firewall off in networks without a company domain.", "de": "Diese Richtlinie schaltet die Windows-Firewall in Netzwerken ohne Firmendomäne ab."},
+      "sources": ["https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpfas/2100c552-7f37-4a7f-9fa0-2a864ab87212", "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/networking-mpssvc-svc-privateprofile-enablefirewall"]
+    },
+    {
+      "id": "smartScreen.policyOff", "group": "security", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "name": "EnableSmartScreen", "type": "dword"}, "found": {"equals": [0]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-smartscreen"}, "notIncluded": "smartScreenOff",
+      "title": {"en": "SmartScreen turned off by policy", "de": "SmartScreen per Richtlinie aus"},
+      "effect": {"en": "Windows no longer warns you before it starts an unknown program from the internet.", "de": "Windows warnt dich nicht mehr, bevor es ein unbekanntes Programm aus dem Internet startet."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-smartscreen"]
+    },
+    {
+      "id": "uac.off", "group": "security", "registry": {"path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "EnableLUA", "type": "dword"}, "found": {"equals": [0]}, "windowsDefault": {"value": 1, "source": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"}, "restart": true,
+      "_comment": "Do not claim that Store apps stop: reports for current Windows contradict each other.",
+      "title": {"en": "User Account Control turned off", "de": "Benutzerkontensteuerung ausgeschaltet"},
+      "effect": {"en": "Windows no longer asks before a program gets administrator rights, which makes the whole system less secure.", "de": "Windows fragt nicht mehr nach, bevor ein Programm Administratorrechte bekommt, das macht das ganze System unsicherer."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration", "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-localpoliciessecurityoptions"]
+    },
+    {
+      "id": "uac.noPrompt", "group": "security", "registry": {"path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "ConsentPromptBehaviorAdmin", "type": "dword"}, "found": {"equals": [0]}, "windowsDefault": {"value": 5, "source": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"}, "canBeChoice": true,
+      "_comment": "Also the lowest step of the slider in Windows, so it can be the user's choice.",
+      "title": {"en": "Programs get administrator rights without asking", "de": "Programme bekommen Administratorrechte ohne Nachfrage"},
+      "effect": {"en": "In an administrator account, programs get full rights without a prompt.", "de": "In einem Administratorkonto bekommen Programme volle Rechte, ohne dass Windows nachfragt."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"]
+    },
+    {
+      "id": "cpu.mitigationsOff", "group": "security", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "FeatureSettingsOverride", "type": "dword"}, "found": {"equals": [1, 3]}, "windowsDefault": {"value": 0, "source": "https://support.microsoft.com/en-us/topic/kb4073119-windows-client-guidance-for-it-pros-to-protect-against-silicon-based-microarchitectural-and-speculative-execution-side-channel-vulnerabilities-35820a8a-ae13-1299-88cc-357f104f5b11"}, "requires": {"path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "FeatureSettingsOverrideMask", "equals": [3]}, "canBeChoice": true, "restart": true, "notIncluded": "mitigationsOff",
+      "_comment": "The way back Microsoft documents is Override 0 with Mask 3, so only this value is written. Other values (8, 64, 72, 8264, 8388608 and more) turn protection on: never report them. Some people turn it off on purpose for an old processor.",
+      "title": {"en": "Spectre and Meltdown protection turned off", "de": "Schutz vor Spectre und Meltdown abgeschaltet"},
+      "effect": {"en": "The processor protection against Spectre, and with the value 3 also against Meltdown, is off.", "de": "Der Prozessorschutz gegen Spectre ist aus, beim Wert 3 auch der gegen Meltdown."},
+      "sources": ["https://support.microsoft.com/en-us/topic/kb4073119-windows-client-guidance-for-it-pros-to-protect-against-silicon-based-microarchitectural-and-speculative-execution-side-channel-vulnerabilities-35820a8a-ae13-1299-88cc-357f104f5b11"]
+    },
+    {
+      "id": "network.ipv6Off", "group": "breaks", "registry": {"path": "SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters", "name": "DisabledComponents", "type": "dword"}, "found": {"equals": [255, 4294967295]}, "windowsDefault": {"value": 0, "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-ipv6-in-windows"}, "restart": true, "notIncluded": "ipv6Off",
+      "_comment": "Never report 32 (prefer IPv4): Tunero offers it.",
+      "title": {"en": "IPv6 turned off completely", "de": "IPv6 komplett abgeschaltet"},
+      "effect": {"en": "Microsoft advises against this because some parts of Windows might stop working.", "de": "Microsoft rät davon ab, weil manche Teile von Windows dann womöglich nicht mehr funktionieren."},
+      "sources": ["https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-ipv6-in-windows"]
+    },
+    {
+      "id": "mmcss.systemResponsiveness", "group": "useless", "registry": {"path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "name": "SystemResponsiveness", "type": "dword"}, "found": {"equals": [0, 1, 10]}, "windowsDefault": {"value": 20, "source": "https://learn.microsoft.com/en-us/previous-versions/windows/embedded/jj979907(v=winembedded.81)"}, "restart": true, "notIncluded": "mmcss",
+      "_comment": "The default page is for Windows Embedded 8; build 26300 has 20 too. That page treats 0 as 10, the current MMCSS page everything below 10 as 20.",
+      "title": {"en": "Changed processor share for multimedia (SystemResponsiveness)", "de": "Geänderter Prozessoranteil für Multimedia (SystemResponsiveness)"},
+      "effect": {"en": "It changes how much processor time stays free for other work while sound or video plays; values below 10 count like the default 20.", "de": "Der Wert ändert, wie viel Prozessorzeit bei Ton und Video für anderes frei bleibt; Werte unter 10 zählen wie der Standard 20."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service", "https://learn.microsoft.com/en-us/previous-versions/windows/embedded/jj979907(v=winembedded.81)"]
+    },
+    {
+      "id": "mmcss.gamesPriority", "group": "useless", "registry": {"path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Priority", "type": "dword"}, "found": {"equals": [6]}, "windowsDefault": {"value": 2, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}, "restart": true, "notIncluded": "mmcss",
+      "title": {"en": "Changed multimedia priority for games", "de": "Geänderte Multimedia-Priorität für Spiele"},
+      "effect": {"en": "It only affects programs that sign up with the multimedia scheduler as a game, and Windows ignores it when the category is High.", "de": "Der Wert wirkt nur auf Programme, die sich beim Multimedia-Planer als Spiel anmelden, und bei der Kategorie High ignoriert Windows ihn."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"]
+    },
+    {
+      "id": "mmcss.gamesCategory", "group": "useless", "registry": {"path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "Scheduling Category", "type": "string"}, "found": {"equals": ["High"]}, "windowsDefault": {"value": "Medium", "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}, "restart": true, "notIncluded": "mmcss",
+      "title": {"en": "Changed multimedia category for games", "de": "Geänderte Multimedia-Kategorie für Spiele"},
+      "effect": {"en": "It only affects programs that sign up with the multimedia scheduler as a game; Microsoft designed the category High for professional audio.", "de": "Der Wert wirkt nur auf Programme, die sich beim Multimedia-Planer als Spiel anmelden; die Kategorie High hat Microsoft für professionelles Audio gedacht."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"]
+    },
+    {
+      "id": "mmcss.gamesSfio", "group": "useless", "registry": {"path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "name": "SFIO Priority", "type": "string"}, "found": {"equals": ["High"]}, "windowsDefault": {"value": "Normal", "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}, "restart": true, "notIncluded": "mmcss",
+      "title": {"en": "Changed disk priority for games (SFIO Priority)", "de": "Geänderte Datenträgerpriorität für Spiele (SFIO Priority)"},
+      "effect": {"en": "Windows does not use this value, so it changes nothing.", "de": "Windows nutzt diesen Wert nicht, er ändert also nichts."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"]
+    },
+    {
+      "id": "cpu.prioritySeparation", "group": "useless", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control\\PriorityControl", "name": "Win32PrioritySeparation", "type": "dword"}, "found": {"equals": [20, 21, 22, 25, 26, 36, 37, 40, 41, 42]}, "windowsDefault": {"value": 2, "source": "https://learn.microsoft.com/en-us/previous-versions/cc976120(v=technet.10)"}, "notIncluded": "win32PrioritySeparation",
+      "_comment": "2 is the default. Windows itself writes 38 (Programs) and 24 (Background services): never report 2, 24 or 38.",
+      "title": {"en": "Changed split of processor time (Win32PrioritySeparation)", "de": "Geänderte Aufteilung der Prozessorzeit (Win32PrioritySeparation)"},
+      "effect": {"en": "It changes how long programs run in turn and how much the active window is preferred, with a value Windows itself never sets.", "de": "Der Wert ändert, wie lange Programme am Stück rechnen und wie stark das aktive Fenster bevorzugt wird, und Windows selbst setzt ihn nie so."},
+      "sources": ["https://learn.microsoft.com/en-us/previous-versions/cc976120(v=technet.10)", "https://learn.microsoft.com/en-us/archive/blogs/embedded/master-your-quantum"]
+    },
+    {
+      "id": "services.svchostSplit", "group": "useless", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control", "name": "SvcHostSplitThresholdInKB", "type": "dword"}, "found": {"notEquals": 3670016}, "windowsDefault": {"value": 3670016, "source": "https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring"}, "restart": true, "notIncluded": "svchostSplit",
+      "_comment": "Microsoft states the limit as 3.5 GB (3.5 x 1024 x 1024 = 3670016) and does not name the value. Some guides and one tool's own reset write 380000 or 399360 as decimal numbers, which is wrong.",
+      "title": {"en": "Changed grouping of services (svchost)", "de": "Geänderte Gruppierung der Dienste (svchost)"},
+      "effect": {"en": "Windows can put several services into one process again, so one that crashes can take others with it.", "de": "Windows kann wieder mehrere Dienste in einen Prozess packen, sodass ein Absturz andere mitreißen kann."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring", "https://winaero.com/set-split-threshold-svchost-windows-10"]
+    },
+    {
+      "id": "memory.pagingExecutive", "group": "useless", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "DisablePagingExecutive", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"value": 0, "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959492(v=technet.10)"}, "restart": true,
+      "title": {"en": "Drivers kept in memory (DisablePagingExecutive)", "de": "Treiber bleiben im Arbeitsspeicher (DisablePagingExecutive)"},
+      "effect": {"en": "Windows can no longer move unused driver and system code out of memory; Microsoft calls this useful for debugging drivers.", "de": "Windows kann ungenutzten Treiber- und Systemcode nicht mehr auslagern; laut Microsoft ist das beim Debuggen von Treibern nützlich."},
+      "sources": ["https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959492(v=technet.10)"]
+    },
+    {
+      "id": "memory.largeSystemCache", "group": "useless", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "LargeSystemCache", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"value": 0, "source": "https://learn.microsoft.com/en-us/archive/blogs/sankim/largesystemcache"}, "restart": true,
+      "title": {"en": "Large file cache (LargeSystemCache)", "de": "Großer Dateicache (LargeSystemCache)"},
+      "effect": {"en": "Microsoft retired the code behind this value with Windows Vista, so there is no reason to change it.", "de": "Microsoft hat den Code hinter diesem Wert mit Windows Vista ausgemustert, es gibt also keinen Grund, ihn zu ändern."},
+      "sources": ["https://learn.microsoft.com/en-us/archive/blogs/yongrhee/maximize-data-throughput-for-network-applications-in-vista-and-higher", "https://learn.microsoft.com/en-us/archive/blogs/sankim/largesystemcache"]
+    },
+    {
+      "id": "gpu.tdrLevel", "group": "breaks", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "name": "TdrLevel", "type": "dword"}, "found": {"equals": [0, 1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-registry-keys"}, "restart": true,
+      "_comment": "Without the value Windows recovers (3). Do not add TdrDelay: programs tell their users to raise it.",
+      "title": {"en": "Recovery of a hanging graphics driver turned off", "de": "Wiederherstellung bei hängendem Grafiktreiber aus"},
+      "effect": {"en": "When the graphics card stops responding, Windows no longer restarts the driver, so the picture can freeze or the PC can crash.", "de": "Reagiert die Grafikkarte nicht mehr, startet Windows den Treiber nicht neu, das Bild kann also einfrieren oder der PC abstürzen."},
+      "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-registry-keys"]
+    },
+    {
+      "id": "system.maintenanceDisabled", "group": "breaks", "registry": {"path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance", "name": "MaintenanceDisabled", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://winaero.com/how-to-disable-automatic-maintenance-in-windows-10"}, "restart": true,
+      "_comment": "Microsoft documents automatic maintenance but not this value.",
+      "title": {"en": "Automatic maintenance turned off", "de": "Automatische Wartung abgeschaltet"},
+      "effect": {"en": "Windows no longer runs its maintenance tasks while the PC is idle.", "de": "Windows führt seine Wartungsaufgaben nicht mehr aus, während der PC nichts zu tun hat."},
+      "sources": ["https://winaero.com/how-to-disable-automatic-maintenance-in-windows-10", "https://learn.microsoft.com/en-us/windows/win32/taskschd/task-maintenence"]
+    },
+    {
+      "id": "system.restoreDisabled", "group": "breaks", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore", "name": "DisableSR", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system"},
+      "_comment": "Removing the policy does not turn System Protection on for a drive.",
+      "title": {"en": "System Restore turned off by policy", "de": "Systemwiederherstellung per Richtlinie aus"},
+      "effect": {"en": "Windows creates no restore points, and you cannot go back to an earlier state.", "de": "Windows legt keine Wiederherstellungspunkte an, und du kannst nicht zu einem früheren Stand zurück."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system"]
+    },
+    {
+      "id": "system.restoreConfigDisabled", "group": "breaks", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore", "name": "DisableConfig", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-systemrestore"},
+      "title": {"en": "Settings of System Restore locked by policy", "de": "Einstellungen der Systemwiederherstellung per Richtlinie gesperrt"},
+      "effect": {"en": "You cannot change the settings of System Restore in Windows.", "de": "Du kannst die Einstellungen der Systemwiederherstellung in Windows nicht ändern."},
+      "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-systemrestore"]
+    },
+    {
+      "id": "boot.usePlatformClock", "group": "boot", "boot": "useplatformclock", "found": {"equals": ["yes"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"}, "restart": true,
+      "_comment": "Also the catalog tweak leftover.usePlatformClock, whose backups must keep working.",
+      "title": {"en": "Slow timer forced (useplatformclock)", "de": "Langsamer Zeitgeber erzwungen (useplatformclock)"},
+      "effect": {"en": "Every precise time query uses a slower timer than the one in the processor.", "de": "Jede genaue Zeitabfrage nutzt einen langsameren Zeitgeber als den im Prozessor."},
+      "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set", "https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps"]
+    },
+    {
+      "id": "boot.usePlatformTick", "group": "boot", "boot": "useplatformtick", "found": {"equals": ["yes"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"}, "restart": true,
+      "title": {"en": "Platform tick forced (useplatformtick)", "de": "Plattform-Takt erzwungen (useplatformtick)"},
+      "effect": {"en": "It forces an older clock source; Microsoft says the option should only be used for debugging.", "de": "Die Option erzwingt eine ältere Taktquelle; laut Microsoft soll sie nur zum Debuggen genutzt werden."},
+      "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"]
+    },
+    {
+      "id": "boot.dynamicTickOff", "group": "boot", "boot": "disabledynamictick", "found": {"equals": ["yes"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"}, "restart": true, "notIncluded": "dynamicTick",
+      "title": {"en": "Dynamic tick turned off (disabledynamictick)", "de": "Dynamic Tick abgeschaltet (disabledynamictick)"},
+      "effect": {"en": "It turns the dynamic timer tick off; Microsoft says the option should only be used for debugging.", "de": "Die Option schaltet den dynamischen Zeitgeber-Takt ab; laut Microsoft soll sie nur zum Debuggen genutzt werden."},
+      "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"]
+    },
+    {
+      "id": "boot.tscSyncPolicy", "group": "boot", "boot": "tscsyncpolicy", "found": {"equals": ["legacy", "enhanced"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"}, "restart": true,
+      "title": {"en": "Changed timer synchronization (tscsyncpolicy)", "de": "Geänderte Zeitgeber-Synchronisierung (tscsyncpolicy)"},
+      "effect": {"en": "It changes how the timers of the processor cores are kept in step; Microsoft says the option should only be used for debugging.", "de": "Die Option ändert, wie die Zeitgeber der Prozessorkerne abgeglichen werden; laut Microsoft soll sie nur zum Debuggen genutzt werden."},
+      "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"]
+    },
+    {
+      "id": "boot.nxAlwaysOff", "group": "boot", "security": true, "boot": "nx", "found": {"equals": ["alwaysoff"]}, "windowsDefault": {"value": "OptIn", "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/determine-hardware-dep-available"}, "restart": true,
+      "_comment": "Write OptIn, never delete the element: Microsoft's BCD reference says that without it the default is AlwaysOff. OptOut and AlwaysOn are stricter than the default: do not report them.",
+      "title": {"en": "Memory protection turned off (DEP)", "de": "Speicherschutz abgeschaltet (DEP)"},
+      "effect": {"en": "Data Execution Prevention, which stops harmful code from running in protected memory, is off for all programs.", "de": "Die Datenausführungsverhinderung, die Schadcode im geschützten Speicher stoppt, ist für alle Programme aus."},
+      "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set", "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/determine-hardware-dep-available", "https://learn.microsoft.com/en-us/previous-versions/windows/desktop/bcd/bcdosloaderelementtypes"]
+    },
+    {
+      "id": "boot.testSigning", "group": "boot", "security": true, "boot": "testsigning", "found": {"equals": ["yes"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"}, "restart": true,
+      "_comment": "People who develop drivers, or use a program with a test-signed driver, set it on purpose.",
+      "title": {"en": "Test mode for drivers turned on (testsigning)", "de": "Testmodus für Treiber an (testsigning)"},
+      "effect": {"en": "Windows also loads drivers that carry only a test signature, which it refuses by default.", "de": "Windows lädt auch Treiber, die nur eine Testsignatur haben, was es normalerweise ablehnt."},
+      "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set", "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/introduction-to-test-signing"]
+    },
+    {
+      "id": "boot.noIntegrityChecks", "group": "boot", "security": true, "boot": "nointegritychecks", "found": {"equals": ["yes"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"}, "restart": true,
+      "_comment": "The page does not say whether Windows 11 honors the option.",
+      "title": {"en": "Integrity checks turned off (nointegritychecks)", "de": "Integritätsprüfungen abgeschaltet (nointegritychecks)"},
+      "effect": {"en": "This boot option is meant to turn integrity checks off; Windows does not accept it while Secure Boot is on.", "de": "Diese Startoption soll Integritätsprüfungen abschalten; bei aktivem Secure Boot nimmt Windows sie nicht an."},
+      "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"]
+    },
+    {
+      "id": "store.clipSvc", "group": "breaks", "service": "ClipSVC", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/clipsvc/"}, "repair": "protected",
+      "_comment": "Protected service.",
+      "title": {"en": "License service for Store apps turned off (ClipSVC)", "de": "Lizenzdienst für Store-Apps abgeschaltet (ClipSVC)"},
+      "effect": {"en": "Apps bought in the Microsoft Store do not work correctly.", "de": "Im Microsoft Store gekaufte Apps funktionieren nicht richtig."},
+      "sources": ["https://batcmd.com/windows/11/services/clipsvc/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
+    },
+    {
+      "id": "store.appXSvc", "group": "breaks", "service": "AppXSvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/appxsvc/"}, "repair": "protected",
+      "_comment": "Protected service. Its default changed from Manual to Automatic with 26H1.",
+      "title": {"en": "App installation service turned off (AppXSvc)", "de": "Dienst zur App-Installation abgeschaltet (AppXSvc)"},
+      "effect": {"en": "Store apps cannot be installed or updated and may not work properly.", "de": "Store-Apps lassen sich nicht installieren oder aktualisieren und laufen womöglich nicht richtig."},
+      "sources": ["https://batcmd.com/windows/11/services/appxsvc/"]
+    },
+    {
+      "id": "store.installService", "group": "breaks", "service": "InstallService", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/installservice/"}, "restart": true,
+      "title": {"en": "Microsoft Store install service turned off (InstallService)", "de": "Installationsdienst des Microsoft Store abgeschaltet (InstallService)"},
+      "effect": {"en": "Installing from the Microsoft Store does not work properly.", "de": "Installieren aus dem Microsoft Store funktioniert nicht richtig."},
+      "sources": ["https://batcmd.com/windows/11/services/installservice/"]
+    },
+    {
+      "id": "store.licenseManager", "group": "breaks", "service": "LicenseManager", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/licensemanager/"}, "restart": true,
+      "title": {"en": "Windows License Manager turned off (LicenseManager)", "de": "Windows-Lizenzverwaltung abgeschaltet (LicenseManager)"},
+      "effect": {"en": "Apps and content from the Microsoft Store do not work properly.", "de": "Apps und Inhalte aus dem Microsoft Store funktionieren nicht richtig."},
+      "sources": ["https://batcmd.com/windows/11/services/licensemanager/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
+    },
+    {
+      "id": "xbox.authManager", "group": "breaks", "service": "XblAuthManager", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/xblauthmanager/"}, "restart": true,
+      "title": {"en": "Xbox sign-in service turned off", "de": "Xbox-Anmeldedienst abgeschaltet"},
+      "effect": {"en": "Signing in to Xbox services can fail, so some games and apps may not work correctly.", "de": "Die Anmeldung bei Xbox-Diensten kann scheitern, manche Spiele und Apps laufen dann womöglich nicht richtig."},
+      "sources": ["https://batcmd.com/windows/11/services/xblauthmanager/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
+    },
+    {
+      "id": "xbox.gameSave", "group": "breaks", "service": "XblGameSave", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/xblgamesave/"}, "restart": true,
+      "title": {"en": "Xbox cloud saves turned off", "de": "Xbox-Cloudspeicherstände abgeschaltet"},
+      "effect": {"en": "Games that save through Xbox no longer upload or download their saves.", "de": "Spiele, die über Xbox speichern, laden ihre Spielstände nicht mehr hoch oder herunter."},
+      "sources": ["https://batcmd.com/windows/11/services/xblgamesave/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
+    },
+    {
+      "id": "xbox.gipSvc", "group": "breaks", "service": "XboxGipSvc", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/xboxgipsvc/"}, "restart": true,
+      "title": {"en": "Xbox accessory service turned off", "de": "Dienst für Xbox-Zubehör abgeschaltet"},
+      "effect": {"en": "Windows no longer manages connected Xbox accessories.", "de": "Windows verwaltet angeschlossenes Xbox-Zubehör nicht mehr."},
+      "sources": ["https://batcmd.com/windows/11/services/xboxgipsvc/"]
+    },
+    {
+      "id": "audio.audioSrv", "group": "breaks", "service": "Audiosrv", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automatic", "source": "https://batcmd.com/windows/11/services/audiosrv/"}, "restart": true,
+      "title": {"en": "Windows Audio turned off", "de": "Windows-Audio abgeschaltet"},
+      "effect": {"en": "Sound devices and effects do not work properly.", "de": "Audiogeräte und Effekte funktionieren nicht richtig."},
+      "sources": ["https://batcmd.com/windows/11/services/audiosrv/"]
+    },
+    {
+      "id": "audio.endpointBuilder", "group": "breaks", "service": "AudioEndpointBuilder", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automatic", "source": "https://batcmd.com/windows/11/services/audioendpointbuilder/"}, "restart": true,
+      "title": {"en": "Service for sound devices turned off", "de": "Dienst für Audiogeräte abgeschaltet"},
+      "effect": {"en": "Sound devices and effects do not work properly, and Windows Audio cannot start.", "de": "Audiogeräte und Effekte funktionieren nicht richtig, und Windows-Audio kann nicht starten."},
+      "sources": ["https://batcmd.com/windows/11/services/audioendpointbuilder/"]
+    },
+    {
+      "id": "print.spooler", "group": "breaks", "service": "Spooler", "found": {"equals": ["disabled", "manual"]}, "windowsDefault": {"value": "automatic", "source": "https://batcmd.com/windows/11/services/spooler/"}, "restart": true, "notIncluded": "spoolerManual",
+      "_comment": "People without a printer turn it off on purpose, and an older Tunero version offered Manual.",
+      "title": {"en": "Print Spooler does not start with Windows", "de": "Druckwarteschlange startet nicht mit Windows"},
+      "effect": {"en": "While it is stopped you cannot print or see your printers, and Print to PDF does not work either.", "de": "Solange sie gestoppt ist, kannst du nicht drucken und siehst deine Drucker nicht, auch Drucken als PDF geht nicht."},
+      "sources": ["https://batcmd.com/windows/11/services/spooler/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
+    },
+    {
+      "id": "search.wSearch", "group": "breaks", "service": "WSearch", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automaticDelayed", "source": "https://batcmd.com/windows/11/services/wsearch/"}, "restart": true, "notIncluded": "searchIndexingOff",
+      "title": {"en": "Windows Search turned off", "de": "Windows-Suche abgeschaltet"},
+      "effect": {"en": "Windows no longer indexes files and email, so searching them gets slower or incomplete.", "de": "Windows indiziert Dateien und E-Mails nicht mehr, die Suche danach wird langsamer oder unvollständig."},
+      "sources": ["https://batcmd.com/windows/11/services/wsearch/"]
+    },
+    {
+      "id": "system.appReadiness", "group": "breaks", "service": "AppReadiness", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "manual", "source": "https://batcmd.com/windows/11/services/appreadiness/"}, "restart": true,
+      "title": {"en": "App preparation at sign-in turned off (AppReadiness)", "de": "App-Vorbereitung bei der Anmeldung abgeschaltet (AppReadiness)"},
+      "effect": {"en": "Windows no longer prepares apps when someone signs in for the first time or a new app is added.", "de": "Windows bereitet Apps nicht mehr vor, wenn sich jemand zum ersten Mal anmeldet oder eine neue App dazukommt."},
+      "sources": ["https://batcmd.com/windows/11/services/appreadiness/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
+    },
+    {
+      "id": "system.themes", "group": "breaks", "service": "Themes", "found": {"equals": ["disabled"]}, "windowsDefault": {"value": "automatic", "source": "https://batcmd.com/windows/11/services/themes/"}, "restart": true,
+      "title": {"en": "Themes service turned off", "de": "Design-Dienst abgeschaltet"},
+      "effect": {"en": "Windows no longer manages themes, and you cannot set the accessibility themes.", "de": "Windows verwaltet keine Designs mehr, und du kannst die Designs für Barrierefreiheit nicht einstellen."},
+      "sources": ["https://batcmd.com/windows/11/services/themes/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
+    },
+    {
+      "id": "hosts.microsoftBlocked", "group": "security", "hosts": ["windowsupdate.com", "update.microsoft.com", "delivery.mp.microsoft.com", "definitionupdates.microsoft.com", "wdcp.microsoft.com", "smartscreen.microsoft.com", "smartscreen-prod.microsoft.com", "displaycatalog.mp.microsoft.com", "licensing.mp.microsoft.com", "login.live.com"], "windowsDefault": {"delete": true, "source": "https://support.microsoft.com/en-us/topic/how-to-reset-the-hosts-file-back-to-the-default-c2a43f9d-e176-c6f3-e4ef-3500277a6dae"}, "repair": "advice",
+      "_comment": "A name counts when it is one of these or ends with a dot and one of these. Never add telemetry servers: people block those on purpose. Only advice, because other lines of the file can be the user's own.",
+      "title": {"en": "Microsoft servers blocked in the hosts file", "de": "Microsoft-Server in der hosts-Datei gesperrt"},
+      "effect": {"en": "Depending on the entry, Windows Update, the Microsoft Store, Defender or signing in with a Microsoft account can fail.", "de": "Je nach Eintrag können Windows Update, der Microsoft Store, Defender oder die Anmeldung mit einem Microsoft-Konto scheitern."},
+      "sources": ["https://support.microsoft.com/en-us/topic/how-to-reset-the-hosts-file-back-to-the-default-c2a43f9d-e176-c6f3-e4ef-3500277a6dae", "https://learn.microsoft.com/en-us/windows/privacy/manage-windows-11-endpoints", "https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/windows-update-issues-troubleshooting"]
+    },
+    {
+      "id": "power.idleDisabled", "group": "breaks", "power": {"subgroup": "54533251-82be-4824-96c1-47b60b740d00", "setting": "5d76a2ca-e8c0-402f-a133-2158492d58ad"}, "found": {"equals": [1]}, "windowsDefault": {"value": 0, "source": "https://github.com/jozuern/Tunero/blob/main/docs/windows-defaults.md"}, "notIncluded": "idleDisable",
+      "_comment": "The mains and the battery value of the active plan. The defaults of Windows' three plans are in the registry (DefaultPowerSchemeValues), 0 in each.",
+      "title": {"en": "Processor idle states turned off", "de": "Leerlaufzustände des Prozessors abgeschaltet"},
+      "effect": {"en": "Idle cores keep running in a loop instead of resting, so the PC uses more power and gets warmer.", "de": "Kerne ohne Arbeit laufen in einer Schleife weiter, statt zu ruhen, dadurch braucht der PC mehr Strom und wird wärmer."},
+      "sources": ["https://learn.microsoft.com/en-us/previous-versions/mt422913(v=vs.85)"]
+    }
+  ]
+}

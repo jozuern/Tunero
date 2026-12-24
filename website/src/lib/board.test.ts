@@ -24,7 +24,18 @@ test('checks sit in the row of their highest rating, with the lower ones noted',
   assert.deepEqual(refresh?.also, [0]);
   const xmp = board.rows.find((row) => row.level === 3)!.checks.find((entry) => entry.id === 'A.xmp');
   assert.deepEqual(xmp?.also, [1]);
-  assert.deepEqual(board.unrated.map((entry) => [entry.id, entry.why]).sort(), [['A.raptorlake', 'critical'], ['F31.memoryIntegrity', 'protection'], ['G.access', 'access']]);
+  assert.deepEqual(board.unrated.map((entry) => [entry.id, entry.why]).sort(), [
+    ['A.raptorlake', 'critical'],
+    ['F21.leftovers', 'protection'],
+    ['F31.memoryIntegrity', 'protection'],
+    ['G.access', 'access'],
+    ['P.autostart', 'protection'],
+    ['P.exclusions', 'protection'],
+    ['P.protection', 'protection'],
+    ['P.remoteTools', 'protection'],
+    ['P.rescue', 'protection'],
+    ['P.updates', 'protection'],
+  ]);
   assert.ok(board.rows.find((row) => row.level === 2)!.checks.some((entry) => entry.id === 'A.arrowlake'));
 });
 

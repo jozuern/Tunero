@@ -367,8 +367,13 @@ public sealed partial class Labels
     private static partial Regex EscapedPlaceholder();
 
     private static readonly Lazy<Labels> Lazy = new(() =>
-        new Labels(JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(CatalogData.ReadResourceText("Catalog.Data.labels.json"))
-                   ?? []));
+    {
+        var texts = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(CatalogData.ReadResourceText("Catalog.Data.labels.json")) ?? [];
+        // The leftovers of other tools keep their two texts beside the value they are about.
+        foreach (var (lang, key, text) in CatalogData.Current.Leftovers.Labels())
+            if (texts.TryGetValue(lang, out var map)) map[key] = text;
+        return new Labels(texts);
+    });
 
     public static Labels Current => Lazy.Value;
 

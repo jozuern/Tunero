@@ -36,7 +36,7 @@ The exe asks for administrator rights because it changes system settings. Releas
 
 **For everyday use**
 
-- **Scan and fix:** 51 read-only checks find real problems (a monitor at 60 Hz, memory without XMP, the wrong power plan, a game library on a hard disk, Windows waiting for a restart) and say what to do about the ones Tunero cannot change itself, in Windows, in the BIOS or on the hardware, plus game access per anti-cheat. A check that cannot read something says so and gives no advice. A result you keep on purpose can be ignored.
+- **Scan and fix:** 57 read-only checks find real problems (a monitor at 60 Hz, memory without XMP, the wrong power plan, a game library on a hard disk, Windows waiting for a restart) and say what to do about the ones Tunero cannot change itself, in Windows, in the BIOS or on the hardware, plus game access per anti-cheat. A check that cannot read something says so and gives no advice. A result you keep on purpose can be ignored.
 - **Recommended for this PC:** after the scan, the Overview lists the fixes and changes that fit this PC and your profile as a checklist. One confirmation lists every change before it is made. Expert, boot-critical, anti-cheat sensitive, Preview and not fully reversible items are never included.
 - **Profiles:** Gaming, Laptop gaming, Battery, Office, Quiet and cool, Older PC. A profile changes nothing by itself; it decides what is recommended and which impact is shown.
 - **Undo:** every change is backed up first (plus a restore point once per session), verified after applying and listed on the Changes page with Undo, also after a restart. After a Windows update the app lists changes Windows reset and offers to apply them again.

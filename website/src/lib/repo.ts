@@ -118,7 +118,7 @@ const docTitle = (lang: Lang, id: string) => {
  */
 export function checkTitles(lang: Lang): string[] {
   const titles = readdirSync(join(root, `src/Optimizer.Core/Catalog/Docs/${lang}`))
-    .filter((f) => /^[AFG]\d*\.[^.]+\.md$/.test(f))
+    .filter((f) => /^[AFGP]\d*\.[^.]+\.md$/.test(f))
     .map((f) => docTitle(lang, f.slice(0, -3))!.replace(/\s*\{\{\w+\}\}/g, ''))
     .sort((a, b) => a.localeCompare(b, lang));
   if (titles.length !== counts.checks) throw new Error(`${titles.length} check pages, but the README says ${counts.checks} checks`);

@@ -77,7 +77,38 @@ public sealed class RestorePointService(IProcessRunner processes) : IRestorePoin
         using var cls = new ManagementClass(new ManagementScope(@"root\default"), new ManagementPath("SystemRestore"), null);
         var result = cls.InvokeMethod("Enable", [drive + "\\"]);
         Log.Info("restore", "enable system protection", new { drive, result });
+        if (KeepsLimit(StorageLimit(drive), maxPercent))
+        {
+            Log.Info("restore", "the space for restore points is large enough and stays as it is");
+            return;
+        }
         processes.Run("vssadmin.exe", $"resize shadowstorage /for={drive} /on={drive} /maxsize={maxPercent}%");
+    }
+
+    /// <summary>
+    /// The space for restore points is shared with point-in-time restore, and lowering its limit deletes copies the user may
+    /// still need: a limit that is already as high stays. Unknown: it is set, as on a PC that never had one.
+    /// </summary>
+    internal static bool KeepsLimit((ulong Limit, ulong Drive)? storage, int maxPercent) =>
+        storage is { Drive: > 0 } s && s.Limit / (double)s.Drive * 100 >= maxPercent;
+
+    /// <summary>The limit and the size of the drive in bytes; null when Windows has none for it or does not say.</summary>
+    private static (ulong Limit, ulong Drive)? StorageLimit(string drive)
+    {
+        try
+        {
+            var volume = Hardware.Wmi.Query($"SELECT DeviceID, Capacity FROM Win32_Volume WHERE DriveLetter = '{drive}'").FirstOrDefault();
+            // The association names the volume by its WMI path, in which every backslash is doubled.
+            if (volume is null || Hardware.Wmi.Str(volume, "DeviceID") is not { Length: > 0 } id || !ulong.TryParse(Hardware.Wmi.Str(volume, "Capacity"), out var size)) return null;
+            var storage = Hardware.Wmi.Query("SELECT Volume, MaxSpace FROM Win32_ShadowStorage")
+                .FirstOrDefault(r => Hardware.Wmi.Str(r, "Volume").Contains(id.Replace(@"\", @"\\"), StringComparison.OrdinalIgnoreCase));
+            return storage is not null && ulong.TryParse(Hardware.Wmi.Str(storage, "MaxSpace"), out var limit) ? (limit, size) : null;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("restore", $"the space for restore points is unknown: {ex.Message}");
+            return null;
+        }
     }
 
     /// <summary>

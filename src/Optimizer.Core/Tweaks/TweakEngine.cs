@@ -483,6 +483,17 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
     }
 
     /// <summary>
+    /// Whether a change of this app that is not undone wrote what an action writes, from one read of the backups: the check
+    /// for leftovers of other tools leaves those alone.
+    /// </summary>
+    /// <param name="except">Changes that do not count, by tweak id.</param>
+    public Func<TweakAction, bool> OwnTargets(Func<string, bool> except)
+    {
+        var index = TargetsOf(null);
+        return index.IsEmpty ? _ => false : a => TargetOverlap.Of(a).Any(t => index.Writers(t, "").Any(w => !except(w.Backup.TweakId)));
+    }
+
+    /// <summary>
     /// The ids of <paramref name="tweaks"/> that <see cref="Preflight(TweakDefinition, Facts, ApplyOptions)"/> would block
     /// for a conflict with another change of this app (declared, or a shared target such as one side of a power setting),
     /// from one read of the backups. The re-apply task leaves them for the user instead of failing at every sign-in.
@@ -1131,6 +1142,9 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
             if (Resolve(backup) is not { } t) continue;
             // A deleted startup entry that is back was put back by its program, not reset by Windows (StartupTweaks.IsDelete).
             if (Startup.StartupTweaks.IsDelete(t) || WritesDefaultProfile(t)) continue;
+            // Set back to the Windows default: Windows may change such a value itself later (it switches BITS between manual
+            // and automatic), and when another tool sets it again the scan names it again (LeftoverCheck).
+            if (Findings.Checks.LeftoverFixes.IsId(t.Id)) continue;
             var state = known is not null && known.TryGetValue(t.Id, out var read) ? read : DetectState(t, facts);
             if (state is TweakState.Applied or TweakState.PendingRestart)
             {

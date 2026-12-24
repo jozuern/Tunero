@@ -39,24 +39,7 @@ public static class ExtrasProbe
     public static HardwareExtras Read(CatalogData catalog, Task<CpuInfo?> cpu, Task<IReadOnlyList<GpuInfo>?> gpus, Task<FirmwareInfo?> firmware,
         Task<IReadOnlyList<DisplayInfo>?> displays, Task<ElevationInfo?> elevation, Task<SoftwareInfo?> software, HardwareExtras? reuse = null, bool programsStale = false)
     {
-        Task<T?> Part<T>(string part, Func<T> f) => Limited(part, Task.Run(() =>
-        {
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            try
-            {
-                return f();
-            }
-            catch (Exception ex)
-            {
-                Log.Warn("scan", $"extras/{part}: {ex.Message}");
-                return default;
-            }
-            finally
-            {
-                // Slow parts are worth knowing about: the extras are on the scan's critical path.
-                if (watch.ElapsedMilliseconds > 250) Log.Debug("scan", $"extras/{part} took {watch.ElapsedMilliseconds} ms");
-            }
-        }));
+        Task<T?> Part<T>(string part, Func<T> f) => Isolated(part, f, PartTimeLimit);
         // A part that needs another probe's result starts when that probe is done (without holding a thread meanwhile).
         async Task<T?> After<TProbe, T>(string part, Task<TProbe> probe, Func<TProbe, T> f)
         {
@@ -95,11 +78,12 @@ public static class ExtrasProbe
         var disks = reuse is not null ? Reused(reuse.DiskHealth) : Part("diskhealth", Tools.DiskHealthReader.Read);
         var virtualization = Part("virtualization", StabilityProbe.ReadVirtualization);
         var shutdowns = reuse is not null ? Reused(reuse.UnexpectedShutdowns) : Part("shutdowns", StabilityProbe.ReadUnexpectedShutdowns);
+        var protection = Part("protection", () => ProtectionProbe.Read(catalog, userSid, elevated, reuse?.Protection, PartRunner.Instance));
         var throttle = Part("throttle", () => Tools.HealthStore.LoadThrottle(Tools.HealthStore.DefaultFolder));
         var nicList = nics.GetAwaiter().GetResult() ?? [];
         var msi = After("msi", gpus, g => ReadMsiDevices(g, nicList));
         Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, nvidiaDlss, programs, startup, edge, disks, virtualization, shutdowns,
-            throttle, msi);
+            throttle, msi, protection);
 
         return new HardwareExtras
         {
@@ -128,20 +112,51 @@ public static class ExtrasProbe
             // The 3 second sample runs after the scan (HardwareScanner); a rescan after a change keeps the last one.
             BackgroundCpu = reuse?.BackgroundCpu,
             LastThrottle = throttle.Result,
+            Protection = protection.Result,
         };
     }
 
-    private static async Task<T?> Limited<T>(string part, Task<T?> work)
+    private static Task<T?> Isolated<T>(string part, Func<T> f, TimeSpan limit) => Limited(part, Task.Run(() =>
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            return f();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("scan", $"extras/{part}: {ex.Message}");
+            return default;
+        }
+        finally
+        {
+            // Slow parts are worth knowing about: the extras are on the scan's critical path.
+            if (watch.ElapsedMilliseconds > 250) Log.Debug("scan", $"extras/{part} took {watch.ElapsedMilliseconds} ms");
+        }
+    }), limit);
+
+    private static async Task<T?> Limited<T>(string part, Task<T?> work, TimeSpan limit)
     {
         try
         {
-            return await work.WaitAsync(PartTimeLimit).ConfigureAwait(false);
+            return await work.WaitAsync(limit).ConfigureAwait(false);
         }
         catch (TimeoutException)
         {
-            Log.Warn("scan", $"extras/{part}: no answer within {PartTimeLimit.TotalSeconds:0} s");
+            Log.Warn("scan", $"extras/{part}: no answer within {limit.TotalSeconds:0} s");
             return default;
         }
+    }
+
+    /// <summary>
+    /// For a part that has parts of its own (<see cref="ProtectionProbe"/>). They get a little less time than the whole, so
+    /// one that hangs leaves the others their results.
+    /// </summary>
+    private sealed class PartRunner : IPartRunner
+    {
+        public static readonly PartRunner Instance = new();
+
+        public Task<T?> Run<T>(string part, Func<T?> read) where T : class => Isolated(part, read, PartTimeLimit * 0.9);
     }
 
     /// <summary>First SMBIOS string that carries an AGESA version, with the string itself (the package name tells desktop from mobile).</summary>
