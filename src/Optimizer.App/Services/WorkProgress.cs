@@ -19,7 +19,8 @@ public sealed partial class WorkProgress : ObservableObject
 {
     public static TimeSpan ShowDelay { get; set; } = TimeSpan.FromMilliseconds(400);
 
-    private readonly List<Scope> _scopes = [];
+    /// <summary>The runs, the newest last. Replaced, never changed: a report that comes late from another thread reads a whole list.</summary>
+    private Scope[] _scopes = [];
     private DispatcherTimer? _timer;
 
     [ObservableProperty] private bool _isShown;
@@ -47,7 +48,7 @@ public sealed partial class WorkProgress : ObservableObject
     }
 
     /// <summary>A run is going on (shown or still within <see cref="ShowDelay"/>).</summary>
-    public bool IsActive => _scopes.Count > 0;
+    public bool IsActive => _scopes.Length > 0;
 
     /// <param name="stop">Cancelled by the Stop button; null when the work cannot stop half-way.</param>
     /// <param name="slow">The work can take several minutes: the banner says so.</param>
@@ -56,9 +57,9 @@ public sealed partial class WorkProgress : ObservableObject
     public Scope Begin(string title, CancellationTokenSource? stop = null, bool slow = false, string? duration = null)
     {
         var scope = new Scope(this, title, stop) { Duration = duration ?? (slow ? Durations.Minutes : null) };
-        _scopes.Add(scope);
+        _scopes = [.. _scopes, scope];
         Show(scope);
-        if (_scopes.Count == 1)
+        if (_scopes.Length == 1)
         {
             if (ShowDelay <= TimeSpan.Zero || Application.Current is null) IsShown = true;
             else
@@ -85,7 +86,8 @@ public sealed partial class WorkProgress : ObservableObject
 
     private void End(Scope scope)
     {
-        if (!_scopes.Remove(scope)) return;
+        if (!_scopes.Contains(scope)) return;
+        _scopes = [.. _scopes.Where(s => s != scope)];
         if (_scopes.LastOrDefault() is { } previous)
         {
             Show(previous);

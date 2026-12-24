@@ -20,6 +20,9 @@ public sealed partial class AppRow(AppEntry app, string lang, bool installed) : 
 
     [ObservableProperty] private bool _installed = installed;
 
+    /// <summary>The icon of the installed program; null (not installed, or it has none) shows the neutral one.</summary>
+    [ObservableProperty] private IconFile? _icon;
+
     /// <summary>"Install Discord": what a screen reader says for the button (each row has one).</summary>
     public string InstallLabel => Loc.Instance.Format("Apps_InstallName", Name);
 
@@ -221,8 +224,11 @@ public sealed record DriverItem(string Device, string ClassText, string Provider
 }
 
 /// <summary>A desktop program in the uninstall list.</summary>
-public sealed partial class ProgramRow(DesktopProgram program) : ObservableObject
+public sealed partial class ProgramRow(DesktopProgram program, IconFile? icon = null) : ObservableObject
 {
+    /// <summary>The icon the program registered for the list; null shows the neutral one.</summary>
+    public IconFile? Icon { get; } = icon;
+
     public DesktopProgram Program { get; } = program;
     public string Name => Program.Name;
 
@@ -246,9 +252,25 @@ public sealed partial class ProgramRow(DesktopProgram program) : ObservableObjec
     {
         OnPropertyChanged(nameof(Meta));
         OnPropertyChanged(nameof(SizeText));
+        OnPropertyChanged(nameof(ActionText));
+        OnPropertyChanged(nameof(ProblemText));
         OnPropertyChanged(nameof(UninstallLabel));
         OnPropertyChanged(nameof(SelectLabel));
     }
+
+    /// <summary>
+    /// The program's own uninstaller is missing or broken (<see cref="BrokenUninstall"/>): the row says so, and its button
+    /// removes what is left instead.
+    /// </summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ProblemText), nameof(ActionText), nameof(UninstallLabel))] private UninstallProblem? _problem;
+
+    public string? ProblemText => Problem is { } problem ? Loc.Instance[$"Programs_Problem{problem}"] : null;
+
+    /// <summary>The button: "Uninstall", or "Remove what is left".</summary>
+    public string ActionText => Loc.Instance[Problem is null ? "Programs_Uninstall" : "Programs_RemoveEntry"];
+
+    /// <summary>Windows Installer gave up on this program: Microsoft's page about that, as a link in the row.</summary>
+    [ObservableProperty] private string? _helpLink;
 
     [ObservableProperty] private string? _stateText;
     [ObservableProperty] private bool _isRemoving;
@@ -260,7 +282,7 @@ public sealed partial class ProgramRow(DesktopProgram program) : ObservableObjec
     partial void OnIsSelectedChanged(bool value) => SelectionChanged?.Invoke();
 
     /// <summary>"Uninstall Steam": what a screen reader says for the button (each row has one).</summary>
-    public string UninstallLabel => Loc.Instance.Format("Programs_UninstallName", Name);
+    public string UninstallLabel => Loc.Instance.Format(Problem is null ? "Programs_UninstallName" : "Programs_RemoveEntryName", Name);
 
     public string SelectLabel => Loc.Instance.Format("Programs_SelectName", Name);
 }

@@ -278,6 +278,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         Apps.Clear();
         foreach (var a in CatalogData.Current.Apps.Apps)
             Apps.Add(running.TryGetValue(a.Id, out var busy) ? busy : new AppRow(a, lang, a.IsInstalled(programs) || _installedHere.Contains(a.Id)));
+        foreach (var row in Apps) row.Icon = row.Installed ? _programs.IconOf(row.App) : null;
         ShowUpgrades();
         FilterApps();
     }
@@ -296,6 +297,7 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         {
             if (row.IsInstalling) continue;
             var now = row.App.IsInstalled(programs);
+            row.Icon = now ? _programs.IconOf(row.App) : null;
             // Found by its pattern: from here on the read alone says whether the app is there.
             if (now) _installedHere.Remove(row.App.Id);
             else if (_installedHere.Contains(row.App.Id)) continue;

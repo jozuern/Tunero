@@ -36,6 +36,8 @@ public sealed class PageRefreshTests : IDisposable
                 Interlocked.Increment(ref _startupReads);
                 return s.RunKeys().Concat(s.ScheduledTasks()).Concat(s.ServicesAndDrivers());
             },
+            VerifySignature = _ => Vendor,
+            ReadBootTimes = () => BootTimes.NotReadable,
         };
         await page.EnsureLoadedAsync();
         return page;
@@ -166,48 +168,64 @@ public sealed class PageRefreshTests : IDisposable
         Assert.Equal((2, 2), (_startupReads, _servicesReads));
     }
 
-    /// <summary>Off on Startup is Manual; another start type chosen on Services &amp; tasks replaces that change instead of being refused as a conflict.</summary>
+    /// <summary>The change of the switch a service had on Startup before 2.0 (off is Manual): another start type chosen now replaces it instead of being refused as a conflict.</summary>
     [Fact]
-    public async Task AServiceTurnedOffOnStartupCanGetAnotherStartType()
+    public async Task AServiceTurnedOffBefore20CanGetAnotherStartType()
     {
         AddService(ServiceStart.Automatic);
-        var startup = await Startup();
-        startup.SelectedTab = (int)StartupTab.Services;
-        var off = Assert.Single(startup.Rows);
-        await Switch(off, false);
+        var off = await TurnOffAsBefore20();
         Assert.Equal(ServiceStart.Manual, _fx.Pc.Services.Start[Service]);
 
         var services = await Services();
         Assert.True(await services.ChangeStartAsync(Assert.Single(services.Rows), ServiceStart.Disabled));
         Assert.Equal(ServiceStart.Disabled, _fx.Pc.Services.Start[Service]);
         // One change is left, and it holds the start type from before both.
-        Assert.False(_fx.Services.Store.Exists(StartupTweaks.Set(off.Entry, enabled: false)!.Id));
+        Assert.False(_fx.Services.Store.Exists(off.Id));
         Assert.Equal("Automatic", _fx.Services.Store.Get(ServiceManager.ChangeId(Service))!.Entries.Single().Original.Data);
         Assert.Equal(ServiceStart.Disabled, Assert.Single(services.Rows).Row.Start);
     }
 
-    /// <summary>Automatic again after Off on Startup is that change's undo, with one confirmation.</summary>
-    [Fact]
-    public async Task AServiceTurnedOffOnStartupGoesBackWithOneUndo()
+    /// <summary>What the switch of a service on Startup did before 2.0; such backups are still there after an update.</summary>
+    private async Task<TweakDefinition> TurnOffAsBefore20()
     {
-        AddService(ServiceStart.Automatic);
-        var startup = await Startup();
-        startup.SelectedTab = (int)StartupTab.Services;
-        await Switch(Assert.Single(startup.Rows), false);
-        var services = await Services();
-        var asked = _fx.Dialogs.ConfirmApplyCalls;
-        Assert.True(await services.ChangeStartAsync(Assert.Single(services.Rows), ServiceStart.Automatic));
-        Assert.Equal((asked + 1, true), (_fx.Dialogs.ConfirmApplyCalls, _fx.Dialogs.ConfirmApplyRequests[^1].IsUndo));
-        Assert.Equal(0, ServiceChanges);
-        Assert.Equal(ServiceStart.Automatic, Assert.Single(services.Rows).Row.Start);
+        var scanner = new StartupScanner(_fx.Pc.Registry, _fx.Pc.Tasks, null);
+        var change = StartupTweaks.Set(scanner.AnyService(Service)!, enabled: false)!;
+        Assert.True(await _fx.Runner.ApplyAsync(change));
+        ShowStart();
+        return change;
     }
 
-    /// <summary>The other way round: a start type chosen on Services &amp; tasks does not block the switch on Startup.</summary>
+    /// <summary>Automatic again after that change is its undo, with one confirmation, also in the box on Startup.</summary>
+    [Fact]
+    public async Task AServiceTurnedOffBefore20GoesBackWithOneUndo()
+    {
+        AddService(ServiceStart.Automatic);
+        await TurnOffAsBefore20();
+        // It no longer starts with Windows, but the page still lists it: the way back is here.
+        var startup = await Startup();
+        startup.SelectedTab = (int)StartupTab.Services;
+        var box = await Box(startup);
+        Assert.Equal(ServiceStart.Manual, box.Selected?.Start);
+        var asked = _fx.Dialogs.ConfirmApplyCalls;
+        Assert.True(await startup.ChangeStartAsync(box, ServiceStart.Automatic));
+        Assert.Equal((asked + 1, true), (_fx.Dialogs.ConfirmApplyCalls, _fx.Dialogs.ConfirmApplyRequests[^1].IsUndo));
+        Assert.Equal(0, ServiceChanges);
+        Assert.Equal(ServiceStart.Automatic, _fx.Pc.Services.Start[Service]);
+    }
+
+    /// <summary>The start type box of the vendor's service on Startup, once its signature is read.</summary>
+    private static async Task<ServiceRowVm> Box(StartupViewModel startup)
+    {
+        await SingleThread.Until(() => startup.Rows.SingleOrDefault()?.Service is not null, "the box with the start types");
+        return startup.Rows.Single().Service!;
+    }
+
+    /// <summary>The same box on both pages makes one change per service: chosen on Services &amp; tasks, then another start type on Startup.</summary>
     [Theory]
-    [InlineData(ServiceStart.Manual, ServiceStart.Automatic, false, ServiceStart.Manual, 0)] // the undo alone is what the switch asks for
-    [InlineData(ServiceStart.Automatic, ServiceStart.AutomaticDelayed, false, ServiceStart.Manual, 1)]
-    [InlineData(ServiceStart.Disabled, ServiceStart.Automatic, false, ServiceStart.Disabled, 0)] // off already: no second question, whose Cancel left the switch On
-    public async Task AServiceWithAChosenStartTypeCanBeSwitchedOnStartup(ServiceStart before, ServiceStart chosen, bool on, ServiceStart after, int changes)
+    [InlineData(ServiceStart.Manual, ServiceStart.Automatic, ServiceStart.Manual, 0)] // back to what it was: the undo alone
+    [InlineData(ServiceStart.Automatic, ServiceStart.AutomaticDelayed, ServiceStart.Manual, 1)]
+    [InlineData(ServiceStart.Disabled, ServiceStart.Automatic, ServiceStart.Disabled, 0)]
+    public async Task AStartTypeChosenOnOnePageCanBeChangedOnTheOther(ServiceStart before, ServiceStart chosen, ServiceStart after, int changes)
     {
         AddService(before);
         var services = await Services();
@@ -217,10 +235,10 @@ public sealed class PageRefreshTests : IDisposable
 
         var startup = await Startup();
         startup.SelectedTab = (int)StartupTab.Services;
-        await Switch(Assert.Single(startup.Rows), on);
+        Assert.True(await startup.ChangeStartAsync(await Box(startup), after));
         Assert.Equal(after, _fx.Pc.Services.Start[Service]);
         Assert.Equal(changes, ServiceChanges);
-        Assert.False(_fx.Services.Store.Exists(ServiceManager.ChangeId(Service)));
+        Assert.Equal(changes == 1, _fx.Services.Store.Exists(ServiceManager.ChangeId(Service)));
     }
 
     /// <summary>

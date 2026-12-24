@@ -74,11 +74,11 @@ public sealed partial class GameRow : ObservableObject
         {
             if (_iconAsked || Game.Executable is not { } exe) return _icon;
             _iconAsked = true;
-            ExeIcons.Load(exe, icon =>
+            ExeIcons.LoadLarge(new Core.Apps.IconFile(exe), icon =>
             {
                 _icon = icon;
                 OnPropertyChanged(nameof(Icon));
-            }, large: true);
+            });
             return _icon;
         }
     }

@@ -351,11 +351,18 @@
                                         <DockPanel>
                                             <CheckBox DockPanel.Dock="Left" Style="{StaticResource RowCheckBox}" IsChecked="{Binding IsSelected}" VerticalAlignment="Top" Margin="0,-6,8,0"
                                                       AutomationProperties.Name="{Binding SelectLabel}" IsEnabled="{Binding IsRemoving, Converter={StaticResource InverseBool}}" />
+                                            <v:ProgramIcon DockPanel.Dock="Left" File="{Binding Icon}" Margin="0,0,14,0" />
                                             <StackPanel>
                                                 <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Name}" TextWrapping="Wrap" />
                                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Meta}" Margin="0,4,0,0" />
                                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding StateText}" Margin="0,4,0,0" TextWrapping="Wrap"
                                                               Visibility="{Binding StateText, Converter={StaticResource NullToVisibility}}" />
+                                                <!-- Its own uninstaller is missing or broken: the button beside it removes what is left -->
+                                                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding ProblemText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                                              Visibility="{Binding ProblemText, Converter={StaticResource NullToVisibility}}" />
+                                                <ui:HyperlinkButton Content="{l:Tr Programs_InstallerHelp}" FontSize="12" Padding="0" Margin="0,4,0,0"
+                                                                    Command="{Binding DataContext.Programs.OpenUninstallHelpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding HelpLink}"
+                                                                    Visibility="{Binding HelpLink, Converter={StaticResource NullToVisibility}}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </ui:CardControl.Header>
@@ -363,7 +370,7 @@
                                         <!-- The size in a column of its own, as on Storage: what "Largest first" sorts by -->
                                         <ui:TextBlock x:Name="Size" FontTypography="Body" Text="{Binding SizeText}" MinWidth="88" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" />
                                         <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="0,0,12,0" Visibility="{Binding IsRemoving, Converter={StaticResource BoolToVisibility}}" />
-                                        <ui:Button Content="{l:Tr Programs_Uninstall}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding IsRemoving, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{Binding UninstallLabel}"
+                                        <ui:Button Content="{Binding ActionText}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding IsRemoving, Converter={StaticResource InverseBool}}" AutomationProperties.Name="{Binding UninstallLabel}"
                                                    Command="{Binding DataContext.Programs.UninstallProgramCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     </StackPanel>
                                 </ui:CardControl>

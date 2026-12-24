@@ -251,7 +251,7 @@ public partial class XamlRulesTests
             ["Views/PerformancePage.xaml"] = (2, "the game picker's placeholder, and the rows of programs that ended"),
             ["Views/MainWindow.xaml"] = (1, "the version under the navigation"),
             ["Views/InstallMediaPage.xaml"] = (1, "the icon of a stage that has not started"),
-            ["Views/ServicesPage.xaml"] = (1, "the lock icon of a service that cannot be changed"),
+            ["Views/StartupParts.xaml"] = (1, "the lock icon of a service that cannot be changed"),
         };
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(RepoPaths.App, "*.xaml", SearchOption.AllDirectories)

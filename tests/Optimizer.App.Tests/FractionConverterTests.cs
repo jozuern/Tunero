@@ -23,4 +23,12 @@ public sealed class FractionConverterTests
 
     [Fact]
     public void NoLimitForSomethingElse() => Assert.Equal(double.PositiveInfinity, Convert("500", "0.6"));
+
+    /// <summary>What is left under a fixed head (Startup: the card with the start times), never less than two lines.</summary>
+    [Theory]
+    [InlineData(712.0, 272.0)]
+    [InlineData(460.0, 48.0)]
+    [InlineData(0.0, double.PositiveInfinity)]
+    public void TheRestOfALength(double length, double rest) =>
+        Assert.Equal(rest, new RestConverter().Convert(length, typeof(double), "440", CultureInfo.InvariantCulture));
 }

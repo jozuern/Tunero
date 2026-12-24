@@ -518,22 +518,22 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
     {
         using var root = Open(Hive.Machine, ServicesKey);
         foreach (var name in root?.GetSubKeyNames() ?? [])
-            if (Service(root!, name, manualToo: false) is { } entry) yield return entry;
+            if (Service(root!, name, everyStartType: false) is { } entry) yield return entry;
     }
 
     /// <summary>
-    /// One service, also when it starts on demand: a service this page set to Manual stays listed (switched off), so it
-    /// can be switched back here. Null for a driver, a missing service or one that is neither automatic nor manual.
+    /// One service, whatever its start type: a service set to Manual or Disabled here stays listed (off), so it can be
+    /// set back on the page. Null for a driver or a missing service.
     /// </summary>
-    public StartupEntry? ManualService(string name)
+    public StartupEntry? AnyService(string name)
     {
         using var root = Open(Hive.Machine, ServicesKey);
-        return root is null ? null : Service(root, name, manualToo: true) is { Kind: StartupKind.Service } entry ? entry : null;
+        return root is null ? null : Service(root, name, everyStartType: true) is { Kind: StartupKind.Service } entry ? entry : null;
     }
 
     private const string ServicesKey = @"SYSTEM\CurrentControlSet\Services";
 
-    private static StartupEntry? Service(Microsoft.Win32.RegistryKey root, string name, bool manualToo)
+    private static StartupEntry? Service(Microsoft.Win32.RegistryKey root, string name, bool everyStartType)
     {
         using var key = root.OpenSubKey(name);
         if (key?.GetValue("Start") is not int start || key.GetValue("Type") is not int type) return null;
@@ -546,7 +546,7 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
         // type (Services.ServiceManager.StartTypeOwner), and a snapshot would call every instance new.
         if (isService && (type & 0x80) != 0) return null;
         // Drivers: boot/system/automatic. Services: automatic only (manual services start on demand).
-        if (isDriver ? start > 2 : !(start == 2 || (manualToo && start == 3))) return null;
+        if (isDriver ? start > 2 : start != 2 && !everyStartType) return null;
         // Started by the service manager: expanded with the machine's variables, not the signed-in user's.
         string? file = CommandLine.ImagePath(image, Platform.PathExpander.Machine.Expand);
         if (isService && file is not null && Path.GetFileName(file).Equals("svchost.exe", StringComparison.OrdinalIgnoreCase))
@@ -962,9 +962,10 @@ public static class StartupTweaks
     /// <summary>
     /// A deletion from the Startup page. When the entry is there again, its program put it back (often changed: a new
     /// path after an update): that is not Windows resetting a change, so it is not re-applied on its own, and deleting it
-    /// again keeps the new content for undo (<see cref="TweakEngine"/>).
+    /// again keeps the new content for undo (<see cref="TweakEngine"/>). The same holds for the entry of a program without an
+    /// uninstaller (<see cref="Apps.BrokenUninstall.RemoveEntry"/>): it is back once the program was installed again.
     /// </summary>
-    public static bool IsDelete(TweakDefinition t) => t.Docs == "startup.delete";
+    public static bool IsDelete(TweakDefinition t) => t.Docs is "startup.delete" or Apps.BrokenUninstall.DocId;
 
     /// <summary>"HKLM\SOFTWARE\..." or "HKCU\Software\..." without the root; null for anything else.</summary>
     private static string? KeyPath(string location) =>

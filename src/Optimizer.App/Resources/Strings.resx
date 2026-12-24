@@ -802,9 +802,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Svc_Title" xml:space="preserve">
     <value>Services &amp; tasks</value>
   </data>
-  <data name="Svc_Hint" xml:space="preserve">
-    <value>Services, and tasks that run at set times or events. Most people never need to change them.</value>
-  </data>
+  <data name="Svc_Hint" xml:space="preserve"><value>Background programs without a window: services run all the time or when needed, tasks at set times or on events. Most people never need to change anything here.</value></data>
   <data name="Svc_TabServices" xml:space="preserve">
     <value>Services</value>
   </data>
@@ -815,9 +813,7 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
     <value>Search services</value>
   </data>
   <data name="Svc_Loading" xml:space="preserve"><value>Reading the services and scheduled tasks and checking their signatures.</value></data>
-  <data name="Svc_ShowWindows" xml:space="preserve">
-    <value>Show all Windows services</value>
-  </data>
+  <data name="Svc_ShowWindows" xml:space="preserve"><value>Show Windows services</value></data>
   <data name="Svc_Rules" xml:space="preserve">
     <value>Automatic starts with Windows, Automatic (delayed) shortly after, Manual only when a program needs the service, Disabled never. Of Windows' own services, only those Tunero explains can be changed, and only to Manual. Services of other vendors can be set to any start type.</value>
   </data>
@@ -1929,6 +1925,16 @@ No: version {0} tries again.</value></data>
   <data name="Programs_RemovedName" xml:space="preserve"><value>{0} was uninstalled.</value></data>
   <data name="Programs_StillThere" xml:space="preserve"><value>The program is still listed (exit code {0}). The uninstaller may have been cancelled or needs a restart.</value></data>
   <data name="Programs_NoUninstaller" xml:space="preserve"><value>This program has no uninstall command Windows can run.</value></data>
+  <data name="Programs_ProblemNoCommand" xml:space="preserve"><value>This program has no uninstaller that Windows can start. Tunero can take it out of this list and look for what is left of it.</value></data>
+  <data name="Programs_ProblemFileGone" xml:space="preserve"><value>The uninstaller of this program is missing. Tunero can take the program out of this list and look for what is left of it.</value></data>
+  <data name="Programs_ProblemCrashed" xml:space="preserve"><value>The uninstaller of this program does not run. Tunero can take the program out of this list and look for what is left of it.</value></data>
+  <data name="Programs_RemoveEntry" xml:space="preserve"><value>Remove what is left</value></data>
+  <data name="Programs_RemoveEntryName" xml:space="preserve"><value>Remove what is left of {0}</value></data>
+  <data name="Programs_EntryRemoved" xml:space="preserve"><value>{0} is no longer in the list. No folder or shortcut of it was found.</value></data>
+  <data name="Programs_EntryRemovedRest" xml:space="preserve"><value>{0} is no longer in the list. Its folder and shortcuts are listed under Left behind: check them there.</value></data>
+  <data name="Programs_EntryRemovedInUse" xml:space="preserve"><value>{0} is no longer in the list. Its folder stays, because this still starts from it: {1}. Turn that off on the Startup page, restart the PC and select Find unused program folders.</value></data>
+  <data name="Programs_BrokenNotQueued" xml:space="preserve"><value>These programs have no working uninstaller. Use the button in their own row.</value></data>
+  <data name="Programs_InstallerHelp" xml:space="preserve"><value>What Microsoft advises</value></data>
   <data name="Apps_UpdateAll" xml:space="preserve"><value>Update all apps</value></data>
   <data name="Apps_UpdateAllTitle" xml:space="preserve"><value>Update all apps?</value></data>
   <data name="Apps_UpdateAllDone" xml:space="preserve"><value>winget finished updating.</value></data>
@@ -2212,7 +2218,6 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Vt_AddKey" xml:space="preserve"><value>Check with VirusTotal: add a key in Settings</value></data>
   <data name="Startup_Enabled" xml:space="preserve"><value>On</value></data>
   <data name="Startup_Disabled" xml:space="preserve"><value>Off</value></data>
-  <data name="Startup_ServiceSwitchTip" xml:space="preserve"><value>Manual: the service no longer starts with Windows, but programs that need it can still start it.</value></data>
   <data name="Cleanup_RunClean" xml:space="preserve"><value>Clean up</value></data>
   <data name="Settings_ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Open folder</value></data>
@@ -2447,7 +2452,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Net_Related" xml:space="preserve"><value>Related settings</value></data>
   <data name="Net_GameSearch" xml:space="preserve"><value>Search games</value></data>
   <data name="Net_NoGameMatch" xml:space="preserve"><value>No game matches the search.</value></data>
-  <data name="Startup_ServicesHint" xml:space="preserve"><value>Start types and what each service does are on the Services &amp; tasks page.</value></data>
+  <data name="Startup_ServicesHint" xml:space="preserve"><value>Only the services that start with Windows are listed here. All of them are on the Services &amp; tasks page.</value></data>
   <data name="Startup_TasksHint" xml:space="preserve"><value>All scheduled tasks, not only these, are on the Services &amp; tasks page.</value></data>
   <data name="Startup_ServicesLink" xml:space="preserve"><value>Open Services &amp; tasks</value></data>
   <data name="Startup_Groups" xml:space="preserve"><value>Startup groups</value></data>
@@ -2486,6 +2491,35 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Startup_Attention" xml:space="preserve"><value>{0} need attention.</value></data>
   <data name="Startup_AttentionHelp" xml:space="preserve"><value>Needs attention means not signed, started through a script or registered in an unusual place. That is a reason to look, not a sign of malware by itself: many small or old tools are not signed. An entry you do not know can be turned off and on again.</value></data>
   <data name="Startup_AttentionHelpShort" xml:space="preserve"><value>Needs attention is a reason to look, not a sign of malware: many small programs are not signed.</value></data>
+  <data name="Startup_AdviceCanBeOff" xml:space="preserve"><value>Can be off</value></data>
+  <data name="Startup_AdviceCanBeOffTip" xml:space="preserve"><value>Only the automatic start is lost: the program works the same once you open it.</value></data>
+  <data name="Startup_AdviceYourChoice" xml:space="preserve"><value>Your choice</value></data>
+  <data name="Startup_AdviceYourChoiceTip" xml:space="preserve"><value>Something you may use is missing until you open the program yourself.</value></data>
+  <data name="Startup_AdviceBetterOn" xml:space="preserve"><value>Better left on</value></data>
+  <data name="Startup_AdviceBetterOnTip" xml:space="preserve"><value>Protection or a device of this PC relies on it.</value></data>
+  <data name="Startup_WhenOff" xml:space="preserve"><value>When off: {0}</value></data>
+  <data name="Startup_IfReally" xml:space="preserve"><value>If this really is {0}: {1}</value></data>
+  <data name="Startup_NoDescription" xml:space="preserve"><value>Tunero has no description for this program.</value></data>
+  <data name="Startup_SearchWeb" xml:space="preserve"><value>Search the web</value></data>
+  <data name="Startup_SearchWebName" xml:space="preserve"><value>Search the web for {0}</value></data>
+  <data name="Startup_SearchWebTip" xml:space="preserve"><value>Opens DuckDuckGo in your browser and searches for: {0}</value></data>
+  <data name="Boot_Title" xml:space="preserve"><value>How long Windows takes to start</value></data>
+  <data name="Boot_Last" xml:space="preserve"><value>Last recorded start: {0}</value></data>
+  <data name="Boot_Start" xml:space="preserve"><value>{0} seconds, {1}</value></data>
+  <data name="Boot_NotReadable" xml:space="preserve"><value>How long Windows takes to start: Windows shows its record of that only to administrators.</value></data>
+  <data name="Boot_None" xml:space="preserve"><value>How long Windows takes to start: Windows has not recorded a time on this PC.</value></data>
+  <data name="Boot_Before" xml:space="preserve"><value>Before</value></data>
+  <data name="Boot_Since" xml:space="preserve"><value>Since you last turned something off here</value></data>
+  <data name="Boot_ChartSpokenOne" xml:space="preserve"><value>Chart with the last recorded start of Windows: {1}</value></data>
+  <data name="Boot_ChartSpoken" xml:space="preserve"><value>Chart with the last {0} recorded starts of Windows: {1}</value></data>
+  <data name="Boot_NoChange" xml:space="preserve"><value>Turn off what you do not need and use the PC as usual: after a few starts you can compare here.</value></data>
+  <data name="Boot_TooFew" xml:space="preserve"><value>You last turned something off on {0}. Recorded starts since then: {1}, before: {2}. A comparison needs at least {3} of each.</value></data>
+  <data name="Boot_Shorter" xml:space="preserve"><value>Shorter since you last turned something off here ({4}): {0} seconds on average, {1} before. Recorded starts since then: {2}, before: {3}.</value></data>
+  <data name="Boot_Longer" xml:space="preserve"><value>Longer since you last turned something off here ({4}): {0} seconds on average, {1} before. Recorded starts since then: {2}, before: {3}.</value></data>
+  <data name="Boot_NoDifference" xml:space="preserve"><value>No clear difference since you last turned something off here ({4}): {0} seconds on average, {1} before. Recorded starts since then: {2}, before: {3}.</value></data>
+  <data name="Boot_Limits" xml:space="preserve"><value>Measured by Windows itself, until the PC has settled after signing in. Starts vary on their own, an update or a new program changes them too, and Windows may not record every start.</value></data>
+  <data name="Startup_ComeBack" xml:space="preserve"><value>Windows also opens apps again that were open before a restart. They come back without an entry in this list.</value></data>
+  <data name="Startup_ComeBackOpen" xml:space="preserve"><value>Open sign-in options</value></data>
   <data name="Startup_Showing" xml:space="preserve"><value>Showing {0} of {1}.</value></data>
   <data name="Bench_StepOf" xml:space="preserve"><value>Step {0} of 4</value></data>
   <data name="Bench_StepLabelDone" xml:space="preserve"><value>Done</value></data>
@@ -3098,9 +3132,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Startup_HintMore" xml:space="preserve">
     <value>Turn off apps you do not need right after sign-in: they stay installed and still open when you start them yourself. The switch works like the one in Task Manager, and the Changes page undoes it.</value>
   </data>
-  <data name="Svc_HintMore" xml:space="preserve">
-    <value>Both are background programs without a window. Every change shows its exact effect first and can be undone.</value>
-  </data>
+  <data name="Svc_HintMore" xml:space="preserve"><value>Every change shows its exact effect first and can be undone. If the PC starts slowly, look at the Startup page first.</value></data>
   <data name="Tools_HintMore" xml:space="preserve">
     <value>A PC that works fine needs none of the fixes: pick the card that matches your problem.</value>
   </data>

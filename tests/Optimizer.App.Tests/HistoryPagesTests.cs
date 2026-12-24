@@ -95,6 +95,7 @@ public sealed class HistoryPagesTests : IDisposable
         var page = new ProgramsViewModel(_fx.Host, _fx.Services, _fx.Dialogs)
         {
             RunUninstaller = (_, _) => Task.FromResult<int?>(0),
+            FindProblem = _ => null, // the uninstaller of this test is not on the drive
             LeftoverSearch = _ => Task.CompletedTask,
         };
         await page.LoadProgramsCommand.ExecuteAsync(null);

@@ -44,6 +44,7 @@ public sealed class ProgramUninstallTests : IDisposable
         var page = new ProgramsViewModel(_fx.Host, _fx.Services, _fx.Dialogs)
         {
             RunUninstaller = uninstaller,
+            FindProblem = _ => null, // the uninstallers of these tests are not on the drive
             LeftoverSearch = removed =>
             {
                 _leftoverSearches.Add(removed);
@@ -254,6 +255,7 @@ public sealed class ProgramUninstallTests : IDisposable
                 Remove("Contoso Tool");
                 return Task.FromResult<int?>(0);
             },
+            FindProblem = _ => null,
             LeftoverSearch = _ =>
             {
                 busy = ChangeGate.Instance.Busy;
@@ -278,6 +280,7 @@ public sealed class ProgramUninstallTests : IDisposable
                 Remove("Contoso Tool");
                 return Task.FromResult<int?>(0);
             },
+            FindProblem = _ => null,
             LeftoverSearch = _ => search.Task,
         };
         await page.LoadProgramsCommand.ExecuteAsync(null);
@@ -287,6 +290,98 @@ public sealed class ProgramUninstallTests : IDisposable
         Assert.True(page.UninstallProgramCommand.CanExecute(row));
         search.SetResult();
     }
+
+    /// <summary>
+    /// A program whose uninstaller is gone: the row says so, its button takes the entry out of the list after a question,
+    /// saved, and looks for what is left. No uninstaller is started, and nothing is recorded as uninstalled.
+    /// </summary>
+    [Fact]
+    public void AProgramWithoutItsUninstallerLeavesTheListAndComesBack() => SingleThread.Run(async () =>
+    {
+        Install("Contoso Tool");
+        Install("Other App");
+        var page = Broken(p => p.Name == "Contoso Tool" ? UninstallProblem.FileGone : null);
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        var row = page.ProgramRows.Single(r => r.Name == "Contoso Tool");
+        Assert.Equal(Loc.Instance["Programs_ProblemFileGone"], row.ProblemText);
+        Assert.Equal((Loc.Instance["Programs_RemoveEntry"], Loc.Instance.Format("Programs_RemoveEntryName", "Contoso Tool")), (row.ActionText, row.UninstallLabel));
+        var other = page.ProgramRows.Single(r => r.Name == "Other App");
+        Assert.Equal((null, Loc.Instance["Programs_Uninstall"]), (other.ProblemText, other.ActionText));
+
+        // Not confirmed: nothing changes.
+        _fx.Dialogs.ConfirmApplyResult = null;
+        await page.UninstallProgramCommand.ExecuteAsync(row);
+        Assert.Equal(2, page.ProgramRows.Count);
+        Assert.False(row.IsRemoving);
+        Assert.Empty(_leftoverSearches);
+
+        _fx.Dialogs.ConfirmApplyResult = new ConfirmResult(false);
+        await page.UninstallProgramCommand.ExecuteAsync(row);
+        Assert.Equal(["Other App"], page.ProgramRows.Select(r => r.Name));
+        Assert.Equal("Contoso Tool", Assert.Single(Assert.Single(_leftoverSearches)).Name);
+        await SingleThread.Until(() => _fx.Host.Results.Any(r => r.Text == Loc.Instance.Format("Programs_EntryRemoved", "Contoso Tool")), "the result");
+
+        // Undo on the Changes page puts the program back into the list.
+        var change = Assert.Single(_fx.Services.Store.All(), b => b.TweakId.StartsWith("program.entry.", StringComparison.Ordinal));
+        Assert.True(await _fx.Runner.UndoAsync(_fx.Services.Engine.Resolve(change)!));
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        Assert.Equal(["Contoso Tool", "Other App"], page.ProgramRows.Select(r => r.Name));
+    });
+
+    /// <summary>An uninstaller that crashes or cannot start: the row then offers to remove what is left, also after the next read. Another error can be a cancel.</summary>
+    [Fact]
+    public void AnUninstallerThatCrashesIsToldFromOneThatGaveUp() => SingleThread.Run(async () =>
+    {
+        Install("Contoso Tool");
+        Func<int?> end = () => 5;
+        var page = Broken(_ => null, () => end());
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        await page.UninstallProgramCommand.ExecuteAsync(page.ProgramRows[0]);
+        Assert.Equal((null, Loc.Instance.Format("Programs_StillThere", 5)), (page.ProgramRows[0].Problem, page.ProgramRows[0].StateText));
+
+        end = () => unchecked((int)0xC0000005);
+        await page.UninstallProgramCommand.ExecuteAsync(page.ProgramRows[0]);
+        Assert.Equal((UninstallProblem.Crashed, ""), (page.ProgramRows[0].Problem, page.ProgramRows[0].StateText));
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        Assert.Equal(UninstallProblem.Crashed, page.ProgramRows[0].Problem);
+
+        Install("Second Tool");
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        end = () => throw new System.ComponentModel.Win32Exception(193);
+        await page.UninstallProgramCommand.ExecuteAsync(page.ProgramRows.Single(r => r.Name == "Second Tool"));
+        Assert.Equal(UninstallProblem.Crashed, page.ProgramRows.Single(r => r.Name == "Second Tool").Problem);
+        Assert.Empty(_leftoverSearches);
+    });
+
+    /// <summary>The queue leaves such a program to the button in its row: each one has its own question.</summary>
+    [Fact]
+    public void TheQueueLeavesABrokenProgramToItsOwnButton() => SingleThread.Run(async () =>
+    {
+        Install("Contoso Tool");
+        var started = false;
+        var page = Broken(_ => UninstallProblem.FileGone, () =>
+        {
+            started = true;
+            return 0;
+        });
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        page.ProgramRows[0].IsSelected = true;
+        await page.UninstallSelectedCommand.ExecuteAsync(null);
+        Assert.False(started);
+        Assert.Single(page.ProgramRows);
+        Assert.Contains(_fx.Host.Results, r => r.Text == Loc.Instance["Programs_BrokenNotQueued"]);
+    });
+
+    private ProgramsViewModel Broken(Func<DesktopProgram, UninstallProblem?> find, Func<int?>? end = null) => new(_fx.Host, _fx.Services, _fx.Dialogs)
+    {
+        FindProblem = find,
+        RunUninstaller = (_, _) => Task.FromResult(end is null ? throw new InvalidOperationException("no uninstaller may start") : end()),
+        LeftoverSearch = removed =>
+        {
+            _leftoverSearches.Add(removed);
+            return Task.CompletedTask;
+        },
+    };
 
     private static LeftoverRow ShortcutRow(string path) => new(new Leftover(LeftoverKind.Shortcut, path, 0), "Contoso Tool");
 

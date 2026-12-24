@@ -61,4 +61,18 @@ public sealed class WorkProgressTests
         scope.Step(1, 3, "Temporary files");
         Assert.Equal(Loc.Instance["Work_Stopping"], work.Detail);
     }
+
+    [Fact]
+    public void AReportThatComesLateOrFromAnotherThreadBreaksNoRun()
+    {
+        // Progress<T> without a window (every test) reports on a thread of the pool, also after the run ended.
+        var work = new WorkProgress();
+        using var first = work.Begin("first");
+        var ended = work.Begin("ended");
+        ended.Dispose();
+        Parallel.Invoke(
+            () => { for (var i = 0; i < 20_000; i++) ended.Step(i, 20_000, null); },
+            () => { for (var i = 0; i < 20_000; i++) work.Begin("short").Dispose(); });
+        Assert.True(work.IsActive);
+    }
 }

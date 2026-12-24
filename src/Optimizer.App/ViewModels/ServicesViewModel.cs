@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Optimizer.App.Services;
 using Optimizer.Core;
 using Optimizer.Core.Actions;
-using Optimizer.Core.Backup;
+using Optimizer.Core.Apps;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Logging;
@@ -26,10 +26,10 @@ public sealed partial class ServiceRowVm : ObservableObject
     // What screen readers announce for this item in a list or combo box.
     public override string ToString() => DisplayName;
 
-    private readonly ServicesViewModel _page;
+    private readonly IServiceStartPage _page;
     private bool _suppress;
 
-    public ServiceRowVm(ServiceRow row, string lang, ServicesViewModel page)
+    public ServiceRowVm(ServiceRow row, string lang, IServiceStartPage page)
     {
         _page = page;
         Row = row;
@@ -88,6 +88,10 @@ public sealed partial class ServiceRowVm : ObservableObject
     }
 
     public ServiceRow Row { get; }
+
+    /// <summary>The program's own icon; most of Windows' services run in a shared host without one and keep the neutral symbol.</summary>
+    public IconFile? Icon => IconFile.Of(Row.File);
+
     public string Name => Row.Name;
     public string DisplayName => Row.DisplayName;
     public string? Description { get; }
@@ -152,7 +156,7 @@ public sealed partial class ServiceRowVm : ObservableObject
     }
 }
 
-public sealed partial class ServicesViewModel(IPageHost owner, AppServices services, ChangeRunner runner) : PageViewModel(owner)
+public sealed partial class ServicesViewModel(IPageHost owner, AppServices services, ChangeRunner runner) : PageViewModel(owner), IServiceStartPage
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Services];
 
@@ -226,7 +230,11 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
     /// What a task runs and who signed it, read once per load in the background (the verifier caches the files).
     /// <paramref name="UserOwnClass"/>: a COM handler the signed-in user's own registration replaces (<see cref="StartupScanner.TaskAction"/>).
     /// </summary>
-    internal sealed record TaskCheck(string? Command, string? Image, SignatureInfo Signature, bool RunsScriptHost, bool UserOwnClass = false);
+    internal sealed record TaskCheck(string? Command, string? Image, SignatureInfo Signature, bool RunsScriptHost, bool UserOwnClass = false)
+    {
+        /// <summary>What Tunero knows about the program the task runs.</summary>
+        public StartupProgram? Program { get; init; }
+    }
 
     /// <summary>
     /// Until the signatures are read, Windows' own tasks are told by their folder (\Microsoft\); after that by the rule
@@ -257,6 +265,7 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
         foreach (var a in actions)
         {
             var check = new TaskCheck(a.Command, a.Image, verify(a.Image), CommandLine.RunsUnverifiedScript(a.Command, PathExpander.Machine.Expand), a.UserOwnClass);
+            check = check with { Program = CatalogData.Current.StartupPrograms.Find(check.Signature, a.Image, t.Path) };
             first ??= check;
             if (!StartupRow.IsWindowsTaskFile(check.Signature.IsMicrosoft, check.Signature.Status, t.Path) || check.RunsScriptHost || check.UserOwnClass)
                 return check;
@@ -320,7 +329,7 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
             if (sameTitles.Contains(entry.Name)) row.ShowFullName();
             if (check is not null)
             {
-                row.SetSignature(check.Signature, check.RunsScriptHost, lang);
+                row.SetSignature(check.Signature, check.RunsScriptHost, lang, program: check.Program);
                 if (!showMs && row.IsPlainMicrosoft) continue;
             }
             Tasks.Add(row);
@@ -342,43 +351,8 @@ public sealed partial class ServicesViewModel(IPageHost owner, AppServices servi
     {
         // The list is read once, after all of it: the change undone first and the new one belong together.
         bool changed;
-        using (OwnChange()) changed = await ChangeStartTypeAsync(row, start);
+        using (OwnChange()) changed = await new ServiceStartChanges(Owner, services, runner).ChangeAsync(row.Row, start);
         if (changed) await ReloadAsync();
         return changed;
-    }
-
-    /// <summary>True when the start type may differ from the row now, also when only the first of two steps was confirmed.</summary>
-    private async Task<bool> ChangeStartTypeAsync(ServiceRowVm row, ServiceStart start)
-    {
-        // Back to the original start type of a change this app made: undo that change instead.
-        var service = ServiceManager.StartTypeOwner(row.Name);
-        var id = ServiceManager.ChangeId(service);
-        TweakBackup? previousBackup, switched;
-        try
-        {
-            previousBackup = services.Store.Get(id);
-            switched = services.Store.Get(StartupTweaks.ServiceChangeId(service, enabled: false)) ?? services.Store.Get(StartupTweaks.ServiceChangeId(service, enabled: true));
-        }
-        catch (BackupUnreadableException ex)
-        {
-            // Locked by another process right now: deciding without it could record a changed value as the original.
-            Owner.ShowResult(Loc.Instance.Format("Result_Error", ex.Message), Wpf.Ui.Controls.InfoBarSeverity.Error);
-            return false;
-        }
-        if (previousBackup is { } previous && previous.Entries.FirstOrDefault()?.Original.Data == start.ToString()
-            && Owner.ResolveTweak(id) is { } t)
-            return await runner.UndoAsync(t);
-        var current = row.Row;
-        // Switched on the Startup page before: a change of the same start type under its own id, which the engine would
-        // refuse this one for as a conflict. Undone first; that may already be the start type chosen here.
-        if (switched is not null && services.Engine.Resolve(switched) is { } onStartup)
-        {
-            if (!await runner.UndoAsync(onStartup)) return false;
-            current = current with { Start = await Task.Run(() => services.Context.Services.GetStartType(service)) };
-            if (current.Start == start) return true;
-        }
-        var written = ServiceManager.Change(current, start) is { } tweak && await runner.ApplyAsync(tweak);
-        // Also after the undo alone (the second confirmation was cancelled): the row shows the start type in effect.
-        return written || switched is not null;
     }
 }

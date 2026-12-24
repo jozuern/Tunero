@@ -32,6 +32,18 @@ public sealed partial class StartupEntryActions(IPageHost owner, AppServices ser
         if (await runner.ApplyAsync(t)) await reload();
     }
 
+    /// <summary>
+    /// Asks a search engine about a program Tunero does not know, in the signed-in user's browser and only on this click:
+    /// the file's name and its publisher, which the link's tooltip shows (docs/PRIVACY.md).
+    /// </summary>
+    [RelayCommand]
+    private void SearchWeb(StartupRow? row)
+    {
+        if (row is not null) owner.OpenLink(SearchAddress(row.SearchWords));
+    }
+
+    internal static string SearchAddress(string words) => "https://duckduckgo.com/?q=" + Uri.EscapeDataString(words);
+
     /// <summary>Copies where the entry is registered: the registry key, the folder or the task's path.</summary>
     [RelayCommand]
     private void CopyLocation(StartupRow? row)

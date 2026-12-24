@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
 using Optimizer.Core.Actions;
+using Optimizer.Core.Apps;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
@@ -35,22 +36,18 @@ public sealed partial class StartupRow : SwitchRow
         _expertMode = expertMode;
         Entry = entry;
         Tab = StartupViewModel.TabOf(entry);
+        Icon = IconFile.Of(entry.ImagePath);
         IsOwnTask = entry.Kind == StartupKind.LogonTask && ReapplyTask.IsOwnTask(entry.Target ?? "");
         _displayName = IsOwnTask ? Loc.Instance["Startup_OwnTaskName"] : entry.Kind == StartupKind.LogonTask ? TaskTitle(entry.Name) : entry.Name;
         // A task on Apps at sign-in names its trigger: next to the tab of the other tasks it would look misfiled.
         KindText = Tab == StartupTab.SignIn && entry.Kind == StartupKind.LogonTask ? SignInTaskText(entry)
             : Labels.Current.Get(lang, $"startupKind.{entry.Kind}");
         SimpleKindText = SimpleKind();
-        // A service is switched between Automatic and Manual, never to Disabled: the switch says so.
-        var service = entry.Kind == StartupKind.Service;
-        OnText = service ? Labels.Current.Get(lang, $"serviceStart.{ServiceStart.Automatic}") : Loc.Instance["Startup_Enabled"];
-        OffText = service ? Labels.Current.Get(lang, $"serviceStart.{ServiceStart.Manual}") : Loc.Instance["Startup_Disabled"];
-        SwitchTip = service ? Loc.Instance["Startup_ServiceSwitchTip"] : null;
-        var change = entry.Enabled is null ? null : StartupTweaks.Set(entry, !(entry.Enabled ?? true));
+        // A service has the box with the start types instead of a switch (Service).
+        var change = entry.Enabled is null || entry.Kind == StartupKind.Service ? null : StartupTweaks.Set(entry, !(entry.Enabled ?? true));
         _switchable = change is not null;
         NeedsExpertMode = change?.EffectiveRisk == Risk.Expert;
-        // Until the signature is read, a service counts as Windows' own.
-        UpdateCanToggle(microsoftOrUnknown: true);
+        UpdateCanToggle();
     }
 
     private readonly bool _switchable;
@@ -60,15 +57,12 @@ public sealed partial class StartupRow : SwitchRow
 
     private bool _expertMode;
 
-    /// <summary>The last signature rule <see cref="UpdateCanToggle"/> was given, kept for a change of Expert mode.</summary>
-    private bool _microsoftOrUnknown = true;
-
     /// <summary>Expert mode was turned on or off: an Expert switch shows or hides at once.</summary>
     public void SetExpertMode(bool on)
     {
         if (_expertMode == on) return;
         _expertMode = on;
-        UpdateCanToggle(_microsoftOrUnknown);
+        UpdateCanToggle();
     }
 
     /// <summary>
@@ -163,32 +157,34 @@ public sealed partial class StartupRow : SwitchRow
 
     private static string SignInTaskText(StartupEntry e) => Loc.Instance[e.AtBootOnly ? "Startup_PlainTaskAtBoot" : "Startup_PlainTask"];
 
-    /// <summary>The switch's words: Enabled and Disabled, for a service the start types Automatic and Manual it sets.</summary>
-    public string OnText { get; }
+    /// <summary>
+    /// A service's start type, in the same box as on Services &amp; tasks and by the same rule (<see cref="ServiceRow.EditFor"/>):
+    /// Windows' own services only when the service catalog explains that Manual is fine, so Dhcp or the firewall cannot be
+    /// switched off here. Null for every other entry, and until the signature is read.
+    /// </summary>
+    [ObservableProperty] private ServiceRowVm? _service;
 
-    public string OffText { get; }
+    /// <summary>The page that changes a service's start type.</summary>
+    internal IServiceStartPage? ServicePage { get; init; }
 
-    /// <summary>A service's switch explains Manual; other switches have no tooltip.</summary>
-    public string? SwitchTip { get; }
+    /// <summary>The words of the row's switch.</summary>
+    public string OnText { get; } = Loc.Instance["Startup_Enabled"];
+    public string OffText { get; } = Loc.Instance["Startup_Disabled"];
 
     /// <summary>
-    /// A service follows the Services page's rule (<see cref="ServiceRow.EditFor"/>): Windows' own services only when the
-    /// service catalog explains that Manual is fine, so Dhcp or the firewall cannot be switched off here. A service this
-    /// page set to Manual can always be switched back. An Expert switch shows only in Expert mode. Without a switch the
-    /// row still says whether the entry runs, in the switch's words, and below why there is no switch.
+    /// An Expert switch shows only in Expert mode. Without a switch the row still says whether the entry runs, in the
+    /// switch's words, and below why there is no switch.
     /// </summary>
-    private void UpdateCanToggle(bool microsoftOrUnknown)
+    private void UpdateCanToggle()
     {
-        _microsoftOrUnknown = microsoftOrUnknown;
-        var allowed = _switchable && (Entry.Kind != StartupKind.Service || Entry.Enabled == false
-            || ServiceRow.EditFor(CatalogData.Current.Services.Find(Entry.Target ?? ""), microsoftOrUnknown) != ServiceEdit.ReadOnly);
-        CanToggle = allowed && (!NeedsExpertMode || _expertMode);
-        ReadOnlyState = CanToggle || Entry.Enabled is null ? null : IsOn ? OnText : OffText;
-        ReadOnlyNote = CanToggle || IsOwnTask ? null : Loc.Instance[allowed ? "Startup_NeedsExpert" : "Startup_ReadOnly"];
-        ReadOnlyTip = Loc.Instance[allowed ? "Startup_NeedsExpertTip" : "Startup_ReadOnlyTip"];
+        CanToggle = _switchable && (!NeedsExpertMode || _expertMode);
+        var service = Entry.Kind == StartupKind.Service;
+        ReadOnlyState = CanToggle || service || Entry.Enabled is null ? null : Loc.Instance[IsOn ? "Startup_Enabled" : "Startup_Disabled"];
+        ReadOnlyNote = CanToggle || service || IsOwnTask ? null : Loc.Instance[_switchable ? "Startup_NeedsExpert" : "Startup_ReadOnly"];
+        ReadOnlyTip = Loc.Instance[_switchable ? "Startup_NeedsExpertTip" : "Startup_ReadOnlyTip"];
     }
 
-    /// <summary>Enabled or Disabled (Automatic or Manual for a service) where a row has no switch but a state; null otherwise.</summary>
+    /// <summary>On or Off where a row has no switch but a state; null otherwise.</summary>
     [ObservableProperty] private string? _readOnlyState;
 
     public StartupEntry Entry { get; }
@@ -349,14 +345,75 @@ public sealed partial class StartupRow : SwitchRow
 
     /// <summary>
     /// What a screen reader adds to the switch's name: why the row needs attention and the row's line, as the eye reads
-    /// them beside it (the switch's tooltip, which help text replaces, comes last).
+    /// them beside it: the advice and what the program does, then the publisher.
     /// </summary>
     public string HelpText => string.Join(". ", new[]
     {
         AttentionTags.Count > 0 ? Loc.Instance.Format("Startup_AttentionSpoken", string.Join(", ", AttentionTags.Select(t => t.Text))) : "",
+        Advice?.Text ?? "",
+        AboutText?.TrimEnd('.') ?? "",
         SimpleMetaText,
-        SwitchTip ?? "",
     }.Where(x => x.Length > 0));
+
+    /// <summary>
+    /// What the program does and what is missing while it does not start on its own, from the list of known programs
+    /// (<see cref="StartupProgramCatalog"/>); for a service what the service catalog says. Null when Tunero does not know it.
+    /// </summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HelpText))] private string? _aboutText;
+
+    /// <summary>Whether the automatic start can go; null without an entry in the list, and where there is nothing to switch.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HelpText))] private AdviceTag? _advice;
+
+    /// <summary>A program of somebody else that Tunero has no description for: the row says so and offers a web search.</summary>
+    [ObservableProperty] private bool _isUnknown;
+
+    /// <summary>What the web search asks for: the file's name and its publisher, never the path. The link's tooltip shows it before the click.</summary>
+    internal string SearchWords => SearchWordsFor(Entry, _publisher);
+
+    private string? _publisher;
+
+    internal static string SearchWordsFor(StartupEntry e, string? publisher) =>
+        string.Join(" ", new[] { e.ImagePath is { } path ? Path.GetFileName(path) : TaskTitle(e.Name).Split('\\')[^1], publisher }.Where(w => !string.IsNullOrWhiteSpace(w)));
+
+    public string SearchTip => Loc.Instance.Format("Startup_SearchWebTip", SearchWords);
+    public string SearchLabel => Loc.Instance.Format("Startup_SearchWebName", DisplayName);
+
+    /// <summary>The programs people turn off: apps at sign-in and tasks. Services have their own catalog, and the Advanced places are no programs.</summary>
+    private bool IsProgram => Tab is StartupTab.SignIn or StartupTab.Tasks && !IsOwnTask;
+
+    private void Describe(StartupProgram? program, string lang)
+    {
+        AboutText = null;
+        Advice = null;
+        IsUnknown = false;
+        if (Service is { } service) AboutText = service.Note;
+        if (!IsProgram) return;
+        // A Windows entry needs no search: its folder and signature say whose it is. A script host's name says nothing either.
+        IsUnknown = program is null && !IsMicrosoft;
+        if (program is null) return;
+        var about = program.What(lang);
+        if (program.Covers(Entry)) about += " " + Loc.Instance.Format("Startup_WhenOff", program.Off(lang));
+        // Its file is not signed, so anything can carry this name.
+        AboutText = program.IsSigned ? about : Loc.Instance.Format("Startup_IfReally", program.Name, about);
+        // No advice beside a warning: whether the file is what it says comes first.
+        if (program.Covers(Entry) && !NeedsAttention && Entry.Enabled is not null) Advice = AdviceTag.Of(program.Advice);
+    }
+
+    /// <summary>The place in the list by the advice: what can be off first, what is better left on last.</summary>
+    internal int AdviceOrder => Advice?.Level switch
+    {
+        StartupAdvice.CanBeOff => 0,
+        StartupAdvice.YourChoice => 1,
+        StartupAdvice.BetterOn => 3,
+        _ => 2,
+    };
+
+    /// <summary>The program's own icon, read when the row comes on screen; a file without one leaves the neutral symbol.</summary>
+    public IconFile? Icon { get; }
+
+    /// <summary>Off: its icon is paler, as the switch says.</summary>
+    public bool IsDimmed => Entry.Enabled is not null && !IsOn;
+
     [ObservableProperty] private string? _virusTotalText;
     [ObservableProperty] private string? _virusTotalUrl;
 
@@ -364,15 +421,17 @@ public sealed partial class StartupRow : SwitchRow
     [ObservableProperty] private bool _isNew;
 
     /// <param name="fileDescription">The file's description (<see cref="FileDescription"/>), read with the signature; null leaves the name.</param>
-    public void SetSignature(SignatureInfo s, bool runsScriptHost, string lang, string? fileDescription = null)
+    /// <param name="program">What Tunero knows about the program (<see cref="StartupProgramCatalog.Find(SignatureInfo, StartupEntry)"/>).</param>
+    /// <param name="start">A service's exact start type (the scan tells only automatic from the others).</param>
+    public void SetSignature(SignatureInfo s, bool runsScriptHost, string lang, string? fileDescription = null, StartupProgram? program = null, ServiceStart? start = null)
     {
         if (!IsOwnTask && FriendlierName(Name, fileDescription) is { } friendlier) DisplayName = friendlier;
         _runsScriptHost = runsScriptHost;
         _signatureStatus = s.Status;
         IsMicrosoft = s.IsMicrosoft;
-        // The Services page's rule: without a valid signature (CryptSvc off, a failed check) a file in the Windows folder
-        // still counts as Windows' own, so Dhcp or the firewall never become switchable here.
-        UpdateCanToggle(ServiceRow.IsWindowsService(s, Entry.ImagePath) || s.Status == SignatureStatus.Error);
+        if (Entry is { Kind: StartupKind.Service, Target: { } service } && ServicePage is { } page)
+            Service = new ServiceRowVm(new ServiceRow(service, Entry.Name, null, start ?? (Entry.Enabled == true ? ServiceStart.Automatic : null), Running: false, Entry.Command,
+                Entry.ImagePath, CatalogData.Current.Services.Find(ServiceManager.BaseName(service))) { Signature = s }, lang, page);
         // A task whose COM handler is registered in a way Tunero does not know: no file was looked for, so none is missing.
         var unknown = Entry.Kind == StartupKind.LogonTask && Entry.ImagePath is null && s.Status == SignatureStatus.NotFound;
         PublisherText = s.Publisher ?? (unknown ? Capital(Loc.Instance["Startup_UnknownProgramLine"]) : Loc.Instance["Startup_NoPublisher"]);
@@ -388,6 +447,8 @@ public sealed partial class StartupRow : SwitchRow
         if (runsScriptHost) tags.Add(AttentionTag.Of("Startup_TagScript"));
         if (Entry.Suspicious) tags.Add(AttentionTag.Of("Startup_TagUnusual"));
         AttentionTags = tags;
+        _publisher = s.IsDriverSigning ? null : s.Publisher;
+        Describe(program, lang);
     }
 
     /// <summary>The result of a VirusTotal lookup in words, with the link to its report.</summary>
@@ -398,27 +459,12 @@ public sealed partial class StartupRow : SwitchRow
         VirusTotalUrl = result.Verdict is VirusTotalVerdict.NotFound or VirusTotalVerdict.Error ? null : result.ReportUrl;
     }
 
-    /// <summary>
-    /// The switch of a service whose start type was chosen on Services &amp; tasks: both changes set the same value, and the
-    /// engine refuses the second as a conflict. The chosen one is undone first; that may already be what the switch asks
-    /// for (null: it is not, the switch makes its own change).
-    /// </summary>
-    private async Task<bool?> UndoChosenStartTypeAsync(bool on)
-    {
-        if (Entry is not { Kind: StartupKind.Service, Target: { } service }) return null;
-        var id = ServiceManager.ChangeId(ServiceManager.StartTypeOwner(service));
-        if (!_services.Store.Exists(id) || _services.Engine.Resolve(id) is not { } chosen) return null;
-        if (!await _runner.UndoAsync(chosen)) return false;
-        var now = await Task.Run(() => _services.Context.Services.GetStartType(service));
-        // Disabled is off as well: a second question for Manual, answered with Cancel, left the switch On over a stopped service.
-        return on ? now is ServiceStart.Automatic or ServiceStart.AutomaticDelayed ? true : null : now is ServiceStart.Manual or ServiceStart.Disabled ? true : null;
-    }
-
     protected override async Task<bool> ToggleAsync(bool on)
     {
-        if (!(await UndoChosenStartTypeAsync(on) ?? await Switching.SetAsync(_services, _runner, enabled => StartupTweaks.Set(Entry, enabled), on))) return false;
+        if (!await Switching.SetAsync(_services, _runner, enabled => StartupTweaks.Set(Entry, enabled), on)) return false;
         // Before the callback: a page that counts what is turned off reads the new state.
         IsOn = on;
+        OnPropertyChanged(nameof(IsDimmed));
         _switched?.Invoke(on);
         return true;
     }
@@ -429,6 +475,15 @@ public sealed record AttentionTag(string Text, string Tip)
 {
     /// <summary>The tag of a string key, its tip under the key with "Tip" added.</summary>
     public static AttentionTag Of(string key) => new(Loc.Instance[key], Loc.Instance[key + "Tip"]);
+
+    // What screen readers announce for the tag.
+    public override string ToString() => Text;
+}
+
+/// <summary>Whether a program's automatic start can go, as a tag in the row ("Can be off") with what that means in its tooltip.</summary>
+public sealed record AdviceTag(StartupAdvice Level, string Text, string Tip)
+{
+    public static AdviceTag Of(StartupAdvice level) => new(level, Loc.Instance[$"Startup_Advice{level}"], Loc.Instance[$"Startup_Advice{level}Tip"]);
 
     // What screen readers announce for the tag.
     public override string ToString() => Text;
@@ -456,7 +511,7 @@ public sealed partial class StartupTabItem(StartupTab tab) : ObservableObject
     public override string ToString() => Header;
 }
 
-public sealed partial class StartupViewModel(IPageHost owner, AppServices services, ChangeRunner runner) : PageViewModel(owner)
+public sealed partial class StartupViewModel(IPageHost owner, AppServices services, ChangeRunner runner) : PageViewModel(owner), IServiceStartPage
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Startup];
 
@@ -527,6 +582,9 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
     /// <summary>Every autostart entry of this PC; tests read only the places they filled.</summary>
     internal Func<StartupScanner, IEnumerable<StartupEntry>> ReadEntries { get; init; } = scanner => scanner.ScanAll();
 
+    /// <summary>Who signed an entry's file (the verifier remembers the files); tests give their own.</summary>
+    internal Func<string?, SignatureInfo> VerifySignature { get; init; } = SignatureVerifier.VerifyRemembered;
+
     /// <summary>Looks one file up at VirusTotal; null when it is left out (not readable for the signed-in user, or in use). Tests give their own.</summary>
     internal Func<string, CancellationToken, Task<VirusTotalResult?>>? LookUpFile { get; init; }
 
@@ -549,25 +607,84 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
     protected override async Task LoadAsync()
     {
         var scanner = new StartupScanner(services.Context.Registry, services.Context.Tasks, services.ProfilePath);
-        _entries = await Task.Run(() => ReadEntries(scanner).Concat(SetToManual(scanner)).ToList());
+        _entries = await Task.Run(() => ReadEntries(scanner).Concat(TurnedOffServices(scanner)).ToList());
+        (_bootTimes, AppsComeBack) = await Task.Run(() => (ReadBootTimes(), RestartApps.IsOn(services.Context.Registry)));
+        await ShowBootTimesAsync();
         await ShowAsync(_entries);
     }
 
-    /// <summary>
-    /// Services this page set to Manual: they no longer start automatically, so the scan does not list them, and without
-    /// them here there would be no switch to turn them back on (the backups of their changes name them).
-    /// </summary>
-    private IEnumerable<StartupEntry> SetToManual(StartupScanner scanner)
+    /// <summary>How long Windows took to start, by its own log; tests give their own.</summary>
+    internal Func<BootTimes> ReadBootTimes { get; init; } = () => Optimizer.Core.Startup.BootTimes.Read(new Optimizer.Core.Stability.WindowsEventLog());
+
+    private BootTimes? _bootTimes;
+
+    /// <summary>The card with the last starts of Windows, on the tab Apps at sign-in.</summary>
+    public BootTimesViewModel BootTimes { get; } = new();
+
+    /// <summary>Windows opens the apps of the last session again (<see cref="RestartApps"/>): an app without an entry here can still come back.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowAppsComeBack))] private bool _appsComeBack;
+
+    public bool ShowAppsComeBack => AppsComeBack && IsSignInTab;
+
+    public bool IsSignInTab => CurrentTab == StartupTab.SignIn;
+
+    private async Task ShowBootTimesAsync()
     {
-        var prefix = $"startup.off.{StartupKind.Service.ToString().ToLowerInvariant()}.";
-        foreach (var backup in services.Store.All().Where(b => b.TweakId.StartsWith(prefix, StringComparison.Ordinal)))
-            if (services.Engine.Resolve(backup.TweakId)?.Actions.OfType<ServiceAction>().FirstOrDefault() is { } action
-                && scanner.ManualService(action.Name) is { Enabled: false } entry)
-                yield return entry;
+        if (_bootTimes is { } times) BootTimes.Show(times, await Task.Run(() => services.Store.All().Where(TurnedOff).Select(b => b.Created).ToList()));
+    }
+
+    /// <summary>A change that takes something off the start: an entry turned off or deleted, a service that no longer starts with Windows.</summary>
+    private static bool TurnedOff(TweakBackup b) => b.TweakId.StartsWith("startup.off.", StringComparison.Ordinal)
+        || b.TweakId.StartsWith("startup.delete.", StringComparison.Ordinal) || WasAutomatic(b);
+
+    /// <summary>The start type of a service that started with Windows was changed.</summary>
+    private static bool WasAutomatic(TweakBackup b) => b.TweakId.StartsWith("service.start.", StringComparison.Ordinal)
+        && b.Entries.FirstOrDefault()?.Original.Data is nameof(ServiceStart.Automatic) or nameof(ServiceStart.AutomaticDelayed);
+
+    /// <summary>The page of Windows Settings with the switch for apps that come back.</summary>
+    [RelayCommand]
+    private void OpenRestartApps()
+    {
+        try
+        {
+            if (DeElevatedLauncher.Open(RestartApps.SettingsPage, null, services.Elevation) != DeElevatedLauncher.Path.Failed) return;
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            Log.Warn("startup", $"{RestartApps.SettingsPage}: {ex.Message}");
+        }
+        Owner.ShowResult(Loc.Instance.Format("Result_Error", RestartApps.SettingsPage), Wpf.Ui.Controls.InfoBarSeverity.Warning);
+    }
+
+    /// <summary>
+    /// Services that started with Windows until Tunero set them to Manual or Disabled: the scan does not list them any more,
+    /// and without them here there would be no way back on this page (the backups of their changes name them).
+    /// </summary>
+    private IEnumerable<StartupEntry> TurnedOffServices(StartupScanner scanner) =>
+        services.Store.All().Where(b => b.TweakId.StartsWith("startup.off.service.", StringComparison.Ordinal) || WasAutomatic(b))
+            .Select(b => services.Engine.Resolve(b)?.Actions.OfType<ServiceAction>().FirstOrDefault()?.Name).OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(scanner.AnyService).OfType<StartupEntry>().Where(e => e.Enabled == false);
+
+    public async Task<bool> ChangeStartAsync(ServiceRowVm row, ServiceStart start)
+    {
+        bool changed;
+        using (OwnChange()) changed = await new ServiceStartChanges(Owner, services, runner).ChangeAsync(row.Row, start);
+        if (changed) await ReloadAsync();
+        return changed;
     }
 
     // A language switch builds the rows from the entries already read; the signatures come from the verifier's cache.
-    protected override Task RelabelAsync() => _entries is { } entries ? ShowAsync(entries) : LoadAsync();
+    protected override async Task RelabelAsync()
+    {
+        if (_entries is not { } entries)
+        {
+            await LoadAsync();
+            return;
+        }
+        await ShowBootTimesAsync();
+        await ShowAsync(entries);
+    }
 
     private async Task ShowAsync(IReadOnlyList<StartupEntry> entries)
     {
@@ -575,7 +692,11 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         WatchExpertMode();
         var expert = Owner.ExpertMode;
         // A switch changes what the summary counts as turned off: it follows at once, without building the rows again.
-        _all = entries.Select(e => new StartupRow(e, lang, services, runner, _ => UpdateSummary(), expert) { OwnChange = OwnChange }).ToList();
+        _all = entries.Select(e => new StartupRow(e, lang, services, runner, _ =>
+            {
+                UpdateSummary();
+                ShowBootTimesAsync().Forget("start times");
+            }, expert) { OwnChange = OwnChange, ServicePage = this }).ToList();
         TellApart(_all);
         // Services and drivers are found on Services & tasks; here only what the Startup page is for.
         services.Search.UpdateRuntime(Optimizer.Core.Search.SearchKind.StartupEntry,
@@ -594,15 +715,21 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
             var signatures = await Task.Run(() =>
             {
                 var read = rows.AsParallel().AsOrdered().WithDegreeOfParallelism(SignatureVerifier.Parallelism)
-                    .Select(row => (Signature: SignatureVerifier.VerifyRemembered(row.Entry.ImagePath), ScriptHost: row.Entry.RunsScriptHost,
-                        Description: StartupRow.FileDescription(row.Entry), VirusTotal: Remembered(row.Entry.ImagePath)))
+                    .Select(row =>
+                    {
+                        var signature = VerifySignature(row.Entry.ImagePath);
+                        return (Signature: signature, ScriptHost: row.Entry.RunsScriptHost, Description: StartupRow.FileDescription(row.Entry),
+                            Program: CatalogData.Current.StartupPrograms.Find(signature, row.Entry),
+                            Start: row.Entry is { Kind: StartupKind.Service, Target: { } service } ? services.Context.Services.GetStartType(service) : null,
+                            VirusTotal: Remembered(row.Entry.ImagePath));
+                    })
                     .ToList();
                 SignatureVerifier.SaveRemembered();
                 return read;
             });
             for (var i = 0; i < rows.Count; i++)
             {
-                rows[i].SetSignature(signatures[i].Signature, signatures[i].ScriptHost, lang, signatures[i].Description);
+                rows[i].SetSignature(signatures[i].Signature, signatures[i].ScriptHost, lang, signatures[i].Description, signatures[i].Program, signatures[i].Start);
                 if (signatures[i].VirusTotal is { } result) rows[i].ShowVirusTotal(result, lang);
             }
         }
@@ -726,6 +853,7 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         && (q.Length == 0 || r.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.DisplayName.Contains(q, StringComparison.CurrentCultureIgnoreCase)
             || r.Command?.Contains(q, StringComparison.OrdinalIgnoreCase) == true || r.Location.Contains(q, StringComparison.OrdinalIgnoreCase)
             || r.MetaText.Contains(q, StringComparison.CurrentCultureIgnoreCase) || r.PublisherText.Contains(q, StringComparison.CurrentCultureIgnoreCase)
+            || r.AboutText?.Contains(q, StringComparison.CurrentCultureIgnoreCase) == true
             || r.AttentionTags.Any(t => t.Text.Contains(q, StringComparison.CurrentCultureIgnoreCase)));
 
     private StartupKind? AdvancedKind => CurrentTab == StartupTab.Advanced && Enum.TryParse<StartupKind>(SelectedAdvancedKind?.Key, out var k) ? k : null;
@@ -748,8 +876,8 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         }
         Rows.Clear();
         // What starts comes first, the entries that are off after it: people come to turn something off, and three
-        // warnings on entries that were off already filled the first screen.
-        foreach (var r in shown.OrderByDescending(r => r.IsNew).ThenByDescending(r => r.IsOn).ThenByDescending(r => r.NeedsAttention).ThenBy(r => r.Entry.Kind).ThenBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase))
+        // warnings on entries that were off already filled the first screen. Then what can go first, by the advice.
+        foreach (var r in shown.OrderByDescending(r => r.IsNew).ThenByDescending(r => r.IsOn).ThenByDescending(r => r.NeedsAttention).ThenBy(r => r.AdviceOrder).ThenBy(r => r.Entry.Kind).ThenBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase))
             Rows.Add(r);
         // The counts wait for the signatures, as the summary does: until then Windows' own entries are not hidden yet.
         foreach (var t in Tabs)
@@ -759,6 +887,8 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
         OnPropertyChanged(nameof(ServicesHintText));
         OnPropertyChanged(nameof(ShowServicesHint));
         OnPropertyChanged(nameof(IsAdvancedTab));
+        OnPropertyChanged(nameof(IsSignInTab));
+        OnPropertyChanged(nameof(ShowAppsComeBack));
         OnPropertyChanged(nameof(TabHintText));
     }
 

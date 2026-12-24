@@ -117,6 +117,19 @@ public sealed class FractionConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
+/// <summary>
+/// What is left of a length after the parameter (440: the head above a part that opens in a fixed head), for a MaxHeight
+/// in a short window: never less than two lines, and no limit while the length is not known yet.
+/// </summary>
+public sealed class RestConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is double length && length > 0 && double.TryParse(parameter as string, NumberStyles.Float, CultureInfo.InvariantCulture, out var taken)
+            ? Math.Max(48, length - taken)
+            : double.PositiveInfinity;
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
 /// <summary>True when every bound value is true (a row's own "can toggle" and the app-wide "a change may start now").</summary>
 public sealed class AllTrueConverter : IMultiValueConverter
 {

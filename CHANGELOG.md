@@ -44,6 +44,9 @@
 - **Battery** on laptops: capacity now and when new, what it uses, and whether a change made it last longer, once there is enough data.
 - **System info** shows for each part how fast it runs and how fast it could, and for a slow PC whether an upgrade is enough.
 - **USB 3 devices at USB 2 speed** are named (new check).
+- **Startup explains programs:** what 119 known ones do, whether they can stay off and what is missing then. It also shows how long Windows took to start, before and after your changes, and says when Windows reopens apps after a restart.
+- **Program icons** on Startup, Services & tasks, Installed programs and Install & update.
+- **Programs whose uninstaller is missing or broken** can be taken off the list, with undo.
 
 ### Changed
 
@@ -77,6 +80,7 @@
 - **The throttle check** lists its last ten results and names the PCIe link under load, the power limit and a battery that drains while plugged in.
 - **Tweaks page:** what can help in games comes first, and tweaks Windows blocks on this PC stand together with a button to the right page of Windows Settings.
 - **Check for a new version at start** is on for new installations; you can turn it off in Settings. If you already use Tunero, your setting stays as it is.
+- **Services on Startup** have the same start type box as on Services & tasks.
 
 ### Fixed
 

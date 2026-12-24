@@ -1,6 +1,7 @@
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.Core.Actions;
+using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Startup;
 
@@ -276,16 +277,34 @@ public sealed class StartupViewModelTests : IDisposable
     }
 
     [Fact]
-    public void AServiceSwitchNamesTheStartTypesItSets()
+    public void AServiceHasTheBoxOfServicesAndTasksInsteadOfASwitch()
     {
-        var service = Row(Entry(StartupKind.Service, "Vendor Service"), Vendor);
-        Assert.Equal(Labels.Current.Get(Loc.Instance.Language, "serviceStart.Automatic"), service.OnText);
-        Assert.Equal(Labels.Current.Get(Loc.Instance.Language, "serviceStart.Manual"), service.OffText);
-        Assert.Equal(Loc.Instance["Startup_ServiceSwitchTip"], service.SwitchTip);
-        var run = Row(Entry(StartupKind.RunKey, "Steam"), Vendor);
-        Assert.Equal(Loc.Instance["Startup_Enabled"], run.OnText);
-        Assert.Equal(Loc.Instance["Startup_Disabled"], run.OffText);
-        Assert.Null(run.SwitchTip);
+        var service = OnPage(Entry(StartupKind.Service, "Vendor Service"), Vendor);
+        Assert.False(service.CanToggle);
+        Assert.Equal((null, null), (service.ReadOnlyState, service.ReadOnlyNote));
+        Assert.Equal([ServiceStart.Automatic, ServiceStart.AutomaticDelayed, ServiceStart.Manual, ServiceStart.Disabled], service.Service!.Options.Select(o => o.Start));
+        Assert.Equal(ServiceStart.Automatic, service.Service.Selected?.Start);
+        var run = OnPage(Entry(StartupKind.RunKey, "Steam"), Vendor);
+        Assert.True(run.CanToggle);
+        Assert.Null(run.Service);
+        // The scan only knows automatic or not; the page reads the exact start type.
+        var delayed = new StartupRow(Entry(StartupKind.Service, "Vendor Service"), Loc.Instance.Language, null!, null!) { ServicePage = NoPage.Instance };
+        delayed.SetSignature(Vendor, runsScriptHost: false, Loc.Instance.Language, start: ServiceStart.AutomaticDelayed);
+        Assert.Equal(ServiceStart.AutomaticDelayed, delayed.Service!.Selected?.Start);
+    }
+
+    /// <summary>A row as the page makes it: a service has the box with the start types.</summary>
+    private static StartupRow OnPage(StartupEntry entry, SignatureInfo signature, StartupProgram? program = null)
+    {
+        var row = new StartupRow(entry, Loc.Instance.Language, null!, null!) { ServicePage = NoPage.Instance };
+        row.SetSignature(signature, runsScriptHost: false, Loc.Instance.Language, program: program);
+        return row;
+    }
+
+    private sealed class NoPage : IServiceStartPage
+    {
+        public static readonly NoPage Instance = new();
+        public Task<bool> ChangeStartAsync(ServiceRowVm row, ServiceStart start) => throw new InvalidOperationException("nothing is changed here");
     }
 
     [Fact]
@@ -331,9 +350,9 @@ public sealed class StartupViewModelTests : IDisposable
         Assert.Equal((Loc.Instance["Startup_Disabled"], Loc.Instance["Startup_ReadOnly"]), (off.ReadOnlyState, off.ReadOnlyNote));
         Assert.Equal(Loc.Instance["Startup_ReadOnlyTip"], off.ReadOnlyTip);
         Assert.Equal(Loc.Instance["Startup_Enabled"], WindowsTask(enabled: true).ReadOnlyState);
-        // A Windows service the catalog keeps read-only: its start type.
-        var dhcp = Row(Entry(StartupKind.Service, "Dhcp"), Microsoft);
-        Assert.Equal((false, Labels.Current.Get(Loc.Instance.Language, "serviceStart.Automatic")), (dhcp.CanToggle, dhcp.ReadOnlyState));
+        // A Windows service the catalog keeps read-only: the box with its start type, locked.
+        var dhcp = OnPage(Entry(StartupKind.Service, "Dhcp"), Microsoft);
+        Assert.Equal((false, null, true, ServiceStart.Automatic), (dhcp.CanToggle, dhcp.ReadOnlyState, dhcp.Service!.IsLocked, dhcp.Service.Selected!.Start));
         var driver = Row(Entry(StartupKind.Driver, "Vendor Driver", enabled: null), Vendor);
         Assert.Equal((null, Loc.Instance["Startup_ReadOnly"]), (driver.ReadOnlyState, driver.ReadOnlyNote));
         // A row with a switch needs neither.
@@ -343,7 +362,7 @@ public sealed class StartupViewModelTests : IDisposable
 
     /// <summary>
     /// Removing a program redirect is an Expert change: without Expert mode the row says so instead of showing a switch
-    /// that leads to a refusal, and the switch appears once Expert mode is on. A service of another vendor has its switch
+    /// that leads to a refusal, and the switch appears once Expert mode is on. A service of another vendor has its box
     /// without Expert mode, as on Services &amp; tasks.
     /// </summary>
     [Fact]
@@ -362,9 +381,9 @@ public sealed class StartupViewModelTests : IDisposable
         Assert.False(row.CanToggle);
         Assert.True(new StartupRow(entry, Loc.Instance.Language, null!, null!, expertMode: true).CanToggle);
 
-        var service = Row(Entry(StartupKind.Service, "Vendor Service"), Vendor);
+        var service = OnPage(Entry(StartupKind.Service, "Vendor Service"), Vendor);
         Assert.False(service.NeedsExpertMode);
-        Assert.True(service.CanToggle);
+        Assert.False(service.Service!.IsLocked);
     }
 
     /// <summary>A program redirect (IFEO Debugger value): removing it is an Expert change.</summary>
@@ -542,6 +561,99 @@ public sealed class StartupViewModelTests : IDisposable
         vm.ShowRows([Row(Entry(StartupKind.RunKey, "Epic"), Vendor), twinkle, Row(Entry(StartupKind.RunKey, "Discord"), Vendor)]);
         Assert.Equal(["Discord", "Epic", "Twinkle Tray"], vm.Rows.Select(r => r.DisplayName));
     }
+
+    private static StartupProgram Known(StartupAdvice advice, bool signed = true) => new()
+    {
+        Id = "x", Name = "Steam", Publisher = signed ? "^Valve Corp\\.$" : null, File = "^steam\\.exe$", Advice = advice,
+        WhatEn = "Opens the Steam window.", WhatDe = "Öffnet das Steam-Fenster.", OffEn = "Nothing is missing.", OffDe = "Es fehlt nichts.",
+    };
+
+    /// <summary>A known program says what it does and what is missing while it is off; the advice has words and a tooltip.</summary>
+    [Fact]
+    public void AKnownProgramSaysWhatItDoesAndWhetherItCanGo()
+    {
+        var row = OnPage(Entry(StartupKind.RunKey, "Steam"), Vendor, Known(StartupAdvice.CanBeOff));
+        Assert.Equal("Opens the Steam window. " + Loc.Instance.Format("Startup_WhenOff", "Nothing is missing."), row.AboutText);
+        Assert.Equal(StartupAdvice.CanBeOff, row.Advice!.Level);
+        Assert.NotEqual(row.Advice.Text, row.Advice.Tip);
+        Assert.False(row.IsUnknown);
+        // RunOnce runs one last step of an installation: what is missing without the program says nothing about it.
+        var once = OnPage(Entry(StartupKind.RunOnce, "Steam"), Vendor, Known(StartupAdvice.CanBeOff));
+        Assert.Equal(("Opens the Steam window.", null), (once.AboutText, once.Advice));
+    }
+
+    /// <summary>A file without a signature can carry any name: the text says so, and no advice stands beside the warning.</summary>
+    [Fact]
+    public void AnUnsignedKnownProgramHasNoAdvice()
+    {
+        var row = OnPage(Entry(StartupKind.RunKey, "Steam"), Unsigned, Known(StartupAdvice.CanBeOff, signed: false));
+        Assert.StartsWith(Loc.Instance.Format("Startup_IfReally", "Steam", "Opens the Steam window."), row.AboutText, StringComparison.Ordinal);
+        Assert.Null(row.Advice);
+        Assert.False(row.IsUnknown);
+    }
+
+    /// <summary>Unknown programs offer a web search with the file's name and the publisher; Windows' own entries and other places do not.</summary>
+    [Fact]
+    public void AnUnknownProgramOffersAWebSearch()
+    {
+        var row = OnPage(Entry(StartupKind.RunKey, "Tool"), Vendor);
+        Assert.Equal((true, null), (row.IsUnknown, row.AboutText));
+        Assert.Equal("Tool.exe Valve Corp.", row.SearchWords);
+        Assert.Contains(row.SearchWords, row.SearchTip, StringComparison.Ordinal);
+        Assert.Equal("Tool.exe", OnPage(Entry(StartupKind.RunKey, "Tool"), Unsigned).SearchWords);
+        // Not the whole command or folder: they can hold the user's name.
+        Assert.DoesNotContain("Programs", row.SearchWords, StringComparison.Ordinal);
+        Assert.Equal("https://duckduckgo.com/?q=Tool.exe%20A%26B", StartupEntryActions.SearchAddress("Tool.exe A&B"));
+
+        Assert.False(OnPage(Entry(StartupKind.RunKey, "OneDrive"), Microsoft).IsUnknown);
+        Assert.False(OnPage(Entry(StartupKind.Service, "Vendor Service"), Vendor).IsUnknown);
+        Assert.False(OnPage(Entry(StartupKind.ShellExtension, "Archive Menu"), Vendor).IsUnknown);
+    }
+
+    /// <summary>First what needs attention, then what can be off, your choice, unknown, and last what is better left on.</summary>
+    [Fact]
+    public void TheListStartsWithWhatCanGo()
+    {
+        var vm = new StartupViewModel(App.Host, App.Services, App.Runner);
+        vm.ShowRows([
+            OnPage(Entry(StartupKind.RunKey, "A better on"), Vendor, Known(StartupAdvice.BetterOn)),
+            OnPage(Entry(StartupKind.RunKey, "B unknown"), Vendor),
+            OnPage(Entry(StartupKind.RunKey, "C choice"), Vendor, Known(StartupAdvice.YourChoice)),
+            OnPage(Entry(StartupKind.RunKey, "D can go"), Vendor, Known(StartupAdvice.CanBeOff)),
+            OnPage(Entry(StartupKind.RunKey, "E unsigned"), Unsigned),
+        ]);
+        Assert.Equal(["E unsigned", "D can go", "C choice", "B unknown", "A better on"], vm.Rows.Select(r => r.Name));
+        // The search finds what a program does as well.
+        vm.Search = "steam window";
+        Assert.Equal(["D can go", "C choice", "A better on"], vm.Rows.Select(r => r.Name));
+    }
+
+    /// <summary>
+    /// The start type chosen in the box of a service: confirmed and saved like on Services &amp; tasks, under the same
+    /// change, so either page takes the other's back. The service stays on the tab once it no longer starts with Windows.
+    /// </summary>
+    [Fact]
+    public void TheBoxOfAServiceMakesTheChangeOfServicesAndTasks() => SingleThread.Run(async () =>
+    {
+        const string name = "TuneroTestVendorUpdater";
+        App.Pc.Services.Start[name] = ServiceStart.Automatic;
+        RegistryValue.Write(App.Pc.Registry, Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\{name}", "ImagePath", "expandString", @"C:\Program Files\Vendor\updater.exe");
+        RegistryValue.Write(App.Pc.Registry, Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\{name}", "Start", "dword", "2");
+        RegistryValue.Write(App.Pc.Registry, Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\{name}", "Type", "dword", "16");
+        var vm = new StartupViewModel(App.Host, App.Services, App.Runner)
+        {
+            VerifySignature = _ => Vendor,
+            ReadBootTimes = () => BootTimes.NotReadable,
+            ReadEntries = scanner => scanner.AnyService(name) is { } entry ? [entry] : [],
+        };
+        vm.SelectedTab = (int)StartupTab.Services;
+        await vm.EnsureLoadedAsync();
+        await SingleThread.Until(() => vm.Rows.Any(r => r.Service is not null), "the service's box");
+
+        Assert.True(await vm.ChangeStartAsync(vm.Rows.Single().Service!, ServiceStart.Manual));
+        Assert.Equal(ServiceStart.Manual, App.Pc.Services.Start[name]);
+        Assert.Equal("Automatic", App.Services.Store.Get(Optimizer.Core.Services.ServiceManager.ChangeId(name))!.Entries.Single().Original.Data);
+    });
 
     /// <summary>
     /// Every tag says what it means in its tooltip, and the line under the summary explains what needs attention means,

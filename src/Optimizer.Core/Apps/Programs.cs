@@ -9,6 +9,7 @@ namespace Optimizer.Core.Apps;
 /// A desktop program from the Windows uninstall list (what Settings > Apps > Installed apps shows). The quiet command,
 /// install folder and icon come from the same key and are only read for a quiet uninstall and the leftover scan.
 /// </summary>
+/// <param name="NoRemove">Its maker offers no uninstall on purpose (Settings turns the button off).</param>
 public sealed record DesktopProgram(
     string Name,
     string? Publisher,
@@ -22,7 +23,8 @@ public sealed record DesktopProgram(
     string? QuietUninstallString = null,
     string? InstallLocation = null,
     string? DisplayIcon = null,
-    bool SystemComponent = false)
+    bool SystemComponent = false,
+    bool NoRemove = false)
 {
     public bool CanUninstall => ProductCode is not null || !string.IsNullOrWhiteSpace(UninstallString);
 }
@@ -92,16 +94,25 @@ public static class Programs
             app.GetValue("QuietUninstallString", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames) as string,
             app.GetValue("InstallLocation", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames) as string,
             app.GetValue("DisplayIcon", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames) as string,
-            component);
+            component, app.GetValue("NoRemove") is int no && no == 1);
+    }
+
+    /// <summary>The program's own key in an uninstall list; null for anything that is not exactly one key below such a list.</summary>
+    internal static (Hive Hive, string Path)? EntryKey(DesktopProgram p)
+    {
+        foreach (var (root, hive, list) in new[] { (@"HKLM\", Hive.Machine, Uninstall), (@"HKLM\", Hive.Machine, Uninstall32), (@"HKCU\", Hive.User, Uninstall) })
+        {
+            var prefix = $@"{root}{list}\";
+            if (p.RegistryKey.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && p.RegistryKey[prefix.Length..] is { Length: > 0 } sub && !sub.Contains('\\'))
+                return (hive, p.RegistryKey[root.Length..]);
+        }
+        return null;
     }
 
     /// <summary>True while the program's uninstall key still exists (the uninstaller has not finished or was cancelled).</summary>
     public static bool StillListed(IRegistryRoots registry, DesktopProgram p)
     {
-        var (hive, path) = p.RegistryKey.StartsWith(@"HKLM\", StringComparison.OrdinalIgnoreCase) ? (Hive.Machine, p.RegistryKey[5..])
-            : p.RegistryKey.StartsWith(@"HKCU\", StringComparison.OrdinalIgnoreCase) ? (Hive.User, p.RegistryKey[5..])
-            : (Hive.Machine, "");
-        if (path.Length == 0) return false;
+        if (EntryKey(p) is not var (hive, path)) return false;
         try
         {
             using var key = registry.Open(hive, path, writable: false);

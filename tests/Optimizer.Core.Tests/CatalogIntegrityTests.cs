@@ -173,6 +173,7 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
             ["notincluded.json"] = typeof(Catalog.NotIncludedCatalog), ["search.json"] = typeof(Search.SearchEngine.SearchWords), ["mediaimages.json"] = typeof(Media.MediaImageCatalog),
             ["mediapresets.json"] = typeof(Media.MediaPresetCatalog), ["games.json"] = typeof(Catalog.GameCatalog),
             ["leftovers.json"] = typeof(Catalog.LeftoverCatalog), ["terms.json"] = typeof(Docs.TermCatalog), ["symptoms.json"] = typeof(Catalog.SymptomCatalog), ["defenderexclusions.json"] = typeof(Catalog.DefenderExclusionCatalog), ["remotetools.json"] = typeof(Catalog.RemoteToolCatalog),
+            ["startupapps.json"] = typeof(Catalog.StartupProgramCatalog),
         };
         var files = Catalog.CatalogData.ResourceNames("Catalog.Data.").Select(n => n["Catalog.Data.".Length..]).Where(n => n != "labels.json").ToList();
         Assert.Equal(files.Order(), types.Keys.Order());

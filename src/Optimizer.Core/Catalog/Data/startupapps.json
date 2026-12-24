@@ -1,0 +1,2064 @@
+{
+  "_comment": "Known programs that start with Windows (Startup page): what each does in one sentence and what is missing when it is off. The patterns are regular expressions without case. publisher is the signer's name of a valid signature, file the name of the program the entry runs, task (only on some entries, which come first) the task's path. The first match wins. Without publisher the program is not signed: its file name proves nothing, so the page says 'If this is really ...' and keeps the Not signed tag. advice: canBeOff = only the automatic start is lost; yourChoice; betterOn = security, drivers, touchpad, sound, anti-cheat. anyTrigger = an updater: the off text also holds for a task that runs on a schedule (tasks named by a task pattern always count). Texts have at most 110 characters. evidence says where the certificate name was read (signers of installers usually sign the installed files too); verified false = that name was not confirmed. The sources were opened on the checked date and carry the facts; simple consequences (no messages while a chat app is closed) follow from what the program does.",
+  "checked": "2026-12-23",
+  "entries": [
+    {
+      "id": "firefox-tasks",
+      "name": "Firefox background tasks",
+      "publisher": "^(?:Mozilla Corporation)$",
+      "file": "^(?:firefox\\.exe|default-browser-agent\\.exe)$",
+      "task": "(^|\\\\)Firefox (Background Update|Default Browser Agent)",
+      "advice": "yourChoice",
+      "whatEn": "Firefox tasks that look for updates and check the default browser.",
+      "whatDe": "Aufgaben von Firefox: Updates suchen und den Standardbrowser prüfen.",
+      "offEn": "Firefox then only updates itself while it is open.",
+      "offDe": "Firefox aktualisiert sich dann nur, während es geöffnet ist.",
+      "evidence": "Signer of the vendor's installer (winget Mozilla.Firefox 162.0.2)",
+      "sources": [
+        "https://firefox-source-docs.mozilla.org/toolkit/mozapps/update/docs/BackgroundUpdates.html",
+        "https://firefox-source-docs.mozilla.org/toolkit/mozapps/defaultagent/default-browser-agent/index.html",
+        "https://www.file.net/process/default-browser-agent.exe.html"
+      ]
+    },
+    {
+      "id": "opera-update",
+      "name": "Opera auto-updater",
+      "publisher": "^(?:Opera Norway AS|Opera Software AS)$",
+      "file": "^(?:opera_autoupdate\\.exe|launcher\\.exe)$",
+      "task": "autoupdate",
+      "advice": "yourChoice",
+      "whatEn": "Keeps the Opera or Opera GX browser up to date.",
+      "whatDe": "Hält den Browser Opera oder Opera GX aktuell.",
+      "offEn": "Updates for Opera, also security fixes, can arrive later.",
+      "offDe": "Updates für Opera, auch Sicherheitsupdates, können später kommen.",
+      "evidence": "Signer of the installed file (freefixer.com, launcher.exe-312052)",
+      "sources": [
+        "https://help.opera.com/en/latest/",
+        "https://www.file.net/process/opera_autoupdate.exe.html",
+        "https://www.freefixer.com/library/file/launcher.exe-312052/"
+      ],
+      "_comment": "Only with the task name: launcher.exe also starts the browser itself."
+    },
+    {
+      "id": "nvidia-app",
+      "name": "NVIDIA App",
+      "publisher": "^(?:NVIDIA Corporation)$",
+      "file": "^(?:NVIDIA App\\.exe|nvcontainer\\.exe|NvBackend\\.exe)$",
+      "task": "(^|\\\\)(NvDriverUpdateCheckDaily|NVIDIA App SelfUpdate|NvProfileUpdater|NvBackend|NVIDIA GeForce Experience SelfUpdate)",
+      "advice": "yourChoice",
+      "whatEn": "Looks for new graphics drivers and versions of the NVIDIA App.",
+      "whatDe": "Sucht nach neuen Grafiktreibern und Versionen der NVIDIA App.",
+      "offEn": "You then have to look for new drivers yourself. Your graphics card works as before.",
+      "offDe": "Nach neuen Treibern musst du selbst suchen. Die Grafikkarte läuft wie bisher.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://ghacks.net/2016/11/07/nvidia-telemetry-tracking",
+        "https://www.nvidia.com/en-us/software/nvidia-app/",
+        "https://www.file.net/process/nvcontainer.exe.html",
+        "https://www.file.net/process/nvbackend.exe.html"
+      ],
+      "_comment": "Only with the task name: nvcontainer.exe also runs driver services that should stay. Task names NvDriverUpdateCheckDaily and NVIDIA App SelfUpdate were read on a PC, NvDriverUpdateCheckDaily and NvProfileUpdater on ghacks.net; the others are not confirmed."
+    },
+    {
+      "id": "onedrive",
+      "name": "OneDrive",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:OneDrive\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Microsoft's cloud storage: keeps files on this PC and online in sync.",
+      "whatDe": "Microsofts Cloudspeicher: gleicht Dateien auf diesem PC mit der Cloud ab.",
+      "offEn": "Files are not synced until you open OneDrive.",
+      "offDe": "Dateien werden erst abgeglichen, wenn du OneDrive öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Microsoft.OneDrive 26.218.1108.0006)",
+      "sources": [
+        "https://www.file.net/process/onedrive.exe.html",
+        "https://support.microsoft.com/en-us/office/turn-off-disable-or-uninstall-onedrive-f32a17ce-3336-40fe-9c38-6efb09f944b0"
+      ]
+    },
+    {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "publisher": "^(?:Google LLC)$",
+      "file": "^(?:GoogleDriveFS\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Google's cloud storage: shows your Drive files in File Explorer and syncs them.",
+      "whatDe": "Googles Cloudspeicher: zeigt deine Drive-Dateien im Explorer und gleicht sie ab.",
+      "offEn": "Drive files and backups wait until you open Google Drive.",
+      "offDe": "Drive-Dateien und Sicherungen warten, bis du Google Drive öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Google.GoogleDrive 135.0.1.0)",
+      "sources": [
+        "https://support.google.com/drive/answer/13470231?hl=en",
+        "https://www.file.net/process/googledrivefs.exe.html"
+      ]
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox",
+      "publisher": "^(?:Dropbox, Inc)$",
+      "file": "^(?:Dropbox\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Cloud storage: keeps your Dropbox folder in sync.",
+      "whatDe": "Cloudspeicher: gleicht deinen Dropbox-Ordner ab.",
+      "offEn": "Changes are not synced until you open Dropbox.",
+      "offDe": "Änderungen werden erst abgeglichen, wenn du Dropbox öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Dropbox.Dropbox 281.4.5455)",
+      "sources": [
+        "https://help.dropbox.com/account-settings/view-preferences",
+        "https://www.file.net/process/dropbox.exe.html"
+      ]
+    },
+    {
+      "id": "dropbox-update",
+      "name": "Dropbox Update",
+      "publisher": "^(?:Dropbox, Inc)$",
+      "file": "^(?:DropboxUpdate\\.exe)$",
+      "anyTrigger": true,
+      "advice": "yourChoice",
+      "whatEn": "Looks for new versions of Dropbox.",
+      "whatDe": "Sucht nach neuen Versionen von Dropbox.",
+      "offEn": "Dropbox updates can arrive later.",
+      "offDe": "Updates für Dropbox können später kommen.",
+      "evidence": "Signer of the installed file (freefixer.com, DropboxUpdate.exe-196365)",
+      "sources": [
+        "https://www.file.net/process/dropboxupdate.exe.html",
+        "https://www.freefixer.com/library/file/DropboxUpdate.exe-196365/"
+      ]
+    },
+    {
+      "id": "icloud",
+      "name": "iCloud",
+      "publisher": "^(?:Apple Inc\\.)$",
+      "file": "^(?:iCloudServices\\.exe|iCloudDrive\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Apple's cloud storage for Windows: iCloud Drive and other iCloud data.",
+      "whatDe": "Apples Cloudspeicher für Windows: iCloud Drive und andere iCloud-Daten.",
+      "offEn": "iCloud data on this PC is not updated until you open iCloud.",
+      "offDe": "iCloud-Daten auf diesem PC werden erst aktualisiert, wenn du iCloud öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Apple.iCloud 7.21.0.23)",
+      "sources": [
+        "https://www.file.net/process/icloudservices.exe.html",
+        "https://www.file.net/process/iclouddrive.exe.html",
+        "https://support.apple.com/guide/icloud-windows/welcome/icloud"
+      ],
+      "_comment": "The Store version is a packaged app; its startup task id was not read."
+    },
+    {
+      "id": "megasync",
+      "name": "MEGA Desktop App",
+      "publisher": "^(?:MEGA Privacy LLC)$",
+      "file": "^(?:MEGAsync\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Cloud storage from MEGA: syncs and backs up folders.",
+      "whatDe": "Cloudspeicher von MEGA: gleicht Ordner ab und sichert sie.",
+      "offEn": "Folders are not synced until you open MEGA.",
+      "offDe": "Ordner werden erst abgeglichen, wenn du MEGA öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Mega.MEGASync 7.0.1.0)",
+      "sources": [
+        "https://mega.io/desktop",
+        "https://www.file.net/process/megasync.exe.html"
+      ]
+    },
+    {
+      "id": "nextcloud",
+      "name": "Nextcloud",
+      "publisher": "^(?:Nextcloud GmbH)$",
+      "file": "^(?:nextcloud\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Syncs files between this PC and your Nextcloud server.",
+      "whatDe": "Gleicht Dateien zwischen diesem PC und deinem Nextcloud-Server ab.",
+      "offEn": "Files are not synced until you open Nextcloud.",
+      "offDe": "Dateien werden erst abgeglichen, wenn du Nextcloud öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Nextcloud.NextcloudDesktop 35.0.7)",
+      "sources": [
+        "https://docs.nextcloud.com/server/latest/user_manual/en/desktop/usage.html",
+        "https://nextcloud.com/install/",
+        "https://www.file.net/process/nextcloud.exe.html"
+      ]
+    },
+    {
+      "id": "edge-autostart",
+      "name": "Microsoft Edge",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:msedge\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Edge starts in the background so its window opens faster (startup boost).",
+      "whatDe": "Edge startet im Hintergrund, damit sein Fenster schneller aufgeht (Startverstärkung).",
+      "offEn": "Edge can take a little longer to open the first time.",
+      "offDe": "Edge braucht beim ersten Öffnen eventuell etwas länger.",
+      "evidence": "Signer read from another Edge file (MicrosoftEdgeUpdate.exe) with Get-AuthenticodeSignature",
+      "sources": [
+        "https://www.microsoft.com/en-us/edge/features/startup-boost?form=MA13FJ",
+        "https://support.microsoft.com/en-us/microsoft-edge/get-help-with-startup-boost-ebef73ed-5c72-462f-8726-512782c5e442",
+        "https://www.file.net/process/msedge.exe.html"
+      ],
+      "_comment": "Run values are named MicrosoftEdgeAutoLaunch_ plus an id (Microsoft Q&A, user reports). Edge can write the entry again; its own switch is edge://settings/system."
+    },
+    {
+      "id": "edge-update",
+      "name": "Microsoft Edge Update",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:MicrosoftEdgeUpdate\\.exe)$",
+      "anyTrigger": true,
+      "advice": "yourChoice",
+      "whatEn": "Keeps Microsoft Edge up to date.",
+      "whatDe": "Hält Microsoft Edge aktuell.",
+      "offEn": "Updates for Edge, also security fixes, can arrive later.",
+      "offDe": "Updates für Edge, auch Sicherheitsupdates, können später kommen.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://www.file.net/process/microsoftedgeupdate.exe.html"
+      ],
+      "_comment": "yourChoice by the rule for updaters; browser updates close security holes, so do not suggest turning it off."
+    },
+    {
+      "id": "google-updater",
+      "name": "Google Updater",
+      "publisher": "^(?:Google LLC|Google Inc)$",
+      "file": "^(?:updater\\.exe|GoogleUpdate\\.exe)$",
+      "anyTrigger": true,
+      "advice": "yourChoice",
+      "whatEn": "Keeps Chrome and other Google programs up to date.",
+      "whatDe": "Hält Chrome und andere Programme von Google aktuell.",
+      "offEn": "Updates for Chrome, also security fixes, can arrive later.",
+      "offDe": "Updates für Chrome, auch Sicherheitsupdates, können später kommen.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://chromium.googlesource.com/chromium/src/+/main/docs/updater/functional_spec.md",
+        "https://support.google.com/chrome/answer/95414?hl=en",
+        "https://www.file.net/process/googleupdate.exe.html"
+      ],
+      "_comment": "updater.exe is a common name: it only counts together with the publisher."
+    },
+    {
+      "id": "chrome-autostart",
+      "name": "Google Chrome",
+      "publisher": "^(?:Google LLC)$",
+      "file": "^(?:chrome\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "The Chrome browser, started together with Windows.",
+      "whatDe": "Der Browser Chrome, der zusammen mit Windows startet.",
+      "offEn": "Chrome only starts when you open it.",
+      "offDe": "Chrome startet erst, wenn du es öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://www.file.net/process/chrome.exe.html"
+      ],
+      "_comment": "Web apps from Chrome that are set to start at sign-in use the same program: those only start when opened. No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "firefox-autostart",
+      "name": "Mozilla Firefox",
+      "publisher": "^(?:Mozilla Corporation)$",
+      "file": "^(?:firefox\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "The Firefox browser, started together with Windows.",
+      "whatDe": "Der Browser Firefox, der zusammen mit Windows startet.",
+      "offEn": "Firefox only starts when you open it.",
+      "offDe": "Firefox startet erst, wenn du es öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Mozilla.Firefox 162.0.2)",
+      "sources": [
+        "https://firefox-admin-docs.mozilla.org/reference/policies/disablelaunchonlogin/"
+      ],
+      "_comment": "Check firefox-tasks first: the tasks can start firefox.exe too."
+    },
+    {
+      "id": "brave-update",
+      "name": "Brave Update",
+      "publisher": "^(?:Brave Software, Inc\\.)$",
+      "file": "^(?:BraveUpdate\\.exe)$",
+      "anyTrigger": true,
+      "advice": "yourChoice",
+      "whatEn": "Keeps the Brave browser up to date.",
+      "whatDe": "Hält den Browser Brave aktuell.",
+      "offEn": "Updates for Brave, also security fixes, can arrive later.",
+      "offDe": "Updates für Brave, auch Sicherheitsupdates, können später kommen.",
+      "evidence": "Signer of the installed file (freefixer.com, BraveUpdate.exe-289389)",
+      "sources": [
+        "https://www.file.net/process/braveupdate.exe.html",
+        "https://www.freefixer.com/library/file/BraveUpdate.exe-289389/"
+      ],
+      "_comment": "yourChoice by the rule for updaters; browser updates close security holes, so do not suggest turning it off."
+    },
+    {
+      "id": "java-update",
+      "name": "Java Update Scheduler",
+      "publisher": "^(?:Oracle America, Inc\\.)$",
+      "file": "^(?:jusched\\.exe)$",
+      "anyTrigger": true,
+      "advice": "yourChoice",
+      "whatEn": "Looks for new versions of Java from time to time.",
+      "whatDe": "Sucht von Zeit zu Zeit nach neuen Versionen von Java.",
+      "offEn": "You then have to look for Java updates yourself.",
+      "offDe": "Nach Updates für Java musst du dann selbst suchen.",
+      "evidence": "Signer of the installed file (freefixer.com, jusched.exe-220721)",
+      "sources": [
+        "https://docs.oracle.com/javase/8/docs/technotes/guides/install/windows_install_faq.html",
+        "https://www.file.net/process/jusched.exe.html",
+        "https://www.freefixer.com/library/file/jusched.exe-220721/"
+      ]
+    },
+    {
+      "id": "adobe-arm",
+      "name": "Adobe Acrobat Update",
+      "publisher": "^(?:Adobe Inc\\.|Adobe Systems, Incorporated)$",
+      "file": "^(?:AdobeARM\\.exe)$",
+      "anyTrigger": true,
+      "advice": "yourChoice",
+      "whatEn": "Looks for new versions of Adobe Acrobat and Acrobat Reader.",
+      "whatDe": "Sucht nach neuen Versionen von Adobe Acrobat und Acrobat Reader.",
+      "offEn": "Updates for Acrobat, also security fixes, can arrive later.",
+      "offDe": "Updates für Acrobat, auch Sicherheitsupdates, können später kommen.",
+      "evidence": "Signer of the installed file (freefixer.com, AdobeARM.exe-296598)",
+      "sources": [
+        "https://windowsreport.com/adobearm-exe/",
+        "https://community.adobe.com/questions-12/adobe-reader-update-scheduled-task-is-this-normal-1506042",
+        "https://www.freefixer.com/library/file/AdobeARM.exe-296598/"
+      ]
+    },
+    {
+      "id": "adobe-cc",
+      "name": "Adobe Creative Cloud",
+      "publisher": "^(?:Adobe Inc\\.)$",
+      "file": "^(?:Creative Cloud\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Adobe's app for installing and updating Photoshop and other Adobe programs.",
+      "whatDe": "Adobes App zum Installieren und Aktualisieren von Photoshop und anderen Programmen.",
+      "offEn": "Cloud files, fonts and updates can wait until you open an Adobe program.",
+      "offDe": "Cloud-Dateien, Schriften und Updates warten eventuell, bis du ein Adobe-Programm öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Adobe.CreativeCloud 6.11.1.1.9)",
+      "sources": [
+        "https://www.file.net/process/creative%20cloud.exe.html",
+        "https://helpdeskgeek.com/what-is-ccxprocess-exe-and-should-you-remove-it/"
+      ]
+    },
+    {
+      "id": "adobe-ccx",
+      "name": "Adobe CCXProcess",
+      "publisher": "^(?:Adobe Inc\\.|Adobe Systems Incorporated)$",
+      "file": "^(?:CCXProcess\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Adobe helper that supplies tutorials and templates to Adobe programs.",
+      "whatDe": "Helfer von Adobe, der Programmen Anleitungen und Vorlagen liefert.",
+      "offEn": "Tutorials and templates can be missing in Adobe's start screens.",
+      "offDe": "Anleitungen und Vorlagen können auf den Startseiten der Adobe-Programme fehlen.",
+      "evidence": "Signer of the installed file (freefixer.com, CCXProcess.exe-308317)",
+      "sources": [
+        "https://helpdeskgeek.com/what-is-ccxprocess-exe-and-should-you-remove-it/",
+        "https://www.file.net/process/ccxprocess.exe.html",
+        "https://www.freefixer.com/library/file/CCXProcess.exe-308317/"
+      ]
+    },
+    {
+      "id": "adobe-acrotray",
+      "name": "Adobe AcroTray",
+      "publisher": "^(?:Adobe Inc\\.)$",
+      "file": "^(?:acrotray\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Acrobat helper for creating PDF files from other programs.",
+      "whatDe": "Helfer von Acrobat, mit dem andere Programme PDF-Dateien erstellen.",
+      "offEn": "Nothing for most people: Acrobat starts it when you create a PDF.",
+      "offDe": "Meist nichts: Acrobat startet ihn, wenn du eine PDF-Datei erstellst.",
+      "evidence": "itechtics.com names Adobe Inc. as signer",
+      "sources": [
+        "https://www.itechtics.com/acrotray",
+        "https://www.file.net/process/acrotray.exe.html"
+      ]
+    },
+    {
+      "id": "adobe-genuine",
+      "name": "Adobe Genuine Service",
+      "publisher": "^(?:Adobe Inc\\.|Adobe Systems Incorporated)$",
+      "file": "^(?:AGCInvokerUtility\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Adobe's check that installed Adobe programs are genuine.",
+      "whatDe": "Adobes Prüfung, ob installierte Adobe-Programme echt sind.",
+      "offEn": "The check then does not start on its own at sign-in.",
+      "offDe": "Die Prüfung startet dann nicht mehr von selbst bei der Anmeldung.",
+      "evidence": "Signer of the installed file (freefixer.com, AGCInvokerUtility.exe-296600)",
+      "sources": [
+        "https://www.file.net/process/agcinvokerutility.exe.html",
+        "https://community.adobe.com/questions-712/adobe-gc-invoker-utility-1063333",
+        "https://www.freefixer.com/library/file/AGCInvokerUtility.exe-296600/"
+      ]
+    },
+    {
+      "id": "itunes-helper",
+      "name": "iTunes Helper",
+      "publisher": "^(?:Apple Inc\\.)$",
+      "file": "^(?:iTunesHelper\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "iTunes helper that waits for a connected iPhone or iPod.",
+      "whatDe": "Helfer von iTunes, der auf ein angeschlossenes iPhone oder einen iPod wartet.",
+      "offEn": "iTunes may not react when you connect a device. Open it by hand then.",
+      "offDe": "iTunes reagiert eventuell nicht auf ein angeschlossenes Gerät. Öffne es dann selbst.",
+      "evidence": "Signer of the installed file (freefixer.com, iTunesHelper.exe-311165)",
+      "sources": [
+        "https://support.apple.com/en-us/102018",
+        "https://www.file.net/process/ituneshelper.exe.html",
+        "https://www.freefixer.com/library/file/iTunesHelper.exe-311165/"
+      ]
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "publisher": "^(?:Discord Inc\\.)$",
+      "file": "^(?:Discord\\.exe|Update\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Voice and text chat, popular with gamers.",
+      "whatDe": "Sprach- und Textchat, vor allem unter Spielern beliebt.",
+      "offEn": "You are offline and get no messages until you open Discord.",
+      "offDe": "Du bist offline und bekommst keine Nachrichten, bis du Discord öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://support.discord.com/hc/en-us/articles/211339918-How-do-I-disable-auto-start-on-launch",
+        "https://www.file.net/process/discord.exe.html",
+        "https://www.freefixer.com/library/file/Update.exe-304227/"
+      ]
+    },
+    {
+      "id": "teams",
+      "name": "Microsoft Teams",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:ms-teams\\.exe|msteams_autostarter\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Microsoft's app for chats, calls and meetings.",
+      "whatDe": "Microsofts App für Chats, Anrufe und Besprechungen.",
+      "offEn": "No messages or calls until you open Teams.",
+      "offDe": "Keine Nachrichten und Anrufe, bis du Teams öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Microsoft.Teams 26334.1708.5530.6563)",
+      "sources": [
+        "https://support.microsoft.com/en-us/office/change-settings-in-microsoft-teams-b506e8f1-1a96-4cf1-8c6b-b6ed4f424bc7",
+        "https://www.file.net/process/ms-teams.exe.html"
+      ],
+      "_comment": "msteams_autostarter.exe and the startup task were read from the package manifest."
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "publisher": "^(?:Slack Technologies, LLC|Slack Technologies, Inc\\.)$",
+      "file": "^(?:slack\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Work chat for teams.",
+      "whatDe": "Chat für Teams bei der Arbeit.",
+      "offEn": "No messages until you open Slack.",
+      "offDe": "Keine Nachrichten, bis du Slack öffnest.",
+      "evidence": "Signer of the vendor's installer (winget SlackTechnologies.Slack 4.53.304)",
+      "sources": [
+        "https://www.file.net/process/slack.exe.html"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "publisher": "^(?:WhatsApp LLC)$",
+      "file": "^(?:WhatsApp\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "WhatsApp for the PC: messages and calls.",
+      "whatDe": "WhatsApp für den PC: Nachrichten und Anrufe.",
+      "offEn": "No messages on this PC until you open WhatsApp. Your phone still gets them.",
+      "offDe": "Am PC kommen keine Nachrichten, bis du WhatsApp öffnest. Am Handy schon.",
+      "evidence": "Signer of the installed file (freefixer.com, WhatsApp.exe-313078)",
+      "sources": [
+        "https://www.file.net/process/whatsapp.exe.html",
+        "https://www.freefixer.com/library/file/WhatsApp.exe-313078/"
+      ],
+      "_comment": "The signature is from the older version outside the Store; today's Store app is matched by its package family name. No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "publisher": "^(?:Telegram FZ-LLC)$",
+      "file": "^(?:Telegram\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Telegram for the PC: messages and calls.",
+      "whatDe": "Telegram für den PC: Nachrichten und Anrufe.",
+      "offEn": "No messages on this PC until you open Telegram.",
+      "offDe": "Am PC kommen keine Nachrichten, bis du Telegram öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Telegram.TelegramDesktop 7.5.4)",
+      "sources": [
+        "https://geekrewind.com/how-to-turn-launch-telegram-when-system-starts-on-or-off-in-windows-11/",
+        "https://www.file.net/process/telegram.exe.html"
+      ]
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "publisher": "^(?:Signal Messenger, LLC|Signal \\(Quiet Riddle Ventures, LLC\\))$",
+      "file": "^(?:Signal\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Encrypted messenger, linked to Signal on your phone.",
+      "whatDe": "Verschlüsselter Messenger, verbunden mit Signal auf deinem Handy.",
+      "offEn": "No messages on this PC until you open Signal.",
+      "offDe": "Am PC kommen keine Nachrichten, bis du Signal öffnest.",
+      "evidence": "Signer of the vendor's installer (winget OpenWhisperSystems.Signal 8.39.3)",
+      "sources": [
+        "https://support.signal.org/hc/en-us/articles/360008216551-Installing-Signal",
+        "https://www.file.net/process/signal.exe.html"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom",
+      "publisher": "^(?:Zoom Communications, Inc\\.|Zoom Video Communications, Inc\\.)$",
+      "file": "^(?:Zoom\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "App for video meetings.",
+      "whatDe": "App für Videokonferenzen.",
+      "offEn": "Meetings still work. Chat messages wait until you open Zoom.",
+      "offDe": "Besprechungen gehen weiterhin. Chatnachrichten warten, bis du Zoom öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Zoom.Zoom 7.3.55624)",
+      "sources": [
+        "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0065336",
+        "https://www.file.net/process/zoom.exe.html"
+      ]
+    },
+    {
+      "id": "viber",
+      "name": "Viber",
+      "publisher": "^(?:Viber Media S\\.(a|à) r\\.l\\.)$",
+      "file": "^(?:Viber\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Viber for the PC: messages and calls.",
+      "whatDe": "Viber für den PC: Nachrichten und Anrufe.",
+      "offEn": "No messages on this PC until you open Viber.",
+      "offDe": "Am PC kommen keine Nachrichten, bis du Viber öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Rakuten.Viber 29.11.0.0)",
+      "sources": [
+        "https://www.file.net/process/viber.exe.html"
+      ]
+    },
+    {
+      "id": "teamspeak",
+      "name": "TeamSpeak",
+      "publisher": "^(?:TeamSpeak Systems GmbH)$",
+      "file": "^(?:ts3client_win64\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Voice chat for games.",
+      "whatDe": "Sprachchat für Spiele.",
+      "offEn": "You are not connected until you open TeamSpeak.",
+      "offDe": "Du bist nicht verbunden, bis du TeamSpeak öffnest.",
+      "evidence": "Signer of the vendor's installer (winget TeamSpeakSystems.TeamSpeakClient 3.6.2)",
+      "sources": [
+        "https://www.teamspeak.com/en/",
+        "https://community.teamspeak.com/t/autostart-with-windows/3223",
+        "https://www.file.net/process/ts3client_win64.exe.html"
+      ],
+      "_comment": "Usually only starts with Windows when someone put it into the Startup folder. The exe of TeamSpeak 6 was not confirmed and is left out."
+    },
+    {
+      "id": "phone-link",
+      "name": "Phone Link",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:PhoneExperienceHost\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Shows messages, calls and photos from your phone on the PC.",
+      "whatDe": "Zeigt Nachrichten, Anrufe und Fotos deines Handys am PC.",
+      "offEn": "No phone notifications on the PC until you open Phone Link.",
+      "offDe": "Keine Handy-Benachrichtigungen am PC, bis du Smartphone-Link öffnest.",
+      "evidence": "Package family name from the Store catalog belongs to Microsoft",
+      "sources": [
+        "https://techcommunity.microsoft.com/discussions/windows11/phone-link-disable-at-start-up/4048347",
+        "https://www.file.net/process/phoneexperiencehost.exe.html"
+      ],
+      "_comment": "German name of the app: Smartphone-Link."
+    },
+    {
+      "id": "copilot",
+      "name": "Microsoft Copilot",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:Copilot\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Microsoft's AI assistant as an app.",
+      "whatDe": "Microsofts KI-Assistent als App.",
+      "offEn": "Copilot only runs after you open it.",
+      "offDe": "Copilot läuft erst, wenn du es öffnest.",
+      "evidence": "Package family name from the Store catalog belongs to Microsoft",
+      "sources": [
+        "https://learn.microsoft.com/en-us/answers/questions/5995086/copilot-lauches-itself-automatically-without-reque",
+        "https://www.file.net/process/copilot.exe.html"
+      ]
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "publisher": "^(?:Valve Corp\\.|Valve)$",
+      "file": "^(?:steam\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Valve's game store and launcher.",
+      "whatDe": "Valves Spieleshop und Launcher.",
+      "offEn": "Games and updates wait until you open Steam. Friends see you offline.",
+      "offDe": "Spiele und Updates warten, bis du Steam öffnest. Freunde sehen dich offline.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://support.sega.com/hc/en-gb/articles/201556611-Disable-Steam-from-running-at-start-up",
+        "https://store.steampowered.com/about/",
+        "https://www.file.net/process/steam.exe.html"
+      ]
+    },
+    {
+      "id": "epic",
+      "name": "Epic Games Launcher",
+      "publisher": "^(?:Epic Games Inc\\.)$",
+      "file": "^(?:EpicGamesLauncher\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Epic's game store and launcher, needed for games such as Fortnite.",
+      "whatDe": "Epics Spieleshop und Launcher, nötig für Spiele wie Fortnite.",
+      "offEn": "Games and updates wait until you open the launcher.",
+      "offDe": "Spiele und Updates warten, bis du den Launcher öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://www.file.net/process/epicgameslauncher.exe.html"
+      ],
+      "_comment": "Epic's own support page on this (how-to-stop-the-epic-games-launcher-from-running-on-pc-startup) refused automated access and is therefore not cited."
+    },
+    {
+      "id": "ea-app",
+      "name": "EA app",
+      "publisher": "^(?:Electronic Arts, Inc\\.)$",
+      "file": "^(?:EALauncher\\.exe|EADesktop\\.exe|Origin\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "EA's launcher, needed for EA games.",
+      "whatDe": "EAs Launcher, nötig für Spiele von EA.",
+      "offEn": "Games and updates wait until you open the EA app.",
+      "offDe": "Spiele und Updates warten, bis du die EA app öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://www.ea.com/ea-app",
+        "https://www.file.net/process/eadesktop.exe.html",
+        "https://www.file.net/process/origin.exe.html",
+        "https://www.freefixer.com/library/file/Origin.exe-303549/"
+      ],
+      "_comment": "The Run value is called EADM and starts EALauncher.exe."
+    },
+    {
+      "id": "gog-galaxy",
+      "name": "GOG Galaxy",
+      "publisher": "^(?:GOG\\s+Sp\\. z o\\.o\\.?)$",
+      "file": "^(?:GalaxyClient\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Launcher of the GOG game store.",
+      "whatDe": "Launcher des Spieleshops GOG.",
+      "offEn": "Games and updates wait until you open GOG Galaxy.",
+      "offDe": "Spiele und Updates warten, bis du GOG Galaxy öffnest.",
+      "evidence": "Signer of the vendor's installer (winget GOG.Galaxy 2.1.10.56)",
+      "sources": [
+        "https://www.gog.com/forum/general/how_to_properly_prevent_gog_galaxy_from_running_on_startup/page1",
+        "https://www.file.net/process/galaxyclient.exe.html",
+        "https://www.freefixer.com/library/file/GalaxyClient.exe-277334/"
+      ]
+    },
+    {
+      "id": "battle-net",
+      "name": "Battle.net",
+      "publisher": "^(?:Blizzard Entertainment, Inc\\.)$",
+      "file": "^(?:Battle\\.net\\.exe|Battle\\.net Launcher\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Launcher for games from Blizzard and Activision.",
+      "whatDe": "Launcher für Spiele von Blizzard und Activision.",
+      "offEn": "Games and updates wait until you open Battle.net.",
+      "offDe": "Spiele und Updates warten, bis du Battle.net öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Blizzard.BattleNet 2.0.0.4232)",
+      "sources": [
+        "https://www.file.net/process/battle.net.exe.html",
+        "https://www.freefixer.com/library/file/Battle.net.exe-158943/",
+        "https://www.file.net/process/battle.net%20launcher.exe.html"
+      ]
+    },
+    {
+      "id": "ubisoft-connect",
+      "name": "Ubisoft Connect",
+      "publisher": "^(?:UBISOFT ENTERTAINMENT INC\\.)$",
+      "file": "^(?:upc\\.exe|UbisoftConnect\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Ubisoft's launcher, needed for Ubisoft games.",
+      "whatDe": "Ubisofts Launcher, nötig für Spiele von Ubisoft.",
+      "offEn": "Games and updates wait until you open Ubisoft Connect.",
+      "offDe": "Spiele und Updates warten, bis du Ubisoft Connect öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://www.ubisoft.com/en-us/ubisoft-connect",
+        "https://www.file.net/process/upc.exe.html",
+        "https://www.file.net/process/ubisoftconnect.exe.html"
+      ],
+      "_comment": "Also the task Ubisoft\\Ubisoft Connect Background Update, which starts upc.exe."
+    },
+    {
+      "id": "riot-client",
+      "name": "Riot Client",
+      "publisher": "^(?:Riot Games, Inc\\.)$",
+      "file": "^(?:RiotClientServices\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Launcher for League of Legends, VALORANT and other Riot games.",
+      "whatDe": "Launcher für League of Legends, VALORANT und andere Spiele von Riot.",
+      "offEn": "Games and updates wait until you open the Riot Client.",
+      "offDe": "Spiele und Updates warten, bis du den Riot Client öffnest.",
+      "evidence": "Signer of the vendor's installer (winget RiotGames.LeagueOfLegends.EUW 143.0.0.2321459)",
+      "sources": [
+        "https://www.file.net/process/riotclientservices.exe.html"
+      ]
+    },
+    {
+      "id": "riot-vanguard",
+      "name": "Riot Vanguard",
+      "publisher": "^(?:Riot Games, Inc\\.)$",
+      "file": "^(?:vgtray\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Tray icon of Vanguard, the anti-cheat of VALORANT and League of Legends.",
+      "whatDe": "Symbol von Vanguard, dem Cheatschutz von VALORANT und League of Legends.",
+      "offEn": "The icon with Vanguard's status is missing. Vanguard itself is not turned off by this.",
+      "offDe": "Das Symbol mit dem Status fehlt. Vanguard selbst schaltest du damit nicht ab.",
+      "evidence": "Signer of the installed file (freefixer.com, vgtray.exe-300443)",
+      "sources": [
+        "https://support.riotgames.com/en-us/riot/performance/what-is-vanguard",
+        "https://blog.gridinsoft.com/vgtray-exe/",
+        "https://www.freefixer.com/library/file/vgtray.exe-300443/"
+      ],
+      "_comment": "Since June 2026 Riot offers an on-demand mode on supported PCs, in which the driver no longer starts with Windows (riotgames.com/en/news/vanguard-on-demand)."
+    },
+    {
+      "id": "overwolf",
+      "name": "Overwolf",
+      "publisher": "^(?:Overwolf Ltd)$",
+      "file": "^(?:OverwolfLauncher\\.exe|Overwolf\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Platform for apps and overlays that run on top of games.",
+      "whatDe": "Plattform für Apps und Overlays, die über Spielen laufen.",
+      "offEn": "Overwolf apps do not appear in games until you open Overwolf.",
+      "offDe": "Overwolf-Apps erscheinen erst in Spielen, wenn du Overwolf öffnest.",
+      "evidence": "Signer of the installed file (freefixer.com, OverwolfLauncher.exe-205407)",
+      "sources": [
+        "https://ideas.overwolf.com/ideas/OWPLAT-I-27",
+        "https://www.overwolf.com/",
+        "https://www.file.net/process/overwolflauncher.exe.html",
+        "https://www.freefixer.com/library/file/OverwolfLauncher.exe-205407/"
+      ]
+    },
+    {
+      "id": "medal",
+      "name": "Medal",
+      "publisher": "^(?:Medal B\\.V\\.)$",
+      "file": "^(?:Medal\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Records clips of your games.",
+      "whatDe": "Nimmt Clips aus deinen Spielen auf.",
+      "offEn": "Clips are only recorded once you open Medal.",
+      "offDe": "Clips werden erst aufgenommen, wenn du Medal öffnest.",
+      "evidence": "Signer of the vendor's download (https://install.medal.tv)",
+      "sources": [
+        "https://medal.tv/",
+        "https://www.file.net/process/medal.exe.html"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "xbox-app",
+      "name": "Xbox",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:XboxPcTray\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Tray icon of the Xbox app for PC games and Game Pass.",
+      "whatDe": "Symbol der Xbox-App für PC-Spiele und den Game Pass.",
+      "offEn": "The Xbox app only runs after you open it.",
+      "offDe": "Die Xbox-App läuft erst, wenn du sie öffnest.",
+      "evidence": "Package manifest: Microsoft.GamingApp",
+      "sources": [
+        "https://www.xbox.com/en-us/apps/xbox-app-on-pc"
+      ],
+      "_comment": "Exe name and startup task read from the package manifest; the task is off by default."
+    },
+    {
+      "id": "wallpaper-engine",
+      "name": "Wallpaper Engine",
+      "publisher": "^(?:Kristjan Skutta)$",
+      "file": "^(?:wallpaper32\\.exe|wallpaper64\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Shows animated wallpapers on the desktop.",
+      "whatDe": "Zeigt bewegte Hintergrundbilder auf dem Desktop.",
+      "offEn": "Your normal wallpaper stays until you open Wallpaper Engine.",
+      "offDe": "Dein normales Hintergrundbild bleibt, bis du Wallpaper Engine öffnest.",
+      "evidence": "Signer of the installed file (freefixer.com, wallpaper64.exe-277195)",
+      "sources": [
+        "https://help.wallpaperengine.io/en/functionality/automaticstartup.html",
+        "https://www.wallpaperengine.io/en",
+        "https://www.file.net/process/wallpaper64.exe.html",
+        "https://www.freefixer.com/library/file/wallpaper64.exe-277195/",
+        "https://www.file.net/process/wallpaper32.exe.html"
+      ],
+      "_comment": "With high priority it starts through a Windows service instead. file.net also names Skutta Software GmbH as maker of newer versions; whether the certificate changed is not confirmed."
+    },
+    {
+      "id": "hp-scan-to-pc",
+      "name": "HP Scan to Computer",
+      "publisher": "^(?:Hewlett Packard)$",
+      "file": "^(?:ScanToPCActivationApp\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "HP printer helper for scans you start at the printer.",
+      "whatDe": "Helfer von HP-Druckern für Scans, die du am Drucker startest.",
+      "offEn": "Scanning from the printer's own buttons to the PC can stop working. Printing works.",
+      "offDe": "Scannen über die Tasten am Drucker geht eventuell nicht mehr. Drucken schon.",
+      "evidence": "Signer of the installed file (freefixer.com, ScanToPCActivationApp.exe-104303)",
+      "sources": [
+        "https://www.file.net/process/scantopcactivationapp.exe.html",
+        "https://www.freefixer.com/library/file/ScanToPCActivationApp.exe-104303/"
+      ],
+      "_comment": "The purpose (scans started at the printer) comes from HP Community answers seen only as search results; h30434.www3.hp.com refused direct access. file.net describes it differently (activation check). Newer HP software may be signed HP Inc.; not confirmed for this file."
+    },
+    {
+      "id": "hp-update",
+      "name": "HP Software Update",
+      "publisher": "^(?:Hewlett-Packard Company)$",
+      "file": "^(?:hpwuschd2\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Looks for new software and drivers for HP printers.",
+      "whatDe": "Sucht nach neuer Software und Treibern für HP-Drucker.",
+      "offEn": "You then have to look for printer updates yourself. Printing works.",
+      "offDe": "Nach Drucker-Updates musst du dann selbst suchen. Drucken geht weiterhin.",
+      "evidence": "Signer of the installed file (freefixer.com, HPWuSchd2.exe-103012)",
+      "sources": [
+        "https://www.file.net/process/hpwuschd2.exe.html",
+        "https://www.freefixer.com/library/file/HPWuSchd2.exe-103012/"
+      ]
+    },
+    {
+      "id": "hp-imaging-monitor",
+      "name": "HP Digital Imaging Monitor",
+      "publisher": "^(?:Hewlett Packard)$",
+      "file": "^(?:hpqtra08\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Tray icon of the software for older HP printers and scanners.",
+      "whatDe": "Symbol der Software für ältere Drucker und Scanner von HP.",
+      "offEn": "The icon next to the clock and its shortcuts are missing.",
+      "offDe": "Das Symbol neben der Uhr und seine Kurzbefehle fehlen.",
+      "evidence": "Signer of the installed file (freefixer.com, hpqtra08.exe-101549)",
+      "sources": [
+        "https://www.file.net/process/hpqtra08.exe.html",
+        "https://www.freefixer.com/library/file/hpqtra08.exe-101549/"
+      ]
+    },
+    {
+      "id": "canon-quick-menu",
+      "name": "Canon Quick Menu",
+      "publisher": "^(?:CANON INC\\.)$",
+      "file": "^(?:CNQMMAIN\\.EXE)$",
+      "advice": "canBeOff",
+      "whatEn": "Shortcut menu for Canon printers and scanners on the desktop.",
+      "whatDe": "Schnellmenü für Drucker und Scanner von Canon auf dem Desktop.",
+      "offEn": "The menu is missing until you open it. Printing and scanning still work.",
+      "offDe": "Das Menü fehlt, bis du es öffnest. Drucken und Scannen gehen weiterhin.",
+      "evidence": "Signer of the installed file (freefixer.com, CNQMMAIN.EXE-152358)",
+      "sources": [
+        "https://ij.manual.canon/ij/webmanual/QuickMenu/W/1.4/EN/QM/qm_06.html",
+        "https://ij.manual.canon/ij/webmanual/QuickMenu/W/1.4/EN/QM/qm_01.html",
+        "https://www.file.net/process/cnqmmain.exe.html",
+        "https://www.freefixer.com/library/file/CNQMMAIN.EXE-152358/"
+      ]
+    },
+    {
+      "id": "canon-network-scan",
+      "name": "Canon IJ Network Scanner Selector EX",
+      "publisher": "^(?:CANON INC\\.)$",
+      "file": "^(?:CNMNSST\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Lets you start scans to this PC at a Canon printer in your network.",
+      "whatDe": "Damit startest du am Canon-Drucker im Netzwerk Scans an diesen PC.",
+      "offEn": "Scans started at the printer do not reach this PC over the network.",
+      "offDe": "Am Drucker gestartete Scans kommen über das Netzwerk nicht am PC an.",
+      "verified": false,
+      "evidence": "Canon certificate confirmed on other Canon files only",
+      "sources": [
+        "https://ij.manual.canon/ij/webmanual/ScannerSelector/W/1.5/EN/NTSS/NTSS_PAGE1.html",
+        "https://www.file.net/process/cnmnsst.exe.html"
+      ]
+    },
+    {
+      "id": "epson-status-monitor",
+      "name": "EPSON Status Monitor 3",
+      "publisher": "^(?:SEIKO EPSON CORPORATION)$",
+      "file": "^(?:E_[A-Z0-9]{4,8}\\.EXE)$",
+      "advice": "yourChoice",
+      "whatEn": "Shows the state of an Epson printer and warns about errors.",
+      "whatDe": "Zeigt den Zustand eines Epson-Druckers und warnt bei Fehlern.",
+      "offEn": "You can miss warnings from the printer. Printing still works.",
+      "offDe": "Warnungen des Druckers können ausbleiben. Drucken geht weiterhin.",
+      "evidence": "Signer of the installed file (freefixer.com, E_YATIM1E.EXE-169885)",
+      "sources": [
+        "https://files.support.epson.com/htmldocs/lx350_/lx350_ug/html/soft_5.htm",
+        "https://epson.com/faq/SPT_C11CE59201~faq-293662",
+        "https://www.file.net/process/e_yatii4e.exe.html",
+        "https://www.freefixer.com/library/file/E_YATIM1E.EXE-169885/"
+      ],
+      "_comment": "The letters after E_ change with the printer model. The Run value is often EPLTarget\\P0000000000000000."
+    },
+    {
+      "id": "epson-event-manager",
+      "name": "Epson Event Manager",
+      "publisher": "^(?:SEIKO EPSON CORPORATION)$",
+      "file": "^(?:EEventManager\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Sets what happens when you press the scan button of an Epson device.",
+      "whatDe": "Legt fest, was die Scan-Taste eines Epson-Geräts auslöst.",
+      "offEn": "The scan button on the device may do nothing until you open the program.",
+      "offDe": "Die Scan-Taste am Gerät tut eventuell nichts, bis du das Programm öffnest.",
+      "evidence": "Signer of the vendor's installer (winget EPSON.EventManager 3.11.82)",
+      "sources": [
+        "https://www.epson.co.uk/en_GB/faq/KA-01629/contents",
+        "https://www.file.net/process/eeventmanager.exe.html"
+      ]
+    },
+    {
+      "id": "brother-status-monitor",
+      "name": "Brother Status Monitor",
+      "publisher": "^(?:Brother Industries, Ltd\\.)$",
+      "file": "^(?:BrStMonW\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Shows the state of a Brother printer, for example low ink or a paper jam.",
+      "whatDe": "Zeigt den Zustand eines Brother-Druckers, etwa wenig Tinte oder Papierstau.",
+      "offEn": "You can miss warnings from the printer. Printing still works.",
+      "offDe": "Warnungen des Druckers können ausbleiben. Drucken geht weiterhin.",
+      "verified": false,
+      "evidence": "Signer of the vendor's installer (winget Brother.iPrintScan 17.6.0.5)",
+      "sources": [
+        "https://support.brother.com/g/s/id/htmldoc/mfc/cv_dcp310/cee/html/GUID-62A1176D-0B56-436E-8641-8AA252A665FB_323.html",
+        "https://www.file.net/process/brstmonw.exe.html"
+      ],
+      "_comment": "The certificate name is confirmed on Brother's current iPrint&Scan installer and on brstswnd.exe, not on this file."
+    },
+    {
+      "id": "brother-controlcenter",
+      "name": "Brother ControlCenter4",
+      "publisher": "^(?:Brother Industries, Ltd\\.)$",
+      "file": "^(?:BrCcBoot\\.exe|BrCtrlCntr\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Scan program for Brother devices, also for their scan button.",
+      "whatDe": "Scanprogramm für Geräte von Brother, auch für deren Scan-Taste.",
+      "offEn": "The scan button on the device may do nothing until you open the program.",
+      "offDe": "Die Scan-Taste am Gerät tut eventuell nichts, bis du das Programm öffnest.",
+      "verified": false,
+      "evidence": "Signer of the vendor's installer (winget Brother.iPrintScan 17.6.0.5)",
+      "sources": [
+        "https://support.brother.com/g/s/id/htmldoc/mfc/cv_dcp1100dw/uke/html/GUID-CB52DE7F-1783-4670-812C-2F4820394847_89.html",
+        "https://www.file.net/process/brccboot.exe.html",
+        "https://www.file.net/process/brctrlcntr.exe.html"
+      ],
+      "_comment": "The certificate name is confirmed on Brother's current iPrint&Scan installer and on brstswnd.exe, not on this file."
+    },
+    {
+      "id": "realtek-audio",
+      "name": "Realtek HD Audio Universal Service",
+      "publisher": "^(?:Realtek Semiconductor Corp\\.|Realtek Semiconductor Corp)$",
+      "file": "^(?:RtkAudUService64\\.exe|RtkNGUI64\\.exe|RAVCpl64\\.exe|RAVBg64\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Part of the sound driver from Realtek.",
+      "whatDe": "Teil des Soundtreibers von Realtek.",
+      "offEn": "Sound settings and the detection of plugged in headphones can fail.",
+      "offDe": "Toneinstellungen und das Erkennen von Kopfhörern können ausfallen.",
+      "evidence": "Signer of the installed file (freefixer.com, RtkAudUService64.exe-284723)",
+      "sources": [
+        "https://windowsreport.com/rtkauduservice64-exe/",
+        "https://www.file.net/process/rtkauduservice64.exe.html",
+        "https://www.freefixer.com/library/file/RtkAudUService64.exe-284723/",
+        "https://www.freefixer.com/library/file/RAVBg64.exe-195283/",
+        "https://www.file.net/process/rtkngui64.exe.html",
+        "https://www.file.net/process/ravcpl64.exe.html"
+      ],
+      "_comment": "What fails depends on the PC; the sources only say that audio problems are possible."
+    },
+    {
+      "id": "nahimic",
+      "name": "Nahimic",
+      "publisher": "^(?:A-Volute|A-Volute SAS)$",
+      "file": "^(?:NahimicSvc64\\.exe|NahimicService\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Sound effects for headphones and speakers, common on MSI and other gaming PCs.",
+      "whatDe": "Klangeffekte für Kopfhörer und Lautsprecher, oft auf Gaming-PCs etwa von MSI.",
+      "offEn": "The sound effects are off. Normal sound usually keeps working.",
+      "offDe": "Die Klangeffekte sind aus. Normaler Ton geht in der Regel weiter.",
+      "evidence": "Signer of the installed file (freefixer.com, NahimicSvc64.exe-309771)",
+      "sources": [
+        "https://windowsreport.com/nahimicservice-exe/",
+        "https://www.file.net/process/nahimicservice.exe.html",
+        "https://www.freefixer.com/library/file/NahimicSvc64.exe-309771/",
+        "https://www.freefixer.com/library/file/NahimicService.exe-306828/"
+      ],
+      "_comment": "Deliberately yourChoice, not betterOn: it adds effects and is not the sound driver."
+    },
+    {
+      "id": "dolby",
+      "name": "Dolby Audio",
+      "publisher": "^(?:Dolby Laboratories, Inc\\.)$",
+      "file": "^(?:DAX3API\\.exe|DolbyDAX2API\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Dolby sound effects of the laptop or PC maker.",
+      "whatDe": "Dolby-Klangeffekte des Laptop- oder PC-Herstellers.",
+      "offEn": "Dolby effects are off, so sound can seem flatter.",
+      "offDe": "Die Dolby-Effekte sind aus, der Ton kann flacher klingen.",
+      "evidence": "Signer of the installed file (freefixer.com, DAX3API.exe-319124)",
+      "sources": [
+        "https://www.groovypost.com/explainer/what-is-dax3api-exe-and-why-is-it-running/",
+        "https://www.file.net/process/dax3api.exe.html",
+        "https://www.freefixer.com/library/file/DAX3API.exe-319124/",
+        "https://www.file.net/process/dolbydax2api.exe.html"
+      ],
+      "_comment": "Usually a Windows service, so it can also appear on the services tab. No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "waves-maxxaudio",
+      "name": "Waves MaxxAudio",
+      "publisher": "^(?:Waves Inc)$",
+      "file": "^(?:WavesSvc64\\.exe|WavesSvc\\.exe|WavesSysSvc64\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Sound effects of the sound driver, common on Dell laptops.",
+      "whatDe": "Klangeffekte des Soundtreibers, oft auf Laptops von Dell.",
+      "offEn": "Sound effects can be missing, so sound can seem flatter.",
+      "offDe": "Klangeffekte können fehlen, der Ton kann flacher klingen.",
+      "evidence": "Signer of the installed file (freefixer.com, WavesSvc64.exe-321756)",
+      "sources": [
+        "https://windowsreport.com/wavessvc64-exe/",
+        "https://www.file.net/process/wavessvc64.exe.html",
+        "https://www.freefixer.com/library/file/WavesSvc64.exe-321756/",
+        "https://www.file.net/process/wavessyssvc64.exe.html"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "steelseries-gg",
+      "name": "SteelSeries GG",
+      "publisher": "^(?:GN Hearing A/S|SteelSeries ApS)$",
+      "file": "^(?:SteelSeriesGG\\.exe|SteelSeriesEngine\\.exe|SteelSeriesEngine3\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Settings for SteelSeries mice, keyboards and headsets.",
+      "whatDe": "Einstellungen für Mäuse, Tastaturen und Headsets von SteelSeries.",
+      "offEn": "Your lighting, macros and sound profiles can be missing until you open it.",
+      "offDe": "Beleuchtung, Makros und Klangprofile fehlen eventuell, bis du es öffnest.",
+      "evidence": "Signer of the vendor's installer (winget SteelSeries.GG 125.0.0)",
+      "sources": [
+        "https://www.file.net/process/steelseriesgg.exe.html",
+        "https://www.file.net/process/steelseriesengine.exe.html",
+        "https://www.file.net/process/steelseriesengine3.exe.html"
+      ],
+      "_comment": "Current installers are signed GN Hearing A/S, older ones SteelSeries ApS. The signature of the installed exe itself was not read."
+    },
+    {
+      "id": "logitech-ghub",
+      "name": "Logitech G HUB",
+      "publisher": "^(?:Logitech Inc)$",
+      "file": "^(?:lghub_system_tray\\.exe|lghub\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Settings for Logitech G mice, keyboards and headsets.",
+      "whatDe": "Einstellungen für Mäuse, Tastaturen und Headsets von Logitech G.",
+      "offEn": "Settings that are not saved in the device are missing until you open G HUB.",
+      "offDe": "Was nicht im Gerät gespeichert ist, fehlt, bis du G HUB öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://support.logi.com/hc/en-gb/articles/6505257646743-Enable-On-Board-Memory-mode-on-your-gaming-mouse-with-Logitech-G-HUB",
+        "https://www.file.net/process/lghub_system_tray.exe.html",
+        "https://www.file.net/process/lghub.exe.html"
+      ]
+    },
+    {
+      "id": "logi-options-plus",
+      "name": "Logi Options+",
+      "publisher": "^(?:Logitech Inc)$",
+      "file": "^(?:logioptionsplus_agent\\.exe|LogiOptions\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Settings for Logitech mice and keyboards, for example extra buttons.",
+      "whatDe": "Einstellungen für Mäuse und Tastaturen von Logitech, etwa Zusatztasten.",
+      "offEn": "Your own button settings may not work until you open it.",
+      "offDe": "Deine eigenen Tastenbelegungen gehen eventuell erst, wenn du es öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Logitech.OptionsPlus 3.10.1050079)",
+      "sources": [
+        "https://www.logitech.com/en-us/software/logi-options-plus.html",
+        "https://www.file.net/process/logioptionsplus_agent.exe.html",
+        "https://www.file.net/process/logioptions.exe.html"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "logitech-download-assistant",
+      "name": "Logitech Download Assistant",
+      "publisher": "^(?:Logitech Inc|Logitech)$",
+      "file": "^(?:LogiLDA\\.dll)$",
+      "advice": "canBeOff",
+      "whatEn": "Looks for new software for Logitech devices.",
+      "whatDe": "Sucht nach neuer Software für Geräte von Logitech.",
+      "offEn": "Nothing: mouse and keyboard work as before.",
+      "offDe": "Nichts: Maus und Tastatur funktionieren wie bisher.",
+      "verified": false,
+      "evidence": "signer of LogiLDA.dll not found",
+      "sources": [
+        "https://windowsreport.com/logitech-download-assistant-remove/"
+      ],
+      "_comment": "Runs through rundll32; Tunero's CommandLine.ImagePath returns the DLL for such lines."
+    },
+    {
+      "id": "razer-synapse",
+      "name": "Razer Synapse",
+      "publisher": "^(?:Razer USA Ltd\\.)$",
+      "file": "^(?:RazerAppEngine\\.exe|Razer Synapse 3\\.exe|RazerAppEngineLauncher\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Settings for Razer mice, keyboards and headsets.",
+      "whatDe": "Einstellungen für Mäuse, Tastaturen und Headsets von Razer.",
+      "offEn": "Your profiles and lighting can be missing until you open Synapse.",
+      "offDe": "Profile und Beleuchtung fehlen eventuell, bis du Synapse öffnest.",
+      "evidence": "Signer of the vendor's installer (winget RazerInc.RazerInstaller.Synapse4 2.6.0.890)",
+      "sources": [
+        "https://insider.razer.com/razer-support-45/profile-or-synapse-4-doesn-t-boot-on-startup-80644",
+        "https://www.file.net/process/razer%20synapse%203.exe.html",
+        "https://www.file.net/process/razerappengine.exe.html"
+      ]
+    },
+    {
+      "id": "corsair-icue",
+      "name": "Corsair iCUE",
+      "publisher": "^(?:Corsair Memory, Inc\\.)$",
+      "file": "^(?:iCUE Launcher\\.exe|iCUE\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Lighting, fan and device settings for Corsair hardware.",
+      "whatDe": "Einstellungen für Beleuchtung, Lüfter und Geräte von Corsair.",
+      "offEn": "Your lighting and fan settings may not apply until you open iCUE.",
+      "offDe": "Beleuchtung und Lüfter folgen deinen Einstellungen eventuell erst, wenn du iCUE öffnest.",
+      "evidence": "Signer of the installed file (freefixer.com, iCUE.exe-307912)",
+      "sources": [
+        "https://www.corsair.com/us/en/s/icue",
+        "https://www.file.net/process/icue%20launcher.exe.html",
+        "https://www.freefixer.com/library/file/iCUE.exe-307912/"
+      ],
+      "_comment": "Corsair forum posts say devices then use the lighting saved in the hardware; forum.corsair.com refused direct access."
+    },
+    {
+      "id": "elgato-stream-deck",
+      "name": "Elgato Stream Deck",
+      "publisher": "^(?:Corsair Memory, Inc\\.|Elgato Systems GmbH)$",
+      "file": "^(?:StreamDeck\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Makes the keys of a Stream Deck work.",
+      "whatDe": "Sorgt dafür, dass die Tasten eines Stream Deck funktionieren.",
+      "offEn": "The keys of the Stream Deck do nothing until you open the program.",
+      "offDe": "Die Tasten des Stream Deck tun nichts, bis du das Programm öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://help.elgato.com/hc/en-us/articles/14006356917773-Elgato-Stream-Deck-Keys-show-Elgato-logo-or-appear-blank",
+        "https://www.file.net/process/streamdeck.exe.html",
+        "https://www.freefixer.com/library/file/StreamDeck.exe-271684/"
+      ]
+    },
+    {
+      "id": "elgato-wave-link",
+      "name": "Elgato Wave Link",
+      "publisher": "^(?:Corsair Memory, Inc\\.)$",
+      "file": "^(?:Elgato\\.WaveLink\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Audio mixer for streaming, for example with Elgato microphones.",
+      "whatDe": "Audiomixer fürs Streamen, etwa mit Mikrofonen von Elgato.",
+      "offEn": "The mix with your sound settings is missing until you open it.",
+      "offDe": "Dein Mix mit den Toneinstellungen fehlt, bis du es öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Elgato.WaveLink 3.5.0.5259)",
+      "sources": [
+        "https://www.elgato.com/us/en/s/wave-link"
+      ],
+      "_comment": "Packaged app: exe name and startup task (enabled by default) read from the package manifest."
+    },
+    {
+      "id": "voicemeeter",
+      "name": "Voicemeeter",
+      "publisher": "^(?:BUREL VINCENT Entrepreneur individuel)$",
+      "file": "^(?:voicemeeter\\.exe|voicemeeterpro\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Virtual audio mixer for microphones, games and chat.",
+      "whatDe": "Virtueller Audiomixer für Mikrofone, Spiele und Chat.",
+      "offEn": "Sound sent through Voicemeeter is missing until you open it.",
+      "offDe": "Ton, der über Voicemeeter läuft, fehlt, bis du es öffnest.",
+      "evidence": "Signer of the vendor's installer (winget VB-Audio.Voicemeeter 1.1.2.2)",
+      "sources": [
+        "https://vb-audio.com/Voicemeeter/index.htm",
+        "https://www.file.net/process/voicemeeter.exe.html",
+        "https://www.file.net/process/voicemeeterpro.exe.html"
+      ],
+      "_comment": "voicemeeter.exe and voicemeeterpro.exe (Banana). The exe of Voicemeeter Potato was not confirmed and is left out."
+    },
+    {
+      "id": "amd-adrenalin",
+      "name": "AMD Software: Adrenalin Edition",
+      "publisher": "^(?:Advanced Micro Devices|Advanced Micro Devices Inc\\.|Advanced Micro Devices, Inc\\.)$",
+      "file": "^(?:cncmd\\.exe|RadeonSoftware\\.exe|AMDRSServ\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Settings and extras for AMD graphics cards.",
+      "whatDe": "Einstellungen und Extras für Grafikkarten von AMD.",
+      "offEn": "Your own tuning and shortcuts may not apply until you open it.",
+      "offDe": "Eigene Anpassungen und Tastenkürzel gelten eventuell erst, wenn du es öffnest.",
+      "evidence": "Signer of the installed file (freefixer.com, cncmd.exe-319889)",
+      "sources": [
+        "https://www.amd.com/en/products/software/adrenalin.html",
+        "https://www.file.net/process/cncmd.exe.html",
+        "https://www.file.net/process/radeonsoftware.exe.html",
+        "https://www.freefixer.com/library/file/cncmd.exe-319889/",
+        "https://www.freefixer.com/library/file/AMDRSServ.exe-323148/"
+      ],
+      "_comment": "The task name StartCN is common knowledge but was not found on a page, so it is not part of the match."
+    },
+    {
+      "id": "intel-graphics-tray",
+      "name": "Intel Graphics",
+      "publisher": "^(?:Intel Corporation|Microsoft Windows Hardware Compatibility Publisher)$",
+      "file": "^(?:igfxtray\\.exe|igfxpers\\.exe|hkcmd\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Tray icon and shortcuts of older Intel graphics drivers.",
+      "whatDe": "Symbol und Tastenkürzel älterer Grafiktreiber von Intel.",
+      "offEn": "The icon and the driver's shortcuts are missing. The picture stays the same.",
+      "offDe": "Das Symbol und die Tastenkürzel des Treibers fehlen. Das Bild bleibt gleich.",
+      "evidence": "Signer of the installed file (freefixer.com, igfxtray.exe-113752)",
+      "sources": [
+        "https://www.file.net/process/igfxtray.exe.html",
+        "https://www.file.net/process/igfxpers.exe.html",
+        "https://www.freefixer.com/library/file/igfxtray.exe-113752/",
+        "https://www.freefixer.com/library/file/igfxpers.exe-1272/",
+        "https://www.file.net/process/hkcmd.exe.html"
+      ]
+    },
+    {
+      "id": "intel-dsa",
+      "name": "Intel Driver & Support Assistant",
+      "publisher": "^(?:Intel Corporation)$",
+      "file": "^(?:DSATray\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Looks for new drivers for Intel hardware.",
+      "whatDe": "Sucht nach neuen Treibern für Hardware von Intel.",
+      "offEn": "You then have to look for new Intel drivers yourself.",
+      "offDe": "Nach neuen Treibern von Intel musst du dann selbst suchen.",
+      "evidence": "Signer of the vendor's installer (winget Intel.IntelDriverAndSupportAssistant 26.2.0.7)",
+      "sources": [
+        "https://www.file.net/process/dsatray.exe.html"
+      ]
+    },
+    {
+      "id": "msi-afterburner",
+      "name": "MSI Afterburner",
+      "publisher": "^(?:MICRO-STAR INTERNATIONAL CO\\., LTD\\.|Micro-Star Int'l Co\\. Ltd\\.)$",
+      "file": "^(?:MSIAfterburner\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Tuning and monitoring for the graphics card.",
+      "whatDe": "Tuning und Überwachung für die Grafikkarte.",
+      "offEn": "Your fan curve and the display in games can be missing until you open it.",
+      "offDe": "Lüfterkurve und Anzeige im Spiel fehlen eventuell, bis du es öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://www.techspot.com/downloads/4895-msi-afterburner.html",
+        "https://www.file.net/process/msiafterburner.exe.html",
+        "https://www.freefixer.com/library/file/MSIAfterburner.exe-66508/"
+      ],
+      "_comment": "With Apply overclocking at system startup the clock settings load even when Afterburner is not running (TechSpot)."
+    },
+    {
+      "id": "rtss",
+      "name": "RivaTuner Statistics Server",
+      "publisher": "^(?:MICRO-STAR INTERNATIONAL CO\\., LTD\\.)$",
+      "file": "^(?:RTSS\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Shows the frame rate in games and can limit it.",
+      "whatDe": "Zeigt die Framerate in Spielen und kann sie begrenzen.",
+      "offEn": "Frame rate display and limit are missing until you open it.",
+      "offDe": "Anzeige und Begrenzung der Framerate fehlen, bis du es öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://www.file.net/process/rtss.exe.html"
+      ],
+      "_comment": "What it does comes from the winget manifest Guru3D.RTSS; guru3d.com refused direct access. No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "synaptics-touchpad",
+      "name": "Synaptics TouchPad",
+      "publisher": "^(?:Synaptics Incorporated|Microsoft Windows Hardware Compatibility Publisher)$",
+      "file": "^(?:SynTPEnh\\.exe|SynTPHelper\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Extra functions of the touchpad driver from Synaptics.",
+      "whatDe": "Zusatzfunktionen des Touchpad-Treibers von Synaptics.",
+      "offEn": "Gestures and other touchpad settings can stop working.",
+      "offDe": "Gesten und andere Einstellungen des Touchpads können ausfallen.",
+      "evidence": "Signer of the installed file (freefixer.com, SynTPEnh.exe-104323)",
+      "sources": [
+        "https://www.file.net/process/syntpenh.exe.html",
+        "https://www.freefixer.com/library/file/SynTPEnh.exe-104323/",
+        "https://www.freefixer.com/library/file/SynTPEnh.exe-18350/",
+        "https://www.freefixer.com/library/file/SynTPHelper.exe-120654/"
+      ],
+      "_comment": "Users report a Run entry (HP forum, seen only as a search result). No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "elan-touchpad",
+      "name": "ELAN Touchpad",
+      "publisher": "^(?:ELAN Microelectronics Corporation)$",
+      "file": "^(?:ETDCtrl\\.exe|ETDCtrlHelper\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Extra functions of the touchpad driver from ELAN.",
+      "whatDe": "Zusatzfunktionen des Touchpad-Treibers von ELAN.",
+      "offEn": "Gestures and other touchpad settings can stop working.",
+      "offDe": "Gesten und andere Einstellungen des Touchpads können ausfallen.",
+      "evidence": "Signer of the installed file (freefixer.com, ETDCtrl.exe-113003)",
+      "sources": [
+        "https://www.file.net/process/etdctrl.exe.html",
+        "https://www.freefixer.com/library/file/ETDCtrl.exe-113003/",
+        "https://www.freefixer.com/library/file/ETDCtrlHelper.exe-78087/"
+      ]
+    },
+    {
+      "id": "hp-system-event",
+      "name": "HP System Event Utility",
+      "publisher": "^(?:HP Inc\\.)$",
+      "file": "^(?:HPMSGSVC\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Makes special keys on HP laptops work.",
+      "whatDe": "Sorgt dafür, dass Sondertasten auf HP-Laptops funktionieren.",
+      "offEn": "Some special keys and their on-screen messages can stop working.",
+      "offDe": "Manche Sondertasten und ihre Meldungen am Bildschirm können ausfallen.",
+      "evidence": "Signer of the installed file (freefixer.com, HPMSGSVC.exe-316906)",
+      "sources": [
+        "https://www.exploit-db.com/exploits/48057",
+        "https://www.file.net/process/hpmsgsvc.exe.html",
+        "https://www.freefixer.com/library/file/HPMSGSVC.exe-316906/"
+      ]
+    },
+    {
+      "id": "asus-armoury-crate",
+      "name": "ASUS Armoury Crate",
+      "publisher": "^(?:ASUSTeK COMPUTER INC\\.)$",
+      "file": "^(?:ArmouryCrate\\.UserSessionHelper\\.exe|ArmouryCrate\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Lighting, fan and performance settings for ASUS PCs and mainboards.",
+      "whatDe": "Einstellungen für Beleuchtung, Lüfter und Leistung von ASUS-PCs und Mainboards.",
+      "offEn": "Your lighting and performance profiles may not apply until you open it.",
+      "offDe": "Beleuchtung und Leistungsprofile gelten eventuell erst, wenn du es öffnest.",
+      "evidence": "Signer of the installed file (freefixer.com, ArmouryCrate.UserSessionHelper.exe-305102)",
+      "sources": [
+        "https://thewindowsclub.com/armourycrate-usersessionhelper-exe",
+        "https://www.file.net/process/armourycrate.usersessionhelper.exe.html",
+        "https://www.freefixer.com/library/file/ArmouryCrate.UserSessionHelper.exe-305102/"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "msi-center",
+      "name": "MSI Center",
+      "publisher": "^(?:MICRO-STAR INTERNATIONAL CO\\., LTD\\.)$",
+      "file": "^(?:MSI\\.CentralServer\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Settings and updates for MSI PCs and mainboards.",
+      "whatDe": "Einstellungen und Updates für PCs und Mainboards von MSI.",
+      "offEn": "Your profiles and lighting from MSI Center may not apply.",
+      "offDe": "Profile und Beleuchtung aus MSI Center gelten eventuell nicht.",
+      "evidence": "Signer of the installed file (freefixer.com, MSI.CentralServer.exe-300250)",
+      "sources": [
+        "https://www.file.net/process/msi.centralserver.exe.html",
+        "https://www.freefixer.com/library/file/MSI.CentralServer.exe-300250/"
+      ],
+      "_comment": "msi.com refused direct access, so what it does comes from the winget manifest MSI.MSICenter. No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "dell-supportassist",
+      "name": "Dell SupportAssist",
+      "publisher": "^(?:Dell Inc|Dell Technologies Inc\\.)$",
+      "file": "^(?:SupportAssistAgent\\.exe|SupportAssist\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Dell's program for updates, checks and support.",
+      "whatDe": "Dells Programm für Updates, Prüfungen und Support.",
+      "offEn": "Automatic checks and updates from Dell can stop.",
+      "offDe": "Automatische Prüfungen und Updates von Dell können ausbleiben.",
+      "evidence": "Signer of the installed file (freefixer.com, SupportAssistAgent.exe-167114)",
+      "sources": [
+        "https://www.dell.com/en-us/learn/services/lp/supportassist-for-home-pcs",
+        "https://www.file.net/process/supportassistagent.exe.html",
+        "https://www.freefixer.com/library/file/SupportAssistAgent.exe-167114/"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "signalrgb",
+      "name": "SignalRGB",
+      "publisher": "^(?:SignalRGB \\(Whirlwind Virtual Realities Inc\\.\\))$",
+      "file": "^(?:SignalRgbLauncher\\.exe|SignalRgb\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Controls the lighting of devices from many makers.",
+      "whatDe": "Steuert die Beleuchtung von Geräten vieler Hersteller.",
+      "offEn": "Your lighting effects are missing until you open SignalRGB.",
+      "offDe": "Deine Lichteffekte fehlen, bis du SignalRGB öffnest.",
+      "evidence": "Signer of the vendor's installer (winget WhirlwindFX.SignalRgb 2.5.86)",
+      "sources": [
+        "https://docs.signalrgb.com/troubleshooting/common-issues/app-wont-start-with-windows/",
+        "https://forum.signalrgb.com/t/leds-turn-off-after-closing-the-signalrgb-program/3744",
+        "https://www.file.net/process/signalrgblauncher.exe.html"
+      ]
+    },
+    {
+      "id": "nzxt-cam",
+      "name": "NZXT CAM",
+      "publisher": "^(?:NZXT, Inc\\.)$",
+      "file": "^(?:NZXT CAM\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Cooling and lighting settings for NZXT hardware.",
+      "whatDe": "Einstellungen für Kühlung und Beleuchtung von NZXT-Hardware.",
+      "offEn": "Your fan curves and lighting may not apply until you open CAM.",
+      "offDe": "Lüfterkurven und Beleuchtung gelten eventuell erst, wenn du CAM öffnest.",
+      "evidence": "Signer of the vendor's installer (winget NZXT.CAM 4.76.9)",
+      "sources": [
+        "https://support.nzxt.com/hc/en-us/articles/48280786264475-Why-does-CAM-not-start-with-Windows",
+        "https://www.file.net/process/nzxt%20cam.exe.html"
+      ]
+    },
+    {
+      "id": "fancontrol",
+      "name": "Fan Control",
+      "publisher": "^(?:Rémi Mercier)$",
+      "file": "^(?:FanControl\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Controls the PC's fans with your own curves.",
+      "whatDe": "Steuert die Lüfter des PCs nach deinen eigenen Kurven.",
+      "offEn": "Your own fan curves do not apply until you open it.",
+      "offDe": "Deine eigenen Lüfterkurven gelten erst, wenn du es öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Rem0o.FanControl 290)",
+      "sources": [
+        "https://getfancontrol.com/",
+        "https://www.file.net/process/fancontrol.exe.html"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "1password",
+      "name": "1Password",
+      "publisher": "^(?:Agilebits|AgileBits Inc\\.)$",
+      "file": "^(?:1Password\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Password manager.",
+      "whatDe": "Passwort-Manager.",
+      "offEn": "The browser extension may not unlock together with the app.",
+      "offDe": "Die Browser-Erweiterung entsperrt sich eventuell nicht zusammen mit der App.",
+      "evidence": "Signer of the vendor's installer (winget AgileBits.1Password 8.12.50.20)",
+      "sources": [
+        "https://support.1password.com/connect-1password-browser-app/",
+        "https://www.file.net/process/1password.exe.html"
+      ]
+    },
+    {
+      "id": "bitwarden",
+      "name": "Bitwarden",
+      "publisher": "^(?:Bitwarden Inc\\.|8bit Solutions LLC)$",
+      "file": "^(?:Bitwarden\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Password manager.",
+      "whatDe": "Passwort-Manager.",
+      "offEn": "Unlocking the browser extension through the app does not work until you open it.",
+      "offDe": "Die Browser-Erweiterung lässt sich nicht über die App entsperren, bis du sie öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Bitwarden.Bitwarden 2026.11.2)",
+      "sources": [
+        "https://bitwarden.com/help/synchronized-unlock/",
+        "https://bitwarden.com/help/app-settings/",
+        "https://www.file.net/process/bitwarden.exe.html"
+      ]
+    },
+    {
+      "id": "keepassxc",
+      "name": "KeePassXC",
+      "publisher": "^(?:DroidMonkey Apps, LLC)$",
+      "file": "^(?:KeePassXC\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Password manager that keeps passwords in a file on this PC.",
+      "whatDe": "Passwort-Manager, der Passwörter in einer Datei auf diesem PC speichert.",
+      "offEn": "Filling in passwords does not work until you open KeePassXC.",
+      "offDe": "Passwörter werden erst ausgefüllt, wenn du KeePassXC öffnest.",
+      "evidence": "Signer of the vendor's installer (winget KeePassXCTeam.KeePassXC 2.8.0)",
+      "sources": [
+        "https://keepassxc.org/docs/KeePassXC_UserGuide",
+        "https://www.file.net/process/keepassxc.exe.html"
+      ]
+    },
+    {
+      "id": "keepass",
+      "name": "KeePass",
+      "publisher": "^(?:Open Source Developer, Dominik Reichl)$",
+      "file": "^(?:KeePass\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Password manager that keeps passwords in a file on this PC.",
+      "whatDe": "Passwort-Manager, der Passwörter in einer Datei auf diesem PC speichert.",
+      "offEn": "Filling in passwords does not work until you open KeePass.",
+      "offDe": "Passwörter werden erst ausgefüllt, wenn du KeePass öffnest.",
+      "evidence": "Signer of the vendor's installer (winget DominikReichl.KeePass 2.62.0)",
+      "sources": [
+        "https://keepass.info/",
+        "https://keepass.info/help/base/autotype.html",
+        "https://www.file.net/process/keepass.exe.html"
+      ]
+    },
+    {
+      "id": "nordvpn",
+      "name": "NordVPN",
+      "publisher": "^(?:nordvpn s\\.a\\.|TEFINCOM S\\.A\\.)$",
+      "file": "^(?:NordVPN\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "VPN program: sends your internet traffic through another server.",
+      "whatDe": "VPN-Programm: leitet deinen Internetverkehr über einen anderen Server.",
+      "offEn": "The VPN may not be connected after a start until you open the program.",
+      "offDe": "Nach dem Start ist das VPN eventuell nicht verbunden, bis du das Programm öffnest.",
+      "evidence": "Signer of the installed file (freefixer.com, NordVPN.exe-312569)",
+      "sources": [
+        "https://support.nordvpn.com/hc/en-us/articles/19472023025169-How-to-install-and-use-the-NordVPN-app-on-Windows",
+        "https://www.file.net/process/nordvpn.exe.html",
+        "https://www.freefixer.com/library/file/NordVPN.exe-312569/"
+      ]
+    },
+    {
+      "id": "protonvpn",
+      "name": "Proton VPN",
+      "publisher": "^(?:Proton AG|Proton Technologies AG)$",
+      "file": "^(?:ProtonVPN\\.exe|ProtonVPN\\.Client\\.exe|ProtonVPN\\.Launcher\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "VPN program: sends your internet traffic through another server.",
+      "whatDe": "VPN-Programm: leitet deinen Internetverkehr über einen anderen Server.",
+      "offEn": "The VPN may not be connected after a start until you open the program.",
+      "offDe": "Nach dem Start ist das VPN eventuell nicht verbunden, bis du das Programm öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Proton.ProtonVPN 5.1.10)",
+      "sources": [
+        "https://protonvpn.com/support/protonvpn-windows-vpn-application",
+        "https://www.file.net/process/protonvpn.exe.html",
+        "https://www.freefixer.com/library/file/ProtonVPN.exe-315245/",
+        "https://www.file.net/process/protonvpn.client.exe.html",
+        "https://www.file.net/process/protonvpn.launcher.exe.html"
+      ]
+    },
+    {
+      "id": "mullvad",
+      "name": "Mullvad VPN",
+      "publisher": "^(?:Mullvad VPN AB)$",
+      "file": "^(?:Mullvad VPN\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "VPN program: sends your internet traffic through another server.",
+      "whatDe": "VPN-Programm: leitet deinen Internetverkehr über einen anderen Server.",
+      "offEn": "The VPN may not be connected after a start until you open the program.",
+      "offDe": "Nach dem Start ist das VPN eventuell nicht verbunden, bis du das Programm öffnest.",
+      "evidence": "Signer of the vendor's installer (winget MullvadVPN.MullvadVPN 2026.6)",
+      "sources": [
+        "https://mullvad.net/en/help/using-mullvad-vpn-app",
+        "https://www.file.net/process/mullvad%20vpn.exe.html"
+      ]
+    },
+    {
+      "id": "expressvpn",
+      "name": "ExpressVPN",
+      "publisher": "^(?:Expressco Services LLC|EXPRSVPN LLC|Express Vpn LLC)$",
+      "file": "^(?:ExpressVPN\\.exe|ExpressVPNNotificationService\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "VPN program: sends your internet traffic through another server.",
+      "whatDe": "VPN-Programm: leitet deinen Internetverkehr über einen anderen Server.",
+      "offEn": "The VPN may not be connected after a start until you open the program.",
+      "offDe": "Nach dem Start ist das VPN eventuell nicht verbunden, bis du das Programm öffnest.",
+      "evidence": "Signer of the vendor's installer (winget ExpressVPN.ExpressVPN 14.4.1+17600)",
+      "sources": [
+        "https://www.expressvpn.com/support/vpn-setup/app-for-windows/",
+        "https://www.file.net/process/expressvpn.exe.html",
+        "https://www.file.net/process/expressvpnnotificationservice.exe.html"
+      ]
+    },
+    {
+      "id": "surfshark",
+      "name": "Surfshark",
+      "publisher": "^(?:Surfshark B\\.V\\.|Surfshark Ltd\\.)$",
+      "file": "^(?:Surfshark\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "VPN program: sends your internet traffic through another server.",
+      "whatDe": "VPN-Programm: leitet deinen Internetverkehr über einen anderen Server.",
+      "offEn": "The VPN may not be connected after a start until you open the program.",
+      "offDe": "Nach dem Start ist das VPN eventuell nicht verbunden, bis du das Programm öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Surfshark.Surfshark 7.0.1.999)",
+      "sources": [
+        "https://support.surfshark.com/hc/en-us/articles/360009416914-How-to-set-up-Surfshark-VPN-on-Windows",
+        "https://www.file.net/process/surfshark.exe.html",
+        "https://www.freefixer.com/library/file/Surfshark.exe-307592/"
+      ]
+    },
+    {
+      "id": "pia",
+      "name": "Private Internet Access",
+      "publisher": "^(?:PIA Private Internet Access, Inc\\.|Private Internet Access, Inc\\.|London Trust Media Incorporated)$",
+      "file": "^(?:pia-client\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "VPN program: sends your internet traffic through another server.",
+      "whatDe": "VPN-Programm: leitet deinen Internetverkehr über einen anderen Server.",
+      "offEn": "The VPN may not be connected after a start until you open the program.",
+      "offDe": "Nach dem Start ist das VPN eventuell nicht verbunden, bis du das Programm öffnest.",
+      "evidence": "Signer of the vendor's installer (winget PrivateInternetAccess.PrivateInternetAccess 3.8.0+08539)",
+      "sources": [
+        "https://www.privateinternetaccess.com/",
+        "https://www.file.net/process/pia-client.exe.html"
+      ]
+    },
+    {
+      "id": "tailscale",
+      "name": "Tailscale",
+      "publisher": "^(?:Tailscale Inc\\.)$",
+      "file": "^(?:tailscale-ipn\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Connects your own devices in a private network (VPN).",
+      "whatDe": "Verbindet deine eigenen Geräte in einem privaten Netzwerk (VPN).",
+      "offEn": "The icon is missing, and your other devices may not reach this PC.",
+      "offDe": "Das Symbol fehlt, und deine anderen Geräte erreichen diesen PC eventuell nicht.",
+      "evidence": "Signer of the vendor's installer (winget Tailscale.Tailscale 1.106.6)",
+      "sources": [
+        "https://tailscale.com/kb/1088/run-unattended",
+        "https://raw.githubusercontent.com/tailscale/tailscale/main/logpolicy/logpolicy.go"
+      ],
+      "_comment": "The file name comes from Tailscale's source code, not from a page about autostart. No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "openvpn-gui",
+      "name": "OpenVPN GUI",
+      "publisher": "^(?:OpenVPN Inc\\.|OpenVPN Technologies, Inc\\.)$",
+      "file": "^(?:openvpn-gui\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Tray icon to connect and disconnect OpenVPN connections.",
+      "whatDe": "Symbol zum Verbinden und Trennen von OpenVPN-Verbindungen.",
+      "offEn": "The icon is missing until you open OpenVPN GUI.",
+      "offDe": "Das Symbol fehlt, bis du OpenVPN GUI öffnest.",
+      "evidence": "Signer of the installed file (freefixer.com, openvpn-gui.exe-313157)",
+      "sources": [
+        "https://github.com/OpenVPN/openvpn-gui",
+        "https://www.file.net/process/openvpn-gui.exe.html",
+        "https://www.freefixer.com/library/file/openvpn-gui.exe-313157/"
+      ]
+    },
+    {
+      "id": "windows-security",
+      "name": "Windows Security",
+      "publisher": "^(?:Microsoft Windows)$",
+      "file": "^(?:SecurityHealthSystray\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "The Windows Security icon next to the clock.",
+      "whatDe": "Das Symbol der Windows-Sicherheit neben der Uhr.",
+      "offEn": "The icon with its warning signs is missing.",
+      "offDe": "Das Symbol mit seinen Warnzeichen fehlt.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://learn.microsoft.com/en-us/answers/questions/4327454/windows-security-doesnt-appear-on-system-tray-or-t",
+        "https://www.file.net/process/securityhealthsystray.exe.html"
+      ],
+      "_comment": "No Microsoft page was found that states what else depends on it. Do not claim that protection stops."
+    },
+    {
+      "id": "avast",
+      "name": "Avast",
+      "publisher": "^(?:Gen Digital Inc\\.|AVAST Software s\\.r\\.o\\.)$",
+      "file": "^(?:AvastUI\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Antivirus program: window, icon and messages.",
+      "whatDe": "Virenschutz: Fenster, Symbol und Meldungen.",
+      "offEn": "You can miss warnings. Do not need it? Then uninstall the whole program.",
+      "offDe": "Warnungen können ausbleiben. Brauchst du das Programm nicht, deinstalliere es ganz.",
+      "evidence": "Signer of the vendor's download (bits.avcdn.net (Avast Free Antivirus))",
+      "sources": [
+        "https://www.avast.com/",
+        "https://www.file.net/process/avastui.exe.html",
+        "https://www.freefixer.com/library/file/AvLaunch.exe-260873/"
+      ]
+    },
+    {
+      "id": "avg",
+      "name": "AVG",
+      "publisher": "^(?:Gen Digital Inc\\.|AVG Technologies USA, LLC)$",
+      "file": "^(?:AVGUI\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Antivirus program: window, icon and messages.",
+      "whatDe": "Virenschutz: Fenster, Symbol und Meldungen.",
+      "offEn": "You can miss warnings. Do not need it? Then uninstall the whole program.",
+      "offDe": "Warnungen können ausbleiben. Brauchst du das Programm nicht, deinstalliere es ganz.",
+      "evidence": "Signer of the vendor's download (bits.avcdn.net (AVG AntiVirus Free))",
+      "sources": [
+        "https://www.avg.com/",
+        "https://www.file.net/process/avgui.exe.html"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "norton",
+      "name": "Norton",
+      "publisher": "^(?:Gen Digital Inc\\.|NortonLifeLock Inc\\.)$",
+      "file": "^(?:NortonUI\\.exe|NortonSecurity\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Antivirus program: window, icon and messages.",
+      "whatDe": "Virenschutz: Fenster, Symbol und Meldungen.",
+      "offEn": "You can miss warnings. Do not need it? Then uninstall the whole program.",
+      "offDe": "Warnungen können ausbleiben. Brauchst du das Programm nicht, deinstalliere es ganz.",
+      "evidence": "Signer of the installed file (freefixer.com, AvLaunch.exe-321950)",
+      "sources": [
+        "https://us.norton.com/",
+        "https://www.file.net/process/nortonui.exe.html",
+        "https://www.freefixer.com/library/file/AvLaunch.exe-321950/",
+        "https://www.freefixer.com/library/file/NortonSecurity.exe-311599/"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "gen-avlaunch",
+      "name": "Avast, AVG or Norton",
+      "publisher": "^(?:Gen Digital Inc\\.|AVAST Software s\\.r\\.o\\.)$",
+      "file": "^(?:AvLaunch\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Starts the icon and messages of Avast, AVG or Norton antivirus.",
+      "whatDe": "Startet Symbol und Meldungen des Virenschutzes von Avast, AVG oder Norton.",
+      "offEn": "You can miss warnings. Do not need it? Then uninstall the whole program.",
+      "offDe": "Warnungen können ausbleiben. Brauchst du das Programm nicht, deinstalliere es ganz.",
+      "evidence": "Signer of the installed file (freefixer.com, AvLaunch.exe-321950)",
+      "sources": [
+        "https://www.file.net/process/avlaunch.exe.html",
+        "https://www.freefixer.com/library/file/AvLaunch.exe-260873/",
+        "https://www.freefixer.com/library/file/AvLaunch.exe-321950/"
+      ],
+      "_comment": "The three products share this file name and the signer Gen Digital Inc.; the folder tells them apart."
+    },
+    {
+      "id": "avira",
+      "name": "Avira",
+      "publisher": "^(?:Avira Operations GmbH|Avira Operations GmbH & Co\\. KG)$",
+      "file": "^(?:Avira\\.Spotlight\\.Systray\\.Application\\.exe|Avira\\.Systray\\.exe|Avira\\.OE\\.Systray\\.exe|avgnt\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Antivirus program: window, icon and messages.",
+      "whatDe": "Virenschutz: Fenster, Symbol und Meldungen.",
+      "offEn": "You can miss warnings. Do not need it? Then uninstall the whole program.",
+      "offDe": "Warnungen können ausbleiben. Brauchst du das Programm nicht, deinstalliere es ganz.",
+      "evidence": "Signer of the vendor's download (package.avira.com)",
+      "sources": [
+        "https://www.avira.com/",
+        "https://www.file.net/process/avgnt.exe.html",
+        "https://www.file.net/process/avira.systray.exe.html",
+        "https://www.freefixer.com/library/file/Avira.OE.Systray.exe-119508/",
+        "https://www.file.net/process/avira.spotlight.systray.application.exe.html"
+      ]
+    },
+    {
+      "id": "bitdefender",
+      "name": "Bitdefender",
+      "publisher": "^(?:Bitdefender SRL)$",
+      "file": "^(?:bdagent\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Antivirus program: window, icon and messages.",
+      "whatDe": "Virenschutz: Fenster, Symbol und Meldungen.",
+      "offEn": "You can miss warnings. Do not need it? Then uninstall the whole program.",
+      "offDe": "Warnungen können ausbleiben. Brauchst du das Programm nicht, deinstalliere es ganz.",
+      "evidence": "Signer of the vendor's installer (winget Bitdefender.Bitdefender 26.0.1.233)",
+      "sources": [
+        "https://www.windowsdigitals.com/bitdefender-bdagent-bdredline-bdservicehost-exe/",
+        "https://www.file.net/process/bdagent.exe.html"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "eset",
+      "name": "ESET",
+      "publisher": "^(?:ESET, spol\\. s r\\.o\\.)$",
+      "file": "^(?:ecmds\\.exe|egui\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Antivirus program: window, icon and messages.",
+      "whatDe": "Virenschutz: Fenster, Symbol und Meldungen.",
+      "offEn": "You can miss warnings. Do not need it? Then uninstall the whole program.",
+      "offDe": "Warnungen können ausbleiben. Brauchst du das Programm nicht, deinstalliere es ganz.",
+      "evidence": "Signer of the vendor's installer (winget ESET.Security 20.0.0.0)",
+      "sources": [
+        "https://help.eset.com/eav/18/en-US/",
+        "https://www.file.net/process/ecmds.exe.html",
+        "https://www.file.net/process/egui.exe.html",
+        "https://www.freefixer.com/library/file/ecmds.exe-274672/"
+      ]
+    },
+    {
+      "id": "kaspersky",
+      "name": "Kaspersky",
+      "publisher": "^(?:Kaspersky Lab|AO Kaspersky Lab|Kaspersky Lab JSC)$",
+      "file": "^(?:avp\\.exe|avpui\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Antivirus program: window, icon and messages.",
+      "whatDe": "Virenschutz: Fenster, Symbol und Meldungen.",
+      "offEn": "You can miss warnings. Do not need it? Then uninstall the whole program.",
+      "offDe": "Warnungen können ausbleiben. Brauchst du das Programm nicht, deinstalliere es ganz.",
+      "evidence": "Signer of the installed file (freefixer.com, avp.exe-272604)",
+      "sources": [
+        "https://www.kaspersky.com/",
+        "https://www.file.net/process/avp.exe.html",
+        "https://www.file.net/process/avpui.exe.html",
+        "https://www.freefixer.com/library/file/avp.exe-272604/"
+      ],
+      "_comment": "AO Kaspersky Lab and Kaspersky Lab JSC were seen on drivers of the vendor, not on avp.exe."
+    },
+    {
+      "id": "mcafee",
+      "name": "McAfee",
+      "publisher": "^(?:McAfee, LLC|McAfee, Inc\\.)$",
+      "file": "^(?:mcuicnt\\.exe|mcagent\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Antivirus program: window, icon and messages.",
+      "whatDe": "Virenschutz: Fenster, Symbol und Meldungen.",
+      "offEn": "You can miss warnings. Do not need it? Then uninstall the whole program.",
+      "offDe": "Warnungen können ausbleiben. Brauchst du das Programm nicht, deinstalliere es ganz.",
+      "evidence": "Signer of the installed file (freefixer.com, mcagent.exe-202594)",
+      "sources": [
+        "https://www.file.net/process/mcuicnt.exe.html",
+        "https://www.freefixer.com/library/file/mcagent.exe-202594/"
+      ],
+      "_comment": "McAfee, LLC was seen on McAfee's current removal tool (MCPR.exe). McAfee's site refused access. No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "malwarebytes",
+      "name": "Malwarebytes",
+      "publisher": "^(?:Malwarebytes Inc|Malwarebytes Inc\\.|Malwarebytes Corporation)$",
+      "file": "^(?:Malwarebytes\\.exe|mbamtray\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Protection against malware.",
+      "whatDe": "Schutz vor Schadprogrammen.",
+      "offEn": "Its protection can be off after a restart until you open the program.",
+      "offDe": "Nach einem Neustart kann der Schutz aus sein, bis du das Programm öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Malwarebytes.Malwarebytes 5.8.3.438)",
+      "sources": [
+        "https://prod-www.malwarebytes.com/support/guides/mb/Settings2.html",
+        "https://help.malwarebytes.com/hc/en-us/articles/31589223674907",
+        "https://www.file.net/process/mbamtray.exe.html",
+        "https://www.freefixer.com/library/file/mbamtray.exe-257210/",
+        "https://www.file.net/process/malwarebytes.exe.html"
+      ]
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "publisher": "^(?:Spotify AB)$",
+      "file": "^(?:Spotify\\.exe|SpotifyWebHelper\\.exe|SpotifyStartupTask\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Music and podcasts from Spotify.",
+      "whatDe": "Musik und Podcasts von Spotify.",
+      "offEn": "Spotify only starts when you open it.",
+      "offDe": "Spotify startet erst, wenn du es öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Spotify.Spotify 1.3.14.3042.gfdd7fef95d9f)",
+      "sources": [
+        "https://community.spotify.com/t5/Desktop-Windows/How-do-I-stop-Spotify-automatically-opening-when-I-switch-on-my/td-p/1655608",
+        "https://www.file.net/process/spotify.exe.html",
+        "https://www.file.net/process/spotifywebhelper.exe.html",
+        "https://www.freefixer.com/library/file/SpotifyWebHelper.exe-113387/"
+      ],
+      "_comment": "SpotifyStartupTask.exe is the starter of the Store version, read from its manifest."
+    },
+    {
+      "id": "obs",
+      "name": "OBS Studio",
+      "publisher": "^(?:OBS Project, LLC)$",
+      "file": "^(?:obs64\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Records the screen and streams it.",
+      "whatDe": "Nimmt den Bildschirm auf und streamt ihn.",
+      "offEn": "Recording and the replay buffer wait until you open OBS.",
+      "offDe": "Aufnahme und Wiederholungspuffer warten, bis du OBS öffnest.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://obsproject.com/",
+        "https://www.file.net/process/obs64.exe.html"
+      ],
+      "_comment": "OBS was not found to add itself to startup: such an entry is usually a shortcut someone made. No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "everything",
+      "name": "Everything",
+      "publisher": "^(?:voidtools PTY LTD)$",
+      "file": "^(?:Everything\\.exe)$",
+      "advice": "canBeOff",
+      "whatEn": "Very fast search for file names.",
+      "whatDe": "Sehr schnelle Suche nach Dateinamen.",
+      "offEn": "The first search takes a moment longer. No files are missed.",
+      "offDe": "Die erste Suche dauert etwas länger. Es fehlen keine Dateien.",
+      "evidence": "Signer read from the installed file with Get-AuthenticodeSignature",
+      "sources": [
+        "https://www.voidtools.com/faq/",
+        "https://www.voidtools.com/support/everything/options/",
+        "https://www.file.net/process/everything.exe.html"
+      ]
+    },
+    {
+      "id": "powertoys",
+      "name": "Microsoft PowerToys",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:PowerToys\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Collection of extra Windows tools from Microsoft.",
+      "whatDe": "Sammlung zusätzlicher Windows-Werkzeuge von Microsoft.",
+      "offEn": "Its shortcuts, window zones and remapped keys do not work until you open it.",
+      "offDe": "Tastenkürzel, Fensterzonen und geänderte Tasten gehen erst, wenn du es öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Microsoft.PowerToys 0.103.3551)",
+      "sources": [
+        "https://learn.microsoft.com/en-us/windows/powertoys/general",
+        "https://www.file.net/process/powertoys.exe.html"
+      ]
+    },
+    {
+      "id": "rainmeter",
+      "name": "Rainmeter",
+      "publisher": "^(?:SignPath Foundation)$",
+      "file": "^(?:Rainmeter\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Shows widgets such as clocks and system values on the desktop.",
+      "whatDe": "Zeigt Widgets wie Uhren und Systemwerte auf dem Desktop.",
+      "offEn": "Your widgets are missing until you open Rainmeter.",
+      "offDe": "Deine Widgets fehlen, bis du Rainmeter öffnest.",
+      "evidence": "Signer of the vendor's installer (winget Rainmeter.Rainmeter 5.0.1.5402)",
+      "sources": [
+        "https://docs.rainmeter.net/manual/getting-started/",
+        "https://www.file.net/process/rainmeter.exe.html"
+      ],
+      "_comment": "SignPath Foundation signs many open source programs: only valid together with the file name."
+    },
+    {
+      "id": "flux",
+      "name": "f.lux",
+      "publisher": "^(?:F\\.lux Software LLC)$",
+      "file": "^(?:flux\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Makes the screen's colors warmer in the evening.",
+      "whatDe": "Macht die Farben des Bildschirms abends wärmer.",
+      "offEn": "The screen keeps its normal colors until you open f.lux.",
+      "offDe": "Der Bildschirm behält seine normalen Farben, bis du f.lux öffnest.",
+      "evidence": "Signer of the vendor's installer (winget flux.flux 4.150)",
+      "sources": [
+        "https://justgetflux.com/",
+        "https://justgetflux.com/faq.html",
+        "https://www.file.net/process/flux.exe.html"
+      ]
+    },
+    {
+      "id": "twinkle-tray",
+      "name": "Twinkle Tray",
+      "file": "^(?:Twinkle Tray\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Brightness sliders for your monitors next to the clock.",
+      "whatDe": "Helligkeitsregler für deine Monitore neben der Uhr.",
+      "offEn": "The sliders and its shortcuts are missing until you open it.",
+      "offDe": "Die Regler und Tastenkürzel fehlen, bis du es öffnest.",
+      "evidence": "The program has no signature (checked on the installer, winget xanderfrangos.twinkletray)",
+      "sources": [
+        "https://twinkletray.com/",
+        "https://github.com/xanderfrangos/twinkle-tray",
+        "https://www.file.net/process/twinkle%20tray.exe.html"
+      ],
+      "_comment": "Autostart entry electron.app.Twinkle Tray in the Run key, read on a PC."
+    },
+    {
+      "id": "sharex",
+      "name": "ShareX",
+      "publisher": "^(?:Ember Swan)$",
+      "file": "^(?:ShareX\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Takes screenshots and records the screen.",
+      "whatDe": "Macht Screenshots und nimmt den Bildschirm auf.",
+      "offEn": "Its screenshot shortcuts do not work until you open ShareX.",
+      "offDe": "Die Tastenkürzel für Screenshots gehen erst, wenn du ShareX öffnest.",
+      "evidence": "Signer of the vendor's installer (winget ShareX.ShareX 22.5.0)",
+      "sources": [
+        "https://getsharex.com/",
+        "https://www.file.net/process/sharex.exe.html"
+      ],
+      "_comment": "Older versions are not signed and do not match."
+    },
+    {
+      "id": "ccleaner",
+      "name": "CCleaner",
+      "publisher": "^(?:Gen Digital Inc\\.|Piriform Software Ltd|Piriform Ltd)$",
+      "file": "^(?:CCleaner64\\.exe|CCleaner\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Cleaning program for Windows.",
+      "whatDe": "Reinigungsprogramm für Windows.",
+      "offEn": "Automatic cleaning and its messages stop. You can still clean by hand.",
+      "offDe": "Automatisches Reinigen und Meldungen entfallen. Von Hand geht es weiterhin.",
+      "evidence": "Signer of the installed file (freefixer.com, CCleaner64.exe-321088)",
+      "sources": [
+        "https://www.file.net/process/ccleaner64.exe.html",
+        "https://www.freefixer.com/library/file/CCleaner64.exe-321088/",
+        "https://www.freefixer.com/library/file/CCleaner.exe-101600/"
+      ]
+    },
+    {
+      "id": "onenote-send",
+      "name": "Send to OneNote",
+      "publisher": "^(?:Microsoft Corporation)$",
+      "file": "^(?:ONENOTEM\\.EXE)$",
+      "advice": "yourChoice",
+      "whatEn": "OneNote icon for quick notes and screen clippings.",
+      "whatDe": "Symbol von OneNote für schnelle Notizen und Bildschirmausschnitte.",
+      "offEn": "The icon is missing. OneNote itself works as before.",
+      "offDe": "Das Symbol fehlt. OneNote selbst funktioniert wie bisher.",
+      "verified": false,
+      "evidence": "Microsoft signs its programs with this name; not read on this file",
+      "sources": [
+        "https://www.file.net/process/onenotem.exe.html"
+      ]
+    },
+    {
+      "id": "pdf24",
+      "name": "PDF24 Creator",
+      "publisher": "^(?:Geek Software GmbH)$",
+      "file": "^(?:pdf24\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Creates and edits PDF files, with its own PDF printer.",
+      "whatDe": "Erstellt und bearbeitet PDF-Dateien, mit eigenem PDF-Drucker.",
+      "offEn": "The PDF printer may not react until you open PDF24.",
+      "offDe": "Der PDF-Drucker reagiert eventuell erst, wenn du PDF24 öffnest.",
+      "evidence": "Signer of the vendor's installer (winget geeksoftwareGmbH.PDF24Creator 11.36.1)",
+      "sources": [
+        "https://www.pdf24.org/en/creator",
+        "https://www.file.net/process/pdf24.exe.html",
+        "https://www.freefixer.com/library/file/pdf24.exe-128788/"
+      ]
+    },
+    {
+      "id": "anydesk",
+      "name": "AnyDesk",
+      "publisher": "^(?:AnyDesk Software GmbH|philandro Software GmbH)$",
+      "file": "^(?:AnyDesk\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Remote control: someone else can see and use this PC when you allow it.",
+      "whatDe": "Fernsteuerung: Andere sehen und bedienen diesen PC, wenn du es erlaubst.",
+      "offEn": "AnyDesk's window only opens when you start it.",
+      "offDe": "Das Fenster von AnyDesk öffnet sich erst, wenn du es startest.",
+      "evidence": "Signer of the installed file (freefixer.com, AnyDesk.exe-318400)",
+      "sources": [
+        "https://www.file.net/process/anydesk.exe.html",
+        "https://www.freefixer.com/library/file/AnyDesk.exe-318400/",
+        "https://support.anydesk.com/"
+      ],
+      "_comment": "The entry starts the window; whether AnyDesk also has a service on this PC decides if others can still connect."
+    },
+    {
+      "id": "teamviewer",
+      "name": "TeamViewer",
+      "publisher": "^(?:TeamViewer Germany GmbH|TeamViewer GmbH)$",
+      "file": "^(?:TeamViewer\\.exe)$",
+      "advice": "yourChoice",
+      "whatEn": "Remote control: someone else can see and use this PC when you allow it.",
+      "whatDe": "Fernsteuerung: Andere sehen und bedienen diesen PC, wenn du es erlaubst.",
+      "offEn": "TeamViewer's window only opens when you start it.",
+      "offDe": "Das Fenster von TeamViewer öffnet sich erst, wenn du es startest.",
+      "evidence": "Signer of the vendor's download (TeamViewer_Setup_x64.exe)",
+      "sources": [
+        "https://www.teamviewer.com/en/",
+        "https://www.file.net/process/teamviewer.exe.html"
+      ],
+      "_comment": "Its Windows service runs apart from this entry. No opened page shows that it starts with Windows on its own."
+    },
+    {
+      "id": "faceit-ac",
+      "name": "FACEIT Anti-Cheat",
+      "publisher": "^(?:ESL FACEIT Group Ltd\\.)$",
+      "file": "^(?:faceitclient\\.exe)$",
+      "advice": "betterOn",
+      "whatEn": "Anti-cheat of the FACEIT gaming platform.",
+      "whatDe": "Cheatschutz der Spieleplattform FACEIT.",
+      "offEn": "You have to start it yourself before you play on FACEIT.",
+      "offDe": "Du musst es selbst starten, bevor du auf FACEIT spielst.",
+      "evidence": "Signer of the vendor's installer (winget FACEITLTD.FACEITAC 2.1)",
+      "sources": [
+        "https://support.faceit.com/hc/en-us/articles/9394666828188-What-is-FACEIT-Anti-cheat-and-how-does-it-work",
+        "https://www.file.net/process/faceitclient.exe.html"
+      ],
+      "_comment": "No opened page shows that it starts with Windows on its own."
+    }
+  ]
+}

@@ -802,9 +802,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Svc_Title" xml:space="preserve">
     <value>Dienste &amp; Aufgaben</value>
   </data>
-  <data name="Svc_Hint" xml:space="preserve">
-    <value>Hintergrunddienste und Aufgaben nach Zeitplan oder Ereignis. Meist musst du hier nichts ändern.</value>
-  </data>
+  <data name="Svc_Hint" xml:space="preserve"><value>Hintergrundprogramme ohne Fenster: Dienste laufen dauernd oder bei Bedarf, Aufgaben zu festen Zeiten oder bei Ereignissen. Die meisten müssen hier nie etwas ändern.</value></data>
   <data name="Svc_TabServices" xml:space="preserve">
     <value>Dienste</value>
   </data>
@@ -815,9 +813,7 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>Dienste suchen</value>
   </data>
   <data name="Svc_Loading" xml:space="preserve"><value>Tunero liest die Dienste und geplanten Aufgaben und prüft ihre Signaturen.</value></data>
-  <data name="Svc_ShowWindows" xml:space="preserve">
-    <value>Alle Windows-Dienste zeigen</value>
-  </data>
+  <data name="Svc_ShowWindows" xml:space="preserve"><value>Windows-Dienste zeigen</value></data>
   <data name="Svc_Rules" xml:space="preserve">
     <value>Automatisch: Start mit Windows. Automatisch (verzögert): kurz danach. Manuell: nur, wenn ein Programm den Dienst braucht. Deaktiviert: nie. Von den eigenen Diensten von Windows lassen sich nur die ändern, die Tunero erklärt, und nur auf Manuell. Bei Diensten anderer Hersteller ist jeder Starttyp möglich.</value>
   </data>
@@ -1929,6 +1925,16 @@ Nein: Version {0} versucht es noch einmal.</value></data>
   <data name="Programs_RemovedName" xml:space="preserve"><value>{0} wurde deinstalliert.</value></data>
   <data name="Programs_StillThere" xml:space="preserve"><value>Das Programm steht noch in der Liste (Code {0}). Die Deinstallation wurde eventuell abgebrochen oder braucht einen Neustart.</value></data>
   <data name="Programs_NoUninstaller" xml:space="preserve"><value>Für dieses Programm gibt es keinen Deinstallationsbefehl, den Windows ausführen kann.</value></data>
+  <data name="Programs_ProblemNoCommand" xml:space="preserve"><value>Dieses Programm hat keine Deinstallation, die Windows starten kann. Tunero kann es aus dieser Liste nehmen und suchen, was von ihm übrig ist.</value></data>
+  <data name="Programs_ProblemFileGone" xml:space="preserve"><value>Die Deinstallation dieses Programms fehlt. Tunero kann das Programm aus dieser Liste nehmen und suchen, was von ihm übrig ist.</value></data>
+  <data name="Programs_ProblemCrashed" xml:space="preserve"><value>Die Deinstallation dieses Programms läuft nicht. Tunero kann das Programm aus dieser Liste nehmen und suchen, was von ihm übrig ist.</value></data>
+  <data name="Programs_RemoveEntry" xml:space="preserve"><value>Reste entfernen</value></data>
+  <data name="Programs_RemoveEntryName" xml:space="preserve"><value>Reste von {0} entfernen</value></data>
+  <data name="Programs_EntryRemoved" xml:space="preserve"><value>{0} steht nicht mehr in der Liste. Ein Ordner oder eine Verknüpfung davon wurde nicht gefunden.</value></data>
+  <data name="Programs_EntryRemovedRest" xml:space="preserve"><value>{0} steht nicht mehr in der Liste. Ordner und Verknüpfungen findest du unter Zurückgeblieben: Prüfe sie dort.</value></data>
+  <data name="Programs_EntryRemovedInUse" xml:space="preserve"><value>{0} steht nicht mehr in der Liste. Der Ordner bleibt, weil daraus noch etwas startet: {1}. Schalte das auf der Seite Autostart aus, starte den PC neu und wähle Ungenutzte Programmordner suchen.</value></data>
+  <data name="Programs_BrokenNotQueued" xml:space="preserve"><value>Diese Programme haben keine funktionierende Deinstallation. Nutze den Knopf in der Zeile des Programms.</value></data>
+  <data name="Programs_InstallerHelp" xml:space="preserve"><value>Was Microsoft rät</value></data>
   <data name="Apps_UpdateAll" xml:space="preserve"><value>Alle Apps aktualisieren</value></data>
   <data name="Apps_UpdateAllTitle" xml:space="preserve"><value>Alle Apps aktualisieren?</value></data>
   <data name="Apps_UpdateAllDone" xml:space="preserve"><value>winget ist mit dem Aktualisieren fertig.</value></data>
@@ -2212,7 +2218,6 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Vt_AddKey" xml:space="preserve"><value>Mit VirusTotal prüfen: Schlüssel in den Einstellungen eintragen</value></data>
   <data name="Startup_Enabled" xml:space="preserve"><value>Ein</value></data>
   <data name="Startup_Disabled" xml:space="preserve"><value>Aus</value></data>
-  <data name="Startup_ServiceSwitchTip" xml:space="preserve"><value>Manuell: Der Dienst startet nicht mehr mit Windows, aber Programme, die ihn brauchen, können ihn weiterhin starten.</value></data>
   <data name="Cleanup_RunClean" xml:space="preserve"><value>Bereinigen</value></data>
   <data name="Settings_ShowInFolder" xml:space="preserve"><value>Im Ordner anzeigen</value></data>
   <data name="Settings_OpenFolder" xml:space="preserve"><value>Ordner öffnen</value></data>
@@ -2447,7 +2452,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Net_Related" xml:space="preserve"><value>Verwandte Einstellungen</value></data>
   <data name="Net_GameSearch" xml:space="preserve"><value>Spiele suchen</value></data>
   <data name="Net_NoGameMatch" xml:space="preserve"><value>Kein Spiel passt zur Suche.</value></data>
-  <data name="Startup_ServicesHint" xml:space="preserve"><value>Die Starttypen und was jeder Dienst tut, findest du auf der Seite Dienste &amp; Aufgaben.</value></data>
+  <data name="Startup_ServicesHint" xml:space="preserve"><value>Hier stehen nur die Dienste, die mit Windows starten. Alle findest du auf der Seite Dienste &amp; Aufgaben.</value></data>
   <data name="Startup_TasksHint" xml:space="preserve"><value>Alle geplanten Aufgaben, nicht nur diese, findest du auf der Seite Dienste &amp; Aufgaben.</value></data>
   <data name="Startup_ServicesLink" xml:space="preserve"><value>Dienste &amp; Aufgaben öffnen</value></data>
   <data name="Startup_Groups" xml:space="preserve"><value>Autostart-Gruppen</value></data>
@@ -2486,6 +2491,35 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Startup_Attention" xml:space="preserve"><value>{0} sind auffällig.</value></data>
   <data name="Startup_AttentionHelp" xml:space="preserve"><value>Auffällig heißt: nicht signiert, über ein Skript gestartet oder an einer ungewöhnlichen Stelle eingetragen. Das ist ein Grund, genauer hinzusehen, für sich aber kein Zeichen für Schadsoftware: Viele kleine oder ältere Tools sind nicht signiert. Einen Eintrag, den du nicht kennst, kannst du aus- und wieder einschalten.</value></data>
   <data name="Startup_AttentionHelpShort" xml:space="preserve"><value>Auffällig ist ein Grund, genauer hinzusehen, aber kein Zeichen für Schadsoftware: Viele kleine Programme sind nicht signiert.</value></data>
+  <data name="Startup_AdviceCanBeOff" xml:space="preserve"><value>Kann aus</value></data>
+  <data name="Startup_AdviceCanBeOffTip" xml:space="preserve"><value>Nur der automatische Start fällt weg: Sobald du das Programm öffnest, funktioniert es wie sonst.</value></data>
+  <data name="Startup_AdviceYourChoice" xml:space="preserve"><value>Deine Wahl</value></data>
+  <data name="Startup_AdviceYourChoiceTip" xml:space="preserve"><value>Etwas, das du vielleicht nutzt, fehlt, bis du das Programm selbst öffnest.</value></data>
+  <data name="Startup_AdviceBetterOn" xml:space="preserve"><value>Besser an lassen</value></data>
+  <data name="Startup_AdviceBetterOnTip" xml:space="preserve"><value>Der Schutz oder ein Gerät dieses PCs braucht es.</value></data>
+  <data name="Startup_WhenOff" xml:space="preserve"><value>Ausgeschaltet: {0}</value></data>
+  <data name="Startup_IfReally" xml:space="preserve"><value>Falls es wirklich {0} ist: {1}</value></data>
+  <data name="Startup_NoDescription" xml:space="preserve"><value>Zu diesem Programm hat Tunero keine Beschreibung.</value></data>
+  <data name="Startup_SearchWeb" xml:space="preserve"><value>Im Web suchen</value></data>
+  <data name="Startup_SearchWebName" xml:space="preserve"><value>Im Web nach {0} suchen</value></data>
+  <data name="Startup_SearchWebTip" xml:space="preserve"><value>Öffnet DuckDuckGo in deinem Browser und sucht nach: {0}</value></data>
+  <data name="Boot_Title" xml:space="preserve"><value>Wie lange Windows zum Starten braucht</value></data>
+  <data name="Boot_Last" xml:space="preserve"><value>Letzter aufgezeichneter Start: {0}</value></data>
+  <data name="Boot_Start" xml:space="preserve"><value>{0} Sekunden, {1}</value></data>
+  <data name="Boot_NotReadable" xml:space="preserve"><value>Wie lange Windows zum Starten braucht: Diese Aufzeichnung zeigt Windows nur Administratoren.</value></data>
+  <data name="Boot_None" xml:space="preserve"><value>Wie lange Windows zum Starten braucht: Auf diesem PC hat Windows keine Zeit aufgezeichnet.</value></data>
+  <data name="Boot_Before" xml:space="preserve"><value>Davor</value></data>
+  <data name="Boot_Since" xml:space="preserve"><value>Seit du hier zuletzt etwas ausgeschaltet hast</value></data>
+  <data name="Boot_ChartSpokenOne" xml:space="preserve"><value>Diagramm mit dem letzten aufgezeichneten Start von Windows: {1}</value></data>
+  <data name="Boot_ChartSpoken" xml:space="preserve"><value>Diagramm mit den letzten {0} aufgezeichneten Starts von Windows: {1}</value></data>
+  <data name="Boot_NoChange" xml:space="preserve"><value>Schalte aus, was du nicht brauchst, und nutze den PC wie gewohnt: Nach ein paar Starts kannst du hier vergleichen.</value></data>
+  <data name="Boot_TooFew" xml:space="preserve"><value>Zuletzt hast du am {0} etwas ausgeschaltet. Aufgezeichnete Starts seitdem: {1}, davor: {2}. Für einen Vergleich braucht es jeweils mindestens {3}.</value></data>
+  <data name="Boot_Shorter" xml:space="preserve"><value>Kürzer, seit du hier zuletzt etwas ausgeschaltet hast ({4}): im Schnitt {0} Sekunden, davor {1}. Aufgezeichnete Starts seitdem: {2}, davor: {3}.</value></data>
+  <data name="Boot_Longer" xml:space="preserve"><value>Länger, seit du hier zuletzt etwas ausgeschaltet hast ({4}): im Schnitt {0} Sekunden, davor {1}. Aufgezeichnete Starts seitdem: {2}, davor: {3}.</value></data>
+  <data name="Boot_NoDifference" xml:space="preserve"><value>Kein klarer Unterschied, seit du hier zuletzt etwas ausgeschaltet hast ({4}): im Schnitt {0} Sekunden, davor {1}. Aufgezeichnete Starts seitdem: {2}, davor: {3}.</value></data>
+  <data name="Boot_Limits" xml:space="preserve"><value>Von Windows selbst gemessen, bis der PC nach der Anmeldung zur Ruhe kommt. Starts schwanken von sich aus, auch ein Update oder ein neues Programm ändert sie, und Windows zeichnet womöglich nicht jeden Start auf.</value></data>
+  <data name="Startup_ComeBack" xml:space="preserve"><value>Windows öffnet außerdem Apps wieder, die vor einem Neustart offen waren. Diese Apps kommen auch ohne Eintrag in dieser Liste zurück.</value></data>
+  <data name="Startup_ComeBackOpen" xml:space="preserve"><value>Anmeldeoptionen öffnen</value></data>
   <data name="Startup_Showing" xml:space="preserve"><value>Angezeigt: {0} von {1}.</value></data>
   <data name="Bench_StepOf" xml:space="preserve"><value>Schritt {0} von 4</value></data>
   <data name="Bench_StepLabelDone" xml:space="preserve"><value>Fertig</value></data>
@@ -3098,9 +3132,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Startup_HintMore" xml:space="preserve">
     <value>Schalte Apps aus, die du nicht gleich nach der Anmeldung brauchst: Sie bleiben installiert und öffnen sich weiterhin, wenn du sie selbst startest. Der Schalter funktioniert wie der im Task-Manager, und auf der Seite Änderungen kannst du das Ausschalten rückgängig machen.</value>
   </data>
-  <data name="Svc_HintMore" xml:space="preserve">
-    <value>Beides sind Hintergrundprogramme ohne Fenster. Jede Änderung zeigt vorher genau, was sie tut, und lässt sich rückgängig machen.</value>
-  </data>
+  <data name="Svc_HintMore" xml:space="preserve"><value>Jede Änderung zeigt vorher genau, was sie tut, und lässt sich rückgängig machen. Startet der PC langsam, sieh zuerst auf der Seite Autostart nach.</value></data>
   <data name="Tools_HintMore" xml:space="preserve">
     <value>Ein PC, der gut läuft, braucht keine der Reparaturen. Such dir die Karte aus, die zu deinem Problem passt.</value>
   </data>

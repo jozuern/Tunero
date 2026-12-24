@@ -27,6 +27,9 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
     /// <summary>An uninstall removes a program, and often a game or a launcher the checks name.</summary>
     protected override Optimizer.Core.Hardware.StaleParts WorkMakesStale => Optimizer.Core.Hardware.StaleParts.Current | Optimizer.Core.Hardware.StaleParts.Programs;
 
+    /// <summary>An entry taken out of the list here (or put back on Changes) changes what the list shows.</summary>
+    protected override bool AffectedBy(TweakDefinition? change) => change is null || change.Docs == BrokenUninstall.DocId;
+
     private List<ProgramRow> _allPrograms = [];
     private bool _restorePointReady;
 
@@ -35,6 +38,9 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
 
     /// <summary>Looks for what removed programs left behind; null: <see cref="FindLeftoversAsync"/>. Tests give their own.</summary>
     internal Func<IReadOnlyList<DesktopProgram>, Task>? LeftoverSearch { get; init; }
+
+    /// <summary>What keeps a program from being uninstalled, only where its entry can be taken out of the list; tests give their own.</summary>
+    internal Func<DesktopProgram, UninstallProblem?> FindProblem { get; init; } = p => BrokenUninstall.RemoveEntry(p) is null ? null : BrokenUninstall.Find(p, services.UserPaths);
 
     /// <summary>Moves one leftover to the Recycle Bin (false: Windows refused); tests give their own.</summary>
     internal Func<string, bool> Recycle { get; init; } = StorageAnalyzer.RecycleLeftover;
@@ -164,7 +170,12 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
     {
         // One read for both lists, through the page's registry: the uninstall list leaves out the system components, the
         // app catalog needs them (WebView2 registers that way).
-        var all = await Task.Run(() => Programs.Read(services.Context.Registry, systemComponents: true));
+        var user = services.UserPaths;
+        var (all, icons) = await Task.Run(() =>
+        {
+            var read = Programs.Read(services.Context.Registry, systemComponents: true);
+            return (read, read.Where(p => !p.SystemComponent).ToDictionary(p => p.RegistryKey, p => IconFile.Of(p, services.Context.Registry, user), StringComparer.OrdinalIgnoreCase));
+        });
         Installed = Optimizer.Core.Hardware.Probes.InstalledPrograms.From(all);
         var list = all.Where(p => !p.SystemComponent);
         // A program still listed keeps its row when nothing about it changed, or while its uninstall runs (the uninstall
@@ -172,15 +183,68 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         var old = _allPrograms.GroupBy(r => r.Program.RegistryKey, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         _allPrograms = list.Select(p =>
         {
-            if (!old.TryGetValue(p.RegistryKey, out var o)) return new ProgramRow(p) { SelectionChanged = UpdateSelection };
-            if (o.IsRemoving || o.Program == p) return o;
-            return new ProgramRow(p) { IsSelected = o.IsSelected, StateText = o.StateText, SelectionChanged = UpdateSelection };
+            old.TryGetValue(p.RegistryKey, out var o);
+            if (o is not null && (o.IsRemoving || o.Program == p)) return o;
+            var icon = icons[p.RegistryKey];
+            return o is null ? new ProgramRow(p, icon) { SelectionChanged = UpdateSelection }
+                : new ProgramRow(p, icon) { IsSelected = o.IsSelected, StateText = o.StateText, SelectionChanged = UpdateSelection };
         }).ToList();
         UpdateSelection();
         UpdateProgramSearch();
         FilterPrograms();
         InstalledRead?.Invoke();
         LookForLeftoversOfGone(all);
+        // After the list is on screen: it asks the drives for each uninstaller's file.
+        var rows = _allPrograms;
+        var problems = await Task.Run(() => rows.Select(r => FindProblem(r.Program)).ToList());
+        for (var i = 0; i < rows.Count; i++)
+            if (problems[i] is not null || rows[i].Problem != UninstallProblem.Crashed) rows[i].Problem = problems[i];
+    }
+
+    /// <summary>The icon of the installed program an app of the catalog is, by the pattern that finds it; null without one.</summary>
+    internal IconFile? IconOf(AppEntry app) =>
+        _allPrograms.FirstOrDefault(r => r.Icon is not null && app.IsNamed(r.Name))?.Icon;
+
+    /// <summary>
+    /// A program whose uninstaller is missing or broken: its entry leaves the list through the engine (confirmed, saved,
+    /// undone on the Changes page), then its folder and shortcuts are listed for review as after an uninstall.
+    /// </summary>
+    private async Task RemoveEntryAsync(ProgramRow row)
+    {
+        if (BrokenUninstall.RemoveEntry(row.Program) is not { } tweak)
+        {
+            row.StateText = Loc.Instance["Programs_NoUninstaller"];
+            return;
+        }
+        row.IsRemoving = true;
+        try
+        {
+            using (OwnChange())
+                if (!await Owner.Runner.ApplyAsync(tweak)) return;
+        }
+        finally
+        {
+            row.IsRemoving = false;
+        }
+        var program = row.Program;
+        // Not also as a program its own uninstaller removed, when an earlier try still waited for that.
+        _awaitingRemoval.Remove(program.RegistryKey);
+        await LoadProgramsAsync();
+        LookForRestAsync(program).Forget("leftovers of a broken program");
+    }
+
+    private async Task LookForRestAsync(DesktopProgram program)
+    {
+        await SearchLeftoversAsync([program]);
+        if (Leftovers.Any(l => l.ProgramName == program.Name))
+        {
+            Owner.ShowResult(Loc.Instance.Format("Programs_EntryRemovedRest", program.Name));
+            return;
+        }
+        // Its folder stays while something still starts from it: said by name, with the page where that can be turned off.
+        var starting = await Task.Run(() => BrokenUninstall.StillStarting(program,
+            new StartupScanner(services.Context.Registry, services.Context.Tasks, services.ProfilePath).ScanAll(includeServicesAndDrivers: true, includeWmi: false), services.UserPaths));
+        Owner.ShowResult(starting.Count > 0 ? Loc.Instance.Format("Programs_EntryRemovedInUse", program.Name, string.Join(", ", starting)) : Loc.Instance.Format("Programs_EntryRemoved", program.Name));
     }
 
     /// <summary>The global search finds the programs with the meta line in the language of the moment.</summary>
@@ -220,6 +284,11 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
     private async Task UninstallProgramAsync(ProgramRow? row)
     {
         if (row is null || row.IsRemoving) return;
+        if (row.Problem is not null)
+        {
+            await RemoveEntryAsync(row);
+            return;
+        }
         if (Programs.Command(row.Program, user: services.UserPaths) is not { } command)
         {
             row.StateText = Loc.Instance["Programs_NoUninstaller"];
@@ -229,6 +298,7 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         var text = Loc.Instance.Format("Programs_ConfirmText", row.Name) + RestorePointNote() + (command.Mode == UninstallMode.AsUser ? "\n\n" + Loc.Instance["Programs_AsUser"] : "");
         if (!dialogs.Ask(Loc.Instance["Programs_ConfirmTitle"], text, Loc.Instance["Programs_Uninstall"])) return;
         row.IsRemoving = true;
+        row.HelpLink = null;
         row.StateText = Loc.Instance["Programs_Running"];
         string? state = null;
         DesktopProgram? removed = null;
@@ -263,6 +333,12 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
                     _awaitingRemoval[row.Program.RegistryKey] = WithMsiFolder(row.Program, msi);
                     return;
                 }
+                catch (System.ComponentModel.Win32Exception ex) when (BrokenUninstall.RemoveEntry(row.Program) is not null && BrokenUninstall.CannotStart(ex.NativeErrorCode))
+                {
+                    state = "";
+                    row.Problem = UninstallProblem.Crashed;
+                    return;
+                }
                 if (code is null)
                 {
                     state = Loc.Instance["Programs_StartedAsUser"];
@@ -276,7 +352,8 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
                 if (still is not null)
                 {
                     // Many uninstallers start a copy of themselves and end at once (exit code 0): it may still be running.
-                    still.StateText = code == 0 ? Loc.Instance["Programs_MaybeStillRunning"] : Loc.Instance.Format("Programs_StillThere", code);
+                    if (code != 0) ShowFailed(still, command, code.Value);
+                    else still.StateText = Loc.Instance["Programs_MaybeStillRunning"];
                     if (code == 0) _awaitingRemoval[row.Program.RegistryKey] = WithMsiFolder(row.Program, msi);
                 }
                 else
@@ -296,6 +373,28 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
         // After the work and not awaited: the folders can take up to a minute to settle, and until the command ends its button
         // is off on every row.
         if (removed is not null) SearchLeftoversAsync([removed]).Forget("leftovers after uninstall");
+    }
+
+    /// <summary>
+    /// The uninstaller ended with an error and the program is still listed: a crash is said as one, and the button then
+    /// removes what is left; for Windows Installer with a link to Microsoft's help; every other code can be a cancel.
+    /// </summary>
+    private void ShowFailed(ProgramRow row, UninstallCommand command, int code)
+    {
+        if (BrokenUninstall.IsCrash(code) && BrokenUninstall.RemoveEntry(row.Program) is not null)
+        {
+            row.StateText = "";
+            row.Problem = UninstallProblem.Crashed;
+            return;
+        }
+        row.StateText = Loc.Instance.Format("Programs_StillThere", code);
+        row.HelpLink = BrokenUninstall.InstallerFailed(row.Program, command, code) ? BrokenUninstall.InstallerHelp(Lang) : null;
+    }
+
+    [RelayCommand]
+    private void OpenUninstallHelp(string? link)
+    {
+        if (link is not null) Owner.OpenLink(link);
     }
 
     /// <summary>Before the first uninstall of the session, the question says that a restore point comes first.</summary>
@@ -332,8 +431,10 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
             var quiet = quietOn ? Programs.QuietCommand(r.Program, user: user) : null;
             return (Row: r, Command: quiet ?? Programs.Command(r.Program, user: user), Quiet: quiet is not null);
         }).ToList();
-        foreach (var p in plan.Where(p => p.Command is null)) p.Row.StateText = Loc.Instance["Programs_NoUninstaller"];
-        var queue = plan.Where(p => p.Command is not null).ToList();
+        foreach (var p in plan.Where(p => p.Command is null && p.Row.Problem is null)) p.Row.StateText = Loc.Instance["Programs_NoUninstaller"];
+        var queue = plan.Where(p => p.Command is not null && p.Row.Problem is null).ToList();
+        // A program without a working uninstaller goes one at a time, with its own question: its row has the button.
+        if (queue.Count == 0 && plan.Any(p => p.Row.Problem is not null)) Owner.ShowResult(Loc.Instance["Programs_BrokenNotQueued"]);
         if (queue.Count == 0 || RefusedAsBusy()) return;
         var text = Loc.Instance.Format("Programs_BulkConfirmText", queue.Count) + RestorePointNote();
         if (queue.Where(p => p.Quiet).Select(p => p.Row.Name).ToList() is { Count: > 0 } quietNames)
@@ -362,6 +463,7 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
                     started++;
                     QueueText = Loc.Instance.Format("Programs_QueueProgress", started, queue.Count, row.Name);
                     row.IsRemoving = true;
+                    row.HelpLink = null;
                     row.StateText = Loc.Instance["Programs_Running"];
                     try
                     {
@@ -380,7 +482,7 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
                         }
                         else if (code is { } c && !Programs.Succeeded(c))
                         {
-                            row.StateText = Loc.Instance.Format("Programs_StillThere", c);
+                            ShowFailed(row, command!, c);
                         }
                         else
                         {
@@ -393,6 +495,11 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
                         row.StateText = Loc.Instance["Programs_MaybeStillRunning"];
                         _awaitingRemoval[row.Program.RegistryKey] = WithMsiFolder(row.Program, msi);
                         break;
+                    }
+                    catch (System.ComponentModel.Win32Exception ex) when (BrokenUninstall.RemoveEntry(row.Program) is not null && BrokenUninstall.CannotStart(ex.NativeErrorCode))
+                    {
+                        row.StateText = "";
+                        row.Problem = UninstallProblem.Crashed;
                     }
                     catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
                     {

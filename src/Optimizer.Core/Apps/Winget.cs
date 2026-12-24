@@ -42,8 +42,11 @@ public sealed class AppEntry : IBilingual
     public string De { get; init; } = "";
 
 
-    public bool IsInstalled(IEnumerable<InstalledProgram> programs) =>
-        Detect.Length > 1 && programs.Any(p => Regex.IsMatch(p.Name, Detect, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100)));
+    public bool IsInstalled(IEnumerable<InstalledProgram> programs) => programs.Any(p => IsNamed(p.Name));
+
+    /// <summary>An installed program with this name is this app.</summary>
+    public bool IsNamed(string program) =>
+        Detect.Length > 1 && Regex.IsMatch(program, Detect, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
 }
 
 /// <summary>
