@@ -18,7 +18,22 @@ public partial class StoragePage : UserControl
     /// <summary>The page's widest content (StorageWidth in the page resources).</summary>
     private const double ContentMax = 1600;
 
+    /// <summary>Page width from which two drives stand side by side: below it a tile has no room for its buttons in one line.</summary>
+    private const double TwoTilesWidth = 760;
+
+    /// <summary>The columns of the drive tiles.</summary>
+    public static readonly DependencyProperty TileColumnsProperty = DependencyProperty.Register(nameof(TileColumns), typeof(int), typeof(StoragePage), new PropertyMetadata(1));
+
+    public int TileColumns
+    {
+        get => (int)GetValue(TileColumnsProperty);
+        set => SetValue(TileColumnsProperty, value);
+    }
+
     private StorageViewModel? _storage;
+
+    /// <summary>The running analysis was started with the focus on this page (its button is off meanwhile, and the focus gone).</summary>
+    private bool _startedHere;
 
     public StoragePage()
     {
@@ -26,10 +41,21 @@ public partial class StoragePage : UserControl
         SizeChanged += (_, _) => Layout();
         DataContextChanged += (_, _) =>
         {
-            if (_storage is not null) _storage.TreeChanged -= OnTreeChanged;
+            if (_storage is not null)
+            {
+                _storage.TreeChanged -= OnTreeChanged;
+                _storage.PropertyChanged -= OnStorageChanged;
+                _storage.AnalysisShown -= OnAnalysisShown;
+            }
             _storage = (DataContext as MainViewModel)?.Storage;
-            if (_storage is not null) _storage.TreeChanged += OnTreeChanged;
+            if (_storage is not null)
+            {
+                _storage.TreeChanged += OnTreeChanged;
+                _storage.PropertyChanged += OnStorageChanged;
+                _storage.AnalysisShown += OnAnalysisShown;
+            }
             ShowCrumbs();
+            Layout();
         };
         Crumbs.IsVisibleChanged += (_, _) => ShowCrumbs();
     }
@@ -40,6 +66,24 @@ public partial class StoragePage : UserControl
     /// only while it is visible, when its containers are made.
     /// </summary>
     private void ShowCrumbs() => Crumbs.ItemsSource = Crumbs.IsVisible ? _storage?.Crumbs : null;
+
+    private void OnStorageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(StorageViewModel.HasSeveralDrives)) Layout();
+        else if (e.PropertyName == nameof(StorageViewModel.IsAnalyzing) && _storage?.IsAnalyzing == true) _startedHere = IsKeyboardFocusWithin;
+    }
+
+    /// <summary>
+    /// A result came or a folder of it was asked for: the button that did it is gone with its view, so the focus goes to the
+    /// selected folder, else the first one. A user who went on to something outside the page meanwhile stays there.
+    /// </summary>
+    private void OnAnalysisShown(object? sender, EventArgs e)
+    {
+        var elsewhere = Keyboard.FocusedElement is UIElement { IsVisible: true, IsEnabled: true } focused and not Window && !IsAncestorOf(focused);
+        if (!IsVisible || elsewhere || !(IsKeyboardFocusWithin || _startedHere)) return;
+        _startedHere = false;
+        if (_storage?.Tab == StorageViewModel.TabFolders && (FolderList.SelectedItem ?? FolderList.Items.Cast<object>().FirstOrDefault()) is { } row) FocusRow(row);
+    }
 
     // Entries removed (same tree) or texts in another language: the map lays itself out again.
     private void OnTreeChanged(object? sender, EventArgs e) => Map.Rebuild();
@@ -52,6 +96,7 @@ public partial class StoragePage : UserControl
     {
         var available = ActualWidth - PageWidthConverter.Padding;
         if (available <= 0) return;
+        TileColumns = _storage?.HasSeveralDrives == true && available >= TwoTilesWidth ? 2 : 1;
         var width = Math.Min(ContentMax, available);
         var wide = width >= SideBySideWidth;
         FoldersContent.Width = width;
@@ -77,7 +122,9 @@ public partial class StoragePage : UserControl
     /// <summary>Left and Right close and open folders as in a tree; Enter shows the folder on the map.</summary>
     private void FolderList_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (_storage is null || FolderList.SelectedItem is not TreeRow row) return;
+        // Right after an analysis the first row has the focus and nothing is selected: the keys act on that row.
+        if (_storage is null || (FolderList.SelectedItem ?? (e.OriginalSource as FrameworkElement)?.DataContext) is not TreeRow row) return;
+        if (e.Key is Key.Left or Key.Right or Key.Enter) FolderList.SelectedItem ??= row;
         switch (e.Key)
         {
             case Key.Left:
@@ -119,7 +166,11 @@ public partial class StoragePage : UserControl
     /// <summary>Keyboard focus follows the selected row (after a collapse or a move to the parent).</summary>
     private void FocusSelectedRow()
     {
-        if (FolderList.SelectedItem is not { } row) return;
+        if (FolderList.SelectedItem is { } row) FocusRow(row);
+    }
+
+    private void FocusRow(object row)
+    {
         FolderList.ScrollIntoView(row);
         Dispatcher.BeginInvoke(() => (FolderList.ItemContainerGenerator.ContainerFromItem(row) as UIElement)?.Focus(),
             System.Windows.Threading.DispatcherPriority.Loaded);

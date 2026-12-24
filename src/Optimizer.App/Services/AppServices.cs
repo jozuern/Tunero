@@ -7,6 +7,7 @@ using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Platform;
+using Optimizer.Core.Storage;
 using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.Services;
@@ -30,6 +31,7 @@ public sealed class AppServices
         RestorePoints = new RestorePointService(Context.Processes);
         Engine = new TweakEngine(Context, Store, RestorePoints, Optimizer.Core.Platform.AppInfo.Text, Os.Build, Os.BuildString);
         History = HistoryFor(root, Elevation.IsElevated, sid);
+        Snapshots = SnapshotsIn(root, Elevation.IsElevated);
         Session = new ChangeSession(Engine, RestorePoints, ChangeLock.DataFolder, History);
 
         // bcdedit needs admin rights; without them the BCD part of F21 is reported as unknown.
@@ -52,6 +54,7 @@ public sealed class AppServices
         RestorePoints = restorePoints;
         Engine = new TweakEngine(Context, Store, RestorePoints, Optimizer.Core.Platform.AppInfo.Text, Os.Build, Os.BuildString);
         History = HistoryFor(store.Root, secure: false, elevation.SessionUserSid ?? elevation.ProcessUserSid);
+        Snapshots = SnapshotsIn(store.Root, secure: false);
         Session = new ChangeSession(Engine, RestorePoints, changeLock, History);
         BcdValues = Elevation.IsElevated ? () => Context.Bcd.CurrentValues() : () => null;
     }
@@ -74,6 +77,12 @@ public sealed class AppServices
     /// itself; a page records what it does outside the engine.
     /// </summary>
     public HistoryRecorder History { get; }
+
+    /// <summary>What earlier analyses of each drive found on the Storage page (folder sizes, "storage" in the data folder).</summary>
+    public SnapshotStore Snapshots { get; }
+
+    private static SnapshotStore SnapshotsIn(string root, bool secure) => new(Path.Combine(root, "storage"), secure);
+
     public TweakCatalog Catalog => TweakCatalog.Current;
 
     /// <summary>The search over the catalog, tools, settings and the lists the pages load (built on the first search).</summary>

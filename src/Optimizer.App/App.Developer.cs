@@ -90,13 +90,15 @@ public partial class App
             vm.Runner.Work.Begin(Loc.Instance["Work_Sfc"], new CancellationTokenSource(), duration: Durations.Servicing).Report(42, null);
         else if (args.Has("--work-demo") && vm.Tweaks.FirstOrDefault() is { } demo)
             vm.Runner.Work.Begin(Loc.Instance["Work_Apply"], new CancellationTokenSource()).Step(2, 12, vm.Runner.Title(demo.Tweak));
-        // Developer aid: the Storage page with a folder analyzed (read only), on the tab --storage-tab names (0 to 3).
+        // Developer aid: the Storage page with a folder analyzed (read only), on the tab --storage-tab names (0 to 4).
         if (args.Value("--storage-scan") is { } storageFolder)
         {
             vm.CurrentPage = Page.Storage;
             await vm.Storage.EnsureLoadedAsync();
             await vm.Storage.AnalyzeFolderAsync(storageFolder);
-            if (int.TryParse(args.Value("--storage-tab"), CultureInfo.InvariantCulture, out var storageTab)) vm.Storage.Tab = Math.Clamp(storageTab, 0, 3);
+            if (int.TryParse(args.Value("--storage-tab"), CultureInfo.InvariantCulture, out var storageTab)) vm.Storage.Tab = Math.Clamp(storageTab, 0, StorageViewModel.TabCount - 1);
+            // --storage-since C:\before: what grew, as if that folder were the earlier state of the one analyzed.
+            if (args.Value("--storage-since") is { } storageBefore) await vm.Storage.CompareWithFolderAsync(storageBefore);
             // --storage-type mp4: opens that extension's group on the File types tab and selects it.
             if (args.Value("--storage-type") is { } storageType && vm.Storage.TypeGroups.FirstOrDefault(g => Optimizer.Core.Storage.FileTypes.GroupOf(storageType) == g.Group) is { } typeGroup)
             {

@@ -47,6 +47,8 @@
 - **Startup explains programs:** what 119 known ones do, whether they can stay off and what is missing then. It also shows how long Windows took to start, before and after your changes, and says when Windows reopens apps after a restart.
 - **Program icons** on Startup, Services & tasks, Installed programs and Install & update.
 - **Programs whose uninstaller is missing or broken** can be taken off the list, with undo.
+- **Cleanup shows what you get:** the free space, a goal you can set and what each category brings, largest first. Windows can remove its previous installation (Windows.old) from there.
+- **Storage starts with your drives:** several analyses stay open side by side, and "What grew" compares a drive with an earlier analysis.
 
 ### Changed
 
@@ -81,6 +83,7 @@
 - **Tweaks page:** what can help in games comes first, and tweaks Windows blocks on this PC stand together with a button to the right page of Windows Settings.
 - **Check for a new version at start** is on for new installations; you can turn it off in Settings. If you already use Tunero, your setting stays as it is.
 - **Services on Startup** have the same start type box as on Services & tasks.
+- **Before the Recycle Bin is emptied,** Tunero says how many pictures and videos in it would be gone for good.
 
 ### Fixed
 

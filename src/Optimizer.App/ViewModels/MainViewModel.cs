@@ -72,8 +72,19 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Network = new NetworkViewModel(this, services);
         PowerSleep = new PowerSleepViewModel(this, services);
         Debloat = new DebloatViewModel(this, services, dialogs);
-        Cleanup = new CleanupViewModel(this, services, dialogs);
-        Storage = new StorageViewModel(this, services, dialogs);
+        Cleanup = new CleanupViewModel(this, services, dialogs)
+        {
+            Settings = settings,
+            SaveSettings = settings.Save,
+            OpenPrograms = () =>
+            {
+                Programs!.ProgramSort = "size";
+                DebloatTab = 1;
+                CurrentPage = Page.Debloat;
+            },
+            OpenStorage = () => CurrentPage = Page.Storage,
+        };
+        Storage = new StorageViewModel(this, services, dialogs) { KeepAnalyses = recordScans };
         Startup = new StartupViewModel(this, services, Runner);
         ServicesPage = new ServicesViewModel(this, services, Runner);
         Programs = new ProgramsViewModel(this, services, dialogs);

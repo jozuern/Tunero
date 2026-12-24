@@ -703,12 +703,23 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
     <value>{0} in {1:N0} files</value>
   </data>
   <data name="Cleanup_SizeOne" xml:space="preserve"><value>{0} in 1 file</value></data>
+  <data name="Cleanup_SizeAbout" xml:space="preserve"><value>About {0}</value></data>
   <data name="Cleanup_Total" xml:space="preserve">
-    <value>Selected: {0}</value>
+    <value>Selected: {0} of {1}</value>
   </data>
   <data name="Cleanup_Clean" xml:space="preserve">
     <value>Clean selected</value>
   </data>
+  <data name="Cleanup_FreeOf" xml:space="preserve"><value>{0} free of {1} on {2}</value></data>
+  <data name="Cleanup_Goal" xml:space="preserve"><value>Goal</value></data>
+  <data name="Cleanup_GoalNone" xml:space="preserve"><value>No goal</value></data>
+  <data name="Cleanup_GoalFree" xml:space="preserve"><value>{0:N0} GB free</value></data>
+  <data name="Cleanup_GoalReached" xml:space="preserve"><value>Goal reached: at least {0:N0} GB are free.</value></data>
+  <data name="Cleanup_GoalEnough" xml:space="preserve"><value>{0} to go. The selection is enough for it.</value></data>
+  <data name="Cleanup_GoalShort" xml:space="preserve"><value>{0} to go. The selection brings about {1}, so {2} would still be missing. Further down you see where else the space is.</value></data>
+  <data name="Cleanup_GoalNothing" xml:space="preserve"><value>{0} to go. Further down you see where else the space is.</value></data>
+  <data name="Cleanup_LookBin" xml:space="preserve"><value>Open the Recycle Bin</value></data>
+  <data name="Cleanup_LookPrevious" xml:space="preserve"><value>Show the folder</value></data>
   <data name="Cleanup_ConfirmTitle" xml:space="preserve">
     <value>Delete these files?</value>
   </data>
@@ -720,10 +731,34 @@ These apps are removed for all users and new accounts. Apps the Microsoft Store 
   <data name="Cleanup_Done" xml:space="preserve">
     <value>{0} freed. Files skipped because they were in use or protected: {1}.</value>
   </data>
+  <data name="Cleanup_ConfirmBin" xml:space="preserve"><value>Everything in your Recycle Bin is gone afterwards: {0}. Nothing brings it back. If you are not sure, open the Recycle Bin first and see what is in it.</value></data>
+  <data name="Cleanup_BinFiles" xml:space="preserve"><value>{0:N0} files</value></data>
+  <data name="Cleanup_BinFilesMedia" xml:space="preserve"><value>{0:N0} files, {1:N0} of them pictures and videos</value></data>
+  <data name="Cleanup_BinFilesOneMedia" xml:space="preserve"><value>{0:N0} files, one of them a picture or video</value></data>
+  <data name="Cleanup_BinOne" xml:space="preserve"><value>1 file</value></data>
+  <data name="Cleanup_BinOneMedia" xml:space="preserve"><value>1 file, a picture or video</value></data>
+  <data name="Cleanup_ConfirmPrevious" xml:space="preserve"><value>The previous Windows installation is gone afterwards, and you cannot go back to that version of Windows any more. Windows removes it itself with Disk Cleanup, which shows a window of its own and can take several minutes.</value></data>
+  <data name="Cleanup_ConfirmPreviousOwn" xml:space="preserve"><value>Its old folders, such as Documents and Pictures, still hold {0:N0} files. Copy what you need from there first.</value></data>
+  <data name="Cleanup_ConfirmPreviousOwnOne" xml:space="preserve"><value>Its old folders, such as Documents and Pictures, still hold 1 file. Copy it from there first if you need it.</value></data>
+  <data name="Cleanup_ConfirmRest" xml:space="preserve"><value>All of this is deleted for good. Files in use are skipped.</value></data>
+  <data name="Cleanup_PreviousStillThere" xml:space="preserve"><value>The previous Windows installation is still there. If that is still so in a few minutes, delete it in Settings &gt; System &gt; Storage &gt; Temporary files.</value></data>
+  <data name="Cleanup_PreviousNotAvailable" xml:space="preserve"><value>Windows did not start Disk Cleanup, so the previous Windows installation is still there. Delete it in Settings &gt; System &gt; Storage &gt; Temporary files.</value></data>
+  <data name="Cleanup_PreviousOtherDrive" xml:space="preserve"><value>The previous Windows installation is still there: another drive has a Windows.old folder too, and Disk Cleanup would delete both. Delete the one you mean in Settings &gt; System &gt; Storage &gt; Temporary files.</value></data>
   <data name="Cleanup_More" xml:space="preserve">
     <value>More cleanup</value>
   </data>
-  <data name="Cleanup_StorageLink" xml:space="preserve"><value>Find large and duplicate files in Storage</value></data>
+  <data name="Cleanup_Elsewhere" xml:space="preserve"><value>Where else the space is</value></data>
+  <data name="Cleanup_PlacePrograms" xml:space="preserve"><value>Installed programs</value></data>
+  <data name="Cleanup_PlaceProgramsText" xml:space="preserve"><value>Remove apps lists them by size. What you do not use any more can go.</value></data>
+  <data name="Cleanup_PlaceProgramsLargest" xml:space="preserve"><value>The largest, by the size they give themselves: {0}.</value></data>
+  <data name="Cleanup_PlaceProgramsOpen" xml:space="preserve"><value>Show programs</value></data>
+  <data name="Cleanup_PlaceDownloads" xml:space="preserve"><value>Old files in Downloads</value></data>
+  <data name="Cleanup_PlaceDownloadsText" xml:space="preserve"><value>{0} in {1:N0} files older than 90 days. Tunero deletes nothing there, so look through them yourself.</value></data>
+  <data name="Cleanup_PlaceDownloadsOne" xml:space="preserve"><value>{0} in 1 file older than 90 days. Tunero deletes nothing there, so have a look yourself.</value></data>
+  <data name="Cleanup_PlaceDownloadsOpen" xml:space="preserve"><value>Open Downloads</value></data>
+  <data name="Cleanup_PlaceStorage" xml:space="preserve"><value>Large folders and duplicate files</value></data>
+  <data name="Cleanup_PlaceStorageText" xml:space="preserve"><value>Storage reads a whole drive and shows its folders by size, and what grew since the last time.</value></data>
+  <data name="Cleanup_PlaceStorageOpen" xml:space="preserve"><value>Open Storage</value></data>
   <data name="Cleanup_ComponentTitle" xml:space="preserve">
     <value>Superseded Windows components</value>
   </data>
@@ -965,11 +1000,25 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   </data>
   <data name="Nav_Storage" xml:space="preserve"><value>Storage</value></data>
   <data name="Storage_PageTitle" xml:space="preserve"><value>Storage</value></data>
-  <data name="Storage_PageHint" xml:space="preserve"><value>What takes up space on a drive: folders, file types, the largest and duplicate files.</value></data>
+  <data name="Storage_PageHint" xml:space="preserve"><value>What takes up space on a drive: folders, file types, the largest and duplicate files, and what grew.</value></data>
   <data name="Storage_CleanupLink" xml:space="preserve"><value>Delete temporary files or empty the Recycle Bin in Cleanup</value></data>
   <data name="Storage_DuplicateGroup" xml:space="preserve"><value>{0} identical copies of {1} each: {2} can be freed. Keep at least one.</value></data>
   <data name="Storage_RecycledAll" xml:space="preserve"><value>Moved to the Recycle Bin: {0} ({1}). The space is freed when you empty the Recycle Bin, for example in Cleanup.</value></data>
   <data name="Storage_Analyze" xml:space="preserve"><value>Analyze</value></data>
+  <data name="Storage_AnalyzeAgain" xml:space="preserve"><value>Analyze again</value></data>
+  <data name="Storage_AnalyzeAll" xml:space="preserve"><value>Analyze all drives</value></data>
+  <data name="Storage_AllFinished" xml:space="preserve"><value>Analysis finished. Drives read: {0}.</value></data>
+  <data name="Storage_Finished" xml:space="preserve"><value>Analysis finished. {0}</value></data>
+  <data name="Storage_AnalyzedAt" xml:space="preserve"><value>Analyzed {0}. Files may have changed since.</value></data>
+  <data name="Storage_AllDrives" xml:space="preserve"><value>All drives</value></data>
+  <data name="Storage_ShowResult" xml:space="preserve"><value>Show result</value></data>
+  <data name="Storage_AlmostFull" xml:space="preserve"><value>Almost full</value></data>
+  <data name="Storage_DriveList" xml:space="preserve"><value>Drives</value></data>
+  <data name="Storage_TileAnalyzed" xml:space="preserve"><value>Analyzed {0}: {1} in {2:N0} files</value></data>
+  <data name="Storage_TileAnalyzedOne" xml:space="preserve"><value>Analyzed {0}: {1} in 1 file</value></data>
+  <data name="Storage_TileLargest" xml:space="preserve"><value>Largest folders: {0}</value></data>
+  <data name="Storage_TileMore" xml:space="preserve"><value>The files take {0} more than {1}</value></data>
+  <data name="Storage_TileLess" xml:space="preserve"><value>The files take {0} less than {1}</value></data>
   <data name="Storage_CloseResult" xml:space="preserve"><value>Close result</value></data>
   <data name="Storage_Result" xml:space="preserve"><value>{0} in {1:N0} files, read {2} in {3:0.0} s</value></data>
   <data name="Storage_ResultOneFile" xml:space="preserve"><value>{0} in 1 file, read {2} in {3:0.0} s</value></data>
@@ -983,10 +1032,37 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Storage_TabTypes" xml:space="preserve"><value>File types</value></data>
   <data name="Storage_TabLargest" xml:space="preserve"><value>Largest files</value></data>
   <data name="Storage_TabDuplicates" xml:space="preserve"><value>Duplicate files</value></data>
+  <data name="Storage_TabGrown" xml:space="preserve"><value>What grew</value></data>
+  <data name="Storage_GrownSearchHint" xml:space="preserve"><value>The folders that take more space than at an earlier analysis of the same drive.</value></data>
+  <data name="Storage_GrownCompare" xml:space="preserve"><value>Compare with the analysis of</value></data>
+  <data name="Storage_GrownSumMore" xml:space="preserve"><value>The files on this drive take {0} more than {1}.</value></data>
+  <data name="Storage_GrownSumLess" xml:space="preserve"><value>The files on this drive take {0} less than {1}.</value></data>
+  <data name="Storage_GrownSame" xml:space="preserve"><value>The files on this drive take about as much space as {0}.</value></data>
+  <data name="Storage_GrownFree" xml:space="preserve"><value>Free space then {0}, now {1}.</value></data>
+  <data name="Storage_GrownFirst" xml:space="preserve"><value>There is no earlier analysis of {0} yet. This one is kept: after the next one you see here which folders grew.</value></data>
+  <data name="Storage_GrownNotKept" xml:space="preserve"><value>There is no earlier analysis to compare with, and this one is not kept for later.</value></data>
+  <data name="Storage_GrownOtherReader" xml:space="preserve"><value>The earlier analyses of {0} read the drive in another way, so their sizes cannot be compared.</value></data>
+  <data name="Storage_GrownNothing" xml:space="preserve"><value>No folder changed by {0} or more.</value></data>
+  <data name="Storage_GrownMoreRows" xml:space="preserve"><value>Smaller changes that are not listed: {0:N0}</value></data>
+  <data name="Storage_GrownMore" xml:space="preserve"><value>{0} more</value></data>
+  <data name="Storage_GrownLess" xml:space="preserve"><value>{0} less</value></data>
+  <data name="Storage_GrownChanged" xml:space="preserve"><value>{0} then, {1} now</value></data>
+  <data name="Storage_GrownNew" xml:space="preserve"><value>New, or smaller than {0} then; {1} now</value></data>
+  <data name="Storage_GrownGone" xml:space="preserve"><value>{0} then, no longer there</value></data>
+  <data name="Storage_GrownRest" xml:space="preserve"><value>Files in it and many small changes</value></data>
+  <data name="Storage_GrownElsewhere" xml:space="preserve"><value>Elsewhere on the drive</value></data>
+  <data name="Storage_GrownElsewhereText" xml:space="preserve"><value>Many small changes, and files that lie in no folder</value></data>
+  <data name="Storage_GrownShow" xml:space="preserve"><value>Show folder</value></data>
+  <data name="Storage_GrownHint" xml:space="preserve"><value>Tunero keeps the last analyses of each drive on this PC, at most {0}: the names and sizes of larger folders, no file names.</value></data>
+  <data name="Storage_ForgetButton" xml:space="preserve"><value>Delete kept analyses</value></data>
+  <data name="Storage_ForgetTitle" xml:space="preserve"><value>Delete the kept analyses?</value></data>
+  <data name="Storage_ForgetText" xml:space="preserve"><value>The folder names and sizes of earlier analyses are deleted, for every drive. After that there is nothing to compare the next analysis with.</value></data>
+  <data name="Storage_ForgetDone" xml:space="preserve"><value>Kept analyses deleted.</value></data>
+  <data name="Storage_ForgetFailed" xml:space="preserve"><value>Some kept analyses could not be deleted. The log says which.</value></data>
   <data name="Storage_FindDuplicates" xml:space="preserve"><value>Find duplicates</value></data>
   <data name="Storage_DriveSpace" xml:space="preserve"><value>{0} free of {1}</value></data>
   <data name="Storage_EmptyTitle" xml:space="preserve"><value>Analyze a drive to see what takes up space</value></data>
-  <data name="Storage_EmptyHint" xml:space="preserve"><value>Select Analyze to read {0}. Nothing on the drive is read before that.</value></data>
+  <data name="Storage_EmptyHint" xml:space="preserve"><value>Nothing on a drive is read before you select Analyze.</value></data>
   <data name="Storage_Analyzing" xml:space="preserve"><value>Reading {0}. The result shows here when the analysis is done.</value></data>
   <data name="Storage_NoExtension" xml:space="preserve"><value>No extension</value></data>
   <data name="Storage_TypesHint" xml:space="preserve"><value>Open a group and select a file type to see its largest files.</value></data>
@@ -1004,9 +1080,19 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Storage_ColChanged" xml:space="preserve"><value>Last change</value></data>
   <data name="Storage_FolderList" xml:space="preserve"><value>Folders and files</value></data>
   <data name="Storage_ToggleFolder" xml:space="preserve"><value>Open or close folder</value></data>
+  <data name="Storage_RowOpen" xml:space="preserve"><value>open</value></data>
+  <data name="Storage_RowClosed" xml:space="preserve"><value>closed</value></data>
+  <data name="Storage_RowShare" xml:space="preserve"><value>{0} percent of the folder above</value></data>
+  <data name="Storage_RowShareTop" xml:space="preserve"><value>{0} percent of all</value></data>
+  <data name="Storage_RowFiles" xml:space="preserve"><value>{0:N0} files</value></data>
+  <data name="Storage_RowFilesOne" xml:space="preserve"><value>1 file</value></data>
+  <data name="Storage_RowLevel" xml:space="preserve"><value>level {0}</value></data>
+  <data name="Storage_SaidOpened" xml:space="preserve"><value>Opened, {0:N0} entries</value></data>
+  <data name="Storage_SaidOpenedOne" xml:space="preserve"><value>Opened, 1 entry</value></data>
+  <data name="Storage_SaidClosed" xml:space="preserve"><value>Closed</value></data>
   <data name="Storage_ShownFolder" xml:space="preserve"><value>Shown folder</value></data>
   <data name="Storage_TreemapName" xml:space="preserve"><value>Treemap of {0}, {1}</value></data>
-  <data name="Storage_TreemapHint" xml:space="preserve"><value>Every tile is a file: the larger the tile, the more space it takes. Select a tile to find it in the list, double-click to show the folder it is in.</value></data>
+  <data name="Storage_TreemapHint" xml:space="preserve"><value>Every tile is a file: the larger the tile, the more space it takes. Select a tile to find it in the list, double-click to show the folder it is in. With the keyboard, use the folder list: Left and Right close and open, Enter shows the folder on the map.</value></data>
   <data name="Storage_TreemapTipFile" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="Storage_TreemapTipFolder" xml:space="preserve"><value>{0} in {1:N0} files</value></data>
   <data name="Storage_TreemapTipFolderOne" xml:space="preserve"><value>{0} in 1 file</value></data>
@@ -1030,7 +1116,8 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Storage_BlockKept" xml:space="preserve"><value>Kept: drive roots, user profiles and folders such as Desktop or Downloads stay. What is inside them can go.</value></data>
   <data name="Storage_BlockSystem" xml:space="preserve"><value>Protected: Windows marks this as a system file.</value></data>
   <data name="Storage_BlockSystemFolder" xml:space="preserve"><value>Protected: Windows marks this folder, or one above it, as a hidden system folder.</value></data>
-  <data name="Storage_BlockWindowsSetup" xml:space="preserve"><value>Protected: Windows setup files, such as the previous installation in Windows.old. Remove them in Settings &gt; System &gt; Storage &gt; Temporary files.</value></data>
+  <data name="Storage_BlockWindowsSetup" xml:space="preserve"><value>Protected: files of Windows setup, such as an old Windows installation. Remove them in Settings &gt; System &gt; Storage &gt; Temporary files.</value></data>
+  <data name="Storage_BlockPreviousWindows" xml:space="preserve"><value>Protected: the previous Windows installation. Under Cleanup, Windows can remove it.</value></data>
   <data name="Storage_BlockName" xml:space="preserve"><value>Its name, or the name of a folder above it, ends in a dot or space. Windows would read it as another name, so it is not moved.</value></data>
   <data name="Storage_BlockLink" xml:space="preserve"><value>A link to another file or folder: remove it in File Explorer.</value></data>
   <data name="Storage_BlockUnreadable" xml:space="preserve"><value>This folder could not be read, so it cannot be checked before a move.</value></data>
@@ -2634,6 +2721,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Work_UninstallName" xml:space="preserve"><value>Uninstalling {0}</value></data>
   <data name="Work_UpdateApps" xml:space="preserve"><value>Updating apps</value></data>
   <data name="Work_StorageScan" xml:space="preserve"><value>Analyzing storage</value></data>
+  <data name="Work_StorageScanOf" xml:space="preserve"><value>Analyzing {0} (drive {1} of {2})</value></data>
   <data name="Work_Sfc" xml:space="preserve"><value>Checking system files (SFC)</value></data>
   <data name="Work_DismScan" xml:space="preserve"><value>Checking the Windows image (DISM)</value></data>
   <data name="Work_DismRestore" xml:space="preserve"><value>Repairing the Windows image (DISM)</value></data>
@@ -3124,7 +3212,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
     <value>Tunero reads the list from the launchers on this PC, such as Steam, Epic Games and the Xbox app. It never starts a game. Open a row to see how Windows and the graphics driver treat the game. You only need to change something where a row shows a warning.</value>
   </data>
   <data name="Cleanup_HintMore" xml:space="preserve">
-    <value>Your Documents, Pictures and Downloads folders are never part of it. What is safe to delete is ticked already; deleted files do not go to the Recycle Bin. Files in use and links to other folders are always skipped.</value>
+    <value>Your Documents, Pictures and Downloads folders are never part of it, but the Recycle Bin and a previous Windows can hold files of yours: neither is ticked. What is safe to delete is ticked already; deleted files do not go to the Recycle Bin. Files in use and links to other folders are always skipped.</value>
   </data>
   <data name="Storage_PageHintMore" xml:space="preserve">
     <value>Windows, program and game folders are never offered for deletion, and deleted files go to the Recycle Bin.</value>

@@ -156,9 +156,35 @@ public sealed class StorageTreeRowsTests
             Assert.False(byName[name].IsUnreadable);
             Assert.Equal("", byName[name].SizeText);
             Assert.Equal(Loc.Instance["Storage_LinkRow"], byName[name].FilesText);
-            Assert.Equal($"{name}, {Loc.Instance["Storage_LinkRow"]}", byName[name].ToString());
+            Assert.Equal($"{name}, {Loc.Instance["Storage_LinkRow"]}, {Loc.Instance.Format("Storage_RowLevel", 1)}", byName[name].ToString());
         }
-        Assert.Equal($"plain, {CleanupViewModel.Size(100)}", byName["plain"].ToString());
+        Assert.StartsWith($"plain, {CleanupViewModel.Size(100)}, ", byName["plain"].ToString());
+    }
+
+    /// <summary>
+    /// The map is one picture to a screen reader, so a row says all it shows: size, open or closed, the share of the folder
+    /// above, the files in it (or the kind of a file) and the level.
+    /// </summary>
+    [Fact]
+    public void ARowSaysWhatTheMapShows()
+    {
+        var b = new DiskTree.Builder(@"C:\root");
+        var users = b.AddFolder(b.Root, "Users", When, EntryFlags.None);
+        var me = b.AddFolder(users, "me", When, EntryFlags.None);
+        b.AddFile(me, "film.mp4", 600, When, EntryFlags.None);
+        b.AddFile(users, "note.txt", 200, When, EntryFlags.None);
+        b.AddFile(b.Root, "pagefile.sys", 200, When, EntryFlags.None);
+        var rows = new StorageTreeRows();
+        rows.Reset(b.Build(ScanReader.Folders, TimeSpan.Zero));
+        // The app starts in English in the tests; the German row is checked by its keys.
+        Assert.Equal($"Users, {CleanupViewModel.Size(800)}, closed, 80 percent of all, 2 files, level 1", rows.Rows[0].ToString());
+        rows.Expand(rows.Rows[0]);
+        Assert.Equal($"Users, {CleanupViewModel.Size(800)}, open, 80 percent of all, 2 files, level 1", rows.Rows[0].ToString());
+        Assert.Equal($"me, {CleanupViewModel.Size(600)}, closed, 75 percent of the folder above, 1 file, level 2", rows.Rows[1].ToString());
+        rows.Expand(rows.Rows[1]);
+        Assert.Equal($"film.mp4, {CleanupViewModel.Size(600)}, 100 percent of the folder above, Video, level 3", rows.Rows[2].ToString());
+        Assert.Equal("Opened, 1 entry", StorageViewModel.SaidOpened(1));
+        Assert.Equal("Opened, 14 entries", StorageViewModel.SaidOpened(14));
     }
 
     [Fact]

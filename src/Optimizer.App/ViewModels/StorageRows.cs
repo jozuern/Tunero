@@ -12,6 +12,9 @@ public sealed record DriveRow(string Root, long Total, long Free)
     /// <summary>Used share of the drive, 0 to 1, for the bar under its name.</summary>
     public double UsedShare => Total > 0 ? Math.Clamp((double)(Total - Free) / Total, 0, 1) : 0;
 
+    /// <summary>Almost full, by the same limit as the check that reports it (F17).</summary>
+    public bool IsLow => Total > 0 && (double)Free / Total < Optimizer.Core.Catalog.CatalogData.Current.Storage.LowFreeSpaceFraction;
+
     /// <summary>"120 GB free of 931 GB", in the language the row was built in.</summary>
     public string SpaceText { get; } = Loc.Instance.Format("Storage_DriveSpace", CleanupViewModel.Size(Free), CleanupViewModel.Size(Total));
 

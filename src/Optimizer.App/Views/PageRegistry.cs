@@ -167,7 +167,9 @@ public static class PageRegistry
             ViewModels = vm => [vm.Storage], Load = vm => vm.Storage.EnsureLoadedAsync(), Reload = vm => vm.Storage.ReloadCommand,
             Preload = null, BuildAhead = 12,
             FollowsScan = false, ListsResults = false,
-            Tabs = new(4, vm => vm.Storage.Tab, (vm, tab) => vm.Storage.Tab = tab, [("Storage_TabDuplicates", StorageViewModel.TabDuplicates)]), Aliases = [],
+            Tabs = new(StorageViewModel.TabCount, vm => vm.Storage.Tab, (vm, tab) => vm.Storage.Tab = tab,
+                [("Storage_TabDuplicates", StorageViewModel.TabDuplicates), ("Storage_TabGrown", StorageViewModel.TabGrown)]),
+            Aliases = [],
         },
         new(Page.Apps, typeof(AppsPage))
         {

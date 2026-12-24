@@ -12,7 +12,7 @@ using Wpf.Ui.Controls;
 namespace Optimizer.App.ViewModels;
 
 /// <summary>
-/// The Storage page: a drive (or folder) read into a <see cref="DiskTree"/> on request only, shown in four tabs. Opening
+/// The Storage page: a drive (or folder) read into a <see cref="DiskTree"/> on request only, shown in five tabs. Opening
 /// the page reads the drive list and nothing else; Analyze and Find duplicates run under the progress banner with Stop.
 /// Only the open tab builds its rows. The command bar acts on the selection of the open tab: Open in Explorer, Copy
 /// path, and Move to Recycle Bin for files and folders.
@@ -30,27 +30,11 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Storage];
 
-    public const int TabFolders = 0, TabTypes = 1, TabLargest = 2, TabDuplicates = 3;
+    public const int TabFolders = 0, TabTypes = 1, TabLargest = 2, TabDuplicates = 3, TabGrown = 4;
+    public const int TabCount = 5;
 
     private readonly Func<string, IProgress<ScanProgress>?, CancellationToken, Task<DiskTree>> _scan =
         scanner ?? ((root, progress, ct) => VolumeScanners.ScanAsync(root, services.Elevation.IsElevated, progress, ct));
-
-    /// <summary>
-    /// What the last analysis may not offer: protected roots (Windows, programs, game libraries of that PC scan) and kept
-    /// folders (drive roots, profiles, Desktop and the like), read once per analysis and normalized once for the
-    /// per-row check (<see cref="RecycleRules.CheckNormalized"/>). <see cref="Above"/>: a cloud folder or another reparse
-    /// point at or above an analyzed folder, which holds every entry (<see cref="RecycleRules.CheckAbove"/>).
-    /// </summary>
-    private sealed record RecycleScope(IReadOnlyList<string> Protected, IReadOnlyCollection<string> Kept, string[] ProtectedNormalized,
-        string[] KeptNormalized, RecycleBlock? Above);
-
-    /// <summary>
-    /// The path checks of the current tree, by path and kind. They read the disk (long names, folder attributes), so a
-    /// file list runs them on a worker thread before its rows are added (<see cref="RowsBuilt"/>), and the lists built
-    /// again after a removal or a language switch find them here. Touched on the UI thread only; the move checks every
-    /// item again anyway.
-    /// </summary>
-    private readonly Dictionary<(string Path, bool Folder), RecycleBlock?> _blocks = new();
 
     /// <summary>
     /// The file rows being built (their path checks run on a worker thread first); complete when none are. Rows built
@@ -60,9 +44,6 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
 
     /// <summary>Raised whenever the file lists are dropped: rows still being built for them are not added.</summary>
     private int _rowsVersion;
-
-    /// <summary>Null before the first analysis: then nothing is offered.</summary>
-    private RecycleScope? _rules;
 
     /// <summary>A selected entry as the command bar acts on it; <see cref="Block"/> is why it may not be recycled.</summary>
     private sealed record Pick(int Entry, string Path, bool Folder, long Bytes, string? Block);
@@ -92,19 +73,17 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
 
     [ObservableProperty] private TreeRow? _selectedRow;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EmptyHint))]
-    private DriveRow? _selectedDrive;
+    [ObservableProperty] private DriveRow? _selectedDrive;
 
     /// <summary>
-    /// Before an analysis: "Select Analyze to read C:\." for the drive picked; while the first one runs: "Reading C:\.",
-    /// not a request for the action that already runs.
+    /// Above the drives: that nothing is read before Analyze; while one is read: "Reading C:\.", not a request for the action
+    /// that already runs.
     /// </summary>
-    public string EmptyHint => IsAnalyzing
-        ? Loc.Instance.Format("Storage_Analyzing", _analyzingRoot ?? SelectedDrive?.Root ?? "")
-        : Loc.Instance.Format("Storage_EmptyHint", SelectedDrive?.Root ?? "");
+    public string EmptyHint => AnalyzingRoot is { } root ? Loc.Instance.Format("Storage_Analyzing", root) : Loc.Instance["Storage_EmptyHint"];
 
-    /// <summary>The drive or folder the running analysis reads (for <see cref="EmptyHint"/>).</summary>
+    /// <summary>The drive or folder the running analysis reads.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EmptyHint))]
     private string? _analyzingRoot;
 
     /// <summary>The extension whose files <see cref="TypeFiles"/> lists.</summary>
@@ -116,18 +95,18 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     public string? TypeFilesTitle => SelectedType is { } t ? Loc.Instance.Format("Storage_TypeFiles", t.Name) : null;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasResult), nameof(NoResult), nameof(CanFindDuplicates))]
+    [NotifyPropertyChangedFor(nameof(HasResult), nameof(NoResult), nameof(OffersAll), nameof(CanFindDuplicates))]
     [NotifyCanExecuteChangedFor(nameof(FindDuplicatesCommand))]
     private DiskTree? _tree;
 
     /// <summary>"120 GB in 84,000 files, read folder by folder in 12.3 s"; null without a result.</summary>
     [ObservableProperty] private string? _resultText;
 
-    /// <summary>The open tab: <see cref="TabFolders"/>, <see cref="TabTypes"/>, <see cref="TabLargest"/>, <see cref="TabDuplicates"/>.</summary>
+    /// <summary>The open tab: <see cref="TabFolders"/>, <see cref="TabTypes"/>, <see cref="TabLargest"/>, <see cref="TabDuplicates"/>, <see cref="TabGrown"/>.</summary>
     [ObservableProperty] private int _tab;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBusy), nameof(EmptyHint))]
+    [NotifyPropertyChangedFor(nameof(IsBusy))]
     private bool _isAnalyzing;
 
     [ObservableProperty]
@@ -181,6 +160,10 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
         OnPropertyChanged(nameof(CanFindDuplicates));
         OnPropertyChanged(nameof(CanRecycle));
         AnalyzeCommand.NotifyCanExecuteChanged();
+        AnalyzeDriveCommand.NotifyCanExecuteChanged();
+        AnalyzeAllCommand.NotifyCanExecuteChanged();
+        ShowDriveCommand.NotifyCanExecuteChanged();
+        CloseResultCommand.NotifyCanExecuteChanged();
         FindDuplicatesCommand.NotifyCanExecuteChanged();
         RecycleCommand.NotifyCanExecuteChanged();
     }
@@ -189,21 +172,18 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     /// <summary>After a scan, Close result, a removal and a language switch: views drawn from the tree (the treemap) build again.</summary>
     public event EventHandler? TreeChanged;
 
-    private CancellationTokenSource? _cancel;
     private bool _largestFilled;
     private bool _foldersFilled;
     private bool _typesFilled;
     // Kept over a rebuild of the same tree (a removal, a language switch): what was open stays open.
     private readonly HashSet<FileGroup> _openGroups = [];
     private string? _openType;
-    private IReadOnlyList<DuplicateGroup> _duplicateGroups = [];
-    private Dictionary<string, int> _duplicateEntries = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Only the drive list (used and free space): nothing on a drive is read before Analyze.</summary>
     protected override async Task LoadAsync()
     {
         // Asking a drive whether it is ready can take seconds (a sleeping disk): off the UI thread.
-        var drives = await Task.Run(ReadDrives);
+        var drives = await Task.Run(ListDrives);
         var selected = SelectedDrive?.Root;
         // The combo box sets its selection to null while its rows are replaced: that is no other drive.
         _refreshingDrives = true;
@@ -217,13 +197,16 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
         {
             _refreshingDrives = false;
         }
-        if (selected is not null && !string.Equals(SelectedDrive?.Root, selected, StringComparison.OrdinalIgnoreCase)) SetTree(null);
+        // A drive that is gone takes its result with it.
+        foreach (var gone in _results.Keys.Where(r => !Drives.Any(d => Same(d.Root, r))).ToList()) _results.Remove(gone);
+        if (selected is not null && !Same(SelectedDrive?.Root, selected)) Show(null);
         // A language switch (which reads the drive list again) builds the texts drawn from the tree in the new language.
         if (_textLanguage != Lang)
         {
             _textLanguage = Lang;
             Relabel();
         }
+        BuildTiles();
     }
 
     private bool _refreshingDrives;
@@ -233,11 +216,13 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     {
         OnPropertyChanged(nameof(EmptyHint));
         if (Tree is { } tree) ResultText = Summary(tree);
+        AnalyzedText = _shown is { } shown ? AnalyzedAt(shown) : null;
         if (DuplicatesSearched) ShowDuplicates();
         _rowsVersion++;
         LargestFiles.Clear();
         _largestFilled = false;
         _foldersFilled = false;
+        ResetGrown();
         ResetTypes(keep: true);
         FillTab();
         UpdateSelection();
@@ -260,10 +245,10 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
         return rows;
     }
 
-    /// <summary>Another drive: the result of the last one no longer belongs to the picker (a language switch keeps it).</summary>
+    /// <summary>Another drive in the picker of a result: its own result, or the drives to analyze it from (a language switch keeps what shows).</summary>
     partial void OnSelectedDriveChanged(DriveRow? oldValue, DriveRow? newValue)
     {
-        if (!_refreshingDrives && Tree is not null && !string.Equals(oldValue?.Root, newValue?.Root, StringComparison.OrdinalIgnoreCase)) SetTree(null);
+        if (!_refreshingDrives && Tree is not null && !Same(oldValue?.Root, newValue?.Root)) Show(newValue is null ? null : _results.GetValueOrDefault(newValue.Root));
     }
 
     // The command bar follows the open tab's selection.
@@ -273,87 +258,6 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
         UpdateSelection();
     }
 
-    [RelayCommand(CanExecute = nameof(CanAnalyze))]
-    private Task AnalyzeAsync() => SelectedDrive is { } drive ? AnalyzeRootAsync(drive.Root, isDrive: true) : Task.CompletedTask;
-
-    /// <summary>Analyzes a folder instead of a drive (the --storage-scan developer switch and tests).</summary>
-    public Task AnalyzeFolderAsync(string folder) => AnalyzeRootAsync(folder, isDrive: false);
-
-    /// <param name="isDrive">The drive of the picker: a result that comes when the picker shows another one (the drive list was read again meanwhile) is dropped.</param>
-    private async Task AnalyzeRootAsync(string root, bool isDrive)
-    {
-        // One analysis at a time; not while duplicates are hashed from the tree it would replace or files are recycled.
-        if (!CanAnalyze) return;
-        // Game folders come from the PC scan; without it they could be offered for deletion.
-        if (Owner.Profile?.Software is not { } software)
-        {
-            Owner.ShowResult(Loc.Instance["Storage_WaitForScan"], InfoBarSeverity.Warning);
-            return;
-        }
-        _cancel = new CancellationTokenSource();
-        _analyzingRoot = root;
-        IsAnalyzing = true;
-        try
-        {
-            // Read for every analysis: a scan since the page opened may have found a new library, a profile may be new.
-            var session = services;
-            var rules = await Task.Run(() =>
-            {
-                var protectedRoots = StorageAnalyzer.ProtectedRoots(software.GameLibraryPaths.Concat(software.OtherGameFolders));
-                // The signed-in user's folders too, not only those of the account the app runs as (the tests pass no services).
-                var kept = RecycleRules.KeptFolders(session?.SessionKnownFolders());
-                return new RecycleScope(protectedRoots, kept, RecycleRules.NormalizeAll(protectedRoots), RecycleRules.NormalizeAll(kept),
-                    RecycleRules.CheckAbove(root));
-            });
-            // Only reads: no change gate, but the banner (with Stop) like every long run. The tree before stays until the
-            // new one is complete, so a stopped analysis leaves the page as it was.
-            using var work = Owner.Runner.Work.Begin(Loc.Instance["Work_StorageScan"], _cancel);
-            var progress = new Progress<ScanProgress>(p => work.Report(p.Percent, Loc.Instance.Format("Storage_Progress", p.Files, CleanupViewModel.Size(p.Bytes))));
-            var tree = await _scan(root, progress, _cancel.Token);
-            if (isDrive && !string.Equals(SelectedDrive?.Root, root, StringComparison.OrdinalIgnoreCase))
-            {
-                Log.Info("storage", "analysis dropped, another drive is selected");
-                return;
-            }
-            _rules = rules;
-            Log.Info("storage", "analysis done", new { reader = tree.Reader.ToString(), files = tree.Files(tree.Root), lost = tree.Lost, ms = (long)tree.Elapsed.TotalMilliseconds });
-            SetTree(tree);
-        }
-        catch (OperationCanceledException)
-        {
-            Owner.ShowResult(Loc.Instance["Storage_Stopped"]);
-        }
-        catch (Exception ex)
-        {
-            // The page stays usable with the result before (a root that vanished, a reader that failed).
-            Log.Error("storage", "analysis failed", ex);
-            Owner.ShowResult(Loc.Instance.Format("Result_Error", ex.Message), InfoBarSeverity.Error);
-        }
-        finally
-        {
-            IsAnalyzing = false;
-            _cancel.Dispose();
-            _cancel = null;
-        }
-    }
-
-    [RelayCommand]
-    private void CloseResult() => SetTree(null);
-
-    /// <summary>A new tree (or none): every list drawn from the old one goes, and the open tab builds its rows again.</summary>
-    private void SetTree(DiskTree? tree)
-    {
-        _blocks.Clear();
-        Tree = tree;
-        ResultText = tree is null ? null : Summary(tree);
-        _duplicateGroups = [];
-        _duplicateEntries = new(StringComparer.OrdinalIgnoreCase);
-        Duplicates.Clear();
-        DuplicatesSearched = false;
-        DuplicatesText = null;
-        RefreshFromTree(keepTypes: false);
-    }
-
     /// <summary>The tree changed (new, closed, entries removed): lists are built again when their tab is open.</summary>
     private void RefreshFromTree(bool keepTypes = true)
     {
@@ -361,6 +265,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
         LargestFiles.Clear();
         _largestFilled = false;
         _foldersFilled = false;
+        ResetGrown();
         ResetTypes(keepTypes);
         if (Tree is null)
         {
@@ -412,6 +317,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
             UpdateCrumbs();
         }
         if (Tab == TabTypes && !_typesFilled && Tree is { } typed) FillTypes(typed);
+        if (Tab == TabGrown && !_grownFilled) FillGrown();
         if (Tab == TabLargest && !_largestFilled && Tree is { } tree)
         {
             _largestFilled = true;
@@ -446,13 +352,11 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     /// <summary>Makes the path checks of these files that are not made yet, on a worker thread; completes at once when all are.</summary>
     private async Task CheckPathsAsync(IEnumerable<string> files)
     {
-        if (_rules is not { } rules) return;
-        var missing = files.Select(p => (Path: p, Folder: false)).Where(k => !_blocks.ContainsKey(k)).Distinct().ToList();
+        if (_shown is not { } shown) return;
+        var missing = files.Select(p => (Path: p, Folder: false)).Where(k => !shown.Blocks.ContainsKey(k)).Distinct().ToList();
         if (missing.Count == 0) return;
-        var found = await Task.Run(() => missing.Select(k => (Key: k, Block: PathBlock(k.Path, k.Folder, rules))).ToList());
-        // Another analysis meanwhile: these belong to its predecessor.
-        if (!ReferenceEquals(rules, _rules)) return;
-        foreach (var (key, block) in found) _blocks.TryAdd(key, block);
+        var found = await Task.Run(() => missing.Select(k => (Key: k, Block: PathBlock(k.Path, k.Folder, shown.Rules))).ToList());
+        foreach (var (key, block) in found) shown.Blocks.TryAdd(key, block);
     }
 
     /// <summary>The path rules for one item (reads the disk); a path that cannot be normalized counts as protected. Thread safe.</summary>
@@ -485,13 +389,13 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     private string? BlockText(string path, bool folder, bool system, DiskTree? tree = null, int entry = -1)
     {
         RecycleBlock? block;
-        if (_rules is not { } rules) block = RecycleBlock.Protected;
+        if (_shown is not { } shown) block = RecycleBlock.Protected;
         else
         {
             if (system) block = RecycleBlock.SystemFile;
             // The one entry selected in the tree, or a check the worker could not make: here, once.
-            else if (!_blocks.TryGetValue((path, folder), out block)) _blocks[(path, folder)] = block = PathBlock(path, folder, rules);
-            block ??= rules.Above;
+            else if (!shown.Blocks.TryGetValue((path, folder), out block)) shown.Blocks[(path, folder)] = block = PathBlock(path, folder, shown.Rules);
+            block ??= shown.Rules.Above;
         }
         if (block is null && tree is not null && entry >= 0 && entry < tree.Count) block = RecycleRules.CheckEntry(tree, entry);
         return block switch
@@ -501,7 +405,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
             RecycleBlock.KeptFolder => Loc.Instance["Storage_BlockKept"],
             RecycleBlock.SystemFile => Loc.Instance["Storage_BlockSystem"],
             RecycleBlock.SystemFolder => Loc.Instance["Storage_BlockSystemFolder"],
-            RecycleBlock.WindowsSetup => Loc.Instance["Storage_BlockWindowsSetup"],
+            RecycleBlock.WindowsSetup => Loc.Instance[IsPreviousWindows(path) ? "Storage_BlockPreviousWindows" : "Storage_BlockWindowsSetup"],
             RecycleBlock.NameMismatch => Loc.Instance["Storage_BlockName"],
             RecycleBlock.Link => Loc.Instance["Storage_BlockLink"],
             RecycleBlock.CloudFolder => Loc.Instance["Storage_BlockCloud"],
@@ -607,15 +511,25 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     /// <summary>Left in the list: an open folder closes, anything else selects the folder it is in.</summary>
     public void CollapseOrSelectParent(TreeRow row)
     {
-        if (row.IsExpanded) Folders.Collapse(row);
+        if (row.IsExpanded)
+        {
+            Folders.Collapse(row);
+            Announcer.Say(Loc.Instance["Storage_SaidClosed"]);
+        }
         else if (Folders.ParentOf(row) is { } parent) SelectedRow = parent;
     }
+
+    internal static string SaidOpened(int entries) => entries == 1 ? Loc.Instance["Storage_SaidOpenedOne"] : Loc.Instance.Format("Storage_SaidOpened", entries);
 
     /// <summary>Right in the list: a closed folder opens, an open one selects its first entry.</summary>
     public void ExpandOrSelectChild(TreeRow row)
     {
         if (!row.CanExpand) return;
-        if (!row.IsExpanded) Folders.Expand(row);
+        if (!row.IsExpanded)
+        {
+            Folders.Expand(row);
+            if (Tree is { } tree) Announcer.Say(SaidOpened(tree.ChildCount(row.Entry)));
+        }
         else if (Folders.Rows.IndexOf(row) is var at and >= 0 && at + 1 < Folders.Rows.Count) SelectedRow = Folders.Rows[at + 1];
     }
 
@@ -626,8 +540,8 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     [RelayCommand(CanExecute = nameof(CanFindDuplicates))]
     private async Task FindDuplicatesAsync()
     {
-        if (!CanFindDuplicates || Tree is not { } tree || _rules is not { } rules) return;
-        var protectedRoots = rules.Protected;
+        if (!CanFindDuplicates || Tree is not { } tree || _shown is not { } shown) return;
+        var protectedRoots = shown.Rules.Protected;
         using var stop = new CancellationTokenSource();
         IsFindingDuplicates = true;
         try
@@ -638,12 +552,12 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
             Log.Info("storage", "duplicates found", new { groups = groups.Count, files = groups.Sum(g => g.Paths.Count) });
             // A new analysis or Close result meanwhile: these belong to the old tree.
             if (!ReferenceEquals(tree, Tree)) return;
-            var shown = groups.Take(50).ToList();
-            await CheckPathsAsync(shown.SelectMany(g => g.Paths));
+            var first = groups.Take(50).ToList();
+            await CheckPathsAsync(first.SelectMany(g => g.Paths));
             if (!ReferenceEquals(tree, Tree)) return;
-            _duplicateGroups = shown;
-            _duplicateEntries = entries;
-            DuplicatesSearched = true;
+            shown.Groups = first;
+            shown.GroupEntries = entries;
+            shown.Searched = DuplicatesSearched = true;
             ShowDuplicates();
         }
         catch (OperationCanceledException)
@@ -666,10 +580,10 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     private void ShowDuplicates()
     {
         Duplicates.Clear();
-        foreach (var g in _duplicateGroups)
+        foreach (var g in Groups)
             foreach (var (p, i) in g.Paths.Select((p, i) => (p, i)))
             {
-                var entry = _duplicateEntries.GetValueOrDefault(p, -1);
+                var entry = _shown?.GroupEntries.GetValueOrDefault(p, -1) ?? -1;
                 var tree = entry >= 0 ? Tree : null;
                 var system = tree is not null && (tree.Flags(entry) & EntryFlags.System) != 0;
                 // Every copy shows its last change, so the newer one can be told apart; the group's line goes above its first copy.
@@ -677,8 +591,8 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
                 var header = i == 0 ? Loc.Instance.Format("Storage_DuplicateGroup", g.Paths.Count, CleanupViewModel.Size(g.BytesEach), CleanupViewModel.Size(g.Reclaimable)) : null;
                 Duplicates.Add(new StorageFileRow(p, g.BytesEach, date, BlockText(p, folder: false, system, tree, entry), entry, UpdateSelection, header));
             }
-        DuplicatesText = _duplicateGroups.Count == 0 ? null
-            : Loc.Instance.Format("Storage_DuplicatesFound", CleanupViewModel.Size(_duplicateGroups.Sum(d => d.Reclaimable)));
+        DuplicatesText = Groups.Count == 0 ? null
+            : Loc.Instance.Format("Storage_DuplicatesFound", CleanupViewModel.Size(Groups.Sum(d => d.Reclaimable)));
         OnPropertyChanged(nameof(NoDuplicates));
         UpdateSelection();
     }
@@ -692,7 +606,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     {
         _picks = Picks();
         SelectionBlock = _picks.FirstOrDefault(p => p.Block is not null)?.Block
-            ?? (StorageAnalyzer.WholeGroupsSelected(_picks.Select(p => p.Path).ToList(), _duplicateGroups) is [var whole, ..]
+            ?? (StorageAnalyzer.WholeGroupsSelected(_picks.Select(p => p.Path).ToList(), Groups) is [var whole, ..]
                 ? Loc.Instance.Format("Storage_KeepOneCopy", whole.Paths[0]) : null);
         SelectionCount = _picks.Count;
         // The count is the same after a language switch: the text is not.
@@ -762,12 +676,12 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     [RelayCommand(CanExecute = nameof(CanRecycle))]
     private async Task RecycleAsync()
     {
-        if (!CanRecycle || Tree is not { } tree || _rules is not { } rules) return;
+        if (!CanRecycle || Tree is not { } tree || _shown is not { } shown) return;
         var picks = _picks;
         if (picks.Count == 0 || picks.Any(p => p.Block is not null)) return;
         var paths = picks.Select(p => p.Path).ToList();
         // Checked again here: the duplicate groups can change while the bar shows the selection.
-        if (StorageAnalyzer.WholeGroupsSelected(paths, _duplicateGroups) is [var whole, ..])
+        if (StorageAnalyzer.WholeGroupsSelected(paths, Groups) is [var whole, ..])
         {
             Owner.ShowResult(Loc.Instance.Format("Storage_KeepOneCopy", whole.Paths[0]), InfoBarSeverity.Warning);
             return;
@@ -780,7 +694,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
         if (RefusedAsBusy()) return;
         if (!dialogs.Ask(Loc.Instance["Storage_RecycleTitle"], text, Loc.Instance["Storage_Recycle"])) return;
 
-        var move = recycle ?? (items => StorageAnalyzer.RecycleItems(items, rules.Protected, rules.Kept));
+        var move = recycle ?? (items => StorageAnalyzer.RecycleItems(items, shown.Rules.Protected, shown.Rules.Kept));
         IReadOnlyList<string> failed = paths;
         var ran = await RunWorkAsync("recycle", Loc.Instance["Work_Recycle"], async work =>
         {
@@ -798,11 +712,12 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
             foreach (var p in gone.Where(p => p.Entry >= 0)) tree.Remove(p.Entry);
             var goneSet = gone.Select(p => p.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
             // A copy leaves its duplicate group when it was moved itself or with a folder above it.
-            bool Gone(string path) => goneSet.Contains(path) || (_duplicateEntries.TryGetValue(path, out var entry) && entry >= 0 && tree.IsRemoved(entry));
-            _duplicateGroups = _duplicateGroups.Select(g => g with { Paths = g.Paths.Where(p => !Gone(p)).ToList() }).Where(g => g.Paths.Count > 1).ToList();
+            bool Gone(string path) => goneSet.Contains(path) || (shown.GroupEntries.TryGetValue(path, out var entry) && entry >= 0 && tree.IsRemoved(entry));
+            shown.Groups = shown.Groups.Select(g => g with { Paths = g.Paths.Where(p => !Gone(p)).ToList() }).Where(g => g.Paths.Count > 1).ToList();
             ResultText = Summary(tree);
             if (DuplicatesSearched) ShowDuplicates();
             RefreshFromTree();
+            BuildTiles();
         }
         // The space comes back only when the Recycle Bin is emptied: said with every move, or a full drive stays full
         // without a word why. Failures are named only when there are some.

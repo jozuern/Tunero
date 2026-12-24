@@ -38,8 +38,25 @@ public sealed partial class TreeRow(int entry, int depth, string name, string si
 
     [ObservableProperty] private bool _isExpanded = isExpanded;
 
-    // What screen readers announce for this item in a list: for a link or a folder that could not be read, that too.
-    public override string ToString() => string.Join(", ", new[] { Name, SizeText, IsLink || IsUnreadable ? FilesText : "" }.Where(s => s.Length > 0));
+    /// <summary>What the row's place in the picture says: the kind of a file, the number of files below a folder.</summary>
+    public string Content { get; init; } = "";
+
+    /// <summary>
+    /// What screen readers announce for this item in a list: the map beside it is one picture to them, so the row says all that
+    /// the map shows. Name, size and state first, since the arrow keys cut the rest off.
+    /// </summary>
+    public override string ToString()
+    {
+        var l = Loc.Instance;
+        return string.Join(", ", new[]
+        {
+            Name, SizeText,
+            CanExpand ? l[IsExpanded ? "Storage_RowOpen" : "Storage_RowClosed"] : "",
+            // A link has no size, and one of a folder that could not be read says nothing.
+            IsLink || IsUnreadable ? FilesText : l.Format(Depth == 0 ? "Storage_RowShareTop" : "Storage_RowShare", Math.Round(Share * 100)),
+            Content, l.Format("Storage_RowLevel", Depth + 1),
+        }.Where(s => s.Length > 0));
+    }
 }
 
 /// <summary>
@@ -181,7 +198,12 @@ public sealed class StorageTreeRows
             : unreadable ? Loc.Instance["Storage_UnreadableRow"]
             : folder ? tree.Files(i).ToString("N0", CultureInfo.CurrentCulture) : "",
             DateText(tree.LastWriteUtc(i)), folder, expanded)
-        { CanExpand = tree.ChildCount(i) > 0, IsLink = link, IsUnreadable = unreadable };
+        {
+            CanExpand = tree.ChildCount(i) > 0, IsLink = link, IsUnreadable = unreadable,
+            Content = link || unreadable ? ""
+                : !folder ? Loc.Instance[$"Storage_Group{FileTypes.GroupOf(System.IO.Path.GetExtension(tree.Name(i)))}"]
+                : tree.Files(i) is var files && files == 1 ? Loc.Instance["Storage_RowFilesOne"] : Loc.Instance.Format("Storage_RowFiles", files),
+        };
     }
 
     /// <summary>

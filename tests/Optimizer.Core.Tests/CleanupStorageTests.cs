@@ -95,6 +95,47 @@ public class CleanupStorageTests : IDisposable
         Assert.False(Directory.Exists(Path.Combine(bin, "$RABC123")));
     }
 
+    /// <summary>
+    /// What the question before emptying says: how many files were deleted, and how many of them are pictures and videos. The
+    /// bin's own index files ($I) take space but are no files of the user.
+    /// </summary>
+    [Fact]
+    public void TheRecycleBinCountsWhatTheUserDeleted()
+    {
+        File(@"bin\desktop.ini", 5);
+        File(@"bin\$IAAAAAA.jpg", 5);
+        File(@"bin\$RAAAAAA.jpg", 100);
+        File(@"bin\$IBBBBBB", 5);
+        File(@"bin\$RBBBBBB\holiday\sea.PNG", 100);
+        File(@"bin\$RBBBBBB\holiday\sea.mp4", 100);
+        // A file of the user that only looks like an index file.
+        File(@"bin\$RBBBBBB\$Inotes.txt", 100);
+        var scan = CleanupEngine.Scan(new CleanupCategory(CleanupEngine.RecycleBinId, [Path.Combine(_root, "bin") + "\\"]));
+        Assert.Equal((410L, 4, 3), (scan.Bytes, scan.Files, scan.Media));
+        Assert.Equal(410, scan.BytesOn(Path.GetPathRoot(_root)!.ToLowerInvariant()));
+        Assert.Equal(0, scan.BytesOn("?:\\"));
+    }
+
+    /// <summary>Old downloads: a file counts by its later date, so an old picture copied there yesterday is not old.</summary>
+    [Fact]
+    public void OldFilesAreCountedByTheirLaterDate()
+    {
+        var before = DateTime.UtcNow.AddDays(-90);
+        void Dated(string relative, int daysCreated, int daysChanged)
+        {
+            File(relative, 100);
+            var path = Path.Combine(_root, relative);
+            System.IO.File.SetCreationTimeUtc(path, DateTime.UtcNow.AddDays(-daysCreated));
+            System.IO.File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-daysChanged));
+        }
+        Dated(@"downloads\old.zip", 200, 200);
+        Dated(@"downloads\sub\old.iso", 100, 400);
+        Dated(@"downloads\copied.jpg", 1, 900);
+        Dated(@"downloads\edited.docx", 300, 2);
+        Assert.Equal(new OldFiles(200, 2), OldFiles.In(Path.Combine(_root, "downloads"), before));
+        Assert.Equal(default, OldFiles.In(Path.Combine(_root, "missing"), before));
+    }
+
     /// <summary>A Steam library that cannot be listed (a failing disk, no rights) leaves out its games, not the whole software section.</summary>
     [Fact]
     public void AnUnreadableSteamLibraryIsSkipped()

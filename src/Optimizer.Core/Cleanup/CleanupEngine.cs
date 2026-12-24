@@ -15,9 +15,26 @@ public sealed record CleanupCategory(
     TimeSpan? MinAge = null,
     bool DefaultSelected = true,
     string? WarningKey = null,
-    bool RemoveRoots = false);
+    bool RemoveRoots = false)
+{
+    /// <summary>Windows deletes it (<see cref="PreviousWindows.Remove"/>); <see cref="CleanupEngine.Clean"/> refuses it.</summary>
+    public bool RemovedByWindows { get; init; }
+}
 
-public sealed record CleanupScan(CleanupCategory Category, long Bytes, int Files, IReadOnlyList<string> ExistingRoots);
+/// <param name="Files">In the Recycle Bin without its index files: what the user deleted, not twice as many.</param>
+public sealed record CleanupScan(CleanupCategory Category, long Bytes, int Files, IReadOnlyList<string> ExistingRoots)
+{
+    /// <summary>The bytes by drive root ("C:\"): emptying the Recycle Bin of D: makes no room on C:.</summary>
+    public IReadOnlyDictionary<string, long> ByDrive { get; init; } = new Dictionary<string, long>();
+
+    public long BytesOn(string driveRoot) => ByDrive.FirstOrDefault(d => d.Key.Equals(driveRoot, StringComparison.OrdinalIgnoreCase)).Value;
+
+    /// <summary>Recycle Bin: the pictures and videos in it, told by their extension.</summary>
+    public int Media { get; init; }
+
+    /// <summary>Previous Windows: files in its users' Documents, Pictures and the like (<see cref="PreviousWindows.Contents"/>).</summary>
+    public int OwnFiles { get; init; }
+}
 
 public sealed record CleanupResult(string CategoryId, long FreedBytes, int Deleted, int Skipped);
 
@@ -37,6 +54,8 @@ public static class CleanupEngine
     /// </summary>
     public static readonly TimeSpan CrashEvidenceAge = TimeSpan.FromDays(Stability.StabilityReader.Days);
 
+    public const string RecycleBinId = "cleanup.recycleBin";
+
     /// <summary>Categories for this PC. <paramref name="profilePath"/> is the session user's profile folder.</summary>
     public static IReadOnlyList<CleanupCategory> Categories(string? profilePath, string? userSid, string? windowsDir = null, DateTime? now = null)
     {
@@ -54,6 +73,7 @@ public static class CleanupEngine
             // The folders Windows Update repair renamed instead of deleting (Tools); Windows built new ones. Removed whole.
             new("cleanup.updateRepairLeftovers", UpdateRepairLeftovers(win, (now ?? DateTime.Now).AddDays(-RepairLeftoverDays)),
                 DefaultSelected: false, WarningKey: "cleanup.warn.updateRepairLeftovers", RemoveRoots: true),
+            PreviousWindows.Category(win),
         };
         if (local is not null)
         {
@@ -83,7 +103,7 @@ public static class CleanupEngine
             ], DefaultSelected: false, WarningKey: "cleanup.warn.shaders"));
         }
         if (userSid is not null)
-            list.Add(new("cleanup.recycleBin", DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady)
+            list.Add(new(RecycleBinId, DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady)
                 .Select(d => Path.Combine(d.RootDirectory.FullName, "$Recycle.Bin", userSid)).ToList(), DefaultSelected: false, WarningKey: "cleanup.warn.recycleBin"));
         return list;
     }
@@ -148,18 +168,44 @@ public static class CleanupEngine
     public static CleanupScan Scan(CleanupCategory c, DateTime? now = null)
     {
         long bytes = 0;
-        var files = 0;
+        int files = 0, media = 0, own = 0;
+        var byDrive = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
         var roots = SafeRoots(c).ToList();
-        foreach (var f in roots.SelectMany(r => Files(r, c, now ?? DateTime.UtcNow)))
+        foreach (var root in roots)
         {
-            bytes += f.Length;
-            files++;
+            long inRoot = 0;
+            if (c.RemovedByWindows)
+            {
+                var found = PreviousWindows.Measure(root);
+                inRoot = found.Bytes;
+                files += found.Files;
+                own += found.OwnFiles;
+            }
+            else
+                foreach (var f in Files(root, c, now ?? DateTime.UtcNow))
+                {
+                    inRoot += f.Length;
+                    if (c.Id == RecycleBinId)
+                    {
+                        if (IsBinIndex(f, root)) continue;
+                        if (Storage.FileTypes.GroupOf(f.Extension) is Storage.FileGroup.Images or Storage.FileGroup.Video) media++;
+                    }
+                    files++;
+                }
+            bytes += inRoot;
+            var drive = Path.GetPathRoot(root) ?? root;
+            byDrive[drive] = byDrive.GetValueOrDefault(drive) + inRoot;
         }
-        return new CleanupScan(c, bytes, files, roots);
+        return new CleanupScan(c, bytes, files, roots) { ByDrive = byDrive, Media = media, OwnFiles = own };
     }
+
+    /// <summary>The bin keeps each deleted item as $R and a random name, and beside it $I and the same name: where it came from and when.</summary>
+    private static bool IsBinIndex(FileInfo f, string root) =>
+        f.Name.StartsWith("$I", StringComparison.OrdinalIgnoreCase) && string.Equals(f.DirectoryName, root.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
     public static CleanupResult Clean(CleanupCategory c, DateTime? now = null)
     {
+        if (c.RemovedByWindows) throw new InvalidOperationException($"{c.Id} is removed by Windows, not by deleting its files");
         long freed = 0;
         int deleted = 0, skipped = 0;
         var utcNow = now ?? DateTime.UtcNow;

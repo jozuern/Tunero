@@ -79,7 +79,7 @@ public sealed class CleanupViewModelTests
         cleanup.SelectionChangedCommand.Execute(null);
         Assert.True(raised > 0);
         Assert.True(cleanup.CleanCommand.CanExecute(null));
-        Assert.Equal(Loc.Instance.Format("Cleanup_Total", CleanupViewModel.Size(4096)), cleanup.TotalText);
+        Assert.Equal(Loc.Instance.Format("Cleanup_Total", CleanupViewModel.Size(4096), CleanupViewModel.Size(4096)), cleanup.TotalText);
 
         full.Checked = false;
         raised = 0;
@@ -88,7 +88,7 @@ public sealed class CleanupViewModelTests
         // Only the empty category is still ticked: nothing to clean.
         Assert.True(empty.Selected);
         Assert.False(cleanup.CleanCommand.CanExecute(null));
-        Assert.Equal(Loc.Instance.Format("Cleanup_Total", CleanupViewModel.Size(0)), cleanup.TotalText);
+        Assert.Equal(Loc.Instance.Format("Cleanup_Total", CleanupViewModel.Size(0), CleanupViewModel.Size(4096)), cleanup.TotalText);
 
         full.Checked = true;
         cleanup.SelectionChangedCommand.Execute(null);

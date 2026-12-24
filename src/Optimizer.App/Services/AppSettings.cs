@@ -81,6 +81,9 @@ public sealed class AppSettings
     public bool ExportServices { get; set; }
     public bool ExportStartup { get; set; }
 
+    /// <summary>The free space the user wants on the system drive, in GB, chosen on the Cleanup page; 0: no goal.</summary>
+    public int SpaceGoalGb { get; set; }
+
     /// <summary>The benchmark's start: 5, 10 or 20 seconds after the button, or 0 for a key pressed in the game.</summary>
     public int BenchmarkStart { get; set; } = 10;
 

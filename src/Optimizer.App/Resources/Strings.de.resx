@@ -703,12 +703,23 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
     <value>{0} in {1:N0} Dateien</value>
   </data>
   <data name="Cleanup_SizeOne" xml:space="preserve"><value>{0} in 1 Datei</value></data>
+  <data name="Cleanup_SizeAbout" xml:space="preserve"><value>Etwa {0}</value></data>
   <data name="Cleanup_Total" xml:space="preserve">
-    <value>Ausgewählt: {0}</value>
+    <value>Ausgewählt: {0} von {1}</value>
   </data>
   <data name="Cleanup_Clean" xml:space="preserve">
     <value>Auswahl bereinigen</value>
   </data>
+  <data name="Cleanup_FreeOf" xml:space="preserve"><value>{0} frei von {1} auf {2}</value></data>
+  <data name="Cleanup_Goal" xml:space="preserve"><value>Ziel</value></data>
+  <data name="Cleanup_GoalNone" xml:space="preserve"><value>Kein Ziel</value></data>
+  <data name="Cleanup_GoalFree" xml:space="preserve"><value>{0:N0} GB frei</value></data>
+  <data name="Cleanup_GoalReached" xml:space="preserve"><value>Ziel erreicht: Mindestens {0:N0} GB sind frei.</value></data>
+  <data name="Cleanup_GoalEnough" xml:space="preserve"><value>Noch {0} bis zum Ziel. Die Auswahl reicht dafür.</value></data>
+  <data name="Cleanup_GoalShort" xml:space="preserve"><value>Noch {0} bis zum Ziel. Die Auswahl bringt etwa {1}, es fehlen danach noch {2}. Weiter unten steht, was sonst noch Platz belegt.</value></data>
+  <data name="Cleanup_GoalNothing" xml:space="preserve"><value>Noch {0} bis zum Ziel. Weiter unten steht, was sonst noch Platz belegt.</value></data>
+  <data name="Cleanup_LookBin" xml:space="preserve"><value>Papierkorb öffnen</value></data>
+  <data name="Cleanup_LookPrevious" xml:space="preserve"><value>Ordner zeigen</value></data>
   <data name="Cleanup_ConfirmTitle" xml:space="preserve">
     <value>Diese Dateien löschen?</value>
   </data>
@@ -720,10 +731,34 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im M
   <data name="Cleanup_Done" xml:space="preserve">
     <value>{0} freigegeben. Übersprungen (in Benutzung oder geschützt): {1}.</value>
   </data>
+  <data name="Cleanup_ConfirmBin" xml:space="preserve"><value>Alles in deinem Papierkorb ist danach weg: {0}. Das holt niemand zurück. Wenn du unsicher bist, öffne vorher den Papierkorb und sieh nach, was darin liegt.</value></data>
+  <data name="Cleanup_BinFiles" xml:space="preserve"><value>{0:N0} Dateien</value></data>
+  <data name="Cleanup_BinFilesMedia" xml:space="preserve"><value>{0:N0} Dateien, davon {1:N0} Bilder und Videos</value></data>
+  <data name="Cleanup_BinFilesOneMedia" xml:space="preserve"><value>{0:N0} Dateien, davon ein Bild oder Video</value></data>
+  <data name="Cleanup_BinOne" xml:space="preserve"><value>1 Datei</value></data>
+  <data name="Cleanup_BinOneMedia" xml:space="preserve"><value>1 Datei, ein Bild oder Video</value></data>
+  <data name="Cleanup_ConfirmPrevious" xml:space="preserve"><value>Die vorherige Windows-Installation ist danach weg, und du kannst nicht mehr zu dieser Windows-Version zurückkehren. Windows entfernt sie selbst mit der Datenträgerbereinigung. Die zeigt ein eigenes Fenster und kann mehrere Minuten brauchen.</value></data>
+  <data name="Cleanup_ConfirmPreviousOwn" xml:space="preserve"><value>In ihren alten Ordnern wie Dokumente und Bilder liegen noch {0:N0} Dateien. Kopiere vorher heraus, was du davon brauchst.</value></data>
+  <data name="Cleanup_ConfirmPreviousOwnOne" xml:space="preserve"><value>In ihren alten Ordnern wie Dokumente und Bilder liegt noch 1 Datei. Kopiere sie vorher heraus, wenn du sie brauchst.</value></data>
+  <data name="Cleanup_ConfirmRest" xml:space="preserve"><value>All das wird endgültig gelöscht. Dateien in Benutzung überspringt Tunero.</value></data>
+  <data name="Cleanup_PreviousStillThere" xml:space="preserve"><value>Die vorherige Windows-Installation ist noch da. Wenn das in ein paar Minuten noch so ist, lösche sie unter Einstellungen &gt; System &gt; Speicher &gt; Temporäre Dateien.</value></data>
+  <data name="Cleanup_PreviousNotAvailable" xml:space="preserve"><value>Windows hat die Datenträgerbereinigung nicht gestartet, die vorherige Windows-Installation ist also noch da. Lösche sie unter Einstellungen &gt; System &gt; Speicher &gt; Temporäre Dateien.</value></data>
+  <data name="Cleanup_PreviousOtherDrive" xml:space="preserve"><value>Die vorherige Windows-Installation ist noch da: Auch auf einem anderen Laufwerk liegt ein Ordner Windows.old, und die Datenträgerbereinigung würde beide löschen. Lösche den gemeinten unter Einstellungen &gt; System &gt; Speicher &gt; Temporäre Dateien.</value></data>
   <data name="Cleanup_More" xml:space="preserve">
     <value>Weitere Bereinigung</value>
   </data>
-  <data name="Cleanup_StorageLink" xml:space="preserve"><value>Große und doppelte Dateien unter Speicher finden</value></data>
+  <data name="Cleanup_Elsewhere" xml:space="preserve"><value>Was sonst noch Platz belegt</value></data>
+  <data name="Cleanup_PlacePrograms" xml:space="preserve"><value>Installierte Programme</value></data>
+  <data name="Cleanup_PlaceProgramsText" xml:space="preserve"><value>Unter „Apps entfernen“ stehen sie nach Größe sortiert. Was du nicht mehr benutzt, kann weg.</value></data>
+  <data name="Cleanup_PlaceProgramsLargest" xml:space="preserve"><value>Die größten nach eigener Angabe: {0}.</value></data>
+  <data name="Cleanup_PlaceProgramsOpen" xml:space="preserve"><value>Programme zeigen</value></data>
+  <data name="Cleanup_PlaceDownloads" xml:space="preserve"><value>Alte Dateien in Downloads</value></data>
+  <data name="Cleanup_PlaceDownloadsText" xml:space="preserve"><value>{0} in {1:N0} Dateien, die älter als 90 Tage sind. Tunero löscht dort nichts, sieh sie also selbst durch.</value></data>
+  <data name="Cleanup_PlaceDownloadsOne" xml:space="preserve"><value>{0} in 1 Datei, die älter als 90 Tage ist. Tunero löscht dort nichts, sieh sie dir also selbst an.</value></data>
+  <data name="Cleanup_PlaceDownloadsOpen" xml:space="preserve"><value>Downloads öffnen</value></data>
+  <data name="Cleanup_PlaceStorage" xml:space="preserve"><value>Große Ordner und doppelte Dateien</value></data>
+  <data name="Cleanup_PlaceStorageText" xml:space="preserve"><value>„Speicher“ liest ein ganzes Laufwerk und zeigt die Ordner nach Größe und was seit dem letzten Mal gewachsen ist.</value></data>
+  <data name="Cleanup_PlaceStorageOpen" xml:space="preserve"><value>Speicher öffnen</value></data>
   <data name="Cleanup_ComponentTitle" xml:space="preserve">
     <value>Ersetzte Windows-Komponenten</value>
   </data>
@@ -965,11 +1000,25 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   </data>
   <data name="Nav_Storage" xml:space="preserve"><value>Speicher</value></data>
   <data name="Storage_PageTitle" xml:space="preserve"><value>Speicher</value></data>
-  <data name="Storage_PageHint" xml:space="preserve"><value>Was auf einem Laufwerk Platz belegt: Ordner, Dateitypen, die größten Dateien und doppelte Dateien.</value></data>
+  <data name="Storage_PageHint" xml:space="preserve"><value>Was auf einem Laufwerk Platz belegt: Ordner, Dateitypen, die größten und doppelte Dateien und was gewachsen ist.</value></data>
   <data name="Storage_CleanupLink" xml:space="preserve"><value>Temporäre Dateien löschen oder Papierkorb leeren unter Bereinigen</value></data>
   <data name="Storage_DuplicateGroup" xml:space="preserve"><value>{0} identische Kopien zu je {1}: {2} lassen sich freigeben. Behalte mindestens eine.</value></data>
   <data name="Storage_RecycledAll" xml:space="preserve"><value>In den Papierkorb verschoben: {0} ({1}). Frei wird der Platz erst, wenn du den Papierkorb leerst, zum Beispiel unter Bereinigen.</value></data>
   <data name="Storage_Analyze" xml:space="preserve"><value>Analysieren</value></data>
+  <data name="Storage_AnalyzeAgain" xml:space="preserve"><value>Neu analysieren</value></data>
+  <data name="Storage_AnalyzeAll" xml:space="preserve"><value>Alle Laufwerke analysieren</value></data>
+  <data name="Storage_AllFinished" xml:space="preserve"><value>Analyse abgeschlossen. Gelesene Laufwerke: {0}.</value></data>
+  <data name="Storage_Finished" xml:space="preserve"><value>Analyse abgeschlossen. {0}</value></data>
+  <data name="Storage_AnalyzedAt" xml:space="preserve"><value>Analysiert {0}. Dateien können sich seitdem geändert haben.</value></data>
+  <data name="Storage_AllDrives" xml:space="preserve"><value>Alle Laufwerke</value></data>
+  <data name="Storage_ShowResult" xml:space="preserve"><value>Ergebnis zeigen</value></data>
+  <data name="Storage_AlmostFull" xml:space="preserve"><value>Fast voll</value></data>
+  <data name="Storage_DriveList" xml:space="preserve"><value>Laufwerke</value></data>
+  <data name="Storage_TileAnalyzed" xml:space="preserve"><value>Analysiert {0}: {1} in {2:N0} Dateien</value></data>
+  <data name="Storage_TileAnalyzedOne" xml:space="preserve"><value>Analysiert {0}: {1} in 1 Datei</value></data>
+  <data name="Storage_TileLargest" xml:space="preserve"><value>Größte Ordner: {0}</value></data>
+  <data name="Storage_TileMore" xml:space="preserve"><value>Die Dateien belegen {0} mehr als {1}</value></data>
+  <data name="Storage_TileLess" xml:space="preserve"><value>Die Dateien belegen {0} weniger als {1}</value></data>
   <data name="Storage_CloseResult" xml:space="preserve"><value>Ergebnis schließen</value></data>
   <data name="Storage_Result" xml:space="preserve"><value>{0} in {1:N0} Dateien, {2} gelesen in {3:0.0} s</value></data>
   <data name="Storage_ResultOneFile" xml:space="preserve"><value>{0} in 1 Datei, {2} gelesen in {3:0.0} s</value></data>
@@ -983,10 +1032,37 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Storage_TabTypes" xml:space="preserve"><value>Dateitypen</value></data>
   <data name="Storage_TabLargest" xml:space="preserve"><value>Größte Dateien</value></data>
   <data name="Storage_TabDuplicates" xml:space="preserve"><value>Doppelte Dateien</value></data>
+  <data name="Storage_TabGrown" xml:space="preserve"><value>Was gewachsen ist</value></data>
+  <data name="Storage_GrownSearchHint" xml:space="preserve"><value>Die Ordner, die mehr Platz belegen als bei einer früheren Analyse desselben Laufwerks.</value></data>
+  <data name="Storage_GrownCompare" xml:space="preserve"><value>Vergleichen mit der Analyse vom</value></data>
+  <data name="Storage_GrownSumMore" xml:space="preserve"><value>Die Dateien auf diesem Laufwerk belegen {0} mehr als {1}.</value></data>
+  <data name="Storage_GrownSumLess" xml:space="preserve"><value>Die Dateien auf diesem Laufwerk belegen {0} weniger als {1}.</value></data>
+  <data name="Storage_GrownSame" xml:space="preserve"><value>Die Dateien auf diesem Laufwerk belegen etwa so viel Platz wie {0}.</value></data>
+  <data name="Storage_GrownFree" xml:space="preserve"><value>Frei waren damals {0}, jetzt sind es {1}.</value></data>
+  <data name="Storage_GrownFirst" xml:space="preserve"><value>Von {0} gibt es noch keine frühere Analyse. Diese hier wird aufgehoben: Nach der nächsten siehst du an dieser Stelle, welche Ordner gewachsen sind.</value></data>
+  <data name="Storage_GrownNotKept" xml:space="preserve"><value>Es gibt keine frühere Analyse zum Vergleichen, und diese hier wird nicht für später aufgehoben.</value></data>
+  <data name="Storage_GrownOtherReader" xml:space="preserve"><value>Die früheren Analysen von {0} haben das Laufwerk auf andere Art gelesen, ihre Größen lassen sich deshalb nicht vergleichen.</value></data>
+  <data name="Storage_GrownNothing" xml:space="preserve"><value>Kein Ordner hat sich um {0} oder mehr geändert.</value></data>
+  <data name="Storage_GrownMoreRows" xml:space="preserve"><value>Kleinere Änderungen, die hier nicht stehen: {0:N0}</value></data>
+  <data name="Storage_GrownMore" xml:space="preserve"><value>{0} mehr</value></data>
+  <data name="Storage_GrownLess" xml:space="preserve"><value>{0} weniger</value></data>
+  <data name="Storage_GrownChanged" xml:space="preserve"><value>Damals {0}, jetzt {1}</value></data>
+  <data name="Storage_GrownNew" xml:space="preserve"><value>Neu oder damals kleiner als {0}; jetzt {1}</value></data>
+  <data name="Storage_GrownGone" xml:space="preserve"><value>Damals {0}, nicht mehr da</value></data>
+  <data name="Storage_GrownRest" xml:space="preserve"><value>Dateien darin und viele kleine Änderungen</value></data>
+  <data name="Storage_GrownElsewhere" xml:space="preserve"><value>An anderen Stellen des Laufwerks</value></data>
+  <data name="Storage_GrownElsewhereText" xml:space="preserve"><value>Viele kleine Änderungen und Dateien, die in keinem Ordner liegen</value></data>
+  <data name="Storage_GrownShow" xml:space="preserve"><value>Ordner zeigen</value></data>
+  <data name="Storage_GrownHint" xml:space="preserve"><value>Tunero hebt die letzten Analysen jedes Laufwerks auf diesem PC auf, höchstens {0}: Namen und Größen größerer Ordner, keine Dateinamen.</value></data>
+  <data name="Storage_ForgetButton" xml:space="preserve"><value>Aufgehobene Analysen löschen</value></data>
+  <data name="Storage_ForgetTitle" xml:space="preserve"><value>Aufgehobene Analysen löschen?</value></data>
+  <data name="Storage_ForgetText" xml:space="preserve"><value>Die Ordnernamen und Größen früherer Analysen werden gelöscht, für jedes Laufwerk. Die nächste Analyse lässt sich danach mit nichts vergleichen.</value></data>
+  <data name="Storage_ForgetDone" xml:space="preserve"><value>Aufgehobene Analysen gelöscht.</value></data>
+  <data name="Storage_ForgetFailed" xml:space="preserve"><value>Einige aufgehobene Analysen ließen sich nicht löschen. Welche, steht im Protokoll.</value></data>
   <data name="Storage_FindDuplicates" xml:space="preserve"><value>Duplikate suchen</value></data>
   <data name="Storage_DriveSpace" xml:space="preserve"><value>{0} frei von {1}</value></data>
   <data name="Storage_EmptyTitle" xml:space="preserve"><value>Analysiere ein Laufwerk, um zu sehen, was Platz belegt</value></data>
-  <data name="Storage_EmptyHint" xml:space="preserve"><value>Wähle „Analysieren“, um {0} zu lesen. Vorher wird nichts vom Laufwerk gelesen.</value></data>
+  <data name="Storage_EmptyHint" xml:space="preserve"><value>Von einem Laufwerk wird erst etwas gelesen, wenn du „Analysieren“ wählst.</value></data>
   <data name="Storage_Analyzing" xml:space="preserve"><value>{0} wird gelesen. Das Ergebnis erscheint hier, sobald die Analyse fertig ist.</value></data>
   <data name="Storage_NoExtension" xml:space="preserve"><value>Ohne Endung</value></data>
   <data name="Storage_TypesHint" xml:space="preserve"><value>Öffne eine Gruppe und wähle einen Dateityp, um seine größten Dateien zu sehen.</value></data>
@@ -1004,9 +1080,19 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Storage_ColChanged" xml:space="preserve"><value>Geändert</value></data>
   <data name="Storage_FolderList" xml:space="preserve"><value>Ordner und Dateien</value></data>
   <data name="Storage_ToggleFolder" xml:space="preserve"><value>Ordner auf- oder zuklappen</value></data>
+  <data name="Storage_RowOpen" xml:space="preserve"><value>geöffnet</value></data>
+  <data name="Storage_RowClosed" xml:space="preserve"><value>geschlossen</value></data>
+  <data name="Storage_RowShare" xml:space="preserve"><value>{0} Prozent des übergeordneten Ordners</value></data>
+  <data name="Storage_RowShareTop" xml:space="preserve"><value>{0} Prozent von allem</value></data>
+  <data name="Storage_RowFiles" xml:space="preserve"><value>{0:N0} Dateien</value></data>
+  <data name="Storage_RowFilesOne" xml:space="preserve"><value>1 Datei</value></data>
+  <data name="Storage_RowLevel" xml:space="preserve"><value>Ebene {0}</value></data>
+  <data name="Storage_SaidOpened" xml:space="preserve"><value>Geöffnet, {0:N0} Einträge</value></data>
+  <data name="Storage_SaidOpenedOne" xml:space="preserve"><value>Geöffnet, 1 Eintrag</value></data>
+  <data name="Storage_SaidClosed" xml:space="preserve"><value>Geschlossen</value></data>
   <data name="Storage_ShownFolder" xml:space="preserve"><value>Angezeigter Ordner</value></data>
   <data name="Storage_TreemapName" xml:space="preserve"><value>Treemap von {0}, {1}</value></data>
-  <data name="Storage_TreemapHint" xml:space="preserve"><value>Jede Kachel ist eine Datei: je größer die Kachel, desto mehr Platz belegt sie. Wähle eine Kachel aus, um sie in der Liste zu finden. Ein Doppelklick zeigt den Ordner, in dem sie liegt.</value></data>
+  <data name="Storage_TreemapHint" xml:space="preserve"><value>Jede Kachel ist eine Datei: je größer die Kachel, desto mehr Platz belegt sie. Wähle eine Kachel aus, um sie in der Liste zu finden. Ein Doppelklick zeigt den Ordner, in dem sie liegt. Mit der Tastatur geht es über die Ordnerliste: Links und Rechts schließen und öffnen, Eingabe zeigt den Ordner in der Karte.</value></data>
   <data name="Storage_TreemapTipFile" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="Storage_TreemapTipFolder" xml:space="preserve"><value>{0} in {1:N0} Dateien</value></data>
   <data name="Storage_TreemapTipFolderOne" xml:space="preserve"><value>{0} in 1 Datei</value></data>
@@ -1030,7 +1116,8 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Storage_BlockKept" xml:space="preserve"><value>Geschützt: Laufwerke selbst, Benutzerprofile und Ordner wie Desktop oder Downloads bleiben. Was darin liegt, darf weg.</value></data>
   <data name="Storage_BlockSystem" xml:space="preserve"><value>Geschützt: Windows kennzeichnet dies als Systemdatei.</value></data>
   <data name="Storage_BlockSystemFolder" xml:space="preserve"><value>Geschützt: Windows kennzeichnet diesen Ordner oder einen darüber als versteckten Systemordner.</value></data>
-  <data name="Storage_BlockWindowsSetup" xml:space="preserve"><value>Geschützt: Setup-Dateien von Windows, etwa die vorherige Installation in Windows.old. Entferne sie unter Einstellungen &gt; System &gt; Speicher &gt; Temporäre Dateien.</value></data>
+  <data name="Storage_BlockWindowsSetup" xml:space="preserve"><value>Geschützt: Dateien des Windows-Setups, etwa eine alte Windows-Installation. Entferne sie unter Einstellungen &gt; System &gt; Speicher &gt; Temporäre Dateien.</value></data>
+  <data name="Storage_BlockPreviousWindows" xml:space="preserve"><value>Geschützt: die vorherige Windows-Installation. Unter Bereinigen kann Windows sie entfernen.</value></data>
   <data name="Storage_BlockName" xml:space="preserve"><value>Der Name oder der Name eines übergeordneten Ordners endet mit einem Punkt oder Leerzeichen. Windows würde einen anderen Namen lesen, deshalb verschiebt Tunero es nicht.</value></data>
   <data name="Storage_BlockLink" xml:space="preserve"><value>Ein Link auf eine andere Datei oder einen anderen Ordner: Entferne ihn im Explorer.</value></data>
   <data name="Storage_BlockUnreadable" xml:space="preserve"><value>Tunero konnte diesen Ordner nicht lesen und kann ihn deshalb vor dem Verschieben nicht prüfen.</value></data>
@@ -2634,6 +2721,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Work_UninstallName" xml:space="preserve"><value>{0} wird deinstalliert</value></data>
   <data name="Work_UpdateApps" xml:space="preserve"><value>Apps werden aktualisiert</value></data>
   <data name="Work_StorageScan" xml:space="preserve"><value>Speicher wird analysiert</value></data>
+  <data name="Work_StorageScanOf" xml:space="preserve"><value>{0} wird analysiert (Laufwerk {1} von {2})</value></data>
   <data name="Work_Sfc" xml:space="preserve"><value>Systemdateien werden geprüft (SFC)</value></data>
   <data name="Work_DismScan" xml:space="preserve"><value>Windows-Abbild wird geprüft (DISM)</value></data>
   <data name="Work_DismRestore" xml:space="preserve"><value>Windows-Abbild wird repariert (DISM)</value></data>
@@ -3124,7 +3212,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
     <value>Tunero liest die Liste aus den Launchern auf diesem PC, etwa Steam, Epic Games und der Xbox-App. Ein Spiel startet es dabei nie. Öffne eine Zeile, um zu sehen, wie Windows und der Grafiktreiber mit dem Spiel umgehen. Etwas ändern musst du nur, wo eine Warnung steht.</value>
   </data>
   <data name="Cleanup_HintMore" xml:space="preserve">
-    <value>Deine Ordner Dokumente, Bilder und Downloads gehören nie dazu. Was sich gefahrlos löschen lässt, ist schon angehakt; gelöschte Dateien kommen nicht in den Papierkorb. Dateien in Benutzung und Links auf andere Ordner überspringt Tunero immer.</value>
+    <value>Deine Ordner Dokumente, Bilder und Downloads gehören nie dazu. Im Papierkorb und in einem vorherigen Windows können aber eigene Dateien liegen, beide sind deshalb nicht angehakt. Was sich gefahrlos löschen lässt, ist schon angehakt; gelöschte Dateien kommen nicht in den Papierkorb. Dateien in Benutzung und Links auf andere Ordner überspringt Tunero immer.</value>
   </data>
   <data name="Storage_PageHintMore" xml:space="preserve">
     <value>Windows-, Programm- und Spieleordner werden nie zum Löschen angeboten, und gelöschte Dateien kommen in den Papierkorb.</value>
