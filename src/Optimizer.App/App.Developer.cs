@@ -149,6 +149,12 @@ public partial class App
             await vm.Performance.Loading;
             vm.Performance.Benchmark.ShowDemo();
         }
+        // Developer aid: "What limits my game" with the result of a made-up recording; nothing is recorded or saved.
+        if (args.Has("--play-demo"))
+        {
+            await vm.Performance.Loading;
+            vm.Performance.PlayCheck.ShowDemo();
+        }
         // Developer aid: a finished "Slow right now" and the throttle checks' texts with made-up results; nothing is saved.
         if (args.Has("--measure-demo"))
         {

@@ -99,6 +99,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             AppInstalled = id => Apps.InstalledElsewhere([id]),
             PawnIoInstalled = system.PawnIoInstalled,
             Benchmark = new BenchmarkViewModel(this, dialogs) { Settings = settings, SaveSettings = settings.Save },
+            OpenCheck = id => OpenFinding(Page.Overview, id),
         };
         Pages = Views.PageRegistry.All.SelectMany(p => p.ViewModels(this)).Distinct().ToList();
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);
@@ -121,8 +122,13 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         await Performance.Benchmark.ChooseGameAsync(exe, title);
     }
 
-    /// <summary>From a game's row: what limits the game. A benchmark run says it, so for now both lead to the same place.</summary>
-    private Task FindLimitAsync(string exe, string title) => MeasureGameAsync(exe, title);
+    /// <summary>From a game's row: Performance with the game picked for "What limits my game".</summary>
+    private async Task FindLimitAsync(string exe, string title)
+    {
+        CurrentPage = Page.Performance;
+        await Performance.EnsureLoadedAsync();
+        await Performance.PlayCheck.ChooseGameAsync(exe, title);
+    }
 
     private void OnGateChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

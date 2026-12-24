@@ -80,7 +80,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     public const int WithKey = 0;
 
     /// <summary>With the key the game is in front already: PresentMon only gets the time to start.</summary>
-    private const int DelayAfterKey = 1;
+    internal const int DelayAfterKey = 1;
 
     /// <summary>The key goes back when nobody pressed it for this long.</summary>
     internal static readonly TimeSpan KeyTime = TimeSpan.FromMinutes(10);
@@ -143,7 +143,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     private RunSet? Before => _saved?.Set(BeforeSet);
     private RunSet? After => _saved?.Set(AfterSet);
 
-    private static bool SameProgram(string a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+    internal static bool SameProgram(string a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
     public async Task LoadAsync()
     {
@@ -304,7 +304,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         else _owner.ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
     }
 
-    private string? TitleOfGame(string exe) => Processes.FirstOrDefault(p => SameProgram(p.Exe, exe))?.Title;
+    internal string? TitleOfGame(string exe) => Processes.FirstOrDefault(p => SameProgram(p.Exe, exe))?.Title;
 
     private string TitleOf(string id) => _owner.ResolveTweak(id) is { } tweak ? _owner.Runner.Title(tweak) : id;
 
@@ -320,17 +320,26 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
 
     partial void OnIsArmedChanged(bool value) => OnPropertyChanged(nameof(CanStop));
 
+    /// <summary>The play check above records: one PresentMon at a time, and the picked game stays as it is.</summary>
+    [ObservableProperty] private bool _otherRecording;
+
+    partial void OnOtherRecordingChanged(bool value) => CanCaptureChanged();
+
+    /// <summary>The game can be changed: nothing records it.</summary>
+    public bool CanPickGame => !IsCapturing && !OtherRecording;
+
     private void CanCaptureChanged()
     {
+        OnPropertyChanged(nameof(CanPickGame));
         OnPropertyChanged(nameof(CanCaptureBefore));
         OnPropertyChanged(nameof(CanCaptureAfter));
         OnPropertyChanged(nameof(CanStop));
     }
 
     /// <summary>A capture needs the game; B also needs a run of A to compare with. One capture at a time.</summary>
-    public bool CanCaptureBefore => SelectedProcess is not null && !IsCapturing;
+    public bool CanCaptureBefore => SelectedProcess is not null && CanPickGame;
 
-    public bool CanCaptureAfter => SelectedProcess is not null && !IsCapturing && Before is not null;
+    public bool CanCaptureAfter => SelectedProcess is not null && CanPickGame && Before is not null;
 
     public bool CanStop => IsCapturing || IsArmed;
 
@@ -390,7 +399,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
 
     private int _key;
 
-    private static string KeyName(int number) => Loc.Instance.Format("Bench_Key", number);
+    internal static string KeyName(int number) => Loc.Instance.Format("Bench_Key", number);
 
     /// <summary>One press, one run. The key stays taken for the next run of that side, so three runs need one switch to the game.</summary>
     private void KeyPressed(bool before)
@@ -424,7 +433,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     }
 
     /// <summary>The key goes back to Windows; a run that is on goes on.</summary>
-    private void Disarm()
+    internal void Disarm()
     {
         _keyTime?.Cancel();
         _keyTime = null;
@@ -462,7 +471,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     /// <summary>Records one run of the picked game into the set of a side.</summary>
     private async Task RunAsync(bool before, int delay)
     {
-        if (SelectedProcess is not { } game || IsCapturing) return;
+        if (SelectedProcess is not { } game || !CanPickGame) return;
         _keyTime?.Cancel();
         IsCapturing = true;
         _captureCancel = new CancellationTokenSource();
@@ -860,15 +869,18 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     /// <summary>From a game's row on the Games page: picks the game, also one the last scan does not know yet. Not while a run is recorded.</summary>
     internal async Task ChooseGameAsync(string exe, string title)
     {
-        if (!IsCapturing)
-        {
-            await RefreshProcessesAsync();
-            var row = Processes.FirstOrDefault(p => SameProgram(p.Exe, exe));
-            // A name PresentMon cannot take is not offered.
-            if (row is null && PresentMon.IsSafeProcessName(exe)) Processes.Add(row = new GameProcess(exe, title) { Status = Loc.Instance["Bench_NotRunning"] });
-            if (row is not null) SelectedProcess = row.Exe;
-        }
+        await PickAsync(exe, title);
         GamesChosen++;
+    }
+
+    internal async Task PickAsync(string exe, string title)
+    {
+        if (!CanPickGame) return;
+        await RefreshProcessesAsync();
+        var row = Processes.FirstOrDefault(p => SameProgram(p.Exe, exe));
+        // A name PresentMon cannot take is not offered.
+        if (row is null && PresentMon.IsSafeProcessName(exe)) Processes.Add(row = new GameProcess(exe, title) { Status = Loc.Instance["Bench_NotRunning"] });
+        if (row is not null) SelectedProcess = row.Exe;
     }
 
     private static string? Description(string path)
@@ -938,7 +950,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     /// The program to measure for the picked one: itself, or the one its game really runs as, when the scan's guess is not
     /// running but another program from the game's folder is.
     /// </summary>
-    private async Task<GameProcess> RunningProgramAsync(string exe)
+    internal async Task<GameProcess> RunningProgramAsync(string exe)
     {
         var windows = (await Task.Run(ListWindows ?? ProgramsWithAWindow)).Where(w => PresentMon.IsSafeProcessName(w.Exe)).ToList();
         if (windows.FirstOrDefault(w => SameProgram(w.Exe, exe)) is { } itself) return itself;

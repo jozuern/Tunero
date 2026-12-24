@@ -14,15 +14,48 @@ public partial class PerformancePage : UserControl
         // The page and its view model both live as long as the window.
         DataContextChanged += (_, e) =>
         {
-            if (e.NewValue is not MainViewModel { Performance.Benchmark: { } benchmark }) return;
+            if (e.NewValue is not MainViewModel { Performance: { Benchmark: { } benchmark, PlayCheck: { } playCheck } }) return;
             benchmark.PropertyChanging += Benchmark_PropertyChanging;
             benchmark.PropertyChanged += Benchmark_PropertyChanged;
-            if (Application.Current?.MainWindow is { } window) window.Activated += (_, _) => benchmark.WindowActivated();
+            playCheck.PropertyChanged += PlayCheck_PropertyChanged;
+            if (Application.Current?.MainWindow is { } window)
+                window.Activated += (_, _) =>
+                {
+                    benchmark.WindowActivated();
+                    playCheck.WindowActivated();
+                };
         };
-        Loaded += (_, _) => ShowChosenGame();
+        Loaded += (_, _) =>
+        {
+            ShowChosenGame();
+            ShowGameToCheck();
+        };
     }
 
-    private int _gamesShown;
+    private int _gamesShown, _gamesToCheck;
+
+    /// <summary>The same for "What limits my game".</summary>
+    private void ShowGameToCheck()
+    {
+        if (PlayCheck is not { } playCheck || playCheck.GamesChosen == _gamesToCheck || !IsLoaded) return;
+        _gamesToCheck = playCheck.GamesChosen;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            PlayButton.BringIntoView();
+            // While something records the list is off: the button that stops it is not.
+            if (PlayGame.IsEnabled) PlayGame.Focus();
+            else PlayButton.Focus();
+        });
+    }
+
+    private PlayCheckViewModel? PlayCheck => (DataContext as MainViewModel)?.Performance.PlayCheck;
+
+    private void PlayCheck_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PlayCheckViewModel.GamesChosen)) ShowGameToCheck();
+        // The Delete button is gone with the result it deleted.
+        if (e.PropertyName == nameof(PlayCheckViewModel.Deleted)) Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => PlayGame.Focus());
+    }
 
     /// <summary>A game's row on the Games page opened this one: the benchmark with the game picked comes into view, with the focus.</summary>
     private void ShowChosenGame()

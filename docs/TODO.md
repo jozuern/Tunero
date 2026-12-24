@@ -14,6 +14,7 @@ All in [vm-test-plan.md](vm-test-plan.md), where every row with an empty Result 
 - **Can run now that newer releases are out:** the Update now step of "FAT32 and exFAT drives" (from 1.7.0 to the newest release) and the update step of "winget install and update" (winget has 1.7.0, 1.8.1 and 1.8.2).
 - **Needs the owner** (from the batch of 2026-12-17):
   - "Health and Performance": on a PC with a graphics card (PresentMon sees no frames in PCO-Test), three A runs of a game, another program picked and the game again, Tunero and Windows restarted, then Delete all sets of this game. The rows "Benchmark: start with a key" and "Benchmark: a real comparison" belong to the same ten minutes.
+  - The rows "What limits my game": they need a real game and a graphics card, and until they are done nobody has seen PresentMon end by its trace session, or measured what a recording costs a game.
   - "Remove apps" (optional): sign in once with a new local account; Microsoft News must be missing.
 - **Run again after the fixes of 2026-12-17:** "Restore point check with System Protection on D: only", the PawnIO steps of "Health and Performance", and "Remove apps" with its app rows reached through UI Automation.
 - **Waits for something:** the `--build-media` step of "One window under another name" needs an hour-long media build; "Hibernation value missing" and "Hibernation file size and type" need a PC or VM with hibernation (PCO-Test has none).

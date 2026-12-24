@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using Optimizer.Core.Measure;
 
 namespace Optimizer.App.Views;
 
@@ -7,6 +8,7 @@ namespace Optimizer.App.Views;
 /// The last two minutes of one live reading as a line on a fixed scale. The newest value is at the right edge and the line
 /// grows to the left; a gap (NaN) is time in which nothing was read. It is drawn only when a new value came and the window
 /// is not minimized. Decoration for the number above it: screen readers get the value and the peak as text.
+/// With <see cref="IsWhole"/> it shows a finished recording from edge to edge, with its spikes as marks.
 /// </summary>
 public sealed class Sparkline : FrameworkElement
 {
@@ -22,6 +24,15 @@ public sealed class Sparkline : FrameworkElement
     public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(nameof(Maximum), typeof(double), typeof(Sparkline),
         new FrameworkPropertyMetadata(100.0, (d, _) => ((Sparkline)d).Redraw()));
 
+    public static readonly DependencyProperty IsWholeProperty = DependencyProperty.Register(nameof(IsWhole), typeof(bool), typeof(Sparkline),
+        new FrameworkPropertyMetadata(false, (d, _) => ((Sparkline)d).Redraw()));
+
+    public static readonly DependencyProperty MarksProperty = DependencyProperty.Register(nameof(Marks), typeof(IReadOnlyList<PlayMark>), typeof(Sparkline),
+        new FrameworkPropertyMetadata(null, (d, _) => ((Sparkline)d).Redraw()));
+
+    private static readonly DependencyProperty MarkBrushProperty = DependencyProperty.Register("MarkBrush", typeof(Brush), typeof(Sparkline),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
     private static readonly DependencyProperty LineBrushProperty = DependencyProperty.Register("LineBrush", typeof(Brush), typeof(Sparkline),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
@@ -35,6 +46,7 @@ public sealed class Sparkline : FrameworkElement
     {
         SetResourceReference(LineBrushProperty, "AccentFillColorDefaultBrush");
         SetResourceReference(BaseBrushProperty, "DividerStrokeColorDefaultBrush");
+        SetResourceReference(MarkBrushProperty, "SystemFillColorCautionBrush");
         IsHitTestVisible = false;
         Loaded += (_, _) =>
         {
@@ -67,6 +79,20 @@ public sealed class Sparkline : FrameworkElement
         set => SetValue(MaximumProperty, value);
     }
 
+    /// <summary>The values are the whole of something: the first one is at the left edge, however many there are.</summary>
+    public bool IsWhole
+    {
+        get => (bool)GetValue(IsWholeProperty);
+        set => SetValue(IsWholeProperty, value);
+    }
+
+    /// <summary>Single moments far above the line, each drawn from the ground up to its value.</summary>
+    public IReadOnlyList<PlayMark>? Marks
+    {
+        get => (IReadOnlyList<PlayMark>?)GetValue(MarksProperty);
+        set => SetValue(MarksProperty, value);
+    }
+
     private void Redraw()
     {
         if (_window?.WindowState == WindowState.Minimized) _stale = true;
@@ -84,7 +110,8 @@ public sealed class Sparkline : FrameworkElement
     /// The points of the line in a field of this size, one list per stretch without a gap. A value outside the scale stays
     /// on its edge.
     /// </summary>
-    internal static IReadOnlyList<IReadOnlyList<Point>> Lines(IReadOnlyList<double> values, double minimum, double maximum, double width, double height)
+    /// <param name="points">So many values fill the width.</param>
+    internal static IReadOnlyList<IReadOnlyList<Point>> Lines(IReadOnlyList<double> values, double minimum, double maximum, double width, double height, int points = Points)
     {
         var lines = new List<IReadOnlyList<Point>>();
         var line = new List<Point>();
@@ -97,7 +124,7 @@ public sealed class Sparkline : FrameworkElement
                 line = [];
                 continue;
             }
-            line.Add(new Point(width - (values.Count - 1 - i) * width / (Points - 1), height - Math.Clamp((values[i] - minimum) / span, 0, 1) * height));
+            line.Add(new Point(width - (values.Count - 1 - i) * width / Math.Max(1, points - 1), height - Math.Clamp((values[i] - minimum) / span, 0, 1) * height));
         }
         if (line.Count > 0) lines.Add(line);
         return lines;
@@ -114,7 +141,13 @@ public sealed class Sparkline : FrameworkElement
         dc.PushClip(new RectangleGeometry(new Rect(0, 0, width, height), 4, 4));
         // Half the line's width stays inside at the top, the ground line free at the bottom.
         dc.PushTransform(new TranslateTransform(0, 1));
-        foreach (var line in Lines(values, Minimum, Maximum, width, height - 3))
+        if (GetValue(MarkBrushProperty) is Brush color)
+            foreach (var mark in Marks ?? [])
+            {
+                var top = (height - 3) * (1 - Math.Clamp((mark.Ms - Minimum) / Math.Max(1, Maximum - Minimum), 0, 1));
+                dc.DrawRectangle(color, null, new Rect(Math.Clamp(mark.Place * width - 1, 0, Math.Max(0, width - 2)), top, 2, height - 2 - top));
+            }
+        foreach (var line in Lines(values, Minimum, Maximum, width, height - 3, IsWhole ? values.Count : Points))
         {
             if (line.Count == 1)
             {

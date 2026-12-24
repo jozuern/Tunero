@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 
 namespace Optimizer.Core.Measure;
@@ -8,7 +9,10 @@ namespace Optimizer.Core.Measure;
 /// </summary>
 public readonly record struct FrameSample(double BetweenPresents)
 {
-    /// <summary>When the game handed the frame over, on PresentMon's clock.</summary>
+    /// <summary>
+    /// When the game handed the frame over: since PresentMon's session began, or on the PC's own counter
+    /// (<see cref="PlayClock"/>) in a file that was written with it.
+    /// </summary>
     public double? Time { get; init; }
 
     /// <summary>From handing the frame over until it was on the screen; null for a frame that never was.</summary>
@@ -62,7 +66,7 @@ public sealed record FrameCapture(IReadOnlyList<FrameSample> Frames, string? Pre
         var between = Column("MsBetweenPresents");
         if (between < 0) return null;
         int process = Column("ProcessID"), chain = Column("SwapChainAddress"), mode = Column("PresentMode"), type = Column("FrameType");
-        int time = Column("TimeInMs"), seconds = Column("TimeInSeconds"), until = Column("MsUntilDisplayed"), displays = Column("MsBetweenDisplayChange");
+        int time = Column("TimeInMs"), seconds = Column("TimeInSeconds"), counter = Column("TimeInQPC"), until = Column("MsUntilDisplayed"), displays = Column("MsBetweenDisplayChange");
         int cpu = Column("MsCPUBusy"), gpu = Column("MsGPUBusy"), pc = Column("MsPCLatency"), input = Column("MsAllInputToPhotonLatency");
         int sync = Column("SyncInterval"), tearing = Column("AllowsTearing");
 
@@ -80,7 +84,7 @@ public sealed record FrameCapture(IReadOnlyList<FrameSample> Frames, string? Pre
             if (!chains.TryGetValue(key, out var found)) chains[key] = found = ([], []);
             found.Frames.Add(new FrameSample(ms)
             {
-                Time = Number(time) ?? Number(seconds) * 1000,
+                Time = Number(time) ?? Number(seconds) * 1000 ?? Number(counter) * 1000 / Stopwatch.Frequency,
                 UntilDisplayed = Number(until),
                 BetweenDisplays = Number(displays),
                 CpuBusy = Number(cpu),

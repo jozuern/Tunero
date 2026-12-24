@@ -125,7 +125,7 @@ public static class FrameAnalysis
     /// <summary>Spread up to which a frame rate at the monitor's refresh rate is taken for a limit and not for chance.</summary>
     private const double RefreshSpread = 0.03;
 
-    /// <summary>A spike takes at least this much longer than the frames around it (<see cref="CountSpikes"/>).</summary>
+    /// <summary>A spike takes at least this much longer than the frames around it (<see cref="FindSpikes"/>).</summary>
     private const double SpikeMs = 4;
 
     /// <summary>
@@ -169,13 +169,20 @@ public static class FrameAnalysis
     /// The time between the frames the game made. With generated frames in between, the file's own column counts from the
     /// generated one before (or repeats a value), so the distance is taken from the clock.
     /// </summary>
-    private static List<double> FrameTimes(IReadOnlyList<FrameSample> own, bool generatedBetween)
+    private static List<double> FrameTimes(IReadOnlyList<FrameSample> own, bool generatedBetween) => [.. Timeline(own, generatedBetween).Select(f => f.Ms)];
+
+    /// <summary>The same with the moment each frame was handed over (null in a file without a clock).</summary>
+    private static IEnumerable<(double? Time, double Ms)> Timeline(IReadOnlyList<FrameSample> own, bool generatedBetween)
     {
-        if (!generatedBetween || own.Any(f => f.Time is null)) return own.Select(f => f.BetweenPresents).Where(t => t > 0).ToList();
-        var times = new List<double>(own.Count);
-        for (var i = 1; i < own.Count; i++)
-            if (own[i].Time!.Value - own[i - 1].Time!.Value is > 0 and < 5000 and var t) times.Add(t);
-        return times;
+        if (!generatedBetween || own.Any(f => f.Time is null)) return own.Where(f => f.BetweenPresents > 0).Select(f => (f.Time, f.BetweenPresents));
+        return own.Zip(own.Skip(1), (before, frame) => (frame.Time, Ms: frame.Time!.Value - before.Time!.Value)).Where(f => f.Ms is > 0 and < 5000);
+    }
+
+    /// <summary>The frames the game made itself, each with the moment it was handed over and the time it took. Without those of a file that has no clock.</summary>
+    public static IReadOnlyList<(double Time, double Ms)> Timeline(FrameCapture capture)
+    {
+        var own = capture.Frames.Where(f => !f.Generated).ToList();
+        return [.. Timeline(own, own.Count < capture.Frames.Count).Where(f => f.Time is not null).Select(f => (f.Time!.Value, f.Ms))];
     }
 
     /// <summary>A share of the run; null when nothing was measured. The graphics share can come out a little above 1 with hardware-accelerated GPU scheduling.</summary>
@@ -228,7 +235,8 @@ public static class FrameAnalysis
     /// scene is not one long row of spikes, and its first frames are none either; the 4 ms keep differences out that nobody
     /// sees at several hundred FPS.
     /// </summary>
-    public static int CountSpikes(IReadOnlyList<double> frameTimes)
+    /// <returns>The place of each spike in the list, and what was usual around it.</returns>
+    public static IReadOnlyList<(int Index, double Usual)> FindSpikes(IReadOnlyList<double> frameTimes)
     {
         const double side = 500;
         var starts = new double[frameTimes.Count];
@@ -241,7 +249,7 @@ public static class FrameAnalysis
             sorted.Insert(at < 0 ? ~at : at, time);
         }
         static void Remove(List<double> sorted, double time) => sorted.RemoveAt(sorted.BinarySearch(time));
-        var spikes = 0;
+        var spikes = new List<(int, double)>();
         int first = 0, next = 0;
         for (var i = 0; i < frameTimes.Count; i++)
         {
@@ -250,11 +258,13 @@ public static class FrameAnalysis
             for (; first < i && starts[first] + frameTimes[first] < starts[i] - side; first++) Remove(before, frameTimes[first]);
             // At the start and the end of the run there is one side only.
             var usual = before.Count == 0 ? Percentile(after, 0.5) : after.Count == 0 ? Percentile(before, 0.5) : Math.Max(Percentile(before, 0.5), Percentile(after, 0.5));
-            if (frameTimes[i] > usual * 2 && frameTimes[i] >= usual + SpikeMs) spikes++;
+            if (frameTimes[i] > usual * 2 && frameTimes[i] >= usual + SpikeMs) spikes.Add((i, usual));
             Add(before, frameTimes[i]);
         }
         return spikes;
     }
+
+    public static int CountSpikes(IReadOnlyList<double> frameTimes) => FindSpikes(frameTimes).Count;
 
     /// <summary>Between two values the result is interpolated.</summary>
     public static double Percentile(IReadOnlyList<double> sorted, double p)

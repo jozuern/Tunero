@@ -97,19 +97,18 @@ public sealed class SlowNowTests(ITestOutputHelper output)
     [Fact]
     public void TheSumOfAllDrivesIsNoDrive() => Assert.Null(DriveLoad.Parse("_Total", 50));
 
-    /// <summary>
-    /// A program that is busy only around the spikes stands before one that is busy all the time, which came together with
-    /// nothing. A moment belongs to the reading that covers it, the first one at or after it.
-    /// </summary>
+    /// <summary>Clearly busier than on its own average: a program that is busy all the time never is, and Tunero is left out.</summary>
     [Fact]
-    public void ProgramsBusyAtTheGivenMomentsAreListed()
+    public void TheReadingsInWhichAProgramWasBusierThanUsualAreListed()
     {
         ActivityResult Tick(double sync) => Reading((Processor, Program("sync.exe", sync)), (Processor, Program("game.exe", 50, 11)), (Processor, Program("Tunero.exe", sync, Own)));
-        var log = Log(Tick(0), Tick(0), Tick(12), Tick(0), Tick(0), Tick(10), Tick(0), Tick(11));
-        var busy = Assert.Single(log.BusyAt([Start.AddSeconds(3), Start.AddSeconds(3.5), Start.AddSeconds(9.9), Start.AddSeconds(-5), Start.AddSeconds(60)]));
-        Assert.Equal(("sync.exe", 2, 2, 1, 5), (busy.Program.Name, busy.Moments, busy.OfMoments, busy.Otherwise, busy.OfOtherwise));
-        Assert.Empty(log.BusyAt([]));
-        Assert.Empty(log.BusyAt([Start.AddSeconds(5.5)]));
+        var busy = Assert.Single(Log(Tick(0), Tick(0), Tick(12), Tick(0), Tick(0), Tick(10), Tick(0), Tick(11)).BusyReadings());
+        Assert.Equal("sync.exe", busy.Program.Name);
+        Assert.Equal([false, false, true, false, false, true, false, true], busy.Busy);
+        // A drive counts as well, from 5 MB per second on.
+        busy = Assert.Single(Log(Reading((DriveC, Program("a.exe", 40e6)), (DriveC, Program("b.exe", 4e6))), Reading(), Reading(), Reading()).BusyReadings());
+        Assert.Equal(("a.exe", 1), (busy.Program.Name, busy.Busy.Count(b => b)));
+        Assert.Empty(Log().BusyReadings());
     }
 
     [Fact]

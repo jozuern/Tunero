@@ -122,6 +122,28 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
 
     private Optimizer.Core.Actions.IProcessRunner ToolRunner => processes ?? Owner.Services.Context.Processes;
 
+    private PlayCheckViewModel? _playCheck;
+
+    /// <summary>"What limits my game". While it records it has the readers of the programs for itself, and the live readings pause.</summary>
+    public PlayCheckViewModel PlayCheck => _playCheck ??= NewPlayCheck?.Invoke(Benchmark) ?? new PlayCheckViewModel(Owner, dialogs, Benchmark, PauseReadings, ContinueReadings, id => OpenCheck(id)) { Names = ActivityNames };
+
+    /// <summary>Tests build their own, with the readers and folders of a test.</summary>
+    internal Func<BenchmarkViewModel, PlayCheckViewModel>? NewPlayCheck { get; init; }
+
+    /// <summary>Shows the check with this id on its page.</summary>
+    internal Action<string> OpenCheck { get; init; } = _ => { };
+
+    private void PauseReadings()
+    {
+        SlowNow.Leave();
+        CloseActivity();
+    }
+
+    private void ContinueReadings()
+    {
+        if (SensorsOn && _sensors is not null && Owner.CurrentPage == Page.Performance) OpenActivityAsync().Forget("program activity");
+    }
+
     /// <summary>winget installed an app of the catalog from this page (PawnIO): Install &amp; update shows it as installed.</summary>
     internal Action<string>? AppInstalled { get; init; }
 
@@ -160,7 +182,10 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
 
     protected override async Task LoadAsync()
     {
+        // First: the benchmark's list picks its last game, and the card then shows that game's result.
+        _ = PlayCheck;
         await Benchmark.LoadAsync();
+        await PlayCheck.LoadAsync();
         UpdatePawnIo(always: true);
         OnPropertyChanged(nameof(SensorsButtonText));
         ShowThrottle();
@@ -172,6 +197,7 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
     /// <summary>At exit: the sensor library (and its driver) is closed, not left to the end of the process.</summary>
     public void CloseSensors()
     {
+        _playCheck?.Close();
         if (SensorsOn) SensorsOn = false;
     }
 
@@ -244,6 +270,7 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
         // PawnIO may have been installed on Install & update, or removed, since the page was last shown.
         if (shown && WasLoaded) UpdatePawnIo(always: false);
         Benchmark.PageShown(shown);
+        PlayCheck.PageShown(shown);
         if (!shown)
         {
             SlowNow.Leave();
@@ -255,6 +282,7 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
 
     private Task OpenActivityAsync()
     {
+        if (PlayCheck.IsRecording) return Task.CompletedTask;
         _activityModel ??= new Optimizer.Core.Activity.ActivityModel(_activityDemo ? DemoActivitySources.Names() : ActivityNames(),
             Environment.ProcessorCount, TimeSpan.FromSeconds(30));
         if (_activityConnection is null)
@@ -399,7 +427,7 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
     /// </summary>
     private async Task ReadSensorsAsync()
     {
-        if (_sensors is not { } s || Owner.CurrentPage != Page.Performance || !_library.Wait(0)) return;
+        if (_sensors is not { } s || Owner.CurrentPage != Page.Performance || PlayCheck.IsRecording || !_library.Wait(0)) return;
         _readingSensors = true;
         IReadOnlyList<SensorReading>? readings;
         Optimizer.Core.Activity.ActivityResult? activity = null;

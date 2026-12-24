@@ -248,7 +248,7 @@ public partial class XamlRulesTests
         var allowed = new Dictionary<string, (int Count, string Reason)>
         {
             ["Views/ConfirmWindow.xaml"] = (1, "a value that already is what the change writes, so it reads as no change"),
-            ["Views/PerformancePage.xaml"] = (2, "the game picker's placeholder, and the rows of programs that ended"),
+            ["Views/PerformancePage.xaml"] = (3, "the placeholders of the two game pickers, and the rows of programs that ended"),
             ["Views/MainWindow.xaml"] = (1, "the version under the navigation"),
             ["Views/InstallMediaPage.xaml"] = (1, "the icon of a stage that has not started"),
             ["Views/StartupParts.xaml"] = (1, "the lock icon of a service that cannot be changed"),

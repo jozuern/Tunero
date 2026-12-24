@@ -104,6 +104,9 @@ public sealed class MeasuringTests : IDisposable
         Assert.Equal([40.0, 20.0], lines[0].Select(p => p.Y));
         Assert.Equal(new System.Windows.Point(590, 0), Assert.Single(lines[1]));
         Assert.Empty(Sparkline.Lines([], 0, 100, 176, 40));
+        // A finished recording fills the width, however many values it has.
+        Assert.Equal([0.0, 295.0, 590.0], Assert.Single(Sparkline.Lines([1, 2, 3], 0, 100, 590, 40, 3)).Select(p => p.X));
+        Assert.Equal(590, Assert.Single(Assert.Single(Sparkline.Lines([1], 0, 100, 590, 40, 1))).X);
     }
 
     /// <summary>The header of a card says its values to a screen reader, and Copy readings gives all of them.</summary>

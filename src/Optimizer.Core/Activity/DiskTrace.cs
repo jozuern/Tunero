@@ -246,15 +246,16 @@ public sealed unsafe class DiskTrace : IDisposable
     public IReadOnlyList<DiskIoTotal> Drain() => _accumulator.Drain();
 
     /// <summary>
-    /// Stops a session by its name, never by handle (see <see cref="_sessionHandle"/>); no error when there is none.
+    /// Stops a session by its name, never by handle (see <see cref="_sessionHandle"/>); no error when there is none. Also
+    /// for the session of a PresentMon that this app started (<see cref="Measure.PresentMon.StopSession"/>).
     /// </summary>
-    private static void Stop(string name)
+    internal static void Stop(string name)
     {
         var buffer = Properties(withFlags: false);
         fixed (byte* p = buffer)
         {
             var error = Etw.ControlTrace(0, name, p, Etw.EventTraceControlStop);
-            if (error is not (0 or Etw.ErrorWmiInstanceNotFound)) Log.Warn("activity", $"disk trace not stopped: {error}");
+            if (error is not (0 or Etw.ErrorWmiInstanceNotFound)) Log.Warn("activity", $"trace session {name} not stopped: {error}");
         }
     }
 

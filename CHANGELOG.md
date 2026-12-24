@@ -54,6 +54,7 @@
 - **Install media** can carry your own changes and the apps installed here.
 - **Command line:** `--status`, `--plan`, `--allow` and `--json` for scripts.
 - **Short lists on Changes** for finishing a new PC and for passing one on.
+- **What limits my game?** Tunero records while you play, up to 6 hours, and then says what set the pace (graphics card, processor, a frame limit, V-Sync), how often the game stuttered, and what happened at the same moments. Where it cannot tell, it says so.
 
 ### Changed
 

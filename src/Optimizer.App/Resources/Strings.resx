@@ -1214,7 +1214,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Performance</value>
   </data>
   <data name="Perf_Hint" xml:space="preserve">
-    <value>How hot and how fast is this PC, did a change help, and what is slow right now?</value>
+    <value>How hot and how fast is this PC, what limits a game, did a change help, and what is slow right now?</value>
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardware details in System info</value></data>
   <data name="Health_PerformanceLink" xml:space="preserve"><value>Live readings and tests for games in Performance</value></data>
@@ -1388,6 +1388,101 @@ The limits are Tunero's own, as an average over the 20 seconds: a processor from
   <data name="Slow_CloseSome" xml:space="preserve"><value>Close programs you do not need right now.</value></data>
   <data name="Slow_EndAdvice" xml:space="preserve"><value>If you do not need it right now, close it. If it no longer responds, end it here.</value></data>
   <data name="Slow_LetFinish" xml:space="preserve"><value>Let it finish: it ends by itself.</value></data>
+  <data name="Play_Title" xml:space="preserve"><value>What limits my game?</value></data>
+  <data name="Play_Hint" xml:space="preserve"><value>Tunero records while you play. Afterwards it says what limited the game, how often it stuttered and what happened at the same time.</value></data>
+  <data name="Play_HintMore" xml:space="preserve"><value>Tunero records the time of every frame with Intel PresentMon. Once per second it also reads what processor, graphics card, memory, drives and other programs do. If a reading takes long, the next ones come less often, so that the recording costs the game as little as possible. A recording of an hour or more reads every 5 seconds and does not tell which program used a drive.
+
+A spike is a frame that takes more than twice as long as the frames around it, and at least 4 ms longer. Tunero names something beside the spikes only when both came together far more often than chance would explain. That still does not prove that one caused the other. These limits are Tunero's own.
+
+Nothing is changed. Tunero has to stay open, and a recording needs administrator rights. The last result of each game stays on this PC until you delete it.</value></data>
+  <data name="Play_Length" xml:space="preserve"><value>Up to</value></data>
+  <data name="Play_LengthName" xml:space="preserve"><value>Longest recording</value></data>
+  <data name="Play_Seconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Play_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Play_Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Play_Start" xml:space="preserve"><value>Start recording</value></data>
+  <data name="Play_Sound" xml:space="preserve"><value>Play a sound when the recording starts and ends</value></data>
+  <data name="Play_First" xml:space="preserve"><value>Start the game and pick it here. Then start the recording, play as usual and come back.</value></data>
+  <data name="Play_Armed" xml:space="preserve"><value>Go back to the game and press {0} to start. Press it again to end the recording.</value></data>
+  <data name="Play_Recording" xml:space="preserve"><value>Recording {0} since {1}, for {2} at most. Play as usual. Stop ends it and keeps the result. The live readings pause meanwhile.</value></data>
+  <data name="Play_RecordingKey" xml:space="preserve"><value>Recording {0} since {1}, for {2} at most. Play as usual. {3} or Stop ends it and keeps the result. The live readings pause meanwhile.</value></data>
+  <data name="Play_Ending" xml:space="preserve"><value>Tunero is working out the result.</value></data>
+  <data name="Play_Stopped" xml:space="preserve"><value>Stopped before the first frame was recorded.</value></data>
+  <data name="Play_NotSaved" xml:space="preserve"><value>The result could not be saved. It is gone when you close Tunero.</value></data>
+  <data name="Play_Done" xml:space="preserve"><value>The result is there. {0}</value></data>
+  <data name="Play_Head" xml:space="preserve"><value>{0}, {1}: {2} with {3} FPS on average</value></data>
+  <data name="Play_GraphTitle" xml:space="preserve"><value>Time per frame, lower is better. Each mark is a spike.</value></data>
+  <data name="Play_GraphTop" xml:space="preserve"><value>{0} ms at the top edge</value></data>
+  <data name="Play_GraphText" xml:space="preserve"><value>Graph of the time per frame: between {0} and {1} ms on average, longest spike {2} ms.</value></data>
+  <data name="Play_Check" xml:space="preserve"><value>Show the check</value></data>
+  <data name="Play_CheckName" xml:space="preserve"><value>Show the check: {0}</value></data>
+  <data name="Play_Delete" xml:space="preserve"><value>Delete result</value></data>
+  <data name="Play_DeleteTitle" xml:space="preserve"><value>Delete this result?</value></data>
+  <data name="Play_DeleteText" xml:space="preserve"><value>The result of the last recording of {0} is deleted.</value></data>
+  <data name="Play_NotDeleted" xml:space="preserve"><value>The result could not be deleted.</value></data>
+  <data name="Play_TooShort" xml:space="preserve"><value>Only {0} s with the game in front are recorded. Tunero says nothing below {1} s.</value></data>
+  <data name="Play_TooShortDo" xml:space="preserve"><value>Record a few minutes in which the game runs as badly as you know it.</value></data>
+  <data name="Play_GraphicsCard" xml:space="preserve"><value>The graphics card set the pace {0} % of the time.</value></data>
+  <data name="Play_GraphicsCardDo" xml:space="preserve"><value>Lower graphics settings or a lower resolution usually give more FPS.</value></data>
+  <data name="Play_VSync" xml:space="preserve"><value>V-Sync held the game at {0} FPS {1} % of the time.</value></data>
+  <data name="Play_FrameCap" xml:space="preserve"><value>A frame limit held the game at {0} FPS {1} % of the time.</value></data>
+  <data name="Play_Steady" xml:space="preserve"><value>The game ran very evenly at {0} FPS {1} % of the time, probably because of a frame limit.</value></data>
+  <data name="Play_CapDo" xml:space="preserve"><value>The PC had speed to spare. If you want more FPS, raise the limit in the game or in the graphics driver.</value></data>
+  <data name="Play_NotGraphicsCard" xml:space="preserve"><value>The graphics card had time to spare {0} % of the time. It was not what limited the game.</value></data>
+  <data name="Play_NotGraphicsCardDo" xml:space="preserve"><value>The processor, the memory or the game itself set the pace. Which one it was, these measurements cannot say. Lower graphics settings gain little here.</value></data>
+  <data name="Play_Changing" xml:space="preserve"><value>No single thing limited the game, it kept changing: {0}.</value></data>
+  <data name="Play_PartGraphicsCard" xml:space="preserve"><value>graphics card {0} %</value></data>
+  <data name="Play_PartFrameCap" xml:space="preserve"><value>frame limit {0} %</value></data>
+  <data name="Play_PartNotGraphicsCard" xml:space="preserve"><value>not the graphics card {0} %</value></data>
+  <data name="Play_PartUnclear" xml:space="preserve"><value>unclear {0} %</value></data>
+  <data name="Play_NoGraphicsTimes" xml:space="preserve"><value>Tunero cannot say what limited the game: the recording has no times of the graphics card.</value></data>
+  <data name="Play_GeneratedFrames" xml:space="preserve"><value>Tunero cannot say what limited the game: frames were generated in between, so the times of the graphics card do not fit the game's own frames.</value></data>
+  <data name="Play_GeneratedFramesDo" xml:space="preserve"><value>Turn off frame generation for one recording.</value></data>
+  <data name="Play_GraphicsMemoryFull" xml:space="preserve"><value>The graphics memory was full {0} % of the time: {1} of {2}.</value></data>
+  <data name="Play_GraphicsMemoryFullDo" xml:space="preserve"><value>Set the texture quality one step lower.</value></data>
+  <data name="Play_GraphicsHeat" xml:space="preserve"><value>The graphics card slowed down because of heat {0} % of the time, at up to {1} °C.</value></data>
+  <data name="Play_GraphicsHeatDo" xml:space="preserve"><value>Look at the airflow and the dust in the case. The throttle check on this page shows whether it got better.</value></data>
+  <data name="Play_GraphicsHeld" xml:space="preserve"><value>The graphics card was held back by its hardware {0} % of the time, and not because of heat.</value></data>
+  <data name="Play_GraphicsHeldDo" xml:space="preserve"><value>The power supply or its cables can be the reason. Check that every power plug of the card sits tightly.</value></data>
+  <data name="Play_ProcessorHeld" xml:space="preserve"><value>The processor was held below its performance {0} % of the time it was busy, at {1} % at the lowest.</value></data>
+  <data name="Play_ProcessorHeldDo" xml:space="preserve"><value>Heat, a power limit or a power setting can be the reason. The throttle check on this page looks at it more closely.</value></data>
+  <data name="Play_ProcessorFull" xml:space="preserve"><value>The processor was {0} % busy on average.</value></data>
+  <data name="Play_ProgramsDo" xml:space="preserve"><value>Close programs you do not need while you play.</value></data>
+  <data name="Play_OtherPrograms" xml:space="preserve"><value>Other programs used {0} % of the processor on average.</value></data>
+  <data name="Play_OtherProgramsMost" xml:space="preserve"><value>Other programs used {0} % of the processor on average, most of all {1} with {2} %.</value></data>
+  <data name="Play_MemoryFull" xml:space="preserve"><value>Memory was full {0} % of the time: {1} of {2} in use.</value></data>
+  <data name="Play_CommitFull" xml:space="preserve"><value>Programs had reserved nearly all the memory Windows can give them {0} % of the time: {1} of {2}, page file included.</value></data>
+  <data name="Play_NoSpikes" xml:space="preserve"><value>No spikes: no frame took much longer than the frames around it.</value></data>
+  <data name="Play_SpikeOne" xml:space="preserve"><value>One spike: a frame took {0} ms.</value></data>
+  <data name="Play_Spikes" xml:space="preserve"><value>{0} spikes, that is about {1} in 10 minutes. The longest frame took {2} ms.</value></data>
+  <data name="Play_MostlyAtStart" xml:space="preserve"><value>{0} of {1} moments with spikes were in the first third. Shaders that the game compiles when it needs them for the first time look like this, but this is no proof.</value></data>
+  <data name="Play_TooFewMoments" xml:space="preserve"><value>Spikes came at only {0} moments. Tunero needs at least {1} to tell chance from more than chance.</value></data>
+  <data name="Play_TooFewMomentsOne" xml:space="preserve"><value>Spikes came at only one moment. Tunero needs at least {0} to tell chance from more than chance.</value></data>
+  <data name="Play_Unexplained" xml:space="preserve"><value>{0} of {1} moments with spikes came together with nothing Tunero reads. It cannot say what caused them.</value></data>
+  <data name="Play_UnexplainedOne" xml:space="preserve"><value>One of {0} moments with spikes came together with nothing Tunero reads. It cannot say what caused it.</value></data>
+  <data name="Play_UnexplainedAll" xml:space="preserve"><value>The spikes came together with nothing Tunero reads more often than by chance. It cannot say what caused them.</value></data>
+  <data name="Play_UnexplainedDo" xml:space="preserve"><value>The game itself can be the reason, for example when it loads a new area.</value></data>
+  <data name="Play_Together" xml:space="preserve"><value>{0} of {1} moments with spikes came together with something else: {2}.</value></data>
+  <data name="Play_Otherwise" xml:space="preserve"><value>Away from the spikes that was so {0} % of the time.</value></data>
+  <data name="Play_OtherwiseNever" xml:space="preserve"><value>Away from the spikes that never happened.</value></data>
+  <data name="Play_WithBusyProgram" xml:space="preserve"><value>{0} worked much more than usual</value></data>
+  <data name="Play_WithBusyDrive" xml:space="preserve"><value>drive {0} was busy nearly all the time</value></data>
+  <data name="Play_WithProcessorFull" xml:space="preserve"><value>the processor had hardly any time to spare</value></data>
+  <data name="Play_WithProcessorHeld" xml:space="preserve"><value>the processor was held below its performance</value></data>
+  <data name="Play_WithGraphicsHeat" xml:space="preserve"><value>the graphics card slowed down because of heat</value></data>
+  <data name="Play_WithGraphicsHeld" xml:space="preserve"><value>the graphics card was held back by its hardware</value></data>
+  <data name="Play_WithGraphicsMemoryFull" xml:space="preserve"><value>the graphics memory was full</value></data>
+  <data name="Play_WithMemoryFull" xml:space="preserve"><value>memory was full</value></data>
+  <data name="Play_WithCap" xml:space="preserve"><value>a frame limit held the game at {0} FPS</value></data>
+  <data name="Play_BusyDriveDo" xml:space="preserve"><value>If the game is on this drive, a faster one can help. If it is not, look for downloads and backups.</value></data>
+  <data name="Play_Drop" xml:space="preserve"><value>At {0} the frame rate fell to {1} FPS for {2}. Usually it was {3} FPS.</value></data>
+  <data name="Play_DropWith" xml:space="preserve"><value>At the same time: {0}.</value></data>
+  <data name="Play_DropAlone" xml:space="preserve"><value>Nothing Tunero reads stood out then. A menu or a loading screen looks the same.</value></data>
+  <data name="Play_MoreDrops" xml:space="preserve"><value>{0} more drops were shorter.</value></data>
+  <data name="Play_MoreDropsOne" xml:space="preserve"><value>One more drop was shorter.</value></data>
+  <data name="Play_Behind" xml:space="preserve"><value>Another program was in front {0} % of the time. That part does not count.</value></data>
+  <data name="Play_Lost" xml:space="preserve"><value>Windows lost part of this recording, so frames can be missing.</value></data>
+  <data name="Play_NoReadings" xml:space="preserve"><value>Tunero could not read what else the PC did. So it cannot say what the spikes came together with.</value></data>
   <data name="Throttle_Gpu" xml:space="preserve">
     <value>Graphics card at temperature limit {0} %, at power limit {1} %.</value>
   </data>
@@ -3356,7 +3451,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
     <value>Everything here comes from the last scan: what Windows wrote in its logs, what it reports about its protection, and what the drives and the battery say about themselves. A drive can also fail without a warning, so keep a backup of what matters to you.</value>
   </data>
   <data name="Perf_HintMore" xml:space="preserve">
-    <value>Live readings show temperatures, load and clocks. The benchmark shows whether a change made a game faster, the throttle check whether the PC slows itself down under load. "Slow right now?" names what is overloaded at this moment.</value>
+    <value>Live readings show temperatures, load and clocks. "What limits my game?" records while you play and says what held the game back. The benchmark shows whether a change made a game faster, the throttle check whether the PC slows itself down under load. "Slow right now?" names what is overloaded at this moment.</value>
   </data>
   <data name="Changes_HintMore" xml:space="preserve">
     <value>Removed apps are listed on Remove apps; cleaned files cannot be brought back.</value>

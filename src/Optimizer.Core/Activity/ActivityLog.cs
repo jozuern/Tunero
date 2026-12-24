@@ -1,13 +1,8 @@
 namespace Optimizer.Core.Activity;
 
-/// <summary>What one program used at one moment: % of the whole processor, % of the busiest graphics engine, drive bytes per second.</summary>
-public sealed record ProgramUse(ProgramActivity Activity, double Processor, double Gpu, double Drive);
-
-/// <param name="Moments">The moments asked about (frames that spiked) in which the program was clearly busier than usual.</param>
-/// <param name="OfMoments">How many moments were asked about and fall into the log.</param>
-/// <param name="Otherwise">Readings away from those moments in which it was as busy.</param>
-/// <param name="OfOtherwise">All readings away from those moments.</param>
-public sealed record BusyProgram(ProgramIdentity Program, int Moments, int OfMoments, int Otherwise, int OfOtherwise);
+/// <summary>When a program was clearly busier than on its own average.</summary>
+/// <param name="Busy">One answer per reading of the log, the oldest first.</param>
+public sealed record BusyProgram(ProgramIdentity Program, IReadOnlyList<bool> Busy);
 
 /// <summary>
 /// The programs' use over a time that somebody watches ("Slow right now", a recording while a game runs): one entry per
@@ -53,54 +48,31 @@ public sealed class ActivityLog(int ownPid, int capacity = 4000)
     public const double ClearlyBusyBytes = 5 * 1024 * 1024;
 
     /// <summary>
-    /// The programs that were clearly busier than on their own average at the given moments, those of the most moments first,
-    /// with how often that was so at other times: a program that is busy all the time came together with nothing. It says
-    /// what happened at the same time, never what caused it. A reading covers the time since the one before it, so a moment
-    /// belongs to the first reading at or after it.
+    /// The programs that were clearly busier than on their own average in some of the readings, and in which: a program that
+    /// is busy all the time is never among them. Whoever compares this with something else (frames that took long) learns
+    /// what happened at the same time, never what caused it. A reading covers the time since the one before it.
     /// </summary>
-    public IReadOnlyList<BusyProgram> BusyAt(IReadOnlyList<DateTime> moments)
+    public IReadOnlyList<BusyProgram> BusyReadings()
     {
-        var readings = _readings.ToList();
-        var hit = new HashSet<int>();
-        foreach (var moment in moments)
+        var uses = new Dictionary<ProgramKey, (ProgramIdentity Program, double[] Processor, double[] Drive)>();
+        var index = 0;
+        foreach (var reading in _readings)
         {
-            var index = readings.FindIndex(r => r.Time >= moment);
-            // Nothing covers a moment before the first reading.
-            if (index > 0) hit.Add(index);
-        }
-        if (hit.Count == 0) return [];
-        var uses = readings.Select(r => Uses(r.Devices)).ToList();
-        var result = new List<BusyProgram>();
-        foreach (var key in uses.SelectMany(u => u.Keys).Distinct())
-        {
-            var own = uses.Select(u => u.GetValueOrDefault(key)).ToList();
-            var (processor, drive) = (own.Average(u => u?.Processor ?? 0), own.Average(u => u?.Drive ?? 0));
-            bool Busy(ProgramUse? u) => u is not null
-                && (u.Processor >= ClearlyBusyPercent && u.Processor >= 2 * processor || u.Drive >= ClearlyBusyBytes && u.Drive >= 2 * drive);
-            var during = hit.Count(i => Busy(own[i]));
-            if (during == 0) continue;
-            var otherwise = Enumerable.Range(1, readings.Count - 1).Count(i => !hit.Contains(i) && Busy(own[i]));
-            result.Add(new BusyProgram(own.OfType<ProgramUse>().Last().Activity.Program, during, hit.Count, otherwise, readings.Count - 1 - hit.Count));
-        }
-        return result.OrderByDescending(b => b.Moments).ThenBy(b => b.Otherwise).ToList();
-    }
-
-    private Dictionary<ProgramKey, ProgramUse> Uses(IReadOnlyDictionary<DeviceKey, DeviceActivity> devices)
-    {
-        var uses = new Dictionary<ProgramKey, ProgramUse>();
-        foreach (var (device, activity) in devices)
-            foreach (var p in activity.Programs)
-            {
-                if (IsOwn(p)) continue;
-                var use = uses.GetValueOrDefault(p.Program.Key) ?? new ProgramUse(p, 0, 0, 0);
-                uses[p.Program.Key] = device.Kind switch
+            foreach (var (device, activity) in reading.Devices.Where(d => d.Key.Kind is DeviceKind.Processor or DeviceKind.Drive))
+                foreach (var p in activity.Programs.Where(p => !IsOwn(p)))
                 {
-                    DeviceKind.Processor => use with { Processor = p.Now },
-                    DeviceKind.Gpu => use with { Gpu = Math.Max(use.Gpu, p.Now) },
-                    DeviceKind.Drive => use with { Drive = use.Drive + p.Now },
-                    _ => use,
-                };
-            }
-        return uses;
+                    if (!uses.TryGetValue(p.Program.Key, out var use)) use = (p.Program, new double[_readings.Count], new double[_readings.Count]);
+                    uses[p.Program.Key] = use with { Program = p.Program };
+                    (device.Kind == DeviceKind.Processor ? use.Processor : use.Drive)[index] += p.Now;
+                }
+            index++;
+        }
+        static bool[] Busy(double[] use, double least)
+        {
+            var average = use.Average();
+            return [.. use.Select(u => u >= least && u >= 2 * average)];
+        }
+        return [.. uses.Values.Select(u => new BusyProgram(u.Program,
+            [.. Busy(u.Processor, ClearlyBusyPercent).Zip(Busy(u.Drive, ClearlyBusyBytes), (processor, drive) => processor || drive)])).Where(b => b.Busy.Contains(true))];
     }
 }

@@ -102,13 +102,17 @@ public sealed class GpuEngineReader : IDisposable
     }
 }
 
-public sealed record GpuAdapter(long Luid, string Name);
+public sealed record GpuAdapter(long Luid, string Name)
+{
+    /// <summary>The card's own memory in bytes; a processor's graphics unit has little or none, since it works in the PC's memory.</summary>
+    public long DedicatedMemory { get; init; }
+}
 
 /// <summary>The hardware graphics adapters with the LUIDs the GPU Engine counters name (DXGI, read only).</summary>
 public static class GpuAdapters
 {
     // IDXGIFactory1::EnumAdapters1 is vtable slot 12, IDXGIAdapter1::GetDesc1 slot 10, IUnknown::Release slot 2.
-    // DXGI_ADAPTER_DESC1: Description WCHAR[128] at 0, AdapterLuid (LowPart 296, HighPart 300), Flags 304; 312 bytes.
+    // DXGI_ADAPTER_DESC1: Description WCHAR[128] at 0, DedicatedVideoMemory 272, AdapterLuid (LowPart 296, HighPart 300), Flags 304; 312 bytes.
     private const int DxgiErrorNotFound = unchecked((int)0x887A0002), FlagSoftware = 2;
 
     public static unsafe IReadOnlyList<GpuAdapter> Read()
@@ -133,7 +137,7 @@ public static class GpuAdapters
                     if ((*(uint*)(desc + 304) & FlagSoftware) != 0) continue;
                     var name = new string((char*)desc).Trim();
                     var luid = (long)*(int*)(desc + 300) << 32 | *(uint*)(desc + 296);
-                    list.Add(new GpuAdapter(luid, name));
+                    list.Add(new GpuAdapter(luid, name) { DedicatedMemory = *(long*)(desc + 272) });
                 }
                 finally
                 {

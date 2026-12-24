@@ -1214,7 +1214,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
     <value>Leistung</value>
   </data>
   <data name="Perf_Hint" xml:space="preserve">
-    <value>Wie heiß und wie schnell ist dieser PC, hat eine Änderung geholfen, und was ist gerade langsam?</value>
+    <value>Wie heiß und wie schnell ist dieser PC, was bremst ein Spiel, hat eine Änderung geholfen, und was ist gerade langsam?</value>
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardwaredetails unter Systeminfo</value></data>
   <data name="Health_PerformanceLink" xml:space="preserve"><value>Live-Messwerte und Tests für Spiele unter Leistung</value></data>
@@ -1388,6 +1388,101 @@ Die Grenzwerte sind Tuneros eigene, als Durchschnitt über die 20 Sekunden: eine
   <data name="Slow_CloseSome" xml:space="preserve"><value>Schließe Programme, die du gerade nicht brauchst.</value></data>
   <data name="Slow_EndAdvice" xml:space="preserve"><value>Wenn du es gerade nicht brauchst, schließe es. Reagiert es nicht mehr, beende es hier.</value></data>
   <data name="Slow_LetFinish" xml:space="preserve"><value>Lass es fertig werden: Es endet von selbst.</value></data>
+  <data name="Play_Title" xml:space="preserve"><value>Was bremst mein Spiel?</value></data>
+  <data name="Play_Hint" xml:space="preserve"><value>Tunero zeichnet auf, während du spielst. Danach sagt es, was das Spiel gebremst hat, wie oft es geruckelt hat und was zur gleichen Zeit passiert ist.</value></data>
+  <data name="Play_HintMore" xml:space="preserve"><value>Tunero nimmt mit Intel PresentMon die Zeit jedes Bildes auf. Einmal pro Sekunde liest es außerdem, was CPU, Grafikkarte, Arbeitsspeicher, Laufwerke und andere Programme tun. Dauert das Lesen einmal lange, liest Tunero danach seltener, damit die Aufnahme das Spiel so wenig wie möglich kostet. Eine Aufnahme ab einer Stunde liest alle 5 Sekunden und sagt nicht, welches Programm ein Laufwerk benutzt hat.
+
+Ein Ruckler ist ein Bild, das mehr als doppelt so lange braucht wie die Bilder davor und danach, und zwar mindestens 4 ms länger. Tunero nennt zu den Rucklern nur, was viel öfter mit ihnen zusammenfiel, als es der Zufall erklärt. Auch das beweist nicht, dass das eine das andere ausgelöst hat. Diese Grenzen sind Tuneros eigene.
+
+Es wird nichts geändert. Tunero muss offen bleiben, und eine Aufnahme braucht Administratorrechte. Das letzte Ergebnis jedes Spiels bleibt auf diesem PC, bis du es löschst.</value></data>
+  <data name="Play_Length" xml:space="preserve"><value>Höchstens</value></data>
+  <data name="Play_LengthName" xml:space="preserve"><value>Längste Aufnahme</value></data>
+  <data name="Play_Seconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Play_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Play_Hours" xml:space="preserve"><value>{0} h</value></data>
+  <data name="Play_Start" xml:space="preserve"><value>Aufnahme starten</value></data>
+  <data name="Play_Sound" xml:space="preserve"><value>Ton abspielen, wenn die Aufnahme beginnt und endet</value></data>
+  <data name="Play_First" xml:space="preserve"><value>Starte das Spiel und wähle es hier aus. Starte dann die Aufnahme, spiele wie sonst und komm zurück.</value></data>
+  <data name="Play_Armed" xml:space="preserve"><value>Geh zurück ins Spiel und drück {0} zum Starten. Drück noch einmal, um die Aufnahme zu beenden.</value></data>
+  <data name="Play_Recording" xml:space="preserve"><value>Aufnahme von {0} läuft seit {1}, höchstens {2} lang. Spiele wie sonst. Stoppen beendet sie und behält das Ergebnis. Die Live-Messwerte machen solange Pause.</value></data>
+  <data name="Play_RecordingKey" xml:space="preserve"><value>Aufnahme von {0} läuft seit {1}, höchstens {2} lang. Spiele wie sonst. {3} oder Stoppen beendet sie und behält das Ergebnis. Die Live-Messwerte machen solange Pause.</value></data>
+  <data name="Play_Ending" xml:space="preserve"><value>Tunero wertet die Aufnahme aus.</value></data>
+  <data name="Play_Stopped" xml:space="preserve"><value>Gestoppt, bevor das erste Bild aufgenommen war.</value></data>
+  <data name="Play_NotSaved" xml:space="preserve"><value>Das Ergebnis konnte nicht gespeichert werden. Es ist weg, wenn du Tunero schließt.</value></data>
+  <data name="Play_Done" xml:space="preserve"><value>Das Ergebnis ist da. {0}</value></data>
+  <data name="Play_Head" xml:space="preserve"><value>{0}, {1}: {2} mit durchschnittlich {3} FPS</value></data>
+  <data name="Play_GraphTitle" xml:space="preserve"><value>Zeit pro Bild, niedriger ist besser. Jeder Strich ist ein Ruckler.</value></data>
+  <data name="Play_GraphTop" xml:space="preserve"><value>{0} ms am oberen Rand</value></data>
+  <data name="Play_GraphText" xml:space="preserve"><value>Verlauf der Zeit pro Bild: im Durchschnitt zwischen {0} und {1} ms, längster Ruckler {2} ms.</value></data>
+  <data name="Play_Check" xml:space="preserve"><value>Prüfung zeigen</value></data>
+  <data name="Play_CheckName" xml:space="preserve"><value>Prüfung zeigen: {0}</value></data>
+  <data name="Play_Delete" xml:space="preserve"><value>Ergebnis löschen</value></data>
+  <data name="Play_DeleteTitle" xml:space="preserve"><value>Dieses Ergebnis löschen?</value></data>
+  <data name="Play_DeleteText" xml:space="preserve"><value>Das Ergebnis der letzten Aufnahme von {0} wird gelöscht.</value></data>
+  <data name="Play_NotDeleted" xml:space="preserve"><value>Das Ergebnis konnte nicht gelöscht werden.</value></data>
+  <data name="Play_TooShort" xml:space="preserve"><value>Nur {0} s mit dem Spiel im Vordergrund sind aufgenommen. Unter {1} s sagt Tunero nichts.</value></data>
+  <data name="Play_TooShortDo" xml:space="preserve"><value>Nimm ein paar Minuten auf, in denen das Spiel so schlecht läuft, wie du es kennst.</value></data>
+  <data name="Play_GraphicsCard" xml:space="preserve"><value>Die Grafikkarte hat {0} % der Zeit das Tempo vorgegeben.</value></data>
+  <data name="Play_GraphicsCardDo" xml:space="preserve"><value>Niedrigere Grafikeinstellungen oder eine kleinere Auflösung bringen meist mehr FPS.</value></data>
+  <data name="Play_VSync" xml:space="preserve"><value>V-Sync hat das Spiel {1} % der Zeit bei {0} FPS gehalten.</value></data>
+  <data name="Play_FrameCap" xml:space="preserve"><value>Ein FPS-Limit hat das Spiel {1} % der Zeit bei {0} FPS gehalten.</value></data>
+  <data name="Play_Steady" xml:space="preserve"><value>Das Spiel lief {1} % der Zeit sehr gleichmäßig mit {0} FPS, wahrscheinlich wegen eines FPS-Limits.</value></data>
+  <data name="Play_CapDo" xml:space="preserve"><value>Der PC hatte noch Luft. Willst du mehr FPS, setz das Limit im Spiel oder im Grafiktreiber höher.</value></data>
+  <data name="Play_NotGraphicsCard" xml:space="preserve"><value>Die Grafikkarte hatte {0} % der Zeit noch Luft. Sie hat das Spiel nicht gebremst.</value></data>
+  <data name="Play_NotGraphicsCardDo" xml:space="preserve"><value>CPU, Arbeitsspeicher oder das Spiel selbst haben das Tempo vorgegeben. Was davon es war, können diese Messungen nicht sagen. Niedrigere Grafikeinstellungen bringen hier wenig.</value></data>
+  <data name="Play_Changing" xml:space="preserve"><value>Es war nicht eine Sache, die das Spiel gebremst hat, es wechselte: {0}.</value></data>
+  <data name="Play_PartGraphicsCard" xml:space="preserve"><value>Grafikkarte {0} %</value></data>
+  <data name="Play_PartFrameCap" xml:space="preserve"><value>FPS-Limit {0} %</value></data>
+  <data name="Play_PartNotGraphicsCard" xml:space="preserve"><value>nicht die Grafikkarte {0} %</value></data>
+  <data name="Play_PartUnclear" xml:space="preserve"><value>unklar {0} %</value></data>
+  <data name="Play_NoGraphicsTimes" xml:space="preserve"><value>Tunero kann nicht sagen, was das Spiel gebremst hat: In der Aufnahme fehlen die Zeiten der Grafikkarte.</value></data>
+  <data name="Play_GeneratedFrames" xml:space="preserve"><value>Tunero kann nicht sagen, was das Spiel gebremst hat: Dazwischen wurden Bilder generiert, deshalb passen die Zeiten der Grafikkarte nicht zu den eigenen Bildern des Spiels.</value></data>
+  <data name="Play_GeneratedFramesDo" xml:space="preserve"><value>Schalte Frame Generation für eine Aufnahme aus.</value></data>
+  <data name="Play_GraphicsMemoryFull" xml:space="preserve"><value>Der Grafikspeicher war {0} % der Zeit voll: {1} von {2}.</value></data>
+  <data name="Play_GraphicsMemoryFullDo" xml:space="preserve"><value>Stell die Texturqualität eine Stufe niedriger.</value></data>
+  <data name="Play_GraphicsHeat" xml:space="preserve"><value>Die Grafikkarte wurde {0} % der Zeit wegen Hitze langsamer, bei bis zu {1} °C.</value></data>
+  <data name="Play_GraphicsHeatDo" xml:space="preserve"><value>Sieh nach Luftstrom und Staub im Gehäuse. Der Throttling-Test auf dieser Seite zeigt, ob es besser geworden ist.</value></data>
+  <data name="Play_GraphicsHeld" xml:space="preserve"><value>Die Grafikkarte wurde {0} % der Zeit von ihrer Hardware gebremst, und nicht wegen Hitze.</value></data>
+  <data name="Play_GraphicsHeldDo" xml:space="preserve"><value>Das Netzteil oder seine Kabel können der Grund sein. Prüfe, ob alle Stromstecker der Karte fest sitzen.</value></data>
+  <data name="Play_ProcessorHeld" xml:space="preserve"><value>Die CPU wurde {0} % der Zeit, in der sie viel zu tun hatte, unter ihrer Leistung gehalten, im tiefsten Moment bei {1} %.</value></data>
+  <data name="Play_ProcessorHeldDo" xml:space="preserve"><value>Hitze, ein Leistungslimit oder eine Energieeinstellung kann der Grund sein. Der Throttling-Test auf dieser Seite sieht genauer hin.</value></data>
+  <data name="Play_ProcessorFull" xml:space="preserve"><value>Die CPU war im Durchschnitt zu {0} % ausgelastet.</value></data>
+  <data name="Play_ProgramsDo" xml:space="preserve"><value>Schließe Programme, die du beim Spielen nicht brauchst.</value></data>
+  <data name="Play_OtherPrograms" xml:space="preserve"><value>Andere Programme haben im Durchschnitt {0} % der CPU benutzt.</value></data>
+  <data name="Play_OtherProgramsMost" xml:space="preserve"><value>Andere Programme haben im Durchschnitt {0} % der CPU benutzt, am meisten {1} mit {2} %.</value></data>
+  <data name="Play_MemoryFull" xml:space="preserve"><value>Der Arbeitsspeicher war {0} % der Zeit voll: {1} von {2} belegt.</value></data>
+  <data name="Play_CommitFull" xml:space="preserve"><value>Programme hatten {0} % der Zeit fast den ganzen Speicher reserviert, den Windows vergeben kann: {1} von {2}, Auslagerungsdatei eingerechnet.</value></data>
+  <data name="Play_NoSpikes" xml:space="preserve"><value>Keine Ruckler: Kein Bild hat viel länger gebraucht als die Bilder davor und danach.</value></data>
+  <data name="Play_SpikeOne" xml:space="preserve"><value>Ein Ruckler: Ein Bild hat {0} ms gebraucht.</value></data>
+  <data name="Play_Spikes" xml:space="preserve"><value>{0} Ruckler, das sind etwa {1} in 10 Minuten. Das längste Bild hat {2} ms gebraucht.</value></data>
+  <data name="Play_MostlyAtStart" xml:space="preserve"><value>{0} von {1} Momenten mit Rucklern lagen im ersten Drittel. So sieht es aus, wenn das Spiel Shader erst kompiliert, wenn es sie zum ersten Mal braucht. Ein Beweis ist das nicht.</value></data>
+  <data name="Play_TooFewMoments" xml:space="preserve"><value>Ruckler gab es nur in {0} Momenten. Tunero braucht mindestens {1}, um Zufall von mehr als Zufall zu unterscheiden.</value></data>
+  <data name="Play_TooFewMomentsOne" xml:space="preserve"><value>Ruckler gab es nur in einem Moment. Tunero braucht mindestens {0}, um Zufall von mehr als Zufall zu unterscheiden.</value></data>
+  <data name="Play_Unexplained" xml:space="preserve"><value>{0} von {1} Momenten mit Rucklern fielen mit nichts zusammen, was Tunero liest. Woher sie kamen, kann es nicht sagen.</value></data>
+  <data name="Play_UnexplainedOne" xml:space="preserve"><value>Einer von {0} Momenten mit Rucklern fiel mit nichts zusammen, was Tunero liest. Woher er kam, kann es nicht sagen.</value></data>
+  <data name="Play_UnexplainedAll" xml:space="preserve"><value>Die Ruckler fielen mit nichts, was Tunero liest, öfter zusammen als durch Zufall. Woher sie kamen, kann es nicht sagen.</value></data>
+  <data name="Play_UnexplainedDo" xml:space="preserve"><value>Das Spiel selbst kann der Grund sein, zum Beispiel wenn es ein neues Gebiet lädt.</value></data>
+  <data name="Play_Together" xml:space="preserve"><value>{0} von {1} Momenten mit Rucklern fielen mit etwas zusammen: {2}.</value></data>
+  <data name="Play_Otherwise" xml:space="preserve"><value>Abseits der Ruckler war das {0} % der Zeit so.</value></data>
+  <data name="Play_OtherwiseNever" xml:space="preserve"><value>Abseits der Ruckler kam das nicht vor.</value></data>
+  <data name="Play_WithBusyProgram" xml:space="preserve"><value>{0} hatte viel mehr zu tun als sonst</value></data>
+  <data name="Play_WithBusyDrive" xml:space="preserve"><value>Laufwerk {0} war fast die ganze Zeit ausgelastet</value></data>
+  <data name="Play_WithProcessorFull" xml:space="preserve"><value>die CPU hatte kaum noch Luft</value></data>
+  <data name="Play_WithProcessorHeld" xml:space="preserve"><value>die CPU wurde unter ihrer Leistung gehalten</value></data>
+  <data name="Play_WithGraphicsHeat" xml:space="preserve"><value>die Grafikkarte wurde wegen Hitze langsamer</value></data>
+  <data name="Play_WithGraphicsHeld" xml:space="preserve"><value>die Grafikkarte wurde von ihrer Hardware gebremst</value></data>
+  <data name="Play_WithGraphicsMemoryFull" xml:space="preserve"><value>der Grafikspeicher war voll</value></data>
+  <data name="Play_WithMemoryFull" xml:space="preserve"><value>der Arbeitsspeicher war voll</value></data>
+  <data name="Play_WithCap" xml:space="preserve"><value>ein FPS-Limit hielt das Spiel bei {0} FPS</value></data>
+  <data name="Play_BusyDriveDo" xml:space="preserve"><value>Liegt das Spiel auf diesem Laufwerk, kann ein schnelleres helfen. Wenn nicht, such nach Downloads und Backups.</value></data>
+  <data name="Play_Drop" xml:space="preserve"><value>Um {0} fiel die Framerate für {2} auf {1} FPS. Sonst waren es {3} FPS.</value></data>
+  <data name="Play_DropWith" xml:space="preserve"><value>Zur gleichen Zeit: {0}.</value></data>
+  <data name="Play_DropAlone" xml:space="preserve"><value>Nichts, was Tunero liest, fiel dabei auf. Ein Menü oder ein Ladebildschirm sieht genauso aus.</value></data>
+  <data name="Play_MoreDrops" xml:space="preserve"><value>{0} weitere Einbrüche waren kürzer.</value></data>
+  <data name="Play_MoreDropsOne" xml:space="preserve"><value>Ein weiterer Einbruch war kürzer.</value></data>
+  <data name="Play_Behind" xml:space="preserve"><value>Ein anderes Programm war {0} % der Zeit im Vordergrund. Dieser Teil zählt nicht.</value></data>
+  <data name="Play_Lost" xml:space="preserve"><value>Windows hat einen Teil dieser Aufnahme verloren, deshalb können Bilder fehlen.</value></data>
+  <data name="Play_NoReadings" xml:space="preserve"><value>Tunero konnte nicht lesen, was der PC sonst getan hat. Deshalb kann es nicht sagen, womit die Ruckler zusammenfielen.</value></data>
   <data name="Throttle_Gpu" xml:space="preserve">
     <value>GPU am Temperaturlimit {0} %, am Leistungslimit {1} %.</value>
   </data>
@@ -3356,7 +3451,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
     <value>Alles hier stammt aus dem letzten Scan: was Windows protokolliert hat, was es über seinen Schutz meldet und was die Laufwerke und der Akku über sich selbst sagen. Ein Laufwerk kann auch ohne Vorwarnung ausfallen. Sichere deshalb, was dir wichtig ist.</value>
   </data>
   <data name="Perf_HintMore" xml:space="preserve">
-    <value>Die Live-Messwerte zeigen Temperaturen, Auslastung und Takte. Der FPS-Benchmark zeigt, ob eine Änderung ein Spiel schneller gemacht hat, der Throttling-Test, ob sich der PC unter Last selbst ausbremst. „Gerade langsam?“ nennt, was in diesem Moment überlastet ist.</value>
+    <value>Die Live-Messwerte zeigen Temperaturen, Auslastung und Takte. „Was bremst mein Spiel?“ zeichnet auf, während du spielst, und sagt, was das Spiel gebremst hat. Der FPS-Benchmark zeigt, ob eine Änderung ein Spiel schneller gemacht hat, der Throttling-Test, ob sich der PC unter Last selbst ausbremst. „Gerade langsam?“ nennt, was in diesem Moment überlastet ist.</value>
   </data>
   <data name="Changes_HintMore" xml:space="preserve">
     <value>Entfernte Apps stehen unter Apps entfernen; bereinigte Dateien lassen sich nicht zurückholen.</value>
