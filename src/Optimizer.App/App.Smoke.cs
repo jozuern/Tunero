@@ -163,6 +163,7 @@ public partial class App
             await vm.AfterChangeAsync();
             await Settled();
         });
+        await StepAsync("nothing keeps drawing", () => SmokeStillAsync(vm));
         // A task that failed with nobody waiting for it is reported when it is collected.
         GC.Collect();
         GC.WaitForPendingFinalizers();
@@ -217,6 +218,27 @@ public partial class App
     }
 
     private async Task Settled() => await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+
+    /// <summary>
+    /// A page nobody touches draws nothing. An animation that runs on in a hidden part (a progress ring that started again when
+    /// its page was opened a second time) redraws the window at the speed of the screen until the app closes, unseen.
+    /// </summary>
+    private async Task SmokeStillAsync(MainViewModel vm)
+    {
+        foreach (var page in PageRegistry.All)
+        {
+            vm.CurrentPage = page.Id;
+            await PagesReadAsync(page.ViewModels(vm));
+            // The transitions of opening a page (a switch, a folding part) end first.
+            await Task.Delay(500);
+            var frames = 0;
+            DispatcherHookEventHandler count = (_, e) => frames += e.Operation.Priority == DispatcherPriority.Render ? 1 : 0;
+            Dispatcher.Hooks.OperationCompleted += count;
+            await Task.Delay(300);
+            Dispatcher.Hooks.OperationCompleted -= count;
+            if (frames > 5) _smoke!.Error($"{page.Id} keeps drawing: {frames} frames in 0.3 s");
+        }
+    }
 
     /// <summary>Waits for the pages' reads. One that hangs is an error of its own, not a run without an end.</summary>
     private async Task PagesReadAsync(IEnumerable<PageViewModel> pages)

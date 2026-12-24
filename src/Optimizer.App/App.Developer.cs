@@ -429,6 +429,28 @@ public partial class App
         await Measure("Overview: show passed on", () => vm.ShowPassed = true);
         await Measure("Overview: show passed off", () => vm.ShowPassed = false);
 
+        // What the open window costs while nobody touches it, on the Overview and on the page with the live readings.
+        lines.AddRange(["", "processor time of the open window over 10 s, in % of one core (all threads / the window's own)"]);
+        async Task Idle(string name)
+        {
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            var (all, own, watch) = (ProcessorTime.OfProcess(), ProcessorTime.OfThisThread(), System.Diagnostics.Stopwatch.StartNew());
+            await Task.Delay(10_000);
+            double Share(TimeSpan before, TimeSpan after) => (after - before) / watch.Elapsed * 100;
+            lines.Add($"{Share(all, ProcessorTime.OfProcess()),6:0.0} / {Share(own, ProcessorTime.OfThisThread()):0.0}  {name}");
+        }
+        // The rescan above also reads the lists of other pages again, which is not what this measures.
+        await PagesLoaded();
+        await Task.Delay(3000);
+        await Idle("Overview");
+        vm.CurrentPage = Page.Performance;
+        await Idle("Performance, live readings off");
+        vm.Performance.SensorsOn = true;
+        for (var i = 0; i < 60 && vm.Performance.SensorGroups.Count == 0; i++) await Task.Delay(500);
+        await Idle($"Performance, live readings on ({vm.Performance.SensorGroups.Count} cards)");
+        vm.Performance.SensorsOn = false;
+        lines.AddRange(["", "interactions (until the UI is idle)"]);
+
         // Switches in Settings, on the Settings page as a user would; nothing is saved.
         vm.CurrentPage = Page.Settings;
         var language = Loc.Instance.Language;

@@ -32,6 +32,54 @@
                  type, so the subclass needs this to look like WPF-UI's InfoBar. -->
             <Style TargetType="{x:Type v:NoteBar}" BasedOn="{StaticResource {x:Type ui:InfoBar}}" />
 
+            <!-- The turning progress ring, which rests while nobody sees it. WPF-UI's template starts its endless animation whenever
+                 the ring is loaded, also while it is hidden: after a page was opened a second time the window was redrawn at the
+                 speed of the screen until the app closed, with nothing moving on it. -->
+            <Style TargetType="{x:Type ui:ProgressRing}" BasedOn="{StaticResource {x:Type ui:ProgressRing}}">
+                <!-- As in WPF-UI. Its own setters did not take effect under this style: the ring was white on black and a Tab stop without a name. -->
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="SnapsToDevicePixels" Value="True" />
+                <Setter Property="Foreground" Value="{DynamicResource ProgressRingForegroundThemeBrush}" />
+                <Setter Property="CoverRingStroke" Value="{DynamicResource ProgressRingBackgroundThemeBrush}" />
+                <Style.Triggers>
+                    <Trigger Property="IsIndeterminate" Value="True">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type ui:ProgressRing}">
+                                    <Grid Width="{TemplateBinding Width}" Height="{TemplateBinding Height}">
+                                        <ui:Arc StartAngle="0" EndAngle="359" Stroke="{TemplateBinding CoverRingStroke}" Visibility="{TemplateBinding CoverRingVisibility}"
+                                                StrokeThickness="{Binding Height, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ProgressThicknessConverter}}" />
+                                        <ui:Arc x:Name="Arc" StartAngle="0" EndAngle="{TemplateBinding IndeterminateAngle}" Stroke="{TemplateBinding Foreground}" RenderTransformOrigin="0.5, 0.5"
+                                                StrokeThickness="{Binding Height, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ProgressThicknessConverter}}">
+                                            <ui:Arc.RenderTransform>
+                                                <RotateTransform />
+                                            </ui:Arc.RenderTransform>
+                                        </ui:Arc>
+                                    </Grid>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsVisible" Value="True">
+                                            <Trigger.EnterActions>
+                                                <BeginStoryboard x:Name="Turning">
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="Arc" Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                         To="360" Duration="0:0:2" RepeatBehavior="Forever" />
+                                                        <DoubleAnimation Storyboard.TargetName="Arc" Storyboard.TargetProperty="EndAngle"
+                                                                         From="100" To="320" Duration="0:0:5" AutoReverse="True" RepeatBehavior="Forever" />
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.EnterActions>
+                                            <Trigger.ExitActions>
+                                                <RemoveStoryboard BeginStoryboardName="Turning" />
+                                            </Trigger.ExitActions>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
             <!-- Navigation badges as in Windows 11: a 16 px circle for one digit, a pill for more. WPF-UI's template lets the
                  line height of the number stretch it to an upright oval. Digits have no descender, so in a 16 px line they
                  sat 1 px below the middle (5 px above, 3 px below); the render offset centers them without changing the size. -->

@@ -92,6 +92,7 @@
 - **Explanations:** German pages name settings and policies as German Windows shows them, and three settings whose policy Home ignores are no longer offered there.
 - **Undo** of Auto HDR and three more tweaks leaves no empty registry keys.
 - **System Protection:** turning it on keeps a larger limit for restore points.
+- **An open window rests:** after you opened a page a second time, a hidden loading ring kept Tunero drawing at the full speed of your screen. An untouched window now uses next to no processor time.
 
 ## 1.8.5
 
