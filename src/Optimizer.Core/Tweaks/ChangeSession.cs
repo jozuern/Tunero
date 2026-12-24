@@ -30,6 +30,8 @@ public sealed record UndoAllOutcome(IReadOnlyList<(TweakDefinition Tweak, Revert
 {
     public int Undone => Results.Count(r => r.Result.Success);
     public int Failed => Results.Count - Undone;
+    public bool Restart => Results.Any(r => r.Result.Restart);
+    public bool SignOut => Results.Any(r => r.Result.SignOut);
 }
 
 /// <summary>
@@ -151,8 +153,56 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         if (result.Outcome != ApplyOutcome.NeedsRestorePointDecision) return result;
         return await AfterDecision(options, decide) is { } again ? await Run(again) : null;
 
-        Task<ApplyResult> Run(ApplyOptions o) => Task.Run(async () => (await Recorded(async inRun => [(t, await engine.ApplyAsync(t, facts, inRun))], o))[0].Result);
+        Task<ApplyResult> Run(ApplyOptions o) => Task.Run(async () =>
+        {
+            using var journal = Journal(RunKind.Apply, [t]);
+            return (await Recorded(async inRun => [(t, await engine.ApplyAsync(t, facts, inRun))], o))[0].Result;
+        });
     });
+
+    // ---------------- a run that is cut off ----------------
+
+    /// <summary>The note of a run (<see cref="RunJournal"/>): gone when the run ends, there at the next start when it did not.</summary>
+    private RunJournal.Entry Journal(RunKind kind, IEnumerable<TweakDefinition> tweaks) =>
+        RunJournal.Begin(engine.Store, kind, tweaks, id => TweakCatalog.Current.Get(id) is not null);
+
+    private static StepNote Journaled(RunJournal.Entry journal, IProgress<BatchStep>? progress) => new(journal, progress);
+
+    /// <summary>Writes each step into the note before it starts, on the thread that makes the change.</summary>
+    private sealed class StepNote(RunJournal.Entry journal, IProgress<BatchStep>? inner) : IProgress<BatchStep>
+    {
+        public void Report(BatchStep value)
+        {
+            journal.Step(value.Done);
+            inner?.Report(value);
+        }
+    }
+
+    /// <summary>
+    /// The last run when a crash or a power loss cut it off; null when it ended, or while another Tunero makes changes (that
+    /// run goes on). Asked at the window's start, before its own first change.
+    /// </summary>
+    public InterruptedRun? InterruptedRun()
+    {
+        using var held = IsHolding ? null : changeLock.TryAcquire(TimeSpan.Zero);
+        return held is null && !IsHolding ? null : RunJournal.Interrupted(engine.Store);
+    }
+
+    /// <summary>The user finished, undid or left what was cut off.</summary>
+    public void DismissInterruptedRun() => RunJournal.Dismiss(engine.Store);
+
+    // ---------------- the search for a cause ----------------
+
+    /// <summary>
+    /// One step of the search (<see cref="CulpritSearch"/>) under the lock. The history gets only the change it undoes in the
+    /// end: turning changes off and on for a test is no change.
+    /// </summary>
+    public Task<SearchStep> SearchAsync(Func<CulpritSearch, SearchStep> step) => Locked(() => Task.Run(() =>
+    {
+        var result = step(new CulpritSearch(engine));
+        if (result.Undone.Count > 0) _history.Undone(result.Undone);
+        return result;
+    }));
 
     /// <summary>
     /// Applies a set with one restore point. <see cref="BatchOutcome.Cancelled"/> when <paramref name="decide"/> cancelled;
@@ -175,9 +225,10 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         Task<IReadOnlyList<BatchItemResult>> Run(ApplyOptions o) => Task.Run(async () =>
         {
             IReadOnlyList<BatchItemResult> results = [];
+            using var journal = Journal(RunKind.Apply, tweaks);
             await Recorded(async inRun =>
             {
-                results = await engine.ApplyBatchAsync(tweaks, facts, inRun, progress, stop);
+                results = await engine.ApplyBatchAsync(tweaks, facts, inRun, Journaled(journal, progress), stop);
                 return results.Select(r => (r.Tweak, r.Result)).ToList();
             }, o);
             return results;
@@ -235,6 +286,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     /// </summary>
     public Task<BatchOutcome> ReapplyResetAsync(PcSnapshot pc) => Locked(async () =>
     {
+        // What the search has turned off is not reset, and nothing may change under it.
+        if (engine.SearchRuns) return BatchOutcome.Cancelled;
         using var run = _history.BeginRun(reapply: true);
         var known = pc.States.ToDictionary(s => s.Tweak.Id, s => s.State, StringComparer.Ordinal);
         var reset = await Task.Run(() =>
@@ -269,16 +322,39 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     public Task<RevertResult> UndoAsync(TweakDefinition t) => Locked(() => Task.Run(() =>
     {
         // Without a backup nothing is undone, and nothing is recorded.
+        using var journal = Journal(RunKind.Undo, [t]);
+        return Undo(t);
+    }));
+
+    private RevertResult Undo(TweakDefinition t)
+    {
         var changed = engine.Store.Exists(t.Id);
         var result = engine.Revert(t);
         if (changed) _history.Undone([(t, result)]);
+        new CulpritSearch(engine).Reconcile();
         return result;
+    }
+
+    /// <summary>Undoes a set as one run, in the given order (the newest change first).</summary>
+    public Task<UndoAllOutcome> UndoSetAsync(IReadOnlyList<TweakDefinition> tweaks, IProgress<BatchStep>? progress = null) => Locked(() => Task.Run(() =>
+    {
+        using var journal = Journal(RunKind.Undo, tweaks);
+        var steps = Journaled(journal, progress);
+        var results = new List<(TweakDefinition, RevertResult)>();
+        foreach (var t in tweaks)
+        {
+            steps.Report(new BatchStep(results.Count, tweaks.Count, t));
+            results.Add((t, Undo(t)));
+        }
+        return new UndoAllOutcome(results);
     }));
 
     public Task<UndoAllOutcome> UndoAllAsync(IProgress<BatchStep>? progress = null) => Locked(async () => new UndoAllOutcome(await Task.Run(() =>
     {
-        var results = engine.RevertAll(progress);
+        using var journal = Journal(RunKind.Undo, engine.Store.All().Select(engine.Resolve).OfType<TweakDefinition>());
+        var results = engine.RevertAll(Journaled(journal, progress));
         _history.Undone(results);
+        new CulpritSearch(engine).Reconcile();
         return results;
     })));
 

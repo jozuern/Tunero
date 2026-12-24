@@ -371,7 +371,7 @@ public static class CommandLineApply
         foreach (var (tweak, result) in outcome.Results)
         {
             var title = ChangeRunner.TitleOf(tweak, lang);
-            lines.Add(result.Success ? Loc.Instance.Format("Result_Undone", title) : Loc.Instance.Format("Result_UndoIncomplete", title, string.Join("; ", result.Errors)));
+            lines.Add(ChangeRunner.UndoneText(title, result));
         }
         lines.Add(Loc.Instance.Format("Cli_UndoSummary", outcome.Undone, outcome.Failed));
         return outcome.Failed > 0 ? SomeFailed : Done;

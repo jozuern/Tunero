@@ -27,6 +27,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     private readonly SetupDecision _setup;
 
+    /// <summary>False for a developer run, which only looks and records nothing.</summary>
+    private readonly bool _recordsScans;
+
     /// <param name="system">What else the window takes from this PC: <see cref="WindowSystem.ForThisPc"/> in the app, fakes in tests.</param>
     /// <param name="recordScans">False for a run of a developer switch (a screenshot, --perf, --smoke): its scans are no visit.</param>
     internal MainViewModel(AppSettings settings, AppServices services, IDialogs dialogs, WindowSystem system, bool recordScans = true)
@@ -35,6 +38,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         _services = services;
         _dialogs = dialogs;
         _system = system;
+        _recordsScans = recordScans;
         _state = new ScanState(_catalog, settings, settings.Save, system.Scan, () => ChangeGate.Instance.Busy, system.Now,
             visits: recordScans ? new VisitState(services.History, settings, settings.Save) : null)
         {
@@ -69,6 +73,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Tools = new ToolsViewModel(this, services, Runner, dialogs);
         InstallMedia = new InstallMediaViewModel(this, dialogs, system.MediaCatalog, system.MediaBuild,
             system.Media(new MediaWindow(() => _state.Usage.Id, () => _settings.Theme, path => ShowInExplorerCommand.Execute(path))), system.CleanMediaLeftovers);
+        Changes = new ChangesViewModel(this, services, dialogs, system);
         Health = new HealthViewModel(this);
         Performance = new PerformanceViewModel(this, dialogs, exe =>
         {
@@ -94,14 +99,16 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         OnPropertyChanged(nameof(CanChange));
         foreach (var command in new CommunityToolkit.Mvvm.Input.IRelayCommand[]
                  {
-                     RunActionCommand, ApplyRecommendedCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand,
+                     RunActionCommand, ApplyRecommendedCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
                      ReapplyDriftCommand, EnableRestorePointsCommand, ScanCommand, UpdateNowCommand, ImportChangesCommand, CopyToNewAccountsCommand, UninstallCommand,
                  })
             command.NotifyCanExecuteChanged();
+        Changes.GateChanged();
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
+        Changes.Relabel();
         Rebuild();
         // Facts hold numbers in the format of the language the checks ran in: they run again in the new one.
         _state.ReevaluateForLanguageAsync().Forget("findings in the new language");
@@ -165,6 +172,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     public ToolsViewModel Tools { get; }
     public InstallMediaViewModel InstallMedia { get; }
     public HealthViewModel Health { get; }
+    public ChangesViewModel Changes { get; }
 
     [ObservableProperty] private Page _currentPage = Page.Overview;
     [ObservableProperty] private bool _isScanning;
@@ -282,7 +290,25 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     private void OpenChanges()
     {
         ResultOpen = false;
+        ChangesTab = ChangesViewModel.TabActive;
         CurrentPage = Page.Changes;
+    }
+
+    /// <summary>The button of the banner about changes that wait for a restart.</summary>
+    [RelayCommand(CanExecute = nameof(CanChange))]
+    private void RestartWindows()
+    {
+        if (!_dialogs.Ask(Loc.Instance["Restart_Title"], Loc.Instance["Restart_Text"], Loc.Instance["Restart_Now"])) return;
+        try
+        {
+            Log.Info("ui", "restart asked for");
+            _system.Restart();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or System.IO.IOException)
+        {
+            Log.Error("ui", "the restart did not start", ex);
+            ShowResult(Loc.Instance.Format("Result_Error", ex.Message), InfoBarSeverity.Error);
+        }
     }
     [ObservableProperty] private bool _resultOpen;
     [ObservableProperty] private string _recommendedButtonText = "";
@@ -336,7 +362,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     /// <summary>What the Tweaks page lists: each group's heading, followed by its tweaks when the group is open.</summary>
     public ObservableCollection<object> TweakRows { get; } = [];
-    public ObservableCollection<ChangeRecordItem> ChangeRecords { get; } = [];
     public ObservableCollection<LogLine> ChangeLog { get; } = [];
     public ObservableCollection<Banner> Banners { get; } = [];
     public ObservableCollection<HwSection> HardwareSections { get; } = [];
@@ -386,7 +411,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         AdvisorSummary = parts.Count == 0 ? checkedText : $"{checkedText}: {string.Join(", ", parts)}";
     }
 
-    public bool ChangesEmpty => ChangeRecords.Count == 0;
     public bool ChangeLogEmpty => ChangeLog.Count == 0;
     public bool IsElevated => _services.Elevation.IsElevated;
 

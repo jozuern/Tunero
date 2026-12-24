@@ -236,10 +236,14 @@ public static class PageRegistry
             Load = vm =>
             {
                 vm.BuildChanges();   // the log of this session goes on while the page is hidden
+                vm.Changes.History.Reread();
                 return Task.CompletedTask;
             },
             Reload = null, Preload = null, BuildAhead = 9,
-            FollowsScan = false, ListsResults = false, Tabs = null, Aliases = [],
+            FollowsScan = false, ListsResults = false,
+            Tabs = new(ChangesViewModel.TabCount, vm => vm.ChangesTab, (vm, tab) => vm.ChangesTab = tab,
+                [("Past_", ChangesViewModel.TabHistory), ("Culprit_", ChangesViewModel.TabActive), ("Changes_UndoAll", ChangesViewModel.TabActive)]),
+            Aliases = [],
         },
         new(Page.Hardware, typeof(HardwarePage))
         {

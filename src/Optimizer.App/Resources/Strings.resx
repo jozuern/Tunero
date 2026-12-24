@@ -113,6 +113,8 @@
   <data name="Result_Applied" xml:space="preserve"><value>Applied: {0}</value></data>
   <data name="Result_AppliedRestart" xml:space="preserve"><value>Applied: {0}. Restart Windows to finish.</value></data>
   <data name="Result_AppliedSignOut" xml:space="preserve"><value>Applied: {0}. Sign out and in again to finish.</value></data>
+  <data name="Result_FinishRestart" xml:space="preserve"><value>Restart Windows to finish.</value></data>
+  <data name="Result_FinishSignOut" xml:space="preserve"><value>Sign out and in again to finish.</value></data>
   <data name="Result_Ineffective" xml:space="preserve"><value>Applied, but Windows does not use the new value: {0}</value></data>
   <data name="Result_BackupsNotUpdated" xml:space="preserve"><value>For some of them the backup could not be updated afterwards (details in the log); Undo still restores the original values.</value></data>
   <data name="Result_BackupNotUpdated" xml:space="preserve"><value>Its backup could not be updated afterwards (details in the log); Undo still restores the original values.</value></data>
@@ -124,6 +126,84 @@
   <data name="Result_UndoAll" xml:space="preserve"><value>Changes undone: {0}.</value></data>
   <data name="Changes_Title" xml:space="preserve"><value>Changes</value></data>
   <data name="Changes_Hint" xml:space="preserve"><value>Every setting Tunero changed, with the original values that Undo restores.</value></data>
+  <data name="Changes_TabActive" xml:space="preserve"><value>Active</value></data>
+  <data name="Changes_TabHistory" xml:space="preserve"><value>History</value></data>
+  <data name="Changes_Filter" xml:space="preserve"><value>Search changes</value></data>
+  <data name="Changes_FilterCount" xml:space="preserve"><value>Changes found: {0}</value></data>
+  <data name="Changes_Left" xml:space="preserve"><value>Changes still active: {0}.</value></data>
+  <data name="Changes_GroupRun" xml:space="preserve"><value>{0}, applied together: {1}</value></data>
+  <data name="Changes_GroupDay" xml:space="preserve"><value>{0}: {1} changes</value></data>
+  <data name="Changes_GroupDayOne" xml:space="preserve"><value>{0}: 1 change</value></data>
+  <data name="Changes_UndoGroup" xml:space="preserve"><value>Undo this group</value></data>
+  <data name="Changes_UndoGroupName" xml:space="preserve"><value>Undo this group: {0}</value></data>
+  <data name="Changes_UndoGroupTitle" xml:space="preserve"><value>Undo this group</value></data>
+  <data name="Changes_Notice" xml:space="preserve"><value>You may notice it here: {0}</value></data>
+  <data name="Changes_Unreadable" xml:space="preserve"><value>Tunero cannot undo these now</value></data>
+  <data name="Changes_UnreadableDamaged" xml:space="preserve"><value>Its backup file is damaged, so Undo cannot read the original values. The file is kept.</value></data>
+  <data name="Changes_UnreadableLocked" xml:space="preserve"><value>Another program has the backup file open. Close it, for example an editor, and start a scan.</value></data>
+  <data name="Changes_UnreadableNewerVersion" xml:space="preserve"><value>A newer version of Tunero wrote this backup. Undo the change with that version.</value></data>
+  <data name="Changes_UnreadableNotOurs" xml:space="preserve"><value>The backup file does not belong to the administrators of this PC, so Tunero does not trust it.</value></data>
+  <data name="Changes_UnreadableOpenName" xml:space="preserve"><value>Open folder: backup of {0}</value></data>
+  <data name="Culprit_Title" xml:space="preserve"><value>Something is not working?</value></data>
+  <data name="Culprit_Hint" xml:space="preserve"><value>Pick what it is, and the list shows the active changes that can affect it. Or let Tunero turn its changes off for a test and find the one the problem came with.</value></data>
+  <data name="Culprit_PickName" xml:space="preserve"><value>What is not working</value></data>
+  <data name="Culprit_Pick" xml:space="preserve"><value>Choose what is not working</value></data>
+  <data name="Culprit_Other" xml:space="preserve"><value>Something else</value></data>
+  <data name="Culprit_OtherText" xml:space="preserve"><value>Every active change is listed below, the newest first.</value></data>
+  <data name="Culprit_Match" xml:space="preserve"><value>Active changes that can affect this: {0}. They are listed below, the newest first.</value></data>
+  <data name="Culprit_NoMatch" xml:space="preserve"><value>No active change is known to affect this. The test can still tell for sure.</value></data>
+  <data name="Culprit_Start" xml:space="preserve"><value>Find the cause</value></data>
+  <data name="Culprit_StartTitle" xml:space="preserve"><value>Turn all changes off for a test?</value></data>
+  <data name="Culprit_StartText" xml:space="preserve"><value>Tunero turns these changes off, and you try whether the problem is gone. If it is, Tunero narrows it down step by step until one change is left. If it is not, all of them come back on.</value></data>
+  <data name="Culprit_StartGo" xml:space="preserve"><value>Turn off for the test</value></data>
+  <data name="Culprit_StartFooter" xml:space="preserve"><value>You can stop at any time; then every change is on again.</value></data>
+  <data name="Culprit_Running" xml:space="preserve"><value>Search for the cause</value></data>
+  <data name="Culprit_AllOff" xml:space="preserve"><value>Changes turned off for the test: {0}. Now try what was not working. Is the problem gone?</value></data>
+  <data name="Culprit_Halving" xml:space="preserve"><value>Changes turned off in this round: {0}. The others are on again. Try it once more. Is the problem gone?</value></data>
+  <data name="Culprit_Question" xml:space="preserve"><value>Question {0} of about {1}</value></data>
+  <data name="Culprit_RestartFirst" xml:space="preserve"><value>Restart Windows before you answer: some of these changes take effect only then. The search goes on afterwards.</value></data>
+  <data name="Culprit_SignOutFirst" xml:space="preserve"><value>Sign out and in again before you answer: some of these changes take effect only then. The search goes on afterwards.</value></data>
+  <data name="Culprit_AnswerEarlyTitle" xml:space="preserve"><value>Answer without a restart?</value></data>
+  <data name="Culprit_AnswerEarly" xml:space="preserve"><value>Answer anyway</value></data>
+  <data name="Culprit_Gone" xml:space="preserve"><value>Yes, it is gone</value></data>
+  <data name="Culprit_StillThere" xml:space="preserve"><value>No, it is still there</value></data>
+  <data name="Culprit_Cancel" xml:space="preserve"><value>Cancel the search</value></data>
+  <data name="Culprit_OffNow" xml:space="preserve"><value>Turned off now</value></data>
+  <data name="Culprit_OffForTest" xml:space="preserve"><value>Off for the test</value></data>
+  <data name="Culprit_Found" xml:space="preserve"><value>The problem came together with this change: {0}. It is off now, and everything else is on again.</value></data>
+  <data name="Culprit_FoundMany" xml:space="preserve"><value>The problem came together with one of these changes, which cannot be tested apart: {0}. They are off now, and everything else is on again.</value></data>
+  <data name="Culprit_KeepOff" xml:space="preserve"><value>Undo it for good</value></data>
+  <data name="Culprit_TurnOn" xml:space="preserve"><value>Turn it on again</value></data>
+  <data name="Culprit_NotOnAgain" xml:space="preserve"><value>The search is over, but these changes could not be turned on again: {0}.</value></data>
+  <data name="Culprit_StaysOff" xml:space="preserve"><value>Could not be turned on again and is still off: {0}.</value></data>
+  <data name="Culprit_Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Culprit_CutOff" xml:space="preserve"><value>Tunero was stopped in the middle of a step. Continue finishes the step, and Cancel turns every change on again.</value></data>
+  <data name="Culprit_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Culprit_OtherAccount" xml:space="preserve"><value>Another Windows account of this PC is searching for a cause, and changes are turned off for it. End the search there; until then Tunero applies nothing new.</value></data>
+  <data name="Culprit_LeftOut" xml:space="preserve"><value>Not part of the test: {0}.</value></data>
+  <data name="Culprit_LeftOutNoWayBack" xml:space="preserve"><value>cannot be undone completely</value></data>
+  <data name="Culprit_LeftOutTakesMinutes" xml:space="preserve"><value>takes several minutes each time</value></data>
+  <data name="Culprit_LeftOutNotInPlace" xml:space="preserve"><value>not in effect, so it is not the cause</value></data>
+  <data name="Culprit_LeftOutUnreadable" xml:space="preserve"><value>its backup cannot be read</value></data>
+  <data name="Culprit_LeftOutFailed" xml:space="preserve"><value>could not be turned off</value></data>
+  <data name="Culprit_NothingToTest" xml:space="preserve"><value>There is no change to turn off for a test.</value></data>
+  <data name="Culprit_EndNotTunero" xml:space="preserve"><value>Tunero is not the cause: the problem was there with every change turned off. All of them are on again.</value></data>
+  <data name="Culprit_EndNotTested" xml:space="preserve"><value>The changes that were turned off are not the cause: the problem was there without them. They are on again.</value></data>
+  <data name="Culprit_EndKeptOff" xml:space="preserve"><value>Undone: {0}. Every other change is on again.</value></data>
+  <data name="Culprit_EndTurnedOn" xml:space="preserve"><value>On again: {0}. Every change is as it was before the search.</value></data>
+  <data name="Culprit_EndCancelled" xml:space="preserve"><value>Search cancelled. Every change is on again.</value></data>
+  <data name="Interrupted_Title" xml:space="preserve"><value>The last run was cut off</value></data>
+  <data name="Interrupted_Apply" xml:space="preserve"><value>Tunero stopped while it was applying changes {0}, for example because of a crash or a power cut. Done: {1} of {2}.</value></data>
+  <data name="Interrupted_Undo" xml:space="preserve"><value>Tunero stopped while it was undoing changes {0}, for example because of a crash or a power cut. Done: {1} of {2}.</value></data>
+  <data name="Interrupted_Done" xml:space="preserve"><value>Done: {0}</value></data>
+  <data name="Interrupted_NotDone" xml:space="preserve"><value>Not done: {0}</value></data>
+  <data name="Interrupted_Half" xml:space="preserve"><value>{0} (cut off in the middle)</value></data>
+  <data name="Interrupted_Finish" xml:space="preserve"><value>Finish it</value></data>
+  <data name="Interrupted_FinishTitle" xml:space="preserve"><value>Finish the run that was cut off</value></data>
+  <data name="Interrupted_FinishText" xml:space="preserve"><value>The changes that were still to come when Tunero stopped.</value></data>
+  <data name="Interrupted_UndoIt" xml:space="preserve"><value>Undo what it did</value></data>
+  <data name="Interrupted_UndoTitle" xml:space="preserve"><value>Undo what the run did</value></data>
+  <data name="Interrupted_Leave" xml:space="preserve"><value>Leave it as it is</value></data>
   <data name="Changes_Empty" xml:space="preserve"><value>No changes yet. Every setting Tunero changes on this PC shows up here.</value></data>
   <data name="Changes_UndoAll" xml:space="preserve"><value>Undo all</value></data>
   <data name="Changes_Entries" xml:space="preserve"><value>{0} values</value></data>
@@ -140,6 +220,13 @@
   <data name="Rp_Off" xml:space="preserve"><value>Off. Without it, no restore point can be created. Tunero's own backup still works.</value></data>
   <data name="Rp_Unknown" xml:space="preserve"><value>Unknown (needs administrator rights).</value></data>
   <data name="Banner_Restart" xml:space="preserve"><value>Restart Windows so that these changes take effect: {0}.</value></data>
+  <data name="Banner_SignOut" xml:space="preserve"><value>Sign out and in again so that these changes take effect: {0}.</value></data>
+  <data name="Banner_Search" xml:space="preserve"><value>The search for the cause of a problem is still running. Changes turned off for it: {0}.</value></data>
+  <data name="Banner_SearchGo" xml:space="preserve"><value>Go on with it</value></data>
+  <data name="Banner_Interrupted" xml:space="preserve"><value>The last run stopped in the middle. Changes done: {0} of {1}.</value></data>
+  <data name="Restart_Title" xml:space="preserve"><value>Restart Windows now?</value></data>
+  <data name="Restart_Text" xml:space="preserve"><value>Save your work first: Windows closes every program.</value></data>
+  <data name="Restart_Now" xml:space="preserve"><value>Restart now</value></data>
   <data name="Settings_Expert" xml:space="preserve"><value>Expert mode</value></data>
   <data name="Settings_SectionTweaks" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Settings_SectionInstall" xml:space="preserve"><value>Installation</value></data>
@@ -157,6 +244,57 @@
   <data name="History_DeleteText" xml:space="preserve"><value>Tunero forgets its earlier scans and the list of what it did on this PC, for every Windows account. Your changes stay as they are, and you can still undo them.</value></data>
   <data name="History_Deleted" xml:space="preserve"><value>History deleted.</value></data>
   <data name="History_DeleteFailed" xml:space="preserve"><value>The history could not be deleted right now. Try again in a moment.</value></data>
+  <data name="Past_Search" xml:space="preserve"><value>Search the history</value></data>
+  <data name="Past_Title" xml:space="preserve"><value>History of changes, scans and cleanups</value></data>
+  <data name="Past_Hint" xml:space="preserve"><value>What Tunero did on this PC, the latest first. Kept for up to two years, only on this PC.</value></data>
+  <data name="Past_Empty" xml:space="preserve"><value>Nothing here yet. What Tunero does on this PC is listed here from now on.</value></data>
+  <data name="Past_Period" xml:space="preserve"><value>Period</value></data>
+  <data name="Past_AnyTime" xml:space="preserve"><value>Any time</value></data>
+  <data name="Past_Days1" xml:space="preserve"><value>Today</value></data>
+  <data name="Past_Days7" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Past_Days30" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="Past_Days365" xml:space="preserve"><value>Last 12 months</value></data>
+  <data name="Past_Kind" xml:space="preserve"><value>What to show</value></data>
+  <data name="Past_KindDone" xml:space="preserve"><value>Everything Tunero did</value></data>
+  <data name="Past_KindScan" xml:space="preserve"><value>Scans</value></data>
+  <data name="Past_KindChange" xml:space="preserve"><value>Changes applied</value></data>
+  <data name="Past_KindUndo" xml:space="preserve"><value>Changes undone</value></data>
+  <data name="Past_KindReapply" xml:space="preserve"><value>Changes applied again</value></data>
+  <data name="Past_KindCleanup" xml:space="preserve"><value>Cleanups</value></data>
+  <data name="Past_KindAppRemoved" xml:space="preserve"><value>Apps removed</value></data>
+  <data name="Past_KindProgramUninstalled" xml:space="preserve"><value>Programs uninstalled</value></data>
+  <data name="Past_KindQuickFix" xml:space="preserve"><value>Fixes and repairs</value></data>
+  <data name="Past_KindUpdated" xml:space="preserve"><value>Updates of Tunero</value></data>
+  <data name="Past_Count" xml:space="preserve"><value>Entries: {0}</value></data>
+  <data name="Past_All" xml:space="preserve"><value>Show all ({0})</value></data>
+  <data name="Past_Less" xml:space="preserve"><value>Show fewer</value></data>
+  <data name="Past_More" xml:space="preserve"><value>Show older entries</value></data>
+  <data name="Past_Scan" xml:space="preserve"><value>Scan. Problems: {0}, readiness: {1} of 100</value></data>
+  <data name="Past_Applied" xml:space="preserve"><value>Applied: {0}</value></data>
+  <data name="Past_NotApplied" xml:space="preserve"><value>Not applied: {0}</value></data>
+  <data name="Past_Undone" xml:space="preserve"><value>Undone: {0}</value></data>
+  <data name="Past_NotUndone" xml:space="preserve"><value>Not undone: {0}</value></data>
+  <data name="Past_Reapplied" xml:space="preserve"><value>Applied again after Windows had reset it: {0}</value></data>
+  <data name="Past_NotReapplied" xml:space="preserve"><value>Not applied again: {0}</value></data>
+  <data name="Past_Cleaned" xml:space="preserve"><value>Cleaned up: {0}</value></data>
+  <data name="Past_CleanedBytes" xml:space="preserve"><value>Cleaned up, {0} freed: {1}</value></data>
+  <data name="Past_AppRemoved" xml:space="preserve"><value>App removed: {0}</value></data>
+  <data name="Past_Uninstalled" xml:space="preserve"><value>Program uninstalled: {0}</value></data>
+  <data name="Past_Fixed" xml:space="preserve"><value>Fix run: {0}</value></data>
+  <data name="Past_FixFailed" xml:space="preserve"><value>Fix did not work: {0}</value></data>
+  <data name="Past_FixSfc" xml:space="preserve"><value>System files checked and repaired (SFC)</value></data>
+  <data name="Past_FixDism" xml:space="preserve"><value>Windows image repaired (DISM)</value></data>
+  <data name="Past_Updated" xml:space="preserve"><value>Tunero updated from {0} to {1}</value></data>
+  <data name="Past_NoEffect" xml:space="preserve"><value>Windows did not take it over</value></data>
+  <data name="Past_Partly" xml:space="preserve"><value>part of it is still changed</value></data>
+  <data name="Past_ByCommandLine" xml:space="preserve"><value>From the command line.</value></data>
+  <data name="Past_BySignInTask" xml:space="preserve"><value>By the task at sign-in.</value></data>
+  <data name="Past_ByFirstSignIn" xml:space="preserve"><value>At the first sign-in after the installation.</value></data>
+  <data name="Past_ByBackups" xml:space="preserve"><value>Taken from the backups, from before the history began.</value></data>
+  <data name="Past_OtherAccount" xml:space="preserve"><value>Another Windows account of this PC.</value></data>
+  <data name="Past_ExportHeaders" xml:space="preserve"><value>Time|What|Result|Started by|Windows|Tunero</value></data>
+  <data name="Past_ResultDone" xml:space="preserve"><value>Done</value></data>
+  <data name="Past_ResultFailed" xml:space="preserve"><value>Failed</value></data>
   <data name="Expert_ConfirmTitle" xml:space="preserve"><value>Turn on Expert mode?</value></data>
   <data name="Expert_ConfirmText" xml:space="preserve"><value>Expert mode shows changes that can weaken Windows security or change how Windows starts. Each one is backed up and explained.</value></data>
   <data name="Expert_ConfirmWarningTitle" xml:space="preserve"><value>Some anti-cheats refuse to run without these protections</value></data>
@@ -1606,6 +1744,8 @@ Other versions: {1}</value></data>
   <data name="Transfer_FileType" xml:space="preserve"><value>Tunero changes</value></data>
   <data name="Transfer_NothingToExport" xml:space="preserve"><value>Nothing to export: no catalog tweak or start priority made with Tunero is applied.</value></data>
   <data name="Transfer_Exported" xml:space="preserve"><value>Changes saved: {0}, in {1}. Changes for this PC only, not included: {2}.</value></data>
+  <data name="Transfer_KeepWindowsDrive" xml:space="preserve"><value>A reinstall of Windows can erase this file, because it is on the Windows drive: copy it to a USB stick, another PC or cloud storage.</value></data>
+  <data name="Transfer_KeepOther" xml:space="preserve"><value>To have it after a reinstall of Windows, do not erase drive {0} in Windows Setup.</value></data>
   <data name="Transfer_Invalid" xml:space="preserve"><value>This file is not a Tunero changes file, it is damaged, or it comes from a newer version.</value></data>
   <data name="Transfer_Nothing" xml:space="preserve"><value>Nothing to apply from this file.</value></data>
   <data name="Transfer_Skipped" xml:space="preserve"><value>Skipped: {0} already set, {1} not for this PC, {2} unknown to this version.</value></data>
@@ -2055,6 +2195,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Work_ApplyOne" xml:space="preserve"><value>Applying a change</value></data>
   <data name="Work_UndoOne" xml:space="preserve"><value>Undoing a change</value></data>
   <data name="Work_UndoAll" xml:space="preserve"><value>Undoing all changes</value></data>
+  <data name="Work_Search" xml:space="preserve"><value>Turning changes off and on for the search</value></data>
   <data name="Work_Cleanup" xml:space="preserve"><value>Cleaning up</value></data>
   <data name="Work_Recycle" xml:space="preserve"><value>Moving to the Recycle Bin</value></data>
   <data name="Work_Uninstall" xml:space="preserve"><value>Uninstalling programs</value></data>

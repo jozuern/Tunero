@@ -105,7 +105,14 @@ public sealed record BatchItemResult(TweakDefinition Tweak, ApplyResult Result);
 /// </summary>
 public sealed record BatchStep(int Done, int Total, TweakDefinition? Tweak, bool RestorePoint = false);
 
-public sealed record RevertResult(bool Success, IReadOnlyList<string> AlreadyRevertedByWindows, IReadOnlyList<string> Errors);
+public sealed record RevertResult(bool Success, IReadOnlyList<string> AlreadyRevertedByWindows, IReadOnlyList<string> Errors)
+{
+    /// <summary>A restored value takes effect only after a restart.</summary>
+    public bool Restart { get; init; }
+
+    /// <summary>A restored value takes effect only after signing out and in again.</summary>
+    public bool SignOut { get; init; }
+}
 
 /// <summary>
 /// A change this app made that is no longer in place. <see cref="AppliedOn"/>: the Windows version it was last known to be
@@ -153,7 +160,7 @@ public sealed record DriftItem(TweakDefinition Tweak, TweakBackup Backup, string
 /// </summary>
 /// <param name="windowsVersion">Full Windows version ("26300.9550"); defaults to the build number.</param>
 /// <param name="catalog">The tweak catalog (runtime tweaks are those it does not contain); null = the embedded catalog.</param>
-public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePoints restorePoints, string appVersion, int windowsBuild, string? windowsVersion = null,
+public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IRestorePoints restorePoints, string appVersion, int windowsBuild, string? windowsVersion = null,
     TweakCatalog? catalog = null)
 {
     private readonly TweakCatalog _catalog = catalog ?? TweakCatalog.Current;
@@ -177,7 +184,7 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         var list = tweaks.ToList();
         // One read of every backup file for the whole detection instead of several per tweak. It is passed along, not kept
         // in a field, so two detections at once (a scan and a page) never see each other's read.
-        var view = ReadBackups();
+        var view = ReadBackups() with { Paused = PausedIds() };
         var first = list.Select(t => (t, state: DetectState(t, facts, view))).ToList();
         return first.Select(x => BuildStatus(x.t, x.state, facts, view)).ToList();
     }
@@ -189,10 +196,10 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
     }
 
     /// <summary>The backups as one detection read them; null outside a detection (each lookup reads the file).</summary>
-    private sealed class BackupView(IReadOnlyDictionary<string, TweakBackup> own, IReadOnlySet<string> otherAccounts)
+    private sealed record BackupView(IReadOnlyDictionary<string, TweakBackup> Own, IReadOnlySet<string> OtherAccounts)
     {
-        public IReadOnlyDictionary<string, TweakBackup> Own => own;
-        public IReadOnlySet<string> OtherAccounts => otherAccounts;
+        /// <summary>The changes a search for a cause has turned off (<see cref="PausedIds"/>).</summary>
+        public IReadOnlySet<string> Paused { get; init; } = NonePaused;
 
         /// <summary>The actions each tweak expanded to in this detection, so the conflict check does not expand them again.</summary>
         public Dictionary<string, IReadOnlyList<TweakAction>> Expanded { get; } = new(StringComparer.Ordinal);
@@ -300,6 +307,9 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         var appliedCount = supported.Count(s => s == ActionState.Applied);
         var state = appliedCount == supported.Count ? TweakState.Applied : appliedCount == 0 ? TweakState.NotApplied : TweakState.Partial;
 
+        // Off for a test (CulpritSearch): neither reset by Windows nor waiting for a restart.
+        if ((view?.Paused ?? PausedIds()).Contains(t.Id)) return state;
+
         var backup = BackupOf(t.Id, view);
         if (backup is not null)
         {
@@ -311,8 +321,9 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
             // A target that still holds what the app wrote is not drift either: a newer catalog version asks for
             // another value there, and the tweak simply reads as not (fully) applied. Nor is a target that another change
             // of this app wrote since and still holds (two changes on one target from before the conflict check by
-            // shared target): reapplying this one would undo that change.
-            if (actions.Select((a, i) => (a, s: states[i])).Any(x => x.s == ActionState.NotApplied && backup.Entry(x.a.TargetKey) is { } entry
+            // shared target): reapplying this one would undo that change. Nor is a change that a crash cut off before
+            // it was in place (none of its entries says what was written): Windows reset nothing there.
+            if (backup.Entries.Exists(e => e.Applied is not null) && actions.Select((a, i) => (a, s: states[i])).Any(x => x.s == ActionState.NotApplied && backup.Entry(x.a.TargetKey) is { } entry
                     && !StillHoldsWhatWasWritten(x.a, entry) && !HeldByAnotherChange(t.Id, x.a, view)))
                 return TweakState.RevertedByWindows;
         }
@@ -580,6 +591,8 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
 
     public async Task<ApplyResult> ApplyAsync(TweakDefinition t, Facts facts, ApplyOptions options)
     {
+        // A change made in the middle of a search would falsify its answers, and one it turned off must not come back early.
+        if (SearchRuns) return new ApplyResult(ApplyOutcome.Blocked, [], Blocks: [new Block(SearchBlock)]);
         var blocks = Preflight(t, facts, options);
         if (blocks.Count > 0) return new ApplyResult(ApplyOutcome.Blocked, [], Blocks: blocks);
 
@@ -942,6 +955,8 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         var kept = new List<BackupEntry>();
         var restartBound = new List<BackupEntry>();
         var pending = IsRestartPending(backup);
+        // Applied and undone without a restart in between: the change never took effect, so nothing waits.
+        var waitsForBoot = t.Restart && !(pending && BootTime() < backup.Created);
         var current = new Dictionary<string, TweakAction>();
         foreach (var a in Expand(t)) current.TryAdd(a.TargetKey, a);
         // Every entry of the backup is restored, also targets the tweak no longer expands to (through the stored action).
@@ -970,7 +985,9 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
                 }
                 // Parts changed since (one side of a power setting, one adapter keyword) keep the value set since.
                 if (outcome == RestoreOutcome.PartlyRestored) skipped.Add(entry.Description);
-                if (a.TakesEffectAfterRestart) restartBound.Add(entry);
+                // Also a value that is back at once but that Windows reads only at the start (HAGS): until then the change
+                // is still in effect.
+                if (a.TakesEffectAfterRestart || waitsForBoot) restartBound.Add(entry);
                 Log.Info("change", $"{t.Id}: undo {entry.Description}", new { tweak = t.Id, kind = "undo", target = entry.Description, label = entry.Label, restored = entry.Original.Display });
             }
             catch (Exception ex)
@@ -992,8 +1009,8 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
             if (!SaveAfterChange(() => store.Save(backup), t.Id)) errors.Add("The backup file could not be updated.");
         }
         // Restored values that take effect after a restart: shown as "off after restart" until then.
-        if (restartBound.Count > 0) SaveAfterChange(() => store.SavePendingUndo(new PendingUndo { TweakId = t.Id, Entries = restartBound }), t.Id);
-        return new RevertResult(errors.Count == 0, skipped, errors);
+        if (restartBound.Count > 0) SaveAfterChange(() => store.SavePendingUndo(new PendingUndo { TweakId = t.Id, Entries = restartBound, UntilBoot = waitsForBoot }), t.Id);
+        return new RevertResult(errors.Count == 0, skipped, errors) { Restart = restartBound.Count > 0, SignOut = t.SignOut && skipped.Count < backup.Entries.Count };
     }
 
     /// <summary>
@@ -1266,9 +1283,10 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
         return t.Actions.SelectMany(a => a.Expand(x)).ToList();
     }
 
-    private static DateTimeOffset LastBoot() => DateTimeOffset.Now - TimeSpan.FromMilliseconds(Environment.TickCount64);
+    /// <summary>When Windows started; tests set it.</summary>
+    internal Func<DateTimeOffset> BootTime { get; set; } = () => DateTimeOffset.Now - TimeSpan.FromMilliseconds(Environment.TickCount64);
 
-    private static bool IsRestartPending(TweakBackup backup) => backup.PendingRestartSince is { } since && LastBoot() < since;
+    private bool IsRestartPending(TweakBackup backup) => backup.PendingRestartSince is { } since && BootTime() < since;
 
     /// <summary>
     /// The pending undo of this tweak while it still waits: no boot since the undo, and a restored value is not in
@@ -1278,8 +1296,8 @@ public sealed class TweakEngine(ActionContext ctx, BackupStore store, IRestorePo
     {
         if (store.GetPendingUndo(t.Id) is not { } p) return null;
         // A value that cannot be read now (a WMI error) is no proof that the restart happened: the record stays.
-        if (LastBoot() < p.Since && actions.Where(a => a.TakesEffectAfterRestart && p.Entries.Any(e => e.TargetKey == a.TargetKey))
-                .Any(a => SafeState(a) is ActionState.Applied or ActionState.Unsupported))
+        if (BootTime() < p.Since && (p.UntilBoot || actions.Where(a => a.TakesEffectAfterRestart && p.Entries.Any(e => e.TargetKey == a.TargetKey))
+                .Any(a => SafeState(a) is ActionState.Applied or ActionState.Unsupported)))
             return p;
         try
         {

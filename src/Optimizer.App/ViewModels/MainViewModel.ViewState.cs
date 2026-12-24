@@ -100,8 +100,15 @@ public sealed partial class MainViewModel
         }
         var (games, others) = AllRows();
         SelectedItem = FindRow(key, CurrentPage == Page.Games, games, others) ?? HiddenByProfile(_state, f => FindingItemViewModel.KeyOf(f) == key)
-            ?? (keepExpert && HiddenExpertTweak(_state.Profiled, key, ExpertMode) is { } p ? PaneRow(p) : (InspectorItem?)null);
+            ?? (keepExpert && HiddenExpertTweak(_state.Profiled, key, ExpertMode) is { } p ? PaneRow(p) : (InspectorItem?)null)
+            ?? (CurrentPage == Page.Changes ? ChangeRowOf(key) : null);
     }
+
+    /// <summary>The Changes page opens every change in the pane, also one that no list of the scan has: it stays open while its row is there.</summary>
+    private InspectorItem? ChangeRowOf(string key) =>
+        SelectedItem is TweakItemViewModel row && row.Key == key && _backups.Any(b => b.TweakId == row.Tweak.Id)
+            ? _state.Profiled.FirstOrDefault(p => p.Tweak.Id == row.Tweak.Id) is { } p ? PaneRow(p) : row
+            : null;
 
     /// <summary>The rows of every list that opens the details pane: those of Games, and the others.</summary>
     private (IEnumerable<InspectorItem?> Games, IEnumerable<InspectorItem?> Others) AllRows() =>
@@ -717,7 +724,8 @@ public sealed partial class MainViewModel
     public void BuildChanges()
     {
         var lang = Loc.Instance.Language;
-        ChangeRecords.Clear();
+        var paused = _search is { } search ? search.OffNow.Select(i => i.TweakId).ToHashSet(StringComparer.Ordinal) : [];
+        var records = new List<ChangeRecordItem>();
         foreach (var b in _backups.OrderByDescending(b => b.LastApplied))
         {
             var t = _services.Catalog.Get(b.TweakId) ?? _state.Findings.Select(f => f.Fix).FirstOrDefault(f => f?.Id == b.TweakId) ?? _backupTweaks.GetValueOrDefault(b.TweakId);
@@ -727,20 +735,27 @@ public sealed partial class MainViewModel
                 ?? (_otherChangeStates.TryGetValue(b.TweakId, out var other) ? other : null);
             var drift = _state.Drift.FirstOrDefault(d => d.Tweak.Id == b.TweakId);
             if (drift is not null) state = TweakState.RevertedByWindows;
-            ChangeRecords.Add(new ChangeRecordItem(
+            var off = paused.Contains(b.TweakId);
+            if (_changesDemo) state = TweakState.Applied;
+            records.Add(new ChangeRecordItem(
                 b.TweakId,
                 title,
                 b.LastApplied.LocalDateTime.ToString("g"),
                 b.Entries.Count == 1 ? Loc.Instance["Changes_EntriesOne"] : Loc.Instance.Format("Changes_Entries", b.Entries.Count),
                 // Windows did not reset it when the user set Windows back: the row says so in its own line.
-                state is null ? "" : Labels.Current.Get(lang, drift is { WindowsSetBack: true } ? "state.NotApplied" : $"state.{state}"),
-                state is TweakState.RevertedByWindows ? "Problem" : "Ok",
-                t is not null)
+                off ? Loc.Instance["Culprit_OffForTest"]
+                    : state is null ? "" : Labels.Current.Get(lang, drift is { WindowsSetBack: true } ? "state.NotApplied" : $"state.{state}"),
+                off || state is TweakState.NotApplied ? "Neutral" : state is TweakState.RevertedByWindows ? "Problem" : "Ok",
+                t is not null && !off)
             {
-                ResetText = drift is null ? null : DriftReason(drift),
+                ResetText = drift is null || off ? null : DriftReason(drift),
+                Tweak = t, Time = b.LastApplied.LocalDateTime, RunId = b.RunId,
             });
         }
-        OnPropertyChanged(nameof(ChangesEmpty));
+        Changes.Show(records, _unreadableBackups.Select(u => new UnreadableRow(
+            u.TweakId is { } id && _services.Catalog.Get(id) is { } known ? Runner.Title(known) : System.IO.Path.GetFileName(u.File),
+            Loc.Instance[$"Changes_Unreadable{u.Why}"], u.File)).ToList());
+        Changes.ShowRunning(_search, _interrupted);
 
         var sr = _restoreEnabled;
         RestorePointText = sr switch { true => Loc.Instance["Rp_On"], false => Loc.Instance["Rp_Off"], _ => Loc.Instance["Rp_Unknown"] };
@@ -751,6 +766,29 @@ public sealed partial class MainViewModel
         foreach (var e in Log.Newest(e => e.Source == "change", 200))
             ChangeLog.Add(new LogLine(e.Time.ToString("HH:mm:ss"), ChangeLogText.Text(e, Loc.Instance.Language)));
         OnPropertyChanged(nameof(ChangeLogEmpty));
+    }
+
+    /// <summary>A search or a cut-off run is over without a change to the PC: only the banners follow.</summary>
+    internal void CardsChanged()
+    {
+        _interrupted = null;
+        BuildBanners();
+    }
+
+    /// <summary>
+    /// Opens a change's explanation in the details pane of the page that is shown. Its state is read for it alone, since a
+    /// change of another page (a service, a startup entry) is in no list of the scan.
+    /// </summary>
+    internal async Task ShowDetailsOfAsync(TweakDefinition t)
+    {
+        if (_state.Profiled.FirstOrDefault(p => p.Tweak.Id == t.Id) is { } p)
+        {
+            SelectedItem = PaneRow(p);
+            return;
+        }
+        var facts = _state.Facts;
+        var status = await Task.Run(() => _services.Engine.Detect(t, facts));
+        SelectedItem = new TweakItemViewModel(status, Loc.Instance.Language, _services.Engine, this);
     }
 
     private bool? SafeRestoreEnabled()
@@ -778,6 +816,61 @@ public sealed partial class MainViewModel
         BuildBanners();
     }
 
+    /// <summary>The samples count as applied, whatever this PC has.</summary>
+    private bool _changesDemo;
+
+    /// <summary>
+    /// Developer aid for screenshots: the Changes page with sample changes and a sample history, and with
+    /// <paramref name="kind"/> search, restart, cutoff, found, failed or interrupted in that state; details opens the first
+    /// change beside the list. Nothing is read or changed.
+    /// </summary>
+    public void PreviewChanges(string kind)
+    {
+        _changesDemo = true;
+        var now = _system.Now();
+        var sample = _services.Catalog.Tweaks.Where(t => t is { Hidden: false, Preview: false } && t.CanAffect.Count > 0).DistinctBy(t => t.CanAffect[0]).Concat(
+            _services.Catalog.Tweaks.Where(t => t is { Hidden: false, Preview: false } && t.CanAffect.Count == 0)).Take(18).ToList();
+        _backups = sample.Select((t, i) => new Optimizer.Core.Backup.TweakBackup
+        {
+            // Four single changes of today, a run of nine from yesterday, the rest older.
+            TweakId = t.Id, LastApplied = now.AddMinutes(-7 * (i + 1)).AddDays(i < 4 ? 0 : i < 13 ? -1 : -20), RunId = i is >= 4 and < 13 ? "sample" : null,
+            Entries = [new() { TargetKey = "sample", Description = "sample", Original = Optimizer.Core.Actions.StoredValue.Missing }],
+        }).ToList();
+        _backupTweaks = sample.ToDictionary(t => t.Id, t => (TweakDefinition?)t);
+        _otherChangeStates = new Dictionary<string, TweakState>();
+        _unreadableBackups = kind == "on" ? [new($@"{BackupFolder}\{sample[0].Id}.json.damaged", "damaged")] : [];
+        _interrupted = kind != "interrupted" ? null
+            : new InterruptedRun(RunKind.Apply, now.AddHours(-3), Planned(sample.Take(5)), Planned(sample.Skip(5).Take(4))) { HalfDone = Planned([sample[5]])[0] };
+        var phase = kind switch { "search" or "restart" or "cutoff" => SearchPhase.Halving, "found" => SearchPhase.Found, "failed" => SearchPhase.Ending, _ => (SearchPhase?)null };
+        var off = phase == SearchPhase.Halving ? 4 : 1;
+        _search = phase is not { } p ? null : new SearchState
+        {
+            Phase = p, Answered = 2, Switching = kind == "cutoff", LastStep = now.AddMinutes(-2),
+            Items = sample.Select((t, i) => new PausedChange
+            {
+                TweakId = t.Id, Group = i, On = i >= off, Restart = kind == "restart" && i == 0, Switched = i < off ? now.AddMinutes(-1) : null, WasInEffect = true,
+            }).ToList(),
+            Suspects = sample.Take(phase == SearchPhase.Halving ? 8 : 1).Select(t => t.Id).ToList(),
+            LeftOut = [new(sample[^1].Id, LeftOutReason.TakesMinutes), new(sample[^2].Id, LeftOutReason.NotInPlace)],
+            Failed = kind == "failed" ? new() { [sample[0].Id] = "Access is denied." } : [],
+        };
+        Changes.History.Preview(
+        [
+            .. sample.Take(9).Select(t => new Optimizer.Core.History.ChangeRecord { Tweak = t.Id, Run = "a", Time = now.AddDays(-1) }),
+            new Optimizer.Core.History.UndoRecord { Tweak = sample[0].Id, Run = "b", Time = now.AddHours(-2) },
+            new Optimizer.Core.History.ChangeRecord { Tweak = sample[1].Id, Run = "c", Time = now.AddDays(-3), Result = Optimizer.Core.History.HistoryResult.Failed, Error = "Access is denied." },
+            new Optimizer.Core.History.CleanupRecord { Areas = ["windowsTemp", "thumbnails", Optimizer.Core.History.OtherAreas.ComponentStore], Bytes = 3_400_000_000, Run = "d", Time = now.AddDays(-3) },
+            new Optimizer.Core.History.ReapplyRecord { Tweak = sample[2].Id, Run = "e", Source = Optimizer.Core.History.HistorySource.SignInTask, Time = now.AddDays(-9) },
+            new Optimizer.Core.History.QuickFixRecord { Fix = "Dns", Run = "f", Time = now.AddDays(-12) },
+            new Optimizer.Core.History.UpdatedRecord { From = "1.8.5", To = "2.0.0", Time = now.AddDays(-13) },
+        ]);
+        BuildChanges();
+        BuildBanners();
+        if (kind == "details") SelectedItem = PaneRow(_state.Profiled.First(p => p.Tweak.Id == sample[0].Id));
+
+        static List<PlannedChange> Planned(IEnumerable<TweakDefinition> tweaks) => tweaks.Select(t => new PlannedChange(t.Id)).ToList();
+    }
+
     /// <summary>
     /// What the Windows build means for the checks. An Insider build newer than the validated ones is one thing to the
     /// reader, so it is one banner, not two; the raw flighting values are in System info (Technical details), not here.
@@ -796,49 +889,61 @@ public sealed partial class MainViewModel
 
     private void BuildBanners()
     {
+        var shown = new List<Banner>();
+        if (Profile is not null) AddBanners(shown);
+        // The same ones stay as they are: a button in one of them keeps the keyboard focus.
+        if (shown.SequenceEqual(Banners)) return;
         Banners.Clear();
-        if (Profile is null) return;
+        foreach (var banner in shown) Banners.Add(banner);
+    }
+
+    private void AddBanners(List<Banner> shown)
+    {
         var lang = Loc.Instance.Language;
         // First start: how the app works, until the user dismisses it.
         if (!_settings.IntroSeen)
-            Banners.Add(new Banner(Loc.Instance["Intro_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissIntroCommand, ActionIcon = SymbolRegular.Checkmark20 });
+            shown.Add(new Banner(Loc.Instance["Intro_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissIntroCommand, ActionIcon = SymbolRegular.Checkmark20 });
         // After an update from 1.x: which pages moved, until the user closes it. Whoever has not read the first note yet reads that first.
         else if (!_settings.MovedPagesSeen)
-            Banners.Add(new Banner(Loc.Instance["Moved_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissMovedPagesCommand, ActionIcon = SymbolRegular.Checkmark20 });
+            shown.Add(new Banner(Loc.Instance["Moved_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissMovedPagesCommand, ActionIcon = SymbolRegular.Checkmark20 });
+        // A run that was cut off and a search that waits for an answer: both left the PC in between.
+        foreach (var banner in Changes.Banners()) shown.Add(banner);
         // What the sign-in task did meanwhile, once.
         if (_state.Reapplied is { } again)
-            Banners.Add(new Banner(VisitText.Reapplied(again, DateTimeOffset.Now, t => ChangeRunner.TitleOf(t, lang)), again.Failed.Count > 0)
+            shown.Add(new Banner(VisitText.Reapplied(again, DateTimeOffset.Now, t => ChangeRunner.TitleOf(t, lang)), again.Failed.Count > 0)
                 { ActionText = Loc.Instance["Drift_ShowChanges"], Action = OpenChangesCommand, ActionIcon = SymbolRegular.History20 });
         // Changes that went when the user set Windows back are apart from the reset ones: nothing offers to put them back in one go.
         var setBack = _state.Drift.Where(d => d.WindowsSetBack).ToList();
         if (setBack.Count > 0)
-            Banners.Add(new Banner(Loc.Instance.Format("Drift_BannerSetBack", setBack[0].Current, DriftNames(setBack)), false)
+            shown.Add(new Banner(Loc.Instance.Format("Drift_BannerSetBack", setBack[0].Current, DriftNames(setBack)), false)
                 { ActionText = Loc.Instance["Drift_ShowChanges"], Action = OpenChangesCommand, ActionIcon = SymbolRegular.History20 });
         var reset = _state.Drift.Where(d => !d.WindowsSetBack).ToList();
         if (reset.Count > 0)
         {
             var update = reset.FirstOrDefault(d => d.WindowsUpdatedSince);
             var text = update is not null ? Loc.Instance.Format("Drift_BannerUpdate", update.Current, DriftNames(reset)) : Loc.Instance.Format("Drift_BannerOther", DriftNames(reset));
-            Banners.Add(new Banner(text, true) { ActionText = Loc.Instance["Drift_ApplyAgain"], Action = ReapplyDriftCommand });
+            shown.Add(new Banner(text, true) { ActionText = Loc.Instance["Drift_ApplyAgain"], Action = ReapplyDriftCommand });
         }
         else if (_state.UpdateNotice is { } notice)
         {
-            Banners.Add(new Banner(Loc.Instance.Format("WinUpdated_AllGood", notice.Last, notice.Current, notice.Backups), false));
+            shown.Add(new Banner(Loc.Instance.Format("WinUpdated_AllGood", notice.Last, notice.Current, notice.Backups), false));
         }
         if (UpdateAvailable)
-            Banners.Add(CanUpdateInApp
+            shown.Add(CanUpdateInApp
                 ? new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Install"], Action = UpdateNowCommand, ActionIcon = SymbolRegular.ArrowDownload20 }
                 : new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Open"], Action = OpenReleasePageCommand, ActionIcon = SymbolRegular.Open20 });
-        if (_state.ProfileAutoSet) Banners.Add(new Banner(Loc.Instance.Format("Profile_AutoSet", ProfileName(_state.Usage)), false));
+        if (_state.ProfileAutoSet) shown.Add(new Banner(Loc.Instance.Format("Profile_AutoSet", ProfileName(_state.Usage)), false));
         var pending = _state.TweakStates.Concat(_state.DeviceStates).Count(s => s.State is TweakState.PendingRestart or TweakState.UndoPendingRestart);
-        if (pending > 0) Banners.Add(new Banner(Loc.Instance.Format("Banner_Restart", pending), true));
-        var os = Profile.Os;
+        if (pending > 0)
+            shown.Add(new Banner(Loc.Instance.Format("Banner_Restart", pending), true) { ActionText = Loc.Instance["Restart_Now"], Action = RestartWindowsCommand, ActionIcon = SymbolRegular.ArrowClockwise20 });
+        if (Runner.WaitForSignIn > 0) shown.Add(new Banner(Loc.Instance.Format("Banner_SignOut", Runner.WaitForSignIn), true));
+        var os = Profile!.Os;
         var gate = OsGate.Evaluate(os.Build, os.NativeArchitecture);
-        foreach (var banner in WindowsBanners(gate, os.FlightingActive, os.BuildString)) Banners.Add(banner);
-        if (Profile.Managed?.IsManaged == true) Banners.Add(new Banner(Loc.Instance["Banner_Managed"], true));
+        foreach (var banner in WindowsBanners(gate, os.FlightingActive, os.BuildString)) shown.Add(banner);
+        if (Profile.Managed?.IsManaged == true) shown.Add(new Banner(Loc.Instance["Banner_Managed"], true));
         if (Profile.Elevation is { } e)
         {
-            if (!e.IsElevated) Banners.Add(new Banner(Loc.Instance["Banner_NotElevated"], true));
+            if (!e.IsElevated) shown.Add(new Banner(Loc.Instance["Banner_NotElevated"], true));
             // The signed-in account Windows cannot look up: user settings go to the account the app runs as, and the banner says so.
             var account = e.Banner switch
             {
@@ -846,7 +951,7 @@ public sealed partial class MainViewModel
                 AccountBanner.UnresolvedUser => "Banner_UnresolvedUser",
                 _ => null,
             };
-            if (account is not null) Banners.Add(new Banner(Loc.Instance.Format(account, e.ProcessUser, e.SessionUser), true));
+            if (account is not null) shown.Add(new Banner(Loc.Instance.Format(account, e.ProcessUser, e.SessionUser), true));
         }
     }
 }

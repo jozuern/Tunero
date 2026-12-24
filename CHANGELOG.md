@@ -22,6 +22,9 @@
 - **Stability checks** for crashes and freezes: hardware errors, graphics card resets, drive errors, drivers Windows refuses to load and devices that do not work, read from Windows' own logs.
 - **Games page** with every installed game, its launcher and its drive, next to the NVIDIA settings and the profiles per game.
 - **Performance page** with the live readings, the frame rate benchmark and the throttle check; Health keeps the drives.
+- **Something is not working?** The Changes page shows which changes can affect the problem, or turns them off and narrows them down to the one it came with.
+- **History tab** on Changes: what Tunero did on this PC, by date and kind, with an export to CSV.
+- **A run cut off** by a crash or power loss is named at the next start; finish it, undo it or leave it.
 
 ### Changed
 
@@ -50,6 +53,8 @@
 - **DNS servers and the DNS test** moved to Tools, next to the network repairs.
 - **Dates** in results use the date format of your Windows.
 - **Details of a result** fit its state: a passed check no longer lists repair steps ("upgrade to 16 GB" with 32 GB installed), a note says what you can do, and a result that could not be read says how to get an answer.
+- **Changes** are grouped by run and day, with undo for a whole group, details and a search box, and backups that cannot be read are listed with the reason.
+- **Undo** says when a restart or a new sign-in is needed, and the restart notice has a Restart now button.
 
 ### Fixed
 

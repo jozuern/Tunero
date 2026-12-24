@@ -108,13 +108,24 @@ public sealed class PendingUndo
     /// <summary>Time of the undo; a boot after it means the restored values are in effect.</summary>
     public DateTimeOffset Since { get; init; } = DateTimeOffset.Now;
 
+    /// <summary>
+    /// Windows reads the restored values only when it starts, although they read as restored at once: the record counts until
+    /// then. False in records of 1.x, whose values show by themselves when they are in effect.
+    /// </summary>
+    public bool UntilBoot { get; init; }
+
     /// <summary>The restored entries: their originals are what the system will have after the restart.</summary>
     public List<BackupEntry> Entries { get; init; } = [];
 }
 
+public enum UnreadableWhy { Damaged, Locked, NewerVersion, NotOurs }
+
 /// <summary>A backup file whose originals cannot be read now, and why.</summary>
 public sealed record UnreadableBackup(string File, string Reason)
 {
+    /// <summary>The same as <see cref="Reason"/> for the window, which says it in its language.</summary>
+    public UnreadableWhy Why { get; init; }
+
     /// <summary>
     /// The tweak the file belongs to, from its name ("power.fastStartupOff.json.damaged"): its content cannot be asked. Ids
     /// with other characters end in a hash there and are not found in the catalog.
@@ -289,14 +300,14 @@ public sealed class BackupStore
         {
             if (!Trusted(file))
             {
-                unreadable.Add(new UnreadableBackup(file, "not owned by Administrators or SYSTEM, so it is not read"));
+                unreadable.Add(new UnreadableBackup(file, "not owned by Administrators or SYSTEM, so it is not read") { Why = UnreadableWhy.NotOurs });
                 continue;
             }
             var (backup, damaged) = TryRead(file);
             if (backup is { Format: > BackupFormat.Current })
             {
                 Log.Warn("backup", $"{file} was written by a newer version of the app (format {backup.Format}); it is left as it is");
-                unreadable.Add(new UnreadableBackup(file, $"written by a newer version of the app (format {backup.Format})"));
+                unreadable.Add(new UnreadableBackup(file, $"written by a newer version of the app (format {backup.Format})") { Why = UnreadableWhy.NewerVersion });
                 continue;
             }
             if (backup is not null && OfAnotherAccount(backup))
@@ -306,7 +317,7 @@ public sealed class BackupStore
             }
             else if (backup is not null && !list.Any(b => b.TweakId == backup.TweakId)) list.Add(backup);
             else if (damaged) unreadable.Add(new UnreadableBackup(Quarantine(file) ? file + DamagedSuffix : file, "damaged; it still holds the original values"));
-            else if (backup is null) unreadable.Add(new UnreadableBackup(file, "locked by another program"));
+            else if (backup is null) unreadable.Add(new UnreadableBackup(file, "locked by another program") { Why = UnreadableWhy.Locked });
         }
         // Damaged files moved aside earlier still hold originals that no undo can restore.
         foreach (var file in folders.SelectMany(f => Directory.EnumerateFiles(f, "*" + DamagedSuffix)))
@@ -482,6 +493,27 @@ public sealed class BackupStore
         var file = PendingUndoFile(tweakId);
         if (File.Exists(file)) File.Delete(file);
     }
+
+    // ---------------- what runs across a restart: the search for a cause, a run in progress ----------------
+
+    /// <summary>The account this store works for; null when none is known (tests, tools).</summary>
+    internal string? UserSid => _userSid;
+
+    /// <summary>
+    /// The content of a small state file beside the backups (<see cref="Tweaks.CulpritSearch"/>, <see cref="Tweaks.RunJournal"/>);
+    /// null when there is none, or when this app did not write it.
+    /// </summary>
+    internal string? ReadState(string name)
+    {
+        var file = Path.Combine(Root, name);
+        return File.Exists(file) && Trusted(file) ? File.ReadAllText(file) : null;
+    }
+
+    internal bool HasState(string name) => File.Exists(Path.Combine(Root, name));
+
+    internal void SaveState(string name, string json) => WriteDurably(Path.Combine(Root, name), json);
+
+    internal void ClearState(string name) => File.Delete(Path.Combine(Root, name));
 
     private bool Trusted(string file)
     {

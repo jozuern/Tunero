@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -15,20 +16,30 @@ namespace Optimizer.App.Views;
 /// </summary>
 internal static class RowFocus
 {
-    /// <summary>Where the keyboard focus was: the row's key and the type of the focused control.</summary>
-    public readonly record struct Mark(string Key, Type Part);
+    /// <summary>
+    /// Where the keyboard focus was: the row's key, the type of the focused control, and its AutomationId where a row has
+    /// several of a type (Details, Values and Undo of a change).
+    /// </summary>
+    public readonly record struct Mark(string Key, Type Part, string Id = "")
+    {
+        internal static Mark Of(string key, FrameworkElement focused) => new(key, focused.GetType(), IdOf(focused));
+
+        internal bool IsPart(FrameworkElement e) => e.GetType() == Part && IdOf(e) == Id;
+
+        private static string IdOf(FrameworkElement e) => System.Windows.Automation.AutomationProperties.GetAutomationId(e) ?? "";
+    }
 
     /// <summary>The row and part that has the keyboard focus inside <paramref name="scope"/>, if it is on a row.</summary>
     public static Mark? Capture(DependencyObject scope)
     {
         if (Keyboard.FocusedElement is not FrameworkElement focused || !IsWithin(focused, scope)) return null;
-        return KeyOf(focused.DataContext) is { } key ? new Mark(key, focused.GetType()) : null;
+        return KeyOf(focused.DataContext) is { } key ? Mark.Of(key, focused) : null;
     }
 
     /// <summary>Focuses the control of the same type on the row with the same key, when one is in view.</summary>
     public static bool Restore(DependencyObject scope, Mark mark)
     {
-        var target = Find(scope, e => e.GetType() == mark.Part && e.Focusable && e.IsVisible && KeyOf(e.DataContext) == mark.Key)
+        var target = Find(scope, e => mark.IsPart(e) && e.Focusable && e.IsVisible && KeyOf(e.DataContext) == mark.Key)
             ?? Find(scope, e => e is ClickCard && e.IsVisible && KeyOf(e.DataContext) == mark.Key);
         if (target is null) return false;
         target.BringIntoView();
@@ -45,7 +56,7 @@ internal static class RowFocus
         (Mark Mark, int Index)? last = null;
         list.GotKeyboardFocus += (_, e) =>
         {
-            if (e.NewFocus is FrameworkElement f && KeyOf(f.DataContext) is { } key) last = (new Mark(key, f.GetType()), list.Items.IndexOf(f.DataContext));
+            if (e.NewFocus is FrameworkElement f && KeyOf(f.DataContext) is { } key) last = (Mark.Of(key, f), list.Items.IndexOf(f.DataContext));
         };
         list.LostKeyboardFocus += (_, e) =>
         {
@@ -64,9 +75,35 @@ internal static class RowFocus
                 if (last is not { } was || !Orphaned(Keyboard.FocusedElement, list)) return;
                 var at = IndexAfter(list.Items.Cast<object>().Select(KeyOf).ToList(), was.Mark.Key, was.Index);
                 if (at < 0) return;
-                FocusRow(list, at, was.Mark.Part);
+                FocusRow(list, at, was.Mark);
             }, DispatcherPriority.Loaded);
         };
+    }
+
+    /// <summary>
+    /// For cards whose buttons are others after each step (the search for a cause): when the focused one is gone or was
+    /// turned off while the step ran, the focus goes to the first button the cards have after it.
+    /// </summary>
+    public static void KeepWithin(IReadOnlyList<FrameworkElement> cards)
+    {
+        var inside = false;
+        foreach (var card in cards)
+        {
+            card.GotKeyboardFocus += (_, _) => inside = true;
+            card.LostKeyboardFocus += (_, e) =>
+            {
+                if (!Orphaned(e.NewFocus, e.OldFocus as DependencyObject)) inside = cards.Any(c => e.NewFocus is DependencyObject to && IsWithin(to, c));
+            };
+        }
+        PropertyChangedEventManager.AddHandler(Services.ChangeGate.Instance, (_, _) =>
+        {
+            if (!inside || !Services.ChangeGate.Instance.CanChange) return;
+            cards[0].Dispatcher.BeginInvoke(() =>
+            {
+                if (!inside || !Orphaned(Keyboard.FocusedElement, cards[0])) return;
+                if (cards.FirstOrDefault(c => c.IsVisible) is { } card) card.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+            }, DispatcherPriority.Loaded);
+        }, nameof(Services.ChangeGate.CanChange));
     }
 
     /// <summary>
@@ -88,12 +125,12 @@ internal static class RowFocus
         focus is not DependencyObject now || now is UIElement { IsVisible: false } || element is not null && !ReferenceEquals(now, element) && IsWithin(element, now);
 
     /// <summary>Scrolls to the row (the list creates only the rows in view) and focuses its control of the type, else its first one.</summary>
-    private static void FocusRow(ItemsControl list, int index, Type part)
+    private static void FocusRow(ItemsControl list, int index, Mark mark)
     {
         if (Panel(list) is { } panel) panel.BringIndexIntoViewPublic(index);
         list.UpdateLayout();
         if (list.ItemContainerGenerator.ContainerFromIndex(index) is not FrameworkElement row) return;
-        var target = Find(row, e => e.GetType() == part && e.Focusable && e.IsVisible && e.IsEnabled);
+        var target = Find(row, e => mark.IsPart(e) && e.Focusable && e.IsVisible && e.IsEnabled);
         if (target is not null) target.Focus();
         else row.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
     }
@@ -115,6 +152,9 @@ internal static class RowFocus
         TweakGroupRow g => "group:" + g.Key,
         ServiceRowVm s => "service:" + s.Name,
         StartupRow r => "startup:" + r.Entry.Key,
+        ChangeRecordItem c => "change:" + c.TweakId,
+        ChangeGroupRow g => "changes:" + g.Key,
+        UnreadableRow u => "backup:" + u.File,
         _ => null,
     };
 

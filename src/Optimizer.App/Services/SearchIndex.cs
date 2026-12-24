@@ -101,6 +101,8 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Tool, "Changes", "Changes_RestorePoints", null, ["restore point", "system restore", "wiederherstellungspunkt", "systemwiederherstellung"]),
             (SearchKind.Tool, "Changes", "Changes_Transfer", "Changes_TransferText", ["export", "import", "backup settings", "other pc", "anderer pc", "anderen pc"]),
             (SearchKind.Tool, "Changes", "Changes_UndoAll", null, ["revert", "restore defaults", "undo everything", "undo", "zurücksetzen", "rückgängig", "wiederherstellen"]),
+            (SearchKind.Tool, "Changes", "Culprit_Title", "Culprit_Hint", ["not working", "broken", "stopped working", "problem after tweak", "find the cause", "geht nicht", "geht nicht mehr", "kaputt", "problem nach tweak", "ursache finden"]),
+            (SearchKind.Tool, "Changes", "Past_Title", "Past_Hint", ["change history", "log", "what did tunero change", "export history", "protokoll", "was hat tunero geändert", "verlauf exportieren"]),
             (SearchKind.Setting, "Settings", "Settings_Language", null, ["deutsch", "english", "sprache"]),
             (SearchKind.Setting, "Settings", "Settings_Theme", null, ["dark mode", "light mode", "dunkel", "hell", "design"]),
             (SearchKind.Setting, "Settings", "Settings_TextSize", "Settings_TextSizeHint", ["text size", "font size", "bigger text", "scaling", "textgröße", "schriftgröße", "schrift größer", "skalierung"]),

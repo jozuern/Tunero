@@ -56,6 +56,7 @@ public partial class App
         if (args.Value("--select") is { } id)
             vm.SelectedItem = vm.Findings.Concat(vm.AdvisorItems).Append(vm.GameAccess).FirstOrDefault(i => i?.Finding.Id == id);
         if (args.Value("--preview-drift") is { } drift) vm.PreviewDrift(setBack: drift == "setback");
+        if (args.Value("--changes-demo") is { } changes) vm.PreviewChanges(changes);
         if (Version.TryParse(args.Value("--update-shot"), out var newer)) vm.PreviewUpdateFound(newer);
         // The setup screen, or (card) Settings' Install entry, which the Debug exe would not offer (not elevated, not signed).
         if (args.Value("--setup-shot") is { } setupShot)

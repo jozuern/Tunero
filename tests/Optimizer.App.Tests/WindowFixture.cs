@@ -46,6 +46,7 @@ internal sealed class WindowFixture : IDisposable
             CleanMediaLeftovers = _ => Task.CompletedTask,
             Say = text => Said.Add(text ?? ""),
             Now = () => Now,
+            Restart = () => Restarts++,
         });
     }
 
@@ -61,6 +62,9 @@ internal sealed class WindowFixture : IDisposable
     public List<string> Said { get; } = [];
 
     public List<string> Links { get; } = [];
+
+    /// <summary>How often the window restarted the PC.</summary>
+    public int Restarts { get; private set; }
 
     /// <summary>The window's clock.</summary>
     public DateTime Now { get; set; } = new(2026, 12, 23, 18, 0, 0);

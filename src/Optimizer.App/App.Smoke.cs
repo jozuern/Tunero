@@ -410,6 +410,20 @@ public partial class App
             await Settled();
             vm.SetupShown = false;
         });
+        foreach (var state in new[] { "on", "search", "restart", "cutoff", "found", "failed", "interrupted" })
+            await StepAsync($"changes demo {state}", async () =>
+            {
+                vm.PreviewChanges(state);
+                vm.CurrentPage = Page.Changes;
+                for (var tab = 0; tab < ChangesViewModel.TabCount; tab++)
+                {
+                    vm.ChangesTab = tab;
+                    await SmokeViewAsync(window, PageRegistry.Of(Page.Changes));
+                }
+                vm.Changes.Problem = vm.Changes.Symptoms[1];
+                await Settled();
+                vm.Changes.Problem = vm.Changes.Symptoms[0];
+            });
         await StepAsync("notices", async () =>
         {
             vm.CurrentPage = Page.Overview;

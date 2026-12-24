@@ -51,6 +51,9 @@ public sealed partial class MainViewModel
     [ObservableProperty] private int _appsTab;
     [ObservableProperty] private int _toolsTab;
     [ObservableProperty] private int _gamesTab;
+    [ObservableProperty] private int _changesTab;
+
+    partial void OnChangesTabChanged(int value) => Changes.History.Reread();
 
     [ObservableProperty] private string _globalSearch = "";
     [ObservableProperty] private bool _searchResultsOpen;

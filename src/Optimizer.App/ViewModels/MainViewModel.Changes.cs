@@ -283,7 +283,7 @@ public sealed partial class MainViewModel
     [RelayCommand(CanExecute = nameof(CanChange))]
     private async Task UndoRecordAsync(string tweakId)
     {
-        if (ResolveTweak(tweakId) is { } t) await Runner.UndoAsync(t);
+        if (ResolveTweak(tweakId) is { } t) await Runner.UndoAsync(t, sayLeft: true);
         else ShowResult(Loc.Instance.Format("Result_Error", tweakId), Wpf.Ui.Controls.InfoBarSeverity.Error);
     }
 
@@ -435,6 +435,13 @@ public sealed partial class MainViewModel
     // scan or a change, not on every rebuild (filter, language, theme, profile).
     private IReadOnlyList<Optimizer.Core.Backup.TweakBackup> _backups = [];
     private bool? _restoreEnabled;
+    private IReadOnlyList<Optimizer.Core.Backup.UnreadableBackup> _unreadableBackups = [];
+
+    // The search for a cause that runs, and the last run when a crash or a power cut stopped it (asked for once, before the
+    // window makes a change of its own).
+    private SearchState? _search;
+    private InterruptedRun? _interrupted;
+    private bool _askedForInterrupted;
 
     // The definitions of the backups, resolved with them in the background (a definition stored with a backup would
     // otherwise be read from its file again on the UI thread at every rebuild).
@@ -444,20 +451,31 @@ public sealed partial class MainViewModel
     // so their Changes rows show On or Off like the others.
     private IReadOnlyDictionary<string, TweakState> _otherChangeStates = new Dictionary<string, TweakState>();
 
-    private async Task RefreshChangesStateAsync()
+    internal async Task RefreshChangesStateAsync()
     {
         var store = _services.Store;
         var engine = _services.Engine;
         var facts = _state.Facts;
         var known = _state.TweakStates.Concat(_state.DeviceStates).Select(s => s.Tweak.Id).ToHashSet(StringComparer.Ordinal);
+        // A developer run only looks: the note of a cut-off run stays for the window that can act on it.
+        var askForRun = !_askedForInterrupted && _recordsScans;
+        _askedForInterrupted = true;
+        InterruptedRun? cutOff = null;
         (_backups, _restoreEnabled, _otherChangeStates, _backupTweaks) = await Task.Run(() =>
         {
-            var backups = store.All();
+            if (askForRun) cutOff = _services.Session.InterruptedRun();
+            _search = CulpritSearch.Load(store);
+            var read = store.ReadAll();
+            _unreadableBackups = read.Unreadable;
+            var backups = read.Own;
             var tweaks = backups.ToDictionary(b => b.TweakId, b => engine.Resolve(b), StringComparer.Ordinal);
             return (backups, SafeRestoreEnabled(), OtherChangeStates(tweaks, engine, backups, known, facts), (IReadOnlyDictionary<string, TweakDefinition?>)tweaks);
         });
+        if (askForRun) _interrupted = cutOff;
         BuildChanges();
+        BuildBanners();
         ShowMadeByApp();
+        Changes.History.Reread();
     }
 
     private static IReadOnlyDictionary<string, TweakState> OtherChangeStates(IReadOnlyDictionary<string, TweakDefinition?> tweaks,

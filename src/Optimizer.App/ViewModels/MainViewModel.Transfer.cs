@@ -57,7 +57,7 @@ public sealed partial class MainViewModel
             var text = ChangeTransfer.Serialize(file);
             await Task.Run(() => SafeDelete.WriteReplacing(path, text));
             Log.Info("transfer", "exported", new { tweaks = file.Tweaks.Count, priorities = file.Priorities.Count, apps = file.Apps?.Count, services = file.Services?.Count, startup = file.Startup?.Count, pcSpecific });
-            ShowResult(Loc.Instance.Format("Transfer_Exported", file.Count, Path.GetFileName(path), pcSpecific), InfoBarSeverity.Success);
+            ShowResult($"{Loc.Instance.Format("Transfer_Exported", file.Count, Path.GetFileName(path), pcSpecific)} {WhereToKeep(path)}", InfoBarSeverity.Success);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -65,6 +65,16 @@ public sealed partial class MainViewModel
             ShowResult(ex is LinkedFolderException linked ? Loc.Instance.Format("Export_LinkedFolder", linked.Folder) : Loc.Instance.Format("Result_Error", ex.Message),
                 InfoBarSeverity.Error);
         }
+    }
+
+    /// <summary>The file is for the time after a reinstall, which starts with an empty Windows drive: said while it can still be copied.</summary>
+    internal static string WhereToKeep(string path)
+    {
+        var root = Path.GetPathRoot(Path.GetFullPath(path)) ?? "";
+        var windows = Path.GetPathRoot(Environment.SystemDirectory);
+        return root.Equals(windows, StringComparison.OrdinalIgnoreCase) || root.Length == 0
+            ? Loc.Instance["Transfer_KeepWindowsDrive"]
+            : Loc.Instance.Format("Transfer_KeepOther", root.TrimEnd('\\'));
     }
 
     [RelayCommand(CanExecute = nameof(CanChange))]

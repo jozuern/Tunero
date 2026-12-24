@@ -155,12 +155,29 @@ public sealed record ChangeRecordItem(string TweakId, string Title, string When,
 
     public bool IsReset => ResetText is not null;
 
+    /// <summary>The definition, for the search box and the details; null for a change this version does not know.</summary>
+    public Optimizer.Core.Tweaks.TweakDefinition? Tweak { get; init; }
+
+    /// <summary>When it was applied last, and in which run (null in backups of 1.x).</summary>
+    public DateTime Time { get; init; }
+    public string? RunId { get; init; }
+
+    public IReadOnlyList<Optimizer.Core.Tweaks.Symptom> CanAffect => Tweak?.CanAffect ?? [];
+
+    /// <summary>"You may notice it here: Picture or display"; null for a change nobody notices.</summary>
+    public string? NoticeText => CanAffect.Count == 0 ? null
+        : Loc.Instance.Format("Changes_Notice", string.Join("; ", CanAffect.Select(s => Labels.Current.Get(Loc.Instance.Language, $"symptom.{s}"))));
+
+    public bool HasDetails => Tweak is not null;
+
     /// <summary>What a screen reader says for the row's buttons ("Undo Show file extensions").</summary>
     public string UndoLabel => Loc.Instance.Format("Changes_UndoName", Title);
 
     public string ReapplyLabel => Loc.Instance.Format("Changes_ApplyAgainName", Title);
 
     public string ValuesLabel => Loc.Instance.Format("Changes_ValuesName", Title);
+
+    public string DetailsLabel => Loc.Instance.Format("Common_DetailsName", Title);
 
     /// <summary>The row's line, the state first: "On, 16.12.2026 20:14, values: 9" ("Values: 9 On" read as nine values that are on).</summary>
     public string MetaText => string.Join(", ", new[] { StateText, When, Details }.Where(x => x.Length > 0));

@@ -58,6 +58,9 @@ internal sealed record WindowSystem
 
     public required Func<DateTime> Now { get; init; }
 
+    /// <summary>Restarts Windows, which asks each program to close first.</summary>
+    public required Action Restart { get; init; }
+
     /// <summary>The real system. Reads only where this process runs from; everything else is read when it is asked for.</summary>
     public static WindowSystem ForThisPc(AppServices services)
     {
@@ -79,6 +82,7 @@ internal sealed record WindowSystem
             CleanMediaLeftovers = ct => InstallMediaSystem.CleanLeftoversAsync(ct),
             Say = Announcer.Say,
             Now = () => DateTime.Now,
+            Restart = () => Optimizer.Core.Platform.ProcessLauncher.StartDetached(Optimizer.Core.Platform.ProcessLauncher.Info("shutdown.exe", "/r /t 0")),
         };
     }
 }

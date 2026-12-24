@@ -87,6 +87,9 @@ internal static class VisitText
         ? Loc.Instance.Format("Findings_ShownAgain", Day(at.LocalDateTime, now.LocalDateTime))
         : Loc.Instance["Findings_ShownAgainUndated"];
 
+    /// <summary><see cref="When"/> or <see cref="Day"/> at the start of a line.</summary>
+    public static string Capitalized(string text) => text.Length == 0 ? text : char.ToUpper(text[0], System.Globalization.CultureInfo.CurrentCulture) + text[1..];
+
     /// <summary>"today at 16:06", "yesterday at 09:12", "on December 3 at 16:06".</summary>
     public static string When(DateTime time, DateTime now)
     {

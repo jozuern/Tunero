@@ -44,7 +44,8 @@ public sealed class HistoryPagesTests : IDisposable
         var runs = HistoryRuns.From(Records);
         Assert.Equal(2, runs.Count);
         Assert.Equal(["test.a", "test.b", "test.c"], runs[1].Records.OfType<ChangeRecord>().Select(r => r.Tweak).Where(t => t.StartsWith("test.", StringComparison.Ordinal)));
-        Assert.Equal(["test.a", "test.b"], runs[0].Records.Cast<UndoRecord>().Select(r => r.Tweak));
+        // The newest first, as Undo all does.
+        Assert.Equal(["test.b", "test.a"], runs[0].Records.Cast<UndoRecord>().Select(r => r.Tweak));
         Assert.All(runs, r => Assert.Equal(HistorySource.Window, r.Source));
         // A cancelled confirmation leaves nothing.
         _fx.Dialogs.ConfirmApplyResult = null;
