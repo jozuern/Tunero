@@ -35,7 +35,7 @@
       "except": ["A.xmp"],
       "text": {
         "en": "A speed profile stored on the memory modules. You turn it on in the BIOS; without it, memory runs at a slower standard speed.",
-        "de": "Ein Tempoprofil, das auf den RAM-Modulen gespeichert ist. Du schaltest es im BIOS ein. Ohne das Profil läuft der RAM mit einem langsameren Standardtempo."
+        "de": "Ein Profil mit höherem Tempo, das auf den RAM-Modulen gespeichert ist. Du schaltest es im BIOS ein. Ohne das Profil läuft der RAM mit einem langsameren Standardtempo."
       }
     },
     {

@@ -117,7 +117,7 @@
       "title": {"en": "The PC is slow in daily use", "de": "Der PC ist im Alltag langsam"},
       "sentence": {
         "en": "Programs open slowly, and windows react late or hang.",
-        "de": "Programme öffnen langsam, und Fenster reagieren spät oder hängen."
+        "de": "Programme öffnen sich langsam, und Fenster reagieren spät oder hängen."
       },
       "keywords": ["pc slow", "slow", "pc hangs", "make pc faster", "pc langsam", "langsam", "pc hängt", "pc schneller machen", "laggy pc"],
       "steps": [
@@ -240,7 +240,7 @@
       "title": {"en": "The battery empties fast", "de": "Der Akku ist schnell leer"},
       "sentence": {
         "en": "The laptop runs for a shorter time on battery than it used to, or than you need.",
-        "de": "Der Laptop hält im Akkubetrieb kürzer durch als früher oder als du es brauchst."
+        "de": "Der Laptop läuft im Akkubetrieb kürzer als früher oder kürzer, als du es brauchst."
       },
       "keywords": ["battery life", "battery drains", "battery drains fast", "battery empty fast", "akkulaufzeit", "akku schnell leer", "akku hält nicht lange"],
       "steps": [

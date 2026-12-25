@@ -168,7 +168,7 @@
       "title": { "en": "NVIDIA Low Latency Mode: Ultra", "de": "NVIDIA-Modus für niedrige Latenz: Ultra" },
       "reason": {
         "en": "The driver setting behind Ultra is not in NVIDIA's public list of driver settings (NvApiDriverSettings.h), so Tunero does not write it. Choose Ultra in the NVIDIA App (in older drivers: the NVIDIA Control Panel), or turn on Reflex in games that have it.",
-        "de": "Die Treibereinstellung hinter Ultra steht nicht in NVIDIAs öffentlicher Liste (NvApiDriverSettings.h), deshalb schreibt Tunero sie nicht. Wähle Ultra in der NVIDIA App (früher: NVIDIA-Systemsteuerung) oder schalte Reflex in Spielen ein, die es haben."
+        "de": "Die Treibereinstellung hinter Ultra steht nicht in NVIDIAs öffentlicher Liste (NvApiDriverSettings.h), deshalb schreibt Tunero sie nicht. Wähle Ultra in der NVIDIA App (ältere Treiber: NVIDIA-Systemsteuerung) oder schalte Reflex in Spielen ein, die es haben."
       },
       "keywords": ["ultra low latency", "low latency ultra", "niedrige latenz ultra"]
     },
@@ -308,7 +308,7 @@
       "title": { "en": "Text and image generation for apps off", "de": "Text- und Bildgenerierung für Apps aus" },
       "reason": {
         "en": "Writing the value behind the Settings switch does not turn it off, and we have not tested yet whether the policy in the newest Windows does. Turn it off in Settings > Privacy & security > Text and image generation.",
-        "de": "Den Wert hinter dem Schalter in den Einstellungen zu schreiben schaltet ihn nicht ab, und ob die Richtlinie im neuesten Windows wirkt, haben wir noch nicht getestet. Schalte es unter Einstellungen > Datenschutz und Sicherheit > Text- und Bildgenerierung ab."
+        "de": "Den Wert hinter dem Schalter in den Einstellungen zu ändern reicht nicht, und ob die Richtlinie im neuesten Windows wirkt, haben wir noch nicht getestet. Schalte die Funktion unter Einstellungen > Datenschutz und Sicherheit > Text- und Bildgenerierung ab."
       },
       "keywords": ["text and image generation", "systemaimodels", "generative ai", "ai models", "bildgenerierung"]
     },
@@ -338,7 +338,7 @@
       "title": { "en": "Fixed processor cores per game (affinity)", "de": "Feste Prozessorkerne pro Spiel (Affinität)" },
       "reason": {
         "en": "Microsoft says it is usually better to let Windows choose the core: a program tied to certain cores can get less processor time. Windows also has no lasting setting for it, only for one launch or with a program or script in the background.",
-        "de": "Laut Microsoft wählt meistens besser Windows den Kern: Ein Programm mit festen Kernen kann weniger CPU-Zeit bekommen. Eine dauerhafte Einstellung hat Windows dafür auch nicht, es geht nur pro Start oder mit einem Programm oder Skript im Hintergrund."
+        "de": "Laut Microsoft überlässt du die Wahl meist besser Windows: Ein Programm mit festen Kernen kann weniger CPU-Zeit bekommen. Eine dauerhafte Einstellung hat Windows dafür auch nicht, es geht nur pro Start oder mit einem Programm oder Skript im Hintergrund."
       },
       "keywords": ["affinity", "affinität", "cpu affinity", "processor affinity", "kerne zuweisen", "affinity script", "start /affinity", "core 0", "cpu 0", "affinitätsmaske", "zugehörigkeit festlegen"]
     },
@@ -458,7 +458,7 @@
       "title": { "en": "Smart App Control off", "de": "Smart App Control aus" },
       "reason": {
         "en": "It blocks malicious and unknown unsigned programs. If it blocks a program you trust, you can turn it off yourself in Windows Security > App & browser control. With current updates you can also turn it back on there without reinstalling Windows.",
-        "de": "Es blockiert schädliche und unbekannte Programme ohne Signatur. Trifft es ein Programm, dem du vertraust, kannst du es unter Windows-Sicherheit > App- und Browsersteuerung selbst ausschalten, mit aktuellen Updates dort auch wieder einschalten."
+        "de": "Es blockiert schädliche und unbekannte Programme ohne Signatur. Trifft es eins, dem du vertraust, schalte Smart App Control unter Windows-Sicherheit > App- und Browsersteuerung selbst aus. Mit aktuellen Updates geht es dort auch ohne Neuinstallation wieder an."
       },
       "keywords": ["smart app control", "smartappcontrol", "sac", "verifiedandreputablepolicystate", "app blocked", "app blockiert", "intelligente app-steuerung"]
     },
@@ -468,7 +468,7 @@
       "title": { "en": "Block telemetry through the hosts file or firewall", "de": "Telemetrie über hosts-Datei oder Firewall blockieren" },
       "reason": {
         "en": "Microsoft does not support the hosts file for this. Defender treats entries for certain Microsoft addresses as tampering and resets the file. Blocked addresses can also break sign-in, the Store or updates. Use the tweak Telemetry to minimum instead.",
-        "de": "Microsoft unterstützt die hosts-Datei dafür nicht, und Defender setzt sie bei Einträgen für bestimmte Microsoft-Adressen zurück. Blockierte Adressen können Anmeldung, Store oder Updates stören. Nimm stattdessen den Tweak Telemetrie auf Minimum."
+        "de": "Microsoft unterstützt die hosts-Datei dafür nicht, und Defender setzt sie bei Einträgen für bestimmte Microsoft-Adressen zurück. Blockierte Adressen können Anmeldung, Store oder Updates stören. Nimm stattdessen den Tweak „Telemetrie auf Minimum“."
       },
       "keywords": ["hosts file", "hosts", "hosts-datei", "block microsoft servers", "telemetry blocker", "firewall rules telemetry", "telemetrie blockieren", "microsoft server blockieren", "hostsfilehijack"]
     },
@@ -488,7 +488,7 @@
       "title": { "en": "GDID (Global Device Identifier) off", "de": "GDID (Global Device Identifier) aus" },
       "reason": {
         "en": "Windows has no switch for this device number. Scripts that block it are expected to break sign-in with a Microsoft account, the Store and Xbox. What you can do is send less diagnostic data, with the tweak Telemetry to minimum.",
-        "de": "Windows hat für diese Gerätenummer keinen Schalter. Skripte, die sie blockieren, stören voraussichtlich die Anmeldung mit dem Microsoft-Konto, den Store und Xbox. Du kannst aber weniger Diagnosedaten senden, mit dem Tweak Telemetrie auf Minimum."
+        "de": "Windows hat für diese Gerätenummer keinen Schalter. Skripte, die sie blockieren, stören voraussichtlich die Anmeldung mit dem Microsoft-Konto, den Store und Xbox. Du kannst aber weniger Diagnosedaten senden, mit dem Tweak „Telemetrie auf Minimum“."
       },
       "keywords": ["gdid", "global device identifier", "global device id", "device id", "degdid", "windows tracker", "tracking", "gerätekennung", "geräte-id"]
     },
@@ -518,7 +518,7 @@
       "title": { "en": "Hidden Windows features (ViVeTool numbers)", "de": "Versteckte Windows-Funktionen (ViVeTool-Nummern)" },
       "reason": {
         "en": "ViVeTool changes the switches Microsoft uses to try out features on some PCs first. What is behind a number can be unfinished and can change with an update. Settings > Windows Update has a switch to get new features early.",
-        "de": "ViVeTool ändert die Schalter, mit denen Microsoft Funktionen erst auf einem Teil der PCs testet. Was hinter einer Nummer steckt, kann unfertig sein und sich ändern. Für neue Funktionen gibt es einen Schalter unter Einstellungen > Windows Update."
+        "de": "ViVeTool ändert die Schalter, mit denen Microsoft Funktionen erst auf einem Teil der PCs testet. Was hinter einer Nummer steckt, kann unfertig sein und sich ändern. Neue Funktionen bekommst du früher über den Schalter unter Einstellungen > Windows Update."
       },
       "keywords": ["vivetool", "vive tool", "feature id", "feature flags", "hidden features", "velocity", "featuremanagement", "versteckte funktionen", "feature nummer"]
     },
@@ -578,7 +578,7 @@
       "title": { "en": "Crash reports off for more speed", "de": "Absturzberichte aus für mehr Tempo" },
       "reason": {
         "en": "Windows creates these reports when a program crashes or stops responding, not while a game runs normally. Turning them off is a privacy choice. Tunero offers it as the tweak Windows Error Reporting off.",
-        "de": "Windows erstellt diese Berichte, wenn ein Programm abstürzt oder nicht mehr reagiert, nicht während ein Spiel normal läuft. Sie abzuschalten ist eine Frage der Privatsphäre. Tunero bietet das als Tweak Windows-Fehlerberichterstattung aus an."
+        "de": "Windows erstellt diese Berichte, wenn ein Programm abstürzt oder nicht mehr reagiert, nicht während ein Spiel normal läuft. Sie abzuschalten ist eine Frage der Privatsphäre. Tunero bietet das als Tweak „Windows-Fehlerberichterstattung aus“ an."
       },
       "keywords": ["wersvc", "werfault", "wer service", "crash reports", "absturzberichte", "fehlerberichte leistung"]
     },
@@ -588,7 +588,7 @@
       "title": { "en": "MTU, TTL and other network booster values", "de": "MTU, TTL und andere Netzwerk-Booster-Werte" },
       "reason": {
         "en": "Windows finds the right packet size itself. TTL only limits how many routers a packet may pass, so it does not lower your ping. Many of these values come from a Microsoft list for Windows XP, and even that warns that changing them can cost performance.",
-        "de": "Windows findet die passende Paketgröße selbst. TTL begrenzt nur, über wie viele Router ein Paket laufen darf, und senkt deinen Ping nicht. Viele dieser Werte stammen aus einer Liste für Windows XP, und schon die warnt vor Leistungsverlust."
+        "de": "Windows findet die passende Paketgröße selbst. TTL begrenzt nur, über wie viele Router ein Paket laufen darf, und senkt deinen Ping nicht. Viele dieser Werte stammen aus einer Microsoft-Liste für Windows XP, und schon die warnt vor Leistungsverlust."
       },
       "keywords": ["mtu", "ttl", "defaultttl", "enablepmtudiscovery", "tcpwindowsize", "tcp optimizer", "network booster", "internet booster", "packet size", "paketgröße", "internet schneller"]
     },
@@ -638,7 +638,7 @@
       "title": { "en": "Page file off", "de": "Auslagerungsdatei aus" },
       "reason": {
         "en": "Without a page file, programs can reserve less memory in total. When that limit is reached, Windows and games can freeze or crash, even with a lot of RAM. The tweak Page file managed by Windows sets it back.",
-        "de": "Ohne Auslagerungsdatei können Programme zusammen weniger Speicher reservieren. Ist diese Grenze erreicht, können Windows und Spiele einfrieren oder abstürzen, auch mit viel RAM. Der Tweak Auslagerungsdatei von Windows verwalten lassen stellt sie zurück."
+        "de": "Ohne Auslagerungsdatei können Programme zusammen weniger Speicher reservieren. Ist diese Grenze erreicht, können Windows und Spiele einfrieren oder abstürzen, auch mit viel RAM. Der Tweak „Auslagerungsdatei von Windows verwalten lassen“ macht das rückgängig."
       },
       "keywords": ["pagefile", "page file", "paging file", "pagefile.sys", "virtual memory", "no pagefile", "auslagerungsdatei", "virtueller arbeitsspeicher", "swap"]
     },
