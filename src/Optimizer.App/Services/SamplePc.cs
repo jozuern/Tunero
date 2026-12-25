@@ -1,26 +1,16 @@
-using Optimizer.Core.Findings;
 using Optimizer.Core.Hardware;
 using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.Platform;
-using Optimizer.Core.Tools;
-using Optimizer.Core.Tweaks;
 
-namespace Optimizer.App.ViewModels;
+namespace Optimizer.App.Services;
 
 /// <summary>
 /// Developer aid (--results-demo with --screenshot): this PC's scan, with the parts replaced that need a visit to the BIOS,
 /// and the real checks run on that. A picture of the Overview then shows results a well set up PC does not have.
 /// </summary>
-internal sealed class SamplePcScan(IScanSource source) : IScanSource
+internal static class SamplePc
 {
-    public async Task<ScanResult> RunAsync(IProgress<string>? progress, HardwareProfile? previous, IReadOnlyList<ProcessCpu>? lastSample, StaleParts stale)
-    {
-        var scan = await source.RunAsync(progress, previous, lastSample, stale);
-        var (profile, findings) = source.WithSample(Change(scan.Profile), null);
-        return new ScanResult(profile, findings, null) { Late = LateHardware.With(scan.Late, Change) };
-    }
-
-    internal static HardwareProfile Change(HardwareProfile p) => p with
+    internal static HardwareProfile Of(HardwareProfile p) => p with
     {
         Cpu = p.Cpu is { } cpu ? cpu with { Name = "AMD Ryzen 7 7700X 8-Core Processor", Vendor = Vendor.Amd, Family = 0x19, Model = 0x61, Socket = "AM5" } : null,
         Memory = new MemoryInfo(32L << 30,
@@ -37,12 +27,4 @@ internal sealed class SamplePcScan(IScanSource source) : IScanSource
         } : null,
         Extras = p.Extras is { } extras ? extras with { Virtualization = new VirtualizationInfo(false, true, false) } : null,
     };
-
-    public (HardwareProfile Profile, IReadOnlyList<Finding> Findings) WithSample(HardwareProfile scanned, IReadOnlyList<ProcessCpu>? sample) => source.WithSample(scanned, sample);
-
-    public Facts BuildFacts(HardwareProfile profile, IReadOnlyList<Finding> findings, IReadOnlySet<string> ignoredResults) => source.BuildFacts(profile, findings, ignoredResults);
-
-    public TweakRead ReadStates(HardwareProfile profile, IReadOnlyList<Finding> findings, IReadOnlySet<string> ignoredResults) => source.ReadStates(profile, findings, ignoredResults);
-
-    public string WindowsBuild => source.WindowsBuild;
 }

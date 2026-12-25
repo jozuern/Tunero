@@ -244,9 +244,9 @@ public partial class App : Application
         var developerRun = args.Value("--screenshot") is not null || args.Value("--perf") is not null || args.Value("--smoke") is not null;
         var system = WindowSystem.ForThisPc(services, _settings);
         // Only for a picture: the results of a made-up PC next to buttons that change this one would be a trap.
-        if (args.Has("--results-demo") && args.Value("--screenshot") is not null) system = system with { Scan = new SamplePcScan(system.Scan) };
+        if (args.Has("--results-demo") && args.Value("--screenshot") is not null) system = system with { Scan = new SampleScan(system.Scan, SamplePc.Of) };
         // Developer aid: Health and System info of a made-up older laptop. Only for pictures and test runs, which change nothing.
-        if (developerRun && args.Has("--laptop-demo")) system = system with { Scan = new DemoLaptop(system.Scan) };
+        if (developerRun && args.Has("--laptop-demo")) system = system with { Scan = new SampleScan(system.Scan, pc => DemoLaptop.Of(pc, DateTime.UtcNow)) };
         if (args.Value("--overview-demo") is { } overviewDemo && args.Value("--screenshot") is not null) system = system with { Scan = new OverviewDemoScan(system.Scan, overviewDemo) };
         var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder), system, recordScans: !developerRun) { ProfileOverride = args.Value("--profile") };
         _vm = vm;

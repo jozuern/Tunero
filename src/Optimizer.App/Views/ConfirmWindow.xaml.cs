@@ -17,7 +17,8 @@ public partial class ConfirmWindow : FluentWindow
     /// columns.
     /// </summary>
     /// <param name="Kept">A setting the change takes along: After is its value, in the same type as Before, and not the words "Already set".</param>
-    private sealed record Row(string Target, string Before, string After, bool Unchanged, bool ListOnly = false, bool Kept = false)
+    /// <param name="InWords">The target has a name (<see cref="ChangeLine.Label"/>) and is no path: the row uses the font of the texts.</param>
+    private sealed record Row(string Target, string Before, string After, bool Unchanged, bool InWords, bool ListOnly = false, bool Kept = false)
     {
         public bool SaysAlreadySet => Unchanged && !Kept;
         public int AfterColumn => ListOnly ? 1 : 2;
@@ -61,7 +62,7 @@ public partial class ConfirmWindow : FluentWindow
         ChangeList.ItemsSource = rows;
         if (ListsChoicesOnly(request))
         {
-            ChangeList.ItemsSource = rows = rows.Select(r => r with { ListOnly = true }).ToList();
+            ChangeList.ItemsSource = rows = rows.Select(r => r with { ListOnly = true, InWords = true }).ToList();
             ColumnHeader.Visibility = Visibility.Collapsed;
         }
         NewHeader.Text = Loc.Instance[request.IsUndo ? "Confirm_Restore" : "Confirm_New"];
@@ -140,12 +141,14 @@ public partial class ConfirmWindow : FluentWindow
     /// </summary>
     private static List<Row> RowsOf(IEnumerable<ChangeLine> changes) => changes
         .Select(c => c.Kept
-            ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), true, Kept: true)
+            ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), true, InWords(c), Kept: true)
             : IsUnchanged(c)
-            ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Loc.Instance["Confirm_AlreadySet"], true)
-            : new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), false))
+            ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Loc.Instance["Confirm_AlreadySet"], true, InWords(c))
+            : new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), false, InWords(c)))
         .OrderBy(r => r.Unchanged)
         .ToList();
+
+    private static bool InWords(ChangeLine c) => c.Label?.Key is not null;
 
     /// <summary>The button with the focus when the dialog opens: the one Enter presses, Cancel where nothing takes Enter.</summary>
     private Wpf.Ui.Controls.Button StartButton => ApplyButton.IsDefault && ApplyButton.IsEnabled ? ApplyButton : CancelButton;
