@@ -107,6 +107,21 @@ public sealed class CulpritSearchTests : IDisposable
         Assert.All(Enumerable.Range(0, count), i => Assert.Equal(i % 2 == 0 ? "7" : null, Value($"v{i}")));
     }
 
+    /// <summary>A step is noted as done only once the registry is on the disk (<see cref="IRegistryRoots.Flush"/>).</summary>
+    [Fact]
+    public async Task AStepIsOnTheDiskBeforeItsNote()
+    {
+        await Changes(3);
+        var seen = new List<(bool On, bool Switching)>();
+        _fx.Registry.Flushing = () => seen.Add((IsOn(0), OnDisk!.Switching));
+        await Start();
+        Assert.Equal([(false, true)], seen);
+        Assert.False(OnDisk!.Switching);
+        seen.Clear();
+        await _session.SearchAsync(s => s.Cancel());
+        Assert.Equal([(true, true)], seen);
+    }
+
     [Fact]
     public async Task StillThereWithEverythingOffIsNotTunero()
     {

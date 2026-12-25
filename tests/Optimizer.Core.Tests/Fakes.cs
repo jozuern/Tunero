@@ -27,6 +27,11 @@ internal sealed class SandboxRegistry : IRegistryRoots, IDisposable
 
     public string DisplayRoot(Hive hive) => hive switch { Hive.Machine => "HKLM", Hive.User => "HKU\\TEST", Hive.SignInScreen => @"HKU\.DEFAULT", _ => @"Default\NTUSER.DAT" };
 
+    /// <summary>Runs at each <see cref="Flush"/>: what the records on the disk say at that moment.</summary>
+    public Action? Flushing { get; set; }
+
+    public void Flush() => Flushing?.Invoke();
+
     /// <summary>Set to make loading the Default profile fail with this message (regedit has it loaded, the file is missing).</summary>
     public string? LoadFails { get; set; }
 

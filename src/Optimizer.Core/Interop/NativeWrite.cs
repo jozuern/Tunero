@@ -19,6 +19,10 @@ internal static partial class NativeWrite
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool GetProcessTimes(IntPtr process, out long creation, out long exit, out long kernel, out long user);
 
+    // ---------- advapi32: registry ----------
+    [LibraryImport("advapi32.dll")]
+    internal static partial int RegFlushKey(Microsoft.Win32.SafeHandles.SafeRegistryHandle key);
+
     // ---------- advapi32: services ----------
     internal const uint ScManagerConnect = 0x0001;
     internal const uint ServiceQueryConfig = 0x0001, ServiceChangeConfig = 0x0002, ServiceQueryStatus = 0x0004;

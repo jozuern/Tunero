@@ -792,7 +792,7 @@ public sealed partial class MainViewModel
         Changes.Show(records, _unreadableBackups.Select(u => new UnreadableRow(
             u.TweakId is { } id && _services.Catalog.Get(id) is { } known ? Runner.Title(known) : System.IO.Path.GetFileName(u.File),
             Loc.Instance[$"Changes_Unreadable{u.Why}"], u.File)).ToList());
-        Changes.ShowRunning(_search, _interrupted);
+        Changes.ShowRunning(_search, Interrupted);
 
         var sr = _restoreEnabled;
         RestorePointText = sr switch { true => Loc.Instance["Rp_On"], false => Loc.Instance["Rp_Off"], _ => Loc.Instance["Rp_Unknown"] };
@@ -808,7 +808,7 @@ public sealed partial class MainViewModel
     /// <summary>A search or a cut-off run is over without a change to the PC: only the banners follow.</summary>
     internal void CardsChanged()
     {
-        _interrupted = null;
+        Interrupted = null;
         BuildBanners();
     }
 
@@ -866,7 +866,7 @@ public sealed partial class MainViewModel
         new(t, new Optimizer.Core.Backup.TweakBackup { TweakId = t.Id, LeftAt = left ? _system.Now() : null }, appliedOn, _services.Os.BuildString);
 
     /// <summary>The list behind the info bar's first button, for --drift-shot and --smoke.</summary>
-    internal Task<ConfirmRequest> ResetRequestAsync() => Runner.ResetRequestAsync(new ResetChecklist(_state.Drift, ExpertMode));
+    internal Task<ConfirmRequest> ResetRequestAsync() => Runner.ResetRequestAsync(new ResetChecklist(TurnedBack, ExpertMode));
 
     /// <summary>The samples count as applied, whatever this PC has.</summary>
     private bool _changesDemo;
@@ -892,7 +892,7 @@ public sealed partial class MainViewModel
         _backupTweaks = sample.ToDictionary(t => t.Id, t => (TweakDefinition?)t);
         _otherChangeStates = new Dictionary<string, TweakState>();
         _unreadableBackups = kind == "on" ? [new($@"{BackupFolder}\{sample[0].Id}.json.damaged", "damaged")] : [];
-        _interrupted = kind != "interrupted" ? null
+        Interrupted = kind != "interrupted" ? null
             : new InterruptedRun(RunKind.Apply, now.AddHours(-3), Planned(sample.Take(5)), Planned(sample.Skip(5).Take(4))) { HalfDone = Planned([sample[5]])[0] };
         var phase = kind switch { "search" or "restart" or "cutoff" => SearchPhase.Halving, "found" => SearchPhase.Found, "failed" => SearchPhase.Ending, _ => (SearchPhase?)null };
         var off = phase == SearchPhase.Halving ? 4 : 1;
@@ -1003,10 +1003,10 @@ public sealed partial class MainViewModel
             shown.Add(new Banner(VisitText.Reapplied(again, DateTimeOffset.Now, t => ChangeRunner.TitleOf(t, lang)), again.Failed.Count > 0)
                 { ActionText = Loc.Instance["Drift_ShowChanges"], Action = OpenChangesCommand, ActionIcon = SymbolRegular.History20 });
         // Changes that went when the user set Windows back are apart from the others: that they are gone is what was asked for.
-        var setBack = _state.Drift.Where(d => d.WindowsSetBack).ToList();
+        var setBack = TurnedBack.Where(d => d.WindowsSetBack).ToList();
         if (setBack.Count > 0)
             shown.Add(DriftBanner(Loc.Instance.Format(setBack.Count == 1 ? "Drift_BannerSetBackOne" : "Drift_BannerSetBack", setBack[0].Current, DriftNames(setBack)), false, setBack, SetBackBar));
-        var reset = _state.Drift.Where(d => !d.WindowsSetBack).ToList();
+        var reset = TurnedBack.Where(d => !d.WindowsSetBack).ToList();
         if (reset.Count > 0) shown.Add(DriftBanner(ResetBannerText(reset), true, reset, ResetBar));
         else if (_state.UpdateNotice is { } notice && !SinceNamesUpdate)
         {

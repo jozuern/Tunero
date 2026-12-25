@@ -102,14 +102,14 @@ public sealed partial class MainViewModel
     [RelayCommand(CanExecute = nameof(CanChange))]
     private Task ChooseDriftAsync() => Runner.InTurnAsync(async () =>
     {
-        if (_state.Drift.Count == 0)
+        if (TurnedBack.Count == 0)
         {
             await NothingLeftToDo();
             return;
         }
         using var run = _services.History.BeginRun(reapply: true);
         using var reported = new ReportedResults(Runner);
-        var line = await DecideAsync(Runner, new ResetChecklist(_state.Drift, ExpertMode), reported, () => CurrentPage == Page.Overview);
+        var line = await DecideAsync(Runner, new ResetChecklist(TurnedBack, ExpertMode), reported, () => CurrentPage == Page.Overview);
         // Nothing was written: the list of the changes no longer in place is read again here, else by the scan after the change.
         if (line.Decided && !reported.Changed) await AfterLeavingAsync();
         if (line.Text is not { } text) return;
@@ -154,7 +154,7 @@ public sealed partial class MainViewModel
     /// Windows was set back have their own (<see cref="SetBackBar"/>).
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanChange))]
-    private Task LeaveDriftAsync(string? bar) => LeaveAsync(_state.Drift.Where(d => d.WindowsSetBack == (bar == SetBackBar)).Select(d => d.Tweak.Id).ToList());
+    private Task LeaveDriftAsync(string? bar) => LeaveAsync(TurnedBack.Where(d => d.WindowsSetBack == (bar == SetBackBar)).Select(d => d.Tweak.Id).ToList());
 
     private const string SetBackBar = "setBack", ResetBar = "reset";
 

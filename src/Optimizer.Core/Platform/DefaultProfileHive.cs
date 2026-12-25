@@ -15,7 +15,7 @@ namespace Optimizer.Core.Platform;
 public static class DefaultProfileHive
 {
     private const string MountPrefix = "TuneroDefaultProfile-";
-    private static readonly string MountName = MountPrefix + Environment.ProcessId;
+    internal static readonly string MountName = MountPrefix + Environment.ProcessId;
     private static readonly object Gate = new();
     private static int _holds;
     private static bool _loaded;

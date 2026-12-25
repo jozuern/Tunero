@@ -97,6 +97,9 @@ public sealed partial class TweakEngine
         return null;
     }
 
+    /// <summary>What <see cref="Switch"/> wrote is on the disk (<see cref="IRegistryRoots.Flush"/>): before a step is noted as done.</summary>
+    internal void FlushRegistry() => ctx.Registry.Flush();
+
     private void Write(PausedEntry e, bool on)
     {
         var a = ActionOf(e) ?? throw new InvalidOperationException($"\"{e.TargetKey}\": the stored change cannot be read");

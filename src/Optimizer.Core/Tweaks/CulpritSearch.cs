@@ -480,6 +480,7 @@ public sealed class CulpritSearch(TweakEngine engine)
         // What cannot be turned off cannot be tested.
         var stuck = state.LeftOut.Where(l => l.Reason == LeftOutReason.Failed).Select(l => l.TweakId).ToHashSet(StringComparer.Ordinal);
         if (state.Items.RemoveAll(i => i.On && target.Contains(i.TweakId) && stuck.Contains(i.TweakId)) > 0) state.Suspects.RemoveAll(stuck.Contains);
+        engine.FlushRegistry();
         state.Switching = false;
         return Settle(state, progress);
     }

@@ -23,6 +23,12 @@ public interface IRegistryRoots
     /// nest, and the hive is unloaded when the last one ends. Open that hive only inside a hold. Null for other hives.
     /// </summary>
     IDisposable? Hold(Hive hive) => null;
+
+    /// <summary>
+    /// Returns once what was written is on the disk. Windows keeps registry writes in memory for some seconds: without this
+    /// a power loss takes the change (or its undo) back, while the record of it, a file, says that it is done.
+    /// </summary>
+    void Flush() { }
 }
 
 public enum ServiceStart { Boot = 0, System = 1, Automatic = 2, Manual = 3, Disabled = 4, AutomaticDelayed = 102 }

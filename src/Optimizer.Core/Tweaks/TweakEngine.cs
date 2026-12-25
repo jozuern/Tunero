@@ -1027,6 +1027,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             // A change that takes effect after a restart still reads as before: only the restore itself tells.
             if (undo.TakesEffectAfterRestart ? !restored : now is not null ? !now.SameAs(before[undo.TargetKey]) : !restored) stuck.Add(undo);
         }
+        ctx.Registry.Flush();
         if (stuck.Count > 0)
         {
             // Part of the change is still on the system: keep the backup so Undo can restore it later. Entries this
@@ -1064,6 +1065,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     /// </summary>
     private bool RecordApplied(TweakDefinition t, TweakBackup backup, List<TweakAction> done, PendingUndo? pendingUndo)
     {
+        ctx.Registry.Flush();
         // A change that takes effect after a restart still reads the old value: record what was written instead, or undo
         // would later take the new running value for a change by Windows and skip it.
         foreach (var a in done)
@@ -1169,6 +1171,8 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
                 Log.Error("engine", $"undo {t.Id} {a.TargetKey} failed", ex);
             }
         }
+        // Before the backup goes: after a power loss a change that is in place again must still have its originals.
+        ctx.Registry.Flush();
         if (kept.Count == 0)
         {
             DeleteExports(backup.Exports);

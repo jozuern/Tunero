@@ -19,10 +19,10 @@ public sealed class InterruptedRunTests : IDisposable
 
     public void Dispose() => _fx.Dispose();
 
-    private static TweakDefinition Tweak(string id, bool restart = false, bool signOut = false) => new()
+    private static TweakDefinition Tweak(string id, bool restart = false, bool signOut = false, params TweakAction[] more) => new()
     {
         Id = id, Category = "Test", Hidden = true, Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] }, Restart = restart, SignOut = signOut,
-        Actions = [new RegistryAction { Hive = Hive.Machine, Path = @"SOFTWARE\PCOTest\Run", Name = id, Kind = "dword", Value = System.Text.Json.JsonSerializer.SerializeToElement(1) }],
+        Actions = [new RegistryAction { Hive = Hive.Machine, Path = @"SOFTWARE\PCOTest\Run", Name = id, Kind = "dword", Value = System.Text.Json.JsonSerializer.SerializeToElement(1) }, .. more],
     };
 
     private static readonly TweakDefinition[] Set = [Tweak("test.a"), Tweak("test.b"), Tweak("test.c")];
@@ -49,6 +49,41 @@ public sealed class InterruptedRunTests : IDisposable
         Assert.False(File.Exists(Note));
         Assert.Null(_session.InterruptedRun());
     }
+
+    /// <summary>
+    /// Windows keeps registry writes in memory for some seconds, and a record is a file: at a power loss the record would be
+    /// ahead of the registry. An undone change would be in place without a backup to undo it with.
+    /// </summary>
+    [Fact]
+    public async Task TheRegistryIsOnTheDiskBeforeTheRecordSaysDone()
+    {
+        // The value in the registry and whether the backup says that it was applied; the run's other change (the restore point limit) has no backup of test.a.
+        var seen = new List<(string? Value, bool SaidApplied)>();
+        _fx.Registry.Flushing = () =>
+        {
+            if (_fx.Store.Get("test.a") is { } backup) seen.Add((Value("test.a"), backup.Entries[0].Applied is not null));
+        };
+
+        await _session.ApplyBatchAsync([Set[0]], Facts, Options, () => RestorePointChoice.Continue);
+        Assert.Equal([("1", false)], seen);
+        Assert.NotNull(_fx.Store.Get("test.a")!.Entries[0].Applied);
+
+        seen.Clear();
+        await _session.UndoAllAsync();
+        Assert.Equal((null, true), seen[^1]);
+        Assert.Null(_fx.Store.Get("test.a"));
+
+        // The second action fails: what the first wrote is put back, and only then does the backup go.
+        seen.Clear();
+        var fails = Tweak("test.a", more: new ServiceAction { Name = "Refuses", StartType = ServiceStart.Disabled });
+        _fx.Services.Start["Refuses"] = ServiceStart.Automatic;
+        _fx.Services.FailOnWrite.Add("Refuses");
+        Assert.Equal(ApplyOutcome.Failed, (await _fx.Engine.ApplyAsync(fails, Facts, Options)).Outcome);
+        Assert.Equal([(null, false)], seen);
+        Assert.Null(_fx.Store.Get("test.a"));
+    }
+
+    private string? Value(string name) => RegistryValue.Read(_fx.Registry, Hive.Machine, @"SOFTWARE\PCOTest\Run", name) is { Existed: true } v ? v.Data : null;
 
     [Fact]
     public async Task ACutOffRunSaysWhatIsDone()

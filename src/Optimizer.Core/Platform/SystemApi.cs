@@ -54,6 +54,33 @@ public sealed class SystemRegistryRoots(string? userSid) : IRegistryRoots
     };
 
     public IDisposable? Hold(Hive hive) => hive == Hive.DefaultUser ? DefaultProfileHive.Hold() : null;
+
+    /// <summary>
+    /// Every hive a change writes to, also through Windows' own programs (services, power plans and DNS servers are in
+    /// SYSTEM). About 3 ms for a hive with something to write, nothing for the others.
+    /// </summary>
+    public void Flush()
+    {
+        foreach (var (root, path) in new (RegistryHive, string?)[]
+                 {
+                     (RegistryHive.LocalMachine, "SOFTWARE"), (RegistryHive.LocalMachine, "SYSTEM"), (RegistryHive.Users, UserSid),
+                     (RegistryHive.Users, UserSid is null ? null : UserSid + "_Classes"), (RegistryHive.Users, ".DEFAULT"), (RegistryHive.Users, DefaultProfileHive.MountName),
+                 })
+        {
+            if (path is null) continue;
+            try
+            {
+                using var hive = RegistryKey.OpenBaseKey(root, RegistryView.Registry64);
+                using var key = hive.OpenSubKey(path);
+                // RegistryKey.Flush does nothing for a key that was not written through the same object.
+                if (key is not null && NativeWrite.RegFlushKey(key.Handle) is not 0 and var rc) Log.Warn("registry", $"{path} not written to the disk yet: {new Win32Exception(rc).Message}");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            {
+                Log.Warn("registry", $"{path} not written to the disk yet: {ex.Message}");
+            }
+        }
+    }
 }
 
 public sealed class SystemServiceManager : IServiceManager

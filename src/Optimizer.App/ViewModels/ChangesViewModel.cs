@@ -276,7 +276,7 @@ public sealed partial class ChangesViewModel : ObservableObject
             yield return new Banner(Loc.Instance.Format("Banner_Interrupted", run.Done.Count, run.Total), true)
                 { ActionText = Loc.Instance["Drift_ShowChanges"], Action = _window.OpenChangesCommand, ActionIcon = SymbolRegular.History20 };
         if (_search is { } search)
-            yield return new Banner(Loc.Instance.Format("Banner_Search", search.OffNow.Count()), true)
+            yield return new Banner(search.Switching ? Loc.Instance["Banner_SearchCutOff"] : Loc.Instance.Format("Banner_Search", search.OffNow.Count()), true)
                 { ActionText = Loc.Instance["Banner_SearchGo"], Action = _window.OpenChangesCommand, ActionIcon = SymbolRegular.Search20 };
     }
 

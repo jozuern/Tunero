@@ -360,6 +360,8 @@ public sealed class ChangesPageTests : IDisposable
         File.WriteAllText(file, json.ToJsonString());
         await Shown();
         Assert.Equal((T("Culprit_CutOff"), false, true), (Page.Card!.Text, Page.Card.Asks, Page.Card.CanCancel));
+        // How many are off by now is not known.
+        Assert.Contains(Vm.Banners, b => b.Text == T("Banner_SearchCutOff"));
         await Step(Page.RetrySearchCommand);
         Assert.True(Page.Card!.Asks);
     });

@@ -89,6 +89,21 @@ public sealed class DriftChoiceTests : IDisposable
         await Vm.RefreshChangesStateAsync();
     }
 
+    /// <summary>A crash or a power cut in the middle of an undo: the change it stopped in is gone because of Tunero, which the notice about the run says.</summary>
+    [Fact]
+    public void TheChangeAnUndoWasCutOffInIsNotSaidToBeChangedBySomebody() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("cut"), Test("other"));
+        PlannedChange cut = new("test.cut"), open = new("test.open");
+        Vm.Interrupted = new InterruptedRun(RunKind.Undo, DateTimeOffset.Now, [], [cut, open]) { HalfDone = cut };
+        await Vm.RefreshChangesStateAsync();
+        Assert.Equal("test.other", Bar.ActionParameter);
+        Assert.DoesNotContain("test.cut", Bar.Text);
+        await PressSecond();
+        Assert.Equal((true, false), (IsLeft("other"), IsLeft("cut")));
+        Assert.False(HasBar);
+    });
+
     private Banner Bar => Assert.Single(Vm.Banners, b => b.Second is not null);
     private bool HasBar => Vm.Banners.Any(b => b.Second is not null);
 

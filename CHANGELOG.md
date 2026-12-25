@@ -126,6 +126,7 @@
 
 - **DNS:** undo works while the network adapter is unplugged, and no longer blocks the other presets.
 - **Undo** puts back what is left of a change that you partly changed yourself.
+- **Power cut:** a power cut in or right after a run no longer leaves settings changed that Tunero shows as undone, or takes back changes it shows as made.
 - **Refresh rate fix:** no false reset notice after swapping monitor cables.
 - **Startup, Services & tasks, Tools** show the current state after a change was undone elsewhere, and a start type changed in two places is no longer refused.
 - **Startup:** Windows' own tasks keep their publisher, and task titles leave out account numbers.

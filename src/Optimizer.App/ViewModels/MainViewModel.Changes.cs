@@ -480,7 +480,13 @@ public sealed partial class MainViewModel
     // The search for a cause that runs, and the last run when a crash or a power cut stopped it (asked for once, before the
     // window makes a change of its own).
     private SearchState? _search;
-    private InterruptedRun? _interrupted;
+    internal InterruptedRun? Interrupted { get; set; }
+
+    /// <summary>
+    /// The changes somebody turned back. Not the one a cut-off run stopped in: that one is gone because of Tunero, and the
+    /// notice about the run names it.
+    /// </summary>
+    private List<DriftItem> TurnedBack => _state.Drift.Where(d => d.Tweak.Id != Interrupted?.HalfDone?.TweakId).ToList();
     private bool _askedForInterrupted;
 
     // The definitions of the backups, resolved with them in the background (a definition stored with a backup would
@@ -511,7 +517,7 @@ public sealed partial class MainViewModel
             var tweaks = backups.ToDictionary(b => b.TweakId, b => engine.Resolve(b), StringComparer.Ordinal);
             return (backups, SafeRestoreEnabled(), OtherChangeStates(tweaks, engine, backups, known, facts), (IReadOnlyDictionary<string, TweakDefinition?>)tweaks);
         });
-        if (askForRun) _interrupted = cutOff;
+        if (askForRun) Interrupted = cutOff;
         RefreshReapply();
         BuildChanges();
         BuildBanners();
