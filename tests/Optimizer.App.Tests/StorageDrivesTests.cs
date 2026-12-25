@@ -95,7 +95,7 @@ public sealed class StorageDrivesTests : IDisposable
         var first = page.Tree;
         Assert.NotNull(first);
         Assert.Equal((@"C:\", 1), (page.SelectedDrive?.Root, shown));
-        Assert.Equal(Loc.Instance.Format("Storage_AnalyzedAt", Loc.Instance.Format("When_TodayAt", "16:06")), page.AnalyzedText);
+        Assert.Equal(Loc.Instance.Format("Storage_AnalyzedAt", Loc.Instance.Format("When_TodayAt", "4:06 PM")), page.AnalyzedText);
 
         page.ShowDrivesCommand.Execute(null);
         Assert.Null(page.Tree);

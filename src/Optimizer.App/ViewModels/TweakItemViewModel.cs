@@ -212,7 +212,7 @@ public sealed class TweakItemViewModel : InspectorItem
         if (t.Scope == TweakScope.User || t.Actions.OfType<Optimizer.Core.Actions.RegistryAction>().Any(a => a.Hive == Optimizer.Core.Actions.Hive.User))
             notes.Add(labels.Get(lang, "changes.userScope"));
         // An undocumented value can stop working with any Windows update: where and when it was last seen working.
-        if (t.ProvenOn is { } proven) notes.Add(Loc.Instance.Format("Tweak_ProvenOn", proven, proven.Date.ToString("d", Loc.Regional)));
+        if (t.ProvenOn is { } proven) notes.Add(Loc.Instance.Format("Tweak_ProvenOn", proven, DateText.Date(proven.Date.ToDateTime(TimeOnly.MinValue))));
         if (t.BrokenFrom is { } broken) notes.Add(Loc.Instance.Format("Tweak_BrokenFrom", broken));
         var undo = new List<string> { labels.Get(lang, t.Reversibility switch { Reversibility.Reinstall => "undo.reinstall", Reversibility.Permanent => "undo.permanent", _ => "undo.reversible" }) };
         if (t.Restart) undo.Add(labels.Get(lang, "undo.restart"));

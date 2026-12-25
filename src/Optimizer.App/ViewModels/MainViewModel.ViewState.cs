@@ -811,7 +811,7 @@ public sealed partial class MainViewModel
             records.Add(new ChangeRecordItem(
                 b.TweakId,
                 title,
-                b.LastApplied.LocalDateTime.ToString("g"),
+                DateText.DateAndClock(b.LastApplied.LocalDateTime),
                 b.Entries.Count == 1 ? Loc.Instance["Changes_EntriesOne"] : Loc.Instance.Format("Changes_Entries", b.Entries.Count),
                 // Windows did not reset it when the user set Windows back: the row says so in its own line.
                 off ? Loc.Instance["Culprit_OffForTest"]
@@ -835,7 +835,7 @@ public sealed partial class MainViewModel
 
         ChangeLog.Clear();
         foreach (var e in Log.Newest(e => e.Source == "change", 200))
-            ChangeLog.Add(new LogLine(e.Time.ToString("HH:mm:ss"), ChangeLogText.Text(e, Loc.Instance.Language)));
+            ChangeLog.Add(new LogLine(DateText.ClockSeconds(e.Time.LocalDateTime), ChangeLogText.Text(e, Loc.Instance.Language)));
         OnPropertyChanged(nameof(ChangeLogEmpty));
     }
 

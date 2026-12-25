@@ -26,14 +26,14 @@ public sealed class VisitTextTests : IDisposable
     private static VisitRow Row(VisitLine line) => Assert.Single(Rows([], true, line));
 
     [Theory]
-    [InlineData("en", 0, "today at 16:06")]
-    [InlineData("en", 1, "yesterday at 16:06")]
-    [InlineData("en", 20, "on December 3 at 16:06")]
-    [InlineData("en", 365, "on December 23, 2025 at 16:06")]
-    [InlineData("de", 0, "heute um 16:06")]
-    [InlineData("de", 1, "gestern um 16:06")]
-    [InlineData("de", 20, "am 3. Dezember um 16:06")]
-    [InlineData("de", 365, "am 23. Dezember 2025 um 16:06")]
+    [InlineData("en", 0, "today at 4:06 PM")]
+    [InlineData("en", 1, "yesterday at 4:06 PM")]
+    [InlineData("en", 20, "on December 3 at 4:06 PM")]
+    [InlineData("en", 365, "on December 23, 2025 at 4:06 PM")]
+    [InlineData("de", 0, "heute um 4:06 PM")]
+    [InlineData("de", 1, "gestern um 4:06 PM")]
+    [InlineData("de", 20, "am 3. Dezember um 4:06 PM")]
+    [InlineData("de", 365, "am 23. Dezember 2025 um 4:06 PM")]
     public void TheDayOfAScan(string language, int daysAgo, string expected)
     {
         Loc.Instance.SetLanguage(language);

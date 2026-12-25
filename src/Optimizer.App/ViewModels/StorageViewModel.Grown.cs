@@ -112,7 +112,7 @@ public sealed partial class StorageViewModel
         var l = Loc.Instance;
         OnPropertyChanged(nameof(GrownHint));
         HasKept = Snapshots?.Any() == true;
-        EarlierAnalyses = shown.Earlier.Select(e => new FilterOption(e.File.Path, e.File.Time.LocalDateTime.ToString("g", CultureInfo.CurrentCulture))).ToList();
+        EarlierAnalyses = shown.Earlier.Select(e => new FilterOption(e.File.Path, DateText.DateAndClock(e.File.Time.LocalDateTime))).ToList();
         OnPropertyChanged(nameof(EarlierChoice));
         var drive = shown.Root.TrimEnd('\\');
         if (shown.Earlier.FirstOrDefault(e => e.File == shown.ComparedWith) is not { Content: { } before } earlier)

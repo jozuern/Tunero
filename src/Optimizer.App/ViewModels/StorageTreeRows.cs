@@ -66,7 +66,7 @@ public sealed partial class TreeRow(int entry, int depth, string name, string si
 public sealed class StorageTreeRows
 {
     /// <summary>An entry's last change as a date; empty when the reader got no time for it (not 01.01.0001).</summary>
-    internal static string DateText(DateTime utc) => utc == default ? "" : utc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture);
+    internal static string ChangedText(DateTime utc) => utc == default ? "" : DateText.Date(utc.ToLocalTime());
 
     private readonly RowCollection _rows = [];
 
@@ -197,7 +197,7 @@ public sealed class StorageTreeRows
             link ? Loc.Instance["Storage_LinkRow"]
             : unreadable ? Loc.Instance["Storage_UnreadableRow"]
             : folder ? tree.Files(i).ToString("N0", CultureInfo.CurrentCulture) : "",
-            DateText(tree.LastWriteUtc(i)), folder, expanded)
+            ChangedText(tree.LastWriteUtc(i)), folder, expanded)
         {
             CanExpand = tree.ChildCount(i) > 0, IsLink = link, IsUnreadable = unreadable,
             Content = link || unreadable ? ""

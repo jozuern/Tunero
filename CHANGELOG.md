@@ -81,7 +81,7 @@
 - **Navigation** in five groups: Gaming, Windows, Clean up, Maintain and Advanced. After the update a note says which pages moved, and the search still finds the old names.
 - **Manual checks** are part of the Overview now, with one verdict and one count of problems.
 - **DNS servers and the DNS test** moved to Tools, next to the network repairs.
-- **Dates** in results use the date format of your Windows.
+- **Dates and times** use the format of your Windows region everywhere, also in the English app on a PC outside the USA.
 - **Details of a result** fit its state: a passed check no longer lists repair steps ("upgrade to 16 GB" with 32 GB installed), a note says what you can do, and a result that could not be read says how to get an answer.
 - **Changes** are grouped by run and day, with undo for a whole group, details and a search box, and backups that cannot be read are listed with the reason.
 - **Undo** says when a restart or a new sign-in is needed, and the restart notice has a Restart now button.

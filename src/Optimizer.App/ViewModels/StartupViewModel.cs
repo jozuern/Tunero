@@ -1136,7 +1136,7 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
     private void ShowComparison(SnapshotDiff diff)
     {
         foreach (var r in _all) r.IsNew = diff.NewKeys.Contains(r.Entry.Key);
-        var text = Loc.Instance.Format("Startup_SnapshotDiff", diff.TakenAt.LocalDateTime.ToString("g"), diff.NewKeys.Count, diff.Removed.Count);
+        var text = Loc.Instance.Format("Startup_SnapshotDiff", DateText.DateAndClock(diff.TakenAt.LocalDateTime), diff.NewKeys.Count, diff.Removed.Count);
         if (diff.Removed.Count > 0)
             text += "\n" + Loc.Instance.Format("Startup_SnapshotRemoved", string.Join(", ", diff.Removed.Take(10).Select(e => e.Name)) + (diff.Removed.Count > 10 ? $" (+{diff.Removed.Count - 10})" : ""));
         SnapshotText = text;

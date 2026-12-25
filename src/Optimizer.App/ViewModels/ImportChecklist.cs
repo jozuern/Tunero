@@ -46,7 +46,7 @@ public sealed class ImportChecklist : ObservableObject
         _plan = plan;
         var lang = Loc.Instance.Language;
         // An older file holds no date of its own worth showing; a foreign one can hold any.
-        Intro = created is { Year: >= 2024 } from ? Loc.Instance.Format("Import_IntroFrom", from.LocalDateTime.ToString("d", System.Globalization.CultureInfo.CurrentCulture)) : Loc.Instance["Import_Intro"];
+        Intro = created is { Year: >= 2024 } from ? Loc.Instance.Format("Import_IntroFrom", DateText.Date(from.LocalDateTime)) : Loc.Instance["Import_Intro"];
         var groups = new List<ImportGroup>();
         void Add(string key, string title, string? hint, IEnumerable<ImportRow> rows)
         {

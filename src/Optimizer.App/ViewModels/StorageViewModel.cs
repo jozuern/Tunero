@@ -377,7 +377,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
     {
         var system = (tree.Flags(i) & EntryFlags.System) != 0;
         return new StorageFileRow(path, tree.Size(i),
-            StorageTreeRows.DateText(tree.LastWriteUtc(i)), BlockText(path, folder: false, system, tree, i), i, UpdateSelection);
+            StorageTreeRows.ChangedText(tree.LastWriteUtc(i)), BlockText(path, folder: false, system, tree, i), i, UpdateSelection);
     }
 
     /// <summary>
@@ -587,7 +587,7 @@ public sealed partial class StorageViewModel(IPageHost owner, AppServices servic
                 var tree = entry >= 0 ? Tree : null;
                 var system = tree is not null && (tree.Flags(entry) & EntryFlags.System) != 0;
                 // Every copy shows its last change, so the newer one can be told apart; the group's line goes above its first copy.
-                var date = tree is not null ? StorageTreeRows.DateText(tree.LastWriteUtc(entry)) : "";
+                var date = tree is not null ? StorageTreeRows.ChangedText(tree.LastWriteUtc(entry)) : "";
                 var header = i == 0 ? Loc.Instance.Format("Storage_DuplicateGroup", g.Paths.Count, CleanupViewModel.Size(g.BytesEach), CleanupViewModel.Size(g.Reclaimable)) : null;
                 Duplicates.Add(new StorageFileRow(p, g.BytesEach, date, BlockText(p, folder: false, system, tree, entry), entry, UpdateSelection, header));
             }

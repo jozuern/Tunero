@@ -74,7 +74,7 @@ public static class HardwareReport
                     GpuKind.Virtual => "value.gpuVirtual", _ => "value.unknown",
                 })),
                 f.I("vendor", g.Vendor.Name()),
-                f.I("driver", $"{g.DriverProvider} {g.NvidiaDriverVersion ?? g.DriverVersion}".Trim()) with { Detail = g.DriverDate?.ToString("d", CultureInfo.CurrentCulture) },
+                f.I("driver", $"{g.DriverProvider} {g.NvidiaDriverVersion ?? g.DriverVersion}".Trim()) with { Detail = g.DriverDate is { } made ? DateText.Date(made) : null },
                 f.I("videoMemory", f.Gb(g.VramBytes)),
                 f.I("hags", g.HagsEnabled),
             };
@@ -150,7 +150,7 @@ public static class HardwareReport
             sections.Add(new HwSection(l["Hw_Firmware"],
             [
                 f.I("board", fw.Board),
-                f.I("bios", $"{fw.BiosVendor} {fw.BiosVersion}".Trim()) with { Detail = fw.BiosDate?.ToString("d", CultureInfo.CurrentCulture) },
+                f.I("bios", $"{fw.BiosVendor} {fw.BiosVersion}".Trim()) with { Detail = fw.BiosDate is { } made ? DateText.Date(made) : null },
                 f.I("uefi", fw.IsUefi), f.I("secureBoot", fw.SecureBoot), f.I("tpm", fw.TpmPresent == TriState.Yes ? fw.TpmSpecVersion ?? f.Value(TriState.Unknown) : f.Value(fw.TpmPresent)),
                 f.I("tpmReady", fw.TpmReady),
                 f.I("driveEncryption", f.V(fw.SystemDriveEncryption switch

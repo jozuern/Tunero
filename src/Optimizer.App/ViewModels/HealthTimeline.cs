@@ -147,5 +147,5 @@ internal static class TimelineText
     private static string Names(IReadOnlyList<string> names) =>
         string.Join("; ", names.Take(MaxNames)) + (names.Count > MaxNames ? " " + Loc.Instance.Format("Drift_More", names.Count - MaxNames) : "");
 
-    private static string Clock(DateTime utc) => utc.ToLocalTime().ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    private static string Clock(DateTime utc) => DateText.Clock(utc.ToLocalTime());
 }

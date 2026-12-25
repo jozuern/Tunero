@@ -82,7 +82,7 @@ public sealed partial class BootTimesViewModel : ObservableObject
 
     private static string Seconds(double seconds) => Math.Round(seconds).ToString(CultureInfo.CurrentCulture);
 
-    private static string Date(DateTime utc) => utc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+    private static string Date(DateTime utc) => DateText.DateAndClock(utc.ToLocalTime());
 
-    private static string Day(DateTimeOffset at) => at.ToLocalTime().ToString("d", CultureInfo.CurrentCulture);
+    private static string Day(DateTimeOffset at) => DateText.Date(at.LocalDateTime);
 }

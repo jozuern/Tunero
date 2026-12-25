@@ -93,12 +93,12 @@ internal static class VisitText
     /// <summary>"today at 16:06", "yesterday at 09:12", "on December 3 at 16:06".</summary>
     public static string When(DateTime time, DateTime now)
     {
-        var clock = time.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+        var clock = DateText.Clock(time);
         return DaysAgo(time, now) switch
         {
             0 => Loc.Instance.Format("When_TodayAt", clock),
             1 => Loc.Instance.Format("When_YesterdayAt", clock),
-            _ => Loc.Instance.Format("When_DayAt", DateText(time, now), clock),
+            _ => Loc.Instance.Format("When_DayAt", InWords(time, now), clock),
         };
     }
 
@@ -107,16 +107,16 @@ internal static class VisitText
     {
         0 => Loc.Instance["When_Today"],
         1 => Loc.Instance["When_Yesterday"],
-        _ => Loc.Instance.Format("When_Day", DateText(time, now)),
+        _ => Loc.Instance.Format("When_Day", InWords(time, now)),
     };
 
     /// <summary>"December 3", "3. Dezember": the day alone, for a sentence or a heading of its own.</summary>
-    public static string Date(DateTime time, DateTime now) => DateText(time, now);
+    public static string Date(DateTime time, DateTime now) => InWords(time, now);
 
     private static int DaysAgo(DateTime time, DateTime now) => (now.Date - time.Date).Days;
 
     /// <summary>The day in words, with the year only when it is another one.</summary>
-    private static string DateText(DateTime time, DateTime now)
+    private static string InWords(DateTime time, DateTime now)
     {
         var german = Loc.Instance.Language == "de";
         var format = (german, time.Year == now.Year) switch

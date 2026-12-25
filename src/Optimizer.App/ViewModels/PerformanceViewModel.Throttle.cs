@@ -237,7 +237,7 @@ public sealed partial class PerformanceViewModel
     private static ThrottleRow Row(ThrottleResult r)
     {
         var none = Loc.Instance["Throttle_NotReported"];
-        return new ThrottleRow(r.Measured.LocalDateTime.ToString("g"), r.OwnLoad
+        return new ThrottleRow(DateText.DateAndClock(r.Measured.LocalDateTime), r.OwnLoad
             ? Loc.Instance.Format("Throttle_RowOwn", $"{r.CpuLimitedShare * 100:0}", r.CpuMaxTempC is { } c ? $"{c:0} °C" : none)
             : Loc.Instance.Format("Throttle_RowGame", $"{r.CpuLimitedShare * 100:0}", r.GpuMaxTempC is { } g ? $"{g} °C" : none));
     }
@@ -249,14 +249,14 @@ public sealed partial class PerformanceViewModel
         if (before is null) return text;
         var none = Loc.Instance["Throttle_NotReported"];
         return text + "\n" + (r.OwnLoad
-            ? Loc.Instance.Format("Throttle_OwnBefore", before.Measured.LocalDateTime.ToString("g"), $"{before.CpuLimitedShare * 100:0}", before.CpuMaxTempC is { } c ? $"{c:0} °C" : none)
-            : Loc.Instance.Format("Throttle_Before", before.Measured.LocalDateTime.ToString("g"), $"{before.CpuLimitedShare * 100:0}", before.GpuMaxTempC is { } t ? $"{t} °C" : none));
+            ? Loc.Instance.Format("Throttle_OwnBefore", DateText.DateAndClock(before.Measured.LocalDateTime), $"{before.CpuLimitedShare * 100:0}", before.CpuMaxTempC is { } c ? $"{c:0} °C" : none)
+            : Loc.Instance.Format("Throttle_Before", DateText.DateAndClock(before.Measured.LocalDateTime), $"{before.CpuLimitedShare * 100:0}", before.GpuMaxTempC is { } t ? $"{t} °C" : none));
     }
 
     private static string Describe(ThrottleResult r, bool laptop)
     {
         var text = Loc.Instance.Format("Throttle_Result",
-            r.Measured.LocalDateTime.ToString("g"), r.Samples, $"{r.CpuBusyShare * 100:0}", $"{r.CpuLimitedShare * 100:0}",
+            DateText.DateAndClock(r.Measured.LocalDateTime), r.Samples, $"{r.CpuBusyShare * 100:0}", $"{r.CpuLimitedShare * 100:0}",
             // The limit reasons come from NVML: both or neither are there.
             r.GpuReasonShare.TryGetValue(ThrottleReason.Thermal, out var th) && r.GpuReasonShare.TryGetValue(ThrottleReason.PowerLimit, out var pw)
                 ? Loc.Instance.Format("Throttle_Gpu", $"{th * 100:0}", $"{pw * 100:0}")
@@ -281,7 +281,7 @@ public sealed partial class PerformanceViewModel
             : hottest is null ? l["Throttle_OwnNoLimit"] + " " + l["Throttle_OwnNoTemperature"]
             : r.CpuLimitDistanceC is { } distance ? l.Format("Throttle_OwnKeepsUp", hottest, $"{distance:0}")
             : l["Throttle_OwnNoLimit"] + " " + l.Format("Throttle_OwnHottestUnknown", hottest);
-        var text = verdict + " " + l.Format("Throttle_OwnResult", r.Measured.LocalDateTime.ToString("g"), r.Samples, $"{r.CpuLimitedShare * 100:0}");
+        var text = verdict + " " + l.Format("Throttle_OwnResult", DateText.DateAndClock(r.Measured.LocalDateTime), r.Samples, $"{r.CpuLimitedShare * 100:0}");
         return r is { CpuSpeedStart: { } start, CpuSpeedEnd: { } end } ? text + " " + l.Format("Throttle_OwnSpeed", $"{start:0}", $"{end:0}") : text;
     }
 }

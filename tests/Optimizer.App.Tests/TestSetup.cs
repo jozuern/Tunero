@@ -19,5 +19,6 @@ internal static class TestSetup
         // As the app does when it starts. Without it numbers follow this PC's region settings until some test switches the
         // language, and a test passes in the full run and fails alone.
         Loc.Instance.SetLanguage("en");
+        DateText.Region = System.Globalization.CultureInfo.GetCultureInfo("en-US");
     }
 }

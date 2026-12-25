@@ -93,8 +93,8 @@ public sealed partial class PlayCheckViewModel : ObservableObject
         var plot = _result?.Plot;
         PlotText = plot is null ? "" : PlayCheckText.Describe(plot);
         PlotTop = plot is null ? "" : Loc.Instance.Format("Play_GraphTop", Loc.Instance.Format("{0:0}", plot.Top));
-        PlotStart = plot is null ? "" : _result!.Started.ToLocalTime().ToString("t");
-        PlotEnd = plot is null ? "" : _result!.Started.AddSeconds(plot.Seconds).ToLocalTime().ToString("t");
+        PlotStart = plot is null ? "" : DateText.Clock(_result!.Started.ToLocalTime());
+        PlotEnd = plot is null ? "" : DateText.Clock(_result!.Started.AddSeconds(plot.Seconds).ToLocalTime());
         Plot = plot;
     }
 
@@ -364,7 +364,7 @@ public sealed partial class PlayCheckViewModel : ObservableObject
                 await _benchmark.Wait(TimeSpan.FromSeconds(1), ended);
             }
             recording();
-            var (since, longest) = (DateTime.Now.ToString("t"), PlayCheckText.Length(length.TotalSeconds));
+            var (since, longest) = (DateText.Clock(DateTime.Now), PlayCheckText.Length(length.TotalSeconds));
             if (IsArmed) SetStatus("Play_RecordingKey", title, since, longest, BenchmarkViewModel.KeyName(_key));
             else SetStatus("Play_Recording", title, since, longest);
             if (_benchmark.PlaySound) _benchmark.PlayTones(1).Forget("play check tone");

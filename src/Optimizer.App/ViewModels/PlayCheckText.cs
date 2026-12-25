@@ -34,7 +34,7 @@ internal static class PlayCheckText
     public static string Length(double seconds) => seconds < 100 ? T("Play_Seconds", Number(seconds)) : seconds < 3600 ? T("Play_Minutes", Number(seconds / 60)) : T("Play_Hours", T("{0:0.#}", seconds / 3600));
 
     public static string Head(PlayResult result) =>
-        T("Play_Head", result.Title ?? result.Game, result.Started.ToLocalTime().ToString("g"), Length(result.Verdict.Seconds), Number(result.Verdict.AverageFps));
+        T("Play_Head", result.Title ?? result.Game, DateText.DateAndClock(result.Started.ToLocalTime()), Length(result.Verdict.Seconds), Number(result.Verdict.AverageFps));
 
     public static IReadOnlyList<PlayRow> Rows(PlayVerdict verdict)
     {
@@ -85,7 +85,7 @@ internal static class PlayCheckText
         PlayFinding.MostlyAtStart => T("Play_MostlyAtStart", line.Count, line.Of),
         PlayFinding.TooFewMoments => line.Count == 1 ? T("Play_TooFewMomentsOne", line.Of) : T("Play_TooFewMoments", line.Count, line.Of),
         PlayFinding.Unexplained => line.Count == line.Of ? T("Play_UnexplainedAll") : line.Count == 1 ? T("Play_UnexplainedOne", line.Of) : T("Play_Unexplained", line.Count, line.Of),
-        PlayFinding.Drop => T("Play_Drop", line.At is { } at ? at.ToLocalTime().ToString("t") : "", Number(line.Value), Length(line.Seconds), Number(line.Total)) + " "
+        PlayFinding.Drop => T("Play_Drop", line.At is { } at ? DateText.Clock(at.ToLocalTime()) : "", Number(line.Value), Length(line.Seconds), Number(line.Total)) + " "
             + (line.With.Count == 0 ? T("Play_DropAlone") : T("Play_DropWith", string.Join(", ", line.With.Select(Clause)))),
         PlayFinding.MoreDrops => line.Count == 1 ? T("Play_MoreDropsOne") : T("Play_MoreDrops", line.Count),
         _ => T($"Play_{line.Kind}"),

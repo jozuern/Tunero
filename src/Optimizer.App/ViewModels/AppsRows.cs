@@ -260,7 +260,7 @@ public sealed record DriverItem(string Device, string ClassText, string Provider
     {
         if (date is not { } d) return ("", "");
         if (ageDays is not { } a) return ("", Loc.Instance["Drv_NoRealDate"]);
-        var shown = d.ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+        var shown = Services.DateText.Date(d);
         // A date after today (some inbox drivers carry one) has no meaningful age.
         if (a < 0) return (shown, "");
         var age = a < 60 ? Loc.Instance["Drv_AgeNew"]
@@ -279,11 +279,11 @@ public sealed partial class ProgramRow(DesktopProgram program, IconFile? icon = 
     public DesktopProgram Program { get; } = program;
     public string Name => Program.Name;
 
-    /// <summary>Publisher, version and install date, in the format of the language of the moment (see <see cref="Relabel"/>).</summary>
+    /// <summary>Publisher, version and install date.</summary>
     public string Meta => string.Join(", ", new[]
     {
         Program.Publisher, Program.Version,
-        Program.InstallDate?.ToString("d", System.Globalization.CultureInfo.CurrentCulture),
+        Program.InstallDate is { } installed ? DateText.Date(installed) : null,
     }.Where(s => !string.IsNullOrWhiteSpace(s)));
 
     /// <summary>
@@ -297,7 +297,6 @@ public sealed partial class ProgramRow(DesktopProgram program, IconFile? icon = 
     /// <summary>After a language switch: the row stays (an uninstall may write to it), its texts follow the new language.</summary>
     public void Relabel()
     {
-        OnPropertyChanged(nameof(Meta));
         OnPropertyChanged(nameof(SizeText));
         OnPropertyChanged(nameof(ActionText));
         OnPropertyChanged(nameof(ProblemText));
@@ -343,7 +342,7 @@ public sealed partial class LeftoverRow(Leftover leftover, string program) : Obs
 
     /// <summary>"Folder, 120 MB, left by App", in the language of the moment: a language switch builds new rows.</summary>
     public string Meta { get; } = leftover.LastChangeUtc is { } changed
-        ? Loc.Instance.Format("Leftovers_OrphanMeta", CleanupViewModel.Size(leftover.Bytes), changed.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture))
+        ? Loc.Instance.Format("Leftovers_OrphanMeta", CleanupViewModel.Size(leftover.Bytes), DateText.Date(changed.ToLocalTime()))
         : leftover.Kind == LeftoverKind.Folder
         ? Loc.Instance.Format("Leftovers_FolderMeta", CleanupViewModel.Size(leftover.Bytes), program)
         : Loc.Instance.Format("Leftovers_ShortcutMeta", program);

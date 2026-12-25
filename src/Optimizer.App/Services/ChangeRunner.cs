@@ -410,7 +410,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         dialogs.ConfirmApply(new ConfirmRequest(title, Loc.Instance["Changes_ValuesSummary"], lines, [], [], null, true)
         {
             ViewOnly = true,
-            Footer = Loc.Instance.Format("Changes_ValuesFooter", backup.LastApplied.LocalDateTime.ToString("g")),
+            Footer = Loc.Instance.Format("Changes_ValuesFooter", DateText.DateAndClock(backup.LastApplied.LocalDateTime)),
         });
     }
 

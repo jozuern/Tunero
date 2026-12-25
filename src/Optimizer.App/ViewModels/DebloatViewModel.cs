@@ -262,7 +262,7 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
         var apps = Optimizer.Core.Catalog.CatalogData.Current.Appx.Apps;
         foreach (var r in removed.OrderByDescending(r => r.RemovedAt))
             Removed.Add(new RemovedRow(apps.FirstOrDefault(a => a.Name.Equals(r.Name, StringComparison.OrdinalIgnoreCase))?.Label(lang) ?? r.Name,
-                r.RemovedAt.LocalDateTime.ToString("g"), r.StoreLink));
+                DateText.DateAndClock(r.RemovedAt.LocalDateTime), r.StoreLink));
         // "Not installed" is already the description; repeating it as a warning adds nothing.
         OneDriveBlock = oneDrive.Installed && oneDrive.BlockKey is { } b ? Labels.Current.Get(lang, b) : null;
         CanUninstallOneDrive = oneDrive.BlockKey is null;

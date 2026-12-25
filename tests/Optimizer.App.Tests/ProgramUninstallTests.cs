@@ -182,27 +182,26 @@ public sealed class ProgramUninstallTests : IDisposable
         Assert.Equal(Loc.Instance["Programs_SizeUnknown"], unknown.SizeText);
     }
 
-    /// <summary>Sizes and dates follow a language switch: the row stays, its meta line is built in the new language.</summary>
+    /// <summary>Sizes follow a language switch, on the same row; the date keeps the format of the region.</summary>
     [Fact]
-    public void AProgramRowRelabelsItsDates()
+    public void AProgramRowRelabelsItsSize()
     {
         var language = Loc.Instance.Language;
         try
         {
             Loc.Instance.SetLanguage("en");
-            var row = new ProgramRow(new DesktopProgram("Contoso Tool", "Contoso", "1.0", 1536, new DateTime(2026, 11, 27), null, null, false, @"HKLM\X"));
-            var english = row.Meta;
+            var row = new ProgramRow(new DesktopProgram("Contoso Tool", "Contoso", "1.0", 1536 * 1024, new DateTime(2026, 11, 27), null, null, false, @"HKLM\X"));
+            var english = row.SizeText;
             var changed = new List<string?>();
             row.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
             Loc.Instance.SetLanguage("de");
             row.Relabel();
 
-            Assert.Contains(nameof(ProgramRow.Meta), changed);
-            Assert.Contains("27.11.2026", row.Meta);
-            Assert.NotEqual(english, row.Meta);
+            Assert.Contains("11/27/2026", row.Meta);
+            Assert.NotEqual(english, row.SizeText);
             Assert.Contains(nameof(ProgramRow.SizeText), changed);
-            Assert.Equal(CleanupViewModel.Size(1536L * 1024), row.SizeText);
+            Assert.Equal(CleanupViewModel.Size(1536L * 1024 * 1024), row.SizeText);
         }
         finally
         {

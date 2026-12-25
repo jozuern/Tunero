@@ -97,6 +97,8 @@ public partial class App : Application
         // keeps Windows' regional format. Everything a click starts later would show "52,6 GB" on an English page.
         _settings = AppSettings.Load();
         Loc.Instance.SetLanguage(new CliArgs(e.Args).Value("--lang") ?? _settings.Language ?? Loc.Instance.Language);
+        // Developer aid: pictures for one country, whatever the regional settings of the PC they are made on.
+        if (new CliArgs(e.Args).Value("--region") is { } region) DateText.Region = System.Globalization.CultureInfo.GetCultureInfo(region);
         // A card is a button in WPF-UI, so every card was a Tab stop. Most are layout (a title with a switch or button
         // that has its own stop) and read as "pane" or as the name of their button: cards are no stops unless they have
         // a command (SelectableCard, the Tweaks group headers set Focusable). Not as a style for the card type: that
