@@ -1970,6 +1970,9 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Drift_OwnConfirmation" xml:space="preserve"><value>Has its own confirmation afterwards</value></data>
   <data name="Drift_Left" xml:space="preserve"><value>Left as they are: {0}. Tunero does not mention them again; you find them on Changes.</value></data>
   <data name="Drift_LeftOne" xml:space="preserve"><value>Left as it is: {0}. Tunero does not mention it again; you find it on Changes.</value></data>
+  <data name="Drift_NotSaved" xml:space="preserve"><value>Your decision about {0} changes could not be saved, so Tunero will mention them again. The log in Settings &gt; Diagnostics has the reason.</value></data>
+  <data name="Drift_NotSavedOne" xml:space="preserve"><value>Your decision about "{0}" could not be saved, so Tunero will mention the change again. The log in Settings &gt; Diagnostics has the reason.</value></data>
+  <data name="Drift_NotSavedStop" xml:space="preserve"><value>Your decision about "{0}" could not be saved, so the change is still ignored. The log in Settings &gt; Diagnostics has the reason.</value></data>
   <data name="Drift_ResetUpdate" xml:space="preserve">
     <value>Reset after the Windows update from {0} to {1}</value>
   </data>

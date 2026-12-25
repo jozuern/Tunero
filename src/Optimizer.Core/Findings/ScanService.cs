@@ -23,7 +23,7 @@ public sealed record ScanResult(HardwareProfile Profile, IReadOnlyList<Finding> 
 /// tools ended (they would count as background activity), the NVIDIA reads of the detection follow the scan's own NVIDIA
 /// read in the same driver session (<see cref="SystemNvidiaSettings.ReadShared"/>), and the checks are evaluated on the result.
 /// </summary>
-/// <param name="engine">Reads ahead for the tweak detection that follows; null when no detection follows (the report).</param>
+/// <param name="engine">Reads ahead for the tweak detection that follows, and knows the changes already made; null when no detection follows (the report).</param>
 /// <param name="today">Today's date for the age checks (<see cref="FindingEngine"/>); null: the PC's clock.</param>
 /// <param name="leftovers">For the check F21; null: through <paramref name="engine"/>, and unknown without one.</param>
 /// <param name="ownChanges">Tunero's own changes, which the stability checks compare faults with; null: no comparison.</param>
@@ -82,8 +82,13 @@ public sealed class ScanService(CatalogData catalog, IRegistryRoots? registry, F
         }
     }
 
-    public IReadOnlyList<Finding> Evaluate(HardwareProfile profile) =>
-        new FindingEngine(catalog, registry, bcd, today, leftovers ?? (engine is null ? null : Checks.LeftoverReads.From(engine))).Evaluate(profile);
+    /// <summary>The results of the checks. A fix that is part of a change already made has that one's id (<see cref="Checks.RuntimeFixes.WithEarlierId"/>).</summary>
+    public IReadOnlyList<Finding> Evaluate(HardwareProfile profile)
+    {
+        var results = new FindingEngine(catalog, registry, bcd, today, leftovers ?? (engine is null ? null : Checks.LeftoverReads.From(engine))).Evaluate(profile);
+        return engine is null ? results
+            : [.. results.Select(f => f.Fix is { } fix ? f with { Fix = Checks.RuntimeFixes.WithEarlierId(fix, profile.Displays, engine.Store.Exists, engine.Resolve) } : f)];
+    }
 
     /// <summary>The result with the background CPU sample that finished after it, and the checks evaluated again.</summary>
     public (HardwareProfile Profile, IReadOnlyList<Finding> Findings) WithSample(HardwareProfile scanned, IReadOnlyList<ProcessCpu>? sample)

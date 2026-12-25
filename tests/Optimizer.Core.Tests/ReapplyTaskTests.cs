@@ -134,6 +134,27 @@ public class ReapplyTaskTests
     }
 
     /// <summary>
+    /// The user gave the task other arguments in the Task Scheduler and left it that way. It then looks like one of an earlier
+    /// version, but renewing it would undo what the user decided.
+    /// </summary>
+    [Fact]
+    public async Task ATaskTheUserChangedAndLeftIsNotRenewed()
+    {
+        using var fx = new EngineFixture();
+        var session = new ChangeSession(fx.Engine, fx.RestorePoints, fx.ChangeLock);
+        var path = ReapplyTask.TaskPath(Sid);
+        await fx.Engine.ApplyAsync(ReapplyTask.Definition(Exe, Sid), Facts(), new ApplyOptions { WithoutRestorePoint = true });
+        var changed = fx.Tasks.Xml[path] = System.Text.RegularExpressions.Regex.Replace(fx.Tasks.Xml[path], "<Arguments>.*?</Arguments>", "<Arguments>--minimized</Arguments>");
+        Assert.True(ReapplyTask.IsOlderForm(changed, Exe, Sid));
+        Assert.Equal(ReapplyTask.TweakId, Assert.Single(fx.Engine.CheckDrift(Facts())).Tweak.Id);
+        await session.SetLeftAsync([ReapplyTask.TweakId], left: true);
+
+        Assert.False(await session.RenewReapplyTaskAsync(Exe, Sid));
+        Assert.Equal(changed, fx.Tasks.Xml[path]);
+        Assert.NotNull(fx.Store.Get(ReapplyTask.TweakId)!.LeftAt);
+    }
+
+    /// <summary>
     /// What needs the user's own session reads as unavailable to a run for another account (the adapters say so), and an
     /// unavailable setting is neither reset nor in place: it stays for the Overview instead of being written elsewhere.
     /// </summary>

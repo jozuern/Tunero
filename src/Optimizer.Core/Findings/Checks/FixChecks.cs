@@ -45,8 +45,8 @@ public static class RuntimeFixes
     /// A fix as part of an earlier change of the same setting, while that change is in place. The refresh rate gets the id an
     /// earlier version gave it, while only that id has a backup: a second change on top would list the first as reset by
     /// Windows. The fixes of the global NVIDIA profile share the frame limit: as a change of its own the engine would refuse the
-    /// second one, so it joins the first, and one undo restores both. Other fixes stay as they are. The checks know no backups,
-    /// so whoever shows or applies their fix asks here.
+    /// second one, so it joins the first, and one undo restores both. Other fixes stay as they are. The checks know no backups:
+    /// <see cref="ScanService.Evaluate"/> asks here, so everybody who shows or applies the fix of a result has the id of its change.
     /// </summary>
     /// <param name="resolve">The definition of a change that is in place (<see cref="TweakEngine.Resolve(string)"/>).</param>
     public static TweakDefinition WithEarlierId(TweakDefinition fix, IEnumerable<DisplayInfo>? displays, Func<string, bool> hasBackup, Func<string, TweakDefinition?> resolve)

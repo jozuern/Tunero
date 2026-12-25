@@ -124,13 +124,26 @@ public sealed partial class MainViewModel
         if (await runner.DecideResetAsync(list) is not { } decision) return (null, false);
         if (decision.Applied && cardTells()) reported.Clear();
         foreach (var t in decision.OneByOne) await runner.ApplyAsync(t);
-        if (decision.Left.Count > 0) reported.Add(LeftText(decision.Left.Count, () => list.Rows.First(r => r.Key == decision.Left[0]).Title));
+        if (LeftResult(decision.Left, id => list.Rows.First(r => r.Key == id).Title) is { } left) reported.Add(left.Text, left.Severity);
         return (reported.Line, true);
     }
 
-    /// <summary>"Left as they are: 3. Tunero does not mention them again; you find them on Changes."; a single one by its name.</summary>
-    private static string LeftText(int count, Func<string> title) =>
-        count == 1 ? Loc.Instance.Format("Drift_LeftOne", title()) : Loc.Instance.Format("Drift_Left", count);
+    /// <summary>
+    /// "Left as they are: 3. Tunero does not mention them again; you find them on Changes.", and what could not be saved; a
+    /// single one by its name. Null when there was nothing to decide any more.
+    /// </summary>
+    private static ResultMessage? LeftResult(LeftChanges changes, Func<string, string> title)
+    {
+        var texts = new[] { Text(changes.Saved, "Drift_LeftOne", "Drift_Left"), Text(changes.NotSaved, "Drift_NotSavedOne", "Drift_NotSaved") }.OfType<string>().ToList();
+        return texts.Count == 0 ? null : new ResultMessage(string.Join(" ", texts), changes.NotSaved.Count > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Informational);
+
+        string? Text(IReadOnlyList<string> ids, string one, string several) => ids.Count switch
+        {
+            0 => null,
+            1 => Loc.Instance.Format(one, title(ids[0])),
+            var n => Loc.Instance.Format(several, n),
+        };
+    }
 
     /// <summary>
     /// Every change an info bar names stays as it is. <paramref name="bar"/> says which bar: the changes that went when
@@ -153,9 +166,9 @@ public sealed partial class MainViewModel
         {
             if (await Runner.LeaveAsync(open.Select(d => d.Tweak.Id).ToList()) is not { } left) return;
             await AfterLeavingAsync();
-            if (left.Count > 0)
+            if (LeftResult(left, id => Runner.Title(open.First(d => d.Tweak.Id == id).Tweak)) is { } text)
             {
-                ShowResult(LeftText(left.Count, () => Runner.Title(open.First(d => d.Tweak.Id == left[0]).Tweak)));
+                ShowResult(text.Text, text.Severity);
                 ResultShowsChanges = true;
                 return;
             }

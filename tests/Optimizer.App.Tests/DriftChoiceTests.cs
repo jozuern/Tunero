@@ -4,6 +4,7 @@ using Optimizer.App.ViewModels;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Docs;
+using Optimizer.Core.Findings;
 using Optimizer.Core.Profiles;
 using Optimizer.Core.Tests;
 using Optimizer.Core.Tweaks;
@@ -290,6 +291,112 @@ public sealed class DriftChoiceTests : IDisposable
         Assert.True(HasBar);
     });
 
+    /// <summary>
+    /// Some ticked, some left on the Overview: the line about the left ones came while the PC was read again, and with it the
+    /// result card never came into view and nobody heard what the Overview says now.
+    /// </summary>
+    [Fact]
+    public void TheResultCardComesIntoViewBesideTheLineAboutTheLeftOnes() => SingleThread.Run(async () =>
+    {
+        _window.Scan.Findings = _ => IsOn("a") ? [] : [new Finding { Id = "F7.nvidiaGlobal", Kind = FindingKind.Finding, Status = FindingStatus.Problem, Impact = 4 }];
+        await TurnedBack(Test("a"), Test("b"));
+        Assert.Equal(Page.Overview, Vm.CurrentPage);
+        var (shown, problem) = (0, Assert.Single(Vm.Findings).Title);
+        Vm.OverviewWanted += (_, place) => shown += place == OverviewPlace.Result ? 1 : 0;
+        _window.Said.Clear();
+        Tick("a");
+        await PressFirst();
+        Assert.Equal((T("Drift_LeftOne", "test.b"), true, 1), (Vm.ResultText, Vm.ResultOpen, shown));
+        Assert.Contains(T("Drift_LeftOne", "test.b"), _window.Said[^1], StringComparison.Ordinal);
+        Assert.EndsWith(Vm.Verdict, _window.Said[^1], StringComparison.Ordinal);
+        Assert.Contains(T("Scan_Solved", problem), _window.Said[^1], StringComparison.Ordinal);
+    });
+
+    // A decision that could not be saved.
+
+    /// <summary>The backup of a change cannot be written (here: write-protected), so the decision about it is not saved.</summary>
+    private async Task Protected(Func<Task> work, params string[] names)
+    {
+        var files = names.Select(n => System.IO.Path.Combine(Store.BackupFolder, $"test.{n}.json")).ToList();
+        foreach (var file in files) System.IO.File.SetAttributes(file, System.IO.FileAttributes.ReadOnly);
+        try
+        {
+            await work();
+        }
+        finally
+        {
+            foreach (var file in files) System.IO.File.SetAttributes(file, System.IO.FileAttributes.Normal);
+        }
+    }
+
+    [Fact]
+    public void ADecisionThatCouldNotBeSavedIsSaid() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"), Test("c"));
+        await Protected(() => Press(Vm.LeaveRecordCommand, "test.a"), "a");
+        Assert.Equal((T("Drift_NotSavedOne", "test.a"), Wpf.Ui.Controls.InfoBarSeverity.Warning, false), (Vm.ResultText, Vm.ResultSeverity, IsLeft("a")));
+        Assert.True(HasBar);
+
+        // One of them could be saved: both are said.
+        await Protected(PressSecond, "a", "b");
+        Assert.Equal(($"{T("Drift_LeftOne", "test.c")} {T("Drift_NotSaved", 2)}", Wpf.Ui.Controls.InfoBarSeverity.Warning), (Vm.ResultText, Vm.ResultSeverity));
+        Assert.Equal((false, false, true), (IsLeft("a"), IsLeft("b"), IsLeft("c")));
+    });
+
+    [Fact]
+    public void ADecisionOfTheListThatCouldNotBeSavedIsSaid() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"), Test("c"));
+        Tick("c");
+        await Protected(PressFirst, "a");
+        Assert.Equal((true, false, true), (IsOn("c"), IsLeft("a"), IsLeft("b")));
+        Assert.EndsWith($"{T("Drift_LeftOne", "test.b")} {T("Drift_NotSavedOne", "test.a")}", Vm.ResultText, StringComparison.Ordinal);
+        Assert.Equal(Wpf.Ui.Controls.InfoBarSeverity.Warning, Vm.ResultSeverity);
+        Assert.Equal(T("Drift_BannerOtherOne", "test.a"), Bar.Text);
+    });
+
+    /// <summary>
+    /// The sign-in task was removed and the user left that: its switch is off, a start of Tunero does not register it again,
+    /// and switching it on does.
+    /// </summary>
+    [Fact]
+    public void ALeftSignInTaskIsOffInTheSettings() => SingleThread.Run(async () =>
+    {
+        const string exe = @"C:\Program Files\Tunero\Tunero.exe";
+        using var window = new WindowFixture(system => system with { Install = new InstallFacts(exe, isPublishedExe: true, elevated: true, () => null, null) });
+        var (vm, services, tasks) = (window.Vm, window.App.Services, window.App.Pc.Tasks);
+        window.App.Pc.RestorePoints.Enabled = true;
+        window.Scan.CheckDrift = facts => services.Engine.CheckDrift(facts);
+        var task = ReapplyTask.TaskPath(AppFixture.UserSid);
+        Assert.True(await vm.Runner.ApplyAsync(ReapplyTask.Definition(exe, AppFixture.UserSid)));
+        await window.Settled();
+        Assert.True(vm.ReapplyOn);
+
+        tasks.Xml.Remove(task);
+        await vm.ScanAsync();
+        await vm.LeaveRecordCommand.ExecuteAsync(ReapplyTask.TweakId);
+        await window.Settled();
+        Assert.Equal((true, false), (services.Store.Get(ReapplyTask.TweakId)!.LeftAt is not null, vm.ReapplyOn));
+        await vm.RenewReapplyTaskAsync();
+        Assert.False(tasks.Xml.ContainsKey(task));
+
+        vm.ReapplyOn = true;
+        await SingleThread.Until(() => vm.ReapplyOn, "the task");
+        await window.Settled();
+        Assert.Equal((true, true), (tasks.Xml.ContainsKey(task), services.Store.Get(ReapplyTask.TweakId)!.LeftAt is null));
+    });
+
+    /// <summary>The heading of a group turns on what is off, and says how strong the best of it is: neither speaks of a change the user left.</summary>
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public void AGroupDoesNotTurnOnWhatWasLeft(bool left, int count)
+    {
+        var item = new TweakItemViewModel(new TweakStatus(TweakCatalog.Current.Get(Mouse)!, TweakState.RevertedByWindows, 2, [], null, false, [], true) { LeftAsIs = left }, "en", null!, null);
+        var group = new TweakGroupRow("g", "g", Wpf.Ui.Controls.SymbolRegular.Apps24, "", [item]);
+        Assert.Equal((count, count > 0), (group.Applicable.Count, group.Best is not null));
+    }
+
     // Where a left change shows.
 
     [Fact]
@@ -345,6 +452,53 @@ public sealed class DriftChoiceTests : IDisposable
     });
 
     /// <summary>
+    /// The fix of a result that the user left turned back (a display's refresh rate): no list, no row and no page offers it
+    /// again, also where the problem has no rating and is in no plan. Its problem is one to solve by hand, and the change's own
+    /// row still applies it.
+    /// </summary>
+    [Theory]
+    [InlineData(4)]
+    [InlineData(0)]
+    public void TheLeftFixOfAResultIsOfferedNowhere(int impact) => SingleThread.Run(async () =>
+    {
+        var fix = Test("a", preview: true);
+        _window.Scan.Findings = _ => [new Finding { Id = "F7.nvidiaGlobal", Kind = FindingKind.Finding, Status = FindingStatus.Problem, Impact = impact, Fix = fix }];
+        await TurnedBack(fix);
+        Vm.SelectedSymptom = Vm.SymptomChoices.Single(c => c.Id == "lowFrameRate");
+        FindingItemViewModel[] Rows() => [Assert.Single(Vm.Findings), Assert.Single(Vm.Symptom!.Results)];
+        Assert.Equal([fix.Id], Vm.RecommendationsExcluded.Select(r => r.Tweak?.Id));
+        Assert.All(Rows(), r => Assert.Equal(fix.Id, r.Fix?.Id));
+
+        await PressSecond();
+        Assert.Empty(Vm.RecommendationsExcluded);
+        Assert.DoesNotContain(Vm.Recommendations, r => r.Tweak?.Id == fix.Id);
+        Assert.All(Rows(), r => Assert.Null(r.Fix));
+        Assert.Equal(["F7.nvidiaGlobal"], Vm.OwnSteps.Select(r => r.Finding.Id));
+
+        await Press(Vm.ReapplyRecordCommand, fix.Id);
+        Assert.Equal((true, false), (IsOn("a"), IsLeft("a")));
+    });
+
+    /// <summary>
+    /// A result's fix can be part of a change made before (<see cref="Optimizer.Core.Findings.Checks.RuntimeFixes.WithEarlierId"/>). The
+    /// change's own row keeps its name and its values: Apply again does what was done, not what the scan proposes now.
+    /// </summary>
+    [Fact]
+    public void AChangeKeepsItsOwnDefinitionBesideAFixWithItsId() => SingleThread.Run(async () =>
+    {
+        var made = Test("a");
+        var joined = new TweakDefinition
+        {
+            Id = made.Id, Docs = "fix.nvidiaGsyncSetup", Category = "Fixes", Hidden = true, Risk = Risk.Safe, Impact = made.Impact, Actions = [.. Test("b").Actions, .. made.Actions],
+        };
+        _window.Scan.Findings = _ => [new Finding { Id = "F7.nvidiaGlobal", Kind = FindingKind.Finding, Status = FindingStatus.Info, Impact = 2, Fix = joined }];
+        await TurnedBack(made);
+        Assert.Equal("test.a", Row("a").Title);
+        await Press(Vm.ReapplyRecordCommand, made.Id);
+        Assert.Equal((true, false), (IsOn("a"), IsOn("b")));
+    });
+
+    /// <summary>
     /// A left change that the profile recommends waits with the ignored recommendations, not under "Tunero can do this", and
     /// Stop ignoring makes it news again.
     /// </summary>
@@ -367,6 +521,14 @@ public sealed class DriftChoiceTests : IDisposable
         Assert.Equal((State("LeftAsIs"), "Neutral", true, RowAction.ApplyAgain), (row.StatusText, row.Status, row.IsIgnored, row.Action));
         // Not in the settings, where a second list would forget to end with the change.
         Assert.Empty(_window.Settings.IgnoredTweaks);
+
+        // The backup cannot be written: it stays ignored, and the text says so.
+        var file = System.IO.Path.Combine(Store.BackupFolder, Mouse + ".json");
+        System.IO.File.SetAttributes(file, System.IO.FileAttributes.ReadOnly);
+        await Vm.StopIgnoringCommand.ExecuteAsync(row);
+        System.IO.File.SetAttributes(file, System.IO.FileAttributes.Normal);
+        Assert.Equal((T("Drift_NotSavedStop", row.Title), Wpf.Ui.Controls.InfoBarSeverity.Warning), (Vm.ResultText, Vm.ResultSeverity));
+        Assert.NotNull(Store.Get(Mouse)!.LeftAt);
 
         await Vm.StopIgnoringCommand.ExecuteAsync(row);
         await _window.Settled();

@@ -59,8 +59,9 @@ public static class Recommendations
         var ignored = seen.Where(f => IgnoredResults.IsIgnored(f, keys)).ToList();
         var shown = ignored.Count == 0 ? seen : seen.Where(f => !IgnoredResults.IsIgnored(f, keys)).ToList();
         // A left change that would be offered as the fix of a problem is an ignored recommendation like one its own rule recommends.
+        // Of any problem: the row of one the plan leaves out has its Fix button too.
         if (all.Any(s => s.LeftAsIs))
-            tweaks = [.. tweaks.Select(p => p is { Status.LeftAsIs: true, Ignored: false } && shown.Any(f => WantsFix(f) && f.Fix is null && p.CanFix(f.Id)) ? p with { Ignored = true, Recommended = false } : p)];
+            tweaks = [.. tweaks.Select(p => p is { Status.LeftAsIs: true, Ignored: false } && shown.Any(f => f.Status == FindingStatus.Problem && f.Fix is null && p.CanFix(f.Id)) ? p with { Ignored = true, Recommended = false } : p)];
         return new ProfiledPlan(tweaks, shown, ignored, Build(tweaks, shown, left));
     }
 

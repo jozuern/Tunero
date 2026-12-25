@@ -59,7 +59,12 @@ public sealed partial class MainViewModel
             // A change the user left turned back is ignored for that reason too: it is open again, on the Overview as well.
             if (tweak.Status_.LeftAsIs)
             {
-                if (await Runner.StopLeavingAsync(tweak.Tweak.Id) is null) return;
+                if (await Runner.StopLeavingAsync(tweak.Tweak.Id) is not { } done) return;
+                if (done.NotSaved.Count > 0)
+                {
+                    ShowResult(Loc.Instance.Format("Drift_NotSavedStop", tweak.Title), Wpf.Ui.Controls.InfoBarSeverity.Warning);
+                    return;
+                }
                 _state.SetTweakIgnored(tweak.Tweak.Id, false);
                 await AfterLeavingAsync();
             }

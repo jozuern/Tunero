@@ -1970,6 +1970,9 @@ Es wird nichts geändert. Tunero muss offen bleiben, und eine Aufnahme braucht A
   <data name="Drift_OwnConfirmation" xml:space="preserve"><value>Braucht danach eine eigene Bestätigung</value></data>
   <data name="Drift_Left" xml:space="preserve"><value>{0} Änderungen bleiben, wie sie sind. Tunero erwähnt sie nicht mehr. Du findest sie auf der Seite „Änderungen“.</value></data>
   <data name="Drift_LeftOne" xml:space="preserve"><value>Bleibt so: {0}. Tunero erwähnt diese Änderung nicht mehr. Du findest sie auf der Seite „Änderungen“.</value></data>
+  <data name="Drift_NotSaved" xml:space="preserve"><value>Deine Entscheidung zu {0} Änderungen ließ sich nicht speichern. Tunero erwähnt diese Änderungen deshalb wieder. Den Grund nennt das Protokoll unter Einstellungen &gt; Diagnose.</value></data>
+  <data name="Drift_NotSavedOne" xml:space="preserve"><value>Deine Entscheidung zu „{0}“ ließ sich nicht speichern. Tunero erwähnt diese Änderung deshalb wieder. Den Grund nennt das Protokoll unter Einstellungen &gt; Diagnose.</value></data>
+  <data name="Drift_NotSavedStop" xml:space="preserve"><value>Deine Entscheidung zu „{0}“ ließ sich nicht speichern. Die Änderung bleibt deshalb ignoriert. Den Grund nennt das Protokoll unter Einstellungen &gt; Diagnose.</value></data>
   <data name="Drift_ResetUpdate" xml:space="preserve">
     <value>Nach dem Windows-Update von {0} auf {1} zurückgesetzt</value>
   </data>

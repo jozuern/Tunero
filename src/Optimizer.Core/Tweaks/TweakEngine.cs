@@ -1278,15 +1278,28 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             // and automatic), and when another tool sets it again the scan names it again (LeftoverCheck).
             if (Findings.Checks.LeftoverFixes.IsId(t.Id)) continue;
             var state = known is not null && known.TryGetValue(t.Id, out var read) ? read : DetectState(t, facts);
-            if (state is TweakState.Applied or TweakState.PendingRestart)
+            if (state != TweakState.RevertedByWindows)
             {
-                if (IsNewsThatKept(backup)) keptAfterUpdate?.Add(t.Id);
+                if (keptAfterUpdate is not null && IsNewsThatKept(backup) && (state is TweakState.Applied or TweakState.PendingRestart || IsInPlace(t, backup, state)))
+                    keptAfterUpdate.Add(t.Id);
                 continue;
             }
-            if (state != TweakState.RevertedByWindows) continue;
             list.Add(new DriftItem(t, backup, KnownInPlaceOn(backup), backup.GoneOnVersion ?? WindowsVersion));
         }
         return list;
+    }
+
+    /// <summary>
+    /// A change that is in place although its tweak reads as partly on (an adapter added since), as off (this version asks for
+    /// another value) or as without effect on this Windows version: every target it wrote is applied or holds what was written.
+    /// </summary>
+    private bool IsInPlace(TweakDefinition t, TweakBackup backup, TweakState state)
+    {
+        if (state is not (TweakState.Partial or TweakState.NotApplied or TweakState.AppliedIneffective)) return false;
+        using var hold = HoldHives(t);
+        var written = Expand(t).Select(a => (Action: a, Entry: backup.Entry(a.TargetKey), State: SafeState(a)))
+            .Where(x => x is { Entry.Applied: not null, State: not ActionState.Unsupported }).ToList();
+        return written.Count > 0 && written.All(x => x.State == ActionState.Applied || StillHoldsWhatWasWritten(x.Action, x.Entry!));
     }
 
     /// <summary>
@@ -1336,8 +1349,13 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     {
         var paused = PausedIds();
         var done = new List<string>();
-        foreach (var id in ids.Where(id => !paused.Contains(id)))
+        foreach (var id in ids)
         {
+            if (paused.Contains(id))
+            {
+                Log.Warn("drift", $"{id} is off for the search for a cause, nobody turned it back: no decision about it was recorded");
+                continue;
+            }
             try
             {
                 if (store.Get(id) is not { } backup) continue;

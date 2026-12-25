@@ -36,6 +36,35 @@ public sealed class AppSettingsTests : IDisposable
         Assert.True(AppSettings.Load(Settings("""{ "MovedPagesSeen": true }""")).MovedPagesSeen);
     }
 
+    /// <summary>
+    /// The window saves at every switch and waits for it. A file that is write-protected, or that another program has open, costs
+    /// no time; what was switched holds for this run and is written with the next save that works.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AFileThatCannotBeWrittenBlocksNothing(bool writeProtected)
+    {
+        var path = Settings("""{ "Theme": "Dark" }""");
+        var settings = AppSettings.Load(path);
+        settings.Theme = "Light";
+        if (writeProtected) File.SetAttributes(path, FileAttributes.ReadOnly);
+        using (writeProtected ? null : new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var fastest = Enumerable.Range(0, 3).Min(_ =>
+            {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                settings.Save(path);
+                return watch.ElapsedMilliseconds;
+            });
+            Assert.True(fastest < 400, $"it waited {fastest} ms");
+            Assert.Equal(("Light", "Dark"), (settings.Theme, AppSettings.Load(path).Theme));
+        }
+        File.SetAttributes(path, FileAttributes.Normal);
+        settings.Save(path);
+        Assert.Equal("Light", AppSettings.Load(path).Theme);
+    }
+
     [Fact]
     public void AFirstStartChecksForANewVersion() => Assert.True(AppSettings.Load(Settings(null)).CheckForUpdates);
 

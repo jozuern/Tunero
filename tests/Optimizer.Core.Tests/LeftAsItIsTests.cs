@@ -4,6 +4,7 @@ using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Findings.Checks;
+using Optimizer.Core.Hardware;
 using Optimizer.Core.Profiles;
 using Optimizer.Core.Tweaks;
 
@@ -100,6 +101,79 @@ public sealed class LeftAsItIsTests : IDisposable
 
         TurnBackAds();
         Assert.False(Assert.Single(_fx.Engine.CheckDrift(Facts)).LeftAsIs);
+    }
+
+    /// <summary>
+    /// An adapter was added since: the tweak reads as partly on, but what was turned back is in place again. A value still
+    /// missing keeps the decision, and the same goes for what a scan notes of a change that survived an update.
+    /// </summary>
+    [Fact]
+    public async Task InPlaceAgainBesideANewAdapterEndsTheDecision()
+    {
+        const string First = "{AAAAAAAA-0000-0000-0000-000000000001}", Second = "{AAAAAAAA-0000-0000-0000-000000000002}";
+        TweakEngine With(params string[] nics) => new(_fx.ContextWith(nics: nics), _fx.Store, _fx.RestorePoints, "test", 26300);
+        var perAdapter = new TweakDefinition
+        {
+            Id = "test.nics", Category = "Test", Hidden = true, Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
+            Actions = [new RegistryAction { Hive = Hive.Machine, Path = Key + @"\{nic}", Name = "x", Kind = "dword", Value = System.Text.Json.JsonSerializer.SerializeToElement(1) }],
+        };
+        Assert.Equal(ApplyOutcome.Applied, (await With(First).ApplyAsync(perAdapter, Facts, Options)).Outcome);
+        RegistryValue.Delete(_fx.Registry, Hive.Machine, $@"{Key}\{First}", "x");
+        await _session.SetLeftAsync([perAdapter.Id], left: true);
+        var now = With(First, Second);
+
+        var kept = new List<string>();
+        Assert.True(Assert.Single(now.CheckDrift(Facts, keptAfterUpdate: kept)).LeftAsIs);
+        Assert.Empty(kept);
+
+        RegistryValue.Write(_fx.Registry, Hive.Machine, $@"{Key}\{First}", "x", "dword", "1");
+        Assert.Equal(TweakState.Partial, now.DetectState(perAdapter, Facts));
+        Assert.Empty(now.CheckDrift(Facts, keptAfterUpdate: kept));
+        Assert.Equal([perAdapter.Id], kept);
+        Assert.True(_session.NoteDrift(kept, []));
+        Assert.Null(Backup(perAdapter.Id).LeftAt);
+
+        UpdatedSince(perAdapter.Id);
+        var backup = Backup(perAdapter.Id);
+        backup.KeptOnVersion = null;
+        _fx.Store.Save(backup);
+        kept.Clear();
+        now.CheckDrift(Facts, keptAfterUpdate: kept);
+        Assert.Equal([perAdapter.Id], kept);
+    }
+
+    /// <summary>In place as it was written, but this version asks for another value there; or in place and no longer read by this Windows.</summary>
+    [Fact]
+    public async Task InPlaceAsWrittenEndsTheDecisionWhateverTheTweakReadsAs()
+    {
+        await Apply(Ads);
+        TurnBackAds();
+        await _session.SetLeftAsync([Ads.Id], left: true);
+        var backup = Backup(Ads.Id);
+        backup.Entries[0].Applied = backup.Entries[0].Applied! with { Data = "2" };
+        _fx.Store.Save(backup);
+        RegistryValue.Write(_fx.Registry, Hive.Machine, AdKey, AdValue, "dword", "2");
+        Assert.Equal(TweakState.NotApplied, _fx.Engine.DetectState(Ads, Facts));
+        var kept = new List<string>();
+        _fx.Engine.CheckDrift(Facts, keptAfterUpdate: kept);
+        Assert.Equal([Ads.Id], kept);
+
+        var t = new TweakDefinition
+        {
+            Id = "test.broken", Category = "Test", Hidden = true, Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
+            Actions = [Reg("broken")], BrokenFrom = new WindowsRevision { Build = 26400, Revision = 1 },
+        };
+        var later = new Facts().Set("os.build", 26400).Set("os.revision", 1).Set("elevated", true);
+        await Apply(t);
+        RegistryValue.Delete(_fx.Registry, Hive.Machine, Key, "broken");
+        await _session.SetLeftAsync([t.Id], left: true);
+        kept.Clear();
+        _fx.Engine.CheckDrift(later, keptAfterUpdate: kept);
+        Assert.DoesNotContain(t.Id, kept);
+        RegistryValue.Write(_fx.Registry, Hive.Machine, Key, "broken", "dword", "1");
+        Assert.Equal(TweakState.AppliedIneffective, _fx.Engine.DetectState(t, later));
+        _fx.Engine.CheckDrift(later, keptAfterUpdate: kept);
+        Assert.Contains(t.Id, kept);
     }
 
     /// <summary>One value of two was turned back: Undo still puts the other one back to its original.</summary>
@@ -239,6 +313,51 @@ public sealed class LeftAsItIsTests : IDisposable
         // Once the problem is gone it is an ordinary tweak that is off.
         Assert.False(Assert.Single(Recommendations.ForProfile(gaming, [S("power.turboRestore", false, left: true)], [turbo with { Status = FindingStatus.Ok }], Facts).Tweaks).Ignored);
     }
+
+    /// <summary>A problem without a rating is in no plan, but its row and the checklist offer its fix as well: not a change that was left.</summary>
+    [Fact]
+    public void ALeftChangeIsNotOfferedForAProblemWithoutARatingEither()
+    {
+        var gaming = CatalogData.Current.Profiles.Default;
+        var turbo = new Finding { Id = "F6.turbo", Kind = FindingKind.Finding, Status = FindingStatus.Problem, Impact = 0 };
+        Assert.True(Assert.Single(Recommendations.ForProfile(gaming, [S("power.turboRestore", false, left: true)], [turbo], Facts).Tweaks).Ignored);
+        Assert.False(Assert.Single(Recommendations.ForProfile(gaming, [S("power.turboRestore", false, left: false)], [turbo], Facts).Tweaks).Ignored);
+    }
+
+    /// <summary>
+    /// Up to 1.8.5 the refresh rate fix was named after the display ("DISPLAY1"). What the user left under that id is the same
+    /// change: the plan, which knows the id of today, must not apply it again.
+    /// </summary>
+    [Fact]
+    public async Task ALeftRefreshRateOfAnEarlierVersionIsNotOfferedAgain()
+    {
+        var pc = SamplePcs.All["nvidiaDesktop"];
+        var display = pc.Displays![0];
+        var earlier = RuntimeFixes.RefreshRate(display with { MonitorDevicePath = "" });
+        Assert.Equal("fix.refreshRate.DISPLAY1", earlier.Id);
+        _fx.Displays.Refresh[display.GdiName] = 60;
+        await Apply(earlier);
+        _fx.Displays.Refresh[display.GdiName] = 60;
+
+        // Still open, it is offered as the change it is: a second one for the same monitor would list the first as reset.
+        Assert.Equal([earlier.Id], Fixes(PlanOf(pc), RefreshRateCheck.Id));
+        await _session.SetLeftAsync([earlier.Id], left: true);
+        Assert.Empty(Fixes(PlanOf(pc), RefreshRateCheck.Id));
+
+        await _session.UndoAsync(earlier);
+        Assert.Equal([RuntimeFixes.RefreshRate(display).Id], Fixes(PlanOf(pc), RefreshRateCheck.Id));
+    }
+
+    /// <summary>The plan of the Overview and the command line for the results of a scan, with what the backups say is left.</summary>
+    private RecommendationPlan PlanOf(HardwareProfile pc)
+    {
+        var results = new ScanService(CatalogData.Current, _fx.Registry, _fx.Bcd.CurrentValues, _fx.Engine, today: () => SamplePcs.Today).Evaluate(pc);
+        return Recommendations.ForProfile(CatalogData.Current.Profiles.Default, [], results, Facts,
+            left: _fx.Store.All().Where(b => b.LeftAt is not null).Select(b => b.TweakId).ToHashSet()).Plan;
+    }
+
+    private static List<string> Fixes(RecommendationPlan plan, string check) =>
+        plan.Items.Concat(plan.Excluded).Where(i => i.FixesFinding?.Id == check).Select(i => i.Tweak.Id).ToList();
 
     /// <summary>A fix built for this PC (the refresh rate of a display) is in no tweak list: its id says that it was left.</summary>
     [Fact]

@@ -313,9 +313,15 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private void ShowRecordValues(ChangeRecordItem record) => Runner.ShowValues(record.TweakId, record.Title);
 
-    /// <summary>Catalog entry, runtime fix of this scan, or the definition stored with the backup.</summary>
-    public TweakDefinition? ResolveTweak(string id) =>
-        _services.Catalog.Get(id) ?? _state.Findings.Select(f => f.Fix).FirstOrDefault(f => f?.Id == id) ?? _services.Engine.Resolve(id);
+    /// <summary>Catalog entry, the definition stored with the backup, or the runtime fix of this scan.</summary>
+    public TweakDefinition? ResolveTweak(string id) => _services.Catalog.Get(id) ?? Described(id, _services.Engine.Resolve(id));
+
+    /// <summary>
+    /// The change as it was made. The fix a scan proposes can have its id with other values (it joins an earlier change), so it
+    /// stands in only for a backup without a definition of its own.
+    /// </summary>
+    private TweakDefinition? Described(string id, TweakDefinition? stored) =>
+        stored is { Actions.Count: > 0 } ? stored : _state.Findings.Select(f => f.Fix).FirstOrDefault(f => f?.Id == id) ?? stored;
 
     /// <summary>The runner refreshes the pages after it (also when some changes could not be undone).</summary>
     [RelayCommand(CanExecute = nameof(CanChange))]
@@ -433,19 +439,19 @@ public sealed partial class MainViewModel
         await _state.ScanAsync(reuseSlowParts: true);
         // Without the new results the card still says what was applied.
         if (ScanFailed && _before is not null) BuildResultCard();
-        if (afterChange && !ResultOpen) ShowCard();
+        if (afterChange) ShowCard();
         if (ScanFailed) return;
         // A full scan asked for meanwhile has said its own end.
         var solved = _state is { IsRefresh: true, Solved: { Count: > 0 } gone }
             ? Loc.Instance.Format("Scan_Solved", string.Join("; ", gone.Select(f => new FindingItemViewModel(f, Loc.Instance.Language).Title).Distinct())) : null;
-        // Only while the bar shows what it showed: a newer message stays, and a bar closed before or during the rescan is
-        // not opened again for the old one.
-        if (ResultOpen && ResultText != result) return;
-        var shown = string.Join(" ", new[] { ResultOpen ? result : null, solved }.OfType<string>());
+        // A newer message stays in the bar as it is, and a bar closed before or during the rescan is not opened again for the
+        // old one. What the rescan found is said behind either.
+        var newer = ResultOpen && ResultText != result;
+        var shown = string.Join(" ", new[] { ResultOpen ? ResultText : null, solved }.OfType<string>());
         var changed = _state.IsRefresh && (solved is not null || Verdict != verdict && CurrentPage == Page.Overview);
         // The offer of a new version keeps its button: a text shown now would take it away.
         // The result card above the lists names what is solved.
-        if (shown.Length > 0 && !ResultShowsUpdate && (afterChange || solved is not null) && !(CardShows && !ResultOpen))
+        if (shown.Length > 0 && !newer && !ResultShowsUpdate && (afterChange || solved is not null) && !(CardShows && !ResultOpen))
         {
             var showsChanges = ResultOpen && (afterChange || ResultShowsChanges);
             var style = ResultOpen ? severity : InfoBarSeverity.Success;
@@ -499,6 +505,7 @@ public sealed partial class MainViewModel
             return (backups, SafeRestoreEnabled(), OtherChangeStates(tweaks, engine, backups, known, facts), (IReadOnlyDictionary<string, TweakDefinition?>)tweaks);
         });
         if (askForRun) _interrupted = cutOff;
+        RefreshReapply();
         BuildChanges();
         BuildBanners();
         BuildTiles();

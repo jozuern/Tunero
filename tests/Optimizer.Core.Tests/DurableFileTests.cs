@@ -50,6 +50,55 @@ public sealed class DurableFileTests : IDisposable
         Assert.Equal([file], Directory.GetFiles(_folder));
     }
 
+    /// <summary>Waiting for somebody takes 500 ms, on a fast PC too: one of three tries on a busy one is shorter when nothing waits.</summary>
+    private static void FailsAtOnce(Action write)
+    {
+        var fastest = Enumerable.Range(0, 3).Min(_ =>
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            write();
+            return watch.ElapsedMilliseconds;
+        });
+        Assert.True(fastest < 400, $"it waited {fastest} ms");
+    }
+
+    /// <summary>Nobody lets go of a write protection: the error comes at once, not after the time a reader gets.</summary>
+    [Fact]
+    public void AWriteProtectedFileIsNotTriedAgain()
+    {
+        var file = Path.Combine(_folder, "data.json");
+        DurableFile.WriteAllText(file, "old");
+        File.SetAttributes(file, FileAttributes.ReadOnly);
+        try
+        {
+            FailsAtOnce(() => Assert.Throws<UnauthorizedAccessException>(() => DurableFile.WriteAllText(file, "new")));
+            Assert.Equal("old", File.ReadAllText(file));
+            Assert.Equal([file], Directory.GetFiles(_folder));
+        }
+        finally
+        {
+            File.SetAttributes(file, FileAttributes.Normal);
+        }
+    }
+
+    /// <summary>What the window writes while the user waits is tried once.</summary>
+    [Fact]
+    public void WithoutPatienceALockedFileFailsAtOnce()
+    {
+        var file = Path.Combine(_folder, "data.json");
+        DurableFile.WriteAllText(file, "old");
+        using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            FailsAtOnce(() =>
+            {
+                var error = Record.Exception(() => DurableFile.WriteAllText(file, "new", wait: false));
+                Assert.True(error is IOException or UnauthorizedAccessException, $"{error}");
+            });
+        }
+        DurableFile.WriteAllText(file, "new", wait: false);
+        Assert.Equal("new", File.ReadAllText(file));
+    }
+
     /// <summary>An update: a virus scanner has the exe open, which it just checked. The new one takes its place a moment later.</summary>
     [Fact]
     public async Task AnUpdateWaitsForWhoReadsTheExe()

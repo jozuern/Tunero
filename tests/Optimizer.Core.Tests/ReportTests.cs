@@ -401,6 +401,53 @@ public sealed partial class ReportTests
         Assert.Contains("type: System.IO.IOException, Message: \"Could not open '<name>' in <path>\"", Shared.Line(Last("sharedlogtwo")), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A name can hold an apostrophe or a quotation mark of its own, which looks like the end of the quote around it. Nothing
+    /// of the name may stay; where it is not clear where the name ends, the words up to the last mark of the line go with it.
+    /// </summary>
+    [Theory]
+    [InlineData(@"Access to the path 'C:\Users\Sean O'Neil\Documents\report.html' is denied.", "Access to the path '<name>' is denied.")]
+    [InlineData(@"Access to the path 'D:\James' files\report.html' is denied.", "Access to the path '<name>' is denied.")]
+    [InlineData(@"cannot open D:\Anna's files\report.html", "cannot open <path>")]
+    [InlineData(@"cannot open D:\James' files\report.html", "cannot open <path>")]
+    [InlineData(@"cannot open D:\Anna's 'new' files\report.html", "cannot open <path>")]
+    [InlineData(@"cannot open D:\'90s music\report.html", "cannot open <path>")]
+    [InlineData("cannot open D:\\Anna\u2019s files\\report.html", "cannot open <path>")]
+    [InlineData("cannot open C:/Users/Sean O'Neil/report.html", "cannot open <path>")]
+    [InlineData(@"cannot open %ProgramFiles(x86)%\Anna's files\report.html", "cannot open <path>")]
+    [InlineData(@"cannot open \\nas\Anna's files\report.html", "cannot open <path>")]
+    [InlineData(@"cannot open '\\nas\Anna's files\report.html': no answer", "cannot open '<name>': no answer")]
+    [InlineData("cannot open //nas/Anna's files/report.html", "cannot open <path>")]
+    [InlineData("cannot open file://nas/Anna's files/report.html", "cannot open file:<path>")]
+    [InlineData("cannot open https://tunero.dev/x now", "cannot open https://tunero.dev/x now")]
+    [InlineData(@"cannot open \\?\C:\Users\Sean O'Neil\report.html", "cannot open <path>")]
+    [InlineData(@"cannot open '\\?\UNC\nas\Anna's files\report.html'.", "cannot open '<name>'.")]
+    [InlineData(@"Could not copy 'C:\Sean O'Neil\a' to 'D:\Anna's files\b'.", "Could not copy '<name>'.")]
+    [InlineData(@"Could not copy C:\Sean O'Neil\a to D:\Anna's files\b", "Could not copy <path>")]
+    [InlineData("Could not copy \"C:\\Sean O'Neil\\a\" to \"D:\\Anna's files\\b\".", "Could not copy \"<name>\" to \"<name>\".")]
+    [InlineData("\u201EC:\\Sean O'Neil\\a\u201C ist gesperrt", "\u201E<name>\u201C ist gesperrt")]
+    [InlineData("\u201CC:\\Sean O\u2019Neil\\a\u201D is locked", "\u201C<name>\u201D is locked")]
+    [InlineData("\u2018C:\\Sean O\u2019Neil\\a\u2019 is locked", "\u2018<name>\u2019 is locked")]
+    [InlineData("\u00AB\u00A0C:\\Sean O'Neil\\a\u00A0\u00BB est ouvert", "\u00AB<name>\u00BB est ouvert")]
+    [InlineData("\u00BBC:\\Sean O'Neil\\a\u00AB ist gesperrt", "\u00BB<name>\u00AB ist gesperrt")]
+    [InlineData("\u300CC:\\Sean O'Neil\\a\u300D x", "\u300C<name>\u300D x")]
+    [InlineData("'Tom Clancy's Rainbow Six Siege' did not start", "'<name>' did not start")]
+    [InlineData("it can't open 'James' files' now", "it can't open '<name>' now")]
+    [InlineData("\u2018Tom Clancy\u2019s Rainbow Six Siege\u2019 did not start", "\u2018<name>\u2019 did not start")]
+    [InlineData("\u201EAlbum \u201CAnna\u201D 2\u201C fehlt", "\u201E<name>\u201C fehlt")]
+    [InlineData(@"the drive 'C:\' is full, it isn't yours", "the drive '<name>' is full, it isn't yours")]
+    [InlineData("two lines of 'Anna's files'\r\nand 'James'", "two lines of '<name>'\r\nand '<name>'")]
+    public void ANameWithAnApostropheGoesAsAWhole(string error, string expected) => Assert.Equal(expected, new ReportCleaner([]).CleanError(error));
+
+    /// <summary>The same for a path in a text that is no error (the name of a file in a fact), where words in quotation marks stay.</summary>
+    [Theory]
+    [InlineData(@"C:\Users\Sean O'Neil\report.html", "<path>")]
+    [InlineData(@"'C:\Users\Sean O'Neil\report.html' is 'new'", "'<path>'")]
+    [InlineData(@"\\nas\Anna's files", "<path>")]
+    [InlineData(@"C:\Users\anna@mail.example\USB\my files\report.html", "<path>")]
+    [InlineData("Tom Clancy's Rainbow Six Siege, 'C:' and 'D:\\'", "Tom Clancy's Rainbow Six Siege, 'C:' and 'D:\\'")]
+    public void APathWithAnApostropheGoesAsAWhole(string text, string expected) => Assert.Equal(expected, new ReportCleaner([]).Clean(text));
+
     [Fact]
     public void ALineOfAnOlderVersionOrAChangedOneIsLeftOut()
     {

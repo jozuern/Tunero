@@ -13,11 +13,15 @@ namespace Optimizer.App.Services;
 /// <summary>A result line and how it is shown (success, caution, error).</summary>
 public sealed record ResultMessage(string Text, InfoBarSeverity Severity);
 
+/// <summary>The changes a decision to leave them as they are, or no longer to, was recorded for.</summary>
+/// <param name="NotSaved">Their backup could not be written: they stay as they were before.</param>
+public sealed record LeftChanges(IReadOnlyList<string> Saved, IReadOnlyList<string> NotSaved);
+
 /// <summary>
-/// What the user decided about changes no longer in place: the ids left as they are, the ticked changes that still ask on their
+/// What the user decided about changes no longer in place: the ones left as they are, the ticked changes that still ask on their
 /// own, and whether a batch was applied.
 /// </summary>
-public sealed record ResetDecision(IReadOnlyList<string> Left, IReadOnlyList<TweakDefinition> OneByOne, bool Applied);
+public sealed record ResetDecision(LeftChanges Left, IReadOnlyList<TweakDefinition> OneByOne, bool Applied);
 
 /// <summary>What came of a confirmed apply, change by change.</summary>
 public sealed record AppliedChanges(IReadOnlyList<BatchItemResult> Results)
@@ -715,10 +719,10 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         if (await RefusedBySearchAsync()) return null;
         if (dialogs.ConfirmApply(await ResetRequestAsync(list)) is null) return null;
 
-        IReadOnlyList<string> left = [];
+        var left = new LeftChanges([], []);
         async Task RecordLeftAsync()
         {
-            if (list.NotTicked is { Count: > 0 } not) left = await Session.SetLeftAsync(not.Select(r => r.Key).ToList(), true);
+            if (list.NotTicked is { Count: > 0 } not) left = await RecordAsync(not.Select(r => r.Key).ToList(), true);
         }
         var ticked = list.Ticked.Select(r => r.Tweak).ToList();
         var together = ticked.Where(t => t.IsBatchSafe).ToList();
@@ -741,13 +745,20 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
             { Choices = list, Note = RestorePointNote(), Footer = Loc.Instance["Drift_ChooseFooter"] };
     }
 
-    /// <summary>Records that the user leaves these changes turned back. Returns the ids it was recorded for; null when another change runs.</summary>
-    public Task<IReadOnlyList<string>?> LeaveAsync(IReadOnlyCollection<string> ids) =>
-        ExclusiveAsync<IReadOnlyList<string>?>("leave changes as they are", async () => await Session.SetLeftAsync(ids, true), null);
+    /// <summary>Records that the user leaves these changes turned back; null when another change runs.</summary>
+    public Task<LeftChanges?> LeaveAsync(IReadOnlyCollection<string> ids) =>
+        ExclusiveAsync<LeftChanges?>("leave changes as they are", async () => await RecordAsync(ids, true), null);
 
     /// <summary>The user wants to hear about a change again that was left as it is.</summary>
-    public Task<IReadOnlyList<string>?> StopLeavingAsync(string id) =>
-        ExclusiveAsync<IReadOnlyList<string>?>("stop leaving a change as it is", async () => await Session.SetLeftAsync([id], false), null);
+    public Task<LeftChanges?> StopLeavingAsync(string id) =>
+        ExclusiveAsync<LeftChanges?>("stop leaving a change as it is", async () => await RecordAsync([id], false), null);
+
+    /// <summary>A change without a backup was undone meanwhile: there is nothing left to decide about it.</summary>
+    private async Task<LeftChanges> RecordAsync(IReadOnlyCollection<string> ids, bool left)
+    {
+        var saved = await Session.SetLeftAsync(ids, left);
+        return new LeftChanges(saved, ids.Where(id => !saved.Contains(id) && services.Store.Exists(id)).ToList());
+    }
 
     public static string ResultText(TweakDefinition t, string title, ApplyResult result)
     {

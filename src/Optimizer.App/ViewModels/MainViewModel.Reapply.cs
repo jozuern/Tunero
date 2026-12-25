@@ -23,10 +23,13 @@ public sealed partial class MainViewModel
         : _services.Elevation.UserMismatch || _services.Elevation.SessionUserSid is null ? "Reapply_OtherAccount"
         : CanInstall ? "Reapply_UserFolder" : "Reapply_UserFolderManual"];
 
-    /// <summary>The task is set up (its backup is on the Changes page). Switching runs the change through the runner, with its confirmation.</summary>
+    /// <summary>
+    /// The task is set up (its backup is on the Changes page), and not one that somebody removed and the user left that way.
+    /// Switching runs the change through the runner, with its confirmation.
+    /// </summary>
     public bool ReapplyOn
     {
-        get => _reapplyOn ??= HasBackup(ReapplyTask.TweakId);
+        get => _reapplyOn ??= HasBackup(ReapplyTask.TweakId, b => b.LeftAt is null);
         set
         {
             if (value == ReapplyOn) return;
@@ -34,11 +37,11 @@ public sealed partial class MainViewModel
         }
     }
 
-    private bool HasBackup(string id)
+    private bool HasBackup(string id, Func<TweakBackup, bool>? which = null)
     {
         try
         {
-            return _services.Store.Get(id) is not null;
+            return _services.Store.Get(id) is { } backup && which?.Invoke(backup) != false;
         }
         catch (BackupUnreadableException)
         {
@@ -62,7 +65,7 @@ public sealed partial class MainViewModel
     /// </summary>
     public Task RenewReapplyTaskAsync() => ReapplyOn && ReapplyAvailable ? CommandLineApply.RenewTaskAsync(_services, Install.ExePath) : Task.CompletedTask;
 
-    /// <summary>After any change (an undo on the Changes page, Undo all): the switch shows the task as it is.</summary>
+    /// <summary>After any change (an undo on the Changes page, Undo all) and any decision about it: the switch shows the task as it is.</summary>
     private void RefreshReapply()
     {
         _reapplyOn = null;

@@ -145,13 +145,16 @@ public sealed class AppSettings
     /// </summary>
     internal static AppSettings ForNewFile() => new() { CheckForUpdates = true, TechnicalDetails = false, MovedPagesSeen = true, NewsSeenFor = Optimizer.Core.Platform.AppInfo.Minor };
 
-    public void Save()
+    public void Save() => Save(FilePath);
+
+    internal void Save(string path)
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            // A crash or power loss while saving never leaves half a file.
-            Optimizer.Core.Platform.DurableFile.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            // A crash or power loss while saving never leaves half a file. Tried once: the window waits for it at every switch,
+            // the choice holds for this run anyway, and the next save writes it with the others.
+            Optimizer.Core.Platform.DurableFile.WriteAllText(path, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }), wait: false);
         }
         catch (Exception ex)
         {

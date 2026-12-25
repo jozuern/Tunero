@@ -208,14 +208,14 @@ public sealed partial class MainViewModel
     private string? ShownAgain(Finding f) => _state.ShownAgain.TryGetValue(IgnoredResults.Key(f), out var ignored) ? VisitText.ShownAgain(ignored, DateTimeOffset.Now) : null;
 
     /// <summary>
-    /// Runtime fix of the finding, or the first catalog tweak that fixes it and is not on yet. None the user ignores: the
-    /// checklist leaves it out, the sentence counts the problem as their own, and the row then shows how to solve it by hand.
+    /// Runtime fix of the finding, or the first catalog tweak that fixes it and is not on yet. None the user ignores or left
+    /// turned back: the checklist leaves it out, the sentence counts the problem as their own, and the row then shows how to
+    /// solve it by hand.
     /// </summary>
     private TweakDefinition? FixFor(Finding f) =>
-        f.Fix is { } own
-            ? RuntimeFixes.WithEarlierId(own, _state.Profile?.Displays, _services.Store.Exists, _services.Engine.Resolve) is var fix
-              && ProfileView.RuntimeFixAllowed(fix, _state.Profiled) && (ExpertMode || fix.EffectiveRisk != Risk.Expert)
-              && !_state.Profiled.Any(p => p.Ignored && p.Tweak.Id == fix.Id) ? fix : null
+        f.Fix is { } fix
+            ? ProfileView.RuntimeFixAllowed(fix, _state.Profiled) && (ExpertMode || fix.EffectiveRisk != Risk.Expert)
+              && !_state.Profiled.Any(p => p.Ignored && p.Tweak.Id == fix.Id) && _state.Left.All(d => d.Tweak.Id != fix.Id) ? fix : null
             : _state.Profiled.FirstOrDefault(p => !p.Ignored && p.CanFix(f.Id) && (ExpertMode || p.Tweak.EffectiveRisk != Risk.Expert))?.Tweak;
 
     /// <param name="profileFilter">Tweaks page: only what the active profile rates (unless "Only this profile" is off).</param>
@@ -758,7 +758,7 @@ public sealed partial class MainViewModel
         var records = new List<ChangeRecordItem>();
         foreach (var b in _backups.OrderByDescending(b => b.LastApplied))
         {
-            var t = _services.Catalog.Get(b.TweakId) ?? _state.Findings.Select(f => f.Fix).FirstOrDefault(f => f?.Id == b.TweakId) ?? _backupTweaks.GetValueOrDefault(b.TweakId);
+            var t = _services.Catalog.Get(b.TweakId) ?? Described(b.TweakId, _backupTweaks.GetValueOrDefault(b.TweakId));
             var title = t is null ? b.TweakId : Runner.Title(t);
             if (t is not null) ChangeLogText.Remember(t);
             var state = _state.TweakStates.Concat(_state.DeviceStates).FirstOrDefault(s => s.Tweak.Id == b.TweakId)?.State

@@ -1,4 +1,5 @@
 using Optimizer.Core.Actions;
+using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Findings.Checks;
@@ -243,6 +244,38 @@ public class NvidiaAdviceTests
         Assert.True(fx.Engine.Revert(setup).Success);
         // Without that change the fix keeps its own id.
         Assert.Equal("fix.nvidiaGsyncSetup", RuntimeFixes.WithEarlierId(RuntimeFixes.NvidiaGsyncSetup(141), null, fx.Store.Exists, fx.Engine.Resolve).Id);
+    }
+
+    /// <summary>
+    /// Three fixes write the frame limit and join the first of them that was made. The user left that one turned back: none of
+    /// them is offered any more, under whatever id the check names it. A reset without the limit is another change.
+    /// </summary>
+    [Fact]
+    public async Task ALimitTheUserLeftIsNotOfferedAsPartOfAnotherFix()
+    {
+        using var fx = new EngineFixture();
+        var session = new ChangeSession(fx.Engine, fx.RestorePoints, fx.ChangeLock);
+        var cap = RuntimeFixes.NvidiaFrameCap(141);
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(cap, Facts(), Apply)).Outcome);
+        fx.Nvidia.Values.Remove(("global", Nvapi.SettingFrameRateLimiter));
+
+        Finding Result(NvidiaInfo driver) =>
+            new ScanService(CatalogData.Current, fx.Registry, fx.Bcd.CurrentValues, fx.Engine, today: () => SamplePcs.Today).Evaluate(Pc(driver)).Single(f => f.Id == NvidiaGlobalCheck.Id);
+        IEnumerable<string> Offered(Finding f)
+        {
+            var plan = Recommendations.ForProfile(CatalogData.Current.Profiles.Default, [], [f], Facts(),
+                left: fx.Store.All().Where(b => b.LeftAt is not null).Select(b => b.TweakId).ToHashSet()).Plan;
+            return plan.Items.Concat(plan.Excluded).Select(i => i.Tweak.Id);
+        }
+
+        NvidiaInfo setup = Driver(), low = Driver(vsync: Nvapi.VSyncForceOn, limit: 30), power = Driver(vsync: Nvapi.VSyncForceOn, limit: 141) with { PowerMode = Nvapi.PStatePreferMin };
+        // The note about V-Sync and the limit, and the problem of a low limit: both as part of the change that is there.
+        Assert.Equal((FindingStatus.Info, cap.Id, 2), (Result(setup).Status, Result(setup).Fix!.Id, Result(setup).Fix!.Actions.Count));
+        Assert.Equal((FindingStatus.Problem, cap.Id), (Result(low).Status, Result(low).Fix!.Id));
+        Assert.Equal([cap.Id], Offered(Result(low)));
+        await session.SetLeftAsync([cap.Id], left: true);
+        Assert.Empty(Offered(Result(low)));
+        Assert.Equal(["fix.nvidiaGlobal"], Offered(Result(power)));
     }
 
     [Fact]
