@@ -2569,6 +2569,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Drv_AgeOld" xml:space="preserve"><value>about {0} years old, check for an update</value></data>
   <data name="Drv_GroupFrom" xml:space="preserve"><value>Update source: {0}</value></data>
   <data name="Drv_GroupOther" xml:space="preserve"><value>No known update source</value></data>
+  <data name="Drv_GroupWindows" xml:space="preserve"><value>Part of Windows, updated with Windows Update</value></data>
   <data name="Drv_GroupBoard" xml:space="preserve"><value>Update source: your mainboard maker</value></data>
   <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Already set</value></data>
   <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Some of its values are already set, the others are not. Apply in the details sets the rest; Undo then restores the values it changed.</value></data>

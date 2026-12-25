@@ -447,21 +447,22 @@ public sealed partial class AppsViewModel(IPageHost owner, AppServices services,
         drivers = drivers.Where(d => !problems.Any(p => p.InstanceId.Equals(d.DeviceId, StringComparison.OrdinalIgnoreCase))).ToList();
         var today = DateTime.Today;
         // One link per update source instead of one per driver: most chipset rows lead to the same Intel page. Sources
-        // keep the order of their first driver; drivers without a known source come last.
-        var groups = drivers.GroupBy(d => DriverInventory.UpdateUrl(d, board) ?? "").OrderBy(g => g.Key.Length == 0);
+        // keep the order of their first driver; then the drivers without a known source, and last what is part of Windows.
+        var groups = drivers.GroupBy(d => (Url: DriverInventory.UpdateUrl(d, board), Windows: DriverInventory.IsPartOfWindows(d)))
+            .OrderBy(g => g.Key.Windows).ThenBy(g => g.Key.Url is null);
         foreach (var g in groups)
         {
             var first = true;
             foreach (var d in g)
             {
-                var url = g.Key.Length == 0 ? null : g.Key;
+                var url = g.Key.Url;
                 var days = d.AgeDays(today);
                 var old = DriverItem.IsOld(days, d.Class);
-                var (date, age) = DriverItem.Describe(d.Date, days, old);
+                var (date, age) = g.Key.Windows ? ("", "") : DriverItem.Describe(d.Date, days, old);
                 Drivers.Add(new DriverItem(d.Device, Loc.Instance[$"DrvClass_{d.Class}"] is var c && c != $"DrvClass_{d.Class}" ? c : d.Class,
                     d.Provider ?? "", d.Version ?? "", date, age, old)
                 {
-                    GroupHeader = first ? GroupTitle(url) : null,
+                    GroupHeader = !first ? null : g.Key.Windows ? Loc.Instance["Drv_GroupWindows"] : GroupTitle(url),
                     GroupUrl = first ? url : null,
                 });
                 first = false;

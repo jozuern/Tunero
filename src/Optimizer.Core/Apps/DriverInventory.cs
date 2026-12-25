@@ -86,20 +86,40 @@ public static class DriverInventory
 
     /// <summary>
     /// Where to get a newer driver: the chip vendor (NVIDIA also for the sound of its graphics cards), else the mainboard or
-    /// laptop maker. Null for a headset or USB sound card, which neither of them made: only Realtek and MediaTek sound
-    /// chips are also built into boards as USB devices.
+    /// laptop maker. Null for a part of Windows, and for a headset or USB sound card, which neither of them made: only Realtek
+    /// and MediaTek sound chips are also built into boards as USB devices (the name tells them when Windows' driver runs them).
     /// </summary>
     public static string? UpdateUrl(DriverRow d, string? boardSupportUrl)
+    {
+        if (ChipMakerUrl(d) is { } maker) return maker;
+        if (IsPartOfWindows(d)) return null;
+        bool Is(string chip) => $"{d.Provider} {d.Manufacturer} {d.Device}".Contains(chip, StringComparison.OrdinalIgnoreCase);
+        if (d.Class == "MEDIA" && d.DeviceId.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase) && !Is("Realtek") && !Is("MediaTek")) return null;
+        return string.IsNullOrEmpty(boardSupportUrl) ? null : boardSupportUrl;
+    }
+
+    private static string? ChipMakerUrl(DriverRow d)
     {
         var who = $"{d.Provider} {d.Manufacturer}";
         if (who.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase)) return "https://www.nvidia.com/en-us/drivers/";
         if (who.Contains("Intel", StringComparison.OrdinalIgnoreCase)) return "https://www.intel.com/content/www/us/en/support/detect.html";
         if (who.Contains("AMD", StringComparison.OrdinalIgnoreCase) || who.Contains("Advanced Micro Devices", StringComparison.OrdinalIgnoreCase))
             return "https://www.amd.com/en/support/download/drivers.html";
-        if (d.Class == "MEDIA" && d.DeviceId.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase)
-            && !who.Contains("Realtek", StringComparison.OrdinalIgnoreCase) && !who.Contains("MediaTek", StringComparison.OrdinalIgnoreCase)) return null;
-        return string.IsNullOrEmpty(boardSupportUrl) ? null : boardSupportUrl;
+        return null;
     }
+
+    /// <summary>
+    /// A driver Microsoft made for good, not only until the maker's own is there: for drives, for the services on top of a
+    /// Bluetooth adapter and for network devices of Microsoft's own kind (a phone's shared connection). Windows Update brings
+    /// new versions. Told by the kind of device, because Windows translates the maker's name ("Standard SATA AHCI Controller").
+    /// </summary>
+    public static bool IsPartOfWindows(DriverRow d) => string.Equals(d.Provider, "Microsoft", StringComparison.OrdinalIgnoreCase) && d.Class switch
+    {
+        "SCSIADAPTER" or "HDC" => ChipMakerUrl(d) is null,
+        "BLUETOOTH" => d.DeviceId.StartsWith(@"BTH\", StringComparison.OrdinalIgnoreCase),
+        "NET" => string.Equals(d.Manufacturer, "Microsoft", StringComparison.OrdinalIgnoreCase),
+        _ => false,
+    };
 
     /// <summary>
     /// Dates that are not release dates: Intel's chipset and serial IO packages write 07/18/1968 into their INF files so

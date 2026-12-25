@@ -199,8 +199,8 @@
   <data name="Result_FinishRestart" xml:space="preserve"><value>Starte Windows neu, um das abzuschließen.</value></data>
   <data name="Result_FinishSignOut" xml:space="preserve"><value>Melde dich ab und wieder an, um das abzuschließen.</value></data>
   <data name="Result_Ineffective" xml:space="preserve"><value>Angewendet, aber Windows nutzt den neuen Wert nicht: {0}</value></data>
-  <data name="Result_BackupsNotUpdated" xml:space="preserve"><value>Bei einigen ließ sich die Sicherung danach nicht aktualisieren (Details im Protokoll); Rückgängig stellt die ursprünglichen Werte trotzdem wieder her.</value></data>
-  <data name="Result_BackupNotUpdated" xml:space="preserve"><value>Die Sicherung ließ sich danach nicht aktualisieren (Details im Protokoll); Rückgängig stellt die ursprünglichen Werte trotzdem wieder her.</value></data>
+  <data name="Result_BackupsNotUpdated" xml:space="preserve"><value>Bei einigen ließ sich die Sicherung danach nicht aktualisieren (Details im Protokoll); „Rückgängig“ stellt die ursprünglichen Werte trotzdem wieder her.</value></data>
+  <data name="Result_BackupNotUpdated" xml:space="preserve"><value>Die Sicherung ließ sich danach nicht aktualisieren (Details im Protokoll); „Rückgängig“ stellt die ursprünglichen Werte trotzdem wieder her.</value></data>
   <data name="Result_NothingToDo" xml:space="preserve"><value>Nichts zu ändern, die Einstellung ist bereits gesetzt.</value></data>
   <data name="Result_Failed" xml:space="preserve"><value>Nicht angewendet. Es wurde nichts halb geändert. Grund: {0}</value></data>
   <data name="Result_Undone" xml:space="preserve"><value>Rückgängig gemacht: {0}</value></data>
@@ -208,7 +208,7 @@
   <data name="Result_UndoneSkippedOne" xml:space="preserve"><value>Rückgängig gemacht: {0}. Einer der Werte wurde inzwischen von dir, Windows oder einem anderen Programm geändert und bleibt, wie er ist.</value></data>
   <data name="Result_UndoAll" xml:space="preserve"><value>Rückgängig gemachte Änderungen: {0}.</value></data>
   <data name="Changes_Title" xml:space="preserve"><value>Änderungen</value></data>
-  <data name="Changes_Hint" xml:space="preserve"><value>Jede Einstellung, die Tunero geändert hat, mit den Originalwerten, die Rückgängig wiederherstellt.</value></data>
+  <data name="Changes_Hint" xml:space="preserve"><value>Jede Einstellung, die Tunero geändert hat, mit den Originalwerten, die „Rückgängig“ wiederherstellt.</value></data>
   <data name="Changes_TabActive" xml:space="preserve"><value>Aktiv</value></data>
   <data name="Changes_TabHistory" xml:space="preserve"><value>Verlauf</value></data>
   <data name="Changes_Filter" xml:space="preserve"><value>Änderungen suchen</value></data>
@@ -222,7 +222,7 @@
   <data name="Changes_UndoGroupTitle" xml:space="preserve"><value>Diese Gruppe rückgängig machen</value></data>
   <data name="Changes_Notice" xml:space="preserve"><value>Das kannst du hier bemerken: {0}</value></data>
   <data name="Changes_Unreadable" xml:space="preserve"><value>Diese kann Tunero gerade nicht rückgängig machen</value></data>
-  <data name="Changes_UnreadableDamaged" xml:space="preserve"><value>Die Sicherungsdatei ist beschädigt, deshalb kann Rückgängig die Originalwerte nicht lesen. Die Datei bleibt erhalten.</value></data>
+  <data name="Changes_UnreadableDamaged" xml:space="preserve"><value>Die Sicherungsdatei ist beschädigt, deshalb kann „Rückgängig“ die Originalwerte nicht lesen. Die Datei bleibt erhalten.</value></data>
   <data name="Changes_UnreadableLocked" xml:space="preserve"><value>Ein anderes Programm hat die Sicherungsdatei geöffnet. Schließe es, zum Beispiel einen Editor, und starte einen Scan.</value></data>
   <data name="Changes_UnreadableNewerVersion" xml:space="preserve"><value>Eine neuere Version von Tunero hat diese Sicherung geschrieben. Mach die Änderung mit dieser Version rückgängig.</value></data>
   <data name="Changes_UnreadableNotOurs" xml:space="preserve"><value>Die Sicherungsdatei gehört nicht den Administratoren dieses PCs, deshalb vertraut Tunero ihr nicht.</value></data>
@@ -294,7 +294,7 @@
   <data name="Changes_Safety" xml:space="preserve"><value>Sicherheitsnetz</value></data>
   <data name="Changes_RestorePoints" xml:space="preserve"><value>Computerschutz</value></data>
   <data name="Changes_OwnBackup" xml:space="preserve"><value>Eigene Sicherung von Tunero</value></data>
-  <data name="Changes_BackupsText" xml:space="preserve"><value>Die Originalwerte jeder Einstellung, die Tunero geändert hat, eine JSON-Datei pro Tweak (Einstellungen pro Benutzer in einem Unterordner je Konto). Rückgängig stellt sie von hier wieder her.</value></data>
+  <data name="Changes_BackupsText" xml:space="preserve"><value>Die Originalwerte jeder Einstellung, die Tunero geändert hat, eine JSON-Datei pro Tweak (Einstellungen pro Benutzer in einem Unterordner je Konto). „Rückgängig“ stellt sie von hier wieder her.</value></data>
   <data name="Changes_BackupsOpenName" xml:space="preserve"><value>Ordner öffnen: Sicherung von Tunero</value></data>
   <data name="Changes_EnableRp" xml:space="preserve"><value>Einschalten (5 % des Laufwerks)</value></data>
   <data name="Changes_Backups" xml:space="preserve"><value>Änderungen, die du rückgängig machen kannst</value></data>
@@ -397,7 +397,7 @@
   <data name="Confirm_Backup" xml:space="preserve"><value>Tunero speichert vorher die Originalwerte. Auf der Seite „Änderungen“ kannst du jede Änderung rückgängig machen.</value></data>
   <data name="Confirm_UndoKeeps" xml:space="preserve"><value>Werte, die sich nicht wiederherstellen lassen, bleiben auf der Seite „Änderungen“.</value></data>
   <data name="Rp_AskTitle" xml:space="preserve"><value>Zusätzlich einen Wiederherstellungspunkt erstellen?</value></data>
-  <data name="Rp_AskText" xml:space="preserve"><value>Tunero sichert jeden Wert, den es ändert, selbst. Rückgängig auf der Seite „Änderungen“ funktioniert also in jedem Fall. Windows kann zusätzlich einen Wiederherstellungspunkt anlegen, eine zweite Sicherung für den Notfall. Dafür braucht es den Computerschutz. Der ist für das Systemlaufwerk ausgeschaltet; eingeschaltet belegt er bis zu 5 % davon.</value></data>
+  <data name="Rp_AskText" xml:space="preserve"><value>Tunero sichert jeden Wert, den es ändert, selbst. „Rückgängig“ auf der Seite „Änderungen“ funktioniert also in jedem Fall. Windows kann zusätzlich einen Wiederherstellungspunkt anlegen, eine zweite Sicherung für den Notfall. Dafür braucht es den Computerschutz. Der ist für das Systemlaufwerk ausgeschaltet; eingeschaltet belegt er bis zu 5 % davon.</value></data>
   <data name="Rp_Enable" xml:space="preserve"><value>Computerschutz einschalten</value></data>
   <data name="Rp_Continue" xml:space="preserve"><value>Ohne fortfahren</value></data>
   <data name="Rp_FailedTitle" xml:space="preserve"><value>Kein Wiederherstellungspunkt</value></data>
@@ -2403,7 +2403,7 @@ Andere Versionen: {1}</value></data>
   <data name="Badge_TipBoot" xml:space="preserve"><value>Ändert die Startkonfiguration. Tunero erstellt vorher einen Wiederherstellungspunkt, außer du fährst ohne fort.</value></data>
   <data name="Badge_TipAntiCheat" xml:space="preserve"><value>Der Anti-Cheat mancher Spiele prüft diese Einstellung und kann den Start des Spiels verweigern.</value></data>
   <data name="Badge_TipReinstall" xml:space="preserve"><value>Rückgängig machen braucht eine Neuinstallation, zum Beispiel aus dem Microsoft Store.</value></data>
-  <data name="Badge_TipPermanent" xml:space="preserve"><value>Rückgängig stellt die Einstellungen wieder her, aber nicht die Daten, die diese Änderung löscht. Die Details nennen, was verloren geht.</value></data>
+  <data name="Badge_TipPermanent" xml:space="preserve"><value>„Rückgängig“ stellt die Einstellungen wieder her, aber nicht die Daten, die diese Änderung löscht. Die Details nennen, was verloren geht.</value></data>
   <data name="Badge_TipPreview" xml:space="preserve"><value>Bisher nur mit automatischen Tests gegen eine Test-Registry geprüft, noch nicht auf einer echten Windows-Installation. Wende den Tweak einzeln an und vergleiche danach die Werte unter Was sich ändert.</value></data>
   <data name="Badge_TipUndocumented" xml:space="preserve"><value>Nutzt einen Wert, den Microsoft nicht dokumentiert. Die Details erklären, wie er geprüft wurde.</value></data>
   <data name="Badge_TipDisputed" xml:space="preserve"><value>Messungen widersprechen sich, ob das hilft. Die Details zeigen die Quellen.</value></data>
@@ -2569,9 +2569,10 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Drv_AgeOld" xml:space="preserve"><value>etwa {0} Jahre alt, such nach einem Update</value></data>
   <data name="Drv_GroupFrom" xml:space="preserve"><value>Update-Quelle: {0}</value></data>
   <data name="Drv_GroupOther" xml:space="preserve"><value>Keine bekannte Update-Quelle</value></data>
+  <data name="Drv_GroupWindows" xml:space="preserve"><value>Teil von Windows, Updates kommen mit Windows Update</value></data>
   <data name="Drv_GroupBoard" xml:space="preserve"><value>Update-Quelle: der Hersteller deines Mainboards</value></data>
   <data name="Tweak_AlreadyOnShort" xml:space="preserve"><value>Schon gesetzt</value></data>
-  <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Ein Teil der Werte ist schon gesetzt, der Rest nicht. Mit Anwenden in den Details setzt du den Rest; Rückgängig stellt dann nur die Werte wieder her, die Tunero geändert hat.</value></data>
+  <data name="Tweak_PartlyOnTip" xml:space="preserve"><value>Ein Teil der Werte ist schon gesetzt, der Rest nicht. Mit „Anwenden“ in den Details setzt du den Rest; „Rückgängig“ stellt dann nur die Werte wieder her, die Tunero geändert hat.</value></data>
   <data name="Tweak_AlreadyOnTip" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat deshalb keinen früheren Wert zum Wiederherstellen und lässt es unverändert.</value></data>
   <data name="Tweak_AlreadyOnTipDefault" xml:space="preserve"><value>Das war schon so eingestellt, bevor Tunero etwas geändert hat, von Windows, einer Richtlinie oder einem anderen Programm. Tunero hat keinen früheren Wert zum Wiederherstellen, kann es aber auf den Windows-Standard zurücksetzen.</value></data>
   <data name="Tweak_AlreadyOnTipIsDefault" xml:space="preserve"><value>So liefert Microsoft Windows aus. Es gibt also nichts zu ändern und nichts zurückzusetzen.</value></data>
@@ -3087,7 +3088,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="About_SupportTip" xml:space="preserve"><value>Öffnet ko-fi.com in deinem Browser.</value></data>
   <data name="Changes_Values" xml:space="preserve"><value>Werte</value></data>
   <data name="Changes_ValuesName" xml:space="preserve"><value>Werte von {0}</value></data>
-  <data name="Changes_ValuesSummary" xml:space="preserve"><value>Was diese Änderung geschrieben hat, und die Originalwerte, die Rückgängig zurückschreibt.</value></data>
+  <data name="Changes_ValuesSummary" xml:space="preserve"><value>Was diese Änderung geschrieben hat, und die Originalwerte, die „Rückgängig“ zurückschreibt.</value></data>
   <data name="Changes_ValuesFooter" xml:space="preserve"><value>Geändert am {0}. Hier wird nichts geändert.</value></data>
   <data name="Confirm_SetByTunero" xml:space="preserve"><value>Von Tunero gesetzt</value></data>
   <data name="Confirm_Original" xml:space="preserve"><value>Original</value></data>

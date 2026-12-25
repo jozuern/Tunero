@@ -109,6 +109,31 @@ public sealed partial class AppListFilterTests : IDisposable
     }
 
     /// <summary>
+    /// Windows' own drivers stand last, under a heading that says how they are updated, without a link. No row repeats that
+    /// its package gives no real date: for a part of Windows that means nothing.
+    /// </summary>
+    [Fact]
+    public async Task WindowsOwnDriversAreAGroupOfTheirOwn()
+    {
+        var page = new AppsViewModel(_app.Host, _app.Services, _app.Dialogs)
+        {
+            ReadProblemDevices = () => [],
+            ReadDrivers = () =>
+            [
+                new DriverRow("Standard NVM Express Controller", "SCSIADAPTER", "Microsoft", "Microsoft", "10.0", new DateTime(2006, 6, 21), "stornvme.inf", @"PCI\VEN_144D&DEV_A808\1"),
+                new DriverRow("Headset", "MEDIA", "Contoso", "Contoso", "1.0", DateTime.Today.AddDays(-10), "oem3.inf", @"USB\VID_046D&PID_0AB5\2"),
+                new DriverRow("Bluetooth Device", "BLUETOOTH", "Microsoft", "Microsoft", "10.0", new DateTime(2006, 6, 21), "tdibth.inf", @"BTH\MS_RFCOMM\3"),
+                new DriverRow("Graphics", "DISPLAY", "NVIDIA", "NVIDIA", "1.0", DateTime.Today.AddDays(-10), "oem1.inf", @"PCI\VEN_10DE&DEV_2C02\4"),
+            ],
+        };
+        await page.LoadDriversAsync();
+        Assert.Equal(["Graphics", "Headset", "Standard NVM Express Controller", "Bluetooth Device"], page.Drivers.Select(d => d.Device));
+        Assert.Equal([Loc.Instance.Format("Drv_GroupFrom", "NVIDIA"), Loc.Instance["Drv_GroupOther"], Loc.Instance["Drv_GroupWindows"], null], page.Drivers.Select(d => d.GroupHeader));
+        Assert.Null(page.Drivers[2].GroupUrl);
+        Assert.All(page.Drivers.Skip(2), d => Assert.Equal("", d.AgeText));
+    }
+
+    /// <summary>
     /// A device without a driver has no class and so no row among the drivers: it stands first, once, and the tab does not
     /// say that all is well. When the device states could not be read, it says neither.
     /// </summary>
