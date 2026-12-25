@@ -51,7 +51,7 @@ Wir lesen die Einträge der letzten 30 Tage: die Meldung von Windows, dass der A
 1. Installiere den neuesten Grafiktreiber vom Hersteller der Karte oder des PCs [2].
 :::
 ::: if laptop
-1. Halte die Lüftungsschlitze frei (nicht auf weichen Unterlagen) und prüfe, ob die Lüfter laufen [2].
+1. Microsoft nennt zu wenig Kühlung als Ursache [2]: Halte die Lüftungsschlitze frei (nicht auf weichen Unterlagen) und prüfe, ob die Lüfter laufen.
 1. Hört es nicht auf, lass den Laptop vom Hersteller oder in einer Werkstatt prüfen.
 :::
 ::: ifnot laptop

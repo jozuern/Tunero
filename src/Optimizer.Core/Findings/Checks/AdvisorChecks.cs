@@ -702,7 +702,7 @@ public sealed class LaptopPanelCheck : IFindingCheck
             Id = Id,
             Kind = FindingKind.Finding,
             Status = panelGpu is null ? FindingStatus.Unknown : onIgpu ? FindingStatus.Info : FindingStatus.Ok,
-            Impact = 2,
+            Impact = 3,
             Effects = [Effect.Fps, Effect.Latency],
             Facts =
             [

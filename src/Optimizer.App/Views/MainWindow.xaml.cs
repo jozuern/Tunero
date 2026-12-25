@@ -665,19 +665,25 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     {
         if (_vm.SelectedItem is not { } item)
         {
-            DetailsViewer.Show(null);
-            _explained = null;
+            EmptyDetails();
             return;
         }
         var pending = item.MarkdownAsync();
         // The same row built again (a scan ended while somebody reads) or drawn again: the page stays until the new one is there.
         var same = _explained == item.Key;
-        if (!pending.IsCompleted && !same) DetailsViewer.Show(null);
+        if (!pending.IsCompleted && !same) EmptyDetails();
         var markdown = await pending;
         if (!ReferenceEquals(_vm.SelectedItem, item)) return;
         Show(markdown, item.PageId, same);
         _explained = item.Key;
         ShowStepsIfWanted();
+    }
+
+    /// <summary>Nothing is shown and nothing counts as shown: the row that was there is drawn again when the user goes back to it.</summary>
+    private void EmptyDetails()
+    {
+        DetailsViewer.Show(null);
+        (_explained, _drawn) = (null, null);
     }
 
     /// <summary>The row whose page the details show; null: none yet.</summary>

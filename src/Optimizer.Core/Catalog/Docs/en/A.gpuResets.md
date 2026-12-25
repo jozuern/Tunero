@@ -51,7 +51,7 @@ We read the events of the last 30 days: Windows' message that the display driver
 1. Install the newest graphics driver from the maker of the card or PC [2].
 :::
 ::: if laptop
-1. Keep the air vents free (not on soft surfaces) and check that the fans spin [2].
+1. Microsoft names too little cooling as a cause [2]: keep the air vents free (not on soft surfaces) and check that the fans spin.
 1. If it keeps happening, have the laptop checked by its maker or a repair shop.
 :::
 ::: ifnot laptop

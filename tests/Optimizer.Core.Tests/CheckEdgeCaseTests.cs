@@ -197,7 +197,7 @@ public class CheckEdgeCaseTests
         AssertRenders(secondary);
 
         var primary = One(new MonitorOnIgpuCheck(), Desktop(Monitor("AOC 27G1G4", Igpu().Name, primary: true), Monitor("DELL P2417H", Dgpu().Name)));
-        Assert.Equal((FindingStatus.Problem, 5), (primary.Status, primary.Impact));
+        Assert.Equal((FindingStatus.Problem, 4), (primary.Status, primary.Impact));
         AssertRenders(primary);
 
         // A single monitor is the primary one even when the position could not be read.

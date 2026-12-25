@@ -660,7 +660,7 @@ public partial class App : Application
     /// </summary>
     private void OfferErrorReport(bool lastSession)
     {
-        if (_errorReportOffered || _services is not { } services || CrashReport.Take() is not { } report) return;
+        if (_errorReportOffered || _services is not { } services || CrashReport.Take(AppInfo.Text) is not { } report) return;
         _errorReportOffered = true;
         var dialogs = new Dialogs();
         if (!dialogs.Ask(Loc.Instance["Crash_Title"], Loc.Instance[lastSession ? "Crash_TextLastSession" : "Crash_Text"], Loc.Instance["Crash_Report"])) return;

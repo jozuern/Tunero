@@ -81,7 +81,7 @@ public sealed class MonitorOnIgpuCheck : IFindingCheck
         if (p.IsLaptop) yield break; // laptops: F27 (hybrid panel) covers this case
         if (p.Displays is null || p.Gpus is null)
         {
-            yield return new Finding { Id = Id, Kind = FindingKind.Finding, Status = FindingStatus.Unknown, Impact = 5, Effects = [Effect.Fps] };
+            yield return new Finding { Id = Id, Kind = FindingKind.Finding, Status = FindingStatus.Unknown, Impact = 4, Effects = [Effect.Fps] };
             yield break;
         }
         var discrete = p.Gpus.Where(g => g.Kind == GpuKind.Discrete).ToList();
@@ -116,7 +116,7 @@ public sealed class MonitorOnIgpuCheck : IFindingCheck
             Kind = FindingKind.Finding,
             Status = status,
             Variant = variant,
-            Impact = status == FindingStatus.Info ? 1 : 5,
+            Impact = status == FindingStatus.Info ? 1 : 4,
             Effects = [Effect.Fps, Effect.Latency],
             Facts =
             [

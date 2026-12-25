@@ -135,7 +135,7 @@
                             <v:ItemList.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel>
-                                        <CheckBox IsChecked="{Binding Choice.IsChecked}" Margin="-10,4,0,4" AutomationProperties.Name="{Binding Choice.Title}" AutomationProperties.HelpText="{Binding Choice.HelpText}">
+                                        <CheckBox IsChecked="{Binding Choice.IsChecked}" IsEnabled="{Binding Choice.CanTick}" v:WhyOff.Text="{Binding Choice.Note}" Margin="-10,4,0,4" AutomationProperties.Name="{Binding Choice.Title}" AutomationProperties.HelpText="{Binding Choice.HelpText}">
                                             <StackPanel>
                                                 <ui:TextBlock FontTypography="Body" Text="{Binding Choice.Title}" TextWrapping="Wrap" />
                                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Choice.Text}" TextWrapping="Wrap" />

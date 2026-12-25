@@ -8,10 +8,14 @@ namespace Optimizer.App.ViewModels;
 
 /// <summary>
 /// One change that is no longer in place, with its tick: ticked it is applied again, not ticked it stays as it is. The text is
-/// why it is listed, the note what applying it means (its tags, a confirmation of its own).
+/// why it is listed, the note what applying it means (its tags, a confirmation of its own). One this PC no longer gets
+/// (<see cref="DriftItem.Blocked"/>) says why and stays without a tick.
 /// </summary>
-public sealed class ResetRow(DriftItem item, string reason, string? note) : MediaPickRow(item.Tweak.Id, ChangeRunner.TitleOf(item.Tweak, Loc.Instance.Language), reason, note, item.WindowsUpdatedSince)
+public sealed class ResetRow(DriftItem item, string reason, string? note)
+    : MediaPickRow(item.Tweak.Id, ChangeRunner.TitleOf(item.Tweak, Loc.Instance.Language), reason, note, item is { WindowsUpdatedSince: true, Blocked: null })
 {
+    public override bool CanTick => item.Blocked is null;
+
     public TweakDefinition Tweak { get; } = item.Tweak;
 
     /// <summary>The values now and the ones Tunero would set, read when the list opens.</summary>
@@ -34,7 +38,7 @@ public sealed class ResetChecklist : ObservableObject
     public ResetChecklist(IEnumerable<DriftItem> items, bool expertMode)
     {
         // What an update reset stands first, as it is what most users came for; the rest keeps its order.
-        Rows = items.OrderByDescending(d => d.WindowsUpdatedSince).Select(d => new ResetRow(d, Reason(d), NoteOf(d.Tweak, expertMode))).ToList();
+        Rows = items.OrderByDescending(d => d.WindowsUpdatedSince).Select(d => new ResetRow(d, Reason(d), d.Blocked is { } b ? ChangeRunner.BlockText(b, Loc.Instance.Language) : NoteOf(d.Tweak, expertMode))).ToList();
         Picks = new MediaAppGroup("reset", Loc.Instance["Drift_ChooseTitle"], Rows);
         foreach (var row in Rows) row.PropertyChanged += (_, _) => OnPropertyChanged(nameof(Primary));
     }
@@ -46,10 +50,10 @@ public sealed class ResetChecklist : ObservableObject
 
     public bool OffersAll => Rows.Count >= SelectAllFrom;
 
-    public IReadOnlyList<ResetRow> Ticked => Rows.Where(r => r.IsChecked).ToList();
+    public IReadOnlyList<ResetRow> Ticked => Rows.Where(r => r is { IsChecked: true, CanTick: true }).ToList();
 
     /// <summary>What stays as it is when the user goes on.</summary>
-    public IReadOnlyList<ResetRow> NotTicked => Rows.Where(r => !r.IsChecked).ToList();
+    public IReadOnlyList<ResetRow> NotTicked => Rows.Except(Ticked).ToList();
 
     /// <summary>The button: how many are applied again, or that all of them stay as they are.</summary>
     public string Primary => Ticked.Count switch

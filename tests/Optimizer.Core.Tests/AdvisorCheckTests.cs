@@ -478,7 +478,7 @@ public class AdvisorCheckTests
             Displays = [Display(output: 0x80000000, internalPanel: true, adapter: igpu.Name, vendor: Vendor.Intel)],
         });
         var f = One(new LaptopPanelCheck(), p);
-        Assert.Equal(FindingStatus.Info, f.Status);
+        Assert.Equal((FindingStatus.Info, 3), (f.Status, f.Impact)); // NVIDIA's own tests: 11 to 27 % more frames without the detour
         AssertRenders(f);
     }
 

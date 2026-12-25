@@ -22,6 +22,28 @@ public class CrashReportTests
         Assert.Equal("S-1-5-18", CrashReport.Sanitize("S-1-5-18", null, null)); // the same on every PC
     }
 
+    /// <summary>1.8.5 left folders and quoted names in its reports: 2.0 must not put such a text into a public form.</summary>
+    [Fact]
+    public void OnlyAReportOfThisVersionIsOfferedAndEveryOneIsRemoved()
+    {
+        var file = Path.Combine(Directory.CreateTempSubdirectory("tunero-crash").FullName, "last-error.txt");
+        try
+        {
+            var own = CrashReport.Describe(new InvalidOperationException("no"), "2.0.0", "26300.1", DateTimeOffset.Now);
+            foreach (var (text, offered) in new[] { (own, own), (own.Replace("2.0.0", "1.8.5", StringComparison.Ordinal), null), (own.Replace("2.0.0", "2.0.01", StringComparison.Ordinal), null), ("", null) })
+            {
+                File.WriteAllText(file, text);
+                Assert.Equal(offered, CrashReport.Take(file, "2.0.0"));
+                Assert.False(File.Exists(file));
+            }
+            Assert.Null(CrashReport.Take(file, "2.0.0"));
+        }
+        finally
+        {
+            Directory.Delete(Path.GetDirectoryName(file)!, recursive: true);
+        }
+    }
+
     [Fact]
     public void ShortNamesAreNotReplacedEverywhere()
     {

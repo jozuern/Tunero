@@ -164,6 +164,12 @@ public sealed record DriftItem(TweakDefinition Tweak, TweakBackup Backup, string
     /// </summary>
     public bool WindowsSetBack => Order(AppliedOn, Current) < 0;
 
+    /// <summary>
+    /// Why this PC no longer gets the change (<see cref="TweakEngine.LastingBlock"/>): applying it again would be refused, now
+    /// and after every scan. Null: it can be applied again.
+    /// </summary>
+    public Block? Blocked { get; init; }
+
     /// <summary>The user leaves it as it is: known, and nothing to mention.</summary>
     public bool LeftAsIs => Backup.LeftAt is not null;
 
@@ -590,6 +596,18 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
 
     // ---------------- preflight / guard rules ----------------
 
+    /// <summary>
+    /// The first reason that lasts as long as this PC and this Windows version stay what they are: the version no longer reads
+    /// the setting, or a rule of the catalog keeps the change off such a PC (hibernation on a laptop). Null without one.
+    /// </summary>
+    internal static Block? LastingBlock(TweakDefinition t, Facts facts) => LastingBlocks(t, facts).FirstOrDefault();
+
+    private static IEnumerable<Block> LastingBlocks(TweakDefinition t, Facts facts)
+    {
+        if (t.BrokenFrom is { } broken && broken.Reached(facts)) yield return new Block("block.brokenFrom", broken.ToString());
+        foreach (var c in t.BlockedWhen.Where(c => c.Evaluate(facts))) yield return new Block(c.ReasonKey ?? "block.guardRule");
+    }
+
     public List<Block> Preflight(TweakDefinition t, Facts facts, ApplyOptions options) => Preflight(t, facts, options, null);
 
     private List<Block> Preflight(TweakDefinition t, Facts facts, ApplyOptions options, BackupView? view)
@@ -597,9 +615,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         var blocks = new List<Block>();
         if (!AppliesTo(t, facts)) blocks.Add(new Block("block.notApplicable"));
         else if (IsLeftToPolicy(t, facts, view)) blocks.Add(new Block(PolicyBlock));
-        if (t.BrokenFrom is { } broken && broken.Reached(facts)) blocks.Add(new Block("block.brokenFrom", broken.ToString()));
-        foreach (var c in t.BlockedWhen.Where(c => c.Evaluate(facts)))
-            blocks.Add(new Block(c.ReasonKey ?? "block.guardRule"));
+        blocks.AddRange(LastingBlocks(t, facts));
         // A guard whose facts could not be read (a probe failed) fails closed: the danger it guards against may be there.
         if (t.BlockedWhen.Any(c => !c.CanEvaluate(facts)) && blocks.Count == 0) blocks.Add(new Block("block.cannotCheck"));
         if (t.AntiCheatSensitive && facts.Get("anticheat.strict") is true && !options.AcknowledgeAntiCheat)
@@ -1325,7 +1341,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
                     keptAfterUpdate.Add(t.Id);
                 continue;
             }
-            list.Add(new DriftItem(t, backup, KnownInPlaceOn(backup), backup.GoneOnVersion ?? WindowsVersion));
+            list.Add(new DriftItem(t, backup, KnownInPlaceOn(backup), backup.GoneOnVersion ?? WindowsVersion) { Blocked = LastingBlock(t, facts) });
         }
         return list;
     }

@@ -25,6 +25,7 @@ public sealed class DriftChoiceTests : IDisposable
     public DriftChoiceTests()
     {
         Pc.RestorePoints.Enabled = true;
+        _window.Scan.BaseFacts.Set(OnThisPc, false);
         _window.Scan.CheckDrift = facts =>
         {
             var drift = _window.App.Services.Engine.CheckDrift(facts);
@@ -43,9 +44,9 @@ public sealed class DriftChoiceTests : IDisposable
     private static string T(string key, params object[] args) => args.Length == 0 ? Loc.Instance[key] : Loc.Instance.Format(key, args);
     private static string State(string state) => Labels.Current.Get(Loc.Instance.Language, "state." + state);
 
-    private static TweakDefinition Test(string name, bool preview = false) => new()
+    private static TweakDefinition Test(string name, bool preview = false, params List<Condition> blockedWhen) => new()
     {
-        Id = "test." + name, Docs = "test." + name, Category = "Test", Hidden = true, Risk = Risk.Safe, Preview = preview,
+        Id = "test." + name, Docs = "test." + name, Category = "Test", Hidden = true, Risk = Risk.Safe, Preview = preview, BlockedWhen = blockedWhen,
         Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
         Actions = [new RegistryAction { Hive = Hive.Machine, Path = TestKey, Name = name, Kind = "dword", Value = JsonSerializer.SerializeToElement(1) }],
     };
@@ -227,6 +228,53 @@ public sealed class DriftChoiceTests : IDisposable
         Assert.False(list.OffersAll);
         Assert.True(new ResetChecklist(Enumerable.Repeat(item[0], ResetChecklist.SelectAllFrom), expertMode: false).OffersAll);
     });
+
+    /// <summary>As hibernation on a laptop: turned off by an earlier version, back after an update, and no longer offered on such a PC.</summary>
+    [Fact]
+    public void WhatThisPcNoLongerGetsIsNotTickedAndSaysWhy() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Blocked("b"));
+        foreach (var name in new[] { "a", "b" }) AppliedOn(name, "26100.1");
+        _window.Scan.BaseFacts.Set(OnThisPc, true);
+        await Scan();
+        string? note = null;
+        Dialogs.Confirming = request =>
+        {
+            var row = request.Choices!.Rows.Single(r => r.Key == "test.b");
+            note = row.Note;
+            Assert.Equal((false, false), (row.CanTick, row.IsChecked));
+            Assert.Equal(["test.a"], request.Choices.Ticked.Select(r => r.Key));
+            // The check box for all of them leaves it out.
+            request.Choices.Picks.AllChecked = false;
+            Assert.Empty(request.Choices.Ticked);
+            request.Choices.Picks.AllChecked = true;
+            Assert.False(row.IsChecked);
+            Assert.True(request.Choices.Picks.AllChecked);
+            return new ConfirmResult(false);
+        };
+        await PressFirst();
+        Assert.Equal(Labels.Current.Get(Loc.Instance.Language, Reason), note);
+        Assert.Equal((true, false, true), (IsOn("a"), IsOn("b"), IsLeft("b")));
+        Assert.False(HasBar);
+    });
+
+    [Fact]
+    public void ASingleOneThisPcNoLongerGetsCanOnlyBeLeft() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Blocked("b"));
+        _window.Scan.BaseFacts.Set(OnThisPc, true);
+        await Scan();
+        Assert.Null(Bar.Action);
+        Assert.EndsWith(Labels.Current.Get(Loc.Instance.Language, Reason), Bar.Text, StringComparison.Ordinal);
+        await PressSecond();
+        Assert.True(IsLeft("b"));
+        Assert.False(HasBar);
+    });
+
+    private const string OnThisPc = "test.noLonger", Reason = "block.laptopHibernate";
+
+    private static TweakDefinition Blocked(string name) =>
+        Test(name, blockedWhen: [new Condition { Fact = OnThisPc, Eq = JsonSerializer.SerializeToElement(true), ReasonKey = Reason }]);
 
     [Fact]
     public void WithNothingTickedAllStayAsTheyAre() => SingleThread.Run(async () =>

@@ -191,7 +191,7 @@
   <data name="Nav_Changes" xml:space="preserve"><value>Änderungen</value></data>
   <data name="Tweaks_Title" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Tweaks_Hint" xml:space="preserve"><value>Windows-Einstellungen, die Tunero für dich ändern kann.</value></data>
-  <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>Zahl und Balken zeigen, wie viel ein Tweak deinem Profil bringt, von 0 (nichts) bis 5 (groß), soweit sich das belegen lässt. Wo wir keine Messung haben, ist die Zahl unsere eigene Einschätzung. Blasse Balken: Wir haben keine Messung gefunden, die zeigt, dass es hilft.</value></data>
+  <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>Zahl und Balken zeigen, wie viel ein Tweak deinem Profil bringt, von 0 (nichts) bis 5 (groß), soweit sich das belegen lässt. Wo wir keine Messung haben, ist die Zahl unsere eigene Einschätzung. Blasse Balken: Wir haben keine verlässliche Messung gefunden, die zeigt, dass es hilft.</value></data>
   <data name="Tweaks_Summary" xml:space="preserve"><value>{0} Tweaks</value></data>
   <data name="Tweaks_SummaryShown" xml:space="preserve"><value>{0} von {1} Tweaks angezeigt</value></data>
   <data name="Tweaks_SummaryOne" xml:space="preserve"><value>1 Tweak</value></data>
@@ -2113,7 +2113,7 @@ Es wird nichts geändert. Tunero muss offen bleiben, und eine Aufnahme braucht A
     <value>Wirkung für das Ziel {0}: {1} von 5</value>
   </data>
   <data name="Impact_LegendGoal" xml:space="preserve">
-    <value>Zahl und Balken bewerten die Wirkung für das Ziel {0}, von 0 (keine) bis 5 (groß). Wo wir keine Messung haben, ist die Zahl unsere eigene Einschätzung. Blasse Balken: Wir haben keine Messung gefunden, die zeigt, dass es hilft.</value>
+    <value>Zahl und Balken bewerten die Wirkung für das Ziel {0}, von 0 (keine) bis 5 (groß). Wo wir keine Messung haben, ist die Zahl unsere eigene Einschätzung. Blasse Balken: Wir haben keine verlässliche Messung gefunden, die zeigt, dass es hilft.</value>
   </data>
   <data name="Impact_Against" xml:space="preserve">
     <value>Wirkt gegen dieses Profil</value>
@@ -2443,7 +2443,7 @@ Andere Versionen: {1}</value></data>
   <data name="Badge_TipReinstall" xml:space="preserve"><value>Rückgängig machen braucht eine Neuinstallation, zum Beispiel aus dem Microsoft Store.</value></data>
   <data name="Badge_TipPermanent" xml:space="preserve"><value>„Rückgängig“ stellt die Einstellungen wieder her, aber nicht die Daten, die diese Änderung löscht. Die Details nennen, was verloren geht.</value></data>
   <data name="Badge_TipUndocumented" xml:space="preserve"><value>Nutzt einen Wert, den Microsoft nicht dokumentiert. Die Details erklären, wie er geprüft wurde.</value></data>
-  <data name="Badge_TipDisputed" xml:space="preserve"><value>Wir haben keine Messung gefunden, die zeigt, dass das hilft. Die Details sagen, was bekannt ist.</value></data>
+  <data name="Badge_TipDisputed" xml:space="preserve"><value>Wir haben keine verlässliche Messung gefunden, die zeigt, dass das hilft. Die Details sagen, was bekannt ist.</value></data>
   <data name="Badge_TipRestart" xml:space="preserve"><value>Wirkt erst nach einem Neustart.</value></data>
   <data name="Badge_TipSignOut" xml:space="preserve"><value>Wirkt erst, nachdem du dich ab- und wieder angemeldet hast.</value></data>
   <data name="Net_DnsServers" xml:space="preserve"><value>DNS-Server</value></data>
@@ -3156,7 +3156,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Scan_Solved" xml:space="preserve"><value>Behoben: {0}.</value></data>
   <data name="Scan_Now" xml:space="preserve"><value>{0} Jetzt: {1}</value></data>
   <data name="Search_Announce" xml:space="preserve"><value>Ergebnisse: {0}. Pfeil nach unten öffnet die Liste.</value></data>
-  <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Blasse Balken: Wir haben keine Messung gefunden, die zeigt, dass es hilft.</value></data>
+  <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Blasse Balken: Wir haben keine verlässliche Messung gefunden, die zeigt, dass es hilft.</value></data>
   <data name="Device_MsiRow" xml:space="preserve"><value>MSI-Modus: {0}</value></data>
   <data name="Device_AffinityRow" xml:space="preserve"><value>Interrupt-Affinität: {0} auf logischem Prozessor {1}</value></data>
   <data name="Device_AffinityRowPlain" xml:space="preserve"><value>Interrupt-Affinität: {0}</value></data>

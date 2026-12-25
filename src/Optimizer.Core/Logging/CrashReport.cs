@@ -25,7 +25,7 @@ public static partial class CrashReport
     internal static string Describe(Exception error, string appVersion, string windowsBuild, DateTimeOffset at, ReportCleaner cleaner)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"Tunero {appVersion}, Windows {windowsBuild}, {at:yyyy-MM-dd HH:mm:ss zzz}");
+        sb.AppendLine($"{Heading(appVersion)}{windowsBuild}, {at:yyyy-MM-dd HH:mm:ss zzz}");
         for (var e = error; e is not null; e = e.InnerException)
         {
             sb.AppendLine($"{e.GetType().FullName}: {cleaner.CleanError(e.Message)}");
@@ -33,6 +33,9 @@ public static partial class CrashReport
         }
         return sb.ToString();
     }
+
+    /// <summary>What a report starts with.</summary>
+    private static string Heading(string appVersion) => $"Tunero {appVersion}, Windows ";
 
     /// <summary>
     /// For the history, which stays on the PC and keeps the rest of an error: removes profile paths, account SIDs, the account
@@ -70,15 +73,20 @@ public static partial class CrashReport
         }
     }
 
-    /// <summary>The saved report, removed so it is offered once; null when there is none.</summary>
-    public static string? Take()
+    /// <summary>
+    /// The saved report, removed so it is offered once; null when there is none. One that another version left is only removed:
+    /// 1.x took fewer names and paths out of it than the privacy document promises now.
+    /// </summary>
+    public static string? Take(string appVersion) => Take(FilePath, appVersion);
+
+    internal static string? Take(string file, string appVersion)
     {
         try
         {
-            if (!File.Exists(FilePath)) return null;
-            var text = File.ReadAllText(FilePath);
-            File.Delete(FilePath);
-            return text.Length == 0 ? null : text;
+            if (!File.Exists(file)) return null;
+            var text = File.ReadAllText(file);
+            File.Delete(file);
+            return text.StartsWith(Heading(appVersion), StringComparison.Ordinal) ? text : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

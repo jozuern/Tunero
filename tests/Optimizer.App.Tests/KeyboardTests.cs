@@ -406,6 +406,34 @@ public sealed class KeyboardTests(RealWindow real)
         Assert.Same(link, Focus);
     });
 
+    /// <summary>The pane was emptied for another row whose page takes longer, and counted as still showing the first one.</summary>
+    [Fact]
+    public void BackToARowWhileAnotherOnesPageIsBuiltShowsItsPage() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        using var ready = new ManualResetEventSlim();
+        InspectorItem quick = new PageItem("quick", () => "The first page."), slow = new PageItem("slow", () => { ready.Wait(TimeSpan.FromSeconds(20)); return "The slow page."; });
+        fixture.Vm.SelectedItem = quick;
+        await Until(() => window.DetailsViewer.PlainText.Contains("The first page.", StringComparison.Ordinal), "the first page");
+        fixture.Vm.SelectedItem = slow;
+        await Settle();
+        Assert.DoesNotContain("page", window.DetailsViewer.PlainText, StringComparison.Ordinal);
+        fixture.Vm.SelectedItem = quick;
+        await Settle();
+        Assert.Contains("The first page.", window.DetailsViewer.PlainText, StringComparison.Ordinal);
+        ready.Set();
+        await slow.MarkdownAsync();
+        await Settle();
+        Assert.Contains("The first page.", window.DetailsViewer.PlainText, StringComparison.Ordinal);
+    });
+
+    private sealed class PageItem : InspectorItem
+    {
+        public PageItem(string key, Func<string> page) => (Key, Title, MarkdownFactory) = ($"test.{key}.{Guid.NewGuid()}", key, page);
+
+        public override string Key { get; }
+    }
+
     // ---- the banner over the page ----
 
     /// <summary>The banner stands before the page: down from it comes the page's title, up there is nothing.</summary>

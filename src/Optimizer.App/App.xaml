@@ -283,26 +283,19 @@
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="v:PageHeader">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <ContentPresenter Content="{TemplateBinding Title}" VerticalAlignment="Center">
-                                    <ContentPresenter.ContentTemplate>
-                                        <DataTemplate>
-                                            <ui:TextBlock Style="{StaticResource PageTitle}" Text="{Binding}" TextWrapping="Wrap" />
-                                        </DataTemplate>
-                                    </ContentPresenter.ContentTemplate>
-                                </ContentPresenter>
-                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0" />
-                                <ContentControl Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource IntroInfo}" Content="{TemplateBinding Intro}"
-                                                v:InfoTip.Text="{TemplateBinding IntroMore}" />
-                            </Grid>
+                            <StackPanel>
+                                <v:TitleRow>
+                                    <ContentPresenter Content="{TemplateBinding Title}" VerticalAlignment="Center">
+                                        <ContentPresenter.ContentTemplate>
+                                            <DataTemplate>
+                                                <ui:TextBlock Style="{StaticResource PageTitle}" Text="{Binding}" TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ContentPresenter.ContentTemplate>
+                                    </ContentPresenter>
+                                    <ContentPresenter VerticalAlignment="Center" />
+                                </v:TitleRow>
+                                <ContentControl Style="{StaticResource IntroInfo}" Content="{TemplateBinding Intro}" v:InfoTip.Text="{TemplateBinding IntroMore}" />
+                            </StackPanel>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>

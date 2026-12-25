@@ -26,10 +26,10 @@
             <!-- Do the parts run as they should? What the checks found, one row per part -->
             <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,12" Visibility="{Binding PartsSummary, Converter={StaticResource NullToVisibility}}">
                 <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Parts_Title}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
-                        <ui:TextBlock FontTypography="Body" Text="{Binding PartsSummary}" Margin="12,0,0,0" VerticalAlignment="Center" />
-                    </StackPanel>
+                    <WrapPanel>
+                        <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Parts_Title}" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.HeadingLevel="Level2" />
+                        <ui:TextBlock FontTypography="Body" Text="{Binding PartsSummary}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </WrapPanel>
                     <Grid Margin="0,8,0,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="28" />

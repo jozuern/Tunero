@@ -858,7 +858,8 @@ public sealed partial class MainViewModel
         {
             "one" => [Gone(tweaks[0], here)],
             "setback" => tweaks.Take(3).Select(t => Gone(t, "99999.1")).ToList(),
-            _ => [.. tweaks.Take(5).Select((t, i) => Gone(t, i < 2 ? "26100.1" : here)), Gone(off.First(t => !t.IsBatchSafe), here)],
+            _ => [.. tweaks.Take(5).Select((t, i) => Gone(t, i < 2 ? "26100.1" : here)), Gone(off.First(t => !t.IsBatchSafe), here),
+                Gone(TweakCatalog.Current.Get("power.hibernateOff")!, "26100.1") with { Blocked = new Block("block.laptopHibernate") }],
         });
         BuildBanners();
     }
@@ -954,8 +955,17 @@ public sealed partial class MainViewModel
         return Loc.Instance.Format("Drift_BannerMixed", update[0].Current, DriftNames(update), DriftNames(other));
     }
 
-    /// <summary>The info bar with its two answers: a single change at once, several through the list where each has its check box.</summary>
-    private Banner DriftBanner(string text, bool isWarning, IReadOnlyList<DriftItem> items, string bar) => items.Count == 1
+    /// <summary>
+    /// The info bar with its two answers: a single change at once, several through the list where each has its check box. Where
+    /// none of them can be applied again on this PC, leaving them is the only answer, and a single one says why.
+    /// </summary>
+    private Banner DriftBanner(string text, bool isWarning, IReadOnlyList<DriftItem> items, string bar) => items.All(d => d.Blocked is not null)
+        ? new Banner(items.Count == 1 ? $"{text} {ChangeRunner.BlockText(items[0].Blocked!, Loc.Instance.Language)}" : text, isWarning)
+        {
+            SecondText = Loc.Instance[items.Count == 1 ? "Drift_LeaveOne" : "Drift_Leave"],
+            Second = items.Count == 1 ? LeaveRecordCommand : LeaveDriftCommand, SecondParameter = items.Count == 1 ? items[0].Tweak.Id : bar,
+        }
+        : items.Count == 1
         ? new Banner(text, isWarning)
         {
             ActionText = Loc.Instance["Drift_ApplyAgain"], Action = ReapplyRecordCommand, ActionParameter = items[0].Tweak.Id, ActionIcon = SymbolRegular.ArrowRedo20,

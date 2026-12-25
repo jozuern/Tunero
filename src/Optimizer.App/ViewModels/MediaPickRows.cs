@@ -16,6 +16,9 @@ public abstract partial class MediaPickRow(string key, string title, string text
 
     [ObservableProperty] private bool _isChecked = isChecked;
 
+    /// <summary>False: the row is listed for its reason and cannot be ticked.</summary>
+    public virtual bool CanTick => true;
+
     // What screen readers announce for this item in a list.
     public override string ToString() => Title;
 }
@@ -60,6 +63,8 @@ public sealed partial class MediaAppGroup : ObservableObject
 
     [ObservableProperty] private bool _isExpanded;
 
+    private IEnumerable<MediaPickRow> Choosable => Rows.Where(r => r.CanTick);
+
     /// <summary>"3 of 18 chosen".</summary>
     public string Summary => Loc.Instance.Format("Media_AppsChosen", Rows.Count(r => r.IsChecked), Rows.Count);
 
@@ -70,11 +75,11 @@ public sealed partial class MediaAppGroup : ObservableObject
     /// </summary>
     public bool? AllChecked
     {
-        get => Rows.All(r => r.IsChecked) ? true : Rows.Any(r => r.IsChecked) ? null : false;
+        get => Choosable.All(r => r.IsChecked) ? true : Choosable.Any(r => r.IsChecked) ? null : false;
         set
         {
             var tick = value == true || (value == false && AllChecked is null);
-            foreach (var row in Rows) row.IsChecked = tick;
+            foreach (var row in Choosable) row.IsChecked = tick;
         }
     }
 
