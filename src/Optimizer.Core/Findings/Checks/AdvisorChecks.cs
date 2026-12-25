@@ -207,6 +207,8 @@ public sealed class NvidiaGlobalCheck : IFindingCheck
                 ["powerMin"] = powerMin ? "yes" : "",
                 ["vsyncOpen"] = advice.VSyncDependsOnGsync ? "yes" : "",
                 ["cap"] = advice.Limit?.ToString(CultureInfo.InvariantCulture) ?? "",
+                // Up to the last frame below the refresh rate, as in SetupMissing: 142 at 144 Hz does its work too.
+                ["capFits"] = advice.GsyncOn && advice.Limit < Math.Floor(advice.GsyncRefresh) ? "yes" : "",
                 ["refresh"] = advice.Refresh > 0 ? advice.Refresh.ToString("0", CultureInfo.InvariantCulture) : "",
                 ["gsyncRefresh"] = advice.GsyncRefresh > 0 ? advice.GsyncRefresh.ToString("0", CultureInfo.InvariantCulture) : "",
             },

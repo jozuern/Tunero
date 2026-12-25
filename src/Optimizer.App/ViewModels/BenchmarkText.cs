@@ -47,7 +47,7 @@ internal static class BenchmarkText
 
     public static string AutomaticName(RunSet set)
     {
-        var started = set.Runs[0].Captured.ToLocalTime();
+        var started = DateText.DateAndClock(set.Runs[0].Captured.ToLocalTime());
         return set.OldSide is { } side ? T("Bench_SetOld", side, started)
             : set.Context?.GraphicsDriver is { } driver ? T("Bench_SetDriver", driver, started) : T("Bench_SetDate", started);
     }

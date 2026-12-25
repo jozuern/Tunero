@@ -13,7 +13,7 @@ G-SYNC folgt einem Spiel nur bis zur Refresh-Rate des Monitors. Ein schnelleres 
 Blur Busters hat 2017 mit einer Hochgeschwindigkeitskamera an einem Monitor mit G-SYNC-Modul gemessen: V-Sync an der Refresh-Rate brachte 2 bis 6 Bilder Verzögerung, und ein Limit 2 FPS darunter verhinderte das bei jeder getesteten Refresh-Rate [4][5]. Dass die NVIDIA App die beiden Einstellungen nach dieser Änderung als „Vertikale Synchronisierung“ und „Max. Bildfrequenz“ zeigt, ist auf einem echten PC noch nicht bestätigt. Deshalb trägt sie das Abzeichen „Vorschau“.
 
 ## Nachteile & Risiken
-Beide Einstellungen gelten für jedes Spiel ohne eigenen Wert, auch auf einem Monitor ohne G-SYNC an derselben Karte. Das Treiberlimit verzögert etwas mehr als ein Limiter im Spiel oder NVIDIA Reflex. Nutze die, wo ein Spiel sie hat. In einzelnen Spielen kann sich das Treiberlimit weniger flüssig anfühlen als ein anderer Limiter [3].
+Beide Einstellungen gelten für jedes Spiel ohne eigenen Wert, auch auf einem Monitor ohne G-SYNC an derselben Karte. Die Framerate steigt nicht mehr über das Limit, ein FPS-Zähler kann also weniger anzeigen als vorher. Das Treiberlimit verzögert etwas mehr als ein Limiter im Spiel oder NVIDIA Reflex. Nutze die, wo ein Spiel sie hat. In einzelnen Spielen kann sich das Treiberlimit weniger flüssig anfühlen als ein anderer Limiter [3].
 
 ## Wann du es nicht nutzen solltest
 Wenn du die kleinste Verzögerung willst und dich zerrissene Bilder nicht stören, oder wenn du bewusst ein anderes globales Limit nutzt. Spiele mit NVIDIA Reflex setzen ihr Limit selbst, wenn G-SYNC und V-Sync an sind [3].

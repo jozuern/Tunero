@@ -257,23 +257,23 @@ public static partial class DocLint
     private static readonly Dictionary<Tweaks.Symptom, string> SymptomWords = new()
     {
         [Tweaks.Symptom.Input] = @"mouse|keyboard|cursor|pointer|Num Lock|\bpen\b|shortcut|Windows \+ |\bShift\b",
-        [Tweaks.Symptom.Display] = "black screens|tearing|washed out|look worse",
+        [Tweaks.Symptom.Display] = "black screens|stays black|tearing|washed out|look worse|shimmering|basic picture|never turns off",
         [Tweaks.Symptom.Sound] = "audio|WMA",
         [Tweaks.Symptom.Network] = @"\bnetworks?\b|latency can rise|VPN|Wi-Fi|\bapps may not work fully|DNS servers|transfers can run",
-        [Tweaks.Symptom.GameStart] = "before a game starts",
-        [Tweaks.Symptom.Performance] = "stutter|behaves worse|frame rate|Lower performance|lower performance|take noticeably longer",
-        [Tweaks.Symptom.Heat] = "temperature|heat",
+        [Tweaks.Symptom.GameStart] = "before a game starts|game will not start",
+        [Tweaks.Symptom.Performance] = "stutter|behaves worse|frame rate|Lower performance|lower performance|take noticeably longer|slow to respond",
+        [Tweaks.Symptom.Heat] = "temperature|heat|gets hot",
         [Tweaks.Symptom.Notifications] = "notif|messages|unread counts|waits for you|new updates|prompt",
         [Tweaks.Symptom.Printing] = "printer",
-        [Tweaks.Symptom.Sleep] = "Hibernate option|waking|wakes",
+        [Tweaks.Symptom.Sleep] = "Hibernate option|waking|wakes|never sleeps",
         [Tweaks.Symptom.CameraMicrophone] = "camera|quick picture|Video calls|Dictation|dictation|wake word",
         [Tweaks.Symptom.Devices] = "Phone Link|phone|Bluetooth|wireless d|between devices|Copy on one PC|remotely",
         [Tweaks.Symptom.Search] = "[Ss]earch",
-        [Tweaks.Symptom.Files] = "[Ff]iles|folders",
+        [Tweaks.Symptom.Files] = "[Ff]iles|folders?",
         [Tweaks.Symptom.Websites] = @"\bsites?\b|checkout pages|web pages|download you wanted",
         [Tweaks.Symptom.SignIn] = "sign in yourself|smart card",
         [Tweaks.Symptom.Updates] = "[Uu]pdate|restarts|fixes also arrive",
-        [Tweaks.Symptom.Apps] = @"\b[Aa]pps\b|features",
+        [Tweaks.Symptom.Apps] = @"\b[Aa]pps\b|features|\b[Pp]rograms?\b|A replacement you set up",
     };
 
     private static readonly Dictionary<Tweaks.Touched, string> TouchedWords = new()

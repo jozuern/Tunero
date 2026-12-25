@@ -101,6 +101,37 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Equal(2, _window.App.Dialogs.ConfirmApplyRequests.Single().Items.Count);
     });
 
+    /// <summary>
+    /// "Measure in a game" came after the changes, when there was no "before" any more. The checklist says it first, but only
+    /// to who plays, and only where a line can change the frame rate: the mouse acceleration cannot.
+    /// </summary>
+    [Theory]
+    [InlineData(GameMode, "gaming", true)]
+    [InlineData(Mouse, "gaming", false)]
+    [InlineData(GameMode, "office", false)]
+    public void MeasuringComesBeforeTheChanges(string tweak, string profile, bool said) => SingleThread.Run(async () =>
+    {
+        OnlyOpen(tweak);
+        Scan.Findings = _ => [Memory];
+        await Vm.ScanAsync();
+        Vm.SelectedProfile = Vm.ProfileOptions.Single(p => p.Id == profile);
+        await _window.Settled();
+        Assert.Equal(said, Vm.OffersMeasureFirst);
+    });
+
+    /// <summary>Both ways to the benchmark bring its card into view, not only the page it is on.</summary>
+    [Fact]
+    public void MeasuringOpensTheBenchmark() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        var wanted = new List<string?>();
+        Vm.PlaceWanted += (_, place) => wanted.Add(place?.ItemId);
+        Vm.CurrentPage = Page.Overview;
+        Vm.MeasureCommand.Execute(null);
+        Assert.Equal(Page.Performance, Vm.CurrentPage);
+        Assert.Equal(["Bench_Title"], wanted);
+    });
+
     /// <summary>Nothing left that Tunero can do: the button opens the first of the user's own steps.</summary>
     [Fact]
     public void WithoutAChecklistTheButtonShowsTheFirstStep() => SingleThread.Run(async () =>

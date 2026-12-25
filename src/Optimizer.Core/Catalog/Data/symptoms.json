@@ -1,5 +1,5 @@
 {
-  "_comment": "What people come with (\"games stutter\") and what in the app has to do with it, in the order to show it: checks, tests and tools, tweaks, a page or group with more. A step belongs here only when its own page says that it can cause or ease the symptom; no entry names a cause. kind: check and tweak = the id, test and tool = the title key of the card (SearchIndex.PageEntries), page = its name, tweakGroup = a section or category of the Tweaks page. Left out: tweaks whose page calls the effect disputed, and the Expert switch for VBS. laptopOnly: not on a desktop.",
+  "_comment": "What people come with (\"games stutter\") and what in the app has to do with it, in the order to show it: checks, tests and tools, tweaks, a page or group with more. A step belongs here only when its own page says that it can cause or ease the symptom; no entry names a cause. kind: check and tweak = the id, test and tool = the title key of the card (SearchIndex.PageEntries), page = its name, tweakGroup = a section or category of the Tweaks page. Left out: tweaks whose page calls the effect disputed, and the Expert switch for VBS. laptopOnly: not on a desktop. effects: only the results of this check that have one of these effects. A test that asks to play belongs only to symptoms of games.",
   "symptoms": [
     {
       "id": "gamesStutter",
@@ -11,7 +11,7 @@
       "keywords": ["stutter", "stuttering", "game stutters", "games stutter", "ruckeln", "spiel ruckelt", "spiele ruckeln"],
       "steps": [
         {"kind": "check", "id": "F13.lowRam"},
-        {"kind": "check", "id": "F12.gamesOnHdd"},
+        {"kind": "check", "id": "F12.gamesOnHdd", "effects": ["stutter"]},
         {"kind": "check", "id": "F23.throttling"},
         {"kind": "check", "id": "F11.backgroundCpu"},
         {"kind": "check", "id": "A.amdFtpm"},
@@ -19,11 +19,13 @@
         {"kind": "check", "id": "F28.diskHealth"},
         {"kind": "check", "id": "A.systemHdd"},
         {"kind": "check", "id": "A.videoMemory"},
-        {"kind": "check", "id": "A.knownFaults"},
+        {"kind": "check", "id": "A.knownFaults", "effects": ["stutter", "lows"]},
         {"kind": "check", "id": "F14.overlays"},
         {"kind": "check", "id": "F16.startupPrograms"},
+        {"kind": "test", "id": "Play_Title"},
         {"kind": "test", "id": "Bench_Title"},
         {"kind": "test", "id": "Throttle_Title"},
+        {"kind": "tool", "id": "Health_Days"},
         {"kind": "tweak", "id": "nvidia.shaderCacheUnlimited"},
         {"kind": "tweakGroup", "id": "performance"}
       ]
@@ -56,7 +58,9 @@
         {"kind": "check", "id": "F10.x3d"},
         {"kind": "check", "id": "A.arrowlake"},
         {"kind": "check", "id": "F15.gpuDriverAge"},
+        {"kind": "check", "id": "A.knownFaults", "effects": ["fps", "lows"]},
         {"kind": "check", "id": "F31.memoryIntegrity"},
+        {"kind": "test", "id": "Play_Title"},
         {"kind": "test", "id": "Bench_Title"},
         {"kind": "test", "id": "Throttle_Title"},
         {"kind": "tweakGroup", "id": "performance"}
@@ -71,6 +75,7 @@
       },
       "keywords": ["input lag", "input delay", "mouse lag", "controller lag", "eingabeverzögerung", "maus verzögert"],
       "steps": [
+        {"kind": "check", "id": "F1.refresh"},
         {"kind": "check", "id": "F7.nvidiaGlobal"},
         {"kind": "check", "id": "F20.vrr"},
         {"kind": "check", "id": "F3.monitorOnIgpu"},
@@ -136,10 +141,8 @@
         {"kind": "check", "id": "A.dualChannel"},
         {"kind": "test", "id": "Slow_Title"},
         {"kind": "page", "id": "Startup"},
-        {"kind": "page", "id": "Debloat"},
         {"kind": "tweak", "id": "memory.pagefileSystemManaged"},
         {"kind": "tweak", "id": "visual.bestPerformance"},
-        {"kind": "tweak", "id": "background.widgetsOff"},
         {"kind": "tweak", "id": "background.edgeBoostOff"}
       ]
     },
@@ -147,8 +150,8 @@
       "id": "loudOrHot",
       "title": {"en": "The PC is loud or hot", "de": "Der PC ist laut oder heiß"},
       "sentence": {
-        "en": "The fans spin up often, or the case gets hot.",
-        "de": "Die Lüfter drehen oft hoch, oder das Gehäuse wird heiß."
+        "en": "The fans spin up often, or the case gets hot. Tunero cannot see dust in the fans or covered air vents, for example on a blanket: look there first.",
+        "de": "Die Lüfter drehen oft hoch, oder das Gehäuse wird heiß. Staub in den Lüftern oder verdeckte Lüftungsschlitze, etwa auf einer Decke, kann Tunero nicht sehen: Schau dort zuerst nach."
       },
       "keywords": ["loud", "pc loud", "fan noise", "pc hot", "overheating", "pc laut", "lüfter laut", "pc heiß", "überhitzung", "fans spin up", "lüfter dreht hoch", "fan always on", "lüfter läuft ständig"],
       "steps": [
@@ -173,7 +176,7 @@
         {"kind": "check", "id": "A.unexpectedRestarts"},
         {"kind": "check", "id": "A.hardwareErrors"},
         {"kind": "check", "id": "A.gpuResets"},
-        {"kind": "check", "id": "A.knownFaults"},
+        {"kind": "check", "id": "A.knownFaults", "effects": ["stability"]},
         {"kind": "check", "id": "A.ssdFirmware"},
         {"kind": "check", "id": "A.storageErrors"},
         {"kind": "check", "id": "A.raptorlake"},
@@ -183,11 +186,11 @@
         {"kind": "check", "id": "F15.gpuDriverAge"},
         {"kind": "check", "id": "A.biosAge"},
         {"kind": "check", "id": "F14.overlays"},
-        {"kind": "test", "id": "Throttle_Title"},
+        {"kind": "tool", "id": "Health_Days"},
+        {"kind": "test", "id": "Throttle_OwnName"},
         {"kind": "tool", "id": "Quick_GraphicsRestart"},
         {"kind": "tool", "id": "Health_SystemFiles"},
         {"kind": "tool", "id": "Quick_DiskScan"},
-        {"kind": "tool", "id": "Drv_CleanTitle"},
         {"kind": "tweak", "id": "memory.pagefileSystemManaged"},
         {"kind": "tweak", "id": "gpu.mpoOff"},
         {"kind": "tweak", "id": "system.bsodDetails"}
@@ -231,6 +234,7 @@
         {"kind": "tweak", "id": "focus.updateNotificationsReduced"},
         {"kind": "tweak", "id": "updates.restartWhenYouChoose"},
         {"kind": "tweak", "id": "focus.toastsOff"},
+        {"kind": "tweak", "id": "background.widgetsOff"},
         {"kind": "tweakGroup", "id": "background"}
       ]
     },
@@ -247,6 +251,7 @@
         {"kind": "check", "id": "F30.batteryWear"},
         {"kind": "check", "id": "F11.backgroundCpu"},
         {"kind": "check", "id": "F16.startupPrograms"},
+        {"kind": "tool", "id": "Health_Battery"},
         {"kind": "tweak", "id": "battery.boostOffDc"},
         {"kind": "tweak", "id": "power.balancedPlan"},
         {"kind": "tweak", "id": "background.edgeBoostOff"},

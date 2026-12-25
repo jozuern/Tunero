@@ -36,4 +36,7 @@ public sealed class SymptomStep
     /// <summary>A check or tweak id, the title key of a card, a page's name or a key of the Tweaks page's groups.</summary>
     public required string Id { get; init; }
     public bool LaptopOnly { get; init; }
+
+    /// <summary>For a check that finds more than one kind of thing (a driver fault costs speed or crashes games): only a result with one of these effects belongs here. Empty: every result.</summary>
+    public List<string> Effects { get; init; } = [];
 }

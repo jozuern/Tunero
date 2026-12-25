@@ -13,7 +13,7 @@ Auf PCs mit zwei GPUs läuft ein Spiel, das auf der integrierten GPU landet, mit
 Der Grafiktreiber kann Spiele auch selbst auf die Grafikkarte legen: NVIDIAs Treiberprofile sagen dem System, welche Spiele die GeForce-GPU brauchen [3]. Die Windows-Vorgabe hilft, wenn ein Spiel in keinem solchen Profil steht. Ob ein Spiel vorher betroffen war, siehst du nur, wenn du prüfst, welche GPU es genutzt hat (Task-Manager > Leistung > GPU).
 
 ## Nachteile & Risiken
-Auf Laptops steigt der Verbrauch etwas, solange diese Spiele laufen. Ist die erkannte exe falsch (etwa ein Launcher), füge die richtige unter Einstellungen > System > Bildschirm > Grafik hinzu.
+Auf einem Laptop: mehr Verbrauch, Wärme und Lüfterlärm, solange diese Spiele laufen. Ist die erkannte exe falsch (etwa ein Launcher), füge die richtige unter Einstellungen > System > Bildschirm > Grafik hinzu.
 
 ## Wann du es nicht nutzen solltest
 Auf PCs mit nur einer GPU ist es unnötig, ebenso wenn der Task-Manager das Spiel schon auf der Grafikkarte zeigt.

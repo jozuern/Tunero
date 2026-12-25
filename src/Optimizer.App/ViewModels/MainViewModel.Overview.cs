@@ -227,11 +227,22 @@ public sealed partial class MainViewModel
         };
     }
 
+    /// <summary>
+    /// "Problems: 3. Recommended settings: 3. Settings against the profile: 2." under "8 things to improve": the filters
+    /// below count problems and notes, so the sentence looked like a wrong sum. Null where it counts problems only.
+    /// </summary>
+    internal static string? VerdictParts(OverviewNumbers numbers) => numbers.Improvements == numbers.Problems.Count ? null
+        : string.Join(" ", new[] { ("Dash_ChipProblems", numbers.Problems.Count), ("Dash_PartRecommended", numbers.Recommended), ("Dash_PartAgainst", numbers.Against) }
+            .Where(p => p.Item2 > 0).Select(p => Loc.Instance.Format(p.Item1, p.Item2) + "."));
+
+    [ObservableProperty] private string? _verdictSum;
+
     /// <summary>The verdict, the score's explanation and the primary button, once the checklist is known.</summary>
     private void BuildVerdict()
     {
         var lang = Loc.Instance.Language;
         Verdict = VerdictText(Numbers);
+        VerdictSum = VerdictParts(Numbers);
         var name = ProfileName(_state.Usage);
         ReadinessLine = Loc.Instance.Format("Dash_Readiness", name, Score);
         ReadinessFor = Loc.Instance.Format("Dash_ReadinessFor", name);
@@ -672,9 +683,12 @@ public sealed partial class MainViewModel
         BuildBanners();
     }
 
-    /// <summary>From the card to the benchmark: whether it helped is measured, not promised.</summary>
+    /// <summary>A line of the checklist can change the frame rate, and the profile is for games: measuring comes before the changes.</summary>
+    [ObservableProperty] private bool _offersMeasureFirst;
+
+    /// <summary>From the checklist and from the card with what was applied to the benchmark: whether it helps is measured, not promised.</summary>
     [RelayCommand]
-    private void MeasureResult() => OpenPage(Page.Performance);
+    private void Measure() => OpenCard("Bench_Title");
 
     /// <summary>From the Tweaks page: the profile is chosen on the Overview, and the picker takes the focus there.</summary>
     [RelayCommand]

@@ -15,7 +15,7 @@ The right choice depends on the game: a slow game looks best without torn images
 Blur Busters (a third-party test site) recommends G-SYNC, V-Sync in the driver and a limit at least 3 FPS below the refresh rate after its input lag tests [3]. NVIDIA writes that V-Sync removes tearing but can add input delay [4]. "Lowest delay" is a preference, not a measured gain on your PC: compare both with the benchmark. How the NVIDIA App shows the changed profile is not yet confirmed on a real PC, so the change carries the badge "Preview".
 
 ## Trade-offs & risks
-With "No tearing" and no G-SYNC, V-Sync adds delay when the game runs faster than the monitor [4]. With "Lowest delay" the picture tears, and without a limit the graphics card works harder and gets louder. The settings apply the next time the game starts.
+With "No tearing" the frame rate no longer rises above the limit or the refresh rate, so an FPS counter can show less than before. Without G-SYNC, V-Sync also adds delay when the game runs faster than the monitor [4]. With "Lowest delay" the picture tears, and without a limit the graphics card works harder: more heat and noise. The settings apply the next time the game starts.
 
 ## When not to use it
 If the game already runs the way you like it. A frame limiter in the game itself works with less delay than one outside it [5]: use that where there is one.

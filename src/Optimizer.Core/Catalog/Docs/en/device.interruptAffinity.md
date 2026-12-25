@@ -13,7 +13,7 @@ Keeping interrupts off the cores where the game's main thread runs can reduce de
 Results differ between systems and games; there is no consistent measured gain. Use the benchmark on the Performance page before and after.
 
 ## Trade-offs & risks
-Microsoft recommends the default policy where it fits [1]. If the chosen processor is busy, interrupts wait longer, which can make things worse. A wrong setting for an important device can affect stability, so this is an Expert, boot-critical change.
+Microsoft recommends the default policy where it fits [1]. If the chosen processor is busy, interrupts wait longer, which can make stutter worse instead of better. A wrong setting for an important device can affect stability, so this is an Expert, boot-critical change.
 
 ## When not to use it
 Without a before and after measurement, or on processors with few cores.

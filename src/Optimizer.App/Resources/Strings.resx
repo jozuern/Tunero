@@ -563,7 +563,7 @@
   <data name="Games_PriorityChange" xml:space="preserve"><value>Change</value></data>
   <data name="Games_PriorityChangeName" xml:space="preserve"><value>Change the start priority of {0}</value></data>
   <data name="Games_Last" xml:space="preserve"><value>Last measurement</value></data>
-  <data name="Games_LastText" xml:space="preserve"><value>{0:0} FPS on average, 1 % low {1:0} FPS, {2:d}</value></data>
+  <data name="Games_LastText" xml:space="preserve"><value>{0:0} FPS on average, 1 % low {1:0} FPS, {2}</value></data>
   <data name="Games_LastNone" xml:space="preserve"><value>Not measured yet</value></data>
   <data name="Games_Measure" xml:space="preserve"><value>Measure</value></data>
   <data name="Games_MeasureName" xml:space="preserve"><value>Measure {0} on the Performance page</value></data>
@@ -571,7 +571,7 @@
   <data name="Games_FindLimitName" xml:space="preserve"><value>Find out on the Performance page what limits {0}</value></data>
   <data name="Games_NoProgram" xml:space="preserve"><value>Tunero does not know which program draws this game, so it cannot set anything for it.</value></data>
   <data name="Games_Profile" xml:space="preserve"><value>NVIDIA driver profile</value></data>
-  <data name="Games_ProfileHint" xml:space="preserve"><value>No tearing turns V-Sync on. Lowest delay turns V-Sync and the frame limit off. Which one you like better is a matter of taste, neither makes the game faster.</value></data>
+  <data name="Games_ProfileHint" xml:space="preserve"><value>No tearing turns V-Sync on. Lowest delay turns V-Sync and the frame limit off. In games with NVIDIA Reflex, the delay stays low with both while G-SYNC is on. Which one you like better is a matter of taste, neither makes the game faster.</value></data>
   <data name="Games_NoTearing" xml:space="preserve"><value>No tearing</value></data>
   <data name="Games_LowestDelay" xml:space="preserve"><value>Lowest delay</value></data>
   <data name="Games_ProfileNow" xml:space="preserve"><value>These values match "{0}".</value></data>
@@ -582,7 +582,7 @@
   <data name="Games_ProfileFailed" xml:space="preserve"><value>The NVIDIA driver did not answer, so its settings for this game are not known.</value></data>
   <data name="Games_ProfileOther" xml:space="preserve"><value>Tunero reads driver settings per game only for NVIDIA cards. For other cards the software of the maker shows them.</value></data>
   <data name="Games_Tips" xml:space="preserve"><value>Tips from the makers</value></data>
-  <data name="Games_TipSource" xml:space="preserve"><value>{0}, checked {1:d}</value></data>
+  <data name="Games_TipSource" xml:space="preserve"><value>{0}, checked {1}</value></data>
   <data name="Games_Facts" xml:space="preserve"><value>Precompiled shaders and Xbox mode</value></data>
   <data name="Games_FactsHint" xml:space="preserve"><value>Two features that came to Windows 11 in 2026, and what they need</value></data>
   <data name="Games_Shaders" xml:space="preserve"><value>Precompiled shaders</value></data>
@@ -1348,7 +1348,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
     <value>Performance</value>
   </data>
   <data name="Perf_Hint" xml:space="preserve">
-    <value>How hot and how fast is this PC, what limits a game, did a change help, and what is slow right now?</value>
+    <value>How hot and how fast is this PC, what is slow right now, what limits a game, and did a change help?</value>
   </data>
   <data name="Health_HardwareLink" xml:space="preserve"><value>Hardware details in System info</value></data>
   <data name="Health_PerformanceLink" xml:space="preserve"><value>Live readings and tests for games in Performance</value></data>
@@ -1506,8 +1506,8 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Throttle_RowOwn" xml:space="preserve"><value>Cooling test: processor throttling {0}, highest processor temperature {1}</value></data>
   <data name="Throttle_RowOwnStopped" xml:space="preserve"><value>Cooling test, stopped after {0} s: processor throttling {1}, highest processor temperature {2}</value></data>
   <data name="Slow_Title" xml:space="preserve"><value>Slow right now?</value></data>
-  <data name="Slow_Hint" xml:space="preserve"><value>Is the PC slow at this moment? Tunero watches it for 20 seconds and names what is overloaded.</value></data>
-  <data name="Slow_HintMore" xml:space="preserve"><value>Use it without a game, while the PC feels slow. Tunero looks at memory, drives, processor and graphics card, and at the programs that use them. Nothing is changed or saved.
+  <data name="Slow_Hint" xml:space="preserve"><value>Is Windows slow at this moment, without a game? Tunero watches it for 20 seconds and names what is overloaded.</value></data>
+  <data name="Slow_HintMore" xml:space="preserve"><value>Use it while the PC feels slow. If only a game is slow, use "What limits my game?" further down. Tunero looks at memory, drives, processor and graphics card, and at the programs that use them. Nothing is changed or saved.
 
 The limits are Tunero's own, as an average over the 20 seconds: a processor from 85 %, a drive or graphics card from 90 %, memory with less than a tenth and less than 2 GB free. The programs named are those with the largest share. That does not prove that they are the reason.</value></data>
   <data name="Slow_Start" xml:space="preserve"><value>Check now</value></data>
@@ -1558,7 +1558,7 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Play_NotSaved" xml:space="preserve"><value>The result could not be saved. It is gone when you close Tunero.</value></data>
   <data name="Play_Done" xml:space="preserve"><value>The result is there. {0}</value></data>
   <data name="Play_Head" xml:space="preserve"><value>{0}, {1}: {2} with {3} FPS on average</value></data>
-  <data name="Play_GraphTitle" xml:space="preserve"><value>Time per frame, lower is better. Each mark is a spike.</value></data>
+  <data name="Play_GraphTitle" xml:space="preserve"><value>Time per frame, lower is better. Each mark is a spike, or several close together.</value></data>
   <data name="Play_GraphTop" xml:space="preserve"><value>{0} ms at the top edge</value></data>
   <data name="Play_GraphText" xml:space="preserve"><value>Graph of the time per frame: between {0} and {1} ms on average, longest spike {2} ms.</value></data>
   <data name="Play_Check" xml:space="preserve"><value>Show the check</value></data>
@@ -1572,9 +1572,10 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Play_GraphicsCard" xml:space="preserve"><value>The graphics card set the pace {0} % of the time.</value></data>
   <data name="Play_GraphicsCardDo" xml:space="preserve"><value>Lower graphics settings or a lower resolution usually give more FPS.</value></data>
   <data name="Play_VSync" xml:space="preserve"><value>V-Sync held the game at {0} FPS {1} % of the time.</value></data>
+  <data name="Play_VSyncDo" xml:space="preserve"><value>V-Sync never goes above your monitor's refresh rate. More FPS needs V-Sync off, and then the picture can tear.</value></data>
   <data name="Play_FrameCap" xml:space="preserve"><value>A frame limit held the game at {0} FPS {1} % of the time.</value></data>
   <data name="Play_Steady" xml:space="preserve"><value>The game ran very evenly at {0} FPS {1} % of the time, probably because of a frame limit.</value></data>
-  <data name="Play_CapDo" xml:space="preserve"><value>The PC had speed to spare. If you want more FPS, raise the limit in the game or in the graphics driver.</value></data>
+  <data name="Play_CapDo" xml:space="preserve"><value>The PC had speed to spare. With G-SYNC or FreeSync a limit just below the refresh rate is right: leave it. If it is much lower, raise it in the game or in the graphics driver.</value></data>
   <data name="Play_NotGraphicsCard" xml:space="preserve"><value>The graphics card had time to spare {0} % of the time. It was not what limited the game.</value></data>
   <data name="Play_NotGraphicsCardDo" xml:space="preserve"><value>The processor, the memory or the game itself set the pace, or a frame limit Tunero does not know. Which one it was, these measurements cannot say. Lower graphics settings gain little here.</value></data>
   <data name="Play_Changing" xml:space="preserve"><value>No single thing limited the game, it kept changing: {0}.</value></data>
@@ -1596,6 +1597,7 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Play_ProcessorHeldDo" xml:space="preserve"><value>Heat, a power limit or a power setting can be the reason. The throttle check on this page looks at it more closely.</value></data>
   <data name="Play_ProcessorFull" xml:space="preserve"><value>The processor was {0} % busy on average.</value></data>
   <data name="Play_ProgramsDo" xml:space="preserve"><value>Close programs you do not need while you play.</value></data>
+  <data name="Play_BusyProgramDo" xml:space="preserve"><value>Close {0} before you play, or let it run at another time. If it belongs to Windows, let it finish first.</value></data>
   <data name="Play_OtherPrograms" xml:space="preserve"><value>Other programs used {0} % of the processor on average.</value></data>
   <data name="Play_OtherProgramsMost" xml:space="preserve"><value>Other programs used {0} % of the processor on average, most of all {1} with {2} %.</value></data>
   <data name="Play_MemoryFull" xml:space="preserve"><value>Memory was full {0} % of the time: {1} of {2} in use.</value></data>
@@ -1603,6 +1605,8 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Play_NoSpikes" xml:space="preserve"><value>No spikes: no frame took much longer than the frames around it.</value></data>
   <data name="Play_SpikeOne" xml:space="preserve"><value>One spike: a frame took {0} ms.</value></data>
   <data name="Play_Spikes" xml:space="preserve"><value>{0} spikes, that is about {1} in 10 minutes. The longest frame took {2} ms.</value></data>
+  <data name="Play_SpikesAt" xml:space="preserve"><value>{0} spikes at {3} moments, that is about {1} in 10 minutes. The longest frame took {2} ms.</value></data>
+  <data name="Play_SpikesAtOne" xml:space="preserve"><value>{0} spikes, all close together. That is about {1} in 10 minutes. The longest frame took {2} ms.</value></data>
   <data name="Play_MostlyAtStart" xml:space="preserve"><value>{0} of {1} moments with spikes were in the first third. Shaders that the game compiles when it needs them for the first time look like this, but this is no proof.</value></data>
   <data name="Play_TooFewMoments" xml:space="preserve"><value>Spikes came at only {0} moments. Tunero needs at least {1} to tell chance from more than chance.</value></data>
   <data name="Play_TooFewMomentsOne" xml:space="preserve"><value>Spikes came at only one moment. Tunero needs at least {0} to tell chance from more than chance.</value></data>
@@ -1626,10 +1630,13 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Play_WithGraphicsMemoryFull" xml:space="preserve"><value>the graphics memory was full</value></data>
   <data name="Play_WithMemoryFull" xml:space="preserve"><value>memory was full</value></data>
   <data name="Play_WithCap" xml:space="preserve"><value>a frame limit held the game at {0} FPS</value></data>
+  <data name="Play_WithVSync" xml:space="preserve"><value>V-Sync held the game at {0} FPS</value></data>
+  <data name="Play_WithSteady" xml:space="preserve"><value>the game ran very evenly at {0} FPS, probably because of a frame limit</value></data>
   <data name="Play_BusyDriveDo" xml:space="preserve"><value>If the game is on this drive, a faster one can help. If it is not, look for downloads and backups.</value></data>
   <data name="Play_Drop" xml:space="preserve"><value>At {0} the frame rate fell to {1} FPS for {2}. Usually it was {3} FPS.</value></data>
   <data name="Play_DropWith" xml:space="preserve"><value>At the same time: {0}.</value></data>
   <data name="Play_DropAlone" xml:space="preserve"><value>Nothing Tunero reads stood out then. A menu or a loading screen looks the same.</value></data>
+  <data name="Play_DropCapDo" xml:space="preserve"><value>A menu or a cutscene with its own limit looks the same.</value></data>
   <data name="Play_MoreDrops" xml:space="preserve"><value>{0} more drops were shorter.</value></data>
   <data name="Play_MoreDropsOne" xml:space="preserve"><value>One more drop was shorter.</value></data>
   <data name="Play_Behind" xml:space="preserve"><value>Another program was in front {0} % of the time. That part does not count.</value></data>
@@ -1660,7 +1667,7 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Bench_Title" xml:space="preserve">
     <value>Frame rate benchmark</value>
   </data>
-  <data name="Bench_Hint" xml:space="preserve"><value>Shows whether a change made a game faster: the frame rate before (A) and after (B) the change.</value></data>
+  <data name="Bench_Hint" xml:space="preserve"><value>Shows whether a change helped a game: FPS and stutter before (A) and after (B).</value></data>
   <data name="Bench_Before" xml:space="preserve"><value>Capture A</value></data>
   <data name="Bench_After" xml:space="preserve"><value>Capture B</value></data>
   <data name="Bench_Clear" xml:space="preserve"><value>Delete all sets of this game</value></data>
@@ -2638,6 +2645,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Svc_LockTipManual" xml:space="preserve"><value>Already on Manual, the only start type Tunero offers for this Windows service.</value></data>
   <data name="Svc_FromWindows" xml:space="preserve"><value>Service description:</value></data>
   <data name="Rec_SafetyNote" xml:space="preserve"><value>Before the first change Tunero creates a restore point, or asks you if System Protection is off. Every change then shows up on the Changes page and can be undone there.</value></data>
+  <data name="Rec_MeasureFirst" xml:space="preserve"><value>Want to know whether it helps? Measure your game first, then apply.</value></data>
   <data name="Rec_NoneSelected" xml:space="preserve"><value>Nothing is ticked. Tick the changes you want to apply.</value></data>
   <data name="Debloat_PageHint" xml:space="preserve"><value>Apps that came with Windows, and desktop programs you installed.</value></data>
   <data name="Debloat_AppsLink" xml:space="preserve"><value>Install apps in Install &amp; update</value></data>
@@ -2855,6 +2863,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Bench_Step2" xml:space="preserve"><value>Capture A (before) three times at the same place in the game. Done: {0} of 3.</value></data>
   <data name="Bench_Step3" xml:space="preserve"><value>Make the change you want to test, then go back to the same place.</value></data>
   <data name="Bench_Step4" xml:space="preserve"><value>Capture B (after) three times at that place. Done: {0} of 3.</value></data>
+  <data name="Bench_AfterChanges" xml:space="preserve"><value>Changes already applied? Capture A now, undo them on the Changes page, then capture B. If B is slower, the changes helped.</value></data>
   <data name="Bench_StepDone" xml:space="preserve"><value>The result is below. Two more runs on each side make it surer.</value></data>
   <data name="Bench_Game" xml:space="preserve"><value>Game</value></data>
   <data name="Bench_Duration" xml:space="preserve"><value>Duration</value></data>
@@ -2862,9 +2871,9 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Bench_SideA" xml:space="preserve"><value>A (before)</value></data>
   <data name="Bench_SideB" xml:space="preserve"><value>B (after)</value></data>
   <data name="Bench_NewSet" xml:space="preserve"><value>New set</value></data>
-  <data name="Bench_SetDriver" xml:space="preserve"><value>Driver {0}, {1:g}</value></data>
-  <data name="Bench_SetDate" xml:space="preserve"><value>Runs of {0:g}</value></data>
-  <data name="Bench_SetOld" xml:space="preserve"><value>Earlier runs {0}, {1:g}</value></data>
+  <data name="Bench_SetDriver" xml:space="preserve"><value>Driver {0}, {1}</value></data>
+  <data name="Bench_SetDate" xml:space="preserve"><value>Runs of {0}</value></data>
+  <data name="Bench_SetOld" xml:space="preserve"><value>Earlier runs {0}, {1}</value></data>
   <data name="Bench_Continue" xml:space="preserve"><value>Use B as the new A</value></data>
   <data name="Bench_ContinueTip" xml:space="preserve"><value>Starts the next comparison: the runs of B become A, and B gets a new set. Nothing is deleted.</value></data>
   <data name="Bench_Copy" xml:space="preserve"><value>Copy result</value></data>
@@ -3079,6 +3088,8 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Dash_VerdictOneSelf" xml:space="preserve"><value>One thing to improve. You do it yourself, with a guide.</value></data>
   <data name="Dash_VerdictFirst" xml:space="preserve"><value>{0} things to improve. The lists below say what each one needs.</value></data>
   <data name="Dash_VerdictOneFirst" xml:space="preserve"><value>One thing to improve. The list below says what it needs.</value></data>
+  <data name="Dash_PartRecommended" xml:space="preserve"><value>Recommended settings: {0}</value></data>
+  <data name="Dash_PartAgainst" xml:space="preserve"><value>Settings against the profile: {0}</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Open page</value></data>
   <data name="Step_ShowSteps" xml:space="preserve"><value>Show steps</value></data>
   <data name="Step_SettingsRow" xml:space="preserve"><value>Settings</value></data>
@@ -3649,7 +3660,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Common_OptionsFor" xml:space="preserve"><value>Options for {0}</value></data>
   <data name="Export_LinkedFolder" xml:space="preserve"><value>{0} is reached through a link (a junction or symbolic link), so Tunero does not save there: a program could have put the link there. Choose the folder it points to, or another folder.</value></data>
   <data name="Bench_P99" xml:space="preserve"><value>99th percentile {0} ms</value></data>
-  <data name="Bench_Loaded" xml:space="preserve"><value>Saved runs of {0}, last captured {1:g}.</value></data>
+  <data name="Bench_Loaded" xml:space="preserve"><value>Saved runs of {0}, last captured {1}.</value></data>
   <data name="Bench_DoneNotSaved" xml:space="preserve"><value>Run added. It could not be saved and is gone when Tunero closes.</value></data>
   <data name="Bench_LowNoDifference" xml:space="preserve"><value>1 % low: no measurable difference; {0} % or more could have shown.</value></data>
   <data name="Bench_LowBetter" xml:space="preserve"><value>1 % low: B is {0} % higher, very likely between {1} % and {2} %.</value></data>
@@ -3743,7 +3754,7 @@ In the navigation the arrow keys move between pages.</value></data>
     <value>Everything here comes from the last scan: what Windows wrote in its logs, what it reports about its protection, and what the drives and the battery say about themselves. A drive can also fail without a warning, so keep a backup of what matters to you.</value>
   </data>
   <data name="Perf_HintMore" xml:space="preserve">
-    <value>Live readings show temperatures, load and clocks. "What limits my game?" records while you play and says what held the game back. The benchmark shows whether a change made a game faster, the throttle check whether the PC slows itself down under load. "Slow right now?" names what is overloaded at this moment.</value>
+    <value>Live readings show temperatures, load and clocks. "Slow right now?" names what is overloaded at this moment, without a game. "What limits my game?" records while you play and says what held the game back. The benchmark shows whether a change helped a game, the throttle check whether the PC slows itself down under load.</value>
   </data>
   <data name="Changes_HintMore" xml:space="preserve">
     <value>Removed apps are listed on Remove apps; cleaned files cannot be brought back.</value>
@@ -3756,7 +3767,9 @@ In the navigation the arrow keys move between pages.</value></data>
   </data>
   <data name="Bench_HintMore" xml:space="preserve"><value>Tunero measures with Intel PresentMon. Play the scene once to warm up, then record every run at the same place and in the same way. Three runs each for A and B give a first result, five a solid one.
 
-From the spread of the runs Tunero works out where the real difference lies. When that range includes zero, the difference cannot be told from chance.
+From the spread of the runs Tunero works out where the real difference lies, as a 95 % confidence interval (Welch's t-test, one value per run). When that range includes zero, the difference cannot be told from chance.
+
+Each of the five values is judged on its own. So even without a real difference, one of them looks better or worse in about 10 to 20 % of the comparisons.
 
 If the change needs no restart, take turns: A, B, A, B. Then a PC that warms up does not look like an effect of the change.</value></data>
   <data name="Bench_Terms" xml:space="preserve"><value>What the numbers mean</value></data>

@@ -13,7 +13,7 @@ G-SYNC follows a game only up to the refresh rate of the monitor. A faster game 
 Blur Busters measured with a high-speed camera in 2017, on a monitor with a G-SYNC module: V-Sync at the refresh rate added 2 to 6 frames of delay, and a limit 2 FPS below it avoided that at every refresh rate they tested [4][5]. That the NVIDIA App shows the two settings as "Vertical sync" and "Max Frame Rate" is not yet confirmed after this change on a real PC, so it carries the badge "Preview".
 
 ## Trade-offs & risks
-Both settings apply to every game without its own value, also on a monitor without G-SYNC on the same card. The driver's limit has a little more delay than a game's own limiter or NVIDIA Reflex; use those where a game has them. In single games the driver's limit can feel less smooth than another limiter [3].
+Both settings apply to every game without its own value, also on a monitor without G-SYNC on the same card. The frame rate no longer rises above the limit, so an FPS counter can show less than before. The driver's limit has a little more delay than a game's own limiter or NVIDIA Reflex; use those where a game has them. In single games the driver's limit can feel less smooth than another limiter [3].
 
 ## When not to use it
 If you want the lowest delay and do not mind torn images, or when you use another global limit on purpose. Games with NVIDIA Reflex set their own limit when G-SYNC and V-Sync are on [3].

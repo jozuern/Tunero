@@ -13,7 +13,7 @@ A fixed speed below the adapter's maximum limits downloads and updates whenever 
 Auto negotiation is the driver default; a fixed lower speed limits throughput by design.
 
 ## Trade-offs & risks
-Rarely, an old switch negotiates badly and a fixed speed was set to work around it. Undo restores it.
+Rarely, an old switch negotiates badly and a fixed speed was set to work around it. The network is then slower or drops out. Undo restores the fixed speed.
 
 ## When not to use it
 If someone fixed the speed on purpose because of a faulty switch.

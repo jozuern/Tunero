@@ -444,9 +444,10 @@ public sealed class GamesOnHddCheck : IFindingCheck
                 Kind = FindingKind.Finding,
                 Status = disk.MediaType == DiskMedia.Unspecified ? FindingStatus.Unknown : !onHdd ? FindingStatus.Ok : here.Count > 0 ? FindingStatus.Problem : FindingStatus.Info,
                 Variant = variant,
-                // SMR mainly slows sustained writes (installs, updates), not the reads during play: same impact.
-                Impact = here.Count > 0 || !onHdd ? 3 : 1,
-                Effects = [Effect.Stutter],
+                // SMR mainly slows sustained writes (installs, updates), not the reads during play: same impact. A recording
+                // on such a disk can lose frames of its own, the game loses none.
+                Impact = variant == "recordings" ? 0 : here.Count > 0 || !onHdd ? 3 : 1,
+                Effects = [variant == "recordings" ? Effect.None : Effect.Stutter],
                 Facts =
                 [
                     .. here.Take(FactValues.MaxGames).Select(g => new Fact("fact.gameOnDisk", g.NameWithLauncher)),

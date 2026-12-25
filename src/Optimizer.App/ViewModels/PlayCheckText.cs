@@ -10,8 +10,8 @@ namespace Optimizer.App.ViewModels;
 /// <param name="CheckTitle">Its title, for the name of the button.</param>
 public sealed record PlayRow(string Text, string Advice, string? Check, string CheckTitle)
 {
-    /// <summary>What set the pace: the first sentence, in bold.</summary>
-    public bool IsPace { get; init; }
+    /// <summary>What explains the stutter, as far as something came together with it, and what set the pace: in bold.</summary>
+    public bool IsMain { get; init; }
 
     public string CheckName => Loc.Instance.Format("Play_CheckName", CheckTitle);
 
@@ -38,13 +38,13 @@ internal static class PlayCheckText
 
     public static IReadOnlyList<PlayRow> Rows(PlayVerdict verdict)
     {
-        var rows = new List<PlayRow> { Row(verdict.Pace) with { IsPace = true } };
-        rows.AddRange(verdict.Strain.Select(Row));
-        rows.AddRange(verdict.Spikes.Select(line => Coincided(line) ? Together(line) : Row(line)));
-        rows.AddRange(verdict.Drops.Select(Row));
+        // Who records because a game stutters looks for the reason first.
+        List<PlayRow> rows = [.. verdict.Spikes.Where(Coincided).Select(Together), Row(verdict.Pace) with { IsMain = true }, .. verdict.Strain.Select(Row),
+            .. verdict.Spikes.Where(l => !Coincided(l)).Select(Row), .. verdict.Drops.Select(Row)];
+        rows[0] = rows[0] with { IsMain = true };
         // Two sentences about the same thing (a hot card over the whole time and at the spikes) say once what to do.
         var said = new HashSet<string>();
-        return [.. rows.Select(r => r.Advice.Length == 0 || said.Add(r.Advice) ? r : r with { Advice = "", Check = null })];
+        return [.. rows.Select(r => r with { Advice = r.Advice.Length > 0 && said.Add(r.Advice) ? r.Advice : "", Check = r.Check is { } check && said.Add(check) ? check : null })];
     }
 
     public static IReadOnlyList<string> Notes(PlayVerdict verdict) => [.. verdict.Notes.Select(Sentence)];
@@ -66,7 +66,7 @@ internal static class PlayCheckText
     {
         var check = Check(line.Kind);
         var title = check is null ? "" : Optimizer.Core.Docs.DocStore.GetOrEnglish(check, Loc.Instance.Language)?.Title ?? check;
-        return new PlayRow(text, Advice(line.Kind), check, title);
+        return new PlayRow(text, Advice(line), check, title);
     }
 
     // ---------------- Sentences ----------------
@@ -81,7 +81,9 @@ internal static class PlayCheckText
         PlayFinding.GraphicsMemoryFull or PlayFinding.MemoryFull or PlayFinding.CommitFull => T($"Play_{line.Kind}", Percent(line.Share), Bytes(line.Value), Bytes(line.Total)),
         PlayFinding.ProcessorFull => T("Play_ProcessorFull", Number(line.Value)),
         PlayFinding.OtherPrograms => line.Name is null ? T("Play_OtherPrograms", Number(line.Value)) : T("Play_OtherProgramsMost", Number(line.Value), line.Name, Number(line.Total)),
-        PlayFinding.Spikes => line.Count == 1 ? T("Play_SpikeOne", Number(line.Value)) : T("Play_Spikes", line.Count, Rate(line.Share), Number(line.Value)),
+        PlayFinding.Spikes => line.Count == 1 ? T("Play_SpikeOne", Number(line.Value))
+            // A result of an earlier version has no moments.
+            : T(line.Of == 1 ? "Play_SpikesAtOne" : line.Of > 0 && line.Of < line.Count ? "Play_SpikesAt" : "Play_Spikes", line.Count, Rate(line.Share), Number(line.Value), line.Of),
         PlayFinding.MostlyAtStart => T("Play_MostlyAtStart", line.Count, line.Of),
         PlayFinding.TooFewMoments => line.Count == 1 ? T("Play_TooFewMomentsOne", line.Of) : T("Play_TooFewMoments", line.Count, line.Of),
         PlayFinding.Unexplained => line.Count == line.Of ? T("Play_UnexplainedAll") : line.Count == 1 ? T("Play_UnexplainedOne", line.Of) : T("Play_Unexplained", line.Count, line.Of),
@@ -110,16 +112,19 @@ internal static class PlayCheckText
         PlayFinding.BusyProgram or PlayFinding.BusyDrive or PlayFinding.ProcessorFull or PlayFinding.ProcessorHeld or PlayFinding.GraphicsHeat or PlayFinding.GraphicsHeld
             or PlayFinding.GraphicsMemoryFull or PlayFinding.MemoryFull => $"Play_With{kind}",
         // Only at a drop: the pace of that time.
-        PlayFinding.VSync or PlayFinding.FrameCap or PlayFinding.Steady => "Play_WithCap",
+        PlayFinding.VSync or PlayFinding.Steady => $"Play_With{kind}",
+        PlayFinding.FrameCap => "Play_WithCap",
         _ => null,
     };
 
     // ---------------- What to do ----------------
 
-    private static string Advice(PlayFinding kind) => kind switch
+    private static string Advice(PlayLine line) => line.Kind switch
     {
         PlayFinding.GraphicsCard => T("Play_GraphicsCardDo"),
-        PlayFinding.VSync or PlayFinding.FrameCap or PlayFinding.Steady => T("Play_CapDo"),
+        PlayFinding.VSync => T("Play_VSyncDo"),
+        PlayFinding.FrameCap or PlayFinding.Steady => T("Play_CapDo"),
+        PlayFinding.Drop when line.With.Any(l => l.Kind is PlayFinding.VSync or PlayFinding.FrameCap or PlayFinding.Steady) => T("Play_DropCapDo"),
         PlayFinding.NotGraphicsCard => T("Play_NotGraphicsCardDo"),
         PlayFinding.TooShort => T("Play_TooShortDo"),
         PlayFinding.GeneratedFrames => T("Play_GeneratedFramesDo"),
@@ -127,6 +132,7 @@ internal static class PlayCheckText
         PlayFinding.GraphicsHeat => T("Play_GraphicsHeatDo"),
         PlayFinding.GraphicsHeld => T("Play_GraphicsHeldDo"),
         PlayFinding.ProcessorHeld => T("Play_ProcessorHeldDo"),
+        PlayFinding.BusyProgram when line.Name is { } name => T("Play_BusyProgramDo", name),
         PlayFinding.ProcessorFull or PlayFinding.OtherPrograms or PlayFinding.BusyProgram => T("Play_ProgramsDo"),
         PlayFinding.BusyDrive => T("Play_BusyDriveDo"),
         PlayFinding.MemoryFull or PlayFinding.CommitFull => T("Slow_CloseSome"),
@@ -137,7 +143,8 @@ internal static class PlayCheckText
     /// <summary>The check that has the steps.</summary>
     internal static string? Check(PlayFinding kind) => kind switch
     {
-        PlayFinding.VSync or PlayFinding.FrameCap => "F1.refresh",
+        PlayFinding.VSync => "F1.refresh",
+        PlayFinding.FrameCap or PlayFinding.Steady => "F7.nvidiaGlobal",
         PlayFinding.GraphicsMemoryFull => "A.videoMemory",
         PlayFinding.GraphicsHeat or PlayFinding.GraphicsHeld or PlayFinding.ProcessorHeld => "F23.throttling",
         PlayFinding.ProcessorFull or PlayFinding.OtherPrograms or PlayFinding.BusyProgram => "F11.backgroundCpu",

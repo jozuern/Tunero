@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text;
 using Optimizer.Core.Media;
 
@@ -208,6 +209,47 @@ public class IsoWriterTests
         Assert.Empty(Platforms(new MemoryStream(image)));
     }
 
+    /// <summary>
+    /// IMAPI2 names its own files with one repeated digit (DAT88888.tmp). In the shared temp folder two images built at the same
+    /// time took each other's names, and one of them failed.
+    /// </summary>
+    [Fact]
+    public async Task ItsTemporaryFilesHaveAFolderOfTheirOwn()
+    {
+        var root = TestFolders.Create("isowork");
+        try
+        {
+            var media = BootableMedia(root);
+            var iso = Path.Combine(root, "out.iso");
+            string[] during = [];
+            var progress = new SyncProgress(v => { if (v is > 0 and < 1 && Directory.Exists(iso + ".work")) during = Directory.GetFiles(iso + ".work"); });
+            await new IsoWriter().WriteAsync(media, iso, "TEST", progress, CancellationToken.None);
+
+            Assert.NotEmpty(during);
+            Assert.Equal([iso], Directory.GetFileSystemEntries(root).Where(e => e != media));
+        }
+        finally
+        {
+            TestFolders.Delete(root);
+        }
+    }
+
+    /// <summary>IMAPI2 makes its first files in the temp folder before it can be given another one.</summary>
+    [Fact]
+    public void ATakenNameIsTriedAgain()
+    {
+        const int taken = unchecked((int)0xC0AAB138);
+        var tries = 0;
+        Assert.Equal("image", IsoWriter.CreateRetried(() => ++tries < 3 ? throw new COMException("", taken) : "image", () => { }));
+        Assert.Equal(3, tries);
+
+        // Another error is none that passes, and one that stays is said.
+        tries = 0;
+        Assert.Throws<COMException>(() => IsoWriter.CreateRetried(() => { tries++; throw new COMException("", unchecked((int)0x80040154)); }, () => { }));
+        Assert.Equal(1, tries);
+        Assert.Equal(taken, Assert.Throws<COMException>(() => IsoWriter.CreateRetried(() => throw new COMException("", taken), () => { })).HResult);
+    }
+
     [Fact]
     public async Task StopDeletesThePartialIso()
     {
@@ -225,6 +267,7 @@ public class IsoWriterTests
 
             Assert.False(File.Exists(iso));
             Assert.False(File.Exists(iso + ".part"));
+            Assert.False(Directory.Exists(iso + ".work"));
         }
         finally
         {

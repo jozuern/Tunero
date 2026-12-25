@@ -187,7 +187,7 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         Select(game.Before, game.After);
         if (!IsCapturing)
         {
-            if (game.Sets.Count > 0) SetStatus("Bench_Loaded", game.Title ?? game.Game, game.Updated.ToLocalTime());
+            if (game.Sets.Count > 0) SetStatus("Bench_Loaded", game.Title ?? game.Game, DateText.DateAndClock(game.Updated.ToLocalTime()));
             else ClearStatus();
         }
         ShowRuns();

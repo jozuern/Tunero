@@ -15,7 +15,7 @@ Was passt, hängt vom Spiel ab: Ein ruhiges Spiel sieht ohne zerrissene Bilder a
 Blur Busters (eine unabhängige Testseite) empfiehlt nach eigenen Latenztests G-SYNC, V-Sync im Treiber und ein Limit mindestens 3 FPS unter der Refresh-Rate [3]. Laut NVIDIA verhindert V-Sync Tearing, kann aber die Eingabe verzögern [4]. „Geringste Verzögerung“ ist eine Vorliebe und kein gemessener Gewinn auf deinem PC. Vergleiche beides mit dem Benchmark. Wie die NVIDIA App das geänderte Profil zeigt, ist auf einem echten PC noch nicht bestätigt. Deshalb trägt die Änderung das Abzeichen „Vorschau“.
 
 ## Nachteile & Risiken
-Bei „Kein Tearing“ ohne G-SYNC verzögert V-Sync die Eingabe, wenn das Spiel schneller läuft als der Monitor [4]. Bei „Geringste Verzögerung“ zerreißt das Bild, und ohne Limit arbeitet die Grafikkarte mehr und wird lauter. Die Einstellungen gelten ab dem nächsten Start des Spiels.
+Bei „Kein Tearing“ steigt die Framerate nicht mehr über das Limit oder die Refresh-Rate, ein FPS-Zähler kann also weniger anzeigen als vorher. Ohne G-SYNC verzögert V-Sync außerdem die Eingabe, wenn das Spiel schneller läuft als der Monitor [4]. Bei „Geringste Verzögerung“ zerreißt das Bild, und ohne Limit arbeitet die Grafikkarte mehr und wird wärmer und lauter. Die Einstellungen gelten ab dem nächsten Start des Spiels.
 
 ## Wann du es nicht nutzen solltest
 Wenn das Spiel schon so läuft, wie es dir gefällt. Ein FPS-Limiter im Spiel selbst verzögert weniger als einer außerhalb [5]. Nutze ihn, wo es einen gibt.

@@ -327,7 +327,6 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
     private static List<PlayLine> SpikeLines(List<PlaySpike> spikes, List<PlayStretch> played, List<Span> during, List<Condition> conditions, bool watched, PlayFrames frames)
     {
         if (spikes.Count == 0) return [new(PlayFinding.NoSpikes)];
-        var lines = new List<PlayLine> { new(PlayFinding.Spikes) { Count = spikes.Count, Value = spikes.Max(s => s.Ms), Share = spikes.Count / played.Sum(Took) * 600 } };
         // Up to three readings apart it is still the same event: a program that loads something for some seconds.
         var gap = Math.Max(3000, during.Count == 0 ? 0 : 3 * FrameAnalysis.Percentile([.. during.Select(s => s.To - s.From).Order()], 0.5));
         var moments = new List<Moment>();
@@ -336,6 +335,7 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
             if (moments.Count > 0 && spike.Middle - moments[^1].To <= gap) moments[^1] = moments[^1] with { To = spike.Middle, Spikes = moments[^1].Spikes + 1 };
             else moments.Add(new Moment(spike.Middle, spike.Middle, 1));
         }
+        var lines = new List<PlayLine> { new(PlayFinding.Spikes) { Count = spikes.Count, Of = moments.Count, Value = spikes.Max(s => s.Ms), Share = spikes.Count / played.Sum(Took) * 600 } };
 
         // Shaders compiled "just-in-time" can cause stuttering, and "once these shaders are compiled, they can be cached":
         // https://devblogs.microsoft.com/directx/introducing-advanced-shader-delivery/. So these spikes fade out.

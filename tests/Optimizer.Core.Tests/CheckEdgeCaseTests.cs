@@ -403,6 +403,8 @@ public class CheckEdgeCaseTests
         IEnumerable<Finding> Results(bool smr, SoftwareInfo s) => new GamesOnHddCheck().Evaluate(P(p => p with { Storage = Storage(DiskMedia.Hdd, smr), Software = s }), C);
         var shingled = Assert.Single(Results(true, software));
         Assert.Equal((FindingStatus.Info, "recordings", @"D:\OBS"), (shingled.Status, shingled.Variant, shingled.Subject));
+        // The recording can lose frames, the game loses none.
+        Assert.Equal([Effect.None], shingled.Effects);
         AssertRenders(shingled);
         Assert.Empty(Results(false, software));
         Assert.Empty(Results(true, software with { RecordingFolders = null }));

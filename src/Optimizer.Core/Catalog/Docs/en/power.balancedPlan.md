@@ -1,7 +1,7 @@
 # Switch to the Balanced power plan
 
 ## Summary
-Switches to Balanced, the Windows default: instead of Power saver, the CPU reaches full clock again; in the Quiet and cool and Battery profiles, it replaces High performance for less heat and noise.
+Switches to Balanced, the Windows default: full speed when there is work, less power, heat and noise when there is not.
 
 ## How it works
 Windows power plans set how the processor raises and lowers its clock, when it parks cores and how devices save power. Power saver delivers reduced performance to save power; Balanced matches performance and power consumption to demand; High performance, and plans based on it such as Ultimate Performance, deliver maximum performance at the expense of higher power consumption [1].

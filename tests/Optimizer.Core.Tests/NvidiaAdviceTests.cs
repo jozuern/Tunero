@@ -303,6 +303,34 @@ public class NvidiaAdviceTests
         Assert.Equal(FindingStatus.Ok, Global(Driver(limit: 138)).Status);
     }
 
+    /// <summary>
+    /// Right after Tunero's own fix the page said "no setting that limits games", above the line "Global frame rate limit:
+    /// 141 FPS". A limit is named, and called right only where G-SYNC makes it so.
+    /// </summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    public void AFinishedSetupNamesItsLimit(string lang)
+    {
+        string Summary(NvidiaInfo driver)
+        {
+            var f = Global(driver);
+            Assert.Equal(FindingStatus.Ok, f.Status);
+            return DocStore.Summary(DocStore.Get(f.Id, lang)!, f);
+        }
+        foreach (var driver in new[] { Driver(vsync: Nvapi.VSyncForceOn, limit: 141), Driver(limit: 138), Driver(vsync: Nvapi.VSyncForceOff, limit: 141) })
+        {
+            Assert.Contains($"{driver.FrameRateLimit} FPS", Summary(driver), StringComparison.Ordinal);
+            Assert.Contains("G-SYNC", Summary(driver), StringComparison.Ordinal);
+        }
+        foreach (var driver in new[] { Driver(mode: 0, limit: 141), Driver(vsync: Nvapi.VSyncForceOff, limit: 200) })
+        {
+            Assert.Contains($"{driver.FrameRateLimit} FPS", Summary(driver), StringComparison.Ordinal);
+            Assert.DoesNotContain("G-SYNC", Summary(driver), StringComparison.Ordinal);
+        }
+        Assert.DoesNotContain("FPS", Summary(Driver(vsync: Nvapi.VSyncForceOff)), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void VsyncIsNotJudgedWithoutTheDisplays()
     {

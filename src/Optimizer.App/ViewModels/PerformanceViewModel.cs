@@ -125,13 +125,19 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
     private PlayCheckViewModel? _playCheck;
 
     /// <summary>"What limits my game". While it records it has the readers of the programs for itself, and the live readings pause.</summary>
-    public PlayCheckViewModel PlayCheck => _playCheck ??= NewPlayCheck?.Invoke(Benchmark) ?? new PlayCheckViewModel(Owner, dialogs, Benchmark, PauseReadings, ContinueReadings, id => OpenCheck(id)) { Names = ActivityNames };
+    public PlayCheckViewModel PlayCheck => _playCheck ??= NewPlayCheck?.Invoke(Benchmark) ?? new PlayCheckViewModel(Owner, dialogs, Benchmark, PauseReadings, ContinueReadings, id => OpenCheck(id), id => IsCheckOpen(id)) { Names = ActivityNames };
 
     /// <summary>Tests build their own, with the readers and folders of a test.</summary>
     internal Func<BenchmarkViewModel, PlayCheckViewModel>? NewPlayCheck { get; init; }
 
     /// <summary>Shows the check with this id on its page.</summary>
     internal Action<string> OpenCheck { get; init; } = _ => { };
+
+    /// <summary>Whether the last scan found something to do in the check with this id.</summary>
+    internal Func<string, bool> IsCheckOpen { get; init; } = _ => false;
+
+    /// <summary>The results of the scan, or what the user ignores of them, are others.</summary>
+    internal void ResultsChanged() => _playCheck?.ResultsChanged();
 
     private void PauseReadings()
     {

@@ -173,6 +173,7 @@ public sealed partial class MainViewModel
         BuildIgnored(lang);
         BuildBiosVisit();
         BuildSymptoms();
+        Performance.ResultsChanged();
         HiddenFindingsText = Numbers.Hidden > 0 ? Loc.Instance.Format("Findings_HiddenByProfile", Numbers.Hidden) : null;
         BuildSince();
         BuildNews();
@@ -655,6 +656,8 @@ public sealed partial class MainViewModel
             if (FixFor(f) is { } fix) RecommendationsExcluded.Add(Line(new RecommendedItem(fix, null, f, f.Impact ?? 0), Loc.Instance["Rec_LookFirst"], alone: true));
         UpdateIgnoredTweaksText();
         HasRecommendations = Recommendations.Count > 0;
+        OffersMeasureFirst = InGamingProfile && _state.Plan.Items.Any(i => i.Impact > 0
+            && (i.FixesFinding?.Effects ?? i.Tweak.Impact.Effect).Any(e => e is Effect.Fps or Effect.Lows or Effect.Stutter));
         HasChecklist = HasRecommendations || RecommendationsExcluded.Count > 0;
         RecommendationsIntro = Loc.Instance.Format("Rec_IntroProfile", ProfileName(_state.Usage));
 

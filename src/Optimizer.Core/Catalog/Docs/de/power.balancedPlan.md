@@ -1,7 +1,7 @@
 # Auf den Energiesparplan „Ausbalanciert“ wechseln
 
 ## Zusammenfassung
-Wechselt auf den Windows-Standard „Ausbalanciert“: statt Energiesparmodus wieder voller CPU-Takt, in den Profilen „Leise und kühl“ und „Akku“ statt Höchstleistung weniger Wärme und Lärm.
+Wechselt auf „Ausbalanciert“, den Windows-Standard: volles Tempo, wenn es etwas zu tun gibt, sonst weniger Verbrauch, Wärme und Lärm.
 
 ## So funktioniert es
 Windows-Energiesparpläne legen fest, wie der Prozessor seinen Takt hebt und senkt, wann er Kerne parkt und wie Geräte Strom sparen. Der Energiesparmodus senkt die Leistung, um Strom zu sparen. „Ausbalanciert“ passt Leistung und Verbrauch dem Bedarf an. „Höchstleistung“ und darauf aufbauende Pläne wie „Ultimative Leistung“ liefern maximale Leistung und verbrauchen dafür mehr Strom [1].

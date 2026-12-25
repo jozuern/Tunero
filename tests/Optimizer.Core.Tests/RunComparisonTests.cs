@@ -74,6 +74,37 @@ public class RunComparisonTests
         Assert.True(RunComparer.Compare([1, 2, 3, 4, 5], [4, 5, 6, 7, 8]).IsSolid);
     }
 
+    /// <summary>
+    /// "Even without a real difference, one of them looks better or worse in about 10 to 20 % of the comparisons": the
+    /// benchmark judges five values one by one. Both sides come from the same runs here, with values that have nothing to do
+    /// with each other and with values that follow each other closely.
+    /// </summary>
+    [Theory]
+    [InlineData(3, 0)]
+    [InlineData(5, 0)]
+    [InlineData(3, 0.95)]
+    [InlineData(5, 0.95)]
+    public void OneOfFiveValuesOftenLooksDifferentByChance(int runs, double tie)
+    {
+        var random = new Random(20261225);
+        double Normal() => Math.Sqrt(-2 * Math.Log(1 - random.NextDouble())) * Math.Cos(2 * Math.PI * random.NextDouble());
+        double[] Run()
+        {
+            var values = new double[5];
+            var last = 0.0;
+            for (var i = 0; i < values.Length; i++) values[i] = 100 + 2 * (last = i == 0 ? Normal() : tie * last + Math.Sqrt(1 - tie * tie) * Normal());
+            return values;
+        }
+        const int comparisons = 5_000;
+        var wrong = 0;
+        for (var n = 0; n < comparisons; n++)
+        {
+            double[][] before = [.. Enumerable.Range(0, runs).Select(_ => Run())], after = [.. Enumerable.Range(0, runs).Select(_ => Run())];
+            if (Enumerable.Range(0, 5).Any(i => RunComparer.Compare([.. before.Select(r => r[i])], [.. after.Select(r => r[i])]).Result is Comparison.Better or Comparison.Worse or Comparison.TooSmall)) wrong++;
+        }
+        Assert.InRange(wrong / (double)comparisons, 0.07, 0.22);
+    }
+
     /// <summary>With a spread of 1 % three runs a side find about 3 %, five about 2 %, ten about 1.3 %.</summary>
     [Theory]
     [InlineData(3, 3.035)]

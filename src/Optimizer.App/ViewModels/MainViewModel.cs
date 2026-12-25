@@ -116,6 +116,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
                 Share = saved => ShowReportAsync(ReportForm.Picture, saved).Forget("picture of a benchmark"),
             },
             OpenCheck = id => OpenFinding(Page.Overview, id),
+            IsCheckOpen = id => IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()).Any(f => f.Id == id && CheckResults.Of(f, CatalogData.Current.Guide) is CheckResult.Problem or CheckResult.Note),
         };
         Pages = Views.PageRegistry.All.SelectMany(p => p.ViewModels(this)).Distinct().ToList();
         _virusTotalConfigured = !string.IsNullOrEmpty(settings.VirusTotalKey);

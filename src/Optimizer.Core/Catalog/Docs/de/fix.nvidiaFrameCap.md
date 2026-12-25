@@ -13,7 +13,7 @@ Mit G-SYNC und erzwungenem V-Sync stößt ein Spiel, das schneller als die Refre
 Blur Busters hat 2017 mit einem Monitor mit G-SYNC-Modul unter Windows 10 gemessen. Das Prinzip (V-Sync-Pufferung an der Refresh-Obergrenze) gilt unverändert. Dass die NVIDIA App diese Einstellung als „Max. Bildfrequenz“ zeigt, ist auf einem echten PC noch nicht bestätigt, deshalb trägt der Fix das Abzeichen „Vorschau“.
 
 ## Nachteile & Risiken
-Das Limit gilt für jedes Spiel ohne eigenen Wert. Mit G-SYNC kostet das nichts Sichtbares, weil Bilder über der Refresh-Rate ohnehin nicht verzögerungsfrei angezeigt werden können. Ein Limiter im Spiel oder NVIDIA Reflex verzögert weniger. Nutze sie, wo ein Spiel sie bietet.
+Das Limit gilt für jedes Spiel ohne eigenen Wert. Die Framerate steigt nicht mehr darüber, ein FPS-Zähler kann also weniger anzeigen als vorher. Mit G-SYNC kostet das nichts Sichtbares, weil Bilder über der Refresh-Rate ohnehin nicht verzögerungsfrei angezeigt werden können. Ein Limiter im Spiel oder NVIDIA Reflex verzögert weniger. Nutze sie, wo ein Spiel sie bietet.
 
 ## Wann du es nicht nutzen solltest
 Ohne G-SYNC, oder wenn du absichtlich ein anderes globales Limit nutzt.

@@ -68,6 +68,7 @@
 - **First start:** a small start window appears at once, and the Overview offers to install Tunero or to use it without installing, with the most important things in two sentences.
 - **From a USB stick or network drive,** installing copies Tunero and leaves the file on the stick.
 - **The whole app by keyboard:** F6 goes round the parts of the window, Ctrl+Down and Ctrl+Up from section to section, and explanations can be read line by line and copied. A page opened by the search starts at the place you looked for.
+- **Measure first:** before you apply changes for games, the Overview offers to measure your game, so you can see whether they helped. The benchmark also names its method and how often chance alone looks like a difference.
 
 ### Changed
 

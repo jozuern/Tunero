@@ -24,9 +24,9 @@
       "reflex": true,
       "tips": [
         {
-          "en": "If you have a G-SYNC monitor and an NVIDIA card, turn on G-SYNC, V-Sync and NVIDIA Reflex together. Valve recommends all three. The frame rate then stays slightly below the refresh rate, which is usually the smoothest picture with the lowest input lag.",
-          "de": "Hast du einen G-SYNC-Monitor und eine NVIDIA-Karte, dann schalte G-SYNC, V-Sync und NVIDIA Reflex zusammen ein. Das empfiehlt Valve. Die Framerate bleibt dann knapp unter der Refresh-Rate, und das ist meistens das flüssigste Bild mit der geringsten Eingabeverzögerung.",
-          "source": "https://help.steampowered.com/en/faqs/view/418E-7A04-B0DA-9032"
+          "en": "If you have a G-SYNC monitor and an NVIDIA card, turn on G-SYNC, V-Sync and NVIDIA Reflex together. The frame rate then stays slightly below the refresh rate: the picture does not tear, and the delay stays low. Without V-Sync it is slightly lower still, but the picture can tear.",
+          "de": "Hast du einen G-SYNC-Monitor und eine NVIDIA-Karte, dann schalte G-SYNC, V-Sync und NVIDIA Reflex zusammen ein. Die Framerate bleibt dann knapp unter der Refresh-Rate: Das Bild zerreißt nicht, und die Verzögerung bleibt klein. Ohne V-Sync ist sie noch etwas kleiner, dafür kann das Bild zerreißen.",
+          "source": "https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/"
         },
         {
           "en": "Play with the highest refresh rate of your monitor. In windowed modes Windows decides, so check the refresh rate in the advanced display settings of Windows.",
@@ -43,6 +43,7 @@
         "https://store.steampowered.com/app/730/",
         "https://help.steampowered.com/en/faqs/view/418E-7A04-B0DA-9032",
         "https://steamcommunity.com/games/CSGO/announcements/detail/4257672198473442892",
+        "https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/",
         "https://www.nvidia.com/en-us/geforce/technologies/reflex/supported-products/"
       ],
       "notes": "Players on FACEIT also need the FACEIT anti-cheat. The third tip rests on an NVIDIA article from 2023."

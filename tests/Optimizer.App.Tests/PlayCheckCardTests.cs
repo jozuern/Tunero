@@ -24,6 +24,9 @@ public sealed class PlayCheckCardTests : IDisposable
     private readonly List<string> _events = [];
     private readonly List<PlayRequest> _requests = [];
     private readonly List<string> _opened = [];
+
+    /// <summary>The checks that have something to do about at the moment.</summary>
+    private readonly HashSet<string> _open = [];
     private readonly FakeKey _key = new();
     private readonly AppSettings _settings = new();
     private string? _front = "game.exe", _copied;
@@ -88,7 +91,7 @@ public sealed class PlayCheckCardTests : IDisposable
     private bool _failsAtOnce;
 
     private PlayCheckViewModel Card(BenchmarkViewModel? benchmark = null) =>
-        new(_host, _dialogs, benchmark ?? Benchmark(), () => _events.Add("pause"), () => _events.Add("go on"), _opened.Add)
+        new(_host, _dialogs, benchmark ?? Benchmark(), () => _events.Add("pause"), () => _events.Add("go on"), _opened.Add, _open.Contains)
         {
             StopSession = () => _events.Add("session stopped"),
             Record = async (request, stop) =>
@@ -132,7 +135,7 @@ public sealed class PlayCheckCardTests : IDisposable
         Assert.Equal(6, _events.Count);
         Assert.Contains(T("Play_GraphicsCard", "100"), _events[5]);
         Assert.Equal([T("Play_GraphicsCard", "100"), T("Play_NoSpikes")], card.Rows.Select(r => r.Text));
-        Assert.True(card.Rows[0].IsPace);
+        Assert.Equal([true, false], card.Rows.Select(r => r.IsMain));
         Assert.Contains("A game", card.Head);
         Assert.Equal("", card.Status);
         Assert.NotNull(card.Plot);
@@ -346,6 +349,99 @@ public sealed class PlayCheckCardTests : IDisposable
         });
     }
 
+    // ---------------- What stands first, and what it leads to ----------------
+
+    private static PlayLine Line(PlayFinding kind) => new(kind) { Name = "Backup", Share = 0.02, Value = 60, Total = 123, Count = 6, Of = 7 };
+
+    /// <summary>Who has a game that stutters reads the reason first: what came together with the spikes, then what set the pace.</summary>
+    [Fact]
+    public void WhatCameTogetherWithTheSpikesStandsFirst()
+    {
+        var rows = PlayCheckText.Rows(new PlayVerdict(new(PlayFinding.GraphicsCard) { Share = 0.8 }, [Line(PlayFinding.GraphicsMemoryFull)],
+            [Line(PlayFinding.Spikes), Line(PlayFinding.BusyProgram), Line(PlayFinding.BusyDrive), Line(PlayFinding.Unexplained)], [], []));
+        Assert.Equal([T("Play_WithBusyProgram", "Backup"), T("Play_WithBusyDrive", "Backup")],
+            rows.Take(2).Select(r => new[] { "Play_WithBusyProgram", "Play_WithBusyDrive" }.Select(k => T(k, "Backup")).First(c => r.Text.Contains(c, StringComparison.Ordinal))));
+        Assert.Equal(T("Play_GraphicsCard", "80"), rows[2].Text);
+        Assert.Equal([true, false, true, false, false, false], rows.Select(r => r.IsMain));
+        // The program has a name: the advice says it.
+        Assert.Equal(T("Play_BusyProgramDo", "Backup"), rows[0].Advice);
+    }
+
+    /// <summary>
+    /// A check looked at the PC for some seconds during the scan, not at the game: when it passed, its page would say the
+    /// opposite of the sentence beside the button.
+    /// </summary>
+    [Fact]
+    public void OnlyACheckWithSomethingToDoIsOffered()
+    {
+        var session = Session(300);
+        PlayStore.Save(_folder, PlayResult.Of(session, "game.exe", null) with { Verdict = new(new(PlayFinding.GraphicsCard) { Share = 1 }, [Line(PlayFinding.GraphicsMemoryFull)], [], [], []) });
+        SingleThread.Run(async () =>
+        {
+            var card = Card();
+            await card.LoadAsync();
+            Assert.Equal([null, null], card.Rows.Select(r => r.Check));
+            // A scan found the same.
+            _open.Add("A.videoMemory");
+            card.ResultsChanged();
+            Assert.Equal([null, "A.videoMemory"], card.Rows.Select(r => r.Check));
+            card.OpenCheckCommand.Execute(card.Rows[1]);
+            Assert.Equal(["A.videoMemory"], _opened);
+            _open.Clear();
+            card.ResultsChanged();
+            Assert.Equal([null, null], card.Rows.Select(r => r.Check));
+        });
+    }
+
+    /// <summary>One check has one button, also when two sentences lead to it.</summary>
+    [Fact]
+    public void ACheckIsOfferedOnce()
+    {
+        var rows = PlayCheckText.Rows(new PlayVerdict(new(PlayFinding.GraphicsCard) { Share = 1 }, [Line(PlayFinding.OtherPrograms)], [Line(PlayFinding.BusyProgram)], [], []));
+        Assert.Equal(["F11.backgroundCpu", null, null], rows.Select(r => r.Check));
+        Assert.NotEqual("", rows[2].Advice);
+    }
+
+    /// <summary>
+    /// V-Sync has no limit to raise. A frame limit below the refresh rate is what Tunero itself sets with G-SYNC: the
+    /// advice does not undo it, and the check is the one that judges the limit.
+    /// </summary>
+    [Fact]
+    public void AFrameLimitAndVSyncHaveTheirOwnAdvice()
+    {
+        PlayRow Pace(PlayFinding kind) => PlayCheckText.Rows(new PlayVerdict(new(kind) { Value = 141, Share = 0.9 }, [], [], [], []))[0];
+        Assert.Equal((T("Play_VSyncDo"), "F1.refresh"), (Pace(PlayFinding.VSync).Advice, Pace(PlayFinding.VSync).Check));
+        foreach (var kind in new[] { PlayFinding.FrameCap, PlayFinding.Steady })
+            Assert.Equal((T("Play_CapDo"), "F7.nvidiaGlobal"), (Pace(kind).Advice, Pace(kind).Check));
+        Assert.Contains("G-SYNC", T("Play_CapDo"), StringComparison.Ordinal);
+    }
+
+    /// <summary>The marks in the graph and the sentences after it count moments: the first sentence names both numbers.</summary>
+    [Theory]
+    [InlineData(23, 14, "Play_SpikesAt")]
+    [InlineData(23, 1, "Play_SpikesAtOne")]
+    [InlineData(14, 14, "Play_Spikes")]
+    // A result an earlier version saved.
+    [InlineData(23, 0, "Play_Spikes")]
+    public void SpikesAndTheirMomentsAreBothNamed(int count, int moments, string key)
+    {
+        var row = PlayCheckText.Rows(new PlayVerdict(new(PlayFinding.GraphicsCard) { Share = 1 }, [], [new(PlayFinding.Spikes) { Count = count, Of = moments, Share = 19.2, Value = 98 }], [], []))[1];
+        Assert.Equal(T(key, count, "19", "98", moments), row.Text);
+    }
+
+    /// <summary>What only looks like a limit is not called one, and a menu with its own limit is named.</summary>
+    [Theory]
+    [InlineData(PlayFinding.Steady, "Play_WithSteady")]
+    [InlineData(PlayFinding.FrameCap, "Play_WithCap")]
+    [InlineData(PlayFinding.VSync, "Play_WithVSync")]
+    public void ADropAtALimitSaysWhatElseLooksLikeIt(PlayFinding kind, string clause)
+    {
+        var rows = PlayCheckText.Rows(new PlayVerdict(new(PlayFinding.GraphicsCard) { Share = 1 }, [], [],
+            [new(PlayFinding.Drop) { Value = 30, Total = 84, Seconds = 36, With = [new(kind) { Value = 30 }] }, new(PlayFinding.Drop) { Value = 30, Total = 84, Seconds = 36, With = [Line(PlayFinding.MemoryFull)] }], []));
+        Assert.Contains(T(clause, "30"), rows[1].Text, StringComparison.Ordinal);
+        Assert.Equal([T("Play_DropCapDo"), ""], rows.Skip(1).Select(r => r.Advice));
+    }
+
     // ---------------- Words ----------------
 
     /// <summary>
@@ -433,7 +529,7 @@ public sealed class PlayCheckCardTests : IDisposable
         PlayLine Heat(int count) => new(PlayFinding.GraphicsHeat) { Share = 0.2, Value = 88, Count = count, Of = 5 };
         var rows = PlayCheckText.Rows(new PlayVerdict(new(PlayFinding.GraphicsCard) { Share = 1 }, [Heat(0)], [Heat(5)], [], []));
         Assert.Equal([true, true, false], rows.Select(r => r.Advice.Length > 0));
-        Assert.Equal([null, "F23.throttling", null], rows.Select(r => r.Check));
+        Assert.Equal(["F23.throttling", null, null], rows.Select(r => r.Check));
     }
 
     [Theory]

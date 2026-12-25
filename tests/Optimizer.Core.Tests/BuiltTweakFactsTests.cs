@@ -11,6 +11,7 @@ using Optimizer.Core.Services;
 using Optimizer.Core.Startup;
 using Optimizer.Core.Tools;
 using Optimizer.Core.Tweaks;
+using Symptom = Optimizer.Core.Tweaks.Symptom;
 
 namespace Optimizer.Core.Tests;
 
@@ -36,6 +37,59 @@ public class BuiltTweakFactsTests
         var text = File.Exists(Path) ? File.ReadAllText(Path).Replace("\r\n", "\n") : "";
         if (Environment.GetEnvironmentVariable("PCO_UPDATE_DOCS") == "1" && expected != text) File.WriteAllText(Path, text = expected);
         Assert.True(expected == text, "website/src/lib/built-tweaks.json is out of date: run the tests once with PCO_UPDATE_DOCS=1");
+    }
+
+    /// <summary>
+    /// "Something is not working?" lists the changes that can affect it. What the catalog does not know said nothing: with
+    /// Tunero's own limit of 141 FPS on, "Games run slower" found that no active change is known to affect it.
+    /// </summary>
+    [Fact]
+    public void EveryBuiltChangeNamesWhatItCanAffect()
+    {
+        var samples = Samples().ToList();
+        // The app's own task starts Tunero, and the template for new accounts touches none that exists.
+        Assert.Equal(new[] { NewUserDefaults.Id, ReapplyTask.TweakId }.Order(StringComparer.Ordinal),
+            samples.GroupBy(t => t.DocId, StringComparer.Ordinal).Where(g => g.All(t => t.CanAffect.Count == 0)).Select(g => g.Key).Order(StringComparer.Ordinal));
+        Assert.Empty(samples.SelectMany(DocLint.CheckSideEffects));
+        // A page without an entry would be silent again.
+        Assert.Equal(samples.Select(t => t.DocId).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal), SideEffects.Pages.Order(StringComparer.Ordinal));
+        Assert.DoesNotContain(TweakCatalog.Current.Tweaks, t => SideEffects.Pages.Contains(t.DocId));
+    }
+
+    /// <summary>One page, more than one kind of change: the values decide.</summary>
+    [Fact]
+    public void TheValuesDecideWhatAChangeCanAffect()
+    {
+        var game = new InstalledGame("Game", "Steam", @"D:\Game", @"D:\Game\game.exe");
+        List<Symptom> Profile(GameProfileChoice choice, bool gsync) =>
+            NvidiaGameProfile.Build(game, game.Executables, NvidiaGameProfile.ForChoice(choice, new GameDisplay(144, gsync), reflex: null)).CanAffect;
+        Assert.Equal([Symptom.Performance], Profile(GameProfileChoice.NoTearing, gsync: true));
+        Assert.Equal([Symptom.Performance], Profile(GameProfileChoice.NoTearing, gsync: false));
+        Assert.Equal([Symptom.Display, Symptom.Heat], Profile(GameProfileChoice.LowestDelay, gsync: true));
+
+        // Raising a limit or taking it away makes no game slower.
+        Assert.Equal([Symptom.Heat], RuntimeFixes.NvidiaGlobalReset([Nvapi.SettingFrameRateLimiter], 141).CanAffect);
+        Assert.Equal([Symptom.Network], DeviceTweaks.MsiMode(new MsiDevice(@"PCI\VEN_8086&DEV_15F3\3&1", "Network adapter", "nic", 0x3, 1, null)).CanAffect);
+        Assert.Equal([Symptom.Sleep, Symptom.Heat], PowerChoices.Tweak(PowerChoiceKind.Lid, battery: true, 0).CanAffect);
+        Assert.Equal([Symptom.Sleep], PowerChoices.Tweak(PowerChoiceKind.Lid, battery: true, 1).CanAffect);
+
+        // Switched back on, nothing is missing.
+        foreach (var entry in StartupEntries())
+            if (StartupTweaks.Set(entry, enabled: true) is { } on) Assert.Empty(on.CanAffect);
+        Assert.Empty(OptionalFeatureAction.Tweak(new FeatureEntry { Name = "Feature", Title = "Feature" }, true).CanAffect);
+        Assert.Empty(OptionalCapabilityAction.Tweak(new FeatureEntry { Name = "Capability~~~~0.0.1.0", Title = "Capability", Capability = true }, true).CanAffect);
+        Assert.Empty(ProgramPriority.RemoveTweak("game.exe").CanAffect);
+    }
+
+    /// <summary>1.8.5 kept the definition of a built change with its backup, without this field: the change is still active after the update.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData(""" "canAffect": [], """)]
+    public void AChangeAnEarlierVersionMadeNamesItToo(string field)
+    {
+        var stored = JsonSerializer.Deserialize<TweakDefinition>(
+            $$"""{ "id": "fix.nvidiaGsyncSetup", "docs": "fix.nvidiaGsyncSetup", {{field}} "category": "Fixes", "impact": {}, "actions": [] }""", TweakCatalog.JsonOptions)!;
+        Assert.Equal([Symptom.Performance], stored.CanAffect);
     }
 
     /// <summary>What holds for every change with this page, and what only for some.</summary>
@@ -77,9 +131,11 @@ public class BuiltTweakFactsTests
 
         var device = new MsiDevice(@"PCI\VEN_10DE&DEV_1F02\4&1", "Graphics card", "gpu", 0x3, 1, null);
         yield return DeviceTweaks.MsiMode(device);
+        yield return DeviceTweaks.MsiMode(device with { Kind = "nic" });
         yield return DeviceTweaks.InterruptAffinity(device, 4);
         yield return DeviceTweaks.NvidiaGameMaxPerformance(game);
-        yield return NvidiaGameProfile.Build(game, game.Executables, [new(Nvapi.SettingVSyncMode, Nvapi.VSyncForceOn)]);
+        foreach (var choice in Enum.GetValues<GameProfileChoice>())
+            yield return NvidiaGameProfile.Build(game, game.Executables, NvidiaGameProfile.ForChoice(choice, new GameDisplay(144, true), reflex: null));
 
         foreach (var entry in StartupEntries())
         {

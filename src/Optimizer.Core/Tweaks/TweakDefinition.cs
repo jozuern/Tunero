@@ -112,8 +112,12 @@ public sealed class TweakDefinition
     /// </summary>
     public string? SettingsUri { get; init; }
 
-    /// <summary>What can stop working after the change; only what the trade-offs on the explanation page say (the docs lint checks it).</summary>
-    public List<Symptom> CanAffect { get; init; } = [];
+    /// <summary>
+    /// What can stop working after the change; only what the trade-offs on the explanation page say (the docs lint checks it).
+    /// A catalog entry names it; for a change built in code it comes from <see cref="SideEffects"/>.
+    /// </summary>
+    public List<Symptom> CanAffect { get => _canAffect is { Count: > 0 } ? _canAffect : SideEffects.Of(this); init => _canAffect = value; }
+    private readonly List<Symptom>? _canAffect;
 
     /// <summary>Software and devices the change is known to touch, by the same rule. A tweak without it is not guaranteed to leave them alone.</summary>
     public List<Touched> Touches { get; init; } = [];

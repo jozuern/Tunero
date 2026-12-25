@@ -13,7 +13,7 @@ Eine feste Geschwindigkeit unter dem Maximum des Adapters bremst Downloads und U
 Automatische Aushandlung ist der Treiberstandard. Eine feste, niedrigere Geschwindigkeit begrenzt den Durchsatz absichtlich.
 
 ## Nachteile & Risiken
-In seltenen Fällen klappt die Aushandlung mit einem alten Switch nicht, und die feste Geschwindigkeit war die Notlösung. Rückgängig stellt sie wieder her.
+In seltenen Fällen klappt die Aushandlung mit einem alten Switch nicht, und die feste Geschwindigkeit war die Notlösung. Dann wird das Netzwerk langsamer oder fällt aus. Rückgängig stellt die feste Geschwindigkeit wieder her.
 
 ## Wann du es nicht nutzen solltest
 Wenn jemand die Geschwindigkeit wegen eines fehlerhaften Switches bewusst festgelegt hat.

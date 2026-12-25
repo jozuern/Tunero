@@ -49,7 +49,7 @@ public sealed class SymptomCardTests : IDisposable
         Assert.Equal(Loc.Instance.Format("Symptom_Results", 2), card.ResultsText);
         Assert.Equal(Loc.Instance.Format("Symptom_Passed", 1), card.PassedText);
         Assert.NotNull(card.UnreadText);
-        // The same rows as in the lists above, so opening one marks it in both places.
+        // The same rows as in the lists of the page, so opening one marks it in both places.
         Assert.All(card.Results, r => Assert.Contains(r, Vm.Findings));
         Assert.Contains(card.Steps, s => s.Title == Loc.Instance["Bench_Title"]);
 
@@ -61,6 +61,45 @@ public sealed class SymptomCardTests : IDisposable
 
         Choose("");
         Assert.Null(Vm.Symptom);
+    });
+
+    /// <summary>
+    /// "What limits my game" leads to a check only while that check has something to do: one that passed would answer
+    /// "Backup worked much more than usual" with "no program kept the processor busy".
+    /// </summary>
+    [Fact]
+    public void ThePlayCheckLeadsOnlyToOpenChecks() => SingleThread.Run(async () =>
+    {
+        Vm.Performance.PlayCheck.ShowDemo();
+        string[] Offered() => [.. Vm.Performance.PlayCheck.Rows.Select(r => r.Check).OfType<string>()];
+        Assert.Empty(Offered());
+        await Scan(Result("A.videoMemory", FindingStatus.Info) with { Variant = "memory" }, Result("F11.backgroundCpu", FindingStatus.Ok));
+        Assert.Equal(["A.videoMemory"], Offered());
+        await Scan(Result("A.videoMemory", FindingStatus.Unknown), Result("F11.backgroundCpu", FindingStatus.Problem));
+        Assert.Equal(["F11.backgroundCpu"], Offered());
+        await Vm.IgnoreCommand.ExecuteAsync(Vm.Findings.Single(f => f.Finding.Id == "F11.backgroundCpu"));
+        Assert.Empty(Offered());
+    });
+
+    /// <summary>
+    /// A check can find more than one kind of thing. "Games stutter" led with the folder OBS records to, which costs the
+    /// recording frames and no game, and a driver fault that crashes games is no reason for a stutter.
+    /// </summary>
+    [Fact]
+    public void ASymptomShowsOnlyResultsThatFitIt() => SingleThread.Run(async () =>
+    {
+        await Scan(Result("F12.gamesOnHdd", FindingStatus.Info) with { Variant = "recordings", Effects = [Effect.None] },
+            Result("A.knownFaults", FindingStatus.Problem) with { Effects = [Effect.Stability] });
+        Choose("gamesStutter");
+        Assert.Empty(Vm.Symptom!.Results);
+        Choose("crashes");
+        Assert.Equal("A.knownFaults", Assert.Single(Vm.Symptom!.Results).Finding.Id);
+
+        await Scan(Result("F12.gamesOnHdd", FindingStatus.Problem) with { Effects = [Effect.Stutter] }, Result("A.knownFaults", FindingStatus.Problem) with { Effects = [Effect.Fps, Effect.Lows] });
+        Choose("gamesStutter");
+        Assert.Equal(["F12.gamesOnHdd", "A.knownFaults"], Vm.Symptom!.Results.Select(r => r.Finding.Id));
+        Choose("crashes");
+        Assert.Empty(Vm.Symptom!.Results);
     });
 
     /// <summary>A check that could not be read found nothing because it saw nothing: the sentence says so, and so does the one that is read aloud.</summary>
@@ -139,13 +178,16 @@ public sealed class SymptomCardTests : IDisposable
         Assert.False(await Offers(new Block("block.laptopHibernate"), new Block("block.notElevated")));
     });
 
-    /// <summary>Every step opens its page, on the tab that has it.</summary>
+    /// <summary>Every step opens its page, on the tab that has it, and a card comes into view: the page alone left the reader at its top.</summary>
     [Fact]
     public void EveryStepOpensItsPlace() => SingleThread.Run(async () =>
     {
+        _window.Scan.Hardware = p => p with { System = new SystemInfo("LENOVO", "82L5", [10], true, true, false) };
         await Scan();
         var opened = 0;
-        foreach (var symptom in CatalogData.Current.Symptoms.For(laptop: false))
+        var wanted = new List<SearchResult?>();
+        Vm.PlaceWanted += (_, place) => wanted.Add(place);
+        foreach (var symptom in CatalogData.Current.Symptoms.For(laptop: true))
         {
             Choose(symptom.Id);
             var steps = symptom.Steps.Where(s => s.Kind is SymptomStepKind.Test or SymptomStepKind.Tool or SymptomStepKind.Page).ToList();
@@ -155,9 +197,11 @@ public sealed class SymptomCardTests : IDisposable
                     ? (PageRegistry.Named(step.Id)!, Loc.Instance[PageRegistry.Named(step.Id)!.NameKey])
                     : (PageRegistry.Named(SearchIndex.PageEntries.Single(e => e.TitleKey == step.Id).Page)!, Loc.Instance[step.Id]);
                 Vm.CurrentPage = Page.Overview;
+                wanted.Clear();
                 Vm.Symptom!.Steps.First(s => s.Title == title).Open.Execute(null);
                 Assert.Equal(page.Id, Vm.CurrentPage);
                 if (step.Kind != SymptomStepKind.Page && page.Tabs is { } tabs && tabs.TabOf(step.Id) is { } tab) Assert.Equal(tab, tabs.Get(Vm));
+                Assert.Equal(step.Kind == SymptomStepKind.Page ? [] : [(step.Id, title)], wanted.Select(w => (w!.ItemId!, w.Title)));
                 opened++;
             }
         }

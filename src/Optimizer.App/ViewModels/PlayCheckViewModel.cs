@@ -26,6 +26,7 @@ public sealed record LengthChoice(int Minutes, string Name)
 /// <param name="pause">Closes the page's own readers before a recording: two disk traces of one app must not meet.</param>
 /// <param name="ended">The page's readers may go on.</param>
 /// <param name="openCheck">Shows the check with this id.</param>
+/// <param name="isOpen">Whether the last scan found something to do in the check with this id: only then a sentence leads to it.</param>
 public sealed partial class PlayCheckViewModel : ObservableObject
 {
     private readonly IPageHost _owner;
@@ -33,10 +34,11 @@ public sealed partial class PlayCheckViewModel : ObservableObject
     private readonly BenchmarkViewModel _benchmark;
     private readonly Action _pause, _ended;
     private readonly Action<string> _openCheck;
+    private readonly Func<string, bool> _isOpen;
 
-    public PlayCheckViewModel(IPageHost owner, IDialogs dialogs, BenchmarkViewModel benchmark, Action pause, Action ended, Action<string> openCheck)
+    public PlayCheckViewModel(IPageHost owner, IDialogs dialogs, BenchmarkViewModel benchmark, Action pause, Action ended, Action<string> openCheck, Func<string, bool> isOpen)
     {
-        (_owner, _dialogs, _benchmark, _pause, _ended, _openCheck) = (owner, dialogs, benchmark, pause, ended, openCheck);
+        (_owner, _dialogs, _benchmark, _pause, _ended, _openCheck, _isOpen) = (owner, dialogs, benchmark, pause, ended, openCheck, isOpen);
         benchmark.PropertyChanged += BenchmarkChanged;
     }
 
@@ -85,9 +87,16 @@ public sealed partial class PlayCheckViewModel : ObservableObject
         if (_statusText is { } s) Status = Loc.Instance.Format(s.Key, s.Args);
     }
 
+    /// <summary>
+    /// The results of the last scan are others: which sentences lead to a check. The checks looked at the PC during the scan
+    /// and not at the game, so the page of one that passed would say the opposite of the sentence.
+    /// </summary>
+    internal void ResultsChanged() =>
+        ActivityList.Sync(Rows, _result is null ? [] : [.. PlayCheckText.Rows(_result.Verdict).Select(r => r.Check is { } check && !_isOpen(check) ? r with { Check = null } : r)]);
+
     private void Show()
     {
-        ActivityList.Sync(Rows, _result is null ? [] : PlayCheckText.Rows(_result.Verdict));
+        ResultsChanged();
         ActivityList.Sync(Notes, _result is null ? [] : PlayCheckText.Notes(_result.Verdict));
         Head = _result is null ? "" : PlayCheckText.Head(_result);
         var plot = _result?.Plot;
@@ -462,7 +471,7 @@ public sealed partial class PlayCheckViewModel : ObservableObject
         _result = new PlayResult("game.exe", started, new PlayVerdict(
             Line(PlayFinding.GraphicsCard) with { Share = 0.82 },
             [Line(PlayFinding.GraphicsMemoryFull) with { Share = 0.47, Value = 7.8 * 1024 * 1024 * 1024, Total = 8.0 * 1024 * 1024 * 1024 }],
-            [Line(PlayFinding.Spikes) with { Count = 23, Share = 19.2, Value = 98 }, Line(PlayFinding.BusyProgram) with { Name = "Backup", Count = 9, Of = 14, Share = 0.021 }, Line(PlayFinding.PerhapsChance) with { Count = 2, Of = 14 }, Line(PlayFinding.Unexplained) with { Count = 3, Of = 14 }],
+            [Line(PlayFinding.Spikes) with { Count = 23, Of = 14, Share = 19.2, Value = 98 }, Line(PlayFinding.BusyProgram) with { Name = "Backup", Count = 9, Of = 14, Share = 0.021 }, Line(PlayFinding.PerhapsChance) with { Count = 2, Of = 14 }, Line(PlayFinding.Unexplained) with { Count = 3, Of = 14 }],
             [Line(PlayFinding.Drop) with { At = started.AddMilliseconds(8 * minute), Seconds = 36, Value = 30, Total = 84, With = [Line(PlayFinding.Steady) with { Value = 30 }] }],
             [Line(PlayFinding.Behind) with { Share = 0.06 }]) { Seconds = 720, AverageFps = 81, SpikeCount = 23 }, new PlayPlot(values, marks, 100, 720)) { Title = "Example Game" };
         _demo = _latestShown = true;

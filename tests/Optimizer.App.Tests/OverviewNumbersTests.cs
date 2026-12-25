@@ -73,6 +73,7 @@ public sealed class OverviewNumbersTests : IDisposable
         Assert.Equal(MainViewModel.VerdictText(n), vm.Verdict);
         Assert.Equal(n.Improvements > 0 ? n.Improvements.ToString() : null, vm.OverviewBadge);
         if (n.Improvements > 1) Assert.StartsWith($"{n.Improvements} ", vm.Verdict, StringComparison.Ordinal);
+        Assert.Equal(MainViewModel.VerdictParts(n), vm.VerdictSum);
         Assert.True(n.Applicable <= n.Improvements, where);
         Assert.Equal(n.Applicable == 0, vm.Recommendations.Count == 0);
 
@@ -157,6 +158,23 @@ public sealed class OverviewNumbersTests : IDisposable
         // Still reading: nothing is said about the end result yet.
         var reading = Result("F20.vrr", FindingStatus.Unknown) with { StillReading = true };
         Assert.Equal(Loc.Instance["Dash_VerdictNoneYet"], MainViewModel.VerdictText(new OverviewNumbers([reading], none, [], _ => false, hidden: 1)));
+    }
+
+    /// <summary>
+    /// "8 things to improve" stood over "Problems: 3" and looked like a wrong sum: the line under it names the parts, and is
+    /// missing where the sentence counts problems only.
+    /// </summary>
+    [Theory]
+    [InlineData(5, 3, "Problems: 5. Recommended settings: 3.")]
+    [InlineData(0, 2, "Recommended settings: 2.")]
+    [InlineData(4, 0, null)]
+    [InlineData(0, 0, null)]
+    public void TheLineUnderTheSentenceNamesItsParts(int own, int plan, string? expected)
+    {
+        Loc.Instance.SetLanguage("en");
+        Assert.Equal(expected, MainViewModel.VerdictParts(Numbers(own, plan)));
+        Loc.Instance.SetLanguage("de");
+        Assert.Equal(expected is null, MainViewModel.VerdictParts(Numbers(own, plan)) is not { } german || german == expected);
     }
 
     /// <summary>A change that solves two problems takes care of both, and none of the three is counted twice.</summary>

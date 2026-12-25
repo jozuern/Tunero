@@ -5,6 +5,7 @@ using Optimizer.App.Services;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
+using Optimizer.Core.Search;
 using Optimizer.Core.Tweaks;
 using Wpf.Ui.Controls;
 
@@ -74,9 +75,9 @@ public sealed partial class MainViewModel
 
         // Every profile's results: who picks "Games stutter" wants them in the office profile too. Not what the user ignores.
         var all = IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()).ToLookup(f => f.Id);
-        // Counted as in the lists above it. A check that is not for this hardware checked nothing.
-        var results = steps.Where(s => s.Kind == SymptomStepKind.Check).SelectMany(s => all[s.Id])
-            .Select(f => (Finding: f, Result: CheckResults.Of(f, CatalogData.Current.Guide))).Where(r => r.Result is not null).ToList();
+        // Counted as in the lists of the page. A check that is not for this hardware checked nothing.
+        var results = steps.Where(s => s.Kind == SymptomStepKind.Check).SelectMany(s => all[s.Id].Select(f => (Finding: f, Result: CheckResults.Of(f, CatalogData.Current.Guide), s.Effects)))
+            .Where(r => r.Result is not null && (r.Effects.Count == 0 || r.Result is not (CheckResult.Problem or CheckResult.Note) || r.Finding.Effects.Intersect(r.Effects).Any())).ToList();
         var open = results.Where(r => r.Result is CheckResult.Problem or CheckResult.Note).OrderBy(r => r.Result == CheckResult.Problem ? 0 : 1).Select(r => Row(r.Finding)).ToList();
         var passed = Names(CheckResult.Passed);
         var (reading, unread) = (Names(CheckResult.Reading), Names(CheckResult.Unread));
@@ -112,7 +113,7 @@ public sealed partial class MainViewModel
             case SymptomStepKind.Test or SymptomStepKind.Tool:
                 var card = SearchIndex.PageEntries.First(e => e.TitleKey == step.Id);
                 return new SymptomStepRow(step.Kind == SymptomStepKind.Test ? SymbolRegular.TopSpeed24 : SymbolRegular.Toolbox24, Loc.Instance[card.TitleKey], Text(card.HintKey),
-                    new RelayCommand(() => OpenCard(Views.PageRegistry.Named(card.Page)!, card.TitleKey)));
+                    new RelayCommand(() => OpenCard(card.TitleKey)));
             case SymptomStepKind.Page:
                 var page = Views.PageRegistry.Named(step.Id)!;
                 return new SymptomStepRow(page.Icon, Loc.Instance[page.NameKey], Text(SearchIndex.PageEntries.FirstOrDefault(e => e.Page == step.Id && e.HintKey is not null).HintKey),
@@ -131,10 +132,14 @@ public sealed partial class MainViewModel
         static string? Text(string? key) => key is null ? null : Loc.Instance[key];
     }
 
-    private void OpenCard(Views.PageInfo page, string titleKey)
+    /// <summary>The page with this card, which comes into view as from the search: by the title key of its entry in <see cref="SearchIndex.PageEntries"/>.</summary>
+    private void OpenCard(string titleKey)
     {
+        var card = SearchIndex.PageEntries.First(e => e.TitleKey == titleKey);
+        var page = Views.PageRegistry.Named(card.Page)!;
         SelectedItem = null;
         if (page.Tabs?.TabOf(titleKey) is { } tab) page.Tabs.Set(this, tab);
         CurrentPage = page.Id;
+        PlaceWanted?.Invoke(this, new SearchResult(card.Kind, card.Page, titleKey, Loc.Instance[titleKey], "", 0, null));
     }
 }

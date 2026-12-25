@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.IO;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -262,7 +261,7 @@ public sealed partial class GameDetails : ObservableObject
     // Measuring
 
     public string LastText => _state?.Last is { } run
-        ? T("Games_LastText", run.Stats.AverageFps, run.Stats.OnePercentLowFps, run.Captured.ToLocalTime())
+        ? T("Games_LastText", run.Stats.AverageFps, run.Stats.OnePercentLowFps, DateText.Date(run.Captured.ToLocalTime()))
         : T("Games_LastNone");
 
     public string MeasureName => T("Games_MeasureName", Game.Name);
@@ -357,7 +356,7 @@ public sealed partial class GameDetails : ObservableObject
     public bool HasTips => Known?.Tips.Count > 0;
 
     private static string SourceText(string url) => T("Games_TipSource", new Uri(url).Host.Replace("www.", "", StringComparison.Ordinal),
-        DateTime.ParseExact(CatalogData.Current.Games.Checked, "yyyy-MM-dd", CultureInfo.InvariantCulture));
+        DateText.Regional(CatalogData.Current.Games.Checked));
 
     [RelayCommand]
     private void OpenSource(string url) => _page.OpenSource(url);
@@ -398,8 +397,8 @@ public sealed partial class GameFeaturesRow(GamesViewModel page) : ObservableObj
         }
     }
 
-    public string ShadersSource => Loc.Instance.Format("Games_TipSource", new Uri(Facts.Source).Host, DateTime.ParseExact(Facts.Checked, "yyyy-MM-dd", CultureInfo.InvariantCulture));
-    public string XboxModeSource => Loc.Instance.Format("Games_TipSource", new Uri(XboxModePage).Host, DateTime.ParseExact(Facts.Checked, "yyyy-MM-dd", CultureInfo.InvariantCulture));
+    public string ShadersSource => Loc.Instance.Format("Games_TipSource", new Uri(Facts.Source).Host, DateText.Regional(Facts.Checked));
+    public string XboxModeSource => Loc.Instance.Format("Games_TipSource", new Uri(XboxModePage).Host, DateText.Regional(Facts.Checked));
 
     [RelayCommand]
     private void OpenShadersSource() => page.OpenSource(Facts.Source);

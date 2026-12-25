@@ -8,7 +8,7 @@
     <!-- From what somebody notices to the checks, tests and settings that have to do with it. Its context is the window's view
          model, as on the page around it. -->
     <StackPanel>
-        <ui:CardControl Padding="{StaticResource CardPadding}" Margin="0,24,0,0">
+        <ui:CardControl Padding="{StaticResource CardPadding}">
             <ui:CardControl.Icon>
                 <ui:SymbolIcon Symbol="ChatHelp24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
             </ui:CardControl.Icon>

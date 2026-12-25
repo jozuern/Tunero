@@ -13,7 +13,7 @@ Ein schnelleres Rechtsklickmenü im Explorer.
 Kein Einfluss auf Spiele.
 
 ## Nachteile & Risiken
-Die Rechtsklickeinträge des Programms verschwinden (zum Beispiel „Öffnen mit“ oder Archivbefehle).
+Die Rechtsklickeinträge des Programms für Dateien und Ordner verschwinden (zum Beispiel „Öffnen mit“ oder Archivbefehle).
 
 ## Wann du es nicht nutzen solltest
 Bei Erweiterungen, die du nutzt, etwa 7-Zip oder Cloudspeicher-Menüs.

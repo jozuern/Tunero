@@ -352,6 +352,41 @@
                 </v:ItemList.ItemTemplate>
             </v:ItemList>
 
+            <!-- Slow right now: for Windows without a game, so it stands before everything that needs one -->
+            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Slow_Title}" />
+            <ContentControl Style="{StaticResource CaptionInfo}" Content="{l:Tr Slow_Hint}" v:InfoTip.Text="{l:Tr Slow_HintMore}" Margin="0,0,0,8" />
+            <ui:Card Padding="{StaticResource CardPadding}">
+                <StackPanel>
+                    <WrapPanel>
+                        <ui:Button Content="{Binding Performance.SlowNow.ButtonText}" Command="{Binding Performance.SlowNow.ToggleCommand}" Margin="0,0,12,0"
+                                   IsEnabled="{Binding Performance.PlayCheck.IsRecording, Converter={StaticResource InverseBool}}" />
+                        <ui:TextBlock FontTypography="Body" Text="{Binding Performance.SlowNow.Status}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Performance.SlowNow.Verdict}" TextWrapping="Wrap" Margin="0,12,0,0"
+                                  Visibility="{Binding Performance.SlowNow.Verdict, Converter={StaticResource NullToVisibility}}" />
+                    <v:ItemList ItemsSource="{Binding Performance.SlowNow.Causes}">
+                        <v:ItemList.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,12" Margin="0,12,0,0">
+                                    <DockPanel>
+                                        <ui:Button DockPanel.Dock="Right" Content="{l:Tr Activity_EndButton}" VerticalAlignment="Center" Margin="16,0,0,0" CommandParameter="{Binding}"
+                                                   Command="{Binding DataContext.Performance.SlowNow.EndTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" AutomationProperties.Name="{Binding EndName}"
+                                                   Visibility="{Binding CanEnd, Converter={StaticResource BoolToVisibility}}" />
+                                        <StackPanel>
+                                            <ui:TextBlock FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <ui:TextBlock FontTypography="Body" Text="{Binding Program}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding Program, Converter={StaticResource NullToVisibility}}" />
+                                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Advice}" Margin="0,4,0,0" Visibility="{Binding Advice, Converter={StaticResource NullToVisibility}}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </v:ItemList.ItemTemplate>
+                    </v:ItemList>
+                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Performance.SlowNow.Numbers}" Margin="0,8,0,0"
+                                  Visibility="{Binding Performance.SlowNow.Numbers, Converter={StaticResource NullToVisibility}}" />
+                </StackPanel>
+            </ui:Card>
+
             <!-- What limits my game: it shares the game, the start and the tones with the benchmark below -->
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Play_Title}" />
             <ContentControl Style="{StaticResource CaptionInfo}" Content="{l:Tr Play_Hint}" v:InfoTip.Text="{l:Tr Play_HintMore}" Margin="0,0,0,8" />
@@ -419,7 +454,7 @@
                                                     <Style TargetType="ui:TextBlock">
                                                         <Setter Property="FontTypography" Value="Body" />
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsPace}" Value="True">
+                                                            <DataTrigger Binding="{Binding IsMain}" Value="True">
                                                                 <Setter Property="FontTypography" Value="BodyStrong" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
@@ -516,6 +551,20 @@
                     </UniformGrid>
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Performance.Benchmark.BenchmarkStepLabel}" />
                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Performance.Benchmark.BenchmarkStep}" TextWrapping="Wrap" Margin="0,2,0,12" />
+                    <!-- From "Done: 3 changes applied" on the Overview: the "before" is still to be had. Not once A is recorded. -->
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="{Binding ResultCard.OffersMeasure, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Performance.Benchmark.BenchmarkStepNumber, Converter={StaticResource AtLeast}, ConverterParameter=3}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <v:NoteBar Title="" Severity="Informational" IsOpen="True" Message="{l:Tr Bench_AfterChanges}" IsClosable="False" Margin="0,0,0,12" />
+                    </StackPanel>
                     <!-- Another driver or Windows than at the last runs: the reason to measure again -->
                     <v:NoteBar Title="" Severity="Informational" IsOpen="{Binding Performance.Benchmark.NewDriverText, Converter={StaticResource NullToBool}}" Message="{Binding Performance.Benchmark.NewDriverText}" IsClosable="False" Margin="0,0,0,12" />
                     <WrapPanel>
@@ -728,41 +777,6 @@
                     </v:ItemList.ItemTemplate>
                 </v:ItemList>
             </ui:CardExpander>
-
-            <!-- Slow right now -->
-            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Slow_Title}" />
-            <ContentControl Style="{StaticResource CaptionInfo}" Content="{l:Tr Slow_Hint}" v:InfoTip.Text="{l:Tr Slow_HintMore}" Margin="0,0,0,8" />
-            <ui:Card Padding="{StaticResource CardPadding}">
-                <StackPanel>
-                    <WrapPanel>
-                        <ui:Button Content="{Binding Performance.SlowNow.ButtonText}" Command="{Binding Performance.SlowNow.ToggleCommand}" Margin="0,0,12,0"
-                                   IsEnabled="{Binding Performance.PlayCheck.IsRecording, Converter={StaticResource InverseBool}}" />
-                        <ui:TextBlock FontTypography="Body" Text="{Binding Performance.SlowNow.Status}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                    </WrapPanel>
-                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Performance.SlowNow.Verdict}" TextWrapping="Wrap" Margin="0,12,0,0"
-                                  Visibility="{Binding Performance.SlowNow.Verdict, Converter={StaticResource NullToVisibility}}" />
-                    <v:ItemList ItemsSource="{Binding Performance.SlowNow.Causes}">
-                        <v:ItemList.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,12" Margin="0,12,0,0">
-                                    <DockPanel>
-                                        <ui:Button DockPanel.Dock="Right" Content="{l:Tr Activity_EndButton}" VerticalAlignment="Center" Margin="16,0,0,0" CommandParameter="{Binding}"
-                                                   Command="{Binding DataContext.Performance.SlowNow.EndTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" AutomationProperties.Name="{Binding EndName}"
-                                                   Visibility="{Binding CanEnd, Converter={StaticResource BoolToVisibility}}" />
-                                        <StackPanel>
-                                            <ui:TextBlock FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" />
-                                            <ui:TextBlock FontTypography="Body" Text="{Binding Program}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding Program, Converter={StaticResource NullToVisibility}}" />
-                                            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Advice}" Margin="0,4,0,0" Visibility="{Binding Advice, Converter={StaticResource NullToVisibility}}" />
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Border>
-                            </DataTemplate>
-                        </v:ItemList.ItemTemplate>
-                    </v:ItemList>
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Performance.SlowNow.Numbers}" Margin="0,8,0,0"
-                                  Visibility="{Binding Performance.SlowNow.Numbers, Converter={StaticResource NullToVisibility}}" />
-                </StackPanel>
-            </ui:Card>
 
             <!-- The other places that look at this PC: its hardware, and the condition of its drives -->
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Related}" />

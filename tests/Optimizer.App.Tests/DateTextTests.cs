@@ -78,6 +78,24 @@ public sealed partial class DateTextTests : IDisposable
         Assert.Matches(@"^12/25/2026 11:25\sPM$", DateText.DateAndClock(evening));
     }
 
+    /// <summary>
+    /// "12/23/2026 7:20 PM" in the benchmark under "23.12.2026 18:00" in the card above it: a text that formats the date itself
+    /// ("{0:g}") follows the app's language.
+    /// </summary>
+    [Theory]
+    [InlineData("Strings.resx")]
+    [InlineData("Strings.de.resx")]
+    public void NoTextFormatsADate(string file)
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!Directory.Exists(Path.Combine(root!.FullName, "src", "Optimizer.App"))) root = root.Parent;
+        var own = File.ReadLines(Path.Combine(root.FullName, "src", "Optimizer.App", "Resources", file)).Where(l => TextFormat().IsMatch(l)).Select(l => l.Trim()).ToList();
+        Assert.True(own.Count == 0, "Pass DateText.Date or DateAndClock instead:\n" + string.Join("\n", own));
+    }
+
+    [GeneratedRegex(@"\{\d+:[dDfFgGtT]\}")]
+    private static partial Regex TextFormat();
+
     /// <summary>One place writes them: a format of its own would follow the app's language or a fixed clock again.</summary>
     [Fact]
     public void NoOtherCodeOfTheWindowFormatsADate()

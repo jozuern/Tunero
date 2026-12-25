@@ -13,7 +13,7 @@ A faster right-click menu in Explorer.
 No effect on games.
 
 ## Trade-offs & risks
-The program's right-click entries disappear (for example "Open with" or archive commands).
+The program's right-click entries for files and folders disappear (for example "Open with" or archive commands).
 
 ## When not to use it
 For extensions you use, such as 7-Zip or cloud storage menus.

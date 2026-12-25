@@ -194,7 +194,7 @@ public sealed class PlayVerdictTests
         var verdict = Of(Session(300, spikes: EveryHalfMinute.SelectMany(s => new[] { Spike(s + 0.2), Spike(s + 0.6), Spike(s + 0.9) }),
             reading: (i, r) => EveryHalfMinute.Take(6).Contains(i - 1) ? r with { Load = r.Load! with { Drives = [new DriveLoad(0, "C:", 4), new DriveLoad(1, "D:", 99)] } } : r));
         Assert.Equal([PlayFinding.Spikes, PlayFinding.BusyDrive, PlayFinding.Unexplained], verdict.Spikes.Select(l => l.Kind));
-        Assert.Equal(30, verdict.Spikes[0].Count);
+        Assert.Equal((30, 10), (verdict.Spikes[0].Count, verdict.Spikes[0].Of));
         Assert.Equal(("D:", 6, 10), (verdict.Spikes[1].Name, verdict.Spikes[1].Count, verdict.Spikes[1].Of));
         Assert.Equal((4, 10), (verdict.Spikes[2].Count, verdict.Spikes[2].Of));
     }
@@ -211,10 +211,10 @@ public sealed class PlayVerdictTests
             var n when n < full + drive => r with { Load = r.Load! with { Drives = [new DriveLoad(0, "C:", 100)] } },
             _ => r,
         }));
-        Assert.Equal([(PlayFinding.Spikes, 12, 0), (PlayFinding.ProcessorFull, 9, 12), (PlayFinding.PerhapsChance, 3, 12)], With(9, 3).Spikes.Select(l => (l.Kind, l.Count, l.Of)));
-        Assert.Equal([(PlayFinding.Spikes, 12, 0), (PlayFinding.ProcessorFull, 9, 12), (PlayFinding.PerhapsChance, 2, 12), (PlayFinding.Unexplained, 1, 12)], With(9, 2).Spikes.Select(l => (l.Kind, l.Count, l.Of)));
+        Assert.Equal([(PlayFinding.Spikes, 12, 12), (PlayFinding.ProcessorFull, 9, 12), (PlayFinding.PerhapsChance, 3, 12)], With(9, 3).Spikes.Select(l => (l.Kind, l.Count, l.Of)));
+        Assert.Equal([(PlayFinding.Spikes, 12, 12), (PlayFinding.ProcessorFull, 9, 12), (PlayFinding.PerhapsChance, 2, 12), (PlayFinding.Unexplained, 1, 12)], With(9, 2).Spikes.Select(l => (l.Kind, l.Count, l.Of)));
         // Nothing is named: one sentence says so for all of them.
-        Assert.Equal([(PlayFinding.Spikes, 12, 0), (PlayFinding.Unexplained, 12, 12)], With(1, 1).Spikes.Select(l => (l.Kind, l.Count, l.Of)));
+        Assert.Equal([(PlayFinding.Spikes, 12, 12), (PlayFinding.Unexplained, 12, 12)], With(1, 1).Spikes.Select(l => (l.Kind, l.Count, l.Of)));
     }
 
     /// <summary>A fourth thing that came together with the moments is named when it is the only one at some of them.</summary>
@@ -242,11 +242,11 @@ public sealed class PlayVerdictTests
             return Of(session with { Readings = [.. session.Readings.Take(second + 1)] });
         }
         var verdict = Until(200);
-        Assert.Equal([(PlayFinding.Spikes, 10, 0), (PlayFinding.BusyProgram, 6, 10), (PlayFinding.UnreadMoments, 4, 10)], verdict.Spikes.Select(l => (l.Kind, l.Count, l.Of)));
+        Assert.Equal([(PlayFinding.Spikes, 10, 10), (PlayFinding.BusyProgram, 6, 10), (PlayFinding.UnreadMoments, 4, 10)], verdict.Spikes.Select(l => (l.Kind, l.Count, l.Of)));
         var note = Assert.Single(verdict.Notes);
         Assert.Equal((PlayFinding.PartlyRead, 0.667), (note.Kind, Math.Round(note.Share, 3)));
         verdict = Until(60);
-        Assert.Equal([(PlayFinding.Spikes, 10, 0), (PlayFinding.UnreadMoments, 8, 10)], verdict.Spikes.Select(l => (l.Kind, l.Count, l.Of)));
+        Assert.Equal([(PlayFinding.Spikes, 10, 10), (PlayFinding.UnreadMoments, 8, 10)], verdict.Spikes.Select(l => (l.Kind, l.Count, l.Of)));
         Assert.Equal(0.2, Assert.Single(verdict.Notes).Share, 0.001);
         // The last reading always comes a moment before the end.
         Assert.Empty(Until(295).Notes);

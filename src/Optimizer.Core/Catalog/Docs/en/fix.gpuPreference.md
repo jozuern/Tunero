@@ -13,7 +13,7 @@ On PCs with two GPUs, a game that ends up on the integrated GPU runs at a much l
 The graphics driver can already route games to the graphics card: NVIDIA's driver profiles tell the system which games need the GeForce GPU [3]. The Windows preference helps when a game is not covered by such a profile. Whether a game was affected before cannot be told without checking which GPU it used (Task Manager > Performance > GPU).
 
 ## Trade-offs & risks
-Slightly higher power draw on laptops while those games run. If the guessed executable is wrong (for example a launcher), add the right one in Settings > System > Display > Graphics.
+On a laptop: more power use, heat and fan noise while those games run. If the guessed executable is wrong (for example a launcher), add the right one in Settings > System > Display > Graphics.
 
 ## When not to use it
 Not needed on PCs with only one GPU, or when Task Manager already shows the game on the graphics card.

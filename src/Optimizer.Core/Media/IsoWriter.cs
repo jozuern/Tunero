@@ -199,6 +199,9 @@ public sealed class IsoWriter : IIsoWriter
     private static void Write(string mediaFolder, string isoPath, string volumeName, IProgress<double>? p, CancellationToken ct)
     {
         var part = isoPath + ".part";
+        // IMAPI2 keeps its own files here and not in the temp folder all programs share: their names repeat (DAT88888.tmp), so two
+        // images built at the same time took each other's.
+        var work = isoPath + ".work";
         var complete = false;
         var com = new List<object>();
         var countPtr = Marshal.AllocHGlobal(sizeof(int));
@@ -212,7 +215,9 @@ public sealed class IsoWriter : IIsoWriter
 
         try
         {
-            dynamic fs = Keep(Create("IMAPI2FS.MsftFileSystemImage"));
+            Directory.CreateDirectory(work);
+            dynamic fs = Keep(CreateRetried(() => Create("IMAPI2FS.MsftFileSystemImage"), () => Thread.Sleep(100)));
+            fs.WorkingDirectory = work;
             fs.FileSystemsToCreate = FsiFileSystemUdf;
             fs.UDFRevision = UdfRevision102;
             fs.FreeMediaBlocks = 0;   // no size limit (not a disc)
@@ -277,6 +282,27 @@ public sealed class IsoWriter : IIsoWriter
             var released = new HashSet<object>(ReferenceEqualityComparer.Instance);
             for (var i = com.Count - 1; i >= 0; i--)
                 if (Marshal.IsComObject(com[i]) && released.Add(com[i])) Marshal.FinalReleaseComObject(com[i]);
+            // Last: the objects hold their files open.
+            TryDelete(work, folder: true);
+        }
+    }
+
+    /// <summary>"Cannot initialize stash file" (IMAPI_E_STASHFILE_OPEN_FAILURE): another image has a file with this name right now.</summary>
+    private const int NameTaken = unchecked((int)0xC0AAB138);
+
+    /// <summary>A new image makes its first files in the temp folder, before it can be given another one: a taken name is tried again.</summary>
+    internal static object CreateRetried(Func<object> create, Action wait)
+    {
+        for (var tries = 1; ; tries++)
+        {
+            try
+            {
+                return create();
+            }
+            catch (COMException ex) when (ex.HResult == NameTaken && tries < 10)
+            {
+                wait();
+            }
         }
     }
 
@@ -284,11 +310,12 @@ public sealed class IsoWriter : IIsoWriter
         Activator.CreateInstance(Type.GetTypeFromProgID(progId, throwOnError: true)!)
         ?? throw new IOException($"{progId} could not be created.");
 
-    private static void TryDelete(string path)
+    private static void TryDelete(string path, bool folder = false)
     {
         try
         {
-            File.Delete(path);
+            if (!folder) File.Delete(path);
+            else if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }

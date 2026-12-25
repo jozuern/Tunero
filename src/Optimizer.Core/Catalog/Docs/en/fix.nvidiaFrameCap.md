@@ -13,7 +13,7 @@ With G-SYNC on and V-Sync forced on, a game that runs faster than the refresh ra
 Measured by Blur Busters in 2017 with a G-SYNC module monitor on Windows 10; the mechanism (V-Sync buffering at the refresh ceiling) is unchanged. That the NVIDIA App shows this setting as "Max Frame Rate" is not yet confirmed on a real PC, so the fix carries the badge "Preview".
 
 ## Trade-offs & risks
-The limit applies to every game without its own value. With G-SYNC that costs nothing visible, because frames above the refresh rate cannot be shown without delay anyway. An in-game limiter or NVIDIA Reflex works with less delay; use those where a game has them.
+The limit applies to every game without its own value. The frame rate no longer rises above it, so an FPS counter can show less than before. With G-SYNC that costs nothing visible, because frames above the refresh rate cannot be shown without delay anyway. An in-game limiter or NVIDIA Reflex works with less delay; use those where a game has them.
 
 ## When not to use it
 Without G-SYNC, or when you use a different global limit on purpose.
