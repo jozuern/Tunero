@@ -536,4 +536,22 @@ internal static partial class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool DeviceIoControlBuffer(Microsoft.Win32.SafeHandles.SafeFileHandle device, uint code, [In] byte[] input, uint inputSize,
         [Out] byte[] output, uint outputSize, out uint returned, IntPtr overlapped);
+
+    // ---------- iphlpapi, dnsapi: the connection check ----------
+    /// <summary>The hardware address of a device on the local network; asks the network when Windows does not know it. Addresses in network byte order.</summary>
+    [LibraryImport("iphlpapi.dll")]
+    internal static partial uint SendARP(uint destination, uint source, [Out] byte[] hardwareAddress, ref uint length);
+
+    internal const ushort DnsTypeA = 1;
+
+    /// <summary>DNS_QUERY_BYPASS_CACHE: asks the DNS servers although Windows still knows the answer.</summary>
+    internal const uint DnsQueryBypassCache = 0x8;
+
+    internal const int DnsFreeRecordList = 1, DnsErrorRcodeNameError = 9003, DnsInfoNoRecords = 9501;
+
+    [LibraryImport("dnsapi.dll", EntryPoint = "DnsQuery_W", StringMarshalling = StringMarshalling.Utf16)]
+    internal static partial int DnsQuery(string name, ushort type, uint options, IntPtr extra, out IntPtr records, IntPtr reserved);
+
+    [LibraryImport("dnsapi.dll")]
+    internal static partial void DnsFree(IntPtr data, int freeType);
 }

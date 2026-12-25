@@ -161,6 +161,14 @@ public partial class App
             await vm.Performance.Loading;
             await vm.Performance.ShowMeasureDemoAsync();
         }
+        // Developer aid: a finished connection check of a made-up network on Tools, tab Network, or network drives there;
+        // nothing is asked or sent.
+        if (args.Value("--connection-demo") is { } connection)
+        {
+            await vm.Network.EnsureLoadedAsync();
+            if (connection == "drives") vm.Network.ShowDrivesDemo();
+            else vm.Network.Connection.ShowDemo(connection);
+        }
         // Developer aid: live sensor readings on the Performance page (read only); "all" also opens every full list.
         if (args.Value("--sensors") is "on" or "all")
         {

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Management;
+using System.Runtime.InteropServices;
 using Optimizer.Core.Hardware;
 using Optimizer.Core.Interop;
 using Optimizer.Core.Logging;
@@ -343,6 +344,25 @@ public static class NicAdapters
             .ToList();
     }
 
+    /// <summary>Interface ids (GUIDs) of the connected adapters that use IPv6 on the network they are on (<see cref="UsesIpv6"/>).</summary>
+    public static IReadOnlyList<string> Ipv6InterfaceIds() =>
+        System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
+            .Where(n => n.GetIPProperties() is var ip && UsesIpv6(ip.UnicastAddresses.Select(a => a.Address), ip.DnsAddresses))
+            .Select(n => n.Id)
+            .ToList();
+
+    /// <summary>
+    /// An adapter uses IPv6 when it has an IPv6 address for the internet, or an IPv6 DNS server (a router can hand out its own
+    /// without internet over IPv6, and Windows asks it). The link-local address every adapter gives itself does not count,
+    /// nor do the site-local servers (fec0:0:0:ffff::1 to ::3) Windows lists while it knows none.
+    /// </summary>
+    internal static bool UsesIpv6(IEnumerable<System.Net.IPAddress> addresses, IEnumerable<System.Net.IPAddress> dnsServers) =>
+        addresses.Any(a => IsIpv6(a) && !a.IsIPv6LinkLocal && !a.IsIPv6UniqueLocal) || dnsServers.Any(IsIpv6);
+
+    private static bool IsIpv6(System.Net.IPAddress a) =>
+        a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 && !a.IsIPv6SiteLocal && !System.Net.IPAddress.IsLoopback(a);
+
     public static IReadOnlyList<NicAdapter> Enumerate(IRegistryRoots registry, bool includeSynthetic = false)
     {
         var list = new List<NicAdapter>();
@@ -374,12 +394,79 @@ public static class NicAdapters
 }
 
 /// <summary>
-/// IPv4 DNS servers of one adapter (by interface GUID). Stored value: "dhcp" or a comma-separated list.
-/// Read from the TCP/IP interface key (NameServer is empty when the servers come from DHCP).
+/// The DNS servers of one adapter (by interface GUID) for one address family: Windows keeps a list for IPv4 and one for
+/// IPv6, and each is changed, stored and undone on its own. Stored value: "dhcp" (automatic) or a comma-separated list.
+/// Read from the family's TCP/IP interface key (NameServer is empty or missing when the network hands out the servers).
 /// </summary>
-public sealed class DnsAction : TweakAction
+public abstract class DnsServersAction : TweakAction
 {
     public string InterfaceGuid { get; init; } = "";
+
+    /// <summary>"dhcp" or comma-separated addresses of the family.</summary>
+    public string Servers { get; init; } = "dhcp";
+
+    /// <summary>The family's service key: Tcpip or Tcpip6.</summary>
+    protected abstract string Service { get; }
+
+    /// <summary>"dns" or "dns6": the prefix of the target key and the kind of the stored value.</summary>
+    protected abstract string Prefix { get; }
+
+    /// <summary>The label keys of the target without and with the adapter's name.</summary>
+    protected abstract (string Adapter, string Named) LabelKeys { get; }
+
+    protected abstract void Set(ActionContext c, string[]? servers);
+
+    protected static bool HasFixedAddress(ActionContext c, string interfaceGuid) =>
+        RegistryValue.Read(c.Registry, Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{interfaceGuid}", "EnableDHCP").Data == "0";
+
+    public override string TargetKey => $"{Prefix}:{InterfaceGuid}".ToLowerInvariant();
+    public override TargetText TargetLabel(ActionContext c)
+    {
+        // The adapter's name, so the confirmation does not show only a GUID; the GUID stays for adapters that look alike.
+        var name = NicAdapters.Enumerate(c.Registry, includeSynthetic: true)
+            .FirstOrDefault(a => a.InterfaceGuid.Equals(InterfaceGuid, StringComparison.OrdinalIgnoreCase))?.Description;
+        return name is null || name.Equals(InterfaceGuid, StringComparison.OrdinalIgnoreCase)
+            ? TargetText.Of(LabelKeys.Adapter, InterfaceGuid)
+            : TargetText.Of(LabelKeys.Named, name, InterfaceGuid);
+    }
+    public override StoredValue Desired(ActionContext c) => new(true, Prefix, Servers);
+
+    public override StoredValue? Read(ActionContext c)
+    {
+        var path = $@"SYSTEM\CurrentControlSet\Services\{Service}\Parameters\Interfaces\{InterfaceGuid}";
+        using (var key = c.Registry.Open(Hive.Machine, path, writable: false))
+            if (key is null) return null;
+        var v = RegistryValue.Read(c.Registry, Hive.Machine, path, "NameServer");
+        var servers = string.Join(",", (v.Data ?? "").Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(Written));
+        return new StoredValue(true, Prefix, servers.Length == 0 ? "dhcp" : servers);
+    }
+
+    /// <summary>
+    /// One spelling per address: an IPv6 address has many (upper case, written-out zeros), and a server someone entered by
+    /// hand must not read as another one.
+    /// </summary>
+    private static string Written(string server) =>
+        System.Net.IPAddress.TryParse(server, out var address) && address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 ? address.ToString() : server;
+
+    public override void Apply(ActionContext c) => Set(c, Parse(Servers));
+
+    /// <summary>An adapter that was removed since has nothing to restore.</summary>
+    public override void Restore(ActionContext c, StoredValue original)
+    {
+        if (Read(c) is null) return;
+        Set(c, Parse(original.Data));
+    }
+
+    private static string[]? Parse(string? servers) => servers is null or "dhcp" ? null : servers.Split(',');
+}
+
+/// <summary>The IPv4 DNS servers of one adapter.</summary>
+public sealed class DnsAction : DnsServersAction
+{
+    protected override string Service => "Tcpip";
+    protected override string Prefix => "dns";
+    protected override (string Adapter, string Named) LabelKeys => ("target.dnsAdapter", "target.dnsNamed");
+    protected override void Set(ActionContext c, string[]? servers) => c.Network.SetDns(InterfaceGuid, servers);
 
     /// <summary>
     /// "{nic}" sets the servers of every active network interface. "dhcp" leaves out an interface with a fixed IP address
@@ -388,45 +475,27 @@ public sealed class DnsAction : TweakAction
     public override IEnumerable<TweakAction> Expand(ExpansionContext x) =>
         InterfaceGuid != "{nic}" ? [this]
         : x.NetworkInterfaces.Where(id => Servers != "dhcp" || !HasFixedAddress(x.Context, id)).Select(id => new DnsAction { InterfaceGuid = id, Servers = Servers });
+}
 
-    private static bool HasFixedAddress(ActionContext c, string interfaceGuid) =>
-        RegistryValue.Read(c.Registry, Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{interfaceGuid}", "EnableDHCP").Data == "0";
+/// <summary>
+/// The IPv6 DNS servers of one adapter. A type of its own beside <see cref="DnsAction"/>, so that both families of an
+/// adapter have their own entry in the backup and a backup from before (IPv4 only) undoes as it always did.
+/// </summary>
+public sealed class Dns6Action : DnsServersAction
+{
+    protected override string Service => "Tcpip6";
+    protected override string Prefix => "dns6";
+    protected override (string Adapter, string Named) LabelKeys => ("target.dns6Adapter", "target.dns6Named");
+    protected override void Set(ActionContext c, string[]? servers) => c.Network.SetDns6(InterfaceGuid, servers);
 
-    /// <summary>"dhcp" or comma-separated IPv4 addresses.</summary>
-    public string Servers { get; init; } = "dhcp";
-
-    public override string TargetKey => $"dns:{InterfaceGuid}".ToLowerInvariant();
-    public override TargetText TargetLabel(ActionContext c)
-    {
-        // The adapter's name, so the confirmation does not show only a GUID; the GUID stays for adapters that look alike.
-        var name = NicAdapters.Enumerate(c.Registry, includeSynthetic: true)
-            .FirstOrDefault(a => a.InterfaceGuid.Equals(InterfaceGuid, StringComparison.OrdinalIgnoreCase))?.Description;
-        return name is null || name.Equals(InterfaceGuid, StringComparison.OrdinalIgnoreCase)
-            ? TargetText.Of("target.dnsAdapter", InterfaceGuid)
-            : TargetText.Of("target.dnsNamed", name, InterfaceGuid);
-    }
-    public override StoredValue Desired(ActionContext c) => new(true, "dns", Servers);
-
-    public override StoredValue? Read(ActionContext c)
-    {
-        var path = $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{InterfaceGuid}";
-        using (var key = c.Registry.Open(Hive.Machine, path, writable: false))
-            if (key is null) return null;
-        var v = RegistryValue.Read(c.Registry, Hive.Machine, path, "NameServer");
-        var servers = string.Join(",", (v.Data ?? "").Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
-        return new StoredValue(true, "dns", servers.Length == 0 ? "dhcp" : servers);
-    }
-
-    public override void Apply(ActionContext c) => c.Network.SetDns(InterfaceGuid, Parse(Servers));
-
-    /// <summary>An adapter that was removed since has nothing to restore.</summary>
-    public override void Restore(ActionContext c, StoredValue original)
-    {
-        if (Read(c) is null) return;
-        c.Network.SetDns(InterfaceGuid, Parse(original.Data));
-    }
-
-    private static string[]? Parse(string? servers) => servers is null or "dhcp" ? null : servers.Split(',');
+    /// <summary>
+    /// "{nic}" sets the servers of every active network interface that uses IPv6: elsewhere no IPv6 server is asked, and
+    /// one that cannot be reached would only be in the way. An interface with a fixed IPv4 address is left out for "dhcp"
+    /// like its IPv4 servers: somebody set this adapter up by hand.
+    /// </summary>
+    public override IEnumerable<TweakAction> Expand(ExpansionContext x) =>
+        InterfaceGuid != "{nic}" ? [this]
+        : x.Ipv6Interfaces.Where(id => Servers != "dhcp" || !HasFixedAddress(x.Context, id)).Select(id => new Dns6Action { InterfaceGuid = id, Servers = Servers });
 }
 
 // ---------------- system interfaces (faked in tests) ----------------
@@ -449,8 +518,11 @@ public interface IDeviceManager
 
 public interface INetworkManager
 {
-    /// <summary>Null = obtain DNS servers automatically (DHCP).</summary>
+    /// <summary>Sets the IPv4 DNS servers. Null = obtain DNS servers automatically (DHCP).</summary>
     void SetDns(string interfaceGuid, string[]? servers);
+
+    /// <summary>Sets the IPv6 DNS servers. Null = automatically (router advertisements, DHCPv6).</summary>
+    void SetDns6(string interfaceGuid, string[]? servers);
 
     /// <summary>Every DoH server Windows knows, with its AutoUpgrade state; null when the list cannot be read.</summary>
     IReadOnlyDictionary<string, bool>? DohServers();
@@ -593,6 +665,48 @@ public sealed class SystemNetworkManager(IRegistryRoots registry) : INetworkMana
         Log.Info("dns", $"{g:B}: {(servers is null ? "DHCP" : string.Join(", ", servers))}");
     }
 
+    /// <summary>
+    /// SetInterfaceDnsSettings, the documented way to set an adapter's IPv6 servers (the WMI method above takes IPv4 ones
+    /// only). An empty list hands the choice back to the network.
+    /// </summary>
+    public void SetDns6(string interfaceGuid, string[]? servers)
+    {
+        if (!Guid.TryParse(interfaceGuid, out var g)) throw new ArgumentException($"Invalid interface id {interfaceGuid}");
+        var list = Marshal.StringToHGlobalUni(servers is null ? "" : string.Join(",", servers));
+        uint code;
+        try
+        {
+            var settings = new Interop.NativeWrite.DNS_INTERFACE_SETTINGS
+            {
+                Version = Interop.NativeWrite.DnsInterfaceSettingsVersion1,
+                Flags = Interop.NativeWrite.DnsSettingIpv6 | Interop.NativeWrite.DnsSettingNameServer,
+                NameServer = list,
+            };
+            code = Interop.NativeWrite.SetInterfaceDnsSettings(g, in settings);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(list);
+        }
+        Finish6(registry, g, servers, code, IsConnected(g));
+        Log.Info("dns", $"{g:B} IPv6: {(servers is null ? "automatic" : string.Join(", ", servers))}");
+    }
+
+    /// <summary>
+    /// As <see cref="Finish"/>: when the call fails for an adapter that is not connected, the servers go into the key
+    /// Windows reads when it comes up again. On a connected adapter an error stays one.
+    /// </summary>
+    internal static void Finish6(IRegistryRoots registry, Guid adapter, string[]? servers, uint code, bool connected)
+    {
+        if (code == 0) return;
+        if (connected) throw new InvalidOperationException($"SetInterfaceDnsSettings returned {code}");
+        WriteNameServer(registry, "Tcpip6", adapter, servers);
+    }
+
+    private static bool IsConnected(Guid adapter) =>
+        System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+            .Any(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up && Guid.TryParse(n.Id, out var id) && id == adapter);
+
     /// <summary>SetDNSServerSearchOrder's "IP not enabled on adapter": the adapter is there, but not connected.</summary>
     internal const uint IpNotEnabled = 84;
 
@@ -607,7 +721,12 @@ public sealed class SystemNetworkManager(IRegistryRoots registry) : INetworkMana
         // 0 = done, 1 = done but needs a restart (documented return codes of the method).
         if (code is 0 or 1) return;
         if (code is not (null or IpNotEnabled)) throw new InvalidOperationException($"SetDNSServerSearchOrder returned {code}");
-        using var key = registry.Open(Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{adapter:B}", writable: true)
+        WriteNameServer(registry, "Tcpip", adapter, servers);
+    }
+
+    private static void WriteNameServer(IRegistryRoots registry, string service, Guid adapter, string[]? servers)
+    {
+        using var key = registry.Open(Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\{service}\Parameters\Interfaces\{adapter:B}", writable: true)
             ?? throw new InvalidOperationException($"Adapter {adapter:B} not found");
         key.SetValue("NameServer", servers is null ? "" : string.Join(",", servers), Microsoft.Win32.RegistryValueKind.String);
     }

@@ -429,6 +429,9 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
         }, slow: fix.TakesMinutes);
     }
 
+    /// <summary>A repair by its id, for the connection check on the tab Network: the same question and outcome as from its card.</summary>
+    internal Task RunFixAsync(string id) => RunQuickFixAsync(QuickFixRows.Single(r => r.Fix.Id == id));
+
     /// <summary>
     /// The outcome of a quick fix goes to the result bar at the bottom of the window: the cards sit high up on a long
     /// page, so a line below the last card would be out of view.

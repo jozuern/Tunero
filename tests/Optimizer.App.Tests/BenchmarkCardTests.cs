@@ -527,6 +527,24 @@ public sealed class BenchmarkCardTests : IDisposable
         Assert.True(card.CanCaptureBefore);
     });
 
+    /// <summary>A run that fails at once: the countdown, which hears of the start only afterwards, no longer writes over the reason.</summary>
+    [Fact]
+    public void TheReasonOfAFastFailureStays() => SingleThread.Run(async () =>
+    {
+        var card = Card((FrameStats?)null);
+        card.SelectedProcess = "a.exe";
+        card.CaptureRun = (request, _) =>
+        {
+            request.Started!();
+            // The window is busy until the start has been reported.
+            Thread.Sleep(200);
+            throw new CaptureFailedException(6);
+        };
+        await Before(card, 1);
+        for (var i = 0; i < 100; i++) await Task.Yield();
+        Assert.Equal(Loc.Instance.Format("Bench_TraceFailed", 6), card.BenchmarkStatus);
+    });
+
     /// <summary>The capture goes to the program the picked game really runs as; the runs stay under the picked one.</summary>
     [Fact]
     public void TheCaptureFollowsTheGameToItsRunningProgram() => SingleThread.Run(async () =>

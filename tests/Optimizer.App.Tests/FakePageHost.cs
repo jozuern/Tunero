@@ -41,7 +41,10 @@ internal sealed class FakePageHost : IPageHost, INotifyPropertyChanged
         lock (Results) Results.Add((text, severity));
     }
 
-    public void OpenLink(string url) => throw new NotSupportedException();
+    /// <summary>The links a page opened; null (no page of the test opens one) refuses them.</summary>
+    public List<string>? Links { get; set; }
+
+    public void OpenLink(string url) => (Links ?? throw new NotSupportedException()).Add(url);
     public void Shutdown() => throw new NotSupportedException();
 
     public AppServices Services => _services ?? throw new NotSupportedException();

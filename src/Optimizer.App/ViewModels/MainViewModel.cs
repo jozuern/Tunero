@@ -69,7 +69,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             FindLimit = (exe, title) => FindLimitAsync(exe, title).Forget("what limits a game"),
             OpenPriority = OpenPriorityRule,
         };
-        Network = new NetworkViewModel(this, services);
+        Network = new NetworkViewModel(this, services)
+        {
+            RunFix = id => Tools!.RunFixAsync(id),
+            OpenSettings = OpenSettingsPage,
+        };
         PowerSleep = new PowerSleepViewModel(this, services);
         Debloat = new DebloatViewModel(this, services, dialogs);
         Cleanup = new CleanupViewModel(this, services, dialogs)

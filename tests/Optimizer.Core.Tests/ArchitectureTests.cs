@@ -65,6 +65,7 @@ public partial class ArchitectureTests
     [Theory]
     [InlineData("new SystemPowerManager()", true)]
     [InlineData("new SystemMemoryAgent()", true)]
+    [InlineData("new SystemConnectionProbe(registry)", true)]
     [InlineData("new RestorePointService(new FakeProcesses())", true)]
     [InlineData("new Backup.RestorePointService(processes)", true)]
     [InlineData("new FakeRestorePoints()", false)]
@@ -337,6 +338,6 @@ public partial class ArchitectureTests
     /// The real adapter classes (SystemPowerManager, SystemBcdStore, SystemRegistryRoots and the others), and
     /// RestorePointService: it turns on System Protection and creates restore points through WMI itself, whatever runner it gets.
     /// </summary>
-    [GeneratedRegex(@"new (System[A-Z][A-Za-z]*(Manager|Store|Scheduler|Roots|Runner|Settings|Agent)|([A-Za-z]+\.)*RestorePointService)\(")]
+    [GeneratedRegex(@"new (System[A-Z][A-Za-z]*(Manager|Store|Scheduler|Roots|Runner|Settings|Agent|Probe)|([A-Za-z]+\.)*RestorePointService)\(")]
     private static partial Regex RealAdapter();
 }

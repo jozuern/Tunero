@@ -135,6 +135,9 @@ public sealed partial class InstallMediaViewModel
         }
     }
 
+    /// <summary>What to enter in the file dialog for an ISO on a network drive, whose letter it does not show; null without such a drive.</summary>
+    public string? NetworkDriveHint => _pc.HiddenDrives is [var first, ..] ? Loc.Instance.Format("Media_NetworkDrive", first.Letter, first.Path) : null;
+
     /// <summary>Picks an ISO and reads it; picking the same file again reads it again (after it was ejected in Explorer).</summary>
     [RelayCommand]
     private void PickIso()

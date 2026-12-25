@@ -17,7 +17,12 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private void OpenWindowsSettings(object? row)
     {
-        if (row is not TweakItemViewModel { Status_.SettingsUri: { } page }) return;
+        if (row is TweakItemViewModel { Status_.SettingsUri: { } page }) OpenSettingsPage(page);
+    }
+
+    /// <summary>Opens a page of Windows Settings as the signed-in user; the address is one the app or its catalog names.</summary>
+    private void OpenSettingsPage(string page)
+    {
         if (!_system.Launch.OpenAsUser(page, null, _services.Elevation)) ShowResult(Loc.Instance["Tweak_SettingsNotOpened"], InfoBarSeverity.Warning);
     }
 

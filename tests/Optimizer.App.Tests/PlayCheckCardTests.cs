@@ -84,6 +84,9 @@ public sealed class PlayCheckCardTests : IDisposable
         },
     };
 
+    /// <summary>How long a recording runs before it ends, in turns of the window.</summary>
+    private int _stepsAhead = 100;
+
     private PlayCheckViewModel Card(BenchmarkViewModel? benchmark = null) =>
         new(_host, _dialogs, benchmark ?? Benchmark(), () => _events.Add("pause"), () => _events.Add("go on"), _opened.Add)
         {
@@ -93,7 +96,7 @@ public sealed class PlayCheckCardTests : IDisposable
                 _requests.Add(request);
                 request.Started!();
                 // The countdown and the tone come first, as with the real delay.
-                for (var i = 0; i < 100; i++) await Task.Yield();
+                for (var i = 0; i < _stepsAhead; i++) await Task.Yield();
                 _recording.TrySetResult();
                 if (_untilStopped)
                 {
@@ -237,6 +240,25 @@ public sealed class PlayCheckCardTests : IDisposable
         Assert.Equal(T("Result_Error", "no trace"), card.Status);
         Assert.False(card.IsRecording);
         Assert.Equal(3, _events.Count(e => e == "go on"));
+    });
+
+    /// <summary>A recording that fails at once: the countdown, which hears of the start only afterwards, no longer writes over the reason.</summary>
+    [Fact]
+    public void TheReasonOfAFastFailureStays() => SingleThread.Run(async () =>
+    {
+        var benchmark = Benchmark();
+        var card = Card(benchmark);
+        benchmark.SelectedProcess = "game.exe";
+        _stepsAhead = 0;
+        _session = () =>
+        {
+            // The window is busy until the start has been reported.
+            Thread.Sleep(200);
+            throw new CaptureFailedException(6);
+        };
+        await card.ToggleCommand.ExecuteAsync(null);
+        for (var i = 0; i < 100; i++) await Task.Yield();
+        Assert.Equal(T("Bench_TraceFailed", 6), card.Status);
     });
 
     /// <summary>Each game has its own last result; it goes only after a question.</summary>

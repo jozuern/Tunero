@@ -231,4 +231,9 @@ public sealed class ActionContext
     public Func<IReadOnlyList<string>>? NetworkInterfaceIdsSource { get; init; }
 
     public IReadOnlyList<string> CurrentNetworkInterfaceIds() => NetworkInterfaceIdsSource?.Invoke() ?? NetworkInterfaceIds;
+
+    /// <summary>Which adapters use IPv6 on the network they are on now (<see cref="NicAdapters.Ipv6InterfaceIds"/>); none by default (tests).</summary>
+    public Func<IReadOnlyList<string>>? Ipv6InterfaceIdsSource { get; init; }
+
+    public IReadOnlyList<string> CurrentIpv6InterfaceIds() => Ipv6InterfaceIdsSource?.Invoke() ?? [];
 }

@@ -126,6 +126,18 @@ public sealed class InstallMediaViewModelTests : IDisposable
         return media;
     }
 
+    /// <summary>The file dialog of an app that runs as administrator lacks the letters of network drives: the page says what to enter.</summary>
+    [Fact]
+    public async Task ANetworkDriveIsReachedByItsPath()
+    {
+        Assert.Null((await Loaded(Media())).NetworkDriveHint);
+        var system = System() with
+        {
+            ReadPc = () => new ThisPcFacts("Professional", false, "Anna", "de-AT", _root) { HiddenDrives = [new("Z:", @"\\nas\iso")] },
+        };
+        Assert.Equal(Loc.Instance.Format("Media_NetworkDrive", "Z:", @"\\nas\iso"), (await Loaded(Media(system: system))).NetworkDriveHint);
+    }
+
     private async Task<InstallMediaViewModel> WithCatalog(InstallMediaViewModel? media = null)
     {
         media = await Loaded(media ?? Media());

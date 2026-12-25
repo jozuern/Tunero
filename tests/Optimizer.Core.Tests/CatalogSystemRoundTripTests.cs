@@ -74,6 +74,10 @@ public class CatalogSystemRoundTripTests(ITestOutputHelper output)
                     // Servers set by hand, so "automatic" (DHCP) is a change too.
                     fx.Network.SetDns(NicGuid, dns.Servers == "dhcp" ? ["192.0.2.1"] : null);
                     break;
+                case Dns6Action dns:
+                    fx.Network.SetDns6(NicGuid, dns.Servers == "dhcp" ? ["2001:db8::1"] : null);
+                    fx.Ipv6Nics.Add(NicGuid);
+                    break;
                 case RegistryAction r when r.Path.Contains("{nic}", StringComparison.Ordinal):
                     fx.Network.SetDns(NicGuid, null);
                     break;

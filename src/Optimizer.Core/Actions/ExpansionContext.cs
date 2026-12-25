@@ -10,6 +10,7 @@ namespace Optimizer.Core.Actions;
 public sealed class ExpansionContext(ActionContext c)
 {
     private IReadOnlyList<string>? _interfaces;
+    private IReadOnlyList<string>? _ipv6Interfaces;
     private IReadOnlyList<NicAdapter>? _adapters;
     private (bool Read, Guid? Value) _scheme;
     private (bool Read, string? Value) _source;
@@ -18,6 +19,9 @@ public sealed class ExpansionContext(ActionContext c)
 
     /// <summary>Interface GUIDs ("{...}") of the active Ethernet and Wi-Fi adapters.</summary>
     public IReadOnlyList<string> NetworkInterfaces => _interfaces ??= c.CurrentNetworkInterfaceIds();
+
+    /// <summary>Those of <see cref="NetworkInterfaces"/> that use IPv6 on this network, for the IPv6 DNS servers.</summary>
+    public IReadOnlyList<string> Ipv6Interfaces => _ipv6Interfaces ??= [.. NetworkInterfaces.Intersect(c.CurrentIpv6InterfaceIds(), StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>The active power plan; null when it cannot be read.</summary>
     public Guid? ActiveScheme

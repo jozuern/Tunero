@@ -666,7 +666,8 @@ public static class SystemNotify
         }
     }
 
-    public static ActionContext CreateContext(string? userSid, string exportFolder, Func<IReadOnlyList<string>>? networkInterfaceIds = null)
+    public static ActionContext CreateContext(string? userSid, string exportFolder, Func<IReadOnlyList<string>>? networkInterfaceIds = null,
+        Func<IReadOnlyList<string>>? ipv6InterfaceIds = null)
     {
         var processes = new SystemProcessRunner();
         // DISM and PowerShell reads of a scan or an apply are shared for a few seconds (dropped when the action writes).
@@ -691,6 +692,7 @@ public static class SystemNotify
             Notify = what => Handle(registry, what),
             ExportFolder = exportFolder,
             NetworkInterfaceIdsSource = networkInterfaceIds,
+            Ipv6InterfaceIdsSource = ipv6InterfaceIds,
         };
     }
 }

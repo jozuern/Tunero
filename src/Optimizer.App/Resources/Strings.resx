@@ -578,7 +578,7 @@
     <value>DNS</value>
   </data>
   <data name="Net_DnsHint" xml:space="preserve">
-    <value>DNS only affects how fast names are looked up, not your ping in games. Choosing other servers asks first and can be undone.</value>
+    <value>DNS only affects how fast names are looked up, not your ping in games. A choice sets the servers for IPv4 and IPv6, asks first and can be undone. A VPN or a program with its own DNS can still ask other servers.</value>
   </data>
   <data name="Net_NoDns" xml:space="preserve">
     <value>No DNS servers found.</value>
@@ -604,6 +604,89 @@
   <data name="Net_CurrentServer" xml:space="preserve">
     <value>Current server {0}</value>
   </data>
+  <data name="Net_Check" xml:space="preserve"><value>Check the internet connection</value></data>
+  <data name="Net_CheckHint" xml:space="preserve"><value>Shows where the connection breaks. Nothing is changed. It asks your router, your DNS servers and Microsoft's test address, and only when one of them does not answer also Mozilla's test address and the public DNS servers of Cloudflare and Quad9.</value></data>
+  <data name="Net_CheckStart" xml:space="preserve"><value>Check</value></data>
+  <data name="Net_CheckAgain" xml:space="preserve"><value>Check again</value></data>
+  <data name="Net_CheckRunning" xml:space="preserve"><value>Checking: {0}</value></data>
+  <data name="Net_CheckStopped" xml:space="preserve"><value>Stopped before the result was clear.</value></data>
+  <data name="Net_CheckAdapter" xml:space="preserve"><value>Network adapter</value></data>
+  <data name="Net_CheckAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="Net_CheckRouter" xml:space="preserve"><value>Router</value></data>
+  <data name="Net_CheckNames" xml:space="preserve"><value>Names (DNS)</value></data>
+  <data name="Net_CheckWeb" xml:space="preserve"><value>Internet</value></data>
+  <data name="Net_CheckState_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Net_CheckState_Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Net_CheckState_Problem" xml:space="preserve"><value>Problem</value></data>
+  <data name="Net_CheckState_NotChecked" xml:space="preserve"><value>Not checked</value></data>
+  <data name="Net_CheckIs_NotChecked" xml:space="preserve"><value>Not checked, because a step before it fails</value></data>
+  <data name="Net_CheckIs_Cable" xml:space="preserve"><value>Connected by cable</value></data>
+  <data name="Net_CheckIs_Wifi" xml:space="preserve"><value>Connected over Wi-Fi</value></data>
+  <data name="Net_CheckIs_OtherAdapter" xml:space="preserve"><value>Connected</value></data>
+  <data name="Net_CheckIs_NotConnected" xml:space="preserve"><value>Not connected to any network</value></data>
+  <data name="Net_CheckIs_NoAdapter" xml:space="preserve"><value>Windows lists none</value></data>
+  <data name="Net_CheckIs_HasAddress" xml:space="preserve"><value>Valid</value></data>
+  <data name="Net_CheckIs_HasAddress_At" xml:space="preserve"><value>Valid: {0}</value></data>
+  <data name="Net_CheckIs_OnlyIpv6" xml:space="preserve"><value>Only for IPv6, the router gave none for IPv4</value></data>
+  <data name="Net_CheckIs_NoAddress" xml:space="preserve"><value>No valid address from the router</value></data>
+  <data name="Net_CheckIs_RouterReached" xml:space="preserve"><value>Reached</value></data>
+  <data name="Net_CheckIs_RouterReached_At" xml:space="preserve"><value>Reached: {0}</value></data>
+  <data name="Net_CheckIs_RouterSilent" xml:space="preserve"><value>No answer. Some routers never answer such a test, so this alone is no problem.</value></data>
+  <data name="Net_CheckIs_RouterSilent_At" xml:space="preserve"><value>No answer from {0}. Some routers never answer such a test, so this alone is no problem.</value></data>
+  <data name="Net_CheckIs_RouterDead" xml:space="preserve"><value>Does not answer</value></data>
+  <data name="Net_CheckIs_RouterDead_At" xml:space="preserve"><value>{0} does not answer</value></data>
+  <data name="Net_CheckIs_NoRouter" xml:space="preserve"><value>The network names none</value></data>
+  <data name="Net_CheckIs_FixedWithoutRouter" xml:space="preserve"><value>None is entered</value></data>
+  <data name="Net_CheckIs_NamesFound" xml:space="preserve"><value>Websites are found</value></data>
+  <data name="Net_CheckIs_NamesFound_At" xml:space="preserve"><value>Websites are found, asked: {0}</value></data>
+  <data name="Net_CheckIs_SomeServersSilent" xml:space="preserve"><value>Websites are found, but not every server answers</value></data>
+  <data name="Net_CheckIs_SomeServersSilent_At" xml:space="preserve"><value>Websites are found. No answer from: {0}</value></data>
+  <data name="Net_CheckIs_ServersSilent" xml:space="preserve"><value>No server answers</value></data>
+  <data name="Net_CheckIs_ServersSilent_At" xml:space="preserve"><value>No answer from: {0}</value></data>
+  <data name="Net_CheckIs_NoServers" xml:space="preserve"><value>No DNS server is set</value></data>
+  <data name="Net_CheckIs_LookupFails" xml:space="preserve"><value>The DNS servers answer, but Windows finds no website</value></data>
+  <data name="Net_CheckIs_LineDown" xml:space="preserve"><value>Nothing on the internet answers</value></data>
+  <data name="Net_CheckIs_WebReached" xml:space="preserve"><value>Microsoft's test page opens</value></data>
+  <data name="Net_CheckIs_OnlyTestBlocked" xml:space="preserve"><value>Pages open, only Microsoft's test address does not</value></data>
+  <data name="Net_CheckIs_SignInPage" xml:space="preserve"><value>The network answers with a page of its own</value></data>
+  <data name="Net_CheckIs_ProxyFails" xml:space="preserve"><value>Reached only without the proxy server</value></data>
+  <data name="Net_CheckIs_WebBlocked" xml:space="preserve"><value>No page opens</value></data>
+  <data name="Net_CheckSays_Works" xml:space="preserve"><value>Your internet connection works.</value></data>
+  <data name="Net_CheckSays_NotConnected" xml:space="preserve"><value>This PC is not connected to a network.</value></data>
+  <data name="Net_CheckSays_NoAdapter" xml:space="preserve"><value>Windows finds no network adapter in this PC.</value></data>
+  <data name="Net_CheckSays_NoAddress" xml:space="preserve"><value>This PC gets no address from the router.</value></data>
+  <data name="Net_CheckSays_RouterDead" xml:space="preserve"><value>The router does not answer.</value></data>
+  <data name="Net_CheckSays_NoRouter" xml:space="preserve"><value>This network leads to no router, and nothing on the internet answers.</value></data>
+  <data name="Net_CheckSays_FixedWithoutRouter" xml:space="preserve"><value>The address of this PC was entered by hand, without a router.</value></data>
+  <data name="Net_CheckSays_ServersSilent" xml:space="preserve"><value>The DNS servers in use do not answer, so no website is found.</value></data>
+  <data name="Net_CheckSays_NoServers" xml:space="preserve"><value>No DNS server is set, so no website is found.</value></data>
+  <data name="Net_CheckSays_LookupFails" xml:space="preserve"><value>The DNS servers answer, but Windows finds no website.</value></data>
+  <data name="Net_CheckSays_LineDown" xml:space="preserve"><value>The router is there, but nothing on the internet answers.</value></data>
+  <data name="Net_CheckSays_SignInPage" xml:space="preserve"><value>This network wants you to sign in first.</value></data>
+  <data name="Net_CheckSays_ProxyFails" xml:space="preserve"><value>The proxy server set in Windows does not work.</value></data>
+  <data name="Net_CheckSays_WebBlocked" xml:space="preserve"><value>The connection is there, but no page opens.</value></data>
+  <data name="Net_CheckDo_Works" xml:space="preserve"><value>If only one website or game does not open, the cause is there and not in your connection.</value></data>
+  <data name="Net_CheckDo_NotConnected" xml:space="preserve"><value>Plug in the network cable or connect to your Wi-Fi. Airplane mode turns Wi-Fi off.</value></data>
+  <data name="Net_CheckDo_NoAdapter" xml:space="preserve"><value>It is turned off in the network settings, or its driver is missing. The driver is on the website of the PC's or motherboard's manufacturer.</value></data>
+  <data name="Net_CheckDo_NoAddress" xml:space="preserve"><value>Renew the IP address. If that does not help, restart the router: unplug it, wait 30 seconds, plug it in again.</value></data>
+  <data name="Net_CheckDo_OnlyIpv6" xml:space="preserve"><value>Websites and games that need IPv4 do not open then. Renew the IP address. If nothing changes, this network may offer IPv6 only.</value></data>
+  <data name="Net_CheckDo_RouterDead" xml:space="preserve"><value>Restart it: unplug it, wait 30 seconds, plug it in again. If other devices are online, check the cable or the Wi-Fi of this PC.</value></data>
+  <data name="Net_CheckDo_FixedWithoutRouter" xml:space="preserve"><value>Set the IP assignment back to automatic (DHCP) in the network settings, or enter your router as the gateway.</value></data>
+  <data name="Net_CheckDo_ServersSilent" xml:space="preserve"><value>{0} answers. Switch to it here, or choose other DNS servers below.</value></data>
+  <data name="Net_CheckDo_NoServers" xml:space="preserve"><value>Choose other DNS servers below.</value></data>
+  <data name="Net_CheckDo_OwnDns" xml:space="preserve"><value>Tunero set {0} on {1}. Undo brings back the servers from before.</value></data>
+  <data name="Net_CheckDo_LookupFails" xml:space="preserve"><value>Flush the DNS cache. If that does not help, reset the network sockets (Winsock) below.</value></data>
+  <data name="Net_CheckDo_LineDown" xml:space="preserve"><value>Restart the router: unplug it, wait 30 seconds, plug it in again. If nothing changes, ask your internet provider about an outage.</value></data>
+  <data name="Net_CheckDo_OnlyTestBlocked" xml:space="preserve"><value>A filter against ads or a firewall blocks www.msftconnecttest.com. Windows can show "No internet" because of that, although pages open.</value></data>
+  <data name="Net_CheckDo_SomeServersSilent" xml:space="preserve"><value>Lookups can take longer while Windows waits for that server. Other DNS servers are below.</value></data>
+  <data name="Net_CheckDo_SignInPage" xml:space="preserve"><value>Open its page and sign in, as in a hotel or on a train. Turn a VPN off until then.</value></data>
+  <data name="Net_CheckDo_ProxyFails" xml:space="preserve"><value>Without it, pages open. Turn it off in the proxy settings, unless your company or school needs it.</value></data>
+  <data name="Net_CheckDo_WebBlocked" xml:space="preserve"><value>Look at your firewall or security program first. If neither blocks it, reset the network sockets (Winsock).</value></data>
+  <data name="Net_CheckVpn" xml:space="preserve"><value>A VPN is connected: turn it off and check again first.</value></data>
+  <data name="Net_CheckUseDns" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="Net_CheckOpenNetwork" xml:space="preserve"><value>Open network settings</value></data>
+  <data name="Net_CheckOpenProxy" xml:space="preserve"><value>Open proxy settings</value></data>
+  <data name="Net_CheckOpenSignIn" xml:space="preserve"><value>Open sign-in page</value></data>
   <data name="Net_Devices" xml:space="preserve">
     <value>Device interrupts (Expert)</value>
   </data>
@@ -2217,6 +2300,17 @@ Other versions: {1}</value></data>
   <data name="Net_DnsInUse" xml:space="preserve"><value>In use:</value></data>
   <data name="Net_DnsCustom" xml:space="preserve"><value>None of the choices matches: the servers were set by hand or by another program.</value></data>
   <data name="Net_DnsAutomatic" xml:space="preserve"><value>Automatic (from the router)</value></data>
+  <data name="Net_DnsOther" xml:space="preserve"><value>Lookups can also go to: {0}. These servers come from another adapter, a VPN or the settings of this network.</value></data>
+  <data name="Net_DnsOtherIpv6" xml:space="preserve"><value>Over IPv6, lookups still go to: {0}. Only the IPv4 servers of your choice are set.</value></data>
+  <data name="Net_DnsAddIpv6" xml:space="preserve"><value>Add the IPv6 servers</value></data>
+  <data name="Net_DnsSetAll" xml:space="preserve"><value>Set on every adapter</value></data>
+  <data name="Net_Drives" xml:space="preserve"><value>Network drives</value></data>
+  <data name="Net_DrivesHidden" xml:space="preserve"><value>Programs that run as administrator, this app too, usually do not see these letters. The path of the server works there without any setting.</value></data>
+  <data name="Net_DrivesLinked" xml:space="preserve"><value>Windows is set to show these letters to programs that run as administrator too. After the change, that needs a restart.</value></data>
+  <data name="Net_DrivesCopy" xml:space="preserve"><value>Copy path</value></data>
+  <data name="Net_DrivesCopyName" xml:space="preserve"><value>Copy the path of {0}</value></data>
+  <data name="Net_DrivesCopied" xml:space="preserve"><value>The path is copied.</value></data>
+  <data name="Net_DrivesSetting" xml:space="preserve"><value>Show the tweak for it</value></data>
   <data name="Common_Details" xml:space="preserve"><value>Details</value></data>
   <data name="Card_DetailsName" xml:space="preserve"><value>{0}, Details</value></data>
   <data name="Quick_GroupNetwork" xml:space="preserve"><value>Network fixes</value></data>
@@ -2983,6 +3077,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Media_AddsLeaveOutHint" xml:space="preserve"><value>Such a script can run with the highest rights while Windows is being set up. Keep it only when you know who made this ISO. Tunero does not check the Windows image itself.</value></data>
   <data name="Media_AddsOther" xml:space="preserve"><value>Other files, which stay</value></data>
   <data name="Media_PickIso" xml:space="preserve"><value>Choose ISO</value></data>
+  <data name="Media_NetworkDrive" xml:space="preserve"><value>This app runs as administrator, so the file dialog does not show your network drives. For a file on {0}, enter its path there: {1}</value></data>
   <data name="Media_IsoFiles" xml:space="preserve"><value>ISO files</value></data>
   <data name="Media_X64Only" xml:space="preserve"><value>This PC has an ARM processor. Tunero builds x64 media only, for PCs with an Intel or AMD processor.</value></data>
   <data name="Media_EditionTitle" xml:space="preserve"><value>Edition</value></data>

@@ -144,7 +144,10 @@ public class DohTests
         using var fx = new EngineFixture();
         var state = new DohState(fx);
         var t = Tweaks.TweakCatalog.Current.Tweaks.Single(x => x.Id == "network.dohAutoUpgrade");
-        var action = Assert.IsType<Actions.DohAutoUpgradeAction>(Assert.Single(t.Actions));
+        // The IPv4 servers in an action of their own, as before the IPv6 ones came: a backup of 1.x finds its entry.
+        Assert.Equal(2, t.Actions.Count);
+        var action = Assert.IsType<Actions.DohAutoUpgradeAction>(t.Actions[0]);
+        Assert.All(Assert.IsType<Actions.DohAutoUpgradeAction>(t.Actions[1]).Servers, s => Assert.Contains(':', s));
         var only = new Tweaks.TweakDefinition
         {
             Id = "test.doh", Category = "Test", Hidden = true, Impact = new Tweaks.ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
@@ -248,8 +251,13 @@ public class DohTests
     [Fact]
     public void CatalogServersAreAddresses()
     {
-        var action = Assert.IsType<Actions.DohAutoUpgradeAction>(Tweaks.TweakCatalog.Current.Tweaks.Single(x => x.Id == "network.dohAutoUpgrade").Actions.Single());
-        Assert.All(action.Servers, s => Assert.True(System.Net.IPAddress.TryParse(s, out _), s));
+        var servers = Tweaks.TweakCatalog.Current.Get("network.dohAutoUpgrade")!.Actions.Cast<Actions.DohAutoUpgradeAction>().SelectMany(a => a.Servers).ToList();
+        Assert.Equal(12, servers.Count);
+        Assert.All(servers, s => Assert.True(System.Net.IPAddress.TryParse(s, out _), s));
+        // Every server of the presets it works with, or lookups to the missing one would stay unencrypted.
+        var presets = new[] { "cloudflare", "google", "quad9" }
+            .SelectMany(p => Tweaks.TweakCatalog.Current.Get("network.dns." + p)!.Actions.Cast<Actions.DnsServersAction>()).SelectMany(a => a.Servers.Split(','));
+        Assert.Equal(presets.Order(StringComparer.Ordinal), servers.Order(StringComparer.Ordinal));
     }
 
     /// <summary>With the cache on (the app's runner), a scan reads once; a write drops the cached value.</summary>

@@ -6,6 +6,7 @@ using Optimizer.Core.Backup;
 using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.History;
 using Optimizer.Core.Logging;
+using Optimizer.Core.Network;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Storage;
 using Optimizer.Core.Tweaks;
@@ -24,7 +25,7 @@ public sealed class AppServices
         // Backups of the account's own settings are kept per account (the data folder is shared by every account).
         var sid = Elevation.SessionUserSid ?? Elevation.ProcessUserSid;
         Store = new BackupStore(root, secure: Elevation.IsElevated, userSid: sid);
-        Context = SystemNotify.CreateContext(sid, Store.ExportFolder, CurrentInterfaceIds);
+        Context = SystemNotify.CreateContext(sid, Store.ExportFolder, () => CurrentInterfaceIds().Connected, () => CurrentInterfaceIds().Ipv6);
         // A Tunero that ended while it had the Default profile loaded (killed during a change) left it under HKU. Not in
         // SystemNotify.CreateContext: the read-only Hardware tests create a context too and must not unload anything.
         if (Elevation.IsElevated) DefaultProfileHive.UnloadLeftovers();
@@ -36,6 +37,7 @@ public sealed class AppServices
 
         // bcdedit needs admin rights; without them the BCD part of F21 is reported as unknown.
         BcdValues = Elevation.IsElevated ? () => Context.Bcd.CurrentValues() : () => null;
+        Connection = new SystemConnectionProbe(Context.Registry);
         Log.Info("app", "services ready", new { Elevation.IsElevated, Elevation.AdministratorProtection, user = Elevation.SessionUser });
     }
 
@@ -67,6 +69,16 @@ public sealed class AppServices
     public BackupStore Store { get; }
     public ActionContext Context { get; }
     public IRestorePoints RestorePoints { get; }
+
+    private readonly IConnectionProbe? _connection;
+
+    /// <summary>The connection check's questions to the network. The services on fakes have none: a test gives the page its own.</summary>
+    public IConnectionProbe Connection
+    {
+        get => _connection ?? throw new InvalidOperationException("no network in the services on fakes");
+        private init => _connection = value;
+    }
+
     public TweakEngine Engine { get; }
 
     /// <summary>The steps of every change, shared by the window (<see cref="ChangeRunner"/>) and the command line.</summary>
@@ -92,25 +104,28 @@ public sealed class AppServices
     /// Connected physical adapters ("{nic}" values and DNS presets): virtual switches, VPN and the host's Hyper-V adapters
     /// are left alone, so a VPN keeps its own DNS servers. Inside a Hyper-V guest its synthetic adapter counts.
     /// </summary>
-    private IReadOnlyList<string> _interfaceIds = [];
+    private (IReadOnlyList<string> Connected, IReadOnlyList<string> Ipv6) _interfaceIds = ([], []);
     private DateTime _interfaceIdsAt = DateTime.MinValue;
 
-    /// <summary>Read again at most every 10 seconds: a scan expands many tweaks, and an adapter can connect after the start.</summary>
-    private IReadOnlyList<string> CurrentInterfaceIds()
+    /// <summary>
+    /// The connected adapters and those of them that use IPv6. Read again at most every 10 seconds: a scan expands many
+    /// tweaks, and an adapter can connect after the start.
+    /// </summary>
+    private (IReadOnlyList<string> Connected, IReadOnlyList<string> Ipv6) CurrentInterfaceIds()
     {
         if (DateTime.UtcNow - _interfaceIdsAt > TimeSpan.FromSeconds(10))
         {
-            _interfaceIds = ActiveInterfaceIds();
+            _interfaceIds = (InterfaceIds(() => NicAdapters.ConnectedPhysicalInterfaceIds(new SystemRegistryRoots(null))), InterfaceIds(NicAdapters.Ipv6InterfaceIds));
             _interfaceIdsAt = DateTime.UtcNow;
         }
         return _interfaceIds;
     }
 
-    private static IReadOnlyList<string> ActiveInterfaceIds()
+    private static IReadOnlyList<string> InterfaceIds(Func<IReadOnlyList<string>> read)
     {
         try
         {
-            return NicAdapters.ConnectedPhysicalInterfaceIds(new SystemRegistryRoots(null));
+            return read();
         }
         catch (Exception ex) when (ex is NetworkInformationException or System.Security.SecurityException or UnauthorizedAccessException or IOException)
         {

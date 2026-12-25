@@ -19,10 +19,63 @@ public sealed record DnsResultRow(string Name, string Server, string Median, str
     public override string ToString() => Name;
 }
 
+/// <summary>A network drive of the signed-in user, with what a screen reader says for its copy button.</summary>
+public sealed record NetworkDriveRow(string Letter, string Path, string CopyName)
+{
+    // What screen readers announce for this item in a list or combo box.
+    public override string ToString() => $"{Letter} {Path}";
+}
+
 /// <summary>The DNS servers and the DNS test (Tools, tab Network); the network repairs beside them are rows of <see cref="ToolsViewModel"/>.</summary>
 public sealed partial class NetworkViewModel(IPageHost owner, AppServices services) : PageViewModel(owner)
 {
     protected override IReadOnlyList<Page> ShownOn => [Page.Tools];
+
+    private ConnectionViewModel? _connection;
+
+    /// <summary>The connection check at the top of the tab.</summary>
+    public ConnectionViewModel Connection => _connection ??= new ConnectionViewModel(Owner, ConnectionProbe, RunFix, OpenSettings, DnsStep);
+
+    /// <summary>The check's questions to the network; tests give their own.</summary>
+    internal Func<IConnectionProbe> ConnectionProbe { get; init; } = () => services.Connection;
+
+    /// <summary>Runs a network repair by its id (they are rows of <see cref="ToolsViewModel"/>).</summary>
+    internal Func<string, Task> RunFix { get; init; } = _ => Task.CompletedTask;
+
+    /// <summary>Opens a page of Windows Settings.</summary>
+    internal Action<string> OpenSettings { get; init; } = _ => { };
+
+    /// <summary>
+    /// No DNS server in use answers: undo the preset Tunero set, when those are its servers, or use the public server that
+    /// did answer. Both ask first, as the choice below does.
+    /// </summary>
+    private ConnectionStep DnsStep(ConnectionReport report)
+    {
+        var l = Loc.Instance;
+        var silent = report[ConnectionPart.Names].Values;
+        if (DnsChoices.FirstOrDefault(c => c.Item.HasBackup && DnsPresets.ServersOf(c.Item.Tweak).Any(s => silent.Contains(s.ToString()))) is { } own && SetOn(own) is { } date)
+            return new(l.Format("Net_CheckDo_OwnDns", own.Name, date), l["Confirm_Undo"], () => Owner.Runner.UndoAsync(own.Item.Tweak));
+        return report.AnsweringServer is { } server && DnsChoices.FirstOrDefault(c => c.Item.Tweak.Id == DnsBenchmark.PresetFor(server)) is { } other
+            ? new(l.Format("Net_CheckDo_ServersSilent", other.Name), l.Format("Net_CheckUseDns", other.Name), () =>
+            {
+                SelectedDns = other;
+                return Task.CompletedTask;
+            })
+            : new(l["Net_CheckDo_NoServers"]);
+    }
+
+    /// <summary>When Tunero last set the preset; null when its backup cannot be read.</summary>
+    private string? SetOn(DnsChoice choice)
+    {
+        try
+        {
+            return services.Store.Get(choice.Item.Tweak.Id) is { } backup ? DateText.Date(backup.LastApplied.LocalDateTime) : null;
+        }
+        catch (Optimizer.Core.Backup.BackupUnreadableException)
+        {
+            return null;
+        }
+    }
 
     public ObservableCollection<TweakItemViewModel> DnsOptions { get; } = [];
     public ObservableCollection<DnsResultRow> DnsResults { get; } = [];
@@ -57,9 +110,43 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
 
     private void ShowDnsSelection()
     {
-        _selectedDns = DnsChoices.FirstOrDefault(c => c.Item.IsOn);
+        // A preset counts as chosen when only a part of its servers is set (IPv4 ones from before Tunero set both, or an
+        // adapter that came later). "Automatic" needs all of it: IPv6 is automatic on most PCs whose IPv4 servers are set by hand.
+        _selectedDns = DnsChoices.FirstOrDefault(c => IsFullyOn(c.Item.Status_)) ?? DnsChoices.FirstOrDefault(c => c.Item.IsOn && c.Item.Tweak.Subject is not null);
         DnsIsCustom = _selectedDns is null && DnsChoices.Count > 0;
         OnPropertyChanged(nameof(SelectedDns));
+        ShowOtherDns();
+    }
+
+    private static bool IsFullyOn(TweakStatus status) => status.IsOn && status.State != TweakState.Partial;
+
+    /// <summary>Where lookups still go beside the chosen preset; null when all its adapters ask only its servers.</summary>
+    [ObservableProperty] private string? _otherDnsText;
+
+    /// <summary>The button that sets the preset's missing servers; null when there is nothing to add.</summary>
+    [ObservableProperty] private string? _completeDnsText;
+
+    private void ShowOtherDns()
+    {
+        var others = SelectedDns is { } chosen && _dnsServers is { } inUse && ReferenceEquals(_dnsReadFor, Owner.DeviceStates) ? DnsPresets.OthersInUse(chosen.Item.Tweak, inUse) : [];
+        if (others.Count == 0)
+        {
+            (OtherDnsText, CompleteDnsText) = (null, null);
+            return;
+        }
+        var l = Loc.Instance;
+        var names = others.All(ConnectionCheck.IsPrivate) ? l.Format("Net_DnsRouter", Addresses(others)) : Addresses(others);
+        var partly = SelectedDns!.Item.Status_.State == TweakState.Partial;
+        var ipv6 = others.All(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6);
+        OtherDnsText = l.Format(partly && ipv6 ? "Net_DnsOtherIpv6" : "Net_DnsOther", names);
+        CompleteDnsText = !partly ? null : l[ipv6 ? "Net_DnsAddIpv6" : "Net_DnsSetAll"];
+    }
+
+    /// <summary>Sets the servers of the chosen preset that are missing (with the usual confirmation); the ones already set keep their backup.</summary>
+    [RelayCommand]
+    private async Task CompleteDnsAsync()
+    {
+        if (SelectedDns is { } choice) await Owner.Runner.ApplyAsync(choice.Item.Tweak);
     }
 
     private async Task ChooseDnsAsync(DnsChoice choice)
@@ -75,7 +162,7 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
         {
             // The rescan that ran at the click built the choices again: what is set now is on the new ones.
             choice = DnsChoices.FirstOrDefault(c => c.Item.Key == choice.Item.Key) ?? choice;
-            if (choice.Item.IsOn) return;
+            if (IsFullyOn(choice.Item.Status_)) return;
             if (!ChangeGate.Instance.CanChange)
             {
                 Owner.ShowResult(Loc.Instance["Change_Busy"]);
@@ -91,7 +178,7 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
                 await Owner.ScanInProgress;
                 // Undo brings back the servers from before, which may already be the choice (usually automatic).
                 var facts = Owner.Facts;
-                if ((await Task.Run(() => services.Engine.Detect(choice.Item.Tweak, facts))).IsOn) return;
+                if (IsFullyOn(await Task.Run(() => services.Engine.Detect(choice.Item.Tweak, facts)))) return;
             }
             await Owner.Runner.ApplyAsync(choice.Item.Tweak);
         }
@@ -105,6 +192,13 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
     protected override Task LoadAsync()
     {
         BuildRows();
+        return Task.CompletedTask;
+    }
+
+    protected override Task RelabelAsync()
+    {
+        BuildRows();
+        Connection.Relabel();
         return Task.CompletedTask;
     }
 
@@ -127,7 +221,39 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
             DnsChoices.Add(new DnsChoice(t, t.Tweak.Subject ?? Loc.Instance["Net_DnsAutomatic"]));
         ShowDnsSelection();
         ShowCurrentDnsAsync().Forget("current DNS servers");
+        ShowDrives(NetworkDrives.Of(services.Context.Registry), NetworkDrives.AreLinked(services.Context.Registry));
     }
+
+    /// <summary>The user's network drives; their card shows only when there are some.</summary>
+    public ObservableCollection<NetworkDriveRow> Drives { get; } = [];
+
+    [ObservableProperty] private string _drivesText = "";
+
+    private void ShowDrives(IReadOnlyList<NetworkDrive> drives, bool linked)
+    {
+        var rows = drives.Select(d => new NetworkDriveRow(d.Letter, d.Path, Loc.Instance.Format("Net_DrivesCopyName", d.Letter))).ToList();
+        if (!Drives.SequenceEqual(rows))
+        {
+            Drives.Clear();
+            foreach (var row in rows) Drives.Add(row);
+        }
+        DrivesText = Loc.Instance[linked ? "Net_DrivesLinked" : "Net_DrivesHidden"];
+    }
+
+    /// <summary>Copies the path of a network drive, to enter it where the letter is missing.</summary>
+    [RelayCommand]
+    private void CopyDrivePath(NetworkDriveRow? drive)
+    {
+        if (drive is null) return;
+        if (CopyText(drive.Path)) Owner.ShowResult(Loc.Instance["Net_DrivesCopied"], Wpf.Ui.Controls.InfoBarSeverity.Success);
+        else Owner.ShowResult(Loc.Instance["Log_CopyFailed"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
+    }
+
+    /// <summary>Puts text on the clipboard; tests give their own.</summary>
+    internal Func<string, bool> CopyText { get; init; } = ClipboardText.TryCopy;
+
+    /// <summary>Developer aid (--connection-demo drives): two made-up network drives; nothing is connected.</summary>
+    internal void ShowDrivesDemo() => ShowDrives([new("M:", @"\\nas\movies"), new("Z:", @"\\nas\backup")], linked: false);
 
     /// <summary>The scan whose DNS servers were read (its device states), and those servers; null before the first read ended.</summary>
     private IReadOnlyList<TweakStatus>? _dnsReadFor;
@@ -167,28 +293,21 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
     {
         // The router's own address (or a link-local one) means nothing to most people: "Your router", the addresses in the tooltip.
         var detail = string.Join(", ", servers);
-        // Link-local addresses are left out of the short line, unless they are all there is ("Your router ()" said nothing).
-        var shown = servers.Where(s => !s.IsIPv6LinkLocal).ToList();
-        if (shown.Count == 0) shown = [.. servers];
-        CurrentDns = servers.Count == 0 ? Loc.Instance["Net_NoDns"]
-            : servers.All(IsLocal) ? Loc.Instance.Format("Net_DnsRouter", string.Join(", ", shown))
-            : detail;
+        ShowOtherDns();
         CurrentDnsDetail = detail;
+        CurrentDns = servers.Count == 0 ? Loc.Instance["Net_NoDns"]
+            : servers.All(ConnectionCheck.IsPrivate) ? Loc.Instance.Format("Net_DnsRouter", Addresses(servers))
+            : detail;
     }
+
+    /// <summary>Link-local addresses are left out of the short line, unless they are all there is ("Your router ()" said nothing).</summary>
+    private static string Addresses(IReadOnlyList<System.Net.IPAddress> servers) =>
+        string.Join(", ", servers.Any(s => !s.IsIPv6LinkLocal) ? servers.Where(s => !s.IsIPv6LinkLocal) : servers);
 
     [ObservableProperty] private string? _currentDnsDetail;
 
     /// <summary>The DNS servers of this PC's network adapters; tests give their own.</summary>
     internal Func<IReadOnlyList<System.Net.IPAddress>> CurrentServers { get; init; } = DnsBenchmark.CurrentServers;
-
-    /// <summary>An address in the home network: private IPv4 ranges, link-local or unique-local IPv6.</summary>
-    private static bool IsLocal(System.Net.IPAddress a)
-    {
-        if (a.IsIPv6LinkLocal || a.IsIPv6UniqueLocal || a.IsIPv6SiteLocal) return true;
-        if (a.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) return false;
-        var b = a.GetAddressBytes();
-        return b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168);
-    }
 
     private string? _fastestPresetId;
     [ObservableProperty] private string? _fastestText;

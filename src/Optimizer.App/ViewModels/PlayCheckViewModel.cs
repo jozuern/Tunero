@@ -358,6 +358,8 @@ public sealed partial class PlayCheckViewModel : ObservableObject
         try
         {
             await started.WaitAsync(ended);
+            // It can have failed before the window came to hear of the start: the reason on screen stays.
+            ended.ThrowIfCancellationRequested();
             for (var left = delay; left > 0; left--)
             {
                 ShowCountdown(left);

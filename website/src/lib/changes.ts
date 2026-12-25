@@ -109,7 +109,8 @@ export function changes(tweak: CatalogTweak, lang: Lang): Change[] {
       case 'nicProperty':
         return Object.entries({ ...(action.properties as object), ...(action.dwords as object) }).map(([name, value]) => ({ where: own.adapter, name, to: show(value), code: true }));
       case 'dns':
-        return [plain(own.dns, text(action, 'servers') === 'dhcp' ? own.automatic : text(action, 'servers').replace(/,/g, ', '))];
+      case 'dns6':
+        return [plain(action.type === 'dns' ? own.dns : own.dns6, text(action, 'servers') === 'dhcp' ? own.automatic : text(action, 'servers').replace(/,/g, ', '))];
       case 'dohAutoUpgrade':
         return [plain(label('target.doh'), `${onOff(action.autoUpgrade)}: ${show(action.servers)}`)];
       case 'accessibilityShortcut': {

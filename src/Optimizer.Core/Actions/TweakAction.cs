@@ -123,6 +123,7 @@ public enum EarlyRead
 [JsonDerivedType(typeof(PowerModeAction), "powerMode")]
 [JsonDerivedType(typeof(NicPropertyAction), "nicProperty")]
 [JsonDerivedType(typeof(DnsAction), "dns")]
+[JsonDerivedType(typeof(Dns6Action), "dns6")]
 [JsonDerivedType(typeof(AccessibilityShortcutAction), "accessibilityShortcut")]
 [JsonDerivedType(typeof(SystemParameterAction), "systemParameter")]
 [JsonDerivedType(typeof(DohAutoUpgradeAction), "dohAutoUpgrade")]

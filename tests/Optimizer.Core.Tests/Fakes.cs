@@ -310,6 +310,16 @@ internal sealed class FakeNetwork(SandboxRegistry registry) : INetworkManager
         RegistryValue.Write(registry, Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{interfaceGuid}", "NameServer", "string",
             servers is null ? "" : string.Join(",", servers));
 
+    /// <summary>Windows refuses new IPv6 servers (setting them back to automatic still works).</summary>
+    public bool RefuseIpv6 { get; set; }
+
+    public void SetDns6(string interfaceGuid, string[]? servers)
+    {
+        if (RefuseIpv6 && servers is not null) throw new InvalidOperationException("SetInterfaceDnsSettings returned 5");
+        RegistryValue.Write(registry, Hive.Machine, $@"SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters\Interfaces\{interfaceGuid}", "NameServer", "string",
+            servers is null ? "" : string.Join(",", servers));
+    }
+
     /// <summary>The DoH servers Windows knows; null = the list cannot be read.</summary>
     public Dictionary<string, bool>? Doh { get; set; } = [];
 
@@ -445,6 +455,9 @@ internal sealed class EngineFixture : IDisposable
     public BackupStore Store { get; }
     public Tweaks.TweakEngine Engine { get; }
 
+    /// <summary>The adapters of the fixture that use IPv6; none unless a test adds them.</summary>
+    public List<string> Ipv6Nics { get; } = [];
+
     private readonly IReadOnlyList<string> _nics;
     private readonly FakeMemoryAgent _memoryAgent;
 
@@ -481,6 +494,7 @@ internal sealed class EngineFixture : IDisposable
         SystemParameters = SystemParameters,
         ExportFolder = BackupRoot,
         NetworkInterfaceIds = nics ?? _nics,
+        Ipv6InterfaceIdsSource = () => Ipv6Nics,
         MayStartElevated = program => !UntrustedPrograms.Contains(program),
     };
 

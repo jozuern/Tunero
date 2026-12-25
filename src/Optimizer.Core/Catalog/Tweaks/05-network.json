@@ -114,6 +114,35 @@
       "sources": [
         "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-ipv6-in-windows"
       ]
+    },
+    {
+      "id": "network.linkedConnections",
+      "category": "Network",
+      "impact": {
+        "gaming": 0,
+        "basis": "situational",
+        "effect": [
+          "none"
+        ]
+      },
+      "risk": "moderate",
+      "preview": true,
+      "restart": true,
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "machine",
+          "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+          "name": "EnableLinkedConnections",
+          "kind": "dword",
+          "value": 1
+        }
+      ],
+      "sources": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/mapped-drives-not-available-from-elevated-command",
+        "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/ee844140(v=ws.10)",
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/cannot-copy-files-from-mapped-drive-to-local-directory"
+      ]
     }
   ]
 }

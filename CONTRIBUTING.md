@@ -50,6 +50,7 @@ starts the exe names the paths, and the app writes with administrator rights.
 | `--play-demo` | Performance page: "What limits my game?" with the result of a made-up recording (nothing is recorded, read or written) |
 | `--measure-demo` | Performance page: "Slow right now?" and the throttle check with made-up results (nothing is measured, loaded, saved or ended) |
 | `--laptop-demo` | with `--screenshot`, `--perf` or `--smoke`: the scan's result with a made-up older laptop in it (battery with four weeks of use, a month with faults, hard disk, little memory), for Health and System info on a PC without a battery |
+| `--connection-demo works\|router\|dns\|drives` | Tools, tab Network: a finished connection check of a made-up network (it works, the router is silent, the DNS servers do not answer), or two made-up network drives (nothing is asked, sent or connected) |
 | `--sensors on\|all` | switches the live sensor readings on (Performance page, read only) and waits for the first values; `all` also opens every component's full list |
 | `--activity-demo` | with `--sensors`: fixed programs in the cards' program lists and one demo drive card instead of this PC's processes (reads and ends nothing; the graphics adapters are this PC's) |
 | `--select-program <name>` | with `--sensors`: opens that program's details as a click on its row would, on a drive card first |
@@ -140,7 +141,7 @@ Where they apply, an entry also has `reason` (why it was skipped: `alreadySet`, 
 
 ```
 src/Optimizer.Core/   scanner, findings, engine, actions, backups, profiles, the catalog (tweaks in Catalog/Tweaks/*.json, other data in Catalog/Data/*.json), explanation pages (Catalog/Docs/{en,de}/*.md),
-                      the history of scans and changes (History/), debloat, cleanup, startup, services, apps, storage (disk tree, readers, treemap layout), Windows install media (Media/), live readings per program and what is slow right now (Activity/), the frame rate benchmark and "What limits my game?" (Measure/: PresentMon, its file, the statistics, the saved sets; the recorder, its readings and the verdict), the DNS benchmark (Network/), search, tools (storage analyzer actions, features, update repair, sensors), release check
+                      the history of scans and changes (History/), debloat, cleanup, startup, services, apps, storage (disk tree, readers, treemap layout), Windows install media (Media/), live readings per program and what is slow right now (Activity/), the frame rate benchmark and "What limits my game?" (Measure/: PresentMon, its file, the statistics, the saved sets; the recorder, its readings and the verdict), the connection check and the DNS benchmark (Network/), search, tools (storage analyzer actions, features, update repair, sensors), release check
 src/Optimizer.App/    WPF UI (WPF-UI 4.3, CommunityToolkit.Mvvm, Markdig): one page per area, shared change runner;
                       Licenses/ holds every license text that ships in the exe (licenses.json lists them)
 tests/                xUnit: rule tests with mocked hardware, engine tests in a registry sandbox, docs lint, read-only hardware checks (Category=Hardware)

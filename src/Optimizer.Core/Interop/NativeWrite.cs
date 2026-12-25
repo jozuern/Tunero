@@ -58,6 +58,24 @@ internal static partial class NativeWrite
     [DllImport("advapi32.dll", EntryPoint = "ChangeServiceConfig2W", SetLastError = true)]
     internal static extern bool ChangeServiceConfig2(IntPtr service, uint infoLevel, ref SERVICE_DELAYED_AUTO_START_INFO info);
 
+    // ---------- iphlpapi: DNS servers of an adapter ----------
+    internal const uint DnsInterfaceSettingsVersion1 = 1;
+    internal const ulong DnsSettingIpv6 = 0x0001, DnsSettingNameServer = 0x0002;
+
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct DNS_INTERFACE_SETTINGS
+    {
+        public uint Version;
+        public ulong Flags;
+        public IntPtr Domain, NameServer, SearchList;
+        public uint RegistrationEnabled, RegisterAdapterName, EnableLLMNR, QueryAdapterName;
+        public IntPtr ProfileNameServer;
+    }
+
+    // Takes the GUID by value (netioapi.h), unlike most functions of this file.
+    [LibraryImport("iphlpapi.dll")]
+    internal static partial uint SetInterfaceDnsSettings(Guid interfaceGuid, in DNS_INTERFACE_SETTINGS settings);
+
     // ---------- powrprof ----------
     [LibraryImport("powrprof.dll")]
     internal static partial uint PowerWriteACValueIndex(IntPtr rootPowerKey, in Guid schemeGuid, in Guid subGroupOfPowerSettingsGuid, in Guid powerSettingGuid, uint acValueIndex);

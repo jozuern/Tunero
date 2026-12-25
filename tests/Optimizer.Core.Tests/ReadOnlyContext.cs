@@ -109,6 +109,7 @@ internal static class ReadOnlyContext
     private sealed class Network(INetworkManager real) : INetworkManager
     {
         public void SetDns(string interfaceGuid, string[]? servers) => throw Refused($"DNS of {interfaceGuid}");
+        public void SetDns6(string interfaceGuid, string[]? servers) => throw Refused($"IPv6 DNS of {interfaceGuid}");
         public IReadOnlyDictionary<string, bool>? DohServers() => real.DohServers();
     }
 

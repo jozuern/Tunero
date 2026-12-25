@@ -95,7 +95,17 @@ public static class DnsBenchmark
         sorted.Count % 2 == 1 ? sorted[sorted.Count / 2] : (sorted[sorted.Count / 2 - 1] + sorted[sorted.Count / 2]) / 2;
 
     /// <summary>One query; returns the round-trip time in ms, or null on timeout, error or a mismatched answer.</summary>
-    public static async Task<double?> QueryAsync(IPAddress server, string domain, TimeSpan timeout, CancellationToken ct)
+    public static Task<double?> QueryAsync(IPAddress server, string domain, TimeSpan timeout, CancellationToken ct) =>
+        QueryAsync(server, domain, timeout, IsAnswerTo, ct);
+
+    /// <summary>
+    /// The server does its work: it answers with an address, or that there is no such name (a filter for ads says so for
+    /// some). A router whose own line is down answers "server failure", which does not count.
+    /// </summary>
+    public static async Task<bool> AnswersAsync(IPAddress server, string domain, TimeSpan timeout, CancellationToken ct) =>
+        await QueryAsync(server, domain, timeout, IsAnswerOrNoSuchName, ct) is not null;
+
+    private static async Task<double?> QueryAsync(IPAddress server, string domain, TimeSpan timeout, Func<byte[], ushort, bool> isAnswer, CancellationToken ct)
     {
         var id = (ushort)Random.Shared.Next(ushort.MaxValue);
         var packet = BuildQuery(id, domain);
@@ -109,7 +119,7 @@ public static class DnsBenchmark
             while (true)
             {
                 var reply = await udp.ReceiveAsync(cts.Token);
-                if (!reply.RemoteEndPoint.Address.Equals(server) || !IsAnswerTo(reply.Buffer, id)) continue;
+                if (!reply.RemoteEndPoint.Address.Equals(server) || !isAnswer(reply.Buffer, id)) continue;
                 return sw.Elapsed.TotalMilliseconds;
             }
         }
@@ -139,6 +149,12 @@ public static class DnsBenchmark
     }
 
     /// <summary>A response (QR bit) with our id and RCODE 0 (no error).</summary>
-    public static bool IsAnswerTo(byte[] reply, ushort id) =>
-        reply.Length >= 12 && reply[0] == (byte)(id >> 8) && reply[1] == (byte)id && (reply[2] & 0x80) != 0 && (reply[3] & 0x0F) == 0;
+    public static bool IsAnswerTo(byte[] reply, ushort id) => Rcode(reply, id) == 0;
+
+    /// <summary>The same, or RCODE 3: there is no such name.</summary>
+    internal static bool IsAnswerOrNoSuchName(byte[] reply, ushort id) => Rcode(reply, id) is 0 or 3;
+
+    /// <summary>The result code of a response (QR bit) with our id; null for any other packet.</summary>
+    private static int? Rcode(byte[] reply, ushort id) =>
+        reply.Length >= 12 && reply[0] == (byte)(id >> 8) && reply[1] == (byte)id && (reply[2] & 0x80) != 0 ? reply[3] & 0x0F : null;
 }

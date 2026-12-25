@@ -300,8 +300,9 @@ public class BenchmarkHealthTests
 
     /// <summary>
     /// A time limit and a Stop both end the whole process tree, not only the tool: a program the tool started (DismHost
-    /// for dism, an installer for winget) must not run on. The batch file starts a second cmd that would write a marker
-    /// after about three seconds; the run is ended after one. Only cmd.exe and ping to the loopback address run, in a temp folder.
+    /// for dism, an installer for winget) must not run on. The batch file starts a second cmd that writes a marker as soon as
+    /// another file is there; the test makes that file only after the run has ended, so a slow PC changes nothing. Only
+    /// cmd.exe and ping to the loopback address run, in a temp folder, and both end by themselves after 20 seconds.
     /// </summary>
     [Theory]
     [InlineData(true)]
@@ -315,9 +316,9 @@ public class BenchmarkHealthTests
             File.WriteAllText(batch, string.Join("\r\n",
                 "@echo off",
                 "cd /d \"%~dp0\"",
-                "start /b cmd /c \"ping -n 4 127.0.0.1 >nul & echo done>marker.txt\"",
+                "start /b cmd /c \"for /l %%i in (1,1,20) do @(if exist go.txt echo done>marker.txt) & ping -n 2 127.0.0.1 >nul\"",
                 "echo started",
-                "ping -n 30 127.0.0.1 >nul", ""));
+                "ping -n 20 127.0.0.1 >nul", ""));
             var lines = new Lines();
             using var stop = new CancellationTokenSource();
             if (!timeout) stop.CancelAfter(TimeSpan.FromSeconds(1));
@@ -328,9 +329,9 @@ public class BenchmarkHealthTests
             Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15), $"took {watch.Elapsed}");
             Assert.Contains("started", lines.All);
 
-            // Past the time the started cmd would have written its marker.
-            var rest = TimeSpan.FromSeconds(5) - watch.Elapsed;
-            if (rest > TimeSpan.Zero) await Task.Delay(rest);
+            // The started cmd looks every second.
+            File.WriteAllText(Path.Combine(folder, "go.txt"), "");
+            await Task.Delay(TimeSpan.FromSeconds(3));
             Assert.False(File.Exists(Path.Combine(folder, "marker.txt")), "a program the tool started kept running");
         }
         finally

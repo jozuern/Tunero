@@ -127,7 +127,58 @@
             <TabItem Header="{l:Tr Tools_TabNetwork}">
                 <ScrollViewer Style="{StaticResource EdgeTabScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
-                        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Quick_GroupNetwork}" Margin="0,0,0,4" />
+                        <!-- Where the connection breaks comes first: its result names the repair below that fits -->
+                        <ui:Card Padding="{StaticResource CardPadding}">
+                            <DockPanel>
+                                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="GlobeSearch24" FontSize="24" Width="24" Margin="0,0,14,0" VerticalAlignment="Top"
+                                               Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                <StackPanel>
+                                    <DockPanel>
+                                        <ui:Button DockPanel.Dock="Right" Content="{Binding Network.Connection.ButtonText}" MinWidth="96" VerticalAlignment="Top" Command="{Binding Network.Connection.ToggleCommand}" />
+                                        <StackPanel>
+                                            <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Net_Check}" />
+                                            <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Net_CheckHint}" Margin="0,4,16,0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Network.Connection.Status}" Margin="0,12,0,0" Visibility="{Binding Network.Connection.Status, Converter={StaticResource NullToVisibility}}" />
+                                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Network.Connection.Verdict}" TextWrapping="Wrap" Margin="0,12,0,0"
+                                                  Visibility="{Binding Network.Connection.Verdict, Converter={StaticResource NullToVisibility}}" />
+                                    <ui:TextBlock FontTypography="Body" Text="{Binding Network.Connection.Advice}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                  Visibility="{Binding Network.Connection.Advice, Converter={StaticResource NullToVisibility}}" />
+                                    <WrapPanel Margin="0,12,0,0" Visibility="{Binding Network.Connection.Rows.Count, Converter={StaticResource CountToVisibility}}">
+                                        <ui:Button Content="{Binding Network.Connection.NextText}" Appearance="Primary" Margin="0,0,8,0" Command="{Binding Network.Connection.NextCommand}"
+                                                   IsEnabled="{Binding Tools.IsWorking, Converter={StaticResource InverseBool}}"
+                                                   Visibility="{Binding Network.Connection.NextText, Converter={StaticResource NullToVisibility}}" />
+                                        <ui:Button Content="{l:Tr Bench_Copy}" Command="{Binding Network.Connection.CopyCommand}" />
+                                    </WrapPanel>
+                                    <v:ItemList ItemsSource="{Binding Network.Connection.Rows}" Visibility="{Binding Network.Connection.Rows.Count, Converter={StaticResource CountToVisibility}}" Margin="0,8,0,0" Grid.IsSharedSizeScope="True">
+                                        <v:ItemList.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="24" />
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="ConnectionPart" />
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="ConnectionState" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid Width="16" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0">
+                                                        <ui:SymbolIcon Symbol="CheckmarkCircle16" Filled="True" FontSize="16" Foreground="{DynamicResource SystemFillColorSuccessBrush}" Visibility="{Binding IsOk, Converter={StaticResource BoolToVisibility}}" />
+                                                        <ui:SymbolIcon Symbol="Info16" Filled="True" FontSize="16" Foreground="{DynamicResource SystemFillColorAttentionBrush}" Visibility="{Binding IsNote, Converter={StaticResource BoolToVisibility}}" />
+                                                        <ui:SymbolIcon Symbol="DismissCircle16" Filled="True" FontSize="16" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Visibility="{Binding IsProblem, Converter={StaticResource BoolToVisibility}}" />
+                                                        <ui:SymbolIcon Symbol="SubtractCircle16" FontSize="16" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Visibility="{Binding IsNotChecked, Converter={StaticResource BoolToVisibility}}" />
+                                                    </Grid>
+                                                    <ui:TextBlock Grid.Column="1" FontTypography="Body" Text="{Binding Name}" Margin="0,0,16,0" />
+                                                    <ui:TextBlock Grid.Column="2" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding StateName}" Margin="0,0,16,0" />
+                                                    <ui:TextBlock Grid.Column="3" FontTypography="Body" Text="{Binding Text}" TextWrapping="Wrap" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </v:ItemList.ItemTemplate>
+                                    </v:ItemList>
+                                </StackPanel>
+                            </DockPanel>
+                        </ui:Card>
+
+                        <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Quick_GroupNetwork}" />
                         <!-- The network fixes go from the gentlest (a cache flush) to the reset that needs a restart -->
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Quick_GroupNetworkHint}" Margin="0,0,0,8" />
                         <v:ItemList ItemsSource="{Binding Tools.QuickNetworkRows}" ItemTemplate="{StaticResource QuickFixRow}" />
@@ -147,6 +198,11 @@
                                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Net_DnsCustom}" Margin="0,4,0,0"
                                                   Visibility="{Binding Network.DnsIsCustom, Converter={StaticResource BoolToVisibility}}" />
                                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Net_DnsHint}" Margin="0,4,0,0" />
+                                    <!-- The servers beside the chosen ones that Windows still asks, in the color of a caution: the choice is not all of it -->
+                                    <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{Binding Network.OtherDnsText}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                                  Visibility="{Binding Network.OtherDnsText, Converter={StaticResource NullToVisibility}}" />
+                                    <ui:Button Content="{Binding Network.CompleteDnsText}" Margin="0,8,0,0" Command="{Binding Network.CompleteDnsCommand}" IsEnabled="{Binding CanChange, Source={x:Static s:ChangeGate.Instance}}"
+                                               Visibility="{Binding Network.CompleteDnsText, Converter={StaticResource NullToVisibility}}" />
                                 </StackPanel>
                             </ui:CardControl.Header>
                             <StackPanel Orientation="Horizontal">
@@ -198,6 +254,35 @@
                             </StackPanel>
                             </DockPanel>
                         </ui:Card>
+
+                        <!-- Network drives whose letters programs run as administrator miss: only on a PC that has some -->
+                        <StackPanel Visibility="{Binding Network.Drives.Count, Converter={StaticResource CountToVisibility}}">
+                            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Drives}" />
+                            <ui:Card Padding="{StaticResource CardPadding}">
+                                <DockPanel>
+                                    <ui:SymbolIcon DockPanel.Dock="Left" Symbol="FolderLink24" FontSize="24" Width="24" Margin="0,0,14,0" VerticalAlignment="Top"
+                                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                    <StackPanel>
+                                        <ui:TextBlock FontTypography="Body" Text="{Binding Network.DrivesText}" TextWrapping="Wrap" />
+                                        <v:ItemList ItemsSource="{Binding Network.Drives}" Margin="0,8,0,0">
+                                            <v:ItemList.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,4">
+                                                        <ui:Button DockPanel.Dock="Right" Content="{l:Tr Net_DrivesCopy}" Margin="16,0,0,0"
+                                                                   AutomationProperties.Name="{Binding CopyName}"
+                                                                   Command="{Binding DataContext.Network.CopyDrivePathCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                        <ui:TextBlock DockPanel.Dock="Left" FontTypography="BodyStrong" Text="{Binding Letter}" Width="32" VerticalAlignment="Center" />
+                                                        <TextBlock Style="{StaticResource Mono}" Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" VerticalAlignment="Center" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </v:ItemList.ItemTemplate>
+                                        </v:ItemList>
+                                        <ui:HyperlinkButton Content="{l:Tr Net_DrivesSetting}" Command="{Binding ShowTweakCommand}" CommandParameter="network.linkedConnections"
+                                                            Padding="0" Margin="0,8,0,0" HorizontalAlignment="Left" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </ui:Card>
+                        </StackPanel>
 
                         <!-- The other network settings are tweaks. The way there at the end, as in Windows Settings (a link does not
                              wrap, so in the DNS card a narrow window cut it off). -->

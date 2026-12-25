@@ -114,6 +114,69 @@ public sealed class NetworkDnsChoiceTests : IDisposable
         Assert.True(_fx.Services.Store.Exists(Preset("google").Id));
     }
 
+    private const string Interface6 = $@"SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters\Interfaces\{Nic}";
+
+    private string NameServer6 => RegistryValue.Read(_fx.Pc.Registry, Hive.Machine, Interface6, "NameServer").Data ?? "";
+
+    private async Task<NetworkViewModel> PageAsking(params string[] servers)
+    {
+        var page = new NetworkViewModel(_fx.Host, _fx.Services) { CurrentServers = () => servers.Select(System.Net.IPAddress.Parse).ToList() };
+        await page.EnsureLoadedAsync();
+        await SingleThread.Until(() => page.CurrentDns.Length > 0, "the servers in use");
+        return page;
+    }
+
+    /// <summary>
+    /// Cloudflare set by a version that knew only IPv4: still the choice, the card says that IPv6 lookups go to the router,
+    /// and one button adds the missing servers.
+    /// </summary>
+    [Fact]
+    public async Task APresetWithoutItsIpv6ServersSaysSoAndAddsThem()
+    {
+        _fx.Pc.Network.SetDns6(Nic, null);
+        _fx.Pc.Ipv6Nics.Add(Nic);
+        _fx.Pc.Network.SetDns(Nic, ["1.1.1.1", "1.0.0.1"]);
+        var page = await PageAsking("1.1.1.1", "1.0.0.1", "fe80::1");
+        Assert.Equal(Preset("cloudflare").Id, page.SelectedDns?.Item.Tweak.Id);
+        Assert.False(page.DnsIsCustom);
+        Assert.Equal(Loc.Instance.Format("Net_DnsOtherIpv6", Loc.Instance.Format("Net_DnsRouter", "fe80::1")), page.OtherDnsText);
+        Assert.Equal(Loc.Instance["Net_DnsAddIpv6"], page.CompleteDnsText);
+
+        await page.CompleteDnsCommand.ExecuteAsync(null);
+        Assert.Equal("2606:4700:4700::1111,2606:4700:4700::1001", NameServer6);
+        page = await PageAsking("1.1.1.1", "1.0.0.1", "2606:4700:4700::1111", "2606:4700:4700::1001");
+        Assert.Equal((null, null), (page.OtherDnsText, page.CompleteDnsText));
+    }
+
+    /// <summary>A preset that is all set, beside servers of a VPN: said, without a button, since Tunero leaves a VPN's servers alone.</summary>
+    [Fact]
+    public async Task ServersOfAnotherAdapterAreNamed()
+    {
+        _fx.Pc.Network.SetDns(Nic, ["1.1.1.1", "1.0.0.1"]);
+        var page = await PageAsking("1.1.1.1", "1.0.0.1", "203.0.113.53");
+        Assert.Equal((Loc.Instance.Format("Net_DnsOther", "203.0.113.53"), null), (page.OtherDnsText, page.CompleteDnsText));
+    }
+
+    /// <summary>
+    /// IPv4 servers set by hand while IPv6 is automatic, as on most PCs: that is not the choice "automatic", and choosing it
+    /// takes the servers back. Automatic itself has no other servers to warn about.
+    /// </summary>
+    [Fact]
+    public async Task ServersSetByHandAreNotAutomatic()
+    {
+        _fx.Pc.Network.SetDns6(Nic, null);
+        _fx.Pc.Ipv6Nics.Add(Nic);
+        _fx.Pc.Network.SetDns(Nic, ["192.0.2.53"]);
+        var page = await PageAsking("192.0.2.53");
+        Assert.Equal((null, true), (page.SelectedDns, page.DnsIsCustom));
+
+        await Choose(page, "automatic");
+        Assert.Equal(("", ""), (NameServer, NameServer6));
+        page = await PageAsking("192.168.1.1");
+        Assert.Equal(Preset("automatic").Id, page.SelectedDns?.Item.Tweak.Id);
+        Assert.Null(page.OtherDnsText);
+    }
+
     [Fact]
     public async Task ACancelledUndoAppliesNothing()
     {

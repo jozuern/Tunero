@@ -167,7 +167,8 @@ public class DeviceNetworkTests
         var shader = Assert.IsType<NvidiaDrsAction>(c.Get("nvidia.shaderCacheUnlimited")!.Actions.Single());
         Assert.Equal((Nvapi.SettingShaderCacheMaxSize, Nvapi.ShaderCacheUnlimited), (shader.SettingId, shader.Value!.Value));
         var dns = c.Get("network.dns.cloudflare")!;
-        Assert.Equal("{nic}", Assert.IsType<DnsAction>(dns.Actions.Single()).InterfaceGuid);
+        Assert.Equal("{nic}", Assert.IsType<DnsAction>(dns.Actions[0]).InterfaceGuid);
+        Assert.Equal("{nic}", Assert.IsType<Dns6Action>(dns.Actions[1]).InterfaceGuid);
         Assert.Contains("network.dns.google", dns.ConflictsWith);
         Assert.Equal(Risk.Expert, c.Get("network.interruptModerationOff")!.EffectiveRisk);
     }

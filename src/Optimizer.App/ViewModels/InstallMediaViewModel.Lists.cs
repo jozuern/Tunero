@@ -42,6 +42,7 @@ public sealed partial class InstallMediaViewModel
         if (_files is not null) ShowCatalog();
         OnPropertyChanged(nameof(ArchitectureNote));
         OnPropertyChanged(nameof(ProfileNote));
+        OnPropertyChanged(nameof(NetworkDriveHint));
         RelabelStages();
         if (_demo && _files is null) await CheckCatalogAsync();
         if (_demoStages is { } shown && !IsBuilding) DemoStages(shown.Failure, shown.ResumesAt);
@@ -56,6 +57,7 @@ public sealed partial class InstallMediaViewModel
         if (_files is not null) ShowCatalog();
         OnPropertyChanged(nameof(ArchitectureNote));
         OnPropertyChanged(nameof(ProfileNote));
+        OnPropertyChanged(nameof(NetworkDriveHint));
         RelabelStages();
         return Task.CompletedTask;
     }

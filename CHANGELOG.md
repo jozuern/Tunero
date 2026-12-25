@@ -55,6 +55,11 @@
 - **Command line:** `--status`, `--plan`, `--allow` and `--json` for scripts.
 - **Short lists on Changes** for finishing a new PC and for passing one on.
 - **What limits my game?** Tunero records while you play, up to 6 hours, and then says what set the pace (graphics card, processor, a frame limit, V-Sync), how often the game stuttered, and what happened at the same moments. Where it cannot tell, it says so.
+- **Check the internet connection** (Tools > Network): Tunero says where it breaks, from the adapter over the router to the names of websites, and offers the fix that fits.
+- **DNS presets set IPv6 servers too**, and one undo puts both back. The page says when lookups go to servers other than the ones shown.
+- **Network drives** are listed with their server path; as Preview, programs run as administrator can use them as well.
+- Changed
+- **Install media:** choosing an ISO says what to enter for a file on a network drive.
 
 ### Changed
 

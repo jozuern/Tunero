@@ -106,7 +106,7 @@ Add-LocalGroupMember -SID 'S-1-5-32-578' -Member ([Security.Principal.WindowsIde
 
 <!-- Generated from the tweak catalog by DocsConsistencyTests. Do not edit by hand. -->
 
-The tables below cover all 260 catalog tweaks. Preview tweaks are the risky ones; test each of them on its own.
+The tables below cover all 261 catalog tweaks. Preview tweaks are the risky ones; test each of them on its own.
 
 ## 2. Expert and boot-critical tweaks
 
@@ -137,6 +137,7 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `network.throttlingIndex` | Network throttling off (NetworkThrottlingIndex) | safe, preview | restart | registry |
 | `network.nagleOff` | Delayed TCP acknowledgements off (TcpAckFrequency) | moderate | restart | registry |
 | `network.preferIpv4` | Prefer IPv4 over IPv6 | safe | restart | registryBits |
+| `network.linkedConnections` | Network drives in programs run as administrator | moderate, preview | restart | registry |
 | `privacy.telemetryOff` | Telemetry to minimum | moderate | restart | registry, service, scheduledTask |
 | `visual.bestPerformance` | Visual effects: best performance | safe | sign out | registry, registryBinaryBits |
 | `explorer.driveLettersFirst` | Drive letters first | safe | sign out | registry |
@@ -212,12 +213,12 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `explorer.menuCastOff` | No "Cast to Device" in the right-click menu | safe |  | registry |
 | `explorer.menuShareOff` | No "Share" in the right-click menu | safe |  | registry |
 | `explorer.endTask` | "End task" in the taskbar menu | safe |  | registry |
-| `network.dns.cloudflare` | Public DNS servers | safe |  | dns |
-| `network.dns.google` | Public DNS servers | safe |  | dns |
-| `network.dns.quad9` | Public DNS servers | safe |  | dns |
-| `network.dns.opendns` | Public DNS servers | safe |  | dns |
-| `network.dns.adguard` | Public DNS servers | safe |  | dns |
-| `network.dns.automatic` | DNS servers: automatic (from the router) | safe |  | dns |
+| `network.dns.cloudflare` | Public DNS servers | safe |  | dns, dns6 |
+| `network.dns.google` | Public DNS servers | safe |  | dns, dns6 |
+| `network.dns.quad9` | Public DNS servers | safe |  | dns, dns6 |
+| `network.dns.opendns` | Public DNS servers | safe |  | dns, dns6 |
+| `network.dns.adguard` | Public DNS servers | safe |  | dns, dns6 |
+| `network.dns.automatic` | DNS servers: automatic (from the router) | safe |  | dns, dns6 |
 | `privacy.advertisingIdOff` | Advertising ID off | safe |  | registry |
 | `privacy.tailoredExperiencesOff` | Tailored experiences off | safe |  | registry |
 | `privacy.feedbackNotificationsOff` | Feedback requests off | safe |  | registry |
@@ -512,6 +513,11 @@ The generated tables above have no Result column. Write the result of a tweak te
 | DNS presets | Choose Cloudflare in the DNS servers list, check `Get-DnsClientServerAddress`; choose Google: Cloudflare is undone first (its own confirmation), then Google is applied; choose Automatic: DHCP or the old servers are back; cancel a dialog: the list shows the servers in use again | OK on 26H2 Pro, 2026-10-13, through `--apply` and `--undo-all` (Cloudflare set, then DHCP again; the change through WMI with time limits) |
 | DNS presets: adapter no longer connected | Two network adapters connected (add a second one to the VM), choose Cloudflare, then disconnect one in the VM settings (and in a second run remove it): undo on the Changes page succeeds, `Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{guid} NameServer` of that adapter is the old value (empty for DHCP), another preset can be chosen, and after connecting it again `Get-DnsClientServerAddress` shows its old servers. Also note what `SetDNSServerSearchOrder` returns for the disconnected one (84 expected) | |
 | DNS over HTTPS: undo of single servers | `network.dohAutoUpgrade` on, then `Set-DnsClientDohServerAddress -ServerAddress 8.8.8.8 -AutoUpgrade $false` and `Remove-DnsClientDohServerAddress -ServerAddress 9.9.9.9`: Undo succeeds and `Get-DnsClientDohServerAddress` shows the other servers as before the change | |
+| DNS presets: IPv6 | On a network with IPv6 (an address other than fe80 on the adapter; for example an external switch behind a router that offers it), choose Cloudflare: `Get-DnsClientServerAddress` shows its two IPv4 and its two IPv6 servers on the adapter, Settings > Ethernet shows both, a lookup works at once without a restart, and the line about other servers is gone. Undo: both lists are as before, `NameServer` below `Services\Tcpip6\Parameters\Interfaces\{guid}` as well (empty or missing for automatic), and the servers the router hands out are back within a few seconds. Again with IPv6 servers set by hand before: undo brings back exactly those. Again on a network without IPv6 and with IPv6 unticked in the adapter's properties: only the IPv4 servers are set. Choose Automatic with IPv6 servers set by hand: both lists are empty | |
+| DNS presets: IPv6, adapter no longer connected | As the row above, then disconnect the adapter in the VM settings (and in a second run remove it): undo succeeds, `NameServer` of that adapter below `Services\Tcpip6\Parameters\Interfaces` is the old value, and after connecting it again its servers are the old ones | |
+| DNS presets: backup of an older version | With Tunero 1.x choose Cloudflare, then start this version: the list shows Cloudflare, the page says that lookups over IPv6 still go to other servers, "Add the IPv6 servers" sets them after its confirmation, and one undo brings back both lists | |
+| Connection check | Opening the tab starts nothing. With a working connection: five lines with OK within a few seconds. Then break one thing at a time and check again, each time the page names that part and its button fits: adapter turned off (Network settings); a private switch without DHCP (no address, "Renew IP address"); a wrong gateway set by hand (the router does not answer); wrong DNS servers set by hand (another DNS server is offered); a rule of the firewall that blocks port 80 (pages do not open); a proxy that does not exist in Settings > Proxy (proxy settings); a network with a sign-in page, such as a hotel's or a guest network (sign-in page). Stop ends it at once. Copy: the text holds no public address of the PC | |
+| Network drives | As an administrator, connect a share as Z: in File Explorer ("Reconnect at sign-in"): Tools, tab Network lists Z: with its path, the page of the install media names the path below "Choose ISO", and the file dialog opens a file by that path. Turn on "Network drives in programs run as administrator", restart: an elevated `net use` lists Z:, the file dialog shows it, the hint below "Choose ISO" is gone. Undo and restart: Z: is missing there again | |
 | DNS benchmark | Runs, shows results, changes nothing | |
 | Tools | Winsock reset (restart needed), Explorer restart, DNS flush, Windows Update repair, SFC and DISM with live output; Stop during Repair the Windows image (DISM RestoreHealth, page or banner) ends it within seconds, the output ends with "Stopped.", and no `dism.exe` or `DismHost.exe` is left in Task Manager; a Check the Windows image (DISM ScanHealth) afterwards runs normally; while SFC or DISM runs, the quick fix buttons are disabled | Partly 2026-10-21 (26H2 Pro 26300.9711, PCO-Test, 1.4.35 to 1.4.39): Stop during DISM RestoreHealth ended dism.exe and DismHost.exe within 1 s (log: "stopped, process tree ended"); DNS flush and Winsock reset ran. ScanHealth afterwards waited behind Windows servicing (TiWorker busy since before the test) and finished outside the app: "No component store corruption detected" after 24 min. Explorer restart and Windows Update repair not run |
 | Health: the last 30 days | Turn the VM off hard (`Stop-VM -TurnOff`), start it, scan: Health > Stability lists the unexpected shutdown on its day with its time; install one update and apply one tweak: both stand on today as context, not as faults. Without administrator rights the page names every log it could not read, and "No faults" never stands alone then. On a Windows younger than 30 days the heading says "since" with the date of its first log | |

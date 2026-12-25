@@ -1,6 +1,7 @@
 using System.IO;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Media;
+using Optimizer.Core.Network;
 using Optimizer.Core.Platform;
 
 namespace Optimizer.App.Services;
@@ -12,7 +13,11 @@ public delegate Task<MediaBuildResult> MediaBuilder(MediaRequest request, IProgr
 /// What the page reads about this PC when it opens (off the UI thread, never at app start): its edition, whether it is
 /// ARM64, the signed-in user's name and region format, and their Downloads folder.
 /// </summary>
-public sealed record ThisPcFacts(string? Edition, bool Arm64, string? UserName, string? Region, string DownloadsFolder);
+public sealed record ThisPcFacts(string? Edition, bool Arm64, string? UserName, string? Region, string DownloadsFolder)
+{
+    /// <summary>The user's network drives whose letters this app cannot see, because it runs as administrator.</summary>
+    public IReadOnlyList<NetworkDrive> HiddenDrives { get; init; } = [];
+}
 
 /// <summary>What the install media page needs to know about this PC and this copy of Tunero. Tests pass their own.</summary>
 public sealed record InstallMediaSystem
@@ -101,7 +106,10 @@ public sealed record InstallMediaSystem
             var os = BuildInfo.Read();
             // The signed-in user's folders, not the elevated account's (over-the-shoulder elevation).
             return new ThisPcFacts(os.Edition, os.NativeArchitecture == CpuArchitecture.Arm64, services.SessionUserName(), MediaLocales.ThisPcRegion(),
-                services.SessionDownloadsFolder() ?? services.SessionDocumentsFolder() ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+                services.SessionDownloadsFolder() ?? services.SessionDocumentsFolder() ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))
+            {
+                HiddenDrives = DataPaths.ProcessIsElevated && !NetworkDrives.AreLinked(services.Context.Registry) ? NetworkDrives.Of(services.Context.Registry) : [],
+            };
         },
         Keyboard = MediaLocales.ThisPcKeyboard,
         ReadIso = new IsoReader().ReadInfoAsync,

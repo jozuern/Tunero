@@ -89,6 +89,8 @@ public class BackupFormatTests : IDisposable
             new NicPropertyAction { Properties = new(StringComparer.OrdinalIgnoreCase) { ["*EEE"] = "0" }, Dwords = new(StringComparer.OrdinalIgnoreCase) { ["PnPCapabilities"] = 24 } }),
         new("dns", fx => fx.Network.SetDns(DnsGuid, null),
             new DnsAction { InterfaceGuid = DnsGuid, Servers = "1.1.1.1,1.0.0.1" }),
+        new("dns6", fx => fx.Network.SetDns6(DnsGuid, ["fd00::1"]),
+            new Dns6Action { InterfaceGuid = DnsGuid, Servers = "2606:4700:4700::1111,2606:4700:4700::1001" }),
         new("accessibilityShortcut", _ => { },
             new AccessibilityShortcutAction { Feature = AccessibilityFeature.StickyKeys, Shortcut = false }),
         new("systemParameter", _ => { },
@@ -362,7 +364,7 @@ public class BackupFormatTests : IDisposable
         var types = typeof(TweakAction).GetCustomAttributes(typeof(System.Text.Json.Serialization.JsonDerivedTypeAttribute), false)
             .Cast<System.Text.Json.Serialization.JsonDerivedTypeAttribute>().Select(a => (string)a.TypeDiscriminator!).Order(StringComparer.Ordinal);
         Assert.Equal(
-            ["accessibilityShortcut", "bcd", "displayMode", "dns", "dohAutoUpgrade", "hibernation", "memoryCompression", "nicProperty", "nvidiaDrs",
+            ["accessibilityShortcut", "bcd", "displayMode", "dns", "dns6", "dohAutoUpgrade", "hibernation", "memoryCompression", "nicProperty", "nvidiaDrs",
              "optionalCapability", "optionalFeature", "ownTask", "powerMode", "powerScheme", "powerSetting", "registry", "registryBinaryBits", "registryBits",
              "registryKey", "registryToken", "reservedStorage", "scheduledTask", "scheduledTaskDelete", "service", "startupApproved", "startupFileDelete", "systemParameter"],
             types);

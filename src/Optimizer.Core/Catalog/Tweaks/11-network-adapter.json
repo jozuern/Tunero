@@ -104,6 +104,11 @@
           "type": "dns",
           "interfaceGuid": "{nic}",
           "servers": "1.1.1.1,1.0.0.1"
+        },
+        {
+          "type": "dns6",
+          "interfaceGuid": "{nic}",
+          "servers": "2606:4700:4700::1111,2606:4700:4700::1001"
         }
       ],
       "conflictsWith": [
@@ -115,7 +120,8 @@
       ],
       "sources": [
         "https://developers.cloudflare.com/1.1.1.1/ip-addresses/",
-        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration"
+        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration",
+        "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings"
       ]
     },
     {
@@ -137,6 +143,11 @@
           "type": "dns",
           "interfaceGuid": "{nic}",
           "servers": "8.8.8.8,8.8.4.4"
+        },
+        {
+          "type": "dns6",
+          "interfaceGuid": "{nic}",
+          "servers": "2001:4860:4860::8888,2001:4860:4860::8844"
         }
       ],
       "conflictsWith": [
@@ -148,7 +159,8 @@
       ],
       "sources": [
         "https://developers.google.com/speed/public-dns/docs/using",
-        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration"
+        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration",
+        "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings"
       ]
     },
     {
@@ -170,6 +182,11 @@
           "type": "dns",
           "interfaceGuid": "{nic}",
           "servers": "9.9.9.9,149.112.112.112"
+        },
+        {
+          "type": "dns6",
+          "interfaceGuid": "{nic}",
+          "servers": "2620:fe::fe,2620:fe::9"
         }
       ],
       "conflictsWith": [
@@ -181,7 +198,8 @@
       ],
       "sources": [
         "https://www.quad9.net/service/service-addresses-and-features/",
-        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration"
+        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration",
+        "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings"
       ]
     },
     {
@@ -190,7 +208,6 @@
       "subject": "OpenDNS",
       "category": "Network",
       "canAffect": [ "network" ],
-      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -199,12 +216,17 @@
         ]
       },
       "risk": "safe",
-      "proof": [ "docs/vm-test-results-2026-10-11.md in git 60c3a93^: Settings > Ethernet showed \"DNS server assignment\" Manual with 208.67.222.222 after apply and Automatic (DHCP) after undo" ],
+      "proof": [ "docs/vm-test-results-2026-10-11.md in git 60c3a93^, IPv4 servers only: Settings > Ethernet showed \"DNS server assignment\" Manual with 208.67.222.222 after apply and Automatic (DHCP) after undo" ],
       "actions": [
         {
           "type": "dns",
           "interfaceGuid": "{nic}",
           "servers": "208.67.222.222,208.67.220.220"
+        },
+        {
+          "type": "dns6",
+          "interfaceGuid": "{nic}",
+          "servers": "2620:119:35::35,2620:119:53::53"
         }
       ],
       "conflictsWith": [
@@ -216,7 +238,9 @@
       ],
       "sources": [
         "https://www.opendns.com/setupguide/",
-        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration"
+        "https://umbrella.cisco.com/ipv6",
+        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration",
+        "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings"
       ]
     },
     {
@@ -225,7 +249,6 @@
       "subject": "AdGuard DNS",
       "category": "Network",
       "canAffect": [ "network", "websites" ],
-      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -234,12 +257,17 @@
         ]
       },
       "risk": "safe",
-      "proof": [ "docs/vm-test-results-2026-10-11.md in git 60c3a93^: Settings > Ethernet showed \"DNS server assignment\" Manual with 94.140.14.14 after apply and Automatic (DHCP) after undo" ],
+      "proof": [ "docs/vm-test-results-2026-10-11.md in git 60c3a93^, IPv4 servers only: Settings > Ethernet showed \"DNS server assignment\" Manual with 94.140.14.14 after apply and Automatic (DHCP) after undo" ],
       "actions": [
         {
           "type": "dns",
           "interfaceGuid": "{nic}",
           "servers": "94.140.14.14,94.140.15.15"
+        },
+        {
+          "type": "dns6",
+          "interfaceGuid": "{nic}",
+          "servers": "2a10:50c0::ad1:ff,2a10:50c0::ad2:ff"
         }
       ],
       "conflictsWith": [
@@ -251,13 +279,13 @@
       ],
       "sources": [
         "https://adguard-dns.io/en/public-dns.html",
-        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration"
+        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration",
+        "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings"
       ]
     },
     {
       "id": "network.dns.automatic",
       "category": "Network",
-      "provenOn": { "build": 26300, "revision": 9550, "date": "2026-10-11" },
       "impact": {
         "gaming": 0,
         "basis": "situational",
@@ -266,10 +294,15 @@
         ]
       },
       "risk": "safe",
-      "proof": [ "docs/vm-test-results-2026-10-11.md in git 60c3a93^: from manual DNS servers (8.8.8.8), Settings > Ethernet showed \"DNS server assignment\" Automatic (DHCP) after apply and Manual with 8.8.8.8 again after undo" ],
+      "proof": [ "docs/vm-test-results-2026-10-11.md in git 60c3a93^, IPv4 servers only: from manual DNS servers (8.8.8.8), Settings > Ethernet showed \"DNS server assignment\" Automatic (DHCP) after apply and Manual with 8.8.8.8 again after undo" ],
       "actions": [
         {
           "type": "dns",
+          "interfaceGuid": "{nic}",
+          "servers": "dhcp"
+        },
+        {
+          "type": "dns6",
           "interfaceGuid": "{nic}",
           "servers": "dhcp"
         }
@@ -282,7 +315,8 @@
         "network.dns.adguard"
       ],
       "sources": [
-        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration"
+        "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/setdnsserversearchorder-method-in-class-win32-networkadapterconfiguration",
+        "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings"
       ]
     }
   ]
