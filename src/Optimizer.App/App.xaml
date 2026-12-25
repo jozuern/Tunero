@@ -26,6 +26,7 @@
             <v:AllTrueConverter x:Key="AllTrue" />
             <v:PageWidthConverter x:Key="PageWidth" />
             <v:EdgeMarginConverter x:Key="EdgeMargin" />
+            <v:EdgeMarginConverter x:Key="EdgeSide" ToBottom="False" />
             <v:SameItemConverter x:Key="SameItem" />
 
             <!-- Info bars whose message screen readers hear (NoteBar.cs). Implicit styles are found by the element's own

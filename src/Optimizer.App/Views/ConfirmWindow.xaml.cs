@@ -16,8 +16,10 @@ public partial class ConfirmWindow : FluentWindow
     /// so). A list of choices (the review before a build) has no "now" values: the new value then takes the room of both
     /// columns.
     /// </summary>
-    private sealed record Row(string Target, string Before, string After, bool Unchanged, bool ListOnly = false)
+    /// <param name="Kept">A setting the change takes along: After is its value, in the same type as Before, and not the words "Already set".</param>
+    private sealed record Row(string Target, string Before, string After, bool Unchanged, bool ListOnly = false, bool Kept = false)
     {
+        public bool SaysAlreadySet => Unchanged && !Kept;
         public int AfterColumn => ListOnly ? 1 : 2;
         public int AfterSpan => ListOnly ? 2 : 1;
     }
@@ -58,7 +60,7 @@ public partial class ConfirmWindow : FluentWindow
         // that it stays is what the line is for.
         var rows = request.Changes
             .Select(c => c.Kept
-                ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), true)
+                ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), true, Kept: true)
                 : IsUnchanged(c)
                 ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Loc.Instance["Confirm_AlreadySet"], true)
                 : new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), false))

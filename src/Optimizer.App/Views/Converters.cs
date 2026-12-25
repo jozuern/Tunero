@@ -178,6 +178,9 @@ public sealed class EdgeMarginConverter : IValueConverter
     /// <summary>The content width the margin is measured beside (<see cref="PageWidthConverter.Limit"/> of the same page).</summary>
     public double Limit { get; set; } = PageWidthConverter.Max;
 
+    /// <summary>False for a part with more of the page below it: only its right edge goes out.</summary>
+    public bool ToBottom { get; set; } = true;
+
     /// <param name="parameter">The top margin, as a string ("8" under a tab bar).</param>
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
@@ -185,7 +188,7 @@ public sealed class EdgeMarginConverter : IValueConverter
         var extra = value is double w && w > PageWidthConverter.Padding
             ? w - PageLeft - Math.Min(Limit, w - PageWidthConverter.Padding)
             : 16;
-        return new Thickness(0, top, -extra, -PageBottom);
+        return new Thickness(0, top, -extra, ToBottom ? -PageBottom : 0);
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();

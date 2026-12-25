@@ -114,6 +114,7 @@
 - **Undo** of Auto HDR and three more tweaks leaves no empty registry keys.
 - **System Protection:** turning it on keeps a larger limit for restore points.
 - **An open window rests:** after you opened a page a second time, a hidden loading ring kept Tunero drawing at the full speed of your screen. An untouched window now uses next to no processor time.
+- **Installed programs:** the scroll bar no longer covers the button in the first row while programs are being uninstalled.
 
 ## 1.8.5
 

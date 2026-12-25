@@ -258,8 +258,10 @@
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                    <StackPanel>
+                    <!-- Its scroll bar at the page's right edge, not over the button in the first row -->
+                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"
+                                  Margin="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EdgeSide}}">
+                    <StackPanel HorizontalAlignment="Left" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageWidth}}">
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Programs_Hint}" TextWrapping="Wrap" Margin="0,0,0,8" />
                         <DockPanel Margin="0,0,0,8">
                             <!-- Program Files folders of programs uninstalled long ago: listed under Left behind for review -->
