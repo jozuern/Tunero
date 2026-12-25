@@ -409,7 +409,8 @@ public class ResultPagesTests
         Assert.Equal((FindingStatus.Info, "baseline"), (f.Status, f.Variant));
         Assert.Contains("Missing on this PC: **UEFI boot, Secure Boot**", en, StringComparison.Ordinal);
         Assert.True(en.IndexOf("back up your files now", StringComparison.Ordinal) is >= 0 and var backup && backup < en.IndexOf("mbr2gpt", StringComparison.Ordinal));
-        Assert.DoesNotContain("disable **CSM**", en, StringComparison.Ordinal);
+        // Turning CSM off before the drive is converted would keep Windows from starting.
+        Assert.InRange(en.IndexOf("disable **CSM**", StringComparison.Ordinal), en.IndexOf("mbr2gpt /convert", StringComparison.Ordinal), en.Length);
         Assert.Equal(FixRisk.Data, C.Guide.For(f)!.Risk);
     }
 

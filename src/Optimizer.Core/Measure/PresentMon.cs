@@ -88,6 +88,7 @@ public static class PresentMon
     {
         if (!IsSafeProcessName(request.Program)) throw new ArgumentException($"invalid process name {request.Program}");
         Directory.CreateDirectory(outputFolder);
+        DeleteLeftovers(outputFolder);
         var csv = FileFor(outputFolder, request.Program);
         try
         {

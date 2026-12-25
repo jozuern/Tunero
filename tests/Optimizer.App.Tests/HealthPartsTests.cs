@@ -145,6 +145,18 @@ public sealed class HealthPartsTests
         Assert.Contains("Could not be read: Program crashed", limits, StringComparison.Ordinal);
     });
 
+    /// <summary>The programs' log can go back less far than the other one: "no crashes" is then said of a shorter time.</summary>
+    [Theory]
+    [InlineData("en", "only goes back to December 18")]
+    [InlineData("de", "nur bis zum 18. Dezember zurück")]
+    public void AShortProgramsLogSaysSo(string language, string since) => In(language, () =>
+    {
+        var extras = Laptop().Extras!;
+        extras = extras with { Stability = extras.Stability! with { ProgramLogFrom = Now.AddDays(-5) } };
+        var limits = TimelineText.Limits(StabilityTimeline.Build(extras)!, extras.Stability, Now.ToLocalTime());
+        Assert.Contains(since, limits, StringComparison.Ordinal);
+    });
+
     [Fact]
     public void AMonthWithManyDaysShowsTheNewestFirst()
     {

@@ -75,8 +75,8 @@ internal static class PlayCheckText
     {
         PlayFinding.TooShort => T("Play_TooShort", Math.Floor(line.Seconds), PlayVerdict.MinSeconds),
         PlayFinding.VSync or PlayFinding.FrameCap or PlayFinding.Steady => T($"Play_{line.Kind}", Number(line.Value), Percent(line.Share)),
-        PlayFinding.Changing => T("Play_Changing", string.Join(", ", line.With.Select(l => T($"Play_Part{l.Kind}", Percent(l.Share))))),
-        PlayFinding.GraphicsCard or PlayFinding.NotGraphicsCard or PlayFinding.GraphicsHeld or PlayFinding.Behind => T($"Play_{line.Kind}", Percent(line.Share)),
+        PlayFinding.Changing => T("Play_Changing", string.Join(", ", line.With.Select(Part))),
+        PlayFinding.GraphicsCard or PlayFinding.NotGraphicsCard or PlayFinding.GraphicsHeld or PlayFinding.Behind or PlayFinding.LeftOut or PlayFinding.PartlyRead or PlayFinding.OnBattery => T($"Play_{line.Kind}", Percent(line.Share)),
         PlayFinding.GraphicsHeat or PlayFinding.ProcessorHeld => T($"Play_{line.Kind}", Percent(line.Share), Number(line.Value)),
         PlayFinding.GraphicsMemoryFull or PlayFinding.MemoryFull or PlayFinding.CommitFull => T($"Play_{line.Kind}", Percent(line.Share), Bytes(line.Value), Bytes(line.Total)),
         PlayFinding.ProcessorFull => T("Play_ProcessorFull", Number(line.Value)),
@@ -85,11 +85,15 @@ internal static class PlayCheckText
         PlayFinding.MostlyAtStart => T("Play_MostlyAtStart", line.Count, line.Of),
         PlayFinding.TooFewMoments => line.Count == 1 ? T("Play_TooFewMomentsOne", line.Of) : T("Play_TooFewMoments", line.Count, line.Of),
         PlayFinding.Unexplained => line.Count == line.Of ? T("Play_UnexplainedAll") : line.Count == 1 ? T("Play_UnexplainedOne", line.Of) : T("Play_Unexplained", line.Count, line.Of),
+        PlayFinding.PerhapsChance or PlayFinding.UnreadMoments => line.Count == 1 ? T($"Play_{line.Kind}One", line.Of) : T($"Play_{line.Kind}", line.Count, line.Of),
         PlayFinding.Drop => T("Play_Drop", line.At is { } at ? DateText.Clock(at.ToLocalTime()) : "", Number(line.Value), Length(line.Seconds), Number(line.Total)) + " "
             + (line.With.Count == 0 ? T("Play_DropAlone") : T("Play_DropWith", string.Join(", ", line.With.Select(Clause)))),
         PlayFinding.MoreDrops => line.Count == 1 ? T("Play_MoreDropsOne") : T("Play_MoreDrops", line.Count),
         _ => T($"Play_{line.Kind}"),
     };
+
+    /// <summary>"graphics card 35 %"; a frame limit with its frame rate, because there can be two.</summary>
+    private static string Part(PlayLine line) => line is { Kind: PlayFinding.FrameCap, Value: > 0 } ? T("Play_PartFrameCapAt", Number(line.Value), Percent(line.Share)) : T($"Play_Part{line.Kind}", Percent(line.Share));
 
     private static string Rate(double perTenMinutes) => T(perTenMinutes < 1 ? "{0:0.#}" : "{0:0}", perTenMinutes);
 
@@ -134,7 +138,6 @@ internal static class PlayCheckText
     internal static string? Check(PlayFinding kind) => kind switch
     {
         PlayFinding.VSync or PlayFinding.FrameCap => "F1.refresh",
-        PlayFinding.NotGraphicsCard => "A.xmp",
         PlayFinding.GraphicsMemoryFull => "A.videoMemory",
         PlayFinding.GraphicsHeat or PlayFinding.GraphicsHeld or PlayFinding.ProcessorHeld => "F23.throttling",
         PlayFinding.ProcessorFull or PlayFinding.OtherPrograms or PlayFinding.BusyProgram => "F11.backgroundCpu",

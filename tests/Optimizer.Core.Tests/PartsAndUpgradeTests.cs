@@ -90,6 +90,10 @@ public class PartsAndUpgradeTests
         Assert.Null(UpgradeAnswer.For(Pc(DiskMedia.Ssd, 16), asked: false));
         Assert.Equal(UpgradeVerdict.NotTheParts, UpgradeAnswer.For(Pc(DiskMedia.Ssd, 16), asked: true)!.Verdict);
         Assert.Null(UpgradeAnswer.For(Pc(DiskMedia.Unspecified, 16), asked: true));
+        // "Drive and memory are fine" is also what an old processor's answer begins with.
+        Assert.Null(UpgradeAnswer.For(Pc(DiskMedia.Unspecified, 16, "Intel(R) Core(TM) i5-6500 CPU @ 3.20GHz"), asked: true));
+        // Little memory that is soldered in is known, whatever the drive is.
+        Assert.Equal(UpgradeVerdict.NotEnough, UpgradeAnswer.For(Pc(DiskMedia.Unspecified, 8, type: "LPDDR5", form: 0), asked: true)!.Verdict);
         Assert.Null(UpgradeAnswer.For(new HardwareProfile { Os = TestData.Os() }, asked: true));
         var failing = UpgradeAnswer.For(Pc(DiskMedia.Ssd, 16, failing: true), asked: true)!;
         Assert.Equal((true, UpgradePart.Drive), (failing.DriveFails, Assert.Single(failing.Steps)));

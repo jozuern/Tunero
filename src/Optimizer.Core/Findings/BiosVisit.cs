@@ -56,7 +56,7 @@ public sealed record BiosVisit(IReadOnlyList<BiosVisitLine> Lines, IReadOnlyList
     {
         var wanted = open.SelectMany(f => Of(f, catalog.Guide).Select(setting => (Setting: setting, Finding: f))).ToList();
         if (wanted.Count == 0) return None;
-        var mbr = profile.Firmware?.SystemDiskPartitionStyle == PartitionStyle.Mbr;
+        var mbr = profile.Firmware?.StartsFromMbr == true;
         var lines = new List<BiosVisitLine>();
         var later = new List<string>();
         foreach (var setting in Settings)
@@ -88,9 +88,10 @@ public sealed record BiosVisit(IReadOnlyList<BiosVisitLine> Lines, IReadOnlyList
             ? new BiosMenu { Path = own, Verified = !asked.Any(f => IsSet(f, "menuUnverified")) }
             : setting is "xmp" or "rebar" ? null : CommonParams.Menu(profile, catalog, setting);
 
-    /// <summary>The memory clock has another name and rule on each socket.</summary>
+    /// <summary>The memory clock has another name and rule on each socket, and most laptops have no memory profile at all.</summary>
     private static string LookKey(string setting, List<Finding> asked) =>
-        $"bios.{setting}.look" + (setting == "memoryClock" && asked.Any(f => IsSet(f, "am4")) ? ".am4" : "");
+        $"bios.{setting}.look" + (setting == "memoryClock" && asked.Any(f => IsSet(f, "am4")) ? ".am4"
+            : setting == "xmp" && asked.Any(f => f.Variant == "laptop") ? ".laptop" : "");
 
     /// <summary>
     /// The list as plain text, to take along: the app is not there in the BIOS. Names the board, the settings and the notes

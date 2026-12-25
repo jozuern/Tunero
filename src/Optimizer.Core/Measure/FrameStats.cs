@@ -51,6 +51,9 @@ public sealed record FrameStats(int Frames, double Seconds, double AverageFps, d
     /// <summary>Share of the recording during which another program was in front (0 to 1); null when nobody looked.</summary>
     public double? BehindShare { get; init; }
 
+    /// <summary>Share of the recording that is not in these numbers (0 to 1), because the game then drew into another swap chain.</summary>
+    public double LeftOutShare { get; init; }
+
     /// <summary>Windows dropped some of the trace's events: frames can be missing.</summary>
     public bool LostEvents { get; init; }
 
@@ -162,6 +165,7 @@ public static class FrameAnalysis
             LatencySource = source,
             Limit = limit,
             LimitFps = limitFps,
+            LeftOutShare = capture.LeftOutMs / (capture.LeftOutMs + total),
         };
     }
 
@@ -175,7 +179,7 @@ public static class FrameAnalysis
     private static IEnumerable<(double? Time, double Ms)> Timeline(IReadOnlyList<FrameSample> own, bool generatedBetween)
     {
         if (!generatedBetween || own.Any(f => f.Time is null)) return own.Where(f => f.BetweenPresents > 0).Select(f => (f.Time, f.BetweenPresents));
-        return own.Zip(own.Skip(1), (before, frame) => (frame.Time, Ms: frame.Time!.Value - before.Time!.Value)).Where(f => f.Ms is > 0 and < 5000);
+        return own.Zip(own.Skip(1)).Where(f => !f.Second.StartsChain).Select(f => (f.Second.Time, Ms: f.Second.Time!.Value - f.First.Time!.Value)).Where(f => f.Ms is > 0 and < 5000);
     }
 
     /// <summary>The frames the game made itself, each with the moment it was handed over and the time it took. Without those of a file that has no clock.</summary>

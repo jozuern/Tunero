@@ -55,7 +55,13 @@ public sealed record ThrottleResult(
     /// <summary>Fewer seconds than this say nothing.</summary>
     public const int MinSamples = 10;
 
-    public bool CpuJudged => CpuBusyShare > MinBusyShare;
+    /// <summary>
+    /// False when Windows did not say whether the processor was limited: unknown, not "not limited". A result of an earlier
+    /// version shows it by the lowest limit that is missing although the processor was busy.
+    /// </summary>
+    public bool CpuKnown => !CpuUnread && (CpuLowestLimit is not null || CpuBusyShare <= MinBusyShare);
+
+    public bool CpuJudged => CpuKnown && CpuBusyShare > MinBusyShare;
     public bool CpuThrottled => CpuJudged && CpuLimitedShare > Significant;
     public bool GpuThermal => GpuReasonShare.TryGetValue(ThrottleReason.Thermal, out var t) && t > Significant;
     public bool GpuPower => GpuReasonShare.TryGetValue(ThrottleReason.PowerLimit, out var p) && p > Significant;
@@ -103,10 +109,34 @@ public sealed record ThrottleResult(
     /// <summary>The load ended early because the processor had reached its limit temperature (<see cref="ProcessorHeat.AtLimit"/>).</summary>
     public bool StoppedAtLimit { get; init; }
 
+    /// <summary>Ended before its time by the user, or because the PC slept: the readings are true, but there are fewer than were asked for.</summary>
+    public bool StoppedEarly { get; init; }
+
+    /// <summary>How long the check took. A reading can take more than its second, so there can be fewer of them.</summary>
+    public int? Seconds { get; init; }
+
+    /// <summary>In most of the time Windows gave no value for how busy the processor was or whether it was limited (a counter that is not there).</summary>
+    public bool CpuUnread { get; init; }
+
+    /// <summary>Something held the PC back. A cooling test says nothing about the graphics card, whatever the card reported meanwhile.</summary>
+    public bool FoundSomething => CpuThrottled || SupplyTooWeak || !OwnLoad && (GpuThermal || GpuSlowdown);
+
+    /// <summary>
+    /// A scan can go by it. Not by a cooling test that was stopped, which says nothing about the cooler, and not by one that
+    /// ended at the limit temperature as if it had passed: both show on the Performance page only.
+    /// </summary>
+    public bool CountsForScan => Samples >= MinSamples && (!OwnLoad || !StoppedEarly && (!StoppedAtLimit || CpuThrottled));
+
     /// <summary>"% Processor Performance" (100 is the base clock) in the first and the last seconds of Tunero's own load.</summary>
     public double? CpuSpeedStart { get; init; }
 
     public double? CpuSpeedEnd { get; init; }
+
+    /// <summary>NVML answers during a cooling test too, about a card that has nothing to do: those values say nothing.</summary>
+    public ThrottleResult WithoutGraphics() => this with
+    {
+        GpuReasonShare = new Dictionary<string, double>(), GpuMaxTempC = null, GpuLinks = null, GpuPowerLimitW = null, GpuPowerW = null,
+    };
 
     /// <summary>
     /// A cooling test says nothing about the graphics card. Its part comes from the last check with a game, when there is one.
@@ -154,7 +184,8 @@ public sealed class ThrottleMonitor : IThrottleSampler
     {
         // Only samples where the processor was busy say something about throttling under load.
         var busy = samples.Where(s => s.CpuUtility is > 50).ToList();
-        var limited = busy.Count(s => s.CpuPerformanceLimit is < 99.5);
+        // A missing value is neither limited nor free: the share counts only the samples that have one.
+        var limits = busy.Select(s => s.CpuPerformanceLimit).OfType<double>().ToList();
         var reasons = new Dictionary<string, double>();
         var gpuSamples = samples.Where(s => s.Gpus.Count > 0).ToList();
         foreach (var reason in ThrottleReason.All)
@@ -172,12 +203,13 @@ public sealed class ThrottleMonitor : IThrottleSampler
         return new ThrottleResult(
             DateTimeOffset.Now,
             samples.Count,
-            busy.Count == 0 ? 0 : (double)limited / busy.Count,
-            busy.Select(s => s.CpuPerformanceLimit).Where(v => v is not null).Min(),
+            limits.Count == 0 ? 0 : (double)limits.Count(l => l < 99.5) / limits.Count,
+            limits.Count == 0 ? null : limits.Min(),
             samples.Count == 0 ? 0 : (double)busy.Count / samples.Count,
             reasons,
             gpuSamples.SelectMany(s => s.Gpus).Select(g => (int?)g.TempC).Max())
         {
+            CpuUnread = samples.Count(s => s is { CpuUtility: not null, CpuPerformanceLimit: not null }) * 2 < samples.Count,
             GpuLinks = busyGpus.Where(g => g.Any(x => x.PcieGen is not null))
                 .Select(g => new GpuLinkUnderLoad(g.Key, g.Max(x => (int?)x.PcieGen)!.Value, g.Max(x => (int?)x.PcieWidth), g.Max(x => (int?)x.PcieMaxGen))).ToList(),
             GpuPowerLimitW = Median(main?.Select(g => g.PowerLimitW)),

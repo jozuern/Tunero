@@ -133,6 +133,10 @@
 - **Cleanup** counts the Recycle Bin again when you open the page and before it asks, so the question names what is in it now.
 - **`--apply` and `--apply-recommended`** end with their own exit code (12) while a search for a cause runs, before anything is saved or removed.
 - **Installed programs:** Refresh forgets a crashed uninstaller, since the program can be repaired by now.
+- **Secure Boot and Resizable BAR:** on a PC that starts without UEFI the steps always say to convert the drive first, or Windows would not start any more.
+- **Throttle check:** where Windows does not report the processor's limit, the result says so instead of "no throttling".
+- **Memory and Resizable BAR checks:** ready-made PCs and laptops no longer get the BIOS menu path of a retail board.
+- **Benchmark:** closing Tunero during a run ends the recording and leaves no file behind.
 
 ## 1.8.5
 

@@ -96,6 +96,9 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     /// <summary>Where the runs are saved per game; tests use a temp folder.</summary>
     internal string BenchFolder { get; init; } = BenchmarkStore.DefaultFolder;
 
+    /// <summary>Stops the trace session at once, for the end of the app.</summary>
+    internal Action StopSession { get; init; } = PresentMon.StopSession;
+
     /// <summary>Captures one run; tests set a fake, the app runs PresentMon.</summary>
     internal Func<CaptureRequest, CancellationToken, Task<FrameStats?>>? CaptureRun { get; set; }
 
@@ -459,6 +462,15 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     public void PageShown(bool shown)
     {
         if (!shown) Disarm();
+    }
+
+    /// <summary>At exit: the key goes back, and a run ends with its trace session, or PresentMon would record on for nobody.</summary>
+    public void Close()
+    {
+        Disarm();
+        if (!IsCapturing) return;
+        _captureCancel?.Cancel();
+        StopSession();
     }
 
     [RelayCommand]

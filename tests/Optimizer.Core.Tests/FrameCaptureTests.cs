@@ -92,6 +92,38 @@ public class FrameCaptureTests
     }
 
     /// <summary>
+    /// A game makes its swap chain again when the resolution changes: the parts follow each other and are one recording. What
+    /// runs beside them (an overlay) or belongs to another program of that name is not in it, and the time only they cover is known.
+    /// </summary>
+    [Fact]
+    public void SwapChainsThatFollowEachOtherAreOneRecording()
+    {
+        static IEnumerable<string> Chain(string name, double from, double seconds, double ms = 10, int process = 7) => Enumerable.Range(1, (int)(seconds * 1000 / ms))
+            .Select(i => Row(from * 1000 + i * ms, ms, chain: name).Replace("game.exe,7,", $"game.exe,{process},", StringComparison.Ordinal));
+        static FrameCapture Parse(params IEnumerable<string>[] chains) => FrameCapture.Parse([Header, .. chains.SelectMany(c => c)])!;
+
+        // The larger part comes last, and the time goes on in order.
+        var capture = Parse(Chain("0x1", 0, 20), Chain("0x2", 20.5, 40), Chain("0x3", 0, 60, 25));
+        // In the half second between them only the overlay was there.
+        Assert.Equal((6000, 500), (capture.Frames.Count, Math.Round(capture.LeftOutMs)));
+        Assert.Equal(capture.Frames.Select(f => f.Time).Order(), capture.Frames.Select(f => f.Time));
+        var stats = FrameAnalysis.Summarize(capture, KnownLimits.None)!;
+        Assert.Equal((100, 0, 0.01), (Math.Round(stats.AverageFps, 3), stats.Spikes, Math.Round(stats.LeftOutShare, 2)));
+        // Generated frames are timed by the clock: the half second between the chains is no frame either.
+        capture = capture with { Frames = [.. capture.Frames.SelectMany(f => new[] { f, f with { Generated = true, StartsChain = false } })] };
+        Assert.Equal(10, FrameAnalysis.Summarize(capture, KnownLimits.None)!.LongestFrameMs!.Value, 0.001);
+
+        // Side by side for a while: they are two pictures, and a third of the time is only in the smaller one.
+        capture = Parse(Chain("0x1", 0, 40), Chain("0x2", 30, 30));
+        Assert.Equal((4000, 20_000), (capture.Frames.Count, Math.Round(capture.LeftOutMs)));
+        Assert.Equal(1 / 3.0, FrameAnalysis.Summarize(capture, KnownLimits.None)!.LeftOutShare, 0.01);
+        Assert.Equal(20_000, PlayFrames.Of(capture, KnownLimits.None, TimeSpan.FromSeconds(3)) is var frames ? Math.Round(frames.With(frames).LeftOutMs / 2) : 0);
+        // A launcher with the name of the game is not the game.
+        capture = Parse(Chain("0x1", 0, 20, process: 8), Chain("0x1", 20, 40));
+        Assert.Equal((4000, 20_000), (capture.Frames.Count, Math.Round(capture.LeftOutMs)));
+    }
+
+    /// <summary>
     /// Generated frames count for the screen, not for the game: whether the driver repeats the row of the frame before or
     /// hands over a frame of its own, the game made 100 frames per second here.
     /// </summary>

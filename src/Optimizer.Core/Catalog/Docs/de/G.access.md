@@ -95,17 +95,16 @@ UEFI-Start, Secure Boot und TPM 2.0 sind an. Welche Anti-Cheats installiert sind
 :::
 ::: if biosStep
 ::: include recoveryKey 15 16
+::: if missing_uefi
+::: if mbr
+1. **UEFI und GPT:** Sichere jetzt deine Dateien: Der nächste Befehl ändert die Aufteilung des Systemlaufwerks. Prüfe es in einer Eingabeaufforderung, die du als Administrator öffnest, mit `mbr2gpt /validate /allowFullOS` und wandle es danach mit `mbr2gpt /convert /allowFullOS` um. Ist das Laufwerk verschlüsselt, muss der Schutz dafür angehalten sein. Danach startet Windows nur noch, wenn CSM aus ist [12]: Das ist einer der nächsten Schritte.
+:::
+:::
 ::: include openBios
 :::
 ::: if missing_uefi
-::: if mbr
-1. **UEFI und GPT:** Sichere jetzt deine Dateien: Der nächste Befehl ändert die Aufteilung des Systemlaufwerks. Prüfe es in einer Eingabeaufforderung, die du als Administrator öffnest, mit `mbr2gpt /validate /allowFullOS` und wandle es danach mit `mbr2gpt /convert /allowFullOS` um. Ist das Laufwerk verschlüsselt, muss der Schutz dafür angehalten sein. Stelle das BIOS danach auf reines UEFI (CSM aus), sonst startet Windows nicht [12].
-::: include menuPath Csm
-:::
-::: ifnot mbr
 1. **UEFI:** Schalte im BIOS **CSM** (Legacy-Start) ab, damit der PC im reinen UEFI-Modus startet.
 ::: include menuPath Csm
-:::
 :::
 ::: if unread_uefi
 1. **UEFI (nicht lesbar):** Drücke Win+R und starte `msinfo32`. Bei „BIOS-Modus“ sollte „UEFI“ stehen.

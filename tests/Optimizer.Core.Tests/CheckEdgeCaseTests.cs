@@ -727,6 +727,35 @@ public class CheckEdgeCaseTests
         AssertRenders(f);
     }
 
+    /// <summary>
+    /// Easy Anti-Cheat asks for Secure Boot in some games and names no UEFI. On a PC that starts without it, Secure Boot alone
+    /// would end the start of Windows: the page has the conversion of the drive before it, and the BIOS list waits for it.
+    /// </summary>
+    [Theory]
+    [InlineData(PartitionStyle.Mbr, true)]
+    [InlineData(PartitionStyle.Unknown, true)]
+    [InlineData(PartitionStyle.Gpt, false)]
+    public void SecureBootBringsTheStepToUefi(PartitionStyle style, bool convert)
+    {
+        var pc = Ac("eac", "Easy Anti-Cheat", fw => fw with { IsUefi = false, SecureBoot = TriState.No, SystemDiskPartitionStyle = style });
+        var f = One(new GameAccessCheck(), pc);
+        Assert.Equal((FindingStatus.Info, "sometimes", "yes"), (f.Status, f.Variant, f.Params["missing_uefi"]));
+        Assert.Contains("@accessUefi", f.Params["optional"], StringComparison.Ordinal);
+        foreach (var lang in Docs.DocStore.Languages)
+        {
+            var page = Docs.DocStore.RenderFinding(Docs.DocStore.Get(f.Id, lang)!, f, Docs.Labels.Current);
+            Assert.Equal(convert, page.Contains("mbr2gpt /convert", StringComparison.Ordinal));
+            // Converting happens in Windows, so it stands before the way into the BIOS, and CSM goes off after it.
+            var open = page.IndexOf(lang == "de" ? "Öffne das BIOS" : "Open the BIOS", StringComparison.Ordinal);
+            Assert.InRange(open, page.IndexOf("mbr2gpt /convert", StringComparison.Ordinal) + 1, page.IndexOf("**CSM**", StringComparison.Ordinal));
+            // The last one: the facts above the steps name Secure Boot too.
+            Assert.InRange(page.IndexOf(convert ? "mbr2gpt" : "**CSM**", StringComparison.Ordinal), 0, page.LastIndexOf("**Secure Boot:**", StringComparison.Ordinal));
+        }
+        Assert.Equal(convert ? ["csm", "secureBoot"] : [], BiosVisit.For([f], pc, C).AfterConversion);
+        // A PC with UEFI needs only the switch.
+        Assert.Equal("", One(new GameAccessCheck(), Ac("eac", "Easy Anti-Cheat", fw => fw with { SecureBoot = TriState.No })).Params.GetValueOrDefault("missing_uefi", ""));
+    }
+
     // ---------------- A.raptorlake / A.rebar data ----------------
 
     private static CpuInfo Intel(string name, int model, uint microcode) => new(name, Vendor.Intel, 6, model, 2, 10, 16, 2500, "LGA1700",

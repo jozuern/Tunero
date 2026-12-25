@@ -96,6 +96,18 @@ public sealed class PlayVerdictTests
         Assert.Equal([(PlayFinding.GraphicsCard, 0.5), (PlayFinding.NotGraphicsCard, 0.3), (PlayFinding.FrameCap, 0.1), (PlayFinding.Unclear, 0.1)], pace.With.Select(l => (l.Kind, Math.Round(l.Share, 3))));
     }
 
+    /// <summary>A menu at 60 FPS and a cap at 141 FPS are two limits: the share belongs to the frame rate that is named.</summary>
+    [Fact]
+    public void TwoFrameLimitsAreNotOne()
+    {
+        static PlaySession Held(int capped, int menu) => Session(300, i => i % 20 < capped ? Stretch(i, FrameLimit.FrameCap, 141, 141) : i % 20 < capped + menu ? Stretch(i, FrameLimit.Steady, 60, 60) : Stretch(i));
+        var pace = Of(Held(8, 5)).Pace;
+        Assert.Equal(PlayFinding.Changing, pace.Kind);
+        Assert.Equal([(PlayFinding.FrameCap, 0.4, 141.0), (PlayFinding.GraphicsCard, 0.35, 0.0), (PlayFinding.FrameCap, 0.25, 60.0)], pace.With.Select(l => (l.Kind, Math.Round(l.Share, 3), l.Value)));
+        pace = Of(Held(14, 4)).Pace;
+        Assert.Equal((PlayFinding.FrameCap, 0.7, 141.0), (pace.Kind, Math.Round(pace.Share, 3), pace.Value));
+    }
+
     [Fact]
     public void WhatCannotBeToldIsSaidWithItsReason()
     {
@@ -185,6 +197,59 @@ public sealed class PlayVerdictTests
         Assert.Equal(30, verdict.Spikes[0].Count);
         Assert.Equal(("D:", 6, 10), (verdict.Spikes[1].Name, verdict.Spikes[1].Count, verdict.Spikes[1].Of));
         Assert.Equal((4, 10), (verdict.Spikes[2].Count, verdict.Spikes[2].Of));
+    }
+
+    /// <summary>"Together with nothing" is only said of moments at which nothing stood out; what stood out too rarely to be named is said as that.</summary>
+    [Fact]
+    public void WhatStoodOutTooRarelyIsNotNothing()
+    {
+        int[] at = [.. Enumerable.Range(0, 12).Select(i => 10 + i * 24)];
+        PlayVerdict With(int full, int drive) => Of(Session(300, spikes: at.Select(s => Spike(s + 0.5)), reading: (i, r) => Array.IndexOf(at, i - 1) switch
+        {
+            < 0 => r,
+            var n when n < full => r with { Processor = 97 },
+            var n when n < full + drive => r with { Load = r.Load! with { Drives = [new DriveLoad(0, "C:", 100)] } },
+            _ => r,
+        }));
+        Assert.Equal([(PlayFinding.Spikes, 12, 0), (PlayFinding.ProcessorFull, 9, 12), (PlayFinding.PerhapsChance, 3, 12)], With(9, 3).Spikes.Select(l => (l.Kind, l.Count, l.Of)));
+        Assert.Equal([(PlayFinding.Spikes, 12, 0), (PlayFinding.ProcessorFull, 9, 12), (PlayFinding.PerhapsChance, 2, 12), (PlayFinding.Unexplained, 1, 12)], With(9, 2).Spikes.Select(l => (l.Kind, l.Count, l.Of)));
+        // Nothing is named: one sentence says so for all of them.
+        Assert.Equal([(PlayFinding.Spikes, 12, 0), (PlayFinding.Unexplained, 12, 12)], With(1, 1).Spikes.Select(l => (l.Kind, l.Count, l.Of)));
+    }
+
+    /// <summary>A fourth thing that came together with the moments is named when it is the only one at some of them.</summary>
+    [Fact]
+    public void AFourthCompanionIsNamedWhereItIsTheOnlyOne()
+    {
+        int[] at = [.. Enumerable.Range(0, 24).Select(i => 10 + i * 12)];
+        PlayVerdict With(int others) => Of(Session(300, spikes: at.Select(s => Spike(s + 0.5)), reading: (i, r) => Array.IndexOf(at, i - 1) switch
+        {
+            < 0 => r,
+            < 12 => r with { Processor = 97, Limits = Limits(limit: 55, use: 80, reasons: Nvml.ReasonSwThermal) },
+            var n => r with { GraphicsMemory = n < 12 + others ? 11.9 * Gb : r.GraphicsMemory },
+        }));
+        Assert.Equal([PlayFinding.Spikes, PlayFinding.ProcessorFull, PlayFinding.ProcessorHeld, PlayFinding.GraphicsHeat, PlayFinding.GraphicsMemoryFull, PlayFinding.Unexplained], With(10).Spikes.Select(l => l.Kind));
+        Assert.Equal(2, With(10).Spikes[^1].Count);
+    }
+
+    /// <summary>The readings end after 200 of 300 seconds, or after 60: nothing is said about the moments they do not cover, and a note says how far they go.</summary>
+    [Fact]
+    public void MomentsWithoutReadingsStayOpen()
+    {
+        PlayVerdict Until(int second)
+        {
+            var session = Session(300, spikes: EveryHalfMinute.Select(s => Spike(s + 0.5)), reading: (i, r) => EveryHalfMinute.Contains(i - 1) ? r with { Programs = Use(("sync.exe", 12)) } : r);
+            return Of(session with { Readings = [.. session.Readings.Take(second + 1)] });
+        }
+        var verdict = Until(200);
+        Assert.Equal([(PlayFinding.Spikes, 10, 0), (PlayFinding.BusyProgram, 6, 10), (PlayFinding.UnreadMoments, 4, 10)], verdict.Spikes.Select(l => (l.Kind, l.Count, l.Of)));
+        var note = Assert.Single(verdict.Notes);
+        Assert.Equal((PlayFinding.PartlyRead, 0.667), (note.Kind, Math.Round(note.Share, 3)));
+        verdict = Until(60);
+        Assert.Equal([(PlayFinding.Spikes, 10, 0), (PlayFinding.UnreadMoments, 8, 10)], verdict.Spikes.Select(l => (l.Kind, l.Count, l.Of)));
+        Assert.Equal(0.2, Assert.Single(verdict.Notes).Share, 0.001);
+        // The last reading always comes a moment before the end.
+        Assert.Empty(Until(295).Notes);
     }
 
     [Theory]
@@ -333,9 +398,31 @@ public sealed class PlayVerdictTests
     [Fact]
     public void EmptyReadingsSayNothing()
     {
-        var verdict = Of(Session(300, spikes: EveryHalfMinute.Select(s => Spike(s)), reading: (_, r) => new PlayReading(r.Time)));
+        var verdict = Of(Session(300, spikes: EveryHalfMinute.Select(s => Spike(s)), reading: (_, r) => new PlayReading(r.Time) { InFront = true }));
         Assert.Empty(verdict.Strain);
-        Assert.Equal([PlayFinding.Spikes, PlayFinding.Unexplained], verdict.Spikes.Select(l => l.Kind));
+        Assert.Equal(PlayFinding.Spikes, Assert.Single(verdict.Spikes).Kind);
+        Assert.Equal(PlayFinding.NoReadings, Assert.Single(verdict.Notes).Kind);
+    }
+
+    /// <summary>A laptop on battery is held back on purpose, so the result says that it was.</summary>
+    [Fact]
+    public void ARecordingOnBatterySaysSo()
+    {
+        static PlayVerdict On(Func<int, bool> pluggedIn) => Of(Session(300, reading: (i, r) => r with { Limits = r.Limits! with { Battery = new Optimizer.Core.Platform.BatteryState(pluggedIn(i), !pluggedIn(i), null) } }));
+        var note = Assert.Single(On(i => i % 4 == 0).Notes);
+        Assert.Equal((PlayFinding.OnBattery, 0.75), (note.Kind, Math.Round(note.Share, 2)));
+        Assert.Empty(On(_ => true).Notes);
+        Assert.Empty(On(i => i > 60).Notes);
+    }
+
+    /// <summary>Time in which the game drew into another swap chain is missing, and the result says how much.</summary>
+    [Fact]
+    public void TimeThatIsLeftOutIsSaid()
+    {
+        static PlayVerdict Without(double seconds) => Of(Session(300) is var s ? s with { Frames = s.Frames with { LeftOutMs = seconds * 1000 } } : null!);
+        var note = Assert.Single(Without(100).Notes);
+        Assert.Equal((PlayFinding.LeftOut, 0.25), (note.Kind, Math.Round(note.Share, 3)));
+        Assert.Empty(Without(5).Notes);
     }
 
     // ---------------- The graph ----------------

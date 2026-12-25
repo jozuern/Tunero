@@ -95,17 +95,16 @@ UEFI boot, Secure Boot and TPM 2.0 are on. We could not read which anti-cheats a
 :::
 ::: if biosStep
 ::: include recoveryKey 15 16
+::: if missing_uefi
+::: if mbr
+1. **UEFI and GPT:** back up your files now: the next command changes how the system drive is divided. In a command prompt run as administrator, check the drive with `mbr2gpt /validate /allowFullOS` and then convert it with `mbr2gpt /convert /allowFullOS`. If the drive is encrypted, its protection must be paused for this. After that, Windows only starts with CSM off [12]: that is one of the next steps.
+:::
+:::
 ::: include openBios
 :::
 ::: if missing_uefi
-::: if mbr
-1. **UEFI and GPT:** back up your files now: the next command changes how the system drive is divided. In a command prompt run as administrator, check the drive with `mbr2gpt /validate /allowFullOS` and then convert it with `mbr2gpt /convert /allowFullOS`. If the drive is encrypted, its protection must be paused for this. Afterwards switch the BIOS to UEFI only (CSM off), or Windows will not start [12].
-::: include menuPath Csm
-:::
-::: ifnot mbr
 1. **UEFI:** in the BIOS, disable **CSM** (legacy boot) so the PC starts in pure UEFI mode.
 ::: include menuPath Csm
-:::
 :::
 ::: if unread_uefi
 1. **UEFI (could not be read):** press Win+R and run `msinfo32`. "BIOS Mode" should say "UEFI".

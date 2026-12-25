@@ -57,6 +57,7 @@ internal static class TimelineText
         var parts = new List<string>();
         if (timeline.Unread.Count > 0) parts.Add(l.Format("Health_LogUnread", string.Join(", ", timeline.Unread.Select(Kind))));
         if (ShortLog(timeline, now) is not null) parts.Add(l["Health_LogShort"]);
+        if (data?.ProgramLogFrom is { } programs) parts.Add(l.Format("Health_LogPrograms", VisitText.Date(programs.ToLocalTime(), now)));
         // A list that was cut at its newest entries: the days before are not empty, they are not known.
         foreach (var (kind, from) in new[]
                  {

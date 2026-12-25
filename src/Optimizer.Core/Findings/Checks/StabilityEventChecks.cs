@@ -165,7 +165,7 @@ public sealed class GraphicsResetCheck : IPhysicalHardwareCheck
             : resets.Count > 0 || errors.Count > 1 ? FindingStatus.Info : FindingStatus.Ok;
         var driver = data.Changes?.FirstOrDefault(d => d.Graphics);
         // A crash or a shutdown is what confirms an error of the driver, so their lists count here too.
-        var start = data.StartOf(data.GraphicsEventsFrom, data.ProgramFaultsFrom, data.ShutdownsFrom);
+        var start = data.StartOf(data.GraphicsEventsFrom, data.ProgramFaultsFrom, data.ShutdownsFrom, data.ProgramLogFrom);
         // The driver is a suspect when it was quiet for a week before its install and no longer is.
         var sinceDriver = resets.Count > 0 && driver is not null && start is { } since && (driver.Time - since).TotalDays >= BeforeAndAfter.LeastDays && times.All(t => t >= driver.Time);
         var vendor = GraphicsDrivers.VendorOf(incidents.Select(i => i.Driver).FirstOrDefault(d => d is not null)) ?? p.Gpus?.FirstOrDefault(g => g.Kind == GpuKind.Discrete)?.Vendor;

@@ -327,7 +327,56 @@ public sealed class PlayCheckCardTests : IDisposable
         Assert.Contains("session stopped", _events);
     });
 
+    /// <summary>The graph begins with the first frames, not with the delay before them.</summary>
+    [Fact]
+    public void TheGraphSaysWhenItBegan()
+    {
+        var session = Session(300) with { StartTime = -70_000 };
+        var result = PlayResult.Of(session, "game.exe", null);
+        Assert.Equal(session.Started.AddSeconds(70), result.PlotStarted);
+        PlayStore.Save(_folder, result);
+        SingleThread.Run(async () =>
+        {
+            var card = Card();
+            await card.LoadAsync();
+            Assert.Equal((DateText.Clock(session.Started.AddSeconds(70).ToLocalTime()), DateText.Clock(session.Started.AddSeconds(370).ToLocalTime())), (card.PlotStart, card.PlotEnd));
+        });
+    }
+
     // ---------------- Words ----------------
+
+    /// <summary>
+    /// A frame limit Tunero cannot know (one in the game or of another program) also leaves the graphics card time to spare:
+    /// both cards say so, and nobody is sent to the memory profile for it.
+    /// </summary>
+    [Theory]
+    [InlineData("en", "or a frame limit Tunero does not know")]
+    [InlineData("de", "oder ein FPS-Limit, das Tunero nicht kennt")]
+    public void AnUnknownFrameLimitIsNamed(string language, string limit)
+    {
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage(language);
+        try
+        {
+            Assert.Contains(limit, Loc.Instance["Bench_LimitNotGpu"], StringComparison.Ordinal);
+            var row = PlayCheckText.Rows(new PlayVerdict(new(PlayFinding.NotGraphicsCard) { Share = 0.9 }, [], [], [], []))[0];
+            Assert.Contains(limit, row.Advice, StringComparison.Ordinal);
+            Assert.Null(row.Check);
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(before);
+        }
+    }
+
+    /// <summary>Two limits with their frame rates, and what is left of them without one.</summary>
+    [Fact]
+    public void EachLimitHasItsFrameRate()
+    {
+        PlayLine Cap(double fps, double share) => new(PlayFinding.FrameCap) { Value = fps, Share = share };
+        var text = PlayCheckText.Rows(new PlayVerdict(new(PlayFinding.Changing) { With = [Cap(141, 0.4), Cap(60, 0.25), Cap(0, 0.1)] }, [], [], [], []))[0].Text;
+        Assert.Contains(string.Join(", ", T("Play_PartFrameCapAt", "141", "40"), T("Play_PartFrameCapAt", "60", "25"), T("Play_PartFrameCap", "10")), text, StringComparison.Ordinal);
+    }
 
     /// <summary>Every finding has a sentence in both languages, with all its numbers in, and every check it names exists.</summary>
     [Theory]

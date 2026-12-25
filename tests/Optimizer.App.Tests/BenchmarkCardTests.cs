@@ -76,6 +76,7 @@ public sealed class BenchmarkCardTests : IDisposable
             Settings = _settings,
             SaveSettings = () => _settingsSaved++,
             Say = text => _events.Add($"say: {text}"),
+            StopSession = () => _events.Add("session stopped"),
             PlayTones = count =>
             {
                 _events.Add($"tones: {count}");
@@ -443,6 +444,40 @@ public sealed class BenchmarkCardTests : IDisposable
         Assert.False(card.IsArmed);
         Assert.Contains(Loc.Instance.Format("Bench_Key", 11), card.BenchmarkStatus, StringComparison.Ordinal);
     });
+
+    /// <summary>The app is closed during a run: PresentMon and its trace session end with it.</summary>
+    [Fact]
+    public void TheEndOfTheAppEndsARun() => SingleThread.Run(async () =>
+    {
+        var over = new TaskCompletionSource();
+        var card = Card(Stats(100));
+        card.CaptureRun = async (_, ct) =>
+        {
+            over.TrySetResult();
+            await Task.Delay(Timeout.Infinite, ct);
+            return null;
+        };
+        var page = new PerformanceViewModel(_host, _dialogs, null, new FakeToolRunner()) { Benchmark = card, PawnIoInstalled = () => false };
+        page.CloseSensors();
+        Assert.Empty(_events);
+        card.SelectedProcess = "a.exe";
+        var run = card.CaptureBeforeCommand.ExecuteAsync(null);
+        await over.Task;
+        page.CloseSensors();
+        await run.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Contains("session stopped", _events);
+        Assert.Equal(Loc.Instance["Bench_Stopped"], card.BenchmarkStatus);
+        Assert.Empty(card.Runs);
+    });
+
+    /// <summary>A run that lacks a part says so beside its numbers.</summary>
+    [Fact]
+    public void ARunThatLacksAPartIsMarked()
+    {
+        var run = new SavedRun(DateTime.UtcNow, Stats(100) with { LeftOutShare = 0.33 }, null);
+        Assert.Equal(Loc.Instance.Format("Bench_MarkLeftOut", "33"), BenchmarkText.Row("A1", 1, 0, run).Note);
+        Assert.Equal("", BenchmarkText.Row("A1", 1, 0, run with { Stats = Stats(100) with { LeftOutShare = 0.02 } }).Note);
+    }
 
     /// <summary>The page is left during a run that a press started: the run goes on and is kept, the key is not.</summary>
     [Fact]

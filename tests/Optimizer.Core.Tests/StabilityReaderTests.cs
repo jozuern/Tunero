@@ -15,7 +15,10 @@ internal sealed class FakeEventLog : IEventLog
     public IReadOnlyList<LoggedEvent> Read(string log, string filter, int max) =>
         Fails.Contains(filter) ? throw new System.ComponentModel.Win32Exception(5) : Results.TryGetValue(filter, out var events) ? events.Take(max).ToList() : [];
 
-    public DateTime? Oldest(string log) => Start;
+    /// <summary>The Application log begins at another time.</summary>
+    public DateTime? ProgramsStart { get; init; }
+
+    public DateTime? Oldest(string log) => log == "Application" && ProgramsStart is not null ? ProgramsStart : Start;
 
     public static LoggedEvent Load(string name) =>
         LoggedEvent.Parse(File.ReadAllText(Path.Combine(RepoPaths.Root, "tests", "Optimizer.Core.Tests", "Fixtures", "events", name + ".xml"))) ?? throw new InvalidDataException(name);
@@ -354,6 +357,22 @@ public class StabilityReaderTests(ITestOutputHelper output)
         var log = new FakeEventLog { Start = recent };
         log.Results[StabilityReader.ShutdownFilter] = [Shutdown(recent.AddHours(-9), 0)];
         Assert.Equal(recent.AddHours(-9), StabilityReader.Read(log, NoDevices).Data!.Since);
+    }
+
+    /// <summary>The Application log ran full after five days: what comes from it says nothing about the time before, however far the System log goes back.</summary>
+    [Fact]
+    public void TheProgramsLogHasItsOwnStart()
+    {
+        var recent = DateTime.UtcNow.AddDays(-5);
+        var data = StabilityReader.Read(new FakeEventLog { ProgramsStart = recent }, NoDevices).Data!;
+        Assert.Equal(30, (DateTime.UtcNow - data.Since!.Value).TotalDays, 1);
+        Assert.Equal((recent, null, null), (data.ProgramLogFrom, data.ProgramFaultsFrom, data.GraphicsEventsFrom));
+        // A log that begins a moment later than the other, as on a new Windows, is no gap; an event of its own from before counts.
+        Assert.Null(StabilityReader.Read(new FakeEventLog { Start = recent, ProgramsStart = recent.AddHours(2) }, NoDevices).Data!.ProgramLogFrom);
+        Assert.Null(StabilityReader.Read(new FakeEventLog(), NoDevices).Data!.ProgramLogFrom);
+        var log = new FakeEventLog { ProgramsStart = recent };
+        log.Results[StabilityReader.ProgramFilter] = [E("wer-1001-appcrash") with { Time = recent.AddDays(-3) }];
+        Assert.Equal(recent.AddDays(-3), StabilityReader.Read(log, NoDevices).Data!.ProgramLogFrom);
     }
 
     /// <summary>The filters are valid and the logs open for this account on a real Windows (read only); prints what it found and how long it took.</summary>

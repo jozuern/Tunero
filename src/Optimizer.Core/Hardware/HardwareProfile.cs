@@ -352,6 +352,12 @@ public sealed record FirmwareInfo(
 {
     public bool VbsRunning => VbsStatus == 2;
 
+    /// <summary>
+    /// Windows starts from a drive with MBR, so turning off the old start mode (CSM) would end its start. A start without UEFI
+    /// needs MBR: it counts as that too where the partition style was not read.
+    /// </summary>
+    public bool StartsFromMbr => SystemDiskPartitionStyle == PartitionStyle.Mbr || !IsUefi && SystemDiskPartitionStyle != PartitionStyle.Gpt;
+
     /// <summary>The board as one name ("ASUS ROG STRIX B650E-F"); empty when neither part was read.</summary>
     public string Board => $"{BoardManufacturer} {BoardProduct}".Trim();
 

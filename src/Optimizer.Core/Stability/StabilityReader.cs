@@ -122,20 +122,25 @@ public static partial class StabilityReader
         var services = Query("installs", () => log.Read(SystemLog, ServiceInstallFilter, 500), updates);
         var dumps = Query("live dumps", () => Found.In(log, ApplicationLog, LiveDumpFilter));
         var programs = Query("programs", () => Found.In(log, ApplicationLog, ProgramFilter), dumps);
+        var programsOldest = Query("programs log start", () => log.Oldest(ApplicationLog) is { } t ? new Start(t) : null, programs);
         var pnp = Query("drivers", () => log.Read(PnpLog, DeviceInstallFilter, 200));
         var refused = Query("driver policy", () => Found.In(log, CodeIntegrityLog, PolicyBlockFilter, PolicyAuditFilter), pnp);
         var stage = Query("policy stage", () => log.Read(CodeIntegrityLog, PolicyStageFilter, 4), refused);
         var present = Query("graphics driver", devices.GraphicsDrivers, stage);
-        Task[] all = [oldest, shutdowns, hardware, graphics, dumps, drives, fileSystem, programs, updates, services, pnp, refused, stage, present];
+        Task[] all = [oldest, shutdowns, hardware, graphics, dumps, drives, fileSystem, programs, programsOldest, updates, services, pnp, refused, stage, present];
         if (!Task.WaitAll(all, TimeLimit)) Log.Warn("scan", $"stability: not every log answered within {TimeLimit.TotalSeconds:0} s");
         // A query that has not answered is unknown, like one that failed.
         T? Of<T>(Task<Part<T>> task) where T : class => task.IsCompletedSuccessfully ? task.Result.Value : null;
 
         var changes = Of(updates) is { } u && Of(services) is { } s && Of(pnp) is { } p
             ? Changes(u, s, p, Of(present) ?? [], devices.WindowsInstalled) : null;
+        DateTime? since = Of(oldest) is { } start ? Since(start.Time, [Of(shutdowns)?.Events, Of(hardware)?.Events, Of(graphics)?.Events, Of(drives)?.Events, Of(updates), Of(services)]) : null;
+        DateTime? programsSince = Of(programsOldest) is { } first ? Since(first.Time, [Of(dumps)?.Events, Of(programs)?.Events]) : null;
         var data = new StabilityData
         {
-            Since = Of(oldest) is { } start ? Since(start.Time, [Of(shutdowns)?.Events, Of(hardware)?.Events, Of(graphics)?.Events, Of(drives)?.Events, Of(updates), Of(services)]) : null,
+            Since = since,
+            // On a new Windows the logs begin minutes apart: that is no gap.
+            ProgramLogFrom = programsSince - since >= TimeSpan.FromDays(1) ? programsSince : null,
             ShutdownsFrom = Of(shutdowns)?.From,
             HardwareErrors = Of(hardware) is { } h ? HardwareErrors(h.Events, devices.FindPci) : null,
             HardwareErrorsFrom = Of(hardware)?.From,
@@ -152,7 +157,7 @@ public static partial class StabilityReader
         Log.Debug("scan", "stability read", new
         {
             ms = watch.ElapsedMilliseconds,
-            parts = string.Join(", ", new[] { Ms(oldest), Ms(shutdowns), Ms(hardware), Ms(graphics), Ms(dumps), Ms(drives), Ms(fileSystem), Ms(programs), Ms(updates), Ms(services), Ms(pnp), Ms(refused), Ms(stage), Ms(present) }),
+            parts = string.Join(", ", new[] { Ms(oldest), Ms(shutdowns), Ms(hardware), Ms(graphics), Ms(dumps), Ms(drives), Ms(fileSystem), Ms(programs), Ms(programsOldest), Ms(updates), Ms(services), Ms(pnp), Ms(refused), Ms(stage), Ms(present) }),
         });
         return new StabilityRead(Of(shutdowns) is { } sh ? Shutdowns(sh.Events) : null, data);
 

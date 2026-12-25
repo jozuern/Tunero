@@ -135,10 +135,8 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
             : minConfigured < minRated * (1 - c.Ram.SpeedToleranceFraction) ? FindingStatus.Problem
             : FindingStatus.Ok;
 
-        var vendor = c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer);
         var laptop = p.IsLaptop;
-        // The menu paths are those of desktop boards: a laptop of the same maker does not have them.
-        var menu = laptop ? null : c.Bios.Find(vendor, RamSpeed.Platform(p.Cpu, first.Type), "xmp", p.Firmware?.BoardProduct);
+        var menu = Docs.CommonParams.Menu(p, c, "xmp");
         // Four DDR5 modules: the speed AMD (Ryzen) or Intel (datasheet, single-rank) specifies for two modules per channel.
         var fourDimmLimit = laptop || first.Type != "DDR5" || p.Memory.Modules.Count < 4 ? null
             : p.Cpu?.Vendor == Vendor.Amd ? FourDimmDdr5Mts

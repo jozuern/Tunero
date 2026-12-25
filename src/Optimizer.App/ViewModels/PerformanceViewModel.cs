@@ -194,10 +194,11 @@ public sealed partial class PerformanceViewModel(IPageHost owner, IDialogs dialo
 
     // Sensors (opt-in)
 
-    /// <summary>At exit: the sensor library (and its driver) is closed, not left to the end of the process.</summary>
+    /// <summary>At exit: a recording ends, and the sensor library (and its driver) is closed, not left to the end of the process.</summary>
     public void CloseSensors()
     {
         _playCheck?.Close();
+        Benchmark.Close();
         if (SensorsOn) SensorsOn = false;
     }
 

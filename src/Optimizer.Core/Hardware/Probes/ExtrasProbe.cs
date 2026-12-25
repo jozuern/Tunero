@@ -84,9 +84,7 @@ public static class ExtrasProbe
         var usb = Part("usb", UsbDevices.Read);
         var power = reuse is not null ? Reused(reuse.PowerHistory) : Part("power history", () => PowerProbe.HasBattery() ? Stability.PowerHistory.Read(new Stability.WindowsEventLog()) : null);
         var protection = Part("protection", () => ProtectionProbe.Read(catalog, userSid, elevated, reuse?.Protection, PartRunner.Instance, stale));
-        var throttle = Part("throttle", () => (IReadOnlyList<Tools.ThrottleResult>)Tools.HealthStore.LoadThrottles(Tools.HealthStore.DefaultFolder)
-            // A cooling test that ended at once at the limit shows on the Performance page only.
-            .Where(r => r.Samples >= Tools.ThrottleResult.MinSamples).ToList());
+        var throttle = Part("throttle", () => Tools.HealthStore.Judged(Tools.HealthStore.LoadThrottles(Tools.HealthStore.DefaultFolder), Findings.Checks.ThrottleCheck.MaxAge));
         var nicList = nics.GetAwaiter().GetResult() ?? [];
         var msi = After("msi", gpus, g => ReadMsiDevices(g, nicList));
         Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, nvidiaDlss, programs, startup, edge, disks, virtualization, stability, devices,
@@ -123,9 +121,9 @@ public static class ExtrasProbe
             PowerHistory = power.Result,
             // The 3 second sample runs after the scan (HardwareScanner); a rescan after a change keeps the last one.
             BackgroundCpu = reuse?.BackgroundCpu,
-            LastThrottle = throttle.Result?.FirstOrDefault(),
-            PreviousThrottle = Tools.HealthStore.Before(throttle.Result ?? []),
-            LastGameThrottle = throttle.Result?.FirstOrDefault(r => !r.OwnLoad),
+            LastThrottle = throttle.Result?.Last,
+            PreviousThrottle = throttle.Result?.Previous,
+            LastGameThrottle = throttle.Result?.Game,
             Protection = protection.Result,
         };
     }

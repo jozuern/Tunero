@@ -123,11 +123,13 @@ public sealed partial class SlowNowViewModel(ActivityActions actions, Func<Task>
         catch (OperationCanceledException)
         {
             Verdict = Loc.Instance["Slow_Stopped"];
+            Say(Verdict);
         }
         catch (Exception ex)
         {
             Log.Warn("activity", $"slow right now: {ex.Message}");
             Verdict = Loc.Instance.Format("Result_Error", ex.Message);
+            Say(Verdict);
         }
         finally
         {
@@ -146,16 +148,19 @@ public sealed partial class SlowNowViewModel(ActivityActions actions, Func<Task>
         {
             var program = row.Cause.Program;
             // Reads the program's processes and its signature: not on the window's thread.
-            var details = program is null ? null : await Task.Run(() => actions.Details(program));
+            var details = program is null or { Ended: true } ? null : await Task.Run(() => actions.Details(program));
             row.CanEnd = details?.CanEnd == true && ProgramRules.WindowsNoteKey(program!.Program.ImageName) is null;
-            row.Advice = Advice(row.Cause, details, row.CanEnd);
+            row.Advice = program is { Ended: true } ? l["Slow_Ended"] : Advice(row.Cause, details, row.CanEnd);
         }
         Causes.Clear();
         foreach (var row in rows) Causes.Add(row);
-        Verdict = rows.Count switch { 0 => l["Slow_Nothing"], 1 => l["Slow_FoundOne"], _ => l.Format("Slow_Found", rows.Count) };
+        Verdict = rows.Count switch { 0 => l[report.Incomplete ? "Slow_NothingRead" : "Slow_Nothing"], 1 => l["Slow_FoundOne"], _ => l.Format("Slow_Found", rows.Count) };
         var drive = report.BusiestDrive is { } d ? l.Format("Slow_NumbersDrive", DriveName(d), Percent(d.Busy)) : "";
-        Numbers = l.Format("Slow_Numbers", SlowNow.Seconds, Percent(report.Processor), Bytes(report.MemoryUsed), Bytes(report.MemoryTotal), Percent(report.Gpu)) + drive;
+        Numbers = l.Format("Slow_Numbers", SlowNow.Seconds, Share(report.Processor), Bytes(report.MemoryUsed), Bytes(report.MemoryTotal), Share(report.Gpu)) + drive;
     }
+
+    /// <summary>"12 %", or that Windows did not say: never 0 % for something that was not read.</summary>
+    private static string Share(double? value) => value is { } percent ? Loc.Instance.Format("Activity_Percent", Percent(percent)) : Loc.Instance["Throttle_NotReported"];
 
     private static string Percent(double value) => Loc.Instance.Format("{0:0}", value);
     private static string Bytes(double value) => ByteSize.Format((long)value);

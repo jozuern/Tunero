@@ -1074,14 +1074,15 @@ public sealed class ThrottleCheck : IFindingCheck
         // A cooling test loads the processor only: what a game showed about the graphics card in the last weeks still counts.
         var game = t.OwnLoad && p.Extras.LastGameThrottle is { } earlierGame && t.Measured - earlierGame.Measured <= MaxAge ? earlierGame : null;
         if (game is not null) t = t.WithGraphicsOf(game);
+        else if (t.OwnLoad) t = t.WithoutGraphics();
         var gpuThermal = t.GpuThermal;
         // Without enough processor load the run says nothing about the processor: not "no throttling".
         var charger = p.IsLaptop && t.SupplyTooWeak;
         var status = charger || t.CpuThrottled || gpuThermal || t.GpuSlowdown ? FindingStatus.Problem
-            : !t.CpuJudged || p.IsLaptop && t.GpuPower ? FindingStatus.Info : FindingStatus.Ok;
+            : !t.CpuKnown ? FindingStatus.Unknown : !t.CpuJudged || p.IsLaptop && t.GpuPower ? FindingStatus.Info : FindingStatus.Ok;
         // An old measurement says little about today (dust, a new cooler, another season): shown, but not as a problem.
         var stale = DateTimeOffset.Now - t.Measured > MaxAge;
-        if (stale && status == FindingStatus.Problem) status = FindingStatus.Info;
+        if (stale && status is FindingStatus.Problem or FindingStatus.Unknown) status = FindingStatus.Info;
         string Share(string reason) => t.GpuReasonShare.TryGetValue(reason, out var v) ? $"{v * 100:0} %" : "@unknown";
         yield return new Finding
         {
@@ -1090,7 +1091,7 @@ public sealed class ThrottleCheck : IFindingCheck
             Status = status,
             Variant = stale ? Stale : charger ? "charger" : t.CpuThrottled ? "cpu" : gpuThermal ? "gpuThermal" : t.GpuSlowdown ? "gpuSlowdown"
                 // The missing half of the check before the power limit, or "passed" would hide it.
-                : !t.CpuJudged ? "noLoad" : t.GpuPower ? p.IsLaptop ? "gpuPowerLaptop" : "gpuPower" : null,
+                : !t.CpuKnown ? null : !t.CpuJudged ? "noLoad" : t.GpuPower ? p.IsLaptop ? "gpuPowerLaptop" : "gpuPower" : null,
             Severity = status == FindingStatus.Problem ? SeverityOf(t) : null,
             Impact = 4,
             Effects = [Effect.Fps, Effect.Lows],
@@ -1098,8 +1099,8 @@ public sealed class ThrottleCheck : IFindingCheck
             [
                 new("fact.measuredAt", t.Measured.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)),
                 new("fact.samples", t.Samples.ToString(CultureInfo.InvariantCulture)),
-                new("fact.cpuBusyShare", $"{t.CpuBusyShare * 100:0} %"),
-                new("fact.cpuLimitedShare", $"{t.CpuLimitedShare * 100:0} %"),
+                new("fact.cpuBusyShare", t.CpuUnread ? "@unknown" : $"{t.CpuBusyShare * 100:0} %"),
+                new("fact.cpuLimitedShare", t.CpuUnread || t.CpuLowestLimit is null ? "@unknown" : $"{t.CpuLimitedShare * 100:0} %"),
                 new("fact.cpuLowestLimit", t.CpuLowestLimit is { } l ? $"{l:0} %" : "@unknown"),
                 .. t.CpuMaxTempC is { } hottest ? [new Fact("fact.cpuMaxTemp", $"{hottest:0} °C")] : (Fact[])[],
                 .. game is not null ? [new Fact("fact.gpuMeasuredAt", game.Measured.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture))] : (Fact[])[],
@@ -1111,18 +1112,26 @@ public sealed class ThrottleCheck : IFindingCheck
                 .. t.GpuPowerLimitW is { } limit ? [new Fact("fact.gpuPowerLimit", $"{limit:0} W")] : (Fact[])[],
                 .. t.GpuPowerW is { } draw ? [new Fact("fact.gpuPowerDraw", $"{draw:0} W")] : (Fact[])[],
                 .. t.WeakSupplyShare is { } weak ? [new Fact("fact.batteryDrainedShare", $"{weak * 100:0} %")] : (Fact[])[],
-                .. p.Extras.PreviousThrottle is { } before ? [new Fact("fact.previousCheck", Docs.Labels.Compose("previousCheck",
-                    before.Measured.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), $"{before.CpuLimitedShare * 100:0}",
-                    before.GpuMaxTempC is { } earlier ? $"{earlier} °C" : "@unknown"))] : (Fact[])[],
+                .. p.Extras.PreviousThrottle is { } before ? [new Fact("fact.previousCheck", Previous(before))] : (Fact[])[],
             ],
             Params = new Dictionary<string, string>
             {
                 ["cpu"] = t.CpuThrottled ? "yes" : "",
                 ["gpuThermal"] = gpuThermal ? "yes" : "",
+                // Only NVIDIA cards report their limits, and a cooling test does not load the card.
+                ["gpuJudged"] = t.GpuReasonShare.Count > 0 ? "yes" : "",
                 ["laptop"] = p.IsLaptop ? "yes" : "",
                 ["gpuLimit"] = t.GpuPowerLimitW is { } watts ? watts.ToString("0", CultureInfo.InvariantCulture) : "",
             },
         };
+    }
+
+    private static string Previous(Tools.ThrottleResult before)
+    {
+        var day = before.Measured.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var temperature = before.GpuMaxTempC is { } earlier ? $"{earlier} °C" : "@unknown";
+        return before.CpuUnread || before.CpuLowestLimit is null ? Docs.Labels.Compose("previousCheckUnread", day, temperature)
+            : Docs.Labels.Compose("previousCheck", day, $"{before.CpuLimitedShare * 100:0}", temperature);
     }
 
     /// <summary>By the largest share of the measured time that was held back: up to a quarter, up to half, more.</summary>

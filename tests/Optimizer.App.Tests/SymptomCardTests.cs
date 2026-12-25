@@ -62,6 +62,21 @@ public sealed class SymptomCardTests : IDisposable
         Assert.Null(Vm.Symptom);
     });
 
+    /// <summary>A check that could not be read found nothing because it saw nothing: the sentence says so, and so does the one that is read aloud.</summary>
+    [Fact]
+    public void UnreadChecksFoundNotNothing() => SingleThread.Run(async () =>
+    {
+        await Scan(Result("F20.vrr", FindingStatus.Unknown), Result("F23.throttling", FindingStatus.Ok));
+        Choose("gamesStutter");
+        Assert.Equal(Loc.Instance["Symptom_NoResultsRead"], Vm.Symptom!.ResultsText);
+        Assert.Equal($"{Vm.Symptom.ResultsText}. {Vm.Symptom.UnreadText}", _window.Said[^1]);
+        await Scan(Result("F20.vrr", FindingStatus.Unknown));
+        Assert.Equal(Loc.Instance["Symptom_NoneRead"], Vm.Symptom!.ResultsText);
+        // Everything was read: as before.
+        await Scan(Result("F23.throttling", FindingStatus.Ok));
+        Assert.Equal((Loc.Instance["Symptom_NoResults"], null), (Vm.Symptom!.ResultsText, Vm.Symptom.UnreadText));
+    });
+
     [Fact]
     public void ADesktopIsNotAskedAboutItsBattery() => SingleThread.Run(async () =>
     {

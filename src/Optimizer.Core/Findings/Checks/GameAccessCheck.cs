@@ -136,7 +136,7 @@ public sealed class GameAccessCheck : IFindingCheck
         var parameters = new Dictionary<string, string>
         {
             ["antiCheats"] = string.Join(", ", installed.Select(a => a.DisplayName)),
-            ["mbr"] = fw?.SystemDiskPartitionStyle == PartitionStyle.Mbr ? "yes" : "",
+            ["mbr"] = fw?.StartsFromMbr == true ? "yes" : "",
             ["pawnIo"] = oldPawnIo ?? "",
             ["boardFirmware"] = boardFirmware ? "yes" : "",
             ["board"] = fw?.Board ?? "",
@@ -200,6 +200,14 @@ public sealed class GameAccessCheck : IFindingCheck
             missing.UnionWith(Baseline.Where(part => State(part) == TriState.No));
         }
         var optional = missingSometimes.Where(part => !missing.Contains(part)).ToHashSet(StringComparer.Ordinal);
+        // Secure Boot only works on a PC that starts with UEFI, also where the anti-cheat does not say so. Turned on alone, it
+        // would end the start of Windows from a drive with MBR.
+        if (State("uefi") == TriState.No && missing.Contains("secureBoot"))
+        {
+            missing.Add("uefi");
+            optional.Remove("uefi");
+        }
+        else if (State("uefi") == TriState.No && optional.Contains("secureBoot")) optional.Add("uefi");
         var unread = needed.Where(part => State(part) == TriState.Unknown).ToHashSet(StringComparer.Ordinal);
 
         foreach (var part in missing.Concat(optional)) parameters[$"missing_{part}"] = "yes";

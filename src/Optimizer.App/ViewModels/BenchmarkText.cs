@@ -35,6 +35,7 @@ internal static class BenchmarkText
         if (s.PresentMode is { Length: > 0 } mode) details.Add(mode);
         var notes = new List<string>();
         if (s.BehindShare is > 0 and var behind) notes.Add(T("Bench_MarkBehind", T("{0:0}", Math.Max(1, behind * 100))));
+        if (s.LeftOutShare is >= PlayVerdict.MissingPart and var gone) notes.Add(T("Bench_MarkLeftOut", Percent(gone)));
         if (s.LostEvents) notes.Add(T("Bench_MarkLost"));
         return new RunRow(label, T("Bench_Fps", N(s.AverageFps)), T("Bench_Low", N(s.OnePercentLowFps)),
             s.Spikes is { } spikes ? spikes == 1 ? T("Bench_SpikesOne") : T("Bench_Spikes", spikes) : "",

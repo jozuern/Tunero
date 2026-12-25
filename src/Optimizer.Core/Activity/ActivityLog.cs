@@ -17,8 +17,12 @@ public sealed class ActivityLog(int ownPid, int capacity = 4000)
 
     public int Count => _readings.Count;
 
+    /// <summary>Windows gave the counters of the graphics engines at least once: a card nobody uses is then idle and not unknown.</summary>
+    public bool GpuAvailable { get; private set; }
+
     public void Add(DateTime time, ActivityResult result)
     {
+        GpuAvailable |= result.GpuAvailable;
         _readings.Enqueue(new Reading(time, result.Devices));
         while (_readings.Count > capacity) _readings.Dequeue();
     }
@@ -28,14 +32,14 @@ public sealed class ActivityLog(int ownPid, int capacity = 4000)
 
     /// <summary>
     /// Each program's average use of a device over all readings (a reading without it counts as 0), the largest first, with
-    /// its newest reading. Without Tunero itself and without programs that ended.
+    /// its newest reading. Without Tunero itself; what a program used before it ended counts (<see cref="ProgramActivity.Ended"/>).
     /// </summary>
     public IReadOnlyList<(ProgramActivity Program, double Average)> Averages(DeviceKey device)
     {
         var sums = new Dictionary<ProgramKey, (ProgramActivity Program, double Sum)>();
         foreach (var program in _readings.Select(r => r.Devices.GetValueOrDefault(device)).OfType<DeviceActivity>().SelectMany(d => d.Programs))
             sums[program.Program.Key] = (program, sums.GetValueOrDefault(program.Program.Key).Sum + program.Now);
-        return sums.Values.Where(s => s.Sum > 0 && !s.Program.Ended && !IsOwn(s.Program))
+        return sums.Values.Where(s => s.Sum > 0 && !IsOwn(s.Program))
             .Select(s => (s.Program, s.Sum / _readings.Count)).OrderByDescending(s => s.Item2).ToList();
     }
 

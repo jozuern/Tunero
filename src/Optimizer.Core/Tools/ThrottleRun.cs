@@ -46,6 +46,27 @@ public sealed class ThrottleRun(IThrottleSampler sampler)
     /// <summary>Tests pass their own, which does not wait.</summary>
     public Func<TimeSpan, CancellationToken, Task> Wait { get; init; } = Task.Delay;
 
+    /// <summary>The time that has passed, also while the PC sleeps; tests pass their own.</summary>
+    public Func<TimeSpan> Clock { get; init; } = SinceNow();
+
+    private static Func<TimeSpan> SinceNow()
+    {
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        return () => System.Diagnostics.Stopwatch.GetElapsedTime(start);
+    }
+
+    /// <summary>No reading takes this long: the PC slept, and the processor cooled down meanwhile.</summary>
+    private static readonly TimeSpan LongestReading = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// How long a load may run when nobody ends it: longer than any check (five minutes), so that the readings never go on
+    /// beyond their load, and short enough that it cannot stay on.
+    /// </summary>
+    public static readonly TimeSpan LongestLoad = TimeSpan.FromMinutes(6);
+
+    /// <summary>A temperature that takes longer than this is not waited for, nor asked for again.</summary>
+    public TimeSpan HeatTimeout { get; init; } = TimeSpan.FromSeconds(5);
+
     /// <summary>At the limit in this many readings in a row: one alone can be the first moment of a load.</summary>
     public const int LimitReadings = 2;
 
@@ -57,11 +78,40 @@ public sealed class ThrottleRun(IThrottleSampler sampler)
         var samples = new List<ThrottleSample>();
         var heats = new List<ProcessorHeat>();
         int atLimit = 0;
-        var stoppedAtLimit = false;
+        bool stoppedAtLimit = false, heatStuck = false, slept = false;
+        // The time decides when the check is over, not the number of readings: one can take longer than its second.
+        TimeSpan passed = TimeSpan.Zero, last = Clock();
+        int Seconds() => Math.Max(samples.Count, (int)Math.Round(passed.TotalSeconds));
+        void CountTime()
+        {
+            var now = Clock();
+            var took = now - last;
+            last = now;
+            if (took <= LongestReading) passed += took;
+            else if (LoadProcessor is not null) slept = true;
+        }
+        async Task<ProcessorHeat?> HeatAsync()
+        {
+            if (ReadHeat is null) return null;
+            try
+            {
+                return await ReadHeat().WaitAsync(HeatTimeout, ct);
+            }
+            catch (TimeoutException)
+            {
+                heatStuck = true;
+                Logging.Log.Warn("throttle", $"no temperature within {HeatTimeout.TotalSeconds:0} s: the check goes on without it");
+                return null;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return null;
+            }
+        }
         var load = LoadProcessor?.Invoke();
         try
         {
-            while (samples.Count < seconds && !stoppedAtLimit && !ct.IsCancellationRequested)
+            while (Seconds() < seconds && !stoppedAtLimit && !slept && !ct.IsCancellationRequested)
             {
                 try
                 {
@@ -71,17 +121,20 @@ public sealed class ThrottleRun(IThrottleSampler sampler)
                 {
                     break;
                 }
+                CountTime();
+                if (slept) break;
                 var sample = sampler.Sample();
                 samples.Add(sample);
                 // Every other second: reading every sensor of the PC takes longer than the counters.
-                var heat = ReadHeat is not null && samples.Count % 2 == 0 ? await ReadHeat() : null;
+                var heat = samples.Count % 2 == 0 && !heatStuck ? await HeatAsync() : null;
                 if (heat is not null)
                 {
                     heats.Add(heat);
                     atLimit = heat.AtLimit ? atLimit + 1 : 0;
                     stoppedAtLimit = load is not null && atLimit >= LimitReadings;
                 }
-                progress?.Report(new ThrottleProgress(samples.Count, sample, heat ?? heats.LastOrDefault()));
+                CountTime();
+                progress?.Report(new ThrottleProgress(Seconds(), sample, heat ?? heats.LastOrDefault()));
             }
         }
         finally
@@ -94,6 +147,8 @@ public sealed class ThrottleRun(IThrottleSampler sampler)
             CpuMaxTempC = heats.Count == 0 ? null : heats.Max(h => h.MaxC),
             CpuLimitDistanceC = heats.Min(h => h.LimitDistanceC),
             StoppedAtLimit = stoppedAtLimit,
+            StoppedEarly = !stoppedAtLimit && Seconds() < seconds,
+            Seconds = Seconds(),
             CpuSpeedStart = load is null ? null : Speed(samples.Take(SpeedSeconds), samples.Count),
             CpuSpeedEnd = load is null ? null : Speed(samples.TakeLast(SpeedSeconds), samples.Count),
         };

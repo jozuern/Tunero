@@ -4,6 +4,12 @@ using Optimizer.Core.Logging;
 
 namespace Optimizer.Core.Tools;
 
+/// <summary>The kept throttle checks a scan goes by (<see cref="HealthStore.Judged"/>).</summary>
+/// <param name="Last">The one the processor is judged by.</param>
+/// <param name="Previous">The one before it with the same kind of load, to compare with.</param>
+/// <param name="Game">The one the graphics card is judged by: a cooling test does not load it.</param>
+public sealed record JudgedThrottles(ThrottleResult? Last, ThrottleResult? Previous, ThrottleResult? Game);
+
 /// <summary>Results of on-demand measurements (throttle check, benchmarks) kept between scans in the app's data folder.</summary>
 public static class HealthStore
 {
@@ -39,9 +45,34 @@ public static class HealthStore
         }
     }
 
-    /// <summary>The check to compare the newest one with: the one before it with the same kind of load.</summary>
-    public static ThrottleResult? Before(IReadOnlyList<ThrottleResult> newestFirst) =>
-        newestFirst.Skip(1).FirstOrDefault(r => r.OwnLoad == newestFirst[0].OwnLoad);
+    /// <summary>The check to compare the newest one with: the one before it with the same kind of load. A cooling test that was stopped compares with nothing.</summary>
+    public static ThrottleResult? Before(IReadOnlyList<ThrottleResult> newestFirst)
+    {
+        static bool CutShort(ThrottleResult r) => r is { OwnLoad: true, StoppedEarly: true };
+        return newestFirst.Count == 0 || CutShort(newestFirst[0]) ? null : newestFirst.Skip(1).FirstOrDefault(r => r.OwnLoad == newestFirst[0].OwnLoad && !CutShort(r));
+    }
+
+    /// <summary>
+    /// What a scan judges. A cooling test and a game load the PC differently, so what one of them found stays until a finished
+    /// check of the same kind no longer finds it, for as long as a result counts as recent (<paramref name="maxAge"/>).
+    /// </summary>
+    public static JudgedThrottles Judged(IReadOnlyList<ThrottleResult> newestFirst, TimeSpan maxAge)
+    {
+        ThrottleResult? Of(bool ownLoad)
+        {
+            var kind = newestFirst.Where(r => r.OwnLoad == ownLoad && r.CountsForScan).ToList();
+            foreach (var r in kind.TakeWhile(r => kind[0].Measured - r.Measured <= maxAge))
+            {
+                if (r.FoundSomething) return r;
+                if (!r.StoppedEarly) break;
+            }
+            return kind.FirstOrDefault();
+        }
+        ThrottleResult? game = Of(false), cooling = Of(true);
+        var (last, other) = game is null || cooling is not null && cooling.Measured > game.Measured ? (cooling, game) : (game, cooling);
+        if (last is { CpuThrottled: false } && other is { CpuThrottled: true } && last.Measured - other.Measured <= maxAge) last = other;
+        return new JudgedThrottles(last, last is null ? null : Before([.. newestFirst.SkipWhile(r => !ReferenceEquals(r, last))]), game);
+    }
 
     private static ThrottleResult? ReadThrottle(JsonNode? node)
     {

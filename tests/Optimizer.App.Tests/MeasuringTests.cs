@@ -191,6 +191,95 @@ public sealed class MeasuringTests : IDisposable
         Assert.Equal((Loc.Instance["Throttle_Start"], Loc.Instance["Throttle_OwnTooShort"]), (page.ThrottleButtonText, page.ThrottleResult));
     });
 
+    private static ThrottleResult Cooling(double? hottest = null, double? distance = null, int samples = 60, double? lowest = 100) =>
+        new(new DateTimeOffset(2026, 12, 24, 12, 0, 0, TimeSpan.Zero), samples, 0, lowest, 1, new Dictionary<string, double>(), null) { OwnLoad = true, CpuMaxTempC = hottest, CpuLimitDistanceC = distance };
+
+    private static string Text(string key, params object?[] args) => Loc.Instance.Format(key, args);
+
+    /// <summary>A cooler needs minutes to warm up: a test that was stopped keeps its readings and says nothing about it.</summary>
+    [Fact]
+    public void AStoppedCoolingTestKeepsItsReadingsWithoutAVerdict() => SingleThread.Run(async () =>
+    {
+        var waited = 0;
+        PerformanceViewModel page = null!;
+        page = Page(new FakeSensors(82, 18), wait: (_, ct) =>
+        {
+            if (++waited == 13) page.ToggleThrottleCommand.Execute(null);
+            return ct.IsCancellationRequested ? Task.FromCanceled(ct) : Task.CompletedTask;
+        });
+        await RunCoolingAsync(page);
+        Assert.StartsWith(Text("Throttle_OwnStopped", 12) + " " + Text("Throttle_OwnHottest", "82"), page.ThrottleResult);
+        Assert.DoesNotContain("keeps up:", page.ThrottleResult);
+        Assert.Equal(page.ThrottleResult, Assert.Single(_said));
+        Assert.True(Assert.Single(HealthStore.LoadThrottles(_folder)).StoppedEarly);
+
+        // In the list it is told apart from a finished one, and the next test is not compared with it.
+        page = Page(new FakeSensors(80, 20));
+        await RunCoolingAsync(page);
+        Assert.Contains(Text("Throttle_RowOwnStopped", 12, "0 %", "82 °C"), Assert.Single(page.EarlierThrottles).Text);
+        Assert.DoesNotContain("\n", page.ThrottleResult);
+    });
+
+    /// <summary>"Keeps up" needs a distance the sensors can tell from none.</summary>
+    [Fact]
+    public void AtTheLimitForAMomentIsNotKeepingUp()
+    {
+        Assert.StartsWith(Text("Throttle_OwnTouchedLimit", "100"), PerformanceViewModel.Describe(Cooling(100, 0), null, false));
+        Assert.StartsWith(Text("Throttle_OwnTouchedLimit", "99"), PerformanceViewModel.Describe(Cooling(99, 1), null, false));
+        Assert.StartsWith(Text("Throttle_OwnKeepsUp", "98", "2"), PerformanceViewModel.Describe(Cooling(98, 2), null, false));
+    }
+
+    /// <summary>What Windows did not report is no "0 %" and no "did not slow down".</summary>
+    [Fact]
+    public void AMissingCounterIsSaidNotJudged()
+    {
+        var unread = Cooling(lowest: null) with { CpuBusyShare = 0, CpuUnread = true };
+        var text = PerformanceViewModel.Describe(unread, unread, false);
+        Assert.StartsWith(Text("Throttle_OwnUnread"), text);
+        Assert.DoesNotContain(Text("Throttle_OwnNoLimit"), text);
+        Assert.DoesNotContain("0 %", text);
+        // The temperature was read, so the cooler can still be judged by it.
+        Assert.StartsWith(Text("Throttle_OwnKeepsUp", "80", "20"), PerformanceViewModel.Describe(unread with { CpuMaxTempC = 80, CpuLimitDistanceC = 20 }, null, false));
+
+        var game = unread with { OwnLoad = false, CpuBusyShare = 0.9 };
+        text = PerformanceViewModel.Describe(game, game, false);
+        Assert.StartsWith(Text("Throttle_Verdict_Unread"), text);
+        Assert.DoesNotContain(Text("Throttle_Verdict_Ok"), text);
+        Assert.DoesNotContain("0 %", text);
+        // A hot graphics card is found all the same.
+        var hot = game with { GpuReasonShare = new Dictionary<string, double> { [ThrottleReason.Thermal] = 0.5, [ThrottleReason.PowerLimit] = 0 } };
+        Assert.StartsWith(Text("Throttle_Verdict_Bad"), PerformanceViewModel.Describe(hot, null, false));
+    }
+
+    /// <summary>The load may not end before the test: its last seconds would be those of an idle processor.</summary>
+    [Fact]
+    public void TheLoadIsAllowedToOutlastTheLongestTest() => SingleThread.Run(async () =>
+    {
+        TimeSpan? allowed = null;
+        var page = new PerformanceViewModel(_host, _dialogs, null, new FakeToolRunner())
+        {
+            Benchmark = new BenchmarkViewModel(_host, _dialogs, new FakeToolRunner()) { BenchFolder = _folder, ListWindows = () => [] },
+            PawnIoInstalled = () => false, ThrottleFolder = _folder, OpenSampler = () => new FakeSampler(), WaitSecond = (_, _) => Task.CompletedTask,
+            LoadProcessor = longest => { allowed = longest; return new FakeLoad(); }, RescanAfterThrottle = false, Clock = () => _now, Say = _said.Add,
+        };
+        await RunCoolingAsync(page);
+        Assert.True(allowed > TimeSpan.FromSeconds(page.DurationOptions.Max() + 30));
+        Assert.True(allowed <= TimeSpan.FromMinutes(10));
+    });
+
+    [Fact]
+    public void AFailedCheckIsAnnounced() => SingleThread.Run(async () =>
+    {
+        var page = new PerformanceViewModel(_host, _dialogs, null, new FakeToolRunner())
+        {
+            Benchmark = new BenchmarkViewModel(_host, _dialogs, new FakeToolRunner()) { BenchFolder = _folder, ListWindows = () => [] },
+            ThrottleFolder = _folder, OpenSampler = () => throw new InvalidOperationException("no counters"), RescanAfterThrottle = false, Clock = () => _now, Say = _said.Add,
+        };
+        await page.ToggleThrottleCommand.ExecuteAsync(null);
+        Assert.Equal(Text("Result_Error", "no counters"), page.ThrottleResult);
+        Assert.Equal(page.ThrottleResult, Assert.Single(_said));
+    });
+
     // ---------------- Slow right now ----------------
 
     private sealed class FakeSystemLoad(double available) : ISystemLoadSource
@@ -271,5 +360,44 @@ public sealed class MeasuringTests : IDisposable
         await run;
         Assert.Equal((Loc.Instance["Slow_Stopped"], false, 1), (slow.Verdict, slow.IsRunning, _closed));
         Assert.Empty(slow.Causes);
+        Assert.Equal(slow.Verdict, Assert.Single(_said));
+    });
+
+    [Fact]
+    public void AFailedSlowCheckIsAnnounced() => SingleThread.Run(async () =>
+    {
+        var slow = Slow(available: 9);
+        slow.OpenLoad = () => throw new InvalidOperationException("no counters");
+        await slow.ToggleCommand.ExecuteAsync(null);
+        Assert.Equal(Text("Result_Error", "no counters"), slow.Verdict);
+        Assert.Equal(slow.Verdict, Assert.Single(_said));
+    });
+
+    /// <summary>A part Windows did not report is named as that, not shown as 0 %, and "nothing" then only covers what was read.</summary>
+    [Fact]
+    public void WhatWasNotReadIsNotZero() => SingleThread.Run(async () =>
+    {
+        var slow = Slow(available: 9);
+        await slow.ShowAsync(new SlowReport([], null, 7.0 * (1 << 30), 16.0 * (1 << 30), new DriveLoad(0, "C:", 4), null), null);
+        Assert.Equal(Text("Slow_NothingRead"), slow.Verdict);
+        Assert.Contains("processor " + Text("Throttle_NotReported"), slow.Numbers);
+        Assert.Contains("graphics card " + Text("Throttle_NotReported"), slow.Numbers);
+        Assert.DoesNotContain("0 %", slow.Numbers);
+        await slow.ShowAsync(new SlowReport([], 12, 7.0 * (1 << 30), 16.0 * (1 << 30), new DriveLoad(0, "C:", 4), 0), null);
+        Assert.Equal(Text("Slow_Nothing"), slow.Verdict);
+        Assert.Contains("processor 12 %", slow.Numbers);
+        Assert.Contains("graphics card 0 %", slow.Numbers);
+    });
+
+    /// <summary>A program that ended while Tunero watched is named as the reason, and there is nothing left to end.</summary>
+    [Fact]
+    public void AnEndedProgramIsNamedWithoutAButton() => SingleThread.Run(async () =>
+    {
+        var slow = Slow(available: 9);
+        var program = new ProgramActivity(new ProgramIdentity(new ProgramKey("cl.exe"), "cl.exe", null, "cl.exe", []), [new ProcessRef(10, 1)], 0, 0, 0, 0, 0, null, true);
+        await slow.ShowAsync(new SlowReport([new SlowCause(SlowKind.Processor, 86, 100, program, 86)], 86, 7.0 * (1 << 30), 16.0 * (1 << 30), null, 0), null);
+        var row = Assert.Single(slow.Causes);
+        Assert.Contains("cl.exe", row.Program);
+        Assert.Equal((false, Text("Slow_Ended")), (row.CanEnd, row.Advice));
     });
 }

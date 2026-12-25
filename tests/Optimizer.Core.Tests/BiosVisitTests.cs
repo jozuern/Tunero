@@ -1,6 +1,7 @@
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
+using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Hardware;
 
 namespace Optimizer.Core.Tests;
@@ -110,6 +111,40 @@ public class BiosVisitTests
         Assert.DoesNotContain("CSM = Disabled", text, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A Windows that was started without UEFI lies on a drive with MBR, also where the partition style was not read. The BIOS
+    /// list and both pages say to convert the drive first; a drive that is read as GPT is ready for the change.
+    /// </summary>
+    [Theory]
+    [InlineData(false, PartitionStyle.Mbr, true)]
+    [InlineData(false, PartitionStyle.Unknown, true)]
+    [InlineData(false, PartitionStyle.Gpt, false)]
+    [InlineData(true, PartitionStyle.Unknown, false)]
+    [InlineData(true, PartitionStyle.Gpt, false)]
+    public void AStartWithoutUefiMeansMbrUnlessTheDriveSaysOtherwise(bool uefi, PartitionStyle style, bool mbr)
+    {
+        var pc = Pc(board: "TUF GAMING B550-PLUS", style: style);
+        pc = pc with
+        {
+            Cpu = pc.Cpu! with { Family = 0x1A }, Firmware = pc.Firmware! with { IsUefi = uefi, SecureBoot = TriState.No },
+            Gpus = [TestData.Gpu("NVIDIA GeForce RTX 3070", Vendor.Nvidia, 256L << 20)],
+        };
+        Finding access = new GameAccessCheck().Evaluate(pc, C).Single(), rebar = new RebarCheck().Evaluate(pc, C).Single();
+        Assert.Equal(("off", mbr ? "yes" : ""), (rebar.Variant, rebar.Params["mbr"]));
+        Assert.Equal(mbr ? "yes" : "", access.Params["mbr"]);
+
+        var visit = BiosVisit.For([access, rebar], pc, C);
+        string[] risky = uefi ? ["secureBoot", "rebar"] : ["csm", "secureBoot", "rebar"];
+        Assert.Equal(mbr ? risky : [], visit.AfterConversion);
+        Assert.Equal(mbr ? [] : risky, visit.Lines.Select(l => l.Setting).Intersect(risky));
+        if (uefi) return;
+        foreach (var lang in DocStore.Languages)
+        {
+            Assert.Equal(mbr, DocStore.RenderFinding(DocStore.Get(access.Id, lang)!, access, Labels.Current).Contains("mbr2gpt /convert", StringComparison.Ordinal));
+            Assert.Equal(mbr, DocStore.RenderFinding(DocStore.Get(rebar.Id, lang)!, rebar, Labels.Current).Contains("mbr2gpt /convert", StringComparison.Ordinal));
+        }
+    }
+
     [Theory]
     [InlineData("en", "For the next visit to the BIOS (ASUSTeK COMPUTER INC. ROG STRIX X870E-E GAMING WIFI)", "Press Del or F2 during the start", "aka.ms/myrecoverykey")]
     [InlineData("de", "Für den nächsten Besuch im BIOS (ASUSTeK COMPUTER INC. ROG STRIX X870E-E GAMING WIFI)", "Drück beim Start Entf oder F2", "aka.ms/myrecoverykey")]
@@ -139,5 +174,40 @@ public class BiosVisitTests
         Assert.Equal("", CommonParams.For(laptop, C)["menuSecureBoot"]);
         Assert.Equal("", CommonParams.For(laptop, C)[CommonParams.FlashTool]);
         Assert.Equal("ASUS EZ Flash 3", CommonParams.For(Pc(), C)[CommonParams.FlashTool]);
+    }
+
+    /// <summary>The two checks with a path of their own follow the same rule as every other setting.</summary>
+    [Fact]
+    public void AReadyMadePcGetsNoPathForMemoryAndResizableBarEither()
+    {
+        var board = Pc(board: "TUF GAMING B550-PLUS") with
+        {
+            Cpu = TestData.Cpu9700K() with { Name = "AMD Ryzen 7 5800X 8-Core Processor", Vendor = Vendor.Amd, Socket = "AM4", Family = 0x19, Model = 0x21 },
+            Memory = new(16L << 30, [new(16L << 30, 3200, 2133, "F4-3200C16-16GVK", "G.Skill", "DIMM_A2", "BANK 0", 26, 8)]),
+            Gpus = [TestData.Gpu("NVIDIA GeForce RTX 3070", Vendor.Nvidia, 256L << 20)],
+        };
+        Finding[] Open(HardwareProfile p) => [new XmpCheck().Evaluate(p, C).Single(), new RebarCheck().Evaluate(p, C).Single()];
+        Assert.Equal(["Ai Tweaker > Ai Overclock Tuner > DOCP", C.Bios.Find("ASUS", "amd", "rebar")!.Path], BiosVisit.For(Open(board), board, C).Lines.Select(l => l.Path));
+
+        var readyMade = board with { System = new("ASUSTeK COMPUTER INC.", "ROG Strix G15DK_G15DK", [3], false, false, false) };
+        var open = Open(readyMade);
+        Assert.All(open, f => Assert.Equal((FindingStatus.Problem, "", ""), (f.Status, f.Params["menuPath"], f.Params["menuUnverified"])));
+        var lines = BiosVisit.For(open, readyMade, C).Lines;
+        Assert.Equal(["", ""], lines.Select(l => l.Path));
+        Assert.All(lines, l => Assert.NotEqual("", l.Value(Labels.Current, "de")));
+    }
+
+    /// <summary>A line of the list says what the page says: when 1:1 does not hold, and that most laptops have no profile.</summary>
+    [Theory]
+    [InlineData("A.ryzenMemory", "aboveSync", "am4", "DDR4-4000", "that keeps 1:1", "mit 1:1")]
+    [InlineData("A.ryzenMemory", "aboveSync", "am5", "UCLK = MEMCLK", "that keeps 1:1", "mit 1:1")]
+    [InlineData("A.xmp", "laptop", "laptop", "XMP", "Most laptops have no such setting", "Die meisten Laptops haben keine")]
+    public void ALineKeepsTheConditionOfItsPage(string id, string variant, string set, string both, string en, string de)
+    {
+        var line = BiosVisit.For([F(id, variant, FindingStatus.Info, set)], Pc() with { System = new("LENOVO", "82JQ", [10], true, true, false) }, C).Lines.Single();
+        Assert.All(DocStore.Languages, lang => Assert.Contains(both, line.Value(Labels.Current, lang), StringComparison.Ordinal));
+        Assert.Contains(en, line.Value(Labels.Current, "en"), StringComparison.Ordinal);
+        Assert.Contains(de, line.Value(Labels.Current, "de"), StringComparison.Ordinal);
+        Assert.DoesNotContain("laptop", BiosVisit.For([F("A.xmp")], Pc(maker: "Unknown maker"), C).Lines.Single().Value(Labels.Current, "en"), StringComparison.OrdinalIgnoreCase);
     }
 }

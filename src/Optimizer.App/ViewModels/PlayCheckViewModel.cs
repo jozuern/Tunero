@@ -93,8 +93,9 @@ public sealed partial class PlayCheckViewModel : ObservableObject
         var plot = _result?.Plot;
         PlotText = plot is null ? "" : PlayCheckText.Describe(plot);
         PlotTop = plot is null ? "" : Loc.Instance.Format("Play_GraphTop", Loc.Instance.Format("{0:0}", plot.Top));
-        PlotStart = plot is null ? "" : DateText.Clock(_result!.Started.ToLocalTime());
-        PlotEnd = plot is null ? "" : DateText.Clock(_result!.Started.AddSeconds(plot.Seconds).ToLocalTime());
+        var began = _result?.PlotStarted ?? _result?.Started ?? default;
+        PlotStart = plot is null ? "" : DateText.Clock(began.ToLocalTime());
+        PlotEnd = plot is null ? "" : DateText.Clock(began.AddSeconds(plot.Seconds).ToLocalTime());
         Plot = plot;
     }
 
@@ -461,7 +462,7 @@ public sealed partial class PlayCheckViewModel : ObservableObject
         _result = new PlayResult("game.exe", started, new PlayVerdict(
             Line(PlayFinding.GraphicsCard) with { Share = 0.82 },
             [Line(PlayFinding.GraphicsMemoryFull) with { Share = 0.47, Value = 7.8 * 1024 * 1024 * 1024, Total = 8.0 * 1024 * 1024 * 1024 }],
-            [Line(PlayFinding.Spikes) with { Count = 23, Share = 19.2, Value = 98 }, Line(PlayFinding.BusyProgram) with { Name = "Backup", Count = 9, Of = 14, Share = 0.021 }, Line(PlayFinding.Unexplained) with { Count = 5, Of = 14 }],
+            [Line(PlayFinding.Spikes) with { Count = 23, Share = 19.2, Value = 98 }, Line(PlayFinding.BusyProgram) with { Name = "Backup", Count = 9, Of = 14, Share = 0.021 }, Line(PlayFinding.PerhapsChance) with { Count = 2, Of = 14 }, Line(PlayFinding.Unexplained) with { Count = 3, Of = 14 }],
             [Line(PlayFinding.Drop) with { At = started.AddMilliseconds(8 * minute), Seconds = 36, Value = 30, Total = 84, With = [Line(PlayFinding.Steady) with { Value = 30 }] }],
             [Line(PlayFinding.Behind) with { Share = 0.06 }]) { Seconds = 720, AverageFps = 81, SpikeCount = 23 }, new PlayPlot(values, marks, 100, 720)) { Title = "Example Game" };
         _demo = _latestShown = true;

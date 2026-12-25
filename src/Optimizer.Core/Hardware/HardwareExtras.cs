@@ -74,13 +74,13 @@ public sealed record HardwareExtras
     /// <summary>Whether this PC is protected and could be rescued (the P.* checks); null when that was not read.</summary>
     public ProtectionInfo? Protection { get; init; }
 
-    /// <summary>Last throttle check under load (F23), saved by the Performance page. Null = never measured.</summary>
+    /// <summary>The throttle check under load the processor is judged by (F23, <see cref="Tools.HealthStore.Judged"/>). Null = never measured, or only tests that were stopped.</summary>
     public Tools.ThrottleResult? LastThrottle { get; init; }
 
     /// <summary>The throttle check before <see cref="LastThrottle"/>, to compare with (after cleaning the fans, say).</summary>
     public Tools.ThrottleResult? PreviousThrottle { get; init; }
 
-    /// <summary>The newest throttle check with a game or another program when <see cref="LastThrottle"/> is a cooling test: only it says something about the graphics card.</summary>
+    /// <summary>The throttle check with a game or another program that counts, also when <see cref="LastThrottle"/> is a cooling test: only it says something about the graphics card.</summary>
     public Tools.ThrottleResult? LastGameThrottle { get; init; }
 
     /// <summary>The newest throttle check that can say something about the graphics card.</summary>

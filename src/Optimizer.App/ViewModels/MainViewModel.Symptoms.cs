@@ -31,7 +31,7 @@ public sealed partial class MainViewModel
         if (_fillingSymptoms) return;
         Symptom = SymptomFor(value?.Id);
         // The rows appear below the box, which keeps the focus.
-        if (Symptom is { } card) _system.Say(card.ResultsText ?? card.Sentence);
+        if (Symptom is { } card) _system.Say(card.ResultsText is not { } text ? card.Sentence : card.UnreadText is { } unread ? $"{text}. {unread}" : text);
     }
 
     /// <summary>From the search: the Overview with this symptom chosen.</summary>
@@ -81,7 +81,8 @@ public sealed partial class MainViewModel
         return new SymptomCard(symptom.Sentence[lang],
             Profile is null || results.Count == 0 ? null : open.Count switch
             {
-                0 => Loc.Instance["Symptom_NoResults"],
+                // A check that could not be read did not find nothing.
+                0 => Loc.Instance[unread.Count == 0 ? "Symptom_NoResults" : passed.Count > 0 ? "Symptom_NoResultsRead" : "Symptom_NoneRead"],
                 1 => Loc.Instance["Symptom_ResultsOne"],
                 var n => Loc.Instance.Format("Symptom_Results", n),
             },

@@ -28,8 +28,14 @@ public enum SlowKind
 public sealed record SlowCause(SlowKind Kind, double Value, double Total, ProgramActivity? Program = null, double ProgramValue = 0, string Drive = "");
 
 /// <summary>What <see cref="SlowNow.Judge"/> found, and the averages behind it.</summary>
+/// <param name="Processor">In percent; null when neither the programs nor Windows' own counter could be read.</param>
 /// <param name="BusiestDrive">Null when Windows gives no drive counters.</param>
-public sealed record SlowReport(IReadOnlyList<SlowCause> Causes, double Processor, double MemoryUsed, double MemoryTotal, DriveLoad? BusiestDrive, double Gpu);
+/// <param name="Gpu">In percent; null when Windows gives no counters of the graphics engines.</param>
+public sealed record SlowReport(IReadOnlyList<SlowCause> Causes, double? Processor, double MemoryUsed, double MemoryTotal, DriveLoad? BusiestDrive, double? Gpu)
+{
+    /// <summary>A part of the PC could not be read: "nothing is overloaded" then only covers the others.</summary>
+    public bool Incomplete => Processor is null || Gpu is null || BusiestDrive is null;
+}
 
 /// <summary>
 /// "Slow right now": what was overloaded on average over some seconds of watching. The limits are Tunero's own lines, set so
@@ -61,7 +67,7 @@ public static class SlowNow
     /// <param name="log">The programs over the same time.</param>
     public static SlowReport Judge(IReadOnlyList<SystemLoad> loads, ActivityLog log)
     {
-        if (loads.Count == 0) return new SlowReport([], 0, 0, 0, null, 0);
+        if (loads.Count == 0) return new SlowReport([], null, 0, 0, null, null);
         (ProgramActivity? Program, double Value) Top(DeviceKey device, Func<ProgramActivity, bool>? counts = null) =>
             log.Averages(device).FirstOrDefault(p => counts?.Invoke(p.Program) ?? true);
 
@@ -87,11 +93,12 @@ public static class SlowNow
         }
 
         var processor = new DeviceKey(DeviceKind.Processor, 0);
-        var used = Math.Min(100, log.Averages(processor).Sum(p => p.Average));
-        if (used >= BusyProcessor)
+        // Without a reading of the programs Windows' own counter says how busy it was, though not who with.
+        var used = log.Count > 0 ? Math.Min(100, log.Averages(processor).Sum(p => p.Average)) : loads.Average(l => l.ProcessorUse) is { } counter ? Math.Min(100, counter) : (double?)null;
+        if (used is >= BusyProcessor and var busy)
         {
             var top = Top(processor);
-            causes.Add(new SlowCause(SlowKind.Processor, used, 100, top.Program, top.Value));
+            causes.Add(new SlowCause(SlowKind.Processor, busy, 100, top.Program, top.Value));
         }
 
         // Each program counts with its busiest engine, so the sum can pass 100.
@@ -108,6 +115,6 @@ public static class SlowNow
             causes.Add(new SlowCause(SlowKind.ProcessorHeld, held, 100));
         if (loads.All(l => l.EnergySaver)) causes.Add(new SlowCause(SlowKind.EnergySaver, 0, 0));
 
-        return new SlowReport(causes.Take(MaxCauses).ToList(), used, total - available, total, drives.FirstOrDefault(), gpus.Count == 0 ? 0 : gpus[0].Use);
+        return new SlowReport(causes.Take(MaxCauses).ToList(), used, total - available, total, drives.FirstOrDefault(), gpus.Count > 0 ? gpus[0].Use : log.GpuAvailable ? 0 : null);
     }
 }

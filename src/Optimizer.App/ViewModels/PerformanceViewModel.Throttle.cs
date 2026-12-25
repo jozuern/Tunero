@@ -95,7 +95,7 @@ public sealed partial class PerformanceViewModel
             });
             var run = new ThrottleRun(sampler)
             {
-                LoadProcessor = own ? () => LoadProcessor(TimeSpan.FromSeconds(seconds + 30)) : null,
+                LoadProcessor = own ? () => LoadProcessor(ThrottleRun.LongestLoad) : null,
                 ReadHeat = own ? ReadHeatAsync : null,
                 Wait = WaitSecond,
             };
@@ -114,6 +114,7 @@ public sealed partial class PerformanceViewModel
         catch (Exception ex)
         {
             ThrottleResult = Loc.Instance.Format("Result_Error", ex.Message);
+            Say(ThrottleResult);
         }
         finally
         {
@@ -237,10 +238,15 @@ public sealed partial class PerformanceViewModel
     private static ThrottleRow Row(ThrottleResult r)
     {
         var none = Loc.Instance["Throttle_NotReported"];
-        return new ThrottleRow(DateText.DateAndClock(r.Measured.LocalDateTime), r.OwnLoad
-            ? Loc.Instance.Format("Throttle_RowOwn", $"{r.CpuLimitedShare * 100:0}", r.CpuMaxTempC is { } c ? $"{c:0} °C" : none)
-            : Loc.Instance.Format("Throttle_RowGame", $"{r.CpuLimitedShare * 100:0}", r.GpuMaxTempC is { } g ? $"{g} °C" : none));
+        var hottest = r.CpuMaxTempC is { } c ? $"{c:0} °C" : none;
+        return new ThrottleRow(DateText.DateAndClock(r.Measured.LocalDateTime), !r.OwnLoad ? Loc.Instance.Format("Throttle_RowGame", Limited(r), r.GpuMaxTempC is { } g ? $"{g} °C" : none)
+            : r.StoppedEarly ? Loc.Instance.Format("Throttle_RowOwnStopped", SecondsOf(r), Limited(r), hottest) : Loc.Instance.Format("Throttle_RowOwn", Limited(r), hottest));
     }
+
+    /// <summary>The share of the time in which the processor was limited, or that Windows did not say it.</summary>
+    private static string Limited(ThrottleResult r) => r.CpuUnread || r.CpuLowestLimit is null ? Loc.Instance["Throttle_NotReported"] : $"{r.CpuLimitedShare * 100:0} %";
+
+    private static int SecondsOf(ThrottleResult r) => r.Seconds ?? r.Samples;
 
     /// <param name="laptop">Only there a drained battery means a weak charger, as in the finding: a desktop's battery is that of a UPS.</param>
     internal static string Describe(ThrottleResult r, ThrottleResult? before, bool laptop)
@@ -249,20 +255,21 @@ public sealed partial class PerformanceViewModel
         if (before is null) return text;
         var none = Loc.Instance["Throttle_NotReported"];
         return text + "\n" + (r.OwnLoad
-            ? Loc.Instance.Format("Throttle_OwnBefore", DateText.DateAndClock(before.Measured.LocalDateTime), $"{before.CpuLimitedShare * 100:0}", before.CpuMaxTempC is { } c ? $"{c:0} °C" : none)
-            : Loc.Instance.Format("Throttle_Before", DateText.DateAndClock(before.Measured.LocalDateTime), $"{before.CpuLimitedShare * 100:0}", before.GpuMaxTempC is { } t ? $"{t} °C" : none));
+            ? Loc.Instance.Format("Throttle_OwnBefore", DateText.DateAndClock(before.Measured.LocalDateTime), Limited(before), before.CpuMaxTempC is { } c ? $"{c:0} °C" : none)
+            : Loc.Instance.Format("Throttle_Before", DateText.DateAndClock(before.Measured.LocalDateTime), Limited(before), before.GpuMaxTempC is { } t ? $"{t} °C" : none));
     }
 
     private static string Describe(ThrottleResult r, bool laptop)
     {
-        var text = Loc.Instance.Format("Throttle_Result",
-            DateText.DateAndClock(r.Measured.LocalDateTime), r.Samples, $"{r.CpuBusyShare * 100:0}", $"{r.CpuLimitedShare * 100:0}",
-            // The limit reasons come from NVML: both or neither are there.
-            r.GpuReasonShare.TryGetValue(ThrottleReason.Thermal, out var th) && r.GpuReasonShare.TryGetValue(ThrottleReason.PowerLimit, out var pw)
-                ? Loc.Instance.Format("Throttle_Gpu", $"{th * 100:0}", $"{pw * 100:0}")
-                : Loc.Instance["Throttle_GpuNone"],
-            laptop && r.SupplyTooWeak || r.CpuThrottled || r.GpuThermal || r.GpuSlowdown ? Loc.Instance["Throttle_Verdict_Bad"]
-                : !r.CpuJudged ? Loc.Instance["Throttle_Verdict_NoLoad"] : Loc.Instance["Throttle_Verdict_Ok"]);
+        var measured = DateText.DateAndClock(r.Measured.LocalDateTime);
+        // The limit reasons come from NVML: both or neither are there.
+        var graphics = r.GpuReasonShare.TryGetValue(ThrottleReason.Thermal, out var th) && r.GpuReasonShare.TryGetValue(ThrottleReason.PowerLimit, out var pw)
+            ? Loc.Instance.Format("Throttle_Gpu", $"{th * 100:0}", $"{pw * 100:0}")
+            : Loc.Instance["Throttle_GpuNone"];
+        var verdict = Loc.Instance[laptop && r.SupplyTooWeak || r.CpuThrottled || r.GpuThermal || r.GpuSlowdown ? "Throttle_Verdict_Bad"
+            : !r.CpuKnown ? "Throttle_Verdict_Unread" : !r.CpuJudged ? "Throttle_Verdict_NoLoad" : "Throttle_Verdict_Ok"];
+        var text = r.CpuKnown ? Loc.Instance.Format("Throttle_Result", measured, r.Samples, $"{r.CpuBusyShare * 100:0}", $"{r.CpuLimitedShare * 100:0}", graphics, verdict)
+            : Loc.Instance.Format("Throttle_ResultUnread", measured, r.Samples, graphics, verdict);
         // What the card did while it worked. The link at idle is lower to save power, so only this one counts.
         foreach (var link in r.GpuLinks ?? []) text += " " + Loc.Instance.Format("Throttle_Link", link.Gpu, PcieLink.Format(link.Gen, link.Width));
         if (r.GpuPowerLimitW is { } limit && r.GpuPowerW is { } power) text += " " + Loc.Instance.Format("Throttle_Power", $"{power:0}", $"{limit:0}");
@@ -275,13 +282,17 @@ public sealed partial class PerformanceViewModel
     {
         var l = Loc.Instance;
         string? hottest = r.CpuMaxTempC is { } max ? $"{max:0}" : null;
-        var verdict = r.StoppedAtLimit
-                ? r.CpuLimitDistanceC is not null ? l.Format("Throttle_OwnAtLimit", hottest, r.Samples) : l.Format("Throttle_OwnAtLine", hottest, r.Samples)
+        var slowed = l[r.CpuJudged ? "Throttle_OwnNoLimit" : "Throttle_OwnUnread"];
+        var verdict = r.StoppedEarly ? l.Format("Throttle_OwnStopped", SecondsOf(r)) + (hottest is null ? "" : " " + l.Format("Throttle_OwnHottest", hottest))
+            : r.StoppedAtLimit
+                ? r.CpuLimitDistanceC is not null ? l.Format("Throttle_OwnAtLimit", hottest, SecondsOf(r)) : l.Format("Throttle_OwnAtLine", hottest, SecondsOf(r))
             : r.CpuThrottled ? l["Throttle_Verdict_Bad"] + (hottest is null ? "" : " " + l.Format("Throttle_OwnHottest", hottest))
-            : hottest is null ? l["Throttle_OwnNoLimit"] + " " + l["Throttle_OwnNoTemperature"]
-            : r.CpuLimitDistanceC is { } distance ? l.Format("Throttle_OwnKeepsUp", hottest, $"{distance:0}")
-            : l["Throttle_OwnNoLimit"] + " " + l.Format("Throttle_OwnHottestUnknown", hottest);
-        var text = verdict + " " + l.Format("Throttle_OwnResult", DateText.DateAndClock(r.Measured.LocalDateTime), r.Samples, $"{r.CpuLimitedShare * 100:0}");
+            : hottest is null ? slowed + " " + l["Throttle_OwnNoTemperature"]
+            // One reading at the limit does not end the load, but it is no reserve either.
+            : r.CpuLimitDistanceC is { } distance ? new ProcessorHeat(r.CpuMaxTempC!.Value, distance).AtLimit ? l.Format("Throttle_OwnTouchedLimit", hottest) : l.Format("Throttle_OwnKeepsUp", hottest, $"{distance:0}")
+            : slowed + " " + l.Format("Throttle_OwnHottestUnknown", hottest);
+        var measured = DateText.DateAndClock(r.Measured.LocalDateTime);
+        var text = verdict + " " + (r.CpuKnown ? l.Format("Throttle_OwnResult", measured, SecondsOf(r), $"{r.CpuLimitedShare * 100:0}") : l.Format("Throttle_OwnResultUnread", measured, SecondsOf(r)));
         return r is { CpuSpeedStart: { } start, CpuSpeedEnd: { } end } ? text + " " + l.Format("Throttle_OwnSpeed", $"{start:0}", $"{end:0}") : text;
     }
 }

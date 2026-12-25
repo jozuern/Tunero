@@ -9,11 +9,18 @@ namespace Optimizer.Core.Measure;
 /// <param name="Started">Coordinated Universal Time.</param>
 public sealed record PlayResult(string Game, DateTime Started, PlayVerdict Verdict, PlayPlot? Plot)
 {
+    /// <summary>When the graph begins, in Coordinated Universal Time: the first frames come after the delay. Null in results saved before it was kept.</summary>
+    public DateTime? PlotStarted { get; init; }
+
     /// <summary>The game's name as the list showed it.</summary>
     public string? Title { get; init; }
 
     public static PlayResult Of(PlaySession session, string game, string? title) =>
-        new(game, session.Started, PlayVerdict.Of(session), PlayPlot.Of(session.Frames)) { Title = title };
+        new(game, session.Started, PlayVerdict.Of(session), PlayPlot.Of(session.Frames))
+        {
+            Title = title,
+            PlotStarted = session.Frames.Stretches.Count > 0 ? session.At(session.Frames.Stretches[0].Start) : null,
+        };
 }
 
 /// <summary>

@@ -35,7 +35,9 @@ public enum PlayFinding
     Spikes,
     MostlyAtStart,
     TooFewMoments,
+    PerhapsChance,
     Unexplained,
+    UnreadMoments,
 
     // Longer stretches with a much lower frame rate
     Drop,
@@ -44,7 +46,10 @@ public enum PlayFinding
     // What the result does not hold
     Behind,
     Lost,
+    LeftOut,
     NoReadings,
+    PartlyRead,
+    OnBattery,
 }
 
 /// <summary>One sentence of the verdict as its kind and its numbers; the app makes the words. Which numbers are there depends on the kind.</summary>
@@ -115,6 +120,15 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
     /// <summary>Fewer readings than this say nothing about the time.</summary>
     private const int MinReadings = 10;
 
+    /// <summary>A part of the time that is missing in the result is worth a note from here on.</summary>
+    public const double MissingPart = 0.05;
+
+    /// <summary>The same for the readings beside the frames. The last one always comes some seconds before the end.</summary>
+    private const double UnreadPart = 0.1, UnreadSeconds = 10;
+
+    /// <summary>Frame rates this close together are held by the same limit.</summary>
+    private const double SameRate = 0.03;
+
     /// <summary>With fewer moments with spikes nothing can be told from chance.</summary>
     public const int MinMoments = 3;
 
@@ -131,6 +145,9 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
     private sealed record Span(double From, PlayReading Reading)
     {
         public double To => Reading.Time;
+
+        /// <summary>Windows gave nothing at all: that is no reading in which nothing stood out.</summary>
+        public bool Empty => Reading is { Programs: null, Processor: null, OtherPrograms: null, Load: null, Limits: null, GraphicsMemory: null };
     }
 
     /// <summary>Something that is so or not in each reading.</summary>
@@ -145,11 +162,13 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
         var front = Overlaps(session.Frames.Stretches, spans);
         var behind = front.Where(s => s.Value.Any(r => r.Reading.InFront == false)).Select(s => s.Key).ToHashSet();
         var played = session.Frames.Stretches.Where(s => !behind.Contains(s)).ToList();
-        var during = played.SelectMany(s => front[s]).Distinct().OrderBy(s => s.To).ToList();
+        var during = played.SelectMany(s => front[s]).Distinct().Where(s => !s.Empty).OrderBy(s => s.To).ToList();
 
         var notes = new List<PlayLine>();
         var share = session.Frames.Stretches.Count == 0 ? 0 : (double)behind.Count / session.Frames.Stretches.Count;
-        if (share > 0.05) notes.Add(new(PlayFinding.Behind) { Share = share });
+        if (share > MissingPart) notes.Add(new(PlayFinding.Behind) { Share = share });
+        var leftOut = session.Frames.LeftOutMs / 1000;
+        if (leftOut / (leftOut + session.Frames.Stretches.Sum(Took)) is >= MissingPart and var gone) notes.Add(new(PlayFinding.LeftOut) { Share = gone });
         if (session.Frames.Lost) notes.Add(new(PlayFinding.Lost));
 
         var time = played.Sum(Took);
@@ -160,6 +179,9 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
         var spikes = session.Frames.Spikes.Where(s => played.Any(p => s.Time >= p.Start && s.Time < p.End)).ToList();
         var watched = during.Count >= MinReadings;
         if (!watched) notes.Add(new(PlayFinding.NoReadings));
+        else if (Covered(played, front) is < 1 - UnreadPart and var read && (1 - read) * played.Sum(s => s.Seconds) > UnreadSeconds) notes.Add(new(PlayFinding.PartlyRead) { Share = read });
+        var power = during.Select(s => s.Reading.Limits?.Battery).OfType<Platform.BatteryState>().ToList();
+        if (power.Count >= MinReadings && (double)power.Count(b => !b.PluggedIn) / power.Count is >= 0.5 and var unplugged) notes.Add(new(PlayFinding.OnBattery) { Share = unplugged });
         var conditions = watched ? Conditions(session, during) : [];
         return new PlayVerdict(pace, watched ? StrainOf(session, during) : [], SpikeLines(spikes, played, during, conditions, watched, session.Frames), DropLines(session, played, during, conditions), notes)
         {
@@ -185,6 +207,10 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
         return result;
     }
 
+    /// <summary>The share of the time that has readings.</summary>
+    private static double Covered(List<PlayStretch> played, Dictionary<PlayStretch, List<Span>> front) =>
+        played.Sum(p => front[p].Where(s => !s.Empty).Sum(s => Math.Min(s.To, p.End) - Math.Max(s.From, p.Start))) / played.Sum(p => p.End - p.Start);
+
     // ---------------- What set the pace ----------------
 
     private static PlayLine PaceOf(List<PlayStretch> played, double time)
@@ -195,24 +221,39 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
         if (known < time / 2) return new(played.Where(s => s.Generated).Sum(Took) >= time / 2 ? PlayFinding.GeneratedFrames : PlayFinding.NoGraphicsTimes);
 
         double Share(params string[] limits) => judged.Where(s => limits.Contains(s.Limit)).Sum(Took) / known;
-        var held = Share(FrameLimit.VSync, FrameLimit.FrameCap, FrameLimit.Steady);
-        if (held >= Most) return Held(judged, held);
+        var held = HeldAt(judged).Take(MaxNamed).ToList();
+        if (held.Count > 0 && held[0].Seconds / known >= Most) return held[0].Line with { Share = held[0].Seconds / known };
         double card = Share(FrameLimit.GraphicsCard), spare = Share(FrameLimit.NotGraphicsCard);
         if (card >= Most) return new(PlayFinding.GraphicsCard) { Share = card };
         if (spare >= Most) return new(PlayFinding.NotGraphicsCard) { Share = spare };
-        return new(PlayFinding.Changing)
-        {
-            With = [.. new[] { new PlayLine(PlayFinding.GraphicsCard) { Share = card }, new(PlayFinding.FrameCap) { Share = held }, new(PlayFinding.NotGraphicsCard) { Share = spare },
-                new(PlayFinding.Unclear) { Share = Share(FrameLimit.Unclear) } }.Where(l => l.Share >= 0.01).OrderByDescending(l => l.Share)],
-        };
+        List<PlayLine> parts =
+        [
+            new(PlayFinding.GraphicsCard) { Share = card },
+            .. held.Select(h => new PlayLine(PlayFinding.FrameCap) { Share = h.Seconds / known, Value = h.Line.Value }),
+            // What more than a few limits held has no frame rate of its own.
+            new(PlayFinding.FrameCap) { Share = Share(FrameLimit.VSync, FrameLimit.FrameCap, FrameLimit.Steady) - held.Sum(h => h.Seconds) / known },
+            new(PlayFinding.NotGraphicsCard) { Share = spare },
+            new(PlayFinding.Unclear) { Share = Share(FrameLimit.Unclear) },
+        ];
+        return new(PlayFinding.Changing) { With = [.. parts.Where(l => l.Share >= 0.01).OrderByDescending(l => l.Share)] };
     }
 
-    /// <summary>Held at a frame rate: by the kind of limit that was seen most, at the frame rate in the middle of what it was held at.</summary>
-    private static PlayLine Held(List<PlayStretch> stretches, double share)
+    /// <summary>
+    /// The frame rates the game was held at, the one with the most time first: a menu at 60 FPS and a game at 141 FPS are
+    /// two limits. Each by the kind of limit that was seen most, at the frame rate in the middle.
+    /// </summary>
+    private static IEnumerable<(PlayLine Line, double Seconds)> HeldAt(IEnumerable<PlayStretch> stretches)
     {
-        var most = stretches.Where(s => FrameLimit.IsCap(s.Limit)).GroupBy(s => s.Limit).MaxBy(g => g.Sum(Took))!;
-        var rates = most.Select(s => s.LimitFps ?? s.Fps).Order().ToList();
-        return new(most.Key switch { FrameLimit.VSync => PlayFinding.VSync, FrameLimit.FrameCap => PlayFinding.FrameCap, _ => PlayFinding.Steady }) { Share = share, Value = rates[rates.Count / 2] };
+        var left = stretches.Where(s => FrameLimit.IsCap(s.Limit)).Select(s => (s.Limit, Fps: s.LimitFps ?? s.Fps, Seconds: Took(s))).ToList();
+        while (left.Count > 0)
+        {
+            var rate = left.Select(s => s.Fps).Distinct().MaxBy(fps => left.Where(s => Near(s.Fps, fps)).Sum(s => s.Seconds));
+            var same = left.Where(s => Near(s.Fps, rate)).OrderBy(s => s.Fps).ToList();
+            var kind = same.GroupBy(s => s.Limit).MaxBy(g => g.Sum(s => s.Seconds))!.Key switch { FrameLimit.VSync => PlayFinding.VSync, FrameLimit.FrameCap => PlayFinding.FrameCap, _ => PlayFinding.Steady };
+            yield return (new(kind) { Value = same[same.Count / 2].Fps }, same.Sum(s => s.Seconds));
+            left.RemoveAll(s => Near(s.Fps, rate));
+        }
+        static bool Near(double fps, double rate) => Math.Abs(fps - rate) <= rate * SameRate;
     }
 
     // ---------------- What stood out ----------------
@@ -309,18 +350,16 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
             lines.Add(new(PlayFinding.TooFewMoments) { Count = moments.Count, Of = MinMoments });
             return lines;
         }
-        var (named, open) = Together(moments, during, conditions);
-        lines.AddRange(named);
-        if (open > 0) lines.Add(new(PlayFinding.Unexplained) { Count = open, Of = moments.Count });
+        lines.AddRange(Together(moments, during, conditions));
         return lines;
     }
 
     /// <summary>
-    /// What came together with the moments, and at how many of them none of that did. For each moment the chance counts that
-    /// a stretch of its length, put anywhere in the recording, meets a reading in which the thing was so; something that is
-    /// so half of the time meets half of the moments without having to do with them.
+    /// What came together with the moments, and at how many of them something else stood out, nothing did, or nothing was
+    /// read. For each moment the chance counts that a stretch of its length, put anywhere in the recording, meets a reading
+    /// in which the thing was so; something that is so half of the time meets half of the moments without having to do with them.
     /// </summary>
-    private static (IReadOnlyList<PlayLine> Named, int Open) Together(List<Moment> moments, List<Span> during, List<Condition> conditions)
+    private static List<PlayLine> Together(List<Moment> moments, List<Span> during, List<Condition> conditions)
     {
         var places = new List<(int From, int To)>();
         foreach (var moment in moments)
@@ -328,8 +367,10 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
             int from = during.FindIndex(s => s.From < moment.From && s.To >= moment.From), to = during.FindLastIndex(s => s.From < moment.To && s.To >= moment.To);
             if (from >= 0 && to >= from) places.Add((from, to));
         }
-        if (places.Count < MinMoments) return ([], moments.Count);
+        var unread = new PlayLine(PlayFinding.UnreadMoments) { Count = moments.Count - places.Count, Of = moments.Count };
+        if (places.Count < MinMoments) return [unread];
 
+        var stoodOut = new HashSet<int>();
         var found = new List<(PlayLine Line, HashSet<int> Hits, double Chance)>();
         foreach (var condition in conditions)
         {
@@ -341,6 +382,7 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
                 : chances[length] = (double)Enumerable.Range(0, before.Length - length).Count(from => Any(from, length)) / (before.Length - length);
 
             var hits = Enumerable.Range(0, places.Count).Where(i => Any(places[i].From, places[i].To - places[i].From + 1)).ToHashSet();
+            stoodOut.UnionWith(hits);
             if (hits.Count < MinMoments || hits.Count * 3 < places.Count) continue;
             var chance = AtLeast([.. places.Select(p => ChanceOf(p.To - p.From + 1))], hits.Count) * conditions.Count;
             if (chance > AcceptedChance) continue;
@@ -354,8 +396,27 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
                 Share = outside.Count == 0 ? 0 : (double)outside.Count(i => condition.Holds[i]) / outside.Count,
             }, hits, chance));
         }
-        var named = found.OrderByDescending(f => f.Line.Count).ThenBy(f => f.Chance).Take(MaxNamed).ToList();
-        return ([.. named.Select(f => f.Line)], moments.Count - named.SelectMany(f => f.Hits).Distinct().Count());
+        var lines = new List<PlayLine>();
+        var named = new HashSet<int>();
+        foreach (var (line, hits, _) in found.OrderByDescending(f => f.Line.Count).ThenBy(f => f.Chance))
+        {
+            // One more is worth its sentence only where it is the only one.
+            if (lines.Count >= MaxNamed && hits.IsSubsetOf(named)) continue;
+            lines.Add(line);
+            named.UnionWith(hits);
+        }
+        if (lines.Count == 0)
+        {
+            lines.Add(new(PlayFinding.Unexplained) { Count = places.Count, Of = places.Count });
+        }
+        else
+        {
+            var others = stoodOut.Except(named).Count();
+            if (others > 0) lines.Add(new(PlayFinding.PerhapsChance) { Count = others, Of = moments.Count });
+            if (places.Count - named.Count - others is > 0 and var nothing) lines.Add(new(PlayFinding.Unexplained) { Count = nothing, Of = moments.Count });
+        }
+        if (unread.Count > 0) lines.Add(unread);
+        return lines;
     }
 
     /// <summary>The chance that at least <paramref name="hits"/> of several independent things happen, each with its own chance.</summary>
@@ -392,8 +453,8 @@ public sealed record PlayVerdict(PlayLine Pace, IReadOnlyList<PlayLine> Strain, 
             var inside = Enumerable.Range(0, during.Count).Where(i => during[i].To > drop[0].Start && during[i].From < drop[^1].End).ToList();
             var with = conditions.Where(c => inside.Count > 0 && inside.Count(i => c.Holds[i]) * 2 >= inside.Count && outside.Count(i => c.Holds[i]) * 10 <= outside.Count)
                 .Take(MaxNamed).Select(c => new PlayLine(c.Kind) { Name = c.Name }).ToList();
-            var held = drop.Where(s => FrameLimit.IsCap(s.Limit)).ToList();
-            if (held.Count * 2 > drop.Count) with.Insert(0, Held(drop, (double)held.Count / drop.Count));
+            var (cap, held) = HeldAt(drop).FirstOrDefault();
+            if (held * 2 > drop.Sum(Took)) with.Insert(0, cap with { Share = held / drop.Sum(Took) });
             return new PlayLine(PlayFinding.Drop) { At = session.At(drop[0].Start), Seconds = Length(drop), Value = drop.Sum(s => s.Frames) / drop.Sum(Took), Total = usual, With = with };
         }).ToList();
         if (drops.Count > lines.Count) lines.Add(new(PlayFinding.MoreDrops) { Count = drops.Count - lines.Count });

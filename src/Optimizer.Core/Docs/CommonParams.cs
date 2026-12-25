@@ -105,7 +105,7 @@ public static class CommonParams
     /// </summary>
     public static BiosMenu? Menu(HardwareProfile p, CatalogData c, string setting) =>
         p.IsLaptop || c.Systems.Find(p.System) is not null ? null
-            : c.Bios.Find(c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer), Platform(p), setting, p.Firmware?.BoardProduct);
+            : c.Bios.Find(c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer), setting == "rebar" ? Findings.Checks.RebarCheck.BiosPlatform(p.Cpu) : Platform(p), setting, p.Firmware?.BoardProduct);
 
     /// <summary>The platform as bios.json names it; for an AMD processor the memory tells the socket (no DDR5 on AM4).</summary>
     private static string Platform(HardwareProfile p) =>

@@ -39,6 +39,9 @@ public readonly record struct FrameSample(double BetweenPresents)
     /// <summary>The driver or a game library says that it made this frame. NVIDIA's frame generation says nothing.</summary>
     public bool Generated { get; init; }
 
+    /// <summary>The first frame of a swap chain that the game made after another one: the time between them is not that of a frame.</summary>
+    public bool StartsChain { get; init; }
+
     /// <summary>1 or more: the game asked Windows to wait for the monitor (V-Sync in the game, not in the driver).</summary>
     public int? SyncInterval { get; init; }
 
@@ -49,13 +52,18 @@ public readonly record struct FrameSample(double BetweenPresents)
 /// <summary>The frames of one capture and how the game showed most of them (PresentMon's name of the present mode).</summary>
 public sealed record FrameCapture(IReadOnlyList<FrameSample> Frames, string? PresentMode)
 {
+    /// <summary>Milliseconds in which only frames were recorded that are not in here: those of another swap chain.</summary>
+    public double LeftOutMs { get; init; }
+
     /// <summary>A pause of this length is a loading screen or a stopped game, not a frame.</summary>
     private const double LongestFrame = 5000;
 
     /// <summary>
     /// Reads a PresentMon file by its column names: the current ones, and those of the 1.x format that Tunero recorded up to
     /// 1.8. A row that is cut off or holds no frame time is left out. A game can draw into more than one swap chain (an
-    /// overlay, a launcher window of the same name): the one with the most frames counts. Null without a frame time column.
+    /// overlay, a launcher window of the same name): the one with the most frames counts, together with those of the same
+    /// program that come before or after it and never beside it, because a game makes its swap chain again when the
+    /// resolution or the full screen changes. Null without a frame time column.
     /// </summary>
     public static FrameCapture? Parse(IEnumerable<string> csvLines)
     {
@@ -98,8 +106,32 @@ public sealed record FrameCapture(IReadOnlyList<FrameSample> Frames, string? Pre
             if (Text(mode) is { Length: > 0 } m) found.Modes[m] = found.Modes.GetValueOrDefault(m) + 1;
         }
         if (chains.Count == 0) return new FrameCapture([], null);
-        var (frames, modes) = chains.Values.MaxBy(c => c.Frames.Count);
-        return new FrameCapture(frames, modes.Count == 0 ? null : modes.MaxBy(m => m.Value).Key);
+        var all = chains.Select(c => (Process: c.Key.Item1, c.Value.Frames, c.Value.Modes, Range: RangeOf(c.Value.Frames))).OrderByDescending(c => c.Frames.Count).ToList();
+        var kept = all.Take(1).ToList();
+        foreach (var next in all.Skip(1).Where(c => c.Process == kept[0].Process && c.Range is not null))
+            if (kept.All(k => k.Range is { } range && (next.Frames[^1].Time <= range.From || next.Frames[0].Time >= range.To))) kept.Add(next);
+        var frames = kept.Count == 1 ? kept[0].Frames
+            : kept.OrderBy(k => k.Range!.Value.From).SelectMany((k, i) => k.Frames.Select((f, n) => i > 0 && n == 0 ? f with { StartsChain = true } : f)).ToList();
+        return new FrameCapture(frames, kept.SelectMany(k => k.Modes).GroupBy(m => m.Key, m => m.Value).MaxBy(g => g.Sum())?.Key)
+        {
+            LeftOutMs = Covered(all.Select(c => c.Range)) - Covered(kept.Select(c => c.Range)),
+        };
+    }
+
+    /// <summary>From the start of the first frame to the last one; null in a file without a clock.</summary>
+    private static (double From, double To)? RangeOf(List<FrameSample> frames) =>
+        frames[0].Time is { } first && frames[^1].Time is { } last ? (first - frames[0].BetweenPresents, last) : null;
+
+    /// <summary>The time that at least one of the ranges covers.</summary>
+    private static double Covered(IEnumerable<(double From, double To)?> ranges)
+    {
+        double covered = 0, end = double.NegativeInfinity;
+        foreach (var (from, to) in ranges.OfType<(double From, double To)>().OrderBy(r => r.From))
+        {
+            covered += Math.Max(0, to - Math.Max(from, end));
+            end = Math.Max(end, to);
+        }
+        return covered;
     }
 
     /// <summary>

@@ -195,6 +195,9 @@ public class ProcessRunnerFlowTests
                     return (0, ["Started recording.", "warning: 3 ETW buffers were lost."]);
                 },
             };
+            // A Tunero that was closed during a capture left its file.
+            Directory.CreateDirectory(captures);
+            File.WriteAllText(Path.Combine(captures, "capture-20261201-180000-game.csv"), "Application");
             var started = 0;
             var stats = await PresentMon.CaptureAsync(processes, exe, new CaptureRequest("game.exe", 30, 10) { Started = () => started++ }, captures, CancellationToken.None);
             Assert.Equal(100, stats!.Frames); // the first second of the 200 frames is dropped

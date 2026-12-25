@@ -35,7 +35,7 @@ public sealed class SlowNowTests(ITestOutputHelper output)
         var report = SlowNow.Judge([Load(drive: 100), Load(), Load(), Load()], Log(Reading((Processor, Program("a.exe", 98))), Reading((Processor, Program("a.exe", 40))), Reading((Processor, Program("a.exe", 30)))));
         Assert.Empty(report.Causes);
         Assert.Equal(("C:", 27.25), (report.BusiestDrive!.Name, report.BusiestDrive.Busy));
-        Assert.Equal(56, report.Processor, 1.0);
+        Assert.Equal(56, report.Processor!.Value, 1.0);
         Assert.Equal(8 * Gb, report.MemoryUsed);
         Assert.Empty(SlowNow.Judge([], Log()).Causes);
     }
@@ -72,6 +72,32 @@ public sealed class SlowNowTests(ITestOutputHelper output)
         Assert.Equal(30, own.Processor);
         var busy = Assert.Single(SlowNow.Judge([Load()], Log(Reading((Processor, Program("Tunero.exe", 5, Own)), (Processor, Program("a.exe", 50)), (Processor, Program("b.exe", 40))))).Causes);
         Assert.Equal((SlowKind.Processor, 90, "a.exe", 50), (busy.Kind, busy.Value, busy.Program!.Program.Name, busy.ProgramValue));
+    }
+
+    /// <summary>What a program did before it ended is part of the average, and it is the one to name.</summary>
+    [Fact]
+    public void AProgramThatEndedMeanwhileStillCounts()
+    {
+        var readings = Enumerable.Range(0, 9).Select(_ => Reading((Processor, Program("cl.exe", 97)), (Processor, Program("a.exe", 1, 11)))).Append(Reading((Processor, Program("cl.exe", 0, ended: true)), (Processor, Program("a.exe", 1, 11))));
+        var report = SlowNow.Judge([Load(use: 95)], Log([.. readings]));
+        var cause = Assert.Single(report.Causes);
+        Assert.Equal((SlowKind.Processor, "cl.exe", true), (cause.Kind, cause.Program!.Program.Name, cause.Program.Ended));
+        Assert.Equal(88.3, report.Processor!.Value, 0.1);
+        Assert.Equal(report.Processor, cause.Value);
+    }
+
+    /// <summary>Nobody could read the programs or the graphics engines: unknown, or Windows' own counter, but never 0 %.</summary>
+    [Fact]
+    public void WhatWasNotReadIsUnknownNotZero()
+    {
+        var none = SlowNow.Judge([Load(use: 40), Load(use: 60)], Log());
+        Assert.Equal((50, null), (none.Processor, none.Gpu));
+        Assert.Equal(SlowKind.Processor, Assert.Single(SlowNow.Judge([Load(use: 130)], Log()).Causes) is { Program: null, Value: 100 } busy ? busy.Kind : default);
+        Assert.Null(SlowNow.Judge([Load() with { ProcessorUse = null }], Log()).Processor);
+        Assert.Equal((null, null), (SlowNow.Judge([], Log()).Processor, SlowNow.Judge([], Log()).Gpu));
+        // No program uses the card: that is 0 %. Without its counters it is not.
+        Assert.Equal(0, SlowNow.Judge([Load()], Log(Reading((Processor, Program("a.exe", 5))))).Gpu);
+        Assert.Null(SlowNow.Judge([Load()], Log(Reading((Processor, Program("a.exe", 5))) with { GpuAvailable = false })).Gpu);
     }
 
     [Fact]
@@ -112,13 +138,13 @@ public sealed class SlowNowTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void TheLogForgetsTheOldestReadingsAndEndedPrograms()
+    public void TheLogForgetsTheOldestReadingsAndKeepsWhatEndedProgramsUsed()
     {
         var log = new ActivityLog(Own, capacity: 2);
         foreach (var now in new[] { 90.0, 10, 20 }) log.Add(Start, Reading((Processor, Program("a.exe", now))));
         Assert.Equal((2, 15), (log.Count, Assert.Single(log.Averages(Processor)).Average));
         log.Add(Start, Reading((Processor, Program("a.exe", 0, ended: true))));
-        Assert.Empty(log.Averages(Processor));
+        Assert.Equal((10, true), Assert.Single(log.Averages(Processor)) is var ended ? (ended.Average, ended.Program.Ended) : default);
     }
 
     /// <summary>Read-only: the counters of this PC have values that can be.</summary>

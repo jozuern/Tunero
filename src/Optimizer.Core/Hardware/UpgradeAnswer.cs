@@ -80,8 +80,8 @@ public sealed record UpgradeAnswer(UpgradeVerdict Verdict, UpgradeState Drive, b
                 TriState.Yes => UpgradeVerdict.Enough,
                 _ => UpgradeVerdict.EnoughIfSupported,
             };
-        // "The parts are fine" needs parts that were read.
-        if (verdict == UpgradeVerdict.NotTheParts && (drive == UpgradeState.Unknown || memory == UpgradeState.Unknown)) return null;
+        // "The parts are fine" needs parts that were read, also where the processor is the only thing against the PC.
+        if (steps.Count == 0 && !stuck && (drive == UpgradeState.Unknown || memory == UpgradeState.Unknown)) return null;
         return new UpgradeAnswer(verdict, drive, fails, memory, kit, processor) { Steps = steps };
     }
 

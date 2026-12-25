@@ -168,8 +168,7 @@ public sealed partial class RebarCheck : IPhysicalHardwareCheck
             else if (PlatformSupportsRebar(p.Cpu) != true) { status = FindingStatus.Info; variant = "platform"; }
             else { status = FindingStatus.Problem; variant = "off"; }
 
-            var vendor = c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer);
-            var menu = c.Bios.Find(vendor, BiosPlatform(p.Cpu), "rebar", p.Firmware?.BoardProduct);
+            var menu = Docs.CommonParams.Menu(p, c, "rebar");
             yield return new Finding
             {
                 Id = Id,
@@ -198,7 +197,7 @@ public sealed partial class RebarCheck : IPhysicalHardwareCheck
                     ["menuPath"] = menu?.Path ?? "",
                     ["menuUnverified"] = menu is { Verified: false } ? "yes" : "",
                     ["cardUpdate"] = NeedsCardUpdate().IsMatch(g.Name) ? "yes" : "",
-                    ["mbr"] = p.Firmware?.SystemDiskPartitionStyle == PartitionStyle.Mbr ? "yes" : "",
+                    ["mbr"] = p.Firmware?.StartsFromMbr == true ? "yes" : "",
                     ["laptop"] = p.IsLaptop ? "yes" : "",
                 },
             };

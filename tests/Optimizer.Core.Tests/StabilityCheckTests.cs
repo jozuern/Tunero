@@ -129,6 +129,11 @@ public class StabilityCheckTests
         Assert.DoesNotContain(resets.Facts, f => f.LabelKey == "fact.sinceOwnChanges");
         Assert.NotEqual("", Check(new GraphicsResetCheck(), Pc(data with { GraphicsEventsFrom = null }, changes: changes)).Params["sinceDriver"]);
 
+        // The live dumps come from the Application log, which can begin later than the other one.
+        resets = Check(new GraphicsResetCheck(), Pc(data with { GraphicsEventsFrom = null, ProgramLogFrom = Day(12) }, changes: changes));
+        Assert.Equal("", resets.Params["sinceDriver"]);
+        Assert.DoesNotContain(resets.Facts, f => f.LabelKey == "fact.sinceOwnChanges");
+
         var update = Quiet with { Changes = [new SystemChange(Day(8), SystemChangeKind.WindowsUpdate, "Update", "KB1")] };
         bool Installed(StabilityData d) => Check(new UnexpectedRestartCheck(), Pc(d, [Stop(0x116, 2), Stop(0x116, 6)])).Params["installed"] == "yes";
         Assert.True(Installed(update));

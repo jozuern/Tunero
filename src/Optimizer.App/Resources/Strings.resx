@@ -1333,6 +1333,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Health_Faults" xml:space="preserve"><value>{1} faults {0}</value></data>
   <data name="Health_LogUnread" xml:space="preserve"><value>Could not be read: {0}.</value></data>
   <data name="Health_LogShort" xml:space="preserve"><value>Windows' log on this PC begins then, nothing before it is known.</value></data>
+  <data name="Health_LogPrograms" xml:space="preserve"><value>Windows' log for programs only goes back to {0}: program crashes before that are missing, and so can be times when the graphics card stopped answering.</value></data>
   <data name="Health_LogFull" xml:space="preserve"><value>{0}: only the newest entries since {1} count, there are more before.</value></data>
   <data name="Health_ShowAllDays" xml:space="preserve"><value>Show all {0} days</value></data>
   <data name="Health_ShowFewerDays" xml:space="preserve"><value>Show fewer days</value></data>
@@ -1417,8 +1418,9 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Throttle_Result" xml:space="preserve">
     <value>{5} Last check {0}: {1} samples, processor busy {2} % of the time, limited {3} % of that. {4}</value>
   </data>
+  <data name="Throttle_ResultUnread" xml:space="preserve"><value>{3} Last check {0}: {1} samples. {2}</value></data>
   <data name="Throttle_Before" xml:space="preserve">
-    <value>Check before that, {0}: processor limited {1} %, highest graphics card temperature {2}. Compare only when the same game was running.</value>
+    <value>Check before that, {0}: processor throttling {1}, highest graphics card temperature {2}. Compare only when the same game was running.</value>
   </data>
   <data name="Throttle_Load" xml:space="preserve"><value>Load</value></data>
   <data name="Throttle_LoadGame" xml:space="preserve"><value>A game I start</value></data>
@@ -1431,22 +1433,27 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Throttle_OwnStart" xml:space="preserve"><value>Start the load</value></data>
   <data name="Throttle_OwnSample" xml:space="preserve"><value>{0} of {1} s: processor temperature {2}, speed {3} of the base clock, processor limit {4}</value></data>
   <data name="Throttle_OwnTooShort" xml:space="preserve"><value>Too short to say anything. Let the load run for at least 10 seconds.</value></data>
+  <data name="Throttle_OwnStopped" xml:space="preserve"><value>Stopped after {0} s: too short to say whether the cooler keeps up.</value></data>
   <data name="Throttle_OwnKeepsUp" xml:space="preserve"><value>The cooler keeps up: highest temperature {0} °C, {1} °C below the limit.</value></data>
+  <data name="Throttle_OwnTouchedLimit" xml:space="preserve"><value>The processor reached its limit temperature ({0} °C) for a moment. At full load on all cores the cooler has nothing left to spare.</value></data>
   <data name="Throttle_OwnAtLimit" xml:space="preserve"><value>The processor reached its limit temperature ({0} °C) after {1} s, and Tunero ended the load. At full load on all cores the cooler does not keep up. That is no damage: the processor then slows itself down. Games rarely load all cores like this. If the PC is new, check whether the cooler sits firmly and its fans run.</value></data>
   <data name="Throttle_OwnAtLine" xml:space="preserve"><value>The processor reached {0} °C after {1} s, and Tunero ended the load. This processor does not report its limit, so Tunero stops at a line of its own. Some processors are built to run this hot at full load: compare it with the maximum temperature on the maker's page.</value></data>
   <data name="Throttle_OwnHottest" xml:space="preserve"><value>Highest temperature {0} °C.</value></data>
   <data name="Throttle_OwnHottestUnknown" xml:space="preserve"><value>Highest temperature {0} °C. This processor does not report its limit: compare it with the maximum temperature on the maker's page.</value></data>
-  <data name="Throttle_OwnNoLimit" xml:space="preserve"><value>The processor did not slow itself down.</value></data>
+  <data name="Throttle_OwnNoLimit" xml:space="preserve"><value>The processor kept its full nominal performance.</value></data>
+  <data name="Throttle_OwnUnread" xml:space="preserve"><value>This test cannot say whether the processor slowed itself down.</value></data>
   <data name="Throttle_OwnResult" xml:space="preserve"><value>Cooling test {0}: {1} s of full load, processor limited {2} % of the time.</value></data>
+  <data name="Throttle_OwnResultUnread" xml:space="preserve"><value>Cooling test {0}: {1} s of full load.</value></data>
   <data name="Throttle_OwnSpeed" xml:space="preserve"><value>Speed at the start {0} % of the base clock, at the end {1} %.</value></data>
-  <data name="Throttle_OwnBefore" xml:space="preserve"><value>Cooling test before that, {0}: processor limited {1} %, highest temperature {2}.</value></data>
+  <data name="Throttle_OwnBefore" xml:space="preserve"><value>Cooling test before that, {0}: processor throttling {1}, highest temperature {2}.</value></data>
   <data name="Throttle_Link" xml:space="preserve"><value>{0} under load: {1}.</value></data>
   <data name="Throttle_Power" xml:space="preserve"><value>It drew {0} W on average, its power limit is {1} W.</value></data>
   <data name="Throttle_Supply" xml:space="preserve"><value>Battery drained although plugged in: {0} % of the time under load.</value></data>
   <data name="Throttle_Earlier" xml:space="preserve"><value>Earlier checks</value></data>
   <data name="Throttle_EarlierHint" xml:space="preserve"><value>Tunero keeps the last ten. Compare only checks with the same load.</value></data>
-  <data name="Throttle_RowGame" xml:space="preserve"><value>With a game: processor limited {0} %, highest graphics card temperature {1}</value></data>
-  <data name="Throttle_RowOwn" xml:space="preserve"><value>Cooling test: processor limited {0} %, highest processor temperature {1}</value></data>
+  <data name="Throttle_RowGame" xml:space="preserve"><value>With a game: processor throttling {0}, highest graphics card temperature {1}</value></data>
+  <data name="Throttle_RowOwn" xml:space="preserve"><value>Cooling test: processor throttling {0}, highest processor temperature {1}</value></data>
+  <data name="Throttle_RowOwnStopped" xml:space="preserve"><value>Cooling test, stopped after {0} s: processor throttling {1}, highest processor temperature {2}</value></data>
   <data name="Slow_Title" xml:space="preserve"><value>Slow right now?</value></data>
   <data name="Slow_Hint" xml:space="preserve"><value>Is the PC slow at this moment? Tunero watches it for 20 seconds and names what is overloaded.</value></data>
   <data name="Slow_HintMore" xml:space="preserve"><value>Use it without a game, while the PC feels slow. Tunero looks at memory, drives, processor and graphics card, and at the programs that use them. Nothing is changed or saved.
@@ -1456,9 +1463,10 @@ The limits are Tunero's own, as an average over the 20 seconds: a processor from
   <data name="Slow_Watching" xml:space="preserve"><value>Watching: {0} of {1} s. Leave the PC as it is.</value></data>
   <data name="Slow_Stopped" xml:space="preserve"><value>Stopped. There is no result, because it takes the full 20 seconds.</value></data>
   <data name="Slow_Nothing" xml:space="preserve"><value>Nothing is overloaded at the moment. If the PC is slow only at times, check while it happens.</value></data>
+  <data name="Slow_NothingRead" xml:space="preserve"><value>Nothing that Tunero could read is overloaded at the moment. If the PC is slow only at times, check while it happens.</value></data>
   <data name="Slow_FoundOne" xml:space="preserve"><value>One thing stands out:</value></data>
   <data name="Slow_Found" xml:space="preserve"><value>{0} things stand out:</value></data>
-  <data name="Slow_Numbers" xml:space="preserve"><value>Average over {0} s: processor {1} %, memory {2} of {3} in use, graphics card {4} %</value></data>
+  <data name="Slow_Numbers" xml:space="preserve"><value>Average over {0} s: processor {1}, memory {2} of {3} in use, graphics card {4}</value></data>
   <data name="Slow_NumbersDrive" xml:space="preserve"><value>, busiest drive {0} {1} %</value></data>
   <data name="Slow_Disk" xml:space="preserve"><value>Disk {0}</value></data>
   <data name="Slow_Memory" xml:space="preserve"><value>Memory is full: {0} of {1} in use.</value></data>
@@ -1475,6 +1483,7 @@ The limits are Tunero's own, as an average over the 20 seconds: a processor from
   <data name="Slow_CloseSome" xml:space="preserve"><value>Close programs you do not need right now.</value></data>
   <data name="Slow_EndAdvice" xml:space="preserve"><value>If you do not need it right now, close it. If it no longer responds, end it here.</value></data>
   <data name="Slow_LetFinish" xml:space="preserve"><value>Let it finish: it ends by itself.</value></data>
+  <data name="Slow_Ended" xml:space="preserve"><value>This program is no longer running.</value></data>
   <data name="Play_Title" xml:space="preserve"><value>What limits my game?</value></data>
   <data name="Play_Hint" xml:space="preserve"><value>Tunero records while you play. Afterwards it says what limited the game, how often it stuttered and what happened at the same time.</value></data>
   <data name="Play_HintMore" xml:space="preserve"><value>Tunero records the time of every frame with Intel PresentMon. Once per second it also reads what processor, graphics card, memory, drives and other programs do. If a reading takes long, the next ones come less often, so that the recording costs the game as little as possible. A recording of an hour or more reads every 5 seconds and does not tell which program used a drive.
@@ -1516,10 +1525,11 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Play_Steady" xml:space="preserve"><value>The game ran very evenly at {0} FPS {1} % of the time, probably because of a frame limit.</value></data>
   <data name="Play_CapDo" xml:space="preserve"><value>The PC had speed to spare. If you want more FPS, raise the limit in the game or in the graphics driver.</value></data>
   <data name="Play_NotGraphicsCard" xml:space="preserve"><value>The graphics card had time to spare {0} % of the time. It was not what limited the game.</value></data>
-  <data name="Play_NotGraphicsCardDo" xml:space="preserve"><value>The processor, the memory or the game itself set the pace. Which one it was, these measurements cannot say. Lower graphics settings gain little here.</value></data>
+  <data name="Play_NotGraphicsCardDo" xml:space="preserve"><value>The processor, the memory or the game itself set the pace, or a frame limit Tunero does not know. Which one it was, these measurements cannot say. Lower graphics settings gain little here.</value></data>
   <data name="Play_Changing" xml:space="preserve"><value>No single thing limited the game, it kept changing: {0}.</value></data>
   <data name="Play_PartGraphicsCard" xml:space="preserve"><value>graphics card {0} %</value></data>
   <data name="Play_PartFrameCap" xml:space="preserve"><value>frame limit {0} %</value></data>
+  <data name="Play_PartFrameCapAt" xml:space="preserve"><value>frame limit at {0} FPS {1} %</value></data>
   <data name="Play_PartNotGraphicsCard" xml:space="preserve"><value>not the graphics card {0} %</value></data>
   <data name="Play_PartUnclear" xml:space="preserve"><value>unclear {0} %</value></data>
   <data name="Play_NoGraphicsTimes" xml:space="preserve"><value>Tunero cannot say what limited the game: the recording has no times of the graphics card.</value></data>
@@ -1545,10 +1555,14 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Play_MostlyAtStart" xml:space="preserve"><value>{0} of {1} moments with spikes were in the first third. Shaders that the game compiles when it needs them for the first time look like this, but this is no proof.</value></data>
   <data name="Play_TooFewMoments" xml:space="preserve"><value>Spikes came at only {0} moments. Tunero needs at least {1} to tell chance from more than chance.</value></data>
   <data name="Play_TooFewMomentsOne" xml:space="preserve"><value>Spikes came at only one moment. Tunero needs at least {0} to tell chance from more than chance.</value></data>
+  <data name="Play_PerhapsChance" xml:space="preserve"><value>At {0} of {1} moments with spikes something else stood out, but not often enough to tell it from chance.</value></data>
+  <data name="Play_PerhapsChanceOne" xml:space="preserve"><value>At one of {0} moments with spikes something else stood out, but not often enough to tell it from chance.</value></data>
   <data name="Play_Unexplained" xml:space="preserve"><value>{0} of {1} moments with spikes came together with nothing Tunero reads. It cannot say what caused them.</value></data>
   <data name="Play_UnexplainedOne" xml:space="preserve"><value>One of {0} moments with spikes came together with nothing Tunero reads. It cannot say what caused it.</value></data>
   <data name="Play_UnexplainedAll" xml:space="preserve"><value>The spikes came together with nothing Tunero reads more often than by chance. It cannot say what caused them.</value></data>
   <data name="Play_UnexplainedDo" xml:space="preserve"><value>The game itself can be the reason, for example when it loads a new area.</value></data>
+  <data name="Play_UnreadMoments" xml:space="preserve"><value>At {0} of {1} moments with spikes Tunero could not read what else the PC did.</value></data>
+  <data name="Play_UnreadMomentsOne" xml:space="preserve"><value>At one of {0} moments with spikes Tunero could not read what else the PC did.</value></data>
   <data name="Play_Together" xml:space="preserve"><value>{0} of {1} moments with spikes came together with something else: {2}.</value></data>
   <data name="Play_Otherwise" xml:space="preserve"><value>Away from the spikes that was so {0} % of the time.</value></data>
   <data name="Play_OtherwiseNever" xml:space="preserve"><value>Away from the spikes that never happened.</value></data>
@@ -1568,8 +1582,11 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Play_MoreDrops" xml:space="preserve"><value>{0} more drops were shorter.</value></data>
   <data name="Play_MoreDropsOne" xml:space="preserve"><value>One more drop was shorter.</value></data>
   <data name="Play_Behind" xml:space="preserve"><value>Another program was in front {0} % of the time. That part does not count.</value></data>
+  <data name="Play_LeftOut" xml:space="preserve"><value>{0} % of the time is missing here: the game then drew into another window, or had changed its display mode.</value></data>
   <data name="Play_Lost" xml:space="preserve"><value>Windows lost part of this recording, so frames can be missing.</value></data>
   <data name="Play_NoReadings" xml:space="preserve"><value>Tunero could not read what else the PC did. So it cannot say what the spikes came together with.</value></data>
+  <data name="Play_PartlyRead" xml:space="preserve"><value>Tunero could read what else the PC did for only {0} % of the time. Apart from the frames, the result covers only that part.</value></data>
+  <data name="Play_OnBattery" xml:space="preserve"><value>The PC ran on battery {0} % of the time. Plugged in, the result can be different, because laptops usually save power on battery.</value></data>
   <data name="Throttle_Gpu" xml:space="preserve">
     <value>Graphics card at temperature limit {0} %, at power limit {1} %.</value>
   </data>
@@ -1588,6 +1605,7 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Throttle_Verdict_NoLoad" xml:space="preserve">
     <value>The processor was not busy enough to judge its throttling. Measure again with a game that keeps it busier, or let Tunero load the processor.</value>
   </data>
+  <data name="Throttle_Verdict_Unread" xml:space="preserve"><value>Windows did not report whether the processor was held back.</value></data>
   <data name="Bench_Title" xml:space="preserve">
     <value>Frame rate benchmark</value>
   </data>
@@ -2164,6 +2182,7 @@ No: version {0} tries again.</value></data>
   <data name="Bench_Displayed" xml:space="preserve"><value>{0} FPS on the screen</value></data>
   <data name="Bench_Dropped" xml:space="preserve"><value>{0} % of the frames never shown</value></data>
   <data name="Bench_MarkBehind" xml:space="preserve"><value>Another program was in front for {0} % of this run. Delete it and record it again.</value></data>
+  <data name="Bench_MarkLeftOut" xml:space="preserve"><value>{0} % of this run is missing: the game then drew into another window, or had changed its display mode. Record it again.</value></data>
   <data name="Bench_MarkLost" xml:space="preserve"><value>Windows lost part of this recording.</value></data>
   <data name="Bench_Fps" xml:space="preserve"><value>{0} FPS</value></data>
   <data name="Bench_Frames" xml:space="preserve"><value>{0:N0} frames</value></data>
@@ -3005,6 +3024,8 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Symptom_Results" xml:space="preserve"><value>Results on this PC that have to do with it: {0}</value></data>
   <data name="Symptom_ResultsOne" xml:space="preserve"><value>One result on this PC has to do with it</value></data>
   <data name="Symptom_NoResults" xml:space="preserve"><value>The checks for it found nothing on this PC</value></data>
+  <data name="Symptom_NoResultsRead" xml:space="preserve"><value>The checks for it that Tunero could read found nothing on this PC</value></data>
+  <data name="Symptom_NoneRead" xml:space="preserve"><value>Tunero could not read the checks for it on this PC</value></data>
   <data name="Symptom_Passed" xml:space="preserve"><value>Checks that found nothing: {0}</value></data>
   <data name="Symptom_Unread" xml:space="preserve"><value>Could not be checked: {0}</value></data>
   <data name="Symptom_Steps" xml:space="preserve"><value>Measure, open or change</value></data>

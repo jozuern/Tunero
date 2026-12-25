@@ -66,6 +66,9 @@ public sealed record PlaySpike(double Time, double Ms, double Usual)
 /// <param name="Lost">Windows dropped some of the trace's events: frames can be missing.</param>
 public sealed record PlayFrames(IReadOnlyList<PlayStretch> Stretches, IReadOnlyList<PlaySpike> Spikes, double LongestMs, bool Lost = false)
 {
+    /// <summary>The time that is not in here (<see cref="FrameCapture.LeftOutMs"/>).</summary>
+    public double LeftOutMs { get; init; }
+
     public static PlayFrames Of(FrameCapture capture, KnownLimits limits, TimeSpan stretch, bool lost = false)
     {
         var frames = FrameAnalysis.Timeline(capture);
@@ -83,12 +86,12 @@ public sealed record PlayFrames(IReadOnlyList<PlayStretch> Stretches, IReadOnlyL
             var stats = FrameAnalysis.Summarize(new FrameCapture(samples, capture.PresentMode), limits);
             stretches.Add(new PlayStretch(start, start + length, count, count * 1000 / took, stats?.Limit, stats?.LimitFps) { Generated = samples.Any(f => f.Generated) });
         }
-        return new PlayFrames(stretches, spikes, frames.Max(f => f.Ms), lost);
+        return new PlayFrames(stretches, spikes, frames.Max(f => f.Ms), lost) { LeftOutMs = capture.LeftOutMs };
     }
 
     /// <summary>This part and the one recorded after it.</summary>
     public PlayFrames With(PlayFrames next) =>
-        new([.. Stretches, .. next.Stretches], [.. Spikes, .. next.Spikes], Math.Max(LongestMs, next.LongestMs), Lost || next.Lost);
+        new([.. Stretches, .. next.Stretches], [.. Spikes, .. next.Spikes], Math.Max(LongestMs, next.LongestMs), Lost || next.Lost) { LeftOutMs = LeftOutMs + next.LeftOutMs };
 }
 
 /// <summary>One play check as it was recorded: the frames of the game and what the PC did meanwhile, on one time line.</summary>

@@ -22,6 +22,12 @@ public sealed record StabilityData
     public DateTime? GraphicsEventsFrom { get; init; }
     public DateTime? ProgramFaultsFrom { get; init; }
 
+    /// <summary>
+    /// From when on the Application log has entries, when that is a day or more after <see cref="Since"/>. Program faults and
+    /// the live dumps of the graphics card come from it, and it often goes back less far than the System log. Null: just as far, or unknown.
+    /// </summary>
+    public DateTime? ProgramLogFrom { get; init; }
+
     /// <summary>From when on lists with these starts say everything; null when unknown. What counts "before" and "since" begins here.</summary>
     public DateTime? StartOf(params DateTime?[] from) => Since is { } since ? from.OfType<DateTime>().Append(since).Max() : null;
 
