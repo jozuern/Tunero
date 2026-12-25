@@ -8,7 +8,14 @@ using Optimizer.Core.Tweaks;
 namespace Optimizer.Core.Findings;
 
 /// <param name="PendingSample">The 3 second background CPU sample when the scan did not wait for it; complete the result with <see cref="ScanService.WithSample"/>.</param>
-public sealed record ScanResult(HardwareProfile Profile, IReadOnlyList<Finding> Findings, Task<IReadOnlyList<ProcessCpu>>? PendingSample);
+public sealed record ScanResult(HardwareProfile Profile, IReadOnlyList<Finding> Findings, Task<IReadOnlyList<ProcessCpu>>? PendingSample)
+{
+    /// <summary>
+    /// The parts that had not answered yet when the scan did not wait for them; null: every part had. Each profile it brings
+    /// is evaluated with <see cref="ScanService.WithSample"/>.
+    /// </summary>
+    public Task<LateHardware>? Late { get; init; }
+}
 
 /// <summary>
 /// One scan, in the order the app needs it and the same for the window and the --report switch: the tweak reads that
@@ -28,26 +35,37 @@ public sealed class ScanService(CatalogData catalog, IRegistryRoots? registry, F
     /// <param name="previous">The last result, after a change made by this app: slow parts no change can affect are reused.</param>
     /// <param name="lastSample">The last finished background CPU sample, reused by a quick rescan after a change.</param>
     /// <param name="stale">With <paramref name="previous"/>: what else is read again, because a change made it out of date.</param>
-    /// <param name="waitForBackgroundSample">False: return without the CPU sample and leave it in <see cref="ScanResult.PendingSample"/>.</param>
+    /// <param name="waitForAll">
+    /// False: return without the CPU sample and without a part that hangs, and leave them in <see cref="ScanResult.PendingSample"/>
+    /// and <see cref="ScanResult.Late"/>.
+    /// </param>
+    /// <param name="first">The first result of the window, also without the parts only two notes need (<see cref="HardwareScanner.ScanAsync"/>).</param>
     public async Task<ScanResult> RunAsync(IProgress<string>? progress = null, HardwareProfile? previous = null, IReadOnlyList<ProcessCpu>? lastSample = null,
-        bool waitForBackgroundSample = true, CancellationToken ct = default, StaleParts stale = StaleParts.None)
+        bool waitForAll = true, CancellationToken ct = default, StaleParts stale = StaleParts.None, bool first = false)
     {
         var visible = tweaks?.ToList() ?? [];
         var toolReads = engine?.PrefetchReads(visible, EarlyRead.WithScan);
         Observe(toolReads, "early tool reads");
         var changes = Task.Run(OwnChanges, ct);
         var scanner = new HardwareScanner(catalog);
-        var scanned = await scanner.ScanAsync(progress, ct, previous, waitForBackgroundSample, toolReads, stale).ConfigureAwait(false);
+        var scanned = await scanner.ScanAsync(progress, ct, previous, waitForAll, toolReads, stale, first).ConfigureAwait(false);
         Observe(engine?.PrefetchReads(visible, EarlyRead.AfterScan), "early NVIDIA reads");
-        // A quick rescan after a change reuses the last finished sample.
-        if (scanned.Extras is { BackgroundCpu: null } && scanner.PendingBackgroundSample is null && lastSample is { } last)
-            scanned = HardwareScanner.WithBackgroundSample(scanned, last);
-        if (ownChanges is not null && scanned.Extras is { } extras) scanned = scanned with { Extras = extras with { OwnChanges = await changes.ConfigureAwait(false) } };
-        if (addedGames is not null && scanned.Software is { } software) scanned = scanned with { Software = AddedGames.Merge(software, addedGames()) };
+        var own = await changes.ConfigureAwait(false);
+        var games = addedGames?.Invoke();
+        scanned = Complete(scanned);
         var step = System.Diagnostics.Stopwatch.StartNew();
         var findings = Evaluate(scanned);
         Log.Debug("scan", "findings evaluated", new { ms = step.ElapsedMilliseconds });
-        return new ScanResult(scanned, findings, scanner.PendingBackgroundSample);
+        return new ScanResult(scanned, findings, scanner.PendingBackgroundSample) { Late = LateHardware.With(scanner.Late, Complete) };
+
+        // What the scan does not read itself, on its result and on those with the late parts
+        HardwareProfile Complete(HardwareProfile p)
+        {
+            // A quick rescan after a change reuses the last finished sample.
+            if (p.Extras is { BackgroundCpu: null } && scanner.PendingBackgroundSample is null && lastSample is { } last) p = HardwareScanner.WithBackgroundSample(p, last);
+            if (ownChanges is not null && p.Extras is { } extras) p = p with { Extras = extras with { OwnChanges = own } };
+            return games is not null && p.Software is { } software ? p with { Software = AddedGames.Merge(software, games) } : p;
+        }
     }
 
     /// <summary>Read again by every scan, a quick one too: it follows a change. Without them a check only says less.</summary>

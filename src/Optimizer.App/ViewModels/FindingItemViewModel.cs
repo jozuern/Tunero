@@ -21,18 +21,20 @@ public sealed class FindingItemViewModel : InspectorItem
         var labels = Labels.Current;
         var page = DocStore.GetOrEnglish(finding.Id, lang);
         Title = TitleOf(finding, lang);
-        Summary = page is null ? "" : DateText.Regional(DocStore.Summary(page, finding, goal));
+        Summary = finding.StillReading ? Loc.Instance["Scan_StillReadingDetails"] : page is null ? "" : DateText.Regional(DocStore.Summary(page, finding, goal));
         var heading = Title;
         // A result that is only worth a look has the button when it brings its own fix: its page tells the user to press it.
         // A catalog tweak that is merely linked to such a result is no advice.
         var hasFix = fix is not null && (finding.Status == FindingStatus.Problem || finding.Status == FindingStatus.Info && finding.Fix is not null);
         // Another profile or Expert mode can change both without a new scan.
-        DocumentKey = $"{KeyOf(finding)}|{goal}|{hasFix}";
-        MarkdownFactory = () => page is null ? $"# {finding.Id}\n\n{Loc.Instance["Details_NoPage"]}"
+        DocumentKey = $"{KeyOf(finding)}|{goal}|{hasFix}|{finding.StillReading}";
+        // Its page says what to do about a check that could not run: too early while the PC may still answer.
+        MarkdownFactory = () => finding.StillReading ? $"# {heading}\n\n{Loc.Instance["Scan_StillReadingDetails"]}"
+            : page is null ? $"# {finding.Id}\n\n{Loc.Instance["Details_NoPage"]}"
             : $"# {heading}\n\n" + DateText.Regional(DocStore.RenderFinding(page, finding, labels, goal, hasFix));
         // A fact with nothing to do counts as passed, and its row says so: "worth a look" stood in the list of passed checks.
         var status = CheckResults.Of(finding, CatalogData.Current.Guide) == CheckResult.Passed ? FindingStatus.Ok : finding.Status;
-        StatusText = labels.Get(lang, $"status.{status}");
+        StatusText = finding.StillReading ? Loc.Instance["Scan_StillReading"] : labels.Get(lang, $"status.{status}");
         Status = status.ToString();
         // Outside the gaming profiles a result has one effect, the profile's goal: "Affects: everyday use" on every row said
         // nothing per row (as on the tweak rows). The rating mark's tooltip names the goal.

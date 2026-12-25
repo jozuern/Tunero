@@ -52,6 +52,7 @@ public sealed partial class MainViewModel
 
         RestoreSelection(selectedKey, keepExpert: true);
         OnPropertyChanged(nameof(AboutText));
+        NotifySetupTexts();
         Rebuilt?.Invoke(this, EventArgs.Empty);
     }
 
@@ -916,9 +917,11 @@ public sealed partial class MainViewModel
     private void AddBanners(List<Banner> shown)
     {
         var lang = Loc.Instance.Language;
-        // First start: how the app works, until the user dismisses it.
-        if (!_settings.IntroSeen)
-            shown.Add(new Banner(Loc.Instance["Intro_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissIntroCommand, ActionIcon = SymbolRegular.Checkmark20 });
+        // First start: how the app works, until the user dismisses it. The card that offers the install says it itself.
+        if (IntroNote is { } intro)
+        {
+            if (!InstallOffered && !_offerPending) shown.Add(new Banner(intro, false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissIntroCommand, ActionIcon = SymbolRegular.Checkmark20 });
+        }
         // After an update from 1.x: which pages moved, until the user closes it. Whoever has not read the first note yet reads that first.
         else if (!_settings.MovedPagesSeen && News is null)
             shown.Add(new Banner(Loc.Instance["Moved_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissMovedPagesCommand, ActionIcon = SymbolRegular.Checkmark20 });

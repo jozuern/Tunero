@@ -362,6 +362,121 @@ public sealed class ScanStateTests
         Assert.Single(state.LastBackgroundSample!);
     });
 
+    // Parts of the scan that come after its result.
+
+    private static readonly IReadOnlySet<string> Storage = new HashSet<string> { ScanPart.Storage };
+
+    /// <summary>A PC whose drives do not answer: the check of the free space is unknown, and passes once they are read.</summary>
+    private TaskCompletionSource<LateHardware> DrivesHang()
+    {
+        var answer = new TaskCompletionSource<LateHardware>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _source.Hardware = p => p with { StillReading = Storage, ProbeErrors = new Dictionary<string, string> { [ScanPart.Storage] = "still being read" } };
+        _source.Evaluate = p => p.ProbeErrors.Count == 0 ? [SamplePc.Passed, LowDiskSpace] :
+            [SamplePc.Passed, Finding.NotRead(LowDiskSpace.Id) with { StillReading = p.StillReading.Count > 0 }];
+        _source.Late = run => run == 1 ? answer.Task : null;
+        return answer;
+    }
+
+    private static HardwareProfile Read(HardwareProfile p) => p with { StillReading = new HashSet<string>(), ProbeErrors = new Dictionary<string, string>() };
+
+    [Fact]
+    public void AHangingPartLeavesTheOtherResultsAndJoinsWhenItAnswers() => SingleThread.Run(async () =>
+    {
+        var drives = DrivesHang();
+        var state = State();
+        await state.ScanAsync();
+        Assert.Contains(state.Findings, f => f.Id == SamplePc.Passed.Id && f.Status == FindingStatus.Ok);
+        Assert.True(state.Findings.Single(f => f.Id == LowDiskSpace.Id) is { Status: FindingStatus.Unknown, StillReading: true });
+        Assert.Equal(Storage, state.StillReading);
+        // A part that may never answer is nothing to wait for.
+        Assert.True(state.FollowingShown.IsCompleted);
+
+        _updates.Clear();
+        drives.SetResult(new LateHardware(Read(state.Profile!), Storage, null));
+        await SingleThread.Until(() => _updates.Contains(ScanUpdate.Scanned), "the drives");
+        Assert.Equal(FindingStatus.Problem, state.Findings.Single(f => f.Id == LowDiskSpace.Id).Status);
+        Assert.Empty(state.StillReading);
+        // The tweaks of this PC can depend on it: their states are read again, without a scan.
+        Assert.Equal(2, _source.Reads.Count);
+        Assert.Equal(1, _source.Runs);
+    });
+
+    /// <summary>The pictures and measurements keep no visit, and wait for the startup programs all the same.</summary>
+    [Fact]
+    public void AScanWithoutAVisitTellsWhenTheFollowingPartsAreShown() => SingleThread.Run(async () =>
+    {
+        var answer = DrivesHang();
+        _source.Hardware = p => p with { StillReading = Storage, Following = Storage };
+        var state = State();
+        await state.ScanAsync();
+        Assert.False(state.FollowingShown.IsCompleted);
+        answer.SetResult(new LateHardware(state.Profile! with { StillReading = new HashSet<string>(), Following = new HashSet<string>() }, Storage, null));
+        await state.FollowingShown;
+        Assert.Empty(state.StillReading);
+    });
+
+    /// <summary>Its limit is over first: "still being read" becomes "could not be read", and the answer still counts after that.</summary>
+    [Fact]
+    public void APartPastItsLimitCouldNotBeReadUntilItAnswers() => SingleThread.Run(async () =>
+    {
+        var drives = DrivesHang();
+        var state = State();
+        await state.ScanAsync();
+        var answer = new TaskCompletionSource<LateHardware>(TaskCreationOptions.RunContinuationsAsynchronously);
+        drives.SetResult(new LateHardware(state.Profile! with { StillReading = new HashSet<string>() }, Storage, answer.Task));
+        await SingleThread.Until(() => state.StillReading.Count == 0, "the limit");
+        Assert.True(state.Findings.Single(f => f.Id == LowDiskSpace.Id) is { Status: FindingStatus.Unknown, StillReading: false });
+
+        answer.SetResult(new LateHardware(Read(state.Profile!), Storage, null));
+        await SingleThread.Until(() => state.Findings.Any(f => f.IsProblem), "the drives");
+    });
+
+    [Fact]
+    public void APartOfAReplacedScanIsDropped() => SingleThread.Run(async () =>
+    {
+        var drives = DrivesHang();
+        var state = State();
+        await state.ScanAsync();
+        var old = state.Profile!;
+        await state.ScanAsync();
+        var shown = state.Profile;
+        drives.SetResult(new LateHardware(Read(old), Storage, null));
+        await Task.Delay(50);
+        Assert.Same(shown, state.Profile);
+    });
+
+    /// <summary>The sample and a late part can come together: neither takes the place of the other's result.</summary>
+    [Fact]
+    public void TheSampleAndALatePartBothArrive() => SingleThread.Run(async () =>
+    {
+        var drives = DrivesHang();
+        var sample = SampleOfRun(1);
+        var state = State();
+        await state.ScanAsync();
+        _source.WithSampleFindings = f => [.. f, BackgroundCpu];
+        sample.SetResult([new ProcessCpu("game.exe", 42, 0.3, 1 << 20)]);
+        drives.SetResult(new LateHardware(Read(state.Profile!), Storage, null));
+        await SingleThread.Until(() => state.StillReading.Count == 0 && _updates.Contains(ScanUpdate.Scanned), "both");
+        await SingleThread.Until(() => _source.WithSampleCalls == 2, "both evaluated");
+        Assert.Contains(BackgroundCpu, state.Findings);
+        Assert.Contains(state.Findings, f => f.Id == LowDiskSpace.Id && f.IsProblem);
+    });
+
+    /// <summary>A laptop whose chassis did not answer looks like a desktop: the profile of this scan is not kept for good.</summary>
+    [Fact]
+    public void AProfileIsNotSavedFromHalfOfTheHardware() => SingleThread.Run(async () =>
+    {
+        _settings.Profile = null;
+        _source.Hardware = p => p with
+        {
+            StillReading = new HashSet<string> { ScanPart.System }, ProbeErrors = new Dictionary<string, string> { [ScanPart.System] = "still being read" },
+        };
+        var state = State();
+        await state.ScanAsync();
+        Assert.Null(_settings.Profile);
+        Assert.False(state.ProfileAutoSet);
+    });
+
     /// <summary>
     /// After a language switch the checks run again (their facts hold numbers in the old format); the profile object
     /// stays, so the background sample still on its way completes it afterwards.

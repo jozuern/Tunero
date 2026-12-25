@@ -40,6 +40,7 @@ public sealed partial class MainViewModel
                 Rebuild();
                 foreach (var page in Views.PageRegistry.All.Where(p => p.FollowsScan).SelectMany(p => p.ViewModels(this))) page.OnProfileChanged();
                 Log.Debug("scan", "rows built", new { ms = rows.ElapsedMilliseconds });
+                OnPartsShown();
                 break;
             case ScanUpdate.Ended:
                 var error = _state.ScanFailed ? Loc.Instance["Scan_Failed"] : null;
@@ -62,6 +63,7 @@ public sealed partial class MainViewModel
                 // A finding's document built before holds its old facts.
                 InspectorItem.ClearMarkdownCache();
                 RebuildFindings();
+                OnPartsShown();
                 break;
         }
     }

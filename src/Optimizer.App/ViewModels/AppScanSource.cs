@@ -16,8 +16,18 @@ internal sealed class AppScanSource(AppServices services, CatalogData catalog, A
         ownChanges: () => Optimizer.Core.Stability.OwnChanges.Read(services.Store),
         addedGames: () => AddedGames.ResolveAll(settings.AddedGames, catalog.Games));
 
-    public Task<ScanResult> RunAsync(IProgress<string>? progress, HardwareProfile? previous, IReadOnlyList<ProcessCpu>? lastSample, StaleParts stale) =>
-        ScanService.RunAsync(progress, previous, lastSample, waitForBackgroundSample: false, stale: stale);
+    /// <summary>
+    /// A result was shown: from then on a scan waits for the startup programs too, or their rows would leave the page and
+    /// come back with every "Scan again".
+    /// </summary>
+    private bool _shown;
+
+    public async Task<ScanResult> RunAsync(IProgress<string>? progress, HardwareProfile? previous, IReadOnlyList<ProcessCpu>? lastSample, StaleParts stale)
+    {
+        var result = await ScanService.RunAsync(progress, previous, lastSample, waitForAll: false, stale: stale, first: !_shown).ConfigureAwait(false);
+        _shown = true;
+        return result;
+    }
 
     public (HardwareProfile Profile, IReadOnlyList<Finding> Findings) WithSample(HardwareProfile scanned, IReadOnlyList<ProcessCpu>? sample) =>
         ScanService.WithSample(scanned, sample);

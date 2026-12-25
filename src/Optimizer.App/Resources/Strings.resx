@@ -9,6 +9,21 @@
   <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Scan_Running" xml:space="preserve"><value>Scanning your PC</value></data>
   <data name="Scan_Probe" xml:space="preserve"><value>Reading: {0}</value></data>
+  <data name="Part_Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Part_Processor" xml:space="preserve"><value>processor and memory</value></data>
+  <data name="Part_Graphics" xml:space="preserve"><value>graphics card</value></data>
+  <data name="Part_Displays" xml:space="preserve"><value>displays</value></data>
+  <data name="Part_Firmware" xml:space="preserve"><value>mainboard and BIOS</value></data>
+  <data name="Part_Drives" xml:space="preserve"><value>drives</value></data>
+  <data name="Part_Network" xml:space="preserve"><value>network</value></data>
+  <data name="Part_Power" xml:space="preserve"><value>power settings</value></data>
+  <data name="Part_Programs" xml:space="preserve"><value>programs</value></data>
+  <data name="Part_Startup" xml:space="preserve"><value>startup programs</value></data>
+  <data name="Part_Protection" xml:space="preserve"><value>protection and updates</value></data>
+  <data name="Scan_StillReading" xml:space="preserve"><value>Still being read</value></data>
+  <data name="Scan_StillReadingParts" xml:space="preserve"><value>Still being read: {0}. The results for it are added as soon as they are there.</value></data>
+  <data name="Scan_StillReadingDetails" xml:space="preserve"><value>This part of the PC has not answered yet. The result appears here as soon as it is read, without another scan.</value></data>
+  <data name="Scan_LateAnnounce" xml:space="preserve"><value>Now read: {0}. {1}</value></data>
   <data name="Scan_Again" xml:space="preserve"><value>Scan again</value></data>
   <data name="Dash_GameAccess" xml:space="preserve"><value>Game access</value></data>
   <data name="Dash_GameAccessHint" xml:space="preserve"><value>Security features that strict anti-cheats of games such as Valorant, FACEIT or Call of Duty check before the game starts. If one is missing, those games can refuse to start. Not counted in the readiness score.</value></data>
@@ -104,8 +119,15 @@
   <data name="Banner_Unsupported" xml:space="preserve"><value>Windows 11 24H2 is no longer supported: Home and Pro get no updates since 13 October 2026. Undo works as before. Update Windows to 25H2 or newer before you make new changes.</value></data>
   <data name="Startup_RuntimeFolderUnsafe" xml:space="preserve"><value>The program could not move its runtime libraries into its protected folder, so it does not start with administrator rights. If the environment variables {0} or {1} are set for your account, remove them and start Tunero again. Nothing was changed.</value></data>
   <data name="Startup_DataFolderUnsafe" xml:space="preserve"><value>The data folder {0} was created by another account and cannot be removed. Close all programs, delete the folder and start Tunero again. Nothing was changed.</value></data>
+  <data name="Splash_Text" xml:space="preserve"><value>The scan reads your PC and changes nothing.</value></data>
   <data name="Gate_Title" xml:space="preserve"><value>Windows version not supported</value></data>
-  <data name="Gate_TooOld" xml:space="preserve"><value>Tunero needs Windows 11 25H2 (build 26200) or newer. This PC runs build {0}. Please update Windows first. Nothing was changed.</value></data>
+  <data name="Gate_TooOld" xml:space="preserve"><value>Tunero needs Windows 11 25H2 or newer. This PC runs {0}.</value></data>
+  <data name="Gate_StepCheck" xml:space="preserve"><value>Microsoft's free PC Health Check shows whether this PC can get Windows 11. If it can, the upgrade is free and you do not need a new PC for it.</value></data>
+  <data name="Gate_StepUpdate" xml:space="preserve"><value>The newer version is free: open Windows Update and select Check for updates.</value></data>
+  <data name="Gate_Nothing" xml:space="preserve"><value>Tunero changed nothing on this PC.</value></data>
+  <data name="Gate_OpenCheck" xml:space="preserve"><value>Open Microsoft's check</value></data>
+  <data name="Gate_OpenUpdate" xml:space="preserve"><value>Open Windows Update</value></data>
+  <data name="Gate_OpenFailed" xml:space="preserve"><value>The page did not open. Its address: {0}</value></data>
   <data name="Gate_Arch" xml:space="preserve"><value>Tunero supports x64 PCs only. ARM64 PCs are not supported. Nothing was changed.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Settings</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
@@ -3131,12 +3153,20 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Result_BatchStopped" xml:space="preserve"><value>Stopped. {0} applied, {1} failed, {2} skipped, {3} not started.</value></data>
   <data name="Setup_Title" xml:space="preserve"><value>Set up Tunero</value></data>
   <data name="Setup_Location" xml:space="preserve"><value>Tunero was started from this folder: {0}</value></data>
-  <data name="Setup_ProgramFiles" xml:space="preserve"><value>Put Tunero in Program Files</value></data>
+  <data name="Setup_ProgramFiles" xml:space="preserve"><value>Install in Program Files</value></data>
   <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Recommended. Tunero then shows up under Installed apps like any program, only administrators can change it, and it can set your changes again after Windows updates. The downloaded file in {0} moves there; nothing else in that folder changes.</value></data>
+  <data name="Setup_ProgramFilesHintStick" xml:space="preserve"><value>Recommended. Tunero then shows up under Installed apps like any program, only administrators can change it, and it can set your changes again after Windows updates. Tunero is copied there. The file in {0} stays, for other PCs.</value></data>
   <data name="Setup_StartMenu" xml:space="preserve"><value>Add Tunero to the Start menu</value></data>
+  <data name="Setup_StartMenuStick" xml:space="preserve"><value>Add the installed Tunero to the Start menu</value></data>
   <data name="Setup_StartMenuHint" xml:space="preserve"><value>Windows Search then finds Tunero. You can remove the entry any time in Settings.</value></data>
   <data name="Setup_Install" xml:space="preserve"><value>Install</value></data>
-  <data name="Setup_RunHere" xml:space="preserve"><value>Run without installing</value></data>
+  <data name="Setup_RunHere" xml:space="preserve"><value>Use without installing</value></data>
+  <data name="Setup_CardTitle" xml:space="preserve"><value>Keep Tunero on this PC?</value></data>
+  <data name="Setup_CardText" xml:space="preserve"><value>Install moves the downloaded file to Program Files, where only administrators can change it. Tunero then shows up under Installed apps like any program.</value></data>
+  <data name="Setup_CardTextStick" xml:space="preserve"><value>Install copies Tunero to Program Files, where only administrators can change it. The file in {0} stays, for other PCs.</value></data>
+  <data name="Setup_Free" xml:space="preserve"><value>Tunero is free: no paid version, no subscription, no account, no ads. The source code is public.</value></data>
+  <data name="Setup_Publisher" xml:space="preserve"><value>Publisher according to the signature: {0}.</value></data>
+  <data name="Setup_UpdateCheck" xml:space="preserve"><value>At each start, Tunero asks GitHub once whether there is a newer version. You can turn that off in Settings, under Updates.</value></data>
   <data name="Setup_Failed" xml:space="preserve"><value>Tunero was not installed ({0}). It keeps running from here. Details: {1}</value></data>
   <data name="Setup_StepFolder" xml:space="preserve"><value>the folder in Program Files</value></data>
   <data name="Setup_StepCopy" xml:space="preserve"><value>copying the exe</value></data>
@@ -3144,6 +3174,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Setup_StepEntry" xml:space="preserve"><value>the entry under Installed apps</value></data>
   <data name="Setup_StepStart" xml:space="preserve"><value>starting the installed copy</value></data>
   <data name="Setup_Installed" xml:space="preserve"><value>Tunero is installed in {0}.</value></data>
+  <data name="Setup_InstalledStick" xml:space="preserve"><value>Tunero is installed in {0}. The file in {1} stays, for other PCs.</value></data>
   <data name="Setup_OldCopyKept" xml:space="preserve"><value>Tunero is installed in {0}. The downloaded copy {1} was not removed: you can delete it.</value></data>
   <data name="Settings_Install" xml:space="preserve"><value>Install in Program Files</value></data>
   <data name="Settings_InstallHint" xml:space="preserve"><value>Copies Tunero to Program Files and adds it to the Start menu and to Installed apps. Then the reapply task is available.</value></data>

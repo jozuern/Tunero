@@ -36,6 +36,12 @@ internal sealed class FakeScanSource : IScanSource
     /// <summary>The background CPU sample a run leaves pending, by run number; null: none.</summary>
     public Func<int, Task<IReadOnlyList<ProcessCpu>>?> Sample { get; set; } = _ => null;
 
+    /// <summary>The parts a run did not wait for, by run number; null: none.</summary>
+    public Func<int, Task<LateHardware>?> Late { get; set; } = _ => null;
+
+    /// <summary>The results on a profile a late part completed (default: the scan's, as after the sample).</summary>
+    public Func<HardwareProfile, IReadOnlyList<Finding>>? Evaluate { get; set; }
+
     /// <summary>A run that fails, by run number.</summary>
     public Func<int, bool> Fails { get; set; } = _ => false;
 
@@ -100,7 +106,7 @@ internal sealed class FakeScanSource : IScanSource
             if (Fails(run)) throw new InvalidOperationException($"run {run} failed");
             var profile = Hardware(new HardwareProfile { Os = new BuildInfo(26300, 1000, "26H2", "Professional", "Windows 11 Pro", CpuArchitecture.X64, false, null) });
             lock (_lock) Profiles[run] = profile;
-            return new ScanResult(profile, Findings(run), Sample(run));
+            return new ScanResult(profile, Evaluate?.Invoke(profile) ?? Findings(run), Sample(run)) { Late = Late(run) };
         }
         finally
         {
@@ -115,7 +121,7 @@ internal sealed class FakeScanSource : IScanSource
     {
         lock (_lock) WithSampleCalls++;
         WithSampleGate?.Task.Wait();
-        return (scanned with { }, WithSampleFindings(Findings(Runs)));
+        return (scanned with { }, WithSampleFindings(Evaluate?.Invoke(scanned) ?? Findings(Runs)));
     }
 
     public Facts BuildFacts(HardwareProfile profile, IReadOnlyList<Finding> findings, IReadOnlySet<string> ignoredResults)

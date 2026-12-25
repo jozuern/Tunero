@@ -8,8 +8,8 @@ namespace Optimizer.App.Services;
 
 /// <summary>
 /// The first start's setup (<see cref="AppInstall"/>): Install copies the exe into Program Files, adds the Start menu
-/// entry for the copy, starts it with <see cref="InstalledFrom"/> and ends this one; Run from here keeps the exe where it
-/// is. A step that fails undoes the install, and the app keeps running from here.
+/// entry for the copy, starts it with <see cref="InstalledFrom"/> and ends this one; "Use without installing" keeps the exe
+/// where it is. A step that fails undoes the install, and the app keeps running from here.
 /// </summary>
 /// <param name="save">Saves <paramref name="settings"/> (tests pass a counter: nothing is written).</param>
 public sealed class InstallService(string runningExe, AppSettings settings, Action save, IShell shell, InstallService.Steps steps, Launch? launch = null)
@@ -143,12 +143,10 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
 
     private readonly Launch _launch = launch ?? new Launch();
 
-    public void RunHere() => Remember(declined: true);
-
     /// <summary>
     /// True when the installed copy was started and this app is closing. The copy and its checks (about 70 MB, the
     /// signature) run off the UI thread. While a change, scan or update runs the install is refused with Setup_Busy (the
-    /// setup screen stays for a second try), since the app closes afterwards.
+    /// offer stays for a second try), since the app closes afterwards.
     /// While the install runs it holds the change gate: closing the window or signing out then would stop it between
     /// moving the earlier exe aside and putting the new one in place.
     /// </summary>
@@ -238,6 +236,8 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
     {
         settings.SetupDeclined = declined;
         settings.StartMenuAsked = true;
+        // The card also says how the app works: the installed copy does not say it a second time.
+        settings.IntroSeen = true;
         save();
     }
 

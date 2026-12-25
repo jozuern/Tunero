@@ -16,12 +16,18 @@ namespace Optimizer.App.Tests;
 internal sealed class WindowFixture : IDisposable
 {
     /// <param name="tweaks">The catalog tweaks this PC has; only they are detected, listed and recommended.</param>
-    public WindowFixture(params string[] tweaks)
+    public WindowFixture(params string[] tweaks) : this(system => system, tweaks)
+    {
+    }
+
+    /// <param name="change">Replaces members of the fake system, for a test about one of them.</param>
+    /// <param name="tweaks">The catalog tweaks this PC has.</param>
+    public WindowFixture(Func<WindowSystem, WindowSystem> change, params string[] tweaks)
     {
         var known = tweaks.Select(id => TweakCatalog.Current.Get(id) ?? throw new ArgumentException($"no tweak {id}")).ToList();
         Scan.Detect = facts => App.Services.Engine.DetectAll(known, facts);
         Scan.BaseFacts.Set("anticheat.strict", false);
-        Vm = new MainViewModel(Settings, App.Services, App.Dialogs, new WindowSystem
+        Vm = new MainViewModel(Settings, App.Services, App.Dialogs, change(new WindowSystem
         {
             Scan = Scan,
             Install = new InstallFacts(null, isPublishedExe: false, elevated: true, () => null, App.Services.Elevation),
@@ -65,7 +71,7 @@ internal sealed class WindowFixture : IDisposable
             Say = text => Said.Add(text ?? ""),
             Now = () => Now,
             Restart = () => Restarts++,
-        });
+        }));
     }
 
     public AppFixture App { get; } = new();

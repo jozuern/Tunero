@@ -101,7 +101,7 @@ public sealed class FindingEngine(CatalogData catalog, Actions.IRegistryRoots? r
             if (virtualMachine && check is IPhysicalHardwareCheck) continue;
             try
             {
-                results.AddRange(check.Evaluate(profile, catalog).ToList());
+                results.AddRange(CheckNeeds.Judge(check.DocIds.FirstOrDefault() ?? "", check.Evaluate(profile, catalog).ToList(), profile));
             }
             catch (Exception ex)
             {

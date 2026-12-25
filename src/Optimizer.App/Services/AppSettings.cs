@@ -112,7 +112,7 @@ public sealed class AppSettings
     /// <summary>Usage profile id ("gaming", "battery", ...); null until the first scan suggests one.</summary>
     public string? Profile { get; set; }
 
-    private static string FilePath =>
+    internal static string FilePath =>
         Optimizer.Core.Platform.DataPaths.Settings;
 
     public static AppSettings Load() => Load(FilePath);

@@ -45,7 +45,19 @@ public sealed record HardwareProfile
 
     public bool IsLaptop => System?.IsLaptop ?? false;
 
-    /// <summary>The probe (its name in <see cref="ProbeErrors"/>: "Storage", "Memory", "Power", "Software", "Extras") failed or timed out.</summary>
+    /// <summary>
+    /// The parts (<see cref="ScanPart"/>) among <see cref="ProbeErrors"/> that may still answer: the window shows the other
+    /// results without them, and theirs when they come. Empty in a report and on the command line, which wait.
+    /// </summary>
+    public IReadOnlySet<string> StillReading { get; init; } = new HashSet<string>();
+
+    /// <summary>
+    /// The parts the first result of the window did not wait for. They follow a moment later, so nothing says yet that they
+    /// are missing: their checks have no result, and none of them has passed.
+    /// </summary>
+    public IReadOnlySet<string> Following { get; init; } = new HashSet<string>();
+
+    /// <summary>The part of the scan (<see cref="ScanPart"/>, its name in <see cref="ProbeErrors"/>) failed, timed out or is still being read.</summary>
     public bool ProbeFailed(string probe) => ProbeErrors.ContainsKey(probe);
 }
 

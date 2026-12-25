@@ -9,6 +9,21 @@
   <data name="Nav_Settings" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Scan_Running" xml:space="preserve"><value>Tunero scannt deinen PC</value></data>
   <data name="Scan_Probe" xml:space="preserve"><value>Liest: {0}</value></data>
+  <data name="Part_Windows" xml:space="preserve"><value>Windows</value></data>
+  <data name="Part_Processor" xml:space="preserve"><value>Prozessor und Arbeitsspeicher</value></data>
+  <data name="Part_Graphics" xml:space="preserve"><value>Grafikkarte</value></data>
+  <data name="Part_Displays" xml:space="preserve"><value>Bildschirme</value></data>
+  <data name="Part_Firmware" xml:space="preserve"><value>Mainboard und BIOS</value></data>
+  <data name="Part_Drives" xml:space="preserve"><value>Laufwerke</value></data>
+  <data name="Part_Network" xml:space="preserve"><value>Netzwerk</value></data>
+  <data name="Part_Power" xml:space="preserve"><value>Energieeinstellungen</value></data>
+  <data name="Part_Programs" xml:space="preserve"><value>Programme</value></data>
+  <data name="Part_Startup" xml:space="preserve"><value>Autostart</value></data>
+  <data name="Part_Protection" xml:space="preserve"><value>Schutz und Updates</value></data>
+  <data name="Scan_StillReading" xml:space="preserve"><value>Wird noch gelesen</value></data>
+  <data name="Scan_StillReadingParts" xml:space="preserve"><value>Wird noch gelesen: {0}. Die Ergebnisse dazu kommen, sobald sie da sind.</value></data>
+  <data name="Scan_StillReadingDetails" xml:space="preserve"><value>Dieser Teil des PCs hat noch nicht geantwortet. Das Ergebnis erscheint hier, sobald es gelesen ist, ohne neuen Scan.</value></data>
+  <data name="Scan_LateAnnounce" xml:space="preserve"><value>Jetzt gelesen: {0}. {1}</value></data>
   <data name="Scan_Again" xml:space="preserve"><value>Erneut scannen</value></data>
   <data name="Dash_GameAccess" xml:space="preserve"><value>Spielzugang</value></data>
   <data name="Dash_GameAccessHint" xml:space="preserve"><value>Sicherheitsfunktionen, die strenge Anti-Cheats von Spielen wie Valorant, FACEIT oder Call of Duty vor dem Spielstart prüfen. Fehlt eine, verweigern diese Spiele unter Umständen den Start. Sie fließen nicht in die Eignung ein.</value></data>
@@ -104,8 +119,15 @@
   <data name="Banner_Unsupported" xml:space="preserve"><value>Windows 11 24H2 wird nicht mehr unterstützt: Home und Pro bekommen seit dem 13. Oktober 2026 keine Updates mehr. Rückgängig machen funktioniert wie bisher. Aktualisiere Windows auf 25H2 oder neuer, bevor du neue Änderungen machst.</value></data>
   <data name="Startup_RuntimeFolderUnsafe" xml:space="preserve"><value>Tunero konnte seine Laufzeitbibliotheken nicht in den geschützten Ordner verschieben und startet deshalb nicht mit Administratorrechten. Falls die Umgebungsvariablen {0} oder {1} für dein Konto gesetzt sind, entferne sie und starte Tunero neu. Es wurde nichts geändert.</value></data>
   <data name="Startup_DataFolderUnsafe" xml:space="preserve"><value>Der Datenordner {0} wurde von einem anderen Konto angelegt und lässt sich nicht entfernen. Schließe alle Programme, lösche den Ordner und starte Tunero erneut. Es wurde nichts geändert.</value></data>
+  <data name="Splash_Text" xml:space="preserve"><value>Der Scan liest deinen PC und ändert nichts.</value></data>
   <data name="Gate_Title" xml:space="preserve"><value>Windows-Version nicht unterstützt</value></data>
-  <data name="Gate_TooOld" xml:space="preserve"><value>Tunero braucht Windows 11 25H2 (Build 26200) oder neuer. Dieser PC läuft mit Build {0}. Aktualisiere bitte zuerst Windows. Es wurde nichts geändert.</value></data>
+  <data name="Gate_TooOld" xml:space="preserve"><value>Tunero läuft ab Windows 11 25H2. Auf diesem PC läuft {0}.</value></data>
+  <data name="Gate_StepCheck" xml:space="preserve"><value>Ob dieser PC Windows 11 bekommen kann, zeigt dir die kostenlose PC-Integritätsprüfung von Microsoft. Ist er geeignet, kostet das Upgrade nichts, und du brauchst dafür keinen neuen PC.</value></data>
+  <data name="Gate_StepUpdate" xml:space="preserve"><value>Die neuere Version ist kostenlos: Öffne Windows Update und wähle „Nach Updates suchen“.</value></data>
+  <data name="Gate_Nothing" xml:space="preserve"><value>Tunero hat an diesem PC nichts geändert.</value></data>
+  <data name="Gate_OpenCheck" xml:space="preserve"><value>Prüfung bei Microsoft öffnen</value></data>
+  <data name="Gate_OpenUpdate" xml:space="preserve"><value>Windows Update öffnen</value></data>
+  <data name="Gate_OpenFailed" xml:space="preserve"><value>Die Seite ließ sich nicht öffnen. Die Adresse: {0}</value></data>
   <data name="Gate_Arch" xml:space="preserve"><value>Tunero unterstützt nur x64-PCs. ARM64-PCs werden nicht unterstützt. Es wurde nichts geändert.</value></data>
   <data name="Settings_Title" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Sprache</value></data>
@@ -3131,12 +3153,20 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Result_BatchStopped" xml:space="preserve"><value>Gestoppt. {0} angewendet, {1} fehlgeschlagen, {2} übersprungen, {3} nicht begonnen.</value></data>
   <data name="Setup_Title" xml:space="preserve"><value>Tunero einrichten</value></data>
   <data name="Setup_Location" xml:space="preserve"><value>Tunero wurde aus diesem Ordner gestartet: {0}</value></data>
-  <data name="Setup_ProgramFiles" xml:space="preserve"><value>Tunero in den Ordner Programme legen</value></data>
+  <data name="Setup_ProgramFiles" xml:space="preserve"><value>In den Ordner Programme installieren</value></data>
   <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Empfohlen. Tunero steht dann wie jedes Programm unter Installierte Apps, nur Administratoren können es ändern, und es kann deine Änderungen nach Windows-Updates erneut setzen. Die heruntergeladene Datei in {0} wird dorthin verschoben, sonst ändert sich in diesem Ordner nichts.</value></data>
+  <data name="Setup_ProgramFilesHintStick" xml:space="preserve"><value>Empfohlen. Tunero steht dann wie jedes Programm unter Installierte Apps, nur Administratoren können es ändern, und es kann deine Änderungen nach Windows-Updates erneut setzen. Tunero wird dorthin kopiert. Die Datei in {0} bleibt für andere PCs erhalten.</value></data>
   <data name="Setup_StartMenu" xml:space="preserve"><value>Tunero zum Startmenü hinzufügen</value></data>
+  <data name="Setup_StartMenuStick" xml:space="preserve"><value>Das installierte Tunero zum Startmenü hinzufügen</value></data>
   <data name="Setup_StartMenuHint" xml:space="preserve"><value>Dann findet die Windows-Suche Tunero. Den Eintrag kannst du jederzeit in den Einstellungen entfernen.</value></data>
   <data name="Setup_Install" xml:space="preserve"><value>Installieren</value></data>
-  <data name="Setup_RunHere" xml:space="preserve"><value>Ohne Installation starten</value></data>
+  <data name="Setup_RunHere" xml:space="preserve"><value>Ohne Installation verwenden</value></data>
+  <data name="Setup_CardTitle" xml:space="preserve"><value>Tunero auf diesem PC behalten?</value></data>
+  <data name="Setup_CardText" xml:space="preserve"><value>Installieren verschiebt die heruntergeladene Datei in den Ordner Programme, wo nur Administratoren sie ändern können. Tunero steht dann wie jedes Programm unter Installierte Apps.</value></data>
+  <data name="Setup_CardTextStick" xml:space="preserve"><value>Installieren kopiert Tunero in den Ordner Programme, wo nur Administratoren es ändern können. Die Datei in {0} bleibt für andere PCs erhalten.</value></data>
+  <data name="Setup_Free" xml:space="preserve"><value>Tunero ist kostenlos: keine Bezahlversion, kein Abo, kein Konto, keine Werbung. Der Quellcode ist öffentlich.</value></data>
+  <data name="Setup_Publisher" xml:space="preserve"><value>Herausgeber laut Signatur: {0}.</value></data>
+  <data name="Setup_UpdateCheck" xml:space="preserve"><value>Bei jedem Start fragt Tunero einmal bei GitHub, ob es eine neuere Version gibt. Das kannst du in den Einstellungen unter Updates ausschalten.</value></data>
   <data name="Setup_Failed" xml:space="preserve"><value>Tunero wurde nicht installiert ({0}). Es läuft weiter von hier. Details: {1}</value></data>
   <data name="Setup_StepFolder" xml:space="preserve"><value>Ordner unter Programme</value></data>
   <data name="Setup_StepCopy" xml:space="preserve"><value>Kopieren der exe</value></data>
@@ -3144,6 +3174,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Setup_StepEntry" xml:space="preserve"><value>Eintrag unter Installierte Apps</value></data>
   <data name="Setup_StepStart" xml:space="preserve"><value>Start der installierten Kopie</value></data>
   <data name="Setup_Installed" xml:space="preserve"><value>Tunero ist in {0} installiert.</value></data>
+  <data name="Setup_InstalledStick" xml:space="preserve"><value>Tunero ist in {0} installiert. Die Datei in {1} bleibt für andere PCs erhalten.</value></data>
   <data name="Setup_OldCopyKept" xml:space="preserve"><value>Tunero ist in {0} installiert. Die heruntergeladene Kopie {1} wurde nicht entfernt: Du kannst sie löschen.</value></data>
   <data name="Settings_Install" xml:space="preserve"><value>In Programme installieren</value></data>
   <data name="Settings_InstallHint" xml:space="preserve"><value>Kopiert Tunero in den Ordner Programme und fügt es dem Startmenü und Installierte Apps hinzu. Danach ist die Aufgabe zum erneuten Anwenden verfügbar.</value></data>

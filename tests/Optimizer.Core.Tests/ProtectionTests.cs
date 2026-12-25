@@ -407,7 +407,7 @@ public class ProtectionTests(ITestOutputHelper output)
         // Security Center, the ways back (this app turns System Protection on) and the autostart entries: every time.
         List<string> expected = ["security center", "recovery", "unusual autostart", .. more.Split(", ", StringSplitOptions.RemoveEmptyEntries)];
         var parts = new NothingRead();
-        var now = ProtectionProbe.Read(CatalogData.Current, null, true, last, parts, stale);
+        var now = ProtectionProbe.Start(CatalogData.Current, () => null, () => true, last, parts, stale)();
         Assert.Equal(expected.Order(StringComparer.Ordinal), parts.Asked.Order(StringComparer.Ordinal));
         // What was not asked for is the last result.
         Assert.Equal(expected.Contains("defender") ? null : last.Defender, now.Defender);
@@ -415,7 +415,7 @@ public class ProtectionTests(ITestOutputHelper output)
         Assert.Equal(expected.Contains("remote tools") ? null : last.RemoteTools, now.RemoteTools);
 
         var full = new NothingRead();
-        ProtectionProbe.Read(CatalogData.Current, null, true, null, full);
+        ProtectionProbe.Start(CatalogData.Current, () => null, () => true, null, full);
         Assert.Equal(7, full.Asked.Count);
     }
 
@@ -424,10 +424,10 @@ public class ProtectionTests(ITestOutputHelper output)
     {
         public List<string> Asked { get; } = [];
 
-        public Task<T?> Run<T>(string part, Func<T?> read) where T : class
+        public Func<T?> Run<T>(string part, Func<T?> read) where T : class
         {
             Asked.Add(part);
-            return Task.FromResult<T?>(null);
+            return () => null;
         }
     }
 
@@ -440,7 +440,7 @@ public class ProtectionTests(ITestOutputHelper output)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var elevation = ElevationInfo.Read();
-        var info = ProtectionProbe.Read(CatalogData.Current, elevation.SessionUserSid ?? elevation.ProcessUserSid, elevation.IsElevated, null, new Timed(output));
+        var info = Read(null);
         output.WriteLine($"{watch.ElapsedMilliseconds} ms in all");
         foreach (var f in All.SelectMany(c => c.Evaluate(Pc(info), CatalogData.Current)))
         {
@@ -457,20 +457,27 @@ public class ProtectionTests(ITestOutputHelper output)
         {
             output.WriteLine($"--- {stale}");
             watch.Restart();
-            var again = ProtectionProbe.Read(CatalogData.Current, elevation.SessionUserSid ?? elevation.ProcessUserSid, elevation.IsElevated, solved, new Timed(output), stale);
+            var again = Read(solved, stale);
             output.WriteLine($"{watch.ElapsedMilliseconds} ms in all");
             Assert.Equal(stale == StaleParts.Current, again.Defender == solved.Defender);
         }
+
+        ProtectionInfo Read(ProtectionInfo? last, StaleParts stale = StaleParts.None) => ProtectionProbe.Start(CatalogData.Current,
+            () => elevation.SessionUserSid ?? elevation.ProcessUserSid, () => elevation.IsElevated, last, new Timed(output), stale)();
     }
 
     private sealed class Timed(ITestOutputHelper output) : IPartRunner
     {
-        public Task<T?> Run<T>(string part, Func<T?> read) where T : class => Task.Run(() =>
+        public Func<T?> Run<T>(string part, Func<T?> read) where T : class
         {
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            var result = read();
-            output.WriteLine($"{part}: {watch.ElapsedMilliseconds} ms");
-            return result;
-        });
+            var running = Task.Run(() =>
+            {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                var result = read();
+                output.WriteLine($"{part}: {watch.ElapsedMilliseconds} ms");
+                return result;
+            });
+            return () => running.Result;
+        }
     }
 }

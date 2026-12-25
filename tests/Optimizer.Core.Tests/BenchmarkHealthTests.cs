@@ -286,6 +286,11 @@ public class BenchmarkHealthTests
         {
             lock (All) All.Add(value);
         }
+
+        public bool Has(string line)
+        {
+            lock (All) return All.Contains(line);
+        }
     }
 
     /// <summary>Each line arrives while the tool runs, trimmed and without empty lines; the exit code comes back. Only cmd.exe runs.</summary>
@@ -321,9 +326,14 @@ public class BenchmarkHealthTests
                 "ping -n 20 127.0.0.1 >nul", ""));
             var lines = new Lines();
             using var stop = new CancellationTokenSource();
-            if (!timeout) stop.CancelAfter(TimeSpan.FromSeconds(1));
             var watch = Stopwatch.StartNew();
-            var run = Optimizer.Core.Platform.ProcessLauncher.RunStreamingAsync(Cmd($"/c \"{batch}\""), lines, timeout ? TimeSpan.FromSeconds(1) : null, stop.Token);
+            var run = Optimizer.Core.Platform.ProcessLauncher.RunStreamingAsync(Cmd($"/c \"{batch}\""), lines, timeout ? TimeSpan.FromSeconds(4) : null, stop.Token);
+            if (!timeout)
+            {
+                // Once it runs: on a busy PC cmd itself can take more than a second.
+                while (!lines.Has("started") && !run.IsCompleted) await Task.Delay(20);
+                stop.Cancel();
+            }
             if (timeout) await Assert.ThrowsAsync<TimeoutException>(() => run);
             else await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
             Assert.True(watch.Elapsed < TimeSpan.FromSeconds(15), $"took {watch.Elapsed}");

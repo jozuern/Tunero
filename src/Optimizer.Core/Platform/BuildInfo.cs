@@ -18,6 +18,21 @@ public sealed record BuildInfo(
 {
     public string BuildString => $"{Build}.{Ubr}";
 
+    /// <summary>The first build of Windows 11; the registry still calls it "Windows 10" in <see cref="ProductName"/>.</summary>
+    public const int Windows11 = 22000;
+
+    public bool IsServer => ProductName.Contains("Server", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>What people know this Windows as: "Windows 10 22H2", "Windows Server 2022"; with its build where it names no version.</summary>
+    public string Name
+    {
+        get
+        {
+            var name = IsServer ? ProductName : Build >= Windows11 ? "Windows 11" : "Windows 10";
+            return IsServer || DisplayVersion.Length > 0 ? $"{name} {(IsServer ? "" : DisplayVersion)}".TrimEnd() : $"{name} (Build {Build})";
+        }
+    }
+
     public static BuildInfo Read()
     {
         const string cv = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion";

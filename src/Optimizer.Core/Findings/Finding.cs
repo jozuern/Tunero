@@ -123,6 +123,12 @@ public sealed record Finding
     /// </summary>
     public string? Contents { get; init; }
 
+    /// <summary>
+    /// For an unknown result: a part of the scan it needs has not answered yet. The window says so and shows the result when
+    /// it comes; until then nobody can tell that it could not be read.
+    /// </summary>
+    public bool StillReading { get; init; }
+
     /// <summary>The result without facts that can name the user or their files, for a report or the clipboard.</summary>
     public Finding ForReport() => Facts.Any(f => f.Personal) ? this with { Facts = Facts.Where(f => !f.Personal).ToList() } : this;
 
@@ -141,7 +147,7 @@ public sealed record Finding
     public string? Identity { get => field ?? Subject; init; }
 
     /// <summary>
-    /// The result of a check whose data could not be read (its probe failed or timed out): Unknown, with no advice. Without
+    /// The result of a check whose data could not be read (its probe failed, timed out or still runs): Unknown, with no advice. Without
     /// it the check would simply be missing, and the score would rise as if it had passed.
     /// </summary>
     public static Finding NotRead(string id) => new()

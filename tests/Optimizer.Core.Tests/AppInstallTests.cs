@@ -224,7 +224,7 @@ public sealed class AppInstallTests : IDisposable
             held.Dispose();
         });
         release.Start();
-        Assert.True(AppInstall.DeleteOldCopy(running, installed));
+        Assert.True(AppInstall.DeleteOldCopy(running, installed, _ => false));
         release.Join();
         Assert.False(File.Exists(running));
     }
@@ -326,9 +326,50 @@ public sealed class AppInstallTests : IDisposable
     {
         var running = Running();
         var installed = AppInstall.Install(Request(running), _registry).InstalledExe!;
-        Assert.True(AppInstall.DeleteOldCopy(running, installed));
+        Assert.True(AppInstall.DeleteOldCopy(running, installed, _ => false));
         Assert.False(File.Exists(running));
     }
+
+    /// <summary>The stick is there for other PCs: the copy on it stays, byte for byte, also when it is the same file.</summary>
+    [Fact]
+    public void ACopyOnAStickStaysAsItIs()
+    {
+        var running = Running();
+        var before = (Convert.ToHexString(File.ReadAllBytes(running)), File.GetLastWriteTimeUtc(running), File.GetAttributes(running));
+        var installed = AppInstall.Install(Request(running), _registry).InstalledExe!;
+        Assert.False(AppInstall.DeleteOldCopy(running, installed, _ => true));
+        Assert.Equal(before, (Convert.ToHexString(File.ReadAllBytes(running)), File.GetLastWriteTimeUtc(running), File.GetAttributes(running)));
+        Assert.Equal([Path.GetFileName(running)], Directory.GetFileSystemEntries(Path.GetDirectoryName(running)!).Select(Path.GetFileName).Except([Path.GetFileName(Folder)]));
+    }
+
+    private const int Sata = 11, Usb = 7, Nvme = 17, Scsi = 1;
+
+    /// <summary>Hard disks in a USB case say they are fixed, so the bus counts; what does not answer is taken for a stick.</summary>
+    [Theory]
+    [InlineData(@"C:\Users\Test\Downloads\Tunero.exe", DriveType.Fixed, Usb, false)]
+    [InlineData(@"D:\Downloads\Tunero.exe", DriveType.Fixed, Sata, false)]
+    [InlineData(@"D:\Downloads\Tunero.exe", DriveType.Fixed, Nvme, false)]
+    [InlineData(@"E:\Tunero.exe", DriveType.Removable, Usb, true)]
+    [InlineData(@"E:\Tunero.exe", DriveType.Fixed, Usb, true)]
+    [InlineData(@"E:\Tunero.exe", DriveType.Fixed, Scsi, true)]
+    [InlineData(@"E:\Tunero.exe", DriveType.Fixed, null, true)]
+    [InlineData(@"E:\Tunero.exe", DriveType.NoRootDirectory, null, true)]
+    [InlineData(@"E:\Tunero.exe", DriveType.CDRom, 2, true)]
+    [InlineData(@"Z:\Tools\Tunero.exe", DriveType.Network, null, true)]
+    [InlineData(@"\\server\share\Tunero.exe", DriveType.Fixed, Sata, true)]
+    public void OnlyACopyOnADriveOfThisPcMoves(string exe, DriveType type, int? bus, bool portable) =>
+        Assert.Equal(portable, ExeDrive.IsPortable(exe, @"C:\", _ => type, _ => bus));
+
+    [Fact]
+    public void ADriveThatFailsToAnswerIsTakenForAStick() =>
+        Assert.True(ExeDrive.IsPortable(@"E:\Tunero.exe", @"C:\", _ => throw new IOException("not ready"), _ => Sata));
+
+    [Theory]
+    [InlineData("CN=Open Source Developer Joshua Z\u00fcrn, O=Open Source Developer, L=Neudenau, S=Baden-W\u00fcrttemberg, C=DE", "Open Source Developer Joshua Z\u00fcrn")]
+    [InlineData("CN=\"Example, Inc.\", O=Example", "Example, Inc.")]
+    [InlineData("O=Example", null)]
+    [InlineData(null, null)]
+    public void ThePublisherIsTheNameInTheCertificate(string? subject, string? name) => Assert.Equal(name, AppInstall.CommonName(subject));
 
     /// <summary>Another file put at the old path after the install is not the downloaded copy: it stays.</summary>
     [Fact]
@@ -337,7 +378,7 @@ public sealed class AppInstallTests : IDisposable
         var running = Running();
         var installed = AppInstall.Install(Request(running), _registry).InstalledExe!;
         File.WriteAllBytes(running, [9, 9]);
-        Assert.False(AppInstall.DeleteOldCopy(running, installed));
+        Assert.False(AppInstall.DeleteOldCopy(running, installed, _ => false));
         Assert.True(File.Exists(running));
     }
 
@@ -356,7 +397,7 @@ public sealed class AppInstallTests : IDisposable
         var running = Running();
         var installed = AppInstall.Install(Request(running), _registry).InstalledExe!;
         File.Delete(running);
-        Assert.True(AppInstall.DeleteOldCopy(running, installed));
+        Assert.True(AppInstall.DeleteOldCopy(running, installed, _ => false));
     }
 
     [Fact]

@@ -4,22 +4,23 @@ using Optimizer.Core.Platform;
 
 namespace Optimizer.App.Services;
 
-/// <summary>What the start shows over the first results: the setup screen, the Start menu question, or neither.</summary>
+/// <summary>What the start shows with the first results: the offer to install, or the Start menu question.</summary>
 public enum SetupOffer
 {
     /// <summary>The Start menu question (<see cref="ViewModels.MainViewModel.OfferStartMenuEntry"/>), as for every copy the setup is not for.</summary>
     StartMenuQuestion,
 
-    /// <summary>The setup screen over the window.</summary>
-    SetupScreen,
-
-    /// <summary>Nothing now: a change started while the signature was checked, and the screen would cover its progress and Stop.</summary>
-    None,
+    /// <summary>The card on the Overview (<see cref="ViewModels.MainViewModel.InstallOffered"/>), until it is answered.</summary>
+    InstallCard,
 }
 
 /// <param name="Offer">What to show.</param>
 /// <param name="CanInstall">Settings offers the install; null where the decision did not look (the value stays as it is).</param>
-public sealed record SetupChoice(SetupOffer Offer, bool? CanInstall);
+public sealed record SetupChoice(SetupOffer Offer, bool? CanInstall)
+{
+    /// <summary>This copy lies on a stick or a share: an install leaves it there (<see cref="ExeDrive"/>).</summary>
+    public bool Portable { get; init; }
+}
 
 /// <summary>
 /// The checks the first start's setup decides by. The app passes the real ones (<see cref="ForThisPc"/>); tests pass their
@@ -33,6 +34,12 @@ public sealed record SetupChoice(SetupOffer Offer, bool? CanInstall);
 public sealed record SetupChecks(string InstalledExe, Func<string, bool> AdminOnlyFolder, Func<string?> NewerInstalled, Func<string, bool> TrustedFile,
     Action<string> RefreshEntry)
 {
+    /// <summary>Whether an exe lies on a stick or a share (<see cref="ExeDrive.IsPortable(string)"/>).</summary>
+    public Func<string, bool> Portable { get; init; } = _ => false;
+
+    /// <summary>The publisher an exe's signature names (<see cref="AppInstall.PublisherOf"/>), or null.</summary>
+    public Func<string, string?> Publisher { get; init; } = _ => null;
+
     public static string DefaultInstalledExe => Path.Combine(AppInstall.DefaultFolder, AppInstall.ExeName);
 
     /// <summary>This process runs the copy the setup installed (<paramref name="installedExe"/>).</summary>
@@ -41,7 +48,10 @@ public sealed record SetupChecks(string InstalledExe, Func<string, bool> AdminOn
 
     /// <summary>The real checks: Program Files, the HKLM entry, the file's signature.</summary>
     public static SetupChecks ForThisPc(Optimizer.Core.Actions.IRegistryRoots machine) => new(DefaultInstalledExe, TrustedPath.IsAdminOnlyBelowSharedFolders,
-        () => InstallService.NewerInstalledCopy(machine), AppInstall.IsTrustedFile, exe => WriteEntry(machine, exe));
+        () => InstallService.NewerInstalledCopy(machine), AppInstall.IsTrustedFile, exe => WriteEntry(machine, exe))
+    {
+        Portable = ExeDrive.IsPortable, Publisher = AppInstall.PublisherOf,
+    };
 
     private static void WriteEntry(Optimizer.Core.Actions.IRegistryRoots machine, string exe)
     {
@@ -59,13 +69,22 @@ public sealed record SetupChecks(string InstalledExe, Func<string, bool> AdminOn
 }
 
 /// <summary>
-/// At start, over the first results: the setup screen for a signed copy run from where it was downloaded, else the Start
-/// menu question as before. The installed copy refreshes its Installed apps entry (the version after an update).
+/// At start, with the first results: the offer to install for a signed copy run from where it was downloaded, else the Start
+/// menu question. The installed copy refreshes its Installed apps entry (the version after an update).
 /// </summary>
 public sealed class SetupDecision(InstallFacts install, AppSettings settings, SetupChecks checks)
 {
     /// <summary>This process runs the copy the setup installed into Program Files.</summary>
     public bool RunsInstalled(string? exe) => SetupChecks.IsInstalledCopy(exe, checks.InstalledExe);
+
+    /// <summary>This copy may get the offer once its signature is checked: the note for a first start waits for that.</summary>
+    public bool MayOffer => install is { ExePath: not null, IsPublishedExe: true, Elevated: true } && !settings.SetupDeclined && !RunsInstalled(install.ExePath);
+
+    /// <summary>The publisher this copy's signature names, or null. Reads the whole exe.</summary>
+    public string? Publisher() => install.ExePath is { } exe ? checks.Publisher(exe) : null;
+
+    /// <summary><paramref name="exe"/> lies on a stick or a share: it stays there.</summary>
+    public bool IsPortable(string exe) => checks.Portable(exe);
 
     /// <param name="plainStart">The start had no switches (<see cref="SingleInstance.Applies"/>).</param>
     public async Task<SetupChoice> DecideAsync(bool plainStart)
@@ -78,18 +97,16 @@ public sealed class SetupDecision(InstallFacts install, AppSettings settings, Se
             return new(SetupOffer.StartMenuQuestion, null);
         }
         // The signature check reads the whole exe (about 70 MB): off the UI thread, and only when the rest allows the install.
-        var (installable, installedHere) = await Task.Run(() =>
+        var (installable, installedHere, portable) = await Task.Run(() =>
         {
             var here = checks.AdminOnlyFolder(exe);
             var packaged = install.Package is not null;
             // An older download does not replace a newer installed copy.
             var downgrade = checks.NewerInstalled() is not null;
-            return (!here && !packaged && !downgrade && checks.TrustedFile(exe), here);
+            return (!here && !packaged && !downgrade && checks.TrustedFile(exe), here, checks.Portable(exe));
         });
         if (!AppInstall.ShouldOffer(true, true, plainStart, false, settings.SetupDeclined, installedHere, installable))
-            return new(SetupOffer.StartMenuQuestion, installable);
-        // A change started while the signature was checked: the screen would cover its progress and Stop. It is offered
-        // again at the next start (nothing was declined), and Settings offers it meanwhile.
-        return new(ChangeGate.Instance.CanChange ? SetupOffer.SetupScreen : SetupOffer.None, installable);
+            return new(SetupOffer.StartMenuQuestion, installable) { Portable = portable };
+        return new(SetupOffer.InstallCard, installable) { Portable = portable };
     }
 }

@@ -65,6 +65,8 @@
 - **After Review and apply** a card says what was solved, the readiness before and after, what waits for a restart and what was not applied; after the restart it says what works now.
 - **Since your last visit:** up to six changes on this PC, Windows updates included, each leading to its place.
 - **What's new** shows once after an update, and again under Settings > About.
+- **First start:** a small start window appears at once, and the Overview offers to install Tunero or to use it without installing, with the most important things in two sentences.
+- **From a USB stick or network drive,** installing copies Tunero and leaves the file on the stick.
 
 ### Changed
 
@@ -103,6 +105,8 @@
 - **Overview:** the profile is chosen at the top, and the counts filter the results; screen readers hear why a row is listed, and the keyboard focus stays in place after a fix.
 - **Explanations** corrected after every new page's sources were opened again; the steps for G-SYNC and V-Sync name the NVIDIA App, because a clean driver installation no longer brings the NVIDIA Control Panel.
 - **Install media:** choosing an ISO says what to enter for a file on a network drive.
+- **A part of the PC that does not answer** no longer holds up the scan: the other results show, and its own join when they are there.
+- **On a Windows that is too old,** Tunero says what to do next and opens the right page for it.
 
 ### Fixed
 

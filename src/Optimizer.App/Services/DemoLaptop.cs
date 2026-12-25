@@ -20,7 +20,7 @@ internal sealed class DemoLaptop(IScanSource thisPc) : IScanSource
     {
         var scan = await thisPc.RunAsync(progress, previous, lastSample, stale).ConfigureAwait(false);
         var (profile, findings) = thisPc.WithSample(Of(scan.Profile, DateTime.UtcNow), null);
-        return new ScanResult(profile, findings, null);
+        return new ScanResult(profile, findings, null) { Late = LateHardware.With(scan.Late, p => Of(p, DateTime.UtcNow)) };
     }
 
     public (HardwareProfile Profile, IReadOnlyList<Finding> Findings) WithSample(HardwareProfile scanned, IReadOnlyList<ProcessCpu>? sample) => thisPc.WithSample(scanned, sample);

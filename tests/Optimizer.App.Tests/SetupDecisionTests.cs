@@ -5,7 +5,7 @@ using Optimizer.Core.Updates;
 namespace Optimizer.App.Tests;
 
 /// <summary>
-/// What the start shows over the first results: the setup screen, the Start menu question, or neither. The checks (folder
+/// What the start shows with the first results: the offer to install, or the Start menu question. The checks (folder
 /// rights, a newer installed copy, the signature) are the test's answers; nothing reads this PC's registry or files.
 /// </summary>
 [Collection(nameof(ChangeGateCollection))]
@@ -23,7 +23,7 @@ public sealed class SetupDecisionTests : IDisposable
     private static readonly PackageInstall Winget = new(PackageManager.Winget, "jozuern.Tunero_Microsoft.Winget.Source_8wekyb3d8bbwe", @"C:\TuneroTest\Packages\jozuern.Tunero", Downloaded);
 
     private SetupDecision Decision(string? exe = Downloaded, bool published = true, bool elevated = true, PackageInstall? package = null,
-        bool adminOnly = false, string? newerInstalled = null, bool trusted = true, Action? whileChecking = null) =>
+        bool adminOnly = false, string? newerInstalled = null, bool trusted = true, Action? whileChecking = null, bool portable = false) =>
         new(new InstallFacts(exe, published, elevated, () => package, null), _settings, new SetupChecks(Installed,
             path =>
             {
@@ -37,13 +37,30 @@ public sealed class SetupDecisionTests : IDisposable
                 whileChecking?.Invoke();
                 return trusted;
             },
-            path => _refreshed.Add(path)));
+            path => _refreshed.Add(path)) { Portable = _ => portable });
 
     [Fact]
-    public async Task ASignedDownloadGetsTheSetupScreen()
+    public async Task ASignedDownloadGetsTheOffer()
     {
-        Assert.Equal(new SetupChoice(SetupOffer.SetupScreen, true), await Decision().DecideAsync(plainStart: true));
+        Assert.Equal(new SetupChoice(SetupOffer.InstallCard, true), await Decision().DecideAsync(plainStart: true));
         Assert.Empty(_refreshed);
+    }
+
+    /// <summary>A copy on a stick gets the offer too, and the offer says that the file stays there.</summary>
+    [Fact]
+    public async Task ACopyOnAStickIsOfferedAsACopy() =>
+        Assert.Equal(new SetupChoice(SetupOffer.InstallCard, true) { Portable = true }, await Decision(portable: true).DecideAsync(true));
+
+    /// <summary>The note for a first start waits only where the offer may come: anywhere else it would never show.</summary>
+    [Fact]
+    public void OnlyACopyThatMayGetTheOfferWaitsForIt()
+    {
+        Assert.True(Decision().MayOffer);
+        Assert.False(Decision(published: false).MayOffer);
+        Assert.False(Decision(elevated: false).MayOffer);
+        Assert.False(Decision(exe: Installed).MayOffer);
+        _settings.SetupDeclined = true;
+        Assert.False(Decision().MayOffer);
     }
 
     /// <summary>Only the published exe run elevated can install itself: a build or a run without rights gets the Start menu question and no check runs.</summary>
@@ -72,7 +89,7 @@ public sealed class SetupDecisionTests : IDisposable
     }
 
     [Fact]
-    public async Task AStartWithSwitchesShowsNoScreenButSettingsOffersTheInstall() =>
+    public async Task AStartWithSwitchesShowsNoCardButSettingsOffersTheInstall() =>
         Assert.Equal(new SetupChoice(SetupOffer.StartMenuQuestion, true), await Decision().DecideAsync(plainStart: false));
 
     [Fact]
@@ -106,13 +123,12 @@ public sealed class SetupDecisionTests : IDisposable
     public async Task AnUnsignedCopyIsNotOffered() =>
         Assert.Equal(new SetupChoice(SetupOffer.StartMenuQuestion, false), await Decision(trusted: false).DecideAsync(true));
 
-    /// <summary>A change that started while the signature was checked: no screen over its progress, and no Start menu question either.</summary>
+    /// <summary>The card covers no progress and no Stop, so a change that started while the signature was checked does not put it off.</summary>
     [Fact]
-    public async Task ARunningChangeDefersTheScreen()
+    public async Task ARunningChangeDoesNotDeferTheCard()
     {
         var decision = Decision(whileChecking: () => ChangeGate.Instance.Busy = true);
-        Assert.Equal(new SetupChoice(SetupOffer.None, true), await decision.DecideAsync(true));
-        Assert.False(_settings.SetupDeclined);
+        Assert.Equal(new SetupChoice(SetupOffer.InstallCard, true), await decision.DecideAsync(true));
     }
 
     [Fact]

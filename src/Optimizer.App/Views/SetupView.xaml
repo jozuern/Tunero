@@ -5,38 +5,49 @@
              xmlns:v="clr-namespace:Optimizer.App.Views"
              xmlns:l="clr-namespace:Optimizer.App.Services"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
-    <!-- The first start's setup (MainViewModel.Setup): over the whole window until it is answered -->
+    <!-- Settings > Install in Program Files (MainViewModel.Setup): over the whole window until it is answered. The first start
+         offers the same on the Overview (FirstStartView). -->
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="640" Margin="24,48,24,24" VerticalAlignment="Center">
-            <ui:TextBlock FontTypography="Title" Text="{l:Tr Setup_Title}" />
-            <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding SetupLocationText}"
-                          TextWrapping="Wrap" Margin="0,8,0,24" />
+            <Image x:Name="Icon" Width="64" Height="64" HorizontalAlignment="Left" Margin="0,0,0,16" />
+            <ui:TextBlock FontTypography="Title" Text="{l:Tr Setup_Title}" Margin="0,0,0,24" />
+            <!-- What Install does: nothing to choose here, so no check box -->
             <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,4">
-                <CheckBox IsChecked="{Binding SetupToProgramFiles}" VerticalContentAlignment="Top" AutomationProperties.Name="{l:Tr Setup_ProgramFiles}">
-                    <StackPanel Margin="4,0,0,0">
+                <DockPanel>
+                    <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Folder24" FontSize="24" Width="24" Margin="0,0,14,0" VerticalAlignment="Top"
+                                   Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                    <StackPanel>
                         <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Setup_ProgramFiles}" TextWrapping="Wrap" />
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding SetupProgramFilesHint}" Margin="0,4,0,0" />
                     </StackPanel>
-                </CheckBox>
+                </DockPanel>
             </ui:Card>
             <ui:Card Padding="{StaticResource CardPadding}">
-                <CheckBox IsChecked="{Binding SetupStartMenu}" VerticalContentAlignment="Top" AutomationProperties.Name="{l:Tr Setup_StartMenu}">
-                    <StackPanel Margin="4,0,0,0">
-                        <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Setup_StartMenu}" TextWrapping="Wrap" />
+                <!-- The box stands at the first line (its template centers it on its content). A click on the text ticks it too. -->
+                <Grid Background="Transparent" MouseLeftButtonUp="StartMenu_Click">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox x:Name="StartMenuBox" Style="{StaticResource RowCheckBox}" IsChecked="{Binding SetupStartMenu}" VerticalAlignment="Top" Margin="0,-6,12,0"
+                              AutomationProperties.Name="{Binding SetupStartMenuText}" AutomationProperties.HelpText="{l:Tr Setup_StartMenuHint}" />
+                    <StackPanel Grid.Column="1">
+                        <ui:TextBlock FontTypography="BodyStrong" Text="{Binding SetupStartMenuText}" TextWrapping="Wrap" />
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Setup_StartMenuHint}" Margin="0,4,0,0" />
                     </StackPanel>
-                </CheckBox>
+                </Grid>
             </ui:Card>
             <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
                 <ui:Button x:Name="InstallButton" Appearance="Primary" Content="{l:Tr Setup_Install}" Command="{Binding SetupInstallCommand}" MinWidth="120" Margin="0,0,8,0" />
                 <ui:Button Content="{l:Tr Setup_RunHere}" Command="{Binding SetupRunHereCommand}" MinWidth="120" />
-                <!-- Install copies about 70 MB and checks the signature: a few seconds -->
+                <!-- Install copies about 75 MB and checks the signature: a few seconds -->
                 <ui:ProgressRing IsIndeterminate="True" Width="20" Height="20" Margin="16,0,0,0" VerticalAlignment="Center"
                                  Visibility="{Binding SetupBusy, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
             <!-- Install refused while a change, scan or update runs: the window's result bar is under this screen -->
             <v:NoteBar Title="" Message="{Binding SetupNote}" Severity="Warning" IsClosable="False" Margin="0,16,0,0"
                         IsOpen="{Binding SetupNote, Converter={StaticResource NullToBool}}" />
+            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding SetupLocationText}" Margin="0,16,0,0" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

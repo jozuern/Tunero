@@ -2,6 +2,7 @@ using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Findings;
+using Optimizer.Core.Hardware;
 using Optimizer.Core.History;
 using Optimizer.Core.Tests;
 using Optimizer.Core.Tweaks;
@@ -65,6 +66,39 @@ public sealed class VisitStateTests : IDisposable
         await second.ScanAsync();
         Assert.Equal(visited, second.Since.Last);
         Assert.Equal(2, second.Since.Lines.Count);
+    });
+
+    /// <summary>
+    /// The first result does not wait for the startup programs: the visit is recorded once they are in, with them, or every
+    /// second start would call all of them new.
+    /// </summary>
+    [Fact]
+    public void AVisitIsRecordedWithTheStartupProgramsThatCameLater() => SingleThread.Run(async () =>
+    {
+        var programs = new TaskCompletionSource<LateHardware>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _source.Hardware = p => p with { Extras = new HardwareExtras(), Following = ScanPart.OnlyNotes };
+        _source.Late = _ => programs.Task;
+        var state = Start();
+        await state.ScanAsync();
+        Assert.Empty(Scans);
+        Assert.False(state.FollowingShown.IsCompleted);
+
+        programs.SetResult(new LateHardware(
+            state.Profile! with { Extras = new HardwareExtras { StartupPrograms = ["Steam"] }, Following = new HashSet<string>() }, ScanPart.OnlyNotes, null));
+        await state.FollowingShown;
+        Assert.Equal(["Steam"], Assert.Single(Scans).Facts.Startup!);
+    });
+
+    /// <summary>They failed: the visit still counts.</summary>
+    [Fact]
+    public void AVisitIsRecordedWhenTheLatePartsFail() => SingleThread.Run(async () =>
+    {
+        _source.Hardware = p => p with { Extras = new HardwareExtras(), Following = ScanPart.OnlyNotes };
+        _source.Late = _ => Task.FromException<LateHardware>(new InvalidOperationException("gone"));
+        var state = Start();
+        await state.ScanAsync();
+        await state.FollowingShown;
+        Assert.Single(Scans);
     });
 
     /// <summary>The quick rescan after a change is no visit: it is compared, so a solved problem leaves the lines, and not recorded.</summary>

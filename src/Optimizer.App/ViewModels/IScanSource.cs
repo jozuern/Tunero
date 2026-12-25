@@ -12,7 +12,8 @@ namespace Optimizer.App.ViewModels;
 internal interface IScanSource
 {
     /// <summary>
-    /// The scan without waiting for the 3 second background CPU sample (<see cref="ScanResult.PendingSample"/>). With
+    /// The scan without waiting for the 3 second background CPU sample (<see cref="ScanResult.PendingSample"/>) or for a part
+    /// that hangs (<see cref="ScanResult.Late"/>). With
     /// <paramref name="previous"/> it is the quick rescan, which also reads the <paramref name="stale"/> parts again.
     /// </summary>
     Task<ScanResult> RunAsync(IProgress<string>? progress, HardwareProfile? previous, IReadOnlyList<ProcessCpu>? lastSample, StaleParts stale);

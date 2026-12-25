@@ -17,30 +17,31 @@ namespace Optimizer.Core.Hardware.Probes;
 /// </summary>
 public static class ProtectionProbe
 {
+    /// <summary>Starts every part and returns what puts together the ones that have answered by then.</summary>
+    /// <param name="userSid">The signed-in user's SID; asked when a part runs, and so is <paramref name="elevated"/>.</param>
     /// <param name="part">Runs one part on its own, with a time limit: a failure or a hang leaves only its result empty.</param>
-    /// <param name="reuse">The last result, for a quick rescan: what nothing can have changed since is taken from it.</param>
+    /// <param name="reuse">The last result, for a quick rescan: what nothing can have changed since is taken from it, unless it could not be read.</param>
     /// <param name="stale">
     /// With <paramref name="reuse"/>, what is read again: the exclusions and a pause of updates are changed in Windows' own
     /// pages, and with an antivirus program gone another one protects the PC.
     /// </param>
-    internal static ProtectionInfo Read(CatalogData catalog, string? userSid, bool elevated, ProtectionInfo? reuse, IPartRunner part, StaleParts stale = StaleParts.None)
+    internal static Func<ProtectionInfo> Start(CatalogData catalog, Func<string?> userSid, Func<bool> elevated, ProtectionInfo? reuse, IPartRunner part, StaleParts stale = StaleParts.None)
     {
-        Task<T?> Unless<T>(StaleParts changed, Func<ProtectionInfo, T?> last, string name, Func<T?> read) where T : class =>
-            reuse is not null && (stale & changed) == 0 ? Task.FromResult(last(reuse)) : part.Run(name, read);
+        Func<T?> Unless<T>(StaleParts changed, Func<ProtectionInfo, T?> last, string name, Func<T?> read) where T : class =>
+            reuse is not null && (stale & changed) == 0 && last(reuse) is { } kept ? () => kept : part.Run(name, read);
 
-        var health = part.Run("security center", Interop.SecurityCenter.Read);
-        var defender = Unless(StaleParts.Outside | StaleParts.Programs, r => r.Defender, "defender", () => ReadDefender(elevated));
-        var updates = Unless(StaleParts.Outside, r => r.Updates, "updates", ReadUpdates);
+        var health = part.Run(ScanPart.SecurityCenter, Interop.SecurityCenter.Read);
+        var defender = Unless(StaleParts.Outside | StaleParts.Programs, r => r.Defender, ScanPart.Defender, () => ReadDefender(elevated()));
+        var updates = Unless(StaleParts.Outside, r => r.Updates, ScanPart.Updates, ReadUpdates);
         // System Protection is read every time: this app turns it on itself.
-        var recovery = part.Run("recovery", ReadRescue);
-        var copies = Unless(StaleParts.Outside, r => r.Rescue?.Snapshots, "drive copies", () => elevated ? Snapshots() : null);
-        var remote = Unless(StaleParts.Outside | StaleParts.Programs, r => r.RemoteTools, "remote tools", () => ReadRemoteTools(catalog.RemoteTools, userSid));
-        var autostart = part.Run("unusual autostart", () => ReadUnusualAutostarts(userSid));
-        Task.WaitAll(health, defender, updates, recovery, copies, remote, autostart);
-        return new ProtectionInfo
+        var recovery = part.Run(ScanPart.Recovery, ReadRescue);
+        var copies = Unless(StaleParts.Outside, r => r.Rescue?.Snapshots, ScanPart.DriveCopies, () => elevated() ? Snapshots() : null);
+        var remote = Unless(StaleParts.Outside | StaleParts.Programs, r => r.RemoteTools, ScanPart.RemoteTools, () => ReadRemoteTools(catalog.RemoteTools, userSid()));
+        var autostart = part.Run(ScanPart.UnusualAutostart, () => ReadUnusualAutostarts(userSid()));
+        return () => new ProtectionInfo
         {
-            Health = health.Result, Defender = defender.Result, Updates = updates.Result, Rescue = recovery.Result is { } r ? r with { Snapshots = copies.Result } : null,
-            RemoteTools = remote.Result, UnusualAutostarts = autostart.Result,
+            Health = health(), Defender = defender(), Updates = updates(), Rescue = recovery() is { } r ? r with { Snapshots = copies() } : null,
+            RemoteTools = remote(), UnusualAutostarts = autostart(),
         };
     }
 
@@ -287,5 +288,6 @@ public static class ProtectionProbe
 /// <summary>Runs one part of the extras on its own (<see cref="ExtrasProbe"/>).</summary>
 internal interface IPartRunner
 {
-    Task<T?> Run<T>(string part, Func<T?> read) where T : class;
+    /// <summary>Starts the read and returns what gives its value: null until it has answered, and when it failed.</summary>
+    Func<T?> Run<T>(string part, Func<T?> read) where T : class;
 }

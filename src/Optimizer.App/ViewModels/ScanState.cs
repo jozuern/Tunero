@@ -26,8 +26,8 @@ internal enum ScanUpdate
     Ended,
 
     /// <summary>
-    /// The checks ran again (the background CPU sample completed the hardware profile, or the language changed); lists
-    /// follow with one of the next two.
+    /// The checks ran again (the background CPU sample or a late part completed the hardware profile, or the language
+    /// changed); lists follow with one of the next two, or with <see cref="Scanned"/> when the hardware they show changed.
     /// </summary>
     SampleAdded,
 
@@ -63,7 +63,7 @@ internal sealed record WindowsUpdateNotice(string Last, string Current, int Back
 /// <summary>
 /// The window's scan and plan state without WPF: the last scan's hardware profile, findings and tweak states, the
 /// profile in use and the plan the Overview's checklist applies, the changes Windows reset, and the logic around them (one
-/// scan at a time, the background CPU sample merged after the page is ready, the profile choice after a scan, ignored
+/// scan at a time, the background CPU sample and late parts merged after the page is ready, the profile choice after a scan, ignored
 /// results and recommendations). <see cref="MainViewModel"/> keeps the text, the observable properties and the rows and
 /// builds them again on <see cref="Updated"/>.
 /// <para>
@@ -81,6 +81,12 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     Func<DateTime>? now = null, VisitState? visits = null)
 {
     private Task? _scan;
+
+    /// <summary>Counts the scans: what came late for an earlier one is out of date.</summary>
+    private int _scans;
+
+    /// <summary>The changes in place when the states were read last, for the scan's record.</summary>
+    private IReadOnlyList<string> _activeChanges = [];
     private bool _rescanRequested;
 
     /// <summary>Someone asked for a scan that reads everything: the next one that starts does, whatever else was asked for.</summary>
@@ -169,6 +175,15 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// <summary>The scan that runs now, or a finished task.</summary>
     public Task ScanInProgress => _scan is { IsCompleted: false } scan ? scan : Task.CompletedTask;
 
+    /// <summary>
+    /// Ends once the parts are shown that the first scan did not wait for (<see cref="HardwareProfile.Following"/>), at once
+    /// without any. Not for a part that hangs: that one may never answer.
+    /// </summary>
+    public Task FollowingShown { get; private set; } = Task.CompletedTask;
+
+    /// <summary>The parts of the scan (<see cref="ScanPart"/>) that have not answered yet: their checks say so instead of a result.</summary>
+    public IReadOnlySet<string> StillReading => Profile?.StillReading ?? new HashSet<string>();
+
     private void Raise(ScanUpdate update) => Updated?.Invoke(update);
 
     /// <summary>The ignored results' keys, as a copy a background read can use while the list changes.</summary>
@@ -228,6 +243,8 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     private async Task ScanOnceAsync(IReadOnlyList<Finding> before)
     {
         Task<IReadOnlyList<ProcessCpu>>? pendingSample = null;
+        Task<LateHardware>? late = null;
+        _scans++;
         // After a change only what a change can affect is read again; "Scan again" reads everything.
         var previous = _fullRequested ? null : Profile;
         _fullRequested = false;
@@ -267,18 +284,15 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
                 tweaks = await Task.Run(() => source.ReadStates(scanned.Profile, scanned.Findings, keys));
             }
             pendingSample = scanned.PendingSample;
+            late = scanned.Late;
             if (previous is not null) Solved = SolvedBy(before, scanned.Findings);
             Findings = scanned.Findings;
             Profile = scanned.Profile;
             ShowTweakStates(tweaks);
             LastScanTime = Now;
-            if (visits is not null)
-            {
-                var record = ScanRecord.From(Profile, Findings, Usage, ReadinessScore.Compute(ProfiledFindings), tweaks.ActiveChanges, Profile.Extras?.StartupPrograms);
-                visits.Compare(record);
-                // A quick rescan after a change is no visit of its own: only a full scan is recorded.
-                if (previous is null) full = record;
-            }
+            var record = CompareVisit();
+            // A quick rescan after a change is no visit of its own: only a full scan is recorded.
+            if (previous is null) full = record;
             Raise(ScanUpdate.Scanned);
         }
         catch (Exception ex)
@@ -294,8 +308,25 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             Raise(ScanUpdate.Ended);
         }
         if (AfterScan is { } after) await after();
-        if (full is not null) await Task.Run(() => visits!.Record(full));
-        if (pendingSample is not null && Profile is { } profile) CompleteBackgroundSampleAsync(profile, pendingSample).Forget("background CPU sample");
+        // The record of this visit names the startup programs: it waits for them when they follow in a moment.
+        var following = late is not null && Profile?.Following.Count > 0;
+        if (full is not null && !following) await Task.Run(() => visits!.Record(full));
+        if (late is not null)
+        {
+            var completing = CompleteAsync(late, following ? full : null);
+            if (following) FollowingShown = completing;
+            completing.Forget("late parts");
+        }
+        if (pendingSample is not null) CompleteBackgroundSampleAsync(pendingSample).Forget("background CPU sample");
+    }
+
+    /// <summary>Compares the result as it is now with the last visit; null without a history.</summary>
+    private ScanRecord? CompareVisit()
+    {
+        if (visits is null || Profile is null) return null;
+        var record = ScanRecord.From(Profile, Findings, Usage, ReadinessScore.Compute(ProfiledFindings), _activeChanges, Profile.Extras?.StartupPrograms);
+        visits.Compare(record);
+        return record;
     }
 
     /// <summary>
@@ -338,7 +369,10 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             }
         }
         var current = findings.Select(IgnoredResults.Key).ToHashSet(StringComparer.Ordinal);
-        foreach (var gone in settings.ShownAgain.Keys.Where(k => !current.Contains(k)).ToList()) changed |= settings.ShownAgain.Remove(gone);
+        // Without what it needs a check has no result: that solves nothing.
+        var unread = findings.Where(f => f.Status == FindingStatus.Unknown).Select(f => f.Id).ToList();
+        foreach (var gone in settings.ShownAgain.Keys.Where(k => !current.Contains(k) && !unread.Any(id => k.StartsWith(id, StringComparison.Ordinal))).ToList())
+            changed |= settings.ShownAgain.Remove(gone);
         if (changed) saveSettings();
     }
 
@@ -349,8 +383,9 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// The 3 second background CPU sample finished after the page was ready: its check (F11) is evaluated now. Skipped
     /// when a newer scan replaced the result meanwhile; that scan's own sample follows.
     /// </summary>
-    private async Task CompleteBackgroundSampleAsync(HardwareProfile scanned, Task<IReadOnlyList<ProcessCpu>> pending)
+    private async Task CompleteBackgroundSampleAsync(Task<IReadOnlyList<ProcessCpu>> pending)
     {
+        var scan = _scans;
         IReadOnlyList<ProcessCpu>? sample;
         try
         {
@@ -362,40 +397,85 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             return;
         }
         LastBackgroundSample = sample;
-        await ReevaluateAsync(scanned, sample, keepProfile: false);
+        await InTurnAsync(scan, shown => ReevaluateAsync(shown, shown, sample, keepProfile: false));
+    }
+
+    /// <summary>
+    /// The next parts that answered after the result of this scan was shown: the checks run again with them. What still
+    /// hangs then gets a round of its own when it answers. The next scan ends it: that one reads everything itself.
+    /// </summary>
+    /// <param name="unrecorded">The scan's record, kept until the parts that follow in a moment are in it.</param>
+    private async Task CompleteAsync(Task<LateHardware> late, ScanRecord? unrecorded)
+    {
+        var scan = _scans;
+        LateHardware? came = null;
+        try
+        {
+            came = await late;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("scan", $"late parts failed: {ex.Message}");
+        }
+        if (came is not null && scan == _scans)
+        {
+            // More than the two notes hangs on any other part: the tweaks that fit this PC, and the pages that show its hardware.
+            await InTurnAsync(scan, shown => ReevaluateAsync(shown, came.Profile, shown.Extras?.BackgroundCpu, keepProfile: false, hardwareChanged: !came.Came.IsSubsetOf(ScanPart.OnlyNotes)));
+            if (unrecorded is not null && scan == _scans) unrecorded = CompareVisit() ?? unrecorded;
+        }
+        if (unrecorded is not null) await Task.Run(() => visits!.Record(unrecorded));
+        if (came?.Next is { } next && scan == _scans) CompleteAsync(next, null).Forget("late parts");
+    }
+
+    private Task _turn = Task.CompletedTask;
+
+    /// <summary>
+    /// Runs <paramref name="merge"/> after the one before it, on the result as it is then: the sample, a late part and a new
+    /// language can come together, and each would replace the result of the other. Not when a newer scan runs or has run.
+    /// </summary>
+    private Task InTurnAsync(int scan, Func<HardwareProfile, Task> merge)
+    {
+        return _turn = AfterAsync(_turn);
+
+        async Task AfterAsync(Task before)
+        {
+            await before.ContinueWith(_ => { }, TaskScheduler.Default);
+            if (scan == _scans && !IsScanning && Profile is { } shown) await merge(shown);
+        }
     }
 
     /// <summary>
     /// The language changed: the checks format numbers in their facts ("59,94 Hz") when they run, so they run again on
-    /// the kept profile and the result pages show the new language's format. The profile object stays, so a background
-    /// sample that is still on its way completes it as before.
+    /// the kept profile and the result pages show the new language's format.
     /// </summary>
     public Task ReevaluateForLanguageAsync() =>
-        Profile is { } profile && !IsScanning ? ReevaluateAsync(profile, profile.Extras?.BackgroundCpu, keepProfile: true) : Task.CompletedTask;
+        InTurnAsync(_scans, shown => ReevaluateAsync(shown, shown, shown.Extras?.BackgroundCpu, keepProfile: true));
 
-    /// <summary>The checks evaluated again on <paramref name="scanned"/>; skipped when a newer scan replaced it meanwhile.</summary>
-    private async Task ReevaluateAsync(HardwareProfile scanned, IReadOnlyList<ProcessCpu>? sample, bool keepProfile)
+    /// <summary>The checks evaluated again on <paramref name="hardware"/>; skipped when a newer scan replaced <paramref name="shown"/> meanwhile.</summary>
+    /// <param name="hardwareChanged">Tweaks and pages show what is new in it: everything is built again.</param>
+    private async Task ReevaluateAsync(HardwareProfile shown, HardwareProfile hardware, IReadOnlyList<ProcessCpu>? sample, bool keepProfile, bool hardwareChanged = false)
     {
-        if (!ReferenceEquals(Profile, scanned) || IsScanning) return;
+        var (evaluated, findings) = await Task.Run(() => source.WithSample(hardware, sample));
+        if (!ReferenceEquals(Profile, shown) || IsScanning) return;
+        if (!keepProfile) ReviewIgnored(findings);
         var ignored = IgnoredKeys();
-        var (evaluated, findings) = await Task.Run(() => source.WithSample(scanned, sample));
-        var completed = keepProfile ? scanned : evaluated;
+        var completed = keepProfile ? shown : evaluated;
         var facts = await Task.Run(() => source.BuildFacts(completed, findings, ignored));
-        if (!ReferenceEquals(Profile, scanned) || IsScanning) return;
+        if (!ReferenceEquals(Profile, shown) || IsScanning) return;
         Findings = findings;
         Profile = completed;
         Raise(ScanUpdate.SampleAdded);
         // Reading every tweak's state takes most of a second and recreating every row makes each page draw again; the
         // sample changes only its own check, which no tweak reads today. Both happen only when a tweak depends on it, or
         // when a result was ignored meanwhile (the facts just built still hold it).
-        if (TweaksDependOn(Facts, facts) || !ignored.SetEquals(IgnoredKeys()))
+        if (hardwareChanged || TweaksDependOn(Facts, facts) || !ignored.SetEquals(IgnoredKeys()))
         {
             // A change that runs now rescans when it is done; states read in the middle of it would only be older.
             if (changeBusy()) return;
             await RefreshTweaksAsync();
             // A scan or change that started meanwhile has newer states: its rebuild follows.
             if (!ReferenceEquals(Profile, completed) || IsScanning) return;
-            Raise(ScanUpdate.TweaksRead);
+            Raise(hardwareChanged ? ScanUpdate.Scanned : ScanUpdate.TweaksRead);
             return;
         }
         Facts = facts;
@@ -462,7 +542,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
 
     private void ShowTweakStates(TweakRead read)
     {
-        (Facts, TweakStates, DeviceStates, Drift) = (read.Facts, read.Catalog, read.Device, read.Drift);
+        (Facts, TweakStates, DeviceStates, Drift, _activeChanges) = (read.Facts, read.Catalog, read.Device, read.Drift, read.ActiveChanges);
         Raise(ScanUpdate.StatesRead);
         EnsureProfile();
         ApplyProfile();
@@ -491,6 +571,8 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         var choice = ChooseProfile(catalog.Profiles, ProfileOverride, settings.Profile, Facts);
         Usage = choice.Profile;
         if (choice.Source != ProfileSource.Suggested) return;
+        // Picked for good only from hardware that was read: a laptop whose data did not come in time looks like a desktop.
+        if (Profile is { } pc && ScanPart.DecideProfile.Any(pc.ProbeFailed)) return;
         ProfileAutoSet = true;
         settings.Profile = Usage.Id;
         saveSettings();

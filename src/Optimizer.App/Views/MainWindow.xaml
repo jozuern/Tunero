@@ -295,7 +295,7 @@
                 </Thumb.Template>
             </Thumb>
 
-            <!-- The first start's setup covers the navigation and the pages until it is answered -->
+            <!-- Settings > Install in Program Files covers the navigation and the pages until it is answered -->
             <Border Grid.ColumnSpan="2" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
                     Visibility="{Binding SetupShown, Converter={StaticResource BoolToVisibility}}">
                 <v:SetupView />

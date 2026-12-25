@@ -63,6 +63,21 @@ public static class AppInstall
     }
 
     /// <summary>
+    /// The publisher as the signature of <paramref name="path"/> names it, for the line that says who made this copy; null
+    /// for a copy that is not signed by one of <see cref="TrustedPublishers"/> (<see cref="IsTrustedFile"/>).
+    /// </summary>
+    public static string? PublisherOf(string path) => IsTrustedFile(path) ? CommonName(SignerSubject(path)) : null;
+
+    /// <summary>"CN=Open Source Developer Joshua Zürn, O=..." gives the name.</summary>
+    internal static string? CommonName(string? subject)
+    {
+        if (subject is null) return null;
+        var name = new X500DistinguishedName(subject).EnumerateRelativeDistinguishedNames()
+            .FirstOrDefault(part => !part.HasMultipleElements && part.GetSingleElementType().Value == "2.5.4.3");
+        return name?.GetSingleElementValue();
+    }
+
+    /// <summary>
     /// The root is in the local machine's Trusted Root (Root) or Third-Party Root (AuthRoot) store, which only
     /// administrators and Windows' root updates change; a root only in the user's own store does not count.
     /// </summary>
@@ -234,12 +249,15 @@ public static class AppInstall
 
     /// <summary>
     /// After the installed copy has started: deletes the downloaded exe it came from, but only when that is still the same
-    /// file (same SHA-256 as the installed exe, no link in its path). True when it is gone; false when it stays.
+    /// file (same SHA-256 as the installed exe, no link in its path) and lies on a drive of this PC: a copy on a stick or a
+    /// share is there for other PCs too (<see cref="ExeDrive"/>). True when it is gone; false when it stays.
     /// </summary>
+    /// <param name="portable">Whether an exe lies on a stick or a share (tests); null asks its drive.</param>
     /// <remarks>The downloaded copy's own process may hold its exe for a moment after it ended: tried for up to five seconds.</remarks>
-    public static bool DeleteOldCopy(string oldExe, string installedExe)
+    public static bool DeleteOldCopy(string oldExe, string installedExe, Func<string, bool>? portable = null)
     {
         if (string.Equals(Path.GetFullPath(oldExe), Path.GetFullPath(installedExe), StringComparison.OrdinalIgnoreCase)) return false;
+        if ((portable ?? ExeDrive.IsPortable)(oldExe)) return false;
         for (var attempt = 1; ; attempt++)
         {
             try

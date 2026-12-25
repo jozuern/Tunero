@@ -121,6 +121,7 @@
                     <ui:Button Content="{l:Tr Scan_Again}" Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding ScanCommand}" ToolTip="F5" />
                 </StackPanel>
             </v:PageHeader>
+            <v:FirstStartView />
             <StackPanel Orientation="Horizontal" Margin="0,-8,0,8" HorizontalAlignment="Right" Visibility="{Binding SuggestedProfileText, Converter={StaticResource NullToVisibility}}">
                 <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding SuggestedProfileText}" VerticalAlignment="Center" />
                 <ui:HyperlinkButton Content="{l:Tr Profile_UseSuggested}" Command="{Binding UseSuggestedProfileCommand}" Padding="8,0" Margin="4,0,0,0" />

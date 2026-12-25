@@ -136,6 +136,7 @@ public partial class App : Application
             if (MainWindow is not { IsVisible: true })
             {
                 _startFailed = true;
+                Program.Splash?.Close();
                 if (!commandLineRun)
                     System.Windows.MessageBox.Show(StartFailedText(ex.Exception.GetBaseException().Message, Environment.ProcessPath ?? "Tunero.exe", Program.Fallback is { Available: true }),
                         "Tunero", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
@@ -169,11 +170,10 @@ public partial class App : Application
         // OS gate: block below 24H2 (26100) and non-x64 before scanning anything; 24H2 itself starts with a note.
         var os = BuildInfo.Read();
         var gate = OsGate.Evaluate(os.Build, os.NativeArchitecture);
-        if (gate is OsGateResult.BlockedTooOld or OsGateResult.BlockedArchitecture)
+        if (OsGateNotice.Blocks(gate))
         {
-            var text = gate == OsGateResult.BlockedTooOld ? Loc.Instance.Format("Gate_TooOld", os.BuildString) : Loc.Instance["Gate_Arch"];
             Log.Warn("app", "blocked by OS gate", new { os.Build, os.NativeArchitecture });
-            if (args.Value("--report") is null && !args.IsCommandLineRun) System.Windows.MessageBox.Show(text, Loc.Instance["Gate_Title"], System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+            if (args.Value("--report") is null && !args.IsCommandLineRun) ShowGateNotice(OsGateNotice.For(gate, os), args.Value("--theme"));
             Shutdown(args.IsCommandLineRun ? CommandLineApply.NotSupported : 2);
             return;
         }
@@ -266,6 +266,8 @@ public partial class App : Application
             var parts = (args.Value("--pm-demo") ?? "").Split(',');
             vm.Apps.UseManagerDemo(expand: parts.Contains("expand"), pick: parts.Contains("pick"));
         }
+        // Developer aid: one part of the scan that never answers, as a stuck drive does.
+        if (_developerRun) Optimizer.Core.Hardware.ScanPart.NeverAnswers = args.Value("--scan-hangs");
         Mark("view model ready");
         // The scan starts before the window is built: its probes run on other threads while WPF creates the window and
         // the page (about a third of a second), and the results only reach the view model.
@@ -275,7 +277,12 @@ public partial class App : Application
         // A second start of this session finds this window through the single-instance record, whatever the exe is called.
         window.SourceInitialized += (_, _) => Program.Instance?.ShowsWindow(new System.Windows.Interop.WindowInteropHelper(window).Handle);
         Mark("window built");
-        window.ContentRendered += (_, _) => Mark("window drawn");
+        window.ContentRendered += (_, _) =>
+        {
+            Program.Splash?.Close();
+            Mark(WindowDrawn);
+            LogStartTimes();
+        };
         ApplyTheme(args.Value("--theme") ?? _settings.Theme, save: false);
         ApplyTextSize(int.TryParse(args.Value("--text-size"), out var textSize) ? textSize : _settings.TextSize, save: false);
         if (_developerRun) KeepOffScreen(window);
@@ -290,10 +297,16 @@ public partial class App : Application
             SaveScreenshot(window, scanningShot);
         }
         await scan;
-        Mark("first scan shown");
+        Mark(FirstScanShown);
+        LogStartTimes();
         // This version works here: only now does the one before it go.
         _startFailed = vm.ScanFailed;
         if (!vm.ScanFailed && Program.Fallback is { } fallback) Task.Run(fallback.Finish).Forget("previous version");
+        if (_developerRun)
+        {
+            await vm.FollowingShown;
+            Mark("startup programs shown");
+        }
         var preload = vm.PreloadPagesAsync();
         preload.Forget("page preload");
         if (args.Value("--smoke") is { } smokeFile)
@@ -363,6 +376,60 @@ public partial class App : Application
             }
         }
     }
+
+    // The steps every session log keeps, so a log a user sends shows a slow start; --perf lists all of them.
+    private const string WindowDrawn = "window drawn", FirstScanShown = "first scan shown";
+
+    private readonly List<(string Name, DateTime At)> _startMarks = [];
+
+    private void Mark(string name) => _startMarks.Add((name, DateTime.Now));
+
+    /// <summary>When the user started the exe: the first process's start, also when this one is its restart.</summary>
+    private static DateTime LaunchTime()
+    {
+        if (Program.LaunchedAt is { } launched) return launched.ToLocalTime();
+        using var self = System.Diagnostics.Process.GetCurrentProcess();
+        return self.StartTime;
+    }
+
+    /// <summary>Written once, when the window is drawn and the first results are in it, whichever came last.</summary>
+    private void LogStartTimes()
+    {
+        if (_startMarks.Count(m => m.Name == WindowDrawn) != 1 || _startMarks.Count(m => m.Name == FirstScanShown) != 1) return;
+        var launch = LaunchTime();
+        int? Ms(DateTime? at) => at is { } time ? (int)(time - launch).TotalMilliseconds : null;
+        int? Marked(string name) => Ms(_startMarks.Find(m => m.Name == name).At);
+        Log.Info("app", "start times (ms)", new { splashShown = Ms(Program.Splash?.ShownAt), windowDrawn = Marked(WindowDrawn), firstScanShown = Marked(FirstScanShown) });
+    }
+
+    /// <summary>
+    /// The message on a Windows that Tunero does not start on. The app's own dialog, or Windows' plain box where even that
+    /// does not open: this is the one place that runs on a Windows nothing here was tested on.
+    /// </summary>
+    private void ShowGateNotice(OsGateNotice notice, string? theme)
+    {
+        Program.Splash?.Close();
+        // Closing the dialog closes the app's last window, which would end it before the exit code is set.
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        try
+        {
+            ApplyTheme(theme ?? _settings.Theme, save: false);
+            var dialog = GateDialog(notice);
+            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            dialog.ShowInTaskbar = true;
+            if (Views.MessageWindow.Show(null, dialog) != 1 || notice.Target is not { } target) return;
+            if (DeElevatedLauncher.Open(target, null, ElevationInfo.Read()) == DeElevatedLauncher.Path.Failed)
+                System.Windows.MessageBox.Show(Loc.Instance.Format("Gate_OpenFailed", target), "Tunero");
+        }
+        catch (Exception ex)
+        {
+            Log.Error("app", "the message about the Windows version failed", ex);
+            System.Windows.MessageBox.Show(notice.Text, Loc.Instance["Gate_Title"], System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+        }
+    }
+
+    internal static Views.MessageWindow GateDialog(OsGateNotice notice) =>
+        new(Loc.Instance["Gate_Title"], notice.Text, notice.Button is { } open ? [Loc.Instance["Common_Close"], open] : [Loc.Instance["Common_Close"]]);
 
     /// <summary>
     /// What the box says when the window could not open: the error, and the two ways that need no window (undoing every

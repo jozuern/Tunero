@@ -24,11 +24,6 @@ namespace Optimizer.App;
 /// </summary>
 public partial class App
 {
-    // Developer aid (--perf): when each step of the start finished.
-    private readonly List<(string Name, DateTime At)> _startMarks = [];
-
-    private void Mark(string name) => _startMarks.Add((name, DateTime.Now));
-
     /// <summary>Developer aid (--screenshot and the switches that go with it): renders the window and dialogs to PNG files.</summary>
     private async Task SaveScreenshotsAsync(CliArgs args, MainViewModel vm, MainWindow window, AppServices services, string shot)
     {
@@ -63,11 +58,13 @@ public partial class App
         if (Enum.TryParse<CheckResult>(args.Value("--results"), ignoreCase: true, out var only)) vm.ShownResult = only;
         if (args.Value("--changes-demo") is { } changes) vm.PreviewChanges(changes);
         if (Version.TryParse(args.Value("--update-shot"), out var newer)) vm.PreviewUpdateFound(newer);
-        // The setup screen, or (card) Settings' Install entry, which the Debug exe would not offer (not elevated, not signed).
+        // The offer to install on the Overview (offer; stick: for a copy on a USB stick), the setup screen, or (card) Settings'
+        // Install entry, none of which the Debug exe would show (not elevated, not signed).
         if (args.Value("--setup-shot") is { } setupShot)
         {
+            if (setupShot is "offer" or "stick") vm.PreviewInstallOffer(portable: setupShot == "stick");
             vm.CanInstall = true;
-            vm.SetupShown = setupShot != "card";
+            vm.SetupShown = setupShot is not ("card" or "offer" or "stick");
         }
         if (Enum.TryParse<TweakView>(args.Value("--tweak-view"), ignoreCase: true, out var tweakView)) vm.TweakViewMode = tweakView;
         // Developer aid: the filters open with these check boxes ticked (their keys, comma-separated; "open": none).
@@ -311,6 +308,9 @@ public partial class App
             }
         }
 
+        // Developer aid: the small window of the first second (it is drawn without WPF, so the page pictures cannot show it).
+        if (args.Value("--splash-shot") is { } splashShot) SaveSplash(splashShot, VisualTreeHelper.GetDpi(window).DpiScaleX * _shotScale);
+
         // Developer aid: render the check list of an import with a sample file, and the one of a file with nothing left to do.
         if (args.Value("--import-shot") is { } importShot)
         {
@@ -375,6 +375,11 @@ public partial class App
         }, DataPaths.Root, pawnIoInstalled: true));
         yield return ("uninstall-0", () => Dialogs.UninstallDialog(new(0), DataPaths.Root, pawnIoInstalled: false));
         yield return ("expert", Dialogs.ExpertDialog);
+        foreach (var (name, build, release) in new[] { ("windows10", 19045, "22H2"), ("windows11", 22631, "23H2") })
+        {
+            var os = new BuildInfo(build, 1, release, "Core", "Windows 10 Home", CpuArchitecture.X64, false, null);
+            yield return (name, () => GateDialog(OsGateNotice.For(OsGateResult.BlockedTooOld, os)));
+        }
     }
 
     /// <summary>The import's check list for --import-shot and --smoke: a sample file with every kind of entry, and one that is all in place. Nothing is applied.</summary>
@@ -441,9 +446,10 @@ public partial class App
         // runtime folder, and the first process hands its start time to the second.
         DateTime processStart;
         using (var self = System.Diagnostics.Process.GetCurrentProcess()) processStart = self.StartTime;
-        var launch = Program.LaunchedAt?.ToLocalTime() ?? processStart;
+        var launch = LaunchTime();
+        if (Program.Splash?.ShownAt is { } splash) _startMarks.Add(("splash shown", splash));
         lines.Add(launch == processStart ? "start (ms after the process started)" : $"start (ms after the launch; this process started {(processStart - launch).TotalMilliseconds:0} ms after it)");
-        foreach (var (name, at) in _startMarks) lines.Add($"{at:HH:mm:ss.fff} {(at - launch).TotalMilliseconds,6:0} ms  {name}");
+        foreach (var (name, at) in _startMarks.OrderBy(m => m.At)) lines.Add($"{at:HH:mm:ss.fff} {(at - launch).TotalMilliseconds,6:0} ms  {name}");
         // What the scan spent its time on: the probe times and every tool it started, from the session log.
         lines.AddRange(["", "scan steps and tools (session log)"]);
         foreach (var entry in Log.Snapshot(Log.MaxEntries).Where(e => e.Source is "scan" or "command" or "page"))
@@ -641,6 +647,16 @@ public partial class App
     private static void SaveScreenshot(Window window, string path)
     {
         if (window.Content is FrameworkElement root) SaveVisual(root, window, path);
+    }
+
+    private static void SaveSplash(string path, double scale)
+    {
+        var look = StartWindow.Look([.. Environment.GetCommandLineArgs().Skip(1)], AppSettings.FilePath, (key, _) => Loc.Instance[key]);
+        var (width, height, pixels) = Optimizer.Core.Interop.SplashWindow.Render(look, scale);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(width, height, 96 * scale, 96 * scale, PixelFormats.Bgr32, null, pixels, width * 4)));
+        using var stream = OutputFile(path);
+        encoder.Save(stream);
     }
 
     /// <summary>Renders one element (a window's content, or a popup that is not part of the window) to a PNG file.</summary>

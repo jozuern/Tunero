@@ -5,6 +5,7 @@ using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
+using Optimizer.Core.Hardware;
 using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Tweaks;
@@ -65,7 +66,7 @@ public static partial class ReportBuilder
             }
 
             var profile = _input.Profile;
-            var log = new SharedLog(ReportCleaner.ForLog(profile, _input.Names), [.. problem.KnownWords, .. ProbeNames]);
+            var log = new SharedLog(ReportCleaner.ForLog(profile, _input.Names), [.. problem.KnownWords, .. ScanPart.All]);
             Line(T("diag.title"));
             Line(T("made", Version, Day(_input.Now), _input.Scanned is { } at ? Minute(at) : Value("unknown")));
             Line(T("diag.intro"));
@@ -89,7 +90,7 @@ public static partial class ReportBuilder
 
             Section("probes");
             var cleaner = ReportCleaner.ForLog(profile, _input.Names);
-            List(profile.ProbeErrors.Where(e => ProbeNames.Contains(e.Key)).OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => $"{e.Key}: {OneLine(cleaner.CleanError(e.Value))}"));
+            List(profile.ProbeErrors.Where(e => ScanPart.All.Contains(e.Key)).OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => $"{e.Key}: {OneLine(cleaner.CleanError(e.Value))}"));
 
             Section("changes");
             foreach (var backup in _input.Changes.OrderByDescending(b => b.Created))
@@ -130,11 +131,6 @@ public static partial class ReportBuilder
             return text.ToString();
         }
 
-        /// <summary>The parts of the scan by the names the scanner gives them (<see cref="Hardware.HardwareProfile.ProbeErrors"/>).</summary>
-        internal static readonly string[] ProbeNames =
-        [
-            "Elevation", "Managed", "CPU", "GPU", "Memory", "Displays", "Firmware", "Power", "Storage", "Network", "Software", "System", "Battery", "ACPI tables", "Extras",
-        ];
 
         private string ResultLine(Finding finding)
         {

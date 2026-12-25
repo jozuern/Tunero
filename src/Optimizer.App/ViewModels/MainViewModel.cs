@@ -45,13 +45,14 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             AfterScan = RefreshChangesStateAsync,
         };
         _state.Updated += OnScanUpdated;
-        _state.Probed += probe => ScanStatus = Loc.Instance.Format("Scan_Probe", probe);
+        _state.Probed += part => ScanStatus = ReadingText(part);
         _expertMode = settings.ExpertMode;
         _checkForUpdates = settings.CheckForUpdates;
         Runner = new ChangeRunner(services, dialogs, () => _state.Facts, () => ExpertMode) { ScanInProgress = () => ScanInProgress };
         Install = system.Install;
         Updates = new UpdateService(Install, dialogs, this, system.Launch, system.CheckRelease, system.Update);
         _setup = new SetupDecision(Install, settings, system.Setup);
+        _offerPending = _setup.MayOffer;
         Updates.StateChanged += (_, _) => OnUpdateStateChanged();
         Uninstalls = new UninstallService(Install, dialogs, this, Updates, () => services.Store.CountForUninstall(ElevationInfo.AccountName),
             note => Runner.UndoAllAsync(confirm: false, incompleteNote: note), () => StartMenuFolder, DataPaths.Root, system.Launch,
@@ -503,7 +504,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     private void NotifyScore()
     {
-        foreach (var name in new[] { nameof(HasScore), nameof(VerdictShown), nameof(ScanFailedNote), nameof(ShowsScanProgress), nameof(ShowsLists) })
+        foreach (var name in new[] { nameof(HasScore), nameof(VerdictShown), nameof(ScanFailedNote), nameof(ShowsScanProgress), nameof(ShowsLists), nameof(StillReadingText) })
             OnPropertyChanged(name);
         UpdatePrimary();
     }
@@ -563,6 +564,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     {
         _settings.CheckForUpdates = value;
         _settings.Save();
+        // The note for a first start names the check only while it is on.
+        OnPropertyChanged(nameof(IntroNote));
+        BuildBanners();
     }
 
     public InstallFacts Install { get; }

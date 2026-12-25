@@ -10,8 +10,8 @@ using Wpf.Ui.Controls;
 namespace Optimizer.App.ViewModels;
 
 /// <summary>
-/// The first start's setup (<see cref="InstallService"/>, <see cref="AppInstall"/>): a screen over the window that offers to
-/// put the exe into Program Files and add the Start menu entry, and Settings' way back to it.
+/// Installing this copy (<see cref="InstallService"/>, <see cref="AppInstall"/>): into Program Files, with the Start menu entry.
+/// Offered by the card on the Overview (MainViewModel.FirstStart) and by the screen Settings opens over the window.
 /// </summary>
 public sealed partial class MainViewModel
 {
@@ -20,7 +20,6 @@ public sealed partial class MainViewModel
     /// <summary>The setup screen covers the window.</summary>
     [ObservableProperty] private bool _setupShown;
 
-    [ObservableProperty] private bool _setupToProgramFiles = true;
     [ObservableProperty] private bool _setupStartMenu = true;
 
     /// <summary>Settings offers the install: this copy could be installed (signed, downloaded, not installed).</summary>
@@ -28,7 +27,7 @@ public sealed partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(ReapplyHint))]
     private bool _canInstall;
 
-    /// <summary>Install runs (the copy and its checks take a few seconds): the screen's buttons wait.</summary>
+    /// <summary>Install runs (the copy and its checks take a few seconds): the buttons wait.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SetupInstallCommand), nameof(SetupRunHereCommand))]
     private bool _setupBusy;
@@ -36,8 +35,8 @@ public sealed partial class MainViewModel
     private bool SetupIdle => !SetupBusy;
 
     /// <summary>
-    /// Why Install did not go ahead, shown on the screen itself: the window's result bar is drawn under the screen, so a
-    /// note there would be hidden while the screen stays open for a second try.
+    /// Why Install did not go ahead, shown with the buttons: the window's result bar is drawn under the screen of Settings, so a
+    /// note there would be hidden while it stays open for a second try.
     /// </summary>
     [ObservableProperty] private string? _setupNote;
 
@@ -47,7 +46,7 @@ public sealed partial class MainViewModel
     public string SetupFolder => Path.GetDirectoryName(Install.ExePath) ?? "";
 
     public string SetupLocationText => Loc.Instance.Format("Setup_Location", SetupFolder);
-    public string SetupProgramFilesHint => Loc.Instance.Format("Setup_ProgramFilesHint", SetupFolder);
+    public string SetupProgramFilesHint => Loc.Instance.Format(_setupPortable ? "Setup_ProgramFilesHintStick" : "Setup_ProgramFilesHint", SetupFolder);
 
     /// <summary>This process runs the copy the setup installed into Program Files.</summary>
     private static bool RunsInstalled(string? exe) => SetupChecks.IsInstalledCopy(exe, SetupChecks.DefaultInstalledExe);
@@ -60,33 +59,38 @@ public sealed partial class MainViewModel
         _system.InstallSteps(() => StartMenuFolder), _system.Launch);
 
     /// <summary>
-    /// At start, over the first results: the setup screen for a signed copy run from where it was downloaded, else the
-    /// Start menu question as before (<see cref="SetupDecision"/>).
+    /// At start, with the first results: the card for a signed copy run from where it was downloaded, else the Start menu
+    /// question (<see cref="SetupDecision"/>).
     /// </summary>
     public async Task OfferSetupAsync(bool plainStart)
     {
-        var choice = await _setup.DecideAsync(plainStart);
-        if (choice.CanInstall is { } canInstall) CanInstall = canInstall;
-        switch (choice.Offer)
+        SetupChoice choice;
+        try
         {
-            case SetupOffer.SetupScreen:
-                SetupShown = true;
-                break;
-            case SetupOffer.StartMenuQuestion:
-                OfferStartMenuEntry();
-                break;
+            choice = await _setup.DecideAsync(plainStart);
         }
+        finally
+        {
+            _offerPending = false;
+        }
+        if (choice.CanInstall is { } canInstall) CanInstall = canInstall;
+        _setupPortable = choice.Portable;
+        NotifySetupTexts();
+        InstallOffered = choice.Offer == SetupOffer.InstallCard;
+        // The note for a first start waited for this.
+        BuildBanners();
+        if (choice.Offer == SetupOffer.StartMenuQuestion) OfferStartMenuEntry();
     }
 
     /// <summary>
     /// The installed copy's first start (--installed-from): deletes the downloaded exe when it is still the same file (and
     /// the setup folder of a first sign-in it came from), and moves a Start menu entry that still starts the downloaded exe
-    /// to the installed one. <paramref name="report"/> false: the result goes to the log only (the first sign-in shows its own).
+    /// to the installed one. A copy on a stick or a share stays as it is. <paramref name="report"/> false: the result goes to the log only (the first sign-in shows its own).
     /// </summary>
     public async Task FinishInstallAsync(string oldExe, bool report = true)
     {
         if (Install.ExePath is not { } exe || !RunsInstalled(exe)) return;
-        var removed = await Task.Run(() => InstallService.RemoveOldCopy(oldExe, exe));
+        var (portable, removed) = await Task.Run(() => (_setup.IsPortable(oldExe), InstallService.RemoveOldCopy(oldExe, exe)));
         try
         {
             if (StartMenuFolder is { } folder && StartMenuShortcut.Target(folder) is { } target &&
@@ -98,10 +102,11 @@ public sealed partial class MainViewModel
             Log.Error("startmenu", "entry not moved to the installed copy", ex);
         }
         OnPropertyChanged(nameof(StartMenuEntry));
-        Log.Info("install", "installed copy started", new { oldExe, removed });
+        Log.Info("install", "installed copy started", new { oldExe, portable, removed });
         if (report)
-            ShowResult(removed ? Loc.Instance.Format("Setup_Installed", AppInstall.DefaultFolder) : Loc.Instance.Format("Setup_OldCopyKept", AppInstall.DefaultFolder, oldExe),
-                removed ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
+            ShowResult(removed ? Loc.Instance.Format("Setup_Installed", AppInstall.DefaultFolder)
+                : portable ? Loc.Instance.Format("Setup_InstalledStick", AppInstall.DefaultFolder, Path.GetDirectoryName(oldExe))
+                : Loc.Instance.Format("Setup_OldCopyKept", AppInstall.DefaultFolder, oldExe), removed || portable ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
     }
 
     [RelayCommand(CanExecute = nameof(SetupIdle))]
@@ -111,14 +116,15 @@ public sealed partial class MainViewModel
         SetupNote = null;
         try
         {
-            if (await Installs.InstallAsync(SetupToProgramFiles, SetupStartMenu)) return;
+            if (await Installs.InstallAsync(toProgramFiles: true, SetupStartMenu)) return;
         }
         finally
         {
             SetupBusy = false;
         }
-        // Refused because a change, scan or update runs: the screen stays for a second try once it has finished.
-        if (SetupToProgramFiles && !ChangeGate.Instance.CanChange)
+        // Refused because a change, scan or update runs: the offer stays for a second try once it has finished. A failed
+        // install says why in the result bar, which the screen of Settings would hide; the card stays.
+        if (!ChangeGate.Instance.CanChange)
         {
             SetupNote = Loc.Instance["Setup_Busy"];
             return;
@@ -127,18 +133,23 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(StartMenuEntry));
     }
 
+    /// <summary>"Use without installing": the exe stays where it is, with a Start menu entry when the box says so.</summary>
     [RelayCommand(CanExecute = nameof(SetupIdle))]
-    private void SetupRunHere()
+    private async Task SetupRunHereAsync()
     {
-        Installs.RunHere();
+        await Installs.InstallAsync(toProgramFiles: false, SetupStartMenu && !_setupPortable);
         SetupShown = false;
+        InstallOffered = false;
+        // What the card said about the app was read with it.
+        OnPropertyChanged(nameof(IntroNote));
+        BuildBanners();
+        OnPropertyChanged(nameof(StartMenuEntry));
     }
 
     /// <summary>Settings > Install in Program Files: the same screen again.</summary>
     [RelayCommand]
     private void OpenSetup()
     {
-        SetupToProgramFiles = true;
         SetupStartMenu = !StartMenuEntry;
         SetupShown = true;
     }

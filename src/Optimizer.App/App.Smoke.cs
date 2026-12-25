@@ -428,6 +428,13 @@ public partial class App
     /// <summary>What shows only now and then: the setup screen, a new version, changes Windows reset, the progress banner, Select mode, a small window.</summary>
     private async Task SmokeNoticesAsync(MainViewModel vm, MainWindow window)
     {
+        await StepAsync("install offer", async () =>
+        {
+            vm.PreviewInstallOffer(portable: true);
+            await Settled();
+            vm.PreviewInstallOffer(portable: false);
+            vm.InstallOffered = false;
+        });
         await StepAsync("setup screen", async () =>
         {
             vm.CurrentPage = Page.Settings;

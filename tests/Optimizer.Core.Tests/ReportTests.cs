@@ -308,9 +308,13 @@ public sealed partial class ReportTests
     [Fact]
     public void TheNamesOfTheScanPartsAreThoseOfTheScanner()
     {
-        var scanner = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Optimizer.Core", "Hardware", "HardwareScanner.cs"));
-        var used = Regex.Matches(scanner, @"Run(?:<[^(]+>)?\(""([^""]+)""").Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal);
-        Assert.Equal(used, ReportBuilder.Work.ProbeNames.Order(StringComparer.Ordinal));
+        // A name written out where a part is read would be missing in the list, and its error in the report.
+        var hardware = Path.Combine(RepoPaths.Root, "src", "Optimizer.Core", "Hardware");
+        string[] files = [Path.Combine(hardware, "HardwareScanner.cs"), Path.Combine(hardware, "Probes", "ExtrasProbe.cs"), Path.Combine(hardware, "Probes", "ProtectionProbe.cs")];
+        Assert.All(files, f => Assert.Contains("ScanPart.", File.ReadAllText(f), StringComparison.Ordinal));
+        Assert.All(files, f => Assert.DoesNotMatch(@"\b(Run|Part|Once|Read)(<[^(]+>)?\(""", File.ReadAllText(f)));
+        Assert.Contains(ScanPart.UnusualAutostart, ScanPart.All);
+        Assert.Contains(ScanPart.Cpu, ScanPart.All);
     }
 
     private static SharedLog Shared => new(new ReportCleaner(["Anna"]), ["Overview"]);

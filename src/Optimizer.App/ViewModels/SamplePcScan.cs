@@ -17,7 +17,7 @@ internal sealed class SamplePcScan(IScanSource source) : IScanSource
     {
         var scan = await source.RunAsync(progress, previous, lastSample, stale);
         var (profile, findings) = source.WithSample(Change(scan.Profile), null);
-        return new ScanResult(profile, findings, null);
+        return new ScanResult(profile, findings, null) { Late = LateHardware.With(scan.Late, Change) };
     }
 
     internal static HardwareProfile Change(HardwareProfile p) => p with

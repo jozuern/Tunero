@@ -122,6 +122,8 @@ public static class Program
             // Before WPF and the window load: after an update either of them may be what fails on this PC.
             if (instance is not null && !SingleInstance.IsUninstall(args) && DataPaths.ProcessIsElevated && Environment.ProcessPath is { } runningExe
                 && WentBack(new UpdateFallback(runningExe, DataPaths.Updates, AppInfo.Version))) return 0;
+            // Every question and refusal is behind this start: now something to look at until WPF has drawn the window.
+            Splash = Services.StartWindow.Show(args, Text);
             // The embedded catalogs take about 200 ms to read (JSON, and the serializer's first use): read beside WPF's
             // start, which loads the theme dictionaries meanwhile, instead of after it on the UI thread. A caller that
             // comes first waits for the same read; an error reaches it as before (the lazy values keep it).
@@ -183,7 +185,10 @@ public static class Program
     /// </summary>
     public static bool OtherCopyHoldsDataFolder() => RunningCopies.Holders().Any(id => id != Environment.ProcessId && id != _restartParent);
 
-    /// <summary>The first process's start (UTC) when this one is its restart for the protected runtime folder; for --perf.</summary>
+    /// <summary>The small window of a plain start; the main window closes it once it is drawn, and every message before that.</summary>
+    public static Optimizer.Core.Interop.SplashWindow? Splash { get; private set; }
+
+    /// <summary>The first process's start (UTC) when this one is its restart for the protected runtime folder; for the start times.</summary>
     public static DateTime? LaunchedAt { get; private set; }
 
     private static void Preload()
@@ -257,12 +262,10 @@ public static class Program
         }
     }
 
-    private static string Text(string key)
-    {
-        var resources = new ResourceManager("Optimizer.App.Resources.Strings", typeof(Program).Assembly);
-        var german = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de";
-        return resources.GetString(key, new System.Globalization.CultureInfo(german ? "de" : "en")) ?? key;
-    }
+    private static string Text(string key) => Text(key, System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de" ? "de" : "en");
+
+    private static string Text(string key, string language) =>
+        new ResourceManager("Optimizer.App.Resources.Strings", typeof(Program).Assembly).GetString(key, new System.Globalization.CultureInfo(language)) ?? key;
 
     private static void ShowError(string text) => MessageBoxW(IntPtr.Zero, text, "Tunero", 0x10 /* MB_ICONERROR */);
 

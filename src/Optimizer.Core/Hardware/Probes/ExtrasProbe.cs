@@ -22,153 +22,114 @@ public static class ExtrasProbe
     /// Longest wait for one part. A part that hangs (a signature check of a file on a network share that does not answer,
     /// a stuck WLAN service or WMI query) leaves only its own result empty; the other parts and their checks still count.
     /// </summary>
-    public static TimeSpan PartTimeLimit { get; set; } = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan PartTimeLimit = TimeSpan.FromSeconds(30);
 
     private const string NicClass = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}";
 
+    /// <summary>Starts every part and returns what puts together the ones that have answered by then.</summary>
     /// <param name="cpu">
-    /// This and the other probe tasks are the scan's own, still running: a part that needs one of them waits for it, the
+    /// This and the other probes are the scan's own, still running: a part that needs one of them waits for it, the
     /// rest start at once.
     /// </param>
-    /// <param name="reuse">
+    /// <param name="previous">
     /// The previous result, after a change made by this app: parts that no tweak or fix can change (installed programs,
     /// drive health, shutdown history, the background process sample, AGESA, TPM, NVMe links) are taken from it
-    /// instead of being read again.
+    /// instead of being read again, unless it could not read them.
     /// </param>
-    /// <param name="stale">What changed since <paramref name="reuse"/> and is read again all the same.</param>
-    public static HardwareExtras Read(CatalogData catalog, Task<CpuInfo?> cpu, Task<IReadOnlyList<GpuInfo>?> gpus, Task<FirmwareInfo?> firmware,
-        Task<IReadOnlyList<DisplayInfo>?> displays, Task<ElevationInfo?> elevation, Task<SoftwareInfo?> software, HardwareExtras? reuse = null, StaleParts stale = StaleParts.None)
+    /// <param name="stale">What changed since <paramref name="previous"/> and is read again all the same.</param>
+    /// <param name="startupLater">The first result does not wait for the programs that start with Windows.</param>
+    internal static Func<HardwareExtras> Start(ScanParts parts, CatalogData catalog, PartRead<CpuInfo> cpu, PartRead<IReadOnlyList<GpuInfo>> gpus, PartRead<FirmwareInfo> firmware,
+        PartRead<IReadOnlyList<DisplayInfo>> displays, PartRead<ElevationInfo> elevation, PartRead<SoftwareInfo> software, HardwareProfile? previous, StaleParts stale, bool startupLater)
     {
-        Task<T?> Part<T>(string part, Func<T> f) => Isolated(part, f, PartTimeLimit);
-        // A part that needs another probe's result starts when that probe is done (without holding a thread meanwhile).
-        async Task<T?> After<TProbe, T>(string part, Task<TProbe> probe, Func<TProbe, T> f)
-        {
-            var result = await probe.ConfigureAwait(false);
-            return await Part(part, () => f(result)).ConfigureAwait(false);
-        }
-        Task<T?> Reused<T>(T? value) => Task.FromResult(value);
+        var reuse = previous?.Extras;
+        PartRead<T> Part<T>(string part, Func<T?> f, params PartRead[] after) => parts.Read(part, PartTimeLimit, f, startupLater && ScanPart.OnlyNotes.Contains(part), after);
+        // From the previous result, or read when there is none that has it.
+        PartRead<T> Once<T>(string part, Func<HardwareExtras, T?> last, Func<T?> f, params PartRead[] after) =>
+            reuse is not null && !previous!.ProbeFailed(part) ? PartRead<T>.Kept(part, last(reuse)) : Part(part, f, after);
 
-        // The elevation probe answers at once; the user's programs and startup entries need its SID.
-        var info = elevation.GetAwaiter().GetResult();
-        var elevated = info?.IsElevated == true;
-        var userSid = info?.SessionUserSid ?? info?.ProcessUserSid;
+        // The user's programs and startup entries need the account's SID, which the elevation probe gives at once.
+        bool Elevated() => elevation.Value?.IsElevated == true;
+        string? UserSid() => elevation.Value?.SessionUserSid ?? elevation.Value?.ProcessUserSid;
 
-        var nics = Part("nics", ReadNics);
-        var agesa = reuse is not null ? Reused(reuse.Agesa is { } v ? (Version: v, Source: reuse.AgesaSource ?? "") : ((Version Version, string Source)?)null)
-            : After("agesa", cpu, c => c?.Vendor == Vendor.Amd ? FindAgesa(FirmwareExtras.SmbiosStrings()) : null);
+        var nics = Part(ScanPart.Nics, ReadNics);
+        var agesa = Once<(Version Version, string Source)?>(ScanPart.Agesa, r => r.Agesa is { } v ? (v, r.AgesaSource ?? "") : null,
+            () => cpu.Value?.Vendor == Vendor.Amd ? FindAgesa(FirmwareExtras.SmbiosStrings()) : null, cpu);
         // Read with the rest of the TPM in the firmware probe (one Win32_Tpm query per scan).
-        var tpm = After("tpm", firmware, f => f?.TpmManufacturer);
-        var trim = Part("trim", () => new TrimSetting(Reg.HklmInt(@"SYSTEM\CurrentControlSet\Control\FileSystem", "DisableDeleteNotification")));
-        var secureBoot = elevated
-            ? After("secureboot", firmware, f => f?.SecureBoot != TriState.Yes ? null : reuse is not null ? reuse.SecureBootCerts : FirmwareExtras.ReadSecureBootCerts())
-            : Reused<SecureBootCerts>(null);
-        var overlay = Part("overlay", FirmwareExtras.EffectiveOverlay);
-        var wifi = Part("wifi", Wlan.Connections);
-        var nvme = reuse is not null ? Reused(reuse.NvmeLinks) : Part<IReadOnlyList<NvmeLink>>("nvme", ReadNvmeLinks);
-        var overlays = Part("overlays", () => RunningOverlays(catalog));
-        var services = Part("services", () => catalog.Extras.AllServiceNames
+        var tpm = Part(ScanPart.Tpm, () => firmware.Value?.TpmManufacturer, firmware);
+        var trim = Part(ScanPart.Trim, () => new TrimSetting(Reg.HklmInt(@"SYSTEM\CurrentControlSet\Control\FileSystem", "DisableDeleteNotification")));
+        var secureBoot = Part(ScanPart.SecureBoot, () => !Elevated() || firmware.Value?.SecureBoot != TriState.Yes ? null
+            : reuse is not null && !previous!.ProbeFailed(ScanPart.SecureBoot) ? reuse.SecureBootCerts : FirmwareExtras.ReadSecureBootCerts(), elevation, firmware);
+        var overlay = Part(ScanPart.PowerMode, FirmwareExtras.EffectiveOverlay);
+        var wifi = Part(ScanPart.Wifi, Wlan.Connections);
+        var nvme = Once<IReadOnlyList<NvmeLink>>(ScanPart.NvmeLinks, r => r.NvmeLinks, ReadNvmeLinks);
+        var overlays = Part(ScanPart.Overlays, () => RunningOverlays(catalog));
+        var services = Part(ScanPart.Services, () => catalog.Extras.AllServiceNames
             .Where(s => Reg.HklmKeyExists($@"SYSTEM\CurrentControlSet\Services\{s}")).ToHashSet(StringComparer.OrdinalIgnoreCase));
         // The driver settings open at once; only the G-SYNC state per display waits for the display probe.
-        var nvidia = Part("nvidia", ReadNvidiaSettings);
-        var nvidiaDisplays = After("nvidia displays", displays, ReadNvidiaDisplays);
-        var nvidiaDlss = After("nvidia dlss", software, ReadDlssOverrides);
-        var programs = reuse is not null && !stale.HasFlag(StaleParts.Programs) ? Reused(reuse.Programs) : Part("programs", () => InstalledPrograms.Read(userSid));
-        var startup = Part("startup", () => ReadStartupPrograms(userSid));
-        var edge = Part("edge", () => EdgeProfiles.HasMicrosoftAccount(userSid));
-        var disks = reuse is not null ? Reused(reuse.DiskHealth) : Part("diskhealth", Tools.DiskHealthReader.Read);
-        var virtualization = Part("virtualization", StabilityProbe.ReadVirtualization);
+        var nvidia = Part(ScanPart.Nvidia, ReadNvidiaSettings);
+        var nvidiaDisplays = Part(ScanPart.NvidiaDisplays, () => ReadNvidiaDisplays(displays.Value), displays);
+        var nvidiaDlss = Part(ScanPart.NvidiaDlss, () => ReadDlssOverrides(software.Value), software);
+        var programs = reuse is not null && !stale.HasFlag(StaleParts.Programs) && !previous!.ProbeFailed(ScanPart.Programs)
+            ? PartRead<IReadOnlyList<InstalledProgram>>.Kept(ScanPart.Programs, reuse.Programs) : Part(ScanPart.Programs, () => InstalledPrograms.Read(UserSid()), elevation);
+        var startup = Part(ScanPart.Startup, () => ReadStartupPrograms(UserSid()), elevation);
+        var edge = Part(ScanPart.Edge, () => EdgeProfiles.HasMicrosoftAccount(UserSid()), elevation);
+        var disks = Once(ScanPart.DiskHealth, r => r.DiskHealth, Tools.DiskHealthReader.Read);
+        var virtualization = Part(ScanPart.Virtualization, StabilityProbe.ReadVirtualization);
         // The event logs: no change of this app adds a fault within seconds.
-        var stability = reuse is not null ? Reused(new Stability.StabilityRead(reuse.UnexpectedShutdowns, reuse.Stability))
-            : Part("stability", () => Stability.StabilityReader.Read(new Stability.WindowsEventLog(), Stability.SystemDevices.Create()));
-        var devices = Part("devices", ProblemDevices.Read);
-        var usb = Part("usb", UsbDevices.Read);
-        var power = reuse is not null ? Reused(reuse.PowerHistory) : Part("power history", () => PowerProbe.HasBattery() ? Stability.PowerHistory.Read(new Stability.WindowsEventLog()) : null);
-        var protection = Part("protection", () => ProtectionProbe.Read(catalog, userSid, elevated, reuse?.Protection, PartRunner.Instance, stale));
-        var throttle = Part("throttle", () => Tools.HealthStore.Judged(Tools.HealthStore.LoadThrottles(Tools.HealthStore.DefaultFolder), Findings.Checks.ThrottleCheck.MaxAge));
-        var nicList = nics.GetAwaiter().GetResult() ?? [];
-        var msi = After("msi", gpus, g => ReadMsiDevices(g, nicList));
-        Task.WaitAll(agesa, tpm, trim, secureBoot, overlay, wifi, nvme, overlays, services, nvidia, nvidiaDisplays, nvidiaDlss, programs, startup, edge, disks, virtualization, stability, devices,
-            usb, power, throttle, msi, protection);
+        var stability = Once(ScanPart.EventLogs, r => new Stability.StabilityRead(r.UnexpectedShutdowns, r.Stability),
+            () => Stability.StabilityReader.Read(new Stability.WindowsEventLog(), Stability.SystemDevices.Create()));
+        var devices = Part(ScanPart.Devices, ProblemDevices.Read);
+        var usb = Part(ScanPart.Usb, UsbDevices.Read);
+        var power = Once(ScanPart.PowerHistory, r => r.PowerHistory, () => PowerProbe.HasBattery() ? Stability.PowerHistory.Read(new Stability.WindowsEventLog()) : null);
+        var throttle = Part(ScanPart.Throttle, () => Tools.HealthStore.Judged(Tools.HealthStore.LoadThrottles(Tools.HealthStore.DefaultFolder), Findings.Checks.ThrottleCheck.MaxAge));
+        var msi = Part(ScanPart.Msi, () => ReadMsiDevices(gpus.Value, nics.Value ?? []), gpus, nics);
+        var protection = ProtectionProbe.Start(catalog, UserSid, Elevated, reuse?.Protection, new PartRunner(parts, elevation, startupLater), stale);
 
-        return new HardwareExtras
+        return () => new HardwareExtras
         {
-            TpmManufacturer = tpm.Result,
-            Agesa = agesa.Result?.Version,
-            AgesaSource = agesa.Result?.Source,
-            Trim = trim.Result,
-            SecureBootCerts = secureBoot.Result,
-            PowerOverlay = overlay.Result,
-            Nics = nicList,
-            MsiDevices = msi.Result ?? [],
-            Wifi = wifi.Result ?? [],
-            NvmeLinks = nvme.Result ?? [],
-            RunningOverlays = overlays.Result ?? [],
-            OverlaysUnread = overlays.Result is null,
-            ServicesPresent = services.Result ?? new HashSet<string>(),
-            Nvidia = CombineNvidia(nvidia.Result, nvidiaDisplays.Result, nvidiaDlss.Result),
-            Programs = programs.Result ?? [],
-            StartupPrograms = startup.Result,
-            EdgeMicrosoftProfile = edge.Result,
-            DiskHealth = disks.Result ?? [],
-            // A quick rescan keeps the last read, and with it whether that read failed.
-            DiskHealthUnread = reuse is not null ? reuse.DiskHealthUnread : disks.Result is null,
-            Virtualization = virtualization.Result,
-            UnexpectedShutdowns = stability.Result?.Shutdowns,
-            Stability = stability.Result?.Data,
+            TpmManufacturer = tpm.Value,
+            Agesa = agesa.Value?.Version,
+            AgesaSource = agesa.Value?.Source,
+            Trim = trim.Value,
+            SecureBootCerts = secureBoot.Value,
+            PowerOverlay = overlay.Value,
+            Nics = nics.Value ?? [],
+            MsiDevices = msi.Value ?? [],
+            Wifi = wifi.Value ?? [],
+            NvmeLinks = nvme.Value ?? [],
+            RunningOverlays = overlays.Value ?? [],
+            OverlaysUnread = overlays.Value is null,
+            ServicesPresent = services.Value ?? new HashSet<string>(),
+            Nvidia = CombineNvidia(nvidia.Value, nvidiaDisplays.Value, nvidiaDlss.Value),
+            Programs = programs.Value ?? [],
+            StartupPrograms = startup.Value,
+            EdgeMicrosoftProfile = edge.Value,
+            DiskHealth = disks.Value ?? [],
+            DiskHealthUnread = disks.Value is null,
+            Virtualization = virtualization.Value,
+            UnexpectedShutdowns = stability.Value?.Shutdowns,
+            Stability = stability.Value?.Data,
             OwnChanges = reuse?.OwnChanges,
-            ProblemDevices = devices.Result,
-            UsbDevices = usb.Result,
-            PowerHistory = power.Result,
+            ProblemDevices = devices.Value,
+            UsbDevices = usb.Value,
+            PowerHistory = power.Value,
             // The 3 second sample runs after the scan (HardwareScanner); a rescan after a change keeps the last one.
             BackgroundCpu = reuse?.BackgroundCpu,
-            LastThrottle = throttle.Result?.Last,
-            PreviousThrottle = throttle.Result?.Previous,
-            LastGameThrottle = throttle.Result?.Game,
-            Protection = protection.Result,
+            LastThrottle = throttle.Value?.Last,
+            PreviousThrottle = throttle.Value?.Previous,
+            LastGameThrottle = throttle.Value?.Game,
+            Protection = protection(),
         };
     }
 
-    private static Task<T?> Isolated<T>(string part, Func<T> f, TimeSpan limit) => Limited(part, Task.Run(() =>
+    /// <summary>For <see cref="ProtectionProbe"/>, whose parts are parts of the scan like the others.</summary>
+    private sealed class PartRunner(ScanParts parts, PartRead elevation, bool startupLater) : IPartRunner
     {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        try
+        public Func<T?> Run<T>(string part, Func<T?> read) where T : class
         {
-            return f();
+            var started = parts.Read(part, PartTimeLimit, read, startupLater && ScanPart.OnlyNotes.Contains(part), elevation);
+            return () => started.Value;
         }
-        catch (Exception ex)
-        {
-            Log.Warn("scan", $"extras/{part}: {ex.Message}");
-            return default;
-        }
-        finally
-        {
-            // Slow parts are worth knowing about: the extras are on the scan's critical path.
-            if (watch.ElapsedMilliseconds > 250) Log.Debug("scan", $"extras/{part} took {watch.ElapsedMilliseconds} ms");
-        }
-    }), limit);
-
-    private static async Task<T?> Limited<T>(string part, Task<T?> work, TimeSpan limit)
-    {
-        try
-        {
-            return await work.WaitAsync(limit).ConfigureAwait(false);
-        }
-        catch (TimeoutException)
-        {
-            Log.Warn("scan", $"extras/{part}: no answer within {limit.TotalSeconds:0} s");
-            return default;
-        }
-    }
-
-    /// <summary>
-    /// For a part that has parts of its own (<see cref="ProtectionProbe"/>). They get a little less time than the whole, so
-    /// one that hangs leaves the others their results.
-    /// </summary>
-    private sealed class PartRunner : IPartRunner
-    {
-        public static readonly PartRunner Instance = new();
-
-        public Task<T?> Run<T>(string part, Func<T?> read) where T : class => Isolated(part, read, PartTimeLimit * 0.9);
     }
 
     /// <summary>First SMBIOS string that carries an AGESA version, with the string itself (the package name tells desktop from mobile).</summary>

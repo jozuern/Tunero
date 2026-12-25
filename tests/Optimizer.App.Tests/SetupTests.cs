@@ -6,7 +6,7 @@ using Wpf.Ui.Controls;
 namespace Optimizer.App.Tests;
 
 /// <summary>
-/// The first start's setup (Install into Program Files, Start menu entry, Run from here) without the window: the install
+/// The first start's setup (Install into Program Files, Start menu entry, Use without installing) without the window: the install
 /// steps, the Start menu and the launch are recorded, nothing changes on this PC.
 /// </summary>
 [Collection(nameof(ChangeGateCollection))]
@@ -52,13 +52,15 @@ public sealed class SetupTests : IDisposable
             });
 
     [Fact]
-    public void RunFromHereIsRemembered()
+    public async Task UsingItWithoutInstallingIsRemembered()
     {
-        Service().RunHere();
+        Assert.False(await Service().InstallAsync(toProgramFiles: false, startMenu: false));
         Assert.True(_settings.SetupDeclined);
         Assert.True(_settings.StartMenuAsked);
+        Assert.True(_settings.IntroSeen);
         Assert.Equal(1, _saves);
         Assert.Equal(0, _installs);
+        Assert.Empty(_startMenu);
         Assert.False(_shell.ShutDown);
     }
 
@@ -69,14 +71,6 @@ public sealed class SetupTests : IDisposable
         Assert.Equal([Running], _startMenu);
         Assert.Equal(0, _installs);
         Assert.Empty(_started);
-        Assert.True(_settings.SetupDeclined);
-    }
-
-    [Fact]
-    public async Task NeitherBoxIsRunFromHere()
-    {
-        Assert.False(await Service().InstallAsync(toProgramFiles: false, startMenu: false));
-        Assert.Empty(_startMenu);
         Assert.True(_settings.SetupDeclined);
     }
 
