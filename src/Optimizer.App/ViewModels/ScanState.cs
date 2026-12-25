@@ -363,11 +363,14 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// The problems of <paramref name="before"/> that <paramref name="after"/> no longer has. A check that names its drive or
     /// display only for a problem reports the passed result without it, so a result that is gone counts as solved too, unless
     /// its check now has an unknown result or lacks a part it needs in <paramref name="profile"/>: it can be silent then.
+    /// A result that lists less than before or is no longer critical is better, not solved: what it lists and its step,
+    /// which the ignore list goes by (<see cref="IgnoredResults.Key"/>), do not count here.
     /// </summary>
     internal static IReadOnlyList<Finding> SolvedBy(IEnumerable<Finding> before, IReadOnlyList<Finding> after, HardwareProfile profile)
     {
-        var problems = after.Where(f => f.IsProblem).Select(IgnoredResults.Key).ToHashSet(StringComparer.Ordinal);
-        return before.Where(f => f.IsProblem && !problems.Contains(IgnoredResults.Key(f)) && WasLookedAt(f.Id, after, profile)).ToList();
+        static string Which(Finding f) => $"{f.Key}|{f.Identity}";
+        var problems = after.Where(f => f.IsProblem).Select(Which).ToHashSet(StringComparer.Ordinal);
+        return before.Where(f => f.IsProblem && !problems.Contains(Which(f)) && WasLookedAt(f.Id, after, profile)).ToList();
     }
 
     /// <summary>The scan could judge check <paramref name="id"/>: no result of it then means that there is nothing to say.</summary>

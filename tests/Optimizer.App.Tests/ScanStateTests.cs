@@ -282,6 +282,10 @@ public sealed class ScanStateTests
         Assert.Equal("", Solved([On("C")], LowDiskSpace with { Status = FindingStatus.Unknown }));
         Assert.Equal("", Solved([On("C")], On("C")));
         Assert.Equal("", Solved([SamplePc.Passed]));
+        // Better, but still a problem: part of what the result lists is gone (two services that only Windows can turn on
+        // again stay off), or it is no longer critical.
+        Assert.Equal("", Solved([On("C") with { Contents = "a,b,c" }], On("C") with { Contents = "b" }));
+        Assert.Equal("", Solved([On("C") with { Critical = true }], On("C")));
 
         // A check that is silent without its part has solved nothing (the power limits need to know the processor).
         var limits = SamplePc.Turbo with { Id = "A.raptorlake" };
