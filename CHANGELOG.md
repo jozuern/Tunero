@@ -147,6 +147,7 @@
 - **Changes, updates and the installation** no longer fail because a virus scanner or the search index has a file open at that moment: Tunero waits for it.
 - **Keyboard:** the focus stays on a result when the list is updated a few seconds after a scan.
 - **Fix button:** a problem whose tweak is already set in part gets one too, for example a power plan that caps the processor but leaves its boost on.
+- **Memory modules:** boards that number their slots per channel no longer show "DIMM 1" twice; the channel stands behind the name.
 
 ## 1.8.5
 

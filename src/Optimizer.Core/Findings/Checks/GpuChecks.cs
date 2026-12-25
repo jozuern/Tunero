@@ -291,7 +291,7 @@ public sealed class PcieLinkCheck : IPhysicalHardwareCheck
                     new("fact.slotMaxLink", PcieLink.Format(g.PlatformPortLink?.MaxGen, g.PlatformPortLink?.MaxWidth)),
                     .. measured is null ? (Fact[])[] : [new("fact.linkUnderLoad",
                         $"{PcieLink.Format(measured.Gen, measured.Width)} ({p.Extras!.GraphicsThrottle!.Measured.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)})")],
-                    new("fact.onCardSwitchHops", g.SwitchHopsSkipped.ToString()),
+                    .. g.SwitchHopsSkipped == 0 ? (Fact[])[] : [new("fact.onCardSwitchHops", g.SwitchHopsSkipped.ToString())],
                 ],
                 Params = new Dictionary<string, string>
                 {

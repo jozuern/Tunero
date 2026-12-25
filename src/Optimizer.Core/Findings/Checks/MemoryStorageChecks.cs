@@ -166,7 +166,7 @@ public sealed class XmpCheck : IPhysicalHardwareCheck
             Facts =
             [
                 .. p.Memory.Modules.Select((m, i) => new Fact("fact.ramModule",
-                    $"{m.DeviceLocator}: {m.Manufacturer} {m.PartNumber.Trim()}, {m.CapacityBytes >> 30} GB {m.Type}")),
+                    $"{p.Memory.SlotOf(m)}: {m.Manufacturer} {m.PartNumber.Trim()}, {m.CapacityBytes >> 30} GB {m.Type}")),
                 new("fact.ramRated", minRated is null ? "@unknown" : $"{minRated} MT/s"),
                 new("fact.ramConfigured", minConfigured is null ? "@unknown" : $"{minConfigured} MT/s"),
             ],

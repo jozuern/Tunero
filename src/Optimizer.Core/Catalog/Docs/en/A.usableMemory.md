@@ -32,7 +32,7 @@ Microsoft limits Windows 11 Home and Windows 10 Home to {{homeLimit}} of memory.
 :::
 
 ## How we detected it
-We compare the installed memory (the modules, and the amount in the firmware's tables [1]) with the amount Windows reports as usable. A result appears only when more than a quarter and more than 2 GB is missing. Both limits are our own choice. On Windows Home we count only the memory this edition can use [5]. We compare the missing part with the video memory that Windows lists for integrated graphics: if it is much larger than that, they do not explain it. The check cannot tell which of the causes below applies.
+We compare the installed memory (the modules, and the amount in the firmware's tables [1]) with the amount Windows reports as usable. A result appears only when more than a quarter and more than 2 GB is missing. Both limits are our own choice. On Windows Home we count only the memory this edition can use [5]. We compare the missing part with the video memory that Windows lists for integrated graphics: if it is much larger than that, they do not explain it. The check cannot tell which cause applies.
 
 ## How to fix
 ::: status Problem

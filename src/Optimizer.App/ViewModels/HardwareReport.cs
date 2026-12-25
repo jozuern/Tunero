@@ -100,11 +100,11 @@ public static class HardwareReport
         {
             var items = new List<SummaryItem> { f.I("total", f.Gb(mem.TotalBytes)), f.I("usable", f.Gb(mem.UsableBytes)) };
             // The speed as the Memory tile and the XMP finding read it (an MHz value doubled); without one the row leaves it out.
-            items.AddRange(mem.Modules.Select(m => new SummaryItem(m.DeviceLocator, RamSpeed.NormalizeConfigured(m) is { } speed
+            items.AddRange(mem.Modules.Select(m => new SummaryItem(mem.SlotOf(m), RamSpeed.NormalizeConfigured(m) is { } speed
                 ? f.F("moduleValue", f.Gb(m.CapacityBytes), m.Type, speed)
                 : f.F("moduleNoSpeedValue", f.Gb(m.CapacityBytes), m.Type))
             {
-                Detail = string.Join(", ", new[] { $"{m.Manufacturer} {m.PartNumber.Trim()}".Trim(), m.SpeedMts is { } spd ? f.F("moduleRated", spd) : "", m.BankLabel }
+                Detail = string.Join(", ", new[] { $"{m.Manufacturer} {m.PartNumber.Trim()}".Trim(), m.SpeedMts is { } spd ? f.F("moduleRated", spd) : "", mem.SlotOf(m) == m.DeviceLocator ? m.BankLabel : "" }
                     .Where(s => s.Length > 0)),
             }));
             sections.Add(new HwSection(l["Hw_Memory"], items) { Icon = SymbolRegular.Ram20 });

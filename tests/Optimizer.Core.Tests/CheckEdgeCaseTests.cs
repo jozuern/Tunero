@@ -937,6 +937,20 @@ public class CheckEdgeCaseTests
 
     // ---------------- memory: A.ryzenMemory, A.dualChannel, A.xmp ----------------
 
+    /// <summary>Some boards number the slots per channel: two rows "DIMM 1" read like the same module twice.</summary>
+    [Fact]
+    public void SlotsWithTheSameNameSayTheirChannel()
+    {
+        var cpu = Amd("AMD Ryzen 7 9850X3D 8-Core Processor", 26, 68, "AM5", 96);
+        string[] Rows(params MemoryModule[] modules) => [.. new XmpCheck().Evaluate(Mem(cpu, modules), C).SelectMany(f => f.Facts).Where(f => f.LabelKey == "fact.ramModule").Select(f => f.Value.Split(':')[0])];
+        var one = Module(6000, "CMK32GX5M2B6000Z30", 34, locator: "DIMM 1") with { BankLabel = "P0 CHANNEL A" };
+        Assert.Equal(["DIMM 1 (P0 CHANNEL A)", "DIMM 1 (P0 CHANNEL B)"], Rows(one, one with { BankLabel = "P0 CHANNEL B" }));
+        Assert.Equal(["DIMM 1", "DIMM 2"], Rows(one, one with { DeviceLocator = "DIMM 2" }));
+        // A label that is the same too tells nothing.
+        Assert.Equal(["DIMM 1", "DIMM 1"], Rows(one, one));
+        Assert.Equal(["DIMM 1", "DIMM 1"], Rows(one with { BankLabel = "" }, one with { BankLabel = "" }));
+    }
+
     private static MemoryModule Module(int configured, string part, int type, int formFactor = 8, string locator = "DIMM_A1") =>
         new(16L << 30, configured, configured, part, "Corsair", locator, "BANK 0", type, formFactor);
 

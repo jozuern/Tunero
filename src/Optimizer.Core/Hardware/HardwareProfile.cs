@@ -231,6 +231,10 @@ public sealed record MemoryInfo(long TotalBytes, IReadOnlyList<MemoryModule> Mod
     /// <summary>Memory slots the firmware reports; null when it does not say. Soldered memory counts as slots on many laptops.</summary>
     public int? Slots { get; init; }
 
+    /// <summary>The slot of a module: "DIMM_A2", or "DIMM 1 (P0 CHANNEL A)" on a board that numbers its slots per channel.</summary>
+    public string SlotOf(MemoryModule module) =>
+        module.BankLabel.Length > 0 && Modules.Any(m => m.DeviceLocator == module.DeviceLocator && m.BankLabel != module.BankLabel) ? $"{module.DeviceLocator} ({module.BankLabel})" : module.DeviceLocator;
+
     /// <summary>Installed memory Windows cannot use; null when the usable amount was not read.</summary>
     public long? MissingBytes => UsableBytes is { } usable ? Math.Max(0, TotalBytes - usable) : null;
 }
