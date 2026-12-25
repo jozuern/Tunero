@@ -15,7 +15,7 @@ namespace Optimizer.App.ViewModels;
 
 public sealed partial class MainViewModel
 {
-    /// <summary>Raised before and after <see cref="Rebuild"/>: the window keeps the keyboard focus on the same row.</summary>
+    /// <summary>Raised before and after <see cref="Rebuild"/> and <see cref="RebuildFindings"/>: the window keeps the keyboard focus on the same row.</summary>
     public event EventHandler? Rebuilding, Rebuilt;
 
     /// <summary>Recreates all language-dependent items (after a scan, a language switch, a profile or Expert mode switch).</summary>
@@ -80,6 +80,7 @@ public sealed partial class MainViewModel
     /// </summary>
     private void RebuildFindings()
     {
+        Rebuilding?.Invoke(this, EventArgs.Empty);
         var selectedKey = SelectedItem?.Key;
         BuildFindingLists();
         BuildRecommendations();
@@ -88,6 +89,7 @@ public sealed partial class MainViewModel
         Health.Rebuild();
         BuildFinishList();
         RestoreSelection(selectedKey, keepExpert: true);
+        Rebuilt?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
@@ -205,12 +207,16 @@ public sealed partial class MainViewModel
     /// <summary>Why a result the user had ignored is back; null for every other one.</summary>
     private string? ShownAgain(Finding f) => _state.ShownAgain.TryGetValue(IgnoredResults.Key(f), out var ignored) ? VisitText.ShownAgain(ignored, DateTimeOffset.Now) : null;
 
-    /// <summary>Runtime fix of the finding, or the first catalog tweak that fixes it and is not on yet.</summary>
+    /// <summary>
+    /// Runtime fix of the finding, or the first catalog tweak that fixes it and is not on yet. None the user ignores: the
+    /// checklist leaves it out, the sentence counts the problem as their own, and the row then shows how to solve it by hand.
+    /// </summary>
     private TweakDefinition? FixFor(Finding f) =>
         f.Fix is { } own
             ? RuntimeFixes.WithEarlierId(own, _state.Profile?.Displays, _services.Store.Exists, _services.Engine.Resolve) is var fix
-              && ProfileView.RuntimeFixAllowed(fix, _state.Profiled) && (ExpertMode || fix.EffectiveRisk != Risk.Expert) ? fix : null
-            : _state.Profiled.FirstOrDefault(p => p.CanFix(f.Id) && (ExpertMode || p.Tweak.EffectiveRisk != Risk.Expert))?.Tweak;
+              && ProfileView.RuntimeFixAllowed(fix, _state.Profiled) && (ExpertMode || fix.EffectiveRisk != Risk.Expert)
+              && !_state.Profiled.Any(p => p.Ignored && p.Tweak.Id == fix.Id) ? fix : null
+            : _state.Profiled.FirstOrDefault(p => !p.Ignored && p.CanFix(f.Id) && (ExpertMode || p.Tweak.EffectiveRisk != Risk.Expert))?.Tweak;
 
     /// <param name="profileFilter">Tweaks page: only what the active profile rates (unless "Only this profile" is off).</param>
     private IEnumerable<ProfiledTweak> VisibleTweaks(bool profileFilter = true) => InView(profileFilter).Where(p => !HiddenAsExpert(p, ExpertMode));
@@ -529,6 +535,8 @@ public sealed partial class MainViewModel
     {
         _settings.IntroSeen = true;
         _settings.Save();
+        // They wait for the introduction, and the note on moved pages stays away while they show.
+        BuildNews();
         BuildBanners();
     }
 
@@ -589,12 +597,14 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>Developer switch --category: opens that group on the Tweaks page (a section key or a catalog category).</summary>
-    public void OpenTweakGroup(string key)
+    /// <summary>Opens a group of the Tweaks page: a section key or a catalog category (developer switch --category). The key of the group, or null when it is not shown.</summary>
+    public string? OpenTweakGroup(string key)
     {
         // A catalog category opens its section; a section key or another group that is not shown opens nothing.
         if (_tweakGroups.All(g => g.Key != key) && Optimizer.Core.Tweaks.TweakSections.Contains(key)) key = TweakSections[SectionIndex(key)].Key;
-        if (_tweakGroups.FirstOrDefault(g => g.Key == key) is { IsExpanded: false } group) ToggleTweakGroup(group);
+        if (_tweakGroups.FirstOrDefault(g => g.Key == key) is not { } group) return null;
+        if (!group.IsExpanded) ToggleTweakGroup(group);
+        return key;
     }
 
     /// <summary>Rows for catalog tweaks shown on other pages (GPU settings, DNS), with the same Expert filter as the Tweaks page.</summary>
@@ -723,7 +733,8 @@ public sealed partial class MainViewModel
     /// <summary>
     /// Goes to a group of the Tweaks page and opens it (ignored recommendations, Network). The search, the impact filter
     /// and the narrow views could hide the group, so they are cleared first; the view that lists every tweak for this PC
-    /// stays, since an ignored tweak can be one the active profile does not rate. A group that is not shown opens nothing.
+    /// stays, since an ignored tweak can be one the active profile does not rate. For a group that is not shown the result
+    /// bar says so.
     /// </summary>
     private void RevealTweakGroup(string group)
     {
@@ -732,8 +743,13 @@ public sealed partial class MainViewModel
         TweakSearch = "";
         if (TweakViewMode != TweakView.Everything) TweakViewMode = TweakView.Applicable;
         CurrentPage = Page.Tweaks;
-        OpenTweakGroup(group);
+        if (OpenTweakGroup(group) is { } shown) TweakGroupWanted?.Invoke(this, shown);
+        // Without a scan the page is empty and says so.
+        else if (Profile is not null) ShowResult(Loc.Instance.Format("Tweaks_GroupNotListed", GroupTitle(group)));
     }
+
+    /// <summary>The search, a symptom or another page leads to a group of the Tweaks page: its key. It comes into view and takes the focus.</summary>
+    public event EventHandler<string>? TweakGroupWanted;
 
     public void BuildChanges()
     {
@@ -765,6 +781,8 @@ public sealed partial class MainViewModel
                 ResetText = gone is null || left || off ? null : ResetChecklist.Reason(gone),
                 IsLeft = left && !off,
                 Tweak = t, Time = b.LastApplied.LocalDateTime, RunId = b.RunId,
+                // An undo that waits for the restart has not ended the effect yet.
+                InEffect = !off && state is null or TweakState.Applied or TweakState.Partial or TweakState.UndoPendingRestart,
             });
         }
         Changes.Show(records, _unreadableBackups.Select(u => new UnreadableRow(
@@ -985,10 +1003,10 @@ public sealed partial class MainViewModel
                 ? new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Install"], Action = UpdateNowCommand, ActionIcon = SymbolRegular.ArrowDownload20 }
                 : new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Open"], Action = OpenReleasePageCommand, ActionIcon = SymbolRegular.Open20 });
         if (_state.ProfileAutoSet) shown.Add(new Banner(Loc.Instance.Format("Profile_AutoSet", ProfileName(_state.Usage)), false));
-        var pending = _state.TweakStates.Concat(_state.DeviceStates).Count(s => s.State is TweakState.PendingRestart or TweakState.UndoPendingRestart);
-        // The result card says it with the button, until it is closed.
-        if (pending > (ResultCard?.Restart ?? 0))
-            shown.Add(new Banner(Loc.Instance.Format("Banner_Restart", pending), true) { ActionText = Loc.Instance["Restart_Now"], Action = RestartWindowsCommand, ActionIcon = SymbolRegular.ArrowClockwise20 });
+        var pending = TweakStatesNow.Where(s => s.State is TweakState.PendingRestart or TweakState.UndoPendingRestart).Select(s => s.Tweak.Id).ToList();
+        // The result card says it with the button, until it is closed: for its own changes, not for another one that waits too.
+        if (pending.Except(ResultCard?.Restart ?? []).Any())
+            shown.Add(new Banner(Loc.Instance.Format("Banner_Restart", pending.Count), true) { ActionText = Loc.Instance["Restart_Now"], Action = RestartWindowsCommand, ActionIcon = SymbolRegular.ArrowClockwise20 });
         if (Runner.WaitForSignIn > 0) shown.Add(new Banner(Loc.Instance.Format("Banner_SignOut", Runner.WaitForSignIn), true));
         var os = Profile!.Os;
         var gate = OsGate.Evaluate(os.Build, os.NativeArchitecture);

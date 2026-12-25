@@ -750,6 +750,22 @@ public sealed class ScanStateTests
         Assert.Equal(FindingPlace.NoResult, state.PlaceOf("F29.onBattery"));
     });
 
+    /// <summary>
+    /// Battery wear on a laptop whose battery reports no capacity: the result is in no list, also not among the passed checks,
+    /// which the search opened. With a second result that passed (another drive) it is there.
+    /// </summary>
+    [Fact]
+    public void ACheckThatIsNotForThisHardwareIsNotPassed() => SingleThread.Run(async () =>
+    {
+        var none = new Finding { Id = "F30.batteryWear", Kind = FindingKind.Finding, Status = FindingStatus.Unsupported };
+        _source.Findings = run => run == 1 ? [none] : [none, none with { InstanceKey = "2", Status = FindingStatus.Ok }];
+        var state = State();
+        await state.ScanAsync();
+        Assert.Equal(FindingPlace.NotForThisPc, state.PlaceOf(none.Id));
+        await state.ScanAsync();
+        Assert.Equal(FindingPlace.Passed, state.PlaceOf(none.Id));
+    });
+
     [Fact]
     public void ACheckTheProfileHidesIsNamedAsSuch() => SingleThread.Run(async () =>
     {

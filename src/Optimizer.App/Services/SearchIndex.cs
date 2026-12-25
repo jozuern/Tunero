@@ -24,6 +24,15 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
     private readonly Lock _buildGate = new();
     private string? _language;
 
+    /// <summary>How often the fixed part was built (for the tests).</summary>
+    internal int Built { get; private set; }
+
+    /// <summary>
+    /// Builds the fixed part for the UI language in the background, if it is not there: the filter of the Tweaks page searches
+    /// on the window's thread, and its first key press would wait for it.
+    /// </summary>
+    internal Task PrepareAsync() => Task.Run(() => EnsureStatic(Loc.Instance.Language));
+
     public IReadOnlyList<SearchResult> Search(string query, int max = 30)
     {
         EnsureStatic(Loc.Instance.Language);
@@ -74,6 +83,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
         {
             if (_language == language) return;
             _engine.SetStatic(SearchEngine.CatalogItems(tweaks, catalog.NotIncluded, language).Concat(PageItems(catalog)).Concat(SymptomItems(catalog, language)).Concat(WindowsItems(catalog, language)).ToList());
+            Built++;
             Volatile.Write(ref _language, language);
         }
     }

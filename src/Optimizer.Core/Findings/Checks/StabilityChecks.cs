@@ -2,6 +2,7 @@ using System.Globalization;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Hardware;
+using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.Stability;
 
 namespace Optimizer.Core.Findings.Checks;
@@ -101,13 +102,16 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
     public const string Id = "A.unexpectedRestarts";
     public IReadOnlyList<string> DocIds => [Id];
 
+    /// <summary>The only event is a PC turned off with the power button held down: no crash, wherever they are counted.</summary>
+    public static bool IsOwnDoing(IReadOnlyList<UnexpectedShutdown>? events) => events is [{ PowerButton: true, IsStopError: false }];
+
     public IEnumerable<Finding> Evaluate(HardwareProfile p, CatalogData c)
     {
         var events = p.Extras?.UnexpectedShutdowns;
         var stops = events?.Where(e => e.IsStopError).ToList() ?? [];
         var once = events is { Count: 1 } && stops.Count == 0;
         var status = events is null ? FindingStatus.Unknown
-            : events.Count == 0 || once && events[0].PowerButton ? FindingStatus.Ok
+            : events.Count == 0 || IsOwnDoing(events) ? FindingStatus.Ok
             : once ? FindingStatus.Info : FindingStatus.Problem;
         var last = events?.FirstOrDefault();
         // Most frequent first, the newest of equally frequent ones first.

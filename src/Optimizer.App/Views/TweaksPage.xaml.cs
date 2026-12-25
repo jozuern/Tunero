@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
+using Optimizer.App.ViewModels;
 
 namespace Optimizer.App.Views;
 
@@ -9,7 +11,21 @@ public partial class TweaksPage : UserControl
     /// <summary>Below this the search box, the view, the impact filter with its info button and the Filter button do not fit on one line (German, details pane open).</summary>
     private const double OneLineWidth = 880;
 
-    public TweaksPage() => InitializeComponent();
+    public TweaksPage()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, e) =>
+        {
+            if (e.OldValue is MainViewModel old) old.TweakGroupWanted -= OnGroupWanted;
+            if (e.NewValue is MainViewModel now) now.TweakGroupWanted += OnGroupWanted;
+        };
+    }
+
+    /// <summary>The search, a symptom or another page leads to a group: after the page is laid out its heading goes to the top of the list and takes the focus.</summary>
+    private void OnGroupWanted(object? sender, string key) => Dispatcher.BeginInvoke(() =>
+    {
+        if (TweakList.Items.OfType<TweakGroupRow>().FirstOrDefault(g => g.Key == key) is { } group) RowFocus.ShowAtTop(TweakList, group);
+    }, DispatcherPriority.ContextIdle);
 
     private void FilterRow_SizeChanged(object sender, SizeChangedEventArgs e)
     {

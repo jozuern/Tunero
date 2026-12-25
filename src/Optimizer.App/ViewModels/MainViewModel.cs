@@ -161,8 +161,12 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Changes.GateChanged();
     }
 
+    /// <summary>The search index in the UI language: done once the background has built it.</summary>
+    internal Task SearchPrepared { get; private set; } = Task.CompletedTask;
+
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
+        (SearchPrepared = _services.Search.PrepareAsync()).Forget("search index");
         Changes.Relabel();
         Rebuild();
         // Facts hold numbers in the format of the language the checks ran in: they run again in the new one.
@@ -207,8 +211,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             loads.Add(page.EnsureLoadedAsync());
         }
         await Task.WhenAll(loads);
-        // The first key press on the Tweaks page would build the search index on the window's thread.
-        await Task.Run(() => _services.Search.TweakIds("index"));
+        await (SearchPrepared = _services.Search.PrepareAsync());
     }
 
     public AppServices Services => _services;
@@ -504,7 +507,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
 
     private void NotifyScore()
     {
-        foreach (var name in new[] { nameof(HasScore), nameof(VerdictShown), nameof(ScanFailedNote), nameof(ShowsScanProgress), nameof(ShowsLists), nameof(StillReadingText) })
+        foreach (var name in new[] { nameof(HasScore), nameof(HasActions), nameof(VerdictShown), nameof(ScanFailedNote), nameof(ShowsScanProgress), nameof(ShowsLists), nameof(StillReadingText) })
             OnPropertyChanged(name);
         UpdatePrimary();
     }

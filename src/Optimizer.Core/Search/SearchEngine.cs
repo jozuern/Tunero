@@ -34,6 +34,12 @@ public sealed record SearchItem(SearchKind Kind, string Page, string? ItemId, st
 
     /// <summary>Where in the registry a tweak writes: a location pasted into the search finds it.</summary>
     public IReadOnlyList<RegistryTarget> Registry { get; init; } = [];
+
+    /// <summary>
+    /// The scheduled tasks a tweak turns on or off, with their whole path: pasted into the search it finds the tweak. The path
+    /// is no keyword, or "windows" would find every tweak with a task of Windows.
+    /// </summary>
+    public IReadOnlyList<string> Tasks { get; init; } = [];
 }
 
 /// <summary>What the results of <see cref="SearchEngine.Find"/> are.</summary>
@@ -110,7 +116,7 @@ public sealed partial class SearchEngine
 
     private IEnumerable<Indexed> Everything => Volatile.Read(ref _static).Concat(Volatile.Read(ref _runtime).Values.SelectMany(v => v));
 
-    /// <summary>What matches every word of the query, best first; for a pasted registry location the tweaks that write it.</summary>
+    /// <summary>What matches every word of the query, best first; for a pasted registry location or task path the tweaks that change it.</summary>
     public IReadOnlyList<SearchResult> Search(string query, int max = 30)
     {
         if (max <= 0) return [];
@@ -123,6 +129,7 @@ public sealed partial class SearchEngine
             var name = Normalize(location.Word);
             return Order(Everything.Where(e => IsNamed(e, name)).Select(e => (Entry: e, Score: Named)).ToList(), max);
         }
+        if (TasksAt(query) is { Count: > 0 } tasks) return Order(tasks, max);
         var whole = Normalize(query);
         var words = Vocabulary.Terms(whole);
         if (words.Length == 0) return [];
@@ -130,6 +137,16 @@ public sealed partial class SearchEngine
         var stripped = string.Join(' ', words);
         var phrase = Vocabulary.Canonical(words);
         return Order(Everything.Select(e => (Entry: e, Score: Score(e, terms, whole, stripped, phrase))).Where(x => x.Score > 0).ToList(), max);
+    }
+
+    /// <summary>The tweaks that switch the scheduled task at a pasted path, then the task itself. Task Scheduler writes a backslash in front, guides often do not.</summary>
+    private List<(Indexed Entry, int Score)> TasksAt(string query)
+    {
+        if (!query.Contains('\\', StringComparison.Ordinal)) return [];
+        var path = '\\' + query.Trim().Trim('"', '\'').Trim('\\');
+        return path.Length == 1 ? []
+            : Everything.Where(e => (e.Item.Kind == SearchKind.ScheduledTask ? [e.Item.ItemId ?? ""] : e.Item.Tasks).Any(t => t.EndsWith(path, StringComparison.OrdinalIgnoreCase)))
+                .Select(e => (e, e.Item.Kind == SearchKind.ScheduledTask ? RegistryQuery.Key : RegistryQuery.Value)).ToList();
     }
 
     private static bool IsNamed(Indexed e, string name) =>
@@ -434,6 +451,7 @@ public sealed partial class SearchEngine
             {
                 Phrases = SearchWords.Current.For(t.DocId),
                 Registry = t.Actions.Select(TargetOf).OfType<RegistryTarget>().ToList(),
+                Tasks = t.Actions.OfType<ScheduledTaskAction>().Select(a => a.Path).ToList(),
             };
         }
     }

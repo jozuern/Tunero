@@ -200,8 +200,17 @@ public sealed record ChangeRecordItem(string TweakId, string Title, string When,
 
     public IReadOnlyList<Optimizer.Core.Tweaks.Symptom> CanAffect => Tweak?.CanAffect ?? [];
 
-    /// <summary>"You may notice it here: Picture or display"; null for a change nobody notices.</summary>
-    public string? NoticeText => CanAffect.Count == 0 ? null
+    /// <summary>
+    /// The change does something now: not while it waits for a restart, is off for the test, was set back or is not used by
+    /// Windows. True also when its state cannot be read.
+    /// </summary>
+    public bool InEffect { get; init; } = true;
+
+    /// <summary>
+    /// "You may notice it here: Picture or display": the side effects its page names, whatever its rating (this is where to look
+    /// when something stopped working, no promise). Null for a change nobody notices.
+    /// </summary>
+    public string? NoticeText => CanAffect.Count == 0 || !InEffect ? null
         : Loc.Instance.Format("Changes_Notice", string.Join("; ", CanAffect.Select(s => Labels.Current.Get(Loc.Instance.Language, $"symptom.{s}"))));
 
     public bool HasDetails => Tweak is not null;

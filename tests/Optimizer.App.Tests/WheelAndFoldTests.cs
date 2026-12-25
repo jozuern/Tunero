@@ -116,12 +116,8 @@ public sealed class WheelAndFoldTests
         Assert.True(page.VerticalOffset > 0);
     });
 
-    /// <summary>
-    /// The last card of a list keeps the page's bottom padding, inside what scrolls: outside the list it cut the last card in
-    /// view through its text above an empty strip. It moves on when the list grows and leaves no gap behind.
-    /// </summary>
-    [Fact]
-    public void OnlyTheLastItemHasRoomAfterIt() => Host(300, () =>
+    /// <summary>The list of the pages with many cards (App.xaml, VirtualCardList), with rows 100 px high.</summary>
+    private static ItemList VirtualCards(int count)
     {
         var row = new FrameworkElementFactory(typeof(Border));
         row.SetValue(FrameworkElement.HeightProperty, 100.0);
@@ -129,7 +125,7 @@ public sealed class WheelAndFoldTests
         {
             ItemTemplate = new DataTemplate { VisualTree = row },
             ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel))),
-            ItemsSource = new System.Collections.ObjectModel.ObservableCollection<object>(Enumerable.Range(0, 10).Select(_ => new object())),
+            ItemsSource = new System.Collections.ObjectModel.ObservableCollection<object>(Enumerable.Range(0, count).Select(_ => new object())),
         };
         var viewer = new FrameworkElementFactory(typeof(ScrollViewer));
         viewer.SetValue(ScrollViewer.CanContentScrollProperty, true);
@@ -139,7 +135,48 @@ public sealed class WheelAndFoldTests
         VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);
         ItemList.SetEndSpace(list, 24);
         return list;
-    }, (root, settle) =>
+    }
+
+    /// <summary>
+    /// The result of a change comes into view at the end of its rescan, seconds later: it took the focus out of the search box
+    /// in the middle of a word.
+    /// </summary>
+    [Fact]
+    public void AResultTakesOnlyAFreeFocus() => Host(300, () =>
+    {
+        var page = new UserControl { Content = new StackPanel { Children = { new Button(), new Button(), new Button { Visibility = Visibility.Collapsed } } } };
+        return new StackPanel { Children = { new TextBox(), page } };
+    }, (root, _) =>
+    {
+        var page = (UserControl)((StackPanel)root).Children[1];
+        var buttons = ((StackPanel)page.Content).Children;
+        var started = buttons[0];
+        Assert.False(RowFocus.IsFree(((StackPanel)root).Children[0], page, started));
+        Assert.False(RowFocus.IsFree(buttons[1], page, started));
+        // On what started the change, nowhere, on a part that is gone, or on what the page is in.
+        Assert.All(new[] { started, null, buttons[2], root }, focus => Assert.True(RowFocus.IsFree(focus, page, started)));
+    });
+
+    /// <summary>A group of tweaks from the search: its heading at the top of the list, from above and from below, and not at the lower edge with its tweaks out of sight.</summary>
+    [Fact]
+    public void AHeadingGoesToTheTopOfTheList() => Host(300, () => VirtualCards(60), (root, settle) =>
+    {
+        var list = (ItemList)root;
+        foreach (var index in new[] { 40, 41, 12, 0 })
+        {
+            RowFocus.ShowAtTop(list, list.Items[index]);
+            settle();
+            var row = (FrameworkElement)list.ItemContainerGenerator.ContainerFromIndex(index);
+            Assert.Equal(0, row.TranslatePoint(new Point(0, 0), list).Y, 1);
+        }
+    });
+
+    /// <summary>
+    /// The last card of a list keeps the page's bottom padding, inside what scrolls: outside the list it cut the last card in
+    /// view through its text above an empty strip. It moves on when the list grows and leaves no gap behind.
+    /// </summary>
+    [Fact]
+    public void OnlyTheLastItemHasRoomAfterIt() => Host(300, () => VirtualCards(10), (root, settle) =>
     {
         var list = (ItemList)root;
         var items = (System.Collections.ObjectModel.ObservableCollection<object>)list.ItemsSource;

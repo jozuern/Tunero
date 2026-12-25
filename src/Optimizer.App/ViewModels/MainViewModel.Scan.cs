@@ -27,6 +27,7 @@ public sealed partial class MainViewModel
         {
             case ScanUpdate.Started:
                 IsScanning = true;
+                _scansOutcome = _before is not null;
                 ScanStatus = Loc.Instance["Scan_Running"];
                 // The quick rescan leaves the last result on the page until its own is there.
                 if (!refresh) Headline = Loc.Instance["Headline_Scanning"];
@@ -37,6 +38,7 @@ public sealed partial class MainViewModel
             case ScanUpdate.Scanned:
                 var rows = System.Diagnostics.Stopwatch.StartNew();
                 NoteRestart();
+                NoteOutcome();
                 Rebuild();
                 foreach (var page in Views.PageRegistry.All.Where(p => p.FollowsScan).SelectMany(p => p.ViewModels(this))) page.OnProfileChanged();
                 Log.Debug("scan", "rows built", new { ms = rows.ElapsedMilliseconds });

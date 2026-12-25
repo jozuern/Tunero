@@ -184,6 +184,28 @@ public sealed class ChangesPageTests : IDisposable
 
     // Something is not working.
 
+    /// <summary>
+    /// Nothing can be noticed of a change that waits for its restart or that something turned off again. The symptom still
+    /// finds it: it may have been the cause before.
+    /// </summary>
+    [Fact]
+    public void OnlyAChangeInEffectCanBeNoticed() => SingleThread.Run(async () =>
+    {
+        await Changes(Test("on", canAffect: Symptom.Sound), Test("waits", restart: true, canAffect: Symptom.Sound), Test("gone", canAffect: Symptom.Sound));
+        RegistryValue.Write(Pc.Registry, Hive.Machine, TestKey, "gone", "dword", "0");
+        await Shown();
+        Assert.Equal(T("Changes_Notice", Labels.Current.Get(Loc.Instance.Language, $"symptom.{Symptom.Sound}")), Notice("on"));
+        foreach (var name in new[] { "waits", "gone" }) Assert.Null(Notice(name));
+        Pick(Symptom.Sound);
+        Assert.Equal(3, Records.Count());
+
+        Restarted("test.waits");
+        await Shown();
+        Assert.NotNull(Notice("waits"));
+
+        string? Notice(string name) => Records.Single(r => r.TweakId == "test." + name).NoticeText;
+    });
+
     [Fact]
     public void ThePickedSymptomShowsItsChangesNewestFirst() => SingleThread.Run(async () =>
     {

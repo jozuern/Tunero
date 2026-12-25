@@ -25,13 +25,13 @@
             <ui:TextBlock FontTypography="Body" Text="{Binding Symptom.Sentence}" TextWrapping="Wrap" Margin="0,0,0,12" />
             <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Symptom.ResultsText}" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level3"
                           Visibility="{Binding Symptom.ResultsText, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
-            <v:ItemList ItemsSource="{Binding Symptom.Results}" ItemTemplate="{StaticResource FindingRow}" />
+            <v:ItemList x:Name="ResultList" ItemsSource="{Binding Symptom.Results}" ItemTemplate="{StaticResource FindingRow}" />
             <ContentControl Style="{StaticResource CaptionInfo}" Content="{Binding Symptom.PassedText}" v:InfoTip.Text="{Binding Symptom.PassedNames}" Margin="0,4,0,0"
                             Visibility="{Binding Symptom.PassedText, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Symptom.UnreadText}" Margin="0,4,0,0"
                           Visibility="{Binding Symptom.UnreadText, Converter={StaticResource NullToVisibility}, FallbackValue=Collapsed}" />
             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Symptom_Steps}" TextWrapping="Wrap" Margin="0,16,0,8" AutomationProperties.HeadingLevel="Level3" />
-            <v:ItemList ItemsSource="{Binding Symptom.Steps}">
+            <v:ItemList x:Name="StepList" ItemsSource="{Binding Symptom.Steps}">
                 <v:ItemList.ItemTemplate>
                     <DataTemplate>
                         <v:ClickCard Style="{StaticResource {x:Type ui:CardControl}}" Focusable="True" Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}"

@@ -1,8 +1,10 @@
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.Core.Catalog;
+using Optimizer.Core.Findings;
 using Optimizer.Core.Hardware;
 using Optimizer.Core.Search;
+using Optimizer.Core.Tests;
 using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.Tests;
@@ -59,6 +61,138 @@ public sealed class SearchResultsTests : IDisposable
         Assert.Equal(Loc.Instance["Nav_Tweaks"], hit.Where);
         Vm.OpenSearchResultCommand.Execute(hit);
         Assert.Equal((Page.Tweaks, ""), (Vm.CurrentPage, Vm.TweakSearch));
+    });
+
+    /// <summary>
+    /// A group far down the list was opened out of sight, and one that was open already did nothing at all: the page is told
+    /// each time which group to bring into view.
+    /// </summary>
+    [Fact]
+    public void EveryTweakGroupComesIntoView() => SingleThread.Run(async () =>
+    {
+        _window.Scan.Detect = _ => SamplePc.States().Select(s => s with { Recommended = false }).ToList();
+        await Vm.ScanAsync();
+        var wanted = new List<string>();
+        Vm.TweakGroupWanted += (_, key) => wanted.Add(key);
+        var entries = SearchIndex.PageEntries.Where(e => e.TitleKey.StartsWith("Tweaks_Section", StringComparison.Ordinal)).ToList();
+        Assert.Equal(7, entries.Count);
+        foreach (var entry in entries)
+        {
+            var result = new SearchResultItem(new SearchResult(entry.Kind, entry.Page, entry.TitleKey, "", "", 1, null), "");
+            var key = entry.TitleKey["Tweaks_Section".Length..].ToLowerInvariant();
+            wanted.Clear();
+            // Closed first, then open already.
+            Vm.OpenSearchResultCommand.Execute(result);
+            Vm.OpenSearchResultCommand.Execute(result);
+            Assert.Equal([key, key], wanted);
+            Assert.True(Vm.TweakRows.OfType<TweakGroupRow>().Single(g => g.Key == key).IsExpanded, key);
+        }
+        Assert.False(Vm.ResultOpen);
+    });
+
+    /// <summary>The page opened and nothing said why the group is not on it.</summary>
+    [Fact]
+    public void AGroupThatIsNotListedSaysSo() => SingleThread.Run(async () =>
+    {
+        using var window = new WindowFixture("input.mouseAccelOff");
+        var vm = window.Vm;
+        vm.TweakGroupWanted += (_, key) => Assert.Fail(key);
+        var browser = new SearchResultItem(new SearchResult(SearchKind.Page, "Tweaks", "Tweaks_SectionBrowser", "", "", 1, null), "");
+        // Before the first scan the page says that the scan is running.
+        vm.OpenSearchResultCommand.Execute(browser);
+        Assert.False(vm.ResultOpen);
+        await vm.ScanAsync();
+        foreach (var language in new[] { "en", "de" })
+        {
+            Loc.Instance.SetLanguage(language);
+            vm.OpenSearchResultCommand.Execute(browser);
+            Assert.Equal((Page.Tweaks, true, Loc.Instance.Format("Tweaks_GroupNotListed", Loc.Instance["Tweaks_SectionBrowser"])), (vm.CurrentPage, vm.ResultOpen, vm.ResultText));
+        }
+    });
+
+    /// <summary>
+    /// The card of a part this PC does not have is not on its page: the search opened the page and showed nothing. The entry
+    /// stays, as somebody looks for it, and says why there is nothing to see.
+    /// </summary>
+    [Fact]
+    public void APartThisPcDoesNotHaveSaysSo() => SingleThread.Run(async () =>
+    {
+        static SearchResultItem Entry(string page, string key) => new(new SearchResult(SearchKind.Tool, page, key, "", "", 1, null), "");
+        var (battery, bios, driver) = (Entry("Health", "Health_Battery"), Entry("Tools", "Quick_BiosRestart"), Entry("Games", "Games_Profile"));
+
+        // Nothing is known before the first scan: the page opens.
+        Vm.OpenSearchResultCommand.Execute(bios);
+        Assert.Equal((Page.Tools, false), (Vm.CurrentPage, Vm.ResultOpen));
+
+        Pc(laptop: false, uefi: false, Vendor.Amd);
+        await Vm.ScanAsync();
+        foreach (var language in new[] { "en", "de" })
+        {
+            Loc.Instance.SetLanguage(language);
+            Vm.CurrentPage = Page.Overview;
+            foreach (var (entry, text) in new[] { (battery, "Search_NoBatteryHere"), (bios, "Search_NoBiosRestartHere"), (driver, "Net_NoNvidiaText") })
+            {
+                Vm.ResultOpen = false;
+                Vm.OpenSearchResultCommand.Execute(entry);
+                Assert.Equal((Page.Overview, true), (Vm.CurrentPage, Vm.ResultOpen));
+                Assert.StartsWith(Loc.Instance[text], Vm.ResultText, StringComparison.Ordinal);
+            }
+            // Without the restart the key of the board is what helps.
+            Vm.OpenSearchResultCommand.Execute(bios);
+            Assert.NotEqual("", Vm.Tools.Bios.OpenKey);
+            Assert.EndsWith(Vm.Tools.Bios.OpenKey, Vm.ResultText, StringComparison.Ordinal);
+        }
+
+        Vm.ResultOpen = false;
+        Pc(laptop: true, uefi: true, Vendor.Nvidia);
+        await Vm.ScanAsync();
+        foreach (var (entry, page) in new[] { (battery, Page.Health), (bios, Page.Tools), (driver, Page.Games) })
+        {
+            Vm.OpenSearchResultCommand.Execute(entry);
+            Assert.Equal((page, false), (Vm.CurrentPage, Vm.ResultOpen));
+        }
+
+        void Pc(bool laptop, bool uefi, Vendor card) => _window.Scan.Hardware = p => p with
+        {
+            System = new SystemInfo("Example", "Example", [laptop ? 10 : 3], laptop, laptop, false),
+            Firmware = TestData.Firmware() with { BoardManufacturer = "ASUSTeK COMPUTER INC.", BoardProduct = "ROG STRIX X870E-E GAMING WIFI", IsUefi = uefi },
+            Gpus = [new GpuInfo("Example", card, "PCI", null, null, null, null, null, GpuKind.Discrete, null, null, null, 0, TriState.Unknown)],
+        };
+    });
+
+    /// <summary>Its details say why it is not for this PC. "Only shown: Passed" stood over a list without it.</summary>
+    [Fact]
+    public void ACheckThatIsNotForThisHardwareOpensItsDetails() => SingleThread.Run(async () =>
+    {
+        _window.Scan.Findings = _ => [new Finding { Id = "F30.batteryWear", Kind = FindingKind.Finding, Status = FindingStatus.Unsupported }, SamplePc.Passed];
+        await Vm.ScanAsync();
+        Vm.CurrentPage = Page.Tools;
+        Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Finding, "Overview", "F30.batteryWear", "", "", 1, null), ""));
+        Assert.Equal((Page.Overview, null), (Vm.CurrentPage, Vm.ShownResult));
+        Assert.Equal("F30.batteryWear", Assert.IsType<FindingItemViewModel>(Vm.SelectedItem).Finding.Id);
+        // It stays open after the next scan, as a passed one does.
+        await Vm.ScanAsync();
+        Assert.Equal("F30.batteryWear", Assert.IsType<FindingItemViewModel>(Vm.SelectedItem).Finding.Id);
+    });
+
+    /// <summary>
+    /// The filter of the Tweaks page searches on the window's thread. After a language switch it built the whole index there;
+    /// the index is built again in the background, as at the start.
+    /// </summary>
+    [Fact]
+    public void ALanguageSwitchPreparesTheSearch() => SingleThread.Run(async () =>
+    {
+        Loc.Instance.SetLanguage("en");
+        await Vm.ScanAsync();
+        await Vm.SearchPrepared;
+        var search = _window.App.Services.Search;
+        Assert.NotEmpty(search.TweakIds("mouse"));
+        var built = search.Built;
+        Loc.Instance.SetLanguage("de");
+        await Vm.SearchPrepared;
+        Assert.Equal(built + 1, search.Built);
+        Assert.NotEmpty(search.TweakIds("maus"));
+        Assert.Equal(built + 1, search.Built);
     });
 
     /// <summary>A profile decides what is recommended: the search shows where to choose it and leaves the choice to the user.</summary>

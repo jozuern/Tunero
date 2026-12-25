@@ -92,8 +92,8 @@ public static class Recommendations
             }
             // The plan applies without asking per item, so nothing may block it here (not even missing admin rights). A fix
             // that is blocked is listed as left out, with the block as the reason: the overview must not say "nothing to
-            // recommend" while a problem with a fix is shown below it. A tweak the user ignores is not offered here (its
-            // result still offers it in its details).
+            // recommend" while a problem with a fix is shown below it. A tweak the user ignores is not offered, here
+            // or on its result.
             var catalogFix = list.FirstOrDefault(p => !p.Ignored && p.CanFix(f.Id) && p.Status.Blocks.Count == 0);
             if (catalogFix is not null)
             {

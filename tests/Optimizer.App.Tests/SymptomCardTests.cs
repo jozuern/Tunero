@@ -77,6 +77,24 @@ public sealed class SymptomCardTests : IDisposable
         Assert.Equal((Loc.Instance["Symptom_NoResults"], null), (Vm.Symptom!.ResultsText, Vm.Symptom.UnreadText));
     });
 
+    /// <summary>
+    /// The card counts as the Overview does: a note with nothing to do is a passed check (a laptop's graphics card with fewer
+    /// lanes by design was "one result that has to do with it", with the mark of a passed one), and a check that is not for
+    /// this hardware checked nothing.
+    /// </summary>
+    [Fact]
+    public void ASymptomCountsAsTheOverviewDoes() => SingleThread.Run(async () =>
+    {
+        await Scan(Result("A.pcieLink", FindingStatus.Info) with { Variant = "designLimited" });
+        Choose("lowFrameRate");
+        Assert.Empty(Vm.Symptom!.Results);
+        Assert.Equal((Loc.Instance["Symptom_NoResults"], Loc.Instance.Format("Symptom_Passed", 1)), (Vm.Symptom.ResultsText, Vm.Symptom.PassedText));
+        Assert.Single(Vm.Numbers.Passed);
+
+        await Scan(Result("A.pcieLink", FindingStatus.Unsupported));
+        Assert.Equal((null, null), (Vm.Symptom!.ResultsText, Vm.Symptom.PassedText));
+    });
+
     [Fact]
     public void ADesktopIsNotAskedAboutItsBattery() => SingleThread.Run(async () =>
     {

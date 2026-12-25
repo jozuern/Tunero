@@ -72,15 +72,17 @@ public sealed partial class MainViewModel
                 var applied = tweaks.Where(t => !t.Restart && !t.SignOut).Take(2).Concat(tweaks.Where(t => state == "restart" ? t.Restart : t.SignOut).Take(1)).ToList();
                 var failed = tweaks.First(t => !applied.Contains(t));
                 var solved = _state.Findings.Where(f => CheckResults.Of(f, _catalog.Guide) == CheckResult.Passed && f.Kind == FindingKind.Finding).Take(1)
-                    .Select(f => f with { Status = FindingStatus.Problem });
+                    .Select(f => f with { Status = FindingStatus.Problem }).ToList();
+                _cardMadeUp = true;
                 _before = new Before(new AppliedChanges(
                     [.. applied.Select(t => new BatchItemResult(t, new ApplyResult(ApplyOutcome.Applied, []))),
                      new BatchItemResult(failed, new ApplyResult(ApplyOutcome.Failed, [], "0x80070005"))]) { IsBatch = true },
-                    [.. _state.Findings, .. solved], Math.Max(0, Score - 7), _state.Usage.Id);
+                    [.. _state.ProfiledFindings, .. solved], Math.Max(0, Score - 7), _state.Usage.Id) { Came = new Outcome(solved, Score) };
                 BuildResultCard();
                 BuildBanners();
                 break;
             case "ineffect":
+                _cardMadeUp = true;
                 _inEffect = tweaks.Where(t => t.Restart).Take(3).Select(t => t.Id).ToList();
                 BuildResultCard();
                 break;

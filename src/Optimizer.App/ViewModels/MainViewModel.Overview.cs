@@ -47,7 +47,13 @@ public sealed partial class MainViewModel
     [ObservableProperty] private string _readinessFor = "";
 
     /// <summary>The page's one primary action; null when there is nothing to do.</summary>
-    [ObservableProperty] private string? _primaryText;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActions))]
+    private string? _primaryText;
+
+    /// <summary>The verdict card has a button: also "Scan again" after a failed first scan, when there is no result yet.</summary>
+    public bool HasActions => HasScore || PrimaryText is not null;
+
     [ObservableProperty] private SymbolRegular _primaryIcon = SymbolRegular.Checkmark20;
 
     private enum PrimaryKind { None, Apply, FirstStep, Scan }
@@ -99,8 +105,7 @@ public sealed partial class MainViewModel
 
     private void CountResults()
     {
-        var ignored = _state.IgnoredTweakIds();
-        Numbers = new OverviewNumbers(_state.ProfiledFindings, _state.Plan, _state.Profiled, f => FixFor(f) is { } fix && !ignored.Contains(fix.Id));
+        Numbers = new OverviewNumbers(_state.ProfiledFindings, _state.Plan, _state.Profiled, f => FixFor(f) is not null);
         Score = Numbers.Score;
         // The navigation shows the number the sentence says.
         OverviewBadge = Numbers.Improvements > 0 ? Numbers.Improvements.ToString() : null;
@@ -340,6 +345,7 @@ public sealed partial class MainViewModel
         var programs = profile.Extras?.StartupPrograms?.Count;
         var timeline = StabilityTimeline.Build(profile.Extras);
         var crashes = timeline is null || timeline.Unread.Contains(StabilityKind.UnexpectedShutdown) ? (int?)null
+            : Core.Findings.Checks.UnexpectedRestartCheck.IsOwnDoing(profile.Extras?.UnexpectedShutdowns) ? 0
             : timeline.Count(StabilityKind.StopError, StabilityKind.UnexpectedShutdown);
         return
         [
@@ -446,15 +452,42 @@ public sealed partial class MainViewModel
     // What the last changes came to
 
     /// <summary>The results before the change, to say what it solved: kept until the card is closed.</summary>
-    private sealed record Before(AppliedChanges Done, IReadOnlyList<Finding> Findings, int Score, string Profile);
+    /// <param name="Findings">Those the page showed: a problem the profile hides is not solved in front of the user.</param>
+    private sealed record Before(AppliedChanges Done, IReadOnlyList<Finding> Findings, int Score, string Profile)
+    {
+        /// <summary>Null until the first scan that started after the change.</summary>
+        public Outcome? Came { get; init; }
+    }
+
+    /// <summary>
+    /// What the change came to. Read once: a problem the user solves by hand an hour later, with the points for it, is not the
+    /// change's doing.
+    /// </summary>
+    /// <param name="Score">Null when another profile was chosen meanwhile: it weighs the same results differently.</param>
+    private sealed record Outcome(IReadOnlyList<Finding> Solved, int? Score);
 
     private Before? _before;
+
+    /// <summary>The scan that runs started after the change of <see cref="_before"/>.</summary>
+    private bool _scansOutcome;
+
+    /// <summary>The card of a screenshot (<see cref="PreviewOverview"/>): its changes were never made.</summary>
+    private bool _cardMadeUp;
 
     /// <summary>A change asked for on the Overview: its card says what came of it.</summary>
     private bool _fromOverview;
 
     /// <summary>The card tells the batch that ends now: the bar at the bottom would say it twice.</summary>
     private bool _cardTells;
+
+    /// <summary>The card of the batch that ended last has not come into view yet: once, not after every later change while it is open.</summary>
+    private bool _cardWanted;
+
+    private void ShowCard()
+    {
+        if (_cardWanted && CardShows) OverviewWanted?.Invoke(this, OverviewPlace.Result);
+        _cardWanted = false;
+    }
 
     /// <summary>Changes that waited for the restart that has happened since.</summary>
     private IReadOnlyList<string> _inEffect = [];
@@ -479,13 +512,14 @@ public sealed partial class MainViewModel
     {
         // A single switch that did nothing has its line in the bar.
         if (!done.IsBatch && (!_fromOverview || done.Written.Count == 0)) return;
-        _before = new Before(done, _state.Findings, Score, _state.Usage.Id);
+        _before = new Before(done, _state.ProfiledFindings, Score, _state.Usage.Id);
         _inEffect = [];
-        _cardTells = done.IsBatch && CurrentPage == Page.Overview;
-        // The rescan that follows a change builds the card with what is solved; without a change there is none.
+        _scansOutcome = false;
+        _cardTells = _cardWanted = done.IsBatch && CurrentPage == Page.Overview;
+        // The rescan that follows a change builds the card with what is solved, and shows it; without a change there is none.
         if (done.Written.Count > 0) return;
         BuildResultCard();
-        if (_cardTells) OverviewWanted?.Invoke(this, OverviewPlace.Result);
+        ShowCard();
     }
 
     private void OnRunnerStatus(ResultMessage result)
@@ -499,36 +533,67 @@ public sealed partial class MainViewModel
         else ShowResult(result.Text, result.Severity);
     }
 
+    private void NoteOutcome()
+    {
+        if (!_scansOutcome || _before is not { Came: null } before) return;
+        _before = before with
+        {
+            Came = new Outcome(ScanState.SolvedBy(before.Findings, _state.Findings),
+                before.Profile == _state.Usage.Id ? Core.Findings.ReadinessScore.Compute(_state.ProfiledFindings) : null),
+        };
+    }
+
+    /// <summary>
+    /// The change was not undone since, here, on Changes or by Windows. The states are those of the last scan: before the
+    /// first one after a change, and for what no list detects (a service, a startup entry), its backup says it, unless the
+    /// scan found it no longer in place.
+    /// </summary>
+    private bool IsStillOn(string tweakId, bool scanned = true) =>
+        _cardMadeUp || (scanned && TweakStatesNow.FirstOrDefault(s => s.Tweak.Id == tweakId) is { } status
+            ? status is { IsOn: true, HasBackup: true }
+            : _services.Store.Exists(tweakId) && !(scanned && _state.Drift.Concat(_state.Left).Any(d => d.Tweak.Id == tweakId)));
+
+    private IEnumerable<TweakStatus> TweakStatesNow => _state.TweakStates.Concat(_state.DeviceStates);
+
     private void BuildResultCard()
     {
         var card = _before is { } before ? CardFor(before) : _inEffect.Count > 0 ? InEffectCard(_inEffect) : null;
+        // Nothing is left of it: turned on again somewhere else it is no result of this page.
+        if (card is null) (_before, _inEffect) = (null, []);
         if (card is null || ResultCard is null || card.Title != ResultCard.Title || !card.Lines.SequenceEqual(ResultCard.Lines)) ResultCard = card;
     }
 
-    private ResultCard CardFor(Before before)
+    /// <summary>Null when all of it was undone.</summary>
+    private ResultCard? CardFor(Before before)
     {
         var t = Loc.Instance;
         var written = before.Done.Written;
+        var on = written.Where(w => IsStillOn(w.Id, before.Came is not null)).ToList();
+        if (written.Count > 0 && on.Count == 0) return null;
+        // A value that Windows does not use is written, but nothing was done with it: a line says so instead of the count.
+        var applied = before.Done.Results.Where(r => r.Result.Outcome == ApplyOutcome.Applied && on.Contains(r.Tweak)).Select(r => r.Tweak).ToList();
         var lines = new List<CardLine>();
-        var now = _state.IgnoredKeys();
-        var solved = ScanState.SolvedBy(before.Findings.Where(f => !IgnoredResults.IsIgnored(f, now)), _state.Findings)
-            .Select(f => FindingItemViewModel.TitleOf(f, t.Language)).Distinct().ToList();
-        if (solved.Count > 0) Good(t.Format("Done_Solved", string.Join("; ", solved)));
-        // Another profile weighs the same results differently: only the same one can be compared.
-        if (written.Count > 0 && before.Profile == _state.Usage.Id && before.Score != Score) Good(t.Format("Done_Readiness", Score, before.Score));
-        var restart = written.Where(w => w.Restart).ToList();
+        var solved = before.Came is { } came ? ScanState.SolvedBy(came.Solved, _state.Findings) : [];
+        if (solved.Count > 0) Good(t.Format("Done_Solved", string.Join("; ", solved.Select(f => FindingItemViewModel.TitleOf(f, t.Language)).Distinct())));
+        // Only while the page above shows this number: later it stands there for more than this change.
+        if (before.Profile == _state.Usage.Id && before.Came?.Score == Score && before.Score != Score) Good(t.Format("Done_Readiness", Score, before.Score));
+        var restart = applied.Where(w => w.Restart).ToList();
         if (restart.Count > 0) Info(t.Format("Done_Restart", Names(restart)), SymbolRegular.ArrowClockwise20);
-        var signOut = written.Where(w => w is { SignOut: true, Restart: false }).ToList();
+        var signOut = applied.Where(w => w is { SignOut: true, Restart: false }).ToList();
         if (signOut.Count > 0) Info(t.Format("Done_SignOut", Names(signOut)), SymbolRegular.PersonArrowRight20);
-        if (InGamingProfile && NoticeText(written, t.Language) is { } notice) Info(t.Format("Done_Notice", notice), SymbolRegular.Eye20);
-        foreach (var r in before.Done.Results.Where(r => !written.Contains(r.Tweak)))
+        var inEffect = applied.Except(restart).Except(signOut).Select(w => (w, RatingOf(w, solved)));
+        if (InGamingProfile && NoticeText(inEffect, t.Language) is { } notice) Info(t.Format("Done_Notice", notice), SymbolRegular.Eye20);
+        foreach (var r in before.Done.Results.Where(r => !applied.Contains(r.Tweak) && (on.Contains(r.Tweak) || !written.Contains(r.Tweak))))
             Caution(ChangeRunner.ResultLine(r.Tweak, Runner.Title(r.Tweak), r.Result));
         if (before.Done.NotStarted > 0) Caution(t.Format("Done_NotStarted", before.Done.NotStarted));
         if (before.Done.BackupsNotUpdated) Caution(t["Result_BackupsNotUpdated"]);
         Info(Numbers.Improvements > 0 ? t.Format("Done_Left", Numbers.Improvements) : t["Dash_VerdictNone"], SymbolRegular.Flag20);
-        return new ResultCard(written.Count switch { 0 => t["Done_TitleNone"], 1 => t["Done_TitleOne"], var n => t.Format("Done_Title", n) }, lines)
+        return new ResultCard(applied.Count switch
         {
-            Restart = restart.Count, HasChanges = written.Count > 0, OffersMeasure = InGamingProfile && written.Count > 0,
+            0 => t[on.Count > 0 ? "Done_TitleNoEffect" : "Done_TitleNone"], 1 => t["Done_TitleOne"], var n => t.Format("Done_Title", n),
+        }, lines)
+        {
+            Restart = restart.Select(w => w.Id).ToList(), HasChanges = on.Count > 0, OffersMeasure = InGamingProfile && applied.Count > 0,
         };
 
         string Names(IEnumerable<TweakDefinition> tweaks) => string.Join("; ", tweaks.Select(Runner.Title));
@@ -537,17 +602,31 @@ public sealed partial class MainViewModel
         void Caution(string text) => lines.Add(new CardLine(text, SymbolRegular.Warning20, StatusIcons.BrushKey("Problem")));
     }
 
-    /// <summary>What the applied changes can be noticed in, in the words of the rows; null when none has a visible effect.</summary>
-    internal static string? NoticeText(IEnumerable<TweakDefinition> written, string lang)
+    /// <summary>The rating the checklist gave the change: its own for this profile, or that of a problem it solved.</summary>
+    private int RatingOf(TweakDefinition t, IEnumerable<Finding> solved) =>
+        solved.Where(f => f.Fix?.Id == t.Id || t.Fixes.Contains(f.Id)).Select(f => f.Impact ?? 0)
+            .Append(_state.Profiled.FirstOrDefault(p => p.Tweak.Id == t.Id)?.Impact ?? 0).Max();
+
+    /// <summary>
+    /// What the changes in effect can be noticed in, in the words of the rows; null when nothing can be promised. Only what
+    /// the evidence carries counts: a disputed effect, or one rated below 2 for the profile, is nothing somebody sees.
+    /// </summary>
+    internal static string? NoticeText(IEnumerable<(TweakDefinition Tweak, int Rating)> inEffect, string lang)
     {
-        var effects = written.SelectMany(w => w.Impact.Effect).Where(e => e is not (Effect.None or Effect.Prerequisite)).Distinct().ToList();
+        var effects = inEffect.Where(c => c.Rating >= 2 && c.Tweak.Impact.Basis != "disputed").SelectMany(c => c.Tweak.Impact.Effect)
+            .Where(e => e is not (Effect.None or Effect.Prerequisite)).Distinct().ToList();
         return effects.Count == 0 ? null : string.Join(", ", effects.Select(e => Labels.Current.Get(lang, $"effect.{e}")));
     }
 
-    private ResultCard InEffectCard(IReadOnlyList<string> ids) =>
-        new(ids.Count == 1 ? Loc.Instance["Done_InEffectOne"] : Loc.Instance.Format("Done_InEffect", ids.Count),
-            ids.Select(ResolveTweak).OfType<TweakDefinition>().Select(t => new CardLine(Runner.Title(t), SymbolRegular.CheckmarkCircle20, StatusIcons.BrushKey("Ok"))).ToList())
-        { HasChanges = true, OffersMeasure = InGamingProfile };
+    /// <summary>Null when all of them were undone since.</summary>
+    private ResultCard? InEffectCard(IReadOnlyList<string> ids)
+    {
+        var on = ids.Where(id => IsStillOn(id)).Select(ResolveTweak).OfType<TweakDefinition>().ToList();
+        return on.Count == 0 ? null
+            : new(on.Count == 1 ? Loc.Instance["Done_InEffectOne"] : Loc.Instance.Format("Done_InEffect", on.Count),
+                on.Select(t => new CardLine(Runner.Title(t), SymbolRegular.CheckmarkCircle20, StatusIcons.BrushKey("Ok"))).ToList())
+            { HasChanges = true, OffersMeasure = InGamingProfile };
+    }
 
     /// <summary>
     /// After every scan: which changes wait for a restart is kept for the next start, and the first full scan after one says
@@ -556,7 +635,7 @@ public sealed partial class MainViewModel
     private void NoteRestart()
     {
         if (!_recordsScans) return;
-        var states = _state.TweakStates.Concat(_state.DeviceStates).ToList();
+        var states = TweakStatesNow.ToList();
         var waiting = states.Where(s => s.State == TweakState.PendingRestart).Select(s => s.Tweak.Id).Distinct().Order(StringComparer.Ordinal).ToList();
         if (!_state.IsRefresh && _before is null)
         {

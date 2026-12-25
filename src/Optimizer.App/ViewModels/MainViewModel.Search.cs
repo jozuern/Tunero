@@ -141,6 +141,18 @@ public sealed partial class MainViewModel
 
     private const string TweakSection = "Tweaks_Section";
 
+    /// <summary>
+    /// Why the card of a result is not on its page: its part is missing in this PC. Null when it is there, and before the
+    /// first scan. The NVIDIA settings of all games have such a line on their own page.
+    /// </summary>
+    private string? MissingHere(SearchResult r) => r.Kind != SearchKind.Tool ? null : r.ItemId switch
+    {
+        "Health_Battery" when Profile is { IsLaptop: false } => Loc.Instance["Search_NoBatteryHere"],
+        "Quick_BiosRestart" when Tools.Bios.IsUefi == false => $"{Loc.Instance["Search_NoBiosRestartHere"]} {Tools.Bios.OpenKey}".Trim(),
+        "Games_Profile" when GamesViewModel.NvidiaCards(Profile?.Gpus).NoNvidia => Loc.Instance["Net_NoNvidiaText"],
+        _ => null,
+    };
+
     /// <summary>Goes to the result's page and shows the item: selected in the details pane, or filtered in the page's list.</summary>
     [RelayCommand]
     private void OpenSearchResult(SearchResultItem? item)
@@ -162,6 +174,11 @@ public sealed partial class MainViewModel
             return;
         }
         if (Views.PageRegistry.Named(r.Page) is not { Id: var page, Tabs: var tabs }) return;
+        if (MissingHere(r) is { } why)
+        {
+            ShowResult(why);
+            return;
+        }
         switch (r.Kind)
         {
             case SearchKind.Tweak when page == Page.Tweaks && _state.Profiled.Any(p => p.Tweak.Id == r.ItemId):
@@ -223,8 +240,8 @@ public sealed partial class MainViewModel
     /// <summary>
     /// A check from the search, where its result shows (<see cref="ScanState.PlaceOf"/>). Only a passed check needs the
     /// list of them, chosen as over the lists. A check the profile hides opens in the details pane only, as a tweak the
-    /// Expert filter hides does. The index lists every check, also those without a result on this PC (a battery check on
-    /// a desktop): the result bar says so instead of opening an empty page.
+    /// Expert filter hides does, and so does one that is not for this hardware. The index lists every check, also those
+    /// without a result on this PC (a battery check on a desktop): the result bar says so instead of opening an empty page.
     /// </summary>
     private void OpenFinding(Page page, string? id)
     {
@@ -243,6 +260,10 @@ public sealed partial class MainViewModel
                 CurrentPage = page;
                 ShownResult = Core.Findings.CheckResult.Passed;
                 SelectedItem = Listed() ?? (_state.ProfiledFindings.FirstOrDefault(f => f.Id == id) is { } passed ? ResultRow(passed) : null);
+                break;
+            case FindingPlace.NotForThisPc:
+                CurrentPage = page;
+                SelectedItem = ResultRow(_state.ProfiledFindings.First(f => f.Id == id));
                 break;
             case FindingPlace.HiddenByProfile:
                 CurrentPage = page;

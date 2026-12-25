@@ -244,15 +244,16 @@
                         </v:ItemList>
                     </StackPanel>
                     <!-- The page's one accent button, and what the result is good for beyond this PC -->
-                    <WrapPanel Margin="0,20,0,-8" Visibility="{Binding HasScore, Converter={StaticResource BoolToVisibility}}">
-                        <ui:Button Appearance="Primary" Content="{Binding PrimaryText}" Command="{Binding TakePrimaryCommand}" Margin="0,0,8,8"
+                    <WrapPanel Margin="0,20,0,-8" Visibility="{Binding HasActions, Converter={StaticResource BoolToVisibility}}">
+                        <ui:Button x:Name="PrimaryButton" Appearance="Primary" Content="{Binding PrimaryText}" Command="{Binding TakePrimaryCommand}" Margin="0,0,8,8"
                                    Visibility="{Binding PrimaryText, Converter={StaticResource NullToVisibility}}">
                             <ui:Button.Icon>
                                 <ui:SymbolIcon Symbol="{Binding PrimaryIcon}" />
                             </ui:Button.Icon>
                         </ui:Button>
                         <!-- Everything that can leave the PC from here: one command each, all in MainViewModel.Report.cs -->
-                        <ui:DropDownButton Content="{l:Tr Report_Share}" Icon="{ui:SymbolIcon Share20}" ToolTip="{l:Tr Report_ShareTip}" Margin="0,0,8,8">
+                        <ui:DropDownButton Content="{l:Tr Report_Share}" Icon="{ui:SymbolIcon Share20}" ToolTip="{l:Tr Report_ShareTip}" Margin="0,0,8,8"
+                                           Visibility="{Binding HasScore, Converter={StaticResource BoolToVisibility}}">
                             <ui:DropDownButton.Flyout>
                                 <ContextMenu>
                                     <MenuItem Header="{l:Tr Report_CopyResult}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding CopyResultCommand}" ToolTip="{l:Tr Report_HintShort}" />
@@ -600,7 +601,7 @@
                                     Visibility="{Binding IgnoredTweaksText, Converter={StaticResource NullToVisibility}}" />
                 <StackPanel Visibility="{Binding IgnoredText, Converter={StaticResource NullToVisibility}}" Margin="0,4,0,0">
                     <ui:HyperlinkButton Content="{Binding IgnoredText}" Command="{Binding ToggleIgnoredCommand}" Padding="0" />
-                    <v:ItemList ItemsSource="{Binding IgnoredItems}" ItemTemplate="{StaticResource FindingRow}" Margin="0,8,0,0"
+                    <v:ItemList x:Name="IgnoredList" ItemsSource="{Binding IgnoredItems}" ItemTemplate="{StaticResource FindingRow}" Margin="0,8,0,0"
                                 Visibility="{Binding ShowIgnored, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
             </StackPanel>

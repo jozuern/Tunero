@@ -145,7 +145,7 @@
         </StackPanel>
         <!-- One list for the group headings and the tweaks of the open groups, so only the cards in view are built. The
              tweaks are indented under their heading. -->
-        <v:ItemList Grid.Row="1" Style="{StaticResource VirtualCardList}" ItemsSource="{Binding TweakRows}" v:HeadFold.List="True">
+        <v:ItemList x:Name="TweakList" Grid.Row="1" Style="{StaticResource VirtualCardList}" ItemsSource="{Binding TweakRows}" v:HeadFold.List="True">
             <v:ItemList.ItemTemplateSelector>
                 <v:TweakListTemplateSelector>
                     <v:TweakListTemplateSelector.Group>

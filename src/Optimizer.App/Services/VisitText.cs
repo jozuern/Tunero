@@ -42,13 +42,18 @@ internal static class VisitText
 
     public static string Title(DateTimeOffset last, DateTimeOffset now) => Loc.Instance.Format("Since_Title", When(last.LocalDateTime, now.LocalDateTime));
 
-    /// <summary>The first <see cref="MaxRows"/> lines, the most important first.</summary>
+    /// <summary>The first <see cref="MaxRows"/> lines, the most important first, and always the one about a Windows update: no other notice tells of it then.</summary>
     /// <param name="findings">The results of the current scan: the lines take their titles from them.</param>
     /// <param name="shown">False for a result the window does not show (ignored, or left out by the profile): no line points to it.</param>
     /// <param name="update">What is different since the Windows update among the lines; it comes first when something is.</param>
-    public static IReadOnlyList<VisitRow> Rows(VisitComparison since, IReadOnlyList<Finding> findings, Func<Finding, bool> shown, UpdateReport? update = null) =>
-        since.Lines.OrderByDescending(l => l.Kind == VisitChange.Windows && update?.HasChanges == true)
-            .Select(l => Row(l, l.Finding is { } key ? findings.FirstOrDefault(f => ResultEntry.KeyOf(f) == key) : null, shown, update)).OfType<VisitRow>().Take(MaxRows).ToList();
+    public static IReadOnlyList<VisitRow> Rows(VisitComparison since, IReadOnlyList<Finding> findings, Func<Finding, bool> shown, UpdateReport? update = null)
+    {
+        var rows = since.Lines.OrderByDescending(l => l.Kind == VisitChange.Windows && update?.HasChanges == true)
+            .Select(l => (l.Kind, Row: Row(l, l.Finding is { } key ? findings.FirstOrDefault(f => ResultEntry.KeyOf(f) == key) : null, shown, update)))
+            .Where(r => r.Row is not null).ToList();
+        while (rows.Count > MaxRows) rows.RemoveAt(rows.FindLastIndex(r => r.Kind != VisitChange.Windows));
+        return rows.Select(r => r.Row!).ToList();
+    }
 
     /// <summary>"Windows was updated from 26200.7171 to 26200.7309. Changed since then: settings 2, new startup entries 1."</summary>
     private static VisitRow UpdateRow(VisitLine l, UpdateReport update)

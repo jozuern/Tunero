@@ -22,7 +22,10 @@ internal sealed partial class RegistryQuery
 
     private RegistryQuery(Hive? hive, string[] path, string? name) => (_hive, _path, _name) = (hive, path, name);
 
-    /// <summary>Null for a text that is no registry location: one without a backslash.</summary>
+    /// <summary>
+    /// Null for a text that is no registry location: one without a backslash, and a path that names neither a hive nor starts
+    /// with one of the first keys (a file, a folder, a task of Task Scheduler).
+    /// </summary>
     public static RegistryQuery? Parse(string query)
     {
         if (!query.Contains('\\', StringComparison.Ordinal)) return null;
@@ -31,7 +34,7 @@ internal sealed partial class RegistryQuery
         var text = root.Success ? root.Groups["path"].Value : query.Trim().Trim('"', '\'', '[', ']');
         text = Switch().Split(text)[0].Trim().Trim('\\');
         text = ControlSet().Replace(text, @"SYSTEM\CurrentControlSet\");
-        if (text.Length == 0) return null;
+        if (text.Length == 0 || !root.Success && !FirstKey().IsMatch(text)) return null;
         string? name = null;
         if (ValueName().Match(query) is { Success: true } v) name = v.Groups["quoted"].Success ? v.Groups["quoted"].Value : v.Groups["plain"].Value;
         Hive? hive = root.Groups["hive"].Value.ToUpperInvariant() switch
@@ -75,6 +78,13 @@ internal sealed partial class RegistryQuery
 
     [GeneratedRegex(@"\b(?<hive>HKEY_LOCAL_MACHINE|HKEY_CURRENT_USER|HKLM|HKCU|(?:HKEY_USERS|HKU):?\\[^\\]+):?\\(?<path>[^""'\]\r\n]*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Root();
+
+    /// <summary>
+    /// A path that starts below the hive, as some guides write it, or names one that no tweak writes to (HKEY_CLASSES_ROOT).
+    /// </summary>
+    [GeneratedRegex(@"^(?:(?:Computer\\)?HK\w+:?|SYSTEM|SOFTWARE|HARDWARE|SAM|SECURITY|Control Panel|Keyboard Layout|Environment|Console|AppEvents|Volatile Environment)(?:\\|$)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex FirstKey();
 
     /// <summary>The start of a command's switches: a path may hold a slash, but not after a space.</summary>
     [GeneratedRegex(@"\s+/\w+(?:\s|$)", RegexOptions.CultureInvariant)]

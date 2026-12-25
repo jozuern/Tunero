@@ -2386,6 +2386,7 @@ Andere Versionen: {1}</value></data>
   <data name="Tweaks_GroupWindows" xml:space="preserve"><value>In den Windows-Einstellungen ändern</value></data>
   <data name="Tweaks_GroupWindowsCount" xml:space="preserve"><value>Auf diesem PC kann Tunero sie nicht ändern: {0}</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Nicht für dieses Profil</value></data>
+  <data name="Tweaks_GroupNotListed" xml:space="preserve"><value>Die Gruppe „{0}“ steht gerade nicht in der Liste, denn ihre Tweaks stehen in anderen Gruppen, oder keiner davon passt zu diesem PC und deinem Profil.</value></data>
   <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} von {0} gesetzt</value></data>
   <data name="Tweaks_GroupBest" xml:space="preserve"><value>Stärkster noch nicht gesetzter Tweak: Wirkung {0} von 5</value></data>
   <data name="Tweaks_OpenAll" xml:space="preserve"><value>Alle aufklappen</value></data>
@@ -2703,6 +2704,8 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Search_Page" xml:space="preserve"><value>Seite</value></data>
   <data name="Search_WindowsSettings" xml:space="preserve"><value>Windows-Einstellungen</value></data>
   <data name="Search_NoResultHere" xml:space="preserve"><value>Diese Prüfung gilt nicht für diesen PC und hat hier kein Ergebnis.</value></data>
+  <data name="Search_NoBatteryHere" xml:space="preserve"><value>Den Akku zeigt Tunero nur bei einem Laptop, und dieser PC ist keiner.</value></data>
+  <data name="Search_NoBiosRestartHere" xml:space="preserve"><value>Dieser PC startet ohne UEFI, deshalb kann Windows ihn nicht direkt ins BIOS neu starten.</value></data>
   <data name="Search_OverviewHint" xml:space="preserve"><value>Das Ergebnis des Scans: was diesen PC bremst und was du ändern kannst.</value></data>
   <data name="Search_TweakGroupHint" xml:space="preserve"><value>Eine Gruppe von Tweaks auf der Seite Tweaks.</value></data>
   <data name="Intro_Text" xml:space="preserve"><value>Der Scan liest nur: Nichts ändert sich, bevor du es bestätigst, und geänderte Einstellungen lassen sich auf der Seite Änderungen rückgängig machen.</value></data>
@@ -3109,6 +3112,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Done_Title" xml:space="preserve"><value>Fertig: {0} Änderungen angewendet</value></data>
   <data name="Done_TitleOne" xml:space="preserve"><value>Fertig: 1 Änderung angewendet</value></data>
   <data name="Done_TitleNone" xml:space="preserve"><value>Es wurde keine Änderung angewendet</value></data>
+  <data name="Done_TitleNoEffect" xml:space="preserve"><value>Angewendet, aber ohne Wirkung</value></data>
   <data name="Done_Solved" xml:space="preserve"><value>Gelöst: {0}</value></data>
   <data name="Done_Left" xml:space="preserve"><value>Noch zu verbessern: {0}</value></data>
   <data name="Done_Readiness" xml:space="preserve"><value>Eignung: {0}, vorher {1}</value></data>

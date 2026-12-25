@@ -47,8 +47,11 @@ internal enum FindingPlace
     /// <summary>Under "Ignored results" on the Overview.</summary>
     Ignored,
 
-    /// <summary>Passed (or not for this hardware): listed only when the user picks "Passed" over the results.</summary>
+    /// <summary>Passed: listed only when the user picks "Passed" over the results.</summary>
     Passed,
+
+    /// <summary>Its only result says that the check is not for this hardware: in no list, but its details say why.</summary>
+    NotForThisPc,
 
     /// <summary>The scan has a result, but the active profile does not show the check.</summary>
     HiddenByProfile,
@@ -207,7 +210,8 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         var shown = ProfiledFindings.Where(f => f.Id == id).ToList();
         if (shown.Any(f => f.Kind == FindingKind.GameAccess || !IsPassed(f))) return FindingPlace.Listed;
         if (IgnoredFindings.Any(f => f.Id == id)) return FindingPlace.Ignored;
-        if (shown.Count > 0) return FindingPlace.Passed;
+        if (shown.Any(f => CheckResults.Of(f, CatalogData.Current.Guide) == CheckResult.Passed)) return FindingPlace.Passed;
+        if (shown.Count > 0) return FindingPlace.NotForThisPc;
         return Findings.Any(f => f.Id == id) ? FindingPlace.HiddenByProfile : FindingPlace.NoResult;
     }
 

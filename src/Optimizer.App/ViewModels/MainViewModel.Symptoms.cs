@@ -74,10 +74,12 @@ public sealed partial class MainViewModel
 
         // Every profile's results: who picks "Games stutter" wants them in the office profile too. Not what the user ignores.
         var all = IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()).ToLookup(f => f.Id);
-        var results = steps.Where(s => s.Kind == SymptomStepKind.Check).SelectMany(s => all[s.Id]).ToList();
-        var open = results.Where(f => f.Status is FindingStatus.Problem or FindingStatus.Info).OrderBy(f => f.Status == FindingStatus.Problem ? 0 : 1).Select(Row).ToList();
-        var passed = Names(FindingStatus.Ok);
-        var unread = Names(FindingStatus.Unknown);
+        // Counted as in the lists above it. A check that is not for this hardware checked nothing.
+        var results = steps.Where(s => s.Kind == SymptomStepKind.Check).SelectMany(s => all[s.Id])
+            .Select(f => (Finding: f, Result: CheckResults.Of(f, CatalogData.Current.Guide))).Where(r => r.Result is not null).ToList();
+        var open = results.Where(r => r.Result is CheckResult.Problem or CheckResult.Note).OrderBy(r => r.Result == CheckResult.Problem ? 0 : 1).Select(r => Row(r.Finding)).ToList();
+        var passed = Names(CheckResult.Passed);
+        var unread = Names(CheckResult.Unread);
         return new SymptomCard(symptom.Sentence[lang],
             Profile is null || results.Count == 0 ? null : open.Count switch
             {
@@ -96,7 +98,7 @@ public sealed partial class MainViewModel
         FindingItemViewModel Row(Finding f) => Findings.FirstOrDefault(r => r.Key == FindingItemViewModel.KeyOf(f))
             ?? new FindingItemViewModel(f, lang, FixFor(f), _state.Usage.Goal, _stepFacts);
 
-        List<string> Names(FindingStatus status) => results.Where(f => f.Status == status).Select(f => Row(f).Title).Distinct().ToList();
+        List<string> Names(CheckResult result) => results.Where(r => r.Result == result).Select(r => Row(r.Finding).Title).Distinct().ToList();
     }
 
     /// <summary>A step that is not a check; null where it has nothing to offer on this PC (a tweak that is on already or does not fit).</summary>

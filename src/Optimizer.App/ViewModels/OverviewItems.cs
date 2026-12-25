@@ -61,9 +61,9 @@ public sealed record CardLine(string Text, SymbolRegular Icon, string BrushKey)
 /// <summary>What the last confirmed changes came to, until the user closes it.</summary>
 public sealed record ResultCard(string Title, IReadOnlyList<CardLine> Lines)
 {
-    /// <summary>Changes that wait for a restart: the card has the button for it, and the notice above stays away.</summary>
-    public int Restart { get; init; }
-    public bool OffersRestart => Restart > 0;
+    /// <summary>Ids of the changes that wait for a restart: the card has the button for it, and the notice above stays away for them.</summary>
+    public IReadOnlyList<string> Restart { get; init; } = [];
+    public bool OffersRestart => Restart.Count > 0;
 
     /// <summary>Something was applied, so there is something to see on Changes.</summary>
     public bool HasChanges { get; init; }

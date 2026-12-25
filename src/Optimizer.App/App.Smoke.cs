@@ -135,7 +135,7 @@ public partial class App
         await StepAsync("pages read in the background", () => preload);
         await StepAsync("pages built ahead", () => window.BuildPagesAheadAsync(Settled));
         await SmokePagesAsync(vm, window);
-        await SmokeSearchAsync(vm);
+        await SmokeSearchAsync(vm, window);
         await SmokeDialogsAsync(vm, window, services);
         await SmokeNoticesAsync(vm, window);
 
@@ -361,7 +361,7 @@ public partial class App
     }
 
     /// <summary>The results popup for a few words, and the way from one result of each kind to its page.</summary>
-    private async Task SmokeSearchAsync(MainViewModel vm)
+    private async Task SmokeSearchAsync(MainViewModel vm, MainWindow window)
     {
         var opened = new HashSet<(SearchKind, string)>();
         foreach (var words in new[] { "defender", "game", "driver", "update", "dns", "leistung", "profil", "treibr", "no such thing at all" })
@@ -381,6 +381,15 @@ public partial class App
                     vm.SelectedItem = null;
                 });
         }
+        // The group is far down the list, and the list builds only the rows in view.
+        foreach (var group in new[] { "privacy", "desktop" })
+            await StepAsync($"search, the tweak group {group} comes into view", async () =>
+            {
+                vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Page, nameof(Page.Tweaks), $"Tweaks_Section{char.ToUpperInvariant(group[0])}{group[1..]}", "", "", 1, null), ""));
+                await Settled();
+                var heading = Descendants<ClickCard>(window).FirstOrDefault(c => c is { IsVisible: true, DataContext: TweakGroupRow row } && row.Key == group);
+                if (heading is null || !heading.IsFocused) _smoke!.Error($"the heading is {(heading is null ? "not in view" : "without the focus")}");
+            });
         vm.GlobalSearch = "";
         vm.TweakSearch = "";
         vm.SearchResultsOpen = false;

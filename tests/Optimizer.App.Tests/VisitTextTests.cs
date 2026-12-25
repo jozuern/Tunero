@@ -107,6 +107,20 @@ public sealed class VisitTextTests : IDisposable
     public void SixLinesAreTheMost() =>
         Assert.Equal(VisitText.MaxRows, Rows([], true, Enumerable.Range(0, 9).Select(i => new VisitLine(VisitChange.GraphicsDriver) { Name = $"{i}", From = "1", To = "2" }).ToArray()).Count);
 
+    /// <summary>The notice about a Windows update stays away while the lines name it, so its line does not give its place to another one.</summary>
+    [Fact]
+    public void TheWindowsUpdateIsAmongTheSix()
+    {
+        Loc.Instance.SetLanguage("en");
+        var lines = Enumerable.Range(0, 7).Select(i => new VisitLine(VisitChange.GraphicsDriver) { Name = $"{i}", From = "1", To = "2" })
+            .Append(new VisitLine(VisitChange.Windows) { From = "26200.7171", To = "26300.1" }).ToArray();
+        var rows = Rows([], true, lines);
+        Assert.Equal(VisitText.MaxRows, rows.Count);
+        // The most important of the others stay, in their order.
+        Assert.Contains("4", rows[4].Text, StringComparison.Ordinal);
+        Assert.Equal("Windows: now 26300.1, before 26200.7171.", rows[^1].Text);
+    }
+
     /// <summary>
     /// After a Windows update one line says what is different since: counted, first when something is, and "since", never "by".
     /// A Windows that was set back is no update.

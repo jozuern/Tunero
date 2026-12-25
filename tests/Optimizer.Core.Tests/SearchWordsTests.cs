@@ -144,11 +144,45 @@ public class SearchWordsTests
     // The other hive is another value.
     [InlineData(@"HKLM\Control Panel\Mouse\MouseSpeed", SearchMatch.UnknownRegistryValue)]
     [InlineData(@"HKCU\Control Panel\Desktop\WallPaper", SearchMatch.UnknownRegistryValue)]
+    // Without a hive the first key says that it is one; a hive that no tweak writes to is one too.
+    [InlineData(@"SOFTWARE\Example\Nobody", SearchMatch.UnknownRegistryValue)]
+    [InlineData(@"HKCR\.txt\ShellNew", SearchMatch.UnknownRegistryValue)]
+    [InlineData(@"Computer\HKEY_CLASSES_ROOT\.txt", SearchMatch.UnknownRegistryValue)]
     public void ARegistryLocationIsReadAsGuidesWriteIt(string typed, SearchMatch match)
     {
         var answer = Engine(Mouse).Find(typed);
         Assert.Equal(match, answer.Match);
         Assert.Equal(match == SearchMatch.UnknownRegistryValue ? 0 : 1, answer.Results.Count);
+    }
+
+    /// <summary>"Tunero does not change this registry value" was the answer to every text with a backslash, a folder's path too.</summary>
+    [Theory]
+    [InlineData(@"C:\Program Files\Example\Example.exe")]
+    [InlineData(@"\\server\share")]
+    [InlineData(@"%AppData%\Example")]
+    [InlineData(@"\Microsoft\Windows\Example\Task")]
+    public void AnotherPathIsNoRegistryValue(string typed) => Assert.Equal((SearchMatch.None, 0), (Engine(Mouse).Find(typed).Match, Engine(Mouse).Find(typed).Results.Count));
+
+    /// <summary>What such a path names is found by its words, as before.</summary>
+    [Fact]
+    public void AProgramIsFoundByItsPath() =>
+        Assert.Equal("Example", Assert.Single(Engine(Item("Example", @"C:\Program Files\Example\Example.exe"), Mouse).Search(@"C:\Program Files\Example\Example.exe")).ItemId);
+
+    /// <summary>A task's path as Task Scheduler shows it leads to the tweak that turns the task off, and to the task.</summary>
+    [Fact]
+    public void ATaskPathFindsTheTaskAndItsTweak()
+    {
+        var engine = Catalog("en");
+        var tasks = TweakCatalog.Current.Visible.SelectMany(t => t.Actions.OfType<ScheduledTaskAction>().Select(a => (Tweak: t.Id, a.Path))).ToList();
+        Assert.True(tasks.Count > 5, $"only {tasks.Count} tasks");
+        // Its tweak is found also before the list of tasks was read.
+        Assert.All(tasks, t => Assert.Equal([t.Tweak], engine.Search(t.Path).Select(h => h.ItemId)));
+        engine.UpdateRuntime(SearchKind.ScheduledTask, tasks.Select(t => new SearchItem(SearchKind.ScheduledTask, "Services", t.Path, t.Path.TrimStart('\\'), "", [t.Path])));
+        foreach (var (tweak, path) in tasks)
+            foreach (var typed in new[] { path, path.TrimStart('\\'), $"\"{path.ToUpperInvariant()}\"" })
+                Assert.Equal([tweak, path], engine.Search(typed).Select(h => h.ItemId));
+        // The folder alone lists its tasks.
+        Assert.Equal(2, engine.Search(@"\Microsoft\Windows\Customer Experience Improvement Program").Count);
     }
 
     /// <summary>A value no tweak writes can still have a reason: its name leads there.</summary>

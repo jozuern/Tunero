@@ -433,7 +433,7 @@ public sealed partial class MainViewModel
         await _state.ScanAsync(reuseSlowParts: true);
         // Without the new results the card still says what was applied.
         if (ScanFailed && _before is not null) BuildResultCard();
-        if (afterChange && CardShows && !ResultOpen) OverviewWanted?.Invoke(this, OverviewPlace.Result);
+        if (afterChange && !ResultOpen) ShowCard();
         if (ScanFailed) return;
         // A full scan asked for meanwhile has said its own end.
         var solved = _state is { IsRefresh: true, Solved: { Count: > 0 } gone }

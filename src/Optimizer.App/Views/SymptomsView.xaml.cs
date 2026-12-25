@@ -11,6 +11,8 @@ public partial class SymptomsView : UserControl
     public SymptomsView()
     {
         InitializeComponent();
+        // Both lists are built again with every scan, also while the same symptom stays chosen.
+        foreach (var list in new ItemsControl[] { ResultList, StepList }) RowFocus.Keep(list, () => Choice.Focus());
         DataContextChanged += (_, e) =>
         {
             if (e.OldValue is MainViewModel old) old.SymptomWanted -= OnWanted;

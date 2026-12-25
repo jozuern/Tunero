@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using Optimizer.App.ViewModels;
 
@@ -10,7 +11,7 @@ public partial class OverviewPage : UserControl
     public OverviewPage()
     {
         InitializeComponent();
-        foreach (var list in new ItemsControl[] { PlanList, ExcludedList, OwnStepsList, AgainstList }) RowFocus.Keep(list, Next);
+        foreach (var list in new ItemsControl[] { FilteredList, PlanList, ExcludedList, OwnStepsList, AgainstList, NotesList, UnreadList, IgnoredList }) RowFocus.Keep(list, Next);
         // An info bar that was answered is gone: on to the sentence below the bars, not to a button of another one.
         RowFocus.Keep(BannerList, Next, sameOnly: true);
         DataContextChanged += (_, e) =>
@@ -23,6 +24,8 @@ public partial class OverviewPage : UserControl
     /// <summary>Another page, the search or a finished change leads to a part of the page: it comes into view and takes the focus.</summary>
     private void OnWanted(object? sender, OverviewPlace place) => Dispatcher.BeginInvoke(() =>
     {
+        // The result of a change comes seconds after it: who types or works elsewhere by then stays there.
+        if (place == OverviewPlace.Result && !RowFocus.IsFree(Keyboard.FocusedElement, this, PrimaryButton)) return;
         FrameworkElement target = place switch
         {
             OverviewPlace.Profile => ProfilePicker,

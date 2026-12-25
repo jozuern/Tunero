@@ -130,6 +130,9 @@ internal static class RowFocus
     private static bool Orphaned(IInputElement? focus, DependencyObject? element) =>
         focus is not DependencyObject now || now is UIElement { IsVisible: false } || element is not null && !ReferenceEquals(now, element) && IsWithin(element, now);
 
+    /// <summary>The focus can go to a part of <paramref name="page"/> without taking it from somebody: it is nowhere, or still on what they pressed for it.</summary>
+    internal static bool IsFree(IInputElement? focus, DependencyObject page, UIElement pressed) => ReferenceEquals(focus, pressed) || Orphaned(focus, page);
+
     /// <summary>Scrolls to the row (the list creates only the rows in view) and focuses its control of the type, else its first one.</summary>
     private static void FocusRow(ItemsControl list, int index, Mark? mark)
     {
@@ -152,6 +155,13 @@ internal static class RowFocus
         if (list.Items.IndexOf(item) is >= 0 and var index) FocusRow(list, index, null);
     }
 
+    /// <summary>The same for a heading: it goes to the top of the list, with what is under it in view.</summary>
+    public static void ShowAtTop(ItemsControl list, object item)
+    {
+        Show(list, item);
+        if (list.ItemContainerGenerator.ContainerFromItem(item) is FrameworkElement row) row.BringIntoView(new Rect(0, 0, row.ActualWidth, list.ActualHeight));
+    }
+
     private static VirtualizingPanel? Panel(DependencyObject root)
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
@@ -162,12 +172,13 @@ internal static class RowFocus
         return null;
     }
 
-    /// <summary>The key of a row's data: the details pane's items, the lines of the Overview's checklist and of what works against the profile, the groups of the Tweaks page, services, startup entries and tasks, and the power settings.</summary>
+    /// <summary>The key of a row's data: the details pane's items, the lines of the Overview's checklist, of what works against the profile and of a symptom, the groups of the Tweaks page, services, startup entries and tasks, and the power settings.</summary>
     public static string? KeyOf(object? data) => data switch
     {
         InspectorItem i => i.Key,
         RecommendationLine { Tweak: { } t } => "plan:" + t.Id,
         AgainstLine a => "against:" + a.TweakId,
+        SymptomStepRow s => "symptom:" + s.Title,
         TweakGroupRow g => "group:" + g.Key,
         ServiceRowVm s => "service:" + s.Name,
         StartupRow r => "startup:" + r.Entry.Key,

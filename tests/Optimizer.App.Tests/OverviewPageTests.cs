@@ -1,4 +1,6 @@
+using System.IO;
 using System.Windows;
+using System.Xml.Linq;
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
 using Optimizer.App.Views;
@@ -10,6 +12,8 @@ using Optimizer.Core.Hardware;
 using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Search;
+using Optimizer.Core.Tests;
+using Optimizer.Core.Tools;
 using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.Tests;
@@ -126,6 +130,69 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Single(Vm.OwnSteps);
     });
 
+    /// <summary>
+    /// Who closes the introduction after an update sees the news at once. It said that pages had moved until the next scan,
+    /// and then showed the news, which say the same.
+    /// </summary>
+    [Fact]
+    public void TheNewsFollowTheIntroduction() => SingleThread.Run(async () =>
+    {
+        Vm.RunningVersion = Newest;
+        (_window.Settings.IntroSeen, _window.Settings.MovedPagesSeen) = (false, false);
+        await Vm.ScanAsync();
+        Assert.Null(Vm.News);
+        Vm.DismissIntroCommand.Execute(null);
+        Assert.NotNull(Vm.News);
+        Assert.DoesNotContain(Vm.Banners, b => b.Text == Loc.Instance["Moved_Text"]);
+    });
+
+    /// <summary>"Scan again" on the card stood in a part that only a result shows, so after a failed first scan nobody saw it.</summary>
+    [Fact]
+    public void TheButtonShowsWithoutAResult() => SingleThread.Run(async () =>
+    {
+        var button = View("OverviewPage").Descendants().Single(e => (string?)e.Attribute("Command") == "{Binding TakePrimaryCommand}");
+        var conditions = button.Ancestors().Select(e => (string?)e.Attribute("Visibility")).OfType<string>().ToList();
+        Assert.Contains(conditions, c => c.Contains(nameof(Vm.HasActions), StringComparison.Ordinal));
+        Assert.DoesNotContain(conditions, c => c.Contains(nameof(Vm.HasScore), StringComparison.Ordinal));
+
+        Scan.Fails = run => run == 1;
+        OnlyOpen();
+        Scan.Findings = _ => [TrimOn];
+        Assert.False(Vm.HasActions);
+        await Vm.ScanAsync();
+        Assert.Equal((true, false), (Vm.HasActions, Vm.HasScore));
+        // Nothing to do, but a result to share.
+        await Vm.ScanAsync();
+        Assert.Equal((true, null), (Vm.HasActions, Vm.PrimaryText));
+    });
+
+    /// <summary>
+    /// With its fix ignored a problem stood under "You change this yourself" with a button that let Tunero change it. The row
+    /// shows how to do it by hand until the fix is no longer ignored.
+    /// </summary>
+    [Fact]
+    public void AnIgnoredFixIsNotOfferedOnTheRow() => SingleThread.Run(async () =>
+    {
+        OnlyOpen();
+        Scan.Findings = _ => [TrimOff];
+        await Vm.ScanAsync();
+        Assert.Equal((1, 0), (Vm.Recommendations.Count, Vm.OwnSteps.Count));
+        Assert.NotNull(Vm.Findings.Single().Fix);
+
+        Vm.IgnoreTweakCommand.Execute(Trim);
+        await _window.Settled();
+        Assert.Equal((Loc.Instance["Dash_VerdictOneSelf"], 0), (Vm.VerdictShown, Vm.Recommendations.Count));
+        var row = Vm.OwnSteps.Single();
+        Assert.Null(row.Fix);
+        Assert.Equal((Loc.Instance["Step_ShowSteps"], true), (row.RowActionText, row.NextStep is not null));
+        await Vm.RunRowActionCommand.ExecuteAsync(row);
+        Assert.Empty(_window.App.Dialogs.ConfirmApplyRequests);
+        Assert.Same(row, Vm.SelectedItem);
+
+        await Vm.StopIgnoringCommand.ExecuteAsync(Vm.Tweaks.Single(t => t.Tweak.Id == Trim));
+        Assert.NotNull(Vm.Findings.Single().Fix);
+    });
+
     // The counts
 
     [Fact]
@@ -212,7 +279,7 @@ public sealed class OverviewPageTests : IDisposable
         await Vm.ScanAsync();
         Vm.PreviewOverview("restart");
         var card = Vm.ResultCard!;
-        Assert.Equal(("Done: 3 changes applied", 1, true), (card.Title, card.Restart, card.OffersRestart));
+        Assert.Equal(("Done: 3 changes applied", 1, true), (card.Title, card.Restart.Count, card.OffersRestart));
         var restart = Assert.Single(card.Lines, l => l.Text.StartsWith("Take effect after a restart: ", StringComparison.Ordinal));
         Assert.True(card.Lines.ToList().IndexOf(restart) < card.Lines.Count - 1);
         Assert.Contains("0x80070005", Assert.Single(card.Lines, l => l.BrushKey == StatusIcons.BrushKey("Problem")).Text, StringComparison.Ordinal);
@@ -263,15 +330,197 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Null(Vm.ResultCard);
     });
 
-    /// <summary>Only what a tweak is rated for is named, in the words of the rows.</summary>
+    private const string LongPaths = "system.longPaths", NumLock = "personalize.numLockAtSignIn";
+
+    /// <summary>A PC with two tweaks that need a restart, scanned, with the Overview open.</summary>
+    private static async Task<WindowFixture> WithRestartTweaksAsync()
+    {
+        var window = new WindowFixture(Mouse, LongPaths, NumLock);
+        await window.Vm.ScanAsync();
+        window.Vm.CurrentPage = Page.Overview;
+        return window;
+    }
+
+    private static async Task ApplyAsync(WindowFixture window, params TweakDefinition[] tweaks)
+    {
+        await window.Vm.Runner.ApplyBatchAsync(tweaks, "title", "summary");
+        await window.Settled();
+    }
+
+    private static TweakDefinition Known(string id) => TweakCatalog.Current.Get(id)!;
+
+    private static bool AsksForRestart(MainViewModel vm) => vm.Banners.Any(b => b.ActionText == Loc.Instance["Restart_Now"]);
+
+    /// <summary>The card said "Done: 2 changes applied" and offered the restart for them after both had been undone.</summary>
+    [Fact]
+    public void AnUndoneChangeLeavesTheCard() => SingleThread.Run(async () =>
+    {
+        using var window = await WithRestartTweaksAsync();
+        var vm = window.Vm;
+        await ApplyAsync(window, Known(LongPaths), Known(Mouse));
+        Assert.Equal(("Done: 2 changes applied", true), (vm.ResultCard!.Title, vm.ResultCard.OffersRestart));
+        Assert.False(AsksForRestart(vm));
+
+        await vm.Runner.UndoAsync(Known(LongPaths));
+        await window.Settled();
+        Assert.Equal(("Done: 1 change applied", false), (vm.ResultCard!.Title, vm.ResultCard.OffersRestart));
+        Assert.DoesNotContain(vm.ResultCard.Lines, l => l.Text.Contains(FindingTitle(LongPaths), StringComparison.Ordinal));
+
+        await vm.Runner.UndoAllAsync();
+        await window.Settled();
+        Assert.Null(vm.ResultCard);
+        // Turned on again on another page it is no result of the Overview.
+        vm.CurrentPage = Page.Tweaks;
+        await vm.Runner.ApplyAsync(Known(Mouse));
+        await window.Settled();
+        Assert.Null(vm.ResultCard);
+
+        string FindingTitle(string id) => vm.Runner.Title(Known(id));
+    });
+
+    /// <summary>The notice went by the number of changes that wait, so one that the card does not name was hidden by another.</summary>
+    [Fact]
+    public void TheCardHidesOnlyTheRestartItNames() => SingleThread.Run(async () =>
+    {
+        using var window = await WithRestartTweaksAsync();
+        var (vm, store) = (window.Vm, window.App.Services.Store);
+        await ApplyAsync(window, Known(NumLock));
+        // Windows restarted since: undoing it waits for the next restart.
+        var backup = store.Get(NumLock)!;
+        backup.PendingRestartSince = null;
+        store.Save(backup);
+        // A change that no list of tweaks shows, like a service.
+        var service = OnValue("service", restart: true, 1);
+        await ApplyAsync(window, service);
+        Assert.Equal([service.Id], vm.ResultCard!.Restart);
+        Assert.False(AsksForRestart(vm));
+
+        await vm.Runner.UndoAsync(Known(NumLock));
+        await window.Settled();
+        Assert.Equal(TweakState.UndoPendingRestart, window.App.Services.Engine.DetectState(Known(NumLock), window.Scan.BaseFacts));
+        Assert.True(vm.ResultCard is { OffersRestart: true });
+        Assert.True(AsksForRestart(vm));
+    });
+
+    /// <summary>"Your 2 changes are now in effect" went on naming one that was undone a minute later.</summary>
+    [Fact]
+    public void AnUndoneChangeIsNoLongerInEffect() => SingleThread.Run(async () =>
+    {
+        var detect = Scan.Detect!;
+        var on = new HashSet<string> { GameMode, Mouse };
+        Scan.Detect = facts => detect(facts).Select(s => on.Contains(s.Tweak.Id) ? s with { State = TweakState.Applied, HasBackup = true } : s).ToList();
+        _window.Settings.AwaitingRestart = [GameMode, Mouse];
+        await Vm.ScanAsync();
+        Assert.Equal("Your 2 changes are now in effect.", Vm.ResultCard!.Title);
+        on.Remove(Mouse);
+        await Vm.ScanAsync();
+        Assert.Equal(("Your change is now in effect.", 1), (Vm.ResultCard!.Title, Vm.ResultCard.Lines.Count));
+        on.Clear();
+        await Vm.ScanAsync();
+        Assert.Null(Vm.ResultCard);
+    });
+
+    /// <summary>One value written twice: after the change Windows holds another one than the first action wrote.</summary>
+    private static TweakDefinition Ineffective(string name) => OnValue(name, restart: false, 1, 2);
+
+    private static TweakDefinition OnValue(string name, bool restart, params int[] values) => new()
+    {
+        Id = "test." + name, Docs = "test." + name, Category = "Test", Hidden = true, Risk = Risk.Safe, Restart = restart,
+        Impact = new ImpactInfo { Gaming = 3, Basis = "measured", Effect = [Effect.Fps] },
+        Actions = [.. values.Select(value => new RegistryAction
+            { Hive = Hive.Machine, Path = @"SOFTWARE\TuneroTest\Overview", Name = name, Kind = "dword", Value = System.Text.Json.JsonSerializer.SerializeToElement(value) })],
+    };
+
+    /// <summary>A change that Windows does not use was counted as done, and nothing on the card said so.</summary>
+    [Fact]
+    public void AChangeWithoutEffectIsNotCountedAsDone() => SingleThread.Run(async () =>
+    {
+        using var window = await WithRestartTweaksAsync();
+        var vm = window.Vm;
+        await ApplyAsync(window, Known(Mouse), Ineffective("ignored"));
+        var card = vm.ResultCard!;
+        Assert.Equal("Done: 1 change applied", card.Title);
+        Assert.Equal(Loc.Instance.Format("Result_Ineffective", "test.ignored"), Assert.Single(card.Lines, l => l.BrushKey == StatusIcons.BrushKey("Problem")).Text);
+        Assert.DoesNotContain(card.Lines, l => l.Text.StartsWith("You can notice it in", StringComparison.Ordinal));
+
+        await ApplyAsync(window, Ineffective("alone"));
+        Assert.Equal((Loc.Instance["Done_TitleNoEffect"], true, false), (vm.ResultCard!.Title, vm.ResultCard.HasChanges, vm.ResultCard.OffersMeasure));
+    });
+
+    /// <summary>What the user solves by hand an hour later is not what the changes came to.</summary>
+    [Fact]
+    public void OnlyTheFirstScanAfterAChangeCounts() => SingleThread.Run(async () =>
+    {
+        Scan.Findings = run => run switch { 1 => [TrimOff, LowSpace, Memory], 2 => [TrimOn, LowSpace, Memory], 3 => [TrimOn, LowSpace], _ => [TrimOff, LowSpace] };
+        await Vm.ScanAsync();
+        Vm.CurrentPage = Page.Overview;
+        await Vm.TakePrimaryCommand.ExecuteAsync(null);
+        await _window.Settled();
+        Assert.Equal(2, Scan.Runs);
+        Assert.Equal($"Solved: {Title(TrimOff)}", Vm.ResultCard!.Lines[0].Text);
+        Assert.StartsWith($"Readiness: {Vm.Score}, before ", Vm.ResultCard.Lines[1].Text, StringComparison.Ordinal);
+
+        await Vm.ScanAsync();
+        Assert.Equal($"Solved: {Title(TrimOff)}", Vm.ResultCard!.Lines[0].Text);
+        // The number above has moved on for another reason: the card does not name an older one beside it.
+        Assert.DoesNotContain(Vm.ResultCard.Lines, l => l.Text.StartsWith("Readiness: ", StringComparison.Ordinal));
+
+        // The problem is back: it is not solved.
+        await Vm.ScanAsync();
+        Assert.DoesNotContain(Vm.ResultCard!.Lines, l => l.Text.StartsWith("Solved: ", StringComparison.Ordinal));
+    });
+
+    /// <summary>The card named a problem that the page of this profile never showed.</summary>
+    [Fact]
+    public void WhatTheProfileHidesIsNotSolvedOnTheCard() => SingleThread.Run(async () =>
+    {
+        _window.Settings.Profile = "office";
+        var hidden = Result("F10.x3d");
+        Scan.Findings = run => run == 1 ? [hidden, TrimOff] : [TrimOn];
+        await Vm.ScanAsync();
+        Assert.DoesNotContain(Vm.OwnSteps, r => r.Finding.Id == hidden.Id);
+        Vm.CurrentPage = Page.Overview;
+        await ApplyAsync(_window, Known(Trim), Known(Mouse));
+        Assert.Equal($"Solved: {Title(TrimOff)}", Vm.ResultCard!.Lines[0].Text);
+    });
+
+    private static string? Notice(string id, int rating) => MainViewModel.NoticeText([(Known(id), rating)], "en");
+
+    /// <summary>
+    /// Only an effect that the evidence carries is promised: rated at least 2 here and not disputed. "You can notice it in: FPS"
+    /// stood there for three tweaks whose own pages call the effect disputed.
+    /// </summary>
     [Fact]
     public void WhatCanBeNoticedComesFromTheCatalog()
     {
-        var tweaks = TweakCatalog.Current.Visible;
-        Assert.Null(MainViewModel.NoticeText(tweaks.Where(t => t.Impact.Effect.All(e => e is Effect.None or Effect.Prerequisite)), "en"));
-        var text = MainViewModel.NoticeText([TweakCatalog.Current.Get(Trim)!], "en")!;
-        Assert.Contains(Labels.Current.Get("en", $"effect.{Effect.Stutter}"), text, StringComparison.Ordinal);
+        var known = TweakCatalog.Current.Visible;
+        foreach (var id in new[] { "memory.sysmainOff", "network.nagleOff", "background.backgroundAppsOff" })
+        {
+            Assert.Equal("disputed", Known(id).Impact.Basis);
+            Assert.Null(Notice(id, 5));
+        }
+        Assert.All(known.Where(t => t.Impact.Effect.All(e => e is Effect.None or Effect.Prerequisite)), t => Assert.Null(Notice(t.Id, 5)));
+        Assert.Null(Notice(Trim, 1));
+        Assert.Equal(Labels.Current.Get("en", $"effect.{Effect.Stutter}"), Notice(Trim, 2));
+        // One that is rated for it does not lend its rating to another.
+        Assert.Equal(Notice(Trim, 2), MainViewModel.NoticeText([(Known(Trim), 2), (Known(Mouse), 1), (Known("network.nagleOff"), 0)], "en"));
     }
+
+    /// <summary>Game Mode and the mouse are rated 1 here: nothing to promise. A solved problem counts with its own rating, as in the checklist.</summary>
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    public void TheCardPromisesOnlyWhatCounts(int impact, bool says) => SingleThread.Run(async () =>
+    {
+        Scan.Findings = run => run == 1 ? [TrimOff with { Impact = impact }] : [TrimOn];
+        await Vm.ScanAsync();
+        Vm.CurrentPage = Page.Overview;
+        await Vm.TakePrimaryCommand.ExecuteAsync(null);
+        await _window.Settled();
+        Assert.Equal("Done: 3 changes applied", Vm.ResultCard!.Title);
+        Assert.Equal(says ? [$"You can notice it in: {Notice(Trim, 2)}"] : Array.Empty<string>(),
+            Vm.ResultCard.Lines.Select(l => l.Text).Where(l => l.StartsWith("You can notice it in", StringComparison.Ordinal)));
+    });
 
     // What is new
 
@@ -370,6 +619,89 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Equal("against:x", RowFocus.KeyOf(new AgainstLine("x", "", "", true)));
     });
 
+    // The keyboard focus
+
+    private static XDocument View(string name) => XDocument.Load(Path.Combine(RepoPaths.App, "Views", name + ".xaml"));
+
+    /// <summary>What a list bound to <paramref name="binding"/> shows ("{Binding Symptom.Results}").</summary>
+    private static Type? RowOf(string? binding)
+    {
+        var type = typeof(MainViewModel);
+        foreach (var part in (binding ?? "").Replace("{Binding ", "", StringComparison.Ordinal).TrimEnd('}').Split('.')) type = type?.GetProperty(part)?.PropertyType;
+        return type?.GetGenericArguments().FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Every rebuild makes new rows, and four lists of the page lost the focus with the old ones: the next Tab started at the
+    /// top of the window.
+    /// </summary>
+    [Theory]
+    [InlineData("OverviewPage", 8)]
+    [InlineData("SymptomsView", 2)]
+    public void EveryListOfRowsKeepsTheFocus(string view, int count)
+    {
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var lists = View(view).Descendants().Where(e => e.Name.LocalName == nameof(ItemList) && RowOf((string?)e.Attribute("ItemsSource")) is { } row
+            && (row.IsSubclassOf(typeof(InspectorItem)) || row == typeof(RecommendationLine) || row == typeof(AgainstLine) || row == typeof(SymptomStepRow))).ToList();
+        Assert.Equal(count, lists.Count);
+        var kept = string.Concat(File.ReadLines(Path.Combine(RepoPaths.App, "Views", view + ".xaml.cs")).Where(l => l.Contains("RowFocus.Keep(", StringComparison.Ordinal)));
+        Assert.All(lists, l => Assert.Matches($@"\b{(string?)l.Attribute(x + "Name") ?? "a name"}\b", kept));
+        Assert.Equal("symptom:Services", RowFocus.KeyOf(new SymptomStepRow(Wpf.Ui.Controls.SymbolRegular.Apps24, "Services", null, null!)));
+    }
+
+    /// <summary>
+    /// The card takes the focus once for the change that made it. After a change that failed it was asked for twice, and again
+    /// after every later change.
+    /// </summary>
+    [Fact]
+    public void TheCardIsShownOncePerChange() => SingleThread.Run(async () =>
+    {
+        using var window = await WithRestartTweaksAsync();
+        var (vm, services, shown) = (window.Vm, window.App.Pc.Services, 0);
+        vm.OverviewWanted += (_, place) => shown += place == OverviewPlace.Result ? 1 : 0;
+        services.Start["Example"] = ServiceStart.Manual;
+        services.FailOnWrite.Add("Example");
+        await ApplyAsync(window, new TweakDefinition
+        {
+            Id = "test.fails", Docs = "test.fails", Category = "Test", Hidden = true, Risk = Risk.Safe,
+            Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] }, Actions = [new ServiceAction { Name = "Example", StartType = ServiceStart.Disabled }],
+        });
+        Assert.Equal((Loc.Instance["Done_TitleNone"], 1), (vm.ResultCard!.Title, shown));
+
+        await ApplyAsync(window, Known(Mouse));
+        Assert.Equal(("Done: 1 change applied", 2), (vm.ResultCard!.Title, shown));
+
+        // The card is still open after a change made on another page, and its bar was closed at once.
+        var closed = false;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(vm.ResultOpen) || !vm.ResultOpen || closed) return;
+            closed = true;
+            vm.ResultOpen = false;
+        };
+        await vm.Runner.ApplyAsync(Known(LongPaths));
+        await window.Settled();
+        Assert.Equal((true, true, 2), (closed, vm.ResultCard is not null, shown));
+    });
+
+    /// <summary>The background CPU sample comes a few seconds after a scan and builds the result rows again: the window has to know it, to put the focus back.</summary>
+    [Fact]
+    public void TheWindowKnowsWhenTheSampleBuildsTheRows() => SingleThread.Run(async () =>
+    {
+        var sample = new TaskCompletionSource<IReadOnlyList<ProcessCpu>>();
+        Scan.Sample = run => run == 1 ? sample.Task : null;
+        Scan.Findings = _ => [Memory];
+        await Vm.ScanAsync();
+        var row = Vm.OwnSteps.Single();
+        var steps = new List<string>();
+        Vm.Rebuilding += (_, _) => steps.Add(ReferenceEquals(row, Vm.OwnSteps.Single()) ? "before" : "too late");
+        Vm.Rebuilt += (_, _) => steps.Add(ReferenceEquals(row, Vm.OwnSteps.Single()) ? "too early" : "after");
+        sample.SetResult([]);
+        await SingleThread.Until(() => !ReferenceEquals(row, Vm.OwnSteps.SingleOrDefault()), "the sample");
+        await Task.Delay(1);
+        Assert.Equal(["before", "after"], steps);
+    });
+
     // The four numbers
 
     [Fact]
@@ -396,6 +728,27 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Equal(0.75, read[0].Share);
         Assert.StartsWith("Free on C: ", read[0].Spoken, StringComparison.Ordinal);
         Assert.Equal("Free on C: not readable", unread[0].Spoken);
+    }
+
+    /// <summary>
+    /// The tile says what the check beside it says: a PC turned off once with the power button held down is the user's own
+    /// doing and passes there. From the second time on the check calls it a problem, and the tile counts it.
+    /// </summary>
+    [Fact]
+    public void TheCrashTileAgreesWithItsCheck()
+    {
+        var now = DateTime.UtcNow;
+        UnexpectedShutdown held = new(now.AddDays(-1), 0, true), cut = new(now.AddDays(-2), 0, false), stop = new(now.AddDays(-3), 0x133, false);
+        foreach (var (events, value) in new (UnexpectedShutdown[], string)[] { ([], "0"), ([held], "0"), ([cut], "1"), ([stop], "1"), ([held, held with { Time = now.AddDays(-5) }], "2"), ([held, stop], "2") })
+        {
+            var profile = new HardwareProfile
+            {
+                Os = new BuildInfo(26300, 1000, "26H2", "Professional", "Windows 11 Pro", CpuArchitecture.X64, false, null), Extras = new HardwareExtras { UnexpectedShutdowns = events },
+            };
+            Assert.Equal(value, MainViewModel.FactTiles(profile, 0)[2].Value);
+            var check = new Core.Findings.Checks.UnexpectedRestartCheck().Evaluate(profile, CatalogData.Current).Single();
+            Assert.Equal(value == "0", check.Status == FindingStatus.Ok);
+        }
     }
 
     // The bars
