@@ -178,7 +178,7 @@ public sealed record GpuInfo(
         var parts = windowsVersion.Split('.');
         if (parts.Length < 4) return null;
         var digits = parts[2] + parts[3].PadLeft(4, '0');
-        if (digits.Length < 5) return null;
+        if (digits.Length < 5 || !digits.All(char.IsAsciiDigit)) return null;
         var last5 = digits[^5..];
         return $"{int.Parse(last5[..3])}.{last5[3..]}";
     }

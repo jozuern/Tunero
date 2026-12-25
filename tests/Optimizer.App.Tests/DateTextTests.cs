@@ -8,6 +8,7 @@ using Optimizer.Core.Findings;
 namespace Optimizer.App.Tests;
 
 /// <summary>The checks write dates one way for every language and for reports; the window shows them as Windows does for this user.</summary>
+[Collection(nameof(ChangeGateCollection))]
 public sealed partial class DateTextTests : IDisposable
 {
     private readonly CultureInfo _before = DateText.Region;

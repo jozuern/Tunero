@@ -421,6 +421,7 @@ public partial class App
         foreach (var (name, build) in MessageDialogs()) await Show($"message {name}", () => Task.FromResult<Window>(build()));
         foreach (var (name, build) in ImportDialogs(services, vm.Facts, vm.ExpertMode)) await Show($"import {name}", () => Task.FromResult<Window>(build()));
         await Show("licenses", () => Task.FromResult<Window>(new LicensesWindow(_ => { })));
+        foreach (var form in Enum.GetValues<ReportForm>()) await Show($"report {form}", async () => new ReportWindow(await vm.ReportAsync(form)));
     }
 
     /// <summary>What shows only now and then: the setup screen, a new version, changes Windows reset, the progress banner, Select mode, a small window.</summary>

@@ -116,6 +116,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Tool, "Changes", "Changes_RestorePoints", null, ["restore point", "system restore", "wiederherstellungspunkt", "systemwiederherstellung"]),
             (SearchKind.Tool, "Changes", "Changes_Transfer", "Changes_TransferText", ["export", "import", "backup settings", "other pc", "anderer pc", "anderen pc"]),
             (SearchKind.Tool, "Changes", "PassOn_Title", "PassOn_Hint", ["sell pc", "sell my pc", "give away", "reset this pc", "factory reset", "wipe pc", "hand over", "pc verkaufen", "verkaufen", "verschenken", "weitergeben", "pc zurücksetzen", "werkseinstellungen"]),
+            (SearchKind.Tool, "Changes", "Report_Card", "Report_CardText", ["share", "report", "forum", "print", "html", "markdown", "helper", "teilen", "bericht", "drucken", "helfer"]),
             (SearchKind.Tool, "Changes", "Changes_UndoAll", null, ["revert", "restore defaults", "undo everything", "undo", "zurücksetzen", "rückgängig", "wiederherstellen"]),
             (SearchKind.Tool, "Changes", "Culprit_Title", "Culprit_Hint", ["not working", "broken", "stopped working", "problem after tweak", "find the cause", "geht nicht", "geht nicht mehr", "kaputt", "problem nach tweak", "ursache finden"]),
             (SearchKind.Tool, "Changes", "Past_Title", "Past_Hint", ["change history", "log", "what did tunero change", "export history", "protokoll", "was hat tunero geändert", "verlauf exportieren"]),
@@ -130,6 +131,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Setting, "Settings", "History_Setting", "History_Hint", ["delete history", "scan history", "clear history", "last scan", "what changed", "verlauf löschen", "scanverlauf", "letzter scan", "was hat sich geändert"]),
             (SearchKind.Setting, "Settings", "Update_AtStart", "Update_Hint", ["update tunero", "update pcoptimizer", "new version", "neue version"]),
             (SearchKind.Setting, "Settings", "Settings_Report", "Settings_ReportHint", ["bug", "issue", "fehler melden", "log"]),
+            (SearchKind.Setting, "Settings", "Settings_ProblemReport", "Settings_ProblemReportText", ["diagnostics", "support", "log file", "diagnose", "fehlerbericht", "protokolldatei"]),
             (SearchKind.Setting, "Settings", "Uninstall_Setting", "Uninstall_Hint", ["uninstall", "remove", "deinstallieren", "entfernen"]),
             (SearchKind.Setting, "Settings", "About_Support", null, ["donate", "ko-fi", "support", "spenden", "unterstützen"]),
         ];

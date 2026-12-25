@@ -1,4 +1,5 @@
 using Optimizer.App.Services;
+using Optimizer.App.ViewModels;
 using Optimizer.Core.Tweaks;
 using Wpf.Ui.Controls;
 
@@ -115,6 +116,11 @@ internal sealed class FakeDialogs : IDialogs
         SaveRequests.Add((defaultName, filterName, extension, title));
         return SaveFile;
     }
+
+    /// <summary>The report windows that would have opened.</summary>
+    public List<ReportViewModel> Reports { get; } = [];
+
+    public void ShowReport(ReportViewModel report) => Reports.Add(report);
 
     /// <summary>What the open dialog returns (null: cancelled).</summary>
     public string? OpenFile { get; set; }

@@ -52,7 +52,11 @@ internal static class HistoryText
     private static string Areas(CleanupRecord record, string lang) => string.Join(", ", record.Areas.Select(a =>
         a == OtherAreas.ComponentStore ? Loc.Instance["Cleanup_ComponentTitle"] : Labels.Current.Get(lang, $"cleanup.{a}")));
 
-    private static string Fix(string fix)
+    // A repair of another version: its id is better than a key.
+    private static string Fix(string fix) => RepairTitle(fix, Loc.Instance.Language) ?? fix;
+
+    /// <summary>What a repair is called, in a language of its own (a report in English); null for one this version does not know.</summary>
+    public static string? RepairTitle(string fix, string language)
     {
         var key = fix switch
         {
@@ -61,8 +65,7 @@ internal static class HistoryText
             OtherFixes.DismRestore => "Past_FixDism",
             _ => $"Quick_{fix}",
         };
-        // A repair of another version: its id is better than a key.
-        return Loc.Instance[key] is var title && title != key ? title : fix;
+        return Loc.In(language, key) is var title && title != key ? title : null;
     }
 
     /// <summary>One line per record, for a spreadsheet or a forum post.</summary>

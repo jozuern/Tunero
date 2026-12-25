@@ -102,7 +102,12 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         {
             AppInstalled = id => Apps.InstalledElsewhere([id]),
             PawnIoInstalled = system.PawnIoInstalled,
-            Benchmark = new BenchmarkViewModel(this, dialogs) { Settings = settings, SaveSettings = settings.Save },
+            Benchmark = new BenchmarkViewModel(this, dialogs)
+            {
+                Settings = settings,
+                SaveSettings = settings.Save,
+                Share = saved => ShowReportAsync(ReportForm.Picture, saved).Forget("picture of a benchmark"),
+            },
             OpenCheck = id => OpenFinding(Page.Overview, id),
         };
         Pages = Views.PageRegistry.All.SelectMany(p => p.ViewModels(this)).Distinct().ToList();
@@ -610,7 +615,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     partial void OnVerdictChanged(string value) => NotifyScore();
     partial void OnReadinessLineChanged(string value) => NotifyScore();
     partial void OnRecommendedLinkTextChanged(string? value) => NotifyScore();
-    partial void OnProfileChanged(HardwareProfile? value) => NotifyScore();
+    partial void OnProfileChanged(HardwareProfile? value)
+    {
+        NotifyScore();
+        ReportsAvailable();
+    }
     partial void OnScanFailedChanged(bool value)
     {
         NotifyScore();
@@ -758,9 +767,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     private void CopyLog()
     {
         var entries = Log.Snapshot(400);
-        var text = string.Join(Environment.NewLine, entries.Select(e =>
-            $"{e.Time:HH:mm:ss} {e.Level} {e.Source}: {e.Message}{(e.Data is null ? "" : " " + e.Data)}"));
-        if (ClipboardText.TryCopy(text)) ShowResult(Loc.Instance.Format("Log_Copied", entries.Count));
+        if (_system.CopyText(SharedLines(entries))) ShowResult(Loc.Instance.Format("Log_Copied", entries.Count));
         else ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
     }
 

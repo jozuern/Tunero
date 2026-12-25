@@ -2092,7 +2092,46 @@ Nein: Version {0} versucht es noch einmal.</value></data>
   <data name="Settings_Report" xml:space="preserve"><value>Problem melden</value></data>
   <data name="Settings_CopyLog" xml:space="preserve"><value>Protokoll kopieren</value></data>
   <data name="Settings_ReportHint" xml:space="preserve"><value>Problem melden öffnet auf GitHub einen Fehlerbericht, in dem App-Version und Windows-Build schon eingetragen sind. Beide stehen im Link, GitHub bekommt sie also beim Öffnen der Seite. Den Bericht selbst schickst nur du ab, dort auf GitHub (du brauchst ein GitHub-Konto). Protokoll kopieren legt das Protokoll dieser Sitzung in die Zwischenablage, damit du es einfügen kannst.</value></data>
-  <data name="Log_Copied" xml:space="preserve"><value>Protokoll kopiert (Einträge: {0}). Füge es in den Bericht ein. Es kann deinen Windows-Benutzernamen, Pfade und Programmnamen enthalten: prüfe es vor dem Absenden.</value></data>
+  <data name="Settings_ProblemReport" xml:space="preserve"><value>Problembericht speichern</value></data>
+  <data name="Settings_ProblemReportText" xml:space="preserve"><value>Stimmt etwas mit Tunero nicht? Der Problembericht ist eine Textdatei mit Version, Scan-Ergebnissen und Protokoll, ohne Namen, Ordner und Geräte-IDs. Du siehst ihn, bevor du ihn speicherst.</value></data>
+  <data name="Report_Share" xml:space="preserve"><value>Ergebnis teilen</value></data>
+  <data name="Report_ShareTip" xml:space="preserve"><value>Für ein Forum, einen Chat oder jemanden, der dir hilft. Du siehst alles, bevor du es kopierst oder speicherst.</value></data>
+  <data name="Report_CopyResult" xml:space="preserve"><value>Ergebnis kopieren</value></data>
+  <data name="Report_SaveReport" xml:space="preserve"><value>Bericht speichern</value></data>
+  <data name="Report_SharePicture" xml:space="preserve"><value>Bild zum Teilen</value></data>
+  <data name="Report_Section" xml:space="preserve"><value>Für jemanden, der dir hilft</value></data>
+  <data name="Report_Card" xml:space="preserve"><value>Bericht für diesen PC</value></data>
+  <data name="Report_CardText" xml:space="preserve"><value>Die Ergebnisse mit ihrem ersten Schritt, alle Änderungen nach Tagen und wie du sie rückgängig machst, die Hardware und der letzte Benchmark. Ohne deinen Namen, Ordner und Geräte-IDs.</value></data>
+  <data name="Report_Title" xml:space="preserve"><value>Ergebnis teilen</value></data>
+  <data name="Report_Intro" xml:space="preserve"><value>Das ist alles, was darin steht. Namen von Personen und Netzwerken, Ordner, Seriennummern und Geräte-IDs sind weggelassen. Tunero sendet nichts.</value></data>
+  <data name="Report_ProblemTitle" xml:space="preserve"><value>Problembericht</value></data>
+  <data name="Report_ProblemIntro" xml:space="preserve"><value>Das ist alles, was in der Datei steht. Namen, Ordner, Seriennummern und Geräte-IDs sind weggelassen. Lies sie, speichere sie und hänge sie an deinen Bericht auf GitHub an. Tunero sendet nichts.</value></data>
+  <data name="Report_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Report_FormShort" xml:space="preserve"><value>Kurzer Text</value></data>
+  <data name="Report_FormWebPage" xml:space="preserve"><value>Webseite</value></data>
+  <data name="Report_FormMarkdown" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Report_FormPicture" xml:space="preserve"><value>Bild</value></data>
+  <data name="Report_HintShort" xml:space="preserve"><value>Etwa 25 Zeilen für ein Forum oder einen Chat.</value></data>
+  <data name="Report_HintWebPage" xml:space="preserve"><value>Der ganze Bericht als eine Datei, die jeder Browser öffnet und die sich gut drucken lässt.</value></data>
+  <data name="Report_HintMarkdown" xml:space="preserve"><value>Der ganze Bericht als Text mit Überschriften, für GitHub, Discord oder Notizen.</value></data>
+  <data name="Report_HintPicture" xml:space="preserve"><value>1200 x 675 Pixel. Nur Zahlen, die auf diesem PC gezählt oder gemessen wurden.</value></data>
+  <data name="Report_HintProblem" xml:space="preserve"><value>Nur was jemand braucht, um einen Fehler in Tunero zu finden.</value></data>
+  <data name="Report_English" xml:space="preserve"><value>Auf Englisch</value></data>
+  <data name="Report_ProgramNames" xml:space="preserve"><value>Programme und Spiele nennen</value></data>
+  <data name="Report_ProgramNamesTip" xml:space="preserve"><value>Sonst steht im Bericht nur, dass es eines gibt, nicht welches.</value></data>
+  <data name="Report_Content" xml:space="preserve"><value>Inhalt</value></data>
+  <data name="Report_Copy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="Report_Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Report_Copied" xml:space="preserve"><value>Kopiert.</value></data>
+  <data name="Report_Saved" xml:space="preserve"><value>Gespeichert: {0}</value></data>
+  <data name="Report_File" xml:space="preserve"><value>Tunero-Bericht</value></data>
+  <data name="Report_FileProblem" xml:space="preserve"><value>Tunero-Problembericht</value></data>
+  <data name="Report_TypeShort" xml:space="preserve"><value>Text</value></data>
+  <data name="Report_TypeWebPage" xml:space="preserve"><value>Webseite</value></data>
+  <data name="Report_TypeMarkdown" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Report_TypePicture" xml:space="preserve"><value>PNG-Bild</value></data>
+  <data name="Report_TypeProblem" xml:space="preserve"><value>Text</value></data>
+  <data name="Log_Copied" xml:space="preserve"><value>Protokoll kopiert (Einträge: {0}). Füge es in den Bericht ein. Namen, Ordner und Geräte-IDs sind durch Wörter in spitzen Klammern ersetzt. Lies es einmal durch, bevor du es abschickst.</value></data>
   <data name="Log_CopyFailed" xml:space="preserve"><value>Die Zwischenablage wird gerade von einer anderen App benutzt. Versuch es noch einmal.</value></data>
   <data name="Error_Unexpected" xml:space="preserve"><value>Etwas ist schiefgelaufen und wurde protokolliert. Du kannst es unter Einstellungen &gt; Diagnose melden.</value></data>
   <data name="Change_Busy" xml:space="preserve"><value>Warte, bis die laufende Änderung oder der Scan fertig ist.</value></data>

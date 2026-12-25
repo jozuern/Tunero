@@ -1,0 +1,87 @@
+<UserControl x:Class="Optimizer.App.Views.ShareCardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="1200" Height="675" Background="#202020" Foreground="#FFFFFF" FlowDirection="LeftToRight"
+             FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="18" UseLayoutRounding="True" TextOptions.TextRenderingMode="Grayscale">
+    <!-- The picture to share. Its colors are its own and always dark: it leaves the window, so no theme brush applies to it. -->
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="Quiet" Color="#C5C5C5" />
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="#2B2B2B" />
+            <Setter Property="BorderBrush" Value="#3A3A3A" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="24,12,24,12" />
+        </Style>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Foreground" Value="{StaticResource Quiet}" />
+        </Style>
+        <Style x:Key="Number" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="72" />
+            <Setter Property="FontWeight" Value="Light" />
+            <Setter Property="LineHeight" Value="80" />
+            <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="48,40,48,32">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <Image x:Name="Logo" Width="48" Height="48" Margin="0,0,16,0" VerticalAlignment="Center" />
+            <TextBlock x:Name="TitleText" FontSize="32" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+        <WrapPanel x:Name="Parts" Grid.Row="1" Margin="0,16,-32,0" />
+        <Grid Grid.Row="2" Margin="0,24,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="376" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="16" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="FoundHeading" Style="{StaticResource Heading}" />
+                        <TextBlock x:Name="FoundValue" Style="{StaticResource Number}" />
+                        <TextBlock x:Name="FoundLabel" Style="{StaticResource Label}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource Card}">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="ChangedHeading" Style="{StaticResource Heading}" />
+                        <TextBlock x:Name="ChangedValue" Style="{StaticResource Number}" />
+                        <TextBlock x:Name="ChangedLabel" Style="{StaticResource Label}" />
+                        <TextBlock x:Name="FreedText" Style="{StaticResource Heading}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="MeasuredHeading" Style="{StaticResource Heading}" />
+                    <DockPanel Margin="0,4,0,0">
+                        <TextBlock x:Name="ChangeText" DockPanel.Dock="Right" FontSize="40" FontWeight="Light" Margin="16,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="GameText" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="64" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <StackPanel x:Name="Bars" />
+                    <TextBlock x:Name="ResultText" Style="{StaticResource Label}" Margin="0,12,0,0" />
+                    <TextBlock x:Name="RunsText" Style="{StaticResource Heading}" FontSize="16" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    <TextBlock x:Name="DiffersText" Style="{StaticResource Heading}" FontSize="16" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+        <TextBlock x:Name="SignatureText" Grid.Row="3" Style="{StaticResource Heading}" />
+    </Grid>
+</UserControl>

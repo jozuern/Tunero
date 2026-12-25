@@ -248,6 +248,9 @@ public interface IDialogs
     /// </summary>
     bool Ask(string title, string text, string primary, bool focusPrimary = false);
 
+    /// <summary>The report window: shows the content, then copies or saves it. Returns when it is closed.</summary>
+    void ShowReport(ViewModels.ReportViewModel report);
+
     /// <summary>
     /// Save dialog for a file; returns the chosen path or null. <paramref name="folder"/>: where it opens (null: Documents).
     /// <paramref name="title"/> is the dialog's caption (null: Windows' own).

@@ -15,11 +15,16 @@ public static class ClipboardText
     public static string WithoutBreaks(string text) => text.Replace(Break, "", StringComparison.Ordinal);
 
     /// <summary>False when the clipboard was busy and nothing was copied.</summary>
-    public static bool TryCopy(string text)
+    public static bool TryCopy(string text) => Try(() => System.Windows.Clipboard.SetText(text));
+
+    /// <summary>The same for a picture.</summary>
+    public static bool TryCopy(System.Windows.Media.Imaging.BitmapSource picture) => Try(() => System.Windows.Clipboard.SetImage(picture));
+
+    private static bool Try(Action copy)
     {
         try
         {
-            System.Windows.Clipboard.SetText(text);
+            copy();
             return true;
         }
         catch (System.Runtime.InteropServices.ExternalException ex)

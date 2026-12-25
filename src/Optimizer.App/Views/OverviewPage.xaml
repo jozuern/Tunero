@@ -52,7 +52,19 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageRoot}">
             <v:PageHeader Title="{l:Tr Dash_Title}" Intro="{Binding Headline}">
-                <ui:Button Content="{l:Tr Scan_Again}" Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding ScanCommand}" ToolTip="F5" />
+                <StackPanel Orientation="Horizontal">
+                    <!-- Everything that can leave the PC from here: one command each, all in MainViewModel.Report.cs -->
+                    <ui:DropDownButton Content="{l:Tr Report_Share}" Icon="{ui:SymbolIcon Share20}" ToolTip="{l:Tr Report_ShareTip}" Margin="0,0,8,0">
+                        <ui:DropDownButton.Flyout>
+                            <ContextMenu>
+                                <MenuItem Header="{l:Tr Report_CopyResult}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding CopyResultCommand}" ToolTip="{l:Tr Report_HintShort}" />
+                                <MenuItem Header="{l:Tr Report_SaveReport}" Icon="{ui:SymbolIcon Save20}" Command="{Binding SaveReportCommand}" ToolTip="{l:Tr Report_HintWebPage}" />
+                                <MenuItem Header="{l:Tr Report_SharePicture}" Icon="{ui:SymbolIcon Image20}" Command="{Binding SharePictureCommand}" ToolTip="{l:Tr Report_HintPicture}" />
+                            </ContextMenu>
+                        </ui:DropDownButton.Flyout>
+                    </ui:DropDownButton>
+                    <ui:Button Content="{l:Tr Scan_Again}" Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding ScanCommand}" ToolTip="F5" />
+                </StackPanel>
             </v:PageHeader>
 
             <v:ItemList ItemsSource="{Binding Banners}">

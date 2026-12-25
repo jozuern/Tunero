@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Optimizer.App.Services;
+using Optimizer.App.ViewModels;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Tweaks;
 using Wpf.Ui.Controls;
@@ -187,6 +188,8 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
         return MessageWindow.Show(Owner, focusPrimary ? dialog : dialog.WithSafeFocus()) == 1;
     }
 
+    public void ShowReport(ReportViewModel report) => new ReportWindow(report) { Owner = Owner }.ShowDialog();
+
     public string? PickSaveFile(string defaultName, string filterName, string extension, string? folder = null, string? title = null)
     {
         var dialog = new Microsoft.Win32.SaveFileDialog
@@ -199,7 +202,9 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
             OverwritePrompt = true,
             InitialDirectory = folder ?? StartFolder,
         };
-        return dialog.ShowDialog(Owner) == true ? dialog.FileName : null;
+        // Over the window it was opened from: the report window is one of its own.
+        var owner = Application.Current.Windows.OfType<ReportWindow>().FirstOrDefault(w => w.IsVisible) ?? Owner;
+        return dialog.ShowDialog(owner) == true ? dialog.FileName : null;
     }
 
     public string? PickOpenFile(string filterName, string extension)

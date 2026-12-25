@@ -34,6 +34,9 @@ public sealed class Loc : INotifyPropertyChanged
 
     public string Format(string key, params object?[] args) => string.Format(_culture, this[key], args);
 
+    /// <summary>A text in a language of its own, whatever the window has (a report in English); the key when there is none.</summary>
+    public static string In(string language, string key) => Resources.GetString(key, Pick(language)) ?? key;
+
     public void SetLanguage(string language)
     {
         var culture = Pick(language);

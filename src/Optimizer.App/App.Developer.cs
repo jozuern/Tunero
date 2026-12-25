@@ -336,6 +336,26 @@ public partial class App
             SaveScreenshot(lic, licensesShot);
             lic.Close();
         }
+
+        // Developer aid: the report window in every form, and the picture to share as the file it becomes. With --bench-demo
+        // the made-up game's benchmark is in it.
+        if (args.Value("--report-shot") is { } reportShot)
+        {
+            var benchmark = args.Has("--bench-demo") ? vm.Performance.Benchmark.Shown : null;
+            foreach (var form in Enum.GetValues<ReportForm>())
+            {
+                var file = $"{System.IO.Path.ChangeExtension(reportShot, null)}-{form}".ToLowerInvariant();
+                var report = await vm.ReportAsync(form, benchmark);
+                var dlg = new ReportWindow(report) { Owner = window };
+                KeepOffScreen(dlg);
+                dlg.Show();
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                await Task.Delay(400);
+                SaveScreenshot(dlg, file + ".png");
+                dlg.Close();
+                if (form is ReportForm.Picture or ReportForm.WebPage) SafeDelete.WriteReplacing($"{file}-file{report.Extension}", report.FileContent());
+            }
+        }
     }
 
     /// <summary>Every question dialog by the name --message-shot gives its file, for that switch and --smoke; "update" is the plain one.</summary>

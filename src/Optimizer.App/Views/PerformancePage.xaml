@@ -641,7 +641,8 @@
                         <WrapPanel Margin="0,12,0,0">
                             <ui:Button Content="{l:Tr Bench_Continue}" ToolTip="{l:Tr Bench_ContinueTip}" AutomationProperties.HelpText="{l:Tr Bench_ContinueTip}" Command="{Binding Performance.Benchmark.ContinueCommand}" Margin="0,0,8,0"
                                        IsEnabled="{Binding Performance.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}" Visibility="{Binding Performance.Benchmark.CanContinue, Converter={StaticResource BoolToVisibility}}" />
-                            <ui:Button Content="{l:Tr Bench_Copy}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding Performance.Benchmark.CopyResultCommand}" />
+                            <ui:Button Content="{l:Tr Bench_Copy}" Icon="{ui:SymbolIcon Copy20}" Command="{Binding Performance.Benchmark.CopyResultCommand}" Margin="0,0,8,0" />
+                            <ui:Button Content="{l:Tr Report_SharePicture}" Icon="{ui:SymbolIcon Image20}" ToolTip="{l:Tr Report_HintPicture}" Command="{Binding Performance.Benchmark.SharePictureCommand}" />
                         </WrapPanel>
                     </StackPanel>
                 </StackPanel>

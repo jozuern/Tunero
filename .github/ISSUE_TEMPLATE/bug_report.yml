@@ -48,6 +48,6 @@ body:
   - type: textarea
     id: log
     attributes:
-      label: Log
-      description: In the app, Settings > Diagnostics > Copy log, then paste here. Check it first; it can contain your Windows user name, paths and program names.
+      label: Problem report or log
+      description: In the app, Settings > Diagnostics > Save problem report, then paste the file's text here. Copy log gives only the log. Names, folders and device IDs are left out; read it once before you paste it.
       render: text

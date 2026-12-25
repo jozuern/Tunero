@@ -59,6 +59,15 @@ internal sealed record WindowSystem
     /// <summary>Puts a text on the clipboard; false when another program held it (<see cref="ClipboardText.TryCopy"/>).</summary>
     public required Func<string, bool> CopyText { get; init; }
 
+    /// <summary>The same for a picture.</summary>
+    public required Func<System.Windows.Media.Imaging.BitmapSource, bool> CopyPicture { get; init; }
+
+    /// <summary>The benchmark a report names: the one of the game measured last; null for none.</summary>
+    public required Func<Optimizer.Core.Measure.SavedBenchmark?> LastBenchmark { get; init; }
+
+    /// <summary>Warnings and errors of the sessions before this one, for a problem report.</summary>
+    public required Func<IReadOnlyList<Optimizer.Core.Reports.OlderLogs.Session>> OlderLogs { get; init; }
+
     /// <summary>Opens the Registry Editor of Windows at a key; false when it did not start.</summary>
     public required Func<Optimizer.Core.Actions.Hive, string, bool> OpenRegistryKey { get; init; }
 
@@ -91,6 +100,9 @@ internal sealed record WindowSystem
             Media = window => InstallMediaSystem.ForThisPc(services, window.ProfileId, window.Theme, window.ShowInExplorer, install.IsPublishedExe),
             CleanMediaLeftovers = ct => InstallMediaSystem.CleanLeftoversAsync(ct),
             CopyText = ClipboardText.TryCopy,
+            CopyPicture = ClipboardText.TryCopy,
+            LastBenchmark = () => Optimizer.Core.Measure.BenchmarkStore.Latest(Optimizer.Core.Measure.BenchmarkStore.DefaultFolder),
+            OlderLogs = () => Optimizer.Core.Reports.OlderLogs.Read(Optimizer.Core.Logging.Log.Directory, Optimizer.Core.Logging.Log.CurrentFile),
             OpenRegistryKey = (hive, path) => RegistryEditor.Open(services.Context.Registry, services.Elevation, hive, path),
             Say = Announcer.Say,
             Now = () => DateTime.Now,

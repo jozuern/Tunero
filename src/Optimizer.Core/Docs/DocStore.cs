@@ -88,6 +88,12 @@ public static partial class DocStore
     private static readonly Dictionary<string, DocPage?> Cache = [];
     private static readonly Lock Gate = new();
 
+    private const string EnglishPages = "Catalog.Docs.en.";
+
+    /// <summary>The ids of all explanation pages.</summary>
+    public static IReadOnlySet<string> Ids { get; } = CatalogData.ResourceNames(EnglishPages)
+        .Where(n => n.EndsWith(".md", StringComparison.Ordinal)).Select(n => n[EnglishPages.Length..^".md".Length]).ToHashSet(StringComparer.Ordinal);
+
     /// <summary>The page in <paramref name="lang"/>, else the English one (a page not translated yet).</summary>
     public static DocPage? GetOrEnglish(string id, string lang) => Get(id, lang) ?? Get(id, "en");
 
@@ -223,6 +229,14 @@ public static partial class DocStore
             }
         }
         return sb.ToString();
+    }
+
+    /// <summary>What the reader can do about a result, by hand: the steps as the page has them on a row without a Fix button (a report).</summary>
+    public static string Steps(DocPage page, Finding finding, string goal = DefaultGoal)
+    {
+        finding = ForPage(page, finding, hasFix: false);
+        var steps = page.Section(DocHeadings.FindingRequired[page.Language][3]) is { } todo ? Steps(page.Language, todo.Body, finding, goal) : "";
+        return AsksNothing(steps, page.Language) ? "" : steps;
     }
 
     /// <summary>

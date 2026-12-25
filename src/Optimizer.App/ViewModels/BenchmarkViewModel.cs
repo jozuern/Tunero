@@ -296,6 +296,18 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         Say(BenchmarkStep);
     }
 
+    /// <summary>Opens the picture to share with this game's runs; set by the window.</summary>
+    internal Action<SavedBenchmark> Share { get; init; } = _ => { };
+
+    /// <summary>The game on the card with the two sides that are compared there.</summary>
+    internal SavedBenchmark? Shown => _saved is { } saved ? saved with { Before = Before?.Id, After = After?.Id, Title = saved.Title ?? TitleOfGame(saved.Game) } : null;
+
+    [RelayCommand]
+    private void SharePicture()
+    {
+        if (Shown is { } shown) Share(shown);
+    }
+
     [RelayCommand]
     private void CopyResult()
     {

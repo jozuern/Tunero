@@ -166,6 +166,8 @@
                         <ui:Button Content="{l:Tr Settings_Report}" Icon="{ui:SymbolIcon Open20}" Command="{Binding ReportProblemCommand}" Margin="0,0,8,8" />
                         <ui:Button Content="{l:Tr Settings_CopyLog}" Appearance="Transparent" Command="{Binding CopyLogCommand}" Margin="0,0,0,8" />
                     </WrapPanel>
+                    <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Settings_ProblemReportText}" Margin="0,12,0,0" TextWrapping="Wrap" />
+                    <ui:Button Content="{l:Tr Settings_ProblemReport}" Icon="{ui:SymbolIcon DocumentText20}" Command="{Binding SaveProblemReportCommand}" Margin="0,8,0,0" HorizontalAlignment="Left" />
                 </StackPanel>
             </ui:Card>
 

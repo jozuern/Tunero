@@ -218,18 +218,23 @@ public static class SafeDelete
     public static void WriteReplacing(string path, string text, bool byteOrderMark = false)
     {
         var encoding = new System.Text.UTF8Encoding(byteOrderMark);
+        WriteReplacing(path, [.. encoding.GetPreamble(), .. encoding.GetBytes(text)]);
+    }
+
+    /// <summary>The same for a file that is no text (a picture).</summary>
+    public static void WriteReplacing(string path, byte[] content)
+    {
         var full = Path.GetFullPath(path);
         if (OnNetwork(full))
         {
-            File.WriteAllText(full, text, encoding);
+            File.WriteAllBytes(full, content);
             return;
         }
         var folder = Path.GetDirectoryName(full)!;
         using var pin = Pin(folder, allowRoot: true) ?? throw new LinkedFolderException(folder);
         if (File.Exists(full) || Directory.Exists(full)) DeleteEntry(full);
         using var stream = CreateNew(full);
-        stream.Write(encoding.GetPreamble());
-        stream.Write(encoding.GetBytes(text));
+        stream.Write(content);
     }
 
     private static bool OnNetwork(string full) =>

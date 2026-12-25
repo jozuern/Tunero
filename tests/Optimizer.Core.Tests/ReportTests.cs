@@ -1,0 +1,389 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Optimizer.Core.Backup;
+using Optimizer.Core.Docs;
+using Optimizer.Core.Findings;
+using Optimizer.Core.Hardware;
+using Optimizer.Core.History;
+using Optimizer.Core.Logging;
+using Optimizer.Core.Measure;
+using Optimizer.Core.Reports;
+
+namespace Optimizer.Core.Tests;
+
+/// <summary>What a report says and how its files are built; what may be in them is tested in <see cref="ReportPrivacyTests"/>.</summary>
+public sealed partial class ReportTests
+{
+    private static readonly string[] PcNames = ["nvidiaDesktop", "gamingLaptop", "olderPc", "familyPc", "homeEdition"];
+
+    private static Report Build(ReportInput input, string lang = "en", bool names = false) => ReportBuilder.Build(input, new ReportOptions(lang, names));
+
+    private static ReportInput Empty => ReportSamples.Input() with { Findings = [], Ignored = [], Changes = [], History = [], Benchmark = null, Unreadable = [] };
+
+    private static Finding Problem(string id, params (string, string)[] values) => new()
+    {
+        Id = id, Kind = FindingKinds.FromId(id), Status = FindingStatus.Problem, Impact = 3, Params = values.ToDictionary(v => v.Item1, v => v.Item2),
+    };
+
+    // ---------------- Results ----------------
+
+    /// <summary>The page about overlays has one step per program: the one that runs here, not the first of the list.</summary>
+    [Theory]
+    [InlineData("NVIDIA App / GeForce Experience", "**NVIDIA App:** Settings")]
+    [InlineData("OBS Studio, Discord", "**Discord:** User Settings")]
+    [InlineData("MSI Afterburner / RTSS", "Close capture and monitoring programs")]
+    public void AStepPerProgramIsTheOneOfTheProgramThatRuns(string running, string step)
+    {
+        var item = Assert.Single(Assert.Single(Build(Empty with { Findings = [Problem(ReportBuilder.Work.StepPerProgram, ("overlays", running)) with { Status = FindingStatus.Info }] }).Groups).Items);
+        Assert.StartsWith(step, item.Step, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ProblemsComeFirstWithTheirFirstStepAndAPageToReadOn()
+    {
+        var report = Build(ReportSamples.Input("olderPc"));
+        Assert.Equal([ReportGroupKind.Problems, ReportGroupKind.Notes, ReportGroupKind.Unknown], report.Groups.Select(g => g.Kind));
+        Assert.All(report.Groups[0].Items, item =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(item.Step), item.Title);
+            Assert.Equal("First step", item.StepTitle);
+            Assert.StartsWith("https://tunero.dev/checks/", item.Page.Value, StringComparison.Ordinal);
+            Assert.NotNull(item.Rating);
+        });
+        Assert.All(report.Groups[2].Items, item => Assert.Null(item.Step));
+    }
+
+    /// <summary>Every page, in both languages and for a problem and a note: a step where the page has one, and never the page's own building blocks.</summary>
+    [Fact]
+    public void EveryPageGivesAFirstStepWithoutLeftoversOfThePage()
+    {
+        foreach (var lang in DocStore.Languages)
+        {
+            var problems = DocStore.Ids.Where(id => CheckId().IsMatch(id)).Select(id => Problem(id)).ToList();
+            var text = ReportMarkdown.Write(Build(Empty with { Findings = [.. problems, .. problems.Select(p => p with { Status = FindingStatus.Info })] }, lang));
+            Assert.DoesNotContain("{{", Regex.Replace(text, @"\{\{\w+\}\}", ""), StringComparison.Ordinal);
+            Assert.DoesNotContain(":::", text, StringComparison.Ordinal);
+            Assert.DoesNotMatch(@"\[\d+\]", text);
+            // These name a button of the window, which a report does not have.
+            Assert.DoesNotContain("Open page above", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("oben „Seite öffnen“", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("in this app", text, StringComparison.Ordinal);
+        }
+    }
+
+    [GeneratedRegex(@"^[AFGP]\d*\.[^.]+$")]
+    private static partial Regex CheckId();
+
+    [Fact]
+    public void TheFirstStepIsTheFirstOfTheListWithItsLines()
+    {
+        Assert.Equal("Do this in Windows.", ReportBuilder.Work.FirstStep("Before you start.\n\n1. Do this [2]\n   in Windows.\n1. Then that."));
+        Assert.Equal("Only text over two lines.", ReportBuilder.Work.FirstStep("Only text\nover two lines [1].\n\nMore."));
+        Assert.Equal("", ReportBuilder.Work.FirstStep(""));
+        // The key alone would not say what it is for.
+        Assert.Equal("Look for the key at **aka.ms/myrecoverykey**. Restart into the BIOS.", ReportBuilder.Work.FirstStep("1. Look for the key at **aka.ms/myrecoverykey**.\n1. Restart into the BIOS.\n1. More."));
+    }
+
+    [Fact]
+    public void AResultTuneroCanFixSaysSo()
+    {
+        var result = Problem("F9.powerSaver");
+        Assert.DoesNotContain("**Fix**", Build(Empty with { Findings = [result] }).Groups[0].Items[0].Step, StringComparison.Ordinal);
+        Assert.Contains("**Fix**", Build(Empty with { Findings = [result], CanFix = f => f.Id == "F9.powerSaver" }).Groups[0].Items[0].Step, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AProtectionResultHasNoRating()
+    {
+        var item = Build(Empty with { Findings = [Problem("P.rescue") with { Impact = null }, Problem("A.xmp") with { Impact = 0 }] }).Groups[0].Items;
+        Assert.All(item, i => Assert.Null(i.Rating));
+    }
+
+    [Fact]
+    public void WhatCouldNotBeCheckedIsNoProblemAndNoPass()
+    {
+        var findings = new[] { Problem("A.xmp") with { Status = FindingStatus.Unknown }, Problem("F13.lowRam") with { Status = FindingStatus.Ok }, Problem("F6.turbo") with { Status = FindingStatus.Unsupported } };
+        var report = Build(Empty with { Findings = findings });
+        Assert.Equal("No problems found.", report.Verdict);
+        Assert.Contains("Checks passed: 1, could not be checked: 1.", report.Score, StringComparison.Ordinal);
+        Assert.Contains("in 1 checks", ReportBuilder.Card(Empty with { Findings = findings }, new ReportOptions("en")).Found.Label, StringComparison.Ordinal);
+    }
+
+    /// <summary>A result about a folder: its drive stands in the title, and nothing where not even that is left.</summary>
+    [Theory]
+    [InlineData(@"E:\OBS-Recordings", ": E:")]
+    [InlineData(@"\\nas\recordings", null)]
+    [InlineData("Some Game", ": Some Game")]
+    public void ATitleNeverEndsWithLeftOut(string subject, string? end)
+    {
+        var finding = Problem("F12.gamesOnHdd") with { Subject = subject };
+        string Title(string? about) => ReportBuilder.Build(Empty with { Findings = [finding with { Subject = about }] }, new ReportOptions("en", ProgramNames: true)).Groups[0].Items[0].Title;
+        Assert.Equal(Title(null) + end, Title(subject));
+    }
+
+    // ---------------- Changes ----------------
+
+    [Fact]
+    public void ChangesAreListedByDayWithTheLatestFirst()
+    {
+        var days = Build(ReportSamples.Input()).Days;
+        Assert.Equal(days.Select(d => d.Day).OrderDescending(), days.Select(d => d.Day));
+        Assert.Equal(new DateOnly(2026, 9, 30), days[0].Day);
+        var all = days.SelectMany(d => d.Changes).ToList();
+        Assert.Contains(all, c => c.What == "Applied: Game Mode on" && c.Detail is { Length: > 0 });
+        Assert.Contains(all, c => c.What == "Applied: Windows default: Game Mode on" && c.Detail is null);
+        Assert.Contains(all, c => c.What == "Undone: Game Mode on");
+        Assert.Contains(all, c => c.What == "Not applied: Fast Startup off");
+        Assert.Contains(all, c => c.What.StartsWith("Cleaned up, 3 GB freed: Windows temporary files", StringComparison.Ordinal) && c.Undo == "The deleted files do not come back.");
+        Assert.Contains(all, c => c.What == "Program uninstalled: ..." || c.What == "A program was uninstalled.");
+        // Older than what the list promises, and the change that is on is there once: as the change, not as its line in the history.
+        Assert.DoesNotContain(days, d => d.Day < new DateOnly(2026, 7, 1));
+        Assert.Single(all, c => c.What == "Applied: Game Mode on");
+    }
+
+    [Fact]
+    public void AChangeThatIsOnIsListedHoweverOldItIs()
+    {
+        var report = Build(Empty with { Changes = [ReportSamples.Change("gpu.gameMode", 400)] });
+        Assert.Single(report.Days);
+        Assert.Equal("1 change by Tunero is on.", report.ChangesOn);
+        Assert.NotEmpty(report.Undo);
+    }
+
+    [Fact]
+    public void WithoutChangesThereIsNothingToUndo()
+    {
+        var report = Build(Empty);
+        Assert.Empty(report.Undo);
+        Assert.Empty(report.Days);
+        Assert.Equal("No change by Tunero is on.", report.ChangesOn);
+        Assert.DoesNotContain(report.UndoTitle, ReportHtml.Write(report), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EqualLinesOfADayAreCounted()
+    {
+        var report = Build(Empty with { Changes = [ReportSamples.Change("nobody.knows.one", 2), ReportSamples.Change("nobody.knows.two", 2)] });
+        Assert.Equal("Applied: A change by another version of Tunero (2 times)", Assert.Single(Assert.Single(report.Days).Changes).What);
+        // The id of a change nobody knows can hold a name.
+        Assert.DoesNotContain("nobody.knows", ReportHtml.Write(report), StringComparison.Ordinal);
+    }
+
+    // ---------------- Hardware and benchmark ----------------
+
+    [Fact]
+    public void TheHardwareFitsInTenLinesOrSo()
+    {
+        foreach (var pc in PcNames)
+            Assert.InRange(Build(ReportSamples.Input(pc)).Hardware.Count, 6, 12);
+        Assert.Single(Build(Empty with { Profile = new HardwareProfile { Os = TestData.Os() } }).Hardware);
+    }
+
+    [Theory]
+    [InlineData(100, 110, "B is 9.")]
+    [InlineData(110, 100, "slower")]
+    [InlineData(100, 100.05, "No measurable difference")]
+    public void TheBenchmarkSaysOnlyWhatTheRunsProve(double before, double after, string expected)
+    {
+        var input = ReportSamples.Input() with { Benchmark = ReportSamples.Benchmark(before, after) };
+        Assert.Contains(expected, Build(input).Benchmark.Result, StringComparison.Ordinal);
+        var card = ReportBuilder.Card(input, new ReportOptions("en"));
+        Assert.Contains(expected, card.Measured.Result, StringComparison.Ordinal);
+        Assert.Equal(expected.StartsWith("No", StringComparison.Ordinal), card.Measured.Change is null);
+    }
+
+    [Fact]
+    public void WithoutABenchmarkBothSayThatNothingWasMeasured()
+    {
+        var report = Build(Empty);
+        Assert.Empty(report.Benchmark.Lines);
+        Assert.Contains("No benchmark", report.Benchmark.Result, StringComparison.Ordinal);
+        var card = ReportBuilder.Card(Empty, new ReportOptions("en"));
+        Assert.Empty(card.Measured.Rows);
+        Assert.Contains("Nothing was measured", card.Measured.Result, StringComparison.Ordinal);
+        Assert.Null(card.Freed);
+        Assert.Equal("0", card.Changed.Value);
+    }
+
+    [Fact]
+    public void OneSetOfRunsIsNoComparison()
+    {
+        var both = ReportSamples.Benchmark(100, 110);
+        var input = ReportSamples.Input() with { Benchmark = both with { Sets = [both.Sets[0]], After = null } };
+        Assert.Equal("One set of runs, nothing to compare it with.", Build(input).Benchmark.Result);
+        Assert.All(ReportBuilder.Card(input, new ReportOptions("en")).Measured.Rows, r => Assert.Null(r.B));
+    }
+
+    // ---------------- The files ----------------
+
+    /// <summary>One file that loads nothing and runs nothing, with real headings in order and the reader's language.</summary>
+    [Fact]
+    public void TheWebPageStandsAloneAndRunsNothing()
+    {
+        foreach (var lang in DocStore.Languages)
+            foreach (var pc in PcNames)
+            {
+                var html = ReportHtml.Write(Build(ReportSamples.Input(pc), lang, names: true));
+                Assert.StartsWith("<!DOCTYPE html>\n<html lang=\"" + lang + "\">", html, StringComparison.Ordinal);
+                Assert.Contains("default-src 'none'; style-src 'unsafe-inline'", html, StringComparison.Ordinal);
+                Assert.DoesNotMatch(new Regex(@"<(script|link|img|iframe|object|embed|video|audio|source|svg|form|input|base)\b|\son\w+\s*=|javascript:|@import|url\(|\ssrc\s*=", RegexOptions.IgnoreCase), html);
+                Assert.All(Regex.Matches(html, "href=\"([^\"]*)\"").Select(m => m.Groups[1].Value), a => Assert.StartsWith("https://", a, StringComparison.Ordinal));
+                Assert.Contains("@media print", html, StringComparison.Ordinal);
+                Assert.Contains("prefers-color-scheme:dark", html, StringComparison.Ordinal);
+                var levels = Regex.Matches(html, "<h([1-6])>").Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).ToList();
+                Assert.Equal(1, levels.Count(l => l == 1));
+                Assert.Equal(1, levels[0]);
+                Assert.All(levels.Zip(levels.Skip(1)), pair => Assert.True(pair.Second <= pair.First + 1, $"h{pair.First} is followed by h{pair.Second}"));
+                foreach (var tag in new[] { "main", "section", "article", "dl", "dt", "dd", "ul", "li", "p", "header", "footer", "strong", "code", "a", "h2", "h3" })
+                    Assert.Equal(Regex.Matches(html, $@"<{tag}[\s>]").Count, Regex.Matches(html, $"</{tag}>").Count);
+            }
+    }
+
+    /// <summary>A name from the PC stays text: no tag, no bold, no link comes out of a monitor's name.</summary>
+    [Fact]
+    public void ANameIsNeverMarkup()
+    {
+        var name = "<script>alert(1)</script> **x** `y` [z](https://evil.example/\"onload=\u202E";
+        var input = Empty with { Findings = [Problem("F1.refresh", ("display", name)) with { Facts = [new Fact("fact.display", name)] }] };
+        var html = ReportHtml.Write(Build(input));
+        Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<strong>x</strong>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<code>y</code>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("\u202E", html, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt; **x** `y` [z](", html, StringComparison.Ordinal);
+        Assert.Contains(@"\<script>alert(1)\</script> \*\*x\*\* \`y\` \[z](", ReportMarkdown.Write(Build(input)), StringComparison.Ordinal);
+        Assert.DoesNotContain(html, c => c is >= '\uE000' and < '\uE080');
+    }
+
+    [Fact]
+    public void TheShortTextIsShortAndPlain()
+    {
+        foreach (var lang in DocStore.Languages)
+            foreach (var pc in PcNames)
+            {
+                var text = ReportShort.Write(Build(ReportSamples.Input(pc), lang));
+                Assert.InRange(text.Split('\n').Length, 12, 30);
+                Assert.DoesNotContain("**", text, StringComparison.Ordinal);
+                Assert.Contains("https://tunero.dev", text, StringComparison.Ordinal);
+            }
+    }
+
+    /// <summary>"English" in the window is a report in English, numbers included, whatever the window has.</summary>
+    [Fact]
+    public void TheLanguageOfTheReportIsItsOwn()
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+            Assert.Contains("A 100.6, B 110.6", ReportShort.Write(Build(ReportSamples.Input(), "en")), StringComparison.Ordinal);
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            var german = ReportShort.Write(Build(ReportSamples.Input(), "de"));
+            Assert.Contains("A 100,6, B 110,6", german, StringComparison.Ordinal);
+            Assert.Contains("Probleme gefunden", german, StringComparison.Ordinal);
+            Assert.Equal("en-US", CultureInfo.CurrentCulture.Name);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
+    }
+
+    // ---------------- The problem report and the log ----------------
+
+    [Fact]
+    public void TheProblemReportHasWhatAHelperNeeds()
+    {
+        var text = ProblemReport.Write(ReportSamples.Input() with { Profile = ReportSamples.Input().Profile with { ProbeErrors = new Dictionary<string, string> { ["Storage"] = "no answer within 60 s" } } }, ReportSamples.Problem(), "en");
+        foreach (var part in new[]
+                 {
+                     "Tunero: 2.0.0", "F1.refresh [Problem, impact 5]", "Storage: no answer within 60 s", "Game Mode on (gpu.gameMode), applied 2026-09-30 with Tunero 2.0.0", "was 1, written 0",
+                     "Not applied: Fast Startup off (power.fastStartupOff) [Failed]: Access is denied.", "power.fastStartupOff: Damaged", "System.IO.IOException", "The device is not ready.", "app: started {version: 2.0.0}",
+                     "Administrator rights: yes", "Tunero does not send this file.",
+                 })
+            Assert.Contains(part, text, StringComparison.Ordinal);
+        Assert.Contains("startup.runkey.*", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheNamesOfTheScanPartsAreThoseOfTheScanner()
+    {
+        var scanner = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Optimizer.Core", "Hardware", "HardwareScanner.cs"));
+        var used = Regex.Matches(scanner, @"Run(?:<[^(]+>)?\(""([^""]+)""").Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal);
+        Assert.Equal(used, ReportBuilder.Work.ProbeNames.Order(StringComparer.Ordinal));
+    }
+
+    private static SharedLog Shared => new(new ReportCleaner(["Anna"]), ["Overview"]);
+
+    private static LogEntry Last(string source) => Log.Newest(e => e.Source == source, 1)[0];
+
+    [Fact]
+    public void AMessageKeepsItsOwnWordsNumbersAndKnownIds()
+    {
+        var (name, page, tweak, count) = ("Some Program", "Overview", "gpu.gameMode", 7);
+        Log.Info("sharedlogone", $"applied {tweak} on {page} for {name}: {count} values, {TimeSpan.FromSeconds(3)}");
+        Assert.Equal("applied gpu.gameMode on Overview for <name>: 7 values, 00:00:03", Shared.Message(Last("sharedlogone")));
+        // The log itself keeps everything.
+        Assert.Contains("Some Program", Last("sharedlogone").Message, StringComparison.Ordinal);
+        Log.Info("sharedlogone", "written in the code");
+        Assert.Equal("written in the code", Shared.Message(Last("sharedlogone")));
+        Log.Info("sharedlogone", name);
+        Assert.Equal("<name>", Shared.Message(Last("sharedlogone")));
+        Log.Info("sharedlogone", count > 3 ? "many" : "few");
+        Assert.Equal("many", Shared.Message(Last("sharedlogone")));
+    }
+
+    [Fact]
+    public void AnErrorKeepsItsReasonWithoutNames()
+    {
+        var ex = new IOException(@"Could not open 'Family photos' in D:\Pictures\2024, Anna is using it.");
+        Log.Warn("sharedlogtwo", $"copy failed: {ex.Message}");
+        Assert.Equal("copy failed: Could not open '<name>' in <path>", Shared.Message(Last("sharedlogtwo")));
+        Log.Error("sharedlogtwo", "copy failed", ex);
+        Assert.Contains("type: System.IO.IOException, Message: \"Could not open '<name>' in <path>\"", Shared.Line(Last("sharedlogtwo")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ALineOfAnOlderVersionOrAChangedOneIsLeftOut()
+    {
+        var entry = new LogEntry(DateTimeOffset.Now, LogLevel.Warning, "scan", "Some Program failed", null);
+        Assert.Equal("<text>", Shared.Message(entry));
+        Assert.Equal("<text>", Shared.Message(entry with { Inserted = [0, 500, 0] }));
+        Assert.Equal("<text>", Shared.Message(entry with { Inserted = [5, -2, 0] }));
+        Assert.Contains("<text>: ", Shared.Line(entry with { Source = "Anna's PC", Inserted = [] }), StringComparison.Ordinal);
+        Assert.EndsWith("Some Program failed", Shared.Line(entry with { Inserted = [], Data = "not json" }), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EarlierSessionsGiveTheirWarningsAndErrors()
+    {
+        var folder = Directory.CreateTempSubdirectory("tunero-logs-").FullName;
+        try
+        {
+            static string Line(LogLevel level, string text) => System.Text.Json.JsonSerializer.Serialize(new LogEntry(ReportSamples.At(1), level, "scan", text, null) { Inserted = [] });
+            var current = Path.Combine(folder, "session-20260930-100000-3.jsonl");
+            File.WriteAllLines(Path.Combine(folder, "session-20260928-100000-1.jsonl"), [Line(LogLevel.Info, "started")]);
+            File.WriteAllLines(Path.Combine(folder, "session-20260929-100000-2.jsonl"), [Line(LogLevel.Info, "started"), "broken {", Line(LogLevel.Error, "one"), Line(LogLevel.Warning, "two")]);
+            File.WriteAllLines(current, [Line(LogLevel.Error, "now")]);
+            var session = Assert.Single(OlderLogs.Read(folder, current));
+            Assert.Equal(["one", "two"], session.Problems.Select(p => p.Message));
+            Assert.Empty(session.Problems[0].Inserted!);
+            Assert.Empty(OlderLogs.Read(Path.Combine(folder, "missing"), null));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    // ---------------- Cleaning ----------------
+
+    [Theory]
+    [InlineData("Timeout of Tim on TIM's PC", "Timeout of <name> on <name>'s PC")]
+    [InlineData(@"C: 120 GB, D:\ 1 TB", @"C: 120 GB, D:\ 1 TB")]
+    [InlineData("Driver 32.0.15.7680, build 26300.7000", "Driver 32.0.15.7680, build 26300.7000")]
+    [InlineData("at 14:03:11, 2560 x 1440 at 60 Hz", "at 14:03:11, 2560 x 1440 at 60 Hz")]
+    [InlineData("NVIDIA GeForce RTX 5080: PCIe 5.0 x16", "NVIDIA GeForce RTX 5080: PCIe 5.0 x16")]
+    [InlineData("HKLM\\SOFTWARE\\Microsoft", "HKLM\\SOFTWARE\\Microsoft")]
+    public void WhatIsNotPersonalStays(string text, string expected) => Assert.Equal(expected, new ReportCleaner(["PC-7\\Tim", "ab"]).Clean(text));
+}

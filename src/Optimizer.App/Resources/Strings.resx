@@ -2092,7 +2092,46 @@ No: version {0} tries again.</value></data>
   <data name="Settings_Report" xml:space="preserve"><value>Report a problem</value></data>
   <data name="Settings_CopyLog" xml:space="preserve"><value>Copy log</value></data>
   <data name="Settings_ReportHint" xml:space="preserve"><value>Report a problem opens a bug report on GitHub with the app version and Windows build filled in. They are part of the link, so GitHub receives them when the page opens; the report itself is sent only when you submit it there (you need a GitHub account). Copy log puts this session's log on the clipboard to paste into it.</value></data>
-  <data name="Log_Copied" xml:space="preserve"><value>Log copied (entries: {0}). Paste it into the report. It can contain your Windows user name, paths and program names: check it before you post it.</value></data>
+  <data name="Settings_ProblemReport" xml:space="preserve"><value>Save problem report</value></data>
+  <data name="Settings_ProblemReportText" xml:space="preserve"><value>Something is wrong with Tunero? The problem report is one text file with the version, the scan results and the log, without names, folders and device IDs. You see it before you save it.</value></data>
+  <data name="Report_Share" xml:space="preserve"><value>Share result</value></data>
+  <data name="Report_ShareTip" xml:space="preserve"><value>For a forum, a chat or somebody who helps you. You see everything before you copy or save it.</value></data>
+  <data name="Report_CopyResult" xml:space="preserve"><value>Copy result</value></data>
+  <data name="Report_SaveReport" xml:space="preserve"><value>Save report</value></data>
+  <data name="Report_SharePicture" xml:space="preserve"><value>Picture to share</value></data>
+  <data name="Report_Section" xml:space="preserve"><value>For somebody who helps you</value></data>
+  <data name="Report_Card" xml:space="preserve"><value>Report for this PC</value></data>
+  <data name="Report_CardText" xml:space="preserve"><value>The results with their first step, every change by day and how to undo it, the hardware and the last benchmark. Without your name, folders and device IDs.</value></data>
+  <data name="Report_Title" xml:space="preserve"><value>Share result</value></data>
+  <data name="Report_Intro" xml:space="preserve"><value>This is all that is in it. Names of people and networks, folders, serial numbers and device IDs are left out. Tunero sends nothing.</value></data>
+  <data name="Report_ProblemTitle" xml:space="preserve"><value>Problem report</value></data>
+  <data name="Report_ProblemIntro" xml:space="preserve"><value>This is all that is in the file. Names, folders, serial numbers and device IDs are left out. Read it, save it and attach it to your report on GitHub. Tunero sends nothing.</value></data>
+  <data name="Report_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Report_FormShort" xml:space="preserve"><value>Short text</value></data>
+  <data name="Report_FormWebPage" xml:space="preserve"><value>Web page</value></data>
+  <data name="Report_FormMarkdown" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Report_FormPicture" xml:space="preserve"><value>Picture</value></data>
+  <data name="Report_HintShort" xml:space="preserve"><value>About 25 lines for a forum or a chat.</value></data>
+  <data name="Report_HintWebPage" xml:space="preserve"><value>The whole report as one file that opens in every browser and prints well.</value></data>
+  <data name="Report_HintMarkdown" xml:space="preserve"><value>The whole report as text with headings, for GitHub, Discord or notes.</value></data>
+  <data name="Report_HintPicture" xml:space="preserve"><value>1200 x 675 pixels. Only numbers that were counted or measured on this PC.</value></data>
+  <data name="Report_HintProblem" xml:space="preserve"><value>Only what somebody needs to find a mistake in Tunero.</value></data>
+  <data name="Report_English" xml:space="preserve"><value>In English</value></data>
+  <data name="Report_ProgramNames" xml:space="preserve"><value>Name programs and games</value></data>
+  <data name="Report_ProgramNamesTip" xml:space="preserve"><value>Otherwise the report only says that there is one, not which.</value></data>
+  <data name="Report_Content" xml:space="preserve"><value>Content</value></data>
+  <data name="Report_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Report_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Report_Copied" xml:space="preserve"><value>Copied.</value></data>
+  <data name="Report_Saved" xml:space="preserve"><value>Saved: {0}</value></data>
+  <data name="Report_File" xml:space="preserve"><value>Tunero-report</value></data>
+  <data name="Report_FileProblem" xml:space="preserve"><value>Tunero-problem-report</value></data>
+  <data name="Report_TypeShort" xml:space="preserve"><value>Text</value></data>
+  <data name="Report_TypeWebPage" xml:space="preserve"><value>Web page</value></data>
+  <data name="Report_TypeMarkdown" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Report_TypePicture" xml:space="preserve"><value>PNG picture</value></data>
+  <data name="Report_TypeProblem" xml:space="preserve"><value>Text</value></data>
+  <data name="Log_Copied" xml:space="preserve"><value>Log copied (entries: {0}). Paste it into the report. Names, folders and device IDs are replaced by words in angle brackets; read it once before you post it.</value></data>
   <data name="Log_CopyFailed" xml:space="preserve"><value>The clipboard is in use by another app. Try again.</value></data>
   <data name="Error_Unexpected" xml:space="preserve"><value>Something went wrong and was logged. You can report it in Settings &gt; Diagnostics.</value></data>
   <data name="Change_Busy" xml:space="preserve"><value>Wait until the current change or scan has finished.</value></data>

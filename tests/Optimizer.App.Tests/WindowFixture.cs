@@ -50,6 +50,13 @@ internal sealed class WindowFixture : IDisposable
                 Copied.Add(text);
                 return true;
             },
+            CopyPicture = picture =>
+            {
+                CopiedPictures.Add(picture);
+                return true;
+            },
+            LastBenchmark = () => Benchmark,
+            OlderLogs = () => [],
             OpenRegistryKey = (hive, path) =>
             {
                 RegistryKeys.Add($"{hive} {path}");
@@ -73,6 +80,11 @@ internal sealed class WindowFixture : IDisposable
     public List<string> Said { get; } = [];
 
     public List<string> Links { get; } = [];
+
+    public List<System.Windows.Media.Imaging.BitmapSource> CopiedPictures { get; } = [];
+
+    /// <summary>The benchmark of the game measured last.</summary>
+    public Optimizer.Core.Measure.SavedBenchmark? Benchmark { get; set; }
 
     /// <summary>How often the window restarted the PC.</summary>
     public int Restarts { get; private set; }
