@@ -65,8 +65,8 @@ Add-LocalGroupMember -SID 'S-1-5-32-578' -Member ([Security.Principal.WindowsIde
 | Hibernation value missing | Turn hibernation off (`powercfg /h off`), then delete `HibernateEnabled` under `HKLM\SYSTEM\CurrentControlSet\Control\Power`: does `powercfg /a` still report hibernation off? If so, apply and undo `power.hibernateOff` and check that undo leaves hibernation off (undo reads a missing value as On) | Not possible in the VM 2026-12-17 (26H2 Pro 26300.10251, PCO-Test, 1.7.57): `powercfg /a` says the firmware does not support hibernation, so `power.hibernateOff` does not apply there. Needs a PC or VM with hibernation |
 | Hibernation file size and type | As administrator `powercfg /h /size 75`, note `HiberFileSizePercent` and `HiberFileType` under `HKLM\SYSTEM\CurrentControlSet\Control\Power` and the size of `C:\hiberfil.sys`; apply `power.hibernateOff` (the confirmation shows "file size 75 % of the memory"), undo: both values and the size are back. The same after `powercfg /h /size 0` and `powercfg /h /type reduced` (type 1 is expected for reduced, 2 for full) | Needs a PC or VM with hibernation |
 | Times of the Gaming plan | In Settings > System > Power set other times than the defaults for screen and sleep and another action for the power button; apply `power.gamingPlan`, then `power.ultimatePlan` after an undo: the confirmation lists the six values as kept, Settings shows the same times with the new plan active, `powercfg /q` agrees for mains and battery, and undo removes the plan and leaves the old plan's times alone. With the policy "Specify the system sleep timeout (plugged in)" set, the plan is still made | |
-| Documented previews | `background.widgetsBoardOff` with the User Choice Protection Driver running and off: is the value 1 written, are board and button gone, and what does 0 do? `personalize.startUserInfoHidden`: name and picture gone in Start, the switch in Settings locked. `explorer.multiSelectMenu`: with 20 and 99 files selected, Open is there and opens all, in the old and the new menu. `perm.foregroundTextOff`: do Click to Do, Copilot, Narrator and Voice access still work? `office.*` (Office with a personal account): File > Account > Account Privacy shows the choice as managed, Copilot is gone from the ribbon. `input.layoutHotkeyOff` with two layouts: Alt+Shift and Ctrl+Shift do nothing, Windows+Space still switches, at once and after signing in again; undo brings Alt+Shift back | |
-| Policies without a preview, seen once | `about:policies` in Firefox lists the four Firefox tweaks without an error; Edge 153 or later does not open at sign-in with `edge.startupLaunchOff`; `personalize.startWebsitesHidden` and `personalize.startCategoryViewHidden` in Start; memory of `explorer.exe` after sign-in with and without `explorer.preloadOff` | |
+| Documented previews | `background.widgetsBoardOff` with the User Choice Protection Driver running and off: is the value 1 written, are board and button gone, and what does 0 do? `personalize.startUserInfoHidden`: name and picture gone in Start, the switch in Settings locked. `explorer.multiSelectMenu`: with 20 and 99 files selected, Open is there and opens all, in the old and the new menu. `perm.foregroundTextOff`: do Click to Do, Copilot, Narrator and Voice access still work? `office.*` (Office with a personal account): File > Account > Account Privacy shows the choice as managed, Copilot is gone from the ribbon. `input.layoutHotkeyOff` with two layouts: Alt+Shift and Ctrl+Shift do nothing, Windows+Space still switches, at once and after signing in again; undo brings Alt+Shift back | 2026-12-25, 26H2 Pro (26300.10251), local account. **Widgets board:** with 1 nothing changed, also after a restart. With 0 the board no longer opened at once, and its button was gone after signing in again. Both are written with the protection driver on and off; undo brings board and button back, and with the driver on an empty key `Dsh` stays. The tweak now writes 0. **`personalize.startUserInfoHidden`:** no effect, name and picture stayed in Start after a restart with the policy for the PC and for the user, and Settings has no switch for it in this build; removed. **`explorer.multiSelectMenu`:** without it Open is missing in both menus for 20 batch files, with it Open is there and opened all 20 and all 99; text files and JPG pictures have the entries anyway. **`input.layoutHotkeyOff`** (English and German): Alt+Shift stops at once and stays off after a restart, Windows+Space goes on, undo brings Alt+Shift back at once. Not checked: Ctrl+Shift (did nothing before either), `perm.foregroundTextOff`, `office.*` |
+| Policies without a preview, seen once | `about:policies` in Firefox lists the four Firefox tweaks without an error; Edge 153 or later does not open at sign-in with `edge.startupLaunchOff`; `personalize.startWebsitesHidden` and `personalize.startCategoryViewHidden` in Start; memory of `explorer.exe` after sign-in with and without `explorer.preloadOff` | 2026-12-25, 26H2 Pro: `about:policies` of Firefox 162 lists every value of the four tweaks as active and shows no errors. With `personalize.startCategoryViewHidden` the view menu of Start offers Grid and List, without it Category as well. Edge 159 was not running after signing in; whether it would have opened without the policy is not known. `explorer.exe` used 41 MB with and without `explorer.preloadOff`, because this PC kept no hidden window ready. Not checked: `personalize.startWebsitesHidden` (Start suggested no websites) |
 | Settings pages of the tweaks that do not apply | On Home, open every `settingsUri` of the catalog once: each opens the page with the switch it stands for | |
 | Edge profile with a Microsoft account | Sign in to an Edge profile with a personal account, scan: the 14 tweaks with `ignoredInMicrosoftProfile` have the tag "Edge ignores this in your profile" and Edge does keep its own setting; with a work account and without any account there is no tag | |
 | Restore point frequency after a feature update | Apply a change (Tunero writes `SystemRestorePointCreationFrequency`), install a feature update, scan: is the value gone while its backup stays, and does the next change ask a needless restore point question within 24 hours? | |
@@ -124,7 +124,7 @@ Add-LocalGroupMember -SID 'S-1-5-32-578' -Member ([Security.Principal.WindowsIde
 
 <!-- Generated from the tweak catalog by DocsConsistencyTests. Do not edit by hand. -->
 
-The tables below cover all 261 catalog tweaks. Preview tweaks are the risky ones; test each of them on its own.
+The tables below cover all 260 catalog tweaks. Preview tweaks are the risky ones; test each of them on its own.
 
 ## 2. Expert and boot-critical tweaks
 
@@ -147,7 +147,6 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `power.throttlingOff` | Power throttling off | safe | restart | registry |
 | `gpu.hags` | Hardware-accelerated GPU scheduling (HAGS) | safe | restart | registry |
 | `gpu.mpoOff` | Multiplane overlay (MPO) off | moderate, preview | restart | registry |
-| `input.layoutHotkeyOff` | No keyboard layout switch with Alt+Shift | safe, preview | sign out | registry |
 | `memory.compressionOff` | Memory compression off | moderate | restart | memoryCompression |
 | `memory.sysmainOff` | SysMain (Superfetch) off | moderate | restart | service |
 | `memory.pagefileSystemManaged` | Page file managed by Windows | moderate | restart | registry |
@@ -157,11 +156,12 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `network.preferIpv4` | Prefer IPv4 over IPv6 | safe | restart | registryBits |
 | `network.linkedConnections` | Network drives in programs run as administrator | moderate, preview | restart | registry |
 | `privacy.telemetryOff` | Telemetry to minimum | moderate | restart | registry, service, scheduledTask |
+| `background.widgetsBoardOff` | Widgets board off | safe | sign out | registry |
 | `visual.bestPerformance` | Visual effects: best performance | safe | sign out | registry, registryBinaryBits |
 | `explorer.driveLettersFirst` | Drive letters first | safe | sign out | registry |
 | `explorer.classicContextMenu` | Classic right-click menu | safe | sign out | registry |
 | `explorer.preloadOff` | File Explorer: no preloading in the background | safe | sign out | registry |
-| `explorer.multiSelectMenu` | Open and print more than 15 files at once | safe, preview | sign out | registry |
+| `explorer.multiSelectMenu` | Open and print more than 15 files at once | safe | sign out | registry |
 | `privacy.webSearchOff` | Web results in Start search off | safe | sign out | registry |
 | `privacy.appCompatTelemetryOff` | Application compatibility telemetry off | moderate | restart | registry |
 | `privacy.phoneLinkOff` | Phone-PC linking off | moderate | restart | registry |
@@ -187,8 +187,7 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `personalize.desktopThisPc` | This PC icon on the desktop | safe | sign out | registry |
 | `personalize.titleBarShakeOff` | No minimizing by shaking a window | safe | sign out | registry |
 | `personalize.startWebsitesHidden` | Start: no recommended websites | safe | sign out | registry |
-| `personalize.startUserInfoHidden` | Start: hide name and profile picture | safe, preview | sign out | registry |
-| `personalize.startCategoryViewHidden` | Start: no category view | safe, preview | sign out | registry |
+| `personalize.startCategoryViewHidden` | Start: no category view | safe | sign out | registry |
 | `input.printScreenSnippingOff` | Print Screen copies the screen again | safe | sign out | registry |
 | `explorer.fullPathTitle` | File Explorer: full path in the title | safe | sign out | registry |
 | `visual.wallpaperFullQuality` | Desktop wallpaper without JPEG recompression | safe | sign out | registry |
@@ -212,6 +211,7 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `gpu.gameMode` | Game Mode on | safe |  | registry |
 | `gpu.gameDvrOff` | Game Bar captures off | safe |  | registry |
 | `input.mouseAccelOff` | Mouse acceleration off | safe |  | registry |
+| `input.layoutHotkeyOff` | No keyboard layout switch with Alt+Shift | safe |  | registry |
 | `storage.trimOn` | TRIM on | safe |  | registry |
 | `storage.storageSenseOn` | Storage Sense on | safe |  | registry |
 | `network.deliveryOptimizationP2POff` | Delivery Optimization peer-to-peer off | safe |  | registry |
@@ -221,7 +221,6 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `background.backgroundAppsOff` | Background apps off | moderate |  | registry |
 | `background.aiOff` | Recall snapshots off | moderate |  | registry |
 | `background.widgetsOff` | Widgets off | safe |  | registry |
-| `background.widgetsBoardOff` | Widgets board off | safe, preview |  | registry |
 | `visual.transparencyOff` | Transparency effects off | safe |  | registry |
 | `explorer.fileExtensions` | Show file extensions | safe |  | registry |
 | `explorer.shortcutSuffixOff` | No "- Shortcut" in new shortcut names | safe |  | registry |
@@ -395,8 +394,8 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `explorer.thisPcFolders` | File Explorer: user folders in This PC | safe |  | registry |
 | `gpu.gameBarControllerOff` | Xbox button does not open Game Bar | safe |  | registry |
 | `personalize.settingsHomeHidden` | Settings: no Home page | safe |  | registry |
-| `explorer.folderTypeOff` | File Explorer: no automatic folder types | safe, preview |  | registry |
-| `explorer.photoViewer` | Windows Photo Viewer for pictures | safe, preview |  | registry |
+| `explorer.folderTypeOff` | File Explorer: no automatic folder types | safe |  | registry |
+| `explorer.photoViewer` | Windows Photo Viewer for pictures | safe |  | registry |
 | `office.diagnosticDataRequired` | Microsoft Office: only required diagnostic data | safe, preview |  | registry |
 | `office.contentAnalysisOff` | Microsoft Office: no Copilot and no content analysis | safe, preview |  | registry |
 | `office.optionalExperiencesOff` | Microsoft Office: optional online features off | safe, preview |  | registry |
@@ -421,7 +420,6 @@ These tweaks use values Microsoft does not document and stay previews until a te
 
 | Tweak | Title | Check |
 |---|---|---|
-| `input.layoutHotkeyOff` | No keyboard layout switch with Alt+Shift | the effect the explanation page describes |
 | `network.throttlingIndex` | Network throttling off (NetworkThrottlingIndex) | the effect the explanation page describes |
 | `office.clipboardHistoryOn` | Clipboard history on | Settings > System > Clipboard shows "Clipboard history" on after apply and off after undo; Windows + V opens the history |
 | `personalize.taskViewHiddenHome` | Taskbar: no Task View button | the effect the explanation page describes |
@@ -431,8 +429,6 @@ These tweaks use values Microsoft does not document and stay previews until a te
 | `focus.lockScreenTipsOff` | Lock screen: no fun facts and tips | the effect the explanation page describes |
 | `display.vrrOn` | Variable refresh rate for older full screen games | the effect the explanation page describes |
 | `privacy.silentAppInstallsOff` | No automatic installs of suggested apps | the effect the explanation page describes |
-| `explorer.folderTypeOff` | File Explorer: no automatic folder types | the effect the explanation page describes |
-| `explorer.photoViewer` | Windows Photo Viewer for pictures | the effect the explanation page describes |
 
 <!-- End of generated tables. -->
 

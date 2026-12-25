@@ -10,7 +10,7 @@ Das neuere Startmenü kann alle Apps nach Kategorien gruppieren, etwa Spiele ode
 Du findest Apps im Raster alphabetisch und nicht in Gruppen, die Windows für dich ausgesucht hat. Nebenbei fällt eine kleine Hintergrundaufgabe weg. Eine Wirkung in Spielen hat niemand gemessen, und wir erwarten auch keine.
 
 ## Belege
-Microsoft beschreibt die Richtlinie auf zwei Seiten [1][2]. Wir haben sie noch nicht selbst unter Windows getestet, deshalb ist der Tweak eine Vorschau. Ein Einfluss auf Framerate oder Latenz ist nicht bekannt.
+Microsoft beschreibt die Richtlinie auf zwei Seiten [1][2]. In unserem Test unter Windows 11 Pro 26H2 bot die Auswahl der Ansicht im Startmenü keine Kategorien mehr an, nur noch Raster und Liste. Ein Einfluss auf Framerate oder Latenz ist nicht bekannt.
 
 ## Nachteile & Risiken
 Die Kategorieansicht kannst du erst wieder wählen, wenn du die Änderung rückgängig machst. Eventuell zeigt das Startmenü den Hinweis, dass deine Organisation einige Einstellungen verwaltet.

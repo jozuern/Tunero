@@ -311,7 +311,8 @@
     {
       "id": "explorer.folderTypeOff",
       "undocumented": true,
-      "preview": true,
+      "proof": [ "docs/vm-test-plan.md, Documented previews, 2026-12-25: on 26H2 Pro a new folder with 12 pictures opened as a plain list with the value and with large icons without it" ],
+      "provenOn": { "build": 26300, "revision": 10251, "date": "2026-12-25" },
       "category": "Explorer",
       "impact": {
         "gaming": 0,
@@ -340,7 +341,8 @@
     {
       "id": "explorer.photoViewer",
       "undocumented": true,
-      "preview": true,
+      "proof": [ "docs/vm-test-plan.md, Documented previews, 2026-12-25: on 26H2 Pro a JPG, JPEG, PNG and BMP picture opened in Windows Photo Viewer from Open with, which did not list it before" ],
+      "provenOn": { "build": 26300, "revision": 10251, "date": "2026-12-25" },
       "category": "Explorer",
       "impact": {
         "gaming": 0,

@@ -673,6 +673,16 @@
       "keywords": ["remove store", "microsoft store", "windows store", "uninstall store", "windowsstore", "store entfernen", "store deinstallieren"]
     },
     {
+      "id": "startUserInfoHidden",
+      "doc": "Name and profile picture hidden in Start",
+      "title": { "en": "Hide name and profile picture in Start", "de": "Name und Profilbild im Startmenü ausblenden" },
+      "reason": {
+        "en": "Windows has a policy for this, but in our test on Windows 11 26H2 it changed nothing. Windows 11 24H2 and 25H2 have a switch since August 2026: Settings > Personalization > Start.",
+        "de": "Windows hat dafür eine Richtlinie, in unserem Test unter Windows 11 26H2 änderte sie aber nichts. Windows 11 24H2 und 25H2 haben seit August 2026 einen Schalter: Einstellungen > Personalisierung > Start."
+      },
+      "keywords": ["hideuserinformation", "profile picture", "account name", "hide my name", "profilbild", "kontoname", "name im startmenü"]
+    },
+    {
       "id": "systemRestoreOff",
       "doc": "System Restore off",
       "title": { "en": "System Restore off", "de": "Systemwiederherstellung aus" },

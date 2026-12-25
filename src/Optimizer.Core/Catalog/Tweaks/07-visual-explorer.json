@@ -522,6 +522,8 @@
     },
     {
       "id": "explorer.multiSelectMenu",
+      "proof": [ "docs/vm-test-plan.md, Documented previews, 2026-12-25: on 26H2 Pro Open was there and opened all of 20 and of 99 batch files with the value, and was missing without it" ],
+      "provenOn": { "build": 26300, "revision": 10251, "date": "2026-12-25" },
       "category": "Explorer",
       "impact": {
         "gaming": 0,
@@ -531,7 +533,6 @@
         ]
       },
       "risk": "safe",
-      "preview": true,
       "scope": "user",
       "signOut": true,
       "actions": [

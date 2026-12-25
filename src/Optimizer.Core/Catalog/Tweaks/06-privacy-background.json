@@ -328,6 +328,9 @@
     },
     {
       "id": "background.widgetsBoardOff",
+      "undocumented": true,
+      "proof": [ "docs/vm-test-plan.md, Documented previews, 2026-12-25: on 26H2 Pro the board and its button were gone with 0 and still there with 1" ],
+      "provenOn": { "build": 26300, "revision": 10251, "date": "2026-12-25" },
       "category": "Background",
       "settingsUri": "ms-settings:taskbar",
       "impact": {
@@ -338,8 +341,9 @@
         ]
       },
       "risk": "safe",
-      "preview": true,
+      "signOut": true,
       "appliesTo": {
+        "minBuild": 26300,
         "when": {
           "not": {
             "fact": "os.edition",
@@ -359,7 +363,7 @@
           "path": "SOFTWARE\\Policies\\Microsoft\\Dsh",
           "name": "DisableWidgetsBoard",
           "kind": "dword",
-          "value": 1,
+          "value": 0,
           "windowsDefault": {
             "delete": true,
             "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests"

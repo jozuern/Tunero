@@ -873,56 +873,10 @@
       ]
     },
     {
-      "id": "personalize.startUserInfoHidden",
-      "category": "Personalize",
-      "settingsUri": "ms-settings:personalization-start",
-      "impact": {
-        "gaming": 0,
-        "basis": "situational",
-        "effect": [
-          "none"
-        ]
-      },
-      "risk": "safe",
-      "preview": true,
-      "signOut": true,
-      "appliesTo": {
-        "when": {
-          "not": {
-            "fact": "os.edition",
-            "in": [
-              "Core",
-              "CoreN",
-              "CoreSingleLanguage",
-              "CoreCountrySpecific"
-            ]
-          }
-        }
-      },
-      "actions": [
-        {
-          "type": "registry",
-          "hive": "machine",
-          "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
-          "name": "HideUserInformation",
-          "kind": "dword",
-          "value": 1,
-          "windowsDefault": {
-            "delete": true,
-            "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"
-          }
-        }
-      ],
-      "sources": [
-        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start",
-        "https://support.microsoft.com/en-us/servicing/os/windows-11/2026/08/kb5120998-windows-11-24h2-25h2-update",
-        "https://www.elevenforum.com/t/hide-or-show-account-name-and-profile-picture-on-start-menu-in-windows-11.47137/"
-      ]
-    },
-    {
       "id": "personalize.startCategoryViewHidden",
+      "proof": [ "docs/vm-test-plan.md, Documented previews, 2026-12-25: on 26H2 Pro the view menu of Start offered Grid and List with the policy, and Category as well without it" ],
+      "provenOn": { "build": 26300, "revision": 10251, "date": "2026-12-25" },
       "category": "Personalize",
-      "preview": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",

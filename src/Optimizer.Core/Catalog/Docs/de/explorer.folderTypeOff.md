@@ -10,7 +10,7 @@ Der Explorer sieht sich den Inhalt eines Ordners an und gibt ihm eine Vorlage, z
 In Ordnern mit Hunderten oder Tausenden Dateien, etwa in den Downloads, kann die Prüfung die Liste verzögern [1][2].
 
 ## Belege
-Zwei Anleitungen, die zweite weitgehend nach der ersten, beschreiben den Wert und seine Wirkung [1][2], beide ohne gemessene Zeit. Wir haben ihn noch nicht selbst unter Windows getestet, deshalb ist der Tweak eine Vorschau. Keine Wirkung auf Spiele.
+Zwei Anleitungen, die zweite weitgehend nach der ersten, beschreiben den Wert und seine Wirkung [1][2], beide ohne gemessene Zeit. In unserem Test unter Windows 11 26H2 öffnete sich ein neuer Ordner mit Bildern als einfache Liste statt mit großen Symbolen. Wie schnell große Ordner aufgehen, haben wir nicht gemessen. Keine Wirkung auf Spiele.
 
 ## Nachteile & Risiken
 Ordner voller Bilder oder Videos zeigen nicht mehr von selbst große Vorschaubilder. Die Ansicht wählst du im Explorer über Anzeigen.

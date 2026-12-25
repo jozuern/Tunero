@@ -10,7 +10,7 @@ The newer Start menu can group all apps by category, such as games or productivi
 You find apps in the grid in alphabetical order and not in groups Windows chose for you. A small background task also goes away. Nobody has measured an effect on games, and we do not expect one.
 
 ## Evidence
-A policy that Microsoft documents on two pages [1][2]. We have not tested it on Windows ourselves yet, so it is a preview. No effect on frame rate or latency is known.
+A policy that Microsoft documents on two pages [1][2]. In our test on Windows 11 Pro 26H2 the view menu in Start no longer offered Category, only Grid and List. No effect on frame rate or latency is known.
 
 ## Trade-offs & risks
 You cannot choose the category view until you undo the change. Start may show a note that some settings are managed by your organization.

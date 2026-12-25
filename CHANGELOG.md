@@ -12,7 +12,7 @@
 - **G-SYNC setup** (Preview): one fix sets V-Sync and a frame limit 3 FPS below the refresh rate, and one undo takes both back.
 - **DLSS on GeForce RTX 20 and 30:** a note when the driver forces the slower model 4.5, with a fix (Preview).
 - **Solved problems** disappear by themselves and are named, whether you solved them on another page or in Windows Settings.
-- **16 tweaks:** Firefox without AI features, telemetry, sponsored content and tips, Edge that stays closed at Windows start, finer Start and File Explorer settings, and as Preview Office privacy, the Widgets board and the keyboard layout shortcut.
+- **15 tweaks:** Firefox without AI features, telemetry, sponsored content and tips, Edge that stays closed at Windows start, finer Start and File Explorer settings, the Widgets board off (26H2), no keyboard layout switch with Alt+Shift, and as Preview Office privacy.
 - **Tweaks that do not apply** say why, with the Windows Settings page that has the same switch.
 - **Benchmark:** a run starts 5 to 20 seconds after the button or with a key in the game, and also shows 0.1 % lows, spikes, delay and what sets the pace: graphics card, frame limit or V-Sync.
 - **Benchmark sets** per game with a name, driver, Windows version, display and active changes; any two compare.

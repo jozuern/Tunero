@@ -59,6 +59,8 @@
     {
       "id": "input.layoutHotkeyOff",
       "undocumented": true,
+      "proof": [ "docs/vm-test-plan.md, Documented previews, 2026-12-25: on 26H2 Pro with two languages Alt+Shift stopped switching at once and after a restart, Windows+Space went on, and undo brought Alt+Shift back" ],
+      "provenOn": { "build": 26300, "revision": 10251, "date": "2026-12-25" },
       "category": "Input",
       "canAffect": [ "input" ],
       "impact": {
@@ -69,9 +71,7 @@
         ]
       },
       "risk": "safe",
-      "preview": true,
       "scope": "user",
-      "signOut": true,
       "actions": [
         {
           "type": "registry",

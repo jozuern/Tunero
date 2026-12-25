@@ -10,7 +10,7 @@ Windows 11 enthält die Fotoanzeige aus Windows 7 noch, blendet sie aber ab Werk
 Die Fotoanzeige öffnet ein Bild in einem kleinen, schlichten Fenster ohne Bearbeitung und Cloudfunktionen.
 
 ## Belege
-Eine Anleitung, geschrieben für Windows 10 und auch für Windows 11 gedacht, beschreibt diese Werte [1], eine zweite nutzt andere Werte im selben Schlüssel [2]. Wir haben sie noch nicht selbst unter Windows getestet, deshalb ist der Tweak eine Vorschau. Keine Wirkung auf Spiele.
+Eine Anleitung, geschrieben für Windows 10 und auch für Windows 11 gedacht, beschreibt diese Werte [1], eine zweite nutzt andere Werte im selben Schlüssel [2]. In unserem Test unter Windows 11 26H2 öffnete die Fotoanzeige Bilder der Typen JPG, JPEG, PNG und BMP. Vorher stand sie unter Öffnen mit nicht zur Auswahl. Keine Wirkung auf Spiele.
 
 ## Nachteile & Risiken
 Neuere Formate wie HEIC oder WebP ergänzt Tunero nicht, und Microsoft entwickelt die Fotoanzeige seit Jahren nicht weiter. Nach dem Rückgängigmachen brauchen Bilder, die du der Fotoanzeige gegeben hast, eine andere Standard-App.
