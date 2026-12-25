@@ -121,6 +121,9 @@ public sealed class GameLibraryTests(ITestOutputHelper output) : IDisposable
         var gta = File(@"Rockstar\GTAV\GTA5.exe");
         File(@"Rockstar\GTAV\PlayGTAV.exe", new string('x', 100));
         Values($@"{list}\{{GTA}}", ("DisplayName", "Grand Theft Auto V"), ("InstallLocation", $@"{_root}\Rockstar\GTAV"), ("UninstallString", "\"C:\\Program Files\\Rockstar Games\\Launcher\\Launcher.exe\" -enableFullMode -uninstall=gta5"));
+        // The launcher itself stands in the list with the same command.
+        File(@"Rockstar\Launcher\Launcher.exe");
+        Values($@"{list}\Rockstar Games Launcher", ("DisplayName", "Rockstar Games Launcher"), ("InstallLocation", $@"{_root}\Rockstar\Launcher"), ("UninstallString", "\"C:\\Program Files\\Rockstar Games\\Launcher\\uninstall.exe\" -enableFullMode -uninstall=launcher"));
         File(@"Tool\Tool.exe");
         Values($@"{list}\Tool", ("DisplayName", "Some tool"), ("InstallLocation", $@"{_root}\Tool"), ("UninstallString", $@"{_root}\Tool\uninstall.exe"));
 

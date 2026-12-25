@@ -72,6 +72,7 @@ internal static partial class UninstallListGames
     [GeneratedRegex(@"Battle\.net.*--uid=\S", RegexOptions.IgnoreCase)]
     private static partial Regex BattleNetUninstall();
 
-    [GeneratedRegex(@"(Launcher|uninstall)\.exe.+uninstall=\S", RegexOptions.IgnoreCase)]
+    // "-uninstall=gta5"; the launcher's own entry says "-uninstall=launcher".
+    [GeneratedRegex(@"(Launcher|uninstall)\.exe.+uninstall=(?!launcher\b)\S", RegexOptions.IgnoreCase)]
     private static partial Regex RockstarUninstall();
 }

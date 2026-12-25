@@ -45,6 +45,14 @@ internal static class NavScroll
         if (Pane(nav) is not { } viewer) return () => { };
         // WPF-UI's own bar here fades out when nothing moves: nobody saw that there are more pages below. The pages' bar stays.
         viewer.SetResourceReference(FrameworkElement.StyleProperty, typeof(ScrollViewer));
+        // The bar lies over the items: in the open pane they end before it, so it does not touch the count at the Overview.
+        var content = viewer.Content as FrameworkElement;
+        var margin = content?.Margin ?? default;
+        void MakeRoom()
+        {
+            var room = nav.IsPaneOpen && viewer.ComputedVerticalScrollBarVisibility == Visibility.Visible ? 8 : 0;
+            if (content is not null) content.Margin = new Thickness(margin.Left, margin.Top, margin.Right + room, margin.Bottom);
+        }
         void ShowOpen()
         {
             if (open() is { } item) Show(viewer, item);
@@ -52,13 +60,16 @@ internal static class NavScroll
         viewer.ScrollChanged += (_, e) =>
         {
             // After the layout that changed the room, which can still go on (the pane folds, its headings give way).
-            if (ReferenceEquals(e.OriginalSource, viewer) && (e.ViewportHeightChange != 0 || e.ExtentHeightChange != 0)) viewer.Dispatcher.BeginInvoke(ShowOpen, DispatcherPriority.Loaded);
+            if (!ReferenceEquals(e.OriginalSource, viewer)) return;
+            MakeRoom();
+            if (e.ViewportHeightChange != 0 || e.ExtentHeightChange != 0) viewer.Dispatcher.BeginInvoke(ShowOpen, DispatcherPriority.Loaded);
         };
         viewer.GotKeyboardFocus += (_, e) =>
         {
             for (var at = e.NewFocus as DependencyObject; at is Visual && !ReferenceEquals(at, viewer); at = VisualTreeHelper.GetParent(at))
                 if (at is NavigationViewItem item) Show(viewer, item);
         };
+        MakeRoom();
         viewer.Dispatcher.BeginInvoke(ShowOpen, DispatcherPriority.Loaded);
         return ShowOpen;
     }
