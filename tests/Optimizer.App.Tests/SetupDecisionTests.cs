@@ -88,15 +88,33 @@ public sealed class SetupDecisionTests : IDisposable
         Assert.Empty(_checked);
     }
 
-    [Fact]
-    public async Task AStartWithSwitchesShowsNoCardButSettingsOffersTheInstall() =>
-        Assert.Equal(new SetupChoice(SetupOffer.StartMenuQuestion, true), await Decision().DecideAsync(plainStart: false));
-
-    [Fact]
-    public async Task RunFromHereIsNotAskedAgain()
+    /// <summary>No card, so the start does not read the whole exe for its signature: Settings asks when it is opened.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task AStartThatShowsNoCardLeavesTheInstallToSettings(bool plainStart, bool declined)
     {
-        _settings.SetupDeclined = true;
-        Assert.Equal(new SetupChoice(SetupOffer.StartMenuQuestion, true), await Decision().DecideAsync(true));
+        _settings.SetupDeclined = declined;
+        Assert.Equal(new SetupChoice(SetupOffer.StartMenuQuestion, null), await Decision().DecideAsync(plainStart));
+        Assert.DoesNotContain("signature", _checked);
+        Assert.True(await Decision().CanInstallAsync());
+        Assert.Contains("signature", _checked);
+    }
+
+    /// <summary>What Settings asks for itself follows the same rules as the offer.</summary>
+    [Fact]
+    public async Task SettingsOffersTheInstallOnlyWhereItCanWork()
+    {
+        Assert.False(await Decision(trusted: false).CanInstallAsync());
+        _checked.Clear();
+        Assert.False(await Decision(published: false).CanInstallAsync());
+        Assert.False(await Decision(elevated: false).CanInstallAsync());
+        Assert.False(await Decision(exe: null).CanInstallAsync());
+        Assert.False(await Decision(exe: Installed).CanInstallAsync());
+        Assert.False(await Decision(package: Winget).CanInstallAsync());
+        Assert.False(await Decision(adminOnly: true).CanInstallAsync());
+        Assert.False(await Decision(newerInstalled: Installed).CanInstallAsync());
+        Assert.DoesNotContain("signature", _checked);
     }
 
     /// <summary>A copy in an admin-only folder is installed already (somewhere else than Program Files): nothing to offer.</summary>

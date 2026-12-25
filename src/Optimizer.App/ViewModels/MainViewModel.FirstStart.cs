@@ -62,26 +62,37 @@ public sealed partial class MainViewModel
     private Task<string?>? _publisher;
 
     /// <summary>
-    /// Free, without a catch, and who signed this copy (the card, Settings > About). The signature covers the whole exe, about
-    /// 75 MB: it is read when the line is first shown, and the publisher follows. An unsigned copy names none.
+    /// Free, without a catch, and who signed this copy (the card, Settings > About): the publisher follows once it is read. An
+    /// unsigned copy names none.
     /// </summary>
-    public string FreeText
+    public string FreeText => _publisher is { IsCompletedSuccessfully: true, Result: { } name }
+        ? Loc.Instance["Setup_Free"] + " " + Loc.Instance.Format("Setup_Publisher", name) : Loc.Instance["Setup_Free"];
+
+    /// <summary>
+    /// The signature covers the whole exe, about 75 MB: read once, and only when the line comes into view. The binding cannot
+    /// say when, because the card is part of the Overview at every start and a hidden one is bound as well.
+    /// </summary>
+    private async Task ReadPublisherAsync()
     {
-        get
-        {
-            if (_publisher is null)
-            {
-                _publisher = Task.Run(_setup.Publisher);
-                ShowPublisherAsync(_publisher).Forget("publisher");
-            }
-            var free = Loc.Instance["Setup_Free"];
-            return _publisher is { IsCompletedSuccessfully: true, Result: { } name } ? free + " " + Loc.Instance.Format("Setup_Publisher", name) : free;
-        }
+        if (_publisher is not null) return;
+        _publisher = Task.Run(_setup.Publisher);
+        if (await _publisher is not null) OnPropertyChanged(nameof(FreeText));
     }
 
-    private async Task ShowPublisherAsync(Task<string?> publisher)
+    partial void OnInstallOfferedChanged(bool value)
     {
-        if (await publisher is not null) OnPropertyChanged(nameof(FreeText));
+        if (value) ReadPublisherAsync().Forget("publisher");
+    }
+
+    private bool _installChecked;
+
+    /// <summary>What only Settings shows and costs reading the exe: who signed it, and whether it can install itself where the start did not have to know.</summary>
+    private async Task ReadForSettingsAsync()
+    {
+        ReadPublisherAsync().Forget("publisher");
+        if (_installChecked) return;
+        _installChecked = true;
+        if (await _setup.CanInstallAsync()) CanInstall = true;
     }
 
     private bool _offerPreviewed;

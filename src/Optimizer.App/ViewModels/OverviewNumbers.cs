@@ -24,6 +24,7 @@ internal sealed class OverviewNumbers
         IReadOnlyList<Finding> With(CheckResult result) => results.Where(r => r.Result == result).Select(r => r.Finding).ToList();
         Problems = With(CheckResult.Problem).OrderByDescending(f => f.Critical).ThenByDescending(Weight).ThenByDescending(IsStability).ToList();
         Notes = With(CheckResult.Note).OrderByDescending(f => f.Impact ?? 0).ToList();
+        Reading = With(CheckResult.Reading);
         Unread = With(CheckResult.Unread);
         Passed = With(CheckResult.Passed);
 
@@ -56,6 +57,9 @@ internal sealed class OverviewNumbers
     /// <summary>Worth a look, the highest rating first.</summary>
     public IReadOnlyList<Finding> Notes { get; }
 
+    /// <summary>The checks whose part has not answered yet.</summary>
+    public IReadOnlyList<Finding> Reading { get; }
+
     /// <summary>The checks that could not be read.</summary>
     public IReadOnlyList<Finding> Unread { get; }
     public IReadOnlyList<Finding> Passed { get; }
@@ -82,7 +86,7 @@ internal sealed class OverviewNumbers
     public int Improvements => Problems.Count + Recommended + Against;
 
     /// <summary>One bar each.</summary>
-    public int Checks => Problems.Count + Notes.Count + Unread.Count + Passed.Count;
+    public int Checks => Problems.Count + Notes.Count + Reading.Count + Unread.Count + Passed.Count;
 
     /// <summary>Readiness for the profile: 100 minus the <see cref="Deductions"/>.</summary>
     public int Score { get; }
@@ -92,6 +96,7 @@ internal sealed class OverviewNumbers
     {
         CheckResult.Problem => Problems,
         CheckResult.Note => Notes,
+        CheckResult.Reading => Reading,
         CheckResult.Unread => Unread,
         _ => Passed,
     };

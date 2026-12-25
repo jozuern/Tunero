@@ -107,7 +107,7 @@
 
                         <!-- Drives -->
                         <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Health_Disks}" />
-                        <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr Health_DisksNone}" Visibility="{Binding Health.DisksEmpty, Converter={StaticResource BoolToVisibility}}" />
+                        <ui:TextBlock Style="{StaticResource EmptyState}" Text="{Binding Health.DisksEmptyText}" Visibility="{Binding Health.DisksEmpty, Converter={StaticResource BoolToVisibility}}" />
                         <v:ItemList ItemsSource="{Binding Health.Disks}">
                             <v:ItemList.ItemTemplate>
                                 <DataTemplate>

@@ -77,6 +77,21 @@ public sealed class SymptomCardTests : IDisposable
         Assert.Equal((Loc.Instance["Symptom_NoResults"], null), (Vm.Symptom!.ResultsText, Vm.Symptom.UnreadText));
     });
 
+    /// <summary>What has not answered yet has found nothing so far: it is named apart from what could not be read.</summary>
+    [Fact]
+    public void ChecksStillBeingReadAreNamedApart() => SingleThread.Run(async () =>
+    {
+        Loc.Instance.SetLanguage("en");
+        var reading = Result("F20.vrr", FindingStatus.Unknown) with { StillReading = true };
+        await Scan(reading, Result("F13.lowRam", FindingStatus.Unknown), Result("F23.throttling", FindingStatus.Ok));
+        Choose("gamesStutter");
+        Assert.Equal(Loc.Instance["Symptom_NoResultsYet"], Vm.Symptom!.ResultsText);
+        var lines = Vm.Symptom.UnreadText!.Split('\n');
+        Assert.Equal(["Still being read: ", "Could not be checked: "], lines.Select(l => l[..(l.IndexOf(':', StringComparison.Ordinal) + 2)]));
+        await Scan(reading);
+        Assert.Equal(Loc.Instance["Symptom_NoneYet"], Vm.Symptom!.ResultsText);
+    });
+
     /// <summary>
     /// The card counts as the Overview does: a note with nothing to do is a passed check (a laptop's graphics card with fewer
     /// lanes by design was "one result that has to do with it", with the mark of a passed one), and a check that is not for

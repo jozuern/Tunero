@@ -21,6 +21,35 @@ public class HardwareReportTests
     private static HwTile DisplayTile(params DisplayInfo[] displays) =>
         HardwareReport.Tiles(new HardwareProfile { Os = Os, Displays = displays }, Loc.Instance).Single(t => t.Icon == Wpf.Ui.Controls.SymbolRegular.Desktop24);
 
+    /// <summary>
+    /// The scan notes a part that has not answered with the failed ones, in English: the page names it in the user's language,
+    /// under a title of its own, and does not call a PC a desktop before its case is known.
+    /// </summary>
+    [Theory]
+    [InlineData("en", "Still being read", "Drives")]
+    [InlineData("de", "Wird noch gelesen", "Laufwerke")]
+    public void WhatIsStillBeingReadIsNoError(string language, string title, string part)
+    {
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage(language);
+        try
+        {
+            var pc = new HardwareProfile
+            {
+                Os = Os, StillReading = new HashSet<string> { ScanPart.Storage, ScanPart.DiskHealth, ScanPart.System },
+                ProbeErrors = new Dictionary<string, string> { [ScanPart.Storage] = "still being read", [ScanPart.DiskHealth] = "still being read", [ScanPart.System] = "still being read", [ScanPart.Usb] = "no answer" },
+            };
+            var sections = HardwareReport.Build(pc, Loc.Instance);
+            var reading = sections.Single(s => s.Title == title);
+            // The drives and their health are one part to the reader.
+            Assert.Equal([part, "Windows"], reading.Items.Select(i => i.Label).Order());
+            Assert.All(reading.Items, i => Assert.Equal(Loc.Instance["Hw_StillReading"], i.Value));
+            Assert.Equal(ScanPart.Usb, Assert.Single(sections.Single(s => s.Title == Loc.Instance["Hw_Errors"]).Items).Label);
+            Assert.DoesNotContain(sections.SelectMany(s => s.Items), i => i.Value.Contains("Desktop", StringComparison.OrdinalIgnoreCase));
+        }
+        finally { Loc.Instance.SetLanguage(before); }
+    }
+
     [Fact]
     public void LaptopPanelWithoutANameIsTheBuiltInDisplay()
     {

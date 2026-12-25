@@ -25,7 +25,7 @@ public static class HardwareReport
         sections.Add(new HwSection(l["Hw_Os"],
         [
             f.I("version", $"Windows 11 {p.Os.DisplayVersion}"), f.I("edition", EditionName(p.Os.Edition)), f.I("build", p.Os.BuildString),
-            f.I("architecture", ArchitectureName(p.Os.NativeArchitecture)), f.I("formFactor", f.T(p.IsLaptop ? "laptop" : "desktop")),
+            f.I("architecture", ArchitectureName(p.Os.NativeArchitecture)), f.I("formFactor", p.System is null ? null : f.T(p.IsLaptop ? "laptop" : "desktop")),
         ])
         {
             Icon = SymbolRegular.Window24,
@@ -237,10 +237,16 @@ public static class HardwareReport
             });
         }
 
-        if (p.ProbeErrors.Count > 0)
-            sections.Add(new HwSection(l["Hw_Errors"], p.ProbeErrors.Select(e => new SummaryItem(e.Key, e.Value)).ToList()) { Icon = SymbolRegular.ErrorCircle24 });
+        var reading = p.StillReading.Select(ScanPart.GroupOf).Distinct().Order().ToList();
+        if (reading.Count > 0)
+            sections.Add(new HwSection(l["Scan_StillReading"], reading.Select(g => new SummaryItem(UpperFirst(l[$"Part_{g}"]), l["Hw_StillReading"])).ToList()) { Icon = SymbolRegular.Clock24 });
+        var failed = p.ProbeErrors.Where(e => !p.IsBeingRead(e.Key)).ToList();
+        if (failed.Count > 0)
+            sections.Add(new HwSection(l["Hw_Errors"], failed.Select(e => new SummaryItem(e.Key, e.Value)).ToList()) { Icon = SymbolRegular.ErrorCircle24 });
         return sections;
     }
+
+    private static string UpperFirst(string text) => string.Concat(text[..1].ToUpper(CultureInfo.CurrentCulture), text[1..]);
 
     /// <summary>As Windows writes it (System > About): "x64", "Arm64"; the enum's own names start with a capital X.</summary>
     private static string ArchitectureName(Optimizer.Core.Platform.CpuArchitecture a) => a switch

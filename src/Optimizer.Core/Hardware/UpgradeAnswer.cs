@@ -54,6 +54,8 @@ public sealed record UpgradeAnswer(UpgradeVerdict Verdict, UpgradeState Drive, b
     {
         // The parts of a virtual machine are the host's.
         if (p.System?.IsVirtualMachine == true) return null;
+        // Half of the parts would give an answer that is another one in a moment.
+        if (new[] { ScanPart.System, ScanPart.Storage, ScanPart.DiskHealth, ScanPart.Memory, ScanPart.Cpu }.Any(p.IsBeingRead)) return null;
         var system = p.Storage?.Volumes.FirstOrDefault(v => v.IsSystem);
         var disk = system is null ? null : p.Storage!.DiskOf(system);
         var drive = disk?.MediaType switch { DiskMedia.Hdd => UpgradeState.Slows, DiskMedia.Ssd or DiskMedia.Scm => UpgradeState.Fine, _ => UpgradeState.Unknown };

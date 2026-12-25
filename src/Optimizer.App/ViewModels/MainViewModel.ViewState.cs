@@ -189,11 +189,11 @@ public sealed partial class MainViewModel
         string.Join(", ", new[] { profile.Cpu?.ShortName, (profile.Gpus?.FirstOrDefault(g => g.Kind == GpuKind.Discrete) ?? profile.Gpus?.FirstOrDefault())?.ShortName,
             $"Windows 11 {profile.Os.DisplayVersion}" }.Where(x => !string.IsNullOrEmpty(x)));
 
-    /// <summary>Every result that needs a look, one row each: the problems, the notes and what could not be read, in the order of the counts.</summary>
+    /// <summary>Every result that needs a look, one row each: the problems, the notes and what is still being read or could not be read, in the order of the counts.</summary>
     private void FillFindings()
     {
         Findings.Clear();
-        var rows = Numbers.Problems.Concat(Numbers.Notes).Concat(Numbers.Unread).Select(ResultRow).ToList();
+        var rows = Numbers.Problems.Concat(Numbers.Notes).Concat(Numbers.Reading).Concat(Numbers.Unread).Select(ResultRow).ToList();
         // The button's place is kept on every row of a list that has one, so the rating marks stand in one column;
         // in a list without any, the marks move to the chevron at the card's end.
         var reserve = rows.Any(r => r.HasRowAction);

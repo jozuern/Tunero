@@ -3,6 +3,7 @@ using Optimizer.App.ViewModels;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Hardware;
+using Optimizer.Core.Tests;
 using Optimizer.Core.Tools;
 using Optimizer.Core.Tweaks;
 
@@ -274,12 +275,23 @@ public sealed class ScanStateTests
     public void OnlyWhatWasLookedAtAndIsGoneIsSolved()
     {
         Finding On(string drive) => LowDiskSpace with { InstanceKey = drive };
-        string Solved(IReadOnlyList<Finding> before, params Finding[] after) => string.Join(",", ScanState.SolvedBy(before, after).Select(f => f.Key));
+        var pc = new HardwareProfile { Os = TestData.Os() };
+        string Solved(IReadOnlyList<Finding> before, params Finding[] after) => string.Join(",", ScanState.SolvedBy(before, after, pc).Select(f => f.Key));
         Assert.Equal("F17.lowDiskSpace#C", Solved([On("C"), On("D")], On("D")));
         Assert.Equal("F17.lowDiskSpace#C", Solved([On("C")], LowDiskSpace with { Status = FindingStatus.Ok }));
         Assert.Equal("", Solved([On("C")], LowDiskSpace with { Status = FindingStatus.Unknown }));
         Assert.Equal("", Solved([On("C")], On("C")));
         Assert.Equal("", Solved([SamplePc.Passed]));
+
+        // A check that is silent without its part has solved nothing (the power limits need to know the processor).
+        var limits = SamplePc.Turbo with { Id = "A.raptorlake" };
+        Assert.Equal("A.raptorlake", Solved([limits]));
+        foreach (var reading in new[] { true, false })
+        {
+            pc = pc with { ProbeErrors = new Dictionary<string, string> { [ScanPart.Cpu] = "x" }, StillReading = reading ? new HashSet<string> { ScanPart.Cpu } : new HashSet<string>() };
+            Assert.Equal("", Solved([limits]));
+            Assert.Equal("F6.turbo", Solved([limits, SamplePc.Turbo]));
+        }
     }
 
     [Fact]
@@ -462,19 +474,75 @@ public sealed class ScanStateTests
         Assert.Contains(state.Findings, f => f.Id == LowDiskSpace.Id && f.IsProblem);
     });
 
-    /// <summary>A laptop whose chassis did not answer looks like a desktop: the profile of this scan is not kept for good.</summary>
+    /// <summary>
+    /// The drives answer while a confirmation is open: nothing is read behind it. It was cancelled, so no scan follows, and the
+    /// rows, the facts and the plan of this PC would have missed them until the next one.
+    /// </summary>
     [Fact]
-    public void AProfileIsNotSavedFromHalfOfTheHardware() => SingleThread.Run(async () =>
+    public void APartThatAnswersDuringAChangeWithoutAScanIsShownAfterIt() => SingleThread.Run(async () =>
+    {
+        var drives = DrivesHang();
+        var state = State();
+        await state.ScanAsync();
+        _changeBusy = true;
+        _updates.Clear();
+        drives.SetResult(new LateHardware(Read(state.Profile!), Storage, null));
+        await SingleThread.Until(() => state.StillReading.Count == 0, "the drives");
+        await state.CatchUpAsync();
+        Assert.Equal([ScanUpdate.SampleAdded], _updates);
+        Assert.Single(_source.Reads);
+
+        _changeBusy = false;
+        await state.CatchUpAsync();
+        Assert.Equal([ScanUpdate.SampleAdded, ScanUpdate.StatesRead, ScanUpdate.Scanned], _updates);
+        Assert.Equal(true, state.Facts.Get("finding.F17.lowDiskSpace.problem"));
+        Assert.Contains(state.ProfiledFindings, f => f.Id == LowDiskSpace.Id && f.IsProblem);
+        Assert.Equal((2, 1), (_source.Reads.Count, _source.Runs));
+        // Once: the next change that ends finds nothing left to show.
+        await state.CatchUpAsync();
+        Assert.Equal(2, _source.Reads.Count);
+    });
+
+    /// <summary>The change did bring its scan: that one has read everything, and nothing is shown twice.</summary>
+    [Fact]
+    public void AScanAfterTheChangeTakesThePlaceOfWhatWasLeft() => SingleThread.Run(async () =>
+    {
+        var drives = DrivesHang();
+        var state = State();
+        await state.ScanAsync();
+        _changeBusy = true;
+        drives.SetResult(new LateHardware(Read(state.Profile!), Storage, null));
+        await SingleThread.Until(() => state.StillReading.Count == 0, "the drives");
+        _source.Hardware = p => p;
+        await state.ScanAsync(reuseSlowParts: true);
+        _changeBusy = false;
+        _updates.Clear();
+        await state.CatchUpAsync();
+        Assert.Empty(_updates);
+    });
+
+    /// <summary>
+    /// A laptop whose chassis did not answer looks like a desktop, a PC whose programs are missing like one without an Office:
+    /// the profile of this scan is not kept for good.
+    /// </summary>
+    [Theory]
+    [InlineData(ScanPart.System)]
+    [InlineData(ScanPart.Software)]
+    [InlineData(ScanPart.Storage)]
+    public void AProfileIsNotSavedFromHalfOfTheHardware(string part) => SingleThread.Run(async () =>
     {
         _settings.Profile = null;
-        _source.Hardware = p => p with
-        {
-            StillReading = new HashSet<string> { ScanPart.System }, ProbeErrors = new Dictionary<string, string> { [ScanPart.System] = "still being read" },
-        };
+        _source.Hardware = p => p with { StillReading = new HashSet<string> { part }, ProbeErrors = new Dictionary<string, string> { [part] = "still being read" } };
+        var answer = new TaskCompletionSource<LateHardware>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _source.Late = _ => answer.Task;
         var state = State();
         await state.ScanAsync();
         Assert.Null(_settings.Profile);
         Assert.False(state.ProfileAutoSet);
+        // Everything is known now, and no second scan is needed for it.
+        answer.SetResult(new LateHardware(Read(state.Profile!), new HashSet<string> { part }, null));
+        await SingleThread.Until(() => _settings.Profile is not null, "the profile");
+        Assert.True(state.ProfileAutoSet);
     });
 
     /// <summary>

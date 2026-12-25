@@ -59,9 +59,11 @@ public sealed partial class MainViewModel
                 else if (!refresh) _system.Say(Loc.Instance.Format("Scan_Announce", Verdict));
                 break;
             case ScanUpdate.TweaksRead:
+                NoteLateOutcome();
                 Rebuild();
                 break;
             case ScanUpdate.FindingsChanged:
+                NoteLateOutcome();
                 // A finding's document built before holds its old facts.
                 InspectorItem.ClearMarkdownCache();
                 RebuildFindings();

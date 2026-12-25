@@ -77,7 +77,7 @@ public sealed partial class MainViewModel
                 _before = new Before(new AppliedChanges(
                     [.. applied.Select(t => new BatchItemResult(t, new ApplyResult(ApplyOutcome.Applied, []))),
                      new BatchItemResult(failed, new ApplyResult(ApplyOutcome.Failed, [], "0x80070005"))]) { IsBatch = true },
-                    [.. _state.ProfiledFindings, .. solved], Math.Max(0, Score - 7), _state.Usage.Id) { Came = new Outcome(solved, Score) };
+                    [.. _state.ProfiledFindings, .. solved], Math.Max(0, Score - 7), _state.Usage.Id) { Came = new Outcome(solved, Score, Open: false) };
                 BuildResultCard();
                 BuildBanners();
                 break;

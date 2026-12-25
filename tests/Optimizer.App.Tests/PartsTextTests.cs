@@ -38,6 +38,21 @@ public sealed class PartsTextTests
         Assert.Contains("60 Hz (possible: 144 Hz)", PartsText.Section(rows)!.Items.Select(r => r.Value));
     });
 
+    /// <summary>The slot of the drive is unknown because the drives have not answered: the table says that, and the heading counts it apart.</summary>
+    [Theory]
+    [InlineData("en", "What could be read runs as it should. 1 is still being read. 1 could not be read.")]
+    [InlineData("de", "Was sich lesen ließ, läuft, wie es soll. 1 wird noch gelesen. 1 ließ sich nicht lesen.")]
+    public void WhatIsStillBeingReadSaysSo(string language, string summary) => In(language, () =>
+    {
+        var reading = Part(PartState.Unknown) with { Finding = Finding.NotRead(RefreshRateCheck.Id) with { StillReading = true } };
+        var rows = PartsText.Rows([Part(PartState.Good), Part(PartState.Unknown), reading], "gaming");
+        var row = Assert.Single(rows, r => r.StillReading);
+        // What is known stays: the monitor runs at 60 Hz, whatever it could do.
+        Assert.Equal(("60 Hz", Loc.Instance["Scan_StillReading"], Loc.Instance["Scan_StillReadingDetails"]), (row.Now, row.Possible, row.Why));
+        Assert.Equal(summary, PartsText.Summary(rows));
+        Assert.EndsWith(Loc.Instance.Format("Parts_Reading", 2), PartsText.Summary(PartsText.Rows([reading, reading], "gaming")), StringComparison.Ordinal);
+    });
+
     [Theory]
     [InlineData("en", "All 2 run as they should.", "What could be read runs as it should. 1 could not be read.")]
     [InlineData("de", "Alle 2 laufen, wie sie sollen.", null)]

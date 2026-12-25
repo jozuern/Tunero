@@ -18,7 +18,7 @@ public sealed class FirstStartTests : IDisposable
 
     private readonly string _language = Loc.Instance.Language;
     private readonly List<string> _startMenu = [];
-    private int _installs;
+    private int _installs, _publisherReads, _signatureReads;
     private bool _trusted = true, _portable;
     private WindowFixture _window;
 
@@ -34,7 +34,19 @@ public sealed class FirstStartTests : IDisposable
         var window = new WindowFixture(system => system with
         {
             Install = new InstallFacts(Exe, isPublishedExe: true, elevated: true, () => null, null),
-            Setup = new SetupChecks(Installed, _ => false, () => null, _ => _trusted, _ => { }) { Portable = _ => _portable, Publisher = _ => _trusted ? "Test Publisher" : null },
+            Setup = new SetupChecks(Installed, _ => false, () => null, _ =>
+            {
+                Interlocked.Increment(ref _signatureReads);
+                return _trusted;
+            }, _ => { })
+            {
+                Portable = _ => _portable,
+                Publisher = _ =>
+                {
+                    Interlocked.Increment(ref _publisherReads);
+                    return _trusted ? "Test Publisher" : null;
+                },
+            },
             InstallSteps = _ => new InstallService.Steps(() =>
             {
                 _installs++;
@@ -98,7 +110,9 @@ public sealed class FirstStartTests : IDisposable
         await Vm.SetupInstallCommand.ExecuteAsync(null);
         Assert.Equal((0, true, T("Setup_Busy")), (_installs, Vm.InstallOffered, Vm.SetupNote));
 
+        // It is over: the card no longer asks to wait.
         ChangeGate.Instance.Busy = false;
+        Assert.Null(Vm.SetupNote);
         await Vm.SetupInstallCommand.ExecuteAsync(null);
         Assert.Equal((1, true, null), (_installs, Vm.InstallOffered, Vm.SetupNote));
         Assert.Contains("disk full", Vm.ResultText, StringComparison.Ordinal);
@@ -133,6 +147,37 @@ public sealed class FirstStartTests : IDisposable
         Assert.Empty(Vm.Banners);
     });
 
+    /// <summary>
+    /// The signature covers the whole exe, about 75 MB. The card is part of the Overview at every start, and its line had the
+    /// exe read each time: only a start that offers the install needs it, and Settings when it is opened.
+    /// </summary>
+    [Theory]
+    [InlineData(true, true, false)]
+    [InlineData(false, true, true)]
+    [InlineData(false, false, false)]
+    public void AStartWithoutTheOfferDoesNotReadTheExe(bool declined, bool scan, bool plain) => SingleThread.Run(async () =>
+    {
+        // The second row is the first start: the offer comes, and both are read once.
+        _window.Settings.SetupDeclined = declined;
+        if (scan) await Vm.ScanAsync();
+        _ = Vm.FreeText;
+        await Vm.OfferSetupAsync(plainStart: plain);
+        Vm.CurrentPage = Page.Overview;
+        Vm.CurrentPage = Page.Tweaks;
+        _ = Vm.FreeText;
+        await Task.Delay(50);
+        Assert.Equal(plain, Vm.InstallOffered);
+        Assert.Equal(plain ? (1, 1) : (0, 0), (_publisherReads, _signatureReads));
+
+        // Settings names the publisher and offers the install: what is not known yet is read now, once.
+        Vm.CurrentPage = Page.Settings;
+        await SingleThread.Until(() => Vm.CanInstall && Vm.FreeText != T("Setup_Free"), "what Settings shows");
+        Vm.CurrentPage = Page.Overview;
+        Vm.CurrentPage = Page.Settings;
+        await Task.Delay(50);
+        Assert.Equal((1, 1), (_publisherReads, _signatureReads));
+    });
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -142,6 +187,7 @@ public sealed class FirstStartTests : IDisposable
         var asked = 0;
         Vm.PropertyChanged += (_, e) => asked += e.PropertyName == nameof(MainViewModel.FreeText) ? 1 : 0;
         Assert.StartsWith(T("Setup_Free"), Vm.FreeText, StringComparison.Ordinal);
+        Vm.CurrentPage = Page.Settings;
         if (signed)
         {
             await SingleThread.Until(() => asked > 0, "the publisher");
@@ -188,6 +234,25 @@ public sealed class FirstStartTests : IDisposable
         await SingleThread.Until(() => Vm.StillReadingText is null, "the drives");
         Assert.Equal([Loc.Instance.Format("Scan_LateAnnounce", "drives", Vm.Verdict)], _window.Said);
         Assert.NotEqual(T("Scan_StillReading"), Vm.Findings.Single(f => f.Finding.Id == "F18.trim").StatusText);
+    });
+
+    /// <summary>The drives answer behind an open confirmation that is then cancelled: no scan follows, and they are shown all the same.</summary>
+    [Fact]
+    public void APartThatAnswersDuringAChangeIsShownWhenItEnds() => SingleThread.Run(async () =>
+    {
+        var answer = new TaskCompletionSource<LateHardware>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var parts = new HashSet<string> { ScanPart.Storage };
+        _window.Scan.Hardware = p => p with { StillReading = parts, ProbeErrors = new Dictionary<string, string> { [ScanPart.Storage] = "still being read" } };
+        _window.Scan.Evaluate = p => [p.StillReading.Count > 0 ? Finding.NotRead("F18.trim") with { StillReading = true } : SamplePc.Turbo with { Id = "F18.trim" }];
+        _window.Scan.Late = _ => answer.Task;
+        await Vm.ScanAsync();
+        ChangeGate.Instance.Busy = true;
+        answer.SetResult(new LateHardware(Vm.Profile! with { StillReading = new HashSet<string>(), ProbeErrors = new Dictionary<string, string>() }, parts, null));
+        await SingleThread.Until(() => Vm.Profile!.StillReading.Count == 0, "the drives");
+        ChangeGate.Instance.Busy = false;
+        await SingleThread.Until(() => Vm.Findings.Single(f => f.Finding.Id == "F18.trim").Finding.IsProblem, "the row");
+        Assert.Null(Vm.StillReadingText);
+        Assert.Equal(T("Dash_VerdictOneSelf"), Vm.Verdict);
     });
 
     /// <summary>Every group has its words in both languages (a missing one would show its key), and every part a group.</summary>

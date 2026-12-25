@@ -5,6 +5,7 @@ using Optimizer.App.Services;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
+using Optimizer.Core.Hardware;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Stability;
 using Optimizer.Core.Tweaks;
@@ -31,11 +32,12 @@ public sealed partial class MainViewModel
     /// <summary>One bar per check, the problems first.</summary>
     [ObservableProperty] private IReadOnlyList<CheckBar> _checkBars = [];
 
-    /// <summary>The counts over the lists; each shows only its results. The four stay the same objects, so the focused one keeps the focus.</summary>
+    /// <summary>The counts over the lists; each shows only its results. They stay the same objects, so the focused one keeps the focus.</summary>
     public IReadOnlyList<ResultChip> Chips => field ??=
     [
         new(CheckResult.Problem, SymbolRegular.Warning16, StatusIcons.BrushKey("Problem"), "Dash_ChipProblems", ChipToggled),
         new(CheckResult.Note, SymbolRegular.Info16, StatusIcons.BrushKey("Info"), "Dash_ChipNotes", ChipToggled),
+        new(CheckResult.Reading, SymbolRegular.Clock16, "TextFillColorSecondaryBrush", "Dash_ChipReading", ChipToggled),
         new(CheckResult.Unread, SymbolRegular.QuestionCircle16, "TextFillColorSecondaryBrush", "Dash_ChipUnread", ChipToggled),
         new(CheckResult.Passed, SymbolRegular.CheckmarkCircle16, StatusIcons.BrushKey("Ok"), "Dash_ChipPassed", ChipToggled),
     ];
@@ -210,7 +212,7 @@ public sealed partial class MainViewModel
     internal static string VerdictText(OverviewNumbers numbers)
     {
         var (all, applicable) = (numbers.Improvements, numbers.Applicable);
-        if (all == 0) return Loc.Instance["Dash_VerdictNone"];
+        if (all == 0) return Loc.Instance[numbers.Reading.Count > 0 ? "Dash_VerdictNoneYet" : "Dash_VerdictNone"];
         // Something Tunero can do, but not before something else (administrator rights), or not together with the rest.
         var self = numbers.OwnSteps.Count == all;
         if (all == 1) return Loc.Instance[applicable == 1 ? "Dash_VerdictOne" : self ? "Dash_VerdictOneSelf" : "Dash_VerdictOneFirst"];
@@ -235,7 +237,7 @@ public sealed partial class MainViewModel
         UpdatePrimary();
     }
 
-    /// <summary>How the score comes about: every deduction with its points, what could not be read, then the rule behind it.</summary>
+    /// <summary>How the score comes about: every deduction with its points, what is not counted because it was not read, then the rule behind it.</summary>
     internal static string ScoreHintText(OverviewNumbers numbers, string goal, string lang)
     {
         var lines = numbers.Deductions.Select(p =>
@@ -244,8 +246,8 @@ public sealed partial class MainViewModel
             return p.Points == 1 ? Loc.Instance.Format("Dash_ScorePartOne", title) : Loc.Instance.Format("Dash_ScorePart", title, p.Points);
         }).ToList();
         if (lines.Count == 0) lines.Add(Loc.Instance["Dash_ScoreNoParts"]);
-        if (numbers.Unread.Count > 0)
-            lines.Add(Loc.Instance.Format("Dash_ScoreUnread", string.Join(", ", numbers.Unread.Select(f => FindingItemViewModel.TitleOf(f, lang)).Distinct())));
+        foreach (var (key, missing) in new[] { ("Dash_ScoreReading", numbers.Reading), ("Dash_ScoreUnread", numbers.Unread) })
+            if (missing.Count > 0) lines.Add(Loc.Instance.Format(key, string.Join(", ", missing.Select(f => FindingItemViewModel.TitleOf(f, lang)).Distinct())));
         var gap = Environment.NewLine + Environment.NewLine;
         return string.Join(Environment.NewLine, lines) + gap + Loc.Instance.Format("Dash_ScoreHintGoal", goal) + gap + Loc.Instance.Format("Impact_LegendGoal", goal);
     }
@@ -337,10 +339,10 @@ public sealed partial class MainViewModel
         foreach (var tile in tiles) Tiles.Add(tile);
     }
 
-    internal static IReadOnlyList<FactTile> FactTiles(Core.Hardware.HardwareProfile profile, int changes)
+    internal static IReadOnlyList<FactTile> FactTiles(HardwareProfile profile, int changes)
     {
         var t = Loc.Instance;
-        var unread = t["Dash_TileUnread"];
+        string Missing(string part) => t[profile.IsBeingRead(part) ? "Dash_TileReading" : "Dash_TileUnread"];
         var system = profile.Storage?.Volumes.FirstOrDefault(v => v is { IsSystem: true, SizeBytes: > 0 });
         var programs = profile.Extras?.StartupPrograms?.Count;
         var timeline = StabilityTimeline.Build(profile.Extras);
@@ -349,11 +351,11 @@ public sealed partial class MainViewModel
             : timeline.Count(StabilityKind.StopError, StabilityKind.UnexpectedShutdown);
         return
         [
-            system is null ? new(Page.Cleanup, t.Format("Dash_TileSpace", "C:"), unread, "")
+            system is null ? new(Page.Cleanup, t.Format("Dash_TileSpace", "C:"), Missing(ScanPart.Storage), "")
                 : new(Page.Cleanup, t.Format("Dash_TileSpace", system.Root.TrimEnd('\\')), ByteSize.Format(system.FreeBytes),
                     t.Format("Dash_TileSpaceDetail", ByteSize.Format(system.SizeBytes)), 1 - (double)system.FreeBytes / system.SizeBytes),
-            new(Page.Startup, t["Dash_TileStartup"], programs?.ToString() ?? unread, t["Dash_TileStartupDetail"]),
-            new(Page.Health, t["Dash_TileCrashes"], crashes?.ToString() ?? unread, t["Dash_TileCrashesDetail"]),
+            new(Page.Startup, t["Dash_TileStartup"], programs?.ToString() ?? Missing(ScanPart.Startup), t["Dash_TileStartupDetail"]),
+            new(Page.Health, t["Dash_TileCrashes"], crashes?.ToString() ?? Missing(ScanPart.EventLogs), t["Dash_TileCrashesDetail"]),
             new(Page.Changes, t["Dash_TileChanges"], changes.ToString(), t["Dash_TileChangesDetail"]),
         ];
     }
@@ -455,7 +457,7 @@ public sealed partial class MainViewModel
     /// <param name="Findings">Those the page showed: a problem the profile hides is not solved in front of the user.</param>
     private sealed record Before(AppliedChanges Done, IReadOnlyList<Finding> Findings, int Score, string Profile)
     {
-        /// <summary>Null until the first scan that started after the change.</summary>
+        /// <summary>Null until the first scan that started after the change; open until one has read all that its problems rest on.</summary>
         public Outcome? Came { get; init; }
     }
 
@@ -463,8 +465,12 @@ public sealed partial class MainViewModel
     /// What the change came to. Read once: a problem the user solves by hand an hour later, with the points for it, is not the
     /// change's doing.
     /// </summary>
-    /// <param name="Score">Null when another profile was chosen meanwhile: it weighs the same results differently.</param>
-    private sealed record Outcome(IReadOnlyList<Finding> Solved, int? Score);
+    /// <param name="Score">
+    /// Null when another profile was chosen meanwhile (it weighs the same results differently), and while a part is missing: a
+    /// check that is silent without it costs no points.
+    /// </param>
+    /// <param name="Open">A part that one of the problems rests on was not read: the next scan, or the part when it answers, decides.</param>
+    private sealed record Outcome(IReadOnlyList<Finding> Solved, int? Score, bool Open);
 
     private Before? _before;
 
@@ -535,12 +541,19 @@ public sealed partial class MainViewModel
 
     private void NoteOutcome()
     {
-        if (!_scansOutcome || _before is not { Came: null } before) return;
+        if (!_scansOutcome || _before is not { Came: null or { Open: true } } before || _state.Profile is not { } pc) return;
+        var open = before.Findings.Any(f => f.IsProblem && CheckNeeds.IsMissing(f.Id, pc));
         _before = before with
         {
-            Came = new Outcome(ScanState.SolvedBy(before.Findings, _state.Findings),
-                before.Profile == _state.Usage.Id ? Core.Findings.ReadinessScore.Compute(_state.ProfiledFindings) : null),
+            Came = new Outcome(ScanState.SolvedBy(before.Findings, _state.Findings, pc),
+                before.Profile == _state.Usage.Id && !open ? Core.Findings.ReadinessScore.Compute(_state.ProfiledFindings) : null, open),
         };
+    }
+
+    /// <summary>A late part joined without a scan: only what a scan after the change left open is decided by it.</summary>
+    private void NoteLateOutcome()
+    {
+        if (_before?.Came is { Open: true }) NoteOutcome();
     }
 
     /// <summary>
@@ -573,7 +586,7 @@ public sealed partial class MainViewModel
         // A value that Windows does not use is written, but nothing was done with it: a line says so instead of the count.
         var applied = before.Done.Results.Where(r => r.Result.Outcome == ApplyOutcome.Applied && on.Contains(r.Tweak)).Select(r => r.Tweak).ToList();
         var lines = new List<CardLine>();
-        var solved = before.Came is { } came ? ScanState.SolvedBy(came.Solved, _state.Findings) : [];
+        var solved = before.Came is { } came && _state.Profile is { } pc ? ScanState.SolvedBy(came.Solved, _state.Findings, pc) : [];
         if (solved.Count > 0) Good(t.Format("Done_Solved", string.Join("; ", solved.Select(f => FindingItemViewModel.TitleOf(f, t.Language)).Distinct())));
         // Only while the page above shows this number: later it stands there for more than this change.
         if (before.Profile == _state.Usage.Id && before.Came?.Score == Score && before.Score != Score) Good(t.Format("Done_Readiness", Score, before.Score));
@@ -587,7 +600,7 @@ public sealed partial class MainViewModel
             Caution(ChangeRunner.ResultLine(r.Tweak, Runner.Title(r.Tweak), r.Result));
         if (before.Done.NotStarted > 0) Caution(t.Format("Done_NotStarted", before.Done.NotStarted));
         if (before.Done.BackupsNotUpdated) Caution(t["Result_BackupsNotUpdated"]);
-        Info(Numbers.Improvements > 0 ? t.Format("Done_Left", Numbers.Improvements) : t["Dash_VerdictNone"], SymbolRegular.Flag20);
+        Info(Numbers.Improvements > 0 ? t.Format("Done_Left", Numbers.Improvements) : VerdictText(Numbers), SymbolRegular.Flag20);
         return new ResultCard(applied.Count switch
         {
             0 => t[on.Count > 0 ? "Done_TitleNoEffect" : "Done_TitleNone"], 1 => t["Done_TitleOne"], var n => t.Format("Done_Title", n),

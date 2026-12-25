@@ -150,8 +150,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     {
         // Results that went out of date while a change or an update ran were left for its end.
         if (e.PropertyName is nameof(ChangeGate.Busy) or nameof(ChangeGate.Updating)) RefreshStaleResults();
+        if (e.PropertyName == nameof(ChangeGate.Busy)) _state.CatchUpAsync().Forget("what came during a change");
         if (e.PropertyName != nameof(ChangeGate.CanChange)) return;
         OnPropertyChanged(nameof(CanChange));
+        // What Install had to wait for is over.
+        if (CanChange) SetupNote = null;
         foreach (var command in new CommunityToolkit.Mvvm.Input.IRelayCommand[]
                  {
                      RunActionCommand, RunRowActionCommand, ApplyRecommendedCommand, TakePrimaryCommand, ApplyPlanLineCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, SetBackPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
@@ -447,6 +450,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     {
         SelectedItem = null;
         ShowLastScan();
+        if (value == Page.Settings) ReadForSettingsAsync().Forget("what Settings says about this copy");
         // Told of leaving too: it reads its sensors only while it is shown.
         Performance.PageShown(value == Page.Performance);
         (Views.PageRegistry.Of(value).Load?.Invoke(this) ?? Task.CompletedTask).Forget($"loading page {value}");

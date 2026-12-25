@@ -55,6 +55,30 @@ public sealed class HealthPartsTests
         Assert.Equal("1 check passed, 1 ignored", part.FoldedText);
     });
 
+    [Theory]
+    [InlineData("en", "no problems, 1 result still being read, 1 check without an answer")]
+    [InlineData("de", "keine Probleme, 1 Ergebnis wird noch gelesen, 1 Prüfung ohne Ergebnis")]
+    public void WhatIsStillBeingReadIsNoMissingAnswer(string language, string answer) => In(language, () =>
+    {
+        var part = new HealthPart(HealthPart.StabilityChecks, foldPassed: true);
+        part.Show([new(Finding.NotRead(HardwareErrorCheck.Id) with { StillReading = true }, language, null, "gaming"), Row(ProblemDeviceCheck.Id, FindingStatus.Unknown)]);
+        Assert.Equal(answer, part.Answer);
+    });
+
+    /// <summary>The lists that a part fills say why they are empty: the part has not answered, or it could not be read.</summary>
+    [Fact]
+    public void AnEmptyListSaysWhetherItsPartIsStillBeingRead()
+    {
+        var pc = new FakePageHost().Profile! with { Extras = new HardwareExtras { DiskHealthUnread = true } };
+        foreach (var (reading, days, disks) in new[] { (true, "Scan_StillReadingDetails", "Scan_StillReadingDetails"), (false, "Health_DaysUnread", "Health_DisksNone") })
+        {
+            var page = new HealthViewModel(new FakePageHost { Profile = pc with { StillReading = reading ? new HashSet<string> { ScanPart.EventLogs, ScanPart.DiskHealth } : new HashSet<string>() } });
+            page.BuildDays();
+            page.BuildDisks();
+            Assert.Equal((Loc.Instance[days], true, Loc.Instance[disks]), (page.DaysTitle, page.DisksEmpty, page.DisksEmptyText));
+        }
+    }
+
     [Fact]
     public void ProtectionKeepsARowForWhatIsFine() => In("en", () =>
     {

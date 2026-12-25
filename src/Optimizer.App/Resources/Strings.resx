@@ -48,6 +48,7 @@
   <data name="Hw_Network" xml:space="preserve"><value>Network</value></data>
   <data name="Hw_Software" xml:space="preserve"><value>Games &amp; anti-cheat</value></data>
   <data name="Hw_Errors" xml:space="preserve"><value>Values that could not be read</value></data>
+  <data name="Hw_StillReading" xml:space="preserve"><value>The values appear here as soon as they are read.</value></data>
   <data name="Hw_Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Hw_Copied" xml:space="preserve"><value>System info copied. It contains your Windows user name and device IDs: check it before you post it.</value></data>
   <data name="Hw_ShowDetails" xml:space="preserve"><value>Technical details</value></data>
@@ -65,6 +66,8 @@
   <data name="Parts_MoreOne" xml:space="preserve"><value>{0} of {1} could do more.</value></data>
   <data name="Parts_Unread" xml:space="preserve"><value>{0} could not be read.</value></data>
   <data name="Parts_UnreadOne" xml:space="preserve"><value>{0} could not be read.</value></data>
+  <data name="Parts_Reading" xml:space="preserve"><value>{0} are still being read.</value></data>
+  <data name="Parts_ReadingOne" xml:space="preserve"><value>{0} is still being read.</value></data>
   <data name="Parts_OtherEnd" xml:space="preserve"><value>The router, the switch or the cable sets the limit, not this PC.</value></data>
   <data name="Parts_CopyRow" xml:space="preserve"><value>{0} (possible: {1})</value></data>
   <data name="Parts_MemorySpeed" xml:space="preserve"><value>Memory speed</value></data>
@@ -1354,6 +1357,8 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Health_Notes" xml:space="preserve"><value>{0} notes</value></data>
   <data name="Health_UnansweredOne" xml:space="preserve"><value>1 check without an answer</value></data>
   <data name="Health_Unanswered" xml:space="preserve"><value>{0} checks without an answer</value></data>
+  <data name="Health_ReadingOne" xml:space="preserve"><value>1 result still being read</value></data>
+  <data name="Health_Reading" xml:space="preserve"><value>{0} results still being read</value></data>
   <data name="Health_PartNone" xml:space="preserve"><value>nothing was checked</value></data>
   <data name="Health_PassedOne" xml:space="preserve"><value>1 check passed</value></data>
   <data name="Health_Passed" xml:space="preserve"><value>{0} checks passed</value></data>
@@ -2121,6 +2126,7 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Dash_ScorePartOne" xml:space="preserve"><value>{0}: 1 point off</value></data>
   <data name="Dash_ScoreNoParts" xml:space="preserve"><value>Nothing takes points off right now.</value></data>
   <data name="Dash_ScoreUnread" xml:space="preserve"><value>Could not be read and does not count: {0}</value></data>
+  <data name="Dash_ScoreReading" xml:space="preserve"><value>Still being read and not counted yet: {0}</value></data>
   <data name="About_License" xml:space="preserve"><value>Free software under the GNU General Public License version 3 only (GPL-3.0-only). You may use, change and share it under its terms. It comes without warranty.</value></data>
   <data name="About_News" xml:space="preserve"><value>What's new</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Licenses</value></data>
@@ -3058,6 +3064,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Bench_RefreshGames" xml:space="preserve"><value>Refresh the list of games</value></data>
   <data name="Debloat_OtherApps" xml:space="preserve"><value>Other apps on this PC</value></data>
   <data name="Dash_VerdictNone" xml:space="preserve"><value>Nothing to improve right now.</value></data>
+  <data name="Dash_VerdictNoneYet" xml:space="preserve"><value>Nothing to improve so far. Part of this PC is still being read.</value></data>
   <data name="Dash_VerdictOne" xml:space="preserve"><value>One thing to improve. Tunero can do it now.</value></data>
   <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} things to improve. Tunero can do {1} of them now.</value></data>
   <data name="Dash_VerdictManyOne" xml:space="preserve"><value>{0} things to improve. Tunero can do one of them now.</value></data>
@@ -3098,6 +3105,8 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Symptom_NoResults" xml:space="preserve"><value>The checks for it found nothing on this PC</value></data>
   <data name="Symptom_NoResultsRead" xml:space="preserve"><value>The checks for it that Tunero could read found nothing on this PC</value></data>
   <data name="Symptom_NoneRead" xml:space="preserve"><value>Tunero could not read the checks for it on this PC</value></data>
+  <data name="Symptom_NoneYet" xml:space="preserve"><value>The results for it are still being read</value></data>
+  <data name="Symptom_NoResultsYet" xml:space="preserve"><value>The checks for it have found nothing on this PC so far</value></data>
   <data name="Symptom_Passed" xml:space="preserve"><value>Checks that found nothing: {0}</value></data>
   <data name="Symptom_Unread" xml:space="preserve"><value>Could not be checked: {0}</value></data>
   <data name="Symptom_Steps" xml:space="preserve"><value>Measure, open or change</value></data>
@@ -3157,6 +3166,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Dash_ChipProblems" xml:space="preserve"><value>Problems: {0}</value></data>
   <data name="Dash_ChipNotes" xml:space="preserve"><value>Worth a look: {0}</value></data>
   <data name="Dash_ChipUnread" xml:space="preserve"><value>Not checked: {0}</value></data>
+  <data name="Dash_ChipReading" xml:space="preserve"><value>Still being read: {0}</value></data>
   <data name="Dash_ChipPassed" xml:space="preserve"><value>Passed: {0}</value></data>
   <data name="Dash_ChipTip" xml:space="preserve"><value>Shows only these results; select it again to see everything.</value></data>
   <data name="Dash_ShownOnly" xml:space="preserve"><value>Only shown: {0}</value></data>
@@ -3176,6 +3186,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Dash_TileChanges" xml:space="preserve"><value>Changes by Tunero</value></data>
   <data name="Dash_TileChangesDetail" xml:space="preserve"><value>each can be undone</value></data>
   <data name="Dash_TileUnread" xml:space="preserve"><value>not readable</value></data>
+  <data name="Dash_TileReading" xml:space="preserve"><value>still being read</value></data>
   <data name="Work_Count" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Work_Stopping" xml:space="preserve"><value>Stopping after the current step</value></data>
   <data name="Work_RestorePoint" xml:space="preserve"><value>Creating a restore point</value></data>

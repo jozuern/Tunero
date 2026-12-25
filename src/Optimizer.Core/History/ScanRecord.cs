@@ -43,7 +43,9 @@ public sealed partial record ScanRecord : HistoryRecord
     {
         Profile = usage.Id,
         Score = score,
-        Results = findings.Where(f => !Passing.Contains(f.Id)).Select(ResultEntry.From).ToList(),
+        // A check that is silent because its part was not read is noted as unknown, or its problem would be new at the next visit.
+        Results = findings.Select(ResultEntry.From).Concat(CheckNeeds.NotLookedAt(findings, profile).Select(id => new ResultEntry(id, FindingStatus.Unknown)))
+            .Where(r => !Passing.Contains(r.Id)).ToList(),
         Facts = FactsOf(profile) with
         {
             Startup = startupEntries?.Select(StartupName).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList(),

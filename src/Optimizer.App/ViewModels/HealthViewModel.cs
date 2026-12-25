@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
+using Optimizer.Core.Hardware;
 using Optimizer.Core.History;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Stability;
@@ -108,7 +109,7 @@ public sealed partial class HealthViewModel(IPageHost owner) : PageViewModel(own
     /// <summary>"Show all 19 days", "Show fewer days"; null when the first few are all there are. The button stays, and with it the keyboard focus.</summary>
     [ObservableProperty] private string? _showAllDaysText;
 
-    /// <summary>"7 faults in the last 30 days", or that the logs could not be read.</summary>
+    /// <summary>"7 faults in the last 30 days", or that the logs are still being read or could not be.</summary>
     [ObservableProperty] private string _daysTitle = "";
 
     /// <summary>"Program crashed: 5, Unexpected shutdown: 2".</summary>
@@ -127,12 +128,15 @@ public sealed partial class HealthViewModel(IPageHost owner) : PageViewModel(own
         var extras = Owner.Profile?.Extras;
         var timeline = StabilityTimeline.Build(extras);
         var now = DateTime.Now;
-        DaysTitle = timeline is null ? Loc.Instance["Health_DaysUnread"] : TimelineText.Summary(timeline, now);
+        DaysTitle = timeline is null ? Missing(ScanPart.EventLogs, "Health_DaysUnread") : TimelineText.Summary(timeline, now);
         DaysCounts = timeline is null ? null : TimelineText.Counts(timeline);
         DaysLimits = timeline is null ? null : TimelineText.Limits(timeline, extras?.Stability, now);
         _days = timeline is null ? [] : TimelineText.Days(timeline, ChangeTitle, now);
         ShowDays();
     }
+
+    /// <summary>In place of what is not there: that it is still being read, or that it could not be.</summary>
+    private string Missing(string part, string unread) => Loc.Instance[Owner.Profile?.IsBeingRead(part) == true ? "Scan_StillReadingDetails" : unread];
 
     private void ShowDays()
     {
@@ -158,6 +162,8 @@ public sealed partial class HealthViewModel(IPageHost owner) : PageViewModel(own
 
     /// <summary>Shown in place of the drives when the scan read none.</summary>
     [ObservableProperty] private bool _disksEmpty;
+
+    [ObservableProperty] private string _disksEmptyText = "";
 
     /// <summary>The battery's rows; empty on a PC without one.</summary>
     public ObservableCollection<SummaryItem> Battery { get; } = [];
@@ -190,6 +196,7 @@ public sealed partial class HealthViewModel(IPageHost owner) : PageViewModel(own
                 d.IsCritical ? "Critical" : d.IsProblem ? "Problem" : d.Health == Optimizer.Core.Hardware.DiskHealthStatus.Unknown ? "Unknown" : "Ok",
                 details.Count > 0 ? string.Join(", ", details) : Loc.Instance[elevated ? "Health_NoCounters" : "Health_CountersNeedAdmin"], line));
         }
+        DisksEmptyText = Missing(ScanPart.DiskHealth, "Health_DisksNone");
         DisksEmpty = Disks.Count == 0;
     }
 

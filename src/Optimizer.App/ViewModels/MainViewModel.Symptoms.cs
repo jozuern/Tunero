@@ -79,11 +79,12 @@ public sealed partial class MainViewModel
             .Select(f => (Finding: f, Result: CheckResults.Of(f, CatalogData.Current.Guide))).Where(r => r.Result is not null).ToList();
         var open = results.Where(r => r.Result is CheckResult.Problem or CheckResult.Note).OrderBy(r => r.Result == CheckResult.Problem ? 0 : 1).Select(r => Row(r.Finding)).ToList();
         var passed = Names(CheckResult.Passed);
-        var unread = Names(CheckResult.Unread);
+        var (reading, unread) = (Names(CheckResult.Reading), Names(CheckResult.Unread));
         return new SymptomCard(symptom.Sentence[lang],
             Profile is null || results.Count == 0 ? null : open.Count switch
             {
-                // A check that could not be read did not find nothing.
+                // A check that could not be read did not find nothing, and one that is still being read not yet.
+                0 when reading.Count > 0 => Loc.Instance[passed.Count > 0 ? "Symptom_NoResultsYet" : "Symptom_NoneYet"],
                 0 => Loc.Instance[unread.Count == 0 ? "Symptom_NoResults" : passed.Count > 0 ? "Symptom_NoResultsRead" : "Symptom_NoneRead"],
                 1 => Loc.Instance["Symptom_ResultsOne"],
                 var n => Loc.Instance.Format("Symptom_Results", n),
@@ -91,7 +92,8 @@ public sealed partial class MainViewModel
             open,
             passed.Count > 0 ? Loc.Instance.Format("Symptom_Passed", passed.Count) : null,
             passed.Count > 0 ? string.Join("\n", passed) : null,
-            unread.Count > 0 ? Loc.Instance.Format("Symptom_Unread", string.Join(", ", unread)) : null,
+            reading.Count + unread.Count == 0 ? null : string.Join("\n", new[] { ("Dash_ChipReading", reading), ("Symptom_Unread", unread) }
+                .Where(x => x.Item2.Count > 0).Select(x => Loc.Instance.Format(x.Item1, string.Join(", ", x.Item2)))),
             [.. steps.Select(StepRow).OfType<SymptomStepRow>()]);
 
         // The row the page shows for it already, so both are marked while its details are open.

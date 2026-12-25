@@ -90,7 +90,8 @@ public static partial class ReportBuilder
 
             Section("probes");
             var cleaner = ReportCleaner.ForLog(profile, _input.Names);
-            List(profile.ProbeErrors.Where(e => ScanPart.All.Contains(e.Key)).OrderBy(e => e.Key, StringComparer.Ordinal).Select(e => $"{e.Key}: {OneLine(cleaner.CleanError(e.Value))}"));
+            List(profile.ProbeErrors.Where(e => ScanPart.All.Contains(e.Key)).OrderBy(e => e.Key, StringComparer.Ordinal)
+                .Select(e => $"{e.Key}: {(profile.IsBeingRead(e.Key) ? T("diag.stillReading") : OneLine(cleaner.CleanError(e.Value)))}"));
 
             Section("changes");
             foreach (var backup in _input.Changes.OrderByDescending(b => b.Created))

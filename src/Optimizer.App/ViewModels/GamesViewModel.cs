@@ -171,7 +171,9 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
 
     /// <summary>The string key of what the list says when it is empty. Programs that could not be read are not "no games".</summary>
     internal static string? NoteKey(HardwareProfile? profile, int games) =>
-        games > 0 ? null : profile is null ? "Games_Scanning" : profile.Software is null ? "Games_NotRead" : "Games_None";
+        games > 0 ? null
+        : profile is null ? "Games_Scanning" : profile.Software is not null ? "Games_None"
+        : profile.IsBeingRead(ScanPart.Software) ? "Scan_StillReadingDetails" : "Games_NotRead";
 
     /// <summary>
     /// Which graphics part the page shows: the NVIDIA settings when the scan found an NVIDIA card, the "No NVIDIA graphics

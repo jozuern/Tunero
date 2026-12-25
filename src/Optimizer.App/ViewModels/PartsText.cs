@@ -12,6 +12,9 @@ namespace Optimizer.App.ViewModels;
 /// <param name="FindingKey">The result behind the row, for its details; null where all is well.</param>
 public sealed record PartItem(string Part, string? Name, string Now, string Possible, string Status, string? Why, string? FindingKey)
 {
+    /// <summary>The part has not answered yet: it does not count among those that could not be read.</summary>
+    public bool StillReading { get; init; }
+
     public string DetailsName => Loc.Instance.Format("Parts_DetailsOf", Name is null ? Part : $"{Part}, {Name}");
 
     // What screen readers announce for this item in a list.
@@ -40,13 +43,14 @@ public static class PartsText
     public static IReadOnlyList<PartItem> Rows(IReadOnlyList<PartRow> rows, string goal)
     {
         var l = Loc.Instance;
-        var labels = Labels.Current;
+        string Value(PartRow r, string value) => r.Finding.StillReading && value == PartsTable.Unknown ? l["Scan_StillReading"] : Labels.Current.Value(l.Language, value);
         return rows.OrderBy(r => r.State switch { PartState.Look => 0, PartState.Note => 1, PartState.Unknown => 2, _ => 3 }).Select(r => new PartItem(
-            l[$"Parts_{r.Kind}"], r.Name, labels.Value(l.Language, r.Now), labels.Value(l.Language, r.Possible),
+            l[$"Parts_{r.Kind}"], r.Name, Value(r, r.Now), Value(r, r.Possible),
             r.State switch { PartState.Good => "Ok", PartState.Look => "Problem", PartState.Note => "Info", _ => "Unknown" },
             r.OtherEnd ? l["Parts_OtherEnd"]
+                : r.Finding.StillReading ? l["Scan_StillReadingDetails"]
                 : r.State != PartState.Good && DocStore.GetOrEnglish(r.Finding.Id, l.Language) is { } page ? DateText.Regional(DocStore.Summary(page, r.Finding, goal)) : null,
-            r.State == PartState.Good ? null : FindingItemViewModel.KeyOf(r.Finding))).ToList();
+            r.State == PartState.Good ? null : FindingItemViewModel.KeyOf(r.Finding)) { StillReading = r.Finding.StillReading }).ToList();
     }
 
     /// <summary>"All 7 run as they should.", "2 of 7 could do more. 1 could not be read."; null without a row.</summary>
@@ -55,10 +59,12 @@ public static class PartsText
         if (rows.Count == 0) return null;
         var l = Loc.Instance;
         var more = rows.Count(r => r.Status is "Problem" or "Info");
-        var unread = rows.Count(r => r.Status == "Unknown");
+        var reading = rows.Count(r => r.StillReading);
+        var unread = rows.Count(r => r.Status == "Unknown") - reading;
         var parts = new List<string>();
         if (more > 0) parts.Add(l.Format(more == 1 ? "Parts_MoreOne" : "Parts_More", more, rows.Count));
-        else if (unread < rows.Count) parts.Add(unread > 0 ? l["Parts_RestGood"] : rows.Count == 1 ? l["Parts_AllGoodOne"] : l.Format("Parts_AllGood", rows.Count));
+        else if (reading + unread < rows.Count) parts.Add(reading + unread > 0 ? l["Parts_RestGood"] : rows.Count == 1 ? l["Parts_AllGoodOne"] : l.Format("Parts_AllGood", rows.Count));
+        if (reading > 0) parts.Add(l.Format(reading == 1 ? "Parts_ReadingOne" : "Parts_Reading", reading));
         if (unread > 0) parts.Add(l.Format(unread == 1 ? "Parts_UnreadOne" : "Parts_Unread", unread));
         return string.Join(" ", parts);
     }

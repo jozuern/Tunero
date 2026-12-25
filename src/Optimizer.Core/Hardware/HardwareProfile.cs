@@ -59,6 +59,9 @@ public sealed record HardwareProfile
 
     /// <summary>The part of the scan (<see cref="ScanPart"/>, its name in <see cref="ProbeErrors"/>) failed, timed out or is still being read.</summary>
     public bool ProbeFailed(string probe) => ProbeErrors.ContainsKey(probe);
+
+    /// <summary>The part has not answered yet: "still being read", never "could not be read".</summary>
+    public bool IsBeingRead(string part) => StillReading.Contains(part) || Following.Contains(part);
 }
 
 public sealed record SystemInfo(string Manufacturer, string Model, IReadOnlyList<int> ChassisTypes, bool HasBattery, bool LidPresent, bool HypervisorPresent)

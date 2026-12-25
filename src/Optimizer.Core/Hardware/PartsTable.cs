@@ -26,7 +26,8 @@ public sealed record PartRow(PartKind Kind, string? Name, string Now, string Pos
 /// </summary>
 public static class PartsTable
 {
-    private const string Unknown = "@unknown";
+    /// <summary>In place of a value nobody read.</summary>
+    public const string Unknown = "@unknown";
 
     public static IReadOnlyList<PartRow> Build(HardwareProfile p, IReadOnlyList<Finding> findings, CatalogData catalog)
     {

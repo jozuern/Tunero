@@ -23,6 +23,9 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
     /// <param name="AddStartMenu">Writes the Start menu entry for an exe.</param>
     public sealed record Steps(Func<InstallResult> Install, Action<string> Undo, Action<string> AddStartMenu)
     {
+        /// <summary>Removes the Start menu entry when the exe it was written for is gone; an earlier install that is back keeps it.</summary>
+        public Action<string>? RemoveStartMenu { get; init; }
+
         /// <summary>An installed Tunero newer than this one, which an install would replace with an older version; null when none.</summary>
         public Func<string?>? NewerInstalled { get; init; }
 
@@ -47,6 +50,10 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
                 exe => AppInstall.Undo(exe, machine),
                 exe => StartMenuShortcut.Create(startMenuFolder() ?? throw new DirectoryNotFoundException("no Start menu folder"), exe, Loc.Instance["StartMenu_Description"]))
             {
+                RemoveStartMenu = exe =>
+                {
+                    if (!File.Exists(exe) && startMenuFolder() is { } folder) StartMenuShortcut.Remove(folder);
+                },
                 NewerInstalled = () => NewerInstalledCopy(machine),
                 TrustedExe = exe => TrustedPath.IsAdminOnlyBelowSharedFolders(exe) && AppInstall.IsTrustedFile(exe),
             };
@@ -150,11 +157,12 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
     /// While the install runs it holds the change gate: closing the window or signing out then would stop it between
     /// moving the earlier exe aside and putting the new one in place.
     /// </summary>
-    public async Task<bool> InstallAsync(bool toProgramFiles, bool startMenu)
+    /// <param name="portable">This exe lies on a stick or a share: no entry ever starts it, it would lead nowhere without the stick.</param>
+    public async Task<bool> InstallAsync(bool toProgramFiles, bool startMenu, bool portable = false)
     {
         if (!toProgramFiles)
         {
-            if (startMenu) AddStartMenu(runningExe);
+            if (startMenu && !portable) StartMenuStep(() => steps.AddStartMenu(runningExe));
             Remember(declined: true);
             return false;
         }
@@ -167,7 +175,7 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
         ChangeGate.Instance.Busy = true;
         try
         {
-            started = await InstallAndStartAsync(startMenu);
+            started = await InstallAndStartAsync(startMenu, portable);
         }
         finally
         {
@@ -179,7 +187,7 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
         return true;
     }
 
-    private async Task<bool> InstallAndStartAsync(bool startMenu)
+    private async Task<bool> InstallAndStartAsync(bool startMenu, bool portable)
     {
         var result = await Task.Run(steps.Install);
         if (result.InstalledExe is not { } installed)
@@ -210,8 +218,13 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
         {
             Log.Error("install", "installed, but the installed copy did not start; undone", ex);
             steps.Undo(installed);
-            // The new entry started the copy that is gone now: the app keeps running from here, so the entry starts this exe.
-            if (startMenu) AddStartMenu(runningExe);
+            // The new entry started the copy that is gone now: the app keeps running from here, so the entry starts this exe,
+            // or goes where this one lies on a stick.
+            if (startMenu) StartMenuStep(() =>
+            {
+                if (portable) steps.RemoveStartMenu?.Invoke(installed);
+                else steps.AddStartMenu(runningExe);
+            });
             shell.ShowResult(Loc.Instance.Format("Setup_Failed", Loc.Instance["Setup_StepStart"], ex.Message), InfoBarSeverity.Warning);
             return false;
         }
@@ -219,15 +232,15 @@ public sealed class InstallService(string runningExe, AppSettings settings, Acti
         return true;
     }
 
-    private void AddStartMenu(string exe)
+    private void StartMenuStep(Action step)
     {
         try
         {
-            steps.AddStartMenu(exe);
+            step();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
         {
-            Log.Error("startmenu", "entry not added", ex);
+            Log.Error("startmenu", "entry not changed", ex);
             shell.ShowResult(Loc.Instance.Format("StartMenu_Failed", ex.Message), InfoBarSeverity.Warning);
         }
     }

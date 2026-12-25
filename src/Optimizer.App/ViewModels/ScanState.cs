@@ -90,6 +90,15 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
 
     /// <summary>The changes in place when the states were read last, for the scan's record.</summary>
     private IReadOnlyList<string> _activeChanges = [];
+
+    /// <summary>The record of the last full scan, until it is written: once, when nothing is still being read or a new scan starts.</summary>
+    private ScanRecord? _unrecorded;
+
+    /// <summary>
+    /// What the pages have not been told of a late part or a new language, because a change ran when it came: a confirmation
+    /// that is cancelled and an install that fails end without a scan (<see cref="CatchUpAsync"/>).
+    /// </summary>
+    private ScanUpdate? _owed;
     private bool _rescanRequested;
 
     /// <summary>Someone asked for a scan that reads everything: the next one that starts does, whatever else was asked for.</summary>
@@ -260,10 +269,12 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         _stale = StaleParts.None;
         IsRefresh = previous is not null;
         Solved = [];
+        // The parts still missing in it are this scan's from here on.
+        var visit = _unrecorded;
+        _unrecorded = null;
         IsScanning = true;
         Raise(ScanUpdate.Started);
         var failed = false;
-        ScanRecord? full = null;
         try
         {
             var progress = new Progress<string>(probe => Probed?.Invoke(probe));
@@ -276,12 +287,13 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             // when it is done.
             (var scanned, var tweaks, ignored, var earlier) = await Task.Run(async () =>
             {
+                if (visit is not null) visits!.Record(visit);
                 var result = await source.RunAsync(progress, previous, lastSample, stale);
                 // A result that got worse since it was ignored counts again.
                 var still = IgnoredResults.StillIgnored(result.Findings, ignored, steps);
                 return (result, source.ReadStates(result.Profile, result.Findings, still), still, visits?.ReadEarlier());
             });
-            ReviewIgnored(scanned.Findings);
+            ReviewIgnored(scanned.Findings, scanned.Profile);
             visits?.Begin(earlier);
             // A result ignored while the scan ran is not in the facts it read: read the states again with it, or a
             // tweak recommended for that result would stay recommended until the next scan.
@@ -292,14 +304,15 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             }
             pendingSample = scanned.PendingSample;
             late = scanned.Late;
-            if (previous is not null) Solved = SolvedBy(before, scanned.Findings);
+            if (previous is not null) Solved = SolvedBy(before, scanned.Findings, scanned.Profile);
             Findings = scanned.Findings;
             Profile = scanned.Profile;
             ShowTweakStates(tweaks);
             LastScanTime = Now;
+            _owed = null;
             var record = CompareVisit();
             // A quick rescan after a change is no visit of its own: only a full scan is recorded.
-            if (previous is null) full = record;
+            if (previous is null) _unrecorded = record;
             Raise(ScanUpdate.Scanned);
         }
         catch (Exception ex)
@@ -315,38 +328,51 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
             Raise(ScanUpdate.Ended);
         }
         if (AfterScan is { } after) await after();
-        // The record of this visit names the startup programs: it waits for them when they follow in a moment.
-        var following = late is not null && Profile?.Following.Count > 0;
-        if (full is not null && !following) await Task.Run(() => visits!.Record(full));
+        // What is still read belongs to this visit: the startup programs that follow in a moment, and a part that hangs.
+        if (late is null || IsComplete) await RecordVisitAsync();
         if (late is not null)
         {
-            var completing = CompleteAsync(late, following ? full : null);
-            if (following) FollowingShown = completing;
+            var completing = CompleteAsync(late);
+            if (Profile?.Following.Count > 0) FollowingShown = completing;
             completing.Forget("late parts");
         }
         if (pendingSample is not null) CompleteBackgroundSampleAsync(pendingSample).Forget("background CPU sample");
     }
 
-    /// <summary>Compares the result as it is now with the last visit; null without a history.</summary>
+    /// <summary>Compares the result as it is now with the last visit; null without a history. The record that waits takes it over.</summary>
     private ScanRecord? CompareVisit()
     {
         if (visits is null || Profile is null) return null;
         var record = ScanRecord.From(Profile, Findings, Usage, ReadinessScore.Compute(ProfiledFindings), _activeChanges, Profile.Extras?.StartupPrograms);
         visits.Compare(record);
+        if (_unrecorded is not null) _unrecorded = record;
         return record;
+    }
+
+    /// <summary>Every part answered or its time is up, and the pages show it. A part that answers after its time is compared, but no longer recorded.</summary>
+    private bool IsComplete => _owed is null && Profile is { Following.Count: 0, StillReading.Count: 0 };
+
+    private async Task RecordVisitAsync()
+    {
+        if (_unrecorded is not { } record) return;
+        _unrecorded = null;
+        await Task.Run(() => visits!.Record(record));
     }
 
     /// <summary>
     /// The problems of <paramref name="before"/> that <paramref name="after"/> no longer has. A check that names its drive or
     /// display only for a problem reports the passed result without it, so a result that is gone counts as solved too, unless
-    /// its check now has an unknown result.
+    /// its check now has an unknown result or lacks a part it needs in <paramref name="profile"/>: it can be silent then.
     /// </summary>
-    internal static IReadOnlyList<Finding> SolvedBy(IEnumerable<Finding> before, IReadOnlyList<Finding> after)
+    internal static IReadOnlyList<Finding> SolvedBy(IEnumerable<Finding> before, IReadOnlyList<Finding> after, HardwareProfile profile)
     {
         var problems = after.Where(f => f.IsProblem).Select(IgnoredResults.Key).ToHashSet(StringComparer.Ordinal);
-        var unknown = after.Where(f => f.Status == FindingStatus.Unknown).Select(f => f.Id).ToHashSet(StringComparer.Ordinal);
-        return before.Where(f => f.IsProblem && !problems.Contains(IgnoredResults.Key(f)) && !unknown.Contains(f.Id)).ToList();
+        return before.Where(f => f.IsProblem && !problems.Contains(IgnoredResults.Key(f)) && WasLookedAt(f.Id, after, profile)).ToList();
     }
+
+    /// <summary>The scan could judge check <paramref name="id"/>: no result of it then means that there is nothing to say.</summary>
+    private static bool WasLookedAt(string id, IReadOnlyList<Finding> results, HardwareProfile profile) =>
+        !CheckNeeds.IsMissing(id, profile) && !results.Any(f => f.Id == id && f.Status == FindingStatus.Unknown);
 
     private DateTime Now => now?.Invoke() ?? DateTime.Now;
 
@@ -354,7 +380,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// The ignore list after a scan: a result ignored by an older version takes the step it has now, and one that is worse than
     /// when it was ignored leaves the list and is marked (<see cref="ShownAgain"/>) until it is ignored again or gone.
     /// </summary>
-    private void ReviewIgnored(IReadOnlyList<Finding> findings)
+    private void ReviewIgnored(IReadOnlyList<Finding> findings, HardwareProfile profile)
     {
         var changed = false;
         foreach (var f in findings)
@@ -377,8 +403,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         }
         var current = findings.Select(IgnoredResults.Key).ToHashSet(StringComparer.Ordinal);
         // Without what it needs a check has no result: that solves nothing.
-        var unread = findings.Where(f => f.Status == FindingStatus.Unknown).Select(f => f.Id).ToList();
-        foreach (var gone in settings.ShownAgain.Keys.Where(k => !current.Contains(k) && !unread.Any(id => k.StartsWith(id, StringComparison.Ordinal))).ToList())
+        foreach (var gone in settings.ShownAgain.Keys.Where(k => !current.Contains(k) && WasLookedAt(k.Split('#', '|')[0], findings, profile)).ToList())
             changed |= settings.ShownAgain.Remove(gone);
         if (changed) saveSettings();
     }
@@ -411,8 +436,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// The next parts that answered after the result of this scan was shown: the checks run again with them. What still
     /// hangs then gets a round of its own when it answers. The next scan ends it: that one reads everything itself.
     /// </summary>
-    /// <param name="unrecorded">The scan's record, kept until the parts that follow in a moment are in it.</param>
-    private async Task CompleteAsync(Task<LateHardware> late, ScanRecord? unrecorded)
+    private async Task CompleteAsync(Task<LateHardware> late)
     {
         var scan = _scans;
         LateHardware? came = null;
@@ -424,14 +448,12 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         {
             Log.Warn("scan", $"late parts failed: {ex.Message}");
         }
-        if (came is not null && scan == _scans)
-        {
-            // More than the two notes hangs on any other part: the tweaks that fit this PC, and the pages that show its hardware.
+        // More than the two notes hangs on any other part: the tweaks that fit this PC, and the pages that show its hardware.
+        if (came is not null)
             await InTurnAsync(scan, shown => ReevaluateAsync(shown, came.Profile, shown.Extras?.BackgroundCpu, keepProfile: false, hardwareChanged: !came.Came.IsSubsetOf(ScanPart.OnlyNotes)));
-            if (unrecorded is not null && scan == _scans) unrecorded = CompareVisit() ?? unrecorded;
-        }
-        if (unrecorded is not null) await Task.Run(() => visits!.Record(unrecorded));
-        if (came?.Next is { } next && scan == _scans) CompleteAsync(next, null).Forget("late parts");
+        if (scan != _scans) return;
+        if (came is null || IsComplete) await RecordVisitAsync();
+        if (came?.Next is { } next && scan == _scans) CompleteAsync(next).Forget("late parts");
     }
 
     private Task _turn = Task.CompletedTask;
@@ -464,7 +486,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     {
         var (evaluated, findings) = await Task.Run(() => source.WithSample(hardware, sample));
         if (!ReferenceEquals(Profile, shown) || IsScanning) return;
-        if (!keepProfile) ReviewIgnored(findings);
+        if (!keepProfile) ReviewIgnored(findings, hardware);
         var ignored = IgnoredKeys();
         var completed = keepProfile ? shown : evaluated;
         var facts = await Task.Run(() => source.BuildFacts(completed, findings, ignored));
@@ -475,19 +497,39 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         // Reading every tweak's state takes most of a second and recreating every row makes each page draw again; the
         // sample changes only its own check, which no tweak reads today. Both happen only when a tweak depends on it, or
         // when a result was ignored meanwhile (the facts just built still hold it).
-        if (hardwareChanged || TweaksDependOn(Facts, facts) || !ignored.SetEquals(IgnoredKeys()))
+        if (_owed is not null || hardwareChanged || TweaksDependOn(Facts, facts) || !ignored.SetEquals(IgnoredKeys()))
         {
-            // A change that runs now rescans when it is done; states read in the middle of it would only be older.
-            if (changeBusy()) return;
-            await RefreshTweaksAsync();
-            // A scan or change that started meanwhile has newer states: its rebuild follows.
-            if (!ReferenceEquals(Profile, completed) || IsScanning) return;
-            Raise(hardwareChanged ? ScanUpdate.Scanned : ScanUpdate.TweaksRead);
+            _owed = hardwareChanged || _owed == ScanUpdate.Scanned ? ScanUpdate.Scanned : ScanUpdate.TweaksRead;
+            await ShowOwedAsync();
             return;
         }
         Facts = facts;
         ApplyProfile();
+        CompareVisit();
         Raise(ScanUpdate.FindingsChanged);
+    }
+
+    /// <summary>No change runs any more: what came during it and no scan has shown since is shown now.</summary>
+    public async Task CatchUpAsync()
+    {
+        if (_owed is null || changeBusy()) return;
+        var scan = _scans;
+        await InTurnAsync(scan, _ => ShowOwedAsync());
+        // The visit waited for it.
+        if (scan == _scans && IsComplete) await RecordVisitAsync();
+    }
+
+    private async Task ShowOwedAsync()
+    {
+        // A change that runs now rescans when it is done; states read in the middle of it would only be older.
+        if (_owed is not { } update || changeBusy()) return;
+        var profile = Profile;
+        await RefreshTweaksAsync();
+        // A scan or change that started meanwhile has newer states: its rebuild follows.
+        if (!ReferenceEquals(Profile, profile) || IsScanning) return;
+        _owed = null;
+        CompareVisit();
+        Raise(update);
     }
 
     /// <summary>

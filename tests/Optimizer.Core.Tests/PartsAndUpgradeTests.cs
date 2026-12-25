@@ -95,6 +95,10 @@ public class PartsAndUpgradeTests
         // Little memory that is soldered in is known, whatever the drive is.
         Assert.Equal(UpgradeVerdict.NotEnough, UpgradeAnswer.For(Pc(DiskMedia.Unspecified, 8, type: "LPDDR5", form: 0), asked: true)!.Verdict);
         Assert.Null(UpgradeAnswer.For(new HardwareProfile { Os = TestData.Os() }, asked: true));
+        // Half of an answer is another one in a moment: soldered memory, and the slow drive is still being read.
+        var soldered = Pc(DiskMedia.Unspecified, 8, type: "LPDDR5", form: 0);
+        Assert.Null(UpgradeAnswer.For(soldered with { StillReading = new HashSet<string> { ScanPart.Storage } }, asked: true));
+        Assert.NotNull(UpgradeAnswer.For(soldered with { StillReading = new HashSet<string> { ScanPart.Usb } }, asked: true));
         var failing = UpgradeAnswer.For(Pc(DiskMedia.Ssd, 16, failing: true), asked: true)!;
         Assert.Equal((true, UpgradePart.Drive), (failing.DriveFails, Assert.Single(failing.Steps)));
     }

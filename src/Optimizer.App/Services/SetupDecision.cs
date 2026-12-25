@@ -15,7 +15,9 @@ public enum SetupOffer
 }
 
 /// <param name="Offer">What to show.</param>
-/// <param name="CanInstall">Settings offers the install; null where the decision did not look (the value stays as it is).</param>
+/// <param name="CanInstall">
+/// Settings offers the install; null where the decision did not look: Settings asks for itself (<see cref="SetupDecision.CanInstallAsync"/>).
+/// </param>
 public sealed record SetupChoice(SetupOffer Offer, bool? CanInstall)
 {
     /// <summary>This copy lies on a stick or a share: an install leaves it there (<see cref="ExeDrive"/>).</summary>
@@ -96,17 +98,24 @@ public sealed class SetupDecision(InstallFacts install, AppSettings settings, Se
             await Task.Run(() => checks.RefreshEntry(exe));
             return new(SetupOffer.StartMenuQuestion, null);
         }
-        // The signature check reads the whole exe (about 70 MB): off the UI thread, and only when the rest allows the install.
+        // The signature check reads the whole exe (about 70 MB): off the UI thread, and only when the rest allows the offer.
         var (installable, installedHere, portable) = await Task.Run(() =>
         {
-            var here = checks.AdminOnlyFolder(exe);
-            var packaged = install.Package is not null;
-            // An older download does not replace a newer installed copy.
-            var downgrade = checks.NewerInstalled() is not null;
-            return (!here && !packaged && !downgrade && checks.TrustedFile(exe), here, checks.Portable(exe));
+            var (possible, here) = MayInstall(exe);
+            return (!possible ? false : plainStart && !settings.SetupDeclined ? checks.TrustedFile(exe) : (bool?)null, here, checks.Portable(exe));
         });
-        if (!AppInstall.ShouldOffer(true, true, plainStart, false, settings.SetupDeclined, installedHere, installable))
-            return new(SetupOffer.StartMenuQuestion, installable) { Portable = portable };
-        return new(SetupOffer.InstallCard, installable) { Portable = portable };
+        var offer = AppInstall.ShouldOffer(true, true, plainStart, false, settings.SetupDeclined, installedHere, installable == true);
+        return new(offer ? SetupOffer.InstallCard : SetupOffer.StartMenuQuestion, installable) { Portable = portable };
+    }
+
+    /// <summary>This copy can install itself: Settings asks when it is opened, where the start left it open.</summary>
+    public async Task<bool> CanInstallAsync() =>
+        install is { ExePath: { } exe, IsPublishedExe: true, Elevated: true } && !RunsInstalled(exe) && await Task.Run(() => MayInstall(exe).Possible && checks.TrustedFile(exe));
+
+    /// <summary>What an install needs besides the signature: a copy of its own in a folder of the user, and no newer one installed, which an older download does not replace.</summary>
+    private (bool Possible, bool InstalledHere) MayInstall(string exe)
+    {
+        var here = checks.AdminOnlyFolder(exe);
+        return (!here && install.Package is null && checks.NewerInstalled() is null, here);
     }
 }

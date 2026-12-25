@@ -95,7 +95,7 @@ public sealed class OverviewNumbersTests : IDisposable
         Assert.Equal(n.Against, vm.AgainstProfile.Count);
         Assert.Equal(n.Notes.Take(3).Select(f => f.Key), vm.Notes.Select(r => r.Finding.Key));
         Assert.Equal(n.Unread.Select(f => f.Key), vm.Unread.Select(r => r.Finding.Key));
-        Assert.Equal(n.Problems.Concat(n.Notes).Concat(n.Unread).Select(f => f.Key).Order(), vm.Findings.Select(r => r.Finding.Key).Order());
+        Assert.Equal(n.Problems.Concat(n.Notes).Concat(n.Reading).Concat(n.Unread).Select(f => f.Key).Order(), vm.Findings.Select(r => r.Finding.Key).Order());
 
         // A chosen count shows as many results as it says.
         foreach (var chip in vm.Chips.Where(c => c.HasAny))
@@ -179,11 +179,35 @@ public sealed class OverviewNumbersTests : IDisposable
         Assert.Null(CheckResults.Of(Result("F17.lowDiskSpace", FindingStatus.Unsupported), guide));
         Assert.Equal(CheckResult.Problem, CheckResults.Of(Result("F17.lowDiskSpace"), guide));
         Assert.Equal(CheckResult.Unread, CheckResults.Of(Result("F17.lowDiskSpace", FindingStatus.Unknown), guide));
+        Assert.Equal(CheckResult.Reading, CheckResults.Of(Result("F17.lowDiskSpace", FindingStatus.Unknown) with { StillReading = true }, guide));
         Assert.Equal(CheckResult.Passed, CheckResults.Of(Result("F17.lowDiskSpace", FindingStatus.Ok), guide));
         Assert.Equal(CheckResult.Note, CheckResults.Of(Result("F16.startupPrograms", FindingStatus.Info), guide));
         // Its page says that there is nothing to do.
         Assert.Equal(CheckResult.Passed, CheckResults.Of(Result("A.xmp", FindingStatus.Info) with { Variant = "fourDimms" }, guide));
     }
+
+    /// <summary>
+    /// A drive that has not answered counts under a name of its own, everywhere: "could not be read" is not known yet, and
+    /// "nothing to improve" neither.
+    /// </summary>
+    [Theory]
+    [InlineData("en", "Still being read: 1", "Still being read and not counted yet: ", "Could not be read", "Nothing to improve so far. ")]
+    [InlineData("de", "Wird noch gelesen: 1", "Wird noch gelesen und deshalb noch nicht gezählt: ", "Nicht lesbar", "Bisher gibt es nichts zu verbessern. ")]
+    public void WhatIsStillBeingReadIsNotUnread(string language, string chip, string score, string unread, string verdict) => SingleThread.Run(async () =>
+    {
+        Loc.Instance.SetLanguage(language);
+        using var window = new WindowFixture();
+        window.Scan.Findings = _ => [Result("F17.lowDiskSpace", FindingStatus.Unknown) with { StillReading = true }, Result("F9.powerSaver", FindingStatus.Ok)];
+        await window.Vm.ScanAsync();
+        var vm = window.Vm;
+        Agree(vm, language);
+        Assert.Equal((1, 0), (vm.Numbers.Reading.Count, vm.Numbers.Unread.Count));
+        Assert.Equal(chip, vm.Chips.Single(c => c.Result == CheckResult.Reading).Text);
+        Assert.Contains(score, vm.ScoreHint, StringComparison.Ordinal);
+        Assert.DoesNotContain(unread, vm.ScoreHint, StringComparison.Ordinal);
+        Assert.StartsWith(verdict, vm.Verdict, StringComparison.Ordinal);
+        Assert.Empty(vm.Unread);
+    });
 
     /// <summary>Behind the info button: every deduction, one point with its own word, and what could not be read.</summary>
     [Fact]

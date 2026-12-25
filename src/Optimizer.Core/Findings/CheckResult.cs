@@ -1,7 +1,16 @@
 namespace Optimizer.Core.Findings;
 
-/// <summary>How one check came out, in the four words the Overview counts and filters by.</summary>
-public enum CheckResult { Problem, Note, Unread, Passed }
+/// <summary>How one check came out, in the words the Overview counts and filters by.</summary>
+public enum CheckResult
+{
+    Problem,
+    Note,
+
+    /// <summary>A part it needs has not answered yet (<see cref="Finding.StillReading"/>): nobody knows yet that it could not be read.</summary>
+    Reading,
+    Unread,
+    Passed,
+}
 
 /// <summary>
 /// One answer to "does this check count, and as what": the sentence, the bars, the filters and the lists of the Overview
@@ -18,7 +27,7 @@ public static class CheckResults
     {
         { Kind: FindingKind.GameAccess } or { Status: FindingStatus.Unsupported } => null,
         { Status: FindingStatus.Problem } => CheckResult.Problem,
-        { Status: FindingStatus.Unknown } => CheckResult.Unread,
+        { Status: FindingStatus.Unknown } => f.StillReading ? CheckResult.Reading : CheckResult.Unread,
         { Status: FindingStatus.Ok } => CheckResult.Passed,
         _ => f.Id != Checks.UnexpectedRestartCheck.Id && guide.HasNoSteps(f.Id, f.Variant) ? CheckResult.Passed : CheckResult.Note,
     };

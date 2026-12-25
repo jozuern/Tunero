@@ -47,11 +47,12 @@ public sealed partial class HealthPart(IReadOnlyList<string> checks, bool foldPa
         foreach (var row in shown) row.ReservesActionColumn = reserve;
         Fill(Rows, shown);
         Fill(Folded, folded);
-        int Count(FindingStatus status) => all.Count(r => !r.IsIgnored && r.Finding.Status == status);
+        int Count(FindingStatus status, bool reading = false) => all.Count(r => !r.IsIgnored && r.Finding.Status == status && r.Finding.StillReading == reading);
         FoldedText = Text([("Health_Passed", folded.Count(r => !r.IsIgnored)), ("Health_Ignored", folded.Count(r => r.IsIgnored))]);
         var problems = Count(FindingStatus.Problem);
         Answer = all.Count == 0 ? Loc.Instance["Health_PartNone"]
-            : Text([(problems == 0 ? "Health_ProblemsNone" : "Health_Problems", problems == 0 ? 2 : problems), ("Health_Notes", Count(FindingStatus.Info)), ("Health_Unanswered", Count(FindingStatus.Unknown))]);
+            : Text([(problems == 0 ? "Health_ProblemsNone" : "Health_Problems", problems == 0 ? 2 : problems), ("Health_Notes", Count(FindingStatus.Info)),
+                ("Health_Reading", Count(FindingStatus.Unknown, reading: true)), ("Health_Unanswered", Count(FindingStatus.Unknown))]);
     }
 
     /// <summary>The counts above zero in words; a count of one has its own text.</summary>

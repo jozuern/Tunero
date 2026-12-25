@@ -35,8 +35,8 @@ public sealed partial class MainViewModel
     private bool SetupIdle => !SetupBusy;
 
     /// <summary>
-    /// Why Install did not go ahead, shown with the buttons: the window's result bar is drawn under the screen of Settings, so a
-    /// note there would be hidden while it stays open for a second try.
+    /// Why Install did not go ahead, shown with the buttons until it can (<see cref="OnGateChanged"/>): the window's result bar
+    /// is drawn under the screen of Settings, so a note there would be hidden while it stays open for a second try.
     /// </summary>
     [ObservableProperty] private string? _setupNote;
 
@@ -73,7 +73,7 @@ public sealed partial class MainViewModel
         {
             _offerPending = false;
         }
-        if (choice.CanInstall is { } canInstall) CanInstall = canInstall;
+        if (choice.CanInstall is { } canInstall) (CanInstall, _installChecked) = (canInstall, true);
         _setupPortable = choice.Portable;
         NotifySetupTexts();
         InstallOffered = choice.Offer == SetupOffer.InstallCard;
@@ -116,7 +116,7 @@ public sealed partial class MainViewModel
         SetupNote = null;
         try
         {
-            if (await Installs.InstallAsync(toProgramFiles: true, SetupStartMenu)) return;
+            if (await Installs.InstallAsync(toProgramFiles: true, SetupStartMenu, _setupPortable)) return;
         }
         finally
         {
@@ -137,7 +137,7 @@ public sealed partial class MainViewModel
     [RelayCommand(CanExecute = nameof(SetupIdle))]
     private async Task SetupRunHereAsync()
     {
-        await Installs.InstallAsync(toProgramFiles: false, SetupStartMenu && !_setupPortable);
+        await Installs.InstallAsync(toProgramFiles: false, SetupStartMenu, _setupPortable);
         SetupShown = false;
         InstallOffered = false;
         // What the card said about the app was read with it.

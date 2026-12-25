@@ -132,7 +132,7 @@ public sealed class GamesPageTests : IDisposable
         Assert.Contains("Vanguard", page.Games[1].Warning);
     });
 
-    /// <summary>An empty list says why: the scan still runs, the programs could not be read, or there is no game.</summary>
+    /// <summary>An empty list says why: the scan still runs, the programs are still being read or could not be, or there is no game.</summary>
     [Fact]
     public async Task AnEmptyListSaysWhy()
     {
@@ -143,6 +143,9 @@ public sealed class GamesPageTests : IDisposable
         _fx.Host.Profile = new FakePageHost().Profile! with { Software = null };
         page.Rebuild();
         Assert.Equal(Loc.Instance["Games_NotRead"], page.GamesNote);
+        _fx.Host.Profile = _fx.Host.Profile with { StillReading = new HashSet<string> { Optimizer.Core.Hardware.ScanPart.Software } };
+        page.Rebuild();
+        Assert.Equal(Loc.Instance["Scan_StillReadingDetails"], page.GamesNote);
         Assert.Equal("Games_None", GamesViewModel.NoteKey(_fx.Host.Profile with { Software = new SoftwareInfo([], [], []) }, 0));
         Assert.Null(GamesViewModel.NoteKey(_fx.Host.Profile, 1));
     }

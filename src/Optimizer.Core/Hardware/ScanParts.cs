@@ -36,8 +36,11 @@ public static class ScanPart
     /// </summary>
     public static readonly IReadOnlySet<string> OnlyNotes = new HashSet<string>(StringComparer.Ordinal) { Startup, UnusualAutostart };
 
-    /// <summary>What the first scan of a new user picks the profile from: a laptop, its graphics card and its memory.</summary>
-    public static readonly IReadOnlySet<string> DecideProfile = new HashSet<string>(StringComparer.Ordinal) { System, Gpu, Memory };
+    /// <summary>
+    /// What the first scan of a new user picks the profile from: a laptop, its graphics card, its memory, whether it has games
+    /// and whether Windows is on a hard disk. A choice made without one of them is not saved.
+    /// </summary>
+    public static readonly IReadOnlySet<string> DecideProfile = new HashSet<string>(StringComparer.Ordinal) { System, Gpu, Memory, Software, Storage };
 
     /// <summary>What a part is about, in the few words the window has for it (Strings, "Part_" and the name of the group).</summary>
     public static ScanGroup GroupOf(string part) => part switch

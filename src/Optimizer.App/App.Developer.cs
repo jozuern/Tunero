@@ -500,6 +500,15 @@ public partial class App
         foreach (var page in Enum.GetValues<Page>()) await Measure($"open {page} (first time)", () => vm.CurrentPage = page);
         await Task.Delay(3000); // pages that load their own data finish in the background
         await PagesLoaded();
+        // .NET compiles the busy methods again in the background after the first visits. Until that is over, the second
+        // ones show how far it is and not what a page costs.
+        for (var (i, was) = (0, 0L); i < 15; i++)
+        {
+            var compiled = System.Runtime.JitInfo.GetCompiledMethodCount();
+            if (compiled - was < 20) break;
+            was = compiled;
+            await Task.Delay(1000);
+        }
         foreach (var page in Enum.GetValues<Page>()) await Measure($"open {page} (again)", () => vm.CurrentPage = page);
         lines.Add($"rows: apps {vm.Apps.Apps.Count}, drivers {vm.Apps.Drivers.Count}, startup {vm.Startup.Rows.Count}, services {vm.ServicesPage.Rows.Count}, tasks {vm.ServicesPage.Tasks.Count}");
         vm.CurrentPage = Page.Tweaks;

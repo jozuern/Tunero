@@ -78,7 +78,7 @@ public static class CommonParams
         {
             [Board] = p.Firmware?.Board ?? "",
             [SupportUrl] = SupportPage(p, c),
-            [BiosKey] = (maker is null ? board?.BiosKey : maker.BiosKey) ?? "",
+            [BiosKey] = MakerUnread(p) ? "" : (maker is null ? board?.BiosKey : maker.BiosKey) ?? "",
             [BiosRestart] = Yes(p.Firmware?.IsUefi == true),
             [Laptop] = Yes(p.IsLaptop),
             [LaptopApp] = p.IsLaptop ? maker?.App ?? "" : "",
@@ -104,8 +104,14 @@ public static class CommonParams
     /// have menus of their own, also where the board in it comes from a maker the catalog knows.
     /// </summary>
     public static BiosMenu? Menu(HardwareProfile p, CatalogData c, string setting) =>
-        p.IsLaptop || c.Systems.Find(p.System) is not null ? null
+        MakerUnread(p) || p.IsLaptop || c.Systems.Find(p.System) is not null ? null
             : c.Bios.Find(c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer), setting == "rebar" ? Findings.Checks.RebarCheck.BiosPlatform(p.Cpu) : Platform(p), setting, p.Firmware?.BoardProduct);
+
+    /// <summary>
+    /// Who built the PC was not read (yet). The board in a laptop can come from a maker of boards, and its keys, menus and
+    /// pages are not the laptop's: a page then says less instead of something wrong.
+    /// </summary>
+    private static bool MakerUnread(HardwareProfile p) => p.ProbeFailed(ScanPart.System);
 
     /// <summary>The platform as bios.json names it; for an AMD processor the memory tells the socket (no DDR5 on AM4).</summary>
     private static string Platform(HardwareProfile p) =>
@@ -114,10 +120,11 @@ public static class CommonParams
 
     /// <summary>
     /// Where the maker offers the BIOS: a ready-made PC's own support page, else the page of the board (ASUS builds its
-    /// address from the board's name) or the board maker's general one. Empty for a maker the catalog does not know.
+    /// address from the board's name) or the board maker's general one. Empty for a maker the catalog does not know, or that was not read.
     /// </summary>
     public static string SupportPage(HardwareProfile p, CatalogData c)
     {
+        if (MakerUnread(p)) return "";
         var board = c.Systems.FindBoard(c.Bios.NormalizeVendor(p.Firmware?.BoardManufacturer));
         if (c.Systems.Find(p.System) is { } maker) return maker.SupportUrl.Length > 0 ? maker.SupportUrl : board?.SupportUrl ?? "";
         if (board is null) return "";

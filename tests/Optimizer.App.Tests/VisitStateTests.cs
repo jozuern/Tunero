@@ -89,6 +89,92 @@ public sealed class VisitStateTests : IDisposable
         Assert.Equal(["Steam"], Assert.Single(Scans).Facts.Startup!);
     });
 
+    private static HardwareProfile Hanging(HardwareProfile p, params string[] parts) =>
+        p with { StillReading = new HashSet<string>(parts), ProbeErrors = parts.ToDictionary(x => x, _ => "still being read") };
+
+    /// <summary>
+    /// The drives and then the processor answer after the result. The comparison knew neither, and the record of this visit lacked
+    /// them: the next start called the full drive new.
+    /// </summary>
+    [Fact]
+    public void WhatAnswersLaterIsComparedAndRecordedOnce() => SingleThread.Run(async () =>
+    {
+        _source.Evaluate = p => [p.ProbeFailed(ScanPart.Storage) ? Finding.NotRead("F17.lowDiskSpace") with { StillReading = true } : LowSpace(1), SamplePc.Passed];
+        _source.Hardware = p => p;
+        await Start().ScanAsync();
+        _now = _now.AddDays(7);
+
+        _source.Evaluate = p => [p.ProbeFailed(ScanPart.Storage) ? Finding.NotRead("F17.lowDiskSpace") with { StillReading = true } : LowSpace(2), SamplePc.Passed];
+        var (drives, processor) = (new TaskCompletionSource<LateHardware>(TaskCreationOptions.RunContinuationsAsynchronously), new TaskCompletionSource<LateHardware>(TaskCreationOptions.RunContinuationsAsynchronously));
+        _source.Hardware = p => Hanging(p, ScanPart.Storage, ScanPart.Cpu);
+        _source.Late = _ => drives.Task;
+        var state = Start();
+        await state.ScanAsync();
+        Assert.Empty(state.Since!.Lines);
+        Assert.Single(Scans);
+
+        drives.SetResult(new LateHardware(Hanging(state.Profile!, ScanPart.Cpu), new HashSet<string> { ScanPart.Storage }, processor.Task));
+        await SingleThread.Until(() => state.Since.Lines.Count > 0, "the drives");
+        Assert.Equal((VisitChange.Worse, @"F17.lowDiskSpace#C:\"), (state.Since.Lines[0].Kind, state.Since.Lines[0].Finding));
+        // The processor is still being read: the visit waits for it.
+        await Task.Delay(50);
+        Assert.Single(Scans);
+
+        processor.SetResult(new LateHardware(Hanging(state.Profile!), new HashSet<string> { ScanPart.Cpu }, null));
+        await SingleThread.Until(() => Scans.Count > 1, "the record");
+        Assert.Contains(Scans[^1].Results, r => r is { Key: @"F17.lowDiskSpace#C:\", Status: FindingStatus.Problem });
+
+        // The next start has nothing new to say about it.
+        _now = _now.AddDays(1);
+        _source.Hardware = p => p;
+        _source.Late = _ => null;
+        var next = Start();
+        await next.ScanAsync();
+        Assert.Empty(next.Since!.Lines);
+        Assert.Equal(3, Scans.Count);
+    });
+
+    /// <summary>"Scan again" while a part hangs: the first scan is a visit of its own, with what it had.</summary>
+    [Fact]
+    public void ANewScanRecordsTheOneThatWaited() => SingleThread.Run(async () =>
+    {
+        _source.Hardware = p => Hanging(p, ScanPart.Storage);
+        _source.Late = _ => new TaskCompletionSource<LateHardware>().Task;
+        _source.Findings = run => run == 1 ? [LowSpace(1)] : [SamplePc.Passed];
+        var state = Start();
+        await state.ScanAsync();
+        Assert.Empty(Scans);
+        _now = _now.AddHours(1);
+        await state.ScanAsync();
+        Assert.Contains(Assert.Single(Scans).Results, r => r.Key.StartsWith("F17", StringComparison.Ordinal));
+    });
+
+    /// <summary>
+    /// A check that is silent without its part looked at nothing: that it speaks at the next start is no news, and an ignored
+    /// result of it that got worse is not gone.
+    /// </summary>
+    [Fact]
+    public void ACheckThatWasSilentWithoutItsPartIsNotNews() => SingleThread.Run(async () =>
+    {
+        var limits = SamplePc.Turbo with { Id = "A.raptorlake", Severity = 2 };
+        _settings.ShownAgain[IgnoredResults.Key(limits)] = _now;
+        _source.Hardware = p => p with { ProbeErrors = new Dictionary<string, string> { [ScanPart.Cpu] = "no answer" } };
+        _source.Findings = _ => [SamplePc.Passed];
+        var first = Start();
+        await first.ScanAsync();
+        Assert.Single(first.ShownAgain);
+        _now = _now.AddDays(1);
+        _source.Hardware = p => p;
+        _source.Findings = _ => [limits, SamplePc.Passed];
+        var next = Start();
+        await next.ScanAsync();
+        Assert.Empty(next.Since!.Lines);
+        // Read, and nothing found: now it is gone.
+        _source.Findings = _ => [SamplePc.Passed];
+        await next.ScanAsync();
+        Assert.Empty(next.ShownAgain);
+    });
+
     /// <summary>They failed: the visit still counts.</summary>
     [Fact]
     public void AVisitIsRecordedWhenTheLatePartsFail() => SingleThread.Run(async () =>

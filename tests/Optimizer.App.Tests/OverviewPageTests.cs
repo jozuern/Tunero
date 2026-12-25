@@ -220,7 +220,7 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Equal(["Problems: 2", "Worth a look: 1", "Passed: 1"], Vm.Chips.Where(c => c.HasAny).Select(c => c.Text));
         Assert.Equal("Problems: 2, Worth a look: 1, Passed: 1", Vm.ChecksText);
         _window.Said.Clear();
-        var (problems, passed) = (Vm.Chips[0], Vm.Chips[3]);
+        var (problems, passed) = (Vm.Chips.Single(c => c.Result == CheckResult.Problem), Vm.Chips.Single(c => c.Result == CheckResult.Passed));
         problems.IsOn = true;
         Assert.Equal((CheckResult.Problem, false), (Vm.ShownResult, Vm.ShowsLists));
         Assert.Equal([Memory.Id, LowSpace.Id], Vm.Filtered.Select(r => r.Finding.Id));
@@ -487,6 +487,48 @@ public sealed class OverviewPageTests : IDisposable
         Assert.DoesNotContain(Vm.ResultCard!.Lines, l => l.Text.StartsWith("Solved: ", StringComparison.Ordinal));
     });
 
+    /// <summary>
+    /// The scan after the change lacks a part: its check is silent, and the card called the problem solved. The part decides when
+    /// it answers, or the next scan that has it.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WhatTheScanCouldNotLookAtIsNotSolvedOnTheCard(bool answers) => SingleThread.Run(async () =>
+    {
+        var limits = Result("A.raptorlake");
+        var part = new HashSet<string> { ScanPart.Cpu };
+        var answer = new TaskCompletionSource<LateHardware>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Scan.Evaluate = p => Scan.Runs == 1 ? [TrimOff, limits] : p.ProbeFailed(ScanPart.Cpu) ? [TrimOn] : [TrimOn, limits with { Status = FindingStatus.Ok }];
+        await Vm.ScanAsync();
+        Vm.CurrentPage = Page.Overview;
+        Scan.Hardware = p => p with { StillReading = part, ProbeErrors = new Dictionary<string, string> { [ScanPart.Cpu] = "still being read" } };
+        Scan.Late = _ => answer.Task;
+        await ApplyAsync(_window, Known(Trim), Known(Mouse));
+        Assert.Equal(2, Scan.Runs);
+        Assert.Equal($"Solved: {Title(TrimOff)}", Vm.ResultCard!.Lines[0].Text);
+        // Without the check its points are missing too: the number says nothing about the change yet.
+        Assert.DoesNotContain(Vm.ResultCard.Lines, l => l.Text.StartsWith("Readiness: ", StringComparison.Ordinal));
+
+        if (answers) answer.SetResult(new LateHardware(Vm.Profile! with { StillReading = new HashSet<string>(), ProbeErrors = new Dictionary<string, string>() }, part, null));
+        else
+        {
+            Scan.Hardware = p => p;
+            Scan.Late = _ => null;
+            await Vm.ScanAsync();
+        }
+        await SingleThread.Until(() => Vm.ResultCard!.Lines[0].Text.Contains(Title(limits), StringComparison.Ordinal), "the processor's result");
+        Assert.StartsWith("Solved: ", Vm.ResultCard!.Lines[0].Text, StringComparison.Ordinal);
+        Assert.Contains(Title(TrimOff), Vm.ResultCard.Lines[0].Text, StringComparison.Ordinal);
+        Assert.StartsWith($"Readiness: {Vm.Score}, before ", Vm.ResultCard.Lines[1].Text, StringComparison.Ordinal);
+
+        // A later scan without the part takes the line back instead of claiming it, and brings nothing new.
+        Scan.Hardware = p => p with { ProbeErrors = new Dictionary<string, string> { [ScanPart.Cpu] = "no answer" } };
+        Scan.Late = _ => null;
+        await Vm.ScanAsync();
+        Assert.Equal($"Solved: {Title(TrimOff)}", Vm.ResultCard!.Lines[0].Text);
+    });
+
     /// <summary>The card named a problem that the page of this profile never showed.</summary>
     [Fact]
     public void WhatTheProfileHidesIsNotSolvedOnTheCard() => SingleThread.Run(async () =>
@@ -745,6 +787,19 @@ public sealed class OverviewPageTests : IDisposable
         Assert.Equal(0.75, read[0].Share);
         Assert.StartsWith("Free on C: ", read[0].Spoken, StringComparison.Ordinal);
         Assert.Equal("Free on C: not readable", unread[0].Spoken);
+    }
+
+    /// <summary>Shown while the startup programs follow the first result, and while a part hangs: nobody knows yet that it cannot be read.</summary>
+    [Theory]
+    [InlineData("en", "still being read", "not readable")]
+    [InlineData("de", "wird noch gelesen", "nicht lesbar")]
+    public void ATileSaysWhatIsStillBeingRead(string language, string reading, string unread)
+    {
+        Loc.Instance.SetLanguage(language);
+        var os = new BuildInfo(26300, 1000, "26H2", "Professional", "Windows 11 Pro", CpuArchitecture.X64, false, null);
+        IEnumerable<string> Values(HardwareProfile pc) => MainViewModel.FactTiles(pc, 0).Take(3).Select(t => t.Value);
+        Assert.Equal([unread, reading, unread], Values(new HardwareProfile { Os = os, Following = ScanPart.OnlyNotes }));
+        Assert.Equal([reading, unread, reading], Values(new HardwareProfile { Os = os, StillReading = new HashSet<string> { ScanPart.Storage, ScanPart.EventLogs } }));
     }
 
     /// <summary>

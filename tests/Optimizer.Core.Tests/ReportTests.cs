@@ -327,6 +327,21 @@ public sealed partial class ReportTests
         Assert.Contains("startup.runkey.*", text, StringComparison.Ordinal);
     }
 
+    /// <summary>The scan's own word for a part that has not answered is English, and no failure.</summary>
+    [Theory]
+    [InlineData("en", "Storage: still being read")]
+    [InlineData("de", "Storage: wird noch gelesen")]
+    public void TheProblemReportNamesWhatIsStillBeingRead(string lang, string line)
+    {
+        var pc = ReportSamples.Input().Profile with
+        {
+            StillReading = new HashSet<string> { "Storage" }, ProbeErrors = new Dictionary<string, string> { ["Storage"] = "still being read", ["USB devices"] = "no answer within 60 s" },
+        };
+        var text = ProblemReport.Write(ReportSamples.Input() with { Profile = pc }, ReportSamples.Problem(), lang);
+        Assert.Contains(line, text, StringComparison.Ordinal);
+        Assert.Contains("USB devices: no answer within 60 s", text, StringComparison.Ordinal);
+    }
+
     /// <summary>
     /// A change built on this PC has an id that holds a name: the report says which kind it is, by the ids the program really
     /// makes. A damaged backup has nothing but its file's name.

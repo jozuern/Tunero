@@ -1,4 +1,6 @@
+using Optimizer.Core.Actions;
 using Optimizer.Core.Catalog;
+using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Hardware;
@@ -6,6 +8,7 @@ using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Stability;
 using Optimizer.Core.Startup;
+using Optimizer.Core.Tweaks;
 
 namespace Optimizer.Core.Tests;
 
@@ -145,11 +148,12 @@ public class ScanPartsTests
         var again = Scan();
         await again.AllAsync().WaitAsync(Soon);
         Assert.Equal(1, stuck.Reads);
-        Assert.Contains("previous read", again.Now(first: false).Errors[ScanPart.Storage], StringComparison.Ordinal);
+        var shown = again.Now(first: false);
+        Assert.Contains("previous read", shown.Errors[ScanPart.Storage], StringComparison.Ordinal);
 
         // It answers after all: the new scan reads for itself then, since something may have changed in between.
         stuck.Answer();
-        await again.NextAsync(again.Now(first: false), Patience).WaitAsync(Soon);
+        await again.NextAsync(shown, Patience).WaitAsync(Soon);
         Assert.Equal(2, stuck.Reads);
         Assert.Empty(again.Now(first: false).Errors);
 
@@ -180,35 +184,77 @@ public class ScanPartsTests
 
     public static TheoryData<string> Parts => [.. All];
 
+    /// <summary>Every sample PC as a whole scan reads it, and what the checks say about it.</summary>
+    private static readonly Lazy<List<(string Name, HardwareProfile Pc, Dictionary<string, Finding> Results)>> Whole = new(() =>
+        [.. SamplePcs.All.Concat(SamplePcs.Troubled).Select(x => (x.Key, Complete(x.Value))).Select(x => (x.Key, x.Item2, Results(x.Item2)))]);
+
     /// <summary>
-    /// The sample PCs with one part missing: no check passes that did not pass with it, none finds a problem that is not
-    /// there, the results that do not need it stay as they are, and what is unknown now says that it is still being read.
+    /// The sample PCs with one part missing. What a check still says is what it says with the part: the same status, variant,
+    /// rating, fix and values. What it no longer says is not solved but not read, and what is unknown now says that it is
+    /// still being read. A failure here names the part its check needs in CheckNeeds.
     /// </summary>
     [Theory]
     [MemberData(nameof(Parts))]
     public void WithoutAPartNothingIsInvented(string part)
     {
-        foreach (var (name, sample) in SamplePcs.All)
+        foreach (var (name, pc, with) in Whole.Value)
         {
-            var pc = Complete(sample);
-            var with = Results(pc);
-            var without = Results(Without(pc, part, reading: true));
+            var partial = Without(pc, part, reading: true);
+            var without = Results(partial);
             foreach (var f in without.Values)
             {
                 var before = with.GetValueOrDefault(f.Key);
-                if (f.Status is FindingStatus.Ok or FindingStatus.Problem or FindingStatus.Unsupported)
-                    Assert.True(before?.Status == f.Status, $"{name} without {part}: {f.Key} says {f.Status}, with it {before?.Status.ToString() ?? "nothing"}");
-                if (f.Status == FindingStatus.Unknown && before?.Status != FindingStatus.Unknown)
+                if (f.Status != FindingStatus.Unknown)
+                    Assert.True(before is not null && Told(before, f) is null, $"{name} without {part}: {f.Key} says {f.Status} {f.Variant}, with it {before?.Status.ToString() ?? "nothing"} {before?.Variant} ({(before is null ? "" : Told(before, f))})");
+                else if (before?.Status != FindingStatus.Unknown)
                     Assert.True(f.StillReading, $"{name} without {part}: {f.Key} is unknown and does not say that it is still being read");
             }
+            foreach (var f in with.Values.Where(f => !without.ContainsKey(f.Key)))
+                Assert.True(CheckNeeds.IsMissing(f.Id, partial), $"{name} without {part}: {f.Key} is gone, and it would count as solved");
             Assert.All(Results(Without(pc, part, reading: false)).Values, f => Assert.False(f.StillReading));
-            // Whatever hangs, most of the result is there.
-            Assert.True(without.Values.Count(f => f.Status != FindingStatus.Unknown) > with.Values.Count(f => f.Status != FindingStatus.Unknown) / 2, $"{name} without {part}");
+            // Whatever hangs, most of the result is there. Only what decides whether this is a laptop or a virtual machine holds more of it back.
+            var (known, all) = (without.Values.Count(f => f.Status != FindingStatus.Unknown), with.Values.Count(f => f.Status != FindingStatus.Unknown));
+            Assert.True(known > (part == ScanPart.System ? all / 3 : all / 2), $"{name} without {part}: {known} of {all}");
         }
     }
 
-    /// <summary>Checks that need no part of the scan, or say nothing about any PC whose part is missing.</summary>
-    private static readonly string[] NeedNothing = [BackgroundCpuCheck.Id, RestartPendingCheck.Id, "A.raptorlake"];
+    /// <summary>
+    /// Names and places a page uses where it has them (the board, its key for the BIOS): without their part it says less.
+    /// Whether the PC is a laptop is none of them, it decides which steps a page shows.
+    /// </summary>
+    private static readonly string[] OnlyNames = [.. CommonParams.Names.Except([CommonParams.Laptop])];
+
+    /// <summary>The first thing <paramref name="now"/> says differently, null when there is none.</summary>
+    private static string? Told(Finding before, Finding now)
+    {
+        if (before.Status != now.Status) return "status";
+        if (before.Variant != now.Variant) return "variant";
+        if (before.Impact != now.Impact || before.Critical != now.Critical || before.Severity != now.Severity) return "rating";
+        if (before.Fix?.Id != now.Fix?.Id) return "fix";
+        return before.Params.Keys.Union(now.Params.Keys).FirstOrDefault(name =>
+        {
+            var (old, value) = (before.Params.GetValueOrDefault(name, ""), now.Params.GetValueOrDefault(name, ""));
+            return old != value && !(OnlyNames.Contains(name) && value.Length == 0) && name != CommonParams.EncryptionUnknown
+                && !(name == CommonParams.Laptop && !PageAsksForLaptop(now));
+        });
+    }
+
+    private static bool PageAsksForLaptop(Finding f)
+    {
+        string Page(string laptop) => DocStore.RenderFinding(DocStore.Get(f.Id, "en")!, f with { Params = new Dictionary<string, string>(f.Params) { [CommonParams.Laptop] = laptop } }, Labels.Current);
+        return Page("yes") != Page("");
+    }
+
+    /// <summary>The checks above are only worth what the sample PCs show: each check speaks about one of them at least.</summary>
+    [Fact]
+    public void TheSamplePcsReachEveryCheck()
+    {
+        var reached = Whole.Value.SelectMany(x => x.Results.Values).Where(f => f.Status != FindingStatus.Unknown).Select(f => f.Id).ToHashSet(StringComparer.Ordinal);
+        Assert.Empty(FindingEngine.CreateChecks(null).SelectMany(c => c.DocIds).Except(reached));
+    }
+
+    /// <summary>Checks that need no part of the scan.</summary>
+    private static readonly string[] NeedNothing = [RestartPendingCheck.Id];
 
     /// <summary>
     /// A check that is missing in CheckNeeds would pass, or be silent, while its part hangs. Name there what it cannot do
@@ -217,15 +263,37 @@ public class ScanPartsTests
     [Fact]
     public void EveryCheckSaysWhatItNeeds()
     {
-        var hanging = new HardwareProfile
+        HardwareProfile Hanging(params IEnumerable<string> parts) => new()
         {
             Os = SamplePcs.All["olderPc"].Os, Extras = new HardwareExtras(),
-            ProbeErrors = All.ToDictionary(p => p, _ => "no answer"),
+            ProbeErrors = parts.ToDictionary(p => p, _ => "no answer"),
         };
-        foreach (var id in FindingEngine.CreateChecks(null).Select(c => c.DocIds[0]).Except(NeedNothing))
+        foreach (var check in FindingEngine.CreateChecks(null))
+            foreach (var id in check.DocIds.Except(NeedNothing))
+            {
+                var passed = new Finding { Id = id, Kind = FindingKind.Finding, Status = FindingStatus.Ok };
+                Assert.True(CheckNeeds.Judge(id, [passed], Hanging(All)).All(f => f.Status == FindingStatus.Unknown), id);
+                // A virtual machine shows hardware that is not its own, so without this part nobody knows what they judge.
+                if (check is IPhysicalHardwareCheck) Assert.True(CheckNeeds.IsMissing(id, Hanging(ScanPart.System)), id);
+            }
+    }
+
+    /// <summary>
+    /// The first start saves the profile that fits the PC best, for good. A part that can change the choice decides it, or a
+    /// family PC whose programs did not come in time stays a gaming PC.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Parts))]
+    public void APartThatChangesTheProfileDecidesIt(string part)
+    {
+        string? Fits(HardwareProfile pc, IEnumerable<Finding> findings) => CatalogData.Current.Profiles.Suggest(FactsBuilder.Build(pc, [.. findings], CatalogData.Current, null))?.Id;
+        // Slow only because of its drive: with little memory the memory alone would decide.
+        var hardDisk = Complete(SamplePcs.All["olderPc"] with { Memory = SamplePcs.All["olderPc"].Memory! with { TotalBytes = 16L << 30 } });
+        foreach (var (name, pc, with) in Whole.Value.Append(("olderPc with 16 GB", hardDisk, Results(hardDisk))))
         {
-            var passed = new Finding { Id = id, Kind = FindingKind.Finding, Status = FindingStatus.Ok };
-            Assert.True(CheckNeeds.Judge(id, [passed], hanging).All(f => f.Status == FindingStatus.Unknown), id);
+            var partial = Without(pc, part, reading: true);
+            var (fits, without) = (Fits(pc, with.Values), Fits(partial, Results(partial).Values));
+            Assert.True(fits == without || ScanPart.DecideProfile.Contains(part), $"{name} without {part}: {without}, with it {fits}");
         }
     }
 
@@ -248,30 +316,42 @@ public class ScanPartsTests
     private static Dictionary<string, Finding> Results(HardwareProfile pc)
     {
         using var fx = new EngineFixture();
-        return new ScanService(CatalogData.Current, fx.Registry, fx.Bcd.CurrentValues, today: () => SamplePcs.Today).Evaluate(pc).ToDictionary(f => f.Key, StringComparer.Ordinal);
+        // What another tool left behind counts only where no other program does the job.
+        RegistryValue.Write(fx.Registry, Hive.Machine, @"SOFTWARE\Policies\Microsoft\Windows Defender", "DisableAntiSpyware", "dword", "1");
+        RegistryValue.Write(fx.Registry, Hive.Machine, @"SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile", "EnableFirewall", "dword", "0");
+        var leftovers = LeftoverReads.From(fx.Engine) with { HostsFile = () => "" };
+        return new ScanService(CatalogData.Current, fx.Registry, fx.Bcd.CurrentValues, today: () => SamplePcs.Today, leftovers: leftovers)
+            .Evaluate(pc).ToDictionary(f => f.Key, StringComparer.Ordinal);
     }
 
-    /// <summary>The sample PC with everything a scan reads on every PC, all of it well.</summary>
-    private static HardwareProfile Complete(HardwareProfile pc) => pc with
+    /// <summary>The sample PC with everything a scan reads on every PC; what the PC does not say itself is well.</summary>
+    private static HardwareProfile Complete(HardwareProfile pc)
     {
-        Extras = pc.Extras! with
+        var x = pc.Extras!;
+        return pc with
         {
-            Nics = [new NicDetail("{1}", "Ethernet", "Realtek", "Ethernet", true, 1_000_000_000, 1000, "k", new Dictionary<string, string>(), new Dictionary<string, IReadOnlyList<string>>())],
-            NvmeLinks = [new NvmeLink("Samsung SSD 990 PRO 2TB", @"PCI\1", new PcieLink(4, 4, 4, 4), null)],
-            PowerOverlay = Guid.Empty,
-            Virtualization = new VirtualizationInfo(true, true, true),
-            UnexpectedShutdowns = [],
-            Stability = new StabilityData(),
-            ProblemDevices = [],
-            UsbDevices = [],
-            Protection = new ProtectionInfo
+            Elevation = pc.Elevation ?? SamplePcs.Elevated,
+            Managed = pc.Managed ?? SamplePcs.Unmanaged,
+            Extras = x with
             {
-                Health = new SecurityHealth(ProviderHealth.Good, ProviderHealth.Good, ProviderHealth.Good, ProviderHealth.Good),
-                Defender = new DefenderInfo(true, true, [], [], []), Updates = new UpdateHistoryInfo(SamplePcs.Today.AddDays(-10), null, null, null),
-                Rescue = new RescueInfo(true, true, []), RemoteTools = [], UnusualAutostarts = [],
+                Nics = x.Nics.Count > 0 || x.Wifi.Count > 0 ? x.Nics
+                    : [new NicDetail("{1}", "Ethernet", "Realtek", "Ethernet", true, 1_000_000_000, 1000, "k", new Dictionary<string, string>(), new Dictionary<string, IReadOnlyList<string>>())],
+                NvmeLinks = x.NvmeLinks.Count > 0 ? x.NvmeLinks : [new NvmeLink("Samsung SSD 990 PRO 2TB", @"PCI\1", new PcieLink(4, 4, 4, 4), null)],
+                PowerOverlay = x.PowerOverlay ?? Guid.Empty,
+                Virtualization = x.Virtualization ?? new VirtualizationInfo(true, true, true),
+                UnexpectedShutdowns = x.UnexpectedShutdowns ?? [],
+                Stability = x.Stability ?? new StabilityData(),
+                ProblemDevices = x.ProblemDevices ?? [],
+                UsbDevices = x.UsbDevices ?? [],
+                Protection = x.Protection ?? new ProtectionInfo
+                {
+                    Health = new SecurityHealth(ProviderHealth.Good, ProviderHealth.Good, ProviderHealth.Good, ProviderHealth.Good),
+                    Defender = new DefenderInfo(true, true, [], [], []), Updates = new UpdateHistoryInfo(SamplePcs.Today.AddDays(-10), null, null, null),
+                    Rescue = new RescueInfo(true, true, []), RemoteTools = [], UnusualAutostarts = [],
+                },
             },
-        },
-    };
+        };
+    }
 
     private static HardwareProfile Without(HardwareProfile p, string part, bool reading)
     {

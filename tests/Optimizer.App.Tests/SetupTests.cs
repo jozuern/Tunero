@@ -22,6 +22,7 @@ public sealed class SetupTests : IDisposable
     private readonly List<System.Diagnostics.ProcessStartInfo> _started = [];
     private readonly List<string> _startMenu = [];
     private readonly List<string> _undone = [];
+    private readonly List<string> _removed = [];
     private int _installs;
     private int _saves;
     private bool _busyDuringInstall;
@@ -40,7 +41,7 @@ public sealed class SetupTests : IDisposable
                 {
                     if (startMenuFails) throw new IOException("no Start menu");
                     _startMenu.Add(exe);
-                }),
+                }) { RemoveStartMenu = exe => _removed.Add(exe) },
             new Launch
             {
                 Start = psi =>
@@ -134,7 +135,27 @@ public sealed class SetupTests : IDisposable
     {
         Assert.False(await Service(launchFails: true).InstallAsync(toProgramFiles: true, startMenu: true));
         Assert.Equal([Installed, Running], _startMenu);
+        Assert.Empty(_removed);
         Assert.False(ChangeGate.Instance.Busy);
+    }
+
+    /// <summary>
+    /// On a stick this exe gets no entry: it would lead nowhere without the stick. The one for the deleted copy goes, in every
+    /// case: also where the box was the only thing asked for.
+    /// </summary>
+    [Fact]
+    public async Task ACopyOnAStickNeverGetsAnEntry()
+    {
+        Assert.False(await Service(launchFails: true).InstallAsync(toProgramFiles: true, startMenu: true, portable: true));
+        Assert.Equal([Installed], _startMenu);
+        Assert.Equal([Installed], _removed);
+        Assert.Equal([Installed], _undone);
+
+        Assert.False(await Service().InstallAsync(toProgramFiles: false, startMenu: true, portable: true));
+        Assert.Equal([Installed], _startMenu);
+        // Without the box nothing in the Start menu is touched.
+        Assert.False(await Service(launchFails: true).InstallAsync(toProgramFiles: true, startMenu: false, portable: true));
+        Assert.Equal([Installed], _removed);
     }
 
     /// <summary>Closing the window or signing out during the copy would stop it half way: the install holds the gate.</summary>
