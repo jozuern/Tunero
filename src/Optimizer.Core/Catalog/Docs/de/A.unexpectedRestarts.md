@@ -93,7 +93,7 @@ Die Codes weisen auf verschiedene Teile hin. Instabiler RAM kann sich in vielen 
 ::: if laptop
 1. Sichere zuerst deine Fotos und Dokumente auf ein externes Laufwerk oder in die Cloud.
 1. Passiert es, wenn der Laptop heiß ist? Halte die Lüftungsschlitze frei, stell ihn nicht auf Decken oder Kissen und lass den Staub aus dem Lüfter entfernen.
-1. Passiert es nur im Akkubetrieb? Dann ist vielleicht der Akku verbraucht: Sieh unter **Zustand**, Laufwerke und Akku nach. Passiert es nur am Netzteil, probiere ein anderes aus, das zum Laptop passt.
+1. Passiert es nur im Akkubetrieb? Dann ist vielleicht der Akku verschlissen: Sieh unter **Zustand**, Laufwerke und Akku nach. Passiert es nur am Netzteil, probiere ein anderes aus, das zum Laptop passt.
 1. Hört es nicht auf, bring den Laptop in eine Werkstatt und zeig dort die Liste auf der Seite **Zustand**.
 :::
 ::: ifnot laptop

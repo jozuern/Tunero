@@ -573,7 +573,7 @@
   <data name="Games_FindLimitName" xml:space="preserve"><value>Auf der Seite „Leistung“ herausfinden, was {0} bremst</value></data>
   <data name="Games_NoProgram" xml:space="preserve"><value>Tunero weiß nicht, in welchem Programm dieses Spiel läuft, und kann deshalb nichts dafür einstellen.</value></data>
   <data name="Games_Profile" xml:space="preserve"><value>NVIDIA-Treiberprofil</value></data>
-  <data name="Games_ProfileHint" xml:space="preserve"><value>Kein Tearing schaltet V-Sync ein. Geringste Verzögerung schaltet V-Sync und das FPS-Limit aus. In Spielen mit NVIDIA Reflex bleibt die Verzögerung mit beiden klein, solange G-SYNC an ist. Was dir besser gefällt, ist Geschmackssache, schneller wird das Spiel durch keins von beiden.</value></data>
+  <data name="Games_ProfileHint" xml:space="preserve"><value>„Kein Tearing“ schaltet V-Sync ein. „Geringste Verzögerung“ schaltet V-Sync und das FPS-Limit aus. In Spielen mit NVIDIA Reflex bleibt die Verzögerung mit beiden klein, solange G-SYNC an ist. Was dir besser gefällt, ist Geschmackssache, schneller wird das Spiel durch keins von beiden.</value></data>
   <data name="Games_NoTearing" xml:space="preserve"><value>Kein Tearing</value></data>
   <data name="Games_LowestDelay" xml:space="preserve"><value>Geringste Verzögerung</value></data>
   <data name="Games_ProfileNow" xml:space="preserve"><value>Diese Werte entsprechen „{0}“.</value></data>
@@ -1417,7 +1417,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Health_BatteryUnknown" xml:space="preserve"><value>Unbekannt</value></data>
   <data name="Health_BatteryUnknownWhy" xml:space="preserve"><value>Dieser Akku meldet Windows keine Kapazität, deshalb lässt sich sein Zustand nicht beurteilen.</value></data>
   <data name="Health_BatteryFine" xml:space="preserve"><value>Der Akku ist in Ordnung. Eine kurze Laufzeit liegt dann eher am Verbrauch.</value></data>
-  <data name="Health_BatteryWorn" xml:space="preserve"><value>Unter 80 % gilt ein Akku als abgenutzt, und die Laufzeit ist um denselben Anteil kürzer.</value></data>
+  <data name="Health_BatteryWorn" xml:space="preserve"><value>Unter 80 % gilt ein Akku als verschlissen, und die Laufzeit ist um denselben Anteil kürzer.</value></data>
   <data name="Health_BatteryBefore" xml:space="preserve"><value>Zum Vergleich: {0:0.0} Wh {1}.</value></data>
   <data name="Health_OnBattery" xml:space="preserve"><value>Verbrauch im Akkubetrieb</value></data>
   <data name="Health_OnBatteryUse" xml:space="preserve"><value>Im Mittel {0:0.0} W, etwa {1} pro voller Ladung</value></data>
@@ -1511,7 +1511,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Throttle_RowOwn" xml:space="preserve"><value>Kühlungstest: CPU-Throttling {0}, höchste CPU-Temperatur {1}</value></data>
   <data name="Throttle_RowOwnStopped" xml:space="preserve"><value>Kühlungstest, nach {0} s beendet: CPU-Throttling {1}, höchste CPU-Temperatur {2}</value></data>
   <data name="Slow_Title" xml:space="preserve"><value>Gerade langsam?</value></data>
-  <data name="Slow_Hint" xml:space="preserve"><value>Ist Windows gerade langsam, ohne Spiel? Tunero beobachtet es 20 Sekunden lang und nennt, was überlastet ist.</value></data>
+  <data name="Slow_Hint" xml:space="preserve"><value>Ist Windows gerade langsam, obwohl kein Spiel läuft? Tunero beobachtet den PC 20 Sekunden lang und nennt, was überlastet ist.</value></data>
   <data name="Slow_HintMore" xml:space="preserve"><value>Nutze es, während sich der PC langsam anfühlt. Ist nur ein Spiel langsam, nimm „Was bremst mein Spiel?“ weiter unten. Tunero sieht sich Arbeitsspeicher, Laufwerke, CPU und Grafikkarte an und die Programme, die sie nutzen. Es wird nichts geändert oder gespeichert.
 
 Die Grenzwerte sind Tuneros eigene, als Durchschnitt über die 20 Sekunden: eine CPU ab 85 %, ein Laufwerk oder eine Grafikkarte ab 90 %, Arbeitsspeicher mit weniger als einem Zehntel und weniger als 2 GB frei. Genannt werden die Programme mit dem größten Anteil. Das beweist nicht, dass sie der Grund sind.</value></data>
@@ -2868,7 +2868,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Bench_Step2" xml:space="preserve"><value>Nimm A (vorher) dreimal an derselben Stelle im Spiel auf. Fertig: {0} von 3.</value></data>
   <data name="Bench_Step3" xml:space="preserve"><value>Mach die Änderung, die du testen willst, und geh zurück an dieselbe Stelle.</value></data>
   <data name="Bench_Step4" xml:space="preserve"><value>Nimm B (nachher) dreimal an dieser Stelle auf. Fertig: {0} von 3.</value></data>
-  <data name="Bench_AfterChanges" xml:space="preserve"><value>Änderungen schon angewendet? Nimm jetzt A auf, mach sie auf der Seite Änderungen rückgängig und nimm dann B auf. Ist B langsamer, haben die Änderungen geholfen.</value></data>
+  <data name="Bench_AfterChanges" xml:space="preserve"><value>Änderungen schon angewendet? Nimm jetzt A auf, mach sie auf der Seite „Änderungen“ rückgängig und nimm dann B auf. Ist B langsamer, haben die Änderungen geholfen.</value></data>
   <data name="Bench_StepDone" xml:space="preserve"><value>Das Ergebnis steht darunter. Zwei weitere Durchläufe pro Seite machen es sicherer.</value></data>
   <data name="Bench_Game" xml:space="preserve"><value>Spiel</value></data>
   <data name="Bench_Duration" xml:space="preserve"><value>Dauer</value></data>
@@ -3664,7 +3664,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Common_OptionsFor" xml:space="preserve"><value>Optionen für {0}</value></data>
   <data name="Export_LinkedFolder" xml:space="preserve"><value>{0} liegt hinter einem Link (Junction oder symbolischer Link), deshalb speichert Tunero dort nicht: Ein Programm könnte den Link angelegt haben. Wähle den Ordner, auf den er zeigt, oder einen anderen Ordner.</value></data>
   <data name="Bench_P99" xml:space="preserve"><value>99. Perzentil {0} ms</value></data>
-  <data name="Bench_Loaded" xml:space="preserve"><value>Gespeicherte Durchläufe von {0}, zuletzt aufgenommen {1}.</value></data>
+  <data name="Bench_Loaded" xml:space="preserve"><value>Gespeicherte Durchläufe von {0}, zuletzt aufgenommen am {1}.</value></data>
   <data name="Bench_DoneNotSaved" xml:space="preserve"><value>Durchlauf übernommen. Er ließ sich nicht speichern und ist weg, wenn Tunero schließt.</value></data>
   <data name="Bench_LowNoDifference" xml:space="preserve"><value>1-%-Low: kein messbarer Unterschied; ab {0} % wäre einer aufgefallen.</value></data>
   <data name="Bench_LowBetter" xml:space="preserve"><value>1-%-Low: B ist {0} % höher, sehr wahrscheinlich zwischen {1} % und {2} %.</value></data>
@@ -3758,7 +3758,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
     <value>Alles hier stammt aus dem letzten Scan: was Windows protokolliert hat, was es über seinen Schutz meldet und was die Laufwerke und der Akku über sich selbst sagen. Ein Laufwerk kann auch ohne Vorwarnung ausfallen. Sichere deshalb, was dir wichtig ist.</value>
   </data>
   <data name="Perf_HintMore" xml:space="preserve">
-    <value>Die Live-Messwerte zeigen Temperaturen, Auslastung und Takte. „Gerade langsam?“ nennt, was in diesem Moment überlastet ist, ohne Spiel. „Was bremst mein Spiel?“ zeichnet auf, während du spielst, und sagt, was das Spiel gebremst hat. Der FPS-Benchmark zeigt, ob eine Änderung einem Spiel geholfen hat, der Throttling-Test, ob sich der PC unter Last selbst ausbremst.</value>
+    <value>Die Live-Messwerte zeigen Temperaturen, Auslastung und Takte. „Gerade langsam?“ nennt, was in diesem Moment überlastet ist, wenn kein Spiel läuft. „Was bremst mein Spiel?“ zeichnet auf, während du spielst, und sagt, was das Spiel gebremst hat. Der FPS-Benchmark zeigt, ob eine Änderung einem Spiel geholfen hat, der Throttling-Test, ob sich der PC unter Last selbst ausbremst.</value>
   </data>
   <data name="Changes_HintMore" xml:space="preserve">
     <value>Entfernte Apps stehen unter „Apps entfernen“; bereinigte Dateien lassen sich nicht zurückholen.</value>

@@ -13,7 +13,7 @@ Nutzte das Gerät bisher geteilte leitungsbasierte Interrupts, muss Windows mit 
 Steht MSISupported für dieses Gerät schon auf 1, wird der Punkt als „an“ angezeigt, und es ändert sich nichts. Von Nutzern berichtete Verbesserungen sind nicht einheitlich messbar.
 
 ## Nachteile & Risiken
-Hat der Installer des Treibers MSISupported auf 0 gesetzt, hat der Hersteller leitungsbasierte Interrupts bewusst gewählt. Erzwungenes MSI kann dann dazu führen, dass der Treiber nicht startet (Fehler im Geräte-Manager) oder Windows selten abstürzt. Ohne ihren Treiber zeigt eine Grafikkarte nur ein einfaches Bild, und ein Netzwerkadapter hat keine Verbindung. Ein Treiber-Update kann außerdem wieder seinen eigenen Wert schreiben. Deshalb ist das eine startkritische Expertenänderung. Tunero legt vorher einen Wiederherstellungspunkt an.
+Hat der Installer des Treibers MSISupported auf 0 gesetzt, hat der Hersteller leitungsbasierte Interrupts bewusst gewählt. Erzwungenes MSI kann dann dazu führen, dass der Treiber nicht startet (Fehler im Geräte-Manager) oder in seltenen Fällen Windows abstürzt. Ohne ihren Treiber zeigt eine Grafikkarte nur ein einfaches Bild, und ein Netzwerkadapter hat keine Verbindung. Ein Treiber-Update kann außerdem wieder seinen eigenen Wert schreiben. Deshalb ist das eine startkritische Expertenänderung. Tunero legt vorher einen Wiederherstellungspunkt an.
 
 ## Wann du es nicht nutzen solltest
 Wenn das Gerät MSI bereits nutzt, oder für Speichercontroller (hier nicht angeboten).

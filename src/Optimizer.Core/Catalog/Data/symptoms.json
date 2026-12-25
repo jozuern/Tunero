@@ -151,7 +151,7 @@
       "title": {"en": "The PC is loud or hot", "de": "Der PC ist laut oder heiß"},
       "sentence": {
         "en": "The fans spin up often, or the case gets hot. Tunero cannot see dust in the fans or covered air vents, for example on a blanket: look there first.",
-        "de": "Die Lüfter drehen oft hoch, oder das Gehäuse wird heiß. Staub in den Lüftern oder verdeckte Lüftungsschlitze, etwa auf einer Decke, kann Tunero nicht sehen: Schau dort zuerst nach."
+        "de": "Die Lüfter drehen oft hoch, oder das Gehäuse wird heiß. Staub in den Lüftern oder verdeckte Lüftungsschlitze, etwa wenn ein Laptop auf einer Decke steht, kann Tunero nicht sehen: Schau dort zuerst nach."
       },
       "keywords": ["loud", "pc loud", "fan noise", "pc hot", "overheating", "pc laut", "lüfter laut", "pc heiß", "überhitzung", "fans spin up", "lüfter dreht hoch", "fan always on", "lüfter läuft ständig"],
       "steps": [
