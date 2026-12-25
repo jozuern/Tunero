@@ -1,4 +1,7 @@
 # Treiber, die Windows nicht laden lässt
+::: status Ok,Unknown,Unsupported
+# Blockierte Treiber
+:::
 
 ## Zusammenfassung
 ::: variant blocked

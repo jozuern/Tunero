@@ -279,7 +279,7 @@ const de: ExplainCopy = {
     restartSometimes: 'Manche dieser Änderungen brauchen einen Neustart, auch beim Rückgängigmachen.',
     signOutSometimes: 'Bei manchen dieser Änderungen musst du dich ab- und wieder anmelden, auch nach dem Rückgängigmachen.',
   },
-  reported: 'Das meldet der Scan, wenn er es findet',
+  reported: 'Das meldet der Scan, wenn er so etwas findet',
   only: 'Nur, wenn es zutrifft:',
   gaps: 'Ein umrahmtes Wort wie dieses steht für einen Wert, den die App von deinem PC liest:',
   gapsExample: 'Mainboard-Modell',

@@ -21,7 +21,7 @@
   <data name="Part_Startup" xml:space="preserve"><value>startup programs</value></data>
   <data name="Part_Protection" xml:space="preserve"><value>protection and updates</value></data>
   <data name="Scan_StillReading" xml:space="preserve"><value>Still being read</value></data>
-  <data name="Scan_StillReadingParts" xml:space="preserve"><value>Still being read: {0}. The results for it are added as soon as they are there.</value></data>
+  <data name="Scan_StillReadingParts" xml:space="preserve"><value>Still being read: {0}. Their results are added automatically.</value></data>
   <data name="Scan_StillReadingDetails" xml:space="preserve"><value>This part of the PC has not answered yet. The result appears here as soon as it is read, without another scan.</value></data>
   <data name="Scan_LateAnnounce" xml:space="preserve"><value>Now read: {0}. {1}</value></data>
   <data name="Scan_Again" xml:space="preserve"><value>Scan again</value></data>
@@ -125,7 +125,7 @@
   <data name="Gate_StepCheck" xml:space="preserve"><value>Microsoft's free PC Health Check shows whether this PC can get Windows 11. If it can, the upgrade is free and you do not need a new PC for it.</value></data>
   <data name="Gate_StepUpdate" xml:space="preserve"><value>The newer version is free: open Windows Update and select Check for updates.</value></data>
   <data name="Gate_Nothing" xml:space="preserve"><value>Tunero changed nothing on this PC.</value></data>
-  <data name="Gate_OpenCheck" xml:space="preserve"><value>Open Microsoft's check</value></data>
+  <data name="Gate_OpenCheck" xml:space="preserve"><value>Open the page about the PC Health Check</value></data>
   <data name="Gate_OpenUpdate" xml:space="preserve"><value>Open Windows Update</value></data>
   <data name="Gate_OpenFailed" xml:space="preserve"><value>The page did not open. Its address: {0}</value></data>
   <data name="Gate_Arch" xml:space="preserve"><value>Tunero supports x64 PCs only. ARM64 PCs are not supported. Nothing was changed.</value></data>
@@ -403,7 +403,7 @@
   <data name="Rp_FailedTitle" xml:space="preserve"><value>No restore point</value></data>
   <data name="Rp_FailedText" xml:space="preserve"><value>Windows did not create a restore point this time, although System Protection is on. Tunero's own backup still restores every value it changes. Continue without a restore point?</value></data>
   <data name="UndoAll_Title" xml:space="preserve"><value>Undo all changes?</value></data>
-  <data name="UndoAll_Text" xml:space="preserve"><value>Every change below goes back to its original value. Values that have been changed since are left as they are.</value></data>
+  <data name="UndoAll_Text" xml:space="preserve"><value>Every change below goes back to its original value. Values that you, Windows or another program have changed since are left as they are.</value></data>
   <data name="Busy" xml:space="preserve"><value>Working</value></data>
   <data name="Banner_AdminToApply" xml:space="preserve"><value>Changes need administrator rights. Start Tunero as administrator to apply or undo them.</value></data>
   <data name="Nav_Games" xml:space="preserve">
@@ -2386,7 +2386,7 @@ Other versions: {1}</value></data>
   <data name="Tweaks_GroupWindows" xml:space="preserve"><value>Change these in Windows Settings</value></data>
   <data name="Tweaks_GroupWindowsCount" xml:space="preserve"><value>Tunero cannot change these on this PC: {0}</value></data>
   <data name="Tweaks_GroupAvoid" xml:space="preserve"><value>Not for this profile</value></data>
-  <data name="Tweaks_GroupNotListed" xml:space="preserve"><value>The group "{0}" is not in the list right now: its tweaks stand in other groups, or none of them fits this PC and your profile.</value></data>
+  <data name="Tweaks_GroupNotListed" xml:space="preserve"><value>The group "{0}" is not in the list right now: its tweaks are in other groups, or none of them fits this PC and your profile.</value></data>
   <data name="Tweaks_GroupCount" xml:space="preserve"><value>{1} of {0} set</value></data>
   <data name="Tweaks_GroupBest" xml:space="preserve"><value>Strongest tweak not set yet: impact {0} of 5</value></data>
   <data name="Tweaks_OpenAll" xml:space="preserve"><value>Expand all</value></data>
@@ -3182,8 +3182,8 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Setup_Title" xml:space="preserve"><value>Set up Tunero</value></data>
   <data name="Setup_Location" xml:space="preserve"><value>Tunero was started from this folder: {0}</value></data>
   <data name="Setup_ProgramFiles" xml:space="preserve"><value>Install in Program Files</value></data>
-  <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Recommended. Tunero then shows up under Installed apps like any program, only administrators can change it, and it can set your changes again after Windows updates. The downloaded file in {0} moves there; nothing else in that folder changes.</value></data>
-  <data name="Setup_ProgramFilesHintStick" xml:space="preserve"><value>Recommended. Tunero then shows up under Installed apps like any program, only administrators can change it, and it can set your changes again after Windows updates. Tunero is copied there. The file in {0} stays, for other PCs.</value></data>
+  <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Recommended. Tunero then shows up under Installed apps like any program, only administrators can change it, and it can apply your changes again after Windows updates. The downloaded file in {0} moves there; nothing else in that folder changes.</value></data>
+  <data name="Setup_ProgramFilesHintStick" xml:space="preserve"><value>Recommended. Tunero then shows up under Installed apps like any program, only administrators can change it, and it can apply your changes again after Windows updates. Tunero is copied there. The file in {0} stays, for other PCs.</value></data>
   <data name="Setup_StartMenu" xml:space="preserve"><value>Add Tunero to the Start menu</value></data>
   <data name="Setup_StartMenuStick" xml:space="preserve"><value>Add the installed Tunero to the Start menu</value></data>
   <data name="Setup_StartMenuHint" xml:space="preserve"><value>Windows Search then finds Tunero. You can remove the entry any time in Settings.</value></data>

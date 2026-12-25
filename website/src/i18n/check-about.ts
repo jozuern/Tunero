@@ -9,7 +9,7 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
   ],
   'A.amdFtpm': [
     "Looks for a BIOS older than AMD's fix for the firmware TPM on AM4 boards. With such a BIOS the whole system can freeze for short moments.",
-    'Sucht auf AM4-Mainboards nach einem BIOS, dem AMDs Korrektur für das Firmware-TPM fehlt. Damit kann das ganze System immer wieder kurz stehen bleiben.',
+    'Prüft auf AM4-Mainboards, ob dem BIOS AMDs Korrektur für das Firmware-TPM fehlt. Dann kann das ganze System immer wieder kurz stehen bleiben.',
   ],
   'A.apo': [
     "Checks whether an Intel processor supports APO and whether the driver for it is there. APO can speed up the games on Intel's list.",
@@ -20,20 +20,20 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
     'Liest, welchen Microcode das BIOS bei einem Core Ultra 200S lädt. Älteren Versionen fehlen Intels spätere Korrekturen für die Leistung in Spielen.',
   ],
   'A.biosAge': [
-    'Reads the date of the BIOS. An old one is not a fault, but updates bring fixes for stability, compatibility and security.',
-    'Liest das Datum des BIOS. Ein altes ist kein Fehler, aber Updates bringen Korrekturen für Stabilität, Kompatibilität und Sicherheit.',
+    'Reads the date of the BIOS. An old BIOS is not a fault, but updates bring fixes for stability, compatibility and security.',
+    'Liest das Datum des BIOS. Ein altes BIOS ist kein Fehler, aber Updates bringen Korrekturen für Stabilität, Kompatibilität und Sicherheit.',
   ],
   'A.driverPolicy': [
     "Looks in Windows' log for drivers it blocks or is going to block. A device or program that needs one of them stops working without saying why.",
-    'Sucht im Protokoll von Windows nach Treibern, die es blockiert oder bald blockieren wird. Geräte und Programme, die so einen Treiber brauchen, funktionieren dann plötzlich nicht mehr.',
+    'Sucht im Protokoll nach Treibern, die Windows blockiert oder bald blockieren wird. Geräte und Programme, die einen davon brauchen, funktionieren dann nicht mehr, ohne zu sagen, warum.',
   ],
   'A.dualChannel': [
     'Checks whether the memory modules use both channels. In only one the memory has half the bandwidth, and games that depend on it run slower.',
-    'Prüft, ob die RAM-Module beide Kanäle nutzen. In nur einem hat der RAM die halbe Bandbreite, und Spiele, die davon abhängen, laufen langsamer.',
+    'Prüft, ob die RAM-Module beide Kanäle nutzen. Mit nur einem Kanal hat der RAM die halbe Bandbreite, und Spiele, die davon abhängen, laufen langsamer.',
   ],
   'A.gpuResets': [
     'Counts how often Windows had to reset the graphics card in the last 30 days. You notice it as a flicker, a black screen or a program that closes.',
-    'Zählt, wie oft Windows die Grafikkarte in den letzten 30 Tagen zurücksetzen musste. Du merkst es an Flackern, einem schwarzen Bild oder Programmen, die sich schließen.',
+    'Zählt, wie oft Windows die Grafikkarte in den letzten 30 Tagen zurücksetzen musste. Du merkst es an Flackern, einem schwarzen Bild oder Programmen, die sich plötzlich schließen.',
   ],
   'A.hardwareErrors': [
     'Reads the errors of processor, memory and PCI Express that Windows logged in the last 30 days. Heat, overclocking or a failing part can be behind them.',
@@ -44,7 +44,7 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
     'Meldet, wenn die Grafik im Prozessor an ist, aber kein Monitor sie nutzt. FPS kostet das nicht, und beim Kodieren von Videos ist sie nützlich.',
   ],
   'A.knownFaults': [
-    'Compares the graphics driver and the BIOS with a list of faults their makers confirmed and fixed. Against those only another version helps.',
+    'Compares the graphics driver and the BIOS with a list of faults their makers confirmed and fixed. Only another version helps against those.',
     'Vergleicht Grafiktreiber und BIOS mit einer Liste von Fehlern, die der Hersteller bestätigt und behoben hat. Dagegen hilft nur eine andere Version.',
   ],
   'A.mixedRam': [
@@ -53,23 +53,23 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
   ],
   'A.pcieLink': [
     'Looks at how many PCIe lanes the graphics card runs with, and at which generation. Too few cost frame rate, and often it only sits in the wrong slot.',
-    'Sieht nach, mit wie vielen PCIe-Lanes und welcher Generation die Grafikkarte läuft. Zu wenige kosten FPS, und oft steckt sie nur im falschen Slot.',
+    'Sieht nach, mit wie vielen PCIe-Lanes und welcher Generation die Grafikkarte läuft. Zu wenige Lanes kosten FPS, und oft steckt die Karte nur im falschen Slot.',
   ],
   'A.problemDevices': [
     'Asks Device Manager for devices without a working driver. After a new installation that is often the network, Bluetooth or the sound.',
     'Fragt den Geräte-Manager nach Geräten ohne funktionierenden Treiber. Nach einer Neuinstallation sind das oft Netzwerk, Bluetooth oder Sound.',
   ],
   'A.raptorlake': [
-    "Reads which microcode the BIOS loads on 13th and 14th gen Core desktop processors. Older ones lack Intel's fix for voltages that can make them unstable.",
-    'Liest, welchen Microcode das BIOS bei Core-Desktop-CPUs der 13. und 14. Generation lädt. Älterem fehlt Intels Korrektur für zu hohe Spannungen, die sie instabil machen können.',
+    "Reads which microcode the BIOS loads on 13th and 14th gen Core desktop processors. Older versions lack Intel's fix for high voltages that can make these processors unstable.",
+    'Liest, welchen Microcode das BIOS bei Core-Desktop-CPUs der 13. und 14. Generation lädt. Älteren Versionen fehlt Intels Korrektur für zu hohe Spannungen, die den PC instabil machen können.',
   ],
   'A.rebar': [
     'Checks whether the processor can reach all of the video memory at once. Without that, Intel Arc cards lose the most, AMD cards less and NVIDIA cards little.',
-    'Prüft, ob die CPU den ganzen Grafikspeicher auf einmal erreicht. Ohne das verlieren Karten von Intel am meisten, die von AMD weniger und die von NVIDIA wenig.',
+    'Prüft, ob die CPU den ganzen Grafikspeicher auf einmal ansprechen kann. Sonst verlieren Karten von Intel am meisten Leistung, die von AMD weniger und die von NVIDIA wenig.',
   ],
   'A.restartPending': [
     'Looks for updates and Windows features that wait for a restart. Until then the old files are in use, and a speed test says little.',
-    'Sucht nach Updates und Windows-Features, die auf einen Neustart warten. Bis dahin laufen die alten Dateien weiter, und ein Leistungstest sagt wenig aus.',
+    'Sucht nach Updates und Windows-Features, die auf einen Neustart warten. Bis dahin nutzt Windows noch die alten Dateien, und ein Leistungstest sagt wenig aus.',
   ],
   'A.ryzenMemory': [
     'Compares the memory speed with the range that suits a Ryzen processor. Above it the memory controller can drop to half its speed, below it games can run slower.',
@@ -77,7 +77,7 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
   ],
   'A.ssdFirmware': [
     'Compares the firmware of each drive with versions whose fault the maker confirmed. Such a fault can slow down a healthy drive, crash Windows or lose data.',
-    'Vergleicht die Firmware jedes Laufwerks mit Versionen, deren Fehler der Hersteller bestätigt. So ein Fehler kann ein gesundes Laufwerk bremsen, Windows abstürzen lassen oder Daten kosten.',
+    'Vergleicht die Firmware der Laufwerke mit Versionen, deren Fehler der Hersteller bestätigt hat. So ein Fehler kann ein gesundes Laufwerk bremsen, Windows abstürzen lassen oder Daten kosten.',
   ],
   'A.storageErrors': [
     'Reads the drive errors Windows logged in the last 30 days, from bad sectors to drives that answered late. After a bad sector it is time for a backup.',
@@ -85,7 +85,7 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
   ],
   'A.systemHdd': [
     'Checks whether Windows runs from a hard disk. Starting, updating and loading then take much longer than from an SSD, and games can stutter.',
-    'Prüft, ob Windows auf einer Festplatte liegt. Start, Updates und Ladezeiten dauern dann viel länger als mit einer SSD, und Spiele können ruckeln.',
+    'Prüft, ob Windows auf einer Festplatte liegt. Starten, Aktualisieren und Laden dauern dann viel länger als mit einer SSD, und Spiele können ruckeln.',
   ],
   'A.unexpectedRestarts': [
     'Counts how often the PC went off without shutting down in the last 30 days, and tells blue screens from power cuts where Windows knows the difference.',
@@ -104,24 +104,24 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
     'Sieht sich den Grafikspeicher und die Anbindung der Karte an. Braucht ein Spiel mehr, als die Karte hat, macht eine langsame Anbindung die Ruckler schlimmer.',
   ],
   'A.virtualization': [
-    'Checks whether hardware virtualization is on in the BIOS. Memory integrity needs it, and some anti-cheats ask for that.',
-    'Prüft, ob die Hardware-Virtualisierung im BIOS an ist. Die Speicherintegrität braucht sie, und die verlangen manche Anti-Cheats.',
+    'Checks whether hardware virtualization is on in the BIOS. Memory integrity, which some anti-cheats ask for, does not run without it.',
+    'Prüft, ob die Hardware-Virtualisierung im BIOS an ist. Ohne sie läuft die Speicherintegrität nicht, die manche Anti-Cheats verlangen.',
   ],
   'A.xmp': [
     'Compares the speed the memory runs at with the speed it was sold for. Without XMP or EXPO in the BIOS it stays below that, which can cost frame rate.',
-    'Vergleicht den Takt, mit dem der RAM läuft, mit dem, für den er verkauft wurde. Ohne XMP oder EXPO im BIOS bleibt er darunter, und das kann FPS kosten.',
+    'Prüft, ob der RAM mit der Geschwindigkeit läuft, die der Hersteller angibt. Ohne XMP oder EXPO im BIOS ist er langsamer, und das kann FPS kosten.',
   ],
   'F1.refresh': [
     'Checks whether each monitor runs at the highest refresh rate Windows offers for it. If not, you never see a part of the frames the PC renders.',
-    'Prüft, ob jeder Monitor mit der höchsten Refresh-Rate läuft, die Windows für ihn anbietet. Sonst siehst du einen Teil der Bilder, die der PC berechnet, nie.',
+    'Prüft, ob jeder Monitor mit der höchsten Refresh-Rate läuft, die Windows für ihn anbietet. Sonst bekommst du einen Teil der Bilder, die der PC berechnet, nie zu sehen.',
   ],
   'F10.x3d': [
     'Checks what a Ryzen X3D with two chiplets needs so that games run on the one with the large cache: power plan, Game Mode, Game Bar and chipset driver.',
-    'Prüft, was ein Ryzen X3D mit zwei Chiplets braucht, damit Spiele auf dem mit dem großen Cache laufen: Energiesparplan, Spielmodus, Game Bar und Chipsatztreiber.',
+    'Prüft, was ein Ryzen X3D mit zwei Chiplets braucht, damit Spiele auf dem Chiplet mit dem großen Cache laufen: Energiesparplan, Spielmodus, Game Bar und Chipsatztreiber.',
   ],
   'F11.backgroundCpu': [
     'Measures which programs use a lot of processor time in the background. A game does not get that time, which shows as stutter.',
-    'Misst, welche Programme im Hintergrund viel CPU-Zeit brauchen. Im Spiel fehlt diese Zeit, und das merkst du als Ruckler.',
+    'Misst, welche Programme im Hintergrund viel CPU-Zeit brauchen. Im Spiel fehlt diese Zeit, und das merkst du an Rucklern.',
   ],
   'F12.gamesOnHdd': [
     'Finds games and OBS recordings on a hard disk. Games load slowly from there and can stutter when they stream data while you play.',
@@ -133,7 +133,7 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
   ],
   'F14.overlays': [
     'Lists the running programs that draw over games or record them. One of them costs little, several at once can cause stutter or crashes.',
-    'Zeigt laufende Programme, die etwas über Spiele legen oder sie aufnehmen. Eins davon kostet wenig, mehrere zugleich können Ruckler oder Abstürze verursachen.',
+    'Zeigt laufende Programme, die im Spiel etwas einblenden oder es aufnehmen. Eins davon kostet wenig, mehrere zugleich können Ruckler oder Abstürze verursachen.',
   ],
   'F15.amdChipset': [
     "Checks whether AMD's chipset package is installed. For Ryzen processors with 3D V-Cache on one of two dies it brings the driver that keeps games there.",
@@ -164,8 +164,8 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
     'Vergleicht die Refresh-Raten, die Windows anbietet, mit dem, was der Monitor laut eigenen Angaben kann. Weicht das ab, kann es am Kabel, am Anschluss oder an einer Monitoreinstellung liegen.',
   ],
   'F20.vrr': [
-    'Checks for each monitor with variable refresh whether G-SYNC is on. With it, games look smoother when the frame rate goes up and down.',
-    'Prüft bei jedem Monitor mit variabler Refresh-Rate, ob G-SYNC an ist. Damit sehen Spiele flüssiger aus, wenn die Framerate schwankt.',
+    'With an NVIDIA card, checks for each monitor with variable refresh whether G-SYNC is on. With it, games look smoother when the frame rate goes up and down.',
+    'Prüft bei NVIDIA-Karten für jeden Monitor mit variabler Refresh-Rate, ob G-SYNC an ist. Damit sehen Spiele flüssiger aus, wenn die Framerate schwankt.',
   ],
   'F21.leftovers': [
     'Looks for settings that tweak tools and scripts left behind, from turned off updates to values without any effect, and names the Windows default of each.',
@@ -177,11 +177,11 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
   ],
   'F23.throttling': [
     'Shows whether the processor or the graphics card slowed down in the last test under load. Heat and power limits can cost frame rate after a few minutes of play.',
-    'Zeigt, ob CPU oder Grafikkarte im letzten Test unter Last langsamer wurden. Hitze und Leistungslimits können nach ein paar Minuten im Spiel FPS kosten.',
+    'Zeigt, ob die CPU oder die Grafikkarte im letzten Test unter Last gebremst wurde. Hitze und Leistungslimits können nach ein paar Minuten im Spiel FPS kosten.',
   ],
   'F24.ethernetSpeed': [
     'Compares the speed of the wired connection with what the network adapter can do. A bad cable or a fixed setting can hold it at 100 Mbit/s.',
-    'Vergleicht das Tempo der Kabelverbindung mit dem, was der Netzwerkadapter kann. Ein schlechtes Kabel oder eine feste Einstellung kann sie bei 100 Mbit/s halten.',
+    'Vergleicht das Tempo der Kabelverbindung mit dem, was der Netzwerkadapter kann. Ein schlechtes Kabel oder eine feste Einstellung kann sie auf 100 Mbit/s begrenzen.',
   ],
   'F25.wifiBand': [
     'Checks whether the PC uses 2.4 GHz although the same network is there on 5 or 6 GHz. In games the crowded band can mean ping spikes and packet loss.',
@@ -209,11 +209,11 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
   ],
   'F30.batteryWear': [
     'Compares what a full charge holds today with the original capacity of the battery. Below 80 % it counts as being at the end of its life.',
-    'Vergleicht, was der volle Akku heute fasst, mit seiner ursprünglichen Kapazität. Unter 80 % gilt ein Akku als am Ende seiner Lebensdauer.',
+    'Vergleicht, was der volle Akku heute fasst, mit seiner ursprünglichen Kapazität. Unter 80 % gilt das Ende seiner Lebensdauer als erreicht.',
   ],
   'F31.memoryIntegrity': [
     'Shows whether memory integrity is on. It protects the core of Windows and can cost a few percent in games that are limited by the processor.',
-    'Zeigt, ob die Speicherintegrität an ist. Sie schützt den Kern von Windows und kann in Spielen, die an der CPU hängen, ein paar Prozent kosten.',
+    'Zeigt, ob die Speicherintegrität an ist. Sie schützt den Kern von Windows und kann in Spielen, bei denen die CPU bremst, ein paar Prozent FPS kosten.',
   ],
   'F32.dlssModel': [
     'Checks which DLSS model the NVIDIA driver forces on games. On RTX 20 and 30 cards the models of DLSS 4.5 cost clearly more frame rate than model K.',
@@ -229,11 +229,11 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
   ],
   'F6.turbo': [
     'Checks whether the power plan lets the processor use its turbo clock. If it does not, games that are limited by the processor lose frame rate.',
-    'Prüft, ob der Energiesparplan der CPU den Turbotakt erlaubt. Tut er das nicht, verlieren Spiele, die an der CPU hängen, FPS.',
+    'Prüft, ob die CPU im aktiven Energiesparplan ihren Turbotakt nutzen darf. Wenn nicht, verlieren Spiele, bei denen die CPU bremst, FPS.',
   ],
   'F7.nvidiaGlobal': [
     'Reads the global settings of the NVIDIA driver. A forgotten frame rate limit or a power mode forced to minimum slows down every game.',
-    'Liest die globalen Einstellungen des NVIDIA-Treibers. Ein vergessenes FPS-Limit oder ein auf Minimum gestellter Energiemodus bremst jedes Spiel.',
+    'Liest die globalen Einstellungen des NVIDIA-Treibers. Ein vergessenes FPS-Limit oder ein auf Minimum gestellter Energieverwaltungsmodus bremst jedes Spiel.',
   ],
   'F8.powerMode': [
     "Checks whether the power mode is set to best power efficiency while the PC is plugged in. That can lower the processor's clock in games.",
@@ -249,11 +249,11 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
   ],
   'P.autostart': [
     'Looks at the places programs can start from besides the ordinary ones in Task Manager. Few programs need them, and malware likes them.',
-    'Sieht an den Stellen nach, von denen Programme neben den üblichen im Task-Manager starten können. Nur wenige brauchen sie, und Schadsoftware nutzt sie gern.',
+    'Sieht an den Autostart-Stellen nach, die der Task-Manager nicht zeigt. Nur wenige Programme brauchen sie, und Schadsoftware nutzt sie gern.',
   ],
   'P.exclusions': [
-    "Compares the exclusions of Microsoft Defender with Microsoft's list of those nobody should set. What is excluded, Defender does not look at.",
-    'Vergleicht die Ausschlüsse von Microsoft Defender mit Microsofts Liste derer, die niemand setzen sollte. Was ausgeschlossen ist, sieht sich Defender nicht an.',
+    "Compares the exclusions of Microsoft Defender with Microsoft's list of those nobody should set. Defender does not look at anything that is excluded.",
+    'Prüft, ob in Microsoft Defender Ausschlüsse gesetzt sind, von denen Microsoft abrät. Was ausgeschlossen ist, sieht sich Defender nicht an.',
   ],
   'P.protection': [
     'Asks Windows whether virus protection, firewall and User Account Control are on. An expired trial, a tweak script or malware can turn them off.',

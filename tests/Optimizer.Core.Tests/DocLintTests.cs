@@ -325,6 +325,7 @@ public partial class DocLintTests(ITestOutputHelper output)
     [InlineData("en", "Open the support page for your board.", "")]
     [InlineData("de", "Um OneDrive ganz zu entfernen, nutze die Seite Debloat.", "Debloat")]
     [InlineData("de", "Öffne in dieser App die Seite **Netzwerk**.", "Netzwerk")]
+    [InlineData("de", "Öffne in dieser App die Seite „Debloat“.", "Debloat")]
     [InlineData("de", "Entferne sie auf der Seite Apps entfernen.", "Apps entfernen")]
     [InlineData("de", "Der Benchmark auf der Seite Zustand misst die Wirkung.", "Zustand")]
     [InlineData("de", "Windows zeigt seine Seite mit Datenschutzeinstellungen.", "")]
@@ -363,7 +364,7 @@ public partial class DocLintTests(ITestOutputHelper output)
         EnglishPageName().Matches(text).Select(m => m.Groups["name"].Value);
 
     /// <summary>
-    /// "die Seite X" / "der Seite X" with X starting in a capital letter or in bold. German titles have lowercase
+    /// "die Seite X" / "der Seite X" with X starting in a capital letter, in bold or in quotes. German titles have lowercase
     /// words ("Apps entfernen"), so a plain X counts as a title when one starts the text; otherwise its first word is
     /// reported.
     /// </summary>
@@ -385,7 +386,7 @@ public partial class DocLintTests(ITestOutputHelper output)
     [GeneratedRegex(@"\b[Tt]he (?:\*\*(?<name>[^*\n]+)\*\*|(?<name>\p{Lu}[\p{L}\d]*(?: (?:&|[\p{L}\d]+)){0,3})) page\b")]
     private static partial Regex EnglishPageName();
 
-    [GeneratedRegex(@"\b(?:[Dd]ie|[Dd]er|[Dd]ieser|[Ee]ine|[Ee]iner) Seite (?:\*\*(?<bold>[^*\n]+)\*\*|(?<rest>\p{Lu}[^\n]*))")]
+    [GeneratedRegex(@"\b(?:[Dd]ie|[Dd]er|[Dd]ieser|[Ee]ine|[Ee]iner) Seite (?:\*\*(?<bold>[^*\n]+)\*\*|„(?<bold>[^“\n]+)“|(?<rest>\p{Lu}[^\n]*))")]
     private static partial Regex GermanPageName();
 
     [GeneratedRegex(@"^[\p{L}\d-]+")]

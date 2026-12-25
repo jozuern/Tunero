@@ -1,4 +1,7 @@
 # Restart pending
+::: status Ok,Unknown,Unsupported
+# Restart after changes
+:::
 
 ## Summary
 ::: variant update

@@ -1,4 +1,7 @@
 # BIOS älter als ein Jahr
+::: status Ok,Unknown,Unsupported
+# Alter des BIOS
+:::
 
 ## Zusammenfassung
 ::: variant old

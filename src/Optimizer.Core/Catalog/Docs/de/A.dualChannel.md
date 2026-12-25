@@ -1,4 +1,7 @@
 # RAM im Single-Channel
+::: status Ok,Unknown,Unsupported
+# RAM-Kanäle
+:::
 
 ## Zusammenfassung
 ::: variant single

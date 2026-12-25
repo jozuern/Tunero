@@ -1,4 +1,7 @@
 # Windows ist auf einer Festplatte installiert
+::: status Ok,Unknown,Unsupported
+# Laufwerk mit Windows
+:::
 
 ## Zusammenfassung
 ::: status Problem

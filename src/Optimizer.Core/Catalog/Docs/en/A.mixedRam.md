@@ -1,4 +1,7 @@
 # Memory modules from different kits
+::: status Ok,Unknown,Unsupported
+# Memory modules
+:::
 
 ## Summary
 ::: status Info

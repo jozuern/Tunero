@@ -1,4 +1,7 @@
 # Integrated graphics enabled but unused
+::: status Ok,Unknown,Unsupported
+# Integrated graphics
+:::
 
 ## Summary
 The processor's own graphics are on, but no monitor uses them. That costs no frame rate. Leave it as it is.

@@ -1,4 +1,7 @@
 # Graphics card stopped answering
+::: status Ok,Unknown,Unsupported
+# Resets of the graphics driver
+:::
 
 ## Summary
 ::: variant resets

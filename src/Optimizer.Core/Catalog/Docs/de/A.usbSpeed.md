@@ -1,4 +1,7 @@
 # USB-3-Geräte mit USB-2-Geschwindigkeit
+::: status Ok,Unknown,Unsupported
+# Geschwindigkeit von USB-3-Geräten
+:::
 
 ## Zusammenfassung
 ::: status Info

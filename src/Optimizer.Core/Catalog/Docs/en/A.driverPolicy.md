@@ -1,4 +1,7 @@
 # Drivers Windows does not let load
+::: status Ok,Unknown,Unsupported
+# Blocked drivers
+:::
 
 ## Summary
 ::: variant blocked

@@ -1,4 +1,7 @@
 # Geräte ohne funktionierenden Treiber
+::: status Ok,Unknown,Unsupported
+# Treiber der Geräte
+:::
 
 ## Zusammenfassung
 ::: variant noDriver

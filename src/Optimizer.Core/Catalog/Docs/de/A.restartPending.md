@@ -1,4 +1,7 @@
 # Neustart ausstehend
+::: status Ok,Unknown,Unsupported
+# Neustart nach Änderungen
+:::
 
 ## Zusammenfassung
 ::: variant update
@@ -36,7 +39,7 @@ Nichts zu tun.
 :::
 
 ## So prüfst du die Behebung
-Starte den Scan nach dem Neustart erneut. Beide Zeilen des Ergebnisses in Tunero sollten dann „Nein“ zeigen.
+Starte den Scan nach dem Neustart erneut. In beiden Zeilen des Ergebnisses in Tunero sollte dann „Nein“ stehen.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/ms-exch-setupreadiness-pendingrebootwindowscomponents

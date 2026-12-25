@@ -28,6 +28,35 @@ public class ResultPagesTests
         Params = values.ToDictionary(v => v.Name, v => v.Value),
     };
 
+    // ---------------- Titles ----------------
+
+    /// <summary>Checks whose title names what is checked, so it fits every result. A title that states a problem is not one of them.</summary>
+    private static readonly HashSet<string> NamesTheSubject =
+    [
+        "A.amdAdrenalin", "A.apo", "A.hardwareErrors", "A.knownFaults", "A.pcieLink", "A.rebar", "A.ryzenMemory", "A.ssdFirmware", "A.storageErrors",
+        "A.unexpectedRestarts", "A.usableMemory", "A.videoMemory", "F5.basicDisplay", "F10.x3d", "F16.startupPrograms", "F17.lowDiskSpace", "F20.vrr",
+        "F21.leftovers", "F22.secureBootCerts", "F23.throttling", "F26.nvmeLink", "F28.diskHealth", "F32.dlssModel", "G.access",
+        "P.autostart", "P.exclusions", "P.protection", "P.remoteTools", "P.rescue", "P.updates",
+    ];
+
+    /// <summary>"Display refresh rate below its maximum" stood with a green tick in the list of passed checks: such a page gives a second title.</summary>
+    [Fact]
+    public void APassedOrUnreadCheckIsNotCalledAProblem()
+    {
+        var checks = DocStore.Ids.Where(id => id.Length > 2 && (char.IsAsciiDigit(id[1]) || id[1] == '.') && "AFGP".Contains(id[0])).ToList();
+        Assert.True(checks.Count > 60);
+        var wrong = new List<string>();
+        foreach (var id in checks)
+            foreach (var lang in DocStore.Languages)
+            {
+                var page = DocStore.Get(id, lang)!;
+                var problem = DocStore.Title(page, Result(id, FindingStatus.Problem));
+                foreach (var status in new[] { FindingStatus.Ok, FindingStatus.Unknown, FindingStatus.Unsupported })
+                    if (DocStore.Title(page, Result(id, status)) == problem != NamesTheSubject.Contains(id)) wrong.Add($"{id} ({lang}, {status})");
+            }
+        Assert.True(wrong.Count == 0, $"Give the page a title for results without a problem, or list the check in {nameof(NamesTheSubject)}: {string.Join(", ", wrong)}");
+    }
+
     // ---------------- Order ----------------
 
     [Fact]

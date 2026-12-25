@@ -1,4 +1,7 @@
 # Grafikkarte antwortete nicht
+::: status Ok,Unknown,Unsupported
+# Neustarts des Grafiktreibers
+:::
 
 ## Zusammenfassung
 ::: variant resets

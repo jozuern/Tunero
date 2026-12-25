@@ -1,4 +1,7 @@
 # AMD fTPM stutter (AM4)
+::: status Ok,Unknown,Unsupported
+# AMD firmware TPM (AM4)
+:::
 
 ## Summary
 ::: status Problem

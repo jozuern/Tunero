@@ -1,4 +1,7 @@
 # Hardware-Virtualisierung im BIOS aus
+::: status Ok,Unknown,Unsupported
+# Hardware-Virtualisierung
+:::
 
 ## Zusammenfassung
 ::: variant antiCheat

@@ -1,4 +1,7 @@
 # Memory below its rated speed (XMP / EXPO)
+::: status Ok,Unknown,Unsupported
+# Memory speed (XMP / EXPO)
+:::
 
 ## Summary
 ::: status Problem

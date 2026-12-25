@@ -1,4 +1,7 @@
 # Integrierte Grafik aktiv, aber ungenutzt
+::: status Ok,Unknown,Unsupported
+# Integrierte Grafik
+:::
 
 ## Zusammenfassung
 Die Grafik im Prozessor ist an, aber kein Monitor nutzt sie. Das kostet keine FPS. Lass es so.

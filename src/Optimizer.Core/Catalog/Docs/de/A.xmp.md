@@ -1,4 +1,7 @@
 # RAM unter Nenngeschwindigkeit (XMP / EXPO)
+::: status Ok,Unknown,Unsupported
+# RAM-Geschwindigkeit (XMP / EXPO)
+:::
 
 ## Zusammenfassung
 ::: status Problem

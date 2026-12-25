@@ -13,7 +13,7 @@ Rückgängig machen bringt Windows in den Zustand vor der Änderung zurück. Bei
 Wir entfernen Tweaks, wenn die Belege sie nicht stützen: wenn sie nichts messbar bewirken, auf Einstellungen beruhen, die Microsoft nicht dokumentiert, oder mehr kosten, als sie nützen. Die entfernten Tweaks stehen mit Gründen in docs/not-included.md im Projekt-Repository [1].
 
 ## Nachteile & Risiken
-Keine, wenn du es rückgängig machst. Werte, die seitdem geändert wurden, bleiben unberührt.
+Keine, wenn du es rückgängig machst. Werte, die inzwischen von dir, Windows oder einem anderen Programm geändert wurden, bleiben unberührt.
 
 ## Wann du es nicht nutzen solltest
 Lass die Änderung nur bestehen, wenn du sie bewusst willst. Tunero prüft nicht mehr, ob sie noch besteht.

@@ -1,4 +1,7 @@
 # Intel 13./14. Generation: BIOS-Microcode-Update nötig
+::: status Ok,Unknown,Unsupported
+# Intel 13./14. Generation: Microcode im BIOS
+:::
 
 ## Zusammenfassung
 ::: status Problem

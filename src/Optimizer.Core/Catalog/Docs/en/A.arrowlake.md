@@ -1,4 +1,7 @@
 # Intel Core Ultra 200S: BIOS update with microcode {{min}}
+::: status Ok,Unknown,Unsupported
+# Intel Core Ultra 200S: microcode in the BIOS
+:::
 
 ## Summary
 ::: status Problem

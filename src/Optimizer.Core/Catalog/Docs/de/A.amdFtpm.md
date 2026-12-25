@@ -1,4 +1,7 @@
 # AMD-fTPM-Ruckler (AM4)
+::: status Ok,Unknown,Unsupported
+# AMD-Firmware-TPM (AM4)
+:::
 
 ## Zusammenfassung
 ::: status Problem

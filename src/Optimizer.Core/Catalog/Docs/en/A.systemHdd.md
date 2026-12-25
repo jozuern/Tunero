@@ -1,4 +1,7 @@
 # Windows is installed on a hard disk
+::: status Ok,Unknown,Unsupported
+# Drive with Windows
+:::
 
 ## Summary
 ::: status Problem

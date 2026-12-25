@@ -1,4 +1,7 @@
 # USB 3 devices at USB 2 speed
+::: status Ok,Unknown,Unsupported
+# Speed of USB 3 devices
+:::
 
 ## Summary
 ::: status Info

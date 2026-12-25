@@ -108,6 +108,8 @@
 - **A part of the PC that does not answer** no longer holds up the scan: the other results show, and its own join when they are there.
 - **On a Windows that is too old,** Tunero says what to do next and opens the right page for it.
 - **Changes that are no longer in place:** you decide for each one whether Tunero applies it again or leaves it as it is and stops mentioning it. Tunero no longer blames Windows for what you may have changed back yourself.
+- **Titles of checks:** a check that passed or could not run no longer carries the title of the problem, such as "Display refresh rate below its maximum" with a green tick.
+- **German:** more than 50 texts in the app and on the website read more naturally, and names of pages stand in quotes.
 
 ### Fixed
 

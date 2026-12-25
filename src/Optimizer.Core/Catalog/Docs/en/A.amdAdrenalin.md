@@ -9,7 +9,7 @@ We could not check whether AMD Software fits this PC.
 :::
 
 ## Why it matters
-Some Radeon features trade image quality or frame rate for power savings or smoothness, and their defaults depend on the driver version and the preset you chose at installation. AMD's settings library (ADLX) can change these values [1], but it is a native library that Tunero does not include, so it explains the settings instead of changing them.
+Some Radeon features trade image quality or frame rate for power savings or smoothness, and their defaults depend on the driver version and the preset you chose at installation. AMD's settings library (ADLX) can change these values [1], but it is a native library that Tunero does not include, so Tunero explains the settings instead of changing them.
 
 ## How we detected it
 We found a dedicated Radeon graphics card. Workstation cards (Radeon Pro, FirePro, Instinct) are skipped, because these steps are written for AMD Software: Adrenalin Edition.

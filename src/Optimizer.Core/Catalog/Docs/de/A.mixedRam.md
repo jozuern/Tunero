@@ -1,4 +1,7 @@
 # RAM-Module aus verschiedenen Kits
+::: status Ok,Unknown,Unsupported
+# RAM-Module
+:::
 
 ## Zusammenfassung
 ::: status Info

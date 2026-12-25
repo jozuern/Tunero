@@ -1,4 +1,7 @@
 # Hardware virtualization off in the BIOS
+::: status Ok,Unknown,Unsupported
+# Hardware virtualization
+:::
 
 ## Summary
 ::: variant antiCheat

@@ -1,4 +1,7 @@
 # Memory in single channel
+::: status Ok,Unknown,Unsupported
+# Memory channels
+:::
 
 ## Summary
 ::: variant single
