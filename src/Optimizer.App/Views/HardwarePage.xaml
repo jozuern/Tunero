@@ -16,6 +16,13 @@
                 </StackPanel>
             </v:PageHeader>
 
+            <!-- As on the Overview: the table below has no row for a part that has not answered -->
+            <DockPanel Margin="0,0,0,12" Visibility="{Binding StillReadingText, Converter={StaticResource NullToVisibility}}">
+                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Clock20" FontSize="20" Width="20" Margin="0,0,12,0" VerticalAlignment="Top"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <ui:TextBlock FontTypography="Body" Text="{Binding StillReadingText}" TextWrapping="Wrap" />
+            </DockPanel>
+
             <!-- Do the parts run as they should? What the checks found, one row per part -->
             <ui:Card Padding="{StaticResource CardPadding}" Margin="0,0,0,12" Visibility="{Binding PartsSummary, Converter={StaticResource NullToVisibility}}">
                 <StackPanel>
