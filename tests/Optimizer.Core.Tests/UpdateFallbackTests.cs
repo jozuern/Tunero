@@ -45,13 +45,16 @@ public sealed class UpdateFallbackTests : IDisposable
     public void ThePreviousExeStaysUntilTheFirstScanIsThrough()
     {
         Updated();
+        Assert.True(UpdateFallback.IsOpen(Exe));
         var first = Start();
         Assert.Null(first.Begin());
         Assert.True(first.Available);
         Assert.True(File.Exists(Old));
+        Assert.True(UpdateFallback.IsOpen(Exe));
 
         first.Finish();
         Assert.False(first.Available);
+        Assert.False(UpdateFallback.IsOpen(Exe));
         Assert.Equal(["Tunero.exe"], Directory.EnumerateFiles(_folder).Select(Path.GetFileName));
         Assert.Empty(Directory.EnumerateFiles(_data));
         NextProcess();

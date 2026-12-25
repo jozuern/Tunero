@@ -2,7 +2,9 @@ using System.IO;
 using Optimizer.App.Services;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Platform;
+using Optimizer.Core.Tests;
 using Optimizer.Core.Tweaks;
+using Optimizer.Core.Updates;
 
 namespace Optimizer.App.Tests;
 
@@ -30,13 +32,17 @@ public sealed class ReapplyRunTests : IDisposable
         Assert.Empty(_fx.Pc.Tasks.Xml);
     }
 
-    private void RegisterOlderTask()
+    private void RegisterOlderTask(string exe = Exe) => RegisterOlderTask(_fx, exe);
+
+    /// <summary>The task as 1.8.5 registered it for this fixture's account, with its backup.</summary>
+    internal static void RegisterOlderTask(AppFixture fx, string exe = Exe)
     {
-        var xml = ReapplyTask.Xml(Exe, AppFixture.UserSid).Replace($" {ReapplyTask.AccountArgument} {AppFixture.UserSid}", "", StringComparison.Ordinal);
-        var action = new OwnTaskAction { Path = ReapplyTask.TaskPath(AppFixture.UserSid), Xml = xml };
-        action.Apply(_fx.Pc.Context);
-        _fx.Pc.Store.Save(new() { TweakId = ReapplyTask.TweakId, Entries = [new() { TargetKey = action.TargetKey, Description = "task", Original = StoredValue.Missing, Applied = action.Desired(_fx.Pc.Context) }] });
+        var action = new OwnTaskAction { Path = ReapplyTask.TaskPath(AppFixture.UserSid), Xml = File.ReadAllText(RepoPaths.Of185("task.xml")).Replace(Exe, exe, StringComparison.Ordinal) };
+        action.Apply(fx.Pc.Context);
+        fx.Pc.Store.Save(new() { TweakId = ReapplyTask.TweakId, Entries = [new() { TargetKey = action.TargetKey, Description = "task", Original = StoredValue.Missing, Applied = action.Desired(fx.Pc.Context) }] });
     }
+
+    internal static bool TaskIsRenewed(AppFixture fx) => fx.Pc.Tasks.Xml[ReapplyTask.TaskPath(AppFixture.UserSid)].Contains(ReapplyTask.AccountArgument, StringComparison.Ordinal);
 
     /// <summary>The old task's own run replaces it; today's, which runs as SYSTEM, has nothing to replace and must not register anything for itself.</summary>
     [Theory]
@@ -46,8 +52,54 @@ public sealed class ReapplyRunTests : IDisposable
     {
         RegisterOlderTask();
         await CommandLineApply.RenewTaskAsync(As(processSid, AppFixture.UserSid), Exe);
-        Assert.Equal(renewed, _fx.Pc.Tasks.Xml[ReapplyTask.TaskPath(AppFixture.UserSid)].Contains(ReapplyTask.AccountArgument, StringComparison.Ordinal));
+        Assert.Equal(renewed, TaskIsRenewed(_fx));
     }
+
+    /// <summary>
+    /// The version before the update can still come back, and it knows neither the new task nor its arguments: the task keeps
+    /// its form until the update is through, also in the task's own run at the next sign-in.
+    /// </summary>
+    [Fact]
+    public async Task ATaskKeepsItsFormWhileTheVersionBeforeCanComeBack()
+    {
+        var exe = Path.Combine(_fx.ProfileFolder, "Tunero.exe");
+        File.WriteAllText(exe + ".old", "the version before");
+        RegisterOlderTask(exe);
+        await CommandLineApply.RenewTaskAsync(_fx.Services, exe);
+        Assert.False(TaskIsRenewed(_fx));
+
+        new UpdateFallback(exe, Path.Combine(_fx.ProfileFolder, "updates"), new(2, 0, 0)).Finish();
+        await CommandLineApply.RenewTaskAsync(_fx.Services, exe);
+        Assert.True(TaskIsRenewed(_fx));
+    }
+
+    /// <summary>
+    /// The first scan of an updated version failed: the version before it stays, with the task it knows, until a scan has
+    /// worked. That one ends the update, also when it is the second.
+    /// </summary>
+    [Fact]
+    public void TheFirstScanThatWorksEndsTheUpdate() => SingleThread.Run(async () =>
+    {
+        using var window = new WindowFixture(system => system with { Install = new InstallFacts(Exe, isPublishedExe: true, elevated: true, () => null, null) });
+        RegisterOlderTask(window.App);
+        var (exe, updates) = (Path.Combine(window.App.ProfileFolder, "Tunero.exe"), Path.Combine(window.App.ProfileFolder, "updates"));
+        File.WriteAllText(exe + ".old", "the version before");
+        UpdateFallback Start() => new(exe, updates, new(2, 0, 0), _ => true, _ => new(1, 8, 5), _ => 1);
+        var fallback = Start();
+        Assert.Null(fallback.Begin());
+
+        window.Scan.Fails = run => run == 1;
+        var scan = window.Vm.ScanAsync();
+        var update = window.Vm.FinishUpdateAsync(fallback);
+        await scan;
+        await window.Settled();
+        Assert.Equal((false, true, true, false), (update.IsCompleted, fallback.Available, File.Exists(exe + ".old"), TaskIsRenewed(window.App)));
+
+        await window.Vm.ScanAsync();
+        await update;
+        Assert.Equal((false, false, true), (fallback.Available, File.Exists(exe + ".old"), TaskIsRenewed(window.App)));
+        Assert.Empty(Directory.EnumerateFiles(updates));
+    });
 
     /// <summary>Another Tunero is changing the PC: the task stays as it is until the next start, and nothing fails.</summary>
     [Fact]
@@ -56,7 +108,7 @@ public sealed class ReapplyRunTests : IDisposable
         RegisterOlderTask();
         _fx.Pc.ChangeLock.HeldByOther = true;
         await CommandLineApply.RenewTaskAsync(_fx.Services, Exe);
-        Assert.DoesNotContain(ReapplyTask.AccountArgument, _fx.Pc.Tasks.Xml[ReapplyTask.TaskPath(AppFixture.UserSid)], StringComparison.Ordinal);
+        Assert.False(TaskIsRenewed(_fx));
     }
 
     /// <summary>The app that undoes changes by click did not start: its error names the way without the window and other versions, and the one before the update only while it is there.</summary>

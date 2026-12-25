@@ -223,8 +223,11 @@ public sealed partial class MainViewModel
 
     /// <summary>The tweaks of the view, the Expert ones included (what does not apply, and what the profile rates).</summary>
     private IEnumerable<ProfiledTweak> InView(bool profileFilter) =>
-        _state.Profiled.Where(p => p.Status.State != TweakState.NotApplicable || _tweaksShowAll || profileFilter && InWindowsGroup(p))
+        _state.Profiled.Where(p => IsOfThisPc(p) || _tweaksShowAll || profileFilter && InWindowsGroup(p))
                  .Where(p => !profileFilter || !OnlyProfile || p.Relevant);
+
+    /// <summary>It applies here, or this app changed it when it still did (an older version, another edition of Windows): that can always be undone.</summary>
+    private static bool IsOfThisPc(ProfiledTweak p) => p.Status.State != TweakState.NotApplicable || p.Status.HasBackup;
 
     /// <summary>
     /// Windows itself keeps this tweak from working here, and Windows Settings has the same switch: listed in a group of its
@@ -290,7 +293,7 @@ public sealed partial class MainViewModel
     /// (<paramref name="games"/>) what has an effect on games stands together before the sections.
     /// </summary>
     internal static string GroupKey(ProfiledTweak p, bool games = false) =>
-        p.Status.SettingsUri is not null ? WindowsGroup
+        p.Status is { SettingsUri: not null, HasBackup: false } ? WindowsGroup
         : p.Ignored ? IgnoredGroup
         : p.Recommended ? RecommendedGroup
         : p.Flagged ? AgainstGroup
@@ -415,13 +418,14 @@ public sealed partial class MainViewModel
         // header did not add up with the groups and described a list nobody was looking at.
         // What only Windows Settings can change here is no tweak of this PC: it counts only where everything is listed.
         var onPage = VisibleTweaks().Where(p => !p.Tweak.Id.StartsWith("network.dns.", StringComparison.Ordinal)
-            && (_tweaksShowAll || p.Status.State != TweakState.NotApplicable)).ToList();
+            && (_tweaksShowAll || IsOfThisPc(p))).ToList();
         var visible = onPage.Where(Filtered).ToList();
         // "On" alone would count settings that were already that way as changes of this app. Counts of zero are left out:
         // "202 tweaks: 91 already set" reads, "0 changed by this app, 0 recommended" was noise.
         var parts = new[]
         {
-            (Count: visible.Count(p => p.Status.IsOn && p.Status.HasBackup), Key: "Tweaks_CountByApp"),
+            // In effect or not: as many as the view "Changed by Tunero" and the Changes page list.
+            (Count: visible.Count(p => p.Status.HasBackup), Key: "Tweaks_CountByApp"),
             // A partly applied one is not set: the state filter names it.
             (Count: visible.Count(p => p.Status is { IsOn: true, HasBackup: false } && p.Status.State != TweakState.Partial), Key: "Tweaks_CountAlreadySet"),
             (Count: visible.Count(p => p.Recommended), Key: "Tweaks_CountRecommended"),

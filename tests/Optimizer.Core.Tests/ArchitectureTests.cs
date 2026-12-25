@@ -108,6 +108,21 @@ public partial class ArchitectureTests
     [GeneratedRegex(@"System\.Windows|Wpf\.Ui|\bLoc\.|\bChangeGate\b|\bDispatcher\b|ConfigureAwait\(false\)")]
     private static partial Regex WindowOnly();
 
+    /// <summary>
+    /// The order of an elevated start: a runtime variable that lets code in refuses it before the data folder is touched, and
+    /// both refusals come before the question about going back to the version before an update. So a refused start does not
+    /// count as an update that failed, and no other program starts from a process that may hold foreign code.
+    /// </summary>
+    [Fact]
+    public void AnElevatedStartRefusesBeforeItAsksAboutGoingBack()
+    {
+        var main = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Optimizer.App", "Program.cs"));
+        string[] steps = ["ProcessHardening.DiagnosticsRequested(", "SecureFolder.PrepareRoot(", "WentBack(new UpdateFallback(", "new App()"];
+        var places = steps.Select(s => main.IndexOf(s, StringComparison.Ordinal)).ToList();
+        Assert.DoesNotContain(-1, places);
+        Assert.Equal(places.Order(), places);
+    }
+
     /// <summary>App code that builds a start info itself, each reviewed: everything else goes through ProcessLauncher.</summary>
     private static readonly Dictionary<string, string> OwnStartInfo = new(StringComparer.OrdinalIgnoreCase)
     {

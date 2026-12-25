@@ -89,6 +89,45 @@ public sealed class TweaksPageViewTests : IDisposable
         Assert.DoesNotContain(Consumer, Listed);
     });
 
+    /// <summary>
+    /// A change of this app stays in its view when Windows no longer follows it here (a policy on Home, where 1.8.5 still
+    /// offered it): the row says why, stands in its section and has Undo, alone and with others.
+    /// </summary>
+    [Fact]
+    public void AChangeThatNoLongerAppliesIsListedWithItsUndo() => SingleThread.Run(async () =>
+    {
+        _window.Scan.BaseFacts.Set("os.edition", "Enterprise");
+        await Vm.ScanAsync();
+        Assert.True(await Vm.Runner.ApplyAsync(TweakCatalog.Current.Get(Consumer)!));
+        _window.Scan.BaseFacts.Set("os.edition", "Core");
+        await Vm.ScanAsync();
+
+        foreach (var view in new[] { TweakView.Changed, TweakView.Applicable })
+        {
+            Vm.TweakViewMode = view;
+            Assert.Contains(Consumer, Listed);
+            Assert.StartsWith(view == TweakView.Changed ? Loc.Instance.Format("Tweaks_SummaryShown", 1, 5) : Loc.Instance.Format("Tweaks_Summary", 5), Vm.TweaksSummary, StringComparison.Ordinal);
+            Assert.Contains(Loc.Instance.Format("Tweaks_CountByApp", 1), Vm.TweaksSummary, StringComparison.Ordinal);
+            Assert.DoesNotContain(Groups, g => g.Key == "windows");
+        }
+        Vm.TweakViewMode = TweakView.Changed;
+        var row = Row(Consumer);
+        Assert.True(Groups.Single().IsExpanded);
+        Assert.Equal((TweakState.NotApplicable, RowAction.Undo, PickKind.Undo, true), (row.Status_.State, row.Action, row.Pick, row.OffersUndo));
+
+        // The list reuses a card for a heading: the button asks and may be pressed with that kind of row too.
+        Assert.True(Vm.UndoRowCommand.CanExecute(Groups.Single()));
+        await Vm.UndoRowCommand.ExecuteAsync(Groups.Single());
+        Assert.True(_window.App.Services.Store.Exists(Consumer));
+        await Vm.UndoRowCommand.ExecuteAsync(row);
+        await _window.Settled();
+        Assert.False(_window.App.Services.Store.Exists(Consumer));
+        Assert.Empty(Listed);
+        Vm.TweakViewMode = TweakView.Applicable;
+        Assert.Equal([Consumer], Groups.Single(g => g.Key == "windows").Items.Select(i => i.Tweak.Id));
+        Assert.False(Row(Consumer).OffersUndo);
+    });
+
     /// <summary>A setting made outside Tunero is listed in both views, and several go back to the Windows default in one batch.</summary>
     [Fact]
     public void SettingsMadeOutsideGoBackToTheWindowsDefault() => SingleThread.Run(async () =>

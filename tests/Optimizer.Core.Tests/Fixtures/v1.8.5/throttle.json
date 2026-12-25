@@ -1,0 +1,17 @@
+{
+  "Measured": "2026-11-20T18:30:00+01:00",
+  "Samples": 120,
+  "CpuLimitedShare": 0.25,
+  "CpuLowestLimit": 72,
+  "CpuBusyShare": 0.8,
+  "GpuReasonShare": {
+    "powerLimit": 0.5,
+    "thermal": 0.05
+  },
+  "GpuMaxTempC": 76,
+  "CpuJudged": true,
+  "CpuThrottled": true,
+  "GpuThermal": false,
+  "GpuPower": true,
+  "GpuSlowdown": false
+}

@@ -221,14 +221,20 @@ public static class RuntimeFixes
         Sources = ["https://learn.microsoft.com/en-us/windows-hardware/drivers/network/enumeration-keywords"],
     };
 
-    public static TweakDefinition GpuPreference(IEnumerable<InstalledGame> games) => GpuPreference(games, GpuPreferenceDoc, null);
+    public static TweakDefinition GpuPreference(IEnumerable<InstalledGame> games) => GpuPreference(games.SelectMany(g => g.Executables), GpuPreferenceDoc, null);
 
-    /// <summary>The same for one game, from its row on the Games page: a change of its own, with its own undo.</summary>
-    public static TweakDefinition GpuPreferenceFor(InstalledGame game) => GpuPreference([game], GpuPreferenceIdOf(game), game.Name);
+    /// <summary>
+    /// The same for one game, from its row on the Games page: a change of its own, with its own undo. While the change for all
+    /// games (<see cref="GpuPreference(IEnumerable{InstalledGame})"/>, the only one up to 1.8.5) holds one of its programs, it
+    /// joins that one: the engine would refuse a second change of the same program.
+    /// </summary>
+    /// <param name="joined">The other programs of the change for all games, to join it; null for a change of its own.</param>
+    public static TweakDefinition GpuPreferenceFor(InstalledGame game, IEnumerable<string>? joined = null) =>
+        joined is null ? GpuPreference(game.Executables, GpuPreferenceIdOf(game), game.Name) : GpuPreference(game.Executables.Concat(joined), GpuPreferenceDoc, null);
 
     public static string GpuPreferenceIdOf(InstalledGame game) => $"{GpuPreferenceDoc}.{TweakIds.Slug(game.Executable ?? game.InstallDir)}";
 
-    private static TweakDefinition GpuPreference(IEnumerable<InstalledGame> games, string id, string? subject) => new()
+    private static TweakDefinition GpuPreference(IEnumerable<string> programs, string id, string? subject) => new()
     {
         Id = id,
         Subject = subject,
@@ -238,7 +244,7 @@ public static class RuntimeFixes
         Risk = Risk.Safe,
         Scope = TweakScope.User,
         Hidden = true,
-        Actions = games.SelectMany(g => g.Executables).Distinct(StringComparer.OrdinalIgnoreCase)
+        Actions = programs.Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(exe => (TweakAction)new RegistryTokenAction
             {
                 Hive = Hive.User,

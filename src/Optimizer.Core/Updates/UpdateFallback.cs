@@ -30,6 +30,15 @@ public sealed class UpdateFallback(string runningExe, string folder, Version ver
     /// <summary>The record in <see cref="DataPaths.Updates"/>; the exe files beside it are downloads.</summary>
     public const string RecordName = "previous.json";
 
+    private const string Suffix = ".old";
+
+    /// <summary>
+    /// The version before is still beside <paramref name="exe"/>: it can come back, so nothing may get a form that it does not
+    /// know yet. By the file, not by the record: the record is only there from the first start of the window on, and it does
+    /// not say which copy it is about.
+    /// </summary>
+    public static bool IsOpen(string exe) => File.Exists(exe + Suffix);
+
     /// <param name="Version">The version the update installed.</param>
     /// <param name="Previous">The version of the exe that was replaced.</param>
     /// <param name="Sha256">Its hash when the new version started for the first time.</param>
@@ -41,7 +50,7 @@ public sealed class UpdateFallback(string runningExe, string folder, Version ver
     private readonly Func<string, Version?> _versionOf = versionOf ?? (path => Version.TryParse(FileVersionInfo.GetVersionInfo(path).ProductVersion, out var v) ? v : null);
     private readonly Func<int, long?> _startOf = startOf ?? StartOf;
 
-    private string Old => runningExe + ".old";
+    private string Old => runningExe + Suffix;
     private string RecordFile => Path.Combine(folder, RecordName);
 
     private Record? _record;

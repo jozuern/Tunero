@@ -1,0 +1,41 @@
+{
+  "Format": 1,
+  "TweakId": "network.dns.quad9",
+  "Created": "2026-11-20T18:30:00+01:00",
+  "LastApplied": "2026-11-20T18:30:00+01:00",
+  "WindowsBuild": 26200,
+  "AppVersion": "1.8.5",
+  "CatalogVersion": "a19ab3e171fc",
+  "Entries": [
+    {
+      "TargetKey": "dns:{11111111-2222-3333-4444-555555555555}",
+      "Description": "IPv4 DNS servers of Sample Ethernet Adapter {11111111-2222-3333-4444-555555555555}",
+      "Label": {
+        "Key": "target.dnsNamed",
+        "Args": [
+          "Sample Ethernet Adapter",
+          "{11111111-2222-3333-4444-555555555555}"
+        ]
+      },
+      "Original": {
+        "Existed": true,
+        "Kind": "dns",
+        "Data": "192.168.1.1",
+        "Display": "192.168.1.1"
+      },
+      "Applied": {
+        "Existed": true,
+        "Kind": "dns",
+        "Data": "9.9.9.9,149.112.112.112",
+        "Display": "9.9.9.9,149.112.112.112"
+      },
+      "Action": "{\u0022type\u0022:\u0022dns\u0022,\u0022InterfaceGuid\u0022:\u0022{11111111-2222-3333-4444-555555555555}\u0022,\u0022Servers\u0022:\u00229.9.9.9,149.112.112.112\u0022,\u0022TargetKey\u0022:\u0022dns:{11111111-2222-3333-4444-555555555555}\u0022,\u0022IsBootCritical\u0022:false,\u0022TakesEffectAfterRestart\u0022:false,\u0022TakesMinutes\u0022:false,\u0022EarlyRead\u0022:\u0022none\u0022}"
+    }
+  ],
+  "AppliedOnVersion": "26200.7000",
+  "KeptOnVersion": null,
+  "PendingRestartSince": null,
+  "Exports": [],
+  "Owner": null,
+  "Definition": null
+}

@@ -43,6 +43,15 @@ public sealed class TweakPickTests
         Assert.Equal(PickKind.Undo, Row(NotBatchSafe, TweakState.Applied, backup: true).Pick);
         Assert.Equal(PickKind.Undo, Row(BatchSafe, TweakState.RevertedByWindows, backup: true).Pick);
         Assert.Null(Row(NotBatchSafe, TweakState.Applied, backup: true).PickNote);
+        // Whatever the setting is now: not for this PC, not readable, taken over by a policy.
+        foreach (var state in new[] { TweakState.NotApplicable, TweakState.Unsupported, TweakState.EnforcedByPolicy })
+        {
+            var row = Row(BatchSafe, state, backup: true);
+            Assert.Equal((PickKind.Undo, RowAction.Undo, true, true, false), (row.Pick, row.Action, row.ActionEnabled, row.OffersUndo, row.ShowSwitch));
+            Assert.Equal((RowAction.None, false), (Row(BatchSafe, state).Action, Row(BatchSafe, state).OffersUndo));
+            Assert.Equal($"{Row(BatchSafe, state).Note} {Loc.Instance["Tweak_LockedUndoTip"]}", row.Note);
+        }
+        Assert.False(Row(BatchSafe, TweakState.Applied, backup: true).OffersUndo);
     }
 
     /// <summary>

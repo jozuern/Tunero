@@ -2625,6 +2625,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Script_SignOut" xml:space="preserve"><value>Es wirkt, nachdem du dich ab- und wieder angemeldet hast.</value></data>
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero konnte diese Einstellung auf diesem PC nicht lesen und kann sie deshalb nicht ändern.</value></data>
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>Diese Einstellung gilt nicht für diesen PC, deshalb ändert Tunero sie nicht.</value></data>
+  <data name="Tweak_LockedUndoTip" xml:space="preserve"><value>Tunero hat diese Einstellung schon einmal geändert: „Rückgängig“ stellt den Wert von davor wieder her.</value></data>
   <data name="Confirm_Blocked" xml:space="preserve"><value>Noch nicht möglich: siehe den Hinweis oben. Es wurde nichts geändert.</value></data>
   <data name="Confirm_NothingToChange" xml:space="preserve"><value>Alle Werte sind schon so gesetzt, wie diese Änderung sie setzen würde. Es ist nichts zu tun.</value></data>
   <data name="Confirm_RestorePointFirst" xml:space="preserve"><value>Ist der Computerschutz an, erstellt Tunero vor der ersten Änderung der Sitzung einen Wiederherstellungspunkt. Das kann eine Minute dauern. Dafür hebt Tunero das Windows-Limit von einem Wiederherstellungspunkt pro Tag auf; das erscheint auf der Seite „Änderungen“ als eigene Änderung.</value></data>

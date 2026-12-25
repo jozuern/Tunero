@@ -148,9 +148,10 @@ public class DnsFamiliesTests
         using var fx = Pc(Nic);
         fx.Network.SetDns(Nic, ["192.168.1.1"]);
         fx.Network.SetDns6(Nic, ["fd00::1"]);
-        // As version 1.8 stored it: one entry, for IPv4.
-        var before = new TweakDefinition { Id = Quad9.Id, Category = Quad9.Category, Impact = Quad9.Impact, Actions = [.. Quad9.Actions.OfType<DnsAction>()] };
-        await Apply(fx, before);
+        // As version 1.8.5 stored it: one entry, for IPv4.
+        File.WriteAllText(Path.Combine(fx.Store.BackupFolder, Quad9.Id + ".json"),
+            File.ReadAllText(RepoPaths.Of185("network.dns.quad9.json")).Replace("{11111111-2222-3333-4444-555555555555}", Nic, StringComparison.Ordinal));
+        fx.Network.SetDns(Nic, Quad9V4.Split(','));
         Assert.Equal($"dns:{Nic}", Assert.Single(fx.Store.Get(Quad9.Id)!.Entries).TargetKey);
 
         Assert.Equal(TweakState.Partial, fx.Engine.DetectState(Quad9, Facts));

@@ -34,8 +34,10 @@ public sealed class BackupEntry
 /// <summary>
 /// Version of the backup and pending-undo files. Undo must work on every file an earlier release wrote: the property
 /// names, the action type names (<see cref="TweakAction"/>), the target keys and the stored value encodings of format 1
-/// are frozen, and tests restore a saved file of every action type (tests/Optimizer.Core.Tests/Fixtures/backups). A
-/// change that older versions would misread gets a new number; a file of a newer format is never applied or undone.
+/// are frozen, and tests restore a saved file of every action type (tests/Optimizer.Core.Tests/Fixtures/backups). A new
+/// action type or target key needs no new number: an older version undoes the entries it knows, reports the others and
+/// keeps them in the file. Only what an older version would restore wrongly gets one, since a file of a newer format is
+/// never applied or undone, not even in the parts it could.
 /// </summary>
 public static class BackupFormat
 {

@@ -357,6 +357,33 @@ public class BackupFormatTests : IDisposable
         Assert.Empty(fx.Store.All());
     }
 
+    /// <summary>
+    /// Back in an older version, which does not know a kind of change a newer one made (dns6 in 1.8.5): undo restores what
+    /// it knows, says what it does not, and keeps that part of the backup for the newer version.
+    /// </summary>
+    [Fact]
+    public async Task AnActionANewerVersionAddedIsReportedAndKept()
+    {
+        const string path = @"SOFTWARE\TuneroTest\Newer";
+        using var fx = new EngineFixture();
+        var tweak = new TweakDefinition
+        {
+            Id = "test.newer", Category = "Test", Impact = new ImpactInfo { Basis = "situational", Effect = ["none"] },
+            Actions = [new RegistryAction { Hive = Hive.Machine, Path = path, Name = "Known", Kind = "dword", Value = JsonSerializer.SerializeToElement(1) }],
+        };
+        RegistryValue.Write(fx.Registry, Hive.Machine, path, "Known", "dword", "7");
+        await fx.Engine.ApplyAsync(tweak, new Facts().Set("os.build", 26300).Set("elevated", true), new ApplyOptions { ContinueWithoutRestorePoint = true });
+        var backup = fx.Store.Get(tweak.Id)!;
+        backup.Entries.Add(new BackupEntry { TargetKey = "dns9:adapter", Description = "servers of the adapter", Original = new StoredValue(true, "dns9", "auto"), Applied = new StoredValue(true, "dns9", "1"), Action = """{"type":"dns9","Servers":"1"}""" });
+        fx.Store.Save(backup);
+
+        var undo = fx.Engine.Revert(tweak);
+        Assert.False(undo.Success);
+        Assert.Equal("dns9:adapter", Assert.Single(undo.Errors).Key);
+        Assert.Equal("7", RegistryValue.Read(fx.Registry, Hive.Machine, path, "Known").Data);
+        Assert.Equal("auto", Assert.Single(fx.Store.Get(tweak.Id)!.Entries).Original.Data);
+    }
+
     /// <summary>The type names and target keys in the backup files of released versions; renaming one breaks their undo.</summary>
     [Fact]
     public void TypeNamesAreFrozen()

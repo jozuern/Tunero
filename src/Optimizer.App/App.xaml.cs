@@ -299,9 +299,8 @@ public partial class App : Application
         await scan;
         Mark(FirstScanShown);
         LogStartTimes();
-        // This version works here: only now does the one before it go.
+        // Closed now, this start has not got through; a later scan that works still ends the update (FinishUpdateAsync).
         _startFailed = vm.ScanFailed;
-        if (!vm.ScanFailed && Program.Fallback is { } fallback) Task.Run(fallback.Finish).Forget("previous version");
         if (_developerRun)
         {
             await vm.FollowingShown;
@@ -354,7 +353,7 @@ public partial class App : Application
             else if (firstSignIn is null) vm.OfferSetupAsync(SingleInstance.Applies(e.Args)).Forget("setup");
             if (firstSignIn is not null) vm.FirstSignInApplyAsync(firstSignIn, firstSignInApps, firstSignInChanges).Forget("first sign-in");
             OfferErrorReport(lastSession: true);
-            vm.RenewReapplyTaskAsync().Forget("re-apply task");
+            vm.FinishUpdateAsync(Program.Fallback).Forget("end of an update");
             vm.CheckForUpdatesAsync(atStart: true).Forget("update check");
             // What killed or crashed install media builds left (work folders at drive roots, mounted images): only the
             // session's one window does it, elevated, and never beside a build (the page waits for it before building).

@@ -81,12 +81,10 @@ public class ReapplyTaskTests
         Assert.False(Info(Sid, null).SystemWithoutAccount);
     }
 
-    /// <summary>The XML versions up to 1.8 registered, as far as it differs: the user's own token and no account in the arguments.</summary>
+    /// <summary>The task as 1.8.5 registered it: with the user's own token and no account in the arguments.</summary>
     private static TweakDefinition OlderTask(string exe = Exe)
     {
-        var xml = ReapplyTask.Xml(exe, Sid)
-            .Replace($" --account {Sid}</Arguments>", "</Arguments>", StringComparison.Ordinal)
-            .Replace("<UserId>S-1-5-18</UserId>", $"<UserId>{Sid}</UserId><LogonType>InteractiveToken</LogonType>", StringComparison.Ordinal);
+        var xml = File.ReadAllText(RepoPaths.Of185("task.xml")).Replace("S-1-5-21-1000000001-1000000002-1000000003-1001", Sid, StringComparison.Ordinal).Replace(Exe, exe, StringComparison.Ordinal);
         Assert.Equal((3 /* TASK_LOGON_INTERACTIVE_TOKEN */, Sid), Startup.ScheduledTaskXml.Principal(xml));
         return Test(ReapplyTask.TweakId, new OwnTaskAction { Path = ReapplyTask.TaskPath(Sid), Xml = xml });
     }

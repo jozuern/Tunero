@@ -6,7 +6,8 @@ namespace Optimizer.Core.History;
 /// <summary>
 /// The first lines of a history on a PC where Tunero was used before it kept one: the changes and undos the backups still
 /// know. Without them the history would claim that nothing happened before. Failed changes, scans and removed apps of that
-/// time are not in the backups.
+/// time are not in the backups, and neither are the changes of another account that are still in place: its own start
+/// brings them (<see cref="HistoryStore.Start"/>).
 /// </summary>
 public static class HistorySeed
 {

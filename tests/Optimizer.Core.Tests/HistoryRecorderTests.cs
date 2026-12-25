@@ -237,6 +237,49 @@ public sealed class HistoryRecorderTests : IDisposable
         Assert.Equal(records.Count + 1, _store.Read().Count);
     }
 
+    /// <summary>
+    /// Two accounts used Tunero before it kept a history. Each one's start brings its own changes, once; what concerns the
+    /// whole PC and what was undone is there from the first start on. After Delete history nothing of it comes back, also
+    /// not for an account that starts Tunero for the first time then.
+    /// </summary>
+    [Fact]
+    public void EveryAccountsOlderChangesAreTakenOverOnce()
+    {
+        const string first = "S-1-5-21-1-1-1-1001", second = "S-1-5-21-1-1-1-1002", third = "S-1-5-21-1-1-1-1003";
+        BackupStore Backups(string sid) => new(_fx.BackupRoot, secure: false, userSid: sid);
+        void Changed(string sid, string name, bool perUser = true, bool undone = false)
+        {
+            var at = _now.AddDays(-30);
+            Backups(sid).Save(new TweakBackup
+            {
+                TweakId = "test." + name, Created = at, LastApplied = at, AppVersion = "1.8.5",
+                Entries = [new BackupEntry { TargetKey = perUser ? $"reg:user:{name}" : $"reg:machine:{name}", Description = name, Original = StoredValue.Missing, Applied = new StoredValue(true, "dword", "1") }],
+            });
+            if (undone) Backups(sid).Archive("test." + name);
+        }
+        void Start(string sid) => new HistoryRecorder(_store, "2.0.0", "26300.9550", sid, () => HistorySeed.Read(Backups(sid), _fx.Engine.Resolve), () => _now).Prepare();
+        List<string> Taken() => [.. _store.Read().Cast<TweakRecord>().Select(r => $"{r.Tweak[5..]} {(r is UndoRecord ? "undone" : "changed")} {(r.Account is null ? "PC" : r.Account == HistoryRecorder.AccountOf(first) ? "first" : "second")}").Order(StringComparer.Ordinal)];
+
+        Changed(first, "a");
+        Changed(first, "whole", perUser: false);
+        Changed(second, "b");
+        Changed(second, "c", undone: true);
+        Changed(third, "d");
+
+        Start(first);
+        Start(first);
+        Assert.Equal(["a changed first", "c changed second", "c undone second", "whole changed PC"], Taken());
+        Start(second);
+        Start(second);
+        Start(first);
+        Assert.Equal(["a changed first", "b changed second", "c changed second", "c undone second", "whole changed PC"], Taken());
+
+        _store.Clear();
+        Start(second);
+        Start(third);
+        Assert.Empty(_store.Read());
+    }
+
     /// <summary>Started by a change instead of the window (a command line run): the change is in it once, not a second time from its new backup.</summary>
     [Fact]
     public async Task AChangeThatStartsTheHistoryIsInItOnce()

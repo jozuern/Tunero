@@ -62,7 +62,7 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
     public IDisposable BeginRun(HistorySource? source = null, bool reapply = false)
     {
         // Before the first change: a backup that change makes would otherwise be taken over as an older one.
-        if (store is not null && seed is not null) store.Start(seed);
+        if (!_begun) Begin();
         var outer = Current;
         var run = new Run(outer?.Id ?? NewId(), source ?? outer?.Source ?? DefaultSource, reapply || outer?.Reapply == true, outer) { Ended = () => _run.Value = outer };
         _run.Value = run;
@@ -72,9 +72,16 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
     /// <summary>At the window's start: begins the history, or drops what is too old in it.</summary>
     public void Prepare()
     {
-        if (store is null) return;
-        if (seed is not null && store.Start(seed)) return;
-        store.Prune();
+        if (!Begin()) store?.Prune();
+    }
+
+    private bool _begun;
+
+    /// <summary>Takes over what the backups know, once per account; true when this call did it.</summary>
+    private bool Begin()
+    {
+        _begun = true;
+        return store is not null && seed is not null && store.Start(seed, Account);
     }
 
     /// <summary>Every record, oldest first.</summary>

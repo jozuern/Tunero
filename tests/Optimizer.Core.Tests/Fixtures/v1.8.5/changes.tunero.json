@@ -1,0 +1,42 @@
+{
+  "kind": "pcoptimizer-changes",
+  "format": 1,
+  "appVersion": "1.8.5",
+  "windowsBuild": "26200.7000",
+  "created": "2026-11-20T18:30:00+01:00",
+  "tweaks": [
+    "input.mouseAccelOff",
+    "network.dns.quad9",
+    "power.gamingPlan"
+  ],
+  "priorities": [
+    {
+      "exe": "game.exe",
+      "cpu": "High",
+      "lowIo": false,
+      "lowMemory": false
+    },
+    {
+      "exe": "backup.exe",
+      "cpu": "BelowNormal",
+      "lowIo": true,
+      "lowMemory": true
+    }
+  ],
+  "apps": [
+    "Microsoft.BingNews",
+    "Microsoft.WindowsMaps"
+  ],
+  "services": [
+    {
+      "name": "MapsBroker",
+      "start": "Manual"
+    }
+  ],
+  "startup": [
+    {
+      "kind": "RunKey",
+      "name": "Sample Updater"
+    }
+  ]
+}

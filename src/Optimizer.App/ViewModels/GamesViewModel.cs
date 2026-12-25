@@ -3,6 +3,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
+using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
@@ -206,13 +207,13 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
     internal Task<GameState> ReadAsync(InstalledGame game) => Task.Run(() =>
     {
         var (registry, store) = (services.Context.Registry, services.Store);
-        if (game.Executable is not { } exe) return new GameState(GpuChoice.WindowsDecides, false, [], [], false, null, null, null);
+        if (game.Executable is not { } exe) return new GameState(GpuChoice.WindowsDecides, null, [], [], false, null, null, null);
         var nvidia = NvidiaCards(Scan?.Gpus).HasNvidia;
         var file = Path.GetFileName(exe);
         var profile = NvidiaGameProfile.IdOf(game);
         return new GameState(
             GpuPreferences.Of(registry, game),
-            store.Exists(RuntimeFixes.GpuPreferenceIdOf(game)),
+            SharedGpuChange(game) is not null ? RuntimeFixes.GpuPreferenceDoc : RuntimeFixes.GpuPreferenceIdOf(game) is var own && store.Exists(own) ? own : null,
             nvidia ? NvidiaGameProfile.Read(services.Context.Nvidia, exe) : [],
             NvidiaGameProfile.SetBy(Backup(profile)),
             store.Exists(profile),
@@ -220,6 +221,10 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
             ProgramPriority.Read(registry).FirstOrDefault(r => string.Equals(r.Exe, file, StringComparison.OrdinalIgnoreCase)),
             BenchmarkStore.Load(BenchFolder, file)?.Sets.SelectMany(s => s.Runs).MaxBy(r => r.Captured));
     });
+
+    /// <summary>The change for all games, when one of this game's programs is in it.</summary>
+    private TweakBackup? SharedGpuChange(InstalledGame game) =>
+        Backup(RuntimeFixes.GpuPreferenceDoc) is { } shared && RuntimeFixes.GpuPreferenceFor(game).Actions.Any(a => shared.Entry(a.TargetKey) is not null) ? shared : null;
 
     private TweakBackup? Backup(string id)
     {
@@ -243,7 +248,14 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
         await details.ReadAsync();
     }
 
-    internal Task<bool> ApplyAsync(TweakDefinition tweak) => Owner.Runner.ApplyAsync(tweak);
+    internal Task<bool> UseFastGpuAsync(InstalledGame game)
+    {
+        if (SharedGpuChange(game) is not { } shared) return Owner.Runner.ApplyAsync(RuntimeFixes.GpuPreferenceFor(game));
+        // A game of that change with another choice by now is not what this button is about; its original stays in the backup.
+        var others = (services.Engine.Resolve(shared)?.Actions ?? []).OfType<RegistryTokenAction>().Select(a => a.Name)
+            .Where(exe => GpuPreferences.Of(services.Context.Registry, exe) == GpuChoice.HighPerformance);
+        return Owner.Runner.ApplyAsync(RuntimeFixes.GpuPreferenceFor(game, others));
+    }
 
     internal Task<bool> ApplyProfileAsync(InstalledGame game, IReadOnlyList<GameDriverValue> values) =>
         Owner.Runner.ApplyAsync(NvidiaGameProfile.Build(game, game.Executables, values, Backup(NvidiaGameProfile.IdOf(game))));

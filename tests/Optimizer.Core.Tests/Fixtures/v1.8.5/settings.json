@@ -1,0 +1,25 @@
+{
+  "Language": "de",
+  "Theme": "Dark",
+  "TextSize": 125,
+  "ExpertMode": true,
+  "CheckForUpdates": true,
+  "UpdateNoticeShownFor": "1.8.5",
+  "StartMenuAsked": true,
+  "SetupDeclined": true,
+  "VirusTotalKey": "bm90IGEgcmVhbCBrZXk=",
+  "LastSeenWindowsVersion": "26200.7000",
+  "TechnicalDetails": false,
+  "IntroSeen": true,
+  "IgnoredFindings": [
+    "F21.leftovers|@Problem",
+    "F12.gamesOnHdd#D:\\SteamLibrary|D:\\SteamLibrary@Problem"
+  ],
+  "IgnoredTweaks": [
+    "gpu.gameMode"
+  ],
+  "ExportApps": true,
+  "ExportServices": true,
+  "ExportStartup": true,
+  "Profile": "laptopGaming"
+}

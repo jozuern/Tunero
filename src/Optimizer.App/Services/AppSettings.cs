@@ -125,7 +125,10 @@ public sealed class AppSettings
     {
         try
         {
-            return File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new() : ForNewFile();
+            if (!File.Exists(path)) return ForNewFile();
+            var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new();
+            Optimizer.Core.Findings.IgnoredResults.Renew(settings.IgnoredFindings);
+            return settings;
         }
         catch (Exception ex)
         {

@@ -85,7 +85,8 @@ public sealed record SavedBenchmark(string Game, DateTime Updated, IReadOnlyList
 /// <summary>
 /// The benchmark runs per game, one file each in the captures folder, so a change that needs a restart keeps its first runs
 /// and a new driver can be held against an old one months later. Only <see cref="PresentMon.IsSafeProcessName"/> names get a
-/// file, so a name is always a plain file name.
+/// file, so a name is always a plain file name. The file of Tunero 1.x has another name and is only read: 1.x would show
+/// nothing of the sets and write its next run over them.
 /// </summary>
 public static class BenchmarkStore
 {
@@ -96,10 +97,10 @@ public static class BenchmarkStore
 
     public static string DefaultFolder => Platform.DataPaths.Captures;
 
-    private const string Prefix = "bench-";
+    private const string Prefix = "sets-", OldPrefix = "bench-";
 
-    private static string? FileFor(string folder, string game) =>
-        PresentMon.IsSafeProcessName(game) ? Path.Combine(folder, Prefix + game.ToLowerInvariant() + ".json") : null;
+    private static string? FileFor(string folder, string game, string prefix = Prefix) =>
+        PresentMon.IsSafeProcessName(game) ? Path.Combine(folder, prefix + game.ToLowerInvariant() + ".json") : null;
 
     /// <summary>
     /// Writes the game's sets. When the file there holds something this version cannot read (damaged, or written by a newer
@@ -115,8 +116,20 @@ public static class BenchmarkStore
         Platform.DurableFile.WriteAllText(file, root.ToJsonString(Json));
     }
 
-    /// <summary>The saved sets of <paramref name="game"/>, or null when there are none (or the file cannot be read).</summary>
-    public static SavedBenchmark? Load(string folder, string game) => FileFor(folder, game) is { } file ? Read(file, game).Benchmark : null;
+    /// <summary>
+    /// The saved sets of <paramref name="game"/>, or null when there are none (or the file cannot be read). Runs that
+    /// Tunero 1.x recorded after the sets were written (the user went back to it) come as sets of their own; what it had
+    /// before is in the sets already, or was deleted there.
+    /// </summary>
+    public static SavedBenchmark? Load(string folder, string game)
+    {
+        if (FileFor(folder, game) is not { } file) return null;
+        var (saved, old) = (Read(file, game).Benchmark, Read(FileFor(folder, game, OldPrefix)!, game).Benchmark);
+        if (saved is null || old is null) return saved ?? old;
+        var since = old.Sets.Select(s => s with { Runs = [.. s.Runs.Where(r => r.Captured > saved.Updated)] }).Where(s => s.Runs.Count > 0).ToList();
+        var next = saved.Sets.Max(s => s.Id) + 1;
+        return since.Count == 0 ? saved : saved with { Sets = [.. saved.Sets, .. since.Select((s, i) => s with { Id = next + i })], Updated = since.SelectMany(s => s.Runs).Max(r => r.Captured) };
+    }
 
     /// <summary>The runs saved last, of whichever game.</summary>
     public static SavedBenchmark? Latest(string folder) => All(folder).MaxBy(b => b.Updated);
@@ -126,7 +139,9 @@ public static class BenchmarkStore
     {
         try
         {
-            return !Directory.Exists(folder) ? [] : [.. Directory.EnumerateFiles(folder, Prefix + "*.json").Select(f => Read(f, null).Benchmark).OfType<SavedBenchmark>()];
+            if (!Directory.Exists(folder)) return [];
+            var games = new[] { Prefix, OldPrefix }.SelectMany(p => Directory.EnumerateFiles(folder, p + "*.json").Select(f => Path.GetFileNameWithoutExtension(f)[p.Length..]));
+            return [.. games.Distinct(StringComparer.OrdinalIgnoreCase).Select(g => Load(folder, g)).OfType<SavedBenchmark>()];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -141,7 +156,10 @@ public static class BenchmarkStore
         if (FileFor(folder, game) is not { } file) return true;
         try
         {
-            if (Directory.Exists(folder)) File.Delete(file);
+            if (!Directory.Exists(folder)) return true;
+            // The old one first: with the sets gone and it still there, the runs of 1.x would be back.
+            File.Delete(FileFor(folder, game, OldPrefix)!);
+            File.Delete(file);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -155,16 +173,14 @@ public static class BenchmarkStore
     /// Reads what it can: a run or a set it cannot read costs only itself. A file that names another game than its own
     /// (copied by hand) or holds no runs counts as none. Whole: nothing in it was left out.
     /// </summary>
-    private static (SavedBenchmark? Benchmark, bool Whole) Read(string file, string? game)
+    private static (SavedBenchmark? Benchmark, bool Whole) Read(string file, string game)
     {
         try
         {
             if (!File.Exists(file)) return (null, true);
             using var json = JsonDocument.Parse(File.ReadAllText(file));
             var root = json.RootElement;
-            if (root.ValueKind != JsonValueKind.Object || Text(root, nameof(SavedBenchmark.Game)) is not { } name || !PresentMon.IsSafeProcessName(name)) return (null, false);
-            if (!string.Equals(FileFor(Path.GetDirectoryName(file)!, name), file, StringComparison.OrdinalIgnoreCase)) return (null, false);
-            if (game is not null && !string.Equals(name, game, StringComparison.OrdinalIgnoreCase)) return (null, false);
+            if (root.ValueKind != JsonValueKind.Object || Text(root, nameof(SavedBenchmark.Game)) is not { } name || !string.Equals(name, game, StringComparison.OrdinalIgnoreCase)) return (null, false);
 
             var whole = (Number(root, nameof(Format)) ?? 1) <= Format;
             List<SavedRun> RunsOf(IEnumerable<JsonElement> elements)

@@ -20,6 +20,10 @@ public sealed partial class MainViewModel
         if (row is TweakItemViewModel { Status_.SettingsUri: { } page }) OpenSettingsPage(page);
     }
 
+    /// <summary>The Undo button of a row without a switch (<see cref="TweakItemViewModel.OffersUndo"/>).</summary>
+    [RelayCommand]
+    private Task UndoRowAsync(object? row) => row is TweakItemViewModel { OffersUndo: true } tweak ? RunActionAsync(tweak) : Task.CompletedTask;
+
     /// <summary>Opens a page of Windows Settings as the signed-in user; the address is one the app or its catalog names.</summary>
     private void OpenSettingsPage(string page)
     {

@@ -20,7 +20,8 @@ public sealed class BenchmarkStoreTests(Xunit.Abstractions.ITestOutputHelper out
     };
 
     private static SavedRun Run(MeasureContext? context, double fps = 100) => new(Day, Stats with { AverageFps = fps }, context);
-    private string FileOf(string game) => Path.Combine(_dir, $"bench-{game}.json");
+    private string FileOf(string game) => Path.Combine(_dir, $"sets-{game}.json");
+    private string OldFileOf(string game) => Path.Combine(_dir, $"bench-{game}.json");
 
     /// <summary>
     /// Saved sets come back per game, case aside; a file holding another game's runs (copied by hand) or broken JSON counts
@@ -59,7 +60,7 @@ public sealed class BenchmarkStoreTests(Xunit.Abstractions.ITestOutputHelper out
         static string Old(string side, double fps) => $$"""
             { "Side": "{{side}}", "Captured": "2026-12-01T10:00:00Z", "Stats": { "Frames": 6000, "Seconds": 60, "AverageFps": {{fps}}, "OnePercentLowFps": 70, "P99FrameTimeMs": 14.3, "PresentMode": "Hardware: Independent Flip" } }
             """;
-        File.WriteAllText(FileOf("game.exe"), $$"""{ "Game": "game.exe", "Updated": "2026-12-01T10:00:00Z", "Runs": [{{Old("A", 100)}}, {{Old("B", 110)}}, {{Old("A", 101)}}] }""");
+        File.WriteAllText(OldFileOf("game.exe"), $$"""{ "Game": "game.exe", "Updated": "2026-12-01T10:00:00Z", "Runs": [{{Old("A", 100)}}, {{Old("B", 110)}}, {{Old("A", 101)}}] }""");
         var read = BenchmarkStore.Load(_dir, "game.exe")!;
         Assert.Equal(["A", "B"], read.Sets.Select(s => s.OldSide));
         Assert.Equal([100, 101], read.Set(read.Before)!.Stats.Select(s => s.AverageFps));
@@ -67,14 +68,47 @@ public sealed class BenchmarkStoreTests(Xunit.Abstractions.ITestOutputHelper out
         Assert.All(read.Sets.SelectMany(s => s.Runs), r => Assert.True(r.IsOld));
         Assert.Null(read.Sets[0].Runs[0].Stats.Spikes);
 
-        // Saved again it is a file of the new format; nothing was lost, so no copy is kept.
+        // Saved again it is a file of the new format beside the old one; nothing was lost, so no copy is kept.
         BenchmarkStore.Save(_dir, read);
         Assert.Equal(["A", "B"], BenchmarkStore.Load(_dir, "game.exe")!.Sets.Select(s => s.OldSide));
-        Assert.Single(Directory.GetFiles(_dir));
+        Assert.Equal(2, Directory.GetFiles(_dir).Length);
 
         // Only B runs: A stays open.
-        File.WriteAllText(FileOf("game.exe"), $$"""{ "Game": "game.exe", "Runs": [{{Old("B", 110)}}] }""");
-        Assert.Equal((null, 1), BenchmarkStore.Load(_dir, "game.exe") is { } onlyB ? (onlyB.Before, onlyB.After!.Value) : default);
+        File.WriteAllText(OldFileOf("other.exe"), $$"""{ "Game": "other.exe", "Runs": [{{Old("B", 110)}}] }""");
+        Assert.Equal((null, 1), BenchmarkStore.Load(_dir, "other.exe") is { } onlyB ? (onlyB.Before, onlyB.After!.Value) : default);
+    }
+
+    /// <summary>
+    /// Going back to 1.8.5 costs no set: it finds its own file as it left it, never touches the sets, and what it records
+    /// then is there after the next update. A set the user deleted does not come back out of its file.
+    /// </summary>
+    [Fact]
+    public void Version185NeverOverwritesTheSets()
+    {
+        var old = OldFileOf("game.exe");
+        File.Copy(RepoPaths.Of185("bench-game.exe.json"), old);
+        var before = File.ReadAllText(old);
+        var game = BenchmarkStore.Load(_dir, "game.exe")!.With(Run(Context, 120), null, out _) with { Updated = Day };
+        BenchmarkStore.Save(_dir, game);
+        Assert.Equal(before, File.ReadAllText(old));
+        Assert.Equal(["A", "B", null], BenchmarkStore.Load(_dir, "game.exe")!.Sets.Select(s => s.OldSide));
+
+        // 1.8.5 adds a run to its A and saves its file.
+        var file = System.Text.Json.Nodes.JsonNode.Parse(before)!;
+        var run = file["Runs"]![0]!.DeepClone();
+        run["Captured"] = Day.AddHours(1);
+        file["Updated"] = Day.AddHours(1);
+        file["Runs"]!.AsArray().Add(run);
+        File.WriteAllText(old, file.ToJsonString());
+        var read = BenchmarkStore.Load(_dir, "game.exe")!;
+        Assert.Equal([("A", 3), ("B", 3), (null, 1), ("A", 1)], read.Sets.Select(s => (s.OldSide, s.Runs.Count)));
+        Assert.Equal((1, 2, 4), (read.Before, read.After, read.Sets[^1].Id));
+        Assert.Equal(4, Assert.Single(BenchmarkStore.All(_dir)).Sets.Count);
+
+        BenchmarkStore.Save(_dir, read.Without(1).Without(4));
+        Assert.Equal([2, 3], BenchmarkStore.Load(_dir, "game.exe")!.Sets.Select(s => s.Id));
+        Assert.True(BenchmarkStore.Delete(_dir, "game.exe"));
+        Assert.Empty(Directory.GetFiles(_dir));
     }
 
     /// <summary>

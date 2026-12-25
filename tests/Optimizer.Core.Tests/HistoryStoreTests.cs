@@ -105,12 +105,15 @@ public sealed class HistoryStoreTests : IDisposable
     [Fact]
     public void WhatIsOlderThanTwoYearsGoes()
     {
-        Store.Append([Fix("old", daysAgo: 731), Fix("kept", daysAgo: 729)]);
+        Store.Start(() => [Fix("old", daysAgo: 731), Fix("kept", daysAgo: 729)], "first");
         // A line of a newer version is kept by its time, although this one cannot read it.
         File.AppendAllText(Store.File, """{"kind":"somethingNew","format":9,"time":"2026-12-01T10:00:00+01:00"}""" + "\n");
         Store.Prune();
         Assert.Equal(["kept"], Fixes());
         Assert.Contains("somethingNew", File.ReadAllText(Store.File), StringComparison.Ordinal);
+        // Who has taken over the backups is still known.
+        Assert.False(Store.Start(() => [], "first"));
+        Assert.True(Store.Start(() => [], "second"));
     }
 
     [Fact]

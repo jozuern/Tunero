@@ -2625,6 +2625,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Script_SignOut" xml:space="preserve"><value>It takes effect after you sign out and in again.</value></data>
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero could not read this setting on this PC, so it cannot change it.</value></data>
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>This setting does not apply to this PC, so Tunero does not change it.</value></data>
+  <data name="Tweak_LockedUndoTip" xml:space="preserve"><value>Tunero changed this setting before: Undo brings back the value from before that change.</value></data>
   <data name="Confirm_Blocked" xml:space="preserve"><value>Not possible yet: see the note above. Nothing was changed.</value></data>
   <data name="Confirm_NothingToChange" xml:space="preserve"><value>Every value is already set as this change would set it. There is nothing to apply.</value></data>
   <data name="Confirm_RestorePointFirst" xml:space="preserve"><value>With System Protection on, Tunero first creates a restore point for this first change of the session, which can take a minute. For it, Tunero lifts Windows' limit of one restore point a day; that shows on the Changes page as a change of its own.</value></data>

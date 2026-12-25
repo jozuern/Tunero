@@ -46,29 +46,48 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
     public bool Append(IReadOnlyCollection<HistoryRecord> records) => records.Count == 0 || Locked("not written", () => Write(records));
 
     /// <summary>
-    /// Starts the history with <paramref name="seed"/> when there is no file yet; true when this call did it. An emptied file
-    /// stays empty: what the user deleted does not come back from the backups.
+    /// Starts the history with <paramref name="seed"/> when there is no file yet; true when this call did it. The backups of an
+    /// account are only its own to read, so another <paramref name="account"/> (<see cref="HistoryRecorder.Account"/>) that
+    /// used Tunero before adds its own changes at its first start; what concerns the whole PC, and every undone change, is
+    /// there from the first one on. A line of the file says who has done that. What the user deleted does not come back.
     /// </summary>
-    public bool Start(Func<IEnumerable<HistoryRecord>> seed)
+    public bool Start(Func<IEnumerable<HistoryRecord>> seed, string? account = null)
     {
-        if (Exists) return false;
+        if (Seeded()) return false;
         var started = false;
         Locked("not started", () =>
         {
             // Another process may have started it while this one waited.
-            if (Exists) return;
+            if (Seeded()) return;
             var records = seed().ToList();
-            Write(records);
+            if (Exists)
+            {
+                var known = Read().OfType<TweakRecord>().Select(Change).ToHashSet();
+                records.RemoveAll(r => r is not TweakRecord own || own.Account != account || known.Contains(Change(own)));
+            }
+            Write(records, SeededLine(account));
             started = true;
             Log.Info("history", "history started", new { records = records.Count });
         });
         return started;
+
+        // Without any such line the file is an emptied or unreadable one, or its start failed: nothing is added to it.
+        bool Seeded() => Exists && Lines().Where(IsSeeded).ToList() is var accounts && (accounts.Count == 0 || accounts.Contains(SeededLine(account)) || accounts.Contains(SeededLine(Everyone)));
+
+        static (Type, string, DateTimeOffset) Change(TweakRecord r) => (r.GetType(), r.Tweak, r.Time);
     }
 
-    /// <summary>Forgets everything. The file stays, empty, so the backups are not taken over again.</summary>
+    private const string Everyone = "*", SeededStart = "{\"kind\":\"seeded\"";
+
+    /// <summary>Not a record: it is never shown, and never pruned, or an account that starts later would not get its own changes.</summary>
+    private static string SeededLine(string? account) => $"{SeededStart},\"account\":{JsonSerializer.Serialize(account ?? "")}}}";
+
+    private static bool IsSeeded(string line) => line.StartsWith(SeededStart, StringComparison.Ordinal);
+
+    /// <summary>Forgets everything. The file stays and says that no account's backups are taken over again.</summary>
     public bool Clear() => Locked("not deleted", () =>
     {
-        using var stream = new FileStream(File, FileMode.Create, FileAccess.Write, FileShare.Read | FileShare.Delete);
+        using (var stream = new FileStream(File, FileMode.Create, FileAccess.Write, FileShare.Read | FileShare.Delete)) stream.Write(Utf8.GetBytes(SeededLine(Everyone) + "\n"));
         Secure();
     });
 
@@ -85,7 +104,7 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
         {
             // Read again: a line added meanwhile stays.
             var lines = Lines();
-            var kept = lines.Where(l => TimeOf(l) is { } time && time >= oldest).ToList();
+            var kept = lines.Where(l => IsSeeded(l) || TimeOf(l) is { } time && time >= oldest).ToList();
             // A tenth below the limit, so that not every start rewrites a full file.
             var excess = kept.Sum(SizeOf) - (TooLarge(kept) ? MaxBytes / 10 * 9 : long.MaxValue);
             foreach (var scans in new[] { true, false })
@@ -93,7 +112,7 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
                 if (excess <= 0) break;
                 kept = kept.Where(l =>
                 {
-                    if (excess <= 0 || IsScan(l) != scans) return true;
+                    if (excess <= 0 || IsScan(l) != scans || IsSeeded(l)) return true;
                     excess -= SizeOf(l);
                     return false;
                 }).ToList();
@@ -107,7 +126,7 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
         static bool IsScan(string line) => line.StartsWith("{\"kind\":\"scan\"", StringComparison.Ordinal);
     }
 
-    private void Write(IReadOnlyCollection<HistoryRecord> records)
+    private void Write(IReadOnlyCollection<HistoryRecord> records, string? seeded = null)
     {
         var isNew = !Exists;
         using (var stream = new FileStream(File, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read | FileShare.Delete))
@@ -119,6 +138,7 @@ public sealed class HistoryStore(string folder, bool secure, Func<DateTimeOffset
                 stream.Seek(-1, SeekOrigin.End);
                 if (stream.ReadByte() != '\n') text.Append('\n');
             }
+            if (seeded is not null) text.Append(seeded).Append('\n');
             foreach (var r in records) text.Append(JsonSerializer.Serialize(r, Json)).Append('\n');
             stream.Seek(0, SeekOrigin.End);
             stream.Write(Utf8.GetBytes(text.ToString()));

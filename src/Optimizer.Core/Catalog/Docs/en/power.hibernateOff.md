@@ -4,7 +4,7 @@
 Turns hibernation off and deletes hiberfil.sys, whose size is a share of your RAM, so it frees that disk space. Also disables Fast Startup.
 
 ## How it works
-The app runs powercfg /hibernate off [1]. Windows deletes the hibernation file and removes Hibernate and Fast Startup. Undo runs powercfg /hibernate on and gives the file the size or type it had before, with the options Microsoft documents for that [1].
+The app runs powercfg /hibernate off [1]. Windows deletes the hibernation file and removes Hibernate and Fast Startup. Undo runs powercfg /hibernate on and gives the file the size or type it had before, with the options Microsoft documents for that [1]. If a version before 2.0 made the change, Tunero does not know what the file was like: hibernation then comes back with the size Windows chooses.
 
 ## Why it can help
 Frees the space of the hibernation file on the system drive, which helps when space is short. There is no performance effect.

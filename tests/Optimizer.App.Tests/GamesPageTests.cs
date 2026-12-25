@@ -59,7 +59,7 @@ public sealed class GamesPageTests : IDisposable
     }
 
     /// <summary>The changes in place, without the engine's own for the session's restore point.</summary>
-    private List<string> Changes() => [.. _fx.Services.Store.All().Select(b => b.TweakId).Where(id => id.StartsWith("nvidia.", StringComparison.Ordinal))];
+    private List<string> Changes(string prefix = "nvidia.") => [.. _fx.Services.Store.All().Select(b => b.TweakId).Where(id => id.StartsWith(prefix, StringComparison.Ordinal))];
 
     /// <summary>The search finds a game by its name, its short name and its program, and opens its row.</summary>
     [Fact]
@@ -256,6 +256,48 @@ public sealed class GamesPageTests : IDisposable
         details = await OpenAsync(page);
         Assert.Null(details.GpuButton);
         Assert.Equal(Loc.Instance["Games_GpuXbox"], details.GpuText);
+    });
+
+    /// <summary>
+    /// 1.8.5 (and the fix on the Overview) made one change for all games, with one program per game. A second program of the
+    /// game joins that change instead of being refused as a conflict with it, and one undo takes back everything. What the
+    /// user has set differently since then for another game stays as it is.
+    /// </summary>
+    [Fact]
+    public void AGameOfTheChangeForAllGamesIsFixedAndUndoneThere() => SingleThread.Run(async () =>
+    {
+        const string first = @"D:\SteamLibrary\Sample\a.exe", second = @"D:\SteamLibrary\Sample\b.exe", other = @"D:\Games\Other\game.exe", own = @"D:\Games\Own\game.exe";
+        string? Set(string exe) => RegistryValue.Read(_fx.Pc.Registry, Hive.User, GpuPreferences.Key, exe).Data;
+        void Write(string exe, string value) => RegistryValue.Write(_fx.Pc.Registry, Hive.User, GpuPreferences.Key, exe, "string", $"GpuPreference={value};");
+        File.Copy(RepoPaths.Of185("fix.gpuPreference.json"), Path.Combine(_fx.Pc.Store.BackupFolder, "fix.gpuPreference.json"));
+        Write(first, "2");
+        var sample = new InstalledGame("Sample Game", GameLaunchers.Steam, @"D:\SteamLibrary\Sample", first) { Executables = [first, second] };
+        var page = await PageAsync([Integrated, Rtx], sample, Game("Own"));
+
+        var details = await OpenAsync(page, page.Games.ToList().FindIndex(g => g.Name == "Sample Game"));
+        Assert.Equal(Loc.Instance["Games_GpuFix"], details.GpuButton);
+        await details.ChangeGpuCommand.ExecuteAsync(null);
+        Assert.Equal(("GpuPreference=2;", "GpuPreference=2;"), (Set(first), Set(second)));
+        Assert.Equal(Loc.Instance["Tweak_Undo"], details.GpuButton);
+        Assert.Equal(["fix.gpuPreference"], Changes("fix."));
+
+        // The Overview's fix added another game, which the user then changed in Windows; and one program was reset.
+        Assert.True(await _fx.Runner.ApplyAsync(RuntimeFixes.GpuPreference([sample, new InstalledGame("Other", GameLaunchers.Steam, @"D:\Games\Other", other)])));
+        Write(other, "1");
+        Write(second, "0");
+        await details.ReadAsync();
+        Assert.Equal(Loc.Instance["Games_GpuFix"], details.GpuButton);
+        await details.ChangeGpuCommand.ExecuteAsync(null);
+        Assert.Equal(("GpuPreference=2;", "GpuPreference=1;"), (Set(second), Set(other)));
+
+        // A game the change does not hold keeps a change of its own.
+        var alone = await OpenAsync(page, page.Games.ToList().FindIndex(g => g.Name == "Own"));
+        await alone.ChangeGpuCommand.ExecuteAsync(null);
+        Assert.Equal(2, Changes("fix.").Count);
+
+        await details.ChangeGpuCommand.ExecuteAsync(null);
+        Assert.Equal((null, null, "GpuPreference=2;"), (Set(first), Set(second), Set(own)));
+        Assert.Equal(Loc.Instance["Games_GpuFix"], details.GpuButton);
     });
 
     /// <summary>What an open row says about the game: anti-cheat, last measurement, the maker's tips with their page.</summary>

@@ -47,6 +47,7 @@ public sealed partial class MainViewModel
             case ScanUpdate.Ended:
                 var error = _state.ScanFailed ? Loc.Instance["Scan_Failed"] : null;
                 ScanFailed = error is not null;
+                if (!ScanFailed) _firstResult.TrySetResult();
                 IsScanning = false;
                 ScanStatus = error ?? Loc.Instance["Scan_Idle"];
                 // Without a result nothing else takes "Scanning" back.

@@ -110,6 +110,7 @@ public sealed class TweakItemViewModel : InspectorItem
         IsDisputed = t.Impact.Basis == "disputed";
         Rating = against ? null : Impact;
         MetaText = Meta(stateShown ? "" : StatusText, null, noEffect ? "" : EffectsText);
+        if (OffersUndo) SwitchTip = $"{SwitchTip} {Loc.Instance["Tweak_LockedUndoTip"]}";
         Note = SwitchTip;
         // Only real blocks are shown as a warning; "set outside this app" is part of the detail line.
         ToggleNote = canChange && !IsOn && hard.Count > 0 ? BlockText : null;
@@ -192,7 +193,7 @@ public sealed class TweakItemViewModel : InspectorItem
         bool setOutside, string? why)
     {
         var canTurnOn = canChange && !status.IsOn && onlyAdminMissing;
-        var pick = canChange && status.HasBackup ? PickKind.Undo
+        var pick = status.HasBackup ? PickKind.Undo
             : canTurnOn && status.Tweak.IsBatchSafe ? PickKind.TurnOn
             : PickKind.None;
         // Select mode gives every row a box: one that cannot be picked is off and says why in its tooltip (an empty gap
@@ -242,9 +243,10 @@ public sealed class TweakItemViewModel : InspectorItem
     /// What the row's button does. A change no longer in place, and one of this app that is only partly in place (a newer version
     /// sets one more value, an adapter was added since), come first: such a tweak has a backup, but the button applies it
     /// again (as its label says) and adds what is missing. Undo stays available on the row's switch and the Changes page.
+    /// A setting this app cannot change here (<paramref name="canChange"/> false) keeps the undo of a change made earlier.
     /// </summary>
     public static RowAction ActionFor(TweakState state, bool canChange, bool hasBackup) =>
-        !canChange ? RowAction.None
+        !canChange ? hasBackup ? RowAction.Undo : RowAction.None
         : state == TweakState.RevertedByWindows || state == TweakState.Partial && hasBackup ? RowAction.ApplyAgain
         : hasBackup ? RowAction.Undo
         : state is TweakState.Applied or TweakState.PendingRestart or TweakState.AppliedIneffective ? RowAction.None
@@ -325,6 +327,11 @@ public sealed class TweakItemViewModel : InspectorItem
 
     /// <summary>This app cannot change it here (not readable, set by a policy, not for this PC): shown as text, not as a switch.</summary>
     public bool IsLocked { get; }
+
+    /// <summary>This app changed it before it was locked: the row has a button for the undo, since it has no switch.</summary>
+    public bool OffersUndo => IsLocked && HasBackup;
+
+    public string UndoLabel => Loc.Instance.Format("Changes_UndoName", Title);
 
     public bool ShowSwitch => !IsSetOutside && !IsLocked;
 

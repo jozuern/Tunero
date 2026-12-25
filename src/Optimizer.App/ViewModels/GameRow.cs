@@ -110,7 +110,8 @@ public sealed partial class GameRow : ObservableObject
 }
 
 /// <summary>What the page reads for one game when its row is open.</summary>
-internal sealed record GameState(GpuChoice Gpu, bool GpuChanged, IReadOnlyList<GameDriverState> Driver, IReadOnlyList<GameDriverValue> Written, bool ProfileChanged,
+/// <param name="GpuChange">The id of the change that set its graphics card; null when none did.</param>
+internal sealed record GameState(GpuChoice Gpu, string? GpuChange, IReadOnlyList<GameDriverState> Driver, IReadOnlyList<GameDriverValue> Written, bool ProfileChanged,
     TweakDefinition? OldPowerChange, PriorityRule? Priority, SavedRun? Last);
 
 /// <summary>A setting of the driver as it applies to the game: "Vertical sync", "On", "set for this game".</summary>
@@ -213,14 +214,17 @@ public sealed partial class GameDetails : ObservableObject
 
     private bool CanUseFastGpu => Profile is { } p && GpuPreferences.Matter(p) && GpuPreferences.Readable(Game) && _state?.Gpu is GpuChoice.WindowsDecides or GpuChoice.PowerSaving;
 
-    /// <summary>One button for the fix and its undo: it changes its text and keeps the focus.</summary>
-    public string? GpuButton => _state?.GpuChanged == true ? T("Tweak_Undo") : CanUseFastGpu ? T("Games_GpuFix") : null;
-    public string GpuButtonName => T(_state?.GpuChanged == true ? "Games_GpuUndoName" : "Games_GpuFixName", Game.Name);
+    /// <summary>
+    /// One button for the fix and its undo: it changes its text and keeps the focus. The fix again when a program of the game
+    /// is not set (it is new, or something reset it).
+    /// </summary>
+    public string? GpuButton => CanUseFastGpu ? T("Games_GpuFix") : _state?.GpuChange is not null ? T("Tweak_Undo") : null;
+    public string GpuButtonName => T(CanUseFastGpu ? "Games_GpuFixName" : "Games_GpuUndoName", Game.Name);
 
     [RelayCommand(AllowConcurrentExecutions = true)]
-    private Task ChangeGpuAsync() => _page.ChangeAsync(this, _state?.GpuChanged == true
-        ? () => _page.UndoAsync(RuntimeFixes.GpuPreferenceIdOf(Game))
-        : () => _page.ApplyAsync(RuntimeFixes.GpuPreferenceFor(Game)));
+    private Task ChangeGpuAsync() => _page.ChangeAsync(this, !CanUseFastGpu && _state?.GpuChange is { } change
+        ? () => _page.UndoAsync(change)
+        : () => _page.UseFastGpuAsync(Game));
 
     // Anti-cheat
 

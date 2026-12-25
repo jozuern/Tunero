@@ -731,6 +731,32 @@
                 </DataTemplate.Triggers>
             </DataTemplate>
 
+            <!-- Select mode of the Tweaks page: a check box in front of every row, off with its reason as the tooltip where the
+                 row cannot be picked. Up by 6: the 20 px box is centered in 32 px and stands beside the title -->
+            <DataTemplate x:Key="TweakPickBox">
+                <Border Margin="0,-6,8,0" VerticalAlignment="Top" Visibility="{Binding ShowPick, Converter={StaticResource BoolToVisibility}}">
+                    <CheckBox Style="{StaticResource RowCheckBox}" Margin="0" IsChecked="{Binding IsPicked}" IsEnabled="{Binding CanPick}"
+                              AutomationProperties.Name="{Binding PickLabel}" ToolTip="{Binding PickNote}" ToolTipService.ShowOnDisabled="True" />
+                </Border>
+            </DataTemplate>
+
+            <!-- For a row without a switch: this app changed the setting while it still could -->
+            <DataTemplate x:Key="TweakUndoButton">
+                <ui:Button Content="{s:Tr Tweak_Undo}" AutomationProperties.Name="{Binding UndoLabel}" IsEnabled="{Binding CanChange, Source={x:Static s:ChangeGate.Instance}}"
+                           Command="{Binding DataContext.UndoRowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                    <ui:Button.Style>
+                        <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                            <Style.Triggers>
+                                <!-- "Rückgängig" fits into the narrow column of TweakSwitch (88) -->
+                                <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=760}" Value="True">
+                                    <Setter Property="Padding" Value="4,5,4,6" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ui:Button.Style>
+                </ui:Button>
+            </DataTemplate>
+
             <!-- The switch of a tweak row. A setting that was already on before this app (Windows, a policy or another
                  tool) has no original value to restore, so it could never be switched off: say so in words instead. -->
             <DataTemplate x:Key="TweakSwitch">
@@ -774,9 +800,11 @@
                     </ui:ToggleSwitch>
                     <!-- In place of the switch: "Already set", or the state of a setting this app cannot change here ("Not
                          supported"), with the reason as its tooltip. It wraps: next to the details pane the column is 88 px, wide enough for "Ist schon so" on one line. -->
-                    <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding SwitchText}" TextWrapping="Wrap"
-                                  ToolTip="{Binding SwitchTip}" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                  Visibility="{Binding SwitchText, Converter={StaticResource NullToVisibility}}" />
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" Visibility="{Binding SwitchText, Converter={StaticResource NullToVisibility}}">
+                        <ui:TextBlock FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding SwitchText}" TextWrapping="Wrap"
+                                      ToolTip="{Binding SwitchTip}" />
+                        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TweakUndoButton}" Margin="0,8,0,0" Visibility="{Binding OffersUndo, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
                 </Grid>
             </DataTemplate>
 
@@ -785,13 +813,8 @@
                                 AutomationProperties.Name="{Binding DetailsName}" AutomationProperties.HelpText="{Binding SpokenText}"
                                 Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                     <ui:CardControl.Header>
-                        <!-- Select mode of the Tweaks page: a check box in front of every row, off with its reason as the tooltip
-                             where the row cannot be picked. Up by 6: the 20 px box is centered in 32 px and stands beside the title -->
                         <DockPanel>
-                            <Border DockPanel.Dock="Left" Margin="0,-6,8,0" VerticalAlignment="Top" Visibility="{Binding ShowPick, Converter={StaticResource BoolToVisibility}}">
-                                <CheckBox Style="{StaticResource RowCheckBox}" Margin="0" IsChecked="{Binding IsPicked}" IsEnabled="{Binding CanPick}"
-                                          AutomationProperties.Name="{Binding PickLabel}" ToolTip="{Binding PickNote}" ToolTipService.ShowOnDisabled="True" />
-                            </Border>
+                            <ContentPresenter DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource TweakPickBox}" />
                             <StackPanel>
                                 <!-- The switch shows on and off; an icon in front of the title marks only rows that need attention
                                      (no longer in place, partly applied). No icon column: an empty one looked like a missing icon. -->

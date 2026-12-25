@@ -78,12 +78,12 @@
 - **V-Sync, G-SYNC and the frame limit** give one piece of advice instead of two that contradict each other.
 - **Memory integrity** is shown as a protection without a rating; with Riot Vanguard or FACEIT the advice is to keep it on.
 - **Game access** lists every known anti-cheat with what is missing.
-- **Security:** the task that applies your changes again runs as SYSTEM, so no other program can slip code into it. Tunero refuses to run as administrator with more .NET settings that load code.
+- **Security:** the task that applies your changes again runs as SYSTEM, so no other program can slip code into it. Tunero refuses to run as administrator with more .NET variables set, such as `DOTNET_GCName` or `DOTNET_DiagnosticPorts=0`; the message names the one to remove.
 - **Self-update** keeps the previous version until the new one has finished its first scan, and offers to go back when a start never gets that far.
 - **Uninstall** names the accounts whose changes would stay, and changes whose backup cannot be read.
 - **Windows install media:** files your own ISO adds are listed, and its scripts are left out unless you keep them.
 - **Switches** stay usable after a change: turn on several tweaks in a row, and each is applied in the order of your clicks.
-- **Gaming and Ultimate plan** keep your times for screen, sleep and hibernation and what your buttons and the lid do.
+- **Gaming and Ultimate plan** keep your times for screen, sleep and hibernation and what your buttons and the lid do. A plan an earlier version created keeps its own; set yours under Tools > Power and sleep.
 - **Storage Sense** is no longer recommended: undo cannot bring back files Windows deleted.
 - **Profiles:** Older PC up to 8 GB without a graphics card, Office for desktops without a graphics card and without games.
 - **Benchmark results** say how large the real difference very likely is. Saved comparisons can get another verdict: the old rule was wrong in 1 of 10 cases with three runs.
@@ -157,6 +157,7 @@
 - **Drivers:** Windows' own drivers (NVMe, SATA, Bluetooth services) are a group of their own instead of pointing to the mainboard maker.
 - **Laptop memory:** for a model Tunero does not know, it no longer says that the fast profile is probably off, because most laptops fix the speed.
 - **Work PCs**: a policy your organization has set stays as it is, also with an import, the command line and "Apply again".
+- **Changed by Tunero** on Tweaks also lists changes that no longer apply to this PC, with Undo.
 
 ## 1.8.5
 

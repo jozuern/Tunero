@@ -7,6 +7,7 @@ using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Tweaks;
+using Optimizer.Core.Updates;
 
 namespace Optimizer.App.Services;
 
@@ -215,10 +216,13 @@ public static class CommandLineApply
     /// <summary>
     /// The run of a task that an earlier version registered works as before and then replaces the task with today's
     /// (<see cref="ChangeSession.RenewReapplyTaskAsync"/>), so an update of Tunero reaches a PC where nobody opens the window.
+    /// Not while the version before the update can still come back (<see cref="UpdateFallback.IsOpen"/>): 1.8.5 does not know
+    /// the account in the new form's arguments and would only find the changes to the whole PC, not the user's.
     /// </summary>
     internal static async Task RenewTaskAsync(AppServices services, string? exe)
     {
         if (!services.Elevation.IsElevated || services.Elevation.UserMismatch || exe is null || services.Elevation.SessionUserSid is not { } sid) return;
+        if (UpdateFallback.IsOpen(exe)) return;
         try
         {
             await services.Session.RenewReapplyTaskAsync(exe, sid);

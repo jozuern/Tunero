@@ -2,6 +2,7 @@ using Optimizer.App.Services;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Tweaks;
+using Optimizer.Core.Updates;
 
 namespace Optimizer.App.ViewModels;
 
@@ -60,10 +61,24 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// After the first scan: a task an earlier version registered gets today's form, which runs without the user's
-    /// environment (<see cref="ReapplyTask"/>). Nothing when the task is off or cannot be set up from here.
+    /// A task an earlier version registered gets today's form, which runs without the user's environment
+    /// (<see cref="ReapplyTask"/>). Nothing when the task is off or cannot be set up from here.
     /// </summary>
     public Task RenewReapplyTaskAsync() => ReapplyOn && ReapplyAvailable ? CommandLineApply.RenewTaskAsync(_services, Install.ExePath) : Task.CompletedTask;
+
+    private readonly TaskCompletionSource _firstResult = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>
+    /// The first scan that gives a result, whichever it is, shows that this version works here. Only then does the version
+    /// before the update go (<paramref name="fallback"/>, null without one), and only after it does the re-apply task get
+    /// today's form: with that one, the version before would only find the changes to the whole PC, not the user's.
+    /// </summary>
+    public async Task FinishUpdateAsync(UpdateFallback? fallback)
+    {
+        await _firstResult.Task;
+        if (fallback is not null) await Task.Run(fallback.Finish);
+        await RenewReapplyTaskAsync();
+    }
 
     /// <summary>After any change (an undo on the Changes page, Undo all) and any decision about it: the switch shows the task as it is.</summary>
     private void RefreshReapply()

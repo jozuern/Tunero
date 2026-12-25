@@ -20,6 +20,18 @@ public static class IgnoredResults
     /// </summary>
     public static string Key(Finding f) => $"{f.Key}|{f.Identity}{(f.Contents is { Length: > 0 } c ? "=" + c : "")}@{f.Status}{(f.Critical ? "!" : "")}";
 
+    /// <summary>
+    /// Up to 1.8.5 the leftovers check knew only the slow timer, and its result had this key. The same result, with nothing
+    /// else in its group, has the second one since the check lists more.
+    /// </summary>
+    private const string SlowTimerUntil185 = "F21.leftovers|@Problem", SlowTimer = "F21.leftovers#boot|@leftoverGroup.boot=boot.usePlatformClock@Info";
+
+    /// <summary>Gives the results ignored in an earlier version the key they have now, once: a result shown again stays so.</summary>
+    public static void Renew(IList<string>? keys)
+    {
+        if (keys?.IndexOf(SlowTimerUntil185) is >= 0 and var i) keys[i] = SlowTimer;
+    }
+
     /// <summary>A problem, a note or an unknown on the Overview; not a passed check or game access.</summary>
     public static bool CanIgnore(Finding f) =>
         f.Kind is FindingKind.Finding or FindingKind.Advisor or FindingKind.Protection && f.Status is not (FindingStatus.Ok or FindingStatus.Unsupported);
