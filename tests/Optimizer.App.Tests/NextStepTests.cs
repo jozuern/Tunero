@@ -141,7 +141,7 @@ public sealed class NextStepTests : IDisposable
         return Vm.ScanAsync();
     }
 
-    private FindingItemViewModel Row(string id) => Vm.Findings.Concat(Vm.AdvisorItems).Single(f => f.Finding.Id == id);
+    private FindingItemViewModel Row(string id) => Vm.Findings.Single(f => f.Finding.Id == id);
 
     [Fact]
     public void ASettingsButtonOpensWindowsSettings() => SingleThread.Run(async () =>

@@ -68,7 +68,7 @@ public sealed class SearchResultsTests : IDisposable
         Loc.Instance.SetLanguage("en");
         await Vm.ScanAsync();
         var (chosen, asked) = (Vm.SelectedProfile, 0);
-        Vm.ProfileWanted += (_, _) => asked++;
+        Vm.OverviewWanted += (_, place) => asked += place == OverviewPlace.Profile ? 1 : 0;
         Vm.CurrentPage = Page.Tools;
         await OpenAsync("homeoffice", SearchKind.Setting);
         Assert.Equal((Page.Overview, 1, chosen), (Vm.CurrentPage, asked, Vm.SelectedProfile));

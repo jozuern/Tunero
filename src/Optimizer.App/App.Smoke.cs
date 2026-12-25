@@ -145,7 +145,7 @@ public partial class App
         await StepAsync($"language {language}", async () =>
         {
             vm.CurrentPage = Page.Overview;
-            vm.SelectedItem = vm.Findings.Concat(vm.AdvisorItems).FirstOrDefault();
+            vm.SelectedItem = vm.Findings.FirstOrDefault();
             await Settled();
             Loc.Instance.SetLanguage(language);
             await PagesReadAsync(vm.Pages);
@@ -253,7 +253,8 @@ public partial class App
     /// <summary>Every page and tab: opened, every folded part opened, scrolled to its end, its menu shown, and one row of each kind selected.</summary>
     private async Task SmokePagesAsync(MainViewModel vm, MainWindow window)
     {
-        vm.ShowPassed = true;
+        vm.ShowUnread = true;
+        if (!vm.ShowAllNotes) vm.ToggleNotesCommand.Execute(null);
         vm.ShowIgnored = true;
         // Everything the page can list, the Expert tweaks too (for this run only, nothing is saved).
         vm.SetExpertModeForSession(true);
@@ -305,7 +306,7 @@ public partial class App
     {
         IEnumerable<InspectorItem?> rows = page switch
         {
-            Page.Overview => vm.Findings.Cast<InspectorItem?>().Concat(vm.AdvisorItems).Concat(vm.IgnoredItems).Append(vm.GameAccess),
+            Page.Overview => vm.Findings.Cast<InspectorItem?>().Concat(vm.IgnoredItems).Append(vm.GameAccess),
             Page.Tweaks => vm.Tweaks,
             Page.Games => vm.Games.DeviceTweaks.Concat(vm.Games.GpuTweaks),
             Page.Tools => vm.Network.DnsOptions,
@@ -448,6 +449,20 @@ public partial class App
                 vm.Changes.Problem = vm.Changes.Symptoms[1];
                 await Settled();
                 vm.Changes.Problem = vm.Changes.Symptoms[0];
+            });
+        foreach (var state in new[] { "done", "restart", "ineffect", "since", "update", "news" })
+            await StepAsync($"overview demo {state}", async () =>
+            {
+                vm.CurrentPage = Page.Overview;
+                vm.PreviewOverview(state);
+                await SmokeViewAsync(window, PageRegistry.Of(Page.Overview));
+            });
+        foreach (var chip in vm.Chips.Where(c => c.HasAny))
+            await StepAsync($"overview only {chip.Result}", async () =>
+            {
+                chip.IsOn = true;
+                await SmokeViewAsync(window, PageRegistry.Of(Page.Overview));
+                chip.IsOn = false;
             });
         await StepAsync("notices", async () =>
         {

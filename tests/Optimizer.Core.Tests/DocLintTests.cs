@@ -289,7 +289,8 @@ public partial class DocLintTests(ITestOutputHelper output)
         foreach (var file in new[] { "Strings.resx", "Strings.de.resx" })
             foreach (var d in XDocument.Load(Path.Combine(RepoPaths.App, "Resources", file)).Descendants("data").Where(d => (string)d.Attribute("name")! != "Moved_Text"))
                 Check($"{file} {(string)d.Attribute("name")!}", (string?)d.Element("value") ?? "");
-        foreach (var name in Catalog.CatalogData.ResourceNames("Catalog.Data."))
+        // The news of 2.0 say where the pages of 1.x went, as Moved_Text does; a test of their own checks the pages they open.
+        foreach (var name in Catalog.CatalogData.ResourceNames("Catalog.Data.").Where(n => !n.EndsWith("news.json", StringComparison.Ordinal)))
             Check(name, Catalog.CatalogData.ReadResourceText(name));
         // Their "X page" has a test of its own (ExplanationPagesNameCurrentAppPages), with a list of other programs' pages.
         foreach (var name in Catalog.CatalogData.ResourceNames("Catalog.Docs."))

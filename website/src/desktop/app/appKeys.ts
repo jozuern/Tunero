@@ -13,7 +13,7 @@ export const appKeys = [
   'Scan_Again',
   'Fix_Apply',
   'Dash_VerdictOne',
-  'Dash_VerdictMany',
+  'Dash_VerdictAll',
   'Dash_VerdictNone',
   'Tweaks_Title',
   'Tweak_SwitchOn',

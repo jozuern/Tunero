@@ -247,6 +247,7 @@ public partial class App : Application
         if (args.Has("--results-demo") && args.Value("--screenshot") is not null) system = system with { Scan = new SamplePcScan(system.Scan) };
         // Developer aid: Health and System info of a made-up older laptop. Only for pictures and test runs, which change nothing.
         if (developerRun && args.Has("--laptop-demo")) system = system with { Scan = new DemoLaptop(system.Scan) };
+        if (args.Value("--overview-demo") is { } overviewDemo && args.Value("--screenshot") is not null) system = system with { Scan = new OverviewDemoScan(system.Scan, overviewDemo) };
         var vm = new MainViewModel(_settings, services, new Dialogs(services.SessionDocumentsFolder), system, recordScans: !developerRun) { ProfileOverride = args.Value("--profile") };
         _vm = vm;
         Services.TaskExtensions.ReportError = text => vm.ShowResult(text, Wpf.Ui.Controls.InfoBarSeverity.Error);

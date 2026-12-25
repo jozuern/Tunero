@@ -56,7 +56,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         Uninstalls = new UninstallService(Install, dialogs, this, Updates, () => services.Store.CountForUninstall(ElevationInfo.AccountName),
             note => Runner.UndoAllAsync(confirm: false, incompleteNote: note), () => StartMenuFolder, DataPaths.Root, system.Launch,
             InstalledCopyOf(Install.ExePath, services.Context.Registry), system.PawnIoInstalled, system.OtherCopyRuns);
-        Runner.Status += (_, result) => ShowResult(result.Text, result.Severity);
+        Runner.Applied += (_, done) => OnApplied(done);
+        Runner.Status += (_, result) => OnRunnerStatus(result);
         Runner.Changed += async (_, t) => await OnChangedAsync(t);
         Runner.Changed += (_, _) => RefreshReapply();
         ChangeGate.Instance.PropertyChanged += OnGateChanged;
@@ -76,6 +77,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         };
         PowerSleep = new PowerSleepViewModel(this, services);
         Debloat = new DebloatViewModel(this, services, dialogs);
+        // The page is read after the first scan: only then is it known which removed apps came back.
+        Debloat.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(DebloatViewModel.CameBackText)) BuildSince();
+        };
         Cleanup = new CleanupViewModel(this, services, dialogs)
         {
             Settings = settings,
@@ -147,7 +153,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         OnPropertyChanged(nameof(CanChange));
         foreach (var command in new CommunityToolkit.Mvvm.Input.IRelayCommand[]
                  {
-                     RunActionCommand, RunRowActionCommand, ApplyRecommendedCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, SetBackPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
+                     RunActionCommand, RunRowActionCommand, ApplyRecommendedCommand, TakePrimaryCommand, ApplyPlanLineCommand, ApplyTweakGroupCommand, SetWindowsDefaultCommand, TurnOnPickedCommand, UndoPickedCommand, SetBackPickedCommand, UndoAllCommand, UndoRecordCommand, ReapplyRecordCommand, RestartWindowsCommand,
                      ReapplyDriftCommand, EnableRestorePointsCommand, ScanCommand, UpdateNowCommand, ImportChangesCommand, CopyToNewAccountsCommand, UninstallCommand,
                  })
             command.NotifyCanExecuteChanged();
@@ -239,58 +245,14 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private string _lastScanText = "";
     [ObservableProperty] private string _headline = "";
 
-    /// <summary>The Overview's verdict: one sentence on what holds this PC back (the problems listed right under it).</summary>
+    /// <summary>The Overview's verdict: one sentence on how much there is to improve, and who does it (<see cref="VerdictText"/>).</summary>
     [ObservableProperty] private string _verdict = "";
 
-    /// <summary>The problems in the Overview's two lists; Game access is not counted.</summary>
-    private int _problems;
+    /// <summary>Behind the info button at the profile picker: what the profile is for, why it was suggested (when it is the active one) and that switching is harmless.</summary>
+    [ObservableProperty] private string _profileInfo = "";
 
     /// <summary>
-    /// The verdict names the settings against the profile and they come right under it: the section moves up from the
-    /// page end, and the other results follow under a heading of their own.
-    /// </summary>
-    [ObservableProperty] private bool _againstFirst;
-
-    /// <summary>The profile card: why this profile was suggested (when it is the active one) and that switching is harmless.</summary>
-    [ObservableProperty] private string _profileWhyText = "";
-
-    /// <summary>The legend of the rating marks, shown under a list when one of its rows has a mark (null: none has).</summary>
-    [ObservableProperty] private string? _findingsLegend;
-    [ObservableProperty] private string? _advisorLegend;
-
-    /// <summary>The legend inside the Recommended card, when no result above is rated (then <see cref="FindingsLegend"/> says it).</summary>
-    [ObservableProperty] private string? _recommendationsLegend;
-
-    private void UpdateVerdict() =>
-        Verdict = VerdictText(_problems, AgainstProfile.Count, _state.Plan.Items.Count, ProfileName(_state.Usage));
-
-    /// <summary>
-    /// The verdict: the problems listed under it, or without any, whether recommended changes can still help. The score
-    /// counts only problems, so "100 of 100" and two recommended changes are both true; a sentence that said only "nothing
-    /// holds this PC back" next to the recommendations read as a contradiction. A setting that works against the profile
-    /// (listed right under the verdict with a warning) comes next: it costs what the profile is for, so the sentence does
-    /// not open with "no problems" either.
-    /// </summary>
-    internal static string VerdictText(int problems, int against, int planItems, string profile) => problems switch
-    {
-        0 when against == 1 => Loc.Instance.Format("Dash_VerdictNoneOneAgainst", profile),
-        0 when against > 1 => Loc.Instance.Format("Dash_VerdictNoneAgainst", profile, against),
-        0 when planItems == 1 => Loc.Instance["Dash_VerdictNoneOneChange"],
-        0 when planItems > 1 => Loc.Instance.Format("Dash_VerdictNoneChanges", planItems),
-        0 => Loc.Instance["Dash_VerdictNone"],
-        1 => Loc.Instance["Dash_VerdictOne"],
-        _ => Loc.Instance.Format("Dash_VerdictMany", problems),
-    };
-
-    /// <summary>
-    /// The empty Recommended card: "set up well" only when nothing else on the Overview says otherwise
-    /// (no problem, nothing against the profile, nothing that needs something first); else the neutral line.
-    /// </summary>
-    internal static string RecommendationsEmptyKey(int excluded, int against, int problems) =>
-        excluded > 0 ? "Rec_EmptyButExcluded" : against > 0 || problems > 0 ? "Rec_Empty" : "Rec_AllSet";
-
-    /// <summary>
-    /// The profile card's second line: why the suggested profile fits this PC (ProfileWhy_&lt;id&gt;, only while it is
+    /// The profile's second sentence: why the suggested profile fits this PC (ProfileWhy_&lt;id&gt;, only while it is
     /// the active one) and that switching changes nothing on the PC.
     /// </summary>
     /// <param name="desktop">Office is suggested for laptops and for desktops, each for a reason of its own.</param>
@@ -299,16 +261,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             ? $"{Loc.Instance[activeId == "office" && desktop ? "ProfileWhy_officeDesktop" : $"ProfileWhy_{activeId}"]} {Loc.Instance["Profile_Harmless"]}"
             : Loc.Instance["Profile_Harmless"];
 
-    /// <summary>The readiness score and the passed checks, one quiet line under the verdict.</summary>
+    /// <summary>The readiness score in words, for a screen reader: the card shows the number alone.</summary>
     [ObservableProperty] private string _readinessLine = "";
-
-
-    /// <summary>
-    /// "Recommended changes for this PC: 5": the way from the verdict to the list with the Apply recommended button, which
-    /// stands below the results and the profile. Null with nothing to apply in one click.
-    /// </summary>
-    [ObservableProperty] private string? _recommendedLinkText;
-    [ObservableProperty] private bool _showPassed;
     [ObservableProperty] private InspectorItem? _selectedItem;
     [ObservableProperty] private FindingItemViewModel? _gameAccess;
     [ObservableProperty] private bool _onlyRecommended;
@@ -367,25 +321,9 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     [ObservableProperty] private bool _resultOpen;
     [ObservableProperty] private string _recommendedButtonText = "";
     [ObservableProperty] private bool _hasRecommendations;
-    [ObservableProperty] private string _recommendationsEmptyText = "";
-
-    /// <summary>
-    /// Under the empty Recommended card: how many changes Tunero made and where to undo them. After Apply recommended the
-    /// card said only "Nothing to recommend", and the page looked as if the click had done nothing.
-    /// </summary>
-    [ObservableProperty] private string? _recommendationsAppliedText;
-
-    /// <summary>
-    /// The Overview's way to the pages that free space and shorten the start, with what the scan found. People who come
-    /// because the PC is full or slow found no word about either on the page they start on.
-    /// </summary>
-    [ObservableProperty] private string _cleanupCardText = "";
-
-    [ObservableProperty] private string _startupCardText = "";
     [ObservableProperty] private bool _virusTotalConfigured;
     [ObservableProperty] private ProfileOption? _selectedProfile;
     [ObservableProperty] private bool _onlyProfile = true;
-    [ObservableProperty] private string _profileDescription = "";
     [ObservableProperty] private string? _suggestedProfileText;
     [ObservableProperty] private string _scoreHint = "";
     [ObservableProperty] private string? _hiddenFindingsText;
@@ -406,10 +344,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         set => _state.ProfileOverride = value;
     }
 
+    /// <summary>Every result that needs a look: the lists of the Overview take their rows from here.</summary>
     public ObservableCollection<FindingItemViewModel> Findings { get; } = [];
-
-    /// <summary>The Overview's second list: what Tunero cannot change itself (<see cref="FindingKind.Advisor"/>).</summary>
-    public ObservableCollection<FindingItemViewModel> AdvisorItems { get; } = [];
 
     /// <summary>Every tweak that passes the filters, also those in closed groups (selection, details pane).</summary>
     public ObservableCollection<TweakItemViewModel> Tweaks { get; } = [];
@@ -427,43 +363,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     public Facts Facts => _state.Facts;
     public IReadOnlyList<TweakStatus> DeviceStates => _state.DeviceStates;
 
-    /// <summary>Neither list of the Overview has a row: every check passed, and passed ones are hidden.</summary>
-    public bool FindingsEmpty => Profile is not null && Findings.Count == 0 && AdvisorItems.Count == 0;
-
     /// <summary>Tweaks page: the search, the view or the impact filter leave nothing (not while the first scan runs).</summary>
     public bool TweaksNoMatch => Profile is not null && Tweaks.Count == 0;
-
-    /// <summary>
-    /// The line over the Overview's second list: how many checks there are and how they came out, since the list itself
-    /// hides the passed ones. Null without a result: then the page has no second list.
-    /// </summary>
-    [ObservableProperty] private string? _advisorSummary;
-
-    private void BuildAdvisorSummary()
-    {
-        // Checks that do not apply to this PC (no such hardware) are not counted as checked.
-        var all = _state.ProfiledFindings.Where(f => f.Kind == FindingKind.Advisor && f.Status != FindingStatus.Unsupported).ToList();
-        if (Profile is null || all.Count == 0)
-        {
-            AdvisorSummary = null;
-            return;
-        }
-        var problems = all.Count(f => f.IsProblem);
-        var passed = all.Count(f => f.Status == FindingStatus.Ok);
-        var unknown = all.Count(f => f.Status == FindingStatus.Unknown);
-        var notes = all.Count(f => f.Status == FindingStatus.Info);
-        // "9 checked: 1 with a problem, 7 passed, 1 could not be checked", parts of zero left out (like the counts on the
-        // Tweaks page)
-        var parts = new[]
-        {
-            (Count: problems, Key: "Advisor_CountProblems"),
-            (Count: passed, Key: "Advisor_CountPassed"),
-            (Count: unknown, Key: "Advisor_CountUnknown"),
-            (Count: notes, Key: "Advisor_CountNotes"),
-        }.Where(x => x.Count > 0).Select(x => Loc.Instance.Format(x.Key, x.Count)).ToList();
-        var checkedText = Loc.Instance.Format("Advisor_SummaryCounts", all.Count);
-        AdvisorSummary = parts.Count == 0 ? checkedText : $"{checkedText}: {string.Join(", ", parts)}";
-    }
 
     public bool ChangeLogEmpty => ChangeLog.Count == 0;
     public bool IsElevated => _services.Elevation.IsElevated;
@@ -476,12 +377,6 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// <summary>Where the original values are kept (one file per tweak), shown on Changes next to System Protection.</summary>
     public string BackupFolder => _services.Store.BackupFolder;
     public string? VirusTotalKey => Optimizer.Core.Startup.Dpapi.Unprotect(_settings.VirusTotalKey);
-
-    /// <summary>
-    /// "Show passed checks" on the Overview: only its two lists change. The Tweaks page has its
-    /// own view for what does not apply (<see cref="TweakView.Everything"/>), so its list and view stay as they are.
-    /// </summary>
-    partial void OnShowPassedChanged(bool value) => RebuildFindings();
 
     partial void OnOnlyRecommendedChanged(bool value)
     {
@@ -598,25 +493,22 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     }
 
     /// <summary>
-    /// Score and counts only after a finished scan: during a scan the cards keep their layout but show "--". The quick
+    /// Score and counts only after a finished scan. The quick
     /// rescan after a change leaves the last result in place until the new one is there a moment later.
     /// </summary>
     public bool HasScore => Profile is not null && (!IsScanning || _state.IsRefresh);
 
     /// <summary>While a scan runs (and before the first): what the scan is doing, not an old or empty verdict.</summary>
     public string VerdictShown => HasScore ? Verdict : ScanFailed && !IsScanning ? Loc.Instance["Dash_VerdictFailed"] : Loc.Instance["Dash_VerdictPending"];
-    public string ReadinessShown => HasScore ? ReadinessLine : "";
-    public string? RecommendedLinkShown => HasScore ? RecommendedLinkText : null;
 
     private void NotifyScore()
     {
-        foreach (var name in new[] { nameof(HasScore), nameof(VerdictShown), nameof(ReadinessShown), nameof(RecommendedLinkShown) })
+        foreach (var name in new[] { nameof(HasScore), nameof(VerdictShown), nameof(ScanFailedNote), nameof(ShowsScanProgress), nameof(ShowsLists) })
             OnPropertyChanged(name);
+        UpdatePrimary();
     }
 
     partial void OnVerdictChanged(string value) => NotifyScore();
-    partial void OnReadinessLineChanged(string value) => NotifyScore();
-    partial void OnRecommendedLinkTextChanged(string? value) => NotifyScore();
     partial void OnProfileChanged(HardwareProfile? value)
     {
         NotifyScore();

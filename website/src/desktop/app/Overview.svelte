@@ -73,7 +73,7 @@
   const pop = (node: Element) => scale(node, { start: 0.4, duration: animated(420), easing: backOut });
   const unfold = (node: Element) => slide(node, { duration: animated(380), easing: cubicOut });
   const rise = (node: Element) => fly(node, { y: animated(8), duration: animated(320), easing: cubicOut });
-  const verdict = $derived(problems === 0 ? app.Dash_VerdictNone : problems === 1 ? app.Dash_VerdictOne : fill(app.Dash_VerdictMany, problems));
+  const verdict = $derived(problems === 0 ? app.Dash_VerdictNone : problems === 1 ? app.Dash_VerdictOne : fill(app.Dash_VerdictAll, problems));
 </script>
 
 <header class="head">

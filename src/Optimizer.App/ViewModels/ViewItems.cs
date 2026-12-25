@@ -209,8 +209,8 @@ public sealed record LogLine(string Time, string Text)
 }
 
 /// <summary>
-/// One line of the "Apply recommended" plan: what, why, and its impact. Lines of the plan can be unticked, so the user
-/// applies only what they agree with.
+/// One line of the checklist: what, why, and its impact. Lines can be unticked, so the user applies only what they agree
+/// with; a line the list leaves out has a button of its own.
 /// </summary>
 public sealed partial class RecommendationLine(string title, string reason, int impact, TweakDefinition? tweak = null, Action? selectionChanged = null) : ObservableObject
 {
@@ -228,7 +228,19 @@ public sealed partial class RecommendationLine(string title, string reason, int 
     partial void OnIsSelectedChanged(bool value) => selectionChanged?.Invoke();
 
     /// <summary>The catalog tweak the line's ignore button ignores; null = no button.</summary>
-    public string? IgnoreTweakId { get; set; }
+    public string? IgnoreTweakId { get; init; }
+
+    /// <summary>A line the checklist leaves out: the problem it solves, over why it is left out.</summary>
+    public string? Solves { get; init; }
+
+    /// <summary>A line the checklist leaves out, and nothing it needs first is missing: it has a button of its own.</summary>
+    public bool CanApply { get; init; }
+
+    /// <summary>What a screen reader adds to the check box: why the line is there and how much it does.</summary>
+    public string SpokenText => string.Join(" ", new[] { Solves, Reason, Rating > 0 ? ImpactText : null }.Where(p => !string.IsNullOrEmpty(p)).Select(p => p!.TrimEnd('.') + "."));
+
+    public string DetailsLabel => Loc.Instance.Format("Common_DetailsName", Title);
+    public string ApplyLabel => $"{Loc.Instance["Tweak_TurnOn"]}: {Title}";
 
     /// <summary>The ignore button's name with the line's title: a list of lines read "Ignore this setting" again and again.</summary>
     public string IgnoreLabel => Loc.Instance.Format("Rec_AgainstIgnoreName", Title);

@@ -42,7 +42,9 @@ public static class InfoTip
             button.Padding = new Thickness(4);
             button.VerticalAlignment = VerticalAlignment.Center;
             button.Icon = new SymbolIcon { Symbol = SymbolRegular.Info16 };
-            button.SetBinding(AutomationProperties.NameProperty, new Binding("[Info_More]") { Source = Loc.Instance, Mode = BindingMode.OneWay });
+            // A page can say what its button explains: two "More information" on one page do not tell them apart.
+            if (button.ReadLocalValue(AutomationProperties.NameProperty) == DependencyProperty.UnsetValue)
+                button.SetBinding(AutomationProperties.NameProperty, new Binding("[Info_More]") { Source = Loc.Instance, Mode = BindingMode.OneWay });
             var byHand = new ByHand(button, tip, () => tip.PlacementTarget = button);
             button.Click += (_, _) => byHand.Toggle(Window.GetWindow(button));
             button.MouseLeave += byHand.Close;

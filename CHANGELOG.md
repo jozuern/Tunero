@@ -63,6 +63,10 @@
 - **Share your result** from the Overview: a short text for a forum or chat, the whole report as a web page or Markdown, or a picture, also with your last benchmark. You see everything first; names, folders, serial numbers and device IDs are left out, and Tunero sends nothing.
 - **Save problem report** (Settings > Diagnostics): one file with what somebody needs to help you, without names. Copy log leaves them out too.
 - **Search understands questions** such as "game stutters", registry paths as guides write them, small typos and both languages' words. It also finds pages, your games, Windows' own settings and why something is left out, and shows the closest results when nothing matches.
+- **The Overview says what to do in one sentence:** how many things can be improved and how many of them Tunero does for you. Your own steps stand apart, each with its place, time and cost.
+- **After Review and apply** a card says what was solved, the readiness before and after, what waits for a restart and what was not applied; after the restart it says what works now.
+- **Since your last visit:** up to six changes on this PC, Windows updates included, each leading to its place.
+- **What's new** shows once after an update, and again under Settings > About.
 
 ### Changed
 
@@ -98,6 +102,7 @@
 - **Check for a new version at start** is on for new installations; you can turn it off in Settings. If you already use Tunero, your setting stays as it is.
 - **Services on Startup** have the same start type box as on Services & tasks.
 - **Before the Recycle Bin is emptied,** Tunero says how many pictures and videos in it would be gone for good.
+- **Overview:** the profile is chosen at the top, and the counts filter the results; screen readers hear why a row is listed, and the keyboard focus stays in place after a fix.
 
 ### Fixed
 

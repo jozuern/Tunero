@@ -52,7 +52,7 @@ public sealed class FindingRowTests
         Assert.StartsWith(line, row.Note, StringComparison.Ordinal);
         Assert.EndsWith(Loc.Instance["Details_TimeIsEstimate"], row.Note, StringComparison.Ordinal);
         Assert.Contains("BIOS", row.Note![line.Length..], StringComparison.Ordinal);
-        Assert.Contains(line, row.HelpText, StringComparison.Ordinal);
+        Assert.Contains(line, row.SpokenText, StringComparison.Ordinal);
     }
 
     /// <summary>Nothing to do, passed or not read: no line. "Tunero can do this" needs a Fix button or a page that does it.</summary>

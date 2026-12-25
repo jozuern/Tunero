@@ -31,6 +31,9 @@ public sealed partial class ReleaseCheck(HttpMessageHandler? handler = null) : I
     public const string LegacyRepository = "jozuern/PCOptimizer";
 
     public const string LatestReleaseUrl = "https://github.com/" + Repository + "/releases/latest";
+
+    /// <summary>The page of one release, with its notes.</summary>
+    public static string PageOf(Version version) => $"https://github.com/{Repository}/releases/tag/v{version.ToString(3)}";
     public const string DownloadUrlPrefix = "https://github.com/" + Repository + "/releases/download/";
     public const string LegacyDownloadUrlPrefix = "https://github.com/" + LegacyRepository + "/releases/download/";
     /// <summary>The exe of a release; its checksum and signature are "&lt;exe&gt;.sha256" and "&lt;exe&gt;.sig".</summary>

@@ -27,6 +27,7 @@
                 <StackPanel Margin="0,0,24,24">
                     <ui:TextBlock x:Name="BodyText" FontTypography="Body" TextWrapping="Wrap"
                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <ui:HyperlinkButton x:Name="MoreLink" Padding="0" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed" />
                     <v:NoteBar x:Name="WarningBar" Severity="Warning" IsClosable="False" IsOpen="False" Margin="0,16,0,0" />
                     <ui:TextBlock x:Name="DetailsText" FontTypography="Caption" TextWrapping="Wrap" Margin="0,16,0,0" Visibility="Collapsed"
                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />

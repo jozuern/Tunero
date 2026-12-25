@@ -9,10 +9,23 @@ namespace Optimizer.App.Services;
 /// <param name="FindingKey">The result the line is about (<see cref="FindingItemViewModel.KeyOf"/>): opened by the line, before a page.</param>
 /// <param name="Page">The page that shows more, when no result does.</param>
 /// <param name="IsWarning">Something got worse; the others are news.</param>
-internal sealed record VisitRow(string Text, string? FindingKey, Page? Page, bool IsWarning)
+public sealed record VisitRow(string Text, string? FindingKey, Page? Page, bool IsWarning)
 {
+    public Wpf.Ui.Controls.SymbolRegular Icon => StatusIcons.Symbol(IsWarning ? "Problem" : "Info");
+    public string BrushKey => IsWarning ? StatusIcons.BrushKey("Problem") : "TextFillColorSecondaryBrush";
+
     // What screen readers announce for this item in a list.
     public override string ToString() => Text;
+}
+
+/// <summary>What is different since a Windows update, counted: said as "since" the update, never as its work.</summary>
+/// <param name="Settings">Changes of Tunero that are no longer in place.</param>
+/// <param name="Apps">Removed apps that are installed again.</param>
+/// <param name="Startup">New programs at sign-in.</param>
+/// <param name="Kept">Changes of Tunero that are all still in place; 0: not checked, or some are not.</param>
+internal sealed record UpdateReport(int Settings, int Apps, int Startup, int Kept)
+{
+    public bool HasChanges => Settings + Apps + Startup > 0;
 }
 
 /// <summary>
@@ -32,11 +45,30 @@ internal static class VisitText
     /// <summary>The first <see cref="MaxRows"/> lines, the most important first.</summary>
     /// <param name="findings">The results of the current scan: the lines take their titles from them.</param>
     /// <param name="shown">False for a result the window does not show (ignored, or left out by the profile): no line points to it.</param>
-    public static IReadOnlyList<VisitRow> Rows(VisitComparison since, IReadOnlyList<Finding> findings, Func<Finding, bool> shown) =>
-        since.Lines.Select(l => Row(l, l.Finding is { } key ? findings.FirstOrDefault(f => ResultEntry.KeyOf(f) == key) : null, shown)).OfType<VisitRow>().Take(MaxRows).ToList();
+    /// <param name="update">What is different since the Windows update among the lines; it comes first when something is.</param>
+    public static IReadOnlyList<VisitRow> Rows(VisitComparison since, IReadOnlyList<Finding> findings, Func<Finding, bool> shown, UpdateReport? update = null) =>
+        since.Lines.OrderByDescending(l => l.Kind == VisitChange.Windows && update?.HasChanges == true)
+            .Select(l => Row(l, l.Finding is { } key ? findings.FirstOrDefault(f => ResultEntry.KeyOf(f) == key) : null, shown, update)).OfType<VisitRow>().Take(MaxRows).ToList();
 
-    private static VisitRow? Row(VisitLine l, Finding? finding, Func<Finding, bool> shown)
+    /// <summary>"Windows was updated from 26200.7171 to 26200.7309. Changed since then: settings 2, new startup entries 1."</summary>
+    private static VisitRow UpdateRow(VisitLine l, UpdateReport update)
     {
+        var t = Loc.Instance;
+        var text = t.Format("Since_WindowsUpdated", l.From, l.To);
+        var parts = new[] { (update.Settings, "Since_WindowsSettings"), (update.Apps, "Since_WindowsApps"), (update.Startup, "Since_WindowsStartup") }
+            .Where(p => p.Item1 > 0).Select(p => t.Format(p.Item2, p.Item1)).ToList();
+        if (parts.Count > 0) text += " " + t.Format("Since_WindowsChanged", string.Join(", ", parts));
+        else if (update.Kept > 0) text += " " + t.Format("Since_WindowsKept", update.Kept);
+        return new VisitRow(text, null, update.Settings > 0 ? Page.Changes : update.Apps > 0 ? Page.Debloat : update.Startup > 0 ? Page.Startup
+            : update.Kept > 0 ? Page.Changes : Page.Hardware, update.Settings > 0);
+    }
+
+    /// <summary>A newer build; Windows can be set back too, which is no update.</summary>
+    private static bool IsUpdate(VisitLine l) => Version.TryParse(l.From, out var from) && Version.TryParse(l.To, out var to) && to > from;
+
+    private static VisitRow? Row(VisitLine l, Finding? finding, Func<Finding, bool> shown, UpdateReport? update)
+    {
+        if (l.Kind == VisitChange.Windows && update is not null && IsUpdate(l)) return UpdateRow(l, update);
         var t = Loc.Instance;
         // A fact is worth its line even when the result it belongs to is hidden; it then opens a page.
         var visible = finding is not null && shown(finding) ? finding : null;

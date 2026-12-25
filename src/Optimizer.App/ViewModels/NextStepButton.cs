@@ -24,8 +24,11 @@ public sealed record StepFacts(Func<GuideProgram, ProgramStart?> FindProgram, bo
 /// <param name="Target">The address; empty for every other kind.</param>
 public sealed partial record NextStepButton(StepKind Kind, string? RowText, string? PaneText, string Target = "", Page? Page = null, int? Tab = null, ProgramStart? Program = null)
 {
-    /// <summary>What a screen reader says for the row's button, before the row's title.</summary>
+    /// <summary>What the step is called in full.</summary>
     public string Label => PaneText ?? RowText ?? "";
+
+    /// <summary>What a screen reader says for the row's button, before the row's title. Of a BIOS setting the row shows the steps, and only the details restart into it.</summary>
+    public string RowLabel => Kind == StepKind.Bios ? RowText ?? "" : Label;
 
     public static NextStepButton? For(Finding finding, CatalogData catalog, StepFacts facts)
     {

@@ -37,9 +37,9 @@ public sealed partial class MainViewModel
                 await TakeNextStepAsync(next);
                 break;
             case FindingItemViewModel { Fix: { } offered } clicked:
-                await Runner.InTurnAsync(() =>
+                await FromOverviewAsync(() => Runner.InTurnAsync(() =>
                     _state.Findings.FirstOrDefault(f => f.Key == clicked.Finding.Key) is { } now && FixFor(now) is { } fix && fix.Id == offered.Id
-                        ? Runner.ApplyAsync(fix) : NothingLeftToDo());
+                        ? Runner.ApplyAsync(fix) : NothingLeftToDo()));
                 break;
         }
     }
@@ -414,7 +414,7 @@ public sealed partial class MainViewModel
     {
         var away = _leftAt is { } left ? _system.Now() - left : TimeSpan.Zero;
         _leftAt = null;
-        if (away <= AwayBeforeRescan || _problems == 0 || SetupShown || IsScanning || !CanScan()) return;
+        if (away <= AwayBeforeRescan || Numbers.Problems.Count == 0 || SetupShown || IsScanning || !CanScan()) return;
         // The driver's own program and an uninstall are what the user may come back from: nothing of theirs from memory.
         _state.MarkStale(StaleParts.Outside | StaleParts.Programs);
         RescanAsync(afterChange: false).Forget("rescan after coming back");
@@ -423,13 +423,17 @@ public sealed partial class MainViewModel
     /// <summary>
     /// The quick rescan, then what came of it: the problems that are gone by name, behind the result the bar still shows,
     /// and for screen readers that text and the new verdict in one message. When nothing changed nothing more is said:
-    /// a second message cut off the first, where what still has to be done stands at the end.
+    /// a second message cut off the first, where what still has to be done stands at the end. The verdict alone (one
+    /// recommended change less) is said only where it stands: turning on ten tweaks would say it ten times.
     /// </summary>
     /// <param name="afterChange">The bar shows a change's result: it stays as long again and offers the way to Changes.</param>
     private async Task RescanAsync(bool afterChange)
     {
         var (result, severity, verdict) = (ResultOpen ? ResultText : null, ResultSeverity, Verdict);
         await _state.ScanAsync(reuseSlowParts: true);
+        // Without the new results the card still says what was applied.
+        if (ScanFailed && _before is not null) BuildResultCard();
+        if (afterChange && CardShows && !ResultOpen) OverviewWanted?.Invoke(this, OverviewPlace.Result);
         if (ScanFailed) return;
         // A full scan asked for meanwhile has said its own end.
         var solved = _state is { IsRefresh: true, Solved: { Count: > 0 } gone }
@@ -438,9 +442,10 @@ public sealed partial class MainViewModel
         // not opened again for the old one.
         if (ResultOpen && ResultText != result) return;
         var shown = string.Join(" ", new[] { ResultOpen ? result : null, solved }.OfType<string>());
-        var changed = _state.IsRefresh && (solved is not null || Verdict != verdict);
+        var changed = _state.IsRefresh && (solved is not null || Verdict != verdict && CurrentPage == Page.Overview);
         // The offer of a new version keeps its button: a text shown now would take it away.
-        if (shown.Length > 0 && !ResultShowsUpdate && (afterChange || solved is not null))
+        // The result card above the lists names what is solved.
+        if (shown.Length > 0 && !ResultShowsUpdate && (afterChange || solved is not null) && !(CardShows && !ResultOpen))
         {
             var showsChanges = ResultOpen && (afterChange || ResultShowsChanges);
             var style = ResultOpen ? severity : InfoBarSeverity.Success;
@@ -496,7 +501,8 @@ public sealed partial class MainViewModel
         if (askForRun) _interrupted = cutOff;
         BuildChanges();
         BuildBanners();
-        ShowMadeByApp();
+        BuildTiles();
+        BuildSince();
         Changes.History.Reread();
     }
 

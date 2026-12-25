@@ -20,9 +20,7 @@ public sealed class FindingItemViewModel : InspectorItem
         Fix = fix;
         var labels = Labels.Current;
         var page = DocStore.GetOrEnglish(finding.Id, lang);
-        var title = page is null ? finding.Id : DocStore.Title(page, finding);
-        var subject = finding.Subject is { } own ? labels.Value(lang, own) : null;
-        Title = subject is { Length: > 0 } s && !title.Contains(s, StringComparison.OrdinalIgnoreCase) ? $"{title}: {s}" : title;
+        Title = TitleOf(finding, lang);
         Summary = page is null ? "" : DateText.Regional(DocStore.Summary(page, finding, goal));
         var heading = Title;
         // A result that is only worth a look has the button when it brings its own fix: its page tells the user to press it.
@@ -32,8 +30,10 @@ public sealed class FindingItemViewModel : InspectorItem
         DocumentKey = $"{KeyOf(finding)}|{goal}|{hasFix}";
         MarkdownFactory = () => page is null ? $"# {finding.Id}\n\n{Loc.Instance["Details_NoPage"]}"
             : $"# {heading}\n\n" + DateText.Regional(DocStore.RenderFinding(page, finding, labels, goal, hasFix));
-        StatusText = labels.Get(lang, $"status.{finding.Status}");
-        Status = finding.Status.ToString();
+        // A fact with nothing to do counts as passed, and its row says so: "worth a look" stood in the list of passed checks.
+        var status = CheckResults.Of(finding, CatalogData.Current.Guide) == CheckResult.Passed ? FindingStatus.Ok : finding.Status;
+        StatusText = labels.Get(lang, $"status.{status}");
+        Status = status.ToString();
         // Outside the gaming profiles a result has one effect, the profile's goal: "Affects: everyday use" on every row said
         // nothing per row (as on the tweak rows). The rating mark's tooltip names the goal.
         IReadOnlyList<string> effects = goal == DocStore.DefaultGoal ? finding.Effects : [];
@@ -65,7 +65,7 @@ public sealed class FindingItemViewModel : InspectorItem
             NextStep = next;
             ActionText = next.PaneText;
             RowActionText = next.RowText;
-            RowActionLabel = $"{next.Label}: {Title}";
+            RowActionLabel = $"{next.RowLabel}: {Title}";
         }
         // "Tunero can do this" only where it can: with a Fix button on the row, or on a page of the app the guide names.
         if (CatalogData.Current.Guide.For(finding) is { } guide && (guide.Who != FixPlace.Tunero || hasFix || guide.Next?.Page is not null))
@@ -73,6 +73,14 @@ public sealed class FindingItemViewModel : InspectorItem
             EffortText = FindingGuide.Line(guide, labels, lang);
             Note = string.Join(" ", new[] { EffortText, FindingGuide.RiskLine(guide, labels, lang), Loc.Instance["Details_TimeIsEstimate"] }.Where(x => x.Length > 0));
         }
+    }
+
+    /// <summary>The title of a result with what it is about: "Display refresh rate below its maximum: DELL S2721DGF".</summary>
+    internal static string TitleOf(Finding finding, string lang)
+    {
+        var title = DocStore.GetOrEnglish(finding.Id, lang) is { } page ? DocStore.Title(page, finding) : finding.Id;
+        var subject = finding.Subject is { } own ? Labels.Current.Value(lang, own) : null;
+        return subject is { Length: > 0 } s && !title.Contains(s, StringComparison.OrdinalIgnoreCase) ? $"{title}: {s}" : title;
     }
 
     /// <summary>
@@ -123,8 +131,7 @@ public sealed class FindingItemViewModel : InspectorItem
     /// <summary>"Shown again: it got worse since you ignored it on December 3": why an ignored result is back; null otherwise.</summary>
     public string? ShownAgainText { get; init; }
 
-    /// <summary>What a screen reader adds to the row's title: the grey line, the line about the fix, and why an ignored result is back.</summary>
-    public string HelpText => new[] { EffortText, ShownAgainText }.OfType<string>().Aggregate(MetaText, (text, more) => $"{text.TrimEnd('.')}. {more}");
+    public override string SpokenText => Sentences(MetaText, ImpactText, Summary, EffortText, ShownAgainText);
 
     /// <summary>Listed under "Ignored": the details pane offers Stop ignoring instead.</summary>
     public bool IsIgnored { get; init; }

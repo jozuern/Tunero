@@ -1,0 +1,42 @@
+{
+  "_comment": "What is new for the user, shown once on the Overview after an update and under Settings, About. One entry per minor version (2.0, 2.1), at most five lines, the most important first, in plain words: what somebody notices, not what was built. page: the page a line opens (a name of the Page enum). A test wants an entry as soon as the project's version reaches a new minor version.",
+  "versions": [
+    {
+      "version": "2.0",
+      "lines": [
+        {
+          "text": {
+            "en": "The Overview says in one sentence what can be improved: what Tunero can do now, and what you do yourself, step by step.",
+            "de": "Die Übersicht sagt in einem Satz, was sich verbessern lässt: was Tunero jetzt erledigen kann und was du selbst Schritt für Schritt änderst."
+          }
+        },
+        {
+          "text": {
+            "en": "Some pages have moved: the results of “Manual checks” are on the Overview, the NVIDIA settings on Games and the DNS servers on Tools under Network.",
+            "de": "Einige Seiten sind umgezogen: Die Ergebnisse von „Manuelle Prüfungen“ stehen auf der Übersicht, die NVIDIA-Einstellungen unter Spiele und die DNS-Server unter Tools im Tab Netzwerk."
+          }
+        },
+        {
+          "text": {
+            "en": "Performance has the benchmark, the live readings and the throttle check in one place.",
+            "de": "Unter Leistung findest du Benchmark, Live-Messwerte und Throttling-Test an einem Ort."
+          },
+          "page": "Performance"
+        },
+        {
+          "text": {
+            "en": "Changes shows everything Tunero did and helps you find the change behind a problem.",
+            "de": "Unter Änderungen siehst du alles, was Tunero getan hat, und findest heraus, welche Änderung ein Problem auslöst."
+          },
+          "page": "Changes"
+        },
+        {
+          "text": {
+            "en": "When you come back, the Overview lists what has changed on this PC since your last visit.",
+            "de": "Wenn du wiederkommst, zeigt die Übersicht, was sich seit deinem letzten Besuch an diesem PC geändert hat."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -61,6 +61,15 @@ public sealed class AppSettings
     /// </summary>
     public bool MovedPagesSeen { get; set; }
 
+    /// <summary>
+    /// The version whose news ("What's new") the Overview has shown until they were closed, as "2.0". A newcomer's settings
+    /// file starts with the running one (<see cref="ForNewFile"/>): everything is new to them.
+    /// </summary>
+    public string? NewsSeenFor { get; set; }
+
+    /// <summary>Ids of the changes that waited for a restart when the last scan ended: the first scan after it says that they work now.</summary>
+    public List<string> AwaitingRestart { get; set; } = [];
+
     /// <summary>Scan results the user ignores (<see cref="Optimizer.Core.Findings.IgnoredResults.Key"/>): left out of the lists, the score and the facts.</summary>
     public List<string> IgnoredFindings { get; set; } = [];
 
@@ -132,9 +141,9 @@ public sealed class AppSettings
 
     /// <summary>
     /// The settings of a first start: as the initializers say, but with the check for a new version at start, with the simpler
-    /// view of the lists and without the note on moved pages.
+    /// view of the lists and without the notes on moved pages and on what is new.
     /// </summary>
-    internal static AppSettings ForNewFile() => new() { CheckForUpdates = true, TechnicalDetails = false, MovedPagesSeen = true };
+    internal static AppSettings ForNewFile() => new() { CheckForUpdates = true, TechnicalDetails = false, MovedPagesSeen = true, NewsSeenFor = Optimizer.Core.Platform.AppInfo.Minor };
 
     public void Save()
     {

@@ -220,6 +220,9 @@ public sealed class AppServices
     }
 }
 
+/// <summary>A place to read more, on a question that stays open.</summary>
+public sealed record DialogLink(string Text, Action Open);
+
 /// <summary>Dialogs the view model needs; implemented by the views.</summary>
 public interface IDialogs
 {
@@ -244,9 +247,10 @@ public interface IDialogs
     /// <summary>
     /// Generic question; returns true when the primary button was chosen. Cancel has the focus when it opens, since many
     /// of these questions remove something; <paramref name="focusPrimary"/> gives it to the primary button instead, for a
-    /// question that only goes on with what the user started (an update), so Enter takes it.
+    /// question that only goes on with what the user started (an update), so Enter takes it. <paramref name="link"/>: a
+    /// place to read more before the answer; the question stays open.
     /// </summary>
-    bool Ask(string title, string text, string primary, bool focusPrimary = false);
+    bool Ask(string title, string text, string primary, bool focusPrimary = false, DialogLink? link = null);
 
     /// <summary>The report window: shows the content, then copies or saves it. Returns when it is closed.</summary>
     void ShowReport(ViewModels.ReportViewModel report);

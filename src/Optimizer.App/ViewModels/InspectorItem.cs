@@ -18,6 +18,15 @@ public abstract class InspectorItem : ObservableObject
     /// </summary>
     public string DetailsName => Optimizer.App.Services.Loc.Instance.Format("Card_DetailsName", Title);
     public string Summary { get; protected init; } = "";
+
+    /// <summary>
+    /// What a screen reader adds to the row's name: everything the row shows beside its title, the state and the reason
+    /// first. A card only said "Off. Affects: Latency", and why it is there stood in text the Tab key never reaches.
+    /// </summary>
+    public virtual string SpokenText => MetaText;
+
+    /// <summary>The parts that have something to say, each a sentence of its own.</summary>
+    protected static string Sentences(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.TrimEnd('.', ' ') + "."));
     private string? _markdown;
     private Func<string>? _markdownFactory;
 

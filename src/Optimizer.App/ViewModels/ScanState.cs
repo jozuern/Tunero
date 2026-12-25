@@ -41,13 +41,13 @@ internal enum ScanUpdate
 /// <summary>Where a check's result shows after the last scan (<see cref="ScanState.PlaceOf"/>), for the search.</summary>
 internal enum FindingPlace
 {
-    /// <summary>In a list whatever "Show passed checks" says: a problem, a note, an unknown result, or the game access card.</summary>
+    /// <summary>In a list as long as nothing is filtered: a problem, a note, an unknown result, or the game access card.</summary>
     Listed,
 
     /// <summary>Under "Ignored results" on the Overview.</summary>
     Ignored,
 
-    /// <summary>Passed (or not for this hardware): listed only with "Show passed checks".</summary>
+    /// <summary>Passed (or not for this hardware): listed only when the user picks "Passed" over the results.</summary>
     Passed,
 
     /// <summary>The scan has a result, but the active profile does not show the check.</summary>
@@ -62,7 +62,7 @@ internal sealed record WindowsUpdateNotice(string Last, string Current, int Back
 
 /// <summary>
 /// The window's scan and plan state without WPF: the last scan's hardware profile, findings and tweak states, the
-/// profile in use and the plan "Apply recommended" applies, the changes Windows reset, and the logic around them (one
+/// profile in use and the plan the Overview's checklist applies, the changes Windows reset, and the logic around them (one
 /// scan at a time, the background CPU sample merged after the page is ready, the profile choice after a scan, ignored
 /// results and recommendations). <see cref="MainViewModel"/> keeps the text, the observable properties and the rows and
 /// builds them again on <see cref="Updated"/>.
@@ -177,8 +177,8 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// <summary>The ids of the tweaks whose recommendation the user ignores.</summary>
     public IReadOnlySet<string> IgnoredTweakIds() => settings.IgnoredTweaks.ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>Passed, or not for this hardware: the finding lists show it only with "Show passed checks".</summary>
-    public static bool IsPassed(Finding f) => f.Status is FindingStatus.Ok or FindingStatus.Unsupported;
+    /// <summary>Passed, or not for this hardware: the finding lists leave it out (<see cref="CheckResults"/>).</summary>
+    public static bool IsPassed(Finding f) => f.Kind != FindingKind.GameAccess && CheckResults.Of(f, CatalogData.Current.Guide) is null or CheckResult.Passed;
 
     /// <summary>
     /// Where the result of check <paramref name="id"/> shows: the search opens it there. A check with several results (one

@@ -109,8 +109,14 @@ public sealed partial class MainViewModel
         var (games, others) = AllRows();
         SelectedItem = FindRow(key, CurrentPage == Page.Games, games, others) ?? HiddenByProfile(_state, f => FindingItemViewModel.KeyOf(f) == key)
             ?? (keepExpert && HiddenExpertTweak(_state.Profiled, key, ExpertMode) is { } p ? PaneRow(p) : (InspectorItem?)null)
-            ?? (CurrentPage == Page.Changes ? ChangeRowOf(key) : null);
+            ?? (CurrentPage == Page.Changes ? ChangeRowOf(key) : null)
+            ?? PassedRowOf(key);
     }
+
+    /// <summary>A passed check has no row, and a bar or the search opened it in the pane alone: it stays open while it passes.</summary>
+    private FindingItemViewModel? PassedRowOf(string key) =>
+        SelectedItem is FindingItemViewModel open && open.Key == key && ScanState.IsPassed(open.Finding)
+            && _state.ProfiledFindings.FirstOrDefault(f => FindingItemViewModel.KeyOf(f) == key) is { } finding ? ResultRow(finding) : null;
 
     /// <summary>The Changes page opens every change in the pane, also one that no list of the scan has: it stays open while its row is there.</summary>
     private InspectorItem? ChangeRowOf(string key) =>
@@ -124,7 +130,7 @@ public sealed partial class MainViewModel
     /// </summary>
     private (IEnumerable<InspectorItem?> Games, IEnumerable<InspectorItem?> Others) AllRows()
     {
-        var others = Findings.Cast<InspectorItem?>().Concat(AdvisorItems).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess).Concat(Network.DnsOptions);
+        var others = Findings.Cast<InspectorItem?>().Concat(Filtered).Concat(IgnoredItems).Concat(Tweaks).Append(GameAccess).Concat(Network.DnsOptions);
         return (Games.DeviceTweaks.Cast<InspectorItem?>().Concat(Games.GpuTweaks),
             CurrentPage == Page.Health ? Health.AllRows.Concat(others) : others.Concat(Health.AllRows));
     }
@@ -150,14 +156,15 @@ public sealed partial class MainViewModel
     private TweakItemViewModel PaneRow(ProfiledTweak p) =>
         new(p.Status, Loc.Instance.Language, _services.Engine, this, profiled: p, profile: _state.Usage) { OffersIgnore = OffersIgnore(p, PlanTweakIds()) };
 
-    /// <summary>The two lists of the Overview, the score and the counts.</summary>
+    /// <summary>The results of the Overview, the score and the counts.</summary>
     private void BuildFindingLists()
     {
         var lang = Loc.Instance.Language;
         _stepFacts = NewStepFacts();
-        Fill(Findings, _state.ProfiledFindings.Where(f => f.Kind is FindingKind.Finding or FindingKind.Protection), lang);
-        Fill(AdvisorItems, _state.ProfiledFindings.Where(f => f.Kind == FindingKind.Advisor), lang);
-        OnPropertyChanged(nameof(FindingsEmpty));
+        CountResults();
+        FillFindings();
+        BuildGroups();
+        OnPropertyChanged(nameof(ShowsLists));
         var access = _state.ProfiledFindings.FirstOrDefault(f => f.Kind == FindingKind.GameAccess);
         GameAccess = access is null ? null : new FindingItemViewModel(access, lang, null, _state.Usage.Goal, _stepFacts);
         BuildIgnored(lang);
@@ -165,29 +172,8 @@ public sealed partial class MainViewModel
         BuildSymptoms();
         var hidden = ProfileView.HiddenProblems(_state.Usage, IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()));
         HiddenFindingsText = hidden > 0 ? Loc.Instance.Format("Findings_HiddenByProfile", hidden) : null;
-        BuildAdvisorSummary();
-
-        // The score counts what matters for the profile, weighted by the profile's impact.
-        Score = ReadinessScore.Compute(_state.ProfiledFindings);
-        // The verdict counts the problems of both lists under it; it is set once the recommendations are known
-        // (UpdateVerdict). The line under it says what the score counts.
-        _problems = _state.ProfiledFindings.Count(f => f.IsProblem && f.Kind != FindingKind.GameAccess);
-        // The rating marks explained in words under each list, for the goal the marks rate (the tooltips say it per row).
-        var legend = Loc.Instance.Format("Impact_LegendGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"));
-        FindingsLegend = Findings.Any(f => f.Rating is not null) ? legend : null;
-        AdvisorLegend = AdvisorItems.Any(f => f.Rating is not null) ? legend : null;
-        // What the score counts, behind the info button after it, and the legend of the rated rows under it there too
-        ScoreHint = Loc.Instance.Format("Dash_ScoreHintGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"))
-            + (FindingsLegend is { } rated ? Environment.NewLine + Environment.NewLine + rated : "");
-        // Checks that could not be answered are named: "100 of 100" next to a "?" card needs the count to make sense.
-        var passedChecks = _state.ProfiledFindings.Count(f => f.Status == FindingStatus.Ok);
-        var unknownChecks = _state.ProfiledFindings.Count(f => f.Status == FindingStatus.Unknown);
-        // Settings that work against the profile (listed below with a warning) are no problems the scan found and do not
-        // lower the score: next to them, "100 of 100" says so instead of reading as "nothing to worry about".
-        var against = _state.Profiled.Any(p => p.Flagged);
-        ReadinessLine = Loc.Instance.Format(ReadinessKey(against, unknownChecks > 0), ProfileName(_state.Usage), Score, passedChecks, unknownChecks);
-        // The navigation shows how many problems wait on the Overview.
-        OverviewBadge = _problems > 0 ? _problems.ToString() : null;
+        BuildSince();
+        BuildNews();
         ShowLastScan();
         if (Profile is not null) Headline = HeadlineText(Profile);
     }
@@ -200,39 +186,18 @@ public sealed partial class MainViewModel
         string.Join(", ", new[] { profile.Cpu?.ShortName, (profile.Gpus?.FirstOrDefault(g => g.Kind == GpuKind.Discrete) ?? profile.Gpus?.FirstOrDefault())?.ShortName,
             $"Windows 11 {profile.Os.DisplayVersion}" }.Where(x => !string.IsNullOrEmpty(x)));
 
-    /// <summary>The link under the readiness line counts every change the one-click list holds, ticked or not; none, no link.</summary>
-    internal static string? RecommendedLink(int count) => count > 0 ? Loc.Instance.Format("Dash_RecommendedLink", count) : null;
-
-    /// <summary>The resource key of the line under the score: it names settings against the profile and unanswered checks.</summary>
-    internal static string ReadinessKey(bool against, bool unknown) => (against, unknown) switch
+    /// <summary>Every result that needs a look, one row each: the problems, the notes and what could not be read, in the order of the counts.</summary>
+    private void FillFindings()
     {
-        (true, true) => "Dash_ReadinessAgainstUnknown",
-        (true, false) => "Dash_ReadinessAgainst",
-        (false, true) => "Dash_ReadinessUnknown",
-        _ => "Dash_Readiness",
-    };
-
-    private void Fill(ObservableCollection<FindingItemViewModel> target, IEnumerable<Finding> source, string lang)
-    {
-        target.Clear();
-        // Problems first, then notes, then what could not be checked and passed checks (stable within each).
-        static int Rank(FindingStatus s) => s switch
-        {
-            FindingStatus.Problem => 0,
-            FindingStatus.Info => 1,
-            FindingStatus.Unknown => 2,
-            FindingStatus.Ok => 3,
-            _ => 4,
-        };
-        var rows = source.Where(f => ShowPassed || !ScanState.IsPassed(f)).OrderBy(f => Rank(f.Status))
-            .Select(f => new FindingItemViewModel(f, lang, FixFor(f), _state.Usage.Goal, _stepFacts) { ShownAgainText = ShownAgain(f) }).ToList();
+        Findings.Clear();
+        var rows = Numbers.Problems.Concat(Numbers.Notes).Concat(Numbers.Unread).Select(ResultRow).ToList();
         // The button's place is kept on every row of a list that has one, so the rating marks stand in one column;
         // in a list without any, the marks move to the chevron at the card's end.
         var reserve = rows.Any(r => r.HasRowAction);
         foreach (var row in rows)
         {
             row.ReservesActionColumn = reserve;
-            target.Add(row);
+            Findings.Add(row);
         }
     }
 
@@ -459,16 +424,6 @@ public sealed partial class MainViewModel
         TweaksSummary = parts.Count == 0 ? total : $"{total}: {string.Join(", ", parts)}";
     }
 
-    /// <summary>The captions of the Overview's cards to Cleanup and Startup: the system drive's free space.</summary>
-    private void BuildSpaceCards()
-    {
-        var system = Profile?.Storage?.Volumes.FirstOrDefault(v => v.IsSystem && v.SizeBytes > 0);
-        CleanupCardText = system is null ? Loc.Instance["Dash_CardCleanupPlain"]
-            : Loc.Instance.Format("Dash_CardCleanup", system.Root.TrimEnd('\\'), CleanupViewModel.Size(system.FreeBytes), CleanupViewModel.Size(system.SizeBytes));
-        // No count: the scan's (enabled programs of other publishers) matches none of the Startup page's numbers.
-        StartupCardText = Loc.Instance["Dash_CardStartupPlain"];
-    }
-
     /// <summary>The tweaks of the Overview's plan, fixes and what it leaves out included.</summary>
     private HashSet<string> PlanTweakIds() => _state.Plan.Items.Concat(_state.Plan.Excluded).Select(i => i.Tweak.Id).ToHashSet(StringComparer.Ordinal);
 
@@ -650,40 +605,43 @@ public sealed partial class MainViewModel
             .ToList();
     }
 
-    /// <summary>The button counts the ticked lines of the plan.</summary>
-    private void UpdateRecommendedButton() =>
-        RecommendedButtonText = Loc.Instance.Format("Rec_Button", Recommendations.Count(r => r.IsSelected));
-
     private void BuildRecommendations()
     {
-        BuildSpaceCards();
+        BuildTiles();
         var lang = Loc.Instance.Language;
+        string Titles(IEnumerable<Finding> findings) => string.Join("; ", findings.Select(f => FindingItemViewModel.TitleOf(f, lang)));
         string Reason(RecommendedItem i) =>
-            i.FixesFinding is { } f ? Loc.Instance.Format("Rec_Fixes", new FindingItemViewModel(f, lang).Title)
+            Numbers.SolvedBy(i) is { Count: > 0 } solved ? Loc.Instance.Format("Rec_Fixes", Titles(solved))
             : i.ReasonKey is { } k ? Labels.Current.Get(lang, k) : Loc.Instance["Rec_Matches"];
         string Excluded(RecommendedItem i) =>
             i.Blocked is { } b ? ChangeRunner.BlockText(b, lang)
             : i.Tweak.EffectiveRisk == Risk.Expert ? Labels.Current.Get(lang, "risk.Expert")
             : i.Tweak.AntiCheatSensitive ? Labels.Current.Get(lang, "badge.antiCheat")
             : Labels.Current.Get(lang, $"reversibility.{i.Tweak.Reversibility}");
+        _solvedByLine.Clear();
         // The eye ignores the line's tweak only, a fix's too: the problem it fixes stays listed and counted (its details can
         // ignore it). A fix built for this PC has no button: it is no catalog tweak the Tweaks page could list again.
-        RecommendationLine WithIgnore(RecommendationLine line, RecommendedItem i)
+        RecommendationLine Line(RecommendedItem i, string reason, bool alone)
         {
-            if (_state.Profiled.Any(p => p.Tweak.Id == i.Tweak.Id)) line.IgnoreTweakId = i.Tweak.Id;
+            var solved = Numbers.SolvedBy(i);
+            var line = new RecommendationLine(Runner.Title(i.Tweak), reason, i.Impact, i.Tweak, alone ? null : UpdatePrimary)
+            {
+                Solves = alone && solved.Count > 0 ? Loc.Instance.Format("Rec_Fixes", Titles(solved)) : null,
+                CanApply = alone && i.Blocked is null,
+                IgnoreTweakId = _state.Profiled.Any(p => p.Tweak.Id == i.Tweak.Id) ? i.Tweak.Id : null,
+            };
+            if (solved.Count > 0) _solvedByLine[line] = solved[0];
             return line;
         }
-        ShowPlan(Recommendations, _state.Plan.Items.Select(i => WithIgnore(new RecommendationLine(Runner.Title(i.Tweak), Reason(i), i.Impact, i.Tweak, UpdateRecommendedButton), i)).ToList());
+        ShowPlan(Recommendations, _state.Plan.Items.Select(i => Line(i, Reason(i), alone: false)).ToList());
         RecommendationsExcluded.Clear();
-        foreach (var i in _state.Plan.Excluded)
-            RecommendationsExcluded.Add(WithIgnore(new RecommendationLine(Runner.Title(i.Tweak), Excluded(i), i.Impact, i.Tweak), i));
+        foreach (var i in _state.Plan.Excluded) RecommendationsExcluded.Add(Line(i, Excluded(i), alone: true));
+        // A fix that sets back what somebody may have set on purpose: no part of the plan, and nothing the user does by hand.
+        foreach (var f in Numbers.FixedAlone)
+            if (FixFor(f) is { } fix) RecommendationsExcluded.Add(Line(new RecommendedItem(fix, null, f, f.Impact ?? 0), Loc.Instance["Rec_LookFirst"], alone: true));
         UpdateIgnoredTweaksText();
-        HasRecommendations = _state.Plan.Items.Count > 0;
-        RecommendedLinkText = RecommendedLink(_state.Plan.Items.Count);
-        UpdateRecommendedButton();
-        RecommendationsLegend = FindingsLegend is null && HasRecommendations
-            ? Loc.Instance.Format("Impact_LegendGoal", Labels.Current.Get(lang, $"effect.{_state.Usage.Goal}"))
-            : null;
+        HasRecommendations = Recommendations.Count > 0;
+        HasChecklist = HasRecommendations || RecommendationsExcluded.Count > 0;
         RecommendationsIntro = Loc.Instance.Format("Rec_IntroProfile", ProfileName(_state.Usage));
 
         // Changes on this PC that lower the profile's goal (for example a battery drain in the Battery profile).
@@ -691,23 +649,15 @@ public sealed partial class MainViewModel
         foreach (var p in _state.Profiled.Where(p => p.Flagged).OrderBy(p => p.Impact))
             AgainstProfile.Add(new AgainstLine(p.Tweak.Id, Runner.Title(p.Tweak), p.ReasonKey is { } k ? Labels.Current.Get(lang, k) : "", p.Status.HasBackup));
         HasAgainst = AgainstProfile.Count > 0;
-        AgainstFirst = HasAgainst && _problems == 0;
-        // Nothing to apply in one click, but fixes that need something first: say so instead of "nothing to recommend".
-        // Nothing at all to do: say the PC is set up well, unless a problem, a missing part for anti-cheats (Game access)
-        // or a setting against the profile is listed.
-        var accessGap = GameAccess?.Finding.Status is FindingStatus.Problem or FindingStatus.Info ? 1 : 0;
-        var emptyKey = RecommendationsEmptyKey(_state.Plan.Excluded.Count, AgainstProfile.Count, _problems + accessGap);
-        RecommendationsEmptyText = emptyKey == "Rec_AllSet" ? Loc.Instance.Format(emptyKey, ProfileName(_state.Usage)) : Loc.Instance[emptyKey];
-        ShowMadeByApp();
         AgainstTitle = Loc.Instance.Format("Rec_AgainstTitle", ProfileName(_state.Usage));
         AgainstHint = AgainstHintText(AgainstProfile);
-        // After the lines against the profile: the verdict names them when no problem is found.
-        UpdateVerdict();
+        BuildVerdict();
+        BuildResultCard();
     }
 
     /// <summary>
     /// The plan's lines anew, with the ticks the user took away: a rebuild (a switch on the page, the background CPU
-    /// sample) ticked them again, and Apply recommended then included what was left out.
+    /// sample) ticked them again, and the button then applied what was left out.
     /// </summary>
     internal static void ShowPlan(ICollection<RecommendationLine> shown, IReadOnlyList<RecommendationLine> lines)
     {
@@ -719,17 +669,6 @@ public sealed partial class MainViewModel
             shown.Add(line);
         }
     }
-
-    /// <summary>
-    /// How many changes Tunero made, from the backups read in the background (<see cref="RefreshChangesStateAsync"/>, which
-    /// also calls this: the count is newer than the last rebuild).
-    /// </summary>
-    private void ShowMadeByApp() => RecommendationsAppliedText = _backups.Count switch
-    {
-        0 => null,
-        1 => Loc.Instance["Rec_AppliedOne"],
-        var count => Loc.Instance.Format("Rec_Applied", count),
-    };
 
     /// <summary>
     /// The hint over the works-against lines. "In effect", not "on": a line can name a protection that is off. A button is
@@ -981,7 +920,7 @@ public sealed partial class MainViewModel
         if (!_settings.IntroSeen)
             shown.Add(new Banner(Loc.Instance["Intro_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissIntroCommand, ActionIcon = SymbolRegular.Checkmark20 });
         // After an update from 1.x: which pages moved, until the user closes it. Whoever has not read the first note yet reads that first.
-        else if (!_settings.MovedPagesSeen)
+        else if (!_settings.MovedPagesSeen && News is null)
             shown.Add(new Banner(Loc.Instance["Moved_Text"], false) { ActionText = Loc.Instance["Intro_Dismiss"], Action = DismissMovedPagesCommand, ActionIcon = SymbolRegular.Checkmark20 });
         // A run that was cut off and a search that waits for an answer: both left the PC in between.
         foreach (var banner in Changes.Banners()) shown.Add(banner);
@@ -1001,7 +940,7 @@ public sealed partial class MainViewModel
             var text = update is not null ? Loc.Instance.Format("Drift_BannerUpdate", update.Current, DriftNames(reset)) : Loc.Instance.Format("Drift_BannerOther", DriftNames(reset));
             shown.Add(new Banner(text, true) { ActionText = Loc.Instance["Drift_ApplyAgain"], Action = ReapplyDriftCommand });
         }
-        else if (_state.UpdateNotice is { } notice)
+        else if (_state.UpdateNotice is { } notice && !SinceNamesUpdate)
         {
             shown.Add(new Banner(Loc.Instance.Format("WinUpdated_AllGood", notice.Last, notice.Current, notice.Backups), false));
         }
@@ -1011,7 +950,8 @@ public sealed partial class MainViewModel
                 : new Banner(UpdateStatus!, false) { ActionText = Loc.Instance["Update_Open"], Action = OpenReleasePageCommand, ActionIcon = SymbolRegular.Open20 });
         if (_state.ProfileAutoSet) shown.Add(new Banner(Loc.Instance.Format("Profile_AutoSet", ProfileName(_state.Usage)), false));
         var pending = _state.TweakStates.Concat(_state.DeviceStates).Count(s => s.State is TweakState.PendingRestart or TweakState.UndoPendingRestart);
-        if (pending > 0)
+        // The result card says it with the button, until it is closed.
+        if (pending > (ResultCard?.Restart ?? 0))
             shown.Add(new Banner(Loc.Instance.Format("Banner_Restart", pending), true) { ActionText = Loc.Instance["Restart_Now"], Action = RestartWindowsCommand, ActionIcon = SymbolRegular.ArrowClockwise20 });
         if (Runner.WaitForSignIn > 0) shown.Add(new Banner(Loc.Instance.Format("Banner_SignOut", Runner.WaitForSignIn), true));
         var os = Profile!.Os;

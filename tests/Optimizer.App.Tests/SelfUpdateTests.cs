@@ -143,6 +143,11 @@ public sealed class SelfUpdateTests : IDisposable
         await update.UpdateNowAsync();
 
         Assert.Single(_dialogs.Asked);
+        // Before the answer: what the new version brings, on its own page.
+        var link = Assert.Single(_dialogs.AskedLinks)!;
+        Assert.Contains("9.0.0", link.Text, StringComparison.Ordinal);
+        link.Open();
+        Assert.Equal(["https://github.com/jozuern/Tunero/releases/tag/v9.0.0"], _shell.Links);
         Assert.Equal(NewExe, File.ReadAllBytes(_exe));
         Assert.Equal("the running exe", File.ReadAllText(_exe + ".old"));
         Assert.True(File.Exists(Path.Combine(_updates, "Tunero-9.0.0.exe")));

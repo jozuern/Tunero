@@ -46,6 +46,7 @@ public sealed class CatalogData
     public required SymptomCatalog Symptoms { get; init; }
     public required WindowsSettingCatalog WindowsSettings { get; init; }
     public required StartupProgramCatalog StartupPrograms { get; init; }
+    public required NewsCatalog News { get; init; }
     public required Media.MediaImageCatalog MediaImages { get; init; }
     public required Media.MediaPresetCatalog MediaPresets { get; init; }
 
@@ -86,6 +87,7 @@ public sealed class CatalogData
         Symptoms = Read<SymptomCatalog>("symptoms.json"),
         WindowsSettings = Read<WindowsSettingCatalog>("windowssettings.json"),
         StartupPrograms = Read<StartupProgramCatalog>("startupapps.json"),
+        News = Read<NewsCatalog>("news.json"),
         MediaImages = Read<Media.MediaImageCatalog>("mediaimages.json"),
         MediaPresets = Read<Media.MediaPresetCatalog>("mediapresets.json"),
     };

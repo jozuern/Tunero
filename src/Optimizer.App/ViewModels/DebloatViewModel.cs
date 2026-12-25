@@ -348,6 +348,9 @@ public sealed partial class DebloatViewModel(IPageHost owner, AppServices servic
 
     private IReadOnlyList<string> _cameBack = [];
 
+    /// <summary>The removed apps that are installed again; empty until the page was read.</summary>
+    public IReadOnlyList<string> CameBack => _cameBack;
+
     /// <summary>The user installed the apps again on purpose (for example with the Store link): stop the notice for them.</summary>
     [RelayCommand]
     private async Task DismissCameBackAsync()

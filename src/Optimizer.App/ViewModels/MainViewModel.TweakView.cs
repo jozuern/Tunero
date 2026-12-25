@@ -29,7 +29,7 @@ public enum TweakView
 
 /// <summary>
 /// The filters a view of the Tweaks page stands for. Only the Everything view lists what does not apply to this PC, and
-/// no view reads or writes "Show passed checks" of the Overview.
+/// no view reads or writes the filter of the Overview.
 /// </summary>
 internal readonly record struct TweakViewFlags(bool OnlyRecommended, bool OnlyChanged, bool OnlyProfile, bool ShowAll, bool OnlyDifferent = false, bool OnlyOutside = false)
 {
@@ -63,9 +63,6 @@ public sealed partial class MainViewModel
 {
     /// <summary>"Profile: Gaming (change on the overview)": the profile is set in one place.</summary>
     public string TweaksProfileLink => Loc.Instance.Format("Tweaks_ProfileLink", ProfileName(_state.Usage));
-
-    [CommunityToolkit.Mvvm.Input.RelayCommand]
-    private void OpenOverview() => CurrentPage = Page.Overview;
 
     /// <summary>Only tweaks this app changed (the Changed view).</summary>
     private bool _onlyChanged;

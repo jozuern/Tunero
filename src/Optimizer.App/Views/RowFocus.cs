@@ -50,9 +50,10 @@ internal static class RowFocus
     /// <summary>
     /// For a page that reads its own list again (Services &amp; tasks, Startup): when the rows are replaced and the focus
     /// went with them, it goes to the same row, or after a delete to the row that took its place. A focus the user moved
-    /// elsewhere (the search box, whose text filters the list) stays there.
+    /// elsewhere (the search box, whose text filters the list) stays there. <paramref name="whenEmpty"/> runs when no row
+    /// is left to take it.
     /// </summary>
-    public static void Keep(ItemsControl list)
+    public static void Keep(ItemsControl list, Action? whenEmpty = null)
     {
         (Mark Mark, int Index)? last = null;
         list.GotKeyboardFocus += (_, e) =>
@@ -75,8 +76,8 @@ internal static class RowFocus
                 waiting = false;
                 if (last is not { } was || !Orphaned(Keyboard.FocusedElement, list)) return;
                 var at = IndexAfter(list.Items.Cast<object>().Select(KeyOf).ToList(), was.Mark.Key, was.Index);
-                if (at < 0) return;
-                FocusRow(list, at, was.Mark);
+                if (at >= 0) FocusRow(list, at, was.Mark);
+                else whenEmpty?.Invoke();
             }, DispatcherPriority.Loaded);
         };
     }
@@ -161,10 +162,12 @@ internal static class RowFocus
         return null;
     }
 
-    /// <summary>The key of a row's data: the details pane's items, the groups of the Tweaks page, services, startup entries and tasks, and the power settings.</summary>
+    /// <summary>The key of a row's data: the details pane's items, the lines of the Overview's checklist and of what works against the profile, the groups of the Tweaks page, services, startup entries and tasks, and the power settings.</summary>
     public static string? KeyOf(object? data) => data switch
     {
         InspectorItem i => i.Key,
+        RecommendationLine { Tweak: { } t } => "plan:" + t.Id,
+        AgainstLine a => "against:" + a.TweakId,
         TweakGroupRow g => "group:" + g.Key,
         ServiceRowVm s => "service:" + s.Name,
         StartupRow r => "startup:" + r.Entry.Key,

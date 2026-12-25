@@ -36,6 +36,7 @@ public sealed partial class MainViewModel
                 break;
             case ScanUpdate.Scanned:
                 var rows = System.Diagnostics.Stopwatch.StartNew();
+                NoteRestart();
                 Rebuild();
                 foreach (var page in Views.PageRegistry.All.Where(p => p.FollowsScan).SelectMany(p => p.ViewModels(this))) page.OnProfileChanged();
                 Log.Debug("scan", "rows built", new { ms = rows.ElapsedMilliseconds });
@@ -84,8 +85,8 @@ public sealed partial class MainViewModel
         _selectedProfile = ProfileOptions.FirstOrDefault(o => o.Id == _state.Usage.Id);
 #pragma warning restore MVVMTK0034
         OnPropertyChanged(nameof(SelectedProfile));
-        ProfileDescription = Loc.Instance[$"ProfileDesc_{_state.Usage.Id}"];
-        ProfileWhyText = ProfileWhy(_state.Usage.Id, _state.Suggested?.Id, desktop: _state.Facts.Get("system.laptop") is false);
+        ProfileInfo = Loc.Instance[$"ProfileDesc_{_state.Usage.Id}"] + Environment.NewLine + Environment.NewLine
+            + ProfileWhy(_state.Usage.Id, _state.Suggested?.Id, desktop: _state.Facts.Get("system.laptop") is false);
         SuggestedProfileText = _state.Suggested is { } s && s.Id != _state.Usage.Id && Profile is not null ? Loc.Instance.Format("Profile_Suggested", ProfileName(s)) : null;
     }
 

@@ -111,7 +111,8 @@ public sealed class UpdateService(InstallFacts install, IDialogs dialogs, IShell
             return;
         }
         var version = latest.ToString(3);
-        if (!dialogs.Ask(Loc.Instance.Format("Update_ConfirmTitle", version), Loc.Instance.Format("Update_ConfirmText", version), Loc.Instance["Update_Restart"], focusPrimary: true)) return;
+        if (!dialogs.Ask(Loc.Instance.Format("Update_ConfirmTitle", version), Loc.Instance.Format("Update_ConfirmText", version), Loc.Instance["Update_Restart"], focusPrimary: true,
+            new DialogLink(Loc.Instance.Format("News_Update", version), () => shell.OpenLink(ReleaseCheck.PageOf(latest))))) return;
         Updating = true;
         try
         {

@@ -47,6 +47,12 @@ public sealed class InfoTipTests
                 InfoTip.SetText(button, "A legend.");
                 Assert.Equal(Visibility.Visible, button.Visibility);
                 Assert.Equal("A legend.", ((TextBlock)((ToolTip)button.ToolTip).Content).Text);
+
+                // A button the page has named keeps its name
+                var named = new Wpf.Ui.Controls.Button();
+                AutomationProperties.SetName(named, "How the score is calculated");
+                InfoTip.SetText(named, "The rule.");
+                Assert.Equal("How the score is calculated", AutomationProperties.GetName(named));
             }
             catch (Exception ex)
             {

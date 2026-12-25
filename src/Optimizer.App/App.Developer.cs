@@ -54,11 +54,13 @@ public partial class App
         if (double.TryParse(args.Value("--width"), CultureInfo.InvariantCulture, out var width)) window.Width = Math.Max(window.MinWidth, width);
         if (double.TryParse(args.Value("--height"), CultureInfo.InvariantCulture, out var height)) window.Height = Math.Max(window.MinHeight, height);
         if (args.Value("--select") is { } id)
-            vm.SelectedItem = vm.Findings.Concat(vm.AdvisorItems).Append(vm.GameAccess).FirstOrDefault(i => i?.Finding.Id == id);
+            vm.SelectedItem = vm.Findings.Append(vm.GameAccess).FirstOrDefault(i => i?.Finding.Id == id);
         // The details at the steps, as the row's "Show steps" opens them.
         if (args.Has("--steps") && vm.SelectedItem is FindingItemViewModel result) vm.ShowSteps(result);
         if (args.Value("--symptom") is { } symptom) vm.ShowSymptom(symptom);
         if (args.Value("--preview-drift") is { } drift) vm.PreviewDrift(setBack: drift == "setback");
+        if (args.Value("--overview-demo") is { } overview) vm.PreviewOverview(overview);
+        if (Enum.TryParse<CheckResult>(args.Value("--results"), ignoreCase: true, out var only)) vm.ShownResult = only;
         if (args.Value("--changes-demo") is { } changes) vm.PreviewChanges(changes);
         if (Version.TryParse(args.Value("--update-shot"), out var newer)) vm.PreviewUpdateFound(newer);
         // The setup screen, or (card) Settings' Install entry, which the Debug exe would not offer (not elevated, not signed).
@@ -363,7 +365,7 @@ public partial class App
     {
         var version = AppInfo.Version.ToString(3);
         yield return ("update", () => new MessageWindow(Loc.Instance.Format("Update_ConfirmTitle", version), Loc.Instance.Format("Update_ConfirmText", version),
-            Loc.Instance["Confirm_Cancel"], Loc.Instance["Update_Restart"]));
+            Loc.Instance["Confirm_Cancel"], Loc.Instance["Update_Restart"]).WithLink(new(Loc.Instance.Format("News_Update", version), () => { })));
         yield return ("3", () => Dialogs.RestorePointDialog(protectionOn: false));
         yield return ("restorepoint", () => Dialogs.RestorePointDialog(protectionOn: true));
         yield return ("uninstall", () => Dialogs.UninstallDialog(new(3, 11, 1)
@@ -502,8 +504,8 @@ public partial class App
             lines.Add($"           {ms,6} ms  rescan {entry.Source}: {(entry.Message.Length > 100 ? entry.Message[..100] : entry.Message)}");
         }
         vm.CurrentPage = Page.Overview;
-        await Measure("Overview: show passed on", () => vm.ShowPassed = true);
-        await Measure("Overview: show passed off", () => vm.ShowPassed = false);
+        await Measure("Overview: show passed on", () => vm.ShownResult = CheckResult.Passed);
+        await Measure("Overview: show passed off", () => vm.ShownResult = null);
 
         // What the open window costs while nobody touches it, on the Overview and on the page with the live readings.
         lines.AddRange(["", "processor time of the open window over 10 s, in % of one core (all threads / the window's own)"]);

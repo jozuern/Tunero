@@ -106,6 +106,9 @@ public static class AppInfo
     /// <summary>"0.4.5": three parts, as release tags use.</summary>
     public static string Text => Version.ToString(3);
 
+    /// <summary>"2.0": what the news are written for; a patch has none of its own.</summary>
+    public static string Minor => Version.ToString(2);
+
     private static Version Normalize(Version? v) => v is null ? new Version(0, 0, 0) : new Version(v.Major, v.Minor, Math.Max(0, v.Build));
 }
 

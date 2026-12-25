@@ -1,4 +1,4 @@
-# Game access: anti-cheat requirements
+# Anti-cheat requirements
 
 ## Summary
 ::: status Problem

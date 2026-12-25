@@ -10,37 +10,40 @@ public partial class OverviewPage : UserControl
     public OverviewPage()
     {
         InitializeComponent();
+        foreach (var list in new ItemsControl[] { PlanList, ExcludedList, OwnStepsList, AgainstList }) RowFocus.Keep(list, Next);
         DataContextChanged += (_, e) =>
         {
-            if (e.OldValue is MainViewModel old) old.ProfileWanted -= OnProfileWanted;
-            if (e.NewValue is MainViewModel now) now.ProfileWanted += OnProfileWanted;
+            if (e.OldValue is MainViewModel old) old.OverviewWanted -= OnWanted;
+            if (e.NewValue is MainViewModel now) now.OverviewWanted += OnWanted;
         };
     }
 
-    /// <summary>The search opened a usage profile: its card in view and the box ready. Nothing is chosen for the user.</summary>
-    private void OnProfileWanted(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() =>
+    /// <summary>Another page, the search or a finished change leads to a part of the page: it comes into view and takes the focus.</summary>
+    private void OnWanted(object? sender, OverviewPlace place) => Dispatcher.BeginInvoke(() =>
     {
-        ProfileChoice.Focus();
-        ProfileCard.BringIntoView();
+        FrameworkElement target = place switch
+        {
+            OverviewPlace.Profile => ProfilePicker,
+            OverviewPlace.OwnSteps => OwnStepsTitle,
+            OverviewPlace.Result => ResultTitle,
+            _ => NewsTitle,
+        };
+        // Nothing the user has to change: the sentence at the top says so.
+        if (!target.IsVisible) target = VerdictText;
+        // The focus first: it scrolls as well, but only until the heading is in view at the lower edge.
+        target.Focus();
+        UpdateLayout();
+        // The picker and the news stand at the top of the page; a heading comes with what is under it.
+        if (place is OverviewPlace.Profile or OverviewPlace.News) Page.BringIntoView(new Rect(0, 0, 1, 1));
+        else target.BringIntoView(new Rect(0, -8, target.ActualWidth, Window.GetWindow(this)?.ActualHeight ?? target.ActualHeight));
     }, DispatcherPriority.ContextIdle);
 
-    /// <summary>
-    /// "Recommended changes for this PC": the list and its button stand below the results and the profile. The link
-    /// scrolls there and hands the keyboard to the button, so Tab goes on from the list and not from the link.
-    /// </summary>
-    private void Recommended_Click(object sender, RoutedEventArgs e)
-    {
-        ApplyRecommendedButton.Focus();
-        // One request for the heading and the card together: several in a row do not add up, the last one would win.
-        // A section higher than the view starts at its heading.
-        RecommendedSection.BringIntoView();
-    }
+    /// <summary>The last row of a list is gone and the list with it: the focus goes on to the sentence that counts what is left.</summary>
+    private void Next() => VerdictText.Focus();
 
-    /// <summary>The info button after the score: a click or a tap opens its tooltip (how the score is counted), a second one closes it.</summary>
-    private void ScoreHelp_Click(object sender, RoutedEventArgs e)
+    /// <summary>A card's close button goes with its card: the focus would be nowhere, and the next Tab would start at the window's top.</summary>
+    private void Dismiss_Click(object sender, RoutedEventArgs e) => Dispatcher.BeginInvoke(() =>
     {
-        if (sender is not FrameworkElement { ToolTip: ToolTip tip } button) return;
-        tip.PlacementTarget = button;
-        tip.IsOpen = !tip.IsOpen;
-    }
+        if (sender is UIElement { IsVisible: false }) VerdictText.Focus();
+    }, DispatcherPriority.Loaded);
 }

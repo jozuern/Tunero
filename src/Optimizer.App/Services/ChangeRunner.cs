@@ -13,6 +13,21 @@ namespace Optimizer.App.Services;
 /// <summary>A result line and how it is shown (success, caution, error).</summary>
 public sealed record ResultMessage(string Text, InfoBarSeverity Severity);
 
+/// <summary>What came of a confirmed apply, change by change.</summary>
+public sealed record AppliedChanges(IReadOnlyList<BatchItemResult> Results)
+{
+    /// <summary>Several changes behind one confirmation.</summary>
+    public bool IsBatch { get; init; }
+
+    /// <summary>How many the user's Stop left out.</summary>
+    public int NotStarted { get; init; }
+
+    /// <summary>A change was made whose backup could not be completed.</summary>
+    public bool BackupsNotUpdated { get; init; }
+
+    public IReadOnlyList<TweakDefinition> Written => Results.Where(r => r.Result.Outcome is ApplyOutcome.Applied or ApplyOutcome.AppliedIneffective).Select(r => r.Tweak).ToList();
+}
+
 /// <summary>
 /// One path for every change in the app (tweaks, fixes, startup entries, services, features, device tweaks): exact
 /// changes in the confirmation dialog, the restore point decision, apply with backup, undo. Pages only build the
@@ -72,6 +87,9 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
 
     /// <summary>The banner over every page while a change runs (after its confirmation).</summary>
     public WorkProgress Work { get; } = new();
+
+    /// <summary>What a confirmed apply came to, one change or several: raised before its <see cref="Status"/> line and before <see cref="Changed"/>.</summary>
+    public event EventHandler<AppliedChanges>? Applied;
 
     /// <summary>Raised after any change was written or undone (also when it failed half-way), so pages refresh their state.</summary>
     public event EventHandler<TweakDefinition?>? Changed;
@@ -334,6 +352,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
             },
         };
         if (await Session.ApplyAsync(t, currentFacts, options, () => protection.Ask(dialogs)) is not { } result) return false;
+        Applied?.Invoke(this, new AppliedChanges([new BatchItemResult(t, result)]) { BackupsNotUpdated = result.BackupNotUpdated });
         Report(ResultText(t, request.Title, result), SeverityOf(result));
         var written = result.Outcome is ApplyOutcome.Applied or ApplyOutcome.AppliedIneffective;
         if (written && t is { SignOut: true, Restart: false }) NoteSignOut(t.Id, on: true);
@@ -656,6 +675,8 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
             Report(Loc.Instance["Result_NoRestorePoint"], InfoBarSeverity.Warning);
             return [];
         }
+        Applied?.Invoke(this, new AppliedChanges(outcome.Results)
+            { IsBatch = true, NotStarted = outcome.Stopped ? tweaks.Count - outcome.Results.Count : 0, BackupsNotUpdated = outcome.BackupsNotUpdated });
         var text = outcome.Stopped
             ? Loc.Instance.Format("Result_BatchStopped", outcome.Applied, outcome.Failed, outcome.Skipped, tweaks.Count - outcome.Results.Count)
             : BatchText(outcome);

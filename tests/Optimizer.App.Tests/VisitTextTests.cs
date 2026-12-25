@@ -107,6 +107,30 @@ public sealed class VisitTextTests : IDisposable
     public void SixLinesAreTheMost() =>
         Assert.Equal(VisitText.MaxRows, Rows([], true, Enumerable.Range(0, 9).Select(i => new VisitLine(VisitChange.GraphicsDriver) { Name = $"{i}", From = "1", To = "2" }).ToArray()).Count);
 
+    /// <summary>
+    /// After a Windows update one line says what is different since: counted, first when something is, and "since", never "by".
+    /// A Windows that was set back is no update.
+    /// </summary>
+    [Fact]
+    public void AWindowsUpdateIsOneReport()
+    {
+        Loc.Instance.SetLanguage("en");
+        var since = new VisitComparison(Now, [new VisitLine(VisitChange.NewStartup) { Names = ["Discord", "OneDrive"] }, new VisitLine(VisitChange.Windows) { From = "26200.7171", To = "26300.1" }]);
+        IReadOnlyList<VisitRow> Report(int settings, int apps, int startup, int kept) => VisitText.Rows(since, [], _ => true, new UpdateReport(settings, apps, startup, kept));
+
+        var changed = Report(2, 1, 2, 0);
+        Assert.Equal("Windows was updated from 26200.7171 to 26300.1. Changed since then: settings 2, apps that came back 1, new startup entries 2.", changed[0].Text);
+        Assert.Equal((Page.Changes, true), (changed[0].Page, changed[0].IsWarning));
+        Assert.Equal((Page.Debloat, false), (Report(0, 1, 0, 0)[0].Page, Report(0, 1, 0, 0)[0].IsWarning));
+
+        // Nothing changed: the line keeps its place at the end and says that the changes are still there.
+        Assert.Equal("Windows was updated from 26200.7171 to 26300.1. Your changes are all still in place: 7.", Report(0, 0, 0, 7)[^1].Text);
+        Assert.Equal("Windows was updated from 26200.7171 to 26300.1.", Report(0, 0, 0, 0)[^1].Text);
+
+        var back = new VisitComparison(Now, [new VisitLine(VisitChange.Windows) { From = "26300.1", To = "26200.7171" }]);
+        Assert.Equal("Windows: now 26200.7171, before 26300.1.", Assert.Single(VisitText.Rows(back, [], _ => true, new UpdateReport(2, 0, 0, 0))).Text);
+    }
+
     private static ReapplyRecord Again(string tweak) => new() { Tweak = tweak };
 
     [Theory]
@@ -131,7 +155,7 @@ public sealed class VisitTextTests : IDisposable
         Assert.Equal("Shown again: it got worse since you ignored it.", VisitText.ShownAgain(null, Now));
         var row = new FindingItemViewModel(LowSpace, "en") { ShownAgainText = VisitText.ShownAgain(null, Now) };
         // Spoken with the row, not only written under it.
-        Assert.EndsWith(". Shown again: it got worse since you ignored it.", row.HelpText, StringComparison.Ordinal);
-        Assert.DoesNotContain("Shown again", new FindingItemViewModel(LowSpace, "en").HelpText, StringComparison.Ordinal);
+        Assert.EndsWith(". Shown again: it got worse since you ignored it.", row.SpokenText, StringComparison.Ordinal);
+        Assert.DoesNotContain("Shown again", new FindingItemViewModel(LowSpace, "en").SpokenText, StringComparison.Ordinal);
     }
 }

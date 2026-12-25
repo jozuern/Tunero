@@ -128,6 +128,15 @@ public partial class MessageWindow : FluentWindow
         return this;
     }
 
+    /// <summary>A link under the text to read more before the answer (it opens the browser); the question stays open.</summary>
+    public MessageWindow WithLink(DialogLink link)
+    {
+        MoreLink.Content = link.Text;
+        MoreLink.Visibility = Visibility.Visible;
+        MoreLink.Click += (_, _) => link.Open();
+        return this;
+    }
+
     // Width of a button label in the body font, to decide whether the buttons fit in equal columns.
     private double LabelWidth(string text) =>
         new FormattedText(text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
@@ -182,9 +191,10 @@ public sealed class Dialogs(Func<string?>? documentsFolder = null) : IDialogs
             .WithWarning(Loc.Instance["Expert_ConfirmWarningTitle"], Loc.Instance["Expert_ConfirmWarning"])
             .WithSafeFocus();
 
-    public bool Ask(string title, string text, string primary, bool focusPrimary = false)
+    public bool Ask(string title, string text, string primary, bool focusPrimary = false, DialogLink? link = null)
     {
         var dialog = new MessageWindow(title, text, Loc.Instance["Confirm_Cancel"], primary);
+        if (link is not null) dialog.WithLink(link);
         return MessageWindow.Show(Owner, focusPrimary ? dialog : dialog.WithSafeFocus()) == 1;
     }
 

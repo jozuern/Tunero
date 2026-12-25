@@ -331,7 +331,7 @@
             <!-- Switches, three kinds (XamlRulesTests.SwitchesSayWhatTheyShow):
                  - A setting in a card: its name in the card's header, the switch on the right with On or Off left of it, as in
                    Windows Settings. Style SettingSwitch.
-                 - A filter over a list ("Show passed checks", "Show Windows services"): the label is the switch's Content, no
+                 - A filter over a list ("Show Windows services"): the label is the switch's Content, no
                    state text; the label says what turning it on shows.
                  - The state of a row (a tweak, a service, a startup entry): the row's own words ("Applied", "Enabled") as
                    OnContent and OffContent, in one column (TweakSwitch). -->
@@ -583,7 +583,7 @@
             <DataTemplate x:Key="FindingRow">
                 <!-- The card opens the details: screen readers announce it by its title and state -->
                 <v:ClickCard Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}" Style="{StaticResource SelectableCard}"
-                                AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding HelpText}"
+                                AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding SpokenText}"
                                 Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                     <ui:CardControl.Icon>
                         <ui:SymbolIcon Symbol="{Binding StatusSymbol}" Filled="True" v:ThemeBrush.Key="{Binding StatusBrushKey}" />
@@ -713,7 +713,7 @@
                     </Grid.Style>
                     <!-- "Applied" and "Not applied" next to the switch: a title like "Power Throttling off" with a switch that is
                          off would otherwise read as a double negative. -->
-                    <ui:ToggleSwitch AutomationProperties.Name="{Binding Title}" IsChecked="{Binding SwitchState, Mode=TwoWay}" HorizontalAlignment="Left"
+                    <ui:ToggleSwitch AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding SwitchHelp}" IsChecked="{Binding SwitchState, Mode=TwoWay}" HorizontalAlignment="Left"
                                      Visibility="{Binding ShowSwitch, Converter={StaticResource BoolToVisibility}}">
                         <ui:ToggleSwitch.Style>
                             <Style TargetType="ui:ToggleSwitch" BasedOn="{StaticResource {x:Type ui:ToggleSwitch}}">
@@ -744,7 +744,7 @@
 
             <DataTemplate x:Key="TweakRow">
                 <v:ClickCard Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}" Style="{StaticResource SelectableCard}"
-                                AutomationProperties.Name="{Binding DetailsName}" AutomationProperties.HelpText="{Binding MetaText}"
+                                AutomationProperties.Name="{Binding DetailsName}" AutomationProperties.HelpText="{Binding SpokenText}"
                                 Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                     <ui:CardControl.Header>
                         <!-- Select mode of the Tweaks page: a check box in front of every row, off with its reason as the tooltip

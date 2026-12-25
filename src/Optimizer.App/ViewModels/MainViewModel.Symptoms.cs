@@ -92,7 +92,7 @@ public sealed partial class MainViewModel
             [.. steps.Select(StepRow).OfType<SymptomStepRow>()]);
 
         // The row the page shows for it already, so both are marked while its details are open.
-        FindingItemViewModel Row(Finding f) => Findings.Concat(AdvisorItems).FirstOrDefault(r => r.Key == FindingItemViewModel.KeyOf(f))
+        FindingItemViewModel Row(Finding f) => Findings.FirstOrDefault(r => r.Key == FindingItemViewModel.KeyOf(f))
             ?? new FindingItemViewModel(f, lang, FixFor(f), _state.Usage.Goal, _stepFacts);
 
         List<string> Names(FindingStatus status) => results.Where(f => f.Status == status).Select(f => Row(f).Title).Distinct().ToList();

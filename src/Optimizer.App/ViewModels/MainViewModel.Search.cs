@@ -141,9 +141,6 @@ public sealed partial class MainViewModel
 
     private const string TweakSection = "Tweaks_Section";
 
-    /// <summary>The search opened a usage profile: the card to choose one scrolls into view. Choosing stays with the user.</summary>
-    public event EventHandler? ProfileWanted;
-
     /// <summary>Goes to the result's page and shows the item: selected in the details pane, or filtered in the page's list.</summary>
     [RelayCommand]
     private void OpenSearchResult(SearchResultItem? item)
@@ -181,8 +178,8 @@ public sealed partial class MainViewModel
                 RevealTweakGroup(group);
                 return;
             case SearchKind.Setting when r.ItemId?.StartsWith(SearchIndex.ProfileKey, StringComparison.Ordinal) == true:
-                CurrentPage = page;
-                ProfileWanted?.Invoke(this, EventArgs.Empty);
+                // The picker takes the focus; choosing stays with the user.
+                OpenOverview();
                 return;
             case SearchKind.Game:
                 GamesTab = GamesViewModel.TabGames;
@@ -212,6 +209,9 @@ public sealed partial class MainViewModel
             case SearchKind.AppInstall:
                 AppsTab = 0;
                 break;
+            case SearchKind.Tool when page == Page.Overview && r.ItemId == "Advisor_Title":
+                ShowOwnSteps();
+                return;
             default:
                 // A tool or setting: the tab that holds it (the item id is its title's string key).
                 if (tabs?.TabOf(r.ItemId ?? "") is { } tab) tabs.Set(this, tab);
@@ -221,15 +221,15 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// A check from the search, where its result shows (<see cref="ScanState.PlaceOf"/>). "Show passed checks" is turned on
-    /// only for a passed check, the one row it adds. A check the profile hides opens in the details pane only, as a tweak the
+    /// A check from the search, where its result shows (<see cref="ScanState.PlaceOf"/>). Only a passed check needs the
+    /// list of them, chosen as over the lists. A check the profile hides opens in the details pane only, as a tweak the
     /// Expert filter hides does. The index lists every check, also those without a result on this PC (a battery check on
     /// a desktop): the result bar says so instead of opening an empty page.
     /// </summary>
     private void OpenFinding(Page page, string? id)
     {
         if (id is null) return;
-        FindingItemViewModel? Listed() => Findings.Concat(AdvisorItems).Append(GameAccess).FirstOrDefault(f => f?.Finding.Id == id);
+        FindingItemViewModel? Listed() => Findings.Concat(Filtered).Append(GameAccess).FirstOrDefault(f => f?.Finding.Id == id);
         // Before the first scan there is no result to show yet: the page, which says that the scan is running.
         var place = Profile is null ? FindingPlace.Listed : _state.PlaceOf(id);
         switch (place)
@@ -241,8 +241,8 @@ public sealed partial class MainViewModel
                 break;
             case FindingPlace.Passed:
                 CurrentPage = page;
-                ShowPassed = true;
-                SelectedItem = Listed();
+                ShownResult = Core.Findings.CheckResult.Passed;
+                SelectedItem = Listed() ?? (_state.ProfiledFindings.FirstOrDefault(f => f.Id == id) is { } passed ? ResultRow(passed) : null);
                 break;
             case FindingPlace.HiddenByProfile:
                 CurrentPage = page;
@@ -253,6 +253,7 @@ public sealed partial class MainViewModel
                 break;
             default:
                 CurrentPage = page;
+                ShownResult = null;
                 SelectedItem = Listed();
                 break;
         }

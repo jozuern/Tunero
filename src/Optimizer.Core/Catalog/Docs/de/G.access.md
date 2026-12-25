@@ -1,4 +1,4 @@
-# Spielzugang: Anforderungen der Anti-Cheats
+# Anforderungen der Anti-Cheats
 
 ## Zusammenfassung
 ::: status Problem

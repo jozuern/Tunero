@@ -10,11 +10,10 @@
   <data name="Scan_Running" xml:space="preserve"><value>Scanning your PC</value></data>
   <data name="Scan_Probe" xml:space="preserve"><value>Reading: {0}</value></data>
   <data name="Scan_Again" xml:space="preserve"><value>Scan again</value></data>
-  <data name="Dash_ShowAll" xml:space="preserve"><value>Show passed checks</value></data>
   <data name="Dash_GameAccess" xml:space="preserve"><value>Game access</value></data>
   <data name="Dash_GameAccessHint" xml:space="preserve"><value>Security features that strict anti-cheats of games such as Valorant, FACEIT or Call of Duty check before the game starts. If one is missing, those games can refuse to start. Not counted in the readiness score.</value></data>
-  <data name="Advisor_Title" xml:space="preserve"><value>To check or change by hand</value></data>
-  <data name="Advisor_Hint" xml:space="preserve"><value>Things Tunero cannot change itself: in Windows, in the BIOS or on the hardware.</value></data>
+  <data name="Advisor_Title" xml:space="preserve"><value>You change this yourself</value></data>
+  <data name="Advisor_Hint" xml:space="preserve"><value>Tunero finds these problems; you solve them in Windows, in the BIOS or on the hardware. Each one comes with its steps.</value></data>
   <data name="Hw_Title" xml:space="preserve"><value>System info</value></data>
   <data name="Hw_Hint" xml:space="preserve"><value>This PC's hardware and Windows, as of the last scan. Technical details adds IDs and raw values.</value></data>
   <data name="Hw_Os" xml:space="preserve"><value>Windows</value></data>
@@ -152,8 +151,14 @@
   <data name="Since_Bios" xml:space="preserve"><value>BIOS: now {1}, before {0}.</value></data>
   <data name="Since_NewCheck" xml:space="preserve"><value>First reported by this version of Tunero: {0}</value></data>
   <data name="Since_Windows" xml:space="preserve"><value>Windows: now {1}, before {0}.</value></data>
+  <data name="Since_WindowsUpdated" xml:space="preserve"><value>Windows was updated from {0} to {1}.</value></data>
+  <data name="Since_WindowsChanged" xml:space="preserve"><value>Changed since then: {0}.</value></data>
+  <data name="Since_WindowsSettings" xml:space="preserve"><value>settings {0}</value></data>
+  <data name="Since_WindowsApps" xml:space="preserve"><value>apps that came back {0}</value></data>
+  <data name="Since_WindowsStartup" xml:space="preserve"><value>new startup entries {0}</value></data>
+  <data name="Since_WindowsKept" xml:space="preserve"><value>Your changes are all still in place: {0}.</value></data>
+  <data name="Since_Dismiss" xml:space="preserve"><value>Hide this list</value></data>
   <data name="Scan_Idle" xml:space="preserve"><value>Ready</value></data>
-  <data name="Empty_List" xml:space="preserve"><value>Nothing to do here. Turn on “Show passed checks” to see every check.</value></data>
   <data name="Nav_Tweaks" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Nav_Changes" xml:space="preserve"><value>Changes</value></data>
   <data name="Tweaks_Title" xml:space="preserve"><value>Tweaks</value></data>
@@ -428,29 +433,27 @@
     <value>This setting was not changed by Tunero, so there is nothing to undo.</value>
   </data>
   <data name="Rec_Section" xml:space="preserve">
-    <value>Recommended for this PC</value>
+    <value>Tunero can do this for you</value>
   </data>
   <data name="Rec_Title" xml:space="preserve">
     <value>Apply recommended</value>
   </data>
   <data name="Rec_Button" xml:space="preserve">
-    <value>Apply recommended ({0})</value>
+    <value>Review and apply {0}</value>
   </data>
+  <data name="Rec_ButtonNone" xml:space="preserve"><value>Review and apply</value></data>
+  <data name="Rec_FirstStep" xml:space="preserve"><value>Show the first step</value></data>
   <data name="Rec_Intro" xml:space="preserve">
     <value>Fixes for detected problems and the tweaks whose conditions match this PC. Only safe and fully reversible changes.</value>
-  </data>
-  <data name="Rec_Empty" xml:space="preserve">
-    <value>Nothing to recommend right now. Safe, reversible changes that fit this PC and profile show up here.</value>
-  </data>
-  <data name="Rec_AllSet" xml:space="preserve">
-    <value>This PC is already set up well for the {0} profile: there is nothing to apply. A later scan shows new suggestions here.</value>
   </data>
   <data name="Rec_None" xml:space="preserve">
     <value>There is nothing recommended to apply.</value>
   </data>
   <data name="Rec_ExcludedTitle" xml:space="preserve">
-    <value>Not in the one-click list: apply these one by one if you want them</value>
+    <value>Not in the one-click list: decide on each of these yourself</value>
   </data>
+  <data name="Rec_ExcludedAlone" xml:space="preserve"><value>Decide on each of these yourself</value></data>
+  <data name="Rec_LookFirst" xml:space="preserve"><value>Somebody may have set these values on purpose. Look at them in the details first.</value></data>
   <data name="Rec_Fixes" xml:space="preserve">
     <value>Fixes: {0}</value>
   </data>
@@ -1993,10 +1996,10 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
     <value>Switch</value>
   </data>
   <data name="Profile_AutoSet" xml:space="preserve">
-    <value>The profile was set to {0} to match this PC. You can change it under Profile below.</value>
+    <value>The profile was set to {0} to match this PC. You can change it at the top of this page.</value>
   </data>
   <data name="Findings_HiddenByProfile" xml:space="preserve">
-    <value>Other results that only matter for other profiles: {0}. You see them when you switch the profile below.</value>
+    <value>Other results that only matter for other profiles: {0}. You see them when you switch the profile at the top of this page.</value>
   </data>
   <data name="Findings_Ignore" xml:space="preserve"><value>Ignore this result</value></data>
   <data name="Findings_StopIgnoring" xml:space="preserve"><value>Stop ignoring</value></data>
@@ -2020,7 +2023,7 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
     <value>Works against this profile</value>
   </data>
   <data name="Rec_IntroProfile" xml:space="preserve">
-    <value>Fixes for problems that matter for the {0} profile, and the changes that fit it on this PC. Only safe and fully reversible changes; everything is shown before it is applied.</value>
+    <value>Safe, fully reversible changes that fit the {0} profile. Untick what you do not want; Tunero shows every change before it applies it.</value>
   </data>
   <data name="Rec_AgainstTitle" xml:space="preserve">
     <value>Works against the {0} profile</value>
@@ -2037,9 +2040,14 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
     <value>100 of 100 means the scan found no problem that counts for this profile. The score weighs the problems by their impact on {0} and rises when you fix them; applying tweaks adds no points by itself, and settings that work against the profile take none away.</value>
   </data>
   <data name="Dash_ScoreHelp" xml:space="preserve">
-    <value>How the readiness is counted</value>
+    <value>How the readiness score is calculated</value>
   </data>
+  <data name="Dash_ScorePart" xml:space="preserve"><value>{0}: {1} points off</value></data>
+  <data name="Dash_ScorePartOne" xml:space="preserve"><value>{0}: 1 point off</value></data>
+  <data name="Dash_ScoreNoParts" xml:space="preserve"><value>Nothing takes points off right now.</value></data>
+  <data name="Dash_ScoreUnread" xml:space="preserve"><value>Could not be read and does not count: {0}</value></data>
   <data name="About_License" xml:space="preserve"><value>Free software under the GNU General Public License version 3 only (GPL-3.0-only). You may use, change and share it under its terms. It comes without warranty.</value></data>
+  <data name="About_News" xml:space="preserve"><value>What's new</value></data>
   <data name="About_Licenses" xml:space="preserve"><value>Licenses</value></data>
   <data name="About_Privacy" xml:space="preserve"><value>Privacy</value></data>
   <data name="About_Support" xml:space="preserve"><value>Support on Ko-fi</value></data>
@@ -2635,6 +2643,9 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Intro_Text" xml:space="preserve"><value>The scan only reads: nothing changes until you confirm it, and changed settings can be undone on the Changes page.</value></data>
   <data name="Intro_Dismiss" xml:space="preserve"><value>Got it</value></data>
   <data name="Moved_Text" xml:space="preserve"><value>Some pages have moved. The results of "Manual checks" are on the Overview now. "Graphics &amp; DNS" is split: the NVIDIA settings are on Games, the DNS servers on Tools under Network. Live readings, the benchmark and the throttle check are on Performance instead of Health.</value></data>
+  <data name="News_Title" xml:space="preserve"><value>New in {0}</value></data>
+  <data name="News_Dismiss" xml:space="preserve"><value>Close what's new</value></data>
+  <data name="News_Update" xml:space="preserve"><value>What's new in {0}</value></data>
   <data name="Settings_Technical" xml:space="preserve"><value>Technical details</value></data>
   <data name="Settings_TechnicalHint" xml:space="preserve"><value>Paths, registry locations and package names on the Startup, Cleanup, Services &amp; tasks and Remove apps pages, and IDs and raw values on System info. Off gives a simpler view; the details pane and every confirmation still show them.</value></data>
   <data name="TweakView_Label" xml:space="preserve"><value>Show</value></data>
@@ -2691,13 +2702,11 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Tweaks_PickDefaultAlone" xml:space="preserve"><value>Set this one back in its details: it needs its own confirmation.</value></data>
   <data name="Tweaks_PickNoDefault" xml:space="preserve"><value>No source states the Windows default of every value, so Tunero does not set it back.</value></data>
   <data name="Work_UndoPicked" xml:space="preserve"><value>Undoing the selected changes</value></data>
-  <data name="Advisor_SummaryCounts" xml:space="preserve"><value>{0} checked</value></data>
   <data name="Meta_Affects" xml:space="preserve"><value>Affects: {0}</value></data>
   <data name="Result_ViewChanges" xml:space="preserve"><value>View changes</value></data>
   <data name="Tweak_SwitchOn" xml:space="preserve"><value>Applied</value></data>
   <data name="Tweak_SwitchOff" xml:space="preserve"><value>Not applied</value></data>
   <data name="Tweaks_ProfileLink" xml:space="preserve"><value>Profile: {0} (change it on the Overview)</value></data>
-  <data name="Rec_EmptyButExcluded" xml:space="preserve"><value>Nothing can be applied in one click right now. The changes that would help are listed below, with what they need first.</value></data>
   <data name="Debloat_CannotUndo" xml:space="preserve"><value>Removing an app cannot be undone here.</value></data>
   <data name="Debloat_AdminToRemove" xml:space="preserve"><value>Removing apps needs administrator rights. Start Tunero as administrator.</value></data>
   <data name="Debloat_RemoveName" xml:space="preserve"><value>Remove {0}</value></data>
@@ -2956,14 +2965,16 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Bench_PickGame" xml:space="preserve"><value>Pick the game</value></data>
   <data name="Bench_NotRunning" xml:space="preserve"><value>not running</value></data>
   <data name="Bench_RefreshGames" xml:space="preserve"><value>Refresh the list of games</value></data>
-  <data name="Advisor_CountPassed" xml:space="preserve"><value>{0} passed</value></data>
-  <data name="Advisor_CountProblems" xml:space="preserve"><value>{0} with a problem</value></data>
-  <data name="Advisor_CountUnknown" xml:space="preserve"><value>{0} could not be checked</value></data>
-  <data name="Advisor_CountNotes" xml:space="preserve"><value>{0} with a note</value></data>
   <data name="Debloat_OtherApps" xml:space="preserve"><value>Other apps on this PC</value></data>
-  <data name="Dash_VerdictNone" xml:space="preserve"><value>Nothing found that holds this PC back.</value></data>
-  <data name="Dash_VerdictOne" xml:space="preserve"><value>One problem holds this PC back.</value></data>
-  <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} problems hold this PC back.</value></data>
+  <data name="Dash_VerdictNone" xml:space="preserve"><value>Nothing to improve right now.</value></data>
+  <data name="Dash_VerdictOne" xml:space="preserve"><value>One thing to improve. Tunero can do it now.</value></data>
+  <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} things to improve. Tunero can do {1} of them now.</value></data>
+  <data name="Dash_VerdictManyOne" xml:space="preserve"><value>{0} things to improve. Tunero can do one of them now.</value></data>
+  <data name="Dash_VerdictAll" xml:space="preserve"><value>{0} things to improve. Tunero can do all of them now.</value></data>
+  <data name="Dash_VerdictSelf" xml:space="preserve"><value>{0} things to improve. You do them yourself, with a guide for each.</value></data>
+  <data name="Dash_VerdictOneSelf" xml:space="preserve"><value>One thing to improve. You do it yourself, with a guide.</value></data>
+  <data name="Dash_VerdictFirst" xml:space="preserve"><value>{0} things to improve. The lists below say what each one needs.</value></data>
+  <data name="Dash_VerdictOneFirst" xml:space="preserve"><value>One thing to improve. The list below says what it needs.</value></data>
   <data name="Fix_OpenPage" xml:space="preserve"><value>Open page</value></data>
   <data name="Step_ShowSteps" xml:space="preserve"><value>Show steps</value></data>
   <data name="Step_SettingsRow" xml:space="preserve"><value>Settings</value></data>
@@ -3025,31 +3036,52 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Device_MsiRow" xml:space="preserve"><value>MSI mode: {0}</value></data>
   <data name="Device_AffinityRow" xml:space="preserve"><value>Interrupt affinity: {0} on logical processor {1}</value></data>
   <data name="Device_AffinityRowPlain" xml:space="preserve"><value>Interrupt affinity: {0}</value></data>
-  <data name="Dash_SpaceTitle" xml:space="preserve"><value>Free up space and start faster</value></data>
-  <data name="Dash_CardCleanup" xml:space="preserve"><value>{1} of {2} free on {0}. Delete temporary files and empty the Recycle Bin.</value></data>
-  <data name="Dash_CardCleanupPlain" xml:space="preserve"><value>Delete temporary files and empty the Recycle Bin.</value></data>
-  <data name="Dash_CardStartupPlain" xml:space="preserve"><value>See what starts with Windows and turn off what you do not need right away.</value></data>
-  <data name="Dash_CardDebloat" xml:space="preserve"><value>Remove preinstalled apps and programs you do not use.</value></data>
-  <data name="Rec_Applied" xml:space="preserve"><value>Tunero made {0} changes on this PC; each can be undone.</value></data>
-  <data name="Rec_AppliedOne" xml:space="preserve"><value>Tunero made one change on this PC; it can be undone.</value></data>
   <data name="Result_BatchApplied" xml:space="preserve"><value>Applied: {0}.</value></data>
   <data name="Result_BatchNotNeeded" xml:space="preserve"><value>Not needed or not possible here: {0}.</value></data>
   <data name="Result_BatchFailedNames" xml:space="preserve"><value>Failed: {0}. The log in Settings &gt; Diagnostics has the reason.</value></data>
+  <data name="Done_Title" xml:space="preserve"><value>Done: {0} changes applied</value></data>
+  <data name="Done_TitleOne" xml:space="preserve"><value>Done: 1 change applied</value></data>
+  <data name="Done_TitleNone" xml:space="preserve"><value>No change was applied</value></data>
+  <data name="Done_Solved" xml:space="preserve"><value>Solved: {0}</value></data>
+  <data name="Done_Left" xml:space="preserve"><value>Still to improve: {0}</value></data>
+  <data name="Done_Readiness" xml:space="preserve"><value>Readiness: {0}, before {1}</value></data>
+  <data name="Done_Restart" xml:space="preserve"><value>Take effect after a restart: {0}</value></data>
+  <data name="Done_SignOut" xml:space="preserve"><value>Take effect after you sign out and in again: {0}</value></data>
+  <data name="Done_Notice" xml:space="preserve"><value>You can notice it in: {0}</value></data>
+  <data name="Done_NotStarted" xml:space="preserve"><value>Not started because you stopped: {0}</value></data>
+  <data name="Done_Measure" xml:space="preserve"><value>Measure in a game</value></data>
+  <data name="Done_InEffect" xml:space="preserve"><value>Your {0} changes are now in effect.</value></data>
+  <data name="Done_InEffectOne" xml:space="preserve"><value>Your change is now in effect.</value></data>
+  <data name="Done_Dismiss" xml:space="preserve"><value>Close this result</value></data>
   <data name="Dash_VerdictPending" xml:space="preserve"><value>The scan is reading this PC.</value></data>
   <data name="Dash_VerdictFailed" xml:space="preserve"><value>The scan could not finish.</value></data>
+  <data name="Dash_VerdictFailedOld" xml:space="preserve"><value>The last scan could not finish. These are the results from before it.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>This check has no explanation page in this version.</value></data>
   <data name="Details_TimeIsEstimate" xml:space="preserve"><value>The time is our estimate.</value></data>
-  <data name="Dash_Readiness" xml:space="preserve"><value>Readiness for {0}: {1} of 100. Checks passed: {2}.</value></data>
-  <data name="Dash_ReadinessUnknown" xml:space="preserve"><value>Readiness for {0}: {1} of 100. Checks passed: {2}, could not be checked: {3}.</value></data>
-  <data name="Dash_ReadinessAgainst" xml:space="preserve"><value>Readiness for {0}: {1} of 100, without the settings against it. Checks passed: {2}.</value></data>
-  <data name="Dash_ReadinessAgainstUnknown" xml:space="preserve"><value>Readiness for {0}: {1} of 100, without the settings against it. Checks passed: {2}, could not be checked: {3}.</value></data>
-  <data name="Dash_RecommendedLink" xml:space="preserve"><value>Recommended changes for this PC: {0}</value></data>
-  <data name="Dash_RecommendedLinkHint" xml:space="preserve"><value>Goes to the list further down this page, where you choose what is applied.</value></data>
-  <data name="Dash_VerdictNoneOneChange" xml:space="preserve"><value>No problems found. One recommended change can still help.</value></data>
-  <data name="Dash_VerdictNoneChanges" xml:space="preserve"><value>No problems found. {0} recommended changes can still help.</value></data>
-  <data name="Dash_VerdictNoneOneAgainst" xml:space="preserve"><value>One setting works against the {0} profile. Nothing else needs a fix.</value></data>
-  <data name="Dash_VerdictNoneAgainst" xml:space="preserve"><value>{1} settings work against the {0} profile. Nothing else needs a fix.</value></data>
-  <data name="Dash_OtherResults" xml:space="preserve"><value>Other results</value></data>
+  <data name="Dash_Readiness" xml:space="preserve"><value>Readiness for {0}: {1} of 100</value></data>
+  <data name="Dash_ReadinessFor" xml:space="preserve"><value>Readiness for {0}</value></data>
+  <data name="Dash_ChipProblems" xml:space="preserve"><value>Problems: {0}</value></data>
+  <data name="Dash_ChipNotes" xml:space="preserve"><value>Worth a look: {0}</value></data>
+  <data name="Dash_ChipUnread" xml:space="preserve"><value>Not checked: {0}</value></data>
+  <data name="Dash_ChipPassed" xml:space="preserve"><value>Passed: {0}</value></data>
+  <data name="Dash_ChipTip" xml:space="preserve"><value>Shows only these results; select it again to see everything.</value></data>
+  <data name="Dash_ShownOnly" xml:space="preserve"><value>Only shown: {0}</value></data>
+  <data name="Dash_ShowEverything" xml:space="preserve"><value>Show everything</value></data>
+  <data name="Dash_Notes" xml:space="preserve"><value>Worth a look</value></data>
+  <data name="Dash_NotesHint" xml:space="preserve"><value>Not a problem, but good to know. Select a line to read more.</value></data>
+  <data name="Dash_NotesAll" xml:space="preserve"><value>Show all ({0})</value></data>
+  <data name="Dash_NotesFewer" xml:space="preserve"><value>Show fewer</value></data>
+  <data name="Dash_Unread" xml:space="preserve"><value>Could not be checked: {0}</value></data>
+  <data name="Dash_Facts" xml:space="preserve"><value>This PC in four numbers</value></data>
+  <data name="Dash_TileSpace" xml:space="preserve"><value>Free on {0}</value></data>
+  <data name="Dash_TileSpaceDetail" xml:space="preserve"><value>of {0}</value></data>
+  <data name="Dash_TileStartup" xml:space="preserve"><value>Programs at sign-in</value></data>
+  <data name="Dash_TileStartupDetail" xml:space="preserve"><value>turned on, not from Microsoft</value></data>
+  <data name="Dash_TileCrashes" xml:space="preserve"><value>Windows crashes</value></data>
+  <data name="Dash_TileCrashesDetail" xml:space="preserve"><value>in the last 30 days, sudden restarts included</value></data>
+  <data name="Dash_TileChanges" xml:space="preserve"><value>Changes by Tunero</value></data>
+  <data name="Dash_TileChangesDetail" xml:space="preserve"><value>each can be undone</value></data>
+  <data name="Dash_TileUnread" xml:space="preserve"><value>not readable</value></data>
   <data name="Work_Count" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Work_Stopping" xml:space="preserve"><value>Stopping after the current step</value></data>
   <data name="Work_RestorePoint" xml:space="preserve"><value>Creating a restore point</value></data>
@@ -3341,8 +3373,8 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Media_FirstSignInOwnOnly" xml:space="preserve"><value>The profile chosen for the install media, {0}, is not available on this PC. Your own changes: applied {1}, failed {2}, not applied {3}. Choose a profile on the Overview and apply its recommendations there.</value></data>
   <data name="Media_FirstSignInNoProfile" xml:space="preserve"><value>The profile chosen for the install media, {0}, is not available on this PC, so Tunero changed nothing. Choose a profile on the Overview and apply its recommendations there.</value></data>
   <data name="Media_FirstSignInScanFailed" xml:space="preserve"><value>The scan of this PC failed, so Tunero changed nothing. Scan again, then apply the recommendations on the Overview.</value></data>
-  <data name="Media_FirstSignInBusy" xml:space="preserve"><value>Another change was running, so Tunero changed nothing at this first sign-in. When it has finished, use Apply recommended on the Overview.</value></data>
-  <data name="Media_FirstSignInError" xml:space="preserve"><value>Setting up this PC with the {0} profile stopped with an error: {1}. The changes made before it are listed here, and each one can be undone. Apply the rest with Apply recommended on the Overview.</value></data>
+  <data name="Media_FirstSignInBusy" xml:space="preserve"><value>Another change was running, so Tunero changed nothing at this first sign-in. When it has finished, apply the recommended changes on the Overview.</value></data>
+  <data name="Media_FirstSignInError" xml:space="preserve"><value>Setting up this PC with the {0} profile stopped with an error: {1}. The changes made before it are listed here, and each one can be undone. You can apply the rest on the Overview.</value></data>
   <data name="Apps_UpdateAllRuns" xml:space="preserve"><value>Runs one after the other: {0}.</value></data>
   <data name="Apps_UpdateAllWinget" xml:space="preserve"><value>winget updates every program it knows a newer version for in its source, without asking per program. Programs installed for the whole PC update here; programs installed only for your account update in a winget window of their own.</value></data>
   <data name="Apps_UpdateAllChoco" xml:space="preserve"><value>Chocolatey updates every outdated package here, with administrator rights. Tunero itself is left out: it updates through Update now in Settings.</value></data>
@@ -3567,9 +3599,6 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Default_ChangeTitle" xml:space="preserve"><value>Windows default: {0}</value></data>
   <data name="Tweaks_HintMore" xml:space="preserve">
     <value>Click a row to see what it changes and whether it can be undone, then use its switch.</value>
-  </data>
-  <data name="Advisor_HintMore" xml:space="preserve">
-    <value>Such as BIOS settings, memory slots, firmware updates and unexpected shutdowns. Select an item to read what to do.</value>
   </data>
   <data name="Games_HintMore" xml:space="preserve">
     <value>Tunero reads the list from the launchers on this PC, such as Steam, Epic Games and the Xbox app. It never starts a game. Open a row to see how Windows and the graphics driver treat the game. You only need to change something where a row shows a warning.</value>

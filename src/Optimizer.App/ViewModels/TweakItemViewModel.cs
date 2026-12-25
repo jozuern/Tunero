@@ -346,6 +346,11 @@ public sealed class TweakItemViewModel : InspectorItem
     /// <summary>Shown when the tweak works against the active profile (for example costs battery life), with the reason.</summary>
     public string? AgainstNote { get; }
 
+    public override string SpokenText => Sentences(AgainstNote, ToggleNote, MetaText, RecommendedText, Summary, IsLocked || Rating is not > 0 ? null : ImpactText, BadgesText);
+
+    /// <summary>What a screen reader adds to the switch: only what speaks against turning it on, or has to be known first.</summary>
+    public string SwitchHelp => Sentences(AgainstNote, ToggleNote, BadgesText);
+
     public override string Key => KeyOf(Tweak);
     public override string? PageId => Tweak.DocId;
 
