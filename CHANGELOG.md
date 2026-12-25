@@ -150,6 +150,7 @@
 - **Fix button:** a problem whose tweak is already set in part gets one too, for example a power plan that caps the processor but leaves its boost on.
 - **Memory modules:** boards that number their slots per channel no longer show "DIMM 1" twice; the channel stands behind the name.
 - **Drivers:** Windows' own drivers (NVMe, SATA, Bluetooth services) are a group of their own instead of pointing to the mainboard maker.
+- **Laptop memory:** for a model Tunero does not know, it no longer says that the fast profile is probably off, because most laptops fix the speed.
 
 ## 1.8.5
 

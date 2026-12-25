@@ -38,7 +38,12 @@ Dein RAM läuft mit {{configured}} MT/s, einer Standardgeschwindigkeit. Dieses M
 :::
 ::: status Unknown,Unsupported
 ::: if configured
+::: variant laptop
+Dein RAM läuft mit {{configured}} MT/s. Dieses Modell kennen wir nicht, daher ist offen, ob es schneller ginge. Bei den meisten Laptops ist der Speichertakt fest vorgegeben.
+:::
+::: variant default
 Dein RAM läuft mit {{configured}} MT/s. Dieses Modell kennen wir nicht. Sieh auf dem Aufkleber des Moduls nach: Eine höhere Zahl dort heißt meist, dass das schnelle Profil aus ist.
+:::
 :::
 ::: ifnot configured
 Wir konnten deinen RAM nicht mit seiner Nenngeschwindigkeit vergleichen. Vergleiche „Geschwindigkeit“ im Task-Manager unter Leistung > Arbeitsspeicher mit der Zahl auf dem Modul.

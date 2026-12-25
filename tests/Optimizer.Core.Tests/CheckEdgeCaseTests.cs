@@ -1094,6 +1094,24 @@ public class CheckEdgeCaseTests
         Assert.Equal(FindingStatus.Problem, One(new XmpCheck(), current).Status);
     }
 
+    /// <summary>A model nobody can decode: on a desktop a higher number on the sticker means the profile is off, on most laptops the speed is fixed.</summary>
+    [Fact]
+    public void UnknownLaptopMemoryIsNotSaidToHaveItsProfileOff()
+    {
+        var desktop = Mem(TestData.Cpu13700K(), Module(2933, "M471A5244CB0-CWE", 26), Module(2933, "M471A5244CB0-CWE", 26, locator: "DIMM_B1"));
+        var (here, there) = (One(new XmpCheck(), desktop with { System = LaptopSystem }), One(new XmpCheck(), desktop));
+        Assert.Equal((FindingStatus.Unknown, "laptop", FindingStatus.Unknown, null), (here.Status, here.Variant, there.Status, there.Variant));
+        AssertRenders(here);
+        foreach (var (lang, off, set) in new[] { ("en", "profile is off", "Most laptops fix"), ("de", "Profil aus ist", "fest vorgegeben") })
+        {
+            var page = DocStore.Get(XmpCheck.Id, lang)!;
+            Assert.DoesNotContain(off, DocStore.Summary(page, here), StringComparison.Ordinal);
+            Assert.Contains(set, DocStore.Summary(page, here), StringComparison.Ordinal);
+            Assert.Contains("2933 MT/s", DocStore.Summary(page, here), StringComparison.Ordinal);
+            Assert.Contains(off, DocStore.Summary(page, there), StringComparison.Ordinal);
+        }
+    }
+
     /// <summary>
     /// The BIOS menu paths come from desktop boards, so a laptop of the same maker gets the general step. At the rated
     /// speed the page does not claim an active profile: the check compares speeds only.

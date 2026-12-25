@@ -38,7 +38,12 @@ Your memory runs at {{configured}} MT/s, a standard speed. We do not know this m
 :::
 ::: status Unknown,Unsupported
 ::: if configured
+::: variant laptop
+Your memory runs at {{configured}} MT/s. We do not know this model, so we cannot say whether it could run faster. Most laptops fix the memory speed, so there may be no setting for it.
+:::
+::: variant default
 Your memory runs at {{configured}} MT/s. We do not know this model, so look at the sticker on the module: a higher number there usually means the fast profile is off.
+:::
 :::
 ::: ifnot configured
 We could not compare your memory with its rating. Compare "Speed" in Task Manager > Performance > Memory with the number on the sticker of the module.
