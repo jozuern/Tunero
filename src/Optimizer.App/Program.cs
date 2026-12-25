@@ -25,8 +25,10 @@ public static class Program
 #pragma warning restore IL3000
         // Command line runs (the verbs of Services.CommandLineVerbs) have no window: a refusal is an exit code, never a
         // dialog a script (or the first sign-in before the desktop) waits on. The same table decides the start that follows
-        // (App.CliArgs): "--apply" without a file opens the window in both.
-        var commandLineRun = new App.CliArgs(args).IsCommandLineRun;
+        // (App.CliArgs): "--apply" without a file opens the window in both. A switch nobody knows is such a run that went wrong.
+        var cli = new App.CliArgs(args);
+        var unknown = Services.CommandLineVerbs.Unknown(args);
+        var commandLineRun = cli.IsCommandLineRun || unknown is not null;
         int Refuse(string text)
         {
             if (!commandLineRun) ShowError(text);
@@ -55,6 +57,11 @@ public static class Program
             return Refuse(string.Format(Text("Startup_DataFolderUnsafe"), DataPaths.Root));
         }
         Log.EnableFile();
+        if (unknown is not null)
+        {
+            Services.Loc.Instance.SetLanguage(Services.AppSettings.Load().Language ?? Services.Loc.Instance.Language);
+            return Services.CommandLineApply.RefuseUnknown(unknown, cli.Value(Services.CommandLineVerbs.Log) is { } log ? new Services.CliLog(log, cli.Has(Services.CommandLineVerbs.Json)) : null);
+        }
         // Signature results of earlier sessions are trusted only from the locked data folder of the elevated app; without
         // elevation it is the user's own folder, which any program can write to.
         if (DataPaths.ProcessIsElevated) Optimizer.Core.Startup.SignatureVerifier.RememberIn(DataPaths.Signatures);

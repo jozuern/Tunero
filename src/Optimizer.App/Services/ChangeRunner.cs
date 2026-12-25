@@ -402,7 +402,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         if (t.Reversibility == Reversibility.Reversible) badges.Insert(t.EffectiveRisk == Risk.Safe ? 0 : 1, new(labels.Get(lang, "reversibility.Reversible"), false));
         if (t.EffectiveRisk == Risk.Safe) badges.Insert(0, new(labels.Get(lang, "risk.Safe"), false));
         var warnings = new List<string>();
-        if (t.Preview) warnings.Add(labels.Get(lang, "preview.warning"));
+        if (t.Preview) warnings.Add(labels.Get(lang, t.PreviewKey));
         if (t.IsBootCritical) warnings.Add(labels.Get(lang, "undo.bootCritical"));
         if (status.IgnoredByEdge) warnings.Add(Loc.Instance["Confirm_EdgeIgnores"]);
         // The footer promises undo for every change: a change that deletes data says here what undo cannot bring back.

@@ -110,7 +110,7 @@
       "category": "Power",
       "canAffect": [ "heat" ],
       "impact": {
-        "gaming": 1,
+        "gaming": 0,
         "basis": "disputed",
         "effect": [
           "latency"

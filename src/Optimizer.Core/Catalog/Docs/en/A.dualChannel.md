@@ -25,7 +25,7 @@ Windows does not tell us whether your memory uses both channels. A tool such as 
 
 ## Why it matters
 ::: goal gaming
-Desktop processors read memory through two channels at the same time. With modules in only one channel, peak memory bandwidth is cut in half [1]. Games that depend on memory bandwidth, and integrated graphics even more, become slower, and 1 % lows usually suffer first. Two modules in the wrong slots (both in channel A) are as slow as a single module.
+Desktop processors read memory through two channels at the same time. With modules in only one channel, peak memory bandwidth is cut in half [1]. Games that depend on memory bandwidth, and integrated graphics even more, become slower, and 1 % lows usually suffer first. How much depends on the game; we have no measured figure for it. Two modules in the wrong slots (both in channel A) are as slow as a single module.
 :::
 ::: goal everyday,battery,quiet
 Desktop processors read memory through two channels at the same time. With modules in only one channel, peak memory bandwidth is cut in half [1]. You notice it in work that moves a lot of data, such as video editing [1], and with integrated graphics, which use the same memory. Two modules in the wrong slots (both in channel A) are as slow as a single module.

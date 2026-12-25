@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.RegularExpressions;
 using Optimizer.App.Services;
+using Optimizer.Core.Tests;
 
 namespace Optimizer.App.Tests;
 
@@ -48,10 +49,70 @@ public sealed partial class CommandLineVerbsTests
         Assert.False(new App.CliArgs(args).IsCommandLineRun);
     }
 
+    /// <summary>
+    /// A misspelled switch is refused (exit code 14) instead of opening the window a script would wait for. What setups,
+    /// tasks, shortcuts and updates of any version start Tunero with stays known, and so does a file named after its switch.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(null, "--after-update")]
+    [InlineData(null, "--installed-from", @"C:\Users\Me\Tunero.exe", "--first-sign-in-apply", "gaming")]
+    [InlineData(null, "--reapply", "--account", "S-1-5-21-1-2-3-1001")]
+    [InlineData(null, "--uninstall")]
+    [InlineData(null, "--Profile", "gaming", "--LANG", "de")]
+    [InlineData(null, "--apply", "--my-changes.tunero.json", "--log", "--result.txt")]
+    [InlineData(null, "my-changes.tunero.json")]
+    [InlineData("--aply", "--aply", "changes.json", "--log", "result.txt")]
+    [InlineData("--quiet", "--undo-all", "--quiet")]
+    [InlineData("--help", "--help")]
+    [InlineData("--log=result.txt", "--status", "--log=result.txt")]
+    public void AnUnknownSwitchIsFound(string? unknown, params string[] args) => Assert.Equal(unknown, CommandLineVerbs.Unknown(args));
+
+    [Fact]
+    public void TheLogOfAnUnknownSwitchSaysSo()
+    {
+        var folder = TestFolders.Create("cli-log");
+        var log = Path.Combine(folder, "result.txt");
+        Assert.Equal(14, CommandLineApply.RefuseUnknown("--aply", log));
+        Assert.Equal([Loc.Instance.Format("Cli_UnknownSwitch", "--aply"), Loc.Instance.Format("Cli_ExitCode", 14)], File.ReadAllLines(log));
+        TestFolders.Delete(folder);
+    }
+
+    /// <summary>
+    /// An elevated run never writes over a file. When the file of --log is there already, or cannot be created, the run is
+    /// refused before it changes anything: a script would read the result of the earlier run as this one's.
+    /// </summary>
+    [Fact]
+    public async Task AnElevatedRunStopsBeforeItStartsWhenItsLogCannotBeNew()
+    {
+        var folder = TestFolders.Create("cli-log");
+        var old = Path.Combine(folder, "result.txt");
+        File.WriteAllText(old, "the last run");
+        var ran = 0;
+        var verb = new CliVerb("--undo-all", false, CliHelp.Readme, _ => Task.FromResult(ran++ * 0));
+        Task<int> Run(AppFixture fx, params string[] args) => CommandLineVerbs.RunAsync(verb, new App.CliArgs(["--undo-all", .. args]), fx.Services, new AppSettings());
+
+        using var elevated = new AppFixture();
+        Assert.Equal(CommandLineApply.LogNotNew, await Run(elevated, "--log", old));
+        Assert.Equal(CommandLineApply.LogNotNew, await Run(elevated, "--log", Path.Combine(folder, "missing", "result.txt")));
+        Assert.Equal((0, "the last run"), (ran, File.ReadAllText(old)));
+
+        var fresh = Path.Combine(folder, "next.txt");
+        Assert.Equal(0, await Run(elevated, "--log", fresh));
+        Assert.Equal(0, await Run(elevated));
+        Assert.Equal((2, false), (ran, File.Exists(fresh)));
+
+        // Without administrator rights nothing is changed and the file is written over, as before.
+        using var plain = new AppFixture(elevated: false);
+        Assert.Equal(0, await Run(plain, "--log", old));
+        Assert.Equal(3, ran);
+        TestFolders.Delete(folder);
+    }
+
     [Fact]
     public void EachSwitchIsListedOnce()
     {
-        var names = CommandLineVerbs.Verbs.Select(v => v.Name).Concat(CommandLineVerbs.Switches.Select(s => s.Name)).ToList();
+        var names = CommandLineVerbs.Verbs.Select(v => v.Name).Concat(CommandLineVerbs.Switches.Select(s => s.Name)).Concat(CommandLineVerbs.OtherSwitches).ToList();
         Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
     }
 
@@ -111,6 +172,11 @@ public sealed partial class CommandLineVerbsTests
         var known = read.Concat(constants.Select(c => c.Value)).Concat(CommandLineVerbs.Verbs.Select(v => v.Name)).Concat(CommandLineVerbs.Switches.Select(s => s.Name))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         Assert.Empty(documented.Where(s => !known.Contains(s)).Order(StringComparer.Ordinal));
+
+        // Every switch the app reads is known to the check for misspelled ones, which would refuse it, and no other is.
+        var table = CommandLineVerbs.Verbs.Select(v => v.Name).Concat(CommandLineVerbs.Switches.Select(s => s.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var started = new[] { SingleInstance.AfterUpdate, InstallService.InstalledFrom, FirstSignInStart.ApplySwitch };
+        Assert.Equal(read.Where(s => !table.Contains(s)).Union(started, StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal), CommandLineVerbs.OtherSwitches.Order(StringComparer.Ordinal));
     }
 
     /// <summary>

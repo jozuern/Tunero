@@ -775,7 +775,7 @@ public sealed partial class MainViewModel
                 b.Entries.Count == 1 ? Loc.Instance["Changes_EntriesOne"] : Loc.Instance.Format("Changes_Entries", b.Entries.Count),
                 off ? Loc.Instance["Culprit_OffForTest"]
                     : state is null ? "" : Labels.Current.Get(lang, left ? "state.LeftAsIs" : $"state.{state}"),
-                off || left || state is TweakState.NotApplied ? "Neutral" : state is TweakState.RevertedByWindows ? "Problem" : "Ok",
+                off || left || state is TweakState.NotApplied or TweakState.EnforcedByPolicy ? "Neutral" : state is TweakState.RevertedByWindows ? "Problem" : "Ok",
                 t is not null && !off)
             {
                 ResetText = gone is null || left || off ? null : ResetChecklist.Reason(gone),

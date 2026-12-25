@@ -21,7 +21,7 @@ impact 0 to 5 only as far as the evidence goes.
 
 | Item | What | Rating | Evidence |
 |---|---|---|---|
-| F31.memoryIntegrity | New check: memory integrity running (Info), fix = Expert tweak security.vbsOff | 2, 3 without MBEC/GMET | ComputerBase 2023: 6 % average, 8 % 1 % lows, Ryzen 7 5800X, 720p, 14 games [1]; close to 10 % on a Ryzen 7 1800X [2]; Windows turns it on for more PCs from October 2026 [3] |
+| F31.memoryIntegrity | New check: memory integrity running (Info), fix = Expert tweak security.vbsOff | none since 2.0: it is a protection, so the check names the cost and the number is at security.vbsOff | ComputerBase 2023: 6 % average, 8 % 1 % lows, Ryzen 7 5800X, 720p, 14 games [1]; close to 10 % on a Ryzen 7 1800X [2]; Windows turns it on for more PCs from October 2026 [3] |
 | security.vbsOff | Basis measured, hotpatch trade-off, VBS-only cost marked as disputed | 2 / 3 | [1][2][4][3] |
 | A.rebar | Rating per vendor | Arc 4, AMD 2, NVIDIA 1 | Arc A770: 77 % of performance without it at 1080p [5]; AMD up to 17.5 % in recent games [6], 3 % average [7]; NVIDIA 0 to 2 % average [7] |
 | A.xmp | Rating per processor | 3, X3D and Intel 13th/14th gen 1 | TechSpot 2024, 13 games: 7700X +12 %, 12700K +11 %, 7800X3D and 14700K +4 % [8] |

@@ -114,6 +114,8 @@
 - **New version:** the Overview says it once, in the bar at the top; the bar at the bottom says it only on the other pages.
 - **Buttons and switches that are off** say why.
 - **Light mode:** cards stand out from the page, as in Windows Settings.
+- **Ratings**: a problem and its fix show the same impact, an estimate is called one, and "Disputed" and "Preview" say exactly what is known. Ultimate Performance is rated 0 for games.
+- **Command line**: an unknown switch ends with exit code 14 instead of opening the window, and an elevated run whose log file exists with 13, before it changes anything.
 
 ### Fixed
 
@@ -154,6 +156,7 @@
 - **Memory modules:** boards that number their slots per channel no longer show "DIMM 1" twice; the channel stands behind the name.
 - **Drivers:** Windows' own drivers (NVMe, SATA, Bluetooth services) are a group of their own instead of pointing to the mainboard maker.
 - **Laptop memory:** for a model Tunero does not know, it no longer says that the fast profile is probably off, because most laptops fix the speed.
+- **Work PCs**: a policy your organization has set stays as it is, also with an import, the command line and "Apply again".
 
 ## 1.8.5
 

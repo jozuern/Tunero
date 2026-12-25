@@ -186,7 +186,7 @@ public sealed class TurboDisabledCheck : IFindingCheck
     {
         if (p.Power is null || p.Power.MaxProcessorStateAc is null)
         {
-            yield return new Finding { Id = Id, Kind = FindingKind.Finding, Status = FindingStatus.Unknown, Impact = 5, Effects = [Effect.Fps] };
+            yield return new Finding { Id = Id, Kind = FindingKind.Finding, Status = FindingStatus.Unknown, Impact = 4, Effects = [Effect.Fps] };
             yield break;
         }
         var maxState = p.Power.MaxProcessorStateAc.Value;
@@ -196,7 +196,7 @@ public sealed class TurboDisabledCheck : IFindingCheck
             Id = Id,
             Kind = FindingKind.Finding,
             Status = maxState < 100 || boostOff ? FindingStatus.Problem : FindingStatus.Ok,
-            Impact = 5,
+            Impact = 4,
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
             [
@@ -229,7 +229,7 @@ public sealed class PowerSaverCheck : IFindingCheck
             Kind = FindingKind.Finding,
             Status = p.Power.Personality == PowerPersonality.PowerSaver ? FindingStatus.Problem
                 : p.Power.Personality == PowerPersonality.Unknown ? FindingStatus.Unknown : FindingStatus.Ok,
-            Impact = 3,
+            Impact = 2,
             Effects = [Effect.Fps, Effect.Lows],
             Facts =
             [

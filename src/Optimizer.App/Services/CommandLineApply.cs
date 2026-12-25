@@ -45,6 +45,10 @@ public static class CommandLineApply
     public const int MediaBuildFailed = 11;
     /// <summary>A search for the cause of a problem runs (<see cref="CulpritSearch"/>): until it ends nothing new is applied.</summary>
     public const int SearchRuns = 12;
+    /// <summary>An elevated run cannot create its --log file, mostly because it is there already: refused before anything runs (<see cref="CommandLineVerbs.RunAsync"/>).</summary>
+    public const int LogNotNew = 13;
+    /// <summary>The start has a switch this version does not know (<see cref="CommandLineVerbs.Unknown"/>): neither a run nor the window starts.</summary>
+    public const int UnknownSwitch = 14;
 
     /// <summary>The names --include takes, in the order of the Changes page.</summary>
     public static readonly IReadOnlyList<string> Sections = ["apps", "services", "startup", "existing", "installed"];
@@ -338,7 +342,8 @@ public static class CommandLineApply
         var pc = await ScanAsync(services);
         var winget = file.Installed is { Count: > 0 } ? Optimizer.Core.Apps.Winget.FindTrusted() : null;
         var targets = await TransferData.TargetsAsync(services, file, pc.Profile, winget, usage);
-        return (pc, ChangeTransfer.Plan(file, services.Catalog, pc.Facts, TransferData.WithDefaults(services, pc.Facts, pc.Applied, file.Tweaks), targets));
+        return (pc, ChangeTransfer.Plan(file, services.Catalog, pc.Facts, TransferData.WithDefaults(services, pc.Facts, pc.Applied, file.Tweaks), targets,
+            t => services.Engine.IsLeftToPolicy(t, pc.Facts)));
     }
 
     private static async Task<int> ApplyCoreAsync(string path, AppServices services, bool withoutRestorePoint, CliAllow allow, string? usage, Action<string>? saveUsage, CliReport report)
@@ -351,7 +356,7 @@ public static class CommandLineApply
         if (StoppedBySearch(services, report)) return SearchRuns;
         if (await ReadAsync(path, report.Lines) is not { } file) return InvalidFile;
         var (pc, plan) = await PlanOfAsync(file, services, usage);
-        Log.Info("cli", "apply plan", new { together = plan.Together.Count, oneByOne = plan.OneByOne.Count, apps = plan.Apps.Count, install = plan.Install.Count, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown, allow });
+        Log.Info("cli", "apply plan", new { together = plan.Together.Count, oneByOne = plan.OneByOne.Count, apps = plan.Apps.Count, install = plan.Install.Count, plan.AlreadyOn, plan.NotForThisPc, plan.SetByPolicy, plan.Unknown, allow });
         return await ApplyPlanAsync(services, pc.Facts, plan, allow, withoutRestorePoint, saveUsage, report);
     }
 
@@ -375,6 +380,9 @@ public static class CommandLineApply
         var lang = Loc.Instance.Language;
         var allowed = plan.OneByOne.Where(allow.Covers).ToList();
         var extra = new List<BatchItemResult>();
+        // Named in the log, not only counted: an administrator wants to see that the run kept to the policies of the PC.
+        report.Lines.AddRange(plan.Skipped.Where(s => s.Reason == SkipReason.SetByPolicy)
+            .Select(s => Loc.Instance.Format("Cli_NotAppliedNamed", ViewModels.ImportChecklist.TitleOf(s, lang), ViewModels.ImportChecklist.ReasonOf(s, lang))));
         var code = await ApplyTogetherAsync(Apply(services, facts, withoutRestorePoint), plan.Together, plan.OneByOne.Except(allowed).ToList(), report, async () =>
         {
             foreach (var t in allowed)
@@ -386,7 +394,7 @@ public static class CommandLineApply
                 extra.Add(new BatchItemResult(t, result));
             }
             return extra;
-        }, (ok, failed, skipped) => Loc.Instance.Format("Cli_Summary", ok, failed, skipped, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown));
+        }, (ok, failed, skipped) => Loc.Instance.Format("Cli_Summary", ok, failed, skipped + plan.SetByPolicy, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown));
         if (code == NoRestorePoint) return code;
         if (plan.Profile is { } profile && saveUsage is not null)
         {
@@ -581,6 +589,29 @@ public static class CommandLineApply
         }
         lines.Add(Loc.Instance.Format("Cli_UndoSummary", outcome.Undone, outcome.Failed));
         return outcome.Failed > 0 ? SomeFailed : Done;
+    }
+
+    /// <summary>Ends a start with a switch nobody knows; the --log file, if it has one, says which.</summary>
+    internal static int RefuseUnknown(string name, CliLog? log)
+    {
+        var report = new CliReport(name);
+        report.Lines.Add(Loc.Instance.Format("Cli_UnknownSwitch", name));
+        Finish(report, UnknownSwitch, log, null);
+        return UnknownSwitch;
+    }
+
+    /// <summary>A new file can be created at <paramref name="path"/>: tried with an empty one that is gone again at once.</summary>
+    internal static bool CanCreate(string path)
+    {
+        try
+        {
+            using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
     }
 
     /// <summary>

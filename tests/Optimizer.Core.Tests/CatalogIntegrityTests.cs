@@ -146,6 +146,35 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// "Applied and undone in a virtual machine" is said only of a preview whose test result is kept: the file is in docs/ or
+    /// cited with the commit that has it. A preview that was never tried says so.
+    /// </summary>
+    [Fact]
+    public void OnlyPreviewsWithATestResultSayTheyWereTried()
+    {
+        var tried = Tweaks.Where(t => t.Tried is not null).ToList();
+        Assert.NotEmpty(tried);
+        Assert.Empty(tried.Where(t => !t.Preview || !Regex.IsMatch(t.Tried!, @"^docs/vm-test-[\w-]+\.md( in git [0-9a-f]{7,40}\^?)?$")
+            || !t.Tried!.Contains(" in git ", StringComparison.Ordinal) && !File.Exists(Path.Combine(RepoPaths.Root, t.Tried))).Select(t => t.Id));
+        foreach (var lang in new[] { "en", "de" })
+            Assert.NotEqual(Labels.Current.Get(lang, "preview.warning"), Labels.Current.Get(lang, tried[0].PreviewKey));
+        Assert.Equal("preview.warning", Tweaks.First(t => t is { Preview: true, Tried: null }).PreviewKey);
+    }
+
+    /// <summary>
+    /// The app and README say of a disputed tweak that no measurement was found that shows it helps, so it is rated 0 for
+    /// games on every PC, and README names how many there are.
+    /// </summary>
+    [Fact]
+    public void DisputedTweaksAreRatedZeroAndCountedInTheReadme()
+    {
+        var disputed = Tweaks.Where(t => t.Impact.Basis == "disputed").ToList();
+        Assert.Empty(disputed.Where(t => t.Impact.Gaming > 0 || t.ImpactOverrides.Any(o => o.Gaming > 0)).Select(t => t.Id));
+        string[] words = ["Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+        Assert.Contains($"{words[disputed.Count - 7]} popular ones are still there", File.ReadAllText(Path.Combine(RepoPaths.Root, "README.md")));
+    }
+
+    /// <summary>
     /// A change whose proof saw the effect only after signing in again or restarting Explorer says so (badge, result bar):
     /// without the flag it reads "Applied" and nothing changes on screen.
     /// </summary>

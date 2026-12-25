@@ -533,6 +533,7 @@
       },
       "risk": "safe",
       "preview": true,
+      "tried": "docs/vm-test-plan.md",
       "appliesTo": {
         "when": {
           "not": {

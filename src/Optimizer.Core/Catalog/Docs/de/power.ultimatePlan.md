@@ -10,7 +10,7 @@ Windows hat einen versteckten Plan für Workstations: „Ultimative Leistung“.
 Er kann kleine Aufwachverzögerungen von Prozessor und Geräten einsparen. Microsoft hat ihn für anspruchsvolle Workstation-Aufgaben entwickelt [1].
 
 ## Belege
-Eine verlässliche Messung in Spielen, die einen Unterschied zu „Höchstleistung“ über die Messschwankung hinaus zeigt, haben wir nicht gefunden. Der Nutzen ist umstritten.
+Eine verlässliche Messung in Spielen, die einen Unterschied zu „Höchstleistung“ über die Messschwankung hinaus zeigt, haben wir nicht gefunden. Darum ist die Wirkung mit 0 bewertet. Was „Höchstleistung“ selbst bringen kann, bringt auch der Plan **Tunero Gaming**.
 
 ## Nachteile & Risiken
 Mehr Verbrauch als „Ausbalanciert“. Microsoft warnt, dass der Plan die Hardware direkt beeinflussen kann [1]. Im Leerlauf mehr Wärme und Lüfterlärm. Nicht verfügbar auf Laptops, auf PCs mit Modern Standby [2] und auf Ryzen-X3D-Prozessoren mit zwei Chiplets.

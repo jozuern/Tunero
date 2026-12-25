@@ -64,21 +64,37 @@ public sealed class TweaksPageRulesTests
     /// </summary>
     [Theory]
     [InlineData(TweakState.Unsupported, "Tweak_CannotReadTip")]
-    [InlineData(TweakState.EnforcedByPolicy, "Tweak_PolicyTip")]
+    [InlineData(TweakState.EnforcedByPolicy, TweakEngine.PolicyBlock)]
     [InlineData(TweakState.NotApplicable, "Tweak_NotApplicableTip")]
     public void ALockedRowSaysWhyInsteadOfAGreyedSwitch(TweakState state, string tip)
     {
         var status = Status(state);
         var row = new TweakItemViewModel(status, Loc.Instance.Language, null!, null, profiled: new ProfiledTweak(status, -1, true, false, null));
         var label = Labels.Current.Get(Loc.Instance.Language, $"state.{state}");
+        var why = tip == TweakEngine.PolicyBlock ? Labels.Current.Get(Loc.Instance.Language, tip) : Loc.Instance[tip];
         Assert.True(row.IsLocked);
         Assert.False(row.ShowSwitch);
         Assert.Equal(label, row.SwitchText);
-        Assert.Equal(Loc.Instance[tip], row.SwitchTip);
-        Assert.Equal(Loc.Instance[tip], row.Note);
+        Assert.Equal(why, row.SwitchTip);
+        Assert.Equal(why, row.Note);
         Assert.DoesNotContain(label, row.MetaText);
         Assert.Equal("", row.CompactMeta);
         Assert.Null(row.AgainstNote);
+    }
+
+    /// <summary>
+    /// The organization's policy is what the tweak wants: "Set back to Windows default" would write over it, so it is not
+    /// offered, neither in the details nor for a picked row.
+    /// </summary>
+    [Fact]
+    public void APolicyOfTheOrganizationIsNotSetBack()
+    {
+        var t = TweakCatalog.Current.Get("privacy.advertisingIdOff")!;
+        Assert.True(new TweakItemViewModel(new TweakStatus(t, TweakState.Applied, 0, [], null, false, [], false), "en", null!, null).OffersWindowsDefault);
+
+        var row = new TweakItemViewModel(new TweakStatus(t, TweakState.Applied, 0, [], null, false, [], false) { HeldByPolicy = true }, "en", null!, null) { PicksDefault = true };
+        var why = Labels.Current.Get("en", TweakEngine.PolicyBlock);
+        Assert.Equal((false, why, why, PickKind.None), (row.OffersWindowsDefault, row.SwitchTip, row.PickNote, row.Pick));
     }
 
     /// <summary>The words name what is in the way, and Windows Settings only where it has the same switch.</summary>

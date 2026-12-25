@@ -188,7 +188,7 @@
   <data name="Nav_Changes" xml:space="preserve"><value>Änderungen</value></data>
   <data name="Tweaks_Title" xml:space="preserve"><value>Tweaks</value></data>
   <data name="Tweaks_Hint" xml:space="preserve"><value>Windows-Einstellungen, die Tunero für dich ändern kann.</value></data>
-  <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>Zahl und Balken zeigen, wie viel ein Tweak deinem Profil bringt, von 0 (nichts) bis 5 (groß), soweit sich das belegen lässt. Blasse Balken: Die Wirkung ist umstritten.</value></data>
+  <data name="Tweaks_ImpactLegend" xml:space="preserve"><value>Zahl und Balken zeigen, wie viel ein Tweak deinem Profil bringt, von 0 (nichts) bis 5 (groß), soweit sich das belegen lässt. Wo wir keine Messung haben, ist die Zahl unsere eigene Einschätzung. Blasse Balken: Wir haben keine Messung gefunden, die zeigt, dass es hilft.</value></data>
   <data name="Tweaks_Summary" xml:space="preserve"><value>{0} Tweaks</value></data>
   <data name="Tweaks_SummaryShown" xml:space="preserve"><value>{0} von {1} Tweaks angezeigt</value></data>
   <data name="Tweaks_SummaryOne" xml:space="preserve"><value>1 Tweak</value></data>
@@ -2098,7 +2098,7 @@ Es wird nichts geändert. Tunero muss offen bleiben, und eine Aufnahme braucht A
     <value>Wirkung für das Ziel {0}: {1} von 5</value>
   </data>
   <data name="Impact_LegendGoal" xml:space="preserve">
-    <value>Zahl und Balken bewerten die Wirkung für das Ziel {0}, von 0 (keine) bis 5 (groß). Blasse Balken: Die Wirkung ist umstritten.</value>
+    <value>Zahl und Balken bewerten die Wirkung für das Ziel {0}, von 0 (keine) bis 5 (groß). Wo wir keine Messung haben, ist die Zahl unsere eigene Einschätzung. Blasse Balken: Wir haben keine Messung gefunden, die zeigt, dass es hilft.</value>
   </data>
   <data name="Impact_Against" xml:space="preserve">
     <value>Wirkt gegen dieses Profil</value>
@@ -2427,9 +2427,8 @@ Andere Versionen: {1}</value></data>
   <data name="Badge_TipAntiCheat" xml:space="preserve"><value>Der Anti-Cheat mancher Spiele prüft diese Einstellung und kann den Start des Spiels verweigern.</value></data>
   <data name="Badge_TipReinstall" xml:space="preserve"><value>Rückgängig machen braucht eine Neuinstallation, zum Beispiel aus dem Microsoft Store.</value></data>
   <data name="Badge_TipPermanent" xml:space="preserve"><value>„Rückgängig“ stellt die Einstellungen wieder her, aber nicht die Daten, die diese Änderung löscht. Die Details nennen, was verloren geht.</value></data>
-  <data name="Badge_TipPreview" xml:space="preserve"><value>Bisher nur mit automatischen Tests gegen eine Test-Registry geprüft, noch nicht auf einer echten Windows-Installation. Wende den Tweak einzeln an und vergleiche danach die Werte unter Was sich ändert.</value></data>
   <data name="Badge_TipUndocumented" xml:space="preserve"><value>Nutzt einen Wert, den Microsoft nicht dokumentiert. Die Details erklären, wie er geprüft wurde.</value></data>
-  <data name="Badge_TipDisputed" xml:space="preserve"><value>Messungen widersprechen sich, ob das hilft. Die Details zeigen die Quellen.</value></data>
+  <data name="Badge_TipDisputed" xml:space="preserve"><value>Wir haben keine Messung gefunden, die zeigt, dass das hilft. Die Details sagen, was bekannt ist.</value></data>
   <data name="Badge_TipRestart" xml:space="preserve"><value>Wirkt erst nach einem Neustart.</value></data>
   <data name="Badge_TipSignOut" xml:space="preserve"><value>Wirkt erst, nachdem du dich ab- und wieder angemeldet hast.</value></data>
   <data name="Net_DnsServers" xml:space="preserve"><value>DNS-Server</value></data>
@@ -2526,6 +2525,7 @@ Andere Versionen: {1}</value></data>
   <data name="Transfer_Nothing" xml:space="preserve"><value>Aus dieser Datei gibt es nichts anzuwenden.</value></data>
   <data name="Transfer_Cancelled" xml:space="preserve"><value>Import abgebrochen. Es wurde nichts geändert.</value></data>
   <data name="Transfer_Skipped" xml:space="preserve"><value>Übersprungen: {0} schon gesetzt, {1} nicht für diesen PC, {2} dieser Version unbekannt.</value></data>
+  <data name="Transfer_SkippedPolicy" xml:space="preserve"><value>Per Richtlinie gesetzt und unverändert gelassen: {0}.</value></data>
   <data name="Transfer_Title" xml:space="preserve"><value>Änderungen importieren</value></data>
   <data name="Transfer_Intro" xml:space="preserve"><value>Wendet die Änderungen aus der Datei an, die zu diesem PC passen und noch nicht angewendet sind. Tunero sichert jede vorher, und du kannst sie auf dieser Seite rückgängig machen.</value></data>
   <data name="Transfer_LaterOneByOne" xml:space="preserve"><value>Danach folgen Änderungen, die eine eigene Bestätigung brauchen: {0}.</value></data>
@@ -2624,7 +2624,6 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Script_Restart" xml:space="preserve"><value>Es wirkt nach einem Neustart.</value></data>
   <data name="Script_SignOut" xml:space="preserve"><value>Es wirkt, nachdem du dich ab- und wieder angemeldet hast.</value></data>
   <data name="Tweak_CannotReadTip" xml:space="preserve"><value>Tunero konnte diese Einstellung auf diesem PC nicht lesen und kann sie deshalb nicht ändern.</value></data>
-  <data name="Tweak_PolicyTip" xml:space="preserve"><value>Eine Richtlinie deiner Organisation oder ein anderes Tool legt das fest. Tunero ändert es nicht.</value></data>
   <data name="Tweak_NotApplicableTip" xml:space="preserve"><value>Diese Einstellung gilt nicht für diesen PC, deshalb ändert Tunero sie nicht.</value></data>
   <data name="Confirm_Blocked" xml:space="preserve"><value>Noch nicht möglich: siehe den Hinweis oben. Es wurde nichts geändert.</value></data>
   <data name="Confirm_NothingToChange" xml:space="preserve"><value>Alle Werte sind schon so gesetzt, wie diese Änderung sie setzen würde. Es ist nichts zu tun.</value></data>
@@ -2954,6 +2953,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Cli_AccountNotSignedIn" xml:space="preserve"><value>Das Konto, für das Tunero gestartet wurde, ist nicht angemeldet. Es wurde nichts erneut angewendet.</value></data>
   <data name="Cli_UnknownSection" xml:space="preserve"><value>--include kennt "{0}" nicht, darum wurde nichts exportiert. Teile: {1}</value></data>
   <data name="Cli_UnknownAllow" xml:space="preserve"><value>--allow kennt "{0}" nicht, darum wurde nichts getan. Werte: {1}</value></data>
+  <data name="Cli_UnknownSwitch" xml:space="preserve"><value>Tunero kennt den Schalter "{0}" nicht, darum wurde nichts gestartet und nichts geändert.</value></data>
   <data name="Cli_ExistingLeftOut" xml:space="preserve"><value>Schon ohne Tunero gesetzt, nicht in der Datei: {0}. --include existing nimmt sie auf.</value></data>
   <data name="Cli_AppsInApp" xml:space="preserve"><value>Entfernte Apps in der Datei, die hier nicht entfernt werden, weil sich das nicht rückgängig machen lässt (beim Importieren in der App wird danach gefragt): {0}</value></data>
   <data name="Cli_InstallInApp" xml:space="preserve"><value>Apps zum Installieren in der Datei, mit ihrer winget-ID. Sie werden hier nicht installiert (beim Importieren in der App wird danach gefragt): {0}</value></data>
@@ -3135,7 +3135,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Scan_Solved" xml:space="preserve"><value>Behoben: {0}.</value></data>
   <data name="Scan_Now" xml:space="preserve"><value>{0} Jetzt: {1}</value></data>
   <data name="Search_Announce" xml:space="preserve"><value>Ergebnisse: {0}. Pfeil nach unten öffnet die Liste.</value></data>
-  <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Blasse Balken: Messungen widersprechen sich darin, ob es hilft.</value></data>
+  <data name="Impact_TooltipDisputed" xml:space="preserve"><value>{0}. Blasse Balken: Wir haben keine Messung gefunden, die zeigt, dass es hilft.</value></data>
   <data name="Device_MsiRow" xml:space="preserve"><value>MSI-Modus: {0}</value></data>
   <data name="Device_AffinityRow" xml:space="preserve"><value>Interrupt-Affinität: {0} auf logischem Prozessor {1}</value></data>
   <data name="Device_AffinityRowPlain" xml:space="preserve"><value>Interrupt-Affinität: {0}</value></data>

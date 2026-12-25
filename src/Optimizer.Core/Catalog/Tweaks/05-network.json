@@ -4,6 +4,7 @@
       "id": "network.throttlingIndex",
       "undocumented": true,
       "preview": true,
+      "tried": "docs/vm-test-results-2026-10-11-b.md in git 60c3a93^",
       "category": "Network",
       "canAffect": [ "sound" ],
       "touches": [ "audio" ],

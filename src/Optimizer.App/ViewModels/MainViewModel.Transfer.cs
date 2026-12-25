@@ -138,9 +138,10 @@ public sealed partial class MainViewModel
         var winget = file.Installed is { Count: > 0 } ? await Apps.TrustedWingetAsync() : null;
         var states = AppliedIds();
         var (targets, applied) = await Task.Run(async () => (await TransferData.TargetsAsync(_services, file, profile, winget, usage), TransferData.WithDefaults(_services, facts, states, file.Tweaks)));
-        var plan = ChangeTransfer.Plan(file, _services.Catalog, facts, applied, targets);
-        Log.Info("transfer", "import", new { together = plan.Together.Count, oneByOne = plan.OneByOne.Count, apps = plan.Apps.Count, install = plan.Install.Count, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown });
+        var plan = await Task.Run(() => ChangeTransfer.Plan(file, _services.Catalog, facts, applied, targets, t => _services.Engine.IsLeftToPolicy(t, facts)));
+        Log.Info("transfer", "import", new { together = plan.Together.Count, oneByOne = plan.OneByOne.Count, apps = plan.Apps.Count, install = plan.Install.Count, plan.AlreadyOn, plan.NotForThisPc, plan.SetByPolicy, plan.Unknown });
         var skipped = plan.Skipped.Count > 0 ? Loc.Instance.Format("Transfer_Skipped", plan.AlreadyOn, plan.NotForThisPc, plan.Unknown) : null;
+        if (plan.SetByPolicy > 0) skipped += " " + Loc.Instance.Format("Transfer_SkippedPolicy", plan.SetByPolicy);
         // Also with nothing to apply: the window then names what was left out and why.
         var checklist = new ImportChecklist(plan, file.Created, ExpertMode);
         var goOn = _dialogs.PickImport(checklist);

@@ -120,6 +120,30 @@ public sealed class CommandLineReportTests : IDisposable
         Assert.DoesNotContain(_fx.Pc.Processes.Calls, c => c.Contains("Contoso.Notes", StringComparison.Ordinal) || c.Contains("Vendor.App", StringComparison.Ordinal));
     }
 
+    /// <summary>On a PC an organization manages, its policy stays: the log names the change, and a change that got into the run is refused.</summary>
+    [Fact]
+    public async Task APolicyOfTheOrganizationIsNamedAndStays()
+    {
+        const string Ads = "privacy.advertisingIdOff";
+        var facts = new Facts().Set("os.build", 26300).Set("elevated", true).Set("os.edition", "Professional").Set("device.managed", true);
+        var a = Assert.IsType<RegistryAction>(Tweak(Ads).Actions[0]);
+        RegistryValue.Write(_fx.Pc.Registry, a.Hive, a.Path, a.Name, a.Kind, "0");
+        var file = new TransferFile(ChangeTransfer.FileKind, 1, "", "", DateTimeOffset.Now, [Ads], []);
+        var plan = ChangeTransfer.Plan(file, TweakCatalog.Current, facts, new HashSet<string>(), null, t => _fx.Services.Engine.IsLeftToPolicy(t, facts));
+        var line = Loc.Instance.Format("Cli_NotAppliedNamed", ChangeRunner.TitleOf(Tweak(Ads), Loc.Instance.Language), Labels.Current.Get(Loc.Instance.Language, TweakEngine.PolicyBlock));
+
+        var report = new CliReport("--apply");
+        Assert.Equal(CommandLineApply.Done, await CommandLineApply.ApplyPlanAsync(_fx.Services, facts, plan, new CliAllow(), true, null, report));
+        Assert.Equal([line, Loc.Instance.Format("Cli_Summary", 0, 0, 1, 0, 0, 0)], report.Lines);
+        Assert.Equal(("change", Ads, "skipped", "setByPolicy"), report.Items.Select(i => (i.Part, i.Id, i.Result, i.Reason)).Single());
+
+        // The recommended list has no plan of a file: there the engine refuses it, and the log says the same.
+        var recommended = new CliReport("--apply-recommended");
+        await CommandLineApply.ApplyPlanAsync(_fx.Services, facts, new ImportPlan([Tweak(Ads)], [], 0, 0, 0), new CliAllow(), true, null, recommended);
+        Assert.Equal([line, Loc.Instance.Format("Cli_Summary", 0, 0, 1, 0, 0, 0)], recommended.Lines);
+        Assert.Equal("0", a.Read(_fx.Services.Context)!.Data);
+    }
+
     [Fact]
     public async Task WhatTheSwitchNamesIsAppliedAndSaidToBe()
     {

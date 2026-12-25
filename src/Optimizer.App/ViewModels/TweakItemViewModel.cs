@@ -91,10 +91,12 @@ public sealed class TweakItemViewModel : InspectorItem
         if (IsSetOutside && !partial) StatusText = Loc.Instance["Tweak_AlreadyOnShort"];
         // Set outside Tunero, so there is no original to restore: the values Windows ships with, where a source states them.
         // Where the values are known to be the ones Windows ships with, there is nothing to set back; where they are neither
-        // the tweak's nor Windows' own (another tool's), there is, though the tweak itself is not in effect.
-        OffersWindowsDefault = canChange && !HasBackup && WindowsDefaults.Offers(t) && (status.DiffersFromDefault ?? IsSetOutside);
+        // the tweak's nor Windows' own (another tool's), there is, though the tweak itself is not in effect. A policy of the
+        // organization stays, also where it is what the tweak wants.
+        OffersWindowsDefault = canChange && !HasBackup && !status.HeldByPolicy && WindowsDefaults.Offers(t) && (status.DiffersFromDefault ?? IsSetOutside);
         SwitchText = IsSetOutside ? (partial ? StatusText : Loc.Instance["Tweak_AlreadyOnShort"]) : IsLocked ? StatusText : null;
-        SwitchTip = IsSetOutside ? Loc.Instance[partial ? "Tweak_PartlyOnTip" : OffersWindowsDefault ? "Tweak_AlreadyOnTipDefault"
+        SwitchTip = IsSetOutside && status.HeldByPolicy ? labels.Get(lang, TweakEngine.PolicyBlock)
+            : IsSetOutside ? Loc.Instance[partial ? "Tweak_PartlyOnTip" : OffersWindowsDefault ? "Tweak_AlreadyOnTipDefault"
             : status.DiffersFromDefault == false ? "Tweak_AlreadyOnTipIsDefault" : "Tweak_AlreadyOnTip"] : LockedTip(status, lang);
         // On and off are what the switch shows, and the words in its place say the rest (their tooltip explains them): the
         // row's line names a state only when it is something else (partly applied, no longer in place).
@@ -169,7 +171,7 @@ public sealed class TweakItemViewModel : InspectorItem
         if (t.Reversibility != Reversibility.Reversible)
             badges.Add(new(labels.Get(lang, $"reversibility.{t.Reversibility}"), true,
                 t.Reversibility == Reversibility.Reinstall ? Loc.Instance["Badge_TipReinstall"] : Loc.Instance["Badge_TipPermanent"]));
-        if (t.Preview) badges.Add(new(labels.Get(lang, "badge.preview"), false, Loc.Instance["Badge_TipPreview"]));
+        if (t.Preview) badges.Add(new(labels.Get(lang, "badge.preview"), false, labels.Get(lang, t.PreviewKey)));
         if (t.Undocumented) badges.Add(new(labels.Get(lang, "badge.undocumented"), false, Loc.Instance["Badge_TipUndocumented"]));
         if (t.Impact.Basis == "disputed") badges.Add(new(labels.Get(lang, "badge.disputed"), false, Loc.Instance["Badge_TipDisputed"]));
         if (t.Restart) badges.Add(new(labels.Get(lang, "badge.restart"), false, Loc.Instance["Badge_TipRestart"]));
@@ -221,7 +223,7 @@ public sealed class TweakItemViewModel : InspectorItem
         if (t.Restart) undo.Add(labels.Get(lang, "undo.restart"));
         if (t.SignOut) undo.Add(labels.Get(lang, "undo.signOut"));
         if (t.IsBootCritical) undo.Add(labels.Get(lang, "undo.bootCritical"));
-        if (t.Preview) undo.Add(labels.Get(lang, "preview.warning"));
+        if (t.Preview) undo.Add(labels.Get(lang, t.PreviewKey));
         return $"# {heading}\n\n" + DocStore.RenderTweak(page, changes, notes, string.Join(" ", undo));
     }
 
@@ -229,7 +231,7 @@ public sealed class TweakItemViewModel : InspectorItem
     private static string? LockedTip(TweakStatus status, string lang) => status.State switch
     {
         TweakState.Unsupported => Loc.Instance["Tweak_CannotReadTip"],
-        TweakState.EnforcedByPolicy => Loc.Instance["Tweak_PolicyTip"],
+        TweakState.EnforcedByPolicy => Labels.Current.Get(lang, TweakEngine.PolicyBlock),
         TweakState.NotApplicable when status.WhyNot is { } why and not NotApplicableReason.Other =>
             Labels.Current.Get(lang, $"notApplicable.{why}") + (status.SettingsUri is null ? "" : " " + Labels.Current.Get(lang, "notApplicable.settings")),
         TweakState.NotApplicable => Loc.Instance["Tweak_NotApplicableTip"],
@@ -265,7 +267,8 @@ public sealed class TweakItemViewModel : InspectorItem
         {
             if (!value || Pick == PickKind.Undo) return;
             Pick = OffersWindowsDefault && Tweak.IsBatchSafe ? PickKind.Default : PickKind.None;
-            PickNote = Pick == PickKind.Default ? null : Loc.Instance[OffersWindowsDefault ? "Tweaks_PickDefaultAlone" : "Tweaks_PickNoDefault"];
+            PickNote = Pick == PickKind.Default ? null : Status_.HeldByPolicy ? SwitchTip
+                : Loc.Instance[OffersWindowsDefault ? "Tweaks_PickDefaultAlone" : "Tweaks_PickNoDefault"];
         }
     }
 

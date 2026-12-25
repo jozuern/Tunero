@@ -175,7 +175,7 @@ const en = {
     ],
     laterTitle: 'A later run',
     later: (r: { date: string; version: string; applied: number; undone: number }) => `On ${r.date}, version ${r.version} turned on ${r.applied} tweaks on the same test PC and undid ${r.undone} changes, both without an error. The values were not compared one by one that time.`,
-    plan: 'The whole test plan with every result, on GitHub',
+    plan: 'The test plan with the results so far, on GitHub',
   },
 };
 
@@ -349,7 +349,7 @@ const de: ExplainCopy = {
     ],
     laterTitle: 'Ein späterer Durchgang',
     later: (r) => `Am ${r.date} hat Version ${r.version} auf demselben Test-PC ${r.applied} Tweaks eingeschaltet und ${r.undone} Änderungen rückgängig gemacht, beides ohne Fehler. Die Werte haben wir dabei nicht einzeln verglichen.`,
-    plan: 'Der ganze Testplan mit allen Ergebnissen auf GitHub (Englisch)',
+    plan: 'Der Testplan mit den bisherigen Ergebnissen auf GitHub (Englisch)',
   },
 };
 

@@ -104,6 +104,8 @@ public enum SkipReason
     NotOnThisPc,
     /// <summary>This PC has it, and Tunero's rules do not allow the change here.</summary>
     NotAllowed,
+    /// <summary>The organization that manages this PC, or another tool on it, set the policy (<see cref="TweakEngine.IsLeftToPolicy"/>).</summary>
+    SetByPolicy,
     /// <summary>This version does not know the id.</summary>
     Unknown,
     /// <summary>winget is missing, so nothing can be installed.</summary>
@@ -145,8 +147,11 @@ public sealed record ImportPlan(
     /// <summary>The changes that were on in the other PC without Tunero, by id: listed apart.</summary>
     public IReadOnlySet<string> Existing { get; init; } = new HashSet<string>();
 
-    /// <summary>What is left out, by name and reason; the three counts sum it up.</summary>
+    /// <summary>What is left out, by name and reason; the counts sum it up.</summary>
     public IReadOnlyList<SkippedEntry> Skipped { get; init; } = [];
+
+    /// <summary>How many of them are left as a policy of the organization or another tool set them.</summary>
+    public int SetByPolicy => Skipped.Count(s => s.Reason == SkipReason.SetByPolicy);
 
     public bool IsEmpty => Together.Count == 0 && OneByOne.Count == 0 && Apps.Count == 0 && Install.Count == 0 && Profile is null;
 }
@@ -315,7 +320,9 @@ public static partial class ChangeTransfer
     /// what is skipped because it is on already, does not apply here or is unknown to this version (<see cref="ImportPlan.Skipped"/>).
     /// </summary>
     /// <param name="targets">What this PC has for the file's sections; without it the sections count as not for this PC.</param>
-    public static ImportPlan Plan(TransferFile file, TweakCatalog catalog, Facts facts, IReadOnlySet<string> applied, TransferTargets? targets = null)
+    /// <param name="leftToPolicy">Asks the engine, which refuses such a change anyway (<see cref="TweakEngine.IsLeftToPolicy"/>): here the plan names it before.</param>
+    public static ImportPlan Plan(TransferFile file, TweakCatalog catalog, Facts facts, IReadOnlySet<string> applied, TransferTargets? targets = null,
+        Func<TweakDefinition, bool>? leftToPolicy = null)
     {
         var together = new List<TweakDefinition>();
         var oneByOne = new List<TweakDefinition>();
@@ -327,6 +334,7 @@ public static partial class ChangeTransfer
         {
             if (applied.Contains(t.Id)) Skip(part, t.Subject ?? t.Id, SkipReason.AlreadySet, t);
             else if (!TweakEngine.AppliesTo(t, facts)) Skip(part, t.Subject ?? t.Id, SkipReason.NotForThisPc, t);
+            else if (leftToPolicy?.Invoke(t) == true) Skip(part, t.Subject ?? t.Id, SkipReason.SetByPolicy, t);
             else Take(t);
         }
         var tweaks = file.Tweaks.ToHashSet(StringComparer.Ordinal);

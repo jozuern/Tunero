@@ -83,6 +83,8 @@ export type CatalogTweak = {
   hidden?: boolean;
   undocumented?: boolean;
   preview?: boolean;
+  /** A preview that was applied and undone in a test VM: the file with that result. */
+  tried?: string;
   restart?: boolean;
   signOut?: boolean;
   bootCritical?: boolean;

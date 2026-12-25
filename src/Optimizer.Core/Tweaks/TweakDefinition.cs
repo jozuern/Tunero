@@ -86,6 +86,15 @@ public sealed class TweakDefinition
     public List<string> Proof { get; init; } = [];
 
     /// <summary>
+    /// For a <see cref="Preview"/>: the results file of a test VM in which this change, with the values it still writes, was
+    /// applied and undone ("docs/x.md in git 60c3a93^"). What it does may not have been visible there, so it stays a preview.
+    /// </summary>
+    public string? Tried { get; init; }
+
+    /// <summary>The label that says how far a <see cref="Preview"/> was tested.</summary>
+    public string PreviewKey => Tried is null ? "preview.warning" : "preview.warningTried";
+
+    /// <summary>
     /// The Windows version an <see cref="Undocumented"/> tweak was last seen working on (its <see cref="Proof"/>): Windows
     /// changes such values with monthly updates, so the build alone says too little.
     /// </summary>

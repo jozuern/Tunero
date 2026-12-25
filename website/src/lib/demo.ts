@@ -64,14 +64,14 @@ export interface Demo {
 }
 
 /**
- * The scenario. The two problems are the kind the scan rates highest, and turbo restore carries the rating the catalog
+ * The scenario. The two problems are of the kind the scan rates high, and turbo restore carries the rating the catalog
  * gives it on a PC whose power plan blocks turbo, which this one does. No tweak here is one Microsoft supports only on Enterprise and Education or whose effect it has not
  * confirmed; two are documented for Pro and up, so the demo PC is Windows 11 Pro.
  */
 export const scenario = {
   findings: [
     { id: 'F1.refresh', status: 'Problem' as CheckStatus, impact: 5, fix: 'apply' as const, effect: 'refresh-rate' as Effect },
-    { id: 'F6.turbo', status: 'Problem' as CheckStatus, impact: 5, fix: 'tweak' as const, tweak: 'power.turboRestore', effect: 'turbo' as Effect },
+    { id: 'F6.turbo', status: 'Problem' as CheckStatus, impact: 4, fix: 'tweak' as const, tweak: 'power.turboRestore', effect: 'turbo' as Effect },
     { id: 'F16.startupPrograms', status: 'Info' as CheckStatus, impact: 1, fix: 'startup' as const, effect: 'tray' as Effect },
   ],
   tweaks: [

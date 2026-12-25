@@ -10,7 +10,7 @@ Windows contains a hidden plan for workstations, Ultimate Performance. Microsoft
 It can shave off small wake-up delays of the processor and devices. Microsoft built it for demanding workstation workloads [1].
 
 ## Evidence
-We found no reliable gaming measurement that shows a difference to High performance beyond run-to-run variance. Treat it as disputed.
+We found no reliable gaming measurement that shows a difference to High performance beyond run-to-run variance. That is why the impact is rated 0. What High performance itself can bring, the **Tunero Gaming** plan brings too.
 
 ## Trade-offs & risks
 More power use than Balanced; Microsoft warns that the plan may directly affect hardware [1]. Higher idle heat and fan noise. Not offered on laptops, on PCs with Modern Standby [2] or on Ryzen X3D processors with two chiplets.

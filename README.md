@@ -4,7 +4,7 @@
 
 **Built to be the only PC optimizer you need on Windows 11.**
 
-Tunero finds what really costs your games frame rate, fixes what it can and tells you how to fix the rest. It brings the useful settings of the popular tweak tools, debloat scripts and system utilities into one app (privacy, debloat, cleanup, startup, services, Windows Update) and leaves out the placebo. Every finding and every change comes with an explanation and sources, and every setting it changes is backed up first and can be undone. Gaming first, with profiles for laptops, battery, office, quiet and older PCs. One exe for Windows 11 25H2 or newer (x64), in English and German.
+Tunero finds what really costs your games frame rate, fixes what it can and tells you how to fix the rest. It brings the useful settings of the popular tweak tools, debloat scripts and system utilities into one app (privacy, debloat, cleanup, startup, services, Windows Update) and tells you which popular tweaks are placebo. Every finding and every change comes with an explanation and sources, and every setting it changes is backed up first and can be undone. Gaming first, with profiles for laptops, battery, office, quiet and older PCs. One exe for Windows 11 25H2 or newer (x64), in English and German.
 
 **Website: [tunero.dev](https://tunero.dev)**, in English and German: a demo PC to try the scan and the fixes on, how every tweak rates for games, and a page for [every tweak](https://tunero.dev/tweaks/) and [every check](https://tunero.dev/checks/) with its sources.
 
@@ -46,7 +46,7 @@ The exe asks for administrator rights because it changes system settings. Releas
 
 **For power users**
 
-- **261 catalog tweaks** with gaming impact from 0 to 5, how solid the evidence is (measured, situational or disputed), risk and sources, with filters by profile, impact and state and a Select mode for several at once, plus tweaks built for this PC: per-game NVIDIA profiles, MSI mode per device and interrupt affinity for the graphics card (Expert), startup entries, services, Windows features.
+- **261 catalog tweaks** with gaming impact from 0 to 5, a mark where the evidence is disputed, risk and sources, with filters by profile, impact and state and a Select mode for several at once, plus tweaks built for this PC: per-game NVIDIA profiles, MSI mode per device and interrupt affinity for the graphics card (Expert), startup entries, services, Windows features.
 - **Exact changes:** the confirmation lists every registry value, service, task or setting with its current and new value; blocked changes say why.
 - **Privacy, browsers and Windows:** documented policies for Microsoft Edge, Google Chrome and Brave, Windows AI features (Recall, Paint, Notepad), app permissions, notifications, the taskbar and Start, and security options such as LSA protection and Defender network protection.
 - **Games and DNS:** a row per installed game with its drive, graphics card, anti-cheat readiness, NVIDIA profile and last measurement, games of no launcher added by hand, NVIDIA driver settings through the documented driver settings interface (NVAPI), a DNS server choice for IPv4 and IPv6 and an opt-in DNS benchmark.
@@ -64,7 +64,7 @@ The exe asks for administrator rights because it changes system settings. Releas
 
 - **It shows its work.** Every check and every change has a page with what it does, why, how solid the evidence is and the sources, in English and German.
 - **Every setting it changes can be undone.** Each change is backed up first and can be undone on the Changes page, also after a restart or an update of the app; Uninstall offers to undo everything before it removes the app. Removed apps, deleted files and data Windows deletes when a setting turns off (such as Recall snapshots) are the exception, and the app says so before. [What happened in a test when everything was undone](https://tunero.dev/undo-test/).
-- **No placebo.** Popular tweaks without evidence are left out, and the search says why when you look for one. The full list with sources is on [tunero.dev](https://tunero.dev/left-out/) and in [docs/not-included.md](docs/not-included.md).
+- **No placebo sold as a boost.** Popular tweaks that do nothing or cost more than they bring are left out, and the search says why when you look for one. The full list with sources is on [tunero.dev](https://tunero.dev/left-out/) and in [docs/not-included.md](docs/not-included.md). Nine popular ones are still there for those who look for them, although we found no measurement that shows they help: they are marked Disputed and rated 0 for games.
 - **Documented settings.** The app uses settings that Microsoft or the hardware vendor documents. About one in four tweaks, all harmless and fully reversible, use a value Microsoft does not document (the value behind a Windows Settings switch, or a widely used one such as the classic right-click menu): they carry a "Not documented by Microsoft" badge, their page says so, and they stay previews until a test has shown that the value works.
 - **Security stays on.** It never recommends turning off security features that anti-cheats require, and keeps changes that turn off security features or touch the boot configuration in Expert mode.
 - **It looks at your PC first.** It recommends only what fits this PC and your profile.
@@ -72,7 +72,7 @@ The exe asks for administrator rights because it changes system settings. Releas
 
 ### How it is tested
 
-The tests apply and undo every catalog tweak made of registry values against a registry sandbox, restore a saved backup of every kind of change the way an earlier version wrote it, and run the other changes against fake system interfaces; the [VM test plan](docs/vm-test-plan.md) runs on Windows 11 26H2 Pro in a Hyper-V virtual machine before releases (Home and 25H2 are supported but have been tested less). A few parts need hardware a virtual machine does not have (NVIDIA driver settings, network adapter properties, laptop and battery checks, AMD-specific checks) or another Windows setup; [what is not tested](docs/vm-test-plan.md#8-not-tested-in-the-test-vm) is listed. Tweaks that are not proven yet carry a **Preview** tag and are never part of the Overview's checklist. Create a restore point or a backup before you change anything; the app creates one before its first change if System Protection is on.
+The tests apply and undo every catalog tweak made of registry values against a registry sandbox, restore a saved backup of every kind of change the way an earlier version wrote it, and run the other changes against fake system interfaces; parts of the [VM test plan](docs/vm-test-plan.md) are run by hand in a Hyper-V virtual machine with Windows 11 26H2 Pro (Home and 25H2 are supported but have been tested less). A row there with an empty result has not been run yet. A few parts need hardware a virtual machine does not have (NVIDIA driver settings, network adapter properties, laptop and battery checks, AMD-specific checks) or another Windows setup; [what is not tested](docs/vm-test-plan.md#8-not-tested-in-the-test-vm) is listed. Tweaks that are not proven yet carry a **Preview** tag and are never part of the Overview's checklist. Create a restore point or a backup before you change anything; the app creates one before its first change if System Protection is on.
 
 ### Privacy
 
@@ -91,7 +91,7 @@ The policy for signed releases:
 - **Who is involved:** the project has one member, [Joshua Zürn](https://github.com/jozuern), who is committer, reviewer and approver. Changes from anyone else (pull requests) are reviewed by him before they are merged. He signs each release himself.
 - **What gets signed:** only `Tunero.exe` as built by the [release workflow](.github/workflows/release.yml) on GitHub's runners from a version tag on `main`. The key stays in Certum's cloud (SimplySign) and signs only after a login with a one-time code from his phone. The signing script ([scripts/sign-release.ps1](scripts/sign-release.ps1)) checks the build's provenance attestation before it signs, and the release workflow publishes the signed exe only when it differs from that build by nothing but the signature ([scripts/check-signed-build.ps1](scripts/check-signed-build.ps1)). Nothing built elsewhere and no third-party program is signed.
 - **Accounts:** the GitHub account uses multi-factor authentication, and every SimplySign login needs a one-time code from the phone.
-- **Privacy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The features that go online when you start or turn them on are listed in [docs/PRIVACY.md](docs/PRIVACY.md).
+- **Privacy:** Apart from the check for a new version at start, which you can turn off in Settings, this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The features that go online when you start or turn them on are listed in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ### What it does not replace
 
@@ -110,11 +110,13 @@ Tunero is built to be the only PC optimizer you need, and it says plainly where 
 
 **What does the "Preview" tag mean?** It marks tweaks that are risky or whose effect is not proven on real Windows yet: every Expert and boot-critical change, undocumented values without proof, and settings not yet tested on real hardware (such as the NVIDIA driver settings). The Overview's checklist never includes it. Apply it on its own, after a restore point, and check the result.
 
-**Will it make my games faster?** When the scan finds a real problem, often clearly: a monitor at 60 Hz, memory without XMP or a processor held at its base clock cost a lot of frame rate, and the app fixes them or tells you how. Most catalog tweaks are about privacy, the browser and Windows settings and rate 0 for games; the ones that can matter are rated per PC, and each page says how solid the evidence is. The benchmark on the Performance page lets you measure your own games.
+**Will it make my games faster?** Often, when the scan finds a real problem: a monitor left at 60 Hz, memory without XMP or a processor held at its base clock holds games back, and the app fixes that or tells you how. Most catalog tweaks are about privacy, the browser and Windows settings and rate 0 for games; the ones that can matter are rated per PC. Where we have no measurement, the number is our own estimate, and each page says what is known. The benchmark on the Performance page lets you measure your own games.
 
 **Can I undo everything?** Every change the app makes is backed up and can be undone on the Changes page, also after a restart or an update of the app. Removing an inbox app cannot be undone by the app; the Store link stays where the Store still offers it.
 
 **Does it work on Windows 11 Home?** Yes. Some Group Policy based tweaks only work on Pro, Enterprise or Education; the app does not offer them on Home. Home has been tested less than Pro so far.
+
+**Can I use it on a work PC?** Ask your administrator first. Tunero recognizes a PC that belongs to a domain, Entra ID or an MDM service and says so on the Overview. A policy your organization has set stays as it is, whichever way you apply a change, and your organization's policies can overwrite what you change.
 
 **Which Windows versions?** Windows 11 25H2 and newer on x64. Home and Pro 24H2 get no updates since 13 October 2026: on 24H2 the app still starts, with a note, so changes made there can be undone, but update Windows before you make new ones. Builds newer than the ones it was tested on run with a "not validated" note.
 
@@ -129,15 +131,17 @@ What stays: restore points, apps you installed through Tunero and the PawnIO sen
 For a fresh install or several PCs, export your changes (on the Changes page or with `--export`) and apply the file without the window, or apply the recommended list of a profile:
 
 ```powershell
-Start-Process Tunero.exe -ArgumentList '--apply', 'my-changes.tunero.json', '--log', 'result.txt' -Verb RunAs -Wait
-Start-Process Tunero.exe -ArgumentList '--apply-recommended', '--profile', 'gaming', '--log', 'result.txt' -Verb RunAs -Wait
+Start-Process Tunero.exe -ArgumentList '--apply', 'C:\Temp\my-changes.tunero.json', '--log', 'C:\Temp\apply.txt' -Verb RunAs -Wait
+Start-Process Tunero.exe -ArgumentList '--apply-recommended', '--profile', 'gaming', '--log', 'C:\Temp\recommended.txt' -Verb RunAs -Wait
 ```
+
+Give full paths: a run started as administrator may not begin in your folder. Nothing is printed in the terminal, the result is in the file of `--log`. An elevated run never overwrites a file, so use a new name for each run: when the file exists or cannot be created, nothing is done (exit code 13).
 
 | Switch | Effect |
 |---|---|
-| `--apply <file>` | Applies an exported changes file with the rules of Import: Preview, Expert and anti-cheat sensitive changes are listed in the log, not applied (see `--allow`), and apps to install are only named. A usage profile in the file is saved. |
-| `--plan <file>` | Says what `--apply` would do with this file and the same `--allow`, entry by entry, and changes nothing. |
-| `--status` | Lists every tweak with its state on this PC, and changes nothing. |
+| `--apply <file>` | Applies an exported changes file with the rules of Import: Preview, Expert and anti-cheat sensitive changes are listed in the log, not applied (see `--allow`), a change that a policy of your organization holds is left out and named, and apps to install are only named. A usage profile in the file is saved. |
+| `--plan <file>` | Writes to the file of `--log` what `--apply` would do with this file and the same `--allow`, entry by entry, and changes nothing. |
+| `--status` | Writes every tweak with its state on this PC to the file of `--log`, and changes nothing. |
 | `--allow <kinds>` | Lets `--apply` do more without asking, separated by commas: `preview` (preview tweaks), `expert` (Expert changes), `remove-apps` (removes the apps the file names, which cannot be undone). Changes to the boot configuration, changes that can affect anti-cheat and changes that cannot be undone completely stay in the app. |
 | `--apply-recommended` | Applies the Overview's recommended list (fixes of problems found, then what the profile recommends for this PC) with the same rules: what needs its own confirmation is listed in the log, not applied, and nothing is applied for a result or recommendation ignored in the app. |
 | `--profile <id>` | The profile for `--apply-recommended`: gaming, laptopGaming, battery, office, quiet or lowEnd. Without it, the profile the window would use: the one saved in the app, the one that fits this PC best when none is saved, and Gaming when the saved one is not offered on this PC (a laptop profile on a desktop). |
@@ -148,12 +152,14 @@ Start-Process Tunero.exe -ArgumentList '--apply-recommended', '--profile', 'gami
 | `--undo-all` | Undoes every change of this app. |
 | `--uninstall` | Opens the window with Settings > Uninstall's question; Uninstall under Windows' Installed apps starts this. |
 | `--no-restore-point` | Continues when no restore point can be created (System Protection off); without it, nothing is changed then. |
-| `--log <file>` | Writes the result to a new text file; an existing file is never overwritten. |
+| `--log <file>` | Writes the result to a new text file (see above). |
 | `--json` | Writes the `--log` file as JSON for scripts ([format](CONTRIBUTING.md#changes-file-and-json-result)). |
 
 While `--apply`, `--apply-recommended` or `--undo-all` changes the PC, a small Tunero window shows in the corner of the screen, so a sign-out or shutdown waits for the run instead of ending it halfway. `--reapply`, `--export`, `--plan` and `--status` show nothing.
 
-Exit codes: 0 done, 1 some changes failed, 2 not a valid changes file, or `--export` could not write its file (an existing file is never overwritten), 3 no administrator rights, 4 no restore point, 5 another Tunero window or run was changing the PC for 5 minutes, 6 unexpected error (details in the log), 7 Windows version not supported, 8 the start was refused for safety (a profiler variable, or a data or runtime folder that other accounts can change), 9 unknown profile or one this PC does not offer (a laptop profile on a desktop), 10 unknown part for `--include` or unknown kind for `--allow`, 12 a search for the cause of a problem is running in Tunero, so nothing was changed.
+More switches, such as `--report` for a scan as a Markdown file and `--build-media` with its exit code 11, are in [CONTRIBUTING](CONTRIBUTING.md#build-and-run).
+
+Exit codes: 0 done (what was left out is in the log), 1 some changes failed, 2 not a valid changes file, or `--export` could not write its file (an existing file is never overwritten), 3 no administrator rights, 4 no restore point, 5 another Tunero window or run was changing the PC for 5 minutes, 6 unexpected error (details in the log), 7 Windows version not supported, 8 the start was refused for safety (a profiler variable, or a data or runtime folder that other accounts can change), 9 unknown profile or one this PC does not offer (a laptop profile on a desktop), 10 unknown part for `--include` or unknown kind for `--allow`, 12 a search for the cause of a problem is running in Tunero, so nothing was changed, 13 the file of `--log` exists or cannot be created, so nothing was done, 14 a switch this version does not know, so nothing was started.
 
 ## Building and contributing
 

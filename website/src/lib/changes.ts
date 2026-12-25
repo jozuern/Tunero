@@ -133,14 +133,14 @@ export const registryKeys = (tweak: CatalogTweak): string[] => [
 ];
 
 /** What Undo does with a tweak, in the app's words (TweakItemViewModel.Document has the same order). */
-export function undoTexts(tweak: Pick<CatalogTweak, 'id' | 'actions' | 'reversibility' | 'restart' | 'signOut' | 'bootCritical' | 'preview'>, lang: Lang): string[] {
+export function undoTexts(tweak: Pick<CatalogTweak, 'id' | 'actions' | 'reversibility' | 'restart' | 'signOut' | 'bootCritical' | 'preview' | 'tried'>, lang: Lang): string[] {
   const words = labels(lang);
   const keys = [
     tweak.reversibility === 'reinstall' ? 'undo.reinstall' : tweak.reversibility === 'permanent' ? 'undo.permanent' : 'undo.reversible',
     tweak.restart && 'undo.restart',
     tweak.signOut && 'undo.signOut',
     (tweak.bootCritical || tweak.actions.some((a) => a.type === 'bcd')) && 'undo.bootCritical',
-    tweak.preview && 'preview.warning',
+    tweak.preview && (tweak.tried ? 'preview.warningTried' : 'preview.warning'),
   ].filter((key): key is string => Boolean(key));
   return keys.map((key) => {
     if (!words[key]) throw new Error(`labels.json has no ${key} (${lang})`);

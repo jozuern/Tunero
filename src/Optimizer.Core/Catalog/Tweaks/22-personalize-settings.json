@@ -733,6 +733,7 @@
       },
       "risk": "safe",
       "preview": true,
+      "tried": "docs/vm-test-results-2026-10-11.md in git 60c3a93^",
       "scope": "user",
       "actions": [
         {

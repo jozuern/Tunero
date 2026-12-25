@@ -33,6 +33,7 @@
       ],
       "risk": "expert",
       "preview": true,
+      "tried": "docs/vm-test-results-2026-10-10.md in git 60c3a93^",
       "bootCritical": true,
       "antiCheatSensitive": true,
       "restart": true,

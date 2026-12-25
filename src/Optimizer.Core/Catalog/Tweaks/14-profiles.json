@@ -153,6 +153,7 @@
       "id": "office.clipboardHistoryOn",
       "undocumented": true,
       "preview": true,
+      "tried": "docs/vm-test-results-2026-10-10.md in git 60c3a93^",
       "category": "Productivity",
       "impact": {
         "gaming": 0,

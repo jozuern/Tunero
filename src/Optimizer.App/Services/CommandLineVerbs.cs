@@ -76,12 +76,62 @@ internal static class CommandLineVerbs
         new(Json, false, CliHelp.Readme),
     ];
 
+    /// <summary>
+    /// The other switches a start can have: the developer switches (CONTRIBUTING; read where they are used) and those the
+    /// setup, the first sign-in and an update start the window with. A test compares the list with the code that reads them.
+    /// </summary>
+    public static IReadOnlyList<string> OtherSwitches { get; } =
+    [
+        SingleInstance.AfterUpdate, InstallService.InstalledFrom, FirstSignInStart.ApplySwitch,
+        "--activity-demo", "--bench-demo", "--category", "--changes-demo", "--confirm", "--confirm-shot", "--connection-demo", "--drift-shot",
+        "--expert", "--height", "--impact", "--import-shot", "--lang", "--laptop-demo", "--licenses-shot", "--measure-demo", "--media-demo",
+        "--media-iso", "--message-shot", "--more-options", "--open-game", "--overview-demo", "--page", "--page-tab", "--pane", "--perf", "--pick",
+        "--play-demo", "--pm-demo", "--preview-drift", "--preview-uninstall", "--region", "--report", "--report-shot", "--results", "--results-demo",
+        "--scan-hangs", "--screenshot", "--scroll", "--search", "--select", "--select-program", "--sensors", "--setup-shot", "--shot-scale",
+        "--shot-scanning", "--smoke", "--splash-shot", "--steps", "--storage-compare", "--storage-out", "--storage-reader", "--storage-scan",
+        "--storage-select", "--storage-since", "--storage-tab", "--storage-type", "--switch-theme", "--symptom", "--tab-order", "--technical",
+        "--text-size", "--theme", "--tweak-filters", "--tweak-view", "--update-shot", "--width", "--work-area", "--work-demo",
+    ];
+
+    /// <summary>
+    /// The first switch of this start that neither the table nor the list has, or null. Such a start is refused with
+    /// <see cref="CommandLineApply.UnknownSwitch"/> and opens no window: a script with a misspelled switch would wait for the
+    /// window and take the exit code 0 of its close for a finished run.
+    /// </summary>
+    public static string? Unknown(IReadOnlyList<string> args)
+    {
+        for (var i = 0; i < args.Count; i++)
+        {
+            if (!args[i].StartsWith("--", StringComparison.Ordinal) || IsKnown(args[i])) continue;
+            // The value of the switch before it, such as a file whose name starts like this.
+            if (i > 0 && (Verbs.Any(v => v.TakesValue && Same(v.Name, args[i - 1])) || Switches.Any(s => s.TakesValue && Same(s.Name, args[i - 1])))) continue;
+            return args[i];
+        }
+        return null;
+    }
+
+    private static bool IsKnown(string name) => Verbs.Any(v => Same(v.Name, name)) || Switches.Any(s => Same(s.Name, name)) || OtherSwitches.Any(o => Same(o, name));
+
+    private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The verb this start runs, or null for a start with the window.</summary>
     public static CliVerb? Find(App.CliArgs args) => Verbs.FirstOrDefault(v => v.TakesValue ? args.Value(v.Name) is not null : args.Has(v.Name));
 
-    /// <summary>Runs the verb this start names with the app's services and settings.</summary>
-    public static Task<int> RunAsync(CliVerb verb, App.CliArgs args, AppServices services, AppSettings settings) =>
-        verb.Run(new CliRun(args, services, settings, args.Value(Log), verb.TakesValue ? args.Value(verb.Name) : null));
+    /// <summary>
+    /// Runs the verb this start names with the app's services and settings. An elevated run never writes over a file, so one
+    /// whose --log file cannot be created is refused before it changes anything: at its end the result would be lost, and
+    /// the file that is there would pass for it.
+    /// </summary>
+    public static Task<int> RunAsync(CliVerb verb, App.CliArgs args, AppServices services, AppSettings settings)
+    {
+        var log = args.Value(Log);
+        if (log is not null && services.Elevation.IsElevated && !CommandLineApply.CanCreate(log))
+        {
+            Optimizer.Core.Logging.Log.Warn("cli", $"{verb.Name} not run: the log file exists or cannot be created", new { log, exitCode = CommandLineApply.LogNotNew });
+            return Task.FromResult(CommandLineApply.LogNotNew);
+        }
+        return verb.Run(new CliRun(args, services, settings, log, verb.TakesValue ? args.Value(verb.Name) : null));
+    }
 
     private static Task<int> FirstSignInAsync(CliRun r)
     {

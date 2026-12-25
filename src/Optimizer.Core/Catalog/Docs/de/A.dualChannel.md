@@ -25,7 +25,7 @@ Windows verrät uns nicht, ob dein RAM beide Kanäle nutzt. Ein Tool wie CPU-Z z
 
 ## Warum das wichtig ist
 ::: goal gaming
-Desktop-Prozessoren lesen den Speicher über zwei Kanäle gleichzeitig. Stecken nur in einem Kanal Module, halbiert sich die maximale Speicherbandbreite [1]. Spiele, die von der Speicherbandbreite abhängen, werden langsamer, integrierte Grafik noch stärker. Meist leiden zuerst die 1-%-Lows. Zwei Module in den falschen Steckplätzen (beide in Kanal A) sind so langsam wie ein einzelnes.
+Desktop-Prozessoren lesen den Speicher über zwei Kanäle gleichzeitig. Stecken nur in einem Kanal Module, halbiert sich die maximale Speicherbandbreite [1]. Spiele, die von der Speicherbandbreite abhängen, werden langsamer, integrierte Grafik noch stärker. Meist leiden zuerst die 1-%-Lows. Wie viel, hängt vom Spiel ab, einen gemessenen Wert haben wir dafür nicht. Zwei Module in den falschen Steckplätzen (beide in Kanal A) sind so langsam wie ein einzelnes.
 :::
 ::: goal everyday,battery,quiet
 Desktop-Prozessoren lesen den Speicher über zwei Kanäle gleichzeitig. Stecken nur in einem Kanal Module, halbiert sich die maximale Speicherbandbreite [1]. Das merkst du bei Arbeiten, die viele Daten bewegen, etwa beim Videoschnitt [1], und bei integrierter Grafik, die denselben Speicher mitbenutzt. Zwei Module in den falschen Steckplätzen (beide in Kanal A) sind so langsam wie ein einzelnes.

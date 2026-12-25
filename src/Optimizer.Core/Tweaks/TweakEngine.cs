@@ -70,6 +70,12 @@ public sealed record TweakStatus(
     /// every default (<see cref="WindowsDefaults.Offers"/>), or a value could not be read.
     /// </summary>
     public bool? DiffersFromDefault { get; init; }
+
+    /// <summary>
+    /// A value of the tweak under a Policies key is the organization's that manages this PC, or another tool's on it
+    /// (<see cref="TweakEngine.IsLeftToPolicy"/>): Tunero does not write over it, also not with Windows' default.
+    /// </summary>
+    public bool HeldByPolicy { get; init; }
 }
 
 public sealed record ApplyOptions
@@ -322,6 +328,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             WhyNot = state == TweakState.NotApplicable ? WhyNotApplicable(t, facts) : null,
             IgnoredByEdge = t.IgnoredInMicrosoftProfile && facts.Get("edge.microsoftProfile") is true,
             DiffersFromDefault = state == TweakState.NotApplicable ? null : DiffersFromDefault(t, view),
+            HeldByPolicy = state != TweakState.NotApplicable && HoldsForeignPolicy(t.Id, ActionsOf(t, view), facts, view),
         };
     }
 
@@ -398,8 +405,10 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         // Off for a test (CulpritSearch): neither reset by Windows nor waiting for a restart.
         if ((view?.Paused ?? PausedIds()).Contains(t.Id)) return state;
 
-        var backup = BackupOf(t.Id, view);
-        if (backup is not null)
+        // Before the backup is looked at: a policy that came after a change of this app is no reset to apply again.
+        if (state != TweakState.Applied && HoldsForeignPolicy(t.Id, actions, facts, view)) return TweakState.EnforcedByPolicy;
+
+        if (BackupOf(t.Id, view) is { } backup)
         {
             // Pending restart: everything reads as applied, except changes that only show their value after the restart.
             if (IsRestartPending(backup) && actions.Select((a, i) => (a, s: states[i])).All(x => x.s != ActionState.NotApplied || x.a.TakesEffectAfterRestart))
@@ -414,10 +423,6 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             if (backup.Entries.Exists(e => e.Applied is not null) && actions.Select((a, i) => (a, s: states[i])).Any(x => x.s == ActionState.NotApplied && backup.Entry(x.a.TargetKey) is { } entry
                     && !StillHoldsWhatWasWritten(x.a, entry) && !HeldByAnotherChange(t.Id, x.a, view)))
                 return TweakState.RevertedByWindows;
-        }
-        else if (state != TweakState.Applied && facts.Get("device.managed") is true && actions.OfType<RegistryAction>().Any(a => IsPolicyPath(a.Path) && SafeRead(a) is { Existed: true }))
-        {
-            return TweakState.EnforcedByPolicy;
         }
         // The value is there, but this version of Windows no longer reads it.
         if (state == TweakState.Applied && t.BrokenFrom?.Reached(facts) == true) return TweakState.AppliedIneffective;
@@ -548,6 +553,41 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
 
     private static bool IsPolicyPath(string path) => path.Contains(@"\Policies\", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>The block reason of a change that would write over a policy this app did not set (<see cref="IsLeftToPolicy"/>).</summary>
+    public const string PolicyBlock = "block.policy";
+
+    /// <summary>
+    /// The change would write over a value under a Policies key that the organization managing this PC, or another tool on it,
+    /// set. The preflight refuses it, so it stays whatever asks for the change: the window, an import, the command line or the
+    /// task at sign-in.
+    /// </summary>
+    public bool IsLeftToPolicy(TweakDefinition t, Facts facts) => AppliesTo(t, facts) && IsLeftToPolicy(t, facts, null);
+
+    private bool IsLeftToPolicy(TweakDefinition t, Facts facts, BackupView? view)
+    {
+        if (facts.Get("device.managed") is not true) return false;
+        var actions = ActionsOf(t, view);
+        return HoldsForeignPolicy(t.Id, actions, facts, view) && actions.Any(a => SafeState(a) == ActionState.NotApplied);
+    }
+
+    /// <summary>
+    /// On a managed PC: there is a policy value that this app did not write. Its own values stay its own to change and to undo,
+    /// as long as they hold what it wrote.
+    /// </summary>
+    private bool HoldsForeignPolicy(string tweakId, IReadOnlyList<TweakAction> actions, Facts facts, BackupView? view) =>
+        facts.Get("device.managed") is true
+        && actions.OfType<RegistryAction>().Any(a => IsPolicyPath(a.Path) && SafeRead(a) is { Existed: true } now && !WroteItself(tweakId, a, now, view));
+
+    private bool WroteItself(string tweakId, RegistryAction a, StoredValue now, BackupView? view)
+    {
+        if (BackupOf(tweakId, view)?.Entry(a.TargetKey) is { } entry)
+        {
+            // Without a written value the run was cut off before it was noted: anything but the original is from that run.
+            if (entry.Applied is null ? !now.SameAs(entry.Original) : StillHoldsWhatWasWritten(a, entry)) return true;
+        }
+        return HeldByAnotherChange(tweakId, a, view);
+    }
+
     // ---------------- preflight / guard rules ----------------
 
     public List<Block> Preflight(TweakDefinition t, Facts facts, ApplyOptions options) => Preflight(t, facts, options, null);
@@ -556,6 +596,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     {
         var blocks = new List<Block>();
         if (!AppliesTo(t, facts)) blocks.Add(new Block("block.notApplicable"));
+        else if (IsLeftToPolicy(t, facts, view)) blocks.Add(new Block(PolicyBlock));
         if (t.BrokenFrom is { } broken && broken.Reached(facts)) blocks.Add(new Block("block.brokenFrom", broken.ToString()));
         foreach (var c in t.BlockedWhen.Where(c => c.Evaluate(facts)))
             blocks.Add(new Block(c.ReasonKey ?? "block.guardRule"));
@@ -595,9 +636,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         var index = TargetsOf(view);
         if (index.IsEmpty || !AppliesTo(t, facts)) return found;
         foreach (var b in index.DeclaringConflictWith(t.Id)) Add(b);
-        // Expanding needs no hive held: templates read the adapters and the power plan, not the Default profile.
-        var actions = view?.Expanded.GetValueOrDefault(t.Id) ?? ExpandForConflicts(t);
-        foreach (var target in actions.SelectMany(TargetOverlap.Of).Distinct())
+        foreach (var target in ActionsOf(t, view).SelectMany(TargetOverlap.Of).Distinct())
             foreach (var w in index.Writers(target, t.Id))
                 Add(w.Backup);
         return found;
@@ -626,18 +665,20 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     }
 
     /// <summary>
-    /// The actions for this PC; when they cannot be built (an adapter list that fails to read), the catalog's own. Their
-    /// plain targets still count; a template then misses what was written per adapter, but the preflight does not fail.
+    /// The actions for this PC, for the checks before a change; when they cannot be built (an adapter list that fails to read),
+    /// the catalog's own. Their plain targets still count; a template then misses what was written per adapter, but the
+    /// preflight does not fail. It needs no hive held: templates read the adapters and the power plan, not the Default profile.
     /// </summary>
-    private IReadOnlyList<TweakAction> ExpandForConflicts(TweakDefinition t)
+    private IReadOnlyList<TweakAction> ActionsOf(TweakDefinition t, BackupView? view)
     {
+        if (view?.Expanded.GetValueOrDefault(t.Id) is { } expanded) return expanded;
         try
         {
             return Expand(t);
         }
         catch (Exception ex)
         {
-            Log.Warn("engine", $"{t.Id}: actions for the conflict check not expanded: {ex.Message}");
+            Log.Warn("engine", $"{t.Id}: actions for the checks before a change not expanded: {ex.Message}");
             return t.Actions;
         }
     }
