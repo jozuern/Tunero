@@ -153,7 +153,7 @@ Start-Process Tunero.exe -ArgumentList '--apply-recommended', '--profile', 'gami
 
 While `--apply`, `--apply-recommended` or `--undo-all` changes the PC, a small Tunero window shows in the corner of the screen, so a sign-out or shutdown waits for the run instead of ending it halfway. `--reapply`, `--export`, `--plan` and `--status` show nothing.
 
-Exit codes: 0 done, 1 some changes failed, 2 not a valid changes file, or `--export` could not write its file (an existing file is never overwritten), 3 no administrator rights, 4 no restore point, 5 another Tunero window or run was changing the PC for 5 minutes, 6 unexpected error (details in the log), 7 Windows version not supported, 8 the start was refused for safety (a profiler variable, or a data or runtime folder that other accounts can change), 9 unknown profile or one this PC does not offer (a laptop profile on a desktop), 10 unknown part for `--include` or unknown kind for `--allow`.
+Exit codes: 0 done, 1 some changes failed, 2 not a valid changes file, or `--export` could not write its file (an existing file is never overwritten), 3 no administrator rights, 4 no restore point, 5 another Tunero window or run was changing the PC for 5 minutes, 6 unexpected error (details in the log), 7 Windows version not supported, 8 the start was refused for safety (a profiler variable, or a data or runtime folder that other accounts can change), 9 unknown profile or one this PC does not offer (a laptop profile on a desktop), 10 unknown part for `--include` or unknown kind for `--allow`, 12 a search for the cause of a problem is running in Tunero, so nothing was changed.
 
 ## Building and contributing
 

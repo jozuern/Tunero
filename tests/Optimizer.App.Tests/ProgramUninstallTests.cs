@@ -327,7 +327,10 @@ public sealed class ProgramUninstallTests : IDisposable
         Assert.Equal(["Contoso Tool", "Other App"], page.ProgramRows.Select(r => r.Name));
     });
 
-    /// <summary>An uninstaller that crashes or cannot start: the row then offers to remove what is left, also after the next read. Another error can be a cancel.</summary>
+    /// <summary>
+    /// An uninstaller that crashes or cannot start: the row then offers to remove what is left, also after the page read its
+    /// list again for something else. Refresh asks anew, since the program can be repaired by now. Another error can be a cancel.
+    /// </summary>
     [Fact]
     public void AnUninstallerThatCrashesIsToldFromOneThatGaveUp() => SingleThread.Run(async () =>
     {
@@ -341,8 +344,10 @@ public sealed class ProgramUninstallTests : IDisposable
         end = () => unchecked((int)0xC0000005);
         await page.UninstallProgramCommand.ExecuteAsync(page.ProgramRows[0]);
         Assert.Equal((UninstallProblem.Crashed, ""), (page.ProgramRows[0].Problem, page.ProgramRows[0].StateText));
-        await page.LoadProgramsCommand.ExecuteAsync(null);
+        await page.LoadProgramsAsync();
         Assert.Equal(UninstallProblem.Crashed, page.ProgramRows[0].Problem);
+        await page.LoadProgramsCommand.ExecuteAsync(null);
+        Assert.Null(page.ProgramRows[0].Problem);
 
         Install("Second Tool");
         await page.LoadProgramsCommand.ExecuteAsync(null);

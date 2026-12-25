@@ -186,6 +186,38 @@ public sealed class CleanupSpaceTests : IDisposable
         Assert.False(row.Selected);
     }
 
+    /// <summary>
+    /// Files moved to the bin since the page was read are gone for good after a click on Clean: the question counts them, and
+    /// opening the page again does too. Emptied in Explorer meanwhile, there is nothing to ask about.
+    /// </summary>
+    [Fact]
+    public void TheQuestionCountsWhatIsInTheBinNow() => SingleThread.Run(async () =>
+    {
+        Category(CleanupEngine.RecycleBinId, 1 * Gb, files: 3);
+        Category("cleanup.windowsTemp", 2 * Gb);
+        var page = Page();
+        await page.OpenAsync();
+        Tick(page, CleanupEngine.RecycleBinId);
+        Tick(page, "cleanup.windowsTemp", on: false);
+        Category(CleanupEngine.RecycleBinId, 20 * Gb, files: 503, media: 500);
+        _app.Dialogs.Answer = false;
+        await page.CleanCommand.ExecuteAsync(null);
+        Assert.Contains(Loc.Instance.Format("Cleanup_BinFilesMedia", 503, 500), Assert.Single(_app.Dialogs.AskedTexts));
+        Assert.Equal((CleanupEngine.RecycleBinId, 20 * Gb), (page.Rows[0].Category.Id, page.Rows[0].Bytes));
+        Assert.Equal(Loc.Instance.Format("Cleanup_Total", CleanupViewModel.Size(20 * Gb), CleanupViewModel.Size(22 * Gb)), page.TotalText);
+        Assert.False(page.IsLoading);
+
+        Category(CleanupEngine.RecycleBinId, 0);
+        await page.CleanCommand.ExecuteAsync(null);
+        Assert.Single(_app.Dialogs.AskedTexts);
+        Assert.Empty(_cleaned);
+        Assert.False(page.CleanCommand.CanExecute(null));
+
+        Category(CleanupEngine.RecycleBinId, 5 * Gb, files: 7);
+        await page.OpenAsync();
+        Assert.Equal((5 * Gb, true), (page.Rows[0].Bytes, page.CleanCommand.CanExecute(null)));
+    });
+
     private CleanupRow Row(string id)
     {
         var row = new CleanupRow(_scans[id].Category, "en");

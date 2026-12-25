@@ -43,6 +43,8 @@ public static class CommandLineApply
     public const int UnknownSection = 10;
     /// <summary>--build-media: the catalog or the build failed (<see cref="CommandLineMedia"/>; stage and reason in the log).</summary>
     public const int MediaBuildFailed = 11;
+    /// <summary>A search for the cause of a problem runs (<see cref="CulpritSearch"/>): until it ends nothing new is applied.</summary>
+    public const int SearchRuns = 12;
 
     /// <summary>The names --include takes, in the order of the Changes page.</summary>
     public static readonly IReadOnlyList<string> Sections = ["apps", "services", "startup", "existing", "installed"];
@@ -156,8 +158,9 @@ public static class CommandLineApply
     }
 
     /// <summary>What would stop the change here besides missing administrator rights, which --apply says on its own.</summary>
-    private static string? BlockOf(AppServices services, Facts facts, TweakDefinition t) =>
-        services.Engine.Detect(t, facts).Blocks.FirstOrDefault(b => !b.CanOverride && b.ReasonKey != "block.notElevated") is { } b ? ChangeRunner.BlockText(b, Loc.Instance.Language) : null;
+    internal static string? BlockOf(AppServices services, Facts facts, TweakDefinition t) =>
+        services.Engine.SearchRuns ? ChangeRunner.BlockText(new Block(TweakEngine.SearchBlock), Loc.Instance.Language)
+            : services.Engine.Detect(t, facts).Blocks.FirstOrDefault(b => !b.CanOverride && b.ReasonKey != "block.notElevated") is { } b ? ChangeRunner.BlockText(b, Loc.Instance.Language) : null;
 
     private static int UnknownAllow(CliReport report, string name)
     {
@@ -345,10 +348,22 @@ public static class CommandLineApply
             report.Lines.Add(Loc.Instance["Cli_NotElevated"]);
             return NotElevated;
         }
+        if (StoppedBySearch(services, report)) return SearchRuns;
         if (await ReadAsync(path, report.Lines) is not { } file) return InvalidFile;
         var (pc, plan) = await PlanOfAsync(file, services, usage);
         Log.Info("cli", "apply plan", new { together = plan.Together.Count, oneByOne = plan.OneByOne.Count, apps = plan.Apps.Count, install = plan.Install.Count, plan.AlreadyOn, plan.NotForThisPc, plan.Unknown, allow });
         return await ApplyPlanAsync(services, pc.Facts, plan, allow, withoutRestorePoint, saveUsage, report);
+    }
+
+    /// <summary>
+    /// A search for a cause runs: every change would be refused, but the profile would be saved and apps removed. Asked while
+    /// this run holds the change lock, so none can start meanwhile.
+    /// </summary>
+    private static bool StoppedBySearch(AppServices services, CliReport report)
+    {
+        if (!services.Engine.SearchRuns) return false;
+        report.Lines.Add(Loc.Instance["Cli_SearchRuns"]);
+        return true;
     }
 
     /// <summary>
@@ -417,6 +432,7 @@ public static class CommandLineApply
             report.Lines.Add(Loc.Instance["Cli_NotElevated"]);
             return NotElevated;
         }
+        if (StoppedBySearch(services, report)) return SearchRuns;
         var pc = await ScanAsync(services, ignored, ignoredSteps);
         return await ApplyRecommendedPlanAsync(pc, profileId, savedProfileId, Apply(services, pc.Facts, withoutRestorePoint), report, ignoredTweaks);
     }

@@ -115,6 +115,10 @@
 - **System Protection:** turning it on keeps a larger limit for restore points.
 - **An open window rests:** after you opened a page a second time, a hidden loading ring kept Tunero drawing at the full speed of your screen. An untouched window now uses next to no processor time.
 - **Installed programs:** the scroll bar no longer covers the button in the first row while programs are being uninstalled.
+- **Undo during a search for a cause:** an undo that worked only in part keeps what it restored, an undo of the found change ends the search, and a restart that is still needed is said.
+- **Cleanup** counts the Recycle Bin again when you open the page and before it asks, so the question names what is in it now.
+- **`--apply` and `--apply-recommended`** end with their own exit code (12) while a search for a cause runs, before anything is saved or removed.
+- **Installed programs:** Refresh forgets a crashed uninstaller, since the program can be repaired by now.
 
 ## 1.8.5
 

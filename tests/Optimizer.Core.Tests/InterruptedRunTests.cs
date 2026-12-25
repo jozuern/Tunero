@@ -74,6 +74,24 @@ public sealed class InterruptedRunTests : IDisposable
         Assert.Null(_session.InterruptedRun());
     }
 
+    /// <summary>
+    /// Before a window opens, the re-apply task or a command line run changes something else: its note must not replace the
+    /// one of the run that was cut off.
+    /// </summary>
+    [Fact]
+    public async Task TheNextRunKeepsTheNoteOfACutOffOne()
+    {
+        var cut = new CutAt(1, Note);
+        await _session.ApplyBatchAsync(Set, Facts, Options, () => RestorePointChoice.Continue, cut);
+        _fx.Engine.Revert(Set[1]);
+        _fx.Engine.Revert(Set[2]);
+        File.WriteAllText(Note, cut.Note);
+
+        await _session.ApplyAsync(Tweak("test.d"), Facts, Options, () => RestorePointChoice.Continue);
+        Assert.False(File.Exists(Note));
+        Assert.Equal(["test.b", "test.c"], _session.InterruptedRun()!.NotDone.Select(c => c.TweakId));
+    }
+
     /// <summary>Cut off after the originals were saved and before the values were noted: Windows reset nothing there.</summary>
     [Fact]
     public async Task TheChangeItWasCutOffInIsNotResetByWindows()

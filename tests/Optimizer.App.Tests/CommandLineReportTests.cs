@@ -180,6 +180,29 @@ public sealed class CommandLineReportTests : IDisposable
         Assert.Equal([], words.Where(w => !text.Contains($"`{w}`", StringComparison.Ordinal)));
     }
 
+    /// <summary>
+    /// While Tunero looks for a cause, nothing new is applied: a run says so with its own code, before it reads the PC, saves
+    /// the profile or removes an app, and a plan says it of each change.
+    /// </summary>
+    [Fact]
+    public async Task ARunDuringTheSearchForACauseChangesNothing()
+    {
+        var facts = _fx.Host.Facts;
+        await _fx.Services.Engine.ApplyAsync(Preview, facts, new ApplyOptions { ExpertMode = true, ContinueWithoutRestorePoint = true });
+        await _fx.Services.Session.SearchAsync(s => s.Start(null));
+        Assert.True(_fx.Services.Engine.SearchRuns);
+        var before = _fx.Services.Store.All().Select(b => b.TweakId).ToList();
+
+        var saved = new List<string>();
+        var log = Path.Combine(_folder, "search.json");
+        Assert.Equal(CommandLineApply.SearchRuns, await CommandLineApply.ApplyAsync("nowhere.json", _fx.Services, new CliLog(log, Json: true), true, null, null, saved.Add));
+        Assert.Contains(Loc.Instance["Cli_SearchRuns"], JsonNode.Parse(await File.ReadAllTextAsync(log))!["messages"]!.AsArray().Select(m => (string)m!));
+        Assert.Equal(CommandLineApply.SearchRuns, await CommandLineApply.ApplyRecommendedAsync(_fx.Services, "gaming", null, [], [], null, true));
+        Assert.Empty(saved);
+        Assert.Equal(before, _fx.Services.Store.All().Select(b => b.TweakId));
+        Assert.NotNull(CommandLineApply.BlockOf(_fx.Services, facts, Tweak(Mouse)));
+    }
+
     /// <summary>A typo in --allow stops both runs before the file or the PC is read, and the result says so as JSON.</summary>
     [Fact]
     public async Task AnUnknownNameInAllowStopsTheRun()

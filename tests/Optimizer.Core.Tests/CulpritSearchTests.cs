@@ -416,6 +416,146 @@ public sealed class CulpritSearchTests : IDisposable
     }
 
     /// <summary>
+    /// An undo restores one value and fails at the other: the backup no longer has the restored original, so no later step of
+    /// the search may write Tunero's value over it, neither when the next step fails too nor when it works again.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AnUndoThatStoppedHalfwayKeepsWhatItRestored(bool failsAgain)
+    {
+        _fx.Services.Start["PcoSvc"] = ServiceStart.Automatic;
+        RegistryValue.Write(_fx.Registry, Hive.Machine, Key, "v0", "dword", "7");
+        var both = Tweak("test.t0", new ServiceAction { Name = "PcoSvc", StartType = ServiceStart.Disabled }, Reg("v0"));
+        await Apply(both);
+        await Apply(Tweak("test.t1", Reg("v1")));
+        await Start();
+        await Answer(gone: true); // t1, the newer one, stays off and t0 is on again
+        Assert.Equal("1", Value("v0"));
+
+        _fx.Services.FailOnWrite.Add("PcoSvc");
+        Assert.False((await _session.UndoAsync(both)).Success);
+        Assert.Equal("7", Value("v0"));
+
+        if (!failsAgain) _fx.Services.FailOnWrite.Clear();
+        await Answer(gone: false); // now t0 is to go off
+        Assert.Equal("7", Value("v0"));
+        if (OnDisk is not null) await _session.SearchAsync(s => s.Cancel());
+        Assert.Null(OnDisk);
+        Assert.Equal(("7", ServiceStart.Disabled), (Value("v0"), _fx.Services.Start["PcoSvc"]));
+
+        _fx.Services.FailOnWrite.Clear();
+        Assert.True(_fx.Engine.Revert(both).Success);
+        Assert.Equal(("7", ServiceStart.Automatic), (Value("v0"), _fx.Services.Start["PcoSvc"]));
+    }
+
+    /// <summary>The backups of another account are not to be seen from here: its changes are not undone, only out of sight.</summary>
+    [Fact]
+    public async Task AnUndoOfAnotherAccountLeavesTheSearchAlone()
+    {
+        RegistryAction Own(string name) => new() { Hive = Hive.User, Path = Key, Name = name, Kind = "dword", Value = System.Text.Json.JsonSerializer.SerializeToElement(1) };
+        (TweakEngine Engine, ChangeSession Session, BackupStore Store) As(string sid)
+        {
+            var store = new BackupStore(_fx.BackupRoot, secure: false, userSid: sid);
+            var engine = new TweakEngine(_fx.Context, store, _fx.RestorePoints, "test", 26300);
+            return (engine, new ChangeSession(engine, _fx.RestorePoints, _fx.ChangeLock, new HistoryRecorder(_historyFile, "test", "26300.1")), store);
+        }
+        var (first, second) = (As("S-1-5-21-1-1-1-1001"), As("S-1-5-21-1-1-1-1002"));
+        await second.Engine.ApplyAsync(Tweak("test.second", Own("b")), Facts, Options);
+        await second.Engine.ApplyAsync(Tweak("test.third", Own("c")), Facts, Options);
+        await first.Engine.ApplyAsync(Tweak("test.first", Own("a")), Facts, Options);
+        await first.Session.SearchAsync(s => s.Start(null));
+
+        Assert.True((await second.Session.UndoAsync(Tweak("test.second", Own("b")))).Success);
+        Assert.NotNull(CulpritSearch.Load(first.Store));
+        await second.Session.UndoAllAsync();
+        await second.Session.SearchAsync(s => s.Cancel());
+        Assert.NotNull(CulpritSearch.Load(first.Store));
+
+        await first.Session.SearchAsync(s => s.Cancel());
+        Assert.Null(CulpritSearch.Load(first.Store));
+        Assert.Equal("1", RegistryValue.Read(_fx.Registry, Hive.User, Key, "a").Data);
+    }
+
+    /// <summary>What the search asks or offers is about a change that is gone: there is nothing left to answer.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task UndoingTheFoundChangeEndsTheSearch(bool all)
+    {
+        await Changes(3);
+        var step = await Start();
+        while (step.State!.Phase != SearchPhase.Found) step = await Answer(gone: !IsOn(1));
+        if (all) await _session.UndoSetAsync([Tweak("test.t1", Reg("v1"))]);
+        else await _session.UndoAsync(Tweak("test.t1", Reg("v1")));
+        Assert.Null(OnDisk);
+        Assert.True(IsOn(0) && IsOn(2));
+        Assert.Equal(SearchEnd.Cancelled, (await _session.SearchAsync(s => s.TurnOn())).End);
+        Assert.Equal(SearchEnd.Cancelled, (await _session.SearchAsync(s => s.KeepOff())).End);
+    }
+
+    /// <summary>The one change that could not be turned on again is undone on its own row: nothing else holds the search open.</summary>
+    [Fact]
+    public async Task UndoingWhatStayedOffEndsTheSearch()
+    {
+        await Changes(2);
+        var plan = await PlanChange();
+        await Start();
+        _fx.Power.SchemeNames.Remove(Own);
+        Assert.Equal(SearchPhase.Ending, (await _session.SearchAsync(s => s.Cancel())).State!.Phase);
+        await _session.UndoAsync(plan);
+        Assert.Null(OnDisk);
+        Assert.False(_fx.Engine.SearchRuns);
+    }
+
+    /// <summary>A crash in the step that turns the others on again, then the found change is undone: they still come back.</summary>
+    [Fact]
+    public async Task WhatACutOffStepLeftOffStillComesBack()
+    {
+        await Changes(3);
+        var step = await Start();
+        while (step.State!.Phase != SearchPhase.Found) step = await Answer(gone: !IsOn(1));
+        RegistryValue.Write(_fx.Registry, Hive.Machine, Key, "v0", "dword", "7");
+        var file = Path.Combine(_fx.BackupRoot, CulpritSearch.FileName);
+        File.WriteAllText(file, File.ReadAllText(file).Replace("\"Switching\": false", "\"Switching\": true"));
+        Assert.True(OnDisk!.Switching);
+
+        await _session.UndoAsync(Tweak("test.t1", Reg("v1")));
+        Assert.NotNull(OnDisk);
+        var end = await _session.SearchAsync(s => s.Continue());
+        Assert.Equal((null, SearchEnd.Cancelled), (end.State, end.End));
+        Assert.True(IsOn(0) && IsOn(2));
+        Assert.Null(OnDisk);
+    }
+
+    /// <summary>
+    /// Off in the search, but Windows still runs with it until the restart: an undo now finds the original in place, and only
+    /// the search knows that the restart is still needed.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnUndoDuringTheSearchStillAsksForTheRestart(bool all)
+    {
+        var t = new TweakDefinition
+        {
+            Id = "test.boot", Category = "Test", Hidden = true, Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
+            Restart = true, Actions = [Reg("boot")],
+        };
+        await Apply(t);
+        await Changes(1);
+        _boot = DateTimeOffset.Now; // restarted since
+        await Task.Delay(20);
+        await Start();
+        var result = all ? (await _session.UndoAllAsync()).Results.Single(r => r.Tweak.Id == t.Id).Result : await _session.UndoAsync(t);
+        Assert.True(result is { Success: true, Restart: true });
+        Assert.Empty(result.AlreadyRevertedByWindows);
+        Assert.Null(_fx.Store.Get(t.Id));
+        Assert.NotNull(_fx.Store.GetPendingUndo(t.Id));
+        await _session.SearchAsync(s => s.Cancel());
+    }
+
+    /// <summary>
     /// A change Windows takes over at the start: off and on again before a restart changes nothing, off and restarted does.
     /// </summary>
     [Fact]

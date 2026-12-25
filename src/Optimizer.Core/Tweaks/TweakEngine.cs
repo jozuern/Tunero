@@ -1195,7 +1195,8 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     /// own Undo. A backup nothing describes any more is reported as failed with the reason, so "Undo all" never claims more
     /// than it did.
     /// </summary>
-    public IReadOnlyList<(TweakDefinition Tweak, RevertResult Result)> RevertAll(IProgress<BatchStep>? progress = null)
+    /// <param name="instead">Undoes a change in its own way and returns the result; null where the usual undo is to run.</param>
+    public IReadOnlyList<(TweakDefinition Tweak, RevertResult Result)> RevertAll(IProgress<BatchStep>? progress = null, Func<TweakDefinition, RevertResult?>? instead = null)
     {
         var results = new List<(TweakDefinition, RevertResult)>();
         var read = store.ReadAll();
@@ -1207,7 +1208,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             if (t is null)
                 results.Add((Placeholder(b.TweakId), new RevertResult(false, [], ["This change is not described by this version of the app; undo it on its explanation page or by hand."])));
             else
-                results.Add((t, Revert(t)));
+                results.Add((t, instead?.Invoke(t) ?? Revert(t)));
         }
         // A backup file that cannot be read (damaged, locked, from a newer version) still stands for a change: it is
         // reported as not undone instead of being passed over.

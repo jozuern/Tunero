@@ -67,8 +67,13 @@ public static class RunJournal
         public void Dispose() => Try(() => store.ClearState(FileName));
     }
 
+    /// <summary>
+    /// The note of a run that starts. The caller holds the change lock, so a note that is there already is of a run that was
+    /// cut off, and no window has asked about it yet.
+    /// </summary>
     internal static Entry Begin(BackupStore store, RunKind kind, IEnumerable<TweakDefinition> tweaks, Func<string, bool> inCatalog)
     {
+        SetAside(store);
         var entry = new Entry(store, new RunState
         {
             Owner = store.UserSid, Kind = kind,
@@ -88,12 +93,7 @@ public static class RunJournal
     /// </summary>
     internal static InterruptedRun? Interrupted(BackupStore store)
     {
-        Try(() =>
-        {
-            if (store.ReadState(FileName) is not { } json) return;
-            store.SaveState(InterruptedFileName, json);
-            store.ClearState(FileName);
-        });
+        SetAside(store);
         RunState? state = null;
         Try(() => state = store.ReadState(InterruptedFileName) is { } json ? JsonSerializer.Deserialize<RunState>(json, Json) : null);
         if (state is not { Format: <= RunState.CurrentFormat } run) return null;
@@ -135,6 +135,13 @@ public static class RunJournal
             }
         }
     }
+
+    private static void SetAside(BackupStore store) => Try(() =>
+    {
+        if (store.ReadState(FileName) is not { } json) return;
+        store.SaveState(InterruptedFileName, json);
+        store.ClearState(FileName);
+    });
 
     /// <summary>The user decided what happens with it.</summary>
     internal static void Dismiss(BackupStore store) => Try(() => store.ClearState(InterruptedFileName));

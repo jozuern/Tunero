@@ -329,9 +329,10 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     private RevertResult Undo(TweakDefinition t)
     {
         var changed = engine.Store.Exists(t.Id);
-        var result = engine.Revert(t);
+        var search = new CulpritSearch(engine);
+        var result = search.UndoOff(t.Id) ?? engine.Revert(t);
         if (changed) _history.Undone([(t, result)]);
-        new CulpritSearch(engine).Reconcile();
+        search.Reconcile();
         return result;
     }
 
@@ -352,9 +353,10 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     public Task<UndoAllOutcome> UndoAllAsync(IProgress<BatchStep>? progress = null) => Locked(async () => new UndoAllOutcome(await Task.Run(() =>
     {
         using var journal = Journal(RunKind.Undo, engine.Store.All().Select(engine.Resolve).OfType<TweakDefinition>());
-        var results = engine.RevertAll(Journaled(journal, progress));
+        var search = new CulpritSearch(engine);
+        var results = engine.RevertAll(Journaled(journal, progress), t => search.UndoOff(t.Id));
         _history.Undone(results);
-        new CulpritSearch(engine).Reconcile();
+        search.Reconcile();
         return results;
     })));
 

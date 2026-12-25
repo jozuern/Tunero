@@ -163,7 +163,7 @@ public static class PageRegistry
         new(Page.Cleanup, typeof(CleanupPage))
         {
             Group = PageGroup.CleanUp, Icon = SymbolRegular.Broom24, NameKey = "Nav_Cleanup", Badge = null,
-            ViewModels = vm => [vm.Cleanup], Load = vm => vm.Cleanup.EnsureLoadedAsync(), Reload = vm => vm.Cleanup.ReloadCommand,
+            ViewModels = vm => [vm.Cleanup], Load = vm => vm.Cleanup.OpenAsync(), Reload = vm => vm.Cleanup.ReloadCommand,
             Preload = vm => vm.Cleanup, BuildAhead = 5,
             FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },

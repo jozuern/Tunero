@@ -337,14 +337,14 @@ public sealed class CulpritSearch(TweakEngine engine)
 
     /// <summary>The found change goes on again too.</summary>
     public SearchStep TurnOn(IProgress<BatchStep>? progress = null) =>
-        Current() is { } state ? Finish(state, SearchEnd.TurnedOn, progress) : new SearchStep(null, SearchEnd.TurnedOn);
+        Current() is { } state ? Finish(state, SearchEnd.TurnedOn, progress) : new SearchStep(null, SearchEnd.Cancelled);
 
     /// <summary>
     /// Undoes for good what is off at the end: the change that was found, or the ones that could not be turned on again.
     /// </summary>
     public SearchStep KeepOff(IProgress<BatchStep>? progress = null)
     {
-        if (Current() is not { } state) return new SearchStep(null, SearchEnd.KeptOff);
+        if (Current() is not { } state) return new SearchStep(null, SearchEnd.Cancelled);
         if (state.Switching || state.Phase is not (SearchPhase.Found or SearchPhase.Ending)) return new SearchStep(state);
         var found = state.Phase == SearchPhase.Found;
         var culprits = state.Items.Where(i => state.Suspects.Contains(i.TweakId)).ToList();
@@ -372,22 +372,70 @@ public sealed class CulpritSearch(TweakEngine engine)
         return step;
     }
 
-    /// <summary>The state without the changes undone since (one by one on the page, or all).</summary>
+    /// <summary>
+    /// The state without what was undone since, one by one on the page or all: the changes that are gone, and of a change
+    /// whose undo stopped halfway the values that went back. The backup no longer has the originals of those, so the search
+    /// must not write to them again. Null when the search is over, or belongs to another account, whose backups are not to be
+    /// seen from here.
+    /// </summary>
     private SearchState? Current()
     {
-        if (Load(Store) is not { } state) return null;
-        var gone = state.Items.Where(i => !Store.Exists(i.TweakId)).Select(i => i.TweakId).ToHashSet(StringComparer.Ordinal);
+        if (Load(Store) is not { } state || IsOfAnotherAccount(state, Store)) return null;
+        var before = state.Items.Sum(i => i.Entries.Count);
+        foreach (var item in state.Items)
+            if (KeysInBackup(item.TweakId) is { } keys) item.Entries.RemoveAll(e => !keys.Contains(e.TargetKey));
+        if (state.Items.Sum(i => i.Entries.Count) == before) return state;
+
+        var gone = state.Items.Where(i => i.Entries.Count == 0).Select(i => i.TweakId).ToHashSet(StringComparer.Ordinal);
         state.Items.RemoveAll(i => gone.Contains(i.TweakId));
         state.Suspects.RemoveAll(gone.Contains);
         state.Target.RemoveAll(gone.Contains);
         foreach (var id in gone) state.Failed.Remove(id);
-        if (state.Items.Count > 0) return state;
-        End(SearchEnd.Cancelled);
-        return null;
+        // What it looked for, or found, was undone: there is no question left, only what is off to turn on again.
+        if (state.Phase != SearchPhase.Ending && state.Suspects.Count == 0) (state.Phase, state.End, state.Target) = (SearchPhase.Ending, SearchEnd.Cancelled, []);
+        if (state.Items.Count == 0 || state is { Phase: SearchPhase.Ending, Switching: false } && !state.OffNow.Any())
+        {
+            End(state.End ?? SearchEnd.Cancelled);
+            return null;
+        }
+        Save(state);
+        return state;
     }
 
-    /// <summary>After an undo outside the search: ends it when none of its changes is left.</summary>
-    internal void Reconcile() => Current();
+    /// <summary>The values the backup of a change still has an original of; null when it cannot be read now, which says nothing.</summary>
+    private HashSet<string>? KeysInBackup(string tweakId)
+    {
+        try
+        {
+            return Store.Get(tweakId)?.Entries.Select(e => e.TargetKey).ToHashSet(StringComparer.Ordinal) ?? [];
+        }
+        catch (BackupUnreadableException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// An undo outside the search, of a change it has turned off: its values are back already, so only the search knows that
+    /// the running Windows may still use it until a restart. Null when the change is not off for the search.
+    /// </summary>
+    internal RevertResult? UndoOff(string tweakId) =>
+        Load(Store) is { Switching: false } state && !IsOfAnotherAccount(state, Store) && state.Items.Find(i => i.TweakId == tweakId && !i.On) is { } off
+            ? engine.LeaveOff(off) : null;
+
+    /// <summary>After an undo outside the search: writes down what of it is left, and ends it when nothing is.</summary>
+    internal void Reconcile()
+    {
+        try
+        {
+            Current();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The undo is done. Every step of the search looks again before it writes anything.
+            Log.Warn("search", $"state not updated after an undo: {ex.Message}");
+        }
+    }
 
     private SearchStep Finish(SearchState state, SearchEnd end, IProgress<BatchStep>? progress)
     {

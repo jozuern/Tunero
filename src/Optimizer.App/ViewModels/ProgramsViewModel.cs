@@ -165,7 +165,17 @@ public sealed partial class ProgramsViewModel(IPageHost owner, AppServices servi
     /// <summary>After each read of the programs: Install &amp; update follows with the installed state of its app list.</summary>
     internal event Action? InstalledRead;
 
+    /// <summary>
+    /// Refresh: a program whose uninstaller crashed can be repaired by now, which its entry does not tell. Its button starts
+    /// the uninstaller again.
+    /// </summary>
     [RelayCommand]
+    private Task LoadPrograms()
+    {
+        foreach (var r in _allPrograms.Where(r => r is { IsRemoving: false, Problem: UninstallProblem.Crashed })) r.Problem = null;
+        return LoadProgramsAsync();
+    }
+
     internal async Task LoadProgramsAsync()
     {
         // One read for both lists, through the page's registry: the uninstall list leaves out the system components, the

@@ -123,6 +123,26 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
         await elsewhere;
     }
 
+    /// <summary>
+    /// Opening the page: the first time it reads the sizes. Later it counts the Recycle Bin again: files go there all the time,
+    /// from Storage and Installed programs too, and a bin that was empty then could not be ticked.
+    /// </summary>
+    public async Task OpenAsync()
+    {
+        var load = EnsureLoadedAsync();
+        var loaded = load.IsCompleted;
+        await load;
+        if (loaded) await CountAgainAsync(Rows.Where(r => r.Category.Id == CleanupEngine.RecycleBinId).ToList());
+    }
+
+    private async Task CountAgainAsync(IReadOnlyList<CleanupRow> rows)
+    {
+        await Task.WhenAll(rows.Select(async row => row.SetScan(await Task.Run(() => Scan(row.Category)))));
+        SortBySize();
+        UpdateTotal();
+        UpdateEmptyText();
+    }
+
     // A language switch builds the rows again with the sizes already measured.
     protected override Task RelabelAsync()
     {
@@ -238,9 +258,30 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
     [RelayCommand(CanExecute = nameof(CanClean))]
     private async Task CleanAsync()
     {
+        if (RefusedAsBusy()) return;
+        // What the user made is gone for good afterwards, so the question names what is there now, not when the page was read.
+        var own = Rows.Where(r => r.Selected && (r.Category.Id == CleanupEngine.RecycleBinId || r.Category.RemovedByWindows)).ToList();
+        if (own.Count > 0)
+        {
+            // The previous Windows takes a while to count.
+            IsLoading = own.Exists(r => r.Category.RemovedByWindows);
+            try
+            {
+                await CountAgainAsync(own);
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+            if (RefusedAsBusy()) return;
+        }
         // The previous Windows last: Disk Cleanup can take many minutes, and Stop before it leaves it alone.
         var selected = Rows.Where(r => r.Selected && r.Bytes > 0).OrderBy(r => r.Category.RemovedByWindows).ToList();
-        if (selected.Count == 0 || RefusedAsBusy()) return;
+        if (selected.Count == 0)
+        {
+            Announcer.Say(TotalText);
+            return;
+        }
         if (!dialogs.Ask(Loc.Instance["Cleanup_ConfirmTitle"], ConfirmText(selected), Loc.Instance["Cleanup_Clean"])) return;
         long freed = 0;
         var skipped = 0;
