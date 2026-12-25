@@ -22,6 +22,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     /// <summary>Closing waits for a stopped install media build to clean up.</summary>
     private bool _closingAfterBuild;
 
+    static MainWindow() => MenuButtonClick.Register();
+
     public MainWindow(MainViewModel vm)
     {
         InitializeComponent();

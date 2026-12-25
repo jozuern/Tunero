@@ -1075,7 +1075,9 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         backup.KeptOnVersion = null;
         backup.GoneOnVersion = null;
         backup.LeftAt = null;
-        if (t.Restart || t.Verify == "afterRestart" || done.Any(a => a.TakesEffectAfterRestart)) backup.PendingRestartSince = DateTimeOffset.Now;
+        // Undone since Windows started and now put back: Windows started with these values and runs with them all along.
+        var inEffect = pendingUndo is { UntilBoot: true } && done.All(a => pendingUndo.Entries.Any(e => e.TargetKey == a.TargetKey));
+        if (!inEffect && (t.Restart || t.Verify == "afterRestart" || done.Any(a => a.TakesEffectAfterRestart))) backup.PendingRestartSince = DateTimeOffset.Now;
         // The originals were saved before the first write; this save adds what was written and when.
         var saved = SaveAfterChange(() => store.Save(backup), t.Id);
         // The change is in place: an undo record that cannot be removed now (a scanner holding the file) must not turn it

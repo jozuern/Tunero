@@ -212,6 +212,7 @@ public sealed class InterruptedRunTests : IDisposable
         Assert.Equal(TweakState.NotApplied, _fx.Engine.DetectState(t, Facts));
     }
 
+    /// <summary>Windows started with the value and runs with it all along: put back it needs no restart, taken away again it still does.</summary>
     [Fact]
     public async Task AppliedAgainBeforeTheRestartIsOnAgain()
     {
@@ -223,7 +224,10 @@ public sealed class InterruptedRunTests : IDisposable
         await Task.Delay(20);
         await _session.UndoAsync(t);
         Assert.Equal(ApplyOutcome.Applied, (await _fx.Engine.ApplyAsync(t, Facts, Options)).Outcome);
-        Assert.Equal(TweakState.PendingRestart, _fx.Engine.DetectState(t, Facts));
+        Assert.Equal(TweakState.Applied, _fx.Engine.DetectState(t, Facts));
+
+        Assert.True((await _session.UndoAsync(t)).Restart);
+        Assert.Equal(TweakState.UndoPendingRestart, _fx.Engine.DetectState(t, Facts));
     }
 
     [Fact]

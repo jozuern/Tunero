@@ -298,6 +298,62 @@ public sealed class KeyboardTests(RealWindow real)
         Assert.Same(Switch(), Focus);
     });
 
+    /// <summary>
+    /// The confirmation is a window of its own. Closed, it gives the focus back to the switch, which is off by then because
+    /// its change runs: the keys still reach the window meanwhile, and the switch has the focus again afterwards.
+    /// </summary>
+    [Fact]
+    public void AfterAConfirmationTheKeysReachTheWindowAndTheSwitchHasTheFocusAgain() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        Wpf.Ui.Controls.ToggleSwitch Switch() => Shown<Wpf.Ui.Controls.ToggleSwitch>(Card(window, Mouse)).Single();
+        fixture.App.Dialogs.Confirming = _ =>
+        {
+            AskOver(window);
+            return new ConfirmResult(false);
+        };
+        foreach (var on in new[] { true, false })
+        {
+            Switch().Focus();
+            await Press(Key.Space);
+            await Until(() => fixture.App.Services.Store.Exists(Mouse) == on, on ? "the change" : "the undo");
+            await fixture.Settled();
+            await Settle();
+            Assert.Same(Switch(), Focus);
+            await Press(Key.F, ModifierKeys.Control);
+            Assert.Same(window.SearchBox, Focus);
+        }
+    });
+
+    /// <summary>The same for a button that stays off for longer: F6 answers, and Tab goes on from its place.</summary>
+    [Fact]
+    public void AfterAWindowOverAControlThatIsOffNowTheKeysGoOnFromItsPlace() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Settings);
+        var button = Shown<Wpf.Ui.Controls.Button>(View(window, Page.Settings)).Where(b => b.IsEnabled && b.IsTabStop).ElementAt(1);
+        button.Focus();
+        await Press(Key.Tab);
+        var next = Focus;
+        await Press(Key.Tab, ModifierKeys.Shift);
+        Assert.Same(button, Focus);
+        button.IsEnabled = false;
+        AskOver(window);
+        await Settle();
+        Assert.NotNull(Focus);
+        await Press(Key.Tab);
+        Assert.Same(next, Focus);
+        await Press(Key.F6);
+        Assert.Equal(MainWindow.WindowPart.Search, window.PartOf(Focus));
+    });
+
+    /// <summary>A window over the app's window, as a confirmation is, open until it has drawn itself.</summary>
+    private static void AskOver(Window window)
+    {
+        var question = new Window { Owner = window, Width = 300, Height = 200, Content = new Button { Content = "Apply" } };
+        question.ContentRendered += (_, _) => question.Dispatcher.BeginInvoke(question.Close, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        question.ShowDialog();
+    }
+
     /// <summary>A list or a menu that closes gives the focus back to its button: nothing went away.</summary>
     [Fact]
     public void AClosedListLeavesTheFocusOnItsBox() => Open(async (window, fixture) =>
@@ -310,6 +366,30 @@ public sealed class KeyboardTests(RealWindow real)
         await Press(Key.Escape);
         Assert.False(box.IsDropDownOpen);
         Assert.Same(box, Focus);
+    });
+
+    /// <summary>WPF-UI opens the menu of its drop-down button for the mouse only: a key and a screen reader open it as well, and Escape leads back.</summary>
+    [Theory]
+    [InlineData("Enter")]
+    [InlineData("Space")]
+    [InlineData("screen reader")]
+    public void AButtonWithAMenuOpensItWithoutTheMouse(string by) => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        await OpenDetails(window, Mouse);
+        var button = Shown<Wpf.Ui.Controls.DropDownButton>(window).Single(b => b.IsVisible);
+        var menu = (ContextMenu)button.Flyout!;
+        button.Focus();
+        if (by == "screen reader")
+            ((System.Windows.Automation.Provider.IInvokeProvider)System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(button)
+                .GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke)).Invoke();
+        else await Press(Enum.Parse<Key>(by));
+        await Settle();
+        Assert.True(menu.IsOpen);
+        Assert.Same(button, menu.PlacementTarget);
+        menu.IsOpen = false;
+        await Settle();
+        Assert.Same(button, Focus);
     });
 
     /// <summary>"Ignore" hides itself once it was pressed: the explanation it belongs to is still open and has the focus.</summary>

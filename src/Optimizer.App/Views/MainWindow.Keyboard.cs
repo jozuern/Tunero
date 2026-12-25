@@ -39,6 +39,13 @@ public partial class MainWindow
     private void SetUpKeyboard()
     {
         GotKeyboardFocus += (_, e) => FocusMoved(e.NewFocus as DependencyObject);
+        // A window that closes over this one (a confirmation) gives the focus back to the control that had it. Turned off by
+        // now, because its change runs, it cannot take it, and WPF leaves the focus nowhere: no key comes here any more, F6
+        // and Ctrl+F included. On the window, the keys work and the control is found again (KeepPlace, and the rebuilt rows).
+        Activated += (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            if (IsActive && Keyboard.FocusedElement is null) Keyboard.Focus(this);
+        }, DispatcherPriority.Input);
         _vm.PlaceWanted += (_, wanted) => LandAsync(wanted).Forget("focus");
         ResultPane.IsKeyboardFocusWithinChanged += (_, e) => _vm.HoldResult(e.NewValue is true);
         // Closed with its own button, or by the link to the changes: the focus was in it and would be nowhere.

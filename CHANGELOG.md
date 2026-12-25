@@ -170,6 +170,8 @@
 - **Keyboard:** typing in a search box while an explanation is open no longer moves the keyboard into the explanation.
 - **Command line over a remote connection:** settings of the signed-in desktop are left out there, instead of being read and set in the wrong session.
 - **Startup:** titles leave out the install id at the end (Mozilla-Firefox instead of Mozilla-Firefox-308046B0AF4A39CB).
+- **Keyboard:** after a confirmation, the focus is back on the switch you used. Before, it was nowhere, and Tab started at the top again.
+- **Buttons with a menu** (Share result, Copy, More) open with Enter, Space and a screen reader too, not only by mouse.
 
 ## 1.8.5
 
