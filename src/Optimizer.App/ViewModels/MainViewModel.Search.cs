@@ -10,7 +10,7 @@ namespace Optimizer.App.ViewModels;
 /// <param name="LiveSnippet">For a check: its summary for this PC's result (the index holds the text for a problem).</param>
 public sealed record SearchResultItem(SearchResult Result, string Where, string? LiveSnippet = null)
 {
-    /// <summary>What kind of thing it is, at a glance: a tweak, a check, a program, a service, a tool.</summary>
+    /// <summary>What kind of thing it is, at a glance: a tweak, a check, a program, a service, a tool; a page has its icon of the navigation.</summary>
     public Wpf.Ui.Controls.SymbolRegular Icon => Result.Kind switch
     {
         SearchKind.Tweak => Wpf.Ui.Controls.SymbolRegular.Wrench20,
@@ -22,6 +22,9 @@ public sealed record SearchResultItem(SearchResult Result, string Where, string?
         SearchKind.Setting => Wpf.Ui.Controls.SymbolRegular.Settings20,
         SearchKind.NotIncluded => Wpf.Ui.Controls.SymbolRegular.Info20,
         SearchKind.Symptom => Wpf.Ui.Controls.SymbolRegular.QuestionCircle20,
+        SearchKind.Page when Views.PageRegistry.Named(Result.Page) is { } page => page.Icon,
+        SearchKind.Game => Wpf.Ui.Controls.SymbolRegular.Games20,
+        SearchKind.WindowsSetting => Wpf.Ui.Controls.SymbolRegular.Open20,
         _ => Wpf.Ui.Controls.SymbolRegular.Search20,
     };
 
@@ -32,6 +35,9 @@ public sealed record SearchResultItem(SearchResult Result, string Where, string?
     /// </summary>
     public string? Snippet => (LiveSnippet ?? Result.Snippet) is { } s && !string.IsNullOrWhiteSpace(s) && Plain(s) != Plain(Title) ? s : null;
 
+    /// <summary>What the app leaves out: its reason is the answer, so it shows whole and not only its first lines.</summary>
+    public bool IsReason => Result.Kind == SearchKind.NotIncluded;
+
     /// <summary>Without case, spaces, hyphens and underscores.</summary>
     private static string Plain(string s) =>
         new(s.Where(c => !char.IsWhiteSpace(c) && c is not ('-' or '_' or '\u2010' or '\u2011')).Select(char.ToLowerInvariant).ToArray());
@@ -41,8 +47,9 @@ public sealed record SearchResultItem(SearchResult Result, string Where, string?
 }
 
 /// <summary>
-/// Search across the app (Ctrl+F): tweaks, findings, the lists the pages loaded, tools and settings, and popular tweaks
-/// the app leaves out with the reason. Opening a result goes to its page and shows the item there.
+/// Search across the app (Ctrl+F): its pages, tweaks, findings, the lists the pages loaded, tools and settings, pages of
+/// Windows Settings, and popular tweaks the app leaves out with the reason. Opening a result goes to its page and shows
+/// the item there. What somebody types stays in this process: it is not saved or logged.
 /// </summary>
 public sealed partial class MainViewModel
 {
@@ -64,6 +71,12 @@ public sealed partial class MainViewModel
     /// <summary>Shown when nothing matches, so an empty list does not look like a search that did not run.</summary>
     [ObservableProperty] private bool _searchEmpty;
 
+    /// <summary>The line above results that are not what was typed ("No exact match. Closest results:"); null when they are.</summary>
+    [ObservableProperty] private string? _searchNote;
+
+    /// <summary>What to say when there is nothing to show.</summary>
+    [ObservableProperty] private string _searchEmptyText = "";
+
     private int _searchGeneration;
 
     /// <summary>The search for the current text: once it is done, <see cref="SearchResults"/> belong to that text.</summary>
@@ -83,14 +96,21 @@ public sealed partial class MainViewModel
             return;
         }
         // The first search builds the index for the UI language: off the UI thread.
-        var results = await Task.Run(() => _services.Search.Search(q, 20));
+        var answer = await Task.Run(() => _services.Search.Find(q, 20));
         if (generation != _searchGeneration) return; // a newer query is on its way
         SearchResults.Clear();
-        foreach (var r in results) SearchResults.Add(new SearchResultItem(r, WhereText(r), LiveSnippet(r)));
+        foreach (var r in answer.Results) SearchResults.Add(new SearchResultItem(r, WhereText(r), LiveSnippet(r)));
         SearchEmpty = SearchResults.Count == 0;
+        SearchEmptyText = Loc.Instance[answer.Match == SearchMatch.UnknownRegistryValue ? "Search_NoSuchValue" : "Search_Empty"];
+        SearchNote = answer.Match switch
+        {
+            SearchMatch.Closest => Loc.Instance["Search_Closest"],
+            SearchMatch.SameRegistryKey => Loc.Instance["Search_SameKey"],
+            _ => null,
+        };
         SearchResultsOpen = true;
         // The list opens beside the box without taking the focus: say that it is there and how to reach it.
-        _system.Say(SearchEmpty ? Loc.Instance["Search_Empty"] : Loc.Instance.Format("Search_Announce", SearchResults.Count));
+        _system.Say(SearchEmpty ? SearchEmptyText : string.Join(' ', new[] { SearchNote, Loc.Instance.Format("Search_Announce", SearchResults.Count) }.OfType<string>()));
     }
 
     /// <summary>
@@ -106,9 +126,23 @@ public sealed partial class MainViewModel
             : null;
     }
 
-    /// <summary>"Tweaks", "Services and tasks" or "Not included in Tunero": the page in its navigation name.</summary>
-    private static string WhereText(SearchResult r) =>
-        r.Kind == SearchKind.NotIncluded ? Loc.Instance["Search_NotIncluded"] : Loc.Instance[Views.PageRegistry.Named(r.Page)?.NameKey ?? r.Page];
+    /// <summary>"Tweaks", "Services and tasks" or "Not included in Tunero": the page in its navigation name; "Page" for the page itself.</summary>
+    private static string WhereText(SearchResult r) => r.Kind switch
+    {
+        SearchKind.NotIncluded => Loc.Instance["Search_NotIncluded"],
+        SearchKind.WindowsSetting => Loc.Instance["Search_WindowsSettings"],
+        SearchKind.Page when TweakGroupOf(r) is null => Loc.Instance["Search_Page"],
+        _ => Loc.Instance[Views.PageRegistry.Named(r.Page)?.NameKey ?? r.Page],
+    };
+
+    /// <summary>The group of the Tweaks page a result stands for: its title key holds the group's name.</summary>
+    private static string? TweakGroupOf(SearchResult r) =>
+        r.Kind == SearchKind.Page && r.ItemId is { } key && key.StartsWith(TweakSection, StringComparison.Ordinal) ? key[TweakSection.Length..].ToLowerInvariant() : null;
+
+    private const string TweakSection = "Tweaks_Section";
+
+    /// <summary>The search opened a usage profile: the card to choose one scrolls into view. Choosing stays with the user.</summary>
+    public event EventHandler? ProfileWanted;
 
     /// <summary>Goes to the result's page and shows the item: selected in the details pane, or filtered in the page's list.</summary>
     [RelayCommand]
@@ -123,6 +157,13 @@ public sealed partial class MainViewModel
             else ShowResult(r.Snippet);
             return;
         }
+        if (r.Kind == SearchKind.WindowsSetting)
+        {
+            // Only opens the page of Windows Settings, as the signed-in user; Tunero changes nothing there.
+            if (r.Url is { } address && !_system.Launch.OpenAsUser(address, null, _services.Elevation))
+                ShowResult(Loc.Instance["Tweak_SettingsNotOpened"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
+            return;
+        }
         if (Views.PageRegistry.Named(r.Page) is not { Id: var page, Tabs: var tabs }) return;
         switch (r.Kind)
         {
@@ -135,6 +176,18 @@ public sealed partial class MainViewModel
                 return;
             case SearchKind.Symptom:
                 ShowSymptom(r.ItemId);
+                return;
+            case SearchKind.Page when TweakGroupOf(r) is { } group:
+                RevealTweakGroup(group);
+                return;
+            case SearchKind.Setting when r.ItemId?.StartsWith(SearchIndex.ProfileKey, StringComparison.Ordinal) == true:
+                CurrentPage = page;
+                ProfileWanted?.Invoke(this, EventArgs.Empty);
+                return;
+            case SearchKind.Game:
+                GamesTab = GamesViewModel.TabGames;
+                CurrentPage = page;
+                Games.RevealAsync(r.ItemId).Forget("search");
                 return;
             case SearchKind.Service:
                 ServicesTab = 0;

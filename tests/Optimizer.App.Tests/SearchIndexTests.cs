@@ -2,6 +2,9 @@ using System.Globalization;
 using System.Resources;
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
+using Optimizer.App.Views;
+using Optimizer.Core.Catalog;
+using Optimizer.Core.Search;
 
 namespace Optimizer.App.Tests;
 
@@ -32,20 +35,40 @@ public sealed class SearchIndexTests
 
     /// <summary>
     /// A page or a repair without an entry is not found by its name: the install media page and eight of the repairs were
-    /// missing, and "iso" led only to what Tunero leaves out. The pages named here are lists or overviews whose items the
-    /// search finds by themselves.
+    /// missing, and "iso" led only to what Tunero leaves out. Every page has an entry of its own, titled as in the navigation.
     /// </summary>
     [Fact]
     public void EveryPageAndEveryQuickFixHasAnEntry()
     {
-        Page[] foundByTheirItems = [Page.Tweaks, Page.Services, Page.Hardware];
-        var pages = SearchIndex.PageEntries.Select(e => e.Page).ToHashSet(StringComparer.Ordinal);
-        var missing = Enum.GetValues<Page>().Except(foundByTheirItems).Select(p => p.ToString()).Except(pages).ToList();
-        Assert.Empty(missing);
+        var english = Strings.GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false)!;
+        var pages = SearchIndex.PageEntries.Where(e => e.Kind == SearchKind.Page && !e.TitleKey.StartsWith("Tweaks_Section", StringComparison.Ordinal)).ToList();
+        Assert.Equal(PageRegistry.All.Select(p => (p.Id.ToString(), english.GetString(p.NameKey))).Order(), pages.Select(e => (e.Page, english.GetString(e.TitleKey))).Order());
 
         var tools = SearchIndex.PageEntries.Where(e => e.Page == "Tools").Select(e => e.TitleKey).ToHashSet(StringComparer.Ordinal);
-        missing = Optimizer.Core.Tools.QuickFixes.All.Select(f => $"Quick_{f.Id}").Except(tools).ToList();
+        var missing = Optimizer.Core.Tools.QuickFixes.All.Select(f => $"Quick_{f.Id}").Except(tools).ToList();
         Assert.Empty(missing);
+    }
+
+    /// <summary>Every group of the Tweaks page is found by its name, and the entry names the group the page knows.</summary>
+    [Fact]
+    public void EveryTweakGroupHasAnEntry() =>
+        Assert.Equal(Optimizer.Core.Tweaks.TweakSections.All.Select(s => s.Key).Order(), SearchIndex.PageEntries.Where(e => e.TitleKey.StartsWith("Tweaks_Section", StringComparison.Ordinal))
+            .Select(e => e.TitleKey["Tweaks_Section".Length..].ToLowerInvariant()).Order());
+
+    /// <summary>A result for Windows' own switch opens a page of Windows Settings and nothing else.</summary>
+    [Fact]
+    public void WindowsSettingsHaveTextsAndAnAddress()
+    {
+        var settings = CatalogData.Current.WindowsSettings.Settings;
+        Assert.NotEmpty(settings);
+        Assert.Equal(settings.Count, settings.Select(s => s.Id).Distinct().Count());
+        Assert.All(settings, s =>
+        {
+            Assert.Matches("^ms-settings:[a-z-]+$", s.Uri);
+            Assert.StartsWith("https://", s.Source);
+            foreach (var language in new[] { "en", "de" })
+                Assert.True(s.Title[language].Length > 0 && s.Text[language].Length is > 0 and <= 200, $"{s.Id} ({language})");
+        });
     }
 
     /// <summary>What people type leads to the page or card that does it.</summary>

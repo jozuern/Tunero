@@ -1,0 +1,225 @@
+{
+  "_comment": "What people search for that Windows switches itself: the search opens the page of Windows Settings, Tunero changes nothing. uri: from Microsoft's list, https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings (read 2026-12-25). source: the page of Microsoft's that describes the setting. contextMenu has no address in that list, so it opens the category above it. A text names the update when the setting came with one, because it reaches PCs gradually.",
+  "settings": [
+    {
+      "id": "taskbarPosition",
+      "title": {"en": "Taskbar position and size", "de": "Position und Größe der Taskleiste"},
+      "text": {
+        "en": "Since an update in August 2026, Windows can put the taskbar at the bottom, top, left or right, and make it smaller.",
+        "de": "Seit einem Update vom August 2026 kann Windows die Taskleiste unten, oben, links oder rechts anzeigen und sie kleiner machen."
+      },
+      "keywords": ["taskbar position", "taskbar top", "taskbar left", "vertical taskbar", "small taskbar", "taskbar size", "move taskbar", "explorerpatcher", "taskleiste oben", "taskleiste links", "taskleiste verschieben", "kleine taskleiste", "taskleistengröße"],
+      "uri": "ms-settings:taskbar",
+      "source": "https://support.microsoft.com/en-us/servicing/os/windows-11/2026/08/kb5120998-windows-11-24h2-25h2-update"
+    },
+    {
+      "id": "startMenu",
+      "title": {"en": "Start menu size and sections", "de": "Größe und Bereiche des Startmenüs"},
+      "text": {
+        "en": "Since an update in August 2026, you can choose a small or large Start menu and hide the pinned apps, the recommendations or the list of all apps.",
+        "de": "Seit einem Update vom August 2026 kannst du ein kleines oder großes Startmenü wählen und die angehefteten Apps, die Empfehlungen oder die Liste aller Apps ausblenden."
+      },
+      "keywords": ["start menu size", "start menu", "recommended section", "hide recommended", "all apps", "small start menu", "startmenü", "startmenü größe", "empfohlen ausblenden", "empfehlungen startmenü", "alle apps"],
+      "uri": "ms-settings:personalization-start",
+      "source": "https://support.microsoft.com/en-us/servicing/os/windows-11/2026/08/kb5120998-windows-11-24h2-25h2-update"
+    },
+    {
+      "id": "contextMenu",
+      "title": {"en": "Customize the right-click menu", "de": "Rechtsklickmenü anpassen"},
+      "text": {
+        "en": "Since an update in October 2026, you choose which commands and apps the right-click menu shows. The last line of the menu itself leads straight there.",
+        "de": "Seit einem Update vom Oktober 2026 legst du fest, welche Befehle und Apps das Rechtsklickmenü zeigt. Direkt dorthin führt die letzte Zeile im Menü selbst."
+      },
+      "keywords": ["right-click menu", "context menu", "show more options", "customize menu", "rechtsklickmenü", "kontextmenü", "weitere optionen anzeigen", "menü anpassen"],
+      "uri": "ms-settings:personalization",
+      "source": "https://support.microsoft.com/en-us/servicing/os/windows-11/2026/10/kb5127936-windows-11-25h2-26h2-update"
+    },
+    {
+      "id": "copilotKey",
+      "title": {"en": "Change what the Copilot key does", "de": "Copilot-Taste neu belegen"},
+      "text": {
+        "en": "Choose what opens when you press the Copilot key, for example Search or another app.",
+        "de": "Wähle, was sich beim Drücken der Copilot-Taste öffnet, zum Beispiel die Suche oder eine andere App."
+      },
+      "keywords": ["copilot key", "remap copilot key", "copilot button keyboard", "win+c", "copilot-taste", "copilot taste belegen", "copilot taste ändern", "taste umbelegen"],
+      "uri": "ms-settings:personalization-textinput-copilot-hardwarekey",
+      "source": "https://learn.microsoft.com/en-us/windows/client-management/manage-windows-copilot"
+    },
+    {
+      "id": "searchSuggestions",
+      "title": {"en": "Web and Store suggestions in search", "de": "Web- und Store-Vorschläge in der Suche"},
+      "text": {
+        "en": "Since an update in August 2026, you can choose whether Windows Search suggests things from the web and the Microsoft Store next to your own files and apps.",
+        "de": "Seit einem Update vom August 2026 legst du fest, ob die Windows-Suche neben deinen Dateien und Apps auch Vorschläge aus dem Web und dem Microsoft Store zeigt."
+      },
+      "keywords": ["web search start menu", "bing search", "disable web results", "search suggestions", "store suggestions", "websuche", "bing suche", "websuche startmenü", "suchvorschläge", "store vorschläge"],
+      "uri": "ms-settings:search",
+      "source": "https://support.microsoft.com/en-us/servicing/os/windows-11/2026/08/kb5120998-windows-11-24h2-25h2-update"
+    },
+    {
+      "id": "xboxMode",
+      "title": {"en": "Xbox mode", "de": "Xbox-Modus"},
+      "text": {
+        "en": "A full-screen view for playing with a controller that opens your games app first. Once it is on, Win + F11 switches between it and the desktop.",
+        "de": "Eine Vollbildansicht zum Spielen mit dem Controller, die zuerst deine Spiele-App öffnet. Ist sie eingeschaltet, wechselst du mit Win + F11 hinein und heraus."
+      },
+      "keywords": ["xbox mode", "full screen experience", "controller mode", "console mode", "big picture windows", "xbox-modus", "xbox modus", "konsolenmodus", "controller modus", "vollbildmodus xbox"],
+      "uri": "ms-settings:gaming-fullscreen",
+      "source": "https://support.microsoft.com/en-us/servicing/os/windows/docs/2025/10/windows-gaming-full-screen-experience"
+    },
+    {
+      "id": "autoSr",
+      "title": {"en": "Automatic super resolution (Auto SR)", "de": "Automatische Superauflösung (Auto SR)"},
+      "text": {
+        "en": "On supported PCs with an AI processor (NPU), Windows can let games render at a lower resolution and scale the picture up. Other PCs do not show the switch.",
+        "de": "Auf unterstützten PCs mit KI-Prozessor (NPU) kann Windows Spiele in niedrigerer Auflösung berechnen lassen und das Bild hochskalieren. Andere PCs zeigen den Schalter nicht."
+      },
+      "keywords": ["auto sr", "automatic super resolution", "upscaling", "windows upscaler", "npu gaming", "copilot+ pc games", "superauflösung", "automatische superauflösung", "hochskalieren"],
+      "uri": "ms-settings:display-advancedgraphics",
+      "source": "https://support.microsoft.com/en-us/windows/ai/ai-features/automatic-super-resolution"
+    },
+    {
+      "id": "pointInTimeRestore",
+      "title": {"en": "Point-in-time restore", "de": "Point-in-Time-Wiederherstellung"},
+      "text": {
+        "en": "Windows can save the state of the whole PC about once a day and go back to a point from the last 72 hours. Files changed since then are lost.",
+        "de": "Windows kann den Stand des ganzen PCs etwa einmal am Tag sichern und zu einem Punkt aus den letzten 72 Stunden zurückkehren. Danach geänderte Dateien gehen verloren."
+      },
+      "keywords": ["point-in-time restore", "pitr", "go back in time", "undo update", "pc auf gestern zurücksetzen", "zeitpunkt wiederherstellung", "update rückgängig"],
+      "uri": "ms-settings:recovery",
+      "source": "https://support.microsoft.com/en-us/windows/experience/backup-recovery/point-time-restore-for-windows"
+    },
+    {
+      "id": "stickyKeys",
+      "title": {"en": "Sticky Keys prompt (Shift five times)", "de": "Einrastfunktion (fünfmal Umschalt)"},
+      "text": {
+        "en": "Turn off the shortcut that starts Sticky Keys when you press Shift five times.",
+        "de": "Schalte die Tastenkombination ab, die bei fünfmal Umschalt die Einrastfunktion startet."
+      },
+      "keywords": ["sticky keys", "shift five times", "filter keys", "toggle keys", "sticky keys popup", "einrastfunktion", "umschalttaste fünfmal", "anschlagverzögerung", "filtertasten", "shift 5 mal"],
+      "uri": "ms-settings:easeofaccess-keyboard",
+      "source": "https://support.microsoft.com/en-us/servicing/os/windows-11/2026/11/kb5132057-windows-11-25h2-26h2-update"
+    },
+    {
+      "id": "doNotDisturb",
+      "title": {"en": "Do not disturb", "de": "Nicht stören"},
+      "text": {
+        "en": "Silence notifications by hand or automatically, for example at certain times or while you play a game.",
+        "de": "Schalte Benachrichtigungen von Hand oder automatisch stumm, zum Beispiel zu festen Zeiten oder während du spielst."
+      },
+      "keywords": ["do not disturb", "focus assist", "quiet hours", "notifications off", "mute notifications", "notifications while gaming", "nicht stören", "benachrichtigungsassistent", "benachrichtigungen aus", "ruhezeiten"],
+      "uri": "ms-settings:notifications",
+      "source": "https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows"
+    },
+    {
+      "id": "defaultApps",
+      "title": {"en": "Default apps", "de": "Standard-Apps"},
+      "text": {
+        "en": "Choose which app opens links, pictures, videos, PDFs and other files.",
+        "de": "Lege fest, welche App Links, Bilder, Videos, PDFs und andere Dateien öffnet."
+      },
+      "keywords": ["default apps", "default browser", "default programs", "open with", "file association", "pdf opens in edge", "standard-apps", "standardbrowser", "standardprogramme", "öffnen mit", "dateizuordnung"],
+      "uri": "ms-settings:defaultapps",
+      "source": "https://support.microsoft.com/en-us/windows/apps/change-default-apps-in-windows"
+    },
+    {
+      "id": "textSize",
+      "title": {"en": "Text size", "de": "Textgröße"},
+      "text": {
+        "en": "Make only the text in Windows bigger. To enlarge everything, use Scale in the display settings.",
+        "de": "Vergrößere nur den Text in Windows. Soll alles größer werden, nimm die Skalierung in den Bildschirmeinstellungen."
+      },
+      "keywords": ["text size", "bigger text", "font size", "make text bigger", "scaling", "small text", "textgröße", "größere schrift", "schriftgröße", "schrift zu klein", "skalierung"],
+      "uri": "ms-settings:easeofaccess-display",
+      "source": "https://support.microsoft.com/en-us/accessibility/windows/make-text-and-apps-bigger"
+    },
+    {
+      "id": "nightLight",
+      "title": {"en": "Night light", "de": "Nachtmodus"},
+      "text": {
+        "en": "Show warmer colors with less blue light in the evening, on a schedule if you like.",
+        "de": "Lass Windows abends wärmere Farben mit weniger blauem Licht zeigen, auf Wunsch nach Zeitplan."
+      },
+      "keywords": ["night light", "blue light filter", "f.lux", "warm screen", "eye strain", "nachtmodus", "blaulichtfilter", "blaufilter", "warme farben", "augen schonen"],
+      "uri": "ms-settings:nightlight",
+      "source": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/change-display-brightness-and-color-in-windows"
+    },
+    {
+      "id": "storageSense",
+      "title": {"en": "Storage Sense", "de": "Speicheroptimierung"},
+      "text": {
+        "en": "Let Windows delete temporary files and old items in the Recycle Bin by itself on a schedule.",
+        "de": "Lass Windows temporäre Dateien und alte Dateien im Papierkorb nach Zeitplan selbst löschen."
+      },
+      "keywords": ["storage sense", "automatic cleanup", "clean temp files automatically", "empty recycle bin automatically", "free up space", "speicheroptimierung", "automatisch aufräumen", "papierkorb automatisch leeren", "speicherplatz freigeben"],
+      "uri": "ms-settings:storagepolicies",
+      "source": "https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/manage-drive-space-with-storage-sense"
+    },
+    {
+      "id": "recovery",
+      "title": {"en": "Reset or repair Windows", "de": "Windows zurücksetzen oder reparieren"},
+      "text": {
+        "en": "Reinstall the current version and keep your files, or reset the PC. Read what each choice deletes before you confirm.",
+        "de": "Installiere die aktuelle Version neu und behalte deine Dateien, oder setze den PC zurück. Lies vor dem Bestätigen, was die jeweilige Auswahl löscht."
+      },
+      "keywords": ["reset this pc", "recovery", "reinstall windows", "repair windows", "factory reset", "rebuild pc", "pc zurücksetzen", "wiederherstellung", "windows neu installieren", "windows reparieren", "werkseinstellungen"],
+      "uri": "ms-settings:recovery",
+      "source": "https://support.microsoft.com/en-us/windows/experience/backup-recovery/recovery-options-in-windows"
+    },
+    {
+      "id": "updateHistory",
+      "title": {"en": "Update history and uninstalling updates", "de": "Updateverlauf und Updates deinstallieren"},
+      "text": {
+        "en": "See which updates Windows installed and remove one that causes problems.",
+        "de": "Sieh nach, welche Updates Windows installiert hat, und entferne eines, das Probleme macht."
+      },
+      "keywords": ["update history", "uninstall update", "remove update", "kb number", "bad update", "installed updates", "updateverlauf", "update deinstallieren", "update entfernen", "installierte updates", "kb nummer"],
+      "uri": "ms-settings:windowsupdate-history",
+      "source": "https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/how-to-uninstall-a-windows-update"
+    },
+    {
+      "id": "deviceEncryption",
+      "title": {"en": "Device encryption", "de": "Geräteverschlüsselung"},
+      "text": {
+        "en": "See whether device encryption is on for your drives. PCs that do not support it do not have this page.",
+        "de": "Sieh nach, ob die Geräteverschlüsselung für deine Laufwerke an ist. PCs, die sie nicht unterstützen, haben diese Seite nicht."
+      },
+      "keywords": ["device encryption", "bitlocker", "turn off bitlocker", "encryption", "geräteverschlüsselung", "bitlocker ausschalten", "verschlüsselung", "festplatte verschlüsselt"],
+      "uri": "ms-settings:deviceencryption",
+      "source": "https://support.microsoft.com/en-us/windows/security/encryption/device-encryption-in-windows"
+    },
+    {
+      "id": "activation",
+      "title": {"en": "Windows activation", "de": "Windows-Aktivierung"},
+      "text": {
+        "en": "See whether Windows is activated, enter a product key or start the troubleshooter after a hardware change.",
+        "de": "Sieh nach, ob Windows aktiviert ist, gib einen Product Key ein oder starte nach einem Hardwaretausch die Problembehandlung."
+      },
+      "keywords": ["activation", "activate windows", "product key", "license", "windows key", "digital license", "watermark activate windows", "aktivierung", "windows aktivieren", "produktschlüssel", "lizenz", "wasserzeichen"],
+      "uri": "ms-settings:activation",
+      "source": "https://support.microsoft.com/en-us/windows/activation/activate-windows"
+    },
+    {
+      "id": "advancedDisplay",
+      "title": {"en": "Refresh rate (advanced display)", "de": "Refresh-Rate (erweiterte Anzeige)"},
+      "text": {
+        "en": "See and change the refresh rate of each monitor, under Advanced display.",
+        "de": "Sieh dir die Refresh-Rate jedes Monitors an und ändere sie. Windows nennt sie Aktualisierungsrate."
+      },
+      "keywords": ["refresh rate", "advanced display", "dynamic refresh rate", "aktualisierungsrate", "bildwiederholrate", "bildwiederholfrequenz", "erweiterte anzeige"],
+      "uri": "ms-settings:display-advanced",
+      "source": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/change-the-refresh-rate-on-your-monitor-in-windows"
+    },
+    {
+      "id": "graphicsPerApp",
+      "title": {"en": "Graphics settings per app", "de": "Grafikeinstellungen pro App"},
+      "text": {
+        "en": "Choose the graphics card for a single app or game and turn optimizations for windowed games on or off for it.",
+        "de": "Wähle für eine einzelne App oder ein Spiel die Grafikkarte und schalte dafür die Optimierungen für Spiele im Fenstermodus ein oder aus."
+      },
+      "keywords": ["graphics per app", "gpu preference", "high performance gpu", "choose graphics card", "integrated graphics game", "windowed optimizations", "grafik pro app", "grafikkarte auswählen", "gpu auswählen", "hohe leistung gpu", "interne grafikkarte"],
+      "uri": "ms-settings:display-advancedgraphics",
+      "source": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/optimizations-for-windowed-games-in-windows-11"
+    }
+  ]
+}

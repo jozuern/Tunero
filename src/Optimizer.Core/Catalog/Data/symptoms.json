@@ -102,7 +102,7 @@
         "en": "It takes long until you can work after you switch the PC on.",
         "de": "Nach dem Einschalten dauert es lange, bis du loslegen kannst."
       },
-      "keywords": ["slow startup", "slow boot", "boot time", "windows starts slowly", "pc startet langsam", "windows startet langsam", "lange hochfahren"],
+      "keywords": ["slow startup", "slow boot", "boot time", "windows starts slowly", "pc startet langsam", "windows startet langsam", "lange hochfahren", "takes forever to start", "takes long to boot", "braucht lange zum starten"],
       "steps": [
         {"kind": "check", "id": "A.systemHdd"},
         {"kind": "check", "id": "F16.startupPrograms"},
@@ -119,7 +119,7 @@
         "en": "Programs open slowly, and windows react late or hang.",
         "de": "Programme öffnen langsam, und Fenster reagieren spät oder hängen."
       },
-      "keywords": ["pc slow", "slow", "pc hangs", "make pc faster", "pc langsam", "langsam", "pc hängt", "pc schneller machen"],
+      "keywords": ["pc slow", "slow", "pc hangs", "make pc faster", "pc langsam", "langsam", "pc hängt", "pc schneller machen", "laggy pc"],
       "steps": [
         {"kind": "check", "id": "A.systemHdd"},
         {"kind": "check", "id": "F28.diskHealth"},
@@ -150,12 +150,12 @@
         "en": "The fans spin up often, or the case gets hot.",
         "de": "Die Lüfter drehen oft hoch, oder das Gehäuse wird heiß."
       },
-      "keywords": ["loud", "pc loud", "fan noise", "pc hot", "overheating", "pc laut", "lüfter laut", "pc heiß", "überhitzung"],
+      "keywords": ["loud", "pc loud", "fan noise", "pc hot", "overheating", "pc laut", "lüfter laut", "pc heiß", "überhitzung", "fans spin up", "lüfter dreht hoch", "fan always on", "lüfter läuft ständig"],
       "steps": [
         {"kind": "check", "id": "F11.backgroundCpu"},
         {"kind": "check", "id": "F23.throttling"},
         {"kind": "tool", "id": "Sensors_Live"},
-        {"kind": "test", "id": "Throttle_LoadOwn"},
+        {"kind": "test", "id": "Throttle_OwnName"},
         {"kind": "tweak", "id": "power.balancedPlan"},
         {"kind": "tweak", "id": "quiet.powerModeEfficiency"},
         {"kind": "tweak", "id": "quiet.boostOff"}
@@ -168,7 +168,7 @@
         "en": "The PC shuts down or restarts by itself, shows a blue screen, or the picture goes black.",
         "de": "Der PC geht von selbst aus oder startet neu, zeigt einen Bluescreen, oder das Bild wird schwarz."
       },
-      "keywords": ["pc crashes", "crash", "blue screen", "black screen", "pc restarts by itself", "pc stürzt ab", "absturz", "bluescreen", "schwarzer bildschirm", "pc startet neu"],
+      "keywords": ["pc crashes", "crash", "blue screen", "black screen", "pc restarts by itself", "pc stürzt ab", "absturz", "bluescreen", "schwarzer bildschirm", "pc startet neu", "games crash", "spiel stürzt ab"],
       "steps": [
         {"kind": "check", "id": "A.unexpectedRestarts"},
         {"kind": "check", "id": "A.hardwareErrors"},
@@ -200,7 +200,7 @@
         "en": "Windows warns about low space, or updates and downloads no longer fit.",
         "de": "Windows warnt vor wenig Speicherplatz, oder Updates und Downloads passen nicht mehr."
       },
-      "keywords": ["disk full", "drive full", "free up space", "no space left", "festplatte voll", "laufwerk voll", "speicher voll", "platz schaffen", "kein platz mehr"],
+      "keywords": ["disk full", "drive full", "free up space", "no space left", "festplatte voll", "laufwerk voll", "speicher voll", "platz schaffen", "kein platz mehr", "c drive full", "laufwerk c voll"],
       "steps": [
         {"kind": "check", "id": "F17.lowDiskSpace"},
         {"kind": "page", "id": "Cleanup"},
@@ -242,7 +242,7 @@
         "en": "The laptop runs for a shorter time on battery than it used to, or than you need.",
         "de": "Der Laptop hält im Akkubetrieb kürzer durch als früher oder als du es brauchst."
       },
-      "keywords": ["battery life", "battery drains", "battery empty fast", "akkulaufzeit", "akku schnell leer", "akku hält nicht lange"],
+      "keywords": ["battery life", "battery drains", "battery drains fast", "battery empty fast", "akkulaufzeit", "akku schnell leer", "akku hält nicht lange"],
       "steps": [
         {"kind": "check", "id": "F30.batteryWear"},
         {"kind": "check", "id": "F11.backgroundCpu"},

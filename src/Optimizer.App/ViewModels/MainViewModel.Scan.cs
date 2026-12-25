@@ -77,6 +77,7 @@ public sealed partial class MainViewModel
         {
             ProfileOptions.Clear();
             foreach (var o in options) ProfileOptions.Add(o);
+            _services.Search.UpdateProfiles(options.Select(o => o.Id));
         }
         // Set the field directly: the change handler is for user choices.
 #pragma warning disable MVVMTK0034

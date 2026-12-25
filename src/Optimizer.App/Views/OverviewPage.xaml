@@ -156,7 +156,7 @@
 
             <!-- Usage profile: decides recommendations and what counts; changes nothing by itself. After the findings: the verdict
                  comes first, the setting that shapes it follows. -->
-            <ui:CardControl Padding="{StaticResource CardPadding}" Margin="0,24,0,0">
+            <ui:CardControl x:Name="ProfileCard" Padding="{StaticResource CardPadding}" Margin="0,24,0,0">
                 <ui:CardControl.Icon>
                     <ui:SymbolIcon Symbol="{Binding SelectedProfile.Icon}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                 </ui:CardControl.Icon>
@@ -172,7 +172,7 @@
                         </StackPanel>
                     </StackPanel>
                 </ui:CardControl.Header>
-                <ComboBox ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}" ItemTemplate="{StaticResource ProfileItem}"
+                <ComboBox x:Name="ProfileChoice" ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}" ItemTemplate="{StaticResource ProfileItem}"
                           MinWidth="220" Margin="16,0,0,0" ToolTip="{l:Tr Profile_Hint}" AutomationProperties.Name="{l:Tr Profile_Label}" />
             </ui:CardControl>
 

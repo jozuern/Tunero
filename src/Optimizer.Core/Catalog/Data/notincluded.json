@@ -1,5 +1,5 @@
 {
-  "_comment": "Popular tweaks the app does not offer, for the search: a short reason per language and the words people search for. The full reasons and sources are in docs/not-included.md; NotIncludedTests keeps both lists in step (every entry here names its row there in 'doc').",
+  "_comment": "Popular tweaks the app does not offer, for the search: a short reason per language and the words people search for. The full reasons and sources are in docs/not-included.md; a test (NotIncludedEntriesMatchTheDocument) keeps both lists in step (every entry here names its row there in 'doc').",
   "url": "https://github.com/jozuern/Tunero/blob/main/docs/not-included.md",
   "entries": [
     {
@@ -40,7 +40,7 @@
         "en": "Microsoft does not document this value and warns that a higher timer resolution reduces performance and power saving.",
         "de": "Microsoft dokumentiert diesen Wert nicht und warnt, dass eine höhere Timer-Auflösung Leistung und Energiesparen verschlechtert."
       },
-      "keywords": ["timer resolution", "globaltimerresolutionrequests", "timerresolution", "0.5 ms", "timebeginperiod", "hpet", "latency"]
+      "keywords": ["timer resolution", "globaltimerresolutionrequests", "timerresolution", "0.5 ms", "timebeginperiod", "latency"]
     },
     {
       "id": "mitigationsOff",
@@ -160,7 +160,7 @@
         "en": "The app only uses driver settings NVIDIA documents. Profile Inspector itself calls many of its settings hidden or experimental, with effects that vary.",
         "de": "Die App nutzt nur Treibereinstellungen, die NVIDIA dokumentiert. Profile Inspector selbst nennt viele seiner Einstellungen versteckt oder experimentell, mit wechselnder Wirkung."
       },
-      "keywords": ["profile inspector", "nvidia inspector", "rebar", "resizable bar", "nvidia hidden"]
+      "keywords": ["profile inspector", "nvidia inspector", "nvidia hidden"]
     },
     {
       "id": "nvidiaUltraLowLatency",
@@ -337,10 +337,350 @@
       "doc": "A fixed set of processor cores per game",
       "title": { "en": "Fixed processor cores per game (affinity)", "de": "Feste Prozessorkerne pro Spiel (Affinität)" },
       "reason": {
-        "en": "Windows has no setting that applies an affinity every time a program starts; it can only be set for one launch or by a program running in the background.",
-        "de": "Windows hat keine Einstellung, die bei jedem Programmstart eine Affinität setzt; sie lässt sich nur für einen Start oder durch ein Programm im Hintergrund setzen."
+        "en": "Microsoft says it is usually better to let Windows choose the core: a program tied to certain cores can get less processor time. Windows also has no lasting setting for it, only for one launch or with a program or script in the background.",
+        "de": "Laut Microsoft wählt meistens besser Windows den Kern: Ein Programm mit festen Kernen kann weniger CPU-Zeit bekommen. Eine dauerhafte Einstellung hat Windows dafür auch nicht, es geht nur pro Start oder mit einem Programm oder Skript im Hintergrund."
       },
-      "keywords": ["affinity", "affinität", "cpu affinity", "processor affinity", "kerne zuweisen"]
+      "keywords": ["affinity", "affinität", "cpu affinity", "processor affinity", "kerne zuweisen", "affinity script", "start /affinity", "core 0", "cpu 0", "affinitätsmaske", "zugehörigkeit festlegen"]
+    },
+    {
+      "id": "startupDelay",
+      "doc": "Startup delay for apps off",
+      "title": { "en": "Startup delay for apps off", "de": "Startverzögerung für Apps aus" },
+      "reason": {
+        "en": "Windows holds startup apps back on purpose, so you can use the PC right after signing in. Microsoft does not document the values that shorten the wait. On the Startup page you can turn off programs you do not need right away.",
+        "de": "Windows hält Autostart-Apps absichtlich zurück, damit du den PC gleich nach der Anmeldung nutzen kannst. Microsoft dokumentiert die Werte nicht, die das Warten verkürzen. Auf der Seite Autostart kannst du Programme abschalten, die du nicht sofort brauchst."
+      },
+      "keywords": ["startupdelayinmsec", "serialize", "waitforidlestate", "startup delay", "slow startup apps", "autostart verzögerung", "startverzögerung", "autostart schneller"]
+    },
+    {
+      "id": "shutdownTimeouts",
+      "doc": "Shorter shutdown timeouts",
+      "title": { "en": "Faster shutdown (shorter timeouts)", "de": "Schneller herunterfahren (kürzere Wartezeiten)" },
+      "reason": {
+        "en": "These values make Windows end programs and services that are not finished yet when you shut down, instead of waiting or asking you. Unsaved work can be lost. Close the program Windows names on the shutdown screen instead.",
+        "de": "Mit diesen Werten beendet Windows beim Herunterfahren Programme und Dienste, die noch nicht fertig sind, statt zu warten oder dich zu fragen. Ungespeicherte Arbeit kann verloren gehen. Schließe lieber das Programm, das Windows beim Herunterfahren nennt."
+      },
+      "keywords": ["waittokillservicetimeout", "waittokillapptimeout", "hungapptimeout", "autoendtasks", "shutdown timeout", "faster shutdown", "slow shutdown", "herunterfahren", "schneller herunterfahren", "apps automatisch beenden"]
+    },
+    {
+      "id": "automaticMaintenanceOff",
+      "doc": "Automatic Maintenance off",
+      "title": { "en": "Automatic Maintenance off", "de": "Automatische Wartung aus" },
+      "reason": {
+        "en": "Maintenance runs when you are not using the PC and pauses its normal tasks when you come back. It covers updates, security checks and malware scans. If you turn it off, that work is left undone.",
+        "de": "Die Wartung läuft, wenn du den PC gerade nicht benutzt, und hält ihre normalen Aufgaben an, sobald du zurückkommst. Dazu gehören Updates, Sicherheitsprüfungen und die Suche nach Schadsoftware. Wenn du sie abschaltest, bleibt das alles liegen."
+      },
+      "keywords": ["maintenancedisabled", "automatic maintenance", "scheduled maintenance", "idle maintenance", "automatische wartung", "wartung"]
+    },
+    {
+      "id": "pagingExecutive",
+      "doc": "DisablePagingExecutive",
+      "title": { "en": "DisablePagingExecutive (keep the kernel in memory)", "de": "DisablePagingExecutive (Kernel im Arbeitsspeicher halten)" },
+      "reason": {
+        "en": "Microsoft describes this value as useful when debugging drivers. It keeps drivers and the kernel in memory even when they are not in use. We found no measurement that shows a gain in games.",
+        "de": "Microsoft beschreibt diesen Wert als nützlich beim Debuggen von Treibern. Er hält Treiber und Kernel im Arbeitsspeicher, auch wenn sie nicht gebraucht werden. Wir haben keine Messung gefunden, die einen Gewinn in Spielen zeigt."
+      },
+      "keywords": ["disablepagingexecutive", "paging executive", "kernel paging", "kernel in ram", "kernel im ram"]
+    },
+    {
+      "id": "largeSystemCache",
+      "doc": "LargeSystemCache",
+      "title": { "en": "LargeSystemCache", "de": "LargeSystemCache" },
+      "reason": {
+        "en": "The value comes from the days of file servers. According to Microsoft, a larger file cache leaves less memory for programs, which is the opposite of what a game needs.",
+        "de": "Der Wert stammt aus der Zeit der Dateiserver. Laut Microsoft lässt ein größerer Dateicache weniger Arbeitsspeicher für Programme übrig, also das Gegenteil von dem, was ein Spiel braucht."
+      },
+      "keywords": ["largesystemcache", "large system cache", "file system cache", "system cache", "systemcache", "dateicache"]
+    },
+    {
+      "id": "prefetchOff",
+      "doc": "Prefetch off",
+      "title": { "en": "Prefetch off", "de": "Prefetch aus" },
+      "reason": {
+        "en": "Prefetch is meant to make Windows and programs start faster. We found no measurement that shows a gain in games without it. For the related SysMain service, Tunero has its own tweak on PCs with SSDs only.",
+        "de": "Prefetch soll Windows und Programme schneller starten lassen. Wir haben keine Messung gefunden, die ohne Prefetch einen Gewinn in Spielen zeigt. Für den verwandten Dienst SysMain hat Tunero einen eigenen Tweak, aber nur auf PCs, die ausschließlich SSDs haben."
+      },
+      "keywords": ["prefetch", "enableprefetcher", "enablesuperfetch", "prefetchparameters", "prefetcher", "clear prefetch", "prefetch löschen"]
+    },
+    {
+      "id": "smtOff",
+      "doc": "Hyper-Threading or SMT off",
+      "title": { "en": "Hyper-Threading or SMT off", "de": "Hyper-Threading oder SMT aus" },
+      "reason": {
+        "en": "This is a BIOS setting, and the result depends on the processor and the game. In TechPowerUp's test of three Ryzen processors, the 1080p average went from 2.6 % faster to slightly slower, and programs that use many threads lost a lot of speed.",
+        "de": "Das ist eine BIOS-Einstellung, und das Ergebnis hängt von CPU und Spiel ab. TechPowerUp hat drei Ryzen-CPUs in 1080p gemessen: im Schnitt 2,6 % schneller bis minimal langsamer. Programme mit vielen Threads wurden deutlich langsamer."
+      },
+      "keywords": ["smt", "hyper-threading", "hyperthreading", "hyper threading", "disable smt", "simultaneous multithreading", "logical processors", "logische prozessoren", "smt aus"]
+    },
+    {
+      "id": "uacOff",
+      "doc": "User Account Control lowered or off",
+      "title": { "en": "User Account Control (UAC) lower or off", "de": "Benutzerkontensteuerung (UAC) niedriger oder aus" },
+      "reason": {
+        "en": "Without the prompt, malware can get administrator rights without you noticing. It protects the PC and does not slow games down. You can move the slider yourself in the Control Panel.",
+        "de": "Ohne die Nachfrage kann sich Schadsoftware Administratorrechte holen, ohne dass du es merkst. Die Abfrage schützt den PC und bremst keine Spiele. Den Regler kannst du in der Systemsteuerung selbst verschieben."
+      },
+      "keywords": ["uac", "user account control", "enablelua", "consentpromptbehavioradmin", "promptonsecuredesktop", "admin prompt", "benutzerkontensteuerung", "admin abfrage", "uac aus"]
+    },
+    {
+      "id": "executionPolicy",
+      "doc": "PowerShell execution policy",
+      "title": { "en": "PowerShell execution policy", "de": "PowerShell-Ausführungsrichtlinie" },
+      "reason": {
+        "en": "It decides which PowerShell scripts may run and has nothing to do with speed. Microsoft describes it as a way to set basic rules so that you do not break them by accident. Tunero leaves it alone.",
+        "de": "Sie legt fest, welche PowerShell-Skripte laufen dürfen, und hat mit Geschwindigkeit nichts zu tun. Laut Microsoft legst du damit einfache Regeln fest, gegen die du dann nicht aus Versehen verstößt. Tunero lässt sie, wie sie ist."
+      },
+      "keywords": ["execution policy", "executionpolicy", "set-executionpolicy", "remotesigned", "unrestricted", "bypass", "powershell scripts", "ausführungsrichtlinie", "powershell skripte"]
+    },
+    {
+      "id": "autologon",
+      "doc": "Automatic sign-in",
+      "title": { "en": "Automatic sign-in without a password", "de": "Automatische Anmeldung ohne Passwort" },
+      "reason": {
+        "en": "Anyone who can turn on the PC then gets to everything on it. Depending on the method, the password is stored as plain text in the registry or in a form that an administrator can easily decrypt. Windows Hello is quick and keeps the protection.",
+        "de": "Dann kommt jeder, der den PC einschalten kann, an alles darauf. Je nach Methode steht das Passwort im Klartext in der Registry oder in einer Form, die ein Administrator leicht entschlüsseln kann. Mit Windows Hello geht es schnell, und der Schutz bleibt."
+      },
+      "keywords": ["autologon", "auto login", "autoadminlogon", "netplwiz", "automatic sign-in", "skip password", "automatische anmeldung", "ohne passwort anmelden", "autologin"]
+    },
+    {
+      "id": "takeOwnership",
+      "doc": "\"Take ownership\" in the right-click menu",
+      "title": { "en": "\"Take ownership\" in the right-click menu", "de": "„Besitz übernehmen“ im Rechtsklickmenü" },
+      "reason": {
+        "en": "Windows protects its own files from changes so that programs and Windows itself do not fail. One wrong click on this menu entry can change the owner and the permissions of a whole folder.",
+        "de": "Windows schützt seine eigenen Dateien vor Änderungen, damit Programme und Windows selbst nicht ausfallen. Ein falscher Klick auf diesen Menüeintrag kann Besitzer und Berechtigungen eines ganzen Ordners ändern."
+      },
+      "keywords": ["take ownership", "takeown", "icacls", "trustedinstaller", "besitz übernehmen", "besitzer ändern", "zugriff verweigert", "access denied"]
+    },
+    {
+      "id": "smartAppControlOff",
+      "doc": "Smart App Control off",
+      "title": { "en": "Smart App Control off", "de": "Smart App Control aus" },
+      "reason": {
+        "en": "It blocks malicious and unknown unsigned programs. If it blocks a program you trust, you can turn it off yourself in Windows Security > App & browser control. With current updates you can also turn it back on there without reinstalling Windows.",
+        "de": "Es blockiert schädliche und unbekannte Programme ohne Signatur. Trifft es ein Programm, dem du vertraust, kannst du es unter Windows-Sicherheit > App- und Browsersteuerung selbst ausschalten, mit aktuellen Updates dort auch wieder einschalten."
+      },
+      "keywords": ["smart app control", "smartappcontrol", "sac", "verifiedandreputablepolicystate", "app blocked", "app blockiert", "intelligente app-steuerung"]
+    },
+    {
+      "id": "hostsTelemetry",
+      "doc": "Blocking telemetry through the hosts file or the firewall",
+      "title": { "en": "Block telemetry through the hosts file or firewall", "de": "Telemetrie über hosts-Datei oder Firewall blockieren" },
+      "reason": {
+        "en": "Microsoft does not support the hosts file for this. Defender treats entries for certain Microsoft addresses as tampering and resets the file. Blocked addresses can also break sign-in, the Store or updates. Use the tweak Telemetry to minimum instead.",
+        "de": "Microsoft unterstützt die hosts-Datei dafür nicht, und Defender setzt sie bei Einträgen für bestimmte Microsoft-Adressen zurück. Blockierte Adressen können Anmeldung, Store oder Updates stören. Nimm stattdessen den Tweak Telemetrie auf Minimum."
+      },
+      "keywords": ["hosts file", "hosts", "hosts-datei", "block microsoft servers", "telemetry blocker", "firewall rules telemetry", "telemetrie blockieren", "microsoft server blockieren", "hostsfilehijack"]
+    },
+    {
+      "id": "modernStandbyOff",
+      "doc": "Modern Standby off",
+      "title": { "en": "Modern Standby off (back to S3 sleep)", "de": "Modern Standby aus (zurück zum S3-Standby)" },
+      "reason": {
+        "en": "Microsoft does not support switching the sleep model on an installed Windows. If the firmware has no S3 sleep, the PC can lose sleep completely or crash when it goes to sleep.",
+        "de": "Microsoft unterstützt den Wechsel des Standby-Modells bei einem installierten Windows nicht. Wenn die Firmware kein S3 kennt, hat der PC danach womöglich gar keinen Standby mehr oder stürzt beim Einschlafen ab."
+      },
+      "keywords": ["platformaoacoverride", "modern standby", "s0 low power idle", "s3 sleep", "s3 standby", "connected standby", "csenabled", "laptop hot in bag", "standby akku", "energie sparen s3"]
+    },
+    {
+      "id": "gdid",
+      "doc": "GDID (Global Device Identifier) off",
+      "title": { "en": "GDID (Global Device Identifier) off", "de": "GDID (Global Device Identifier) aus" },
+      "reason": {
+        "en": "Windows has no switch for this device number. Scripts that block it are expected to break sign-in with a Microsoft account, the Store and Xbox. What you can do is send less diagnostic data, with the tweak Telemetry to minimum.",
+        "de": "Windows hat für diese Gerätenummer keinen Schalter. Skripte, die sie blockieren, stören voraussichtlich die Anmeldung mit dem Microsoft-Konto, den Store und Xbox. Du kannst aber weniger Diagnosedaten senden, mit dem Tweak Telemetrie auf Minimum."
+      },
+      "keywords": ["gdid", "global device identifier", "global device id", "device id", "degdid", "windows tracker", "tracking", "gerätekennung", "geräte-id"]
+    },
+    {
+      "id": "xboxModeFps",
+      "doc": "Xbox mode for more FPS",
+      "title": { "en": "Xbox mode for more FPS", "de": "Xbox-Modus für mehr FPS" },
+      "reason": {
+        "en": "Xbox mode is handy with a controller and used about 0.6 GB less memory in a test by Linus Tech Tips. The frame rates in the same test were practically the same. You turn it on in Settings > Gaming > Xbox mode.",
+        "de": "Der Xbox-Modus ist praktisch mit Controller und brauchte in einem Test von Linus Tech Tips etwa 0,6 GB weniger Arbeitsspeicher. Die Framerates waren im selben Test praktisch gleich. Du schaltest ihn unter Einstellungen > Spielen > Xbox-Modus ein."
+      },
+      "keywords": ["xbox mode", "xbox-modus", "xbox modus", "full screen experience", "fse", "xbox full screen", "handheld mode", "vollbild xbox"]
+    },
+    {
+      "id": "turnOffWindowsCopilot",
+      "doc": "TurnOffWindowsCopilot",
+      "title": { "en": "TurnOffWindowsCopilot (old Copilot policy)", "de": "TurnOffWindowsCopilot (alte Copilot-Richtlinie)" },
+      "reason": {
+        "en": "Microsoft has marked this policy as deprecated and says it is not meant for the new Copilot app. To get rid of the app, remove Copilot on the Remove apps page.",
+        "de": "Microsoft hat diese Richtlinie als veraltet markiert und schreibt, dass sie nicht für die neue Copilot-App gedacht ist. Wenn du die App loswerden willst, entferne Copilot auf der Seite Apps entfernen."
+      },
+      "keywords": ["turnoffwindowscopilot", "windowscopilot", "copilot policy", "copilot richtlinie"]
+    },
+    {
+      "id": "viveTool",
+      "doc": "Hidden Windows features through ViVeTool",
+      "title": { "en": "Hidden Windows features (ViVeTool numbers)", "de": "Versteckte Windows-Funktionen (ViVeTool-Nummern)" },
+      "reason": {
+        "en": "ViVeTool changes the switches Microsoft uses to try out features on some PCs first. What is behind a number can be unfinished and can change with an update. Settings > Windows Update has a switch to get new features early.",
+        "de": "ViVeTool ändert die Schalter, mit denen Microsoft Funktionen erst auf einem Teil der PCs testet. Was hinter einer Nummer steckt, kann unfertig sein und sich ändern. Für neue Funktionen gibt es einen Schalter unter Einstellungen > Windows Update."
+      },
+      "keywords": ["vivetool", "vive tool", "feature id", "feature flags", "hidden features", "velocity", "featuremanagement", "versteckte funktionen", "feature nummer"]
+    },
+    {
+      "id": "hpetBios",
+      "doc": "HPET off in the BIOS",
+      "title": { "en": "HPET off in the BIOS", "de": "HPET im BIOS aus" },
+      "reason": {
+        "en": "Windows normally measures time with a faster counter in the processor (TSC), not with the HPET. It matters only if an old guide forced the platform clock, and the scan finds that.",
+        "de": "Windows misst die Zeit normalerweise mit einem schnelleren Zähler im Prozessor (TSC) und nicht mit dem HPET. Eine Rolle spielt er nur, wenn eine alte Anleitung die Plattformuhr erzwungen hat, und das findet der Scan."
+      },
+      "keywords": ["hpet", "high precision event timer", "hpet bios", "tsc", "queryperformancecounter", "qpc", "hpet aus", "hpet deaktivieren"]
+    },
+    {
+      "id": "platformTick",
+      "doc": "useplatformtick and tscsyncpolicy",
+      "title": { "en": "useplatformtick and tscsyncpolicy", "de": "useplatformtick und tscsyncpolicy" },
+      "reason": {
+        "en": "Microsoft says both boot options should only be used for debugging. We found no reliable measurement that shows a gain in games, and they change the boot configuration.",
+        "de": "Laut Microsoft sind beide Startoptionen nur zum Debuggen gedacht. Wir haben keine verlässliche Messung gefunden, die einen Gewinn in Spielen zeigt, und sie ändern die Startkonfiguration."
+      },
+      "keywords": ["useplatformtick", "tscsyncpolicy", "bcdedit", "platform tick", "tsc sync", "enhanced", "boot tweaks", "startoptionen"]
+    },
+    {
+      "id": "processorCount",
+      "doc": "Number of processors at boot",
+      "title": { "en": "Number of processors at boot (numproc)", "de": "Prozessoranzahl beim Start (numproc)" },
+      "reason": {
+        "en": "Windows uses all cores without this setting. It is a limit: Windows then uses only the number you enter, so it can only take cores away.",
+        "de": "Windows nutzt auch ohne diese Einstellung alle Kerne. Sie ist eine Obergrenze: Windows verwendet dann nur so viele, wie du einträgst. Sie kann also nur Kerne wegnehmen."
+      },
+      "keywords": ["numproc", "msconfig", "number of processors", "all cores", "boot cores", "anzahl der prozessoren", "prozessoranzahl", "alle kerne aktivieren"]
+    },
+    {
+      "id": "undervoltPresets",
+      "doc": "Undervolt presets for MSI Afterburner",
+      "title": { "en": "Undervolt presets for MSI Afterburner", "de": "Undervolting-Vorlagen für MSI Afterburner" },
+      "reason": {
+        "en": "Undervolting can make a card cooler, but every graphics chip handles different values. A preset from another card can cause crashes. Find the values for your own card in small steps and test each one in a game.",
+        "de": "Undervolting kann eine Karte kühler machen, aber jeder Grafikchip verträgt andere Werte. Eine Vorlage von einer fremden Karte kann Abstürze verursachen. Such die Werte für deine Karte in kleinen Schritten und teste jeden Schritt in einem Spiel."
+      },
+      "keywords": ["undervolt", "undervolting", "msi afterburner", "voltage curve", "curve editor", "gpu voltage", "spannung senken", "spannungskurve", "grafikkarte undervolten"]
+    },
+    {
+      "id": "serviceLists",
+      "doc": "\"Ultimate debloat\" service lists",
+      "title": { "en": "\"Ultimate debloat\" service lists", "de": "Dienste-Listen aus „Ultimate Debloat“-Skripten" },
+      "reason": {
+        "en": "Long lists that turn off dozens of services at once can break the Store, updates and other parts of Windows. Microsoft recommends leaving services alone when nobody has checked the effect. The Services & tasks page explains each service one by one.",
+        "de": "Lange Listen, die Dutzende Dienste auf einmal abschalten, können den Store, Updates und andere Teile von Windows stören. Microsoft rät, Dienste in Ruhe zu lassen, deren Abschalten niemand geprüft hat. Die Seite Dienste & Aufgaben erklärt jeden einzeln."
+      },
+      "keywords": ["ultimate debloat", "debloat script", "disable services", "service list", "black viper", "services off", "dienste deaktivieren", "dienste liste", "debloat skript"]
+    },
+    {
+      "id": "errorReportingSpeed",
+      "doc": "Windows Error Reporting off for more speed",
+      "title": { "en": "Crash reports off for more speed", "de": "Absturzberichte aus für mehr Tempo" },
+      "reason": {
+        "en": "Windows creates these reports when a program crashes or stops responding, not while a game runs normally. Turning them off is a privacy choice. Tunero offers it as the tweak Windows Error Reporting off.",
+        "de": "Windows erstellt diese Berichte, wenn ein Programm abstürzt oder nicht mehr reagiert, nicht während ein Spiel normal läuft. Sie abzuschalten ist eine Frage der Privatsphäre. Tunero bietet das als Tweak Windows-Fehlerberichterstattung aus an."
+      },
+      "keywords": ["wersvc", "werfault", "wer service", "crash reports", "absturzberichte", "fehlerberichte leistung"]
+    },
+    {
+      "id": "mtuTtl",
+      "doc": "MTU, TTL and other registry network boosters",
+      "title": { "en": "MTU, TTL and other network booster values", "de": "MTU, TTL und andere Netzwerk-Booster-Werte" },
+      "reason": {
+        "en": "Windows finds the right packet size itself. TTL only limits how many routers a packet may pass, so it does not lower your ping. Many of these values come from a Microsoft list for Windows XP, and even that warns that changing them can cost performance.",
+        "de": "Windows findet die passende Paketgröße selbst. TTL begrenzt nur, über wie viele Router ein Paket laufen darf, und senkt deinen Ping nicht. Viele dieser Werte stammen aus einer Liste für Windows XP, und schon die warnt vor Leistungsverlust."
+      },
+      "keywords": ["mtu", "ttl", "defaultttl", "enablepmtudiscovery", "tcpwindowsize", "tcp optimizer", "network booster", "internet booster", "packet size", "paketgröße", "internet schneller"]
+    },
+    {
+      "id": "qosReserve",
+      "doc": "20 % reserved bandwidth",
+      "title": { "en": "20 % reserved bandwidth (QoS)", "de": "20 % reservierte Bandbreite (QoS)" },
+      "reason": {
+        "en": "Windows does not hold back 20 % of your connection. The value is the most that programs may reserve, and whatever they do not use stays free for everything else. Microsoft developer Raymond Chen calls it a placebo setting.",
+        "de": "Windows hält keine 20 % deiner Leitung zurück. Der Wert ist die Obergrenze, die Programme reservieren dürfen, und was sie nicht nutzen, bleibt für alles andere frei. Der Microsoft-Entwickler Raymond Chen nennt das eine Placebo-Einstellung."
+      },
+      "keywords": ["nonbesteffortlimit", "qos", "reserved bandwidth", "limit reservable bandwidth", "20 percent bandwidth", "packet scheduler", "reservierte bandbreite", "bandbreite einschränken", "20 prozent"]
+    },
+    {
+      "id": "texturePacks",
+      "doc": "Low texture packs through the graphics driver",
+      "title": { "en": "\"Potato\" textures through the driver (LOD bias)", "de": "„Potato“-Texturen über den Treiber (LOD-Bias)" },
+      "reason": {
+        "en": "A high LOD bias makes the graphics card use less detailed textures everywhere, so distant and near surfaces turn to mush. We found no measurement that shows how much it brings. Lower the texture quality in the game first.",
+        "de": "Ein hoher LOD-Bias lässt die Grafikkarte überall gröbere Texturen verwenden, nahe und ferne Flächen werden matschig. Wir haben keine Messung gefunden, die zeigt, wie viel das bringt. Stell zuerst die Texturqualität im Spiel niedriger."
+      },
+      "keywords": ["lod bias", "lodbias", "potato graphics", "potato mode", "texture pack", "low textures", "no textures", "texturpaket", "niedrige texturen", "matschige texturen"]
+    },
+    {
+      "id": "stretchedResolution",
+      "doc": "Stretched custom resolutions",
+      "title": { "en": "Stretched 4:3 resolution", "de": "Gestreckte 4:3-Auflösung" },
+      "reason": {
+        "en": "This is a matter of taste, not a Windows tweak: figures look wider, but you see less at the sides. Choose the resolution in the game and full-screen scaling in the settings of your graphics driver.",
+        "de": "Das ist Geschmackssache und kein Windows-Tweak: Figuren wirken breiter, dafür siehst du an den Seiten weniger. Wähl die Auflösung im Spiel und die Skalierung auf Vollbild in den Einstellungen deines Grafiktreibers."
+      },
+      "keywords": ["stretched resolution", "stretched res", "4:3", "true stretched", "custom resolution", "cru", "1280x960", "1440x1080", "gestreckte auflösung", "benutzerdefinierte auflösung", "stretched"]
+    },
+    {
+      "id": "trimScripts",
+      "doc": "Scripts for TRIM and defragmentation",
+      "title": { "en": "Scripts for TRIM and defragmentation", "de": "Skripte für TRIM und Defragmentierung" },
+      "reason": {
+        "en": "Windows optimizes your drives once a week by default and picks the right method: TRIM for SSDs, defragmentation for hard disks. A script only repeats that. The scan warns you if TRIM is turned off.",
+        "de": "Windows optimiert deine Laufwerke standardmäßig einmal pro Woche und wählt die passende Methode: TRIM für SSDs, Defragmentierung für Festplatten. Ein Skript wiederholt das nur. Der Scan warnt dich, wenn TRIM abgeschaltet ist."
+      },
+      "keywords": ["trim script", "retrim", "defrag", "optimize-volume", "defragment ssd", "optimize drives", "ssd optimieren", "defragmentieren", "laufwerke optimieren"]
+    },
+    {
+      "id": "pageFileOff",
+      "doc": "Page file off",
+      "title": { "en": "Page file off", "de": "Auslagerungsdatei aus" },
+      "reason": {
+        "en": "Without a page file, programs can reserve less memory in total. When that limit is reached, Windows and games can freeze or crash, even with a lot of RAM. The tweak Page file managed by Windows sets it back.",
+        "de": "Ohne Auslagerungsdatei können Programme zusammen weniger Speicher reservieren. Ist diese Grenze erreicht, können Windows und Spiele einfrieren oder abstürzen, auch mit viel RAM. Der Tweak Auslagerungsdatei von Windows verwalten lassen stellt sie zurück."
+      },
+      "keywords": ["pagefile", "page file", "paging file", "pagefile.sys", "virtual memory", "no pagefile", "auslagerungsdatei", "virtueller arbeitsspeicher", "swap"]
+    },
+    {
+      "id": "ramCleaner",
+      "doc": "RAM cleaners",
+      "title": { "en": "RAM cleaners (empty the standby list)", "de": "RAM-Cleaner (Standbyliste leeren)" },
+      "reason": {
+        "en": "Memory on the standby list already counts as available: Windows can hand it to a game at once. Emptying it throws away files Windows would otherwise not have to read from the drive again.",
+        "de": "Speicher auf der Standbyliste zählt schon als verfügbar: Windows kann ihn einem Spiel sofort geben. Wer die Liste leert, wirft Dateien weg, die Windows sonst nicht noch einmal vom Laufwerk lesen müsste."
+      },
+      "keywords": ["ram cleaner", "standby list", "islc", "intelligent standby list cleaner", "empty standby list", "memory cleaner", "free up ram", "memreduct", "ram leeren", "arbeitsspeicher leeren", "standbyliste"]
+    },
+    {
+      "id": "lockScreenOff",
+      "doc": "Lock screen off",
+      "title": { "en": "Lock screen off", "de": "Sperrbildschirm aus" },
+      "reason": {
+        "en": "Microsoft has a policy for this on Pro and higher. It only skips the picture before the sign-in page after you lock the PC and saves one click. You still have to sign in.",
+        "de": "Microsoft hat dafür ab Pro eine Richtlinie. Sie überspringt nach dem Sperren nur das Bild vor der Anmeldeseite und spart einen Klick. Anmelden musst du dich trotzdem."
+      },
+      "keywords": ["nolockscreen", "lock screen", "disable lock screen", "skip lock screen", "sperrbildschirm", "sperrbildschirm deaktivieren", "sperrbildschirm überspringen"]
+    },
+    {
+      "id": "storeRemoved",
+      "doc": "Microsoft Store removed",
+      "title": { "en": "Remove the Microsoft Store", "de": "Microsoft Store entfernen" },
+      "reason": {
+        "en": "Microsoft does not support removing the Store. If it is gone, the only supported way to get it back is to reset or reinstall Windows. You can simply unpin it from the taskbar.",
+        "de": "Microsoft unterstützt das Entfernen des Stores nicht. Ist er weg, bekommst du ihn auf unterstütztem Weg nur zurück, wenn du Windows zurücksetzt oder neu installierst. Du kannst ihn einfach von der Taskleiste lösen."
+      },
+      "keywords": ["remove store", "microsoft store", "windows store", "uninstall store", "windowsstore", "store entfernen", "store deinstallieren"]
+    },
+    {
+      "id": "systemRestoreOff",
+      "doc": "System Restore off",
+      "title": { "en": "System Restore off", "de": "Systemwiederherstellung aus" },
+      "reason": {
+        "en": "Restore points let you undo a bad driver, update or setting without touching your personal files. Turning them off frees some disk space and takes that way back from you.",
+        "de": "Mit Wiederherstellungspunkten machst du einen schlechten Treiber, ein Update oder eine Einstellung rückgängig, ohne dass deine persönlichen Dateien betroffen sind. Sie abzuschalten gibt etwas Speicherplatz frei und nimmt dir diesen Rückweg."
+      },
+      "keywords": ["system restore", "disable system restore", "vssadmin", "shadow copies", "systemwiederherstellung", "computerschutz"]
     },
     {
       "id": "mediaRemoveParts",
@@ -360,7 +700,7 @@
         "en": "In a test the drive of a PC installed from such an ISO was encrypted anyway, although Microsoft's value was in the system. Microsoft allows turning device encryption off this way only for PC makers with their own encryption.",
         "de": "Im Test war das Laufwerk eines mit einer solchen ISO installierten PCs trotzdem verschlüsselt, obwohl Microsofts Wert im System stand. Microsoft erlaubt das Abschalten auf diese Weise nur PC-Herstellern mit eigener Verschlüsselung."
       },
-      "keywords": ["device encryption", "geräteverschlüsselung", "bitlocker", "preventdeviceencryption", "encryption off", "verschlüsselung aus", "install media", "installationsmedium", "iso"]
+      "keywords": ["preventdeviceencryption", "encryption off", "verschlüsselung aus", "install media", "installationsmedium", "iso"]
     }
   ]
 }

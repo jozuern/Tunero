@@ -200,6 +200,8 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
             loads.Add(page.EnsureLoadedAsync());
         }
         await Task.WhenAll(loads);
+        // The first key press on the Tweaks page would build the search index on the window's thread.
+        await Task.Run(() => _services.Search.TweakIds("index"));
     }
 
     public AppServices Services => _services;

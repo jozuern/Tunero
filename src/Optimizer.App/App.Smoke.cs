@@ -363,7 +363,7 @@ public partial class App
     private async Task SmokeSearchAsync(MainViewModel vm)
     {
         var opened = new HashSet<(SearchKind, string)>();
-        foreach (var words in new[] { "defender", "game", "driver", "update", "dns", "no such thing at all" })
+        foreach (var words in new[] { "defender", "game", "driver", "update", "dns", "leistung", "profil", "treibr", "no such thing at all" })
         {
             await StepAsync($"search {words}", async () =>
             {
@@ -371,8 +371,8 @@ public partial class App
                 await vm.SearchDone;
                 await Settled();
             });
-            // What is left out of Tunero opens a web page: only shown here.
-            foreach (var result in vm.SearchResults.Where(r => r.Result.Kind != SearchKind.NotIncluded && opened.Add((r.Result.Kind, r.Result.Page))).ToList())
+            // What is left out of Tunero opens a web page, a Windows setting its page of Windows Settings: only shown here.
+            foreach (var result in vm.SearchResults.Where(r => r.Result.Kind is not (SearchKind.NotIncluded or SearchKind.WindowsSetting) && opened.Add((r.Result.Kind, r.Result.Page))).ToList())
                 await StepAsync($"search {words}, open {result.Result.Kind} {result.Result.ItemId ?? result.Title}", async () =>
                 {
                     vm.OpenSearchResultCommand.Execute(result);

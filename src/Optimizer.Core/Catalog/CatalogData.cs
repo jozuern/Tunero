@@ -44,6 +44,7 @@ public sealed class CatalogData
     public required DefenderExclusionCatalog DefenderExclusions { get; init; }
     public required RemoteToolCatalog RemoteTools { get; init; }
     public required SymptomCatalog Symptoms { get; init; }
+    public required WindowsSettingCatalog WindowsSettings { get; init; }
     public required StartupProgramCatalog StartupPrograms { get; init; }
     public required Media.MediaImageCatalog MediaImages { get; init; }
     public required Media.MediaPresetCatalog MediaPresets { get; init; }
@@ -83,6 +84,7 @@ public sealed class CatalogData
         DefenderExclusions = Read<DefenderExclusionCatalog>("defenderexclusions.json"),
         RemoteTools = Read<RemoteToolCatalog>("remotetools.json"),
         Symptoms = Read<SymptomCatalog>("symptoms.json"),
+        WindowsSettings = Read<WindowsSettingCatalog>("windowssettings.json"),
         StartupPrograms = Read<StartupProgramCatalog>("startupapps.json"),
         MediaImages = Read<Media.MediaImageCatalog>("mediaimages.json"),
         MediaPresets = Read<Media.MediaPresetCatalog>("mediapresets.json"),

@@ -135,14 +135,14 @@
       "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-smartscreen"]
     },
     {
-      "id": "uac.off", "group": "security", "registry": {"path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "EnableLUA", "type": "dword"}, "found": {"equals": [0]}, "windowsDefault": {"value": 1, "source": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"}, "restart": true,
+      "id": "uac.off", "group": "security", "registry": {"path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "EnableLUA", "type": "dword"}, "found": {"equals": [0]}, "windowsDefault": {"value": 1, "source": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"}, "restart": true, "notIncluded": "uacOff",
       "_comment": "Do not claim that Store apps stop: reports for current Windows contradict each other.",
       "title": {"en": "User Account Control turned off", "de": "Benutzerkontensteuerung ausgeschaltet"},
       "effect": {"en": "Windows no longer asks before a program gets administrator rights, which makes the whole system less secure.", "de": "Windows fragt nicht mehr nach, bevor ein Programm Administratorrechte bekommt, das macht das ganze System unsicherer."},
       "sources": ["https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration", "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-localpoliciessecurityoptions"]
     },
     {
-      "id": "uac.noPrompt", "group": "security", "registry": {"path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "ConsentPromptBehaviorAdmin", "type": "dword"}, "found": {"equals": [0]}, "windowsDefault": {"value": 5, "source": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"}, "canBeChoice": true,
+      "id": "uac.noPrompt", "group": "security", "registry": {"path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "ConsentPromptBehaviorAdmin", "type": "dword"}, "found": {"equals": [0]}, "windowsDefault": {"value": 5, "source": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"}, "canBeChoice": true, "notIncluded": "uacOff",
       "_comment": "Also the lowest step of the slider in Windows, so it can be the user's choice.",
       "title": {"en": "Programs get administrator rights without asking", "de": "Programme bekommen Administratorrechte ohne Nachfrage"},
       "effect": {"en": "In an administrator account, programs get full rights without a prompt.", "de": "In einem Administratorkonto bekommen Programme volle Rechte, ohne dass Windows nachfragt."},
@@ -202,13 +202,13 @@
       "sources": ["https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring", "https://winaero.com/set-split-threshold-svchost-windows-10"]
     },
     {
-      "id": "memory.pagingExecutive", "group": "useless", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "DisablePagingExecutive", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"value": 0, "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959492(v=technet.10)"}, "restart": true,
+      "id": "memory.pagingExecutive", "group": "useless", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "DisablePagingExecutive", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"value": 0, "source": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959492(v=technet.10)"}, "restart": true, "notIncluded": "pagingExecutive",
       "title": {"en": "Drivers kept in memory (DisablePagingExecutive)", "de": "Treiber bleiben im Arbeitsspeicher (DisablePagingExecutive)"},
       "effect": {"en": "Windows can no longer move unused driver and system code out of memory; Microsoft calls this useful for debugging drivers.", "de": "Windows kann ungenutzten Treiber- und Systemcode nicht mehr auslagern; laut Microsoft ist das beim Debuggen von Treibern nützlich."},
       "sources": ["https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-2000-server/cc959492(v=technet.10)"]
     },
     {
-      "id": "memory.largeSystemCache", "group": "useless", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "LargeSystemCache", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"value": 0, "source": "https://learn.microsoft.com/en-us/archive/blogs/sankim/largesystemcache"}, "restart": true,
+      "id": "memory.largeSystemCache", "group": "useless", "registry": {"path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "name": "LargeSystemCache", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"value": 0, "source": "https://learn.microsoft.com/en-us/archive/blogs/sankim/largesystemcache"}, "restart": true, "notIncluded": "largeSystemCache",
       "title": {"en": "Large file cache (LargeSystemCache)", "de": "Großer Dateicache (LargeSystemCache)"},
       "effect": {"en": "Microsoft retired the code behind this value with Windows Vista, so there is no reason to change it.", "de": "Microsoft hat den Code hinter diesem Wert mit Windows Vista ausgemustert, es gibt also keinen Grund, ihn zu ändern."},
       "sources": ["https://learn.microsoft.com/en-us/archive/blogs/yongrhee/maximize-data-throughput-for-network-applications-in-vista-and-higher", "https://learn.microsoft.com/en-us/archive/blogs/sankim/largesystemcache"]
@@ -221,21 +221,21 @@
       "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-registry-keys"]
     },
     {
-      "id": "system.maintenanceDisabled", "group": "breaks", "registry": {"path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance", "name": "MaintenanceDisabled", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://winaero.com/how-to-disable-automatic-maintenance-in-windows-10"}, "restart": true,
+      "id": "system.maintenanceDisabled", "group": "breaks", "registry": {"path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance", "name": "MaintenanceDisabled", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://winaero.com/how-to-disable-automatic-maintenance-in-windows-10"}, "restart": true, "notIncluded": "automaticMaintenanceOff",
       "_comment": "Microsoft documents automatic maintenance but not this value.",
       "title": {"en": "Automatic maintenance turned off", "de": "Automatische Wartung abgeschaltet"},
       "effect": {"en": "Windows no longer runs its maintenance tasks while the PC is idle.", "de": "Windows führt seine Wartungsaufgaben nicht mehr aus, während der PC nichts zu tun hat."},
       "sources": ["https://winaero.com/how-to-disable-automatic-maintenance-in-windows-10", "https://learn.microsoft.com/en-us/windows/win32/taskschd/task-maintenence"]
     },
     {
-      "id": "system.restoreDisabled", "group": "breaks", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore", "name": "DisableSR", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system"},
+      "id": "system.restoreDisabled", "group": "breaks", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore", "name": "DisableSR", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system"}, "notIncluded": "systemRestoreOff",
       "_comment": "Removing the policy does not turn System Protection on for a drive.",
       "title": {"en": "System Restore turned off by policy", "de": "Systemwiederherstellung per Richtlinie aus"},
       "effect": {"en": "Windows creates no restore points, and you cannot go back to an earlier state.", "de": "Windows legt keine Wiederherstellungspunkte an, und du kannst nicht zu einem früheren Stand zurück."},
       "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system"]
     },
     {
-      "id": "system.restoreConfigDisabled", "group": "breaks", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore", "name": "DisableConfig", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-systemrestore"},
+      "id": "system.restoreConfigDisabled", "group": "breaks", "registry": {"path": "SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore", "name": "DisableConfig", "type": "dword"}, "found": {"equals": [1]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-systemrestore"}, "notIncluded": "systemRestoreOff",
       "title": {"en": "Settings of System Restore locked by policy", "de": "Einstellungen der Systemwiederherstellung per Richtlinie gesperrt"},
       "effect": {"en": "You cannot change the settings of System Restore in Windows.", "de": "Du kannst die Einstellungen der Systemwiederherstellung in Windows nicht ändern."},
       "sources": ["https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-systemrestore"]
@@ -248,7 +248,7 @@
       "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set", "https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps"]
     },
     {
-      "id": "boot.usePlatformTick", "group": "boot", "boot": "useplatformtick", "found": {"equals": ["yes"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"}, "restart": true,
+      "id": "boot.usePlatformTick", "group": "boot", "boot": "useplatformtick", "found": {"equals": ["yes"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"}, "restart": true, "notIncluded": "platformTick",
       "title": {"en": "Platform tick forced (useplatformtick)", "de": "Plattform-Takt erzwungen (useplatformtick)"},
       "effect": {"en": "It forces an older clock source; Microsoft says the option should only be used for debugging.", "de": "Die Option erzwingt eine ältere Taktquelle; laut Microsoft soll sie nur zum Debuggen genutzt werden."},
       "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"]
@@ -260,7 +260,7 @@
       "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"]
     },
     {
-      "id": "boot.tscSyncPolicy", "group": "boot", "boot": "tscsyncpolicy", "found": {"equals": ["legacy", "enhanced"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"}, "restart": true,
+      "id": "boot.tscSyncPolicy", "group": "boot", "boot": "tscsyncpolicy", "found": {"equals": ["legacy", "enhanced"]}, "windowsDefault": {"delete": true, "source": "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"}, "restart": true, "notIncluded": "platformTick",
       "title": {"en": "Changed timer synchronization (tscsyncpolicy)", "de": "Geänderte Zeitgeber-Synchronisierung (tscsyncpolicy)"},
       "effect": {"en": "It changes how the timers of the processor cores are kept in step; Microsoft says the option should only be used for debugging.", "de": "Die Option ändert, wie die Zeitgeber der Prozessorkerne abgeglichen werden; laut Microsoft soll sie nur zum Debuggen genutzt werden."},
       "sources": ["https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"]
@@ -368,7 +368,7 @@
       "sources": ["https://batcmd.com/windows/11/services/themes/", "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
     },
     {
-      "id": "hosts.microsoftBlocked", "group": "security", "hosts": ["windowsupdate.com", "update.microsoft.com", "delivery.mp.microsoft.com", "definitionupdates.microsoft.com", "wdcp.microsoft.com", "smartscreen.microsoft.com", "smartscreen-prod.microsoft.com", "displaycatalog.mp.microsoft.com", "licensing.mp.microsoft.com", "login.live.com"], "windowsDefault": {"delete": true, "source": "https://support.microsoft.com/en-us/topic/how-to-reset-the-hosts-file-back-to-the-default-c2a43f9d-e176-c6f3-e4ef-3500277a6dae"}, "repair": "advice",
+      "id": "hosts.microsoftBlocked", "group": "security", "hosts": ["windowsupdate.com", "update.microsoft.com", "delivery.mp.microsoft.com", "definitionupdates.microsoft.com", "wdcp.microsoft.com", "smartscreen.microsoft.com", "smartscreen-prod.microsoft.com", "displaycatalog.mp.microsoft.com", "licensing.mp.microsoft.com", "login.live.com"], "windowsDefault": {"delete": true, "source": "https://support.microsoft.com/en-us/topic/how-to-reset-the-hosts-file-back-to-the-default-c2a43f9d-e176-c6f3-e4ef-3500277a6dae"}, "repair": "advice", "notIncluded": "hostsTelemetry",
       "_comment": "A name counts when it is one of these or ends with a dot and one of these. Never add telemetry servers: people block those on purpose. Only advice, because other lines of the file can be the user's own.",
       "title": {"en": "Microsoft servers blocked in the hosts file", "de": "Microsoft-Server in der hosts-Datei gesperrt"},
       "effect": {"en": "Depending on the entry, Windows Update, the Microsoft Store, Defender or signing in with a Microsoft account can fail.", "de": "Je nach Eintrag können Windows Update, der Microsoft Store, Defender oder die Anmeldung mit einem Microsoft-Konto scheitern."},

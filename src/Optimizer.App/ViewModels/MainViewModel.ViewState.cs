@@ -349,7 +349,10 @@ public sealed partial class MainViewModel
     {
         var lang = Loc.Instance.Language;
         var q = TweakSearch.Trim();
-        bool Matches(ProfiledTweak p) => q.Length == 0 || p.Tweak.Id.Contains(q, StringComparison.OrdinalIgnoreCase)
+        // The words of the app's search count here too: "maus beschleunigung aus", a pasted registry path. A whole title is what
+        // a link to one tweak filled in, and shows that one.
+        var found = q.Length < 3 || _state.Profiled.Any(p => Runner.Title(p.Tweak).Equals(q, StringComparison.CurrentCultureIgnoreCase)) ? null : _services.Search.TweakIds(q);
+        bool Matches(ProfiledTweak p) => q.Length == 0 || found?.Contains(p.Tweak.Id) == true || p.Tweak.Id.Contains(q, StringComparison.OrdinalIgnoreCase)
             || Runner.Title(p.Tweak).Contains(q, StringComparison.CurrentCultureIgnoreCase) || Runner.Summary(p.Tweak).Contains(q, StringComparison.CurrentCultureIgnoreCase)
             || WordsOf(p.Tweak).Any(w => w.Contains(q, StringComparison.CurrentCultureIgnoreCase));
         _categoryOrder ??= _services.Catalog.Tweaks.Select(t => t.Category).Distinct()

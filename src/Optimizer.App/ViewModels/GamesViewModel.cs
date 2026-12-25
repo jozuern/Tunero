@@ -143,7 +143,12 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
         _features ??= new GameFeaturesRow(this);
         _features.Update();
         ShowRows();
+        services.Search.UpdateGames(Games.Select(r => (r.Key, r.Name, r.Meta, NamesOf(r.Game))));
     }
+
+    /// <summary>What people type for a game besides its name: the short id of the games list ("cs2") and its program's name.</summary>
+    private static IReadOnlyList<string> NamesOf(InstalledGame game) =>
+        new[] { game.CatalogId, Path.GetFileNameWithoutExtension(game.Executable) }.OfType<string>().ToList();
 
     private bool IsOnList(InstalledGame game) => Settings.AddedGames.Contains(game.Executable!, StringComparer.OrdinalIgnoreCase);
 
@@ -277,6 +282,13 @@ public sealed partial class GamesViewModel(IPageHost owner, AppServices services
         Owner.ShowResult(Loc.Instance.Format("Games_Added", game.Name), Wpf.Ui.Controls.InfoBarSeverity.Success);
         Owner.MarkStale(StaleParts.Current);
         Show(Games.First(r => r.Key == GameRow.KeyOf(game)));
+    }
+
+    /// <summary>The search opened a game: its row, opened and in view. One that is gone by now leaves the list as it is.</summary>
+    internal async Task RevealAsync(string? key)
+    {
+        await EnsureLoadedAsync();
+        if (Games.FirstOrDefault(r => r.Key == key) is { } row) Show(row);
     }
 
     private void Show(GameRow row)

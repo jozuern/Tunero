@@ -7,6 +7,7 @@ using Optimizer.Core.Hardware;
 using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.Interop;
 using Optimizer.Core.Measure;
+using Optimizer.Core.Search;
 using Optimizer.Core.Tests;
 using Optimizer.Core.Tweaks;
 
@@ -59,6 +60,25 @@ public sealed class GamesPageTests : IDisposable
 
     /// <summary>The changes in place, without the engine's own for the session's restore point.</summary>
     private List<string> Changes() => [.. _fx.Services.Store.All().Select(b => b.TweakId).Where(id => id.StartsWith("nvidia.", StringComparison.Ordinal))];
+
+    /// <summary>The search finds a game by its name, its short name and its program, and opens its row.</summary>
+    [Fact]
+    public async Task TheSearchFindsAGameAndOpensItsRow()
+    {
+        var page = await PageAsync([Rtx], Game("Counter-Strike 2", "cs2.exe") with { CatalogId = "cs2" }, Game("Hades II", "Hades2.exe"));
+        foreach (var words in new[] { "counter-strike", "cs2", "counter strike 2" })
+        {
+            var hit = _fx.Services.Search.Search(words)[0];
+            Assert.Equal((SearchKind.Game, "Games", "Counter-Strike 2"), (hit.Kind, hit.Page, hit.Title));
+            page.GameSearch = "hades";
+            await page.RevealAsync(hit.ItemId);
+            Assert.Equal(("", "Counter-Strike 2"), (page.GameSearch, page.Games.Single(g => g.IsExpanded).Name));
+            page.Games.Single(g => g.IsExpanded).IsExpanded = false;
+        }
+        // One that is gone by now opens nothing.
+        await page.RevealAsync("game:steam:gone");
+        Assert.DoesNotContain(page.Games, g => g.IsExpanded);
+    }
 
     private static async Task<GameDetails> OpenAsync(GamesViewModel page, int row = 0)
     {

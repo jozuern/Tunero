@@ -156,6 +156,18 @@ const instead: Record<string, string[]> = {
   startupDelay: ['F16.startupPrograms'],
   pageFileOff: ['memory.pagefileSystemManaged'],
   systemRestoreOff: ['P.rescue'],
+  uacOff: ['P.protection'],
+  prefetchOff: ['memory.sysmainOff'],
+  pagingExecutive: ['F21.leftovers'],
+  largeSystemCache: ['F21.leftovers'],
+  automaticMaintenanceOff: ['F21.leftovers'],
+  hpetBios: ['F21.leftovers'],
+  platformTick: ['F21.leftovers'],
+  trimScripts: ['storage.trimOn'],
+  hostsTelemetry: ['privacy.telemetryOff'],
+  gdid: ['privacy.telemetryOff'],
+  errorReportingSpeed: ['privacy.errorReportingOff'],
+  serviceLists: ['service.change'],
 };
 export const insteadOf = (id: string): string[] => instead[id] ?? [];
 /** The left-out tweaks that belong to an explanation page, the other way round. */

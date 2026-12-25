@@ -1420,6 +1420,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Throttle_Load" xml:space="preserve"><value>Load</value></data>
   <data name="Throttle_LoadGame" xml:space="preserve"><value>A game I start</value></data>
   <data name="Throttle_LoadOwn" xml:space="preserve"><value>Tunero loads the processor</value></data>
+  <data name="Throttle_OwnName" xml:space="preserve"><value>Cooling test</value></data>
   <data name="Throttle_OwnHint" xml:space="preserve"><value>A cooling test: all processor cores work at full load, and Tunero ends the load when the processor reaches its limit temperature. It shows whether the cooler can cope with the heat. It does not show whether the PC is stable, for example after a memory profile, and it does not test the graphics card.</value></data>
   <data name="Throttle_OwnNoTemperature" xml:space="preserve"><value>Without the PawnIO driver Tunero cannot read the processor temperature. Then the test only shows whether the processor slows itself down, and it runs until the time is up.</value></data>
   <data name="Throttle_OwnTitle" xml:space="preserve"><value>Load the processor?</value></data>
@@ -2620,10 +2621,17 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Settings_OpenDataName" xml:space="preserve"><value>Open folder: the data folder</value></data>
   <data name="Changes_OtherPcs" xml:space="preserve"><value>Other PCs and new accounts</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>Search the app (Ctrl+F)</value></data>
-  <data name="Search_Empty" xml:space="preserve"><value>Nothing found. Try another word, for example startup, recycle bin or the name of a program.</value></data>
+  <data name="Search_Empty" xml:space="preserve"><value>Nothing found. Try fewer words, the name of a program or what bothers you, for example "no sound" or "games stutter". A registry path works too.</value></data>
+  <data name="Search_Closest" xml:space="preserve"><value>No exact match. Closest results:</value></data>
+  <data name="Search_SameKey" xml:space="preserve"><value>Tunero does not change this registry value. These tweaks change other values in the same key:</value></data>
+  <data name="Search_NoSuchValue" xml:space="preserve"><value>Tunero does not change this registry value.</value></data>
   <data name="Search_Results" xml:space="preserve"><value>Search results</value></data>
   <data name="Search_NotIncluded" xml:space="preserve"><value>Not included in Tunero</value></data>
+  <data name="Search_Page" xml:space="preserve"><value>Page</value></data>
+  <data name="Search_WindowsSettings" xml:space="preserve"><value>Windows Settings</value></data>
   <data name="Search_NoResultHere" xml:space="preserve"><value>This check does not apply to this PC, so it has no result here.</value></data>
+  <data name="Search_OverviewHint" xml:space="preserve"><value>The scan result: what holds this PC back and what you can change.</value></data>
+  <data name="Search_TweakGroupHint" xml:space="preserve"><value>A group of tweaks on the Tweaks page.</value></data>
   <data name="Intro_Text" xml:space="preserve"><value>The scan only reads: nothing changes until you confirm it, and changed settings can be undone on the Changes page.</value></data>
   <data name="Intro_Dismiss" xml:space="preserve"><value>Got it</value></data>
   <data name="Moved_Text" xml:space="preserve"><value>Some pages have moved. The results of "Manual checks" are on the Overview now. "Graphics &amp; DNS" is split: the NVIDIA settings are on Games, the DNS servers on Tools under Network. Live readings, the benchmark and the throttle check are on Performance instead of Health.</value></data>

@@ -165,7 +165,8 @@ public sealed class PlayCheckCardTests : IDisposable
         _key.Pressed!();
         await _recording.Task;
         Assert.True(card.IsRecording);
-        Assert.Contains(BenchmarkViewModel.KeyName(9), card.Status);
+        // The card says so a moment after the recorder has begun.
+        await Until(() => card.Status.Contains(BenchmarkViewModel.KeyName(9), StringComparison.Ordinal));
         Assert.False(benchmark.CanPickGame);
         Assert.False(benchmark.CanCaptureBefore);
         _key.Pressed!();

@@ -62,6 +62,7 @@
 - **Install media:** choosing an ISO says what to enter for a file on a network drive.
 - **Share your result** from the Overview: a short text for a forum or chat, the whole report as a web page or Markdown, or a picture, also with your last benchmark. You see everything first; names, folders, serial numbers and device IDs are left out, and Tunero sends nothing.
 - **Save problem report** (Settings > Diagnostics): one file with what somebody needs to help you, without names. Copy log leaves them out too.
+- **Search understands questions** such as "game stutters", registry paths as guides write them, small typos and both languages' words. It also finds pages, your games, Windows' own settings and why something is left out, and shows the closest results when nothing matches.
 
 ### Changed
 

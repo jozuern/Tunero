@@ -1420,6 +1420,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Throttle_Load" xml:space="preserve"><value>Last</value></data>
   <data name="Throttle_LoadGame" xml:space="preserve"><value>Ein Spiel, das ich starte</value></data>
   <data name="Throttle_LoadOwn" xml:space="preserve"><value>Tunero lastet die CPU aus</value></data>
+  <data name="Throttle_OwnName" xml:space="preserve"><value>Kühlungstest</value></data>
   <data name="Throttle_OwnHint" xml:space="preserve"><value>Ein Kühlungstest: Alle CPU-Kerne arbeiten unter Volllast, und Tunero beendet die Last, sobald die CPU ihre Grenztemperatur erreicht. Er zeigt, ob der Kühler mit der Hitze zurechtkommt. Er zeigt nicht, ob der PC stabil läuft, etwa nach dem Einschalten eines Speicherprofils, und er testet nicht die Grafikkarte.</value></data>
   <data name="Throttle_OwnNoTemperature" xml:space="preserve"><value>Ohne den PawnIO-Treiber kann Tunero die CPU-Temperatur nicht lesen. Dann zeigt der Test nur, ob die CPU sich selbst bremst, und er läuft, bis die Zeit um ist.</value></data>
   <data name="Throttle_OwnTitle" xml:space="preserve"><value>CPU auslasten?</value></data>
@@ -2620,10 +2621,17 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Settings_OpenDataName" xml:space="preserve"><value>Datenordner öffnen</value></data>
   <data name="Changes_OtherPcs" xml:space="preserve"><value>Andere PCs und neue Konten</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>In der App suchen (Strg+F)</value></data>
-  <data name="Search_Empty" xml:space="preserve"><value>Nichts gefunden. Versuch es mit einem anderen Wort, zum Beispiel Autostart, Papierkorb oder dem Namen eines Programms.</value></data>
+  <data name="Search_Empty" xml:space="preserve"><value>Nichts gefunden. Versuch es mit weniger Wörtern, dem Namen eines Programms oder dem, was dich stört, zum Beispiel „kein Ton“ oder „Spiele ruckeln“. Auch ein Registry-Pfad geht.</value></data>
+  <data name="Search_Closest" xml:space="preserve"><value>Kein genauer Treffer. Am ehesten passt:</value></data>
+  <data name="Search_SameKey" xml:space="preserve"><value>Diesen Registry-Wert ändert Tunero nicht. Diese Tweaks ändern andere Werte im selben Schlüssel:</value></data>
+  <data name="Search_NoSuchValue" xml:space="preserve"><value>Diesen Registry-Wert ändert Tunero nicht.</value></data>
   <data name="Search_Results" xml:space="preserve"><value>Suchergebnisse</value></data>
   <data name="Search_NotIncluded" xml:space="preserve"><value>Nicht in Tunero enthalten</value></data>
+  <data name="Search_Page" xml:space="preserve"><value>Seite</value></data>
+  <data name="Search_WindowsSettings" xml:space="preserve"><value>Windows-Einstellungen</value></data>
   <data name="Search_NoResultHere" xml:space="preserve"><value>Diese Prüfung gilt nicht für diesen PC und hat hier kein Ergebnis.</value></data>
+  <data name="Search_OverviewHint" xml:space="preserve"><value>Das Ergebnis des Scans: was diesen PC bremst und was du ändern kannst.</value></data>
+  <data name="Search_TweakGroupHint" xml:space="preserve"><value>Eine Gruppe von Tweaks auf der Seite Tweaks.</value></data>
   <data name="Intro_Text" xml:space="preserve"><value>Der Scan liest nur: Nichts ändert sich, bevor du es bestätigst, und geänderte Einstellungen lassen sich auf der Seite Änderungen rückgängig machen.</value></data>
   <data name="Intro_Dismiss" xml:space="preserve"><value>Verstanden</value></data>
   <data name="Moved_Text" xml:space="preserve"><value>Einige Seiten sind umgezogen. Die Ergebnisse der Seite „Manuelle Prüfungen“ stehen jetzt auf der Übersicht. „Grafik &amp; DNS“ ist aufgeteilt: Die NVIDIA-Einstellungen findest du unter Spiele, die DNS-Server unter Tools im Tab Netzwerk. Live-Messwerte, Benchmark und Throttling-Test stehen unter Leistung statt unter Zustand.</value></data>
