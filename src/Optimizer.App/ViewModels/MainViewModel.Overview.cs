@@ -433,10 +433,10 @@ public sealed partial class MainViewModel
     /// <summary>Settings, About offers the news of this version.</summary>
     public bool HasNews => OwnNews is not null;
 
-    /// <summary>Once after an update to a new version, not for a newcomer: everything is new to them.</summary>
+    /// <summary>Once after an update to a new version, not for a newcomer, whose new settings file has them as seen: everything is new to them.</summary>
     private void BuildNews()
     {
-        if (OwnNews is not { } news || !_newsWanted && (_settings.NewsSeenFor == news.Version || !_settings.IntroSeen))
+        if (OwnNews is not { } news || !_newsWanted && _settings.NewsSeenFor == news.Version)
         {
             News = null;
             return;

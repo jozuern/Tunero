@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
+using Optimizer.Core.Logging;
 
 namespace Optimizer.Core.Actions;
 
@@ -172,6 +173,18 @@ public sealed class RegistryAction : TweakAction
         if (Notify is not null) c.Notify?.Invoke(Notify);
     }
 
+    /// <summary>
+    /// Where the key itself is the setting (<see cref="RemoveKeyOnUndo"/>), a value that is gone while the key the change
+    /// created is still there has put nothing back: the undo then removes the key instead of leaving it as changed since.
+    /// </summary>
+    public override RestoreOutcome RestoreIfUnchanged(ActionContext c, StoredValue original, StoredValue? applied)
+    {
+        using var hold = c.Registry.Hold(Hive);
+        var keyLeft = RemoveKeyOnUndo is { Length: > 0 } && !original.Existed && RegistryValue.CreatedKeys(original) is not 0
+            && Read(c) is { Existed: false } now && RegistryValue.CreatedKeys(now) == 0;
+        return base.RestoreIfUnchanged(c, original, keyLeft ? null : applied);
+    }
+
     public override void Restore(ActionContext c, StoredValue original)
     {
         using var hold = c.Registry.Hold(Hive);
@@ -180,13 +193,14 @@ public sealed class RegistryAction : TweakAction
             RegistryValue.Delete(c.Registry, Hive, Path, Name);
             // Keys the apply created (recorded with the original) go again when they are empty; a key that existed
             // before, even empty, stays. Backups from older versions know only RemoveKeyOnUndo.
+            var keyMatters = RemoveKeyOnUndo is { Length: > 0 };
             if (RegistryValue.CreatedKeys(original) is { } created)
             {
-                if (created > 0) RegistryValue.DeleteEmptyKeys(c.Registry, Hive, Path, RegistryValue.Ancestor(Path, created - 1));
+                if (created > 0) RegistryValue.DeleteEmptyKeys(c.Registry, Hive, Path, RegistryValue.Ancestor(Path, created - 1), keyMatters);
             }
-            else if (RemoveKeyOnUndo is { Length: > 0 } key)
+            else if (keyMatters)
             {
-                RegistryValue.DeleteEmptyKeys(c.Registry, Hive, Path, key);
+                RegistryValue.DeleteEmptyKeys(c.Registry, Hive, Path, RemoveKeyOnUndo!, keyMatters);
             }
         }
         else
@@ -627,8 +641,11 @@ public static class RegistryValue
     /// <summary>
     /// Deletes <paramref name="path"/> and its parents up to <paramref name="stopAt"/> (inclusive), each only while it
     /// has no values and no subkeys. <paramref name="stopAt"/> must be <paramref name="path"/> or one of its parents.
+    /// Windows' protection driver for user choices (UCPD) keeps some keys from being deleted, also by an administrator who
+    /// created them (Policies\Microsoft\Dsh, seen on build 26300). Without a value such a key does nothing, so it stays and is
+    /// only logged, unless <paramref name="keyMatters"/>: there the key itself is the setting, and the undo has to fail.
     /// </summary>
-    public static void DeleteEmptyKeys(IRegistryRoots roots, Hive hive, string path, string stopAt)
+    public static void DeleteEmptyKeys(IRegistryRoots roots, Hive hive, string path, string stopAt, bool keyMatters = false)
     {
         var current = path.TrimEnd('\\');
         var stop = stopAt.TrimEnd('\\');
@@ -641,8 +658,16 @@ public static class RegistryValue
             }
             var i = current.LastIndexOf('\\');
             if (i <= 0) return;
-            using (var parent = roots.Open(hive, current[..i], writable: true))
+            try
+            {
+                using var parent = roots.Open(hive, current[..i], writable: true);
                 parent?.DeleteSubKey(current[(i + 1)..], throwOnMissingSubKey: false);
+            }
+            catch (Exception ex) when (!keyMatters && ex is UnauthorizedAccessException or System.Security.SecurityException)
+            {
+                Log.Warn("registry", $"the empty key {roots.DisplayRoot(hive)}\\{current} stays: {ex.Message}");
+                return;
+            }
             current = current[..i];
         }
     }

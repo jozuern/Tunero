@@ -167,6 +167,7 @@
 - **Unexpected shutdowns** show in every profile, also Battery and Quiet.
 - **Laptops:** the steps for crashes and for a hard disk fit a laptop, with the backup first. "Hibernation off" is no longer offered there: with an empty battery, unsaved work could be lost.
 - **Keyboard:** typing in a search box while an explanation is open no longer moves the keyboard into the explanation.
+- **Command line over a remote connection:** settings of the signed-in desktop are left out there, instead of being read and set in the wrong session.
 
 ## 1.8.5
 

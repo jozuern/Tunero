@@ -1,4 +1,5 @@
 using Optimizer.Core.Actions;
+using Optimizer.Core.Platform;
 using Optimizer.Core.Tweaks;
 
 namespace Optimizer.Core.Tests;
@@ -23,6 +24,21 @@ public class SystemParameterActionTests
 
         Assert.True(fx.Engine.Revert(t).Success);
         Assert.Equal(250u, fx.SystemParameters.Values[parameter]);
+    }
+
+    /// <summary>
+    /// A run without a desktop (a service session, PowerShell remoting, SSH) sees that session's own values: they are not
+    /// the user's, and written back they would replace what the user has set.
+    /// </summary>
+    [Fact]
+    public void WithoutADesktopTheValuesAreNotTheUsers()
+    {
+        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+        var own = identity.User!.Value;
+        Assert.True(SystemParametersSettings.RunsAs(own, desktop: true));
+        Assert.False(SystemParametersSettings.RunsAs(own, desktop: false));
+        Assert.False(SystemParametersSettings.RunsAs("S-1-5-21-1-2-3-1001", desktop: true));
+        Assert.False(SystemParametersSettings.RunsAs(null, desktop: true));
     }
 
     [Fact]

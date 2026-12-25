@@ -375,7 +375,9 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     /// Before the session's first change the engine creates a restore point and, for it, lifts Windows' limit of one a
     /// day, a backed-up change of its own: said where the change is confirmed, not found afterwards on the Changes page.
     /// </summary>
-    private string? RestorePointNote() => services.Engine.RestorePointPending ? Loc.Instance["Confirm_RestorePointFirst"] : null;
+    private string? RestorePointNote() => !services.Engine.RestorePointPending ? null
+        : services.Engine.LiftsRestorePointLimit ? $"{Loc.Instance["Confirm_RestorePointFirst"]} {Loc.Instance["Confirm_RestorePointLimit"]}"
+        : Loc.Instance["Confirm_RestorePointFirst"];
 
     /// <summary>
     /// The result of a batch: what was applied, and only when there are any, what was not needed or possible and what
@@ -461,7 +463,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     internal static string UndoneText(string title, RevertResult result)
     {
         var skipped = result.AlreadyRevertedByWindows.Count;
-        var text = !result.Success ? Loc.Instance.Format("Result_UndoIncomplete", title, string.Join("; ", result.Errors))
+        var text = !result.Success ? Loc.Instance.Format("Result_UndoIncomplete", title, string.Join("; ", result.Errors).TrimEnd('.'))
             : skipped > 0 ? Loc.Instance.Format(skipped == 1 ? "Result_UndoneSkippedOne" : "Result_UndoneSkipped", title, skipped)
             : Loc.Instance.Format("Result_Undone", title);
         return ToFinish(text, result.Restart, result.SignOut);

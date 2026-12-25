@@ -249,9 +249,13 @@ public class EngineTests
     {
         using var fx = new EngineFixture();
         var opts = new ApplyOptions { ExpertMode = true };
+        Assert.True(fx.Engine.LiftsRestorePointLimit);
         await fx.Engine.ApplyAsync(T("gpu.hags"), Facts(), opts);
         await fx.Engine.ApplyAsync(T("power.throttlingOff"), Facts(), opts);
 
+        // The next start makes a restore point again, but the limit is lifted by then: the confirmation does not say it twice.
+        var next = new TweakEngine(fx.Context, fx.Store, fx.RestorePoints, "test", 26300);
+        Assert.Equal((true, false), (next.RestorePointPending, next.LiftsRestorePointLimit));
         Assert.Equal(1, fx.RestorePoints.Created);
         Assert.Equal("0", Reg(fx, Hive.Machine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", "SystemRestorePointCreationFrequency").Data);
         Assert.NotNull(fx.Store.Get(TweakEngine.RestorePointFrequencyTweak));

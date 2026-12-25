@@ -179,18 +179,20 @@ public sealed class OverviewPageTests : IDisposable
     });
 
     /// <summary>
-    /// Who closes the introduction after an update sees the news at once. It said that pages had moved until the next scan,
-    /// and then showed the news, which say the same.
+    /// Whoever updates without ever having closed the introduction sees the news as well: they waited for a click on "Got it",
+    /// which nobody has to make. The note that pages moved stays away, since the news say the same.
     /// </summary>
     [Fact]
-    public void TheNewsFollowTheIntroduction() => SingleThread.Run(async () =>
+    public void TheNewsDoNotWaitForTheIntroduction() => SingleThread.Run(async () =>
     {
         Vm.RunningVersion = Newest;
         (_window.Settings.IntroSeen, _window.Settings.MovedPagesSeen) = (false, false);
         await Vm.ScanAsync();
-        Assert.Null(Vm.News);
+        Assert.NotNull(Vm.News);
         Vm.DismissIntroCommand.Execute(null);
         Assert.NotNull(Vm.News);
+        Assert.DoesNotContain(Vm.Banners, b => b.Text == Loc.Instance["Moved_Text"]);
+        Vm.DismissNewsCommand.Execute(null);
         Assert.DoesNotContain(Vm.Banners, b => b.Text == Loc.Instance["Moved_Text"]);
     });
 
@@ -645,11 +647,14 @@ public sealed class OverviewPageTests : IDisposable
     [Fact]
     public void ANewcomerGetsNoNews() => SingleThread.Run(async () =>
     {
-        _window.Settings.IntroSeen = false;
+        (_window.Settings.IntroSeen, _window.Settings.NewsSeenFor) = (false, CatalogData.Current.News.Versions[0].Version);
         Vm.RunningVersion = Newest;
         await Vm.ScanAsync();
         Assert.Null(Vm.News);
-        _window.Settings.IntroSeen = true;
+        // Somebody who came from an older version and never closed the introduction is no newcomer.
+        _window.Settings.NewsSeenFor = null;
+        await Vm.ScanAsync();
+        Assert.NotNull(Vm.News);
         Vm.RunningVersion = new Version(Newest.Major + 7, 0);
         await Vm.ScanAsync();
         Assert.Equal((null, false), (Vm.News, Vm.HasNews));

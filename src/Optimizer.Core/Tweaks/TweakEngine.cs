@@ -217,6 +217,9 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     /// <summary>The next change of this session first creates a restore point (when System Protection is on).</summary>
     public bool RestorePointPending => !_restorePointDone;
 
+    /// <summary>For it, that change also lifts Windows' limit of one restore point a day; not where Tunero lifted it before.</summary>
+    public bool LiftsRestorePointLimit => RestorePointPending && PeekBackup(RestorePointFrequencyTweak) is null;
+
     public ActionContext Context => ctx;
     public BackupStore Store => store;
 

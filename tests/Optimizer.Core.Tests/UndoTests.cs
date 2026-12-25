@@ -1,4 +1,7 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.Json;
+using Microsoft.Win32;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Tweaks;
@@ -24,6 +27,64 @@ public class UndoTests
     {
         Hive = Hive.Machine, Path = path, Name = name, Kind = kind, Value = JsonSerializer.SerializeToElement(value), RemoveKeyOnUndo = removeKeyOnUndo,
     };
+
+    /// <summary>
+    /// Windows' protection driver for user choices keeps administrators from deleting some keys (Policies\Microsoft\Dsh), also
+    /// one Tunero created. The value is gone, and an empty key does nothing: the undo is complete. Where the key itself is
+    /// the setting (the classic context menu), it is not.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnEmptyKeyThatWindowsKeepsLeavesTheUndoCompleteUnlessTheKeyIsTheSetting(bool keyMatters)
+    {
+        using var fx = new EngineFixture();
+        const string path = @"SOFTWARE\Test\Kept";
+        RegistryValue.Write(fx.Registry, Hive.Machine, @"SOFTWARE\Test", "Other", "dword", "1");
+        var t = Tweak("test.kept", Reg(path, "Off", 1, removeKeyOnUndo: keyMatters ? path : null));
+        Assert.Equal(ApplyOutcome.Applied, (await fx.Engine.ApplyAsync(t, Facts, Options)).Outcome);
+
+        using (DenyDelete(fx.Registry, path))
+        {
+            Assert.Equal(!keyMatters, fx.Engine.Revert(t).Success);
+            Assert.False(RegistryValue.Read(fx.Registry, Hive.Machine, path, "Off").Existed);
+            Assert.Equal(keyMatters, fx.Store.Exists(t.Id));
+        }
+        // Once the key can go, the change that was left on the Changes page is undone completely.
+        if (!keyMatters) return;
+        Assert.True(fx.Engine.Revert(t).Success);
+        Assert.DoesNotContain(path, fx.Registry.Keys().Select(k => k[(k.IndexOf('\\') + 1)..]));
+    }
+
+    private static DenyDeleteScope DenyDelete(IRegistryRoots roots, string path) => new(roots, path);
+
+    /// <summary>A key of the sandbox that its owner cannot delete until this is disposed.</summary>
+    private sealed class DenyDeleteScope : IDisposable
+    {
+        private readonly RegistryKey _key;
+        private readonly RegistryAccessRule _rule = new(WindowsIdentity.GetCurrent().User!, RegistryRights.Delete, AccessControlType.Deny);
+
+        public DenyDeleteScope(IRegistryRoots roots, string path)
+        {
+            string name;
+            using (var key = roots.Open(Hive.Machine, path, writable: false)) name = key!.Name[(key.Name.IndexOf('\\') + 1)..];
+            _key = Registry.CurrentUser.OpenSubKey(name, RegistryKeyPermissionCheck.ReadWriteSubTree, RegistryRights.ReadPermissions | RegistryRights.ChangePermissions)!;
+            Change(s => s.AddAccessRule(_rule));
+        }
+
+        public void Dispose()
+        {
+            Change(s => s.RemoveAccessRule(_rule));
+            _key.Dispose();
+        }
+
+        private void Change(Action<RegistrySecurity> change)
+        {
+            var security = _key.GetAccessControl(AccessControlSections.Access);
+            change(security);
+            _key.SetAccessControl(security);
+        }
+    }
 
     /// <summary>
     /// A newer catalog version asks for another value under the same target: the value the app wrote is still there, so

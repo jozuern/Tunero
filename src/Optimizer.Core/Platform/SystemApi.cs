@@ -556,15 +556,11 @@ public sealed class SystemProcessRunner : IProcessRunner
 /// <summary>
 /// Keyboard accessibility flags through SystemParametersInfo. The call works on the profile of the account the process
 /// runs as, so it is used only when that account is the signed-in session user (the usual UAC prompt); under
-/// over-the-shoulder elevation the flags count as unavailable and nothing is changed.
+/// over-the-shoulder elevation, and in a run without a desktop, the flags count as unavailable and nothing is changed.
 /// </summary>
 public sealed class SystemAccessibilitySettings(string? userSid) : IAccessibilitySettings
 {
-    private bool IsSessionUser()
-    {
-        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
-        return userSid is not null && string.Equals(identity.User?.Value, userSid, StringComparison.OrdinalIgnoreCase);
-    }
+    private bool IsSessionUser() => SystemParametersSettings.RunsAs(userSid);
 
     // Structure size in DWORDs: cbSize and dwFlags, FILTERKEYS adds wait, delay, repeat and bounce times.
     private static (uint Get, uint Set, int Dwords) Spi(AccessibilityFeature f) => f switch
@@ -615,9 +611,15 @@ public sealed partial class SystemParametersSettings(string? userSid) : ISystemP
 
     private bool IsSessionUser() => RunsAs(userSid);
 
-    /// <summary>This process runs as the account <paramref name="sid"/>: SystemParametersInfo works on the account of the caller.</summary>
-    internal static bool RunsAs(string? sid)
+    /// <summary>
+    /// This process runs as the account <paramref name="sid"/> and on a desktop: SystemParametersInfo works on the account of
+    /// the caller and on the values of its session. A session without a desktop (PowerShell remoting, SSH, a task that runs
+    /// whether the user is signed in or not) has values of its own: read there, a change in place would count as undone, and
+    /// written back they would replace what the user has set, such as Sticky Keys that are on.
+    /// </summary>
+    internal static bool RunsAs(string? sid, bool? desktop = null)
     {
+        if (!(desktop ?? Environment.UserInteractive)) return false;
         using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
         return sid is not null && string.Equals(identity.User?.Value, sid, StringComparison.OrdinalIgnoreCase);
     }

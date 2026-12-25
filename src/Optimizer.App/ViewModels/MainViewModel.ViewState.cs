@@ -539,8 +539,6 @@ public sealed partial class MainViewModel
     {
         _settings.IntroSeen = true;
         _settings.Save();
-        // They wait for the introduction, and the note on moved pages stays away while they show.
-        BuildNews();
         BuildBanners();
     }
 

@@ -162,6 +162,29 @@ public sealed class CommandLineReportTests : IDisposable
         Assert.DoesNotContain(_fx.Pc.Processes.Calls, c => c.Contains("Vendor.App", StringComparison.Ordinal));
     }
 
+    /// <summary>What Windows says ends with a period of its own; the sentence around it has one period.</summary>
+    [Fact]
+    public void AReasonWithAPeriodDoesNotEndInTwo()
+    {
+        var text = ChangeRunner.UndoneText("Widgets", new RevertResult(false, [], [new ChangeFailure("Access is denied.", Place: @"HKLM\SOFTWARE\Test")]));
+        Assert.Equal(Loc.Instance.Format("Result_UndoIncomplete", "Widgets", @"HKLM\SOFTWARE\Test: Access is denied"), text);
+    }
+
+    /// <summary>Without what it changes (here: no such service) nothing is applied, and the log does not say that the switch applied it.</summary>
+    [Fact]
+    public async Task WhatThisPcDoesNotHaveIsNotSaidToBeApplied()
+    {
+        var absent = new TweakDefinition
+        {
+            Id = "test.absent", Category = "test", Impact = Tweak(Mouse).Impact, Preview = true,
+            Actions = [new ServiceAction { Name = "TuneroTestNoSuchService", StartType = ServiceStart.Disabled }],
+        };
+        var report = new CliReport("--apply");
+        await Apply(Plan() with { Together = [], OneByOne = [absent], Apps = [] }, new CliAllow(true, true, true), report);
+        Assert.Contains(report.Items, i => i.Id == absent.Id && i.Result != "applied");
+        Assert.DoesNotContain(Loc.Instance.Format("Cli_AllowedBySwitch", ChangeRunner.TitleOf(absent, Loc.Instance.Language), "preview"), report.Lines);
+    }
+
     [Fact]
     public void TheStatusNamesStateOriginAndDefault()
     {

@@ -393,7 +393,8 @@ public static class CommandLineApply
             {
                 var result = await services.Session.ApplyAsync(t, facts, new ApplyOptions { ExpertMode = true, ContinueWithoutRestorePoint = withoutRestorePoint }, () => RestorePointChoice.Cancel);
                 if (result is null) return null;
-                report.Lines.Add(Loc.Instance.Format("Cli_AllowedBySwitch", ChangeRunner.TitleOf(t, lang), string.Join(", ", CliReport.NeedsOf(t))));
+                if (result.Outcome is ApplyOutcome.Applied or ApplyOutcome.AppliedIneffective)
+                    report.Lines.Add(Loc.Instance.Format("Cli_AllowedBySwitch", ChangeRunner.TitleOf(t, lang), string.Join(", ", CliReport.NeedsOf(t))));
                 report.Applied(t, result);
                 extra.Add(new BatchItemResult(t, result));
             }
