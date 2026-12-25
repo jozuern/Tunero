@@ -70,6 +70,9 @@ test('the page of a check leads with the problem it is there for', () => {
   const xmp = explainPage('en', 'A.xmp');
   assert.match(xmp.summary[0], /rated for .* but/);
   assert.ok(xmp.gaps && xmp.outcomes.some((x) => x.status === 'OK'));
+  // A title that only names the subject adds nothing to the page's own; one that says what is different stays.
+  assert.deepEqual(xmp.outcomes.filter((x) => x.title).map((x) => x.title), []);
+  assert.equal(explainPage('en', 'F31.memoryIntegrity').outcomes.find((x) => x.status === 'OK')?.title, 'Memory integrity is off');
   assert.match(explainPage('en', 'F20.vrr').summary[0], /supports variable refresh, but G-SYNC is off/);
 });
 

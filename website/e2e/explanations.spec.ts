@@ -41,7 +41,7 @@ test('no explanation page skips a level of headings, and each result of a check 
 });
 
 test('every check page says that its first sentence is what the scan reports', () => {
-  for (const [prefix, label] of [['', 'What the scan says when it finds this'], ['/de', 'Das meldet der Scan, wenn er es findet']] as const) {
+  for (const [prefix, label] of [['', 'What the scan says when it finds this'], ['/de', 'Das meldet der Scan, wenn er so etwas findet']] as const) {
     const paths = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/tunero\.dev([^<]+)<\/loc>/g)].map((m) => m[1]).filter((path) => path.startsWith(`${prefix}/checks/`) && path !== `${prefix}/checks/`);
     expect(paths.length).toBeGreaterThan(60);
     expect(paths.filter((path) => !readFileSync(`dist${path}index.html`, 'utf8').includes(label))).toEqual([]);

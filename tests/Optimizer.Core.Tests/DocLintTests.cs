@@ -223,7 +223,7 @@ public partial class DocLintTests(ITestOutputHelper output)
 
     /// <summary>
     /// Tracked-looking files of the repository: build output, .git, the folders that stay local (audits, notes, browser
-    /// snapshots, worktrees) and installed npm packages (node_modules, their own text) are skipped.
+    /// snapshots, logs of browser tests, worktrees) and installed npm packages (node_modules, their own text) are skipped.
     /// </summary>
     private static IEnumerable<string> RepositoryFiles(string pattern) =>
         Directory.EnumerateFiles(RepoPaths.Root, pattern, SearchOption.AllDirectories).Where(f =>
@@ -234,7 +234,7 @@ public partial class DocLintTests(ITestOutputHelper output)
                    && !relative.StartsWith(".claude/", StringComparison.Ordinal) && !relative.StartsWith(".superpowers/", StringComparison.Ordinal)
                    && !relative.StartsWith(".playwright-mcp/", StringComparison.Ordinal) && !relative.StartsWith("docs/superpowers/", StringComparison.Ordinal)
                    && !relative.StartsWith(".worktrees/", StringComparison.Ordinal)
-                   && !relative.StartsWith("artifacts/", StringComparison.Ordinal)
+                   && !relative.StartsWith("artifacts/", StringComparison.Ordinal) && !relative.StartsWith("website/test-results/", StringComparison.Ordinal)
                    && !relative.Equals("CLAUDE.md", StringComparison.Ordinal);
         });
 

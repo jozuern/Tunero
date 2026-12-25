@@ -249,6 +249,21 @@ public class StabilityReaderTests(ITestOutputHelper output)
         Assert.Equal(SystemChangeKind.WindowsUpdate, Assert.Single(StabilityReader.Changes([E("windowsupdate-19-windows"), E("windowsupdate-19-driver")], [], [], [], E("windowsupdate-19-driver").Time.AddHours(-1))).Kind);
     }
 
+    /// <summary>Windows Update's titles of drivers are for the update list: some hold the driver's date with a time of day.</summary>
+    [Theory]
+    [InlineData("Dell Inc. - Monitor - 1/27/2016 12:00:00 AM - 1.0.0.0", "Dell Inc., Monitor", "1.0.0.0")]
+    [InlineData("NVIDIA - Display - 32.0.15.7652", "NVIDIA, Display", "32.0.15.7652")]
+    [InlineData("Intel - net - 23.40.0.4", "Intel, net", "23.40.0.4")]
+    [InlineData("Advanced Micro Devices, Inc. - System - 10/12/2022 12:00:00 AM - 5.12.0.44", "Advanced Micro Devices, Inc., System", "5.12.0.44")]
+    [InlineData("Logitech Driver Update (2024.7.60.8851)", "Logitech Driver Update (2024.7.60.8851)", null)]
+    public void ADriverOfWindowsUpdateHasAReadableName(string title, string subject, string? version)
+    {
+        var update = E("windowsupdate-19-driver");
+        update = update with { Named = new Dictionary<string, string>(update.Named) { ["updateTitle"] = title } };
+        var change = Assert.Single(StabilityReader.Changes([update], [], [], [], null));
+        Assert.Equal((SystemChangeKind.DriverInstall, subject, version), (change.Kind, change.Subject, change.Code));
+    }
+
     /// <summary>NVIDIA's driver is missing in the device log: its service entry and the install date of the driver in use are one install.</summary>
     [Fact]
     public void AGraphicsDriverInstallCountsOnce()

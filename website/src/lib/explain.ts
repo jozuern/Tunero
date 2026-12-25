@@ -370,9 +370,13 @@ function build(lang: Lang, id: string): ExplainPage {
   const parts = sectionsOf(lang, id);
   const sections = parts.map((part) => ({ id: part.id, heading: part.heading, html: html(part.nodes, main) }));
 
+  const ownTitle = (result: Case) => linesFor(page.otherTitles, page, result).find((line) => line.startsWith('# '));
+  // What an unread result is called only names the subject, which the page does already.
+  const neutral = ownTitle({ status: 'Unknown', variant: 'default' });
   const other = found.slice(1).map((outcome): OtherOutcome => {
     const result = outcome.cases[0];
-    const title = linesFor(page.otherTitles, page, result).find((line) => line.startsWith('# '));
+    const own = ownTitle(result);
+    const title = own === neutral ? undefined : own;
     const details = parts.flatMap((part, i): ExplainSection[] => {
       // A result with nothing to do needs no steps.
       if (outcome.status === 'Ok' && (part.id === 'fix' || part.id === 'check')) return [];

@@ -414,7 +414,9 @@ public static partial class StabilityReader
             if (LoggedEvent.Clean(e.Text("updateTitle", 0)) is not { } title || RoutineUpdates.Any(kb => title.Contains(kb, StringComparison.OrdinalIgnoreCase))) continue;
             // The title is translated, the KB number in it is not. An update without one is a driver.
             var kbNumber = KbNumber().Match(title) is { Success: true } m ? m.Value.ToUpperInvariant() : null;
-            list.Add(new SystemChange(e.Time, kbNumber is null ? SystemChangeKind.DriverInstall : SystemChangeKind.WindowsUpdate, title, kbNumber));
+            list.Add(kbNumber is not null ? new SystemChange(e.Time, SystemChangeKind.WindowsUpdate, title, kbNumber)
+                : DriverTitle().Match(title) is { Success: true } d ? new SystemChange(e.Time, SystemChangeKind.DriverInstall, $"{d.Groups["maker"].Value}, {d.Groups["kind"].Value}", d.Groups["version"].Value)
+                : new SystemChange(e.Time, SystemChangeKind.DriverInstall, title));
         }
         var graphics = graphicsDrivers.Where(d => DateTime.UtcNow - d.Time <= TimeSpan.FromDays(Days)).ToList();
         foreach (var e in pnp)
@@ -436,6 +438,10 @@ public static partial class StabilityReader
     /// <summary>Whole names: AMD's chipset drivers start with "amd" too.</summary>
     [GeneratedRegex("^(nvlddmkm|amdkmdag|amdwddmg|amduw.+|igfx.*|igdkmd.*)$", RegexOptions.IgnoreCase)]
     private static partial Regex GraphicsService();
+
+    /// <summary>How Windows Update names a driver: "Dell Inc. - Monitor - 1/27/2016 12:00:00 AM - 1.0.0.0", often without the date.</summary>
+    [GeneratedRegex(@"^(?<maker>.+?) - (?<kind>.+?)(?: - \d{1,2}/\d{1,2}/\d{4} \d{1,2}:\d{2}:\d{2} [AP]M)? - (?<version>\d+(?:\.\d+)+)$")]
+    private static partial Regex DriverTitle();
 
     [GeneratedRegex(@"\bKB\d{6,8}\b", RegexOptions.IgnoreCase)]
     private static partial Regex KbNumber();

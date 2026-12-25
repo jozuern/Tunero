@@ -124,8 +124,8 @@ export const checkAbout: Record<string, [en: string, de: string]> = {
     'Misst, welche Programme im Hintergrund viel CPU-Zeit brauchen. Im Spiel fehlt diese Zeit, und das merkst du an Rucklern.',
   ],
   'F12.gamesOnHdd': [
-    'Finds games and OBS recordings on a hard disk. Games load slowly from there and can stutter when they stream data while you play.',
-    'Findet Spiele und OBS-Aufnahmen auf einer Festplatte. Von dort laden Spiele langsam und können ruckeln, wenn sie beim Spielen Daten nachladen.',
+    'Finds games on a hard disk, where they load slowly and can stutter while they stream data, and OBS recordings on an SMR disk, which gets slower during long writes.',
+    'Findet Spiele auf einer Festplatte, wo sie langsam laden und beim Nachladen ruckeln können, und OBS-Aufnahmen auf einer SMR-Festplatte, die bei langem Schreiben langsamer wird.',
   ],
   'F13.lowRam': [
     'Checks whether the PC has more than 8 GB of memory. If not, Windows often has to move data to the disk while you play, and games stutter.',
