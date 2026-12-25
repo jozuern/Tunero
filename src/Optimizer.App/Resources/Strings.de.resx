@@ -178,7 +178,7 @@
   <data name="Since_WindowsSettings" xml:space="preserve"><value>Einstellungen {0}</value></data>
   <data name="Since_WindowsApps" xml:space="preserve"><value>zurückgekehrte Apps {0}</value></data>
   <data name="Since_WindowsStartup" xml:space="preserve"><value>neue Autostart-Einträge {0}</value></data>
-  <data name="Since_WindowsKept" xml:space="preserve"><value>Deine Änderungen sind alle noch aktiv: {0}.</value></data>
+  <data name="Since_WindowsKept" xml:space="preserve"><value>Das Update hat keine deiner Änderungen zurückgesetzt. Aktiv: {0}.</value></data>
   <data name="Since_Dismiss" xml:space="preserve"><value>Diese Liste ausblenden</value></data>
   <data name="Scan_Idle" xml:space="preserve"><value>Bereit</value></data>
   <data name="Nav_Tweaks" xml:space="preserve"><value>Tweaks</value></data>
@@ -204,8 +204,8 @@
   <data name="Result_NothingToDo" xml:space="preserve"><value>Nichts zu ändern, die Einstellung ist bereits gesetzt.</value></data>
   <data name="Result_Failed" xml:space="preserve"><value>Nicht angewendet. Es wurde nichts halb geändert. Grund: {0}</value></data>
   <data name="Result_Undone" xml:space="preserve"><value>Rückgängig gemacht: {0}</value></data>
-  <data name="Result_UndoneSkipped" xml:space="preserve"><value>Rückgängig gemacht: {0}. Windows hatte {1} der Werte bereits geändert, sie bleiben wie sie sind.</value></data>
-  <data name="Result_UndoneSkippedOne" xml:space="preserve"><value>Rückgängig gemacht: {0}. Windows hatte einen der Werte bereits geändert, er bleibt, wie er ist.</value></data>
+  <data name="Result_UndoneSkipped" xml:space="preserve"><value>Rückgängig gemacht: {0}. {1} der Werte waren schon von dir, Windows oder einem anderen Programm geändert, sie bleiben, wie sie sind.</value></data>
+  <data name="Result_UndoneSkippedOne" xml:space="preserve"><value>Rückgängig gemacht: {0}. Einer der Werte war schon von dir, Windows oder einem anderen Programm geändert, er bleibt, wie er ist.</value></data>
   <data name="Result_UndoAll" xml:space="preserve"><value>Rückgängig gemachte Änderungen: {0}.</value></data>
   <data name="Changes_Title" xml:space="preserve"><value>Änderungen</value></data>
   <data name="Changes_Hint" xml:space="preserve"><value>Jede Einstellung, die Tunero geändert hat, mit den Originalwerten, die Rückgängig wiederherstellt.</value></data>
@@ -357,7 +357,7 @@
   <data name="Past_NotApplied" xml:space="preserve"><value>Nicht angewendet: {0}</value></data>
   <data name="Past_Undone" xml:space="preserve"><value>Rückgängig gemacht: {0}</value></data>
   <data name="Past_NotUndone" xml:space="preserve"><value>Nicht rückgängig gemacht: {0}</value></data>
-  <data name="Past_Reapplied" xml:space="preserve"><value>Erneut angewendet, nachdem Windows es zurückgesetzt hatte: {0}</value></data>
+  <data name="Past_Reapplied" xml:space="preserve"><value>Erneut angewendet: {0}</value></data>
   <data name="Past_NotReapplied" xml:space="preserve"><value>Nicht erneut angewendet: {0}</value></data>
   <data name="Past_Cleaned" xml:space="preserve"><value>Bereinigt: {0}</value></data>
   <data name="Past_CleanedBytes" xml:space="preserve"><value>Bereinigt, {0} frei geworden: {1}</value></data>
@@ -403,7 +403,7 @@
   <data name="Rp_FailedTitle" xml:space="preserve"><value>Kein Wiederherstellungspunkt</value></data>
   <data name="Rp_FailedText" xml:space="preserve"><value>Windows hat diesmal keinen Wiederherstellungspunkt erstellt, obwohl der Computerschutz an ist. Die eigene Sicherung von Tunero stellt trotzdem jeden geänderten Wert wieder her. Ohne Wiederherstellungspunkt fortfahren?</value></data>
   <data name="UndoAll_Title" xml:space="preserve"><value>Alle Änderungen rückgängig machen?</value></data>
-  <data name="UndoAll_Text" xml:space="preserve"><value>Jede Änderung unten geht auf ihren Originalwert zurück. Werte, die Windows seitdem geändert hat, bleiben, wie sie sind.</value></data>
+  <data name="UndoAll_Text" xml:space="preserve"><value>Jede Änderung unten geht auf ihren Originalwert zurück. Werte, die seitdem geändert wurden, bleiben, wie sie sind.</value></data>
   <data name="Busy" xml:space="preserve"><value>Wird ausgeführt</value></data>
   <data name="Banner_AdminToApply" xml:space="preserve"><value>Änderungen brauchen Administratorrechte. Starte Tunero als Administrator, um sie anzuwenden oder rückgängig zu machen.</value></data>
   <data name="Nav_Games" xml:space="preserve">
@@ -1941,10 +1941,18 @@ Es wird nichts geändert. Tunero muss offen bleiben, und eine Aufnahme braucht A
   <data name="Drift_BannerUpdate" xml:space="preserve">
     <value>Nach dem Windows-Update auf {0} sind diese Änderungen nicht mehr aktiv: {1}.</value>
   </data>
+  <data name="Drift_BannerUpdateOne" xml:space="preserve"><value>Nach dem Windows-Update auf {0} ist diese Änderung nicht mehr aktiv: {1}.</value></data>
+  <data name="Drift_BannerMixed" xml:space="preserve"><value>Diese Änderungen sind nicht mehr aktiv. Nach dem Windows-Update auf {0}: {1}. Von dir, Windows oder einem anderen Programm geändert: {2}.</value></data>
   <data name="Drift_BannerOther" xml:space="preserve">
-    <value>Diese Änderungen sind nicht mehr aktiv, weil Windows oder ein anderes Programm sie zurückgesetzt hat: {0}.</value>
+    <value>Diese Änderungen sind nicht mehr aktiv. Von dir, Windows oder einem anderen Programm geändert: {0}.</value>
   </data>
-  <data name="Drift_BannerSetBack" xml:space="preserve"><value>Windows wurde auf eine frühere Version zurückgesetzt ({0}). Diese Änderungen sind nicht mehr aktiv, und Tunero lässt das so: {1}. Auf der Seite Änderungen kannst du jede erneut anwenden oder rückgängig machen.</value></data>
+  <data name="Drift_BannerOtherOne" xml:space="preserve"><value>Diese Änderung ist nicht mehr aktiv. Von dir, Windows oder einem anderen Programm geändert: {0}.</value></data>
+  <data name="Drift_BannerSetBack" xml:space="preserve"><value>Windows wurde auf eine frühere Version zurückgesetzt ({0}). Diese Änderungen sind nicht mehr aktiv: {1}.</value></data>
+  <data name="Drift_BannerSetBackOne" xml:space="preserve"><value>Windows wurde auf eine frühere Version zurückgesetzt ({0}). Diese Änderung ist nicht mehr aktiv: {1}.</value></data>
+  <data name="Drift_Choose" xml:space="preserve"><value>Einzeln entscheiden</value></data>
+  <data name="Drift_Leave" xml:space="preserve"><value>Alle so lassen</value></data>
+  <data name="Drift_LeaveOne" xml:space="preserve"><value>So lassen</value></data>
+  <data name="Drift_LeaveName" xml:space="preserve"><value>{0} so lassen</value></data>
   <data name="Drift_ShowChanges" xml:space="preserve"><value>Änderungen öffnen</value></data>
   <data name="Drift_More" xml:space="preserve">
     <value>und {0} weitere</value>
@@ -1952,21 +1960,25 @@ Es wird nichts geändert. Tunero muss offen bleiben, und eine Aufnahme braucht A
   <data name="Drift_ApplyAgain" xml:space="preserve">
     <value>Erneut anwenden</value>
   </data>
-  <data name="Drift_ConfirmIntro" xml:space="preserve">
-    <value>Diese Änderungen wurden zurückgesetzt, seit Tunero sie angewendet hat. Die Originalwerte von vor der ersten Änderung bleiben gespeichert, Rückgängig stellt sie weiterhin her.</value>
-  </data>
-  <data name="Drift_Individually" xml:space="preserve">
-    <value>Hier nicht erneut angewendet, weil jede eine eigene Bestätigung braucht: {0}. Wende sie einzeln auf der Seite Änderungen an.</value>
-  </data>
+  <data name="Drift_ChooseTitle" xml:space="preserve"><value>Nicht mehr aktive Änderungen</value></data>
+  <data name="Drift_ChooseIntro" xml:space="preserve"><value>Die angehakten Änderungen wendet Tunero erneut an. Die anderen bleiben, wie sie sind, und Tunero erwähnt sie nicht mehr. Du findest sie auf der Seite Änderungen.</value></data>
+  <data name="Drift_ChooseFooter" xml:space="preserve"><value>Die Originalwerte von vor der ersten Änderung bleiben gespeichert, Rückgängig stellt sie weiterhin her.</value></data>
+  <data name="Drift_ChooseAll" xml:space="preserve"><value>Alle auswählen</value></data>
+  <data name="Drift_ChooseApply" xml:space="preserve"><value>{0} erneut anwenden</value></data>
+  <data name="Drift_ChooseApplyOne" xml:space="preserve"><value>1 erneut anwenden</value></data>
+  <data name="Drift_ChooseNone" xml:space="preserve"><value>Alle so lassen</value></data>
+  <data name="Drift_OwnConfirmation" xml:space="preserve"><value>Danach mit eigener Bestätigung</value></data>
+  <data name="Drift_Left" xml:space="preserve"><value>{0} Änderungen bleiben, wie sie sind. Tunero erwähnt sie nicht mehr. Du findest sie auf der Seite Änderungen.</value></data>
+  <data name="Drift_LeftOne" xml:space="preserve"><value>Bleibt so: {0}. Tunero erwähnt diese Änderung nicht mehr. Du findest sie auf der Seite Änderungen.</value></data>
   <data name="Drift_ResetUpdate" xml:space="preserve">
     <value>Nach dem Windows-Update von {0} auf {1} zurückgesetzt</value>
   </data>
   <data name="Drift_ResetSetBack" xml:space="preserve"><value>Nicht mehr aktiv, seit Windows auf {0} zurückgesetzt wurde (vorher: {1})</value></data>
   <data name="Drift_ResetOther" xml:space="preserve">
-    <value>Von Windows oder einem anderen Programm zurückgesetzt</value>
+    <value>Von dir, Windows oder einem anderen Programm geändert</value>
   </data>
   <data name="WinUpdated_AllGood" xml:space="preserve">
-    <value>Windows wurde von {0} auf {1} aktualisiert. Jede Änderung von Tunero ist weiterhin aktiv. Änderungen: {2}.</value>
+    <value>Windows wurde von {0} auf {1} aktualisiert. Das Update hat keine Änderung von Tunero zurückgesetzt. Aktive Änderungen: {2}.</value>
   </data>
   <data name="Reapplied_Many" xml:space="preserve"><value>Windows wurde auf {0} aktualisiert. Das Update hatte {1} Änderungen zurückgesetzt, und Tunero hat sie {2} erneut angewendet: {3}.</value></data>
   <data name="Reapplied_One" xml:space="preserve"><value>Windows wurde auf {0} aktualisiert. Das Update hatte eine Änderung zurückgesetzt, und Tunero hat sie {1} erneut angewendet: {2}.</value></data>
@@ -2904,7 +2916,7 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Cli_FileUnwritable" xml:space="preserve"><value>{0} lässt sich nicht schreiben: {1}</value></data>
   <data name="Cli_Exported" xml:space="preserve"><value>Nach {1} exportierte Änderungen: {0}. Weggelassen, weil sie nur zu diesem PC gehören: {2}.</value></data>
   <data name="Cli_UndoSummary" xml:space="preserve"><value>Rückgängig gemacht: {0}. Nicht vollständig rückgängig gemacht: {1}.</value></data>
-  <data name="Cli_NothingReset" xml:space="preserve"><value>Nichts wurde zurückgesetzt: Keine Änderung muss erneut angewendet werden.</value></data>
+  <data name="Cli_NothingReset" xml:space="preserve"><value>Es gibt nichts, was erneut angewendet werden muss.</value></data>
   <data name="Cli_ReapplySummary" xml:space="preserve"><value>Erneut angewendet: {0}. Fehlgeschlagen: {1}.</value></data>
   <data name="Cli_AccountNotSignedIn" xml:space="preserve"><value>Das Konto, für das Tunero gestartet wurde, ist nicht angemeldet. Es wurde nichts erneut angewendet.</value></data>
   <data name="Cli_UnknownSection" xml:space="preserve"><value>--include kennt "{0}" nicht, darum wurde nichts exportiert. Teile: {1}</value></data>

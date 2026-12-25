@@ -13,7 +13,7 @@ Undo returns Windows to the state before the change, which is the safe choice fo
 Tweaks are removed when the evidence does not support them: no measurable effect, settings Microsoft does not document, or a cost that outweighs the gain. The list of removed tweaks and the reasons is in docs/not-included.md in the project repository [1].
 
 ## Trade-offs & risks
-None from undoing it. Values that Windows has changed since are left alone.
+None from undoing it. Values that have been changed since are left alone.
 
 ## When not to use it
 Keep the change only if you know you want it; the app no longer checks whether it is still in place.

@@ -138,7 +138,8 @@ public sealed class ProfileTweak
 /// <param name="Flagged">On, works against the profile, and is a real change on this PC (shown as a warning).</param>
 /// <param name="Ignored">
 /// The user ignores what the app says about it (a recommendation that does not fit how this PC is used): it is neither
-/// recommended nor flagged, in any profile, and can still be turned on or off by hand.
+/// recommended nor flagged, in any profile, and can still be turned on or off by hand. So is a recommended change somebody
+/// turned back that the user leaves as it is (<see cref="TweakStatus.LeftAsIs"/>).
 /// </param>
 public sealed record ProfiledTweak(TweakStatus Status, int Impact, bool Relevant, bool Recommended, string? ReasonKey, bool Flagged = false, bool Ignored = false)
 {
@@ -175,6 +176,7 @@ public static class ProfileView
         var flagged = impact < 0 && s.IsOn && (entry?.OnlyIfChanged != true || s.HasBackup);
         // Edge would ignore it in this user's profile: nothing to recommend, though it can still be turned on.
         if (s.IgnoredByEdge) recommended = false;
+        isIgnored |= s.LeftAsIs && recommended;
         return new ProfiledTweak(s, impact, true, recommended && !isIgnored, reason, flagged && !isIgnored, isIgnored);
     }
 

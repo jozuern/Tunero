@@ -21,7 +21,7 @@ public sealed class BackupEntry
     /// <summary>The true original: written once, at the first apply (first-original rule).</summary>
     public required StoredValue Original { get; init; }
 
-    /// <summary>The value after our last apply. Undo skips targets whose value no longer matches (Windows reset it).</summary>
+    /// <summary>The value after our last apply. Undo skips targets whose value no longer matches (it was changed since).</summary>
     public StoredValue? Applied { get; set; }
 
     /// <summary>
@@ -70,6 +70,12 @@ public sealed class TweakBackup
     /// that the user turned back, is not an update's doing because an update follows.
     /// </summary>
     public string? GoneOnVersion { get; set; }
+
+    /// <summary>
+    /// When the user decided to leave the change as it is after somebody turned it back: Tunero then neither mentions it nor
+    /// applies it again by itself. Null before that, and again once the change is applied or a scan finds it in place.
+    /// </summary>
+    public DateTimeOffset? LeftAt { get; set; }
 
     /// <summary>
     /// The run that made the change (<see cref="History.HistoryRecorder.RunId"/>): changes applied together share it. Null
@@ -283,6 +289,9 @@ public sealed class BackupStore
     public string DamagedFile(string tweakId) => FileFor(tweakId) + DamagedSuffix;
 
     public IReadOnlyList<TweakBackup> All() => ReadAll().Own;
+
+    /// <summary>The changes that count as made on this PC: without the ones the user leaves turned back, whose originals stay here for Undo.</summary>
+    public IReadOnlyList<TweakBackup> Active() => All().Where(b => b.LeftAt is null).ToList();
 
     /// <summary>
     /// One read of every backup file: this account's backups (newest first), the tweaks whose backup in the shared

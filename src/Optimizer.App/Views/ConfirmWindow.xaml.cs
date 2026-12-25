@@ -55,17 +55,7 @@ public partial class ConfirmWindow : FluentWindow
         ItemNames.ItemsSource = request.Items;
         ItemsHeader.Text = Loc.Instance.Format("Confirm_ItemsHeader", request.Items.Count);
         ItemsPanel.Visibility = request.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        // A value that already is what the change writes says so instead of repeating the number, and goes below the real
-        // changes: "0" under Now and New read like a change. A setting the change takes along shows its value on both sides:
-        // that it stays is what the line is for.
-        var rows = request.Changes
-            .Select(c => c.Kept
-                ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), true, Kept: true)
-                : IsUnchanged(c)
-                ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Loc.Instance["Confirm_AlreadySet"], true)
-                : new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), false))
-            .OrderBy(r => r.Unchanged)
-            .ToList();
+        var rows = RowsOf(request.Changes);
         ChangeList.ItemsSource = rows;
         if (ListsChoicesOnly(request))
         {
@@ -105,8 +95,55 @@ public partial class ConfirmWindow : FluentWindow
             CancelButton.IsDefault = true;
             FooterText.Text = request.Footer ?? "";
         }
-        Loaded += (_, _) => StartButton.Focus();
+        if (request.Choices is { } choices) ShowChoices(choices);
+        else Loaded += (_, _) => StartButton.Focus();
     }
+
+    /// <summary>A change to decide about and its values, as the table shows them.</summary>
+    private sealed record ChoiceRow(ViewModels.ResetRow Choice, IReadOnlyList<Row> Values)
+    {
+        // What screen readers announce for this item in a list.
+        public override string ToString() => Choice.Title;
+    }
+
+    /// <summary>
+    /// The check boxes in place of the names and the table. Nothing is decided by Enter alone: the focus starts on the first
+    /// check box, and the button says what the ticks come to.
+    /// </summary>
+    private void ShowChoices(ViewModels.ResetChecklist choices)
+    {
+        ChoicesPanel.DataContext = choices;
+        ChoicesPanel.Visibility = Visibility.Visible;
+        ChoiceList.ItemsSource = choices.Rows.Select(r => new ChoiceRow(r, RowsOf(r.Values))).ToList();
+        ChangesHeader.Visibility = ChangesSeparator.Visibility = ColumnHeader.Visibility = Visibility.Collapsed;
+        ShowChangesButton.Content = Loc.Instance.Format("Confirm_ShowChanges", choices.Rows.Sum(r => r.Values.Count));
+        ShowChoiceValues(TechnicalDetailsShown());
+        ApplyButton.IsDefault = false;
+        ApplyButton.SetBinding(ContentProperty, new System.Windows.Data.Binding(nameof(choices.Primary)) { Source = choices, Mode = System.Windows.Data.BindingMode.OneWay });
+        Loaded += (_, _) => FocusFirstChoice();
+    }
+
+    private void ShowChoiceValues(bool shown)
+    {
+        ChoiceList.Tag = ChoiceHeader.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+        ShowChangesButton.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void FocusFirstChoice() => ChoicesPanel.MoveFocus(new System.Windows.Input.TraversalRequest(System.Windows.Input.FocusNavigationDirection.First));
+
+    /// <summary>
+    /// The lines of the table. A value that already is what the change writes says so instead of repeating the number, and goes
+    /// below the real changes: "0" under Now and New read like a change. A setting the change takes along shows its value on
+    /// both sides: that it stays is what the line is for.
+    /// </summary>
+    private static List<Row> RowsOf(IEnumerable<ChangeLine> changes) => changes
+        .Select(c => c.Kept
+            ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), true, Kept: true)
+            : IsUnchanged(c)
+            ? new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Loc.Instance["Confirm_AlreadySet"], true)
+            : new Row(ChangeRunner.ShortTarget(c), Show(c.Before), Show(c.After), false))
+        .OrderBy(r => r.Unchanged)
+        .ToList();
 
     /// <summary>The button with the focus when the dialog opens: the one Enter presses, Cancel where nothing takes Enter.</summary>
     private Wpf.Ui.Controls.Button StartButton => ApplyButton.IsDefault && ApplyButton.IsEnabled ? ApplyButton : CancelButton;
@@ -166,6 +203,13 @@ public partial class ConfirmWindow : FluentWindow
 
     private void ShowChanges_Click(object sender, RoutedEventArgs e)
     {
+        if (ChoicesPanel.IsVisible)
+        {
+            ShowChoiceValues(true);
+            DialogFit.ToWorkArea(this);
+            FocusFirstChoice();
+            return;
+        }
         ShowChanges(true, 0);
         // The window grew downward with the table: back up from under the taskbar.
         DialogFit.ToWorkArea(this);

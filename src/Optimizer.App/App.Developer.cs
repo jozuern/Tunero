@@ -53,7 +53,7 @@ public partial class App
         // The details at the steps, as the row's "Show steps" opens them.
         if (args.Has("--steps") && vm.SelectedItem is FindingItemViewModel result) vm.ShowSteps(result);
         if (args.Value("--symptom") is { } symptom) vm.ShowSymptom(symptom);
-        if (args.Value("--preview-drift") is { } drift) vm.PreviewDrift(setBack: drift == "setback");
+        if (args.Value("--preview-drift") is { } drift) vm.PreviewDrift(drift);
         if (args.Value("--overview-demo") is { } overview) vm.PreviewOverview(overview);
         if (Enum.TryParse<CheckResult>(args.Value("--results"), ignoreCase: true, out var only)) vm.ShownResult = only;
         if (args.Value("--changes-demo") is { } changes) vm.PreviewChanges(changes);
@@ -325,6 +325,25 @@ public partial class App
                 SaveScreenshot(dlg, name == "sample" ? importShot : $"{System.IO.Path.ChangeExtension(importShot, null)}-{name}.png");
                 dlg.Close();
             }
+        }
+
+        // Developer aid: with --preview-drift, the list where each change that is no longer in place has its check box.
+        if (args.Value("--drift-shot") is { } driftShot)
+        {
+            var dlg = new ConfirmWindow(await vm.ResetRequestAsync()) { Owner = window };
+            KeepOffScreen(dlg);
+            dlg.Show();
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            await Task.Delay(400);
+            SaveScreenshot(dlg, driftShot);
+            if (dlg.ShowChangesButton.IsVisible)
+            {
+                dlg.ShowChangesButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                SaveScreenshot(dlg, System.IO.Path.ChangeExtension(driftShot, null) + "-values.png");
+            }
+            if (args.Value("--tab-order") is { } driftTabs) WriteTabOrder(dlg, System.IO.Path.ChangeExtension(driftTabs, null) + "-list.txt");
+            dlg.Close();
         }
 
         // Developer aid: render the Licenses window (Settings > About).

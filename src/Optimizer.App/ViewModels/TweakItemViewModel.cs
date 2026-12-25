@@ -30,10 +30,12 @@ public sealed class TweakItemViewModel : InspectorItem
         Title = t.Subject is { Length: > 0 } s ? subjectAsTitle ? SubjectTitle(t, s) : $"{title}: {ChangeRunner.SubjectText(s, lang)}" : title;
         Summary = subjectAsTitle && t.Subject is { Length: > 0 } ? "" : page?.Section(DocHeadings.Summary(page.Language))?.Body ?? "";
 
-        StatusText = labels.Get(lang, $"state.{status.State}");
+        // Turned back and left that way by the user: said, but nothing to look into.
+        StatusText = labels.Get(lang, status.LeftAsIs ? "state.LeftAsIs" : $"state.{status.State}");
         Status = status.State switch
         {
             TweakState.Applied or TweakState.PendingRestart => "Ok",
+            TweakState.RevertedByWindows when status.LeftAsIs => "Neutral",
             TweakState.Partial or TweakState.RevertedByWindows or TweakState.AppliedIneffective => "Problem",
             TweakState.Unsupported or TweakState.NotApplicable => "Unsupported",
             _ => "Neutral",
@@ -94,7 +96,7 @@ public sealed class TweakItemViewModel : InspectorItem
         SwitchTip = IsSetOutside ? Loc.Instance[partial ? "Tweak_PartlyOnTip" : OffersWindowsDefault ? "Tweak_AlreadyOnTipDefault"
             : status.DiffersFromDefault == false ? "Tweak_AlreadyOnTipIsDefault" : "Tweak_AlreadyOnTip"] : LockedTip(status, lang);
         // On and off are what the switch shows, and the words in its place say the rest (their tooltip explains them): the
-        // row's line names a state only when it is something else (partly applied, reset by Windows).
+        // row's line names a state only when it is something else (partly applied, no longer in place).
         var stateShown = IsSetOutside || IsLocked || status.State is TweakState.NotApplied or TweakState.Applied;
         CompactMeta = stateShown ? "" : StatusText;
         // The badges are drawn as tags next to the title, and the impact as the rating mark beside the switch: neither is
@@ -234,7 +236,7 @@ public sealed class TweakItemViewModel : InspectorItem
     };
 
     /// <summary>
-    /// What the row's button does. Reset by Windows, and a change of this app that is only partly in place (a newer version
+    /// What the row's button does. A change no longer in place, and one of this app that is only partly in place (a newer version
     /// sets one more value, an adapter was added since), come first: such a tweak has a backup, but the button applies it
     /// again (as its label says) and adds what is missing. Undo stays available on the row's switch and the Changes page.
     /// </summary>

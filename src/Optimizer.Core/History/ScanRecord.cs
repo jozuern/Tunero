@@ -36,7 +36,7 @@ public sealed partial record ScanRecord : HistoryRecord
 
     /// <param name="findings">Every result of the scan, as the checks gave it: the profile and the ignored results do not change the record.</param>
     /// <param name="score">The readiness score for <paramref name="usage"/>.</param>
-    /// <param name="activeChanges">The ids of the changes Tunero made that are not undone.</param>
+    /// <param name="activeChanges">The ids of the changes Tunero made that are not undone, without the ones the user leaves turned back.</param>
     /// <param name="startupEntries">The programs that start at sign-in (<see cref="HardwareExtras.StartupPrograms"/>); null when they were not read.</param>
     public static ScanRecord From(HardwareProfile profile, IReadOnlyList<Finding> findings, UsageProfile usage, int score,
         IEnumerable<string> activeChanges, IReadOnlyList<string>? startupEntries) => new()

@@ -50,7 +50,7 @@ public sealed record TweakTagMode(bool Hides, string Text)
 /// </summary>
 public sealed partial class MainViewModel
 {
-    internal static readonly string[] StateFilters = ["notApplied", "byApp", "outside", "partly"];
+    internal static readonly string[] StateFilters = ["notApplied", "byApp", "gone", "outside", "partly"];
     internal static readonly string[] TagFilters = ["restart", "signOut", "preview", "undocumented", "moderate", "capture", "audio", "overlay", "usb"];
 
     private IReadOnlyList<TweakFilterOption>? _tweakFilters;
@@ -144,6 +144,7 @@ public sealed partial class MainViewModel
         {
             "notApplied" => s.State == TweakState.NotApplied,
             "byApp" => s.HasBackup,
+            "gone" => s.State == TweakState.RevertedByWindows,
             "outside" => IsSetOutside(s) && s.State != TweakState.Partial,
             "partly" => s.State == TweakState.Partial,
             "restart" => t.Restart,
@@ -167,6 +168,7 @@ public sealed partial class MainViewModel
     {
         "notApplied" => Loc.Instance["Tweak_SwitchOff"],
         "byApp" => Loc.Instance["TweakView_Changed"],
+        "gone" => Labels.Current.Get(lang, "state.RevertedByWindows"),
         "outside" => Loc.Instance["Tweak_AlreadyOnShort"],
         "partly" => Labels.Current.Get(lang, "state.Partial"),
         "restart" => Labels.Current.Get(lang, "badge.restart"),

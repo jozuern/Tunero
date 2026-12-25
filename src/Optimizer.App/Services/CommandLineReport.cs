@@ -34,6 +34,9 @@ internal sealed record CliItem(string Part, string Id, string Title, string Resu
     /// <summary>--status: Tunero made the change and can undo it.</summary>
     public bool? ByTunero { get; init; }
 
+    /// <summary>--status: a change of Tunero that was turned back and that the user leaves that way (true, or not written).</summary>
+    public bool? Left { get; init; }
+
     /// <summary>--status: whether what the change sets reads as Windows ships it: same, different, unknown.</summary>
     public string? WindowsDefault { get; init; }
 
@@ -120,8 +123,8 @@ internal sealed class CliReport(string command)
     {
         var lang = Loc.Instance.Language;
         var title = ChangeRunner.TitleOf(s.Tweak, lang);
-        Lines.Add(Loc.Instance.Format("Cli_StatusLine", Labels.Current.Get(lang, $"state.{s.State}"), title, s.Tweak.Id));
-        Items.Add(new CliItem("change", s.Tweak.Id, title, Word(s.State)) { ByTunero = s.HasBackup, WindowsDefault = Word(match) });
+        Lines.Add(Loc.Instance.Format("Cli_StatusLine", Labels.Current.Get(lang, s.LeftAsIs ? "state.LeftAsIs" : $"state.{s.State}"), title, s.Tweak.Id));
+        Items.Add(new CliItem("change", s.Tweak.Id, title, Word(s.State)) { ByTunero = s.HasBackup, Left = s.LeftAsIs ? true : null, WindowsDefault = Word(match) });
     }
 }
 

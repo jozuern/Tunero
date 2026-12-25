@@ -127,27 +127,31 @@
                 <ui:HyperlinkButton Content="{l:Tr Profile_UseSuggested}" Command="{Binding UseSuggestedProfileCommand}" Padding="8,0" Margin="4,0,0,0" />
             </StackPanel>
 
-            <v:ItemList ItemsSource="{Binding Banners}">
+            <v:ItemList x:Name="BannerList" ItemsSource="{Binding Banners}">
                 <v:ItemList.ItemTemplate>
                     <DataTemplate>
                         <!-- The WPF-UI InfoBar has no content slot and a fixed padding: it draws the bar and icon, the message
-                             and the optional action button are laid over it in two columns so the text never runs under the button. -->
+                             and the optional buttons are laid over it in columns of their own, so the text never runs under them. -->
                         <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <ui:InfoBar Grid.ColumnSpan="2" Title="" Message="" Severity="{Binding Severity}" IsOpen="True" IsClosable="False" VerticalAlignment="Stretch" />
+                            <ui:InfoBar Grid.ColumnSpan="3" Title="" Message="" Severity="{Binding Severity}" IsOpen="True" IsClosable="False" VerticalAlignment="Stretch" />
                             <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" VerticalAlignment="Center" Margin="46,12,16,12"
                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             <!-- The banner's sentence goes with the button: Tab skips the text, and "Got it" alone says nothing -->
-                            <ui:Button Grid.Column="1" Content="{Binding ActionText}" Command="{Binding Action}" AutomationProperties.HelpText="{Binding Text}"
-                                       VerticalAlignment="Center" Margin="0,8,16,8"
+                            <ui:Button Grid.Column="1" Content="{Binding ActionText}" Command="{Binding Action}" CommandParameter="{Binding ActionParameter}" AutomationProperties.HelpText="{Binding Text}"
+                                       AutomationProperties.AutomationId="Action" VerticalAlignment="Center" Margin="0,8,16,8"
                                        Visibility="{Binding ActionText, Converter={StaticResource NullToVisibility}}">
                                 <ui:Button.Icon>
                                     <ui:SymbolIcon Symbol="{Binding ActionIcon}" />
                                 </ui:Button.Icon>
                             </ui:Button>
+                            <ui:Button Grid.Column="2" Content="{Binding SecondText}" Command="{Binding Second}" CommandParameter="{Binding SecondParameter}" AutomationProperties.HelpText="{Binding Text}"
+                                       AutomationProperties.AutomationId="Second" VerticalAlignment="Center" Margin="-8,8,16,8"
+                                       Visibility="{Binding SecondText, Converter={StaticResource NullToVisibility}}" />
                         </Grid>
                     </DataTemplate>
                 </v:ItemList.ItemTemplate>

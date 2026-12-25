@@ -295,6 +295,12 @@ public sealed record ConfirmRequest(
     /// <summary>The changes by name (a batch): read first, above the exact values.</summary>
     public IReadOnlyList<string> Items { get; init; } = [];
 
+    /// <summary>
+    /// Changes to decide about one by one, each with a check box and its own values, in place of <see cref="Items"/> and
+    /// <see cref="Changes"/>: the ticks stand in the list when the dialog closes, and the main button says what they come to.
+    /// </summary>
+    public ViewModels.ResetChecklist? Choices { get; init; }
+
     /// <summary>Only to read (the values a change saved, from the Changes page): no Apply, one Close button.</summary>
     public bool ViewOnly { get; init; }
 }

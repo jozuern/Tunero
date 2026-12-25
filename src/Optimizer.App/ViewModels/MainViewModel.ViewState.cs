@@ -747,22 +747,23 @@ public sealed partial class MainViewModel
             if (t is not null) ChangeLogText.Remember(t);
             var state = _state.TweakStates.Concat(_state.DeviceStates).FirstOrDefault(s => s.Tweak.Id == b.TweakId)?.State
                 ?? (_otherChangeStates.TryGetValue(b.TweakId, out var other) ? other : null);
-            var drift = _state.Drift.FirstOrDefault(d => d.Tweak.Id == b.TweakId);
-            if (drift is not null) state = TweakState.RevertedByWindows;
+            var gone = _state.Left.Concat(_state.Drift).FirstOrDefault(d => d.Tweak.Id == b.TweakId);
+            if (gone is not null) state = TweakState.RevertedByWindows;
+            var left = gone is { LeftAsIs: true };
             var off = paused.Contains(b.TweakId);
-            if (_changesDemo) state = TweakState.Applied;
+            if (_changesDemo && gone is null) state = TweakState.Applied;
             records.Add(new ChangeRecordItem(
                 b.TweakId,
                 title,
                 DateText.DateAndClock(b.LastApplied.LocalDateTime),
                 b.Entries.Count == 1 ? Loc.Instance["Changes_EntriesOne"] : Loc.Instance.Format("Changes_Entries", b.Entries.Count),
-                // Windows did not reset it when the user set Windows back: the row says so in its own line.
                 off ? Loc.Instance["Culprit_OffForTest"]
-                    : state is null ? "" : Labels.Current.Get(lang, drift is { WindowsSetBack: true } ? "state.NotApplied" : $"state.{state}"),
-                off || state is TweakState.NotApplied ? "Neutral" : state is TweakState.RevertedByWindows ? "Problem" : "Ok",
+                    : state is null ? "" : Labels.Current.Get(lang, left ? "state.LeftAsIs" : $"state.{state}"),
+                off || left || state is TweakState.NotApplied ? "Neutral" : state is TweakState.RevertedByWindows ? "Problem" : "Ok",
                 t is not null && !off)
             {
-                ResetText = drift is null || off ? null : DriftReason(drift),
+                ResetText = gone is null || left || off ? null : ResetChecklist.Reason(gone),
+                IsLeft = left && !off,
                 Tweak = t, Time = b.LastApplied.LocalDateTime, RunId = b.RunId,
             });
         }
@@ -819,16 +820,30 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// Developer aid for screenshots: shows the drift banner for three catalog tweaks without touching anything, as after an
-    /// update or (<paramref name="setBack"/>) after Windows was set back.
+    /// Developer aid for screenshots: shows the info bar about changes that are no longer in place, without touching anything.
+    /// <paramref name="kind"/> one: a single change somebody turned back; setback: three after Windows was set back; anything
+    /// else: two an update reset and four others, with one that has a confirmation of its own.
     /// </summary>
-    public void PreviewDrift(bool setBack = false)
+    public void PreviewDrift(string kind)
     {
-        _state.PreviewDrift(_services.Catalog.Tweaks.Where(t => t.IsBatchSafe).Take(3)
-            .Select(t => new DriftItem(t, new Optimizer.Core.Backup.TweakBackup { TweakId = t.Id }, setBack ? "99999.1" : "26100.1", _services.Os.BuildString))
-            .ToList());
+        // Changes this PC does not have, so that the list shows two different values.
+        var off = _state.TweakStates.Where(s => s.State == TweakState.NotApplied).Select(s => s.Tweak).Concat(_services.Catalog.Visible).Distinct().ToList();
+        var tweaks = off.Where(t => t.IsBatchSafe).DistinctBy(t => t.Category).ToList();
+        var here = _services.Os.BuildString;
+        _state.PreviewDrift(kind switch
+        {
+            "one" => [Gone(tweaks[0], here)],
+            "setback" => tweaks.Take(3).Select(t => Gone(t, "99999.1")).ToList(),
+            _ => [.. tweaks.Take(5).Select((t, i) => Gone(t, i < 2 ? "26100.1" : here)), Gone(off.First(t => !t.IsBatchSafe), here)],
+        });
         BuildBanners();
     }
+
+    private DriftItem Gone(TweakDefinition t, string appliedOn, bool left = false) =>
+        new(t, new Optimizer.Core.Backup.TweakBackup { TweakId = t.Id, LeftAt = left ? _system.Now() : null }, appliedOn, _services.Os.BuildString);
+
+    /// <summary>The list behind the info bar's first button, for --drift-shot and --smoke.</summary>
+    internal Task<ConfirmRequest> ResetRequestAsync() => Runner.ResetRequestAsync(new ResetChecklist(_state.Drift, ExpertMode));
 
     /// <summary>The samples count as applied, whatever this PC has.</summary>
     private bool _changesDemo;
@@ -836,7 +851,8 @@ public sealed partial class MainViewModel
     /// <summary>
     /// Developer aid for screenshots: the Changes page with sample changes and a sample history, and with
     /// <paramref name="kind"/> search, restart, cutoff, found, failed or interrupted in that state; finish shows the
-    /// list after an import, moving opens the cards about other PCs, details opens the first change beside the list. Nothing is read or changed.
+    /// list after an import, moving opens the cards about other PCs, details opens the first change beside the list, left shows
+    /// the first change as turned back and left that way and the second as no longer in place. Nothing is read or changed.
     /// </summary>
     public void PreviewChanges(string kind)
     {
@@ -878,6 +894,7 @@ public sealed partial class MainViewModel
             new Optimizer.Core.History.QuickFixRecord { Fix = "Dns", Run = "f", Time = now.AddDays(-12) },
             new Optimizer.Core.History.UpdatedRecord { From = "1.8.5", To = "2.0.0", Time = now.AddDays(-13) },
         ]);
+        if (kind == "left") _state.PreviewDrift([Gone(sample[0], _services.Os.BuildString, left: true), Gone(sample[1], _services.Os.BuildString)]);
         BuildChanges();
         BuildBanners();
         _finishDemo = kind == "finish";
@@ -903,6 +920,28 @@ public sealed partial class MainViewModel
     /// <summary>The first four changes by name and how many more. "; " keeps titles with quotes, commas or parentheses apart.</summary>
     private string DriftNames(IReadOnlyList<DriftItem> items) =>
         string.Join("; ", items.Take(4).Select(d => Runner.Title(d.Tweak))) + (items.Count > 4 ? " " + Loc.Instance.Format("Drift_More", items.Count - 4) : "");
+
+    /// <summary>What the info bar says about the changes no longer in place: an update is blamed only for the ones it most likely reset.</summary>
+    private string ResetBannerText(IReadOnlyList<DriftItem> reset)
+    {
+        var (update, other) = (reset.Where(d => d.WindowsUpdatedSince).ToList(), reset.Where(d => !d.WindowsUpdatedSince).ToList());
+        if (update.Count == 0) return Loc.Instance.Format(other.Count == 1 ? "Drift_BannerOtherOne" : "Drift_BannerOther", DriftNames(other));
+        if (other.Count == 0) return Loc.Instance.Format(update.Count == 1 ? "Drift_BannerUpdateOne" : "Drift_BannerUpdate", update[0].Current, DriftNames(update));
+        return Loc.Instance.Format("Drift_BannerMixed", update[0].Current, DriftNames(update), DriftNames(other));
+    }
+
+    /// <summary>The info bar with its two answers: a single change at once, several through the list where each has its check box.</summary>
+    private Banner DriftBanner(string text, bool isWarning, IReadOnlyList<DriftItem> items, string bar) => items.Count == 1
+        ? new Banner(text, isWarning)
+        {
+            ActionText = Loc.Instance["Drift_ApplyAgain"], Action = ReapplyRecordCommand, ActionParameter = items[0].Tweak.Id, ActionIcon = SymbolRegular.ArrowRedo20,
+            SecondText = Loc.Instance["Drift_LeaveOne"], Second = LeaveRecordCommand, SecondParameter = items[0].Tweak.Id,
+        }
+        : new Banner(text, isWarning)
+        {
+            ActionText = Loc.Instance["Drift_Choose"], Action = ChooseDriftCommand, ActionIcon = SymbolRegular.TaskListLtr20,
+            SecondText = Loc.Instance["Drift_Leave"], Second = LeaveDriftCommand, SecondParameter = bar,
+        };
 
     private void BuildBanners()
     {
@@ -931,18 +970,12 @@ public sealed partial class MainViewModel
         if (_state.Reapplied is { } again)
             shown.Add(new Banner(VisitText.Reapplied(again, DateTimeOffset.Now, t => ChangeRunner.TitleOf(t, lang)), again.Failed.Count > 0)
                 { ActionText = Loc.Instance["Drift_ShowChanges"], Action = OpenChangesCommand, ActionIcon = SymbolRegular.History20 });
-        // Changes that went when the user set Windows back are apart from the reset ones: nothing offers to put them back in one go.
+        // Changes that went when the user set Windows back are apart from the others: that they are gone is what was asked for.
         var setBack = _state.Drift.Where(d => d.WindowsSetBack).ToList();
         if (setBack.Count > 0)
-            shown.Add(new Banner(Loc.Instance.Format("Drift_BannerSetBack", setBack[0].Current, DriftNames(setBack)), false)
-                { ActionText = Loc.Instance["Drift_ShowChanges"], Action = OpenChangesCommand, ActionIcon = SymbolRegular.History20 });
+            shown.Add(DriftBanner(Loc.Instance.Format(setBack.Count == 1 ? "Drift_BannerSetBackOne" : "Drift_BannerSetBack", setBack[0].Current, DriftNames(setBack)), false, setBack, SetBackBar));
         var reset = _state.Drift.Where(d => !d.WindowsSetBack).ToList();
-        if (reset.Count > 0)
-        {
-            var update = reset.FirstOrDefault(d => d.WindowsUpdatedSince);
-            var text = update is not null ? Loc.Instance.Format("Drift_BannerUpdate", update.Current, DriftNames(reset)) : Loc.Instance.Format("Drift_BannerOther", DriftNames(reset));
-            shown.Add(new Banner(text, true) { ActionText = Loc.Instance["Drift_ApplyAgain"], Action = ReapplyDriftCommand });
-        }
+        if (reset.Count > 0) shown.Add(DriftBanner(ResetBannerText(reset), true, reset, ResetBar));
         else if (_state.UpdateNotice is { } notice && !SinceNamesUpdate)
         {
             shown.Add(new Banner(Loc.Instance.Format("WinUpdated_AllGood", notice.Last, notice.Current, notice.Backups), false));

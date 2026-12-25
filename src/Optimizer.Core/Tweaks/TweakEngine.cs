@@ -60,6 +60,12 @@ public sealed record TweakStatus(
     public bool IgnoredByEdge { get; init; }
 
     /// <summary>
+    /// The change is no longer in place (<see cref="TweakState.RevertedByWindows"/>) and the user leaves it so
+    /// (<see cref="TweakBackup.LeftAt"/>).
+    /// </summary>
+    public bool LeftAsIs { get; init; }
+
+    /// <summary>
     /// A value of the tweak is not as Windows ships it, whoever changed it. Null when that cannot be said: no source states
     /// every default (<see cref="WindowsDefaults.Offers"/>), or a value could not be read.
     /// </summary>
@@ -151,6 +157,9 @@ public sealed record DriftItem(TweakDefinition Tweak, TweakBackup Backup, string
     /// with it. The user did that, often because something was broken, so nothing puts them back without being asked.
     /// </summary>
     public bool WindowsSetBack => Order(AppliedOn, Current) < 0;
+
+    /// <summary>The user leaves it as it is: known, and nothing to mention.</summary>
+    public bool LeftAsIs => Backup.LeftAt is not null;
 
     /// <summary>True when <paramref name="current"/> is another Windows version than <paramref name="on"/> (a build number alone compares by build).</summary>
     public static bool IsOtherVersion(string? on, string current) => Order(on, current) is not (null or 0);
@@ -306,8 +315,10 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         var blocks = Preflight(t, facts, new ApplyOptions { ExpertMode = true }, view);
         var recommended = state is TweakState.NotApplied or TweakState.Partial or TweakState.RevertedByWindows
                           && t.RecommendWhen?.Evaluate(facts) == true && blocks.Count == 0;
-        return new TweakStatus(t, state, impact, effects, reason, recommended, blocks, BackupOf(t.Id, view) is not null)
+        var backup = BackupOf(t.Id, view);
+        return new TweakStatus(t, state, impact, effects, reason, recommended, blocks, backup is not null)
         {
+            LeftAsIs = state == TweakState.RevertedByWindows && backup?.LeftAt is not null,
             WhyNot = state == TweakState.NotApplicable ? WhyNotApplicable(t, facts) : null,
             IgnoredByEdge = t.IgnoredInMicrosoftProfile && facts.Get("edge.microsoftProfile") is true,
             DiffersFromDefault = state == TweakState.NotApplicable ? null : DiffersFromDefault(t, view),
@@ -968,6 +979,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             backup.AppliedOnVersion = WindowsVersion;
             backup.KeptOnVersion = null;
             backup.GoneOnVersion = null;
+            backup.LeftAt = null;
             NoteRun(backup, options);
             var kept = SaveAfterChange(() => store.Save(backup), t.Id);
             return Fail(t, changes, $"{ex.Message} (rollback failed for {string.Join(", ", stuck.Select(s => s.TargetKey))}; " +
@@ -1000,6 +1012,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         backup.AppliedOnVersion = WindowsVersion;
         backup.KeptOnVersion = null;
         backup.GoneOnVersion = null;
+        backup.LeftAt = null;
         if (t.Restart || t.Verify == "afterRestart" || done.Any(a => a.TakesEffectAfterRestart)) backup.PendingRestartSince = DateTimeOffset.Now;
         // The originals were saved before the first write; this save adds what was written and when.
         var saved = SaveAfterChange(() => store.Save(backup), t.Id);
@@ -1285,12 +1298,13 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         ?? (backup.WindowsBuild > 0 ? backup.WindowsBuild.ToString(System.Globalization.CultureInfo.InvariantCulture) : null);
 
     /// <summary>A change found in place has something to record: another Windows version, or a scan had found it gone.</summary>
-    private bool IsNewsThatKept(TweakBackup backup) => backup.GoneOnVersion is not null || DriftItem.IsOtherVersion(KnownInPlaceOn(backup), WindowsVersion);
+    private bool IsNewsThatKept(TweakBackup backup) => backup.GoneOnVersion is not null || backup.LeftAt is not null || DriftItem.IsOtherVersion(KnownInPlaceOn(backup), WindowsVersion);
 
     /// <summary>
     /// Records what a scan found of these changes on this Windows version: still in place (<see cref="TweakBackup.KeptOnVersion"/>),
     /// so a later reset on this version reads as the user's or a program's doing, not an update's; or gone for the first time
-    /// (<see cref="TweakBackup.GoneOnVersion"/>), so a later version does not change what took it away. Only under the change
+    /// (<see cref="TweakBackup.GoneOnVersion"/>), so a later version does not change what took it away. A change in place again
+    /// is no longer one the user left (<see cref="TweakBackup.LeftAt"/>). Only under the change
     /// lock (<see cref="ChangeSession.NoteDrift"/>): each backup is read again and saved, so no change made meanwhile is lost.
     /// </summary>
     internal void NoteDrift(IEnumerable<string> kept, IEnumerable<string> gone)
@@ -1300,7 +1314,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             try
             {
                 if (store.Get(id) is not { } backup || !(inPlace ? IsNewsThatKept(backup) : backup.GoneOnVersion is null)) continue;
-                if (inPlace) (backup.KeptOnVersion, backup.GoneOnVersion) = (WindowsVersion, null);
+                if (inPlace) (backup.KeptOnVersion, backup.GoneOnVersion, backup.LeftAt) = (WindowsVersion, null, null);
                 else backup.GoneOnVersion = WindowsVersion;
                 store.Save(backup);
             }
@@ -1310,6 +1324,35 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
                 Log.Warn("drift", $"could not record whether {id} is still in place: {ex.Message}");
             }
         }
+    }
+
+    /// <summary>
+    /// Records that the user leaves these changes as they are after somebody turned them back, or no longer does
+    /// (<see cref="TweakBackup.LeftAt"/>); returns the ones it recorded. Only bookkeeping: no value on the PC changes and the
+    /// originals stay for Undo. A change a search for a cause has turned off is not turned back by anybody: it is passed
+    /// over. Only under the change lock (<see cref="ChangeSession.SetLeftAsync"/>).
+    /// </summary>
+    internal IReadOnlyList<string> SetLeft(IEnumerable<string> ids, bool left)
+    {
+        var paused = PausedIds();
+        var done = new List<string>();
+        foreach (var id in ids.Where(id => !paused.Contains(id)))
+        {
+            try
+            {
+                if (store.Get(id) is not { } backup) continue;
+                if (left) backup.GoneOnVersion ??= WindowsVersion;
+                backup.LeftAt = left ? DateTimeOffset.Now : null;
+                store.Save(backup);
+                done.Add(id);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Warn("drift", $"could not record that {id} is {(left ? "left as it is" : "no longer left as it is")}: {ex.Message}");
+            }
+        }
+        if (done.Count > 0) Log.Info("drift", left ? "left as they are" : "no longer left as they are", new { changes = string.Join(", ", done) });
+        return done;
     }
 
     /// <summary>The definition of a tweak id: the catalog entry, or the one stored with the backup of a runtime tweak.</summary>

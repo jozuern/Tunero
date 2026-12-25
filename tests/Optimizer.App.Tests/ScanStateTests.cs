@@ -10,7 +10,7 @@ namespace Optimizer.App.Tests;
 
 /// <summary>
 /// The window's scan and plan state without the window: one scan at a time, the background CPU sample, the profile
-/// after a scan, ignored results and recommendations, and the changes Windows reset. The system is a fake source with
+/// after a scan, ignored results and recommendations, and the changes no longer in place. The system is a fake source with
 /// canned results (<see cref="FakeScanSource"/>), settings are saved through a counter, and every test runs on one
 /// thread with a synchronization context, as the window does (<see cref="SingleThread"/>).
 /// </summary>
@@ -891,30 +891,21 @@ public sealed class ScanStateTests
         Assert.DoesNotContain(state.Plan.Items, i => i.FixesFinding is not null);
     });
 
-    // Changes Windows reset, and the notice after a Windows update.
+    // Changes no longer in place, and the notice after a Windows update.
 
     [Fact]
-    public void OnlyBatchSafeDriftIsReappliedTogether() => SingleThread.Run(async () =>
+    public void WhatTheUserLeavesIsApartFromWhatIsOpen() => SingleThread.Run(async () =>
     {
-        var safe = TweakCatalog.Current.Visible.First(t => t.IsBatchSafe);
-        var expert = TweakCatalog.Current.Visible.First(t => t.EffectiveRisk == Risk.Expert && !t.IsBootCritical);
-        var bootCritical = TweakCatalog.Current.Visible.First(t => t.IsBootCritical);
-        _source.DriftTweaks.AddRange([safe, expert, bootCritical]);
+        _settings.LastSeenWindowsVersion = "26300.900";
+        _source.Backups = 2;
+        var tweak = TweakCatalog.Current.Visible.First(t => t.IsBatchSafe);
+        _source.CheckDrift = _ => [new DriftItem(tweak, new Optimizer.Core.Backup.TweakBackup { TweakId = tweak.Id, LeftAt = DateTimeOffset.Now }, "26300.900", "26300.1000")];
         var state = State();
         await state.ScanAsync();
-        var (together, individually) = state.DriftToReapply();
-        Assert.Equal([safe], together);
-        Assert.Equal([expert, bootCritical], individually);
-    });
-
-    [Fact]
-    public void NoDriftNothingToReapply() => SingleThread.Run(async () =>
-    {
-        var state = State();
-        await state.ScanAsync();
-        var (together, individually) = state.DriftToReapply();
-        Assert.Empty(together);
-        Assert.Empty(individually);
+        Assert.Empty(state.Drift);
+        Assert.Equal([tweak], state.Left.Select(d => d.Tweak));
+        // The update reset nothing: the notice counts the changes that are in place.
+        Assert.Equal(2, state.UpdateNotice!.Backups);
     });
 
     [Fact]

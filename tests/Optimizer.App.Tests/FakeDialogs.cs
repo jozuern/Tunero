@@ -63,8 +63,12 @@ internal sealed class FakeDialogs : IDialogs
     public ConfirmResult? ConfirmApply(ConfirmRequest request)
     {
         ConfirmApplyRequests.Add(request);
-        return ConfirmApplyResult;
+        return Confirming is { } answer ? answer(request) : ConfirmApplyResult;
     }
+
+    /// <summary>Answers each confirmation by what it asks (ticks in its list included), in place of <see cref="ConfirmApplyResult"/>.</summary>
+    public Func<ConfirmRequest, ConfirmResult?>? Confirming { get; set; }
+
     /// <summary>What each restore point question was told: was System Protection on?</summary>
     public List<bool> RestorePointQuestions { get; } = [];
 

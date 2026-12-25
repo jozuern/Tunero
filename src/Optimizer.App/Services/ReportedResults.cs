@@ -24,6 +24,9 @@ internal sealed class ReportedResults : IDisposable
     /// <summary>The command's own part of the line, after what was reported so far.</summary>
     public void Add(string text, InfoBarSeverity severity = InfoBarSeverity.Informational) => _messages.Add(new ResultMessage(text, severity));
 
+    /// <summary>What was reported so far stands somewhere else already (the Overview's result card).</summary>
+    public void Clear() => _messages.Clear();
+
     /// <summary>Every message in order, with the severity of the worst; null when there is none.</summary>
     public ResultMessage? Line => _messages.Count == 0 ? null
         : new ResultMessage(string.Join(" ", _messages.Select((m, i) => i < _messages.Count - 1 ? Sentence(m.Text) : m.Text)), _messages.Max(m => m.Severity));

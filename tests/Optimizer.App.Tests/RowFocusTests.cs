@@ -19,6 +19,9 @@ public sealed class RowFocusTests
         Assert.NotNull(RowFocus.KeyOf(Service()));
         Assert.Equal(RowFocus.KeyOf(Service()), RowFocus.KeyOf(Service()));
         Assert.Null(RowFocus.KeyOf("a text"));
+        // An info bar is the same one while it says the same: with its button pressed it keeps the focus or, answered, gives it up.
+        Assert.Equal(RowFocus.KeyOf(new Banner("three are gone", true)), RowFocus.KeyOf(new Banner("three are gone", true) { SecondText = "Leave" }));
+        Assert.NotEqual(RowFocus.KeyOf(new Banner("three are gone", true)), RowFocus.KeyOf(new Banner("one is gone", true)));
 
         using var fx = new AppFixture();
         StartupRow Entry(string key) => new(new StartupEntry(StartupKind.LogonTask, "Updater", null, null, @"\Updater", Hive.Machine, true, key), "en", fx.Services, fx.Runner);

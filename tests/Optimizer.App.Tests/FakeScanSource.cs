@@ -55,6 +55,10 @@ internal sealed class FakeScanSource : IScanSource
     public Action<Facts> SampleFacts { get; set; } = _ => { };
 
     public List<TweakDefinition> DriftTweaks { get; } = [];
+
+    /// <summary>Finds the changes no longer in place at each read, with <see cref="DriftTweaks"/> (the engine on a fake PC).</summary>
+    public Func<Facts, IReadOnlyList<DriftItem>> CheckDrift { get; set; } = _ => [];
+
     public int Backups { get; set; }
     public string WindowsBuild { get; set; } = "26300.1000";
 
@@ -145,7 +149,7 @@ internal sealed class FakeScanSource : IScanSource
         lock (_lock) Reads.Add(ignoredResults);
         ReadGate?.Task.Wait();
         var facts = BuildFacts(profile, findings, ignoredResults);
-        var drift = DriftTweaks.Select(t => new DriftItem(t, new Optimizer.Core.Backup.TweakBackup { TweakId = t.Id }, "26100.1000", WindowsBuild)).ToList();
+        var drift = DriftTweaks.Select(t => new DriftItem(t, new Optimizer.Core.Backup.TweakBackup { TweakId = t.Id }, "26100.1000", WindowsBuild)).Concat(CheckDrift(facts)).ToList();
         return new TweakRead(facts, Detect?.Invoke(facts) ?? States, [], drift, Backups);
     }
 }

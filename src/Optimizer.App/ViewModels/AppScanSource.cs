@@ -51,7 +51,7 @@ internal sealed class AppScanSource(AppServices services, CatalogData catalog, A
         // Changes still in place after a Windows update, and the ones found gone now: a later reset or update is then not
         // blamed for what it did not do.
         services.Session.NoteDrift(kept, drift);
-        var active = services.Store.All().Select(b => b.TweakId).ToList();
+        var active = services.Store.Active().Select(b => b.TweakId).ToList();
         return new TweakRead(facts, states, device, drift, active.Count) { ActiveChanges = active };
     }
 

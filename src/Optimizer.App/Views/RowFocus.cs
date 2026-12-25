@@ -51,9 +51,9 @@ internal static class RowFocus
     /// For a page that reads its own list again (Services &amp; tasks, Startup): when the rows are replaced and the focus
     /// went with them, it goes to the same row, or after a delete to the row that took its place. A focus the user moved
     /// elsewhere (the search box, whose text filters the list) stays there. <paramref name="whenEmpty"/> runs when no row
-    /// is left to take it.
+    /// is left to take it, with <paramref name="sameOnly"/> also when only the row itself is gone.
     /// </summary>
-    public static void Keep(ItemsControl list, Action? whenEmpty = null)
+    public static void Keep(ItemsControl list, Action? whenEmpty = null, bool sameOnly = false)
     {
         (Mark Mark, int Index)? last = null;
         list.GotKeyboardFocus += (_, e) =>
@@ -75,7 +75,7 @@ internal static class RowFocus
             {
                 waiting = false;
                 if (last is not { } was || !Orphaned(Keyboard.FocusedElement, list)) return;
-                var at = IndexAfter(list.Items.Cast<object>().Select(KeyOf).ToList(), was.Mark.Key, was.Index);
+                var at = IndexAfter(list.Items.Cast<object>().Select(KeyOf).ToList(), was.Mark.Key, sameOnly ? -1 : was.Index);
                 if (at >= 0) FocusRow(list, at, was.Mark);
                 else whenEmpty?.Invoke();
             }, DispatcherPriority.Loaded);
@@ -176,6 +176,7 @@ internal static class RowFocus
         UnreadableRow u => "backup:" + u.File,
         GameRow g => g.Key,
         PowerRow p => "power:" + p.Kind,
+        Banner b => "banner:" + b.Text,
         PowerSide p => PowerChoices.IdFor(p.Choice.Kind, p.Choice.Battery),
         _ => null,
     };

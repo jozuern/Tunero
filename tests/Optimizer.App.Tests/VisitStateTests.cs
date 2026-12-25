@@ -193,11 +193,9 @@ public sealed class VisitStateTests : IDisposable
         await state.ScanAsync();
         Assert.Null(state.UpdateNotice);
         Assert.Equal("26300.1000", _settings.LastSeenWindowsVersion);
-        // "Apply again" offers nothing that went with it.
-        state.PreviewDrift([new DriftItem(TweakCatalog.Current.Visible.First(t => t.IsBatchSafe), new Optimizer.Core.Backup.TweakBackup { TweakId = "x" }, "26300.1100", "26300.1000")]);
-        var (safe, individually) = state.DriftToReapply();
-        Assert.Empty(safe);
-        Assert.Empty(individually);
+        // What went with it is not ticked in the list of changes no longer in place.
+        var gone = new DriftItem(TweakCatalog.Current.Visible.First(t => t.IsBatchSafe), new Optimizer.Core.Backup.TweakBackup { TweakId = "x" }, "26300.1100", "26300.1000");
+        Assert.Empty(new ResetChecklist([gone], expertMode: false).Ticked);
     });
 
     // Ignored results that get worse.

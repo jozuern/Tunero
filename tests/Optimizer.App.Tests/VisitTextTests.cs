@@ -123,8 +123,8 @@ public sealed class VisitTextTests : IDisposable
         Assert.Equal((Page.Changes, true), (changed[0].Page, changed[0].IsWarning));
         Assert.Equal((Page.Debloat, false), (Report(0, 1, 0, 0)[0].Page, Report(0, 1, 0, 0)[0].IsWarning));
 
-        // Nothing changed: the line keeps its place at the end and says that the changes are still there.
-        Assert.Equal("Windows was updated from 26200.7171 to 26300.1. Your changes are all still in place: 7.", Report(0, 0, 0, 7)[^1].Text);
+        // The update reset nothing: the line keeps its place at the end and says how many changes are in place (somebody may have turned back another one).
+        Assert.Equal("Windows was updated from 26200.7171 to 26300.1. The update reset none of your changes. In place: 7.", Report(0, 0, 0, 7)[^1].Text);
         Assert.Equal("Windows was updated from 26200.7171 to 26300.1.", Report(0, 0, 0, 0)[^1].Text);
 
         var back = new VisitComparison(Now, [new VisitLine(VisitChange.Windows) { From = "26300.1", To = "26200.7171" }]);

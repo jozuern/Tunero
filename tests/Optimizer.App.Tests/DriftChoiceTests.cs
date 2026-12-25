@@ -1,0 +1,407 @@
+using System.Text.Json;
+using Optimizer.App.Services;
+using Optimizer.App.ViewModels;
+using Optimizer.Core.Actions;
+using Optimizer.Core.Backup;
+using Optimizer.Core.Docs;
+using Optimizer.Core.Profiles;
+using Optimizer.Core.Tests;
+using Optimizer.Core.Tweaks;
+
+namespace Optimizer.App.Tests;
+
+/// <summary>
+/// Changes that are no longer in place, through the window's view model on a fake PC: the info bar with its two answers, the
+/// list where each change has its check box, what the user leaves as it is, and where that shows afterwards.
+/// </summary>
+[Collection(nameof(ChangeGateCollection))]
+public sealed class DriftChoiceTests : IDisposable
+{
+    private const string Mouse = "input.mouseAccelOff", TestKey = @"SOFTWARE\TuneroTest\Drift";
+
+    private readonly WindowFixture _window = new(Mouse);
+
+    public DriftChoiceTests()
+    {
+        Pc.RestorePoints.Enabled = true;
+        _window.Scan.CheckDrift = facts =>
+        {
+            var drift = _window.App.Services.Engine.CheckDrift(facts);
+            _window.App.Services.Session.NoteDrift([], drift);
+            return drift;
+        };
+    }
+
+    private MainViewModel Vm => _window.Vm;
+    private FakeDialogs Dialogs => _window.App.Dialogs;
+    private EngineFixture Pc => _window.App.Pc;
+    private BackupStore Store => _window.App.Services.Store;
+
+    public void Dispose() => _window.Dispose();
+
+    private static string T(string key, params object[] args) => args.Length == 0 ? Loc.Instance[key] : Loc.Instance.Format(key, args);
+    private static string State(string state) => Labels.Current.Get(Loc.Instance.Language, "state." + state);
+
+    private static TweakDefinition Test(string name, bool preview = false) => new()
+    {
+        Id = "test." + name, Docs = "test." + name, Category = "Test", Hidden = true, Risk = Risk.Safe, Preview = preview,
+        Impact = new ImpactInfo { Gaming = 0, Basis = "situational", Effect = ["none"] },
+        Actions = [new RegistryAction { Hive = Hive.Machine, Path = TestKey, Name = name, Kind = "dword", Value = JsonSerializer.SerializeToElement(1) }],
+    };
+
+    private bool IsOn(string name) => RegistryValue.Read(Pc.Registry, Hive.Machine, TestKey, name) is { Existed: true, Data: "1" };
+
+    private void TurnBack(string name) => RegistryValue.Delete(Pc.Registry, Hive.Machine, TestKey, name);
+
+    /// <summary>As if the change was made on that Windows version and is found gone only now.</summary>
+    private void AppliedOn(string name, string version)
+    {
+        var backup = Backup(name);
+        (backup.AppliedOnVersion, backup.GoneOnVersion, backup.KeptOnVersion) = (version, null, null);
+        Store.Save(backup);
+    }
+
+    private TweakBackup Backup(string name) => Store.Get("test." + name)!;
+    private bool IsLeft(string name) => Backup(name).LeftAt is not null;
+
+    /// <summary>Applies the changes, turns them back behind Tunero's back and scans.</summary>
+    private async Task TurnedBack(params TweakDefinition[] tweaks)
+    {
+        // The restore point of this session and the change Tunero makes for it: no row and no question of these tests.
+        Assert.True(await Vm.Runner.ApplyAsync(Test("first")));
+        await _window.Settled();
+        Assert.All(_window.App.Services.Engine.RevertAll(), r => Assert.True(r.Result.Success));
+        foreach (var t in tweaks)
+        {
+            Assert.True(await Vm.Runner.ApplyAsync(t));
+            TurnBack(t.Id["test.".Length..]);
+        }
+        await _window.Settled();
+        Dialogs.ConfirmApplyRequests.Clear();
+        await Scan();
+    }
+
+    private async Task Scan()
+    {
+        await Vm.ScanAsync();
+        await Vm.RefreshChangesStateAsync();
+    }
+
+    private Banner Bar => Assert.Single(Vm.Banners, b => b.Second is not null);
+    private bool HasBar => Vm.Banners.Any(b => b.Second is not null);
+
+    private async Task Press(System.Windows.Input.ICommand? command, string? parameter)
+    {
+        await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)command!).ExecuteAsync(parameter);
+        await _window.Settled();
+        await Vm.RefreshChangesStateAsync();
+    }
+
+    private Task PressFirst() => Press(Bar.Action, Bar.ActionParameter);
+    private Task PressSecond() => Press(Bar.Second, Bar.SecondParameter);
+
+    private ChangeRecordItem Row(string name) => Vm.Changes.Rows.OfType<ChangeRecordItem>().Single(r => r.TweakId == "test." + name);
+
+    /// <summary>Goes on in the list with exactly these ticked, and says yes to every other confirmation.</summary>
+    private void Tick(params string[] names) => Dialogs.Confirming = request =>
+    {
+        foreach (var row in request.Choices?.Rows ?? []) row.IsChecked = names.Contains(row.Key["test.".Length..]);
+        return new ConfirmResult(false);
+    };
+
+    // The info bar.
+
+    [Fact]
+    public void ASingleChangeIsAnsweredInTheInfoBar() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"));
+        Assert.Equal((T("Drift_BannerOtherOne", "test.a"), T("Drift_ApplyAgain"), T("Drift_LeaveOne")), (Bar.Text, Bar.ActionText, Bar.SecondText));
+        Assert.Contains("by you", Bar.Text, StringComparison.Ordinal);
+
+        await PressSecond();
+        Assert.False(HasBar);
+        Assert.True(IsLeft("a"));
+        Assert.False(IsOn("a"));
+        Assert.Empty(Dialogs.ConfirmApplyRequests);
+        Assert.Equal(T("Drift_LeftOne", "test.a"), Vm.ResultText);
+        Assert.True(Vm.ResultShowsChanges);
+        // The next scans say nothing about it either.
+        await Scan();
+        Assert.False(HasBar);
+    });
+
+    [Fact]
+    public void ASingleChangeIsAppliedAgainAfterItsOwnConfirmation() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a", preview: true));
+        await PressFirst();
+        Assert.Null(Assert.Single(Dialogs.ConfirmApplyRequests).Choices);
+        Assert.True(IsOn("a"));
+        Assert.False(HasBar);
+    });
+
+    [Fact]
+    public void SeveralAreLeftWithOneButton() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"), Test("c"));
+        Assert.Equal((T("Drift_Choose"), T("Drift_Leave")), (Bar.ActionText, Bar.SecondText));
+        await PressSecond();
+        Assert.All(new[] { "a", "b", "c" }, n => Assert.True(IsLeft(n)));
+        Assert.Equal(T("Drift_Left", 3), Vm.ResultText);
+        Assert.False(HasBar);
+    });
+
+    /// <summary>An update is named only for the changes it most likely reset; those made on this version were turned back by somebody.</summary>
+    [Fact]
+    public void AnUpdateIsBlamedOnlyForWhatItReset() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"));
+        var windows = _window.App.Services.Engine.CheckDrift(new Facts())[0].Current;
+        AppliedOn("a", "26100.1");
+        await Scan();
+        Assert.Equal(T("Drift_BannerMixed", windows, "test.a", "test.b"), Bar.Text);
+        await PressFirst();
+        var list = Dialogs.ConfirmApplyRequests[0].Choices!;
+        Assert.Equal(["test.a", "test.b"], list.Rows.Select(r => r.Key));
+        Assert.Equal([T("Drift_ResetUpdate", "26100.1", windows), T("Drift_ResetOther")], list.Rows.Select(r => r.Text));
+    });
+
+    /// <summary>What went when the user set Windows back has a bar of its own, and leaving that one says nothing about the others.</summary>
+    [Fact]
+    public void EachBarLeavesItsOwnChanges() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"), Test("c"));
+        AppliedOn("a", "99999.1");
+        AppliedOn("b", "99999.1");
+        await Scan();
+        var bars = Vm.Banners.Where(b => b.Second is not null).ToList();
+        Assert.Equal([false, true], bars.Select(b => b.IsWarning));
+        await Press(bars[0].Second, bars[0].SecondParameter);
+        Assert.Equal((true, true, false), (IsLeft("a"), IsLeft("b"), IsLeft("c")));
+        Assert.Equal(T("Drift_BannerOtherOne", "test.c"), Bar.Text);
+    });
+
+    // The list.
+
+    [Fact]
+    public void TheListAppliesTheTickedAndLeavesTheRest() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"), Test("c"));
+        IReadOnlyList<bool> before = [];
+        string[] buttons = [];
+        Dialogs.Confirming = request =>
+        {
+            var list = request.Choices!;
+            before = list.Rows.Select(r => r.IsChecked).ToList();
+            buttons = new[] { 0, 1, 2 }.Select(n =>
+            {
+                for (var i = 0; i < list.Rows.Count; i++) list.Rows[i].IsChecked = i < n;
+                return list.Primary;
+            }).ToArray();
+            foreach (var row in list.Rows) row.IsChecked = row.Key == "test.b";
+            return new ConfirmResult(false);
+        };
+        await PressFirst();
+
+        // One confirmation for all of it, with the values of each change.
+        var asked = Assert.Single(Dialogs.ConfirmApplyRequests);
+        Assert.All(asked.Choices!.Rows, r => Assert.Contains(r.Values, v => v.After == "1"));
+        // Nobody knows who turned them back: nothing is ticked for the user.
+        Assert.Equal([false, false, false], before);
+        Assert.Equal([T("Drift_ChooseNone"), T("Drift_ChooseApplyOne"), T("Drift_ChooseApply", 2)], buttons);
+        Assert.Equal((false, true, false), (IsOn("a"), IsOn("b"), IsOn("c")));
+        Assert.Equal((true, false, true), (IsLeft("a"), IsLeft("b"), IsLeft("c")));
+        Assert.False(HasBar);
+        Assert.EndsWith(T("Drift_Left", 2), Vm.ResultText, StringComparison.Ordinal);
+    });
+
+    [Fact]
+    public void WhatAnUpdateResetIsTickedFromTheStart() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"));
+        var item = _window.App.Services.Engine.CheckDrift(new Facts());
+        var list = new ResetChecklist([item[0], item[1] with { AppliedOn = "26100.1" }], expertMode: false);
+        Assert.Equal([item[1].Tweak.Id], list.Ticked.Select(r => r.Key));
+        Assert.Equal(item[1].Tweak.Id, list.Rows[0].Key);
+        Assert.False(list.OffersAll);
+        Assert.True(new ResetChecklist(Enumerable.Repeat(item[0], ResetChecklist.SelectAllFrom), expertMode: false).OffersAll);
+    });
+
+    [Fact]
+    public void WithNothingTickedAllStayAsTheyAre() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"));
+        Tick();
+        await PressFirst();
+        Assert.Equal((false, false, true, true), (IsOn("a"), IsOn("b"), IsLeft("a"), IsLeft("b")));
+        Assert.False(HasBar);
+        Assert.Equal(T("Drift_Left", 2), Vm.ResultText);
+    });
+
+    [Fact]
+    public void CancelKeepsTheReminder() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"));
+        Dialogs.ConfirmApplyResult = null;
+        var before = Bar;
+        await PressFirst();
+        Assert.Equal((false, false, false, false), (IsOn("a"), IsOn("b"), IsLeft("a"), IsLeft("b")));
+        Assert.Same(before, Bar);
+    });
+
+    /// <summary>A preview can be ticked too: it asks on its own after the others, and cancelling that decides nothing about it.</summary>
+    [Fact]
+    public void WhatHasItsOwnConfirmationAsksAfterwards() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b", preview: true), Test("c"));
+        Dialogs.Confirming = request =>
+        {
+            if (request.Choices is not { } list) return null;
+            foreach (var row in list.Rows) row.IsChecked = row.Key != "test.c";
+            Assert.Contains(T("Drift_OwnConfirmation"), list.Rows.Single(r => r.Key == "test.b").Note, StringComparison.Ordinal);
+            return new ConfirmResult(false);
+        };
+        await PressFirst();
+        Assert.Equal(2, Dialogs.ConfirmApplyCalls);
+        Assert.Equal((true, false, false), (IsOn("a"), IsOn("b"), IsOn("c")));
+        Assert.Equal((false, true), (IsLeft("b"), IsLeft("c")));
+        Assert.Equal(T("Drift_BannerOtherOne", "test.b"), Bar.Text);
+
+        Tick("b");
+        await PressFirst();
+        Assert.True(IsOn("b"));
+        Assert.False(HasBar);
+    });
+
+    /// <summary>Cancelled at the question about the restore point: nothing was applied, so nothing was decided either.</summary>
+    [Fact]
+    public void CancelAtTheRestorePointQuestionDecidesNothing() => SingleThread.Run(async () =>
+    {
+        foreach (var t in new[] { Test("a"), Test("b") })
+            await _window.App.Services.Engine.ApplyAsync(t, new Facts().Set("elevated", true), new ApplyOptions { WithoutRestorePoint = true });
+        TurnBack("a");
+        TurnBack("b");
+        Pc.RestorePoints.Enabled = false;
+        await Scan();
+        Tick("a");
+        await PressFirst();
+        Assert.NotEmpty(Dialogs.RestorePointQuestions);
+        Assert.Equal((false, false, false), (IsOn("a"), IsLeft("a"), IsLeft("b")));
+        Assert.True(HasBar);
+    });
+
+    // Where a left change shows.
+
+    [Fact]
+    public void TheChangesPageKeepsALeftChangeWithEveryWayBack() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"));
+        var open = Row("a");
+        Assert.Equal((State("RevertedByWindows"), "Problem", T("Drift_ResetOther"), true, true), (open.StateText, open.Status, open.ResetText, open.IsReset, open.IsGone));
+        Assert.Contains(T("Drift_ResetOther"), open.ToString(), StringComparison.Ordinal);
+
+        await Press(Vm.LeaveRecordCommand, "test.a");
+        var left = Row("a");
+        Assert.Equal((State("LeftAsIs"), "Neutral", null, false, true, true), (left.StateText, left.Status, left.ResetText, left.IsReset, left.IsGone, left.CanUndo));
+        Assert.Contains(State("LeftAsIs"), left.ToString(), StringComparison.Ordinal);
+        Assert.True(Row("b").IsReset);
+        // The search of the page finds it by what its row says.
+        Vm.Changes.Filter = State("LeftAsIs");
+        Assert.Equal(["test.a"], Vm.Changes.Rows.OfType<ChangeRecordItem>().Select(r => r.TweakId));
+        Vm.Changes.Filter = "";
+
+        // Applied again there, it is a change like any other: turned back once more, it is news.
+        await Press(Vm.ReapplyRecordCommand, "test.a");
+        Assert.True(IsOn("a"));
+        Assert.False(IsLeft("a"));
+        TurnBack("a");
+        await Scan();
+        Assert.True(Row("a").IsReset);
+    });
+
+    [Fact]
+    public void UndoOfALeftChangeBringsBackTheOriginal() => SingleThread.Run(async () =>
+    {
+        RegistryValue.Write(Pc.Registry, Hive.Machine, TestKey, "a", "dword", "7");
+        await TurnedBack(Test("a"));
+        await PressSecond();
+        Assert.Equal("7", Assert.Single(Backup("a").Entries).Original.Data);
+        await Press(Vm.UndoRecordCommand, "test.a");
+        Assert.Null(Store.Get("test.a"));
+        Assert.DoesNotContain(Vm.Changes.Rows.OfType<ChangeRecordItem>(), r => r.TweakId == "test.a");
+    });
+
+    /// <summary>The Overview's tile and the line after an undo count the changes that are in place.</summary>
+    [Fact]
+    public void ALeftChangeIsNotCounted() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"));
+        string Count() => Vm.Tiles.Single(t => t.Caption == T("Dash_TileChanges")).Value;
+        Assert.Equal("2", Count());
+        await Press(Vm.LeaveRecordCommand, "test.a");
+        Assert.Equal("1", Count());
+        await Press(Vm.UndoRecordCommand, "test.b");
+        Assert.EndsWith(T("Changes_Left", 0), Vm.ResultText, StringComparison.Ordinal);
+    });
+
+    /// <summary>
+    /// A left change that the profile recommends waits with the ignored recommendations, not under "Tunero can do this", and
+    /// Stop ignoring makes it news again.
+    /// </summary>
+    [Fact]
+    public void ALeftRecommendationIsAnIgnoredOne() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        Assert.Contains(Vm.Recommendations, r => r.Tweak?.Id == Mouse);
+        Assert.True(await Vm.Runner.ApplyAsync(TweakCatalog.Current.Get(Mouse)!));
+        await _window.Settled();
+        foreach (var action in TweakCatalog.Current.Get(Mouse)!.Actions) action.Restore(Pc.Context, Store.Get(Mouse)!.Entries.Single(e => e.TargetKey == action.TargetKey).Original);
+        await Scan();
+        Assert.Contains(Vm.Recommendations, r => r.Tweak?.Id == Mouse);
+        Assert.Null(Vm.IgnoredTweaksText);
+
+        await PressSecond();
+        Assert.DoesNotContain(Vm.Recommendations, r => r.Tweak?.Id == Mouse);
+        Assert.NotNull(Vm.IgnoredTweaksText);
+        var row = Vm.Tweaks.Single(t => t.Tweak.Id == Mouse);
+        Assert.Equal((State("LeftAsIs"), "Neutral", true, RowAction.ApplyAgain), (row.StatusText, row.Status, row.IsIgnored, row.Action));
+        // Not in the settings, where a second list would forget to end with the change.
+        Assert.Empty(_window.Settings.IgnoredTweaks);
+
+        await Vm.StopIgnoringCommand.ExecuteAsync(row);
+        await _window.Settled();
+        Assert.Null(Store.Get(Mouse)!.LeftAt);
+        Assert.True(HasBar);
+        Assert.Contains(Vm.Recommendations, r => r.Tweak?.Id == Mouse);
+        Assert.Null(Vm.IgnoredTweaksText);
+    });
+
+    [Fact]
+    public void TheTweaksPageFindsWhatIsNoLongerInPlace()
+    {
+        ProfiledTweak P(TweakState state, bool left = false) =>
+            new(new TweakStatus(TweakCatalog.Current.Get(Mouse)!, state, 2, [], null, false, [], true) { LeftAsIs = left }, 2, false, false, null);
+        Assert.Contains("gone", MainViewModel.StateFilters);
+        Assert.True(MainViewModel.HasFilter(P(TweakState.RevertedByWindows), "gone"));
+        Assert.True(MainViewModel.HasFilter(P(TweakState.RevertedByWindows, left: true), "gone"));
+        Assert.False(MainViewModel.HasFilter(P(TweakState.Applied), "gone"));
+    }
+
+    /// <summary>A search for a cause has the changes in its hands: applying is refused as everywhere, leaving writes no value and works.</summary>
+    [Fact]
+    public void WhileASearchRunsAChangeCanBeLeftButNotApplied() => SingleThread.Run(async () =>
+    {
+        await TurnedBack(Test("a"), Test("b"));
+        Assert.True(await Vm.Runner.ApplyAsync(Test("c")));
+        Assert.True(await Vm.Runner.ApplyAsync(Test("d")));
+        await _window.Settled();
+        await _window.App.Services.Session.SearchAsync(s => s.Start(null));
+        await Scan();
+        Dialogs.ConfirmApplyRequests.Clear();
+        await PressFirst();
+        Assert.Empty(Dialogs.ConfirmApplyRequests);
+        Assert.Equal(Labels.Current.Get(Loc.Instance.Language, TweakEngine.SearchBlock), Vm.ResultText);
+        await PressSecond();
+        Assert.Equal((true, true), (IsLeft("a"), IsLeft("b")));
+    });
+}

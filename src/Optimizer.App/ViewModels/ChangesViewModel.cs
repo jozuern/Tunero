@@ -195,6 +195,7 @@ public sealed partial class ChangesViewModel : ObservableObject
         foreach (var name in new[] { nameof(ShowsFilter), nameof(NoMatch), nameof(IsEmpty), nameof(CanUndoAll) }) OnPropertyChanged(name);
 
         bool Matches(ChangeRecordItem r, string text) => text.Length == 0 || r.Title.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+            || r.IsGone && $"{r.StateText} {r.ResetText}".Contains(text, StringComparison.CurrentCultureIgnoreCase)
             || r.Tweak is { } t && SearchEngine.TweakWords(t).Exists(w => w.Contains(text, StringComparison.CurrentCultureIgnoreCase))
             || r.CanAffect.Any(s => Labels.Current.Get(lang, $"symptom.{s}").Contains(text, StringComparison.CurrentCultureIgnoreCase));
     }

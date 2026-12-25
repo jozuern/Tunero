@@ -11,6 +11,8 @@ public partial class OverviewPage : UserControl
     {
         InitializeComponent();
         foreach (var list in new ItemsControl[] { PlanList, ExcludedList, OwnStepsList, AgainstList }) RowFocus.Keep(list, Next);
+        // An info bar that was answered is gone: on to the sentence below the bars, not to a button of another one.
+        RowFocus.Keep(BannerList, Next, sameOnly: true);
         DataContextChanged += (_, e) =>
         {
             if (e.OldValue is MainViewModel old) old.OverviewWanted -= OnWanted;

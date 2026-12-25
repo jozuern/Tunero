@@ -13,6 +13,12 @@ namespace Optimizer.App.Services;
 /// <summary>A result line and how it is shown (success, caution, error).</summary>
 public sealed record ResultMessage(string Text, InfoBarSeverity Severity);
 
+/// <summary>
+/// What the user decided about changes no longer in place: the ids left as they are, the ticked changes that still ask on their
+/// own, and whether a batch was applied.
+/// </summary>
+public sealed record ResetDecision(IReadOnlyList<string> Left, IReadOnlyList<TweakDefinition> OneByOne, bool Applied);
+
 /// <summary>What came of a confirmed apply, change by change.</summary>
 public sealed record AppliedChanges(IReadOnlyList<BatchItemResult> Results)
 {
@@ -493,7 +499,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
             NoteSignOut([(t, result)]);
             var text = UndoneText(title, result);
             if (sayLeft && result.Success)
-                text = $"{text.TrimEnd('.')}. {Loc.Instance.Format("Changes_Left", await Task.Run(() => services.Store.All().Count))}";
+                text = $"{text.TrimEnd('.')}. {Loc.Instance.Format("Changes_Left", await Task.Run(() => services.Store.Active().Count))}";
             Report(text, !result.Success ? InfoBarSeverity.Error : result.AlreadyRevertedByWindows.Count > 0 ? InfoBarSeverity.Informational : InfoBarSeverity.Success);
             return result.Success;
         }
@@ -651,7 +657,16 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         if (await RefusedBySearchAsync()) return [];
         foreach (var t in tweaks) ChangeLogText.Remember(t);
         if (dialogs.ConfirmApply(await BatchRequestAsync(tweaks, title, summary)) is null) return [];
+        return await RunBatchAsync(tweaks) ?? [];
+    }, []);
 
+    /// <summary>
+    /// The confirmed batch: the banner, the restore point question, the changes and their result line. Null when nothing was
+    /// tried, because the user cancelled at that question or no restore point came of it.
+    /// </summary>
+    /// <param name="beforeRefresh">Runs after the changes and before the window reads the PC again.</param>
+    private async Task<IReadOnlyList<BatchItemResult>?> RunBatchAsync(IReadOnlyList<TweakDefinition> tweaks, Func<Task>? beforeRefresh = null)
+    {
         // Stop ends the batch after the change that runs: every change is applied whole or not at all.
         using var stop = new CancellationTokenSource();
         using var work = Work.Begin(Loc.Instance["Work_Apply"], stop);
@@ -668,12 +683,12 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         var outcome = await Session.ApplyBatchAsync(tweaks, facts(), new ApplyOptions { ExpertMode = expertMode(), RestorePointStarting = protection.Read },
             () => protection.Ask(dialogs), steps, stop.Token);
         // Cancelled at the restore point question: nothing was changed, like a cancelled confirmation (Import then stops too).
-        if (outcome.Results.Count == 0 && !outcome.Stopped) return [];
+        if (outcome.Results.Count == 0 && !outcome.Stopped) return null;
         if (outcome.StoppedForRestorePoint)
         {
             // Enabling System Protection did not lead to a restore point: the batch stopped before changing anything.
             Report(Loc.Instance["Result_NoRestorePoint"], InfoBarSeverity.Warning);
-            return [];
+            return null;
         }
         Applied?.Invoke(this, new AppliedChanges(outcome.Results)
             { IsBatch = true, NotStarted = outcome.Stopped ? tweaks.Count - outcome.Results.Count : 0, BackupsNotUpdated = outcome.BackupsNotUpdated });
@@ -683,10 +698,56 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         Report(outcome.BackupsNotUpdated ? $"{text} {Loc.Instance["Result_BackupsNotUpdated"]}" : text,
             outcome.Failed > 0 || outcome.BackupsNotUpdated || outcome.Stopped ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
         foreach (var r in outcome.Results.Where(r => r.Result.Outcome == ApplyOutcome.Applied && r.Tweak is { SignOut: true, Restart: false })) NoteSignOut(r.Tweak.Id, on: true);
+        if (beforeRefresh is not null) await beforeRefresh();
         // Several changes at once: null makes the app read everything again (a single page-level item would not).
         if (outcome.Applied > 0 || outcome.Failed > 0) Changed?.Invoke(this, tweaks.Count == 1 ? tweaks[0] : null);
         return outcome.Results;
-    }, []);
+    }
+
+    /// <summary>
+    /// The changes no longer in place, to decide about each in one confirmation with check boxes and values. The ticked ones that
+    /// go together are applied again in one batch, the others are recorded as left as they are, and the ticked ones with a
+    /// confirmation of their own come back for <see cref="ApplyAsync"/>. Null when nothing was decided: cancelled here or at the
+    /// restore point question, refused by a search for a cause, or another change runs.
+    /// </summary>
+    public Task<ResetDecision?> DecideResetAsync(ResetChecklist list) => ExclusiveAsync<ResetDecision?>("decide about changes no longer in place", async () =>
+    {
+        if (await RefusedBySearchAsync()) return null;
+        if (dialogs.ConfirmApply(await ResetRequestAsync(list)) is null) return null;
+
+        IReadOnlyList<string> left = [];
+        async Task RecordLeftAsync()
+        {
+            if (list.NotTicked is { Count: > 0 } not) left = await Session.SetLeftAsync(not.Select(r => r.Key).ToList(), true);
+        }
+        var ticked = list.Ticked.Select(r => r.Tweak).ToList();
+        var together = ticked.Where(t => t.IsBatchSafe).ToList();
+        // The left ones are recorded before the window reads the PC again, so that it does not list them once more.
+        if (together.Count == 0) await RecordLeftAsync();
+        else if (await RunBatchAsync(together, RecordLeftAsync) is null) return null;
+        return new ResetDecision(left, ticked.Where(t => !t.IsBatchSafe).ToList(), together.Count > 0);
+    }, null);
+
+    /// <summary>The confirmation with the list of changes that are no longer in place and their values (also used by the --drift-shot developer switch).</summary>
+    internal async Task<ConfirmRequest> ResetRequestAsync(ResetChecklist list)
+    {
+        var values = await Task.Run(() => list.Rows.Select(r => services.Engine.Preview(r.Tweak)).ToList());
+        foreach (var (row, lines) in list.Rows.Zip(values))
+        {
+            row.Values = lines;
+            ChangeLogText.Remember(row.Tweak);
+        }
+        return new ConfirmRequest(Loc.Instance["Drift_ChooseTitle"], Loc.Instance["Drift_ChooseIntro"], [], [], [], null, false)
+            { Choices = list, Note = RestorePointNote(), Footer = Loc.Instance["Drift_ChooseFooter"] };
+    }
+
+    /// <summary>Records that the user leaves these changes turned back. Returns the ids it was recorded for; null when another change runs.</summary>
+    public Task<IReadOnlyList<string>?> LeaveAsync(IReadOnlyCollection<string> ids) =>
+        ExclusiveAsync<IReadOnlyList<string>?>("leave changes as they are", async () => await Session.SetLeftAsync(ids, true), null);
+
+    /// <summary>The user wants to hear about a change again that was left as it is.</summary>
+    public Task<IReadOnlyList<string>?> StopLeavingAsync(string id) =>
+        ExclusiveAsync<IReadOnlyList<string>?>("stop leaving a change as it is", async () => await Session.SetLeftAsync([id], false), null);
 
     public static string ResultText(TweakDefinition t, string title, ApplyResult result)
     {

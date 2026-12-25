@@ -24,14 +24,14 @@ internal interface IScanSource
     /// <summary>The facts the tweak conditions read, without the ignored results.</summary>
     Facts BuildFacts(HardwareProfile profile, IReadOnlyList<Finding> findings, IReadOnlySet<string> ignoredResults);
 
-    /// <summary>Every tweak's state, the facts it was read with (without the ignored results), the changes Windows reset and the number of backups.</summary>
+    /// <summary>Every tweak's state, the facts it was read with (without the ignored results), the changes no longer in place and the number of the others.</summary>
     TweakRead ReadStates(HardwareProfile profile, IReadOnlyList<Finding> findings, IReadOnlySet<string> ignoredResults);
 
     /// <summary>The Windows version this PC runs now ("26300.9550").</summary>
     string WindowsBuild { get; }
 }
 
-/// <summary>Every tweak's state, the facts it was read with, the changes Windows reset, and the number of backups.</summary>
+/// <summary>Every tweak's state, the facts it was read with, the changes no longer in place (also the ones the user leaves that way), and the number of backups without those.</summary>
 internal sealed record TweakRead(Facts Facts, IReadOnlyList<TweakStatus> Catalog, IReadOnlyList<TweakStatus> Device,
     IReadOnlyList<DriftItem> Drift, int Backups)
 {

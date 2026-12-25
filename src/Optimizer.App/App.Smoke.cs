@@ -421,11 +421,16 @@ public partial class App
         if (vm.InstallMedia.ReviewRequest() is { } review) await Show("review of the install media", () => Task.FromResult<Window>(new ConfirmWindow(review)));
         foreach (var (name, build) in MessageDialogs()) await Show($"message {name}", () => Task.FromResult<Window>(build()));
         foreach (var (name, build) in ImportDialogs(services, vm.Facts, vm.ExpertMode)) await Show($"import {name}", () => Task.FromResult<Window>(build()));
+        await Show("changes no longer in place", async () =>
+        {
+            vm.PreviewDrift("on");
+            return new ConfirmWindow(await vm.ResetRequestAsync());
+        });
         await Show("licenses", () => Task.FromResult<Window>(new LicensesWindow(_ => { })));
         foreach (var form in Enum.GetValues<ReportForm>()) await Show($"report {form}", async () => new ReportWindow(await vm.ReportAsync(form)));
     }
 
-    /// <summary>What shows only now and then: the setup screen, a new version, changes Windows reset, the progress banner, Select mode, a small window.</summary>
+    /// <summary>What shows only now and then: the setup screen, a new version, changes no longer in place, the progress banner, Select mode, a small window.</summary>
     private async Task SmokeNoticesAsync(MainViewModel vm, MainWindow window)
     {
         await StepAsync("install offer", async () =>
@@ -443,7 +448,7 @@ public partial class App
             await Settled();
             vm.SetupShown = false;
         });
-        foreach (var state in new[] { "on", "search", "restart", "cutoff", "found", "failed", "interrupted", "finish" })
+        foreach (var state in new[] { "on", "search", "restart", "cutoff", "found", "failed", "interrupted", "finish", "left" })
             await StepAsync($"changes demo {state}", async () =>
             {
                 vm.PreviewChanges(state);
@@ -475,8 +480,11 @@ public partial class App
         {
             vm.CurrentPage = Page.Overview;
             vm.PreviewUpdateFound(new Version(99, 0, 0));
-            vm.PreviewDrift();
-            await Settled();
+            foreach (var state in new[] { "one", "setback", "on" })
+            {
+                vm.PreviewDrift(state);
+                await Settled();
+            }
             vm.ShowResult(Loc.Instance["Result_NothingToDo"], Wpf.Ui.Controls.InfoBarSeverity.Warning);
             await Settled();
             vm.ResultOpen = false;

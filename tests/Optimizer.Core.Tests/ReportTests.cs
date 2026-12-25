@@ -151,6 +151,27 @@ public sealed partial class ReportTests
         Assert.NotEmpty(report.Undo);
     }
 
+    /// <summary>A change somebody turned back and leaves that way is not on: no number counts it, and its line says what became of it.</summary>
+    [Fact]
+    public void AChangeLeftTurnedBackIsNotOnAnyMore()
+    {
+        var left = ReportSamples.Change("gpu.gameMode", 2);
+        left.LeftAt = ReportSamples.At(1);
+        var input = Empty with { Changes = [left, ReportSamples.Change("power.fastStartupOff", 2)] };
+        var report = Build(input);
+        Assert.Equal("1 change by Tunero is on.", report.ChangesOn);
+        Assert.Single(report.Active);
+        var lines = Assert.Single(report.Days).Changes.Select(c => c.What).ToList();
+        Assert.Contains("Applied, changed back since: Game Mode on", lines);
+        Assert.Contains("Applied: Fast Startup off", lines);
+        Assert.NotEmpty(Build(input with { Changes = [left] }).Undo);
+        Assert.Equal("1", ReportBuilder.Card(input, new ReportOptions("en")).Changed.Value);
+
+        var problem = ProblemReport.Write(input, ReportSamples.Problem(), "en").Split('\n');
+        Assert.Contains(problem, l => l.Contains("(gpu.gameMode)", StringComparison.Ordinal) && l.Contains("changed back since", StringComparison.Ordinal));
+        Assert.DoesNotContain(problem, l => l.Contains("(power.fastStartupOff)", StringComparison.Ordinal) && l.Contains("changed back since", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void WithoutChangesThereIsNothingToUndo()
     {

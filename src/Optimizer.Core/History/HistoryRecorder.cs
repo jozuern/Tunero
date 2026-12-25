@@ -58,7 +58,7 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
     /// Everything recorded until the result is disposed is one run. Inside another run it stays that run. Call it from the
     /// async method the run spans (not from one that returns before), so the run flows into what that method awaits.
     /// </summary>
-    /// <param name="reapply">The changes of this run apply again what Windows reset.</param>
+    /// <param name="reapply">The changes of this run apply again what was no longer in place.</param>
     public IDisposable BeginRun(HistorySource? source = null, bool reapply = false)
     {
         // Before the first change: a backup that change makes would otherwise be taken over as an older one.
@@ -86,7 +86,7 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
     // ---------------- changes ----------------
 
     /// <summary>The results of an apply; one that changed nothing (blocked, already in place) is left out.</summary>
-    /// <param name="again">Windows had reset them, and they were applied again.</param>
+    /// <param name="again">They were no longer in place and were applied again.</param>
     internal void Applied(IEnumerable<(TweakDefinition Tweak, ApplyResult Result)> results, bool again = false)
     {
         if (store is null) return;

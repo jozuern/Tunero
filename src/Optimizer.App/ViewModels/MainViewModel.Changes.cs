@@ -354,7 +354,7 @@ public sealed partial class MainViewModel
     {
         try
         {
-            if (RefreshesPageOnly(t, _services.Catalog.Get, _state.Drift))
+            if (RefreshesPageOnly(t, _services.Catalog.Get, [.. _state.Drift, .. _state.Left]))
             {
                 MarkStale(StaleParts.Current);
                 await RefreshChangesStateAsync();

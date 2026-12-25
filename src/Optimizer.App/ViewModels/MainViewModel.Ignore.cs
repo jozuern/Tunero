@@ -56,7 +56,14 @@ public sealed partial class MainViewModel
     {
         if (row is TweakItemViewModel { IsIgnored: true } tweak)
         {
-            SetTweakIgnored(tweak.Tweak.Id, false);
+            // A change the user left turned back is ignored for that reason too: it is open again, on the Overview as well.
+            if (tweak.Status_.LeftAsIs)
+            {
+                if (await Runner.StopLeavingAsync(tweak.Tweak.Id) is null) return;
+                _state.SetTweakIgnored(tweak.Tweak.Id, false);
+                await AfterLeavingAsync();
+            }
+            else SetTweakIgnored(tweak.Tweak.Id, false);
             ShowResult(Loc.Instance.Format("Tweaks_UnignoredResult", tweak.Title));
             return;
         }

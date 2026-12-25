@@ -96,7 +96,7 @@ public static partial class ReportBuilder
             foreach (var backup in _input.Changes.OrderByDescending(b => b.Created))
             {
                 var definition = TweakCatalog.Current.Get(backup.TweakId);
-                Line($"- {T("diag.changeLine", $"{ChangeTitle(backup).Title} ({KnownId(backup.TweakId, (definition ?? Read(backup.Definition))?.DocId)})", Day(backup.LastApplied.LocalDateTime), VersionText().Match(backup.AppVersion).Value)}");
+                Line($"- {T(backup.LeftAt is null ? "diag.changeLine" : "diag.changeLineBack", $"{ChangeTitle(backup).Title} ({KnownId(backup.TweakId, (definition ?? Read(backup.Definition))?.DocId)})", Day(backup.LastApplied.LocalDateTime), VersionText().Match(backup.AppVersion).Value)}");
                 foreach (var entry in backup.Entries)
                 {
                     // The catalog's own words for the place; of any other one only the values, which are numbers or left out.

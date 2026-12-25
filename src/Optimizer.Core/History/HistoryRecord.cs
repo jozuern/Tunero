@@ -115,7 +115,7 @@ public sealed record ChangeRecord : TweakRecord;
 /// <summary>A change was undone.</summary>
 public sealed record UndoRecord : TweakRecord;
 
-/// <summary>A change Windows had reset was applied again: by the sign-in task, or with Apply again in the window.</summary>
+/// <summary>A change that was no longer in place was applied again: by the sign-in task, or with Apply again in the window.</summary>
 public sealed record ReapplyRecord : TweakRecord;
 
 /// <summary>Files were cleaned.</summary>

@@ -756,7 +756,7 @@
                             </Border>
                             <StackPanel>
                                 <!-- The switch shows on and off; an icon in front of the title marks only rows that need attention
-                                     (reset by Windows, partly applied). No icon column: an empty one looked like a missing icon. -->
+                                     (no longer in place, partly applied). No icon column: an empty one looked like a missing icon. -->
                                 <DockPanel>
                                     <ui:SymbolIcon DockPanel.Dock="Left" Symbol="{Binding StatusSymbol}" Filled="True" FontSize="16" Margin="0,2,8,0" VerticalAlignment="Top"
                                                    v:ThemeBrush.Key="{Binding StatusBrushKey}" Visibility="{Binding NeedsAttention, Converter={StaticResource BoolToVisibility}}" />

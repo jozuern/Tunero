@@ -27,6 +27,16 @@ public sealed record Banner(string Text, bool IsWarning)
     public System.Windows.Input.ICommand? Action { get; init; }
 
     public SymbolRegular ActionIcon { get; init; } = SymbolRegular.ArrowSync20;
+
+    /// <summary>What the button's command gets (a change's id).</summary>
+    public string? ActionParameter { get; init; }
+
+    /// <summary>A second button beside the first ("Leave as they are"); null for none.</summary>
+    public string? SecondText { get; init; }
+
+    public System.Windows.Input.ICommand? Second { get; init; }
+
+    public string? SecondParameter { get; init; }
 }
 
 public sealed record SummaryItem(string Label, string Value)
@@ -166,13 +176,20 @@ public sealed partial class TweakGroupRow(string key, string title, SymbolRegula
 
 public sealed record ChangeRecordItem(string TweakId, string Title, string When, string Details, string StateText, string Status, bool CanUndo)
 {
-    // What screen readers announce for this item in a list or combo box.
-    public override string ToString() => Title;
+    // What screen readers announce for this item in a list or combo box: a change no longer in place with that and why.
+    public override string ToString() => IsGone ? string.Join(", ", new[] { Title, StateText, ResetText }.OfType<string>()) : Title;
 
-    /// <summary>Set when the change is no longer in place: why (Windows update or other) for the row.</summary>
+    /// <summary>Set when the change is no longer in place and the user has not decided about it: why (Windows update or other) for the row.</summary>
     public string? ResetText { get; init; }
 
+    /// <summary>No longer in place and open: the row offers to leave it as it is.</summary>
     public bool IsReset => ResetText is not null;
+
+    /// <summary>No longer in place, and the user leaves it that way.</summary>
+    public bool IsLeft { get; init; }
+
+    /// <summary>No longer in place, decided or not: the row offers to apply it again.</summary>
+    public bool IsGone => IsReset || IsLeft;
 
     /// <summary>The definition, for the search box and the details; null for a change this version does not know.</summary>
     public Optimizer.Core.Tweaks.TweakDefinition? Tweak { get; init; }
@@ -193,6 +210,8 @@ public sealed record ChangeRecordItem(string TweakId, string Title, string When,
     public string UndoLabel => Loc.Instance.Format("Changes_UndoName", Title);
 
     public string ReapplyLabel => Loc.Instance.Format("Changes_ApplyAgainName", Title);
+
+    public string LeaveLabel => Loc.Instance.Format("Drift_LeaveName", Title);
 
     public string ValuesLabel => Loc.Instance.Format("Changes_ValuesName", Title);
 

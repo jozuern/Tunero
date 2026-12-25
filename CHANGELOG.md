@@ -107,6 +107,7 @@
 - **Install media:** choosing an ISO says what to enter for a file on a network drive.
 - **A part of the PC that does not answer** no longer holds up the scan: the other results show, and its own join when they are there.
 - **On a Windows that is too old,** Tunero says what to do next and opens the right page for it.
+- **Changes that are no longer in place:** you decide for each one whether Tunero applies it again or leaves it as it is and stops mentioning it. Tunero no longer blames Windows for what you may have changed back yourself.
 
 ### Fixed
 

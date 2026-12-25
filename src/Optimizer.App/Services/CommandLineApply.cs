@@ -484,7 +484,7 @@ public static class CommandLineApply
         if (newPc && profileId is not null) profileId = profiles.ForNewPc(profileId, pc.Facts);
         if (profiles.Choose(profileId, savedProfileId, pc.Facts) is not { } choice) return null;
         var profile = choice.Profile;
-        var plan = Recommendations.ForProfile(profile, pc.States, pc.Findings, pc.Facts, pc.Ignored, ignoredTweaks?.ToHashSet(StringComparer.Ordinal)).Plan;
+        var plan = Recommendations.ForProfile(profile, pc.States, pc.Findings, pc.Facts, pc.Ignored, ignoredTweaks?.ToHashSet(StringComparer.Ordinal), pc.Left).Plan;
         Log.Info("cli", "recommended plan", new { profile = profile.Id, source = choice.Source.ToString(), items = plan.Items.Count, excluded = plan.Excluded.Count });
         return new RecommendedSelection(profile, plan.Items.Select(i => i.Tweak).ToList(), plan.Excluded.Select(i => i.Tweak).ToList());
     }

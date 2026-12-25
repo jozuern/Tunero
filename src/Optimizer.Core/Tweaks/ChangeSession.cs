@@ -51,6 +51,9 @@ public sealed record PcSnapshot(Facts Facts, IReadOnlyList<TweakStatus> States, 
 
     /// <summary>The keys of the results the user ignores (<see cref="IgnoredResults.Key"/>), left out of <see cref="Facts"/>.</summary>
     public IReadOnlyCollection<string> Ignored { get; init; } = [];
+
+    /// <summary>The ids of the changes somebody turned back and the user leaves so (<see cref="Backup.TweakBackup.LeftAt"/>).</summary>
+    public IReadOnlySet<string> Left { get; init; } = new HashSet<string>();
 }
 
 /// <summary>
@@ -137,6 +140,13 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         engine.NoteDrift(kept, news);
         return true;
     }
+
+    /// <summary>
+    /// The user leaves these changes as they are after somebody turned them back, or wants to be told about them again
+    /// (<paramref name="left"/> false). Under the lock like <see cref="NoteDrift"/>, and allowed while a search for a cause
+    /// runs: no value on the PC changes. Returns the ids it could record it for.
+    /// </summary>
+    public Task<IReadOnlyList<string>> SetLeftAsync(IReadOnlyCollection<string> ids, bool left) => Locked(() => Task.Run(() => engine.SetLeft(ids, left)));
 
     /// <summary>One change of the session under the lock: the caller's hold, or the lock taken for this change alone.</summary>
     private async Task<T> Locked<T>(Func<Task<T>> change)
@@ -276,7 +286,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
     /// <summary>
     /// The re-apply task's run (<see cref="ReapplyTask"/>): the changes the Overview lists as reset by a Windows update
     /// that "Apply again" offers (no Expert, boot-critical or anti-cheat sensitive change), applied again in one go. A
-    /// change reset without an update (the user turned it back in Windows) stays as it is, so does one that went when Windows
+    /// change reset without an update (the user turned it back in Windows) stays as it is, so does one the user left as it is
+    /// (<see cref="DriftItem.LeftAsIs"/>), one that went when Windows
     /// was set back (<see cref="DriftItem.WindowsSetBack"/>: the user may have gone back because of it), and one that conflicts
     /// with another change of this app, by the check the apply itself makes (<see cref="TweakEngine.ConflictingWithAnotherChange"/>:
     /// one registry value, one service, one side of a power setting, or a declared conflict): the apply would refuse it at
@@ -295,8 +306,8 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
             var kept = new List<string>();
             var drift = engine.CheckDrift(pc.Facts, known, kept);
             engine.NoteDrift(kept, drift.Where(d => d.Backup.GoneOnVersion is null).Select(d => d.Tweak.Id));
-            if (drift.Count(d => d.WindowsSetBack) is > 0 and var setBack) Logging.Log.Info("drift", "Windows was set back: left alone", new { changes = setBack });
-            var candidates = drift.Where(d => d.WindowsUpdatedSince && d.Tweak.IsBatchSafe && d.Tweak.BrokenFrom?.Reached(pc.Facts) != true).Select(d => d.Tweak).ToList();
+            if (drift.Count(d => d.WindowsSetBack && !d.LeftAsIs) is > 0 and var setBack) Logging.Log.Info("drift", "Windows was set back: left alone", new { changes = setBack });
+            var candidates = drift.Where(d => d is { WindowsUpdatedSince: true, LeftAsIs: false } && d.Tweak.IsBatchSafe && d.Tweak.BrokenFrom?.Reached(pc.Facts) != true).Select(d => d.Tweak).ToList();
             var conflicting = candidates.Count == 0 ? new HashSet<string>() : engine.ConflictingWithAnotherChange(candidates, pc.Facts);
             return candidates.Where(t => !conflicting.Contains(t.Id)).ToList();
         });
@@ -372,6 +383,7 @@ public sealed class ChangeSession(TweakEngine engine, IRestorePoints restorePoin
         var facts = FactsBuilder.Build(scan.Profile, scan.Findings, catalog, registry, ignored);
         var states = await Task.Run(() => engine.DetectAll(visible, facts));
         var applied = states.Where(s => s.State is TweakState.Applied or TweakState.PendingRestart).Select(s => s.Tweak.Id).ToHashSet(StringComparer.Ordinal);
-        return new PcSnapshot(facts, states, applied, scan.Findings) { Profile = scan.Profile, Ignored = ignored };
+        var left = engine.Store.All().Where(b => b.LeftAt is not null).Select(b => b.TweakId).ToHashSet(StringComparer.Ordinal);
+        return new PcSnapshot(facts, states, applied, scan.Findings) { Profile = scan.Profile, Ignored = ignored, Left = left };
     }
 }

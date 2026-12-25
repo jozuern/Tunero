@@ -326,7 +326,7 @@ public sealed partial class MainViewModel
     /// <summary>The four numbers under the lists, from what the scan read anyway.</summary>
     private void BuildTiles()
     {
-        var tiles = Profile is { } profile ? FactTiles(profile, _backups.Count) : [];
+        var tiles = Profile is { } profile ? FactTiles(profile, _backups.Count(b => b.LeftAt is null)) : [];
         if (tiles.SequenceEqual(Tiles)) return;
         Tiles.Clear();
         foreach (var tile in tiles) Tiles.Add(tile);

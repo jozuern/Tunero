@@ -45,8 +45,12 @@ public static class Recommendations
     /// <param name="facts">The facts the states were read with, built without the ignored results (<see cref="FactsBuilder.Build"/>).</param>
     /// <param name="ignoredResults">The ignored results' keys (<see cref="IgnoredResults.Key"/>).</param>
     /// <param name="ignoredTweaks">The ids of the tweaks whose recommendation the user ignores.</param>
+    /// <param name="left">
+    /// The ids of the changes the user leaves as they are after somebody turned them back: a fix built for this PC is in no
+    /// tweak state (<see cref="TweakStatus.LeftAsIs"/>), and only its id says that it is not to be offered again.
+    /// </param>
     public static ProfiledPlan ForProfile(Profiles.UsageProfile profile, IEnumerable<TweakStatus> states, IEnumerable<Finding> findings, Facts facts,
-        IReadOnlyCollection<string>? ignoredResults = null, IReadOnlySet<string>? ignoredTweaks = null)
+        IReadOnlyCollection<string>? ignoredResults = null, IReadOnlySet<string>? ignoredTweaks = null, IReadOnlySet<string>? left = null)
     {
         var all = states as IReadOnlyCollection<TweakStatus> ?? states.ToList();
         var tweaks = Profiles.ProfileView.For(profile, all, facts, ignoredTweaks);
@@ -54,12 +58,16 @@ public static class Recommendations
         var keys = ignoredResults ?? [];
         var ignored = seen.Where(f => IgnoredResults.IsIgnored(f, keys)).ToList();
         var shown = ignored.Count == 0 ? seen : seen.Where(f => !IgnoredResults.IsIgnored(f, keys)).ToList();
-        return new ProfiledPlan(tweaks, shown, ignored, Build(tweaks, shown));
+        // A left change that would be offered as the fix of a problem is an ignored recommendation like one its own rule recommends.
+        if (all.Any(s => s.LeftAsIs))
+            tweaks = [.. tweaks.Select(p => p is { Status.LeftAsIs: true, Ignored: false } && shown.Any(f => WantsFix(f) && f.Fix is null && p.CanFix(f.Id)) ? p with { Ignored = true, Recommended = false } : p)];
+        return new ProfiledPlan(tweaks, shown, ignored, Build(tweaks, shown, left));
     }
 
     /// <param name="tweaks">Tweak states seen through the active profile.</param>
     /// <param name="findings">Findings as the active profile sees them (<see cref="Profiles.ProfileView.Findings"/>).</param>
-    public static RecommendationPlan Build(IEnumerable<Profiles.ProfiledTweak> tweaks, IEnumerable<Finding> findings)
+    /// <param name="left">The fixes built for this PC that the user leaves turned back (<see cref="ForProfile"/>).</param>
+    public static RecommendationPlan Build(IEnumerable<Profiles.ProfiledTweak> tweaks, IEnumerable<Finding> findings, IReadOnlySet<string>? left = null)
     {
         var items = new List<RecommendedItem>();
         var excluded = new List<RecommendedItem>();
@@ -75,11 +83,11 @@ public static class Recommendations
 
         // Fixes first: they address measured problems on this PC that matter for the profile. Runtime fixes are built for
         // this PC; catalog tweaks name the findings they fix (never one that works against the profile).
-        foreach (var f in findings.Where(f => f.Status == FindingStatus.Problem && (f.Critical || f.Impact > 0 || f.RecommendsFix)))
+        foreach (var f in findings.Where(WantsFix))
         {
             if (f.Fix is { } fix)
             {
-                if (Profiles.ProfileView.RuntimeFixAllowed(fix, list)) Add(new RecommendedItem(fix, null, f, f.Impact ?? 0));
+                if (left?.Contains(fix.Id) != true && Profiles.ProfileView.RuntimeFixAllowed(fix, list)) Add(new RecommendedItem(fix, null, f, f.Impact ?? 0));
                 continue;
             }
             // The plan applies without asking per item, so nothing may block it here (not even missing admin rights). A fix
@@ -105,4 +113,7 @@ public static class Recommendations
 
         return new RecommendationPlan(Order(items), Order(excluded));
     }
+
+    /// <summary>A problem that matters for the profile: the plan starts with its fix.</summary>
+    private static bool WantsFix(Finding f) => f.Status == FindingStatus.Problem && (f.Critical || f.Impact > 0 || f.RecommendsFix);
 }

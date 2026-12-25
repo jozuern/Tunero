@@ -178,7 +178,7 @@
   <data name="Since_WindowsSettings" xml:space="preserve"><value>settings {0}</value></data>
   <data name="Since_WindowsApps" xml:space="preserve"><value>apps that came back {0}</value></data>
   <data name="Since_WindowsStartup" xml:space="preserve"><value>new startup entries {0}</value></data>
-  <data name="Since_WindowsKept" xml:space="preserve"><value>Your changes are all still in place: {0}.</value></data>
+  <data name="Since_WindowsKept" xml:space="preserve"><value>The update reset none of your changes. In place: {0}.</value></data>
   <data name="Since_Dismiss" xml:space="preserve"><value>Hide this list</value></data>
   <data name="Scan_Idle" xml:space="preserve"><value>Ready</value></data>
   <data name="Nav_Tweaks" xml:space="preserve"><value>Tweaks</value></data>
@@ -204,8 +204,8 @@
   <data name="Result_NothingToDo" xml:space="preserve"><value>Nothing to change, the setting is already in place.</value></data>
   <data name="Result_Failed" xml:space="preserve"><value>Not applied. Nothing was left half-changed. Reason: {0}</value></data>
   <data name="Result_Undone" xml:space="preserve"><value>Undone: {0}</value></data>
-  <data name="Result_UndoneSkipped" xml:space="preserve"><value>Undone: {0}. Windows had already changed {1} of its values, so those were left as they are.</value></data>
-  <data name="Result_UndoneSkippedOne" xml:space="preserve"><value>Undone: {0}. Windows had already changed one of its values, so that one was left as it is.</value></data>
+  <data name="Result_UndoneSkipped" xml:space="preserve"><value>Undone: {0}. {1} of its values had already been changed by you, Windows or another program, so those were left as they are.</value></data>
+  <data name="Result_UndoneSkippedOne" xml:space="preserve"><value>Undone: {0}. One of its values had already been changed by you, Windows or another program, so that one was left as it is.</value></data>
   <data name="Result_UndoAll" xml:space="preserve"><value>Changes undone: {0}.</value></data>
   <data name="Changes_Title" xml:space="preserve"><value>Changes</value></data>
   <data name="Changes_Hint" xml:space="preserve"><value>Every setting Tunero changed, with the original values that Undo restores.</value></data>
@@ -357,7 +357,7 @@
   <data name="Past_NotApplied" xml:space="preserve"><value>Not applied: {0}</value></data>
   <data name="Past_Undone" xml:space="preserve"><value>Undone: {0}</value></data>
   <data name="Past_NotUndone" xml:space="preserve"><value>Not undone: {0}</value></data>
-  <data name="Past_Reapplied" xml:space="preserve"><value>Applied again after Windows had reset it: {0}</value></data>
+  <data name="Past_Reapplied" xml:space="preserve"><value>Applied again: {0}</value></data>
   <data name="Past_NotReapplied" xml:space="preserve"><value>Not applied again: {0}</value></data>
   <data name="Past_Cleaned" xml:space="preserve"><value>Cleaned up: {0}</value></data>
   <data name="Past_CleanedBytes" xml:space="preserve"><value>Cleaned up, {0} freed: {1}</value></data>
@@ -403,7 +403,7 @@
   <data name="Rp_FailedTitle" xml:space="preserve"><value>No restore point</value></data>
   <data name="Rp_FailedText" xml:space="preserve"><value>Windows did not create a restore point this time, although System Protection is on. Tunero's own backup still restores every value it changes. Continue without a restore point?</value></data>
   <data name="UndoAll_Title" xml:space="preserve"><value>Undo all changes?</value></data>
-  <data name="UndoAll_Text" xml:space="preserve"><value>Every change below goes back to its original value. Values Windows has changed since are left as they are.</value></data>
+  <data name="UndoAll_Text" xml:space="preserve"><value>Every change below goes back to its original value. Values that have been changed since are left as they are.</value></data>
   <data name="Busy" xml:space="preserve"><value>Working</value></data>
   <data name="Banner_AdminToApply" xml:space="preserve"><value>Changes need administrator rights. Start Tunero as administrator to apply or undo them.</value></data>
   <data name="Nav_Games" xml:space="preserve">
@@ -1941,10 +1941,18 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Drift_BannerUpdate" xml:space="preserve">
     <value>After the Windows update to {0}, these changes are no longer in place: {1}.</value>
   </data>
+  <data name="Drift_BannerUpdateOne" xml:space="preserve"><value>After the Windows update to {0}, this change is no longer in place: {1}.</value></data>
+  <data name="Drift_BannerMixed" xml:space="preserve"><value>These changes are no longer in place. After the Windows update to {0}: {1}. Changed back by you, Windows or another program: {2}.</value></data>
   <data name="Drift_BannerOther" xml:space="preserve">
-    <value>These changes are no longer in place, changed back by Windows or another program: {0}.</value>
+    <value>These changes are no longer in place, changed back by you, Windows or another program: {0}.</value>
   </data>
-  <data name="Drift_BannerSetBack" xml:space="preserve"><value>Windows was set back to an earlier version ({0}). These changes are no longer in place, and Tunero leaves them that way: {1}. On Changes you can apply each one again or undo it.</value></data>
+  <data name="Drift_BannerOtherOne" xml:space="preserve"><value>This change is no longer in place, changed back by you, Windows or another program: {0}.</value></data>
+  <data name="Drift_BannerSetBack" xml:space="preserve"><value>Windows was set back to an earlier version ({0}). These changes are no longer in place: {1}.</value></data>
+  <data name="Drift_BannerSetBackOne" xml:space="preserve"><value>Windows was set back to an earlier version ({0}). This change is no longer in place: {1}.</value></data>
+  <data name="Drift_Choose" xml:space="preserve"><value>Choose what to do</value></data>
+  <data name="Drift_Leave" xml:space="preserve"><value>Leave as they are</value></data>
+  <data name="Drift_LeaveOne" xml:space="preserve"><value>Leave as it is</value></data>
+  <data name="Drift_LeaveName" xml:space="preserve"><value>Leave {0} as it is</value></data>
   <data name="Drift_ShowChanges" xml:space="preserve"><value>Open Changes</value></data>
   <data name="Drift_More" xml:space="preserve">
     <value>and {0} more</value>
@@ -1952,21 +1960,25 @@ Nothing is changed. Tunero has to stay open, and a recording needs administrator
   <data name="Drift_ApplyAgain" xml:space="preserve">
     <value>Apply again</value>
   </data>
-  <data name="Drift_ConfirmIntro" xml:space="preserve">
-    <value>These changes were reset since Tunero applied them. The original values from before the first change stay saved, so undo still restores them.</value>
-  </data>
-  <data name="Drift_Individually" xml:space="preserve">
-    <value>Not applied again here, because each needs its own confirmation: {0}. Apply them one by one on the Changes page.</value>
-  </data>
+  <data name="Drift_ChooseTitle" xml:space="preserve"><value>Changes no longer in place</value></data>
+  <data name="Drift_ChooseIntro" xml:space="preserve"><value>Tunero applies the ticked changes again. The others stay as they are, and Tunero does not mention them again; you find them on Changes.</value></data>
+  <data name="Drift_ChooseFooter" xml:space="preserve"><value>The original values from before the first change stay saved, so undo still restores them.</value></data>
+  <data name="Drift_ChooseAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="Drift_ChooseApply" xml:space="preserve"><value>Apply {0} again</value></data>
+  <data name="Drift_ChooseApplyOne" xml:space="preserve"><value>Apply 1 again</value></data>
+  <data name="Drift_ChooseNone" xml:space="preserve"><value>Leave all as they are</value></data>
+  <data name="Drift_OwnConfirmation" xml:space="preserve"><value>Has its own confirmation afterwards</value></data>
+  <data name="Drift_Left" xml:space="preserve"><value>Left as they are: {0}. Tunero does not mention them again; you find them on Changes.</value></data>
+  <data name="Drift_LeftOne" xml:space="preserve"><value>Left as it is: {0}. Tunero does not mention it again; you find it on Changes.</value></data>
   <data name="Drift_ResetUpdate" xml:space="preserve">
     <value>Reset after the Windows update from {0} to {1}</value>
   </data>
   <data name="Drift_ResetSetBack" xml:space="preserve"><value>No longer in place since Windows was set back to {0} (before: {1})</value></data>
   <data name="Drift_ResetOther" xml:space="preserve">
-    <value>Reset by Windows or another program</value>
+    <value>Changed back by you, Windows or another program</value>
   </data>
   <data name="WinUpdated_AllGood" xml:space="preserve">
-    <value>Windows was updated from {0} to {1}. Every change made by Tunero is still in place. Changes: {2}.</value>
+    <value>Windows was updated from {0} to {1}. The update reset none of the changes made by Tunero. Changes in place: {2}.</value>
   </data>
   <data name="Reapplied_Many" xml:space="preserve"><value>Windows was updated to {0}. It had reset {1} changes, and Tunero applied them again {2}: {3}.</value></data>
   <data name="Reapplied_One" xml:space="preserve"><value>Windows was updated to {0}. It had reset one change, and Tunero applied it again {1}: {2}.</value></data>
@@ -2904,7 +2916,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Cli_FileUnwritable" xml:space="preserve"><value>Cannot write {0}: {1}</value></data>
   <data name="Cli_Exported" xml:space="preserve"><value>Changes exported to {1}: {0}. Left out because they belong to this PC only: {2}.</value></data>
   <data name="Cli_UndoSummary" xml:space="preserve"><value>Undone: {0}. Not fully undone: {1}.</value></data>
-  <data name="Cli_NothingReset" xml:space="preserve"><value>Nothing was reset: no change needs to be applied again.</value></data>
+  <data name="Cli_NothingReset" xml:space="preserve"><value>There is nothing to apply again.</value></data>
   <data name="Cli_ReapplySummary" xml:space="preserve"><value>Applied again: {0}. Failed: {1}.</value></data>
   <data name="Cli_AccountNotSignedIn" xml:space="preserve"><value>The account this run works for is not signed in, so nothing was applied again.</value></data>
   <data name="Cli_UnknownSection" xml:space="preserve"><value>--include does not know "{0}", so nothing was exported. Parts: {1}</value></data>

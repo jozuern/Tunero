@@ -82,7 +82,8 @@ public static partial class ReportBuilder
             var shown = _input.Findings.Where(f => f.Status != FindingStatus.Unsupported).ToList();
             int problems = shown.Count(f => f.IsProblem), unknown = shown.Count(f => f.Status == FindingStatus.Unknown), passed = shown.Count(f => f.Status == FindingStatus.Ok);
             var score = ReadinessScore.Compute(shown);
-            var active = _input.Changes.OrderByDescending(b => b.Created).ToList();
+            // One the user leaves turned back is not on.
+            var active = _input.Changes.Where(b => b.LeftAt is null).OrderByDescending(b => b.Created).ToList();
             return new Report
             {
                 Language = _lang,
@@ -98,7 +99,7 @@ public static partial class ReportBuilder
                 Days = Days(),
                 Active = Counted(active.Select(b => ChangeTitle(b).Title)),
                 UndoTitle = T("undo.title"),
-                Undo = active.Count == 0 ? [] : [T("undo.text"), T("undo.gone", Website)],
+                Undo = _input.Changes.Count == 0 ? [] : [T("undo.text"), T("undo.gone", Website)],
                 HardwareTitle = T("hardware"),
                 Hardware = Hardware(),
                 Benchmark = Benchmark(),
@@ -241,7 +242,7 @@ public static partial class ReportBuilder
 
         private IReadOnlyList<ReportDay>? _days;
 
-        /// <summary>By day, the latest first: the changes that are on, whenever they were made, and what else was done lately.</summary>
+        /// <summary>By day, the latest first: the changes that can be undone, whenever they were made, and what else was done lately.</summary>
         private IReadOnlyList<ReportDay> Days() => _days ??=
         [
             .. _input.Changes.Select(b => (Time: b.Created, Change: Applied(b)))
@@ -256,7 +257,7 @@ public static partial class ReportBuilder
         private ReportChange Applied(TweakBackup backup)
         {
             var (title, summary) = ChangeTitle(backup);
-            return new ReportChange(T("applied", title), summary);
+            return new ReportChange(T(backup.LeftAt is null ? "applied" : "appliedBack", title), summary);
         }
 
         /// <summary>A line of the history that is no change that is on; null for what is listed as one, a scan or an update.</summary>

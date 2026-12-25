@@ -7,6 +7,33 @@
                  Width="760" MinHeight="0" SizeToContent="Height" MaxHeight="820" ResizeMode="NoResize"
                  WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
                  ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica">
+    <ui:FluentWindow.Resources>
+        <!-- One value: where it is, what it is now, what it will be -->
+        <DataTemplate x:Key="ValueRow">
+            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="180" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Target}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,16,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding Before}" Style="{StaticResource Mono}" Margin="0,0,12,0" />
+                    <TextBlock x:Name="After" Grid.Column="{Binding AfterColumn}" Grid.ColumnSpan="{Binding AfterSpan}" Text="{Binding After}" Style="{StaticResource Mono}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </Grid>
+            </Border>
+            <!-- A value that already is what the change writes ("Already set"): not bold, so the real changes stand out -->
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Unchanged}" Value="True">
+                    <Setter TargetName="After" Property="FontWeight" Value="Normal" />
+                    <Setter TargetName="After" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding SaysAlreadySet}" Value="True">
+                    <Setter TargetName="After" Property="FontFamily" Value="{DynamicResource ContentControlThemeFontFamily}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </ui:FluentWindow.Resources>
     <Grid x:Name="Root">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -70,6 +97,44 @@
                             </v:ItemList.ItemTemplate>
                         </v:ItemList>
                     </StackPanel>
+                    <!-- Changes to decide about one by one: a check box each, with why it is listed and its values under it -->
+                    <StackPanel x:Name="ChoicesPanel" Margin="0,16,0,0" Visibility="Collapsed">
+                        <Grid x:Name="ChoiceHeader" Margin="29,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="180" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_Target}" />
+                            <ui:TextBlock Grid.Column="1" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_Now}" />
+                            <ui:TextBlock Grid.Column="2" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{l:Tr Confirm_New}" />
+                        </Grid>
+                        <!-- The check box template insets its box: the negative margin lines the boxes up with the text above -->
+                        <CheckBox x:Name="AllChoices" IsChecked="{Binding Picks.AllChecked}" Margin="-10,0,0,4" AutomationProperties.Name="{l:Tr Drift_ChooseAll}" AutomationProperties.HelpText="{Binding Picks.Summary}"
+                                  Visibility="{Binding OffersAll, Converter={StaticResource BoolToVisibility}}">
+                            <WrapPanel>
+                                <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Drift_ChooseAll}" Margin="0,0,8,0" />
+                                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Picks.Summary}" VerticalAlignment="Center" />
+                            </WrapPanel>
+                        </CheckBox>
+                        <v:ItemList x:Name="ChoiceList" Focusable="False">
+                            <v:ItemList.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <CheckBox IsChecked="{Binding Choice.IsChecked}" Margin="-10,4,0,4" AutomationProperties.Name="{Binding Choice.Title}" AutomationProperties.HelpText="{Binding Choice.HelpText}">
+                                            <StackPanel>
+                                                <ui:TextBlock FontTypography="Body" Text="{Binding Choice.Title}" TextWrapping="Wrap" />
+                                                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Choice.Text}" TextWrapping="Wrap" />
+                                                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Choice.Note}" TextWrapping="Wrap" Visibility="{Binding Choice.Note, Converter={StaticResource NullToVisibility}}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <v:ItemList ItemsSource="{Binding Values}" ItemTemplate="{StaticResource ValueRow}" Focusable="False" Margin="29,0,0,8"
+                                                    Visibility="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type v:ItemList}}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </v:ItemList.ItemTemplate>
+                        </v:ItemList>
+                    </StackPanel>
                     <!-- Technical details off: the exact values stay folded until asked for -->
                     <ui:HyperlinkButton x:Name="ShowChangesButton" Padding="0" Margin="0,16,0,0" Click="ShowChanges_Click" Visibility="Collapsed" />
                     <ui:TextBlock x:Name="ChangesHeader" FontTypography="BodyStrong" Text="{l:Tr Confirm_Changes}" Margin="0,24,0,8" AutomationProperties.HeadingLevel="Level2" />
@@ -84,34 +149,7 @@
                         <ui:TextBlock x:Name="NewHeader" Grid.Column="2" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     </Grid>
                     <Separator x:Name="ChangesSeparator" />
-                    <v:ItemList x:Name="ChangeList">
-                        <v:ItemList.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="0,8">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="180" />
-                                            <ColumnDefinition Width="180" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding Target}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,16,0" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Before}" Style="{StaticResource Mono}" Margin="0,0,12,0" />
-                                        <TextBlock x:Name="After" Grid.Column="{Binding AfterColumn}" Grid.ColumnSpan="{Binding AfterSpan}" Text="{Binding After}" Style="{StaticResource Mono}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                                    </Grid>
-                                </Border>
-                                <!-- A value that already is what the change writes ("Already set"): not bold, so the real changes stand out -->
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding Unchanged}" Value="True">
-                                        <Setter TargetName="After" Property="FontWeight" Value="Normal" />
-                                        <Setter TargetName="After" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding SaysAlreadySet}" Value="True">
-                                        <Setter TargetName="After" Property="FontFamily" Value="{DynamicResource ContentControlThemeFontFamily}" />
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </v:ItemList.ItemTemplate>
-                    </v:ItemList>
+                    <v:ItemList x:Name="ChangeList" ItemTemplate="{StaticResource ValueRow}" />
                 </StackPanel>
             </ScrollViewer>
         </DockPanel>

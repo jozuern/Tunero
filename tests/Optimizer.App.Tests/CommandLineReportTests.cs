@@ -7,6 +7,7 @@ using Optimizer.Core.Apps;
 using Optimizer.Core.Backup;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Debloat;
+using Optimizer.Core.Docs;
 using Optimizer.Core.Platform;
 using Optimizer.Core.Tests;
 using Optimizer.Core.Tweaks;
@@ -148,6 +149,26 @@ public sealed class CommandLineReportTests : IDisposable
         Assert.Equal(3, report.Lines.Count);
         // It asks for states and nothing else: no change, no program.
         Assert.Empty(_fx.Services.Store.All());
+    }
+
+    /// <summary>A change the user leaves turned back is named as that; a script that only knows the states still reads that it is not in place.</summary>
+    [Fact]
+    public async Task TheStatusSaysWhatTheUserLeavesTurnedBack()
+    {
+        var engine = _fx.Services.Engine;
+        foreach (var id in new[] { Mouse, Extensions })
+        {
+            Assert.Equal(ApplyOutcome.Applied, (await engine.ApplyAsync(Tweak(id), _fx.Host.Facts, new ApplyOptions { WithoutRestorePoint = true })).Outcome);
+            foreach (var a in Tweak(id).Actions) a.Restore(_fx.Pc.Context, engine.Store.Get(id)!.Entries.Single(e => e.TargetKey == a.TargetKey).Original);
+        }
+        await _fx.Services.Session.SetLeftAsync([Mouse], left: true);
+        var report = new CliReport("--status");
+        CommandLineApply.Describe([.. engine.DetectAll([Tweak(Mouse), Tweak(Extensions)], _fx.Host.Facts)], _ => DefaultMatch.Unknown, report);
+        Assert.All(report.Items, i => Assert.Equal((true, "revertedByWindows"), (i.ByTunero, i.Result)));
+        Assert.Equal([true, null], report.Items.Select(i => i.Left));
+        Assert.Single(report.Lines, l => l.Contains(Labels.Current.Get("en", "state.LeftAsIs"), StringComparison.Ordinal));
+        var items = JsonNode.Parse(report.ToJson(0, "26300.1000"))!["items"]!.AsArray();
+        Assert.Equal([true, false], items.Select(i => i!.AsObject().ContainsKey("left")));
     }
 
     /// <summary>

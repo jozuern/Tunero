@@ -45,30 +45,37 @@ public sealed class ReportedResultsTests : IDisposable
     }
 
     private string Failed => Loc.Instance.Format("Result_BatchFailedNames", _fx.Runner.Title(_bad));
-    /// <summary>A preview, which "Apply again" leaves out as it does an Expert change: the note names it.</summary>
-    private static readonly TweakDefinition Preview = TweakCatalog.Current.Visible.First(t => t.Preview);
-    private string PreviewNote => Loc.Instance.Format("Drift_Individually", _fx.Runner.Title(Preview));
+    /// <summary>A change no longer in place that is not ticked in the list: it stays as it is, and the note says so.</summary>
+    private static readonly TweakDefinition Other = TweakCatalog.Current.Visible.First(t => t.IsBatchSafe);
+    private string LeftNote => Loc.Instance.Format("Drift_LeftOne", _fx.Runner.Title(Other));
+
+    private async Task<(ResultMessage? Text, bool Decided)> Decide(params (TweakDefinition Tweak, bool Ticked)[] changes)
+    {
+        _fx.Pc.Store.Save(new TweakBackup { TweakId = Other.Id });
+        var list = new ResetChecklist(changes.Select(c => new DriftItem(c.Tweak, new TweakBackup { TweakId = c.Tweak.Id }, "26300.1000", "26300.1000")), expertMode: false);
+        foreach (var (row, change) in list.Rows.Zip(changes)) row.IsChecked = change.Ticked;
+        using var reported = new ReportedResults(_fx.Runner);
+        return await MainViewModel.DecideAsync(_fx.Runner, list, reported, () => false);
+    }
 
     [Fact]
     public void ApplyAgainKeepsAFailureNextToTheNote() => SingleThread.Run(async () =>
     {
-        var line = await MainViewModel.ReapplyAsync(_fx.Runner, [_good, _bad], [Preview]);
+        var (line, _) = await Decide((_good, true), (_bad, true), (Other, false));
         Assert.NotNull(line);
         Assert.Contains(Failed, line.Text, StringComparison.Ordinal);
-        Assert.EndsWith(PreviewNote, line.Text, StringComparison.Ordinal);
+        Assert.EndsWith(LeftNote, line.Text, StringComparison.Ordinal);
         Assert.Equal(InfoBarSeverity.Warning, line.Severity);
     });
 
     [Fact]
-    public void ApplyAgainLeavesTheRunnersMessageWhereThereIsNothingToAdd() => SingleThread.Run(async () =>
+    public void ApplyAgainSaysOnlyWhatHappened() => SingleThread.Run(async () =>
     {
-        // Only changes with a confirmation of their own were reset: the note is the whole answer.
-        Assert.Equal(new ResultMessage(PreviewNote, InfoBarSeverity.Informational), await MainViewModel.ReapplyAsync(_fx.Runner, [], [Preview]));
-        // None of those: the runner's result says it all.
-        Assert.Null(await MainViewModel.ReapplyAsync(_fx.Runner, [_good], []));
-        // Refused or cancelled: its reason stays, without a note as if something had been applied.
+        // Nothing ticked: the note is the whole answer.
+        Assert.Equal((new ResultMessage(LeftNote, InfoBarSeverity.Informational), true), await Decide((Other, false)));
+        // Refused or cancelled: its reason stays, without a note as if something had been decided.
         _fx.Dialogs.ConfirmApplyResult = null;
-        Assert.Null(await MainViewModel.ReapplyAsync(_fx.Runner, [_good], [Preview]));
+        Assert.Equal((null, false), await Decide((_good, true), (Other, false)));
     });
 
     private async Task<(ResultMessage? Line, bool Changed)> Import(ImportPlan plan, string? skipped, ResultMessage? removal = null)

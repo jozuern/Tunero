@@ -63,7 +63,7 @@ public static partial class ReportBuilder
         public ShareCard Card()
         {
             var shown = _input.Findings.Where(f => f.Status != FindingStatus.Unsupported).ToList();
-            int problems = shown.Count(f => f.IsProblem), changes = _input.Changes.Count;
+            int problems = shown.Count(f => f.IsProblem), changes = _input.Changes.Count(b => b.LeftAt is null);
             // What could not be checked is no check.
             var checks = shown.Count(f => f.Status != FindingStatus.Unknown);
             var freed = _input.History.OfType<CleanupRecord>().Sum(c => Math.Max(0, c.Bytes ?? 0));

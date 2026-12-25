@@ -92,36 +92,81 @@ public sealed partial class MainViewModel
         SuggestedProfileText = _state.Suggested is { } s && s.Id != _state.Usage.Id && Profile is not null ? Loc.Instance.Format("Profile_Suggested", ProfileName(s)) : null;
     }
 
-    /// <summary>Applies every reset change again (one confirmation). What needs a confirmation of its own is left for the Changes page.</summary>
+    /// <summary>The changes no longer in place in one list with check boxes: apply again, or leave as they are.</summary>
     [RelayCommand(CanExecute = nameof(CanChange))]
-    private async Task ReapplyDriftAsync()
+    private Task ChooseDriftAsync() => Runner.InTurnAsync(async () =>
     {
-        var (line, changes) = await Runner.InTurnAsync(async () =>
+        if (_state.Drift.Count == 0)
         {
-            var (safe, individually) = _state.DriftToReapply();
-            using var run = _services.History.BeginRun(reapply: true);
-            return (await ReapplyAsync(Runner, safe, individually), safe.Count > 0);
-        });
-        if (line is null) return;
-        ShowResult(line.Text, line.Severity);
-        ResultShowsChanges = changes;
-    }
+            await NothingLeftToDo();
+            return;
+        }
+        using var run = _services.History.BeginRun(reapply: true);
+        using var reported = new ReportedResults(Runner);
+        var line = await DecideAsync(Runner, new ResetChecklist(_state.Drift, ExpertMode), reported, () => CurrentPage == Page.Overview);
+        // Nothing was written: the list of the changes no longer in place is read again here, else by the scan after the change.
+        if (line.Decided && !reported.Changed) await AfterLeavingAsync();
+        if (line.Text is not { } text) return;
+        ShowResult(text.Text, text.Severity);
+        ResultShowsChanges = true;
+    });
 
     /// <summary>
-    /// Applies what can go together and returns the line to show after it, or null when the runner's own message stays: there
-    /// is nothing to add to it, or the batch did not run (cancelled, busy, no restore point). The note about the changes left
-    /// out (<paramref name="individually"/>) names them and comes with the batch's result, not in its place: it hid a failure
-    /// before anyone could read it.
+    /// Asks with the list, applies what is ticked (together, then one by one what has a confirmation of its own; cancelling
+    /// that leaves the change open) and returns the line about it: what the runner reported and what was left as it is. A
+    /// failure stays in it. No text when the runner's own message says it all, not decided when the list was cancelled.
     /// </summary>
-    internal static async Task<ResultMessage?> ReapplyAsync(ChangeRunner runner, IReadOnlyList<TweakDefinition> safe, IReadOnlyList<TweakDefinition> individually)
+    /// <param name="cardTells">The Overview's result card names what the batch did: the line then leaves it out.</param>
+    internal static async Task<(ResultMessage? Text, bool Decided)> DecideAsync(ChangeRunner runner, ResetChecklist list, ReportedResults reported, Func<bool> cardTells)
     {
-        var note = individually.Count > 0 ? Loc.Instance.Format("Drift_Individually", string.Join("; ", individually.Select(runner.Title))) : null;
-        if (safe.Count == 0) return note is null ? null : new ResultMessage(note, InfoBarSeverity.Informational);
-        using var reported = new ReportedResults(runner);
-        var results = await runner.ApplyBatchAsync(safe, Loc.Instance["Drift_ApplyAgain"], Loc.Instance["Drift_ConfirmIntro"]);
-        if (note is null || results.Count == 0) return null;
-        reported.Add(note);
-        return reported.Line;
+        if (await runner.DecideResetAsync(list) is not { } decision) return (null, false);
+        if (decision.Applied && cardTells()) reported.Clear();
+        foreach (var t in decision.OneByOne) await runner.ApplyAsync(t);
+        if (decision.Left.Count > 0) reported.Add(LeftText(decision.Left.Count, () => list.Rows.First(r => r.Key == decision.Left[0]).Title));
+        return (reported.Line, true);
+    }
+
+    /// <summary>"Left as they are: 3. Tunero does not mention them again; you find them on Changes."; a single one by its name.</summary>
+    private static string LeftText(int count, Func<string> title) =>
+        count == 1 ? Loc.Instance.Format("Drift_LeftOne", title()) : Loc.Instance.Format("Drift_Left", count);
+
+    /// <summary>
+    /// Every change an info bar names stays as it is. <paramref name="bar"/> says which bar: the changes that went when
+    /// Windows was set back have their own (<see cref="SetBackBar"/>).
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanChange))]
+    private Task LeaveDriftAsync(string? bar) => LeaveAsync(_state.Drift.Where(d => d.WindowsSetBack == (bar == SetBackBar)).Select(d => d.Tweak.Id).ToList());
+
+    private const string SetBackBar = "setBack", ResetBar = "reset";
+
+    /// <summary>One change stays as it is, from its row on the Changes page or the info bar about it alone.</summary>
+    [RelayCommand(CanExecute = nameof(CanChange))]
+    private Task LeaveRecordAsync(string tweakId) => LeaveAsync([tweakId]);
+
+    /// <summary>Of the changes named when the button was pressed, the ones that are still not in place once it is this one's turn.</summary>
+    private Task LeaveAsync(IReadOnlyCollection<string> ids) => Runner.InTurnAsync(async () =>
+    {
+        var open = _state.Drift.Where(d => ids.Contains(d.Tweak.Id)).ToList();
+        if (open.Count > 0)
+        {
+            if (await Runner.LeaveAsync(open.Select(d => d.Tweak.Id).ToList()) is not { } left) return;
+            await AfterLeavingAsync();
+            if (left.Count > 0)
+            {
+                ShowResult(LeftText(left.Count, () => Runner.Title(open.First(d => d.Tweak.Id == left[0]).Tweak)));
+                ResultShowsChanges = true;
+                return;
+            }
+        }
+        await NothingLeftToDo();
+    });
+
+    /// <summary>Which changes are left as they are is in their backups: both are read again, nothing else has changed.</summary>
+    private async Task AfterLeavingAsync()
+    {
+        await _state.RefreshTweaksAsync();
+        await RefreshChangesStateAsync();
+        Rebuild();
     }
 
     [RelayCommand(CanExecute = nameof(CanChange))]
@@ -130,9 +175,4 @@ public sealed partial class MainViewModel
         using var run = _services.History.BeginRun(reapply: true);
         if (ResolveTweak(tweakId) is { } t) await Runner.ApplyAsync(t);
     }
-
-    private static string DriftReason(DriftItem d) =>
-        d.WindowsUpdatedSince ? Loc.Instance.Format("Drift_ResetUpdate", d.AppliedOn, d.Current)
-        : d.WindowsSetBack ? Loc.Instance.Format("Drift_ResetSetBack", d.Current, d.AppliedOn)
-        : Loc.Instance["Drift_ResetOther"];
 }

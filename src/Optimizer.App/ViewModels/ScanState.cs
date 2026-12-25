@@ -62,7 +62,7 @@ internal sealed record WindowsUpdateNotice(string Last, string Current, int Back
 
 /// <summary>
 /// The window's scan and plan state without WPF: the last scan's hardware profile, findings and tweak states, the
-/// profile in use and the plan the Overview's checklist applies, the changes Windows reset, and the logic around them (one
+/// profile in use and the plan the Overview's checklist applies, the changes no longer in place, and the logic around them (one
 /// scan at a time, the background CPU sample and late parts merged after the page is ready, the profile choice after a scan, ignored
 /// results and recommendations). <see cref="MainViewModel"/> keeps the text, the observable properties and the rows and
 /// builds them again on <see cref="Updated"/>.
@@ -115,6 +115,9 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     public IReadOnlyList<TweakStatus> TweakStates { get; private set; } = [];
     public IReadOnlyList<TweakStatus> DeviceStates { get; private set; } = [];
     public IReadOnlyList<DriftItem> Drift { get; private set; } = [];
+
+    /// <summary>The changes no longer in place that the user leaves as they are: on the Changes page, and mentioned nowhere else.</summary>
+    public IReadOnlyList<DriftItem> Left { get; private set; } = [];
     public Facts Facts { get; private set; } = new();
     public DateTime? LastScanTime { get; private set; }
 
@@ -542,7 +545,8 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
 
     private void ShowTweakStates(TweakRead read)
     {
-        (Facts, TweakStates, DeviceStates, Drift, _activeChanges) = (read.Facts, read.Catalog, read.Device, read.Drift, read.ActiveChanges);
+        (Facts, TweakStates, DeviceStates, _activeChanges) = (read.Facts, read.Catalog, read.Device, read.ActiveChanges);
+        ShowDrift(read.Drift);
         Raise(ScanUpdate.StatesRead);
         EnsureProfile();
         ApplyProfile();
@@ -594,7 +598,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// </summary>
     private void ApplyProfile() =>
         (Profiled, ProfiledFindings, IgnoredFindings, Plan) = Recommendations.ForProfile(Usage, TweakStates, Findings, Facts,
-            settings.IgnoredFindings.ToHashSet(StringComparer.Ordinal), IgnoredTweakIds());
+            settings.IgnoredFindings.ToHashSet(StringComparer.Ordinal), IgnoredTweakIds(), Left.Select(d => d.Tweak.Id).ToHashSet(StringComparer.Ordinal));
 
     /// <summary>Another profile, from the picker (<paramref name="save"/>) or for this session only: everything is rated again, nothing is read.</summary>
     public void SetProfile(string id, bool save)
@@ -642,17 +646,9 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         ApplyProfile();
     }
 
-    /// <summary>
-    /// The changes Windows reset that "Apply again" applies together (batch-safe ones), and the ones left for the Changes page,
-    /// where each is applied with its own confirmation: previews, Expert changes and those that can affect anti-cheats. A
-    /// change that went when Windows was set back is in neither: the user decides about each on the Changes page.
-    /// </summary>
-    public (IReadOnlyList<TweakDefinition> Safe, IReadOnlyList<TweakDefinition> Individually) DriftToReapply()
-    {
-        var reset = Drift.Where(d => !d.WindowsSetBack).Select(d => d.Tweak).ToList();
-        return (reset.Where(t => t.IsBatchSafe).ToList(), reset.Where(t => !t.IsBatchSafe).ToList());
-    }
+    /// <summary>What the user still has to decide about, apart from what they decided to leave.</summary>
+    private void ShowDrift(IReadOnlyList<DriftItem> items) => (Drift, Left) = (items.Where(d => !d.LeftAsIs).ToList(), items.Where(d => d.LeftAsIs).ToList());
 
-    /// <summary>Developer aid for screenshots: shows these changes as reset by Windows, without touching anything.</summary>
-    public void PreviewDrift(IReadOnlyList<DriftItem> items) => Drift = items;
+    /// <summary>Developer aid for screenshots: shows these changes as no longer in place, without touching anything.</summary>
+    public void PreviewDrift(IReadOnlyList<DriftItem> items) => ShowDrift(items);
 }
