@@ -7,7 +7,7 @@ Schaltet die Speicheroptimierung ein. Wird der Platz knapp, löscht sie temporä
 Die Speicheroptimierung ist eine Windows-Funktion. Sie entfernt temporäre Dateien, die gerade nicht gebraucht werden, und standardmäßig Dateien, die seit mehr als 30 Tagen im Papierkorb liegen [2]. Standardmäßig läuft sie, wenn auf dem Laufwerk wenig Platz frei ist [1][2]. Downloads bleiben unberührt, solange du diese Regel nicht einschaltest [2]. Tunero schaltet den Schalter unter Einstellungen > System > Speicher ein. Dort kannst du die Regeln anpassen. Der Registry-Wert, den Tunero schreibt, steckt hinter diesem Schalter. Microsoft dokumentiert ihn nicht eigens.
 
 ## Warum es helfen kann
-Hält Platz für Spiele-Updates und Shader-Caches frei, ohne dass du manuell aufräumen musst.
+Hält Platz für Updates und deine eigenen Dateien frei, ohne dass du manuell aufräumen musst.
 
 ## Belege
 Kein direkter Effekt auf die Leistung. Sie beugt Problemen durch vollen Speicher vor.

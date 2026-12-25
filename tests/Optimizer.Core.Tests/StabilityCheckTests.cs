@@ -323,6 +323,64 @@ public class StabilityCheckTests
         Assert.DoesNotContain("What the Stop codes say", unknown, StringComparison.Ordinal);
     }
 
+    private static readonly SystemInfo Laptop = new("LENOVO", "82L5", [10], HasBattery: true, LidPresent: true, HypervisorPresent: false);
+
+    /// <summary>The page as the window shows it: with the values every result gets from the PC (<see cref="CommonParams"/>).</summary>
+    private static string PageOn(HardwareProfile pc, Finding f, string lang = "en") =>
+        Page(f with { Params = CommonParams.Under(CommonParams.For(pc, CatalogData.Current), f.Params) }, lang);
+
+    /// <summary>
+    /// The recovery key stood first although the first BIOS step was the fourth: a driver update asks for no key. It belongs
+    /// right before the first step that changes something in the BIOS, also for a code the table does not know.
+    /// </summary>
+    [Theory]
+    [InlineData(0x9F, "Open Device Manager", "newer BIOS")]
+    [InlineData(0x124, null, "Turn off all overclocking")]
+    [InlineData(0xDEAD, "Look up the Stop error code", "Turn off overclocking")]
+    public void TheRecoveryKeyStandsRightBeforeTheFirstBiosStep(int code, string? before, string bios)
+    {
+        var pc = Pc(Quiet, [Stop((uint)code, 1)]);
+        var steps = PageOn(pc, Check(new UnexpectedRestartCheck(), pc)).Split('\n').Where(l => l.StartsWith("1. ", StringComparison.Ordinal)).ToList();
+        var key = steps.FindIndex(l => l.Contains("ecovery key", StringComparison.Ordinal));
+        Assert.True(key >= 0, "no step about the recovery key");
+        Assert.Contains(bios, steps[key + 1], StringComparison.Ordinal);
+        Assert.DoesNotContain(steps.Take(key), l => l.Contains("BIOS", StringComparison.Ordinal) || l.Contains("overclocking", StringComparison.Ordinal));
+        if (before is null) Assert.Equal(0, key);
+        else Assert.Contains(before, steps[0], StringComparison.Ordinal);
+    }
+
+    /// <summary>A code without a step in the BIOS says nothing about the key.</summary>
+    [Fact]
+    public void WithoutABiosStepNobodyLooksForTheRecoveryKey()
+    {
+        var pc = Pc(Quiet, [Stop(0xD1, 1)]);
+        Assert.DoesNotContain("ecovery key", PageOn(pc, Check(new UnexpectedRestartCheck(), pc)), StringComparison.Ordinal);
+    }
+
+    /// <summary>"Check the wattage of the power supply" and "turn off XMP" are for desktops; a laptop has a charger, a battery and a fan full of dust.</summary>
+    [Theory]
+    [InlineData("en", "power supply has", "XMP", "repair shop")]
+    [InlineData("de", "ob das Netzteil genug", "XMP", "Werkstatt")]
+    public void ALaptopThatSwitchesOffGetsStepsForALaptop(string lang, string supply, string profile, string shop)
+    {
+        var events = new[] { new UnexpectedShutdown(Day(2), 0, false), new UnexpectedShutdown(Day(5), 0, false) };
+        var desktop = Pc(Quiet, events);
+        var laptop = desktop with { System = Laptop };
+        string Steps(HardwareProfile pc) => PageOn(pc, Check(new UnexpectedRestartCheck(), pc), lang);
+        Assert.Contains(supply, Steps(desktop), StringComparison.Ordinal);
+        Assert.DoesNotContain(shop, Steps(desktop), StringComparison.Ordinal);
+        var page = Steps(laptop);
+        Assert.Contains(shop, page, StringComparison.Ordinal);
+        Assert.All([supply, profile, lang == "en" ? "ecovery key" : "iederherstellungsschlüssel"], s => Assert.DoesNotContain(s, page, StringComparison.Ordinal));
+        // The files come before anything is tried.
+        Assert.True(page.IndexOf(lang == "en" ? "Back up" : "Sichere", StringComparison.Ordinal) is > 0 and var backup && backup < page.IndexOf(shop, StringComparison.Ordinal));
+
+        // The same for the steps of a Stop code: no wattage to check, the rest stays.
+        var crash = Pc(Quiet, [Stop(0x124, 1)]);
+        Assert.Contains(supply, Steps(crash), StringComparison.Ordinal);
+        Assert.DoesNotContain(supply, Steps(crash with { System = Laptop }), StringComparison.Ordinal);
+    }
+
     /// <summary>A long press of the power button that Windows stored as a Stop code is the user's own action.</summary>
     [Fact]
     public void TheHeldPowerButtonIsNoCrash() =>
@@ -461,7 +519,7 @@ public class StabilityCheckTests
             Changes = [new SystemChange(Day(3), SystemChangeKind.WindowsUpdate, "Update", "KB1")],
             RefusedDrivers = null,
         };
-        var timeline = StabilityTimeline.Build(Pc(data, [new UnexpectedShutdown(Day(2, 40), 0x116, false)], [new OwnChange(Day(3, 5), "gaming.mode", false)]).Extras)!;
+        var timeline = StabilityTimeline.Build(Pc(data, [new UnexpectedShutdown(Day(2, 34.2), 0x116, false)], [new OwnChange(Day(3, 5), "gaming.mode", false)]).Extras)!;
         Assert.Equal([2, 3, 4], timeline.Days.Select(d => (DateTime.Today - d.Date).Days));
         var newest = timeline.Days[0].Entries;
         Assert.Equal([(StabilityKind.StopError, null, 1), (StabilityKind.ProgramCrash, "Game.exe", 2), (StabilityKind.GraphicsReset, "nvlddmkm", 1), (StabilityKind.ProgramHang, "Other.exe", 1)],
@@ -474,6 +532,24 @@ public class StabilityCheckTests
         // "Not read" is said, so that a missing line does not read as "nothing happened".
         Assert.Equal([StabilityKind.DriverBlocked], timeline.Unread);
         Assert.Null(StabilityTimeline.Build(new HardwareExtras()));
+    }
+
+    /// <summary>
+    /// The list called a drive error 9 minutes before a shutdown "shortly before", while the check above it counted only
+    /// 5 minutes and passed. Both have one limit; the line itself stays in the list, without the words.
+    /// </summary>
+    [Theory]
+    [InlineData(4, true)]
+    [InlineData(9, false)]
+    public void TheListAndTheChecksMeanTheSameByShortlyBefore(int minutes, bool close)
+    {
+        var data = Quiet with { DriveEvents = [new DriveEvent(Day(3), DriveEventKind.Retry, 0)], GraphicsEvents = [Reset(6, 0), Reset(6, 1.5, GraphicsEventKind.DriverError)] };
+        var pc = Pc(data, [new UnexpectedShutdown(Day(3, minutes), 0, false), new UnexpectedShutdown(Day(6, 1.5 + minutes), 0, false)]);
+        Assert.Equal(close ? "yes" : "", Check(new StorageErrorCheck(), pc).Params["beforeShutdown"]);
+        Assert.Equal(close ? "yes" : "", Check(new GraphicsResetCheck(), pc).Params["beforeShutdown"]);
+        var entries = StabilityTimeline.Build(pc.Extras)!.Days.SelectMany(d => d.Entries).ToList();
+        Assert.Equal(close, Assert.Single(entries, e => e.Kind == StabilityKind.DriveError).CloseToShutdown);
+        Assert.Equal(close, Assert.Single(entries, e => e.Kind == StabilityKind.GraphicsReset).CloseToShutdown);
     }
 
     [Fact]

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Optimizer.App.Services;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Findings;
+using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Hardware;
 using Wpf.Ui.Controls;
 
@@ -45,7 +46,8 @@ public sealed partial class MainViewModel
         if (Profile is { } profile)
             foreach (var row in PartsText.Rows(PartsTable.Build(profile, _state.Findings, _catalog), _state.Usage.Goal)) Parts.Add(row);
         PartsSummary = PartsText.Summary(Parts);
-        Upgrade = Profile is { } p && UpgradeAnswer.For(p, asked: _state.Usage.Id == "lowEnd") is { } answer ? PartsText.Card(answer, p.Memory) : null;
+        var shutdowns = IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()).FirstOrDefault(f => f is { Id: UnexpectedRestartCheck.Id, IsProblem: true });
+        Upgrade = Profile is { } p && UpgradeAnswer.For(p, asked: _state.Usage.Id == "lowEnd") is { } answer ? PartsText.Card(answer, p, shutdowns) : null;
     }
 
     /// <summary>The details of the result behind a row of the parts table.</summary>

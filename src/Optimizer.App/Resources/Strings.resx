@@ -88,6 +88,8 @@
   <data name="Upgrade_NotMemory" xml:space="preserve"><value>Probably not. The {0} GB of memory slow this PC down, and they are most likely soldered in.</value></data>
   <data name="Upgrade_NotProcessor" xml:space="preserve"><value>Hardly. Drive and memory are fine, so new ones change little, and the processor is not on Microsoft's list for Windows 11.</value></data>
   <data name="Upgrade_NotTheParts" xml:space="preserve"><value>A new drive or more memory would change little: Windows is on an SSD, and the memory is enough for everyday use. The programs that start with Windows are the better place to look.</value></data>
+  <data name="Upgrade_Shutdowns" xml:space="preserve"><value>This PC shut down unexpectedly {0} times in the last 30 days. Find out why before you buy parts: they may not change that.</value></data>
+  <data name="Upgrade_ShutdownsOne" xml:space="preserve"><value>This PC shut down unexpectedly once in the last 30 days. Find out why before you buy parts: they may not change that.</value></data>
   <data name="Upgrade_Drive" xml:space="preserve"><value>Windows drive</value></data>
   <data name="Upgrade_DriveSlow" xml:space="preserve"><value>A hard disk. With an SSD in its place Windows and programs start much faster.</value></data>
   <data name="Upgrade_DriveFails" xml:space="preserve"><value>The drive reports a problem. Save your files first, then replace it.</value></data>
@@ -103,6 +105,7 @@
   <data name="Upgrade_SlotsOne" xml:space="preserve"><value>1 of {0} slots is free.</value></data>
   <data name="Upgrade_Slots" xml:space="preserve"><value>{0} of {1} slots are free.</value></data>
   <data name="Upgrade_MemoryKind" xml:space="preserve"><value>Buy the same kind: {0}. The manual of the PC or mainboard says how much fits.</value></data>
+  <data name="Upgrade_MemoryKindLaptop" xml:space="preserve"><value>Buy the same kind: {0}. The laptop's manual or its maker says how much fits.</value></data>
   <data name="Upgrade_ProcessorYes" xml:space="preserve"><value>On Microsoft's list for Windows 11.</value></data>
   <data name="Upgrade_ProcessorNo" xml:space="preserve"><value>Not on Microsoft's list for Windows 11.</value></data>
   <data name="Upgrade_ProcessorUnknown" xml:space="preserve"><value>Tunero cannot tell whether it is on Microsoft's list for Windows 11.</value></data>
@@ -760,12 +763,12 @@
   <data name="Debloat_ConfirmText" xml:space="preserve">
     <value>{0}
 
-The app is removed for all users and new accounts. You can install it again from the Microsoft Store.</value>
+The app is removed for all users and new accounts. Its own data on this PC, such as settings or notes kept in the app, is deleted with it. You can install it again from the Microsoft Store.</value>
   </data>
   <data name="Debloat_ConfirmTextNoStore" xml:space="preserve">
     <value>{0}
 
-The app is removed for all users and new accounts. We did not find it in the Microsoft Store, so you may not be able to get it back.</value>
+The app is removed for all users and new accounts. Its own data on this PC, such as settings or notes kept in the app, is deleted with it. We did not find it in the Microsoft Store, so you may not be able to get it back.</value>
   </data>
   <data name="Debloat_Removed" xml:space="preserve">
     <value>{0} was removed.</value>
@@ -775,7 +778,7 @@ The app is removed for all users and new accounts. We did not find it in the Mic
   <data name="Debloat_ConfirmSelectedTitle" xml:space="preserve"><value>Remove the selected apps?</value></data>
   <data name="Debloat_ConfirmSelected" xml:space="preserve"><value>{0}
 
-These apps are removed for all users and new accounts. Apps the Microsoft Store offers can be installed again from there.</value></data>
+These apps are removed for all users and new accounts. Their own data on this PC, such as settings or notes kept in an app, is deleted with them. Apps the Microsoft Store offers can be installed again from there.</value></data>
   <data name="Debloat_ConfirmSelectedNoStore" xml:space="preserve"><value>We did not find these in the Microsoft Store, so you may not be able to get them back: {0}</value></data>
   <data name="Debloat_Removing" xml:space="preserve"><value>Removing apps</value></data>
   <data name="Debloat_RemovedCount" xml:space="preserve"><value>Apps removed: {0}.</value></data>
@@ -1370,7 +1373,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Health_Stability" xml:space="preserve"><value>Stability</value></data>
   <data name="Health_Protection" xml:space="preserve"><value>Protection and data</value></data>
   <data name="Health_Condition" xml:space="preserve"><value>Drives and battery</value></data>
-  <data name="Health_ProtectionHint" xml:space="preserve"><value>What Windows reports about its protection, its updates and your way back after a failure. These results do not count for the score on the Overview.</value></data>
+  <data name="Health_ProtectionHint" xml:space="preserve"><value>What Windows reports about its protection, its updates and your way back after a failure. Tunero does not check whether your own files are backed up. These results do not count for the score on the Overview.</value></data>
   <data name="Health_Days" xml:space="preserve"><value>The last 30 days</value></data>
   <data name="Health_DaysMore" xml:space="preserve"><value>From Windows' own logs. Windows updates, new drivers and changes made with Tunero stand on the same day so that you can see what came together. Close in time does not mean that one caused the other.</value></data>
   <data name="Health_DaysUnread" xml:space="preserve"><value>The logs of Windows could not be read, so it is not known what happened.</value></data>
@@ -2502,7 +2505,7 @@ Other versions: {1}</value></data>
   <data name="Finish_OpenOverview" xml:space="preserve"><value>Open the Overview</value></data>
   <data name="Finish_Close" xml:space="preserve"><value>Close this list</value></data>
   <data name="Transfer_AppsTitle" xml:space="preserve"><value>Remove the apps from the file?</value></data>
-  <data name="Transfer_AppsText" xml:space="preserve"><value>Apps the file lists as removed that are on this PC ({0}): {1}. Removing cannot be undone in Tunero; apps the Microsoft Store still offers can be installed from there again.</value></data>
+  <data name="Transfer_AppsText" xml:space="preserve"><value>Apps the file lists as removed that are on this PC ({0}): {1}. Their own data on this PC, such as settings or notes kept in an app, is deleted with them. Removing cannot be undone in Tunero; apps the Microsoft Store still offers can be installed from there again.</value></data>
   <data name="Transfer_AppsRemoved" xml:space="preserve"><value>Apps removed: {0}.</value></data>
   <data name="Transfer_ProfileSet" xml:space="preserve"><value>Usage profile: {0}.</value></data>
   <data name="Transfer_InstallTitle" xml:space="preserve"><value>Install the apps from the file?</value></data>
@@ -2956,7 +2959,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Cli_UnknownAllow" xml:space="preserve"><value>--allow does not know "{0}", so nothing was done. Values: {1}</value></data>
   <data name="Cli_UnknownSwitch" xml:space="preserve"><value>Tunero does not know the switch "{0}", so nothing was started or changed.</value></data>
   <data name="Cli_ExistingLeftOut" xml:space="preserve"><value>Already set without Tunero, not in the file: {0}. --include existing adds them.</value></data>
-  <data name="Cli_AppsInApp" xml:space="preserve"><value>Removed apps in the file, not removed here because removing cannot be undone (Import in the app asks for them): {0}</value></data>
+  <data name="Cli_AppsInApp" xml:space="preserve"><value>Removed apps in the file, not removed here because removing deletes their data too and cannot be undone (Import in the app asks for them): {0}</value></data>
   <data name="Cli_InstallInApp" xml:space="preserve"><value>Apps to install in the file, by their winget id. They are not installed here (Import in the app asks for them): {0}</value></data>
   <data name="Cli_AppRemoved" xml:space="preserve"><value>Removed because of --allow: {0}</value></data>
   <data name="Cli_AppNotRemoved" xml:space="preserve"><value>Not removed: {0}. {1}</value></data>
@@ -3066,6 +3069,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Bench_RefreshGames" xml:space="preserve"><value>Refresh the list of games</value></data>
   <data name="Debloat_OtherApps" xml:space="preserve"><value>Other apps on this PC</value></data>
   <data name="Dash_VerdictNone" xml:space="preserve"><value>Nothing to improve right now.</value></data>
+  <data name="Dash_VerdictNoneProfile" xml:space="preserve"><value>Nothing to improve for this profile.</value></data>
   <data name="Dash_VerdictNoneYet" xml:space="preserve"><value>Nothing to improve so far. Part of this PC is still being read.</value></data>
   <data name="Dash_VerdictOne" xml:space="preserve"><value>One thing to improve. Tunero can do it now.</value></data>
   <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} things to improve. Tunero can do {1} of them now.</value></data>
@@ -3164,7 +3168,7 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Details_NoPage" xml:space="preserve"><value>This check has no explanation page in this version.</value></data>
   <data name="Details_TimeIsEstimate" xml:space="preserve"><value>The time is our estimate.</value></data>
   <data name="Dash_Readiness" xml:space="preserve"><value>Readiness for {0}: {1} of 100</value></data>
-  <data name="Dash_ReadinessFor" xml:space="preserve"><value>Readiness for {0}</value></data>
+  <data name="Dash_ReadinessFor" xml:space="preserve"><value>Readiness, profile {0}</value></data>
   <data name="Dash_ChipProblems" xml:space="preserve"><value>Problems: {0}</value></data>
   <data name="Dash_ChipNotes" xml:space="preserve"><value>Worth a look: {0}</value></data>
   <data name="Dash_ChipUnread" xml:space="preserve"><value>Not checked: {0}</value></data>

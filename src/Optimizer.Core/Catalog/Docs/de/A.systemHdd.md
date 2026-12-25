@@ -36,10 +36,22 @@ Windows liest ständig viele kleine Dateien: beim Start, für Updates, für die 
 Wir suchen den Datenträger, auf dem das Windows-Volume liegt, und lesen seinen Medientyp über die Windows-Speicherverwaltung aus.
 
 ## So behebst du es
+1. Sichere zuerst deine Fotos und Dokumente auf ein externes Laufwerk oder in die Cloud.
+::: if laptop
+1. Frag beim Hersteller des Laptops oder in einer Werkstatt, welche SSD passt. Hat der Laptop nur Platz für ein Laufwerk, ersetzt die SSD die Festplatte.
+:::
+::: ifnot laptop
 1. Baue eine SSD ein (NVMe, wenn das Mainboard einen M.2-Steckplatz hat, sonst SATA).
-1. Zieh Windows um: Entweder installierst du es neu auf der SSD (am saubersten) oder du klonst das System mit dem Migrationstool des SSD-Herstellers.
+:::
 ::: include recoveryKey 2 3
+::: if laptop
+1. Lass Windows und deine Dateien auf die SSD kopieren (klonen), oder mach es selbst mit dem Programm des SSD-Herstellers.
+1. Behalte die alte Festplatte, bis du geprüft hast, dass alles da ist.
+:::
+::: ifnot laptop
+1. Zieh Windows um: Entweder installierst du es neu auf der SSD (am saubersten) oder du klonst das System mit dem Migrationstool des SSD-Herstellers.
 1. Stelle danach im BIOS die SSD als erstes Startlaufwerk ein. Behalte die Festplatte für Dateien und Medien.
+:::
 
 ## So prüfst du die Behebung
 Starte den Scan erneut. Der Windows-Datenträger sollte den Medientyp „SSD“ zeigen.

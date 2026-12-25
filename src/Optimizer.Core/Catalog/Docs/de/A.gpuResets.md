@@ -50,10 +50,16 @@ Wir lesen die Einträge der letzten 30 Tage: die Meldung von Windows, dass der A
 ::: ifnot driverUrl
 1. Installiere den neuesten Grafiktreiber vom Hersteller der Karte oder des PCs [2].
 :::
+::: if laptop
+1. Halte die Lüftungsschlitze frei (nicht auf weichen Unterlagen) und prüfe, ob die Lüfter laufen [2].
+1. Hört es nicht auf, lass den Laptop vom Hersteller oder in einer Werkstatt prüfen.
+:::
+::: ifnot laptop
 1. Prüfe, ob die Stromkabel der Karte fest stecken, ob das Netzteil genug Leistung hat und ob alle Lüfter laufen [2].
 ::: include recoveryKey 3 4
 1. Schalte das Speicherprofil (XMP oder EXPO) im BIOS testweise ab: Auch Speichereinstellungen nennt Microsoft als Ursache [2].
 1. Hört es nicht auf, teste die Karte in einem anderen PC. Fällt sie dort auch aus, ist sie wahrscheinlich defekt.
+:::
 :::
 ::: variant driverErrors
 1. Nur wenn du auch ein schwarzes Bild oder Abstürze siehst: Schalte die Übertaktung der Grafikkarte ab und installiere den neuesten Treiber.

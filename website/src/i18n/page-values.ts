@@ -9,6 +9,7 @@ const values: Record<string, [en: string, de: string]> = {
   antiCheats: ['names of the anti-cheats', 'Namen der Anti-Cheats'],
   biosDate: ['date of your BIOS', 'Datum deines BIOS'],
   biosKey: ['key for the BIOS', 'Taste fürs BIOS'],
+  biosSteps: ['steps in the BIOS and after them', 'Schritte im BIOS und danach'],
   board: ['mainboard model', 'Mainboard-Modell'],
   cap: ['limit', 'Limit'],
   capPerGame: ['limit', 'Limit'],

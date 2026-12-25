@@ -411,7 +411,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         var blocks = status.Blocks.Where(b => b.ReasonKey is not ("block.antiCheat" or "block.antiCheatUnread" or "block.expertMode")).Select(b => BlockText(b, lang)).ToList();
         if (t.EffectiveRisk == Risk.Expert && !expert) blocks.Add(labels.Get(lang, "block.expertMode"));
         var antiCheat = status.Blocks.FirstOrDefault(b => b.ReasonKey is "block.antiCheat" or "block.antiCheatUnread") is { } ac ? labels.Get(lang, ac.ReasonKey) + ac.Detail : null;
-        return new ConfirmRequest(title, summary, preview, badges, warnings, antiCheat, false) { Blocks = blocks, Duration = Durations.For(t) };
+        return new ConfirmRequest(title, summary, preview, badges, warnings, antiCheat, false) { Blocks = blocks, Duration = Durations.For(t), Notice = ChangeRecordItem.NoticeOf(t.CanAffect) };
     }
 
     /// <summary>
@@ -572,7 +572,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         return dialogs.ConfirmApply(new ConfirmRequest(Loc.Instance["UndoAll_Title"], Loc.Instance["UndoAll_Text"], lines,
             UndoBadges(backups.Select(x => x.Tweak).OfType<TweakDefinition>()), warnings, null, true)
         {
-            Items = backups.Select(Name).ToList(),
+            Items = backups.Select(x => new ConfirmItem(Name(x))).ToList(),
             Primary = Loc.Instance["Changes_UndoAll"],
             Duration = Durations.For(backups.Select(x => x.Tweak).OfType<TweakDefinition>()),
         }) is not null;
@@ -613,7 +613,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         var badges = new List<Badge> { new(Loc.Instance.Format("Rec_Count", backups.Count), false) };
         badges.AddRange(UndoBadges(backups.Select(x => x.Tweak)));
         if (dialogs.ConfirmApply(new ConfirmRequest(title ?? Loc.Instance["Tweaks_PickedUndoTitle"], Labels.Current.Get(lang, "undo.reversible"), lines, badges, warnings, null, true)
-                { Duration = Durations.For(backups.Select(x => x.Tweak)), Items = backups.Select(x => Title(x.Tweak)).ToList() }) is null)
+                { Duration = Durations.For(backups.Select(x => x.Tweak)), Items = backups.Select(x => new ConfirmItem(Title(x.Tweak))).ToList() }) is null)
             return [];
 
         using var work = Work.Begin(Loc.Instance["Work_UndoPicked"]);
@@ -650,8 +650,9 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
         if (tweaks.Any(t => t is { SignOut: true, Restart: false })) badges.Add(new(Labels.Current.Get(lang, "badge.signOut"), false));
         var duration = Durations.For(tweaks);
         if (duration is not null) badges.Add(new(Labels.Current.Get(lang, "badge.takesMinutes"), false));
-        return new ConfirmRequest(title, summary, preview, badges, [], null, false)
-            { Duration = duration, Note = RestorePointNote(), Items = tweaks.Select(Title).ToList() };
+        // The risk is the only caution tag a change of a batch can have (IsBatchSafe).
+        var items = tweaks.Select(t => new ConfirmItem(Title(t), TweakItemViewModel.BadgesFor(t, Labels.Current, lang).Find(b => b.Caution), ChangeRecordItem.NoticeOf(t.CanAffect))).ToList();
+        return new ConfirmRequest(title, summary, preview, badges, [], null, false) { Duration = duration, Note = RestorePointNote(), Items = items };
     }
 
     /// <summary>Applies the given set after one confirmation listing every change (Apply recommended).</summary>

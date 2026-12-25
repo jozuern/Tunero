@@ -173,8 +173,7 @@ public sealed partial class MainViewModel
         BuildIgnored(lang);
         BuildBiosVisit();
         BuildSymptoms();
-        var hidden = ProfileView.HiddenProblems(_state.Usage, IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()));
-        HiddenFindingsText = hidden > 0 ? Loc.Instance.Format("Findings_HiddenByProfile", hidden) : null;
+        HiddenFindingsText = Numbers.Hidden > 0 ? Loc.Instance.Format("Findings_HiddenByProfile", Numbers.Hidden) : null;
         BuildSince();
         BuildNews();
         ShowLastScan();

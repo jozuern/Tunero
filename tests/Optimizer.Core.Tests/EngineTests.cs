@@ -156,7 +156,10 @@ public class EngineTests
         Assert.Contains(fx.Engine.Preflight(T("power.gamingPlan"), Facts(f => f.Set("cpu.x3dMultiCcd", true)), opts), b => b.ReasonKey == "block.x3dBalanced");
         Assert.Contains(fx.Engine.Preflight(T("leftover.usePlatformClock"), Facts(), new ApplyOptions()), b => b.ReasonKey == "block.expertMode");
         Assert.Contains(fx.Engine.Preflight(T("gpu.hags"), Facts(f => f.Set("elevated", false)), opts), b => b.ReasonKey == "block.notElevated");
-        Assert.Contains(fx.Engine.Preflight(T("power.hibernateOff"), Facts(f => f.Set("power.modernStandby", true).Set("system.laptop", true)), opts), b => b.ReasonKey == "block.modernStandbyHibernate");
+        // Every laptop, not only those with Modern Standby: with an empty battery hibernation is what saves the open work.
+        foreach (var standby in new[] { true, false })
+            Assert.Contains(fx.Engine.Preflight(T("power.hibernateOff"), Facts(f => f.Set("power.modernStandby", standby).Set("system.laptop", true)), opts), b => b.ReasonKey == "block.laptopHibernate");
+        Assert.Empty(fx.Engine.Preflight(T("power.hibernateOff"), Facts(f => f.Set("power.modernStandby", true).Set("system.laptop", false)), opts));
     }
 
     [Fact]
@@ -722,6 +725,24 @@ public class EngineTests
         Assert.True(fx.Engine.Revert(t).Success);
         Assert.Equal("1", Reg(fx, Hive.Machine, PowerKey, "HibernateEnabled").Data);
         Assert.Null(fx.Store.Get(t.Id));
+    }
+
+    /// <summary>A version before 2.0.0 turned it off on laptops without Modern Standby too: that change can still be undone.</summary>
+    [Fact]
+    public async Task HibernationTurnedOffOnALaptopEarlierCanBeUndone()
+    {
+        using var fx = new EngineFixture();
+        FakePowercfg(fx);
+        RegistryValue.Write(fx.Registry, Hive.Machine, PowerKey, "HibernateEnabled", "dword", "1");
+        var t = T("power.hibernateOff");
+        await fx.Engine.ApplyAsync(t, Facts(f => f.Set("system.laptop", false)), Expert);
+
+        var laptop = Facts(f => f.Set("system.laptop", true));
+        var status = fx.Engine.Detect(t, laptop);
+        Assert.True(status is { IsOn: true, HasBackup: true });
+        Assert.True(fx.Engine.Revert(t).Success);
+        Assert.Equal("1", Reg(fx, Hive.Machine, PowerKey, "HibernateEnabled").Data);
+        Assert.Equal(ApplyOutcome.Blocked, (await fx.Engine.ApplyAsync(t, laptop, Expert)).Outcome);
     }
 
     [Fact]

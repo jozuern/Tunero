@@ -274,6 +274,33 @@ public class ReapplyTaskTests
     }
 
     /// <summary>
+    /// A change a newer version of Tunero no longer makes on this PC (hibernation off on a laptop) is left alone after an
+    /// update: the apply would refuse it at every sign-in.
+    /// </summary>
+    [Fact]
+    public async Task WhatIsBlockedOnThisPcIsNotTriedAgain()
+    {
+        using var fx = new EngineFixture();
+        fx.RestorePoints.Enabled = false;
+        const string key = @"SYSTEM\CurrentControlSet\Control\Power";
+        fx.Processes.Handler = (file, args) =>
+        {
+            if (file != "powercfg.exe" || !args.StartsWith("/hibernate", StringComparison.Ordinal)) return null;
+            RegistryValue.Write(fx.Registry, Hive.Machine, key, "HibernateEnabled", "dword", args.EndsWith(" on", StringComparison.Ordinal) ? "1" : "0");
+            return (0, "");
+        };
+        RegistryValue.Write(fx.Registry, Hive.Machine, key, "HibernateEnabled", "dword", "1");
+        var t = TweakCatalog.Current.Get("power.hibernateOff")!;
+        await fx.Engine.ApplyAsync(t, Facts().Set("system.laptop", false), new ApplyOptions { ContinueWithoutRestorePoint = true });
+        UpdatedSince(fx, t.Id);
+        RegistryValue.Write(fx.Registry, Hive.Machine, key, "HibernateEnabled", "dword", "1");
+        var session = new ChangeSession(fx.Engine, fx.RestorePoints, fx.ChangeLock);
+
+        Assert.Same(BatchOutcome.Cancelled, await session.ReapplyResetAsync(new PcSnapshot(Facts().Set("system.laptop", true), [], new HashSet<string>(), [])));
+        Assert.Equal(1, (await session.ReapplyResetAsync(new PcSnapshot(Facts().Set("system.laptop", false), [], new HashSet<string>(), []))).Applied);
+    }
+
+    /// <summary>
     /// A change that outlived an update and was turned back by the user afterwards is the user's choice: the run records
     /// that it was still in place, so the later reset is neither applied again nor blamed on the update.
     /// </summary>

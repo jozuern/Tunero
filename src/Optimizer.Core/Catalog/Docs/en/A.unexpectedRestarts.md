@@ -62,26 +62,45 @@ The codes point to different parts. Memory that is not stable can show up as man
 ::: if windowsUpdate
 1. A Windows update was installed in the week before it began. If the steps below do not help, open Settings > Windows Update > **Update history** > **Uninstall updates**. Microsoft advises to reinstall your version of Windows first (Settings > System > **Recovery**), and an update you remove can leave a security hole open [5].
 :::
-::: if bios
-::: include recoveryKey 3 4
-:::
 ::: if steps_en
 {{steps_en}}
 :::
-::: ifnot steps_en
+::: ifnot meaning_en
 1. Look up the Stop error code {{stopCode}} in Microsoft's bug check reference [2] to see which part of the system it points to.
-1. Update the graphics, chipset and network drivers and the BIOS.
+1. Update the graphics, chipset and network drivers.
+:::
+::: if bios
+::: include recoveryKey 3 4
+:::
+::: if biosSteps_en
+{{biosSteps_en}}
+:::
+::: ifnot meaning_en
 1. Turn off overclocking and memory profiles (XMP or EXPO) for a test. If the crashes stop, those settings were not stable [1].
+1. Look for a newer BIOS on the website of the maker of your PC or mainboard. An update that is cut off can keep the PC from starting: if it crashes often, have a repair shop do it.
 :::
 :::
 ::: variant power
+::: if laptop
+1. If the battery ran empty or you turned the laptop off with the power button on purpose, there is nothing to fix.
+:::
+::: ifnot laptop
 1. If the power went out or you turned the PC off with the power button on purpose, there is nothing to fix.
+:::
 ::: if onlySinceChanges
 1. The PC did not shut down unexpectedly in the week before your last changes with Tunero ({{changesDay}}), and has since. Undo them on the **Changes** page as a test and see whether it stops.
 :::
+::: if laptop
+1. Back up your photos and documents first, to an external drive or the cloud.
+1. Does it happen when the laptop is hot? Keep its air vents free, do not use it on a blanket or cushion, and have the dust removed from its fan.
+1. Does it happen only on battery? Then the battery may be worn: look at **Health**, Drives and battery. If it happens only with the charger plugged in, try another charger that fits the laptop.
+1. If it keeps happening, take the laptop to a repair shop and show them the list on the **Health** page.
+:::
+::: ifnot laptop
 1. Check that the power supply has enough wattage for the installed parts [1].
 ::: include recoveryKey 3 4
 1. Turn off overclocking and memory profiles (XMP or EXPO) for a test, and check temperatures under load (throttle check on the Performance page in Tunero) [1].
+:::
 :::
 ::: variant once
 1. Think back: was there a power cut, was the plug pulled, or did you hold the power button because the PC was stuck? Then there is nothing to fix.

@@ -36,6 +36,21 @@ public sealed class TweaksPageRulesTests
         Assert.Equal(section, MainViewModel.GroupKey(new ProfiledTweak(Status(TweakState.Applied), -1, true, false, null)));
     }
 
+    /// <summary>
+    /// Where the buttons of the list stand does not decide where they should stand: at some widths each place asked for the
+    /// other one, and the window hung (seen at 1440 pixels, English, details pane open).
+    /// </summary>
+    [Fact]
+    public void TheButtonsOfTheListFindOnePlace()
+    {
+        const double Buttons = 224, Counts = 640;
+        bool Below(double row, System.Windows.Thickness margin) => Optimizer.App.Views.TweaksPage.GoBelow(Counts, row, Buttons + margin.Left + margin.Right, margin);
+        for (var row = 300.0; row <= 1000; row++)
+            Assert.Equal(Below(row, Optimizer.App.Views.TweaksPage.BesideCounts), Below(row, Optimizer.App.Views.TweaksPage.UnderCounts));
+        Assert.True(Below(500, Optimizer.App.Views.TweaksPage.BesideCounts));
+        Assert.False(Below(900, Optimizer.App.Views.TweaksPage.BesideCounts));
+    }
+
     /// <summary>A short list opens every group but "Not for this profile"; a search or an earlier click opens it too.</summary>
     [Fact]
     public void NotForThisProfileStartsClosed()

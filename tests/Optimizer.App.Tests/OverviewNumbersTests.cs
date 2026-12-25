@@ -144,6 +144,21 @@ public sealed class OverviewNumbersTests : IDisposable
         Assert.DoesNotContain("{", german, StringComparison.Ordinal);
     }
 
+    /// <summary>With problems the profile leaves out, "nothing to improve" is only true for the profile, and the sentence says that.</summary>
+    [Theory]
+    [InlineData("en", "Nothing to improve for this profile.")]
+    [InlineData("de", "Für dieses Profil gibt es gerade nichts zu verbessern.")]
+    public void NothingToImproveSaysWhatItCovers(string lang, string expected)
+    {
+        Loc.Instance.SetLanguage(lang);
+        var none = new RecommendationPlan([], []);
+        Assert.Equal(expected, MainViewModel.VerdictText(new OverviewNumbers([], none, [], _ => false, hidden: 1)));
+        Assert.Equal(Loc.Instance["Dash_VerdictNone"], MainViewModel.VerdictText(new OverviewNumbers([], none, [], _ => false)));
+        // Still reading: nothing is said about the end result yet.
+        var reading = Result("F20.vrr", FindingStatus.Unknown) with { StillReading = true };
+        Assert.Equal(Loc.Instance["Dash_VerdictNoneYet"], MainViewModel.VerdictText(new OverviewNumbers([reading], none, [], _ => false, hidden: 1)));
+    }
+
     /// <summary>A change that solves two problems takes care of both, and none of the three is counted twice.</summary>
     [Fact]
     public void AChangeForTwoProblemsCountsForBoth()

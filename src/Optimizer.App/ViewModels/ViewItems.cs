@@ -210,8 +210,11 @@ public sealed record ChangeRecordItem(string TweakId, string Title, string When,
     /// "You may notice it here: Picture or display": the side effects its page names, whatever its rating (this is where to look
     /// when something stopped working, no promise). Null for a change nobody notices.
     /// </summary>
-    public string? NoticeText => CanAffect.Count == 0 || !InEffect ? null
-        : Loc.Instance.Format("Changes_Notice", string.Join("; ", CanAffect.Select(s => Labels.Current.Get(Loc.Instance.Language, $"symptom.{s}"))));
+    public string? NoticeText => InEffect ? NoticeOf(CanAffect) : null;
+
+    /// <summary>The same line before the change is made, in its confirmation.</summary>
+    internal static string? NoticeOf(IReadOnlyList<Optimizer.Core.Tweaks.Symptom> canAffect) => canAffect.Count == 0 ? null
+        : Loc.Instance.Format("Changes_Notice", string.Join("; ", canAffect.Select(s => Labels.Current.Get(Loc.Instance.Language, $"symptom.{s}"))));
 
     public bool HasDetails => Tweak is not null;
 

@@ -553,7 +553,7 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
         var profiles = profileCatalog.Profiles;
         var read = tweaks.SelectMany(t => t.Conditions())
             .Concat(profiles.Select(p => p.SuggestWhen).OfType<Condition>())
-            .Concat(profiles.SelectMany(p => p.Tweaks).Select(pt => pt.RecommendWhen).OfType<Condition>())
+            .Concat(profiles.SelectMany(p => p.Tweaks).SelectMany(pt => pt.Conditions()))
             .SelectMany(c => c.ReferencedFacts())
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         return changed.Any(read.Contains);

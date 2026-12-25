@@ -1,8 +1,10 @@
 using Optimizer.App.Services;
 using Optimizer.App.ViewModels;
+using Optimizer.Core.Catalog;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Hardware;
+using Optimizer.Core.Hardware.Probes;
 
 namespace Optimizer.App.Tests;
 
@@ -75,7 +77,7 @@ public sealed class PartsTextTests
     public void AnOlderLaptopGetsItsStepsWithTheirWork(string language) => In(language, () =>
     {
         var laptop = DemoLaptop.Of(new FakePageHost().Profile!, new DateTime(2026, 12, 23, 12, 0, 0, DateTimeKind.Utc));
-        var card = PartsText.Card(UpgradeAnswer.For(laptop, asked: true)!, laptop.Memory);
+        var card = PartsText.Card(UpgradeAnswer.For(laptop, asked: true)!, laptop, null);
         Assert.Equal(["Problem", "Problem", "Unknown"], card.Lines.Select(l => l.Status));
         Assert.All(card.Lines.Take(2), l => Assert.False(string.IsNullOrEmpty(l.Effort)));
         Assert.Null(card.Lines[2].Effort);
@@ -86,5 +88,28 @@ public sealed class PartsTextTests
         Assert.False(card.LookAtStartup);
         // No price and no shop: only the work of our own guide line.
         Assert.DoesNotContain("http", string.Join(" ", card.Lines.Select(l => l.Text)), StringComparison.OrdinalIgnoreCase);
+        // Nobody looks for the manual of a laptop's mainboard.
+        Assert.DoesNotContain("ainboard", card.Lines[1].Text, StringComparison.Ordinal);
+        Assert.Contains("ainboard", PartsText.Card(UpgradeAnswer.For(laptop, asked: true)!, laptop with { System = null }, null).Lines[1].Text, StringComparison.Ordinal);
+    });
+
+    /// <summary>A PC that switches off by itself: the card says first that new parts may not change it. The answer stays what the parts say.</summary>
+    [Theory]
+    [InlineData("en", 1, " once ")]
+    [InlineData("en", 3, " 3 times ")]
+    [InlineData("de", 1, " einmal ")]
+    [InlineData("de", 3, " 3 Mal ")]
+    public void BeforeBuyingPartsTheShutdownsComeFirst(string language, int count, string often) => In(language, () =>
+    {
+        var demo = DemoLaptop.Of(new FakePageHost().Profile!, new DateTime(2026, 12, 23, 12, 0, 0, DateTimeKind.Utc));
+        var pc = demo with { Extras = demo.Extras! with { UnexpectedShutdowns = [.. Enumerable.Range(1, count).Select(d => new UnexpectedShutdown(DateTime.UtcNow.AddDays(-d), 0x9F, false))] } };
+        var shutdowns = new UnexpectedRestartCheck().Evaluate(pc, CatalogData.Current).Single();
+        var answer = UpgradeAnswer.For(pc, asked: true)!;
+        var (without, with) = (PartsText.Card(answer, pc, null), PartsText.Card(answer, pc, shutdowns));
+        Assert.Equal(without.Answer, with.Answer);
+        Assert.Equal(without.Lines, with.Lines.Skip(1));
+        Assert.Equal("Problem", with.Lines[0].Status);
+        Assert.Contains(often, with.Lines[0].Text, StringComparison.Ordinal);
+        Assert.DoesNotContain("{0}", with.Lines[0].Text, StringComparison.Ordinal);
     });
 }

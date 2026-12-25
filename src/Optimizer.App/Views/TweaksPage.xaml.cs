@@ -43,14 +43,22 @@ public partial class TweaksPage : UserControl
     /// </summary>
     private void ListRow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        // The row's parts side by side (each measured at its own width), against the width they get beside the buttons
-        // (16 px gap); a little room is lost where the row wraps between its parts.
+        // The row's parts side by side, each measured at its own width.
         var text = ListInfo.Children.OfType<UIElement>().Where(c => c.Visibility == Visibility.Visible).Sum(c => c.DesiredSize.Width);
-        var beside = ListRow.ActualWidth - ListActions.DesiredSize.Width - 16;
-        var below = text > 1.8 * beside;
+        var below = GoBelow(text, ListRow.ActualWidth, ListActions.DesiredSize.Width, ListActions.Margin);
         if (below == (DockPanel.GetDock(ListActions) == Dock.Bottom)) return;
         DockPanel.SetDock(ListActions, below ? Dock.Bottom : Dock.Right);
         ListActions.HorizontalAlignment = below ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
-        ListActions.Margin = below ? new Thickness(0, 8, 0, 0) : new Thickness(16, 0, 0, 0);
+        ListActions.Margin = below ? UnderCounts : BesideCounts;
     }
+
+    internal static readonly Thickness UnderCounts = new(0, 8, 0, 0), BesideCounts = new(16, 0, 0, 0);
+
+    /// <summary>
+    /// The counts against the width they get beside the buttons; a little room is lost where they wrap between their parts. The
+    /// buttons count without their margin, which differs in the two places: with it each place asked for the other one at some
+    /// widths, and the window hung in a layout that never ended.
+    /// </summary>
+    internal static bool GoBelow(double counts, double row, double buttons, Thickness margin) =>
+        counts > 1.8 * (row - (buttons - margin.Left - margin.Right) - BesideCounts.Left);
 }

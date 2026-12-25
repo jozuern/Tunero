@@ -330,22 +330,16 @@
       ],
       "blockedWhen": [
         {
-          "all": [
-            {
-              "fact": "power.modernStandby",
-              "eq": true
-            },
-            {
-              "fact": "system.laptop",
-              "eq": true
-            }
-          ],
-          "reasonKey": "block.modernStandbyHibernate"
+          "fact": "system.laptop",
+          "eq": true,
+          "reasonKey": "block.laptopHibernate"
         }
       ],
       "sources": [
         "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
-        "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/adaptive-hibernate"
+        "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/adaptive-hibernate",
+        "https://support.microsoft.com/en-us/windows/shut-down-sleep-or-hibernate-your-pc-2941d165-7d0a-a5e8-c5ad-8c972e8e6eff",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/distinguishing-fast-startup-from-wake-from-hibernation"
       ]
     }
   ]

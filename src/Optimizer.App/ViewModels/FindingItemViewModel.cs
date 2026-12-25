@@ -73,7 +73,7 @@ public sealed class FindingItemViewModel : InspectorItem
         if (CatalogData.Current.Guide.For(finding) is { } guide && (guide.Who != FixPlace.Tunero || hasFix || guide.Next?.Page is not null))
         {
             EffortText = FindingGuide.Line(guide, labels, lang);
-            Note = string.Join(" ", new[] { EffortText, FindingGuide.RiskLine(guide, labels, lang), Loc.Instance["Details_TimeIsEstimate"] }.Where(x => x.Length > 0));
+            Note = string.Join(" ", new[] { EffortText, FindingGuide.RiskLine(guide, finding, labels, lang), Loc.Instance["Details_TimeIsEstimate"] }.Where(x => x.Length > 0));
         }
     }
 

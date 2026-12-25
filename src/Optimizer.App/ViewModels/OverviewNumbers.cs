@@ -18,8 +18,10 @@ internal sealed class OverviewNumbers
     /// <param name="plan">What the checklist applies and leaves out.</param>
     /// <param name="tweaks">Every tweak as the profile sees it: the ones that work against it count.</param>
     /// <param name="hasFix">Whether Tunero can fix this problem itself (asked only for a problem the plan does not know).</param>
-    public OverviewNumbers(IReadOnlyList<Finding> findings, RecommendationPlan plan, IEnumerable<ProfiledTweak> tweaks, Func<Finding, bool> hasFix)
+    /// <param name="hidden">How many problems the profile leaves out.</param>
+    public OverviewNumbers(IReadOnlyList<Finding> findings, RecommendationPlan plan, IEnumerable<ProfiledTweak> tweaks, Func<Finding, bool> hasFix, int hidden = 0)
     {
+        Hidden = hidden;
         var results = findings.Select(f => (Finding: f, Result: CheckResults.Of(f, CatalogData.Current.Guide))).ToList();
         IReadOnlyList<Finding> With(CheckResult result) => results.Where(r => r.Result == result).Select(r => r.Finding).ToList();
         Problems = With(CheckResult.Problem).OrderByDescending(f => f.Critical).ThenByDescending(Weight).ThenByDescending(IsStability).ToList();
@@ -84,6 +86,9 @@ internal sealed class OverviewNumbers
 
     /// <summary>"8 things to improve": what the Overview's lists of problems, recommendations and settings against the profile hold.</summary>
     public int Improvements => Problems.Count + Recommended + Against;
+
+    /// <summary>Problems this profile leaves out, because they only matter for another one.</summary>
+    public int Hidden { get; }
 
     /// <summary>One bar each.</summary>
     public int Checks => Problems.Count + Notes.Count + Reading.Count + Unread.Count + Passed.Count;

@@ -72,8 +72,8 @@
       "guard": null,
       "reinstall": "store",
       "storeId": "9NBLGGH4QGHW",
-      "en": "Sticky Notes. If you signed in, your notes are stored in your Microsoft account and stay there after removal.",
-      "de": "Kurznotizen. Wenn du angemeldet warst, liegen deine Notizen in deinem Microsoft-Konto und bleiben dort erhalten.",
+      "en": "Sticky Notes. If you signed in, your notes are stored in your Microsoft account and stay there after removal. If you did not sign in, removing it deletes your notes.",
+      "de": "Kurznotizen. Wenn du angemeldet warst, liegen deine Notizen in deinem Microsoft-Konto und bleiben dort erhalten. Warst du nicht angemeldet, löscht das Entfernen deine Notizen.",
       "title": "Sticky Notes",
       "titleDe": "Kurznotizen"
     },

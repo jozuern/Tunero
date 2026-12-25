@@ -226,6 +226,33 @@ public sealed class DialogTextTests
     }
 
     /// <summary>
+    /// What a change can be noticed in was only said after it was made (the Changes page), and a batch hid that one of its
+    /// changes has a moderate risk: the confirmation says both, on the row of the change.
+    /// </summary>
+    [Fact]
+    public async Task TheConfirmationSaysWhereAChangeIsNoticedAndWhichOneHasARisk()
+    {
+        using var app = new AppFixture();
+        var lang = Loc.Instance.Language;
+        var labels = Optimizer.Core.Docs.Labels.Current;
+        var batch = TweakCatalog.Current.Tweaks.Where(t => !t.Hidden && t.IsBatchSafe).ToList();
+        Assert.Contains(batch, t => t.EffectiveRisk == Risk.Moderate && t.CanAffect.Count > 0);
+        Assert.Contains(batch, t => t.EffectiveRisk == Risk.Safe);
+
+        var items = (await app.Runner.BatchRequestAsync(batch, "Title", "")).Items;
+        foreach (var (t, item) in batch.Zip(items))
+        {
+            Assert.Equal(t.EffectiveRisk == Risk.Safe ? null : labels.Get(lang, "badge.riskModerate"), item.Risk?.Text);
+            Assert.NotEqual(false, item.Risk?.Caution);
+            foreach (var s in t.CanAffect) Assert.Contains(labels.Get(lang, $"symptom.{s}"), item.Notice, StringComparison.Ordinal);
+            Assert.Equal(t.CanAffect.Count == 0, item.Notice is null);
+            // One change on its own has the same line.
+            var status = new TweakStatus(t, TweakState.NotApplied, 0, [], null, false, [], false);
+            Assert.Equal(item.Notice, ChangeRunner.ConfirmRequestFor(t, status, true, "Title", "", []).Notice);
+        }
+    }
+
+    /// <summary>
     /// The confirmation shows a change's tags as its row does: a moderate risk as "Moderate risk" in the caution color, not
     /// as a gray "Moderate". What the row leaves out as the usual case is said here: safe, reversible.
     /// </summary>

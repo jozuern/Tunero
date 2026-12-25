@@ -5,6 +5,7 @@ using Optimizer.Core.Catalog;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Hardware;
 using Optimizer.Core.Search;
+using Optimizer.Core.Tweaks;
 
 namespace Optimizer.App.Tests;
 
@@ -118,6 +119,24 @@ public sealed class SymptomCardTests : IDisposable
         _window.Scan.Hardware = p => p with { System = new SystemInfo("LENOVO", "82L5", [10], true, true, false) };
         await Scan();
         Assert.Contains(Vm.SymptomChoices, c => c.Id == "batteryEmptiesFast");
+    });
+
+    /// <summary>"The drive is full" named hibernation off as a way out on a laptop, where the switch is greyed out.</summary>
+    [Fact]
+    public void AStepIsNoSettingThatIsBlockedHere() => SingleThread.Run(async () =>
+    {
+        var t = TweakCatalog.Current.Get("power.hibernateOff")!;
+        async Task<bool> Offers(params Block[] blocks)
+        {
+            _window.Scan.Detect = _ => [new TweakStatus(t, TweakState.NotApplied, 0, [], null, false, blocks, false)];
+            await Scan();
+            Choose("driveFull");
+            return Vm.Symptom!.Steps.Any(s => s.Title == Vm.Runner.Title(t));
+        }
+        Assert.True(await Offers());
+        // Missing administrator rights are no reason to hide it: the page offers to get them.
+        Assert.True(await Offers(new Block("block.notElevated")));
+        Assert.False(await Offers(new Block("block.laptopHibernate"), new Block("block.notElevated")));
     });
 
     /// <summary>Every step opens its page, on the tab that has it.</summary>

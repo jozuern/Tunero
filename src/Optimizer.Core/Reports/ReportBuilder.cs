@@ -141,7 +141,7 @@ public static partial class ReportBuilder
             return item with
             {
                 Facts = [.. safe.Facts.Select(f => new ReportLine(Labels.Current.Get(_lang, f.LabelKey), f.Value))],
-                Effort = guide is null ? null : string.Join(' ', new[] { FindingGuide.Line(guide, Labels.Current, _lang), FindingGuide.RiskLine(guide, Labels.Current, _lang) }.Where(s => s.Length > 0)),
+                Effort = guide is null ? null : string.Join(' ', new[] { FindingGuide.Line(guide, Labels.Current, _lang), FindingGuide.RiskLine(guide, finding, Labels.Current, _lang) }.Where(s => s.Length > 0)),
                 StepTitle = step.Length == 0 ? null : T(finding.IsProblem ? "firstStep" : "canDo"),
                 Step = step.Length == 0 ? null : step,
             };

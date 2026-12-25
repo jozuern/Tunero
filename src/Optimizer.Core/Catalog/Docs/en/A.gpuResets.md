@@ -50,10 +50,16 @@ We read the events of the last 30 days: Windows' message that the display driver
 ::: ifnot driverUrl
 1. Install the newest graphics driver from the maker of the card or PC [2].
 :::
+::: if laptop
+1. Keep the air vents free (not on soft surfaces) and check that the fans spin [2].
+1. If it keeps happening, have the laptop checked by its maker or a repair shop.
+:::
+::: ifnot laptop
 1. Check that the power cables of the card are plugged in firmly, that the power supply has enough wattage and that all fans spin [2].
 ::: include recoveryKey 3 4
 1. Turn off the memory profile (XMP or EXPO) in the BIOS as a test: Microsoft names memory settings as a cause too [2].
 1. If it keeps happening, test the card in another PC. If it fails there too, it is probably defective.
+:::
 :::
 ::: variant driverErrors
 1. Only if you also see black screens or crashes: turn off overclocking of the graphics card and install the newest driver.

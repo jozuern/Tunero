@@ -77,7 +77,7 @@ internal static class ReportFields
             adapter vram speed missing until optional unread native nativeOffered nativeListed low high drivers current cpu stopCode part offered menuPath listDate
             homeLimit health gsyncRefresh gen lanes loadGen memory total temperature minutesWarm minutesHot sinceDriver changesDay refresh profileName gpuLimit
             fourDimmMts edidMax device days biosDate biosKey board laptopApp tool driveTool flashTool faultSources
-            short_en short_de faults_en faults_de steps_en steps_de meaning_en meaning_de
+            short_en short_de faults_en faults_de steps_en steps_de biosSteps_en biosSteps_de meaning_en meaning_de
             menuIommu menuUpdate menuCsm menuSecureBoot menuTpm menuVirtualization
             """),
         (FieldRule.Version, "version firmware fixed target pawnIo"),
@@ -89,7 +89,7 @@ internal static class ReportFields
     /// <summary>Values that are whole sentences from Tunero's own catalog.</summary>
     internal static readonly IReadOnlySet<string> CatalogTexts = new HashSet<string>(StringComparer.Ordinal)
     {
-        "short_en", "short_de", "faults_en", "faults_de", "steps_en", "steps_de", "meaning_en", "meaning_de", "faultSources",
+        "short_en", "short_de", "faults_en", "faults_de", "steps_en", "steps_de", "biosSteps_en", "biosSteps_de", "meaning_en", "meaning_de", "faultSources",
     };
 
     /// <summary>The rule of a page value; one check can have its own for a name others use too ("P.remoteTools:tool").</summary>

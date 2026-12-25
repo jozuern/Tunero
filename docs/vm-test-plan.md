@@ -664,6 +664,7 @@ Real hardware:
 - the NVIDIA driver settings and per-game NVIDIA profiles (an NVIDIA GPU)
 - MSI mode and interrupt affinity, the network adapter properties (section 5: physical devices)
 - the laptop profiles and battery checks (a gaming laptop on battery, battery wear and capacity readings, the laptop screen on the integrated GPU of a PC with a discrete GPU; tested with simulated laptops only)
+- on a real laptop: "Hibernation off" cannot be switched on and says why, and one switched on with an older version can still be undone
 - the battery part of Health on a real laptop: the capacity against `powercfg /batteryreport`; the use on battery after a few days with the charger in and out (events 105, 506, 507, 42 and 107 of the System log carry the charge, some makers leave it empty); "After a change" only with 7 days and 5 hours on battery on both sides; wakes from hibernation counted apart from fast startup; the timeouts on battery against Settings; "Power and battery in Settings" opens the right page
 - `A.usbSpeed`: a USB 3 device on a USB 2 port, on a USB 2 cable and behind a USB 2 hub gives the note, on a USB 3 port it does not; a device built into the PC is left out
 - "Is an upgrade enough?" on System info: a PC with Windows on a hard disk and 8 GB or less, one with soldered memory, and one whose processor is not on Microsoft's list for Windows 11

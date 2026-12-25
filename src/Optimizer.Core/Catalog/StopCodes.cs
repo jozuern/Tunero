@@ -72,8 +72,11 @@ public sealed class StopCodeStep
 {
     public string Id { get; init; } = "";
 
-    /// <summary>The step changes something in the BIOS: the page puts the step about the recovery key before it.</summary>
+    /// <summary>The step changes something in the BIOS: the page puts the step about the recovery key right before the first of them.</summary>
     public bool Bios { get; init; }
+
+    /// <summary>The step is about a part a laptop does not have (a power supply with a wattage of its own): it is left out there.</summary>
+    public bool Desktop { get; init; }
     public Dictionary<string, string> Text { get; init; } = [];
 
     public string TextIn(string lang) => Text.GetValueOrDefault(lang) ?? Text.GetValueOrDefault("en") ?? "";

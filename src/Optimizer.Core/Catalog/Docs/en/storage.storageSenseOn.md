@@ -7,7 +7,7 @@ Turns on Storage Sense. When disk space runs low, it deletes temporary files and
 Storage Sense is a Windows feature that removes temporary files that are not in use and, by default, files that have been in the Recycle Bin for more than 30 days [2]. By default it runs when the drive is low on free space [1][2]. Downloads are not touched unless you turn that rule on [2]. The app turns on the switch in Settings > System > Storage; you can change the rules there. The registry value the app writes is the one behind that switch; Microsoft does not document it on its own.
 
 ## Why it can help
-Keeps free space available for game updates and shader caches without manual cleanup.
+Keeps space free for updates and your own files without manual cleanup.
 
 ## Evidence
 No direct performance effect; it prevents low-disk-space problems.

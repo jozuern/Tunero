@@ -136,6 +136,24 @@ public sealed partial class DebloatViewModelTests : IDisposable
         Assert.Equal(2, page.SelectedCount);
     }
 
+    /// <summary>Notes that are only on this PC went with the app, and no question said so: each one that removes an app names it.</summary>
+    [Theory]
+    [InlineData("en", "deleted with")]
+    [InlineData("de", "eigenen Daten auf diesem PC gelöscht")]
+    public void EveryQuestionBeforeARemovalSaysThatTheDataGoes(string language, string words)
+    {
+        var before = Loc.Instance.Language;
+        Loc.Instance.SetLanguage(language);
+        try
+        {
+            Assert.All(["Debloat_ConfirmText", "Debloat_ConfirmTextNoStore", "Debloat_ConfirmSelected", "Transfer_AppsText"], key => Assert.Contains(words, Loc.Instance[key], StringComparison.Ordinal));
+        }
+        finally
+        {
+            Loc.Instance.SetLanguage(before);
+        }
+    }
+
     [Fact]
     public async Task WithoutAdministratorRightsNothingIsRemoved()
     {

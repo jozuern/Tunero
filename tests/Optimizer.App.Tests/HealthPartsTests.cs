@@ -8,6 +8,7 @@ using Optimizer.Core.Hardware;
 using Optimizer.Core.Hardware.Probes;
 using Optimizer.Core.History;
 using Optimizer.Core.Platform;
+using Optimizer.Core.Profiles;
 using Optimizer.Core.Stability;
 
 namespace Optimizer.App.Tests;
@@ -100,6 +101,22 @@ public sealed class HealthPartsTests
         Assert.All(all, id => Assert.NotNull(DocStore.GetOrEnglish(id, "en")));
     }
 
+    /// <summary>
+    /// A PC that switches off, reports hardware errors or has a failing drive is a problem whatever it is used for: the
+    /// profile Battery life hid the shutdowns and gave such a laptop 100 of 100. A new profile has to list all of them.
+    /// </summary>
+    [Fact]
+    public void NoProfileHidesWhatIsAProblemOnEveryPc()
+    {
+        var everybody = HealthPart.StabilityChecks.Concat([DiskHealthCheck.Id, SsdFirmwareCheck.Id, KnownFaultCheck.Id, LowDiskSpaceCheck.Id]);
+        Assert.All(from p in CatalogData.Current.Profiles.Profiles from id in everybody select (Profile: p, Id: id), x =>
+        {
+            var problem = new Finding { Id = x.Id, Kind = FindingKinds.FromId(x.Id), Status = FindingStatus.Problem, Impact = 3 };
+            var (visible, impact) = ProfileView.Finding(x.Profile, problem);
+            Assert.True(visible && impact >= 1, $"{x.Profile.Id} hides {x.Id} or takes nothing off for it");
+        });
+    }
+
     [Fact]
     public void ThePageAnswersInOneLineAndSaysWhenItCannot() => In("en", () =>
     {
@@ -141,9 +158,13 @@ public sealed class HealthPartsTests
 
         var crashed = days.SelectMany(d => d.Rows).Single(r => r.Title == "Program crashed: example.exe");
         Assert.StartsWith("2 times, last at ", crashed.When, StringComparison.Ordinal);
-        var drive = days.SelectMany(d => d.Rows).Single(r => r.Title == "Drive error: Disk 0");
-        Assert.Equal("Shortly before an unexpected shutdown", drive.Note);
+        TimelineRow DriveError(HardwareExtras of) => TimelineText.Days(StabilityTimeline.Build(of)!, _ => null, Now.ToLocalTime()).SelectMany(d => d.Rows).Single(r => r.Title == "Drive error: Disk 0");
+        // Six minutes before the shutdown: a line of its day, and no claim the check does not make.
+        var drive = DriveError(extras);
+        Assert.Null(drive.Note);
         Assert.False(string.IsNullOrEmpty(drive.Detail));
+        var close = extras.UnexpectedShutdowns![0].Time.AddMinutes(-3);
+        Assert.Equal("Shortly before an unexpected shutdown", DriveError(extras with { Stability = extras.Stability! with { DriveEvents = [new DriveEvent(close, DriveEventKind.ControllerReset, 0)] } }).Note);
         var stop = days.SelectMany(d => d.Rows).Single(r => r.Title.StartsWith("Blue screen", StringComparison.Ordinal));
         Assert.Equal("Blue screen: DRIVER_POWER_STATE_FAILURE", stop.Title);
 

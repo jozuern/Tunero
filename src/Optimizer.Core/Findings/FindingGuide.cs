@@ -98,12 +98,15 @@ public sealed class FindingGuide
 
     /// <summary>
     /// What can go wrong, in a sentence of its own; empty when nothing can. A board that does not start after a changed
-    /// setting is reset, a new part is checked in its slot: the words depend on where the fix happens.
+    /// setting is reset, a new part is checked in its slot: the words depend on where the fix happens. The owner of a
+    /// laptop has no manual of a board: there the maker or a repair shop helps.
     /// </summary>
-    public static string RiskLine(GuideEntry entry, Labels labels, string lang)
+    public static string RiskLine(GuideEntry entry, Finding finding, Labels labels, string lang)
     {
         if (entry.Risk == FixRisk.None) return "";
-        var own = $"guide.risk.{entry.Risk}.{entry.Who}";
-        return labels.Get(lang, labels.Has(lang, own) ? own : $"guide.risk.{entry.Risk}");
+        var general = $"guide.risk.{entry.Risk}";
+        var laptop = finding.Params.GetValueOrDefault(CommonParams.Laptop) is { Length: > 0 };
+        string[] keys = [$"{general}.{entry.Who}", .. laptop ? [$"{general}.Laptop"] : Array.Empty<string>()];
+        return labels.Get(lang, keys.FirstOrDefault(k => labels.Has(lang, k)) ?? general);
     }
 }

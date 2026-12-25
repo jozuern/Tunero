@@ -105,10 +105,27 @@ public partial class FindingGuideTests
     [InlineData("en", "F1.refresh", null, "Tunero can do this, about 1 minute, free.", "")]
     public void TheLineNamesPlaceTimeAndCost(string lang, string id, string? variant, string line, string risk)
     {
-        var entry = Guide.For(F(id, variant))!;
+        var finding = F(id, variant);
+        var entry = Guide.For(finding)!;
         Assert.Equal(line, FindingGuide.Line(entry, Labels.Current, lang));
-        if (risk.Length == 0) Assert.Empty(FindingGuide.RiskLine(entry, Labels.Current, lang));
-        else Assert.Contains(risk, FindingGuide.RiskLine(entry, Labels.Current, lang), StringComparison.Ordinal);
+        if (risk.Length == 0) Assert.Empty(FindingGuide.RiskLine(entry, finding, Labels.Current, lang));
+        else Assert.Contains(risk, FindingGuide.RiskLine(entry, finding, Labels.Current, lang), StringComparison.Ordinal);
+    }
+
+    /// <summary>"Reset the BIOS as the board's manual describes" helps nobody with a laptop: the maker or a repair shop does.</summary>
+    [Theory]
+    [InlineData("en", "repair shop")]
+    [InlineData("de", "Werkstatt")]
+    public void TheRiskOnALaptopNamesWhoHelps(string lang, string help)
+    {
+        var laptop = F("A.unexpectedRestarts", "stop", set: "laptop");
+        Assert.Contains(help, FindingGuide.RiskLine(Guide.For(laptop)!, laptop, Labels.Current, lang), StringComparison.Ordinal);
+        // What says more than "the PC does not start" stays: a part that was touched.
+        var part = F("A.dualChannel", "single", set: "laptop");
+        Assert.DoesNotContain(help, FindingGuide.RiskLine(Guide.For(part)!, part, Labels.Current, lang), StringComparison.Ordinal);
+        // The steps of a laptop that just switches off touch neither the BIOS nor a part.
+        Assert.Equal(FixRisk.None, Guide.For(F("A.unexpectedRestarts", "power", set: "laptop"))!.Risk);
+        Assert.Equal(FixRisk.MayNotStart, Guide.For(F("A.unexpectedRestarts", "power"))!.Risk);
     }
 
     /// <summary>The labels are built from the value names: a renamed value would show its key.</summary>

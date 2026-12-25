@@ -35,8 +35,8 @@ public static class StabilityRules
     /// <summary>On how many days.</summary>
     public static int DaysWith(IEnumerable<DateTime> times) => times.Select(t => t.ToLocalTime().Date).Distinct().Count();
 
-    public static bool BeforeShutdown(DateTime time, IReadOnlyList<UnexpectedShutdown>? shutdowns, TimeSpan? within = null) =>
-        shutdowns?.Any(s => s.Time >= time && s.Time - time <= (within ?? CloseToShutdown)) == true;
+    public static bool BeforeShutdown(DateTime time, IReadOnlyList<UnexpectedShutdown>? shutdowns) =>
+        shutdowns?.Any(s => s.Time >= time && s.Time - time <= CloseToShutdown) == true;
 
     public static bool OnDayOfShutdown(DateTime time, IReadOnlyList<UnexpectedShutdown>? shutdowns) =>
         shutdowns?.Any(s => s.Time.ToLocalTime().Date == time.ToLocalTime().Date) == true;

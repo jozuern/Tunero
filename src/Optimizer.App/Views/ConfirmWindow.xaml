@@ -53,6 +53,8 @@
                           FocusVisualStyle="{DynamicResource DefaultControlFocusVisualStyle}">
                 <StackPanel x:Name="ContentPanel" Margin="0,0,24,24">
                     <ui:TextBlock x:Name="SummaryText" FontTypography="Body" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    <!-- Where the change can be noticed, as the Changes page says it afterwards -->
+                    <ui:TextBlock x:Name="NoticeText" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0" />
                     <!-- Facts about the change as tags, as on the tweak rows -->
                     <v:ItemList x:Name="BadgeList" ItemTemplate="{StaticResource BadgeTag}" Margin="0,8,0,0" Focusable="False">
                         <v:ItemList.ItemsPanel>
@@ -92,7 +94,13 @@
                         <v:ItemList x:Name="ItemNames" Focusable="False">
                             <v:ItemList.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:TextBlock FontTypography="Body" Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                                    <StackPanel Margin="0,4">
+                                        <WrapPanel>
+                                            <ui:TextBlock FontTypography="Body" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                            <ContentControl Content="{Binding Risk}" ContentTemplate="{StaticResource BadgeTag}" Focusable="False" VerticalAlignment="Center" Visibility="{Binding Risk, Converter={StaticResource NullToVisibility}}" />
+                                        </WrapPanel>
+                                        <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Notice}" TextWrapping="Wrap" Visibility="{Binding Notice, Converter={StaticResource NullToVisibility}}" />
+                                    </StackPanel>
                                 </DataTemplate>
                             </v:ItemList.ItemTemplate>
                         </v:ItemList>

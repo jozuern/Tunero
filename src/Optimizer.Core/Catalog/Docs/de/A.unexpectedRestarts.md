@@ -62,26 +62,45 @@ Die Codes weisen auf verschiedene Teile hin. Instabiler RAM kann sich in vielen 
 ::: if windowsUpdate
 1. In der Woche, bevor es anfing, wurde ein Windows-Update installiert. Helfen die Schritte unten nicht, öffne Einstellungen > Windows Update > **Updateverlauf** > **Updates deinstallieren**. Microsoft rät, vorher deine Windows-Version neu zu installieren (Einstellungen > System > **Wiederherstellung**), und ein entferntes Update kann eine Sicherheitslücke offen lassen [5].
 :::
-::: if bios
-::: include recoveryKey 3 4
-:::
 ::: if steps_de
 {{steps_de}}
 :::
-::: ifnot steps_de
+::: ifnot meaning_de
 1. Schlage den Stop-Fehlercode {{stopCode}} in Microsofts Referenz der Fehlerprüfcodes nach [2]. Dort siehst du, auf welchen Teil des Systems er hinweist.
-1. Aktualisiere Grafik-, Chipsatz- und Netzwerktreiber sowie das BIOS.
+1. Aktualisiere Grafik-, Chipsatz- und Netzwerktreiber.
+:::
+::: if bios
+::: include recoveryKey 3 4
+:::
+::: if biosSteps_de
+{{biosSteps_de}}
+:::
+::: ifnot meaning_de
 1. Schalte Übertaktung und Speicherprofile (XMP oder EXPO) testweise ab. Hören die Abstürze auf, waren diese Einstellungen nicht stabil [1].
+1. Sieh auf der Website des PC- oder Mainboard-Herstellers nach, ob es ein neueres BIOS gibt. Bricht das Update ab, startet der PC womöglich nicht mehr: Stürzt er oft ab, lass es in einer Werkstatt machen.
 :::
 :::
 ::: variant power
+::: if laptop
+1. War der Akku leer oder hast du den Laptop absichtlich mit dem Netzschalter ausgeschaltet, gibt es nichts zu beheben.
+:::
+::: ifnot laptop
 1. Ist der Strom ausgefallen oder hast du den PC absichtlich mit dem Netzschalter ausgeschaltet, gibt es nichts zu beheben.
+:::
 ::: if onlySinceChanges
 1. In der Woche vor deinen letzten Änderungen mit Tunero ({{changesDay}}) hat sich der PC nicht unerwartet abgeschaltet, seitdem schon. Mach sie testweise auf der Seite **Änderungen** rückgängig und beobachte, ob es aufhört.
 :::
+::: if laptop
+1. Sichere zuerst deine Fotos und Dokumente auf ein externes Laufwerk oder in die Cloud.
+1. Passiert es, wenn der Laptop heiß ist? Halte die Lüftungsschlitze frei, stell ihn nicht auf Decken oder Kissen und lass den Staub aus dem Lüfter entfernen.
+1. Passiert es nur im Akkubetrieb? Dann ist vielleicht der Akku verbraucht: Sieh unter **Zustand**, Laufwerke und Akku nach. Passiert es nur am Netzteil, probiere ein anderes aus, das zum Laptop passt.
+1. Hört es nicht auf, bring den Laptop in eine Werkstatt und zeig dort die Liste auf der Seite **Zustand**.
+:::
+::: ifnot laptop
 1. Prüfe, ob das Netzteil genug Leistung für die eingebauten Teile hat [1].
 ::: include recoveryKey 3 4
 1. Schalte Übertaktung und Speicherprofile (XMP oder EXPO) testweise ab und prüfe die Temperaturen unter Last (Throttling-Test auf der Seite Leistung in Tunero) [1].
+:::
 :::
 ::: variant once
 1. Überleg kurz: Gab es einen Stromausfall, wurde der Stecker gezogen oder hast du den Netzschalter gedrückt gehalten, weil der PC hing? Dann gibt es nichts zu beheben.

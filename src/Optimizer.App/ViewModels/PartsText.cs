@@ -74,9 +74,11 @@ public static class PartsText
         : new HwSection(Loc.Instance["Parts_Title"], rows.Select(r => new SummaryItem(r.Name is null ? r.Part : $"{r.Part} ({r.Name})",
             Loc.Instance.Format("Parts_CopyRow", r.Now, r.Possible))).ToList());
 
-    public static UpgradeCard Card(UpgradeAnswer a, MemoryInfo? memory)
+    /// <param name="shutdowns">The result about unexpected shutdowns while it is a problem: a line before the parts, which may not change it.</param>
+    public static UpgradeCard Card(UpgradeAnswer a, HardwareProfile pc, Finding? shutdowns)
     {
         var l = Loc.Instance;
+        var memory = pc.Memory;
         var gb = memory is null ? 0 : (int)Math.Round(memory.TotalBytes / (double)(1L << 30));
         var stuck = a.Memory == UpgradeState.Slows && a.Kit?.Soldered == true;
         var answer = (a.Verdict, a.Processor) switch
@@ -93,18 +95,21 @@ public static class PartsText
         var buyMemory = a.Steps.Contains(UpgradePart.Memory);
         return new UpgradeCard(answer,
         [
+            .. shutdowns is null ? Array.Empty<UpgradeLine>() : [new(FindingItemViewModel.TitleOf(shutdowns, l.Language), Shutdowns(pc.Extras?.UnexpectedShutdowns?.Count ?? 0), "Problem", null)],
             new(l["Upgrade_Drive"], l[drive], a.DriveFails || a.Drive == UpgradeState.Slows ? "Problem" : a.Drive == UpgradeState.Fine ? "Ok" : "Unknown",
                 a.Steps.Contains(UpgradePart.Drive) ? Effort(a.DriveFails ? DiskHealthCheck.Id : SystemOnHddCheck.Id) : null),
-            new(l["Hw_Memory"], MemoryLine(a, memory, gb, stuck), a.Memory switch { UpgradeState.Slows => "Problem", UpgradeState.Fine => "Ok", _ => "Unknown" }, buyMemory ? Effort(LowRamCheck.Id) : null),
+            new(l["Hw_Memory"], MemoryLine(a, pc, gb, stuck), a.Memory switch { UpgradeState.Slows => "Problem", UpgradeState.Fine => "Ok", _ => "Unknown" }, buyMemory ? Effort(LowRamCheck.Id) : null),
             new(l["Hw_Cpu"], l[a.Processor switch { TriState.Yes => "Upgrade_ProcessorYes", TriState.No => "Upgrade_ProcessorNo", _ => "Upgrade_ProcessorUnknown" }],
                 a.Processor switch { TriState.Yes => "Ok", TriState.No => "Problem", _ => "Unknown" }, null),
         ], buyMemory ? a.Kit?.Name : null, a.Processor == TriState.Unknown, a.Verdict == UpgradeVerdict.NotTheParts);
     }
 
-    private static string MemoryLine(UpgradeAnswer a, MemoryInfo? memory, int gb, bool stuck)
+    private static string Shutdowns(int count) => count == 1 ? Loc.Instance["Upgrade_ShutdownsOne"] : Loc.Instance.Format("Upgrade_Shutdowns", count);
+
+    private static string MemoryLine(UpgradeAnswer a, HardwareProfile pc, int gb, bool stuck)
     {
         var l = Loc.Instance;
-        if (memory is null || a.Memory == UpgradeState.Unknown) return l["Upgrade_MemoryUnknown"];
+        if (pc.Memory is not { } memory || a.Memory == UpgradeState.Unknown) return l["Upgrade_MemoryUnknown"];
         var parts = new List<string>
         {
             memory.InUseBytes is { } used ? l.Format("Upgrade_MemoryInUse", gb, used / (double)(1L << 30)) : l.Format("Upgrade_MemoryInstalled", gb),
@@ -115,7 +120,7 @@ public static class PartsText
         {
             parts.Add(l["Upgrade_MemorySlow"]);
             if (a.Kit is { Free: { } free, Slots: { } slots }) parts.Add(free switch { 0 => l["Upgrade_SlotsNone"], 1 => l.Format("Upgrade_SlotsOne", slots), _ => l.Format("Upgrade_Slots", free, slots) });
-            if (a.Kit is { } kit) parts.Add(l.Format("Upgrade_MemoryKind", kit.Name));
+            if (a.Kit is { } kit) parts.Add(l.Format(pc.IsLaptop ? "Upgrade_MemoryKindLaptop" : "Upgrade_MemoryKind", kit.Name));
         }
         return string.Join(" ", parts);
     }

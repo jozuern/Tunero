@@ -117,7 +117,10 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
         // Most frequent first, the newest of equally frequent ones first.
         var codes = stops.GroupBy(e => e.BugcheckCode).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Max(e => e.Time)).ToList();
         var known = codes.Select(g => c.StopCodes.Find(g.Key)).OfType<StopCode>().ToList();
-        var steps = c.StopCodes.StepsFor(stops.Select(e => e.BugcheckCode));
+        var steps = c.StopCodes.StepsFor(stops.Select(e => e.BugcheckCode)).Where(s => !s.Desktop || !p.IsLaptop).ToList();
+        // The page puts the step about the recovery key between the two: a driver update asks for no key.
+        var beforeBios = steps.TakeWhile(s => !s.Bios).ToList();
+        var fromBios = steps.Skip(beforeBios.Count).ToList();
         var data = p.Extras?.Stability;
         var since = data?.StartOf(data.ShutdownsFrom);
         var compared = events is null ? null : BeforeAndAfter.Compare(events.Select(e => e.Time), p.Extras?.OwnChanges, since, DateTime.UtcNow);
@@ -150,10 +153,12 @@ public sealed class UnexpectedRestartCheck : IFindingCheck
                 // Both languages: a finding does not know in which one its page is read.
                 ["meaning_en"] = Meaning(known, "en"),
                 ["meaning_de"] = Meaning(known, "de"),
-                ["steps_en"] = StopCodeCatalog.List(steps, "en"),
-                ["steps_de"] = StopCodeCatalog.List(steps, "de"),
+                ["steps_en"] = StopCodeCatalog.List(beforeBios, "en"),
+                ["steps_de"] = StopCodeCatalog.List(beforeBios, "de"),
+                ["biosSteps_en"] = StopCodeCatalog.List(fromBios, "en"),
+                ["biosSteps_de"] = StopCodeCatalog.List(fromBios, "de"),
                 ["mixed"] = StopCodeCatalog.IsMixed(known) ? "yes" : "",
-                ["bios"] = steps.Any(s => s.Bios) || stops.Count > 0 && steps.Count == 0 ? "yes" : "",
+                ["bios"] = fromBios.Count > 0 || stops.Count > 0 && steps.Count == 0 ? "yes" : "",
                 ["installed"] = installed.Count > 0 ? "yes" : "",
                 ["windowsUpdate"] = installed.Any(i => i.Kind == SystemChangeKind.WindowsUpdate) ? "yes" : "",
                 // For the step "it began after your changes": only when it never happened before them.

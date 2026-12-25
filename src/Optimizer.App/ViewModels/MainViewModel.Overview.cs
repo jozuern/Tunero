@@ -7,6 +7,7 @@ using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Hardware;
 using Optimizer.Core.Platform;
+using Optimizer.Core.Profiles;
 using Optimizer.Core.Stability;
 using Optimizer.Core.Tweaks;
 using Wpf.Ui.Controls;
@@ -107,7 +108,8 @@ public sealed partial class MainViewModel
 
     private void CountResults()
     {
-        Numbers = new OverviewNumbers(_state.ProfiledFindings, _state.Plan, _state.Profiled, f => FixFor(f) is not null);
+        var hidden = ProfileView.HiddenProblems(_state.Usage, IgnoredResults.Without(_state.Findings, _state.IgnoredKeys()));
+        Numbers = new OverviewNumbers(_state.ProfiledFindings, _state.Plan, _state.Profiled, f => FixFor(f) is not null, hidden);
         Score = Numbers.Score;
         // The navigation shows the number the sentence says.
         OverviewBadge = Numbers.Improvements > 0 ? Numbers.Improvements.ToString() : null;
@@ -212,7 +214,7 @@ public sealed partial class MainViewModel
     internal static string VerdictText(OverviewNumbers numbers)
     {
         var (all, applicable) = (numbers.Improvements, numbers.Applicable);
-        if (all == 0) return Loc.Instance[numbers.Reading.Count > 0 ? "Dash_VerdictNoneYet" : "Dash_VerdictNone"];
+        if (all == 0) return Loc.Instance[numbers.Reading.Count > 0 ? "Dash_VerdictNoneYet" : numbers.Hidden > 0 ? "Dash_VerdictNoneProfile" : "Dash_VerdictNone"];
         // Something Tunero can do, but not before something else (administrator rights), or not together with the rest.
         var self = numbers.OwnSteps.Count == all;
         if (all == 1) return Loc.Instance[applicable == 1 ? "Dash_VerdictOne" : self ? "Dash_VerdictOneSelf" : "Dash_VerdictOneFirst"];

@@ -116,6 +116,7 @@
 - **Light mode:** cards stand out from the page, as in Windows Settings.
 - **Ratings**: a problem and its fix show the same impact, an estimate is called one, and "Disputed" and "Preview" say exactly what is known. Ultimate Performance is rated 0 for games.
 - **Command line**: an unknown switch ends with exit code 14 instead of opening the window, and an elevated run whose log file exists with 13, before it changes anything.
+- **Confirmations** say where you may notice a change, which one has a moderate risk, and that removing an app deletes its data.
 
 ### Fixed
 
@@ -158,6 +159,9 @@
 - **Laptop memory:** for a model Tunero does not know, it no longer says that the fast profile is probably off, because most laptops fix the speed.
 - **Work PCs**: a policy your organization has set stays as it is, also with an import, the command line and "Apply again".
 - **Changed by Tunero** on Tweaks also lists changes that no longer apply to this PC, with Undo.
+- **Tweaks** no longer hangs at some window widths.
+- **Unexpected shutdowns** show in every profile, also Battery and Quiet.
+- **Laptops:** the steps for crashes and for a hard disk fit a laptop, with the backup first. "Hibernation off" is no longer offered there: with an empty battery, unsaved work could be lost.
 
 ## 1.8.5
 

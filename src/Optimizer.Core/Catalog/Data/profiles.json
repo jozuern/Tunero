@@ -5,6 +5,7 @@
   //   usesCatalog: rate tweaks with the catalog's gaming impact and recommendation rules (entries below override).
   //   tweaks[].impact: -5..5 on the goal; negative = works against the profile (never recommended, flagged when on).
   //   tweaks[].recommendWhen: {} = always (if not applied and not blocked).
+  //   tweaks[].when: the entry only counts on PCs where this matches (a reason about laptops, in a profile for every PC).
   //   findings: impact 0-5 on the goal; -1 hides the finding in this profile. Profiles without usesCatalog show only
   //   the findings listed here.
   "profiles": [
@@ -74,6 +75,7 @@
         "F16.startupPrograms": 1,
         "F17.lowDiskSpace": 2,
         "F22.secureBootCerts": 0,
+        "A.unexpectedRestarts": 3,
         "A.storageErrors": 4,
         "A.hardwareErrors": 3,
         "A.problemDevices": 3,
@@ -111,6 +113,7 @@
         { "id": "storage.storageSenseOn", "impact": 1 },
         { "id": "privacy.clipboardHistoryOff", "impact": -1, "reasonKey": "avoid.productivity" },
         { "id": "memory.compressionOff", "impact": -1, "reasonKey": "avoid.lessRam" },
+        { "id": "power.hibernateOff", "impact": -1, "when": { "fact": "system.laptop", "eq": true }, "reasonKey": "avoid.laptopHibernate" },
         { "id": "security.vbsOff", "impact": -3, "reasonKey": "avoid.security" }
       ],
       "findings": {
@@ -171,6 +174,7 @@
         "F5.basicDisplay": 2,
         "F17.lowDiskSpace": 1,
         "F22.secureBootCerts": 0,
+        "A.unexpectedRestarts": 3,
         "A.storageErrors": 4,
         "A.hardwareErrors": 3,
         "A.problemDevices": 3,
@@ -199,6 +203,7 @@
         { "id": "background.aiOff", "impact": 1 },
         { "id": "background.backgroundAppsOff", "impact": 1 },
         { "id": "memory.compressionOff", "impact": -3, "reasonKey": "avoid.lessRam" },
+        { "id": "power.hibernateOff", "impact": -1, "when": { "fact": "system.laptop", "eq": true }, "reasonKey": "avoid.laptopHibernate" },
         { "id": "memory.sysmainOff", "impact": -2, "reasonKey": "avoid.sysmain" }
       ],
       "findings": {

@@ -134,7 +134,7 @@ public sealed class WindowFlowTests : IDisposable
         await Vm.ApplyRecommendedCommand.ExecuteAsync(null);
         await _window.Settled();
 
-        Assert.Equal([Runner.Title(TweakCatalog.Current.Get(Mouse)!)], Assert.Single(Dialogs.ConfirmApplyRequests).Items);
+        Assert.Equal([Runner.Title(TweakCatalog.Current.Get(Mouse)!)], Assert.Single(Dialogs.ConfirmApplyRequests).Items.Select(i => i.Title));
         Assert.Equal((true, false), (HasBackup(Mouse), HasBackup(GameMode)));
         var left = Assert.Single(Vm.Recommendations);
         Assert.Equal((GameMode, false), (left.Tweak!.Id, left.IsSelected));
@@ -231,7 +231,7 @@ public sealed class WindowFlowTests : IDisposable
         var all = Vm.ApplyRecommendedCommand.ExecuteAsync(null);
         gate.SetResult();
         await all;
-        Assert.Equal([Runner.Title(TweakCatalog.Current.Get(GameMode)!)], Dialogs.ConfirmApplyRequests[^1].Items);
+        Assert.Equal([Runner.Title(TweakCatalog.Current.Get(GameMode)!)], Dialogs.ConfirmApplyRequests[^1].Items.Select(i => i.Title));
     });
 
     [Fact]

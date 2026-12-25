@@ -188,6 +188,21 @@ public class ProfileTests
         Assert.False(ProfileView.For(quiet, S("power.throttlingOff"), new Facts()).Flagged);
     }
 
+    /// <summary>Hibernation off works against every profile of a laptop, with the reason "laptops hibernate"; a desktop with it is left alone.</summary>
+    [Fact]
+    public void HibernationOffWorksAgainstEveryProfileOnALaptop()
+    {
+        var facts = Laptop(discreteGpu: false);
+        foreach (var profile in Profiles.Profiles.Where(p => p.Id is not ("gaming" or "quiet")))
+        {
+            var on = ProfileView.For(profile, S("power.hibernateOff", TweakState.Applied), facts);
+            Assert.True(on is { Flagged: true, ReasonKey: "avoid.laptopHibernate" }, profile.Id);
+        }
+        foreach (var id in new[] { "office", "lowEnd" })
+            Assert.All([new Facts().Set("system.laptop", false), new Facts()], f =>
+                Assert.True(ProfileView.For(Profiles.Get(id), S("power.hibernateOff", TweakState.Applied), f) is { WorksAgainst: false, Flagged: false }, id));
+    }
+
     [Fact]
     public void IgnoredTweakIsNeitherRecommendedNorFlagged()
     {

@@ -124,6 +124,12 @@ public sealed class ProfileTweak
     /// <summary>Recommended when this matches ({} = always); null in a catalog profile = the catalog rule.</summary>
     public Condition? RecommendWhen { get; init; }
 
+    /// <summary>The entry only counts on PCs where this matches (a reason about laptops says nothing to a desktop); null: on every PC.</summary>
+    public Condition? When { get; init; }
+
+    /// <summary>Every condition of the entry.</summary>
+    public IEnumerable<Condition> Conditions() => new[] { When, RecommendWhen }.OfType<Condition>();
+
     /// <summary>Label key: why it is recommended, or why it works against the profile.</summary>
     public string? ReasonKey { get; init; }
 
@@ -164,7 +170,7 @@ public static class ProfileView
     /// <param name="ignored">Ids of the tweaks the user ignores (<see cref="ProfiledTweak.Ignored"/>).</param>
     public static ProfiledTweak For(UsageProfile profile, TweakStatus s, Facts facts, IReadOnlySet<string>? ignored = null)
     {
-        var entry = profile.Entry(s.Tweak.Id);
+        var entry = profile.Entry(s.Tweak.Id) is { } own && own.When?.Evaluate(facts) != false ? own : null;
         var catalog = profile.UsesCatalog && !profile.ExcludeCategories.Contains(s.Tweak.Category);
         var isIgnored = ignored?.Contains(s.Tweak.Id) == true;
         if (entry is null && !catalog) return new ProfiledTweak(s, 0, false, false, null, Ignored: isIgnored);

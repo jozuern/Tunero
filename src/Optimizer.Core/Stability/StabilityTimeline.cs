@@ -47,12 +47,6 @@ public sealed record StabilityDay(DateTime Date, IReadOnlyList<StabilityEntry> E
 /// <param name="Unread">Parts whose log could not be read, so that a missing line does not read as "nothing happened".</param>
 public sealed record StabilityTimeline(IReadOnlyList<StabilityDay> Days, DateTime? Since, IReadOnlyList<StabilityKind> Unread)
 {
-    /// <summary>
-    /// How long before the next start after a shutdown a fault still counts as close to it. Longer than the checks' rule,
-    /// as this is only shown: people often turn a PC on again some minutes later.
-    /// </summary>
-    public static readonly TimeSpan CloseBy = TimeSpan.FromMinutes(15);
-
     /// <summary>How often a kind happened in all days.</summary>
     public int Count(params StabilityKind[] kinds) => Days.SelectMany(d => d.Entries).Where(e => kinds.Contains(e.Kind)).Sum(e => e.Count);
 
@@ -65,10 +59,11 @@ public sealed record StabilityTimeline(IReadOnlyList<StabilityDay> Days, DateTim
         var lines = new List<StabilityEntry>();
         var unread = new List<StabilityKind>();
 
+        // Close to a shutdown by the rule of the checks: the list must not say more than the result above it.
         void Faults<T>(IEnumerable<T>? events, StabilityKind kind, Func<T, StabilityEntry?> line)
         {
             if (events is null) unread.Add(kind);
-            else lines.AddRange(events.Select(line).OfType<StabilityEntry>().Select(e => e with { CloseToShutdown = StabilityRules.BeforeShutdown(e.Time, shutdowns, CloseBy) }));
+            else lines.AddRange(events.Select(line).OfType<StabilityEntry>().Select(e => e with { CloseToShutdown = e.CloseToShutdown || StabilityRules.BeforeShutdown(e.Time, shutdowns) }));
         }
 
         if (shutdowns is null) unread.Add(StabilityKind.UnexpectedShutdown);
@@ -79,7 +74,7 @@ public sealed record StabilityTimeline(IReadOnlyList<StabilityDay> Days, DateTim
         Faults(data.HardwareErrors, StabilityKind.HardwareError, e => new(e.Time, StabilityKind.HardwareError, e.Device?.DisplayName, e.Part.ToString(), 1));
         // Several events of one fault are one line with one count.
         Faults(data.GraphicsEvents is { } g ? GraphicsIncident.From(g, data.ProgramFaults, shutdowns) : null, StabilityKind.GraphicsReset,
-            i => new(i.Time, i.Confirmed ? StabilityKind.GraphicsReset : StabilityKind.GraphicsDriverError, i.Driver, null, 1));
+            i => new(i.Time, i.Confirmed ? StabilityKind.GraphicsReset : StabilityKind.GraphicsDriverError, i.Driver, null, 1, i.BeforeShutdown));
         Faults(data.DriveEvents, StabilityKind.DriveError, e => e.Kind switch
         {
             // Written without any harm too, and Windows' own plan to look at a drive is no fault.

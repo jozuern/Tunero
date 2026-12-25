@@ -100,7 +100,7 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
         foreach (var p in Catalog.CatalogData.Current.Profiles.Profiles)
         {
             if (p.SuggestWhen is { } when && ReadsIt(when)) problems.Add($"profile {p.Id} suggests by {id}");
-            problems.AddRange(p.Tweaks.Where(pt => pt.RecommendWhen is { } r && ReadsIt(r)).Select(pt => $"profile {p.Id}/{pt.Id} reads {id}"));
+            problems.AddRange(p.Tweaks.Where(pt => pt.Conditions().Any(ReadsIt)).Select(pt => $"profile {p.Id}/{pt.Id} reads {id}"));
         }
         Assert.True(problems.Count == 0, string.Join(", ", problems));
 
@@ -346,7 +346,7 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
 
     private static IEnumerable<string> CatalogDataProfilesFacts() =>
         Catalog.CatalogData.Current.Profiles.Profiles.SelectMany(p =>
-            (p.SuggestWhen?.ReferencedFacts() ?? []).Concat(p.Tweaks.SelectMany(pt => pt.RecommendWhen?.ReferencedFacts() ?? []))
+            (p.SuggestWhen?.ReferencedFacts() ?? []).Concat(p.Tweaks.SelectMany(pt => pt.Conditions()).SelectMany(c => c.ReferencedFacts()))
                 .Where(f => !IsKnownFact(f)).Select(f => $"profile {p.Id}: unknown fact {f}"));
 
     [Fact]

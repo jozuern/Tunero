@@ -292,8 +292,11 @@ public sealed record ConfirmRequest(
     /// <summary>What happens first that the list does not show (the session's restore point): a blue note above it.</summary>
     public string? Note { get; init; }
 
+    /// <summary>Where a single change can be noticed ("You may notice it here: ..."); null for an undo and a batch, whose <see cref="Items"/> say it.</summary>
+    public string? Notice { get; init; }
+
     /// <summary>The changes by name (a batch): read first, above the exact values.</summary>
-    public IReadOnlyList<string> Items { get; init; } = [];
+    public IReadOnlyList<ConfirmItem> Items { get; init; } = [];
 
     /// <summary>
     /// Changes to decide about one by one, each with a check box and its own values, in place of <see cref="Items"/> and
@@ -303,6 +306,15 @@ public sealed record ConfirmRequest(
 
     /// <summary>Only to read (the values a change saved, from the Changes page): no Apply, one Close button.</summary>
     public bool ViewOnly { get; init; }
+}
+
+/// <summary>One change of a batch in its confirmation.</summary>
+/// <param name="Risk">Its tag when it is not among the safe ones: a batch hid that one of its changes has a moderate risk.</param>
+/// <param name="Notice">Where it can be noticed; null for an undo.</param>
+public sealed record ConfirmItem(string Title, Badge? Risk = null, string? Notice = null)
+{
+    // What screen readers announce for this item in a list.
+    public override string ToString() => string.Join(", ", new[] { Title, Risk?.Text, Notice }.Where(x => x is not null));
 }
 
 public sealed record ConfirmResult(bool AcknowledgedAntiCheat);

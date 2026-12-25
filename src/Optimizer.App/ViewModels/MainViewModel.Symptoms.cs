@@ -103,7 +103,7 @@ public sealed partial class MainViewModel
         List<string> Names(CheckResult result) => results.Where(r => r.Result == result).Select(r => Row(r.Finding).Title).Distinct().ToList();
     }
 
-    /// <summary>A step that is not a check; null where it has nothing to offer on this PC (a tweak that is on already or does not fit).</summary>
+    /// <summary>A step that is not a check; null where it has nothing to offer on this PC (a tweak that is on already, does not fit or is blocked).</summary>
     private SymptomStepRow? StepRow(SymptomStep step)
     {
         var lang = Loc.Instance.Language;
@@ -120,7 +120,8 @@ public sealed partial class MainViewModel
             case SymptomStepKind.TweakGroup:
                 return new SymptomStepRow(SymbolRegular.Options24, Loc.Instance.Format("Symptom_MoreTweaks", GroupTitle(step.Id)), null, new RelayCommand(() => RevealTweakGroup(step.Id)));
             case SymptomStepKind.Tweak:
-                if (_state.Profiled.FirstOrDefault(p => p.Tweak.Id == step.Id) is not { Ignored: false, WorksAgainst: false, Status.State: TweakState.NotApplied } p || HiddenAsExpert(p, ExpertMode)) return null;
+                if (_state.Profiled.FirstOrDefault(p => p.Tweak.Id == step.Id) is not { Ignored: false, WorksAgainst: false, Status.State: TweakState.NotApplied } p || HiddenAsExpert(p, ExpertMode)
+                    || p.Status.Blocks.Any(b => !b.CanOverride && b.ReasonKey != "block.notElevated")) return null;
                 var doc = DocStore.GetOrEnglish(p.Tweak.DocId, lang);
                 return new SymptomStepRow(SymbolRegular.Wrench24, Runner.Title(p.Tweak), doc?.Section(DocHeadings.Summary(lang))?.Body.Trim(), new RelayCommand(() => RevealTweak(step.Id)));
             default:

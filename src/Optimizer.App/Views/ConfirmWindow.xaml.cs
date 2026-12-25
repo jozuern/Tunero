@@ -36,6 +36,8 @@ public partial class ConfirmWindow : FluentWindow
         Title = request.Title;
         SummaryText.Text = request.Summary;
         SummaryText.Visibility = string.IsNullOrWhiteSpace(request.Summary) ? Visibility.Collapsed : Visibility.Visible;
+        NoticeText.Text = request.Notice ?? "";
+        NoticeText.Visibility = request.Notice is null || request.IsUndo ? Visibility.Collapsed : Visibility.Visible;
         BadgeList.ItemsSource = request.Badges;
         BadgeList.Visibility = request.Badges.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         DurationNote.Content = request.Duration;

@@ -355,7 +355,7 @@ public sealed partial class ChangesViewModel : ObservableObject
         else if (plan.Items.Exists(i => i.SignOut)) badges.Add(new(Labels.Current.Get(Loc.Instance.Language, "badge.signOut"), false));
         if (_dialogs.ConfirmApply(new ConfirmRequest(Loc.Instance["Culprit_StartTitle"], Loc.Instance["Culprit_StartText"], lines, badges, warnings, null, true)
             {
-                Items = plan.Items.Select(TitleOf).ToList(), Primary = Loc.Instance["Culprit_StartGo"], Footer = Loc.Instance["Culprit_StartFooter"],
+                Items = plan.Items.Select(i => new ConfirmItem(TitleOf(i))).ToList(), Primary = Loc.Instance["Culprit_StartGo"], Footer = Loc.Instance["Culprit_StartFooter"],
             }) is null) return;
         await StepAsync((search, progress) => search.Start(symptom, progress));
     }

@@ -88,6 +88,8 @@
   <data name="Upgrade_NotMemory" xml:space="preserve"><value>Wahrscheinlich nicht. Die {0} GB RAM bremsen diesen PC, und sie sind sehr wahrscheinlich fest verlötet.</value></data>
   <data name="Upgrade_NotProcessor" xml:space="preserve"><value>Kaum. Laufwerk und RAM sind in Ordnung, neue ändern also wenig, und der Prozessor steht nicht auf Microsofts Liste für Windows 11.</value></data>
   <data name="Upgrade_NotTheParts" xml:space="preserve"><value>Ein neues Laufwerk oder mehr RAM würde wenig ändern: Windows liegt auf einer SSD, und der RAM reicht für den Alltag. Sieh eher bei den Programmen nach, die mit Windows starten.</value></data>
+  <data name="Upgrade_Shutdowns" xml:space="preserve"><value>Dieser PC ging in den letzten 30 Tagen {0} Mal unerwartet aus. Kläre den Grund, bevor du Teile kaufst: Vielleicht ändern sie daran nichts.</value></data>
+  <data name="Upgrade_ShutdownsOne" xml:space="preserve"><value>Dieser PC ging in den letzten 30 Tagen einmal unerwartet aus. Kläre den Grund, bevor du Teile kaufst: Vielleicht ändern sie daran nichts.</value></data>
   <data name="Upgrade_Drive" xml:space="preserve"><value>Windows-Laufwerk</value></data>
   <data name="Upgrade_DriveSlow" xml:space="preserve"><value>Eine Festplatte. Mit einer SSD an ihrer Stelle starten Windows und Programme viel schneller.</value></data>
   <data name="Upgrade_DriveFails" xml:space="preserve"><value>Das Laufwerk meldet ein Problem. Sichere zuerst deine Dateien, dann tausche es aus.</value></data>
@@ -103,6 +105,7 @@
   <data name="Upgrade_SlotsOne" xml:space="preserve"><value>1 von {0} Steckplätzen ist frei.</value></data>
   <data name="Upgrade_Slots" xml:space="preserve"><value>{0} von {1} Steckplätzen sind frei.</value></data>
   <data name="Upgrade_MemoryKind" xml:space="preserve"><value>Kaufe dieselbe Art: {0}. Wie viel passt, steht im Handbuch des PCs oder Mainboards.</value></data>
+  <data name="Upgrade_MemoryKindLaptop" xml:space="preserve"><value>Kaufe dieselbe Art: {0}. Wie viel passt, sagt dir das Handbuch des Laptops oder der Hersteller.</value></data>
   <data name="Upgrade_ProcessorYes" xml:space="preserve"><value>Steht auf Microsofts Liste für Windows 11.</value></data>
   <data name="Upgrade_ProcessorNo" xml:space="preserve"><value>Steht nicht auf Microsofts Liste für Windows 11.</value></data>
   <data name="Upgrade_ProcessorUnknown" xml:space="preserve"><value>Tunero kann nicht sagen, ob er auf Microsofts Liste für Windows 11 steht.</value></data>
@@ -760,12 +763,12 @@
   <data name="Debloat_ConfirmText" xml:space="preserve">
     <value>{0}
 
-Die App wird für alle Benutzer und neue Konten entfernt. Du kannst sie über den Microsoft Store neu installieren.</value>
+Die App wird für alle Benutzer und neue Konten entfernt. Mit der App werden ihre eigenen Daten auf diesem PC gelöscht, etwa Einstellungen oder Notizen. Du kannst sie über den Microsoft Store neu installieren.</value>
   </data>
   <data name="Debloat_ConfirmTextNoStore" xml:space="preserve">
     <value>{0}
 
-Die App wird für alle Benutzer und neue Konten entfernt. Wir haben sie im Microsoft Store nicht gefunden, deshalb lässt sie sich danach vielleicht nicht wieder installieren.</value>
+Die App wird für alle Benutzer und neue Konten entfernt. Mit der App werden ihre eigenen Daten auf diesem PC gelöscht, etwa Einstellungen oder Notizen. Wir haben sie im Microsoft Store nicht gefunden, deshalb lässt sie sich danach vielleicht nicht wieder installieren.</value>
   </data>
   <data name="Debloat_Removed" xml:space="preserve">
     <value>{0} wurde entfernt.</value>
@@ -775,7 +778,7 @@ Die App wird für alle Benutzer und neue Konten entfernt. Wir haben sie im Micro
   <data name="Debloat_ConfirmSelectedTitle" xml:space="preserve"><value>Ausgewählte Apps entfernen?</value></data>
   <data name="Debloat_ConfirmSelected" xml:space="preserve"><value>{0}
 
-Diese Apps werden für alle Benutzer und neue Konten entfernt. Apps, die es im Microsoft Store gibt, kannst du dort wieder installieren.</value></data>
+Diese Apps werden für alle Benutzer und neue Konten entfernt. Mit den Apps werden ihre eigenen Daten auf diesem PC gelöscht, etwa Einstellungen oder Notizen. Apps, die es im Microsoft Store gibt, kannst du dort wieder installieren.</value></data>
   <data name="Debloat_ConfirmSelectedNoStore" xml:space="preserve"><value>Im Microsoft Store haben wir diese Apps nicht gefunden, du kannst sie danach vielleicht nicht wieder installieren: {0}</value></data>
   <data name="Debloat_Removing" xml:space="preserve"><value>Apps werden entfernt</value></data>
   <data name="Debloat_RemovedCount" xml:space="preserve"><value>Entfernte Apps: {0}.</value></data>
@@ -1370,7 +1373,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Health_Stability" xml:space="preserve"><value>Stabilität</value></data>
   <data name="Health_Protection" xml:space="preserve"><value>Schutz und Daten</value></data>
   <data name="Health_Condition" xml:space="preserve"><value>Laufwerke und Akku</value></data>
-  <data name="Health_ProtectionHint" xml:space="preserve"><value>Was Windows über seinen Schutz, seine Updates und deinen Weg zurück nach einem Ausfall meldet. Für die Punktzahl auf der Übersicht zählen diese Ergebnisse nicht.</value></data>
+  <data name="Health_ProtectionHint" xml:space="preserve"><value>Was Windows über seinen Schutz, seine Updates und deinen Weg zurück nach einem Ausfall meldet. Ob deine eigenen Dateien gesichert sind, prüft Tunero nicht. Für die Punktzahl auf der Übersicht zählen diese Ergebnisse nicht.</value></data>
   <data name="Health_Days" xml:space="preserve"><value>Die letzten 30 Tage</value></data>
   <data name="Health_DaysMore" xml:space="preserve"><value>Aus den Protokollen von Windows. Windows-Updates, neue Treiber und Änderungen mit Tunero stehen beim selben Tag, damit du siehst, was zeitlich zusammenliegt. Zeitliche Nähe heißt nicht, dass das eine das andere ausgelöst hat.</value></data>
   <data name="Health_DaysUnread" xml:space="preserve"><value>Die Protokolle von Windows ließen sich nicht lesen, deshalb ist nicht bekannt, was passiert ist.</value></data>
@@ -2502,7 +2505,7 @@ Andere Versionen: {1}</value></data>
   <data name="Finish_OpenOverview" xml:space="preserve"><value>Übersicht öffnen</value></data>
   <data name="Finish_Close" xml:space="preserve"><value>Liste schließen</value></data>
   <data name="Transfer_AppsTitle" xml:space="preserve"><value>Die Apps aus der Datei entfernen?</value></data>
-  <data name="Transfer_AppsText" xml:space="preserve"><value>Laut Datei entfernte Apps, die auf diesem PC installiert sind ({0}): {1}. Tunero kann das Entfernen nicht rückgängig machen; Apps, die es im Microsoft Store noch gibt, kannst du dort wieder installieren.</value></data>
+  <data name="Transfer_AppsText" xml:space="preserve"><value>Laut Datei entfernte Apps, die auf diesem PC installiert sind ({0}): {1}. Mit den Apps werden ihre eigenen Daten auf diesem PC gelöscht, etwa Einstellungen oder Notizen. Tunero kann das Entfernen nicht rückgängig machen; Apps, die es im Microsoft Store noch gibt, kannst du dort wieder installieren.</value></data>
   <data name="Transfer_AppsRemoved" xml:space="preserve"><value>Entfernte Apps: {0}.</value></data>
   <data name="Transfer_ProfileSet" xml:space="preserve"><value>Nutzungsprofil: {0}.</value></data>
   <data name="Transfer_InstallTitle" xml:space="preserve"><value>Die Apps aus der Datei installieren?</value></data>
@@ -2956,7 +2959,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Cli_UnknownAllow" xml:space="preserve"><value>--allow kennt "{0}" nicht, darum wurde nichts getan. Werte: {1}</value></data>
   <data name="Cli_UnknownSwitch" xml:space="preserve"><value>Tunero kennt den Schalter "{0}" nicht, darum wurde nichts gestartet und nichts geändert.</value></data>
   <data name="Cli_ExistingLeftOut" xml:space="preserve"><value>Schon ohne Tunero gesetzt, nicht in der Datei: {0}. --include existing nimmt sie auf.</value></data>
-  <data name="Cli_AppsInApp" xml:space="preserve"><value>Entfernte Apps in der Datei, die hier nicht entfernt werden, weil sich das nicht rückgängig machen lässt (beim Importieren in der App wird danach gefragt): {0}</value></data>
+  <data name="Cli_AppsInApp" xml:space="preserve"><value>Entfernte Apps in der Datei, die hier nicht entfernt werden, weil dabei auch ihre Daten gelöscht werden und sich das nicht rückgängig machen lässt (beim Importieren in der App wird danach gefragt): {0}</value></data>
   <data name="Cli_InstallInApp" xml:space="preserve"><value>Apps zum Installieren in der Datei, mit ihrer winget-ID. Sie werden hier nicht installiert (beim Importieren in der App wird danach gefragt): {0}</value></data>
   <data name="Cli_AppRemoved" xml:space="preserve"><value>Wegen --allow entfernt: {0}</value></data>
   <data name="Cli_AppNotRemoved" xml:space="preserve"><value>Nicht entfernt: {0}. {1}</value></data>
@@ -3066,6 +3069,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Bench_RefreshGames" xml:space="preserve"><value>Liste der Spiele aktualisieren</value></data>
   <data name="Debloat_OtherApps" xml:space="preserve"><value>Weitere Apps auf diesem PC</value></data>
   <data name="Dash_VerdictNone" xml:space="preserve"><value>Gerade gibt es nichts zu verbessern.</value></data>
+  <data name="Dash_VerdictNoneProfile" xml:space="preserve"><value>Für dieses Profil gibt es gerade nichts zu verbessern.</value></data>
   <data name="Dash_VerdictNoneYet" xml:space="preserve"><value>Bisher gibt es nichts zu verbessern. Ein Teil dieses PCs wird noch gelesen.</value></data>
   <data name="Dash_VerdictOne" xml:space="preserve"><value>Eine Sache lässt sich verbessern. Tunero kann sie jetzt erledigen.</value></data>
   <data name="Dash_VerdictMany" xml:space="preserve"><value>{0} Dinge lassen sich verbessern. {1} davon kann Tunero jetzt erledigen.</value></data>
@@ -3164,7 +3168,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Details_NoPage" xml:space="preserve"><value>Zu dieser Prüfung gibt es in dieser Version keine Erklärungsseite.</value></data>
   <data name="Details_TimeIsEstimate" xml:space="preserve"><value>Die Zeitangabe ist unsere Schätzung.</value></data>
   <data name="Dash_Readiness" xml:space="preserve"><value>Eignung für das Profil {0}: {1} von 100</value></data>
-  <data name="Dash_ReadinessFor" xml:space="preserve"><value>Eignung für {0}</value></data>
+  <data name="Dash_ReadinessFor" xml:space="preserve"><value>Eignung, Profil {0}</value></data>
   <data name="Dash_ChipProblems" xml:space="preserve"><value>Probleme: {0}</value></data>
   <data name="Dash_ChipNotes" xml:space="preserve"><value>Einen Blick wert: {0}</value></data>
   <data name="Dash_ChipUnread" xml:space="preserve"><value>Nicht prüfbar: {0}</value></data>
