@@ -1,6 +1,6 @@
 // The demo PC: what the scan finds on it and what Tunero can change there, each with the desktop effect it drives.
 // Titles, ratings, summaries and registry values come from the catalog; an id that no longer exists fails the build.
-import { checkConstant, checkImpacts, checkTitles, doc, docPage, inboxApp, tweak, tweakCategory, tweakImpactWhen, tweakTitle, type CheckStatus, type TweakAction } from './repo.ts';
+import { checkConstant, checkCount, checkImpacts, doc, docPage, inboxApp, tweak, tweakCategory, tweakImpactWhen, tweakTitle, type CheckStatus, type TweakAction } from './repo.ts';
 import { t, type Lang } from '../i18n/index.ts';
 
 /** Something the visitor sees on the demo desktop until the changes behind it are applied. */
@@ -55,8 +55,6 @@ export interface DemoFinding extends DemoItem {
 
 export interface Demo {
   checksRun: number;
-  /** Check titles the scan shows passing by. */
-  checkTitles: string[];
   findings: DemoFinding[];
   tweaks: DemoItem[];
   apps: DemoItem[];
@@ -181,11 +179,10 @@ export function buildDemo(lang: Lang, s: typeof scenario = scenario): Demo {
     writes: [],
     effect: 'tray',
   }));
-  const titles = checkTitles(lang);
   // The demo PC needs the startup finding, so it starts with more programs on than the check allows.
   const startupThreshold = checkConstant('F16.startupPrograms', 'Threshold');
   if (startup.length <= startupThreshold) throw new Error(`The demo PC has ${startup.length} startup programs, but F16.startupPrograms reports only from ${startupThreshold + 1}`);
   // A finding fixed by a tweak writes what that tweak writes.
   for (const f of findings) if (f.tweak) f.writes = tweaks.find((x) => x.id === f.tweak)!.writes;
-  return { checksRun: titles.length, checkTitles: titles, findings, tweaks, apps, startup, startupThreshold };
+  return { checksRun: checkCount(lang), findings, tweaks, apps, startup, startupThreshold };
 }

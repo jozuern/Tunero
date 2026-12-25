@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { counts, checkTitles, checkImpacts, checkConstant, tweak, doc, inboxApp, changelog, appString, tweakCategory } from './repo.ts';
+import { counts, checkCount, checkImpacts, checkConstant, tweak, doc, inboxApp, changelog, appString, tweakCategory } from './repo.ts';
 
 test('the check pages match the README count', () => {
-  assert.equal(checkTitles('en').length, counts.checks);
-  assert.equal(checkTitles('de').length, counts.checks);
+  assert.equal(checkCount('en'), counts.checks);
+  assert.equal(checkCount('de'), counts.checks);
 });
 
 test('checkImpacts reads every rating a check can give', () => {

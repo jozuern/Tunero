@@ -10,6 +10,17 @@ export const appKeys = [
   'Intro_Text',
   'Scan_Running',
   'Scan_Probe',
+  'Part_Windows',
+  'Part_Processor',
+  'Part_Graphics',
+  'Part_Displays',
+  'Part_Firmware',
+  'Part_Drives',
+  'Part_Network',
+  'Part_Power',
+  'Part_Programs',
+  'Part_Startup',
+  'Part_Protection',
   'Scan_Again',
   'Fix_Apply',
   'Dash_VerdictOne',
@@ -41,6 +52,9 @@ export const appKeys = [
   'Tweak_Undo',
   'Impact_Short',
 ] as const;
+
+/** The parts of the PC a scan names while it reads them, in the app's order. */
+export const parts = appKeys.filter((key) => key.startsWith('Part_'));
 
 export type AppStrings = Record<(typeof appKeys)[number], string>;
 

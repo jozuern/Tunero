@@ -156,17 +156,11 @@ const docTitle = (lang: Lang, id: string) => {
   }
 };
 
-/**
- * The titles of the scan's checks: the explanation pages A.*, F*.* and G.* (a placeholder such as {{min}} is dropped),
- * alphabetical. Fails the build when their number no longer matches the README's count.
- */
-export function checkTitles(lang: Lang): string[] {
-  const titles = readdirSync(join(root, `src/Optimizer.Core/Catalog/Docs/${lang}`))
-    .filter((f) => f.endsWith('.md') && isCheck(f.slice(0, -3)))
-    .map((f) => docTitle(lang, f.slice(0, -3))!.replace(/\s*\{\{\w+\}\}/g, ''))
-    .sort((a, b) => a.localeCompare(b, lang));
-  if (titles.length !== counts.checks) throw new Error(`${titles.length} check pages, but the README says ${counts.checks} checks`);
-  return titles;
+/** How many checks the scan has: their explanation pages (A.*, F*.* and G.*). Fails the build when the README says another number. */
+export function checkCount(lang: Lang): number {
+  const pages = readdirSync(join(root, `src/Optimizer.Core/Catalog/Docs/${lang}`)).filter((f) => f.endsWith('.md') && isCheck(f.slice(0, -3))).length;
+  if (pages !== counts.checks) throw new Error(`${pages} check pages, but the README says ${counts.checks} checks`);
+  return pages;
 }
 
 /** The source of every check class, by check id (from `const string Id` to the next one). */

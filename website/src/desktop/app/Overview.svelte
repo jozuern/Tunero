@@ -12,7 +12,7 @@
   import { flash } from './flash.ts';
   import { handOff } from './focus.ts';
   import { single } from '../clicks.ts';
-  import { fill, type AppStrings, type Page } from './appKeys.ts';
+  import { fill, parts, type AppStrings, type Page } from './appKeys.ts';
   import { findingChange, type Change } from '../../lib/demo-state.ts';
 
   let { app, copy, go, download }: { app: AppStrings; copy: DesktopStrings['app']; go: (page: Page) => void; download: string } = $props();
@@ -20,6 +20,7 @@
   const demo = store.demo;
 
   let scanning = $state(false);
+  /** Which of the parts is being read. */
   let probe = $state(0);
   let timer: ReturnType<typeof setInterval> | undefined;
   /** What a screen reader hears about a scan of this visit: that it runs, then its result. */
@@ -40,11 +41,11 @@
     clearInterval(timer);
     timer = setInterval(() => {
       probe += 1;
-      if (probe >= demo.checksRun) {
+      if (probe >= parts.length) {
         endScan();
         void handOff(null, () => title);
       }
-    }, 2600 / demo.checksRun);
+    }, 2600 / parts.length);
   }
   function endScan() {
     clearInterval(timer);
@@ -88,15 +89,15 @@
 
 <div class="infobar"><Icon name="info" size={16} /><span>{app.Intro_Text}</span></div>
 
-<!-- Always in the page: a status that arrives together with its text is often not read out. The checks running by below
+<!-- Always in the page: a status that arrives together with its text is often not read out. The parts running by below
      are only for the eye; as a live region each one queued up and was read long after the scan. -->
 <p class="scan-status visually-hidden" role="status">{heard === 'running' ? app.Scan_Running : heard === 'result' ? verdict : ''}</p>
 
 {#if scanning}
   <section class="scanning">
     <h2>{app.Scan_Running}</h2>
-    <p class="probe" aria-hidden="true">{fill(app.Scan_Probe, demo.checkTitles[Math.min(probe, demo.checkTitles.length - 1)])}</p>
-    <div class="progress" aria-hidden="true"><span style:width="{(probe / demo.checksRun) * 100}%"></span></div>
+    <p class="probe" aria-hidden="true">{fill(app.Scan_Probe, app[parts[Math.min(probe, parts.length - 1)]!])}</p>
+    <div class="progress" aria-hidden="true"><span style:width="{(probe / parts.length) * 100}%"></span></div>
   </section>
 {:else if !store.state.scanned}
   <section class="start">

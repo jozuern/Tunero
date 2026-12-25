@@ -93,7 +93,7 @@ test('Start opens with an empty search every time', async ({ page }) => {
   await expect(page.locator('.results')).toHaveCount(0);
 });
 
-test('a screen reader hears that the scan runs and what it found, not every check it passes', async ({ page }) => {
+test('a screen reader hears that the scan runs and what it found, not every part it reads', async ({ page }) => {
   await visit(page, { motion: 'on', saved: { ...seen, window: 'tunero' } });
   const status = tunero(page).locator('.scan-status');
   await expect(status).toHaveAttribute('role', 'status');
