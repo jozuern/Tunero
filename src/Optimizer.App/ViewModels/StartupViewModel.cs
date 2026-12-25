@@ -38,7 +38,7 @@ public sealed partial class StartupRow : SwitchRow
         Tab = StartupViewModel.TabOf(entry);
         Icon = IconFile.Of(entry.ImagePath);
         IsOwnTask = entry.Kind == StartupKind.LogonTask && ReapplyTask.IsOwnTask(entry.Target ?? "");
-        _displayName = IsOwnTask ? Loc.Instance["Startup_OwnTaskName"] : entry.Kind == StartupKind.LogonTask ? TaskTitle(entry.Name) : entry.Name;
+        _displayName = IsOwnTask ? Loc.Instance["Startup_OwnTaskName"] : HasTitle(entry.Kind) ? TaskTitle(entry.Name) : entry.Name;
         // A task on Apps at sign-in names its trigger: next to the tab of the other tasks it would look misfiled.
         KindText = Tab == StartupTab.SignIn && entry.Kind == StartupKind.LogonTask ? SignInTaskText(entry)
             : Labels.Current.Get(lang, $"startupKind.{entry.Kind}");
@@ -82,9 +82,9 @@ public sealed partial class StartupRow : SwitchRow
     /// A task path's last words that only tell installs apart: the signed-in account's SID and a 16 digit install id
     /// (Mozilla\Firefox Background Update S-1-5-21-...-1000 308046B0AF4A39CB) or a GUID after a dash or underscore
     /// (NvDriverUpdateCheckDaily_{B2FE1952-...}), before the number of a second action. Only at the end, so a task that
-    /// merely has a SID inside its name keeps it.
+    /// merely has a SID inside its name keeps it. A Run value can have the install id too (Mozilla-Firefox-308046B0AF4A39CB).
     /// </summary>
-    [GeneratedRegex(@"^(?<name>.+?)(?:\s+S-1-5-21(?:-\d+){4})?(?:\s+[0-9A-Fa-f]{16})?(?:(?<!\\)[-_]\{[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\})?(?<action>\s\(\d+\))?$",
+    [GeneratedRegex(@"^(?<name>.+?)(?:\s+S-1-5-21(?:-\d+){4})?(?:[\s_-]+[0-9A-Fa-f]{16})?(?:(?<!\\)[-_]\{[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\})?(?<action>\s\(\d+\))?$",
         RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 200)]
     private static partial Regex TaskSuffix();
 
@@ -92,7 +92,10 @@ public sealed partial class StartupRow : SwitchRow
     [GeneratedRegex(@"(?<=^|\\)S-1-5-21(?:-\d+){4}\\(?=.)", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 200)]
     private static partial Regex AccountFolder();
 
-    /// <summary>A task's title on the card: its path without the account's SID and the install id or GUID at the end.</summary>
+    /// <summary>The kinds whose names can end with an id that only tells installs apart.</summary>
+    internal static bool HasTitle(StartupKind kind) => kind is StartupKind.LogonTask or StartupKind.RunKey or StartupKind.StartupFolder;
+
+    /// <summary>A task's or sign-in entry's title on the card: its path or name without the account's SID and the install id or GUID at the end.</summary>
     internal static string TaskTitle(string name)
     {
         try
@@ -105,7 +108,7 @@ public sealed partial class StartupRow : SwitchRow
         }
     }
 
-    /// <summary>The tasks of a list whose titles would be the same without what <see cref="TaskTitle"/> leaves out: they keep their whole names.</summary>
+    /// <summary>The entries of a list whose titles would be the same without what <see cref="TaskTitle"/> leaves out: they keep their whole names.</summary>
     internal static HashSet<string> SameTitles(IEnumerable<string> names) =>
         names.Distinct(StringComparer.OrdinalIgnoreCase).GroupBy(TaskTitle, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).SelectMany(g => g)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -767,9 +770,9 @@ public sealed partial class StartupViewModel(IPageHost owner, AppServices servic
     /// <summary>Rows that would carry the same name, and so the same button names for a screen reader: tasks, and entries listed for 64-bit and 32-bit programs.</summary>
     private static void TellApart(IReadOnlyList<StartupRow> rows)
     {
-        var tasks = rows.Where(r => r.Entry.Kind == StartupKind.LogonTask).ToList();
-        var same = StartupRow.SameTitles(tasks.Select(r => r.Name));
-        foreach (var r in tasks.Where(r => same.Contains(r.Name))) r.ShowFullName();
+        var titled = rows.Where(r => StartupRow.HasTitle(r.Entry.Kind)).ToList();
+        var same = StartupRow.SameTitles(titled.Select(r => r.Name));
+        foreach (var r in titled.Where(r => same.Contains(r.Name))) r.ShowFullName();
         foreach (var g in rows.Where(r => r.Tab == StartupTab.Advanced).GroupBy(r => (r.Entry.Kind, r.Name.ToUpperInvariant())).Where(g => g.DistinctBy(r => r.IsFor32Bit).Count() > 1))
             foreach (var r in g) r.ShowBitness();
     }

@@ -503,6 +503,8 @@ public sealed class StartupViewModelTests : IDisposable
     [Theory]
     [InlineData(@"Mozilla\Firefox Background Update S-1-5-21-2505255757-907330762-3875128203-1000 308046B0AF4A39CB", @"Mozilla\Firefox Background Update")]
     [InlineData(@"Mozilla\Firefox Default Browser Agent 308046B0AF4A39CB", @"Mozilla\Firefox Default Browser Agent")]
+    [InlineData("Mozilla-Firefox-308046B0AF4A39CB", "Mozilla-Firefox")]
+    [InlineData("308046B0AF4A39CB", "308046B0AF4A39CB")]
     [InlineData(@"OneDrive Reporting Task-S-1-5-21-1-2-3-1001", @"OneDrive Reporting Task-S-1-5-21-1-2-3-1001")]
     [InlineData(@"Vendor\Updater S-1-5-21-1-2-3-1001 (2)", @"Vendor\Updater (2)")]
     [InlineData(@"Vendor\Updater S-1-5-21-1-2-3-1001 copy", @"Vendor\Updater S-1-5-21-1-2-3-1001 copy")]
@@ -549,6 +551,18 @@ public sealed class StartupViewModelTests : IDisposable
         var folder = new StartupRow(Entry(StartupKind.StartupFolder, name), Loc.Instance.Language, null!, null!);
         folder.SetSignature(Vendor, runsScriptHost: false, Loc.Instance.Language, description);
         Assert.Equal(expected is null ? folder.Location : System.IO.Path.Combine(folder.Location, name + ".lnk"), folder.LocationShown);
+    }
+
+    /// <summary>A browser's entry carries its install id: the title leaves it out, and two installs of one browser keep it to be told apart.</summary>
+    [Fact]
+    public void AnEntrysTitleLeavesOutTheInstallId()
+    {
+        const string One = "Mozilla-Firefox-308046B0AF4A39CB", Other = "Mozilla-Firefox-6F193CCC56814779";
+        var row = Row(Entry(StartupKind.RunKey, One), Vendor);
+        Assert.Equal(("Mozilla-Firefox", One), (row.DisplayName, row.Name));
+        Assert.Equal(row.Location + "\\" + One, row.LocationShown);
+
+        Assert.Equal([One, Other], StartupRow.SameTitles([One, Other, "Discord"]).Order());
     }
 
     /// <summary>The list is in the order of the titles it shows: "Twinkle Tray" stands under T, not under its value's name "electron.app".</summary>

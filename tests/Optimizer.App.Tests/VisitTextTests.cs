@@ -73,6 +73,7 @@ public sealed class VisitTextTests : IDisposable
             Row(new VisitLine(VisitChange.BiosAndMemory) { From = "3024", To = "3205", FromValue = 6000, ToValue = 4800 }).Text);
         Assert.Equal("C: has 38 GB less free space; 32 GB are still free.", Row(new VisitLine(VisitChange.LessFreeSpace) { Name = @"C:\", FromValue = 70L << 30, ToValue = 32L << 30 }).Text);
         Assert.Equal("New program at sign-in: Discord", Row(new VisitLine(VisitChange.NewStartup) { Names = ["Discord"] }).Text);
+        Assert.Equal("New program at sign-in: Mozilla-Firefox", Row(new VisitLine(VisitChange.NewStartup) { Names = ["Mozilla-Firefox-308046B0AF4A39CB"] }).Text);
         Assert.Equal("New programs at sign-in: A, B, C, D and 2 more", Row(new VisitLine(VisitChange.NewStartup) { Names = ["A", "B", "C", "D", "E", "F"] }).Text);
         Assert.Equal("New display: LG, runs at 60 of 165 Hz.", Row(new VisitLine(VisitChange.NewDisplay) { Name = "LG", FromValue = 60, ToValue = 165 }).Text);
         Assert.Equal("New display: LG, runs at 165 Hz.", Row(new VisitLine(VisitChange.NewDisplay) { Name = "LG", FromValue = 165 }).Text);
