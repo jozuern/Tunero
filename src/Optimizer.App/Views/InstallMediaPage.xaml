@@ -245,7 +245,7 @@
                              AutomationProperties.Name="{l:Tr Media_ProfileTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
-                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.ApplyProfile}" IsEnabled="{Binding InstallMedia.CanApplyProfile}"
+                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.ApplyProfile}" IsEnabled="{Binding InstallMedia.CanApplyProfile}" v:WhyOff.Text="{Binding InstallMedia.ProfileNote}"
                                          AutomationProperties.Name="{l:Tr Media_ProfileTitle}" Margin="16,0,12,0" />
                         <ui:TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}" Text="{Binding InstallMedia.ProfileSummary}" VerticalAlignment="Center" Margin="16,0,0,0"
                                       Visibility="{Binding InstallMedia.ProfileSummary, Converter={StaticResource NullToVisibility}}" />
@@ -270,7 +270,7 @@
                              AutomationProperties.Name="{l:Tr Media_OwnTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
-                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.OwnChangesSwitch}" IsEnabled="{Binding InstallMedia.CanInstallApps}"
+                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.OwnChangesSwitch}" IsEnabled="{Binding InstallMedia.CanInstallApps}" v:WhyOff.Text="{Binding InstallMedia.InstallNote}"
                                          AutomationProperties.Name="{l:Tr Media_OwnTitle}" Margin="16,0,12,0" />
                         <ui:TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}" Text="{Binding InstallMedia.OwnChangesSummary}" VerticalAlignment="Center" Margin="16,0,0,0"
                                       Visibility="{Binding InstallMedia.OwnChangesSummary, Converter={StaticResource NullToVisibility}}" />
@@ -316,7 +316,7 @@
                              AutomationProperties.Name="{l:Tr Media_InstallTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
-                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.InstallAppsSwitch}" IsEnabled="{Binding InstallMedia.CanInstallApps}"
+                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.InstallAppsSwitch}" IsEnabled="{Binding InstallMedia.CanInstallApps}" v:WhyOff.Text="{Binding InstallMedia.InstallNote}"
                                          AutomationProperties.Name="{l:Tr Media_InstallTitle}" Margin="16,0,12,0" />
                         <ui:TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}" Text="{Binding InstallMedia.InstallSummary}" VerticalAlignment="Center" Margin="16,0,0,0"
                                       Visibility="{Binding InstallMedia.InstallSummary, Converter={StaticResource NullToVisibility}}" />
@@ -393,7 +393,7 @@
                              AutomationProperties.Name="{l:Tr Media_UnreviewedTitle, Format=Common_OptionsFor}">
                 <ui:CardExpander.Header>
                     <DockPanel Margin="0,4">
-                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.UnreviewedSwitch}" IsEnabled="{Binding InstallMedia.UseIso}"
+                        <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsChecked="{Binding InstallMedia.UnreviewedSwitch}" IsEnabled="{Binding InstallMedia.UseIso}" v:WhyOff.Text="{l:Tr Off_OwnIsoOnly}"
                                          AutomationProperties.Name="{l:Tr Media_UnreviewedTitle}" Margin="16,0,12,0" />
                         <ui:TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}" Text="{Binding InstallMedia.UnreviewedSummary}" VerticalAlignment="Center" Margin="16,0,0,0"
                                       Visibility="{Binding InstallMedia.UnreviewedSummary, Converter={StaticResource NullToVisibility}}" />
@@ -704,7 +704,7 @@
                         </ContextMenu>
                     </ui:DropDownButton.Flyout>
                 </ui:DropDownButton>
-                <ui:Button Grid.Column="3" Appearance="Primary" Content="{l:Tr Media_BuildButton}" Icon="{ui:SymbolIcon Play20}" Command="{Binding InstallMedia.BuildCommand}"
+                <ui:Button Grid.Column="3" Appearance="Primary" Content="{l:Tr Media_BuildButton}" Icon="{ui:SymbolIcon Play20}" Command="{Binding InstallMedia.BuildCommand}" v:WhyOff.Text="{Binding InstallMedia.SummaryText}"
                            VerticalAlignment="Center" Margin="16,0,0,0" Visibility="{Binding InstallMedia.IsBuilding, Converter={StaticResource InverseBoolToVisibility}}" />
             </Grid>
         </ui:Card>

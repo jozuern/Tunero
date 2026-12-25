@@ -33,7 +33,7 @@ public partial class TweaksPage : UserControl
         Grid.SetRow(Filters, narrow ? 1 : 0);
         Grid.SetColumn(Filters, narrow ? 0 : 1);
         Grid.SetColumnSpan(SearchBox, narrow ? 2 : 1);
-        Filters.Margin = new Thickness(0, narrow ? 8 : 0, 0, 0);
+        Filters.Margin = new Thickness(0, narrow ? 8 : 0, 0, -8);   // each part has 8 px under it, for the next line
         SearchBox.Margin = new Thickness(0, 0, narrow ? 0 : 16, 0);
     }
 

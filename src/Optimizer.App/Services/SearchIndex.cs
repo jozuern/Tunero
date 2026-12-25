@@ -197,6 +197,7 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
             (SearchKind.Setting, "Settings", "Settings_Report", "Settings_ReportHint", ["bug", "issue", "fehler melden", "log"]),
             (SearchKind.Setting, "Settings", "Settings_ProblemReport", "Settings_ProblemReportText", ["diagnostics", "support", "log file", "diagnose", "fehlerbericht", "protokolldatei"]),
             (SearchKind.Setting, "Settings", "Uninstall_Setting", "Uninstall_Hint", ["uninstall", "remove", "deinstallieren", "entfernen"]),
+            (SearchKind.Setting, "Settings", "Settings_Keyboard", null, ["shortcuts", "keyboard shortcuts", "hotkeys", "screen reader", "narrator", "accessibility", "tastenkürzel", "tastenkombination", "bildschirmleser", "sprachausgabe", "barrierefreiheit"]),
             (SearchKind.Setting, "Settings", "About_Support", null, ["donate", "ko-fi", "support", "spenden", "unterstützen"]),
         ];
 

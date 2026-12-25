@@ -653,9 +653,16 @@ public partial class App
                 + (element is FrameworkElement { Name.Length: > 0 } fe ? $" #{fe.Name}" : "")
                 + (name.Length == 0 ? "  NO NAME" : "");
             lines.Add(label);
+            if (ReadingBox.Around(element)?.GoToLink(forward: true) == true) continue;
             if (element is UIElement u) u.MoveFocus(next);
             else if (element is ContentElement c) c.MoveFocus(next);
         }
+        // Then what a screen reader finds when it goes through the elements, texts and headings included, and what is wrong with it.
+        var view = window is MainWindow main ? (FrameworkElement)main.GetService(PageRegistry.Of(((MainViewModel)main.DataContext).CurrentPage).View)! : (FrameworkElement)window.Content;
+        lines.AddRange(["", "read out in this order"]);
+        lines.AddRange(AccessAudit.Read(view).Select(h => $"{(h.Level > 0 ? $"H{h.Level}" : "  ")} {(h.IsStop ? "stop" : "    ")}{(h.IsOff ? " off" : "    ")} {h}{(h.Help.Length > 0 ? $"  help: {h.Help}" : "")}".ReplaceLineEndings(" ")));
+        lines.AddRange(["", "problems"]);
+        lines.AddRange(AccessAudit.Problems(view, window is MainWindow ? 1 : 2, off: true));
         using var writer = new StreamWriter(OutputFile(path));
         foreach (var line in lines) writer.WriteLine(line);
     }

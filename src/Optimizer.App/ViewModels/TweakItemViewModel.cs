@@ -75,6 +75,7 @@ public sealed class TweakItemViewModel : InspectorItem
         _switch = IsOn;
         // On: possible when not blocked. Off: possible when this app made the change (it has the original values).
         CanToggle = canChange && (IsOn ? HasBackup : hard.Count == 0);
+        _needsAdmin = !CanToggle && hard.Any(b => b.ReasonKey == "block.notElevated");
         var outside = canChange && IsOn && !HasBackup ? Loc.Instance["Tweak_AlreadyOn"] : null;
         // Already on before this app: there is no original value to restore, so a switch could never be turned off.
         // Say that in words instead of showing a switch that looks broken.
@@ -351,7 +352,10 @@ public sealed class TweakItemViewModel : InspectorItem
     public override string SpokenText => Sentences(AgainstNote, ToggleNote, MetaText, RecommendedText, Summary, IsLocked || Rating is not > 0 ? null : ImpactText, BadgesText);
 
     /// <summary>What a screen reader adds to the switch: only what speaks against turning it on, or has to be known first.</summary>
-    public string SwitchHelp => Sentences(AgainstNote, ToggleNote, BadgesText);
+    public string SwitchHelp => Sentences(_needsAdmin ? Loc.Instance["Banner_AdminToApply"] : null, AgainstNote, ToggleNote, BadgesText);
+
+    // Shown once, as the bar over the list; who hears a switch that is off hears the reason with it.
+    private readonly bool _needsAdmin;
 
     public override string Key => KeyOf(Tweak);
     public override string? PageId => Tweak.DocId;

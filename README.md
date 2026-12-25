@@ -58,7 +58,7 @@ The exe asks for administrator rights because it changes system settings. Releas
 - **New accounts:** copy the per-user tweaks you applied to the Default profile, so accounts created later start with them.
 - **Export, Import and command line:** move your changes to another PC or a fresh install, in the app or with `--apply` ([Command line](#command-line)).
 - **System info:** whether memory, graphics card, SSDs, monitors and network run as fast as they can, for a slow PC whether an upgrade is enough, and everything the scan read, from processor and memory modules to displays, drives and firmware security, with a button that copies it all for a forum post or a bug report.
-- **Keyboard:** Ctrl+F search, F5 reads the page again or scans again, F6 moves between the page and the details pane, Esc closes it.
+- **Keyboard:** Ctrl+F search, F5 reads the page again or scans again, F6 goes round the parts of the window (search, navigation, page, details, result), Ctrl+Down and Ctrl+Up go from section to section, also in an explanation, Esc closes the details. An explanation can be read line by line and copied.
 
 ## Why you can trust it
 

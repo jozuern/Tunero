@@ -495,7 +495,7 @@ public partial class App : Application
         }
         var (dark, accent) = TargetTheme(setting);
         var appTheme = dark ? ApplicationTheme.Dark : ApplicationTheme.Light;
-        foreach (var key in ContrastBrushKeys) Resources.Remove(key);   // set by TryApplyHighContrast
+        foreach (var key in ContrastBrushKeys.Concat(LightLayerKeys)) Resources.Remove(key);   // set by TryApplyHighContrast, or below for Light
         // The theme dictionary builds some brushes (the "on" fill of switches) from the accent colors when it loads.
         // Set the accent for the new theme first, then load the theme, then set the accent again for the brushes the
         // accent manager owns. Loading the theme with the Windows accent would leave switches gray on a gray accent.
@@ -503,6 +503,7 @@ public partial class App : Application
         ApplicationThemeManager.Apply(appTheme, WindowBackdropType.Mica, false);
         ApplicationAccentColorManager.Apply(accent, appTheme);
         ApplyTreemapColors(dark);
+        if (!dark) ApplyLightLayers();
         _appliedTheme = (dark, accent);
         // "System" follows Windows through our own hook, not WPF-UI's watcher: the watcher loads the theme with the
         // Windows accent, and it reads this process's HKCU, which is the admin's with a separate admin account.
@@ -531,6 +532,7 @@ public partial class App : Application
             // "Recommended" lines were dark blue on black (VM, Night sky). They take Windows' link color, as text in the
             // accent color does in Windows' own apps; leaving the contrast theme sets the accent again (ApplyTheme).
             foreach (var key in ContrastBrushKeys) Resources[key] = SystemColors.HotTrackBrush;
+            foreach (var key in LightLayerKeys) Resources.Remove(key);
             // Contrast themes have no colors for categories: the set stepped for a dark or light surface, by the theme's window color.
             var window = SystemColors.WindowColor;
             ApplyTreemapColors(window.R + window.G + window.B < 384);
@@ -557,6 +559,20 @@ public partial class App : Application
             brush.Freeze();
             Resources[$"Treemap{group}Brush"] = brush;
         }
+    }
+
+    private static readonly string[] LightLayerKeys = ["ApplicationBackgroundBrush", "NavigationViewContentBackground"];
+
+    /// <summary>
+    /// Light: the page is the gray of the window and the cards on it are nearly white, as in Windows Settings. WPF-UI lays a
+    /// nearly white sheet under the page, and the cards were one step of 255 lighter than it: boxes of hairlines.
+    /// </summary>
+    private void ApplyLightLayers()
+    {
+        var window = new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3));
+        window.Freeze();
+        Resources["ApplicationBackgroundBrush"] = window;
+        Resources["NavigationViewContentBackground"] = Brushes.Transparent;
     }
 
     private static readonly string[] ContrastBrushKeys = ["AccentTextFillColorPrimaryBrush", "AccentTextFillColorSecondaryBrush", "AccentTextFillColorTertiaryBrush"];

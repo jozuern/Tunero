@@ -67,6 +67,7 @@
 - **What's new** shows once after an update, and again under Settings > About.
 - **First start:** a small start window appears at once, and the Overview offers to install Tunero or to use it without installing, with the most important things in two sentences.
 - **From a USB stick or network drive,** installing copies Tunero and leaves the file on the stick.
+- **The whole app by keyboard:** F6 goes round the parts of the window, Ctrl+Down and Ctrl+Up from section to section, and explanations can be read line by line and copied. A page opened by the search starts at the place you looked for.
 
 ### Changed
 
@@ -111,6 +112,8 @@
 - **Titles of checks:** a check that passed or could not run no longer carries the title of the problem, such as "Display refresh rate below its maximum" with a green tick.
 - **German:** more than 50 texts in the app and on the website read more naturally, and names of pages stand in quotes.
 - **New version:** the Overview says it once, in the bar at the top; the bar at the bottom says it only on the other pages.
+- **Buttons and switches that are off** say why.
+- **Light mode:** cards stand out from the page, as in Windows Settings.
 
 ### Fixed
 

@@ -283,6 +283,7 @@ public partial class App
                     vm.SelectedItem = row;
                     await row.MarkdownAsync();
                     await Settled();
+                    Hear(window.DetailsPane, "details", firstLevel: 2);
                     await ScrollToTheEndAsync(window.DetailsPane);
                     vm.CloseInspectorCommand.Execute(null);
                     await Settled();
@@ -297,8 +298,15 @@ public partial class App
         var view = (FrameworkElement)window.GetService(page.View)!;
         foreach (var part in Descendants<Expander>(view).Where(e => e is { IsVisible: true, IsEnabled: true }).ToList()) part.IsExpanded = true;
         await Settled();
+        Hear(view, page.Id.ToString());
         await ScrollToTheEndAsync(view);
         await ShowMenuAsync(view);
+    }
+
+    /// <summary>What a keyboard or screen reader user meets there (<see cref="AccessAudit"/>): each problem is an error of this step.</summary>
+    private void Hear(FrameworkElement view, string where, int firstLevel = 1)
+    {
+        foreach (var problem in AccessAudit.Problems(view, firstLevel)) _smoke!.Error($"{where}: {problem}");
     }
 
     /// <summary>One row for each way a row can look and act, among those the page lists.</summary>
@@ -381,6 +389,22 @@ public partial class App
                     vm.SelectedItem = null;
                 });
         }
+        // Every tool and setting the search knows by name: the card or heading is on its page and takes the focus.
+        foreach (var (kind, page, titleKey, _, _) in SearchIndex.PageEntries.Where(e => e.Kind != SearchKind.Page))
+            await StepAsync($"search, {titleKey} on {page}", async () =>
+            {
+                var title = Loc.Instance[titleKey];
+                vm.ResultOpen = false;
+                var wanted = new SearchResult(kind, page, titleKey, title, "", 1, null);
+                vm.OpenSearchResultCommand.Execute(new SearchResultItem(wanted, ""));
+                await PagesReadAsync(PageRegistry.Named(page)!.ViewModels(vm));
+                for (var wait = 0; wait < 20 && window.LandedOn != title && !window.HidesPlace(wanted); wait++) await Task.Delay(100);
+                // The part is missing in this PC, and the result bar says so; it shows only later (nothing to undo yet); the steps of the
+                // Overview have a place of their own.
+                if (window.LandedOn != title && !vm.ResultOpen && !window.HidesPlace(wanted) && titleKey != "Advisor_Title") _smoke!.Error($"\"{title}\" was not found on the page");
+            });
+        await StepAsync("the headings and parts by keyboard", () => SmokeKeysAsync(vm, window));
+        await StepAsync("the navigation in a low window with large text", () => SmokeLowWindowAsync(vm, window));
         // The group is far down the list, and the list builds only the rows in view.
         foreach (var group in new[] { "privacy", "desktop" })
             await StepAsync($"search, the tweak group {group} comes into view", async () =>
@@ -393,6 +417,80 @@ public partial class App
         vm.GlobalSearch = "";
         vm.TweakSearch = "";
         vm.SearchResultsOpen = false;
+        await Settled();
+    }
+
+    /// <summary>Ctrl+Down reaches every heading of every page, one after the other, and F6 every part of the window that shows.</summary>
+    private async Task SmokeKeysAsync(MainViewModel vm, MainWindow window)
+    {
+        foreach (var page in PageRegistry.All)
+        {
+            vm.CurrentPage = page.Id;
+            await PagesReadAsync(page.ViewModels(vm));
+            for (var wait = 0; wait < 20 && window.LandedOn is null; wait++) await Task.Delay(50);
+            var headings = Headings.Of((FrameworkElement)window.GetService(page.View)!);
+            object? Focus() => System.Windows.Input.FocusManager.GetFocusedElement(window);
+            if (headings.Count == 0 || !ReferenceEquals(Focus(), headings[0]))
+            {
+                _smoke!.Error($"{page.Id}: opened, the focus is on {Focus()} and not on the title");
+                continue;
+            }
+            foreach (var heading in headings.Skip(1))
+            {
+                window.GoToSection(1);
+                if (ReferenceEquals(Focus(), heading)) continue;
+                _smoke!.Error($"{page.Id}: the section after the last one is {Focus()} and not \"{heading.Text}\"");
+                break;
+            }
+        }
+        vm.CurrentPage = Page.Overview;
+        vm.SelectedItem = vm.Findings.FirstOrDefault();
+        vm.ShowResult("...");
+        await Settled();
+        var parts = new List<MainWindow.WindowPart?>();
+        for (var i = 0; i < 5; i++)
+        {
+            window.GoToPart(1);
+            parts.Add(window.PartOf(System.Windows.Input.FocusManager.GetFocusedElement(window) as DependencyObject));
+        }
+        if (parts.Distinct().Count() != 5 || parts.Contains(null)) _smoke!.Error($"F6 went to {string.Join(", ", parts)}");
+        vm.ResultOpen = false;
+        vm.SelectedItem = null;
+    }
+
+    /// <summary>The navigation pane is too low for all pages there: the open one is in view, and the wheel reaches the others.</summary>
+    private async Task SmokeLowWindowAsync(MainViewModel vm, MainWindow window)
+    {
+        var (width, height, size) = (window.Width, window.Height, Services.TextScale.Factor);
+        (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+        Services.TextScale.Set(1.5);
+        await Settled();
+        if (NavScroll.Pane(window.Nav) is not { ScrollableHeight: > 0 } pane) _smoke!.Error("the navigation pane does not scroll in the lowest window");
+        else
+        {
+            var open = window.Nav.IsPaneOpen;
+            foreach (var withNames in new[] { false, true })
+            {
+                // Opened by hand: the window folds it by itself at this size.
+                window.Nav.IsPaneOpen = withNames;
+                await Settled();
+                if (window.Nav.IsPaneOpen != withNames) _smoke!.Error("the navigation does not stay as it was set");
+                foreach (var page in PageRegistry.All)
+                {
+                    vm.CurrentPage = page.Id;
+                    await Settled();
+                    if (window.OpenPageItem() is not { } item || !NavScroll.Shows(pane, item)) _smoke!.Error($"{page.Id}: its item in the navigation is out of view, pane open: {withNames}");
+                }
+            }
+            window.Nav.IsPaneOpen = open;
+            pane.ScrollToTop();
+            await Settled();
+            ((UIElement)pane.Content).RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, -System.Windows.Input.Mouse.MouseWheelDeltaForOneLine) { RoutedEvent = UIElement.MouseWheelEvent });
+            await Settled();
+            if (pane.VerticalOffset <= 0) _smoke!.Error("the mouse wheel does not scroll the navigation");
+        }
+        Services.TextScale.Set(size);
+        (window.Width, window.Height) = (width, height);
         await Settled();
     }
 
@@ -411,6 +509,7 @@ public partial class App
                 confirm.ShowChangesButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 await Settled();
             }
+            if (dialog.Content is FrameworkElement content) Hear(content, "dialog", firstLevel: 2);
             await ScrollToTheEndAsync(dialog);
             dialog.Close();
             await Settled();

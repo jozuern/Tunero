@@ -49,18 +49,23 @@
                         </Grid.RowDefinitions>
                         <ui:TextBox x:Name="SearchBox" PlaceholderText="{l:Tr Tweaks_Search}" AutomationProperties.Name="{l:Tr Tweaks_Search}" Icon="{ui:SymbolIcon Search20}" Text="{Binding TweakSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}"
                                     Margin="0,0,16,0" ClearButtonEnabled="True" />
-                        <StackPanel x:Name="Filters" Grid.Column="1" Orientation="Horizontal">
+                        <!-- Wraps between its parts where the row is still too short for them (large text): Filter was cut off -->
+                        <WrapPanel x:Name="Filters" Grid.Column="1">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,8,8">
                             <ui:TextBlock FontTypography="Body" Text="{l:Tr TweakView_Label}" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <ComboBox ItemsSource="{Binding TweakViewOptions}" SelectedValuePath="View" SelectedValue="{Binding TweakViewMode}" DisplayMemberPath="Text"
                                       MinWidth="200" AutomationProperties.Name="{l:Tr TweakView_Label}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,4,8">
                             <!-- The rating the rows' marks show, for the active profile -->
                             <ComboBox ItemsSource="{Binding TweakImpactOptions}" SelectedValuePath="Min" SelectedValue="{Binding TweakImpactMin}" DisplayMemberPath="Text"
-                                      MinWidth="160" Margin="8,0,0,0" AutomationProperties.Name="{l:Tr TweakImpact_Label}" ToolTip="{l:Tr TweakImpact_Tip}" />
+                                      MinWidth="160" AutomationProperties.Name="{l:Tr TweakImpact_Label}" ToolTip="{l:Tr TweakImpact_Tip}" />
                             <!-- What the rating means, beside the filter that uses it: behind the counts it answered another question -->
                             <ui:Button v:InfoTip.Text="{l:Tr Tweaks_ImpactLegend}" Margin="4,0,0,0" />
-                            <ui:Button Content="{Binding TweakFilterText}" Icon="{ui:SymbolIcon Filter20}" Command="{Binding ToggleTweakFiltersCommand}" Margin="4,0,0,0"
+                            </StackPanel>
+                            <ui:Button Content="{Binding TweakFilterText}" Icon="{ui:SymbolIcon Filter20}" Command="{Binding ToggleTweakFiltersCommand}" Margin="0,0,0,8"
                                        AutomationProperties.Name="{Binding TweakFilterName}" />
-                        </StackPanel>
+                        </WrapPanel>
                     </Grid>
                     <!-- The filters by state and tag, each with how many tweaks of the view have it -->
                     <StackPanel v:HeadFold.Folds="True">

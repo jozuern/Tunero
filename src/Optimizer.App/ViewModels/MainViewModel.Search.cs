@@ -202,6 +202,7 @@ public sealed partial class MainViewModel
                 GamesTab = GamesViewModel.TabGames;
                 CurrentPage = page;
                 Games.RevealAsync(r.ItemId).Forget("search");
+                PlaceWanted?.Invoke(this, r);
                 return;
             case SearchKind.Service:
                 ServicesTab = 0;
@@ -225,6 +226,8 @@ public sealed partial class MainViewModel
                 break;
             case SearchKind.AppInstall:
                 AppsTab = 0;
+                Apps.AppCategory = "";
+                Apps.WingetQuery = r.Title;
                 break;
             case SearchKind.Tool when page == Page.Overview && r.ItemId == "Advisor_Title":
                 ShowOwnSteps();
@@ -235,7 +238,12 @@ public sealed partial class MainViewModel
                 break;
         }
         CurrentPage = page;
+        // The page itself: its title. Anything else: the card or row with this name.
+        PlaceWanted?.Invoke(this, r.Kind == SearchKind.Page ? null : r);
     }
+
+    /// <summary>A search result leads to a card or row of the page just opened: its title is on it, or its key (<see cref="Views.SearchPlace"/>); null: the page as a whole. The window brings it into view and gives it the focus.</summary>
+    public event EventHandler<SearchResult?>? PlaceWanted;
 
     /// <summary>
     /// A check from the search, where its result shows (<see cref="ScanState.PlaceOf"/>). Only a passed check needs the

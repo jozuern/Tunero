@@ -52,6 +52,9 @@ public sealed class AppSettings
     /// </summary>
     public bool TechnicalDetails { get; set; } = true;
 
+    /// <summary>The details pane as wide as the window allows, instead of its usual width.</summary>
+    public bool DetailsWide { get; set; }
+
     /// <summary>The overview's note on how the app works (reads only, asks first, can undo) was dismissed.</summary>
     public bool IntroSeen { get; set; }
 

@@ -57,7 +57,7 @@
                                 <ui:TextBlock Grid.Column="2" FontTypography="Body" Text="{Binding Debloat.SelectionText}" Margin="16,0,0,0" VerticalAlignment="Center"
                                               Visibility="{Binding Debloat.SelectionText, Converter={StaticResource NullToVisibility}}" />
                                 <ui:Button Grid.Column="3" Appearance="Primary" Content="{l:Tr Debloat_RemoveSelected}" Icon="{ui:SymbolIcon Delete20}" Margin="16,0,0,0"
-                                           Command="{Binding Debloat.RemoveSelectedCommand}" IsEnabled="{Binding Debloat.HasSelection}" VerticalAlignment="Center" />
+                                           Command="{Binding Debloat.RemoveSelectedCommand}" IsEnabled="{Binding Debloat.HasSelection}" v:WhyOff.Admin="{l:Tr Debloat_AdminToRemove}" v:WhyOff.Text="{l:Tr Off_PickFirst}" VerticalAlignment="Center" />
                             </Grid>
                         </ui:Card>
                         <v:NoteBar Title="" Message="{Binding Debloat.CameBackText}" Severity="Warning" IsClosable="False" Margin="0,8,0,0"
@@ -106,7 +106,7 @@
                                     <ui:CardControl Margin="{StaticResource CardRowMargin}" Padding="{StaticResource CardPadding}" IsHitTestVisible="True">
                                         <ui:CardControl.Header>
                                             <DockPanel>
-                                                <CheckBox DockPanel.Dock="Left" Style="{StaticResource RowCheckBox}" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanRemove}" VerticalAlignment="Top" Margin="0,-6,8,0"
+                                                <CheckBox DockPanel.Dock="Left" Style="{StaticResource RowCheckBox}" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanRemove}" v:WhyOff.Admin="{l:Tr Debloat_AdminToRemove}" v:WhyOff.Text="{Binding BlockText}" VerticalAlignment="Top" Margin="0,-6,8,0"
                                                           AutomationProperties.Name="{Binding SelectLabel}" />
                                                 <StackPanel>
                                                     <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Name}" />
@@ -121,7 +121,7 @@
                                                 </StackPanel>
                                             </DockPanel>
                                         </ui:CardControl.Header>
-                                        <ui:Button Content="{l:Tr Debloat_Remove}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding CanRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
+                                        <ui:Button Content="{l:Tr Debloat_Remove}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding CanRemove}" v:WhyOff.Admin="{l:Tr Debloat_AdminToRemove}" v:WhyOff.Text="{Binding BlockText}" AutomationProperties.Name="{Binding RemoveLabel}"
                                                    Command="{Binding DataContext.Debloat.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     </ui:CardControl>
                                     <DataTemplate.Triggers>
@@ -165,7 +165,7 @@
                                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Meta}" Margin="0,4,0,0" />
                                             </StackPanel>
                                         </ui:CardControl.Header>
-                                        <ui:Button Content="{l:Tr Debloat_Remove}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding CanRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
+                                        <ui:Button Content="{l:Tr Debloat_Remove}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding CanRemove}" v:WhyOff.Admin="{l:Tr Debloat_AdminToRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
                                                    Command="{Binding DataContext.Debloat.RemoveUnreviewedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     </ui:CardControl>
                                 </DataTemplate>
@@ -180,14 +180,14 @@
                             </ui:CardControl.Icon>
                             <ui:CardControl.Header>
                                 <StackPanel>
-                                    <ui:TextBlock FontTypography="BodyStrong" Text="OneDrive" />
+                                    <ui:TextBlock FontTypography="BodyStrong" Text="OneDrive" v:SearchPlace.Key="Debloat_OneDriveTitle" />
                                     <!-- Empty while the page reads: no blank line, as on the Edge card -->
                                     <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Debloat.OneDriveText}" Margin="0,4,0,0" Visibility="{Binding Debloat.OneDriveText, Converter={StaticResource NullToVisibility}}" />
                                     <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{Binding Debloat.OneDriveBlock}" TextWrapping="Wrap"
                                                   Margin="0,4,0,0" Visibility="{Binding Debloat.OneDriveBlock, Converter={StaticResource NullToVisibility}}" />
                                 </StackPanel>
                             </ui:CardControl.Header>
-                            <ui:Button Content="{l:Tr Debloat_Uninstall}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding Debloat.CanUninstallOneDrive}" Command="{Binding Debloat.UninstallOneDriveCommand}"
+                            <ui:Button Content="{l:Tr Debloat_Uninstall}" Icon="{ui:SymbolIcon Delete20}" IsEnabled="{Binding Debloat.CanUninstallOneDrive}" v:WhyOff.Text="{Binding Debloat.OneDriveBlock}" Command="{Binding Debloat.UninstallOneDriveCommand}"
                                        AutomationProperties.Name="{l:Tr Debloat_OneDriveTitle}"
                                        Visibility="{Binding Debloat.OneDriveInstalled, Converter={StaticResource BoolToVisibility}}" />
                         </ui:CardControl>
@@ -199,7 +199,7 @@
                             </ui:CardControl.Icon>
                             <ui:CardControl.Header>
                                 <StackPanel>
-                                    <ui:TextBlock FontTypography="BodyStrong" Text="Microsoft Edge" />
+                                    <ui:TextBlock FontTypography="BodyStrong" Text="Microsoft Edge" v:SearchPlace.Key="Debloat_EdgeTitle" />
                                     <!-- What removing it means, only while there is something to remove -->
                                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Debloat_EdgeText}" Margin="0,4,0,0"
                                                   Visibility="{Binding Debloat.EdgeInstalled, Converter={StaticResource BoolToVisibility}}" />
@@ -208,7 +208,7 @@
                                                   Margin="0,4,0,0" Visibility="{Binding Debloat.EdgeBlock, Converter={StaticResource NullToVisibility}}" />
                                 </StackPanel>
                             </ui:CardControl.Header>
-                            <ui:Button Content="{l:Tr Debloat_EdgeOpen}" Icon="{ui:SymbolIcon Open20}" Appearance="Secondary" IsEnabled="{Binding Debloat.CanRemoveEdge}" Command="{Binding Debloat.RemoveEdgeCommand}"
+                            <ui:Button Content="{l:Tr Debloat_EdgeOpen}" Icon="{ui:SymbolIcon Open20}" Appearance="Secondary" IsEnabled="{Binding Debloat.CanRemoveEdge}" v:WhyOff.Text="{Binding Debloat.EdgeBlock}" Command="{Binding Debloat.RemoveEdgeCommand}"
                                        AutomationProperties.Name="{l:Tr Debloat_EdgeOpenName}"
                                        Visibility="{Binding Debloat.EdgeInstalled, Converter={StaticResource BoolToVisibility}}" />
                         </ui:CardControl>
@@ -335,7 +335,7 @@
                                 <CheckBox Grid.Column="1" Content="{l:Tr Programs_Quiet}" IsChecked="{Binding Programs.QuietUninstall}" Margin="16,0,0,0" VerticalAlignment="Center"
                                           ToolTip="{l:Tr Programs_QuietHint}" />
                                 <ui:Button Grid.Column="2" Appearance="Primary" Content="{l:Tr Programs_UninstallSelected}" Icon="{ui:SymbolIcon Delete20}" Margin="16,0,0,0"
-                                           Command="{Binding Programs.UninstallSelectedCommand}" IsEnabled="{Binding Programs.CanUninstallSelected}" VerticalAlignment="Center" />
+                                           Command="{Binding Programs.UninstallSelectedCommand}" IsEnabled="{Binding Programs.CanUninstallSelected}" v:WhyOff.Text="{l:Tr Off_PickFirst}" VerticalAlignment="Center" />
                             </Grid>
                         </ui:Card>
                         <!-- "73 programs.", "Showing 5 of 73." with a search, or what the last uninstall did: on its own line above the list -->

@@ -54,6 +54,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         Loaded += (_, _) => SetTitleBarIcon(System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleX);
         Loaded += (_, _) => IconButtonNames.Apply(this);
         Loaded += (_, _) => Dispatcher.BeginInvoke(NavTabStops, System.Windows.Threading.DispatcherPriority.Loaded);
+        Loaded += (_, _) => Dispatcher.BeginInvoke(() => _showOpenPage = NavScroll.Follow(Nav, OpenPageItem), System.Windows.Threading.DispatcherPriority.Loaded);
         // A rebuild (after every change and scan) creates new rows: the keyboard focus goes back to the same row.
         vm.Rebuilding += (_, _) => _rebuildFocus = RowFocus.Capture(Nav);
         vm.Rebuilt += (_, _) =>
@@ -137,14 +138,11 @@ public partial class MainWindow : FluentWindow, IServiceProvider
                 vm.RefreshCommand.Execute(null);
                 e.Handled = true;
             }
-            // F6 moves between the page and the open details, as in Windows apps with panes.
-            else if (e.Key == System.Windows.Input.Key.F6 && vm.SelectedItem is not null)
-            {
-                if (IsInDetails(Keyboard.FocusedElement as DependencyObject)) FocusRow();
-                else FocusDetails();
-                e.Handled = true;
-            }
+            else if (e.Key == Key.Tab) e.Handled = TabFromPlace(Keyboard.Modifiers);
+            // F6 goes round the parts of the window, as in Windows apps with panes; Ctrl+Down goes from section to section.
+            else if (MoveByKey(e.Key, Keyboard.Modifiers)) e.Handled = true;
         };
+        SetUpKeyboard();
         // Escape closes the details pane, but only once no control used the key: bubbling, so an open drop-down (a filter
         // of the page) closes its list first and the explanation being read stays. The search box clears itself.
         KeyDown += (_, e) =>
@@ -280,6 +278,9 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         SearchList.SelectedItem = null;
     }
 
+    /// <summary>Scrolls the navigation to the open page's item (<see cref="NavScroll"/>); null until the window is loaded.</summary>
+    private Action? _showOpenPage;
+
     private RowFocus.Mark? _rebuildFocus;
 
     /// <summary>The row the details were opened from, for the focus to go back to when they close.</summary>
@@ -301,22 +302,17 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             return;
         }
         if (IsInDetails(Keyboard.FocusedElement as DependencyObject)) return;
-        _detailsOpener = RowFocus.Capture(Nav) ?? _detailsOpener;
+        // Opened by the search, the focus was in its box: Esc then leads to the item's row in the list.
+        _detailsOpener = RowFocus.Capture(Nav) ?? new RowFocus.Mark(_vm.SelectedItem.Key, typeof(ClickCard));
         if (byKeyboard) Dispatcher.BeginInvoke(FocusDetails, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
-    /// <summary>The explanation of the open details: its name is the item's title, and the arrow keys scroll it.</summary>
+    /// <summary>The explanation of the open details: its name is the item's title, and the arrow keys go through its lines.</summary>
     private void FocusDetails()
     {
         if (_vm.SelectedItem is null) return;
         if (!IsInDetails(Keyboard.FocusedElement as DependencyObject)) _detailsOpener = RowFocus.Capture(Nav) ?? _detailsOpener;
         DetailsViewer.Focus();
-    }
-
-    private void FocusRow()
-    {
-        if (_detailsOpener is { } opener && RowFocus.Restore(Nav, opener)) return;
-        Nav.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
     }
 
     private bool IsInDetails(DependencyObject? element)
@@ -434,7 +430,9 @@ public partial class MainWindow : FluentWindow, IServiceProvider
             _syncing = true;
             Nav.Navigate(type);
             _syncing = false;
+            LandAsync().Forget("focus");
         }
+        if (e.PropertyName == nameof(MainViewModel.CurrentPage)) _showOpenPage?.Invoke();
     }
 
     /// <summary>Window width below which the open pane and the details pane together leave the page too narrow.</summary>
@@ -451,7 +449,8 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         FitHeight();
         // The details pane never leaves the page less room than it needs for a readable list; the width it was dragged
         // to comes back when the window is wide enough again.
-        DetailsPane.Width = Math.Clamp(_detailsWidth, DetailsMin, DetailsMax);
+        DetailsPane.Width = Math.Clamp(_vm.DetailsWide ? DetailsMax : _detailsWidth, DetailsMin, DetailsMax);
+        ShowWidthButton();
         var crowded = _vm.SelectedItem is not null && ActualWidth > 0 && LayoutWidth < NarrowWidth;
         if (crowded && Nav.IsPaneOpen)
         {
@@ -627,6 +626,25 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     {
         _detailsWidth = Math.Clamp(DetailsPane.Width - e.HorizontalChange, DetailsMin, DetailsMax);
         DetailsPane.Width = _detailsWidth;
+        _vm.DetailsWide = false;
+        ShowWidthButton();
+    }
+
+    /// <summary>The same without a mouse: as wide as the window allows, and back.</summary>
+    private void DetailsWidth_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.DetailsWide = !_vm.DetailsWide;
+        FitPanes();
+    }
+
+    /// <summary>The button only where it makes a difference: in a narrow window the pane is as wide as it can be.</summary>
+    private void ShowWidthButton()
+    {
+        WidthButton.Visibility = _vm.DetailsWide || DetailsMax >= _detailsWidth + 40 ? Visibility.Visible : Visibility.Collapsed;
+        WidthIcon.Symbol = _vm.DetailsWide ? SymbolRegular.PanelRightContract20 : SymbolRegular.PanelRightExpand20;
+        var name = Loc.Instance[_vm.DetailsWide ? "Details_Narrower" : "Details_Wider"];
+        WidthButton.ToolTip = name;
+        System.Windows.Automation.AutomationProperties.SetName(WidthButton, name);
     }
 
     /// <summary>
@@ -639,16 +657,23 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     {
         if (_vm.SelectedItem is not { } item)
         {
-            DetailsViewer.Document = null;
+            DetailsViewer.Show(null);
+            _explained = null;
             return;
         }
         var pending = item.MarkdownAsync();
-        if (!pending.IsCompleted) DetailsViewer.Document = null;
+        // The same row built again (a scan ended while somebody reads) or drawn again: the page stays until the new one is there.
+        var same = _explained == item.Key;
+        if (!pending.IsCompleted && !same) DetailsViewer.Show(null);
         var markdown = await pending;
         if (!ReferenceEquals(_vm.SelectedItem, item)) return;
-        Show(markdown, item.PageId);
+        Show(markdown, item.PageId, same);
+        _explained = item.Key;
         ShowStepsIfWanted();
     }
+
+    /// <summary>The row whose page the details show; null: none yet.</summary>
+    private string? _explained;
 
     /// <summary>
     /// "Show steps" on a row: the page opens at its steps. The heading differs by what the result is (a problem is fixed, a
@@ -656,33 +681,40 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     /// </summary>
     private void ShowStepsIfWanted()
     {
-        if (_vm.SelectedItem is not { } item || DetailsViewer.Document is not { } page || !_vm.TakeStepsWanted(item)) return;
+        if (_vm.SelectedItem is not { } item || _explained != item.Key || !_vm.TakeStepsWanted(item)) return;
+        var page = DetailsViewer.Document;
         // Loaded: after the pane has its width and the page its lines.
         Dispatcher.BeginInvoke(() =>
         {
             if (!ReferenceEquals(DetailsViewer.Document, page) || MarkdownFlow.Heading(page, DocHeadings.Steps(Loc.Instance.Language)) is not { } heading) return;
             FocusDetails();
-            // From the end back to the heading: WPF scrolls no further than needed, which leaves it at the top.
-            page.Blocks.LastBlock?.BringIntoView();
-            DetailsViewer.UpdateLayout();
-            heading.BringIntoView();
+            DetailsViewer.GoTo(heading);
             Announcer.Say(new TextRange(heading.ContentStart, heading.ContentEnd).Text);
         }, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
-    private void Show(string markdown, string? pageId)
+    private void Show(string markdown, string? pageId, bool same)
     {
         // The pane header shows the title (the row's, with its subject); the page's own heading would repeat it.
         markdown = LeadingTitle().Replace(markdown, "", 1);
         Brush B(string key, Brush fallback) => TryFindResource(key) as Brush ?? fallback;
-        DetailsViewer.Document = MarkdownFlow.Render(markdown,
+        DetailsViewer.Show(MarkdownFlow.Render(markdown,
             B("TextFillColorPrimaryBrush", Brushes.White),
             B("TextFillColorSecondaryBrush", Brushes.Gray),
             B("SubtleFillColorSecondaryBrush", Brushes.DimGray),
             B("DividerStrokeColorDefaultBrush", Brushes.DimGray),
             url => _vm.OpenLinkCommand.Execute(url),
             B("AccentTextFillColorPrimaryBrush", Brushes.DodgerBlue),
-            new MarkdownFlow.PageTerms(TermCatalog.Current, Loc.Instance.Language, pageId));
+            new MarkdownFlow.PageTerms(TermCatalog.Current, Loc.Instance.Language, pageId)), same);
+    }
+
+    /// <summary>The whole explanation as text, with its title: to send it to somebody or to read it elsewhere.</summary>
+    private void CopyDetails_Click(object sender, RoutedEventArgs e)
+    {
+        if (_vm.SelectedItem is not { } item) return;
+        var text = $"{item.Title}{Environment.NewLine}{Environment.NewLine}{DetailsViewer.PlainText}";
+        if (ClipboardText.TryCopy(text)) _vm.ShowResult(Loc.Instance["Details_Copied"], InfoBarSeverity.Success);
+        else _vm.ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
     }
 
     /// <summary>

@@ -65,11 +65,35 @@ public sealed partial class MainViewModel
             };
         }
         _resultTimer.Stop();
+        _resultWaits = false;
         // Errors and warnings stay until closed: they must not disappear before they are read. So does the first sign-in's result.
         if (!ResultOpen || severity is InfoBarSeverity.Error or InfoBarSeverity.Warning || text == _stickyResult) return;
         _resultTimer.Interval = TimeSpan.FromSeconds(Math.Clamp(5 + text.Length / 15.0, 8, 20));
-        _resultTimer.Start();
+        if (_resultHeld) _resultWaits = true;
+        else _resultTimer.Start();
     }
+
+    /// <summary>The keyboard focus is in the bar, and it would have closed by itself: it starts to count again when the focus leaves.</summary>
+    private bool _resultHeld, _resultWaits;
+
+    /// <summary>The keyboard focus went into the result bar (true) or left it: it does not close under somebody who reads it.</summary>
+    internal void HoldResult(bool on)
+    {
+        _resultHeld = on;
+        if (on)
+        {
+            _resultWaits = _resultTimer is { IsEnabled: true };
+            _resultTimer?.Stop();
+        }
+        else if (_resultWaits)
+        {
+            _resultWaits = false;
+            if (ResultOpen) _resultTimer?.Start();
+        }
+    }
+
+    /// <summary>For tests: the bar will close by itself.</summary>
+    internal bool ResultCounts => _resultTimer is { IsEnabled: true };
 
     [RelayCommand]
     private void SetLanguage(string lang)

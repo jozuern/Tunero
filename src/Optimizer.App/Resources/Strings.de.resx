@@ -406,6 +406,14 @@
   <data name="UndoAll_Text" xml:space="preserve"><value>Jede Änderung unten geht auf ihren Originalwert zurück. Werte, die inzwischen von dir, Windows oder einem anderen Programm geändert wurden, bleiben, wie sie sind.</value></data>
   <data name="Busy" xml:space="preserve"><value>Wird ausgeführt</value></data>
   <data name="Banner_AdminToApply" xml:space="preserve"><value>Änderungen brauchen Administratorrechte. Starte Tunero als Administrator, um sie anzuwenden oder rückgängig zu machen.</value></data>
+  <data name="Off_PickFirst" xml:space="preserve"><value>Hake zuerst etwas in der Liste an.</value></data>
+  <data name="Off_PickGame" xml:space="preserve"><value>Wähle zuerst ein Spiel aus.</value></data>
+  <data name="Off_PickGameAndA" xml:space="preserve"><value>Wähle zuerst ein Spiel aus und nimm A auf.</value></data>
+  <data name="Off_EmptyList" xml:space="preserve"><value>Die Liste ist leer.</value></data>
+  <data name="Off_NoKeyTyped" xml:space="preserve"><value>Gib zuerst einen Schlüssel ein.</value></data>
+  <data name="Off_NoKeySaved" xml:space="preserve"><value>Es ist kein Schlüssel gespeichert.</value></data>
+  <data name="Off_NoProgram" xml:space="preserve"><value>Gib zuerst ein Programm ein.</value></data>
+  <data name="Off_OwnIsoOnly" xml:space="preserve"><value>Nur mit einer eigenen ISO-Datei.</value></data>
   <data name="Nav_Games" xml:space="preserve">
     <value>Spiele</value>
   </data>
@@ -2373,6 +2381,11 @@ Andere Versionen: {1}</value></data>
   <data name="Debloat_CameBackDismiss" xml:space="preserve"><value>Ich habe sie selbst wieder installiert</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Schließen</value></data>
   <data name="Details_CloseName" xml:space="preserve"><value>Details schließen</value></data>
+  <data name="Details_Copy" xml:space="preserve"><value>Erklärung kopieren</value></data>
+  <data name="Details_Copied" xml:space="preserve"><value>Erklärung kopiert.</value></data>
+  <data name="Details_Wider" xml:space="preserve"><value>Breiter</value></data>
+  <data name="Details_Narrower" xml:space="preserve"><value>Schmaler</value></data>
+  <data name="Keys_NoMoreSections" xml:space="preserve"><value>Kein weiterer Abschnitt in dieser Richtung</value></data>
   <data name="Nav_Toggle" xml:space="preserve"><value>Navigation ein- oder ausblenden</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Minimieren</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximieren</value></data>
@@ -2870,7 +2883,13 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Bench_RunDeleteText" xml:space="preserve"><value>Lösche einen Durchlauf nur, wenn ihn etwas gestört hat, zum Beispiel ein Download oder ein Ladebildschirm. Ein Vergleich ohne die Durchläufe, die dir nicht gefallen, ist nichts wert.</value></data>
   <data name="Bench_DeletePrimary" xml:space="preserve"><value>Löschen</value></data>
   <data name="Settings_ReportShort" xml:space="preserve"><value>Problem melden öffnet einen Fehlerbericht auf GitHub. App-Version und Windows-Build stehen im Link, GitHub erhält beides also schon beim Öffnen der Seite. Den Bericht selbst sendest du erst, wenn du ihn dort abschickst.</value></data>
-  <data name="About_Shortcuts" xml:space="preserve"><value>Tastatur: Strg+F sucht in der App, F5 liest die Seite oder den PC neu, F6 wechselt zwischen Seite und Details, Esc schließt die Details. In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value></data>
+  <data name="Settings_Keyboard" xml:space="preserve"><value>Tastatur</value></data>
+  <data name="About_Shortcuts" xml:space="preserve"><value>Strg+F durchsucht die App.
+F5 liest die Seite oder den PC neu ein.
+F6 springt zum nächsten Bereich des Fensters, Umschalt+F6 zum vorherigen.
+Strg+Pfeil nach unten springt zum nächsten Abschnitt, Strg+Pfeil nach oben zum vorherigen.
+Esc schließt die Details.
+In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value></data>
   <data name="Startup_TagUnsigned" xml:space="preserve"><value>Nicht signiert</value></data>
   <data name="Startup_TagUnsignedTip" xml:space="preserve"><value>Der Herausgeber hat diese Datei nicht signiert, Windows kann also nicht bestätigen, wer sie erstellt hat. Viele kleine oder ältere Tools sind nicht signiert: Das allein ist kein Zeichen für Schadsoftware.</value></data>
   <data name="Startup_TagBadSignature" xml:space="preserve"><value>Ungültige Signatur</value></data>

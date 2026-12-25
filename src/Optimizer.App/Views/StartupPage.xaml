@@ -28,7 +28,7 @@
             <StackPanel Orientation="Horizontal">
                 <!-- The tools for people who look closer, out of the way of the list: snapshot, export and VirusTotal. Their
                      results still show in the card below. -->
-                <ui:DropDownButton Content="{l:Tr Startup_More}" Icon="{ui:SymbolIcon MoreHorizontal20}" Margin="0,0,8,0" AutomationProperties.Name="{l:Tr Startup_MoreName}">
+                <ui:DropDownButton Content="{l:Tr Startup_More}" Icon="{ui:SymbolIcon MoreHorizontal20}" Margin="0,0,8,0" AutomationProperties.Name="{l:Tr Startup_MoreName}" v:SearchPlace.Key="Startup_SaveSnapshot">
                     <ui:DropDownButton.Flyout>
                         <ContextMenu>
                             <MenuItem Header="{l:Tr Startup_SaveSnapshot}" Icon="{ui:SymbolIcon Save20}" Command="{Binding Startup.SaveSnapshotCommand}" />

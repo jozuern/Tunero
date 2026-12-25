@@ -201,7 +201,8 @@
             <Style x:Key="SectionHeader" TargetType="ui:TextBlock">
                 <Setter Property="FontTypography" Value="BodyStrong" />
                 <Setter Property="Margin" Value="0,24,0,8" />
-                <!-- Screen readers jump between headings (H in Narrator and NVDA) -->
+                <!-- Narrator jumps between headings (H in its scan mode); NVDA has no such key in a program's window, so the
+                     app has its own for everybody: Ctrl+Down and Ctrl+Up (Views/Headings.cs) -->
                 <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
             </Style>
 
@@ -474,9 +475,46 @@
                 <Setter Property="Margin" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EdgeMargin}, ConverterParameter=8}" />
             </Style>
 
+            <!-- The focus mark inside an element: drawn around one that touches the edge of its scroll viewer (a tab, the text of
+                 the details pane) it was cut off. Two lines, dark and light, as in Windows: visible on every surface. -->
+            <Style x:Key="InsideFocusVisual">
+                <Setter Property="Control.Template">
+                    <Setter.Value>
+                        <ControlTemplate>
+                            <Grid SnapsToDevicePixels="True">
+                                <Rectangle Stroke="{DynamicResource FocusStrokeColorOuterBrush}" StrokeThickness="2" RadiusX="4" RadiusY="4" />
+                                <Rectangle Margin="2" Stroke="{DynamicResource FocusStrokeColorInnerBrush}" StrokeThickness="1" RadiusX="3" RadiusY="3" />
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- A page of text to read (Views/ReadingBox.cs): no box around it, a caret in the text color, the focus mark inside -->
+            <Style TargetType="v:ReadingBox">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="CaretBrush" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="SelectionBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource InsideFocusVisual}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="v:ReadingBox">
+                            <ScrollViewer x:Name="PART_ContentHost" Background="{TemplateBinding Background}" Focusable="False" CanContentScroll="False" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
             <!-- Tabs drawn like the Windows 11 selector bar: the selected tab gets an accent line under its text (pages with
                  several parts: Services, Remove apps, Apps, Tools). -->
             <Style x:Key="SelectorTab" TargetType="TabItem">
+                <!-- A style with a key takes nothing from WPF-UI's own: without this the tab with the focus looked like any other -->
+                <Setter Property="FocusVisualStyle" Value="{StaticResource InsideFocusVisual}" />
                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                 <Setter Property="FontSize" Value="14" />
                 <Setter Property="Template">

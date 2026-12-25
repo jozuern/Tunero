@@ -219,6 +219,75 @@ public partial class XamlRulesTests
     }
 
     /// <summary>
+    /// A style with a key replaces the theme's own, and with it the mark around the control that has the keyboard focus:
+    /// the page tabs looked the same with and without it. BasedOn keeps the mark, or the style sets one.
+    /// </summary>
+    [Fact]
+    public void StylesWithAKeyKeepTheFocusMark()
+    {
+        string[] focusable = ["TabItem", "Button", "ToggleButton", "RepeatButton", "RadioButton", "CheckBox", "ComboBox", "ListBoxItem", "ListViewItem", "TreeViewItem", "TextBox", "Expander", "ToggleSwitch", "HyperlinkButton", "DropDownButton", "ClickCard", "ReadingBox"];
+        var offenders = new List<string>();
+        var count = 0;
+        foreach (var (relative, doc) in AppXaml())
+            foreach (var style in doc.Descendants(Presentation + "Style"))
+            {
+                var type = StyleTarget().Match((string?)style.Attribute("TargetType") ?? "").Groups[1].Value;
+                if (!focusable.Contains(type)) continue;
+                count++;
+                var setters = style.Elements(Presentation + "Setter").ToList();
+                var mark = setters.Find(s => (string?)s.Attribute("Property") == "FocusVisualStyle");
+                var never = setters.Exists(s => (string?)s.Attribute("Property") is "Focusable" or "IsTabStop" or "KeyboardNavigation.IsTabStop" && (string?)s.Attribute("Value") == "False");
+                // A template can draw its own mark (the group rows of Storage).
+                never |= style.Descendants(Presentation + "Trigger").Any(t => (string?)t.Attribute("Property") == "IsKeyboardFocused");
+                if (mark is null ? style.Attribute("BasedOn") is null && !never : (string?)mark.Attribute("Value") == "{x:Null}" && !never)
+                    offenders.Add($"{relative}:{((IXmlLineInfo)style).LineNumber}: a {type} style without BasedOn or FocusVisualStyle");
+            }
+        Assert.Empty(offenders);
+        Assert.True(count >= 8, $"only {count} styles found");
+    }
+
+    /// <summary>A button that shows only an icon needs a name: a screen reader said "button".</summary>
+    [Fact]
+    public void ButtonsWithoutATextHaveAName()
+    {
+        var offenders = new List<string>();
+        var count = 0;
+        foreach (var (relative, doc) in AppXaml())
+            foreach (var button in doc.Descendants().Where(e => e.Name.LocalName is "Button" or "ToggleButton" or "DropDownButton" or "HyperlinkButton" or "ToggleSwitch"))
+            {
+                if (button.Attribute("Content") is not null || button.Ancestors().Any(a => a.Name.LocalName == "ControlTemplate")) continue;
+                var texts = button.Descendants().Where(e => e.Name.LocalName is "TextBlock" or "Run");
+                // InfoTip names its button itself ("More information")
+                if (texts.Any() || button.Attributes().Any(a => a.Name.LocalName == "InfoTip.Text")) continue;
+                count++;
+                // One with an x:Name can get its text or name in the code of its window.
+                var name = (string?)button.Attribute(XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml") + "Name");
+                if (name is not null && Regex.IsMatch(File.ReadAllText(Path.Combine(RepoPaths.App, relative) + ".cs"), $@"\b{name}\.Content = |SetName\({name},")) continue;
+                if (button.Attribute("AutomationProperties.Name") is null) offenders.Add($"{relative}:{((IXmlLineInfo)button).LineNumber}: a {button.Name.LocalName} without a text or a name");
+            }
+        Assert.Empty(offenders);
+        Assert.True(count >= 10, $"only {count} buttons found");
+    }
+
+    /// <summary>
+    /// A tool or setting the search knows by name is on a page under that name, or marks its place with v:SearchPlace.Key:
+    /// the search opened the page and left the keyboard and the screen reader at its start.
+    /// </summary>
+    [Fact]
+    public void EveryPlaceOfTheSearchIsInThePages()
+    {
+        var pages = string.Concat(AppXaml().Select(x => x.Doc.ToString()));
+        // The rows a page builds in code: by their key, or as "Quick_" + the id of the fix.
+        var rows = string.Concat(new[] { RepoPaths.App, Path.Combine(RepoPaths.App, "..", "Optimizer.Core") }.SelectMany(p => Directory.EnumerateFiles(p, "*.cs", SearchOption.AllDirectories))
+            .Where(f => !f.EndsWith("SearchIndex.cs", StringComparison.Ordinal) && !f.EndsWith("PageRegistry.cs", StringComparison.Ordinal)).Select(File.ReadAllText));
+        var keys = SearchEntry().Matches(File.ReadAllText(Path.Combine(RepoPaths.App, "Services", "SearchIndex.cs"))).Select(m => m.Groups[1].Value).ToList();
+        Assert.True(keys.Count >= 60, $"only {keys.Count} entries found");
+        // The steps of the Overview, which open as a list
+        var missing = keys.Where(k => k != "Advisor_Title" && !pages.Contains($":Tr {k}}}", StringComparison.Ordinal) && !pages.Contains($":Tr {k},", StringComparison.Ordinal) && !rows.Contains($"\"{k}\"", StringComparison.Ordinal) && !(k.StartsWith("Quick_", StringComparison.Ordinal) && rows.Contains($"\"{k[6..]}\"", StringComparison.Ordinal)) && !pages.Contains($"SearchPlace.Key=\"{k}\"", StringComparison.Ordinal)).ToList();
+        Assert.Empty(missing);
+    }
+
+    /// <summary>
     /// KeyboardNavigation.TabIndex orders Tab stops and Tab groups only. On a scroll viewer that is neither, WPF ignored it,
     /// and the tab headers of every SelectorTabs page came after the whole tab content.
     /// </summary>
@@ -386,6 +455,12 @@ public partial class XamlRulesTests
         Directory.EnumerateFiles(RepoPaths.App, "*.xaml", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .Select(f => (Path.GetRelativePath(RepoPaths.App, f).Replace(Path.DirectorySeparatorChar, '/'), XDocument.Load(f, LoadOptions.SetLineInfo)));
+
+    [GeneratedRegex(@"^(?:\{x:Type\s+)?(?:\w+:)?(\w+)\}?$")]
+    private static partial Regex StyleTarget();
+
+    [GeneratedRegex(@"\(SearchKind\.(?:Tool|Setting), \x22\w+\x22, \x22(\w+)\x22")]
+    private static partial Regex SearchEntry();
 
     [GeneratedRegex(@"<!--.*?-->", RegexOptions.Singleline)]
     private static partial Regex XamlComment();

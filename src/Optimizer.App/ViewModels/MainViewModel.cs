@@ -554,6 +554,18 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         }
     }
 
+    /// <summary>The details pane as wide as the window allows (the button beside Close); it stays so for the next start.</summary>
+    public bool DetailsWide
+    {
+        get => _settings.DetailsWide;
+        set
+        {
+            if (value == _settings.DetailsWide) return;
+            _settings.DetailsWide = value;
+            _settings.Save();
+        }
+    }
+
     /// <summary>The view chosen by a developer switch (--technical) for this run; the saved setting stays as it is.</summary>
     private bool? _technicalForSession;
 

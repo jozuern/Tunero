@@ -362,7 +362,7 @@
                         <Grid Margin="0,0,8,8" IsEnabled="{Binding DataContext.Performance.Benchmark.CanPickGame, RelativeSource={RelativeSource AncestorType=UserControl}}">
                             <ComboBox x:Name="PlayGame" ItemsSource="{Binding DataContext.Performance.Benchmark.Processes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedValuePath="Exe"
                                       SelectedValue="{Binding DataContext.Performance.Benchmark.SelectedProcess, RelativeSource={RelativeSource AncestorType=UserControl}}" MinWidth="220" MaxWidth="400"
-                                      DropDownOpened="Games_DropDownOpened" AutomationProperties.Name="{l:Tr Bench_Game}">
+                                      DropDownOpened="Games_DropDownOpened" AutomationProperties.Name="{l:Tr Bench_Game}" AutomationProperties.HelpText="{l:Tr Play_Title}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <ui:TextBlock FontTypography="Body" Text="{Binding}" TextTrimming="CharacterEllipsis" />
@@ -374,7 +374,7 @@
                                           Visibility="{Binding DataContext.Performance.Benchmark.SelectedProcess, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleWhenNull}}" />
                         </Grid>
                         <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding DataContext.Performance.Benchmark.RefreshProcessesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                   ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" Margin="0,0,16,8"
+                                   ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" AutomationProperties.HelpText="{l:Tr Play_Title}" Margin="0,0,16,8"
                                    IsEnabled="{Binding DataContext.Performance.Benchmark.CanPickGame, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
                             <ui:TextBlock FontTypography="Body" Text="{l:Tr Play_Length}" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -383,12 +383,12 @@
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <ui:TextBlock FontTypography="Body" Text="{l:Tr Bench_Start}" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <ComboBox ItemsSource="{Binding DataContext.Performance.Benchmark.StartOptions, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedValuePath="Seconds"
-                                      SelectedValue="{Binding DataContext.Performance.Benchmark.StartAfter, RelativeSource={RelativeSource AncestorType=UserControl}}" MinWidth="200" AutomationProperties.Name="{l:Tr Bench_Start}" />
+                                      SelectedValue="{Binding DataContext.Performance.Benchmark.StartAfter, RelativeSource={RelativeSource AncestorType=UserControl}}" MinWidth="200" AutomationProperties.Name="{l:Tr Bench_Start}" AutomationProperties.HelpText="{l:Tr Play_Title}" />
                         </StackPanel>
                     </WrapPanel>
                     <CheckBox Content="{l:Tr Play_Sound}" IsChecked="{Binding DataContext.Performance.Benchmark.PlaySound, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="-10,0,0,0" />
                     <!-- One button for start and stop: the focus stays on it -->
-                    <ui:Button x:Name="PlayButton" Content="{Binding ButtonText}" Command="{Binding ToggleCommand}" IsEnabled="{Binding CanToggle}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    <ui:Button x:Name="PlayButton" Content="{Binding ButtonText}" Command="{Binding ToggleCommand}" IsEnabled="{Binding CanToggle}" v:WhyOff.Text="{l:Tr Off_PickGame}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                     <ui:TextBlock FontTypography="Body" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding Status, Converter={StaticResource NullToVisibility}}" />
 
                     <!-- What the last recording of this game says: the graph, one sentence after the other, and what limits the result -->
@@ -523,7 +523,7 @@
                              running programs again, so a game started after the page opened is there. One game per capture. -->
                         <Grid Margin="0,0,8,8" IsEnabled="{Binding Performance.Benchmark.CanPickGame}">
                             <ComboBox x:Name="BenchmarkGame" ItemsSource="{Binding Performance.Benchmark.Processes}" SelectedValuePath="Exe" SelectedValue="{Binding Performance.Benchmark.SelectedProcess}" MinWidth="220" MaxWidth="400"
-                                      DropDownOpened="Games_DropDownOpened" AutomationProperties.Name="{l:Tr Bench_Game}">
+                                      DropDownOpened="Games_DropDownOpened" AutomationProperties.Name="{l:Tr Bench_Game}" AutomationProperties.HelpText="{l:Tr Bench_Title}">
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <ui:TextBlock FontTypography="Body" Text="{Binding}" TextTrimming="CharacterEllipsis" />
@@ -534,7 +534,7 @@
                                           VerticalAlignment="Center" IsHitTestVisible="False"
                                           Visibility="{Binding Performance.Benchmark.SelectedProcess, Converter={StaticResource VisibleWhenNull}}" />
                         </Grid>
-                        <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding Performance.Benchmark.RefreshProcessesCommand}" ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" Margin="0,0,16,8"
+                        <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding Performance.Benchmark.RefreshProcessesCommand}" ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" AutomationProperties.HelpText="{l:Tr Bench_Title}" Margin="0,0,16,8"
                                    IsEnabled="{Binding Performance.Benchmark.CanPickGame}" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,16,8" IsEnabled="{Binding Performance.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}">
                             <ui:TextBlock FontTypography="Body" Text="{l:Tr Bench_PerRun}" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -542,7 +542,7 @@
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8" IsEnabled="{Binding Performance.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}">
                             <ui:TextBlock FontTypography="Body" Text="{l:Tr Bench_Start}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <ComboBox ItemsSource="{Binding Performance.Benchmark.StartOptions}" SelectedValuePath="Seconds" SelectedValue="{Binding Performance.Benchmark.StartAfter}" MinWidth="200" AutomationProperties.Name="{l:Tr Bench_Start}" />
+                            <ComboBox ItemsSource="{Binding Performance.Benchmark.StartOptions}" SelectedValuePath="Seconds" SelectedValue="{Binding Performance.Benchmark.StartAfter}" MinWidth="200" AutomationProperties.Name="{l:Tr Bench_Start}" AutomationProperties.HelpText="{l:Tr Bench_Title}" />
                         </StackPanel>
                     </WrapPanel>
                     <!-- One column per side: which set it is, and the button that records into it. They stand below each other in a narrow window. -->
@@ -550,13 +550,13 @@
                         <StackPanel Width="296" Margin="0,4,16,8">
                             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Bench_SideA}" Margin="0,0,0,4" />
                             <ComboBox ItemsSource="{Binding Performance.Benchmark.SetChoices}" SelectedValuePath="Id" SelectedValue="{Binding Performance.Benchmark.BeforeSet}" AutomationProperties.Name="{l:Tr Bench_SideA}" />
-                            <ui:Button x:Name="CaptureA" Content="{l:Tr Bench_Before}" Icon="{ui:SymbolIcon Record20}" Command="{Binding Performance.Benchmark.CaptureBeforeCommand}" IsEnabled="{Binding Performance.Benchmark.CanCaptureBefore}"
+                            <ui:Button x:Name="CaptureA" Content="{l:Tr Bench_Before}" Icon="{ui:SymbolIcon Record20}" Command="{Binding Performance.Benchmark.CaptureBeforeCommand}" IsEnabled="{Binding Performance.Benchmark.CanCaptureBefore}" v:WhyOff.Text="{l:Tr Off_PickGame}"
                                        Click="Capture_Click" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
                         </StackPanel>
                         <StackPanel Width="296" Margin="0,4,0,8">
                             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Bench_SideB}" Margin="0,0,0,4" />
                             <ComboBox ItemsSource="{Binding Performance.Benchmark.SetChoices}" SelectedValuePath="Id" SelectedValue="{Binding Performance.Benchmark.AfterSet}" AutomationProperties.Name="{l:Tr Bench_SideB}" />
-                            <ui:Button x:Name="CaptureB" Content="{l:Tr Bench_After}" Icon="{ui:SymbolIcon Record20}" Command="{Binding Performance.Benchmark.CaptureAfterCommand}" IsEnabled="{Binding Performance.Benchmark.CanCaptureAfter}"
+                            <ui:Button x:Name="CaptureB" Content="{l:Tr Bench_After}" Icon="{ui:SymbolIcon Record20}" Command="{Binding Performance.Benchmark.CaptureAfterCommand}" IsEnabled="{Binding Performance.Benchmark.CanCaptureAfter}" v:WhyOff.Text="{l:Tr Off_PickGameAndA}"
                                        Click="Capture_Click" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
                         </StackPanel>
                     </WrapPanel>
@@ -684,7 +684,7 @@
             </ui:CardExpander>
 
             <!-- Throttle check -->
-            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Throttle_Title}" />
+            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Throttle_Title}" v:SearchPlace.Key="Throttle_OwnName" />
             <ContentControl Style="{StaticResource CaptionInfo}" Content="{l:Tr Throttle_Hint}" v:InfoTip.Text="{l:Tr Throttle_HintMore}" Margin="0,0,0,8" />
             <ui:Card Padding="{StaticResource CardPadding}">
                 <StackPanel>

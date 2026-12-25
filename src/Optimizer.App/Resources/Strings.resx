@@ -406,6 +406,14 @@
   <data name="UndoAll_Text" xml:space="preserve"><value>Every change below goes back to its original value. Values that you, Windows or another program have changed since are left as they are.</value></data>
   <data name="Busy" xml:space="preserve"><value>Working</value></data>
   <data name="Banner_AdminToApply" xml:space="preserve"><value>Changes need administrator rights. Start Tunero as administrator to apply or undo them.</value></data>
+  <data name="Off_PickFirst" xml:space="preserve"><value>Tick something in the list first.</value></data>
+  <data name="Off_PickGame" xml:space="preserve"><value>Choose a game first.</value></data>
+  <data name="Off_PickGameAndA" xml:space="preserve"><value>Choose a game and capture A first.</value></data>
+  <data name="Off_EmptyList" xml:space="preserve"><value>The list is empty.</value></data>
+  <data name="Off_NoKeyTyped" xml:space="preserve"><value>Enter a key first.</value></data>
+  <data name="Off_NoKeySaved" xml:space="preserve"><value>No key is saved.</value></data>
+  <data name="Off_NoProgram" xml:space="preserve"><value>Enter a program first.</value></data>
+  <data name="Off_OwnIsoOnly" xml:space="preserve"><value>Only with your own ISO file.</value></data>
   <data name="Nav_Games" xml:space="preserve">
     <value>Games</value>
   </data>
@@ -2373,6 +2381,11 @@ Other versions: {1}</value></data>
   <data name="Debloat_CameBackDismiss" xml:space="preserve"><value>I installed them again myself</value></data>
   <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Details_CloseName" xml:space="preserve"><value>Close details</value></data>
+  <data name="Details_Copy" xml:space="preserve"><value>Copy explanation</value></data>
+  <data name="Details_Copied" xml:space="preserve"><value>Explanation copied.</value></data>
+  <data name="Details_Wider" xml:space="preserve"><value>Wider</value></data>
+  <data name="Details_Narrower" xml:space="preserve"><value>Narrower</value></data>
+  <data name="Keys_NoMoreSections" xml:space="preserve"><value>No more sections in this direction</value></data>
   <data name="Nav_Toggle" xml:space="preserve"><value>Show or hide navigation</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
@@ -2870,7 +2883,13 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Bench_RunDeleteText" xml:space="preserve"><value>Delete a run only when something disturbed it, such as a download or a loading screen. A comparison without the runs you do not like is worth nothing.</value></data>
   <data name="Bench_DeletePrimary" xml:space="preserve"><value>Delete</value></data>
   <data name="Settings_ReportShort" xml:space="preserve"><value>Report a problem opens a bug report on GitHub with the app version and Windows build in its link, so GitHub receives both when the page opens; the report itself is sent only when you submit it there.</value></data>
-  <data name="About_Shortcuts" xml:space="preserve"><value>Keyboard: Ctrl+F searches the app, F5 reads the page or the PC again, F6 moves between the page and the details, Esc closes the details. In the navigation the arrow keys move between pages.</value></data>
+  <data name="Settings_Keyboard" xml:space="preserve"><value>Keyboard</value></data>
+  <data name="About_Shortcuts" xml:space="preserve"><value>Ctrl+F searches the app.
+F5 reads the page or the PC again.
+F6 goes to the next part of the window, Shift+F6 to the one before.
+Ctrl+Down goes to the next section, Ctrl+Up to the one before.
+Esc closes the details.
+In the navigation the arrow keys move between pages.</value></data>
   <data name="Startup_TagUnsigned" xml:space="preserve"><value>Not signed</value></data>
   <data name="Startup_TagUnsignedTip" xml:space="preserve"><value>The publisher did not sign this file, so Windows cannot confirm who made it. Many small or old tools are not signed: by itself that is no sign of malware.</value></data>
   <data name="Startup_TagBadSignature" xml:space="preserve"><value>Invalid signature</value></data>

@@ -160,7 +160,7 @@
 
             <!-- Result of the last action. The InfoBar draws the bar, the icon and the close button; the message and the link to
                  the Changes page lie over it (the WPF-UI InfoBar has no content slot). Errors and warnings stay until closed. -->
-            <Grid Grid.Column="0" VerticalAlignment="Bottom" Margin="24" MaxWidth="900" HorizontalAlignment="Center"
+            <Grid x:Name="ResultPane" Grid.Column="0" VerticalAlignment="Bottom" Margin="24" MaxWidth="900" HorizontalAlignment="Center" KeyboardNavigation.TabNavigation="Local"
                   Visibility="{Binding ResultOpen, Converter={StaticResource BoolToVisibility}}">
                 <!-- The last column is the close button's: the message and the link or button never reach under it (a message
                      without a link used to run under the X, "99 %" and "Fehlgeschlagen: 0." were cut by it) -->
@@ -174,12 +174,12 @@
                      line high, and the layer showed as a dark box around it with the text running out of the bar. -->
                 <Border Grid.ColumnSpan="3" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" />
                 <ui:InfoBar x:Name="ResultBar" Grid.ColumnSpan="3" Title="" Message="" IsOpen="{Binding ResultOpen, Mode=TwoWay}" IsClosable="True" Severity="{Binding ResultSeverity}"
-                            VerticalAlignment="Stretch" IsVisibleChanged="ResultBar_IsVisibleChanged" />
+                            VerticalAlignment="Stretch" IsVisibleChanged="ResultBar_IsVisibleChanged" KeyboardNavigation.TabIndex="2" />
                 <TextBlock x:Name="ResultMessage" Text="{Binding ResultText}" TextWrapping="Wrap" FontSize="14" VerticalAlignment="Center" Margin="46,12,16,12"
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" AutomationProperties.LiveSetting="Assertive" />
-                <ui:HyperlinkButton Grid.Column="1" Content="{l:Tr Result_ViewChanges}" Command="{Binding OpenChangesCommand}" VerticalAlignment="Center" Margin="0,0,8,0"
+                <ui:HyperlinkButton Grid.Column="1" KeyboardNavigation.TabIndex="1" Content="{l:Tr Result_ViewChanges}" Command="{Binding OpenChangesCommand}" VerticalAlignment="Center" Margin="0,0,8,0"
                                     Visibility="{Binding ResultShowsChanges, Converter={StaticResource BoolToVisibility}}" />
-                <ui:Button Grid.Column="1" Content="{Binding ResultUpdateText}" Command="{Binding UpdateNowCommand}" Appearance="Primary" VerticalAlignment="Center" Margin="0,0,8,0"
+                <ui:Button Grid.Column="1" KeyboardNavigation.TabIndex="1" Content="{Binding ResultUpdateText}" Command="{Binding UpdateNowCommand}" Appearance="Primary" VerticalAlignment="Center" Margin="0,0,8,0"
                            Visibility="{Binding ResultShowsUpdate, Converter={StaticResource BoolToVisibility}}" />
             </Grid>
 
@@ -190,8 +190,17 @@
                     Visibility="{Binding SelectedItem, Converter={StaticResource NullToVisibility}}">
                 <DockPanel Margin="24,16,0,0">
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,24,8" DataContext="{Binding SelectedItem}">
-                        <ui:Button DockPanel.Dock="Right" VerticalAlignment="Top" Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss20}" ToolTip="Esc" AutomationProperties.Name="{l:Tr Details_CloseName}"
-                                   Command="{Binding DataContext.CloseInspectorCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                            <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Copy20}" ToolTip="{l:Tr Details_Copy}" AutomationProperties.Name="{l:Tr Details_Copy}" Click="CopyDetails_Click" />
+                            <!-- What dragging the pane's edge does, for the keyboard too (its picture and name: ShowWidthButton) -->
+                            <ui:Button x:Name="WidthButton" Appearance="Transparent" Click="DetailsWidth_Click">
+                                <ui:Button.Icon>
+                                    <ui:SymbolIcon x:Name="WidthIcon" Symbol="PanelRightExpand20" />
+                                </ui:Button.Icon>
+                            </ui:Button>
+                            <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Dismiss20}" ToolTip="Esc" AutomationProperties.Name="{l:Tr Details_CloseName}"
+                                       Command="{Binding DataContext.CloseInspectorCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                        </StackPanel>
                         <!-- Title first, then the state, the action and the explanation (the document leaves out its own title) -->
                         <StackPanel Margin="0,4,8,0">
                             <ui:TextBlock FontTypography="Subtitle" Text="{Binding Title}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
@@ -282,8 +291,7 @@
                             <ui:Button Content="{l:Tr Tweak_OpenRegedit}" Icon="{ui:SymbolIcon Open20}" Margin="0,0,0,4" Command="{Binding OpenRegistryKeyCommand}" CommandParameter="{Binding SelectedItem}" />
                         </WrapPanel>
                     </StackPanel>
-                    <FlowDocumentScrollViewer x:Name="DetailsViewer" VerticalScrollBarVisibility="Auto" IsToolBarVisible="False"
-                                              AutomationProperties.Name="{Binding SelectedItem.Title}" DataObject.Copying="DetailsViewer_Copying" />
+                    <v:ReadingBox x:Name="DetailsViewer" AutomationProperties.Name="{Binding SelectedItem.Title}" DataObject.Copying="DetailsViewer_Copying" />
                 </DockPanel>
             </Border>
             <Thumb Grid.Column="1" Width="6" HorizontalAlignment="Left" Cursor="SizeWE" DragDelta="DetailsResize_DragDelta"

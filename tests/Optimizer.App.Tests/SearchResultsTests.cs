@@ -51,6 +51,39 @@ public sealed class SearchResultsTests : IDisposable
         Assert.Equal(page, Vm.CurrentPage);
     });
 
+    /// <summary>The window is told what the page was opened for, so the focus goes there; for a page as a whole, only that it opened.</summary>
+    [Fact]
+    public void AHitNamesItsPlaceOnThePage() => SingleThread.Run(async () =>
+    {
+        Loc.Instance.SetLanguage("en");
+        var wanted = new List<SearchResult?>();
+        Vm.PlaceWanted += (_, place) => wanted.Add(place);
+        await OpenAsync("uninstall onedrive", SearchKind.Tool);
+        Assert.Equal((Page.Debloat, "Debloat_OneDriveTitle"), (Vm.CurrentPage, Assert.Single(wanted)?.ItemId));
+        await OpenAsync("services", SearchKind.Page);
+        Assert.Equal(2, wanted.Count);
+        Assert.Null(wanted[1]);
+    });
+
+    /// <summary>The result bar closes by itself after a few seconds, but not under somebody who reads it by keyboard.</summary>
+    [Fact]
+    public void TheResultBarWaitsWhileTheFocusIsInIt() => SingleThread.Run(() =>
+    {
+        Vm.ShowResult("Copied");
+        Assert.True(Vm.ResultCounts);
+        Vm.HoldResult(true);
+        Assert.False(Vm.ResultCounts);
+        // A new text while the focus is in it waits too.
+        Vm.ShowResult("Saved");
+        Assert.False(Vm.ResultCounts);
+        Vm.HoldResult(false);
+        Assert.True(Vm.ResultCounts);
+        Vm.ResultOpen = false;
+        Vm.HoldResult(true);
+        Vm.HoldResult(false);
+        return Task.CompletedTask;
+    });
+
     [Fact]
     public void ATweakGroupOpensOnTheTweaksPage() => SingleThread.Run(async () =>
     {

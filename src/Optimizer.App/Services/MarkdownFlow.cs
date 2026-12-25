@@ -49,7 +49,14 @@ public static class MarkdownFlow
 
     /// <summary>The section heading with one of these texts; null when the page has none.</summary>
     public static Paragraph? Heading(FlowDocument page, IReadOnlyCollection<string> texts) =>
-        page.Blocks.OfType<Paragraph>().FirstOrDefault(p => p.FontWeight == FontWeights.SemiBold && texts.Contains(new TextRange(p.ContentStart, p.ContentEnd).Text.Trim()));
+        Headings(page).FirstOrDefault(p => texts.Contains(new TextRange(p.ContentStart, p.ContentEnd).Text.Trim()));
+
+    /// <summary>The headings of a page, from top to bottom: only they are semibold as a whole.</summary>
+    public static IReadOnlyList<Paragraph> Headings(FlowDocument page) => [.. page.Blocks.OfType<Paragraph>().Where(p => p.FontWeight == FontWeights.SemiBold)];
+
+    /// <summary>The links and explained words of a page, from top to bottom.</summary>
+    public static IReadOnlyList<Hyperlink> Links(FrameworkContentElement page) =>
+        [.. LogicalTreeHelper.GetChildren(page).OfType<FrameworkContentElement>().SelectMany(c => c is Hyperlink link ? [link] : Links(c))];
 
     /// <summary>The words a page explains at their first place ("CSM"): its language, its id, and the terms shown so far.</summary>
     public sealed record PageTerms(TermCatalog Catalog, string Language, string? PageId)

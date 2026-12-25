@@ -1,0 +1,86 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace Optimizer.App.Views;
+
+/// <summary>
+/// The headings of a page as places for the keyboard: Ctrl+Down and Ctrl+Up go from one to the next, a page opened by the
+/// search or a link starts at its title. A heading takes the focus only this way. It is no Tab stop: Tab goes on from it to
+/// the first control under it, and a screen reader reads it with the line of text below.
+/// </summary>
+internal static class Headings
+{
+    /// <summary>The visible headings in <paramref name="view"/>, from top to bottom.</summary>
+    public static IReadOnlyList<TextBlock> Of(DependencyObject view) => [.. Under(view).OfType<TextBlock>().Where(IsHeading)];
+
+    /// <summary>The first of them, the title of a page. It stands at the top: found without going through a long page.</summary>
+    public static TextBlock? First(DependencyObject view) => Under(view).OfType<TextBlock>().FirstOrDefault(IsHeading);
+
+    private static bool IsHeading(TextBlock t) => AutomationProperties.GetHeadingLevel(t) != AutomationHeadingLevel.None && !string.IsNullOrWhiteSpace(t.Text);
+
+    /// <summary>The next heading after <paramref name="from"/> (1) or the one before it (-1), in the order of the page; null: there is none.</summary>
+    public static TextBlock? Next(DependencyObject view, DependencyObject? from, int step)
+    {
+        TextBlock? before = null, last = null;
+        var passed = from is null;
+        foreach (var e in Under(view))
+        {
+            if (ReferenceEquals(e, from))
+            {
+                if (step < 0) return before;
+                passed = true;
+                continue;
+            }
+            if (e is not TextBlock t || !IsHeading(t)) continue;
+            if (passed && step > 0) return t;
+            before = t;
+            last = t;
+        }
+        // Not found from its place (a control in a menu, a row scrolled away): from the start or the end of the page.
+        return step > 0 ? null : from is null || !passed ? last : null;
+    }
+
+    /// <summary>Focuses a heading or any other text of the page, in view; <paramref name="help"/> is read after it, else the text below it.</summary>
+    public static bool Focus(TextBlock text, string? help = null)
+    {
+        text.Focusable = true;
+        KeyboardNavigation.SetIsTabStop(text, false);
+        text.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, "DefaultControlFocusVisualStyle");
+        if (AutomationProperties.GetHelpText(text).Length == 0 && (help ?? Below(text)) is { Length: > 0 } more)
+        {
+            AutomationProperties.SetHelpText(text, more);
+            text.LostKeyboardFocus += Clear;
+        }
+        text.BringIntoView();
+        return text.Focus() || ReferenceEquals(FocusManager.GetFocusedElement(FocusManager.GetFocusScope(text)), text);
+
+        static void Clear(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            var text = (TextBlock)sender;
+            text.LostKeyboardFocus -= Clear;
+            text.ClearValue(AutomationProperties.HelpTextProperty);
+        }
+    }
+
+    /// <summary>The line under a heading ("Try them from top to bottom"): the next text of the same panel.</summary>
+    private static string? Below(TextBlock heading)
+    {
+        if (heading.Parent is not Panel panel) return null;
+        return panel.Children.Cast<UIElement>().SkipWhile(c => !ReferenceEquals(c, heading)).Skip(1).FirstOrDefault(c => c.IsVisible) is TextBlock { Text: var text } next && !IsHeading(next) ? text : null;
+    }
+
+    /// <summary>Everything visible under <paramref name="parent"/>, from top to bottom.</summary>
+    internal static IEnumerable<DependencyObject> Under(DependencyObject parent)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is UIElement { IsVisible: false }) continue;
+            yield return child;
+            foreach (var deeper in Under(child)) yield return deeper;
+        }
+    }
+}

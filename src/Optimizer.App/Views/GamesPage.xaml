@@ -22,7 +22,6 @@
             <Setter Property="Margin" Value="0,6,16,6" />
         </Style>
         <Style x:Key="PartHeader" TargetType="ui:TextBlock" BasedOn="{StaticResource SectionHeader}">
-            <Setter Property="AutomationProperties.HeadingLevel" Value="Level3" />
             <Setter Property="Margin" Value="0" />
         </Style>
 
@@ -51,7 +50,7 @@
                         <ui:TextBlock Grid.Row="1" Style="{StaticResource FactText}" Grid.ColumnSpan="2" Text="{Binding AntiCheatText}" />
                         <ui:TextBlock Grid.Row="2" Style="{StaticResource FactLabel}" Text="{l:Tr Games_Gpu}" Visibility="{Binding HasProgram, Converter={StaticResource BoolToVisibility}}" />
                         <ui:TextBlock Grid.Row="2" Style="{StaticResource FactText}" Text="{Binding GpuText}" Visibility="{Binding HasProgram, Converter={StaticResource BoolToVisibility}}" />
-                        <ui:Button Grid.Row="2" Grid.Column="2" Content="{Binding GpuButton}" IsEnabled="{Binding DataContext.IsElevated, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding ChangeGpuCommand}" VerticalAlignment="Top" HorizontalAlignment="Right"
+                        <ui:Button Grid.Row="2" Grid.Column="2" Content="{Binding GpuButton}" IsEnabled="{Binding DataContext.IsElevated, RelativeSource={RelativeSource AncestorType=UserControl}}" v:WhyOff.Admin="{l:Tr Banner_AdminToApply}" Command="{Binding ChangeGpuCommand}" VerticalAlignment="Top" HorizontalAlignment="Right"
                                    AutomationProperties.Name="{Binding GpuButtonName}" Visibility="{Binding GpuButton, Converter={StaticResource NullToVisibility}}" />
                         <ui:TextBlock Grid.Row="3" Style="{StaticResource FactLabel}" Text="{l:Tr Games_Priority}" Visibility="{Binding HasProgram, Converter={StaticResource BoolToVisibility}}" />
                         <ui:TextBlock Grid.Row="3" Style="{StaticResource FactText}" Text="{Binding PriorityText}" Visibility="{Binding HasProgram, Converter={StaticResource BoolToVisibility}}" />
@@ -94,16 +93,16 @@
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Games_ProfileHint}" Margin="0,8,0,0" />
                         <ui:TextBlock FontTypography="Body" Text="{Binding ProfileNow}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding ProfileNow, Converter={StaticResource NullToVisibility}}" />
                         <WrapPanel Margin="0,8,0,0">
-                            <ui:Button x:Name="FirstChoice" Content="{l:Tr Games_NoTearing}" IsEnabled="{Binding DataContext.IsElevated, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding ChooseCommand}" CommandParameter="{x:Static t:GameProfileChoice.NoTearing}" Margin="0,0,8,8"
+                            <ui:Button x:Name="FirstChoice" Content="{l:Tr Games_NoTearing}" IsEnabled="{Binding DataContext.IsElevated, RelativeSource={RelativeSource AncestorType=UserControl}}" v:WhyOff.Admin="{l:Tr Banner_AdminToApply}" Command="{Binding ChooseCommand}" CommandParameter="{x:Static t:GameProfileChoice.NoTearing}" Margin="0,0,8,8"
                                        AutomationProperties.Name="{Binding NoTearingName}" />
-                            <ui:Button Content="{l:Tr Games_LowestDelay}" IsEnabled="{Binding DataContext.IsElevated, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding ChooseCommand}" CommandParameter="{x:Static t:GameProfileChoice.LowestDelay}" Margin="0,0,8,8"
+                            <ui:Button Content="{l:Tr Games_LowestDelay}" IsEnabled="{Binding DataContext.IsElevated, RelativeSource={RelativeSource AncestorType=UserControl}}" v:WhyOff.Admin="{l:Tr Banner_AdminToApply}" Command="{Binding ChooseCommand}" CommandParameter="{x:Static t:GameProfileChoice.LowestDelay}" Margin="0,0,8,8"
                                        AutomationProperties.Name="{Binding LowestDelayName}" />
                             <!-- Gone once there is nothing to undo: the focus then goes to the first choice (code-behind) -->
-                            <ui:Button Content="{l:Tr Tweak_Undo}" Icon="{ui:SymbolIcon ArrowUndo20}" IsEnabled="{Binding DataContext.IsElevated, RelativeSource={RelativeSource AncestorType=UserControl}}" Command="{Binding UndoProfileCommand}" Margin="0,0,0,8" Tag="{Binding ElementName=FirstChoice}"
+                            <ui:Button Content="{l:Tr Tweak_Undo}" Icon="{ui:SymbolIcon ArrowUndo20}" IsEnabled="{Binding DataContext.IsElevated, RelativeSource={RelativeSource AncestorType=UserControl}}" v:WhyOff.Admin="{l:Tr Banner_AdminToApply}" Command="{Binding UndoProfileCommand}" Margin="0,0,0,8" Tag="{Binding ElementName=FirstChoice}"
                                        AutomationProperties.Name="{Binding ProfileUndoName}" Visibility="{Binding ProfileChanged, Converter={StaticResource BoolToVisibility}}" IsVisibleChanged="Undo_IsVisibleChanged" />
                         </WrapPanel>
                         <DockPanel Margin="0,4,0,0">
-                            <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsEnabled="{Binding DataContext.IsElevated, RelativeSource={RelativeSource AncestorType=UserControl}}" IsChecked="{Binding PowerMax, Mode=TwoWay}" AutomationProperties.Name="{Binding PowerMaxName}"
+                            <ui:ToggleSwitch DockPanel.Dock="Right" Style="{StaticResource SettingSwitch}" IsEnabled="{Binding DataContext.IsElevated, RelativeSource={RelativeSource AncestorType=UserControl}}" v:WhyOff.Admin="{l:Tr Banner_AdminToApply}" IsChecked="{Binding PowerMax, Mode=TwoWay}" AutomationProperties.Name="{Binding PowerMaxName}"
                                              VerticalAlignment="Center" Margin="16,0,0,0" />
                             <StackPanel>
                                 <ui:TextBlock FontTypography="Body" Text="{l:Tr Games_PowerMax}" TextWrapping="Wrap" />
@@ -121,7 +120,7 @@
                                 <DataTemplate>
                                     <StackPanel Margin="0,8,0,0">
                                         <ui:TextBlock FontTypography="Body" Text="{Binding Text}" TextWrapping="Wrap" />
-                                        <ui:HyperlinkButton Content="{Binding SourceText}" FontSize="12" Padding="0" Margin="0,2,0,0" HorizontalAlignment="Left" CommandParameter="{Binding Url}" ToolTip="{Binding Url}"
+                                        <ui:HyperlinkButton Content="{Binding SourceText}" FontSize="12" Padding="0" Margin="0,2,0,0" HorizontalAlignment="Left" CommandParameter="{Binding Url}" ToolTip="{Binding Url}" AutomationProperties.HelpText="{Binding Text}"
                                                             Command="{Binding DataContext.OpenSourceCommand, RelativeSource={RelativeSource AncestorType=v:ItemList}}" />
                                     </StackPanel>
                                 </DataTemplate>

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:Optimizer.App.Services"
+             xmlns:v="clr-namespace:Optimizer.App.Views"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Style="{StaticResource PageRoot}">
@@ -87,7 +88,7 @@
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding StartMenuHint}" Margin="0,4,0,0" />
                     </StackPanel>
                 </ui:CardControl.Header>
-                <ui:ToggleSwitch Style="{StaticResource SettingSwitch}" AutomationProperties.Name="{l:Tr StartMenu_Setting}" IsChecked="{Binding StartMenuEntry}" IsEnabled="{Binding CanAddToStartMenu}" />
+                <ui:ToggleSwitch Style="{StaticResource SettingSwitch}" AutomationProperties.Name="{l:Tr StartMenu_Setting}" IsChecked="{Binding StartMenuEntry}" IsEnabled="{Binding CanAddToStartMenu}" v:WhyOff.Text="{Binding StartMenuHint}" />
             </ui:CardControl>
 
             <!-- The section names what Expert mode is about; the card itself is called Expert mode -->
@@ -115,7 +116,7 @@
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding ReapplyHint}" Margin="0,4,0,0" />
                     </StackPanel>
                 </ui:CardControl.Header>
-                <ui:ToggleSwitch Style="{StaticResource SettingSwitch}" AutomationProperties.Name="{l:Tr Settings_Reapply}" IsChecked="{Binding ReapplyOn}">
+                <ui:ToggleSwitch Style="{StaticResource SettingSwitch}" AutomationProperties.Name="{l:Tr Settings_Reapply}" IsChecked="{Binding ReapplyOn}" v:WhyOff.Text="{Binding ReapplyHint}">
                     <ui:ToggleSwitch.IsEnabled>
                         <MultiBinding Converter="{StaticResource AllTrue}">
                             <Binding Path="ReapplyAvailable" />
@@ -133,8 +134,8 @@
                     <WrapPanel Margin="0,0,0,-8">
                         <ui:PasswordBox x:Name="VtKey" PasswordChanged="VtKey_PasswordChanged" PlaceholderText="{l:Tr Vt_KeyPlaceholder}" AutomationProperties.Name="{l:Tr Vt_KeyPlaceholder}" MinWidth="320" Margin="0,0,8,8" />
                         <!-- Waits for a key: with an empty box it would do nothing -->
-                        <ui:Button x:Name="SaveKeyButton" Content="{l:Tr Common_Save}" Click="SaveKey_Click" IsEnabled="False" Margin="0,0,8,8" />
-                        <ui:Button Content="{l:Tr Common_Remove}" Appearance="Transparent" Click="RemoveKey_Click" Margin="0,0,8,8" IsEnabled="{Binding VirusTotalConfigured}" />
+                        <ui:Button x:Name="SaveKeyButton" Content="{l:Tr Common_Save}" Click="SaveKey_Click" IsEnabled="False" v:WhyOff.Text="{l:Tr Off_NoKeyTyped}" Margin="0,0,8,8" />
+                        <ui:Button Content="{l:Tr Common_Remove}" Appearance="Transparent" Click="RemoveKey_Click" Margin="0,0,8,8" IsEnabled="{Binding VirusTotalConfigured}" v:WhyOff.Text="{l:Tr Off_NoKeySaved}" />
                         <ui:Button Content="{l:Tr Vt_GetKey}" Icon="{ui:SymbolIcon Open20}" Appearance="Transparent"
                                    Command="{Binding OpenLinkCommand}" CommandParameter="https://docs.virustotal.com/docs/please-give-me-an-api-key" Margin="0,0,0,8" />
                     </WrapPanel>
@@ -219,8 +220,16 @@
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Uninstall_Hint}" Margin="0,4,0,0" />
                     </StackPanel>
                 </ui:CardControl.Header>
-                <ui:Button Content="{l:Tr Uninstall_Button}" Command="{Binding UninstallCommand}" IsEnabled="{Binding CanUninstall}" />
+                <ui:Button Content="{l:Tr Uninstall_Button}" Command="{Binding UninstallCommand}" IsEnabled="{Binding CanUninstall}" v:WhyOff.Admin="{l:Tr Banner_AdminToApply}" />
             </ui:CardControl>
+
+            <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Settings_Keyboard}" />
+            <ui:Card Padding="{StaticResource CardPadding}">
+                <DockPanel>
+                    <ui:SymbolIcon Symbol="Keyboard24" FontSize="24" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,14,0" VerticalAlignment="Top" />
+                    <ui:TextBlock FontTypography="Body" Text="{l:Tr About_Shortcuts}" TextWrapping="Wrap" LineHeight="24" />
+                </DockPanel>
+            </ui:Card>
 
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Settings_About}" />
             <ui:Card Padding="{StaticResource CardPadding}">
@@ -228,7 +237,6 @@
                     <ui:TextBlock FontTypography="Body" Text="{Binding AboutText}" TextWrapping="Wrap" />
                     <ui:TextBlock FontTypography="Body" Text="{Binding FreeText}" TextWrapping="Wrap" Margin="0,4,0,0" />
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr About_License}" Margin="0,4,0,0" />
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr About_Shortcuts}" Margin="0,4,0,0" />
                     <WrapPanel Margin="0,12,0,-8">
                         <ui:Button Content="{l:Tr About_Licenses}" Icon="{ui:SymbolIcon DocumentText20}" Click="Licenses_Click" Margin="0,0,8,8" />
                         <ui:Button Content="{l:Tr About_News}" Icon="{ui:SymbolIcon Sparkle20}" Command="{Binding ShowNewsCommand}" Margin="0,0,8,8"

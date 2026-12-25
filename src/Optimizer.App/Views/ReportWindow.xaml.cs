@@ -56,11 +56,11 @@ public partial class ReportWindow : FluentWindow
     {
         if (!_vm.IsWebPage)
         {
-            PageViewer.Document = null;
+            PageViewer.Show(null);
             ContentText.ScrollToHome();
             return;
         }
         Brush Of(string key) => (Brush)FindResource(key);
-        PageViewer.Document = MarkdownFlow.Render(_vm.Text, Of("TextFillColorPrimaryBrush"), Of("TextFillColorSecondaryBrush"), Of("ControlFillColorDefaultBrush"), Of("DividerStrokeColorDefaultBrush"));
+        PageViewer.Show(MarkdownFlow.Render(_vm.Text, Of("TextFillColorPrimaryBrush"), Of("TextFillColorSecondaryBrush"), Of("ControlFillColorDefaultBrush"), Of("DividerStrokeColorDefaultBrush")));
     }
 }

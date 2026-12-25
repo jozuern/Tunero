@@ -13,7 +13,7 @@
                 <ui:Button DockPanel.Dock="Right" Content="{l:Tr Changes_UndoGroup}" Icon="{ui:SymbolIcon ArrowUndo20}" Appearance="Transparent" AutomationProperties.Name="{Binding UndoLabel}"
                            AutomationProperties.AutomationId="UndoGroup" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}"
                            Command="{Binding DataContext.Changes.UndoGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level3" />
+                <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
             </DockPanel>
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:ChangeRecordItem}">
@@ -166,7 +166,7 @@
         <DataTemplate DataType="{x:Type vm:HistoryRunRow}">
             <ui:Card Padding="{StaticResource CardPadding}" Margin="{StaticResource CardRowMargin}">
                 <StackPanel>
-                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level3" />
+                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
                     <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Note}" Margin="0,4,0,0" Visibility="{Binding Note, Converter={StaticResource NullToVisibility}}" />
                     <v:ItemList ItemsSource="{Binding Lines}" Margin="0,4,0,0">
                         <v:ItemList.ItemTemplate>
@@ -374,7 +374,7 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-            <TabItem Header="{l:Tr Changes_TabHistory}">
+            <TabItem Header="{l:Tr Changes_TabHistory}" v:SearchPlace.Key="Past_Title">
                 <ScrollViewer Style="{StaticResource EdgeTabScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Past_Hint}" Margin="0,0,0,8" />
@@ -387,7 +387,7 @@
                                               MinWidth="240" Margin="0,0,8,4" />
                                     <ComboBox ItemsSource="{Binding Changes.History.Periods}" SelectedItem="{Binding Changes.History.Period}" DisplayMemberPath="Text" AutomationProperties.Name="{l:Tr Past_Period}"
                                               MinWidth="168" Margin="0,0,8,4" />
-                                    <ui:Button Content="{l:Tr Startup_Export}" Icon="{ui:SymbolIcon ArrowExportUp20}" Command="{Binding Changes.History.ExportCommand}" VerticalAlignment="Stretch" Margin="0,0,0,4"
+                                    <ui:Button Content="{l:Tr Startup_Export}" Icon="{ui:SymbolIcon ArrowExportUp20}" Command="{Binding Changes.History.ExportCommand}" v:WhyOff.Text="{l:Tr Off_EmptyList}" VerticalAlignment="Stretch" Margin="0,0,0,4"
                                                IsEnabled="{Binding Changes.History.CanExport}" />
                                 </WrapPanel>
                             </StackPanel>
