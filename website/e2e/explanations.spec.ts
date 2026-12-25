@@ -28,6 +28,26 @@ test('every address of the sitemap exists, and every link inside the site leads 
   expect([...missing]).toEqual([]);
 });
 
+test('no explanation page skips a level of headings, and each result of a check is a heading', () => {
+  const paths = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/tunero\.dev([^<]+)<\/loc>/g)].map((m) => m[1]).filter((path) => /\/(tweaks|checks|left-out)\//.test(path));
+  const skipped: string[] = [];
+  for (const path of paths) {
+    const levels = [...readFileSync(`dist${path}index.html`, 'utf8').matchAll(/<h([1-6])[ >]/g)].map((m) => Number(m[1]));
+    const at = levels.findIndex((level, i) => level > (levels[i - 1] ?? 0) + 1);
+    if (at >= 0) skipped.push(`${path}: h${levels[at - 1]} to h${levels[at]}`);
+  }
+  expect(skipped).toEqual([]);
+  expect(readFileSync('dist/checks/A.xmp/index.html', 'utf8')).toMatch(/<h3 class="status"[^>]*>OK<\/h3>/);
+});
+
+test('every check page says that its first sentence is what the scan reports', () => {
+  for (const [prefix, label] of [['', 'What the scan says when it finds this'], ['/de', 'Das meldet der Scan, wenn er es findet']] as const) {
+    const paths = [...readFileSync('dist/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/tunero\.dev([^<]+)<\/loc>/g)].map((m) => m[1]).filter((path) => path.startsWith(`${prefix}/checks/`) && path !== `${prefix}/checks/`);
+    expect(paths.length).toBeGreaterThan(60);
+    expect(paths.filter((path) => !readFileSync(`dist${path}index.html`, 'utf8').includes(label))).toEqual([]);
+  }
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -73,6 +93,18 @@ test('when the list does not load, the search says so', async ({ page }) => {
   await page.getByRole('searchbox').fill('dns');
   await expect(page.getByRole('status')).toContainText('could not load');
 });
+
+for (const [path, name] of [
+  ['/tweaks/gpu.hags/', 'Details and questions'],
+  ['/de/left-out/tcpNoDelay/', 'Details und Fragen'],
+] as const) {
+  test(`"${name}" leads to the page that has them`, async ({ page }) => {
+    await page.goto(path);
+    await page.getByRole('link', { name }).click();
+    await expect(page.locator('#faq')).toHaveCount(1);
+    await expect(page).toHaveURL(/\/classic\/$/);
+  });
+}
 
 test('the language switch stays on the page', async ({ page }) => {
   await page.goto('/left-out/coreParkingOff/');

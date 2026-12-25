@@ -414,12 +414,12 @@ public sealed class BackupStore
     {
         var file = FileFor(tweakId);
         if (!File.Exists(file)) return;
-        File.Move(file, Path.Combine(HistoryFolder, $"{Sanitize(tweakId)}-{DateTime.Now.ToString(ArchiveStamp, System.Globalization.CultureInfo.InvariantCulture)}.json"), overwrite: true);
+        Platform.DurableFile.Move(file, Path.Combine(HistoryFolder, $"{Sanitize(tweakId)}-{DateTime.Now.ToString(ArchiveStamp, System.Globalization.CultureInfo.InvariantCulture)}.json"), overwrite: true);
         // A second copy of this account's backup (written by a version that kept both) would surface as a change that is
         // still applied.
         var shared = FileIn(BackupFolder, tweakId);
         if (shared != file && File.Exists(shared) && Trusted(shared) && TryRead(shared).Backup is { } other && !OfAnotherAccount(other))
-            File.Move(shared, Path.Combine(HistoryFolder, $"{Sanitize(tweakId)}-{DateTime.Now:yyyyMMdd-HHmmss}-shared.json"), overwrite: true);
+            Platform.DurableFile.Move(shared, Path.Combine(HistoryFolder, $"{Sanitize(tweakId)}-{DateTime.Now:yyyyMMdd-HHmmss}-shared.json"), overwrite: true);
         PruneHistory();
     }
 

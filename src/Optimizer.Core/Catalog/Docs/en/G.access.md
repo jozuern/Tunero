@@ -31,9 +31,9 @@ We could not read every security feature that anti-cheats check before a game st
 :::
 
 ## Why it matters
-Several current anti-cheats only allow play on PCs with a verified boot chain. If a required feature is missing, the game shows an error and does not start. That is why this app never recommends turning these features off for performance, and asks for confirmation before a change that turns them off while a strict anti-cheat is installed. Call of Duty (Black Ops 7, Warzone, Modern Warfare 4) also requires TPM 2.0 and Secure Boot with UEFI boot [11].
+Several current anti-cheats only allow play on PCs with a verified boot chain. If a required feature is missing, the game shows an error and does not start. That is why Tunero never recommends turning these features off for performance, and asks for confirmation before a change that turns them off while a strict anti-cheat is installed. Call of Duty (Black Ops 7, Warzone, Modern Warfare 4) also requires TPM 2.0 and Secure Boot with UEFI boot [11].
 
-The list above has a row for every anti-cheat we know, the installed ones first. "Ready" means that everything it always requires is on as far as Windows reports it. The makers can change their requirements at any time.
+The list in Tunero has a row for every anti-cheat we know, the installed ones first. "Ready" means that everything it always requires is on as far as Windows reports it. The makers can change their requirements at any time.
 
 **Riot Vanguard** (Riot games) requires TPM 2.0 and Secure Boot [2][3]. Depending on the PC it can also ask for memory integrity (HVCI) and IOMMU before a game starts [1]. When Vanguard reports VAN: RESTRICTION, it needs the firmware TPM (Intel PTT or AMD fTPM); a separate TPM module is not enough there [3].
 ::: if boardFirmware

@@ -93,6 +93,18 @@ public sealed record ApplyOptions
     public bool Reapplies { get; init; }
 }
 
+/// <summary>
+/// One target that could not be changed or put back. What it is stands apart from why: the target of a startup entry, a
+/// service or a task holds its name, which a report leaves out.
+/// </summary>
+/// <param name="Reason">As Windows or the tool said it; what Tunero itself names in it stands in quotation marks.</param>
+/// <param name="Key">The target (<see cref="Actions.TweakAction.TargetKey"/>); null for an error about no single one.</param>
+/// <param name="Place">The target in words, for the window.</param>
+public sealed record ChangeFailure(string Reason, string? Key = null, string? Place = null)
+{
+    public override string ToString() => Place is null ? Reason : $"{Place}: {Reason}";
+}
+
 public enum ApplyOutcome { Applied, AppliedIneffective, Blocked, NeedsRestorePointDecision, Failed, NothingToDo }
 
 /// <param name="LeftChanged">Failed, and part of the change could not be rolled back: the backup is kept for Undo.</param>
@@ -101,7 +113,11 @@ public enum ApplyOutcome { Applied, AppliedIneffective, Blocked, NeedsRestorePoi
 /// so Undo still restores them; until the next change the app may not know that a restart is pending.
 /// </param>
 public sealed record ApplyResult(ApplyOutcome Outcome, IReadOnlyList<ChangeLine> Changes, string? Error = null, IReadOnlyList<Block>? Blocks = null, bool LeftChanged = false,
-    bool BackupNotUpdated = false);
+    bool BackupNotUpdated = false)
+{
+    /// <summary><see cref="Error"/> per target; null when nothing failed.</summary>
+    public IReadOnlyList<ChangeFailure>? Failures { get; init; }
+}
 
 public sealed record BatchItemResult(TweakDefinition Tweak, ApplyResult Result);
 
@@ -111,7 +127,7 @@ public sealed record BatchItemResult(TweakDefinition Tweak, ApplyResult Result);
 /// </summary>
 public sealed record BatchStep(int Done, int Total, TweakDefinition? Tweak, bool RestorePoint = false);
 
-public sealed record RevertResult(bool Success, IReadOnlyList<string> AlreadyRevertedByWindows, IReadOnlyList<string> Errors)
+public sealed record RevertResult(bool Success, IReadOnlyList<string> AlreadyRevertedByWindows, IReadOnlyList<ChangeFailure> Errors)
 {
     /// <summary>A restored value takes effect only after a restart.</summary>
     public bool Restart { get; init; }
@@ -713,10 +729,10 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             DeleteExports(runExports);
             backup.Exports.RemoveAll(runExports.Contains);
         }
-        ApplyResult Abort(string error)
+        ApplyResult Abort(ChangeFailure failure)
         {
             DropRunExports();
-            return Fail(t, changes, error);
+            return Fail(t, changes, failure.ToString(), [failure]);
         }
 
         var before = new Dictionary<string, StoredValue>();
@@ -732,7 +748,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         catch (Exception ex)
         {
             // Describe or the first save failed: nothing was written.
-            return Abort(ex.Message);
+            return Abort(new ChangeFailure(ex.Message));
         }
 
         // Apply in order; on failure roll back what this run changed (per-tweak transaction).
@@ -803,7 +819,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         }
         catch (BackupUnreadableException ex)
         {
-            return new ApplyResult(ApplyOutcome.Failed, changes, ex.Message);
+            return new ApplyResult(ApplyOutcome.Failed, changes, ex.Message) { Failures = [new(ex.Message)] };
         }
         // Get found the file damaged only now (after the preflight) and moved it aside: it still holds the originals.
         if (existing is null && store.IsDamaged(t.Id))
@@ -858,7 +874,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
     /// written once and never overwritten by a later apply). Fills <paramref name="before"/> with the values read and
     /// <paramref name="added"/> with the entries this run made. Returns an error when nothing may be written.
     /// </summary>
-    private string? RecordOriginals(TweakDefinition t, IReadOnlyList<TweakAction> actions, TweakBackup backup, PendingUndo? pendingUndo,
+    private ChangeFailure? RecordOriginals(TweakDefinition t, IReadOnlyList<TweakAction> actions, TweakBackup backup, PendingUndo? pendingUndo,
         Dictionary<string, StoredValue> before, HashSet<string> added)
     {
         foreach (var a in actions)
@@ -872,7 +888,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             {
                 // A read that fails is not a target that is absent: skipping it would leave part of the confirmed change
                 // unwritten and still report it as applied. Nothing is written yet.
-                return $"{a.TargetKey} could not be read ({ex.Message}); nothing was changed.";
+                return new ChangeFailure($"could not be read ({ex.Message}); nothing was changed.", a.TargetKey, a.TargetKey);
             }
             if (current is null) continue; // the target does not exist on this PC
             // Undone and not restarted yet: the setting is the restored original, not the running value.
@@ -902,7 +918,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             entry.Action ??= JsonSerializer.Serialize(a, TweakCatalog.JsonOptions);
         }
         // Nothing could be read (a tool timed out after the state check): no originals, so nothing may be written.
-        return before.Count == 0 ? "The current values could not be read; nothing was changed." : null;
+        return before.Count == 0 ? new ChangeFailure("The current values could not be read; nothing was changed.") : null;
 
         static BackupEntry Renew(TweakBackup backup, BackupEntry entry, StoredValue original, StoredValue? applied, string? action)
         {
@@ -955,7 +971,8 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             NoteRun(backup, options);
             var kept = SaveAfterChange(() => store.Save(backup), t.Id);
             return Fail(t, changes, $"{ex.Message} (rollback failed for {string.Join(", ", stuck.Select(s => s.TargetKey))}; " +
-                (kept ? "the backup is kept, use Undo)" : "the backup could not be updated; it still holds the original values, use Undo)")) with { LeftChanged = true };
+                (kept ? "the backup is kept, use Undo)" : "the backup could not be updated; it still holds the original values, use Undo)"),
+                [new(ex.Message, failed.TargetKey), .. stuck.Select(s => new ChangeFailure("could not be put back", s.TargetKey))]) with { LeftChanged = true };
         }
         // Everything was rolled back: the entries this run added go (with an earlier backup still applied they would
         // read as "reset by Windows"), and the backup goes to history when nothing of this tweak remains applied.
@@ -966,7 +983,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             SaveAfterChange(() => store.Archive(t.Id), t.Id);
         else
             SaveAfterChange(() => store.Save(backup), t.Id);
-        return Fail(t, changes, ex.Message);
+        return Fail(t, changes, ex.Message, [new(ex.Message, failed.TargetKey)]);
     }
 
     /// <summary>
@@ -993,10 +1010,11 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         return saved;
     }
 
-    private ApplyResult Fail(TweakDefinition t, IReadOnlyList<ChangeLine> changes, string error)
+    /// <param name="failures">The error per target; without it the error is about no single one.</param>
+    private ApplyResult Fail(TweakDefinition t, IReadOnlyList<ChangeLine> changes, string error, IReadOnlyList<ChangeFailure>? failures = null)
     {
         Log.Error("engine", $"{t.Id}: apply failed: {error}");
-        return new ApplyResult(ApplyOutcome.Failed, changes, error);
+        return new ApplyResult(ApplyOutcome.Failed, changes, error) { Failures = failures ?? [new(error)] };
     }
 
     private async Task<bool> EnsureRestorePointAsync(Facts facts, ApplyOptions caller)
@@ -1025,14 +1043,14 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         }
         catch (BackupUnreadableException ex)
         {
-            return new RevertResult(false, [], [ex.Message]);
+            return new RevertResult(false, [], [new(ex.Message)]);
         }
         if (backup is null)
             return store.IsDamaged(t.Id)
-                ? new RevertResult(false, [], [$"The backup file {store.DamagedFile(t.Id)} is damaged; the original values cannot be read from it."])
+                ? new RevertResult(false, [], [new($"The backup file {store.DamagedFile(t.Id)} is damaged; the original values cannot be read from it.")])
                 : new RevertResult(true, [], []);
         var skipped = new List<string>();
-        var errors = new List<string>();
+        var errors = new List<ChangeFailure>();
         var kept = new List<BackupEntry>();
         var restartBound = new List<BackupEntry>();
         var pending = IsRestartPending(backup);
@@ -1049,7 +1067,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             if (a is null)
             {
                 kept.Add(entry);
-                errors.Add($"{entry.Description}: cannot be restored automatically (not part of this change any more)");
+                errors.Add(new("cannot be restored automatically (not part of this change any more)", entry.TargetKey, entry.Description));
                 continue;
             }
             try
@@ -1074,20 +1092,20 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             catch (Exception ex)
             {
                 kept.Add(entry);
-                errors.Add($"{entry.Description}: {ex.Message}");
+                errors.Add(new(ex.Message, entry.TargetKey, entry.Description));
                 Log.Error("engine", $"undo {t.Id} {a.TargetKey} failed", ex);
             }
         }
         if (kept.Count == 0)
         {
             DeleteExports(backup.Exports);
-            if (!SaveAfterChange(() => store.Archive(t.Id), t.Id)) errors.Add("The values were restored, but the backup file could not be moved to the history.");
+            if (!SaveAfterChange(() => store.Archive(t.Id), t.Id)) errors.Add(new("The values were restored, but the backup file could not be moved to the history."));
         }
         else
         {
             // Only what could not be restored stays: a retry does not report restored targets as "reset by Windows".
             backup.Entries.RemoveAll(e => !kept.Contains(e));
-            if (!SaveAfterChange(() => store.Save(backup), t.Id)) errors.Add("The backup file could not be updated.");
+            if (!SaveAfterChange(() => store.Save(backup), t.Id)) errors.Add(new("The backup file could not be updated."));
         }
         // Restored values that take effect after a restart: shown as "off after restart" until then.
         if (restartBound.Count > 0) SaveAfterChange(() => store.SavePendingUndo(new PendingUndo { TweakId = t.Id, Entries = restartBound, UntilBoot = waitsForBoot }), t.Id);
@@ -1206,14 +1224,14 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             var t = Resolve(b);
             progress?.Report(new BatchStep(results.Count, total, t ?? Placeholder(b.TweakId)));
             if (t is null)
-                results.Add((Placeholder(b.TweakId), new RevertResult(false, [], ["This change is not described by this version of the app; undo it on its explanation page or by hand."])));
+                results.Add((Placeholder(b.TweakId), new RevertResult(false, [], [new("This change is not described by this version of the app; undo it on its explanation page or by hand.")])));
             else
                 results.Add((t, instead?.Invoke(t) ?? Revert(t)));
         }
         // A backup file that cannot be read (damaged, locked, from a newer version) still stands for a change: it is
         // reported as not undone instead of being passed over.
         foreach (var u in read.Unreadable)
-            results.Add((Placeholder(Path.GetFileName(u.File)), new RevertResult(false, [], [$"The backup file {u.File} is {u.Reason}; the change it records was not undone."])));
+            results.Add((Placeholder(Path.GetFileName(u.File)), new RevertResult(false, [], [new($"The backup file {u.File} is {u.Reason}; the change it records was not undone.")])));
         return results;
     }
 

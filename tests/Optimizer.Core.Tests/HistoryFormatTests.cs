@@ -37,6 +37,8 @@ public class HistoryFormatTests
         var partly = Assert.IsType<ChangeRecord>(records[1]);
         Assert.Equal(("service.Spooler", "services.change", "Print Spooler"), (partly.Tweak, partly.Page, partly.Subject));
         Assert.Equal((HistorySource.CommandLine, HistoryResult.FailedPartly, "Access is denied."), (partly.Source, partly.Result, partly.Error));
+        Assert.Null(partly.Failures);
+        Assert.Equal([new FailedTarget("Access is denied.", "startup:HKCU:Run:helper tool"), new FailedTarget("The backup file could not be updated.")], records.OfType<UndoRecord>().Last().Failures);
         Assert.Equal(1L << 30, records.OfType<CleanupRecord>().Single().Bytes);
         var scan = records.OfType<ScanRecord>().Single();
         Assert.Equal((79, "gaming", 7), (scan.Score, scan.Profile, scan.Results.Count));

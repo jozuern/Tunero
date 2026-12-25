@@ -385,6 +385,38 @@ public class CleanupStorageTests : IDisposable
     }
 
     /// <summary>
+    /// The drive is full or the stick was pulled out while an export was written: the older file of that name is still there with
+    /// all it had, and nothing half written lies beside it. On a network drive too, which has its own way.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnExportThatFailsLeavesTheOlderFile(bool network)
+    {
+        var export = Path.Combine(_root, @"exports\changes.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(export)!);
+        System.IO.File.WriteAllText(export, "an older export");
+        void Write(Action<Stream> write) => Optimizer.Core.Platform.SafeDelete.WriteReplacing(export, write, network);
+
+        Assert.Throws<IOException>(() => Write(s =>
+        {
+            s.Write(new byte[10_000]);
+            throw new IOException("There is not enough space on the disk.");
+        }));
+        Assert.Equal("an older export", System.IO.File.ReadAllText(export));
+        Assert.Equal([export], Directory.GetFileSystemEntries(Path.GetDirectoryName(export)!));
+
+        Write(s => s.Write("new"u8));
+        Assert.Equal("new", System.IO.File.ReadAllText(export));
+        Assert.Equal([export], Directory.GetFileSystemEntries(Path.GetDirectoryName(export)!));
+        if (network) return;
+        System.IO.File.SetAttributes(export, FileAttributes.ReadOnly);
+        Write(s => s.Write("newer"u8));
+        Assert.Equal("newer", System.IO.File.ReadAllText(export));
+        Assert.Equal([export], Directory.GetFileSystemEntries(Path.GetDirectoryName(export)!));
+    }
+
+    /// <summary>
     /// Something other than a file at the export's name: a junction goes as a link (its target keeps its files), an empty
     /// folder goes, and a folder with content stays and the export fails.
     /// </summary>

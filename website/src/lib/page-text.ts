@@ -129,40 +129,47 @@ export interface Outcome {
 
 /**
  * What a check can say, worst first: every text of its summary, once. `noSteps` names the results that ask nothing of
- * the reader, which come after those that do. A text for several statuses stands under the one
- * it is written for: "could not be checked" often counts for Info too, and nobody would look for it there.
+ * the reader, which come after those that do; `leading` the variant to begin with, where the first one is a special case.
+ * A text for several statuses stands under the one it names first, which it is written for: "::: status Unknown,Problem"
+ * is what a check that could not run says, and nobody would look for it under Problem. A text that counts for such a
+ * check never comes first.
  */
-export function outcomes(page: PageText, noSteps: (result: Case) => boolean = () => false): Outcome[] {
-  const found: Case[] = [];
-  const walk = (nodes: Node[], statuses: string[], variant: string) => {
+export function outcomes(page: PageText, noSteps: (result: Case) => boolean = () => false, leading?: string): Outcome[] {
+  type Found = Case & { statuses: string[] };
+  const found: Found[] = [];
+  const walk = (nodes: Node[], statuses: string[] | undefined, variant: string | undefined) => {
     for (const node of nodes) {
       if (typeof node === 'string') {
-        if (node.trim()) for (const status of statuses) if (!found.some((x) => x.status === status && x.variant === variant)) found.push({ status, variant });
+        // Without a status: a check that could not run has no variant, so "::: variant default" is its text.
+        const own = statuses ?? [variant === 'default' ? 'Unknown' : 'Info'];
+        const name = variant ?? 'default';
+        if (node.trim()) for (const status of own) if (!found.some((x) => x.status === status && x.variant === name)) found.push({ status, variant: name, statuses: own });
       } else if (node.kind === 'status') walk(node.children, node.arg.split(',').map((x) => x.trim()), variant);
       else if (node.kind === 'variant') for (const name of node.arg.split(',')) walk(node.children, statuses, name.trim());
       else walk(node.children, statuses, variant);
     }
   };
-  walk(page.sections[0].nodes, ['Info'], 'default');
-  const texts = new Map<string, Case[]>();
+  walk(page.sections[0].nodes, undefined, undefined);
+  const texts = new Map<string, Found[]>();
   for (const result of found) {
     const summary = linesFor(page.sections[0].nodes, page, result).join('\n').replaceAll(some, '').replace(/\n{2,}/g, '\n\n').trim();
     if (summary) texts.set(summary, [...(texts.get(summary) ?? []), result]);
   }
-  const order = ['Problem', 'Ok', 'Unknown', 'Info', 'Unsupported'];
   const shown = ['Problem', 'Info', 'Ok', 'Unknown', 'Unsupported'];
-  const rank = (x: Outcome) => {
-    const first = x.cases[0];
-    const open = x.status === 'Problem' || x.status === 'Info';
-    return (open && !noSteps(first) ? 0 : 10) + shown.indexOf(x.status) * 2 + (first.variant === 'default' ? 0 : 1);
-  };
   return [...texts]
     .map(([summary, results]) => {
-      const status = order.find((x) => results.some((r) => r.status === x))!;
-      const same = results.filter((r) => r.status === status);
-      return { status, summary, cases: same.sort((a, b) => Number(b.variant === 'default') - Number(a.variant === 'default')) };
+      const status = shown.find((x) => results.some((r) => r.statuses[0] === x))!;
+      const cases: Case[] = results
+        .filter((r) => r.status === status)
+        .map((r) => ({ status: r.status, variant: r.variant }))
+        .sort((a, b) => Number(b.variant === 'default') - Number(a.variant === 'default'));
+      const first = cases[0];
+      const open = (status === 'Problem' || status === 'Info') && !noSteps(first) && !results.some((r) => r.status === 'Unknown');
+      const rank = first.variant === leading ? -1 : (open ? 0 : 10) + shown.indexOf(status) * 2 + (first.variant === 'default' ? 0 : 1);
+      return { rank, outcome: { status, summary, cases } };
     })
-    .sort((a, b) => rank(a) - rank(b));
+    .sort((a, b) => a.rank - b.rank)
+    .map((x) => x.outcome);
 }
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -177,8 +184,10 @@ export function inline(text: string, lang: Lang, sources = 0): string {
   let html = '';
   let rest = text;
   while (rest) {
-    // A link's address can hold brackets, as many of Microsoft's do: cc976120(v=technet.10).
-    const m = rest.match(/`([^`]+)`|\*\*([\s\S]+?)\*\*|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\[(\d+)\]|\{\{(\w+)\}\}|https?:\/\/[^\s<>"]*[^\s<>".,;:)]/);
+    // An address can hold brackets, as many of Microsoft's do, also at its end: cc976120(v=technet.10).
+    const m = rest.match(
+      /`([^`]+)`|\*\*([\s\S]+?)\*\*|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\[(\d+)\]|\{\{(\w+)\}\}|https?:\/\/(?:[^\s<>"()]|\([^\s<>"()]*\))*(?:[^\s<>"().,;:]|\([^\s<>"()]*\))/,
+    );
     if (!m) return html + escape(rest);
     html += escape(rest.slice(0, m.index));
     const [whole, code, bold, label, href, source, value] = m;

@@ -355,7 +355,7 @@ public partial class App
                 await Task.Delay(400);
                 SaveScreenshot(dlg, file + ".png");
                 dlg.Close();
-                if (form is ReportForm.Picture or ReportForm.WebPage) SafeDelete.WriteReplacing($"{file}-file{report.Extension}", report.FileContent());
+                if (form is ReportForm.Picture or ReportForm.WebPage) SafeDelete.WriteReplacing($"{file}-file{report.Extension}", await report.FileContentAsync());
             }
         }
     }

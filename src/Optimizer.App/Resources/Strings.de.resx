@@ -671,10 +671,12 @@
   <data name="Net_CheckIs_NoServers" xml:space="preserve"><value>Es ist kein DNS-Server eingestellt</value></data>
   <data name="Net_CheckIs_LookupFails" xml:space="preserve"><value>Die DNS-Server antworten, aber Windows findet keine Website</value></data>
   <data name="Net_CheckIs_LineDown" xml:space="preserve"><value>Aus dem Internet antwortet nichts</value></data>
+  <data name="Net_CheckIs_NamesByProxy" xml:space="preserve"><value>Windows selbst findet keine Website. Mit einem Proxyserver kann das normal sein, denn der Proxyserver schlägt die Namen nach.</value></data>
   <data name="Net_CheckIs_WebReached" xml:space="preserve"><value>Die Testseite von Microsoft öffnet sich</value></data>
   <data name="Net_CheckIs_OnlyTestBlocked" xml:space="preserve"><value>Seiten öffnen sich, nur die Testadresse von Microsoft nicht</value></data>
   <data name="Net_CheckIs_SignInPage" xml:space="preserve"><value>Das Netzwerk antwortet mit einer eigenen Seite</value></data>
   <data name="Net_CheckIs_ProxyFails" xml:space="preserve"><value>Nur ohne den Proxyserver erreichbar</value></data>
+  <data name="Net_CheckIs_ProxySignIn" xml:space="preserve"><value>Der Proxyserver verlangt eine Anmeldung</value></data>
   <data name="Net_CheckIs_WebBlocked" xml:space="preserve"><value>Es öffnet sich keine Seite</value></data>
   <data name="Net_CheckSays_Works" xml:space="preserve"><value>Deine Internetverbindung funktioniert.</value></data>
   <data name="Net_CheckSays_NotConnected" xml:space="preserve"><value>Dieser PC ist mit keinem Netzwerk verbunden.</value></data>
@@ -689,6 +691,7 @@
   <data name="Net_CheckSays_LineDown" xml:space="preserve"><value>Der Router ist da, aber aus dem Internet antwortet nichts.</value></data>
   <data name="Net_CheckSays_SignInPage" xml:space="preserve"><value>Dieses Netzwerk verlangt zuerst eine Anmeldung.</value></data>
   <data name="Net_CheckSays_ProxyFails" xml:space="preserve"><value>Der in Windows eingestellte Proxyserver funktioniert nicht.</value></data>
+  <data name="Net_CheckSays_ProxySignIn" xml:space="preserve"><value>Dein Proxyserver verlangt eine Anmeldung, deshalb kann Tunero die Verbindung dahinter nicht prüfen.</value></data>
   <data name="Net_CheckSays_WebBlocked" xml:space="preserve"><value>Die Verbindung steht, aber es öffnet sich keine Seite.</value></data>
   <data name="Net_CheckDo_Works" xml:space="preserve"><value>Wenn sich nur eine Website oder ein Spiel nicht öffnet, liegt die Ursache dort und nicht bei deiner Verbindung.</value></data>
   <data name="Net_CheckDo_NotConnected" xml:space="preserve"><value>Stecke das Netzwerkkabel ein oder verbinde dich mit deinem WLAN. Der Flugzeugmodus schaltet das WLAN aus.</value></data>
@@ -700,15 +703,24 @@
   <data name="Net_CheckDo_ServersSilent" xml:space="preserve"><value>{0} antwortet. Stelle hier darauf um, oder wähle unten andere DNS-Server.</value></data>
   <data name="Net_CheckDo_NoServers" xml:space="preserve"><value>Wähle unten andere DNS-Server.</value></data>
   <data name="Net_CheckDo_OwnDns" xml:space="preserve"><value>Tunero hat {0} am {1} eingestellt. Rückgängig machen bringt die Server von vorher zurück.</value></data>
+  <data name="Net_CheckDo_Automatic" xml:space="preserve"><value>Die DNS-Server dieses PCs wurden von Hand oder von einem anderen Programm eingestellt. Automatisch nutzt wieder die Server dieses Netzwerks.</value></data>
+  <data name="Net_CheckRouterAnswers" xml:space="preserve"><value>Der Router findet Websites. Dieses Netzwerk lässt also wahrscheinlich nur seinen eigenen DNS-Server zu.</value></data>
+  <data name="Net_CheckNetworkDns" xml:space="preserve"><value>Sind andere Geräte hier online, blockiert dieses Netzwerk vielleicht die DNS-Server, die auf diesem PC eingestellt sind.</value></data>
   <data name="Net_CheckDo_LookupFails" xml:space="preserve"><value>Leere den DNS-Cache. Hilft das nicht, setze unten die Netzwerk-Sockets zurück (Winsock).</value></data>
   <data name="Net_CheckDo_LineDown" xml:space="preserve"><value>Starte den Router neu: Stecker ziehen, 30 Sekunden warten, wieder einstecken. Ändert sich nichts, frage deinen Internetanbieter nach einer Störung.</value></data>
   <data name="Net_CheckDo_OnlyTestBlocked" xml:space="preserve"><value>Ein Werbefilter oder eine Firewall blockiert www.msftconnecttest.com. Windows kann deshalb „Kein Internet“ anzeigen, obwohl sich Seiten öffnen.</value></data>
   <data name="Net_CheckDo_SomeServersSilent" xml:space="preserve"><value>Anfragen können länger dauern, solange Windows auf diesen Server wartet. Andere DNS-Server findest du unten.</value></data>
+  <data name="Net_CheckDo_SomeServersSilentVpn" xml:space="preserve"><value>Ein VPN ist verbunden. Viele VPNs lassen nur ihre eigenen DNS-Server antworten, dann ist es normal, dass ein anderer Server schweigt.</value></data>
   <data name="Net_CheckDo_SignInPage" xml:space="preserve"><value>Öffne die Seite und melde dich an, wie im Hotel oder im Zug. Schalte ein VPN so lange aus.</value></data>
   <data name="Net_CheckDo_ProxyFails" xml:space="preserve"><value>Ohne ihn öffnen sich Seiten. Schalte ihn in den Proxyeinstellungen aus, außer deine Firma oder Schule braucht ihn.</value></data>
+  <data name="Net_CheckDo_ProxySignIn" xml:space="preserve"><value>Tunero meldet sich dort nicht an, dein Browser schon. Öffnen sich im Browser Seiten, funktioniert deine Verbindung. Öffnet sich auch dort nichts, frage nach, wer den Proxyserver betreut, zum Beispiel in deiner Firma oder Schule.</value></data>
   <data name="Net_CheckDo_WebBlocked" xml:space="preserve"><value>Sieh zuerst in deiner Firewall oder deinem Sicherheitsprogramm nach. Blockiert dort nichts, setze die Netzwerk-Sockets zurück (Winsock).</value></data>
   <data name="Net_CheckVpn" xml:space="preserve"><value>Ein VPN ist verbunden: Schalte es zuerst aus und prüfe erneut.</value></data>
   <data name="Net_CheckUseDns" xml:space="preserve"><value>{0} nutzen</value></data>
+  <data name="Net_CheckUseAutomatic" xml:space="preserve"><value>Auf automatisch stellen</value></data>
+  <data name="Net_CheckThisNetwork" xml:space="preserve"><value>ein Gerät in deinem Netzwerk</value></data>
+  <data name="Net_CheckDnsChanged" xml:space="preserve"><value>Die DNS-Server wurden geändert.</value></data>
+  <data name="Net_CheckChanged" xml:space="preserve"><value>Das Ergebnis von vorher gilt nicht mehr. Prüfe erneut, ob es geholfen hat.</value></data>
   <data name="Net_CheckOpenNetwork" xml:space="preserve"><value>Netzwerkeinstellungen öffnen</value></data>
   <data name="Net_CheckOpenProxy" xml:space="preserve"><value>Proxyeinstellungen öffnen</value></data>
   <data name="Net_CheckOpenSignIn" xml:space="preserve"><value>Anmeldeseite öffnen</value></data>

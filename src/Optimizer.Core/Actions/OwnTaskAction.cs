@@ -39,7 +39,7 @@ public sealed class OwnTaskAction : TweakAction
     {
         Check();
         if (ScheduledTaskXml.Program(Xml) is not { } program || !c.MayStartElevated(program))
-            throw new InvalidOperationException($"{Path}: {ScheduledTaskXml.Program(Xml) ?? "no program"} is missing or in a folder users can change; the task is not registered");
+            throw new InvalidOperationException($"\"{Path}\": \"{ScheduledTaskXml.Program(Xml) ?? "no program"}\" is missing or in a folder users can change; the task is not registered");
         c.Tasks.Register(Path, Xml);
     }
 
@@ -63,6 +63,6 @@ public sealed class OwnTaskAction : TweakAction
     private void Check()
     {
         if (!Path.StartsWith(Folder, StringComparison.OrdinalIgnoreCase) || Path.Length <= Folder.Length || Path[Folder.Length..].Contains('\\'))
-            throw new InvalidOperationException($"{Path}: the app only registers its own tasks, directly in {Folder}");
+            throw new InvalidOperationException($"\"{Path}\": the app only registers its own tasks, directly in {Folder}");
     }
 }

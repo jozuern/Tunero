@@ -31,12 +31,14 @@ const related = [...insteadOf(id).map((x) => linkTo(lang, x)), ...theme.pages.fi
     </nav>
     <h1>{page.title}</h1>
     <p class="text lead">{page.short}</p>
-    <dl class="card facts">
-      <div>
-        <dt>{copy.leftOutPage.also}</dt>
-        <dd lang="en">{page.about}</dd>
-      </div>
-    </dl>
+    {page.about && (
+      <dl class="card facts">
+        <div>
+          <dt>{copy.leftOutPage.also}</dt>
+          <dd>{page.about}</dd>
+        </div>
+      </dl>
+    )}
     <section id="why" aria-labelledby="why-title">
       <h2 id="why-title">{copy.leftOutPage.why}</h2>
       {page.reason ? (

@@ -153,7 +153,7 @@ public class PowerPlanTimesTests
         await fx.Engine.ApplyAsync(t, Desktop, Options);
         var undo = fx.Engine.Revert(t);
         Assert.False(undo.Success);
-        Assert.Contains("75 %", Assert.Single(undo.Errors), StringComparison.Ordinal);
+        Assert.Contains("75 %", Assert.Single(undo.Errors).Reason, StringComparison.Ordinal);
         Assert.Equal("1", Value(fx, "HibernateEnabled"));
         Assert.True(fx.Engine.Revert(t).Success);
         Assert.Null(fx.Store.Get(t.Id));

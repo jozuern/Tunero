@@ -2,11 +2,13 @@
 
 ## Zusammenfassung
 ::: variant resets
+::: status Problem,Info
 ::: if one
 Die Grafikkarte oder ihr Treiber ist in den letzten 30 Tagen einmal ausgefallen. Typisch ist ein Bild, das kurz einfriert oder schwarz wird.
 :::
 ::: ifnot one
 Aussetzer der Grafikkarte oder ihres Treibers in den letzten 30 Tagen: {{count}}. Typisch ist ein Bild, das kurz einfriert oder schwarz wird.
+:::
 :::
 :::
 ::: variant driverErrors

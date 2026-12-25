@@ -76,13 +76,15 @@ public sealed partial class MainViewModel
                 Older = form == ReportForm.Problem ? _system.OlderLogs() : [],
             });
         });
-        return new ReportViewModel(input, problem, form, _dialogs, programNames: benchmark is not null) { CopyText = _system.CopyText, CopyPicture = _system.CopyPicture, Say = _system.Say };
+        var report = new ReportViewModel(input, problem, form, _dialogs, pictureNamesItsGame: benchmark is not null) { CopyText = _system.CopyText, CopyPicture = _system.CopyPicture, Say = _system.Say };
+        await report.Built; // the window opens with its content
+        return report;
     }
 
     /// <summary>Log lines for the clipboard, as the problem report has them: without the names, folders and ids the log file itself keeps.</summary>
-    private string SharedLines(IEnumerable<LogEntry> entries)
+    private string SharedLines(IEnumerable<LogEntry> entries, HardwareProfile? profile)
     {
-        var shared = new SharedLog(ReportCleaner.ForLog(Profile, ReportCleaner.NamesOfThisPc(_services.ProfilePath)), Enum.GetNames<Page>());
+        var shared = new SharedLog(ReportCleaner.ForLog(profile, ReportCleaner.NamesOfThisPc(_services.ProfilePath)), Enum.GetNames<Page>());
         return string.Join(Environment.NewLine, entries.Select(shared.Line));
     }
 

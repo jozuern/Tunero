@@ -661,11 +661,11 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
                  $"&version={Uri.EscapeDataString(Version)}&windows={Uri.EscapeDataString(_services.Os.BuildString)}");
 
     /// <summary>Copies this session's log for a bug report (the clipboard, not a file in a user-writable folder).</summary>
-    [RelayCommand]
-    private void CopyLog()
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task CopyLogAsync()
     {
-        var entries = Log.Snapshot(400);
-        if (_system.CopyText(SharedLines(entries))) ShowResult(Loc.Instance.Format("Log_Copied", entries.Count));
+        var (entries, profile) = (Log.Snapshot(400), Profile);
+        if (_system.CopyText(await Task.Run(() => SharedLines(entries, profile)))) ShowResult(Loc.Instance.Format("Log_Copied", entries.Count));
         else ShowResult(Loc.Instance["Log_CopyFailed"], InfoBarSeverity.Warning);
     }
 

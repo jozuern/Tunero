@@ -22,6 +22,9 @@ test('links: an address in the text, one with brackets, and nothing but https', 
   assert.equal(inline('See https://a.example/x.', 'en'), 'See <a href="https://a.example/x">https://a.example/x</a>.');
   assert.equal(inline('[P](https://a.example/c(v=technet.10))', 'en'), '<a href="https://a.example/c(v=technet.10)">P</a>');
   assert.throws(() => inline('[P](javascript:alert(1))', 'en'), /cannot show/);
+  // Five of Microsoft's older addresses under Sources led to a 404 without their last bracket.
+  assert.equal(inline('https://a.example/c(v=technet.10)', 'en'), '<a href="https://a.example/c(v=technet.10)">https://a.example/c(v=technet.10)</a>');
+  assert.equal(inline('(see https://a.example/c(v=x), https://a.example/d).', 'en'), '(see <a href="https://a.example/c(v=x)">https://a.example/c(v=x)</a>, <a href="https://a.example/d">https://a.example/d</a>).');
 });
 
 test('Markdown the pages do not use stops the build instead of showing its marks', () => {
@@ -30,7 +33,7 @@ test('Markdown the pages do not use stops the build instead of showing its marks
 
 test('a value of the PC becomes a named gap', () => {
   assert.equal(inline('runs at {{configured}} MT/s', 'en'), 'runs at <span class="gap">current speed</span> MT/s');
-  assert.equal(plain('**{{board}}** with `code` [1]', 'de'), '[dein Mainboard] with code');
+  assert.equal(plain('**{{board}}** with `code` [1]', 'de'), '[Mainboard-Modell] with code');
 });
 
 test('every value of every page has a name', () => {
@@ -91,6 +94,19 @@ test('a page is read per result: its own text, the general one, and what only so
   const fix = (i: number) => blocks(linesFor(page.sections[1].nodes, page, found[i].cases[0]), 'en', { onlySome: 'Some:' });
   assert.deepEqual(fix(0), ['<p>Do this.</p>', '<p class="some"><span class="only">Some:</span> On AMD, that.</p>', '<p>The one.</p>', '<p class="some"><span class="only">Some:</span> A detail.</p>']);
   assert.ok(fix(1).includes('<p>Hurry.</p>'));
+});
+
+test('a text that names Unknown first is the one for a check that could not run, whatever else it counts for', () => {
+  const page = parsePage(sample.replace('::: status Problem\nBad.\n:::', '::: status Unknown,Problem,Unsupported\nNo log.\n:::').replace('::: status Unknown,Info\nNot read.\n:::\n', ''), 'en');
+  const found = outcomes(page);
+  assert.notEqual(found[0].summary, 'No log.');
+  assert.equal(found.find((x) => x.summary === 'No log.')?.status, 'Unknown');
+  // Written for another result, it stays that one's: a drive that is gone is still worth a look. It only never leads.
+  const both = parsePage('# A\n\n## Summary\n::: variant defect\n::: status Info,Ok,Unknown\nGone.\n:::\n:::\n::: variant late\nLate.\n:::\n\n## Sources\n1. https://a.example/\n', 'en');
+  assert.deepEqual(outcomes(both).map((x) => [x.status, x.summary]), [['Info', 'Late.'], ['Info', 'Gone.']]);
+  // The text of "::: variant default" without a status is what a check without a result shows.
+  const plain = parsePage('# A\n\n## Summary\n::: variant off\nOff.\n:::\n::: variant default\nNot read.\n:::\n\n## Sources\n1. https://a.example/\n', 'en');
+  assert.deepEqual(outcomes(plain).map((x) => [x.status, x.cases[0].variant]), [['Info', 'off'], ['Unknown', 'default']]);
 });
 
 test('a result that asks nothing of the reader does not lead its page', () => {

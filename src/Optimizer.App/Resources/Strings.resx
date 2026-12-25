@@ -671,10 +671,12 @@
   <data name="Net_CheckIs_NoServers" xml:space="preserve"><value>No DNS server is set</value></data>
   <data name="Net_CheckIs_LookupFails" xml:space="preserve"><value>The DNS servers answer, but Windows finds no website</value></data>
   <data name="Net_CheckIs_LineDown" xml:space="preserve"><value>Nothing on the internet answers</value></data>
+  <data name="Net_CheckIs_NamesByProxy" xml:space="preserve"><value>Windows finds no website itself. With a proxy server that can be normal, because the proxy looks up the names.</value></data>
   <data name="Net_CheckIs_WebReached" xml:space="preserve"><value>Microsoft's test page opens</value></data>
   <data name="Net_CheckIs_OnlyTestBlocked" xml:space="preserve"><value>Pages open, only Microsoft's test address does not</value></data>
   <data name="Net_CheckIs_SignInPage" xml:space="preserve"><value>The network answers with a page of its own</value></data>
   <data name="Net_CheckIs_ProxyFails" xml:space="preserve"><value>Reached only without the proxy server</value></data>
+  <data name="Net_CheckIs_ProxySignIn" xml:space="preserve"><value>The proxy server asks for a sign-in</value></data>
   <data name="Net_CheckIs_WebBlocked" xml:space="preserve"><value>No page opens</value></data>
   <data name="Net_CheckSays_Works" xml:space="preserve"><value>Your internet connection works.</value></data>
   <data name="Net_CheckSays_NotConnected" xml:space="preserve"><value>This PC is not connected to a network.</value></data>
@@ -689,6 +691,7 @@
   <data name="Net_CheckSays_LineDown" xml:space="preserve"><value>The router is there, but nothing on the internet answers.</value></data>
   <data name="Net_CheckSays_SignInPage" xml:space="preserve"><value>This network wants you to sign in first.</value></data>
   <data name="Net_CheckSays_ProxyFails" xml:space="preserve"><value>The proxy server set in Windows does not work.</value></data>
+  <data name="Net_CheckSays_ProxySignIn" xml:space="preserve"><value>Your proxy server asks for a sign-in, so Tunero cannot test the connection behind it.</value></data>
   <data name="Net_CheckSays_WebBlocked" xml:space="preserve"><value>The connection is there, but no page opens.</value></data>
   <data name="Net_CheckDo_Works" xml:space="preserve"><value>If only one website or game does not open, the cause is there and not in your connection.</value></data>
   <data name="Net_CheckDo_NotConnected" xml:space="preserve"><value>Plug in the network cable or connect to your Wi-Fi. Airplane mode turns Wi-Fi off.</value></data>
@@ -700,15 +703,24 @@
   <data name="Net_CheckDo_ServersSilent" xml:space="preserve"><value>{0} answers. Switch to it here, or choose other DNS servers below.</value></data>
   <data name="Net_CheckDo_NoServers" xml:space="preserve"><value>Choose other DNS servers below.</value></data>
   <data name="Net_CheckDo_OwnDns" xml:space="preserve"><value>Tunero set {0} on {1}. Undo brings back the servers from before.</value></data>
+  <data name="Net_CheckDo_Automatic" xml:space="preserve"><value>The DNS servers of this PC were set by hand or by another program. Automatic uses the ones of this network again.</value></data>
+  <data name="Net_CheckRouterAnswers" xml:space="preserve"><value>The router does find websites, so this network probably lets only its own DNS server through.</value></data>
+  <data name="Net_CheckNetworkDns" xml:space="preserve"><value>If other devices are online here, this network may block the DNS servers set on this PC.</value></data>
   <data name="Net_CheckDo_LookupFails" xml:space="preserve"><value>Flush the DNS cache. If that does not help, reset the network sockets (Winsock) below.</value></data>
   <data name="Net_CheckDo_LineDown" xml:space="preserve"><value>Restart the router: unplug it, wait 30 seconds, plug it in again. If nothing changes, ask your internet provider about an outage.</value></data>
   <data name="Net_CheckDo_OnlyTestBlocked" xml:space="preserve"><value>A filter against ads or a firewall blocks www.msftconnecttest.com. Windows can show "No internet" because of that, although pages open.</value></data>
   <data name="Net_CheckDo_SomeServersSilent" xml:space="preserve"><value>Lookups can take longer while Windows waits for that server. Other DNS servers are below.</value></data>
+  <data name="Net_CheckDo_SomeServersSilentVpn" xml:space="preserve"><value>A VPN is connected. Many VPNs let only their own DNS servers answer, so a silent server is normal then.</value></data>
   <data name="Net_CheckDo_SignInPage" xml:space="preserve"><value>Open its page and sign in, as in a hotel or on a train. Turn a VPN off until then.</value></data>
   <data name="Net_CheckDo_ProxyFails" xml:space="preserve"><value>Without it, pages open. Turn it off in the proxy settings, unless your company or school needs it.</value></data>
+  <data name="Net_CheckDo_ProxySignIn" xml:space="preserve"><value>Tunero does not sign in there, your browser does. If pages open in the browser, your connection works. If they do not, ask whoever runs the proxy server, for example your company or school.</value></data>
   <data name="Net_CheckDo_WebBlocked" xml:space="preserve"><value>Look at your firewall or security program first. If neither blocks it, reset the network sockets (Winsock).</value></data>
   <data name="Net_CheckVpn" xml:space="preserve"><value>A VPN is connected: turn it off and check again first.</value></data>
   <data name="Net_CheckUseDns" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="Net_CheckUseAutomatic" xml:space="preserve"><value>Set to automatic</value></data>
+  <data name="Net_CheckThisNetwork" xml:space="preserve"><value>a device in your network</value></data>
+  <data name="Net_CheckDnsChanged" xml:space="preserve"><value>The DNS servers were changed.</value></data>
+  <data name="Net_CheckChanged" xml:space="preserve"><value>The result from before no longer applies. Check again to see whether it helped.</value></data>
   <data name="Net_CheckOpenNetwork" xml:space="preserve"><value>Open network settings</value></data>
   <data name="Net_CheckOpenProxy" xml:space="preserve"><value>Open proxy settings</value></data>
   <data name="Net_CheckOpenSignIn" xml:space="preserve"><value>Open sign-in page</value></data>

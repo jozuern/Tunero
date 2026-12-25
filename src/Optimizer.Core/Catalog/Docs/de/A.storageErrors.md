@@ -10,10 +10,14 @@ Windows konnte in den letzten 30 Tagen einen Teil eines externen oder entfernten
 :::
 :::
 ::: variant fileSystem
+::: status Problem,Info
 Windows hat in den letzten 30 Tagen Schäden im Dateisystem von {{disk}} gefunden. Sichere deine Dateien und lass Windows das Laufwerk dann prüfen.
 :::
+:::
 ::: variant timeouts
+::: status Problem,Info
 Ein Laufwerk antwortete in den letzten 30 Tagen nicht rechtzeitig ({{count}}). Windows versuchte es erneut. Ein lockeres Kabel, das Laufwerk oder sein Treiber kann dahinterstecken.
+:::
 :::
 ::: variant default
 ::: status Ok

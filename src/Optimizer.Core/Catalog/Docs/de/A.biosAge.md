@@ -2,7 +2,9 @@
 
 ## Zusammenfassung
 ::: variant old
+::: status Ok
 Das BIOS des {{board}} ist über ein Jahr alt. Das ist kein Fehler. Kennt Tunero eine wichtige Korrektur, die dir fehlt, hat sie einen eigenen Eintrag.
+:::
 :::
 ::: variant default
 ::: status Ok

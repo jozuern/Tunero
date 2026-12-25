@@ -2,6 +2,7 @@
 
 ## Zusammenfassung
 ::: variant noDriver
+::: status Problem,Info
 ::: if one
 Ein Gerät hat keinen funktionierenden Treiber: {{names}}. Bis es einen hat, funktioniert es nicht oder nur teilweise.
 :::
@@ -9,12 +10,15 @@ Ein Gerät hat keinen funktionierenden Treiber: {{names}}. Bis es einen hat, fun
 {{count}} Geräte haben keinen funktionierenden Treiber: {{names}}. Bis sie einen haben, funktionieren sie nicht oder nur teilweise.
 :::
 :::
+:::
 ::: variant failed
+::: status Problem,Info
 ::: if one
 Windows meldet ein Problem mit einem Gerät: {{names}}. Es funktioniert nicht oder nur teilweise.
 :::
 ::: ifnot one
 Windows meldet Probleme mit {{count}} Geräten: {{names}}. Sie funktionieren nicht oder nur teilweise.
+:::
 :::
 :::
 ::: variant default
@@ -44,7 +48,7 @@ Wir fragen die Schnittstelle des Geräte-Managers nach dem Zustand jedes angesch
 ::: ifnot supportUrl
 1. Installiere Chipsatz-, Netzwerk- und Tontreiber für dein Modell von der Seite des Mainboard- oder PC-Herstellers.
 :::
-1. Öffne den Geräte-Manager (Rechtsklick auf Start), klick das Gerät mit dem gelben Zeichen rechts an und wähle **Treiber aktualisieren** [1]. Hat es keinen Namen, suche im Internet nach den Kennungen, die oben stehen.
+1. Öffne den Geräte-Manager (Rechtsklick auf Start), klick das Gerät mit dem gelben Zeichen rechts an und wähle **Treiber aktualisieren** [1]. Hat es keinen Namen, suche im Internet nach den Kennungen, die Tunero dazu anzeigt.
 ::: if stopped
 1. Bei Code 43: Steck das Gerät ab oder schalte den PC ganz aus und versuche es dann erneut. Bleibt der Code, kann das Gerät defekt sein: Windows hat es angehalten, weil es ein Problem gemeldet hat [1].
 :::

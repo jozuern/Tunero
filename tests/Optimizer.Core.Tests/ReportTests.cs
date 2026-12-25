@@ -8,6 +8,7 @@ using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Measure;
 using Optimizer.Core.Reports;
+using Optimizer.Core.Tweaks;
 
 namespace Optimizer.Core.Tests;
 
@@ -303,6 +304,38 @@ public sealed partial class ReportTests
                  })
             Assert.Contains(part, text, StringComparison.Ordinal);
         Assert.Contains("startup.runkey.*", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A change built on this PC has an id that holds a name: the report says which kind it is, by the ids the program really
+    /// makes. A damaged backup has nothing but its file's name.
+    /// </summary>
+    [Fact]
+    public void AChangeBuiltOnThisPcIsNamedByItsKind()
+    {
+        var device = new MsiDevice(@"PCI\VEN_10DE&DEV_2684\4&1", "Helper Device", "gpu", null, null, null);
+        var ids = new Dictionary<string, string>
+        {
+            [ReportSamples.HelperTool.Id] = "startup.runkey",
+            [Optimizer.Core.Startup.StartupTweaks.ServiceChangeId("HelperSvc", enabled: false)] = "startup.service",
+            [Optimizer.Core.Services.ServiceManager.ChangeId("HelperSvc")] = "service.change",
+            [Optimizer.Core.Tools.ProgramPriority.Tweak("helper.exe", Optimizer.Core.Tools.CpuPriority.High, lowIo: false).Id] = "priority.change",
+            [Optimizer.Core.Tools.ProgramPriority.RemoveTweak("helper.exe").Id] = "priority.change",
+            [Optimizer.Core.Tools.OptionalFeatureAction.TweakId("Helper-Feature", enabled: true)] = "feature.change",
+            ["capability.on.helper"] = "capability.change",
+            [DeviceTweaks.MsiMode(device).Id] = "device.msiMode",
+            [DeviceTweaks.NvidiaGameId("helper.exe")] = "nvidia.gameMaxPerformance",
+            ["something.else.helper"] = "?",
+        };
+        var input = Empty with { Unreadable = [.. ids.Keys.Select(id => new UnreadableBackup($@"D:\Data\backups\{id}.json.damaged", "damaged"))] };
+        var text = ProblemReport.Write(input, ReportSamples.Problem(), "en");
+        Assert.All(ids, i => Assert.Contains(i.Value == "?" ? "- ?: Damaged" : $"- {i.Value}.*: Damaged", text, StringComparison.Ordinal));
+        Assert.DoesNotContain("helper", text, StringComparison.OrdinalIgnoreCase);
+        // A page a record names is only believed when it is one.
+        var records = new ChangeRecord { Time = ReportSamples.At(1), Tweak = "x.helper", Page = "service.change", Result = HistoryResult.Failed };
+        text = ProblemReport.Write(Empty with { History = [records, records with { Page = "helper" }] }, ReportSamples.Problem(), "en");
+        Assert.Contains("(service.change.*) [Failed]", text, StringComparison.Ordinal);
+        Assert.Contains("(?) [Failed]", text, StringComparison.Ordinal);
     }
 
     [Fact]

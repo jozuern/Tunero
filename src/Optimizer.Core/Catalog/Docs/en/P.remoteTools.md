@@ -27,7 +27,7 @@ Only the file name fits here. The signature of the maker is missing, so this can
 Nothing to do.
 :::
 ::: status Problem,Info
-**You know the program:** keep it and choose **Ignore this result**. Check that it has a strong password of its own, or that it only runs when you need it.
+**You know the program:** keep it and choose **Ignore this result** in Tunero. Check that it has a strong password of its own, or that it only runs when you need it.
 
 **You do not know where it comes from:** ask the people who use or look after this PC first.
 

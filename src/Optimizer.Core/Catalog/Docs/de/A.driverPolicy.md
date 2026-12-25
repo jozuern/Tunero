@@ -2,11 +2,13 @@
 
 ## Zusammenfassung
 ::: variant blocked
+::: status Problem
 ::: if one
 Windows blockiert diesen alten Treiber: {{names}}. Was ihn braucht, funktioniert nicht mehr. Suche nach einer neueren Version.
 :::
 ::: ifnot one
 Windows blockiert {{drivers}} alte Treiber: {{names}}. Was sie braucht, funktioniert nicht mehr. Suche nach neueren Versionen.
+:::
 :::
 :::
 ::: variant vulnerable

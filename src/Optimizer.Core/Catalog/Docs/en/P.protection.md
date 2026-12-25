@@ -59,7 +59,7 @@ If a switch is locked or turns itself off again, look for a result about what ot
 :::
 
 ## How to check the fix
-Scan again. The lines under "What we found" should read OK.
+Scan again. The lines of the result in Tunero should read OK.
 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/win32/api/wscapi/nf-wscapi-wscgetsecurityproviderhealth

@@ -10,8 +10,10 @@ export interface FindEntry {
   i: string;
   /** Title. */
   t: string;
-  /** The summary in one or two sentences. */
+  /** What the page is about, in one or two sentences. */
   s: string;
+  /** What a check reports: searched like `s`, not shown. */
+  r?: string;
   /** Other words people look for: the title in the other language, the app's search words, registry keys and values. */
   w: string;
 }
@@ -44,10 +46,10 @@ function prepare(entries: FindEntry[]): Prepared[] {
     list = entries.map((entry) => ({
       entry,
       title: split(entry.t),
-      summary: split(entry.s),
+      summary: split(`${entry.s} ${entry.r ?? ''}`),
       words: split(`${entry.i} ${entry.w}`),
       titleText: split(entry.t).join(''),
-      summaryText: fold(entry.s),
+      summaryText: fold(`${entry.s} ${entry.r ?? ''}`),
       // Joined, so "HwSchMode", "hw sch mode" and a pasted registry path all find the value.
       wordsText: split(`${entry.i} ${entry.w}`).join(''),
     }));
@@ -61,8 +63,14 @@ const fillers = new Set('the a an is my to in on of and or how do i der die das 
 
 /** The pages every word of the query fits, best first: the title counts most, then the search words, then the summary. */
 export function find(entries: FindEntry[], query: string): FindEntry[] {
-  // The start of a pasted registry path is the same for hundreds of values.
-  const all = split(query.replace(/^\s*(?:computer\\)?(?:HKLM|HKCU|HKU|HKEY_[A-Z_]+):?\\/i, ''));
+  const all = split(
+    query
+      // The start of a pasted registry path is the same for hundreds of values. A .reg file has it in brackets, with a
+      // minus for a key it deletes.
+      .replace(/^\s*(?:\[-?)?(?:computer\\)?(?:HKLM|HKCU|HKU|HKEY_[A-Z_]+):?\\/i, '')
+      // Of a value there ("HwSchMode"=dword:00000002), the name.
+      .replace(/^\s*"([^"]+)"\s*=.*$/, '$1'),
+  );
   const wanted = all.some((word) => !fillers.has(word)) ? all.filter((word) => !fillers.has(word)) : all;
   if (wanted.length === 0) return [];
   const phrase = wanted.join('');

@@ -36,7 +36,7 @@ internal static class ReportSamples
             Changes =
             [
                 Change("gpu.gameMode", 1), Change("power.fastStartupOff", 1), Change("default.gpu.gameMode", 12),
-                Change("startup.runkey.helper-tool", 12, """{"id":"startup.runkey.helper-tool","docs":"startup.runkey","subject":"Helper Tool","category":"Startup","impact":{"level":0},"actions":[]}"""),
+                Change(HelperTool.Id, 12, System.Text.Json.JsonSerializer.Serialize(HelperTool, Tweaks.TweakCatalog.JsonOptions)),
             ],
             History =
             [
@@ -47,6 +47,12 @@ internal static class ReportSamples
                 new ProgramUninstalledRecord { Time = At(4), App = "2.0.0", Name = "Some Program" },
                 new QuickFixRecord { Time = At(4), App = "2.0.0", Fix = "Explorer" },
                 new ChangeRecord { Time = At(5), App = "2.0.0", Tweak = "power.fastStartupOff", Page = "power.fastStartupOff", Result = HistoryResult.Failed, Error = "Access is denied." },
+                new ChangeRecord
+                {
+                    Time = At(6), App = "2.0.0", Tweak = HelperTool.Id, Page = HelperTool.DocId, Subject = HelperTool.Subject, Result = HistoryResult.FailedPartly,
+                    Error = $"The key is locked. (rollback failed for {HelperTool.Actions[0].TargetKey}; the backup is kept, use Undo)",
+                    Failures = [new("The key is locked.", HelperTool.Actions[0].TargetKey), new("could not be put back", HelperTool.Actions[0].TargetKey)],
+                },
                 new QuickFixRecord { Time = At(200), App = "1.9.0", Fix = "Explorer" },
             ],
             Ignored = [new Finding { Id = "F15.gpuDriverAge", Kind = FindingKind.Finding, Status = FindingStatus.Problem, Impact = 2 }],
@@ -59,6 +65,10 @@ internal static class ReportSamples
             RepairTitle = (fix, _) => fix == "Explorer" ? "Restart Explorer" : null,
         };
     }
+
+    /// <summary>A startup entry turned off, as the Startup page builds that change: its id, its subject and its target hold the entry's name.</summary>
+    public static readonly Tweaks.TweakDefinition HelperTool = Startup.StartupTweaks.Set(
+        new Startup.StartupEntry(Startup.StartupKind.RunKey, "Helper Tool", "helper.exe", null, @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", Hive.User, true, "run:helper tool") { Target = "Run" }, enabled: false)!;
 
     public static DateTimeOffset At(int daysAgo) => new(Now.AddDays(-daysAgo));
 

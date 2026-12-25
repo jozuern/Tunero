@@ -2,11 +2,13 @@
 
 ## Summary
 ::: variant resets
+::: status Problem,Info
 ::: if one
 The graphics card or its driver failed once in the last 30 days. Typically the picture freezes or goes black for a moment.
 :::
 ::: ifnot one
 Faults of the graphics card or its driver in the last 30 days: {{count}}. Typically the picture freezes or goes black for a moment.
+:::
 :::
 :::
 ::: variant driverErrors

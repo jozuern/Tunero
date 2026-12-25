@@ -134,7 +134,7 @@
                                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                                 <StackPanel>
                                     <DockPanel>
-                                        <ui:Button DockPanel.Dock="Right" Content="{Binding Network.Connection.ButtonText}" MinWidth="96" VerticalAlignment="Top" Command="{Binding Network.Connection.ToggleCommand}" />
+                                        <ui:Button x:Name="CheckConnection" DockPanel.Dock="Right" Content="{Binding Network.Connection.ButtonText}" MinWidth="96" VerticalAlignment="Top" Command="{Binding Network.Connection.ToggleCommand}" />
                                         <StackPanel>
                                             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Net_Check}" />
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Net_CheckHint}" Margin="0,4,16,0" />
@@ -146,7 +146,8 @@
                                     <ui:TextBlock FontTypography="Body" Text="{Binding Network.Connection.Advice}" TextWrapping="Wrap" Margin="0,4,0,0"
                                                   Visibility="{Binding Network.Connection.Advice, Converter={StaticResource NullToVisibility}}" />
                                     <WrapPanel Margin="0,12,0,0" Visibility="{Binding Network.Connection.Rows.Count, Converter={StaticResource CountToVisibility}}">
-                                        <ui:Button Content="{Binding Network.Connection.NextText}" Appearance="Primary" Margin="0,0,8,0" Command="{Binding Network.Connection.NextCommand}"
+                                        <ui:Button x:Name="ConnectionStep" Content="{Binding Network.Connection.NextText}" Appearance="Primary" Margin="0,0,8,0" Command="{Binding Network.Connection.NextCommand}"
+                                                   Click="ConnectionStep_Click"
                                                    IsEnabled="{Binding Tools.IsWorking, Converter={StaticResource InverseBool}}"
                                                    Visibility="{Binding Network.Connection.NextText, Converter={StaticResource NullToVisibility}}" />
                                         <ui:Button Content="{l:Tr Bench_Copy}" Command="{Binding Network.Connection.CopyCommand}" />

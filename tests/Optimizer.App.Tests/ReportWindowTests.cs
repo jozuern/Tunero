@@ -9,6 +9,7 @@ using Optimizer.App.ViewModels;
 using Optimizer.App.Views;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Hardware;
+using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Measure;
 using Optimizer.Core.Platform;
@@ -98,53 +99,129 @@ public sealed class ReportWindowTests : IDisposable
         Assert.Contains("A 60.0, B 61.0", window.App.Dialogs.Reports[1].PictureText, StringComparison.Ordinal);
     });
 
+    /// <summary>
+    /// Only its picture: the other forms list programs too, so from the benchmark as from everywhere they name none until the
+    /// user ticks the box.
+    /// </summary>
+    [Fact]
+    public void FromTheBenchmarkTheOtherFormsNameNoProgram() => SingleThread.Run(async () =>
+    {
+        var input = Input with { History = [new ProgramUninstalledRecord { Time = new DateTimeOffset(Input.Now.AddDays(-1)), Name = "Some Program" }] };
+        ReportViewModel FromBenchmark() => new(input, new ProblemInput(), ReportForm.Picture, new FakeDialogs(), pictureNamesItsGame: true);
+        async Task ChooseAsync(ReportViewModel w, ReportForm form)
+        {
+            w.Form = w.Forms.First(f => f.Form == form);
+            await w.Built;
+        }
+        var window = FromBenchmark();
+        await window.Built;
+        Assert.True(window.ProgramNames);
+        Assert.Contains("Example Game", window.PictureText, StringComparison.Ordinal);
+        foreach (var form in new[] { ReportForm.Short, ReportForm.WebPage, ReportForm.Markdown })
+        {
+            await ChooseAsync(window, form);
+            Assert.False(window.ProgramNames);
+            Assert.DoesNotContain("Some Program", window.Text, StringComparison.Ordinal);
+            Assert.DoesNotContain("Example Game", window.Text, StringComparison.Ordinal);
+        }
+        Assert.DoesNotContain("Some Program", Encoding.UTF8.GetString(await window.FileContentAsync()), StringComparison.Ordinal);
+        await ChooseAsync(window, ReportForm.Picture);
+        Assert.Contains("Example Game", window.PictureText, StringComparison.Ordinal);
+
+        // The user's own choice stays, whichever it is.
+        window.ProgramNames = false;
+        await ChooseAsync(window, ReportForm.Markdown);
+        await ChooseAsync(window, ReportForm.Picture);
+        Assert.DoesNotContain("Example Game", window.PictureText, StringComparison.Ordinal);
+        window.ProgramNames = true;
+        await ChooseAsync(window, ReportForm.Markdown);
+        Assert.True(window.ProgramNames);
+        Assert.Contains("Some Program", window.Text, StringComparison.Ordinal);
+    });
+
+    /// <summary>
+    /// The content is put together beside the window's thread, whatever asks for it, and the last choice wins: a copy made right
+    /// after the box was cleared has no names in it.
+    /// </summary>
+    [Fact]
+    public void TheWindowStaysFreeWhileTheContentIsMade() => SingleThread.Run(async () =>
+    {
+        var (here, builds, copied) = (Environment.CurrentManagedThreadId, 0, new List<string>());
+        var input = Input with
+        {
+            CanFix = _ =>
+            {
+                Assert.NotEqual(here, Environment.CurrentManagedThreadId);
+                Interlocked.Increment(ref builds);
+                return false;
+            },
+        };
+        var window = new ReportViewModel(input, new ProblemInput(), ReportForm.Short, new FakeDialogs()) { CopyText = t => { copied.Add(t); return true; }, Say = _ => { } };
+        await window.Built;
+        Assert.True(builds > 0);
+        window.ProgramNames = true;
+        window.English = true;
+        window.ProgramNames = false;
+        await window.CopyCommand.ExecuteAsync(null);
+        Assert.DoesNotContain("Example Game", Assert.Single(copied), StringComparison.Ordinal);
+        Assert.Equal(copied[0], window.Text.ReplaceLineEndings("\r\n"));
+        window.Form = window.Forms.First(f => f.Form == ReportForm.WebPage);
+        var before = builds;
+        Assert.StartsWith("<!DOCTYPE html>", Encoding.UTF8.GetString(await window.FileContentAsync()), StringComparison.Ordinal);
+        Assert.True(builds > before);
+    });
+
     /// <summary>The log on the clipboard has no folder and no name in it, like the problem report; the file on the PC keeps both.</summary>
     [Fact]
-    public void TheCopiedLogLeavesNamesOut() => SingleThread.Run(() =>
+    public void TheCopiedLogLeavesNamesOut() => SingleThread.Run(async () =>
     {
         using var window = new WindowFixture();
         var (user, file) = ("Erika Mustermann", Path.Combine(window.App.ProfileFolder, "Documents", "letter.txt"));
         Log.Warn("probe", $"could not read {file} of {user}");
-        window.Vm.CopyLogCommand.Execute(null);
+        await window.Vm.CopyLogCommand.ExecuteAsync(null);
         var copied = Assert.Single(window.Copied);
         Assert.Contains("probe: could not read", copied, StringComparison.Ordinal);
         Assert.DoesNotContain(user, copied, StringComparison.Ordinal);
         Assert.DoesNotContain("letter.txt", copied, StringComparison.Ordinal);
         Assert.DoesNotContain(window.App.ProfileFolder, copied, StringComparison.OrdinalIgnoreCase);
-        return Task.CompletedTask;
     });
 
     // ---------------- The window ----------------
 
     [Fact]
-    public void TheTextFollowsTheFormAndTheNames()
+    public async Task TheTextFollowsTheFormAndTheNames()
     {
         var window = Window(ReportForm.Short, new FakeDialogs());
-        var text = window.Text;
-        Assert.DoesNotContain("Example Game", text, StringComparison.Ordinal);
+        await window.Built;
+        Assert.NotEqual("", window.Text);
+        Assert.DoesNotContain("Example Game", window.Text, StringComparison.Ordinal);
         window.ProgramNames = true;
+        await window.Built;
         Assert.Contains("Example Game", window.Text, StringComparison.Ordinal);
         window.Form = window.Forms.First(f => f.Form == ReportForm.Markdown);
+        await window.Built;
         Assert.StartsWith("# ", window.Text, StringComparison.Ordinal);
         Assert.True(window.IsText && window.CanCopy && window.SaveIsMain);
         window.Form = window.Forms.First(f => f.Form == ReportForm.WebPage);
         Assert.True(window.IsWebPage && !window.IsText && !window.CanCopy);
         // The file is the web page; the window shows its words.
-        Assert.StartsWith("<!DOCTYPE html>", Encoding.UTF8.GetString(window.FileContent()), StringComparison.Ordinal);
+        Assert.StartsWith("<!DOCTYPE html>", Encoding.UTF8.GetString(await window.FileContentAsync()), StringComparison.Ordinal);
     }
 
     /// <summary>For an English forum from a German window: the whole text, not only its headings.</summary>
     [Fact]
-    public void AGermanWindowCanWriteTheReportInEnglish()
+    public async Task AGermanWindowCanWriteTheReportInEnglish()
     {
         var before = Loc.Instance.Language;
         try
         {
             Loc.Instance.SetLanguage("de");
             var window = Window(ReportForm.Markdown, new FakeDialogs());
+            await window.Built;
             Assert.True(window.OffersEnglish);
             Assert.Contains("Bericht für diesen PC", window.Text, StringComparison.Ordinal);
             window.English = true;
+            await window.Built;
             Assert.Contains("Report for this PC", window.Text, StringComparison.Ordinal);
             Assert.DoesNotContain("Bericht", window.Text, StringComparison.Ordinal);
             Assert.Equal("Ergebnis teilen", window.Title);
@@ -157,11 +234,11 @@ public sealed class ReportWindowTests : IDisposable
     }
 
     [Fact]
-    public void CopySaysWhetherItWorked()
+    public async Task CopySaysWhetherItWorked()
     {
         var (copied, said) = (new List<string>(), new List<string?>());
         var window = Window(ReportForm.Short, new FakeDialogs(), copied, said);
-        window.CopyCommand.Execute(null);
+        await window.CopyCommand.ExecuteAsync(null);
         Assert.Equal(window.Text.ReplaceLineEndings("\r\n"), Assert.Single(copied));
         Assert.Equal((InfoBarSeverity.Success, Loc.Instance["Report_Copied"]), (window.StatusSeverity, window.Status));
         Assert.Equal([window.Status], said);
@@ -170,7 +247,7 @@ public sealed class ReportWindowTests : IDisposable
         Assert.False(window.HasStatus);
 
         window = Window(ReportForm.Short, new FakeDialogs());
-        window.CopyCommand.Execute(null);
+        await window.CopyCommand.ExecuteAsync(null);
         Assert.Equal((InfoBarSeverity.Warning, Loc.Instance["Log_CopyFailed"]), (window.StatusSeverity, window.Status));
     }
 
@@ -190,7 +267,7 @@ public sealed class ReportWindowTests : IDisposable
         Assert.EndsWith("-2026-12-25" + extension, name, StringComparison.Ordinal);
         Assert.DoesNotContain(Environment.MachineName, name, StringComparison.OrdinalIgnoreCase);
         Assert.Equal([chosen], Directory.GetFiles(_folder));
-        Assert.Equal(window.FileContent(), await File.ReadAllBytesAsync(chosen));
+        Assert.Equal(await window.FileContentAsync(), await File.ReadAllBytesAsync(chosen));
         if (form != ReportForm.WebPage) Assert.Equal(window.Text, (await File.ReadAllTextAsync(chosen)).ReplaceLineEndings("\n"));
         Assert.Equal((InfoBarSeverity.Success, Loc.Instance.Format("Report_Saved", "chosen" + extension)), (window.StatusSeverity, window.Status));
     }
@@ -213,7 +290,8 @@ public sealed class ReportWindowTests : IDisposable
     public void ThePictureIsAPngOfItsSize() => InWindowThread(() =>
     {
         var window = Window(ReportForm.Picture, new FakeDialogs());
-        var bytes = window.FileContent();
+        window.Built.Wait();
+        var bytes = window.FileContentAsync().Result;
         using var stream = new MemoryStream(bytes);
         var picture = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
         Assert.IsType<PngBitmapDecoder>(picture);

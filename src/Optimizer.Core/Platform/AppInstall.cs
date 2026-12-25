@@ -207,10 +207,10 @@ public static class AppInstall
             if (File.Exists(exe))
             {
                 if (File.Exists(previous)) SafeDelete.DeleteFile(previous);
-                File.Move(exe, previous);
+                DurableFile.Move(exe, previous);
                 replaced = true;
             }
-            File.Move(copy, exe);
+            DurableFile.Move(copy, exe);
             placed = true;
 
             step = InstallStep.Entry;
@@ -233,7 +233,7 @@ public static class AppInstall
                 TryDelete(exe);
                 try
                 {
-                    File.Move(previous, exe);
+                    DurableFile.Move(previous, exe);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {

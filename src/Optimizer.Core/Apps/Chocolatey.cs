@@ -40,7 +40,7 @@ public static class Chocolatey
 
     /// <summary>One package from the update list.</summary>
     public static string UpgradeArguments(string id) =>
-        IsSafeId(id) && !IsTunero(id) ? $"upgrade {id} --yes --no-progress {IgnoreHttpCache}" : throw new ArgumentException($"invalid Chocolatey id {id}");
+        IsSafeId(id) && !IsTunero(id) ? $"upgrade {id} --yes --no-progress {IgnoreHttpCache}" : throw new ArgumentException($"invalid Chocolatey id \"{id}\"");
 
     /// <summary>
     /// Whether choco.exe's product version has <see cref="IgnoreHttpCache"/>: 2.1.0 or newer. A pre-release of 2.1.0 counts

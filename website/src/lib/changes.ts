@@ -133,7 +133,7 @@ export const registryKeys = (tweak: CatalogTweak): string[] => [
 ];
 
 /** What Undo does with a tweak, in the app's words (TweakItemViewModel.Document has the same order). */
-export function undoTexts(tweak: CatalogTweak, lang: Lang): string[] {
+export function undoTexts(tweak: Pick<CatalogTweak, 'id' | 'actions' | 'reversibility' | 'restart' | 'signOut' | 'bootCritical' | 'preview'>, lang: Lang): string[] {
   const words = labels(lang);
   const keys = [
     tweak.reversibility === 'reinstall' ? 'undo.reinstall' : tweak.reversibility === 'permanent' ? 'undo.permanent' : 'undo.reversible',

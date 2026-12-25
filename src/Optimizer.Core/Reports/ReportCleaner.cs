@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Optimizer.Core.Hardware;
 using Optimizer.Core.Platform;
+using Optimizer.Core.Tweaks;
 
 namespace Optimizer.Core.Reports;
 
@@ -15,22 +16,35 @@ public sealed partial class ReportCleaner
     /// <summary>What stands in a log line in place of what was taken out.</summary>
     public const string Path = "<path>", Id = "<id>", Address = "<address>", Name = "<name>";
 
-    private readonly IReadOnlyList<Regex> _names;
+    private readonly Regex? _names, _inErrors;
 
     /// <param name="names">Names of the user and the PC, in any spelling Windows gives ("PC\anna"); one under three letters is left alone.</param>
-    public ReportCleaner(IEnumerable<string?> names) =>
-        _names = [.. names.OfType<string>().SelectMany(n => n.Split('\\', '@')).Select(n => n.Trim()).Where(n => n.Length >= 3)
-            .Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(n => n.Length).Select(WholeWord)];
+    /// <param name="inErrors">Names of other things on this PC, which only an error text can hold (<see cref="CleanError"/>); an ordinary word among them stays.</param>
+    public ReportCleaner(IEnumerable<string?> names, IEnumerable<string?>? inErrors = null)
+    {
+        _names = AnyOf(Words(names));
+        _inErrors = AnyOf(Words(inErrors ?? []).Where(n => !CatalogWords.Value.Contains(n)));
+    }
+
+    private static IEnumerable<string> Words(IEnumerable<string?> names) =>
+        names.OfType<string>().SelectMany(n => n.Split('\\', '@')).Select(n => n.Trim()).Where(n => n.Length >= 3);
+
+    /// <summary>
+    /// The words of the catalog's own targets ("Windows", "System", "Control"). As the label of a drive or the title of a game
+    /// they say nothing about the user, and without them an error does not say what it is about.
+    /// </summary>
+    private static readonly Lazy<HashSet<string>> CatalogWords = new(() =>
+        new HashSet<string>(TweakCatalog.Current.Tweaks.SelectMany(t => t.Actions).SelectMany(a => NoLetter().Split(a.TargetKey)), StringComparer.OrdinalIgnoreCase));
 
     /// <summary>The names the scan read (the account Tunero runs as and the one signed in) and those the caller knows.</summary>
     public static ReportCleaner For(HardwareProfile? profile, IEnumerable<string?> names) =>
         new([.. names, profile?.Elevation?.ProcessUser, profile?.Elevation?.SessionUser]);
 
-    /// <summary>For a log, whose messages can also name a network, a drive, a power plan or a game: those names too.</summary>
+    /// <summary>For a log, whose error texts can also name a network, a drive, a power plan or a game: there those names go too.</summary>
     public static ReportCleaner ForLog(HardwareProfile? profile, IEnumerable<string?> names) =>
-        For(profile,
+        new([.. names, profile?.Elevation?.ProcessUser, profile?.Elevation?.SessionUser],
         [
-            .. names, profile?.Power?.ActiveSchemeName,
+            profile?.Power?.ActiveSchemeName,
             .. profile?.Extras?.Wifi.Select(w => w.Ssid) ?? [],
             .. profile?.Storage?.Volumes.Select(v => v.Label) ?? [],
             .. profile?.Network?.Select(n => n.Name) ?? [],
@@ -43,10 +57,9 @@ public sealed partial class ReportCleaner
         [Environment.UserName, Environment.MachineName, Environment.UserDomainName, profileFolder is null ? null : System.IO.Path.GetFileName(profileFolder.TrimEnd('\\'))];
 
     /// <param name="leftOut">What to put in the place of each find ("(left out)"); null: a word that says what it was, for a log.</param>
-    /// <param name="version">The field holds a version: a value that is only numbers and dots is one, not a network address (one of a home network aside).</param>
+    /// <param name="version">The field holds a version: four numbers with dots are one, not a network address (one of a home network aside).</param>
     public string Clean(string text, string? leftOut = null, bool version = false)
     {
-        if (version && DottedNumber().IsMatch(text) && !HomeNetwork().IsMatch(text)) return text;
         text = Mail().Replace(text, leftOut ?? Address);
         text = DevicePath().Replace(text, leftOut ?? Id);
         text = SharePath().Replace(text, leftOut ?? Path);
@@ -55,23 +68,37 @@ public sealed partial class ReportCleaner
         text = Guid().Replace(text, leftOut ?? Id);
         text = Mac().Replace(text, leftOut ?? Address);
         text = Ipv6().Replace(text, leftOut ?? Address);
-        text = Ipv4().Replace(text, leftOut ?? Address);
-        foreach (var name in _names) text = name.Replace(text, leftOut ?? Name);
-        return text;
+        text = Ipv4().Replace(text, m => version && !HomeNetwork().IsMatch(m.Value) ? m.Value : leftOut ?? Address);
+        return _names?.Replace(text, _ => leftOut ?? Name) ?? text;
     }
 
     /// <summary>
     /// An error message as Windows or .NET wrote it, for a log: what stands in quotation marks is a name of something on this
     /// PC (a file, a service, a key), so it goes as well.
     /// </summary>
-    public string CleanError(string message) => Clean(Quoted().Replace(message, m => m.Value[0] + Name + m.Value[^1]));
+    public string CleanError(string message)
+    {
+        var text = Clean(Unquoted().Replace(Quoted().Replace(message, m => m.Value[0] + Name + m.Value[^1]), Name));
+        // After the paths: a name replaced inside one would leave the rest of it behind.
+        return _inErrors?.Replace(text, Name) ?? text;
+    }
 
-    /// <summary>The name, ignoring case, with no letter or digit right before or after it: "Tim" leaves "Timeout" readable.</summary>
-    private static Regex WholeWord(string name) =>
-        new(@"(?<![\p{L}\p{N}])" + Regex.Escape(name) + @"(?![\p{L}\p{N}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    /// <summary>One of the names, ignoring case, with no letter or digit right before or after it: "Tim" leaves "Timeout" readable. The longest first.</summary>
+    private static Regex? AnyOf(IEnumerable<string> names)
+    {
+        var any = string.Join('|', names.Distinct(StringComparer.OrdinalIgnoreCase).OrderByDescending(n => n.Length).Select(Regex.Escape));
+        return any.Length == 0 ? null : new(@"(?<![\p{L}\p{N}])(?:" + any + @")(?![\p{L}\p{N}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    }
 
-    [GeneratedRegex(@"^\d+(\.\d+)+$")]
-    private static partial Regex DottedNumber();
+    [GeneratedRegex(@"[^\p{L}]+")]
+    private static partial Regex NoLetter();
+
+    // Until 1.8.58 Tunero's own errors named a service, a program or a target without quotation marks, and logs and histories
+    // keep them. The name ends where the words after it begin, or with the line.
+    [GeneratedRegex(@"(?<=\b(?:Cannot open service|Cannot change start type of|Cannot change the delayed start of|invalid (?:program name|process name|winget id|Chocolatey id|capability name|feature name|search)) )(?![""'<])[^\r\n]+"
+        + @"|(?<=\bRegSetValueEx )(?![""'<])[^\r\n]+(?= failed)|(?<=\bCannot open )HK[^\r\n]+(?= for writing)|(?<=\bThe task )(?![""'<])[^\r\n]+(?= runs with a stored password)|(?<=\(rollback failed for )[^\r\n]+(?=; the backup )"
+        + @"|^(?![""'<])[^\r\n]+(?= could not be read \(| did not take the value| is not in a Startup folder|: the saved key is unreadable|: a root-level key is|: the stored change cannot|: the app only registers|: another network adapter uses)")]
+    private static partial Regex Unquoted();
 
     [GeneratedRegex(@"^(192\.168|169\.254)\.\d{1,3}\.\d{1,3}$")]
     private static partial Regex HomeNetwork();

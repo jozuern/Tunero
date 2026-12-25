@@ -189,13 +189,13 @@ public sealed class StartupFileDeleteAction : TweakAction
 
     public override void Apply(ActionContext c)
     {
-        if (!IsStartupFile(Path)) throw new InvalidOperationException($"{Path} is not in a Startup folder");
+        if (!IsStartupFile(Path)) throw new InvalidOperationException($"\"{Path}\" is not in a Startup folder");
         SafeDelete.DeleteFile(Path);
     }
 
     public override void Restore(ActionContext c, StoredValue original)
     {
-        if (!IsStartupFile(Path)) throw new InvalidOperationException($"{Path} is not in a Startup folder");
+        if (!IsStartupFile(Path)) throw new InvalidOperationException($"\"{Path}\" is not in a Startup folder");
         if (original is not { Existed: true, Data: { } data })
         {
             if (File.Exists(Path)) SafeDelete.DeleteFile(Path);

@@ -2,25 +2,35 @@
 
 ## Summary
 ::: variant off
+::: status Problem
 {{gpu}} supports Resizable BAR, but it is off. Turn on Above 4G Decoding and Resizable BAR in the BIOS.
+:::
 :::
 ::: variant laptop
 Resizable BAR is off for {{gpu}}. In laptops, support depends on the model and comes with the maker's firmware; there is no setting to change.
 :::
 ::: variant active
+::: status Ok
 Resizable BAR is active for {{gpu}}: the processor can access all of the video memory at once.
 :::
+:::
 ::: variant unsupported
+::: status Unsupported
 {{gpu}} does not support Resizable BAR. Nothing to change. No BIOS setting can add it.
+:::
 :::
 ::: variant platform
 Resizable BAR is off for {{gpu}}. This processor is older than the platforms NVIDIA and AMD name for it (Intel Core 10th generation, Ryzen 3000) or not known.
 :::
 ::: variant unknownGpu
+::: status Unknown
 We do not know {{gpu}} yet, so we cannot say whether it supports Resizable BAR. The maker's data sheet says it.
 :::
+:::
 ::: variant unknownState
+::: status Unknown
 {{gpu}} supports Resizable BAR, but Windows does not tell us whether it is on. The NVIDIA Control Panel, if it is installed, shows it under System Information.
+:::
 :::
 ::: variant default
 We could not check whether Resizable BAR is on.

@@ -546,7 +546,7 @@ public sealed class ChangeRunner(AppServices services, IDialogs dialogs, Func<Fa
     /// </summary>
     internal static string UndoAllIncompleteText(UndoAllOutcome outcome) => Loc.Instance.Format("Result_UndoAllIncomplete", outcome.Undone,
         string.Join("; ", outcome.Results.Where(r => !r.Result.Success)
-            .Select(r => r.Result.Errors.FirstOrDefault() is { Length: > 0 } why ? $"{TitleOf(r.Tweak, Loc.Instance.Language)} ({why.TrimEnd('.')})" : TitleOf(r.Tweak, Loc.Instance.Language))));
+            .Select(r => r.Result.Errors.FirstOrDefault()?.ToString() is { Length: > 0 } why ? $"{TitleOf(r.Tweak, Loc.Instance.Language)} ({why.TrimEnd('.')})" : TitleOf(r.Tweak, Loc.Instance.Language))));
 
     /// <summary>
     /// Undo all asks with the list the other undos show, the changes by name and every value that goes back: it said only

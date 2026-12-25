@@ -244,7 +244,7 @@ public sealed class NicPropertyAction : TweakAction
     {
         var map = original.Data is null ? null : Parse(original.Data);
         if (map is null) return;
-        if (!IsSameAdapter(c)) throw new InvalidOperationException($"{Adapter?.Description}: another network adapter uses its settings key now; nothing was restored");
+        if (!IsSameAdapter(c)) throw new InvalidOperationException($"\"{Adapter?.Description}\": another network adapter uses its settings key now; nothing was restored");
         foreach (var (key, value) in map)
         {
             if (value is null) RegistryValue.Delete(c.Registry, Hive.Machine, Adapter!.ClassKey, key);

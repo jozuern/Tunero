@@ -101,13 +101,13 @@ public sealed class SystemServiceManager : IServiceManager
         try
         {
             var svc = NativeWrite.OpenService(scm, name, NativeWrite.ServiceChangeConfig | NativeWrite.ServiceQueryConfig);
-            if (svc == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastPInvokeError(), $"Cannot open service {name}");
+            if (svc == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastPInvokeError(), $"Cannot open service \"{name}\"");
             try
             {
                 var type = start == ServiceStart.AutomaticDelayed ? 2u : (uint)start;
                 // ChangeServiceConfig sets the start type; protected services (e.g. WaaSMedicSvc) return access denied.
                 if (!NativeWrite.ChangeServiceConfig(svc, NativeWrite.ServiceNoChange, type, NativeWrite.ServiceNoChange, null, null, IntPtr.Zero, null, null, null, null))
-                    throw new Win32Exception(Marshal.GetLastPInvokeError(), $"Cannot change start type of {name}");
+                    throw new Win32Exception(Marshal.GetLastPInvokeError(), $"Cannot change start type of \"{name}\"");
                 // The delayed flag only when it changes: writing "not delayed" where the value never existed would leave a
                 // DelayedAutostart=0 behind after an undo.
                 var delayedNow = Reg.HklmInt($@"SYSTEM\CurrentControlSet\Services\{name}", "DelayedAutostart") == 1;
@@ -115,7 +115,7 @@ public sealed class SystemServiceManager : IServiceManager
                 {
                     var info = new NativeWrite.SERVICE_DELAYED_AUTO_START_INFO { fDelayedAutostart = start == ServiceStart.AutomaticDelayed ? 1 : 0 };
                     if (!NativeWrite.ChangeServiceConfig2(svc, NativeWrite.ServiceConfigDelayedAutoStartInfo, ref info))
-                        throw new Win32Exception(Marshal.GetLastPInvokeError(), $"Cannot change the delayed start of {name}");
+                        throw new Win32Exception(Marshal.GetLastPInvokeError(), $"Cannot change the delayed start of \"{name}\"");
                 }
             }
             finally
@@ -489,7 +489,7 @@ public sealed class SystemTaskScheduler : ITaskScheduler
     public void Register(string path, string xml)
     {
         if (Startup.ScheduledTaskXml.Principal(xml) is not var (logonType, user))
-            throw new InvalidOperationException($"The task {path} runs with a stored password; it cannot be registered again without it.");
+            throw new InvalidOperationException($"The task \"{path}\" runs with a stored password; it cannot be registered again without it.");
         var service = Connect();
         var i = path.LastIndexOf('\\');
         var folderPath = i <= 0 ? "\\" : path[..i];

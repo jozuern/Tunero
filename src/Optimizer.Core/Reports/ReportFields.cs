@@ -14,7 +14,7 @@ internal enum FieldRule
     /// <summary>A number, a date, a state or the name of a part: shown, after <see cref="ReportCleaner"/>.</summary>
     Shown,
 
-    /// <summary>As <see cref="Shown"/>; a value of only numbers and dots is a version and no network address.</summary>
+    /// <summary>As <see cref="Shown"/>; four numbers with dots in it are a version and no network address.</summary>
     Version,
 
     /// <summary>A folder or a drive with its name: only the drive letter.</summary>
@@ -42,13 +42,13 @@ internal static class ReportFields
         (FieldRule.Shown, """
             display resolution currentRefresh maxOfferedRefresh maxOfferedAnyResolution connectedTo edidMaxRefresh edidMinRefresh nativeResolution nativeOffered
             nativeListed colorFormat discreteGpu displayAdapter gpu integratedGpu gpusDetected internalPanel externalOnDgpu connection vrrPossible gsyncEnabled
-            gsyncMode dlssModel driverDate driverAgeDays gpuDriverInstalled listDate rebarSupported largestBar vram uefi systemDiskStyle cardMaxLink currentLink
+            gsyncMode dlssModel driverDate driverAgeDays listDate rebarSupported largestBar vram uefi systemDiskStyle cardMaxLink currentLink
             slotMaxLink linkUnderLoad onCardSwitchHops ssdMaxLink cpu microcodeBios microcodeCurrent microcodeRequired l3Domains maxProcessorState boostMode
             powerPersonality powerMode energySaver acPower coreParkingMinCores ramModule ramRated ramConfigured ramModuleCount ramSlot ramTotal ramUsable
             ramSweetSpotLow ramSweetSpotHigh hypervisor virtualizationFirmware unexpectedCount lastUnexpected stopCode sinceOwnChanges fatalErrors correctedErrors
             pcieErrors fatalPcieErrors gpuResets lastGpuReset gpuDriverErrors lastGpuDriverError blackScreenReports driveDefects driveRetries driveResets
             lastDriveReset driverPolicyStage restartForUpdates restartForServicing freeSpace moreGames moreEntries disk smr trim secureBoot tpm tpmReady
-            tpmManufacturer vbs hvci mbec iommu antiCheats pawnIo leftoverValue lastCumulative lastUpdateSearch updatesPausedUntil exclusionsOther
+            tpmManufacturer vbs hvci mbec iommu antiCheats leftoverValue lastCumulative lastUpdateSearch updatesPausedUntil exclusionsOther
             recoveryEnvironment systemProtection driveCopies newestDriveCopy startsWithWindows programConfirmed adapter adapterMaxSpeed linkSpeed speedDuplex
             wifiBand wifiBandsVisible biosDate biosAgeDays board kek2023 windowsUefiCa2023 microsoftUefiCa2023 optionRomCa2023 servicingStatus nvFrameRateLimit
             nvPowerMode nvVSync overlayRunning gameMode gameBar startupCount measuredAt samples cpuBusyShare cpuLimitedShare cpuLowestLimit cpuMaxTemp
@@ -60,7 +60,7 @@ internal static class ReportFields
             required.uefi required.secureBoot required.tpm2 required.hvci required.iommu required.vbs
             sometimes.uefi sometimes.secureBoot sometimes.tpm2 sometimes.hvci sometimes.iommu sometimes.vbs
             """),
-        (FieldRule.Version, "gpuDriver driverVersion fixedVersion nvidiaDriver bios agesa chipsetPackage dttDriver diskFirmware"),
+        (FieldRule.Version, "gpuDriver gpuDriverInstalled driverVersion fixedVersion nvidiaDriver bios agesa chipsetPackage dttDriver diskFirmware pawnIo"),
         (FieldRule.Drive, "volume library recordingFolder fileSystemDamage"),
         (FieldRule.Program, "gameOnDisk gameWithoutPreference startupProgram backgroundProcess remoteProgram installedBefore driverBlocked driverVulnerable driverBlockedLater"),
         // The names of a power plan, a network and a connected device are the user's own words ("Anna's headphones"), and
@@ -73,14 +73,14 @@ internal static class ReportFields
     /// <summary>The values of the pages. One that is not shown gets neutral words ("report.hidden.*"), so its sentence still reads.</summary>
     internal static readonly IReadOnlyDictionary<string, FieldRule> Params = Table(
         (FieldRule.Shown, """
-            gpu dgpu disk display displays externalOnDgpu min max count configured rated target cap capTarget capPerGame antiCheats overlays usable link installed
+            gpu dgpu disk display displays externalOnDgpu min max count configured rated cap capTarget capPerGame antiCheats overlays usable link installed
             adapter vram speed missing until optional unread native nativeOffered nativeListed low high drivers current cpu stopCode part offered menuPath listDate
             homeLimit health gsyncRefresh gen lanes loadGen memory total temperature minutesWarm minutesHot sinceDriver changesDay refresh profileName gpuLimit
             fourDimmMts edidMax device days biosDate biosKey board laptopApp tool driveTool flashTool faultSources
             short_en short_de faults_en faults_de steps_en steps_de meaning_en meaning_de
             menuIommu menuUpdate menuCsm menuSecureBoot menuTpm menuVirtualization
             """),
-        (FieldRule.Version, "version firmware fixed pawnIo"),
+        (FieldRule.Version, "version firmware fixed target pawnIo"),
         (FieldRule.Drive, "volume library recordings"),
         (FieldRule.Program, "names games P.remoteTools:tool"),
         (FieldRule.Link, "supportUrl vendorUrl driverUrl toolUrl driveToolUrl download"),
@@ -172,7 +172,8 @@ internal sealed partial class ReportGate
     /// <summary>A program's or game's name when the user allowed them, else null.</summary>
     public string? Program(string? name)
     {
-        if (_programNames) return Text(name);
+        // Many names end with the program's version.
+        if (_programNames) return Text(name, version: true);
         _somethingLeftOut = true;
         return null;
     }
@@ -205,7 +206,7 @@ internal sealed partial class ReportGate
         FieldRule.Shown => Text(value),
         FieldRule.Version => Text(value, version: true),
         FieldRule.Drive => Drives(value),
-        FieldRule.Program when _programNames => Text(value),
+        FieldRule.Program when _programNames => Text(value, version: true),
         FieldRule.Link => Link(value),
         _ => null,
     };

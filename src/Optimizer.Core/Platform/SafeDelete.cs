@@ -212,8 +212,9 @@ public static class SafeDelete
     /// <summary>
     /// Writes a file someone chose in a save dialog (an export), replacing one that is there, without following a link a
     /// program put at that name or in place of a folder above it after the dialog closed: the folder stays held
-    /// (<see cref="Pin"/>) while the old entry goes (a link itself, never its target) and the file is created new at the
-    /// checked path. On a network drive the server resolves links, not this PC, so the file is written directly there.
+    /// (<see cref="Pin"/>) while the file is written under a name of its own and then takes the place of the old entry (of a
+    /// link itself, never of its target). Written whole before the old file goes: a full drive or a stick pulled out costs
+    /// nobody the file that was there. On a network drive the server resolves links, not this PC, so paths are enough there.
     /// </summary>
     public static void WriteReplacing(string path, string text, bool byteOrderMark = false)
     {
@@ -222,19 +223,54 @@ public static class SafeDelete
     }
 
     /// <summary>The same for a file that is no text (a picture).</summary>
-    public static void WriteReplacing(string path, byte[] content)
+    public static void WriteReplacing(string path, byte[] content) => WriteReplacing(path, s => s.Write(content), OnNetwork(Path.GetFullPath(path)));
+
+    internal static void WriteReplacing(string path, Action<Stream> write, bool network)
     {
         var full = Path.GetFullPath(path);
-        if (OnNetwork(full))
+        var folder = Path.GetDirectoryName(full)!;
+        var partial = Path.Join(folder, $"tunero-{Guid.NewGuid():N}.tmp");
+        if (network)
         {
-            File.WriteAllBytes(full, content);
+            try
+            {
+                using (var direct = new FileStream(partial, FileMode.CreateNew, FileAccess.Write)) write(direct);
+                File.Move(partial, full, overwrite: true);
+            }
+            catch
+            {
+                try { File.Delete(partial); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Logging.Log.Warn("app", $"a half written file stays: {ex.Message}"); }
+                throw;
+            }
             return;
         }
-        var folder = Path.GetDirectoryName(full)!;
         using var pin = Pin(folder, allowRoot: true) ?? throw new LinkedFolderException(folder);
-        if (File.Exists(full) || Directory.Exists(full)) DeleteEntry(full);
-        using var stream = CreateNew(full);
-        stream.Write(content);
+        using var stream = CreateNew(partial);
+        var oldGone = false;
+        try
+        {
+            write(stream);
+            stream.Flush(flushToDisk: true);
+            try
+            {
+                SafeMove.Rename(stream.SafeFileHandle, pin.Leaf, Path.GetFileName(full));
+            }
+            catch (IOException)
+            {
+                // FAT32 and exFAT do not know this rename, a read-only file refuses it and a folder does too: the old entry goes
+                // first there, now that the new file is whole.
+                if (Path.Exists(full)) DeleteEntry(full);
+                oldGone = true;
+                SafeMove.Rename(stream.SafeFileHandle, pin.Leaf, Path.GetFileName(full), plain: true);
+            }
+        }
+        catch
+        {
+            // With the old file gone this one is the only copy: it stays under the name it has.
+            if (!oldGone) MarkForDeletion(stream.SafeFileHandle, clearReadOnly: false);
+            throw;
+        }
     }
 
     private static bool OnNetwork(string full) =>

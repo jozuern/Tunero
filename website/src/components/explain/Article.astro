@@ -30,6 +30,7 @@ const related = [...page.related, ...leftOutFor(id).map((x) => ({ href: leftOutP
       </ul>
     </nav>
     <h1>{page.title}</h1>
+    {page.kind === 'check' && <p class="hint reported">{copy.reported}</p>}
     <div class="text lead" set:html={page.summary.join('')} />
     {page.gaps && <p class="hint">{copy.gaps} <span class="gap">{copy.gapsExample}</span></p>}
 
@@ -70,7 +71,7 @@ const related = [...page.related, ...leftOutFor(id).map((x) => ({ href: leftOutP
             <p class="hint">{copy.changes.before} {copy.changes.guard}</p>
           </>
         ) : (
-          <p class="text">{copy.changes.depends}</p>
+          <p class="text">{page.dependsOnScan ? copy.changes.dependsOnScan : copy.changes.depends}</p>
         )}
       </section>
       <section id="undo" aria-labelledby="undo-title">
@@ -94,7 +95,7 @@ const related = [...page.related, ...leftOutFor(id).map((x) => ({ href: leftOutP
         <ul class="card outcomes">
           {page.outcomes.map((outcome) => (
             <li>
-              <p class="status">{outcome.status}{outcome.title && `: ${outcome.title}`}</p>
+              <h3 class="status">{outcome.status}{outcome.title && `: ${outcome.title}`}</h3>
               <div class="text" set:html={outcome.html.join('')} />
               {outcome.details.length > 0 && (
                 <details>

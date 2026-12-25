@@ -65,7 +65,7 @@ public sealed class InstalledProgramsListTests : IDisposable
     /// rows built later, and Installed programs lists them: both kept the state from before the install until Refresh.
     /// </summary>
     [Fact]
-    public async Task AppsInstalledElsewhereShowAsInstalled()
+    public void AppsInstalledElsewhereShowAsInstalled() => SingleThread.Run(async () =>
     {
         var page = await Page(_fx, "Contoso Tool");
         var apps = new AppsViewModel(_fx.Host, _fx.Services, _fx.Dialogs, programsPage: page);
@@ -80,7 +80,7 @@ public sealed class InstalledProgramsListTests : IDisposable
         apps.ShowApps();
         Assert.True(apps.Apps.Single(r => r.App.Id == undetectable).Installed);
         Assert.True(apps.Apps.Single(r => r.App.Id == "Discord.Discord").Installed);
-    }
+    });
 
     /// <summary>
     /// The read of the programs that follows an install leaves "Installed" on an app it cannot find: the catalog has no

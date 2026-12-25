@@ -2,10 +2,14 @@
 
 ## Summary
 ::: variant single
+::: status Problem
 Only one memory module is installed, so the memory runs in single channel with half the bandwidth.
 :::
+:::
 ::: variant sameChannel
+::: status Problem
 All memory modules sit in the same channel, so the memory runs in single channel with half the bandwidth.
+:::
 :::
 ::: variant default
 ::: status Ok

@@ -16,6 +16,9 @@ internal sealed class FakeConnection : IConnectionProbe
     /// <summary>What does not answer: routers and DNS servers by address.</summary>
     public HashSet<string> Silent { get; } = [];
 
+    /// <summary>The router answers the ping although it is among the silent ones: only its DNS does not work.</summary>
+    public bool RouterAnswersPing { get; set; }
+
     /// <summary>The line behind the router is down: no public DNS server and no page answers.</summary>
     public bool LineDown { get; set; }
 
@@ -41,7 +44,7 @@ internal sealed class FakeConnection : IConnectionProbe
 
     public IReadOnlyList<ConnectionAdapter> Adapters() => Devices;
 
-    public Task<bool> ReachesAsync(IPAddress router, CancellationToken ct) => Ask($"ping {router}", !Silent.Contains(router.ToString()));
+    public Task<bool> ReachesAsync(IPAddress router, CancellationToken ct) => Ask($"ping {router}", RouterAnswersPing || !Silent.Contains(router.ToString()));
 
     public Task<bool> LooksUpAsync(string name, CancellationToken ct) =>
         Ask($"lookup {name}", WindowsFindsNames ?? Devices.Where(d => d.Connected).SelectMany(d => d.DnsServers).Any(Answers));

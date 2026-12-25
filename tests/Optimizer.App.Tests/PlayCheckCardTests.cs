@@ -84,8 +84,8 @@ public sealed class PlayCheckCardTests : IDisposable
         },
     };
 
-    /// <summary>How long a recording runs before it ends, in turns of the window.</summary>
-    private int _stepsAhead = 100;
+    /// <summary>The recorder is over before the window came to hear of the start.</summary>
+    private bool _failsAtOnce;
 
     private PlayCheckViewModel Card(BenchmarkViewModel? benchmark = null) =>
         new(_host, _dialogs, benchmark ?? Benchmark(), () => _events.Add("pause"), () => _events.Add("go on"), _opened.Add)
@@ -94,9 +94,10 @@ public sealed class PlayCheckCardTests : IDisposable
             Record = async (request, stop) =>
             {
                 _requests.Add(request);
+                var tones = Tones();
                 request.Started!();
                 // The countdown and the tone come first, as with the real delay.
-                for (var i = 0; i < _stepsAhead; i++) await Task.Yield();
+                if (!_failsAtOnce) await SingleThread.Until(() => Tones() > tones, "the tone that marks the start");
                 _recording.TrySetResult();
                 if (_untilStopped)
                 {
@@ -106,6 +107,8 @@ public sealed class PlayCheckCardTests : IDisposable
                 return _session();
             },
         };
+
+    private int Tones() => _events.Count(e => e == "tones: 1");
 
     private static string T(string key, params object?[] args) => Loc.Instance.Format(key, args);
 
@@ -250,7 +253,7 @@ public sealed class PlayCheckCardTests : IDisposable
         var benchmark = Benchmark();
         var card = Card(benchmark);
         benchmark.SelectedProcess = "game.exe";
-        _stepsAhead = 0;
+        _failsAtOnce = true;
         _session = () =>
         {
             // The window is busy until the start has been reported.

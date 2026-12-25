@@ -2,7 +2,9 @@
 
 ## Zusammenfassung
 ::: variant dttFound
+::: status Ok
 Der {{cpu}} unterstützt Intel APO, und der Treiber dafür ist wahrscheinlich installiert. APO kann Spiele von Intels Liste schneller machen. Du musst nichts tun.
+:::
 :::
 ::: variant dttNotFound
 Der {{cpu}} unterstützt Intel APO, das Spiele von Intels Liste schneller machen kann. Den nötigen Treiber haben wir nicht gefunden. Es gibt ihn beim Hersteller von Mainboard oder Laptop.

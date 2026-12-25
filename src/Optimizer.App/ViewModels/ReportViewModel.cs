@@ -28,12 +28,22 @@ public sealed partial class ReportViewModel : ObservableObject
     private readonly ProblemInput _problem;
     private readonly IDialogs _dialogs;
 
-    public ReportViewModel(ReportInput input, ProblemInput problem, ReportForm form, IDialogs dialogs, bool programNames = false)
+    /// <summary>The picture names its game although nobody ticked the box: true until the user uses the box.</summary>
+    private bool _pictureNamesItsGame;
+
+    private int _build;
+
+    /// <param name="pictureNamesItsGame">
+    /// Opened from a benchmark: its picture is about that game and names it (the picture has room for no other name). The other
+    /// forms list programs as well, so for them the box is off until the user ticks it.
+    /// </param>
+    public ReportViewModel(ReportInput input, ProblemInput problem, ReportForm form, IDialogs dialogs, bool pictureNamesItsGame = false)
     {
         _input = input;
         _problem = problem;
         _dialogs = dialogs;
-        _programNames = programNames;
+        _pictureNamesItsGame = pictureNamesItsGame;
+        _programNames = pictureNamesItsGame && form == ReportForm.Picture;
         Forms = [.. new[] { ReportForm.Short, ReportForm.WebPage, ReportForm.Markdown, ReportForm.Picture }.Select(f => new ReportFormChoice(f, Loc.Instance[$"Report_Form{f}"]))];
         _form = form == ReportForm.Problem ? new ReportFormChoice(form, "") : Forms.First(f => f.Form == form);
         Build();
@@ -99,35 +109,78 @@ public sealed partial class ReportViewModel : ObservableObject
 
     private string Language => English ? "en" : Loc.Instance.Language;
 
-    partial void OnFormChanged(ReportFormChoice value) => Build();
+    partial void OnFormChanged(ReportFormChoice value)
+    {
+        // The words of the form before are none of this one.
+        Text = "";
+        if (_pictureNamesItsGame && ProgramNames != IsPicture)
+        {
+#pragma warning disable MVVMTK0034 // Through the property it would count as the user's own choice and build twice.
+            _programNames = IsPicture;
+#pragma warning restore MVVMTK0034
+            OnPropertyChanged(nameof(ProgramNames));
+        }
+        Build();
+    }
+
     partial void OnEnglishChanged(bool value) => Build();
-    partial void OnProgramNamesChanged(bool value) => Build();
+
+    partial void OnProgramNamesChanged(bool value)
+    {
+        _pictureNamesItsGame = false;
+        Build();
+    }
 
     private ReportOptions Options => new(Language, ProgramNames);
+
+    /// <summary>
+    /// The content being put together, for whoever needs it whole. Never on the window's thread: every text goes through the
+    /// names of this PC, which takes a tenth of a second or more with hundreds of games and a long history.
+    /// </summary>
+    internal Task Built { get; private set; } = Task.CompletedTask;
 
     private void Build()
     {
         Status = null;
-        (_card, _picture) = (IsPicture ? ReportBuilder.Card(_input, Options) : null, null);
+        Built = BuildAsync();
+        Built.Forget("report");
+    }
+
+    private async Task BuildAsync()
+    {
+        var build = ++_build;
+        var (form, options) = (Form.Form, Options);
+        var (card, text) = await Task.Run(() => form switch
+        {
+            ReportForm.Picture => (ReportBuilder.Card(_input, options), ""),
+            ReportForm.Problem => ((ShareCard?)null, ProblemReport.Write(_input, _problem, options.Language)),
+            ReportForm.Short => (null, ReportShort.Write(ReportBuilder.Build(_input, options))),
+            _ => (null, ReportMarkdown.Write(ReportBuilder.Build(_input, options))),
+        });
+        // Another choice was made meanwhile: its content comes, and this one must not take its place.
+        if (build != _build) return;
+        (_card, _picture) = (card, null);
         OnPropertyChanged(nameof(Picture));
         OnPropertyChanged(nameof(PictureText));
-        if (IsPicture) return;
-        Text = Form.Form switch
-        {
-            ReportForm.Problem => ProblemReport.Write(_input, _problem, Language),
-            ReportForm.Short => ReportShort.Write(ReportBuilder.Build(_input, Options)),
-            _ => ReportMarkdown.Write(ReportBuilder.Build(_input, Options)),
-        };
+        Text = text;
+    }
+
+    /// <summary>What is copied or saved is what the choices say now, also right after one of them.</summary>
+    private async Task WhenBuiltAsync()
+    {
+        for (Task? waited = null; waited != Built;) await (waited = Built);
     }
 
     /// <summary>The bytes of the file: what the window shows, and for the web page the same report as HTML.</summary>
-    internal byte[] FileContent() => Form.Form switch
+    internal async Task<byte[]> FileContentAsync()
     {
-        ReportForm.WebPage => System.Text.Encoding.UTF8.GetBytes(ReportHtml.Write(ReportBuilder.Build(_input, Options))),
-        ReportForm.Picture => Png(Picture),
-        // Notepad and every forum read both line ends, older tools of Windows only this one.
-        _ => System.Text.Encoding.UTF8.GetBytes(Text.ReplaceLineEndings("\r\n")),
-    };
+        await WhenBuiltAsync();
+        var (form, options, text) = (Form.Form, Options, Text);
+        if (form == ReportForm.Picture) return Png(Picture);
+        return await Task.Run(() => System.Text.Encoding.UTF8.GetBytes(form == ReportForm.WebPage ? ReportHtml.Write(ReportBuilder.Build(_input, options))
+            // Notepad and every forum read both line ends, older tools of Windows only this one.
+            : text.ReplaceLineEndings("\r\n")));
+    }
 
     private static byte[] Png(BitmapSource? picture)
     {
@@ -141,9 +194,11 @@ public sealed partial class ReportViewModel : ObservableObject
 
     internal string Extension => Form.Form switch { ReportForm.WebPage => ".html", ReportForm.Markdown => ".md", ReportForm.Picture => ".png", _ => ".txt" };
 
-    [RelayCommand]
-    private void Copy()
+    // Concurrent: a command that is off while it runs takes the focus off its button.
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task CopyAsync()
     {
+        await WhenBuiltAsync();
         var done = IsPicture ? Picture is { } picture && CopyPicture(picture) : CopyText(Text.ReplaceLineEndings("\r\n"));
         Show(Loc.Instance[done ? "Report_Copied" : "Log_CopyFailed"], done ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
     }
@@ -156,7 +211,7 @@ public sealed partial class ReportViewModel : ObservableObject
         if (_dialogs.PickSaveFile(name, Loc.Instance[$"Report_Type{Form.Form}"], Extension) is not { } path) return;
         try
         {
-            var content = FileContent();
+            var content = await FileContentAsync();
             await Task.Run(() => SafeDelete.WriteReplacing(path, content));
             Log.Info("report", $"saved: {Form.Form}", new { bytes = content.Length });
             Show(Loc.Instance.Format("Report_Saved", Path.GetFileName(path)), InfoBarSeverity.Success);

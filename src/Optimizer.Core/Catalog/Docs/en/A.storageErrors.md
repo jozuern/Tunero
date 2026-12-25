@@ -10,10 +10,14 @@ Windows could not read or write a part of an external or removed drive in the la
 :::
 :::
 ::: variant fileSystem
+::: status Problem,Info
 Windows found damage in the file system of {{disk}} in the last 30 days. Back up your files, then let Windows check the drive.
 :::
+:::
 ::: variant timeouts
+::: status Problem,Info
 A drive did not answer in time in the last 30 days ({{count}}). Windows tried again and went on. A loose cable, the drive or its driver can be behind it.
+:::
 :::
 ::: variant default
 ::: status Ok

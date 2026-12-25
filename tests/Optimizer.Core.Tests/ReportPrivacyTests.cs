@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Hardware;
+using Optimizer.Core.History;
 using Optimizer.Core.Logging;
 using Optimizer.Core.Reports;
 using Optimizer.TestSupport;
@@ -87,10 +88,10 @@ public sealed partial class ReportPrivacyTests
     ];
 
     /// <summary>And in the problem report: why something failed, without paths, quoted names and ids.</summary>
-    private static readonly string[] MayLeaveInTheProblemReport = ["Input.Profile.ProbeErrors[Storage]", "Input.History.Error", "Problem.Log"];
+    private static readonly string[] MayLeaveInTheProblemReport = ["Input.Profile.ProbeErrors[Storage]", "Input.History.Error", "Input.History.Failures.Reason", "Problem.Log"];
 
     /// <summary>With the names of programs and games allowed.</summary>
-    private static readonly string[] MayLeaveWithNames = ["Input.Benchmark.Title", "Input.History.Name"];
+    private static readonly string[] MayLeaveWithNames = ["Input.Benchmark.Title", "Input.History.Name", "Input.History.Subject"];
 
     [Theory]
     [MemberData(nameof(Pcs))]
@@ -113,6 +114,10 @@ public sealed partial class ReportPrivacyTests
         Assert.Equal([], MayLeave.Concat(MayLeaveInTheProblemReport).Concat(MayLeaveWithNames).Except(OnlySometimes).Except(found));
     }
 
+    /// <summary>And each action once more as versions before the failures per target wrote it: the filler leaves no list empty, so it makes none of those.</summary>
+    private static Everything WithOlderRecords(Everything all) =>
+        all with { Input = all.Input with { History = [.. all.Input.History, .. all.Input.History.OfType<ActionRecord>().Select(r => r with { Failures = null })] } };
+
     private static List<(string Format, IReadOnlyList<string> Fields)> FieldsThatComeOut(string pc, bool names)
     {
         // A harmless word per field, so nothing removes it: what comes out shows which fields are read.
@@ -125,7 +130,7 @@ public sealed partial class ReportPrivacyTests
         var sample = Arranged(pc, Word("Problem.Log"));
         // The results keep their own values here: which of them may leave is a list of its own, tested below.
         var filled = TextFiller.Fill(sample, (path, old) => Structure.Contains(path) || path.StartsWith("Input.Findings.", StringComparison.Ordinal) || path.StartsWith("Problem.", StringComparison.Ordinal) ? old : Word(path));
-        return [.. Outputs(filled, "en", names).Select(o => (o.Key, (IReadOnlyList<string>)[.. words.Where(w => o.Value.Contains(w.Value, StringComparison.OrdinalIgnoreCase)).Select(w => w.Key)]))];
+        return [.. Outputs(WithOlderRecords(filled), "en", names).Select(o => (o.Key, (IReadOnlyList<string>)[.. words.Where(w => o.Value.Contains(w.Value, StringComparison.OrdinalIgnoreCase)).Select(w => w.Key)]))];
     }
 
     /// <summary>The same for the values of the results: a fact, a page value or a subject comes out only by its rule in <see cref="ReportFields"/>.</summary>
@@ -197,7 +202,7 @@ public sealed partial class ReportPrivacyTests
             var filled = TextFiller.Fill(sample, (path, old) =>
                 keepStructure && Structure.Contains(path) || path is "Input.Findings.Id" or "Input.Findings.Facts.LabelKey" or "Input.Ignored.Id" or "Input.Goal" || path.StartsWith("Problem.", StringComparison.Ordinal) ? old
                 : string.Format(CultureInfo.InvariantCulture, shape, poison));
-            filled = filled with { Input = filled.Input with { Names = [$@"{Host}\{User}", User, Host] } };
+            filled = WithOlderRecords(filled with { Input = filled.Input with { Names = [$@"{Host}\{User}", User, Host] } });
             foreach (var lang in DocStore.Languages)
             foreach (var names in new[] { false, true })
             foreach (var (format, text) in Outputs(filled, lang, names))
@@ -254,6 +259,117 @@ public sealed partial class ReportPrivacyTests
         Assert.DoesNotContain("My own name", Text(true), StringComparison.Ordinal);
         // The id of such a change holds the name too.
         Assert.DoesNotContain("helper-tool", ProblemReport.Write(input, ReportSamples.Problem(), "en"), StringComparison.Ordinal);
+    }
+
+    private static string HistoryLines(params HistoryRecord[] records)
+    {
+        var text = ProblemReport.Write(ReportSamples.Input() with { Changes = [], Unreadable = [], History = records }, ReportSamples.Problem(), "en");
+        var start = text.IndexOf("Undone or failed", StringComparison.Ordinal);
+        return text[start..text.IndexOf("\n\n", start, StringComparison.Ordinal)];
+    }
+
+    /// <summary>A failed change or undo says why, and a target only when it is one of the catalog: every other one holds the name of a program, a service or a task.</summary>
+    [Fact]
+    public void AFailedChangeSaysWhyAndNotOfWhichProgram()
+    {
+        var (gameMode, tool) = (Tweaks.TweakCatalog.Current.Get("gpu.gameMode")!, ReportSamples.HelperTool);
+        var text = HistoryLines(
+            new ChangeRecord { Time = ReportSamples.At(1), Tweak = tool.Id, Page = tool.DocId, Subject = "Helper Tool", Result = HistoryResult.Failed, Error = "x", Failures = [new("The key is locked.", tool.Actions[0].TargetKey)] },
+            new UndoRecord { Time = ReportSamples.At(2), Tweak = gameMode.Id, Result = HistoryResult.Failed, Error = "x", Failures = [new("Access is denied.", gameMode.Actions[0].TargetKey), new("The backup file could not be updated.")] });
+        Assert.Contains("[Failed]: The key is locked.", text, StringComparison.Ordinal);
+        Assert.Contains($"[Failed]: {gameMode.Actions[0].TargetKey}: Access is denied.; The backup file could not be updated.", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Helper", text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The records and logs of versions that wrote the target and the reason as one text.</summary>
+    [Theory]
+    [InlineData(false, "Cannot change start type of Helper Tool", "Cannot change start type of <name>")]
+    [InlineData(false, "Access is denied. (rollback failed for run:HKCU:Helper Tool, service:Helper; the backup is kept, use Undo)", "Access is denied. (rollback failed for <name>; the backup is kept, use Undo)")]
+    [InlineData(false, "reg:user:software\\helper tool\\x could not be read (Access is denied.); nothing was changed.", "<name> could not be read (Access is denied.); nothing was changed.")]
+    [InlineData(true, @"HKCU\...\Run\Helper Tool: Access is denied.", "Access is denied.")]
+    [InlineData(true, @"Service HelperSvc (start type): Cannot open service HelperSvc", "Cannot open service <name>")]
+    [InlineData(true, "Scheduled task \\Helper\\Update: x; NVIDIA profile of helper.exe: The parameter is incorrect.", "The parameter is incorrect.")]
+    public void AnOlderRecordLosesTheNameAndKeepsTheReason(bool undo, string error, string expected)
+    {
+        var tool = ReportSamples.HelperTool;
+        HistoryRecord record = undo ? new UndoRecord { Time = ReportSamples.At(1), Tweak = tool.Id, Page = tool.DocId, Subject = "Helper Tool", Result = HistoryResult.Failed, Error = error }
+            : new ChangeRecord { Time = ReportSamples.At(1), Tweak = tool.Id, Page = tool.DocId, Subject = "Helper Tool", Result = HistoryResult.Failed, Error = error };
+        var text = HistoryLines(record);
+        Assert.Contains($"[Failed]: {expected}\n", text + "\n", StringComparison.Ordinal);
+        Assert.DoesNotContain("Helper", text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>What Tunero's own errors name stands in quotation marks, which is how a report finds it.</summary>
+    [Fact]
+    public void OwnErrorsPutNamesInQuotationMarks()
+    {
+        var cleaner = new ReportCleaner([]);
+        var errors = new[]
+        {
+            Assert.ThrowsAny<Exception>(() => Tools.ProgramPriority.RemoveTweak(@"Helper\Tool.exe")),
+            Assert.ThrowsAny<Exception>(() => Apps.Winget.PinArguments("add", "Helper Tool")),
+            Assert.ThrowsAny<Exception>(() => Apps.Chocolatey.UpgradeArguments("Helper Tool")),
+        };
+        Assert.All(errors, e => Assert.DoesNotContain("Helper", cleaner.CleanError(e.Message), StringComparison.Ordinal));
+        Assert.All(errors, e => Assert.Contains("\"Helper", e.Message, StringComparison.Ordinal));
+        // The service manager itself is not asked here: only how its errors are written.
+        var api = File.ReadAllText(Path.Combine(RepoPaths.Root, "src", "Optimizer.Core", "Platform", "SystemApi.cs"));
+        Assert.Contains("Cannot open service \\\"{name}", api, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"\$""[^""]*Cannot [a-z ]+\{name\}", api);
+    }
+
+    /// <summary>
+    /// The label many PC makers give C: is "Windows", and there is a game called "Control": such a name is taken out of an error
+    /// text as every other, but the catalog's own places and the words of the program stay readable.
+    /// </summary>
+    [Fact]
+    public void OrdinaryWordsStayAlthoughADriveOrAGameHasThatName()
+    {
+        var sample = Sample("nvidiaDesktop");
+        var profile = sample.Input.Profile;
+        profile = profile with
+        {
+            Storage = profile.Storage! with { Volumes = [profile.Storage.Volumes[0] with { Label = "Windows" }, profile.Storage.Volumes[0] with { Label = "Annas Daten" }] },
+            ProbeErrors = new Dictionary<string, string> { ["Storage"] = "Windows did not answer for Annas Daten" },
+        };
+        var trace = new LogEntry(ReportSamples.At(0), LogLevel.Error, "app", "Windows was asked", """{"type":"System.IO.IOException","Message":"Annas Daten is full","StackTrace":"   at System.Windows.Threading.Dispatcher.Run()"}""") { Inserted = [] };
+        var text = ProblemReport.Write(sample.Input with { Profile = profile }, sample.Problem with { Log = [trace] }, "en");
+        var target = Tweaks.TweakCatalog.Current.Get("gpu.gameMode")!.Actions[0].TargetKey;
+        Assert.Contains(target + ": was 1", text, StringComparison.Ordinal);
+        Assert.Contains("app: Windows was asked", text, StringComparison.Ordinal);
+        Assert.Contains("System.Windows.Threading.Dispatcher.Run()", text, StringComparison.Ordinal);
+        Assert.Contains("Message: \"<name> is full\"", text, StringComparison.Ordinal);
+        Assert.Contains("Storage: Windows did not answer for <name>", text, StringComparison.Ordinal);
+    }
+
+    /// <summary>A version of four numbers looks like a network address; one of a home network is still taken out.</summary>
+    [Theory]
+    [InlineData("F15.amdChipset", "fact.chipsetPackage", "AMD Chipset Software 7.01.08.129", "AMD Chipset Software 7.01.08.129")]
+    [InlineData("G.access", "fact.pawnIo", "2.0.1.0", "2.0.1.0")]
+    [InlineData("A.gpuResets", "fact.gpuDriverInstalled", "NVIDIA GeForce RTX 4070 32.0.15.6094, 2026-09-01", "NVIDIA GeForce RTX 4070 32.0.15.6094, 2026-09-01")]
+    [InlineData("F15.amdChipset", "fact.chipsetPackage", "AMD Chipset Software 192.168.178.23", "AMD Chipset Software (left out)")]
+    [InlineData("F15.amdChipset", "fact.board", "Board 7.01.08.129", "Board (left out)")]
+    public void AVersionIsNoAddress(string id, string fact, string value, string expected)
+    {
+        var gate = new ReportGate(null, new ReportCleaner([]), "en", programNames: false);
+        var finding = gate.Of(new Finding { Id = id, Kind = FindingKinds.FromId(id), Status = FindingStatus.Info, Facts = [new Fact(fact, value)] });
+        Assert.Equal(expected, ReportMarkup.Plain(Assert.Single(finding.Facts).Value));
+    }
+
+    /// <summary>The same in a page's own sentence ("Install 2.10.0.14 or newer") and, when names are allowed, in the name of a program that ends with its version.</summary>
+    [Fact]
+    public void AVersionStaysInASentenceAndInAProgramsName()
+    {
+        var gate = new ReportGate(null, new ReportCleaner([]), "en", programNames: true);
+        var finding = gate.Of(new Finding
+        {
+            Id = "A.knownFaults", Kind = FindingKind.Advisor, Status = FindingStatus.Problem, Params = new Dictionary<string, string> { ["target"] = "2.10.0.14" },
+            Facts = [new Fact("fact.installedBefore", "Some Program 7.1.8.129, 2026-09-01")],
+        });
+        Assert.Equal("2.10.0.14", ReportMarkup.Plain(finding.Params["target"]));
+        Assert.Equal("Some Program 7.1.8.129, 2026-09-01", ReportMarkup.Plain(Assert.Single(finding.Facts).Value));
+        Assert.Equal("Some Program 7.1.8.129", ReportMarkup.Plain(gate.Program("Some Program 7.1.8.129")!));
+        Assert.DoesNotContain("192.168", gate.Program("Some Program 192.168.178.23"), StringComparison.Ordinal);
     }
 
     /// <summary>Lines as the program writes them, with <paramref name="value"/> filled in as a name, an error text and data.</summary>

@@ -36,7 +36,7 @@ Nothing to do.
 :::
 
 ## How to check the fix
-Run the scan again after the restart. Both lines under "What we found" should show "No".
+Run the scan again after the restart. Both lines of the result in Tunero should then show "No".
 
 ## Sources
 1. https://learn.microsoft.com/en-us/exchange/plan-and-deploy/deployment-ref/ms-exch-setupreadiness-pendingrebootwindowscomponents

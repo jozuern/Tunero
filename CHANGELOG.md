@@ -140,6 +140,8 @@
 - **Throttle check:** where Windows does not report the processor's limit, the result says so instead of "no throttling".
 - **Memory and Resizable BAR checks:** ready-made PCs and laptops no longer get the BIOS menu path of a retail board.
 - **Benchmark:** closing Tunero during a run ends the recording and leaves no file behind.
+- **Exports:** saving over an older file no longer loses the older one when the drive is full or pulled out.
+- **Changes, updates and the installation** no longer fail because a virus scanner or the search index has a file open at that moment: Tunero waits for it.
 
 ## 1.8.5
 

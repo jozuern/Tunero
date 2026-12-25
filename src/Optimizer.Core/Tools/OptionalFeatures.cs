@@ -96,7 +96,7 @@ public sealed partial class OptionalFeatureAction : TweakAction
 
     private static (int ExitCode, string Output) Run(IProcessRunner processes, string feature, bool enabled, bool withParents)
     {
-        if (!IsSafeName(feature)) throw new ArgumentException($"invalid feature name {feature}");
+        if (!IsSafeName(feature)) throw new ArgumentException($"invalid feature name \"{feature}\"");
         var args = enabled
             ? $"/Online /English /Enable-Feature /FeatureName:{feature}{(withParents ? " /All" : "")} /NoRestart"
             : $"/Online /English /Disable-Feature /FeatureName:{feature} /NoRestart";

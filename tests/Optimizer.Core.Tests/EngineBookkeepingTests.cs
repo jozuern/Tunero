@@ -39,7 +39,7 @@ public class EngineBookkeepingTests
         var results = fx.Engine.RevertAll();
         Assert.Contains(results, r => r.Tweak.Id == "test.kept" && r.Result.Success);
         var failed = Assert.Single(results, r => !r.Result.Success);
-        Assert.Contains("test.damagedLater.json" + BackupStore.DamagedSuffix, Assert.Single(failed.Result.Errors));
+        Assert.Contains("test.damagedLater.json" + BackupStore.DamagedSuffix, Assert.Single(failed.Result.Errors).Reason);
         // The damaged file stays (it holds the originals) and is reported again by the next undo of everything.
         Assert.Single(fx.Engine.RevertAll(), r => !r.Result.Success);
     }

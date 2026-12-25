@@ -2,10 +2,14 @@
 
 ## Zusammenfassung
 ::: variant single
+::: status Problem
 Es steckt nur ein Speichermodul. Der RAM läuft deshalb im Single-Channel mit halber Bandbreite.
 :::
+:::
 ::: variant sameChannel
+::: status Problem
 Alle Speichermodule stecken im selben Kanal. Der RAM läuft deshalb im Single-Channel mit halber Bandbreite.
+:::
 :::
 ::: variant default
 ::: status Ok

@@ -78,7 +78,7 @@ public sealed class RegistryKeyAction : TweakAction
         // alone, see RestoreIfUnchanged); a remainder is cleared first, so the saved key comes back exactly.
         DeleteTree(c);
         if (!original.Existed || original.Data is null) return;
-        var snapshot = JsonSerializer.Deserialize<KeySnapshot>(original.Data) ?? throw new InvalidOperationException($"{TargetKey}: the saved key is unreadable");
+        var snapshot = JsonSerializer.Deserialize<KeySnapshot>(original.Data) ?? throw new InvalidOperationException($"\"{TargetKey}\": the saved key is unreadable");
         Write(c.Registry, Path, snapshot);
     }
 
@@ -91,7 +91,7 @@ public sealed class RegistryKeyAction : TweakAction
     private void DeleteTree(ActionContext c)
     {
         var cut = Path.TrimEnd('\\').LastIndexOf('\\');
-        if (cut <= 0) throw new InvalidOperationException($"{TargetKey}: a root-level key is never deleted");
+        if (cut <= 0) throw new InvalidOperationException($"\"{TargetKey}\": a root-level key is never deleted");
         using var parent = c.Registry.Open(Hive, Path[..cut], writable: true);
         parent?.DeleteSubKeyTree(Path[(cut + 1)..].TrimEnd('\\'), throwOnMissingSubKey: false);
     }

@@ -1,5 +1,6 @@
 // The names of the values the app fills into its explanation pages ({{board}}, {{rated}}): the site shows the name in
-// the value's place. A name fits into the page's sentence as the value would ("runs at [current speed] MT/s").
+// the value's place. A name fits into the page's sentence as the value would ("runs at [current speed] MT/s"), so it has
+// no article or "your" of its own: the sentence can have one before it ("the BIOS of your [mainboard model]").
 // page-text.test.ts fails for a value without a name; until it has one, the site calls it "value of your PC".
 import type { Lang } from './index.ts';
 
@@ -8,14 +9,14 @@ const values: Record<string, [en: string, de: string]> = {
   antiCheats: ['names of the anti-cheats', 'Namen der Anti-Cheats'],
   biosDate: ['date of your BIOS', 'Datum deines BIOS'],
   biosKey: ['key for the BIOS', 'Taste fürs BIOS'],
-  board: ['your mainboard', 'dein Mainboard'],
+  board: ['mainboard model', 'Mainboard-Modell'],
   cap: ['limit', 'Limit'],
   capPerGame: ['limit', 'Limit'],
   capTarget: ['suggested limit', 'empfohlenes Limit'],
   changesDay: ['date', 'Datum'],
   configured: ['current speed', 'aktueller Takt'],
   count: ['number', 'Anzahl'],
-  cpu: ['your processor', 'deine CPU'],
+  cpu: ['processor model', 'Prozessor'],
   current: ['current rate', 'aktuelle Rate'],
   days: ['number', 'Anzahl'],
   device: ['device', 'Gerät'],

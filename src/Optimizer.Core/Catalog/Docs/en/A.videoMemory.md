@@ -8,7 +8,9 @@
 {{gpu}} has {{vram}} of video memory, and the PC has {{memory}} of memory. A game that needs more of both can stutter. Setting textures one step lower often helps.
 :::
 ::: variant enough
+::: status Ok
 {{gpu}} has {{vram}} of video memory, more than the 8 GB that current games fill first.
+:::
 :::
 ::: variant default
 ::: status Ok

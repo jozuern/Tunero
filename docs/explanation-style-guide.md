@@ -61,6 +61,11 @@ Text that several pages share stands once in `shared.<name>.md` of each language
 step about the recovery key there and gives its sources the page's numbers 3 and 4. Every page with a step in the BIOS has
 it before that step.
 
+The website shows the same pages without the app around them. So a text names the place ("the list in Tunero", "the
+**Startup** page in Tunero", "choose **Ignore this result** in Tunero") instead of "above" or "this app", and "How to fix"
+has a way by hand next to the **Fix** button. The website also lists every result of a check by its status: where the
+variants of a summary have different ones, each stands in its own `::: status` block, the usual status first.
+
 Every variant of a check needs a line in `Catalog/Data/findings.json`: who does the fix, how long it takes, what it costs,
 what can go wrong and where a button leads, or its name under `noSteps` when there is nothing to do.
 

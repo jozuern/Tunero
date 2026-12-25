@@ -290,7 +290,7 @@ public sealed class DialogTextTests
         using var fx = new AppFixture();
         var ok = TweakCatalog.Current.Get("explorer.fileExtensions")!;
         var bad = TweakCatalog.Current.Get("privacy.advertisingIdOff")!;
-        var outcome = new UndoAllOutcome([(ok, new RevertResult(true, [], [])), (bad, new RevertResult(false, [], ["Access denied."]))]);
+        var outcome = new UndoAllOutcome([(ok, new RevertResult(true, [], [])), (bad, new RevertResult(false, [], [new("Access denied.")]))]);
         Assert.Equal(Loc.Instance.Format("Result_UndoAllIncomplete", 1, $"{fx.Runner.Title(bad)} (Access denied)"), ChangeRunner.UndoAllIncompleteText(outcome));
     }
 

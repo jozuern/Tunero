@@ -16,8 +16,8 @@ export interface LeftOut {
   reason?: string;
   /** The English reason, for a German page that has no translation of it. */
   english?: string;
-  /** The row's own name for the tweak: the values and settings it is about. */
-  about: string;
+  /** The row's own name for the tweak, which is English. On a German page only the values and settings in it, if it has any. */
+  about?: string;
   sources: { name: string; url: string }[];
   /** An earlier version of the app had it, so someone can still have it on. */
   removed: boolean;
@@ -66,6 +66,26 @@ export function rows(document = read('docs/not-included.md')): Row[] {
   });
 }
 
+/** Names of products and features, which look like the name of a value. */
+const products = new Set(['SmartScreen', 'PowerShell', 'ViVeTool', 'ProBalance', 'WordPad']);
+/** Names of values and commands that do not look like one. */
+const plainNames = new Set(['IDLEDISABLE', 'disabledynamictick', 'useplatformtick', 'tscsyncpolicy', 'numproc', 'netplwiz']);
+
+/**
+ * The values, settings and commands in a row's name: "TCPNoDelay under the network interface keys" is "TCPNoDelay".
+ * Without the id a tweak had in an earlier Tunero (`power.coreParkingOff`), which tells a visitor nothing.
+ */
+export function valueNames(name: string): string[] {
+  // "(`id`: value, value)" lists values that are written like words.
+  const listed = [...name.matchAll(/`: ([^)]+)\)/g)].flatMap((m) => m[1].split(', '));
+  const ids = [...name.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((id) => !/^[a-z]+\.[a-z]\w*$/i.test(id));
+  const words = name
+    .replace(/`[^`]*`(?:: [^)]+)?/g, '')
+    .split(/[\s,()"]+/)
+    .filter((word) => (/[a-z][A-Z]|\w_\w|\w\\\w/.test(word) && !products.has(word)) || plainNames.has(word));
+  return [...new Set([...words, ...ids, ...listed])];
+}
+
 /** What a German text was translated from, short enough to compare by eye. */
 export const digest = (english: string) => createHash('sha256').update(english).digest('hex').slice(0, 12);
 
@@ -112,7 +132,7 @@ export function leftOutPage(lang: Lang, id: string): LeftOut {
     short: entry.reason[lang],
     reason: text && inline(text, lang, row.sources.length),
     english: text === undefined ? inline(row.text, 'en', row.sources.length) : undefined,
-    about: plain(row.name, lang),
+    about: lang === 'en' ? plain(row.name, lang) : valueNames(row.name).join(', ') || undefined,
     sources: row.sources,
     removed: row.removed,
     theme: Object.keys(themeIds).find((theme) => themeIds[theme].includes(id)) ?? 'other',

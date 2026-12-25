@@ -81,7 +81,7 @@ public static partial class ProgramPriority
     /// <summary>Engine tweak that sets the rule (backup and undo like every other change).</summary>
     public static TweakDefinition Tweak(string exe, CpuPriority cpu, bool lowIo, bool lowMemory = false)
     {
-        if (!IsValidExe(exe)) throw new ArgumentException($"invalid program name {exe}");
+        if (!IsValidExe(exe)) throw new ArgumentException($"invalid program name \"{exe}\"");
         var actions = new List<TweakAction> { Value(exe, "CpuPriorityClass", (uint)cpu) };
         // Without low disk or memory priority, a value left from an earlier rule is removed (undo puts it back).
         actions.Add(lowIo ? Value(exe, "IoPriority", 1)
@@ -108,7 +108,7 @@ public static partial class ProgramPriority
     /// <summary>Removes a rule this app did not create (its values are backed up, so this is undoable too).</summary>
     public static TweakDefinition RemoveTweak(string exe)
     {
-        if (!IsValidExe(exe)) throw new ArgumentException($"invalid program name {exe}");
+        if (!IsValidExe(exe)) throw new ArgumentException($"invalid program name \"{exe}\"");
         return new TweakDefinition
         {
             Id = $"priority.remove.{TweakIds.Slug(exe.ToLowerInvariant())}",

@@ -40,7 +40,7 @@ public static class ProcessLauncher
     }
 
     public static Process Start(ProcessStartInfo psi) =>
-        Process.Start(psi) ?? throw new InvalidOperationException($"{Path.GetFileName(psi.FileName)} did not start");
+        Process.Start(psi) ?? throw new InvalidOperationException($"\"{Path.GetFileName(psi.FileName)}\" did not start");
 
     /// <summary>Starts a program and lets it run on its own (a window of its own, a script that outlives this app).</summary>
     public static void StartDetached(ProcessStartInfo psi) => Start(psi).Dispose();
@@ -59,7 +59,9 @@ public static class ProcessLauncher
         if (!p.WaitForExit(timeout))
         {
             ProcessHardening.KillTree(p);
-            throw new TimeoutException($"{what} timed out");
+            Log.Warn("command", $"{what}: timed out after {timeout.TotalSeconds:0} s, process tree ended");
+            // Without its arguments: they can name a service or a task, and an error text can end up in a report.
+            throw new TimeoutException($"{Path.GetFileName(psi.FileName)} timed out");
         }
         // A program the tool started can keep the output pipes open after the tool ended: do not wait for it forever.
         if (!Task.WaitAll([stdout, stderr], TimeSpan.FromSeconds(10)))
@@ -99,7 +101,7 @@ public static class ProcessLauncher
         p.ErrorDataReceived += (_, e) => OnLine(e.Data);
         var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         p.Exited += (_, _) => exited.TrySetResult();
-        if (!p.Start()) throw new InvalidOperationException($"Cannot start {psi.FileName}");
+        if (!p.Start()) throw new InvalidOperationException($"Cannot start \"{psi.FileName}\"");
         try
         {
             started?.Invoke();
@@ -126,7 +128,7 @@ public static class ProcessLauncher
             var stopped = ct.IsCancellationRequested;
             Log.Warn("command", $"{what}: {(stopped ? "stopped" : $"timed out after {timeout?.TotalSeconds:0} s")}, process tree ended");
             ct.ThrowIfCancellationRequested();
-            throw new TimeoutException($"{what} timed out");
+            throw new TimeoutException($"{Path.GetFileName(psi.FileName)} timed out");
         }
         try
         {

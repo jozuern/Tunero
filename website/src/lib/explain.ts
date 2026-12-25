@@ -3,6 +3,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { t, type Lang } from '../i18n/index.ts';
+import { checkAbout } from '../i18n/check-about.ts';
 import { explainCopy } from '../i18n/explain.ts';
 import { ratingBoard, type BoardEntry, type UnratedCheck } from './board.ts';
 import { changes, registryKeys, undoTexts, type Change } from './changes.ts';
@@ -40,7 +41,12 @@ export interface ExplainPage {
   kind: 'tweak' | 'check';
   title: string;
   path: string;
-  /** The summary as plain text: the page's description for search engines, and in the lists. */
+  /** The result a check's page leads with. */
+  status: string;
+  /**
+   * What the page is about, as plain text: for search engines, the lists and the search. A tweak's summary; for a check a
+   * text of its own (i18n/check-about.ts), because its summary is a result.
+   */
   description: string;
   summary: string[];
   theme: string;
@@ -50,6 +56,8 @@ export interface ExplainPage {
   facts: Fact[];
   /** Per tweak that shares the page (the DNS servers), what it writes. Empty for a check; `undefined` where it depends on a choice. */
   changes?: { subject?: string; items: Change[] }[];
+  /** Without a list of changes: what the scan finds decides what is written, not a choice in the app. */
+  dependsOnScan: boolean;
   /** Notes under the list of changes. */
   userScope?: string;
   undo: string[];
@@ -69,10 +77,14 @@ export interface Theme {
 }
 
 const docsDir = 'src/Optimizer.Core/Catalog/Docs';
-/** The ids of all explanation pages; shared.*.md is text that pages include. */
+/**
+ * The ids of all explanation pages. Not shared.*.md, which is text that pages include, and not "retired": the app shows it
+ * for a change of an earlier version whose tweak is gone, and a visitor of the site has no such change in front of them.
+ */
 export const pageIds = readdirSync(join(process.cwd(), '..', docsDir, 'en'))
   .filter((file) => file.endsWith('.md') && !file.startsWith('shared.'))
-  .map((file) => file.slice(0, -3));
+  .map((file) => file.slice(0, -3))
+  .filter((id) => id !== 'retired');
 
 /** The themes of the checks, in the order of the list. explain.test.ts fails for a check without one. */
 const checkThemes: Record<string, string[]> = {
@@ -177,7 +189,9 @@ export function sourceLines(lang: Lang, id: string): string[] {
 }
 
 const guides = () => readJson('src/Optimizer.Core/Catalog/Data/findings.json') as { entries: Guide[]; noSteps: string[] };
-const outcomesOf = (id: string, page: PageText) => outcomes(page, (result) => guides().noSteps.includes(`${id}:${result.variant}`));
+/** The variant a check's page leads with, where its first text is a special case (a weak charger is one of laptops) or not what the title is about. */
+const leading: Record<string, string> = { 'A.biosAge': 'old', 'F23.throttling': 'cpu' };
+const outcomesOf = (id: string, page: PageText) => outcomes(page, (result) => guides().noSteps.includes(`${id}:${result.variant}`), leading[id]);
 
 type Guide = { id: string; variant?: string; when?: string; who: string; time: string; cost: string; risk: string };
 /** What the fix of a check's main result asks of the reader, as the app's result shows it (Catalog/Data/findings.json). */
@@ -201,6 +215,24 @@ function effort(lang: Lang, id: string, result: Case, hasFix: boolean): Fact[] {
   ];
 }
 
+/**
+ * What the app's code says about a change it builds on the PC, which is not in the catalog. BuiltTweakFactsTests writes the
+ * file from that code and fails when the two differ. "sometimes": for some of the changes with this page.
+ */
+type Built = { risk: string[]; fixes?: string[]; impact?: number } & Partial<Record<'restart' | 'signOut' | 'bootCritical' | 'preview' | 'undocumented', 'always' | 'sometimes'>>;
+function builtTweak(id: string): Built {
+  const facts = (readJson('website/src/lib/built-tweaks.json') as Record<string, Built>)[id];
+  if (!facts) throw new Error('No catalog tweak and no line in built-tweaks.json: run the core tests once with PCO_UPDATE_DOCS=1');
+  return facts;
+}
+
+/** The rating of a fix: that of the check it fixes, but not more than the app gives the fix itself. */
+function fixRating(lang: Lang, id: string): { check: string; level: number } | undefined {
+  const { fixes, impact } = builtTweak(id);
+  const level = fixes && ratingOf(lang, fixes[0]).level;
+  return level && impact ? { check: fixes[0], level: Math.min(level, impact) } : undefined;
+}
+
 function ratingFact(lang: Lang, id: string): Fact[] {
   const copy = explainCopy(lang).facts;
   const { entry, level, unrated } = ratingOf(lang, id);
@@ -216,16 +248,43 @@ function ratingFact(lang: Lang, id: string): Fact[] {
 }
 
 function tweakFacts(lang: Lang, id: string, tweak: CatalogTweak | undefined): Fact[] {
-  if (!tweak) return [];
   const copy = explainCopy(lang).facts;
   const words = labels(lang);
-  const boot = tweak.bootCritical || tweak.actions.some((action) => action.type === 'bcd');
-  const risk = boot ? 'expert' : tweak.risk;
+  const risk = (name: string) => words[`risk.${name[0].toUpperCase()}${name.slice(1)}`];
+  const about = (preview: unknown, undocumented: unknown): Fact[] => [
+    ...(preview ? [{ label: words['badge.preview'], value: copy.preview }] : []),
+    ...(undocumented ? [{ label: copy.documented, value: copy.undocumented }] : []),
+  ];
+  if (tweak) {
+    const boot = tweak.bootCritical || tweak.actions.some((action) => action.type === 'bcd');
+    return [
+      ...ratingFact(lang, tweak.id),
+      { label: copy.risk, value: risk(boot ? 'expert' : tweak.risk) },
+      { label: copy.active, value: tweak.restart ? copy.restart : tweak.signOut ? copy.signOut : copy.now },
+      ...about(tweak.preview, tweak.undocumented),
+    ];
+  }
+  const built = builtTweak(id);
+  const rating = fixRating(lang, id);
+  const waits = built.restart ? ([built.restart, copy.restart] as const) : built.signOut ? ([built.signOut, copy.signOut] as const) : undefined;
   return [
-    ...ratingFact(lang, tweak.id),
-    { label: copy.risk, value: words[`risk.${risk[0].toUpperCase()}${risk.slice(1)}`] },
-    { label: copy.active, value: tweak.restart ? copy.restart : tweak.signOut ? copy.signOut : copy.now },
-    ...(tweak.undocumented ? [{ label: copy.documented, value: copy.undocumented }] : []),
+    ...(rating ? [{ label: copy.rating, value: copy.upTo(copy.of5(rating.level)) }] : []),
+    { label: copy.risk, value: built.risk.map(risk).join(copy.sometimes) },
+    // What a startup entry or a priority does shows at the next start of Windows or of the program: "at once" would be wrong.
+    ...(waits ? [{ label: copy.active, value: waits[0] === 'always' ? waits[1] : copy.inSomeCases(waits[1]) }] : []),
+    ...about(built.preview === 'always', built.undocumented),
+  ];
+}
+
+/** How to undo a change the app builds on the PC: the app's sentences where they always hold, the site's own where only some need it. */
+function builtUndo(lang: Lang, id: string): string[] {
+  const built = builtTweak(id);
+  const copy = explainCopy(lang).undo;
+  const always = (name: 'restart' | 'signOut' | 'bootCritical' | 'preview') => built[name] === 'always';
+  return [
+    ...undoTexts({ id, actions: [], restart: always('restart'), signOut: always('signOut'), bootCritical: always('bootCritical'), preview: always('preview') }, lang),
+    ...(built.restart === 'sometimes' ? [copy.restartSometimes] : []),
+    ...(built.signOut === 'sometimes' ? [copy.signOutSometimes] : []),
   ];
 }
 
@@ -233,6 +292,16 @@ const summaryOf = (lang: Lang, id: string) => {
   const page = pageText(lang, id);
   return isCheck(id) ? outcomesOf(id, page)[0].summary : linesFor(page.sections[0].nodes, page, { status: 'Info', variant: 'default' }).join('\n').trim();
 };
+
+/** The summary without marks: what a check reports, for the words the search finds it by. */
+export const summaryText = (lang: Lang, id: string) => plain(summaryOf(lang, id), lang);
+
+function descriptionOf(lang: Lang, id: string): string {
+  if (!isCheck(id)) return summaryText(lang, id);
+  const about = checkAbout[id];
+  if (!about) throw new Error('Say in src/i18n/check-about.ts what this check looks at and why it matters');
+  return about[lang === 'de' ? 1 : 0];
+}
 
 const titleOf = (lang: Lang, id: string) => pageText(lang, id).title;
 
@@ -325,13 +394,14 @@ function build(lang: Lang, id: string): ExplainPage {
   const themeName = check ? copy.checkThemes[theme as keyof typeof copy.checkThemes] : words[`category.${theme}`];
   if (!themeName) throw new Error(`The theme ${theme} has no name (${lang})`);
   const summary = summaryOf(lang, id);
-  const rating = ratingOf(lang, check ? id : (tweaks[0]?.id ?? id));
+  const rating: Rating = check || tweaks.length > 0 ? ratingOf(lang, check ? id : tweaks[0].id) : { level: fixRating(lang, id)?.level };
   const result: ExplainPage = {
     id,
     kind: check ? 'check' : 'tweak',
     title: page.title,
     path: docPage('en', id),
-    description: plain(summary, lang),
+    status: main.status,
+    description: descriptionOf(lang, id),
     summary: blocks(summary.split('\n'), lang, options),
     theme,
     themeName,
@@ -341,7 +411,8 @@ function build(lang: Lang, id: string): ExplainPage {
       : tweakFacts(lang, id, tweaks[0]),
     changes: check ? [] : tweaks.length > 0 ? tweaks.map((tweak) => ({ subject: tweaks.length > 1 ? tweak.subject : undefined, items: changes(tweak, lang) })) : undefined,
     userScope: tweaks.some((tweak) => tweak.scope === 'user' || tweak.actions.some((action) => action.hive === 'user')) ? words['changes.userScope'] : undefined,
-    undo: check ? [] : tweaks.length > 0 ? undoTexts(tweaks[0], lang) : [words['undo.reversible']],
+    dependsOnScan: id.startsWith('fix.'),
+    undo: check ? [] : tweaks.length > 0 ? undoTexts(tweaks[0], lang) : builtUndo(lang, id),
     sections: sections.filter((section) => section.html.length > 0),
     outcomes: other,
     sources: sources.map((source) => inline(source, lang)),

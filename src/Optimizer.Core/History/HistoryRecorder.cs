@@ -101,7 +101,7 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
                 _ => null,
             };
             if (result is not { } known) continue;
-            records.Add((again ? For(new ReapplyRecord { Tweak = t.Id }, t) : For(new ChangeRecord { Tweak = t.Id }, t)) with { Result = known, Error = Error(r.Error) });
+            records.Add((again ? For(new ReapplyRecord { Tweak = t.Id }, t) : For(new ChangeRecord { Tweak = t.Id }, t)) with { Result = known, Error = Error(r.Error), Failures = Failures(r.Failures) });
         }
         // A change that fails at every sign-in is one line, not one a day.
         if (again && Current?.Source == HistorySource.SignInTask && records.Exists(Failed))
@@ -119,6 +119,7 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
         {
             Result = x.Result.Success ? HistoryResult.Done : HistoryResult.Failed,
             Error = x.Result.Success ? null : Error(string.Join("; ", x.Result.Errors)),
+            Failures = Failures(x.Result.Errors),
         }).ToList());
 
     private static TweakRecord For(TweakRecord record, TweakDefinition t) => record with { Page = PageOf(t), Subject = SubjectOf(t) };
@@ -131,6 +132,9 @@ public sealed class HistoryRecorder(HistoryStore? store, string app, string wind
 
     /// <summary>An error as Windows said it, without the user's folders and names it can contain.</summary>
     private static string? Error(string? text) => text is null ? null : CrashReport.Sanitize(text, Environment.UserName, Environment.MachineName);
+
+    private static IReadOnlyList<FailedTarget>? Failures(IReadOnlyList<ChangeFailure>? failures) =>
+        failures is { Count: > 0 } ? [.. failures.Select(f => new FailedTarget(Error(f.Reason)!, Error(f.Key)))] : null;
 
     // ---------------- what the pages do outside the engine ----------------
 

@@ -59,7 +59,7 @@ Ist ein Schalter gesperrt oder geht er von selbst wieder aus, dann sieh nach, ob
 :::
 
 ## So prüfst du die Behebung
-Scanne noch einmal. Die Zeilen unter „Was wir gefunden haben“ sollten OK zeigen.
+Scanne noch einmal. Die Zeilen des Ergebnisses in Tunero sollten OK zeigen.
 
 ## Quellen
 1. https://learn.microsoft.com/en-us/windows/win32/api/wscapi/nf-wscapi-wscgetsecurityproviderhealth

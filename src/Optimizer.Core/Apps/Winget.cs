@@ -135,7 +135,7 @@ public static class Winget
     /// </summary>
     public static Task<int> UpgradeAsync(IProcessRunner processes, string winget, AppEntry app, IProgress<string>? lines, CancellationToken ct)
     {
-        if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id {app.Id}");
+        if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id \"{app.Id}\"");
         return processes.RunAsync(winget, UpgradeArguments(app.Id), null, ct, lines);
     }
 
@@ -159,7 +159,7 @@ public static class Winget
     /// The same for any package: an app the user leaves out of Update all for good. The pin is winget's own, so it holds in
     /// every winget run of this account and stays when Tunero is removed.
     /// </summary>
-    public static string PinArguments(string verb, string id) => !IsSafeId(id) ? throw new ArgumentException($"invalid winget id {id}") : verb switch
+    public static string PinArguments(string verb, string id) => !IsSafeId(id) ? throw new ArgumentException($"invalid winget id \"{id}\"") : verb switch
     {
         "add" or "remove" => $"pin {verb} --id {id} --exact --source winget --accept-source-agreements --disable-interactivity",
         // Lists this package's pin only (none: "There are no pins configured" or an empty table).
@@ -222,7 +222,7 @@ public static class Winget
     /// <summary>Installs a machine-scope app with progress lines. Returns winget's exit code (0 = success). No time limit, as for <see cref="UpgradeAsync"/>.</summary>
     public static Task<int> InstallAsync(IProcessRunner processes, string winget, AppEntry app, IProgress<string>? lines, CancellationToken ct, TimeSpan? limit = null)
     {
-        if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id {app.Id}");
+        if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id \"{app.Id}\"");
         if (app.Scope == AppScope.User) throw new InvalidOperationException("per-user apps are started with InstallForUser");
         return processes.RunAsync(winget, InstallArguments(app.Id, app.WingetScope, app.InstallerType), limit, ct, lines);
     }
@@ -230,7 +230,7 @@ public static class Winget
     /// <summary>Starts a per-user installer as the signed-in user (window visible; the result shows on the next scan).</summary>
     public static DeElevatedLauncher.Path InstallForUser(string winget, AppEntry app, ElevationInfo? elevation)
     {
-        if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id {app.Id}");
+        if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id \"{app.Id}\"");
         return DeElevatedLauncher.Open(winget, InstallArguments(app.Id, app.WingetScope, app.InstallerType), elevation);
     }
 
@@ -242,7 +242,7 @@ public static class Winget
     /// </summary>
     public static Task<int?> InstallForUserAndWaitAsync(IProcessRunner processes, string winget, AppEntry app, ElevationInfo? elevation, TimeSpan limit, CancellationToken ct)
     {
-        if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id {app.Id}");
+        if (!IsSafeId(app.Id)) throw new ArgumentException($"invalid winget id \"{app.Id}\"");
         var arguments = InstallArguments(app.Id, app.WingetScope, app.InstallerType);
         if (elevation is { IsElevated: false }) return RunDirectAsync();
         return elevation?.SessionUser is { } user
@@ -289,7 +289,7 @@ public static class Winget
     /// <summary>A substring search of name, id and moniker in the winget community repository (not the Store), at most 50 results.</summary>
     public static string SearchArguments(string query) =>
         IsSafeQuery(query) ? $"search --query \"{query.Trim()}\" --source winget --count 50 --accept-source-agreements --disable-interactivity"
-        : throw new ArgumentException($"invalid search {query}");
+        : throw new ArgumentException($"invalid search \"{query}\"");
 
     /// <summary>
     /// The table winget search prints: a header, a line of dashes, then one package per line in fixed-width columns. The

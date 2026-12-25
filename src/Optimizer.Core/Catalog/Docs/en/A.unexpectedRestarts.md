@@ -2,10 +2,14 @@
 
 ## Summary
 ::: variant stop
+::: status Problem
 Unexpected shutdowns in the last 30 days: {{count}}. At least one followed a Stop error ({{stopCode}}), so Windows crashed.
 :::
+:::
 ::: variant power
+::: status Problem
 Unexpected shutdowns in the last 30 days: {{count}}. No Stop error was recorded: power loss, a hang or a forced power off.
+:::
 :::
 ::: variant once
 ::: if powerButton
@@ -77,7 +81,7 @@ The codes point to different parts. Memory that is not stable can show up as man
 :::
 1. Check that the power supply has enough wattage for the installed parts [1].
 ::: include recoveryKey 3 4
-1. Turn off overclocking and memory profiles (XMP or EXPO) for a test, and check temperatures under load (throttle check on the Performance page) [1].
+1. Turn off overclocking and memory profiles (XMP or EXPO) for a test, and check temperatures under load (throttle check on the Performance page in Tunero) [1].
 :::
 ::: variant once
 1. Think back: was there a power cut, was the plug pulled, or did you hold the power button because the PC was stuck? Then there is nothing to fix.

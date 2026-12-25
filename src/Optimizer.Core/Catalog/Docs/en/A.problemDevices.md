@@ -2,6 +2,7 @@
 
 ## Summary
 ::: variant noDriver
+::: status Problem,Info
 ::: if one
 A device has no working driver: {{names}}. Until it gets one, it does not work, or only in part.
 :::
@@ -9,12 +10,15 @@ A device has no working driver: {{names}}. Until it gets one, it does not work, 
 {{count}} devices have no working driver: {{names}}. Until then they do not work, or only in part.
 :::
 :::
+:::
 ::: variant failed
+::: status Problem,Info
 ::: if one
 Windows reports a problem with a device: {{names}}. It does not work, or only in part.
 :::
 ::: ifnot one
 Windows reports a problem with {{count}} devices: {{names}}. They do not work, or only in part.
+:::
 :::
 :::
 ::: variant default
@@ -44,7 +48,7 @@ We ask Device Manager's own interface for the state of every connected device an
 ::: ifnot supportUrl
 1. Install the chipset, network and sound drivers for your model from the page of the mainboard's or PC's maker.
 :::
-1. Open Device Manager (right-click Start), right-click the device marked with a yellow sign and choose **Update driver** [1]. If it has no name, search the web for the ids shown above.
+1. Open Device Manager (right-click Start), right-click the device marked with a yellow sign and choose **Update driver** [1]. If it has no name, search the web for the ids Tunero shows for it.
 ::: if stopped
 1. For code 43, unplug the device or turn the PC off completely, then try again. If the code stays, the device can be defective: Windows stopped it because it reported a problem [1].
 :::

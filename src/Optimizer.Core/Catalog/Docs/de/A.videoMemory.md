@@ -8,7 +8,9 @@
 {{gpu}} hat {{vram}} Grafikspeicher, der PC {{memory}} RAM. Braucht ein Spiel von beidem mehr, kann es ruckeln. Eine Stufe niedrigere Texturen helfen oft.
 :::
 ::: variant enough
+::: status Ok
 {{gpu}} hat {{vram}} Grafikspeicher, mehr als die 8 GB, die aktuelle Spiele zuerst füllen.
+:::
 :::
 ::: variant default
 ::: status Ok

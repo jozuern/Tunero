@@ -16,7 +16,7 @@ Not a performance setting.
 Programs that create restore points can create more of them; System Protection's size cap still applies.
 
 ## When not to use it
-No reason not to use it while using this app.
+No reason not to use it while using Tunero.
 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/win32/sr/calling-srsetrestorepoint

@@ -405,12 +405,16 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     }
 
     [RelayCommand]
-    private async Task RunQuickFixAsync(QuickFixRow row)
+    private Task RunQuickFixAsync(QuickFixRow row) => RunFixAsync(row);
+
+    /// <summary>False when it did not run (refused, or its question answered with no) or failed.</summary>
+    private async Task<bool> RunFixAsync(QuickFixRow row)
     {
         var fix = row.Fix;
         // A fix that asks first says "another change is running" before its question, not after the answer.
-        if (fix.Confirm && (RefusedAsBusy() || !dialogs.Ask(row.Title, ConfirmText(fix), row.ActionText))) return;
+        if (fix.Confirm && (RefusedAsBusy() || !dialogs.Ask(row.Title, ConfirmText(fix), row.ActionText))) return false;
         row.Output = null;
+        var worked = false;
         await RunWorkAsync($"quick fix {fix.Id}", async () =>
         {
             var (ok, output, noWinget) = await Task.Run(() => QuickFixes.Run(services.Context.Processes, fix));
@@ -420,6 +424,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
                 Owner.ShowResult(Loc.Instance["Apps_NoWinget"], Wpf.Ui.Controls.InfoBarSeverity.Error);
                 return;
             }
+            worked = ok;
             await Task.Run(() => services.History.QuickFixRan(fix.Id, ok));
             // A board that Windows cannot ask: its key at the start opens the BIOS all the same.
             if (!ok && fix.Id == QuickFixes.BiosRestart) output = $"{output.Trim()} {Bios.OpenKey}".Trim();
@@ -427,10 +432,11 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
             // A report worth reading (chkdsk, reagentc) stays in the card that ran it; the result bar closes by itself.
             if (ok && fix.ShowOutput) row.Output = string.Join("\n", output.Trim().Split('\n').Select(l => l.TrimEnd()).TakeLast(8));
         }, slow: fix.TakesMinutes);
+        return worked;
     }
 
     /// <summary>A repair by its id, for the connection check on the tab Network: the same question and outcome as from its card.</summary>
-    internal Task RunFixAsync(string id) => RunQuickFixAsync(QuickFixRows.Single(r => r.Fix.Id == id));
+    internal Task<bool> RunFixAsync(string id) => RunFixAsync(QuickFixRows.Single(r => r.Fix.Id == id));
 
     /// <summary>
     /// The outcome of a quick fix goes to the result bar at the bottom of the window: the cards sit high up on a long

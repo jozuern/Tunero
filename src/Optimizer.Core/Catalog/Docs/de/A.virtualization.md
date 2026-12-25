@@ -2,7 +2,9 @@
 
 ## Zusammenfassung
 ::: variant antiCheat
+::: status Problem
 Die Hardware-Virtualisierung ist im BIOS aus. Speicherintegrität und VBS brauchen sie, und installierte Anti-Cheats können eines davon verlangen ({{antiCheats}}). Spiele starten dann womöglich nicht.
+:::
 :::
 ::: variant off
 Die Hardware-Virtualisierung (Intel VT-x oder AMD-V) ist im BIOS ausgeschaltet. Speicherintegrität, Linux unter Windows (WSL) und virtuelle Maschinen brauchen sie.
@@ -31,7 +33,7 @@ Wir lesen aus Windows (WMI) aus, ob der Prozessor Virtualisierung unterstützt (
 ::: include recoveryKey 9 10
 1. Starte ins BIOS neu: **Einstellungen > System > Wiederherstellung**, neben **Erweiterter Start** auf **Jetzt neu starten**, dann **Problembehandlung > Erweiterte Optionen > UEFI-Firmwareeinstellungen** (je nach Version „UEFI-Einstellungen“) **> Neu starten** [4].
 ::: if biosRestart
-   **Ins BIOS neu starten** auf der Seite **Tools** bringt dich direkt dorthin.
+   **Ins BIOS neu starten** auf der Seite **Tools** in Tunero bringt dich direkt dorthin.
 :::
 ::: if biosKey
    Bei diesem PC kommst du auch hinein, wenn du beim Start **{{biosKey}}** drückst.

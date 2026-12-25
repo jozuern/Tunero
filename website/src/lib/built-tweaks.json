@@ -1,0 +1,211 @@
+{
+  "app.reapplyTask": {
+    "risk": [
+      "safe"
+    ]
+  },
+  "capability.change": {
+    "risk": [
+      "safe"
+    ]
+  },
+  "device.interruptAffinity": {
+    "bootCritical": "always",
+    "preview": "always",
+    "restart": "always",
+    "risk": [
+      "expert"
+    ]
+  },
+  "device.msiMode": {
+    "bootCritical": "always",
+    "preview": "always",
+    "restart": "always",
+    "risk": [
+      "expert"
+    ]
+  },
+  "feature.change": {
+    "restart": "always",
+    "risk": [
+      "safe",
+      "moderate"
+    ]
+  },
+  "fix.dlssModel": {
+    "fixes": [
+      "F32.dlssModel"
+    ],
+    "impact": 3,
+    "preview": "always",
+    "risk": [
+      "safe"
+    ]
+  },
+  "fix.ethernetAuto": {
+    "fixes": [
+      "F24.ethernetSpeed"
+    ],
+    "impact": 1,
+    "preview": "always",
+    "risk": [
+      "safe"
+    ]
+  },
+  "fix.gpuPreference": {
+    "fixes": [
+      "F4.gpuPreference"
+    ],
+    "impact": 2,
+    "risk": [
+      "safe"
+    ]
+  },
+  "fix.leftoverBoot": {
+    "bootCritical": "always",
+    "fixes": [
+      "F21.leftovers"
+    ],
+    "preview": "always",
+    "restart": "always",
+    "risk": [
+      "expert"
+    ]
+  },
+  "fix.leftovers": {
+    "fixes": [
+      "F21.leftovers"
+    ],
+    "restart": "sometimes",
+    "risk": [
+      "moderate"
+    ]
+  },
+  "fix.nvidiaFrameCap": {
+    "fixes": [
+      "F7.nvidiaGlobal"
+    ],
+    "impact": 2,
+    "preview": "always",
+    "risk": [
+      "safe"
+    ]
+  },
+  "fix.nvidiaGlobal": {
+    "fixes": [
+      "F7.nvidiaGlobal"
+    ],
+    "impact": 4,
+    "preview": "always",
+    "risk": [
+      "safe"
+    ]
+  },
+  "fix.nvidiaGsyncSetup": {
+    "fixes": [
+      "F7.nvidiaGlobal"
+    ],
+    "impact": 2,
+    "preview": "always",
+    "risk": [
+      "safe"
+    ]
+  },
+  "fix.powerMode": {
+    "fixes": [
+      "F8.powerMode"
+    ],
+    "impact": 2,
+    "risk": [
+      "safe"
+    ]
+  },
+  "fix.refreshRate": {
+    "fixes": [
+      "F1.refresh"
+    ],
+    "impact": 5,
+    "risk": [
+      "safe"
+    ]
+  },
+  "newusers.copy": {
+    "risk": [
+      "safe"
+    ]
+  },
+  "nvidia.gameMaxPerformance": {
+    "preview": "always",
+    "risk": [
+      "safe"
+    ]
+  },
+  "nvidia.gameProfile": {
+    "preview": "always",
+    "risk": [
+      "safe"
+    ]
+  },
+  "power.choice": {
+    "risk": [
+      "safe"
+    ]
+  },
+  "priority.change": {
+    "risk": [
+      "moderate"
+    ],
+    "undocumented": "sometimes"
+  },
+  "program.entry": {
+    "risk": [
+      "moderate"
+    ]
+  },
+  "service.change": {
+    "preview": "sometimes",
+    "risk": [
+      "safe",
+      "moderate"
+    ]
+  },
+  "startup.delete": {
+    "risk": [
+      "safe",
+      "moderate"
+    ],
+    "signOut": "sometimes"
+  },
+  "startup.imagehijack": {
+    "risk": [
+      "expert"
+    ]
+  },
+  "startup.logontask": {
+    "risk": [
+      "safe"
+    ]
+  },
+  "startup.runkey": {
+    "risk": [
+      "safe"
+    ]
+  },
+  "startup.service": {
+    "risk": [
+      "safe",
+      "moderate"
+    ]
+  },
+  "startup.shellextension": {
+    "risk": [
+      "safe"
+    ],
+    "signOut": "always"
+  },
+  "startup.startupfolder": {
+    "risk": [
+      "safe"
+    ]
+  }
+}

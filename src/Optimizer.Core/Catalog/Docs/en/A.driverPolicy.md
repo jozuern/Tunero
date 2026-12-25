@@ -2,11 +2,13 @@
 
 ## Summary
 ::: variant blocked
+::: status Problem
 ::: if one
 Windows blocks this old driver: {{names}}. What needs it no longer works. Look for a newer version.
 :::
 ::: ifnot one
 Windows blocks {{drivers}} old drivers: {{names}}. What needs them no longer works. Look for newer versions.
+:::
 :::
 :::
 ::: variant vulnerable

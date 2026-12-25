@@ -37,6 +37,18 @@ test('each German reason translates the English one of today', () => {
   }
 });
 
+test('a German page names the values and settings it is about, never in an English sentence', () => {
+  const about = (id: string) => leftOutPage('de', id).about;
+  assert.equal(about('idleDisable'), 'IDLEDISABLE');
+  assert.equal(about('win32PrioritySeparation'), 'Win32PrioritySeparation');
+  // The id an earlier Tunero had for it tells a visitor nothing.
+  assert.equal(about('coreParkingOff'), undefined);
+  assert.equal(about('tcpNoDelay'), 'TCPNoDelay');
+  assert.equal(about('ipv6Off'), undefined);
+  for (const id of leftOutIds()) assert.ok(!/\b(the|off|under|and|of|for|to|in|on|values?|with|through|global)\b/i.test(about(id) ?? ''), `${id}: ${about(id)}`);
+  assert.equal(leftOutPage('en', 'ipv6Off').about, 'Turning off IPv6 completely');
+});
+
 test('what the app has instead exists', () => {
   for (const id of leftOutIds()) for (const page of insteadOf(id)) assert.ok(pageIds.includes(page), `${id}: ${page}`);
 });

@@ -166,7 +166,17 @@ and at the end one card on what Tunero is with the download. Addresses do not ch
   for (`outcomes` in `src/lib/page-text.ts`), lists the other results under it with what differs, marks steps that only
   some PCs get ("Only where it applies"), and shows a framed name where the app fills in a value of the PC
   (`src/i18n/page-values.ts`).
-- The rating is the rating board's; a 0 is said in words. The time a fix takes is named as our estimate.
+- Above that result a small line says that it is what the scan reports, so nobody reads it as a statement about their own
+  PC. The page's description, its row in the list and its hit in the search say instead what the check looks at and why
+  that matters (`src/i18n/check-about.ts`, one text per check and language; a test names a check without one).
+- What a check says when it could not run never comes first. A summary text stands under the status its `::: status` block
+  names first. Where another result than the first one is what people search for, `leading` in `src/lib/explain.ts` says so.
+- The pages speak to readers in the app too, so they name the place ("the list in Tunero", "the Startup page in Tunero")
+  instead of pointing at something above; `explain.test.ts` has the words. A check with a Fix button has a way by hand.
+- The rating is the rating board's; a 0 is said in words. The time a fix takes is named as our estimate. The page of a
+  repair (`fix.*`) has the rating of the check it repairs, but never more than the repair's own.
+- Tweaks the app builds on the PC are not in the catalog: their risk, restart and the rest come from
+  `src/lib/built-tweaks.json`, which a test of the app writes and compares with the code (`BuiltTweakFactsTests`).
 - A German page never waits for a translation: a left-out tweak without a German text in `src/i18n/left-out-de.ts` shows
   the app's short German reason and the English text, marked as English. When the English reason changes, a test names it.
 - Something new in the app's files that the site cannot show (a kind of action, a block, Markdown it does not know) stops

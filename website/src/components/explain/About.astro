@@ -18,7 +18,7 @@ const copy = explainCopy(lang).about;
   <p>{copy[kind]}</p>
   <p class="actions">
     <a class="button" href={download} download>{copy.download}</a>
-    <a href={`${localPath(lang, '/')}`}>{copy.more}</a>
+    <a href={localPath(lang, '/classic/')}>{copy.more}</a>
   </p>
   <p class="hint">{copy.facts}</p>
 </aside>

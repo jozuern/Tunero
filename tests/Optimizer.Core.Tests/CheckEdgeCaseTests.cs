@@ -448,7 +448,7 @@ public class CheckEdgeCaseTests
         Assert.Equal(@"F12.gamesOnHdd#D:\SteamLibrary|D:\SteamLibrary@Problem", IgnoredResults.Key(after));
     }
 
-    /// <summary>The step that says "Open page above" names the page the button opens: Cleanup for the system drive, Storage for the others.</summary>
+    /// <summary>The first step names the page the button opens: Cleanup for the system drive, Storage for the others.</summary>
     [Theory]
     [InlineData("system", "Cleanup", "Bereinigen")]
     [InlineData("games", "Storage", "Speicher")]
@@ -458,11 +458,11 @@ public class CheckEdgeCaseTests
     {
         var f = new Finding { Id = LowDiskSpaceCheck.Id, Kind = FindingKind.Finding, Status = variant == "other" ? FindingStatus.Info : FindingStatus.Problem, Variant = variant, Params = new Dictionary<string, string> { ["volume"] = "D:" } };
         Assert.Equal(english, C.Guide.For(f)!.Next!.Page);
-        foreach (var (lang, page, open) in new[] { ("en", english, "(Open page above)"), ("de", german, "(oben „Seite öffnen“)") })
+        foreach (var (lang, page) in new[] { ("en", english), ("de", german) })
         {
-            var line = DocStore.RenderFinding(DocStore.Get(f.Id, lang)!, f, Labels.Current).Split('\n').Single(l => l.Contains(open, StringComparison.Ordinal));
+            var line = DocStore.RenderFinding(DocStore.Get(f.Id, lang)!, f, Labels.Current).Split('\n').First(l => l.StartsWith("1. ", StringComparison.Ordinal));
             Assert.Contains($"**{page}**", line, StringComparison.Ordinal);
-            Assert.StartsWith("1. ", line, StringComparison.Ordinal);
+            Assert.Contains("Tunero", line, StringComparison.Ordinal);
         }
     }
 

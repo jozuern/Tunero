@@ -69,6 +69,11 @@
   overflow-wrap: break-word;
 }
 
+/* Belongs to the sentence under it. */
+.explain .reported {
+  margin-bottom: -12px;
+}
+
 .explain .lead {
   font-size: 18px;
   line-height: 1.5;
@@ -227,6 +232,8 @@
 }
 
 .explain .status {
+  font-family: var(--font);
+  margin: 0;
   font-size: 14px;
   font-weight: 600;
 }

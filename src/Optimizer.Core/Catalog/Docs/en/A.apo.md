@@ -2,7 +2,9 @@
 
 ## Summary
 ::: variant dttFound
+::: status Ok
 {{cpu}} supports Intel APO, and its driver is probably installed. It can speed up the games on Intel's list. Nothing to do.
+:::
 :::
 ::: variant dttNotFound
 {{cpu}} supports Intel APO, which can speed up the games on Intel's list. We did not find the driver it needs. The maker of your board or laptop offers it.

@@ -333,7 +333,7 @@ public sealed class RegistryBinaryBitsAction : TweakAction
 
     public override void Apply(ActionContext c)
     {
-        if (Current(c) is not { } bytes) throw new InvalidOperationException($"{Describe(c)} does not exist");
+        if (Current(c) is not { } bytes) throw new InvalidOperationException($"\"{Describe(c)}\" does not exist");
         RegistryValue.Write(c.Registry, Hive, Path, Name, "binary", Convert.ToHexString(Combine(bytes)));
     }
 
@@ -577,7 +577,7 @@ public static class RegistryValue
     public static void Write(IRegistryRoots roots, Hive hive, string path, string name, string kind, string data)
     {
         using var key = roots.Open(hive, path, writable: true, create: true)
-                        ?? throw new InvalidOperationException($"Cannot open {roots.DisplayRoot(hive)}\\{path} for writing");
+                        ?? throw new InvalidOperationException($"Cannot open \"{roots.DisplayRoot(hive)}\\{path}\" for writing");
         try
         {
             SetValue(key, name, kind, data);
@@ -616,7 +616,7 @@ public static class RegistryValue
             case not null when kind.StartsWith(RawPrefix, StringComparison.Ordinal) && uint.TryParse(kind.AsSpan(RawPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var type):
                 var bytes = Convert.FromHexString(data);
                 var result = RegSetValueExW(key.Handle, name, 0, type, bytes, bytes.Length);
-                if (result != 0) throw new System.ComponentModel.Win32Exception(result, $"RegSetValueEx {name} failed");
+                if (result != 0) throw new System.ComponentModel.Win32Exception(result, $"RegSetValueEx \"{name}\" failed");
                 break;
             default:
                 key.SetValue(name, data, RegistryValueKind.String);

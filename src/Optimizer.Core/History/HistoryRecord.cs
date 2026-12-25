@@ -85,7 +85,17 @@ public abstract record ActionRecord : HistoryRecord
 
     /// <summary>Why it failed, as Windows or the tool said it.</summary>
     public string? Error { get; init; }
+
+    /// <summary>
+    /// The same per target, for a report that names no program: in <see cref="Error"/> the target and the reason are one text.
+    /// Null when nothing failed, and in records of versions that wrote only that.
+    /// </summary>
+    public IReadOnlyList<FailedTarget>? Failures { get; init; }
 }
+
+/// <param name="Reason">As Windows or the tool said it.</param>
+/// <param name="Key">The target (<see cref="Actions.TweakAction.TargetKey"/>); null when it was about no single one.</param>
+public sealed record FailedTarget(string Reason, string? Key = null);
 
 /// <summary>An action on one tweak, a catalog one or one built for this PC (a service, a startup entry).</summary>
 public abstract record TweakRecord : ActionRecord

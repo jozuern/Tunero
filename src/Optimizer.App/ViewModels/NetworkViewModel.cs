@@ -40,28 +40,39 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
     internal Func<IConnectionProbe> ConnectionProbe { get; init; } = () => services.Connection;
 
     /// <summary>Runs a network repair by its id (they are rows of <see cref="ToolsViewModel"/>).</summary>
-    internal Func<string, Task> RunFix { get; init; } = _ => Task.CompletedTask;
+    internal Func<string, Task<bool>> RunFix { get; init; } = _ => Task.FromResult(false);
 
     /// <summary>Opens a page of Windows Settings.</summary>
     internal Action<string> OpenSettings { get; init; } = _ => { };
 
     /// <summary>
-    /// No DNS server in use answers: undo the preset Tunero set, when those are its servers, or use the public server that
-    /// did answer. Both ask first, as the choice below does.
+    /// No DNS server in use answers: undo the preset Tunero set, when those are its servers, use the public server that did
+    /// answer, or go back to the network's own. All ask first, as the choice below does.
     /// </summary>
     private ConnectionStep DnsStep(ConnectionReport report)
     {
         var l = Loc.Instance;
         var silent = report[ConnectionPart.Names].Values;
-        if (DnsChoices.FirstOrDefault(c => c.Item.HasBackup && DnsPresets.ServersOf(c.Item.Tweak).Any(s => silent.Contains(s.ToString()))) is { } own && SetOn(own) is { } date)
-            return new(l.Format("Net_CheckDo_OwnDns", own.Name, date), l["Confirm_Undo"], () => Owner.Runner.UndoAsync(own.Item.Tweak));
-        return report.AnsweringServer is { } server && DnsChoices.FirstOrDefault(c => c.Item.Tweak.Id == DnsBenchmark.PresetFor(server)) is { } other
-            ? new(l.Format("Net_CheckDo_ServersSilent", other.Name), l.Format("Net_CheckUseDns", other.Name), () =>
-            {
-                SelectedDns = other;
-                return Task.CompletedTask;
-            })
-            : new(l["Net_CheckDo_NoServers"]);
+        // Not a single answer: the line may be down, or this network blocks the servers set on this PC.
+        var lineDown = report.Cause == ConnectionFinding.LineDown;
+        var other = report.AnsweringServer is { } server ? DnsChoices.FirstOrDefault(c => c.Item.Tweak.Id == DnsBenchmark.PresetFor(server)) : null;
+        var why = lineDown ? $"{l["Net_CheckDo_LineDown"]} {l["Net_CheckNetworkDns"]} " : report.AnsweringServer is not null && other is null ? $"{l["Net_CheckRouterAnswers"]} " : "";
+        if (DnsChoices.FirstOrDefault(c => c.Item.HasBackup && (lineDown ? c.Item.IsOn : DnsPresets.ServersOf(c.Item.Tweak).Any(s => silent.Contains(s.ToString())))) is { } own && SetOn(own) is { } date)
+            return new(why + l.Format("Net_CheckDo_OwnDns", own.Name, date), l["Confirm_Undo"], async () => await Owner.Runner.UndoAsync(own.Item.Tweak) ? "Net_CheckDnsChanged" : null);
+        if (other is not null) return new(l.Format("Net_CheckDo_ServersSilent", other.Name), l.Format("Net_CheckUseDns", other.Name), () => UseDnsAsync(other));
+        if (report.Cause == ConnectionFinding.NoServers) return new(l["Net_CheckDo_NoServers"]);
+        return DnsChoices.FirstOrDefault(c => c.Item.Tweak.Subject is null) is { } automatic && !IsFullyOn(automatic.Item.Status_)
+            ? new(why + l["Net_CheckDo_Automatic"], l["Net_CheckUseAutomatic"], () => UseDnsAsync(automatic))
+            : new(l["Net_CheckDo_LineDown"]);
+    }
+
+    /// <summary>The choice below as the connection check's step: that waits for the change, to say what was done.</summary>
+    private async Task<string?> UseDnsAsync(DnsChoice choice)
+    {
+        // A scan since the check has built the choices again.
+        _selectedDns = DnsChoices.FirstOrDefault(c => c.Item.Key == choice.Item.Key) ?? choice;
+        OnPropertyChanged(nameof(SelectedDns));
+        return await ChooseDnsAsync(_selectedDns) ? "Net_CheckDnsChanged" : null;
     }
 
     /// <summary>When Tunero last set the preset; null when its backup cannot be read.</summary>
@@ -149,38 +160,41 @@ public sealed partial class NetworkViewModel(IPageHost owner, AppServices servic
         if (SelectedDns is { } choice) await Owner.Runner.ApplyAsync(choice.Item.Tweak);
     }
 
-    private async Task ChooseDnsAsync(DnsChoice choice)
+    private async Task<bool> ChooseDnsAsync(DnsChoice choice)
     {
         // Not inside the combo box's selection change: the confirmation dialog opens from here.
         await Task.Yield();
-        await Owner.Runner.InTurnAsync(() => SetDnsAsync(choice));
+        return await Owner.Runner.InTurnAsync(() => SetDnsAsync(choice));
     }
 
-    private async Task SetDnsAsync(DnsChoice choice)
+    /// <summary>False when the servers are still the ones from before.</summary>
+    private async Task<bool> SetDnsAsync(DnsChoice choice)
     {
+        var undone = false;
         try
         {
             // The rescan that ran at the click built the choices again: what is set now is on the new ones.
             choice = DnsChoices.FirstOrDefault(c => c.Item.Key == choice.Item.Key) ?? choice;
-            if (IsFullyOn(choice.Item.Status_)) return;
+            if (IsFullyOn(choice.Item.Status_)) return false;
             if (!ChangeGate.Instance.CanChange)
             {
                 Owner.ShowResult(Loc.Instance["Change_Busy"]);
-                return;
+                return false;
             }
             // Presets block each other while one has a backup: undo the one this app set first.
             if (DnsChoices.FirstOrDefault(c => c.Item.HasBackup && !ReferenceEquals(c, choice)) is { } current)
             {
-                if (!await Owner.Runner.UndoAsync(current.Item.Tweak)) return;
+                if (!await Owner.Runner.UndoAsync(current.Item.Tweak)) return false;
+                undone = true;
                 // The undo starts a rescan, and no change can run while it does: wait for it (it also brings the facts the
                 // check below needs up to date) instead of having the apply refused as busy.
                 // Not ScanCommand: a call during that rescan asks for one more, a full one, and the apply waited for it.
                 await Owner.ScanInProgress;
                 // Undo brings back the servers from before, which may already be the choice (usually automatic).
                 var facts = Owner.Facts;
-                if (IsFullyOn(await Task.Run(() => services.Engine.Detect(choice.Item.Tweak, facts)))) return;
+                if (IsFullyOn(await Task.Run(() => services.Engine.Detect(choice.Item.Tweak, facts)))) return true;
             }
-            await Owner.Runner.ApplyAsync(choice.Item.Tweak);
+            return await Owner.Runner.ApplyAsync(choice.Item.Tweak) || undone;
         }
         finally
         {

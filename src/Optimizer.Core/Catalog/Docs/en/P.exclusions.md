@@ -30,8 +30,8 @@ Nothing to do.
 :::
 ::: status Problem
 1. Open Windows Security > Virus & threat protection > Manage settings, scroll down to **Exclusions** and select **Add or remove exclusions**.
-2. Remove the entries listed above. If a game or program needs one, exclude only the single file, with its full path. Microsoft advises against whole program folders too [1].
-3. Go back and run a full scan: the places above have not been looked at since the exclusion was added.
+2. Remove the entries Tunero lists. If a game or program needs one, exclude only the single file, with its full path. Microsoft advises against whole program folders too [1].
+3. Go back and run a full scan: Defender has not looked at the excluded places since the exclusion was added.
 
 If an entry comes back by itself, or the page says that your administrator manages it on your own PC, a program is setting it. Then run a scan with Microsoft Defender Offline from the scan options.
 :::

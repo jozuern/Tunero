@@ -90,7 +90,7 @@ internal sealed class FakeServices : IServiceManager
     public void SetStartType(string name, ServiceStart start)
     {
         if (FailOnWrite.Contains(name)) throw new InvalidOperationException($"access denied: {name}");
-        if (!Start.ContainsKey(name)) throw new InvalidOperationException($"Cannot open service {name}");
+        if (!Start.ContainsKey(name)) throw new InvalidOperationException($"Cannot open service \"{name}\"");
         Start[name] = start;
     }
 }

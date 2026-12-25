@@ -96,11 +96,11 @@ public static partial class ReportBuilder
             foreach (var backup in _input.Changes.OrderByDescending(b => b.Created))
             {
                 var definition = TweakCatalog.Current.Get(backup.TweakId);
-                Line($"- {T("diag.changeLine", $"{ChangeTitle(backup).Title} ({KnownId(backup.TweakId)})", Day(backup.LastApplied.LocalDateTime), VersionText().Match(backup.AppVersion).Value)}");
+                Line($"- {T("diag.changeLine", $"{ChangeTitle(backup).Title} ({KnownId(backup.TweakId, (definition ?? Read(backup.Definition))?.DocId)})", Day(backup.LastApplied.LocalDateTime), VersionText().Match(backup.AppVersion).Value)}");
                 foreach (var entry in backup.Entries)
                 {
                     // The catalog's own words for the place; of any other one only the values, which are numbers or left out.
-                    var place = definition?.Actions.FirstOrDefault(a => a.TargetKey == entry.TargetKey) is { } action ? cleaner.Clean(action.TargetKey) + ": " : "";
+                    var place = definition?.Actions.FirstOrDefault(a => a.TargetKey == entry.TargetKey) is { } action ? action.TargetKey + ": " : "";
                     Line($"    {place}{T("diag.was", Number(entry.Original), Number(entry.Applied))}");
                 }
             }
@@ -110,7 +110,7 @@ public static partial class ReportBuilder
             List(_input.History.OfType<ActionRecord>()
                 .Where(r => r.Time > Since && (r is UndoRecord || r.Result is HistoryResult.Failed or HistoryResult.FailedPartly or HistoryResult.NoEffect))
                 .OrderByDescending(r => r.Time)
-                .Select(r => $"{Minute(r.Time.LocalDateTime)} {Done(r)?.What ?? (r is TweakRecord t ? ChangeTitle(t.Tweak, t.Page, t.Subject).Title : "?")}{(r is TweakRecord { Tweak: var id } ? $" ({KnownId(id)})" : "")} [{r.Result}]{(r.Error is { Length: > 0 } error ? ": " + OneLine(cleaner.CleanError(error)) : "")}"));
+                .Select(r => $"{Minute(r.Time.LocalDateTime)} {Done(r)?.What ?? (r is TweakRecord t ? ChangeTitle(t.Tweak, t.Page, t.Subject).Title : "?")}{(r is TweakRecord k ? $" ({KnownId(k.Tweak, k.Page)})" : "")} [{r.Result}]{(Why(r, cleaner) is { Length: > 0 } why ? ": " + OneLine(why) : "")}"));
 
             Section("unreadable");
             List(_input.Unreadable.Select(u => $"{KnownId(u.TweakId)}: {u.Why}"));
@@ -148,11 +148,43 @@ public static partial class ReportBuilder
         private static bool Names(string id, string variant) =>
             DocStore.Get(id, "en")?.Raw.Split('\n').Any(l => l.StartsWith("::: variant ", StringComparison.Ordinal) && l["::: variant ".Length..].Split(',', StringSplitOptions.TrimEntries).Contains(variant)) == true;
 
+        /// <summary>
+        /// Why something failed. The target stands before it only when it is one of the catalog: any other holds the name of a
+        /// program, a service or a task.
+        /// </summary>
+        private static string Why(ActionRecord record, ReportCleaner cleaner)
+        {
+            if (record.Failures is { Count: > 0 } failures)
+            {
+                var known = record is TweakRecord { Tweak: var id } && TweakCatalog.Current.Get(id) is { } t ? t.Actions.Select(a => a.TargetKey).ToHashSet(StringComparer.Ordinal) : [];
+                return string.Join("; ", failures.Select(f => (f.Key is { } key && known.Contains(key) ? key + ": " : "") + cleaner.CleanError(f.Reason)));
+            }
+            var error = record.Error ?? "";
+            // Until 1.8.58 an undo wrote "target in words: reason" for each target: what follows the last colon is no target.
+            return cleaner.CleanError(record is UndoRecord ? error[(error.LastIndexOf(": ", StringComparison.Ordinal) is >= 0 and var colon ? colon + 2 : 0)..] : error);
+        }
+
         /// <summary>An id of the catalog as it is; one built at runtime holds a name of this PC, so only which kind it is.</summary>
-        private static string KnownId(string id) =>
+        /// <param name="page">The page of the change's title, where the caller knows it.</param>
+        private static string KnownId(string id, string? page = null) =>
             TweakCatalog.Current.Get(id) is not null || DocStore.Ids.Contains(id) ? id
             : WindowsDefaults.IsDefaultId(id) && DocStore.Ids.Contains(id[WindowsDefaults.Prefix.Length..]) ? id
-            : DocStore.Ids.Where(known => id.StartsWith(known + ".", StringComparison.Ordinal)).MaxBy(known => known.Length) is { } kind ? kind + ".*" : "?";
+            : page is not null && DocStore.Ids.Contains(page) ? page + ".*"
+            : (DocStore.Ids.Where(known => id.StartsWith(known + ".", StringComparison.Ordinal)).MaxBy(known => known.Length) ?? RuntimeKind(id)) is { } kind ? kind + ".*" : "?";
+
+        /// <summary>The page of an id built at runtime that begins with another word than its page: a damaged backup has only its file's name.</summary>
+        private static string? RuntimeKind(string id) => id.Split('.') switch
+        {
+            ["startup", "on" or "off", var kind, _, ..] when DocStore.Ids.Contains("startup." + kind) => "startup." + kind,
+            ["service", "start", _, ..] => "service.change",
+            ["priority", _, ..] => "priority.change",
+            ["capability", _, ..] => "capability.change",
+            ["feature", _, ..] => "feature.change",
+            ["device", "msi", _, ..] => DeviceTweaks.MsiDoc,
+            ["device", "affinity", _, ..] => DeviceTweaks.AffinityDoc,
+            ["nvidia", "game", _, ..] => DeviceTweaks.NvidiaGameDoc,
+            _ => null,
+        };
 
         /// <summary>A number as it is, "none" for no value; every other text can be a name or a path.</summary>
         private string Number(Actions.StoredValue? value) => value switch

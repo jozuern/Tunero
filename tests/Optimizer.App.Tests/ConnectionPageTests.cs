@@ -20,11 +20,12 @@ public sealed class ConnectionPageTests : IDisposable
     private readonly AppFixture _fx = new(elevated: true, Nic);
     private readonly FakeConnection _net = new();
     private readonly List<string> _said = [], _fixes = [], _settings = [], _copied = [];
+    private bool _fixWorks = true;
 
     public void Dispose() => _fx.Dispose();
 
     private ConnectionViewModel Card(Func<ConnectionReport, ConnectionStep>? dns = null) =>
-        new(_fx.Host, () => _net, id => { _fixes.Add(id); return Task.CompletedTask; }, _settings.Add, dns ?? (_ => new ConnectionStep("dns")))
+        new(_fx.Host, () => _net, id => { _fixes.Add(id); return Task.FromResult(_fixWorks); }, _settings.Add, dns ?? (_ => new ConnectionStep("dns")))
         {
             Say = _said.Add,
             CopyText = text => { _copied.Add(text); return true; },
@@ -103,7 +104,8 @@ public sealed class ConnectionPageTests : IDisposable
     private static readonly ConnectionFinding[] Causes =
     [
         ConnectionFinding.NotConnected, ConnectionFinding.NoAdapter, ConnectionFinding.NoAddress, ConnectionFinding.RouterDead, ConnectionFinding.NoRouter, ConnectionFinding.FixedWithoutRouter,
-        ConnectionFinding.ServersSilent, ConnectionFinding.NoServers, ConnectionFinding.LookupFails, ConnectionFinding.LineDown, ConnectionFinding.SignInPage, ConnectionFinding.ProxyFails, ConnectionFinding.WebBlocked,
+        ConnectionFinding.ServersSilent, ConnectionFinding.NoServers, ConnectionFinding.LookupFails, ConnectionFinding.LineDown, ConnectionFinding.SignInPage, ConnectionFinding.ProxyFails,
+        ConnectionFinding.ProxySignIn, ConnectionFinding.WebBlocked,
     ];
 
     private static ConnectionReport Report(ConnectionFinding? cause, bool vpn = false, ConnectionFinding? note = null) => new(
@@ -124,6 +126,7 @@ public sealed class ConnectionPageTests : IDisposable
     [InlineData(ConnectionFinding.SignInPage, ConnectionCheck.SignInAddress)]
     [InlineData(ConnectionFinding.RouterDead, null)]
     [InlineData(ConnectionFinding.LineDown, null)]
+    [InlineData(ConnectionFinding.ProxySignIn, null)]
     public async Task TheStepThatFits(ConnectionFinding cause, string? step)
     {
         _fx.Host.Links = [];
@@ -147,6 +150,47 @@ public sealed class ConnectionPageTests : IDisposable
         Assert.Equal((Text("Net_CheckDo_OnlyIpv6"), Text("Quick_IpRenew")), (card.Advice, card.NextText));
     }
 
+    /// <summary>Many VPNs stop every lookup outside their tunnel: other servers would be silent as well, so none are recommended.</summary>
+    [Fact]
+    public void WithAVpnASilentServerIsNormal()
+    {
+        var card = Card();
+        card.Show(Report(null, vpn: true, note: ConnectionFinding.SomeServersSilent));
+        Assert.Equal((Text("Net_CheckSays_Works"), Text("Net_CheckDo_SomeServersSilentVpn"), null), (card.Verdict, card.Advice, card.NextText));
+    }
+
+    /// <summary>A repair that worked makes the result one from before it: it goes, with what was done and the way to a new one.</summary>
+    [Fact]
+    public async Task ARepairTakesTheOldResultAway()
+    {
+        var card = Card();
+        card.Show(Report(ConnectionFinding.LookupFails));
+        var done = 0;
+        card.StepEnded += (_, _) => done++;
+        // Canceled or failed: nothing changed, so the result stands.
+        _fixWorks = false;
+        await card.NextCommand.ExecuteAsync(null);
+        Assert.Equal((Text("Net_CheckSays_LookupFails"), 5, 1), (card.Verdict, card.Rows.Count, done));
+        Assert.Empty(_said);
+
+        _fixWorks = true;
+        await card.NextCommand.ExecuteAsync(null);
+        Assert.Equal((Text("Quick_DnsDone"), Text("Net_CheckChanged"), null, Text("Net_CheckAgain"), 0, 2), (card.Verdict, card.Advice, card.NextText, card.ButtonText, card.Rows.Count, done));
+        Assert.Equal($"{card.Verdict} {card.Advice}", Assert.Single(_said));
+        card.CopyCommand.Execute(null);
+        Assert.Empty(_copied);
+    }
+
+    /// <summary>A page of Windows Settings changes nothing by itself.</summary>
+    [Fact]
+    public async Task OpeningSettingsLeavesTheResult()
+    {
+        var card = Card();
+        card.Show(Report(ConnectionFinding.ProxyFails));
+        await card.NextCommand.ExecuteAsync(null);
+        Assert.Equal((Text("Net_CheckSays_ProxyFails"), 5), (card.Verdict, card.Rows.Count));
+    }
+
     /// <summary>A VPN is the first thing to turn off where it carries the connection, not when the PC has no address.</summary>
     [Fact]
     public void AVpnComesFirstBehindTheRouter()
@@ -163,7 +207,8 @@ public sealed class ConnectionPageTests : IDisposable
     [Fact]
     public void TheCopiedResultNamesNoPublicAddress() => SingleThread.Run(async () =>
     {
-        _net.Devices = [FakeConnection.Adapter(AdapterKind.Cable, addresses: "203.0.113.9 192.168.1.20 2001:db8::9")];
+        // The router has announced its own address on the internet as DNS server, as many do over IPv6.
+        _net.Devices = [FakeConnection.Adapter(AdapterKind.Cable, addresses: "203.0.113.9 192.168.1.20 2001:db8::9", dns: $"{FakeConnection.Router} 2001:db8::1")];
         var card = Card();
         card.CopyCommand.Execute(null);
         Assert.Empty(_copied);
@@ -173,6 +218,7 @@ public sealed class ConnectionPageTests : IDisposable
         Assert.Contains("192.168.1.20", text);
         Assert.DoesNotContain("203.0.113.9", text);
         Assert.DoesNotContain("2001:db8", text);
+        Assert.Contains(Text("Net_CheckIs_NamesFound_At", $"{FakeConnection.Router}, {Text("Net_CheckThisNetwork")}"), text);
         Assert.Equal(8, text.Split('\n').Length);
         Assert.Equal(Text("Bench_Copied"), Assert.Single(_fx.Host.Results).Text);
     });
@@ -247,6 +293,62 @@ public sealed class ConnectionPageTests : IDisposable
         Assert.Equal(Text("Confirm_Undo"), card.NextText);
         await card.NextCommand.ExecuteAsync(null);
         Assert.Equal("192.168.1.1", NameServer);
+        // The result was about the servers that are gone.
+        Assert.Equal((Text("Net_CheckDnsChanged"), null, 0), (card.Verdict, card.NextText, card.Rows.Count));
+    });
+
+    /// <summary>In a hotel that lets only its own DNS server through, the preset is the cause: undoing it is the step, not a restart of the router.</summary>
+    [Fact]
+    public void APresetTheNetworkBlocksIsUndone() => SingleThread.Run(async () =>
+    {
+        _fx.Pc.Network.SetDns(Nic, null);
+        Assert.True(await _fx.Runner.ApplyAsync(TweakCatalog.Current.Get("network.dns.cloudflare")!));
+        _net.Devices = [FakeConnection.Adapter(AdapterKind.Wifi, dns: "1.1.1.1 1.0.0.1")];
+        _net.Silent.UnionWith(["1.1.1.1", "1.0.0.1", "9.9.9.9"]);
+        var card = (await Page()).Connection;
+        await card.ToggleCommand.ExecuteAsync(null);
+        var own = Text("Net_CheckDo_OwnDns", "Cloudflare", DateText.Date(DateTime.Now));
+        Assert.Equal((Text("Net_CheckSays_ServersSilent"), $"{Text("Net_CheckRouterAnswers")} {own}", Text("Confirm_Undo")), (card.Verdict, card.Advice, card.NextText));
+
+        // The router's DNS is silent too: the line may be down, or the network blocks the servers. Both are said.
+        _net.Silent.Add(FakeConnection.Router);
+        _net.RouterAnswersPing = true;
+        await card.ToggleCommand.ExecuteAsync(null);
+        Assert.Equal((Text("Net_CheckSays_LineDown"), $"{Text("Net_CheckDo_LineDown")} {Text("Net_CheckNetworkDns")} {own}", Text("Confirm_Undo")), (card.Verdict, card.Advice, card.NextText));
+        await card.NextCommand.ExecuteAsync(null);
+        Assert.Equal("", NameServer);
+    });
+
+    /// <summary>The same with servers somebody entered by hand: back to automatic, through the DNS choice with its question.</summary>
+    [Fact]
+    public void ServersEnteredByHandGoBackToAutomatic() => SingleThread.Run(async () =>
+    {
+        _fx.Pc.Network.SetDns(Nic, ["192.0.2.53"]);
+        _net.Devices = [FakeConnection.Adapter(AdapterKind.Wifi, dns: "192.0.2.53")];
+        _net.Silent.UnionWith(["192.0.2.53", "1.1.1.1", "9.9.9.9"]);
+        var card = (await Page()).Connection;
+        await card.ToggleCommand.ExecuteAsync(null);
+        Assert.Equal(($"{Text("Net_CheckRouterAnswers")} {Text("Net_CheckDo_Automatic")}", Text("Net_CheckUseAutomatic")), (card.Advice, card.NextText));
+
+        // The question was answered with no: nothing changed.
+        _fx.Dialogs.ConfirmApplyResult = null;
+        await card.NextCommand.ExecuteAsync(null);
+        Assert.Equal(("192.0.2.53", Text("Net_CheckSays_ServersSilent")), (NameServer, card.Verdict));
+        _fx.Dialogs.ConfirmApplyResult = new ConfirmResult(false);
+        await card.NextCommand.ExecuteAsync(null);
+        Assert.Equal(("", Text("Net_CheckDnsChanged")), (NameServer, card.Verdict));
+    });
+
+    /// <summary>The servers are the network's own already: another choice cannot help, the router can.</summary>
+    [Fact]
+    public void WithAutomaticServersTheRouterIsRestarted() => SingleThread.Run(async () =>
+    {
+        _fx.Pc.Network.SetDns(Nic, null);
+        _net.Devices = [FakeConnection.Adapter(AdapterKind.Wifi, dns: "192.0.2.53")];
+        _net.Silent.UnionWith(["192.0.2.53", "1.1.1.1", "9.9.9.9"]);
+        var card = (await Page()).Connection;
+        await card.ToggleCommand.ExecuteAsync(null);
+        Assert.Equal((Text("Net_CheckSays_ServersSilent"), Text("Net_CheckDo_LineDown"), null), (card.Verdict, card.Advice, card.NextText));
     });
 
     /// <summary>Servers of the router or set elsewhere: the step is the public server that answered, through the DNS choice with its question.</summary>
@@ -258,10 +360,11 @@ public sealed class ConnectionPageTests : IDisposable
         var card = (await Page()).Connection;
         await card.ToggleCommand.ExecuteAsync(null);
         Assert.Equal((Text("Net_CheckDo_ServersSilent", "Quad9"), Text("Net_CheckUseDns", "Quad9")), (card.Advice, card.NextText));
+        // The button waits for the change, so the old result goes only after it.
         await card.NextCommand.ExecuteAsync(null);
-        await SingleThread.Until(() => NameServer.Length > 0, "the DNS choice");
         Assert.Equal("9.9.9.9,149.112.112.112", NameServer);
         Assert.Equal(1, _fx.Dialogs.ConfirmApplyCalls);
+        Assert.Equal((Text("Net_CheckDnsChanged"), 0), (card.Verdict, card.Rows.Count));
     });
 
     /// <summary>The services on fakes have no network: a page a test forgot to give one fails instead of contacting an address.</summary>

@@ -48,6 +48,8 @@ public enum ConnectionFinding
     LookupFails,
     /// <summary>The router is there, and nothing behind it answers.</summary>
     LineDown,
+    /// <summary>Windows finds no name, and a proxy server is set: it looks them up itself.</summary>
+    NamesByProxy,
 
     WebReached,
     /// <summary>Pages open, only Microsoft's test address does not: Windows can say "No internet" then.</summary>
@@ -56,6 +58,8 @@ public enum ConnectionFinding
     SignInPage,
     /// <summary>Pages open only without the proxy server set in Windows.</summary>
     ProxyFails,
+    /// <summary>The proxy server asks for a sign-in: browsers do that, this check does not, so nothing behind it was tested.</summary>
+    ProxySignIn,
     /// <summary>Everything before works, and no page opens.</summary>
     WebBlocked,
 }
@@ -67,8 +71,8 @@ public enum AdapterKind { Cable, Wifi, Mobile, Virtual, Vpn }
 public sealed record ConnectionAdapter(AdapterKind Kind, bool Connected, IReadOnlyList<IPAddress> Addresses, IReadOnlyList<IPAddress> Routers,
     IReadOnlyList<IPAddress> DnsServers, bool FixedAddress = false);
 
-/// <summary>What a test address answered: what it always answers, something else, or nothing.</summary>
-public enum WebAnswer { Expected, Other, None }
+/// <summary>What a test address answered: what it always answers, something else, nothing, or the proxy server on the way asked who is there.</summary>
+public enum WebAnswer { Expected, Other, None, ProxySignIn }
 
 /// <summary>An address whose only purpose is to tell whether the internet is reached.</summary>
 /// <param name="Text">What the page starts with; null for one that answers "204 No Content".</param>
@@ -80,6 +84,7 @@ public sealed record WebTest(Uri Address, string? Text)
         204 when Text is null => WebAnswer.Expected,
         200 when Text is not null && body.StartsWith(Text, StringComparison.Ordinal) => WebAnswer.Expected,
         >= 200 and < 400 or 511 => WebAnswer.Other,
+        407 => WebAnswer.ProxySignIn,
         _ => WebAnswer.None,
     };
 }
@@ -104,13 +109,13 @@ public interface IConnectionProbe
     bool ProxySet();
 }
 
-/// <param name="Values">The addresses the text names; a public address of this PC is never among them.</param>
+/// <param name="Values">The addresses the text names (or <see cref="ConnectionCheck.InThisNetwork"/>); a public address of this PC is never among them.</param>
 public sealed record PartResult(ConnectionPart Part, PartState State, ConnectionFinding Finding, IReadOnlyList<string> Values);
 
 /// <param name="Parts">Always all five, in order.</param>
-/// <param name="Cause">What ends the connection; null when it works.</param>
+/// <param name="Cause">What ends the connection, or the check (<see cref="ConnectionFinding.ProxySignIn"/>); null when it works.</param>
 /// <param name="VpnConnected">A VPN is connected: with a problem behind the router it is the first thing to turn off.</param>
-/// <param name="AnsweringServer">The public DNS server that answered where the ones in use did not.</param>
+/// <param name="AnsweringServer">The DNS server that answered where the ones in use did not: a public one, or else the router.</param>
 public sealed record ConnectionReport(IReadOnlyList<PartResult> Parts, ConnectionFinding? Cause, bool VpnConnected, IPAddress? AnsweringServer)
 {
     public PartResult this[ConnectionPart part] => Parts[(int)part];
@@ -120,7 +125,8 @@ public sealed record ConnectionReport(IReadOnlyList<PartResult> Parts, Connectio
 /// "Where does my connection break?": adapter, address, router, names (DNS) and a web page, one after another, up to the
 /// first one that fails. It only reads and asks; nothing is changed. It contacts the router, the DNS servers in use and
 /// Microsoft's test address; only when one of those fails also Mozilla's test address or the public DNS servers of
-/// Cloudflare and Quad9, to tell a broken server from a dead line. docs/PRIVACY.md lists them.
+/// Cloudflare and Quad9, to tell a broken server from a dead line. It never signs in anywhere, not even at a proxy: the app
+/// runs elevated and hands out no credentials. docs/PRIVACY.md lists what is contacted.
 /// </summary>
 public static class ConnectionCheck
 {
@@ -132,6 +138,12 @@ public static class ConnectionCheck
 
     /// <summary>Where Windows sends the browser when a network wants a sign-in first.</summary>
     public const string SignInAddress = "http://www.msftconnecttest.com/redirect";
+
+    /// <summary>
+    /// Stands in <see cref="PartResult.Values"/> for a server inside the home network whose address is a public one: over
+    /// IPv6 its first half is that of every device there and names the line. The window has words for it.
+    /// </summary>
+    public const string InThisNetwork = "@network";
 
     /// <summary>Asked only when the DNS servers in use or both test addresses do not answer.</summary>
     public static readonly IReadOnlyList<IPAddress> PublicServers = [IPAddress.Parse("1.1.1.1"), IPAddress.Parse("9.9.9.9")];
@@ -167,9 +179,13 @@ public static class ConnectionCheck
         // ---------- address ----------
         progress?.Report(ConnectionPart.Address);
         var usable = adapter.Addresses.Where(IsUsable).ToList();
-        if (usable.Count == 0) return Breaks(ConnectionPart.Address, ConnectionFinding.NoAddress);
+        // A connection the PC dials itself on a modem (PPPoE) looks like a VPN and has the address; the adapter below it has none.
+        var dialed = usable.Count == 0 && adapters.Any(a => a is { Connected: true, Kind: AdapterKind.Vpn } && a.Addresses.Any(IsUsable));
+        if (usable.Count == 0 && !dialed) return Breaks(ConnectionPart.Address, ConnectionFinding.NoAddress);
+        // It is no VPN to turn off: nothing would be left.
+        if (dialed) vpn = false;
         // An IPv4 address Windows gave itself beside a real IPv6 one: the router's DHCP did not answer. Judged at the end.
-        var selfGiven = adapter.Addresses.Any(IsSelfGiven) && usable.All(a => a.AddressFamily == AddressFamily.InterNetworkV6);
+        var selfGiven = !dialed && adapter.Addresses.Any(IsSelfGiven) && usable.All(a => a.AddressFamily == AddressFamily.InterNetworkV6);
         Set(ConnectionPart.Address, PartState.Ok, ConnectionFinding.HasAddress, usable.Where(IsPrivate).OrderBy(a => a.AddressFamily).Take(1).Select(Text));
 
         // ---------- router: whether its silence means anything shows behind it ----------
@@ -185,7 +201,7 @@ public static class ConnectionCheck
         // Nothing behind the router answers: the first place that is not right is the cause.
         ConnectionReport NothingBehind(ConnectionPart failed)
         {
-            if (selfGiven) return Breaks(ConnectionPart.Address, ConnectionFinding.NoAddress);
+            if (selfGiven || dialed) return Breaks(ConnectionPart.Address, ConnectionFinding.NoAddress);
             if (routerReached) return Breaks(failed, ConnectionFinding.LineDown);
             Set(failed, PartState.Problem, ConnectionFinding.LineDown);
             return Breaks(ConnectionPart.Router, routers.Count > 0 ? ConnectionFinding.RouterDead
@@ -196,33 +212,52 @@ public static class ConnectionCheck
         progress?.Report(ConnectionPart.Names);
         ct.ThrowIfCancellationRequested();
         var name = Microsoft.Address.Host;
-        var servers = DnsBenchmark.Usable(adapters.Where(a => a.Connected).SelectMany(a => a.DnsServers));
+        var connected = adapters.Where(a => a.Connected).ToList();
+        var own = connected.SelectMany(a => a.Addresses).ToList();
+        var inUse = DnsBenchmark.Usable(connected.SelectMany(a => a.DnsServers));
+        // The IPv6 servers of a preset cannot answer in a network without IPv6: their silence says nothing, so they are not asked.
+        var servers = inUse.Where(s => IsPrivate(s) || own.Any(a => ReachesInternet(a, s.AddressFamily))).ToList();
+        if (servers.Count == 0) servers = [.. inUse];
+        IEnumerable<string> Shown(IEnumerable<IPAddress> dns) => dns.Select(s => !IsPrivate(s) && own.Any(a => InSameNetwork(a, s)) ? InThisNetwork : Text(s)).Distinct();
         var asked = servers.Select(s => probe.AnswersAsync(s, name, ct)).ToList();
         var found = await probe.LooksUpAsync(name, ct);
         var answers = await Task.WhenAll(asked);
         var silent = servers.Where((_, i) => !answers[i]).ToList();
 
-        async Task<IPAddress?> PublicAnswerAsync()
+        async Task<IPAddress?> FirstAnswerAsync(IEnumerable<IPAddress> candidates)
         {
-            var others = PublicServers.Except(servers).ToList();
+            var others = candidates.Except(servers).ToList();
             var replies = await Task.WhenAll(others.Select(s => probe.AnswersAsync(s, name, ct)));
             return others.Where((_, i) => replies[i]).FirstOrDefault();
         }
 
-        if (!found)
+        WebAnswer? page = null;
+        // Behind a proxy it is the proxy that looks names up, and a company's DNS servers may know none from outside.
+        if (!found && probe.ProxySet()) page = await probe.OpensAsync(Microsoft, withoutProxy: false, ct);
+        if (!found && page is null or WebAnswer.None)
         {
             if (silent.Count < servers.Count) return Breaks(ConnectionPart.Names, ConnectionFinding.LookupFails);
-            answering = await PublicAnswerAsync();
+            // A network that lets only its own DNS server through (a hotel, a company) silences the public ones too. Its router
+            // still answers: then the servers set on this PC are the cause, and not the line.
+            answering = await FirstAnswerAsync(PublicServers) ?? await FirstAnswerAsync(routers);
             if (answering is null) return NothingBehind(ConnectionPart.Names);
-            return servers.Count == 0 ? Breaks(ConnectionPart.Names, ConnectionFinding.NoServers) : Breaks(ConnectionPart.Names, ConnectionFinding.ServersSilent, servers.Select(Text));
+            return servers.Count == 0 ? Breaks(ConnectionPart.Names, ConnectionFinding.NoServers) : Breaks(ConnectionPart.Names, ConnectionFinding.ServersSilent, Shown(servers));
         }
+        if (!found) Set(ConnectionPart.Names, PartState.Note, ConnectionFinding.NamesByProxy);
         // All silent while Windows finds names: they are asked another way (DNS over HTTPS only), which is fine.
-        if (silent.Count > 0 && silent.Count < servers.Count) Set(ConnectionPart.Names, PartState.Note, ConnectionFinding.SomeServersSilent, silent.Select(Text));
-        else Set(ConnectionPart.Names, PartState.Ok, ConnectionFinding.NamesFound, servers.Select(Text));
+        else if (silent.Count > 0 && silent.Count < servers.Count) Set(ConnectionPart.Names, PartState.Note, ConnectionFinding.SomeServersSilent, Shown(silent));
+        else Set(ConnectionPart.Names, PartState.Ok, ConnectionFinding.NamesFound, Shown(servers));
 
         // ---------- a web page ----------
         progress?.Report(ConnectionPart.Web);
-        var first = await probe.OpensAsync(Microsoft, withoutProxy: false, ct);
+        // Nothing was tested behind such a proxy, so nothing is called broken.
+        ConnectionReport AsksWhoIsThere()
+        {
+            Set(ConnectionPart.Web, PartState.Note, ConnectionFinding.ProxySignIn);
+            return new ConnectionReport(parts, ConnectionFinding.ProxySignIn, vpn, null);
+        }
+        var first = page ?? await probe.OpensAsync(Microsoft, withoutProxy: false, ct);
+        if (first == WebAnswer.ProxySignIn) return AsksWhoIsThere();
         if (first == WebAnswer.Expected)
         {
             Set(ConnectionPart.Web, PartState.Ok, ConnectionFinding.WebReached);
@@ -230,13 +265,14 @@ public static class ConnectionCheck
         else
         {
             var second = await probe.OpensAsync(Mozilla, withoutProxy: false, ct);
+            if (second == WebAnswer.ProxySignIn) return AsksWhoIsThere();
             if (second != WebAnswer.Expected)
             {
                 if (first == WebAnswer.Other || second == WebAnswer.Other) return Breaks(ConnectionPart.Web, ConnectionFinding.SignInPage);
                 if (probe.ProxySet() && await probe.OpensAsync(Microsoft, withoutProxy: true, ct) == WebAnswer.Expected)
                     return Breaks(ConnectionPart.Web, ConnectionFinding.ProxyFails);
                 // The names can come from the router's memory while the line behind it is down.
-                var lineUp = servers.Where((s, i) => answers[i] && !IsPrivate(s)).Any() || await PublicAnswerAsync() is not null;
+                var lineUp = servers.Where((s, i) => answers[i] && !IsPrivate(s)).Any() || await FirstAnswerAsync(PublicServers) is not null;
                 return lineUp ? Breaks(ConnectionPart.Web, ConnectionFinding.WebBlocked) : NothingBehind(ConnectionPart.Web);
             }
             Set(ConnectionPart.Web, PartState.Note, ConnectionFinding.OnlyTestBlocked);
@@ -265,6 +301,14 @@ public static class ConnectionCheck
         if (a.IsIPv6LinkLocal || a.IsIPv6UniqueLocal || a.IsIPv6SiteLocal) return true;
         return a.AddressFamily == AddressFamily.InterNetwork && a.GetAddressBytes() is [10, ..] or [172, >= 16 and <= 31, ..] or [192, 168, ..];
     }
+
+    /// <summary>The PC's address <paramref name="a"/> leads to the internet in this family: over IPv4 also a private one, which the router translates.</summary>
+    private static bool ReachesInternet(IPAddress a, AddressFamily family) =>
+        a.AddressFamily == family && IsUsable(a) && (family == AddressFamily.InterNetwork || !IsPrivate(a));
+
+    /// <summary>The first 56 bits, the block a line usually gets: the PC's own subnet, and a second one of the same router.</summary>
+    private static bool InSameNetwork(IPAddress a, IPAddress b) =>
+        a.AddressFamily == AddressFamily.InterNetworkV6 && b.AddressFamily == AddressFamily.InterNetworkV6 && a.GetAddressBytes().AsSpan(0, 7).SequenceEqual(b.GetAddressBytes().AsSpan(0, 7));
 
     /// <summary>Without the number of the adapter Windows adds to a link-local address (fe80::1%12).</summary>
     private static string Text(IPAddress a) => a.ToString().Split('%')[0];

@@ -23,12 +23,33 @@ public static class DurableFile
         try
         {
             prepare?.Invoke(tmp);
+            Move(tmp, file, overwrite: true);
         }
         catch
         {
             File.Delete(tmp);
             throw;
         }
-        File.Move(tmp, file, overwrite: true);
+    }
+
+    /// <summary>
+    /// Moves <paramref name="from"/> to <paramref name="to"/>. Windows refuses that while somebody has one of the two open
+    /// (a page of the app, a virus scanner that looks at a new exe, the search index): a matter of milliseconds, so it is
+    /// tried again for half a second before the error counts.
+    /// </summary>
+    public static void Move(string from, string to, bool overwrite = false)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                File.Move(from, to, overwrite);
+                return;
+            }
+            catch (Exception ex) when (attempt < 4 && ex is (IOException and not (FileNotFoundException or DirectoryNotFoundException)) or UnauthorizedAccessException)
+            {
+                Thread.Sleep(50 * (attempt + 1));
+            }
+        }
     }
 }

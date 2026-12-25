@@ -24,7 +24,7 @@ public static class SafeMove
     private const uint Delete = 0x00010000, ReadControl = 0x00020000, WriteDac = 0x00040000, FileReadAttributes = 0x80;
     private const uint FileShareRead = 1, OpenExisting = 3, FileFlagOpenReparsePoint = 0x00200000;
     private const uint OwnerSecurityInformation = 1, GroupSecurityInformation = 2, DaclSecurityInformation = 4;
-    private const int FileRenameInformationEx = 65, ErrorInsufficientBuffer = 122;
+    private const int FileRenameInformation = 10, FileRenameInformationEx = 65, ErrorInsufficientBuffer = 122;
     private const uint RenameReplaceIfExists = 0x1, RenamePosixSemantics = 0x2;
 
     private const int GenericRead = unchecked((int)0x80000000), GenericWrite = 0x40000000, GenericExecute = 0x20000000, GenericAll = 0x10000000;
@@ -116,7 +116,8 @@ public static class SafeMove
     /// that folder object, not through a path. FILE_RENAME_INFORMATION_EX: Flags (4 bytes), RootDirectory (handle,
     /// aligned), FileNameLength (bytes), FileName.
     /// </summary>
-    private static void Rename(SafeFileHandle file, SafeFileHandle folder, string name)
+    /// <param name="plain">The older FileRenameInformation, which FAT32 and exFAT know as well. The same structure, its first byte ReplaceIfExists: left at 0, so nothing may have the name.</param>
+    internal static void Rename(SafeFileHandle file, SafeFileHandle folder, string name, bool plain = false)
     {
         var rootOffset = IntPtr.Size;
         var lengthOffset = 2 * IntPtr.Size;
@@ -129,16 +130,16 @@ public static class SafeMove
         {
             Marshal.Copy(new byte[size], 0, buffer, size);
             folder.DangerousAddRef(ref added);
-            Marshal.WriteInt32(buffer, 0, (int)(RenameReplaceIfExists | RenamePosixSemantics));
+            if (!plain) Marshal.WriteInt32(buffer, 0, (int)(RenameReplaceIfExists | RenamePosixSemantics));
             Marshal.WriteIntPtr(buffer, rootOffset, folder.DangerousGetHandle());
             Marshal.WriteInt32(buffer, lengthOffset, 2 * name.Length);
             Marshal.Copy(name.ToCharArray(), 0, buffer + nameOffset, name.Length);
-            var status = NativeWrite.NtSetInformationFile(file, out _, buffer, (uint)size, FileRenameInformationEx);
+            var status = NativeWrite.NtSetInformationFile(file, out _, buffer, (uint)size, plain ? FileRenameInformation : FileRenameInformationEx);
             // NT_SUCCESS: success and informational codes are 0 or positive; warnings and errors set the sign bit.
             if (status < 0)
             {
                 var error = (int)NativeWrite.RtlNtStatusToDosError(status);
-                throw new IOException($"The file could not be moved to {name}: {new Win32Exception(error).Message}", new Win32Exception(error));
+                throw new IOException($"The file could not be moved to \"{name}\": {new Win32Exception(error).Message}", new Win32Exception(error));
             }
         }
         finally

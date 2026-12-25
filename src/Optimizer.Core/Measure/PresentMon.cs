@@ -86,7 +86,7 @@ public static class PresentMon
     /// </summary>
     public static async Task<FrameStats?> CaptureAsync(IProcessRunner processes, string exe, CaptureRequest request, string outputFolder, CancellationToken ct)
     {
-        if (!IsSafeProcessName(request.Program)) throw new ArgumentException($"invalid process name {request.Program}");
+        if (!IsSafeProcessName(request.Program)) throw new ArgumentException($"invalid process name \"{request.Program}\"");
         Directory.CreateDirectory(outputFolder);
         DeleteLeftovers(outputFolder);
         var csv = FileFor(outputFolder, request.Program);
@@ -162,7 +162,7 @@ public static class PresentMon
     /// <param name="stopSession">Stops the trace session (<see cref="StopSession"/>).</param>
     public static async Task<RecordedFrames?> RecordAsync(IProcessRunner processes, string exe, FramePart part, string outputFolder, Action stopSession, CancellationToken stop)
     {
-        if (!IsSafeProcessName(part.Program)) throw new ArgumentException($"invalid process name {part.Program}");
+        if (!IsSafeProcessName(part.Program)) throw new ArgumentException($"invalid process name \"{part.Program}\"");
         Directory.CreateDirectory(outputFolder);
         DeleteLeftovers(outputFolder);
         var csv = FileFor(outputFolder, part.Program);

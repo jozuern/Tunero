@@ -82,7 +82,7 @@ public sealed partial class Updater(HttpMessageHandler? handler = null, string? 
                 File.Delete(partial);
                 return new(UpdateOutcome.ChecksumMismatch);
             }
-            File.Move(partial, target, overwrite: true);
+            DurableFile.Move(partial, target, overwrite: true);
             return new(UpdateOutcome.Ready, target, actual);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException ||
@@ -132,7 +132,7 @@ public sealed partial class Updater(HttpMessageHandler? handler = null, string? 
         }
         try
         {
-            File.Move(runningExe, old);
+            DurableFile.Move(runningExe, old);
         }
         catch
         {
@@ -142,14 +142,14 @@ public sealed partial class Updater(HttpMessageHandler? handler = null, string? 
         }
         try
         {
-            File.Move(staged, runningExe);
+            DurableFile.Move(staged, runningExe);
         }
         catch (Exception ex)
         {
             try
             {
                 if (File.Exists(runningExe)) SafeDelete.DeleteFile(runningExe);
-                File.Move(old, runningExe);
+                DurableFile.Move(old, runningExe);
             }
             catch (Exception restore) when (restore is IOException or UnauthorizedAccessException)
             {
@@ -194,7 +194,7 @@ public sealed partial class Updater(HttpMessageHandler? handler = null, string? 
             using var pin = SafeDelete.Pin(Path.GetDirectoryName(Path.GetFullPath(runningExe))!, allowRoot: true);
             if (pin is null) return false;
             DeleteIfThere(runningExe);
-            File.Move(old, runningExe);
+            DurableFile.Move(old, runningExe);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

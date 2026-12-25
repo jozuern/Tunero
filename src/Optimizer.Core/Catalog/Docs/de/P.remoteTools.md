@@ -27,7 +27,7 @@ Hier passt nur der Dateiname. Die Signatur des Herstellers fehlt, es kann also a
 Nichts zu tun.
 :::
 ::: status Problem,Info
-**Du kennst das Programm:** Behalte es und wähle **Dieses Ergebnis ignorieren**. Achte darauf, dass es ein eigenes, starkes Passwort hat oder nur läuft, wenn du es brauchst.
+**Du kennst das Programm:** Behalte es und wähle in Tunero **Dieses Ergebnis ignorieren**. Achte darauf, dass es ein eigenes, starkes Passwort hat oder nur läuft, wenn du es brauchst.
 
 **Du weißt nicht, woher es kommt:** Frag zuerst die Leute, die diesen PC benutzen oder sich um ihn kümmern.
 

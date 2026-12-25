@@ -83,17 +83,40 @@ public class ConnectionCheckTests
         Assert.Equal([FakeConnection.Router], r[ConnectionPart.Router].Values);
     }
 
-    /// <summary>The router is there and nothing behind it answers, neither its DNS nor the public servers.</summary>
+    /// <summary>The router is there and nothing behind it answers, neither its DNS (without a line it says "server failure") nor the public servers.</summary>
     [Fact]
     public async Task ADeadLineIsNotTheDnsServersFault()
     {
-        var net = new FakeConnection { LineDown = true, WindowsFindsNames = false, Devices = [FakeConnection.Adapter(AdapterKind.Cable, dns: "8.8.8.8 8.8.4.4")] };
+        var net = new FakeConnection { LineDown = true, RouterAnswersPing = true, Devices = [FakeConnection.Adapter(AdapterKind.Cable, dns: "8.8.8.8 8.8.4.4")] };
+        net.Silent.Add(FakeConnection.Router);
         var r = await ConnectionCheck.RunAsync(net);
         Assert.Equal((ConnectionFinding.LineDown, "+++X-"), (r.Cause, States(r)));
         Assert.Null(r.AnsweringServer);
         Assert.Contains($"dns 1.1.1.1 {TestName}", net.Asked);
         Assert.Contains($"dns 9.9.9.9 {TestName}", net.Asked);
+        Assert.Contains($"dns {FakeConnection.Router} {TestName}", net.Asked);
         Assert.DoesNotContain(MicrosoftPage, net.Asked);
+    }
+
+    /// <summary>
+    /// A hotel or company network that lets only its own DNS server through: the servers set on this PC and the public ones are
+    /// silent, the router finds names. The cause is the choice of servers, not the line.
+    /// </summary>
+    [Fact]
+    public async Task ANetworkThatAllowsOnlyItsOwnDnsIsNoDeadLine()
+    {
+        var net = new FakeConnection { Devices = [FakeConnection.Adapter(AdapterKind.Wifi, dns: "1.1.1.1 1.0.0.1")] };
+        net.Silent.UnionWith(["1.1.1.1", "1.0.0.1", "9.9.9.9"]);
+        var r = await ConnectionCheck.RunAsync(net);
+        Assert.Equal((ConnectionFinding.ServersSilent, "+++X-"), (r.Cause, States(r)));
+        Assert.Equal(["1.1.1.1", "1.0.0.1"], r[ConnectionPart.Names].Values);
+        Assert.Equal(FakeConnection.Router, r.AnsweringServer?.ToString());
+        // Last of all: a public server that answers is the better proof, and then the router is not bothered.
+        Assert.Equal($"dns {FakeConnection.Router} {TestName}", net.Asked[^1]);
+        net.Silent.Remove("9.9.9.9");
+        net.Asked.Clear();
+        Assert.Equal("9.9.9.9", (await ConnectionCheck.RunAsync(net)).AnsweringServer?.ToString());
+        Assert.DoesNotContain($"dns {FakeConnection.Router} {TestName}", net.Asked);
     }
 
     /// <summary>The router's own memory still knows the name, and no page opens: the line behind it is down.</summary>
@@ -189,6 +212,48 @@ public class ConnectionCheckTests
         Assert.Equal(withoutProxy is not null, net.Asked.Contains(MicrosoftPage + " direct"));
     }
 
+    /// <summary>A company's proxy wants a sign-in, which this check does not do: it says that, and blames neither the line nor Windows.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AProxyThatWantsASignInEndsTheTest(bool namesFound)
+    {
+        // The company's DNS servers know no outside names, and its firewall lets nothing past the proxy.
+        var net = new FakeConnection { MicrosoftPage = WebAnswer.ProxySignIn, MozillaPage = WebAnswer.ProxySignIn, WithoutProxy = WebAnswer.None };
+        net.Silent.UnionWith(["1.1.1.1", "9.9.9.9"]);
+        if (!namesFound) net.Silent.Add(FakeConnection.Router);
+        net.RouterAnswersPing = true;
+        var r = await ConnectionCheck.RunAsync(net);
+        Assert.Equal((ConnectionFinding.ProxySignIn, namesFound ? "++++!" : "+++!!"), (r.Cause, States(r)));
+        Assert.Equal(namesFound ? ConnectionFinding.NamesFound : ConnectionFinding.NamesByProxy, r[ConnectionPart.Names].Finding);
+        // The same proxy is not asked again, and nothing goes past it.
+        Assert.Equal([MicrosoftPage], net.Asked.Where(a => a.StartsWith("open", StringComparison.Ordinal)));
+        Assert.DoesNotContain(net.Asked, a => a.StartsWith("dns 1.1.1.1", StringComparison.Ordinal));
+    }
+
+    /// <summary>Only the second page meets the proxy's question (the first is on its list of exceptions and blocked).</summary>
+    [Fact]
+    public async Task TheSignInOfTheProxyCountsForEitherPage()
+    {
+        var r = await ConnectionCheck.RunAsync(new FakeConnection { MicrosoftPage = WebAnswer.None, MozillaPage = WebAnswer.ProxySignIn, WithoutProxy = WebAnswer.None });
+        Assert.Equal((ConnectionFinding.ProxySignIn, "++++!"), (r.Cause, States(r)));
+    }
+
+    /// <summary>Behind a proxy Windows need not find a name: the page is tried before a line or a DNS server is blamed.</summary>
+    [Fact]
+    public async Task AProxyFindsTheNamesItself()
+    {
+        var net = new FakeConnection { WindowsFindsNames = false, WithoutProxy = WebAnswer.None, RouterAnswersPing = true };
+        net.Silent.UnionWith([FakeConnection.Router, "1.1.1.1", "9.9.9.9"]);
+        var r = await ConnectionCheck.RunAsync(net);
+        Assert.Equal((null, "+++!+", ConnectionFinding.NamesByProxy), (r.Cause, States(r), r[ConnectionPart.Names].Finding));
+        Assert.Single(net.Asked, MicrosoftPage);
+
+        // Nothing comes through the proxy either: judged as without one.
+        net.MicrosoftPage = WebAnswer.None;
+        Assert.Equal(ConnectionFinding.LineDown, (await ConnectionCheck.RunAsync(net)).Cause);
+    }
+
     /// <summary>A public DNS server in use that answers proves the line, so no other one is asked.</summary>
     [Fact]
     public async Task AnAnsweringPublicServerProvesTheLine()
@@ -225,6 +290,77 @@ public class ConnectionCheckTests
 
         net.LineDown = true;
         Assert.Equal(ConnectionFinding.NoAddress, (await ConnectionCheck.RunAsync(net)).Cause);
+    }
+
+    /// <summary>
+    /// A PC on a modem that dials in itself: the connection it dialed has the address, the cable adapter below only the one
+    /// Windows gives it. While everything behind works there is nothing to repair; when nothing does, the missing address is it.
+    /// </summary>
+    [Fact]
+    public async Task AnAddressOfADialedConnectionCounts()
+    {
+        var net = new FakeConnection
+        {
+            Devices =
+            [
+                FakeConnection.Adapter(AdapterKind.Vpn, addresses: "203.0.113.9", routers: "", dns: "192.0.2.53"),
+                FakeConnection.Adapter(AdapterKind.Cable, addresses: "169.254.1.1", routers: "", dns: ""),
+            ],
+        };
+        var r = await ConnectionCheck.RunAsync(net);
+        Assert.Equal((null, "++-++"), (r.Cause, States(r)));
+        Assert.Equal(ConnectionFinding.HasAddress, r[ConnectionPart.Address].Finding);
+        Assert.Empty(r[ConnectionPart.Address].Values);
+        // It carries the connection: turning it off, as a VPN, would end it.
+        Assert.False(r.VpnConnected);
+
+        net.LineDown = true;
+        Assert.Equal((ConnectionFinding.NoAddress, "+X---"), ((await ConnectionCheck.RunAsync(net)) is var dead ? dead.Cause : null, States(dead)));
+    }
+
+    /// <summary>
+    /// The IPv6 servers of a preset in a network without IPv6 cannot answer there: they are neither asked nor judged. The
+    /// router's own IPv6 address needs no internet, so it is.
+    /// </summary>
+    [Fact]
+    public async Task ServersOfAFamilyWithoutInternetAreNotJudged()
+    {
+        const string preset = "1.1.1.1 1.0.0.1 2606:4700:4700::1111 2606:4700:4700::1001";
+        var net = new FakeConnection { Devices = [FakeConnection.Adapter(AdapterKind.Cable, addresses: "192.168.1.20 fe80::5%7 fd00::5", dns: preset)] };
+        net.Silent.UnionWith(["2606:4700:4700::1111", "2606:4700:4700::1001"]);
+        var r = await ConnectionCheck.RunAsync(net);
+        Assert.Equal((null, "+++++"), (r.Cause, States(r)));
+        Assert.Equal(["1.1.1.1", "1.0.0.1"], r[ConnectionPart.Names].Values);
+        Assert.DoesNotContain(net.Asked, a => a.StartsWith("dns 2606", StringComparison.Ordinal));
+
+        // With an address on the internet over IPv6 the same silence is a note.
+        net.Devices = [FakeConnection.Adapter(AdapterKind.Cable, addresses: "192.168.1.20 2001:db8::20", dns: preset)];
+        Assert.Equal(["2606:4700:4700::1111", "2606:4700:4700::1001"], (await ConnectionCheck.RunAsync(net))[ConnectionPart.Names].Values);
+
+        net.Devices = [FakeConnection.Adapter(AdapterKind.Cable, dns: "192.168.1.1 fe80::1%7")];
+        net.Silent.Add("fe80::1%7");
+        Assert.Equal((PartState.Note, "fe80::1"), ((await ConnectionCheck.RunAsync(net))[ConnectionPart.Names] is var names ? names.State : default, Assert.Single(names.Values)));
+    }
+
+    /// <summary>Only such servers are set: they are the cause, and "no server is set" would be wrong.</summary>
+    [Fact]
+    public async Task OnlyServersThatCannotBeReachedAreTheCause()
+    {
+        var net = new FakeConnection { Devices = [FakeConnection.Adapter(AdapterKind.Cable, dns: "2606:4700:4700::1111")] };
+        net.Silent.Add("2606:4700:4700::1111");
+        var r = await ConnectionCheck.RunAsync(net);
+        Assert.Equal((ConnectionFinding.ServersSilent, "1.1.1.1"), (r.Cause, r.AnsweringServer?.ToString()));
+        Assert.Equal(["2606:4700:4700::1111"], r[ConnectionPart.Names].Values);
+    }
+
+    /// <summary>A server at a public IPv6 address of the home network: that address starts like every one of this line, so it is not named.</summary>
+    [Fact]
+    public async Task AServerInTheHomeNetworkIsNotNamedByItsPublicAddress()
+    {
+        var net = new FakeConnection { Devices = [FakeConnection.Adapter(AdapterKind.Cable, addresses: "192.168.1.20 2001:db8:12:3400::9", dns: "192.168.1.1 2001:db8:12:3400::1 2001:db8:12:3401::1 2001:db8:99::1")] };
+        Assert.Equal(["192.168.1.1", ConnectionCheck.InThisNetwork, "2001:db8:99::1"], (await ConnectionCheck.RunAsync(net))[ConnectionPart.Names].Values);
+        net.Silent.Add("2001:db8:12:3400::1");
+        Assert.Equal([ConnectionCheck.InThisNetwork], (await ConnectionCheck.RunAsync(net))[ConnectionPart.Names].Values);
     }
 
     [Fact]
@@ -273,6 +409,7 @@ public class ConnectionCheckTests
     [InlineData(302, "", WebAnswer.Other)]
     [InlineData(511, "", WebAnswer.Other)]
     [InlineData(403, "blocked", WebAnswer.None)]
+    [InlineData(407, "", WebAnswer.ProxySignIn)]
     [InlineData(502, "proxy error", WebAnswer.None)]
     public void WhatMicrosoftsPageAnswers(int status, string body, WebAnswer answer) => Assert.Equal(answer, ConnectionCheck.Microsoft.Judge(status, body));
 
@@ -281,6 +418,7 @@ public class ConnectionCheckTests
     [InlineData(200, WebAnswer.Other)]
     [InlineData(307, WebAnswer.Other)]
     [InlineData(404, WebAnswer.None)]
+    [InlineData(407, WebAnswer.ProxySignIn)]
     public void WhatMozillasPageAnswers(int status, WebAnswer answer) => Assert.Equal(answer, ConnectionCheck.Mozilla.Judge(status, ""));
 
     [Theory]
