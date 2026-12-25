@@ -25,7 +25,7 @@ We could not read the System event log, so we do not know whether the PC shut do
 :::
 
 ## Why it matters
-When the PC shuts down unexpectedly, Windows logs event 41 at the next start. Such a shutdown is caused by an interruption of the power supply or by a Stop error (blue screen) [1]. Without a Stop error code, Microsoft points to the power supply, a hang that was ended with the power button, overclocking, the memory and overheating [1].
+When the PC shuts down unexpectedly, Windows logs event 41 at the next start. Such a shutdown can be caused by an interruption of the power supply or by a Stop error (blue screen) [1]. Without a Stop error code, Microsoft points to the power supply, a hang that was ended with the power button, overclocking, the memory and overheating [1].
 ::: variant once
 One such shutdown is not proof of a fault: a power cut, a pulled plug or, on a laptop, an empty battery is enough [1]. Work you had not saved is lost, though. If it happens again, it is worth a closer look.
 :::

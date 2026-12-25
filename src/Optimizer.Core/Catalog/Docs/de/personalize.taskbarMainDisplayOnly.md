@@ -10,7 +10,7 @@ Windows kann auf jedem angeschlossenen Bildschirm eine eigene Taskleiste zeigen 
 Ein zweiter Bildschirm, auf dem den ganzen Tag ein Stream, ein Chat oder eine Karte läuft, hat keine Leiste mehr am unteren Rand.
 
 ## Belege
-Microsoft beschreibt die Einstellung [1][2], der Registry-Wert ist aber nicht dokumentiert. Wir haben ihn noch nicht selbst unter Windows getestet, deshalb ist der Tweak eine Vorschau. Kein Einfluss auf Framerate oder Latenz. Mit nur einem Bildschirm ändert sich nichts.
+Microsoft beschreibt die Einstellung [1][2] und nennt diesen Wert, aber in anderer Form als die Zahl, die Tunero schreibt. Die Zahl selbst ist nicht dokumentiert. Wir haben ihn noch nicht selbst unter Windows getestet, deshalb ist der Tweak eine Vorschau. Kein Einfluss auf Framerate oder Latenz. Mit nur einem Bildschirm ändert sich nichts.
 
 ## Nachteile & Risiken
 Fenster auf den anderen Bildschirmen haben ihre Schaltfläche nur noch in der Taskleiste des Hauptbildschirms.

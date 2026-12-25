@@ -34,9 +34,10 @@ Nothing to do.
 **A caller talked you into it:**
 1. Disconnect the PC from the internet.
 2. Remove the program: **Remove apps** page, "Installed programs". A program that was only downloaded is not in that list: end it and delete the file.
-3. Change the passwords you typed or had open during the call [1]. Do it on another device, and start with your email and your bank.
-4. Call your bank if you paid something or it was open on the screen.
-5. Consider resetting the PC: Microsoft advises it when a scammer had access [1].
+3. Run a full scan with Windows Security [1].
+4. Change the passwords you typed or had open during the call [1]. Do it on another device, and start with your email and your bank.
+5. Call your bank if you paid something or it was open on the screen.
+6. Consider resetting the PC: Microsoft advises it when a scammer had access [1].
 :::
 
 ## How to check the fix

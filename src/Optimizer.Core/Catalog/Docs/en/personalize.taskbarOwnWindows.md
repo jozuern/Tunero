@@ -10,7 +10,7 @@ With a taskbar on all displays [2], Windows has three choices for the buttons of
 Each taskbar is shorter and shows what you see on that display.
 
 ## Evidence
-Microsoft describes the setting [1] but does not document this registry value. We have not tested it on Windows ourselves yet, so it is a preview. No effect on frame rate or latency. It only shows with two or more displays and a taskbar on each.
+Microsoft names this value [1], but in another form than the number the app writes, so the number itself is not documented. We have not tested it on Windows ourselves yet, so it is a preview. No effect on frame rate or latency. It only shows with two or more displays and a taskbar on each.
 
 ## Trade-offs & risks
 To switch to a window you have to know on which display it is open.

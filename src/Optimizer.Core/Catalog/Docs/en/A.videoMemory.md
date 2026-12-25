@@ -2,10 +2,10 @@
 
 ## Summary
 ::: variant slowLink
-{{gpu}} has {{vram}} of video memory and a slow link to the PC. A game that needs more can stutter badly. Setting textures one step lower avoids it.
+{{gpu}} has {{vram}} of video memory and a slow link to the PC. A game that needs more can stutter badly. Setting textures one step lower often helps.
 :::
 ::: variant memory
-{{gpu}} has {{vram}} of video memory, and the PC has {{memory}} of memory. A game that needs more of both can stutter. Setting textures one step lower avoids it.
+{{gpu}} has {{vram}} of video memory, and the PC has {{memory}} of memory. A game that needs more of both can stutter. Setting textures one step lower often helps.
 :::
 ::: variant enough
 {{gpu}} has {{vram}} of video memory, more than the 8 GB that current games fill first.
@@ -29,7 +29,7 @@ We read the video memory, the lanes and the PCIe generation of card and slot, an
 
 ## How to fix
 ::: variant slowLink,memory
-1. In the game, set **texture quality** one step lower. Many games show how much video memory the settings need. This costs nothing and usually helps most.
+1. In the game, set **texture quality** one step lower. Many games show how much video memory the settings need. This costs a little detail and no money, and it often helps most.
 2. If you use DLSS, FSR or XeSS, a lower quality level saves some video memory too.
 3. Close programs that use video memory while you play, such as browsers and wallpaper programs. Task Manager > Details shows it in the column **Dedicated GPU memory**.
 ::: if littleMemory

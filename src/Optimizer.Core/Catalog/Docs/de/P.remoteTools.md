@@ -34,9 +34,10 @@ Nichts zu tun.
 **Ein Anrufer hat dich dazu gebracht:**
 1. Trenne den PC vom Internet.
 2. Entferne das Programm: Seite **Apps entfernen**, „Installierte Programme“. Ein Programm, das nur heruntergeladen wurde, steht nicht in der Liste: Beende es und lösche die Datei.
-3. Ändere die Passwörter, die du während des Anrufs eingetippt hast oder die offen waren [1]. Nimm dafür ein anderes Gerät und fang mit E-Mail und Bank an.
-4. Ruf deine Bank an, wenn du etwas bezahlt hast oder sie auf dem Bildschirm offen war.
-5. Überlege, den PC zurückzusetzen: Microsoft rät dazu, wenn ein Betrüger Zugriff hatte [1].
+3. Starte eine vollständige Überprüfung mit Windows-Sicherheit [1].
+4. Ändere die Passwörter, die du während des Anrufs eingetippt hast oder die offen waren [1]. Nimm dafür ein anderes Gerät und fang mit E-Mail und Bank an.
+5. Ruf deine Bank an, wenn du etwas bezahlt hast oder sie auf dem Bildschirm offen war.
+6. Überlege, den PC zurückzusetzen: Microsoft rät dazu, wenn ein Betrüger Zugriff hatte [1].
 :::
 
 ## So prüfst du die Behebung

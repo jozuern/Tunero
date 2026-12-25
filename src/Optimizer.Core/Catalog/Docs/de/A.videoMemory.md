@@ -2,10 +2,10 @@
 
 ## Zusammenfassung
 ::: variant slowLink
-{{gpu}} hat {{vram}} Grafikspeicher und eine langsame Anbindung. Braucht ein Spiel mehr, kann es stark ruckeln. Eine Stufe niedrigere Texturen verhindern das.
+{{gpu}} hat {{vram}} Grafikspeicher und eine langsame Anbindung. Braucht ein Spiel mehr, kann es stark ruckeln. Eine Stufe niedrigere Texturen helfen oft.
 :::
 ::: variant memory
-{{gpu}} hat {{vram}} Grafikspeicher, der PC {{memory}} RAM. Braucht ein Spiel von beidem mehr, kann es ruckeln. Eine Stufe niedrigere Texturen verhindern das.
+{{gpu}} hat {{vram}} Grafikspeicher, der PC {{memory}} RAM. Braucht ein Spiel von beidem mehr, kann es ruckeln. Eine Stufe niedrigere Texturen helfen oft.
 :::
 ::: variant enough
 {{gpu}} hat {{vram}} Grafikspeicher, mehr als die 8 GB, die aktuelle Spiele zuerst füllen.
@@ -29,7 +29,7 @@ Wir lesen Grafikspeicher, Lanes und PCIe-Generation von Karte und Steckplatz sow
 
 ## So behebst du es
 ::: variant slowLink,memory
-1. Stelle im Spiel die **Texturqualität** eine Stufe niedriger. Viele Spiele zeigen an, wie viel Grafikspeicher die Einstellungen brauchen. Das kostet nichts und hilft meist am meisten.
+1. Stelle im Spiel die **Texturqualität** eine Stufe niedriger. Viele Spiele zeigen an, wie viel Grafikspeicher die Einstellungen brauchen. Das kostet etwas Bildschärfe, aber kein Geld, und hilft oft am meisten.
 2. Nutzt du DLSS, FSR oder XeSS, spart eine niedrigere Qualitätsstufe ebenfalls etwas Grafikspeicher.
 3. Schließe beim Spielen Programme, die Grafikspeicher belegen, etwa Browser und Programme für bewegte Hintergründe. Der Task-Manager zeigt ihn unter Details in der Spalte **Dedizierter GPU-Speicher**.
 ::: if littleMemory

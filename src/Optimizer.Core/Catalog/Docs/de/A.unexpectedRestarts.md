@@ -25,7 +25,7 @@ Wir konnten das System-Ereignisprotokoll nicht lesen und wissen deshalb nicht, o
 :::
 
 ## Warum das wichtig ist
-Schaltet sich der PC unerwartet ab, protokolliert Windows beim nächsten Start das Ereignis 41. Die Ursache ist eine unterbrochene Stromversorgung oder ein Stop-Fehler (Bluescreen) [1]. Gibt es keinen Stop-Fehlercode, nennt Microsoft als Prüfpunkte das Netzteil, einen Hänger, den du mit dem Netzschalter beendet hast, Übertaktung, den RAM und Überhitzung [1].
+Schaltet sich der PC unerwartet ab, protokolliert Windows beim nächsten Start das Ereignis 41. Die Ursache kann eine unterbrochene Stromversorgung oder ein Stop-Fehler (Bluescreen) sein [1]. Gibt es keinen Stop-Fehlercode, nennt Microsoft als Prüfpunkte das Netzteil, einen Hänger, den du mit dem Netzschalter beendet hast, Übertaktung, den RAM und Überhitzung [1].
 ::: variant once
 Eine einzelne Abschaltung beweist keinen Defekt: Ein Stromausfall, ein gezogener Stecker oder beim Laptop ein leerer Akku reicht [1]. Was du nicht gespeichert hattest, ist trotzdem weg. Passiert es wieder, lohnt sich ein genauerer Blick.
 :::

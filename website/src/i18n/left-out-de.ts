@@ -69,8 +69,8 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
     text: 'Die App liest und schreibt nur Treibereinstellungen, die NVIDIA in NvApiDriverSettings.h dokumentiert. NVIDIA Profile Inspector nennt viele seiner Einstellungen selbst versteckt, experimentell oder undokumentiert, mit wechselnder Wirkung [1].',
   },
   nvidiaUltraLowLatency: {
-    of: 'f5d8f6f091f6',
-    text: 'Die Treibereinstellung hinter Ultra steht nicht in NVIDIAs öffentlicher Liste der Treibereinstellungen [1]. Dort gibt es nur die Grenze für vorgerenderte Bilder, die auch die Stufe „Ein“ setzt. Wähle Ultra in der NVIDIA-Systemsteuerung, oder schalte Reflex in Spielen ein, die es haben.',
+    of: 'c0d9916dc4e3',
+    text: 'Die Treibereinstellung hinter Ultra steht nicht in NVIDIAs öffentlicher Liste der Treibereinstellungen [1]. Dort gibt es nur die Grenze für vorgerenderte Bilder, die auch die Stufe „Ein“ setzt. Wähle Ultra in der NVIDIA App (bei älteren Treibern in der NVIDIA-Systemsteuerung), oder schalte Reflex in Spielen ein, die es haben.',
   },
   tcpNoDelay: {
     of: 'a91fa5211ad4',
@@ -113,8 +113,8 @@ export const leftOutGerman: Record<string, { of: string; text: string }> = {
     text: 'Der Fault Tolerant Heap greift bei Programmen ein, die wiederholt abgestürzt sind, damit sie nicht mehr abstürzen. Die allermeisten müssen daran nichts ändern [1]. Ihn abzuschalten bringt diese Abstürze zurück und macht nichts schneller.',
   },
   registryCleaning: {
-    of: 'edfe56d61ff1',
-    text: 'Schlüssel, die eine Deinstallation zurücklässt, belegen keinen messbaren Platz, und keine Messung zeigt, dass sie Windows bremsen. Eine falsche Vermutung löscht Schlüssel, die andere Programme mitnutzen, und macht diese kaputt. Die App bereinigt nur bekannte Dateikategorien. Autostart-Einträge schaltet sie ab. Mit „Eintrag löschen“ löscht sie einzelne davon, mit einer Sicherung, die Rückgängig wieder einspielt.',
+    of: '266141f9602b',
+    text: 'Schlüssel, die eine Deinstallation zurücklässt, belegen keinen messbaren Platz, und keine Messung zeigt, dass sie Windows bremsen. Eine falsche Vermutung löscht Schlüssel, die andere Programme mitnutzen, und macht diese kaputt. Die App sucht nicht nach Resten in der Registry. Sie löscht nur einzelne Einträge, die du auswählst, etwa einen Autostart-Eintrag oder den Listeneintrag eines Programms ohne Deinstallationsprogramm, mit einer Sicherung, die Rückgängig wieder einspielt.',
   },
   netshTcp: {
     of: 'f9496aee40ae',

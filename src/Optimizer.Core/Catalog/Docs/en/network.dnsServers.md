@@ -4,7 +4,7 @@
 Sets the DNS servers of your connected physical network adapters, for IPv4 and IPv6, to a public resolver. Changes how fast names are looked up, not your ping in games.
 
 ## How it works
-Every connection starts by looking up a name (for example a game's login server). Usually the router's or provider's DNS server answers. The app sets the DNS servers of each connected physical adapter to the chosen provider: the IPv4 servers through Windows' network configuration [1], the IPv6 servers through its interface settings [2]. It uses the addresses the providers publish [3][4][5][6][7][8]. The IPv6 servers are set only on an adapter that uses IPv6 at that moment. Undo restores the previous setting of each adapter, separately for IPv4 and IPv6, including "automatic".
+Every connection starts by looking up a name (for example a game's login server). Usually the router's or provider's DNS server answers. The app sets the DNS servers of each connected physical adapter to the chosen provider: the IPv4 servers through Windows' network configuration [1], the IPv6 servers through its interface settings [2]. It uses the addresses the providers publish [3][4][5][6][7][8]; the IPv6 addresses for OpenDNS come from the page of Cisco Umbrella [7]. The IPv6 servers are set only on an adapter that uses IPv6 at that moment. Undo restores the previous setting of each adapter, separately for IPv4 and IPv6, including "automatic".
 
 ## Why it can help
 A slow or unreliable DNS server delays every new connection: launchers, store pages, matchmaking. The DNS benchmark on the Tools page (Network tab) measures which server answers fastest from your connection.

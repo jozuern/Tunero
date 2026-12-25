@@ -64,7 +64,7 @@ If your programs use the integrated graphics a lot, for example to edit videos, 
 ::: include recoveryKey 3 4
 ::: include openBios
 1. Look in the BIOS for the size of the graphics memory (**UMA Frame Buffer Size**, **iGPU Memory** or **DVMT**) and set it to **Auto** or a smaller value.
-1. If the missing part stays, look for a limit in Windows: press **Windows+R**, type `msconfig`, then **Boot > Advanced options**. **Maximum memory** must be off [2]. If it is, a module may not be recognized: shut down, unplug the PC and seat every module again.
+1. If the missing part stays, look for a limit in Windows: press **Windows+R**, type `msconfig`, then **Boot > Advanced options**. **Maximum memory** must be off: such a boot option keeps Windows from using all memory [2]. If it is, a module may not be recognized: shut down, unplug the PC and seat every module again.
 
 ::: include noStart 6 7
 :::

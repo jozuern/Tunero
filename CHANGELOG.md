@@ -103,6 +103,7 @@
 - **Services on Startup** have the same start type box as on Services & tasks.
 - **Before the Recycle Bin is emptied,** Tunero says how many pictures and videos in it would be gone for good.
 - **Overview:** the profile is chosen at the top, and the counts filter the results; screen readers hear why a row is listed, and the keyboard focus stays in place after a fix.
+- **Explanations** corrected after every new page's sources were opened again; the steps for G-SYNC and V-Sync name the NVIDIA App, because a clean driver installation no longer brings the NVIDIA Control Panel.
 
 ### Fixed
 

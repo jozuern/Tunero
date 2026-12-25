@@ -159,7 +159,7 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `personalize.taskViewHidden` | Taskbar: Task View button hidden | safe | sign out | registry |
 | `personalize.taskViewHiddenHome` | Taskbar: no Task View button | safe, preview | sign out | registry |
 | `personalize.startRecentlyAddedHidden` | Start: no recently added apps | safe | sign out | registry |
-| `personalize.startRecentlyAddedHiddenHome` | Start: no recently added apps (Home) | safe | sign out | registry |
+| `personalize.startRecentlyAddedHiddenHome` | Start: no recently added apps (Home) | safe, preview | sign out | registry |
 | `personalize.startMostUsedHidden` | Start: no most used apps | safe | sign out | registry |
 | `system.longPaths` | Long file paths | safe | restart | registry |
 | `security.lsaProtection` | LSA protection on | moderate | restart | registry |
@@ -173,7 +173,7 @@ Preconditions, or there is nothing to change on a clean install: turn on memory 
 | `personalize.titleBarShakeOff` | No minimizing by shaking a window | safe | sign out | registry |
 | `personalize.startWebsitesHidden` | Start: no recommended websites | safe | sign out | registry |
 | `personalize.startUserInfoHidden` | Start: hide name and profile picture | safe, preview | sign out | registry |
-| `personalize.startCategoryViewHidden` | Start: no category view | safe | sign out | registry |
+| `personalize.startCategoryViewHidden` | Start: no category view | safe, preview | sign out | registry |
 | `input.printScreenSnippingOff` | Print Screen copies the screen again | safe | sign out | registry |
 | `explorer.fullPathTitle` | File Explorer: full path in the title | safe | sign out | registry |
 | `visual.wallpaperFullQuality` | Desktop wallpaper without JPEG recompression | safe | sign out | registry |

@@ -68,4 +68,4 @@ Restart the PC and scan again. "Last Windows update" should show today's date.
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/deployment/update/release-cycle
 2. https://support.microsoft.com/windows/manage-updates-in-windows-643e9ea7-3cf6-7da6-a25c-95d4f7f099fe
-3. https://support.microsoft.com/en-us/windows/experience/backup-recovery/recovery-options-in-windows
+3. https://support.microsoft.com/en-us/Windows/Deployment/Install-Upgrade/fix-issues-by-reinstalling-the-current-version-of-windows

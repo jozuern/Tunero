@@ -24,7 +24,7 @@ Wir lesen den Zustand aus der Einstellungsdatei der Wiederherstellungsumgebung, 
 ## So behebst du es
 ::: status Problem
 1. Öffne die Seite **Tools** und nutze **Wiederherstellungsumgebung einschalten**.
-2. Meldet Windows, dass das Abbild fehlt, wurde es gelöscht, oder seine Partition ist weg. Einstellungen > System > Wiederherstellung > „Probleme mittels Windows Update beheben“ installiert die aktuelle Windows-Version neu, deine Dateien, Apps und Einstellungen bleiben erhalten [3].
+2. Meldet Windows, dass das Abbild fehlt, wurde es gelöscht, oder seine Partition ist weg. Einstellungen > System > Wiederherstellung > „Probleme mit Windows Update beheben“ installiert die aktuelle Windows-Version neu, deine Dateien, Apps und Einstellungen bleiben erhalten [4].
 :::
 ::: status Unknown
 Sieh selbst nach: Öffne das Terminal als Administrator und führe `reagentc /info` aus. Beim Status von Windows RE sollte „Enabled“ oder „Aktiviert“ stehen. Steht dort „Disabled“ oder „Deaktiviert“, öffne die Seite **Tools** und nutze **Wiederherstellungsumgebung einschalten**.
@@ -44,3 +44,4 @@ Scanne noch einmal. Bei „Wiederherstellungsumgebung“ sollte „An“ stehen.
 1. https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-recovery-environment--windows-re--technical-reference
 2. https://learn.microsoft.com/en-us/windows/configuration/point-in-time-restore
 3. https://support.microsoft.com/en-us/windows/experience/backup-recovery/recovery-options-in-windows
+4. https://support.microsoft.com/de-de/Windows/Deployment/Install-Upgrade/fix-issues-by-reinstalling-the-current-version-of-windows

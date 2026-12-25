@@ -4,10 +4,10 @@
 Start opens with the whole list of your pinned apps instead of only the first rows.
 
 ## How it works
-Start shows some rows of your pinned apps, with "Show all" next to them for the rest [2]. The app sets ShowAllPinsList = 1, the value behind this choice in Windows Settings [1]. If Start does not change right away, sign out and in again.
+Start shows part of your pinned apps, with "Show all" for the rest. Start remembers this choice: the section stays expanded the next time you open Start [2]. The app sets ShowAllPinsList = 1, the value behind this choice in Windows Settings [1]. If Start does not change right away, sign out and in again.
 
 ## Why it can help
-With many pinned apps you reach each of them without another click.
+All pinned apps show from the start. Selecting Show all once in Start does the same [2].
 
 ## Evidence
 A documented Windows setting [1][2]. No effect on frame rate or latency.

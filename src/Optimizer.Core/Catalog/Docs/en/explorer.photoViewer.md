@@ -4,13 +4,13 @@
 Lets you choose the old Windows Photo Viewer for JPG, PNG and BMP pictures. You still pick it as the default app yourself.
 
 ## How it works
-Windows 11 still contains the Photo Viewer of Windows 7, but offers it only for TIFF files [1]. The app adds .jpg, .jpeg, .png and .bmp to the file types the Photo Viewer lists as its own [1]. Then right-click a picture, choose Open with > Choose another app and pick Windows Photo Viewer, or set it under Settings > Apps > Default apps [2]. Microsoft does not document these values.
+Windows 11 still contains the Photo Viewer of Windows 7, but hides it by default [1]. The app adds .jpg, .jpeg, .png and .bmp to the file types the Photo Viewer lists as its own [1]. Then right-click a picture, choose Open with > Choose another app and pick Windows Photo Viewer, or set it under Settings > Apps > Default apps [2]. Microsoft does not document these values.
 
 ## Why it can help
 The Photo Viewer opens a picture in a small, plain window without editing or cloud functions.
 
 ## Evidence
-One guide describes these values for Windows 11 [1], a second one uses other values under the same key [2]. We have not tested them on Windows ourselves yet, so it is a preview. No effect on games.
+One guide, written for Windows 10 and also covering Windows 11, describes these values [1], a second one uses other values under the same key [2]. We have not tested them on Windows ourselves yet, so it is a preview. No effect on games.
 
 ## Trade-offs & risks
 The app does not add newer formats such as HEIC or WebP, and Microsoft has not developed it further for years. After undo, pictures you gave to the Photo Viewer need another default app.

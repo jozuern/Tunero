@@ -5,7 +5,7 @@
 Die Hardware-Virtualisierung ist im BIOS aus. Speicherintegrität und VBS brauchen sie, und installierte Anti-Cheats können eines davon verlangen ({{antiCheats}}). Spiele starten dann womöglich nicht.
 :::
 ::: variant off
-Die Hardware-Virtualisierung (Intel VT-x oder AMD-V) ist im BIOS ausgeschaltet. Speicherintegrität sowie Linux- oder Android-Apps unter Windows brauchen sie.
+Die Hardware-Virtualisierung (Intel VT-x oder AMD-V) ist im BIOS ausgeschaltet. Speicherintegrität, Linux unter Windows (WSL) und virtuelle Maschinen brauchen sie.
 :::
 ::: variant default
 ::: status Ok
@@ -15,12 +15,12 @@ Die Hardware-Virtualisierung ist an. Speicherintegrität und manche Anti-Cheats 
 Laut Windows hat dieser Prozessor keine Hardware-Virtualisierung. Ohne sie läuft die Speicherintegrität nicht.
 :::
 ::: status Unknown,Info,Problem
-Wir konnten nicht lesen, ob die Hardware-Virtualisierung an ist. Du brauchst sie nur für Speicherintegrität, manche Anti-Cheats und Linux- oder Android-Apps unter Windows.
+Wir konnten nicht lesen, ob die Hardware-Virtualisierung an ist. Du brauchst sie nur für Speicherintegrität, manche Anti-Cheats, Linux unter Windows (WSL) und virtuelle Maschinen.
 :::
 :::
 
 ## Warum das wichtig ist
-Die Speicherintegrität (Kernisolierung) gehört zur virtualisierungsbasierten Sicherheit (VBS). Sie läuft in einer abgeschotteten Umgebung, die Windows mit Hardware-Virtualisierung aufbaut [8]. Dafür muss die Virtualisierung im UEFI oder BIOS eingeschaltet sein [1]. Manche Anti-Cheats prüfen diese Funktionen: Riot Vanguard kann je nach PC die Speicherintegrität verlangen [2]. FACEIT verlangt VBS zusammen mit IOMMU, schrittweise in Wellen, und bittet manche Spieler, die Speicherintegrität einzuschalten [3][7]. Außerdem kann Windows mit Virtualisierung andere Betriebssysteme ausführen, etwa Linux- oder Android-Apps [4].
+Die Speicherintegrität (Kernisolierung) gehört zur virtualisierungsbasierten Sicherheit (VBS). Sie läuft in einer abgeschotteten Umgebung, die Windows mit Hardware-Virtualisierung aufbaut [8]. Dafür muss die Virtualisierung im UEFI oder BIOS eingeschaltet sein [1]. Manche Anti-Cheats prüfen diese Funktionen: Riot Vanguard kann je nach PC die Speicherintegrität verlangen [2]. FACEIT verlangt VBS zusammen mit IOMMU, schrittweise in Wellen, und bittet manche Spieler, die Speicherintegrität einzuschalten [3][7]. Außerdem kann Windows mit Virtualisierung andere Betriebssysteme ausführen, etwa Linux [4].
 
 Die Virtualisierung im BIOS einzuschalten ändert die Spieleleistung für sich allein nicht. Ob du danach die Speicherintegrität einschaltest, entscheidest du separat.
 

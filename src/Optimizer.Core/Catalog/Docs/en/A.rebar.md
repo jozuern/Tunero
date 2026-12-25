@@ -20,7 +20,7 @@ Resizable BAR is off for {{gpu}}. This processor is older than the platforms NVI
 We do not know {{gpu}} yet, so we cannot say whether it supports Resizable BAR. The maker's data sheet says it.
 :::
 ::: variant unknownState
-{{gpu}} supports Resizable BAR, but Windows does not tell us whether it is on. NVIDIA cards show it in the NVIDIA Control Panel under System Information.
+{{gpu}} supports Resizable BAR, but Windows does not tell us whether it is on. The NVIDIA Control Panel, if it is installed, shows it under System Information.
 :::
 ::: variant default
 We could not check whether Resizable BAR is on.

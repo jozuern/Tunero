@@ -20,7 +20,7 @@ Resizable BAR ist für {{gpu}} aus. Der Prozessor ist älter als die Plattformen
 Wir kennen {{gpu}} noch nicht und können deshalb nicht sagen, ob sie Resizable BAR unterstützt. Das steht im Datenblatt des Herstellers.
 :::
 ::: variant unknownState
-{{gpu}} unterstützt Resizable BAR, aber Windows verrät uns nicht, ob es an ist. Bei NVIDIA-Karten steht es in der NVIDIA-Systemsteuerung unter Systeminformationen.
+{{gpu}} unterstützt Resizable BAR, aber Windows verrät uns nicht, ob es an ist. Die NVIDIA-Systemsteuerung zeigt es unter Systeminformationen, falls sie installiert ist.
 :::
 ::: variant default
 Wir konnten nicht prüfen, ob Resizable BAR an ist.

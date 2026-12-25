@@ -26,7 +26,7 @@ Wir konnten nicht lesen, welchen Microcode dein BIOS lädt. Intel hat Leistungsp
 Zum Marktstart blieben Intel-Core-Ultra-200S-Prozessoren (Arrow Lake) in vielen Spielen hinter den Erwartungen zurück. Intel fand fünf Ursachen. Die meisten behebt ein aktuelles BIOS zusammen mit Windows-Updates bis Windows 11 Build 26100.2314 oder neuer. Für die letzte braucht es ein BIOS mit Microcode {{min}} und Intel CSME Firmware Kit 19.0.0.1854v2.2 oder neuer. Intel erwartete dadurch im Schnitt über etwa 35 Spiele eine weitere Verbesserung im einstelligen Prozentbereich [1]. Mainboards mit älterem BIOS fehlen diese Fixes.
 :::
 ::: goal everyday,battery,quiet
-Zum Marktstart waren Intel-Core-Ultra-200S-Prozessoren (Arrow Lake) langsamer als geplant. heise online berichtet von vier Problemen. Am meisten litten Aufgaben, die nur einen Kern nutzen. Aktuelle BIOS-Versionen und Windows-Updates beheben das [4]. Für Spiele hat Intel danach noch ein BIOS mit Microcode {{min}} angekündigt, das die Framerate um einen einstelligen Prozentwert erhöht [1][4]. Spielst du nicht, sind die älteren Korrekturen für dich wichtiger als die letzte. Ein aktuelles BIOS enthält sie alle.
+Zum Marktstart waren Intel-Core-Ultra-200S-Prozessoren (Arrow Lake) langsamer als geplant. heise online berichtet von vier Problemen. Am meisten litten Aufgaben, die nur einen Kern nutzen. Aktuelle BIOS-Versionen und Windows-Updates beheben die meisten davon [4]. Für Spiele hat Intel danach noch ein BIOS mit Microcode {{min}} angekündigt, das die Framerate um einen einstelligen Prozentwert erhöhen soll [1][4]. Spielst du nicht, sind die älteren Korrekturen für dich wichtiger als die letzte. Ein aktuelles BIOS enthält sie alle.
 :::
 
 ## Wie wir es erkennen

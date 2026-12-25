@@ -167,8 +167,8 @@
       "doc": "NVIDIA Low Latency Mode: Ultra",
       "title": { "en": "NVIDIA Low Latency Mode: Ultra", "de": "NVIDIA-Modus für niedrige Latenz: Ultra" },
       "reason": {
-        "en": "The driver setting behind Ultra is not in NVIDIA's public list of driver settings (NvApiDriverSettings.h), so Tunero does not write it. Choose Ultra in the NVIDIA Control Panel, or turn on Reflex in games that have it.",
-        "de": "Die Treibereinstellung hinter Ultra steht nicht in NVIDIAs öffentlicher Liste der Treibereinstellungen (NvApiDriverSettings.h), deshalb schreibt Tunero sie nicht. Wähle Ultra in der NVIDIA-Systemsteuerung oder schalte Reflex in Spielen ein, die es haben."
+        "en": "The driver setting behind Ultra is not in NVIDIA's public list of driver settings (NvApiDriverSettings.h), so Tunero does not write it. Choose Ultra in the NVIDIA App (in older drivers: the NVIDIA Control Panel), or turn on Reflex in games that have it.",
+        "de": "Die Treibereinstellung hinter Ultra steht nicht in NVIDIAs öffentlicher Liste (NvApiDriverSettings.h), deshalb schreibt Tunero sie nicht. Wähle Ultra in der NVIDIA App (früher: NVIDIA-Systemsteuerung) oder schalte Reflex in Spielen ein, die es haben."
       },
       "keywords": ["ultra low latency", "low latency ultra", "niedrige latenz ultra"]
     },
@@ -277,8 +277,8 @@
       "doc": "Registry cleaning after uninstalls",
       "title": { "en": "Registry cleaning", "de": "Registry-Bereinigung" },
       "reason": {
-        "en": "Leftover keys take no measurable space and do not slow Windows down, and a wrong guess breaks other programs. The app cleans known file categories only.",
-        "de": "Übrig gebliebene Schlüssel belegen keinen messbaren Platz und bremsen Windows nicht, und eine falsche Vermutung macht andere Programme kaputt. Die App bereinigt nur bekannte Dateikategorien."
+        "en": "Leftover keys take no measurable space, no measurement shows that they slow Windows down, and a wrong guess breaks other programs. The app deletes only single entries you choose, with a backup.",
+        "de": "Übrig gebliebene Schlüssel belegen keinen messbaren Platz, keine Messung zeigt, dass sie Windows bremsen, und eine falsche Vermutung macht andere Programme kaputt. Die App löscht nur einzelne Einträge, die du auswählst, und sichert sie vorher."
       },
       "keywords": ["registry cleaner", "registry cleaning", "ccleaner registry", "registry", "registry-bereinigung"]
     },
@@ -307,8 +307,8 @@
       "doc": "Text and image generation for apps off through the registry",
       "title": { "en": "Text and image generation for apps off", "de": "Text- und Bildgenerierung für Apps aus" },
       "reason": {
-        "en": "Writing the value behind the Settings switch does not turn it off, and nobody has shown yet that the policy in the newest Windows does. Turn it off in Settings > Privacy & security > Text and image generation.",
-        "de": "Den Wert hinter dem Schalter in den Einstellungen zu schreiben schaltet ihn nicht ab, und dass die Richtlinie im neuesten Windows wirkt, hat noch niemand gezeigt. Schalte es unter Einstellungen > Datenschutz und Sicherheit > Text- und Bildgenerierung ab."
+        "en": "Writing the value behind the Settings switch does not turn it off, and we have not tested yet whether the policy in the newest Windows does. Turn it off in Settings > Privacy & security > Text and image generation.",
+        "de": "Den Wert hinter dem Schalter in den Einstellungen zu schreiben schaltet ihn nicht ab, und ob die Richtlinie im neuesten Windows wirkt, haben wir noch nicht getestet. Schalte es unter Einstellungen > Datenschutz und Sicherheit > Text- und Bildgenerierung ab."
       },
       "keywords": ["text and image generation", "systemaimodels", "generative ai", "ai models", "bildgenerierung"]
     },

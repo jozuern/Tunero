@@ -17,7 +17,7 @@ Ein Windows-Update kann Werte auf Windows-Standards zurücksetzen. Ohne die Aufg
 Keine eigene Wirkung auf die Leistung: Sie erhält nur die Wirkung der Änderungen, die du schon gewählt hast. Der Lauf dauert nach der Anmeldung einige Sekunden, etwa so lange wie ein Scan.
 
 ## Nachteile & Risiken
-Tunero läuft bei jeder Anmeldung für ein paar Sekunden mit den höchsten Rechten und ohne Nachfrage. Dabei liest es wie bei jedem Scan die Registry und Dateien deines Kontos. Ein unentdeckter Fehler dabei würde hier schwerer wiegen als in einem Fenster, das du selbst geöffnet hast. SYSTEM arbeitet nicht in deiner Sitzung [5]: Die Tastenkürzel der Bedienungshilfen, die Verzögerungen von Menüs und beim Zeigen mit der Maus und die Refresh-Rate eines Monitors bleiben für dich auf der Übersicht stehen, und manche Einstellungen deines Kontos wirken erst ab der nächsten Anmeldung.
+Tunero läuft bei jeder Anmeldung für ein paar Sekunden mit den höchsten Rechten und ohne Nachfrage. Dabei liest es wie bei jedem Scan die Registry und Dateien deines Kontos. Ein unentdeckter Fehler dabei würde hier schwerer wiegen als in einem Fenster, das du selbst geöffnet hast. SYSTEM gehört nicht zu deiner Anmeldung [5]: Die Tastenkürzel der Bedienungshilfen, die Verzögerungen von Menüs und beim Zeigen mit der Maus und die Refresh-Rate eines Monitors bleiben für dich auf der Übersicht stehen, und manche Einstellungen deines Kontos wirken erst ab der nächsten Anmeldung.
 
 Auch eine Änderung, die Windows absichtlich zurückgesetzt hat (ein neuer Standard, der ein Problem behebt, oder eine Einstellung, die eine Richtlinie des Administrators steuert), kommt zurück. Jeder Lauf, der etwas anwendet, fügt dem Änderungsprotokoll eine Zeile hinzu und legt bei eingeschaltetem Computerschutz einen Wiederherstellungspunkt an. Verschiebst oder löschst du die Datei, schlägt die Aufgabe fehl, bis du sie vom neuen Ort aus aus- und wieder einschaltest. Deinstallierst du Tunero über seine eigenen Einstellungen (Einstellungen > Deinstallieren), wird die Aufgabe entfernt.
 
@@ -27,6 +27,6 @@ Wenn du erst sehen willst, was ein Update zurückgesetzt hat, bevor etwas erneut
 ## Quellen
 1. https://learn.microsoft.com/en-us/windows/win32/taskschd/logon-trigger-example--xml-
 2. https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-delay-logontriggertype-element
-3. https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-userid-principaltype-element
+3. https://learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks
 4. https://learn.microsoft.com/en-us/dotnet/core/runtime-config/debugging-profiling
 5. https://learn.microsoft.com/en-us/windows/win32/services/localsystem-account

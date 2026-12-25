@@ -49,7 +49,7 @@ The service name we use to detect Javelin is not confirmed yet, so this entry is
 
 **Easy Anti-Cheat** has no fixed requirements. Each game's developer can require Secure Boot, TPM or IOMMU for some modes, some accounts or all players [9]. On Windows Insider and Beta builds, games that use it through Epic Online Services require Secure Boot, TPM and memory integrity [10].
 ::: if pawnIo
-**PawnIO** is a driver that programs such as Fan Control and Tunero's sensors use. FACEIT refused to run beside it. Its developer says that version 2.1.0 fixed this, and closed the report as solved in May 2026 [17]. FACEIT can change that with any update.
+**PawnIO** is a driver that programs such as Fan Control and Tunero's sensors use. FACEIT refused to run beside it. Its developer says that version 2.1.0 should fix this, and closed the report as solved in February 2026 [17]. FACEIT can change that with any update.
 :::
 
 ## How we detected it

@@ -2,7 +2,7 @@
 
 ## Summary
 ::: status Ok
-None of the exclusions Microsoft advises against is set in Microsoft Defender.
+None of the riskiest exclusions Microsoft names is set in Microsoft Defender.
 :::
 ::: status Unknown,Unsupported,Info
 ::: if notElevated
@@ -22,7 +22,7 @@ An exclusion is a blind spot: Defender does not look at what is in it, and Windo
 An entry on this list is no proof of malware. It means that Defender would not find any there.
 
 ## How we detected it
-We read the exclusions from Microsoft Defender's own settings [2] and compare them with the Windows part of Microsoft's list. A folder that contains one of the listed folders counts too, and so does a whole drive. The folder of a single game or program is only counted under "Other exclusions". Windows shows the exclusions only to administrators. While another antivirus program protects the PC there is no result, because Defender's exclusions do nothing then.
+We read the exclusions from Microsoft Defender's own settings [2] and compare them with the Windows part of Microsoft's list. A folder that contains one of the listed folders counts too, and so does a whole drive. The folder of a single game or program is only counted under "Other exclusions": Microsoft advises against those too [1], but we do not count them as a problem, because many games ask for one. Windows shows the exclusions only to administrators. While another antivirus program protects the PC there is no result, because Defender's exclusions do nothing then.
 
 ## How to fix
 ::: status Ok,Unknown,Unsupported,Info
@@ -30,7 +30,7 @@ Nothing to do.
 :::
 ::: status Problem
 1. Open Windows Security > Virus & threat protection > Manage settings, scroll down to **Exclusions** and select **Add or remove exclusions**.
-2. Remove the entries listed above. If a game or program needs one, exclude only its own folder.
+2. Remove the entries listed above. If a game or program needs one, exclude only the single file, with its full path. Microsoft advises against whole program folders too [1].
 3. Go back and run a full scan: the places above have not been looked at since the exclusion was added.
 
 If an entry comes back by itself, or the page says that your administrator manages it on your own PC, a program is setting it. Then run a scan with Microsoft Defender Offline from the scan options.

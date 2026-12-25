@@ -921,6 +921,7 @@
     {
       "id": "personalize.startCategoryViewHidden",
       "category": "Personalize",
+      "preview": true,
       "impact": {
         "gaming": 0,
         "basis": "situational",

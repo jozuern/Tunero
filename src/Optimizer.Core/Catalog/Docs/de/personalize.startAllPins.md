@@ -4,10 +4,10 @@
 Start öffnet sich gleich mit allen angehefteten Apps statt nur mit den ersten Reihen.
 
 ## So funktioniert es
-Start zeigt einige Reihen deiner angehefteten Apps, den Rest erst nach einem Klick auf „Alle anzeigen“ [2]. Tunero setzt ShowAllPinsList = 1, den Wert hinter dieser Auswahl in den Windows-Einstellungen [1]. Ändert sich Start nicht sofort, melde dich ab und wieder an.
+Start zeigt einen Teil deiner angehefteten Apps, den Rest nach einem Klick auf „Alle anzeigen“. Start merkt sich das: Beim nächsten Öffnen bleibt der Bereich aufgeklappt [2]. Tunero setzt ShowAllPinsList = 1, den Wert hinter dieser Auswahl in den Windows-Einstellungen [1]. Ändert sich Start nicht sofort, melde dich ab und wieder an.
 
 ## Warum es helfen kann
-Bei vielen angehefteten Apps erreichst du jede davon ohne einen weiteren Klick.
+Alle angehefteten Apps sind von Anfang an zu sehen. Einmal „Alle anzeigen“ im Startmenü zu wählen bewirkt dasselbe [2].
 
 ## Belege
 Microsoft dokumentiert die Einstellung [1][2]. Kein Einfluss auf Framerate oder Latenz.

@@ -10,7 +10,7 @@ To open File Explorer faster, Windows can create a window in the background befo
 It frees a small amount of memory. Windows Latest measured about 35 MB in a virtual machine with 4 GB of RAM: 32.4 MB without and 67.4 MB with preloading [2]. That can matter at most on a PC with very little RAM.
 
 ## Evidence
-A documented Windows policy [1] and one measurement of the memory in a preview version of Windows in November 2025 [2]. No measurement shows an effect in games.
+A documented Windows policy [1]; its registry value comes from the Group Policy template of Windows 11 (Explorer.admx). One measurement of the memory in a preview version of Windows in November 2025 [2]. No measurement shows an effect in games.
 
 ## Trade-offs & risks
 File Explorer opens more slowly. In the same test, preloading made it open faster, also under full load, and the author found the 35 MB worth it [2].

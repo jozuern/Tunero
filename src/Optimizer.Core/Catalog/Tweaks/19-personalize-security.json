@@ -216,6 +216,7 @@
     {
       "id": "personalize.startRecentlyAddedHiddenHome",
       "category": "Personalize",
+      "preview": true,
       "settingsUri": "ms-settings:personalization-start",
       "impact": {
         "gaming": 0,

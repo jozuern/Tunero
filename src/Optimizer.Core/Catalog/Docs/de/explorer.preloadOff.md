@@ -10,7 +10,7 @@ Damit der Datei-Explorer schneller aufgeht, kann Windows im Hintergrund schon ei
 Es wird etwas Arbeitsspeicher frei. Windows Latest hat in einer virtuellen Maschine mit 4 GB RAM rund 35 MB gemessen: 32,4 MB ohne und 67,4 MB mit Vorladen [2]. Das kann höchstens auf einem PC mit sehr wenig RAM eine Rolle spielen.
 
 ## Belege
-Microsoft beschreibt die Richtlinie [1], dazu kommt eine Messung des Speicherbedarfs in einer Vorabversion von Windows vom November 2025 [2]. Keine Messung zeigt eine Wirkung in Spielen.
+Microsoft beschreibt die Richtlinie [1], ihr Registry-Wert steht in der Gruppenrichtlinienvorlage von Windows 11 (Explorer.admx). Dazu kommt eine Messung des Speicherbedarfs in einer Vorabversion von Windows vom November 2025 [2]. Keine Messung zeigt eine Wirkung in Spielen.
 
 ## Nachteile & Risiken
 Der Datei-Explorer öffnet sich langsamer. Im selben Test ging er mit Vorladen schneller auf, auch unter Volllast, und dem Autor war das die 35 MB wert [2].

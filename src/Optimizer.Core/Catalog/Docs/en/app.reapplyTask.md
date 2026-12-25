@@ -17,7 +17,7 @@ A Windows update can put values back to Windows' defaults. Without the task, the
 No speed effect of its own: it only keeps the effect of the changes you already chose. The run takes a few seconds after sign-in, about as long as a scan.
 
 ## Trade-offs & risks
-Tunero runs with the highest rights at every sign-in, for a few seconds and without a prompt. It then reads the registry and the files of your account as every scan does, so an undiscovered fault in that reading would weigh more here than in a window you opened yourself. SYSTEM does not work in your session [5]: the keyboard shortcuts of the accessibility features, the menu and hover delays and the refresh rate of a display stay listed on the Overview for you, and some settings of your account count from the next sign-in.
+Tunero runs with the highest rights at every sign-in, for a few seconds and without a prompt. It then reads the registry and the files of your account as every scan does, so an undiscovered fault in that reading would weigh more here than in a window you opened yourself. SYSTEM is not tied to your sign-in [5]: the keyboard shortcuts of the accessibility features, the menu and hover delays and the refresh rate of a display stay listed on the Overview for you, and some settings of your account count from the next sign-in.
 
 A change Windows reset on purpose (a new default that fixes a problem, or a setting an administrator's policy controls) comes back too. Each run that applies something adds a line to the change log and, with System Protection on, a restore point. If you move or delete the exe, the task fails until you turn it off and on again from the new place. Uninstalling Tunero through its own Settings page (Settings > Uninstall) removes the task.
 
@@ -27,6 +27,6 @@ When you want to see what an update reset before anything is applied again: use 
 ## Sources
 1. https://learn.microsoft.com/en-us/windows/win32/taskschd/logon-trigger-example--xml-
 2. https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-delay-logontriggertype-element
-3. https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-userid-principaltype-element
+3. https://learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks
 4. https://learn.microsoft.com/en-us/dotnet/core/runtime-config/debugging-profiling
 5. https://learn.microsoft.com/en-us/windows/win32/services/localsystem-account

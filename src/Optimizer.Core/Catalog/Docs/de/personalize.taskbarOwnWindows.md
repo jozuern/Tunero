@@ -10,7 +10,7 @@ Zeigt Windows auf allen Bildschirmen eine Taskleiste [2], gibt es für die Schal
 Jede Taskleiste ist kürzer und zeigt das, was du auf diesem Bildschirm siehst.
 
 ## Belege
-Microsoft beschreibt die Einstellung [1], der Registry-Wert ist aber nicht dokumentiert. Wir haben ihn noch nicht selbst unter Windows getestet, deshalb ist der Tweak eine Vorschau. Kein Einfluss auf Framerate oder Latenz. Zu sehen ist sie nur mit mindestens zwei Bildschirmen und einer Taskleiste auf jedem.
+Microsoft nennt diesen Wert [1], aber in anderer Form als die Zahl, die Tunero schreibt. Die Zahl selbst ist nicht dokumentiert. Wir haben ihn noch nicht selbst unter Windows getestet, deshalb ist der Tweak eine Vorschau. Kein Einfluss auf Framerate oder Latenz. Zu sehen ist sie nur mit mindestens zwei Bildschirmen und einer Taskleiste auf jedem.
 
 ## Nachteile & Risiken
 Um zu einem Fenster zu wechseln, musst du wissen, auf welchem Bildschirm es offen ist.

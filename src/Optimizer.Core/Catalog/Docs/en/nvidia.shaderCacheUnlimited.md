@@ -4,7 +4,7 @@
 Lets the NVIDIA shader cache on disk grow without the driver's size limit, so compiled shaders are not deleted and recompiled.
 
 ## How it works
-Games compile their shaders for your graphics card; the driver stores the results on disk and reuses them next time. "Shader Cache Size" in the NVIDIA Control Panel controls the maximum disk space the driver may use for this, with the options Disabled, Unlimited or a size from 128 MB to 100 GB [1]. The app writes the maximum value that NVIDIA's settings header defines for this setting into the global profile [3].
+Games compile their shaders for your graphics card; the driver stores the results on disk and reuses them next time. "Shader Cache Size" in the NVIDIA driver settings controls the maximum disk space the driver may use for this, with the options Disabled, Unlimited or a size from 128 MB to 100 GB [1]. The app writes the maximum value that NVIDIA's settings header defines for this setting into the global profile [3].
 
 ## Why it can help
 If you play many large games, a full cache means shaders are compiled again, which shows as stutter the first minutes of a session.

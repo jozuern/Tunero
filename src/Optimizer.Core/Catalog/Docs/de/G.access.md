@@ -49,7 +49,7 @@ Den Dienstnamen, an dem wir Javelin erkennen, haben wir noch nicht bestätigt. D
 
 **Easy Anti-Cheat** hat keine festen Anforderungen. Der Entwickler jedes Spiels kann Secure Boot, TPM oder IOMMU für einzelne Modi, einzelne Konten oder alle Spieler verlangen [9]. Unter Windows-Insider- und Beta-Builds verlangen Spiele, die es über Epic Online Services nutzen, Secure Boot, TPM und Speicherintegrität [10].
 ::: if pawnIo
-**PawnIO** ist ein Treiber, den Programme wie Fan Control und die Sensoren von Tunero nutzen. FACEIT lief nicht, wenn er geladen war. Laut Entwickler ist das seit Version 2.1.0 behoben, im Mai 2026 hat er die Meldung als gelöst geschlossen [17]. FACEIT kann das mit jedem Update ändern.
+**PawnIO** ist ein Treiber, den Programme wie Fan Control und die Sensoren von Tunero nutzen. FACEIT lief nicht, wenn er geladen war. Laut Entwickler sollte das seit Version 2.1.0 behoben sein, im Februar 2026 hat er die Meldung als gelöst geschlossen [17]. FACEIT kann das mit jedem Update ändern.
 :::
 
 ## Wie wir es erkennen

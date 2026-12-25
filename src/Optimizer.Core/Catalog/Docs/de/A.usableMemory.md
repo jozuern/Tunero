@@ -64,7 +64,7 @@ Fordern deine Programme die integrierte Grafik stark, etwa beim Videoschnitt, mu
 ::: include recoveryKey 3 4
 ::: include openBios
 1. Suche im BIOS nach der Größe des Grafikspeichers (**UMA Frame Buffer Size**, **iGPU Memory** oder **DVMT**) und stelle sie auf **Auto** oder einen kleineren Wert.
-1. Fehlt der RAM danach immer noch, suche nach einem Limit in Windows: Drücke **Windows+R**, gib `msconfig` ein und öffne **Start > Erweiterte Optionen**. **Maximaler Speicher** muss aus sein [2]. Ist er aus, wird vielleicht ein Modul nicht erkannt: Fahre den PC herunter, zieh den Netzstecker und setze jedes Modul neu ein.
+1. Fehlt der RAM danach immer noch, suche nach einem Limit in Windows: Drücke **Windows+R**, gib `msconfig` ein und öffne **Start > Erweiterte Optionen**. **Maximaler Speicher** muss aus sein: Mit so einer Startoption nutzt Windows nicht den ganzen Speicher [2]. Ist er aus, wird vielleicht ein Modul nicht erkannt: Fahre den PC herunter, zieh den Netzstecker und setze jedes Modul neu ein.
 
 ::: include noStart 6 7
 :::

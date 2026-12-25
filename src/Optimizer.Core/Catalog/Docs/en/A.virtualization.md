@@ -5,7 +5,7 @@
 Hardware virtualization is off in the BIOS. Memory integrity and VBS need it, and installed anti-cheats can ask for either ({{antiCheats}}), so games may refuse to start.
 :::
 ::: variant off
-Hardware virtualization (Intel VT-x or AMD-V) is off in the BIOS. Memory integrity and Linux or Android apps on Windows need it.
+Hardware virtualization (Intel VT-x or AMD-V) is off in the BIOS. Memory integrity, Linux on Windows (WSL) and virtual machines need it.
 :::
 ::: variant default
 ::: status Ok
@@ -15,12 +15,12 @@ Hardware virtualization is on. Memory integrity and some anti-cheats need it.
 Windows reports that this processor has no hardware virtualization. Memory integrity cannot run without it.
 :::
 ::: status Unknown,Info,Problem
-We could not read whether hardware virtualization is on. You only need it for memory integrity, some anti-cheats and Linux or Android apps on Windows.
+We could not read whether hardware virtualization is on. You only need it for memory integrity, some anti-cheats, Linux on Windows (WSL) and virtual machines.
 :::
 :::
 
 ## Why it matters
-Memory integrity (core isolation) is a feature of virtualization-based security (VBS) and runs in an isolated environment that Windows creates with hardware virtualization [8]. To use it, virtualization must be enabled in the UEFI or BIOS [1]. Some anti-cheats check these features: Riot Vanguard can ask for memory integrity depending on the PC [2], and FACEIT requires VBS together with IOMMU, rolled out in waves, and asks some players to turn on memory integrity [3][7]. Virtualization also lets Windows run other operating systems, such as Linux or Android apps [4].
+Memory integrity (core isolation) is a feature of virtualization-based security (VBS) and runs in an isolated environment that Windows creates with hardware virtualization [8]. To use it, virtualization must be enabled in the UEFI or BIOS [1]. Some anti-cheats check these features: Riot Vanguard can ask for memory integrity depending on the PC [2], and FACEIT requires VBS together with IOMMU, rolled out in waves, and asks some players to turn on memory integrity [3][7]. Virtualization also lets Windows run other operating systems, such as Linux [4].
 
 Turning virtualization on in the BIOS does not change game performance by itself. Whether you then turn memory integrity on is a separate choice.
 
