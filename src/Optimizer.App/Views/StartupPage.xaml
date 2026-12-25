@@ -53,7 +53,7 @@
              filtered to its entries. Each header counts what it shows under the search and filters. The line under it is
              the one the other tabbed pages have (SelectorTabs), so moving between them the header does not jump. -->
         <StackPanel Grid.Row="1" Margin="0,0,0,8">
-            <TabControl ItemsSource="{Binding Startup.Tabs}" SelectedIndex="{Binding Startup.SelectedTab}" ItemContainerStyle="{StaticResource SelectorTab}"
+            <TabControl ItemsSource="{Binding Startup.Tabs}" SelectedIndex="{Binding Startup.SelectedTab}" SelectionChanged="OnTabSelected" ItemContainerStyle="{StaticResource SelectorTab}"
                         Template="{StaticResource SelectorTabHeaders}" AutomationProperties.Name="{l:Tr Startup_Groups}">
                 <TabControl.ItemTemplate>
                     <DataTemplate>
@@ -177,12 +177,14 @@
             <ui:TextBlock Style="{StaticResource EmptyState}" Text="{l:Tr List_NoMatch}" Margin="0,0,0,8"
                           Visibility="{Binding Startup.NoMatch, Converter={StaticResource BoolToVisibility}}" />
             <!-- Services and tasks also start with Windows, so they are listed here; their own page explains them -->
-            <WrapPanel Margin="0,0,0,8" Visibility="{Binding Startup.ShowServicesHint, Converter={StaticResource BoolToVisibility}}">
-                <ui:SymbolIcon Symbol="Info16" FontSize="16" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                <ui:TextBlock FontTypography="Body" Text="{Binding Startup.ServicesHintText}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <ui:HyperlinkButton Content="{l:Tr Startup_ServicesLink}" Padding="0" VerticalAlignment="Center"
-                                    Command="{Binding OpenServicesTabCommand}" CommandParameter="{Binding Startup.ServicesHintTab}" />
-            </WrapPanel>
+            <DockPanel Margin="0,0,0,8" Visibility="{Binding Startup.ShowServicesHint, Converter={StaticResource BoolToVisibility}}">
+                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Info16" FontSize="16" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,2,8,0" VerticalAlignment="Top" />
+                <WrapPanel>
+                    <ui:TextBlock FontTypography="Body" Text="{Binding Startup.ServicesHintText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ui:HyperlinkButton Content="{l:Tr Startup_ServicesLink}" Padding="0" VerticalAlignment="Center"
+                                        Command="{Binding OpenServicesTabCommand}" CommandParameter="{Binding Startup.ServicesHintTab}" />
+                </WrapPanel>
+            </DockPanel>
             <!-- Advanced and Drivers: what these places are, and why they are only listed -->
             <DockPanel Margin="0,0,0,8" Visibility="{Binding Startup.TabHintText, Converter={StaticResource NullToVisibility}}">
                 <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Info16" FontSize="16" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,2,8,0" VerticalAlignment="Top" />

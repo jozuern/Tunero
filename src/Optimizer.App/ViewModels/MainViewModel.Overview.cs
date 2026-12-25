@@ -54,6 +54,9 @@ public sealed partial class MainViewModel
     [NotifyPropertyChangedFor(nameof(HasActions))]
     private string? _primaryText;
 
+    /// <summary>The primary action is "Scan again", after a first scan that failed: the page's header leaves out its own.</summary>
+    public bool PrimaryScans => _primary == PrimaryKind.Scan;
+
     /// <summary>The verdict card has a button: also "Scan again" after a failed first scan, when there is no result yet.</summary>
     public bool HasActions => HasScore || PrimaryText is not null;
 
@@ -286,6 +289,7 @@ public sealed partial class MainViewModel
             PrimaryKind.Scan => Loc.Instance["Scan_Again"],
             _ => null,
         };
+        OnPropertyChanged(nameof(PrimaryScans));
         TakePrimaryCommand.NotifyCanExecuteChanged();
     }
 

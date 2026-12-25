@@ -303,7 +303,7 @@
                                         </DataTemplate>
                                     </v:ItemList.ItemTemplate>
                                 </v:ItemList>
-                                <ui:Button Content="{Binding Activity.ShowAllText}" Command="{Binding Activity.ShowAllCommand}" Appearance="Transparent" Margin="0,4,0,0"
+                                <ui:Button Content="{Binding Activity.ShowAllText}" Command="{Binding Activity.ShowAllCommand}" Margin="0,4,0,0"
                                            Visibility="{Binding Activity.ShowAllText, Converter={StaticResource NullToVisibility}}" />
                                 <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Activity.OtherText}" Margin="0,4,0,0"
                                               Visibility="{Binding Activity.OtherText, Converter={StaticResource NullToVisibility}}" />
@@ -408,7 +408,7 @@
                                           VerticalAlignment="Center" IsHitTestVisible="False"
                                           Visibility="{Binding DataContext.Performance.Benchmark.SelectedProcess, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource VisibleWhenNull}}" />
                         </Grid>
-                        <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding DataContext.Performance.Benchmark.RefreshProcessesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Width="32" Height="32" Padding="0" Command="{Binding DataContext.Performance.Benchmark.RefreshProcessesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                    ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" AutomationProperties.HelpText="{l:Tr Play_Title}" Margin="0,0,16,8"
                                    IsEnabled="{Binding DataContext.Performance.Benchmark.CanPickGame, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,16,8">
@@ -583,7 +583,7 @@
                                           VerticalAlignment="Center" IsHitTestVisible="False"
                                           Visibility="{Binding Performance.Benchmark.SelectedProcess, Converter={StaticResource VisibleWhenNull}}" />
                         </Grid>
-                        <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding Performance.Benchmark.RefreshProcessesCommand}" ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" AutomationProperties.HelpText="{l:Tr Bench_Title}" Margin="0,0,16,8"
+                        <ui:Button Icon="{ui:SymbolIcon ArrowSync20}" Width="32" Height="32" Padding="0" Command="{Binding Performance.Benchmark.RefreshProcessesCommand}" ToolTip="{l:Tr Bench_RefreshGames}" AutomationProperties.Name="{l:Tr Bench_RefreshGames}" AutomationProperties.HelpText="{l:Tr Bench_Title}" Margin="0,0,16,8"
                                    IsEnabled="{Binding Performance.Benchmark.CanPickGame}" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,16,8" IsEnabled="{Binding Performance.Benchmark.IsCapturing, Converter={StaticResource InverseBool}}">
                             <ui:TextBlock FontTypography="Body" Text="{l:Tr Bench_PerRun}" VerticalAlignment="Center" Margin="0,0,8,0" />

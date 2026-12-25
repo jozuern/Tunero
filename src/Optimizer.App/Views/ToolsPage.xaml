@@ -135,7 +135,7 @@
                                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                                 <StackPanel>
                                     <DockPanel>
-                                        <ui:Button x:Name="CheckConnection" DockPanel.Dock="Right" Content="{Binding Network.Connection.ButtonText}" MinWidth="96" VerticalAlignment="Top" Command="{Binding Network.Connection.ToggleCommand}" />
+                                        <ui:Button x:Name="CheckConnection" DockPanel.Dock="Right" Content="{Binding Network.Connection.ButtonText}" MinWidth="96" VerticalAlignment="Center" Command="{Binding Network.Connection.ToggleCommand}" />
                                         <StackPanel>
                                             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Net_Check}" AutomationProperties.HeadingLevel="Level2" />
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Net_CheckHint}" Margin="0,4,16,0" />
@@ -208,7 +208,7 @@
                                 </StackPanel>
                             </ui:CardControl.Header>
                             <StackPanel Orientation="Horizontal">
-                                <ui:Button Content="{l:Tr Common_Details}" AutomationProperties.Name="{l:Tr Net_DnsDetailsName}" Appearance="Transparent" Command="{Binding Network.ShowDnsDetailsCommand}" Margin="0,0,8,0" />
+                                <ui:Button Content="{l:Tr Common_Details}" AutomationProperties.Name="{l:Tr Net_DnsDetailsName}" Command="{Binding Network.ShowDnsDetailsCommand}" Margin="0,0,8,0" />
                                 <ComboBox ItemsSource="{Binding Network.DnsChoices}" SelectedItem="{Binding Network.SelectedDns}" DisplayMemberPath="Name" MinWidth="220" ToolTip="{Binding Network.CurrentDnsDetail}"
                                           AutomationProperties.Name="{l:Tr Net_DnsServers}" IsEnabled="{Binding CanChange, Source={x:Static s:ChangeGate.Instance}}" />
                             </StackPanel>
@@ -416,7 +416,7 @@
                                             </DockPanel>
                                         </ui:CardControl.Header>
                                         <StackPanel Orientation="Horizontal">
-                                            <ui:Button Content="{l:Tr Common_Details}" AutomationProperties.Name="{Binding DetailsName}" Appearance="Transparent" Margin="16,0,8,0" VerticalAlignment="Center"
+                                            <ui:Button Content="{l:Tr Common_Details}" AutomationProperties.Name="{Binding DetailsName}" Margin="16,0,8,0" VerticalAlignment="Center"
                                                        Command="{Binding DataContext.PowerSleep.ShowDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                             <!-- Plugged in above on battery, the boxes under each other; the place for Undo is kept, so they stay there -->
                                             <v:ItemList ItemsSource="{Binding Sides}" Focusable="False" Grid.IsSharedSizeScope="True">

@@ -324,7 +324,7 @@
                                                    IsEnabled="{Binding IsInstalling, Converter={StaticResource InverseBool}}"
                                                    Command="{Binding DataContext.Apps.InstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                         <!-- An installed app: update just this one from winget -->
-                                        <ui:Button Content="{l:Tr Apps_Update}" Icon="{ui:SymbolIcon ArrowDownload20}" Appearance="Transparent" AutomationProperties.Name="{Binding UpdateLabel}" HorizontalAlignment="Right"
+                                        <ui:Button Content="{l:Tr Apps_Update}" Icon="{ui:SymbolIcon ArrowDownload20}" AutomationProperties.Name="{Binding UpdateLabel}" HorizontalAlignment="Right"
                                                    Visibility="{Binding CanUpdate, Converter={StaticResource BoolToVisibility}}"
                                                    IsEnabled="{Binding IsInstalling, Converter={StaticResource InverseBool}}"
                                                    Command="{Binding DataContext.Apps.UpdateAppCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
@@ -351,7 +351,7 @@
                         Visibility="{Binding Apps.HasSelection, Converter={StaticResource BoolToVisibility}}">
                     <WrapPanel HorizontalAlignment="Right">
                         <ui:TextBlock FontTypography="Body" Text="{l:Tr Apps_SelectionHint}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0" />
-                        <ui:Button Appearance="Transparent" Content="{l:Tr Tweaks_PickNone}" Icon="{ui:SymbolIcon SelectAllOff20}" Command="{Binding Apps.ClearSelectionCommand}" Margin="0,0,8,0" />
+                        <ui:Button Content="{l:Tr Tweaks_PickNone}" Icon="{ui:SymbolIcon SelectAllOff20}" Command="{Binding Apps.ClearSelectionCommand}" Margin="0,0,8,0" />
                         <ui:Button Appearance="Primary" Content="{Binding Apps.InstallSelectedText}" Icon="{ui:SymbolIcon ArrowDownload20}" Command="{Binding Apps.InstallSelectedCommand}" />
                     </WrapPanel>
                 </Border>

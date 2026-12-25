@@ -16,8 +16,6 @@ namespace Optimizer.App.Views;
 /// </summary>
 public sealed class CheckStrip : FrameworkElement
 {
-    private const double BarWidth = 5;
-    private const double Gap = 3;
     private const double RowHeight = 28;
     private const double RowGap = 8;
     private const double Radius = 1.5;
@@ -34,6 +32,7 @@ public sealed class CheckStrip : FrameworkElement
     private static readonly DependencyProperty PassedBrushProperty = BrushProperty("PassedBrush");
 
     private readonly ToolTip _tip = new() { Placement = PlacementMode.Top };
+    private BarGrid _grid = BarGrid.For(0, double.PositiveInfinity);
     private int _pointed = -1;
 
     public CheckStrip()
@@ -60,44 +59,59 @@ public sealed class CheckStrip : FrameworkElement
     private static DependencyProperty BrushProperty(string name) => DependencyProperty.Register(name, typeof(Brush), typeof(CheckStrip),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    /// <summary>How many bars stand in one row of this width; the rest goes on in the next one.</summary>
-    internal static int PerRow(double width) => double.IsInfinity(width) ? int.MaxValue : Math.Max(1, (int)((width + Gap) / (BarWidth + Gap)));
-
-    /// <summary>The place of a bar, its foot on the row's lower edge.</summary>
-    internal static Rect PlaceOf(int index, int perRow, CheckResult result)
+    /// <summary>Where the bars stand: so many in a row, and so many pixels from one to the next.</summary>
+    internal readonly record struct BarGrid(int Count, int PerRow, int Step)
     {
-        var height = result switch { CheckResult.Problem => 28.0, CheckResult.Note => 20.0, _ => 12.0 };
-        var (row, column) = Math.DivRem(index, perRow);
-        return new Rect(column * (BarWidth + Gap), row * (RowHeight + RowGap) + RowHeight - height, BarWidth, height);
+        private const int Widest = 8, Narrowest = 5;
+
+        private static int GapOf(int step) => step == Widest ? 3 : 2;
+
+        private static int Fit(double width, int step) => double.IsInfinity(width) ? int.MaxValue : Math.Max(1, (int)((width + GapOf(step)) / step));
+
+        /// <summary>
+        /// As few rows as the narrowest bars need, and then the widest bars that fit into them: with one width for every PC,
+        /// the sixty-first check stood alone in a second row and looked like a mistake.
+        /// </summary>
+        public static BarGrid For(int count, double width)
+        {
+            var rows = RowsOf(count, Fit(width, Narrowest));
+            var step = Widest;
+            while (step > Narrowest && RowsOf(count, Fit(width, step)) > rows) step--;
+            return new BarGrid(count, Fit(width, step), step);
+        }
+
+        private static int RowsOf(int count, int perRow) => (int)(((long)count + perRow - 1) / perRow);
+
+        public Size Size => Count == 0 ? default : new Size(Math.Min(Count, PerRow) * Step - GapOf(Step), RowsOf(Count, PerRow) * (RowHeight + RowGap) - RowGap);
+
+        /// <summary>The place of a bar, its foot on the row's lower edge.</summary>
+        public Rect PlaceOf(int index, CheckResult result)
+        {
+            var height = result switch { CheckResult.Problem => 28.0, CheckResult.Note => 20.0, _ => 12.0 };
+            var (row, column) = Math.DivRem(index, PerRow);
+            return new Rect(column * Step, row * (RowHeight + RowGap) + RowHeight - height, Step - GapOf(Step), height);
+        }
+
+        /// <summary>The bar at a point: its whole column counts, a bar alone is too thin to hit. -1: none.</summary>
+        public int IndexAt(Point at)
+        {
+            var column = (int)(at.X / Step);
+            var index = (int)(at.Y / (RowHeight + RowGap)) * PerRow + column;
+            return at.X < 0 || at.Y < 0 || column >= PerRow || index >= Count ? -1 : index;
+        }
     }
 
-    /// <summary>The bar at a point: its whole column counts, a bar alone is too thin to hit. -1: none.</summary>
-    internal static int IndexAt(Point at, int perRow, int count)
-    {
-        var column = (int)(at.X / (BarWidth + Gap));
-        var row = (int)(at.Y / (RowHeight + RowGap));
-        var index = row * perRow + column;
-        return at.X < 0 || at.Y < 0 || column >= perRow || index >= count ? -1 : index;
-    }
-
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        if (Bars is not { Count: > 0 } bars) return default;
-        var perRow = PerRow(availableSize.Width);
-        var rows = (bars.Count + perRow - 1) / perRow;
-        return new Size(Math.Min(bars.Count, perRow) * (BarWidth + Gap) - Gap, rows * (RowHeight + RowGap) - RowGap);
-    }
+    protected override Size MeasureOverride(Size availableSize) => (_grid = BarGrid.For(Bars?.Count ?? 0, availableSize.Width)).Size;
 
     protected override void OnRender(DrawingContext drawing)
     {
         if (Bars is not { Count: > 0 } bars) return;
         // The gaps belong to the bars beside them: without a background the pointer would fall through.
         drawing.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
-        var perRow = PerRow(RenderSize.Width);
         var outline = new Pen((Brush)GetValue(UnreadBrushProperty), 1);
         for (var i = 0; i < bars.Count; i++)
         {
-            var place = PlaceOf(i, perRow, bars[i].Result);
+            var place = _grid.PlaceOf(i, bars[i].Result);
             switch (bars[i].Result)
             {
                 case CheckResult.Problem:
@@ -137,7 +151,7 @@ public sealed class CheckStrip : FrameworkElement
         if (At(e) is >= 0 and var index && Command is { } command && command.CanExecute(Bars![index])) command.Execute(Bars[index]);
     }
 
-    private int At(MouseEventArgs e) => IndexAt(e.GetPosition(this), PerRow(RenderSize.Width), Bars?.Count ?? 0);
+    private int At(MouseEventArgs e) => _grid.IndexAt(e.GetPosition(this));
 
     private void Point(int index)
     {
@@ -150,7 +164,7 @@ public sealed class CheckStrip : FrameworkElement
             return;
         }
         _tip.Content = bars[index].Title;
-        _tip.PlacementRectangle = PlaceOf(index, PerRow(RenderSize.Width), CheckResult.Problem);
+        _tip.PlacementRectangle = _grid.PlaceOf(index, CheckResult.Problem);
         ToolTip = _tip;
     }
 

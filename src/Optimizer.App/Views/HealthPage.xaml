@@ -7,13 +7,22 @@
              xmlns:l="clr-namespace:Optimizer.App.Services"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <UserControl.Resources>
-        <!-- The checks of a part: what there is to look at, then one line that holds the passed and ignored ones -->
+        <!-- One line that holds the passed and ignored checks of a part -->
+        <DataTemplate x:Key="PartFolded">
+            <ui:CardExpander AutomationProperties.Name="{Binding FoldedText}" Padding="{StaticResource CardPadding}" ContentPadding="16" HorizontalContentAlignment="Stretch" Margin="{StaticResource CardRowMargin}"
+                             Visibility="{Binding Folded.Count, Converter={StaticResource CountToVisibility}}">
+                <ui:CardExpander.Header>
+                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding FoldedText}" TextWrapping="Wrap" />
+                </ui:CardExpander.Header>
+                <v:ItemList ItemsSource="{Binding Folded}" ItemTemplate="{StaticResource FindingRow}" />
+            </ui:CardExpander>
+        </DataTemplate>
+
+        <!-- The checks of a part: what there is to look at, then the line above -->
         <DataTemplate x:Key="PartChecks">
             <StackPanel>
                 <v:ItemList ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource FindingRow}" />
-                <Expander Header="{Binding FoldedText}" AutomationProperties.Name="{Binding FoldedText}" Margin="{StaticResource CardRowMargin}" Visibility="{Binding Folded.Count, Converter={StaticResource CountToVisibility}}">
-                    <v:ItemList ItemsSource="{Binding Folded}" ItemTemplate="{StaticResource FindingRow}" />
-                </Expander>
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PartFolded}" Focusable="False" />
             </StackPanel>
         </DataTemplate>
 
@@ -89,7 +98,7 @@
             <TabItem Header="{Binding Health.ConditionTitle}">
                 <ScrollViewer Style="{StaticResource EdgeTabScroll}">
                     <StackPanel Style="{StaticResource EdgeContent}">
-                        <ContentControl Content="{Binding Health.Condition}" ContentTemplate="{StaticResource PartChecks}" Focusable="False" />
+                        <v:ItemList ItemsSource="{Binding Health.Condition.Rows}" ItemTemplate="{StaticResource FindingRow}" />
 
                         <!-- Battery: only a laptop has rows here -->
                         <StackPanel Visibility="{Binding Health.Battery.Count, Converter={StaticResource CountToVisibility}}">
@@ -127,6 +136,8 @@
                                 </DataTemplate>
                             </v:ItemList.ItemTemplate>
                         </v:ItemList>
+                        <!-- After the drives: this tab is about them, and what passed needs no look -->
+                        <ContentControl Content="{Binding Health.Condition}" ContentTemplate="{StaticResource PartFolded}" Focusable="False" />
 
                         <!-- The other places that look at this PC: its hardware, and what it does under load -->
                         <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Related}" />

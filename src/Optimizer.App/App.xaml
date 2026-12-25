@@ -122,7 +122,12 @@
                 Fluent rules for every page: Segoe UI Variable type ramp (ui:TextBlock FontTypography), spacing only
                 4/8/12/16/24, cards with 4 px between rows, theme brushes and the Windows accent only.
             -->
-            <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
+            <!-- Consolas first: Cascadia Mono comes with Windows Terminal, so only some PCs have it, and at 12 px it draws a
+                 path darker than the texts around it. -->
+            <FontFamily x:Key="MonoFont">Consolas, Cascadia Mono</FontFamily>
+            <!-- Boxes as high as the buttons beside them: WPF-UI pads them 5 px more -->
+            <Thickness x:Key="ComboBoxPadding">10,5,10,6</Thickness>
+            <Thickness x:Key="TextControlThemePadding">10,5,10,6</Thickness>
 
             <Thickness x:Key="PagePadding">24,16,24,24</Thickness>
             <!-- The root of every page: padding, and a maximum width as in Windows Settings, so lines stay readable on wide
@@ -683,7 +688,7 @@
                             <!-- Used space: two borders instead of a ProgressBar, which costs a template per row -->
                             <Border Width="320" Height="4" CornerRadius="2" HorizontalAlignment="Left" Margin="0,6,0,2" Background="{DynamicResource ControlStrongFillColorDisabledBrush}"
                                     Visibility="{Binding Fill, Converter={StaticResource NullToVisibility}}">
-                                <Border Background="{DynamicResource AccentFillColorDefaultBrush}" CornerRadius="2" RenderTransformOrigin="0,0.5">
+                                <Border Background="{DynamicResource ControlStrongFillColorDefaultBrush}" CornerRadius="2" RenderTransformOrigin="0,0.5">
                                     <Border.RenderTransform>
                                         <ScaleTransform ScaleX="{Binding Fill, FallbackValue=0}" />
                                     </Border.RenderTransform>

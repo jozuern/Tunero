@@ -13,9 +13,10 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// One scan at a time (<see cref="ScanState.ScanAsync"/>): a call while a scan runs asks for one more scan after it
-    /// and returns the task that ends after both.
+    /// and returns the task that ends after both. The command (Scan again, F5) is off meanwhile: a second click would only
+    /// have the same read twice. The quick rescan after a change does not turn it off, because it reads only a part.
     /// </summary>
-    [RelayCommand(CanExecute = nameof(CanScan))]
+    [RelayCommand(CanExecute = nameof(CanChange))]
     public Task ScanAsync() => _state.ScanAsync();
 
     /// <summary>The scan state changed: the status, the observable properties and the rows that show it follow.</summary>

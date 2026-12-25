@@ -104,7 +104,7 @@
                                 </ui:Button.Icon>
                             </ui:Button>
                             <!-- One button: Collapse all while a group is open, Expand all when all are closed (of two, one always did nothing) -->
-                            <ui:Button Appearance="Transparent" Content="{Binding TweakGroupsToggleText}" Command="{Binding ToggleAllTweakGroupsCommand}">
+                            <ui:Button Content="{Binding TweakGroupsToggleText}" Command="{Binding ToggleAllTweakGroupsCommand}">
                                 <ui:Button.Icon>
                                     <ui:SymbolIcon Symbol="{Binding DataContext.TweakGroupsToggleSymbol, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                                 </ui:Button.Icon>
@@ -138,9 +138,9 @@
                                        Visibility="{Binding PickedUndoCount, Converter={StaticResource CountToVisibility}}" />
                             <ui:Button Content="{Binding SetBackPickedText}" Icon="{ui:SymbolIcon ArrowReset20}" Command="{Binding SetBackPickedCommand}" Margin="0,0,8,0"
                                        ToolTip="{l:Tr Default_SetBackNote}" Visibility="{Binding PickedDefaultCount, Converter={StaticResource CountToVisibility}}" />
-                            <ui:Button Appearance="Transparent" Content="{l:Tr Tweaks_PickAll}" Icon="{ui:SymbolIcon SelectAllOn20}" Command="{Binding PickAllTweaksCommand}" Margin="0,0,8,0"
+                            <ui:Button Content="{l:Tr Tweaks_PickAll}" Icon="{ui:SymbolIcon SelectAllOn20}" Command="{Binding PickAllTweaksCommand}" Margin="0,0,8,0"
                                        ToolTip="{l:Tr Tweaks_PickAllTip}" />
-                            <ui:Button Appearance="Transparent" Content="{l:Tr Tweaks_PickNone}" Icon="{ui:SymbolIcon SelectAllOff20}" Command="{Binding ClearTweakPicksCommand}"
+                            <ui:Button Content="{l:Tr Tweaks_PickNone}" Icon="{ui:SymbolIcon SelectAllOff20}" Command="{Binding ClearTweakPicksCommand}"
                                        Visibility="{Binding HasPicks, Converter={StaticResource BoolToVisibility}}" />
                         </WrapPanel>
                     </StackPanel>

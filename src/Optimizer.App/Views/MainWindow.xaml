@@ -40,9 +40,10 @@
         </Grid.RowDefinitions>
 
         <ui:TitleBar x:Name="AppTitleBar" Grid.Row="0" Title="Tunero" ShowHelp="False">
-            <!-- Search across the app (Ctrl+F) in the middle of the title bar, as in Windows 11 apps -->
+            <!-- Search across the app (Ctrl+F) in the middle of the title bar, as in Windows 11 apps. The bar sets its height,
+                 so the padding puts the text in the middle. -->
             <ui:TitleBar.CenterContent>
-                <ui:TextBox x:Name="SearchBox" Width="400" Margin="24,6,0,6" SizeChanged="SearchBox_SizeChanged" PlaceholderText="{l:Tr Search_Placeholder}" Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True"
+                <ui:TextBox x:Name="SearchBox" Width="400" Margin="24,6,0,6" Padding="10,8,10,7" SizeChanged="SearchBox_SizeChanged" PlaceholderText="{l:Tr Search_Placeholder}" Icon="{ui:SymbolIcon Search20}" ClearButtonEnabled="True"
                             Text="{Binding GlobalSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}" PreviewKeyDown="SearchBox_PreviewKeyDown"
                             AutomationProperties.Name="{l:Tr Search_Placeholder}"
                             IsEnabled="{Binding SetupShown, Converter={StaticResource InverseBool}}" />
@@ -134,15 +135,19 @@
                                  Visibility="{Binding SearchEmpty, Converter={StaticResource InverseBoolToVisibility}}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <DockPanel Margin="4,4">
+                                    <DockPanel Margin="4,0">
                                         <ui:SymbolIcon DockPanel.Dock="Left" Symbol="{Binding Icon}" FontSize="20" Margin="0,2,12,0" VerticalAlignment="Top"
                                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                         <StackPanel>
-                                            <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <!-- Where it leads stands at the end of the title's line, in the text color of a note: the
+                                                 whole row is the link, not this word -->
+                                            <DockPanel>
+                                                <ui:TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}" Text="{Binding Where}" MaxWidth="180" TextAlignment="Right" Margin="16,3,0,0" />
+                                                <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" />
+                                            </DockPanel>
                                             <ui:TextBlock x:Name="Snippet" FontTypography="Caption" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{Binding Snippet}"
                                                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
                                                           Visibility="{Binding Snippet, Converter={StaticResource NullToVisibility}}" />
-                                            <ui:TextBlock FontTypography="Caption" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Text="{Binding Where}" Margin="0,2,0,0" />
                                         </StackPanel>
                                     </DockPanel>
                                     <DataTemplate.Triggers>
@@ -160,8 +165,19 @@
 
             <!-- Result of the last action. The InfoBar draws the bar, the icon and the close button; the message and the link to
                  the Changes page lie over it (the WPF-UI InfoBar has no content slot). Errors and warnings stay until closed. -->
-            <Grid x:Name="ResultPane" Grid.Column="0" VerticalAlignment="Bottom" Margin="24" MaxWidth="900" HorizontalAlignment="Center" KeyboardNavigation.TabNavigation="Local"
+            <Grid x:Name="ResultPane" Grid.Column="0" VerticalAlignment="Bottom" MaxWidth="900" HorizontalAlignment="Center" KeyboardNavigation.TabNavigation="Local"
                   Visibility="{Binding ResultOpen, Converter={StaticResource BoolToVisibility}}">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <!-- 24 px from the page's edges: the column holds the navigation too, 48 px wide when it is folded -->
+                        <Setter Property="Margin" Value="72,24,24,24" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsPaneOpen, ElementName=Nav}" Value="True">
+                                <Setter Property="Margin" Value="272,24,24,24" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
                 <!-- The last column is the close button's: the message and the link or button never reach under it (a message
                      without a link used to run under the X, "99 %" and "Fehlgeschlagen: 0." were cut by it) -->
                 <Grid.ColumnDefinitions>

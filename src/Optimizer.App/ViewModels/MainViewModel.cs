@@ -178,8 +178,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         OnPropertyChanged(nameof(ReapplyHint));
         OnPropertyChanged(nameof(PassOnSteps));
         OnPropertyChanged(nameof(StartMenuHint));
-        // The setup screen is built once, with the window: its two computed texts follow the language here.
-        OnPropertyChanged(nameof(SetupLocationText));
+        // The setup screen is built once, with the window: its computed text follows the language here.
         OnPropertyChanged(nameof(SetupProgramFilesHint));
         // Rebuild relabels the rows of Games and the DNS choice; every other page relabels its own rows.
         foreach (var page in Pages)
@@ -539,7 +538,10 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// <summary>No change, full scan or update is running: switches and change buttons are enabled.</summary>
     public bool CanChange => ChangeGate.Instance.CanChange;
 
-    /// <summary>A scan may start while no change or update runs. During a scan it asks for one more after it (<see cref="ScanState.ScanAsync"/>).</summary>
+    /// <summary>
+    /// A scan of the app's own may start while no change or update runs; during a scan it asks for one more after it
+    /// (<see cref="ScanState.ScanAsync"/>). One the user asks for waits for the running one instead (<see cref="ScanAsync"/>).
+    /// </summary>
     private bool CanScan() => !ChangeGate.Instance.Busy && !ChangeGate.Instance.Updating;
 
     /// <summary>
@@ -586,6 +588,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         _settings.Save();
         // The note for a first start names the check only while it is on.
         OnPropertyChanged(nameof(IntroNote));
+        OnPropertyChanged(nameof(UpdateCheckNote));
         BuildBanners();
     }
 

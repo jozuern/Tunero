@@ -46,7 +46,7 @@
             <DockPanel Grid.Column="2">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" LastChildFill="True">
                     <ui:Button x:Name="SourceButton" DockPanel.Dock="Right" Content="{l:Tr About_Source}" Icon="{ui:SymbolIcon Open20}"
-                               Appearance="Transparent" Click="Source_Click" VerticalAlignment="Center" />
+                               Click="Source_Click" VerticalAlignment="Center" />
                     <StackPanel VerticalAlignment="Center">
                         <ui:TextBlock x:Name="ComponentName" FontTypography="BodyStrong" TextWrapping="Wrap" />
                         <TextBlock x:Name="ComponentSource" Style="{StaticResource Mono}" />

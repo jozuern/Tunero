@@ -10,7 +10,7 @@
         <!-- The heading of a run or a day, with the undo for all of it -->
         <DataTemplate DataType="{x:Type vm:ChangeGroupRow}">
             <DockPanel Margin="0,16,0,8">
-                <ui:Button DockPanel.Dock="Right" Content="{l:Tr Changes_UndoGroup}" Icon="{ui:SymbolIcon ArrowUndo20}" Appearance="Transparent" AutomationProperties.Name="{Binding UndoLabel}"
+                <ui:Button DockPanel.Dock="Right" Content="{l:Tr Changes_UndoGroup}" Icon="{ui:SymbolIcon ArrowUndo20}" AutomationProperties.Name="{Binding UndoLabel}"
                            AutomationProperties.AutomationId="UndoGroup" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVisibility}}"
                            Command="{Binding DataContext.Changes.UndoGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                 <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
@@ -30,13 +30,14 @@
                                       Margin="0,4,0,0" Visibility="{Binding ResetText, Converter={StaticResource NullToVisibility}}" />
                     </StackPanel>
                 </ui:CardControl.Header>
-                <!-- A change to decide about has two buttons more: they stand above the others, so that its text keeps its width -->
+                <!-- A change that is no longer in place has a button or two more: they stand above the others, so that its text
+                     keeps its width. On a narrow page (the details pane open in a small window) Undo stands under the other two. -->
                 <StackPanel>
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">
                             <Setter Property="Orientation" Value="Horizontal" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsReset}" Value="True">
+                                <DataTrigger Binding="{Binding IsGone}" Value="True">
                                     <Setter Property="Orientation" Value="Vertical" />
                                 </DataTrigger>
                             </Style.Triggers>
@@ -46,7 +47,7 @@
                         <StackPanel.Style>
                             <Style TargetType="StackPanel">
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsReset}" Value="True">
+                                    <DataTrigger Binding="{Binding IsGone}" Value="True">
                                         <Setter Property="Margin" Value="0,0,0,8" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -70,15 +71,38 @@
                                    AutomationProperties.AutomationId="Leave" Visibility="{Binding IsReset, Converter={StaticResource BoolToVisibility}}"
                                    Command="{Binding DataContext.LeaveRecordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding TweakId}" />
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <ui:Button Content="{l:Tr Common_Details}" Margin="0,0,8,0" AutomationProperties.Name="{Binding DetailsLabel}" AutomationProperties.AutomationId="Details"
-                                   Visibility="{Binding HasDetails, Converter={StaticResource BoolToVisibility}}"
-                                   Command="{Binding DataContext.Changes.ShowDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                        <!-- What it wrote and the originals it keeps, without pressing Undo -->
-                        <ui:Button Content="{l:Tr Changes_Values}" Margin="0,0,8,0" AutomationProperties.Name="{Binding ValuesLabel}" AutomationProperties.AutomationId="Values"
-                                   Command="{Binding DataContext.ShowRecordValuesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                        <ui:Button Content="{l:Tr Tweak_Undo}" Icon="{ui:SymbolIcon ArrowUndo20}" IsEnabled="{Binding CanUndo}" AutomationProperties.Name="{Binding UndoLabel}"
-                                   AutomationProperties.AutomationId="Undo" Command="{Binding DataContext.UndoRecordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding TweakId}" />
+                    <StackPanel HorizontalAlignment="Right">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Orientation" Value="Horizontal" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=760}" Value="True">
+                                        <Setter Property="Orientation" Value="Vertical" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <ui:Button Content="{l:Tr Common_Details}" Margin="0,0,8,0" AutomationProperties.Name="{Binding DetailsLabel}" AutomationProperties.AutomationId="Details"
+                                       Visibility="{Binding HasDetails, Converter={StaticResource BoolToVisibility}}"
+                                       Command="{Binding DataContext.Changes.ShowDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                            <!-- What it wrote and the originals it keeps, without pressing Undo -->
+                            <ui:Button Content="{l:Tr Changes_Values}" AutomationProperties.Name="{Binding ValuesLabel}" AutomationProperties.AutomationId="Values"
+                                       Command="{Binding DataContext.ShowRecordValuesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                        </StackPanel>
+                        <ui:Button Content="{l:Tr Tweak_Undo}" Icon="{ui:SymbolIcon ArrowUndo20}" HorizontalAlignment="Right" IsEnabled="{Binding CanUndo}" AutomationProperties.Name="{Binding UndoLabel}"
+                                   AutomationProperties.AutomationId="Undo" Command="{Binding DataContext.UndoRecordCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding TweakId}">
+                            <ui:Button.Style>
+                                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                                    <Setter Property="Margin" Value="8,0,0,0" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource WidthBelow}, ConverterParameter=760}" Value="True">
+                                            <Setter Property="Margin" Value="0,8,0,0" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:Button.Style>
+                        </ui:Button>
                     </StackPanel>
                 </StackPanel>
             </ui:CardControl>
@@ -128,7 +152,7 @@
                                        Command="{Binding DataContext.Changes.KeepOffCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                             <ui:Button Content="{l:Tr Culprit_TurnOn}" Margin="0,0,8,4" Visibility="{Binding Found, Converter={StaticResource BoolToVisibility}}"
                                        Command="{Binding DataContext.Changes.TurnOnCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                            <ui:Button Content="{l:Tr Culprit_Cancel}" Appearance="Transparent" Margin="0,0,0,4" Visibility="{Binding CanCancel, Converter={StaticResource BoolToVisibility}}"
+                            <ui:Button Content="{l:Tr Culprit_Cancel}" Margin="0,0,0,4" Visibility="{Binding CanCancel, Converter={StaticResource BoolToVisibility}}"
                                        Command="{Binding DataContext.Changes.CancelSearchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                         </WrapPanel>
                         <StackPanel Margin="0,8,0,0" Visibility="{Binding Off, Converter={StaticResource NullToVisibility}}">

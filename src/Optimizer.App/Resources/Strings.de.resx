@@ -324,7 +324,7 @@
   <data name="Reapply_Hint" xml:space="preserve"><value>Zwei Minuten nach deiner Anmeldung wendet Tunero erneut an, was ein Update zurückgesetzt hat. Eine geplante Aufgabe startet es ohne Nachfrage mit Systemrechten, es läuft nichts dauerhaft im Hintergrund. Vorschau-Tweaks, Expertenänderungen und alles, was Anti-Cheats betreffen kann, lässt Tunero aus; die Übersicht nennt sie dir.</value></data>
   <data name="Reapply_NotHere" xml:space="preserve"><value>Nur in der installierten Tunero-Version verfügbar, die als Administrator läuft.</value></data>
   <data name="Reapply_OtherAccount" xml:space="preserve"><value>Verfügbar, wenn das angemeldete Konto Tunero selbst als Administrator startet: Die Aufgabe läuft für dieses Konto.</value></data>
-  <data name="Reapply_UserFolder" xml:space="preserve"><value>Verfügbar, wenn Tunero im Ordner „Programme“ installiert ist („In Programme installieren“, oben) oder per winget oder Chocolatey für alle Benutzer installiert wurde: Die Aufgabe startet es ohne Nachfrage mit Systemrechten.</value></data>
+  <data name="Reapply_UserFolder" xml:space="preserve"><value>Verfügbar, wenn Tunero im Ordner „Programme“ installiert ist (oben: „Im Ordner ‚Programme‘ installieren“) oder per winget oder Chocolatey für alle Benutzer installiert wurde: Die Aufgabe startet es ohne Nachfrage mit Systemrechten.</value></data>
   <data name="Settings_Data" xml:space="preserve"><value>Datenordner</value></data>
   <data name="History_Setting" xml:space="preserve"><value>Verlauf</value></data>
   <data name="History_Hint" xml:space="preserve"><value>Was jeder Scan gefunden hat und was Tunero an diesem PC gemacht hat, damit dir ein späterer Besuch sagen kann, was neu ist. Bleibt bis zu zwei Jahre und nur auf diesem PC.</value></data>
@@ -840,6 +840,9 @@ Diese Apps werden für alle Benutzer und neue Konten entfernt. Mit den Apps werd
   <data name="Cleanup_SizeAbout" xml:space="preserve"><value>Etwa {0}</value></data>
   <data name="Cleanup_Total" xml:space="preserve">
     <value>Ausgewählt: {0} von {1}</value>
+  </data>
+  <data name="Cleanup_Measuring" xml:space="preserve">
+    <value>Kategorien werden gemessen</value>
   </data>
   <data name="Cleanup_Clean" xml:space="preserve">
     <value>Auswahl bereinigen</value>
@@ -3006,7 +3009,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Startup_TasksHint" xml:space="preserve"><value>Alle geplanten Aufgaben, nicht nur diese, findest du auf der Seite „Dienste &amp; Aufgaben“.</value></data>
   <data name="Startup_ServicesLink" xml:space="preserve"><value>Dienste &amp; Aufgaben öffnen</value></data>
   <data name="Startup_Groups" xml:space="preserve"><value>Autostart-Gruppen</value></data>
-  <data name="Startup_TabTasks" xml:space="preserve"><value>Weitere geplante Aufgaben</value></data>
+  <data name="Startup_TabTasks" xml:space="preserve"><value>Weitere Aufgaben</value></data>
   <data name="Startup_TabServices" xml:space="preserve"><value>Dienste</value></data>
   <data name="Startup_TabDrivers" xml:space="preserve"><value>Treiber</value></data>
   <data name="Startup_TabAdvanced" xml:space="preserve"><value>Erweitert</value></data>
@@ -3231,7 +3234,6 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Badge_TipMinutes" xml:space="preserve"><value>Das Ein- oder Ausschalten kann mehrere Minuten dauern, bei laufenden Windows-Updates auch länger. Das Banner oben zeigt, dass es noch läuft.</value></data>
   <data name="Result_BatchStopped" xml:space="preserve"><value>Gestoppt. {0} angewendet, {1} fehlgeschlagen, {2} übersprungen, {3} nicht begonnen.</value></data>
   <data name="Setup_Title" xml:space="preserve"><value>Tunero einrichten</value></data>
-  <data name="Setup_Location" xml:space="preserve"><value>Tunero wurde aus diesem Ordner gestartet: {0}</value></data>
   <data name="Setup_ProgramFiles" xml:space="preserve"><value>Im Ordner „Programme“ installieren</value></data>
   <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Empfohlen. Tunero steht dann wie jedes Programm unter „Installierte Apps“, nur Administratoren können es ändern, und es kann deine Änderungen nach Windows-Updates erneut anwenden. Die heruntergeladene Datei in {0} wird dorthin verschoben, sonst ändert sich in diesem Ordner nichts.</value></data>
   <data name="Setup_ProgramFilesHintStick" xml:space="preserve"><value>Empfohlen. Tunero steht dann wie jedes Programm unter „Installierte Apps“, nur Administratoren können es ändern, und es kann deine Änderungen nach Windows-Updates erneut anwenden. Tunero wird dafür in den Ordner „Programme“ kopiert. Die Datei in {0} bleibt für andere PCs erhalten.</value></data>
@@ -3255,7 +3257,7 @@ In der Navigation wechselst du mit den Pfeiltasten zwischen den Seiten.</value><
   <data name="Setup_Installed" xml:space="preserve"><value>Tunero ist in {0} installiert.</value></data>
   <data name="Setup_InstalledStick" xml:space="preserve"><value>Tunero ist in {0} installiert. Die Datei in {1} bleibt für andere PCs erhalten.</value></data>
   <data name="Setup_OldCopyKept" xml:space="preserve"><value>Tunero ist in {0} installiert. Die heruntergeladene Kopie {1} wurde nicht entfernt: Du kannst sie löschen.</value></data>
-  <data name="Settings_Install" xml:space="preserve"><value>In Programme installieren</value></data>
+  <data name="Settings_Install" xml:space="preserve"><value>Im Ordner „Programme“ installieren</value></data>
   <data name="Settings_InstallHint" xml:space="preserve"><value>Kopiert Tunero in den Ordner „Programme“ und fügt es dem Startmenü und der Liste „Installierte Apps“ hinzu. Danach ist die Aufgabe zum erneuten Anwenden verfügbar.</value></data>
   <data name="Settings_InstallButton" xml:space="preserve"><value>Einrichten</value></data>
   <data name="Setup_Busy" xml:space="preserve"><value>Warte, bis die laufende Änderung, der Scan oder das Update fertig ist, und installiere dann.</value></data>

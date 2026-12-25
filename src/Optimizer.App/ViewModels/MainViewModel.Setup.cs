@@ -45,7 +45,6 @@ public sealed partial class MainViewModel
     /// <summary>The folder the exe runs from now, for the screen's text.</summary>
     public string SetupFolder => Path.GetDirectoryName(Install.ExePath) ?? "";
 
-    public string SetupLocationText => Loc.Instance.Format("Setup_Location", SetupFolder);
     public string SetupProgramFilesHint => Loc.Instance.Format(_setupPortable ? "Setup_ProgramFilesHintStick" : "Setup_ProgramFilesHint", SetupFolder);
 
     /// <summary>This process runs the copy the setup installed into Program Files.</summary>

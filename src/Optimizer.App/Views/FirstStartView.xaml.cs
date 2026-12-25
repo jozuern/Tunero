@@ -23,8 +23,8 @@ public partial class FirstStartView : UserControl
     /// <summary>The card goes with its answer: the keyboard goes on with the control that follows it, not at the top of the window.</summary>
     private void Answered_Click(object sender, RoutedEventArgs e)
     {
-        if (!Offer.IsKeyboardFocusWithin) return;
-        Offer.MoveFocus(new TraversalRequest(FocusNavigationDirection.Last));
+        if (!IsKeyboardFocusWithin) return;
+        MoveFocus(new TraversalRequest(FocusNavigationDirection.Last));
         (Keyboard.FocusedElement as UIElement)?.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
     }
 }

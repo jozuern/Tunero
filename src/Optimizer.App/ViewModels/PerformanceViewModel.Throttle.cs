@@ -124,8 +124,10 @@ public sealed partial class PerformanceViewModel
             _throttleCancel = null;
             await CloseTestSensorsAsync();
         }
-        // Updates the throttling finding; while a change or an update runs the next scan does it.
-        if (RescanAfterThrottle && Owner.ScanCommand.CanExecute(null)) await Owner.ScanCommand.ExecuteAsync(null);
+        if (!RescanAfterThrottle) return;
+        // Updates the throttling finding, after a scan that began without it; while a change or an update runs the next one does it.
+        await Owner.ScanInProgress;
+        if (Owner.ScanCommand.CanExecute(null)) await Owner.ScanCommand.ExecuteAsync(null);
     }
 
     /// <summary>False in tests, whose window has no scan.</summary>

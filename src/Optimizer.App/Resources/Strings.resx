@@ -841,6 +841,9 @@ These apps are removed for all users and new accounts. Their own data on this PC
   <data name="Cleanup_Total" xml:space="preserve">
     <value>Selected: {0} of {1}</value>
   </data>
+  <data name="Cleanup_Measuring" xml:space="preserve">
+    <value>Measuring the categories</value>
+  </data>
   <data name="Cleanup_Clean" xml:space="preserve">
     <value>Clean selected</value>
   </data>
@@ -3231,7 +3234,6 @@ In the navigation the arrow keys move between pages.</value></data>
   <data name="Badge_TipMinutes" xml:space="preserve"><value>Turning it on or off can take several minutes, longer while Windows is installing updates. The banner at the top shows that it still runs.</value></data>
   <data name="Result_BatchStopped" xml:space="preserve"><value>Stopped. {0} applied, {1} failed, {2} skipped, {3} not started.</value></data>
   <data name="Setup_Title" xml:space="preserve"><value>Set up Tunero</value></data>
-  <data name="Setup_Location" xml:space="preserve"><value>Tunero was started from this folder: {0}</value></data>
   <data name="Setup_ProgramFiles" xml:space="preserve"><value>Install in Program Files</value></data>
   <data name="Setup_ProgramFilesHint" xml:space="preserve"><value>Recommended. Tunero then shows up under Installed apps like any program, only administrators can change it, and it can apply your changes again after Windows updates. The downloaded file in {0} moves there; nothing else in that folder changes.</value></data>
   <data name="Setup_ProgramFilesHintStick" xml:space="preserve"><value>Recommended. Tunero then shows up under Installed apps like any program, only administrators can change it, and it can apply your changes again after Windows updates. Tunero is copied there. The file in {0} stays, for other PCs.</value></data>

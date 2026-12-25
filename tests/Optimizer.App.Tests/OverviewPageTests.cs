@@ -856,23 +856,35 @@ public sealed class OverviewPageTests : IDisposable
 
     // The bars
 
-    /// <summary>A bar is thin: its whole column counts, and the last row ends where the bars do.</summary>
-    [Fact]
-    public void ThePointerFindsTheBar()
+    /// <summary>
+    /// The width is the strip's at the smallest window, where 60 of the widest bars fit. A bar is thin: its whole column
+    /// counts for the pointer, and the last row ends where the bars do.
+    /// </summary>
+    [Theory]
+    [InlineData(1, 5, 1)]
+    [InlineData(60, 5, 1)]
+    [InlineData(61, 5, 1)]
+    [InlineData(70, 4, 1)]
+    [InlineData(120, 5, 2)]
+    public void TheBarsTakeAsFewRowsAsTheyCanAndThePointerFindsEach(int count, double barWidth, int rows)
     {
-        var perRow = CheckStrip.PerRow(80);
-        Assert.Equal(10, perRow);
-        for (var i = 0; i < 23; i++)
+        const double width = 480;
+        var grid = CheckStrip.BarGrid.For(count, width);
+        Assert.Equal((barWidth, rows * 36 - 8), (grid.PlaceOf(0, CheckResult.Passed).Width, grid.Size.Height));
+        Rect? before = null;
+        for (var i = 0; i < count; i++)
         {
-            var place = CheckStrip.PlaceOf(i, perRow, CheckResult.Passed);
-            Assert.True(place.Right <= 80);
-            Assert.Equal(i, CheckStrip.IndexAt(new Point(place.X + 1, place.Y + 1), perRow, 23));
+            var place = grid.PlaceOf(i, CheckResult.Problem);
+            Assert.True(new Rect(grid.Size).Contains(place) && grid.Size.Width <= width);
+            Assert.True(before is not { } b || !b.IntersectsWith(place));
+            Assert.Equal((i, i, i), (grid.IndexAt(place.TopLeft), grid.IndexAt(new Point(place.Right, place.Bottom - 1)), grid.IndexAt(new Point(place.X + 1, place.Y + 1))));
+            before = place;
         }
-        Assert.Equal(-1, CheckStrip.IndexAt(new Point(25, 80), perRow, 23));
-        Assert.Equal(-1, CheckStrip.IndexAt(new Point(200, 5), perRow, 23));
-        Assert.Equal(-1, CheckStrip.IndexAt(new Point(-1, 5), perRow, 23));
+        Assert.Equal(-1, grid.IndexAt(new Point(width + 5, 5)));
+        Assert.Equal(-1, grid.IndexAt(new Point(-1, 5)));
+        Assert.Equal(-1, grid.IndexAt(new Point(1, rows * 36 + 1)));
         // The problems stand out by their height, with their feet on one line.
-        Assert.Equal(CheckStrip.PlaceOf(0, 9, CheckResult.Problem).Bottom, CheckStrip.PlaceOf(1, 9, CheckResult.Unread).Bottom);
-        Assert.True(CheckStrip.PlaceOf(0, 9, CheckResult.Problem).Height > CheckStrip.PlaceOf(1, 9, CheckResult.Note).Height);
+        Assert.Equal(grid.PlaceOf(0, CheckResult.Problem).Bottom, grid.PlaceOf(0, CheckResult.Unread).Bottom);
+        Assert.True(grid.PlaceOf(0, CheckResult.Problem).Height > grid.PlaceOf(0, CheckResult.Note).Height);
     }
 }

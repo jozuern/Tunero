@@ -19,7 +19,9 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="MinHeight" Value="48" />
+            <!-- Together CardPadding: marks and chevrons stand under those of the cards around -->
             <Setter Property="Margin" Value="4" />
+            <Setter Property="Padding" Value="12,8" />
             <Style.Triggers>
                 <DataTrigger Value="True">
                     <DataTrigger.Binding>
@@ -48,7 +50,7 @@
         <DataTemplate x:Key="NoteRow">
             <StackPanel>
                 <Border Style="{StaticResource RowLine}" />
-                <v:ClickCard Style="{StaticResource GroupedRow}" Padding="{StaticResource CardPadding}"
+                <v:ClickCard Style="{StaticResource GroupedRow}"
                              AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding SpokenText}"
                              Command="{Binding DataContext.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                     <ui:CardControl.Icon>
@@ -118,10 +120,18 @@
                               MinWidth="180" ToolTip="{l:Tr Profile_Hint}" AutomationProperties.Name="{l:Tr Profile_Label}"
                               Visibility="{Binding ProfileOptions.Count, Converter={StaticResource CountToVisibility}}" />
                     <ui:Button v:InfoTip.Text="{Binding ProfileInfo}" Margin="4,0,8,0" />
-                    <ui:Button Content="{l:Tr Scan_Again}" Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding ScanCommand}" ToolTip="F5" />
+                    <ui:Button Content="{l:Tr Scan_Again}" Icon="{ui:SymbolIcon ArrowSync20}" Command="{Binding ScanCommand}" ToolTip="F5"
+                               Visibility="{Binding PrimaryScans, Converter={StaticResource InverseBoolToVisibility}}" />
                 </StackPanel>
             </v:PageHeader>
-            <v:FirstStartView />
+            <!-- The first start: what a careful user wants to know before reading on, and the parts of the PC that have not
+                 answered yet. What the scan reads stands in the verdict card. -->
+            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding IntroLine}" Margin="0,-8,0,8" Visibility="{Binding IntroLine, Converter={StaticResource NullToVisibility}}" />
+            <DockPanel Margin="0,0,0,8" Visibility="{Binding StillReadingText, Converter={StaticResource NullToVisibility}}">
+                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Clock20" FontSize="20" Width="20" Margin="0,0,12,0" VerticalAlignment="Top"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <ui:TextBlock FontTypography="Body" Text="{Binding StillReadingText}" TextWrapping="Wrap" />
+            </DockPanel>
             <StackPanel Orientation="Horizontal" Margin="0,-8,0,8" HorizontalAlignment="Right" Visibility="{Binding SuggestedProfileText, Converter={StaticResource NullToVisibility}}">
                 <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding SuggestedProfileText}" VerticalAlignment="Center" />
                 <ui:HyperlinkButton Content="{l:Tr Profile_UseSuggested}" Command="{Binding UseSuggestedProfileCommand}" Padding="8,0" Margin="4,0,0,0" />
@@ -268,6 +278,9 @@
                 </StackPanel>
             </ui:Card>
 
+            <!-- The question comes after what the app found: only then is there a reason to keep it -->
+            <v:FirstStartView Visibility="{Binding InstallOffered, Converter={StaticResource BoolToVisibility}}" />
+
             <!-- For who comes with a complaint and not with a check's name: one row until something is chosen -->
             <v:SymptomsView Margin="0,0,0,16" Visibility="{Binding SymptomChoices.Count, Converter={StaticResource CountToVisibility}}" />
 
@@ -306,7 +319,7 @@
                             <DataTemplate>
                                 <StackPanel>
                                     <Border Style="{StaticResource RowLine}" />
-                                    <v:ClickCard Style="{StaticResource GroupedRow}" Padding="{StaticResource CardPadding}" AutomationProperties.Name="{Binding Text}"
+                                    <v:ClickCard Style="{StaticResource GroupedRow}" AutomationProperties.Name="{Binding Text}"
                                                  Command="{Binding DataContext.OpenVisitRowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                         <ui:CardControl.Icon>
                                             <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" v:ThemeBrush.Key="{Binding BrushKey}" />
@@ -522,7 +535,7 @@
                 <!-- What could not be read: one line that opens -->
                 <ui:Card Padding="0" Margin="0,16,0,0" Visibility="{Binding Unread.Count, Converter={StaticResource CountToVisibility}}">
                     <StackPanel>
-                        <v:ClickCard Style="{StaticResource GroupedRow}" Padding="{StaticResource CardPadding}" AutomationProperties.Name="{Binding UnreadText}" IsExpanded="{Binding ShowUnread}"
+                        <v:ClickCard Style="{StaticResource GroupedRow}" AutomationProperties.Name="{Binding UnreadText}" IsExpanded="{Binding ShowUnread}"
                                      Command="{Binding ToggleUnreadCommand}">
                             <ui:CardControl.Icon>
                                 <ui:SymbolIcon Symbol="QuestionCircle20" FontSize="20" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
@@ -588,6 +601,7 @@
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Caption}" />
                                             <ui:TextBlock FontTypography="Subtitle" Text="{Binding Value}" TextWrapping="Wrap" />
                                             <ProgressBar Minimum="0" Maximum="1" Value="{Binding Share, Mode=OneWay, TargetNullValue=0}" Height="4" Margin="0,4" AutomationProperties.Name="{Binding Caption}"
+                                                         Foreground="{DynamicResource ControlStrongFillColorDefaultBrush}"
                                                          Visibility="{Binding Share, Converter={StaticResource NullToVisibility}}" />
                                             <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding Detail}" />
                                         </StackPanel>

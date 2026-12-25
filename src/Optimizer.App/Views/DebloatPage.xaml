@@ -265,7 +265,7 @@
                         <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Programs_Hint}" TextWrapping="Wrap" Margin="0,0,0,8" />
                         <DockPanel Margin="0,0,0,8">
                             <!-- Program Files folders of programs uninstalled long ago: listed under Left behind for review -->
-                            <ui:Button DockPanel.Dock="Right" Content="{l:Tr Orphans_Find}" Icon="{ui:SymbolIcon FolderOpen20}" Appearance="Transparent" Margin="8,0,0,0"
+                            <ui:Button DockPanel.Dock="Right" Content="{l:Tr Orphans_Find}" Icon="{ui:SymbolIcon FolderOpen20}" Margin="8,0,0,0"
                                        ToolTip="{l:Tr Orphans_FindHint}" Command="{Binding Programs.FindOrphansCommand}"
                                        IsEnabled="{Binding Programs.IsFindingOrphans, Converter={StaticResource InverseBool}}" />
                             <ui:ProgressRing DockPanel.Dock="Right" IsIndeterminate="True" Width="16" Height="16" Margin="8,0,0,0"
@@ -314,7 +314,7 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                     <ui:Button Appearance="Primary" Content="{l:Tr Leftovers_Recycle}" Icon="{ui:SymbolIcon Delete20}" Command="{Binding Programs.RecycleLeftoversCommand}" Margin="0,0,8,0"
                                                IsEnabled="{Binding Programs.IsRecycling, Converter={StaticResource InverseBool}}" />
-                                    <ui:Button Content="{l:Tr Leftovers_Dismiss}" Command="{Binding Programs.DismissLeftoversCommand}" Appearance="Transparent" />
+                                    <ui:Button Content="{l:Tr Leftovers_Dismiss}" Command="{Binding Programs.DismissLeftoversCommand}" />
                                 </StackPanel>
                             </StackPanel>
                         </ui:Card>

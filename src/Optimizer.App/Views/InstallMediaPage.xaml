@@ -633,21 +633,34 @@
         </StackPanel>
     </ScrollViewer>
 
-    <!-- The summary bar: the chosen image, what goes into it, the space it needs, and Build (hidden while a build runs; Stop is in the window's banner) -->
-    <StackPanel Grid.Row="1" Style="{StaticResource EdgeContent}" Margin="24,8,0,16">
-        <!-- A build that stopped after a checkpoint left a saved build: Resume goes on from it, Discard deletes it -->
+    <!-- The summary bar: the chosen image, what goes into it, the space it needs, and Build. Gone while a build runs: progress and Stop are in the window's banner -->
+    <StackPanel Grid.Row="1" Style="{StaticResource EdgeContent}" Margin="24,8,0,16"
+                Visibility="{Binding InstallMedia.IsBuilding, Converter={StaticResource InverseBoolToVisibility}}">
+        <!-- A line and no card, as under the list of Install & update: a card read as the last part of the page -->
+        <Border Style="{StaticResource Divider}" Margin="0,0,0,12" />
+        <!-- The WPF-UI InfoBar has no content slot: in the two bars with buttons it draws the bar and the icon, the message and
+             the buttons lie over it in columns of their own (as on the Overview), so the text never runs under a button.
+             A build that stopped after a checkpoint left a saved build: Resume goes on from it, Discard deletes it -->
         <StackPanel Margin="0,0,0,8" Visibility="{Binding InstallMedia.ShowResumeBar, Converter={StaticResource BoolToVisibility}}">
-            <v:NoteBar Title="" Message="{Binding InstallMedia.ResumeText}" Severity="Informational" IsClosable="False" IsOpen="True" />
-            <WrapPanel Margin="0,8,0,0">
-                <ui:Button Content="{l:Tr Media_ResumeButton}" Icon="{ui:SymbolIcon ArrowForward20}" Command="{Binding InstallMedia.ResumeCommand}" Margin="0,0,8,0" />
-                <ui:Button Content="{l:Tr Media_DiscardButton}" Icon="{ui:SymbolIcon Delete20}" Command="{Binding InstallMedia.DiscardCommand}" Margin="0,0,16,0" />
-                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding InstallMedia.ResumeNote}" TextWrapping="Wrap" VerticalAlignment="Center"
-                              Visibility="{Binding InstallMedia.ResumeNote, Converter={StaticResource NullToVisibility}}" />
-            </WrapPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:InfoBar Grid.ColumnSpan="3" Title="" Message="" Severity="Informational" IsClosable="False" IsOpen="True" VerticalAlignment="Stretch" />
+                <TextBlock Text="{Binding InstallMedia.ResumeText}" TextWrapping="Wrap" FontSize="14" VerticalAlignment="Center" Margin="46,12,16,12"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <ui:Button Grid.Column="1" Content="{l:Tr Media_ResumeButton}" Icon="{ui:SymbolIcon ArrowForward20}" Command="{Binding InstallMedia.ResumeCommand}"
+                           AutomationProperties.HelpText="{Binding InstallMedia.ResumeText, TargetNullValue=''}" VerticalAlignment="Center" Margin="0,8" />
+                <ui:Button Grid.Column="2" Content="{l:Tr Media_DiscardButton}" Icon="{ui:SymbolIcon Delete20}" Command="{Binding InstallMedia.DiscardCommand}"
+                           AutomationProperties.HelpText="{Binding InstallMedia.ResumeText, TargetNullValue=''}" VerticalAlignment="Center" Margin="8,8,16,8" />
+            </Grid>
+            <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding InstallMedia.ResumeNote}" Margin="0,4,0,0"
+                          Visibility="{Binding InstallMedia.ResumeNote, Converter={StaticResource NullToVisibility}}" />
         </StackPanel>
         <!-- The last build failed: the reason, the log and Resume are on the Build card at the page's end, and the button in the
-             bar goes there. The WPF-UI InfoBar has no content slot: it draws the bar and the icon, the message and the button
-             lie over it in two columns (as on the Overview), so the text never runs under the button. -->
+             bar goes there. -->
         <Grid Margin="0,0,0,8" Visibility="{Binding InstallMedia.ShowFailedBar, Converter={StaticResource BoolToVisibility}}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -662,52 +675,50 @@
         <!-- What Save, Load or Reset did, or which remembered choices no longer fit -->
         <v:NoteBar Title="" Message="{Binding InstallMedia.ChoicesNote}" Severity="{Binding InstallMedia.ChoicesNoteSeverity}" IsClosable="False" Margin="0,0,0,8"
                     IsOpen="{Binding InstallMedia.ChoicesNote, Converter={StaticResource NullToBool}}" />
-        <ui:Card Padding="{StaticResource CardPadding}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding InstallMedia.SummaryText}" TextWrapping="Wrap" />
-                    <!-- Each part on its own, side by side: a line breaks between two parts, never inside one ("zu installierende /
-                         Apps: 2"). Screen readers read the parts as texts one after the other (the list itself has no peer). -->
-                    <ItemsControl ItemsSource="{Binding InstallMedia.SummaryChangeParts}" Margin="0,2,0,0" Focusable="False"
-                                  Visibility="{Binding InstallMedia.SummaryChangesText, Converter={StaticResource NullToVisibility}}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <ui:TextBlock FontTypography="Body" Text="{Binding}" Margin="0,0,4,0" TextTrimming="CharacterEllipsis"
-                                              Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding InstallMedia.NeededText}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                  Visibility="{Binding InstallMedia.NeededText, Converter={StaticResource NullToVisibility}}" />
-                </StackPanel>
-                <ui:TextBlock Grid.Column="1" Style="{StaticResource Caption}" Text="{Binding InstallMedia.BarNote}" TextWrapping="Wrap" MaxWidth="240"
-                              VerticalAlignment="Center" Margin="16,0,0,0" Visibility="{Binding InstallMedia.BarNote, Converter={StaticResource NullToVisibility}}" />
-                <ui:DropDownButton Grid.Column="2" Content="{l:Tr Media_ChoicesButton}" Icon="{ui:SymbolIcon Options20}" VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{l:Tr Media_ChoicesName}"
-                                   IsEnabled="{Binding InstallMedia.CanEdit}">
-                    <ui:DropDownButton.Flyout>
-                        <ContextMenu>
-                            <MenuItem Header="{l:Tr Media_SaveChoices}" Command="{Binding InstallMedia.SaveChoicesCommand}" />
-                            <MenuItem Header="{l:Tr Media_LoadChoices}" Command="{Binding InstallMedia.LoadChoicesCommand}" />
-                            <Separator />
-                            <MenuItem Header="{l:Tr Media_ResetChoices}" Command="{Binding InstallMedia.ResetChoicesCommand}" />
-                        </ContextMenu>
-                    </ui:DropDownButton.Flyout>
-                </ui:DropDownButton>
-                <ui:Button Grid.Column="3" Appearance="Primary" Content="{l:Tr Media_BuildButton}" Icon="{ui:SymbolIcon Play20}" Command="{Binding InstallMedia.BuildCommand}" v:WhyOff.Text="{Binding InstallMedia.SummaryText}"
-                           VerticalAlignment="Center" Margin="16,0,0,0" Visibility="{Binding InstallMedia.IsBuilding, Converter={StaticResource InverseBoolToVisibility}}" />
-            </Grid>
-        </ui:Card>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <ui:TextBlock FontTypography="BodyStrong" Text="{Binding InstallMedia.SummaryText}" TextWrapping="Wrap" />
+                <!-- Each part on its own, side by side: a line breaks between two parts, never inside one ("zu installierende /
+                     Apps: 2"). Screen readers read the parts as texts one after the other (the list itself has no peer). -->
+                <ItemsControl ItemsSource="{Binding InstallMedia.SummaryChangeParts}" Margin="0,2,0,0" Focusable="False"
+                              Visibility="{Binding InstallMedia.SummaryChangesText, Converter={StaticResource NullToVisibility}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ui:TextBlock FontTypography="Body" Text="{Binding}" Margin="0,0,4,0" TextTrimming="CharacterEllipsis"
+                                          Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ui:TextBlock Style="{StaticResource Caption}" Text="{Binding InstallMedia.NeededText}" TextWrapping="Wrap" Margin="0,4,0,0"
+                              Visibility="{Binding InstallMedia.NeededText, Converter={StaticResource NullToVisibility}}" />
+            </StackPanel>
+            <ui:TextBlock Grid.Column="1" Style="{StaticResource Caption}" Text="{Binding InstallMedia.BarNote}" TextWrapping="Wrap" MaxWidth="240"
+                          VerticalAlignment="Center" Margin="16,0,0,0" Visibility="{Binding InstallMedia.BarNote, Converter={StaticResource NullToVisibility}}" />
+            <ui:DropDownButton Grid.Column="2" Content="{l:Tr Media_ChoicesButton}" Icon="{ui:SymbolIcon Options20}" VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{l:Tr Media_ChoicesName}"
+                               IsEnabled="{Binding InstallMedia.CanEdit}">
+                <ui:DropDownButton.Flyout>
+                    <ContextMenu>
+                        <MenuItem Header="{l:Tr Media_SaveChoices}" Command="{Binding InstallMedia.SaveChoicesCommand}" />
+                        <MenuItem Header="{l:Tr Media_LoadChoices}" Command="{Binding InstallMedia.LoadChoicesCommand}" />
+                        <Separator />
+                        <MenuItem Header="{l:Tr Media_ResetChoices}" Command="{Binding InstallMedia.ResetChoicesCommand}" />
+                    </ContextMenu>
+                </ui:DropDownButton.Flyout>
+            </ui:DropDownButton>
+            <ui:Button Grid.Column="3" Appearance="Primary" Content="{l:Tr Media_BuildButton}" Icon="{ui:SymbolIcon Play20}" Command="{Binding InstallMedia.BuildCommand}" v:WhyOff.Text="{Binding InstallMedia.SummaryText}"
+                       VerticalAlignment="Center" Margin="16,0,0,0" />
+        </Grid>
     </StackPanel>
     </Grid>
 </UserControl>

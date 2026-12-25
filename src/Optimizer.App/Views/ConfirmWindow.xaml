@@ -17,7 +17,7 @@
                         <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="180" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Target}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,16,0" />
+                    <TextBlock x:Name="Target" Text="{Binding Target}" Style="{StaticResource Mono}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,16,0" />
                     <TextBlock Grid.Column="1" Text="{Binding Before}" Style="{StaticResource Mono}" Margin="0,0,12,0" />
                     <TextBlock x:Name="After" Grid.Column="{Binding AfterColumn}" Grid.ColumnSpan="{Binding AfterSpan}" Text="{Binding After}" Style="{StaticResource Mono}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                 </Grid>
@@ -29,6 +29,11 @@
                     <Setter TargetName="After" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding SaysAlreadySet}" Value="True">
+                    <Setter TargetName="After" Property="FontFamily" Value="{DynamicResource ContentControlThemeFontFamily}" />
+                </DataTrigger>
+                <!-- Choices in words (the review of an installation medium), not registry paths and values -->
+                <DataTrigger Binding="{Binding ListOnly}" Value="True">
+                    <Setter TargetName="Target" Property="FontFamily" Value="{DynamicResource ContentControlThemeFontFamily}" />
                     <Setter TargetName="After" Property="FontFamily" Value="{DynamicResource ContentControlThemeFontFamily}" />
                 </DataTrigger>
             </DataTemplate.Triggers>

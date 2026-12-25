@@ -118,6 +118,7 @@
 - **Ratings**: a problem and its fix show the same impact, an estimate is called one, and "Disputed" and "Preview" say exactly what is known. Ultimate Performance is rated 0 for games.
 - **Command line**: an unknown switch ends with exit code 14 instead of opening the window, and an elevated run whose log file exists with 13, before it changes anything.
 - **Confirmations** say where you may notice a change, which one has a moderate risk, and that removing an app deletes its data.
+- **One look for boxes and buttons** on every page, and the rows on Changes keep room for their text in a small window.
 
 ### Fixed
 

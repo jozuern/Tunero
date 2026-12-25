@@ -78,8 +78,11 @@ public sealed class FirstStartTests : IDisposable
         await Vm.OfferSetupAsync(plainStart: true);
         Assert.Equal((true, false, true), (Vm.InstallOffered, Vm.SetupShown, Vm.CanInstall));
         Assert.Equal(T("Dash_VerdictOneSelf"), Vm.VerdictShown);
-        Assert.Equal(T("Intro_Text") + " " + T("Setup_UpdateCheck"), Vm.IntroNote);
+        // How the app works stands over the verdict, the check for updates on the card below it.
+        Assert.Equal((T("Intro_Text"), T("Setup_UpdateCheck")), (Vm.IntroLine, Vm.UpdateCheckNote));
         Assert.DoesNotContain(Vm.Banners, b => b.Text.Contains(T("Intro_Text"), StringComparison.Ordinal));
+        Vm.CheckForUpdates = false;
+        Assert.Equal((T("Intro_Text"), null), (Vm.IntroLine, Vm.UpdateCheckNote));
     });
 
     [Theory]
@@ -94,7 +97,7 @@ public sealed class FirstStartTests : IDisposable
         Assert.Equal(startMenu ? [Exe] : [], _startMenu);
         Assert.Equal((0, false, true), (_installs, Vm.InstallOffered, _window.Settings.SetupDeclined));
         // The card said it: no note after it.
-        Assert.Null(Vm.IntroNote);
+        Assert.Equal((null, null, null), (Vm.IntroNote, Vm.IntroLine, Vm.UpdateCheckNote));
         Assert.Empty(Vm.Banners);
         await Vm.OfferSetupAsync(plainStart: true);
         Assert.False(Vm.InstallOffered);
@@ -211,6 +214,36 @@ public sealed class FirstStartTests : IDisposable
         gate.SetResult();
         await scan;
         Assert.False(Vm.ShowsScanProgress);
+    });
+
+    /// <summary>"Scan again" and F5 are off while a scan runs: a second one would only read the same again.</summary>
+    [Fact]
+    public void NothingStartsASecondScanWhileOneRuns() => SingleThread.Run(async () =>
+    {
+        var gate = _window.Scan.Hold(1);
+        var scan = Vm.ScanAsync();
+        await _window.Scan.Started(1);
+        Assert.False(Vm.ScanCommand.CanExecute(null));
+        Vm.RefreshCommand.Execute(null);
+        gate.SetResult();
+        await scan;
+        Assert.Equal(1, _window.Scan.Runs);
+
+        Assert.True(Vm.ScanCommand.CanExecute(null));
+        Vm.RefreshCommand.Execute(null);
+        await Vm.ScanInProgress;
+        Assert.Equal(2, _window.Scan.Runs);
+    });
+
+    /// <summary>After a first scan that failed the verdict card's button is the scan, so the page's header has none.</summary>
+    [Fact]
+    public void ScanAgainStandsOnce() => SingleThread.Run(async () =>
+    {
+        _window.Scan.Fails = run => run == 1;
+        await Vm.ScanAsync();
+        Assert.Equal((true, T("Scan_Again")), (Vm.PrimaryScans, Vm.PrimaryText));
+        await Vm.ScanAsync();
+        Assert.False(Vm.PrimaryScans);
     });
 
     /// <summary>One stuck drive: the other results are there, its own says that it is being read, and joins with a word when it is.</summary>

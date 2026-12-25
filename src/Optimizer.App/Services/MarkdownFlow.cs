@@ -139,7 +139,7 @@ public static class MarkdownFlow
             case ThematicBreakBlock:
                 return new Paragraph(new Run(" ")) { BorderBrush = ctx.Line, BorderThickness = new Thickness(0, 0, 0, 1) };
             case LeafBlock leaf when leaf.Lines.Count > 0:
-                return new Paragraph(new Run(leaf.Lines.ToString())) { FontFamily = new FontFamily("Cascadia Mono, Consolas"), Background = ctx.CodeBackground };
+                return new Paragraph(new Run(leaf.Lines.ToString())) { FontFamily = new FontFamily("Consolas, Cascadia Mono"), Background = ctx.CodeBackground };
             default:
                 return null;
         }
@@ -175,7 +175,7 @@ public static class MarkdownFlow
             case LiteralInline lit:
                 return Words(lit.Content.ToString(), ctx);
             case CodeInline code:
-                return new Run(code.Content) { FontFamily = new FontFamily("Cascadia Mono, Consolas"), Background = ctx.CodeBackground, FontSize = 12 };
+                return new Run(code.Content) { FontFamily = new FontFamily("Consolas, Cascadia Mono"), Background = ctx.CodeBackground, FontSize = 12 };
             case LineBreakInline:
                 return new LineBreak();
             case EmphasisInline em:
