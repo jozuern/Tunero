@@ -144,6 +144,7 @@
 - **Exports:** saving over an older file no longer loses the older one when the drive is full or pulled out.
 - **Changes, updates and the installation** no longer fail because a virus scanner or the search index has a file open at that moment: Tunero waits for it.
 - **Keyboard:** the focus stays on a result when the list is updated a few seconds after a scan.
+- **Fix button:** a problem whose tweak is already set in part gets one too, for example a power plan that caps the processor but leaves its boost on.
 
 ## 1.8.5
 

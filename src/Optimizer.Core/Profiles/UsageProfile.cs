@@ -149,11 +149,12 @@ public sealed record ProfiledTweak(TweakStatus Status, int Impact, bool Relevant
     public bool WorksAgainst => Impact < 0;
 
     /// <summary>
-    /// Can be offered as the fix of a finding: fixes it, is not on yet, applies to this PC, does not work against the
-    /// profile and nothing but missing administrator rights blocks it (a conflict would make the offer fail).
+    /// Can be offered as the fix of a finding: fixes it, is not on yet or only in part (what is missing is the problem),
+    /// applies to this PC, does not work against the profile and nothing but missing administrator rights blocks it (a
+    /// conflict would make the offer fail).
     /// </summary>
     public bool CanFix(string findingId) =>
-        Tweak.Fixes.Contains(findingId) && !Status.IsOn && !WorksAgainst
+        Tweak.Fixes.Contains(findingId) && (!Status.IsOn || Status.State == TweakState.Partial) && !WorksAgainst
         && Status.State is not (TweakState.NotApplicable or TweakState.Unsupported)
         && Status.Blocks.All(b => b.CanOverride || b.ReasonKey == "block.notElevated");
 }

@@ -49,7 +49,7 @@ public partial class App
         if (double.TryParse(args.Value("--width"), CultureInfo.InvariantCulture, out var width)) window.Width = Math.Max(window.MinWidth, width);
         if (double.TryParse(args.Value("--height"), CultureInfo.InvariantCulture, out var height)) window.Height = Math.Max(window.MinHeight, height);
         if (args.Value("--select") is { } id)
-            vm.SelectedItem = vm.Findings.Append(vm.GameAccess).FirstOrDefault(i => i?.Finding.Id == id);
+            vm.SelectedItem = vm.Findings.Append(vm.GameAccess).FirstOrDefault(i => i?.Finding.Id == id) ?? vm.PassedResult(id);
         // The details at the steps, as the row's "Show steps" opens them.
         if (args.Has("--steps") && vm.SelectedItem is FindingItemViewModel result) vm.ShowSteps(result);
         if (args.Value("--symptom") is { } symptom) vm.ShowSymptom(symptom);

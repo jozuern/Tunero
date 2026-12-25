@@ -259,7 +259,7 @@ public sealed partial class MainViewModel
             case FindingPlace.Passed:
                 CurrentPage = page;
                 ShownResult = Core.Findings.CheckResult.Passed;
-                SelectedItem = Listed() ?? (_state.ProfiledFindings.FirstOrDefault(f => f.Id == id) is { } passed ? ResultRow(passed) : null);
+                SelectedItem = Listed() ?? PassedResult(id);
                 break;
             case FindingPlace.NotForThisPc:
                 CurrentPage = page;
@@ -279,6 +279,9 @@ public sealed partial class MainViewModel
                 break;
         }
     }
+
+    /// <summary>The result of a check that is in no list, such as a passed one (also used by the --select developer switch).</summary>
+    internal FindingItemViewModel? PassedResult(string id) => _state.ProfiledFindings.FirstOrDefault(f => f.Id == id) is { } passed ? ResultRow(passed) : null;
 
     /// <summary>The DDU card: Restart to Advanced startup is a repair on Tools.</summary>
     [RelayCommand]
