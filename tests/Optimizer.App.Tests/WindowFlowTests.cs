@@ -285,6 +285,33 @@ public sealed class WindowFlowTests : IDisposable
         Assert.Equal((false, 1), (Vm.ResultOpen, _window.Said.Count));
     });
 
+    /// <summary>
+    /// The Games page lists the installed games: one that was uninstalled must not stay there. A setting changed elsewhere
+    /// moves none of its rows, so opening the page then costs no scan; the Overview still gets its own.
+    /// </summary>
+    [Fact]
+    public void TheGamesPageReadsAgainAfterAnUninstallOnly() => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        Vm.CurrentPage = Page.Debloat;
+        Vm.MarkStale(StaleParts.Current);
+        Vm.CurrentPage = Page.Games;
+        await _window.Settled();
+        Assert.Equal(1, Scan.Runs);
+
+        Vm.CurrentPage = Page.Debloat;
+        Vm.MarkStale(StaleParts.Current | StaleParts.Programs);
+        await _window.Settled();
+        Assert.Equal(1, Scan.Runs);
+        Vm.CurrentPage = Page.Games;
+        await _window.Settled();
+        Assert.Equal((2, StaleParts.Current | StaleParts.Programs), (Scan.Runs, Scan.Stale[1]));
+
+        Vm.CurrentPage = Page.Overview;
+        await _window.Settled();
+        Assert.Equal(2, Scan.Runs);
+    });
+
     /// <summary>A startup entry, a service, a feature or a priority refreshes its own page; the Overview follows when it is shown.</summary>
     [Fact]
     public void AChangeOfAnotherPagesListMarksTheResults() => SingleThread.Run(async () =>

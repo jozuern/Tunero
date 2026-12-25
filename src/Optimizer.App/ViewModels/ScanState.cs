@@ -151,8 +151,8 @@ internal sealed class ScanState(CatalogData catalog, AppSettings settings, Actio
     /// </summary>
     public bool IsRefresh { get; private set; }
 
-    /// <summary>A change since the last scan started made its result out of date (<see cref="MarkStale"/>).</summary>
-    public bool IsStale => _stale != StaleParts.None;
+    /// <summary>What changes since the last scan started made out of date in its result (<see cref="MarkStale"/>).</summary>
+    public StaleParts Stale => _stale;
 
     /// <summary>
     /// The problems the last quick rescan no longer found, as they were listed before it; empty after a full scan. A

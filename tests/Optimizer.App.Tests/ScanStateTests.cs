@@ -224,13 +224,13 @@ public sealed class ScanStateTests
         _source.Fails = run => run == 2;
         var state = State();
         await state.ScanAsync();
-        Assert.False(state.IsStale);
+        Assert.Equal(StaleParts.None, state.Stale);
         state.MarkStale(StaleParts.Current);
         state.MarkStale(StaleParts.Programs);
         await state.ScanAsync(reuseSlowParts: true);
-        Assert.True(state.IsStale);
+        Assert.Equal(StaleParts.Current | StaleParts.Programs, state.Stale);
         await state.ScanAsync(reuseSlowParts: true);
-        Assert.False(state.IsStale);
+        Assert.Equal(StaleParts.None, state.Stale);
         await state.ScanAsync(reuseSlowParts: true);
         Assert.Equal([StaleParts.None, StaleParts.Current | StaleParts.Programs, StaleParts.Current | StaleParts.Programs, StaleParts.None], _source.Stale);
     });
@@ -247,7 +247,7 @@ public sealed class ScanStateTests
         state.MarkStale(StaleParts.Current);
         gate.SetResult();
         await scan;
-        Assert.True(state.IsStale);
+        Assert.Equal(StaleParts.Current, state.Stale);
     });
 
     [Fact]

@@ -388,12 +388,12 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// The quick rescan when something changed since the last scan and the open page lists its results. Not beside a change
-    /// or an update: this is called again when that ends.
+    /// The quick rescan when something the open page shows changed since the last scan. Not beside a change or an update:
+    /// this is called again when that ends.
     /// </summary>
     private void RefreshStaleResults()
     {
-        if (_state.IsStale && Profile is not null && CanScan() && Views.PageRegistry.Of(CurrentPage).ListsResults)
+        if ((_state.Stale & Views.PageRegistry.Of(CurrentPage).RereadsAfter) != StaleParts.None && Profile is not null && CanScan())
             RescanAsync(afterChange: false).Forget("rescan of what changed");
     }
 

@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using Optimizer.App.ViewModels;
+using Optimizer.Core.Hardware;
 using Wpf.Ui.Controls;
 
 namespace Optimizer.App.Views;
@@ -72,8 +73,11 @@ public sealed record PageInfo(Page Id, Type View)
     /// <summary>The page's view models build rows from the scan's result: a new one is handed to them (<see cref="PageViewModel.OnProfileChanged"/>).</summary>
     public required bool FollowsScan { get; init; }
 
-    /// <summary>The page lists what the scan found: opening it after a change elsewhere reads the PC again (<see cref="MainViewModel.MarkStale"/>).</summary>
-    public required bool ListsResults { get; init; }
+    /// <summary>
+    /// The parts of the last scan the page shows: opening it after a change elsewhere to one of them reads the PC again
+    /// (<see cref="MainViewModel.MarkStale"/>). None: the page reads what it shows itself, or shows nothing that goes stale.
+    /// </summary>
+    public required StaleParts RereadsAfter { get; init; }
 
     public required PageTabs? Tabs { get; init; }
 
@@ -89,6 +93,9 @@ public static class PageRegistry
 {
     private static readonly Func<MainViewModel, IReadOnlyList<PageViewModel>> NoData = _ => [];
 
+    /// <summary>For a page that lists the results of the checks: any change can solve one.</summary>
+    private const StaleParts Everything = StaleParts.Current | StaleParts.Programs | StaleParts.Outside;
+
     /// <summary>
     /// Grouped like Windows Settings: the games, what to change in Windows, what to remove, what to keep in shape, and last
     /// the pages for people who know what they look for (Advanced), so the list runs from everyday to expert. In the footer the way back
@@ -102,7 +109,7 @@ public static class PageRegistry
             Group = PageGroup.Top, Icon = SymbolRegular.Home24, NameKey = "Nav_Dashboard",
             Badge = new(nameof(MainViewModel.OverviewBadge), InfoBadgeSeverity.Caution),
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = null,
-            FollowsScan = false, ListsResults = true, Tabs = null,
+            FollowsScan = false, RereadsAfter = Everything, Tabs = null,
             // Manual checks was a page of its own up to 1.x; its results are the Overview's second list.
             Aliases = ["Advisor"],
         },
@@ -113,7 +120,7 @@ public static class PageRegistry
             // Reads nothing itself: its rows come from the scan, built so the page is laid out with them ahead of its first
             // visit. Every rebuild of the window builds them again, so it does not follow the scan on its own.
             Preload = vm => vm.Games, BuildAhead = 7,
-            FollowsScan = false, ListsResults = false,
+            FollowsScan = false, RereadsAfter = StaleParts.Programs,
             // The search names a card by its string key and a tweak by its id.
             Tabs = new(GamesViewModel.TabCount, vm => vm.GamesTab, (vm, tab) => vm.GamesTab = tab,
                 [("Net_", GamesViewModel.TabDriver), ("nvidia.", GamesViewModel.TabDriver), ("device.", GamesViewModel.TabDriver), ("Games_", GamesViewModel.TabGames)]),
@@ -124,20 +131,20 @@ public static class PageRegistry
         {
             Group = PageGroup.Gaming, Icon = SymbolRegular.TopSpeed24, NameKey = "Nav_Performance", Badge = null,
             ViewModels = vm => [vm.Performance], Load = vm => vm.Performance.EnsureLoadedAsync(), Reload = null, Preload = null, BuildAhead = 8,
-            FollowsScan = true, ListsResults = false, Tabs = null, Aliases = [],
+            FollowsScan = true, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
         new(Page.Tweaks, typeof(TweaksPage))
         {
             Group = PageGroup.Windows, Icon = SymbolRegular.Wrench24, NameKey = "Nav_Tweaks", Badge = null,
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 1,
-            FollowsScan = false, ListsResults = false, Tabs = null, Aliases = [],
+            FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
         new(Page.Startup, typeof(StartupPage))
         {
             Group = PageGroup.Windows, Icon = SymbolRegular.Rocket24, NameKey = "Nav_Startup", Badge = null,
             ViewModels = vm => [vm.Startup], Load = vm => vm.Startup.EnsureLoadedAsync(), Reload = vm => vm.Startup.ReloadCommand,
             Preload = vm => vm.Startup, BuildAhead = 2,
-            FollowsScan = false, ListsResults = false,
+            FollowsScan = false, RereadsAfter = StaleParts.None,
             // The search picks the tab of a program itself (StartupViewModel.Reveal).
             Tabs = new(StartupViewModel.TabCount, vm => vm.Startup.SelectedTab, (vm, tab) => vm.Startup.SelectedTab = tab, []), Aliases = [],
         },
@@ -150,7 +157,7 @@ public static class PageRegistry
             Reload = vm => vm.DebloatTab == 1 ? vm.Programs.LoadProgramsCommand : vm.Debloat.ReloadCommand,
             // The programs are read ahead by Install & update, which needs them too.
             Preload = vm => vm.Debloat, BuildAhead = 4,
-            FollowsScan = true, ListsResults = false,
+            FollowsScan = true, RereadsAfter = StaleParts.None,
             Tabs = new(2, vm => vm.DebloatTab, (vm, tab) => vm.DebloatTab = tab, [("Programs_", 1), ("", 0)]), Aliases = [],
         },
         new(Page.Cleanup, typeof(CleanupPage))
@@ -158,7 +165,7 @@ public static class PageRegistry
             Group = PageGroup.CleanUp, Icon = SymbolRegular.Broom24, NameKey = "Nav_Cleanup", Badge = null,
             ViewModels = vm => [vm.Cleanup], Load = vm => vm.Cleanup.EnsureLoadedAsync(), Reload = vm => vm.Cleanup.ReloadCommand,
             Preload = vm => vm.Cleanup, BuildAhead = 5,
-            FollowsScan = false, ListsResults = false, Tabs = null, Aliases = [],
+            FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
         new(Page.Storage, typeof(StoragePage))
         {
@@ -166,7 +173,7 @@ public static class PageRegistry
             // Opening reads only the drive list; F5 reads it again (an analysis runs only on Analyze). Nothing to read ahead.
             ViewModels = vm => [vm.Storage], Load = vm => vm.Storage.EnsureLoadedAsync(), Reload = vm => vm.Storage.ReloadCommand,
             Preload = null, BuildAhead = 12,
-            FollowsScan = false, ListsResults = false,
+            FollowsScan = false, RereadsAfter = StaleParts.None,
             Tabs = new(StorageViewModel.TabCount, vm => vm.Storage.Tab, (vm, tab) => vm.Storage.Tab = tab,
                 [("Storage_TabDuplicates", StorageViewModel.TabDuplicates), ("Storage_TabGrown", StorageViewModel.TabGrown)]),
             Aliases = [],
@@ -181,14 +188,14 @@ public static class PageRegistry
                 return vm.Apps.EnsureLoadedAsync();
             },
             Reload = vm => vm.Apps.ReloadCommand, Preload = vm => vm.Apps, BuildAhead = 3,
-            FollowsScan = true, ListsResults = false,
+            FollowsScan = true, RereadsAfter = StaleParts.None,
             Tabs = new(2, vm => vm.AppsTab, (vm, tab) => vm.AppsTab = tab, [("Drv_", 1), ("", 0)]), Aliases = [],
         },
         new(Page.Health, typeof(HealthPage))
         {
             Group = PageGroup.Maintain, Icon = SymbolRegular.HeartPulse24, NameKey = "Nav_Health", Badge = null,
             ViewModels = vm => [vm.Health], Load = vm => vm.Health.EnsureLoadedAsync(), Reload = null, Preload = null, BuildAhead = 11,
-            FollowsScan = true, ListsResults = true,
+            FollowsScan = true, RereadsAfter = Everything,
             Tabs = new(HealthViewModel.TabCount, vm => vm.HealthTab, (vm, tab) => vm.HealthTab = tab,
             [
                 ("Health_Protection", HealthViewModel.TabProtection), ("Health_Disks", HealthViewModel.TabCondition),
@@ -211,7 +218,7 @@ public static class PageRegistry
             // Not read ahead: its two DISM lists take about 12 seconds of processor time when elevated, too much to spend on
             // every start for a page that is opened rarely.
             Preload = null, BuildAhead = 14,
-            FollowsScan = true, ListsResults = false,
+            FollowsScan = true, RereadsAfter = StaleParts.None,
             Tabs = new(ToolsViewModel.TabCount, vm => vm.ToolsTab, (vm, tab) => vm.ToolsTab = tab,
             [
                 ("Feat_", ToolsViewModel.TabFeatures), ("Prio_", ToolsViewModel.TabPriorities),
@@ -227,7 +234,7 @@ public static class PageRegistry
             Group = PageGroup.Advanced, Icon = SymbolRegular.AppsListDetail24, NameKey = "Nav_Services", Badge = null,
             ViewModels = vm => [vm.ServicesPage], Load = vm => vm.ServicesPage.EnsureLoadedAsync(), Reload = vm => vm.ServicesPage.ReloadCommand,
             Preload = vm => vm.ServicesPage, BuildAhead = 6,
-            FollowsScan = false, ListsResults = false,
+            FollowsScan = false, RereadsAfter = StaleParts.None,
             Tabs = new(2, vm => vm.ServicesTab, (vm, tab) => vm.ServicesTab = tab, [("Task_", 1), ("", 0)]), Aliases = [],
         },
         new(Page.InstallMedia, typeof(InstallMediaPage))
@@ -241,7 +248,7 @@ public static class PageRegistry
                 return vm.InstallMedia.EnsureLoadedAsync();
             },
             Reload = null, Preload = null, BuildAhead = 15,
-            FollowsScan = false, ListsResults = false, Tabs = null, Aliases = [],
+            FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
         new(Page.Changes, typeof(ChangesPage))
         {
@@ -254,7 +261,7 @@ public static class PageRegistry
                 return Task.CompletedTask;
             },
             Reload = null, Preload = null, BuildAhead = 9,
-            FollowsScan = false, ListsResults = false,
+            FollowsScan = false, RereadsAfter = StaleParts.None,
             Tabs = new(ChangesViewModel.TabCount, vm => vm.ChangesTab, (vm, tab) => vm.ChangesTab = tab,
                 [("Past_", ChangesViewModel.TabHistory), ("Culprit_", ChangesViewModel.TabActive), ("Changes_UndoAll", ChangesViewModel.TabActive)]),
             Aliases = [],
@@ -263,7 +270,7 @@ public static class PageRegistry
         {
             Group = PageGroup.Footer, Icon = SymbolRegular.Desktop24, NameKey = "Nav_Hardware", Badge = null,
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 10,
-            FollowsScan = false, ListsResults = false, Tabs = null, Aliases = [],
+            FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
         new(Page.Settings, typeof(SettingsPage))
         {
@@ -271,7 +278,7 @@ public static class PageRegistry
             // A new version is available: the update is under Settings > Updates.
             Badge = new(nameof(MainViewModel.SettingsBadge), InfoBadgeSeverity.Attention),
             ViewModels = NoData, Load = null, Reload = null, Preload = null, BuildAhead = 13,
-            FollowsScan = false, ListsResults = false, Tabs = null, Aliases = [],
+            FollowsScan = false, RereadsAfter = StaleParts.None, Tabs = null, Aliases = [],
         },
     ];
 
