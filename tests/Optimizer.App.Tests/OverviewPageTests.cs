@@ -67,6 +67,23 @@ public sealed class OverviewPageTests : IDisposable
         Scan.Detect = facts => detect(facts).Select(s => ids.Contains(s.Tweak.Id) ? s : s with { Recommended = false }).ToList();
     }
 
+    /// <summary>
+    /// A new version is said once: on the Overview by its info bar, which has the same button, and on every other page by the
+    /// result bar at the bottom. Both together covered the results with a repetition.
+    /// </summary>
+    [Theory]
+    [InlineData(Page.Overview, false)]
+    [InlineData(Page.Tweaks, true)]
+    public void ANewVersionIsSaidOnce(Page open, bool inResultBar) => SingleThread.Run(async () =>
+    {
+        await Vm.ScanAsync();
+        Vm.CurrentPage = open;
+        Vm.PreviewUpdateFound(new Version(99, 0, 0));
+        Assert.Equal((inResultBar, inResultBar), (Vm.ResultOpen, Vm.ResultShowsUpdate));
+        Assert.Single(Vm.Banners, b => b.Text == Loc.Instance.Format("Update_Available", "99.0.0"));
+        Assert.Equal("1", Vm.SettingsBadge);
+    });
+
     // The primary action
 
     [Fact]

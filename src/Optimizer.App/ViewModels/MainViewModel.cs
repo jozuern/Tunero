@@ -625,6 +625,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
     /// <summary>
     /// The check at start found a new version: the result bar says so on whatever page is open, with the button that
     /// updates (or opens the release page when this copy cannot update itself), and stays until it is closed or used.
+    /// Not on the Overview, whose info bar says the same with the same button.
     /// </summary>
     private void ShowUpdateNotice()
     {
@@ -641,6 +642,7 @@ public sealed partial class MainViewModel : ObservableObject, IPageHost
         }
         else
         {
+            if (CurrentPage == Page.Overview) return;
             ShowResult(UpdateStatus!);
         }
         _resultTimer?.Stop();

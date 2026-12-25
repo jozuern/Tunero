@@ -110,6 +110,7 @@
 - **Changes that are no longer in place:** you decide for each one whether Tunero applies it again or leaves it as it is and stops mentioning it. Tunero no longer blames Windows for what you may have changed back yourself.
 - **Titles of checks:** a check that passed or could not run no longer carries the title of the problem, such as "Display refresh rate below its maximum" with a green tick.
 - **German:** more than 50 texts in the app and on the website read more naturally, and names of pages stand in quotes.
+- **New version:** the Overview says it once, in the bar at the top; the bar at the bottom says it only on the other pages.
 
 ### Fixed
 
