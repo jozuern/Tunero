@@ -23,6 +23,14 @@ public class ScanPartsTests
     /// <summary>For a state that comes on its own: far more than it takes, so a busy PC does not fail the test.</summary>
     private static readonly TimeSpan Soon = TimeSpan.FromSeconds(20);
 
+    /// <summary>--scan-hangs takes the name CONTRIBUTING gives, and says when there is no such part.</summary>
+    [Fact]
+    public void APartIsFoundByItsNameHereOrInTheLog()
+    {
+        Assert.Equal([ScanPart.EventLogs, ScanPart.EventLogs, ScanPart.Storage], new[] { "EventLogs", "event logs", "storage" }.Select(ScanPart.Named));
+        Assert.Contains("EventLogs", Assert.Throws<ArgumentException>(() => ScanPart.Named("Event log")).Message, StringComparison.Ordinal);
+    }
+
     private sealed class Stuck : IDisposable
     {
         private readonly ManualResetEventSlim _gate = new();

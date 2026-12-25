@@ -23,12 +23,24 @@ public static class ScanPart
     public const string SecurityCenter = "security center", Defender = "defender", Updates = "updates", Recovery = "recovery", DriveCopies = "drive copies",
         RemoteTools = "remote tools", UnusualAutostart = "unusual autostart";
 
+    private static readonly Dictionary<string, string> ByName =
+        typeof(ScanPart).GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => f.IsLiteral).ToDictionary(f => f.Name, f => (string)f.GetRawConstantValue()!, StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The names above: what a report may say of a part that failed.</summary>
-    public static IReadOnlyList<string> All { get; } =
-        [.. typeof(ScanPart).GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!)];
+    public static IReadOnlyList<string> All { get; } = [.. ByName.Values];
+
+    /// <summary>The part by the name it has here ("EventLogs") or in the log ("event logs"). An unknown one is an error: a hang nobody simulated looks like a passed test.</summary>
+    internal static string Named(string name) =>
+        ByName.TryGetValue(name, out var part) ? part : All.Contains(name) ? name : throw new ArgumentException($"No part of the scan is called {name}. There are: {string.Join(", ", ByName.Keys)}");
 
     /// <summary>Developer aid (--scan-hangs): this part hangs in every scan of this process, as with a stuck drive.</summary>
-    public static string? NeverAnswers { get; set; }
+    public static string? NeverAnswers
+    {
+        get => _neverAnswers;
+        set => _neverAnswers = value is null ? null : Named(value);
+    }
+
+    private static string? _neverAnswers;
 
     /// <summary>
     /// They wait for the list of scheduled tasks, which Windows takes longer to give than for everything else together. Two

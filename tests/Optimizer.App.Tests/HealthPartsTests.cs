@@ -56,8 +56,8 @@ public sealed class HealthPartsTests
     });
 
     [Theory]
-    [InlineData("en", "no problems, 1 result still being read, 1 check without an answer")]
-    [InlineData("de", "keine Probleme, 1 Ergebnis wird noch gelesen, 1 Prüfung ohne Ergebnis")]
+    [InlineData("en", "no problems so far, 1 result still being read, 1 check without an answer")]
+    [InlineData("de", "bisher keine Probleme, 1 Ergebnis wird noch gelesen, 1 Prüfung ohne Ergebnis")]
     public void WhatIsStillBeingReadIsNoMissingAnswer(string language, string answer) => In(language, () =>
     {
         var part = new HealthPart(HealthPart.StabilityChecks, foldPassed: true);

@@ -1351,6 +1351,7 @@ Du kannst sie aus dem Papierkorb wiederherstellen. Frei wird der Platz erst, wen
   <data name="Health_PerformanceLink" xml:space="preserve"><value>Live-Messwerte und Tests für Spiele unter „Leistung“</value></data>
   <data name="Health_Answer" xml:space="preserve"><value>Stabilität: {0}. Schutz und Daten: {1}. {3}: {2}.</value></data>
   <data name="Health_ProblemsNone" xml:space="preserve"><value>keine Probleme</value></data>
+  <data name="Health_ProblemsNoneYet" xml:space="preserve"><value>bisher keine Probleme</value></data>
   <data name="Health_ProblemsOne" xml:space="preserve"><value>1 Problem</value></data>
   <data name="Health_Problems" xml:space="preserve"><value>{0} Probleme</value></data>
   <data name="Health_NotesOne" xml:space="preserve"><value>1 Hinweis</value></data>

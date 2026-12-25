@@ -46,7 +46,7 @@ public static class PartsText
         string Value(PartRow r, string value) => r.Finding.StillReading && value == PartsTable.Unknown ? l["Scan_StillReading"] : Labels.Current.Value(l.Language, value);
         return rows.OrderBy(r => r.State switch { PartState.Look => 0, PartState.Note => 1, PartState.Unknown => 2, _ => 3 }).Select(r => new PartItem(
             l[$"Parts_{r.Kind}"], r.Name, Value(r, r.Now), Value(r, r.Possible),
-            r.State switch { PartState.Good => "Ok", PartState.Look => "Problem", PartState.Note => "Info", _ => "Unknown" },
+            r.State switch { PartState.Good => "Ok", PartState.Look => "Problem", PartState.Note => "Info", _ => r.Finding.StillReading ? StatusIcons.Reading : "Unknown" },
             r.OtherEnd ? l["Parts_OtherEnd"]
                 : r.Finding.StillReading ? l["Scan_StillReadingDetails"]
                 : r.State != PartState.Good && DocStore.GetOrEnglish(r.Finding.Id, l.Language) is { } page ? DateText.Regional(DocStore.Summary(page, r.Finding, goal)) : null,
@@ -60,7 +60,7 @@ public static class PartsText
         var l = Loc.Instance;
         var more = rows.Count(r => r.Status is "Problem" or "Info");
         var reading = rows.Count(r => r.StillReading);
-        var unread = rows.Count(r => r.Status == "Unknown") - reading;
+        var unread = rows.Count(r => r.Status == "Unknown");
         var parts = new List<string>();
         if (more > 0) parts.Add(l.Format(more == 1 ? "Parts_MoreOne" : "Parts_More", more, rows.Count));
         else if (reading + unread < rows.Count) parts.Add(reading + unread > 0 ? l["Parts_RestGood"] : rows.Count == 1 ? l["Parts_AllGoodOne"] : l.Format("Parts_AllGood", rows.Count));

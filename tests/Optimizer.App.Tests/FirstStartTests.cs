@@ -227,6 +227,8 @@ public sealed class FirstStartTests : IDisposable
         Assert.Equal(T("Dash_VerdictOneSelf"), Vm.VerdictShown);
         var row = Vm.Findings.Single(f => f.Finding.Id == "F18.trim");
         Assert.Equal((T("Scan_StillReading"), T("Scan_StillReadingDetails")), (row.StatusText, row.Summary));
+        // The clock, as at the top of the page: a question mark means that nothing comes any more.
+        Assert.Equal(Wpf.Ui.Controls.SymbolRegular.Clock20, row.StatusSymbol);
         Assert.Contains(T("Scan_StillReadingDetails"), await row.MarkdownAsync(), StringComparison.Ordinal);
 
         _window.Said.Clear();

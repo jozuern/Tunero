@@ -35,7 +35,7 @@ public sealed class FindingItemViewModel : InspectorItem
         // A fact with nothing to do counts as passed, and its row says so: "worth a look" stood in the list of passed checks.
         var status = CheckResults.Of(finding, CatalogData.Current.Guide) == CheckResult.Passed ? FindingStatus.Ok : finding.Status;
         StatusText = finding.StillReading ? Loc.Instance["Scan_StillReading"] : labels.Get(lang, $"status.{status}");
-        Status = status.ToString();
+        Status = finding.StillReading ? StatusIcons.Reading : status.ToString();
         // Outside the gaming profiles a result has one effect, the profile's goal: "Affects: everyday use" on every row said
         // nothing per row (as on the tweak rows). The rating mark's tooltip names the goal.
         IReadOnlyList<string> effects = goal == DocStore.DefaultGoal ? finding.Effects : [];

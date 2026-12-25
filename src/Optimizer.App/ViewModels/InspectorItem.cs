@@ -144,6 +144,9 @@ public abstract class InspectorItem : ObservableObject
 /// <summary>Fluent status icons and the theme brush key for each status.</summary>
 public static class StatusIcons
 {
+    /// <summary>The status of a result whose part of the PC has not answered yet.</summary>
+    public const string Reading = "Reading";
+
     public static SymbolRegular Symbol(string status) => status switch
     {
         "Ok" => SymbolRegular.CheckmarkCircle20,
@@ -151,6 +154,7 @@ public static class StatusIcons
         "Critical" => SymbolRegular.ErrorCircle20,
         "Info" => SymbolRegular.Info20,
         "Unknown" => SymbolRegular.QuestionCircle20,
+        Reading => SymbolRegular.Clock20,
         "Unsupported" => SymbolRegular.Prohibited20,
         // Neutral (a switch that is off): a filled grey minus. An empty outline circle looked like a radio button to click.
         _ => SymbolRegular.SubtractCircle20,

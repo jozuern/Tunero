@@ -1351,6 +1351,7 @@ You can restore them from the Recycle Bin. The space is freed when you empty the
   <data name="Health_PerformanceLink" xml:space="preserve"><value>Live readings and tests for games in Performance</value></data>
   <data name="Health_Answer" xml:space="preserve"><value>Stability: {0}. Protection and data: {1}. {3}: {2}.</value></data>
   <data name="Health_ProblemsNone" xml:space="preserve"><value>no problems</value></data>
+  <data name="Health_ProblemsNoneYet" xml:space="preserve"><value>no problems so far</value></data>
   <data name="Health_ProblemsOne" xml:space="preserve"><value>1 problem</value></data>
   <data name="Health_Problems" xml:space="preserve"><value>{0} problems</value></data>
   <data name="Health_NotesOne" xml:space="preserve"><value>1 note</value></data>
