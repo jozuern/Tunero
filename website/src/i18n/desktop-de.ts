@@ -64,7 +64,7 @@ const desktopDe: DesktopStrings = {
   settings: {
     nav: { system: 'System', personalization: 'Personalisierung', language: 'Zeit und Sprache', accessibility: 'Barrierefreiheit' },
     display: 'Bildschirm',
-    refresh: 'Bildwiederholfrequenz',
+    refresh: 'Aktualisierungsrate',
     refreshHint: 'Von Tunero geändert, über „Beheben“ beim Befund zur Refresh-Rate.',
     theme: 'Modus wählen',
     light: 'Hell',
@@ -138,7 +138,7 @@ const desktopDe: DesktopStrings = {
   startHere: 'Hier starten',
   widget: {
     title: 'Dieser PC',
-    refresh: 'Bildwiederholfrequenz',
+    refresh: 'Refresh-Rate',
     turbo: 'Prozessor',
     turboOff: 'Turbo vom Energiesparplan blockiert',
     turboOn: 'Turbo erlaubt',
