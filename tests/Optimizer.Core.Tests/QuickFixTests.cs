@@ -105,6 +105,39 @@ public class QuickFixTests
         Assert.Single(stop.Calls);
     }
 
+    /// <summary>
+    /// Only the connected graphics adapters: a PC that was used over Remote Desktop still lists the adapters of old sessions,
+    /// and pnputil ends with 1167 (not connected) for them although the real one restarted (seen on Windows 11 26H2).
+    /// </summary>
+    [Fact]
+    public void TheGraphicsRestartLeavesAdaptersOfOldRemoteSessionsOut()
+    {
+        var step = Assert.Single(QuickFixes.Get("GraphicsRestart").Steps);
+        Assert.Equal(("pnputil.exe", "/restart-device /class Display /connected"), (step.File, step.Arguments));
+    }
+
+    /// <summary>
+    /// A cmdlet that fails says why in one sentence, not with the block of PowerShell around it (position, category, error id),
+    /// and ends the step as failed. Runs real PowerShell with a harmless cmdlet in place of the fix's own.
+    /// </summary>
+    [Fact]
+    public void AFailedCmdletSaysOnlyWhy()
+    {
+        foreach (var step in QuickFixes.All.SelectMany(f => f.Steps).Where(s => s.File == PowerShellScript.Exe))
+            Assert.Contains("catch", step.Arguments);
+
+        var probe = QuickFixes.Cmdlet("Get-Item -LiteralPath 'C:\\no such folder 4711'");
+        var (code, text) = ReadOnlyContext.Create(null).Processes.Run(probe.File, probe.Arguments, TimeSpan.FromSeconds(30));
+        Assert.Equal(1, code);
+        Assert.Contains("4711", text);
+        Assert.DoesNotContain("CategoryInfo", text);
+        Assert.DoesNotContain("At line:", text);
+        Assert.Single(text.Trim().Split('\n'));
+
+        var good = QuickFixes.Cmdlet("Get-Item -LiteralPath 'C:\\Windows' | Out-Null");
+        Assert.Equal((0, ""), ReadOnlyContext.Create(null).Processes.Run(good.File, good.Arguments, TimeSpan.FromSeconds(30)) is var (c, t) ? (c, t.Trim()) : default);
+    }
+
     [Fact]
     public void DiskScanChecksTheSystemDriveOnline()
     {

@@ -344,7 +344,7 @@
     {
       "id": "perm.motionOff",
       "category": "Permissions",
-      "settingsUri": "ms-settings:privacy-motion",
+      "settingsUri": "ms-settings:privacy",
       "canAffect": [ "apps" ],
       "impact": {
         "gaming": 0,

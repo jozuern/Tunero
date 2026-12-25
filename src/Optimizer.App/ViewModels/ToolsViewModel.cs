@@ -429,6 +429,8 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
             await Task.Run(() => services.History.QuickFixRan(fix.Id, ok));
             // A board that Windows cannot ask: its key at the start opens the BIOS all the same.
             if (!ok && fix.Id == QuickFixes.BiosRestart) output = $"{output.Trim()} {Bios.OpenKey}".Trim();
+            // An update that Windows installs at this moment (Defender's own among them): say that, not its error code.
+            if (!ok && output.Contains(QuickFixes.InstallRunning, StringComparison.OrdinalIgnoreCase)) output = Loc.Instance["Quick_InstallRunning"];
             ShowQuickResult(ok, Loc.Instance[$"Quick_{fix.Id}Done"], output);
             // A report worth reading (chkdsk, reagentc) stays in the card that ran it; the result bar closes by itself.
             if (ok && fix.ShowOutput) row.Output = string.Join("\n", output.Trim().Split('\n').Select(l => l.TrimEnd()).TakeLast(8));

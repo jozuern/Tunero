@@ -4,7 +4,7 @@
 Stops Windows from recording your activity history (opened apps, files and websites) on this PC.
 
 ## How it works
-Three policies under System turn off the activity feed and the publishing and upload of user activities [1]. The switch Settings > Privacy & security > Activity history > Store my activity history on this device is then off and locked.
+Three policies under System turn off the activity feed and the publishing and upload of user activities [1]. Where Windows still has the page Settings > Privacy & security > Activity history, its switch "Store my activity history on this device" is then off and locked [2]. Our test PC with Windows 11 26H2 no longer showed that page.
 
 ## Why it can help
 Less background logging. No performance effect is expected or documented.

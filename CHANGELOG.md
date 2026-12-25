@@ -172,6 +172,7 @@
 - **Startup:** titles leave out the install id at the end (Mozilla-Firefox instead of Mozilla-Firefox-308046B0AF4A39CB).
 - **Keyboard:** after a confirmation, the focus is back on the switch you used. Before, it was nowhere, and Tab started at the top again.
 - **Buttons with a menu** (Share result, Copy, More) open with Enter, Space and a screen reader too, not only by mouse.
+- **Restart the graphics driver** no longer reports a failure on PCs that were used over Remote Desktop, and quick fixes that fail give the reason in one sentence.
 
 ## 1.8.5
 

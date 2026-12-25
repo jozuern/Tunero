@@ -4,7 +4,7 @@
 Windows zeichnet deinen Aktivitätsverlauf (geöffnete Apps, Dateien und Webseiten) auf diesem PC nicht mehr auf.
 
 ## So funktioniert es
-Drei Richtlinien unter System schalten den Aktivitätsfeed sowie das Veröffentlichen und Hochladen von Benutzeraktivitäten aus [1]. Der Schalter unter Einstellungen > Datenschutz und Sicherheit > Aktivitätsverlauf > „Meinen Aktivitätsverlauf auf diesem Gerät speichern“ ist dann aus und gesperrt.
+Drei Richtlinien unter System schalten den Aktivitätsfeed sowie das Veröffentlichen und Hochladen von Benutzeraktivitäten aus [1]. Gibt es in deinem Windows noch die Seite Einstellungen > Datenschutz und Sicherheit > Aktivitätsverlauf, ist ihr Schalter „Meinen Aktivitätsverlauf auf diesem Gerät speichern“ dann aus und gesperrt [2]. Auf unserem Test-PC mit Windows 11 26H2 war die Seite nicht mehr da.
 
 ## Warum es helfen kann
 Windows protokolliert im Hintergrund weniger mit. Ein Effekt auf die Leistung ist weder zu erwarten noch belegt.

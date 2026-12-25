@@ -32,7 +32,15 @@ public sealed record QuickFix(string Id, bool Confirm, bool NeedsRestart, IReadO
 
 public static class QuickFixes
 {
-    private static QuickFixStep Ps(string command) => new(PowerShellScript.Exe, PowerShellScript.Command(command));
+    /// <summary>
+    /// A PowerShell cmdlet as a step. When it fails, the output is its reason alone, with the error code where there is
+    /// one, and not PowerShell's block with the position and the category around it; the step then ends with 1.
+    /// </summary>
+    internal static QuickFixStep Cmdlet(string command) => new(PowerShellScript.Exe, PowerShellScript.Command(
+        "$ErrorActionPreference='Stop'; try { " + command + " } catch { $_.Exception.Message + $(if ($_.FullyQualifiedErrorId -match 'HRESULT (0x\\w+)') { ' (' + $Matches[1] + ')' }); exit 1 }"));
+
+    /// <summary>Windows Installer's and Windows Update's code for "another installation is in progress".</summary>
+    public const string InstallRunning = "0x80070652";
 
     // The network fixes come in the order to try them, which the Tools page keeps: the cache flush and the address
     // renewal change the least, the resets that need a restart come last.
@@ -51,16 +59,18 @@ public static class QuickFixes
         new("TcpIpReset", Confirm: true, NeedsRestart: true,
             [new("netsh.exe", "int ip reset \"" + DataPaths.TcpIpResetLog + "\"")],
             "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/reset-tcp-ip-net-shell"),
-        new("AudioRestart", Confirm: false, NeedsRestart: false, [Ps("Restart-Service -Name Audiosrv -Force")],
+        new("AudioRestart", Confirm: false, NeedsRestart: false, [Cmdlet("Restart-Service -Name Audiosrv -Force")],
             "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/restart-service"),
-        new("BluetoothRestart", Confirm: false, NeedsRestart: false, [Ps("Restart-Service -Name bthserv -Force")],
+        new("BluetoothRestart", Confirm: false, NeedsRestart: false, [Cmdlet("Restart-Service -Name bthserv -Force")],
             "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/restart-service"),
-        new("SearchRestart", Confirm: false, NeedsRestart: false, [Ps("Restart-Service -Name WSearch -Force")],
+        new("SearchRestart", Confirm: false, NeedsRestart: false, [Cmdlet("Restart-Service -Name WSearch -Force")],
             "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/restart-service"),
-        // pnputil /restart-device /class needs Windows 11 22H2 or later (the app needs 24H2).
-        new("GraphicsRestart", Confirm: true, NeedsRestart: false, [new("pnputil.exe", "/restart-device /class Display")],
+        // pnputil /restart-device /class needs Windows 11 22H2 or later (the app needs 24H2). /connected is only in the
+        // tool's own help (pnputil /?, version 10.0.26100, the one of 24H2 to 26H2): without it, the adapters of old
+        // Remote Desktop sessions fail as "not connected" and the whole command with them.
+        new("GraphicsRestart", Confirm: true, NeedsRestart: false, [new("pnputil.exe", "/restart-device /class Display /connected")],
             "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax"),
-        new("TimeSync", Confirm: false, NeedsRestart: false, [Ps("Start-Service -Name W32Time"), new("w32tm.exe", "/resync")],
+        new("TimeSync", Confirm: false, NeedsRestart: false, [Cmdlet("Start-Service -Name W32Time"), new("w32tm.exe", "/resync")],
             "https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings"),
         new("PerfCounters", Confirm: false, NeedsRestart: false, [new("lodctr.exe", "/r", TimeSpan.FromMinutes(5))],
             "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/lodctr"),
@@ -74,7 +84,7 @@ public static class QuickFixes
             "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/reagentc-command-line-options") { ShowOutput = true },
         // Defender's own signature update from its configured sources (Windows Update by default), as "Check for updates"
         // in Windows Security does.
-        new("DefenderUpdate", Confirm: false, NeedsRestart: false, [Ps("Update-MpSignature") with { Timeout = TimeSpan.FromMinutes(10) }],
+        new("DefenderUpdate", Confirm: false, NeedsRestart: false, [Cmdlet("Update-MpSignature") with { Timeout = TimeSpan.FromMinutes(10) }],
             "https://learn.microsoft.com/en-us/powershell/module/defender/update-mpsignature"),
         // Restores winget's default sources (msstore, winget, winget-font) and removes added ones: the documented fix when
         // winget cannot open its catalog. Needs administrator rights, so it runs elevated here.

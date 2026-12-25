@@ -60,8 +60,8 @@
       "id": "xboxMode",
       "title": {"en": "Xbox mode", "de": "Xbox-Modus"},
       "text": {
-        "en": "A full-screen view for playing with a controller that opens your games app first. Once it is on, Win + F11 switches between it and the desktop.",
-        "de": "Eine Vollbildansicht zum Spielen mit dem Controller, die zuerst deine Spiele-App öffnet. Ist sie eingeschaltet, wechselst du mit Win + F11 hinein und heraus."
+        "en": "A full-screen view for playing with a controller. Win + F11 switches to it and back. Not every PC has it, and not every country: then only the start page of Settings opens.",
+        "de": "Eine Vollbildansicht zum Spielen mit dem Controller, mit Win + F11 hinein und heraus. Nicht jeder PC und nicht jedes Land hat sie: Dann öffnet sich nur die Startseite der Einstellungen."
       },
       "keywords": ["xbox mode", "full screen experience", "controller mode", "console mode", "big picture windows", "xbox-modus", "xbox modus", "konsolenmodus", "controller modus", "vollbildmodus xbox"],
       "uri": "ms-settings:gaming-fullscreen",

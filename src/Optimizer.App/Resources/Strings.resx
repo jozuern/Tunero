@@ -2704,6 +2704,7 @@ Their backups go too, and then these changes stay for good. To undo them, cancel
   <data name="Quick_DefenderUpdateHint" xml:space="preserve"><value>Downloads the latest virus definitions now (Update-MpSignature), as Check for updates in Windows Security does. Needs the internet.</value></data>
   <data name="Quick_DefenderUpdateAction" xml:space="preserve"><value>Update</value></data>
   <data name="Quick_DefenderUpdateDone" xml:space="preserve"><value>Done: Microsoft Defender has the newest definitions.</value></data>
+  <data name="Quick_InstallRunning" xml:space="preserve"><value>Windows is installing something else right now, often an update. Try again in a few minutes.</value></data>
   <data name="Quick_WingetSourceReset" xml:space="preserve"><value>Reset winget sources</value></data>
   <data name="Quick_WingetSourceResetHint" xml:space="preserve"><value>When Install &amp; update cannot reach the winget catalog: restores winget's default sources (winget source reset). Sources you added yourself are removed.</value></data>
   <data name="Quick_WingetSourceResetAction" xml:space="preserve"><value>Reset</value></data>

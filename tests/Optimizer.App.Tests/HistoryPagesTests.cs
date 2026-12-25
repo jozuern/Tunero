@@ -64,6 +64,18 @@ public sealed class HistoryPagesTests : IDisposable
         Assert.Equal("test.a", ChangeRunner.TitleOf(undo, "en"));
     }
 
+    /// <summary>Windows installs an update at that moment: the message says so and what to do, instead of an error code only.</summary>
+    [Fact]
+    public async Task AFixThatMeetsAnotherInstallationSaysToTryAgain()
+    {
+        var tools = new ToolsViewModel(_fx.Host, _fx.Services, _fx.Runner, _fx.Dialogs) { ReadFeatures = () => new Dictionary<string, string>() };
+        await tools.EnsureLoadedAsync();
+        _fx.Pc.Processes.Handler = (_, _) => (1, "Virus and spyware definitions update was completed with errors. (0x80070652)");
+        await tools.RunQuickFixCommand.ExecuteAsync(tools.QuickFixRows.Single(r => r.Fix.Id == "DefenderUpdate"));
+        Assert.Contains(Loc.Instance["Quick_InstallRunning"], _fx.Host.Results[^1].Text);
+        Assert.DoesNotContain("completed with errors", _fx.Host.Results[^1].Text);
+    }
+
     [Fact]
     public async Task RepairsAndCleanupsAreRecordedWithTheirResult()
     {
