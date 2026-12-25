@@ -3024,8 +3024,8 @@ Die Sicherungen dazu werden mitgelöscht, danach bleiben diese Änderungen für 
   <data name="Symptom_Results" xml:space="preserve"><value>Ergebnisse auf diesem PC, die damit zu tun haben: {0}</value></data>
   <data name="Symptom_ResultsOne" xml:space="preserve"><value>Ein Ergebnis auf diesem PC hat damit zu tun</value></data>
   <data name="Symptom_NoResults" xml:space="preserve"><value>Die Prüfungen dazu haben auf diesem PC nichts gefunden</value></data>
-  <data name="Symptom_NoResultsRead" xml:space="preserve"><value>Die Checks dazu, die Tunero auslesen konnte, haben auf diesem PC nichts gefunden</value></data>
-  <data name="Symptom_NoneRead" xml:space="preserve"><value>Die Checks dazu konnte Tunero auf diesem PC nicht auslesen</value></data>
+  <data name="Symptom_NoResultsRead" xml:space="preserve"><value>Die Prüfungen dazu, die Tunero auslesen konnte, haben auf diesem PC nichts gefunden</value></data>
+  <data name="Symptom_NoneRead" xml:space="preserve"><value>Die Prüfungen dazu konnte Tunero auf diesem PC nicht auslesen</value></data>
   <data name="Symptom_Passed" xml:space="preserve"><value>Prüfungen ohne Befund: {0}</value></data>
   <data name="Symptom_Unread" xml:space="preserve"><value>Nicht prüfbar: {0}</value></data>
   <data name="Symptom_Steps" xml:space="preserve"><value>Messen, öffnen oder ändern</value></data>

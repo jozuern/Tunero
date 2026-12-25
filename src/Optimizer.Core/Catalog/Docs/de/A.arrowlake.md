@@ -37,10 +37,10 @@ Wir lesen das CPU-Modell und die Microcode-Revision aus, die das BIOS lädt. Mod
 ::: include supportPage
 ::: include recoveryKey 2 3
 ::: if min
-1. Lade das neueste BIOS, das Microcode {{min}} und CSME-Firmware 19.0.0.1854v2.2 oder neuer nennt [1].
+1. Lade das neueste BIOS herunter, bei dem Microcode {{min}} und CSME-Firmware 19.0.0.1854v2.2 oder neuer angegeben sind [1].
 :::
 ::: ifnot min
-1. Lade das neueste BIOS dafür [1].
+1. Lade das neueste BIOS für dein Mainboard herunter [1].
 :::
 ::: include flash
 1. Installiere Windows-Updates, bis Windows 11 mindestens Build 26100.2314 anzeigt (Einstellungen > System > Info) [1].

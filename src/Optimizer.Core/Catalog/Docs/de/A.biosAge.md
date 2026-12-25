@@ -39,7 +39,7 @@ Du musst nichts tun. Willst du aktualisieren:
 1. BIOS-Updates für Laptops gibt es auf der Supportseite des Herstellers oder über sein Update-Programm, manchmal auch über Windows Update.
 ::: include supportPage
 ::: include recoveryKey 4 5
-1. Schließe vor dem Update das Netzteil an und schalte den Laptop nicht aus, solange es läuft.
+1. Schließe vor dem Update das Netzteil an und schalte den Laptop nicht aus, solange das Update läuft.
 :::
 
 ::: include noStart 6 7

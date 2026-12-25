@@ -21,10 +21,10 @@ Wir lesen das CPU-Modell und die Microcode-Revision aus, die das BIOS geladen ha
 1. Notiere dein Mainboard ({{board}}) und öffne die Supportseite des Herstellers.
 ::: include supportPage
 ::: if min
-1. Lade das neueste BIOS, das Intel-Microcode {{min}} oder neuer nennt.
+1. Lade das neueste BIOS herunter, bei dem Intel-Microcode {{min}} oder neuer angegeben ist.
 :::
 ::: ifnot min
-1. Lade das neueste BIOS dafür.
+1. Lade das neueste BIOS für dein Mainboard herunter.
 :::
 ::: include recoveryKey 5 6
 ::: include flash

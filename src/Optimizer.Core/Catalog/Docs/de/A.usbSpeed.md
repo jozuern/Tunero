@@ -6,7 +6,7 @@
 {{names}} kann USB 3, läuft aber nur mit USB-2-Geschwindigkeit. Ein anderer Anschluss oder ein anderes Kabel kann das Kopieren deutlich beschleunigen.
 :::
 ::: ifnot one
-{{count}} Geräte können USB 3, laufen aber nur mit USB-2-Geschwindigkeit: {{names}}. Ein anderer Anschluss oder ein anderes Kabel kann helfen.
+{{count}} Geräte können USB 3, laufen aber nur mit USB-2-Geschwindigkeit: {{names}}. Ein anderer Anschluss oder ein anderes Kabel kann das Kopieren deutlich beschleunigen.
 :::
 :::
 ::: status Ok

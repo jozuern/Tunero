@@ -13,7 +13,7 @@ Die Fotoanzeige öffnet ein Bild in einem kleinen, schlichten Fenster ohne Bearb
 Eine Anleitung, geschrieben für Windows 10 und auch für Windows 11 gedacht, beschreibt diese Werte [1], eine zweite nutzt andere Werte im selben Schlüssel [2]. Wir haben sie noch nicht selbst unter Windows getestet, deshalb ist der Tweak eine Vorschau. Keine Wirkung auf Spiele.
 
 ## Nachteile & Risiken
-Neuere Formate wie HEIC oder WebP ergänzt Tunero nicht, und Microsoft entwickelt sie seit Jahren nicht weiter. Nach dem Rückgängigmachen brauchen Bilder, die du der Fotoanzeige gegeben hast, eine andere Standard-App.
+Neuere Formate wie HEIC oder WebP ergänzt Tunero nicht, und Microsoft entwickelt die Fotoanzeige seit Jahren nicht weiter. Nach dem Rückgängigmachen brauchen Bilder, die du der Fotoanzeige gegeben hast, eine andere Standard-App.
 
 ## Wann du es nicht nutzen solltest
 Wenn dir die App Fotos genügt.

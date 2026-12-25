@@ -7,10 +7,10 @@ Bei mehreren Bildschirmen zeigt nur der Hauptbildschirm eine Taskleiste. Die and
 Windows kann auf jedem angeschlossenen Bildschirm eine eigene Taskleiste zeigen [2]. Tunero setzt MMTaskbarEnabled = 0, den Wert hinter dieser Auswahl [1]. Verschwinden die anderen Taskleisten nicht sofort, melde dich ab und wieder an.
 
 ## Warum es helfen kann
-Ein zweiter Bildschirm, auf dem den ganzen Tag ein Stream, ein Chat oder eine Karte läuft, hat keine Leiste mehr am unteren Rand.
+Ein zweiter Bildschirm, auf dem den ganzen Tag ein Stream, ein Chat oder eine Karte zu sehen ist, hat keine Leiste mehr am unteren Rand.
 
 ## Belege
-Microsoft beschreibt die Einstellung [1][2] und nennt diesen Wert, aber in anderer Form als die Zahl, die Tunero schreibt. Die Zahl selbst ist nicht dokumentiert. Wir haben ihn noch nicht selbst unter Windows getestet, deshalb ist der Tweak eine Vorschau. Kein Einfluss auf Framerate oder Latenz. Mit nur einem Bildschirm ändert sich nichts.
+Microsoft beschreibt die Einstellung [1][2] und nennt diesen Wert, aber in anderer Form als die Zahl, die Tunero schreibt. Die Zahl selbst ist nicht dokumentiert. Wir haben den Tweak noch nicht selbst unter Windows getestet, deshalb ist er eine Vorschau. Kein Einfluss auf Framerate oder Latenz. Mit nur einem Bildschirm ändert sich nichts.
 
 ## Nachteile & Risiken
 Fenster auf den anderen Bildschirmen haben ihre Schaltfläche nur noch in der Taskleiste des Hauptbildschirms.

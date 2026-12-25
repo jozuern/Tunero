@@ -10,7 +10,7 @@ In den Windows-Einstellungen lässt sich die Schaltfläche ein- und ausblenden. 
 Mehr Platz in der Taskleiste für deine Apps.
 
 ## Belege
-Microsoft nennt diesen Wert [1], aber in anderer Form als die Zahl, die Tunero schreibt. Die Zahl selbst ist nicht dokumentiert. Wir haben ihn noch nicht selbst unter Windows getestet, deshalb ist der Tweak eine Vorschau. Kein Einfluss auf Framerate oder Latenz.
+Microsoft nennt diesen Wert [1], aber in anderer Form als die Zahl, die Tunero schreibt. Die Zahl selbst ist nicht dokumentiert. Wir haben den Tweak noch nicht selbst unter Windows getestet, deshalb ist er eine Vorschau. Kein Einfluss auf Framerate oder Latenz.
 
 ## Nachteile & Risiken
 Virtuelle Desktops öffnest du nur noch mit Win+Tab.

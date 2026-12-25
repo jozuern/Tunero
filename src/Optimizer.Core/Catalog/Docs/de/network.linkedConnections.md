@@ -1,7 +1,7 @@
-# Netzlaufwerke in Programmen als Administrator
+# Netzlaufwerke in Programmen mit Administratorrechten
 
 ## Zusammenfassung
-Als Administrator gestartete Programme sehen die Buchstaben deiner Netzlaufwerke. Das hebt eine Trennung auf, die Windows zur Sicherheit macht. Der Serverpfad geht auch ohne.
+Als Administrator gestartete Programme sehen die Buchstaben deiner Netzlaufwerke. Das hebt eine Trennung auf, die Windows zur Sicherheit macht. Über den Serverpfad geht es auch ohne.
 
 ## So funktioniert es
 Meldet sich ein Administrator an, legt Windows zwei verknüpfte Sitzungen an: eine eingeschränkte für den Desktop und eine mit vollen Rechten für Programme, die als Administrator laufen [1]. Ein Laufwerksbuchstabe, den du in der einen verbindest, existiert in der anderen nicht [1]. Mit EnableLinkedConnections = 1 trägt Windows den Buchstaben in beide ein [1][2]. Das wirkt nach einem Neustart [1].

@@ -1,7 +1,7 @@
 # Microsoft Office: optionale Onlinefunktionen aus
 
 ## Zusammenfassung
-Schaltet optionale verbundene Erfahrungen in Office ab, etwa Onlinebilder und den Office Store. Microsoft beschreibt sie für Geschäfts- und Schulkonten. Vorschau: privat noch nicht getestet.
+Schaltet optionale verbundene Erfahrungen in Office ab, etwa Onlinebilder und den Office Store. Microsoft beschreibt sie für Geschäfts- und Schulkonten. Vorschau: auf Privat-PCs nicht getestet.
 
 ## So funktioniert es
 Einige Office-Funktionen nutzen Onlinedienste, die nicht zur Office-Lizenz selbst gehören, viele davon mit Bing. Microsoft nennt sie optionale verbundene Erfahrungen. Dazu gehören 3D-Karten, Kartendiagramme, das Einfügen von Onlinebildern, der PowerPoint-Schnellstarter, das Einfügen von Onlinevideos, die Wetterleiste in Outlook und der Office Store [2]. Der Richtlinienwert controllerconnectedservicesenabled = 2 schaltet diese Gruppe ab [1]. Er gilt für dein Windows-Konto. Schließe danach die Office-Apps und öffne sie neu. Er gilt für die Desktop-Apps aus Microsoft-365-Abos, auch aus Personal, und für die Einzelhandelsversionen von Office 2024 [3].

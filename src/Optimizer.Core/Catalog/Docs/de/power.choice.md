@@ -1,10 +1,10 @@
 # Energiesparen
 
 ## Zusammenfassung
-Wann der Bildschirm ausgeht, wann der PC in den Energiesparmodus wechselt und was Netzschalter und Zuklappen tun, getrennt für Netz- und Akkubetrieb.
+Wann der Bildschirm ausgeht, wann der PC in den Energiesparmodus wechselt und was beim Drücken des Netzschalters und beim Zuklappen passiert, getrennt für Netz- und Akkubetrieb.
 
 ## So funktioniert es
-Windows speichert diese Einstellungen im aktiven Energiesparplan: die Zeit ohne Eingabe, bis der Bildschirm ausgeht [1] und bis der PC in den Energiesparmodus wechselt [2], in Sekunden, mit 0 für nie, und je eine Aktion für den Netzschalter [3] und das Zuklappen [4]: nichts unternehmen, Energie sparen, Ruhezustand oder Herunterfahren. Tunero schreibt den gewählten Wert in den Plan, der gerade aktiv ist, für Netz- und Akkubetrieb getrennt. Es sind dieselben Einstellungen, die du in den Windows-Einstellungen unter System > Netzbetrieb findest.
+Windows speichert diese Einstellungen im aktiven Energiesparplan: die Zeit ohne Eingabe, bis der Bildschirm ausgeht [1] und bis der PC in den Energiesparmodus wechselt [2], in Sekunden, mit 0 für nie, und je eine Aktion für den Netzschalter [3] und das Zuklappen [4]: nichts unternehmen, Energie sparen, Ruhezustand oder Herunterfahren. Tunero schreibt den gewählten Wert in den Plan, der gerade aktiv ist, für Netz- und Akkubetrieb getrennt. Es sind dieselben Einstellungen, die du in den Windows-Einstellungen unter System > Leistung findest (bei Laptops: Strom und Akku).
 
 ## Warum es helfen kann
 Ein langer Download, ein Rendering oder ein Stream bricht nicht ab, weil der PC in den Energiesparmodus wechselt. Ein Bildschirm, der früh ausgeht, spart Strom und schont ein OLED-Panel.

@@ -32,7 +32,7 @@ Microsoft begrenzt Windows 11 Home und Windows 10 Home auf {{homeLimit}} RAM. Wi
 :::
 
 ## Wie wir es erkennen
-Wir vergleichen den eingebauten RAM (die Module und die Angabe in den Tabellen der Firmware [1]) mit der Menge, die Windows als nutzbar meldet. Ein Ergebnis gibt es nur, wenn mehr als ein Viertel und mehr als 2 GB fehlen. Beide Grenzen haben wir selbst gewählt. Bei Windows Home zählen wir nur den RAM, den diese Edition nutzen kann [5]. Den fehlenden Teil vergleichen wir mit dem Grafikspeicher, den Windows für eine integrierte Grafik nennt: Ist er deutlich größer, erklärt sie ihn nicht. Welche der Ursachen unten zutrifft, kann der Check nicht erkennen.
+Wir vergleichen den eingebauten RAM (die Module und die Angabe in den Tabellen der Firmware [1]) mit der Menge, die Windows als nutzbar meldet. Ein Ergebnis gibt es nur, wenn mehr als ein Viertel und mehr als 2 GB fehlen. Beide Grenzen haben wir selbst gewählt. Bei Windows Home zählen wir nur den RAM, den diese Edition nutzen kann [5]. Den fehlenden Teil vergleichen wir mit dem Grafikspeicher, den Windows für eine integrierte Grafik nennt: Ist er deutlich größer, erklärt sie ihn nicht. Welche der Ursachen unten zutrifft, kann die Prüfung nicht erkennen.
 
 ## So behebst du es
 ::: status Problem

@@ -15,10 +15,10 @@ Windows verrät uns nicht das Modell jedes RAM-Moduls, deshalb können wir sie n
 Ein Speicherkit ist nur mit genau seinen eigenen Modulen für den Nenntakt getestet. Wer Kits mischt, auch bei gleichem Takt, riskiert Instabilität, ein XMP- oder EXPO-Profil, das sich nicht einschalten lässt, oder einen PC, der nicht startet [1]. Mainboard-Hersteller empfehlen für zwei oder vier Module ein zusammengehöriges Set [2]. Instabiler Speicher zeigt sich durch Abstürze und Fehler, und Speicher, der unter seinem Profil laufen muss, kostet FPS.
 
 ## Wie wir es erkennen
-Wir lesen Teilenummer und Größe jedes Moduls aus Windows aus (`Win32_PhysicalMemory`). Unterschiedliche Teilenummern oder Größen deuten auf verschiedene Kits hin. Zwei Kits desselben Modells sehen hier gleich aus, der Check erkennt sie also nicht.
+Wir lesen Teilenummer und Größe jedes Moduls aus Windows aus (`Win32_PhysicalMemory`). Unterschiedliche Teilenummern oder Größen deuten auf verschiedene Kits hin. Zwei Kits desselben Modells sehen hier gleich aus, die Prüfung erkennt sie also nicht.
 
 ## So behebst du es
-1. Läuft der PC stabil und der Speicher mit seinem Nenntakt (siehe den Check zum Speichertakt), musst du nichts ändern.
+1. Läuft der PC stabil und der Speicher mit seinem Nenntakt (siehe die Prüfung zum Speichertakt), musst du nichts ändern.
 ::: include recoveryKey 3 4
 1. Stürzt der PC ab oder hält das XMP- oder EXPO-Profil nicht, teste zuerst ohne Profil und erhöhe den Takt dann schrittweise.
 1. Dauerhaft hilft ein einzelnes Kit mit der Gesamtgröße, die du brauchst, am besten aus der Speicherliste des Mainboards (QVL) [2].

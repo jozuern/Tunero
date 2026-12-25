@@ -13,7 +13,7 @@ Keine Standortabfragen im Hintergrund. Kein Effekt auf die Leistung.
 Eine Datenschutzeinstellung ohne Effekt auf die FPS.
 
 ## Nachteile & Risiken
-Apps, die automatische Zeitzone und „Mein Gerät suchen“ bekommen den Gerätestandort nicht mehr [1]. Manche Funktionen, etwa das Wetter in der Taskleiste, können weiter deine IP-Adresse nutzen, und bei einem Notruf geht dein Standort trotzdem raus [1]. Der WLAN-Band-Check in Tunero zeigt danach „unbekannt“, denn Windows gibt WLAN-Details nur an Apps weiter, die den Standort nutzen dürfen [3].
+Apps, die automatische Zeitzone und „Mein Gerät suchen“ bekommen den Gerätestandort nicht mehr [1]. Manche Funktionen, etwa das Wetter in der Taskleiste, können weiter deine IP-Adresse nutzen, und bei einem Notruf geht dein Standort trotzdem raus [1]. Die Prüfung des WLAN-Bands in Tunero zeigt danach „unbekannt“, denn Windows gibt WLAN-Details nur an Apps weiter, die den Standort nutzen dürfen [3].
 
 ## Wann du es nicht nutzen solltest
 Lass den Standort an, wenn du Apps oder Funktionen nutzt, die ihn brauchen.

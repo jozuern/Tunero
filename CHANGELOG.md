@@ -58,8 +58,6 @@
 - **Check the internet connection** (Tools > Network): Tunero says where it breaks, from the adapter over the router to the names of websites, and offers the fix that fits.
 - **DNS presets set IPv6 servers too**, and one undo puts both back. The page says when lookups go to servers other than the ones shown.
 - **Network drives** are listed with their server path; as Preview, programs run as administrator can use them as well.
-- Changed
-- **Install media:** choosing an ISO says what to enter for a file on a network drive.
 - **Share your result** from the Overview: a short text for a forum or chat, the whole report as a web page or Markdown, or a picture, also with your last benchmark. You see everything first; names, folders, serial numbers and device IDs are left out, and Tunero sends nothing.
 - **Save problem report** (Settings > Diagnostics): one file with what somebody needs to help you, without names. Copy log leaves them out too.
 - **Search understands questions** such as "game stutters", registry paths as guides write them, small typos and both languages' words. It also finds pages, your games, Windows' own settings and why something is left out, and shows the closest results when nothing matches.
@@ -104,6 +102,7 @@
 - **Before the Recycle Bin is emptied,** Tunero says how many pictures and videos in it would be gone for good.
 - **Overview:** the profile is chosen at the top, and the counts filter the results; screen readers hear why a row is listed, and the keyboard focus stays in place after a fix.
 - **Explanations** corrected after every new page's sources were opened again; the steps for G-SYNC and V-Sync name the NVIDIA App, because a clean driver installation no longer brings the NVIDIA Control Panel.
+- **Install media:** choosing an ISO says what to enter for a file on a network drive.
 
 ### Fixed
 
