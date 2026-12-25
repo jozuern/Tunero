@@ -1,4 +1,5 @@
 using Optimizer.Core.Logging;
+using Optimizer.Core.Reports;
 
 namespace Optimizer.Core.Tests;
 
@@ -54,6 +55,35 @@ public class CrashReportTests
         Assert.StartsWith("Tunero 1.2.3, Windows 26100.1, 2026-10-12 18:00:00", report);
         Assert.Contains("System.InvalidOperationException: outer", report);
         Assert.Contains("System.IO.IOException: inner", report);
+    }
+
+    private static string Described(Exception error, params string[] names) =>
+        CrashReport.Describe(error, "1.2.3", "26100.1", new DateTimeOffset(2026, 10, 12, 18, 0, 0, TimeSpan.Zero), new ReportCleaner(names));
+
+    /// <summary>This text becomes public: it is cleaned like the reports the user copies.</summary>
+    [Theory]
+    [InlineData(@"cannot open D:\Anna Müller\Steuer\x.pdf")]
+    [InlineData(@"cannot open \\nas\Anna\Steuer")]
+    [InlineData("cannot open C:/Users/Anna/Steuer/x.pdf")]
+    [InlineData(@"cannot open 'C:\Users\Sean O'Neil\Documents\Anna\Steuer.pdf'")]
+    [InlineData(@"cannot open HKU\S-1-5-21-1111111111-2222222222-3333333333-1001\Software")]
+    [InlineData("cannot open the share of anna on DESKTOP-ABC123 (proxy.firma.local:8080)")]
+    public void AReportNamesNoFolderAndNoName(string message)
+    {
+        var text = Described(new IOException("outer", new IOException(message)), "Anna", "DESKTOP-ABC123");
+        Assert.Contains("System.IO.IOException: cannot open", text);
+        foreach (var part in (string[])["Anna", "Steuer", "nas\\", "O'Neil", "S-1-5-21", "DESKTOP", "firma"]) Assert.DoesNotContain(part, text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>What says where it happened stays: the methods with their lines, those of the libraries too, without the folder of the source file.</summary>
+    [Fact]
+    public void AReportNamesTheProgramLinesWithoutTheirFolder()
+    {
+        var text = Described(Assert.ThrowsAny<Exception>(() => new LibreHardwareMonitor.Hardware.Computer().Accept(null)));
+        Assert.Contains("LibreHardwareMonitor.Hardware.Computer.Accept(", text);
+        Assert.Contains($"Optimizer.Core.Tests.{nameof(CrashReportTests)}.", text);
+        Assert.Matches(@"CrashReportTests\.\S*\(\):line \d+", text);
+        Assert.DoesNotContain(".cs", text);
     }
 
     [Fact]

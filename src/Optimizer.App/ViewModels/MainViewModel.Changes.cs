@@ -409,7 +409,14 @@ public sealed partial class MainViewModel
     private DateTime? _leftAt;
 
     /// <summary>Another window came to the front.</summary>
-    public void WindowLeft() => _leftAt = _system.Now();
+    public void WindowLeft()
+    {
+        _leftAt = _system.Now();
+        _settings.SaveUnsaved(wait: false);
+    }
+
+    /// <summary>The window is closed: what a save could not write until now is written, also when that takes a moment.</summary>
+    public void WindowClosed() => _settings.SaveUnsaved(wait: true);
 
     /// <summary>
     /// The window is in front again. Many problems are solved in Windows Settings or the driver's own program: with one

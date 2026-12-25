@@ -39,7 +39,7 @@
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <v:ItemList x:Name="AppsList" Style="{StaticResource VirtualCardList}" ItemContainerStyle="{x:Null}" ItemContainerStyleSelector="{StaticResource AppsListParts}"
+                <v:ItemList x:Name="AppsList" v:Headings.InRows="True" Style="{StaticResource VirtualCardList}" ItemContainerStyle="{x:Null}" ItemContainerStyleSelector="{StaticResource AppsListParts}"
                             Margin="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EdgeMargin}, ConverterParameter=8}">
                     <v:ItemList.Resources>
                         <DataTemplate DataType="{x:Type v:AppsListHead}">

@@ -57,7 +57,7 @@
                                 <ui:TextBlock Grid.Column="2" FontTypography="Body" Text="{Binding Debloat.SelectionText}" Margin="16,0,0,0" VerticalAlignment="Center"
                                               Visibility="{Binding Debloat.SelectionText, Converter={StaticResource NullToVisibility}}" />
                                 <ui:Button Grid.Column="3" Appearance="Primary" Content="{l:Tr Debloat_RemoveSelected}" Icon="{ui:SymbolIcon Delete20}" Margin="16,0,0,0"
-                                           Command="{Binding Debloat.RemoveSelectedCommand}" IsEnabled="{Binding Debloat.HasSelection}" v:WhyOff.Admin="{l:Tr Debloat_AdminToRemove}" v:WhyOff.Text="{l:Tr Off_PickFirst}" VerticalAlignment="Center" />
+                                           Command="{Binding Debloat.RemoveSelectedCommand}" IsEnabled="{Binding Debloat.HasSelection}" v:WhyOff.Admin="{l:Tr Debloat_AdminToRemove}" v:WhyOff.Text="{l:Tr Off_PickFirst}" v:WhyOff.When="{Binding Debloat.HasSelection, Converter={StaticResource InverseBool}}" VerticalAlignment="Center" />
                             </Grid>
                         </ui:Card>
                         <v:NoteBar Title="" Message="{Binding Debloat.CameBackText}" Severity="Warning" IsClosable="False" Margin="0,8,0,0"
@@ -335,7 +335,7 @@
                                 <CheckBox Grid.Column="1" Content="{l:Tr Programs_Quiet}" IsChecked="{Binding Programs.QuietUninstall}" Margin="16,0,0,0" VerticalAlignment="Center"
                                           ToolTip="{l:Tr Programs_QuietHint}" />
                                 <ui:Button Grid.Column="2" Appearance="Primary" Content="{l:Tr Programs_UninstallSelected}" Icon="{ui:SymbolIcon Delete20}" Margin="16,0,0,0"
-                                           Command="{Binding Programs.UninstallSelectedCommand}" IsEnabled="{Binding Programs.CanUninstallSelected}" v:WhyOff.Text="{l:Tr Off_PickFirst}" VerticalAlignment="Center" />
+                                           Command="{Binding Programs.UninstallSelectedCommand}" IsEnabled="{Binding Programs.CanUninstallSelected}" v:WhyOff.Text="{l:Tr Off_PickFirst}" v:WhyOff.When="{Binding Programs.HasSelection, Converter={StaticResource InverseBool}}" VerticalAlignment="Center" />
                             </Grid>
                         </ui:Card>
                         <!-- "73 programs.", "Showing 5 of 73." with a search, or what the last uninstall did: on its own line above the list -->

@@ -20,5 +20,7 @@ internal static class TestSetup
         // language, and a test passes in the full run and fails alone.
         Loc.Instance.SetLanguage("en");
         DateText.Region = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+        // The pictures of the window are named without their assembly (pack://application:,,,/Assets): the exe's, not the test host's.
+        System.Reflection.Assembly.SetEntryAssembly(typeof(App).Assembly);
     }
 }

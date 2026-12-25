@@ -31,9 +31,10 @@ internal static class RowFocus
     }
 
     /// <summary>The row and part that has the keyboard focus inside <paramref name="scope"/>, if it is on a row.</summary>
-    public static Mark? Capture(DependencyObject scope)
+    /// <param name="place">The control that had it and is off now, instead of what WPF gave the focus to.</param>
+    public static Mark? Capture(DependencyObject scope, DependencyObject? place = null)
     {
-        if (Keyboard.FocusedElement is not FrameworkElement focused || !IsWithin(focused, scope)) return null;
+        if ((place ?? Keyboard.FocusedElement as DependencyObject) is not FrameworkElement focused || !IsWithin(focused, scope)) return null;
         return KeyOf(focused.DataContext) is { } key ? Mark.Of(key, focused) : null;
     }
 
@@ -45,6 +46,15 @@ internal static class RowFocus
         if (target is null) return false;
         target.BringIntoView();
         return target.Focus();
+    }
+
+    /// <summary>The same for a row that can be out of view: its list goes back to it (a list builds only the rows in view).</summary>
+    public static bool Show(DependencyObject scope, Mark mark)
+    {
+        if (Restore(scope, mark)) return true;
+        if (Find(scope, e => e is ItemsControl { IsVisible: true } l && l.Items.Cast<object>().Any(i => KeyOf(i) == mark.Key)) is not ItemsControl list) return false;
+        FocusRow(list, list.Items.Cast<object>().ToList().FindIndex(i => KeyOf(i) == mark.Key), mark);
+        return list.IsKeyboardFocusWithin;
     }
 
     /// <summary>
@@ -192,7 +202,7 @@ internal static class RowFocus
         _ => null,
     };
 
-    private static bool IsWithin(DependencyObject element, DependencyObject scope)
+    internal static bool IsWithin(DependencyObject element, DependencyObject scope)
     {
         for (var e = element; e is not null; e = e is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(e) : LogicalTreeHelper.GetParent(e))
             if (ReferenceEquals(e, scope)) return true;

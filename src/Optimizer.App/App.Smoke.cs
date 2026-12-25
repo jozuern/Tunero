@@ -20,7 +20,7 @@ namespace Optimizer.App;
 
 /// <summary>
 /// The developer switch --smoke: goes through the whole window as a user would, without a picture, and fails when anything
-/// went wrong on the way. No other test creates the window, so a page that throws when it opens, a row whose click ends in
+/// went wrong on the way. No other test goes through all of the window, so a page that throws when it opens, a row whose click ends in
 /// "Something went wrong" or a binding to a property that is gone shows up only here. It only reads: every dialog is shown
 /// and closed, nothing is confirmed, and no switch or button that changes the PC is touched.
 /// </summary>
@@ -435,13 +435,18 @@ public partial class App
                 _smoke!.Error($"{page.Id}: opened, the focus is on {Focus()} and not on the title");
                 continue;
             }
-            foreach (var heading in headings.Skip(1))
+            // The headings of the rows a list has not built yet count too: a list builds only the rows in view.
+            var inRows = Descendants<ItemsControl>((FrameworkElement)window.GetService(page.View)!).Where(l => l.IsVisible && Headings.GetInRows(l)).SelectMany(l => l.Items.Cast<object>())
+                .Select(row => row switch { TweakHeadingRow r => r.Title, AppRow r => r.GroupHeader, _ => null }).OfType<string>();
+            var expected = headings.Select(h => h.Text).Concat(inRows).Distinct().ToList();
+            var reached = new List<string> { headings[0].Text };
+            for (var from = Focus(); ; from = Focus())
             {
                 window.GoToSection(1);
-                if (ReferenceEquals(Focus(), heading)) continue;
-                _smoke!.Error($"{page.Id}: the section after the last one is {Focus()} and not \"{heading.Text}\"");
-                break;
+                if (ReferenceEquals(Focus(), from) || Focus() is not System.Windows.Controls.TextBlock heading || reached.Count > 500) break;
+                reached.Add(heading.Text);
             }
+            if (expected.Except(reached).ToList() is { Count: > 0 } missed) _smoke!.Error($"{page.Id}: Ctrl+Down did not come to \"{string.Join("\", \"", missed)}\"");
         }
         vm.CurrentPage = Page.Overview;
         vm.SelectedItem = vm.Findings.FirstOrDefault();

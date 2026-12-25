@@ -151,20 +151,34 @@ public sealed class AppSettings
     /// </summary>
     internal static AppSettings ForNewFile() => new() { CheckForUpdates = true, TechnicalDetails = false, MovedPagesSeen = true, NewsSeenFor = Optimizer.Core.Platform.AppInfo.Minor };
 
+    /// <summary>The file the last save could not write, or null: the window saves once more before the choice is lost (<see cref="SaveUnsaved"/>).</summary>
+    private string? _unsaved;
+
     public void Save() => Save(FilePath);
 
-    internal void Save(string path)
+    /// <summary>For a run that saves once and ends (the command line): waits a moment for whoever has the file open.</summary>
+    public void SaveAndWait() => Save(FilePath, wait: true);
+
+    /// <summary>Saves again what a save could not write; nothing when every save worked.</summary>
+    public void SaveUnsaved(bool wait)
+    {
+        if (_unsaved is { } path) Save(path, wait);
+    }
+
+    internal void Save(string path, bool wait = false)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             // A crash or power loss while saving never leaves half a file. Tried once: the window waits for it at every switch,
-            // the choice holds for this run anyway, and the next save writes it with the others.
-            Optimizer.Core.Platform.DurableFile.WriteAllText(path, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }), wait: false);
+            // the choice holds for this run anyway, and the next save writes it with the others, at the latest when the window closes.
+            Optimizer.Core.Platform.DurableFile.WriteAllText(path, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }), wait: wait);
+            _unsaved = null;
         }
         catch (Exception ex)
         {
             // Preferences are a convenience; failing to save them must not break the app, but the log says why.
+            _unsaved = path;
             Optimizer.Core.Logging.Log.Warn("settings", $"settings not saved: {ex.Message}");
         }
     }

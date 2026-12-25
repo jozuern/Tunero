@@ -19,7 +19,8 @@ public sealed class DurableFileTests : IDisposable
     {
         var reader = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
         var task = Task.Run(work);
-        await Task.Delay(120);
+        // Not Task.Delay: it goes on on a thread of the pool, which under load comes only after the half second the work waits.
+        Thread.Sleep(120);
         Assert.False(task.IsCompleted, "it did not wait for the reader");
         await reader.DisposeAsync();
         await task;

@@ -348,6 +348,8 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
         OnPropertyChanged(nameof(CanPickGame));
         OnPropertyChanged(nameof(CanCaptureBefore));
         OnPropertyChanged(nameof(CanCaptureAfter));
+        OnPropertyChanged(nameof(BeforeOff));
+        OnPropertyChanged(nameof(AfterOff));
         OnPropertyChanged(nameof(CanStop));
     }
 
@@ -355,6 +357,16 @@ public sealed partial class BenchmarkViewModel(IPageHost owner, IDialogs dialogs
     public bool CanCaptureBefore => SelectedProcess is not null && CanPickGame;
 
     public bool CanCaptureAfter => SelectedProcess is not null && CanPickGame && Before is not null;
+
+    /// <summary>Why Capture A is off; null while this card records itself, which its status says.</summary>
+    public string? BeforeOff => IsCapturing ? null
+        : OtherRecording ? Loc.Instance.Format("Off_WaitRecording", Loc.Instance["Play_Title"])
+        : SelectedProcess is null ? Loc.Instance["Off_PickGame"] : null;
+
+    /// <summary>The same for Capture B, which also needs a run of A.</summary>
+    public string? AfterOff => !CanPickGame ? BeforeOff
+        : SelectedProcess is null ? Loc.Instance["Off_PickGameAndA"]
+        : Before is null ? Loc.Instance["Off_CaptureA"] : null;
 
     public bool CanStop => IsCapturing || IsArmed;
 

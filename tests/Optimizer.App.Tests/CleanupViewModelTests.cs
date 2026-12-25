@@ -67,6 +67,8 @@ public sealed class CleanupViewModelTests
         using var app = new AppFixture();
         var cleanup = new CleanupViewModel(app.Host, app.Services, app.Dialogs);
         Assert.False(cleanup.CleanCommand.CanExecute(null));
+        // Nothing is read yet: "Tick something in the list first." would be no answer.
+        Assert.False(cleanup.NeedsATick);
 
         var full = Row("cleanup.windowsTemp", 4096);
         var empty = Row("cleanup.errorReports", 0);
@@ -79,6 +81,7 @@ public sealed class CleanupViewModelTests
         cleanup.SelectionChangedCommand.Execute(null);
         Assert.True(raised > 0);
         Assert.True(cleanup.CleanCommand.CanExecute(null));
+        Assert.False(cleanup.NeedsATick);
         Assert.Equal(Loc.Instance.Format("Cleanup_Total", CleanupViewModel.Size(4096), CleanupViewModel.Size(4096)), cleanup.TotalText);
 
         full.Checked = false;
@@ -88,6 +91,7 @@ public sealed class CleanupViewModelTests
         // Only the empty category is still ticked: nothing to clean.
         Assert.True(empty.Selected);
         Assert.False(cleanup.CleanCommand.CanExecute(null));
+        Assert.True(cleanup.NeedsATick);
         Assert.Equal(Loc.Instance.Format("Cleanup_Total", CleanupViewModel.Size(0), CleanupViewModel.Size(4096)), cleanup.TotalText);
 
         full.Checked = true;

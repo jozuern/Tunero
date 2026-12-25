@@ -80,6 +80,7 @@ public sealed partial class ReportCleaner
     {
         // The paths before the names: a quotation mark inside a path ends no name.
         var text = FilePath().Replace(Unquoted().Replace(message, Name), Path);
+        text = Server().Replace(text, m => OwnServer().IsMatch(m.Groups[1].Value) ? m.Value : $"({Address})");
         text = Clean(Quoted().Replace(text, m => m.Value[0] + Name + m.Value[^1]));
         // After the paths: a name replaced inside one would leave the rest of it behind.
         return _inErrors?.Replace(text, Name) ?? text;
@@ -101,6 +102,14 @@ public sealed partial class ReportCleaner
         + @"|(?<=\bRegSetValueEx )(?![""'<])[^\r\n]+(?= failed)|(?<=\bCannot open )HK[^\r\n]+(?= for writing)|(?<=\bThe task )(?![""'<])[^\r\n]+(?= runs with a stored password)|(?<=\(rollback failed for )[^\r\n]+(?=; the backup )"
         + @"|^(?![""'<])[^\r\n]+(?= could not be read \(| did not take the value| is not in a Startup folder|: the saved key is unreadable|: a root-level key is|: the stored change cannot|: the app only registers|: another network adapter uses)")]
     private static partial Regex Unquoted();
+
+    // .NET ends the error of a connection with the server it was for: "No such host is known. (proxy.example.com:8080)".
+    [GeneratedRegex(@"\(([\p{L}\p{N}_.-]+):\d{1,5}\)")]
+    private static partial Regex Server();
+
+    // The servers Tunero asks itself (docs/PRIVACY.md) say nothing about this PC, and without them an error does not say what failed.
+    [GeneratedRegex(@"(?:^|\.)(?:delivery\.mp\.microsoft\.com|github\.com|githubusercontent\.com|virustotal\.com|msftconnecttest\.com|firefox-portal-detection\.com)$", RegexOptions.IgnoreCase)]
+    private static partial Regex OwnServer();
 
     [GeneratedRegex(@"^(192\.168|169\.254)\.\d{1,3}\.\d{1,3}$")]
     private static partial Regex HomeNetwork();

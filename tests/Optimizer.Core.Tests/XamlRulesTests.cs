@@ -128,6 +128,36 @@ public partial class XamlRulesTests
     }
 
     /// <summary>
+    /// A long list builds only the rows in view, so Ctrl+Down has to scroll one whose rows have headings (Headings.InRows). A
+    /// list without them must not say so: every press would build all its rows once and find nothing.
+    /// </summary>
+    [Fact]
+    public void OnlyListsWithHeadingsInTheirRowsSaySo()
+    {
+        var lists = AppXaml().SelectMany(f => f.Doc.Descendants().Where(e => (string?)e.Attribute("Style") == "{StaticResource VirtualCardList}").Select(e => (f.Relative, List: e))).ToList();
+        Assert.True(lists.Count > 5);
+        Assert.Contains(lists, l => HasHeadings(l.List));
+        Assert.All(lists, l => Assert.True(HasHeadings(l.List) == l.List.Attributes().Any(a => a.Name.LocalName == "Headings.InRows" && a.Value == "True"), $"{l.Relative}:{((IXmlLineInfo)l.List).LineNumber}"));
+
+        static bool HasHeadings(XElement list) => list.Descendants().Any(e => e.Attribute("AutomationProperties.HeadingLevel") is not null || (string?)e.Attribute("Style") is "{StaticResource SectionHeader}");
+    }
+
+    /// <summary>
+    /// A fixed reason ("Choose a game first.") is untrue while something else keeps the control off, such as its own work that
+    /// still runs: it names the condition it is about (WhyOff.When). A control that only the code turns on has no other one.
+    /// </summary>
+    [Fact]
+    public void AFixedReasonNamesItsCondition()
+    {
+        var reasons = AppXaml().SelectMany(f => f.Doc.Descendants().Where(e => Own(e, "Text") is not null).Select(e => (f.Relative, Control: e))).ToList();
+        Assert.True(reasons.Count > 10);
+        Assert.Empty(reasons.Where(r => Own(r.Control, "Text")!.StartsWith("{l:Tr", StringComparison.Ordinal) && Own(r.Control, "When") is null && (string?)r.Control.Attribute("IsEnabled") != "False")
+            .Select(r => $"{r.Relative}:{((IXmlLineInfo)r.Control).LineNumber}: {Own(r.Control, "Text")}"));
+
+        static string? Own(XElement control, string property) => control.Attributes().FirstOrDefault(a => a.Name.LocalName == "WhyOff." + property)?.Value;
+    }
+
+    /// <summary>
     /// WPF-UI's title bar buttons carry an icon only: every window with one names them once loaded (IconButtonNames), not
     /// only the main window, so a screen reader and Voice Access do not meet a nameless Close button in a dialog.
     /// </summary>

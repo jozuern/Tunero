@@ -35,7 +35,7 @@
                                       Visibility="{Binding Cleanup.GoalText, Converter={StaticResource NullToVisibility}}" />
                     </StackPanel>
                     <DockPanel>
-                        <ui:Button DockPanel.Dock="Right" Appearance="Primary" Content="{l:Tr Cleanup_Clean}" Icon="{ui:SymbolIcon Broom20}" Command="{Binding Cleanup.CleanCommand}" v:WhyOff.Text="{l:Tr Off_PickFirst}"
+                        <ui:Button DockPanel.Dock="Right" Appearance="Primary" Content="{l:Tr Cleanup_Clean}" Icon="{ui:SymbolIcon Broom20}" Command="{Binding Cleanup.CleanCommand}" v:WhyOff.Text="{l:Tr Off_PickFirst}" v:WhyOff.When="{Binding Cleanup.NeedsATick}"
                                    IsEnabled="{Binding Cleanup.IsWorking, Converter={StaticResource InverseBool}}" />
                         <WrapPanel VerticalAlignment="Center">
                             <ui:TextBlock FontTypography="BodyStrong" Text="{Binding Cleanup.TotalText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"

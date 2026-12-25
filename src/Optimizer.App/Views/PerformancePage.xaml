@@ -423,7 +423,7 @@
                     </WrapPanel>
                     <CheckBox Content="{l:Tr Play_Sound}" IsChecked="{Binding DataContext.Performance.Benchmark.PlaySound, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="-10,0,0,0" />
                     <!-- One button for start and stop: the focus stays on it -->
-                    <ui:Button x:Name="PlayButton" Content="{Binding ButtonText}" Command="{Binding ToggleCommand}" IsEnabled="{Binding CanToggle}" v:WhyOff.Text="{l:Tr Off_PickGame}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    <ui:Button x:Name="PlayButton" Content="{Binding ButtonText}" Command="{Binding ToggleCommand}" IsEnabled="{Binding CanToggle}" v:WhyOff.Text="{Binding StartOff}" HorizontalAlignment="Left" Margin="0,8,0,0" />
                     <ui:TextBlock FontTypography="Body" Text="{Binding Status}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding Status, Converter={StaticResource NullToVisibility}}" />
 
                     <!-- What the last recording of this game says: the graph, one sentence after the other, and what limits the result -->
@@ -599,13 +599,13 @@
                         <StackPanel Width="296" Margin="0,4,16,8">
                             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Bench_SideA}" Margin="0,0,0,4" />
                             <ComboBox ItemsSource="{Binding Performance.Benchmark.SetChoices}" SelectedValuePath="Id" SelectedValue="{Binding Performance.Benchmark.BeforeSet}" AutomationProperties.Name="{l:Tr Bench_SideA}" />
-                            <ui:Button x:Name="CaptureA" Content="{l:Tr Bench_Before}" Icon="{ui:SymbolIcon Record20}" Command="{Binding Performance.Benchmark.CaptureBeforeCommand}" IsEnabled="{Binding Performance.Benchmark.CanCaptureBefore}" v:WhyOff.Text="{l:Tr Off_PickGame}"
+                            <ui:Button x:Name="CaptureA" Content="{l:Tr Bench_Before}" Icon="{ui:SymbolIcon Record20}" Command="{Binding Performance.Benchmark.CaptureBeforeCommand}" IsEnabled="{Binding Performance.Benchmark.CanCaptureBefore}" v:WhyOff.Text="{Binding Performance.Benchmark.BeforeOff}"
                                        Click="Capture_Click" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
                         </StackPanel>
                         <StackPanel Width="296" Margin="0,4,0,8">
                             <ui:TextBlock FontTypography="BodyStrong" Text="{l:Tr Bench_SideB}" Margin="0,0,0,4" />
                             <ComboBox ItemsSource="{Binding Performance.Benchmark.SetChoices}" SelectedValuePath="Id" SelectedValue="{Binding Performance.Benchmark.AfterSet}" AutomationProperties.Name="{l:Tr Bench_SideB}" />
-                            <ui:Button x:Name="CaptureB" Content="{l:Tr Bench_After}" Icon="{ui:SymbolIcon Record20}" Command="{Binding Performance.Benchmark.CaptureAfterCommand}" IsEnabled="{Binding Performance.Benchmark.CanCaptureAfter}" v:WhyOff.Text="{l:Tr Off_PickGameAndA}"
+                            <ui:Button x:Name="CaptureB" Content="{l:Tr Bench_After}" Icon="{ui:SymbolIcon Record20}" Command="{Binding Performance.Benchmark.CaptureAfterCommand}" IsEnabled="{Binding Performance.Benchmark.CanCaptureAfter}" v:WhyOff.Text="{Binding Performance.Benchmark.AfterOff}"
                                        Click="Capture_Click" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
                         </StackPanel>
                     </WrapPanel>

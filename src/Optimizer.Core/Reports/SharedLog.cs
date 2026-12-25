@@ -76,7 +76,7 @@ public sealed partial class SharedLog
             {
                 if (!PropertyName().IsMatch(property.Name)) continue;
                 if (property is { Name: "StackTrace", Value.ValueKind: JsonValueKind.String })
-                    trace = string.Concat(property.Value.GetString()!.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).Take(12).Select(l => $"\n    {_cleaner.Clean(Frame(l))}"));
+                    trace = string.Concat(Frames(property.Value.GetString()!).Take(12).Select(l => $"\n    {_cleaner.Clean(l)}"));
                 else parts.Add($"{property.Name}: {Value(property.Name, property.Value)}");
             }
             return (parts.Count == 0 ? "" : $" {{{string.Join(", ", parts)}}}") + trace;
@@ -104,8 +104,9 @@ public sealed partial class SharedLog
         _ => Text,
     };
 
-    /// <summary>A line of a stack trace without the folder of the source file: "at Optimizer.Core.X.Y(String a)".</summary>
-    private static string Frame(string line) => FrameLine().Match(line) is { Success: true } m ? m.Value : Text;
+    /// <summary>The methods of a stack trace without the folder of the source file: "Optimizer.Core.X.Y(String a):line 12".</summary>
+    internal static IEnumerable<string> Frames(string trace) =>
+        trace.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("---", StringComparison.Ordinal)).Select(l => FrameLine().Match(l) is { Success: true } m ? m.Value + SourceLine().Match(l).Value : Text);
 
     private static string OneLine(string text)
     {
@@ -125,9 +126,12 @@ public sealed partial class SharedLog
     [GeneratedRegex(@"^(?:System|Optimizer|Microsoft|MS|Wpf)\.[A-Za-z0-9_.+`]{1,120}\z|^[A-Za-z]{1,60}Exception\z")]
     private static partial Regex TypeName();
 
-    // The words around it come from .NET in the language of Windows ("at", "bei"); the method is all that is needed.
-    [GeneratedRegex(@"(?:Optimizer|System|Microsoft|MS|Wpf)\.[\w.+`<>|\[\],]+\([^()\\/:]*\)")]
+    // The words around it come from .NET in the language of Windows ("at", "bei"); the method and its line are all that is needed.
+    [GeneratedRegex(@"(?:Optimizer|System|Microsoft|MS|Wpf|CommunityToolkit|LibreHardwareMonitor|Markdig|DiskInfoToolkit|HidSharp|BlackSharp|RAMSPDToolkit)\.[\w.+`<>|\[\],]+\([^()\\/:]*\)")]
     private static partial Regex FrameLine();
+
+    [GeneratedRegex(@":line \d{1,6}$")]
+    private static partial Regex SourceLine();
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex Whitespace();

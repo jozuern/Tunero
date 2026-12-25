@@ -65,6 +65,40 @@ public sealed class AppSettingsTests : IDisposable
         Assert.Equal("Light", AppSettings.Load(path).Theme);
     }
 
+    /// <summary>The last switch before the window closes has no next save: a failed one is written once more. Nothing else is.</summary>
+    [Fact]
+    public void AFailedSaveIsMadeUpFor()
+    {
+        var path = Settings("""{ "Theme": "Dark" }""");
+        var settings = AppSettings.Load(path);
+        settings.Theme = "Light";
+        settings.SaveUnsaved(wait: true);
+        Assert.Equal("Dark", AppSettings.Load(path).Theme);
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)) settings.Save(path);
+        settings.SaveUnsaved(wait: true);
+        Assert.Equal("Light", AppSettings.Load(path).Theme);
+        // Written now: what another copy of the app saves later is not overwritten.
+        File.WriteAllText(path, """{ "Theme": "System" }""");
+        settings.SaveUnsaved(wait: true);
+        Assert.Equal("System", AppSettings.Load(path).Theme);
+    }
+
+    /// <summary>The command line saves once and ends, so it waits for whoever reads the file.</summary>
+    [Fact]
+    public async Task TheCommandLineWaitsForAReader()
+    {
+        var path = Settings("""{ "Theme": "Dark" }""");
+        var settings = AppSettings.Load(path);
+        settings.Theme = "Light";
+        var reader = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var save = Task.Run(() => settings.Save(path, wait: true));
+        // Not Task.Delay: it goes on on a thread of the pool, which under load comes only after the half second the save waits.
+        Thread.Sleep(120);
+        await reader.DisposeAsync();
+        await save;
+        Assert.Equal("Light", AppSettings.Load(path).Theme);
+    }
+
     [Fact]
     public void AFirstStartChecksForANewVersion() => Assert.True(AppSettings.Load(Settings(null)).CheckForUpdates);
 

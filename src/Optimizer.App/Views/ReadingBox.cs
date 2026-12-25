@@ -68,6 +68,13 @@ public sealed class ReadingBox : RichTextBox
         return true;
     }
 
+    /// <summary>The same for the keys: the heading is read out, or that there is none left. A link that had the focus gives it back to the text.</summary>
+    internal void ReadSection(int step)
+    {
+        if (FocusedLink is not null) Focus();
+        Announcer.Say(GoToSection(step) ? TextOf(CaretPosition.Paragraph) : Loc.Instance["Keys_NoMoreSections"]);
+    }
+
     /// <summary>Puts the caret in front of <paramref name="block"/> and the block at the top of the view, with what follows it in sight.</summary>
     internal void GoTo(Block block)
     {
@@ -125,16 +132,16 @@ public sealed class ReadingBox : RichTextBox
     }
 
     /// <summary>
-    /// Tab goes through the links. Ctrl+Down and Ctrl+Up: the next and the previous section, as on the pages (<see cref="Headings"/>).
-    /// An arrow key on a link goes on in the text.
+    /// Tab goes through the links. Ctrl+Down and Ctrl+Up: the next and the previous section, as on the pages (<see cref="Headings"/>);
+    /// in the main window its own handler does the same before the key gets here. An arrow key on a link goes on in the text.
     /// </summary>
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         if (e.Key == Key.Tab && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift) e.Handled = GoToLink(Keyboard.Modifiers == ModifierKeys.None);
         else if (e.Key is Key.Up or Key.Down or Key.Left or Key.Right or Key.Home or Key.End or Key.PageUp or Key.PageDown && FocusedLink is not null) Focus();
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.Down or Key.Up && GoToSection(e.Key == Key.Down ? 1 : -1))
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.Down or Key.Up)
         {
-            Announcer.Say(TextOf(CaretPosition.Paragraph));
+            ReadSection(e.Key == Key.Down ? 1 : -1);
             e.Handled = true;
         }
         base.OnPreviewKeyDown(e);

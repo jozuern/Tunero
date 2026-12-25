@@ -123,9 +123,11 @@ public sealed class PlayCheckCardTests : IDisposable
         await benchmark.LoadAsync();
         await card.LoadAsync();
         Assert.False(card.CanToggle);
+        Assert.Equal((T("Off_PickGame"), T("Off_PickGame"), T("Off_PickGameAndA")), (card.StartOff, benchmark.BeforeOff, benchmark.AfterOff));
         Assert.Equal("", card.Head);
         benchmark.SelectedProcess = "game.exe";
         Assert.True(card.CanToggle);
+        Assert.Equal((null, null, T("Off_CaptureA")), (card.StartOff, benchmark.BeforeOff, benchmark.AfterOff));
         await card.ToggleCommand.ExecuteAsync(null);
 
         var request = Assert.Single(_requests);
@@ -175,6 +177,9 @@ public sealed class PlayCheckCardTests : IDisposable
         await Until(() => card.Status.Contains(BenchmarkViewModel.KeyName(9), StringComparison.Ordinal));
         Assert.False(benchmark.CanPickGame);
         Assert.False(benchmark.CanCaptureBefore);
+        // The game is chosen: what keeps the captures off is this recording.
+        var wait = T("Off_WaitRecording", T("Play_Title"));
+        Assert.Equal((null, wait, wait), (card.StartOff, benchmark.BeforeOff, benchmark.AfterOff));
         _key.Pressed!();
         Assert.Equal(Loc.Instance["Play_Ending"], card.Status);
         await Until(() => !card.IsRecording);
@@ -184,6 +189,7 @@ public sealed class PlayCheckCardTests : IDisposable
         Assert.Equal(2, card.Rows.Count);
         Assert.Equal(1, Assert.Single(_requests).Delay);
         Assert.True(benchmark.CanCaptureBefore);
+        Assert.Null(benchmark.BeforeOff);
 
         // Stop, or another page, gives a key back that nobody pressed.
         await card.ToggleCommand.ExecuteAsync(null);
@@ -197,6 +203,26 @@ public sealed class PlayCheckCardTests : IDisposable
         await card.ToggleCommand.ExecuteAsync(null);
         Assert.False(card.IsArmed);
         Assert.Equal(T("Bench_KeyTaken", BenchmarkViewModel.KeyName(9), BenchmarkViewModel.KeyName(10), BenchmarkViewModel.KeyName(11)), card.Status);
+    });
+
+    /// <summary>A run of the benchmark keeps this card off, and not a missing game; the benchmark's own card says what it does.</summary>
+    [Fact]
+    public void ARunOfTheBenchmarkIsTheReasonToWait() => SingleThread.Run(async () =>
+    {
+        var benchmark = Benchmark();
+        var card = Card(benchmark);
+        benchmark.SelectedProcess = "game.exe";
+        List<string?> heard = [];
+        card.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(card.StartOff)) heard.Add(card.StartOff);
+        };
+        benchmark.IsCapturing = true;
+        Assert.False(card.CanToggle);
+        Assert.Equal((null, null), (benchmark.BeforeOff, benchmark.AfterOff));
+        benchmark.IsCapturing = false;
+        Assert.Equal([T("Off_WaitRecording", T("Bench_Title")), null], heard);
+        await Task.CompletedTask;
     });
 
     private static async Task Until(Func<bool> done)

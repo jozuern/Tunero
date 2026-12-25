@@ -128,22 +128,27 @@ public partial class MainWindow
     /// <summary>The next or previous heading of the page, or of the explanation while the focus is in the details.</summary>
     internal bool GoToSection(int step)
     {
-        if (PartOf(Focused) == WindowPart.Details)
+        var place = Place;
+        if (PartOf(place) == WindowPart.Details)
         {
-            // The explanation itself uses the key first (ReadingBox); from the buttons over it, it starts there.
-            if (!DetailsViewer.IsKeyboardFocusWithin)
-            {
-                FocusDetails();
-                if (step > 0) DetailsViewer.GoToSection(step);
-                return true;
-            }
-            Announcer.Say(Loc.Instance["Keys_NoMoreSections"]);
+            // The window gets the key before the explanation does. From the buttons over it, down leads into it.
+            var inText = DetailsViewer.IsKeyboardFocusWithin;
+            if (!inText) FocusDetails();
+            if (inText || step > 0) DetailsViewer.ReadSection(step);
             return true;
         }
         var view = ShownPage;
-        var from = Focused is { } at && PartOf(at) == WindowPart.Page ? at : null;
-        // A long list builds only the rows in view: with no heading left among them, it scrolls on and looks again.
-        var lists = Headings.Under(view).OfType<ScrollViewer>().Where(v => v.ScrollableHeight > 0 && v.CanContentScroll).Select(v => (Viewer: v, Was: v.VerticalOffset)).ToList();
+        var from = PartOf(place) == WindowPart.Page ? place : null;
+        // The banner stands over the page: down from it comes the title, up there is nothing.
+        if (from is not null && !RowFocus.IsWithin(from, view))
+        {
+            if (step > 0 && FocusTitle()) return true;
+            Announcer.Say(Loc.Instance["Keys_NoMoreSections"]);
+            return true;
+        }
+        // A long list builds only the rows in view: with no heading left among them, one with headings in its rows scrolls on
+        // and looks again.
+        var lists = Headings.Under(view).OfType<ScrollViewer>().Where(v => v.ScrollableHeight > 0 && v.TemplatedParent is ItemsControl list && Headings.GetInRows(list)).Select(v => (Viewer: v, Was: v.VerticalOffset)).ToList();
         do
         {
             if (Headings.Next(view, from, step) is { } heading) return Headings.Focus(heading);
@@ -169,19 +174,43 @@ public partial class MainWindow
     private bool ReturnToPage()
     {
         if (_lastOnPage is not { } last || last.Page != _vm.CurrentPage) return false;
-        if (last.Control.TryGetTarget(out var control) && control is { IsVisible: true, IsEnabled: true, Focusable: true } && PartOf(control) == WindowPart.Page) return TakesFocus(control);
-        return last.Row is { } row && RowFocus.Restore(ShownPage, row);
+        // A list uses its rows again: the control can stand for another one by now.
+        var control = last.Control.TryGetTarget(out var was) && was.IsVisible && PartOf(was) == WindowPart.Page
+            && (last.Row is null || RowFocus.KeyOf((was as FrameworkElement)?.DataContext) == last.Row.Value.Key) ? was : null;
+        if (control is { IsEnabled: true, Focusable: true }) return TakesFocus(control);
+        if (last.Row is { } row && RowFocus.Show(ShownPage, row)) return true;
+        // Turned off while its work runs: the heading above it, and Tab goes on from there.
+        return control is not null && Headings.Next(ShownPage, control, -1) is { } heading && Headings.Focus(heading);
     }
 
     /// <summary>The way up from the control that has the focus: what is left of it says where the focus goes when the control is gone.</summary>
     private DependencyObject[] _way = [];
 
+    /// <summary>
+    /// Nobody went on from the last control of <see cref="_way"/>, and the focus is only on something around it: WPF gives it
+    /// to the next one up that takes it when a control goes away or is turned off, on a page mostly the part that scrolls.
+    /// </summary>
+    private bool IsLeftOver(DependencyObject? focus) => focus is not null && _way.Skip(1).Contains(focus);
+
+    /// <summary>
+    /// The focus came to <paramref name="to"/> because the control that had it is off or gone. What is around a control that
+    /// is gone and is one itself (the box of a closed list, the card of a row) is a good place to be.
+    /// </summary>
+    private bool IsLost(DependencyObject? to) => ReferenceEquals(to, this)
+        || IsLeftOver(to) && _way[0] is UIElement last && (last.IsVisible ? !last.IsEnabled : !KeyboardNavigation.GetIsTabStop(to!));
+
+    /// <summary>Where somebody is: the control with the focus, or the one that had it and is off now.</summary>
+    private DependencyObject? Place => Focused is var at && IsLeftOver(at) && _way[0] is UIElement { IsVisible: true } off ? off : at;
+
     private void FocusMoved(DependencyObject? to)
     {
-        if (to is null || PartOf(to) is not { } part)
+        // The results of the search lie over the page. A click beside them closes them, and so does whoever leaves by keyboard.
+        if (to is not null && !ReferenceEquals(to, this) && PartOf(to) != WindowPart.Search) _vm.SearchResultsOpen = false;
+        var isLost = IsLost(to);
+        if (isLost || to is null || PartOf(to) is not { } part)
         {
-            // On the window itself: what had the focus went away or was turned off. The pages that know better go first.
-            if (ReferenceEquals(to, this) && _way.Length > 0 && InputManager.Current.MostRecentInputDevice is KeyboardDevice) Dispatcher.BeginInvoke(KeepPlace, DispatcherPriority.ContextIdle);
+            // The pages that know better where to go on do that first.
+            if (isLost && _way.Length > 0 && InputManager.Current.MostRecentInputDevice is KeyboardDevice) Dispatcher.BeginInvoke(KeepPlace, DispatcherPriority.ContextIdle);
             return;
         }
         var way = new List<DependencyObject>();
@@ -193,43 +222,45 @@ public partial class MainWindow
 
     /// <summary>
     /// The control with the focus is gone (a card that was answered, a row that was deleted) or turned off while its work
-    /// runs. WPF leaves the focus on the window then: a screen reader falls silent, and the next Tab starts at the search
-    /// box. Turned off, the control gets it back when it can be used again; gone, the heading above its place takes it.
+    /// runs. WPF leaves the focus on what is around it then, in the end on the window: a screen reader falls silent, and the
+    /// next Tab starts at the top. Turned off, the control gets it back when it can be used again; gone, the heading above its
+    /// place takes it. Nothing happens to somebody who went on meanwhile.
     /// </summary>
     private void KeepPlace()
     {
-        if (!IsActive || !ReferenceEquals(Keyboard.FocusedElement, this) || _way is not [var last, .. var above]) return;
-        if (last is UIElement { IsVisible: true, IsEnabled: false } off && PartOf(off) is not null)
+        if (!IsActive || _way is not [var last, .. var above] || !IsLeftOver(Keyboard.FocusedElement as DependencyObject)) return;
+        if (last is UIElement { IsVisible: true } control && PartOf(control) is not null)
         {
-            off.IsEnabledChanged += Back;
-            return;
+            if (!control.IsEnabled)
+            {
+                control.IsEnabledChanged += Again;
+                control.IsVisibleChanged += Again;
+                return;
+            }
+            if (control.Focus()) return;
         }
-        if (above.OfType<UIElement>().FirstOrDefault(e => e.IsVisible && PartOf(e) is not null) is not { } left || PartOf(left) != WindowPart.Page)
-        {
-            EnterPart(WindowPart.Page);
-            return;
-        }
-        if (Headings.Next(ShownPage, left, -1) is { } heading) Headings.Focus(heading);
+        var left = above.OfType<UIElement>().FirstOrDefault(e => e.IsVisible && PartOf(e) is not null);
+        if (left is not null && PartOf(left) == WindowPart.Details) FocusDetails();
+        else if (left is null || PartOf(left) != WindowPart.Page) EnterPart(WindowPart.Page);
+        else if (Headings.Next(ShownPage, left, -1) is { } heading) Headings.Focus(heading);
         else FocusTitle();
 
-        void Back(object sender, DependencyPropertyChangedEventArgs e)
+        // It can be used again, or it went away after all.
+        void Again(object sender, DependencyPropertyChangedEventArgs e)
         {
             var control = (UIElement)sender;
-            control.IsEnabledChanged -= Back;
-            // Only when nobody went on meanwhile
-            Dispatcher.BeginInvoke(() =>
-            {
-                if (ReferenceEquals(Keyboard.FocusedElement, this)) control.Focus();
-            }, DispatcherPriority.Input);
+            control.IsEnabledChanged -= Again;
+            control.IsVisibleChanged -= Again;
+            Dispatcher.BeginInvoke(KeepPlace, DispatcherPriority.ContextIdle);
         }
     }
 
     /// <summary>
-    /// Tab while the control with the focus is turned off: on from its place, not from the top of the window. True: done.
+    /// Tab while the control with the focus is turned off: on from its place, not from the top of the page. True: done.
     /// </summary>
     private bool TabFromPlace(ModifierKeys with)
     {
-        if (!ReferenceEquals(Keyboard.FocusedElement, this) || with is not (ModifierKeys.None or ModifierKeys.Shift)) return false;
+        if (!IsLeftOver(Keyboard.FocusedElement as DependencyObject) || with is not (ModifierKeys.None or ModifierKeys.Shift)) return false;
         return _way is [UIElement { IsVisible: true, IsEnabled: false } off, ..] && PartOf(off) is not null
             && off.MoveFocus(new TraversalRequest(with == ModifierKeys.None ? FocusNavigationDirection.Next : FocusNavigationDirection.Previous));
     }
@@ -243,7 +274,8 @@ public partial class MainWindow
     /// A page opened by the search, a link or a button on another page: the focus stayed on what was pressed, on a page that
     /// is gone. It goes to the page's title, or to the tool or setting that was looked for (<paramref name="wanted"/>), which
     /// can come into being a moment later, when the page has read its data (until then the title has it). A page that puts
-    /// the focus somewhere itself (a row, a group, the details) has done so by then and keeps it.
+    /// the focus somewhere itself (a row, a group, the details) has done so by then and keeps it. Somebody who went on
+    /// meanwhile (to the next search, into a menu) or scrolled is left alone.
     /// </summary>
     private async Task LandAsync(SearchResult? wanted = null)
     {
@@ -252,24 +284,46 @@ public partial class MainWindow
         var pressed = Focused;
         LandedOn = null;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
-        for (var wait = 0; wait < 40; wait++)
+        if (IsOver()) return;
+        // The page has a place of its own.
+        if (PartOf(Focused) is WindowPart.Page or WindowPart.Details && !IsTitle(Focused) && !ReferenceEquals(Focused, pressed)) return;
+        if (wanted is not null && LandOn(wanted)) return;
+        if (FocusTitle()) LandedOn = "";
+        if (wanted is null) return;
+
+        // After the title has come into view: from now on it is the user who scrolls. New content changes how much there is to scroll.
+        await Dispatcher.Yield(DispatcherPriority.ContextIdle);
+        var (view, start, scrolled) = (ShownPage, Focused, false);
+        ScrollChangedEventHandler note = (_, e) => scrolled |= e.VerticalChange != 0 && e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0;
+        view.AddHandler(ScrollViewer.ScrollChangedEvent, note);
+        try
         {
-            if (turn != _landing || _vm.CurrentPage != page || _vm.SetupShown) return;
-            var heading = Headings.First(ShownPage);
-            // Somebody went on meanwhile, or the page has a place of its own.
-            if (PartOf(Focused) is WindowPart.Page or WindowPart.Details && !ReferenceEquals(Focused, heading) && !ReferenceEquals(Focused, pressed)) return;
-            if (wanted is not null && PlaceOnPage(wanted) is { } found)
+            for (var wait = 0; wait < 40; wait++)
             {
-                LandedOn = wanted.Title;
-                // A button, a tab or a folding card with this name takes the focus itself, any other name on the page as a heading does.
-                if (found is TextBlock text && ControlAround(text) is null) Headings.Focus(text, help: Where(page));
-                else if (TakesFocus(ControlAround(found) ?? found)) found.BringIntoView();
-                return;
+                await Task.Delay(100);
+                if (IsOver() || scrolled) return;
+                if (Focused is { } now && !ReferenceEquals(now, start) && !IsTitle(now) && !ReferenceEquals(now, this) && !IsLeftOver(now)) return;
+                if (LandOn(wanted)) return;
             }
-            if (wait == 0 && FocusTitle()) LandedOn = "";
-            if (wanted is null) return;
-            await Task.Delay(100);
         }
+        finally
+        {
+            view.RemoveHandler(ScrollViewer.ScrollChangedEvent, note);
+        }
+
+        bool IsOver() => turn != _landing || _vm.CurrentPage != page || _vm.SetupShown;
+        bool IsTitle(DependencyObject? element) => element is not null && ReferenceEquals(element, Headings.First(ShownPage));
+    }
+
+    /// <summary>The focus goes to the place on the open page that stands for this result. False: it is not there (yet).</summary>
+    private bool LandOn(SearchResult wanted)
+    {
+        if (PlaceOnPage(wanted) is not { } found) return false;
+        LandedOn = wanted.Title;
+        // A button, a tab or a folding card with this name takes the focus itself, any other name on the page as a heading does.
+        if (found is TextBlock text && ControlAround(text) is null) Headings.Focus(text, help: Where(_vm.CurrentPage));
+        else if (TakesFocus(ControlAround(found) ?? found)) found.BringIntoView();
+        return true;
     }
 
     /// <summary>"Tools, Network": read after the name of what the search found, so the ear knows where it is.</summary>

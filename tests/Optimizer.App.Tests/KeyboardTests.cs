@@ -1,0 +1,428 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using Optimizer.App.Services;
+using Optimizer.App.ViewModels;
+using Optimizer.App.Views;
+using Optimizer.Core.Search;
+using Optimizer.Core.Tweaks;
+using Page = Optimizer.App.ViewModels.Page;
+using TextBlock = System.Windows.Controls.TextBlock;
+using static Optimizer.App.Tests.RealWindow;
+
+namespace Optimizer.App.Tests;
+
+/// <summary>
+/// The window by keyboard, on the real window (<see cref="RealWindow"/>): every key the app promises (Settings, Keyboard)
+/// goes through the window's own handlers first, and the focus is never lost or taken from somebody.
+/// </summary>
+[Collection(nameof(RealWindowCollection))]
+public sealed class KeyboardTests(RealWindow real)
+{
+    private const string Mouse = "input.mouseAccelOff", GameMode = "gpu.gameMode", Extensions = "explorer.fileExtensions", Menu = "explorer.classicContextMenu";
+
+    private void Open(Func<MainWindow, WindowFixture, Task> test, params string[] tweaks)
+    {
+        using var fixture = new WindowFixture(tweaks.Length > 0 ? tweaks : [Mouse, GameMode, Extensions, Menu]);
+        real.Run(fixture, window => test(window, fixture));
+    }
+
+    private static DependencyObject? Focus => Keyboard.FocusedElement as DependencyObject;
+
+    private static async Task GoTo(MainWindow window, WindowFixture fixture, Page page)
+    {
+        fixture.Vm.CurrentPage = page;
+        if (page == Page.Tweaks) fixture.Vm.OpenAllTweakGroupsCommand.Execute(null);
+        await Settle();
+        Assert.Same(Headings.First(View(window, page)), Focus);
+    }
+
+    private static FrameworkElement View(MainWindow window, Page page) => (FrameworkElement)window.GetService(PageRegistry.Of(page).View)!;
+
+    private static IEnumerable<T> Shown<T>(DependencyObject under) => Headings.Under(under).OfType<T>();
+
+    private static ClickCard Card(MainWindow window, string tweak) =>
+        Shown<ClickCard>(View(window, Page.Tweaks)).Single(c => c.DataContext is TweakItemViewModel t && t.Tweak.Id == tweak);
+
+    /// <summary>The row's card has the focus and Enter opens it: the explanation takes the focus.</summary>
+    private static async Task OpenDetails(MainWindow window, string tweak)
+    {
+        Card(window, tweak).Focus();
+        await Press(Key.Enter);
+        await Until(() => MarkdownFlow.Headings(window.DetailsViewer.Document).Count > 1, "the explanation");
+        Assert.Same(window.DetailsViewer, Focus);
+    }
+
+    // ---- the keys ----
+
+    [Fact]
+    public void F6GoesRoundThePartsOfTheWindow() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        await OpenDetails(window, Mouse);
+        fixture.Vm.ShowResult("Done.");
+        await Settle();
+        List<MainWindow.WindowPart?> way = [];
+        for (var i = 0; i < 5; i++)
+        {
+            await Press(Key.F6);
+            way.Add(window.PartOf(Focus));
+        }
+        Assert.Equal([MainWindow.WindowPart.Result, MainWindow.WindowPart.Search, MainWindow.WindowPart.Navigation, MainWindow.WindowPart.Page, MainWindow.WindowPart.Details], way);
+        way.Clear();
+        for (var i = 0; i < 5; i++)
+        {
+            await Press(Key.F6, ModifierKeys.Shift);
+            way.Add(window.PartOf(Focus));
+        }
+        Assert.Equal([MainWindow.WindowPart.Page, MainWindow.WindowPart.Navigation, MainWindow.WindowPart.Search, MainWindow.WindowPart.Result, MainWindow.WindowPart.Details], way);
+    });
+
+    [Fact]
+    public void CtrlDownAndCtrlUpGoFromHeadingToHeadingOnAPage() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Settings);
+        var headings = Headings.Of(View(window, Page.Settings));
+        Assert.True(headings.Count > 2);
+        foreach (var heading in headings.Skip(1))
+        {
+            await Press(Key.Down, ModifierKeys.Control);
+            Assert.Same(heading, Focus);
+        }
+        await Press(Key.Down, ModifierKeys.Control);
+        Assert.Same(headings[^1], Focus);
+        foreach (var heading in headings.SkipLast(1).Reverse())
+        {
+            await Press(Key.Up, ModifierKeys.Control);
+            Assert.Same(heading, Focus);
+        }
+    });
+
+    /// <summary>A long list builds only the rows in view: the headings further down count as well.</summary>
+    [Fact]
+    public void CtrlDownReachesTheHeadingsFarDownInAList() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Apps);
+        var list = Shown<ItemsControl>(View(window, Page.Apps)).Single(l => l.IsVisible && Headings.GetInRows(l));
+        var groups = list.Items.OfType<AppRow>().Select(r => r.GroupHeader).OfType<string>().ToList();
+        var built = Headings.Of(View(window, Page.Apps)).Select(h => h.Text).ToList();
+        Assert.Contains(groups, g => !built.Contains(g));
+        List<string> reached = [];
+        for (DependencyObject? from = null; !ReferenceEquals(from, Focus);)
+        {
+            from = Focus;
+            await Press(Key.Down, ModifierKeys.Control);
+            if (!ReferenceEquals(from, Focus)) reached.Add(((TextBlock)Focus!).Text);
+        }
+        Assert.Equal(groups, reached.Where(groups.Contains));
+    });
+
+    /// <summary>The window gets the key before the text: it must not take it for a page without sections.</summary>
+    [Fact]
+    public void CtrlDownAndCtrlUpGoThroughAnExplanation() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        await OpenDetails(window, Mouse);
+        var text = window.DetailsViewer;
+        var headings = MarkdownFlow.Headings(text.Document);
+        foreach (var heading in headings.Where(h => h.ContentStart.CompareTo(text.CaretPosition) > 0))
+        {
+            await Press(Key.Down, ModifierKeys.Control);
+            Assert.Same(heading, text.CaretPosition.Paragraph);
+        }
+        await Press(Key.Down, ModifierKeys.Control);
+        Assert.Same(headings[^1], text.CaretPosition.Paragraph);
+        await Press(Key.Up, ModifierKeys.Control);
+        Assert.Same(headings[^2], text.CaretPosition.Paragraph);
+
+        // From the buttons over the text into it, and on from a link in it
+        text.CaretPosition = text.Document.ContentStart;
+        window.WidthButton.Focus();
+        await Press(Key.Down, ModifierKeys.Control);
+        Assert.Same(text, Focus);
+        Assert.Same(headings.First(h => h.ContentStart.CompareTo(text.Document.ContentStart.GetInsertionPosition(LogicalDirection.Forward)) > 0), text.CaretPosition.Paragraph);
+        var link = MarkdownFlow.Links(text.Document)[^1];
+        text.CaretPosition = link.ContentStart;
+        link.Focus();
+        await Press(Key.Up, ModifierKeys.Control);
+        Assert.Same(text, Focus);
+        Assert.Same(headings.Last(h => h.ContentStart.CompareTo(link.ContentStart) < 0), text.CaretPosition.Paragraph);
+    });
+
+    [Fact]
+    public void CtrlFGoesToTheSearchAndEscClosesTheDetails() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        await OpenDetails(window, Mouse);
+        await Press(Key.F, ModifierKeys.Control);
+        Assert.Same(window.SearchBox, Focus);
+        await Press(Key.F6);
+        await Press(Key.F6);
+        await Press(Key.F6);
+        Assert.Same(window.DetailsViewer, Focus);
+        await Press(Key.Escape);
+        Assert.Null(fixture.Vm.SelectedItem);
+        Assert.Same(Card(window, Mouse), Focus);
+    });
+
+    [Fact]
+    public void F5ReadsAgain() => Open(async (window, fixture) =>
+    {
+        var runs = fixture.Scan.Runs;
+        fixture.Vm.CurrentPage = Page.Overview;
+        await Press(Key.F5);
+        await Until(() => fixture.Scan.Runs > runs && fixture.Vm.ScanInProgress.IsCompleted, "the scan");
+    });
+
+    /// <summary>The list of results covers the page: whoever leaves the search by keyboard closes it, as a click beside it does.</summary>
+    [Fact]
+    public void WhoLeavesTheSearchClosesItsResults() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        foreach (var leave in new[] { Key.F6, Key.Tab })
+        {
+            await Press(Key.F, ModifierKeys.Control);
+            await Type("mouse");
+            await Until(() => fixture.Vm.SearchResultsOpen, "the results");
+            Assert.Same(window.SearchBox, Focus);
+            await Press(leave);
+            Assert.NotEqual(MainWindow.WindowPart.Search, window.PartOf(Focus));
+            Assert.False(fixture.Vm.SearchResultsOpen);
+            fixture.Vm.GlobalSearch = "";
+        }
+    });
+
+    // ---- the focus stays with whoever has it ----
+
+    /// <summary>The list is built again while somebody types into its search: the open explanation is the same one and takes nothing.</summary>
+    [Fact]
+    public void TypingBesideTheOpenDetailsKeepsTheKeyboard() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        await OpenDetails(window, GameMode);
+        var search = Shown<Wpf.Ui.Controls.TextBox>(View(window, Page.Tweaks)).First();
+        search.Focus();
+        await Type("game");
+        await Until(() => fixture.Vm.TweakSearch == "game", "the filter");
+        Assert.NotNull(fixture.Vm.SelectedItem);
+        Assert.Same(search, Focus);
+        await Type(" mode");
+        Assert.Equal("game mode", search.Text);
+        // The end of a scan builds every row again.
+        await fixture.Vm.ScanAsync();
+        await Settle();
+        Assert.Same(search, Focus);
+    });
+
+    /// <summary>A button that is off while its work runs gets the focus back; until then Tab goes on from its place and F6 comes back to it.</summary>
+    [Fact]
+    public void AControlThatIsTurnedOffKeepsItsPlace() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Settings);
+        var buttons = Shown<Wpf.Ui.Controls.Button>(View(window, Page.Settings)).Where(b => b.IsEnabled && b.IsTabStop).ToList();
+        var button = buttons[1];
+        button.Focus();
+        await Press(Key.Tab);
+        var next = Focus;
+        await Press(Key.Tab, ModifierKeys.Shift);
+        Assert.Same(button, Focus);
+        button.IsEnabled = false;
+        await Settle();
+        button.IsEnabled = true;
+        await Settle();
+        Assert.Same(button, Focus);
+
+        button.IsEnabled = false;
+        await Settle();
+        await Press(Key.Tab);
+        Assert.Same(next, Focus);
+        button.IsEnabled = true;
+        await Settle();
+        Assert.Same(next, Focus);
+    });
+
+    [Fact]
+    public void WhatGoesAwayLeavesTheFocusAtTheHeadingAboveIt() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Settings);
+        var view = View(window, Page.Settings);
+        var button = Shown<Wpf.Ui.Controls.Button>(view).Last(b => b.IsEnabled && b.IsTabStop);
+        var heading = Headings.Next(view, button, -1);
+        Assert.NotSame(Headings.First(view), heading);
+        button.Focus();
+        await Press(Key.LeftShift);
+        button.Visibility = Visibility.Collapsed;
+        await Settle();
+        Assert.Same(heading, Focus);
+    });
+
+    /// <summary>A control that is off now is still where somebody was: the next section is the one after it, and F6 back leads to the heading above it.</summary>
+    [Fact]
+    public void FromAControlThatIsOffTheKeysGoOnFromItsPlace() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Settings);
+        var view = View(window, Page.Settings);
+        var headings = Headings.Of(view);
+        var button = Shown<Wpf.Ui.Controls.Button>(view).First(b => b.IsEnabled && b.IsTabStop && Headings.Next(view, b, -1) != headings[0] && Headings.Next(view, b, 1) is not null);
+        var (above, below) = (Headings.Next(view, button, -1), Headings.Next(view, button, 1));
+        button.Focus();
+        await Press(Key.LeftShift);
+        button.IsEnabled = false;
+        await Settle();
+        await Press(Key.Down, ModifierKeys.Control);
+        Assert.Same(below, Focus);
+
+        button.IsEnabled = true;
+        button.Focus();
+        await Press(Key.F, ModifierKeys.Control);
+        button.IsEnabled = false;
+        await Press(Key.F6);
+        await Press(Key.F6);
+        Assert.Same(above, Focus);
+    });
+
+    /// <summary>The switch of a row is off while its change runs, and the rows are built again after it.</summary>
+    [Fact]
+    public void ASwitchHasTheFocusAgainAfterItsChange() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        Wpf.Ui.Controls.ToggleSwitch Switch() => Shown<Wpf.Ui.Controls.ToggleSwitch>(Card(window, Mouse)).Single();
+        Switch().Focus();
+        Assert.Same(Switch(), Focus);
+        await Press(Key.Space);
+        await Until(() => fixture.App.Services.Store.Exists(Mouse), "the change");
+        await fixture.Settled();
+        await Settle();
+        Assert.True(((TweakItemViewModel)Switch().DataContext).IsOn);
+        Assert.Same(Switch(), Focus);
+    });
+
+    /// <summary>A list or a menu that closes gives the focus back to its button: nothing went away.</summary>
+    [Fact]
+    public void AClosedListLeavesTheFocusOnItsBox() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Settings);
+        var box = Shown<ComboBox>(View(window, Page.Settings)).First();
+        box.Focus();
+        await Press(Key.F4);
+        Assert.True(box.IsDropDownOpen);
+        await Press(Key.Escape);
+        Assert.False(box.IsDropDownOpen);
+        Assert.Same(box, Focus);
+    });
+
+    /// <summary>"Ignore" hides itself once it was pressed: the explanation it belongs to is still open and has the focus.</summary>
+    [Fact]
+    public void IgnoreInTheDetailsKeepsTheFocusThere() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        await OpenDetails(window, fixture.Vm.TweakRows.OfType<TweakItemViewModel>().First(t => t.OffersIgnore).Tweak.Id);
+        var ignore = Shown<Wpf.Ui.Controls.Button>(window).Single(b => ReferenceEquals(b.Command, fixture.Vm.IgnoreCommand) && window.PartOf(b) == MainWindow.WindowPart.Details);
+        ignore.Focus();
+        await Press(Key.Enter);
+        await Until(() => !ignore.IsVisible, "the button to go");
+        await fixture.Settled();
+        await Settle();
+        Assert.NotNull(fixture.Vm.SelectedItem);
+        Assert.Equal(MainWindow.WindowPart.Details, window.PartOf(Focus));
+    });
+
+    /// <summary>The rows are used again for others: the switch somebody left can stand for another tweak when they come back.</summary>
+    [Fact]
+    public void F6LeadsBackToTheRowAndNotToWhatTookItsPlace() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        var view = View(window, Page.Tweaks);
+        var list = Shown<ScrollViewer>(view).First(v => v.CanContentScroll && v.ScrollableHeight > 0);
+        TweakItemViewModel? first = null;
+        var isReused = false;
+        // Which rows the list uses for other tweaks depends on what follows them: a group's heading has a card of its own.
+        for (var row = 0; row < 6 && !isReused; row++)
+        {
+            list.ScrollToTop();
+            await Settle();
+            var card = Shown<ClickCard>(view).Where(c => c.DataContext is TweakItemViewModel).ElementAt(row);
+            first = (TweakItemViewModel)card.DataContext;
+            card.Focus();
+            await Press(Key.F, ModifierKeys.Control);
+            for (var i = 0; i < 10 && !isReused; i++)
+            {
+                list.ScrollToVerticalOffset(list.VerticalOffset + 200);
+                await Settle();
+                isReused = card is { IsVisible: true, DataContext: TweakItemViewModel other } && other != first;
+            }
+        }
+        Assert.True(isReused);
+        await Press(Key.F6);
+        await Press(Key.F6);
+        Assert.Equal(MainWindow.WindowPart.Page, window.PartOf(Focus));
+        Assert.Equal(first!.Key, RowFocus.KeyOf(((FrameworkElement)Focus!).DataContext));
+    }, [.. TweakCatalog.Current.Visible.Where(t => t.IsBatchSafe).Take(80).Select(t => t.Id)]);
+
+    /// <summary>The place a search result leads to can come into being seconds later: whoever went on or scrolled meanwhile is left alone.</summary>
+    [Theory]
+    [InlineData("waits")]
+    [InlineData("types")]
+    [InlineData("scrolls")]
+    public void APlaceThatComesLateTakesTheFocusOnlyFromWhoWaitsForIt(string user) => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        var view = View(window, Page.Settings);
+        fixture.Vm.OpenSearchResultCommand.Execute(new SearchResultItem(new SearchResult(SearchKind.Setting, nameof(Page.Settings), "Late_Card", "A late card", "", 1, null), ""));
+        await Settle();
+        var title = Headings.First(view);
+        Assert.Same(title, Focus);
+        var list = Shown<ScrollViewer>(view).First(v => v.ScrollableHeight > 200);
+        await Task.Delay(50);
+        if (user == "types") await Press(Key.F, ModifierKeys.Control);
+        if (user == "scrolls") list.ScrollToVerticalOffset(150);
+        await Settle();
+        var place = new TextBlock { Text = "A late card" };
+        ((Panel)list.Content).Children.Add(place);
+        await Task.Delay(400);
+        await Settle();
+        Assert.Same(user switch { "waits" => place, "types" => window.SearchBox, _ => title }, Focus);
+        if (user == "scrolls") Assert.Equal(150, list.VerticalOffset);
+    });
+
+    // ---- the explanation while somebody reads it ----
+
+    [Fact]
+    public void AScanThatEndsLeavesTheReaderAlone() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        await OpenDetails(window, Mouse);
+        var text = window.DetailsViewer;
+        text.Selection.Select(text.Document.ContentStart, MarkdownFlow.Headings(text.Document)[1].ContentEnd);
+        var marked = text.Selection.Text;
+        await fixture.Vm.ScanAsync();
+        await Settle();
+        Assert.Equal(marked, text.Selection.Text);
+        var link = MarkdownFlow.Links(text.Document)[0];
+        link.Focus();
+        await fixture.Vm.ScanAsync();
+        await Settle();
+        Assert.Same(link, Focus);
+    });
+
+    // ---- the banner over the page ----
+
+    /// <summary>The banner stands before the page: down from it comes the page's title, up there is nothing.</summary>
+    [Fact]
+    public void FromTheBannerTheNextSectionIsThePagesTitle() => Open(async (window, fixture) =>
+    {
+        await GoTo(window, fixture, Page.Tweaks);
+        using var stop = new CancellationTokenSource();
+        using (fixture.Vm.Runner.Work.Begin("A long task", stop))
+        {
+            await Until(() => fixture.Vm.Runner.Work.IsShown, "the banner");
+            var button = Shown<Wpf.Ui.Controls.Button>((DependencyObject)window.Nav.Header!).Single();
+            button.Focus();
+            await Press(Key.Up, ModifierKeys.Control);
+            Assert.Same(button, Focus);
+            await Press(Key.Down, ModifierKeys.Control);
+            Assert.Same(Headings.First(View(window, Page.Tweaks)), Focus);
+        }
+    });
+}

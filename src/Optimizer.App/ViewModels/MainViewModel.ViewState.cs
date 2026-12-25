@@ -216,7 +216,7 @@ public sealed partial class MainViewModel
         f.Fix is { } fix
             ? ProfileView.RuntimeFixAllowed(fix, _state.Profiled) && (ExpertMode || fix.EffectiveRisk != Risk.Expert)
               && !_state.Profiled.Any(p => p.Ignored && p.Tweak.Id == fix.Id) && _state.Left.All(d => d.Tweak.Id != fix.Id) ? fix : null
-            : _state.Profiled.FirstOrDefault(p => !p.Ignored && p.CanFix(f.Id) && (ExpertMode || p.Tweak.EffectiveRisk != Risk.Expert))?.Tweak;
+            : _state.Profiled.FirstOrDefault(p => !p.Ignored && !p.Status.LeftAsIs && p.CanFix(f.Id) && (ExpertMode || p.Tweak.EffectiveRisk != Risk.Expert))?.Tweak;
 
     /// <param name="profileFilter">Tweaks page: only what the active profile rates (unless "Only this profile" is off).</param>
     private IEnumerable<ProfiledTweak> VisibleTweaks(bool profileFilter = true) => InView(profileFilter).Where(p => !HiddenAsExpert(p, ExpertMode));

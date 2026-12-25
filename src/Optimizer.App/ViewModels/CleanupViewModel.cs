@@ -195,6 +195,7 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
         TotalText = Loc.Instance.Format("Cleanup_Total", Size(Rows.Where(r => r.Selected).Sum(r => r.Bytes)), Size(Rows.Sum(r => r.Bytes)));
         UpdateGoal();
         CleanCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(NeedsATick));
     }
 
     [RelayCommand]
@@ -207,6 +208,9 @@ public sealed partial class CleanupViewModel(IPageHost owner, AppServices servic
 
     /// <summary>Something with a size is ticked: otherwise the button is off beside "Selected: 0 KB", which says why.</summary>
     private bool CanClean() => Rows.Any(r => r.Selected && r.Bytes > 0);
+
+    /// <summary>Why it is off, when a tick would turn it on. With nothing to clean at all, or no size known yet, the page says so itself.</summary>
+    public bool NeedsATick => !CanClean() && Rows.Any(r => r.Bytes > 0);
 
     /// <summary>
     /// What the confirmation lists: each category with its size, then the folders it empties, whatever the technical

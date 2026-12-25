@@ -51,7 +51,7 @@ internal static class CommandLineVerbs
         new("--apply", true, CliHelp.Readme, r => CommandLineApply.ApplyAsync(r.Value!, r.Services, r.Result, r.Args.Has(NoRestorePoint), r.Args.Value(Allow), r.Settings.Profile, id =>
         {
             r.Settings.Profile = id;
-            r.Settings.Save();
+            r.Settings.SaveAndWait();
         })),
         new("--plan", true, CliHelp.Readme, r => CommandLineApply.PlanAsync(r.Value!, r.Services, r.Result, r.Args.Value(Allow), r.Settings.Profile), HoldsSignOut: false),
         new("--status", false, CliHelp.Readme, r => CommandLineApply.StatusAsync(r.Services, r.Result), HoldsSignOut: false),
@@ -138,7 +138,7 @@ internal static class CommandLineVerbs
         try
         {
             var running = Environment.ProcessPath;
-            FirstSignInStart.Run(running, r.Settings, r.Settings.Save,
+            FirstSignInStart.Run(running, r.Settings, r.Settings.SaveAndWait,
                 InstallService.Steps.ForThisPc(running ?? "", () => StartMenuShortcut.ProgramsFolder(r.Services.Elevation, r.Services.ProfilePath), r.Services.Context.Registry),
                 new Launch());
             return Task.FromResult(0);

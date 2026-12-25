@@ -411,7 +411,7 @@
                                               MinWidth="240" Margin="0,0,8,4" />
                                     <ComboBox ItemsSource="{Binding Changes.History.Periods}" SelectedItem="{Binding Changes.History.Period}" DisplayMemberPath="Text" AutomationProperties.Name="{l:Tr Past_Period}"
                                               MinWidth="168" Margin="0,0,8,4" />
-                                    <ui:Button Content="{l:Tr Startup_Export}" Icon="{ui:SymbolIcon ArrowExportUp20}" Command="{Binding Changes.History.ExportCommand}" v:WhyOff.Text="{l:Tr Off_EmptyList}" VerticalAlignment="Stretch" Margin="0,0,0,4"
+                                    <ui:Button Content="{l:Tr Startup_Export}" Icon="{ui:SymbolIcon ArrowExportUp20}" Command="{Binding Changes.History.ExportCommand}" v:WhyOff.Text="{l:Tr Off_EmptyList}" v:WhyOff.When="{Binding Changes.History.CanExport, Converter={StaticResource InverseBool}}" VerticalAlignment="Stretch" Margin="0,0,0,4"
                                                IsEnabled="{Binding Changes.History.CanExport}" />
                                 </WrapPanel>
                             </StackPanel>

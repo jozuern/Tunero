@@ -11,8 +11,14 @@ namespace Optimizer.App.Views;
 /// search or a link starts at its title. A heading takes the focus only this way. It is no Tab stop: Tab goes on from it to
 /// the first control under it, and a screen reader reads it with the line of text below.
 /// </summary>
-internal static class Headings
+public static class Headings
 {
+    /// <summary>On a list that builds only the rows in view: some of its rows have a heading, so the next one can be further down.</summary>
+    public static readonly DependencyProperty InRowsProperty = DependencyProperty.RegisterAttached("InRows", typeof(bool), typeof(Headings), new PropertyMetadata(false));
+
+    public static bool GetInRows(DependencyObject list) => (bool)list.GetValue(InRowsProperty);
+    public static void SetInRows(DependencyObject list, bool value) => list.SetValue(InRowsProperty, value);
+
     /// <summary>The visible headings in <paramref name="view"/>, from top to bottom.</summary>
     public static IReadOnlyList<TextBlock> Of(DependencyObject view) => [.. Under(view).OfType<TextBlock>().Where(IsHeading)];
 

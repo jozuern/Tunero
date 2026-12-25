@@ -102,6 +102,28 @@ public sealed class SymptomCardTests : IDisposable
         Assert.Empty(Vm.Symptom!.Results);
     });
 
+    /// <summary>
+    /// The card also shows results the profile leaves out, and no plan has marked their fix as ignored: a change the user
+    /// leaves turned back is not offered there either.
+    /// </summary>
+    [Theory]
+    [InlineData("gaming")]
+    [InlineData("quiet")]
+    public void AChangeThatIsLeftIsNotOfferedAgain(string profile) => SingleThread.Run(async () =>
+    {
+        const string Trim = "storage.trimOn";
+        _window.Settings.Profile = profile;
+        var left = false;
+        _window.Scan.Detect = _ => [new TweakStatus(TweakCatalog.Current.Get(Trim)!, left ? TweakState.RevertedByWindows : TweakState.NotApplied, 2, [], null, true, [], HasBackup: left) { LeftAsIs = left }];
+        await Scan(Result("F18.trim", FindingStatus.Problem));
+        Assert.Equal(profile, _window.Settings.Profile);
+        Choose("slowPc");
+        Assert.Equal(Trim, Assert.Single(Vm.Symptom!.Results).Fix?.Id);
+        left = true;
+        await Scan(Result("F18.trim", FindingStatus.Problem));
+        Assert.Null(Assert.Single(Vm.Symptom!.Results).Fix);
+    });
+
     /// <summary>A check that could not be read found nothing because it saw nothing: the sentence says so, and so does the one that is read aloud.</summary>
     [Fact]
     public void UnreadChecksFoundNotNothing() => SingleThread.Run(async () =>

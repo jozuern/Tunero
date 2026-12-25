@@ -104,6 +104,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddPriorityRuleCommand))]
+    [NotifyPropertyChangedFor(nameof(CanAddPriorityRule))]
     private string _newPriorityExe = "";
 
     /// <summary>From Live readings: the rule form with this program filled in (nothing is applied).</summary>
@@ -146,7 +147,7 @@ public sealed partial class ToolsViewModel(IPageHost owner, AppServices services
     }
 
     /// <summary>Add rule waits for a program: with an empty field there is nothing to add.</summary>
-    private bool CanAddPriorityRule() => NewPriorityExe.Trim().Length > 0;
+    public bool CanAddPriorityRule => NewPriorityExe.Trim().Length > 0;
 
     /// <summary>Adds a start priority rule through the engine (confirmation, backup, Changes page).</summary>
     [RelayCommand(CanExecute = nameof(CanAddPriorityRule))]

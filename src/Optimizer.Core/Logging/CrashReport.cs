@@ -1,14 +1,15 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Optimizer.Core.Platform;
+using Optimizer.Core.Reports;
 
 namespace Optimizer.Core.Logging;
 
 /// <summary>
 /// Error reports without telemetry: an unexpected error is written to the data folder, and the app offers to open a
 /// GitHub bug report filled in with the app version, the Windows build and the error. Nothing leaves the PC unless the
-/// user submits that report on GitHub. The text names no user: profile paths become %USERPROFILE%, and the account and
-/// computer names are replaced.
+/// user submits that report on GitHub. The text becomes public there, so it is cleaned like the problem report: of an error
+/// message no path, no name and no address, of the stack trace only the methods and their lines (<see cref="ReportCleaner"/>).
 /// </summary>
 public static partial class CrashReport
 {
@@ -18,21 +19,25 @@ public static partial class CrashReport
     /// <summary>GitHub accepts long issue links, but browsers and proxies cut them; the error text is shortened to this.</summary>
     public const int MaxReportChars = 3500;
 
-    public static string Describe(Exception error, string appVersion, string windowsBuild, DateTimeOffset at)
+    public static string Describe(Exception error, string appVersion, string windowsBuild, DateTimeOffset at) =>
+        Describe(error, appVersion, windowsBuild, at, new ReportCleaner(ReportCleaner.NamesOfThisPc(null)));
+
+    internal static string Describe(Exception error, string appVersion, string windowsBuild, DateTimeOffset at, ReportCleaner cleaner)
     {
         var sb = new StringBuilder();
         sb.AppendLine($"Tunero {appVersion}, Windows {windowsBuild}, {at:yyyy-MM-dd HH:mm:ss zzz}");
         for (var e = error; e is not null; e = e.InnerException)
         {
-            sb.AppendLine($"{e.GetType().FullName}: {e.Message}");
-            if (e.StackTrace is { } trace) sb.AppendLine(trace);
+            sb.AppendLine($"{e.GetType().FullName}: {cleaner.CleanError(e.Message)}");
+            foreach (var line in SharedLog.Frames(e.StackTrace ?? "")) sb.AppendLine($"    {cleaner.Clean(line)}");
         }
-        return Sanitize(sb.ToString(), Environment.UserName, Environment.MachineName);
+        return sb.ToString();
     }
 
     /// <summary>
-    /// Removes what identifies the user: profile paths, account SIDs, the account name and the computer name. The names
-    /// are replaced only as whole words, so an account called "Tim" leaves "TimeoutException" readable.
+    /// For the history, which stays on the PC and keeps the rest of an error: removes profile paths, account SIDs, the account
+    /// name and the computer name. The names are replaced only as whole words, so an account called "Tim" leaves
+    /// "TimeoutException" readable.
     /// </summary>
     public static string Sanitize(string text, string? userName, string? machineName)
     {

@@ -56,14 +56,15 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         Loaded += (_, _) => Dispatcher.BeginInvoke(NavTabStops, System.Windows.Threading.DispatcherPriority.Loaded);
         Loaded += (_, _) => Dispatcher.BeginInvoke(() => _showOpenPage = NavScroll.Follow(Nav, OpenPageItem), System.Windows.Threading.DispatcherPriority.Loaded);
         // A rebuild (after every change and scan) creates new rows: the keyboard focus goes back to the same row.
-        vm.Rebuilding += (_, _) => _rebuildFocus = RowFocus.Capture(Nav);
+        // The switch of a change is off until then, so its place counts and not what is around it.
+        vm.Rebuilding += (_, _) => _rebuildFocus = RowFocus.Capture(Nav, Place);
         vm.Rebuilt += (_, _) =>
         {
             if (_rebuildFocus is not { } mark) return;
             _rebuildFocus = null;
             Dispatcher.BeginInvoke(() =>
             {
-                if (Keyboard.FocusedElement is not FrameworkElement { IsVisible: true } now || now.DataContext is null) RowFocus.Restore(Nav, mark);
+                if (Keyboard.FocusedElement is not FrameworkElement { IsVisible: true } now || now.DataContext is null || IsLeftOver(now)) RowFocus.Restore(Nav, mark);
             }, System.Windows.Threading.DispatcherPriority.Loaded);
         };
         DpiChanged += (_, e) => SetTitleBarIcon(e.NewDpi.DpiScaleX);
@@ -77,6 +78,7 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         ApplyTextScale();
         TextScale.Changed += ApplyTextScale;
         Closed += (_, _) => TextScale.Changed -= ApplyTextScale;
+        Closed += (_, _) => vm.WindowClosed();
         // Closing ends the process, and with it the threads of a change in progress: a batch, an undo, a winget run or
         // an app removal would stop halfway. The window stays open until the change has finished.
         Closing += async (_, e) =>
@@ -286,12 +288,18 @@ public partial class MainWindow : FluentWindow, IServiceProvider
     /// <summary>The row the details were opened from, for the focus to go back to when they close.</summary>
     private RowFocus.Mark? _detailsOpener;
 
+    /// <summary>The key of the row whose details are open; null: none.</summary>
+    private string? _detailsOf;
+
     /// <summary>
     /// Opened by keyboard, the details take the focus, so a screen reader reads them and Tab reaches their buttons;
     /// closed, the focus goes back to the row they belong to. With the mouse the focus stays where it was.
     /// </summary>
     private void MoveFocusWithDetails()
     {
+        // The rows were built again (a filter while somebody types, the end of a scan): the same details, nobody opened them.
+        if (_vm.SelectedItem?.Key == _detailsOf) return;
+        _detailsOf = _vm.SelectedItem?.Key;
         var byKeyboard = InputManager.Current.MostRecentInputDevice is KeyboardDevice;
         if (_vm.SelectedItem is null)
         {
@@ -698,15 +706,25 @@ public partial class MainWindow : FluentWindow, IServiceProvider
         // The pane header shows the title (the row's, with its subject); the page's own heading would repeat it.
         markdown = LeadingTitle().Replace(markdown, "", 1);
         Brush B(string key, Brush fallback) => TryFindResource(key) as Brush ?? fallback;
-        DetailsViewer.Show(MarkdownFlow.Render(markdown,
+        Brush[] brushes =
+        [
             B("TextFillColorPrimaryBrush", Brushes.White),
             B("TextFillColorSecondaryBrush", Brushes.Gray),
             B("SubtleFillColorSecondaryBrush", Brushes.DimGray),
             B("DividerStrokeColorDefaultBrush", Brushes.DimGray),
-            url => _vm.OpenLinkCommand.Execute(url),
             B("AccentTextFillColorPrimaryBrush", Brushes.DodgerBlue),
+        ];
+        // Most scans change nothing about it: what somebody marked in it and the link they are on stay.
+        if (same && _drawn is { } drawn && drawn.Markdown == markdown && drawn.Language == Loc.Instance.Language && drawn.Brushes.SequenceEqual(brushes)) return;
+        _drawn = (markdown, Loc.Instance.Language, brushes);
+        DetailsViewer.Show(MarkdownFlow.Render(markdown, brushes[0], brushes[1], brushes[2], brushes[3],
+            url => _vm.OpenLinkCommand.Execute(url),
+            brushes[4],
             new MarkdownFlow.PageTerms(TermCatalog.Current, Loc.Instance.Language, pageId)), same);
     }
+
+    /// <summary>The text the details show and what it was drawn with.</summary>
+    private (string Markdown, string Language, Brush[] Brushes)? _drawn;
 
     /// <summary>The whole explanation as text, with its title: to send it to somebody or to read it elsewhere.</summary>
     private void CopyDetails_Click(object sender, RoutedEventArgs e)

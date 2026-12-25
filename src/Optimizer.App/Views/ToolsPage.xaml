@@ -315,7 +315,7 @@
                                                               Visibility="{Binding Note, Converter={StaticResource NullToVisibility}}" />
                                             </StackPanel>
                                         </ui:CardControl.Header>
-                                        <ui:ToggleSwitch AutomationProperties.Name="{Binding Title}" IsChecked="{Binding SwitchState, Mode=TwoWay}" Style="{StaticResource SettingSwitch}" v:WhyOff.Admin="{l:Tr Banner_AdminToApply}" v:WhyOff.Text="{Binding Note}">
+                                        <ui:ToggleSwitch AutomationProperties.Name="{Binding Title}" IsChecked="{Binding SwitchState, Mode=TwoWay}" Style="{StaticResource SettingSwitch}" v:WhyOff.Admin="{l:Tr Banner_AdminToApply}">
                                             <ui:ToggleSwitch.IsEnabled>
                                                 <MultiBinding Converter="{StaticResource AllTrue}">
                                                     <Binding Path="CanToggle" />
@@ -362,7 +362,7 @@
                                 </WrapPanel>
                                 <ui:TextBlock Style="{StaticResource Caption}" Foreground="{DynamicResource SystemFillColorCautionBrush}" Text="{Binding Tools.PriorityNote}" Margin="0,12,0,0"
                                               Visibility="{Binding Tools.PriorityNote, Converter={StaticResource NullToVisibility}}" />
-                                <ui:Button Content="{l:Tr Prio_Add}" Icon="{ui:SymbolIcon Add20}" Appearance="Primary" Command="{Binding Tools.AddPriorityRuleCommand}" v:WhyOff.Text="{l:Tr Off_NoProgram}" HorizontalAlignment="Right" Margin="0,12,0,0" />
+                                <ui:Button Content="{l:Tr Prio_Add}" Icon="{ui:SymbolIcon Add20}" Appearance="Primary" Command="{Binding Tools.AddPriorityRuleCommand}" v:WhyOff.Text="{l:Tr Off_NoProgram}" v:WhyOff.When="{Binding Tools.CanAddPriorityRule, Converter={StaticResource InverseBool}}" HorizontalAlignment="Right" Margin="0,12,0,0" />
                             </StackPanel>
                         </ui:Card>
                         <!-- No rules yet: said in words, so an empty area does not look like a list that failed to load -->

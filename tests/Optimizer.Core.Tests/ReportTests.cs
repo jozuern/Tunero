@@ -452,6 +452,13 @@ public sealed partial class ReportTests
     [InlineData("\u201EAlbum \u201CAnna\u201D 2\u201C fehlt", "\u201E<name>\u201C fehlt")]
     [InlineData(@"the drive 'C:\' is full, it isn't yours", "the drive '<name>' is full, it isn't yours")]
     [InlineData("two lines of 'Anna's files'\r\nand 'James'", "two lines of '<name>'\r\nand '<name>'")]
+    // .NET names the server a connection failed to: a company's proxy goes, the servers Tunero asks itself say what did not work.
+    [InlineData("No such host is known. (proxy.firma.local:8080)", "No such host is known. (<address>)")]
+    [InlineData("Connection refused (nas-anna:3128)", "Connection refused (<address>)")]
+    [InlineData("Connection refused (10.0.0.5:8080)", "Connection refused (<address>)")]
+    [InlineData("No such host is known. (fe3.delivery.mp.microsoft.com:443)", "No such host is known. (fe3.delivery.mp.microsoft.com:443)")]
+    [InlineData("No such host is known. (api.github.com:443)", "No such host is known. (api.github.com:443)")]
+    [InlineData("No such host is known. (notgithub.com:443)", "No such host is known. (<address>)")]
     public void ANameWithAnApostropheGoesAsAWhole(string error, string expected) => Assert.Equal(expected, new ReportCleaner([]).CleanError(error));
 
     /// <summary>The same for a path in a text that is no error (the name of a file in a fact), where words in quotation marks stay.</summary>

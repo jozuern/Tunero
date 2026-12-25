@@ -415,6 +415,8 @@
   <data name="Off_PickFirst" xml:space="preserve"><value>Hake zuerst etwas in der Liste an.</value></data>
   <data name="Off_PickGame" xml:space="preserve"><value>Wähle zuerst ein Spiel aus.</value></data>
   <data name="Off_PickGameAndA" xml:space="preserve"><value>Wähle zuerst ein Spiel aus und nimm A auf.</value></data>
+  <data name="Off_CaptureA" xml:space="preserve"><value>Nimm zuerst A auf.</value></data>
+  <data name="Off_WaitRecording" xml:space="preserve"><value>Warte, bis die Aufnahme unter „{0}“ fertig ist.</value></data>
   <data name="Off_EmptyList" xml:space="preserve"><value>Die Liste ist leer.</value></data>
   <data name="Off_NoKeyTyped" xml:space="preserve"><value>Gib zuerst einen Schlüssel ein.</value></data>
   <data name="Off_NoKeySaved" xml:space="preserve"><value>Es ist kein Schlüssel gespeichert.</value></data>

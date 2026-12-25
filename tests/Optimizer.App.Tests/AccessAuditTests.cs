@@ -201,6 +201,11 @@ public sealed class AccessAuditTests
             capture.IsEnabled = false;
             WhyOff.SetText(capture, "Another reason.");
             Assert.Equal("Another reason.", capture.ToolTip);
+            // Off for something else than the reason: a game is chosen, and the recording runs.
+            WhyOff.SetWhen(capture, false);
+            Assert.Null(capture.ToolTip);
+            WhyOff.SetWhen(capture, true);
+            Assert.Equal("Another reason.", capture.ToolTip);
         });
 
     private static TextBlock Title(string text, int level)

@@ -77,6 +77,7 @@ public sealed partial class PlayCheckViewModel : ObservableObject
     {
         FillLengths();
         OnPropertyChanged(nameof(ButtonText));
+        OnPropertyChanged(nameof(StartOff));
         if (!_latestShown)
         {
             _latestShown = true;
@@ -111,9 +112,10 @@ public sealed partial class PlayCheckViewModel : ObservableObject
     /// <summary>The benchmark's game list is this card's too: another game brings its own last result.</summary>
     private void BenchmarkChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(BenchmarkViewModel.IsCapturing)) OnPropertyChanged(nameof(CanToggle));
-        if (e.PropertyName != nameof(BenchmarkViewModel.SelectedProcess)) return;
+        if (e.PropertyName is not (nameof(BenchmarkViewModel.IsCapturing) or nameof(BenchmarkViewModel.SelectedProcess))) return;
         OnPropertyChanged(nameof(CanToggle));
+        OnPropertyChanged(nameof(StartOff));
+        if (e.PropertyName != nameof(BenchmarkViewModel.SelectedProcess)) return;
         // Null is the moment the list is filled again, not a choice.
         if (_benchmark.SelectedProcess is not { } game || IsRecording || BenchmarkViewModel.SameProgram(game, _result?.Game) || _demo) return;
         Disarm();
@@ -188,6 +190,10 @@ public sealed partial class PlayCheckViewModel : ObservableObject
     public string ButtonText => Loc.Instance[IsRecording || IsArmed ? "Common_Stop" : "Play_Start"];
 
     public bool CanToggle => IsRecording || IsArmed || _benchmark is { SelectedProcess: not null, IsCapturing: false };
+
+    /// <summary>Why it is off: the benchmark below records, or no game is chosen.</summary>
+    public string? StartOff => CanToggle ? null
+        : _benchmark.IsCapturing ? Loc.Instance.Format("Off_WaitRecording", Loc.Instance["Bench_Title"]) : Loc.Instance["Off_PickGame"];
 
     /// <summary>Game, length and start hold still while a recording waits or runs.</summary>
     public bool CanChoose => !IsRecording && !IsArmed;
