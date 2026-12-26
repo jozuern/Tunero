@@ -21,6 +21,14 @@ internal static class TestFolders
         Assert.True(Directory.Exists(link), $"junction {link} was not created");
     }
 
+    /// <summary>A second name of a file, on the same drive (no admin rights needed either).</summary>
+    public static void HardLink(string link, string file)
+    {
+        using var mk = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /H \"{link}\" \"{file}\"") { CreateNoWindow = true, UseShellExecute = false })!;
+        mk.WaitForExit();
+        Assert.True(File.Exists(link), $"hard link {link} was not created");
+    }
+
     /// <summary>Deletes the folder: links are removed first without touching their targets, read-only flags are cleared.</summary>
     public static void Delete(string folder)
     {

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
@@ -264,8 +263,7 @@ public sealed class StartupFileMoveTests : IDisposable
         var other = Path.Combine(_root, "other.exe");
         File.WriteAllBytes(other, [1, 2, 3]);
         var file = Path.Combine(_startup, "Helper.exe");
-        using (var mk = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /H \"{file}\" \"{other}\"") { CreateNoWindow = true, UseShellExecute = false })!) mk.WaitForExit();
-        Assert.True(File.Exists(file));
+        TestFolders.HardLink(file, other);
         var rules = Rules(other);
         KeptFiles.Keep(file, KeptFolder, Guid.NewGuid().ToString("N"));
         Assert.Equal(rules, Rules(other));
