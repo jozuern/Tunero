@@ -428,7 +428,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
             foreach (var a in actions)
             {
                 apply.Add(new ScriptValue(a.Hive, a.Path, a.Name, a.Desired(ctx)));
-                if ((backup?.Entry(a.TargetKey)?.Original ?? a.Read(ctx)) is { } original) undo.Add(new ScriptValue(a.Hive, a.Path, a.Name, original, a.RemoveKeyOnUndo));
+                if ((backup?.Entry(a.TargetKey)?.Original ?? a.Read(ctx)) is { } original) undo.Add(new ScriptValue(a.Hive, a.Path, a.Name, original, KeyToRemove(a.Path, original, a.RemoveKeyOnUndo)));
                 else known = false;
             }
             return new TweakScripts(apply, known ? undo : null);

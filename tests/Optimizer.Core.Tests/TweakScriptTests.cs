@@ -70,6 +70,8 @@ public class TweakScriptTests
     public void UndoTakesAwayTheKeysThatCount()
     {
         using var fx = new EngineFixture();
+        // As in every Windows: the change creates only the two keys of each class.
+        fx.Registry.Open(Hive.User, @"Software\Classes\CLSID", writable: true, create: true)!.Dispose();
         var undo = Script(fx.Engine.ScriptValues(TweakCatalog.Current.Get("explorer.classicContextMenu")!)!.Undo);
         Assert.Contains(@"InprocServer32', $false) }", undo);
         Assert.Equal(4, undo.Split("DeleteSubKey").Length - 1); // two classes with a key and a subkey each

@@ -22,9 +22,12 @@ internal sealed class SandboxRegistry : IRegistryRoots, IDisposable
     {
         // As on a real PC: the Default profile is there only inside a hold.
         if (hive == Hive.DefaultUser && _holds == 0) throw new InvalidOperationException("The Default profile is opened outside a hold.");
-        var full = $@"{_root}\{hive switch { Hive.Machine => "HKLM", Hive.User => "HKU", Hive.SignInScreen => "HKUDOT", _ => "HKDEF" }}\{path}";
+        var full = $@"{PathOf(hive)}\{path}";
         return create ? Registry.CurrentUser.CreateSubKey(full, writable) : Registry.CurrentUser.OpenSubKey(full, writable);
     }
+
+    /// <summary>Where a hive of the sandbox is, below HKEY_CURRENT_USER.</summary>
+    public string PathOf(Hive hive) => $@"{_root}\{hive switch { Hive.Machine => "HKLM", Hive.User => "HKU", Hive.SignInScreen => "HKUDOT", _ => "HKDEF" }}";
 
     public string DisplayRoot(Hive hive) => hive switch { Hive.Machine => "HKLM", Hive.User => "HKU\\TEST", Hive.SignInScreen => @"HKU\.DEFAULT", _ => @"Default\NTUSER.DAT" };
 

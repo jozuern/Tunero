@@ -13,6 +13,7 @@ public partial class ArchitectureTests
     {
         ["BenchmarkHealthTests.cs"] = "cmd.exe starting ping to 127.0.0.1 (the output pipe, timeout and stop tests; a batch file and its marker in a temp folder)",
         ["ReleaseTests.cs"] = "pwsh.exe running a copy of scripts/new-update-key.ps1 in a temp folder, where it writes throwaway keys",
+        ["ScriptSetTests.cs"] = "reg.exe exporting the sandbox's own key into a temp folder, and powershell.exe parsing the scripts Tunero makes without running them",
         ["SelfUninstallTests.cs"] = "powershell.exe running the uninstall cleanup on temp folders and a Task Scheduler folder that does not exist",
         ["TestFolders.cs"] = "cmd.exe mklink /J creating a junction and mklink /H a hard link inside a temp folder",
         ["StorageViewModelTests.cs"] = "cmd.exe mklink /J creating a junction inside the test's temp folder (removed again without touching its target)",
