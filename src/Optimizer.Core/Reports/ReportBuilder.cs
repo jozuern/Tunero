@@ -279,7 +279,7 @@ public static partial class ReportBuilder
         }
 
         private string Areas(CleanupRecord record) => string.Join(", ", record.Areas.Select(a =>
-            a == OtherAreas.ComponentStore ? T("area.componentStore") : Labels.Current.Has(_lang, $"cleanup.{a}") ? Labels.Current.Get(_lang, $"cleanup.{a}") : T("area.other")).Distinct());
+            a == OtherAreas.ComponentStore ? T("area.componentStore") : Labels.Current.Has(_lang, OtherAreas.LabelKey(a)) ? Labels.Current.Get(_lang, OtherAreas.LabelKey(a)) : T("area.other")).Distinct());
 
         private ReportChange Removed(string package)
         {

@@ -916,7 +916,7 @@ public sealed partial class MainViewModel
             .. sample.Take(9).Select(t => new Optimizer.Core.History.ChangeRecord { Tweak = t.Id, Run = "a", Time = now.AddDays(-1) }),
             new Optimizer.Core.History.UndoRecord { Tweak = sample[0].Id, Run = "b", Time = now.AddHours(-2) },
             new Optimizer.Core.History.ChangeRecord { Tweak = sample[1].Id, Run = "c", Time = now.AddDays(-3), Result = Optimizer.Core.History.HistoryResult.Failed, Error = "Access is denied." },
-            new Optimizer.Core.History.CleanupRecord { Areas = ["windowsTemp", "thumbnails", Optimizer.Core.History.OtherAreas.ComponentStore], Bytes = 3_400_000_000, Run = "d", Time = now.AddDays(-3) },
+            new Optimizer.Core.History.CleanupRecord { Areas = ["cleanup.windowsTemp", "cleanup.thumbnails", Optimizer.Core.History.OtherAreas.ComponentStore], Bytes = 3_400_000_000, Run = "d", Time = now.AddDays(-3) },
             new Optimizer.Core.History.ReapplyRecord { Tweak = sample[2].Id, Run = "e", Source = Optimizer.Core.History.HistorySource.SignInTask, Time = now.AddDays(-9) },
             new Optimizer.Core.History.QuickFixRecord { Fix = "Dns", Run = "f", Time = now.AddDays(-12) },
             new Optimizer.Core.History.UpdatedRecord { From = "1.8.5", To = "2.0.0", Time = now.AddDays(-13) },

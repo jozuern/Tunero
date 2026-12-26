@@ -4,6 +4,7 @@ using Optimizer.App.Views;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Cleanup;
 using Optimizer.Core.History;
+using Optimizer.Core.Platform;
 using Optimizer.Core.Tests;
 using Wpf.Ui.Controls;
 
@@ -243,6 +244,9 @@ public sealed class CleanupSpaceTests : IDisposable
         // The history gets both areas.
         var entry = Assert.Single(_app.Services.History.Read().OfType<CleanupRecord>());
         Assert.Equal(["cleanup.windowsTemp", PreviousWindows.CategoryId], entry.Areas);
+        // And names them as the page does.
+        Assert.Equal(Loc.Instance.Format("Past_CleanedBytes", ByteSize.Format(26 * Gb), $"{page.Rows.Single(r => r.Category.Id == "cleanup.windowsTemp").Title}, {page.Rows.Single(r => r.Category.Id == PreviousWindows.CategoryId).Title}"),
+            HistoryText.Of(entry, Loc.Instance.Language));
     });
 
     /// <summary>When it stays, the result says so and where to go; what was not freed is not counted as freed.</summary>

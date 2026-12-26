@@ -600,7 +600,7 @@ public sealed class ChangesPageTests : IDisposable
         Loc.Instance.SetLanguage(lang);
         HistoryRecord[] records =
         [
-            new ChangeRecord { Tweak = Mouse }, new UndoRecord { Tweak = "gone.tweak" }, new ReapplyRecord { Tweak = Mouse }, new CleanupRecord { Areas = ["windowsTemp"], Bytes = 1 << 30 },
+            new ChangeRecord { Tweak = Mouse }, new UndoRecord { Tweak = "gone.tweak" }, new ReapplyRecord { Tweak = Mouse }, new CleanupRecord { Areas = ["cleanup.windowsTemp"], Bytes = 1 << 30 },
             new QuickFixRecord { Fix = "Dns" }, new UpdatedRecord { From = "1.0.0", To = "2.0.0" }, new ScanRecord { Profile = "gaming", Score = 90 },
         ];
         Assert.All(records, r =>
@@ -608,9 +608,20 @@ public sealed class ChangesPageTests : IDisposable
             var text = HistoryText.Of(r, lang);
             Assert.False(string.IsNullOrWhiteSpace(text));
             Assert.DoesNotContain("Past_", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("cleanup.", text, StringComparison.Ordinal);
             Assert.DoesNotContain("{", text, StringComparison.Ordinal);
         });
         Assert.All(History.Kinds.Select(k => k.Text).Concat(History.Periods.Select(p => p.Text)), t => Assert.DoesNotContain("Past_", t, StringComparison.Ordinal));
+    }
+
+    /// <summary>A removed app has the name the Remove apps page gives it; one the catalog does not know keeps its package name.</summary>
+    [Fact]
+    public void ARemovedAppHasItsName()
+    {
+        var known = Optimizer.Core.Catalog.CatalogData.Current.Appx.Apps.First(a => a.Matches("Microsoft.BingNews"));
+        Assert.NotEqual("Microsoft.BingNews", known.Label("en"));
+        Assert.Equal(T("Past_AppRemoved", known.Label("en")), HistoryText.Of(new AppRemovedRecord { Name = "Microsoft.BingNews" }, "en"));
+        Assert.Equal(T("Past_AppRemoved", "Contoso.App"), HistoryText.Of(new AppRemovedRecord { Name = "Contoso.App" }, "en"));
     }
 
     // The copy of the setup, and the keyboard.

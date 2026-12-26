@@ -1,4 +1,5 @@
 using System.Text;
+using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.History;
 using Optimizer.Core.Platform;
@@ -24,7 +25,7 @@ internal static class HistoryText
             UndoRecord u => t.Format(failed ? "Past_NotUndone" : "Past_Undone", ChangeRunner.TitleOf(u, lang)),
             ReapplyRecord r => t.Format(failed ? "Past_NotReapplied" : "Past_Reapplied", ChangeRunner.TitleOf(r, lang)),
             CleanupRecord c => c.Bytes is { } bytes ? t.Format("Past_CleanedBytes", ByteSize.Format(bytes), Areas(c, lang)) : t.Format("Past_Cleaned", Areas(c, lang)),
-            AppRemovedRecord a => t.Format("Past_AppRemoved", a.Name),
+            AppRemovedRecord a => t.Format("Past_AppRemoved", CatalogData.Current.Appx.Apps.FirstOrDefault(k => k.Matches(a.Name))?.Label(lang) ?? a.Name),
             ProgramUninstalledRecord p => t.Format("Past_Uninstalled", p.Name),
             QuickFixRecord q => t.Format(failed ? "Past_FixFailed" : "Past_Fixed", Fix(q.Fix)),
             UpdatedRecord u => t.Format("Past_Updated", u.From, u.To),
@@ -50,7 +51,7 @@ internal static class HistoryText
     public static string? Account(string? account, string? own) => account is null || own is null || account == own ? null : Loc.Instance["Past_OtherAccount"];
 
     private static string Areas(CleanupRecord record, string lang) => string.Join(", ", record.Areas.Select(a =>
-        a == OtherAreas.ComponentStore ? Loc.Instance["Cleanup_ComponentTitle"] : Labels.Current.Get(lang, $"cleanup.{a}")));
+        a == OtherAreas.ComponentStore ? Loc.Instance["Cleanup_ComponentTitle"] : Labels.Current.Get(lang, OtherAreas.LabelKey(a))));
 
     // A repair of another version: its id is better than a key.
     private static string Fix(string fix) => RepairTitle(fix, Loc.Instance.Language) ?? fix;

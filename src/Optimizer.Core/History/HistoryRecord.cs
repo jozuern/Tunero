@@ -132,6 +132,9 @@ public sealed record CleanupRecord : ActionRecord
 public static class OtherAreas
 {
     public const string ComponentStore = "componentStore", DeliveryOptimization = "deliveryOptimization";
+
+    /// <summary>The label of an area: a category's id is the key itself ("cleanup.recycleBin").</summary>
+    public static string LabelKey(string area) => area.StartsWith("cleanup.", StringComparison.Ordinal) ? area : $"cleanup.{area}";
 }
 
 /// <summary>A preinstalled app was removed; <see cref="Name"/> is its package name.</summary>

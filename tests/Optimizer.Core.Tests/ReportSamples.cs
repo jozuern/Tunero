@@ -42,7 +42,7 @@ internal static class ReportSamples
             [
                 new ChangeRecord { Time = At(1), App = "2.0.0", Tweak = "gpu.gameMode", Page = "gpu.gameMode" },
                 new UndoRecord { Time = At(2), App = "2.0.0", Tweak = "gpu.gameMode", Page = "gpu.gameMode" },
-                new CleanupRecord { Time = At(3), App = "2.0.0", Bytes = 3L << 30, Areas = ["windowsTemp", "shaderCaches"] },
+                new CleanupRecord { Time = At(3), App = "2.0.0", Bytes = 3L << 30, Areas = ["cleanup.windowsTemp", "cleanup.shaderCaches"] },
                 new AppRemovedRecord { Time = At(3), App = "2.0.0", Name = "Microsoft.BingNews" },
                 new ProgramUninstalledRecord { Time = At(4), App = "2.0.0", Name = "Some Program" },
                 new QuickFixRecord { Time = At(4), App = "2.0.0", Fix = "Explorer" },
