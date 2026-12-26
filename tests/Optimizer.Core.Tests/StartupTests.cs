@@ -528,6 +528,21 @@ public class StartupTests
     }
 
     /// <summary>
+    /// Windows links the 32-bit path of the program redirects to the 64-bit one (seen on 26H2): one redirect reads the same
+    /// under both and is listed once. Where the two differ, both are listed.
+    /// </summary>
+    [Fact]
+    public void ARedirectUnderBothPathsIsListedOnce()
+    {
+        using var fx = new EngineFixture();
+        var r = fx.Context.Registry;
+        foreach (var path in new[] { StartupScanner.Ifeo, StartupScanner.Ifeo32 }) RegistryValue.Write(r, Hive.Machine, $@"{path}\game.exe", "Debugger", "string", @"C:\other.exe");
+        RegistryValue.Write(r, Hive.Machine, $@"{StartupScanner.Ifeo}\tool.exe", "Debugger", "string", @"C:\one.exe");
+        RegistryValue.Write(r, Hive.Machine, $@"{StartupScanner.Ifeo32}\tool.exe", "Debugger", "string", @"C:\two.exe");
+        Assert.Equal(["ifeo:game.exe", "ifeo:tool.exe", "ifeo32:tool.exe"], new StartupScanner(r, fx.Tasks, null).ImageHijacks().Select(e => e.Key));
+    }
+
+    /// <summary>
     /// The exported list quotes cells with separators or quotes, keeps one line per entry, and never lets a spreadsheet
     /// read a command line as a formula.
     /// </summary>

@@ -173,6 +173,7 @@
 - **Keyboard:** after a confirmation, the focus is back on the switch you used. Before, it was nowhere, and Tab started at the top again.
 - **Buttons with a menu** (Share result, Copy, More) open with Enter, Space and a screen reader too, not only by mouse.
 - **Restart the graphics driver** no longer reports a failure on PCs that were used over Remote Desktop, and quick fixes that fail give the reason in one sentence.
+- **Startup** lists a program redirect (IFEO) once, not once for 32-bit and once for 64-bit programs.
 
 ## 1.8.5
 

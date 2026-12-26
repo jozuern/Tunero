@@ -651,16 +651,20 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
 
     public const string Ifeo32 = @"SOFTWARE\WOW6432Node\Microsoft\Windows NT\CurrentVersion\Image File Execution Options";
 
-    /// <summary>A Debugger value starts another program instead of the one named; 32-bit programs read the WOW6432Node copy.</summary>
+    /// <summary>
+    /// A Debugger value starts another program instead of the one named; 32-bit programs read it under WOW6432Node. Windows
+    /// links that path to the 64-bit one, so the same value under both is one redirect and is listed once.
+    /// </summary>
     public IEnumerable<StartupEntry> ImageHijacks()
     {
+        var seen = new HashSet<(string, string)>();
         foreach (var (path, prefix) in new[] { (Ifeo, "ifeo"), (Ifeo32, "ifeo32") })
         {
             using var key = Open(Hive.Machine, path);
             foreach (var exe in key?.GetSubKeyNames() ?? [])
             {
                 using var sub = key!.OpenSubKey(exe);
-                if (sub?.GetValue("Debugger")?.ToString() is not { Length: > 0 } debugger) continue;
+                if (sub?.GetValue("Debugger")?.ToString() is not { Length: > 0 } debugger || !seen.Add((exe.ToLowerInvariant(), debugger))) continue;
                 yield return new StartupEntry(StartupKind.ImageHijack, exe, debugger, CommandLine.ImagePath(debugger), $@"HKLM\{path}\{exe}", Hive.Machine, true, $"{prefix}:{exe}")
                 {
                     Target = $@"{path}\{exe}",
