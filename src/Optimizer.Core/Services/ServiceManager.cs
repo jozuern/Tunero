@@ -138,7 +138,8 @@ public static class ServiceManager
             var file = CommandLine.ImagePath(image, Platform.PathExpander.Machine.Expand);
             if (file is not null && Path.GetFileName(file).Equals("svchost.exe", StringComparison.OrdinalIgnoreCase))
                 file = CommandLine.FilePath(Platform.Reg.HklmUnexpanded($@"SYSTEM\CurrentControlSet\Services\{name}\Parameters", "ServiceDll"), Platform.PathExpander.Machine.Expand) ?? file;
-            rows.Add(new ServiceRow(name, s.Str("DisplayName"), NullIfEmpty(s.Str("Description")), services.GetStartType(name),
+            // WMI hands a name or description on as "@file,-id" when Windows cannot resolve it.
+            rows.Add(new ServiceRow(name, StartupScanner.ReadableName(s.Str("DisplayName"), file, name), NullIfEmpty(StartupScanner.ResolveIndirect(s.Str("Description"))), services.GetStartType(name),
                 string.Equals(s.Str("State"), "Running", StringComparison.OrdinalIgnoreCase), NullIfEmpty(image), file, catalog.Find(BaseName(name))));
         }
         var facts = new ServiceFacts(services.Configs(), rows.Where(r => r.Running).Select(r => r.Name), protectedServices);

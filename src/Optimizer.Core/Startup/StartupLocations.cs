@@ -89,7 +89,7 @@ public sealed partial class StartupScanner
                 using var c = key!.OpenSubKey(id);
                 if (c?.GetValue("StubPath", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames)?.ToString() is not { Length: > 0 } stub) continue;
                 if (c.GetValue("IsInstalled") is int installed && installed == 0) continue;
-                var name = c.GetValue("")?.ToString() is { Length: > 0 } n ? ResolveIndirect(n) ?? n : id;
+                var name = c.GetValue("")?.ToString() is { Length: > 0 } n && ResolveIndirect(n) is { } text ? text : id;
                 yield return new StartupEntry(StartupKind.ActiveSetup, name, stub, CommandLine.ImagePath(stub, _userExpand), $@"HKLM\{path}\{id}", Hive.Machine, null, $"activesetup:{path}:{id}");
             }
         }
@@ -167,7 +167,7 @@ public sealed partial class StartupScanner
                     _ => null,
                 };
                 if (dll is null || !seen.Add(dll)) continue;
-                var name = e!.GetValue("DisplayString")?.ToString() is { Length: > 0 } d ? ResolveIndirect(d) ?? d : Path.GetFileName(dll);
+                var name = e!.GetValue("DisplayString")?.ToString() is { Length: > 0 } d && ResolveIndirect(d) is { } text ? text : Path.GetFileName(dll);
                 // Catalog_Entries is the 32-bit catalog (loaded into 32-bit programs), Catalog_Entries64 the 64-bit one.
                 var wow64 = !catalog.EndsWith("64", StringComparison.Ordinal);
                 yield return new StartupEntry(StartupKind.WinsockProvider, name, dll, SystemFile(dll, wow64: wow64), $@"HKLM\{path}", Hive.Machine, null, $"winsock:{catalog}:{dll}");

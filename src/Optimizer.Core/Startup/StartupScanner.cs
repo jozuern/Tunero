@@ -532,7 +532,21 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
 
     private const string ServicesKey = @"SYSTEM\CurrentControlSet\Services";
 
+    /// <summary>A service whose key nobody but Windows may read is left out; the others are still listed.</summary>
     private static StartupEntry? Service(Microsoft.Win32.RegistryKey root, string name, bool everyStartType)
+    {
+        try
+        {
+            return ReadService(root, name, everyStartType);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            Logging.Log.Debug("startup", $"service {name} not read: {ex.Message}");
+            return null;
+        }
+    }
+
+    private static StartupEntry? ReadService(Microsoft.Win32.RegistryKey root, string name, bool everyStartType)
     {
         using var key = root.OpenSubKey(name);
         if (key?.GetValue("Start") is not int start || key.GetValue("Type") is not int type) return null;
@@ -553,7 +567,7 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
             using var p = key.OpenSubKey("Parameters");
             if (p?.GetValue("ServiceDll", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames)?.ToString() is { } dll) file = CommandLine.FilePath(dll, Platform.PathExpander.Machine.Expand);
         }
-        var display = ResolveIndirect(key.GetValue("DisplayName")?.ToString()) ?? name;
+        var display = ReadableName(key.GetValue("DisplayName")?.ToString(), file, name);
         return new StartupEntry(isDriver ? StartupKind.Driver : StartupKind.Service, display, image, file, $@"HKLM\{ServicesKey}\{name}", Hive.Machine,
             isDriver ? null : start == 2, $"{(isDriver ? "driver" : "service")}:{name}")
         {
@@ -703,7 +717,8 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
     /// <summary>
     /// "@%SystemRoot%\system32\x.dll,-101" display names resolved through SHLoadIndirectString. A driver package writes
     /// "@oem19.inf,%ServiceDisplayName%;Intel(R) ... Service", which that function cannot read: the text after the ';'
-    /// is the name the service manager shows.
+    /// is the name the service manager shows. Null when nothing gives a text (a file without that resource, as some of
+    /// Windows' own drivers name one): the caller has a better name than the reference itself.
     /// </summary>
     public static unsafe string? ResolveIndirect(string? value)
     {
@@ -712,7 +727,40 @@ public sealed partial class StartupScanner(IRegistryRoots registry, ITaskSchedul
         var buffer = stackalloc char[size];
         // On success the text ends with a zero inside the buffer.
         if (SHLoadIndirectString(value, buffer, size, IntPtr.Zero) == 0 && new string(buffer) is { Length: > 0 } resolved && !resolved.StartsWith('@')) return resolved;
-        return InfFallback(value) ?? value;
+        return InfFallback(value) ?? TextBeside(value);
+    }
+
+    /// <summary>The text that can stand after a resource reference, "@todo.dll,-100;Microsoft IPv6 Protocol Driver"; null without one.</summary>
+    private static string? TextBeside(string value)
+    {
+        var parts = value.Split(';', 2);
+        return parts.Length == 2 && parts[1].Trim() is { Length: > 0 } text && parts[0].LastIndexOf(',') is >= 0 and var comma
+               && int.TryParse(parts[0].AsSpan(comma + 1), out _) ? text : null;
+    }
+
+    /// <summary>
+    /// The name of a service or driver for people: its display name, for one that cannot be resolved what its file says
+    /// it is, and at last the service's own name.
+    /// </summary>
+    public static string ReadableName(string? displayName, string? file, string name)
+    {
+        if (string.IsNullOrWhiteSpace(displayName)) return name;
+        if (ResolveIndirect(displayName) is { Length: > 0 } text) return text;
+        // The process that hosts a service says nothing about it.
+        return file is not null && Path.GetFileName(file).Equals("svchost.exe", StringComparison.OrdinalIgnoreCase) ? name : FileDescription(file) ?? name;
+    }
+
+    /// <summary>What a program or driver says it is in its version information; null without one or when it cannot be read.</summary>
+    public static string? FileDescription(string? path)
+    {
+        try
+        {
+            return File.Exists(path) && System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription?.Trim() is { Length: > 0 } text ? text : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
     }
 
     /// <summary>The fallback text of "@file.inf,%key%;text"; null for any other form.</summary>

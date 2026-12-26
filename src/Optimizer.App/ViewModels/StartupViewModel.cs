@@ -151,18 +151,8 @@ public sealed partial class StartupRow : SwitchRow
     }
 
     /// <summary>The file's description for <see cref="FriendlierName"/>, for a Run key value or a Startup folder entry only (read in the background).</summary>
-    internal static string? FileDescription(StartupEntry e)
-    {
-        if (e.Kind is not (StartupKind.RunKey or StartupKind.StartupFolder) || e.ImagePath is not { } path) return null;
-        try
-        {
-            return File.Exists(path) ? System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription : null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            return null;
-        }
-    }
+    internal static string? FileDescription(StartupEntry e) =>
+        e.Kind is StartupKind.RunKey or StartupKind.StartupFolder ? StartupScanner.FileDescription(e.ImagePath) : null;
 
     private static string SignInTaskText(StartupEntry e) => Loc.Instance[e.AtBootOnly ? "Startup_PlainTaskAtBoot" : "Startup_PlainTask"];
 

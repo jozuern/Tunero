@@ -1,3 +1,5 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Catalog;
 using Optimizer.Core.Services;
@@ -149,6 +151,68 @@ public sealed class StartupPathTests
         var windowsText = StartupScanner.ResolveIndirect(@"@%SystemRoot%\system32\shell32.dll,-8964");
         Assert.False(string.IsNullOrWhiteSpace(windowsText));
         Assert.False(windowsText!.StartsWith('@'));
+        Assert.Equal("Microsoft IPv6 Protocol Driver", StartupScanner.ResolveIndirect("@pco-no-such-file.dll,-100;Microsoft IPv6 Protocol Driver"));
+        Assert.Null(StartupScanner.ResolveIndirect(@"@%SystemRoot%\system32\drivers\pco-no-such-driver.sys,-200"));
+    }
+
+    /// <summary>
+    /// UCPD.sys and other drivers of Windows name a text their file does not have: the Startup page then says what the file
+    /// is, or the service's name, never "@%SystemRoot%\...,-200".
+    /// </summary>
+    [Fact]
+    public void AnUnresolvableServiceNameGivesTheFilesDescription()
+    {
+        const string raw = @"@%SystemRoot%\system32\drivers\pco-no-such-driver.sys,-200";
+        var file = typeof(StartupPathTests).Assembly.Location;
+        var described = StartupScanner.FileDescription(file);
+        Assert.False(string.IsNullOrEmpty(described));
+
+        using var fx = new EngineFixture();
+        void Driver(string name, string? display, string image)
+        {
+            var key = $@"SYSTEM\CurrentControlSet\Services\{name}";
+            RegistryValue.Write(fx.Registry, Hive.Machine, key, "Start", "dword", "1");
+            RegistryValue.Write(fx.Registry, Hive.Machine, key, "Type", "dword", "2");
+            RegistryValue.Write(fx.Registry, Hive.Machine, key, "ImagePath", "expandString", image);
+            if (display is not null) RegistryValue.Write(fx.Registry, Hive.Machine, key, "DisplayName", "string", display);
+        }
+        Driver("Described", raw, file);
+        Driver("NoFile", raw, @"system32\drivers\pco-no-such-driver.sys");
+        Driver("Named", "A driver", file);
+        Driver("Unnamed", null, file);
+        var names = new StartupScanner(fx.Registry, fx.Tasks, null).ServicesAndDrivers().ToDictionary(e => e.Target!, e => e.Name);
+        Assert.Equal((described, "NoFile", "A driver", "Unnamed"), (names["Described"], names["NoFile"], names["Named"], names["Unnamed"]));
+        // A service hosted by svchost.exe is not the "Host Process for Windows Services".
+        Assert.Equal("WaaSMedicSvc", StartupScanner.ReadableName("@pco-no-such-file.dll,-100", Path.Combine(Environment.SystemDirectory, "svchost.exe"), "WaaSMedicSvc"));
+    }
+
+    /// <summary>Windows locks the keys of a few services even against administrators: the list goes on without them.</summary>
+    [Fact]
+    public void AServiceKeyThatCannotBeReadHidesNoOther()
+    {
+        const string services = @"SYSTEM\CurrentControlSet\Services";
+        using var fx = new EngineFixture();
+        foreach (var name in new[] { "Locked", "Open" })
+        {
+            RegistryValue.Write(fx.Registry, Hive.Machine, $@"{services}\{name}", "Start", "dword", "1");
+            RegistryValue.Write(fx.Registry, Hive.Machine, $@"{services}\{name}", "Type", "dword", "1");
+            RegistryValue.Write(fx.Registry, Hive.Machine, $@"{services}\{name}", "ImagePath", "expandString", @"system32\drivers\pco-no-such-driver.sys");
+        }
+        using var root = fx.Registry.Open(Hive.Machine, services, writable: true)!;
+        using var locked = root.OpenSubKey("Locked", Microsoft.Win32.RegistryKeyPermissionCheck.ReadWriteSubTree, RegistryRights.ReadPermissions | RegistryRights.ChangePermissions)!;
+        var security = locked.GetAccessControl();
+        var denied = new RegistryAccessRule(WindowsIdentity.GetCurrent().User!, RegistryRights.QueryValues, AccessControlType.Deny);
+        security.AddAccessRule(denied);
+        locked.SetAccessControl(security);
+        try
+        {
+            Assert.Equal(["Open"], new StartupScanner(fx.Registry, fx.Tasks, null).ServicesAndDrivers().Select(e => e.Target));
+        }
+        finally
+        {
+            security.RemoveAccessRule(denied);
+            locked.SetAccessControl(security);
+        }
     }
 
     [Theory]

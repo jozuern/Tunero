@@ -290,7 +290,9 @@ public class ServiceProtectionTests
         Assert.NotEmpty(dhcp.DependsOn!);
 
         var rows = ServiceManager.List(services, CatalogData.Current.Services);
-        Assert.All(rows, r => Assert.False(r.DisplayName.StartsWith('@'), r.DisplayName));
+        Assert.All(rows, r => Assert.False(r.DisplayName.StartsWith('@') || r.Description?.StartsWith('@') == true, $"{r.DisplayName}: {r.Description}"));
+        var drivers = new Startup.StartupScanner(new Platform.SystemRegistryRoots(null), new Platform.SystemTaskScheduler(), null).ServicesAndDrivers().ToList();
+        Assert.All(drivers, d => Assert.False(d.Name.StartsWith('@'), d.Name));
         Assert.All(rows.Where(r => Protected.Find(r.Name) is not null), r => Assert.Empty(r.Choices(allowRisky: true)));
         Assert.NotEmpty(rows.Single(r => r.Name.Equals("Http", StringComparison.OrdinalIgnoreCase) || r.Name.Equals("RpcSs", StringComparison.OrdinalIgnoreCase)).Dependents);
         // Per-user services lose the number of this sign-in in their name.
