@@ -20,8 +20,8 @@ public static class MftTreeBuilder
     private const int RootRecord = 5;
     /// <summary>Records 0 to 15 are NTFS metadata files and 16 to 23 are reserved; user files start at 24.</summary>
     private const int FirstUserRecord = 24;
-    private const uint AttrSystem = 0x4, AttrReparse = 0x400, AttrOffline = 0x1000, AttrRecallOnOpen = 0x40000,
-        AttrRecallOnDataAccess = 0x400000;
+    /// <summary>Not FILE_ATTRIBUTE_RECALL_ON_OPEN: a record uses its bit, 0x40000, for "has extended attributes", as most files of Windows and Store apps do.</summary>
+    private const uint AttrSystem = 0x4, AttrReparse = 0x400, AttrOffline = 0x1000, AttrRecallOnDataAccess = 0x400000;
 
     /// <summary>The tree of records parsed one by one (the tests and the fixture).</summary>
     public static DiskTree Build(IReadOnlyList<MftRecord> records, string rootPath, TimeSpan elapsed) =>
@@ -83,7 +83,7 @@ public static class MftTreeBuilder
                 var a = t.Attributes[c];
                 var entry = EntryFlags.None;
                 if ((a & AttrSystem) != 0) entry |= EntryFlags.System;
-                if ((a & (AttrOffline | AttrRecallOnOpen | AttrRecallOnDataAccess)) != 0) entry |= EntryFlags.CloudOnly;
+                if ((a & (AttrOffline | AttrRecallOnDataAccess)) != 0) entry |= EntryFlags.CloudOnly;
                 // As ReparseTags.Flags from the tag bits the table kept: a link, or another reparse point (a cloud one,
                 // or one whose tag was not read).
                 if ((a & AttrReparse) != 0)

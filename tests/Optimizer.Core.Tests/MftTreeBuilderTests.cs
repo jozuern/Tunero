@@ -367,6 +367,27 @@ public class MftTreeBuilderTests
     }
 
     /// <summary>
+    /// A file record uses bit 0x40000 for "has extended attributes", which most files of Windows and of Store apps have; as
+    /// FILE_ATTRIBUTE_RECALL_ON_OPEN it exists only in a folder listing. Such a file is on this PC: shell32.dll as Windows
+    /// 11 26H2 stores it, compressed by Windows, a plain one, and a OneDrive file that was downloaded.
+    /// </summary>
+    [Fact]
+    public void AFileWithExtendedAttributesIsNotOnlineOnly()
+    {
+        const uint wof = 0x8000_0017, cloud = 0x9000_601A;
+        var t = MftTreeBuilder.Build([
+            Root(),
+            Rec(40, 5, "shell32.dll", size: 8_306_176, attributes: 0x0004_0620, reparseTag: wof),
+            Rec(41, 5, "app.exe", size: 1000, attributes: 0x0004_0020),
+            Rec(42, 5, "downloaded.docx", size: 20, attributes: 0x0004_0420, reparseTag: cloud),
+        ], @"X:\", TimeSpan.Zero);
+
+        Assert.Equal(8_307_196, t.Size(t.Root));
+        Assert.Equal(3, t.Files(t.Root));
+        Assert.Equal((0, 0), (t.CloudOnlyBytes, t.CloudOnlyFiles));
+    }
+
+    /// <summary>
     /// Cloud folders are entered and flagged as cloud reparse points (the page refuses what lies in them); links are
     /// listed, flagged and not entered, files as well as folders; other reparse points are flagged but not as cloud.
     /// </summary>
