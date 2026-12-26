@@ -5,12 +5,12 @@ using Optimizer.Core.Tests;
 
 namespace Optimizer.App.Tests;
 
-/// <summary>A new window is painted once more after its first frame, which WPF sometimes loses.</summary>
+/// <summary>A new window is painted again after its first frame, which WPF sometimes loses, and then rests.</summary>
 [Collection(nameof(RealWindowCollection))]
 public sealed class FirstFrameTests(RealWindow real)
 {
     [Fact]
-    public void AWindowIsPaintedAgainAfterItsFirstFrame()
+    public void AWindowIsPaintedAgainAfterItsFirstFrameAndLater()
     {
         FirstFrame.Register();
         using var fixture = new WindowFixture();
@@ -29,8 +29,11 @@ public sealed class FirstFrameTests(RealWindow real)
             dialog.Show();
             await RealWindow.Until(() => rendered, "the first frame");
             await RealWindow.Settle();
+            var atOnce = paints;
+            await RealWindow.Until(() => paints >= 3, "the later paints");
+            await Task.Delay(400);
             dialog.Close();
+            Assert.Equal((1, 3), (atOnce, paints));
         });
-        Assert.Equal(1, paints);
     }
 }
