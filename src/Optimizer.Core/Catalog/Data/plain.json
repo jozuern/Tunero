@@ -214,7 +214,7 @@
 
   // 08-expert.json
   "security.vbsOff": {
-    "title": { "en": "Turn off a protection of Windows for more speed", "de": "Einen Schutz von Windows für mehr Tempo ausschalten" },
+    "title": { "en": "Give up a protection of Windows for a little more speed", "de": "Für etwas mehr Tempo auf einen Schutz verzichten" },
     "notice": { "en": "Some games gain a few percent. Malware has it easier, and some online games may refuse to start.", "de": "Manche Spiele gewinnen ein paar Prozent. Schadsoftware hat es leichter, und einige Online-Spiele starten vielleicht nicht." }
   },
 
@@ -1054,7 +1054,7 @@
     "notice": { "en": "No new promoted apps arrive by themselves. Apps that are already there stay.", "de": "Beworbene Apps kommen nicht mehr von selbst dazu. Was schon da ist, bleibt." }
   },
   "explorer.homeGalleryHidden": {
-    "title": { "en": "Remove Home and Gallery from File Explorer", "de": "„Start“ und „Galerie“ aus dem Datei-Explorer entfernen" },
+    "title": { "en": "Remove Home and Gallery from File Explorer", "de": "„Start“ und „Katalog“ aus dem Datei-Explorer entfernen" },
     "notice": { "en": "The list on the left gets shorter. Your files and photos are still in their folders.", "de": "Die Liste links wird kürzer. Deine Dateien und Fotos bleiben in ihren Ordnern." }
   },
   "explorer.thisPcFolders": {
