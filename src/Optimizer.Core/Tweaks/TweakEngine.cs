@@ -1206,9 +1206,7 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
                 // Not for a change that takes effect after a restart while the restart is pending (the running value is
                 // still the old one), nor for backups of version 0.4.0 and older, which stored that old value as applied.
                 var waitsForRestart = a.TakesEffectAfterRestart && (pending || entry.Applied?.SameAs(entry.Original) == true);
-                // Another number inside the range is still this change, whoever set it: the first original comes back.
-                var ownNumber = current.GetValueOrDefault(entry.TargetKey) is { } asked && t.Value?.TargetOf(asked) is not null && SafeState(asked) == ActionState.Applied;
-                var outcome = a.RestoreIfUnchanged(ctx, entry.Original, waitsForRestart || ownNumber ? null : entry.Applied);
+                var outcome = a.RestoreIfUnchanged(ctx, entry.Original, waitsForRestart || IsStillThisNumber(t, current.GetValueOrDefault(entry.TargetKey)) ? null : entry.Applied);
                 if (outcome == RestoreOutcome.ChangedSince)
                 {
                     skipped.Add(entry.Description);
@@ -1244,6 +1242,30 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
         // Restored values that take effect after a restart: shown as "off after restart" until then.
         if (restartBound.Count > 0) SaveAfterChange(() => store.SavePendingUndo(new PendingUndo { TweakId = t.Id, Entries = restartBound, UntilBoot = waitsForBoot, InEffect = waitsForBoot && !pending }), t.Id);
         return new RevertResult(errors.Count == 0, skipped, errors) { Restart = restartBound.Count > 0, SignOut = t.SignOut && skipped.Count < backup.Entries.Count };
+    }
+
+    /// <summary>
+    /// Another number inside the range is still this change, whoever set it: an undo brings the first original back. Not a
+    /// policy on a managed PC: there a number this app did not write is the organization's, and stays like any other value
+    /// changed since (<see cref="HoldsForeignPolicy"/>).
+    /// </summary>
+    /// <param name="action">The action of <paramref name="t"/> for the value; null when it has none any more.</param>
+    private bool IsStillThisNumber(TweakDefinition t, TweakAction? action) =>
+        action is not null && t.Value?.TargetOf(action) is not null && SafeState(action) == ActionState.Applied
+        && !(action is RegistryAction r && IsPolicyPath(r.Path) && MayBeManaged());
+
+    /// <summary>When it cannot be read, the PC counts as managed: a policy too many can still be removed by hand.</summary>
+    private bool MayBeManaged()
+    {
+        try
+        {
+            return ctx.IsManaged();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("engine", $"could not read whether this PC is managed: {ex.Message}");
+            return true;
+        }
     }
 
     /// <summary>

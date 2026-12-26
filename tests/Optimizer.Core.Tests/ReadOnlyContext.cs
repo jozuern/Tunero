@@ -37,6 +37,7 @@ internal static class ReadOnlyContext
             PowerSettings = real.PowerSettings,
             SystemParameters = real.SystemParameters is { } parameters ? new SystemParameters(parameters) : null,
             ExportFolder = Path.GetTempPath(),
+            IsManaged = real.IsManaged,
             Notify = _ => throw Refused("notify"),
         };
     }

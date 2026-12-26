@@ -831,6 +831,7 @@ public static class SystemNotify
             PowerSettings = new Power.WindowsPowerSettings(),
             Notify = what => Handle(registry, what),
             ExportFolder = exportFolder,
+            IsManaged = () => ManagedDeviceInfo.Read().IsManaged,
             NetworkInterfaceIdsSource = networkInterfaceIds,
             Ipv6InterfaceIdsSource = ipv6InterfaceIds,
         };

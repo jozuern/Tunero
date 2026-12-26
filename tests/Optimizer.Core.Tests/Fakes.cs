@@ -534,6 +534,9 @@ internal sealed class EngineFixture : IDisposable
     /// <summary>Programs a task of the app may not start elevated (a folder users can change, a file that is gone).</summary>
     public HashSet<string> UntrustedPrograms { get; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>An organization manages this PC (<see cref="ActionContext.IsManaged"/>).</summary>
+    public bool Managed { get; set; }
+
     public ActionContext Context { get; }
     public BackupStore Store { get; }
     public Tweaks.TweakEngine Engine { get; }
@@ -559,7 +562,7 @@ internal sealed class EngineFixture : IDisposable
     /// of connected adapters where one is given: every other member (system parameters, the elevated-start check, the
     /// export folder) stays the fixture's, so an engine on it differs from <see cref="Engine"/> only in what the test swaps.
     /// </summary>
-    public ActionContext ContextWith(IServiceManager? services = null, IPowerManager? power = null, IReadOnlyList<string>? nics = null) => new()
+    public ActionContext ContextWith(IServiceManager? services = null, IPowerManager? power = null, IReadOnlyList<string>? nics = null, Func<bool>? managed = null) => new()
     {
         Registry = Registry,
         Services = services ?? Services,
@@ -580,6 +583,7 @@ internal sealed class EngineFixture : IDisposable
         NetworkInterfaceIds = nics ?? _nics,
         Ipv6InterfaceIdsSource = () => Ipv6Nics,
         MayStartElevated = program => !UntrustedPrograms.Contains(program),
+        IsManaged = managed ?? (() => Managed),
     };
 
     public void Dispose()

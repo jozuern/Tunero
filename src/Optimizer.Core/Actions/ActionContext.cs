@@ -295,6 +295,12 @@ public sealed class ActionContext
     /// </summary>
     public Func<string, bool> MayStartElevated { get; init; } = Platform.TrustedPath.IsAdminOnlyBelowSharedFolders;
 
+    /// <summary>
+    /// An organization manages this PC (<see cref="Platform.ManagedDeviceInfo"/>). Asked at an undo, which needs no scan and so
+    /// has no <see cref="Tweaks.Facts"/>.
+    /// </summary>
+    public required Func<bool> IsManaged { get; init; }
+
     /// <summary>Interface GUIDs ("{...}") of active Ethernet/Wi-Fi adapters, for per-interface TCP values ("{nic}" in paths).</summary>
     public IReadOnlyList<string> NetworkInterfaceIds { get; init; } = [];
 

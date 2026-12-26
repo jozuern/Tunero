@@ -257,6 +257,81 @@ public sealed class TweakValueTests : IDisposable
         Assert.Equal("5", PolicyValue("DeferQualityUpdatesPeriodInDays"));
     }
 
+    public static TheoryData<string> PoliciesWithValue() =>
+        [.. Catalog.Tweaks.Where(t => t.Value is { } v && t.Actions.OfType<RegistryAction>().Any(a => v.TargetOf(a) is not null && a.Path.Contains(@"\Policies\"))).Select(t => t.Id)];
+
+    /// <summary>
+    /// The organization changes the number after Tunero wrote one: it is the organization's from then on, as every other policy
+    /// is, and the undo leaves it. On a PC of its own the same undo is complete.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(PoliciesWithValue))]
+    public async Task UndoLeavesTheNumberTheOrganizationSetSince(string id)
+    {
+        var t = Get(id);
+        var facts = CatalogRoundTripTests.FactsFor(t);
+        foreach (var managed in new[] { true, false })
+        {
+            _fx.Managed = managed;
+            Assert.Equal(ApplyOutcome.Applied, (await _fx.Engine.ApplyAsync(t, facts, Options with { ExpertMode = true })).Outcome);
+            var numbers = t.WithValue(t.RecommendedValue == t.Value!.Max ? t.Value.Min : t.Value.Max).Actions.Where(a => t.Value.TargetOf(a) is not null).ToList();
+            foreach (var a in numbers) a.Apply(_fx.Context);
+
+            var undone = _fx.Engine.Revert(t);
+            Assert.True(undone.Success);
+            Assert.Equal(managed ? numbers.Count : 0, undone.AlreadyRevertedByWindows.Count);
+            Assert.All(numbers, a => Assert.Equal(managed ? ActionState.Applied : ActionState.NotApplied, a.State(_fx.Context)));
+            Assert.Null(_fx.Store.Get(id));
+            foreach (var a in numbers) a.Restore(_fx.Context, new StoredValue(false, null, null));
+        }
+    }
+
+    [Fact]
+    public async Task OnAManagedPcTunerosOwnNumberIsUndone()
+    {
+        _fx.Managed = true;
+        await Apply(Updates, 14);
+        await Apply(Updates, 21);
+        var undone = _fx.Engine.Revert(Get(Updates));
+        Assert.True(undone.Success);
+        Assert.Empty(undone.AlreadyRevertedByWindows);
+        Assert.Null(PolicyValue("DeferQualityUpdatesPeriodInDays"));
+    }
+
+    /// <summary>A number that is no policy is nobody's rule, also on a managed PC.</summary>
+    [Fact]
+    public async Task OnAManagedPcANumberOutsideThePoliciesIsUndoneAsAlways()
+    {
+        _fx.Managed = true;
+        await Apply(Menu, 200);
+        MenuDelay = 150;
+        Assert.Empty(_fx.Engine.Revert(Get(Menu)).AlreadyRevertedByWindows);
+        Assert.Equal(400u, MenuDelay);
+    }
+
+    /// <summary>Whether the PC is managed could not be read: the number may be the organization's, so it stays.</summary>
+    [Fact]
+    public async Task WithoutAnAnswerWhetherThePcIsManagedTheNumberStays()
+    {
+        await Apply(Updates, 14);
+        SetPolicy("DeferQualityUpdatesPeriodInDays", 21);
+        var unread = new TweakEngine(_fx.ContextWith(managed: () => throw new UnauthorizedAccessException()), _fx.Store, _fx.RestorePoints, "test", 26300);
+        Assert.Single(unread.Revert(Get(Updates)).AlreadyRevertedByWindows);
+        Assert.Equal("21", PolicyValue("DeferQualityUpdatesPeriodInDays"));
+    }
+
+    [Fact]
+    public async Task TheSearchForACauseLeavesTheNumberTheOrganizationSetSince()
+    {
+        _fx.Managed = true;
+        await Apply(Updates, 14);
+        SetPolicy("DeferQualityUpdatesPeriodInDays", 21);
+        var paused = _fx.Engine.Snapshot(_fx.Store.Get(Updates)!, Get(Updates), out _)!;
+        Assert.DoesNotContain(paused.Entries, e => e.TargetKey.Contains("PeriodInDays", StringComparison.OrdinalIgnoreCase));
+        Assert.Null(_fx.Engine.Switch(paused, on: false));
+        Assert.Equal("21", PolicyValue("DeferQualityUpdatesPeriodInDays"));
+    }
+
     [Fact]
     public async Task TheSearchForACauseTurnsTheNumberOffAndOnAgain()
     {
