@@ -1,7 +1,7 @@
 # Erzwungene Plattformuhr entfernen (useplatformclock)
 
 ## Zusammenfassung
-Experte, Startkonfiguration: entfernt useplatformclock, eine Debug-Option aus älteren Anleitungen. Sie erzwingt einen langsameren Zeitgeber. Ohne sie wählt Windows den Zeitgeber wieder selbst.
+Riskant, Startkonfiguration: entfernt useplatformclock, eine Debug-Option aus älteren Anleitungen. Sie erzwingt einen langsameren Zeitgeber. Ohne sie wählt Windows den Zeitgeber wieder selbst.
 
 ## So funktioniert es
 Die Startoption useplatformclock zwingt Windows, die Plattformuhr als Leistungszähler zu nutzen. Laut Microsoft ist sie nur zur Fehlersuche gedacht [1]. Die Plattformuhr ist der HPET oder der ACPI-PM-Timer. Normalerweise nutzt Windows den Zeitstempelzähler der CPU (TSC), wenn er geeignet ist [2]. Die App löscht die Option, nachdem sie die Startkonfiguration exportiert hat.

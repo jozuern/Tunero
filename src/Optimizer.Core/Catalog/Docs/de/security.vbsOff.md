@@ -1,7 +1,7 @@
 # Virtualisierungsbasierte Sicherheit und Speicherintegrität aus
 
 ## Zusammenfassung
-Experte, auf Kosten der Sicherheit: VBS und Speicherintegrität (HVCI) aus. Gemessen 6 % im Schnitt, 8 % bei 1-%-Lows in CPU-lastigen Spielen, mehr ohne MBEC/GMET. Manche Anti-Cheats verlangen sie.
+Riskant, auf Kosten der Sicherheit: VBS und Speicherintegrität (HVCI) aus. Gemessen 6 % im Schnitt, 8 % bei 1-%-Lows in CPU-lastigen Spielen, mehr ohne MBEC/GMET. Manche Anti-Cheats verlangen sie.
 
 ## So funktioniert es
 VBS nutzt den Windows-Hypervisor, um Teile von Windows in einer abgeschotteten Umgebung auszuführen. Die Speicherintegrität prüft dort den Kernel-Code, bevor er läuft [1]. Tunero setzt EnableVirtualizationBasedSecurity = 0 unter DeviceGuard und Enabled = 0 unter Scenarios\HypervisorEnforcedCodeIntegrity. Mit diesem Wert schaltet auch Microsoft die Speicherintegrität ab [1]. Das greift nach einem Neustart. VBS bleibt an, wenn eine Gruppenrichtlinie oder Intune es einschaltet, wenn es mit UEFI-Sperre aktiviert wurde [1] oder wenn Credential Guard läuft. Credential Guard schaltet Windows seit 22H2 auf Enterprise- und Education-PCs in einer Domäne standardmäßig ein [2].

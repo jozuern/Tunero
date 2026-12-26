@@ -1,4 +1,4 @@
-# Interrupt-Moderation aus (Experte)
+# Interrupt-Moderation aus
 
 ## Zusammenfassung
 Der LAN-Adapter meldet jedes Paket sofort, statt Pakete zu bündeln. Spart Mikrosekunden im PC, kostet CPU-Zeit. Umstritten.

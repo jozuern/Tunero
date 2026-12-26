@@ -110,7 +110,7 @@
                                 </ui:Button.Icon>
                             </ui:Button>
                         </StackPanel>
-                        <!-- One row: the counts, the profile, and how many Expert changes the list hides in quiet text with the
+                        <!-- One row: the counts, the profile, and how many risky changes the list hides in quiet text with the
                              way there as a short link, so the risky path does not weigh as much as the profile link. It wraps
                              between its parts. -->
                         <WrapPanel x:Name="ListInfo" VerticalAlignment="Center" SizeChanged="ListRow_SizeChanged">

@@ -386,7 +386,7 @@
                 </DockPanel>
             </ui:Card>
 
-            <!-- Expert: changes that need knowing what they do -->
+            <!-- Risky options: changes that need knowing what they do -->
             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Media_ExpertTitle}" />
             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Media_ExpertText}" Margin="0,0,0,8" />
             <ui:CardExpander Padding="{StaticResource CardPadding}" ContentPadding="16" Margin="{StaticResource CardRowMargin}" HorizontalContentAlignment="Stretch" IsExpanded="{Binding InstallMedia.ExpandOptions, Mode=OneWay}" IsEnabled="{Binding InstallMedia.CanEdit}"

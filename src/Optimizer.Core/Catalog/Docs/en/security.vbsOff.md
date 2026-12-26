@@ -1,7 +1,7 @@
 # Virtualization-based security and memory integrity off
 
 ## Summary
-Expert, security trade-off: turns off VBS and memory integrity (HVCI). Measured 6 % average and 8 % in 1 % lows in CPU-bound games, more without MBEC/GMET. Some anti-cheats require it.
+Risky, security trade-off: turns off VBS and memory integrity (HVCI). Measured 6 % average and 8 % in 1 % lows in CPU-bound games, more without MBEC/GMET. Some anti-cheats require it.
 
 ## How it works
 VBS uses the Windows hypervisor to run parts of Windows in an isolated environment; memory integrity runs the kernel's code integrity checks inside it [1]. The app sets EnableVirtualizationBasedSecurity = 0 under DeviceGuard and Enabled = 0 under Scenarios\HypervisorEnforcedCodeIntegrity, the value Microsoft uses to turn memory integrity off [1]. It takes effect after a restart. VBS stays on if Group Policy or Intune turns it on, if it was turned on with UEFI lock [1], or if Credential Guard runs, which Windows turns on by default on domain-joined Enterprise and Education PCs since 22H2 [2].

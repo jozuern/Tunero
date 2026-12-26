@@ -1,7 +1,7 @@
 # Remove forced platform clock (useplatformclock)
 
 ## Summary
-Expert, boot configuration: removes useplatformclock, a debugging option that older guides set. It forces a slower platform timer; removing it lets Windows pick its timer again.
+Risky, boot configuration: removes useplatformclock, a debugging option that older guides set. It forces a slower platform timer; removing it lets Windows pick its timer again.
 
 ## How it works
 The boot option useplatformclock forces Windows to use the platform clock as its performance counter; Microsoft says it should only be used for debugging [1]. The platform clock is the HPET or the ACPI PM timer. Normally Windows uses the CPU's time stamp counter (TSC) when it is suitable [2]. The app deletes the option after exporting the boot configuration.

@@ -1,4 +1,4 @@
-# Programmumleitung (Image File Execution Options, Experte)
+# Programmumleitung (Image File Execution Options)
 
 ## Zusammenfassung
 Entfernt eine „Debugger“-Umleitung, die Windows bei jedem Start dieses Programms ein anderes Programm starten lässt.

@@ -1,7 +1,7 @@
 # Set boot options of other tools back to the Windows default
 
 ## Summary
-Expert, boot configuration: removes boot options another tool or a guide set, and puts memory protection (DEP) back to its default. Needs a restart.
+Risky, boot configuration: removes boot options another tool or a guide set, and puts memory protection (DEP) back to its default. Needs a restart.
 
 ## How it works
 Boot options live in the boot configuration, which Windows reads before it starts. Removing an option makes Windows use its default again [1]. Only memory protection is written instead of removed: the option `nx` goes back to OptIn, which protects Windows' own parts [1]. The app exports the whole boot configuration before it changes anything.

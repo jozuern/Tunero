@@ -1,4 +1,4 @@
-# MSI mode for this device (Expert)
+# MSI mode for this device
 
 ## Summary
 Lets the device use message-signaled interrupts instead of line-based ones. Disputed: user reports of a benefit are not consistently measurable. Needs a restart.

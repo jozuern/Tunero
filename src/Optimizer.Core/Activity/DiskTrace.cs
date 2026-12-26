@@ -128,8 +128,6 @@ public sealed class DiskTrace : IDisposable
 {
     public const string SessionName = "Tunero disk activity";
 
-    private static readonly Guid SessionGuid = new("5b1f3c52-2d0e-4c8a-9f4e-7d3a1c6b8e21");
-
     private readonly DiskIoAccumulator _accumulator = new();
     private KernelTraceSession _session = null!;
 
@@ -143,7 +141,7 @@ public sealed class DiskTrace : IDisposable
         var trace = new DiskTrace();
         try
         {
-            trace._session = KernelTraceSession.Start(new KernelTraceSettings(SessionName, SessionGuid, Etw.EventTraceFlagDiskIo | Etw.EventTraceFlagFileIoInit), trace.OnEvent);
+            trace._session = KernelTraceSession.Start(new KernelTraceSettings(SessionName, Etw.EventTraceFlagDiskIo | Etw.EventTraceFlagFileIoInit), trace.OnEvent);
         }
         catch (KernelTraceException ex)
         {

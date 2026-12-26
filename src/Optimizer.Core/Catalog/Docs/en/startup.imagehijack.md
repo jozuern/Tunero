@@ -1,4 +1,4 @@
-# Program redirect (Image File Execution Options, Expert)
+# Program redirect (Image File Execution Options)
 
 ## Summary
 Removes a "Debugger" redirect that makes Windows start another program whenever this one is launched.

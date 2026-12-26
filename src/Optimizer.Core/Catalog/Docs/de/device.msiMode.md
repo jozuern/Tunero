@@ -1,4 +1,4 @@
-# MSI-Modus für dieses Gerät (Experte)
+# MSI-Modus für dieses Gerät
 
 ## Zusammenfassung
 Lässt das Gerät nachrichtenbasierte statt leitungsbasierte Interrupts nutzen. Umstritten: Von Nutzern berichtete Verbesserungen sind nicht einheitlich messbar. Braucht einen Neustart.

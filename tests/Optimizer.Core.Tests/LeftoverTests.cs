@@ -134,12 +134,12 @@ public sealed class LeftoverTests : IDisposable
     }
 
     /// <summary>
-    /// The change of the boot options needs Expert mode, so without it the row has no button: the page still says how to
+    /// The change of the boot options needs "Allow risky changes", so without it the row has no button: the page still says how to
     /// get there, and that BitLocker can ask for the recovery key.
     /// </summary>
     [Theory]
-    [InlineData("en", "**Expert mode**", "BitLocker recovery key", "**Fix**")]
-    [InlineData("de", "**Expertenmodus**", "BitLocker-Wiederherstellungsschlüssel", "**Beheben**")]
+    [InlineData("en", "**Allow risky changes**", "BitLocker recovery key", "**Fix**")]
+    [InlineData("de", "**Riskante Änderungen erlauben**", "BitLocker-Wiederherstellungsschlüssel", "**Beheben**")]
     public void TheBootStepsDoNotNeedTheButton(string lang, string mode, string key, string button)
     {
         _fx.Bcd.Values["testsigning"] = "Yes";

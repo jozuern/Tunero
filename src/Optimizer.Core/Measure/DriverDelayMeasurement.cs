@@ -25,8 +25,6 @@ public static class DriverDelayMeasurement
     public const int MinSeconds = 10, MaxSeconds = 60;
     public const string SessionName = "Tunero driver delays";
 
-    private static readonly Guid SessionGuid = new("8c0b9d3e-61f4-4f0a-b7d5-2a9e4c7f1b36");
-
     /// <summary>How long the events still in the buffers may take to be read after the end.</summary>
     private static readonly TimeSpan ReadRest = TimeSpan.FromSeconds(10);
 
@@ -63,7 +61,7 @@ public static class DriverDelayMeasurement
     {
         var processors = Environment.ProcessorCount;
         var reader = new Reader();
-        var settings = new KernelTraceSettings(SessionName, SessionGuid, Etw.EventTraceFlagDpc | Etw.EventTraceFlagInterrupt | Etw.EventTraceFlagImageLoad)
+        var settings = new KernelTraceSettings(SessionName, Etw.EventTraceFlagDpc | Etw.EventTraceFlagInterrupt | Etw.EventTraceFlagImageLoad)
         {
             // Every processor fills buffers of its own. The spare 16 MB are for the list of all loaded files, programs' too,
             // which Windows writes at the start before anybody can read: about 15 KB per process (seen 2026-12).

@@ -284,7 +284,7 @@ public partial class DocLintTests(ITestOutputHelper output)
             CheckFormer(where, text);
         }
         void CheckFormer(string where, string text) =>
-            problems.AddRange(FormerPages.Where(n => text.Contains(n, StringComparison.OrdinalIgnoreCase)).Select(n => $"{where}: \"{n}\" is a page of 1.x"));
+            problems.AddRange(FormerPages.Where(n => text.Contains(n, StringComparison.OrdinalIgnoreCase)).Select(n => $"{where}: \"{n}\" is a name of 1.x"));
 
         foreach (var file in new[] { "Strings.resx", "Strings.de.resx" })
             foreach (var d in XDocument.Load(Path.Combine(RepoPaths.App, "Resources", file)).Descendants("data").Where(d => (string)d.Attribute("name")! != "Moved_Text"))
@@ -306,11 +306,13 @@ public partial class DocLintTests(ITestOutputHelper output)
         Assert.Empty(problems);
     }
 
-    /// <summary>The pages of 1.x that 2.0 has under another name; "Apps" would hide the last ones from the page patterns.</summary>
+    /// <summary>The pages and names of 1.x that 2.0 has under another one; "Apps" would hide the last ones from the page patterns.</summary>
     private static readonly string[] FormerPages =
     [
         "Manual checks", "Manuelle Prüfungen", "Graphics & DNS", "Grafik & DNS", "Services & tasks", "Dienste & Aufgaben", "Install & update page", "Installieren & aktualisieren",
         "Seite Apps entfernen", "Seite **Apps entfernen**", "Seite „Apps entfernen“",
+        // The switch is "Allow risky changes" and the mark "Risky" since 2.0.
+        "Expert mode", "Expertenmodus", "Experten-Modus", "(Expert)", "(Experte)", "\nExpert,", "\nExperte,",
     ];
 
     /// <summary>What the patterns also match in the texts of <see cref="EveryTextNamesCurrentAppPages"/>: pages of the web, and "page" further on in a sentence.</summary>

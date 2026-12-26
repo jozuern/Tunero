@@ -251,14 +251,14 @@
                             <v:ItemList ItemsSource="{Binding Games.GpuTweaks}" ItemTemplate="{StaticResource TweakRow}" />
                         </StackPanel>
 
-                        <!-- Device interrupts (Expert) -->
+                        <!-- Device interrupts (risky) -->
                         <StackPanel Visibility="{Binding Games.ShowDeviceTweaks, Converter={StaticResource BoolToVisibility}}">
                             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Devices}" />
                             <ui:TextBlock Style="{StaticResource Caption}" Text="{l:Tr Net_DevicesHint}" Margin="0,0,0,8" />
                             <v:ItemList ItemsSource="{Binding Games.DeviceTweaks}" ItemTemplate="{StaticResource TweakRow}" />
                         </StackPanel>
 
-                        <!-- The other places for graphics settings, and the Expert section, named here instead of in every user's intro -->
+                        <!-- The other places for graphics settings, and the risky section, named here instead of in every user's intro -->
                         <StackPanel HorizontalAlignment="Left">
                             <ui:TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr Net_Related}" />
                             <ui:HyperlinkButton Content="{l:Tr Games_ProfilesLink}" Command="{Binding OpenGameProfilesCommand}" Padding="0" Margin="0,0,0,8" Visibility="{Binding Games.HasNvidia, Converter={StaticResource BoolToVisibility}}" />

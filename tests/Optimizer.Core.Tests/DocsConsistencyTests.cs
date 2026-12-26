@@ -75,7 +75,7 @@ public class DocsConsistencyTests
             sb.Append('\n');
         }
         Table("2. Expert and boot-critical tweaks",
-            "Turn on Expert mode. Take a checkpoint before **each** of these, apply it alone, restart, confirm Windows still starts, then undo and restart again.\n\n" +
+            "Switch to the full view and turn on \"Allow risky changes\". Take a checkpoint before **each** of these, apply it alone, restart, confirm Windows still starts, then undo and restart again.\n\n" +
             "Preconditions, or there is nothing to change on a clean install: turn on memory integrity (Windows Security > Device security > Core isolation) " +
             "and restart before `security.vbsOff`; run `bcdedit /set {current} useplatformclock true` before `leftover.usePlatformClock`.",
             expert, false);

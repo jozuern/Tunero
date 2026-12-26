@@ -26,9 +26,8 @@ internal readonly ref struct KernelTraceEvent
 internal delegate void KernelTraceHandler(in KernelTraceEvent e);
 
 /// <param name="Name">Start of the session's name; the process id follows it.</param>
-/// <param name="Session">An id of our own: Windows' would mean its one NT Kernel Logger.</param>
 /// <param name="Flags">EnableFlags of EVENT_TRACE_PROPERTIES: the kinds of events.</param>
-internal sealed record KernelTraceSettings(string Name, Guid Session, uint Flags)
+internal sealed record KernelTraceSettings(string Name, uint Flags)
 {
     public uint BufferKb { get; init; } = 64;
     public uint MinBuffers { get; init; } = 4;
@@ -304,14 +303,16 @@ internal sealed unsafe class KernelTraceSession : IDisposable
     }
 
     /// <summary>EVENT_TRACE_PROPERTIES followed by room for the session name (offsets in the comments); without settings to stop one.</summary>
-    private static byte[] Properties(KernelTraceSettings? start)
+    internal static byte[] Properties(KernelTraceSettings? start)
     {
         var buffer = new byte[Etw.PropertiesSize + 2048];
         var span = buffer.AsSpan();
         BitConverter.TryWriteBytes(span[0..], buffer.Length);                 // Wnode.BufferSize
         if (start is not null)
         {
-            start.Session.TryWriteBytes(span[24..]);                           // Wnode.Guid
+            // A new id for every session: Windows' own would mean its one NT Kernel Logger, and with a fixed one a second copy
+            // of the app is refused (183, already exists) while the first records (seen in the test VM, 2026-12-26).
+            Guid.NewGuid().TryWriteBytes(span[24..]);                          // Wnode.Guid
             BitConverter.TryWriteBytes(span[40..], 1u);                        // Wnode.ClientContext: QueryPerformanceCounter
             BitConverter.TryWriteBytes(span[44..], Etw.WnodeFlagTracedGuid);  // Wnode.Flags
             BitConverter.TryWriteBytes(span[48..], start.BufferKb);            // BufferSize (KB)

@@ -1,7 +1,7 @@
 # Startoptionen anderer Tools auf den Windows-Standard zurücksetzen
 
 ## Zusammenfassung
-Experte, Startkonfiguration: entfernt Startoptionen, die ein anderes Tool oder eine Anleitung gesetzt hat, und stellt den Speicherschutz (DEP) auf den Standard. Braucht einen Neustart.
+Riskant, Startkonfiguration: entfernt Startoptionen, die ein anderes Tool oder eine Anleitung gesetzt hat, und stellt den Speicherschutz (DEP) auf den Standard. Braucht einen Neustart.
 
 ## So funktioniert es
 Startoptionen stehen in der Startkonfiguration, die Windows liest, bevor es startet. Ohne eine Option gilt wieder der Standard von Windows [1]. Nur der Speicherschutz wird geschrieben statt entfernt: Die Option `nx` geht zurück auf OptIn, das die Teile von Windows selbst schützt [1]. Die App exportiert die ganze Startkonfiguration, bevor sie etwas ändert.

@@ -1,4 +1,4 @@
-# Interrupt moderation off (Expert)
+# Interrupt moderation off
 
 ## Summary
 Makes the wired network adapter report every packet right away instead of grouping them. Saves microseconds inside the PC, costs processor time. Disputed.

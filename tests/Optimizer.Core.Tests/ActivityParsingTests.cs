@@ -135,6 +135,16 @@ public class ActivityParsingTests
     public void OnlyLeftoverSessionsAreStopped(string session, bool stopped) =>
         Assert.Equal(stopped, KernelTraceSession.IsLeftover(session, DiskTrace.SessionName, "Tunero disk activity 100", pid => pid is 100 or 200));
 
+    /// <summary>Two sessions with one id do not run at the same time: the second copy of the app got no trace at all (error 183).</summary>
+    [Fact]
+    public void EverySessionHasAnIdOfItsOwn()
+    {
+        var settings = new KernelTraceSettings(DiskTrace.SessionName, 0);
+        var ids = Enumerable.Range(0, 3).Select(_ => new Guid(KernelTraceSession.Properties(settings).AsSpan(24, 16))).ToList();
+        Assert.Equal(3, ids.Distinct().Count());
+        Assert.DoesNotContain(Guid.Empty, ids);
+    }
+
     [Fact]
     public async Task AccumulatorManyEvents()
     {

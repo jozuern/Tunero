@@ -1,4 +1,4 @@
-# Interrupt affinity for this device (Expert)
+# Interrupt affinity for this device
 
 ## Summary
 Routes this graphics card's interrupts to one logical processor instead of the Windows default policy. Disputed: can help or hurt, measure it.
@@ -13,7 +13,7 @@ Keeping interrupts off the cores where the game's main thread runs can reduce de
 Results differ between systems and games; there is no consistent measured gain. Use the benchmark on the Measure page before and after.
 
 ## Trade-offs & risks
-Microsoft recommends the default policy where it fits [1]. If the chosen processor is busy, interrupts wait longer, which can make stutter worse instead of better. A wrong setting for an important device can affect stability, so this is an Expert, boot-critical change.
+Microsoft recommends the default policy where it fits [1]. If the chosen processor is busy, interrupts wait longer, which can make stutter worse instead of better. A wrong setting for an important device can affect stability, so this is a risky, boot-critical change.
 
 ## When not to use it
 Without a before and after measurement, or on processors with few cores.
