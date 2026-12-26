@@ -1,7 +1,5 @@
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Optimizer.Core.Interop;
-using Optimizer.Core.Logging;
 
 namespace Optimizer.Core.Activity;
 
@@ -121,249 +119,50 @@ public sealed class DiskIoAccumulator
 public sealed class DiskTraceUnavailableException(string reasonKey) : Exception(reasonKey);
 
 /// <summary>
-/// A private real-time kernel trace session that receives disk read and write events and the file system's read and
-/// write requests, so each disk's activity can be put down to the programs that cause it, including the cached writes and
-/// read-ahead Windows does later from its own threads (matched through the file). A system logger session (Windows 8 and later) does not take the single
-/// "NT Kernel Logger" slot that Process Monitor and the Windows Performance Recorder use. It runs only while Live
-/// readings are on. Each copy of the app names its session after its process ("Tunero disk activity 1234"), so a copy
-/// in another user's session never stops this one; a session left behind by a crash carries a process ID that no
-/// longer runs and is stopped before a new one starts.
+/// A private trace session (<see cref="KernelTraceSession"/>) that receives disk read and write events and the file system's
+/// read and write requests, so each disk's activity can be put down to the programs that cause it, including the cached
+/// writes and read-ahead Windows does later from its own threads (matched through the file). It runs only while Live
+/// readings are on.
 /// </summary>
-public sealed unsafe class DiskTrace : IDisposable
+public sealed class DiskTrace : IDisposable
 {
     public const string SessionName = "Tunero disk activity";
-
-    /// <summary>This process's session name: the shared prefix and the process ID.</summary>
-    public static string OwnSessionName => $"{SessionName} {Environment.ProcessId}";
-
-    /// <summary>Sessions listed at most when leftovers are looked for (Windows runs at most 64 at a time).</summary>
-    private const int MaxSessions = 64;
 
     private static readonly Guid SessionGuid = new("5b1f3c52-2d0e-4c8a-9f4e-7d3a1c6b8e21");
 
     private readonly DiskIoAccumulator _accumulator = new();
-    private GCHandle _self;
-    private ulong _traceHandle = Etw.InvalidProcessTraceHandle;
-
-    /// <summary>
-    /// This copy's session; Dispose stops it by its own name (the process ID makes it unique), never by handle: a handle
-    /// is a logger ID that Windows hands to the next session once this one is stopped from outside.
-    /// </summary>
-    private ulong _sessionHandle;
-    private Thread? _thread;
-    private int _disposed, _ended;
-    private string _name = "";
+    private KernelTraceSession _session = null!;
 
     /// <summary>The trace stopped on its own (another tool stopped the session, for example): it delivers nothing any more.</summary>
-    public bool Ended => Volatile.Read(ref _ended) != 0;
+    public bool Ended => _session.Ended;
 
     private DiskTrace() { }
 
     public static DiskTrace Start()
     {
-        if (!Environment.Is64BitProcess) throw new DiskTraceUnavailableException("Activity_TraceFailed");
-        var name = OwnSessionName;
-        StopLeftovers(name);
-        var buffer = Properties(withFlags: true);
-        ulong session;
-        fixed (byte* p = buffer)
-        {
-            var error = Etw.StartTrace(out session, name, p);
-            if (error != 0)
-            {
-                Log.Warn("activity", $"disk trace not started: {error}");
-                throw new DiskTraceUnavailableException(error switch
-                {
-                    Etw.ErrorAccessDenied => "Activity_TraceDenied",
-                    Etw.ErrorNoSystemResources => "Activity_TraceBusy",
-                    _ => "Activity_TraceFailed",
-                });
-            }
-        }
-        var trace = new DiskTrace { _sessionHandle = session, _name = name };
+        var trace = new DiskTrace();
         try
         {
-            trace.Open();
+            trace._session = KernelTraceSession.Start(new KernelTraceSettings(SessionName, SessionGuid, Etw.EventTraceFlagDiskIo | Etw.EventTraceFlagFileIoInit), trace.OnEvent);
         }
-        catch
+        catch (KernelTraceException ex)
         {
-            trace.Dispose();
-            throw;
+            throw new DiskTraceUnavailableException($"Activity_Trace{ex.Failure}");
         }
         return trace;
     }
 
-    private void Open()
+    private void OnEvent(in KernelTraceEvent e)
     {
-        _self = GCHandle.Alloc(this);
-        fixed (char* name = _name)
+        if (e.Provider == Etw.DiskIoGuid)
         {
-            var logfile = new Etw.EVENT_TRACE_LOGFILEW
-            {
-                LoggerName = name,
-                ProcessTraceMode = Etw.ProcessTraceModeRealTime | Etw.ProcessTraceModeEventRecord,
-                EventRecordCallback = (IntPtr)(delegate* unmanaged[Stdcall]<byte*, void>)&OnEvent,
-                Context = GCHandle.ToIntPtr(_self),
-            };
-            _traceHandle = Etw.OpenTrace(&logfile);
+            if (DiskIoPayload.Parse(e.Data, e.Opcode, e.Pointer64) is { } io) _accumulator.Add(io);
         }
-        if (_traceHandle == Etw.InvalidProcessTraceHandle)
-        {
-            Log.Warn("activity", $"disk trace not opened: {Marshal.GetLastPInvokeError()}");
-            throw new DiskTraceUnavailableException("Activity_TraceFailed");
-        }
-        var handle = _traceHandle;
-        _thread = new Thread(() =>
-        {
-            var h = handle;
-            var error = Etw.ProcessTrace(&h, 1, IntPtr.Zero, IntPtr.Zero);
-            if (Volatile.Read(ref _disposed) != 0) return;
-            Volatile.Write(ref _ended, 1);
-            Log.Warn("activity", $"disk trace ended: {error}");
-        }) { IsBackground = true, Name = "Disk trace" };
-        _thread.Start();
-    }
-
-    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static void OnEvent(byte* record)
-    {
-        var provider = *(Guid*)(record + Etw.RecordProviderId);
-        var disk = provider == Etw.DiskIoGuid;
-        if (!disk && provider != Etw.FileIoGuid) return;
-        var context = *(IntPtr*)(record + Etw.RecordUserContext);
-        if (context == IntPtr.Zero || GCHandle.FromIntPtr(context).Target is not DiskTrace trace) return;
-        var pointer64 = (*(ushort*)(record + Etw.RecordFlags) & Etw.EventHeaderFlag32BitHeader) == 0;
-        var data = new ReadOnlySpan<byte>(*(byte**)(record + Etw.RecordUserData), *(ushort*)(record + Etw.RecordUserDataLength));
-        var opcode = record[Etw.RecordOpcode];
-        if (disk)
-        {
-            if (DiskIoPayload.Parse(data, opcode, pointer64) is { } e) trace._accumulator.Add(e);
-        }
-        else if (FileIoPayload.Parse(data, opcode, pointer64) is { } file)
-            trace._accumulator.NoteFile(file, *(int*)(record + Etw.RecordProcessId));
+        else if (e.Provider == Etw.FileIoGuid && FileIoPayload.Parse(e.Data, e.Opcode, e.Pointer64) is { } file)
+            _accumulator.NoteFile(file, e.ProcessId);
     }
 
     public IReadOnlyList<DiskIoTotal> Drain() => _accumulator.Drain();
 
-    /// <summary>
-    /// Stops a session by its name, never by handle (see <see cref="_sessionHandle"/>); no error when there is none. Also
-    /// for the session of a PresentMon that this app started (<see cref="Measure.PresentMon.StopSession"/>).
-    /// </summary>
-    internal static void Stop(string name)
-    {
-        var buffer = Properties(withFlags: false);
-        fixed (byte* p = buffer)
-        {
-            var error = Etw.ControlTrace(0, name, p, Etw.EventTraceControlStop);
-            if (error is not (0 or Etw.ErrorWmiInstanceNotFound)) Log.Warn("activity", $"trace session {name} not stopped: {error}");
-        }
-    }
-
-    /// <summary>
-    /// Stops what crashes left behind: this process's own name (a reused process ID) and every "Tunero disk activity
-    /// &lt;pid&gt;" session whose process no longer runs. A running copy's session is never touched.
-    /// </summary>
-    private static void StopLeftovers(string own)
-    {
-        Stop(own);
-        foreach (var name in SessionNames().Where(n => IsLeftover(n, own, ProcessRuns)))
-            Stop(name);
-    }
-
-    /// <summary>
-    /// A session of this app that no running process owns. The plain name older versions used is left alone: a running
-    /// older copy could own it.
-    /// </summary>
-    internal static bool IsLeftover(string session, string own, Func<int, bool> runs) =>
-        session != own
-        && session.StartsWith(SessionName + " ", StringComparison.Ordinal)
-        && int.TryParse(session.AsSpan(SessionName.Length + 1), System.Globalization.NumberStyles.None,
-            System.Globalization.CultureInfo.InvariantCulture, out var pid)
-        && !runs(pid);
-
-    private static bool ProcessRuns(int pid)
-    {
-        try
-        {
-            using var p = System.Diagnostics.Process.GetProcessById(pid);
-            return !p.HasExited;
-        }
-        catch (ArgumentException)
-        {
-            return false; // no process with that ID
-        }
-        catch (Exception)
-        {
-            return true; // cannot tell: the session stays
-        }
-    }
-
-    /// <summary>The names of the trace sessions that run now (QueryAllTracesW); empty when they cannot be listed.</summary>
-    private static List<string> SessionNames()
-    {
-        const int nameBytes = 2048;
-        const int entry = Etw.PropertiesSize + 2 * nameBytes;
-        var buffer = new byte[entry * MaxSessions];
-        for (var i = 0; i < MaxSessions; i++)
-        {
-            var span = buffer.AsSpan(i * entry, entry);
-            BitConverter.TryWriteBytes(span[0..], entry);                                   // Wnode.BufferSize
-            BitConverter.TryWriteBytes(span[112..], (uint)(Etw.PropertiesSize + nameBytes)); // LogFileNameOffset
-            BitConverter.TryWriteBytes(span[116..], (uint)Etw.PropertiesSize);               // LoggerNameOffset
-        }
-        var names = new List<string>();
-        fixed (byte* start = buffer)
-        {
-            var pointers = stackalloc byte*[MaxSessions];
-            for (var i = 0; i < MaxSessions; i++) pointers[i] = start + i * entry;
-            var error = Etw.QueryAllTraces(pointers, MaxSessions, out var count);
-            if (error is not (0 or Etw.ErrorMoreData))
-            {
-                Log.Warn("activity", $"trace sessions not listed: {error}");
-                return names;
-            }
-            for (var i = 0; i < Math.Min(count, (uint)MaxSessions); i++)
-            {
-                var offset = *(uint*)(pointers[i] + 116);
-                if (offset is 0 or >= entry - 2) continue;
-                // Bounded read: the name ends at its terminating zero or at the end of its room.
-                var room = new ReadOnlySpan<char>(pointers[i] + offset, (int)((entry - offset) / 2));
-                var end = room.IndexOf('\0');
-                names.Add(new string(end < 0 ? room : room[..end]));
-            }
-        }
-        return names;
-    }
-
-    /// <summary>EVENT_TRACE_PROPERTIES followed by room for the session name (offsets in the comments).</summary>
-    private static byte[] Properties(bool withFlags)
-    {
-        var buffer = new byte[Etw.PropertiesSize + 2048];
-        var span = buffer.AsSpan();
-        BitConverter.TryWriteBytes(span[0..], buffer.Length);                 // Wnode.BufferSize
-        if (withFlags)
-        {
-            SessionGuid.TryWriteBytes(span[24..]);                             // Wnode.Guid
-            BitConverter.TryWriteBytes(span[40..], 1u);                        // Wnode.ClientContext: QueryPerformanceCounter
-            BitConverter.TryWriteBytes(span[44..], Etw.WnodeFlagTracedGuid);  // Wnode.Flags
-            BitConverter.TryWriteBytes(span[48..], 64u);                       // BufferSize (KB)
-            BitConverter.TryWriteBytes(span[52..], 4u);                        // MinimumBuffers
-            BitConverter.TryWriteBytes(span[56..], 32u);                       // MaximumBuffers
-            BitConverter.TryWriteBytes(span[64..], Etw.EventTraceRealTimeMode | Etw.EventTraceSystemLoggerMode); // LogFileMode
-            BitConverter.TryWriteBytes(span[68..], 1u);                        // FlushTimer (seconds)
-            BitConverter.TryWriteBytes(span[72..], Etw.EventTraceFlagDiskIo | Etw.EventTraceFlagFileIoInit); // EnableFlags
-        }
-        BitConverter.TryWriteBytes(span[116..], (uint)Etw.PropertiesSize);     // LoggerNameOffset
-        return buffer;
-    }
-
-    public void Dispose()
-    {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
-        // By name: after an outside stop the handle may belong to another program's session by now.
-        if (_sessionHandle != 0) Stop(_name);
-        if (_traceHandle != Etw.InvalidProcessTraceHandle) Etw.CloseTrace(_traceHandle);
-        // The callback reads the handle until ProcessTrace returns: a thread that did not end keeps it (a small leak, no crash).
-        if ((_thread?.Join(TimeSpan.FromSeconds(2)) ?? true) && _self.IsAllocated) _self.Free();
-    }
+    public void Dispose() => _session.Dispose();
 }

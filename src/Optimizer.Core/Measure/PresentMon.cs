@@ -235,7 +235,7 @@ public static class PresentMon
     /// Stops the trace session of a recording (needs administrator rights, and is over at once). Whatever happens to Tunero,
     /// a recording also ends by itself: PresentMon knows its length.
     /// </summary>
-    public static void StopSession() => Activity.DiskTrace.Stop(SessionName);
+    public static void StopSession() => Activity.KernelTraceSession.Stop(SessionName);
 
     private static string FileFor(string folder, string program) =>
         Path.Combine(folder, $"capture-{DateTime.Now:yyyyMMdd-HHmmss}-{Path.GetFileNameWithoutExtension(program)}.csv");

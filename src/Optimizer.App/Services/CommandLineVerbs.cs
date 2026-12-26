@@ -84,6 +84,7 @@ internal static class CommandLineVerbs
     [
         SingleInstance.AfterUpdate, InstallService.InstalledFrom, FirstSignInStart.ApplySwitch,
         "--activity-demo", "--bench-demo", "--category", "--changes-demo", "--confirm", "--confirm-shot", "--connection-demo", "--drift-shot",
+        "--driver-delays", "--driver-delays-out",
         "--expert", "--height", "--impact", "--import-shot", "--lang", "--laptop-demo", "--licenses-shot", "--list-search", "--measure-demo", "--media-demo",
         "--media-iso", "--message-shot", "--more-options", "--open-game", "--overview-demo", "--page", "--page-tab", "--pane", "--perf", "--pick",
         "--play-demo", "--pm-demo", "--preview-drift", "--preview-uninstall", "--region", "--report", "--report-shot", "--results", "--results-demo",

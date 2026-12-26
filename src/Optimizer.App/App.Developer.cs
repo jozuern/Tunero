@@ -12,6 +12,7 @@ using Optimizer.Core.Catalog;
 using Optimizer.Core.Docs;
 using Optimizer.Core.Findings;
 using Optimizer.Core.Logging;
+using Optimizer.Core.Measure;
 using Optimizer.Core.Platform;
 using Wpf.Ui.Appearance;
 
@@ -424,6 +425,37 @@ public partial class App
         yield return ("sample", () => new ImportWindow(Of(new HashSet<string>(together.Take(2)), [.. together.Take(6), .. own, .. elsewhere, "sample.fromANewerVersion"], together.Skip(6).ToList(),
             ["Mozilla.Firefox", "Valve.Steam", "7zip.7zip", "Contoso.Tool"])));
         yield return ("empty", () => new ImportWindow(Of(new HashSet<string>(together), together, null, null)));
+    }
+
+    /// <summary>How long drivers hold up the processors, as text in English, with what the trace delivered (developer aid).</summary>
+    private static async Task<int> WriteDriverDelaysAsync(string seconds, string path)
+    {
+        try
+        {
+            // First, so that a file that cannot be written does not cost the measurement.
+            using var file = OutputFile(path);
+            using var writer = new StreamWriter(file, new UTF8Encoding(false));
+            try
+            {
+                var duration = TimeSpan.FromSeconds(int.Parse(seconds, NumberStyles.None, CultureInfo.InvariantCulture));
+                var (result, details) = await DriverDelayMeasurement.RunWithDetailsAsync(duration);
+                writer.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                    $"{result.Verdict}: {result.Run.Measured.TotalSeconds:0.0} s, {result.Run.Processors} processors, {result.Calls} calls\n"));
+                writer.WriteLine(DriverDelayText.Report(result, "en"));
+                writer.Write(details);
+                return 0;
+            }
+            catch (DriverDelayException ex)
+            {
+                writer.WriteLine($"{ex.Failure}: {DriverDelayText.Failure(ex.Failure, "en")}");
+                return 1;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error("app", "driver delays not measured", ex);
+            return 1;
+        }
     }
 
     /// <summary>Headless scan -> Markdown report (developer aid for checking detection on real hardware).</summary>

@@ -133,7 +133,7 @@ public class ActivityParsingTests
     [InlineData("Tunero disk activity -300", false)]
     [InlineData("NT Kernel Logger", false)]
     public void OnlyLeftoverSessionsAreStopped(string session, bool stopped) =>
-        Assert.Equal(stopped, DiskTrace.IsLeftover(session, "Tunero disk activity 100", pid => pid is 100 or 200));
+        Assert.Equal(stopped, KernelTraceSession.IsLeftover(session, DiskTrace.SessionName, "Tunero disk activity 100", pid => pid is 100 or 200));
 
     [Fact]
     public async Task AccumulatorManyEvents()

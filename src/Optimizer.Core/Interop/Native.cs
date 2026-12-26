@@ -492,6 +492,13 @@ internal static partial class Native
     [LibraryImport("kernel32.dll")]
     internal static partial int GetCurrentThreadId();
 
+    [LibraryImport("kernel32.dll")]
+    internal static partial IntPtr GetCurrentThread();
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetThreadTimes(IntPtr thread, out long created, out long exited, out long kernel, out long user);
+
     // ---------- pdh (GPU engine counters) ----------
     internal const uint PdhFmtDouble = 0x00000200, PdhFmtNoCap100 = 0x00008000;
     internal const uint PdhMoreData = 0x800007D2, PdhCstatusValidData = 0, PdhCstatusNewData = 1;

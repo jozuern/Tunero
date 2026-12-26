@@ -204,6 +204,15 @@ public partial class App : Application
             return;
         }
 
+        // Developer aid (--driver-delays 10..60 --driver-delays-out file.txt): records how long drivers hold up the processors,
+        // writes the result with what the trace delivered and exits. Needs administrator rights; changes nothing.
+        if (args.Value("--driver-delays") is { } delaySeconds)
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Shutdown(await WriteDriverDelaysAsync(delaySeconds, args.Value("--driver-delays-out") ?? "driver-delays.txt"));
+            return;
+        }
+
         // The re-apply task runs as SYSTEM for one account; before anything asks who is signed in.
         if (args.Has(Optimizer.Core.Tweaks.ReapplyTask.Argument)) ElevationInfo.WorkFor(args.Value(Optimizer.Core.Tweaks.ReapplyTask.AccountArgument));
         var services = new AppServices();
@@ -359,6 +368,8 @@ public partial class App : Application
             // What killed or crashed install media builds left (work folders at drive roots, mounted images): only the
             // session's one window does it, elevated, and never beside a build (the page waits for it before building).
             if (DataPaths.ProcessIsElevated && Program.HoldsInstanceLock && !args.Has("--media-demo")) vm.InstallMedia.CleanLeftoversAsync().Forget("media cleanup");
+            // A trace session outlives a Tunero that was killed: Windows would go on recording until the next restart.
+            if (DataPaths.ProcessIsElevated && Program.HoldsInstanceLock) Task.Run(Optimizer.Core.Measure.DriverDelayMeasurement.StopLeftovers).Forget("left-over traces");
         }
 
         if (args.Value("--screenshot") is { } shot)
