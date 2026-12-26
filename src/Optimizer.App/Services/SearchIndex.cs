@@ -1,4 +1,5 @@
 using Optimizer.Core.Catalog;
+using Optimizer.Core.Docs;
 using Optimizer.Core.Search;
 using Optimizer.Core.Tweaks;
 
@@ -82,11 +83,21 @@ public sealed class SearchIndex(TweakCatalog tweaks, CatalogData catalog) : ISea
         lock (_buildGate)
         {
             if (_language == language) return;
-            _engine.SetStatic(SearchEngine.CatalogItems(tweaks, catalog.NotIncluded, language).Concat(PageItems(catalog)).Concat(SymptomItems(catalog, language)).Concat(WindowsItems(catalog, language)).ToList());
+            _engine.SetStatic(SearchEngine.CatalogItems(tweaks, catalog.NotIncluded, language).Select(i => WithPlainWords(i, language)).Concat(PageItems(catalog)).Concat(SymptomItems(catalog, language)).Concat(WindowsItems(catalog, language)).ToList());
             Built++;
             Volatile.Write(ref _language, language);
         }
     }
+
+    /// <summary>
+    /// A tweak or check is found by its everyday words too (<see cref="PlainTexts"/>): somebody types what a row says or what
+    /// they want, not "telemetry". Only the title: the sentence below it names side effects, and "sound" would find the tweak
+    /// that only mentions it.
+    /// </summary>
+    private static SearchItem WithPlainWords(SearchItem item, string language) =>
+        item is { Kind: SearchKind.Tweak or SearchKind.Finding, ItemId: { } id } && PlainTexts.Of(id, language) is { Title: var title }
+            ? item with { Keywords = [.. item.Keywords, title], Phrases = [.. item.Phrases ?? item.Keywords, title] }
+            : item;
 
     /// <summary>
     /// Pages, tools and settings, named with the app's own texts. Keywords hold words people search for that the title does

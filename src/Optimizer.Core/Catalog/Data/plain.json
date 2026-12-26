@@ -1,0 +1,1546 @@
+{
+  // What a tweak or check means in everyday words (Docs/PlainTexts.cs), written from its explanation page: "title" says what happens
+  // (at most 60 characters), "notice" what the person will notice afterwards (at most 140). Tests check both.
+
+  // 01-power.json
+  "power.balancedPlan": {
+    "title": { "en": "Go back to the normal Windows power plan", "de": "Wieder den normalen Energieplan von Windows nutzen" },
+    "notice": { "en": "Full speed when there is work to do, otherwise less power, heat and fan noise.", "de": "Volles Tempo, wenn es etwas zu tun gibt, sonst weniger Strom, Wärme und Lüftergeräusch." }
+  },
+  "power.gamingPlan": {
+    "title": { "en": "Keep the processor at high speed all the time", "de": "Den Prozessor ständig auf hohem Tempo halten" },
+    "notice": { "en": "Some games may run a little more evenly. The PC uses more power and gets warmer, even when idle.", "de": "Manche Spiele laufen vielleicht etwas gleichmäßiger. Der PC braucht auch in Ruhe mehr Strom und wird wärmer." }
+  },
+  "power.ultimatePlan": {
+    "title": { "en": "Use the strongest power plan of Windows", "de": "Den stärksten Energieplan von Windows nutzen" },
+    "notice": { "en": "A gain in games is not proven. The PC uses more power and gets warmer and louder.", "de": "Ein Vorteil in Spielen ist nicht belegt. Der PC braucht mehr Strom, wird wärmer und lauter." }
+  },
+  "power.turboRestore": {
+    "title": { "en": "Let the processor reach its full speed again", "de": "Den Prozessor wieder mit vollem Tempo arbeiten lassen" },
+    "notice": { "en": "Demanding programs and many games can run faster again. Under load the PC gets warmer, which is normal.", "de": "Aufwendige Programme und viele Spiele können wieder schneller laufen. Unter Last wird der PC wärmer, das ist normal." }
+  },
+  "power.throttlingOff": {
+    "title": { "en": "Let programs in the background run at full speed", "de": "Programme im Hintergrund mit vollem Tempo laufen lassen" },
+    "notice": { "en": "You will probably not notice a difference, but a laptop battery runs down faster.", "de": "Wahrscheinlich merkst du keinen Unterschied. Bei einem Laptop hält der Akku weniger lang." }
+  },
+  "power.usbSelectiveSuspendOff": {
+    "title": { "en": "Keep USB devices awake", "de": "USB-Geräte dauerhaft wach halten" },
+    "notice": { "en": "Can help when a mouse, headset or controller drops out for a moment. The PC uses a little more power.", "de": "Kann helfen, wenn Maus, Headset oder Controller kurz aussetzen. Der PC braucht etwas mehr Strom." }
+  },
+  "power.pcieAspmOff": {
+    "title": { "en": "Keep the links to built-in devices awake", "de": "Verbindungen zu eingebauten Geräten wach halten" },
+    "notice": { "en": "You will probably notice nothing, but the PC uses a little more power when idle.", "de": "Wahrscheinlich merkst du nichts, der PC braucht in Ruhe aber etwas mehr Strom." }
+  },
+  "power.fastStartupOff": {
+    "title": { "en": "Shut the PC down completely every time", "de": "Den PC immer ganz herunterfahren" },
+    "notice": { "en": "Turning it on takes longer. In return, it then helps with small problems as well as a restart does.", "de": "Das Einschalten dauert länger. Dafür hilft es bei kleinen Problemen dann so gut wie ein Neustart." }
+  },
+  "power.hibernateOff": {
+    "title": { "en": "Free up space by turning off hibernation", "de": "Platz gewinnen und den Ruhezustand ausschalten" },
+    "notice": { "en": "More free space on the drive. You can no longer hibernate the PC, and it takes longer to start.", "de": "Mehr freier Platz auf dem Laufwerk. Den Ruhezustand gibt es dann nicht mehr, und der PC startet langsamer." }
+  },
+
+  // 02-gpu.json
+  "gpu.hags": {
+    "title": { "en": "Let the graphics card organize its own work", "de": "Die Grafikkarte ihre Arbeit selbst einteilen lassen" },
+    "notice": { "en": "Needed for the extra pictures of NVIDIA Frame Generation. Without that you will not notice a difference.", "de": "Nötig für die zusätzlichen Bilder von NVIDIA Frame Generation. Ohne sie merkst du keinen Unterschied." }
+  },
+  "gpu.windowedOptimizations": {
+    "title": { "en": "Reduce delay in older games that run in a window", "de": "Verzögerung bei älteren Spielen im Fenster verringern" },
+    "notice": { "en": "Some older games may react a little faster. If a game runs very fast, the picture can look torn for a moment.", "de": "Manche ältere Spiele reagieren vielleicht etwas schneller. Läuft ein Spiel sehr schnell, kann das Bild kurz zerrissen wirken." }
+  },
+  "gpu.gameMode": {
+    "title": { "en": "Give the running game priority (Game Mode)", "de": "Dem laufenden Spiel Vorrang geben (Spielmodus)" },
+    "notice": { "en": "While you play, Windows installs no drivers and does not ask you to restart.", "de": "Während du spielst, installiert Windows keine Treiber und fragt nicht nach einem Neustart." }
+  },
+  "gpu.gameDvrOff": {
+    "title": { "en": "Stop Windows from recording your games", "de": "Spielaufnahmen von Windows ausschalten" },
+    "notice": { "en": "You can no longer save clips with the Xbox Game Bar. Other recording programs keep working.", "de": "Mit der Xbox Game Bar kannst du keine Clips mehr speichern. Andere Aufnahmeprogramme funktionieren weiter." }
+  },
+  "gpu.mpoOff": {
+    "title": { "en": "Fix a flickering or black picture in some apps", "de": "Flackernde oder schwarze Bilder in manchen Apps beheben" },
+    "notice": { "en": "Only worth trying if you see flicker or black flashes. The PC can use more power, for example with videos.", "de": "Nur sinnvoll, wenn das Bild flackert oder kurz schwarz wird. Der PC kann mehr Strom brauchen, etwa bei Videos." }
+  },
+
+  // 03-input-latency.json
+  "input.mouseAccelOff": {
+    "title": { "en": "Move the mouse pointer the same distance every time", "de": "Den Mauszeiger immer gleich weit bewegen" },
+    "notice": { "en": "Only how far you push the mouse counts, not how fast. At first the pointer may feel slower.", "de": "Es zählt nur noch, wie weit du die Maus schiebst, nicht wie schnell. Am Anfang wirkt der Zeiger vielleicht langsamer." }
+  },
+  "input.layoutHotkeyOff": {
+    "title": { "en": "Stop switching the keyboard language by accident", "de": "Versehentliches Wechseln der Tastatursprache verhindern" },
+    "notice": { "en": "Alt+Shift and Ctrl+Shift no longer change it. Windows+Space still does.", "de": "Alt+Umschalt und Strg+Umschalt ändern sie nicht mehr. Mit Windows+Leertaste geht es weiterhin." }
+  },
+
+  // 04-memory-storage.json
+  "memory.compressionOff": {
+    "title": { "en": "Stop Windows from packing data in memory more tightly", "de": "Daten im Arbeitsspeicher nicht mehr zusammenpacken" },
+    "notice": { "en": "You will probably notice nothing. When memory runs full, the PC can become slower than before.", "de": "Wahrscheinlich merkst du nichts. Wird der Arbeitsspeicher voll, kann der PC langsamer werden als vorher." }
+  },
+  "memory.sysmainOff": {
+    "title": { "en": "Stop loading often used programs in advance", "de": "Häufig genutzte Programme nicht mehr vorab laden" },
+    "notice": { "en": "You will probably notice nothing. After turning on the PC, programs may open a little slower the first time.", "de": "Wahrscheinlich merkst du nichts. Nach dem Einschalten öffnen sich Programme beim ersten Mal vielleicht etwas langsamer." }
+  },
+  "memory.pagefileSystemManaged": {
+    "title": { "en": "Prevent crashes when memory is full", "de": "Abstürzen bei vollem Arbeitsspeicher vorbeugen" },
+    "notice": { "en": "Helps when programs crash because memory has run out. Windows uses some space on the drive for it.", "de": "Hilft, wenn Programme abstürzen, weil der Arbeitsspeicher voll ist. Windows belegt dafür etwas Platz auf dem Laufwerk." }
+  },
+  "storage.trimOn": {
+    "title": { "en": "Let Windows take care of the SSD again", "de": "Windows die SSD wieder pflegen lassen" },
+    "notice": { "en": "This helps the SSD to stay fast when it saves files. In daily use you will hardly notice it.", "de": "Das hilft der SSD, beim Speichern schnell zu bleiben. Im Alltag merkst du davon kaum etwas." }
+  },
+  "storage.lastAccessOff": {
+    "title": { "en": "Stop noting when each file was last opened", "de": "Nicht mehr festhalten, wann eine Datei geöffnet wurde" },
+    "notice": { "en": "You will not notice a difference. Some backup and cleanup programs need this information, though.", "de": "Du merkst keinen Unterschied. Manche Programme zum Sichern oder Aufräumen brauchen diese Angabe aber." }
+  },
+  "storage.storageSenseOn": {
+    "title": { "en": "Let Windows clean up when space runs low", "de": "Windows bei wenig Platz selbst aufräumen lassen" },
+    "notice": { "en": "What has been in the Recycle Bin for over 30 days is then deleted for good. Undo does not bring it back.", "de": "Was über 30 Tage im Papierkorb liegt, wird dann endgültig gelöscht. Auch Rückgängig holt es nicht zurück." }
+  },
+
+  // 05-network.json
+  "network.throttlingIndex": {
+    "title": { "en": "Lift a network limit while music or video plays", "de": "Eine Netzwerkbremse bei Musik und Videos aufheben" },
+    "notice": { "en": "You will probably notice nothing. If the sound crackles during large downloads afterwards, undo this.", "de": "Wahrscheinlich merkst du nichts. Knackt danach der Ton bei großen Downloads, mach es rückgängig." }
+  },
+  "network.nagleOff": {
+    "title": { "en": "Confirm received network data right away", "de": "Empfangene Netzwerkdaten sofort bestätigen" },
+    "notice": { "en": "You will probably notice nothing. That games react faster is not proven.", "de": "Wahrscheinlich merkst du nichts. Dass Spiele dadurch schneller reagieren, ist nicht belegt." }
+  },
+  "network.deliveryOptimizationP2POff": {
+    "title": { "en": "Stop sharing Windows updates with other PCs", "de": "Windows-Updates nicht mehr mit anderen PCs teilen" },
+    "notice": { "en": "Your PC no longer sends update files to others. Several PCs at home then each download their own updates.", "de": "Dein PC schickt keine Update-Dateien mehr an andere. Mehrere PCs zu Hause laden ihre Updates dann einzeln herunter." }
+  },
+  "network.preferIpv4": {
+    "title": { "en": "Try the older kind of internet address first", "de": "Zuerst die ältere Art von Internetadressen probieren" },
+    "notice": { "en": "Can help when some servers answer slowly or not reliably. Otherwise you will notice nothing.", "de": "Kann helfen, wenn manche Server langsam oder unzuverlässig antworten. Sonst merkst du nichts." }
+  },
+  "network.linkedConnections": {
+    "title": { "en": "Reach network drives from programs run as administrator", "de": "Netzlaufwerke auch als Administrator erreichen" },
+    "notice": { "en": "A setup or backup program then finds files on a drive such as Z:. A harmful program could reach them too.", "de": "Ein Setup oder Sicherungsprogramm findet dann Dateien auf Laufwerken wie Z:. Ein schädliches Programm aber auch." }
+  },
+
+  // 06-privacy-background.json
+  "privacy.telemetryOff": {
+    "title": { "en": "Send Microsoft as little diagnostic data as possible", "de": "So wenig Diagnosedaten wie möglich an Microsoft senden" },
+    "notice": { "en": "In daily use you will notice nothing. Settings then says that your organization manages this page.", "de": "Im Alltag merkst du nichts. In den Einstellungen steht dann, dass deine Organisation diese Seite verwaltet." }
+  },
+  "privacy.activityHistoryOff": {
+    "title": { "en": "Stop recording what you do on the PC", "de": "Nicht mehr aufzeichnen, was du am PC machst" },
+    "notice": { "en": "Windows no longer notes which apps, files and websites you opened. In daily use you will hardly notice it.", "de": "Windows merkt sich nicht mehr, welche Apps, Dateien und Webseiten du geöffnet hast. Im Alltag fällt das kaum auf." }
+  },
+  "privacy.consumerFeaturesOff": {
+    "title": { "en": "Turn off app suggestions from Microsoft", "de": "App-Vorschläge von Microsoft ausschalten" },
+    "notice": { "en": "The Start menu no longer suggests apps. This works only on Windows Enterprise and Education.", "de": "Das Startmenü schlägt keine Apps mehr vor. Das klappt nur mit Windows Enterprise und Education." }
+  },
+  "privacy.locationOff": {
+    "title": { "en": "Turn off location for the whole PC", "de": "Den Standort für den ganzen PC ausschalten" },
+    "notice": { "en": "Apps, the automatic time zone and Find my device no longer know where the PC is.", "de": "Apps, die automatische Zeitzone und die Suche nach dem Gerät wissen nicht mehr, wo der PC ist." }
+  },
+  "background.backgroundAppsOff": {
+    "title": { "en": "Stop Store apps from running in the background", "de": "Apps aus dem Store im Hintergrund anhalten" },
+    "notice": { "en": "Messages from such apps may show up only when you open the app. Do not expect faster games.", "de": "Nachrichten solcher Apps siehst du vielleicht erst, wenn du die App öffnest. Schnellere Spiele darfst du nicht erwarten." }
+  },
+  "background.aiOff": {
+    "title": { "en": "Stop Recall from taking pictures of your screen", "de": "Recall keine Bilder vom Bildschirm mehr machen lassen" },
+    "notice": { "en": "Pictures that Recall has already saved are deleted for good. Undo does not bring them back.", "de": "Schon gespeicherte Bilder von Recall werden endgültig gelöscht. Auch Rückgängig holt sie nicht zurück." }
+  },
+  "background.widgetsOff": {
+    "title": { "en": "Turn off the panel with news and weather (widgets)", "de": "Die Tafel mit Nachrichten und Wetter ausschalten (Widgets)" },
+    "notice": { "en": "Weather and news disappear from the taskbar.", "de": "Wetter und Nachrichten verschwinden aus der Taskleiste." }
+  },
+  "background.widgetsBoardOff": {
+    "title": { "en": "Take the widgets button off the taskbar", "de": "Den Knopf für Widgets aus der Taskleiste nehmen" },
+    "notice": { "en": "The panel with weather and news no longer opens by accident, because it is turned off.", "de": "Die Tafel mit Wetter und Nachrichten geht nicht mehr aus Versehen auf, denn sie ist ausgeschaltet." }
+  },
+
+  // 07-visual-explorer.json
+  "visual.bestPerformance": {
+    "title": { "en": "Turn off animations and shadows", "de": "Animationen und Schatten ausschalten" },
+    "notice": { "en": "Menus and windows appear at once instead of gliding. Everything looks a little plainer.", "de": "Menüs und Fenster springen sofort auf, statt zu gleiten. Alles sieht etwas schlichter aus." }
+  },
+  "visual.transparencyOff": {
+    "title": { "en": "Turn off see-through menus and windows", "de": "Durchscheinende Menüs und Fenster ausschalten" },
+    "notice": { "en": "The Start menu, the taskbar and apps get a solid background.", "de": "Startmenü, Taskleiste und Apps bekommen einen einfarbigen Hintergrund." }
+  },
+  "explorer.fileExtensions": {
+    "title": { "en": "Show full file names, such as photo.jpg", "de": "Vollständige Dateinamen zeigen, etwa foto.jpg" },
+    "notice": { "en": "You can spot a fake \"letter.pdf.exe\", for example. Keep the ending when you rename a file.", "de": "Du erkennst zum Beispiel eine gefälschte „brief.pdf.exe“. Lass beim Umbenennen die Endung stehen." }
+  },
+  "explorer.driveLettersFirst": {
+    "title": { "en": "Show the drive letter in front of the name", "de": "Den Laufwerksbuchstaben vor den Namen setzen" },
+    "notice": { "en": "You then read \"(C:) Local Disk\" instead of \"Local Disk (C:)\".", "de": "Du liest dann „(C:) Lokaler Datenträger“ statt „Lokaler Datenträger (C:)“." }
+  },
+  "explorer.shortcutSuffixOff": {
+    "title": { "en": "Give new shortcuts a shorter name", "de": "Neuen Verknüpfungen einen kürzeren Namen geben" },
+    "notice": { "en": "The word \"Shortcut\" no longer stands at the end of the name.", "de": "Am Ende des Namens steht nicht mehr „- Verknüpfung“." }
+  },
+  "explorer.menuGiveAccessOff": {
+    "title": { "en": "Remove \"Give access to\" from the right-click menu", "de": "„Zugriff gewähren auf“ aus dem Rechtsklickmenü nehmen" },
+    "notice": { "en": "To share a folder on your network, undo this first. Folders you share already stay shared.", "de": "Willst du einen Ordner im Netzwerk freigeben, mach das erst rückgängig. Schon freigegebene Ordner bleiben freigegeben." }
+  },
+  "explorer.menuPreviousVersionsOff": {
+    "title": { "en": "Remove \"Restore previous versions\" from right-click menus", "de": "„Vorgängerversionen“ aus dem Rechtsklickmenü nehmen" },
+    "notice": { "en": "You then get an older copy of a file back only through your backup program.", "de": "Eine ältere Fassung einer Datei bekommst du dann nur noch über dein Sicherungsprogramm zurück." }
+  },
+  "explorer.menuTerminalOff": {
+    "title": { "en": "Remove \"Open in Terminal\" from the right-click menu", "de": "„In Terminal öffnen“ aus dem Rechtsklickmenü nehmen" },
+    "notice": { "en": "The menu of a folder gets one line shorter. The Terminal app stays and opens from the Start menu.", "de": "Das Menü eines Ordners wird eine Zeile kürzer. Die App Terminal bleibt und startet weiter über das Startmenü." }
+  },
+  "explorer.menuCastOff": {
+    "title": { "en": "Remove \"Cast to Device\" from the right-click menu", "de": "„Wiedergabe auf Gerät“ aus dem Rechtsklickmenü nehmen" },
+    "notice": { "en": "You can no longer send videos and pictures to another device from this menu.", "de": "Videos und Bilder kannst du über dieses Menü nicht mehr an ein anderes Gerät schicken." }
+  },
+  "explorer.menuShareOff": {
+    "title": { "en": "Remove \"Share\" from the right-click menu", "de": "„Freigabe“ aus dem Rechtsklickmenü nehmen" },
+    "notice": { "en": "You can no longer send a file to another app from this menu.", "de": "Eine Datei kannst du über dieses Menü nicht mehr an eine andere App schicken." }
+  },
+  "explorer.endTask": {
+    "title": { "en": "Close a frozen program from the taskbar", "de": "Eingefrorene Programme über die Taskleiste schließen" },
+    "notice": { "en": "Right-click its icon and choose \"End task\". What you had not saved in it is lost.", "de": "Klick mit rechts auf das Symbol und wähle „Task beenden“. Was du dort nicht gespeichert hast, geht verloren." }
+  },
+  "explorer.classicContextMenu": {
+    "title": { "en": "Bring back the full right-click menu", "de": "Das vollständige Rechtsklickmenü zurückholen" },
+    "notice": { "en": "You see all entries at once and no longer have to choose \"Show more options\" first.", "de": "Du siehst sofort alle Einträge, ohne den Umweg über „Weitere Optionen anzeigen“." }
+  },
+  "explorer.preloadOff": {
+    "title": { "en": "Stop keeping File Explorer ready in the background", "de": "Den Datei-Explorer nicht mehr im Hintergrund bereithalten" },
+    "notice": { "en": "This saves a little memory, but File Explorer opens a bit slower.", "de": "Das spart ein wenig Arbeitsspeicher, dafür öffnet sich der Datei-Explorer etwas langsamer." }
+  },
+  "explorer.multiSelectMenu": {
+    "title": { "en": "Open or print many files at once", "de": "Viele Dateien auf einmal öffnen oder drucken" },
+    "notice": { "en": "This then works with up to 99 files instead of 15. A wrong click can also open or print that many.", "de": "Das geht dann mit bis zu 99 Dateien statt 15. Auch ein falscher Klick kann so viele öffnen oder drucken." }
+  },
+
+  // 08-expert.json
+  "security.vbsOff": {
+    "title": { "en": "Turn off a protection of Windows for more speed", "de": "Einen Schutz von Windows für mehr Tempo ausschalten" },
+    "notice": { "en": "Some games gain a few percent. Malware has it easier, and some online games may refuse to start.", "de": "Manche Spiele gewinnen ein paar Prozent. Schadsoftware hat es leichter, und einige Online-Spiele starten vielleicht nicht." }
+  },
+
+  // 09-system-leftovers.json
+  "system.restorePointFrequency": {
+    "title": { "en": "Let Windows save its state more than once a day", "de": "Windows seinen Stand mehrmals am Tag sichern lassen" },
+    "notice": { "en": "Windows can then save its state before Tunero changes something. You will notice nothing else.", "de": "Windows kann seinen Stand dann sichern, bevor Tunero etwas ändert. Sonst merkst du nichts davon." }
+  },
+  "leftover.usePlatformClock": {
+    "title": { "en": "Remove a clock setting from old tuning guides", "de": "Eine Uhreinstellung aus alten Tuning-Anleitungen entfernen" },
+    "notice": { "en": "Some games may run a little better. Have your BitLocker recovery key ready, because this changes how Windows starts.", "de": "Manche Spiele laufen vielleicht etwas besser. Leg den BitLocker-Schlüssel bereit, denn das ändert den Start von Windows." }
+  },
+
+  // 10-gpu-driver.json
+  "nvidia.lowLatencyOn": {
+    "title": { "en": "Reduce delay when the graphics card is at its limit", "de": "Verzögerung bei ausgelasteter Grafikkarte verringern" },
+    "notice": { "en": "Some games react a little faster to your input. In others the picture can run slightly less evenly.", "de": "Manche Spiele reagieren etwas schneller auf deine Eingaben. In anderen kann das Bild etwas ungleichmäßiger laufen." }
+  },
+  "nvidia.shaderCacheUnlimited": {
+    "title": { "en": "Keep prepared game graphics without a size limit", "de": "Vorbereitete Spielgrafik ohne Größenlimit behalten" },
+    "notice": { "en": "Games may stutter less in the first minutes. With many games this needs a lot of space on the drive.", "de": "Spiele ruckeln in den ersten Minuten vielleicht weniger. Bei vielen Spielen braucht das viel Platz auf dem Laufwerk." }
+  },
+  "nvidia.textureFilteringPerformance": {
+    "title": { "en": "Draw surfaces in games more simply", "de": "Oberflächen in Spielen einfacher zeichnen" },
+    "notice": { "en": "Surfaces further away can look less sharp. Whether games run faster is not proven.", "de": "Oberflächen in der Ferne können unschärfer aussehen. Ob Spiele schneller laufen, ist nicht belegt." }
+  },
+  "nvidia.preferMaxPerformance": {
+    "title": { "en": "Keep the graphics card at full power in all games", "de": "Die Grafikkarte in allen Spielen auf voller Leistung halten" },
+    "notice": { "en": "The PC uses more power and gets warmer and louder. Whether games run more evenly has not been measured.", "de": "Der PC braucht mehr Strom, wird wärmer und lauter. Ob Spiele gleichmäßiger laufen, ist nicht gemessen." }
+  },
+
+  // 11-network-adapter.json
+  "network.nicPowerSavingOff": {
+    "title": { "en": "Keep the connection by network cable awake", "de": "Die Verbindung per Netzwerkkabel wach halten" },
+    "notice": { "en": "Can help when the connection by cable drops now and then. It is gone for a moment while the change is made.", "de": "Kann helfen, wenn die Verbindung per Kabel ab und zu abbricht. Während der Änderung ist sie kurz weg." }
+  },
+  "network.nicAllowPowerOffOff": {
+    "title": { "en": "Repair the network connection after sleep", "de": "Die Netzwerkverbindung nach dem Aufwachen reparieren" },
+    "notice": { "en": "Can help when the cable connection is missing after sleep. The PC can then no longer be woken over the network.", "de": "Kann helfen, wenn die Verbindung per Kabel nach dem Aufwachen fehlt. Übers Netzwerk lässt sich der PC nicht mehr wecken." }
+  },
+  "network.interruptModerationOff": {
+    "title": { "en": "Pass on each piece of network data at once", "de": "Jedes Stück Netzwerkdaten sofort weitergeben" },
+    "notice": { "en": "You will probably notice nothing in games. Large downloads keep the processor busier.", "de": "In Spielen merkst du wahrscheinlich nichts. Große Downloads beschäftigen den Prozessor stärker." }
+  },
+  "network.dns.cloudflare": {
+    "title": { "en": "Look up website addresses through Cloudflare", "de": "Adressen von Websites über Cloudflare nachschlagen" },
+    "notice": { "en": "Websites may open a little faster or slower. Games do not react faster.", "de": "Websites öffnen sich vielleicht etwas schneller oder langsamer. Spiele reagieren dadurch nicht schneller." }
+  },
+  "network.dns.google": {
+    "title": { "en": "Look up website addresses through Google", "de": "Adressen von Websites über Google nachschlagen" },
+    "notice": { "en": "Websites may open a little faster or slower. Games do not react faster.", "de": "Websites öffnen sich vielleicht etwas schneller oder langsamer. Spiele reagieren dadurch nicht schneller." }
+  },
+  "network.dns.quad9": {
+    "title": { "en": "Look up website addresses through Quad9", "de": "Adressen von Websites über Quad9 nachschlagen" },
+    "notice": { "en": "Quad9 blocks websites it considers dangerous. Games do not react faster.", "de": "Quad9 sperrt Websites, die es für gefährlich hält. Spiele reagieren dadurch nicht schneller." }
+  },
+  "network.dns.opendns": {
+    "title": { "en": "Look up website addresses through OpenDNS", "de": "Adressen von Websites über OpenDNS nachschlagen" },
+    "notice": { "en": "Websites may open a little faster or slower. Games do not react faster.", "de": "Websites öffnen sich vielleicht etwas schneller oder langsamer. Spiele reagieren dadurch nicht schneller." }
+  },
+  "network.dns.adguard": {
+    "title": { "en": "Look up website addresses through AdGuard", "de": "Adressen von Websites über AdGuard nachschlagen" },
+    "notice": { "en": "Many ads and trackers are blocked. Some websites or apps may not work fully.", "de": "Viel Werbung und viele Tracker werden gesperrt. Manche Websites oder Apps funktionieren vielleicht nicht ganz." }
+  },
+  "network.dns.automatic": {
+    "title": { "en": "Look up website addresses through your router again", "de": "Adressen von Websites wieder über den Router nachschlagen" },
+    "notice": { "en": "Removes servers that you or a program had set. Usually your internet provider then answers again.", "de": "Entfernt Server, die du oder ein Programm eingestellt hat. Meist antwortet dann wieder dein Internetanbieter." }
+  },
+
+  // 12-privacy-core.json
+  "privacy.advertisingIdOff": {
+    "title": { "en": "Take away the number that apps use for ads", "de": "Apps die Kennung für Werbung wegnehmen" },
+    "notice": { "en": "Ads in apps no longer match your interests. You will see just as many as before.", "de": "Werbung in Apps passt nicht mehr zu deinen Interessen. Weniger wird sie dadurch nicht." }
+  },
+  "privacy.tailoredExperiencesOff": {
+    "title": { "en": "Turn off tips and ads based on how you use Windows", "de": "Auf dich zugeschnittene Tipps und Werbung ausschalten" },
+    "notice": { "en": "Microsoft no longer uses your diagnostic data for them. Tips and ads can still appear.", "de": "Microsoft nutzt deine Diagnosedaten nicht mehr dafür. Tipps und Werbung können trotzdem noch erscheinen." }
+  },
+  "privacy.feedbackNotificationsOff": {
+    "title": { "en": "Stop Windows from asking for your opinion", "de": "Windows nicht mehr nach deiner Meinung fragen lassen" },
+    "notice": { "en": "Nothing pops up any more to ask for feedback. You can still send some yourself.", "de": "Es gehen keine Fenster mehr auf, die um Feedback bitten. Von dir aus kannst du weiterhin Feedback schicken." }
+  },
+  "privacy.diagnosticLogsLimited": {
+    "title": { "en": "Send fewer details to Microsoft after a crash", "de": "Nach einem Absturz weniger Einzelheiten senden" },
+    "notice": { "en": "You will notice nothing. It only has an effect if you send optional diagnostic data.", "de": "Du merkst nichts davon. Das wirkt nur, wenn du optionale Diagnosedaten an Microsoft sendest." }
+  },
+  "privacy.inkingTypingOff": {
+    "title": { "en": "Stop Windows from learning how you type and write", "de": "Windows nicht mehr aus deinem Tippen lernen lassen" },
+    "notice": { "en": "Word suggestions fit you less well. The words learned so far are deleted, and Undo does not bring them back.", "de": "Wortvorschläge passen weniger gut. Die gelernten Wörter werden gelöscht, auch Rückgängig holt sie nicht zurück." }
+  },
+  "privacy.onlineSpeechOff": {
+    "title": { "en": "Stop sending speech to Microsoft for recognition", "de": "Gesprochenes nicht mehr an Microsoft senden" },
+    "notice": { "en": "Dictating text no longer works in some languages and apps.", "de": "Das Diktieren von Text funktioniert in manchen Sprachen und Apps nicht mehr." }
+  },
+  "privacy.webSearchOff": {
+    "title": { "en": "Search the Start menu without web results", "de": "Im Startmenü ohne Ergebnisse aus dem Internet suchen" },
+    "notice": { "en": "You see only what is on this PC. For the web you use your browser.", "de": "Du siehst nur, was auf diesem PC ist. Im Internet suchst du mit dem Browser." }
+  },
+  "privacy.searchHighlightsOff": {
+    "title": { "en": "Remove the daily pictures and topics from the search", "de": "Tägliche Bilder und Themen aus der Suche entfernen" },
+    "notice": { "en": "The search window opens without news of the day and popular topics.", "de": "Das Suchfenster öffnet sich ohne Neuigkeiten des Tages und beliebte Themen." }
+  },
+  "privacy.cloudSearchOff": {
+    "title": { "en": "Leave online files out of the Windows search", "de": "Dateien aus dem Internet bei der Suche weglassen" },
+    "notice": { "en": "The search no longer shows files from OneDrive or your work account. You can still open them there.", "de": "Die Windows-Suche zeigt nichts mehr aus OneDrive oder deinem Arbeitskonto. Öffnen kannst du die Dateien dort weiterhin." }
+  },
+  "privacy.cloudClipboardOff": {
+    "title": { "en": "Keep copied text on this PC only", "de": "Kopierten Text nur auf diesem PC behalten" },
+    "notice": { "en": "Copying on this PC and pasting on another one no longer works.", "de": "Hier kopieren und auf einem anderen PC einfügen geht dann nicht mehr." }
+  },
+  "privacy.suggestionsOff": {
+    "title": { "en": "Turn off tips and suggestions from Windows", "de": "Tipps und Vorschläge von Windows ausschalten" },
+    "notice": { "en": "Fewer hints in the Start menu and Settings, and no welcome screen after updates.", "de": "Weniger Hinweise in Startmenü und Einstellungen, und keine Willkommensseite nach Updates." }
+  },
+  "privacy.onlineTipsOff": {
+    "title": { "en": "Remove tips and help links from Settings", "de": "Tipps und Hilfe-Links aus den Einstellungen entfernen" },
+    "notice": { "en": "Settings no longer loads help from the internet, so the links to it are missing.", "de": "Die Einstellungen laden keine Hilfe mehr aus dem Internet, deshalb fehlen die Links dorthin." }
+  },
+  "privacy.appLaunchTrackingOff": {
+    "title": { "en": "Stop Windows from noting which apps you start", "de": "Windows nicht mehr festhalten lassen, was du startest" },
+    "notice": { "en": "The list of your most used apps in the Start menu stays as it is and no longer changes.", "de": "Die Liste deiner meistgenutzten Apps im Startmenü bleibt stehen und ändert sich nicht mehr." }
+  },
+  "privacy.languageListOff": {
+    "title": { "en": "Stop telling websites which languages you use", "de": "Websites nicht mehr verraten, welche Sprachen du nutzt" },
+    "notice": { "en": "You will rarely notice it. Some websites may then show themselves in another language.", "de": "Das fällt selten auf. Manche Websites zeigen sich danach vielleicht in einer anderen Sprache." }
+  },
+  "privacy.findMyDeviceOff": {
+    "title": { "en": "Stop reporting where this PC is", "de": "Den Standort dieses PCs nicht mehr melden" },
+    "notice": { "en": "If the PC is lost or stolen, you can no longer find or lock it from afar.", "de": "Geht der PC verloren oder wird er gestohlen, kannst du ihn nicht mehr aus der Ferne finden oder sperren." }
+  },
+  "privacy.errorReportingOff": {
+    "title": { "en": "Stop sending crash reports to Microsoft", "de": "Keine Absturzberichte mehr an Microsoft senden" },
+    "notice": { "en": "You will hardly notice it. Windows no longer offers solutions for known problems.", "de": "Das fällt kaum auf. Windows bietet bei bekannten Problemen keine Lösungen mehr an." }
+  },
+  "privacy.ceipOff": {
+    "title": { "en": "Stop sending usage statistics to Microsoft", "de": "Keine Nutzungsstatistik mehr an Microsoft senden" },
+    "notice": { "en": "You will not notice a difference.", "de": "Du merkst keinen Unterschied." }
+  },
+  "privacy.appCompatTelemetryOff": {
+    "title": { "en": "Stop reporting which programs you have installed", "de": "Installierte Programme nicht mehr an Microsoft melden" },
+    "notice": { "en": "You will notice nothing. Microsoft may learn later when a program does not get along with a new Windows version.", "de": "Du merkst nichts davon. Microsoft erfährt aber schlechter, wenn ein Programm mit einem neuen Windows nicht klarkommt." }
+  },
+  "privacy.appPersonalDataOff": {
+    "title": { "en": "Keep contacts, calendar and mail from Store apps", "de": "Apps aus dem Store nicht an Kontakte und Mails lassen" },
+    "notice": { "en": "Apps from the Store that need your contacts, calendar or messages no longer work fully.", "de": "Apps aus dem Store, die Kontakte, Kalender oder Nachrichten brauchen, funktionieren nicht mehr ganz." }
+  },
+  "privacy.settingsSyncOff": {
+    "title": { "en": "Stop copying your settings to other PCs", "de": "Einstellungen nicht mehr auf andere PCs übertragen" },
+    "notice": { "en": "A new PC no longer takes over your colors, passwords and language by itself.", "de": "Ein neuer PC übernimmt Farben, Kennwörter und Sprache nicht mehr von selbst." }
+  },
+  "privacy.messageSyncOff": {
+    "title": { "en": "Stop backing up text messages online", "de": "Keine Sicherung von SMS im Internet" },
+    "notice": { "en": "Matters only on devices with a mobile connection. On most PCs you will notice nothing.", "de": "Wichtig ist das nur für Geräte mit Mobilfunk. Auf den meisten PCs merkst du nichts." }
+  },
+  "privacy.phoneLinkOff": {
+    "title": { "en": "Stop linking this PC to a phone", "de": "Diesen PC nicht mehr mit einem Handy verbinden" },
+    "notice": { "en": "You no longer see messages, photos and notifications from your phone on this PC.", "de": "Nachrichten, Fotos und Benachrichtigungen von deinem Handy siehst du nicht mehr auf diesem PC." }
+  },
+  "privacy.crossDeviceOff": {
+    "title": { "en": "Stop working across several devices", "de": "Zusammenarbeit mit deinen anderen Geräten ausschalten" },
+    "notice": { "en": "You can no longer send a file to a PC nearby or go on with a task on another device.", "de": "Dateien an einen PC in der Nähe schicken oder dort weiterarbeiten geht dann nicht mehr." }
+  },
+  "privacy.mapsTrafficOff": {
+    "title": { "en": "Stop updating saved maps in the background", "de": "Gespeicherte Landkarten nicht mehr aktualisieren" },
+    "notice": { "en": "You will probably notice nothing, because Microsoft no longer develops the Windows Maps app.", "de": "Wahrscheinlich merkst du nichts, denn Microsoft entwickelt die Karten-App von Windows nicht mehr weiter." }
+  },
+  "privacy.clipboardHistoryOff": {
+    "title": { "en": "Stop keeping what you copied earlier", "de": "Früher Kopiertes nicht mehr aufbewahren" },
+    "notice": { "en": "Windows then remembers only the last thing you copied. Windows+V no longer shows older items.", "de": "Windows merkt sich dann nur das zuletzt Kopierte. Windows+V zeigt nichts Älteres mehr." }
+  },
+  "privacy.speechModelUpdatesOff": {
+    "title": { "en": "Stop downloading better speech recognition", "de": "Keine Verbesserungen der Spracherkennung mehr laden" },
+    "notice": { "en": "Dictation and reading aloud keep working, but they no longer improve.", "de": "Diktieren und Vorlesen funktionieren weiter, werden aber nicht mehr besser." }
+  },
+
+  // 13-services.json
+  "services.gamingPreset": {
+    "title": { "en": "Start three rarely used helpers of Windows only on demand", "de": "Drei selten genutzte Windows-Helfer nur bei Bedarf starten" },
+    "notice": { "en": "You will probably notice nothing. A shortcut to a file you moved to another drive no longer repairs itself.", "de": "Wahrscheinlich merkst du nichts. Verschiebst du eine Datei auf ein anderes Laufwerk, findet die Verknüpfung sie nicht mehr." }
+  },
+
+  // 14-profiles.json
+  "battery.boostOffDc": {
+    "title": { "en": "Slow the processor down on battery to save power", "de": "Im Akkubetrieb Tempo gegen längere Laufzeit tauschen" },
+    "notice": { "en": "The battery usually lasts longer and the fan runs less often. Demanding work and games then run clearly slower.", "de": "Der Akku hält meist länger, und der Lüfter läuft seltener. Aufwendige Arbeiten und Spiele werden dafür deutlich langsamer." }
+  },
+  "battery.wifiPowerSavingDc": {
+    "title": { "en": "Let Wi-Fi save as much power as possible on battery", "de": "WLAN im Akkubetrieb möglichst viel Strom sparen lassen" },
+    "notice": { "en": "The battery may last a little longer. Video calls and online games can stutter on battery.", "de": "Der Akku hält vielleicht etwas länger. Videoanrufe und Online-Spiele können im Akkubetrieb stocken." }
+  },
+  "battery.pcieAspmMaxDc": {
+    "title": { "en": "Let built-in devices save power on battery again", "de": "Eingebaute Geräte im Akkubetrieb wieder Strom sparen lassen" },
+    "notice": { "en": "The battery may last a little longer. If a device acts up on battery afterwards, undo this.", "de": "Der Akku hält vielleicht etwas länger. Macht danach ein Gerät im Akkubetrieb Ärger, mach es rückgängig." }
+  },
+  "quiet.boostOff": {
+    "title": { "en": "Make the PC quieter and cooler, with less top speed", "de": "Den PC leiser und kühler machen, mit weniger Spitzentempo" },
+    "notice": { "en": "The fans have less to do. Games and demanding programs run slower.", "de": "Die Lüfter haben weniger zu tun. Spiele und aufwendige Programme laufen langsamer." }
+  },
+  "quiet.powerModeEfficiency": {
+    "title": { "en": "Let the PC save power rather than hurry", "de": "Den PC lieber sparsam als schnell arbeiten lassen" },
+    "notice": { "en": "Less heat and fan noise. Programs react a little more slowly, and games lose speed.", "de": "Weniger Wärme und Lüftergeräusch. Programme reagieren etwas langsamer, und Spiele verlieren Tempo." }
+  },
+  "office.clipboardHistoryOn": {
+    "title": { "en": "Paste things you copied earlier", "de": "Früher Kopiertes noch einmal einfügen" },
+    "notice": { "en": "Windows+V shows a list of what you copied. Copied passwords are in that list too.", "de": "Windows+V zeigt eine Liste mit allem, was du kopiert hast. Auch kopierte Kennwörter stehen darin." }
+  },
+  "office.launchToThisPc": {
+    "title": { "en": "Open File Explorer with your drives and folders", "de": "Den Datei-Explorer mit Laufwerken und Ordnern öffnen" },
+    "notice": { "en": "You no longer see your recent files first. They are one click away, under Home.", "de": "Deine zuletzt benutzten Dateien siehst du nicht mehr zuerst. Mit einem Klick auf „Start“ sind sie wieder da." }
+  },
+  "background.edgeBoostOff": {
+    "title": { "en": "Run Edge only while you use it", "de": "Edge nur laufen lassen, wenn du es benutzt" },
+    "notice": { "en": "Websites work as before, but the first window opens a little slower. Edge says that your organization manages it.", "de": "Alles im Browser geht wie vorher, nur öffnet sich das erste Fenster langsamer. Edge meldet, dass es verwaltet wird." }
+  },
+
+  // 15-updates-devices.json
+  "updates.driversExcluded": {
+    "title": { "en": "Stop Windows from replacing your drivers", "de": "Windows deine Treiber nicht mehr austauschen lassen" },
+    "notice": { "en": "A graphics driver you installed stays. In return, you have to update all drivers yourself.", "de": "Ein selbst installierter Grafiktreiber bleibt, wie er ist. Dafür musst du alle Treiber selbst aktualisieren." }
+  },
+  "privacy.deviceMetadataOff": {
+    "title": { "en": "Stop extra apps from arriving with a new mouse or headset", "de": "Keine Zusatz-Apps mehr zu neuer Maus oder neuem Headset" },
+    "notice": { "en": "New devices still work. If you want the maker's app, for example for lighting, you install it yourself.", "de": "Neue Geräte funktionieren weiter. Willst du die App des Herstellers, etwa für die Beleuchtung, installierst du sie selbst." }
+  },
+  "system.registryBackup": {
+    "title": { "en": "Let Windows keep a spare copy of its settings", "de": "Windows seine Einstellungen zusätzlich sichern lassen" },
+    "notice": { "en": "You will notice nothing. It takes about 100 MB and can help an expert if Windows no longer starts.", "de": "Du merkst nichts davon. Das braucht etwa 100 MB und kann Fachleuten helfen, wenn Windows nicht mehr startet." }
+  },
+
+  // 16-browser.json
+  "edge.diagnosticDataRequired": {
+    "title": { "en": "Let Edge send only the most necessary data to Microsoft", "de": "Edge nur das Nötigste an Microsoft senden lassen" },
+    "notice": { "en": "You will not notice a difference. Microsoft no longer learns from Edge which websites you visit.", "de": "Du merkst keinen Unterschied. Microsoft erfährt über Edge nicht mehr, welche Websites du besuchst." }
+  },
+  "edge.personalizationOff": {
+    "title": { "en": "Stop Edge from collecting your browsing for ads", "de": "Edge dein Surfen nicht mehr für Werbung sammeln lassen" },
+    "notice": { "en": "News, search results and suggestions from Microsoft fit you less well. Ads stay, but they are more general.", "de": "Nachrichten, Suche und Vorschläge von Microsoft passen weniger zu dir. Werbung bleibt, ist aber allgemeiner." }
+  },
+  "edge.shoppingOff": {
+    "title": { "en": "Turn off coupons and price comparison in Edge", "de": "Gutscheine und Preisvergleich in Edge ausschalten" },
+    "notice": { "en": "Fewer pop-ups in online shops, but no more automatic coupons. Works only without a private Microsoft account in Edge.", "de": "Weniger Einblendungen in Online-Shops, aber auch keine Gutscheine mehr. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.sidebarOff": {
+    "title": { "en": "Hide the bar at the right edge of Edge", "de": "Die Leiste am rechten Rand von Edge ausblenden" },
+    "notice": { "en": "More room for websites. What you pinned there is gone. Works only without a private Microsoft account in Edge.", "de": "Mehr Platz für Websites. Was du dort angeheftet hast, ist weg. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.setupPromptsOff": {
+    "title": { "en": "Skip the setup pages and questions of Edge", "de": "Einrichtungsseiten und Nachfragen von Edge überspringen" },
+    "notice": { "en": "Edge no longer asks to become your main browser or to copy data from another one.", "de": "Edge fragt nicht mehr, ob es dein Standardbrowser werden oder Daten aus einem anderen Browser holen soll." }
+  },
+  "edge.newTabQuiet": {
+    "title": { "en": "Open new tabs in Edge without news", "de": "Neue Tabs in Edge ohne Nachrichten öffnen" },
+    "notice": { "en": "No news and no weather in a new tab. Works only without a private Microsoft account in Edge.", "de": "In einem neuen Tab stehen keine Nachrichten und kein Wetter. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.quickLinksOff": {
+    "title": { "en": "Hide the website tiles in new tabs of Edge", "de": "Die Kacheln mit Websites in neuen Tabs ausblenden" },
+    "notice": { "en": "Your own tiles disappear too. Works only without a private Microsoft account in Edge.", "de": "Auch deine eigenen Kacheln verschwinden. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.promotionsOff": {
+    "title": { "en": "Turn off ads for Microsoft services in Edge", "de": "Werbung für Microsoft-Dienste in Edge ausschalten" },
+    "notice": { "en": "Fewer pop-ups and offers. Edge no longer points out new features.", "de": "Weniger Einblendungen und Angebote. Edge weist nicht mehr auf neue Funktionen hin." }
+  },
+  "edge.trackingPreventionStrict": {
+    "title": { "en": "Let Edge block as many trackers as possible", "de": "Edge möglichst viele Tracker sperren lassen" },
+    "notice": { "en": "Some videos, comments or sign-in buttons may not work. Works only without a private Microsoft account in Edge.", "de": "Manche Videos, Kommentare oder Anmeldeknöpfe gehen dann nicht. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.searchSuggestionsOff": {
+    "title": { "en": "Send nothing while you type in the address bar of Edge", "de": "Beim Tippen in der Adresszeile von Edge nichts senden" },
+    "notice": { "en": "You no longer get search suggestions as you type. Works only without a private Microsoft account in Edge.", "de": "Beim Tippen kommen keine Suchvorschläge mehr. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.localSuggestionsOff": {
+    "title": { "en": "Hide visited pages while you type in Edge", "de": "Besuchte Seiten beim Tippen in Edge nicht vorschlagen" },
+    "notice": { "en": "Nobody sees them by accident, but you type addresses in full. Works only without a private Microsoft account in Edge.", "de": "Niemand sieht sie zufällig, du musst Adressen aber ganz tippen. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.errorPageServicesOff": {
+    "title": { "en": "Stop asking Microsoft when a page does not load", "de": "Microsoft nicht fragen, wenn eine Seite nicht lädt" },
+    "notice": { "en": "The sign-in page of a hotel Wi-Fi may not open by itself. Works only without a private Microsoft account in Edge.", "de": "Die Anmeldeseite im Hotel-WLAN öffnet sich vielleicht nicht von selbst. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.networkPredictionOff": {
+    "title": { "en": "Load pages in Edge only when you open them", "de": "Seiten in Edge erst laden, wenn du sie öffnest" },
+    "notice": { "en": "Pages may open a little later. Works only without a private Microsoft account in Edge.", "de": "Seiten öffnen sich vielleicht etwas später. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.feedbackOff": {
+    "title": { "en": "Turn off surveys and feedback in Edge", "de": "Umfragen und Feedback in Edge ausschalten" },
+    "notice": { "en": "Edge no longer asks what you think. You cannot report problems from the browser any more either.", "de": "Edge fragt nicht mehr nach deiner Meinung. Probleme kannst du aus dem Browser dann auch nicht mehr melden." }
+  },
+  "edge.paymentQueryOff": {
+    "title": { "en": "Hide from websites that you saved a card in Edge", "de": "Websites nicht verraten, ob Karten in Edge gespeichert sind" },
+    "notice": { "en": "Some shops may no longer offer quick payment. Works only without a private Microsoft account in Edge.", "de": "Manche Shops bieten schnelles Bezahlen dann nicht an. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.passwordSavingOff": {
+    "title": { "en": "Stop Edge from offering to save passwords", "de": "Edge nicht mehr anbieten lassen, Kennwörter zu speichern" },
+    "notice": { "en": "Saved ones keep working, new ones you keep elsewhere. Works only without a private Microsoft account in Edge.", "de": "Gespeicherte Kennwörter bleiben, neue bewahrst du woanders auf. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.signInOff": {
+    "title": { "en": "Use Edge without a Microsoft account", "de": "Edge ohne Microsoft-Konto nutzen" },
+    "notice": { "en": "Favorites, passwords and open tabs no longer appear on your other devices.", "de": "Favoriten, Kennwörter und offene Tabs erscheinen nicht mehr auf deinen anderen Geräten." }
+  },
+  "edge.aiOff": {
+    "title": { "en": "Remove the built-in AI from Edge", "de": "Die eingebaute KI aus Edge entfernen" },
+    "notice": { "en": "Frees some space on the drive. Searching your history then finds only exact words.", "de": "Das macht etwas Platz auf dem Laufwerk frei. Die Suche im Verlauf findet nur noch genaue Wörter." }
+  },
+  "edge.cloudWritingOff": {
+    "title": { "en": "Keep what you write on websites on this PC", "de": "Auf Websites Geschriebenes auf dem PC behalten" },
+    "notice": { "en": "Edge suggests no words and corrects more simply. Works only without a private Microsoft account in Edge.", "de": "Edge schlägt keine Wörter vor und korrigiert einfacher. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.tabServicesOff": {
+    "title": { "en": "Stop Edge from sending your open tabs to Microsoft", "de": "Edge offene Tabs nicht mehr an Microsoft senden lassen" },
+    "notice": { "en": "Edge no longer sorts tabs into groups for you. Works only without a private Microsoft account in Edge.", "de": "Edge sortiert Tabs nicht mehr für dich in Gruppen. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "edge.visualSearchOff": {
+    "title": { "en": "Remove the search button from pictures in Edge", "de": "Den Suchknopf auf Bildern in Edge entfernen" },
+    "notice": { "en": "You can no longer search the web for a picture. Works only without a private Microsoft account in Edge.", "de": "Im Internet nach einem Bild suchen geht dort nicht mehr. Gilt nur ohne privates Microsoft-Konto in Edge." }
+  },
+  "chrome.aiOff": {
+    "title": { "en": "Turn off the AI features in Chrome", "de": "Die KI-Funktionen in Chrome ausschalten" },
+    "notice": { "en": "Gemini and the AI search in the address bar are gone. Chrome loads no AI onto your drive any more.", "de": "Gemini und die KI-Suche in der Adresszeile sind weg. Chrome lädt keine KI mehr auf dein Laufwerk." }
+  },
+  "chrome.aiNoTraining": {
+    "title": { "en": "Stop Google from learning from your AI questions in Chrome", "de": "Google nicht aus deinen KI-Fragen in Chrome lernen lassen" },
+    "notice": { "en": "You will not notice a difference. The AI features stay.", "de": "Du merkst keinen Unterschied. Die KI-Funktionen bleiben." }
+  },
+  "chrome.urlDataOff": {
+    "title": { "en": "Stop Chrome from telling Google which pages you visit", "de": "Chrome besuchte Seiten nicht mehr an Google melden lassen" },
+    "notice": { "en": "You will hardly notice it. Chrome says that your organization manages it.", "de": "Das fällt kaum auf. Chrome meldet, dass deine Organisation es verwaltet." }
+  },
+  "chrome.promotionsOff": {
+    "title": { "en": "Turn off Chrome's advertising for itself", "de": "Werbung von Chrome für sich selbst ausschalten" },
+    "notice": { "en": "Chrome no longer asks to become your main browser. It no longer tells you when a price drops.", "de": "Chrome will nicht mehr dein Standardbrowser werden. Hinweise auf gesunkene Preise gibt es auch nicht mehr." }
+  },
+  "chrome.backgroundOff": {
+    "title": { "en": "Run Chrome only while you use it", "de": "Chrome nur laufen lassen, wenn du es benutzt" },
+    "notice": { "en": "More free memory when Chrome is closed. Notifications from websites then arrive only while Chrome is open.", "de": "Ist Chrome zu, bleibt mehr Arbeitsspeicher frei. Benachrichtigungen von Websites kommen nur noch bei offenem Chrome." }
+  },
+  "brave.cryptoOff": {
+    "title": { "en": "Remove crypto money and paid offers from Brave", "de": "Kryptogeld und Bezahlangebote aus Brave entfernen" },
+    "notice": { "en": "Brave's wallet, its Rewards and its VPN service stop working.", "de": "Brieftasche, Rewards und der VPN-Dienst von Brave funktionieren dann nicht mehr." }
+  },
+  "brave.aiChatOff": {
+    "title": { "en": "Turn off the AI assistant in Brave", "de": "Den KI-Assistenten in Brave ausschalten" },
+    "notice": { "en": "The assistant Leo disappears from the sidebar and the address bar.", "de": "Der Assistent Leo verschwindet aus der Seitenleiste und der Adresszeile." }
+  },
+  "brave.telemetryOff": {
+    "title": { "en": "Stop Brave from sending usage data", "de": "Brave keine Nutzungsdaten mehr senden lassen" },
+    "notice": { "en": "You will not notice a difference.", "de": "Du merkst keinen Unterschied." }
+  },
+  "brave.extrasOff": {
+    "title": { "en": "Remove news, video calls and playlists from Brave", "de": "Nachrichten, Videoanrufe und Playlists aus Brave entfernen" },
+    "notice": { "en": "New tabs open without news. If you use one of the three, leave this as it is.", "de": "Neue Tabs öffnen sich ohne Nachrichten. Nutzt du eins davon, lass alles, wie es ist." }
+  },
+  "firefox.aiOff": {
+    "title": { "en": "Turn off the AI features in Firefox", "de": "Die KI-Funktionen in Firefox ausschalten" },
+    "notice": { "en": "The chatbot in the sidebar is gone. Firefox no longer translates websites for you either.", "de": "Der Chatbot in der Seitenleiste ist weg. Auch Websites übersetzt Firefox dann nicht mehr für dich." }
+  },
+  "firefox.telemetryOff": {
+    "title": { "en": "Stop Firefox from sending usage data", "de": "Firefox keine Nutzungsdaten mehr senden lassen" },
+    "notice": { "en": "You will not notice a difference. Reports after a crash are a separate setting in Firefox.", "de": "Du merkst keinen Unterschied. Berichte nach einem Absturz stellst du in Firefox getrennt ein." }
+  },
+  "firefox.sponsoredOff": {
+    "title": { "en": "Remove paid entries from the first page of Firefox", "de": "Bezahlte Einträge von der Firefox-Startseite entfernen" },
+    "notice": { "en": "Your own shortcuts, the search box and normal stories stay.", "de": "Deine eigenen Verknüpfungen, das Suchfeld und normale Artikel bleiben." }
+  },
+  "firefox.promotionsOff": {
+    "title": { "en": "Turn off tips and recommendations in Firefox", "de": "Tipps und Empfehlungen in Firefox ausschalten" },
+    "notice": { "en": "Fewer hints while you browse. Firefox no longer points out new features or add-ons.", "de": "Weniger Hinweise beim Surfen. Firefox weist nicht mehr auf neue Funktionen oder Erweiterungen hin." }
+  },
+  "edge.startupLaunchOff": {
+    "title": { "en": "Stop Edge from opening when Windows starts", "de": "Edge beim Start von Windows geschlossen lassen" },
+    "notice": { "en": "No browser window greets you after you sign in. You open Edge yourself when you need it.", "de": "Nach der Anmeldung geht kein Browserfenster mehr auf. Du öffnest Edge selbst, wenn du es brauchst." }
+  },
+
+  // 17-ai-permissions.json
+  "ai.recallOff": {
+    "title": { "en": "Remove Recall from this PC", "de": "Recall von diesem PC entfernen" },
+    "notice": { "en": "Pictures of your screen that Recall saved are deleted for good. Undo does not bring them back.", "de": "Bilder vom Bildschirm, die Recall gespeichert hat, werden endgültig gelöscht. Auch Rückgängig holt sie nicht zurück." }
+  },
+  "ai.paintOff": {
+    "title": { "en": "Turn off AI pictures in Paint", "de": "KI-Bilder in Paint ausschalten" },
+    "notice": { "en": "Paint no longer makes pictures from your words. You can still erase things and remove a background.", "de": "Paint macht keine Bilder mehr aus deinen Worten. Hintergrund entfernen und Radieren per KI bleiben." }
+  },
+  "ai.notepadOff": {
+    "title": { "en": "Turn off the AI features in Notepad", "de": "Die KI-Funktionen im Editor von Windows ausschalten" },
+    "notice": { "en": "The buttons for rewriting and summarizing text are gone. Everything else works as before.", "de": "Die Knöpfe zum Umschreiben und Zusammenfassen von Text sind weg. Alles andere geht wie vorher." }
+  },
+  "ai.clickToDoOff": {
+    "title": { "en": "Stop Windows from offering actions for what is on screen", "de": "Keine Aktionen mehr zum Bildschirminhalt vorschlagen lassen" },
+    "notice": { "en": "Windows takes no more pictures of your screen for these suggestions. Click to Do is gone.", "de": "Windows macht dafür keine Bilder vom Bildschirm mehr. Die Funktion Click to Do ist weg." }
+  },
+  "perm.cameraOff": {
+    "title": { "en": "Keep Store apps away from the camera", "de": "Apps aus dem Store nicht an die Kamera lassen" },
+    "notice": { "en": "Video calls in apps from the Store stop working. Other programs can still use the camera.", "de": "Videoanrufe mit Apps aus dem Store gehen dann nicht mehr. Andere Programme können die Kamera weiter nutzen." }
+  },
+  "perm.microphoneOff": {
+    "title": { "en": "Keep Store apps away from the microphone", "de": "Apps aus dem Store nicht ans Mikrofon lassen" },
+    "notice": { "en": "Calls and voice messages in apps from the Store stop working. Other programs can still use the microphone.", "de": "Anrufe und Sprachnachrichten mit Apps aus dem Store gehen nicht mehr. Andere Programme können es weiter nutzen." }
+  },
+  "perm.notificationsOff": {
+    "title": { "en": "Keep Store apps from reading your notifications", "de": "Apps aus dem Store keine Benachrichtigungen lesen lassen" },
+    "notice": { "en": "An app that sends notifications on to your watch, for example, no longer gets them.", "de": "Eine App, die Benachrichtigungen etwa an deine Uhr weitergibt, bekommt sie dann nicht mehr." }
+  },
+  "perm.voiceActivationOff": {
+    "title": { "en": "Stop Store apps from starting when you say a word", "de": "Apps aus dem Store nicht mehr auf Zuruf starten lassen" },
+    "notice": { "en": "A voice assistant from the Store no longer answers when you call it.", "de": "Ein Sprachassistent aus dem Store antwortet nicht mehr, wenn du ihn rufst." }
+  },
+  "perm.motionOff": {
+    "title": { "en": "Keep Store apps from reading motion sensors", "de": "Apps aus dem Store keine Bewegungsdaten lesen lassen" },
+    "notice": { "en": "Fitness apps from the Store that count your movement stop doing so. If you use no such app, you will notice nothing.", "de": "Fitness-Apps aus dem Store erfassen deine Bewegung nicht mehr. Nutzt du keine solche App, merkst du nichts." }
+  },
+  "perm.phoneOff": {
+    "title": { "en": "Keep Store apps from making phone calls", "de": "Apps aus dem Store nicht mehr telefonieren lassen" },
+    "notice": { "en": "Apps from the Store can no longer call through your phone. Other programs are not affected.", "de": "Apps aus dem Store können nicht mehr über dein Handy anrufen. Andere Programme sind nicht betroffen." }
+  },
+  "perm.radiosOff": {
+    "title": { "en": "Keep Store apps from switching Bluetooth", "de": "Apps aus dem Store nicht mehr Bluetooth schalten lassen" },
+    "notice": { "en": "If an app from the Store needs Bluetooth, you turn it on in Settings yourself.", "de": "Braucht eine App aus dem Store Bluetooth, schaltest du es in den Einstellungen selbst ein." }
+  },
+  "perm.devicesOff": {
+    "title": { "en": "Keep Store apps from talking to wireless devices nearby", "de": "Apps aus dem Store nicht an Funkgeräte in der Nähe lassen" },
+    "notice": { "en": "Apps from the Store that set up smart lamps or fitness bands, for example, no longer reach them.", "de": "Apps aus dem Store, die etwa Lampen oder Fitnessbänder einrichten, erreichen diese dann nicht mehr." }
+  },
+  "perm.screenshotsOff": {
+    "title": { "en": "Keep Store apps from capturing your screen", "de": "Apps aus dem Store nicht deinen Bildschirm aufnehmen lassen" },
+    "notice": { "en": "Apps from the Store for screenshots or meetings can no longer show your screen. Other programs still can.", "de": "Apps aus dem Store für Bildschirmfotos oder Besprechungen können das dann nicht mehr. Andere Programme schon." }
+  },
+  "perm.presenceOff": {
+    "title": { "en": "Keep Store apps from noticing that you sit at the PC", "de": "Apps aus dem Store nicht merken lassen, ob du am PC sitzt" },
+    "notice": { "en": "Apps from the Store no longer pause when you leave. Only some devices have such a sensor.", "de": "Apps aus dem Store machen keine Pause mehr, wenn du weggehst. Einen solchen Sensor haben nur manche Geräte." }
+  },
+  "perm.foregroundTextOff": {
+    "title": { "en": "Keep Store apps from reading other windows", "de": "Apps aus dem Store nicht in anderen Fenstern mitlesen lassen" },
+    "notice": { "en": "Apps from the Store that translate or read aloud what is in a window may stop doing so.", "de": "Apps aus dem Store, die Text aus einem Fenster übersetzen oder vorlesen, können das dann vielleicht nicht mehr." }
+  },
+
+  // 18-privacy-updates-focus.json
+  "privacy.locationServiceOff": {
+    "title": { "en": "Turn off location for everything in Windows", "de": "Den Standort für alles in Windows ausschalten" },
+    "notice": { "en": "Maps, weather and Find my device no longer know where the PC is.", "de": "Karten, Wetter und die Suche nach dem Gerät wissen nicht mehr, wo der PC ist." }
+  },
+  "privacy.searchConnectedOff": {
+    "title": { "en": "Stop the Windows search from using your location", "de": "Die Windows-Suche deinen Standort nicht nutzen lassen" },
+    "notice": { "en": "You will hardly notice it. On Windows Enterprise and Education the search then shows no web results either.", "de": "Das fällt kaum auf. Unter Windows Enterprise und Education zeigt die Suche dann auch nichts mehr aus dem Internet." }
+  },
+  "privacy.malwareReportOff": {
+    "title": { "en": "Stop reporting found malware to Microsoft", "de": "Gefundene Schadsoftware nicht mehr an Microsoft melden" },
+    "notice": { "en": "You will not notice a difference. Windows still looks for malware and removes it.", "de": "Du merkst keinen Unterschied. Windows sucht und entfernt Schadsoftware weiterhin." }
+  },
+  "privacy.thirdPartySpotlightOff": {
+    "title": { "en": "Turn off suggestions from other companies in Windows", "de": "Vorschläge anderer Firmen in Windows ausschalten" },
+    "notice": { "en": "Windows recommends no more apps from other companies. The pictures on the lock screen stay.", "de": "Windows empfiehlt keine Apps anderer Firmen mehr. Die Bilder auf dem Sperrbildschirm bleiben." }
+  },
+  "privacy.spotlightOff": {
+    "title": { "en": "Turn off the daily picture on the lock screen", "de": "Das tägliche Bild auf dem Sperrbildschirm ausschalten" },
+    "notice": { "en": "You choose a picture yourself, and tips there are gone. Works only on Windows Enterprise and Education.", "de": "Du wählst selbst ein Bild, auch die Tipps dort sind weg. Klappt nur mit Windows Enterprise und Education." }
+  },
+  "privacy.cloudContentOff": {
+    "title": { "en": "Stop loading tips and account notices from Microsoft", "de": "Tipps und Kontohinweise von Microsoft nicht mehr laden" },
+    "notice": { "en": "Fewer reminders, but no tips about new features either. Works only on Windows Enterprise and Education.", "de": "Weniger Erinnerungen, aber auch keine Tipps zu Neuem. Klappt nur mit Windows Enterprise und Education." }
+  },
+  "privacy.oneSettingsOff": {
+    "title": { "en": "Stop Windows from fetching settings from Microsoft", "de": "Windows keine Vorgaben mehr von Microsoft holen lassen" },
+    "notice": { "en": "Some apps may stop working, and some corrections from Microsoft may not reach this PC.", "de": "Manche Apps funktionieren vielleicht nicht mehr, und manche Korrektur von Microsoft kommt nicht an." }
+  },
+  "privacy.privacyExperienceOff": {
+    "title": { "en": "Skip the privacy questions when you sign in", "de": "Fragen zum Datenschutz bei der Anmeldung überspringen" },
+    "notice": { "en": "Windows no longer stops you with them after a large update. You find the choices in Settings.", "de": "Windows hält dich nach einem großen Update nicht mehr damit auf. Die Auswahl findest du in den Einstellungen." }
+  },
+  "privacy.recentFilesOff": {
+    "title": { "en": "Hide which files you opened last", "de": "Zuletzt geöffnete Dateien ausblenden" },
+    "notice": { "en": "They no longer show up in the Start menu, on the taskbar and in File Explorer.", "de": "Sie stehen nicht mehr im Startmenü, in der Taskleiste und im Datei-Explorer." }
+  },
+  "privacy.lockScreenCameraOff": {
+    "title": { "en": "Block the camera while the PC is locked", "de": "Die Kamera sperren, solange der PC gesperrt ist" },
+    "notice": { "en": "Nobody can take a picture from the lock screen, not even you.", "de": "Vom Sperrbildschirm aus kann niemand ein Foto machen, auch du nicht." }
+  },
+  "privacy.drmOnlineOff": {
+    "title": { "en": "Keep an old copy protection of Windows offline", "de": "Einen alten Kopierschutz nicht mehr ins Internet lassen" },
+    "notice": { "en": "Some old protected music and videos may no longer play. Streaming and games keep working.", "de": "Manche alte geschützte Musik und Videos laufen vielleicht nicht mehr. Streaming und Spiele gehen wie bisher." }
+  },
+  "privacy.oneDriveFolderBackupOff": {
+    "title": { "en": "Keep desktop, documents and pictures out of OneDrive", "de": "Desktop, Dokumente und Bilder nicht in OneDrive ablegen" },
+    "notice": { "en": "OneDrive no longer asks for these folders and does not back them up. Make sure you have a backup of your own.", "de": "OneDrive fragt nicht mehr nach diesen Ordnern und sichert sie nicht. Kümmere dich selbst um eine Sicherung." }
+  },
+  "background.oneDriveSyncOff": {
+    "title": { "en": "Stop OneDrive from copying files back and forth", "de": "OneDrive keine Dateien mehr abgleichen lassen" },
+    "notice": { "en": "Files that are only online no longer open here. New files in the OneDrive folder are no longer backed up.", "de": "Dateien, die nur online liegen, öffnen sich hier nicht mehr. Neue Dateien im OneDrive-Ordner werden nicht mehr gesichert." }
+  },
+  "updates.featureUpdatesDeferred": {
+    "title": { "en": "Get each new Windows version a year later", "de": "Jede neue Windows-Version erst ein Jahr später bekommen" },
+    "notice": { "en": "New features reach you later. The monthly security updates keep coming.", "de": "Neue Funktionen kommen später bei dir an. Die monatlichen Sicherheitsupdates kommen weiter." }
+  },
+  "updates.storeAutoUpdateOff": {
+    "title": { "en": "Update apps from the Store only when you say so", "de": "Apps aus dem Store nur noch selbst aktualisieren" },
+    "notice": { "en": "Apps and games from the Store stay old until you update them. That includes security fixes.", "de": "Apps und Spiele aus dem Store bleiben alt, bis du sie aktualisierst. Das gilt auch für Sicherheitskorrekturen." }
+  },
+  "updates.activeHoursEvening": {
+    "title": { "en": "Restart for updates only between 2 and 8 in the morning", "de": "Für Updates nur zwischen 2 und 8 Uhr nachts neu starten" },
+    "notice": { "en": "A game in the evening is not cut off. The PC has to be on at night, or you restart it yourself.", "de": "Ein Spiel am Abend bricht nicht ab. Der PC muss nachts an sein, oder du startest ihn selbst neu." }
+  },
+  "updates.restartWhenYouChoose": {
+    "title": { "en": "Choose yourself when to restart for updates", "de": "Selbst wählen, wann der PC für Updates neu startet" },
+    "notice": { "en": "You have about a week. After that Windows restarts on its own, 15 minutes after a warning.", "de": "Du hast etwa eine Woche Zeit. Danach startet Windows von selbst neu, 15 Minuten nach einer Warnung." }
+  },
+  "updates.maintenanceWindow": {
+    "title": { "en": "Install updates only at night", "de": "Updates nur nachts installieren" },
+    "notice": { "en": "The PC has to be on between 2 and 8 in the morning. Otherwise even security updates wait until you start them.", "de": "Der PC muss zwischen 2 und 8 Uhr nachts an sein. Sonst warten auch Sicherheitsupdates, bis du sie startest." }
+  },
+  "updates.qualityUpdatesWeekLater": {
+    "title": { "en": "Get the monthly updates a week later", "de": "Die monatlichen Updates eine Woche später bekommen" },
+    "notice": { "en": "Problems of the first days are known by then. In return, security holes stay open a week longer.", "de": "Probleme der ersten Tage sind dann schon bekannt. Dafür bleiben Sicherheitslücken eine Woche länger offen." }
+  },
+  "storage.appArchivingOff": {
+    "title": { "en": "Keep apps you rarely use fully installed", "de": "Selten genutzte Apps vollständig installiert lassen" },
+    "notice": { "en": "They open right away, even without internet, and keep using space on the drive.", "de": "Sie öffnen sich sofort, auch ohne Internet, und belegen weiter Platz auf dem Laufwerk." }
+  },
+  "focus.updateNotificationsReduced": {
+    "title": { "en": "See fewer messages about Windows updates", "de": "Weniger Meldungen zu Windows-Updates sehen" },
+    "notice": { "en": "Updates still install as before. Windows speaks up only when a restart is due.", "de": "Updates werden installiert wie bisher. Windows meldet sich nur noch, wenn ein Neustart ansteht." }
+  },
+  "focus.toastsOff": {
+    "title": { "en": "Stop messages from apps from popping up", "de": "Aufspringende Meldungen von Apps ausschalten" },
+    "notice": { "en": "Nothing covers a game or film any more. You see new chats, mails and reminders only when you look for them.", "de": "Nichts verdeckt mehr ein Spiel oder einen Film. Neue Chats, Mails und Erinnerungen siehst du erst, wenn du nachschaust." }
+  },
+  "focus.lockScreenToastsOff": {
+    "title": { "en": "Hide messages while the PC is locked", "de": "Nachrichten bei gesperrtem PC verbergen" },
+    "notice": { "en": "Nobody can read them on the lock screen. You see them after you sign in.", "de": "Auf dem Sperrbildschirm kann sie niemand mitlesen. Du siehst sie, sobald du angemeldet bist." }
+  },
+  "focus.notificationCenterOff": {
+    "title": { "en": "Remove the list of notifications from the taskbar", "de": "Die Liste der Benachrichtigungen aus der Taskleiste nehmen" },
+    "notice": { "en": "Missed messages can no longer be read later. The calendar at the clock is gone too.", "de": "Verpasste Nachrichten kannst du nicht mehr nachlesen. Auch der Kalender an der Uhr ist weg." }
+  },
+  "power.wakeTimersOff": {
+    "title": { "en": "Keep the PC from waking up by itself", "de": "Den PC nicht mehr von selbst aufwachen lassen" },
+    "notice": { "en": "The PC stays quiet at night. A backup or recording planned for the night no longer wakes it.", "de": "Nachts bleibt der PC still. Eine geplante Sicherung oder Aufnahme weckt ihn dann aber auch nicht mehr." }
+  },
+
+  // 19-personalize-security.json
+  "personalize.taskbarSearchHidden": {
+    "title": { "en": "Take the search off the taskbar", "de": "Die Suche aus der Taskleiste nehmen" },
+    "notice": { "en": "More room for your apps. To search, press the Windows key and type.", "de": "Mehr Platz für deine Apps. Zum Suchen drückst du die Windows-Taste und tippst los." }
+  },
+  "personalize.taskbarSearchIcon": {
+    "title": { "en": "Shrink the search on the taskbar to a small symbol", "de": "Die Suche in der Taskleiste auf ein Symbol verkleinern" },
+    "notice": { "en": "More room for your apps. The search still works as before.", "de": "Mehr Platz für deine Apps. Die Suche geht wie vorher." }
+  },
+  "personalize.taskViewHidden": {
+    "title": { "en": "Take the \"Task View\" button off the taskbar", "de": "Den Knopf „Aktive Anwendungen“ aus der Taskleiste nehmen" },
+    "notice": { "en": "More room for your apps. Windows+Tab still shows all open windows.", "de": "Mehr Platz für deine Apps. Mit Windows+Tab siehst du weiterhin alle offenen Fenster." }
+  },
+  "personalize.taskViewHiddenHome": {
+    "title": { "en": "Take the \"Task View\" button off your own taskbar", "de": "„Aktive Anwendungen“ aus deiner eigenen Taskleiste nehmen" },
+    "notice": { "en": "This changes only your account. Windows+Tab still shows all open windows.", "de": "Das gilt nur für dein Konto. Mit Windows+Tab siehst du weiterhin alle offenen Fenster." }
+  },
+  "personalize.startRecentlyAddedHidden": {
+    "title": { "en": "Hide newly installed apps in the Start menu", "de": "Neu installierte Apps im Startmenü ausblenden" },
+    "notice": { "en": "You find new apps in the full list or by typing their name.", "de": "Neue Apps findest du in der ganzen Liste oder wenn du ihren Namen tippst." }
+  },
+  "personalize.startRecentlyAddedHiddenHome": {
+    "title": { "en": "Hide newly installed apps in your own Start menu", "de": "Neu installierte Apps in deinem eigenen Startmenü ausblenden" },
+    "notice": { "en": "This changes only your account. You find new apps in the full list or with the search.", "de": "Das gilt nur für dein Konto. Neue Apps findest du in der ganzen Liste oder mit der Suche." }
+  },
+  "personalize.startMostUsedHidden": {
+    "title": { "en": "Hide your most used apps in the Start menu", "de": "Deine meistgenutzten Apps im Startmenü ausblenden" },
+    "notice": { "en": "Nobody sees at a glance which apps you use most. You open them from the full list.", "de": "Niemand sieht auf einen Blick, welche Apps du am meisten nutzt. Du öffnest sie über die ganze Liste." }
+  },
+  "personalize.logonBlurOff": {
+    "title": { "en": "Show a sharp picture when you sign in", "de": "Bei der Anmeldung ein scharfes Bild zeigen" },
+    "notice": { "en": "The picture behind the sign-in is no longer blurred. Nothing else changes.", "de": "Das Bild hinter der Anmeldung ist nicht mehr verschwommen. Sonst ändert sich nichts." }
+  },
+  "personalize.firstLogonAnimationOff": {
+    "title": { "en": "Skip the greeting the first time an account signs in", "de": "Die Begrüßung bei der ersten Anmeldung überspringen" },
+    "notice": { "en": "On a PC that is already set up you will probably notice nothing.", "de": "An einem PC, der schon eingerichtet ist, merkst du wahrscheinlich nichts." }
+  },
+  "system.verboseStatus": {
+    "title": { "en": "Show what Windows is doing when it starts or shuts down", "de": "Zeigen, was Windows beim Starten und Herunterfahren tut" },
+    "notice": { "en": "You see technical messages instead of \"Please wait\". They help when starting or shutting down hangs.", "de": "Du siehst technische Meldungen statt „Bitte warten“. Sie helfen, wenn der Start oder das Herunterfahren hängt." }
+  },
+  "personalize.hibernateInPowerMenu": {
+    "title": { "en": "Add Hibernate to the power menu", "de": "Den Ruhezustand ins Ein/Aus-Menü aufnehmen" },
+    "notice": { "en": "Your open programs are saved, and the PC then uses no power at all. Not every PC can do this.", "de": "Deine offenen Programme werden gesichert, und der PC braucht dann gar keinen Strom. Nicht jeder PC kann das." }
+  },
+  "explorer.openWithPromptsOff": {
+    "title": { "en": "Stop Windows from suggesting apps to open a file", "de": "Windows keine Apps mehr zum Öffnen vorschlagen lassen" },
+    "notice": { "en": "For an unknown file you choose a program yourself. New apps no longer announce what they can open.", "de": "Bei einer unbekannten Datei wählst du selbst ein Programm. Neue Apps melden nicht mehr, was sie öffnen können." }
+  },
+  "explorer.shortcutSearchOff": {
+    "title": { "en": "Stop the long search behind a dead shortcut", "de": "Bei toten Verknüpfungen nicht mehr lange suchen lassen" },
+    "notice": { "en": "Windows says at once that the file is gone. A shortcut to a moved file no longer repairs itself.", "de": "Windows sagt sofort, dass die Datei fehlt. Eine Verknüpfung zu einer verschobenen Datei repariert sich nicht mehr selbst." }
+  },
+  "personalize.inkWorkspaceOff": {
+    "title": { "en": "Turn off the panel for notes with a pen", "de": "Die Tafel für Notizen mit dem Stift ausschalten" },
+    "notice": { "en": "Without a pen you will notice nothing. With one, its button no longer opens the panel.", "de": "Ohne Stift merkst du nichts. Mit Stift öffnet dessen Knopf die Tafel nicht mehr." }
+  },
+  "personalize.defaultPrinterManual": {
+    "title": { "en": "Always print on the printer you chose", "de": "Immer auf dem Drucker drucken, den du gewählt hast" },
+    "notice": { "en": "Windows no longer switches to the printer you used last.", "de": "Windows wechselt nicht mehr zu dem Drucker, den du zuletzt benutzt hast." }
+  },
+  "input.accessibilityShortcutsOff": {
+    "title": { "en": "Stop the window that opens when you press Shift five times", "de": "Kein Fenster mehr, wenn du fünfmal Umschalt drückst" },
+    "notice": { "en": "It no longer interrupts a game. If you need Sticky Keys, you turn them on in Settings.", "de": "Es unterbricht kein Spiel mehr. Brauchst du die Einrastfunktion, schaltest du sie in den Einstellungen ein." }
+  },
+  "system.longPaths": {
+    "title": { "en": "Allow files deep inside many folders", "de": "Dateien in tief verschachtelten Ordnern erlauben" },
+    "notice": { "en": "Copying or unpacking such folders fails less often. Not every program can handle them.", "de": "Kopieren und Entpacken solcher Ordner schlägt seltener fehl. Nicht jedes Programm kommt damit zurecht." }
+  },
+  "security.puaProtection": {
+    "title": { "en": "Block unwanted programs that come with a download", "de": "Unerwünschte Programme aus Downloads sperren" },
+    "notice": { "en": "Adware and toolbars are stopped. Now and then this also blocks a program you want.", "de": "Werbeprogramme und Symbolleisten werden gestoppt. Ab und zu trifft es auch ein Programm, das du haben willst." }
+  },
+  "security.networkProtection": {
+    "title": { "en": "Block dangerous websites in every program", "de": "Gefährliche Websites in allen Programmen sperren" },
+    "notice": { "en": "This protects your chat program too, not only the browser. A harmless website can be blocked by mistake.", "de": "Das schützt auch dein Chat-Programm, nicht nur den Browser. Versehentlich kann es eine harmlose Website treffen." }
+  },
+  "security.lsaProtection": {
+    "title": { "en": "Protect your sign-in from being stolen", "de": "Deine Anmeldedaten vor Diebstahl schützen" },
+    "notice": { "en": "You will usually notice nothing. Some card readers and VPN programs may stop working.", "de": "Meist merkst du nichts. Manche Kartenleser und VPN-Programme funktionieren danach vielleicht nicht mehr." }
+  },
+  "security.defenderSandbox": {
+    "title": { "en": "Shield the virus scanner of Windows from attacks", "de": "Den Virenscanner von Windows vor Angriffen abschirmen" },
+    "notice": { "en": "You will not notice anything. With another virus scanner this has no effect.", "de": "Du merkst nichts davon. Mit einem anderen Virenscanner hat es keine Wirkung." }
+  },
+  "security.passwordRevealOff": {
+    "title": { "en": "Remove the eye button from password fields", "de": "Den Augen-Knopf aus Kennwortfeldern entfernen" },
+    "notice": { "en": "Nobody can make a typed password visible, but you cannot check it before you confirm either.", "de": "Niemand kann ein getipptes Kennwort sichtbar machen. Du kannst es vor dem Abschicken aber auch nicht prüfen." }
+  },
+  "security.llmnrOff": {
+    "title": { "en": "Stop asking every device in the network for names", "de": "Nicht mehr alle Geräte im Netz nach Namen fragen" },
+    "notice": { "en": "This makes it harder to steal your password in public Wi-Fi. Some printers may no longer be found by name.", "de": "Das erschwert den Diebstahl deines Kennworts im öffentlichen WLAN. Manche Drucker findet der PC vielleicht nicht mehr." }
+  },
+  "security.autoRestartSignOnOff": {
+    "title": { "en": "Sign in yourself after every restart", "de": "Dich nach jedem Neustart selbst anmelden" },
+    "notice": { "en": "After an update your programs wait until you have signed in.", "de": "Nach einem Update warten deine Programme, bis du dich angemeldet hast." }
+  },
+  "security.remoteAssistanceOff": {
+    "title": { "en": "Turn off the older remote help of Windows", "de": "Die ältere Fernhilfe von Windows ausschalten" },
+    "notice": { "en": "Nobody can connect through an invitation any more. The app Quick Assist still works.", "de": "Über eine Einladung kann sich niemand mehr verbinden. Die App „Remotehilfe“ funktioniert weiter." }
+  },
+  "security.projectionToPcOff": {
+    "title": { "en": "Stop other devices from showing their screen here", "de": "Andere Geräte ihr Bild nicht mehr hier zeigen lassen" },
+    "notice": { "en": "You can no longer send the picture of a phone or laptop to this PC.", "de": "Das Bild von einem Handy oder Laptop kannst du nicht mehr an diesen PC schicken." }
+  },
+  "security.autoPlayOff": {
+    "title": { "en": "Stop USB sticks from starting something by themselves", "de": "USB-Sticks nichts mehr von selbst starten lassen" },
+    "notice": { "en": "You open a stick, a disc or a memory card in File Explorer yourself.", "de": "Einen Stick, eine Disc oder eine Speicherkarte öffnest du selbst im Datei-Explorer." }
+  },
+  "security.deviceEncryptionPrevented": {
+    "title": { "en": "Stop Windows from encrypting the drive by itself", "de": "Windows das Laufwerk nicht von selbst verschlüsseln lassen" },
+    "notice": { "en": "Anybody who takes out the drive can then read your files. A drive that is encrypted already stays that way.", "de": "Wer das Laufwerk ausbaut, kann deine Dateien dann lesen. Ein schon verschlüsseltes Laufwerk bleibt verschlüsselt." }
+  },
+  "background.pcaOff": {
+    "title": { "en": "Stop Windows from offering help with old programs", "de": "Hilfe von Windows bei alten Programmen ausschalten" },
+    "notice": { "en": "If an old program fails, Windows no longer suggests a setting that might help.", "de": "Klappt ein altes Programm nicht, schlägt Windows keine passende Einstellung mehr vor." }
+  },
+  "network.smbThrottlingOff": {
+    "title": { "en": "Copy files from network drives at full speed", "de": "Dateien von Netzlaufwerken mit vollem Tempo kopieren" },
+    "notice": { "en": "Copying over a VPN or a slow connection can get faster. If copies break off afterwards, undo this.", "de": "Kopieren über VPN oder eine langsame Verbindung kann schneller werden. Bricht es danach ab, mach es rückgängig." }
+  },
+  "battery.noIndexingOnBattery": {
+    "title": { "en": "Sort new files into the search only when plugged in", "de": "Neue Dateien erst am Netzteil in die Suche aufnehmen" },
+    "notice": { "en": "The laptop has less to do on battery. New files show up in the search only once you plug it in.", "de": "Der Laptop hat im Akkubetrieb weniger zu tun. Neue Dateien findet die Suche erst, wenn er wieder am Netzteil war." }
+  },
+  "expert.legacyBootMenu": {
+    "title": { "en": "Open the emergency menu with F8 again", "de": "Das Notfallmenü wieder mit F8 öffnen" },
+    "notice": { "en": "You press F8 right after turning the PC on. On a fast PC the moment for it is very short.", "de": "Du drückst F8 direkt nach dem Einschalten. Bei einem schnellen PC ist der Moment dafür sehr kurz." }
+  },
+
+  // 20-network-doh.json
+  "network.dohAutoUpgrade": {
+    "title": { "en": "Send the look-up of website addresses encrypted", "de": "Das Nachschlagen von Website-Adressen verschlüsseln" },
+    "notice": { "en": "Works only with Cloudflare, Google or Quad9. If a network blocks it, websites may not open until you undo this.", "de": "Wirkt nur mit Cloudflare, Google oder Quad9. Sperrt ein Netz das, öffnen sich Websites erst wieder nach dem Rückgängigmachen." }
+  },
+
+  // 21-storage.json
+  "storage.reservedStorageOff": {
+    "title": { "en": "Get back the space Windows keeps for updates", "de": "Den Platz zurückholen, den Windows für Updates freihält" },
+    "notice": { "en": "You gain free space at once. On a nearly full drive, Windows updates can then fail.", "de": "Du gewinnst sofort freien Platz. Ist das Laufwerk fast voll, können Windows-Updates dann scheitern." }
+  },
+
+  // 22-personalize-settings.json
+  "personalize.darkMode": {
+    "title": { "en": "Switch Windows and apps to dark colors", "de": "Windows und Apps auf dunkle Farben umstellen" },
+    "notice": { "en": "Easier on the eyes in a dark room. Some older programs stay light.", "de": "Angenehmer für die Augen in einem dunklen Raum. Manche älteren Programme bleiben hell." }
+  },
+  "personalize.numLockAtSignIn": {
+    "title": { "en": "Turn on the number keys for the sign-in", "de": "Den Ziffernblock bei der Anmeldung einschalten" },
+    "notice": { "en": "You can type your PIN on the number pad right away. On small laptops some letters may become numbers.", "de": "Du kannst deine PIN gleich auf dem Ziffernblock tippen. Auf kleinen Laptops werden manche Buchstaben zu Zahlen." }
+  },
+  "personalize.accentTitleBars": {
+    "title": { "en": "Give windows a colored bar at the top", "de": "Fenstern oben einen farbigen Balken geben" },
+    "notice": { "en": "You see faster which window you are working in.", "de": "Du siehst schneller, in welchem Fenster du gerade arbeitest." }
+  },
+  "personalize.startRecommendedOff": {
+    "title": { "en": "Remove \"Recommended\" from the Start menu", "de": "„Empfohlen“ aus dem Startmenü entfernen" },
+    "notice": { "en": "Only your apps are left there. Files you opened recently no longer show up.", "de": "Dort stehen nur noch deine Apps. Zuletzt geöffnete Dateien erscheinen nicht mehr." }
+  },
+  "explorer.hiddenFiles": {
+    "title": { "en": "Show hidden files and folders", "de": "Versteckte Dateien und Ordner zeigen" },
+    "notice": { "en": "You find saved games and settings of programs more easily. Take care not to delete any of it by mistake.", "de": "Du findest Spielstände und Einstellungen von Programmen leichter. Lösch dort nichts aus Versehen." }
+  },
+  "personalize.taskbarLeft": {
+    "title": { "en": "Move the Start button and the symbols to the left", "de": "Start-Knopf und Symbole nach links rücken" },
+    "notice": { "en": "The Start button is in the corner again, as in older versions of Windows.", "de": "Der Start-Knopf sitzt wieder in der Ecke, wie bei älteren Windows-Versionen." }
+  },
+  "personalize.clockSeconds": {
+    "title": { "en": "Show seconds in the clock on the taskbar", "de": "In der Uhr der Taskleiste Sekunden zeigen" },
+    "notice": { "en": "This uses a little more power, which matters on a laptop running on battery.", "de": "Das braucht etwas mehr Strom. Wichtig ist das bei einem Laptop im Akkubetrieb." }
+  },
+  "personalize.taskbarNeverCombine": {
+    "title": { "en": "Show every window on the taskbar with its name", "de": "Jedes Fenster mit Namen in der Taskleiste zeigen" },
+    "notice": { "en": "You switch to the right window with one click. With many windows it gets crowded there.", "de": "Du wechselst mit einem Klick zum richtigen Fenster. Bei vielen Fenstern wird es dort eng." }
+  },
+  "personalize.startAllPins": {
+    "title": { "en": "Show all pinned apps in the Start menu at once", "de": "Alle angehefteten Apps im Startmenü auf einmal zeigen" },
+    "notice": { "en": "Suggestions and the list of all apps move further down.", "de": "Empfehlungen und die Liste aller Apps rücken weiter nach unten." }
+  },
+  "personalize.taskbarMainDisplayOnly": {
+    "title": { "en": "Show the taskbar on one monitor only", "de": "Die Taskleiste nur auf einem Monitor zeigen" },
+    "notice": { "en": "The other monitors stay free. You reach their windows from the taskbar on the main one.", "de": "Die anderen Monitore bleiben frei. Deren Fenster erreichst du über die Taskleiste am Hauptmonitor." }
+  },
+  "personalize.taskbarOwnWindows": {
+    "title": { "en": "Show on each taskbar only the windows of that monitor", "de": "Je Monitor nur dessen Fenster in der Taskleiste zeigen" },
+    "notice": { "en": "Each taskbar gets shorter. To reach a window, you have to know which monitor it is on.", "de": "Jede Taskleiste wird kürzer. Um ein Fenster zu erreichen, musst du wissen, auf welchem Monitor es ist." }
+  },
+  "focus.taskbarFlashingOff": {
+    "title": { "en": "Stop symbols on the taskbar from flashing", "de": "Das Blinken in der Taskleiste ausschalten" },
+    "notice": { "en": "Nothing distracts you there any more. You may notice later that a program is waiting for you.", "de": "Dort lenkt dich nichts mehr ab. Du merkst vielleicht später, dass ein Programm auf dich wartet." }
+  },
+  "focus.taskbarBadgesOff": {
+    "title": { "en": "Hide the small numbers on taskbar symbols", "de": "Die kleinen Zahlen an Symbolen der Taskleiste ausblenden" },
+    "notice": { "en": "You no longer see at a glance how many messages you have not read.", "de": "Du siehst nicht mehr auf einen Blick, wie viele Nachrichten du noch nicht gelesen hast." }
+  },
+  "personalize.showDesktopCornerOff": {
+    "title": { "en": "Stop a click in the corner from hiding all windows", "de": "Bei einem Klick in die Ecke die Fenster offen lassen" },
+    "notice": { "en": "A slip of the mouse no longer hides everything. Windows+D still shows the desktop.", "de": "Ein Ausrutscher mit der Maus blendet nicht mehr alles aus. Mit Windows+D siehst du den Desktop weiterhin." }
+  },
+  "personalize.snapAssistOff": {
+    "title": { "en": "Stop Windows from suggesting a second window", "de": "Kein zweites Fenster mehr vorschlagen lassen" },
+    "notice": { "en": "When you move a window to one side, the other half stays free. You fill it yourself.", "de": "Schiebst du ein Fenster an eine Seite, bleibt die andere Hälfte frei. Du füllst sie selbst." }
+  },
+  "personalize.snapLayoutsOff": {
+    "title": { "en": "Hide the box for arranging windows", "de": "Das Kästchen zum Anordnen von Fenstern ausblenden" },
+    "notice": { "en": "It no longer opens at the top of the screen or at the button that enlarges a window.", "de": "Es geht nicht mehr auf, wenn du ein Fenster nach oben ziehst oder auf den Knopf zum Vergrößern zeigst." }
+  },
+  "explorer.compactView": {
+    "title": { "en": "Move files in File Explorer closer together", "de": "Dateien im Datei-Explorer enger zusammenrücken" },
+    "notice": { "en": "You see more files at once. With a finger they are harder to hit.", "de": "Du siehst mehr Dateien auf einmal. Mit dem Finger triffst du sie schwerer." }
+  },
+  "explorer.itemCheckboxes": {
+    "title": { "en": "Tick files with a box to select them", "de": "Dateien zum Auswählen ankreuzen" },
+    "notice": { "en": "You can choose several files with the mouse alone, without holding a key.", "de": "Du kannst mehrere Dateien nur mit der Maus auswählen, ohne eine Taste zu halten." }
+  },
+  "focus.notificationSoundsOff": {
+    "title": { "en": "Show notifications without a sound", "de": "Benachrichtigungen ohne Ton anzeigen" },
+    "notice": { "en": "You can miss a message or reminder when you are not looking at the screen.", "de": "Schaust du gerade nicht auf den Bildschirm, verpasst du vielleicht eine Nachricht oder Erinnerung." }
+  },
+  "personalize.dynamicLightingOff": {
+    "title": { "en": "Stop Windows from controlling the colored lights", "de": "Windows die bunte Beleuchtung nicht mehr steuern lassen" },
+    "notice": { "en": "The program from the maker of your keyboard, mouse or PC then controls them alone.", "de": "Das übernimmt dann allein das Programm vom Hersteller deiner Tastatur, Maus oder deines PCs." }
+  },
+  "personalize.communicationsDuckingOff": {
+    "title": { "en": "Keep games and music loud during a call", "de": "Spiele und Musik beim Telefonieren laut lassen" },
+    "notice": { "en": "Windows no longer turns them down. A quiet voice can then be harder to understand.", "de": "Windows macht sie nicht mehr leiser. Eine leise Stimme verstehst du dann vielleicht schlechter." }
+  },
+  "personalize.desktopThisPc": {
+    "title": { "en": "Put the symbol for your drives on the desktop", "de": "Das Symbol für deine Laufwerke auf den Desktop legen" },
+    "notice": { "en": "The symbol \"This PC\" appears there. A double-click shows your drives.", "de": "Dort erscheint „Dieser PC“. Ein Doppelklick zeigt deine Laufwerke." }
+  },
+  "display.autoHdrOn": {
+    "title": { "en": "Show older games with richer colors and light", "de": "Ältere Spiele mit kräftigeren Farben und Licht zeigen" },
+    "notice": { "en": "Needs a monitor with HDR, and HDR has to be on. Some games look pale or too bright with it.", "de": "Das braucht einen Monitor mit HDR, und HDR muss an sein. Manche Spiele wirken damit blass oder zu hell." }
+  },
+  "personalize.titleBarShakeOff": {
+    "title": { "en": "Stop windows from vanishing when you shake one", "de": "Fenster nicht mehr durch Schütteln verschwinden lassen" },
+    "notice": { "en": "Shaking a window by its top edge no longer hides the others. In Windows 11 this is usually the case already.", "de": "Schüttelst du ein Fenster am oberen Rand, bleiben die anderen da. In Windows 11 ist das meist schon so." }
+  },
+  "personalize.menuDelayShort": {
+    "title": { "en": "Open submenus faster", "de": "Untermenüs schneller öffnen" },
+    "notice": { "en": "Submenus open almost at once. They can also open when the mouse only passes over them.", "de": "Untermenüs gehen fast sofort auf, manchmal auch, wenn die Maus nur darüberfährt." }
+  },
+  "personalize.hoverTimeShort": {
+    "title": { "en": "Show the small help texts at the mouse sooner", "de": "Kleine Hilfetexte an der Maus früher zeigen" },
+    "notice": { "en": "In some programs they appear faster, sometimes also when you only move the mouse across.", "de": "In manchen Programmen erscheinen sie schneller, ab und zu auch, wenn du die Maus nur vorbeibewegst." }
+  },
+  "personalize.startWebsitesHidden": {
+    "title": { "en": "Hide suggested websites in the Start menu", "de": "Vorgeschlagene Websites im Startmenü ausblenden" },
+    "notice": { "en": "Your files and apps stay there. You open websites in the browser.", "de": "Deine Dateien und Apps bleiben dort. Websites öffnest du im Browser." }
+  },
+  "personalize.startCategoryViewHidden": {
+    "title": { "en": "List apps in the Start menu from A to Z", "de": "Apps im Startmenü von A bis Z zeigen" },
+    "notice": { "en": "Windows no longer sorts them into groups such as games or work.", "de": "Windows sortiert sie nicht mehr in Gruppen nach Themen." }
+  },
+
+  // 23-more-settings.json
+  "focus.startAccountNotificationsOff": {
+    "title": { "en": "Stop reminders about your Microsoft account in Start", "de": "Hinweise zum Microsoft-Konto im Startmenü ausschalten" },
+    "notice": { "en": "Fewer hints about cloud storage and subscriptions. You may also miss one that matters, such as a new sign-in.", "de": "Weniger Hinweise auf Cloudspeicher und Abos. Vielleicht entgeht dir auch ein wichtiger, etwa zu einer neuen Anmeldung." }
+  },
+  "focus.altTabTabsOff": {
+    "title": { "en": "Show only windows when you press Alt+Tab", "de": "Bei Alt+Tab nur Fenster zeigen" },
+    "notice": { "en": "Tabs from Edge no longer fill the list. You switch between them in Edge itself.", "de": "Tabs aus Edge füllen die Liste nicht mehr. Zwischen ihnen wechselst du in Edge selbst." }
+  },
+  "privacy.searchHistoryOff": {
+    "title": { "en": "Stop saving what you search for on this PC", "de": "Nicht mehr speichern, wonach du auf dem PC suchst" },
+    "notice": { "en": "Others at this PC do not see new searches. What was saved before stays until you delete it.", "de": "Andere an diesem PC sehen neue Suchen nicht. Was schon gespeichert ist, bleibt, bis du es löschst." }
+  },
+  "input.printScreenSnippingOff": {
+    "title": { "en": "Copy the whole screen with the Print Screen key again", "de": "Mit der Druck-Taste wieder den ganzen Bildschirm kopieren" },
+    "notice": { "en": "Windows opens no window for cropping any more. For a part of the screen, press Windows+Shift+S.", "de": "Es öffnet sich kein Fenster zum Zuschneiden mehr. Für einen Ausschnitt drückst du Windows+Umschalt+S." }
+  },
+  "focus.lockScreenTipsOff": {
+    "title": { "en": "Remove tips and fun facts from the lock screen", "de": "Tipps und Fakten vom Sperrbildschirm entfernen" },
+    "notice": { "en": "If a new picture from Microsoft appeared there each day, one fixed picture stays instead.", "de": "Kam dort bisher regelmäßig ein neues Bild von Microsoft, bleibt nun ein festes Bild stehen." }
+  },
+  "focus.finishSetupOff": {
+    "title": { "en": "Skip the setup screen after you sign in", "de": "Den Einrichtungsbildschirm nach der Anmeldung überspringen" },
+    "notice": { "en": "Your desktop appears right away. You can still set everything up in Settings.", "de": "Dein Desktop erscheint sofort. In den Einstellungen kannst du weiterhin alles einrichten." }
+  },
+  "explorer.syncProviderNotificationsOff": {
+    "title": { "en": "Hide suggestions for cloud storage in File Explorer", "de": "Hinweise auf Cloudspeicher im Datei-Explorer ausblenden" },
+    "notice": { "en": "No more hints from OneDrive or similar apps above your folders. Your files stay as they are.", "de": "Über deinen Ordnern stehen keine Hinweise von OneDrive und ähnlichen Apps mehr. Deine Dateien bleiben, wie sie sind." }
+  },
+  "explorer.fullPathTitle": {
+    "title": { "en": "Show at the top where a folder is", "de": "Oben im Fenster zeigen, wo ein Ordner liegt" },
+    "notice": { "en": "You can tell folders with the same name apart. File Explorer looks the same otherwise.", "de": "So hältst du Ordner mit gleichem Namen auseinander. Sonst sieht der Datei-Explorer aus wie vorher." }
+  },
+  "display.vrrOn": {
+    "title": { "en": "Make the picture smoother in some older games", "de": "Manche ältere Spiele flüssiger darstellen" },
+    "notice": { "en": "Needs a monitor that adapts to the game (G-SYNC, FreeSync). Torn pictures and stutter can become fewer.", "de": "Das braucht einen Monitor, der sich dem Spiel anpasst (G-SYNC, FreeSync). Das Bild reißt und ruckelt dann vielleicht seltener." }
+  },
+
+  // 24-tool-gaps.json
+  "gpu.gameDvrPolicyOff": {
+    "title": { "en": "Stop game recording for everyone on this PC", "de": "Spielaufnahmen für alle auf diesem PC ausschalten" },
+    "notice": { "en": "Nobody can save clips or stream with the Xbox Game Bar any more. Other recording programs keep working.", "de": "Mit der Xbox Game Bar kann niemand mehr Clips speichern oder streamen. Andere Aufnahmeprogramme gehen weiter." }
+  },
+  "privacy.silentAppInstallsOff": {
+    "title": { "en": "Stop Windows from installing apps you did not ask for", "de": "Windows keine ungefragten Apps mehr installieren lassen" },
+    "notice": { "en": "No new promoted apps arrive by themselves. Apps that are already there stay.", "de": "Beworbene Apps kommen nicht mehr von selbst dazu. Was schon da ist, bleibt." }
+  },
+  "explorer.homeGalleryHidden": {
+    "title": { "en": "Remove Home and Gallery from File Explorer", "de": "„Start“ und „Galerie“ aus dem Datei-Explorer entfernen" },
+    "notice": { "en": "The list on the left gets shorter. Your files and photos are still in their folders.", "de": "Die Liste links wird kürzer. Deine Dateien und Fotos bleiben in ihren Ordnern." }
+  },
+  "explorer.thisPcFolders": {
+    "title": { "en": "Show your own folders next to the drives again", "de": "Deine eigenen Ordner wieder bei den Laufwerken zeigen" },
+    "notice": { "en": "Documents, pictures, music and others are one click away in \"This PC\".", "de": "Dokumente, Bilder, Musik und andere sind unter „Dieser PC“ einen Klick entfernt." }
+  },
+  "gpu.gameBarControllerOff": {
+    "title": { "en": "Stop the Xbox button from opening the Game Bar", "de": "Die Xbox-Taste nicht mehr die Game Bar öffnen lassen" },
+    "notice": { "en": "Pressing it by accident no longer interrupts a game. Windows+G still opens the Game Bar.", "de": "Ein versehentlicher Druck unterbricht kein Spiel mehr. Mit Windows+G öffnest du die Game Bar weiterhin." }
+  },
+  "visual.wallpaperFullQuality": {
+    "title": { "en": "Show your background picture in full quality", "de": "Dein Hintergrundbild in voller Qualität zeigen" },
+    "notice": { "en": "You may see it on a large monitor. Choose the picture once more afterwards, or nothing changes.", "de": "Auf einem großen Monitor siehst du vielleicht den Unterschied. Wähl das Bild danach neu aus, sonst ändert sich nichts." }
+  },
+  "personalize.settingsHomeHidden": {
+    "title": { "en": "Open Settings without the start page", "de": "Die Einstellungen ohne Startseite öffnen" },
+    "notice": { "en": "Settings opens on another page right away, without the tiles of the start page.", "de": "Die Einstellungen öffnen sich gleich auf einer anderen Seite, ohne die Kacheln der Startseite." }
+  },
+  "explorer.folderTypeOff": {
+    "title": { "en": "Open large folders without checking what is in them", "de": "Große Ordner öffnen, ohne den Inhalt zu prüfen" },
+    "notice": { "en": "Folders with many files may open faster. Folders of pictures no longer show large previews by themselves.", "de": "Ordner mit vielen Dateien öffnen sich vielleicht schneller. Bilderordner zeigen nicht mehr von selbst große Vorschauen." }
+  },
+  "explorer.photoViewer": {
+    "title": { "en": "Bring back the old Windows Photo Viewer", "de": "Die alte Windows-Fotoanzeige zurückholen" },
+    "notice": { "en": "You can choose it for your pictures afterwards. It does not open some newer kinds of pictures.", "de": "Du kannst sie danach für deine Bilder auswählen. Manche neueren Bildarten öffnet sie nicht." }
+  },
+  "system.bsodDetails": {
+    "title": { "en": "Show more details on the blue screen after a crash", "de": "Nach einem Absturz mehr auf dem Bluescreen zeigen" },
+    "notice": { "en": "You notice it only when Windows crashes. The details help an expert to find the cause.", "de": "Das merkst du nur, wenn Windows abstürzt. Die Angaben helfen Fachleuten, die Ursache zu finden." }
+  },
+
+  // 25-office.json
+  "office.diagnosticDataRequired": {
+    "title": { "en": "Let Word and Excel send only the most necessary data", "de": "Word und Excel nur das Nötigste senden lassen" },
+    "notice": { "en": "You will not notice a difference. Office may say that an organization manages this setting.", "de": "Du merkst keinen Unterschied. Office meldet vielleicht, dass eine Organisation diese Einstellung verwaltet." }
+  },
+  "office.contentAnalysisOff": {
+    "title": { "en": "Turn off Copilot and online help in Word and Excel", "de": "Copilot und Online-Helfer in Word und Excel ausschalten" },
+    "notice": { "en": "Dictation, the translator and design ideas are gone too. The normal spelling check stays.", "de": "Auch Diktat, Übersetzer und Gestaltungsvorschläge sind dann weg. Die normale Rechtschreibprüfung bleibt." }
+  },
+  "office.optionalExperiencesOff": {
+    "title": { "en": "Turn off online pictures and add-ins in Office", "de": "Onlinebilder und Zusätze in Office ausschalten" },
+    "notice": { "en": "Word and Excel can no longer insert pictures from the web. With a private account maybe nothing changes.", "de": "Word und Excel fügen keine Bilder aus dem Internet mehr ein. Mit privatem Konto ändert sich vielleicht nichts." }
+  },
+
+  // checks
+  "A.amdAdrenalin": {
+    "title": { "en": "Have a look at the settings of your AMD graphics card", "de": "Schau dir die Einstellungen deiner AMD-Grafikkarte an" },
+    "notice": { "en": "Some of them matter in games, but Tunero cannot read them. The details say which ones to check.", "de": "Einige davon sind für Spiele wichtig, aber Tunero kann sie nicht lesen. Welche das sind, steht in den Einzelheiten." }
+  },
+  "A.amdFtpm": {
+    "title": { "en": "An old BIOS can make this PC freeze for a moment", "de": "Ein altes BIOS kann diesen PC kurz einfrieren lassen" },
+    "notice": { "en": "AMD fixed these short pauses. The fix is in a newer BIOS from the maker of your mainboard.", "de": "AMD hat diese kurzen Aussetzer behoben. Die Lösung steckt in einem neueren BIOS vom Hersteller deines Mainboards." }
+  },
+  "A.apo": {
+    "title": { "en": "An extra from Intel may speed up some games", "de": "Ein Zusatz von Intel kann manche Spiele beschleunigen" },
+    "notice": { "en": "It works only for games on a list from Intel. The maker of your mainboard or laptop offers the driver for it.", "de": "Er wirkt nur bei Spielen auf einer Liste von Intel. Den Treiber dafür bietet der Hersteller deines Mainboards oder Laptops an." }
+  },
+  "A.arrowlake": {
+    "title": { "en": "Your Intel processor runs better with a newer BIOS", "de": "Dein Intel-Prozessor läuft mit einem neueren BIOS besser" },
+    "notice": { "en": "Intel fixed faults that made it slower than planned. The latest fix matters mainly in games.", "de": "Intel hat Fehler behoben, die ihn langsamer machten als geplant. Die neueste Korrektur hilft vor allem in Spielen." }
+  },
+  "A.biosAge": {
+    "title": { "en": "There may be a newer BIOS for this PC", "de": "Für diesen PC gibt es vielleicht ein neueres BIOS" },
+    "notice": { "en": "An old BIOS is not a fault. An update is worth it when the PC crashes or you install new parts.", "de": "Ein altes BIOS ist kein Fehler. Ein Update lohnt sich, wenn der PC abstürzt oder du neue Teile einbaust." }
+  },
+  "A.driverPolicy": {
+    "title": { "en": "Windows does not trust a driver on this PC", "de": "Windows traut einem Treiber auf diesem PC nicht" },
+    "notice": { "en": "The device or program it belongs to may stop working, or already has. Look for a newer version.", "de": "Was ihn braucht, funktioniert vielleicht schon nicht mehr oder bald nicht mehr. Such nach einer neueren Version." }
+  },
+  "A.dualChannel": {
+    "title": { "en": "Your memory uses only one of two paths", "de": "Dein Arbeitsspeicher nutzt nur einen von zwei Wegen" },
+    "notice": { "en": "It delivers its data half as fast as it could. A second module or another slot helps, most of all in some games.", "de": "Er liefert Daten nur halb so schnell wie möglich. Ein zweiter Riegel oder ein anderer Steckplatz hilft, vor allem in manchen Spielen." }
+  },
+  "A.gpuResets": {
+    "title": { "en": "The graphics card or its driver reported faults", "de": "Die Grafikkarte oder ihr Treiber hat Fehler gemeldet" },
+    "notice": { "en": "The picture may have frozen or gone black for a moment. If that happens again and again, look for the cause.", "de": "Vielleicht blieb das Bild kurz stehen oder wurde schwarz. Passiert das immer wieder, such nach der Ursache." }
+  },
+  "A.hardwareErrors": {
+    "title": { "en": "A part of the PC reported errors", "de": "Ein Bauteil des PCs hat Fehler gemeldet" },
+    "notice": { "en": "The PC repairs small errors by itself. After a serious one, Windows stops with a blue screen.", "de": "Kleine Fehler behebt der PC selbst. Nach einem schweren hält Windows mit einem Bluescreen an." }
+  },
+  "A.igpuUnused": {
+    "title": { "en": "A second graphics chip is on, but no monitor uses it", "de": "Ein zweiter Grafikchip ist an, aber kein Monitor nutzt ihn" },
+    "notice": { "en": "That slows nothing down, so leave it as it is. It can help when you record or edit videos.", "de": "Das bremst nichts, lass es also so. Beim Aufnehmen oder Schneiden von Videos kann er sogar helfen." }
+  },
+  "A.knownFaults": {
+    "title": { "en": "Your driver or BIOS has a known fault", "de": "Dein Treiber oder BIOS hat einen bekannten Fehler" },
+    "notice": { "en": "A newer version fixes it. The details say what the fault can cause.", "de": "Eine neuere Version behebt ihn. Was der Fehler auslösen kann, steht in den Einzelheiten." }
+  },
+  "A.mixedRam": {
+    "title": { "en": "Your memory modules are not a matching set", "de": "Deine Speicherriegel sind kein zusammengehöriger Satz" },
+    "notice": { "en": "If the PC runs without crashes, there is nothing to do. At a higher memory speed they may cause errors.", "de": "Läuft der PC ohne Abstürze, ist nichts zu tun. Bei höherem Speichertempo können sie Fehler verursachen." }
+  },
+  "A.pcieLink": {
+    "title": { "en": "The graphics card is connected slower than it could be", "de": "Die Grafikkarte ist langsamer angebunden, als sie könnte" },
+    "notice": { "en": "Games usually lose only a little. The slot or a loose card can be the cause; in a laptop you cannot change it.", "de": "Spiele verlieren meist nur wenig. Schuld ist oft der Steckplatz oder eine lockere Karte. Bei Laptops lässt es sich nicht ändern." }
+  },
+  "A.problemDevices": {
+    "title": { "en": "At least one device does not work properly", "de": "Mindestens ein Gerät funktioniert nicht richtig" },
+    "notice": { "en": "It works only in part or not at all. Often Windows is missing the driver, the small program for this device.", "de": "Es geht nur teilweise oder gar nicht. Oft fehlt Windows der Treiber, also das kleine Programm für dieses Gerät." }
+  },
+  "A.raptorlake": {
+    "title": { "en": "Your Intel processor needs protection by a newer BIOS", "de": "Dein Intel-Prozessor braucht Schutz durch ein neueres BIOS" },
+    "notice": { "en": "Without it, the processor can age too fast and the PC can become unstable. Do not wait long with the update.", "de": "Ohne ihn kann der Prozessor zu schnell altern und der PC instabil werden. Warte mit dem Update nicht lange." }
+  },
+  "A.rebar": {
+    "title": { "en": "A feature of the graphics card is not turned on", "de": "Eine Funktion der Grafikkarte ist nicht eingeschaltet" },
+    "notice": { "en": "Some games run faster with it, others gain nothing. Many PCs have a setting for it in the BIOS, laptops do not.", "de": "Manche Spiele laufen damit schneller, andere nicht. Viele PCs haben dafür eine Einstellung im BIOS, Laptops nicht." }
+  },
+  "A.restartPending": {
+    "title": { "en": "Windows is waiting for a restart", "de": "Windows wartet auf einen Neustart" },
+    "notice": { "en": "Only then are updates and other changes complete. Save your work and restart the PC.", "de": "Erst dann sind Updates und andere Änderungen fertig. Speichere deine Arbeit und starte den PC neu." }
+  },
+  "A.ryzenMemory": {
+    "title": { "en": "Your memory may not have the best speed for your processor", "de": "Der Arbeitsspeicher passt vielleicht nicht gut zum Prozessor" },
+    "notice": { "en": "That matters mainly in games. The details show how fast it runs and what suits the processor.", "de": "Wichtig ist das vor allem in Spielen. In den Einzelheiten steht, wie schnell er läuft und was besser passt." }
+  },
+  "A.ssdFirmware": {
+    "title": { "en": "The built-in software of your SSD has a known fault", "de": "Die eingebaute Software deiner SSD hat einen Fehler" },
+    "notice": { "en": "The drive can get slow, or files can be lost. Back them up first, then install the newer version from the maker.", "de": "Das Laufwerk kann langsam werden oder Dateien verlieren. Sichere sie zuerst, dann installiere die neue Version des Herstellers." }
+  },
+  "A.storageErrors": {
+    "title": { "en": "Windows had trouble with a drive", "de": "Windows hatte Probleme mit einem Laufwerk" },
+    "notice": { "en": "Back up important files to be safe. The details say whether the drive is damaged or only answered late.", "de": "Sichere wichtige Dateien lieber gleich. In den Einzelheiten steht, ob das Laufwerk defekt ist oder nur zu spät geantwortet hat." }
+  },
+  "A.systemHdd": {
+    "title": { "en": "Windows runs from a slow hard disk", "de": "Windows läuft von einer langsamen Festplatte" },
+    "notice": { "en": "Starting the PC and opening programs takes much longer than with an SSD, a drive without moving parts.", "de": "Der PC und die Programme starten viel langsamer als mit einer SSD, einem Laufwerk ohne bewegliche Teile." }
+  },
+  "A.unexpectedRestarts": {
+    "title": { "en": "The PC went off without shutting down properly", "de": "Der PC ging aus, ohne richtig herunterzufahren" },
+    "notice": { "en": "Work you had not saved is lost then. A power cut can cause it once; if it happens again, look for the reason.", "de": "Nicht gespeicherte Arbeit ist dann weg. Einmal kann das ein Stromausfall sein. Passiert es wieder, such nach dem Grund." }
+  },
+  "A.usableMemory": {
+    "title": { "en": "Windows does not use all of your memory", "de": "Windows nutzt nicht deinen ganzen Arbeitsspeicher" },
+    "notice": { "en": "The graphics chip may keep a part for itself, and that is fine. If not, a module may not be recognized.", "de": "Vielleicht belegt der Grafikchip einen Teil, das ist in Ordnung. Sonst wird womöglich ein Riegel nicht erkannt." }
+  },
+  "A.usbSpeed": {
+    "title": { "en": "At least one USB device runs slower than it could", "de": "Mindestens ein USB-Gerät läuft langsamer, als es könnte" },
+    "notice": { "en": "Copying to a drive or memory card takes longer than it has to. Try another port or another cable.", "de": "Das Kopieren auf ein Laufwerk oder eine Speicherkarte dauert länger als nötig. Probier einen anderen Anschluss oder ein anderes Kabel." }
+  },
+  "A.videoMemory": {
+    "title": { "en": "Some games may need more graphics memory", "de": "Manche Spiele brauchen vielleicht mehr Grafikspeicher" },
+    "notice": { "en": "Such games can stutter badly. Setting \"Textures\" one step lower in the game often helps.", "de": "Solche Spiele können stark ruckeln. Oft hilft es, im Spiel die „Texturen“ eine Stufe niedriger zu stellen." }
+  },
+  "A.virtualization": {
+    "title": { "en": "A feature for protection and some games is off", "de": "Eine Funktion für Schutz und manche Spiele ist aus" },
+    "notice": { "en": "Some games may refuse to start, and one protection of Windows cannot run. You turn the feature on in the BIOS.", "de": "Manche Spiele starten vielleicht nicht, und ein Schutz von Windows kann nicht laufen. Eingeschaltet wird die Funktion im BIOS." }
+  },
+  "A.xmp": {
+    "title": { "en": "Your memory may run slower than it could", "de": "Dein Arbeitsspeicher kann vielleicht schneller laufen" },
+    "notice": { "en": "Games can lose speed because of it. On many PCs a setting in the BIOS changes that, on most laptops there is none.", "de": "Spiele können dadurch langsamer sein. Bei vielen PCs hilft eine Einstellung im BIOS, die meisten Laptops haben keine." }
+  },
+  "F1.refresh": {
+    "title": { "en": "Your monitor runs slower than it can", "de": "Dein Monitor läuft langsamer, als er kann" },
+    "notice": { "en": "Movement looks less smooth than it could. On a laptop running on battery, Windows may do this to save power.", "de": "Bewegungen sehen weniger flüssig aus als möglich. Läuft ein Laptop mit Akku, spart Windows so vielleicht Strom." }
+  },
+  "F2.edidRefresh": {
+    "title": { "en": "Your monitor can do more than Windows offers", "de": "Dein Monitor kann mehr, als Windows anbietet" },
+    "notice": { "en": "Movement could look smoother. Often the cable or socket is too slow, or a setting of the monitor limits it.", "de": "Bewegungen könnten flüssiger aussehen. Oft ist das Kabel oder der Anschluss zu langsam, oder eine Einstellung am Monitor bremst." }
+  },
+  "F3.monitorOnIgpu": {
+    "title": { "en": "A monitor is not plugged into the graphics card", "de": "Ein Monitor steckt nicht an der Grafikkarte" },
+    "notice": { "en": "Games on this monitor can run slower and react later. Move its cable at the back of the PC to the graphics card.", "de": "Spiele auf diesem Monitor laufen womöglich langsamer. Steck sein Kabel hinten am PC an die Grafikkarte um." }
+  },
+  "F4.gpuPreference": {
+    "title": { "en": "Games may run on the slower graphics chip", "de": "Spiele laufen vielleicht auf dem langsameren Grafikchip" },
+    "notice": { "en": "There they run much less smoothly. Tunero can ask Windows to use the graphics card instead.", "de": "Dann laufen sie deutlich weniger flüssig. Tunero kann Windows sagen, dass es die Grafikkarte nehmen soll." }
+  },
+  "F5.basicDisplay": {
+    "title": { "en": "A graphics chip runs without its own driver", "de": "Ein Grafikchip läuft ohne den passenden Treiber" },
+    "notice": { "en": "Games do not work properly, and the PC has more work to draw the picture. If no monitor uses the chip, you notice nothing.", "de": "Spiele laufen nicht richtig, und das Bild macht dem PC mehr Arbeit. Hängt kein Monitor an dem Chip, merkst du nichts." }
+  },
+  "F6.turbo": {
+    "title": { "en": "A setting slows the processor down", "de": "Eine Einstellung bremst den Prozessor" },
+    "notice": { "en": "Large jobs take longer, and some games run slower. In return you may hear the fan less often.", "de": "Aufwendige Arbeiten dauern länger, und manche Spiele laufen langsamer. Dafür hörst du den Lüfter vielleicht seltener." }
+  },
+  "F7.nvidiaGlobal": {
+    "title": { "en": "An NVIDIA setting for all games could be better", "de": "Eine NVIDIA-Einstellung für alle Spiele könnte besser sein" },
+    "notice": { "en": "Depending on the setting, games run slower, react later or show torn pictures. The details say which one it is.", "de": "Je nach Einstellung laufen Spiele langsamer, reagieren später oder das Bild reißt. Welche es ist, steht in den Einzelheiten." }
+  },
+  "F8.powerMode": {
+    "title": { "en": "Windows is set to save as much power as possible", "de": "Windows ist aufs Stromsparen eingestellt" },
+    "notice": { "en": "The PC can run slower although it is plugged in. If you want it quiet and thrifty, leave it like this.", "de": "Der PC läuft vielleicht langsamer, obwohl er am Strom hängt. Willst du ihn leise und sparsam, lass es so." }
+  },
+  "F9.powerSaver": {
+    "title": { "en": "The PC saves power and is slower for it", "de": "Der PC spart Strom und ist dafür langsamer" },
+    "notice": { "en": "Programs can open and react more slowly. For most desktop PCs the setting \"Balanced\" fits better.", "de": "Programme öffnen sich vielleicht langsamer und reagieren träger. Für die meisten Desktop-PCs passt „Ausbalanciert“ besser." }
+  },
+  "F10.x3d": {
+    "title": { "en": "Games may not make full use of your processor", "de": "Spiele nutzen deinen Prozessor vielleicht nicht richtig aus" },
+    "notice": { "en": "Some then run slower. Something AMD asks for is off, missing or too old: the details say what.", "de": "Manche laufen dann langsamer. Etwas, das AMD verlangt, ist aus, fehlt oder ist zu alt. Was, steht in den Einzelheiten." }
+  },
+  "F11.backgroundCpu": {
+    "title": { "en": "Programs are busy in the background", "de": "Programme sind im Hintergrund beschäftigt" },
+    "notice": { "en": "They slow down what you are doing and can make the fan louder. Close those you do not need.", "de": "Sie bremsen, was du gerade tust, und der Lüfter kann lauter werden. Schließ die, die du nicht brauchst." }
+  },
+  "F12.gamesOnHdd": {
+    "title": { "en": "Games or recordings go to a slow hard disk", "de": "Spiele oder Aufnahmen landen auf einer langsamen Festplatte" },
+    "notice": { "en": "Games load longer there and can stutter, and a long recording can have gaps. An SSD is much faster.", "de": "Spiele laden dort länger und ruckeln vielleicht, lange Aufnahmen haben womöglich Lücken. Eine SSD ist viel schneller." }
+  },
+  "F13.lowRam": {
+    "title": { "en": "This PC has little memory", "de": "Dieser PC hat wenig Arbeitsspeicher" },
+    "notice": { "en": "With many programs or tabs open everything gets slower, and games can stutter. Only more memory really helps.", "de": "Mit vielen offenen Programmen oder Tabs wird alles langsamer, Spiele können ruckeln. Richtig hilft nur mehr Arbeitsspeicher." }
+  },
+  "F14.overlays": {
+    "title": { "en": "Programs that lie over your games are running", "de": "Es laufen Programme, die sich über Spiele legen" },
+    "notice": { "en": "One alone usually costs little, several can cause stutter or crashes. Turn off those you do not use.", "de": "Eines allein kostet meist wenig, mehrere können Ruckler oder Abstürze auslösen. Schalte ab, was du nicht nutzt." }
+  },
+  "F15.amdChipset": {
+    "title": { "en": "A driver package from AMD is missing", "de": "Ein Treiberpaket von AMD fehlt" },
+    "notice": { "en": "Windows works without it. With some processors, games can run slower as long as it is missing.", "de": "Windows funktioniert auch ohne. Bei manchen Prozessoren laufen Spiele womöglich langsamer, solange es fehlt." }
+  },
+  "F15.gpuDriverAge": {
+    "title": { "en": "Your graphics driver is old", "de": "Dein Grafiktreiber ist alt" },
+    "notice": { "en": "A newer one can fix crashes and errors in the picture. For very old graphics cards there may be none any more.", "de": "Ein neuerer kann Abstürze und Bildfehler beheben. Für sehr alte Grafikkarten gibt es vielleicht keinen mehr." }
+  },
+  "F16.startupPrograms": {
+    "title": { "en": "Many programs start together with Windows", "de": "Viele Programme starten zusammen mit Windows" },
+    "notice": { "en": "The PC can take longer to start, and some keep working in the background. Turn off those you rarely use.", "de": "Der PC braucht zum Starten vielleicht länger, und manche arbeiten weiter im Hintergrund. Schalte ab, was du selten nutzt." }
+  },
+  "F17.lowDiskSpace": {
+    "title": { "en": "A drive is almost full", "de": "Ein Laufwerk ist fast voll" },
+    "notice": { "en": "If Windows is on it, updates can fail and the PC can get slower. A drive for storage only does no harm.", "de": "Liegt Windows darauf, können Updates scheitern und der PC langsamer werden. Bei einem reinen Datenlaufwerk schadet es nicht." }
+  },
+  "F18.trim": {
+    "title": { "en": "Your SSD is not told what you deleted", "de": "Deine SSD erfährt nicht, was du gelöscht hast" },
+    "notice": { "en": "Over time, copying files and installing programs can get slower. Normally Windows tells the SSD by itself.", "de": "Mit der Zeit kann das Kopieren und Installieren langsamer werden. Normalerweise sagt Windows es der SSD von selbst." }
+  },
+  "F19.energySaver": {
+    "title": { "en": "The PC saves energy although it is plugged in", "de": "Der PC spart Energie, obwohl er am Strom hängt" },
+    "notice": { "en": "The screen is darker and see-through effects are off. If that does not bother you, leave it as it is.", "de": "Der Bildschirm ist dunkler, und durchsichtige Effekte fehlen. Stört dich das nicht, lass es so." }
+  },
+  "F20.vrr": {
+    "title": { "en": "Your monitor may not adapt to your games", "de": "Dein Monitor passt sich Spielen vielleicht nicht an" },
+    "notice": { "en": "With G-SYNC or FreeSync turned on, games look smoother when their speed goes up and down.", "de": "Mit eingeschaltetem G-SYNC oder FreeSync sehen Spiele flüssiger aus, wenn ihr Tempo schwankt." }
+  },
+  "F21.leftovers": {
+    "title": { "en": "Other tuning programs left settings behind", "de": "Andere Tuning-Programme haben Einstellungen hinterlassen" },
+    "notice": { "en": "Some turn off protection, updates or parts of Windows, others do nothing at all. The list says what each one does.", "de": "Manche schalten Schutz, Updates oder Teile von Windows ab, andere bewirken nichts. Die Liste erklärt jede einzelne." }
+  },
+  "F22.secureBootCerts": {
+    "title": { "en": "New safety keys for starting Windows are missing", "de": "Neue Sicherheitsschlüssel für den Windows-Start fehlen" },
+    "notice": { "en": "The PC starts as before, but misses new protection for the start. Most PCs get the keys with Windows updates.", "de": "Der PC startet wie bisher, bekommt aber keinen neuen Schutz für den Start. Meist kommen die Schlüssel mit Windows-Updates." }
+  },
+  "F23.throttling": {
+    "title": { "en": "The PC may slow itself down during hard work", "de": "Der PC bremst sich bei viel Arbeit vielleicht selbst" },
+    "notice": { "en": "Games and demanding programs then run slower. Heat, dust or a weak charger can be the reason.", "de": "Spiele und aufwendige Programme laufen dann langsamer. Hitze, Staub oder ein zu schwaches Netzteil sind mögliche Gründe." }
+  },
+  "F24.ethernetSpeed": {
+    "title": { "en": "The network cable connection could be faster", "de": "Die Verbindung per Netzwerkkabel könnte schneller sein" },
+    "notice": { "en": "Large downloads may take longer than they have to. Often the cable, a plug or the router is the reason.", "de": "Große Downloads dauern vielleicht länger als nötig. Oft liegt es am Kabel, an einem Stecker oder am Router." }
+  },
+  "F25.wifiBand": {
+    "title": { "en": "Your Wi-Fi uses the slower band (2.4 GHz)", "de": "Dein WLAN nutzt das langsamere Band (2,4 GHz)" },
+    "notice": { "en": "Other devices and networks nearby disturb it more easily. The faster band does not reach as far through walls.", "de": "Andere Geräte und Netze in der Nähe stören es leichter. Das schnellere Band reicht nicht so weit durch Wände." }
+  },
+  "F26.nvmeLink": {
+    "title": { "en": "An SSD is connected slower than it could be", "de": "Eine SSD ist langsamer angebunden, als sie könnte" },
+    "notice": { "en": "Large files copy more slowly, and games may load longer. While the PC is idle, this can be normal power saving.", "de": "Große Dateien zu kopieren dauert länger, Spiele zu laden vielleicht auch. Hat der PC nichts zu tun, kann das normales Stromsparen sein." }
+  },
+  "F27.laptopPanel": {
+    "title": { "en": "The laptop screen is not connected to the graphics card", "de": "Der Laptop-Bildschirm hängt nicht an der Grafikkarte" },
+    "notice": { "en": "Games run slower and react later than they could. Some laptops have a switch for this.", "de": "Spiele laufen langsamer und reagieren später, als sie könnten. Manche Laptops lassen sich umschalten." }
+  },
+  "F28.diskHealth": {
+    "title": { "en": "A drive is worn, faulty or too hot", "de": "Ein Laufwerk ist abgenutzt, fehlerhaft oder zu heiß" },
+    "notice": { "en": "If it is worn or faulty, it can fail without warning: back up your files now. If it is too hot, it gets slower.", "de": "Ist es abgenutzt oder fehlerhaft, kann es plötzlich ausfallen: Sichere jetzt deine Dateien. Ist es zu heiß, wird es langsamer." }
+  },
+  "F29.onBattery": {
+    "title": { "en": "The laptop is running on battery", "de": "Der Laptop läuft gerade mit Akku" },
+    "notice": { "en": "Games and other demanding programs can run much slower. For full speed, plug in the power adapter.", "de": "Spiele und andere aufwendige Programme können viel langsamer sein. Für volles Tempo steckst du das Netzteil an." }
+  },
+  "F30.batteryWear": {
+    "title": { "en": "The battery holds much less than when it was new", "de": "Der Akku speichert viel weniger als am Anfang" },
+    "notice": { "en": "The laptop runs for a shorter time without a socket. No setting brings that back, only a new battery does.", "de": "Der Laptop läuft ohne Steckdose kürzer. Keine Einstellung bringt das zurück, nur ein neuer Akku." }
+  },
+  "F31.memoryIntegrity": {
+    "title": { "en": "A protection of Windows can cost some speed in games", "de": "Ein Schutz von Windows kann in Spielen etwas Tempo kosten" },
+    "notice": { "en": "It protects the core of Windows from harmful drivers. Microsoft recommends leaving it on.", "de": "Er schützt den Kern von Windows vor schädlichen Treibern. Microsoft empfiehlt, ihn eingeschaltet zu lassen." }
+  },
+  "F32.dlssModel": {
+    "title": { "en": "A picture setting for games slows down your card", "de": "Eine Bildeinstellung für Spiele bremst deine Grafikkarte" },
+    "notice": { "en": "Games with DLSS often look better with it but run clearly slower. You decide between picture and speed.", "de": "Spiele mit DLSS sehen damit oft besser aus, laufen aber deutlich langsamer. Du entscheidest: schöneres Bild oder mehr Tempo." }
+  },
+  "G.access": {
+    "title": { "en": "Some games may refuse to start on this PC", "de": "Manche Spiele starten auf diesem PC vielleicht nicht" },
+    "notice": { "en": "Their protection against cheaters asks for certain safety features. The details show what is off or missing.", "de": "Der Schutz gegen Schummler verlangt bestimmte Sicherheitsfunktionen. Was aus ist oder fehlt, steht in den Einzelheiten." }
+  },
+  "P.autostart": {
+    "title": { "en": "Something starts from an unusual place", "de": "Etwas startet von einer ungewöhnlichen Stelle" },
+    "notice": { "en": "That can be fine, but harmful software likes such places. Check whether you know each entry.", "de": "Das kann in Ordnung sein, aber auch Schadsoftware nutzt solche Stellen gern. Schau nach, ob du jeden Eintrag kennst." }
+  },
+  "P.exclusions": {
+    "title": { "en": "The virus scanner skips places that malware likes", "de": "Der Virenscanner lässt riskante Stellen aus" },
+    "notice": { "en": "Something harmful there would not be found. Microsoft advises against these exceptions, even for files you trust.", "de": "Etwas Schädliches würde er dort nicht finden. Microsoft rät von diesen Ausnahmen ab, auch bei Dateien, denen du vertraust." }
+  },
+  "P.protection": {
+    "title": { "en": "A protection of Windows is off or out of date", "de": "Ein Schutz von Windows ist aus oder veraltet" },
+    "notice": { "en": "The PC is easier to attack until that is fixed. The details say whether it is the virus scanner, the firewall or something else.", "de": "Der PC ist so lange leichter angreifbar. In den Einzelheiten steht, ob es am Virenscanner, an der Firewall oder an etwas anderem liegt." }
+  },
+  "P.remoteTools": {
+    "title": { "en": "Someone could control this PC from elsewhere", "de": "Jemand könnte diesen PC aus der Ferne steuern" },
+    "notice": { "en": "That is fine if you or someone you trust set it up. If a caller talked you into it, remove the program.", "de": "Das ist in Ordnung, wenn du oder jemand Vertrautes es eingerichtet hat. Hat dich ein Anrufer überredet, entferne das Programm." }
+  },
+  "P.rescue": {
+    "title": { "en": "The emergency tools of Windows are off", "de": "Die Notfallhilfe von Windows ist ausgeschaltet" },
+    "notice": { "en": "You notice nothing today. If Windows does not start one day, you can repair it only with a USB stick.", "de": "Heute merkst du nichts davon. Startet Windows eines Tages nicht, kannst du es nur mit einem USB-Stick reparieren." }
+  },
+  "P.updates": {
+    "title": { "en": "Windows updates are paused or missing", "de": "Windows-Updates sind angehalten oder fehlen" },
+    "notice": { "en": "Known security holes stay open for that time. A short pause is fine, a long one makes the PC easier to attack.", "de": "Bekannte Sicherheitslücken bleiben so lange offen. Eine kurze Pause ist in Ordnung, eine lange macht den PC angreifbar." }
+  },
+
+  // Built on this PC: per device, game, program or service, found by the start of the id
+  "fix.refreshRate": {
+    "title": { "en": "Set your monitor to its smoothest picture", "de": "Den Monitor auf das flüssigste Bild stellen" },
+    "notice": { "en": "Movement looks smoother. If the screen stays black, the cable cannot keep up, and you have to set it back yourself.", "de": "Bewegungen sehen flüssiger aus. Bleibt der Bildschirm schwarz, schafft das Kabel dieses Tempo nicht, und du musst es selbst zurückstellen." }
+  },
+  "fix.gpuPreference": {
+    "title": { "en": "Run your games on the fast graphics card", "de": "Deine Spiele auf der schnellen Grafikkarte laufen lassen" },
+    "notice": { "en": "A game that ran on the slow chip gets much smoother. A laptop gets warmer and louder while you play.", "de": "Ein Spiel, das auf dem langsamen Chip lief, wird viel flüssiger. Ein Laptop wird beim Spielen wärmer und lauter." }
+  },
+  "fix.nvidiaGlobal": {
+    "title": { "en": "Remove a brake that slows down all games", "de": "Eine Bremse lösen, die alle Spiele langsamer macht" },
+    "notice": { "en": "Games run without it as the driver intends. If you had set the limit against heat or noise, it is gone.", "de": "Spiele laufen wieder so, wie es der Treiber vorsieht. Hattest du die Grenze gegen Hitze oder Lärm gesetzt, ist sie weg." }
+  },
+  "fix.nvidiaFrameCap": {
+    "title": { "en": "Keep games just below the speed of your monitor", "de": "Spiele knapp unter dem Tempo des Monitors halten" },
+    "notice": { "en": "Games that outrun the monitor react sooner. A counter for pictures per second may show less than before.", "de": "Spiele, die schneller laufen als der Monitor, reagieren früher. Ein Zähler für Bilder pro Sekunde zeigt vielleicht weniger." }
+  },
+  "fix.nvidiaGsyncSetup": {
+    "title": { "en": "Set up G-SYNC so that the picture does not tear", "de": "G-SYNC so einrichten, dass das Bild nicht reißt" },
+    "notice": { "en": "Fast games look calmer. A counter for pictures per second no longer rises above a fixed limit.", "de": "Schnelle Spiele sehen ruhiger aus. Ein Zähler für Bilder pro Sekunde steigt nicht mehr über eine feste Grenze." }
+  },
+  "fix.dlssModel": {
+    "title": { "en": "Choose more speed instead of a nicer picture in games", "de": "In Spielen mehr Tempo statt schönerem Bild wählen" },
+    "notice": { "en": "Games with DLSS run smoother on your card. In some scenes you may see more flicker and faint trails.", "de": "Spiele mit DLSS laufen auf deiner Karte flüssiger. In manchen Szenen flimmert es mehr oder etwas zieht Schlieren." }
+  },
+  "fix.powerMode": {
+    "title": { "en": "Let the PC work at full power while plugged in", "de": "Den PC am Strom mit voller Leistung arbeiten lassen" },
+    "notice": { "en": "Games that need the processor most can gain from it. A laptop gets louder; on a desktop the change is usually small.", "de": "Das kann Spielen helfen, die den Prozessor stark fordern. Ein Laptop wird lauter, am Desktop-PC ändert sich meist wenig." }
+  },
+  "fix.ethernetAuto": {
+    "title": { "en": "Let the network connection find its best speed", "de": "Die Netzwerkverbindung ihr bestes Tempo selbst finden lassen" },
+    "notice": { "en": "Downloads can get faster. If the connection drops out afterwards, undo this.", "de": "Downloads können schneller werden. Bricht die Verbindung danach ab, mach es rückgängig." }
+  },
+  "fix.leftovers": {
+    "title": { "en": "Remove settings that other tuning programs left behind", "de": "Reste anderer Tuning-Programme entfernen" },
+    "notice": { "en": "Windows then behaves as it does when new. You can undo all of it in one go.", "de": "Windows verhält sich dann wieder wie frisch installiert. Du kannst alles auf einmal rückgängig machen." }
+  },
+  "fix.leftovers.security": {
+    "title": { "en": "Turn protection and updates of Windows back on", "de": "Schutz und Updates von Windows wieder einschalten" },
+    "notice": { "en": "Windows may install several updates at once afterwards and ask for a restart.", "de": "Windows installiert danach vielleicht mehrere Updates auf einmal und bittet um einen Neustart." }
+  },
+  "fix.leftovers.breaks": {
+    "title": { "en": "Bring back parts of Windows that were turned off", "de": "Abgeschaltete Teile von Windows zurückholen" },
+    "notice": { "en": "Something that was missing may work again, for example the Store, a printer or sound.", "de": "Vielleicht geht wieder, was gefehlt hat, zum Beispiel der Store, ein Drucker oder der Ton." }
+  },
+  "fix.leftovers.useless": {
+    "title": { "en": "Clear away tuning settings that bring nothing", "de": "Tuning-Einstellungen entfernen, die nichts bringen" },
+    "notice": { "en": "You will not notice a difference. It is only easier to look for other problems later.", "de": "Du merkst keinen Unterschied. Nur die Suche nach anderen Problemen wird später leichter." }
+  },
+  "fix.leftovers.boot": {
+    "title": { "en": "Reset changed start options of Windows", "de": "Geänderte Startoptionen von Windows zurücksetzen" },
+    "notice": { "en": "A device with a driver only meant for testing may stop working. Have the recovery key of your drive ready.", "de": "Ein Gerät mit einem reinen Testtreiber geht danach vielleicht nicht mehr. Halte den Wiederherstellungsschlüssel bereit." }
+  },
+  "device.msi": {
+    "title": { "en": "Change how this device calls the processor", "de": "Ändern, wie dieses Gerät den Prozessor ruft" },
+    "notice": { "en": "You will probably notice nothing. In rare cases the device stops working or Windows crashes.", "de": "Wahrscheinlich merkst du nichts. In seltenen Fällen geht das Gerät nicht mehr oder Windows stürzt ab." }
+  },
+  "device.affinity": {
+    "title": { "en": "Let only one processor core serve the graphics card", "de": "Die Grafikkarte nur von einem Prozessorkern bedienen lassen" },
+    "notice": { "en": "This can help or do harm, so measure before and after. In the bad case games stutter more.", "de": "Das kann helfen oder schaden, miss also vorher und nachher. Im schlechten Fall ruckeln Spiele mehr." }
+  },
+  "nvidia.game": {
+    "title": { "en": "Keep the graphics card fast while this game runs", "de": "Die Grafikkarte bei diesem Spiel auf Tempo halten" },
+    "notice": { "en": "Whether you see a difference has not been measured. The card gets warmer and uses more power.", "de": "Ob du einen Unterschied siehst, ist nicht gemessen. Die Karte wird wärmer und braucht mehr Strom." }
+  },
+  "nvidia.gameProfile": {
+    "title": { "en": "Choose a calm picture or fast reaction for this game", "de": "Für dieses Spiel ruhiges Bild oder schnelle Reaktion wählen" },
+    "notice": { "en": "Your other games stay as they are. The choice counts from the next start of this game.", "de": "Deine anderen Spiele bleiben, wie sie sind. Die Wahl gilt ab dem nächsten Start dieses Spiels." }
+  },
+  "startup.off": {
+    "title": { "en": "Stop this program from starting with Windows", "de": "Dieses Programm nicht mehr mit Windows starten" },
+    "notice": { "en": "It stays installed. You open it yourself when you need it.", "de": "Es bleibt installiert. Du öffnest es selbst, wenn du es brauchst." }
+  },
+  "startup.on": {
+    "title": { "en": "Let this program start with Windows again", "de": "Dieses Programm wieder mit Windows starten" },
+    "notice": { "en": "It is ready as soon as you sign in. The PC may take a little longer to start.", "de": "Es ist gleich nach der Anmeldung bereit. Der PC braucht zum Starten vielleicht etwas länger." }
+  },
+  "startup.off.logontask": {
+    "title": { "en": "Stop what this program does by itself", "de": "Dieses Programm nichts mehr von selbst tun lassen" },
+    "notice": { "en": "Many programs look for updates this way. If this one does, update it yourself now and then.", "de": "Viele Programme suchen so nach Updates. Gilt das auch hier, aktualisiere es ab und zu selbst." }
+  },
+  "startup.on.logontask": {
+    "title": { "en": "Let this program work by itself again", "de": "Dieses Programm wieder von selbst arbeiten lassen" },
+    "notice": { "en": "It can look for updates again, for example. It uses some memory while it runs.", "de": "Es kann zum Beispiel wieder nach Updates suchen. Solange es läuft, braucht es etwas Arbeitsspeicher." }
+  },
+  "startup.off.service": {
+    "title": { "en": "Start this background helper only when it is needed", "de": "Diesen Helfer im Hintergrund erst bei Bedarf starten" },
+    "notice": { "en": "The PC has less to do when it starts. Some functions of the program may come later or not at all.", "de": "Der PC hat beim Starten weniger zu tun. Manche Funktion des Programms kommt vielleicht später oder gar nicht." }
+  },
+  "startup.on.service": {
+    "title": { "en": "Start this background helper with Windows again", "de": "Diesen Helfer im Hintergrund wieder mit Windows starten" },
+    "notice": { "en": "The program it belongs to has everything ready right after the start.", "de": "Das Programm dazu hat gleich nach dem Start alles bereit." }
+  },
+  "startup.off.shellextension": {
+    "title": { "en": "Take this program out of the right-click menu", "de": "Dieses Programm aus dem Rechtsklick-Menü nehmen" },
+    "notice": { "en": "The menu for files may open faster. The entries of this program are no longer in it.", "de": "Das Menü bei Dateien öffnet sich vielleicht schneller. Die Einträge dieses Programms fehlen dann darin." }
+  },
+  "startup.on.shellextension": {
+    "title": { "en": "Put this program back into the right-click menu", "de": "Dieses Programm wieder ins Rechtsklick-Menü aufnehmen" },
+    "notice": { "en": "You find its entries there again when you right-click a file.", "de": "Klickst du eine Datei mit rechts an, sind seine Einträge wieder da." }
+  },
+  "startup.off.imagehijack": {
+    "title": { "en": "Stop another program from opening in place of this one", "de": "Kein anderes Programm mehr statt diesem öffnen lassen" },
+    "notice": { "en": "The program you open starts itself again. If you had chosen the replacement on purpose, it is gone.", "de": "Es startet wieder das Programm, das du öffnest. Hattest du den Ersatz selbst gewählt, ist er weg." }
+  },
+  "startup.delete": {
+    "title": { "en": "Delete this entry from the automatic starts", "de": "Diesen Eintrag aus dem Autostart löschen" },
+    "notice": { "en": "The program no longer starts by itself. It may add the entry again the next time you use it.", "de": "Das Programm startet nicht mehr von selbst. Wenn du es wieder benutzt, trägt es sich vielleicht neu ein." }
+  },
+  "service.start": {
+    "title": { "en": "Choose when this background helper starts", "de": "Festlegen, wann dieser Helfer im Hintergrund startet" },
+    "notice": { "en": "With Windows, only when needed, or never. If it never starts, something that needs it may stop working.", "de": "Mit Windows, bei Bedarf oder nie. Startet er nie, geht vielleicht etwas nicht mehr, das ihn braucht." }
+  },
+  "feature.on": {
+    "title": { "en": "Turn on this extra part of Windows", "de": "Diesen Zusatz von Windows einschalten" },
+    "notice": { "en": "Programs that need it can use it afterwards. Usually the PC has to restart for that.", "de": "Programme, die ihn brauchen, können ihn danach nutzen. Meist muss der PC dafür neu starten." }
+  },
+  "feature.off": {
+    "title": { "en": "Turn off this extra part of Windows", "de": "Diesen Zusatz von Windows ausschalten" },
+    "notice": { "en": "Programs that need it stop working. Usually the PC has to restart for the change.", "de": "Programme, die ihn brauchen, funktionieren nicht mehr. Meist muss der PC dafür neu starten." }
+  },
+  "capability.on": {
+    "title": { "en": "Add this small extra program of Windows", "de": "Dieses kleine Zusatzprogramm von Windows hinzufügen" },
+    "notice": { "en": "Windows downloads it from the internet, so you have to be online.", "de": "Windows lädt es aus dem Internet, du musst also online sein." }
+  },
+  "capability.off": {
+    "title": { "en": "Remove this small extra program of Windows", "de": "Dieses kleine Zusatzprogramm von Windows entfernen" },
+    "notice": { "en": "You gain a little space. Older programs that need it stop working until you add it again.", "de": "Du gewinnst ein wenig Platz. Ältere Programme, die es brauchen, gehen erst wieder, wenn du es neu hinzufügst." }
+  },
+  "priority": {
+    "title": { "en": "Decide how important this program is for the PC", "de": "Festlegen, wie wichtig dieses Programm für den PC ist" },
+    "notice": { "en": "This counts every time it starts. Set to high, it can make the rest of Windows slow.", "de": "Das gilt bei jedem Start. Steht es auf hoch, wird der Rest von Windows vielleicht träge." }
+  },
+  "priority.remove": {
+    "title": { "en": "Treat this program like all the others again", "de": "Dieses Programm wieder wie alle anderen behandeln" },
+    "notice": { "en": "From the next start it gets no special share of the PC any more.", "de": "Ab dem nächsten Start wird es nicht mehr bevorzugt oder zurückgestellt." }
+  },
+  "power.choice.screenoff": {
+    "title": { "en": "Choose when the screen turns off", "de": "Festlegen, wann der Bildschirm ausgeht" },
+    "notice": { "en": "Off early, it saves power. If it never turns off, a fixed picture can burn into some screens.", "de": "Geht er früh aus, spart das Strom. Geht er nie aus, kann sich bei manchen Bildschirmen ein Bild einbrennen." }
+  },
+  "power.choice.sleep": {
+    "title": { "en": "Choose when the PC goes to sleep", "de": "Festlegen, wann der PC schlafen geht" },
+    "notice": { "en": "A PC that never sleeps finishes long downloads but uses more power.", "de": "Ein PC, der nie schläft, beendet lange Downloads, braucht aber mehr Strom." }
+  },
+  "power.choice.powerbutton": {
+    "title": { "en": "Choose what the power button does", "de": "Festlegen, was der Netzschalter tut" },
+    "notice": { "en": "It then does what you chose when you press it briefly.", "de": "Bei einem kurzen Druck macht der PC dann, was du gewählt hast." }
+  },
+  "power.choice.lid": {
+    "title": { "en": "Choose what happens when you close the lid", "de": "Festlegen, was beim Zuklappen passiert" },
+    "notice": { "en": "If nothing happens, the laptop keeps running and can get hot in a bag.", "de": "Passiert nichts, läuft der Laptop weiter und kann in der Tasche heiß werden." }
+  },
+  "program.entry": {
+    "title": { "en": "Take a broken program off the list of programs", "de": "Ein defektes Programm aus der Programmliste nehmen" },
+    "notice": { "en": "It cannot be uninstalled the normal way. Some of its files and settings may stay on the PC.", "de": "Es lässt sich nicht mehr normal deinstallieren. Einige Dateien und Einstellungen von ihm bleiben vielleicht zurück." }
+  },
+  "newusers.copy": {
+    "title": { "en": "Give new accounts on this PC your settings", "de": "Neuen Konten auf diesem PC deine Einstellungen geben" },
+    "notice": { "en": "Whoever gets an account later starts with them. Accounts that are already there stay as they are.", "de": "Wer später ein Konto bekommt, startet damit. Konten, die es schon gibt, bleiben, wie sie sind." }
+  },
+  "app.reapplyTask": {
+    "title": { "en": "Bring back changes that a Windows update removed", "de": "Änderungen zurückholen, die ein Windows-Update entfernt hat" },
+    "notice": { "en": "Tunero runs for a few seconds after you sign in, restores them without asking and closes again.", "de": "Nach der Anmeldung läuft Tunero ein paar Sekunden, stellt sie ohne Nachfrage wieder her und beendet sich." }
+  },
+  "startup.delete.exploreraddon": {
+    "title": { "en": "Delete this program's extra in File Explorer", "de": "Den Zusatz dieses Programms im Datei-Explorer löschen" },
+    "notice": { "en": "Its small marks on files and folders disappear, for example those that show what is saved online.", "de": "Seine kleinen Zeichen an Dateien und Ordnern verschwinden, etwa der Haken für „schon hochgeladen“." }
+  },
+  "startup.delete.silentprocessexit": {
+    "title": { "en": "Stop watching how this program ends", "de": "Nicht mehr beobachten, wie dieses Programm endet" },
+    "notice": { "en": "You will not notice a difference, unless somebody uses it to find out why the program closes.", "de": "Du merkst keinen Unterschied, außer jemand sucht damit gerade, warum sich das Programm schließt." }
+  }
+}

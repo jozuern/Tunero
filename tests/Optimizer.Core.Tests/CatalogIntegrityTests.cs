@@ -201,7 +201,7 @@ public partial class CatalogIntegrityTests(ITestOutputHelper output)
             ["extras.json"] = typeof(Catalog.ExtrasCatalog),
             ["notincluded.json"] = typeof(Catalog.NotIncludedCatalog), ["search.json"] = typeof(Search.SearchEngine.SearchWords), ["mediaimages.json"] = typeof(Media.MediaImageCatalog),
             ["mediapresets.json"] = typeof(Media.MediaPresetCatalog), ["games.json"] = typeof(Catalog.GameCatalog),
-            ["leftovers.json"] = typeof(Catalog.LeftoverCatalog), ["terms.json"] = typeof(Docs.TermCatalog), ["symptoms.json"] = typeof(Catalog.SymptomCatalog), ["news.json"] = typeof(Catalog.NewsCatalog), ["windowssettings.json"] = typeof(Catalog.WindowsSettingCatalog), ["defenderexclusions.json"] = typeof(Catalog.DefenderExclusionCatalog), ["remotetools.json"] = typeof(Catalog.RemoteToolCatalog),
+            ["leftovers.json"] = typeof(Catalog.LeftoverCatalog), ["terms.json"] = typeof(Docs.TermCatalog), ["plain.json"] = typeof(Dictionary<string, PlainEntry>), ["symptoms.json"] = typeof(Catalog.SymptomCatalog), ["news.json"] = typeof(Catalog.NewsCatalog), ["windowssettings.json"] = typeof(Catalog.WindowsSettingCatalog), ["defenderexclusions.json"] = typeof(Catalog.DefenderExclusionCatalog), ["remotetools.json"] = typeof(Catalog.RemoteToolCatalog),
             ["startupapps.json"] = typeof(Catalog.StartupProgramCatalog),
         };
         var files = Catalog.CatalogData.ResourceNames("Catalog.Data.").Select(n => n["Catalog.Data.".Length..]).Where(n => n != "labels.json").ToList();

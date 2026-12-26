@@ -1,5 +1,6 @@
 using Optimizer.App.Services;
 using Optimizer.Core.Catalog;
+using Optimizer.Core.Docs;
 using Optimizer.Core.Search;
 using Optimizer.Core.Tweaks;
 
@@ -326,6 +327,24 @@ public sealed class SearchQueryTests : IDisposable
         de | luefter laut | loudOrHot
         de | lufter laut | loudOrHot
         de | geraeteverschluesselung | security.deviceEncryptionPrevented
+        en | hide files i opened last | privacy.recentFilesOff
+        en | messages popping up | focus.toastsOff
+        en | eye button password | security.passwordRevealOff
+        en | daily picture lock screen | privacy.spotlightOff
+        en | small numbers on taskbar | focus.taskbarBadgesOff
+        en | colored lights | personalize.dynamicLightingOff
+        en | wake up by itself at night | power.wakeTimersOff
+        en | graphics card connected slower | A.pcieLink
+        en | battery holds less | F30.batteryWear
+        de | aufspringende meldungen | focus.toastsOff
+        de | augenknopf kennwort | security.passwordRevealOff
+        de | tägliches bild sperrbildschirm | privacy.spotlightOff
+        de | kleine zahlen taskleiste | focus.taskbarBadgesOff
+        de | bunte beleuchtung | personalize.dynamicLightingOff
+        de | start knopf nach links | personalize.taskbarLeft
+        de | ein scharfes bild bei der anmeldung | personalize.logonBlurOff
+        de | grafikkarte langsamer angebunden | A.pcieLink
+        de | wenig arbeitsspeicher | F13.lowRam
         """;
 
     public static TheoryData<string, string, string> Lines()
@@ -355,6 +374,18 @@ public sealed class SearchQueryTests : IDisposable
         SearchKind.WindowsSetting => $"win:{r.ItemId}",
         _ => r.ItemId ?? r.Title,
     };
+
+    /// <summary>The everyday words a row can show (Data/plain.json), typed as they stand there, find the tweak or check.</summary>
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    public void ThePlainTitleFindsItsTweakOrCheck(string language)
+    {
+        var index = Index(language);
+        var ids = TweakCatalog.Current.Visible.Select(t => t.Id).Concat(DocLint.RequiredDocIds());
+        var missed = ids.Where(id => index.Find(PlainTexts.Of(id, language)!.Title, 3) is not { Match: SearchMatch.Found, Results: var found } || found.All(r => r.ItemId != id)).ToList();
+        Assert.Empty(missed);
+    }
 
     [Theory]
     [MemberData(nameof(Lines))]

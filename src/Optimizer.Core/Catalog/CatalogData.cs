@@ -95,6 +95,9 @@ public sealed class CatalogData
     /// <summary>The words the pages explain: text like the labels, so <see cref="Docs.TermCatalog.Current"/> holds them, not a catalog.</summary>
     internal static Docs.TermCatalog ReadTerms() => Read<Docs.TermCatalog>("terms.json");
 
+    /// <summary>Every tweak and check in everyday words, for <see cref="Docs.PlainTexts"/>.</summary>
+    internal static Dictionary<string, Docs.PlainEntry> ReadPlainTexts() => Read<Dictionary<string, Docs.PlainEntry>>("plain.json");
+
     public static IEnumerable<string> ResourceNames(string prefix) =>
         typeof(CatalogData).Assembly.GetManifestResourceNames().Where(n => n.StartsWith(prefix, StringComparison.Ordinal));
 
