@@ -4,6 +4,7 @@ using Optimizer.Core.Catalog;
 using Optimizer.Core.Debloat;
 using Optimizer.Core.Hardware;
 using Optimizer.Core.Logging;
+using Optimizer.Core.Power;
 using Optimizer.Core.Services;
 using Optimizer.Core.Startup;
 using Optimizer.Core.Tweaks;
@@ -11,7 +12,7 @@ using Optimizer.Core.Tweaks;
 namespace Optimizer.App.Services;
 
 /// <summary>The opt-in parts of an export, as ticked on the Changes page or named with --include.</summary>
-public sealed record ExportParts(bool RemovedApps = false, bool Services = false, bool Startup = false, bool Existing = false, bool Installed = false);
+public sealed record ExportParts(bool RemovedApps = false, bool Services = false, bool Startup = false, bool Existing = false, bool Installed = false, bool Power = false);
 
 /// <param name="SetOutside">How many settings are on without a change of Tunero, whether or not the export takes them.</param>
 /// <param name="DefaultUnknown">For how many of those no source states the Windows default, so they may be Windows' own.</param>
@@ -27,13 +28,13 @@ public static class TransferData
 {
     /// <summary>
     /// The chosen sections: removed reviewed apps, the service and startup changes of this app that are in place, the settings
-    /// that are on without it, and the installed programs winget or Tunero's app list knows.
+    /// that are on without it, the installed programs winget or Tunero's app list knows, and the power plan settings it changed.
     /// </summary>
     /// <param name="states">The catalog tweaks of the scan.</param>
     /// <param name="winget">winget from the protected package folder; asked only for the installed programs.</param>
     public static async Task<ExportContent> SectionsAsync(AppServices services, Facts facts, HardwareProfile? profile, IReadOnlyList<TweakStatus> states, ExportParts parts, string? winget)
     {
-        var applied = parts.Services || parts.Startup
+        var applied = parts.Services || parts.Startup || parts.Power
             ? services.Store.All().Select(services.Engine.Resolve).OfType<TweakDefinition>()
                 .Where(t => services.Engine.DetectState(t, facts) is TweakState.Applied or TweakState.PendingRestart).ToList()
             : [];
@@ -46,6 +47,7 @@ public static class TransferData
         {
             Existing = parts.Existing ? outside : null,
             Installed = programs?.Ids.ToList(),
+            Power = parts.Power ? ChangeTransfer.PowerSection(applied) : null,
         }, outside.Count, unsure, programs is { FromWinget: false });
     }
 
@@ -88,7 +90,7 @@ public static class TransferData
     /// <param name="usage">The usage profile chosen on this PC.</param>
     public static async Task<TransferTargets?> TargetsAsync(AppServices services, TransferFile file, HardwareProfile? profile, string? winget, string? usage)
     {
-        if (file.Apps is null && file.Services is null && file.Startup is null && file.Installed is null && file.Profile is null) return null;
+        if (file.Apps is null && file.Services is null && file.Startup is null && file.Installed is null && file.Power is null && file.Profile is null) return null;
         // The services also for a startup entry of a service: the import keeps to the Services page's rules for it.
         var rows = file.Services is { Count: > 0 } || file.Startup?.Any(s => s.Kind == StartupKind.Service) == true
             ? Read("services", () => ServiceManager.List(services.Context.Services, CatalogData.Current.Services)) : null;
@@ -102,6 +104,8 @@ public static class TransferData
         {
             AppList = CatalogData.Current.Apps,
             InstalledIds = file.Installed is { Count: > 0 } && winget is not null ? (await InstalledAsync(services, profile, winget)).Ids : null,
+            Power = file.Power is { Count: > 0 } && services.Context.PowerSettings is { } reader
+                ? PowerSettings.Read(services.Context.Power, reader, services.Catalog, Loc.Instance.Language) : null,
             Profiles = CatalogData.Current.Profiles,
             CurrentProfile = usage,
         };

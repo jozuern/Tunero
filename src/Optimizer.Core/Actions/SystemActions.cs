@@ -47,6 +47,12 @@ public sealed class PowerSettingAction : TweakAction
     private Guid Sub => PowerAliases.Resolve(Subgroup);
     private Guid Set => PowerAliases.Resolve(Setting);
 
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal Guid GroupId => Sub;
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    internal Guid SettingId => Set;
+
     // Backups written before schemes were part of the key have no scheme; their key stays the same.
     public override string TargetKey => Scheme is { } s ? $"pwr:{s}:{Sub}:{Set}" : $"pwr:{Sub}:{Set}";
 
@@ -60,10 +66,22 @@ public sealed class PowerSettingAction : TweakAction
         var sides = new[] { Ac is null ? null : "ac", Dc is null ? null : "dc" }.OfType<string>().ToList();
         return sides.Count == 0 ? [new(key, IsPrefix: Scheme is null)] : sides.Select(side => new SharedTarget(key, side, IsPrefix: Scheme is null));
     }
-    // The plan by the name Windows shows (its GUID only when it has none), as in the active-plan preview.
-    public override TargetText TargetLabel(ActionContext c) => TargetText.Of("target.powerSetting",
-        SchemeOf(c) is var scheme && c.Power.Schemes().FirstOrDefault(s => s.Id == scheme).Name is { Length: > 0 } name ? name : scheme.ToString(),
-        Setting.ToString(), Subgroup.ToString());
+    // The plan by the name Windows shows (its GUID only when it has none), as in the active-plan preview, and so a setting
+    // that is named by its GUID (the page with every setting) and not by its alias.
+    public override TargetText TargetLabel(ActionContext c)
+    {
+        var plan = SchemeOf(c) is var scheme && c.Power.Schemes().FirstOrDefault(s => s.Id == scheme).Name is { Length: > 0 } name ? name : scheme.ToString();
+        return Guid.TryParse(Setting, out _) && Described(c) is { Name.Length: > 0 } info
+            ? TargetText.Of("target.powerSettingNamed", plan, info.Name, Setting)
+            : TargetText.Of("target.powerSetting", plan, Setting, Subgroup);
+    }
+
+    /// <summary>What Windows says about the setting, in the language of the app where Windows has it.</summary>
+    private Power.PowerSettingInfo? Described(ActionContext c) => c.PowerSettings?.Describe(Sub, Set, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+
+    /// <summary>A Group Policy overrides a side this action writes: the plan's value does not count.</summary>
+    internal bool IsHeldByPolicy(ActionContext c) =>
+        c.PowerSettings is { } reader && ((Ac is not null && reader.SetByPolicy(Set, battery: false)) || (Dc is not null && reader.SetByPolicy(Set, battery: true)));
 
     /// <summary>
     /// The target key leaves out the sides, so a stored mains-only action can meet a later version that also writes the
@@ -78,11 +96,19 @@ public sealed class PowerSettingAction : TweakAction
         return new StoredValue(true, "power", $"{o[0]};{(addsAc ? n[1] : o[1])};{(addsDc ? n[2] : o[2])}");
     }
 
-    /// <summary>The times and buttons of Windows Settings in words ("after 10 minutes", "sleep"), only the side that is written.</summary>
+    /// <summary>
+    /// The times and buttons of Windows Settings in words ("after 10 minutes", "sleep"), every other value as Windows names it
+    /// ("Aggressive", "15 Milliseconds"); only the side that is written.
+    /// </summary>
     protected override string Show(ActionContext c, StoredValue value)
     {
-        if (PowerAliases.UserSettings.FirstOrDefault(s => PowerAliases.Resolve(s.Setting) == Set) is not { Setting: not null } known
-            || value.Data?.Split(';') is not { Length: >= 3 } parts) return base.Show(c, value);
+        if (value.Data?.Split(';') is not { Length: >= 3 } parts) return base.Show(c, value);
+        if (PowerAliases.UserSettings.FirstOrDefault(s => PowerAliases.Resolve(s.Setting) == Set) is not { Setting: not null } known)
+        {
+            if (Described(c) is not { } info) return base.Show(c, value);
+            string Named(string side) => uint.TryParse(side, NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? info.Text(v) : side;
+            return Dc is null || parts[1] == parts[2] ? Named(parts[1]) : Ac is null ? Named(parts[2]) : Docs.Labels.Compose("onBattery", Named(parts[1]), Named(parts[2]));
+        }
         var pair = Dc is null ? $"{parts[1]};{parts[1]}" : Ac is null ? $"{parts[2]};{parts[2]}" : $"{parts[1]};{parts[2]}";
         return $"{(known.IsTime ? "@after" : "@button")}:{pair}";
     }

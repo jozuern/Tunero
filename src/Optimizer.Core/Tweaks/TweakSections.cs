@@ -9,7 +9,7 @@ public static class TweakSections
 {
     public static readonly IReadOnlyList<(string Key, string[] Categories)> All =
     [
-        ("performance", ["Power", "Graphics", "Input", "Memory", "Storage", "Battery", "Quiet", "Leftovers", "Priorities", "PowerChoices", "Fixes"]),
+        ("performance", ["Power", "Graphics", "Input", "Memory", "Storage", "Battery", "Quiet", "Leftovers", "Priorities", "PowerChoices", "PowerPlan", "Fixes"]),
         ("network", ["Network"]),
         ("background", ["Background", "Focus", "Updates", "Services", "Startup"]),
         ("privacy", ["Privacy", "Permissions", "AI"]),

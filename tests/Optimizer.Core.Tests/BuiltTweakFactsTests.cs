@@ -7,6 +7,7 @@ using Optimizer.Core.Docs;
 using Optimizer.Core.Findings.Checks;
 using Optimizer.Core.Hardware;
 using Optimizer.Core.Interop;
+using Optimizer.Core.Power;
 using Optimizer.Core.Services;
 using Optimizer.Core.Startup;
 using Optimizer.Core.Tools;
@@ -72,6 +73,12 @@ public class BuiltTweakFactsTests
         Assert.Equal([Symptom.Network], DeviceTweaks.MsiMode(new MsiDevice(@"PCI\VEN_8086&DEV_15F3\3&1", "Network adapter", "nic", 0x3, 1, null)).CanAffect);
         Assert.Equal([Symptom.Sleep, Symptom.Heat], PowerChoices.Tweak(PowerChoiceKind.Lid, battery: true, 0).CanAffect);
         Assert.Equal([Symptom.Sleep], PowerChoices.Tweak(PowerChoiceKind.Lid, battery: true, 1).CanAffect);
+
+        PowerSettingAction Power(string group, string setting) => new() { Subgroup = group, Setting = setting, Ac = 0 };
+        List<Symptom> Setting(PowerSettingAction action) => new TweakDefinition { Id = "power.setting.test.ac", Docs = PowerSettings.DocId, Category = PowerSettings.Category, Impact = new ImpactInfo(), Actions = [action] }.CanAffect;
+        Assert.Equal([Symptom.Performance, Symptom.Heat], Setting(Power("SUB_PROCESSOR", "PERFBOOSTMODE")));
+        Assert.Equal([Symptom.Sleep], Setting(Power("SUB_SLEEP", "RTCWAKE")));
+        Assert.Equal([Symptom.SignIn], Setting(Power("fea3413e-7e05-4911-9a71-700331f1c294", "0e796bdb-100d-47d6-a2d5-f7d2daa51f51")));
 
         // Switched back on, nothing is missing.
         foreach (var entry in StartupEntries())
@@ -158,6 +165,8 @@ public class BuiltTweakFactsTests
         yield return ProgramPriority.Tweak("game.exe", CpuPriority.AboveNormal, lowIo: false);
         yield return ProgramPriority.RemoveTweak("game.exe");
         foreach (var kind in Enum.GetValues<PowerChoiceKind>()) yield return PowerChoices.Tweak(kind, battery: false, 0);
+        foreach (var setting in PowerSettings.Read(new FakePower(), new FakePowerSettings(), TweakCatalog.Current, "en")!.Settings)
+            if (PowerSettings.Tweak(setting, battery: false, setting.Info.Range?.Max ?? 0) is { } own && own.DocId == PowerSettings.DocId) yield return own;
         yield return BrokenUninstall.RemoveEntry(new DesktopProgram("Old app", null, null, null, null, @"C:\Old\uninstall.exe", null, false, @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\OldApp"))!;
         yield return ReapplyTask.Definition(@"C:\Program Files\Tunero\Tunero.exe", "S-1-5-21-1-2-3-1001");
         var perUser = new TweakDefinition

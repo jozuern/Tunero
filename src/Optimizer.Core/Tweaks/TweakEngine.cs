@@ -568,13 +568,15 @@ public sealed partial class TweakEngine(ActionContext ctx, BackupStore store, IR
 
     /// <summary>
     /// The change would write over a value under a Policies key that the organization managing this PC, or another tool on it,
-    /// set. The preflight refuses it, so it stays whatever asks for the change: the window, an import, the command line or the
-    /// task at sign-in.
+    /// set, or a power setting that a Group Policy overrides. The preflight refuses it, so it stays whatever asks for the
+    /// change: the window, an import, the command line or the task at sign-in.
     /// </summary>
     public bool IsLeftToPolicy(TweakDefinition t, Facts facts) => AppliesTo(t, facts) && IsLeftToPolicy(t, facts, null);
 
     private bool IsLeftToPolicy(TweakDefinition t, Facts facts, BackupView? view)
     {
+        // Windows itself says whether a policy overrides a power setting, on every PC.
+        if (t.Actions.OfType<PowerSettingAction>().Any(a => a.IsHeldByPolicy(ctx)) && ActionsOf(t, view).Any(a => a is PowerSettingAction && SafeState(a) == ActionState.NotApplied)) return true;
         if (facts.Get("device.managed") is not true) return false;
         var actions = ActionsOf(t, view);
         return HoldsForeignPolicy(t.Id, actions, facts, view) && actions.Any(a => SafeState(a) == ActionState.NotApplied);

@@ -105,6 +105,8 @@ public sealed class ImportChecklist : ObservableObject
     private static string WhyApart(TweakDefinition t, bool expertMode, string lang)
     {
         var preview = Labels.Current.Get(lang, "badge.preview");
+        // A power plan setting with a consequence people do not expect: that sentence is the reason.
+        if (Optimizer.Core.Power.PowerSettings.CautionsOf(t) is [var caution, ..]) return Labels.Current.Get(lang, caution.TextKey);
         var why = string.Join(", ", TweakItemViewModel.BadgesFor(t, Labels.Current, lang).Where(b => b.Caution || b.Text == preview).Select(b => b.Text));
         return t.EffectiveRisk == Risk.Expert && !expertMode ? string.Join(". ", new[] { why, Loc.Instance["Import_ExpertOff"] }.Where(s => s.Length > 0)) : why;
     }
@@ -119,7 +121,7 @@ public sealed class ImportChecklist : ObservableObject
         SkipReason.NotForThisPc when s.WhyNot is { } why and not NotApplicableReason.Other => Labels.Current.Get(lang, $"notApplicable.{why}"),
         SkipReason.SetByPolicy => Labels.Current.Get(lang, TweakEngine.PolicyBlock),
         SkipReason.AlreadySet when s.Part == TransferPart.InstalledApp => Loc.Instance["Import_Why_Installed"],
-        SkipReason.NotOnThisPc => Loc.Instance[s.Part == TransferPart.RemovedApp ? "Import_Why_NoApp" : s.Part == TransferPart.Service ? "Import_Why_NoService" : "Import_Why_NoEntry"],
+        SkipReason.NotOnThisPc => Loc.Instance[s.Part == TransferPart.RemovedApp ? "Import_Why_NoApp" : s.Part == TransferPart.Service ? "Import_Why_NoService" : s.Part == TransferPart.PowerSetting ? "Import_Why_NoPowerSetting" : "Import_Why_NoEntry"],
         var reason => Loc.Instance[$"Import_Why_{reason}"],
     };
 }

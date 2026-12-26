@@ -3824,4 +3824,7 @@ Die Frame Generation von NVIDIA kennzeichnet ihre Bilder nicht, deshalb können 
   <data name="Impact_Noticeable" xml:space="preserve"><value>Spürbar</value></data>
   <data name="Impact_Large" xml:space="preserve"><value>Groß</value></data>
   <data name="Impact_Disputed" xml:space="preserve"><value>Umstritten</value></data>
+  <data name="Import_Why_NoPowerSetting" xml:space="preserve">
+    <value>Das Windows dieses PCs hat diese Einstellung des Energiesparplans nicht.</value>
+  </data>
 </root>

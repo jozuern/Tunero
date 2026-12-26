@@ -3824,4 +3824,7 @@ NVIDIA's frame generation does not mark its frames, so they can count as frames 
   <data name="Impact_Noticeable" xml:space="preserve"><value>Noticeable</value></data>
   <data name="Impact_Large" xml:space="preserve"><value>Large</value></data>
   <data name="Impact_Disputed" xml:space="preserve"><value>Disputed</value></data>
+  <data name="Import_Why_NoPowerSetting" xml:space="preserve">
+    <value>The Windows of this PC does not have this power plan setting.</value>
+  </data>
 </root>

@@ -119,11 +119,13 @@ Reset to defaults deletes that file.
 
 ## Changes file and JSON result
 
-The changes file of Export (`ChangeTransfer`, `.tunero.json`) names only ids and keys, never a path, a command or a value: what an
-entry does is in the signed exe, and an import checks every entry against this PC. `kind`, `format` (1), `appVersion`,
+The changes file of Export (`ChangeTransfer`, `.tunero.json`) names only ids and keys, never a path or a command: what an
+entry does is in the signed exe, and an import checks every entry against this PC. The one part with values is `power`: numbers of power
+plan settings, taken only where this PC's Windows has the setting and lists the value for it. `kind`, `format` (1), `appVersion`,
 `windowsBuild`, `created`, `tweaks` and `priorities` are always there; `apps`, `services`, `startup`, `existing` (settings that were
-on without Tunero), `installed` (winget ids) and `profile` only when they were exported. Versions before 2.0 read the file and
-ignore the last three. A file with a higher `format` is refused. An installed program is offered for the import only with an id
+on without Tunero), `installed` (winget ids), `power` (settings of the power plan that were changed one by one: `group`, `setting`, `battery`,
+`value`) and `profile` only when they were exported. An older version reads the file and ignores the
+parts it does not know (before 2.0: `existing`, `installed`, `power` and `profile`). A file with a higher `format` is refused. An installed program is offered for the import only with an id
 that passes `Winget.IsSafeId`, and one that is not in `apps.json` is marked as not reviewed and not ticked.
 
 `--json` writes the `--log` file of a command line run as JSON (`CliReport`). Scripts may rely on it: `format` goes up when a field or
@@ -135,7 +137,7 @@ a word changes its meaning or goes away; new fields and words can come without t
 | `app`, `windows`, `command`, `exitCode` | Tunero's version, the Windows build, the switch that ran and its exit code (README, "Command line") |
 | `restart` | whether something that was applied (or with `--plan` would be) works only after a restart |
 | `messages` | the lines the text log has, in the app's language |
-| `items` | one entry each, with `part` (`change`, `priority`, `service`, `startup`, `removedApp`, `installedApp`, `profile`), `id` (of the catalog, or the name in the file), `title` and `result` |
+| `items` | one entry each, with `part` (`change`, `priority`, `service`, `startup`, `removedApp`, `installedApp`, `profile`, `powerSetting`), `id` (of the catalog, or the name in the file), `title` and `result` |
 
 `result` is with `--status` the state (`applied`, `notApplied`, `partial`, `notApplicable`, `unsupported`, `appliedIneffective`,
 `revertedByWindows`, `enforcedByPolicy`, `pendingRestart`, `undoPendingRestart`), with `--plan` `wouldApply`, `wouldRemove`, `blocked`, `needsApp`

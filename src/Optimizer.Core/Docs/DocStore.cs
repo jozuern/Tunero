@@ -475,6 +475,8 @@ public sealed partial class Labels
         // Times and buttons a new power plan takes over (PowerSchemeAction), and a hibernation file with a size or type of its own
         _ when value.StartsWith("@after:", StringComparison.Ordinal) => MainsAndBattery(lang, value[7..], v => After(lang, v)),
         _ when value.StartsWith("@button:", StringComparison.Ordinal) => MainsAndBattery(lang, value[8..], v => Has(lang, "value.button." + v) ? Get(lang, "value.button." + v) : v),
+        // A value made of parts, such as a power setting that differs on mains and on battery
+        _ when value.StartsWith('@') && value.Contains(PartSeparator) => Value(lang, value),
         "@hibernation:reduced" => Get(lang, "value.hibernationReduced"),
         _ when value.StartsWith("@hibernation:", StringComparison.Ordinal) => string.Format(System.Globalization.CultureInfo.InvariantCulture, Get(lang, "value.hibernationFile"), value[13..]),
         // A whole registry key (RegistryKeyAction): its size instead of the saved JSON
@@ -501,6 +503,16 @@ public sealed partial class Labels
         : s == 0 ? Get(lang, "value.after.never")
         : s % 60 == 0 ? Count(lang, "value.after", (s / 60).ToString(System.Globalization.CultureInfo.InvariantCulture))
         : string.Format(System.Globalization.CultureInfo.InvariantCulture, Get(lang, "value.after.seconds"), s);
+
+    /// <summary>
+    /// What a change is about (<see cref="Tweaks.TweakDefinition.Subject"/>): a name as it is, a label key
+    /// (<see cref="Tools.PowerChoices.SubjectPrefix"/>) or a template with a name in it (<see cref="Compose"/>).
+    /// </summary>
+    public string Subject(string lang, string subject) =>
+        !subject.StartsWith('@') ? subject
+        : subject.Contains(PartSeparator) ? Value(lang, subject)
+        : subject.StartsWith(Tools.PowerChoices.SubjectPrefix, StringComparison.Ordinal) ? Get(lang, subject[1..])
+        : subject;
 
     /// <summary>
     /// Values starting with '@' are label keys ("@yes" -> "Yes"/"Ja"); a value from <see cref="Compose"/> fills its

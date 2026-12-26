@@ -23,7 +23,7 @@ public sealed record PowerChoice(PowerChoiceKind Kind, bool Battery, uint Now, I
 /// </summary>
 public static class PowerChoices
 {
-    public const string DocId = "power.choice", Category = "PowerChoices";
+    public const string DocId = "power.choice", Category = "PowerChoices", IdPrefix = "power.choice.";
 
     /// <summary>The times Windows Settings offers, in minutes; 0 is never.</summary>
     private static readonly uint[] Minutes = [1, 2, 3, 5, 10, 15, 20, 25, 30, 45, 60, 120, 180, 240, 300, 0];
@@ -73,7 +73,7 @@ public static class PowerChoices
         _ => ("SUB_BUTTONS", "LIDACTION"),
     };
 
-    public static string IdFor(PowerChoiceKind kind, bool battery) => $"power.choice.{kind.ToString().ToLowerInvariant()}.{(battery ? "dc" : "ac")}";
+    public static string IdFor(PowerChoiceKind kind, bool battery) => $"{IdPrefix}{kind.ToString().ToLowerInvariant()}.{(battery ? "dc" : "ac")}";
 
     /// <summary>Engine tweak that sets the value (backup and undo like every other change).</summary>
     public static TweakDefinition Tweak(PowerChoiceKind kind, bool battery, uint value)

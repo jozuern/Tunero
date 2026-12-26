@@ -215,6 +215,12 @@ public sealed class ActionContext
     /// <summary>Menu and hover timing; null makes the actions that need it unsupported (contexts that do not set it).</summary>
     public ISystemParameters? SystemParameters { get; init; }
 
+    /// <summary>
+    /// Names, possible values and policies of the power settings; null leaves a change with the bare numbers and without the
+    /// policy check (contexts that do not set it).
+    /// </summary>
+    public Power.IPowerSettingReader? PowerSettings { get; init; }
+
     /// <summary>Called after user-scope changes that need a live refresh (mouse, Explorer settings).</summary>
     public Action<string>? Notify { get; init; }
 

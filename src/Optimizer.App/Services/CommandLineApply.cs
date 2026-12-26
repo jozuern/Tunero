@@ -52,7 +52,7 @@ public static class CommandLineApply
     public const int UnknownSwitch = 14;
 
     /// <summary>The names --include takes, in the order of the Changes page.</summary>
-    public static readonly IReadOnlyList<string> Sections = ["apps", "services", "startup", "existing", "installed"];
+    public static readonly IReadOnlyList<string> Sections = ["apps", "services", "startup", "existing", "installed", "power"];
 
     /// <summary>How long a run waits for a change of another Tunero (the window, another run) to finish.</summary>
     public static TimeSpan LockWait { get; set; } = TimeSpan.FromMinutes(5);
@@ -511,7 +511,7 @@ public static class CommandLineApply
             return NotElevated;
         }
         var pc = await ScanAsync(services);
-        var parts = new ExportParts(include.Contains("apps"), include.Contains("services"), include.Contains("startup"), include.Contains("existing"), include.Contains("installed"));
+        var parts = new ExportParts(include.Contains("apps"), include.Contains("services"), include.Contains("startup"), include.Contains("existing"), include.Contains("installed"), include.Contains("power"));
         var content = await TransferData.SectionsAsync(services, pc.Facts, pc.Profile, pc.States, parts, parts.Installed ? Optimizer.Core.Apps.Winget.FindTrusted() : null);
         var backedUp = services.Store.All().Select(b => b.TweakId).ToList();
         var (file, pcSpecific) = ChangeTransfer.Create(backedUp, TransferData.WithDefaults(services, pc.Facts, ChangeTransfer.Exportable(pc.States), backedUp), services.Catalog,

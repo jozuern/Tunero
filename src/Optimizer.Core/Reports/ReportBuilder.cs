@@ -223,6 +223,8 @@ public static partial class ReportBuilder
         {
             if (subject is not { Length: > 0 }) return null;
             if (subject.StartsWith(PowerChoices.SubjectPrefix, StringComparison.Ordinal)) return Labels.Current.Has(_lang, subject[1..]) ? Labels.Current.Get(_lang, subject[1..]) : null;
+            // Windows' own name of a power setting, with its side.
+            if (page == Power.PowerSettings.DocId) return Gate.Text(Labels.Current.Subject(_lang, subject));
             var windowsPart = page is "feature.change" or "capability.change"
                 || page == "service.change" && CatalogData.Current.Services.Services.Any(s => Services.ServiceManager.ChangeId(s.Name) == id);
             return windowsPart ? Gate.Text(subject) : Gate.Part(subject) ?? Gate.Program(subject);

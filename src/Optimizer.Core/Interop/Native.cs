@@ -95,6 +95,65 @@ internal static partial class Native
     [LibraryImport("powrprof.dll")]
     internal static partial uint PowerReadACValue(IntPtr rootPowerKey, in Guid schemeGuid, in Guid subGroupOfPowerSettingsGuid, in Guid powerSettingGuid, out uint type, [Out] byte[]? buffer, ref uint bufferSize);
 
+    // The settings of a power plan: their names, texts, possible values, defaults and policies. Reading only.
+    internal const uint AccessSubgroup = 17, AccessIndividualSetting = 18;
+    internal const int AccessAcPowerSettingIndex = 0, AccessDcPowerSettingIndex = 1;
+    internal const uint PowerAttributeHide = 1;
+    internal const uint ErrorAccessDisabledByPolicy = 1260;
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerEnumerate(IntPtr rootPowerKey, in Guid scheme, in Guid subgroup, uint accessFlags, uint index, out Guid id, ref uint bufferSize);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadFriendlyName(IntPtr rootPowerKey, in Guid scheme, in Guid subgroup, in Guid setting, [Out] byte[]? buffer, ref uint bufferSize);
+
+    /// <summary>The group itself, with no setting named.</summary>
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadFriendlyName(IntPtr rootPowerKey, in Guid scheme, in Guid subgroup, IntPtr noSetting, [Out] byte[]? buffer, ref uint bufferSize);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadDescription(IntPtr rootPowerKey, in Guid scheme, in Guid subgroup, in Guid setting, [Out] byte[]? buffer, ref uint bufferSize);
+
+    /// <summary>The group itself, with no setting named.</summary>
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadDescription(IntPtr rootPowerKey, in Guid scheme, in Guid subgroup, IntPtr noSetting, [Out] byte[]? buffer, ref uint bufferSize);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadPossibleFriendlyName(IntPtr rootPowerKey, in Guid subgroup, in Guid setting, uint possibleSettingIndex, [Out] byte[]? buffer, ref uint bufferSize);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadPossibleDescription(IntPtr rootPowerKey, in Guid subgroup, in Guid setting, uint possibleSettingIndex, [Out] byte[]? buffer, ref uint bufferSize);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadValueUnitsSpecifier(IntPtr rootPowerKey, in Guid subgroup, in Guid setting, [Out] byte[]? buffer, ref uint bufferSize);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadValueMin(IntPtr rootPowerKey, in Guid subgroup, in Guid setting, out uint value);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadValueMax(IntPtr rootPowerKey, in Guid subgroup, in Guid setting, out uint value);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadValueIncrement(IntPtr rootPowerKey, in Guid subgroup, in Guid setting, out uint value);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadSettingAttributes(in Guid subgroup, in Guid setting);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadACDefaultIndex(IntPtr rootPowerKey, in Guid schemePersonality, in Guid subgroup, in Guid setting, out uint value);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerReadDCDefaultIndex(IntPtr rootPowerKey, in Guid schemePersonality, in Guid subgroup, in Guid setting, out uint value);
+
+    [LibraryImport("powrprof.dll")]
+    internal static partial uint PowerSettingAccessCheck(int accessFlags, in Guid setting);
+
+    internal const uint MuiLanguageName = 0x8;
+
+    [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool SetThreadPreferredUILanguages(uint flags, string? languages, out uint count);
+
     [LibraryImport("powrprof.dll")]
     internal static partial uint CallNtPowerInformation(int informationLevel, IntPtr inputBuffer, uint inputBufferLength, [Out] byte[] outputBuffer, uint outputBufferLength);
 

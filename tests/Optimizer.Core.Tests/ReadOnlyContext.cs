@@ -33,6 +33,8 @@ internal static class ReadOnlyContext
             MemoryAgent = real.MemoryAgent,
             Nvidia = new Nvidia(real.Nvidia),
             Accessibility = new Accessibility(real.Accessibility),
+            // It has no write to refuse.
+            PowerSettings = real.PowerSettings,
             SystemParameters = real.SystemParameters is { } parameters ? new SystemParameters(parameters) : null,
             ExportFolder = Path.GetTempPath(),
             Notify = _ => throw Refused("notify"),

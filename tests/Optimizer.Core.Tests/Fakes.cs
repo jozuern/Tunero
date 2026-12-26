@@ -2,6 +2,7 @@ using System.IO;
 using Microsoft.Win32;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Backup;
+using Optimizer.Core.Power;
 
 // Also compiled into Optimizer.App.Tests (a linked file), so it uses only Core's public types and names System.IO itself
 // (a WPF project has no implicit using for it).
@@ -133,6 +134,47 @@ internal sealed class FakePower : IPowerManager
 
     public bool? Hibernation { get; set; } = true;
     public bool? HibernationSupported() => Hibernation;
+}
+
+/// <summary>The settings a fake Windows knows: a processor mode with choices, a hidden time with a range, sleep, one without stated values, and one outside every group.</summary>
+internal sealed class FakePowerSettings : IPowerSettingReader
+{
+    public static readonly Guid Processor = PowerAliases.Resolve("SUB_PROCESSOR"), Boost = PowerAliases.Resolve("PERFBOOSTMODE");
+    public static readonly Guid CheckTime = new("4d2b0152-7d5c-498b-88e2-34345392a2c5"), Unstated = new("4009efa7-e72d-4cba-9edf-91084ea8cbc3");
+    public static readonly Guid Password = new("0e796bdb-100d-47d6-a2d5-f7d2daa51f51");
+    private static readonly Guid Sleep = PowerAliases.Resolve("SUB_SLEEP"), SleepAfter = PowerAliases.Resolve("STANDBYIDLE");
+
+    public List<PowerGroupInfo> Settings { get; } =
+    [
+        new(Hardware.Probes.PowerProbe.NoSubgroup, "", "",
+            [new(Hardware.Probes.PowerProbe.NoSubgroup, Password, "Require a password on wakeup", "", true, null, [new(0, "No", ""), new(1, "Yes", "")])]),
+        new(Processor, "Processor power management", "Power management settings for the processor",
+        [
+            new(Processor, Boost, "Processor performance boost mode", "How the processor boosts", true, null, [new(0, "Disabled", "No boost"), new(1, "Enabled", ""), new(2, "Aggressive", "")]),
+            new(Processor, CheckTime, "Processor performance time check interval", "", true, new PowerSettingRange(1, 5000, 1, "Milliseconds"), []),
+            new(Processor, Unstated, "Threshold without stated values", "", true, null, []),
+        ]),
+        new(Sleep, "Sleep", "", [new(Sleep, SleepAfter, "Sleep after", "", false, new PowerSettingRange(0, uint.MaxValue, 1, "Seconds"), [])]),
+    ];
+
+    public Guid? Type { get; set; } = FakePower.Balanced;
+    public Dictionary<Guid, (uint? Mains, uint? Battery)> Shipped { get; } = [];
+    public HashSet<(Guid Setting, bool Battery)> Policies { get; } = [];
+    public List<string> Languages { get; } = [];
+
+    public IReadOnlyList<PowerGroupInfo> Groups(Guid plan, string language)
+    {
+        Languages.Add(language);
+        return Settings;
+    }
+
+    /// <summary>None unless a test wants the words: every other test then sees the numbers.</summary>
+    public bool Describes { get; set; }
+    public PowerSettingInfo? Describe(Guid group, Guid setting, string language) =>
+        Describes ? Settings.FirstOrDefault(g => g.Id == group)?.Settings.FirstOrDefault(s => s.Id == setting) : null;
+    public Guid? TypeOf(Guid plan) => Type;
+    public (uint? Mains, uint? Battery) Defaults(Guid planType, Guid group, Guid setting) => Shipped.GetValueOrDefault(setting);
+    public bool SetByPolicy(Guid setting, bool battery) => Policies.Contains((setting, battery));
 }
 
 internal sealed class FakeBcd : IBcdStore
@@ -441,6 +483,7 @@ internal sealed class EngineFixture : IDisposable
     public SandboxRegistry Registry { get; } = new();
     public FakeServices Services { get; } = new();
     public FakePower Power { get; } = new();
+    public FakePowerSettings PowerSettings { get; } = new();
     public FakeBcd Bcd { get; } = new();
     public FakeTasks Tasks { get; } = new();
     public FakeDisplays Displays { get; } = new();
@@ -486,6 +529,7 @@ internal sealed class EngineFixture : IDisposable
         Registry = Registry,
         Services = services ?? Services,
         Power = power ?? Power,
+        PowerSettings = PowerSettings,
         Bcd = Bcd,
         Tasks = Tasks,
         Displays = Displays,

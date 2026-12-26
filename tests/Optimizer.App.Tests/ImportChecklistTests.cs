@@ -71,6 +71,19 @@ public sealed class ImportChecklistTests : IDisposable
         Assert.False(list.CanContinue);
     }
 
+    /// <summary>No password after sleep, in a file from someone else: it is not ticked, and the row says what it means.</summary>
+    [Fact]
+    public void APowerSettingWithAConsequenceSaysIt()
+    {
+        var plan = Optimizer.Core.Power.PowerSettings.Read(new FakePower(), new FakePowerSettings(), TweakCatalog.Current, "en")!;
+        var password = plan.Settings.Single(s => s.Info.Id == FakePowerSettings.Password);
+        var t = Optimizer.Core.Power.PowerSettings.Tweak(password, battery: false, 0)!;
+        var row = Assert.Single(new ImportChecklist(new ImportPlan([], [t], 0, 0, 0), null, expertMode: false).Rows.OfType<ImportRow>());
+        Assert.False(row.IsChecked);
+        Assert.EndsWith("Require a password on wakeup, plugged in", row.Title, StringComparison.Ordinal);
+        Assert.Equal(Optimizer.Core.Docs.Labels.Current.Get(Loc.Instance.Language, "powerCaution.noPassword"), row.Text);
+    }
+
     private static string Key(string title) =>
         new[] { "Import_Profile", "Import_Changes", "Import_Existing", "Import_Own", "Import_Install", "Import_Unreviewed", "Import_Remove" }.First(k => Loc.Instance[k] == title);
 

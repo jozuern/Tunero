@@ -382,7 +382,7 @@ public sealed partial class MainViewModel
     /// calling it reset after it was applied again or undone.
     /// </summary>
     internal static bool RefreshesPageOnly(TweakDefinition? t, Func<string, TweakDefinition?> catalogGet, IReadOnlyList<DriftItem> drift) =>
-        t is { Category: "Startup" or "Services" or "Features" or "Priorities" or Optimizer.Core.Tools.PowerChoices.Category } && catalogGet(t.Id) is null && drift.All(d => d.Tweak.Id != t.Id);
+        t is { Category: "Startup" or "Services" or "Features" or "Priorities" or Optimizer.Core.Tools.PowerChoices.Category or Optimizer.Core.Power.PowerSettings.Category } && catalogGet(t.Id) is null && drift.All(d => d.Tweak.Id != t.Id);
 
     /// <summary>After a change: the quick rescan (only what a change can affect), then the change's result again. Also timed by --perf.</summary>
     internal Task AfterChangeAsync() => RescanAsync(afterChange: true);

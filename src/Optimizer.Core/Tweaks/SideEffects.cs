@@ -37,6 +37,7 @@ public static class SideEffects
         // A rule that is taken away again leaves the program as Windows starts it.
         ["priority.change"] = t => t.Actions.All(a => a is RegistryAction { Delete: true }) ? [] : [Symptom.GameStart, Symptom.Performance],
         [PowerChoices.DocId] = t => t.Actions is [PowerSettingAction p] ? OfPowerChoice(p) : [],
+        [Power.PowerSettings.DocId] = t => t.Actions is [PowerSettingAction p] ? OfPowerSetting(p) : [],
         [BrokenUninstall.DocId] = _ => [Symptom.Apps],
         ["startup.runkey"] = t => TurnsOff(t) ? [Symptom.Apps] : [],
         ["startup.startupfolder"] = t => TurnsOff(t) ? [Symptom.Apps] : [],
@@ -78,6 +79,31 @@ public static class SideEffects
         // A lid that does nothing: the laptop runs on in the bag.
         "LIDACTION" when (p.Ac ?? p.Dc) == 0 => [Symptom.Sleep, Symptom.Heat],
         _ => [Symptom.Sleep],
+    };
+
+    private static readonly Guid Password = new("0e796bdb-100d-47d6-a2d5-f7d2daa51f51"), NetworkInStandby = new("f15576e8-98b7-4186-b944-eafa664402d9");
+
+    /// <summary>
+    /// By the group the setting is in, as Windows sorts them (https://learn.microsoft.com/windows-hardware/customize/power-settings/configure-power-settings).
+    /// A group of a driver can be about anything it does: the PC's speed and heat are what such settings trade.
+    /// </summary>
+    private static List<Symptom> OfPowerSetting(PowerSettingAction p) =>
+        p.SettingId == Password ? [Symptom.SignIn]
+        : p.SettingId == NetworkInStandby ? [Symptom.Network, Symptom.Sleep]
+        : PowerGroups.GetValueOrDefault(p.GroupId) ?? [Symptom.Performance, Symptom.Heat];
+
+    private static readonly Dictionary<Guid, List<Symptom>> PowerGroups = new()
+    {
+        // Sleep, buttons and lid, battery
+        [new("238c9fa8-0aad-41ed-83f4-97be242c8f20")] = [Symptom.Sleep],
+        [new("4f971e89-eebd-4455-a8de-9e59040e7347")] = [Symptom.Sleep],
+        [new("e73a048d-bf27-4f12-9731-8b2076e8891f")] = [Symptom.Sleep],
+        // Video, display, energy saver (it dims the screen and slows the processor)
+        [new("9596fb26-9850-41fd-ac3e-f7c3c00afd4b")] = [Symptom.Display],
+        [new("7516b95f-f776-4464-8c53-06167f40cc99")] = [Symptom.Display],
+        [new("de830923-a562-41af-a086-e3a2c6bad2da")] = [Symptom.Display, Symptom.Performance],
+        // Wireless adapter
+        [new("19cbb8fa-5279-450e-9fac-8a3d5fedd0c1")] = [Symptom.Network],
     };
 
     private static bool TurnsOff(TweakDefinition t) => t.Actions.Any(a => a is ServiceAction { StartType: not (ServiceStart.Automatic or ServiceStart.AutomaticDelayed) }

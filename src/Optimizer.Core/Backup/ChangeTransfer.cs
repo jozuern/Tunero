@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Optimizer.Core.Actions;
 using Optimizer.Core.Apps;
 using Optimizer.Core.Debloat;
+using Optimizer.Core.Power;
 using Optimizer.Core.Profiles;
 using Optimizer.Core.Services;
 using Optimizer.Core.Startup;
@@ -22,6 +23,12 @@ public sealed record TransferPriority(string Exe, CpuPriority Cpu, bool LowIo)
 /// <summary>A service start type in a transfer file; applied only where this PC's rules for that service allow it.</summary>
 public sealed record TransferService(string Name, ServiceStart Start);
 
+/// <summary>
+/// A value of the power plan: Windows' ids of the group and the setting, the side, and the number the plan stores. Written
+/// only where the target's Windows has the setting and lists the value for it.
+/// </summary>
+public sealed record TransferPower(Guid Group, Guid Setting, bool Battery, uint Value);
+
 /// <summary>A startup entry turned off, by its kind and name; only an entry this PC has is turned off, never deleted.</summary>
 public sealed record TransferStartup(StartupKind Kind, string Name);
 
@@ -35,7 +42,8 @@ public sealed record TransferStartup(StartupKind Kind, string Name);
 /// were turned off (by kind and name, only entries the target has). Two more are opt-in since 2.0: settings that were on
 /// without a change of Tunero (<see cref="Existing"/>, catalog ids like <see cref="Tweaks"/>) and installed programs
 /// (<see cref="Installed"/>, ids of the winget repository and nothing else: no name, no download address, no command).
-/// Older versions skip the sections they do not know, so the format stays 1.
+/// The settings of the power plan (<see cref="Power"/>) are the one section with values: numbers this PC's Windows has to
+/// accept for the setting. Older versions skip the sections they do not know, so the format stays 1.
 /// </summary>
 public sealed record TransferFile(
     string Kind,
@@ -63,13 +71,17 @@ public sealed record TransferFile(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? Installed { get; init; }
 
+    /// <summary>Settings of the power plan that were changed one by one (<see cref="ChangeTransfer.PowerSection"/>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<TransferPower>? Power { get; init; }
+
     /// <summary>The usage profile chosen on that PC, by its id.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Profile { get; init; }
 
     /// <summary>What the file holds, without the profile: a file with nothing else has nothing to move.</summary>
     [JsonIgnore]
-    public int Count => Tweaks.Count + Priorities.Count + (Apps?.Count ?? 0) + (Services?.Count ?? 0) + (Startup?.Count ?? 0) + (Existing?.Count ?? 0) + (Installed?.Count ?? 0);
+    public int Count => Tweaks.Count + Priorities.Count + (Apps?.Count ?? 0) + (Services?.Count ?? 0) + (Startup?.Count ?? 0) + (Existing?.Count ?? 0) + (Installed?.Count ?? 0) + (Power?.Count ?? 0);
 }
 
 /// <summary>The opt-in sections chosen for an export (null: not chosen).</summary>
@@ -77,6 +89,7 @@ public sealed record ExportSections(IReadOnlyList<string>? Apps = null, IReadOnl
 {
     public IReadOnlyList<string>? Existing { get; init; }
     public IReadOnlyList<string>? Installed { get; init; }
+    public IReadOnlyList<TransferPower>? Power { get; init; }
 }
 
 /// <summary>What the target PC has, read only when the file brings a section: its services, startup entries and the reviewed apps it could remove.</summary>
@@ -87,6 +100,9 @@ public sealed record TransferTargets(IReadOnlyList<ServiceRow>? Services, IReadO
 
     /// <summary>Ids of the installed programs as winget and the app list see them; null when this PC has no winget to install with.</summary>
     public IReadOnlySet<string>? InstalledIds { get; init; }
+
+    /// <summary>The active power plan of this PC; null when it was not read.</summary>
+    public PowerPlan? Power { get; init; }
 
     public ProfileCatalog? Profiles { get; init; }
 
@@ -113,7 +129,7 @@ public enum SkipReason
 }
 
 /// <summary>What an entry of the file is about.</summary>
-public enum TransferPart { Change, Priority, Service, Startup, RemovedApp, InstalledApp, Profile }
+public enum TransferPart { Change, Priority, Service, Startup, RemovedApp, InstalledApp, Profile, PowerSetting }
 
 /// <summary>An entry an import leaves out, by name. <paramref name="Name"/> is the file's own text where this PC has no name for it.</summary>
 public sealed record SkippedEntry(TransferPart Part, string Name, SkipReason Reason)
@@ -240,9 +256,10 @@ public static partial class ChangeTransfer
         {
             if (id.StartsWith("priority.", StringComparison.Ordinal)) continue;
             if (Resolve(catalog, id) is not null && applied.Contains(id)) tweaks.Add(id);
-            // Service and startup changes travel in their sections when chosen; everything else run-time stays here.
+            // Service, startup and power plan changes travel in their sections when chosen; everything else run-time stays here.
             else if (catalog.Get(id) is null && !(sections?.Services is not null && id.StartsWith("service.start.", StringComparison.Ordinal))
-                     && !(sections?.Startup is not null && id.StartsWith("startup.off.", StringComparison.Ordinal))) pcSpecific++;
+                     && !(sections?.Startup is not null && id.StartsWith("startup.off.", StringComparison.Ordinal))
+                     && !(sections?.Power is not null && PowerSettings.IsOwn(id))) pcSpecific++;
         }
         var rules = priorities.Where(r => r.Cpu is not null && ProgramPriority.IsValidExe(r.Exe))
             .Select(r => new TransferPriority(r.Exe, r.Cpu!.Value, r.LowIo) { LowMemory = r.LowMemory }).ToList();
@@ -254,6 +271,7 @@ public static partial class ChangeTransfer
             Startup = sections?.Startup?.Distinct().OrderBy(s => s.Kind).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             Existing = sections?.Existing?.Except(tweaks, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
             Installed = sections?.Installed?.Where(Winget.IsSafeId).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList(),
+            Power = sections?.Power?.DistinctBy(p => (p.Group, p.Setting, p.Battery)).OrderBy(p => p.Group).ThenBy(p => p.Setting).ThenBy(p => p.Battery).ToList(),
             Profile = profile,
         }, pcSpecific);
     }
@@ -272,6 +290,15 @@ public static partial class ChangeTransfer
         applied.Where(t => t.Id.StartsWith("startup.off.", StringComparison.Ordinal) && t.Subject is { Length: > 0 })
             .Select(t => Enum.TryParse<StartupKind>(t.Id.Split('.')[2], ignoreCase: true, out var kind) ? new TransferStartup(kind, t.Subject!) : null)
             .OfType<TransferStartup>().ToList();
+
+    /// <summary>
+    /// The power plan section: the settings changed one by one that are in place now (<paramref name="applied"/>), those of
+    /// Power and sleep too. On the other PC they go into the plan that is active there.
+    /// </summary>
+    public static IReadOnlyList<TransferPower> PowerSection(IEnumerable<TweakDefinition> applied) =>
+        applied.Where(t => PowerSettings.IsOwn(t.Id)).SelectMany(t => t.Actions.OfType<PowerSettingAction>())
+            .SelectMany(a => new[] { a.Ac is { } mains ? new TransferPower(a.GroupId, a.SettingId, false, mains) : null, a.Dc is { } battery ? new TransferPower(a.GroupId, a.SettingId, true, battery) : null })
+            .OfType<TransferPower>().ToList();
 
     public static string Serialize(TransferFile file) => JsonSerializer.Serialize(file, Json);
 
@@ -310,6 +337,7 @@ public static partial class ChangeTransfer
         if (file.Profile is { } profile && !IdRegex().IsMatch(profile)) return null;
         if (file.Services?.Any(s => s is null || !IsServiceName(s.Name) || !Enum.IsDefined(s.Start)) == true) return null;
         if (file.Startup?.Any(s => s is null || !Enum.IsDefined(s.Kind) || s.Name is not { Length: > 0 and <= 260 } || s.Name.Any(char.IsControl)) == true) return null;
+        if (file.Power?.Any(p => p is null) == true) return null;
         if (file.Priorities.Any(p => p is null || p.Exe is null || !ProgramPriority.IsValidExe(p.Exe) || !Enum.IsDefined(p.Cpu))) return null;
         return file;
     }
@@ -368,6 +396,22 @@ public static partial class ChangeTransfer
             else if (entry.Enabled == false) Skip(TransferPart.Startup, entry.Name, SkipReason.AlreadySet);
             else if (StartupTweaks.Set(entry, enabled: false) is { } t) Take(t);
             else Skip(TransferPart.Startup, entry.Name, SkipReason.NotAllowed);
+        }
+        // Power plan: a setting this Windows has and a value it lists for it. One with a consequence people do not expect
+        // (no password after sleep) is asked for on its own.
+        foreach (var p in (file.Power ?? []).DistinctBy(p => (p.Group, p.Setting, p.Battery)))
+        {
+            if (targets?.Power?.Find(p.Group, p.Setting) is not { } setting)
+            {
+                Skip(TransferPart.PowerSetting, p.Setting.ToString(), SkipReason.NotOnThisPc);
+                continue;
+            }
+            var t = PowerSettings.Tweak(setting, p.Battery, p.Value);
+            if (setting.Side(p.Battery).ByPolicy) Skip(TransferPart.PowerSetting, setting.Info.Name, SkipReason.SetByPolicy, t);
+            else if (setting.Side(p.Battery).Now == p.Value) Skip(TransferPart.PowerSetting, setting.Info.Name, SkipReason.AlreadySet, t);
+            else if (t is null) Skip(TransferPart.PowerSetting, setting.Info.Name, SkipReason.NotAllowed);
+            else if (PowerSettings.CautionsOf(t).Count > 0) oneByOne.Add(t);
+            else Take(t);
         }
         // Apps: reviewed ones this PC has and may remove (no guard against it); the rest is gone already or not offered here.
         var wanted = (file.Apps ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase);

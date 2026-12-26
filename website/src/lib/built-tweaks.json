@@ -151,6 +151,11 @@
       "safe"
     ]
   },
+  "power.setting": {
+    "risk": [
+      "moderate"
+    ]
+  },
   "priority.change": {
     "risk": [
       "moderate"

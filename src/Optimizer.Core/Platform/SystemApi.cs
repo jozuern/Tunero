@@ -718,6 +718,7 @@ public static class SystemNotify
             Nvidia = new SystemNvidiaSettings(),
             Accessibility = new SystemAccessibilitySettings(userSid),
             SystemParameters = new SystemParametersSettings(userSid),
+            PowerSettings = new Power.WindowsPowerSettings(),
             Notify = what => Handle(registry, what),
             ExportFolder = exportFolder,
             NetworkInterfaceIdsSource = networkInterfaceIds,
