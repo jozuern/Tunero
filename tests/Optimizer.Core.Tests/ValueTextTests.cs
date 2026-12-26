@@ -21,6 +21,19 @@ public sealed class ValueTextTests
         Assert.Equal("-1", labels.Display("en", "-1"));
     }
 
+    /// <summary>
+    /// Bytes read as the Registry Editor shows them. The bytes of UserPreferencesMask with the visual effects off have only
+    /// decimal digits and were taken for a number: "9012038010000000 (0x2004669C49D280)" stood in the confirmation.
+    /// </summary>
+    [Theory]
+    [InlineData("binary", "9012038010000000", "90 12 03 80 10 00 00 00")]
+    [InlineData("binary", "9E1E078012000000", "9E 1E 07 80 12 00 00 00")]
+    [InlineData("none", "00000001", "00 00 00 01")]
+    [InlineData("raw:7", "0A", "0A")]
+    [InlineData("string", "9012038010000000", "9012038010000000 (0x2004669C49D280)")]
+    public void BytesReadAsInTheRegistryEditor(string kind, string data, string shown) =>
+        Assert.Equal(shown, Labels.Current.Display("en", new StoredValue(true, kind, data).Display));
+
     /// <summary>A whole registry key reads with its counts in singular or plural, in both languages.</summary>
     [Fact]
     public void RegistryKeyCountsUseSingularAndPlural()

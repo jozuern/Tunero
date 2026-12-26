@@ -19,9 +19,13 @@ public sealed record StoredValue(bool Existed, string? Kind = null, string? Data
         "file" => FormattableString.Invariant($"@file:{Base64Bytes(Data)}"),
         "taskXml" => Startup.ScheduledTaskXml.Command(Data ?? "") ?? "@task",
         HibernationAction.FileKind => HibernationAction.Display(Data ?? ""),
+        _ when IsBytes(Kind) && Data is { Length: > 0 } && Data.Length % 2 == 0 => string.Join(' ', Data.Chunk(2).Select(b => new string(b))),
         // A value that exists without data (the right-click menu switches write one) is not "no current value", which is "".
         _ => Data is { Length: > 0 } ? Data : "(empty)",
     };
+
+    /// <summary>Kinds whose data is a registry value's bytes in hex: shown byte by byte, as the Registry Editor does, so no run of digits passes for a number.</summary>
+    private static bool IsBytes(string? kind) => kind is "binary" or "none" || kind?.StartsWith("raw:", StringComparison.Ordinal) == true;
 
     private static long Base64Bytes(string? data) =>
         data is null ? 0 : data.Length / 4L * 3 - (data.EndsWith("==", StringComparison.Ordinal) ? 2 : data.EndsWith('=') ? 1 : 0);
@@ -36,7 +40,7 @@ public sealed record StoredValue(bool Existed, string? Kind = null, string? Data
         || (Kind == "taskXml" && other.Kind == "taskXml" && Startup.ScheduledTaskXml.SameTask(Data, other.Data));
 
     // Other actions use the kind for their own purposes (a label, or the raw bytes of a startup entry).
-    private static bool IsRegistryKind(string? kind) => kind is "dword" or "qword" or "string" or "expandString" or "multiString" or "binary" or "none" || kind?.StartsWith("raw:", StringComparison.Ordinal) == true;
+    private static bool IsRegistryKind(string? kind) => kind is "dword" or "qword" or "string" or "expandString" or "multiString" || IsBytes(kind);
 }
 
 /// <summary>What an undo did with one target.</summary>
