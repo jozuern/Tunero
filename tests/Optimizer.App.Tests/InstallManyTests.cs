@@ -49,6 +49,15 @@ public sealed class InstallManyTests : IDisposable
 
     private static List<AppRow> Machine(AppsViewModel page, int count) => page.Apps.Where(r => !r.PerUser).Take(count).ToList();
 
+    /// <summary>The question names the apps in the order they are installed in: the ones for the whole PC, then the ones for the account.</summary>
+    [Fact]
+    public void TheQuestionNamesTheAppsInTheOrderOfTheRun()
+    {
+        static ImportApp App(string name, AppScope scope) => new(new AppEntry { Id = "Vendor." + name, Name = name, Scope = scope }, true);
+        var text = AppsViewModel.ConfirmText([App("Chat", AppScope.User), App("Archive", AppScope.Machine), App("Runtime", AppScope.Machine)]);
+        Assert.Contains("Archive, Runtime, Chat", text, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void TickedAppsAreInstalledAfterOneQuestion() => SingleThread.Run(async () =>
     {
