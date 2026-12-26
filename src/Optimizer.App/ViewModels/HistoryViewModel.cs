@@ -91,8 +91,9 @@ public sealed partial class HistoryViewModel : ObservableObject
     [ObservableProperty] private string _search = "";
     [ObservableProperty] private bool _isLoading;
 
-    public bool IsEmpty => _wasRead && !IsLoading && _records.Count == 0;
-    public bool NoMatch => _wasRead && !IsLoading && _records.Count > 0 && Rows.Count == 0;
+    /// <summary>Nothing to list although nobody chose a filter: no records, or only scans, which the first choice leaves out.</summary>
+    public bool IsEmpty => _wasRead && !IsLoading && Rows.Count == 0 && (_records.Count == 0 || Period.Value is null && Kind.Value is null && string.IsNullOrWhiteSpace(Search));
+    public bool NoMatch => _wasRead && !IsLoading && Rows.Count == 0 && !IsEmpty;
     public bool HasMore => _runs.Count > _shown;
     public bool CanExport => Rows.Count > 0;
 

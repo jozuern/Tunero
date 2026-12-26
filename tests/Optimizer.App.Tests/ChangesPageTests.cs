@@ -517,6 +517,19 @@ public sealed class ChangesPageTests : IDisposable
         Assert.Equal(T("List_NoMatch"), _window.Said[^1]);
     });
 
+    /// <summary>Only a scan so far, as after Delete history: nobody chose a filter, so the tab says that nothing is here yet.</summary>
+    [Fact]
+    public void AHistoryWithOnlyAScanSaysThatNothingIsHereYet()
+    {
+        Past(new ScanRecord { Profile = "gaming", Score = 90, Time = Ago(0) });
+        Assert.True(History is { IsEmpty: true, NoMatch: false, CanExport: false });
+        History.Period = History.Periods.Single(p => p.Value == 7);
+        Assert.True(History is { IsEmpty: false, NoMatch: true });
+        History.Period = History.Periods[0];
+        History.Kind = History.Kinds.Single(k => k.Value == HistoryKind.Scan);
+        Assert.True(History is { IsEmpty: false, NoMatch: false, CanExport: true });
+    }
+
     [Fact]
     public void ALongHistoryShowsInSteps()
     {
