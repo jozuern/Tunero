@@ -108,29 +108,135 @@ public sealed class StartupFileMoveTests : IDisposable
         Assert.Null(_fx.Store.Get(delete.Id));
     }
 
-    /// <summary>To another drive a file cannot be moved: it is copied with everything that belongs to it, and compared.</summary>
-    [Fact]
-    public void OnAnotherDriveTheFileIsCopied()
+    private static readonly string[] ZoneMark = ["[ZoneTransfer]", "ZoneId=3"];
+
+    /// <summary>A script from the internet, read-only, with permissions, times and a second stream of its own.</summary>
+    private string PutMarked(byte[] bytes)
     {
-        byte[] bytes = [1, 2, 3, 4, 5];
         var file = Put("Helper.cmd", bytes);
-        File.WriteAllText(file + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n");
+        File.WriteAllLines(file + ":Zone.Identifier", ZoneMark);
+        File.WriteAllText(file + ":notes", "more");
+        var info = new FileInfo(file);
+        var security = info.GetAccessControl();
+        security.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.WorldSid, null), FileSystemRights.Read, AccessControlType.Allow));
+        info.SetAccessControl(security);
+        File.SetCreationTimeUtc(file, new DateTime(2021, 3, 4, 5, 6, 7, DateTimeKind.Utc));
         File.SetLastWriteTimeUtc(file, new DateTime(2022, 8, 9, 10, 11, 12, DateTimeKind.Utc));
-        File.SetAttributes(file, FileAttributes.ReadOnly);
+        File.SetAttributes(file, FileAttributes.ReadOnly | FileAttributes.Hidden);
+        return file;
+    }
+
+    /// <summary>To another drive a file cannot be moved: it is copied with everything that belongs to it, and compared.</summary>
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void OnAnotherDriveTheFileIsCopied(bool there, bool back)
+    {
+        // Larger than one block of the copy.
+        var bytes = new byte[(1 << 20) + 17];
+        new Random(3).NextBytes(bytes);
+        var file = PutMarked(bytes);
+        var rules = Rules(file);
         var was = KeptFiles.Look(file)!;
         var name = Guid.NewGuid().ToString("N");
 
-        KeptFiles.Keep(file, KeptFolder, name, copy: true);
+        KeptFiles.Keep(file, KeptFolder, name, there);
         Assert.False(File.Exists(file));
-        Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(KeptFolder, name)));
+        var kept = Assert.Single(Kept());
+        Assert.Equal(bytes, File.ReadAllBytes(kept));
+        Assert.Equal(ZoneMark, File.ReadAllLines(kept + ":Zone.Identifier"));
+        Assert.NotEqual(rules, Rules(kept));
 
-        KeptFiles.PutBack(file, KeptFolder, name, was, copy: true);
+        KeptFiles.PutBack(file, KeptFolder, name, was, back);
         Assert.Equal(bytes, File.ReadAllBytes(file));
         Assert.True(was.SameFile(KeptFiles.Look(file)));
+        Assert.Equal(rules, Rules(file));
         // The mark that it came from the internet decides whether Windows warns before it runs.
-        Assert.Contains("ZoneId=3", File.ReadAllText(file + ":Zone.Identifier"), StringComparison.Ordinal);
+        Assert.Equal(ZoneMark, File.ReadAllLines(file + ":Zone.Identifier"));
+        Assert.Equal("more", File.ReadAllText(file + ":notes"));
         Assert.Empty(Kept());
         Assert.Equal([file], Directory.GetFiles(_startup));
+    }
+
+    /// <summary>
+    /// The Startup folder belongs to the user, whose programs see the copy as soon as it exists: until it is finished, none
+    /// of them can put another file or a link in its place, which would then get the name and the permissions.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void NobodyCanSwapTheCopyWhileItIsMade(bool keeping)
+    {
+        var file = PutMarked([1, 2, 3]);
+        var other = Path.Combine(_root, "other.txt");
+        File.WriteAllText(other, "not yours");
+        var rules = Rules(other);
+        var was = KeptFiles.Look(file)!;
+        var name = Guid.NewGuid().ToString("N");
+        var tried = 0;
+        void Swap(string folder)
+        {
+            var copy = Assert.Single(Directory.GetFiles(folder), f => f != file);
+            Assert.ThrowsAny<IOException>(() => File.Delete(copy));
+            Assert.ThrowsAny<IOException>(() => File.Move(copy, copy + "2"));
+            Assert.ThrowsAny<IOException>(() => File.WriteAllText(copy, "changed"));
+            Assert.ThrowsAny<SystemException>(() => File.Move(other, copy, overwrite: true));
+            tried++;
+        }
+
+        KeptFiles.Keep(file, KeptFolder, name, copy: keeping, keeping ? _ => Swap(KeptFolder) : null);
+        KeptFiles.PutBack(file, KeptFolder, name, was, copy: !keeping, keeping ? null : _ => Swap(_startup));
+        Assert.Equal(1, tried);
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(file));
+        Assert.Equal(("not yours", rules.Length), (File.ReadAllText(other), Rules(other).Length));
+        Assert.Equal([file], Directory.GetFiles(_startup));
+    }
+
+    /// <summary>A drive that writes something else than it was given: the file stays, and the bad copy goes.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ACopyThatIsNotTheSameIsDropped(bool keeping)
+    {
+        static void Damage(Microsoft.Win32.SafeHandles.SafeFileHandle copy) => RandomAccess.Write(copy, new byte[] { 99 }, 1);
+        var file = PutMarked([1, 2, 3]);
+        var rules = Rules(file);
+        var was = KeptFiles.Look(file)!;
+        var name = Guid.NewGuid().ToString("N");
+        if (keeping)
+        {
+            Assert.Throws<IOException>(() => KeptFiles.Keep(file, KeptFolder, name, copy: true, Damage));
+            Assert.Empty(Kept());
+            Assert.Equal([1, 2, 3], File.ReadAllBytes(file));
+            Assert.Equal(rules, Rules(file));
+            Assert.True(was.SameFile(KeptFiles.Look(file)));
+            Assert.Equal(ZoneMark, File.ReadAllLines(file + ":Zone.Identifier"));
+            return;
+        }
+        KeptFiles.Keep(file, KeptFolder, name);
+        Assert.Throws<IOException>(() => KeptFiles.PutBack(file, KeptFolder, name, was, copy: true, Damage));
+        Assert.Empty(Directory.GetFiles(_startup));
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(Assert.Single(Kept())));
+        KeptFiles.PutBack(file, KeptFolder, name, was);
+        Assert.True(was.SameFile(KeptFiles.Look(file)));
+    }
+
+    /// <summary>A kept file with the name is another deletion's only copy: it is not written over, and the file stays.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AKeptFileIsNeverReplaced(bool copy)
+    {
+        var file = Put("Helper.lnk", [1, 2, 3]);
+        var rules = Rules(file);
+        var name = Guid.NewGuid().ToString("N");
+        Directory.CreateDirectory(KeptFolder);
+        File.WriteAllBytes(Path.Combine(KeptFolder, name), [7]);
+        Assert.Throws<IOException>(() => KeptFiles.Keep(file, KeptFolder, name, copy));
+        Assert.Equal([7], File.ReadAllBytes(Assert.Single(Kept())));
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(file));
+        Assert.Equal(rules, Rules(file));
     }
 
     [Theory]

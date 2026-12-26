@@ -53,9 +53,9 @@ public sealed record KeptFile(long Size, DateTime Created, DateTime Modified, Fi
 /// </summary>
 public static class KeptFiles
 {
-    private const uint GenericRead = 0x80000000, Delete = 0x00010000, ReadControl = 0x00020000, WriteDac = 0x00040000, WriteOwner = 0x00080000;
+    private const uint GenericRead = 0x80000000, GenericWrite = 0x40000000, Delete = 0x00010000, ReadControl = 0x00020000, WriteDac = 0x00040000, WriteOwner = 0x00080000;
     private const uint FileReadAttributes = 0x80, FileWriteAttributes = 0x100;
-    private const uint ShareRead = 1, ShareWrite = 2, ShareDelete = 4, OpenExisting = 3, FileFlagOpenReparsePoint = 0x00200000;
+    private const uint ShareRead = 1, ShareWrite = 2, ShareNone = 0, ShareDelete = 4, CreateNew = 1, OpenExisting = 3, FileFlagOpenReparsePoint = 0x00200000;
     private const uint OwnerInformation = 1, DaclInformation = 4;
     private const int ErrorFileNotFound = 2, ErrorPathNotFound = 3, ErrorAccessDenied = 5, ErrorNotSameDevice = 17, ErrorSharingViolation = 32,
         ErrorLockViolation = 33, ErrorFileExists = 80, ErrorAlreadyExists = 183, ErrorUserMappedFile = 1224;
@@ -80,8 +80,11 @@ public static class KeptFiles
     /// Moves the file into <paramref name="folder"/> as <paramref name="name"/>, where only the accounts of that folder can
     /// change it. Refused with a reason when a program uses the file; then it stays where it is.
     /// </summary>
+    public static void Keep(string path, string folder, string name) => Keep(path, folder, name, copy: false, copied: null);
+
     /// <param name="copy">Tests only: copies as if the folder were on another drive.</param>
-    public static void Keep(string path, string folder, string name, bool copy = false)
+    /// <param name="copied">Tests only: called with the copy before it is compared.</param>
+    internal static void Keep(string path, string folder, string name, bool copy, Action<SafeFileHandle>? copied = null)
     {
         Directory.CreateDirectory(folder);
         using var target = SafeDelete.Pin(folder, allowRoot: false, readPermissions: true) ?? throw new FolderNotHeldException($"{folder} is or lies in a link, or cannot be held.");
@@ -103,11 +106,11 @@ public static class KeptFiles
             if (!IsAt(file, full)) throw new IOException($"{full} leads elsewhere: not moved");
             // The other names of a file with several share its permissions, so only a copy can be locked.
             if (!copy && !SafeDelete.HasOtherNames(file) && Move(file, target, name)) return;
-            Copy(full, Path.Combine(folder, name), file, h => Lock(h, target.Leaf));
-            if (SafeDelete.MarkForDeletion(file, clearReadOnly: true)) return;
-            var refused = UsedOr($"cannot delete {full}", full);
-            Forget(folder, name);
-            throw refused;
+            Copy(file, full, Path.Combine(folder, name), copied, kept =>
+            {
+                Lock(kept, target.Leaf);
+                if (!SafeDelete.MarkForDeletion(file, clearReadOnly: true)) throw UsedOr($"cannot delete {full}", full);
+            });
         }
     }
 
@@ -115,8 +118,11 @@ public static class KeptFiles
     /// Moves a kept file back to <paramref name="path"/> with the times, attributes and permissions it had. Refused with a
     /// reason, and the kept file stays, when another file has the name now, the folder is gone or the kept file is.
     /// </summary>
+    public static void PutBack(string path, string folder, string name, KeptFile was) => PutBack(path, folder, name, was, copy: false, copied: null);
+
     /// <param name="copy">Tests only: copies as if the folder were on another drive.</param>
-    public static void PutBack(string path, string folder, string name, KeptFile was, bool copy = false)
+    /// <param name="copied">Tests only: called with the copy before it is compared.</param>
+    internal static void PutBack(string path, string folder, string name, KeptFile was, bool copy, Action<SafeFileHandle>? copied = null)
     {
         var full = SafeDelete.CreatedPath(path);
         var fileName = Path.GetFileName(full);
@@ -130,38 +136,45 @@ public static class KeptFiles
 
         if (Path.Exists(full))
         {
-            // The very same content is there again: nothing to put back.
-            if (!SameContent(full, file)) throw Refused("refused.fileThere", fileName);
+            // Nothing to put back when the very same content is there again. Held until the kept file goes, so it cannot
+            // change after the comparison.
+            using var there = Open(full, GenericRead | FileReadAttributes, ShareRead);
+            if (there.IsInvalid || !IsAt(there, full) || !SameContent(there, file)) throw Refused("refused.fileThere", fileName);
             SafeDelete.MarkForDeletion(file, clearReadOnly: true);
             return;
         }
+        if (!copy)
+        {
+            try
+            {
+                TakeName(file, target, fileName);
+                GiveBack(file, target.Leaf, was, full);
+                return;
+            }
+            catch (IOException ex) when (Code(ex) == ErrorNotSameDevice)
+            {
+            }
+        }
+        // Under a name of its own until it is whole: a file with the real name would be started at the next sign-in.
+        Copy(file, kept, Path.Combine(Path.GetDirectoryName(full)!, $"{Guid.NewGuid():N}.tmp"), copied, back =>
+        {
+            TakeName(back, target, fileName);
+            GiveBack(back, target.Leaf, was, full);
+        });
+        if (!SafeDelete.MarkForDeletion(file, clearReadOnly: true)) Log.Warn("backup", $"{kept} was put back, but the kept copy stays: {new Win32Exception(Marshal.GetLastPInvokeError()).Message}");
+    }
+
+    /// <summary>Renames the file into the folder, never over another one.</summary>
+    private static void TakeName(SafeFileHandle file, SafeDelete.FolderPin folder, string name)
+    {
         try
         {
-            if (!copy)
-            {
-                try
-                {
-                    SafeMove.Rename(file, target.Leaf, fileName, plain: true);
-                    GiveBack(file, target.Leaf, was, full);
-                    return;
-                }
-                catch (IOException ex) when (Code(ex) == ErrorNotSameDevice)
-                {
-                }
-            }
-            // First under a name nobody can guess and so put a link at, then renamed within the folder.
-            var part = Path.Combine(Path.GetDirectoryName(full)!, $"{Guid.NewGuid():N}.tmp");
-            Copy(kept, part, file, h =>
-            {
-                SafeMove.Rename(h, target.Leaf, fileName, plain: true);
-                GiveBack(h, target.Leaf, was, full);
-            });
+            SafeMove.Rename(file, folder.Leaf, name, plain: true);
         }
         catch (IOException ex) when (Code(ex) is ErrorFileExists or ErrorAlreadyExists)
         {
-            throw Refused("refused.fileThere", fileName, ex);
+            throw Refused("refused.fileThere", name, ex);
         }
-        if (!SafeDelete.MarkForDeletion(file, clearReadOnly: true)) Log.Warn("backup", $"{kept} was put back, but the kept copy stays: {new Win32Exception(Marshal.GetLastPInvokeError()).Message}");
     }
 
     /// <summary>Deletes a kept file that no backup needs any more.</summary>
@@ -201,31 +214,61 @@ public static class KeptFiles
     }
 
     /// <summary>
-    /// Copies the file with everything that belongs to it (also the mark that it came from the internet), compares the copy
-    /// byte for byte with the original and finishes it. A copy that failed on the way is deleted again.
+    /// Copies the content and the streams of a file to a new one, compares both and finishes it. The new file stays open from
+    /// its creation to the end, and everything is done through that one handle: in a folder of the signed-in user another
+    /// program could otherwise put a link in its place between two steps. A copy that fails on the way is deleted, through the
+    /// handle as well. An existing file is never written to.
     /// </summary>
-    private static void Copy(string from, string to, SafeFileHandle original, Action<SafeFileHandle> finish)
+    /// <param name="original">The file to copy, held by the caller without sharing for writing or deleting.</param>
+    /// <param name="from">Its path, and <paramref name="to"/> that of the copy; the folders of both are held.</param>
+    private static void Copy(SafeFileHandle original, string from, string to, Action<SafeFileHandle>? copied, Action<SafeFileHandle> finish)
     {
+        // The new file would hold in plain text what its owner had Windows encrypt.
+        if ((File.GetAttributes(original) & FileAttributes.Encrypted) != 0) throw new IOException($"{from} is encrypted and cannot be copied: nothing was moved.");
+        using var copy = SafeDelete.CreateNew(to, GenericRead | ReadControl | WriteDac | WriteOwner | FileWriteAttributes, ShareNone);
         try
         {
-            File.Copy(@"\\?\" + from, @"\\?\" + Full(to), overwrite: true);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            if (File.Exists(to)) SafeDelete.DeleteFile(to);
-            throw;
-        }
-        using var copy = Open(Full(to), GenericRead | Delete | ReadControl | WriteDac | WriteOwner | FileReadAttributes | FileWriteAttributes, ShareRead);
-        if (copy.IsInvalid) throw Failed($"cannot open {to}");
-        try
-        {
+            CopyContent(original, copy);
+            CopyStreams(original, from, Full(to));
+            copied?.Invoke(copy);
             if (!SameContent(original, copy)) throw new IOException($"The copy of {from} is not the same as the file: nothing was moved.");
+            RandomAccess.FlushToDisk(copy);
             finish(copy);
         }
         catch
         {
-            SafeDelete.MarkForDeletion(copy, clearReadOnly: true);
+            if (!SafeDelete.MarkForDeletion(copy, clearReadOnly: true)) Log.Warn("backup", $"the unfinished copy {to} stays: {new Win32Exception(Marshal.GetLastPInvokeError()).Message}");
             throw;
+        }
+    }
+
+    private static void CopyContent(SafeFileHandle from, SafeFileHandle to)
+    {
+        var buffer = new byte[1 << 20];
+        long at = 0;
+        for (int read; (read = RandomAccess.Read(from, buffer, at)) > 0; at += read) RandomAccess.Write(to, buffer.AsSpan(0, read), at);
+    }
+
+    /// <summary>
+    /// The streams beside the content, above all the mark that the file came from the internet: without it Windows would no
+    /// longer warn before the file runs. Windows opens a stream only by "path:name", and here that path cannot lead to
+    /// another file: both files are held without delete sharing, so neither can be renamed, deleted or replaced, and their
+    /// folders are pinned. The path each stream handle reports is compared all the same. A stream of that name that somebody
+    /// was quicker to create ends the copy (it is only ever created new).
+    /// </summary>
+    private static void CopyStreams(SafeFileHandle original, string from, string to)
+    {
+        foreach (var name in SafeDelete.StreamNames(original))
+        {
+            // Delete sharing, because the files themselves are open with the right to delete them.
+            using var source = Open($"{from}:{name}", GenericRead | FileReadAttributes, ShareRead | ShareDelete);
+            if (source.IsInvalid) throw Failed($"cannot open {from}:{name}");
+            using var target = Open($"{to}:{name}", GenericRead | GenericWrite | FileReadAttributes, ShareDelete, CreateNew);
+            if (target.IsInvalid) throw Failed($"cannot create {to}:{name}");
+            if (!IsAt(source, $"{from}:{name}") || !IsAt(target, $"{to}:{name}")) throw new IOException($"{from}:{name} leads elsewhere: not copied");
+            CopyContent(source, target);
+            if (!SameContent(source, target)) throw new IOException($"The copy of {from}:{name} is not the same: nothing was moved.");
+            RandomAccess.FlushToDisk(target);
         }
     }
 
@@ -309,13 +352,6 @@ public static class KeptFiles
         return new KeptFile(RandomAccess.GetLength(file), File.GetCreationTimeUtc(file), File.GetLastWriteTimeUtc(file), File.GetAttributes(file) & KeptFile.Settable, sddl);
     }
 
-    private static bool SameContent(string path, SafeFileHandle file)
-    {
-        if (!SafeDelete.HasNoLinks(path) || !File.Exists(path)) return false;
-        using var there = Open(Full(path), GenericRead | FileReadAttributes, ShareRead | ShareWrite | ShareDelete);
-        return !there.IsInvalid && IsAt(there, Full(path)) && SameContent(there, file);
-    }
-
     private static bool SameContent(SafeFileHandle one, SafeFileHandle other) =>
         RandomAccess.GetLength(one) == RandomAccess.GetLength(other) && Hash(one).AsSpan().SequenceEqual(Hash(other));
 
@@ -333,8 +369,8 @@ public static class KeptFiles
     /// <summary>With long names, as a handle reports its path.</summary>
     private static string Full(string path) => SafeDelete.CreatedPath(path);
 
-    private static SafeFileHandle Open(string full, uint access, uint share) =>
-        Native.CreateFile(@"\\?\" + full, access, share, IntPtr.Zero, OpenExisting, FileFlagOpenReparsePoint, IntPtr.Zero);
+    private static SafeFileHandle Open(string full, uint access, uint share, uint disposition = OpenExisting) =>
+        Native.CreateFile(@"\\?\" + full, access, share, IntPtr.Zero, disposition, FileFlagOpenReparsePoint, IntPtr.Zero);
 
     // ---------------- errors ----------------
 
